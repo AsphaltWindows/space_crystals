@@ -307,16 +307,14 @@ fn a_followed_enemy_lost_in_the_fog_ends_the_follow_where_the_unit_stands() {
     assert!(pos(&t, 2).x > pos(&t, 1).x + gu(5.0));
 }
 
-/// The brief's "an AttackMove group engaging and resuming" (`> AttackMovingToLocation`): six Peacekeepers
-/// attack-move east. Three Guards hold their position on the way. The group stops for them as they come into
-/// sight, closes in to its own Range (beyond the Guards'), destroys them, and then goes on to its destinations:
+/// The brief's "an AttackMove group engaging and resuming" (`> AttackMovingToLocation`): six Peacekeepers abreast
+/// attack-move east. Three Guards hold their position on the way. The group stops for them as they come into its
+/// reach, closes in to its own Range (beyond the Guards'), destroys them, and then goes on to its destinations:
 /// each unit's own, by the magic box, so the group arrives in the shape it had.
 #[test]
 fn an_attack_move_group_engages_on_the_way_and_resumes() {
     let mut t = ScenarioBuilder::new(&open()).start();
-    let starts: Vec<Vec2> = (0..6)
-        .map(|i| v(200.0 + 40.0 * (i % 3) as f32, 280.0 + 40.0 * (i / 3) as f32))
-        .collect();
+    let starts: Vec<Vec2> = (0..6).map(|i| v(240.0, 200.0 + 40.0 * i as f32)).collect();
     for &at in &starts {
         t.spawn_unit_at(1, PK, P1, at); // ids 1..=6
     }
@@ -404,9 +402,9 @@ fn an_attack_move_breaks_off_at_its_leash_and_goes_on() {
     let mut t = ScenarioBuilder::new(&open()).start();
     let (from, to) = (v(200.0, 200.0), v(1800.0, 200.0));
     t.spawn_unit_at(1, GUARD, P1, from)
-        .spawn_unit_at(1, PK, P2, v(700.0, 480.0))
+        .spawn_unit_at(1, PK, P2, v(700.0, 430.0))
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
-        .order_at(70, P2, &[id(2)], move_to(v(700.0, 1500.0)), false);
+        .order_at(80, P2, &[id(2)], move_to(v(700.0, 1500.0)), false);
     let mut farthest = 0.0_f32;
     let mut chased = false;
     t.run_until(2);

@@ -37,8 +37,8 @@ const AUGMENTED: [(AugmentOrder, Tick, RecruitKind, f32); 3] = [
 /// Player 2's Agents AttackMove onto the rally point from this tick on, the three Militants out and waiting there (the
 /// last since tick 291).
 const ATTACK: Tick = 760;
-/// The game's last tick: the Agents fell by 0:58 (tick 931), the Militants stand.
-const END: Tick = 960;
+/// The game's last tick: the Agents fell by 1:00 (tick 963), the Militants stand.
+const END: Tick = 992;
 
 /// Player 1 plays the Cults, player 2 the Syndicate, with debug commands on: the Cults start with no Space Crystals
 /// (`factions/cults/economy.md > Starting Conditions`), and a debug command gives player 1 the orders' 100, so that the

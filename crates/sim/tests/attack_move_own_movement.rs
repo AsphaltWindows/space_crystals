@@ -16,8 +16,9 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
 const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
-/// The Guard's SightRange and Range, as its scan measures them on flat ground: edge to edge.
-const SIGHT_SU: f32 = 5.0 * 64.0;
+/// The Guard's acquisition reach on flat ground, from its centre to the target's edge (its SightRange less 1 grid
+/// unit, beyond its Range plus half its width), and its Range, edge to edge.
+const REACH_SU: f32 = 4.0 * 64.0;
 const RANGE_SU: f32 = 3.0 * 64.0;
 
 fn id(n: u32) -> ObjectId {
@@ -74,21 +75,21 @@ fn attack_ticks(t: &TestSim, attacker: u32, target: u32) -> Vec<Tick> {
         .collect()
 }
 
-/// Whether unit 1's scan finds enemy `enemy` this tick: its owner sees it, within its SightRange from unit 1's centre
-/// to the enemy's edge (`World::pick`, by the snapshot the last tick left: read it before the step).
-fn in_its_sight(t: &TestSim, enemy: u32) -> bool {
+/// Whether unit 1's scan finds enemy `enemy` this tick: its owner sees it, within its acquisition reach
+/// from unit 1's centre to the enemy's edge (`World::pick`, by the snapshot the last tick left: read it before the step).
+fn in_its_reach(t: &TestSim, enemy: u32) -> bool {
     let object = t.sim().object(id(enemy)).expect("exists");
-    t.sim().is_visible(P1, object) && Shape::of(object).distance_to(pos(t, 1)) <= SIGHT_SU
+    t.sim().is_visible(P1, object) && Shape::of(object).distance_to(pos(t, 1)) <= REACH_SU
 }
 
 /// The rejections of unit 1's leg that its scan finds this tick and its own movement makes it judge again: it stands
-/// [`REJUDGE_SELF_SU`] or more from where it judged them (read before the step, as [`in_its_sight`]).
+/// [`REJUDGE_SELF_SU`] or more from where it judged them (read before the step, as [`in_its_reach`]).
 fn due(t: &TestSim) -> Vec<ObjectId> {
     let at = pos(t, 1);
     let rejected = leg(t, 1).map_or(&[][..], |leg| &leg.rejected);
     rejected
         .iter()
-        .filter(|judged| in_its_sight(t, judged.target.0))
+        .filter(|judged| in_its_reach(t, judged.target.0))
         .filter(|judged| judged.from.is_some_and(|from| from.distance(at) >= REJUDGE_SELF_SU))
         .map(|judged| judged.target)
         .collect()
@@ -127,7 +128,7 @@ fn l_wall(at: Vec2) -> TestSim {
 
 /// The destination of [`l_wall`]'s order: inside the wall's corner, at its west end, so that a route from the north
 /// of the wall goes round its end and back west along row 11, 3.4 grid units south of the Generator: in a Guard's
-/// sight and out of its Range.
+/// reach and out of its Range.
 const INSIDE: Vec2 = Vec2::new(96.0, 760.0);
 
 /// **Design change 0243's Verification**: "A Guard attack-moves along a wall past a building it rejected. After
@@ -135,9 +136,9 @@ const INSIDE: Vec2 = Vec2::new(96.0, 760.0);
 /// Q0074's comparison: "A second Guard that arrives at the same spot with no history attacks the building."
 ///
 /// The Guard attack-moves from the north of [`L_WALL`] to its inside, round its end. Walking east along the wall, it
-/// passes the Generator across it, in its sight and out of its Range: the way to the Generator leads round the
+/// passes the Generator across it, in its reach and out of its Range: the way to the Generator leads round the
 /// wall's end, out of its sight of it, so the Guard rejects it, and again for each grid unit it walks with the
-/// Generator in its sight. Round the end and walking back west in the open, it has the Generator in its sight again,
+/// Generator in its reach. Round the end and walking back west in the open, it has the Generator in its reach again,
 /// out of its Range. It stands far from where it judged, so it judges it again, takes it and attacks it. Before 0243
 /// it walked on to its destination: the building hadn't moved, its owner knew the same obstacles and its route was the
 /// same, and the route never brings it within the Guard's Range (as measured, 218 su at the nearest).
@@ -146,7 +147,7 @@ const INSIDE: Vec2 = Vec2::new(96.0, 760.0);
 /// its order, out of its Range, and attacks it: the same response.
 #[test]
 fn a_guard_that_rounds_the_wall_attacks_the_building_as_a_fresh_one_would() {
-    let mut t = l_wall(centre(2, 1));
+    let mut t = l_wall(centre(2, 2));
     let mut judged_north = Vec::new();
     while engaged(&t, 1).is_none() {
         assert!(t.sim().tick() < 1000, "never took it\n{}", t.ascii(None));
@@ -169,7 +170,7 @@ fn a_guard_that_rounds_the_wall_attacks_the_building_as_a_fresh_one_would() {
     );
     let gap_then = gap(&t, 1, 2);
     assert!(
-        gap_then > RANGE_SU && gap_then <= SIGHT_SU,
+        gap_then > RANGE_SU && gap_then <= REACH_SU,
         "in its sight, out of its Range: {gap_then}"
     );
     assert!(t.sim().reach_counters().paths >= 1, "by a judgement");
@@ -228,7 +229,7 @@ fn count_judgements(t: &mut TestSim) -> Counted {
         let (at, due) = (pos(t, 1), due(t));
         let found = leg(t, 1).map_or(0, |leg| {
             (leg.rejected.iter())
-                .filter(|judged| in_its_sight(t, judged.target.0))
+                .filter(|judged| in_its_reach(t, judged.target.0))
                 .count()
         });
         t.step();
@@ -260,7 +261,7 @@ fn count_judgements(t: &mut TestSim) -> Counted {
 /// rejects the Drone, then, tick by tick ([`count_judgements`]): while it stands less than a grid unit from where it
 /// judged, it plans no path for the Drone; once it stands a grid unit or more from there, exactly one, and rejects
 /// the Drone again from where it stands. So it judges the Drone again for each grid unit it walks with the Drone in
-/// its sight, 6 times as measured, and arrives.
+/// its reach, 3 times as measured, and arrives.
 #[test]
 fn a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit() {
     let mut t = ScenarioBuilder::new(WALL)
@@ -279,7 +280,7 @@ fn a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit() {
     let counted = count_judgements(&mut t);
     assert_eq!(pos(&t, 1), to, "arrived");
     assert!(
-        counted.near >= 6 * 12,
+        counted.near >= 3 * 12,
         "less than a grid unit from where it judged, in most ticks: {counted:?}"
     );
     // Each judgement a grid unit, and at most a tick's walk more, from the one before.
@@ -288,37 +289,37 @@ fn a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit() {
     let fewest = (walked / (REJUDGE_SELF_SU + speed)).floor() as u32;
     let most = (walked / REJUDGE_SELF_SU).floor() as u32;
     assert!(
-        (fewest..=most).contains(&counted.again) && counted.again >= 5,
+        (fewest..=most).contains(&counted.again) && counted.again >= 3,
         "{walked} su walked with the Drone in its sight: {counted:?}"
     );
     assert!(attack_ticks(&t, 1, 2).is_empty());
 }
 
 /// "Exactly one per covered entry, within the budget": the scene of
-/// [`a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit`] with twelve Drones across the wall, all in
-/// the Guard's sight as its AttackMove begins (`attack_move_reach.rs`'s cost bound). It judges
+/// [`a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit`] with six Drones across the wall, all in
+/// the Guard's reach as its AttackMove begins (`attack_move_reach.rs`'s cost bound). It judges
 /// [`JUDGE_PATHS_PER_TICK`] of them a tick, rejects each, and then, as it walks on, judges each again once it stands
 /// a grid unit from where it judged it, two a tick at most: each as it comes due, or in the next ticks while more
 /// than two are due ([`count_judgements`]).
 #[test]
 fn several_rejections_are_judged_again_within_the_budget() {
     let mut builder = ScenarioBuilder::new(WALL).spawn(GUARD, Some(P1), SpawnAt::Point(centre(15, 1))); // 1
-    for i in 0..12 {
-        let at = centre(15, 5) + Vec2::new(40.0 * (i as f32 - 5.5), -16.0);
-        builder = builder.spawn(DRONE, Some(P2), SpawnAt::Point(at)); // 2 to 13
+    for i in 0..6 {
+        let at = centre(15, 5) + Vec2::new(40.0 * (i as f32 - 2.5), -16.0);
+        builder = builder.spawn(DRONE, Some(P2), SpawnAt::Point(at)); // 2 to 7
     }
     let mut t = builder.start();
     t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(centre(29, 1)), false)
         .run_until(1);
-    while !(2..=13).all(|drone| rejection(&t, 1, drone).is_some()) {
+    while !(2..=7).all(|drone| rejection(&t, 1, drone).is_some()) {
         assert!(t.sim().tick() < 20, "never judged them all");
         t.step();
     }
     let counted = count_judgements(&mut t);
     assert_eq!(counted.most, JUDGE_PATHS_PER_TICK, "at the bound: {counted:?}");
     assert!(
-        counted.again >= 12 * 3,
-        "each judged again as the Guard walks on: {counted:?}"
+        counted.again >= 11,
+        "each judged again as the Guard walks on, as measured: {counted:?}"
     );
 }
 
@@ -335,18 +336,18 @@ const CORRIDOR: &str = "
 ";
 
 /// "A unit standing still with a rejection plans no new judgement path." The Guard attack-moves east along the
-/// corridor of [`CORRIDOR`], past an unarmed Drone of player 2 south of it, across the water, in its sight and out of
+/// corridor of [`CORRIDOR`], past an unarmed Drone of player 2 south of it, across the water, in its reach and out of
 /// its Range: the way to it leads back west out of the corridor, out of the Guard's sight of it. A neutral Guard
 /// blocks the corridor (it never yields, and nobody attacks it), so the Guard stops behind it, within a grid unit of
 /// where it last judged the Drone, and stands there, but for its sideways tries along the blocker's face, until its
 /// move gives up by the Failure rule, 90 ticks later. All that while it keeps its rejection of the Drone, which stays
-/// in its sight, and plans no path for it. A neutral unit gives no vision and isn't a ValidTarget (design change
+/// in its reach, and plans no path for it. A neutral unit gives no vision and isn't a ValidTarget (design change
 /// 0101), so nothing else is judged.
 #[test]
 fn a_unit_standing_still_judges_no_rejection_again() {
     let mut t = ScenarioBuilder::new(CORRIDOR)
         .spawn(GUARD, Some(P1), SpawnAt::Point(centre(4, 1))) // 1
-        .spawn(DRONE, Some(P2), SpawnAt::Point(centre(16, 5))) // 2
+        .spawn(DRONE, Some(P2), SpawnAt::Point(centre(17, 5))) // 2
         .spawn(GUARD, None, SpawnAt::Point(centre(18, 1))) // 3
         .start();
     t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(centre(29, 1)), false)
@@ -369,7 +370,7 @@ fn a_unit_standing_still_judges_no_rejection_again() {
     let mut standing = 0;
     loop {
         assert!(t.sim().tick() < 800, "never gave up\n{}", t.ascii(None));
-        assert!(in_its_sight(&t, 2), "the Drone is in its sight");
+        assert!(in_its_reach(&t, 2), "the Drone is in its reach");
         t.step();
         let tick = t.sim().tick();
         assert_eq!(t.sim().reach_counters().paths, 0, "tick {tick}");
@@ -393,8 +394,8 @@ fn a_unit_standing_still_judges_no_rejection_again() {
 
 /// "Covered: reach-rule rejections, and chases that end beyond the leash", the leash being part of the reach rule
 /// (design change 0230). In the open, the Guard attack-moving east along row 1 takes the Drone 4 rows south of its
-/// route, within its reach, and goes after it. Pushed aside (a teleport) beyond the leash, 7.1 grid units from its
-/// route, with the Drone in its sight and out of its Range, it lets go: a rejection by the reach rule, where it
+/// route, within its reach, and goes after it. Pushed aside (a teleport) beyond the leash, 6.9 grid units from its
+/// route, with the Drone in its reach and out of its Range, it lets go: a rejection by the reach rule, where it
 /// stands. It walks back towards its route, judging nothing while beyond the leash; on the leash again, more than a
 /// grid unit from where it let go, it judges the Drone again, takes it and shoots it, as a fresh Guard there would.
 /// With 0230's triggers alone it walked on: the Drone stood, its owner knew the same obstacles, the route was the same.
@@ -405,7 +406,7 @@ fn a_chase_that_ended_beyond_the_leash_is_judged_again_once_the_unit_has_moved()
         .spawn(GUARD, Some(P1), SpawnAt::Point(centre(4, 1))) // 1
         .spawn(DRONE, Some(P2), SpawnAt::Point(centre(15, 5))) // 2
         .start();
-    t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(centre(29, 1)), false)
+    t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(centre(23, 1)), false)
         .run_until(2);
     while !(engaged(&t, 1) == Some(id(2)) && leg(&t, 1).is_some_and(|leg| leg.chase.is_some())) {
         assert!(t.sim().tick() < 300, "never went after the Drone\n{}", t.ascii(None));
@@ -413,12 +414,12 @@ fn a_chase_that_ended_beyond_the_leash_is_judged_again_once_the_unit_has_moved()
     }
     let chase = leg(&t, 1).unwrap().chase.unwrap();
     assert_eq!(chase.from, None, "a chase's judgement keeps 0230's triggers");
-    let beyond = Vec2::new(1142.0, 552.0);
+    let beyond = Vec2::new(1178.0, 536.0);
     let pushed = t.sim().tick() + 1;
     t.debug_at(pushed, DebugCommand::SetPosition { id: id(1), pos: beyond })
         .run_until(pushed);
     assert!(
-        gap(&t, 1, 2) > RANGE_SU && gap(&t, 1, 2) <= SIGHT_SU,
+        gap(&t, 1, 2) > RANGE_SU && gap(&t, 1, 2) <= REACH_SU,
         "{}",
         gap(&t, 1, 2)
     );

@@ -197,7 +197,7 @@ impl Leg {
 /// shared path field and for yielding, `docs/movement.md > 5.5`, `docs/movement.md > 6.6`).
 ///
 /// 1. MovingToLocation towards the leg's destination.
-/// 2. While moving, the unit scans for ValidTarget enemies within SightRange ([`World::pick`]) and switches to
+/// 2. While moving, the unit scans for ValidTarget enemies in its acquisition reach ([`World::pick`]) and switches to
 ///    AttackingObject on the one it acquires ([`close_in`]); (M5-U1) a unit with a turret locks it on that enemy
 ///    ("For turret units: set TurretCommandState.LockedTarget = CurrentTarget"). **But only if it is a chase the unit
 ///    can finish**

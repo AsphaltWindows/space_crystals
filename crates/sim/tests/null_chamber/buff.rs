@@ -214,10 +214,11 @@ fn engagement(spotted: bool) -> (Tick, f32) {
         unreachable!();
     };
     assert_eq!(other, (tick, gap), "engaged in the same tick, at the same gap");
-    // The scan reads where the tick began: the Guard's centre then first lay 5 grid units from the Shadebringer ahead's
-    // west edge, on its row, the gap between them that less the Guard's half width (18 su); and it walks its 5 su in
-    // the tick.
-    let face = 5.0 * SU_PER_GU - 18.0;
+    // The scan reads where the tick began: the Guard's centre then first lay within its acquisition reach, its unbuffed
+    // SightRange less 1 grid unit, of the Shadebringer ahead's west edge, on its row, the gap between them that less the
+    // Guard's half width (18 su); and it walks its 5 su in the tick.
+    let inset = sc_sim::tuning::orders::BUILTIN.acquisition_sight_inset_gu;
+    let face = (GUARD_SIGHT - inset) * SU_PER_GU - 18.0;
     assert!(gap <= face && gap > face - 10.0, "at the scan's reach: {gap}");
     if spotted {
         assert!(t.sim().is_visible(P1, object(&t, spotters[0])));
