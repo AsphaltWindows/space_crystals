@@ -1,8 +1,8 @@
 //! A worker's legs: to its patch, or to where the patch was, and back to its drop-off (`orders::gather`).
 //!
-//! **Legs are moves to a point, not to the object** (a deviation from the plan's sketch, which named
-//! `MoveGoal::Object`): the point nearest to the worker where it stands against a face of the target
-//! ([`approach_point`]). A move to an object is planned to the point nearest the object's **centre** that the
+//! **Legs are moves to a point, not to the object**: the point nearest to the worker where it stands against a face of
+//! the target ([`approach_point`]). A move to an object is planned to the point nearest the object's **centre** that
+//! the
 //! unit can stand on, ties going to the lowest tile: always the north side of a patch in a row and of an Egress
 //! Node, wherever the worker comes from. A Drone south of a row of patches would walk round the row's end to mine
 //! from the north. The point nearest to the worker keeps trips straight and spreads workers along a face.

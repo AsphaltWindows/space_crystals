@@ -1,7 +1,7 @@
 //! The ElevationModifier — `core/vision.md > ElevationModifier`: relative elevation adds one grid unit to, or takes
 //! one from, sight range and attack range.
 //!
-//! Shared by combat (attack range, `combat`) and vision (sight range, slice V). An object's elevation is its
+//! Shared by combat (attack range, `combat`) and vision (sight range). An object's elevation is its
 //! elevation level, the terrain height at its position rounded down (`core/map.md > Elevation > Elevation level`):
 //! units and structures alike count, as sources and as targets, while air units are exempt both ways. Ranges are in
 //! grid units, as the design gives them; callers convert with `units::gu`.

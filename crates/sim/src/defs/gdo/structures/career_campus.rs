@@ -27,8 +27,8 @@ pub(crate) const CAREER_CAMPUS: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA, // SymmetryType AAAA
         build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
         power: -20,                   // Power −20
-        // TechPrerequisite - player owns at least one Barracks (`factions/gdo/structures/deployment_center.md >
-        // Constructs`: "Requires: player owns at least one Barracks"), wherever it is constructed (`crate::tech`).
+        // TechPrerequisite - the player owns at least one Barracks (`factions/gdo/structures/deployment_center.md >
+        // Constructs`), wherever it is constructed (`crate::tech`).
         requires: &[ObjectKind::Barracks],
         ..StructureDef::NONE
     }),

@@ -1,7 +1,7 @@
-//! The Field Engineer (`factions/gdo/units/field_engineer.md`, design change 0328, slice M5-N9): a LightInfantry's
-//! round body, the Peacekeeper's, the one that turns with its unit's facing, with its label on it, "FEN": its
-//! initials, "FE", are the Forge's. It carries no weapon, so it has no shots. Its panel: Move, its Construct menu,
-//! Repair and Stop (`crate::command_ui::interface::templates::gdo::field_engineer`).
+//! The Field Engineer (`factions/gdo/units/field_engineer.md`): a LightInfantry's round body, the Peacekeeper's, the
+//! one that turns with its unit's facing, with its label on it, `FEN`: its initials, `FE`, are the Forge's. It carries
+//! no weapon, so it has no shots. Its panel: Move, its Construct menu, Repair and Stop
+//! (`crate::command_ui::interface::templates::gdo::field_engineer`).
 
 use crate::command_ui::interface::templates::gdo;
 use crate::kinds::ClientKind;

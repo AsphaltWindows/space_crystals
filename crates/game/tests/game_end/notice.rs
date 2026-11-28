@@ -47,10 +47,9 @@ fn switch_player(app: &mut App) -> PlayerId {
     app.world().resource::<LocalPlayer>().0
 }
 
-/// The plan's acceptance (addendum S1): in the three-player game, player 3 loses their Generator,
-/// their only structure, and is defeated while the game goes on. Player 1 is told from that tick; F2 shows player 2
-/// told alike, then player 3 their results screen and no notice, and player 1 again. The notice goes for both after
-/// `FeedbackTuning::notice_ticks`.
+/// In the three-player game, player 3 loses their Generator, their only structure, and is defeated while the game goes
+/// on. Player 1 is told from that tick; F2 shows player 2 told alike, then player 3 their results screen and no
+/// notice, and player 1 again. The notice goes for both after `FeedbackTuning::notice_ticks`.
 #[test]
 fn every_other_player_is_told_of_a_defeat() {
     let mut app = game_as(AppConfig::new(three_way()), P1);

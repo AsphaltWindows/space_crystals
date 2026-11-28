@@ -58,8 +58,8 @@ use crate::units::{TICKS_PER_SECOND, Tick, gu};
 /// A buff a unit holds (`Object::buffs`): its ability's effect, or the Null Chamber's, until `until`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Buff {
-    /// What it is of: the ability whose effect it is, or the Null Chamber exit buff ([`BuffKind`], plan
-    /// decision T98, which widened it). `ability` in files, as it was named before.
+    /// What it is of: the ability whose effect it is, or the Null Chamber exit buff ([`BuffKind`]). It is `ability` in
+    /// files.
     pub ability: BuffKind,
     /// The first tick it no longer works in: the tick of its cast and the ability's duration in ticks
     /// (`AreaAbility::duration`); the Null Chamber's, the tick its unit left the network and the buff's

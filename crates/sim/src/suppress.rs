@@ -4,7 +4,7 @@
 //! current facing, 5 grid units long; units whose centre is inside can't attack for 4 s. The driver aims it by
 //! pointing the vehicle. Its numbers are its def's (`defs::cults::units::prayer_mobile::SUPPRESS`).
 //!
-//! - **The status**: "suppressed until tick T", a buff (`Object::buffs`, `crate::buffs`: at most one, until its tick,
+//! - **The status**: `suppressed until tick T`, a buff (`Object::buffs`, `crate::buffs`: at most one, until its tick,
 //!   hashed and saved only while a unit has one), which the cast (`Command::Cast`, in the commands phase) gives every
 //!   unit whose centre is in its arc ([`in_arc`]): it affects every unit in the arc, enemies and own alike, air units
 //!   included, and not buildings. It lasts 64 ticks, the cast's own included, and the

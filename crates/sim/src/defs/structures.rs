@@ -342,7 +342,7 @@ pub struct TierDef {
     #[serde(deserialize_with = "super::leak::slice")]
     pub transit: &'static [Transit],
     /// How a Tunnel upgrades to this tier from the one below (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade
-    /// Costs`, slice M4-G): `None` for the base tier, which no upgrade reaches.
+    /// Costs`): `None` for the base tier, which no upgrade reaches.
     #[serde(default)]
     pub upgrade: Option<UpgradeDef>,
 }

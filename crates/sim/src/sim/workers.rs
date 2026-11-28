@@ -74,9 +74,9 @@ impl Sim {
     }
 
     /// The gate for `OrderKind::DropOff(node)` and `Ability::SetDropOff(node)` (`factions/colonists/units/drone.md >
-    /// Unit Commands`: "own Egress Node"; `factions/colonists/units/drone.md > Drone ObjectInterfaceState`: an Egress
+    /// Unit Commands`; `factions/colonists/units/drone.md > Drone ObjectInterfaceState`: an Egress
     /// Node or own refinery): the target exists and is a drop-off of `player`'s, complete: an Egress Node being warped
-    /// in takes nothing yet (A Drone can't deliver to an Egress Node under Warp In,
+    /// in takes nothing yet (a Drone can't deliver to an Egress Node under Warp In,
     /// `crate::transform`), nor a Tunnel under construction (no drop-offs;
     /// `Object::is_operational`) ([`Reject::NotDropOff`]). A player always sees its own structures.
     pub(super) fn check_drop_off(&self, player: PlayerId, node: ObjectId) -> Result<(), Reject> {

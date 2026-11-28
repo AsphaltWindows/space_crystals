@@ -1,11 +1,10 @@
-//! The Subterranean Transport's two types (`factions/syndicate/units/subterranean_transport.md`, design change 0367;
-//! slices M6-SK and M6-ST1): the Subterranean Transport, above ground, and the Subterranean Transport (Burrowed),
-//! underground. Both are a tracked hull ([`UnitShape::Tracked`]), a placeholder, with "STR" on the one and
-//! "STB" on the other (its "ST" is the Scout's); unarmed. Their panel is the Transport's ("Panel: Q Move, X Stop,
-//! **R: Burrow / Surface**, **F: Unload All**", `crate::command_ui::interface::templates::syndicate::transport`), its R
-//! held until slice M6-ST2 gives it its burrowing; the Vehicle Assembly's R trains the surfaced one, and
-//! the burrowed one is the debug spawn's alone until then. A loaded Transport shows its passengers as pips over its HP
-//! bar to its owner (`crate::combat_effects`).
+//! The Subterranean Transport's two types (`factions/syndicate/units/subterranean_transport.md`): the Subterranean
+//! Transport, above ground, and the Subterranean Transport (Burrowed), underground. Both are a tracked hull
+//! ([`UnitShape::Tracked`]), a placeholder, with `STR` on the one and `STB` on the other (its `ST` is the Scout's);
+//! unarmed. Their panel is the Transport's (Q Move, X Stop, R Burrow / Surface, F Unload All;
+//! `crate::command_ui::interface::templates::syndicate::transport`), its R held until burrowing is built; the Vehicle
+//! Assembly's R trains the surfaced one, and the burrowed one is the debug spawn's alone until then. A loaded
+//! Transport shows its passengers as pips over its HP bar to its owner (`crate::combat_effects`).
 
 use crate::command_ui::interface::templates::syndicate::transport;
 use crate::kinds::ClientKind;

@@ -1,26 +1,24 @@
-//! The rings of a Tunnel ghost (slice M4-J3; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`,
-//! design changes 0299 and 0300, answering Q0086 point 4): "**Placing a Tunnel** shows the ghost's Tier 1 area **and
-//! the would-be Tier 2 and Tier 3 areas**. Cells that would stop a later upgrade are highlighted **red**: non-Drillable
-//! cells, off-map cells, and cells overlapping the areas of **your own** other Tunnels [...], since all of these block
-//! upgrades (Non-Overlap Rule)". The Tier 1 area is the ghost's (`super::super::ghost_area`, green or red by the check
-//! its click faces); these are the rings around it.
+//! The rings of a Tunnel ghost (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`): placing a
+//! Tunnel shows the ghost's Tier 1 area and the would-be Tier 2 and Tier 3 areas, and the cells that would stop a later
+//! upgrade are highlighted red: non-Drillable cells, off-map cells, and cells overlapping the areas of the player's own
+//! other Tunnels, since all of these block upgrades (Non-Overlap Rule). The Tier 1 area is the ghost's
+//! (`super::super::ghost_area`, green or red by the check its click faces); these are the rings around it.
 //!
 //! - **A ring** ([`Ring`], [`rings`]): the cells the area of a tier above the base adds to the area of the tier below,
 //!   for each such tier of the kind's table (`sc_sim::tunnel::def_of`): Tier 2's 36 cells around Tier 1's 8 × 8, Tier
 //!   3's 44 around Tier 2's 10 × 10 (`factions/syndicate/tunnels.md > Tunnel > Tiers`).
 //! - **Its red cells** ([`Ring::blocked`]): those that would keep the Tunnel from upgrading to the ring's tier, by the
 //!   rules of `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`:
-//!   - off the map, or not Drillable (design change 0242: "An **upgrade** is likewise blocked if the larger area would
-//!     include a non-Drillable or off-map cell"; `sc_sim::tunnel::area::breaches`), as far as the player knows, as the
-//!     ghost judges its own area: "never-explored tiles pass on the ghost" (`factions/syndicate/tunnels.md > Tunnel
-//!     Area Non-Overlap Rule > Drillable area`; `sc_sim::placement::Mode::Known`: the ground of a tile the player has
-//!     never explored is unknown, the map's edge always known);
+//!   - off the map, or not Drillable (`sc_sim::tunnel::area::breaches`), as far as the player knows, as the ghost
+//!     judges its own area: tiles never explored pass on the ghost (`factions/syndicate/tunnels.md > Tunnel Area
+//!     Non-Overlap Rule > Drillable area`; `sc_sim::placement::Mode::Known`: the ground of a tile the player has never
+//!     explored is unknown, the map's edge always known);
 //!   - in the area of one of the player's own other Tunnels ([`own_areas`]). A reading: the areas the ghost's own check
 //!     counts against their Tunnels (`sc_sim::Sim::build_check`), each of which would block the upgrade once built: a
-//!     Tunnel's at its tier, an upgrading one's at the target tier it reserves, a site's (design change
-//!     0289 point 3), and each pending Tunnel ghost's Tier 1 area (0289 point 2), but those of the Agent placing, which
-//!     a click without Shift replaces, as the check leaves them out;
-//!   - never another player's: "Enemy areas stay hidden, so an unseen enemy Tunnel can still block an upgrade".
+//!     Tunnel's at its tier, an upgrading one's at the target tier it reserves, a site's, and each pending Tunnel
+//!     ghost's Tier 1 area, but those of the Agent placing, which a click without Shift replaces, as the check leaves
+//!     them out;
+//!   - never another player's: enemy areas stay hidden, so an unseen enemy Tunnel can still block an upgrade.
 //!
 //! **The look**, placeholders until the art: each ring's cells in its own tint ([`RING_COLORS`]), a line along
 //! its outer edge, its red cells red ([`BLOCKED_FILL`]); not on the tiles the player hasn't explored, which stay black,

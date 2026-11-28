@@ -1,8 +1,7 @@
-//! The Raptor (`factions/gdo/units/raptor.md`, design change 0366, slice M6-GK): the plain unit box, its Silhouette's
-//! rectangle turned with its facing, as every vehicle's, with its first and last letters, "RR", on it. Its homing
-//! missiles are drawn as missiles ([`ShotStyle::Missile`], the Rocketman's), from the barrel every unit turret has
-//! (`crate::object_render::turret`). Its panel is the BasicCombatUnit template ("ObjectInterfaceState:
-//! BasicCombatUnitInterfaceState"). The Factory trains it, its Q.
+//! The Raptor (`factions/gdo/units/raptor.md`): the plain unit box, its Silhouette's rectangle turned with its facing,
+//! as every vehicle's, with its first and last letters, `RR`, on it. Its homing missiles are drawn as missiles
+//! ([`ShotStyle::Missile`], the Rocketman's), from the barrel every unit turret has (`crate::object_render::turret`).
+//! Its panel is the BasicCombatUnit template (`BasicCombatUnitInterfaceState`). The Factory trains it, its Q.
 
 use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};

@@ -1,11 +1,11 @@
 //! `--input-script`: the virtual keyboard and mouse ([`InjectedInput`]) driven at given ticks, for QA screenshots of
 //! what only input shows, such as a selection box being dragged. The sim waits at each step's tick until the step
-//! has been applied ([`super::QaState::next_stop`]), so a step lands at its tick however the frames fall, and (slice
-//! M6-S6a) a frame more ([`input_read`]), in which a tapped button is read in full: a button that goes down and up
+//! has been applied ([`super::QaState::next_stop`]), so a step lands at its tick however the frames fall, and a frame
+//! more ([`input_read`]), in which a tapped button is read in full: a button that goes down and up
 //! before a frame is held in it and ends in the next (`crate::input`), where a tapped click becomes a click. So a
-//! step's input acts at its tick at any pace. Without that frame, under `--fast` it ran the sim on to the next stop
+//! step's input acts at its tick at any pace. Without that frame, under `--fast` the sim ran on to the next stop
 //! before a tapped click was read, the click's order with it: a click right after a menu's keys placed no building
-//! in time for the next screenshot (slice M5-Mb's walkthrough).
+//! in time for the next screenshot.
 //!
 //! One step a frame: the steps of one tick apply in consecutive frames, in file order, the sim waiting at
 //! the tick for the last of them, so that each step's input is read before the next one's. A step that opens the

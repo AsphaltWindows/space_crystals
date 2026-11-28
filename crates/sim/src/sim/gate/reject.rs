@@ -149,7 +149,7 @@ pub enum Reject {
     /// a Peacekeeper.
     CannotHit(ObjectId),
     /// The Tunnel performs an operation already (`factions/syndicate/tunnels.md > Construction and Upgrade
-    /// Rules`: "A Tunnel can only perform one operation at a time"; `tunnel::Operation`).
+    /// Rules`: a Tunnel performs one operation at a time; `tunnel::Operation`).
     OperationUnderWay(ObjectId),
     /// The building Tunnel's tier is below the expansion's Tier Requirement, `tier`
     /// (`factions/syndicate/tunnel_menus.md > ExpandMenu`: the Tunnel's tier must reach its Tier Requirement).

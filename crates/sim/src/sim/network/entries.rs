@@ -1,5 +1,5 @@
 //! Entering the Tunnel Network (`crate::network`), or a building that holds units (`crate::holding`):
-//!the gate's rule for an Enter order, and the step right after phase 5a that takes units in. One rule for
+//! the gate's rule for an Enter order, and the step right after phase 5a that takes units in. One rule for
 //! both, by the one entry path (`network::EntryPath`). And boarding a carrier, from any side
 //! ([`Sim::board`], `crate::carry`).
 //!
@@ -12,12 +12,11 @@
 //! idles beside the building, by the normal Failure rule), with a `SimEvent::EnterFailed`.
 //!
 //! **Descending** ([`Sim::fly_in`]): an air unit goes in by a Tier 3 Tunnel's air entry
-//! door instead, once its centre is over the door (`orders::enter`, the plan's D46): it descends into it for its
-//! type's `UnitDef::air_door_ticks` (it **descends** into the entry door over **16 frames
-//! (1 s)**, and it can be hit during both **as an air unit**), on the map meanwhile, and leaves the map once the
-//! descent is over. The door lets one aircraft begin its descent every `Tunnel::air_door_interval_ticks` (
-//! one aircraft per 8 frames (the same rate for the air entry door)), the first in id order of those over
-//! it, so that two may be descending at once, as two may be rising out of the exit door.
+//! door instead, once its centre is over the door (`orders::enter`): it descends into it for its
+//! type's `UnitDef::air_door_ticks` (16 frames, 1 s, and it can be hit during both as an air unit), on the map
+//! meanwhile, and leaves the map once the descent is over. The door lets one aircraft begin its descent every
+//! `Tunnel::air_door_interval_ticks` (one aircraft per 8 frames, the same rate as the exit door), the first in id
+//! order of those over it, so that two may be descending at once, as two may be rising out of the exit door.
 
 use glam::Vec2;
 
@@ -187,7 +186,7 @@ impl Sim {
     ///   is free**
     ///   ([`TunnelState::door_free`]): its descent begins, and the door is taken for its interval
     ///   (`TunnelState::air_in`). A type that takes no time at the doors (`UnitDef::air_door_ticks` 0) goes in at
-    ///   once (the plan's D46).
+    ///   once.
     /// - Otherwise it flies on to the door, or waits over it for its turn.
     fn fly_in(&mut self, unit: ObjectId, target: ObjectId, state: Enter) {
         let Some(o) = self.objects.get(&unit) else {

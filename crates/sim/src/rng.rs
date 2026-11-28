@@ -3,8 +3,8 @@
 //! `ARCHITECTURE.md > Determinism`: no OS randomness. Every random decision draws from
 //! the [`Rng`] stored in the [`crate::Sim`], which is seeded from `Scenario::seed`.
 //!
-//! The algorithm is PCG32 (M. E. O'Neill, "PCG: A Family of Simple Fast Space-Efficient
-//! Statistically Good Algorithms for Random Number Generation", 2014): a 64-bit LCG with
+//! The algorithm is PCG32 (M. E. O'Neill, `PCG: A Family of Simple Fast Space-Efficient
+//! Statistically Good Algorithms for Random Number Generation`, 2014): a 64-bit LCG with
 //! the XSH RR output function. It matches the reference `pcg32_srandom_r`,
 //! `pcg32_random_r` and `pcg32_boundedrand_r` of `pcg-c-basic`, and the tests check it
 //! against that library's published demo output.

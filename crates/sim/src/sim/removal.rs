@@ -31,13 +31,13 @@ impl Sim {
     /// destruction), which opens its tile; a patch with crystals left stays, uncovered. A plate
     /// whose patch is removed from under it (a debug command) mines nothing from then on. An operator takes its
     /// drone along, which falls without exploding (`factions/gdo/units/drone_operator.md > Drone limits — how a drone
-    /// ends`: "Its **operator dies**"; `Sim::drones_of`), and an operator whose drone goes is free. An
+    /// ends`: the operator dying is one way; `Sim::drones_of`), and an operator whose drone goes is free. An
     /// Airfield's aircraft are unassigned as it goes (`crate::aircraft`), and those landed on it, landing or
     /// down, die with it (an aircraft landed on a destroyed building is destroyed with it;
     /// `Sim::landed_on`, `crate::landing`), one taking off from it escaping, unassigned. A Disciple takes its
     /// illusions along, which vanish with no death, those held in a building too (`factions/cults/units/disciple.md >
-    /// Spells > Mirage`: an illusion lasts until it **dies**, its **parent dies**, or the parent **casts Mirage
-    /// again**. An illusion inside a Garrison when it ends simply vanishes; `Sim::illusions_of`).
+    /// Spells > Mirage`: an illusion ends when it dies, when its parent dies, or when the parent casts Mirage
+    /// again. An illusion inside a Garrison when it ends simply vanishes; `Sim::illusions_of`).
     ///
     /// A producer's whole queue is refunded as if cancelled, a finished unit waiting inside for the doorway included
     /// (`Sim::refund_production`); of the army cap it frees what its unit in production

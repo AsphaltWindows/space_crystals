@@ -11,7 +11,7 @@ use crate::sides::SideLetter;
 /// Scratch of one phase, never state.
 ///
 /// And the hatches a worker began to unload at in this tick (`factions/syndicate/tunnels.md > Tunnel > SymmetryType -
-/// ABCD`: "Only one Agent may drop off resources at a side at a time"), as `(drop-off, side)`: of two workers that
+/// ABCD`: only one Agent may drop off at a side at a time), as `(drop-off, side)`: of two workers that
 /// come to a free hatch in one tick, the one with the lower id unloads.
 ///
 /// And the station of each pick-up that began in this tick (`factions/syndicate/units/agent.md > Gathering >

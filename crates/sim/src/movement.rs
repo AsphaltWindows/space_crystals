@@ -39,7 +39,7 @@
 //! end of its path when the object hasn't moved since it was planned (the nearest point it can reach); the
 //! chase's progress, the occupied-target rule and queueing behind attackers are in [`stuck`].
 //!
-//! Other movement models replace the "desired direction → facing and velocity" part of a
+//! Other movement models replace the `desired direction → facing and velocity` part of a
 //! unit's tick, as [`drag`], [`wheeled`] and [`tracked`] do in [`follow`]; crushing is an exception in
 //! [`space::blocks`] and a kill at the crusher's commit ([`crush`]).
 

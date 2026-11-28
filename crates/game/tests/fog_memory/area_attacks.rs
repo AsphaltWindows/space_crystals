@@ -1,8 +1,8 @@
 //! Area attacks in the fog (`core/vision.md > Attacks from outside vision`): a projectile shows only over the player's
 //! Visible tiles, a revealed shooter's at the player's own objects too; a blast only where the player sees its centre;
 //! and a victim hidden from the player, a Hideout under a blast, shows nothing: no HP bar, no death marker, no hit. No
-//! type of the game throws grenades before slice U, so the projectiles' and the blasts' events are handed to the client
-//! as the sim driver would hand them; the reveal and the damage are the sim's own.
+//! type of the game throws grenades, so the projectiles' and the blasts' events are handed to the client as the sim
+//! driver would hand them; the reveal and the damage are the sim's own.
 
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::vision::Hiding;

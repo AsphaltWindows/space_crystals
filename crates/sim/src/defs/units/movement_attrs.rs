@@ -128,7 +128,7 @@ impl MovementAttrs {
 
     /// SpinRate, radians per tick, for SpeedTurnRadiusMovement: `2 × MaxSpeed ÷ TrackWidth`, the rate it turns
     /// at when stopped, treads in opposite directions (`systems/units.md > SpeedTurnRadiusMovement > The turning
-    /// law`, design change 0417). `None` for the other models.
+    /// law`). `None` for the other models.
     pub fn spin_rate(&self) -> Option<f32> {
         match *self {
             MovementAttrs::SpeedTurnRadius {

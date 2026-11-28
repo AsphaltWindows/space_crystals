@@ -190,7 +190,7 @@ fn target_is_occupied(
 /// 4. **Another route**, when its wait is over (`Mover::recovery_due`: 8, 16 and 32 ticks after the unit became
 ///    stuck or after the attempt before), if an attempt is left. The tile of a stationary unit in its way is added
 ///    to `avoid_tiles` first ([`avoid_blocker`]): at once if that unit has no goal of its own; if it is on its way
-///    itself (jammed for now), only from the second attempt on, the first being a plain retry. **(G)** A unit that
+///    itself (jammed for now), only from the second attempt on, the first being a plain retry. A unit that
 ///    arrived with this unit's own group order won't make way for it, and nor will the others
 ///    that did: then the tiles of all of them are added ([`avoid_group`]), and the new route goes round the group.
 ///    If the search finds no way around the avoid tiles, phase 5c drops them and plans again: tiles are too coarse

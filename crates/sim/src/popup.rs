@@ -12,8 +12,8 @@
 //!   stays down whatever it sees ([`step`]), so it never fires: a neutral one
 //!   (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`; `sim/tunnels.rs`), which keeps its
 //!   high underground armour, and one that a map or a debug spawn stands outside every own Tunnel Area. **A reading**
-//!   of "retracts at once": down in the tick, with no retract frames, so that its armour is the underground one from
-//!   that tick. A turret a Tunnel takes back is active again from the next step.
+//!   of the design's retraction: instant, down in the tick, with no retract frames, so that its armour is the
+//!   underground one from that tick. A turret a Tunnel takes back is active again from the next step.
 //! - **The cycle** ([`step`], once a tick, right after phase 5e: `Sim::step_popups`): [`PopUp::Lowered`] while it has
 //!   no target; with one, [`PopUp::Rising`] for the def's rise frames, then [`PopUp::Raised`], where it fires; after
 //!   the def's idle frames with no target, [`PopUp::Retracting`] for its retract frames, then lowered again: it rises
