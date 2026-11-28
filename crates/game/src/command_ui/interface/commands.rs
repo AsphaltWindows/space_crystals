@@ -341,6 +341,11 @@ pub enum PanelCommand {
     /// unloads where the move ends). Greyed while the gate would refuse it: no one aboard
     /// (`sc_sim::Reject::NothingInside`), or underground (`sc_sim::Reject::LacksAbility`, `sc_sim::carry::loads`).
     UnloadAll,
+    /// (M6-GS2) A Landing carrier's F (`factions/gdo/units/supply_chopper.md > Unit Transport`; `sc_sim::carry`):
+    /// awaits a point, where a left-click gives every carrier of the ActiveGroup an Unload All at it
+    /// (`sc_sim::OrderKind::UnloadAllAt`): it flies there, lands and lets everyone out round it. Shift queues it.
+    /// Greyed while none carries a unit (`sc_sim::Reject::NothingInside`).
+    UnloadAllAt,
     /// A Supply Chopper's Pick Up Supplies (`factions/gdo/units/supply_chopper.md >
     /// ObjectInterfaceState[SupplyChopper]`): awaits a Supply Delivery Station, where a left-click gives the recipients
     /// a Pick Up Supplies order (`sc_sim::OrderKind::PickUpSupplies`; `factions/gdo/units/supply_chopper.md >

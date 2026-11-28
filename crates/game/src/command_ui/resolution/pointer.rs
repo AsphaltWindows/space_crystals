@@ -89,8 +89,10 @@ impl PointerDisplay {
             OrderKind::AttackGround(_) => PointerDisplay::AttackGround,
             OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch => PointerDisplay::Inactive,
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => PointerDisplay::Inactive,
-            // (M6-R2) Targeted from slice M6-GS2 on.
-            OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => PointerDisplay::Inactive,
+            // (M6-GS2) A Landing carrier's Load and targeted Unload All: **Placeholder (not in the design:
+            // `systems/controls/hud.md > Types` has no row for them)**, Enter's and Move's.
+            OrderKind::UnloadAllAt(_) => PointerDisplay::Move,
+            OrderKind::Load(_) => PointerDisplay::Enter,
         }
     }
 

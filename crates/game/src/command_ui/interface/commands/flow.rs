@@ -41,6 +41,7 @@ impl PanelCommand {
             | PanelCommand::PickUpSupplies
             | PanelCommand::DropOffSupplies
             | PanelCommand::AttachToTower
+            | PanelCommand::UnloadAllAt
             | PanelCommand::ScheduleDeliveries => true,
             PanelCommand::Cast(ability) => matches!(ability.def().area, AbilityArea::AtPoint | AbilityArea::AnyPoint),
             PanelCommand::HoldPosition
@@ -218,6 +219,7 @@ impl PanelCommand {
             | PanelCommand::ReturnToBase
             | PanelCommand::VehicleDeploy(_)
             | PanelCommand::UnloadAll
+            | PanelCommand::UnloadAllAt
             | PanelCommand::PickUpSupplies
             | PanelCommand::DropOffSupplies
             | PanelCommand::AttachToTower => true,

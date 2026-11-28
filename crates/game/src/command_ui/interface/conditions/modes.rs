@@ -62,6 +62,9 @@ pub struct Modes {
     illusions: BTreeSet<ObjectId>,
     /// The Supply Choppers, each with its load and its tower (`sc_sim::supply_run`).
     choppers: BTreeMap<ObjectId, Chopper>,
+    /// (M6-GS2) The selected carriers with a unit aboard (`Sim::passengers`), which take no supply command
+    /// (`sc_sim::Reject::CarriesUnits`).
+    aboard: BTreeSet<ObjectId>,
     /// The Supply Towers in operation with a chopper attached, which take a Schedule Deliveries.
     attached: BTreeSet<ObjectId>,
 }
@@ -102,9 +105,17 @@ impl Modes {
                 .map(|o| {
                     let carrying = supply_run::carried(o) > 0;
                     let attached = supply_run::attached_to(o);
-                    (o.id, Chopper { carrying, attached })
+                    (
+                        o.id,
+                        Chopper {
+                            carrying,
+                            attached,
+                            room: sim.room(o.id),
+                        },
+                    )
                 })
                 .collect(),
+            aboard: (selection.ids()).filter(|&id| !sim.passengers(id).is_empty()).collect(),
             attached: (selection.ids())
                 .filter(|&id| sim.object(id).is_some_and(supply_run::is_tower))
                 .filter(|&id| supply_run::attached_chopper(sim.objects(), id).is_some())
@@ -223,8 +234,26 @@ impl Modes {
     ) -> Self {
         for id in ids {
             let attached = tower;
-            self.choppers.insert(id, Chopper { carrying, attached });
+            self.choppers.insert(
+                id,
+                Chopper {
+                    carrying,
+                    attached,
+                    room: 4,
+                },
+            );
         }
+        self
+    }
+
+    /// (M6-GS2) Whether `id` is a carrier with a unit aboard.
+    pub fn aboard(&self, id: ObjectId) -> bool {
+        self.aboard.contains(&id)
+    }
+
+    /// The same, with `ids` carriers with a unit aboard: for the unit tests.
+    pub fn with_aboard(mut self, ids: impl IntoIterator<Item = ObjectId>) -> Self {
+        self.aboard.extend(ids);
         self
     }
 
@@ -303,6 +332,7 @@ impl FromIterator<(ObjectId, ShieldMode)> for Modes {
             immobile: BTreeSet::new(),
             illusions: BTreeSet::new(),
             choppers: BTreeMap::new(),
+            aboard: BTreeSet::new(),
             attached: BTreeSet::new(),
         }
     }

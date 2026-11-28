@@ -23,7 +23,8 @@ impl Sim {
     ///   AwaitingTarget[AttachToTower] resolution`: "Left-click own SupplyTower with no attached chopper"): on a Supply
     ///   Tower of the player's in operation ([`supply_run::is_tower`]), else [`Reject::NotASupplyTower`], that has no
     ///   chopper attached but one of `units` ([`Reject::TowerTaken`]: the one attached is given the order, which
-    ///   breaks its attachment, `Sim::apply_command`). A Drop Off goes to the choppers that carry Supplies, else
+    ///   breaks its attachment, `Sim::apply_command`). A chopper with units aboard takes none of the three
+    ///   ([`Reject::CarriesUnits`]). A Drop Off goes to the choppers that carry Supplies, else
     ///   [`Reject::NothingToDeliver`] ("Drop Off Supplies [...] Only available if chopper is carrying supplies").
     pub(super) fn check_supply_run(
         &self,
@@ -36,6 +37,14 @@ impl Sim {
             .collect();
         if choppers.is_empty() {
             return Err(Reject::LacksAbility);
+        }
+        // `factions/gdo/units/supply_chopper.md > Cargo` ("One kind at a time"): a chopper with units aboard takes no
+        // supply command.
+        let choppers: Vec<ObjectId> = (choppers.into_iter())
+            .filter(|&id| self.passengers(id).is_empty())
+            .collect();
+        if choppers.is_empty() {
+            return Err(Reject::CarriesUnits);
         }
         match kind {
             OrderKind::PickUpSupplies(station) => self.check_station(player, station)?,

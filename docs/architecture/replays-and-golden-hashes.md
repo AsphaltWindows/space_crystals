@@ -227,6 +227,7 @@ unchecked.
   again, it drives into the Tunnel with them (`during`: the EjectMenu lists it alone) and is ejected again, loaded, once
   its transit delay is over; six Peacekeepers kill it in tick 1338, and its two passengers die with it, in its tick,
   where it was (`expect`: player 1's Tunnel Space in use 4, then 7 from the Train on, then 2, the two Guards left). In
+  `gdo_airlift` (slice M6-GS2, to 1:23, on an open test map, auto-targeting off) four of the GDO's Peacekeepers sent onto a hovering Supply Chopper make it land where it hovers (tick 18), board in ticks 19 and 20 and see it take off by itself in tick 20; an Unload All at a point across the map (tick 400) flies it there, and in tick 625 it lands, puts all four out round it and takes off in the same tick (`expect`). In
   `gdo_dragonflies` (slice M6-GL, to 1:46, on an open test map, debug commands on for player 1's 375 Space Crystals and
   4 Supplies) the Deployment Center constructs Propulsion Labs and places it at tick 401, and the Airfield, its W
   refused until then, trains a Dragonfly, which appears landed on the last slot (`during`: down, there); three

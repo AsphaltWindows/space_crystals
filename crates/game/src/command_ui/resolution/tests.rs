@@ -45,6 +45,7 @@ fn on(target: CursorTarget, destructible: bool, domain: Domain) -> MapTarget {
             refuses_illusions: false,
             carrier: None,
             supply_tower: None,
+            unit: None,
         }),
         seen: true,
         on_map: true,

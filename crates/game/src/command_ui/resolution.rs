@@ -470,6 +470,7 @@ pub fn target_order(pending: PanelCommand, target: &MapTarget) -> Option<OrderKi
         (PanelCommand::PickUpSupplies, _) => station_target(target).map(OrderKind::PickUpSupplies),
         (PanelCommand::DropOffSupplies, _) => tower_target(target).map(OrderKind::DropOffSupplies),
         (PanelCommand::AttachToTower, _) => tower_target(target).map(OrderKind::AttachToTower),
+        (PanelCommand::UnloadAllAt, Ground(point)) => Some(OrderKind::UnloadAllAt(point)),
         _ => None,
     }
 }

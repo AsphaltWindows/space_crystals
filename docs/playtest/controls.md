@@ -308,6 +308,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 | R | PickUp | Pick Up Supplies | click a target; Shift queues |
 | S | Drop | Drop Off Supplies | click a target; Shift queues; greyed: "Not carrying resources" |
 | D | Attach | Attach to Tower | click a target; Shift queues |
+| F | Unload | Unload All | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
 ### Buildings

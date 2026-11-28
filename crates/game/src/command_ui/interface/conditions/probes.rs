@@ -68,6 +68,13 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
             kind: OrderKind::Thrust(Vec2::ZERO),
             queue: false,
         }
+    } else if command == PanelCommand::UnloadAllAt {
+        // The gate's checks of the carrier don't read the point.
+        Command::Order {
+            units: objects,
+            kind: OrderKind::UnloadAllAt(Vec2::ZERO),
+            queue: false,
+        }
     } else if matches!(
         command,
         PanelCommand::Shroud

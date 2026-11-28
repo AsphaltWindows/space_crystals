@@ -212,6 +212,7 @@ fn the_rule_on_abilities_and_targets() {
         refuses_illusions: false,
         carrier: None,
         supply_tower: None,
+        unit: None,
     };
     let follow = OrderKind::Move(Target::Object(ObjectId(5)));
     let attack = OrderKind::Attack(ObjectId(5));
@@ -505,7 +506,11 @@ fn the_rule_on_abilities_and_targets() {
         kind: ObjectKind::SupplyChopper,
         worker: false,
         transit: Transit::Air,
-        chopper: Some(Chopper { carrying, attached }),
+        chopper: Some(Chopper {
+            carrying,
+            attached,
+            room: 4,
+        }),
         ..drone(false)
     };
     let tower = |attached| Aimed {
@@ -526,6 +531,7 @@ fn the_rule_on_abilities_and_targets() {
             chopper: Some(Chopper {
                 carrying,
                 attached: Some(ObjectId(5)),
+                room: 4,
             }),
             ..chopper(carrying, None)
         };

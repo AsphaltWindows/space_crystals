@@ -63,7 +63,8 @@
 //!   it carries Supplies, Attach to Tower while it doesn't ("Right-click own SupplyTower (when carrying supplies):
 //!   issues DropOffSupplies command", "(when not carrying supplies): issues AttachToTower command"), but for a tower
 //!   another chopper is attached to, which takes none of them (the gate's `Reject::TowerTaken`): a Move to it, as for
-//!   "other friendly/neutral Object".
+//!   "other friendly/neutral Object". (M6-GS2) An own unit its hold takes, while it carries no Supplies and has the
+//!   places free, gives Load ([`Rule::Load`]).
 //! - **An enemy** (another player's object) that the unit can attack gives Attack: it has an attack whose
 //!   TargetDomain allows the object's domain (`systems/combat.md > ValidTarget` 3; [`Abilities::attacks`], by
 //!   `combat::can_hit`, the gate's and the client's check too), and the object is destructible.
@@ -132,6 +133,9 @@ pub struct Chopper {
     pub carrying: bool,
     /// The Supply Tower it is attached to (`supply_run::attached_to`).
     pub attached: Option<ObjectId>,
+    /// The places free aboard for units (`Sim::room`), as the gate counts them; [`Abilities::of`] has no sim to ask
+    /// and gives the whole hold, which `Sim::default_order_of` and the client replace.
+    pub room: u32,
 }
 
 impl Abilities {
@@ -163,6 +167,7 @@ impl Abilities {
             chopper: o.chopper.as_ref().map(|state| Chopper {
                 carrying: state.supplies() > 0,
                 attached: state.attached,
+                room: carry::def_of(o).map_or(0, |def| def.capacity),
             }),
         })
     }
@@ -221,6 +226,9 @@ pub struct Aimed {
     /// If it is a Supply Tower of the unit's owner's in operation (`supply_run::is_tower`), the chopper
     /// attached to it, `Some(None)` for none. `None` for anything else.
     pub supply_tower: Option<Option<ObjectId>>,
+    /// (M6-GS2) Its kind, if it is a unit of the unit's owner's on the map, which a carrier that takes the Load input
+    /// loads ([`Rule::Load`]). `None` for anything else.
+    pub unit: Option<ObjectKind>,
 }
 
 /// What a unit's default command is resolved against.
@@ -267,6 +275,11 @@ pub enum Rule {
     /// A Supply Delivery Station, for a Supply Chopper: Pick Up Supplies; an own Supply Tower with no other
     /// chopper attached: Drop Off Supplies while it carries Supplies, Attach to Tower while it doesn't.
     SupplyRun,
+    /// (M6-GS2) An own unit that a carrier taking the Load input (`carry::loads_by_order`: the Supply Chopper), with no
+    /// Supplies aboard and the places free, takes in: Load
+    /// (`factions/gdo/units/supply_chopper.md > Unit Transport`: "only if the chopper is not carrying Supplies and has
+    /// room").
+    Load,
     /// An enemy the unit can attack, its type taking Attack orders: Attack.
     Attack,
 }
@@ -288,6 +301,7 @@ pub const RULES: &[Rule] = &[
     Rule::Repair,
     Rule::Rebase,
     Rule::SupplyRun,
+    Rule::Load,
     Rule::Attack,
 ];
 
@@ -333,6 +347,12 @@ impl Rule {
                     true => OrderKind::DropOffSupplies(id),
                     false => OrderKind::AttachToTower(id),
                 })
+            }
+            Rule::Load => {
+                let chopper = unit.chopper?;
+                let def = carry::def_of_kind(unit.kind).filter(|def| carry::loads_by_order(def))?;
+                let places = carry::places(def, target.unit?)?;
+                (!chopper.carrying && places <= chopper.room).then_some(OrderKind::Load(id))
             }
             Rule::Attack => {
                 (target.enemy && target.destructible && unit.attacks(target.domain)).then_some(OrderKind::Attack(id))

@@ -7,7 +7,9 @@ use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{Command, Faction, PlayerId, SpawnAt, TilePos, supply_run};
 
 use super::*;
-use crate::command_ui::feedback::{NO_CHOPPER_TEXT, NOTHING_CARRIED_TEXT, unavailable_text};
+use crate::command_ui::feedback::{
+    CARRIES_UNITS_TEXT, NO_CHOPPER_TEXT, NOTHING_CARRIED_TEXT, NOTHING_INSIDE_TEXT, unavailable_text,
+};
 
 const TOWER: ObjectKind = ObjectKind::SupplyTower;
 const CHOPPER: ObjectKind = ObjectKind::SupplyChopper;
@@ -108,7 +110,7 @@ fn the_supply_towers_s_schedules_deliveries_once_a_chopper_is_attached() {
 #[test]
 fn the_supply_choppers_panel_picks_up_drops_off_and_attaches() {
     use ButtonLook::{Common, Disabled};
-    use PanelCommand::{AttachToTower, Attack, DropOffSupplies, HoldPosition, Move, PickUpSupplies, Stop};
+    use PanelCommand::{AttachToTower, Attack, DropOffSupplies, HoldPosition, Move, PickUpSupplies, Stop, UnloadAllAt};
     let t = field(false);
     let one = Selection::new([(id(2), CHOPPER)]);
     let empty = panel_of(&t, &one);
@@ -122,6 +124,7 @@ fn the_supply_choppers_panel_picks_up_drops_off_and_attaches() {
             (r, c(PickUpSupplies), Common),
             (s, c(DropOffSupplies), Disabled),
             (d, c(AttachToTower), Common),
+            (slot(1, 3), c(UnloadAllAt), Disabled),
             (slot(2, 1), c(Stop), Common),
         ]
     );
@@ -163,4 +166,46 @@ fn the_supply_choppers_panel_picks_up_drops_off_and_attaches() {
     let mixed = panel(&with_pk, InterfaceState::DefaultState, &Conditions::default());
     assert_eq!(mixed.get(slot(1, 0)).map(|shown| shown.button), Some(c(Attack)));
     assert_eq!(empty.get(slot(1, 0)), None, "no A alone");
+}
+
+/// With a Peacekeeper aboard, the Chopper's panel (`factions/gdo/units/supply_chopper.md >
+/// ObjectInterfaceState[SupplyChopper]`) swaps its kinds: F Unload All awaits a point and queues, and is greyed while
+/// no one is aboard (`Reject::NothingInside`); R, S and D are greyed (`Reject::CarriesUnits`) while someone is.
+#[test]
+fn a_loaded_chopper_unloads_at_a_point_and_greys_the_supply_commands() {
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::UnloadAllAt;
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(32); 24].join("\n"))
+        .faction(P1, Faction::Gdo)
+        .spawn(CHOPPER, Some(P1), SpawnAt::Point(Vec2::new(900.0, 400.0)))
+        .spawn(PK, Some(P1), SpawnAt::Point(Vec2::new(800.0, 400.0)))
+        .start();
+    t.run_until(1);
+    let one = Selection::new([(id(1), CHOPPER)]);
+    let (r, s, d, f) = (slot(0, 3), slot(1, 1), slot(1, 2), slot(1, 3));
+    let empty = panel_of(&t, &one);
+    assert_eq!(state(&empty, f), (Some(Disabled), Some(NOTHING_INSIDE_TEXT)));
+    assert_eq!([r, d].map(|at| state(&empty, at).0), [Some(Common), Some(Common)]);
+    assert_eq!(empty.get(f).unwrap().label(), "Unload");
+    assert_eq!(empty.name(f), Some("Unload All".into()));
+    let enter = Command::Order {
+        units: vec![id(2)],
+        kind: OrderKind::Enter(id(1)),
+        queue: false,
+    };
+    t.at(2, P1, enter);
+    for _ in 0..300 {
+        if !t.sim().passengers(id(1)).is_empty() {
+            break;
+        }
+        t.step();
+    }
+    assert_eq!(t.sim().passengers(id(1)).len(), 1, "boarded");
+    let loaded = panel_of(&t, &one);
+    assert_eq!(state(&loaded, f), (Some(Common), None));
+    assert_eq!(press(&loaded, f), SlotPress::AwaitTarget(UnloadAllAt));
+    for at in [r, s, d] {
+        assert_eq!(state(&loaded, at), (Some(Disabled), Some(CARRIES_UNITS_TEXT)));
+    }
+    assert!(UnloadAllAt.needs_target() && UnloadAllAt.queues() && !UnloadAllAt.instance_only());
 }

@@ -240,6 +240,11 @@ pub const NO_CHARGES_TEXT: &str = "Every charge is spent";
 /// (`Reject::NoChopperAttached`; `factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`: "Only
 /// available if tower has an attached chopper"). Placeholder wording.
 pub const NO_CHOPPER_TEXT: &str = "No chopper attached";
+/// The messages of a chopper's supply command with units aboard (`Reject::CarriesUnits`) and of a Load with Supplies
+/// aboard (`Reject::CarriesSupplies`; `factions/gdo/units/supply_chopper.md > Cargo`: "One kind at a time").
+/// Placeholder wording.
+pub const CARRIES_UNITS_TEXT: &str = "The chopper carries units";
+pub const CARRIES_SUPPLIES_TEXT: &str = "The chopper carries Supplies";
 /// The message of a chopper's order on a Supply Tower another chopper is attached to (`Reject::TowerTaken`;
 /// `factions/gdo/economy.md > SupplyTower > Landing and Attachment`: "When a Supply Tower has an attached Supply
 /// Chopper, no other Supply Chopper may land on it"), and of a Pick Up Supplies or a Drop Off Supplies on what isn't a
@@ -458,6 +463,8 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::TankEmpty => TANK_EMPTY_TEXT,
         Reject::NoCharges => NO_CHARGES_TEXT,
         Reject::NoChopperAttached => NO_CHOPPER_TEXT,
+        Reject::CarriesUnits => CARRIES_UNITS_TEXT,
+        Reject::CarriesSupplies => CARRIES_SUPPLIES_TEXT,
         Reject::TowerTaken(_) => TOWER_TAKEN_TEXT,
         Reject::NotAStation(_) => NOT_A_STATION_TEXT,
         Reject::NotASupplyTower(_) => NOT_A_TOWER_TEXT,

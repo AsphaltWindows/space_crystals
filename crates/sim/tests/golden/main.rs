@@ -59,6 +59,7 @@ mod drones;
 mod factory;
 mod garrison;
 mod gdo;
+mod gdo_airlift;
 mod hand_of_heaven;
 mod harness;
 mod mirage;
@@ -369,6 +370,11 @@ fn golden_syndicate_transport() {
 #[test]
 fn golden_gdo_dragonflies() {
     golden("gdo_dragonflies", dragonflies::gdo_dragonflies);
+}
+
+#[test]
+fn golden_gdo_airlift() {
+    golden("gdo_airlift", gdo_airlift::gdo_airlift);
 }
 
 #[test]

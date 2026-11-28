@@ -319,6 +319,11 @@ pub enum Reject {
     /// (`factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`: "Only available if tower has an
     /// attached chopper").
     NoChopperAttached,
+    /// Every chopper of a Pick Up Supplies, a Drop Off Supplies or an Attach to Tower has units aboard
+    /// (`factions/gdo/units/supply_chopper.md > Cargo`: "One kind at a time").
+    CarriesUnits,
+    /// Every carrier of a Load carries Supplies (`factions/gdo/units/supply_chopper.md > Cargo`).
+    CarriesSupplies,
     /// Every unit of a Thrust that thrusts has spent all its charges (`crate::thrust`;
     /// `factions/syndicate/units/prism.md > Movement`: "**Charges never come back**"): what greys a Prism's R.
     NoCharges,
@@ -425,6 +430,8 @@ impl fmt::Display for Reject {
             Reject::NotASupplyTower(id) => write!(f, "object {} is no Supply Tower of the player's in operation", id.0),
             Reject::TowerTaken(id) => write!(f, "Supply Tower {} has another chopper attached", id.0),
             Reject::NoChopperAttached => write!(f, "none of the Supply Towers has a chopper attached"),
+            Reject::CarriesUnits => write!(f, "the chopper carries units"),
+            Reject::CarriesSupplies => write!(f, "the chopper carries Supplies"),
             Reject::NoCharges => write!(f, "every charge is spent"),
             Reject::OneWay(tunnel) => {
                 write!(

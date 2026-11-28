@@ -136,3 +136,62 @@ fn the_supply_runs_commands_take_a_station_or_an_own_tower() {
     assert_eq!(pointer_display(awaiting, &towers, &station()), D::GatherResources);
     assert_eq!(pointer_display(awaiting, &towers, &ground), D::Inactive);
 }
+
+/// (M6-GS2) The Chopper's right-click on an own unit its hold takes is Load, "only if the chopper is not carrying
+/// Supplies and has room" (`sc_sim::orders::resolution::Rule::Load`): not with Supplies aboard, nor with no room left
+/// for the unit; a Peacekeeper's on the Chopper is Enter. Its F awaits a point, which gives an Unload All there under
+/// the Move pointer, and nothing else does.
+#[test]
+fn a_choppers_right_click_loads_an_own_unit_and_its_f_unloads_at_a_point() {
+    use PointerDisplay as D;
+    let own_unit = |kind| {
+        let mut target = on(CursorTarget::FriendlyObject(id(5)), true, Domain::Ground);
+        target.aimed = target.aimed.map(|aimed| Aimed {
+            unit: Some(kind),
+            ..aimed
+        });
+        target
+    };
+    let load = Some(Resolved::Order(OrderKind::Load(id(5))));
+    let pk = own_unit(ObjectKind::Peacekeeper);
+    assert_eq!(object_right_click(chopper(false, None), &pk), load);
+    assert_eq!(right_click_display(&[chopper(false, None)], &pk), D::Enter);
+    assert_ne!(object_right_click(chopper(true, None), &pk), load, "Supplies aboard");
+    let with_room = |room| {
+        let mut unit = chopper(false, None);
+        if let Some(chopper) = unit.abilities.as_mut().and_then(|abilities| abilities.chopper.as_mut()) {
+            chopper.room = room;
+        }
+        unit
+    };
+    assert_eq!(
+        object_right_click(with_room(1), &pk),
+        load,
+        "one place is enough for an infantry unit"
+    );
+    assert_ne!(object_right_click(with_room(0), &pk), load, "no room");
+    let raptor = own_unit(ObjectKind::Raptor);
+    assert_eq!(
+        object_right_click(with_room(4), &raptor),
+        load,
+        "a vehicle takes all four"
+    );
+    assert_ne!(
+        object_right_click(with_room(3), &raptor),
+        load,
+        "a vehicle needs all four"
+    );
+
+    let at = |point| MapTarget::ground(point);
+    let unload = Some(OrderKind::UnloadAllAt(P));
+    assert_eq!(target_order(PanelCommand::UnloadAllAt, &at(P)), unload);
+    assert_eq!(
+        target_order(PanelCommand::UnloadAllAt, &pk),
+        None,
+        "an object isn't a point"
+    );
+    let units = [chopper(true, None)];
+    let awaiting = InterfaceState::awaiting(PanelCommand::UnloadAllAt);
+    assert_eq!(pointer_display(awaiting, &units, &at(P)), D::Move);
+    assert_eq!(pointer_display(awaiting, &units, &pk), D::Inactive);
+}

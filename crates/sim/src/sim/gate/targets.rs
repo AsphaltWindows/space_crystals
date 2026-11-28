@@ -84,6 +84,7 @@ impl Sim {
                     // An own Supply Tower in operation, with the chopper attached to it (`crate::supply_run`).
                     supply_tower: (o.owner == Some(player) && supply_run::is_tower(o))
                         .then(|| supply_run::attached_chopper(self.objects.values(), id)),
+                    unit: (o.owner == Some(player) && o.orders.is_some()).then_some(o.kind),
                 })
             }
             TargetView::Remembered { .. } => {
@@ -106,6 +107,7 @@ impl Sim {
                     refuses_illusions: false,
                     carrier: None,
                     supply_tower: None,
+                    unit: None,
                 })
             }
             TargetView::Gone => None,
@@ -150,7 +152,11 @@ impl Sim {
             Target::Point(p) => Aim::Ground(p),
             Target::Object(id) => Aim::Object(self.aimed(o.owner?, id)?),
         };
-        Some(resolve(Abilities::of(o)?, aim))
+        let mut abilities = Abilities::of(o)?;
+        if let Some(chopper) = &mut abilities.chopper {
+            chopper.room = self.room(o.id);
+        }
+        Some(resolve(abilities, aim))
     }
 
     /// Design change 0136 (`systems/controls/interface.md > What a rally point makes a new unit do`): the order

@@ -569,6 +569,14 @@ impl Conditions {
                     .any(|id| self.modes.carries(id));
                 (!loaded).then_some(WhyUnavailable::Refused(Reject::NothingToDeliver))
             }
+            // (M6-GS2) A chopper with units aboard takes no supply command (`sc_sim::Reject::CarriesUnits`).
+            PanelCommand::PickUpSupplies | PanelCommand::AttachToTower | PanelCommand::DropOffSupplies
+                if recipients(selection, command)
+                    .into_iter()
+                    .all(|id| self.modes.aboard(id)) =>
+            {
+                Some(WhyUnavailable::Refused(Reject::CarriesUnits))
+            }
             PanelCommand::DropOffSupplies => {
                 let carrying = |id| self.modes.chopper(id).is_some_and(|chopper| chopper.carrying);
                 let loaded = recipients(selection, command).into_iter().any(carrying);

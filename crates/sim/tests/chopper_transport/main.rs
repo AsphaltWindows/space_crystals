@@ -11,6 +11,8 @@ use sc_sim::{
     Tick, TilePos, Vec2,
 };
 
+mod kinds;
+
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const CHOPPER: ObjectKind = ObjectKind::SupplyChopper;

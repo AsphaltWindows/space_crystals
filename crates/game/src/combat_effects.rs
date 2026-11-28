@@ -379,10 +379,12 @@ fn hp_bar(map: &Map, o: &Object, alpha: f32, bars: (f32, (Option<f32>, Option<f3
 /// (M6-SB) `o`'s tank bars ([`HpBar::tanks`]): each tank its type has (`sc_sim::patches::tank_def`), the share of it
 /// left (`sc_sim::patches::Tank::fraction`) and its toggle; none for a unit without tanks.
 /// (M6-ST1) The passenger pips of `o` as `sight` shows them ([`HpBar::passengers`]): a carrier's places taken and its
-/// capacity, to its owner, or to anyone while the fog doesn't apply; none for an object that carries no one.
+/// capacity, to its owner, or to anyone while the fog doesn't apply; none for an object that carries no one, or that
+/// carries Supplies.
 fn passenger_pips(sim: &Sim, sight: &Sight, o: &Object) -> Option<(u32, u32)> {
     let def = sc_sim::carry::def_of(o)?;
-    let shown = !sight.is_fogged() || o.owner == Some(sight.player());
+    // (M6-GS2) A chopper with Supplies aboard carries no unit: its Supplies pips show instead.
+    let shown = sc_sim::supply_run::carried(o) == 0 && !sight.is_fogged() || o.owner == Some(sight.player());
     shown.then(|| (def.capacity.saturating_sub(sim.room(o.id)), def.capacity))
 }
 

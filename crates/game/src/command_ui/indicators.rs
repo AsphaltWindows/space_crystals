@@ -173,6 +173,8 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
         OrderKind::Gather(_) | OrderKind::PickUpSupplies(_) => Some(GATHER_COLOR),
         OrderKind::DropOff(_) | OrderKind::DropOffSupplies(_) => Some(RETURN_COLOR),
         OrderKind::AttachToTower(_) => Some(MOVE_COLOR),
+        // (M6-GS2) No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's.
+        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => Some(MOVE_COLOR),
         // `> Indicator assignments`: "AttackGround | Location | Red" (slice M4-O). (M5-K) No row for a Target Lock:
         // placeholder, the Attack's.
         OrderKind::Attack(_) | OrderKind::AttackGround(_) | OrderKind::TargetLock(_) => Some(ATTACK_COLOR),
@@ -182,8 +184,6 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
         // deploys where it stands; (M6-ST1) a carrier unloads round itself.
         OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch | OrderKind::ReturnToBase => None,
         OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
-        // (M6-R2) A Landing carrier's flight to land: shown from slice M6-GS2 on.
-        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => None,
     }
 }
 
@@ -210,7 +210,8 @@ pub fn indicator(sim: &Sim, sight: &Sight, kind: OrderKind) -> Option<Indicator>
         OrderKind::Attack(id) | OrderKind::Enter(id) | OrderKind::Assist(id) | OrderKind::Repair(id) => {
             known(id).then_some(Indicator::Object { id, color })
         }
-        OrderKind::TargetLock(id) | OrderKind::Rebase(id) | OrderKind::AttachToTower(id) => {
+        OrderKind::UnloadAllAt(at) => Some(Indicator::Location { at, color }),
+        OrderKind::TargetLock(id) | OrderKind::Rebase(id) | OrderKind::AttachToTower(id) | OrderKind::Load(id) => {
             known(id).then_some(Indicator::Object { id, color })
         }
         OrderKind::Gather(id) | OrderKind::PickUpSupplies(id) => known(id).then_some(Indicator::Gathering {
@@ -231,8 +232,6 @@ pub fn indicator(sim: &Sim, sight: &Sight, kind: OrderKind) -> Option<Indicator>
         }),
         OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch | OrderKind::ReturnToBase => None,
         OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
-        // (M6-R2) A Landing carrier's flight to land: shown from slice M6-GS2 on.
-        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => None,
     }
 }
 

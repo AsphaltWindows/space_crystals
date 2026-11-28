@@ -139,7 +139,8 @@ impl Sim {
     /// `units` that take the Load (`carry::loads_by_order`), else [`Reject::LacksAbility`]; the unit is `player`'s, on
     /// the map ([`Reject::NotOwned`], [`Reject::UnknownObject`]), and of them those other than it that take it in
     /// (`network::lets_in`: their hold takes its base, with no Supplies aboard), else [`Reject::NotAccepted`]. Their
-    /// room is judged as the unit gets there, as an Enter's is.
+    /// room is judged as the unit gets there, as an Enter's is. A carrier with Supplies aboard takes none
+    /// ([`Reject::CarriesSupplies`]).
     pub(in crate::sim) fn check_load(
         &self,
         player: PlayerId,
@@ -151,6 +152,14 @@ impl Sim {
             .collect();
         if loaders.is_empty() {
             return Err(Reject::LacksAbility);
+        }
+        // `factions/gdo/units/supply_chopper.md > Cargo` ("One kind at a time"): a carrier with Supplies aboard takes
+        // no unit.
+        let loaders: Vec<ObjectId> = (loaders.into_iter())
+            .filter(|id| (self.objects.get(id)).is_some_and(|o| crate::supply_run::carried(o) == 0))
+            .collect();
+        if loaders.is_empty() {
+            return Err(Reject::CarriesSupplies);
         }
         let target = self.referenced(unit, Some(player))?;
         let kind = target.kind;
