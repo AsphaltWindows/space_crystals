@@ -2468,3 +2468,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0202: landed aircraft block ground units (0495). Q0204, Q0205 received.
 - Q0203: Enter interrupts a busy Landing carrier (0496).
 - Q0204: acquisition reach: base sight, effective range, elevation per part (0497).
+- Q0205: relay centre-to-centre, nearest leading Prism (0498).

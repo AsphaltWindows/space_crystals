@@ -51,7 +51,8 @@ Converts the **entire remaining battery** into the **next surge**. A single big 
 2. Click one of the highlighted Prisms: the **target Prism**.
 
 **The relay**
-- Each selected Battery **locks onto its nearest Prism** with its normal thin beam.
+- Each selected Battery **locks onto its nearest Prism that leads to the target Prism** (user, 2026-11-28; Q0205: a nearer Prism that isn't on a chain to the target is passed over) with its normal thin beam.
+- **Relay ranges are measured centre to centre** (user, 2026-11-28; Q0205), unlike weapon ranges: Battery to Prism and Prism to Prism, one number per link whatever the sizes.
 - The beams are **reflected as one beam** along the chain of Prisms to the target Prism.
 - The target Prism becomes **armed**. It **targets enemies in its own range at will**, ground or air, like an attacking unit.
 - **Several Batteries** can feed the same relay.
