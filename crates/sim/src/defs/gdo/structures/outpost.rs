@@ -1,4 +1,4 @@
-//! The Outpost — `factions/gdo/structures/outpost.md` (design change 0366, slice M6-GK): "GDO expansion structure
+//! The Outpost — `factions/gdo/structures/outpost.md`: "GDO expansion structure
 //! created when a Prospector deploys. Its only function is to provide a **build radius**". Its numbers are the
 //! design's "Placeholder stats" (plan decision T84). Nothing constructs it ("Created by - Prospector (Deploy into
 //! Outpost); not built by the Deployment Center"), and no Prospector deploys into one until slice M6-GP.
@@ -7,7 +7,7 @@ use crate::defs::structures::{StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/structures/outpost.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/structures/outpost.md`: its placeholder stats.
 pub(crate) const OUTPOST: ObjectDef = ObjectDef {
     kind: ObjectKind::Outpost,
     name: "Outpost",

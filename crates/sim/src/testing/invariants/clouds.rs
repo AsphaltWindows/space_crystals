@@ -1,6 +1,6 @@
-//! (M5-N4b) The cloud invariant C1 (`crate::shroud`, `Sim::clouds`): every cloud member that channels is a live unit
+//! The cloud invariant C1 (`crate::shroud`, `Sim::clouds`): every cloud member that channels is a live unit
 //! channelling Shroud, in the channel the member names (its order's start, where it stands, its type's radius:
-//! `shroud::member`); (M6-CM) every lingering one vanishes after the end of the tick and within `Spells::linger` ticks
+//! `shroud::member`); every lingering one vanishes after the end of the tick and within `Spells::linger` ticks
 //! of it, at the tick it said the tick before (its time only runs down: [`Lingering`]); no channel is a member twice
 //! (a unit's lingering circle and its new channel's being two); every unit that channels is in exactly one cloud; a
 //! cloud's members are connected, and two clouds never touch ("a connected cloud is simply one cloud",
@@ -18,7 +18,7 @@ use crate::shroud::{self, Cloud};
 use crate::sim::Sim;
 use crate::units::Tick;
 
-/// (M6-CM) What C1 remembers of the tick before: each lingering circle's channel (its unit and its start) and the
+/// What C1 remembers of the tick before: each lingering circle's channel (its unit and its start) and the
 /// tick it vanishes.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Lingering(BTreeMap<(ObjectId, Tick), Tick>);
@@ -213,7 +213,7 @@ mod tests {
         );
     }
 
-    /// (M6-CM) [`saved`] a tick on, Disciple 2 stopped in tick 2: its circle lingers until tick 26.
+    /// [`saved`] a tick on, Disciple 2 stopped in tick 2: its circle lingers until tick 26.
     fn lingering() -> serde_json::Value {
         let mut sim: Sim = serde_json::from_value(saved()).expect("it loads");
         let stop = Command::Order {
@@ -234,7 +234,7 @@ mod tests {
         serde_json::to_value(&sim).expect("a state serializes")
     }
 
-    /// (M6-CM) The negative test of the linger: a lingering circle edited to vanish past the linger, or in the tick
+    /// The negative test of the linger: a lingering circle edited to vanish past the linger, or in the tick
     /// gone, or to another tick than it said the tick before, breaks C1.
     #[test]
     fn a_linger_past_its_time_or_moved_breaks_c1() {

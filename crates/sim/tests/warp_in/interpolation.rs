@@ -1,6 +1,6 @@
 //! HP and Shields while warping in (`factions/colonists/economy.md > Warp In > HP/Shields Interpolation`):
 //! the maxima interpolated by the formulas, and damage taken before or during the Warp In carried through it
-//! (design change 0110).
+//! .
 
 use super::*;
 
@@ -74,7 +74,7 @@ fn damage_taken_while_warping_in_stays_taken() {
 
 /// Design change 0110, for damage "taken before the transformation started too" (its Verification: "Same
 /// arithmetic for a Warp In (Beacon 120 → target MaxHP)"): player 2's Peacekeeper 6 shoots Beacon 1 until it is 40 or
-/// more short of its 120 HP, what its hits get through the Beacon's Shields (slice M3-B); the Robo Portal it then
+/// more short of its 120 HP, what its hits get through the Beacon's Shields; the Robo Portal it then
 /// warps in is exactly as short of each maximum on the way, and completes that short of its 600.
 #[test]
 fn a_damaged_beacon_keeps_its_deficit_through_the_warp_in() {

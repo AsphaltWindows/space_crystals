@@ -17,7 +17,7 @@
 //! immediately"): the first Modes step after its Cooldown's last tick, before the Reloading that followed has run a
 //! tick, starts its conversion, or its shield up, as a press in that tick would.
 //!
-//! (M6-SB) **A tank's toggle** (`Ability::Sludge`, `Ability::Cover`; `crate::patches`) switches no type: it sets the
+//! **A tank's toggle** (`Ability::Sludge`, `Ability::Cover`; `crate::patches`) switches no type: it sets the
 //! tank's toggle at the press, which nothing defers, the unit having no attack ("Toggles follow the mode-switch rule
 //! (keep orders, not queueable)", `factions/syndicate/units/shadebringer.md > Placeholder stats`).
 
@@ -32,7 +32,7 @@ impl Ability {
     /// 0198: "The type, and so the SelectionGroup, switches **at the press**"): a Convert flips a Legionnaire's
     /// (`conversion::converts_to`: "Pressing R **flips the unit's target form**"), a raise or a lowering of the Riot
     /// Shield makes a Peacekeeper the type it asks for, if it is the other one (`riot_shield::toggled_kind`). `None`
-    /// for Set Drop-off Location, (M6-GD) a Buy, (M6-CM) a Mirage and (M6-SB) a tank's toggle, and for a unit without
+    /// for Set Drop-off Location, a Buy, a Mirage and a tank's toggle, and for a unit without
     /// the ability. What the client shows of a press before the sim has it.
     pub fn switched_kind(self, kind: ObjectKind) -> Option<ObjectKind> {
         match self {
@@ -53,9 +53,9 @@ impl Sim {
     /// ability): each of them uses `ability`, at once, in id order. A toggle switches the unit's type (module docs): a
     /// Riot Shield's from where it is, a Legionnaire's keeping the form it has (`conversion::hold_form`: its weapon
     /// and its attack go on as they are) until the Modes step changes it, a conversion that hasn't started and whose
-    /// form is the type again being dropped (`conversion::retarget`). A worker's AssignedDropOff changes. (M6-GD) A Buy
-    /// starts each unit's purchase, paid at the press (`Sim::buy`), until its owner's bank can't pay for one. (M6-CM) A
-    /// Mirage is each unit's cast (`Sim::cast_mirage`). (M6-SB) A tank's toggle goes on or off (`patches::switch`), the
+    /// form is the type again being dropped (`conversion::retarget`). A worker's AssignedDropOff changes. A Buy
+    /// starts each unit's purchase, paid at the press (`Sim::buy`), until its owner's bank can't pay for one. A
+    /// Mirage is each unit's cast (`Sim::cast_mirage`). A tank's toggle goes on or off (`patches::switch`), the
     /// unit's orders kept.
     pub(super) fn use_ability(&mut self, units: &[ObjectId], ability: Ability) {
         for &id in units {
@@ -67,7 +67,7 @@ impl Sim {
                 continue;
             };
             match ability {
-                // (M6-CM) Cast above, the unit's borrow free for the illusions it makes.
+                // Cast above, the unit's borrow free for the illusions it makes.
                 Ability::Mirage => {}
                 // `factions/colonists/units/drone.md > Assigned Drop-off`: it "only updates AssignedDropOff"; the
                 // worker's order goes on.
@@ -76,7 +76,7 @@ impl Sim {
                         worker.drop_off = Some(node);
                     }
                 }
-                // (M6-GD) `crate::stock`: paid at the press, its orders kept; served in id order until the bank can't
+                // `crate::stock`: paid at the press, its orders kept; served in id order until the bank can't
                 // pay (design change 0083's rule for queuing).
                 Ability::Buy => {
                     if !self.buy(id) {
@@ -85,7 +85,7 @@ impl Sim {
                 }
                 // `crate::surge`: the next surge uses the whole pool; the unit's orders go on.
                 Ability::Amplify => surge::amplify(o),
-                // (M6-SB) `crate::patches`: one rule for both toggles.
+                // `crate::patches`: one rule for both toggles.
                 Ability::Sludge { .. } | Ability::Cover { .. } => {
                     if let Some((kind, on)) = ability.toggle() {
                         patches::switch(o, kind, on);

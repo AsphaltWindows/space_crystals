@@ -1,4 +1,4 @@
-//! Every test file is in a test program (slice M5-T). Each crate's integration tests are modules of the few programs
+//! Every test file is in a test program. Each crate's integration tests are modules of the few programs
 //! its `Cargo.toml` lists as `[[test]]` targets, with `autotests = false`, so a file that no program includes would
 //! never be compiled, let alone run. This fails for the sim, the computer players (slice A1) and the client, naming
 //! each such file and the line that includes it (for a folder, its root alone), and each file that two programs

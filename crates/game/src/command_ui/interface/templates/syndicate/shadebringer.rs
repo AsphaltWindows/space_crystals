@@ -26,7 +26,7 @@ const SLUDGE_SLOT: usize = 3;
 /// F: the Cover's ("**F** Cover").
 const COVER_SLOT: usize = 7;
 
-/// The slot of the toggle of a tank that lays `lays`' patches: R for sludge, F for (slice M6-SC) smoke.
+/// The slot of the toggle of a tank that lays `lays`' patches: R for sludge, F for smoke.
 pub const fn slot(lays: PatchKind) -> usize {
     match lays {
         PatchKind::Sludge => SLUDGE_SLOT,

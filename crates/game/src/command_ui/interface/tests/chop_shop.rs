@@ -1,9 +1,9 @@
-//! (M5-N6) The Chop Shop's panel as plain data: the pool buildings', as the Airstrip's is
+//! The Chop Shop's panel as plain data: the pool buildings', as the Airstrip's is
 //! (`factions/cults/structures/chop_shop.md > Placeholder stats`: "Panel like the Armory's (choose a kind with Q/W/E/R
 //! first, then; README > Choosing Recruits, Release and Eject All): **Q: Build Seeker**, **W: Build Hand of Heaven**,
 //! **E: Build Prayer-mobile** (greyed "Requires a Temple" until one stands [...]), **A: Release** in the kind menu;
-//! **A: Eject All**, **C: Set Rally Point**, **X: Cancel Production**", design change 0444; (M5-N10) W, the Hand of
-//! Heaven's; (M5-N11) E, the Prayer-mobile's). In a game: `crates/game/tests/commands/chop_shop.rs`.
+//! **A: Eject All**, **C: Set Rally Point**, **X: Cancel Production**", design change 0444; W, the Hand of
+//! Heaven's; E, the Prayer-mobile's). In a game: `crates/game/tests/commands/chop_shop.rs`.
 
 use sc_sim::RecruitKind;
 
@@ -18,7 +18,7 @@ const PRAYER_MOBILE: ObjectKind = ObjectKind::PrayerMobile;
 
 /// The Chop Shop's DefaultState is a pool building's: the four kinds with their counts of free Recruits inside, A Eject
 /// All, X Cancel Production and C Set Rally Point. KindMenu\[kind\] holds its recipes' trainings in their order,
-/// "**Q: Build Seeker**", (M5-N10) "**W: Build Hand of Heaven**" and (M5-N11) "**E: Build Prayer-mobile**"
+/// "**Q: Build Seeker**", "**W: Build Hand of Heaven**" and "**E: Build Prayer-mobile**"
 /// ([`e_builds_a_prayer_mobile_once_a_temple_stands`]), so named on its panel (`PanelCommand::name_on`, Trains
 /// elsewhere) and labelled with the units' "SKR", "HOH" and "PM", and "**A: Release**", each issued at once; Z goes
 /// back. Ungroupable (design change 0348 point 5: "the Chop Shop is Groupable false"), a command goes to the one Chop
@@ -100,10 +100,10 @@ fn the_chop_shop_builds_seekers_from_its_kind_menus() {
     );
 }
 
-/// (M5-N11) Design change 0444's Verification: "Chop Shop kind menu with 3+ Recruits inside: Q Seeker, W Hand of
+/// Design change 0444's Verification: "Chop Shop kind menu with 3+ Recruits inside: Q Seeker, W Hand of
 /// Heaven, E Prayer-mobile greyed until a Temple exists" (`factions/cults/structures/chop_shop.md > Production`:
 /// "**Prayer-mobile** (wheeled caster; 2 Recruits; requires a Temple)"). With three Plain Recruits free inside and no
-/// Temple, KindMenu\[kind\]'s Q is the Seeker's training and W the Hand of Heaven's (slice M5-N10), both lit, and E the
+/// Temple, KindMenu\[kind\]'s Q is the Seeker's training and W the Hand of Heaven's, both lit, and E the
 /// Prayer-mobile's, named "Build Prayer-mobile" in every kind's menu and labelled with its "PM", greyed as the gate
 /// refuses it (`Reject::Requires`), saying "Requires a Temple" and pressing nothing; Q builds a Seeker meanwhile. Once
 /// a Temple stands, E is lit and builds a Prayer-mobile of a Recruit of the kind at once.
@@ -164,11 +164,11 @@ fn e_builds_a_prayer_mobile_once_a_temple_stands() {
     assert_eq!(TrainFrom(PRAYER_MOBILE, Plain).name(), "Train Prayer-mobile");
 }
 
-/// (M5-N10) The Hand of Heaven's panel is the BasicCombatUnit's (`factions/cults/units/hand_of_heaven.md > Placeholder
+/// The Hand of Heaven's panel is the BasicCombatUnit's (`factions/cults/units/hand_of_heaven.md > Placeholder
 /// stats`: "ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **CanTargetGround** (Attack Ground), as every
 /// attack that can miss"): its DoublyDisjointed missile can target the ground, so D, Attack Ground, is available and
 /// awaits its ground point, as the Seeker's machine gun and the Guard's rifle can't; and it CanReverse, a
-/// TrackedVehicle (slice M5-V2), so W, Reverse, is too.
+/// TrackedVehicle, so W, Reverse, is too.
 #[test]
 fn the_hand_of_heaven_has_attack_ground_and_reverse() {
     use ButtonLook::Common;

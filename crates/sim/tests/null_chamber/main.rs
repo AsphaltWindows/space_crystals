@@ -6,7 +6,7 @@
 //! - `turns`: the turns, 4 at a time for each chamber, 2 s each, first come first served (the plan's six Guards), the
 //!   order the units came in by, a unit trained into the network from its production, two chambers' 8, and (design
 //!   change 0463) a turn done buffing its unit with no chamber left;
-//! - `buff`: what a unit whose turn is done leaves with, by Side A or (M6-SD) by the air exit door: its sight (design
+//! - `buff`: what a unit whose turn is done leaves with, by Side A or by the air exit door: its sight (design
 //!   change 0463: its eye's alone, its AttackMove engaging where an unbuffed one's does) and its hits, its end 20 s
 //!   on, its restart, and none without a chamber;
 //! - `saves`: a game with units waiting, taking their turns, done and buffed goes on alike after a save and in a
@@ -339,7 +339,7 @@ fn row_guards(t: &mut TestSim, backs: &[f32]) -> Vec<ObjectId> {
 }
 
 /// The held store's invariants (`tests/tunnel_network`'s): a held unit is never among the objects, nothing on the map
-/// names one, and every unit an eject queue reserves is held in the queue's Tunnel owner's network; and (M6-SN) a unit
+/// names one, and every unit an eject queue reserves is held in the queue's Tunnel owner's network; and a unit
 /// has a Null Chamber turn only while it is held.
 fn check_held(t: &TestSim) {
     let sim = t.sim();

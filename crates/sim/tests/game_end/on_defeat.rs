@@ -134,7 +134,7 @@ fn every_command_of_a_defeated_player_is_refused() {
 }
 
 /// Plan §9 (the note from M2-D2): a producer handed over to neutral would keep its queue. By T8 that never happens:
-/// a defeated player owns no structure, so a Barracks goes with its queue refunded (design change 0084) before its
+/// a defeated player owns no structure, so a Barracks goes with its queue refunded before its
 /// owner is defeated, and nothing neutral is left that produces.
 #[test]
 fn a_defeat_hands_over_no_producer() {

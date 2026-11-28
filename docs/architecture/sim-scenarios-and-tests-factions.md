@@ -2,22 +2,22 @@
 
 Read this when you write or find a sim test of a Cults, Syndicate or GDO feature, upgrades, game end or determinism.
 
-- **Cults construction tests** (slice M5-E) are `crates/sim/tests/cults_construction/` (`flow.rs`: four Recruits in
-  80 frames paid once, five from one side spread along the wall (0339), two at twice the rate, one alone, a Shift
+- **Cults construction tests** are `crates/sim/tests/cults_construction/` (`flow.rs`: four Recruits in
+  80 frames paid once, five from one side spread along the wall, two at twice the rate, one alone, a Shift
   chain, builders pulled off and back by Assist, the right-click; `refunds.rs`: two of three re-ordered and then the
-  third (0340), killed, after the start, a queued building its last holder drops (0340), X, the queued building after
-  X; `footprint.rs` (slice M5-J1, design changes 0362 and 0372): nine Recruits under a Hall walk off and it starts, a
+  third, killed, after the start, a queued building its last holder drops, X, the queued building after
+  X; `footprint.rs`: nine Recruits under a Hall walk off and it starts, a
   site waiting for one walking off its middle, an enemy and an own Recruit not on the order each failing it, refunded
   once, a Recruit holding it queued holding it back until it walks off, and 0372's Verification, a Hall Shift-placed
   over a builder's spot at a Storage; `gate.rs`: the Armory's Storage, Shift-clicks each
-  paid, Assist's refusals, a Hall flush against the edge and in a corner taken (slice M5-S4, 0387); `crowds.rs`:
+  paid, Assist's refusals, a Hall flush against the edge and in a corner taken; `crowds.rs`:
   twenty-four on a Storage; `hall.rs`: a built Hall's lineage, Halls built flush against the edge (70%: 14 Recruits,
   275 ticks each) and in a corner (49%: 9, 392 ticks), gatherers taken off and back), each tick checking a frame per
   builder at work. `sim/spot_work/tests.rs` (test defs): the wall full
   and those waiting further out moving in, oblong ABAC footprints, 2 × 3 and 2 × 4, at four rotations, and a walk
-  ended on the footprint looking again (0362); `placement/wall/tests.rs` the wall, its search and the way round;
+  ended on the footprint looking again; `placement/wall/tests.rs` the wall, its search and the way round;
   `spot_work/tests.rs` the claim and the reach.
-- **Repair tests** (slice M5-N8) are `crates/sim/tests/repair/` (`rates`: one to four Recruits on an Armory, linear, a
+- **Repair tests** are `crates/sim/tests/repair/` (`rates`: one to four Recruits on an Armory, linear, a
   crystal every 3 HP, each object by its own terms; `bank`: the bank running out, the queued orders going on, a Repair
   given with no crystals; `agents`: a Tunnel for free at Tiers 1 and 2, a Laser Turret lowered and raised, one left
   neutral; `refusals`: the gate's; `regeneration`: a Hideout to full in 100 s, under AoE fire, none once its Tunnel is
@@ -27,19 +27,19 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   `tests/commands/recruit_ui/repairing.rs` (a Storage repaired by a right-click, an Armory entered by one and repaired
   by D, D Inactive at full HP) and `tests/commands/agent_ui/repairing.rs` (a turret repaired, a Tunnel entered by a
   right-click and repaired by D, an expansion refused).
-- **Beacon Deployment tests** (slice M3-F) are `crates/sim/tests/deploy/` (the walk to the footprint's centre and the
-  start on arrival, the 48 frames, the HP from 20 to 120 and damage carried through (0110), Beacon Capacity 10/10 to
-  9/10 to 9/15 and a cancel to 11/10 (0112), the cancel's fractions of HP and Shields and its place (0109, 0111), the
-  Drone's Shields kept as it starts, the load lost or returned (0114), defeat (0113), a destruction, the footprint
+- **Beacon Deployment tests** are `crates/sim/tests/deploy/` (the walk to the footprint's centre and the
+  start on arrival, the 48 frames, the HP from 20 to 120 and damage carried through, Beacon Capacity 10/10 to
+  9/10 to 9/15 and a cancel to 11/10, the cancel's fractions of HP and Shields and its place, the
+  Drone's Shields kept as it starts, the load lost or returned, defeat, a destruction, the footprint
   claimed, auto-targeting taking the footprint, Shift, a save and a replay; in modules by topic: `arrival`, `cancel`,
   `loads`, `beacon`, `saves`) and `crates/sim/tests/deploy_gate/` (one
-  Drone per Deploy; the gate on what the player knows, remembered buildings, hidden units and never-explored ground
-  (0120); failures on arrival for a structure, a unit of either player, a patch, a Drone walled off, and a Drone blocked
-  while overlapping that deploys (0117, 0118); only Cancel on a deploying Beacon (0116); the reservations and
-  `Sim::pending_builds` (0125); a fuzz of the gate and the arrival; in modules by topic: `gate`, `arrival`,
+  Drone per Deploy; the gate on what the player knows, remembered buildings, hidden units and never-explored ground;
+  failures on arrival for a structure, a unit of either player, a patch, a Drone walled off, and a Drone blocked
+  while overlapping that deploys; only Cancel on a deploying Beacon; the reservations and
+  `Sim::pending_builds`; a fuzz of the gate and the arrival; in modules by topic: `gate`, `arrival`,
   `pending`, `fuzz`). Unit tests: `deploy.rs`'s, `placement/tests/`
   (reservations, `Mode::Known`) and `transform/tests.rs` (the load hashed).
-- **Agent-built Tunnel tests** (slice M4-E) are `crates/sim/tests/builds/`, under `check_sites` (each site's worker held
+- **Agent-built Tunnel tests** are `crates/sim/tests/builds/`, under `check_sites` (each site's worker held
   in it and nowhere else) after every tick: `flow` (the order paid at once, the site's HP and completion, the network
   and an Eject, the site's one command, the load kept, what enemies see and target, a cancel, a destruction, the
   defeat), `price` (0233's verification, the refusal, every refund, a price of 0, and the books: a property test over
@@ -49,7 +49,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   counted in its own resource by `build_order::refund_in`) and `rules` (the overlap rule by knowledge and by truth, the
   Drillable area, 0240's hidden expansions for the three factions, a unit on the site, the lingering ghosts'
   reservations). Unit tests: `construction/site.rs`'s (the maximum, who builds what).
-- **Losing Tunnel tests** (slice M4-H) are `crates/sim/tests/losing_tunnels/`, under `check` (no reference dangles,
+- **Losing Tunnel tests** are `crates/sim/tests/losing_tunnels/`, under `check` (no reference dangles,
   each site's worker is held in it, and only a neutral expansion decays) after every tick: `neutral` (the only Tunnel
   falling in combat: the Hideout neutral, seen and remembered by the enemy, the defeat, the Agents neutral, the network
   destroyed, 4 HP a second and the death in the 1600th tick; one of two Tunnels: work lost, the queue refunded, the
@@ -60,7 +60,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   stage, the replay, the decay hashed and saved only while set). Unit tests: `sim/tunnels.rs`'s
   (the decay's arithmetic). In the client, `crates/game/tests/fog_memory/neutral.rs` (the neutral colour, the falling
   HP bar, the record out of sight).
-- **Expansion tests** (slice M4-F) are `crates/sim/tests/expansions/`, under O1 after every tick: `placing` (the
+- **Expansion tests** are `crates/sim/tests/expansions/`, under O1 after every tick: `placing` (the
   expansion method by knowledge and by truth, 0290's units), `building` (paid at the click, Tunnel Space, 400 ticks
   with the damage kept, the second Hideout training, one operation, Eject meanwhile), `cancelling` (150 of 200 by
   either X, the site gone otherwise) and `hidden` (the enemy sees nothing; a Warp In over it red at once). The test
@@ -68,7 +68,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   ExpandMenu's list `defs/syndicate/tests.rs` (against the Tech Tree table, 0291). In the client,
   `command_ui/interface/tests/expansions.rs` (the menu's letters and greying, the placement, the clamp) and
   `crates/game/tests/commands/expansions.rs` (W, the ghost, the click, the bank, the operation and both X's).
-- **Vehicle Assembly tests** (slice M6-SV) are `crates/sim/tests/vehicle_assembly/`, under the invariants and the
+- **Vehicle Assembly tests** are `crates/sim/tests/vehicle_assembly/`, under the invariants and the
   held store's checks after every tick: `building` (refused at Tier 1 and without a Chemical Plant, 250 and 480
   frames from 10% of its HP, its armour's share of a blast and its 1% a second), `production` (the Bike into the
   network for 125 in 240 frames, Tunnel Space 2 at the start, held at 0% for it, and the rallies of 0252), `exit` (out
@@ -80,7 +80,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   `saves`. The 72 × 48 box of plan decision T100
   is `sim/network/tests.rs`'s (a test def). In the client, `command_ui/interface/tests/syndicate.rs` (the VA's Q, W,
   E, R, X and C) and the ExpandMenu's tests above (its A, greyed by tier and by the Chemical Plant).
-- **Factory tests** (slice M6-GF) are `crates/sim/tests/factory/`, under the invariants: `buildings` (each of the
+- **Factory tests** are `crates/sim/tests/factory/`, under the invariants: `buildings` (each of the
   three refused without the one before it, its frames, the Industrial Powerplant's +60 in the Power summary),
   `production` (both vehicles at their cost and time, Unit Control reserved at the start, the Twister's Supply, no
   Prospector or Artillery Rig yet), `exit` (the default rally point in every orientation, five Raptors out of side B
@@ -91,7 +91,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   behind it shot down, the turret turned round; an Attack on a Peacekeeper refused); with
   `sim/producers/tests.rs` (T100's exit spot for a 64 × 48 box) and, in the client,
   `crates/game/tests/commands/factory.rs`.
-- **Air door tests** (slice M6-SD) are `crates/sim/tests/air_doors/`, under the invariants and the held store's
+- **Air door tests** are `crates/sim/tests/air_doors/`, under the invariants and the held store's
   checks after every tick: `building` (the Forge and the Aerospace Assembly, each refused a tier lower and without its
   prerequisite, their prices, frames and armour), `production` (the Phantom into the network behind an Optics Lab,
   and its rally's auto-eject by the air exit door, its 16 ticks' rise holding still), `out` (the two lanes: five
@@ -104,7 +104,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   `ruleset/check/tests.rs`'s. In the client, `command_ui/interface/tests/syndicate.rs` (the AA's Q, W, E, X and C,
   the Phantom's F greyed by tier), the ExpandMenu's tests above (its S and F), `object_render/tunnel.rs` (the doors
   drawn where the sim has them) and `object_render/flight.rs` (the rise and the descent drawn).
-- **Null Chamber tests** (slice M6-SN) are `crates/sim/tests/null_chamber/`, under the invariants and the held store's
+- **Null Chamber tests** are `crates/sim/tests/null_chamber/`, under the invariants and the held store's
   checks after every tick: `main` (its def's numbers, its turn as long as the transit delay), `building` (refused at
   Tier 1 and without a Hideout, its 200 Space Crystals and 480 frames, no turn while it is a site, a turn in the tick
   it is finished), `turns` (a turn from the tick of the entry, and of a training's end; six Guards in at once with one
@@ -115,9 +115,9 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   chamber gives none; a Phantom out of the air exit door buffed) and `saves` (turns under way saved at six points and
   replayed; `Held::service` saved and hashed only while set). `buffs/tests.rs` checks that `BuffKind` hashes and
   saves as the abilities did, `ruleset/check/tests.rs` the turn's bound. In the client, the ExpandMenu's tests above
-  (its D). (Design change 0463) `turns` has a turn done before the last chamber is lost leaving buffed, and `buff` a
+  (its D). `turns` has a turn done before the last chamber is lost leaving buffed, and `buff` a
   buffed Guard on AttackMove engaging where an unbuffed one does, its owner seeing 2 GU farther.
-- **Sludge tests** (slice M6-SB) are `crates/sim/tests/sludge/`, under the invariants (N1 and F1 among them): `building`
+- **Sludge tests** are `crates/sim/tests/sludge/`, under the invariants (N1 and F1 among them): `building`
   (the Vault behind a Hideout for 150 in 400 frames, serving once finished; the Shadebringer behind a Vault for 150 in
   320 frames), `toggle` (on with any charge, 10 a second, parked or not, off at empty, refused at none, the orders
   kept), `trail` (48 su behind it, each patch 10 s, at its front while it backs up), `slow` (0.6 in it and 2 s after, a
@@ -136,7 +136,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   held, the last one winning, and run once it has unfolded), `one_way` (`OneWay` for the Prism alone, its right-click a Move, a group Enter it ignores, no Null Chamber turn nor buff) and `saves` (a save mid-burst; the thrusts in the hash
   and the file only while a unit has them); with `thrust/tests.rs` (the burst, the waits, the allowance, the hash),
   and the ruleset's (`thrusts_are_structure_and_their_numbers_live`, `a_thrust_keeps_its_numbers_positive`, `one_way_is_data_and_structure`), and `a_one_way_unit_is_let_out_and_not_in` in `sim/network/tests.rs`.
-- **Laser Battery tests** (slice M6-SL) are `crates/sim/tests/laser_battery/`, as the real unit: `surges` (18.6 a
+- **Laser Battery tests** are `crates/sim/tests/laser_battery/`, as the real unit: `surges` (18.6 a
   surge from full, the charge falling 5 a second, empty after about 20 s with 11.7 a surge then, Amplify before the
   first surge 86 and emptying the battery, and between two surges spending what it holds), `domains` (mobile ground
   only, deployed air only: `Reject::CannotHit`), `deploy` (48 frames each way with the battery charging through them,
@@ -145,7 +145,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   nothing, `LacksAbility` for a Guard) and `training` (the Vehicle Assembly's E behind an Optics Lab, 200 in 400 frames);
   the golden `syndicate_lasers`; in the client `command_ui/interface/tests/laser_battery.rs` (R and F on both panels),
   `combat_effects/beams.rs` (the beam holds between surges) and the info panel's "Battery a / b" line.
-- **Transport tests** (slice M6-ST1) are `crates/sim/tests/transport/`, under the invariants (U1 among them):
+- **Transport tests** are `crates/sim/tests/transport/`, under the invariants (U1 among them):
   `production` (the Vehicle Assembly's R behind a Forge, 200 in 400 frames, into the network; ejected, boarded),
   `boarding` (four Guards board and a fifth idles beside it; boarding a Transport that drives away; no enemy, no
   vehicle, none while burrowed), `unloading` (four out on the first ring's corners with no overlap, idle; at rest first;
@@ -160,7 +160,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   boards it). In the client, `command_ui/interface/tests/transport.rs` (the panel, F greyed empty),
   `tests/syndicate.rs` (the Vehicle Assembly's R behind a Forge) and `crates/game/tests/combat/main.rs` (the pips, to
   the owner).
-- **Landing tests** (slice M6-GH2) are `crates/sim/tests/landing/`, under the invariants: `slots` (four out of ammo
+- **Landing tests** are `crates/sim/tests/landing/`, under the invariants: `slots` (four out of ammo
   on the four slots, a landing in 16 ticks holding still, F and the right-click home from anywhere, one down left on
   its slot under an overflight, a right-click on another own Airfield landing it there), `rearm` (2 of 5 in 96 ticks,
   then landed until a Move; an order 5 s in leaves with 2; an Attack Move Shift-queued behind F lifts it off as it
@@ -170,7 +170,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   about 33 on a tank before armour, a clump of infantry own units included, nothing in the air). The unit tests in
   `landing/tests.rs` cover the layout, the claims, the
   rise and the rearm's speed; L1's negative test is in `testing/invariants/landings.rs`.
-- **Dragonfly tests** (slice M6-GL) are `crates/sim/tests/dragonfly/`, under the invariants: `training` (the
+- **Dragonfly tests** are `crates/sim/tests/dragonfly/`, under the invariants: `training` (the
   Deployment Center's Propulsion Labs behind an Airfield, the Airfield's W refused until it is placed; 175 Space
   Crystals and 4 Supplies, refused with 3 or 174; 320 frames, landed on a free slot and still, or rising straight up
   for its rally point from IdleSpeed), `missile` (one missile along its heading downs a Sparrow, then home by itself,
@@ -180,7 +180,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   `landing` (`tests/landing`'s domains, destroyed and rearm cases for a Dragonfly) and `separation` (two end 48 su
   apart); with `movement/approach.rs`'s unit tests (the straight-in approach; three starts, far, beside and nearly on
   the spot, each at 24 headings) and G1's held case in `testing/invariants/gliders.rs`.
-- **Supply Tower tests** (slice M6-GS1) are `crates/sim/tests/supply_tower/`, under the invariants, auto-targeting
+- **Supply Tower tests** are `crates/sim/tests/supply_tower/`, under the invariants, auto-targeting
   off: `placement` (the Tower behind a Radar Station, its free chopper down on it and attached, the choppers it trains
   over its centre), `runs` (a pick-up takes all a station holds as it touches down, a drop-off pays it in, the
   right-click gives each, the gate's refusals), `schedule` (a scheduled chopper down on its station in the delivery's
@@ -190,7 +190,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   `sharing` (an Agent's claim kept from a chopper's pick-up) and `supplies` (design change 0436's Verification: 1
   Supply to start, a Field Engineer once a Career Campus stands; a run's Supplies train a Drone Operator). L1's
   chopper arm's negative test is in `testing/invariants/landings.rs`.
-- **Airfield tests** (slice M6-GH1) are `crates/sim/tests/airfield/`, under the invariants: `training` (the
+- **Airfield tests** are `crates/sim/tests/airfield/`, under the invariants: `training` (the
   Hornet's 150 Space Crystals and 2 Supplies, refused with 1, refunded on a cancel; a new Hornet over its Airfield,
   assigned, hovering, or facing its rally point and flying there), `assignment` (the limit of 4 with the queue; a
   Rebase onto another Airfield with room, refused onto a full one, a group's partly; only aircraft, only onto an own
@@ -201,7 +201,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   `movement/drag/tests.rs` (the drift and the approach plan), `aircraft/tests.rs` and, in the client,
   `command_ui/interface/tests/airfield.rs`, `command_ui/resolution/tests/airfield.rs` and `tests/combat/` (the ammo
   pips).
-- **Upgrade tests** (slice M4-G) are `crates/sim/tests/upgrades/`, under O1 after every tick: `costs` (2 then 4, 3
+- **Upgrade tests** are `crates/sim/tests/upgrades/`, under O1 after every tick: `costs` (2 then 4, 3
   then 6, a Tier 3 Tunnel in the Tier 2 price, two started together, 0232's refunds in either order, and the books
   over random starts and cancels), `blocked` (an own neighbour, an enemy's site and Tunnel by the truth, Mountain and
   Water, every map edge at 3 and 4 tiles, the gate's order, and an own lingering ghost that doesn't block and fails on
@@ -226,7 +226,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   base the stream never removes, so that a debug removal doesn't end them; a fight still can (a Grenadier, or a Laser
   Turret in its owner's Tunnel Area, takes a base), and then the tick after the end checks that every command is refused
   and changes nothing, and the stream goes on in a new game (slice M4-M: any seed does, none is hunted for). One seed
-  is one sample, which the next kind or rule reshuffles: **the ignored `robustness::seed_sweep`** (slice M5-Z1) plays
+  is one sample, which the next kind or rule reshuffles: **the ignored `robustness::seed_sweep`** plays
   the first 256 seeds' streams and lists every one that panics, with its message (each of the fuzz's own checks names
   what broke and the tick). A slice that changes the sim runs it before it reports: `cargo test -p sc_sim --release
   --test sim robustness::seed_sweep -- --ignored --nocapture`, about 4 s. At M5-Z1 all 256 pass, and 9 of them end a

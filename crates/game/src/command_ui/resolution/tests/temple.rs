@@ -1,4 +1,4 @@
-//! (M5-N3) The Temple's clicks and pointers: Recruits enter it on a right-click, the sim's one rule, under the Enter
+//! The Temple's clicks and pointers: Recruits enter it on a right-click, the sim's one rule, under the Enter
 //! pointer, and no other kind does; it has no right-click of its own.
 
 use super::*;

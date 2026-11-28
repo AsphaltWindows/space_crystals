@@ -215,7 +215,7 @@ fn owned(sim: &Sim, player: PlayerId) -> u32 {
 /// What player 1's `command`, which the gate takes, pays as it applies: (Space Crystals, Supplies). A Build, of a
 /// Tunnel (an Agent builds nothing else, design change 0359), pays its price once the Builds it replaces, its Agent's
 /// own, have gone (`Sim::give_order`; the gate refuses one with Shift to an Agent that has one): the count of what
-/// player 1 has, its Agent's Builds of a Tunnel left out. An Expand pays its expansion's cost (design change 0254).
+/// player 1 has, its Agent's Builds of a Tunnel left out. An Expand pays its expansion's cost.
 fn pays(sim: &Sim, command: &Command) -> (u32, u32) {
     match command {
         Command::Order {
@@ -322,7 +322,7 @@ struct Coverage {
     failed: u32,
     cancelled: u32,
     completed: u32,
-    /// The expansions cancelled (slice M4-Z), Hideouts and Laser Turrets.
+    /// The expansions cancelled, Hideouts and Laser Turrets.
     expansion_cancelled: u32,
 }
 
@@ -334,7 +334,7 @@ struct Coverage {
 /// an area over another), which changes nothing; Agents complete Tunnels and are ejected again. After every tick the
 /// Supplies spent less those refunded equal the formula's total for what player 1 has, over the Tunnel it started with,
 /// and the price is the count of what it has. Among the commands, Tunnel 1's expansions, Hideouts and Laser Turrets
-/// (slices M4-Z and M4-S2), their sites cancelled and refunded in Space Crystals (design change 0254): both of player
+/// (slices M4-Z and M4-S2), their sites cancelled and refunded in Space Crystals: both of player
 /// 1's banks balance every tick, by
 /// `testing::build_order::Books` and `testing::syndicate::SupplyBooks`, each with what the tick's command paid in its
 /// resource ([`pays`]).

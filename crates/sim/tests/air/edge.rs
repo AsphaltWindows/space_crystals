@@ -90,11 +90,11 @@ fn past_the_edge_it_stays_visible_and_attackable_as_at_the_nearest_edge_tile() {
     assert_eq!(t.pos(2), militant, "the Militant never moved");
 }
 
-/// (M6-GK) A Hornet, the HoverCraft of these tests: 48 × 48, its box reaching 24 su from its centre.
+/// A Hornet, the HoverCraft of these tests: 48 × 48, its box reaching 24 su from its centre.
 const HORNET: ObjectKind = ObjectKind::Hornet;
 const HORNET_HALF: f32 = 24.0;
 
-/// (M6-GK) The gate puts a HoverCraft only where its box lies on the map (`systems/units.md > Air Collision > Map
+/// The gate puts a HoverCraft only where its box lies on the map (`systems/units.md > Air Collision > Map
 /// edge`: "HoverCraft stay inside the map"), as it puts a ground unit only where its box is clear of the tiles and inside
 /// the map: a spawn or a teleport of a Hornet whose box would hang over an edge is refused as Blocked, as a Militant's
 /// is. A Glider may be put there: it may fly past the edge.
@@ -151,10 +151,10 @@ fn a_hovercraft_is_put_only_where_its_box_lies_on_the_map() {
     }
 }
 
-/// (M6-GK) A HoverCraft's own move is held inside the map (design change 0045: "clamp HoverCraft to the map"). A Hornet
+/// A HoverCraft's own move is held inside the map (design change 0045: "clamp HoverCraft to the map"). A Hornet
 /// with its box against the east edge, facing east, is sent north. It turns 8° a frame, and its forward thrust along
 /// its facing pushes it east as it turns: the drift that took one past the edge in the fuzz's seed 81. The edge holds
-/// it, its box on the map every tick, and stops it as an obstacle does (design change 0035): the move's part past the
+/// it, its box on the map every tick, and stops it as an obstacle does: the move's part past the
 /// edge is dropped, and no momentum is left. It flies on north along the edge and arrives.
 #[test]
 fn a_hovercraft_turning_at_the_edge_is_held_inside_the_map() {
@@ -180,7 +180,7 @@ fn a_hovercraft_turning_at_the_edge_is_held_inside_the_map() {
     assert_eq!((t.pos(1), t.mover(1).status), (goal, MoveStatus::Arrived));
 }
 
-/// (M6-GK) A HoverCraft sent to a point within half its box of the map's edge arrives where its box lies on the map,
+/// A HoverCraft sent to a point within half its box of the map's edge arrives where its box lies on the map,
 /// Idle, without a repath and without failing. Its path ends at the nearest point at which its box lies on the map
 /// (`paths::serve`), as a ground unit's ends at the nearest point it can reach; within a step of its path's end it lands
 /// on it and has arrived (`movement::follow`'s arrival rule). A Hornet sent to the map's corner stops with its box in the

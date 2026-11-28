@@ -1,5 +1,5 @@
 //! The objects a game starts with (`Scenario::start_objects`): the map's pre-placed objects and the Starting Layouts
-//! the players get, checked together, and the starting units' lineage (slice M5-B).
+//! the players get, checked together, and the starting units' lineage.
 
 use std::collections::BTreeSet;
 

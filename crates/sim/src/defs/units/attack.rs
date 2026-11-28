@@ -50,14 +50,14 @@ pub enum TargetDomain {
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum TargetType {
     SingleTarget,
-    /// With its `AoERadius`, grid units, and (M5-S8) the domain its blast hits ([`BlastDomain`]).
+    /// With its `AoERadius`, grid units, and the domain its blast hits ([`BlastDomain`]).
     AoE {
         radius: f32,
         blast: BlastDomain,
     },
 }
 
-/// (M5-S8) Which objects an area attack's blast hits, by their domain (`systems/combat.md > AoEDamage`; `combat::area`).
+/// Which objects an area attack's blast hits, by their domain (`systems/combat.md > AoEDamage`; `combat::area`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BlastDomain {
     /// The attack's TargetDomain: `systems/combat.md > AoEDamage`, "AoE only affects units whose domain matches the
@@ -108,7 +108,7 @@ pub struct SurgeDef {
     pub constant: f32,
 }
 
-/// (M5-K) `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`: the numbers of a unit's Target Lock
+/// `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`: the numbers of a unit's Target Lock
 /// ([`UnitDef::target_lock`]). Its locked missiles are its weapon's, homing (`combat::target_lock`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TargetLockDef {

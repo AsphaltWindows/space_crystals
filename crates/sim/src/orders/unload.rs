@@ -1,4 +1,4 @@
-//! (M6-ST1) The Unload All order's behaviour (`OrderKind::UnloadAll`, plan decision T94),
+//! The Unload All order's behaviour (`OrderKind::UnloadAll`, plan decision T94),
 //! `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "**Unloading**: **F: Unload All** (above
 //! ground only; they come out around it)" (`crate::carry`).
 //!
@@ -14,7 +14,7 @@
 //! - **A queued Unload All** that starts with no one aboard, or with the carrier no longer one that loads, ends with no
 //!   unload: the gate judged it as it was given.
 //!
-//! (M6-R2) **A Landing carrier's orders** (`systems/mechanics/carrying.md > Landing carrier`, `crate::carry`): its
+//! **A Landing carrier's orders** (`systems/mechanics/carrying.md > Landing carrier`, `crate::carry`): its
 //! targeted Unload All (`OrderKind::UnloadAllAt`, [`run_at`]) and its Load (`OrderKind::Load`, [`run_load`]) fly it
 //! to land by Field landing, asking for it in each tick until it is on its spot (`Mover::land_at`;
 //! `systems/mechanics/aircraft_landing.md > Field landing`: "a blocked spot means the nearest free spot"). Down, the
@@ -35,7 +35,7 @@ pub(super) fn run() -> bool {
     false
 }
 
-/// (M6-R2) One tick of a targeted Unload All at `at` (module docs): until the carrier is on a spot, it asks to land at
+/// One tick of a targeted Unload All at `at` (module docs): until the carrier is on a spot, it asks to land at
 /// the free one nearest `at`. Never complete.
 pub(super) fn run_at(at: Vec2, unit: &mut Unit) -> bool {
     if unit.landing().is_none() {
@@ -44,7 +44,7 @@ pub(super) fn run_at(at: Vec2, unit: &mut Unit) -> bool {
     false
 }
 
-/// (M6-R2) One tick of a Load of unit `target` (module docs): until the carrier is on a spot, it asks to land at the
+/// One tick of a Load of unit `target` (module docs): until the carrier is on a spot, it asks to land at the
 /// free one nearest the unit, beside it, the unit itself in the way (`Sim::field_spot`). Never complete: with the
 /// unit gone from the map (aboard, or out of the game), the economy phase's step ends it.
 pub(super) fn run_load(target: ObjectId, unit: &mut Unit, world: &World) -> bool {
@@ -56,7 +56,7 @@ pub(super) fn run_load(target: ObjectId, unit: &mut Unit, world: &World) -> bool
     false
 }
 
-/// Whether `o`'s current order is an Unload All, untargeted or (M6-R2) targeted, for the economy phase's step (module
+/// Whether `o`'s current order is an Unload All, untargeted or targeted, for the economy phase's step (module
 /// docs).
 pub(crate) fn unloading(o: &Object) -> bool {
     (o.orders.as_ref())

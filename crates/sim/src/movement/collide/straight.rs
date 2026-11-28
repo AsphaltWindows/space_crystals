@@ -1,4 +1,4 @@
-//! (M3-D2) A move in a straight line, as far as it is free: the walk out of a portal's energy doorway (design change
+//! A move in a straight line, as far as it is free: the walk out of a portal's energy doorway (design change
 //! 0145, `super::super::doorway::emerge`), which goes neither round nor along what is in its way.
 
 use glam::Vec2;

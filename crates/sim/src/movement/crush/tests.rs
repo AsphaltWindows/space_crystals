@@ -135,7 +135,7 @@ fn a_crusher_that_neither_moves_nor_turns_crushes_nothing() {
     assert!(crushed(&bodies, at, 0.0).is_empty());
 }
 
-/// [`drives`] (design change 0453): a crusher's move crushes at any speed, Moving, Reversing or Stopping (coasting to
+/// [`drives`]: a crusher's move crushes at any speed, Moving, Reversing or Stopping (coasting to
 /// rest, or braking against its leg), and from rest, unless its attack holds it at rest; a Light Infantry's never.
 #[test]
 fn a_crusher_s_move_crushes_at_any_speed() {
@@ -145,7 +145,7 @@ fn a_crusher_s_move_crushes_at_any_speed() {
         reverses,
         ..Mover::default()
     };
-    // (M6-ST1) A base's flag, as its types without one of their own have it (`UnitDef::crushes`).
+    // A base's flag, as its types without one of their own have it (`UnitDef::crushes`).
     let drives = |base: &UnitBaseDef, mover: &Mover, held: bool| super::drives(base.crushes, mover, held);
     let at_rest = mover(Vec2::ZERO, false);
     let east = Vec2::new(3.0, 0.0);

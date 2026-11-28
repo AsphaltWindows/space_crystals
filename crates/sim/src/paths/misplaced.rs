@@ -43,7 +43,7 @@ pub(crate) fn misplaced<'a>(
             continue;
         };
         let half = silhouette / 2.0;
-        // (M6-ST1) Its type's Domain and grid, its own over its base's (`UnitDef::domain`).
+        // Its type's Domain and grid, its own over its base's (`UnitDef::domain`).
         let domain = unit.domain();
         let on_impassable = unit.nav_class().is_some_and(|class| {
             let size = nav::size_class(silhouette);

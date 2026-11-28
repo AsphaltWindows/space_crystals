@@ -83,45 +83,45 @@ impl StateHash for OrderKind {
                 flip_h.hash(h);
                 flip_v.hash(h);
             }
-            // (M5-E) A new tag, hashed only while a unit carries the order.
+            // A new tag, hashed only while a unit carries the order.
             OrderKind::Assist(site) => {
                 h.tag(12);
                 site.hash(h);
             }
-            // (M5-N8) A new tag, hashed only while a unit carries the order.
+            // A new tag, hashed only while a unit carries the order.
             OrderKind::Repair(target) => {
                 h.tag(13);
                 target.hash(h);
             }
-            // (M5-N4b) A new tag, hashed only while a unit carries the order.
+            // A new tag, hashed only while a unit carries the order.
             OrderKind::Shroud => h.tag(14),
-            // (M5-V2) A new tag, hashed only while a unit carries the order.
+            // A new tag, hashed only while a unit carries the order.
             OrderKind::Reverse(p) => {
                 h.tag(15);
                 p.hash(h);
             }
-            // (M5-K) A new tag, hashed only while a unit carries the order.
+            // A new tag, hashed only while a unit carries the order.
             OrderKind::TargetLock(target) => {
                 h.tag(16);
                 target.hash(h);
             }
-            // (M6-GD) A new tag, hashed only while a unit carries the order.
+            // A new tag, hashed only while a unit carries the order.
             OrderKind::Launch => h.tag(17),
-            // (M6-GH1) New tags, hashed only while a unit carries the order.
+            // New tags, hashed only while a unit carries the order.
             OrderKind::Rebase(airfield) => {
                 h.tag(18);
                 airfield.hash(h);
             }
             OrderKind::ReturnToBase => h.tag(19),
-            // (M6-GA) A new tag, hashed only while a unit carries the order: 21, the Director's (slice M6-SN's 22).
+            // A new tag, hashed only while a unit carries the order: 21, the Director's (slice M6-SN's 22).
             // Tag 20 is unused, and no later slice takes it: slice M6-CM, for which it was set aside, needed no order.
             OrderKind::VehicleDeploy { into } => {
                 h.tag(21);
                 into.hash(h);
             }
-            // (M6-ST1) A new tag, hashed only while a unit carries the order: 25, the Director's.
+            // A new tag, hashed only while a unit carries the order: 25, the Director's.
             OrderKind::UnloadAll => h.tag(25),
-            // (M6-R2) New tags, hashed only while a unit carries the order: 36 and 37, the Director's.
+            // New tags, hashed only while a unit carries the order: 36 and 37, the Director's.
             OrderKind::Load(unit) => {
                 h.tag(36);
                 unit.hash(h);

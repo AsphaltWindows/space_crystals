@@ -18,7 +18,7 @@
 //!   Finished, its first unit is ready to leave from that tick ([`Sim::ready_to_leave`], `Held::leaving`), and the
 //!   entry waits at 100% while units ready before it go first.
 //! - **Leaving** (`Sim::step_holding`, `sim/holding.rs`): the building lets its ready units out one at a time through
-//!   its exit doorway, in the order they are ready (design change 0348), a training's unit coming out as the unit it
+//!   its exit doorway, in the order they are ready, a training's unit coming out as the unit it
 //!   trains ([`Sim::train`]), an augmentation order's augmented ([`Sim::augment`], slice M5-N1b), a Release's
 //!   unchanged ([`Sim::complete`]); the entry then leaves the queue, and the next starts in the next tick, as at any
 //!   producer.
@@ -51,7 +51,7 @@ impl Sim {
         self.free_where(building, |o| o.augmentation.kind() == kind)
     }
 
-    /// (M5-N1b) The free units of type `unit` and kind `kind` in `building`'s pool, longest inside first: those an
+    /// The free units of type `unit` and kind `kind` in `building`'s pool, longest inside first: those an
     /// Altar's order or Release for them takes, in that order (`factions/cults/augmentation.md > Altar > Augmentation
     /// Orders`: "reserves one unit of the selected type and AugmentationState from StoredUnits").
     pub fn free_units_of(&self, building: ObjectId, unit: ObjectKind, kind: RecruitKind) -> Vec<ObjectId> {
@@ -72,7 +72,7 @@ impl Sim {
         self.counts_where(building, |_| true)
     }
 
-    /// (M5-N1b) How many free units of type `unit` of each kind `building`'s pool has, in `RecruitKind::ALL`'s order:
+    /// How many free units of type `unit` of each kind `building`'s pool has, in `RecruitKind::ALL`'s order:
     /// what an Altar's AugmentMenu\[UnitType\] counts (`factions/cults/augmentation.md > Altar >
     /// ObjectInterfaceState[Altar]`: "Each tile shows the count of unreserved units of that type and state in
     /// StoredUnits; disabled if there are none"), and their sum its DefaultState's tile of the type.
@@ -130,7 +130,7 @@ impl Sim {
     /// consumed, so that the Halls' usage stays as it was).
     /// - **HP** (`> Training`): "infantry trained from a Recruit **keep the Recruit's damage** (the missing HP carries
     ///   over); vehicles and aircraft come out at full HP" (`transform::follow_max`: the HP moves with the MaxHP, the
-    ///   damage staying). (M5-N1a) The MaxHP before and after are the unit's with its Augmentations
+    ///   damage staying). The MaxHP before and after are the unit's with its Augmentations
     ///   (`Object::max_hp_with`): a Constitution Recruit's 60, a vehicle's own.
     /// - **Augmentations** (`factions/cults/augmentation.md > Persistence`): infantry keep them ("a trained unit
     ///   inherits its Recruit's AugmentationState unchanged"), the others lose them ("if augmented Recruits are
@@ -166,7 +166,7 @@ impl Sim {
         }
     }
 
-    /// (M5-N1b) `factions/cults/augmentation.md > Altar > Augmentation Orders`: "When an order finishes, the unit's
+    /// `factions/cults/augmentation.md > Altar > Augmentation Orders`: "When an order finishes, the unit's
     /// AugmentationState is updated (its amounts follow the current research level; see Augmentation > Research
     /// applies to everyone)". Unit `unit`, just out ([`Sim::complete`]), gains the Augmentations `order` applies
     /// (`AugmentOrder::onto`), its HP following its MaxHP (`augmentation::set`, design changes 0330 and 0331: a rise

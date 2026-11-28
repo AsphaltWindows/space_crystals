@@ -9,9 +9,9 @@ use crate::math::PI;
 use crate::player::Faction;
 
 /// `factions/cults/units/sparrow.md`: "A **small glider** built at the Airstrip, with a **machine-gun-style** attack
-/// that hits **both air and ground**". Its numbers (slice M5-G2, plan decision T69): (M5-H1) it flies by them
+/// that hits **both air and ground**". Its numbers (slice M5-G2, plan decision T69): it flies by them
 /// (`movement::glider`, its flight rules in `orders`), keeps apart from other air units by its SeparationRadius
-/// (`movement::air`), and fires from its turret (slice M5-U1). (M5-N7) The Airstrip trains it of a Recruit, and it
+/// (`movement::air`), and fires from its turret. The Airstrip trains it of a Recruit, and it
 /// takes off along the runway (`production::Runway`: "On completion it **takes off from the Airstrip** and **never
 /// lands** again"). Its numbers are the design's "Placeholder stats".
 pub(crate) const SPARROW: ObjectDef = ObjectDef {
@@ -38,7 +38,7 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
         base: UnitBase::Glider, // UnitBase - Glider (must keep moving; circles when idle; systems/units.md)
         // "GliderMovement: IdleSpeed 4 su/frame; MaxSpeed 10 su/frame; Acceleration 0.5 su/frame²; Deceleration 0.5
         // su/frame²; MaxCentripetalAcceleration **0.5 su/frame²** (was 1, "too much grip", user 2026-11-26 ...)"
-        // (design change 0355).
+        // .
         movement: MovementAttrs::Glider {
             idle_speed: 4.0,
             max_speed: 10.0,
@@ -90,7 +90,7 @@ mod tests {
     use crate::defs::cults::tests::timings;
 
     /// A 40×40 Glider, in the air, MaxHP 50, no armour, SightRange 8 (design change 0403: was 6), Groupable;
-    /// GliderMovement from an idle 4 su a frame to 10, with a MaxCentripetalAcceleration of 0.5 (design change 0355); a
+    /// GliderMovement from an idle 4 su a frame to 10, with a MaxCentripetalAcceleration of 0.5; a
     /// turret of a 45° cone turning 8° a frame; a machine gun that can't miss, at air and ground, 3 damage up to 3 grid
     /// units, a shot every 4 frames; Unit Control 1, the Recruit it is made of; a SeparationRadius of 48 su, more than
     /// its Silhouette (design change 0405: was 32).
@@ -137,7 +137,7 @@ mod tests {
         assert_eq!(timings(&attack), ((1, 1, 1, 1), 4), "12 damage a second");
         assert_eq!((unit.rugged_terrain_defense_bonus, unit.worker), (None, None));
         // "SeparationRadius **48** space units (Q0120; raised from 32, 2026-11-27, Q0148: it must exceed the 40 su
-        // Silhouette)" (design change 0405).
+        // Silhouette)".
         assert_eq!(unit.separation_radius, Some(48.0), "design change 0405: 48, was 32");
         assert!(48.0 > def.silhouette().unwrap().max_element());
         assert_eq!(

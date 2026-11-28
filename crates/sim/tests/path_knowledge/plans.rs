@@ -1,6 +1,6 @@
 //! What a plan goes by (`systems/controls/behaviors.md > PathKnowledge`): a unit heads for a hidden wall, sees it and
-//! re-routes (design change 0040); its owner's own structures are known from the start; and it routes around a crystal
-//! field it has never seen (0042).
+//! re-routes; its owner's own structures are known from the start; and it routes around a crystal
+//! field it has never seen.
 
 use super::*;
 

@@ -1,5 +1,5 @@
-//! The types that hold units (plan decision T60, `crate::holding`): their holds (slice M5-F1), their entrance and their
-//! exit (slice M5-F3), the fire of the units inside (slice M5-N2), the augmentation orders of the units inside (slice
+//! The types that hold units (plan decision T60, `crate::holding`): their holds, their entrance and their
+//! exit, the fire of the units inside, the augmentation orders of the units inside (slice
 //! M5-N1b).
 
 use crate::augmentation;
@@ -9,21 +9,21 @@ use crate::defs::{ExitRule, ObjectDef, ObjectKind, StructureDef};
 /// `defs_are_consistent` for the holds of a structure type (`StructureDef::holds`) and its occupants' fire
 /// (`StructureDef::occupants_fire`).
 ///
-/// (M5-F1) A building that holds units (plan decision T60, `crate::holding`): an entrance side and an exit side its
+/// A building that holds units (plan decision T60, `crate::holding`): an entrance side and an exit side its
 /// SymmetryType letters once each, apart; a pool that holds some; units of its own faction, each listed once. One that
 /// also produces releases through the same doorway, on its exit side
 /// (`factions/cults/structures/armory.md > ExitSide - opposite short side (C)`: "Trained units and ejected Recruits
-/// exit through the exit side, one at a time through the exit doorway"), but (M5-N7) for a runway's aircraft, which
+/// exit through the exit side, one at a time through the exit doorway"), but for a runway's aircraft, which
 /// take off along it and use no doorway (`ExitRule::Runway`): the units it holds come out at the runway's far end, its
 /// `toward` side (the Airstrip's C).
-/// (M5-N2) A building with one door lets everyone out at once through its entrance (`ExitRule::AtOnce`, the
+/// A building with one door lets everyone out at once through its entrance (`ExitRule::AtOnce`, the
 /// Garrison's: "one door, entrance and exit"), and produces nothing.
 ///
-/// (M5-N2) The units inside fire only from a building that holds them, has no attack of its own and takes them in:
+/// The units inside fire only from a building that holds them, has no attack of its own and takes them in:
 /// every kind it takes in fires, its own attack or its stand-in's, and the kinds its rules name are kinds it takes in
 /// (`OccupantFire`: the Garrison's "Without units inside, the Garrison does not attack").
 ///
-/// (M5-N1b) Augmentation orders are of the units inside (`ProductionDef::augment`, `factions/cults/augmentation.md >
+/// Augmentation orders are of the units inside (`ProductionDef::augment`, `factions/cults/augmentation.md >
 /// Altar > Augmentation Orders`): a producer that takes them holds units, of kinds it can augment, and lists each order
 /// once, each taking time.
 pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
@@ -48,7 +48,7 @@ pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
             .as_ref()
             .unwrap_or_else(|| panic!("{name}: its occupants fire, none inside"));
         assert!(structure.attack.is_none(), "{name}: fires itself and its occupants");
-        // (M6-CM) A kind inside fires its stand-in's attack, or its own, or nothing (design change 0450: "**Disciples
+        // A kind inside fires its stand-in's attack, or its own, or nothing (design change 0450: "**Disciples
         // and illusions don't fire** from inside (user, 2026-11-27): they are only sheltered"): every stand-in has an
         // attack, and some kind inside fires.
         for &(kind, stand_in) in fire.stand_in {

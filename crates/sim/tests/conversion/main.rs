@@ -1,7 +1,7 @@
 //! Weapon Conversion in the game (slice M3-B; `factions/colonists/units/weapon_conversion.md`, plan decision T26):
 //! its timing and what the unit keeps, who may convert, a mixed group, no cancel and no shelter, the orders that go on
 //! (`> Orders are kept`, design change 0150), saves and replays; `mid_attack`: a Convert pressed mid-attack, which
-//! waits for the Cooldown's end (design change 0153); `target`: a press flips the unit's target form (design change
+//! waits for the Cooldown's end; `target`: a press flips the unit's target form (design change
 //! 0198, slice M3-T), its type switching at the press and its form, its weapon, when its conversion ends. Its pieces
 //! are `conversion`'s unit tests. `TestSim` checks the movement invariants after every tick.
 
@@ -100,8 +100,8 @@ fn phase(sim: &Sim, n: u32) -> Option<AttackPhase> {
     object(sim, n).attack.as_ref().and_then(|attack| attack.phase)
 }
 
-/// `o`'s conversion: `Some(true)` while it waits for its Cooldown's end (design change 0153), its type its target
-/// form already (design change 0198), `Some(false)` under way, `None` without one.
+/// `o`'s conversion: `Some(true)` while it waits for its Cooldown's end, its type its target
+/// form already, `Some(false)` under way, `None` without one.
 fn waits(o: &Object) -> Option<bool> {
     match conversion::waits_to_convert(o) {
         true => Some(true),
@@ -248,7 +248,7 @@ fn a_conversion_cannot_be_cancelled_and_the_unit_stays_attackable() {
     assert_eq!(o.conversion, None);
 }
 
-/// `factions/colonists/units/weapon_conversion.md > Orders are kept` (design change 0150): "The unit holds still for
+/// `factions/colonists/units/weapon_conversion.md > Orders are kept`: "The unit holds still for
 /// the 4 frames, then carries on with its current orders using the other weapon". Player 1's Sabre 1, walking east,
 /// converts in tick 10: it stands from tick 10 to 13 with its Move order still on, then walks on as a Rifle from tick
 /// 14 and arrives. Player 1's Rifle, shooting player 2's Peacekeeper from within its 4 grid units, converts while

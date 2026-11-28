@@ -13,7 +13,7 @@ use crate::player::Faction;
 /// the tests that count the frames of a toggle.
 pub const RIOT_SHIELD_TOGGLE_TICKS: u32 = PEACEKEEPER_RIOT_SHIELD.toggle_ticks;
 
-/// `factions/gdo/units/peacekeeper.md > Riot Shield`: the Peacekeeper's, on both of its types (design change 0173).
+/// `factions/gdo/units/peacekeeper.md > Riot Shield`: the Peacekeeper's, on both of its types.
 const PEACEKEEPER_RIOT_SHIELD: RiotShieldDef = RiotShieldDef {
     lowered: ObjectKind::Peacekeeper,
     raised: ObjectKind::PeacekeeperShielded,
@@ -27,7 +27,7 @@ const PEACEKEEPER_RIOT_SHIELD: RiotShieldDef = RiotShieldDef {
 /// `factions/gdo/units/peacekeeper.md`, shield down.
 pub(crate) const PEACEKEEPER: ObjectDef = PEACEKEEPER_DEF;
 
-/// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types` (design change 0173): "Peacekeeper (Shielded)",
+/// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: "Peacekeeper (Shielded)",
 /// the Peacekeeper with its shield up or on its way up, like the Sabre and Rifle Legionnaire ("They share everything
 /// except what the shield changes"). Its MaxSpeed is halved; that it can't attack is the shield's
 /// (`crate::riot_shield::allows_attack`), so its weapon is the Peacekeeper's, whose reload goes on through a toggle
@@ -48,7 +48,7 @@ pub(crate) const PEACEKEEPER_SHIELDED: ObjectDef = ObjectDef {
     ..PEACEKEEPER_DEF
 };
 
-/// `factions/gdo/units/peacekeeper.md`: what both of its types are (design change 0173).
+/// `factions/gdo/units/peacekeeper.md`: what both of its types are.
 const PEACEKEEPER_DEF: ObjectDef = ObjectDef {
     kind: ObjectKind::Peacekeeper,
     name: "Peacekeeper",
@@ -140,7 +140,7 @@ mod tests {
         assert_eq!(pk.unit_control_cost, Some(1));
     }
 
-    /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types` (design change 0173): Peacekeeper (Shielded)
+    /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: Peacekeeper (Shielded)
     /// is the Peacekeeper but for its name and "what the shield changes": "MaxSpeed is halved (4 → 2 space
     /// units/frame)". Its weapon is the same, which its shield keeps it from using (`riot_shield::allows_attack`); its
     /// Unit Control is the same ("Cost and Unit Control are the same for both types"), and so is its shield, which

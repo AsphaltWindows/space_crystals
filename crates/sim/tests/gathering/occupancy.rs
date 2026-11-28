@@ -36,7 +36,7 @@ fn of_two_drones_arriving_together_the_lower_id_mines_and_the_other_goes_to_the_
 /// `> Patch Occupancy`: "If no patch is unoccupied, it waits at the current patch and mines as soon as it frees
 /// up". Design change 0133 with the Director's choice: of the Drones waiting there, the lowest id mines next,
 /// whoever came first. Design change 0131: a patch its owner has never seen is no patch to go to, re-check after
-/// re-check (0132).
+/// re-check.
 #[test]
 fn with_no_patch_free_drones_wait_and_the_lowest_id_mines_next() {
     // Patch 1; patch 2, 6 grid units east of it, out of everyone's sight; node 3. Drone 4 comes from the west and

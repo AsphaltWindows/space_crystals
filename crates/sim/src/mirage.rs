@@ -1,4 +1,4 @@
-//! (M6-CM) The Disciple's Mirage and its illusions: `factions/cults/units/disciple.md > Spells > Mirage` (design change
+//! The Disciple's Mirage and its illusions: `factions/cults/units/disciple.md > Spells > Mirage` (design change
 //! 0448, with design change 0450's correction and 0452's answer to Q0185).
 //!
 //! - **The cast** (`Ability::Mirage`, `Sim::cast_mirage`): "An **instant** spell: the Disciple creates **4 illusions**
@@ -30,11 +30,11 @@
 //!     `combat::damage::apply`: the HP a hit takes, after every step of `systems/combat.md > DamageModifierOrder`);
 //!   - "They use **no Unit Control**" (`recruitment::Lineages::of`);
 //!   - "Illusions have no energy of their own", and "an illusion's energy bar and InfoPanel always show its **parent's
-//!     current energy**, live" (design change 0452): no `Object::energy`, and [`shown_energy`];
+//!     current energy**, live": no `Object::energy`, and [`shown_energy`];
 //!   - "**No spells**: illusions can't cast" (the gate's `Reject::IllusionsCantCast`);
 //!   - "Illusions can't be augmented at the Altar themselves": a building that augments the units inside it
 //!     (`ProductionDef::augment`: the Altar) doesn't take one in ([`admitted`]); "illusions may enter a Garrison, but
-//!     **don't fire** from it, as Disciples don't" (design change 0450): a Disciple has no weapon, and no stand-in's
+//!     **don't fire** from it, as Disciples don't": a Disciple has no weapon, and no stand-in's
 //!     in a Garrison (`OccupantFire::stand_in`), so neither has an illusion;
 //!   - "**Shroud mirroring**: when the parent Disciple **starts channelling Shroud**, its illusions **play the same
 //!     channelling animation**, but make **no cloud**" (`orders::run::update`): each illusion takes a Shroud order of
@@ -103,7 +103,7 @@ fn direction(i: u32, n: u32) -> Vec2 {
     math::facing_vector(-PI / 2.0 + i as f32 * 2.0 * PI / n as f32)
 }
 
-/// The energy `o` shows, and its pool's maximum, in points (design change 0452): an illusion's parent's, found by
+/// The energy `o` shows, and its pool's maximum, in points: an illusion's parent's, found by
 /// `parent` (on the map or held), "read live" (`crate::energy::of`); every other object's own. `None` without a pool,
 /// and for an illusion whose parent is gone.
 pub fn shown_energy<'a>(o: &Object, parent: impl FnOnce(ObjectId) -> Option<&'a Object>) -> Option<(f32, f32)> {

@@ -215,7 +215,7 @@ fn a_unit_augmented_after_level_1_gets_its_amounts() {
 /// The Director's note on the same tick (plan decision T74: "the research level in effect at that moment" includes
 /// research finishing that frame; with fixed amounts either order gives the same): an Altar's Enhanced Constitution
 /// order on a hurt Plain Recruit (h/40) and Enhanced Constitution Level 1 finish in the same tick, 160 ticks after the
-/// research is queued: the order, 48 ticks long (design change 0391), is queued 112 ticks after it. The Recruit comes
+/// research is queued: the order, 48 ticks long, is queued 112 ticks after it. The Recruit comes
 /// out with +4 Constitution, at 80 MaxHP, its HP 40 up.
 #[test]
 fn an_augmentation_finishing_in_the_tick_level_1_completes_gets_level_1() {

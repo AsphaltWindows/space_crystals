@@ -9,7 +9,7 @@ use glam::Vec2;
 use super::NavGrid;
 use crate::units::{SU_PER_GU, TilePos};
 
-/// Whether the segment from `a` along `d` (to `a + d`) enters the open box `(lo, hi)`. A slab test. (M3-D2) Also the
+/// Whether the segment from `a` along `d` (to `a + d`) enters the open box `(lo, hi)`. A slab test. Also the
 /// test of a portal's way out (`production::exit::EnergyDoorway`), whose own tiles a unit leaving it crosses.
 pub(crate) fn segment_enters_box(a: Vec2, d: Vec2, lo: Vec2, hi: Vec2) -> bool {
     let (mut t_in, mut t_out) = (0.0_f32, 1.0_f32);
@@ -111,7 +111,7 @@ pub fn box_clear(grid: &NavGrid, half: Vec2, p: Vec2) -> bool {
     box_over(grid, half, p, |t| !grid.is_solid(t))
 }
 
-/// (M5-F3) [`box_clear`] by the terrain alone (`NavGrid::is_terrain_solid`): whether a box with half extents `half`
+/// [`box_clear`] by the terrain alone (`NavGrid::is_terrain_solid`): whether a box with half extents `half`
 /// centred on `p` lies inside the map, on tiles the grid's class may stand on whatever stands on them. For a unit put
 /// on the map where a footprint has just gone, before the grids catch up with it (`Sim::evacuate`).
 pub fn box_on_terrain(grid: &NavGrid, half: Vec2, p: Vec2) -> bool {

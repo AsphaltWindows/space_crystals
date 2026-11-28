@@ -1,5 +1,5 @@
 //! The Seeker trained (`factions/cults/units/seeker.md`): of two Recruits, the first of which it is, at full HP and
-//! with no augmentation (design change 0330), and its Unit Control, a point for each of its Recruits' Halls
+//! with no augmentation, and its Unit Control, a point for each of its Recruits' Halls
 //! (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: "A trained unit's Unit Control cost equals
 //! the number of Recruits consumed to produce it, with each point of cost attributed to the originating hall of the
 //! respective Recruit").
@@ -132,7 +132,7 @@ fn usage_of(t: &TestSim, units: &[ObjectId]) -> (u32, u32, u32) {
     (point(H1), point(H2), with.orphaned(P1))
 }
 
-/// The plan's acceptance (slice M5-N6): "a Seeker counts 1 against each of its two Recruits' Halls. Losing one Hall
+/// The plan's acceptance: "a Seeker counts 1 against each of its two Recruits' Halls. Losing one Hall
 /// makes half of it an orphan." A Seeker trained of a Recruit of each of two Halls names them both (`Object::lineage`,
 /// `Sim::train`: the second Recruit's entry appended), a point of its Unit Control cost of 2 at each; the player's
 /// Unit Control is the same in the tick it comes out as in the tick before, its two Recruits' points now its own. Once

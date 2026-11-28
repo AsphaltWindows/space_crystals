@@ -35,7 +35,7 @@ impl Claims {
     }
 
     /// Whether a worker of `owner`'s other than `me` claimed `patch`: all `owner` knows of the claims on a patch out
-    /// of its sight (design change 0139).
+    /// of its sight.
     pub(super) fn by_other_of(&self, patch: ObjectId, me: ObjectId, owner: Option<PlayerId>) -> bool {
         self.0
             .iter()

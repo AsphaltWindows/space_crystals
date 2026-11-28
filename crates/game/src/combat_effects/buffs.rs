@@ -1,11 +1,11 @@
-//! (M5-N5) The marks of the buffs under way (plan §N5: "a buff marker on affected units";
+//! The marks of the buffs under way (plan §N5: "a buff marker on affected units";
 //! `factions/cults/structures/shrine.md > Abilities`: "qualifying units inside the area when the ability is cast
 //! receive the buff for its duration and keep it even if they leave the area"): beside the place of its HP bar, right
 //! of it, a mark for each buff a unit has (`sc_sim::Object::buffs`), in its abilities' order, whether its bars show or
 //! not. Health regeneration's is a green cross, Energy regeneration's a violet one, the energy bar's
-//! (`super::draw`); (M5-N11) the Prayer-mobile's Inspire's a gold chevron pointing up ("+1.5 su/frame MaxSpeed"), its
-//! Suppress's a red X ("can't attack"), on every unit Suppress took in, of any player; (M6-SN) the Null Chamber exit
-//! buff's a pale blue diamond, an eye's shape for its "+2 grid units SightRange" (`sc_sim::network::services`); (M6-SB)
+//! (`super::draw`); the Prayer-mobile's Inspire's a gold chevron pointing up ("+1.5 su/frame MaxSpeed"), its
+//! Suppress's a red X ("can't attack"), on every unit Suppress took in, of any player; the Null Chamber exit
+//! buff's a pale blue diamond, an eye's shape for its "+2 grid units SightRange" (`sc_sim::network::services`);
 //! the sludge's slow a murky green chevron pointing down, Inspire's turned over ("slowed by **Y = 40%**",
 //! `sc_sim::patches`), on every unit the sludge holds back, of any player. Every player who sees the unit sees them, as
 //! its bars: **Placeholder (not in the design: who sees a buff, and its look;
@@ -31,17 +31,17 @@ const GAP: f32 = 4.0;
 const HEALTH_COLOR: Color = Color::srgb(0.45, 1.0, 0.50);
 /// Energy regeneration's: the energy bar's violet.
 const ENERGY_COLOR: Color = Color::srgb(0.72, 0.45, 1.0);
-/// (M5-N11) Inspire's gold and Suppress's red (placeholders).
+/// Inspire's gold and Suppress's red (placeholders).
 const INSPIRE_COLOR: Color = Color::srgb(1.0, 0.80, 0.25);
 const SUPPRESS_COLOR: Color = Color::srgb(1.0, 0.28, 0.22);
-/// (M6-SN) The Null Chamber exit buff's pale blue (a placeholder).
+/// The Null Chamber exit buff's pale blue (a placeholder).
 const NULL_CHAMBER_COLOR: Color = Color::srgb(0.45, 0.85, 1.0);
-/// (M6-SB) The sludge's slow's murky green, the trail's (a placeholder).
+/// The sludge's slow's murky green, the trail's (a placeholder).
 const SLUDGE_COLOR: Color = Color::srgb(0.55, 0.70, 0.22);
 const RIM_COLOR: Color = Color::srgb(0.05, 0.05, 0.05);
 
 /// A buff's mark: centred on `center` (view space), of the buff `ability` (`sc_sim::buffs::Buff::ability`): an
-/// ability's, or (M6-SN) the Null Chamber's.
+/// ability's, or the Null Chamber's.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct BuffMark {
     pub center: Vec2,
@@ -67,8 +67,8 @@ pub fn buff_marks(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) -
     marks
 }
 
-/// Draws `mark` in its buff's colour inside a dark rim: a cross, (M5-N11) Inspire's chevron and Suppress's X, (M6-SN)
-/// the Null Chamber's diamond, (M6-SB) the sludge's chevron pointing down.
+/// Draws `mark` in its buff's colour inside a dark rim: a cross, Inspire's chevron and Suppress's X,
+/// the Null Chamber's diamond, the sludge's chevron pointing down.
 pub(super) fn mark_shape(mesh: &mut ColorMesh, mark: BuffMark, z: f32) {
     let center = view_to_world(mark.center);
     let ability = match mark.ability {
@@ -97,7 +97,7 @@ pub(super) fn mark_shape(mesh: &mut ColorMesh, mark: BuffMark, z: f32) {
         }
     };
     match ability {
-        // (M6-GR) Scan gives no buff, so no mark: its sight is its owner's (`sc_sim::vision::scans`).
+        // Scan gives no buff, so no mark: its sight is its owner's (`sc_sim::vision::scans`).
         AreaAbility::Scan => {}
         AreaAbility::HealthRegeneration => cross(mesh, center, HEALTH_COLOR, z),
         AreaAbility::EnergyRegeneration => cross(mesh, center, ENERGY_COLOR, z),

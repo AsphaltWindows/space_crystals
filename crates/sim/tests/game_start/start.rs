@@ -1,5 +1,5 @@
-//! The start of a game: each player's objects exactly where their faction's layout at their slot puts them
-//! (design change 0008), and `dev_skirmish`'s GDO bases, which see and reach their fields (0095; plan risk
+//! The start of a game: each player's objects exactly where their faction's layout at their slot puts them,
+//! and `dev_skirmish`'s GDO bases, which see and reach their fields (0095; plan risk
 //! R13).
 
 use super::*;
@@ -13,7 +13,7 @@ fn banks(sim: &Sim) -> Vec<(u32, u32)> {
 /// faction's layout at their slot puts them, turned as it turns them, and none of another faction's layout comes; a
 /// GDO player has 100 Space Crystals, 1 Supply (`factions/gdo/economy.md > Starting Conditions`) and power +9, 21 used
 /// out of 30; the layout's plates mine their patches from the start, and pay at the end of the first cycle. A Cults
-/// player starts with empty banks, their Starting Conditions' (slice M5-B).
+/// player starts with empty banks, their Starting Conditions'.
 #[test]
 fn a_game_starts_with_each_players_starting_conditions() {
     let mut s = ScenarioBuilder::new(&flat(24, 12))

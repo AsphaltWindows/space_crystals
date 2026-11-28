@@ -172,7 +172,7 @@ fn two_hundred_units_under_random_orders_keep_the_invariants() {
         assert_eq!(still_moving.filter(|m| m.status == MoveStatus::Moving).count(), 0);
         println!("seed {seed}: {arrived} moves arrived, {failed} failed");
         // The orders pile 200 units into a few tiles again and again. Moving units never make way for each other,
-        // and a unit shut out more than 2 GU from its place gives up (design changes 0022 and 0026), so some of
+        // and a unit shut out more than 2 GU from its place gives up, so some of
         // those moves fail. How many depends on the seed and on every tuning constant, so the bounds are loose:
         // of the moves that ended, at most `MAX_FAILED_SHARE` failed in any one seed, and at most
         // `MAX_FAILED_SHARE_OVERALL` over all seeds. (The test prints the counts. At the end of M1 the shares were

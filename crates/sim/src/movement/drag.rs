@@ -44,7 +44,7 @@
 //! one of the ways a unit without a goal moves, with a sidestep, a doorway and a step off a unit it overlaps
 //! (invariants I5 and I7).
 //!
-//! **(M6-GH1) Braking by drag alone** ([`Terms::drag_only`]): the air HoverCraft (`UnitBaseDef::brakes_by_drag`;
+//! **Braking by drag alone** ([`Terms::drag_only`]): the air HoverCraft (`UnitBaseDef::brakes_by_drag`;
 //! `systems/units.md > DragMovement`: "Air units typically have high drag and high acceleration, relying on drag
 //! alone to stop. Ground hover units have lower drag and actively thrust in the opposing direction to decelerate";
 //! `systems/units.md > HoverCraft`: "Relies on high drag to decelerate passively") never thrust against their motion
@@ -80,7 +80,7 @@ pub(super) struct Terms {
     /// The tile under the unit's centre is Rugged terrain (`systems/units.md > HoverVehicle > RuggedTerrain`): its
     /// DragRatio doubles.
     pub rugged: bool,
-    /// (M6-GH1) Its base brakes by its drag alone (`UnitBaseDef::brakes_by_drag`: the HoverCraft's; module docs).
+    /// Its base brakes by its drag alone (`UnitBaseDef::brakes_by_drag`: the HoverCraft's; module docs).
     pub drag_only: bool,
 }
 
@@ -95,7 +95,7 @@ pub(super) struct Drag {
     omni: f32,
     /// Where thrust and drag balance on this terrain: `(omni + forward) / drag`.
     top: f32,
-    /// (M6-GH1) It brakes by its drag alone ([`Terms::drag_only`]).
+    /// It brakes by its drag alone ([`Terms::drag_only`]).
     drag_only: bool,
 }
 
@@ -128,7 +128,7 @@ impl Drag {
         })
     }
 
-    /// (M6-GH1) The model of a unit whose base brakes by its drag alone if `drag_only` ([`Terms::drag_only`]), with
+    /// The model of a unit whose base brakes by its drag alone if `drag_only` ([`Terms::drag_only`]), with
     /// its thrust if not.
     pub(super) fn braking_by_drag(self, drag_only: bool) -> Self {
         Self { drag_only, ..self }
@@ -140,7 +140,7 @@ impl Drag {
     }
 
     /// The speed the unit approaches a goal `dist` space units away at ([`braking_approach`]), braking with
-    /// [`PLANNED_BRAKE`] of its omni-directional thrust, or (M6-GH1) by its drag alone, and holding still with as
+    /// [`PLANNED_BRAKE`] of its omni-directional thrust, or by its drag alone, and holding still with as
     /// much of it.
     pub(super) fn approach(&self, dist: f32) -> f32 {
         let hold = self.omni * PLANNED_BRAKE;
@@ -170,7 +170,7 @@ impl Drag {
     /// arrival lands exactly); otherwise it moves by the velocity it got, as far as tiles and units allow, the two
     /// axes one after the other where the whole move isn't free ([`World::shuffle`]).
     ///
-    /// **Blocked** (design change 0035): if the move runs into a tile or a unit, what was blocked of it is
+    /// **Blocked**: if the move runs into a tile or a unit, what was blocked of it is
     /// dropped and **the momentum is zero**: the unit starts again from rest in its next tick. Where the rules'
     /// step is itself a slide along tiles (`Moved::slid`), the unit thrusts towards the step it asked for, into
     /// the tile, and meets it: "running into the wall every frame", it creeps along the wall at single-tick
@@ -220,7 +220,7 @@ impl Drag {
         (moved, turned)
     }
 
-    /// (M3-D2) Steps 1 to 3 for a unit held to the line along the unit vector `dir`: one leaving a portal's energy
+    /// Steps 1 to 3 for a unit held to the line along the unit vector `dir`: one leaving a portal's energy
     /// doorway (`super::doorway::emerge`, design change 0145). It turns towards `dir`, at most `turn_rate`, and
     /// thrusts to bring its velocity, from `momentum`, nearest to `want` along the line. What drag and thrust leave
     /// across the line is dropped, so it never leaves the line. Returns its speed along `dir` for this tick (0 or
@@ -238,7 +238,7 @@ impl Drag {
     }
 
     /// Steps 2 to 4 for a unit that isn't steering this tick (no goal, no path yet, held by its attack) and still
-    /// has momentum: it brakes, thrusting against its motion, or (M6-GH1) by its drag alone (module docs), and moves
+    /// has momentum: it brakes, thrusting against its motion, or by its drag alone (module docs), and moves
     /// by what is left, as far as tiles and units allow. It stands once a tick's thrust takes all that the drag left,
     /// or when it meets a tile or a unit (design change 0035: no velocity is left). The facing stays as it is.
     pub(super) fn coast(
@@ -339,7 +339,7 @@ pub(super) fn approach_speed(dist: f32, keep: f32, brake: f32, top: f32) -> f32 
     braking_approach(dist, keep, brake, brake, top)
 }
 
-/// [`approach_speed`], braking with the thrust `brake` (`v ← v × keep − brake`), none for (M6-GH1) a unit that
+/// [`approach_speed`], braking with the thrust `brake` (`v ← v × keep − brake`), none for a unit that
 /// brakes by its drag alone (module docs), and coming to rest with the thrust `hold`, which takes the speed of the
 /// last step: that step is made at `hold / keep` at most, and each before it at `(v + brake) / keep`.
 pub(super) fn braking_approach(dist: f32, keep: f32, brake: f32, hold: f32, top: f32) -> f32 {

@@ -1,7 +1,7 @@
-//! The Field Engineer — `factions/gdo/units/field_engineer.md` (design change 0328, slice M5-N9): GDO infantry,
+//! The Field Engineer — `factions/gdo/units/field_engineer.md`: GDO infantry,
 //! trained at the Barracks once its owner has a Career Campus (`factions/gdo/structures/barracks.md > Produces`), that
 //! repairs its owner's buildings and vehicles for Space Crystals through the repairers' one mechanism
-//! (`crate::repair`), and carries no weapon. Its Bunker and First Aid Tent are registered (slice M6-GK), their
+//! (`crate::repair`), and carries no weapon. Its Bunker and First Aid Tent are registered, their
 //! recipes held in `crate::defs::PLANNED_RECIPES` until the slice that makes their sites, so it builds nothing yet
 //! (plan decision T69).
 
@@ -10,7 +10,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/gdo/units/field_engineer.md`: its placeholder stats (design change 0328).
+/// `factions/gdo/units/field_engineer.md`: its placeholder stats.
 pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
     kind: ObjectKind::FieldEngineer,
     name: "Field Engineer",

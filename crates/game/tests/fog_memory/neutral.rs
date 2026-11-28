@@ -1,8 +1,8 @@
-//! (M4-H) A neutral expansion (`factions/syndicate/tunnels.md > Losing Tunnels`: "Neutral expansions are **no longer
+//! A neutral expansion (`factions/syndicate/tunnels.md > Losing Tunnels`: "Neutral expansions are **no longer
 //! hidden** (visible to everyone, no detection needed)"; "They **slowly lose HP** until destroyed"): a Hideout whose
 //! Tunnel fell is drawn for every player who sees its tiles, in the neutral colour, with an HP bar that falls as it
-//! decays; out of sight, its record shows on the Explored tiles, as any structure's. (M5-Y) A Laser Turret alike
-//! (design change 0360), drawn lowered, as is its record.
+//! decays; out of sight, its record shows on the Explored tiles, as any structure's. A Laser Turret alike,
+//! drawn lowered, as is its record.
 
 use sc_sim::testing::ScenarioBuilder;
 use space_crystals::combat_effects::hp_bars;
@@ -120,7 +120,7 @@ fn barrels(app: &mut App) -> usize {
     barrels.iter(app.world()).count()
 }
 
-/// (M5-Y) Design change 0360 (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`: "it becomes
+/// Design change 0360 (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`: "it becomes
 /// **neutral**, **visible to everyone**, keeps its **high underground armor** ..., and **slowly decays** (1% of MaxHP
 /// per second, placeholder)"): [`lost_world_with`] player 2's Laser Turret on (9, 5), in the Tunnel's area, lowered
 /// (auto-targeting is off: it picks no target) and hidden from player 1, whose scout sees its tile. The Tunnel

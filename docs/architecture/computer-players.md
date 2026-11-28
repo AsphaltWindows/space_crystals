@@ -70,7 +70,7 @@ It never panics, whatever the game's state: an assumption that fails skips the a
 - **Input**: while the local player is a computer's, the command flow's input (`CommandUiSystems::Input`) doesn't
   run. Selecting and looking still work, F2 still switches the player, and the top bar's note says "(AI)"
   (`hud::TopBarNote::Computer`).
-- **Restart** (slice M5-S7): the playtest menu's Restart gives the new game new `Ai`s of the same players and profiles
+- **Restart**: the playtest menu's Restart gives the new game new `Ai`s of the same players and profiles
   (`AiPlayers::start`, as at launch), so a restarted game plays out as a fresh launch does
   (`tests/playtest_menu/restart.rs`: an AI-against-AI game restarted at tick 600 has, 1200 ticks later, a fresh
   launch's hash; and a rush and a passive player stay so, slice A2d).

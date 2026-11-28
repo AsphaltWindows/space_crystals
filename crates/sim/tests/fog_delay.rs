@@ -1,7 +1,7 @@
 //! The fog delay (`core/vision.md > Visible > Fog delay`, design change 0178, answering question Q0018 point 1): a
 //! tile that leaves the sight of all of a player's units and structures stays Visible for [`FOG_DELAY_TICKS`]
 //! before it turns Explored. What stands on it stays seen for as long: drawn, selectable and targetable. Attack and
-//! Follow have no grace period of their own: their target lost from vision ends them at once (design change 0200),
+//! Follow have no grace period of their own: their target lost from vision ends them at once,
 //! once it is no longer Visible. `TestSim` checks V1 after every tick, the tiles that linger included.
 
 use sc_sim::mover::MoveGoal;
@@ -175,7 +175,7 @@ fn handover(distance: f32, order: OrderKind) -> Handover {
 /// reaching it runs from none to more than the delay. While it lasts at most `FOG_DELAY_TICKS`, the Guard stays
 /// Visible all through it, and neither an Attack nor a Follow loses it: with no delay, each of those gaps would have
 /// ended the order. A longer gap keeps the Guard the target for the delay's 8 ticks, and loses it in the tick after:
-/// the order ends there, and the chaser stops where it is (0200).
+/// the order ends there, and the chaser stops where it is.
 #[test]
 fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
     let (mut shortest, mut longest) = (Tick::MAX, 0);

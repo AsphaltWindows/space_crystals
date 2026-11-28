@@ -1,4 +1,4 @@
-//! (M5-N5) The Shrine's panel as plain data (`factions/cults/structures/shrine.md > Placeholder stats`: "**Health
+//! The Shrine's panel as plain data (`factions/cults/structures/shrine.md > Placeholder stats`: "**Health
 //! regeneration** (hotkey Q)", "**Energy regeneration** (hotkey W)"; "No cooldowns. Targeting: AwaitingTarget,
 //! left-click a point in vision. **A/S/D/F** release one Recruit of a kind, **V: Eject All**"): its grid, its casts
 //! greyed by the gate's answer, its releases' counts, and who its commands go to. Its clicks are

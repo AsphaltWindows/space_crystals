@@ -1,4 +1,4 @@
-//! Acceptance, **Turning** and **Behind it** (slice M5-V2): "a 90° turn at full speed follows a 64 su arc, within 2
+//! Acceptance, **Turning** and **Behind it**: "a 90° turn at full speed follows a 64 su arc, within 2
 //! su"; "ordered to a point behind it, it loops forward and never turns in place" (`systems/units.md >
 //! FixedTurnRadiusMovement`: "Unit cannot turn in place. Turns at a fixed minimum radius regardless of speed"), and
 //! design change 0353's Verification: "a Seeker ordered just behind itself loops forward" (`systems/units.md >

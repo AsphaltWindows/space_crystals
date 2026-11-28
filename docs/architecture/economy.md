@@ -13,8 +13,8 @@ section of its own.
   banks `Player::alloys`, `essence` and `flux` (slice M3-C, plan decision T21; nothing earns or costs them yet). All
   are `u32`, hashed, and `#[serde(default)]` so that older states load. A game starts them at the player's faction's
   Starting Conditions (`Player::starting`, `StartingConditions`, slice M2-F1; see *Sim scenarios and tests*): a GDO or
-  Colonists player's at 100 Space Crystals and the rest at 0, a Syndicate player's at 100 Space Crystals and 1 Supply
-  (slice M4-B), a Cults player's all at 0 (slice M5-B).
+  Colonists player's at 100 Space Crystals and the rest at 0, a Syndicate player's at 100 Space Crystals and 1 Supply,
+  a Cults player's all at 0.
   `DebugCommand::SetResources` sets all five (`Player::set_banks`; the refined ones `serde(default)` in command files
   too), and `Player::banks` reads them as one `Banks`. Pay with
   `Player::spend_crystals`, which refuses when the bank is short and leaves it as it was; credit with
@@ -24,7 +24,7 @@ section of its own.
   `credit_supplies`); nothing else costs them yet.
 - **Power and the army caps are derived** from the objects whenever they are asked for, never stored, so they can't
   drift (plan decision T7). `Sim::power(player)` is a `PowerSummary`: `generated` and `consumed`, the HUD's
-  used / available (design change 0090). `Sim::army_cap(player)` is an `ArmyCap { resource, used, available }` for
+  used / available. `Sim::army_cap(player)` is an `ArmyCap { resource, used, available }` for
   the player's faction (`economy/army.rs`, plan decision T20; `None` only for a player not in the game): the GDO's
   Unit Control, out of `GdoRules::unit_control_cap`; the Colonists' Beacon Capacity, out of
   min(`ColonistsRules::beacon_capacity_cap`, `ColonistsRules::beacon_capacity_per_building` × their Colonists structures, a Beacon under deployment
@@ -32,7 +32,7 @@ section of its own.
   M4-B, `economy/army/tunnel_space.rs`; `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`, design changes
   0242, 0258 and 0265), out of min(`SyndicateRules::tunnel_space_cap` 200, ⌊the unused tunnel-region cells of the player's Tunnels /
   `SyndicateRules::cells_per_tunnel_space` 4⌋): each Tunnel's region is its Tunnel Area at its current tier less its own footprint
-  (`tunnel::area::region`: 48, 84 and 128 cells), every cell counted, on the map or off it, Drillable or not (0242);
+  (`tunnel::area::region`: 48, 84 and 128 cells), every cell counted, on the map or off it, Drillable or not;
   a cell is used when an underground structure of the player's or a neutral one stands on it, cell by cell (0258
   point 4), never another player's. The regions are summed Tunnel by Tunnel, as the formula reads. And the Cults'
   **Unit Control** (slice M5-C, plan decisions T56 and T57; `economy/army/cults.rs`, `recruitment.rs`;
@@ -125,11 +125,11 @@ section of its own.
   patches (before 0205 they didn't: the end patches' trips were longer than three Drones' mining covered); a
   Drone sent on from an occupied patch to the nearest free one often finds that taken too when it gets there
   (dealt out, the longest one of 24 went between two deliveries is 393 ticks, within the plan's 480, 30 s; 357 to
-  578 across earlier builds); and the waiting Drones' re-check (design change 0132) costs up to 0.6 per second
+  578 across earlier builds); and the waiting Drones' re-check costs up to 0.6 per second
   below 16 Drones and up to 1.3 over 16 (measured in slice M3-H3): the patch a waiting Drone leaves for is
   usually one whose own Drone is on its way back to it. The 24-Drone soak costs 25.4 µs a tick in release (24.4
   before slice M3-H3's rules and 13 on the stand-in, each measured side by side: a Drone's tick is the rules' step
-  and then its own); with the numbers of 0205, 25.8 against 27.0 before them, side by side (slice M3-K3). Under
+  and then its own); with the numbers of 0205, 25.8 against 27.0 before them, side by side. Under
   hard collision, as slice M3-H first had it, the field gridlocked from 12 Drones on.
 - **Removal** (`Sim::remove_objects`): a plate takes its patch along if that is depleted, in the same tick, which
   opens the tile (design change 0038; the caller's grid sync covers it); a patch with crystals left stays, uncovered.
@@ -139,13 +139,13 @@ section of its own.
   `factions/gdo/structures/deployment_center.md`, `factions/gdo/economy.md > ExtractionFacility`): a structure type
   with a `Constructs` list (`StructureDef::constructs`: each `Recipe` a building, its cost and its frames) is a
   constructor, and its object has a `Constructor`: `Idle`, `Constructing { kind, progress }` or `Ready { kind }`, one
-  building at a time and one ready at most (design change 0071). `Command::Construction` drives it (see *Commands,
+  building at a time and one ready at most. `Command::Construction` drives it (see *Commands,
   events and replays*): Construct pays the cost as it applies, the cancels refund through `Refund` (`Full` while
   constructing, `Ready` once ready), and so does a constructor that leaves the game (design change 0084, in
   `Sim::remove_objects`, for a destruction and a debug removal alike), each refund with a
   `SimEvent::ConstructionCancelled` (the constructor, the building and the refund) for the interface's feedback. Each
   tick `construction::step` advances a construction by its constructor's `PowerSummary::speed`: the Deployment Center, a
-  producer, at full speed whatever the power, the Extraction Facility at the ratio (design change 0089); at
+  producer, at full speed whatever the power, the Extraction Facility at the ratio; at
   `frames × RATIO_ONE` it is ready (`SimEvent::ConstructionCompleted`), by *Recipe timing*: a Generator ordered in tick
   `t` is ready at the end of tick `t + 239`, a plate at 30/51 at the end of `t + 679`, and a Place can apply from the
   next tick on. Place inserts the ready building where `Sim::placement_check` allows it as the command applies (plan
@@ -153,7 +153,7 @@ section of its own.
   owner's planning grids at the end of it, and it works from the next tick on. `construction::recipes(kind)`,
   `Constructor::{current, ready, frames_done}` and `Sim::validate` are what a client needs for its menus. A Construct
   checks the building's prerequisites as it starts (slice M4-K, *Tech prerequisites*). Not built: ConstructionHP.
-  (M6-GR) The Defense System constructs its Missile Turrets as the Extraction Facility its plate
+  The Defense System constructs its Missile Turrets as the Extraction Facility its plate
   (`StructureDef::constructs`; `factions/gdo/structures/defense_system.md`, design change 0392): one at a time, 100
   Space Crystals and 240 frames each, at the ratio as a consumer, placed in the GDO build area. Tests:
   `crates/sim/tests/defense_system/` (`building.rs`, `flow.rs`, `turret.rs`).
@@ -162,7 +162,7 @@ section of its own.
   building of its Constructs List (`StructureDef::warp_in`, `transform::warp_in_recipe`).
   `ConstructionCommand::WarpIn { kind, orientation }` names one Beacon, which pays the cost at once and becomes the
   building through `Sim::change_kind`, on the footprint `transform::warp_in_footprint` derives (see *Placement and
-  the build area > Methods*). The object is the building from its first frame, its whole footprint solid (0109),
+  the build area > Methods*). The object is the building from its first frame, its whole footprint solid,
   and `Object::transform` (`Transform`: what it was and where, its progress of `total` frames, what it paid) runs
   until it is complete. `Sim::step_transforms` advances it by `RATIO_ONE` a tick (the Colonists have no power), by
   *Recipe timing*: ordered in tick `t`, a WarpInTime of `N` frames completes at the end of `t + N − 1`
@@ -172,11 +172,11 @@ section of its own.
   taken; the Shields since slice M3-B, which regenerate up to the maximum now).
   Until it is complete it holds its functions back (0116: no production, drop-off or abilities; the gate
   refuses a Train and a drop-off at it; a portal takes a rally point meanwhile since slice M5-S6, design change 0396
-  over 0116's "no rally point": *Production > Rally points*), but it counts for defeat (0113) and keeps providing its 5 Beacon
-  Capacity (0112). `ConstructionCommand::CancelTransform` turns every transforming object named back into what it
+  over 0116's "no rally point": *Production > Rally points*), but it counts for defeat and keeps providing its 5 Beacon
+  Capacity. `ConstructionCommand::CancelTransform` turns every transforming object named back into what it
   was, on its old tiles, with the fraction of its HP it had and at least 1, and the fraction of its Shields with no
   minimum (`transform::keep_fraction`, 0111), and
-  refunds `Refund::Ready` of what it paid (`SimEvent::TransformCancelled`); a destroyed one refunds nothing (0115).
+  refunds `Refund::Ready` of what it paid (`SimEvent::TransformCancelled`); a destroyed one refunds nothing.
 - **Beacon Deployment** (`deploy.rs`, `orders/build.rs`, `sim/deploy.rs`, `sim/builds.rs`; slice M3-F, plan decisions
   T15 to T17;
   `factions/colonists/economy.md > Beacon Deployment`, design changes 0109 to 0120 and 0125): a Drone walks to a site
@@ -185,17 +185,17 @@ section of its own.
   the player knows (see *Placement and the build area > Methods*). In phase 5a the Drone heads for the footprint's
   centre (`orders::build`, the walk a Build shares); its walk is over once its move ended, or when it found no way
   forward for `Movement::jammed_ticks`
-  while overlapping the footprint (0117). Then `Sim::step_deployments` (see *Tick pipeline*) checks the site on the
+  while overlapping the footprint. Then `Sim::step_deployments` (see *Tick pipeline*) checks the site on the
   truth: if the Drone overlaps the footprint (`deploy::on_site`) and it passes, the Drone becomes the Beacon on the
   footprint, wherever it stood, the same object (0109: its footprint claimed in 5b of that tick), transforming `from`
   the Drone without `from_placement` (`deploy::BEACON_DEPLOYMENT`: 48 frames, no cost), its first frame that tick;
   else the order fails, the Drone idles and its next queued order starts (`SimEvent::DeployFailed`, its problems
   empty if the Drone stopped short). Its HP interpolate from 20 to 120, and its Shields, kept from the Drone, follow
   their maximum (10 to 10), as a Warp In's do; only Cancel Deployment (`CancelTransform`, 0116) applies, and turns it
-  back into the Drone at the footprint's centre, with no order and the fractions of its HP and Shields (0111). It
+  back into the Drone at the footprint's centre, with no order and the fractions of its HP and Shields. It
   frees the Drone's 1 Beacon Capacity as it starts and provides the Beacon's 5 only at completion
-  (`Object::is_deploying`, `economy::army`; a cancel takes the 1 back even over the cap, 0112). It counts for defeat
-  (0113). The Drone's load stays in `Transform::load`, is lost at completion and returns with a cancel (0114).
+  (`Object::is_deploying`, `economy::army`; a cancel takes the 1 back even over the cap, 0112). It counts for defeat.
+  The Drone's load stays in `Transform::load`, is lost at completion and returns with a cancel.
 - **Agent-built Tunnels** (`orders/build.rs`, `sim/builds.rs`, `sim/sites.rs`, `construction/site.rs`; slice M4-E,
   plan decisions T31 and T51; `factions/syndicate/units/agent.md > Building`, design changes 0233 and 0234):
   `OrderKind::Build { kind, origin, orientation }` is the kind-generic worker build (T51). It goes to the one unit
@@ -206,7 +206,7 @@ section of its own.
   for each Build of the kind among their units' orders (the lingering ghosts). It is paid as the order is given
   (`Sim::give_order`, `pay_build`); the gate refuses what the bank can't pay (`Reject::InsufficientSupplies`), counting
   what the orders it replaces give back. **Refunds** are the price once the order has gone, "the current top price",
-  "not counting itself" (design change 0284): for an order replaced (`Sim::drop_orders`), gone with its worker
+  "not counting itself": for an order replaced (`Sim::drop_orders`), gone with its worker
   off the map (`take_off_map`) or out of the game (`remove_objects`; design change 0289 point 1), or failed on
   arrival (`SimEvent::BuildRefunded`), and for a site cancelled (`Sim::cancel_site`, `SimEvent::SiteCancelled`); a
   destroyed site gives nothing back, nor do a defeated player's orders. So **the books** hold: the Supplies spent less
@@ -214,7 +214,7 @@ section of its own.
   completes after `SiteDef::frames` (480), its worker going where `SiteDef::builder_goes` says (into the network);
   cancelled or destroyed, it lets its worker out at the footprint's centre, idle, with its load
   (`Sim::release_builders`, on the removal path).
-- **No Agent-built Laser Turrets** (design change 0359, slice M5-Y): an Agent builds Tunnels alone (its
+- **No Agent-built Laser Turrets**: an Agent builds Tunnels alone (its
   `WorkerDef::builds`), and the gate refuses its Build of anything else (`Reject::NoWorkers`). Slice M4-S1's turret of
   an Agent's (plan decision T51; design changes 0296 to 0298: its price in Space Crystals at the order, its Agent out
   beside it, no operation slot, its visible site) went with it; a turret is the Tunnel's ExpandMenu's alone (*Object
@@ -237,9 +237,9 @@ section of its own.
     (`Sim::check_shared_build`) takes the whole group, no `Reject::SeveralConstructors` (it stays for Drones and
     Agents), and checks the site with the group left out (`Sim::group_build_check`).
   - **The site** starts at the first holder whose walk ends within `Construction::build_reach_su` of the footprint
-    (`Sim::arrive_together`, in the arrivals' step), on the truth check (`Sim::arrival_check_without`), checked twice
-    (slice M5-J1, design change 0362): with nobody left out it starts; else with the ticket's holders left out, any
-    other unit on it, of any player, or its ground fails the whole ticket, refunded once, and nothing retries (0339);
+    (`Sim::arrive_together`, in the arrivals' step), on the truth check (`Sim::arrival_check_without`), checked twice:
+    with nobody left out it starts; else with the ticket's holders left out, any
+    other unit on it, of any player, or its ground fails the whole ticket, refunded once, and nothing retries;
     else only its own Recruits stand on it, current or queued holders (design change 0372, answering Q0131: "A Recruit
     holding this Build queued ... counts as one of the order's own Recruits"), and it waits, checked again each tick,
     as they walk off to their spots (a walk ended on the footprint looks again, `Sim::step_spots`, so none stands
@@ -247,8 +247,8 @@ section of its own.
     It starts at 10% HP; every holder's Build becomes `OrderKind::Assist(site)`, queued ones too. It gains a frame a
     tick for each unit on an Assist of it within reach with its walk over (`spot_work::counts`; 0339's Recruit-frames:
     those walking or waiting add nothing), so n Recruits build n times as fast and none stall it, its progress and HP
-    kept; complete, `SimEvent::SiteBuilt`, its builders' Assists end and they go on to their queued orders or idle
-    (0340). X refunds 75% (`Sim::cancel_site`).
+    kept; complete, `SimEvent::SiteBuilt`, its builders' Assists end and they go on to their queued orders or idle.
+    X refunds 75% (`Sim::cancel_site`).
   - **The spots** (T62, 0339, `crate::spot_work`): each worker claims its own spot as it gets the order, in its
     order's state: the part of the builders' wall nearest it (`placement::Wall`, its box `Construction::build_standoff_su` off the
     footprint), or else the nearest free part along the wall either way, clockwise first, a room (its box and the
@@ -314,7 +314,7 @@ section of its own.
     counts, plates included): `defeat::step` compares the owners of structures as the tick started with those as it
     ends, so a player who never owned a structure (a sandbox's) is never defeated, and nobody is once the game is
     over. `Player::defeated_at` (hashed, `#[serde(default)]`), `SimEvent::PlayerDefeated`.
-  - **On defeat** (0101): the player's remaining objects, units only since they own no structure, become neutral
+  - **On defeat**: the player's remaining objects, units only since they own no structure, become neutral
     (`owner: None`): orders cleared, attack disengaged, mover stopped, and `Mover::repath` (see *Navigation > Path
     knowledge > No owner*). Neutral, they give no vision, never auto-target and are never auto-targeted, never
     yield, and any player may destroy them with an explicit Attack. A raised Riot Shield stays raised, and an
@@ -333,5 +333,5 @@ section of its own.
     outcome without winners; derived, so the state and its files are as they were), and every player sees Draw,
     those defeated before it too. From then on the gate refuses every command (`Reject::GameOver`). The sim would
     step on if asked; the client stops it (see *Client architecture > Sim driver*).
-  - **Leaving for the results screen** (0164) is the client's (`hud/results.rs`, see *Client architecture > HUD*):
+  - **Leaving for the results screen** is the client's (`hud/results.rs`, see *Client architecture > HUD*):
     the sim runs on as before, and a player whose side fell while the game goes on is simply no longer shown it.

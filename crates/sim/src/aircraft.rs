@@ -1,4 +1,4 @@
-//! (M6-GH1) Aircraft that rearm at an Airfield — plan decision T88, `factions/gdo/structures/airfield.md > Aircraft
+//! Aircraft that rearm at an Airfield — plan decision T88, `factions/gdo/structures/airfield.md > Aircraft
 //! Support`: "GDO aircraft carry limited ammo and **rearm at an Airfield**". A unit whose type has ammo
 //! (`UnitDef::ammo`, the Hornet) holds an [`AircraftState`]: the rounds it has left, and the Airfield it is assigned to,
 //! its base.
@@ -25,7 +25,7 @@
 //!   replaces in turn ("The automatic return **can be interrupted** by giving the aircraft any other order";
 //!   `Sim::send_home`), the orders queued behind the one it ran out in dropped. "An unassigned
 //!   aircraft has no base: it doesn't return automatically, and Return to Base is unavailable until it is reassigned."
-//! - **(M6-GH2) The landing**: its flight home ends as it is down on a landing slot of its base, where it rearms and
+//! - **The landing**: its flight home ends as it is down on a landing slot of its base, where it rearms and
 //!   stays ([`AircraftState::landing`], `crate::landing`) unless an order queued behind the flight lifts it off,
 //!   holding fire until an order does ([`may_fire`]).
 //!
@@ -41,7 +41,7 @@ use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::production::QueueEntry;
 
-/// An aircraft's state (module docs): its ammo and its base. (M6-GH2) Its landing is its object's (`Object::landing`).
+/// An aircraft's state (module docs): its ammo and its base. Its landing is its object's (`Object::landing`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AircraftState {
     /// The rounds it has left, from none to its type's max (`AmmoDef::max`).
@@ -73,7 +73,7 @@ pub fn armed(o: &Object) -> bool {
     o.aircraft.is_none_or(|aircraft| aircraft.ammo > 0)
 }
 
-/// (M6-GH2) Whether `o` may fire for its ammo and where it is: it is [`armed`], and it isn't on a spot, such as an
+/// Whether `o` may fire for its ammo and where it is: it is [`armed`], and it isn't on a spot, such as an
 /// Airfield's slot,
 /// landing or down (`crate::landing`; `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`:
 /// "**Landed aircraft hold fire**: they fire only in the air"): on a slot it holds fire, as out of ammo, until an

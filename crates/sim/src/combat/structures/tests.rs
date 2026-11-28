@@ -2,8 +2,8 @@
 //! its rate (one shot per 24 ticks, 16 damage a second against armour 0) and its Universal domain against a test air
 //! unit (`defs::test_defs`); and its own pick (design change 0298 point 8,
 //! `factions/syndicate/structures/laser_turret.md > Targeting`): threatening targets first, the one it engages kept,
-//! ties by id, nothing of its own side, neutral or while auto-targeting is off, (M5-S2b) a manned Garrison as a
-//! threat (design change 0377); and its barrel. The turret stands in
+//! ties by id, nothing of its own side, neutral or while auto-targeting is off, a manned Garrison as a
+//! threat; and its barrel. The turret stands in
 //! its Tunnel's area, where it is active (design change 0360, `crate::popup`): it rises at its first target, 8 ticks
 //! before it aims.
 
@@ -191,7 +191,7 @@ fn it_shoots_what_threatens_it_first() {
     assert_eq!(targets[..5], [guard, guard, guard, guard, drone]);
 }
 
-/// (M5-S2b) Design change 0377, answering Q0139 (`factions/cults/structures/garrison.md > Garrisoning`): "enemies'
+/// Design change 0377, answering Q0139 (`factions/cults/structures/garrison.md > Garrisoning`): "enemies'
 /// target scans treat the Garrison as a threatening target while any occupant could attack the scanner's domain", the
 /// turret's own pick among them. Player 2's Garrison stands 1 grid unit south of the turret, and player 2's Drone,
 /// which can't attack, half a grid unit east, auto-targeting off until the Militant of player 2's that may walk in is

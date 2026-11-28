@@ -1,4 +1,4 @@
-//! Unit production (slice M2-D2) — `factions/gdo/structures/barracks.md`, and the Colonists' portals (slice M3-D,
+//! Unit production — `factions/gdo/structures/barracks.md`, and the Colonists' portals (slice M3-D,
 //! `factions/colonists/structures/robo_portal.md`, `factions/colonists/structures/bio_portal.md`): a producing
 //! structure trains units from a queue, one at a time, and releases each through an exit doorway with the order its
 //! rally point gives.
@@ -12,7 +12,7 @@
 //!   (`StructureDef::production`).
 //! - **Commands** ([`ProductionCommand`], sent as `Command::Production`; the gate and their application are in
 //!   `sim/producers.rs`): `Train`, `CancelProduction`, `SetRally`; a pool building's `TrainFrom` and `Release` (slice
-//!   M5-F2), an Altar's `Augment` and `ReleaseOf` (slice M5-N1b), and a Temple's `Research` (slice M5-N3).
+//!   M5-F2), an Altar's `Augment` and `ReleaseOf`, and a Temple's `Research`.
 //! - **Research** (slice M5-N3, plan decisions T70 and T74; `sim/producers/research.rs`): a Temple researches on its
 //!   queue ([`QueueEntry::Research`]), paid at queue and refunded as any entry is, its progress gaining a
 //!   [`RATIO_ONE`] a frame for each Recruit staffing it, none without one.
@@ -36,7 +36,7 @@
 //!   capacity alone, the reserved units being inside (design change 0347 point 5: "Queues are limited by capacity, not
 //!   by a separate 20"), so `Production::queue_limit` isn't its.
 //! - **The step** (`Sim::step_production`, in the economy phase): a unit at 0% starts if there is room for it, or
-//!   waits (0143); then the unit in production advances by its owner's power ratio (design change 0089). When it is
+//!   waits; then the unit in production advances by its owner's power ratio. When it is
 //!   complete it is released into the building's doorway (`exit.rs`): half inside the middle of an exit side
 //!   ([`Doorway`], design change 0080: the Barracks), or at the centre of a portal's energy doorway, heading out
 //!   through an open side ([`EnergyDoorway`], design change 0145); or it is held at 100% while a unit the building
@@ -67,24 +67,24 @@ pub use rally::{Rally, default_rally, takes_rally};
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum ProductionCommand {
     /// "Q: Build Peacekeeper": pay for a unit of this kind and add it to the BuildQueue. With several producers,
-    /// those with the least work queued pay first, as many as the player can afford (design change 0083).
+    /// those with the least work queued pay first, as many as the player can afford.
     Train(ObjectKind),
     /// "X: Cancel Production": "removes last entry from BuildQueue, refunds full cost to player".
     CancelProduction,
     /// "C: Set Rally Point", and the right-click of a producing structure: the rally point becomes this ground
-    /// point or object. The producer itself as the target clears it (design change 0086).
+    /// point or object. The producer itself as the target clears it.
     SetRally(Target),
-    /// (M5-F2) A pool producer's Train, from KindMenu\[`from`\] (design change 0337,
+    /// A pool producer's Train, from KindMenu\[`from`\] (design change 0337,
     /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: "the building's production
     /// options, using Recruits of that kind (e.g. Armory: **Q** Train Militant [...])"): pay for a unit of `kind` and
     /// add it to the TrainingQueue, reserving the units of kind `from` inside that it is made of, those that entered
-    /// first ("Within a kind, the unit that entered first is used first (0332)"). A producer without a pool takes
+    /// first ("Within a kind, the unit that entered first is used first"). A producer without a pool takes
     /// `Train` instead.
     TrainFrom { kind: ObjectKind, from: RecruitKind },
-    /// (M5-F2) "**A: Release**" in KindMenu\[kind\] (design change 0337): queue a Release, free, which reserves the
+    /// "**A: Release**" in KindMenu\[kind\]: queue a Release, free, which reserves the
     /// unit of this kind inside that entered first, and lets it out unchanged once it completes.
     Release(RecruitKind),
-    /// (M5-N1b) An Altar's order, from AugmentMenu\[UnitType, State\] (`factions/cults/augmentation.md > Altar >
+    /// An Altar's order, from AugmentMenu\[UnitType, State\] (`factions/cults/augmentation.md > Altar >
     /// ObjectInterfaceState[Altar]`: "Each click queues one order"): pay for `order` and add it to the
     /// AugmentationQueue, reserving the unit of type `kind` and kind `from` inside that entered first ("an order
     /// reserves the matching unit(s) that **entered the building first**"), which must be missing every Augmentation
@@ -94,12 +94,12 @@ pub enum ProductionCommand {
         from: RecruitKind,
         order: AugmentOrder,
     },
-    /// (M5-N1b) "**A: Release**" in an Altar's AugmentMenu\[UnitType, State\] ("In every state: **A: Release** (free
+    /// "**A: Release**" in an Altar's AugmentMenu\[UnitType, State\] ("In every state: **A: Release** (free
     /// no-op, 4 frames, placeholder; the unit walks out unchanged"): a Release, as [`ProductionCommand::Release`]'s, of
     /// the unit of type `kind` and kind `from` inside that entered first. The Armory's names the kind alone: it holds
     /// Recruits only.
     ReleaseOf { kind: ObjectKind, from: RecruitKind },
-    /// (M5-N3) A Temple's **Q** and **W** (`factions/cults/structures/temple.md > Placeholder stats`: "**Q** Enhanced
+    /// A Temple's **Q** and **W** (`factions/cults/structures/temple.md > Placeholder stats`: "**Q** Enhanced
     /// Constitution (next level), **W** Improved Metabolism (next level)"): pay for `tech` and add it to the research
     /// queue (`core/tech_and_research.md > Research > Shared Rules` 2 and 3). With several Temples, one takes it, the
     /// one with the least work queued (design change 0083's order): "a technology cannot be queued or in progress at
@@ -118,14 +118,14 @@ pub enum Refusal {
     QueueFull,
     /// The player's Space Crystals don't cover the unit, after what the producers before it took.
     Crystals,
-    /// (M5-F2) A pool producer has fewer free units of the kind inside than the order needs (plan decision T70: "fewer
+    /// A pool producer has fewer free units of the kind inside than the order needs (plan decision T70: "fewer
     /// free Recruits than the order needs"): the Unit Control cost of the unit to train, one for a Release.
     NoRecruit,
-    /// (M6-GD) The player's Supplies don't cover the unit (`Recipe::supplies`), after what the producers before it took:
+    /// The player's Supplies don't cover the unit (`Recipe::supplies`), after what the producers before it took:
     /// "crystals or any other resource paid at queue time" (`systems/controls/selection.md > Group production with
     /// limited resources`).
     Supplies,
-    /// (M6-GH1) An Airfield has no room for another aircraft (`crate::aircraft::room`;
+    /// An Airfield has no room for another aircraft (`crate::aircraft::room`;
     /// `factions/gdo/structures/airfield.md > Aircraft Support`: "An Airfield **can't queue another aircraft** if its
     /// assignments plus the aircraft already in its production queue would exceed 4"). Passed over whatever the bank,
     /// as a full queue.
@@ -166,7 +166,7 @@ pub struct Production {
     /// goldens).
     #[serde(default, skip_serializing_if = "is_zero")]
     pub completed_at: Tick,
-    /// (M5-F2) A pool producer's reservations, one list per entry of its queue, in the same order: the units inside
+    /// A pool producer's reservations, one list per entry of its queue, in the same order: the units inside
     /// each entry is made of, or lets out (`factions/cults/structures/armory.md > Training`: queuing an order "reserves
     /// one Recruit from StoredRecruits (removing it from the internal pool for the duration it sits in the queue)"),
     /// longest inside first. Empty for a producer without a pool. Optional in files and left out of them
@@ -219,13 +219,13 @@ impl Production {
         self.queue.first().copied()
     }
 
-    /// The units the entry at the front reserved, the first of which it trains or lets out (slice M5-F2): none at a
+    /// The units the entry at the front reserved, the first of which it trains or lets out: none at a
     /// producer without a pool.
     pub fn reserved_by_current(&self) -> &[ObjectId] {
         self.reserved.first().map_or(&[], Vec::as_slice)
     }
 
-    /// Whether unit `id` is reserved by one of the entries (slice M5-F2).
+    /// Whether unit `id` is reserved by one of the entries.
     pub fn reserves(&self, id: ObjectId) -> bool {
         self.reserved.iter().any(|units| units.contains(&id))
     }
@@ -235,7 +235,7 @@ impl Production {
         self.queue.len() >= rules().tuning.production.queue_limit
     }
 
-    /// The unit in production (design change 0143): the one at the front once the building has begun progress on it,
+    /// The unit in production: the one at the front once the building has begun progress on it,
     /// a finished one waiting inside for the doorway included. It counts against its owner's army cap
     /// (`economy::army`) from then on, through production and for as long as it lives. `None` while the queue is
     /// empty or the unit at the front is at 0%: about to start in the producers' step, waiting for room
@@ -300,7 +300,7 @@ impl Production {
         self.queue.push(entry);
     }
 
-    /// The finished unit left: the next entry starts from nothing, its start check (design change 0143) coming in
+    /// The finished unit left: the next entry starts from nothing, its start check coming in
     /// the producers' step of the next tick. Returns the entry, and the units it had reserved.
     pub(crate) fn release(&mut self) -> Option<(QueueEntry, Vec<ObjectId>)> {
         if self.queue.is_empty() {
@@ -336,7 +336,7 @@ impl Production {
     }
 
     /// The producer leaves the game, or changes into a kind without its queue: the whole BuildQueue goes, to be
-    /// refunded (design changes 0084 and 0085), with its progress and its wait, each entry with the units it
+    /// refunded, with its progress and its wait, each entry with the units it
     /// reserved.
     pub(crate) fn take_queue(&mut self) -> Vec<(QueueEntry, Vec<ObjectId>)> {
         self.progress = 0;
@@ -371,17 +371,17 @@ impl StateHash for Production {
         queue.hash(h);
         progress.hash(h);
         rally.hash(h);
-        // (M3-P) Only while the producer waits: the states of games in which none waits hash as they did before the
+        // Only while the producer waits: the states of games in which none waits hash as they did before the
         // field existed (the goldens stand). A waiting producer differs from the same one not waiting by the tag.
         if *blocked {
             h.tag(1);
         }
-        // (M5-C) The same for a Recruitment Hall's completion tick, only while it isn't 0, under a tag of its own.
+        // The same for a Recruitment Hall's completion tick, only while it isn't 0, under a tag of its own.
         if *completed_at != 0 {
             h.tag(2);
             completed_at.hash(h);
         }
-        // (M5-F2) The same for a pool producer's reservations, only while it has an entry.
+        // The same for a pool producer's reservations, only while it has an entry.
         if !reserved.is_empty() {
             h.tag(3);
             reserved.hash(h);

@@ -9,14 +9,14 @@
 //! Convert) go as `Command::Ability`, at once and never queued. A producer's commands
 //! (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`) go as one `Command::Production` to all
 //! the producers they are issued to, also never queued: Train and Cancel Production at once, the rally point on a
-//! right-click or a click while Set Rally Point awaits its target. The sim decides which producers a Train reaches
-//! (design change 0083); the client sends it to all of them (no smart-casting, design changes 0071 and 0075). A
+//! right-click or a click while Set Rally Point awaits its target. The sim decides which producers a Train reaches;
+//! the client sends it to all of them (no smart-casting, design changes 0071 and 0075). A
 //! constructor's commands (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`,
 //! `factions/gdo/economy.md > ExtractionFacility > ObjectInterfaceState[ExtractionFacility]`) go as
 //! `Command::Construction` to the one constructor of the ActiveGroup, never queued: Construct and the Cancels at
 //! once, Place on a left-click in AwaitingPlacement, only where the placement check allows it now. A Beacon's Warp In
 //! goes the same way to the Beacon, a transforming object's Cancel to the ActiveGroup, and a Deploy as an order to
-//! one Drone of the ActiveGroup (slice M3-J1).
+//! one Drone of the ActiveGroup.
 //!
 //! The systems are split by what they handle: the panel's ([`panel`](mod@panel): the state validated, Esc, the command
 //! slots), AwaitingPlacement's ([`placing`]), and here the targeting clicks and the right-click. All of them give
@@ -43,14 +43,14 @@ use outbox::OrderOutbox;
 pub(super) use panel::{cancel_on_escape, press_command_slots, validate_interface};
 pub(super) use placing::{end_queued_placement, place_on_click, report_placing, turn_ghost};
 
-/// `systems/controls/interface.md > AwaitingTarget > Dragging while targeting` (design change 0068): "A
+/// `systems/controls/interface.md > AwaitingTarget > Dragging while targeting`: "A
 /// targeting click counts at the press point". The target found under a press of the Select action that went down on
 /// the map while a target was awaited, as the frame of the press drew the objects; its click, at the release, uses it.
 /// Cleared when the press ends or targeting does.
 #[derive(Resource, Default, Debug)]
 pub(super) struct TargetPress(Option<PressedTarget>);
 
-/// Where a press of the Select action went down: on the map (`Pointer::press`), or (slice M5-MM) on the minimap
+/// Where a press of the Select action went down: on the map (`Pointer::press`), or on the minimap
 /// (`crate::hud::minimap::MinimapPointer::press`), whose clicks are on the ground alone.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 enum PressedOn {
@@ -87,7 +87,7 @@ struct PressedTarget {
     screen: Vec2,
     target: MapTarget,
     /// The Queue modifier (Shift) was held as the button went down: a Shift-click, which queues its order and keeps
-    /// the target awaited (design change 0070). Taken at the press, where the click counts (0068), like a
+    /// the target awaited. Taken at the press, where the click counts, like a
     /// right-click's: a Shift let go just before the button still queues (placeholder: the design doesn't say when
     /// Shift counts).
     queue: bool,
@@ -102,7 +102,7 @@ impl PressedTarget {
     }
 }
 
-/// `systems/controls/interface.md > AwaitingTarget > Shift while targeting` (design change 0070): once a
+/// `systems/controls/interface.md > AwaitingTarget > Shift while targeting`: once a
 /// Shift-click has queued the command (`InterfaceState::AwaitingTarget::queued`), letting go of Shift, the Queue
 /// modifier, ends targeting: back to DefaultState. A targeting press still held goes first: its click counts at its
 /// release, a Shift-click if Shift was held as the button went down ([`TargetPress`]), and targeting ends after it.
@@ -123,25 +123,25 @@ pub(super) fn end_queued_targeting(actions: Res<ActionState>, pressed: Res<Targe
 /// action) on a valid target gives the PendingCommand's order for what is under it ([`target_order`]) to the command's
 /// recipients ([`recipients`]: the whole selection for a common command, the ActiveGroup for a group one, every
 /// selected unit for an Attack), each as [`target_orders`] has it: a unit that can't attack moves to the object of an
-/// explicit Attack (design change 0398), and (M6-S6a) so does one whose weapon can't hit it (design change 0461). A
+/// explicit Attack, and so does one whose weapon can't hit it. A
 /// plain click then returns to DefaultState. A Shift-click queues the order
 /// and keeps the target awaited,
 /// marked queued, until Shift is let go ([`end_queued_targeting`], design change 0070); each one appends one order to
 /// each unit's queue.
 ///
-/// - **The press point** (design change 0068): the target is what was under the cursor when the button went down,
+/// - **The press point**: the target is what was under the cursor when the button went down,
 ///   as that frame drew it ([`TargetPress`]), even if the cursor drifted or the target moved before the release.
-/// - **The click allowance** (design change 0073): the press is a click if it moved no further than
+/// - **The click allowance**: the press is a click if it moved no further than
 ///   `InputTuning::targeting_click_allowance_px` before its release (`Pointer::released`), more than the normal drag
-///   threshold. A press that moved further is a drag and does nothing (design change 0067), and so does a press
+///   threshold. A press that moved further is a drag and does nothing, and so does a press
 ///   that went down before the target was awaited.
-/// - **An invalid target** (design change 0065): a click that gives nothing, on a target the command can't use
+/// - **An invalid target**: a click that gives nothing, on a target the command can't use
 ///   (the Inactive pointer), is ignored and the target is still awaited, with Shift too; an [`InvalidTarget`]
 ///   message tells the player (`super::feedback`).
 /// - **Set Rally Point** (`factions/gdo/structures/barracks.md`: "Left-click ground or object sets the rally
 ///   point (CommandIssuingTransition, returns to DefaultState)"): the rally point goes to the command's recipients,
 ///   every selected producer of the ActiveGroup, as one `Command::Production`; a click on the producer itself clears
-///   its rally point (design change 0086). A rally point isn't queued, so a Shift-click sets it and ends the
+///   its rally point. A rally point isn't queued, so a Shift-click sets it and ends the
 ///   targeting like a plain click ([`PanelCommand::queues`], a placeholder reading).
 /// - **Set Drop-off** (`factions/colonists/units/drone.md > Drone ObjectInterfaceState > S: Set Drop-off Location`,
 ///   slice M3-J2): a click on an own Egress Node makes it the AssignedDropOff of every selected Drone, as one
@@ -220,9 +220,9 @@ pub(super) fn click_targets(
 
 /// Gives what the targeting click `click` resolves to ([`target_resolution`]) to its command's recipients: an order
 /// to each unit as [`target_orders`] has it, queued if it was a Shift-click, the rally point to all the producers, the
-/// ability to all the units, (M5-N5) the cast to the Shrine, or the schedule to the Supply Towers. Whether
+/// ability to all the units, the cast to the Shrine, or the schedule to the Supply Towers. Whether
 /// anything was given: nothing for a target the
-/// command can't use, (M6-S6a) nor for an Attack none of the recipients can carry out on its target (design change
+/// command can't use, nor for an Attack none of the recipients can carry out on its target (design change
 /// 0461), nor when the sim would take none of it.
 fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: PressedTarget) -> bool {
     let state = control.state();
@@ -248,7 +248,7 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
 /// `systems/controls/interface.md > RightClickResolution`: a right-click on the map (the ContextCommand action's click)
 /// in DefaultState, or in a menu. Each selected object resolves it for itself ([`object_right_click`], design changes
 /// 0062 and 0063), whichever group is active: each unit gets its default command on what was clicked, as the player
-/// knows it: an object it sees or one it remembers (design change 0139). The units that can carry out the resolved
+/// knows it: an object it sees or one it remembers. The units that can carry out the resolved
 /// command do, the others move to the location or follow the unit under the cursor, and so do the Peacekeepers
 /// (Shielded), instead of attacking an enemy: they follow a unit and move to a structure
 /// (`super::resolution::unit_right_click`, design changes 0074 and 0202). A unit right-clicked among the selected ones
@@ -272,12 +272,12 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
 /// ([`right_click`]) on the ground point the minimap shows there (`MapTarget::on_ground`, the designer's placeholder:
 /// ground only); in AwaitingTarget and AwaitingPlacement it cancels, as anywhere.
 ///
-/// (M6-GD) A right-click none of whose orders the gate takes, one of them refused for a drone out (`Reject::DroneOut`:
+/// A right-click none of whose orders the gate takes, one of them refused for a drone out (`Reject::DroneOut`:
 /// a Drone Operator alone, its drone launched, "**cannot move**"), says so ([`CommandRefused`]), as a greyed Move does:
-/// "The operator refuses Move, with feedback, until the drone is gone" (plan §GD). (M6-GH1) So does one that reassigns
+/// "The operator refuses Move, with feedback, until the drone is gone" (plan §GD). So does one that reassigns
 /// no aircraft for its Airfield's room (`Reject::AirfieldFull`: `m6-plan.md > GH1 > Acceptance`, "A right-click on
 /// Airfield B assigns the Hornet to B if B's assigned and queued aircraft are fewer than 4, and is refused otherwise").
-/// (M6-GA) So does one that moves none of the units for their types (`Reject::CannotMove`: a deployed Rig "**cannot
+/// So does one that moves none of the units for their types (`Reject::CannotMove`: a deployed Rig "**cannot
 /// move**"), as a greyed Move says it. The gate's other refusals of a right-click stay unsaid, as before.
 pub(super) fn right_click_orders(
     actions: Res<ActionState>,

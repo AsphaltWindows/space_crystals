@@ -11,15 +11,15 @@
 //! `prev_pos.lerp(pos, alpha)`, drawn at the terrain height there (a tile-based object at its footprint's height,
 //! `core/art_direction.md > Elevation Display`) and y-sorted by its ground position in its layer: the units' above the
 //! structures' and map resources', so that a unit crossing a footprint (out of a portal's energy doorway) stays in
-//! sight ([`draw_layer`]). Placeholder shapes stand in until the art direction (Q0001) is settled, each kind's look in
+//! sight ([`draw_layer`]). Placeholder shapes stand in until the art direction is settled, each kind's look in
 //! its module ([`Look`], `crate::kinds`; drawn by [`units`], [`structures`] and [`resources`]): a unit is a shape of
 //! its own per kind, its silhouette's size, in its owner's colour, with a tick showing its facing. A square or
 //! octagonal body (the Guard's, the Colonists' units') stays axis-aligned, like its collision box, and only its tick
 //! turns ([`FacingTick`]); the Colonists' units and the Peacekeepers carry a tag naming their type ([`UnitTag`]),
-//! upright, above the command indicators so that no marker hides it (slice M3-J3). A Peacekeeper's raised Riot Shield
+//! upright, above the command indicators so that no marker hides it. A Peacekeeper's raised Riot Shield
 //! is a pale arc in front of it ([`RiotShieldVisual`]), growing out of its body as the shield goes up and shrinking
 //! back as it comes down: the Peacekeeper (Shielded) is the Peacekeeper's round body with its shield up or on its way
-//! up (design change 0173), which becomes the Peacekeeper's again, the shield on its way down, when the shield is
+//! up, which becomes the Peacekeeper's again, the shield on its way down, when the shield is
 //! lowered. A worker that carries a load shows a crystal shard on its body, an Agent that carries a Supply a supply
 //! crate ([`LoadMarker`], slices M3-J2 and M4-J1). A structure is its footprint as placed, in its owner's colour, with
 //! a tag naming its type ([`structures`]); a Tunnel's names its tier, and its sides show their functions by tier
@@ -30,13 +30,13 @@
 //! a damaged object). An object transforming into its kind (`Object::transform`: a building being warped in) is tinted
 //! towards a pale cyan until it is complete ([`transforming_color`]); a site under construction (`Object::is_site`) is
 //! tinted towards a pale sand, braced by a scaffold, and shows its progress ([`site`], slice M4-J1), and so does its
-//! record, at the progress last seen (slice M4-I2). A structure that attacks (the Laser Turret, slice M4-S1) has a head
+//! record, at the progress last seen. A structure that attacks (the Laser Turret, slice M4-S1) has a head
 //! on its roof and a barrel that turns to face what it fires at, and is an underground outline while it is a pop-up
-//! fully lowered, as it always is once neutral ([`turret`], design change 0360); a unit with a turret (slice M5-U1)
+//! fully lowered, as it always is once neutral ([`turret`], design change 0360); a unit with a turret
 //! carries the same barrel on its body, turned to its turret's facing ([`TurretTrack`]). The map resources have shapes
 //! of their own ([`resources`]).
 //!
-//! (M5-H1) An air unit flies: its body is drawn raised, in the air layer, and its shadow on the ground under it, at
+//! An air unit flies: its body is drawn raised, in the air layer, and its shadow on the ground under it, at
 //! its position even past the map's edge ([`flight`]).
 //!
 //! The fog of war hides the visuals of the objects the local player doesn't see (`crate::fog`); Explored tiles show
@@ -80,7 +80,7 @@ pub struct FacingTick(pub ObjectId);
 
 /// The Riot Shield of a unit that carries one (`factions/gdo/units/peacekeeper.md > Riot Shield`): a child of the
 /// unit's visual, hidden while the shield is down, else inheriting the visual's visibility, so the fog hides it with
-/// its unit (`crate::fog`). Placeholder until the art exists (Q0001).
+/// its unit (`crate::fog`). Placeholder until the art exists.
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct RiotShieldVisual(pub ObjectId);
 
@@ -114,7 +114,7 @@ struct MeshKey {
     /// design change 0360: a turret that lost its Tunnel is down for good, and seen by everyone); an owned turret is
     /// seen by others only while it isn't lowered, and so remembered.
     lowered: bool,
-    /// (M6-CM) Whether the object is an illusion of the local player's (`sc_sim::mirage`), which its owner alone sees
+    /// Whether the object is an illusion of the local player's (`sc_sim::mirage`), which its owner alone sees
     /// as one ([`illusion_color`]; `factions/cults/units/disciple.md > Spells > Mirage`: "**Seen by the owner**: they
     /// **look different on the screen**"; "**Seen by enemies**: exactly like a Disciple"). The debug player switch
     /// (F2) changes it, which makes the visual anew.
@@ -193,9 +193,9 @@ pub struct ObjectVisualAssets {
     site_fill: Option<Handle<Mesh>>,
     /// A turret's barrel ([`turret`]).
     barrel: Option<Handle<Mesh>>,
-    /// (M5-H1) An air unit's shadow ([`flight`]).
+    /// An air unit's shadow ([`flight`]).
     shadows: BTreeMap<ObjectKind, Handle<Mesh>>,
-    /// (M6-CP) A falling passenger's canopy ([`parachute`]).
+    /// A falling passenger's canopy ([`parachute`]).
     parachute: Option<Handle<Mesh>>,
 }
 
@@ -244,8 +244,8 @@ pub fn object_height(map: &Map, pos: Vec2, placement: Option<&Placement>) -> f32
 
 /// The layer the visuals of objects of `kind` are drawn in: a unit's above every tile-based object's
 /// ([`DrawLayer::GroundUnits`]), so that a unit is never hidden under a structure, also while it crosses one's
-/// footprint (a unit walking out of a portal's energy doorway, slice M3-D2), and (M5-H1) an air unit's above every
-/// ground unit's ([`DrawLayer::Air`], [`flight`]); structures, map resources and (M6-GK) mines y-sorted among
+/// footprint (a unit walking out of a portal's energy doorway, slice M3-D2), and an air unit's above every
+/// ground unit's ([`DrawLayer::Air`], [`flight`]); structures, map resources and mines y-sorted among
 /// themselves ([`DrawLayer::GroundObjects`]), a plate over the patch it covers (`structures`), a unit over the mine it
 /// drives over.
 pub fn draw_layer(kind: ObjectKind) -> DrawLayer {
@@ -311,7 +311,7 @@ fn drawn_kind(object: &Object) -> ObjectKind {
     sc_sim::conversion::form(object)
 }
 
-/// Whether a visual of `kind` turns with its object's facing: only a unit's round body does, and (slice M5-V1) one
+/// Whether a visual of `kind` turns with its object's facing: only a unit's round body does, and one
 /// whose Silhouette turns with the facing (`units::body_turns`).
 /// Structures and map resources are drawn as placed, whatever their facing (a structure that was a unit keeps the
 /// unit's: `Sim::change_kind`).
@@ -327,9 +327,9 @@ fn has_tick(kind: ObjectKind) -> bool {
 
 /// The mesh of an object's visual: its placeholder shape, a unit's without the tick if its body doesn't turn, a
 /// structure in its size as placed, a Tunnel with its look by tier, a runway down its length (slice M5-N7, `runway`),
-/// (M6-GH2) an Airfield's pads on its landing slots (`pads`), a turret with its head (its barrel is an entity of
-/// its own, [`TurretBarrel`]), an underground structure as its outline, and so a pop-up turret while it is lowered
-/// (slice M4-S2), with neither head nor barrel; tinted while it transforms; a site, on the
+/// an Airfield's pads on its landing slots (`pads`), a turret with its head (its barrel is an entity of
+/// its own, [`TurretBarrel`]), an underground structure as its outline, and so a pop-up turret while it is lowered,
+/// with neither head nor barrel; tinted while it transforms; a site, on the
 /// surface or underground (an expansion, slice M4-F), tinted and braced by its scaffold, with its progress bar's track
 /// ([`site`]).
 fn visual_mesh(key: MeshKey) -> Mesh {
@@ -378,16 +378,16 @@ fn visual_mesh(key: MeshKey) -> Mesh {
 const TRANSFORMING_TINT: Srgba = Srgba::rgb(0.62, 0.96, 1.0);
 
 /// The colour of a visual whose object is transforming into its kind (`Object::transform`: a building being warped
-/// in), from its owner's `color`: half way to a pale cyan. Placeholder until the art direction (Q0001) says how a
+/// in), from its owner's `color`: half way to a pale cyan. Placeholder until the art direction says how a
 /// Warp In looks; the design gives none.
 pub fn transforming_color(color: Color) -> Color {
     color.to_srgba().mix(&TRANSFORMING_TINT, 0.5).into()
 }
 
-/// (M6-CM) The pale lilac that an own illusion's colour turns towards.
+/// The pale lilac that an own illusion's colour turns towards.
 const ILLUSION_TINT: Srgba = Srgba::rgb(0.93, 0.86, 1.0);
 
-/// (M6-CM) The colour of an illusion of the local player's ([`MeshKey::illusion`]), from its owner's `color`: most of
+/// The colour of an illusion of the local player's ([`MeshKey::illusion`]), from its owner's `color`: most of
 /// the way to a pale lilac, a washed-out Disciple. Placeholder (not in the design, which says only that "they **look
 /// different on the screen**", `factions/cults/units/disciple.md > Spells > Mirage`; Q0001's art direction).
 pub fn illusion_color(color: Color) -> Color {

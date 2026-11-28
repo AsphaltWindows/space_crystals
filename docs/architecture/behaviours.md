@@ -24,8 +24,8 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   point of its shape lies within the unit's SightRange of the unit's centre (its type's, with the ElevationModifier; a
   sight buff widens vision only; `World::in_sight_range`); MinRange and Range stay edge to edge. It skips enemies
   inside the unit's MinRange
-  (design change 0182) and picks one it can hit; the caller may leave out more (`pick`'s `admit`: the AttackMove's
-  leash). Enemy structures are ValidTargets too (design change 0103), so units attack enemy bases on their own; the
+  and picks one it can hit; the caller may leave out more (`pick`'s `admit`: the AttackMove's
+  leash). Enemy structures are ValidTargets too, so units attack enemy bases on their own; the
   structures that can't attack come after the targets that shoot back (a Garrison is one that can while a unit inside
   could attack the scanner's domain: design change 0377, `World::with_occupants`). The grid holds candidates by their
   centres, so a scan looks as far as the unit's longest range with the modifier, plus its own half size and the largest
@@ -107,9 +107,9 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   stuck within 3 GU of it behind units that won't move). **A unit is followed**: the order never completes by
   itself; the follower waits within proximity (or where it was stopped near it, without re-routing) and sets off
   again when the target moves. It ends with a new order, the target's death, a failed move, or an enemy target
-  going out of sight: the follower stops where it is (0200). "Leaves the map" (transports, buildings, tunnels)
-  is a documented hook in `approach`. A remembered object (0139) is approached at its last-known position, as an
-  Attack's. **A Move or Follow whose target is the unit itself is a Stop** (design change 0168): it halts, and the
+  going out of sight: the follower stops where it is. "Leaves the map" (transports, buildings, tunnels)
+  is a documented hook in `approach`. A remembered object is approached at its last-known position, as an
+  Attack's. **A Move or Follow whose target is the unit itself is a Stop**: it halts, and the
   order ends at once, as if arrived; a Shift-queued one completes in the tick it starts; the other units of the
   order follow it as usual (a right-click on one of the selected units).
 - **AttackMove** (`travel::march`): one `Leg` to the unit's own destination (the magic box). While moving it scans
@@ -117,14 +117,14 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   `travel::acquire`): an enemy within weapon range is always taken; one out of range only if the path to a firing
   position (the path phase 5c would serve the chase, `World::chase_path`, walked in quarter-tile steps,
   `reach::judge`) stays within `Orders::attack_move_leash_gu` (6) of its **PathReference** and keeps the target within the
-  unit's SightRange, measured as the scan measures it. **The leash limits chasing only** (design change 0180): a
+  unit's SightRange, measured as the scan measures it. **The leash limits chasing only**: a
   target in weapon range is always fought, wherever the unit stands (`travel::pursue`); a chase goes on while the
   unit stands within the leash and its judgement stands (`Leg::chase`), and is judged again otherwise. The
   PathReference (`Leg::reference`, `Leg::follow_path`) is the first path the leg's move gets; it is kept after fights
   (the move's path then, the walking path, is `Leg::walking`) and replaced by a new path the unit gets while it walks
   its leg: a re-route round a blockage. The unit lets go, and resumes the move with a new walking path, when the
   target is destroyed, rejected or no longer valid (out of sight: its attack completes, design change 0200).
-  - **No memory of targets let go** (0230). A rejection (`Leg::rejected`, `state::Judged`) only saves judging an
+  - **No memory of targets let go**. A rejection (`Leg::rejected`, `state::Judged`) only saves judging an
     enemy again, and stands only while nothing the judgement depends on has changed: the enemy within
     `Orders::rejudge_move_su` (1 GU, a placeholder) of where it was judged, the owner's `PlayerKnowledge::version` the same,
     the PathReference the same (`Leg::set_reference` clears them). A rejection by the reach rule (a chase the unit
@@ -132,7 +132,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     only while it stands within `Orders::rejudge_self_su` (1 GU, the design's placeholder) of there: design change 0243,
     answering Q0074, "so the same situation always gets the same response" (a unit that rounds a wall judges the
     building it passed over again, as a fresh unit there would). A chase that ends without the target reached is a
-    rejection too: given up by the Failure rule or as near as the unit gets (0235), beyond the leash, or out of the
+    rejection too: given up by the Failure rule or as near as the unit gets, beyond the leash, or out of the
     owner's sight (then where the target was judged, never where it went); the Failure rule's and the fog's keep
     0230's triggers alone (`from` unset), so the units behind their own side in a corridor don't take the target up
     again as they shuffle. Any state that makes a unit pass over an enemy must follow this pattern: a cache of a
@@ -159,7 +159,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   type** and both resources, in
   the phases of `GatherPhase`: ToPatch, Waiting, Mining, ToDropOff, AtHatch, DroppingOff, Delivered. What differs
   between the Drone and the Agent is data: the worker's `WorkerDef` and the drop-off's `StructureDef::drop_off`.
-  - **Agents** (M4-D): `WorkerDef::shares_patches` takes a type out of the occupancy below altogether (it neither
+  - **Agents**: `WorkerDef::shares_patches` takes a type out of the occupancy below altogether (it neither
     occupies, waits for nor claims a patch, and isn't in `World::patch_mined` or `waited_at`, so a Drone and an Agent
     mine one patch together); with `WorkerDef::drop_off` (`DropOffChoice`) `EachReturn(Nearest::StraightLine)` and
     not `Assigned` (the Drone's) a Gather begins with no AssignedDropOff and each return takes the nearest drop-off as
@@ -185,7 +185,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     nothing jams; with more Recruits than lanes they stand head-on and starve one another, by turns since design
     change 0323's contact step, though one that presses on a face's busy lanes from beside it can stand for minutes.
     The design accepts it (design change 0320, answering Q0110: no give-way rule, more Storages are the player's
-    answer); `tests/recruit_gathering/jam.rs` pins it (slice M6-S6a).
+    answer); `tests/recruit_gathering/jam.rs` pins it.
     **Measured** (`tests/recruit_gathering/`): one Recruit at gaps of 1, 2 and 3 tiles makes a trip in 24, 56 and 88
     ticks (1.33, 0.57 and 0.36 Space Crystals per second; the design's formula gives 1.45, 0.59 and 0.37); 10 on an
     8-patch field with three Storages, 12.9. `tests/recruits_perf.rs` (ignored, release): 60 Recruits on 22 patches
@@ -200,7 +200,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     Agents collide. **Claims on the Supplies** (point 2): a pick-up begins only while the station's Supplies outnumber
     the pick-ups running as 5a began (`World::unclaimed_supplies`) plus those begun in this tick
     (`Claims::take_supply`); the Supply leaves the station as the pick-up ends (`stations::take`), never before, and
-    a pick-up stopped earlier takes nothing (0130). **An empty station** (point 3): the worker waits beside it
+    a pick-up stopped earlier takes nothing. **An empty station** (point 3): the worker waits beside it
     (`Waiting`), keeping its Gather, for ever, and picks up as soon as a Supply is free; one that can't get within
     reach sets off again every `Gathering::recheck_ticks`, for a spot free by then (0141's rule). The pick-up that takes the last
     Supply emits `SimEvent::SupplyStationEmpty { station, owner }` once for each player whose workers' Gather names
@@ -208,7 +208,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     change 0292 point 3): `Worker::resource` says what the load is; a worker with crystals sent to a station (or
     with a Supply to a patch) goes straight there, and loses its load as the new pick-up or mining ends, with the new
     load in hand; one stopped before then keeps it. A worker with a Supply sent to a station turns round there and
-    delivers it (0128). **The return** goes to the hatch of the load's resource: Side D for Supplies (design change
+    delivers it. **The return** goes to the hatch of the load's resource: Side D for Supplies (design change
     0248), with its own one-at-a-time line, so a Tunnel takes a crystal and a Supply delivery in the same ticks; the
     nearest Tunnel is measured to its crystal hatch all the same, and both reaches are 8 su (design change 0292
     points 2 and 1).
@@ -245,15 +245,15 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     covers, within the worker's `WorkerDef::search_radius` (6 GU, a
     placeholder, centre to centre) around the worker, the nearest free one it can reach (`World::reachable`: a tile
     against the footprint is in the unit's component of its owner's planning grid; the grids leave units out). An
-    arrival at a taken patch, or a leg that ends short of one (0141), moves the **order itself** on to that patch,
-    so `OrderKind::Gather` names the patch the worker heads for, and after a delivery the one it last mined (0132).
+    arrival at a taken patch, or a leg that ends short of one, moves the **order itself** on to that patch,
+    so `OrderKind::Gather` names the patch the worker heads for, and after a delivery the one it last mined.
     With none free the worker waits, at its patch or as close to it as it got.
   - **Waiting** (`Waiting { since }`, 0132): the worker mines its patch as soon as it frees, and every
     `Gathering::recheck_ticks` (16, a placeholder), in the ticks that are multiples of it, every waiting worker looks round
     again: it goes to a patch that has freed up, or, short of an unreachable one, tries its leg again. One phase for
     all: counted from each worker's own start, the waiters looked round in different ticks and each went for the
     same freed patch (measured: 0.5 Space Crystals per second less with 20 and with 24 Drones).
-  - **Patches by knowledge** (design change 0139, slice M3-R): the behaviour sees its patch as its owner does
+  - **Patches by knowledge**: the behaviour sees its patch as its owner does
     (`World::known_patch`: seen, or remembered at its last-known footprint). A Gather on a patch out of sight walks
     to its last-known spot (`legs::approach_point` on the known footprints, `World::known_fixed`), noting it in
     `Gather::spot` (`note_spot`), and mines it once its owner sees it there; one in reach but not yet seen holds a
@@ -264,23 +264,23 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     `Order::outlives_target`, the one rule of *Combat > Removal path*). Those at the patch look round at once, one
     on its way when it gets to the spot, one carrying a load back after its drop-off ("the search radius is centred
     on the field"). With only occupied patches left it waits at the nearest; with none, the Gather ends.
-  - **A Gather ends** only then (0123): the worker delivers what it carries (`Gather::ending`), the order completes
+  - **A Gather ends** only then: the worker delivers what it carries (`Gather::ending`), the order completes
     and the queue goes on; orders Shift-queued behind a Gather, a Deploy as much as any, wait for that. **A Drop Off
-    order** is only a delivery (0127): it completes at the drop-off, the worker idling there or starting its next
-    order. A worker carrying a load that is sent to a patch walks there, doesn't mine, and returns to deliver
-    (0128); other orders keep the load (0129).
+    order** is only a delivery: it completes at the drop-off, the worker idling there or starting its next
+    order. A worker carrying a load that is sent to a patch walks there, doesn't mine, and returns to deliver;
+    other orders keep the load.
   - **The return** reads the worker's AssignedDropOff every tick, so `Ability::SetDropOff` redirects it; without
-    one as the return starts it takes the owner's nearest, and with none it idles holding its load (0135).
+    one as the return starts it takes the owner's nearest, and with none it idles holding its load.
   - **A drop-off lost on the way** (0170, "switches at once") is replaced by the removal path, not looked for by
     the leg (`Sim::reassign_drop_offs`, like `keep_gatherers_on_spots`): a worker heading for it or unloading
     there takes its owner's nearest at the destruction, by the leg's rule, or none; the others forget it and take
-    the nearest as their next return starts (0135). The loss is reacted to once, where it happens, and nothing
+    the nearest as their next return starts. The loss is reacted to once, where it happens, and nothing
     checks every tick that the drop-off still stands. The leg turns in the first 5a after the loss, as it did; for
     a death in 5e the assignment shows from that tick's end.
   - **Legs are moves to a point** the behaviour picks, where the worker stands against the nearest open face of
     its target (`legs::approach_point`), and the behaviour measures MiningReach and DropOffReach itself. Not
     `MoveGoal::Object`: that is planned to the point nearest the object's centre, the north side of every patch
-    and node. A leg to a patch that ends short counts as arriving there, out of reach (0141); a leg back to the
+    and node. A leg to a patch that ends short counts as arriving there, out of reach; a leg back to the
     drop-off that ends short begins again after `Gathering::leg_retry_ticks` (32, a placeholder) of standing, a back-off;
     but an Agent's leg back to a hatch presses on instead (design change 0315, above).
   - **Gathering Drones pass through each other** (design change 0106; `gather::on_gather_job`, see *Movement and
@@ -289,7 +289,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
 - **Not active during Move**: a Move never engages, and neither does the walk back to an IdleOrigin.
 - **Unreachable auto-targets** (design change 0181, "for now"): an idle unit doesn't re-acquire a target it couldn't
   get to for `Orders::give_up_retry_ticks` (32). On an AttackMove or a Patrol such a target is rejected by the reach rule
-  instead (0235). A target an explicit Attack gave up (`engage::attack`, the Failure rule) waits the same 32 ticks
+  instead. A target an explicit Attack gave up (`engage::attack`, the Failure rule) waits the same 32 ticks
   before the idle unit takes it again: the Attack leaves it in `Orders::auto` as the target given up.
 - **Placeholders** (the design is silent; each is a comment or a named const in `orders/`):
   a 45° step reaches up to its upper bound; a unit backing off
@@ -299,7 +299,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   slice M5-A added); how a unit that can't aim from where it stands finds its spot, and what one with none does
   (design change 0454 leaves it to the Director; `orders/aim.rs`); a queued Attack or Follow
   whose target, a unit, is out of its owner's sight when its turn comes completes at once, as one lost from vision
-  (0200).
+  .
 - **Auto-targeting switch**: `DebugCommand::SetAutoTargeting { on }` (`Sim::auto_targeting`, hashed state) turns
   every scan off or on, for tests and QA runs about movement between hostile units; `TestSim::without_auto_
   targeting()` schedules it for tick 1. Attack orders work either way.

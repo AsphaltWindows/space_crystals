@@ -37,14 +37,14 @@
 //!   the tick's commands (`Sim::change_kind`, plan decision T15: the same object, its HP, orders, move and attack
 //!   kept; the weapon is the same, so a shot or a reload goes on), and its shield then works toward it from where it
 //!   is: "Pressing the toggle again mid-way **reverses from the current point** (halfway up → lowering takes only the
-//!   half it already moved)" (design change 0171). Raising a shield that is up or on its way up changes nothing, nor
+//!   half it already moved)". Raising a shield that is up or on its way up changes nothing, nor
 //!   does lowering one that is down or on its way down. The Modes step takes the shield one tick on ([`step`]), after
 //!   the commands and before phase 5a, so a toggle in tick `t` from all the way down (or up) has the shield all the
 //!   way up (or down) at the end of tick `t + toggle_ticks − 1`, and every phase of that tick already sees it so.
 //! - **Pressed mid-attack** (design change 0172, `factions/gdo/units/peacekeeper.md > During the toggle`): "pressed
 //!   during the Firing or Cooldown phase (not interruptible), the raise is **deferred**: the shot finishes, then the
 //!   shield starts rising immediately. Same as the Legionnaires' Convert". The unit is a Peacekeeper (Shielded) from
-//!   the press on (design change 0198), its shield down ([`ShieldMode::Deferred`]) while it is Firing or in Cooldown
+//!   the press on, its shield down ([`ShieldMode::Deferred`]) while it is Firing or in Cooldown
 //!   (`combat::mid_attack`): its shot lands, and the first Modes step after its Cooldown's last tick starts the shield
 //!   up. The raise leaves the weapon alone: the Reloading that the Cooldown's end began goes on behind the shield.
 //!   "**Lower pressed while a raise is still deferred**" (design change 0198, answering Q0053 point 2): "the target
@@ -67,7 +67,7 @@
 //!     order the unit has goes on as a follow meanwhile (above), and attacks once the shield is down.
 //!   - Incoming damage × `RiotShieldDef::damage_factor` (halved), a pre-armor multiplier from every direction
 //!     (`combat::pre_armor_multiplier`, `systems/combat.md > DamageModifierOrder` step 1; [`damage_factor`]), "**only
-//!     once the shield is fully up**; a half-raised shield gives none" (design change 0171).
+//!     once the shield is fully up**; a half-raised shield gives none".
 //! - **Orders given during the toggle** (design change 0202, answering Q0053 point 1,
 //!   `factions/gdo/units/peacekeeper.md > During the toggle`): "which orders the unit accepts follows its new type from
 //!   the press; carrying them out waits for the toggle to finish" ([`takes_attack_orders`]). A Peacekeeper (Shielded),
@@ -112,7 +112,7 @@ pub enum ShieldMode {
     /// "While the shield is down").
     Lowered,
     /// All the way down, on a Peacekeeper (Shielded) Firing or in Cooldown (`combat::mid_attack`): the raise is
-    /// deferred until its shot is over (design change 0172), the type switched already (design change 0198).
+    /// deferred until its shot is over, the type switched already.
     Deferred,
     /// On its way up, on a Peacekeeper (Shielded), `left` ticks to go: `RiotShieldDef::toggle_ticks` for a raise that
     /// begins in the next Modes step.
@@ -180,7 +180,7 @@ pub fn allows_attack(o: &Object) -> bool {
 /// (Shielded) ("Attack orders are not possible"). A Peacekeeper takes them while its shield is on its way down too,
 /// and attacks once it is all the way down ([`allows_attack`]). The gate (`Sim::validate`), the default command
 /// (`orders::resolution::Abilities`) and the client's panel and right-click ask it, through
-/// `combat::takes_attack_orders`, which also wants a weapon (slice M5-N4a).
+/// `combat::takes_attack_orders`, which also wants a weapon.
 pub fn takes_attack_orders(kind: ObjectKind) -> bool {
     def_of_kind(kind).is_none_or(|def| kind != def.raised)
 }
@@ -263,7 +263,7 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
 
 impl StateHash for RiotShield {
     /// As an `Option` of how far up it is, `None` all the way down: a shield that is down hashes as it did before the
-    /// two types (design change 0173), so only a game that raises one hashes otherwise.
+    /// two types, so only a game that raises one hashes otherwise.
     fn hash(&self, h: &mut StateHasher) {
         let RiotShield { up } = *self;
         match up {

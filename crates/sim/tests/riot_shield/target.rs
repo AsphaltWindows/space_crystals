@@ -44,8 +44,8 @@ fn fighting() -> TestSim {
 /// included ("A second press therefore reaches everyone, original members included"). Per unit (`> Two unit types`):
 /// units 2 to 4, whose raise waited for their shot, take the new target and never raise ("Lower pressed while a raise
 /// is still deferred [...] the shield never starts rising"), their shots landing; units 1 and 5, a tick up, turn back
-/// from there (design change 0171); unit 7, all the way up, lowers. All six end as Peacekeepers, shields down, and the
-/// five fight on, their Attack orders kept (design change 0150).
+/// from there; unit 7, all the way up, lowers. All six end as Peacekeepers, shields down, and the
+/// five fight on, their Attack orders kept.
 #[test]
 fn peacekeepers_mid_shot_r_then_r_again_before_the_shot_ends_none_raise() {
     let mut t = fighting();

@@ -6,7 +6,7 @@
 //! - a ground rally point: a green Location marker;
 //! - an own or neutral object: a green Object marker around it;
 //! - an enemy: a red Object marker around it. The sim turns it into a ground rally point at the enemy's last-seen
-//!   position as soon as an enemy unit leaves the owner's sight (design change 0088), so the marker turns into a
+//!   position as soon as an enemy unit leaves the owner's sight, so the marker turns into a
 //!   green Location marker there, and never follows an enemy the player doesn't see.
 //! - an object the player remembers out of sight (a structure or a resource: design change 0139, "any rally marker
 //!   treat[s] the remembered object as present until the player sees otherwise"): the Object marker around its

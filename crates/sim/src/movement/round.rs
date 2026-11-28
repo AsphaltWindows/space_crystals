@@ -1,4 +1,4 @@
-//! (M3-G2) The way round a row of standing units — `docs/movement.md > 6.5`, rule 2 (queueing).
+//! The way round a row of standing units — `docs/movement.md > 6.5`, rule 2 (queueing).
 //!
 //! `systems/units.md > UnitCollision > Ground Collision`: "Moving units must pathfind around occupied space." A
 //! unit chasing the target of its attack behind its owner's units that stand attacking that target (`stuck::

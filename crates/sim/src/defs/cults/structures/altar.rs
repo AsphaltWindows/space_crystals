@@ -51,7 +51,7 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
             // "Cost and time per order type (placeholder, designer 2026-11-26): **Enhanced Constitution** and
             // **Improved Metabolism**: 25 Space Crystals, **48 frames (3 s)** each; **Both**: the sum, 50 Space
             // Crystals, **96 frames (6 s)** (user, 2026-11-27: "much faster to complete"; was 160 / 320 frames;
-            // numbers placeholder)" (design change 0391), in the order of `> Augmentation Orders`' "Order types".
+            // numbers placeholder)", in the order of `> Augmentation Orders`' "Order types".
             augment: &[
                 AugmentRecipe {
                     order: AugmentOrder::EnhancedConstitution,
@@ -112,10 +112,10 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 2 tall and 3 wide, ABAC, MaxHP 300, PointArmor 1, FullArmor 6 (the building armour rule's n = 1), SightRange 4,
-    /// not Groupable (design change 0348), behind a Storage. The four Cults infantry types walk in at its short side B
+    /// not Groupable, behind a Storage. The four Cults infantry types walk in at its short side B
     /// and come out of the opposite one, C, and it holds 10 of them. Its orders come out of C too: Enhanced
     /// Constitution and Improved Metabolism, 25 Space Crystals and 48 frames each, and Both, 50 and 96 (design change
-    /// 0391; slice M5-N1b's were 160 and 320); it trains no unit and recruits none (slice M5-N1b). Recruits build it
+    /// 0391; slice M5-N1b's were 160 and 320); it trains no unit and recruits none. Recruits build it
     /// from outside for 150 Space Crystals in 480 frames with one of them, from 10% HP.
     #[test]
     fn the_altar_follows_the_design() {

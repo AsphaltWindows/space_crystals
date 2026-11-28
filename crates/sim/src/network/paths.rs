@@ -1,5 +1,5 @@
 //! Where units go into and come out of a Tunnel (`crate::network`): Side A's two paths ([`Paths`], design changes 0225
-//! and 0248), (M6-SD) the two air doors on its roof ([`Paths::air_entry`], [`Paths::air_exit`], [`over_door`]), and the
+//! and 0248), the two air doors on its roof ([`Paths::air_entry`], [`Paths::air_exit`], [`over_door`]), and the
 //! way into any structure that units Enter ([`EntryPath`], slice M5-F1). Split from `network.rs` (plan decision T28).
 //!
 //! **The air doors** (plan decision T96; `factions/syndicate/tunnels.md > Tunnel > Look by tier`: "**Tier 3**: adds
@@ -25,7 +25,7 @@ use crate::units::SU_PER_GU;
 pub(crate) const WALL_CLEARANCE: f32 = 1.0 / 64.0;
 
 /// The ways in and out of a placed Tunnel (module docs): the points on Side A's line where units go in and come out,
-/// the direction the side faces, and (M6-SD) the centres of its two air doors.
+/// the direction the side faces, and the centres of its two air doors.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Paths {
     /// The unit vector out of Side A.
@@ -34,10 +34,10 @@ pub struct Paths {
     pub entry: Vec2,
     /// The exit path's spot: on Side A's line, `Tunnel::path_offset_su` from its middle towards Side B.
     pub exit: Vec2,
-    /// (M6-SD) The air entry door's centre, "over the entry path's half": `Tunnel::air_door_offset_su` from the
+    /// The air entry door's centre, "over the entry path's half": `Tunnel::air_door_offset_su` from the
     /// Tunnel's centre towards Side D.
     pub air_entry: Vec2,
-    /// (M6-SD) The air exit door's centre, "over the exit path's half": `Tunnel::air_door_offset_su` from the
+    /// The air exit door's centre, "over the exit path's half": `Tunnel::air_door_offset_su` from the
     /// Tunnel's centre towards Side B.
     pub air_exit: Vec2,
 }
@@ -73,7 +73,7 @@ impl Paths {
         Paths::of(tunnel.kind, tunnel.placement.as_ref()?)
     }
 
-    /// The entry path, as every way in is ([`EntryPath`]), with (M6-SD) the air entry door.
+    /// The entry path, as every way in is ([`EntryPath`]), with the air entry door.
     pub fn entry_path(&self) -> EntryPath {
         EntryPath {
             outward: self.outward,
@@ -109,7 +109,7 @@ impl Paths {
     }
 }
 
-/// (M6-SD) Whether an aircraft centred on `pos` is over the air door centred on `door` (module docs): within
+/// Whether an aircraft centred on `pos` is over the air door centred on `door` (module docs): within
 /// `Tunnel::air_door_radius_su` of its centre (the plan's D46, which design change 0431 keeps: "an air unit goes in
 /// once its centre is over the entry door").
 pub fn over_door(door: Vec2, pos: Vec2) -> bool {
@@ -117,7 +117,7 @@ pub fn over_door(door: Vec2, pos: Vec2) -> bool {
     pos.distance_squared(door) <= radius * radius
 }
 
-/// (M6-SD) Where at the air door centred on `door` an aircraft whose box has the half extents `half` comes out or goes
+/// Where at the air door centred on `door` an aircraft whose box has the half extents `half` comes out or goes
 /// in: the door's centre, or, where a tuned `Tunnel::air_door_offset_su` puts the box past the map's edge, the point
 /// nearest it at which the box lies on the map (`Map::clamp_box`, slice M6-GK; `systems/units.md > Air Collision > Map
 /// edge`: "HoverCraft stay inside the map"), where its flight there ends too (`paths::serve`). With the built-in
@@ -128,11 +128,11 @@ pub fn door_spot(map: &Map, door: Vec2, half: Vec2) -> Vec2 {
 }
 
 /// The way into a structure that units Enter (`systems/controls/commands.md > Enter`: "The unit walks to the
-/// structure's entrance side and goes inside"), M4-C's entry path generalized (slice M5-F1): a spot on the line of the
+/// structure's entrance side and goes inside"), M4-C's entry path generalized: a spot on the line of the
 /// side units go in by, and the direction out of that side. A Tunnel's is its entry path on Side A
 /// ([`Paths::entry_path`]); a building that holds units has one in the middle of its entrance side
 /// (`holding::entry_path`). The Enter order walks to it (`orders::enter`) and the step right after 5a takes in the
-/// units that reached it (`Sim::step_entries`), one rule for both. (M6-SD) A Tunnel's has its air entry door too, the
+/// units that reached it (`Sim::step_entries`), one rule for both. A Tunnel's has its air entry door too, the
 /// way its aircraft go in.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct EntryPath {
@@ -141,9 +141,9 @@ pub struct EntryPath {
     /// The spot, on the side's line.
     pub spot: Vec2,
     /// How far clear of the wall an entering unit's walk ends ([`EntryPath::stand`]), space units: none for a
-    /// Tunnel's, whose units walk up against it (M4-C); `Holding::entry_standoff_su` for a building that holds units.
+    /// Tunnel's, whose units walk up against it; `Holding::entry_standoff_su` for a building that holds units.
     pub standoff: f32,
-    /// (M6-SD) The centre of the air entry door an air unit goes in by ([`Paths::air_entry`]): a Tunnel's; `None` for
+    /// The centre of the air entry door an air unit goes in by ([`Paths::air_entry`]): a Tunnel's; `None` for
     /// a building that holds units, which takes no air unit in.
     pub air_door: Option<Vec2>,
 }
@@ -196,7 +196,7 @@ mod tests {
 
     /// Design change 0248: unturned, Side A is the top; the exit path is its half nearer Side B (east), the entry
     /// path the half nearer Side D (west). The footprint covers tiles 4..8, so the side's line is y = 256 and its
-    /// middle x = 384. (M6-SD) The air doors lie on the line across the middle of the roof, y = 384, the exit's 52 su
+    /// middle x = 384. The air doors lie on the line across the middle of the roof, y = 384, the exit's 52 su
     /// east of the centre and the entry's 52 su west, each its 24 su about it.
     #[test]
     fn the_exit_is_nearer_b_and_the_entry_nearer_d() {
@@ -232,7 +232,7 @@ mod tests {
     }
 
     /// "Both turn and flip with the Tunnel": in each of the 8 orientations the two spots lie on the side A faces,
-    /// the exit towards B and the entry towards D; (M6-SD) and the two air doors on the roof's middle line across from
+    /// the exit towards B and the entry towards D; and the two air doors on the roof's middle line across from
     /// D to B, the exit's towards B and the entry's towards D.
     #[test]
     fn the_paths_turn_and_flip_with_the_tunnel() {

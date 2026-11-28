@@ -84,7 +84,7 @@ fn clicks_follow_the_map_click_rules_and_the_constraints() {
     state.click(&objects, at(3), PLAIN, false, visible);
     assert!(state.click(&objects, at(5), PLAIN, true, visible));
     assert_eq!(ids(&state), [1, 2, 5]);
-    // An enemy is selected alone, also by Shift or Ctrl (0048). Shift then adds no own unit to it (0053), a plain
+    // An enemy is selected alone, also by Shift or Ctrl. Shift then adds no own unit to it, a plain
     // click replaces it.
     assert!(state.click(&objects, at(4), SHIFT, false, visible));
     assert_eq!(ids(&state), [4]);
@@ -93,7 +93,7 @@ fn clicks_follow_the_map_click_rules_and_the_constraints() {
     assert_eq!(ids(&state), [4]);
     assert!(state.click(&objects, at(2), PLAIN, false, visible));
     assert_eq!(ids(&state), [2]);
-    // Empty ground: a plain click clears, a modified one keeps the selection (0051, 0052).
+    // Empty ground: a plain click clears, a modified one keeps the selection.
     let nowhere = Vec2::new(25.0, 250.0);
     assert!(!state.click(&objects, nowhere, SHIFT, false, visible));
     assert!(!state.click(&objects, nowhere, CTRL, true, visible));
@@ -106,7 +106,7 @@ fn clicks_follow_the_map_click_rules_and_the_constraints() {
     assert_eq!(ids(&state), [1], "a resource is selected alone");
 }
 
-/// `systems/controls/selection.md > MapClickSelection > Ctrl+Shift-click own unit` (design change 0052): adds
+/// `systems/controls/selection.md > MapClickSelection > Ctrl+Shift-click own unit`: adds
 /// all own units of that type on screen, and removes nothing.
 #[test]
 fn ctrl_shift_clicks_add_the_own_units_of_that_type_on_screen() {
@@ -142,7 +142,7 @@ fn ctrl_shift_clicks_add_the_own_units_of_that_type_on_screen() {
     state.click(&objects, at(3), PLAIN, false, visible);
     assert!(state.click(&objects, at(5), SHIFT, true, visible));
     assert_eq!(ids(&state), [1, 2, 3, 5]);
-    // On an enemy it selects that enemy alone, as any click does (0048), and it adds nothing to it (0053).
+    // On an enemy it selects that enemy alone, as any click does, and it adds nothing to it.
     assert!(state.click(&objects, at(4), CTRL_SHIFT, false, visible));
     assert_eq!(ids(&state), [4]);
     assert!(!state.click(&objects, at(1), CTRL_SHIFT, false, visible));
@@ -150,7 +150,7 @@ fn ctrl_shift_clicks_add_the_own_units_of_that_type_on_screen() {
     assert_eq!(ids(&state), [4]);
 }
 
-/// (M5-N7) `systems/controls/selection.md > MapClickSelection > Own buildings too` (design change 0410): the modified
+/// `systems/controls/selection.md > MapClickSelection > Own buildings too`: the modified
 /// clicks take own buildings as they take own units; 0410's Verification. A Shift-click adds a second Recruitment Hall
 /// to a selected one, one group, and a second one takes it off. A double-click on a Hall with three on screen, one
 /// under construction, selects the two finished ones; one on the unfinished Hall only that one. Recruits and a
@@ -207,12 +207,12 @@ fn modified_clicks_take_own_buildings_too() {
     assert_eq!(instance(&state), Some(ObjectId(8)));
     assert!(state.cycle_groups(true));
     assert_eq!(instance(&state), Some(ObjectId(7)));
-    // Another player's building: alone, whatever the modifiers (0048).
+    // Another player's building: alone, whatever the modifiers.
     assert!(state.click(&objects, at(9), CTRL_SHIFT, false, visible));
     assert_eq!(ids(&state), [9]);
 }
 
-/// `systems/controls/selection.md > BoxSelection` (design changes 0049, 0051 and 0053): a plain box replaces
+/// `systems/controls/selection.md > BoxSelection`: a plain box replaces
 /// the selection, a Shift + box adds to it.
 #[test]
 fn shift_boxes_add_to_the_selection_and_plain_boxes_replace_it() {
@@ -240,7 +240,7 @@ fn shift_boxes_add_to_the_selection_and_plain_boxes_replace_it() {
         Some(PK),
         "the ActiveGroup stays"
     );
-    // What can't join own units isn't added, an enemy or a resource (0048); an empty Shift + box clears nothing.
+    // What can't join own units isn't added, an enemy or a resource; an empty Shift + box clears nothing.
     assert!(!state.select_box(&objects, around(6, 6), SHIFT));
     assert!(!state.select_box(&objects, around(8, 8), SHIFT));
     assert!(!state.select_box(&objects, nothing, SHIFT));
@@ -248,10 +248,10 @@ fn shift_boxes_add_to_the_selection_and_plain_boxes_replace_it() {
     // A box without Shift replaces the selection (Ctrl changes nothing, a placeholder).
     assert!(state.select_box(&objects, around(6, 8), CTRL));
     assert_eq!(ids(&state), [6]);
-    // Nothing is added to another player's object, which stays selected (0053).
+    // Nothing is added to another player's object, which stays selected.
     assert!(!state.select_box(&objects, around(1, 4), SHIFT));
     assert_eq!(ids(&state), [6]);
-    // A plain box over nothing clears the selection (0051); to an empty one, Shift adds what a plain box selects.
+    // A plain box over nothing clears the selection; to an empty one, Shift adds what a plain box selects.
     assert!(state.select_box(&objects, nothing, PLAIN));
     assert!(state.selection.is_empty());
     assert!(state.select_box(&objects, around(6, 8), SHIFT));
@@ -297,7 +297,7 @@ fn portrait_clicks_follow_the_panels_rules() {
     assert_eq!(state.click_portrait(&objects, ObjectId(1), alt), None, "not selected");
 }
 
-/// `systems/controls/interface.md > ObjectInterfaceState` (design change 0078): a control group's recall resets
+/// `systems/controls/interface.md > ObjectInterfaceState`: a control group's recall resets
 /// the ObjectInterfaceState, also one that recalls exactly the current selection; the key of an empty group changes
 /// nothing (placeholder rule).
 #[test]
@@ -320,7 +320,7 @@ fn a_recall_resets_the_interface_state() {
     assert_eq!(state.interface, awaiting);
 }
 
-/// `systems/controls/selection.md > ControlGroups > Groups` (design change 0056): only own objects go into
+/// `systems/controls/selection.md > ControlGroups > Groups`: only own objects go into
 /// control groups. Assign and Add with another player's or a neutral object selected change nothing, not even an empty
 /// group.
 #[test]

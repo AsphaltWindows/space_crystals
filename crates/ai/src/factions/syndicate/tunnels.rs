@@ -36,7 +36,7 @@
 //!
 //! - **An expansion's spot** ([`expansion_site`]): the first origin of its Tunnel's area, row by row, that the
 //!   expansion check takes, as the scripted openings' (`tests/pairings/openings.rs::expansion_site`). An underground
-//!   expansion blocks no movement, and no unit blocks it (design change 0290), so any spot of the area serves.
+//!   expansion blocks no movement, and no unit blocks it, so any spot of the area serves.
 
 use std::collections::BTreeSet;
 

@@ -48,7 +48,7 @@ Selection), the CommandPanel (`hud/command_panel.rs`) its commands (see Commands
 shows its name (`SectionLabel`). A selected object the player doesn't see shows its record's last-known state and a
 "Last seen … ago" line (a placeholder wording), except that a GDO player's remembered Supply Delivery Station shows
 the live station's NextDeliveryTime (`core/map.md > SupplyDeliveryStation > InfoPanel`, design change 0057), "No
-delivery scheduled" while it isn't empty, and never CurrentSupplies. An object with Shields shows "Shields a / b" after its HP, and (slice M5-N4a)
+delivery scheduled" while it isn't empty, and never CurrentSupplies. An object with Shields shows "Shields a / b" after its HP, and
 one with an energy pool "Energy a / b" after those, rounded down (to every player who sees it, placeholders). A
 structure's panel follows design change 0105:
 the local player's own shows its HP and, in the activity area under it (`InfoText::Activity`, hidden while empty),
@@ -83,14 +83,14 @@ adds the remaining crystals of the patch under it for its owner only (0099 as de
 M3-J2): another player's plate is another player's structure, its owner and HP; an uncovered patch shows its count to
 everyone. A worker of the local player's adds what it carries, "Carrying 8 Space Crystals", and its AssignedDropOff,
 "Drop-off: Egress Node" (`worker_lines`, placeholder lines its owner alone sees). The group of a type's unfinished
-buildings (0185) is "(unfinished)" in the InfoPanel's title, and its portraits are dimmed as the map dims a transforming
+buildings is "(unfinished)" in the InfoPanel's title, and its portraits are dimmed as the map dims a transforming
 object (`PortraitCell::Object::unfinished`, `transforming_color`). The top bar shows the player on the left,
 the tick on the right (in a replay's playback also the replay's last tick and a note on the playback, `ReplayText`:
 speed, paused or end, and a desync in red), and between them, centred, the local player's resources as their faction's
 DisplayHud lists them (`hud/resources.rs`, one `ResourceFigure` text each, `resource_bar` for their readings): for
 the GDO Space Crystals and Supplies (the banks), Power as consumed / generated (`Sim::power`), red while consumption
-exceeds generation (0090), and Unit Control as used / `GdoRules::unit_control_cap`, read through `Sim::unit_control` alone, so
-that the units in production (design change 0143) count as the sim counts them; for the Colonists (slice M3-C,
+exceeds generation, and Unit Control as used / `GdoRules::unit_control_cap`, read through `Sim::unit_control` alone, so
+that the units in production count as the sim counts them; for the Colonists (slice M3-C,
 `factions/colonists/overview.md > DisplayHud`) Space Crystals, Alloys, Essence and Flux, and Beacon Capacity as used
 / available (`Sim::army_cap`; red over capacity, 0112), with no Power; for the Syndicate (slice M4-B,
 `factions/syndicate/overview.md > DisplayHud`) Space Crystals, Supplies and Tunnel Space as used / available
@@ -99,7 +99,7 @@ for the Cults (slice M5-C, `factions/cults/overview.md > DisplayHud`) Space Crys
 available (`Sim::army_cap`: their Halls' usage and orphaned points over their Halls' capacities rounded down; over
 capacity after a Hall is lost, not in red: the design gives the figure no warning). The name and the tick take equal
 shares of the width the resources leave, which keeps them centred; what doesn't fit in a share is clipped there, never
-drawn over the resources. (M5-S6) **Notes** (`TopBarNote`, placeholders) say how this client shows the game while it
+drawn over the resources. **Notes** (`TopBarNote`, placeholders) say how this client shows the game while it
 applies, in amber, in the bar's row: "Fog off (F3)" after the name while `FogOfWar` is off, in games and replays alike
 (the user took the map revealed by F3 for a bug), and "Play-test (F5)" before the tick in the map editor's play-test,
 where a replay's note would be (a play-test is never a replay), in place of the banner the editor laid over the bar's
@@ -117,7 +117,7 @@ the game (below) of each other player defeated while it goes on, a line each (`D
 `feedback.notice_ticks` from the defeat; `core/game_rules.md > On Defeat`: "**all players** are told", design change
 0357); the defeat that ends the game the banner tells. At the end of the game a banner across the world view
 (`hud/outcome.rs`, placeholder look and wording) shows the local player's `Banner`: VICTORY for the winners, DEFEAT for
-everyone else, DRAW for everyone when nobody won (design change 0163), and DEFEATED with a spectating line while a
+everyone else, DRAW for everyone when nobody won, and DEFEATED with a spectating line while a
 defeated player watches the game go on beside an ally (0102; never yet: the sim has no teams). A player defeated while
 the game goes on with no ally left standing has **left for the results screen** (design change 0164, `hud/results.rs`;
 `results::has_left`, the rule on its figures `results::left_the_game`): a placeholder, DEFEATED, their name and

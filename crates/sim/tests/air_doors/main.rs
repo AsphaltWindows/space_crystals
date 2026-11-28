@@ -14,7 +14,7 @@
 //! - `entering`: a right-click on an own Tier 3 Tunnel takes a Phantom to the air entry door, where it descends for
 //!   16 frames, an air target, the door's rate holding the next one back, and is held;
 //! - `tiers`: what each tier lets in and out, and says, for a Guard, a Bike and a Phantom; a Tunnel upgrading to Tier 3
-//!   admits no air unit (0249), and the last Tier 3 Tunnel lost strands the aircraft inside;
+//!   admits no air unit, and the last Tier 3 Tunnel lost strands the aircraft inside;
 //! - `edge`: a Tier 3 Tunnel at the map's edge lets its Phantoms out and in inside the map (a door's offset tuned past
 //!   the edge is `tests/rules.rs`'s, as a SetRules changes the process's rules);
 //! - `phantom`: the Phantom's laser hits a Sparrow and a Peacekeeper;
@@ -49,7 +49,7 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 /// `factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`: "**Phantom** 175 SC, 320 f, 2".
 const PHANTOM_PRICE: u32 = 175;
 const PHANTOM_FRAMES: Tick = 320;
-/// `factions/syndicate/units/phantom.md > Placeholder stats` (design change 0431): "it **descends** into the entry door
+/// `factions/syndicate/units/phantom.md > Placeholder stats`: "it **descends** into the entry door
 /// and **rises** out of the exit door over **16 frames (1 s) each**".
 const DOOR_FRAMES: Tick = 16;
 /// `factions/syndicate/tunnel_menus.md > EjectMenu`: "one aircraft per 8 frames (0.5 s), placeholder (the same rate

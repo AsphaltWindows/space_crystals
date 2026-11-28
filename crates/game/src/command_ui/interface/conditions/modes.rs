@@ -1,6 +1,6 @@
 //! The selected units' modes ([`Modes`]): which of them take no Attack, carry a load, aren't in operation yet, or
-//! (M6-GD) hold still for their drones, (M6-GH1) which are aircraft, with their bases, and which of those have no
-//! ammo left, (M6-GA) which deploy, into which type, and which can't move, (M6-CM) which are illusions, and
+//! hold still for their drones, which are aircraft, with their bases, and which of those have no
+//! ammo left, which deploy, into which type, and which can't move, which are illusions, and
 //! which are Supply Choppers, with their loads and towers, and which Supply Towers have a chopper attached.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -15,17 +15,17 @@ use crate::selection::Selection;
 /// What the selected units' modes let them do now: which of them take no Attack (`factions/gdo/units/peacekeeper.md >
 /// Riot Shield > During the toggle`, design change 0202: "which orders a unit accepts follows its new type from the
 /// press": a Peacekeeper (Shielded), whose shield is up, on its way up or waiting for its shot to go up, but not a
-/// Peacekeeper whose shield is on its way down, which takes an Attack and holds it until its shield is down; (M5-N4a)
+/// Peacekeeper whose shield is on its way down, which takes an Attack and holds it until its shield is down;
 /// and a unit without a weapon, a Disciple), by the type it groups as in the selection (the type from the press,
 /// `crate::selection::ControlState::toggle`) and the sim's own query (`sc_sim::combat::takes_attack_orders`, so that
 /// the panel and the right-click never judge a type otherwise than the gate), which of the workers carry a load, which
 /// a right-click on a drop-off reads (`factions/colonists/units/drone.md > Right-Click Resolution`: "Own Egress Node
 /// (carrying resources)") and the Agent's Drop Off, and which of the selected objects aren't in operation yet
-/// (`sc_sim::Object::is_operational`: one that transforms, or a site under construction), and (M6-GD) which of the
+/// (`sc_sim::Object::is_operational`: one that transforms, or a site under construction), and which of the
 /// units hold still for their drones (`sc_sim::tether::holds`: "The Drone Operator **cannot move** while it has a drone
-/// active"), and (M6-GH1) which are aircraft, with their bases (`sc_sim::aircraft`), and which of these have no ammo
+/// active"), and which are aircraft, with their bases (`sc_sim::aircraft`), and which of these have no ammo
 /// left, taking no Attack then (`sc_sim::aircraft::armed`, the gate's `sc_sim::Reject::OutOfAmmo`). Which way a shield
-/// goes is its unit's type (design change 0173), whose panel offers the command that turns it. (M6-GA) Which of the
+/// goes is its unit's type, whose panel offers the command that turns it. Which of the
 /// units deploy, and into which type (`sc_sim::vehicle_deploy::under_way`): one takes the orders the type it becomes
 /// will carry out (`factions/gdo/units/artillery_rig.md > Modes`: "the **last order given** [...] is **held**, and it
 /// is the first thing the unit tries once deployment finishes"), the gate's rule (`sc_sim::vehicle_deploy`), so it is
@@ -39,30 +39,30 @@ use crate::selection::Selection;
 /// attached chopper"), the gate's own tests (`sc_sim::Reject::NothingToDeliver`, `sc_sim::Reject::NoChopperAttached`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Modes {
-    /// The units whose type takes no Attack: a Peacekeeper (Shielded), or a unit without a weapon; (M6-GH1) and the
+    /// The units whose type takes no Attack: a Peacekeeper (Shielded), or a unit without a weapon; and the
     /// aircraft out of ammo ([`Modes::empty`]).
     held: BTreeSet<ObjectId>,
-    /// (M5-N4a) Of them, those whose Riot Shield holds them back (`sc_sim::riot_shield::takes_attack_orders`): the
+    /// Of them, those whose Riot Shield holds them back (`sc_sim::riot_shield::takes_attack_orders`): the
     /// Peacekeepers (Shielded), which would take an Attack with their shields lowered (`super::WhyUnavailable::ShieldsUp`).
     shielded: BTreeSet<ObjectId>,
     loaded: BTreeSet<ObjectId>,
     transforming: BTreeSet<ObjectId>,
-    /// (M6-GD) The Drone Operators whose drones are out.
+    /// The Drone Operators whose drones are out.
     tethered: BTreeSet<ObjectId>,
-    /// (M6-GH1) The aircraft, each with the Airfield it is assigned to, if any (`sc_sim::aircraft::base_of`).
+    /// The aircraft, each with the Airfield it is assigned to, if any (`sc_sim::aircraft::base_of`).
     bases: BTreeMap<ObjectId, Option<ObjectId>>,
-    /// (M6-GH1) Of them, those with no ammo left.
+    /// Of them, those with no ammo left.
     empty: BTreeSet<ObjectId>,
-    /// (M6-GA) The units that deploy, each with the type it becomes.
+    /// The units that deploy, each with the type it becomes.
     deploying: BTreeMap<ObjectId, ObjectKind>,
-    /// (M6-GA) The units of a type that can't move, but those that deploy.
+    /// The units of a type that can't move, but those that deploy.
     immobile: BTreeSet<ObjectId>,
-    /// (M6-CM) The illusions (`sc_sim::mirage`), which a building that refuses illusions doesn't take in: the Altar. Read
+    /// The illusions (`sc_sim::mirage`), which a building that refuses illusions doesn't take in: the Altar. Read
     /// for a selection its player commands, whose own they are.
     illusions: BTreeSet<ObjectId>,
     /// The Supply Choppers, each with its load and its tower (`sc_sim::supply_run`).
     choppers: BTreeMap<ObjectId, Chopper>,
-    /// (M6-GS2) The selected carriers with a unit aboard (`Sim::passengers`), which take no supply command
+    /// The selected carriers with a unit aboard (`Sim::passengers`), which take no supply command
     /// (`sc_sim::Reject::CarriesUnits`).
     aboard: BTreeSet<ObjectId>,
     /// The Supply Towers in operation with a chopper attached, which take a Schedule Deliveries.
@@ -136,17 +136,17 @@ impl Modes {
         }
     }
 
-    /// (M6-GA) The type `id`, of type `kind`, is judged as: the type it becomes while it deploys, `kind` otherwise.
+    /// The type `id`, of type `kind`, is judged as: the type it becomes while it deploys, `kind` otherwise.
     pub fn becomes(&self, id: ObjectId, kind: ObjectKind) -> ObjectKind {
         self.deploying.get(&id).copied().unwrap_or(kind)
     }
 
-    /// (M6-GA) Whether `id` deploys.
+    /// Whether `id` deploys.
     pub fn deploying(&self, id: ObjectId) -> bool {
         self.deploying.contains_key(&id)
     }
 
-    /// (M6-GA) The same, with `ids` deploying into `into`, and taking an Attack as `into` does: for the unit tests.
+    /// The same, with `ids` deploying into `into`, and taking an Attack as `into` does: for the unit tests.
     pub fn with_deploying(mut self, ids: impl IntoIterator<Item = ObjectId>, into: ObjectKind) -> Self {
         for id in ids {
             self.deploying.insert(id, into);
@@ -159,30 +159,30 @@ impl Modes {
         self
     }
 
-    /// (M6-GA) Whether `id` is of a type that can't move, and doesn't deploy: the gate refuses it every order that would
+    /// Whether `id` is of a type that can't move, and doesn't deploy: the gate refuses it every order that would
     /// move it (`sc_sim::Reject::CannotMove`).
     pub fn immobile(&self, id: ObjectId) -> bool {
         self.immobile.contains(&id)
     }
 
-    /// (M6-GA) The same, with `ids` of a type that can't move: for the unit tests.
+    /// The same, with `ids` of a type that can't move: for the unit tests.
     pub fn with_immobile(mut self, ids: impl IntoIterator<Item = ObjectId>) -> Self {
         self.immobile.extend(ids);
         self
     }
 
-    /// (M6-GH1) Whether `id` is an aircraft, and if so the Airfield it is assigned to, if any
+    /// Whether `id` is an aircraft, and if so the Airfield it is assigned to, if any
     /// (`sc_sim::orders::resolution::Abilities::aircraft`, which its right-click on an own Airfield reads).
     pub fn aircraft(&self, id: ObjectId) -> Option<Option<ObjectId>> {
         self.bases.get(&id).copied()
     }
 
-    /// (M6-GH1) Whether `id` is an aircraft with no ammo left: it takes no Attack nor Attack Ground (`Reject::OutOfAmmo`).
+    /// Whether `id` is an aircraft with no ammo left: it takes no Attack nor Attack Ground (`Reject::OutOfAmmo`).
     pub fn empty(&self, id: ObjectId) -> bool {
         self.empty.contains(&id)
     }
 
-    /// (M6-GH1) The same, with `ids` aircraft assigned to `base` with `ammo` left: for the unit tests.
+    /// The same, with `ids` aircraft assigned to `base` with `ammo` left: for the unit tests.
     pub fn with_aircraft(mut self, ids: impl IntoIterator<Item = ObjectId>, base: Option<ObjectId>, ammo: u32) -> Self {
         for id in ids {
             self.bases.insert(id, base);
@@ -194,25 +194,25 @@ impl Modes {
         self
     }
 
-    /// (M6-GD) Whether `id` holds still for its drone, out (`sc_sim::tether::holds`): the gate refuses it every order
+    /// Whether `id` holds still for its drone, out (`sc_sim::tether::holds`): the gate refuses it every order
     /// that would move it (`sc_sim::Reject::DroneOut`).
     pub fn tethered(&self, id: ObjectId) -> bool {
         self.tethered.contains(&id)
     }
 
-    /// (M6-GD) The same, with `ids` holding still for their drones: for the unit tests.
+    /// The same, with `ids` holding still for their drones: for the unit tests.
     pub fn with_tethered(mut self, ids: impl IntoIterator<Item = ObjectId>) -> Self {
         self.tethered.extend(ids);
         self
     }
 
-    /// (M6-CM) Whether `id` is an illusion (`sc_sim::mirage`), which the Altar doesn't take in
+    /// Whether `id` is an illusion (`sc_sim::mirage`), which the Altar doesn't take in
     /// (`sc_sim::orders::resolution::Abilities::illusion`).
     pub fn illusion(&self, id: ObjectId) -> bool {
         self.illusions.contains(&id)
     }
 
-    /// (M6-CM) The same, with `ids` illusions: for the unit tests.
+    /// The same, with `ids` illusions: for the unit tests.
     pub fn with_illusions(mut self, ids: impl IntoIterator<Item = ObjectId>) -> Self {
         self.illusions.extend(ids);
         self
@@ -246,7 +246,7 @@ impl Modes {
         self
     }
 
-    /// (M6-GS2) Whether `id` is a carrier with a unit aboard.
+    /// Whether `id` is a carrier with a unit aboard.
     pub fn aboard(&self, id: ObjectId) -> bool {
         self.aboard.contains(&id)
     }

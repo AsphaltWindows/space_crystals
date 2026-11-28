@@ -1,4 +1,4 @@
-//! The Supply Delivery Stations as workers gather them (slice M4-I) — `core/map.md > SupplyDeliveryStation`,
+//! The Supply Delivery Stations as workers gather them — `core/map.md > SupplyDeliveryStation`,
 //! `factions/syndicate/units/agent.md > Gathering > Supplies` (design change 0256, which answers question Q0067).
 //!
 //! A station holds Supplies (`ResourceState::SupplyStation::current_supplies`), which an Agent picks up one at a time

@@ -130,7 +130,7 @@ fn with_no_patch_left_a_job_ends_or_delivers_its_load_first() {
 }
 
 /// The phases after a delivery: a Gather goes back to its patch unless it is ending; a Drop Off is complete
-/// (design change 0127).
+/// .
 #[test]
 fn after_a_delivery_a_gather_goes_back_and_a_drop_off_is_complete() {
     let mut state = Gather::new(GatherPhase::Delivered);

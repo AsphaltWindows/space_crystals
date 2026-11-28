@@ -10,20 +10,20 @@
 //!   builders pulled off (the stall, the slowdown) and back by Assist; the right-click;
 //! - `refunds`: the refunds before the start (re-ordered, killed, a queued building dropped), none after it, the 75%
 //!   of X, the group going on to its queued building after X;
-//! - `footprint`: who may stand on the footprint as the site starts (design changes 0362 and 0372): the site waits for
+//! - `footprint`: who may stand on the footprint as the site starts: the site waits for
 //!   the order's own Recruits to step off (a group under its building, one walking off the middle, one holding the
 //!   order queued, and 0372's Verification, a Hall Shift-placed over a builder's spot at a Storage); any other unit on
 //!   it, an enemy or an own one, fails the whole order, refunded once;
 //! - `gate`: the gate's checks of a Build and an Assist, the Armory's Storage, the ghosts, a Hall flush against the
-//!   map's edge (design change 0387);
+//!   map's edge;
 //! - `crowds`: more Recruits than the builders' wall holds wait further out; the builders never stand on the
 //!   footprint;
 //! - `hall`: a Recruitment Hall the Recruits build makes Recruits of its own lineage, at the map's edge and in its
-//!   corner at the Effectiveness the edge leaves it (design change 0387); gatherers taken off to build and sent back
+//!   corner at the Effectiveness the edge leaves it; gatherers taken off to build and sent back
 //!   keep gathering by slice M5-D's rules; a game saved and replayed;
-//! - `tech`: the Gunworks, the Machine Shop and the Scrap Hangar (slice M5-G2), each at its price and in its time,
+//! - `tech`: the Gunworks, the Machine Shop and the Scrap Hangar, each at its price and in its time,
 //!   behind its TechPrerequisite; the Gunworks unlocking the Gunner once complete; a right-click on one a Move;
-//! - `rally` (slice M5-S6, design change 0396): an Armory's site takes a rally point and keeps it, and its Militants
+//! - `rally`: an Armory's site takes a rally point and keeps it, and its Militants
 //!   go there; a site of a building that produces nothing takes none.
 //!
 //! Every test runs under the invariants of `TestSim` (no unit stands on a footprint, so no builder does), and [`step`]

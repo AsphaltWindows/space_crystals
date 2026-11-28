@@ -98,7 +98,7 @@ fn red_at(app: &mut App, origin: TilePos) -> Vec<Vec<TilePos>> {
     overlay.rings.iter().map(|ring| ring.blocked.clone()).collect()
 }
 
-/// Selects player 1's Agent, the camera on it, and presses W, Build Tunnel (design change 0398).
+/// Selects player 1's Agent, the camera on it, and presses W, Build Tunnel.
 fn place_a_tunnel(app: &mut App) {
     app.world_mut().resource_mut::<CameraView>().center = AGENT_AT;
     app.update();

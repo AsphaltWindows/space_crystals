@@ -207,7 +207,7 @@ impl Sim {
 
     /// What [`hold_back`] held back of object `id` starts: its production, its construction and its mining, as a new
     /// object of its kind has them ([`Capabilities::fresh`]). A transformation's at its completion, and a Tunnel's
-    /// expansion's (slice M4-F, `sim/expansions.rs`). (M5-S6) The rally point it was given meanwhile stays (design
+    /// expansion's (slice M4-F, `sim/expansions.rs`). The rally point it was given meanwhile stays (design
     /// change 0396: "The rally point is kept when the building completes"; `sim/producers.rs`).
     pub(super) fn start_functions(&mut self, id: ObjectId) {
         let Some(o) = self.objects.get(&id) else {
@@ -226,12 +226,12 @@ impl Sim {
 /// What a transforming object holds back until it completes (design change 0116: "Production, drop-off, research
 /// and abilities start at completion"): the capabilities a structure works with, its production (so it takes no
 /// Train), its construction and its mining, which completion gives it as a new object of its kind has them
-/// ([`Sim::start_functions`]). (M5-S6) Not its rally point, which it takes meanwhile (design change 0396, over 0116's
-/// "no Set Rally Point"; `sim/producers.rs`): (M5-S8) one it has already, a vehicle building's site's from its
+/// ([`Sim::start_functions`]). Not its rally point, which it takes meanwhile (design change 0396, over 0116's
+/// "no Set Rally Point"; `sim/producers.rs`): one it has already, a vehicle building's site's from its
 /// placement (`production::default_rally`), stays, in a production that holds it alone, as one set meanwhile is
 /// (`sim/producers.rs`'s `set_rally`). What its kind does by itself, such as an Egress Node taking drop-offs
 /// (`sim/workers.rs`), checks [`Object::is_transforming`]. A Tunnel's expansion holds them back while it is built
-/// (slice M4-F).
+/// .
 pub(super) fn hold_back(o: &mut Object) {
     let rally = o.production.as_ref().and_then(|production| production.rally);
     o.production = rally.map(|rally| Production {

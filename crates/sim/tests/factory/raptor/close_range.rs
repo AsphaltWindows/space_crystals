@@ -1,4 +1,4 @@
-//! Question Q0184 for the Raptor (slice M6-GF): its cases at close range, which the Assault Bike raised
+//! Question Q0184 for the Raptor: its cases at close range, which the Assault Bike raised
 //! (`tests/vehicle_assembly/mortar.rs`), pinned here together. Design change 0454 (answering Q0179) settled the first:
 //! "**Can't aim from where it stands**" (`systems/controls/command_behaviors.md > AttackingObject`): a unit in range
 //! that can't bring its weapon to bear "keeps trying to get into a position from which it can attack", rather than

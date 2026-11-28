@@ -1,4 +1,4 @@
-//! (M6-GA) The vehicle deploys' step (plan decision T44: "Progress and completion in a Sim step right after
+//! The vehicle deploys' step (plan decision T44: "Progress and completion in a Sim step right after
 //! `step_modes`, before 5a"; the model is `crate::vehicle_deploy`'s): each deploy under way takes its frame, and one
 //! whose frames are done completes, through `Sim::change_kind`, its unit's held and queued orders checked against the
 //! new type.

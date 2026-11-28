@@ -49,7 +49,7 @@ belongs to one object goes in its def instead (*Adding a unit or structure*).
   `feedback.rs` (how long an order's flash, a refused command's message, a tracer, a death marker, a blast, a cast and
   a HUD notice show; slice M5-MM2: the minimap's pings, how long one shows and the throttle's time and area).
   Slice M5-X2 made each module one struct, declared by the client's own `tunables!` (`CameraTuning`, `InputTuning`,
-  `FeedbackTuning`), and added `look.rs` (`LookTuning`: the Shroud's haze and flashes, (M6-SB) the sludge's fade, the
+  `FeedbackTuning`), and added `look.rs` (`LookTuning`: the Shroud's haze and flashes, the sludge's fade, the
   bars over the units, the
   air units' lift over their shadows). Together they are the `ClientTuning` resource, which the systems read
   (`Res<ClientTuning>`, every plugin that reads it initializing it) and the data files replace while a game runs. A

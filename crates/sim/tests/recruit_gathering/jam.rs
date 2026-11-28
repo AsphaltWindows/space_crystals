@@ -1,4 +1,4 @@
-//! More Recruits than a face holds (slice M5-D): they starve one another, and that is the design's behaviour (design
+//! More Recruits than a face holds: they starve one another, and that is the design's behaviour (design
 //! change 0320, answering Q0110 (d); `factions/cults/units/recruit.md > Gathering`: "If more Recruits work one face
 //! than it has lanes, they can block each other head-on for a long time. **The player's answer is more Storages**").
 //! The two tests pin that starvation (slice M6-S6a; until then they asserted that no Recruit starved, and failed): the
@@ -28,7 +28,7 @@
 //! It is the Agents' jam at a hatch (`tests/agent_gathering/jam.rs`, slice M4-W) without the hatch: there every
 //! return heads for one point; here the Storage takes loads anywhere, so it needs more Recruits than lanes. **No
 //! existing rule resolves it**, and the design adds none: "Recruits keep collision, and there is no give-way rule"
-//! (design change 0320).
+//! .
 //!
 //! **Measured as built** in slice M6-S6a (5 minutes, from the 10th second: Space Crystals per second / the longest any
 //! Recruit went without a delivery, ticks; a gap of 1 tile; [`face`]'s Storage turned so that its 2-tile short side

@@ -1,7 +1,7 @@
 //! Crowds under normal collision, within what the design says a layout holds (`factions/cults/structures/storage.md`:
 //! "The best layout leaves a 1-tile gap between patch and Storage; each 2-tile face supports roughly 4–5 Recruits at
 //! full efficiency"; "an efficient crystal field take[s] more Storages (3–4 for an 8-patch field)"), and the lanes
-//! of a 3x2 Storage's long side (design change 0380). Each runs for 5 minutes with the jam check (plan §3.3 D): no
+//! of a 3x2 Storage's long side. Each runs for 5 minutes with the jam check (plan §3.3 D): no
 //! Recruit goes 10 seconds without a delivery. More Recruits than that on a face: `jam`.
 
 use super::*;
@@ -9,11 +9,11 @@ use super::*;
 /// One Recruit alone at a gap of 1 and of 2 tiles (`trips`): Space Crystals per second.
 const ALONE: [f32; 2] = [32.0 / 24.0, 32.0 / 56.0];
 
-/// (M4-W3) The longest a Recruit of a crowd goes without a load where five share one face a tile from the Storage,
+/// The longest a Recruit of a crowd goes without a load where five share one face a tile from the Storage,
 /// or ten a field, with design change 0323's contact step: 20 seconds, twice [`JAM`]. A Recruit blocked on the face
 /// leaves it by a whole width (`docs/movement.md > 6.3`) and comes back, where it shuffled a step: measured, 205 and
 /// 267 ticks at most (under [`JAM`] until 0323). Nobody stops for good; crowding a face is the player's to sort out
-/// (design change 0320).
+/// .
 const CROWD_WAIT: Tick = 2 * JAM;
 
 /// Five minutes of `t`: the income once settled, and the jam check for every one of `recruits`: none goes `wait`
@@ -44,7 +44,7 @@ fn four_and_five_recruits_on_one_two_tile_face_work_without_a_jam() {
             let income = five_minutes(t, &recruits, &format!("{count} Recruits, {gap} tiles"), wait);
             let full = count as f32 * ALONE[gap as usize - 1];
             println!("{count} Recruits, a gap of {gap}: {income:.2} of {full:.2} Space Crystals per second");
-            // (M4-W3) Five at 1 tile bring 82% of five alone, 5.46 (92%, 6.10, until design change 0323); four at 2
+            // Five at 1 tile bring 82% of five alone, 5.46 (92%, 6.10, until design change 0323); four at 2
             // tiles 96.6%, 2.21 (97.6%, 2.23).
             let least = match (count, gap) {
                 (4, 1) => 0.97,
@@ -113,7 +113,7 @@ fn ten_recruits_work_an_eight_patch_field_with_three_storages_for_five_minutes()
         longest < CROWD_WAIT,
         "Recruit {who} delivered nothing for {longest} ticks"
     );
-    // (M4-W3) 12.6 per second, 94.5% of ten alone (12.9 and 97% until design change 0323).
+    // 12.6 per second, 94.5% of ten alone (12.9 and 97% until design change 0323).
     assert!(income >= 0.93 * 10.0 * ALONE[0], "{income}");
     for storage in 9..=11 {
         assert!(deliveries(&t).iter().any(|d| d.2 == storage), "Storage {storage}");

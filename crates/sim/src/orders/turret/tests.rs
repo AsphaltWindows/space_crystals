@@ -1,4 +1,4 @@
-//! (M5-U1) A unit's turret's behaviour in phase 5a (`super`), and what the base's behaviours set of it, on the test
+//! A unit's turret's behaviour in phase 5a (`super`), and what the base's behaviours set of it, on the test
 //! turret units (`combat::turret::testing`): plan U1's acceptance of the scan (`systems/controls/behaviors.md >
 //! TurretAutonomousScanning`), its order, MinRange skip and facing; the retention rule
 //! (`systems/controls/commands.md > TurretCommandState`), and when a lock ends (design change 0376, answering Q0137:
@@ -159,7 +159,7 @@ fn a_turret_s_scan_measures_the_rotation_from_the_turret() {
     assert!(gap(&t, UNIT, ahead) < gap(&t, UNIT, beside));
 }
 
-/// `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange` (design change 0182): the
+/// `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`: the
 /// turret's scan "skips enemies inside the weapon's MinRange and picks one it can hit; with none, it does nothing"
 /// (`combat::inside_min_range`, through `combat::within_range`). With a MinRange of 1.5 grid units, a turret holding
 /// position locks the enemy beyond it, which needs more rotation and is farther, never the one inside it; once that

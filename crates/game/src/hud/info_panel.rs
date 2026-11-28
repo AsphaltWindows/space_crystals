@@ -2,17 +2,17 @@
 //! shown while at least one object is selected. Placeholder text until the panel's art and layout exist: the
 //! selected object's name as the title, and under it what the panel shows of it ([`InfoContent`]):
 //! - **a unit**: its owner and HP; one of the local player's own workers also what it carries and where it delivers
-//!   it ([`worker_lines`], slice M3-J2); (M6-GA) one of the local player's own units that deploys its deploy's progress
+//!   it ([`worker_lines`], slice M3-J2); one of the local player's own units that deploys its deploy's progress
 //!   ([`deploy_line`]);
 //! - **a structure** (`core/entities.md > Default InfoPanel for structures`, design change 0105): one of the local
 //!   player's own shows its HP and, in the activity area under it, what it is doing ([`activity`]); another player's,
 //!   or a neutral one, shows its owner ("Neutral") and HP only, never what it is doing. An object that has Shields (the
 //!   Colonists', `systems/combat.md > Shields > Display`, slice M3-B, design change 0148: "Shields current/max" next to
-//!   the HP line) shows them on the line after its HP, "Shields a / b"; (slice M5-N4a) one that has an energy pool (a
+//!   the HP line) shows them on the line after its HP, "Shields a / b"; one that has an energy pool (a
 //!   Disciple, `factions/cults/units/disciple.md > Energy`) its energy on the line after those, "Energy a / b", rounded
 //!   down, so that a spell's threshold is met when the line says it is ("Battery a / b" for a Laser Battery's charge).
 //!   Placeholder (not in the design: shown as the
-//!   Shields are, to every player who sees the object). (M6-CM) An illusion's line is its parent's energy, live
+//!   Shields are, to every player who sees the object). An illusion's line is its parent's energy, live
 //!   (`sc_sim::Sim::energy_shown`; design change 0452), as a Disciple's would be, and its owner alone reads its name
 //!   as "Disciple (illusion)" (`factions/cults/units/disciple.md > Spells > Mirage`; everyone else reads "Disciple": the
 //!   multi-object panel's group title too, [`info_text`]). A type's own section adds to that: the
@@ -108,7 +108,7 @@ pub fn info_text(sim: &Sim, sight: &Sight, selection: &Selection) -> Option<Info
     }
     let group = selection.active_group()?;
     let name = group.kind().def().name;
-    // (M6-CM) An Ungroupable type's group is one instance: an own illusion's, its owner reads as one.
+    // An Ungroupable type's group is one instance: an own illusion's, its owner reads as one.
     let illusions = !group.instances.is_empty()
         && (group.instances.iter()).all(|&id| sim.object(id).is_some_and(|o| own_illusion(o, sight.player())));
     Some(InfoContent {
@@ -131,13 +131,13 @@ struct Shown<'a> {
     owner: Option<PlayerId>,
     hp: Option<f32>,
     /// Its MaxHP: its kind's, a Tunnel's its tier's (a record's the tier last seen, `LastKnown::max_hp`), or while it
-    /// transforms the interpolated one (`Object::max_hp`); (slice M5-N1a) an augmented unit's with its Augmentations
+    /// transforms the interpolated one (`Object::max_hp`); an augmented unit's with its Augmentations
     /// (`Object::max_hp_with`).
     max_hp: Option<f32>,
     /// Its Shields and MaxShields, the latter interpolated while it transforms (`Object::max_shields`).
     shields: Option<f32>,
     max_shields: Option<f32>,
-    /// (M5-N4a) Its energy and its pool's maximum, in points (`sc_sim::energy::of`), if it has a pool.
+    /// Its energy and its pool's maximum, in points (`sc_sim::energy::of`), if it has a pool.
     energy: Option<(f32, f32)>,
     resource: Option<ResourceState>,
     /// The live object, when the panel shows it as it is now.
@@ -198,7 +198,7 @@ impl<'a> Shown<'a> {
 fn object_info(sim: &Sim, sight: &Sight, shown: Shown, record: Option<&LastKnown>) -> InfoContent {
     let viewer = sight.player();
     let def = shown.kind.def();
-    // `core/entities.md > Default InfoPanel for structures` (design change 0105): an own structure shows no owner.
+    // `core/entities.md > Default InfoPanel for structures`: an own structure shows no owner.
     let own_structure = def.structure.is_some() && shown.owner == Some(viewer);
     let mut body = Vec::new();
     if !own_structure {
@@ -219,7 +219,7 @@ fn object_info(sim: &Sim, sight: &Sight, shown: Shown, record: Option<&LastKnown
     }
     if let Some((energy, max)) = shown.energy {
         // Rounded down, unlike the HP: a spell that needs 10 energy can start once the line says 10.
-        // (M6-SL) A unit whose attack surges calls its pool its battery (`factions/syndicate/units/laser_battery.md >
+        // A unit whose attack surges calls its pool its battery (`factions/syndicate/units/laser_battery.md >
         // Battery`: "battery charge").
         let name = if sc_sim::surge::of_kind(shown.kind).is_some() {
             "Battery"
@@ -249,7 +249,7 @@ fn object_info(sim: &Sim, sight: &Sight, shown: Shown, record: Option<&LastKnown
         None => {}
     }
     // `factions/gdo/economy.md > ExtractionPlate > InfoPanel`: the patch's line, as its own panel has it, for the
-    // plate's owner only (design change 0155).
+    // plate's owner only.
     let owned = shown.live.filter(|o| o.owner == Some(viewer));
     if let Some(remaining) = owned.and_then(|plate| crystals_under(sim, plate)) {
         body.push(format!("Space Crystals: {remaining}"));
@@ -280,21 +280,21 @@ fn object_info(sim: &Sim, sight: &Sight, shown: Shown, record: Option<&LastKnown
     }
 }
 
-/// (M6-CM) Whether `o` is an illusion of `viewer`'s (`sc_sim::mirage`), which only its owner can tell from a Disciple
+/// Whether `o` is an illusion of `viewer`'s (`sc_sim::mirage`), which only its owner can tell from a Disciple
 /// (`factions/cults/units/disciple.md > Spells > Mirage`: "**Seen by enemies**: exactly like a Disciple, on the map and
 /// when selected; enemies can't tell them apart").
 fn own_illusion(o: &Object, viewer: PlayerId) -> bool {
     o.owner == Some(viewer) && sc_sim::mirage::is_illusion(o)
 }
 
-/// (M6-CM) An illusion's name as its owner reads it, from its type's `name` (`factions/cults/units/disciple.md >
+/// An illusion's name as its owner reads it, from its type's `name` (`factions/cults/units/disciple.md >
 /// Spells > Mirage`: "their name reads **"Disciple (illusion)"**").
 fn illusion_name(name: &str) -> String {
     format!("{name} (illusion)")
 }
 
-/// What one of the local player's own workers carries, and where it delivers it (slice M3-J2): "Carrying 8 Space
-/// Crystals", or "Carrying 1 Supply" (slice M4-I), while it carries a load (`factions/colonists/units/drone.md >
+/// What one of the local player's own workers carries, and where it delivers it: "Carrying 8 Space
+/// Crystals", or "Carrying 1 Supply", while it carries a load (`factions/colonists/units/drone.md >
 /// Gathering`, `factions/syndicate/units/agent.md > Gathering`), and its AssignedDropOff's name while it has one
 /// (`factions/colonists/units/drone.md > Assigned Drop-off`). Placeholder lines, and only its owner sees them, as only
 /// a structure's owner sees what it is doing (design change 0105; the design doesn't say what a worker's panel shows).
@@ -314,7 +314,7 @@ fn worker_lines(sim: &Sim, worker: Worker) -> Vec<String> {
     lines
 }
 
-/// (M6-GA) What one of the local player's own units that deploys into `into` shows (`sc_sim::vehicle_deploy::under_way`;
+/// What one of the local player's own units that deploys into `into` shows (`sc_sim::vehicle_deploy::under_way`;
 /// `factions/gdo/units/artillery_rig.md > Modes`: "switching modes takes time"): "Deploying: 50%" into a type that
 /// can't move, "Undeploying: 50%" into one that can (`sc_sim::vehicle_deploy::immobile`), its progress in whole percent
 /// rounded down, 100% only once complete. Placeholder (not in the design: what a deploying unit's panel shows), only

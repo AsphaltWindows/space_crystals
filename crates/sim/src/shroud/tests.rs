@@ -1,4 +1,4 @@
-//! The clouds' bookkeeping on its own (`super`): components, matching, the timer, the releases and (M6-CM) the linger.
+//! The clouds' bookkeeping on its own (`super`): components, matching, the timer, the releases and the linger.
 //! In games: `crates/sim/tests/shroud/`.
 
 use super::*;
@@ -75,7 +75,7 @@ fn a_cloud_releases_8_frames_after_its_first_absorbed_hit() {
 
 /// Design change 0334: "when clouds join ... each joining cloud releases its buffer **immediately** over its own area.
 /// The joined cloud then starts a **fresh joint buffer**"; a split, or a channel's end, releases the buffer at once
-/// over the cloud as it was; a cloud that ends with nothing in its buffer releases nothing. (M6-CM) So it is with no
+/// over the cloud as it was; a cloud that ends with nothing in its buffer releases nothing. So it is with no
 /// linger, the clouds as they were before it (`Clouds::follow` with 0).
 #[test]
 fn with_no_linger_joins_splits_and_ends_release_the_buffers_as_the_clouds_were() {
@@ -144,7 +144,7 @@ fn with_no_linger_joins_splits_and_ends_release_the_buffers_as_the_clouds_were()
     );
 }
 
-/// (M6-CM) Design change 0448: "when the channel ends, by the Disciple's death or for any other reason, the cloud
+/// Design change 0448: "when the channel ends, by the Disciple's death or for any other reason, the cloud
 /// **stays for 1.5 s (24 frames, placeholder)** and keeps absorbing as usual. [...] When it vanishes, its buffer is
 /// released": the cloud goes on, its buffer and its timer with it, absorbing and releasing on its timer, until the
 /// update 24 ticks after the end, which drops it, its buffer released over its circle as it was.
@@ -189,7 +189,7 @@ fn a_cloud_lingers_24_frames_after_its_channel_ends_absorbing_as_usual() {
     assert_eq!(events.len(), 1, "no more events: {events:?}");
 }
 
-/// (M6-CM) The linger at the end of a tick (`Clouds::settle`): a channel that ends there, its unit gone, lingers from
+/// The linger at the end of a tick (`Clouds::settle`): a channel that ends there, its unit gone, lingers from
 /// that tick, and vanishes at the first update 24 ticks after, in 5a or at the end of a tick.
 #[test]
 fn a_channel_that_ends_with_its_unit_lingers_from_the_end_of_its_tick() {
@@ -204,7 +204,7 @@ fn a_channel_that_ends_with_its_unit_lingers_from_the_end_of_its_tick() {
     assert!(clouds.is_empty(), "nothing in its buffer, nothing to release");
 }
 
-/// (M6-CM) "for connect/join/split/timers it's an ordinary cloud": a new channel next to a lingering cloud joins it
+/// "for connect/join/split/timers it's an ordinary cloud": a new channel next to a lingering cloud joins it
 /// (each releases its buffer, the joined cloud starts fresh); its circle vanishing later is the loss of a member, which
 /// releases the joint buffer over all its circles as they were; and a Disciple that channels again where its circle
 /// lingers has both, its new channel's a new member.
@@ -258,7 +258,7 @@ fn a_lingering_cloud_joins_and_splits_as_any_other() {
     assert_eq!(clouds.list()[0].members, [again], "the old circle gone");
 }
 
-/// (M6-CM) A channel whose circle moves under it, its unit teleported (`DebugCommand::SetPosition`) or its radius
+/// A channel whose circle moves under it, its unit teleported (`DebugCommand::SetPosition`) or its radius
 /// changed by new rules, goes on: its old circle gives way to the new one and doesn't linger, its channel not having
 /// ended (as before the linger: ended and started anew, the cloud fresh, its buffer released over the old circle). The
 /// seed sweep's seed 87 found it: a lingering copy of a channel under way listed it twice.

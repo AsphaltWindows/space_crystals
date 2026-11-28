@@ -1,4 +1,4 @@
-//! (Slice M5-X2) The data files' flags (`crate::data`, `docs/tuning.md`): `--export-data <dir>`, which writes the
+//! The data files' flags (`crate::data`, `docs/tuning.md`): `--export-data <dir>`, which writes the
 //! built-in data and exits ([`export_data`]), and `--tuning <dir>`, a game's data directory ([`tuning_dir`]).
 
 use std::path::{Path, PathBuf};

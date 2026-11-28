@@ -89,7 +89,7 @@ fn the_tunnel_builds_it_behind_an_optics_lab_inside_its_area() {
         refused(&t, 8, 13),
         PlacementProblem::Tile(at(8, 13), TileProblem::NotBuildable)
     );
-    // A unit over the tile doesn't block it (design change 0290): the turret starts underground.
+    // A unit over the tile doesn't block it: the turret starts underground.
     next_debug(&mut t, spawn(AGENT, P1, at(8, 8).center()));
     assert_eq!(gate(&t, P1, expand(8, 8)), Ok(()));
     next(&mut t, P1, expand(8, 8));

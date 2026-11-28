@@ -234,7 +234,7 @@ fn the_selection_panel_shows_two_or_more_and_highlights_the_active_group() {
     assert!(label_shown(&mut app, HudSection::SelectionPanel));
 }
 
-/// `systems/controls/hud.md > SelectionPanel` (design change 0055): the portraits come group by group, in
+/// `systems/controls/hud.md > SelectionPanel`: the portraits come group by group, in
 /// one order whatever order the objects were selected in, and Tab and Shift-Tab move the ActiveGroup's highlight along
 /// it, wrapping around.
 #[test]

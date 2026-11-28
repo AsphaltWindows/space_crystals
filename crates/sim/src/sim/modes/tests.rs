@@ -1,5 +1,5 @@
 //! The toggles set a target state (module docs of `sim/modes.rs`, design change 0198), and what waits for an attack
-//! (design changes 0153 and 0172).
+//! .
 
 use glam::Vec2;
 

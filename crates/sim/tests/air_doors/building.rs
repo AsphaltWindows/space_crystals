@@ -149,8 +149,8 @@ fn a_tier_3_tunnel_with_a_forge_builds_the_aerospace_assembly_for_300_in_640_fra
     assert_eq!(gate(&t, P1, train(assembly, PHANTOM)), Ok(()));
 }
 
-/// The design's armours: the Forge's 6 / 24 and the Aerospace Assembly's 6 / 54, the underground expansions' n = 6
-/// (design change 0264), as [`hangar`] has them.
+/// The design's armours: the Forge's 6 / 24 and the Aerospace Assembly's 6 / 54, the underground expansions' n = 6,
+/// as [`hangar`] has them.
 #[test]
 fn the_forge_and_the_aerospace_assembly_have_the_expansions_armour() {
     let t = hangar();

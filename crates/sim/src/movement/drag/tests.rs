@@ -274,8 +274,8 @@ fn degenerate_numbers_give_finite_speeds() {
     assert_eq!(approach_speed(0.0, 0.9, 0.2, 8.0), 0.0);
 }
 
-/// (M6-GH1) `factions/gdo/units/hornet.md > Placeholder stats`: "ForwardAcceleration 0.8; OmniDirectionalAcceleration
-/// 0.1; DragRatio 0.1 (top speed 9 su/frame); TurnRate 8°/frame", an air HoverCraft's (design change 0420).
+/// `factions/gdo/units/hornet.md > Placeholder stats`: "ForwardAcceleration 0.8; OmniDirectionalAcceleration
+/// 0.1; DragRatio 0.1 (top speed 9 su/frame); TurnRate 8°/frame", an air HoverCraft's.
 const HORNET: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.8,
     omni_directional_acceleration: 0.1,
@@ -343,7 +343,7 @@ fn drift(model: &Drag, speed: f32) -> (f32, u32) {
     }
 }
 
-/// (M6-GH1) The numbers here are the Hornet's own, and its base, the HoverCraft, brakes by drag alone, where the
+/// The numbers here are the Hornet's own, and its base, the HoverCraft, brakes by drag alone, where the
 /// HoverVehicle, the ground hover units' base, brakes with its thrust (`UnitBaseDef::brakes_by_drag`).
 #[test]
 fn these_are_the_hornet_s_numbers_and_its_base_brakes_by_drag() {
@@ -358,7 +358,7 @@ fn these_are_the_hornet_s_numbers_and_its_base_brakes_by_drag() {
     assert!((hornet(true).top - 9.0).abs() < 1e-4);
 }
 
-/// (M6-GH1) `systems/units.md > DragMovement`: "Air units [...] relying on drag alone to stop". From top speed a
+/// `systems/units.md > DragMovement`: "Air units [...] relying on drag alone to stop". From top speed a
 /// Hornet without a goal drifts to rest by its drag alone, `v ← 0.9 v`, about as far as its DragRatio gives (`v ×
 /// keep / (1 − keep)`, 81 su): 80 su in 42 ticks, until a tick's thrust holds it still. Braking with its thrust, as a
 /// ground hover unit does (`v ← 0.9 v − 0.1`), it would stop within 60 su in 21 ticks; and the Drone still does,
@@ -385,7 +385,7 @@ fn an_air_hovercraft_drifts_to_rest_by_drag_alone() {
     );
 }
 
-/// (M6-GH1) Its approach plans the same braking: no thrust against its motion, then the tick that holds it still. It
+/// Its approach plans the same braking: no thrust against its motion, then the tick that holds it still. It
 /// begins to slow about 89 su before its goal, where braking with its thrust would begin some 68 su before; following
 /// the plan down from top speed, every tick's wish is what its drag keeps of its speed, or more, and it lands exactly
 /// on the goal at a speed one tick's thrust holds still. A goal nearer than that is overrun from top speed, but not

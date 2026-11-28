@@ -1,4 +1,4 @@
-//! The placeholders list, `docs/playtest/placeholders.md` (slice M5-Ma): every `Placeholder (` mark in the comments
+//! The placeholders list, `docs/playtest/placeholders.md`: every `Placeholder (` mark in the comments
 //! of `crates/` (`ARCHITECTURE.md > Tunables`: a number or a rule the design doesn't give is marked where it is made,
 //! with the question that asks for it, if any), so that a playtest knows what is a stand-in.
 //!

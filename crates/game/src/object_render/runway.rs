@@ -1,4 +1,4 @@
-//! (M5-N7) The look of a building whose aircraft take off along it (`Look::Runway`, `sc_sim::defs::ExitRule::Runway`:
+//! The look of a building whose aircraft take off along it (`Look::Runway`, `sc_sim::defs::ExitRule::Runway`:
 //! the Airstrip, `factions/cults/structures/airstrip.md`: "Size 2x4 (a runway)"), over its structure body
 //! (`super::structures`): a dark strip down its length, with a bar across each end and a dashed centre line, which
 //! stops short of the tag in the middle (`crate::kinds::object_label`) so as not to cover it. Drawn alike at both

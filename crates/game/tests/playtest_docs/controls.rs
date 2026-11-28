@@ -1,4 +1,4 @@
-//! The controls doc, `docs/playtest/controls.md` (slice M5-Ma), from the code, so that it can't drift from it:
+//! The controls doc, `docs/playtest/controls.md`, from the code, so that it can't drift from it:
 //!
 //! - **The keys** of the game ([`keys`]): the bindings table's (`Bindings::default`), each with what it does, by
 //!   group, the command panel's grid (`systems/controls/interface.md > CommandPanel > Grid Layout`), and the cursor's

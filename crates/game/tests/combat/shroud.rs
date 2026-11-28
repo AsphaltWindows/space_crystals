@@ -1,4 +1,4 @@
-//! (M5-N4b) The Shroud clouds in the client (`shroud_view`; `factions/cults/units/disciple.md > Spells > Shroud`: "the
+//! The Shroud clouds in the client (`shroud_view`; `factions/cults/units/disciple.md > Spells > Shroud`: "the
 //! cloud is shown to **every player**, over the tiles that are Visible to them, so its edge can be seen even when the
 //! Disciple can't"), and the flash of a release; a box of another size is a new texture that the layer shows (slice
 //! M5-Z3). The texels themselves are the unit tests' (`shroud_view/tests.rs`).
@@ -68,7 +68,7 @@ fn sight_of(app: &App, player: PlayerId) -> Vec<TilePos> {
 /// stands 7 grid units east, its sight of 5 reaching the cloud's east edge. Player 1 sees the whole cloud; player 2,
 /// shown the game as the local player, sees its edge alone, over the tiles Visible to it. Another Militant of player
 /// 2's, 3.6 grid units east of the Disciple, shoots it from outside the cloud, which releases 8 ticks after its first
-/// hit (`sc_sim::shroud`) and flashes for `LookTuning::release_ticks`. (M6-CM) With the channel stopped, the circle
+/// hit (`sc_sim::shroud`) and flashes for `LookTuning::release_ticks`. With the channel stopped, the circle
 /// lingers where it was, shown as it was, for `Spells::linger` ticks (design change 0448: "the cloud **stays for 1.5 s
 /// (24 frames, placeholder)**"), then vanishes; its flash faded, the layer hides.
 #[test]

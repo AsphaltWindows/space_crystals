@@ -136,7 +136,7 @@ fn a_press_flips_the_type_and_the_form_stays_until_the_conversion() {
 
 /// `factions/colonists/units/weapon_conversion.md > Eligibility`: "interrupting that phase immediately": the aim or the
 /// reload ends, the target stays engaged (`factions/colonists/units/weapon_conversion.md > Orders are kept`, design
-/// change 0150), the new weapon will start ready (design change 0152); and the unit can't move in its mode, so it makes
+/// change 0150), the new weapon will start ready; and the unit can't move in its mode, so it makes
 /// way for no one. Its form is the old one until the conversion completes.
 #[test]
 fn a_conversion_interrupts_an_aim_or_a_reload_and_holds_the_unit() {
@@ -208,7 +208,7 @@ fn a_conversion_takes_four_frames_then_completes() {
 
 /// `factions/colonists/units/weapon_conversion.md > Completion`: "Once the 4-frame conversion has actually started, it
 /// runs to completion and cannot be interrupted"; "If the target form changed meanwhile, the unit converts back right
-/// after" (design change 0198): the Modes step that completes it starts the conversion back, 8 frames in all, and the
+/// after": the Modes step that completes it starts the conversion back, 8 frames in all, and the
 /// unit ends in the form it started in.
 #[test]
 fn a_conversion_whose_target_flipped_back_runs_on_then_converts_back() {

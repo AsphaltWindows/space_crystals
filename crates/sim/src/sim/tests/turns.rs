@@ -53,7 +53,7 @@ fn moving_and_aiming_share_the_turn_rate_of_a_tick() {
     assert_eq!(sim.objects[&walker].facing, bearing(&sim));
 }
 
-/// (M5-V2) A unit that turns by its speed (FixedTurnRadiusMovement: `movement::turn_rate` is 0) spends no TurnRate as
+/// A unit that turns by its speed (FixedTurnRadiusMovement: `movement::turn_rate` is 0) spends no TurnRate as
 /// it turns in 5d, so the aim in 5e isn't left a budget overdrawn by the turn, which would turn it in place by as much.
 #[test]
 fn a_wheeled_unit_s_turn_is_no_part_of_the_budget() {

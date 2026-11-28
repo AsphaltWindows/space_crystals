@@ -158,7 +158,7 @@ fn at_the_start_every_tile_is_explored_and_only_the_neutral_objects_are_remember
 
 /// 0416's second Verification, the sim's half: "Start with the flag set to unexplored: the map is black outside your
 /// sight." With the option off the map starts Unexplored but where each player sees, with the same records of the
-/// neutral objects (design change 0159). The option is off by default, left out of files and of the hash while off,
+/// neutral objects. The option is off by default, left out of files and of the hash while off,
 /// and hashed while on.
 #[test]
 fn with_the_option_off_the_map_starts_unexplored_as_before() {

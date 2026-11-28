@@ -45,8 +45,8 @@ fn follows_the_rule(kind: ObjectKind, squares: u32) -> bool {
 
 /// 0264: every building follows the rule but the listed exceptions, and no listed exception follows it. Today all 47
 /// do: the GDO's nineteen ([`the_gdo_buildings_follow_the_rule`]); the Colonists' Beacon 0/0, Egress Node 0/0, Robo
-/// Portal 1/16 and Bio Portal 1/9; the Syndicate's Tunnel 1/16, Hideout 6/24, Optics Lab 6/24 and Chemical Plant 6/24
-/// (slice M4-K), its Laser Turret, raised, 1/1 (slice M4-S1; `factions/syndicate/structures/laser_turret.md`:
+/// Portal 1/16 and Bio Portal 1/9; the Syndicate's Tunnel 1/16, Hideout 6/24, Optics Lab 6/24 and Chemical Plant 6/24,
+/// its Laser Turret, raised, 1/1 (slice M4-S1; `factions/syndicate/structures/laser_turret.md`:
 /// "building armor rule, 1x1"), and its six other expansions (slice M6-SK, [`every_expansion_has_point_armor_six`]);
 /// the Cults' thirteen ([`the_cults_buildings_follow_the_rule`]).
 #[test]
@@ -127,7 +127,7 @@ fn every_building_has_full_armor_n_times_its_size() {
 /// Slice M6-GK's acceptance, "The armour rule holds for the 12 GDO buildings" of design change 0366, and the GDO's
 /// seven before them: each of the faction's nineteen at its design's PointArmor and FullArmor, in the registry's order.
 /// The Deployment Center 1/16, the Generator 1/4, the Barracks 1/6 on its 2x3, the Extraction Facility 1/9, the
-/// Extraction Plate 2/2 (`factions/gdo/economy.md`), the Career Campus 1/4 (slice M5-N9) and the Arsenal 1/4 (slice
+/// Extraction Plate 2/2 (`factions/gdo/economy.md`), the Career Campus 1/4 and the Arsenal 1/4 (slice
 /// M5-K); then the Factory 1/9, the Airfield 1/9, Advanced Mechanics 1/4, Propulsion Labs 1/4, the Industrial
 /// Powerplant 1/9, the Radar Station 1/4, the Defense System 1/4, the Missile Turret 2/2 on its 1x1
 /// (`factions/gdo/structures/missile_turret.md`: "PointArmor 2, FullArmor 2"), the Outpost 1/9, the Bunker 2/8 on its
@@ -171,7 +171,7 @@ fn the_gdo_buildings_follow_the_rule() {
 
 /// The plan addendum's G2 acceptance: "Every Cults building follows the rule (n = 2 for the Garrison) with no exception
 /// left". Each of the faction's thirteen at its design file's PointArmor and FullArmor: the Recruitment Hall 1/16 on its
-/// 4x4, the Storage 1/6 on its 3x2 (design change 0380), the Armory 1/6 on its 2x3; the Gunworks 1/4, the Garrison 2/8
+/// 4x4, the Storage 1/6 on its 3x2, the Armory 1/6 on its 2x3; the Gunworks 1/4, the Garrison 2/8
 /// ("building armor rule, n = 2: sturdier as a defense", `factions/cults/structures/garrison.md`), the Chop Shop 1/9,
 /// the Machine Shop 1/4, the Airstrip 1/8 on its runway's 2x4 and the Scrap Hangar 1/9; the Altar 1/6
 /// (`factions/cults/augmentation.md > Altar`), the Temple 1/9, the Cathedral 1/6 and the Shrine 1/4.
@@ -226,7 +226,7 @@ fn a_popup_follows_the_rule_in_both_forms() {
 
 /// `factions/syndicate/structures/README.md > High armor underground`: every underground expansion has the
 /// placeholder's PointArmor 6 (and so, by the rule, FullArmor 6 × its size): today the Hideout, the Optics Lab and
-/// the Chemical Plant (slice M4-K), each 6 / 24 on its 2 × 2; and slice M6-SK's six, in the Tech Tree's order (design
+/// the Chemical Plant, each 6 / 24 on its 2 × 2; and slice M6-SK's six, in the Tech Tree's order (design
 /// change 0367: "Expansions follow n = 6"), the Vault, the Forge, the Null Chamber and the Orbital Command 6 / 24 on
 /// their 2 × 2, the Vehicle Assembly and the Aerospace Assembly 6 / 54 on their 3 × 3.
 #[test]

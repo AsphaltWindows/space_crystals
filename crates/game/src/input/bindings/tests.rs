@@ -29,16 +29,16 @@ fn the_defaults_follow_the_design() {
     assert_eq!(only(InputAction::CenterOnObject), [Binding::Modifiers(Modifiers::ALT)]);
     assert_eq!(only(InputAction::DebugSwitchPlayer), press(KeyCode::F2));
     assert_eq!(only(InputAction::DebugToggleFog), press(KeyCode::F3));
-    // (M5-X2) F8 restarts a game with its data directory read again (`crate::data`).
+    // F8 restarts a game with its data directory read again (`crate::data`).
     assert_eq!(only(InputAction::DebugRestartWithData), press(KeyCode::F8));
-    // (M5-MM2) `systems/controls/hud.md > Minimap > Alerts`: "Jump to the latest alert: Space"; the replay's pause
+    // `systems/controls/hud.md > Minimap > Alerts`: "Jump to the latest alert: Space"; the replay's pause
     // moved to K.
     assert_eq!(only(InputAction::JumpToAlert), press(KeyCode::Space));
     assert_eq!(only(InputAction::ReplayPause), press(KeyCode::KeyK));
     assert_eq!(only(InputAction::ReplayStep), press(KeyCode::Period));
     assert_eq!(only(InputAction::ReplaySlower), press(KeyCode::Minus));
     assert_eq!(only(InputAction::ReplayFaster), press(KeyCode::Equal));
-    // (M5-S7) `core/camera.md > Window Mode` and `core/game_rules.md > Playtest menu (temporary)`.
+    // `core/camera.md > Window Mode` and `core/game_rules.md > Playtest menu (temporary)`.
     assert_eq!(
         only(InputAction::ToggleFullscreen),
         [
@@ -61,7 +61,7 @@ fn the_defaults_follow_the_design() {
         only(InputAction::RecallAndCenterGroup(group(7))),
         [Binding::DoubleTap(seven)]
     );
-    // The 4 × 3 grid, standard slots by hotkey letter (0002).
+    // The 4 × 3 grid, standard slots by hotkey letter.
     let hotkeys: Vec<KeyCode> = CommandSlot::all().map(CommandSlot::default_key).collect();
     use KeyCode::*;
     assert_eq!(
@@ -424,7 +424,7 @@ fn double_taps_need_the_same_chord_quickly_and_start_over() {
     assert!(!taps.press(one, Modifiers::SHIFT, 20.7, window));
 }
 
-/// (M5-S7) The window's full-screen toggle (`core/camera.md > Window Mode`) works in the game and in the editor, by F11
+/// The window's full-screen toggle (`core/camera.md > Window Mode`) works in the game and in the editor, by F11
 /// and by Alt + Enter, and Enter alone is nothing; the playtest menu's F10 (`core/game_rules.md > Playtest menu
 /// (temporary)`) works in the game only.
 #[test]
@@ -450,7 +450,7 @@ fn f11_and_alt_enter_toggle_full_screen_everywhere_and_f10_is_the_games() {
     assert_eq!(press(Editor, KeyCode::F10, Modifiers::NONE), None);
 }
 
-/// (M5-MM2) Design change 0443: Space jumps to the latest alert in the game (a game, a play-test and a replay's
+/// Design change 0443: Space jumps to the latest alert in the game (a game, a play-test and a replay's
 /// playback, whose input context is the game's) and is nothing in the editor; the replay's pause, a placeholder that
 /// had Space, is K in the game, where nothing else has it, while K stays the editor's slope tint.
 #[test]

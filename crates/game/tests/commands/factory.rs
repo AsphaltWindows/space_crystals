@@ -1,14 +1,14 @@
 //! The Factory in the client (slice M6-GF; `factions/gdo/structures/factory.md > Placeholder stats`: "Production as
 //! the Barracks (queue 20, refunds, rally). Panel: **Q** Raptor, **W** Twister, **E** Prospector, **R** Artillery Rig
 //! (greyed without Advanced Mechanics), **X** Cancel Production, **C** Set Rally Point"): its panel, Q and W training,
-//! W greyed for want of a Supply (design change 0441), E not available yet (slice M6-GP), (M6-GA) R greyed without
+//! W greyed for want of a Supply, E not available yet, R greyed without
 //! Advanced Mechanics (the Artillery Rig's training is `artillery_rig_ui`'s); its default
-//! rally point out of side B (design change 0446), which a right-click on it clears (0447); the Deployment Center's
-//! Advanced menu constructing it once a Barracks stands, and (M6-GH2) the Airfield once an Advanced Mechanics stands;
+//! rally point out of side B, which a right-click on it clears; the Deployment Center's
+//! Advanced menu constructing it once a Barracks stands, and the Airfield once an Advanced Mechanics stands;
 //! and a Twister's Attack on a Peacekeeper, an invalid target ("An Attack on a Peacekeeper is refused, with feedback":
-//! its machine gun hits air only), but beside a Raptor a Move on it (design change 0461), and so on a Hornet down on
-//! its Airfield, a ground target (M6-GH2), which it attacks taking off; and its R and F, its mines, not available yet
-//! (slice M6-GM). The panel as plain data is the unit tests' (`command_ui::interface::tests`), the training, the exit
+//! its machine gun hits air only), but beside a Raptor a Move on it, and so on a Hornet down on
+//! its Airfield, a ground target, which it attacks taking off; and its R and F, its mines, not available yet.
+//! The panel as plain data is the unit tests' (`command_ui::interface::tests`), the training, the exit
 //! and the parking the sim's (`crates/sim/tests/factory`).
 
 use sc_sim::landing;
@@ -129,7 +129,7 @@ fn constructions(app: &App) -> Vec<(PlayerId, Vec<u32>, ConstructionCommand)> {
 /// Prospector, not available yet ("Not available yet" when pressed, nothing sent), R Train Artillery Rig, greyed
 /// without Advanced Mechanics ("Requires an Advanced Mechanics" when pressed, nothing sent; slice M6-GA), X Cancel
 /// Production, greyed with nothing to cancel, and C Set Rally Point. With no Supply W is greyed and says "Not enough
-/// Supplies" when pressed, sending nothing (design change 0441); Q trains a Raptor for 100 Space Crystals. Given a
+/// Supplies" when pressed, sending nothing; Q trains a Raptor for 100 Space Crystals. Given a
 /// Supply, W trains a Twister for 125 Space Crystals and the Supply, and is greyed again.
 #[test]
 fn the_factory_trains_the_raptor_and_the_twister_its_e_not_available_yet_and_r_behind_advanced_mechanics() {
@@ -183,7 +183,7 @@ fn the_factory_trains_the_raptor_and_the_twister_its_e_not_available_yet_and_r_b
 }
 
 /// Design change 0446's Verification, the Factory's part: "a new Factory shows its rally point 3 GU out of side B",
-/// as any rally point shows while its building is selected (design change 0087): a green marker on the ground 3 grid
+/// as any rally point shows while its building is selected: a green marker on the ground 3 grid
 /// units east of the middle of side B, with its line from the building. 0447's: a right-click on the Factory itself
 /// clears it, and nothing shows.
 #[test]
@@ -254,7 +254,7 @@ fn the_advanced_menus_q_constructs_a_factory_once_a_barracks_stands() {
     assert_eq!(resources(&app), (750, 0), "the Factory's 250");
 }
 
-/// (M6-GH2) `factions/gdo/structures/deployment_center.md > Constructs`: "Airfield: 250 Space Crystals, 480 frames (30
+/// `factions/gdo/structures/deployment_center.md > Constructs`: "Airfield: 250 Space Crystals, 480 frames (30
 /// seconds) (placeholder). Requires: player owns at least one Advanced Mechanics". With a Factory standing but no
 /// Advanced Mechanics, the Advanced menu's E is greyed ("Requires an Advanced Mechanics") and sends nothing; with one
 /// (a debug spawn) E constructs an Airfield for 250 Space Crystals, and the menu closes.

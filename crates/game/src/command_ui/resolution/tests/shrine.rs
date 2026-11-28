@@ -1,4 +1,4 @@
-//! (M5-N5) The Shrine's clicks and pointers: a cast awaits a point the player sees now, where a click casts it, under
+//! The Shrine's clicks and pointers: a cast awaits a point the player sees now, where a click casts it, under
 //! the Cast pointer; a point out of vision is an invalid target, under the Inactive pointer. Recruits enter the Shrine
 //! on a right-click, the sim's one rule, and it has no right-click of its own.
 

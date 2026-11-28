@@ -1,4 +1,4 @@
-//! No construction once the game is over or the player defeated (design change 0101): nothing is constructed
+//! No construction once the game is over or the player defeated: nothing is constructed
 //! or placed, and the placement ends.
 
 use super::*;

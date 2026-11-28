@@ -3,9 +3,9 @@
 //! `crate::targets`), as every order on an object does. A patch the owner sees is the patch as it is. One out of its
 //! sight is where the owner remembers it, standing or not, mined by others or not, plated since or not; and so are
 //! the patches the worker looks round among and the objects it stands clear of on its way (`World::known_fixed`). A
-//! Gather on a Supply Delivery Station (slice M4-I) goes by the station as the owner knows it, the same way
+//! Gather on a Supply Delivery Station goes by the station as the owner knows it, the same way
 //! (`World::known_station`).
-//! The map's patches are known from the start (design change 0159). A Gather on a patch out of its owner's sight
+//! The map's patches are known from the start. A Gather on a patch out of its owner's sight
 //! notes where the owner remembers it (`state::Gather::spot`), so that if the patch turns out gone once the worker
 //! sees its place, the order goes on as for a patch that ran out: there, it looks round (0139: "Gather: the redirect
 //! rules").
@@ -19,10 +19,10 @@ use super::legs::spot_shape;
 
 /// The order's patch, as the worker's owner knows it (module docs).
 pub(super) enum Site {
-    /// A patch workers can gather: one the owner sees, or one it remembers out of its sight (design change 0139),
+    /// A patch workers can gather: one the owner sees, or one it remembers out of its sight,
     /// which counts as standing where the owner remembers it until the owner sees its place.
     Patch(KnownPatch),
-    /// The shape of a patch that is gone for the workers: one under a plate (0137), or one gone to the owner, where
+    /// The shape of a patch that is gone for the workers: one under a plate, or one gone to the owner, where
     /// it was (design change 0134, `state::Gather::spot`).
     Gone(Shape),
     /// A Supply Delivery Station the owner knows of (slice M4-I, `super::station`). Stations never leave the game,
@@ -50,7 +50,7 @@ pub(super) fn site(kind: OrderKind, state: &Gather, unit: &Unit, world: &World) 
 
 /// Design change 0139 (module docs): a Gather notes where its patch is while the patch is out of its owner's sight,
 /// so that it heads on there if the patch turns out gone (`state::Gather::spot`). In sight, it goes by the patch. A
-/// patch gone to the owner leaves the spot as it is: where the patch was (design change 0134).
+/// patch gone to the owner leaves the spot as it is: where the patch was.
 pub(super) fn note_spot(kind: OrderKind, state: &mut Gather, unit: &Unit, world: &World) {
     if let OrderKind::Gather(patch) = kind
         && let Some(known) = world.known_patch(unit.owner, patch)

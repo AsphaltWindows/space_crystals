@@ -25,7 +25,7 @@ fn on_orders_it_speeds_up_by_its_acceleration_to_max_speed() {
 }
 
 /// "Turn radius is governed by centripetal acceleration (r = v²/a)": flying east at its MaxSpeed of 10 su a tick, a
-/// Sparrow sent to a point far behind it comes about on a radius of 10² / 0.5 = 200 su (design change 0355): 400 su to
+/// Sparrow sent to a point far behind it comes about on a radius of 10² / 0.5 = 200 su: 400 su to
 /// the side, at full speed throughout.
 #[test]
 fn its_full_speed_turn_has_a_radius_of_200_su() {

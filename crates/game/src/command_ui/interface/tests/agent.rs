@@ -1,6 +1,6 @@
-//! The Agent's panel and a site's as plain data (slice M4-J1; design changes 0233, 0237, 0257 and 0359): the Agent's
+//! The Agent's panel and a site's as plain data: the Agent's
 //! letters, its Build Tunnel greyed while the bank can't pay with its price, its Drop Off greyed while it carries
-//! nothing, its D Repair awaiting its target (slice M5-N8) and no Build Laser Turret (slice M5-Y), and a site's X
+//! nothing, its D Repair awaiting its target and no Build Laser Turret, and a site's X
 //! Cancel Construction alone, a Laser Turret's too.
 
 use sc_sim::ConstructionCommand;
@@ -21,11 +21,11 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
     panel.get(slot)?.why.map(unavailable_text)
 }
 
-/// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState` (design changes 0257, 0359 and 0398): "**Q** Move,
+/// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState`: "**Q** Move,
 /// **W** Build Tunnel (moved from A, 2026-11-27 [...]), **A** Attack (user, 2026-11-27: A is Attack on every unit
 /// [...]) (an enemy, or Attack Move on ground), **S** Drop Off Resources, **D** Repair (2026-11-26, matching the
-/// Recruit's panel), **X** Stop. No Hold Position or Patrol buttons." A awaits the target of an Attack. D, Repair
-/// (slice M5-N8), awaits its target ("Left-click a damaged own Tunnel or Laser Turret to repair it"), with no price. W
+/// Recruit's panel), **X** Stop. No Hold Position or Patrol buttons." A awaits the target of an Attack. D, Repair,
+/// awaits its target ("Left-click a damaged own Tunnel or Laser Turret to repair it"), with no price. W
 /// enters the Tunnel's placement for the one Agent of the ActiveGroup, its price in Supplies shown, and no other button
 /// has a price. Design change 0359's verification, "The Agent panel shows A: Build Tunnel with no turret option" (W
 /// since 0398): the Agent offers no Build of a Laser Turret, in any state (the Tunnel's ExpandMenu does,
@@ -78,7 +78,7 @@ fn the_agent_has_q_move_w_build_tunnel_a_attack_s_drop_off_d_repair_and_x_stop()
 }
 
 /// Design change 0233: "a Build order that can't be paid is refused": W is greyed while the gate would refuse the
-/// Build for want of Supplies, and pressing it says so and starts no placement (design change 0162), its price still
+/// Build for want of Supplies, and pressing it says so and starts no placement, its price still
 /// shown. The site's check isn't the button's: the ghost judges each spot.
 #[test]
 fn build_tunnel_is_greyed_while_the_bank_cant_pay() {

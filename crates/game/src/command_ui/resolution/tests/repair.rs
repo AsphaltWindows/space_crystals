@@ -1,4 +1,4 @@
-//! The Repair's clicks and pointers (slice M5-N8): the right-click's Repair, which an Enter beats (design change 0325;
+//! The Repair's clicks and pointers: the right-click's Repair, which an Enter beats (design change 0325;
 //! `factions/cults/units/recruit.md > Right-Click Resolution`, `factions/syndicate/units/agent.md > Right-Click
 //! Resolution`), the sim's one rule, previewed by the pointer; and D Repair's target, whose pointer judges it for the
 //! selected units' types.
@@ -81,7 +81,7 @@ fn the_right_click_repairs_a_damaged_own_object_unless_it_enters() {
 /// click on a damaged own object gives a Repair, one the selection may enter too
 /// (`factions/cults/units/recruit.md > Right-Click Resolution`: "Repair those with **D: Repair**"), under the Repair pointer while one of the selected units repairs its kind
 /// (`sc_sim::repair::repairs`), Inactive while none does: the gate would refuse it (`Reject::CantRepair`). Anything
-/// else is an invalid target (design change 0065): an own object at full HP or under construction, an enemy, a patch,
+/// else is an invalid target: an own object at full HP or under construction, an enemy, a patch,
 /// the ground.
 #[test]
 fn d_repair_takes_a_damaged_own_object_that_its_units_repair() {

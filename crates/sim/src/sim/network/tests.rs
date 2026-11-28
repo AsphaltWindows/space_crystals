@@ -1,5 +1,5 @@
 //! The Tunnel Network in a game, where a test needs the sim's inside or a type no game has (`defs::test_defs`): an
-//! air unit, a worker with a load, a unit taken off the map and put back, the held units at a defeat, (M6-SV) a
+//! air unit, a worker with a load, a unit taken off the map and put back, the held units at a defeat, a
 //! vehicle of the Subterranean Transport's 72 × 48 su coming out of the exit path.
 
 use glam::Vec2;
@@ -37,7 +37,7 @@ fn validate(t: &TestSim, command: Command) -> Result<(), Reject> {
     t.sim().validate(&PlayerCommand { player: P1, command })
 }
 
-/// (M6-SD) "Tier 3+: Air units (Hover Craft, Glider)", by the air doors since slice M6-SD (it was the Director's
+/// "Tier 3+: Air units (Hover Craft, Glider)", by the air doors since slice M6-SD (it was the Director's
 /// decision for slice M4-C that "An air test unit is refused at every tier, since M4 has no air doors"): an air unit
 /// passes at Tier 3 alone, whatever its type, a Peacekeeper on a Hover Craft base standing in, which takes no time at
 /// the doors (`UnitDef::air_door_ticks` 0, the plan's D46). Below Tier 3 its Enter alone and its Eject are refused

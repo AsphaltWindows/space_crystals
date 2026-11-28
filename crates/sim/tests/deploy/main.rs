@@ -5,14 +5,14 @@
 //! and its fractions, the load, defeat, a destruction, the footprint claimed, Shift, saves and replays. The gate (what
 //! the player knows, the reservations of design change 0125, the commands a deploying Beacon refuses) and the failures
 //! on arrival are `tests/deploy_gate/`'. The walks are measured by their outcomes, never by their ticks: the Drone's
-//! DragMovement (slice M3-G) sets their pace. `TestSim` checks the movement invariants after every tick.
+//! DragMovement sets their pace. `TestSim` checks the movement invariants after every tick.
 //!
 //! One test binary:
 //! - `arrival`: the walk to the site and the deployment begun on arrival (the Beacon, its timing, its HP and the
 //!   Beacon Capacity), and a Deploy queued behind a Move (Shift);
 //! - `cancel`: a cancel, back to the Drone with the fraction of its HP and of its Shields, and its Beacon Capacity
 //!   back even over the cap;
-//! - `loads`: a load deployed with, lost at completion or back with the Drone on a cancel (0114);
+//! - `loads`: a load deployed with, lost at completion or back with the Drone on a cancel;
 //! - `beacon`: the Beacon under deployment, a structure from the first frame: its owner kept in the game, its
 //!   footprint claimed, taken for a structure by enemy auto-targeting, the damage it takes, and destroyed midway;
 //! - `saves`: a game saved in the middle of a deployment, and its replay.

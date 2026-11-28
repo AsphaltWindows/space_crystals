@@ -1,4 +1,4 @@
-//! (Slice M5-X2) Games with a data directory (`--tuning`, `space_crystals::data`), in a test program of their own, as
+//! Games with a data directory (`--tuning`, `space_crystals::data`), in a test program of their own, as
 //! the sim's games on other rules are (`crates/sim/tests/rules.rs`): the rules a game reads are the process's (the
 //! current generation, `sc_sim::ruleset`), and the `game` program's tests all play at once on the built-in ones. Each
 //! test here holds [`one_at_a_time`] for all of its games, so that no two games on different rules step at once.

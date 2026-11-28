@@ -1,7 +1,7 @@
 //! What the workers' scans read of the snapshot (`orders::gather`; `factions/colonists/units/drone.md > Patch
 //! Occupancy (one Drone per patch)`): the patches and the drop-offs, who mines and who waits where, whether a
 //! worker can reach a patch, and the patches and the fixed objects as a worker's owner knows them (design change
-//! 0139: [`World::known_patch`], [`World::known_fixed`]). And the Supply Delivery Stations (slice M4-I): the Supplies
+//! 0139: [`World::known_patch`], [`World::known_fixed`]). And the Supply Delivery Stations: the Supplies
 //! no pick-up has claimed ([`World::unclaimed_supplies`]), and a station as a worker's owner knows it
 //! ([`World::known_station`]).
 
@@ -35,7 +35,7 @@ pub(crate) struct KnownPatch {
     pub pos: Vec2,
     pub shape: Shape,
     /// The owner sees it now. Otherwise it remembers it out of its sight (`core/vision.md > Explored`), or knows it
-    /// from the start of the game (design change 0159).
+    /// from the start of the game.
     pub seen: bool,
     /// A mining structure stands on it as far as the owner knows: the patch counts as gone for workers (design
     /// change 0137).
@@ -95,7 +95,7 @@ pub(super) struct Gathering {
     /// sorted.
     covered: Vec<(ObjectId, Option<PlayerId>)>,
     /// The workers waiting at a patch within their MiningReach of it, as `(patch, worker)`, sorted: the patch is
-    /// theirs as soon as it frees (design change 0133).
+    /// theirs as soon as it frees.
     waiting: Vec<(ObjectId, ObjectId)>,
 }
 
@@ -160,7 +160,7 @@ impl Gathering {
             GatherPhase::DroppingOff { .. } => None,
             _ => return,
         };
-        // The hatch of what it carries (slice M4-I).
+        // The hatch of what it carries.
         let resource = o.worker.map_or(Resource::Crystals, |worker| worker.resource);
         let point = gather
             .node
@@ -339,7 +339,7 @@ impl World<'_> {
         })
     }
 
-    /// `> Patch Occupancy > Search radius` (design changes 0131, 0139 and 0159): the patches `owner` knows whose
+    /// `> Patch Occupancy > Search radius`: the patches `owner` knows whose
     /// centres lie within `radius` of `centre` (space units), in id order, as it knows them ([`World::known_patch`]):
     /// its records of patches, which take in those it sees, those it remembers whether or not they still stand, and
     /// the map's from the start.
@@ -360,7 +360,7 @@ impl World<'_> {
             .filter_map(move |r| self.known_patch(owner, r.id))
     }
 
-    /// The shapes of the structures and map resources `owner` knows to stand where they are (design change 0139):
+    /// The shapes of the structures and map resources `owner` knows to stand where they are:
     /// its own, those it sees, and those it remembers out of its sight, where it remembers them, standing or not.
     pub(crate) fn known_fixed(&self, owner: Option<PlayerId>) -> Vec<Shape> {
         let sight = owner.and_then(|owner| self.vision.player(owner));

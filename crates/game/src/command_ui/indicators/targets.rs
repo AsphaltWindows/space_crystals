@@ -1,5 +1,5 @@
-//! Where the indicators show a target object (slice M3-K2a): `core/vision.md > Explored > Targeting remembered
-//! objects` (design change 0139): "Nothing about the real state leaks: the cursor, the command and any rally marker
+//! Where the indicators show a target object: `core/vision.md > Explored > Targeting remembered
+//! objects`: "Nothing about the real state leaks: the cursor, the command and any rally marker
 //! treat the remembered object as present until the player sees otherwise." Every marker and route leg that names an
 //! object goes by what the local player knows of it (`crate::fog::Sight::target_view`):
 //!

@@ -62,7 +62,7 @@ fn pressing_on_is_a_property_of_one_leg() {
     assert_eq!(hash(&mover), plain);
 }
 
-/// (M5-H1) A Glider's flight (`mover::flight`): the point it circles and its strafing run, each hashed, and written to
+/// A Glider's flight (`mover::flight`): the point it circles and its strafing run, each hashed, and written to
 /// files, only while set (plan decision T82: "New state is hashed only while set"), so that the states of every other
 /// unit are as they were before the fields existed. A new leg and a stop end both; a strafing run begins as a turn
 /// toward its goal.
@@ -112,7 +112,7 @@ fn a_glider_s_orbit_and_strafing_run_are_kept_only_while_set() {
     assert_eq!((mover.orbit, mover.strafe), (None, None));
 }
 
-/// (M5-N7) A Glider's takeoff run (`Mover::takeoff`, `sim::holding::takeoff`): hashed, and written to files, only
+/// A Glider's takeoff run (`Mover::takeoff`, `sim::holding::takeoff`): hashed, and written to files, only
 /// while set (plan decision T82), its end and its direction each in the hash; neither a new leg nor a stop ends it
 /// (an order given on the run waits for its end, `movement::glider`).
 #[test]
@@ -246,7 +246,7 @@ fn a_new_path_measures_afresh_but_the_stuck_clock_runs_on() {
     assert_eq!(mover.path_end(), Some(Vec2::X));
 }
 
-/// (M3-G2) `Mover::go_round`: a detour round standing units goes in front of what is left of the path, counts
+/// `Mover::go_round`: a detour round standing units goes in front of what is left of the path, counts
 /// against the leg's cap and waits like a repath, but asks for no path. A free one (the unit lost its place to a
 /// unit that got there first) doesn't count. What is left of an earlier detour goes; a new path ends it.
 #[test]

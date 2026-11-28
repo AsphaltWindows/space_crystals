@@ -97,7 +97,7 @@ fn the_hall_pauses_while_its_doorway_is_occupied() {
     assert_eq!(t.pos(stuck.0), first, "still in the doorway");
 }
 
-/// Robustness fuzz seed 155 (slice M5-Z1): a Hall debug-spawned over Cliffs, side B's middle on one of them with
+/// Robustness fuzz seed 155: a Hall debug-spawned over Cliffs, side B's middle on one of them with
 /// another right against it outside, has no doorway spot for its Recruit. Half inside, the Recruit's box would overlap
 /// the Cliff outside; fully inside, the one under the Hall, and the doorway lets a unit overlap the building, not ground
 /// under it that it can't stand on (`ExitDoor::box_clear`; `core/entities.md > Structure Type > Exit Doorway`, point 1:

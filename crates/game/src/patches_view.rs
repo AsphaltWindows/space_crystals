@@ -1,4 +1,4 @@
-//! (M6-SB) The patches on the ground in the client (`sc_sim::patches`; `factions/syndicate/units/shadebringer.md >
+//! The patches on the ground in the client (`sc_sim::patches`; `factions/syndicate/units/shadebringer.md >
 //! Sludge (toggle)`: "While on, the Shadebringer leaves a **trail of sludge** on the ground in its wake. Each patch of
 //! sludge lasts **X seconds** and then disappears"). Display only: the sim keeps the patches (`Sim::patches`), whatever
 //! the client shows.
@@ -16,12 +16,12 @@
 //!   Explored tile.
 //! - **Its end**: over the last `LookTuning::sludge_fade_ticks` of its life a patch shrinks, to [`SHRUNK`] of its
 //!   radius as it goes, by the sim's ticks plus the render alpha, so that a QA screenshot of a tick shows it alike.
-//! - (Slice M6-SC) Smoke's patches are another look (they block sight), which this layer leaves out: it draws
+//! - Smoke's patches are another look (they block sight), which this layer leaves out: it draws
 //!   sludge's alone ([`sludge_discs`]).
 //!
 //! One vertex-coloured mesh, rebuilt every frame while a patch shows and hidden while none does: no entity per patch
 //! (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`). Placeholders (Q0001, the design being silent on the look): the
-//! colours, the rim, the shrinking; (M5-X2) its length is a tunable (`crate::tuning::look`), the colours stay here.
+//! colours, the rim, the shrinking; its length is a tunable (`crate::tuning::look`), the colours stay here.
 
 #[cfg(test)]
 mod tests;

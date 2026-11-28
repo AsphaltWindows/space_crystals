@@ -1,8 +1,8 @@
 //! The placement ghost (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter] >
 //! AwaitingPlacement`): "A ghost preview of the building follows the cursor, snapped to the grid. The ghost is tinted
 //! green when the placement is valid and red when invalid. [...] whether a given tile is valid right now (flat,
-//! Visible, unoccupied, not a resource) is shown per tile on the ghost" (design change 0093). "Side labels (A/B/C/D
-//! per SymmetryType) are displayed on the ghost and update with rotation/flipping" (design change 0079).
+//! Visible, unoccupied, not a resource) is shown per tile on the ghost". "Side labels (A/B/C/D
+//! per SymmetryType) are displayed on the ghost and update with rotation/flipping".
 //!
 //! [`PlacementGhost`] holds what it shows ([`Ghost`]): the footprint where its builder puts it (`Placing::origin`:
 //! under the cursor, or on the Beacon of a Warp In), turned as the player turned it, and the check its click would
@@ -11,13 +11,13 @@
 //! that changes; its letters are five text entities spawned once, emptied rather than hidden when they show nothing
 //! ([`spawn_ghost`] says why).
 //!
-//! The Colonists' ghosts (slice M3-J1): a Drone's Beacon follows the cursor, green as far as the player knows (design
+//! The Colonists' ghosts: a Drone's Beacon follows the cursor, green as far as the player knows (design
 //! change 0120: `Sim::deploy_check`, which also makes it red over a lingering ghost, a Reserved tile); a Warp In's
 //! building stands on its Beacon, centred, an odd size's extras to the bottom-right, and turns about the Beacon's
 //! centre (design change 0121: "moving the mouse never changes the ghost"), red where blocked or not Visible (design
 //! change 0119: `Sim::warp_in_check`).
 //!
-//! The look, placeholders until the art (Q0001):
+//! The look, placeholders until the art:
 //! - each footprint tile lies on the terrain as the terrain mesh draws it, green if it breaks no rule of its own, red
 //!   if it breaks one; every tile is red when the footprint breaks a rule as a whole (no tile in the build area; a
 //!   plate not on a patch), as the whole ghost is then invalid ([`Ghost::tile_is_green`]);
@@ -93,7 +93,7 @@ pub struct Ghost {
     pub check: PlacementCheck,
     /// The letters of its sides facing north, east, south and west, as turned (`sc_sim::sides`).
     pub sides: Option<[SideLetter; 4]>,
-    /// A Warp In's ghost, which stands on its Beacon (design change 0121).
+    /// A Warp In's ghost, which stands on its Beacon.
     pub on_beacon: bool,
 }
 
@@ -294,16 +294,16 @@ pub(super) fn update_ghost(
 /// - a constructor's building: `Sim::placement_check` (the tiles in sight, the build area);
 /// - a Warp In: `Sim::warp_in_check` (the tiles in sight, design change 0119: a tile out of sight is red; the
 ///   Beacon's own footprint consumed);
-/// - the Drones' Beacon: `Sim::deploy_check`, as far as the player knows (design change 0120), for the Drone the
+/// - the Drones' Beacon: `Sim::deploy_check`, as far as the player knows, for the Drone the
 ///   click would go to (`deploy_recipient`, Shift as `queue` says; the first one when none of them could take a
 ///   Shift-click's), whose sites a plain click's order replaces; the lingering ghosts' sites (the player's pending
-///   Deploys, those sent for the next tick among `unsent` included) are reserved (design change 0125);
+///   Deploys, those sent for the next tick among `unsent` included) are reserved;
 /// - an Agent's building: `Sim::build_check`, as far as the player knows (slice M4-J1; design change 0242: a Tunnel's
 ///   whole Tier 1 Tunnel Area must be on the map, Drillable as far as the player knows, and clear of every Tunnel Area
 ///   it knows of, a remembered enemy Tunnel's at its last-seen tier), whose own pending Build a plain click's order
 ///   replaces, the player's other sites and lingering ghosts reserved (a Tunnel ghost its whole Tier 1 area). Its
 ///   problem kinds are the ghost's red tiles and the message of an invalid click (`crate::command_ui::feedback`);
-/// - a Tunnel's expansion: `Sim::expansion_check`, as far as the player knows (slice M4-F, design change 0240): its
+/// - a Tunnel's expansion: `Sim::expansion_check`, as far as the player knows: its
 ///   footprint within the Tunnel's area as it is now, on tiles Drillable as far as the player knows, clear of the
 ///   structures and resources the player knows of (ground units don't block it, design change 0290). The Tunnel's
 ///   operation, tier and bank are its ExpandMenu entry's to grey and the click's to refuse;
@@ -338,7 +338,7 @@ pub fn check_now(
     }
 }
 
-/// (M5-J1) The check of the Build that the Recruits `recruits` would all be given together, of a `kind` at `origin`
+/// The check of the Build that the Recruits `recruits` would all be given together, of a `kind` at `origin`
 /// turned by `orientation` (`queue`: Shift held), which both their ghost and their click face
 /// (`crate::command_ui::interface::Builder::Recruits`): `Sim::group_build_check`, the gate's site check, as far as
 /// the player knows (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`): the

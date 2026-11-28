@@ -8,7 +8,7 @@
 //!
 //! One test binary:
 //! - `library`: the library alone on the bad case: grid builds, searches and fields, the path budget, a restamp;
-//! - `knowledge`: path knowledge in a game (M2-E): the tick that rebuilds the true and the known grids.
+//! - `knowledge`: path knowledge in a game: the tick that rebuilds the true and the known grids.
 //!
 //! [`timed`], here, is the one helper that reads the clock.
 

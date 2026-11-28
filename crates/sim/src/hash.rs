@@ -243,7 +243,7 @@ impl StateHash for Player {
         essence.hash(h);
         flux.hash(h);
         defeated_at.hash(h);
-        // (M5-N3) Only while the player has completed some, so that a game without research hashes as it did.
+        // Only while the player has completed some, so that a game without research hashes as it did.
         if !techs.is_empty() {
             h.tag(1);
             techs.hash(h);
@@ -297,7 +297,7 @@ impl StateHash for SimConfig {
     fn hash(&self, h: &mut StateHasher) {
         let SimConfig { debug, start_explored } = self;
         debug.hash(h);
-        // (M5-S7) Only while it is on, under a tag of its own, so that the games without it hash as they did.
+        // Only while it is on, under a tag of its own, so that the games without it hash as they did.
         if *start_explored {
             h.tag(1);
         }
@@ -377,62 +377,62 @@ impl StateHash for Object {
         worker.hash(h);
         transform.hash(h);
         conversion.hash(h);
-        // (M4-A) Only while set (`tunnel.rs`), under a tag of its own: the states of games without a Tunnel hash as
+        // Only while set (`tunnel.rs`), under a tag of its own: the states of games without a Tunnel hash as
         // they did before the field existed, so the goldens stand.
         if let Some(tunnel) = tunnel {
             h.tag(1);
             tunnel.hash(h);
         }
-        // (M4-E) The same for a site (`construction/site.rs`), under a tag of its own.
+        // The same for a site (`construction/site.rs`), under a tag of its own.
         if let Some(construction) = construction {
             h.tag(2);
             construction.hash(h);
         }
-        // (M4-H) The same for a neutral expansion's decay (`sim/tunnels.rs`), under a tag of its own.
+        // The same for a neutral expansion's decay (`sim/tunnels.rs`), under a tag of its own.
         if let Some(decay) = decay {
             h.tag(3);
             decay.hash(h);
         }
-        // (M4-S2) The same for a turret's pop-up state (`popup.rs`), under a tag of its own: only a turret has one.
+        // The same for a turret's pop-up state (`popup.rs`), under a tag of its own: only a turret has one.
         if let Some(popup) = popup {
             h.tag(4);
             popup.hash(h);
         }
-        // (M5-A) The same for a Cults unit's lineage, the Hall that produced each Recruit it embodies (plan decision
+        // The same for a Cults unit's lineage, the Hall that produced each Recruit it embodies (plan decision
         // T56, one entry per Recruit since slice M5-C), under a tag of its own: only while it has an entry.
         if !lineage.is_empty() {
             h.tag(5);
             lineage.hash(h);
         }
-        // (M5-F2) The same for a Cults infantry unit's Augmentations (`crate::augmentation`), under a tag of its own:
+        // The same for a Cults infantry unit's Augmentations (`crate::augmentation`), under a tag of its own:
         // only while it has one.
         if !augmentation.is_none() {
             h.tag(6);
             augmentation.hash(h);
         }
-        // (M5-N4a) The same for an object's energy (`crate::energy`), under a tag of its own: only while it has an
+        // The same for an object's energy (`crate::energy`), under a tag of its own: only while it has an
         // energy pool.
         if let Some(energy) = energy {
             h.tag(7);
             energy.hash(h);
         }
-        // (M5-N3) The same for the research a neutral unit keeps (design change 0379), under a tag of its own: only
+        // The same for the research a neutral unit keeps, under a tag of its own: only
         // while it keeps one.
         if let Some(player) = kept_research {
             h.tag(8);
             player.hash(h);
         }
-        // (M5-N5) The same for a unit's buffs (`crate::buffs`), under a tag of its own: only while it has one.
+        // The same for a unit's buffs (`crate::buffs`), under a tag of its own: only while it has one.
         if !buffs.is_empty() {
             h.tag(9);
             buffs.hash(h);
         }
-        // (M6-GR) The same for a caster's cooldown (`crate::cooldown`), under a tag of its own: only while it waits.
+        // The same for a caster's cooldown (`crate::cooldown`), under a tag of its own: only while it waits.
         if let Some(cooldown) = cooldown {
             h.tag(10);
             cooldown.hash(h);
         }
-        // (M6-GD) The same for a unit's stock (`crate::stock`), a drone's tether and the drone an operator has out
+        // The same for a unit's stock (`crate::stock`), a drone's tether and the drone an operator has out
         // (`crate::tether`), each under a tag of its own: only while set.
         if let Some(stock) = stock {
             h.tag(11);
@@ -446,18 +446,18 @@ impl StateHash for Object {
             h.tag(13);
             drone.hash(h);
         }
-        // (M6-GH1) The same for an aircraft's ammo and base (`crate::aircraft`), under a tag of its own: only while set.
+        // The same for an aircraft's ammo and base (`crate::aircraft`), under a tag of its own: only while set.
         if let Some(aircraft) = aircraft {
             h.tag(14);
             aircraft.hash(h);
-            // (M6-GH2) Its landing (`Object::landing`, `crate::landing`), after its state, under a sub-tag of its own:
+            // Its landing (`Object::landing`, `crate::landing`), after its state, under a sub-tag of its own:
             // only while it is set.
             if let Some(landing) = landing {
                 h.tag(1);
                 landing.hash(h);
             }
         }
-        // (M6-CM) The same for an illusion's parent (`crate::mirage`), under a tag of its own: only an illusion has one.
+        // The same for an illusion's parent (`crate::mirage`), under a tag of its own: only an illusion has one.
         if let Some(parent) = illusion_of {
             h.tag(15);
             parent.hash(h);
@@ -467,7 +467,7 @@ impl StateHash for Object {
             h.tag(37);
             attacker.hash(h);
         }
-        // (M6-SB) The same for a unit's tanks (`crate::patches`), under a tag of its own: only a unit whose type has
+        // The same for a unit's tanks (`crate::patches`), under a tag of its own: only a unit whose type has
         // tanks has them.
         if let Some(tanks) = tanks {
             h.tag(24);

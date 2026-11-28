@@ -7,7 +7,7 @@
 //! keys turn it ([`Placing::turned`]). A Deploy given to a group of Drones goes to one of them ([`deploy_recipient`],
 //! design change 0125). An Agent's Build Tunnel places the Tunnel its Agent walks to and builds
 //! (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState > W: Build Tunnel`, slice M4-J1), a Tunnel's
-//! ExpandMenu the expansion it builds in its Tunnel Area (slice M4-F), and the Recruits' Construct menus the building
+//! ExpandMenu the expansion it builds in its Tunnel Area, and the Recruits' Construct menus the building
 //! they all build together (slice M5-J1, [`Builder::Recruits`]). The ghost and the overlays that show it are
 //! `crate::placement`'s.
 //!
@@ -63,9 +63,9 @@ pub enum Builder {
     /// The ActiveGroup's Tunnel building an expansion in its Tunnel Area (`factions/syndicate/tunnel_menus.md >
     /// AwaitingPlacement (Expansion)`: "A ghost preview of the expansion follows the cursor within the Tunnel Area,
     /// snapped to the grid"; [`Placing::origin`]): `Sim::expansion_check`, as far as the player knows, then
-    /// `TunnelCommand::Expand`, which the sim checks by the truth (design change 0240).
+    /// `TunnelCommand::Expand`, which the sim checks by the truth.
     Tunnel(ObjectId),
-    /// (M5-J1) The Cults' Recruits of the ActiveGroup (Groupable: every selected Recruit), which all build the one
+    /// The Cults' Recruits of the ActiveGroup (Groupable: every selected Recruit), which all build the one
     /// building together (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`: "Construct sends every
     /// selected Recruit to build the **same** building together"; `factions/cults/economy.md > Build Command`): the
     /// ghost under the cursor, `Sim::group_build_check` (`crate::placement::ghost::recruits_check`), and one

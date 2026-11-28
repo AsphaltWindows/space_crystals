@@ -1,4 +1,4 @@
-//! The Cults' golden games (slice M5-L): `dev_skirmish` from its real start, played by script as
+//! The Cults' golden games: `dev_skirmish` from its real start, played by script as
 //! `sc_sim::testing::cults::skirmish` plays it (its module docs), through the gate:
 //! - [`opening`]: player 1 alone. Its Recruits are dealt to the field, the patches a tile from the starting Storage
 //!   first; two of them build a second Storage for the field's western column, three a second Recruitment Hall east

@@ -26,7 +26,7 @@ pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
     armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation` (design change 0005): "Syndicate underground expansions (inside a Tunnel Area) may be
+    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
     // placed on sloped tiles".
     needs_flat_ground: false,
     structure: Some(StructureDef {
@@ -49,12 +49,12 @@ pub(crate) const NULL_CHAMBER_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 2,     // Tier Requirement - 2
     cost: 200,   // Cost 200 Space Crystals
     frames: 480, // Build Time 480 frames (30 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254): "the ConstructionHP
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
     // Rule applies to every expansion (starts at 10%, grows with progress)".
     start_hp: 0.1,
 };
 
-/// (M6-SN) The Null Chamber's service of the network (`StructureDef::chamber`, plan decision T98): `> Placeholder
+/// The Null Chamber's service of the network (`StructureDef::chamber`, plan decision T98): `> Placeholder
 /// stats`, "Exit buff: duration **20 s**; **+2 grid units SightRange**; **20%** damage-taken reduction; ends abruptly; no
 /// research needed. Throughput: each Null Chamber buffs **4 units at a time**, each buff taking **2 s** inside before
 /// the unit can leave buffed". The buff's Detection isn't built (`network::services`).
@@ -71,7 +71,7 @@ mod tests {
     use super::*;
     use crate::defs::syndicate::tests::assert_expansion;
 
-    /// The stat block (design change 0367): an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind a
+    /// The stat block: an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind a
     /// Hideout, with no commands; a Tier 2 Tunnel's for 200 Space Crystals in 480 frames, live since slice M6-SN, and
     /// its exit buff's placeholders: 4 units at a time, 2 s each, for 20 s of +2 grid units of SightRange and 20% less
     /// damage.

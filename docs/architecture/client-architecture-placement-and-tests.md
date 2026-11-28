@@ -34,7 +34,7 @@ Read this when you touch the panel's visuals, placement, Bevy code conventions, 
   changes 0087, 0088) show a marker, green on the ground and around an own or neutral object, red around an enemy
   (the sim turns an enemy rally point it loses sight of into a ground one, so the marker turns green there), and a
   solid line from the footprint's edge to it; nothing while the producer isn't selected or has none; a portal rallied
-  on a patch rings the patch in green (slice M3-J2). The InfoPanel's rally line names the target as the player knows
+  on a patch rings the patch in green. The InfoPanel's rally line names the target as the player knows
   it too (`activity::rally_line`). The gathering markers (`indicators/gathering.rs`, design change 0201 point 4,
   slice M3-J3; placeholder looks, each a shape and a colour of its own, `Indicator::Gathering` with a
   `GatheringMarker`) take the Move marker's place: the Gather marker, cyan corner brackets round a Gather's source;
@@ -48,7 +48,7 @@ Read this when you touch the panel's visuals, placement, Bevy code conventions, 
   cyan (`GATHER_COLOR`) and ReturnResources gold (`RETURN_COLOR`), the Gather and Return Resources markers' colours. The invalid-target feedback
   (`command_ui/feedback.rs`) is the message `INVALID_TARGET_TEXT` above the HUD Bar for `feedback.feedback_ticks` sim
   ticks after the latest `InvalidTarget` (`TargetFeedback`), never in the pointer's way (`Pickable::IGNORE`). The same
-  band gives the insufficient-resources feedback (0083): `NO_CRYSTALS_TEXT` after the sim's `ProductionRefused` for
+  band gives the insufficient-resources feedback: `NO_CRYSTALS_TEXT` after the sim's `ProductionRefused` for
   a local player's producer that a Train didn't reach for want of crystals (a full queue gives none); the
   placeholder of design change 0143's notification, the army cap's name (`army_cap_text`: `UNIT_CONTROL_TEXT`,
   `BEACON_CAPACITY_TEXT`, `TUNNEL_SPACE_TEXT`), after the sim's `ProductionWaiting` for a local player's producer
@@ -56,18 +56,18 @@ Read this when you touch the panel's visuals, placement, Bevy code conventions, 
   or "Waiting for Tunnel Space" while it does, `hud/info_panel/activity.rs`); a placement's (`placement_text`, the
   check's first problem, the Tunnel Area's three rules included): an
   `InvalidPlacement` or the sim's `PlacementRefused`; and `TARGET_TOO_CLOSE_TEXT` after the sim's `TargetTooClose`,
-  or `LocationTooClose` (slice M5-O3), for a local player's unit (design change 0182).
+  or `LocationTooClose`, for a local player's unit.
 - **Placement visuals** (`placement.rs`, `placement/`): while the local player places a building (`placing_now`: a
   game mode, AwaitingPlacement, a commandable selection). `PlacementGhost` holds the `Ghost` under the cursor (the
   footprint as turned, the `PlacementCheck` there now, the side letters of `sc_sim::sides`), worked out every frame;
   its one mesh is rebuilt in place, under one handle, only when that changed: each tile on the terrain's surface,
-  green or red by its own problems, red throughout when the footprint breaks a whole rule (0093), an outline
+  green or red by its own problems, red throughout when the footprint breaks a whole rule, an outline
   green or red for the verdict, and an arrow at each doorway (0390, `door_arrows.rs`: `door_arrows` from the type's
   defs and its sides as placed, in at `HoldsDef::entrance`, out at each exit side of `exit_rule`, two-way where they
   are one door, out of each open side of a portal, in and out at a Tunnel's two paths, `network::Paths`, in at an
   Airstrip's B and out at its C along the runway, a placeholder reading, slice M5-N7; the same arrows show on the
   selected buildings, `selection/doors.rs`, 0394); five `Text2d` labels carry the side letters
-  (0079) and the building's tag, never
+  and the building's tag, never
   hidden and never culled, only emptied (Bevy lays a `Text2d` out only while a camera saw a sprite or a text the frame
   before, and drops a change made in a frame without one: a text that changes must keep one in view). It lies
   over the map's other overlays, under the indicators: it is the cursor, so no pointer shows over the map
@@ -77,7 +77,7 @@ Read this when you touch the panel's visuals, placement, Bevy code conventions, 
   drew (`BuildArea: PartialEq`), its unexplored tiles changed or the map meshes were rebuilt (`MapView::builds`). The ghost's check is its
   builder's (`ghost::check_now`: `Sim::placement_check`, `warp_in_check`, `deploy_check` for the Drone a click
   would go to, or `build_check` for an Agent's Build; the last two by the player's knowledge, Reserved over a
-  lingering ghost included); the overlay shows for a constructor's placement only. A Tunnel ghost (slice M4-J1) has
+  lingering ghost included); the overlay shows for a constructor's placement only. A Tunnel ghost has
   its Tier 1 Tunnel Area drawn around it (`GhostArea`, `placement/ghost_area.rs`: `ShownArea::of`), green or red by
   the check's Tunnel Area problems alone (`area_is_clear`: the `WholeProblem::TunnelArea*`), on its explored tiles,
   just in front of the area overlays and behind the lingering ghosts (`GHOST_AREA_Z`). `LingeringGhosts`
@@ -93,10 +93,10 @@ Read this when you touch the panel's visuals, placement, Bevy code conventions, 
   (neither seen nor remembered; the ghost still judges by the known ones, red with its reason), in:
   - **the selected areas** (`selected_areas`, a reading): the area of each own Tunnel in the selection, sites
     included, at its tier now (`tunnel::area::of`: an upgrading Tunnel's current area, not the one it reserves), in
-    violet; it hides as the selection changes. An expansion's placement is its Tunnel's, selected all along (M4-F);
+    violet; it hides as the selection changes. An expansion's placement is its Tunnel's, selected all along;
   - **a Tunnel ghost's rings** (`ghost_rings`, `tunnel_areas/rings.rs`): for each tier of the kind's table above the
     base, the cells its area adds to the tier below's (`Ring`: Tier 2's 36, Tier 3's 44), each ring in its tint.
-    Red (`Ring::blocked`) are the cells that would block the upgrade (0242): off the map, not Drillable as far as the
+    Red (`Ring::blocked`) are the cells that would block the upgrade: off the map, not Drillable as far as the
     player knows (the sim's vision: an unexplored tile passes, as on the ghost, `Mode::Known`), or in an own area as
     the ghost's check counts them (`rings::own_areas`, a reading: `tunnel::area::reserved` of every own Tunnel and
     site, the upgrade's target tier's, and the Tier 1 areas of the own pending Tunnel ghosts but the placing Agent's

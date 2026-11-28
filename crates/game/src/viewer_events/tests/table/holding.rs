@@ -1,4 +1,4 @@
-//! The rows of the buildings that hold units (slices M5-F1, M5-F2, M5-N1b and M5-N3), and (M6-ST1) of the carriers, in
+//! The rows of the buildings that hold units (slices M5-F1, M5-F2, M5-N1b and M5-N3), and of the carriers, in
 //! the filter's table (`super::table`).
 
 use sc_sim::{AugmentOrder, Tech};
@@ -9,7 +9,7 @@ use super::*;
 pub(super) fn rows() -> Vec<(SimEvent, [Seen; 4])> {
     let order = AugmentOrder::Both;
     vec![
-        // (M5-F1) A building that holds units, as the Tunnel stands for one here: its pool full, the unit going in,
+        // A building that holds units, as the Tunnel stands for one here: its pool full, the unit going in,
         // coming out of its doorway, and evacuated as it goes.
         (
             SimEvent::EnterFailed {
@@ -40,7 +40,7 @@ pub(super) fn rows() -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
-        // (M6-ST1) A carrier's, as the unit stands for one here: a passenger boarding it, to whoever is shown the
+        // A carrier's, as the unit stands for one here: a passenger boarding it, to whoever is shown the
         // carrier, as a unit going into a building; one unloaded, to whoever is shown the passenger, as one coming out.
         (
             SimEvent::Boarded {
@@ -56,7 +56,7 @@ pub(super) fn rows() -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
-        // (M5-F2) A pool building's Release, queued and taken back: its owner's, as its production's news.
+        // A pool building's Release, queued and taken back: its owner's, as its production's news.
         (
             SimEvent::ReleaseQueued {
                 producer: TUNNEL,
@@ -71,7 +71,7 @@ pub(super) fn rows() -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, N, N, N],
         ),
-        // (M5-N1b) An Altar's augmentation order, queued and taken back: its owner's, as its production's news.
+        // An Altar's augmentation order, queued and taken back: its owner's, as its production's news.
         (
             SimEvent::AugmentQueued {
                 producer: TUNNEL,
@@ -89,7 +89,7 @@ pub(super) fn rows() -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, N, N, N],
         ),
-        // (M5-N3) A Temple's research, queued, taken back and completed: its owner's, as its production's news.
+        // A Temple's research, queued, taken back and completed: its owner's, as its production's news.
         (
             SimEvent::ResearchQueued {
                 producer: TUNNEL,

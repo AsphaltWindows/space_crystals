@@ -94,7 +94,7 @@ fn a_disciple_channelling_between_two_clouds_makes_both_release_at_once_then_the
 }
 
 /// The plan's acceptance, "Stop on one of a joined pair releases the shared buffer at once over both circles", as
-/// (M6-CM) the linger has it (design change 0448: "when the channel ends [...], the cloud **stays for 1.5 s (24 frames,
+/// the linger has it (design change 0448: "when the channel ends [...], the cloud **stays for 1.5 s (24 frames,
 /// placeholder)** and keeps absorbing as usual", and "if a cloud **vanishes** (at the end of its linger) or the
 /// connected cloud splits, the buffer is **released immediately** over the cloud as it was"): Disciples 1 and 2, 5 GU
 /// apart, are one cloud, and player 2's Militant (4) shoots player 1's (3) under 1's circle once, in tick `shot` (a

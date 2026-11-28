@@ -1,5 +1,5 @@
 //! The gate of the construction commands (`docs/architecture/commands-events-replays.md > Commands, events and replays`): the commands it
-//! refuses, a command to several constructors carried out in id order (design change 0071), and the gate
+//! refuses, a command to several constructors carried out in id order, and the gate
 //! fuzzed.
 
 use super::*;

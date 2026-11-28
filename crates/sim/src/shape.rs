@@ -1,6 +1,6 @@
 //! The shapes distances are measured between — `systems/combat.md > AttackAttributes > Range Measurement` (design
-//! change 0031), `systems/controls/command_behaviors.md > MovingToObject > Proximity` (design change 0032) — and,
-//! (M5-V1) the shape a unit whose Silhouette turns collides with.
+//! change 0031), `systems/controls/command_behaviors.md > MovingToObject > Proximity` — and,
+//! the shape a unit whose Silhouette turns collides with.
 //!
 //! Range, MinRange and proximity are measured **edge to edge**: the shortest distance between two objects' shapes,
 //! the gap between them. A unit's shape is its Silhouette (`systems/units.md > Unit > Silhouette`), a structure's
@@ -44,14 +44,14 @@ use crate::nav::{self, NavGrid};
 use crate::object::{Object, Placement};
 use crate::units::{SU_PER_GU, TilePos};
 
-/// An object's shape on the map, space units: a rectangle, axis-aligned or (M5-V1) turned with its unit's facing (see
+/// An object's shape on the map, space units: a rectangle, axis-aligned or turned with its unit's facing (see
 /// the module docs).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Shape {
     centre: Vec2,
     /// Half its width and height; for an oriented shape half its length, along `axis`, and half its width, across it.
     half: Vec2,
-    /// (M5-V1) The direction of its length, a unit vector, if it is oriented: a Silhouette that turns, at its unit's
+    /// The direction of its length, a unit vector, if it is oriented: a Silhouette that turns, at its unit's
     /// facing. `None` for an axis-aligned rectangle.
     axis: Option<Vec2>,
 }
@@ -66,7 +66,7 @@ impl Shape {
         }
     }
 
-    /// (M5-V1) The rectangle around `centre` whose length lies along the unit vector `axis`: `half` is half its length
+    /// The rectangle around `centre` whose length lies along the unit vector `axis`: `half` is half its length
     /// and half its width.
     pub fn oriented(centre: Vec2, half: Vec2, axis: Vec2) -> Self {
         Self {
@@ -76,7 +76,7 @@ impl Shape {
         }
     }
 
-    /// The Silhouette of a unit of `kind` at `pos`, facing `facing` (radians): (M5-V1) turned with the facing if it
+    /// The Silhouette of a unit of `kind` at `pos`, facing `facing` (radians): turned with the facing if it
     /// isn't square (`ObjectDef::silhouette_turns`), else axis-aligned. A kind without a Silhouette is a point.
     pub fn silhouette(kind: ObjectKind, pos: Vec2, facing: f32) -> Self {
         let def = kind.def();
@@ -102,7 +102,7 @@ impl Shape {
         }
     }
 
-    /// (M5-H1) `o`'s shape where it counts as being on `map` (`Object::map_pos`): [`Shape::of`], but for a Glider past
+    /// `o`'s shape where it counts as being on `map` (`Object::map_pos`): [`Shape::of`], but for a Glider past
     /// the map's edge its Silhouette at the point of the map nearest to it, which is where vision, targeting and the
     /// ranges take it to be ("as if it were at the nearest edge tile", `systems/units.md > Air Collision`).
     pub fn on_map(o: &Object, map: &Map) -> Self {
@@ -116,12 +116,12 @@ impl Shape {
         self.centre
     }
 
-    /// (M5-V1) The same shape, with its centre at `centre`.
+    /// The same shape, with its centre at `centre`.
     pub fn at(&self, centre: Vec2) -> Self {
         Self { centre, ..*self }
     }
 
-    /// (M5-V1) The half extents of the axis-aligned box around the shape ([`bounding_half`]): its own for an
+    /// The half extents of the axis-aligned box around the shape ([`bounding_half`]): its own for an
     /// axis-aligned rectangle.
     pub fn bound_half(&self) -> Vec2 {
         match self.axis {
@@ -136,7 +136,7 @@ impl Shape {
         (self.centre - half, self.centre + half)
     }
 
-    /// (M5-V1) Whether the two shapes overlap: strictly, so touching is free (`docs/movement.md > 3`). Two
+    /// Whether the two shapes overlap: strictly, so touching is free (`docs/movement.md > 3`). Two
     /// axis-aligned rectangles by the box test (`paths::boxes_overlap`); else by the separating-axis test on the edge
     /// directions of both, along each of which their halves' projections must reach past the distance between their
     /// centres.
@@ -150,7 +150,7 @@ impl Shape {
     }
 
     /// `systems/combat.md > Range Measurement`: the shortest distance between this shape and `other`, the gap between
-    /// their edges. 0 when they touch or overlap. (M5-V1) With an oriented shape: 0 if they overlap
+    /// their edges. 0 when they touch or overlap. With an oriented shape: 0 if they overlap
     /// ([`Shape::overlaps`]), else the least distance from a corner of either to the other ([`Shape::distance_to`]).
     pub fn gap(&self, other: &Shape) -> f32 {
         if self.axis.is_none() && other.axis.is_none() {
@@ -166,13 +166,13 @@ impl Shape {
     }
 
     /// `systems/combat.md > Range Measurement` (ground-location targets): the shortest distance from this shape to
-    /// `point`; 0 inside it. (M5-V1) An oriented shape measures `point` in its own frame, along its length and across.
+    /// `point`; 0 inside it. An oriented shape measures `point` in its own frame, along its length and across.
     pub fn distance_to(&self, point: Vec2) -> f32 {
         let apart = self.local(point).abs() - self.half;
         apart.max(Vec2::ZERO).length()
     }
 
-    /// (M5-V1) The shape moving along `d` against `other`, which stands (collision, `movement::space::contact`): the
+    /// The shape moving along `d` against `other`, which stands (collision, `movement::space::contact`): the
     /// part of `d` travelled when the two first overlap (`0..1`), and the edge direction of the two they meet on, the
     /// one along which their projections come to overlap last. `None` if they never overlap on the way. As for
     /// [`Shape::overlaps`], touching is free: a shape sliding along another, or leaving it, isn't in contact; one
@@ -211,7 +211,7 @@ impl Shape {
         met.map(|(_, n)| (t_in, n))
     }
 
-    /// (M5-V1) Whether the shape overlaps no solid tile of `grid` and lies inside the map: invariant I2's test
+    /// Whether the shape overlaps no solid tile of `grid` and lies inside the map: invariant I2's test
     /// (`docs/movement.md > 3`). An axis-aligned rectangle by its box (`nav::box_clear`). An oriented one by its
     /// bounding box first, which settles it where that is clear, else by the separating-axis test against each solid
     /// tile the box overlaps, the tiles off the map among them: exact, so a turned Silhouette is clear of a corner
@@ -233,7 +233,7 @@ impl Shape {
         })
     }
 
-    /// (M5-V1) The part of `d` (`0..1`) the shape travels before it first enters a solid tile of `grid`, the tiles
+    /// The part of `d` (`0..1`) the shape travels before it first enters a solid tile of `grid`, the tiles
     /// off the map among them: the earliest [`Shape::sweep`] against each solid tile its bounding box overlaps on the
     /// way. 0 if it is in one already, `None` if it enters none. Exact, for a shape of any orientation.
     pub fn tile_contact(&self, d: Vec2, grid: &NavGrid) -> Option<f32> {
@@ -261,7 +261,7 @@ impl Shape {
         earliest
     }
 
-    /// (M5-V1) Tile `tile`'s square.
+    /// Tile `tile`'s square.
     fn tile(tile: TilePos) -> Self {
         let half = Vec2::splat(SU_PER_GU / 2.0);
         Self::rect(tile.corner() + half, half)
@@ -309,7 +309,7 @@ impl Shape {
     }
 }
 
-/// (M5-V1) The first and the last tile (by row and column) that the open box `lo..hi` overlaps: touching a tile's
+/// The first and the last tile (by row and column) that the open box `lo..hi` overlaps: touching a tile's
 /// border isn't overlapping it (as `nav::box_clear` counts them).
 fn tiles_overlapped(lo: Vec2, hi: Vec2) -> (TilePos, TilePos) {
     let first = TilePos::containing(lo);
@@ -320,7 +320,7 @@ fn tiles_overlapped(lo: Vec2, hi: Vec2) -> (TilePos, TilePos) {
     (first, last)
 }
 
-/// (M5-V1) The half extents of the axis-aligned box around a rectangle with half extents `half` whose length lies
+/// The half extents of the axis-aligned box around a rectangle with half extents `half` whose length lies
 /// along the unit vector `axis`: `(|cos| hl + |sin| hw, |sin| hl + |cos| hw)`. Facing along an axis it is `half`
 /// itself, on its side `half` swapped; at 45°, a 56x40 Silhouette's is 67.9 su square.
 pub fn bounding_half(half: Vec2, axis: Vec2) -> Vec2 {

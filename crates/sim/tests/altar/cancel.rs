@@ -6,7 +6,7 @@ use super::*;
 
 /// The brief's acceptance: "Cancel: X refunds the last order and returns its unit." Enhanced Constitution for a Recruit
 /// and Both for a Militant: X takes the Both back, its 50 Space Crystals and its Militant free again
-/// (`SimEvent::AugmentCancelled`); a second X the order under way, 30 of its 48 ticks in (design change 0391), its
+/// (`SimEvent::AugmentCancelled`); a second X the order under way, 30 of its 48 ticks in, its
 /// progress lost. All 75 back, every unit free and as it went in, nothing comes out; a third X has nothing to take.
 #[test]
 fn x_refunds_the_last_order_and_returns_its_unit() {

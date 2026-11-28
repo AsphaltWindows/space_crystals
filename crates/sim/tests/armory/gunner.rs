@@ -1,4 +1,4 @@
-//! Training a Gunner (slice M5-G2): `factions/cults/structures/armory.md > Training`: "**Gunner** (SpaceCrystalsCost:
+//! Training a Gunner: `factions/cults/structures/armory.md > Training`: "**Gunner** (SpaceCrystalsCost:
 //! 40, TrainingTime: 32 frames). TechPrerequisite: player owns at least one Gunworks", KindMenu\[kind\]'s "**W: Train
 //! Gunner**" (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). The gate refuses it while its
 //! player owns no Gunworks (`Reject::Requires`), and once one stands it is paid, reserved and trained as a Militant is;

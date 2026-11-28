@@ -1,4 +1,4 @@
-//! (M6-GR) Scans (plan decision T92: a timed sight source): `factions/gdo/structures/radar_station.md > Placeholder
+//! Scans (plan decision T92: a timed sight source): `factions/gdo/structures/radar_station.md > Placeholder
 //! stats`, "**Scan** (hotkey **Q**, targeted: left-click any point on the map): reveals a circle of radius **6 grid
 //! units** for **8 seconds** (128 frames)". A Radar Station's cast (`Command::Cast`, `AreaAbility::Scan`, whose numbers
 //! are its `AbilityDef`'s) gives its owner a [`Scan`]: sight of a disc round the point, for the ability's duration.

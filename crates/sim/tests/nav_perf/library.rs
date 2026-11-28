@@ -260,7 +260,7 @@ fn perf_256() {
     for row in &rows {
         row.print();
     }
-    // (M2-E) A footprint came or went on an unchanged map: every grid again, the terrain kept.
+    // A footprint came or went on an unchanged map: every grid again, the terrain kept.
     let footprints = [TileRect::new(t(100, 100), 3, 2), TileRect::new(t(7, 200), 2, 2)];
     let mut stamped = nav.clone();
     let ((), restamp_time) = timed(|| {

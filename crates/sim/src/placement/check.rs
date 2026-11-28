@@ -44,7 +44,7 @@ pub fn check(
 
 /// [`check`], with the sites the placing player has `reserved` for its pending worker builds, each the structure it
 /// will be where it will stand: their footprints' tiles ([`TileProblem::Reserved`], design change 0125), against a
-/// Deploy, a Warp In (slice M3-F) and a Build (slice M4-E), and a Tunnel's Tier 1 area against a Tunnel's
+/// Deploy, a Warp In and a Build, and a Tunnel's Tier 1 area against a Tunnel's
 /// ([`WholeProblem::TunnelAreaOverlap`], design change 0289 point 2; `placement/tunnel_overlap.rs`).
 pub fn check_reserving(
     site: &Site<'_>,
@@ -66,12 +66,12 @@ pub fn check_reserving(
     // Each footprint tile's problems, as bits, row by row.
     let mut found = vec![0u16; footprint.len()];
     let map = site.map;
-    // An underground expansion's ground (`super::Method::Expansion`, slice M4-F): Drillable in place of Buildable
-    // (design change 0239), and neither flatness nor sight.
+    // An underground expansion's ground (`super::Method::Expansion`, slice M4-F): Drillable in place of Buildable,
+    // and neither flatness nor sight.
     let expansion = matches!(site.method, Method::Expansion { .. });
-    // A structure a Tunnel builds that comes up to the surface: one with a pop-up form, the Laser Turret (slice M4-S2).
+    // A structure a Tunnel builds that comes up to the surface: one with a pop-up form, the Laser Turret.
     let surfaces = popup::def_of(kind).is_some();
-    // `> Direct Placement`: "all footprint tiles must be in the Visible state"; `> Warp In` too (design change 0119).
+    // `> Direct Placement`: "all footprint tiles must be in the Visible state"; `> Warp In` too.
     for (i, tile) in footprint.tiles() {
         if !map.in_bounds(tile) {
             found[i] |= TileProblem::OffMap.bit();
@@ -82,7 +82,7 @@ pub fn check_reserving(
             if !preset.is_some_and(|preset| preset.drillable) {
                 found[i] |= TileProblem::NotDrillable.bit();
             }
-            // (M4-S2) A Tunnel's Laser Turret is "placed within that Tunnel's Tunnel Area like an expansion"
+            // A Tunnel's Laser Turret is "placed within that Tunnel's Tunnel Area like an expansion"
             // (`factions/syndicate/structures/laser_turret.md > Construction`), and is a surface structure once it
             // rises: design change 0358 point 3 (`factions/syndicate/structures/laser_turret.md > Pop-up turret`), "on
             // ground that is **Buildable, flat and Drillable** (it must be able to rise)" (`core/map.md > Elevation >
@@ -132,7 +132,7 @@ pub fn check_reserving(
                 }
             }
             None => {
-                // `core/entities.md > Direct Placement`'s exception (design change 0290): "ground units **don't** block
+                // `core/entities.md > Direct Placement`'s exception: "ground units **don't** block
                 // a Syndicate expansion's placement, since it is underground and units walk over expansions anyway".
                 let Some(half) = ground_half_extents(o.kind).filter(|_| !expansion) else {
                     continue;
@@ -167,7 +167,7 @@ pub fn check_reserving(
     let hidden = TileProblem::NotVisible.bit();
     if let Method::WarpIn { beacon } = site.method {
         // "Except for the Beacon's own footprint, which will be consumed by the transformation": every rule but
-        // sight, which is every tile's (design change 0119).
+        // sight, which is every tile's.
         let consumed = TileRect::new(beacon.origin, beacon.w, beacon.h);
         footprint.keep_only(&mut found, hidden, |tile| overlap(consumed, TileRect::new(tile, 1, 1)));
     }
@@ -239,7 +239,7 @@ pub fn check_layout(
 }
 
 /// The half extents of the box of a ground unit of `kind` (`docs/movement.md > 3`); `None` for anything else, air
-/// and underground units included, which never block placement (design change 0094). (M5-V1) A Silhouette that turns
+/// and underground units included, which never block placement. A Silhouette that turns
 /// with its facing (`defs::ObjectDef::silhouette_turns`) keeps a footprint off the square it reaches at any facing,
 /// half its diagonal around its centre: the check knows no facing ([`Occupant`]), and a footprint mustn't cover the
 /// unit however it lies (invariant I2 tests the bounding box of the turned Silhouette, `shape::Shape::bound_half`).

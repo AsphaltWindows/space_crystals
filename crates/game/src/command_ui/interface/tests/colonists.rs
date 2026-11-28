@@ -1,6 +1,6 @@
-//! The Colonists' panels as plain data (slice M3-J1, design change 0124): the Beacon's and its Warp In menus, the
+//! The Colonists' panels as plain data: the Beacon's and its Warp In menus, the
 //! Drone's and which Drone a Deploy goes to, the Cancel of whatever transforms, and why a greyed-out button is (design
-//! change 0162). The gathering commands (slice M3-J2) are `gathering`'s.
+//! change 0162). The gathering commands are `gathering`'s.
 
 use std::collections::BTreeSet;
 
@@ -82,7 +82,7 @@ fn the_beacon_opens_two_warp_in_menus() {
 }
 
 /// `factions/colonists/economy.md > Warp In > Constructs List`: a Warp In the bank can't pay for is disabled, and says
-/// so (design change 0162); where the building would stand is the ghost's to show, not the button's.
+/// so; where the building would stand is the ghost's to show, not the button's.
 #[test]
 fn a_warp_in_the_bank_cannot_pay_for_says_why() {
     let beacon = Selection::new([(id(1), BEACON)]);
@@ -104,7 +104,7 @@ fn a_warp_in_the_bank_cannot_pay_for_says_why() {
     );
 }
 
-/// `factions/colonists/units/drone.md > Drone ObjectInterfaceState` (design changes 0124 and 0398): Q Move, W
+/// `factions/colonists/units/drone.md > Drone ObjectInterfaceState`: Q Move, W
 /// Deploy, S Set Drop-off (`gathering`), X Stop, and no A, the Drones alone (no selected unit can attack: design change
 /// 0399). W enters AwaitingPlacement for a Beacon (a StateOnlyTransition), the Deploy marked and Back in Z, which
 /// returns to DefaultState; the placement holds while the ActiveGroup is Drones. The Beacon doesn't turn.
@@ -168,8 +168,8 @@ fn a_deploy_goes_to_one_drone_in_portrait_order() {
 
 /// Design change 0116: "A Beacon under deployment and a building under Warp In show only the Cancel command in their
 /// CommandPanel (no rally point, no other commands)", "Cancel's hotkey: X", issued at once: the panel of the group of
-/// a type's unfinished buildings (design change 0185). Their menus, placements and targets no longer hold, and a
-/// right-click resolves nothing for them. (M5-S6) But a portal under Warp In, which will produce units, adds C: Set
+/// a type's unfinished buildings. Their menus, placements and targets no longer hold, and a
+/// right-click resolves nothing for them. But a portal under Warp In, which will produce units, adds C: Set
 /// Rally Point next to Cancel (design change 0396: "Its unfinished panel adds **C: Set Rally Point**, next to Cancel.
 /// Right-clicking ground or an object sets it, as on the finished building"): C awaits its target, which still holds
 /// while it warps in, and its right-click sets its rally point. The Beacon deploying and the Egress Node, which
@@ -246,8 +246,8 @@ fn whatever_transforms_shows_cancel_and_a_portal_its_rally_point() {
 
 /// Design change 0185: 2 finished Bio Portals and 1 warping in are two groups, each with its panel. The finished
 /// group's commands go to the finished portals only, group commands (the unfinished one doesn't offer them), beside
-/// the units not in the game yet (design change 0124, slice M3-J2); Tab to the other group shows X Cancel, which goes
-/// to the portal warping in. (M5-S6) C, which every portal offers now (design change 0396), is a common command in
+/// the units not in the game yet; Tab to the other group shows X Cancel, which goes
+/// to the portal warping in. C, which every portal offers now, is a common command in
 /// either group: it goes to all three.
 #[test]
 fn finished_and_unfinished_portals_have_their_own_panels() {
@@ -292,8 +292,8 @@ fn finished_and_unfinished_portals_have_their_own_panels() {
 /// Every command a Colonists type may show, in any state (`commands`), which the panel's conditions ask the gate
 /// about: the Beacon's menus and its three Warp Ins; a portal's production; the Drone's four, no Cancel (it never
 /// transforms itself, its Beacon does); the Egress Node's F. An unfinished Beacon, portal or node, in a group of its
-/// own (design change 0185), shows its Cancel (an unfinished type has both Cancels, the panel shows the one it is: a
-/// site's, slice M4-J1), and a portal its C besides (slice M5-S6, design change 0396). They go to the ActiveGroup only
+/// own, shows its Cancel (an unfinished type has both Cancels, the panel shows the one it is: a
+/// site's, slice M4-J1), and a portal its C besides. They go to the ActiveGroup only
 /// (`PanelCommand::instance_only`), but the Drone's.
 #[test]
 fn the_colonists_commands() {
@@ -316,7 +316,7 @@ fn the_colonists_commands() {
     assert!(!commands(ROBO_PORTAL).contains(&CancelTransform));
     for kind in [BEACON, ROBO_PORTAL, ObjectKind::EgressNode] {
         let cancels = [PanelCommand::CancelConstruction, CancelTransform];
-        // (M5-S6) And a portal's C (design change 0396).
+        // And a portal's C.
         let rally = (kind == ROBO_PORTAL).then_some(PanelCommand::SetRallyPoint);
         assert_eq!(
             commands(GroupType::unfinished(kind)),

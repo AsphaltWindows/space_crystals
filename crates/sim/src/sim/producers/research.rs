@@ -1,4 +1,4 @@
-//! (M5-N3) Research in a game (plan decisions T70 and T74; `core/tech_and_research.md > Research`): a Temple researches
+//! Research in a game (plan decisions T70 and T74; `core/tech_and_research.md > Research`): a Temple researches
 //! the Cults' technologies (`defs/cults/research.rs`) on its production queue (`QueueEntry::Research`), staffed by the
 //! Recruits inside it (`factions/cults/structures/temple.md > Recruit Staffing`).
 //!

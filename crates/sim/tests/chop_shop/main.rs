@@ -1,20 +1,20 @@
 //! The Chop Shop and the Seeker (slice M5-N6; `factions/cults/structures/chop_shop.md`,
 //! `factions/cults/units/seeker.md`): the Armory's pool path as data (plan decision T71), whose trained vehicle is two
-//! Recruits and drives out of the doorway of side C on its FixedTurnRadiusMovement (slice M5-V2), one test binary:
+//! Recruits and drives out of the doorway of side C on its FixedTurnRadiusMovement, one test binary:
 //! - `training`: Q needs two free Recruits of its kind (design change 0319's Verification), pays 75 Space Crystals and
 //!   reserves the two inside the longest; 320 ticks later the first comes out a Seeker, the second gone into it, and
 //!   drives to the rally point; ten Recruits queue five Seekers and a sixth is refused; X gives both Recruits and the
 //!   Space Crystals back; a Release lets a Recruit out as at the Airstrip; a right-click on it is a Recruit's Enter;
 //! - `exit`: the Seeker appears half inside the middle of side C, facing out, its box turned with it whichever way the
 //!   building is turned, moved in from a unit in front of the doorway, and drives straight out with its rally point
-//!   cleared, a second one then stalling in the doorway behind the first (design change 0447);
-//! - `rally` (slice M5-S8, design changes 0446 and 0447): a Chop Shop starts with a rally point 3 grid units out of
+//!   cleared, a second one then stalling in the doorway behind the first;
+//! - `rally`: a Chop Shop starts with a rally point 3 grid units out of
 //!   side C, however it is turned, its site from its placement on; three Seekers drive to it, the doorway never
 //!   stalling; a moved rally point takes the next ones there; one off the map is drawn in to its edge; a save with
 //!   none loads with none;
-//! - `parking` (slice M6-GF, design change 0451): five Seekers, five Hands of Heaven, and five Seekers rallied farther
+//! - `parking`: five Seekers, five Hands of Heaven, and five Seekers rallied farther
 //!   away cluster round their rally point, each parking at the free spot nearest it, the doorway never stalling;
-//! - `seeker`: two damaged, augmented Recruits make a Seeker at full HP with no augmentation (design change 0330); it
+//! - `seeker`: two damaged, augmented Recruits make a Seeker at full HP with no augmentation; it
 //!   counts one Unit Control against each of its Recruits' Halls, half of it an orphan once one Hall is gone;
 //! - `combat`: it kills a Militant while driving past, its turret firing on a Move; rear hits do more than frontal ones
 //!   (DirectionalArmor); it drives round Rugged ground, never onto it; the Sparrow's case is `tests/airstrip/combat.rs`;
@@ -201,7 +201,7 @@ fn rally(objects: &[ObjectId], at: Vec2) -> Command {
     production(objects, ProductionCommand::SetRally(Target::Point(at)))
 }
 
-/// (M5-S8) Clears `building`'s rally point, its default one among them: Set Rally Point on the building itself, as a
+/// Clears `building`'s rally point, its default one among them: Set Rally Point on the building itself, as a
 /// right-click on it or C and a click on it does (design change 0447: "clear it by rallying on the building itself").
 fn clear_rally(building: ObjectId) -> Command {
     production(&[building], ProductionCommand::SetRally(Target::Object(building)))

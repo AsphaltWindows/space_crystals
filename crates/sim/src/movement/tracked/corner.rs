@@ -8,7 +8,7 @@
 //! of them whose arc, the tightest at `v` from where it starts until it heads the new way, tested every
 //! `Movement::arc_test_rad` in its own Silhouette, is clear of the nav grid's blocked tiles ([`Tracked::arc_fits`]); a
 //! stop and spin when none is. So it depends only on the angle, the speed it has and the room the arc needs, never on
-//! an estimate of a path: predictable (design change 0223). For the Hand of Heaven from full speed: a gentle 15° at 4.5
+//! an estimate of a path: predictable. For the Hand of Heaven from full speed: a gentle 15° at 4.5
 //! su a tick, 45° at 3.9, a right angle at 2.8 (on the law's 19 su radius, nearly pivoting about its inner tread), a
 //! turn about at 0.9 (`super::tests`). From rest, going forward, every turn is a spin first: from rest turning in place
 //! is the quickest turn there is. Backing up, its top speed is ReverseMaxSpeed, the Hand of Heaven's half its MaxSpeed,

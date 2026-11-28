@@ -1,5 +1,5 @@
 //! What the Cults' stat blocks share, for their modules' tests (`units/`, `structures/`), the faction's Unit Control
-//! costs (plan decision T55) and the Recruits' Construct menus (slice M5-J1, design change 0327). The rules every kind
+//! costs (plan decision T55) and the Recruits' Construct menus. The rules every kind
 //! follows are in `defs_are_consistent` (`defs/tests.rs`).
 
 use std::collections::BTreeSet;

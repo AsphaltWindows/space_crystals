@@ -1,6 +1,6 @@
 //! Selecting on the map: `systems/controls/selection.md > MapClickSelection` (design changes 0011, 0048 and
-//! 0052), `systems/controls/selection.md > BoxSelection` (0049, 0051) and
-//! `systems/controls/selection.md > Selection > Constraints` (0053).
+//! 0052), `systems/controls/selection.md > BoxSelection` and
+//! `systems/controls/selection.md > Selection > Constraints`.
 
 use std::collections::BTreeMap;
 
@@ -62,7 +62,7 @@ fn ctrl_and_double_clicks_select_the_own_units_of_that_type_on_screen() {
     assert_eq!(selected(&app), ids([1, 2, 5, FAR_PK]));
 }
 
-/// `systems/controls/selection.md > MapClickSelection > Ctrl+Shift-click own unit` (design change 0052): all
+/// `systems/controls/selection.md > MapClickSelection > Ctrl+Shift-click own unit`: all
 /// own units of that type on screen join the selection, which loses nothing.
 #[test]
 fn ctrl_shift_click_adds_the_own_units_of_that_type_on_screen() {
@@ -80,13 +80,13 @@ fn ctrl_shift_click_adds_the_own_units_of_that_type_on_screen() {
     click(&mut app, at(1), &[ControlLeft, ShiftLeft]);
     click(&mut app, GROUND, &[ControlLeft, ShiftLeft]);
     assert_eq!(selected(&app), ids([3, 1, 2, 5]));
-    // On an enemy, it selects that enemy alone, as every click does (0048).
+    // On an enemy, it selects that enemy alone, as every click does.
     click(&mut app, at(ENEMY_PK), &[ControlLeft, ShiftLeft]);
     assert_eq!(selected(&app), [ENEMY_PK]);
 }
 
 /// `systems/controls/selection.md > Selection > Constraints`: another player's object or a map resource is only
-/// ever selected alone, whatever the click's modifiers (design change 0048).
+/// ever selected alone, whatever the click's modifiers.
 #[test]
 fn other_players_objects_and_resources_are_selected_alone() {
     let mut app = game();
@@ -131,7 +131,7 @@ fn add_inputs_do_nothing_while_another_players_or_a_neutral_object_is_selected()
     assert_eq!(selected(&app), ids([1, 2, 3, 4, 5]));
 }
 
-/// `systems/controls/selection.md > BoxSelection > Empty clicks and boxes` (design changes 0051 and 0052): a
+/// `systems/controls/selection.md > BoxSelection > Empty clicks and boxes`: a
 /// plain click on empty ground clears the selection; a Shift-, Ctrl- or Ctrl+Shift-click there changes nothing.
 #[test]
 fn a_click_on_empty_ground_clears_the_selection_unless_modified() {
@@ -164,14 +164,14 @@ fn a_box_selects_its_highest_tier() {
     assert_eq!(selected(&app), [STATION]);
     drag(&mut app, Vec2::new(1580.0, 900.0), Vec2::new(1900.0, 1100.0));
     assert_eq!(selected(&app), [PATCH]);
-    // A box over a unit's edge catches it; a box over nothing clears the selection (design change 0051).
+    // A box over a unit's edge catches it; a box over nothing clears the selection.
     drag(&mut app, at(1) + Vec2::new(8.0, -50.0), at(1) + Vec2::new(60.0, 50.0));
     assert_eq!(selected(&app), [1]);
     drag(&mut app, Vec2::new(1400.0, 1150.0), Vec2::new(1500.0, 1250.0));
     assert!(selected(&app).is_empty());
 }
 
-/// `systems/controls/selection.md > BoxSelection > Shift + box (add)` (design change 0049): what the box
+/// `systems/controls/selection.md > BoxSelection > Shift + box (add)`: what the box
 /// selects joins the selection, which loses nothing; what can't join it under the Constraints isn't added.
 #[test]
 fn a_shift_box_adds_to_the_selection() {

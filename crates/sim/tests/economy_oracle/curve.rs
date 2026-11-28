@@ -11,7 +11,7 @@
 //! The Drones stand beside the node and are dealt out over the patches as `tests/gathering_soak.rs` deals them (it
 //! measured the curve first, slices M3-H to M3-H3), and the income is what they deliver from 50 seconds on, once the
 //! field has settled. **Measured** over the soak's 4 minutes 10 seconds (the ignored `saturation_curve`, in release),
-//! with the Drone's numbers of design change 0205 (slice M3-K3), per second: 6.91 with 4 Drones, 12.67 with 8,
+//! with the Drone's numbers of design change 0205, per second: 6.91 with 4 Drones, 12.67 with 8,
 //! 18.75 with 12, 25.34 with 16, 25.34 with 18, 25.95 with 20, 26.78 with 22, and 32.00 from 24 on: the row is
 //! mined without a break, 8 patches at 4 per second, with the design's 24 Drones. On the default test's 100 seconds
 //! the design's figures measure 6.88 with 4 Drones (−0.3% on the 6.9), 25.20 with 16 (+0.8% on the ≈25), 26.00 with
@@ -27,9 +27,9 @@
 //! 0:00), "≈ 23" at 2 Drones per patch and "≈ 32 per second (~24 working Drones)" fully saturated
 //! (`factions/gdo/economy.md > Reference check`), and "roughly 18–22 working Drones" to saturate the row
 //! (`factions/colonists/units/drone.md > Patch Occupancy`): the curve above was within ±15% of the first three (+13.3%,
-//! +10.2% and +0.0%), and the 18–22 was low (Q0072).
+//! +10.2% and +0.0%), and the 18–22 was low.
 //!
-//! **Before design change 0205** (slice M3-K1, Q0055): 6.34 with 4 Drones, 11.65 with 8, 17.22 with 12, 23.10 with
+//! **Before design change 0205**: 6.34 with 4 Drones, 11.65 with 8, 17.22 with 12, 23.10 with
 //! 16, 24.45 with 20, 26.24 with 24 (**−18.0%** on the 32), 26.91 with 25, 30.72 with 26, and 32.00 from 27 on: the
 //! end patches' trips of 104 ticks were longer than three Drones' mining covered, and target 4 failed at 24 Drones.
 
@@ -97,7 +97,7 @@ const DESIGN: [(u32, f64); 3] = [(4, 6.9), (16, 25.0), (20, 26.0)];
 const SATURATED: u32 = 24;
 
 /// The design's curve on 100 seconds of the dealt-out field (module docs): its incomes for 4, 16 and 20 Drones
-/// within ±15% (design change 0108), and saturation at 24 Drones, 3 per patch: every patch mined without a break,
+/// within ±15%, and saturation at 24 Drones, 3 per patch: every patch mined without a break,
 /// 32 per second, above the GDO's fully plated 26.67 (target 4).
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]

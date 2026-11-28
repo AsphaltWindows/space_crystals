@@ -78,7 +78,7 @@ fn units_come_out_unhindered_while_others_go_in() {
     run_checked(&mut t, start + 200);
     // Those entering went in in the line's order, at about its pace (8 ticks a Guard): the two that came out here
     // walked 1 grid unit out and idle beside the line, and the first steps aside for the second (friendly yielding),
-    // which may brush the line once. Getting them out of the way is the player's job (design change 0223).
+    // which may brush the line once. Getting them out of the way is the player's job.
     let went_in: Vec<(Tick, ObjectId)> = entries(&t).into_iter().skip(4).collect();
     assert_eq!(went_in.iter().map(|&(_, unit)| unit).collect::<Vec<_>>(), line);
     let gaps: Vec<Tick> = went_in.windows(2).map(|w| w[1].0 - w[0].0).collect();
@@ -94,7 +94,7 @@ fn units_come_out_unhindered_while_others_go_in() {
 }
 
 /// The plan's crowd: 40 Guards enter one Tunnel and are then ejected. "Each Guard enters, or gives up by the Failure
-/// rule and idles (0223), within a bounded number of ticks. None waits indefinitely. The test records how many give
+/// rule and idles, within a bounded number of ticks. None waits indefinitely. The test records how many give
 /// up." Then all that went in come out again.
 #[test]
 fn forty_guards_enter_one_tunnel_and_come_out_again() {
@@ -135,12 +135,12 @@ fn forty_guards_enter_one_tunnel_and_come_out_again() {
     }
     run_checked(&mut t, tick);
     assert!(t.sim().network_counts(P1).is_empty(), "all reserved");
-    // (M4-W3) Nobody orders those that come out anywhere, so they crowd the exit, and the queue lets a Guard out
+    // Nobody orders those that come out anywhere, so they crowd the exit, and the queue lets a Guard out
     // only while the exit is clear. Until design change 0323 the crowd happened to leave it clear for all 40. With
     // its contact step (`docs/movement.md > 6.3`) the Guards that walk their grid unit out step a whole width round
     // each other and pack the ground in front of Side A: after 31, one stands idle in the doorway with no room for
-    // its sidestep, and the nine behind it wait in the queue. "Getting them out of the way is the player's job"
-    // (design change 0223): at least 30 come out by themselves, and the rest once the crowd is sent away.
+    // its sidestep, and the nine behind it wait in the queue. "Getting them out of the way is the player's job":
+    // at least 30 come out by themselves, and the rest once the crowd is sent away.
     let waits = tick + 40 * 60;
     while !inside(&t).is_empty() && t.sim().tick() < waits {
         step_checked(&mut t);

@@ -46,12 +46,12 @@ pub struct Hiding {
 }
 
 impl Hiding {
-    /// Whom `object` is hidden from now. **The hook of the rule** (slice M4-V): a new arm of it goes here alone, as the
-    /// pop-up turret's, hidden while fully lowered (slice M4-S2), and every reader of the rule follows: vision,
+    /// Whom `object` is hidden from now. **The hook of the rule**: a new arm of it goes here alone, as the
+    /// pop-up turret's, hidden while fully lowered, and every reader of the rule follows: vision,
     /// targeting, the records, the command gate, the deaths (`SimEvent::Died::hiding`) and the client (its `Sight`,
     /// and its filter of the sim's events, which takes each object's `Hiding::of` for its removal).
     pub fn of(object: &Object) -> Self {
-        // (M4-S2) A pop-up turret while it is fully lowered, as an expansion (design change 0296 point 1: "Hidden only
+        // A pop-up turret while it is fully lowered, as an expansion (design change 0296 point 1: "Hidden only
         // while fully lowered"; `popup::is_lowered`): by its state, which its kind doesn't tell.
         match popup::is_lowered(object) {
             true => Self { owner: object.owner },
@@ -59,7 +59,7 @@ impl Hiding {
         }
     }
 
-    /// (M4-O) Whom an object of `kind` that `owner` owns is hidden from, by the same rule, the one [`Hiding::of`]
+    /// Whom an object of `kind` that `owner` owns is hidden from, by the same rule, the one [`Hiding::of`]
     /// applies to a type and an owner. What outlives the object takes [`Hiding::of`] with it instead, as its death does
     /// (`SimEvent::Died::hiding`, slice M4-V), so that an arm of the rule that asks more of the object than its type,
     /// as a pop-up turret's while fully lowered does (`factions/syndicate/structures/laser_turret.md > Pop-up rules`),
@@ -86,7 +86,7 @@ pub fn hidden_from(object: &Object, player: PlayerId) -> bool {
 impl Sim {
     /// Plan decision T32: whether `object` is hidden from `player` ([`hidden_from`]: an owned underground structure,
     /// from every player but its owner), the one rule that vision, the records, targeting and the client follow, and
-    /// damage doesn't (design changes 0218 and 0262).
+    /// damage doesn't.
     pub fn hidden_from(&self, object: &Object, player: PlayerId) -> bool {
         hidden_from(object, player)
     }

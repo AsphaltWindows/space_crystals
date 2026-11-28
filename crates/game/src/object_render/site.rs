@@ -1,6 +1,6 @@
 //! A site under construction (`sc_sim::Object::is_site`, slice M4-J1): a Tunnel an Agent builds
 //! (`factions/syndicate/units/agent.md > Tunnel Construction Flow`: "the partially-built Tunnel appears at the
-//! location with the Agent inside it"), an expansion a Tunnel builds (slice M4-F), a Laser Turret (slice M4-S1). It is
+//! location with the Agent inside it"), an expansion a Tunnel builds, a Laser Turret. It is
 //! drawn by being a site, whatever its kind, and shows how far its construction has come.
 //!
 //! **Placeholder look** until the art (Q0001; the design gives none): the structure's footprint in its owner's colour
@@ -146,7 +146,7 @@ mod tests {
     use super::super::structures::SMALL_TAG_SU;
     use super::*;
 
-    /// Slice M4-S1: on a roof one tile high (a Laser Turret's site), the bar and its track lie inside the roof and
+    /// On a roof one tile high (a Laser Turret's site), the bar and its track lie inside the roof and
     /// below the tag at its centre, so that both stay legible; on a larger roof (a Tunnel's), the bar is where it was.
     #[test]
     fn the_bar_stays_clear_of_the_tag_on_a_one_tile_roof() {

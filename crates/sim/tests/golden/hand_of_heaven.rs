@@ -23,7 +23,7 @@ const TARGET: ObjectId = ObjectId(6);
 const GENERATOR: ObjectId = ObjectId(7);
 /// The middle of side C, where the Hand of Heaven appears, half inside, facing west.
 const EXIT: Vec2 = Vec2::new(1920.0, 608.0);
-/// The Chop Shop's default rally point, 3 grid units out of side C (design change 0446), where the Hand of Heaven
+/// The Chop Shop's default rally point, 3 grid units out of side C, where the Hand of Heaven
 /// drives on its way out, and back to at [`SCOOT`].
 const RALLY: Vec2 = Vec2::new(1728.0, 608.0);
 /// The Hand of Heaven is queued in this tick, the three Recruits inside.

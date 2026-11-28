@@ -57,7 +57,7 @@ pub(crate) struct View {
     /// Whether it is a Space Crystals patch (`core/map.md > SpaceCrystalsPatch`), which workers gather.
     pub is_patch: bool,
     /// The TargetDomain of its attack, if it has one: whom it threatens (`systems/controls/behaviors.md >
-    /// TurretAutonomousScanning`, priority 1); (M5-S2b) a building's units inside add theirs ([`World::with_occupants`]).
+    /// TurretAutonomousScanning`, priority 1); a building's units inside add theirs ([`World::with_occupants`]).
     threat: Option<TargetDomain>,
     /// Whom it is hidden from (`vision::hidden`, plan decision T32), which [`World::sees`] asks.
     hiding: Hiding,
@@ -89,12 +89,12 @@ pub(crate) struct Unit<'a> {
     pub mover: &'a mut Mover,
     pub attack: Option<&'a mut AttackState>,
     /// The weapon in hand (`combat::weapon`): its form's, which a Legionnaire whose conversion waits still fights
-    /// with (design change 0198), (M5-N1a) as its Augmentations make it.
+    /// with, as its Augmentations make it.
     pub weapon: Option<&'a AttackAttrs>,
-    /// (M5-N1a) Its top speed with its Augmentations' at its owner's levels, and (M5-N11) its Inspire's
+    /// Its top speed with its Augmentations' at its owner's levels, and its Inspire's
     /// (`Object::max_speed`), before its mode's speed factor ([`Unit::max_speed`]).
     pub max_speed: f32,
-    /// Whether its mode lets it attack now: not while its Riot Shield is up (`riot_shield::allows_attack`), nor (M6-GH1)
+    /// Whether its mode lets it attack now: not while its Riot Shield is up (`riot_shield::allows_attack`), nor
     /// while it is an aircraft out of ammo (`aircraft::armed`).
     pub may_attack: bool,
     /// Whether it converts its weapon (`conversion::is_converting`): it holds still meanwhile.
@@ -102,23 +102,23 @@ pub(crate) struct Unit<'a> {
     /// The enemy that hit it since its last turn, while it stood idle (`Object::attacked_by`), which its idle scan
     /// answers (`super::engage::idle`).
     pub attacked_by: Option<ObjectId>,
-    /// (M6-GD) Whether it holds still for its drone (`tether::holds`: an operator with its drone out).
+    /// Whether it holds still for its drone (`tether::holds`: an operator with its drone out).
     pub tethered: bool,
-    /// (M6-GH1) Its state, if it is an aircraft that rearms at an Airfield (`crate::aircraft`): the Airfield it is
+    /// Its state, if it is an aircraft that rearms at an Airfield (`crate::aircraft`): the Airfield it is
     /// assigned to ([`Unit::base`]), which its flight home goes to (`super::air_base`).
     pub aircraft: Option<&'a mut AircraftState>,
     /// Its state, if it is a Supply Chopper (`crate::supply_run`): its cargo and its attachment.
     pub chopper: Option<&'a mut ChopperState>,
-    /// (M6-GH2) Its landing on a spot, landing or down (`Object::landing`, `crate::landing`), which an order lifts it
+    /// Its landing on a spot, landing or down (`Object::landing`, `crate::landing`), which an order lifts it
     /// off ([`Unit::take_off`]): a copy, written back to its object once its orders have run (`orders::run::update`).
     pub landing: Option<Landing>,
     /// Its thrusts, if its type has them (`crate::thrust`): the charge a Thrust spends and the burst it starts.
     pub thrust: Option<&'a mut Thrust>,
     /// A worker's load, patch and drop-off (`economy::gathering`).
     pub worker: Option<&'a mut Worker>,
-    /// (M5-N4b) Its energy pool (`Object::energy`), which a channel drains (`super::shroud`).
+    /// Its energy pool (`Object::energy`), which a channel drains (`super::shroud`).
     pub energy: Option<&'a mut u32>,
-    /// (M6-CM) For an illusion (`crate::mirage`), whether its parent channels Shroud as this phase leaves it, which
+    /// For an illusion (`crate::mirage`), whether its parent channels Shroud as this phase leaves it, which
     /// its own Shroud order mirrors (`super::shroud`); `None` for every other unit.
     pub mirrors: Option<bool>,
     /// Whether it is an armed Prism, which picks its own targets in phase 5e when idle (`crate::relay`): it has no idle
@@ -131,7 +131,7 @@ impl<'a> Unit<'a> {
         self.kind.def().unit.as_ref()
     }
 
-    /// (M5-N1a) Its top speed with its Augmentations' and (M5-N11) its Inspire's (`Object::max_speed`), before its mode's
+    /// Its top speed with its Augmentations' and its Inspire's (`Object::max_speed`), before its mode's
     /// speed factor.
     pub fn max_speed(&self) -> f32 {
         self.max_speed
@@ -140,30 +140,30 @@ impl<'a> Unit<'a> {
     /// Its attack, if it has one (`systems/combat.md > AttackAttributes`) and may use it now: the weapon in hand
     /// ([`Unit::weapon`]). A unit whose Riot Shield is up has none (`factions/gdo/units/peacekeeper.md > Riot
     /// Shield`: it "cannot attack" and "does not auto-target enemies"): its behaviours pick no target and let go of
-    /// the one they engaged. (M6-GH2) Nor has an aircraft on an Airfield's slot, which holds fire there until an order
+    /// the one they engaged. Nor has an aircraft on an Airfield's slot, which holds fire there until an order
     /// lifts it off (`crate::aircraft::may_fire`; [`Unit::take_off`]).
     pub fn attrs(&self) -> Option<&'a AttackAttrs> {
         self.weapon
             .filter(|_| self.attack.is_some() && self.may_attack && !self.on_slot())
     }
 
-    /// (M6-GH1) The Airfield it is assigned to, if it is an aircraft with a base (`crate::aircraft::base_of`).
+    /// The Airfield it is assigned to, if it is an aircraft with a base (`crate::aircraft::base_of`).
     pub fn base(&self) -> Option<ObjectId> {
         self.aircraft.as_ref().and_then(|state| state.base)
     }
 
-    /// (M6-GH2) Its landing, if it is an aircraft on a spot, such as an Airfield's slot, landing or down
+    /// Its landing, if it is an aircraft on a spot, such as an Airfield's slot, landing or down
     /// (`crate::landing`).
     pub fn landing(&self) -> Option<Landing> {
         self.landing
     }
 
-    /// (M6-GH2) Whether it is an aircraft on a spot, such as an Airfield's slot, landing or down (`crate::landing`).
+    /// Whether it is an aircraft on a spot, such as an Airfield's slot, landing or down (`crate::landing`).
     pub fn on_slot(&self) -> bool {
         self.landing.is_some()
     }
 
-    /// (M6-GH2) An order of `kind` starts (`orders::start`): an aircraft on a spot takes off for any order but one
+    /// An order of `kind` starts (`orders::start`): an aircraft on a spot takes off for any order but one
     /// that lands it there, an aircraft's flight home to the Airfield it is on or a chopper's order for that spot's
     /// object (`crate::landing::take_off`), rising from as low as it has come (`Mover::rise`). Returns whether it took
     /// off.
@@ -181,7 +181,7 @@ impl<'a> Unit<'a> {
     }
 
     /// `combat::may_move`: whether its attack sequence leaves its base free to move this tick, and it isn't
-    /// converting its weapon, nor (M6-GD) holding still for its drone.
+    /// converting its weapon, nor holding still for its drone.
     pub fn may_move(&self) -> bool {
         !self.converting && !self.tethered && combat::base_is_free(self.kind, self.attack.as_deref())
     }
@@ -193,27 +193,27 @@ impl<'a> Unit<'a> {
         }
     }
 
-    /// (M4-O) Its behaviour engages the ground location `at` (`AttackState::engage_ground`).
+    /// Its behaviour engages the ground location `at` (`AttackState::engage_ground`).
     pub fn engage_ground(&mut self, at: Vec2) {
         if let Some(attack) = &mut self.attack {
             attack.engage_ground(at);
         }
     }
 
-    /// (M5-H1) Whether it moves by GliderMovement (`systems/units.md > GliderMovement`, `movement::glider`): it can't
+    /// Whether it moves by GliderMovement (`systems/units.md > GliderMovement`, `movement::glider`): it can't
     /// stop, and its behaviours fly it where another unit would stand (the GliderMovement exceptions of
     /// `systems/controls/command_behaviors.md`).
     pub fn glides(&self) -> bool {
         self.unit_def().is_some_and(UnitDef::glides)
     }
 
-    /// (M5-U1) Its TurretAttributes, if it has a turret (`UnitDef::turret`, design change 0154): its attack comes
+    /// Its TurretAttributes, if it has a turret (`UnitDef::turret`, design change 0154): its attack comes
     /// from the turret (`combat::turret`).
     pub fn turret(&self) -> Option<TurretAttrs> {
         self.unit_def()?.turret
     }
 
-    /// (M5-U1) The direction its attack faces, from which a scan measures the rotation a target needs
+    /// The direction its attack faces, from which a scan measures the rotation a target needs
     /// (`systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`: "unit facing for infantry,
     /// turret angle for turret units"): its turret's, on its own facing (`combat::turret::aim_facing`), else its own.
     pub fn aim_facing(&self) -> f32 {
@@ -221,13 +221,13 @@ impl<'a> Unit<'a> {
         combat::turret::aim_facing(turret, self.facing)
     }
 
-    /// (M5-U1) Whether the point `at` is within its turret's arc (`combat::turret::in_arc`); always for a unit
+    /// Whether the point `at` is within its turret's arc (`combat::turret::in_arc`); always for a unit
     /// without a turret.
     pub fn in_arc(&self, at: Vec2) -> bool {
         (self.turret()).is_none_or(|turret| combat::turret::in_arc(&turret, self.facing, self.pos, at))
     }
 
-    /// (M5-N10) Whether, the point `at` in range, it takes it on from where it stands: within its turret's arc
+    /// Whether, the point `at` in range, it takes it on from where it stands: within its turret's arc
     /// ([`Unit::in_arc`]), or outside it if it aims with its hull as well (`combat::turret::aims_by_hull`: the Hand of
     /// Heaven), whose hull then turns toward it ([`Unit::aim_hull`]): "the vehicle must **stop and turn its hull** to
     /// face them" (`factions/cults/units/hand_of_heaven.md > TurretAttributes`).
@@ -235,7 +235,7 @@ impl<'a> Unit<'a> {
         self.in_arc(at) || self.unit_def().is_some_and(combat::turret::aims_by_hull)
     }
 
-    /// (M5-N10) Stopped to take on the point `at` ([`Unit::takes_aim`]), a unit that aims with its hull turns it toward
+    /// Stopped to take on the point `at` ([`Unit::takes_aim`]), a unit that aims with its hull turns it toward
     /// `at` while `at` is outside its turret's arc: it asks phase 5d to turn it there in place (`Mover::turn_to`,
     /// `movement::turn_in_place`), as infantry turns toward its target ("Orientation = Maintaining (or Turning toward
     /// target for infantry)", `systems/controls/command_behaviors.md > AttackingObject` 3). Within the arc, its turret
@@ -246,7 +246,7 @@ impl<'a> Unit<'a> {
         }
     }
 
-    /// (M5-U1) Its turret, if it has one, locks `target`, or nothing (`AttackState::lock`): what the design calls
+    /// Its turret, if it has one, locks `target`, or nothing (`AttackState::lock`): what the design calls
     /// setting TurretCommandState.LockedTarget (`systems/controls/commands.md > TurretCommandState`).
     pub fn lock(&mut self, target: Option<ObjectId>) {
         if self.turret().is_some()
@@ -256,7 +256,7 @@ impl<'a> Unit<'a> {
         }
     }
 
-    /// (M5-K) Its Target Lock under way, if any, ends (`AttackState::end_target_lock`).
+    /// Its Target Lock under way, if any, ends (`AttackState::end_target_lock`).
     pub fn end_target_lock(&mut self) {
         if let Some(attack) = &mut self.attack {
             attack.end_target_lock();
@@ -303,7 +303,7 @@ pub(crate) struct World<'a> {
     /// The entry path of every Tunnel and every building that holds units, in id order (`crate::network::EntryPath`):
     /// where an Enter order walks to.
     entries: Vec<(ObjectId, EntryPath)>,
-    /// (M5-N1a) Every player's research, which the units' stats follow (`augmentation::Research`): their weapons and
+    /// Every player's research, which the units' stats follow (`augmentation::Research`): their weapons and
     /// top speeds (`orders::update`).
     pub research: Research<'a>,
 }
@@ -323,7 +323,7 @@ impl<'a> World<'a> {
                 id: o.id,
                 kind: o.kind,
                 owner: o.owner,
-                // (M5-H1) Where it counts as being: a Glider past the map's edge at the nearest edge tile.
+                // Where it counts as being: a Glider past the map's edge at the nearest edge tile.
                 pos: o.map_pos(map),
                 shape: Shape::on_map(o, map),
                 domain: object_domain(o),
@@ -332,7 +332,7 @@ impl<'a> World<'a> {
                 is_unit: o.mover.is_some(),
                 is_patch: matches!(o.resource, Some(ResourceState::CrystalPatch { .. })),
                 // The weapon in hand (`combat::weapon`: a Legionnaire's form's, design change 0198), a structure's
-                // once it is complete (slice M4-S1).
+                // once it is complete.
                 threat: combat::threat(o),
                 hiding: Hiding::of(o),
             })
@@ -380,14 +380,14 @@ impl<'a> World<'a> {
         world
     }
 
-    /// (M5-N1a) The snapshot with every player's research (`augmentation::Research`), which the units' weapons and
+    /// The snapshot with every player's research (`augmentation::Research`), which the units' weapons and
     /// top speeds follow. Without this, everyone's levels are "No research".
     pub(crate) fn with_research(mut self, research: Research<'a>) -> Self {
         self.research = research;
         self
     }
 
-    /// (M5-S2b) The snapshot with what the units inside the buildings threaten (`combat::Threats`; design change 0377,
+    /// The snapshot with what the units inside the buildings threaten (`combat::Threats`; design change 0377,
     /// answering Q0139, `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 1): a
     /// building that fires through its occupants is a threatening target to a scan ([`World::pick`]) while one of
     /// them could attack the scanner's domain. Without this, no building but one with an attack of its own is.
@@ -431,7 +431,7 @@ impl<'a> World<'a> {
 
     /// What `owner` knows of object `id` ([`Known`]), by the vision the last tick left: the one rule of
     /// `targets::view`, the gate's and the default command's, so that a behaviour never reads the truth about an
-    /// object its owner doesn't see (design change 0139). Nobody's units know nothing.
+    /// object its owner doesn't see. Nobody's units know nothing.
     pub(crate) fn known(&self, owner: Option<PlayerId>, id: ObjectId) -> Known<'_> {
         let Some(player) = owner else {
             return Known::Gone;

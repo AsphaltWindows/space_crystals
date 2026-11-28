@@ -83,7 +83,7 @@ fn structures_show_their_owner_only_to_other_players() {
 
 /// Design change 0099 (`factions/gdo/economy.md > ExtractionPlate > InfoPanel`) as 0155 limits it: a plate shows
 /// the remaining crystals of the patch under it to its owner only; anyone else gets the reduced panel of another
-/// player's structure, name, owner and HP (0105), and so does everyone for a neutral plate, which nobody owns. One on
+/// player's structure, name, owner and HP, and so does everyone for a neutral plate, which nobody owns. One on
 /// bare ground has none to show. An uncovered patch (10, a debug spawn) shows its count to everyone, as before
 /// (`core/map.md > SpaceCrystalsPatch > InfoPanel`).
 #[test]
@@ -117,7 +117,7 @@ fn only_its_owner_sees_the_crystals_left_under_a_plate() {
     }
 }
 
-/// Slice M3-J2: one of the local player's own workers shows what it carries and its AssignedDropOff under its HP
+/// One of the local player's own workers shows what it carries and its AssignedDropOff under its HP
 /// and Shields (`factions/colonists/units/drone.md > Assigned Drop-off`); another player sees its owner, HP and
 /// Shields only, as for a structure (placeholder reading of design change 0105). Player 1's Drone (2), with nothing
 /// to carry and no drop-off, then carrying 8 Space Crystals for its Egress Node (1) (a saved state edited).
@@ -146,7 +146,7 @@ fn an_own_worker_shows_what_it_carries_and_where_it_delivers() {
     assert_eq!(panel(&sim, P2, 2).body, idle.body, "another player's");
 }
 
-/// Slice M4-I: an Agent carrying a Supply says so (`factions/syndicate/units/agent.md > Gathering > Supplies`:
+/// An Agent carrying a Supply says so (`factions/syndicate/units/agent.md > Gathering > Supplies`:
 /// "CarryCapacity: 1 Supply per trip"). Placeholder wording, as for crystals.
 #[test]
 fn an_own_agent_shows_the_supply_it_carries() {
@@ -163,7 +163,7 @@ fn an_own_agent_shows_the_supply_it_carries() {
     assert_eq!(body.last().map(String::as_str), Some("Carrying 1 Supply"), "{body:?}");
 }
 
-/// Slice M5-J1: a Recruit carrying Space Crystals says so, as a Drone does (`factions/cults/units/recruit.md >
+/// A Recruit carrying Space Crystals says so, as a Drone does (`factions/cults/units/recruit.md >
 /// Gathering`: "CarryCapacity: 2 Space Crystals per load"), to its owner only. Placeholder wording.
 #[test]
 fn an_own_recruit_shows_the_crystals_it_carries() {
@@ -188,10 +188,10 @@ fn an_own_recruit_shows_the_crystals_it_carries() {
     assert!(!seen.iter().any(|line| line.starts_with("Carrying")), "{seen:?}");
 }
 
-/// Slice M3-E: an object being warped in shows its new type, and its HP out of its MaxHP now, interpolated
+/// An object being warped in shows its new type, and its HP out of its MaxHP now, interpolated
 /// (`factions/colonists/economy.md > Warp In > HP/Shields Interpolation`): player 1's Beacon (1) warping in a Robo
 /// Portal, 288 of its 640 frames done, has 120 + (600 - 120) × 0.45 = 336 of 336, and Shields 10 + (20 - 10) ×
-/// 0.45 = 14.5 of 14.5, shown rounded up (slice M3-B). Its owner sees the Warp In in the activity area
+/// 0.45 = 14.5 of 14.5, shown rounded up. Its owner sees the Warp In in the activity area
 /// ([`activity`]); player 2 sees its owner instead.
 #[test]
 fn a_warp_in_shows_its_new_type_and_its_maximum_so_far() {
@@ -229,7 +229,7 @@ fn a_warp_in_shows_its_new_type_and_its_maximum_so_far() {
     );
 }
 
-/// `systems/combat.md > Shields > Display` (design change 0148): "Shields current/max" next to the HP line, for an
+/// `systems/combat.md > Shields > Display`: "Shields current/max" next to the HP line, for an
 /// object that has Shields, rounded up as the HP are; one without (a Peacekeeper) shows none. Player 1's Sabre
 /// Legionnaire (1), its Shields at 2.25 of 10 (a saved state edited), and player 2's Peacekeeper (2).
 #[test]
@@ -255,7 +255,7 @@ fn an_object_with_shields_shows_them_under_its_hp() {
     assert_eq!(panel(&sim, P1, 2).body, ["Player 2", "HP 50 / 50"]);
 }
 
-/// (M5-N4a) `factions/cults/units/disciple.md > Placeholder stats`: "Energy - MaxEnergy 200; starts at 50; regenerates
+/// `factions/cults/units/disciple.md > Placeholder stats`: "Energy - MaxEnergy 200; starts at 50; regenerates
 /// 0.5 per second". A unit with an energy pool shows it on the line after its HP, "Energy 50 / 200", rounded down, to
 /// every player who sees it (Placeholder, module docs); one without (a Militant) shows none. Player 1's Disciple (1)
 /// comes into the game with 50, and after 31 ticks has 50.97, still "50"; the 32nd makes it 51.
@@ -278,7 +278,7 @@ fn a_unit_with_an_energy_pool_shows_its_energy_under_its_hp() {
     assert_eq!(panel(t.sim(), P1, 1).body[2], "Energy 51 / 200");
 }
 
-/// (M6-SL) A Laser Battery's energy pool is its battery charge (`factions/syndicate/units/laser_battery.md > Battery`):
+/// A Laser Battery's energy pool is its battery charge (`factions/syndicate/units/laser_battery.md > Battery`):
 /// its line reads "Battery 100 / 100", the Disciple's still "Energy".
 #[test]
 fn a_laser_batterys_energy_line_is_its_battery() {

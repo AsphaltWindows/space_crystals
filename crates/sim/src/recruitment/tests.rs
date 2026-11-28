@@ -109,7 +109,7 @@ fn a_hall_claims_the_recruitable_tiles_of_its_area() {
     assert_eq!(built.claims().tiles(ObjectId(1)), 100);
 }
 
-/// `factions/cults/structures/recruitment_hall.md > TileClaiming` (design change 0341): of two Halls whose areas
+/// `factions/cults/structures/recruitment_hall.md > TileClaiming`: of two Halls whose areas
 /// overlap, the one completed first keeps the shared tiles ("Priority goes to the Hall completed first"), whoever owns
 /// it (0341 point 5: "Different players' Halls compete for tiles"). Of two completed in the same tick, as a map's are,
 /// each shared tile goes to the Hall whose centre is nearer: the shared columns split down the middle, 3 each. The

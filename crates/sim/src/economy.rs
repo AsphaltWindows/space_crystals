@@ -1,4 +1,4 @@
-//! The economy (slice M2-B): the players' banks, their power and army caps, and the plates that mine —
+//! The economy: the players' banks, their power and army caps, and the plates that mine —
 //! `factions/gdo/overview.md > GDOResources`, `factions/gdo/economy.md > ExtractionPlate`,
 //! `factions/colonists/overview.md > ColonistResources`.
 //!
@@ -6,14 +6,14 @@
 //!   `Player::flux`, plan decision T21): stored, hashed and serialized. A spend is refused when the bank is short
 //!   (`Player::spend_crystals`), income saturates (`Player::credit_crystals`), and every refund goes through
 //!   [`Refund`] (plan decision T7). Supplies come in by the Agents' deliveries (`gathering.rs`, slice M4-I) and
-//!   nothing spends them yet (design change 0077); the refined resources are counters only until refining exists
+//!   nothing spends them yet; the refined resources are counters only until refining exists
 //!   (question Q0043 point 1).
 //! - **Power** ([`PowerSummary`], `power.rs`) and the **army caps** ([`ArmyCap`], `army.rs`, plan decision T20: the
 //!   GDO's Unit Control, the Colonists' Beacon Capacity, the Syndicate's Tunnel Space, slice M4-B) are derived from
 //!   the objects whenever they are needed, never stored, so they can't drift from them (T7): `Sim::power`,
 //!   `Sim::army_cap`.
 //! - **Mining** (`mining.rs`): a plate on a patch has an [`Extractor`] (`Object::extractor`), linked when the pair
-//!   comes into being; it pays its owner in lumps at the end of each cycle (design change 0098), and the removal
+//!   comes into being; it pays its owner in lumps at the end of each cycle, and the removal
 //!   path takes a depleted patch away with its plate (`Sim::remove_objects`).
 //! - **Gathering** (`gathering.rs`, slice M3-H): the Colonists' workers carry what they mine to a drop-off, and
 //!   the bank is paid there; the Syndicate's Agents carry Space Crystals and Supplies to their Tunnels' hatches
@@ -52,12 +52,12 @@ use crate::player::Player;
 /// GDOResources > Power > When a building's Power counts`: from the tick it is placed until the tick it is
 /// destroyed). In order:
 /// 1. every player's power, from the structures present ([`PowerSummary`]);
-/// 2. the constructors (`crate::construction::step`), then (M2-D2) the producers, each at its speed
-///    ([`PowerSummary::speed`]), and (M6-GR) the casters' cooldowns (`crate::cooldown::step`, design change 0423), and
-///    (M6-GH2) the aircraft down on an Airfield rearm, at its speed too (`crate::landing::rearm`, design change 0423);
+/// 2. the constructors (`crate::construction::step`), then the producers, each at its speed
+///    ([`PowerSummary::speed`]), and the casters' cooldowns (`crate::cooldown::step`, design change 0423), and
+///    the aircraft down on an Airfield rearm, at its speed too (`crate::landing::rearm`, design change 0423);
 /// 3. the plates mine (`mining::step`), the plates created this tick from the next one on;
 /// 4. the workers' timed work (`gathering::step`, slice M3-H, plan decision T17): mining takes its load from the
-///    patch, a pick-up its Supply from the station (slice M4-I), and a drop-off pays the bank. After the plates, so
+///    patch, a pick-up its Supply from the station, and a drop-off pays the bank. After the plates, so
 ///    that every bank change of the tick is made here, in one order; then the Supply Choppers down on a
 ///    spot pick up, drop off and are repaired (`supply_run::step`), after the workers, who claimed their Supplies
 ///    first;
@@ -124,7 +124,7 @@ mod tests {
     fn refunds_follow_the_cancellation_rules() {
         assert_eq!([75, 100, 200].map(|cost| Refund::Ready.of(cost)), [56, 75, 150]);
         assert_eq!([75, 100, 200].map(|cost| Refund::Full.of(cost)), [75, 100, 200]);
-        // Design change 0254 (slice M4-F): "Place a Hideout (200 SC), then cancel: 150 SC come back"; a kind costing
+        // Design change 0254: "Place a Hideout (200 SC), then cancel: 150 SC come back"; a kind costing
         // 150 gives back 112.
         assert_eq!([200, 150, 1].map(|cost| Refund::Expansion.of(cost)), [150, 112, 0]);
         assert_eq!(Refund::Expansion.of(u32::MAX), 3_221_225_471);

@@ -130,8 +130,8 @@ fn hp_of(app: &App, id: u32) -> (f32, f32) {
 /// and W each line's Level 1, A/S/D/F its staff of each kind, greyed where it has none, X greyed with nothing to cancel
 /// and V Eject All; the InfoPanel its staff. Q queues Enhanced Constitution Level 1 for 100 Space Crystals; its key
 /// shows "In progress", greyed, and says so when pressed, while W stays; the InfoPanel shows the research. 320 frames
-/// later it completes: the Militant with Enhanced Constitution goes from 60 to 80 MaxHP at once, its HP with it
-/// (design change 0336), and so does the Recruit inside; Q shows Level 2, greyed "Requires a Cathedral".
+/// later it completes: the Militant with Enhanced Constitution goes from 60 to 80 MaxHP at once, its HP with it,
+/// and so does the Recruit inside; Q shows Level 2, greyed "Requires a Cathedral".
 #[test]
 fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     use ButtonLook::{Common, Disabled};

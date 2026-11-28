@@ -1,4 +1,4 @@
-//! (M6-GD) The Drone Operator's panel and its drone's as plain data, read from a game (`factions/gdo/units/
+//! The Drone Operator's panel and its drone's as plain data, read from a game (`factions/gdo/units/
 //! drone_operator.md > Placeholder stats`: "**Build Drone** (hotkey **F**): 50 Space Crystals, 160 frames (10 s)",
 //! "**Launch Drone** (hotkey **R**)"; plan §GD: "the operator's panel: R Launch, and F Build Drone with a progress bar;
 //! the drone's panel: Move, Attack, Stop"): what the gate says greys them. In a game:

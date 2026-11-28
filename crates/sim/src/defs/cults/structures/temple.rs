@@ -90,7 +90,7 @@ mod tests {
 
     /// 3×3, ABAC, MaxHP 450, PointArmor 1, FullArmor 9 (the building armour rule's n = 1), SightRange 4, Groupable,
     /// behind an Altar. Six Recruits staff it, walking in at B and out of C; it researches the four technologies of
-    /// its table, five of them queued at most, and trains no unit (slice M5-N3). Recruits build it from outside for 200
+    /// its table, five of them queued at most, and trains no unit. Recruits build it from outside for 200
     /// Space Crystals in 640 frames with one of them, from 10% HP.
     #[test]
     fn the_temple_follows_the_design() {

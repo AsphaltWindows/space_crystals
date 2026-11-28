@@ -45,14 +45,14 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
         turret: None,                       // "No attack and no turret."
         attack: None,                       // AttackAttributes - none
         tunnel_space_cost: Some(2),         // TunnelSpaceCost 2
-        // "Sludge and Cover each have their **own, separate charge**": Sludge's (slice M6-SB).
+        // "Sludge and Cover each have their **own, separate charge**": Sludge's.
         tanks: &[SLUDGE_TANK],
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
 };
 
-/// (M6-SB) Its Sludge's tank (`UnitDef::tanks`, `crate::patches`): `> Placeholder stats`, "**Sludge**: each patch lasts
+/// Its Sludge's tank (`UnitDef::tanks`, `crate::patches`): `> Placeholder stats`, "**Sludge**: each patch lasts
 /// **X = 10 s**; units are slowed by **Y = 40%** for **Z = 2 s** after leaving it, and the slow **refreshes while they
 /// stay in it**; trail width 48 su", and "**Tanks**: 100 each; drain **10 per second** while on (10 s of use from
 /// full); refill **5 per second** inside the network with a Vault"; the bases it slows, `> Sludge (toggle)`'s.
@@ -88,7 +88,7 @@ mod tests {
 
     /// A 56×40 WheeledVehicle, MaxHP 160, PointArmor 2, FullArmor 2, SightRange 6, Groupable ("true (assumed)"),
     /// TunnelSpaceCost 2; FixedTurnRadiusMovement at 8 su a frame forward and 3 in reverse, on a turning radius of 80
-    /// su; no turret and no attack; (M6-SB) its Sludge's tank of 100, draining 10 a second and refilled at 5, its
+    /// su; no turret and no attack; its Sludge's tank of 100, draining 10 a second and refilled at 5, its
     /// patches 48 su across for 10 s, slowing the ground bases but the hover ones by 40% for 2 s after.
     #[test]
     fn the_shadebringer_follows_the_design() {

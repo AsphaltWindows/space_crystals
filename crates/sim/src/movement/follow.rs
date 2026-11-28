@@ -1,8 +1,8 @@
 //! One unit's tick along its path — `docs/movement.md > 6.2`, `> 6.3`: the steering waypoint, the turn, the step
 //! by the shared rules (`super::collide`), arrival, and the stuck clock (`super::stuck`). Shared by every movement
 //! model; the model decides how fast the unit approaches and what becomes of the step: a unit that stops within
-//! the tick takes it as it is, a DragMovement unit thrusts towards it (`super::drag`, slice M3-G), (M5-V2) a
-//! FixedTurnRadiusMovement unit turns to head along it and drives (`super::wheeled`), and (M5-V3) a
+//! the tick takes it as it is, a DragMovement unit thrusts towards it (`super::drag`, slice M3-G), a
+//! FixedTurnRadiusMovement unit turns to head along it and drives (`super::wheeled`), and a
 //! SpeedTurnRadiusMovement unit does so by the tread law, at the speed its corner choice gives each turn
 //! (`super::tracked`).
 
@@ -57,7 +57,7 @@ pub(super) fn step_unit(
 
 /// One unit's tick (`docs/movement.md > 6.2`, `> 6.3`). Returns whether its move failed this tick. `terms` are what
 /// only a DragMovement unit's model asks (`super::drag::Terms`): whether the tile under its centre is Rugged terrain
-/// (`systems/units.md > HoverVehicle > RuggedTerrain`), and (M6-GH1) whether its base brakes by drag alone.
+/// (`systems/units.md > HoverVehicle > RuggedTerrain`), and whether its base brakes by drag alone.
 ///
 /// A unit with momentum that didn't steer in this tick (no goal, no path yet, its move ended before it stepped)
 /// brakes off the momentum it still has ([`Model::coast`]); every other unit then stands.
@@ -114,11 +114,11 @@ pub(super) fn step_unit_on(
 ///   per tick, so its turn always completes. The facing follows the path, not a sidestep. The angle turned goes to
 ///   `turned`: the aim in phase 5e has only the rest of the tick's TurnRate ([`super::Turns`]). A DragMovement
 ///   unit (`systems/combat.md > LocomotionOrientationConstraints[DragMovement]`) turns as it moves and never stands to
-///   turn. (M5-V1) A Silhouette that turns with the facing turns only as far as it stays free (`World::turn`), and
+///   turn. A Silhouette that turns with the facing turns only as far as it stays free (`World::turn`), and
 ///   then moves in its turned shape; a turn cut short is a blocked move, and the unit creeps on ([`creep_on`]).
-///   (M5-V2) A FixedTurnRadiusMovement unit turns by its speed as it drives (`super::wheeled`), and steers straight
+///   A FixedTurnRadiusMovement unit turns by its speed as it drives (`super::wheeled`), and steers straight
 ///   on while its waypoint lies inside its turning circle: the forward loop (`Wheeled::steer`, design change 0353).
-///   (M5-V3) A SpeedTurnRadiusMovement unit turns by the tread law as it drives (`super::tracked`), slowing for each
+///   A SpeedTurnRadiusMovement unit turns by the tread law as it drives (`super::tracked`), slowing for each
 ///   turn to the speed of its corner choice, and for the turn at its steering waypoint in time (`Tracked::ahead`). A
 ///   unit that spins in place stands to turn, as a TurnRate unit does, and the stuck rules see it as they see a
 ///   blocked unit.
@@ -178,9 +178,9 @@ fn follow(
     while usize::from(mover.next) < last_index && pos.distance(mover.path[usize::from(mover.next)]) <= step {
         mover.next += 1;
     }
-    // (M5-V2) A wheeled unit passes a waypoint on its way, not its goal, that lies inside its turning circle: no turn
+    // A wheeled unit passes a waypoint on its way, not its goal, that lies inside its turning circle: no turn
     // reaches it from where the unit is, and its path goes on from there (`Wheeled::inside`). Only its goal is
-    // reached by a forward loop (design change 0353).
+    // reached by a forward loop.
     if let Some(Model::Wheeled(wheeled)) = model {
         while usize::from(mover.next) < last_index
             && wheeled.inside(*facing, mover.path[usize::from(mover.next)] - *pos)
@@ -188,7 +188,7 @@ fn follow(
             mover.next += 1;
         }
     }
-    // (M3-G2) Past the last waypoint of a detour round standing units: the rest is the path as it was planned.
+    // Past the last waypoint of a detour round standing units: the rest is the path as it was planned.
     if mover.detour_end <= mover.next {
         mover.detour_end = 0;
     }
@@ -199,7 +199,7 @@ fn follow(
     };
     let to = target - *pos;
     let dist = to.length();
-    // (M5-V2) The forward loop: a wheeled unit steers straight on while its waypoint lies inside its turning circle.
+    // The forward loop: a wheeled unit steers straight on while its waypoint lies inside its turning circle.
     let aim = to;
     let (to, looping) = match model {
         Some(Model::Wheeled(wheeled)) if dist > 0.0 => wheeled.steer(*facing, to),
@@ -215,7 +215,7 @@ fn follow(
         let from = *facing;
         let turn = math::turn_toward(facing, wanted, turn_rate(movement));
         *turned = turn.angle;
-        // (M5-V1) A Silhouette that turns with the facing turns only as far as it stays free (`World::turn`).
+        // A Silhouette that turns with the facing turns only as far as it stays free (`World::turn`).
         let turn_made = world.turn(*pos, from, *facing);
         if turn_made.cut {
             *facing = turn_made.facing;
@@ -237,7 +237,7 @@ fn follow(
         model.approach(stuck::remaining(*pos, &mover.path, usize::from(mover.next)))
     });
     let arriving = !looping && usize::from(mover.next) == last_index && dist <= reach;
-    // (M5-V3) A tracked unit slows in time for the turn at its steering waypoint, onto the path's next leg.
+    // A tracked unit slows in time for the turn at its steering waypoint, onto the path's next leg.
     let ahead = match model {
         Some(Model::Tracked(tracked)) if usize::from(mover.next) < last_index => {
             let beyond = mover.path[usize::from(mover.next) + 1];
@@ -245,13 +245,13 @@ fn follow(
         }
         _ => f32::INFINITY,
     };
-    // (M5-V3) It spins in place this tick: it stands to turn.
+    // It spins in place this tick: it stands to turn.
     let mut spinning = false;
     let d = if dist > reach { to * (reach / dist) } else { to };
     touched.clear();
     // (G) First a step towards a lane clear of the units it has to pass, if there are some ahead; else the rules
     // after the sweep (`docs/movement.md > 6.3`). The idle units it is about to walk into are asked to part.
-    // (0323) A unit taking a contact step takes its next part, and nothing else, until the step is made.
+    // A unit taking a contact step takes its next part, and nothing else, until the step is made.
     let stepping = world.step_aside(*pos, d, reach, mover, touched);
     let (shift, lane) = if arriving || stepping.is_some() {
         (None, None)
@@ -282,7 +282,7 @@ fn follow(
     if !blocked_by_goal {
         yielding::ask(world, from, d, &moved, shift.is_some(), mover, requests);
     }
-    // (M3-G) A unit with momentum thrusts towards that step and goes where its velocity takes it.
+    // A unit with momentum thrusts towards that step and goes where its velocity takes it.
     let moved = match model {
         Some(Model::Drag(drag)) => {
             *steered = true;
@@ -291,12 +291,12 @@ fn follow(
             turning = turn.1 != 0.0;
             turn.0
         }
-        // (M5-V2) A wheeled unit heads along that step and drives at its speed.
+        // A wheeled unit heads along that step and drives at its speed.
         Some(Model::Wheeled(wheeled)) => {
             *steered = true;
             let lands = arriving && moved.pos == target;
             // A loop the way ahead blocks can't be driven: the unit turns towards its waypoint as it presses on, its
-            // turns' blocked parts dropped (design change 0035), rather than into what blocks it.
+            // turns' blocked parts dropped, rather than into what blocks it.
             let asked = if looping { aim * (d.length() / dist) } else { d };
             let driven = wheeled.drive(from, facing, asked, moved, lands, mover, world, touched);
             *turned = driven.turned;
@@ -312,7 +312,7 @@ fn follow(
             }
             driven.moved
         }
-        // (M5-V3) A tracked unit takes a contact step as it is, sideways, its facing kept and no speed carried; else it
+        // A tracked unit takes a contact step as it is, sideways, its facing kept and no speed carried; else it
         // heads along that step by the tread law, at the speed of the corner choice.
         Some(Model::Tracked(_)) if mover.step_aside.is_some() => {
             *steered = true;
@@ -347,7 +347,7 @@ fn follow(
         return stuck::after_move(*pos, mover, step, &moved, world, chased, engaged, tick);
     }
     *pos = moved.pos;
-    // (0323) The contact step is made once the unit is on its end, or past it.
+    // The contact step is made once the unit is on its end, or past it.
     if let Some(aside) = mover.step_aside
         && aside.is_done(from, *pos)
     {
@@ -377,7 +377,7 @@ fn follow(
     } else {
         Orientation::Maintaining
     };
-    // (M3-G) A unit with momentum takes a dozen ticks over a step aside that the others make in a few: while
+    // A unit with momentum takes a dozen ticks over a step aside that the others make in a few: while
     // it moves, it is getting round its blocker, not standing behind it.
     let getting_round = model.is_some() && moved.aside && moved.pos != from;
     mover.blocked_ticks = if moved.forward || getting_round {
@@ -388,7 +388,7 @@ fn follow(
     stuck::after_move(*pos, mover, step, &moved, world, chased, engaged, tick)
 }
 
-/// (M5-V1) `systems/units.md > UnitCollision > Collision Response (Un-sticking)` (design change 0035): the unit at
+/// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: the unit at
 /// `pos`, its steering target `to` away, turned towards it, and its Silhouette, which turns with its facing, met an
 /// obstacle on the way (`World::turn`, plan decision T78). A turn cut short is a blocked move: "the blocked portion of
 /// the movement is dropped (the unit stops at contact instead of overlapping) and its velocity is set to 0". The unit

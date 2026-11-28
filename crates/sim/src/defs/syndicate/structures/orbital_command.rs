@@ -24,7 +24,7 @@ pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
     armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation` (design change 0005): "Syndicate underground expansions (inside a Tunnel Area) may be
+    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
     // placed on sloped tiles".
     needs_flat_ground: false,
     structure: Some(StructureDef {
@@ -47,7 +47,7 @@ pub(crate) const ORBITAL_COMMAND_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 3,     // Tier Requirement - 3
     cost: 250,   // Cost 250 Space Crystals
     frames: 640, // Build Time 640 frames (40 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254): "the ConstructionHP
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
     // Rule applies to every expansion (starts at 10%, grows with progress)".
     start_hp: 0.1,
 };
@@ -57,7 +57,7 @@ mod tests {
     use super::*;
     use crate::defs::syndicate::tests::assert_expansion;
 
-    /// The stat block (design change 0367): an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind an
+    /// The stat block: an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind an
     /// Aerospace Assembly, with no commands; a Tier 3 Tunnel's for 250 Space Crystals in 640 frames.
     #[test]
     fn the_orbital_command_follows_the_design() {

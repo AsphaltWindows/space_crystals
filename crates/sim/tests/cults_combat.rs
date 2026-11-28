@@ -251,7 +251,7 @@ fn reach(t: &TestSim, id: ObjectId, at: Vec2) -> f32 {
     at.distance(t.sim().object(id).expect("alive").pos) - HALF
 }
 
-/// Slice M5-O3: `systems/controls/command_behaviors.md > AttackingLocation` is "Same as AttackingObject", MinRange
+/// `systems/controls/command_behaviors.md > AttackingLocation` is "Same as AttackingObject", MinRange
 /// included (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`, an Attack's own code).
 /// The Gunner ordered to attack the ground 40 su off its edge walks straight away from the point, never firing while it
 /// does, its order running all the while; then it fires at the point from MinRange + 1 grid unit, 3 grid units off
@@ -294,7 +294,7 @@ fn a_gunner_backs_off_from_a_location_inside_its_min_range_then_fires() {
     assert_eq!(current(&t, gunner), Some(OrderKind::AttackGround(at)));
 }
 
-/// Slice M5-O3, `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange` for a location: "A
+/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange` for a location: "A
 /// unit that can't back off (cornered, or blocked behind): it gives up the order with the same "Target too close"
 /// feedback". The Gunner stands with its back to the map's west edge, and is ordered to attack the ground 8 su off its
 /// edge. It backs off as far as the edge lets it, and gives the order up there with a `SimEvent::LocationTooClose`, its

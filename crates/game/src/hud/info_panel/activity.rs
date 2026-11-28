@@ -7,23 +7,23 @@
 //! **The extension point** for the structures' activities: [`lines`] gives the area's lines, one capability of the
 //! structure after another, in this order, and the panel shows them as they come:
 //! - transformation (`Object::transform`, slice M3-E, [`transformation`]): the building being warped in and its
-//!   progress, the one thing a transforming structure does (design change 0116);
+//!   progress, the one thing a transforming structure does;
 //! - construction (the constructor capability of slice M2-D1, [`construction`]): the building under construction
 //!   and its progress, or the building ready to place;
 //! - recruitment (a Recruitment Hall's, slice M5-C, [`recruitment`]): its Effectiveness, by the tiles it claims, and
 //!   its LocalUnitControlUsage over its LocalUnitControlCapacity;
 //! - holding (a building that holds units, slice M5-F2, [`holding`]): how many are inside of its capacity, and a pool
 //!   building's free ones of each kind, another's occupants by kind (the Garrison's, slice M5-N2), a Temple's staff and
-//!   their kinds (slice M5-N3);
+//!   their kinds;
 //! - production (the production capability of slice M2-D2, [`production`]): the unit in production and its
-//!   progress, the wait for room under the army cap (design change 0143), the queue length (not a Hall's, which has
+//!   progress, the wait for room under the army cap, the queue length (not a Hall's, which has
 //!   no queue to fill; a pool building's entries by name, of its capacity; a Temple's research, of its research
 //!   queue), and the rally point;
 //! - a Tunnel's operation (slice M4-F, [`operation`]): the expansion it builds and its progress, or the tier it
-//!   upgrades to and its progress (slice M4-G).
+//!   upgrades to and its progress.
 //!
 //! Lines read only the sim, the structure and what the player knows of the objects it names (its sight), so a test
-//! can check them without the UI. Their wording is a placeholder until the panel's layout exists (Q0001).
+//! can check them without the UI. Their wording is a placeholder until the panel's layout exists.
 
 use sc_sim::construction::recipe;
 use sc_sim::tunnel::Operation;
@@ -48,7 +48,7 @@ pub fn lines(sim: &Sim, sight: &Sight, structure: &Object) -> Vec<String> {
 /// A transforming structure's line (`Object::transform`): the building it becomes and its progress, "frames elapsed /
 /// WarpInTime" (`factions/colonists/economy.md > Warp In > HP/Shields Interpolation`), in whole percent rounded down,
 /// 100% only once complete. "Warping in" from a structure, a Beacon; "Deploying" from a unit, a Drone becoming a
-/// Beacon (slice M3-F). Nothing for a structure that isn't transforming.
+/// Beacon. Nothing for a structure that isn't transforming.
 pub fn transformation(structure: &Object) -> Vec<String> {
     let Some(t) = &structure.transform else {
         return Vec::new();
@@ -83,7 +83,7 @@ pub fn construction(structure: &Object) -> Vec<String> {
 
 /// A Recruitment Hall's lines (`factions/cults/structures/recruitment_hall.md > RecruitmentHallInstanceState`, slice
 /// M5-C; `Sim::hall_state`): its Effectiveness in whole percent rounded down, with the Recruitable tiles it claims of
-/// its area's, and its Unit Control, LocalUnitControlUsage, its Recruit in production included (design change 0342),
+/// its area's, and its Unit Control, LocalUnitControlUsage, its Recruit in production included,
 /// over LocalUnitControlCapacity rounded down (design change 0341: "Capacity is rounded down everywhere"). A Hall under
 /// construction claims nothing (design change 0341: "A Hall under construction does nothing until it is complete").
 /// Nothing for another structure. Its ProductionProgress is [`production`]'s line.
@@ -108,13 +108,13 @@ pub fn recruitment(sim: &Sim, structure: &Object) -> Vec<String> {
 /// free ones of each kind (design change 0337: "the count inside (unreserved)", `Sim::pool_counts`; slice M5-F2), every
 /// kind's; one that takes in several types, the Altar, its free ones of each type, every type's, as its type tiles count
 /// them (slice M5-N1b, `Sim::pool_counts_of`: **Placeholder**, `factions/cults/augmentation.md > Altar >
-/// AltarInstanceState` lists its StoredUnits, not how they show). (M5-N2) Another's occupants, the Garrison's (plan
+/// AltarInstanceState` lists its StoredUnits, not how they show). Another's occupants, the Garrison's (plan
 /// §N2: "the occupants in the InfoPanel"), each kind it takes
 /// in that is inside, in the order it lists them (`sc_sim::defs::HoldsDef::accepts`), with how many: **Placeholder
-/// (not in the design: the Garrison has no InstanceState)**. (M5-N3) A tech building's staff (`holding::staffed`, the
+/// (not in the design: the Garrison has no InstanceState)**. A tech building's staff (`holding::staffed`, the
 /// Temple's: "speed scales with the number of Recruits inside"), those inside that aren't on their way out
 /// (`Sim::staff`), of its capacity, in place of everyone inside, and of each kind, as its A/S/D/F count them:
-/// **Placeholder (not in the design: the Temple has no InstanceState)**. (M5-N5) A Shrine's, which casts, are its
+/// **Placeholder (not in the design: the Temple has no InstanceState)**. A Shrine's, which casts, are its
 /// participants (`factions/cults/structures/shrine.md > ShrineInstanceState`: "ParticipatingRecruits: list of Recruit
 /// references (max 8, placeholder)"), counted alike. Nothing for a structure that holds none.
 pub fn holding(sim: &Sim, structure: &Object) -> Vec<String> {
@@ -158,19 +158,19 @@ pub fn holding(sim: &Sim, structure: &Object) -> Vec<String> {
 
 /// A producer's lines (`factions/gdo/structures/barracks.md > BarracksInstanceState`): while it has a BuildQueue,
 /// the unit in production (CurrentBuild) with its progress, and how many units are queued, that one included, of
-/// the most a queue holds (design change 0081); then its RallyPoint, while it has one. A unit that is finished but
-/// held inside because the exit doorway is occupied shows at 100% (design change 0085). A unit at the front that
+/// the most a queue holds; then its RallyPoint, while it has one. A unit that is finished but
+/// held inside because the exit doorway is occupied shows at 100%. A unit at the front that
 /// waits at 0% for room under its owner's army cap (design change 0143: "the building waits with the unit at the
 /// front (0% progress)") has a line saying so under its own, "Waiting for Unit Control" or "Waiting for Beacon
 /// Capacity": placeholder, with the feedback band's message as the wait begins
 /// (`crate::command_ui::feedback::army_cap_text`), for the notification 0143 leaves to be designed. Nothing for an
 /// idle producer without a rally point, nor for a structure that doesn't produce. A Recruitment Hall's Recruit is
-/// "Recruiting", and the Hall shows no queue: it makes one Recruit at a time, by itself (slice M5-C). A pool building's
+/// "Recruiting", and the Hall shows no queue: it makes one Recruit at a time, by itself. A pool building's
 /// TrainingQueue (`factions/cults/structures/armory.md > ArmoryInstanceState`) shows its entries by name, a Release as
 /// "Release", and the units they reserve of its capacity, which bounds them (design change 0347 point 5; Q0104: the
 /// capacity counts the reserved units, so the Chop Shop's two Seekers are "4 / 10", slice M5-N6); a Release under way
-/// is "Releasing" its unit
-/// (slice M5-F2). An Altar's AugmentationQueue (`factions/cults/augmentation.md > Altar > AltarInstanceState`) shows its
+/// is "Releasing" its unit.
+/// An Altar's AugmentationQueue (`factions/cults/augmentation.md > Altar > AltarInstanceState`) shows its
 /// orders by name, "Enhanced Constitution", "Improved Metabolism" and "Both", and the one under way is "Augmenting" its
 /// unit, with the order: "Augmenting Militant (Enhanced Constitution): 45%" (slice M5-N1b; placeholder wording). A
 /// Temple's research queue (slice M5-N3; `core/tech_and_research.md > Research > Shared Rules` 3) shows its
@@ -255,8 +255,8 @@ pub fn operation(sim: &Sim, structure: &Object) -> Vec<String> {
 /// an enemy's (the colours of its indicator: `crate::command_ui::indicators::rally`), as the player whose `sight`
 /// this is knows the object (`Sight::target_view`): the object while the player sees it; out of sight, the record it
 /// remembers (a structure or a resource, design change 0139: "any rally marker treat[s] the remembered object as
-/// present until the player sees otherwise"), whatever became of the object (slice M3-K2a). An enemy unit's rally
-/// point turns to the ground when the unit leaves its owner's sight (design change 0088).
+/// present until the player sees otherwise"), whatever became of the object. An enemy unit's rally
+/// point turns to the ground when the unit leaves its owner's sight.
 fn rally_line(sim: &Sim, sight: &Sight, owner: Option<PlayerId>, rally: Rally) -> String {
     let target = match rally {
         Rally::Point(_) => None,

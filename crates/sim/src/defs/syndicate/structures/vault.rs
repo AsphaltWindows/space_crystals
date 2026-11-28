@@ -26,7 +26,7 @@ pub(crate) const VAULT: ObjectDef = ObjectDef {
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
     armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation` (design change 0005): "Syndicate underground expansions (inside a Tunnel Area) may be
+    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
     // placed on sloped tiles".
     needs_flat_ground: false,
     structure: Some(StructureDef {
@@ -49,12 +49,12 @@ pub(crate) const VAULT_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,     // Tier Requirement - 1
     cost: 150,   // Cost 150 Space Crystals
     frames: 400, // Build Time 400 frames (25 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254): "the ConstructionHP
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
     // Rule applies to every expansion (starts at 10%, grows with progress)".
     start_hp: 0.1,
 };
 
-/// (M6-SB) Its service of the Tunnel Network (`StructureDef::vault`, plan decision T98, `network::services`):
+/// Its service of the Tunnel Network (`StructureDef::vault`, plan decision T98, `network::services`):
 /// `> Placeholder stats`, "**Throughput**: each Vault re-arms or recharges **2 units at a time**; others wait their
 /// turn (network-wide, first come first served)".
 pub(crate) const VAULT_SERVICE: VaultDef = VaultDef { slots: 2 };
@@ -64,8 +64,8 @@ mod tests {
     use super::*;
     use crate::defs::syndicate::tests::assert_expansion;
 
-    /// The stat block (design change 0367): an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind a
-    /// Hideout; a Tier 1 Tunnel's for 150 Space Crystals in 400 frames (slice M6-SB); serving 2 units at a time, the
+    /// The stat block: an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind a
+    /// Hideout; a Tier 1 Tunnel's for 150 Space Crystals in 400 frames; serving 2 units at a time, the
     /// one type with a Vault's service.
     #[test]
     fn the_vault_follows_the_design() {

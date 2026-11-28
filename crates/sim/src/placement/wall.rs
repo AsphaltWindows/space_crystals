@@ -1,4 +1,4 @@
-//! The wall round a footprint (design change 0339, slice M5-E): where a unit that works at a footprint from outside
+//! The wall round a footprint: where a unit that works at a footprint from outside
 //! stands, and the way it walks there round the footprint — `factions/cults/economy.md > Cults Building Mechanics >
 //! Group construction rules`: "each Recruit walks to the **part of the footprint closest to it**; if that part is
 //! taken (blocked), it **wall-hugs** along the footprint until it reaches a part where it can work, and builds from

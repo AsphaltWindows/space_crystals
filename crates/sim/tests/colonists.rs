@@ -68,9 +68,9 @@ fn seen(t: &TestSim, player: PlayerId) -> Vec<TilePos> {
 /// clockwise: its owner, its MaxHP, a structure's footprint at its centre and its sides, and the capabilities its
 /// kind has. A unit takes orders and moves; a Legionnaire has its weapon, the Drone none; a portal produces. Every
 /// structure blocks its tiles on every ground grid. There is one: the Drone, a HoverVehicle, crosses Rugged terrain
-/// (design change 0039) and so shares `(GroundRugged, 1)` with the infantry, as in M2 (slice M3-G; on the stand-in
-/// it had a grid of its own, `(Ground, 1)`, which doubled every set of grids); the Cults' wheeled and tracked vehicles
-/// (slice M5-G2), which don't cross it (`systems/units.md > WheeledVehicle`, `systems/units.md > TrackedVehicle`), walk
+/// and so shares `(GroundRugged, 1)` with the infantry, as in M2 (slice M3-G; on the stand-in
+/// it had a grid of its own, `(Ground, 1)`, which doubled every set of grids); the Cults' wheeled and tracked vehicles,
+/// which don't cross it (`systems/units.md > WheeledVehicle`, `systems/units.md > TrackedVehicle`), walk
 /// on `(Ground, 1)`, which a game builds only once one of them is in it (slice M5-Z2, `paths.rs`).
 #[test]
 fn each_kind_spawns_for_two_owners() {
@@ -175,7 +175,7 @@ fn each_kind_sees_with_its_sight_range() {
 }
 
 /// `factions/colonists/units/sabre_legionnaire.md`: a melee attack (`systems/combat.md > FullyConnected > Melee`),
-/// at contact: the reach of 8 space units of the placeholder (design change 0149). Ordered to attack a Peacekeeper
+/// at contact: the reach of 8 space units of the placeholder. Ordered to attack a Peacekeeper
 /// 200 su away, a Sabre Legionnaire closes in and strikes only once the gap between their edges is at most 8 su;
 /// four hits of 14 (Damage 15 less the Peacekeeper's PointArmor 1) destroy its 50 HP. The Peacekeeper doesn't shoot
 /// back: auto-targeting is off.
@@ -298,7 +298,7 @@ fn a_rifle_legionnaire_fires_at_four_grid_units_with_the_elevation_modifier() {
 /// `factions/colonists/units/drone.md`: it moves by DragMovement (slice M3-G; `tests/movement_drag/` has the
 /// model's own tests). From rest it gains 1.2 space units/frame in its first frame and approaches the equilibrium
 /// `(ForwardAcceleration + OmniDirectionalAcceleration) / DragRatio` = (0.9 + 0.3) / 0.15 = 8 space units/frame
-/// (design change 0205) without ever passing it; a Peacekeeper moves 4 from its first frame.
+/// without ever passing it; a Peacekeeper moves 4 from its first frame.
 #[test]
 fn a_drone_accelerates_to_eight_space_units_a_frame() {
     let mut t = ScenarioBuilder::new(&flat(24, 5))

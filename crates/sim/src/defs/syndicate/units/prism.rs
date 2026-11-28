@@ -111,8 +111,8 @@ mod tests {
     use crate::defs::Domain;
 
     /// A 40×40 HoverCraft, in the air, MaxHP 100, no armour, SightRange 6, Groupable (not listed: a unit used all
-    /// together), TunnelSpaceCost 2; DragMovement to a top speed of 1 su a frame, turning 4° a frame (Q0154); no turret
-    /// and no attack of its own; its SeparationRadius a placeholder of 48 su, more than its Silhouette (Q0181). A
+    /// together), TunnelSpaceCost 2; DragMovement to a top speed of 1 su a frame, turning 4° a frame; no turret
+    /// and no attack of its own; its SeparationRadius a placeholder of 48 su, more than its Silhouette. A
     /// satellite that never goes back into the network; its launch 32 frames and its unfold 32 more; three thrusts of 3
     /// grid units over 16 frames each.
     #[test]

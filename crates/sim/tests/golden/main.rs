@@ -2,7 +2,7 @@
 //! games, defined below and in
 //! `colonists.rs`, `syndicate.rs`, `cults.rs` and the others and recorded as replays in `tests/golden/`, each with the
 //! state hash at tick 0, every 32 ticks and at its end (`harness.rs`). A run must give the blessed hashes: a change
-//! that alters how any of these games plays out fails here, at the first checkpoint that differs. (M5-M1) Each game is
+//! that alters how any of these games plays out fails here, at the first checkpoint that differs. Each game is
 //! checked by the invariants after every step, as a `TestSim` game is (`sc_sim::testing::invariants`). The replays
 //! play in the client too (`cargo run -- --replay crates/sim/tests/golden/<name>.json`).
 //!
@@ -152,7 +152,7 @@ fn units_of(sim: &Sim, player: PlayerId) -> Vec<&sc_sim::Object> {
 /// Player 1 raises the Riot Shields of three Peacekeepers (ids 1–3, `Command::Ability`) and walks them, at half
 /// speed, up to a Guard (player 2, id 4), which shoots at them: behind their shields they don't shoot back. On the
 /// way #3 lowers its shield and raises it again before it is down. At tick [`SHIELDS_DOWN`] all three lower their
-/// shields, and then they kill the Guard; with its laser rifle (design change 0186) it takes #2 with it.
+/// shields, and then they kill the Guard; with its laser rifle it takes #2 with it.
 fn riot_shield() -> Game {
     let mut builder = ScenarioBuilder::new(&open(16, 10));
     for y in [4, 5, 6] {

@@ -1,4 +1,4 @@
-//! (M6-GD) The drone invariant D1 (`crate::stock`, `crate::tether`), as the tick leaves the state:
+//! The drone invariant D1 (`crate::stock`, `crate::tether`), as the tick leaves the state:
 //! - **A stock**: an object has one exactly when its type has one (`UnitDef::stock`), a held unit as one on the map; it
 //!   holds at most its max, and buys only while it holds fewer, its purchase's frames not all done (a done one has
 //!   added its item).

@@ -1,4 +1,4 @@
-//! Scripted Syndicate lines (slice M4-L): a sibling of `testing::build_order` and `testing::colonists` that plays a
+//! Scripted Syndicate lines: a sibling of `testing::build_order` and `testing::colonists` that plays a
 //! Syndicate player through the gate (Train, Eject, Gather, Gather Supplies, Build Tunnel, Expand) with books for both
 //! of its banks, and the reference layouts that the Syndicate's economy targets are measured on
 //! (`factions/syndicate/units/agent.md > Gathering > Space Crystals > Syndicate economy check`, design changes 0259
@@ -283,7 +283,7 @@ impl Syndicate {
                         self.agents.push(unit);
                     }
                 }
-                // A Tunnel's builder, the only structure an Agent builds (design change 0359): the gate refuses an
+                // A Tunnel's builder, the only structure an Agent builds: the gate refuses an
                 // Eject by anything but a Tunnel (`Reject::NotATunnel`).
                 SimEvent::SiteCompleted { site, worker }
                     if self.after_build.is_some()

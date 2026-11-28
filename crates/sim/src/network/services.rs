@@ -1,7 +1,7 @@
-//! (M6-SN) The Tunnel Network's services (plan decision T98): what a Syndicate player's structures do for the units
+//! The Tunnel Network's services (plan decision T98): what a Syndicate player's structures do for the units
 //! inside their network. The Null Chamber's (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`,
 //! `factions/syndicate/structures/null_chamber.md > Placeholder stats`; its numbers are its def's,
-//! `StructureDef::chamber`), and (M6-SB) the Vault's (`factions/syndicate/structures/vault.md`; `StructureDef::vault`).
+//! `StructureDef::chamber`), and the Vault's (`factions/syndicate/structures/vault.md`; `StructureDef::vault`).
 //!
 //! - **The turns** ([`step`], in the network's step of the economy phase, before the eject queues): "each Null Chamber
 //!   buffs **4 units at a time**, each buff taking **2 s** inside before the unit can leave buffed". While a player
@@ -19,7 +19,7 @@
 //!   [`Service`], so that a unit's turn at one never waits for its turn at another. The EjectMenu still takes the unit
 //!   inside longest, done or not ("the EjectMenu keeps taking the unit **inside the network longest**"). The Vault's
 //!   queue is a pass of its own ([`vaults`]), before the chamber's.
-//! - (M6-SB) **The Vault** ([`vaults`]): "a Vault re-arms and recharges units **anywhere in the Tunnel Network**";
+//! - **The Vault** ([`vaults`]): "a Vault re-arms and recharges units **anywhere in the Tunnel Network**";
 //!   "each Vault re-arms or recharges **2 units at a time**; others wait their turn (network-wide, first come first
 //!   served) ... Shadebringer tanks refill at 5 per second each" (`factions/syndicate/structures/vault.md > Placeholder
 //!   stats`). While a player owns a Vault in operation, the units in their network with a tank that isn't full
@@ -29,10 +29,10 @@
 //!   turn done once they are full, and over when it leaves, however full (design change 0424: "half-filled if ejected
 //!   early"). Nothing drains a held unit's tank (its toggles went off as it came in), so the units waiting keep their
 //!   order, the first come first served. **Placeholder (not in the design: how a turn shares a slot)**: a slot serves
-//!   a whole unit, both its tanks at once. (Slice M6-SA) A Specter's re-arming joins the queue.
+//!   a whole unit, both its tanks at once. A Specter's re-arming joins the queue.
 //! - **The buff** ([`leaves_buffed`], [`buff`]): "While the player owns at least one Null Chamber anywhere in the
 //!   Tunnel Network, every **manned** Syndicate unit that exits the Tunnel Network through any Tunnel receives a
-//!   temporary buff": a unit whose turn is done, out of Side A's exit path or (M6-SD) a Tier 3 Tunnel's air exit
+//!   temporary buff": a unit whose turn is done, out of Side A's exit path or a Tier 3 Tunnel's air exit
 //!   door (`Sim::leave_network`), holds `BuffKind::NullChamber` for its duration from the tick it comes out, whatever
 //!   became of its owner's chambers since its turn was done (design change 0463, answering Q0187: "**A finished turn
 //!   always buffs**"; the turn, not the chamber, is what the player owning one gave it), one it held already
@@ -50,7 +50,7 @@
 //!   (idle auto-targeting, AttackMove, Patrol) keep the **unbuffed** SightRange, so a buff never changes how the unit
 //!   behaves").
 //!   **Detection**, the design's first effect, isn't built ("stealth/detection mechanic not yet designed"): detection
-//!   comes after the factions' rosters (design change 0267).
+//!   comes after the factions' rosters.
 
 use std::collections::BTreeMap;
 
@@ -69,7 +69,7 @@ use crate::progress::Progress;
 use crate::units::{Tick, seconds};
 
 /// A held unit's turns at its network's services (`Held::service`, module docs): one for each service, each in a
-/// queue of its own (design change 0424), so that one unit is served by several at once.
+/// queue of its own, so that one unit is served by several at once.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Service {
     /// Its Null Chamber turn: the ticks of it done, of the turn's ([`ChamberDef::turn`]), from the tick it began.
@@ -154,7 +154,7 @@ fn slots<'a>(objects: impl IntoIterator<Item = &'a Object>) -> Vec<(PlayerId, u3
 }
 
 /// Whether `held` waits for its Null Chamber turn, or takes it (module docs): a manned unit in its owner's network
-/// whose turn isn't done; (M6-ST1) not one aboard a carrier, which is in no network (`crate::carry`, design change
+/// whose turn isn't done; not one aboard a carrier, which is in no network (`crate::carry`, design change
 /// 0432: "no Null Chamber turn").
 fn waits(held: &Held) -> bool {
     let inside = match held.place {
@@ -164,11 +164,11 @@ fn waits(held: &Held) -> bool {
     inside && !held.service.charged() && manned(held.object.kind)
 }
 
-/// The services' tick (module docs), in the network's step of the economy phase before the eject queues: (M6-SB) the
+/// The services' tick (module docs), in the network's step of the economy phase before the eject queues: the
 /// Vaults' queue ([`vaults`]); then, of each player's units in their network that wait for their Null Chamber turn,
 /// the first come, as many as the slots of the player's chambers in operation among `objects`, take a tick of it.
 pub(crate) fn step(objects: &BTreeMap<ObjectId, Object>, held: &mut BTreeMap<ObjectId, Held>) {
-    // (M6-SB) A queue of its own (design change 0424), which the chamber's leaves be.
+    // A queue of its own, which the chamber's leaves be.
     vaults(objects, held);
     // The cheap checks first, so that a network without a chamber costs no list: a unit waiting, then a chamber.
     if !held.values().any(waits) {
@@ -202,12 +202,12 @@ pub(crate) fn step(objects: &BTreeMap<ObjectId, Object>, held: &mut BTreeMap<Obj
     }
 }
 
-/// (M6-SB) The Vault's service of a structure of `kind` (`StructureDef::vault`), if it gives one.
+/// The Vault's service of a structure of `kind` (`StructureDef::vault`), if it gives one.
 fn vault_of(kind: ObjectKind) -> Option<&'static VaultDef> {
     kind.def().structure.as_ref()?.vault.as_ref()
 }
 
-/// (M6-SB) The slots of the Vaults in operation among `objects`, by owner ("each Vault re-arms or recharges **2 units
+/// The slots of the Vaults in operation among `objects`, by owner ("each Vault re-arms or recharges **2 units
 /// at a time**", [`VaultDef::slots`]): together, for the network, as the chambers' ([`slots`]).
 fn vault_slots<'a>(objects: impl IntoIterator<Item = &'a Object>) -> Vec<(PlayerId, u32)> {
     let mut slots: Vec<(PlayerId, u32)> = Vec::new();
@@ -230,8 +230,8 @@ fn vault_slots<'a>(objects: impl IntoIterator<Item = &'a Object>) -> Vec<(Player
     slots
 }
 
-/// (M6-SB) Whether `held` waits for its Vault turn, or takes it (module docs): a unit in its owner's network with a
-/// tank that isn't full; (M6-ST1) not one aboard a carrier, which is in no network (`crate::carry`).
+/// Whether `held` waits for its Vault turn, or takes it (module docs): a unit in its owner's network with a
+/// tank that isn't full; not one aboard a carrier, which is in no network (`crate::carry`).
 fn waits_for_vault(held: &Held) -> bool {
     let inside = match held.place {
         Place::Network => true,
@@ -240,7 +240,7 @@ fn waits_for_vault(held: &Held) -> bool {
     inside && held.object.tanks.is_some_and(|tanks| tanks.any_used())
 }
 
-/// (M6-SB) The Vaults' tick (module docs): of each player's units in their network that wait for their Vault turn, the
+/// The Vaults' tick (module docs): of each player's units in their network that wait for their Vault turn, the
 /// first come, as many as the slots of the player's Vaults in operation among `objects`, have their tanks refilled a
 /// tick's worth (`patches::refill_tanks`).
 fn vaults(objects: &BTreeMap<ObjectId, Object>, held: &mut BTreeMap<ObjectId, Held>) {

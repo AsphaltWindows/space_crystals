@@ -4,7 +4,7 @@
 
 use super::*;
 
-/// The plan's acceptance (slice M5-N1b): "An augmented Recruit trained at the Armory keeps its augmentation." A
+/// The plan's acceptance: "An augmented Recruit trained at the Armory keeps its augmentation." A
 /// Recruit receives Enhanced Constitution at the Altar, comes out, walks into player 1's Armory and is trained there
 /// from the Constitution Recruits (KindMenu\[Constitution\]'s Q): the Militant has Enhanced Constitution, at the
 /// Militant's 60 MaxHP and full, as a Militant augmented at the Altar would be (`tests/altar/orders.rs`).

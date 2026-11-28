@@ -1,6 +1,6 @@
 //! The remembered SupplyDeliveryStation (`core/vision.md > Explored Selectability`): only a GDO player may select it,
 //! its frame draws over it, and its InfoPanel shows it as last seen but with the station's real delivery timer
-//! (design change 0057).
+//! .
 
 use sc_sim::{ResourceState, TICKS_PER_SECOND};
 use space_crystals::hud::info_panel::{InfoText, NO_DELIVERY};

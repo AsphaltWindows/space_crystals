@@ -5,7 +5,7 @@
 //! (`orders_kept`, design changes 0150 and 0151). Shield down and shield up are two unit types, Peacekeeper and
 //! Peacekeeper (Shielded), and the toggle has its window (`toggle`, design changes 0171 to 0174). The gate checks
 //! the command. A game saved mid-toggle, and a replay, play on the same. That an idle unit with its shield up still
-//! yields (design change 0023) is tested with the other yielding rules, in `movement_yield.rs`.
+//! yields is tested with the other yielding rules, in `movement_yield.rs`.
 //!
 //! Every `TestSim` checks the invariants I1–I7 and V1 after each tick.
 
@@ -66,7 +66,7 @@ fn shield(t: &TestSim, id: u32) -> ShieldMode {
     riot_shield::mode(t.sim().object(ObjectId(id)).unwrap()).expect("a Riot Shield")
 }
 
-/// The type of unit `id`: Peacekeeper or Peacekeeper (Shielded) (design change 0173).
+/// The type of unit `id`: Peacekeeper or Peacekeeper (Shielded).
 fn kind(t: &TestSim, id: u32) -> ObjectKind {
     t.sim().object(ObjectId(id)).unwrap().kind
 }
@@ -168,7 +168,7 @@ fn raising_and_lowering_take_the_toggle_time() {
 
 /// `> Riot Shield`: "MaxSpeed is halved (4 → 2 space units/frame)". Raised in the tick its move is ordered, a
 /// Peacekeeper walks 2 su a tick, a Peacekeeper (Shielded) at its own MaxSpeed; lowered in tick 12, a Peacekeeper
-/// again, it walks on at half speed while the shield comes down (design change 0171), and 4 again from tick
+/// again, it walks on at half speed while the shield comes down, and 4 again from tick
 /// 12 + T − 1 on. The shield doesn't touch its order.
 #[test]
 fn a_raised_shield_halves_the_speed() {

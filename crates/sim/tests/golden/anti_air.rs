@@ -2,7 +2,7 @@
 //! `factions/gdo/units/rocketman.md`): a Deployment Center constructs and places an Arsenal, the Barracks trains three
 //! Rocketmen, and they shoot down two Sparrows, spawned directly, first with normal missiles, which the circling
 //! Sparrows dodge (almost always, design change 0445: a burst may graze one), then with Target Locks, one after the
-//! other, whose bursts (M5-S8) land on them.
+//! other, whose bursts land on them.
 
 use std::cell::RefCell;
 
@@ -51,7 +51,7 @@ struct Missiles {
     on_rocketmen: u32,
 }
 
-/// (M5-S8) A missile's burst on a Sparrow's centre, as a locked one lands: its Damage of 40 over its AoERadius of 32 su
+/// A missile's burst on a Sparrow's centre, as a locked one lands: its Damage of 40 over its AoERadius of 32 su
 /// (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`, design change 0445), all of the Sparrow's 40 ×
 /// 40 Silhouette inside the circle (its corners 28.3 su out), no armour: 40 × 1600 / (π × 32²) ≈ 19.9.
 const LOCKED_BURST: f32 = 40.0 * 1600.0 / (std::f32::consts::PI * 32.0 * 32.0);

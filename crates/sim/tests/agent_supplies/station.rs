@@ -3,7 +3,7 @@
 //!   sent from one side spreads round the station (`orders::gather::station::spot`);
 //! - point 2, "A Supply leaves the station when the pick-up ends. A pick-up starts only if a Supply remains that no
 //!   running pick-up has claimed": a station holding 2 keeps them until each pick-up's last frame, an interrupted
-//!   pick-up takes none (design change 0130), and of four Agents only two pick up;
+//!   pick-up takes none, and of four Agents only two pick up;
 //! - point 3, "An empty station: the owner gets a notification, and every Agent picking up there stands next to it
 //!   indefinitely, keeping its job, waiting for the next supply delivery": `SimEvent::SupplyStationEmpty`, once for
 //!   each player whose Agents gather there, and the Agents resume when it refills.

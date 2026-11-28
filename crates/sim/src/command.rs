@@ -57,7 +57,7 @@ pub enum Command {
     /// ObjectInterfaceState`, plan decision T36; `crate::network`). Rejected if it doesn't exist, belongs to someone
     /// else, isn't a Tunnel in operation, or can't carry the command out.
     Tunnel { tunnel: ObjectId, command: TunnelCommand },
-    /// (M5-F1) The player's buildings that hold units among `objects` take `command` (`crate::holding`;
+    /// The player's buildings that hold units among `objects` take `command` (`crate::holding`;
     /// `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "A: Eject All"). Every one of the
     /// selection receives it (`systems/controls/selection.md > SelectionGroup > No smart-casting`). Ids that no
     /// longer exist, repeated ids and the player's objects that hold no units are dropped; the command is rejected if
@@ -66,11 +66,11 @@ pub enum Command {
         objects: Vec<ObjectId>,
         command: HoldCommand,
     },
-    /// (M5-N5) One of the player's `casters` casts the area ability `ability` at `at`, space units (plan decision T76:
+    /// One of the player's `casters` casts the area ability `ability` at `at`, space units (plan decision T76:
     /// a command, not an order, as a structure has no order queue; `factions/cults/structures/shrine.md > Abilities`:
     /// "Both abilities are cast on an area anywhere the player currently has vision, and spend Shrine energy";
     /// `crate::buffs`). The first of them in id order that casts it now does (`Sim::can_cast`): "each press casts from
-    /// one Shrine" (Q0118). Ids that no longer exist and repeated ids are dropped; the command is rejected if none of
+    /// one Shrine". Ids that no longer exist and repeated ids are dropped; the command is rejected if none of
     /// the rest can cast it, one of them belongs to someone else, or the player doesn't see `at` now.
     Cast {
         casters: Vec<ObjectId>,
@@ -95,9 +95,9 @@ pub enum TunnelCommand {
     /// `factions/syndicate/tunnel_menus.md > EjectMenu`: "ejects one unit of that type from this Tunnel's Side A", the
     /// one of `kind` "that has been inside the network longest" among those free to leave (design changes 0245 and
     /// 0251). The click reserves that unit on the Tunnel's eject queue, and it comes out of the exit path once the
-    /// units queued before it are out and the exit spot is clear (0250).
+    /// units queued before it are out and the exit spot is clear.
     Eject { kind: ObjectKind },
-    /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)` (slice M4-F): "Left-click valid location:
+    /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: "Left-click valid location:
     /// places expansion, begins construction": the Tunnel builds an expansion of `kind` with the top-left tile of its
     /// footprint at `origin`, turned by `orientation`, in its Tunnel Area, as its one operation, paid at once (design
     /// change 0254: "Paid when the ghost is placed"; `sim/expansions.rs`).
@@ -106,7 +106,7 @@ pub enum TunnelCommand {
         origin: TilePos,
         orientation: BuildingOrientation,
     },
-    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**Q** Upgrade Tunnel" (slice M4-G),
+    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**Q** Upgrade Tunnel",
     /// "upgrades to next tier (CommandIssuingTransition). Costs Supplies per upgrade cost formula. Unavailable if
     /// already Tier 3 or if currently performing an operation": the Tunnel upgrades to the tier above its own as its
     /// one operation, paid at once (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "**Paid when the
@@ -114,7 +114,7 @@ pub enum TunnelCommand {
     Upgrade,
     /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**X** Cancel (upgrade, construction or the
     /// current operation)" (design change 0254: "The Tunnel's X cancels whatever operation it is running"): an
-    /// expansion under construction is cancelled as by its own Cancel Construction (slice M4-F), an upgrade refunded at
+    /// expansion under construction is cancelled as by its own Cancel Construction, an upgrade refunded at
     /// the current top price (slice M4-G, design changes 0232 and 0284: "Cancel Upgrade refunds the current top
     /// price").
     Cancel,
@@ -129,7 +129,7 @@ pub enum HoldCommand {
     /// comes out through its exit doorway, one at a time (`sim/holding.rs`). "Only available if StoredRecruits is not
     /// empty" (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`).
     EjectAll,
-    /// (M5-N3) A tech building's **A/S/D/F** (`factions/cults/structures/README.md > Choosing Recruits, Release and
+    /// A tech building's **A/S/D/F** (`factions/cults/structures/README.md > Choosing Recruits, Release and
     /// Eject All`: "**Tech buildings** (Temple, Gunworks, Machine Shop, Shrine): DefaultState has **one button per
     /// kind** [...]: pressing one sends **one** Recruit of that kind out of the exit at once (no queue)"): the unit of
     /// this kind that entered first leaves through the exit doorway, as an ejected one does (`sim/holding.rs`). A
@@ -142,7 +142,7 @@ pub enum HoldCommand {
 pub enum Ability {
     /// `factions/gdo/units/peacekeeper.md > Riot Shield`: raise the shield (`raise`) or lower it
     /// (`crate::riot_shield`), which makes the unit a Peacekeeper (Shielded) or a Peacekeeper at once, its shield then
-    /// working toward it (design changes 0173 and 0198). The command says which, rather than "toggle", so that it
+    /// working toward it. The command says which, rather than "toggle", so that it
     /// means the same to every unit of a group and when it arrives twice: the Peacekeeper's panel sends Raise Shield,
     /// the Peacekeeper (Shielded)'s Lower Shield.
     RiotShield { raise: bool },
@@ -156,24 +156,24 @@ pub enum Ability {
     /// form**"). Its orders stay (`factions/colonists/units/weapon_conversion.md > Orders are kept`, design change
     /// 0150).
     Convert,
-    /// (M6-GD) `factions/gdo/units/drone_operator.md > Drone Stock`: "**Build Drone** is one of the Drone Operator's
+    /// `factions/gdo/units/drone_operator.md > Drone Stock`: "**Build Drone** is one of the Drone Operator's
     /// abilities: once its drone has been used, it purchases/builds a replacement" (plan decision T89): each unit buys
     /// one item more for its stock (`crate::stock`), paid at the press, over its type's frames. Its orders stay. Refused
-    /// while its stock is full, while it buys one, and while its drone is out (design change 0421).
+    /// while its stock is full, while it buys one, and while its drone is out.
     Buy,
-    /// (M6-CM) `factions/cults/units/disciple.md > Spells > Mirage`: "An **instant** spell: the Disciple creates **4
+    /// `factions/cults/units/disciple.md > Spells > Mirage`: "An **instant** spell: the Disciple creates **4
     /// illusions** of itself" (`crate::mirage`): each unit pays its cost, ends its Shroud channel ("Casting it cancels
     /// Shroud") and makes its new illusions, its old ones vanishing. Its other orders stay. Refused for a unit that
     /// can't pay ("**50 energy**") and for an illusion ("**No spells**: illusions can't cast").
     Mirage,
-    /// (M6-SB) `factions/syndicate/units/shadebringer.md > Sludge (toggle)`: switch the Sludge on (`on`) or off
+    /// `factions/syndicate/units/shadebringer.md > Sludge (toggle)`: switch the Sludge on (`on`) or off
     /// (`crate::patches`): on, each unit lays its trail of sludge and drains its tank, until it is switched off or its
     /// tank is empty. The command says which, as the Riot Shield's does, so that it means the same to every unit of a
     /// group: the panel sends on unless every unit it goes to has it on already. "Toggles follow the mode-switch rule
     /// (keep orders, not queueable)". Switching on is refused for a unit whose tank is empty ("a toggle can be switched
     /// on with **any charge** left in its tank", design change 0369).
     Sludge { on: bool },
-    /// (M6-SB) `factions/syndicate/units/shadebringer.md > Cover (toggle)`: switch the Cover on or off, by the
+    /// `factions/syndicate/units/shadebringer.md > Cover (toggle)`: switch the Cover on or off, by the
     /// Sludge's rule (`crate::patches`), with its own tank. Slice M6-SC gives the Shadebringer that tank and the smoke
     /// it lays: until then no unit has it, and the gate refuses the press (`Reject::LacksAbility`).
     Cover { on: bool },
@@ -185,7 +185,7 @@ pub enum Ability {
 }
 
 impl Ability {
-    /// (M6-SB) The kind of patch a toggle lays, and whether it switches it on: the Sludge's and the Cover's
+    /// The kind of patch a toggle lays, and whether it switches it on: the Sludge's and the Cover's
     /// (`crate::patches`, one rule for both). `None` for the abilities that aren't a tank's toggle.
     pub fn toggle(self) -> Option<(PatchKind, bool)> {
         match self {
@@ -200,7 +200,7 @@ impl Ability {
         }
     }
 
-    /// (M6-SB) The toggle of the tank that lays `kind`'s patches, switching it on (`on`) or off: [`Ability::Sludge`] or
+    /// The toggle of the tank that lays `kind`'s patches, switching it on (`on`) or off: [`Ability::Sludge`] or
     /// [`Ability::Cover`], whose [`Ability::toggle`] this is the other way round. The client's panel sends it.
     pub fn switching(kind: PatchKind, on: bool) -> Ability {
         match kind {
@@ -253,29 +253,29 @@ pub enum DebugCommand {
         flux: u32,
     },
     /// Set the tier of `id`, a Tunnel (`factions/syndicate/tunnels.md > Tunnel > Tiers`, `crate::tunnel::set_tier`):
-    /// its MaxHP becomes the tier's, and its HP follows, the damage it has taken staying (design change 0231). For
-    /// tests and QA runs of the tiers, without an upgrade's price or time (slice M4-G); an upgrade under way ends,
+    /// its MaxHP becomes the tier's, and its HP follows, the damage it has taken staying. For
+    /// tests and QA runs of the tiers, without an upgrade's price or time; an upgrade under way ends,
     /// unrefunded, as the Tunnel is then at the tier asked for. Rejected for an object that isn't a Tunnel, or a tier
     /// its table hasn't.
     SetTier { id: ObjectId, tier: u8 },
-    /// (M5-F2) Set the augmentations of `id`, a unit on the map (`Object::augmentation`,
+    /// Set the augmentations of `id`, a unit on the map (`Object::augmentation`,
     /// `factions/cults/augmentation.md > AugmentationState (per unit instance)`), whoever owns it, and with them the
-    /// kind a building that trains it counts it as (design change 0337). For tests and QA runs of the Armory's kinds
-    /// and of the augmented stats until the Altar augments (slice M5-N1b). (M5-N1a) They take effect at once, at its
+    /// kind a building that trains it counts it as. For tests and QA runs of the Armory's kinds
+    /// and of the augmented stats until the Altar augments. They take effect at once, at its
     /// owner's levels (`crate::augmentation`), its HP following its MaxHP (`augmentation::follow_max`: the damage
     /// stays as MaxHP goes up, HP drops to a lower MaxHP only if above it). Rejected for an object that isn't a unit,
     /// and for Augmentations to a unit that can't have them (`Reject::NotAugmentable`).
     SetAugmentation { id: ObjectId, augmentation: Augmentation },
-    /// (M5-X1b) Play on with `rules` from the next tick on (plan decision T66, `crate::ruleset`): their numbers apply
+    /// Play on with `rules` from the next tick on (plan decision T66, `crate::ruleset`): their numbers apply
     /// as the tick of the command ends, every object keeping its state, its HP and Shields following their new maxima
     /// with the damage kept (`transform::follow_max`) and its energy at most its new MaxEnergy; what is under way goes
     /// on by the new numbers (a refund, for one, at the new price), and what is fixed as it starts (a shot in flight, a
     /// path planned) stays as it started. [`crate::SimEvent::RulesChanged`] tells it. The ruleset travels in the
     /// command, so that a replay plays a tuned game back. Rejected for rules whose structure differs from the game's
     /// (`Ruleset::structural_diff`: `Reject::RulesStructural`), which need a new game, for rules with a number that
-    /// isn't finite (`Reject::RulesNotFinite`), (M5-X2) for rules with a number the game isn't made for
+    /// isn't finite (`Reject::RulesNotFinite`), for rules with a number the game isn't made for
     /// (`Ruleset::check`: `Reject::RulesInvalid`), and when the process has no generation left for them
-    /// (`Reject::RulesFull`). For the data files' tuning, which the client reads and sends (slice M5-X2), and the tests
+    /// (`Reject::RulesFull`). For the data files' tuning, which the client reads and sends, and the tests
     /// of tuned rules.
     SetRules(Box<Ruleset>),
 }

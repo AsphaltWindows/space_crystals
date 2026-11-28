@@ -1,6 +1,6 @@
 //! What the Recruits build works as any other of its kind: a Recruitment Hall claims its tiles and makes Recruits of
 //! its own lineage (`factions/cults/structures/recruitment_hall.md`, slice M5-C), at the map's edge too, at the
-//! Effectiveness the edge leaves it (slice M5-S4, design change 0387); a Storage takes the loads (slice M5-D); and
+//! Effectiveness the edge leaves it; a Storage takes the loads; and
 //! gatherers taken off to build and sent back keep gathering by M5-D's rules.
 
 use sc_sim::{ProductionCommand, Target};
@@ -106,7 +106,7 @@ fn a_hall_the_recruits_build_makes_recruits_of_its_lineage() {
 
 /// Four Recruits gathering from a patch for Storage 1 are taken off by a Build of a Storage nearer to the patch, and
 /// sent back by a Gather once it is complete: they gather on by slice M5-D's rules, each load to the complete Storage
-/// nearest to the Recruit (design changes 0345 and 0375), now the one they built, on the side of the patch they come
+/// nearest to the Recruit, now the one they built, on the side of the patch they come
 /// back to; the loads they carried while building are delivered, not lost.
 #[test]
 fn gatherers_taken_off_to_build_and_sent_back_gather_on() {

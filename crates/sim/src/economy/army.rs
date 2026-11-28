@@ -79,9 +79,9 @@ pub enum ArmyResource {
     UnitControl,
     /// The Colonists': `factions/colonists/overview.md > ColonistResources > Beacon Capacity`.
     BeaconCapacity,
-    /// The Syndicate's: `factions/syndicate/overview.md > SyndicateResources > Tunnel Space` (slice M4-B).
+    /// The Syndicate's: `factions/syndicate/overview.md > SyndicateResources > Tunnel Space`.
     TunnelSpace,
-    /// The Cults': `factions/cults/overview.md > CultsResources > Unit Control` (slice M5-C), which the Recruitment
+    /// The Cults': `factions/cults/overview.md > CultsResources > Unit Control`, which the Recruitment
     /// Halls provide (`cults.rs`).
     CultsUnitControl,
 }
@@ -224,7 +224,7 @@ pub(crate) fn cap<'a>(
 }
 
 /// The GDO's Unit Control `player` uses among `objects` (`Sim::unit_control`): the UnitControlCost of their GDO units
-/// and of their producers' GDO units in production (design change 0143). Another faction's unit costs none of it
+/// and of their producers' GDO units in production. Another faction's unit costs none of it
 /// (module docs).
 pub(crate) fn unit_control_used<'a>(objects: impl IntoIterator<Item = &'a Object>, player: PlayerId) -> u32 {
     objects

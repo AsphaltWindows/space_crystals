@@ -6,7 +6,7 @@
 //!
 //! Here: the queued order after an Attack and after a Follow; a structure the fog covers while an Attack on it runs,
 //! which the player may order again; AttackMove, which resumes its leg; an idle unit whose own target leaves its
-//! sight; and a unit on its way round its owner's attackers (slice M3-G2), which stops there. Elsewhere: the stop
+//! sight; and a unit on its way round its owner's attackers, which stops there. Elsewhere: the stop
 //! itself (`behaviours_attack.rs`, `behaviours_travel.rs`), the target kept through the fog delay and lost after it
 //! (`fog_delay.rs`), an Attack on a structure remembered when it is given, which walks to the record (design change
 //! 0139, `remembered_targets.rs`), and rally points on enemies, unchanged (`production/rally.rs`,
@@ -163,11 +163,11 @@ fn after_a_follow_lost_in_the_fog_the_unit_goes_on_to_its_queued_order() {
 }
 
 /// The brief's reading of 0200 for a structure: "'No longer visible' means a change during the behaviour. An order
-/// given on a remembered object (0139) still walks to its record, and attacks once the target is seen. A target that
+/// given on a remembered object still walks to its record, and attacks once the target is seen. A target that
 /// leaves vision after that completes the behaviour." Player 1's Peacekeeper (1) attacks player 2's Generator (3),
 /// far east, which only its scout (2) sees; the scout is removed on the way. Once the fog delay is over the owner
 /// remembers the Generator, out of its sight, and the Attack ends at once: the Peacekeeper stops where it is. It
-/// doesn't walk on to the record. Ordered again, on the remembered Generator, it does (0139), and attacks it once
+/// doesn't walk on to the record. Ordered again, on the remembered Generator, it does, and attacks it once
 /// it sees it standing.
 #[test]
 fn an_attack_on_a_structure_the_fog_covers_ends_and_may_be_ordered_again() {

@@ -115,11 +115,11 @@ fn a_guards_square_stays_axis_aligned_and_only_its_tick_turns() {
     assert!(front(&transform).distance(facing(&app, guard)) < 1e-3, "its tick turns");
 }
 
-/// Slice M4-S1: a Laser Turret, a structure that attacks (plan decision T49), is drawn as a structure is, its 1 × 1
+/// A Laser Turret, a structure that attacks (plan decision T49), is drawn as a structure is, its 1 × 1
 /// footprint unturned with its tag ("LT"), with a head on its roof and a barrel of its own (`TurretBarrel`,
 /// `object_render::turret`; placeholders until Q0001) that turns with the turret's facing, which the sim turns at once
 /// to what it fires at (design change 0298 point 8: it picks its own target). Player 1's turret stands in its Tunnel's
-/// area, where alone it is active (design change 0360); player 2's Peacekeeper, holding south-east of it within its
+/// area, where alone it is active; player 2's Peacekeeper, holding south-east of it within its
 /// Range, draws its fire: the turret rises, and the barrel points at it.
 #[test]
 fn a_laser_turrets_barrel_turns_to_its_target() {
@@ -189,7 +189,7 @@ fn a_laser_turrets_barrel_turns_to_its_target() {
     assert!(front.distance(facing) < 1e-3, "the barrel points at it: {front}");
 }
 
-/// Slice M4-S2: a pop-up Laser Turret (`factions/syndicate/structures/laser_turret.md > Pop-up turret`,
+/// A pop-up Laser Turret (`factions/syndicate/structures/laser_turret.md > Pop-up turret`,
 /// `object_render::turret`; placeholders until Q0001), always one (design change 0360: "There is no upright form any
 /// more"). Inside its owner's Tunnel Area with no target it is underground from its first tick: its visual is an
 /// outline with its tag and no barrel. When player 2's Peacekeeper appears in its Range it rises: a visual made anew,
@@ -275,7 +275,7 @@ fn a_popup_turret_is_an_outline_while_lowered_and_its_barrel_comes_out_as_it_ris
     );
 }
 
-/// Slice M5-U1: a unit with a turret (the Seeker's: all the way round, 12° a frame; `object_render::turret`) carries a
+/// A unit with a turret (the Seeker's: all the way round, 12° a frame; `object_render::turret`) carries a
 /// barrel on its body, turned to its turret's facing, which turns on the base's: idle, the Seeker engages a Drone of
 /// player 2's due south of it, in range, and its turret turns to it while its base goes on facing east. Its body, which
 /// turns with its facing as its Silhouette does (slice M5-V1: 56 × 40), faces east, its facing tick drawn on it (no
@@ -349,7 +349,7 @@ fn unit_tags(app: &App, entity: Entity) -> Vec<(ObjectId, String)> {
     children.iter().filter_map(tag).collect()
 }
 
-/// The Colonists' kinds (slice M3-A), placeholders until the art direction (Q0001): a structure is its footprint with
+/// The Colonists' kinds, placeholders until the art direction: a structure is its footprint with
 /// a tag naming its type, as the GDO's are. A unit is its silhouette's size (36 su), a square for a Legionnaire and
 /// an octagon for the Drone, with a tag naming its type; moving off at an angle, its body stays axis-aligned and only
 /// its own facing tick turns.

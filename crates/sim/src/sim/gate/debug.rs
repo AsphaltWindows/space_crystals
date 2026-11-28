@@ -1,6 +1,6 @@
 //! The gate's checks of debug commands (`Command::Debug`, accepted while `SimConfig::debug` is on): a spawn's owner
 //! and placement, a teleport onto the map, a unit's box clear of blocked ground and of the units of its layer
-//! (`docs/movement.md > 3`), a tier the Tunnel's table has, augmentations for a unit (slice M5-F2), and (M5-X1b) rules
+//! (`docs/movement.md > 3`), a tier the Tunnel's table has, augmentations for a unit, and rules
 //! of the game's structure, their numbers finite, with a generation for them (`sim/rules.rs`).
 
 use glam::Vec2;
@@ -135,7 +135,7 @@ impl Sim {
 
     /// `docs/movement.md > 3`: a unit of `kind` placed at `pos` keeps the invariants: its box is clear of blocked
     /// tiles and blocking footprints and inside the map, and overlaps no other unit of its layer (`moving` is the
-    /// unit itself, when it is teleported). Other kinds pass. (M5-V1) Its shape and theirs are their Silhouettes as
+    /// unit itself, when it is teleported). Other kinds pass. Its shape and theirs are their Silhouettes as
     /// they lie (`Shape::silhouette`: a teleported unit keeps its facing, a spawned one faces east), tested against
     /// the tiles as the movement step tests them (`Shape::clear_on`), against this tick's footprints by its bounding
     /// box.
@@ -153,7 +153,7 @@ impl Sim {
         self.check_unit_fits_facing(kind, pos, facing, moving)
     }
 
-    /// (M6-SV) [`Sim::check_unit_fits`] for a unit of `kind` that will face `facing` (radians) at `pos`: a held unit
+    /// [`Sim::check_unit_fits`] for a unit of `kind` that will face `facing` (radians) at `pos`: a held unit
     /// put back on the map facing out of the side it leaves by (plan decision T100, `Sim::eject_next`), its Silhouette
     /// turned with that facing (`Shape::silhouette`).
     pub(in crate::sim) fn check_unit_fits_facing(
@@ -169,7 +169,7 @@ impl Sim {
         };
         let shape = Shape::silhouette(kind, pos, facing);
         let half = shape.bound_half();
-        // (M6-ST1) Its type's Domain and grid, its own over its base's (`UnitDef::domain`).
+        // Its type's Domain and grid, its own over its base's (`UnitDef::domain`).
         let domain = unit.domain();
         if let Some(class) = unit.nav_class() {
             let size = nav::size_class(silhouette);
@@ -186,7 +186,7 @@ impl Sim {
                 return Err(Reject::Blocked);
             }
         } else if !unit.glides() && self.map.clamp_box(pos, half) != pos {
-            // (M6-GK) No grid holds a HoverCraft's box on the map, as a ground unit's holds its own: the map does
+            // No grid holds a HoverCraft's box on the map, as a ground unit's holds its own: the map does
             // (`systems/units.md > Air Collision > Map edge`: "HoverCraft stay inside the map"). A Glider may be past it.
             return Err(Reject::Blocked);
         }
@@ -239,7 +239,7 @@ impl Sim {
     }
 }
 
-/// `o`'s shape if it is a unit of `domain`'s layer (`docs/movement.md > 6.1`): its Silhouette, (M5-V1) as it lies.
+/// `o`'s shape if it is a unit of `domain`'s layer (`docs/movement.md > 6.1`): its Silhouette, as it lies.
 fn in_layer(o: &Object, domain: Domain) -> Option<Shape> {
     let def = o.def();
     let unit = def.unit.as_ref()?;

@@ -32,7 +32,7 @@ fn pair(gap: f32) -> BTreeMap<ObjectId, Object> {
     objects
 }
 
-/// The leash is measured edge to edge (design change 0421): at 8 grid units between the Silhouettes the drone is on
+/// The leash is measured edge to edge: at 8 grid units between the Silhouettes the drone is on
 /// it, a little more and it falls, and explodes; nothing ends before then.
 #[test]
 fn the_leash_is_measured_edge_to_edge() {

@@ -1,4 +1,4 @@
-//! What a worker carries, shown on its body (slice M3-J2): a placeholder marker until the art (Q0001), a Space
+//! What a worker carries, shown on its body: a placeholder marker until the art, a Space
 //! Crystal shard by the top-right corner of a worker that carries Space Crystals (`factions/colonists/units/drone.md >
 //! Gathering`: it picks up its CarryCapacity at the patch and delivers it at its drop-off, and keeps a load through
 //! other orders, design change 0129), and a supply crate there on an Agent that carries a Supply instead

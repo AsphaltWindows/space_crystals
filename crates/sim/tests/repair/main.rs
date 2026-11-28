@@ -4,19 +4,19 @@
 //! command deals damage on demand: a test damages its target in a state dump of the game ([`damaged`]) and plays on
 //! from it, a tick at a time ([`step`]). One test binary:
 //! - `rates`: one to four Recruits repair an Armory from 150 to 300 HP in 120, 60, 40 and 30 frames, a crystal for
-//!   every 3 HP, 50 in all, and stop at full HP (design change 0321);
+//!   every 3 HP, 50 in all, and stop at full HP;
 //! - `bank`: the bank running out ends the Repairs, those of the Recruits on their way too, the bank at 0 and the HP
 //!   where its last crystal took it, and the queued orders go on; a Repair given with no crystals ends at work,
-//!   restoring nothing (design change 0329);
+//!   restoring nothing;
 //! - `agents`: an Agent repairs its Tunnel for free at its construction's rate, at Tier 1 and Tier 2 (design change
 //!   0328), and a Laser Turret from 150 to 300 HP in 80 frames for 25 crystals, lowered or raised, the repair never
-//!   raising it; a turret whose Tunnel is lost, neutral, no more (design change 0360);
+//!   raising it; a turret whose Tunnel is lost, neutral, no more;
 //! - `refusals`: the gate's: a building at full HP, a site, an enemy's building, infantry, a unit that repairs nothing,
 //!   an expansion; of a group, each unit that repairs the target takes the order, the others keep theirs;
 //! - `regeneration`: a damaged Hideout back to full at 1% of its MaxHP a second, under fire too, and not once its
 //!   Tunnel is gone; the Laser Turret, which is repaired, regenerates nothing.
 //!
-//! - `vehicles` (slice M5-N6): one Recruit repairs a Seeker from 60 to 120 HP in 80 frames and two in 40, 19 Space
+//! - `vehicles`: one Recruit repairs a Seeker from 60 to 120 HP in 80 frames and two in 40, 19 Space
 //!   Crystals either way, by the Chop Shop's recipe.
 //!
 //! The repairers following a vehicle as it drives off, and a glider's refusal by its movement, are the crate's own

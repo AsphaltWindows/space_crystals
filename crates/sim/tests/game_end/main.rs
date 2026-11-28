@@ -1,5 +1,5 @@
-//! Defeat and the end of the game (slice M2-F2): `core/game_rules.md > Defeat Condition`, `> On Defeat` and `> End
-//! of Game`, plan decision T8, design changes 0101 and 0102; the draw, design change 0163 (slice M3-V).
+//! Defeat and the end of the game: `core/game_rules.md > Defeat Condition`, `> On Defeat` and `> End
+//! of Game`, plan decision T8, design changes 0101 and 0102; the draw, design change 0163.
 //!
 //! - A player is defeated in the tick they lose their last structure, plates included, whether to a debug removal
 //!   or in combat; a player who never owned one (an M1 sandbox) never is.

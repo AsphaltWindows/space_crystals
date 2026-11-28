@@ -1,4 +1,4 @@
-//! (M5-X2) `--export-data <dir>`: the built-in rules and the client's tuning written as data files
+//! `--export-data <dir>`: the built-in rules and the client's tuning written as data files
 //! (`super::layout`), each pretty-printed with its members in their structs' order (`super::ordered`), so that a
 //! file reads as its def module does and a change to it is a small diff. Each is a valid patch that changes nothing
 //! (`super::load`).

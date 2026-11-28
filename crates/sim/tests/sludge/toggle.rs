@@ -66,7 +66,7 @@ fn a_parked_shadebringer_lays_where_it_stands_until_its_tank_is_empty_and_its_pa
     );
 }
 
-/// "A toggle can be switched on with **any charge** left in its tank" (design change 0369), and switched off at any
+/// "A toggle can be switched on with **any charge** left in its tank", and switched off at any
 /// press: switched on in tick 2 and off in tick 159, the tank has 3 ticks of its charge left, with which the press
 /// switches it on again, where it stands: its patch there is laid again, not a second; 3 ticks on it is empty, and off.
 /// A press to switch it on goes to the units of a group with a charge left, refused for the group if none has

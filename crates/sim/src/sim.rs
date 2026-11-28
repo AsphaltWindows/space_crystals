@@ -40,7 +40,7 @@ pub struct SimConfig {
     /// `Command::Debug` is accepted (development and QA, `docs/architecture/commands-events-replays.md > Commands, events and replays`). Off
     /// by default: a real match never offers debug commands.
     pub debug: bool,
-    /// (Slice M5-S7, design change 0416) The map starts explored (`core/vision.md > Starting exploration`): every
+    /// The map starts explored (`core/vision.md > Starting exploration`): every
     /// tile starts Explored for every player, the fog of war still on, and each remembers the terrain and the neutral
     /// objects as at the start (their records, `Vision::seed`), none of the players' objects. Off here, and in files
     /// that don't have it (the replays recorded before it existed, which then replay as recorded); the client turns
@@ -83,17 +83,17 @@ pub struct Sim {
     /// held unit are as they were before the store existed.
     #[serde(serialize_with = "serialize_held", skip_serializing_if = "BTreeMap::is_empty")]
     held: BTreeMap<ObjectId, Held>,
-    /// (M4-O) The projectiles in flight, in launch order (plan decision T45, `combat::projectiles`): not objects.
+    /// The projectiles in flight, in launch order (plan decision T45, `combat::projectiles`): not objects.
     /// Hashed and serialized; left out of the hash and of files while empty, so that the states without one are as
     /// they were before the store existed.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     projectiles: Vec<Projectile>,
-    /// (M5-N4b) Shroud's clouds and their buffers (`crate::shroud`, plan decision T77): history, hashed and serialized;
+    /// Shroud's clouds and their buffers (`crate::shroud`, plan decision T77): history, hashed and serialized;
     /// left out of the hash and of files while there is no cloud and no buffer waiting for its release, so that the
     /// states without one are as they were before Shroud.
     #[serde(skip_serializing_if = "Clouds::is_empty")]
     clouds: Clouds,
-    /// (M6-SB) The patches on the ground (`crate::patches`, plan decision T93): the Shadebringers' trails. History,
+    /// The patches on the ground (`crate::patches`, plan decision T93): the Shadebringers' trails. History,
     /// hashed and serialized; left out of the hash and of files while there is none, so that the states without one
     /// are as they were before the Shadebringer.
     #[serde(skip_serializing_if = "Patches::is_empty")]
@@ -122,13 +122,13 @@ pub struct Sim {
     /// serialized or compared, and rebuilt on load.
     #[serde(skip_serializing)]
     nav: NavState,
-    /// (M5-X1b) The rules the game plays by (plan decision T66, `sim/rules.rs`): its generation, made the current one
+    /// The rules the game plays by (plan decision T66, `sim/rules.rs`): its generation, made the current one
     /// as each tick starts. Not part of [`Sim::state_hash`], so that a golden fails only when behaviour does.
     /// Serialized as the rules themselves while they aren't the built-in ones, and left out of files while they are,
     /// so that the states of games on the built-in rules are as they were before rules could change.
     #[serde(serialize_with = "serialize_rules", skip_serializing_if = "Generation::is_builtin")]
     rules: Generation,
-    /// (M5-X1b) The rules of the last tick's `DebugCommand::SetRules`, which the next tick starts on (`sim/rules.rs`).
+    /// The rules of the last tick's `DebugCommand::SetRules`, which the next tick starts on (`sim/rules.rs`).
     /// Neither hashed, as [`Sim::rules`], nor serialized while there are none; serialized as the rules themselves.
     #[serde(serialize_with = "serialize_next_rules", skip_serializing_if = "Option::is_none")]
     next_rules: Option<Generation>,
@@ -220,7 +220,7 @@ impl Sim {
         &self.players
     }
 
-    /// (M5-N1a) Every player's research, which the units' augmented stats follow (`augmentation::Research`): what to
+    /// Every player's research, which the units' augmented stats follow (`augmentation::Research`): what to
     /// pass to `Object::max_hp_with`, `Object::movement`, `Object::max_speed` and `combat::weapon`.
     pub fn research(&self) -> Research<'_> {
         Research::new(&self.players)
@@ -262,19 +262,19 @@ impl Sim {
         &self.events
     }
 
-    /// (M4-O) The projectiles in flight, in launch order (`combat::projectiles`). Each lands in phase 5e of its
+    /// The projectiles in flight, in launch order (`combat::projectiles`). Each lands in phase 5e of its
     /// arrival tick, which is always after the latest tick.
     pub fn projectiles(&self) -> &[Projectile] {
         &self.projectiles
     }
 
-    /// (M5-N4b) Shroud's clouds as the latest tick left them (`crate::shroud`), with the buffers of those that ended
+    /// Shroud's clouds as the latest tick left them (`crate::shroud`), with the buffers of those that ended
     /// since its phase 5e, which the next one releases (`Clouds::ended`).
     pub fn clouds(&self) -> &Clouds {
         &self.clouds
     }
 
-    /// (M6-SB) The patches on the ground as the latest tick left them (`crate::patches`): the Shadebringers' trails.
+    /// The patches on the ground as the latest tick left them (`crate::patches`): the Shadebringers' trails.
     pub fn patches(&self) -> &Patches {
         &self.patches
     }
@@ -304,7 +304,7 @@ impl Sim {
 
     /// FNV-1a 64 hash of the whole state: tick, map, players, the outcome, objects in id order, next id,
     /// PRNG state, config, next order group, nav version, each player's Explored tiles and records and its path
-    /// knowledge, the held units, the projectiles in flight, (M5-N4b) the clouds and (M6-SB) the patches while there are
+    /// knowledge, the held units, the projectiles in flight, the clouds and the patches while there are
     /// any (`f32` by its bits; encoding in `hash.rs`). Events are output, and the grids and the Visible tiles
     /// derived data, so they are left out. Equal states give equal hashes on every machine, so
     /// comparing hashes checks determinism.
@@ -330,7 +330,7 @@ impl Sim {
             vision,
             path_knowledge,
             nav: _,
-            // (M5-X1b) The rules aren't the state (plan decision T66): a golden on the built-in rules fails only when
+            // The rules aren't the state (plan decision T66): a golden on the built-in rules fails only when
             // behaviour changes, and a tuned game's state hashes by what the rules did to it.
             rules: _,
             next_rules: _,
@@ -352,7 +352,7 @@ impl Sim {
         auto_targeting.hash(&mut h);
         vision.hash(&mut h);
         path_knowledge.hash(&mut h);
-        // (M4-C) The held units, last and only while there are any, under a tag of their own: the states of games in
+        // The held units, last and only while there are any, under a tag of their own: the states of games in
         // which no unit ever left the map hash as they did before the store existed, so the goldens stand.
         if !held.is_empty() {
             h.tag(1);
@@ -361,7 +361,7 @@ impl Sim {
                 unit.hash(&mut h);
             }
         }
-        // (M4-O) The projectiles in flight, the same way, under a tag of their own.
+        // The projectiles in flight, the same way, under a tag of their own.
         if !projectiles.is_empty() {
             h.tag(2);
             h.len(projectiles.len());
@@ -369,12 +369,12 @@ impl Sim {
                 p.hash(&mut h);
             }
         }
-        // (M5-N4b) The clouds and the buffers waiting for their release, the same way, under a tag of their own.
+        // The clouds and the buffers waiting for their release, the same way, under a tag of their own.
         if !clouds.is_empty() {
             h.tag(3);
             clouds.hash(&mut h);
         }
-        // (M6-SB) The patches on the ground, the same way, under a tag of their own.
+        // The patches on the ground, the same way, under a tag of their own.
         if !patches.is_empty() {
             h.tag(4);
             patches.hash(&mut h);
@@ -406,7 +406,7 @@ impl Sim {
     }
 
     /// A new object `id` of `kind` with its type's initial state, not yet in the game: what [`Sim::insert_object`]
-    /// inserts, and what a producer releases into the Tunnel Network (`sim/network.rs`). (M5-S8) A vehicle building
+    /// inserts, and what a producer releases into the Tunnel Network (`sim/network.rs`). A vehicle building
     /// starts with its rally point out of its exit side (`production::default_rally`, design change 0446: "it is set at
     /// placement, so it exists during construction"): a site keeps it while its production waits
     /// (`transform::hold_back`), and its completion keeps it (`Sim::start_functions`).
@@ -462,22 +462,22 @@ impl Sim {
             popup: crate::popup::def_of(kind).map(|_| crate::popup::PopUp::LOWERED),
             lineage: Vec::new(),
             augmentation: Default::default(),
-            // (M5-N4a) Its type's start (`crate::energy`).
+            // Its type's start (`crate::energy`).
             energy: crate::energy::start(kind),
             kept_research: None,
             buffs: Vec::new(),
-            // (M6-GD) Its type's start (`crate::stock`). No drone is out, and a drone a debug command spawns is on no
+            // Its type's start (`crate::stock`). No drone is out, and a drone a debug command spawns is on no
             // leash (`crate::tether`): a launch tethers it.
             stock: crate::stock::fresh(kind),
             tether: None,
             drone: None,
             cooldown: None,
-            // (M6-GH1) Its type's full ammo, unassigned (`crate::aircraft`): the Airfield that releases it assigns it
+            // Its type's full ammo, unassigned (`crate::aircraft`): the Airfield that releases it assigns it
             // (`Sim::release_unit`).
             aircraft: crate::aircraft::fresh(kind),
             illusion_of: None,
             attacked_by: None,
-            // (M6-SB) Its type's tanks, full and off (`crate::patches`).
+            // Its type's tanks, full and off (`crate::patches`).
             tanks: crate::patches::fresh(kind),
             // Its type's thrusts, none spent (`crate::thrust`).
             thrust: crate::thrust::fresh(kind),

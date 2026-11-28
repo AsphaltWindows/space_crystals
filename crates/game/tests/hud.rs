@@ -1,6 +1,6 @@
 //! The HUD of slice M2-G, headless (`docs/architecture/client-architecture-placement-and-tests.md > Client architecture > Client tests`): the resource bar in the
 //! top bar (`factions/gdo/overview.md > DisplayHud`; design changes 0077, 0090 and 0143), its note while the fog of
-//! war is off (slice M5-S6) and the structures' InfoPanels (design changes 0099, 0105 and 0155), with the fog of war
+//! war is off and the structures' InfoPanels, with the fog of war
 //! on. Each `App::update` is one tick; clicks and keys come through the virtual mouse and keyboard (`InjectedInput`).
 
 use bevy::prelude::*;
@@ -200,7 +200,7 @@ fn selected(app: &App) -> Vec<u32> {
 /// `factions/gdo/overview.md > DisplayHud` at the start of a game (design change 0090's first verification: "Power
 /// 21/30"; Supplies 1, `factions/gdo/economy.md > Starting Conditions`), and the crystals
 /// after the plates' first payout, at tick 48 (the M2 plan's acceptance for slice G), starting from the Starting
-/// Conditions' 100 Space Crystals (slice M2-F1).
+/// Conditions' 100 Space Crystals.
 #[test]
 fn the_bar_shows_the_gdo_resources_and_the_first_payout() {
     let mut app = game();
@@ -365,10 +365,10 @@ fn an_own_producing_barracks_shows_its_activity_to_its_owner_only() {
     assert_eq!(info(&mut app), panel("Barracks", "Player 1\nHP 300 / 300"));
 }
 
-/// Design change 0099's third verification, as 0155 limits it (slice M3-J2): a click on a plate's tile selects the
+/// Design change 0099's third verification, as 0155 limits it: a click on a plate's tile selects the
 /// plate, and its panel shows its owner the crystals left in the patch under it, which go down with every load
 /// (`factions/gdo/economy.md > ExtractionPlate > InfoPanel`); another player's plate shows its name, owner and HP
-/// only, the reduced panel of another player's structure (0105). Player 2 (F2) sees its own plate's crystals and
+/// only, the reduced panel of another player's structure. Player 2 (F2) sees its own plate's crystals and
 /// not player 1's, which a Generator of its own (10) beside them lets it see.
 #[test]
 fn only_its_owner_sees_the_crystals_left_under_a_plate() {
@@ -404,7 +404,7 @@ fn only_its_owner_sees_the_crystals_left_under_a_plate() {
     assert_eq!(info(&mut app), panel("Extraction Plate", "Player 1\nHP 85 / 85"));
 }
 
-/// (M5-S6) While the fog of war is off, the top bar says so, "Fog off (F3)", after the player's name: F3, the debug
+/// While the fog of war is off, the top bar says so, "Fog off (F3)", after the player's name: F3, the debug
 /// key next to F2's player switch, turns it off and the note shows; F3 again turns it on and the note goes. A game
 /// started with `--no-fog` shows it from the start. (A replay's playback too: `replay.rs`.)
 #[test]

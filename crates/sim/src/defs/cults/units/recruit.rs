@@ -45,7 +45,7 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             target_domain: TargetDomain::Ground,   // TargetDomain: Ground
             target_type: TargetType::SingleTarget, // TargetType: SingleTarget
             damage: 3.0,                           // Damage: 3
-            // Range: melee (adjacent contact): a reach of 8 su, a placeholder (design change 0149).
+            // Range: melee (adjacent contact): a reach of 8 su, a placeholder.
             range: MELEE_CONTACT_GU,
             min_range: 0.0,         // none listed: contact is as near as a target gets
             projectile_speed: None, // FullyConnected: no projectile
@@ -79,14 +79,14 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             // out; the Drone's and the Agent's 6 grid units, themselves placeholders, design changes 0123 and 0295).
             search_radius: 6.0,
             // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: "Drones only. Other
-            // factions' workers (e.g. Cults Recruits) keep normal collision while mining" (design change 0106).
+            // factions' workers (e.g. Cults Recruits) keep normal collision while mining".
             pass_through: false,
             // `> Building`: "Recruits construct Cults buildings from outside the site and can assist in-progress
-            // construction"; `> Constructs`, the buildings of plan slice M5-A (slice M5-E), and the Gunworks, the
-            // Machine Shop and the Scrap Hangar (slice M5-G2), which only unlock, research nothing yet and hold no one,
-            // the Garrison (slice M5-N2), before the Gunworks as the list has it, the Altar (slice M5-N1b), after the
-            // Armory, the Temple (slice M5-N3), the Cathedral (slice M5-N4a) and the Shrine (slice M5-N5), after the
-            // Altar as their menu has them, the Airstrip (slice M5-N7) and the Chop Shop (slice M5-N6), last, every
+            // construction"; `> Constructs`, the buildings of plan slice M5-A, and the Gunworks, the
+            // Machine Shop and the Scrap Hangar, which only unlock, research nothing yet and hold no one,
+            // the Garrison, before the Gunworks as the list has it, the Altar, after the
+            // Armory, the Temple, the Cathedral and the Shrine, after the
+            // Altar as their menu has them, the Airstrip and the Chop Shop, last, every
             // building the design lists now built (plan decision T69: each joined with the slice that made it work). A
             // group shares one build (`factions/cults/economy.md > Build Command`: "All selected Recruits walk to the
             // location and begin construction from outside the site"; plan decision T59).
@@ -107,9 +107,9 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             ],
             shares_builds: true,
         }),
-        // (M5-N1a) `factions/cults/augmentation.md > Increments`: "Unarmed units ... currently only the Recruit".
+        // `factions/cults/augmentation.md > Increments`: "Unarmed units ... currently only the Recruit".
         augmentable: Some(Augmentable { unarmed: true }),
-        // `> Repair` (slice M5-N8): "Recruits can **repair** own **buildings and vehicles**. Repair **costs Space
+        // `> Repair`: "Recruits can **repair** own **buildings and vehicles**. Repair **costs Space
         // Crystals**".
         repairs: Some(RepairDef {
             targets: RepairTargets::OwnBuildingsAndVehicles,
@@ -128,11 +128,11 @@ mod tests {
     /// MaxSpeed 4, with its melee attack "for basic self-defense": FullyConnected Melee, ground only, single target, 3
     /// damage at contact, one blow every 12 frames (Aim 2, Fire 8, Cooldown 1, Reload 1); Unit Control 1.
     /// `> Gathering`: 2 a load, 8 frames of mining and 2 of unloading, reaches of 8 su, shared patches, normal
-    /// collision (design change 0106), no Supplies; the Storage nearest to it at each return (design changes 0375 and
-    /// 0345). `> Building` (slice M5-E): it builds the Recruitment Hall, the Storage and the Armory, the Gunworks,
-    /// the Machine Shop and the Scrap Hangar (slice M5-G2), the Garrison (slice M5-N2), the Altar (slice M5-N1b), the
-    /// Temple (slice M5-N3), the Cathedral (slice M5-N4a), the Shrine (slice M5-N5), the Airstrip (slice M5-N7) and the
-    /// Chop Shop (slice M5-N6), a group sharing one build.
+    /// collision, no Supplies; the Storage nearest to it at each return (design changes 0375 and
+    /// 0345). `> Building`: it builds the Recruitment Hall, the Storage and the Armory, the Gunworks,
+    /// the Machine Shop and the Scrap Hangar, the Garrison, the Altar, the
+    /// Temple, the Cathedral, the Shrine, the Airstrip and the
+    /// Chop Shop, a group sharing one build.
     #[test]
     fn the_recruit_follows_the_design() {
         let attack = assert_infantry(ObjectKind::Recruit);
@@ -167,7 +167,7 @@ mod tests {
             "design change 0375: the nearest to the Recruit, at every return"
         );
         assert_eq!(worker.search_radius, 6.0, "a placeholder: the other workers' radius");
-        // `> Building`, `> Constructs` (slice M5-E): the three buildings of plan slice M5-A, slice M5-G2's three,
+        // `> Building`, `> Constructs`: the three buildings of plan slice M5-A, slice M5-G2's three,
         // slice M5-N2's Garrison, slice M5-N1b's Altar, slice M5-N3's Temple, slice M5-N4a's Cathedral, slice
         // M5-N5's Shrine, slice M5-N7's Airstrip and slice M5-N6's Chop Shop, as one group's build.
         assert_eq!(

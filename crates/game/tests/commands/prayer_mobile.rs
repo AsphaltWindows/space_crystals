@@ -84,7 +84,7 @@ fn r_and_f(app: &mut App) -> [(PanelButton, ButtonLook); 2] {
     })
 }
 
-/// The plan's acceptance (slice M5-N11): "Inspire: a ring of 4 GU at the cast, and a mark on the units inspired;
+/// The plan's acceptance: "Inspire: a ring of 4 GU at the cast, and a mark on the units inspired;
 /// Suppress: a 90° wedge of 5 GU at the cast, and a mark on the units suppressed". At 200 energy, selected, the
 /// Prayer-mobile's R and F are lit. R sends one cast of Inspire from the one vehicle, at its own point, at once: it
 /// pays 75, and its two Recruits within 4 grid units get the buff, each marked beside it, and the cast's ring shows

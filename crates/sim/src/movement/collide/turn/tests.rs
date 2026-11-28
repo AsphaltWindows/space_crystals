@@ -278,7 +278,7 @@ fn turning_seeker() -> TestDef {
 /// The acceptance's "turns in place beside a wall and stops at contact" in a game: the unit, its long side 4 su from a
 /// wall, is sent north, a quarter turn to its left. In its first tick it turns 15° in three tries of 5°: the second
 /// is blocked (its rear swings into the wall at 8.69°) and halved five times, so it stops at 8.59°, 0.04 su from the
-/// wall. A turn cut short is a blocked move (design change 0035): the unit doesn't stand and wait, it takes its step
+/// wall. A turn cut short is a blocked move: the unit doesn't stand and wait, it takes its step
 /// north all the same (`follow::creep_on`), away from the wall, and turns on from there; its turn is cut once more,
 /// at 33.3°, and it creeps again. Clear of the wall, it turns the rest of the way and drives to its point. `TestSim`
 /// checks the invariants after every tick: it never overlaps the wall.

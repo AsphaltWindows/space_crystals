@@ -26,12 +26,12 @@ pub struct ProductionDef {
     /// what it is told. Optional in files.
     #[serde(default)]
     pub recruitment: Option<RecruitmentDef>,
-    /// (M5-N1b) The augmentation orders it takes of the units inside, the Altar's (`factions/cults/augmentation.md >
+    /// The augmentation orders it takes of the units inside, the Altar's (`factions/cults/augmentation.md >
     /// Altar > Augmentation Orders`; `QueueEntry::Augment`), in the order of the design's list. Empty for every other
     /// producer. Optional in files.
     #[serde(default, deserialize_with = "crate::defs::leak::slice")]
     pub augment: &'static [AugmentRecipe],
-    /// (M5-S8) The RallyPoint it starts with, so many grid units straight out from the middle of its exit side, where
+    /// The RallyPoint it starts with, so many grid units straight out from the middle of its exit side, where
     /// it lies once placed (`crate::production::default_rally`): `core/entities.md > Entrance and exit > Exit
     /// Doorway` point 7, "Every building that releases **wheeled or tracked vehicles** through an exit side (today the
     /// Cults **Chop Shop** and the GDO **Factory**) therefore **starts with a RallyPoint 3 grid units straight out
@@ -48,7 +48,7 @@ impl ProductionDef {
         self.recipes.iter().find(|recipe| recipe.kind == kind)
     }
 
-    /// (M5-N1b) The recipe for an `order`, if the type takes it.
+    /// The recipe for an `order`, if the type takes it.
     pub fn augment_recipe(&self, order: AugmentOrder) -> Option<&'static AugmentRecipe> {
         self.augment.iter().find(|recipe| recipe.order == order)
     }
@@ -105,7 +105,7 @@ pub enum ExitRule {
     /// this rule"). It stays in the network, or comes out of the parent Tunnel's exit path for a rally point on the
     /// surface. The Hideout's.
     Network,
-    /// (M5-N2) One door, the only side its SymmetryType letters so, with its doorway in its middle as
+    /// One door, the only side its SymmetryType letters so, with its doorway in its middle as
     /// [`ExitRule::Side`] has, which is the building's entrance too: the Garrison's B
     /// (`factions/cults/structures/garrison.md`: "SymmetryType AAAB, **the door on side B** (one door, entrance and
     /// exit"). Everyone it lets out leaves **at once** (`factions/cults/structures/garrison.md > Placeholder stats >
@@ -114,7 +114,7 @@ pub enum ExitRule {
     /// of the footprint"; `Sim::step_holding`). Only for a building that holds units and produces none
     /// (`defs_are_consistent`).
     AtOnce(SideLetter),
-    /// (M5-N7) A runway (plan decision T71; `crate::production::exit::Runway`): its aircraft use no doorway
+    /// A runway (plan decision T71; `crate::production::exit::Runway`): its aircraft use no doorway
     /// (`core/entities.md > Exit Doorway`: "Aircraft and units released underground ... are not covered by this
     /// rule"). Each appears over the `from` end, facing `toward`, the end opposite, and takes off along the runway
     /// toward it, the moment it is finished: it never waits (`Sim::step_holding`). The Airstrip's, B to C
@@ -129,8 +129,8 @@ pub enum ExitRule {
         /// behind a blocked exit (`Sim::take_off`). 0 for a runway that no aircraft lands on.
         occupancy: u32,
     },
-    /// (M6-GH1) An Airfield's landing slots (plan decision T88; `crate::landing`): its aircraft use no doorway
-    /// (`core/entities.md > Structure Type > Exit Doorway`: "Aircraft [...] are not covered by this rule"). (M6-GH2)
+    /// An Airfield's landing slots (plan decision T88; `crate::landing`): its aircraft use no doorway
+    /// (`core/entities.md > Structure Type > Exit Doorway`: "Aircraft [...] are not covered by this rule").
     /// Each appears landed on a free slot, facing its building's rally point if it has one, and takes off with the
     /// order the rally point gives, or stays landed (`systems/mechanics/aircraft_landing.md > Assigned base`:
     /// "**New aircraft** [...] appear **landed on a free slot**; they take off for the Airfield's rally point, and with
@@ -157,16 +157,16 @@ pub struct Recipe {
     /// (`StructureDef::requires`), which holds wherever it is built. Empty for none.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub requires: &'static [ObjectKind],
-    /// (M6-GK) Supplies, on top of the Space Crystals (`factions/gdo/overview.md > Supplies`, design changes 0435 and
+    /// Supplies, on top of the Space Crystals (`factions/gdo/overview.md > Supplies`, design changes 0435 and
     /// 0441: "Supply costs (first set)", "Paid with the Space Crystals at the moment of queueing (the order needs
     /// enough of both), and refunded with them on cancel"). 0 for none. The GDO's units that cost Supplies and aren't
     /// in the game yet keep their recipes held until their slices make them live (`crate::defs::PLANNED_RECIPES`);
     /// slice M6-GD built the second cost in the production gate, and the Field Engineer's 1 is charged, the
-    /// GDO starting with 1 Supply (design change 0436).
+    /// GDO starting with 1 Supply.
     pub supplies: u32,
 }
 
-/// (M5-N1b) One of the orders an Altar takes (`ProductionDef::augment`; `factions/cults/augmentation.md > Altar >
+/// One of the orders an Altar takes (`ProductionDef::augment`; `factions/cults/augmentation.md > Altar >
 /// Augmentation Orders`): "Cost and time per order type".
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AugmentRecipe {

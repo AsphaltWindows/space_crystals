@@ -1,4 +1,4 @@
-//! (M5-X2) Watching a data directory for changes with no new dependency ([`Poll`]): every [`POLL_SECONDS`], each of
+//! Watching a data directory for changes with no new dependency ([`Poll`]): every [`POLL_SECONDS`], each of
 //! its files' modification time and length ([`Snapshot`]) against the last look's. The poll's clock is its caller's,
 //! so that a test drives it with no sleep: the game's is its real time (`Time<Real>`).
 

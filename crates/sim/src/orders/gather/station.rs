@@ -19,7 +19,7 @@
 //!   0292 point 3, `economy::gathering`).
 //! - **The pick-up** (`GatherPhase::Mining` at a station) is timed work that the economy phase counts, PickUpDuration;
 //!   the Supply leaves the station as it ends (point 2, `economy::stations::take`). One that stops before then takes
-//!   nothing (design change 0130), and the Supply it claimed is free again in the next tick's snapshot.
+//!   nothing, and the Supply it claimed is free again in the next tick's snapshot.
 
 use crate::defs::{Resource, WorkerDef};
 use crate::mover::MoveStatus;
@@ -61,7 +61,7 @@ pub(super) fn to_station(
     let Some(load) = def.supplies else {
         return end(state, unit);
     };
-    // A leg that ended short of the station counts as arriving, out of reach (0141).
+    // A leg that ended short of the station counts as arriving, out of reach.
     let in_reach = unit.shape().gap(&station.shape) <= load.pick_up_reach;
     let ended = state.moving && unit.mover.status != MoveStatus::Moving;
     if !in_reach && !ended {
@@ -80,7 +80,7 @@ pub(super) fn to_station(
     if in_reach && supply_free(world, claims, &station) {
         return begin_pick_up(state, unit, &station, claims);
     }
-    // 0256 point 3: an empty station, or every Supply claimed; or a station it can't get to (0141).
+    // 0256 point 3: an empty station, or every Supply claimed; or a station it can't get to.
     unit.halt();
     state.enter(GatherPhase::Waiting { since: world.tick });
     Flow::Stay

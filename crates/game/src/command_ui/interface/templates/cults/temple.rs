@@ -19,7 +19,7 @@
 //! No rally point, so no C and no right-click (`crate::command_ui::resolution::object_right_click`): **Placeholder
 //! (not in the design: the Temple's panel has no C)**. It is Groupable ("Groupable true"): its commands go to every
 //! Temple of the ActiveGroup, a Research to one of them, the one with the least work queued
-//! (`sc_sim::ProductionCommand::Research`), as a Train to the Barracks (design change 0083).
+//! (`sc_sim::ProductionCommand::Research`), as a Train to the Barracks.
 
 use sc_sim::{RecruitKind, Tech};
 

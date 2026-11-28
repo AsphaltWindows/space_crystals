@@ -53,7 +53,7 @@ fn units_plan_on_their_owners_grids_and_ownerless_ones_on_the_true_grids() {
     // Standing on a tile the owner's knowledge blocks (the map's patch): the true grid.
     let on_the_patch = TilePos::new(18, 7).center();
     assert_eq!(state.plan_grid(Some(P1), CLASS, 1, on_the_patch).unwrap().0, 0);
-    // The grids of the units in the game, and no other (slice M5-Z2): no grid for an air unit or a vehicle.
+    // The grids of the units in the game, and no other: no grid for an air unit or a vehicle.
     let keys = |nav: &Nav| nav.grids().iter().map(|g| (g.class(), g.size())).collect::<Vec<_>>();
     assert_eq!(
         (keys(state.nav()), keys(state.known(P1).unwrap())),
@@ -65,7 +65,7 @@ fn units_plan_on_their_owners_grids_and_ownerless_ones_on_the_true_grids() {
 }
 
 /// The knowledge is hashed whole: versions, who assumes what, and where. A game started now assumes nothing: the
-/// map's resources are in every player's records from the start (design change 0159); only an older save assumes
+/// map's resources are in every player's records from the start; only an older save assumes
 /// them (the module docs of `knowledge`), and it loads.
 #[test]
 fn the_path_knowledge_hash_covers_versions_and_assumed_resources() {

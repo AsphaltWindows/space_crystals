@@ -1,4 +1,4 @@
-//! The Career Campus — `factions/gdo/structures/career_campus.md` (design change 0328, slice M5-N9): the Field
+//! The Career Campus — `factions/gdo/structures/career_campus.md`: the Field
 //! Engineer's Unit Prerequisite at the Barracks (`factions/gdo/structures/barracks.md > Produces`). It has no panel
 //! yet ("Panel: none yet (its ability research is not designed)").
 
@@ -6,7 +6,7 @@ use crate::defs::structures::{StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/structures/career_campus.md`: its placeholder stats (design change 0328).
+/// `factions/gdo/structures/career_campus.md`: its placeholder stats.
 pub(crate) const CAREER_CAMPUS: ObjectDef = ObjectDef {
     kind: ObjectKind::CareerCampus,
     name: "Career Campus",

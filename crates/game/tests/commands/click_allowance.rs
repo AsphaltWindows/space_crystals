@@ -1,7 +1,7 @@
 //! The targeting click allowance (`systems/controls/interface.md > AwaitingTarget > Dragging while targeting`, design
 //! change 0073): while a target is awaited, a press and release that moved at most
 //! `InputTuning::targeting_click_allowance_px` is a targeting click, at the press point; one that moved further is a
-//! drag, which does nothing (0067). Elsewhere the normal drag threshold, `InputTuning::drag_threshold_px`, is
+//! drag, which does nothing. Elsewhere the normal drag threshold, `InputTuning::drag_threshold_px`, is
 //! unchanged.
 
 use bevy::prelude::*;

@@ -148,7 +148,7 @@ impl World<'_> {
     /// `systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`
     /// (`systems/controls/behaviors.md > TurretAutonomousScanning`): the best ValidTarget within the reach of `scan`,
     /// if any, among those `admit` lets through:
-    /// 1. **threatening** targets first, those whose own attack can target this unit's domain, and (M5-S2b) the
+    /// 1. **threatening** targets first, those whose own attack can target this unit's domain, and the
     ///    buildings with a unit inside whose attack, as fired from there, can (design change 0377, answering Q0139:
     ///    "**Buildings that fire through their occupants** [...] count as threatening while **any occupant's weapon**
     ///    [...] could attack this unit's domain"; [`World::with_occupants`]);
@@ -248,7 +248,7 @@ impl World<'_> {
         best.map(|(.., id)| id)
     }
 
-    /// (M5-U1) `systems/controls/behaviors.md > TurretAutonomousScanning`: the target the turret `turret` of `unit`
+    /// `systems/controls/behaviors.md > TurretAutonomousScanning`: the target the turret `turret` of `unit`
     /// locks when it has none ("selects the best available target from ValidTarget enemies within weapon range and
     /// turret arc", Algorithm steps 1 to 3): the best by [`World::pick`]'s priority (threatening first, then the
     /// least rotation from the turret's facing in 45° steps, then the closest) among the enemies within Range and

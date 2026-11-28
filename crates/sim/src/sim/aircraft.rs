@@ -1,6 +1,6 @@
-//! (M6-GH1) The aircraft that rearm at an Airfield, in the game (`crate::aircraft`, plan decision T88): a Rebase,
+//! The aircraft that rearm at an Airfield, in the game (`crate::aircraft`, plan decision T88): a Rebase,
 //! applied as it is given ([`Sim::rebase`]); and the return of the aircraft whose last round went in phase 5e
-//! ([`Sim::send_home`]). (M6-GH2) An Airfield's new aircraft, landed on a free slot and assigned to it, and the
+//! ([`Sim::send_home`]). An Airfield's new aircraft, landed on a free slot and assigned to it, and the
 //! landings are `sim/landing.rs`'s (`Sim::release_onto_slot`, `Sim::step_landings`).
 
 use crate::aircraft;

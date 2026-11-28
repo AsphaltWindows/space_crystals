@@ -1,8 +1,8 @@
 //! What a unit whose turn is done leaves with (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit
 //! Buff`, `factions/syndicate/structures/null_chamber.md > Placeholder stats`; `network::services`): "**+2 grid units
 //! SightRange**" in its eye and "**20%** damage-taken reduction" before armour while the buff lasts, its abrupt end
-//! 20 s after the unit came out, its restart, by Side A or (M6-SD) a Tier 3 Tunnel's air exit door, and none without a
-//! chamber of its owner's; (design change 0463) its eye's alone, its scans keeping the type's SightRange.
+//! 20 s after the unit came out, its restart, by Side A or a Tier 3 Tunnel's air exit door, and none without a
+//! chamber of its owner's; its eye's alone, its scans keeping the type's SightRange.
 
 use sc_sim::combat::pre_armor_multiplier;
 use sc_sim::orders::Behaviour;
@@ -313,7 +313,7 @@ fn without_a_chamber_of_its_owner_s_a_guard_leaves_unbuffed() {
     assert_eq!(pre_armor_multiplier(t.sim().map(), object(&t, guard)), 1.0);
 }
 
-/// (M6-SD) A Phantom, manned ("infantry, vehicles, and crewed aircraft"), comes in by a Tier 3 Tunnel's air entry
+/// A Phantom, manned ("infantry, vehicles, and crewed aircraft"), comes in by a Tier 3 Tunnel's air entry
 /// door, takes its turn as a Guard does, and leaves buffed by the air exit door ("every **manned** Syndicate unit that
 /// exits the Tunnel Network through any Tunnel"): over the door, rising, with its buff for 20 s from the tick it comes
 /// out, its eye seeing 8 + 2 grid units.

@@ -96,10 +96,10 @@ fn game() -> TestSim {
 }
 
 /// The table: every unit kind against every kind of target, in a game. An armed unit attacks an enemy, seen or
-/// remembered (design change 0139), unless its shield is up (0074); everything else is a Move, to the point or to
+/// remembered, unless its shield is up; everything else is a Move, to the point or to
 /// the object (a Follow for a unit). The Drone, unarmed (design change 0154: its HoverVehicle base can carry a
 /// turret, it has none), gathers a patch it can gather, seen or remembered, and moves to or follows everything else:
-/// an enemy too (design change 0136), its own Egress Node while it carries nothing (0140), and a patch under a plate
+/// an enemy too, its own Egress Node while it carries nothing, and a patch under a plate
 /// (question Q0037 point 11).
 #[test]
 fn the_default_order_of_each_unit_kind_on_each_kind_of_target() {
@@ -168,7 +168,7 @@ fn the_default_order_of_each_unit_kind_on_each_kind_of_target() {
 /// The rule itself (`resolve`), on what no unit of the game has yet: a loaded worker on its drop-off (design change
 /// 0140: "Own Egress Node (carrying resources) → Drop off resources") and on another's; attacks of each TargetDomain
 /// against targets of each domain (`systems/combat.md > ValidTarget` 3); an indestructible enemy; and the Riot
-/// Shield, which turns any attack into a follow (0074).
+/// Shield, which turns any attack into a follow.
 #[test]
 fn the_rule_on_abilities_and_targets() {
     let armed = |domain| Abilities {
@@ -258,7 +258,7 @@ fn the_rule_on_abilities_and_targets() {
         follow
     );
     // An own Tunnel (slice M4-C, `systems/controls/commands.md > Enter`): Enter for a unit its tier lets in, after a
-    // loaded worker's Drop Off there; (M6-SD) an air unit's at Tier 3 alone, by the air doors (plan decision T96:
+    // loaded worker's Drop Off there; an air unit's at Tier 3 alone, by the air doors (plan decision T96:
     // "Enter on an own Tier 3 Tunnel for an air unit"), a Move to it below.
     let enter = OrderKind::Enter(ObjectId(5));
     let tunnel = |transit, drop_off| Aimed {
@@ -331,7 +331,7 @@ fn the_rule_on_abilities_and_targets() {
         assert_eq!(resolve(recruit, Aim::Object(armory)), enter);
     }
     assert_eq!(resolve(armed(TargetDomain::Ground), Aim::Object(armory)), follow);
-    // (M5-E) An own building under construction that Recruits build from outside (`factions/cults/units/recruit.md >
+    // An own building under construction that Recruits build from outside (`factions/cults/units/recruit.md >
     // Right-Click Resolution`: "In-progress own building → Assist Construction"): Assist for a unit that builds its
     // kind, loaded or not; a Move to it for any other. An Armory under construction takes no one in, so a Recruit
     // assists it.
@@ -352,7 +352,7 @@ fn the_rule_on_abilities_and_targets() {
         }
         assert_eq!(resolve(armed(TargetDomain::Ground), Aim::Object(site)), follow);
     }
-    // (M5-N8) A damaged own building or vehicle, complete, that the unit's type repairs (`factions/cults/units/
+    // A damaged own building or vehicle, complete, that the unit's type repairs (`factions/cults/units/
     // recruit.md > Right-Click Resolution`: "Damaged own building or vehicle (completed) → Repair, **unless the
     // building can be entered** by the selection: then **Enter** wins"; `factions/syndicate/units/agent.md >
     // Right-Click Resolution`: "Own Tunnel (not carrying resources) → Enter (also when damaged: Enter wins over
@@ -386,7 +386,7 @@ fn the_rule_on_abilities_and_targets() {
             ..damaged(ObjectKind::Armory)
         };
         assert_eq!(resolve(recruit, Aim::Object(armory)), enter);
-        // (M5-S2b) Unless it is full (design change 0378: "a damaged enterable building that is **full at the moment
+        // Unless it is full (design change 0378: "a damaged enterable building that is **full at the moment
         // of the click** resolves to **Repair** [...]. This applies to every building that holds units"): the Recruit
         // repairs a full damaged Armory or Garrison, and enters a full one with nothing to repair; a Militant, whose
         // type repairs nothing, gets the Enter, which ends at the door (the normal Full-building rule).
@@ -434,7 +434,7 @@ fn the_rule_on_abilities_and_targets() {
             "{kind:?}"
         );
     }
-    // (M6-CM) An illusion (`sc_sim::mirage`) enters a Garrison as a Disciple does, and follows an Altar, which a
+    // An illusion (`sc_sim::mirage`) enters a Garrison as a Disciple does, and follows an Altar, which a
     // Disciple enters: "Illusions can't be augmented at the Altar themselves" (`factions/cults/units/disciple.md >
     // Spells > Mirage`).
     let disciple = Abilities {
@@ -461,7 +461,7 @@ fn the_rule_on_abilities_and_targets() {
     assert_eq!(resolve(illusion, Aim::Object(garrison)), enter);
     assert_eq!(resolve(disciple, Aim::Object(altar)), enter);
     assert_eq!(resolve(illusion, Aim::Object(altar)), follow);
-    // (M6-ST1) An own carrier that loads now (`sc_sim::carry`) is boarded by the infantry, full or not ("**Loading**:
+    // An own carrier that loads now (`sc_sim::carry`) is boarded by the infantry, full or not ("**Loading**:
     // right-click the transport with infantry selected (Enter)",
     // `factions/syndicate/units/subterranean_transport.md > Placeholder stats`), and followed by anyone else: a
     // vehicle, and itself.

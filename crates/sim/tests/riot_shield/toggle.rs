@@ -1,6 +1,6 @@
 //! The two unit types and the toggle's window (design changes 0171 to 0174, which answer question Q0020;
 //! `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`, `> During the toggle`, `> Toggle time`):
-//! the type switches at the press (design change 0198); while the shield goes up or down the unit is slow and doesn't
+//! the type switches at the press; while the shield goes up or down the unit is slow and doesn't
 //! attack, and only a shield all the way up protects; a press mid-way turns back from there; a raise pressed
 //! mid-attack waits for the shot; the Barracks trains the Peacekeeper, and both types cost the same Unit Control.
 
@@ -21,7 +21,7 @@ fn kind_changes(t: &TestSim) -> Vec<(Tick, u32, ObjectKind, ObjectKind)> {
 }
 
 /// Design change 0173 (`> Two unit types`): "Raising or lowering the shield switches the unit's type", **at the
-/// press** (design change 0198). A walking Peacekeeper raised in tick 3 is a Peacekeeper (Shielded) from that tick
+/// press**. A walking Peacekeeper raised in tick 3 is a Peacekeeper (Shielded) from that tick
 /// on, its shield on its way up; lowered in tick 12, a Peacekeeper again from that tick, its shield on its way down.
 /// It stays the same unit: its id, HP and orders, and its walk goes on: 4 su in tick 2, 2 a tick from the raise to
 /// the end of the lowering (ticks 3 to 12 + T − 2), and 4 again from then on. "Cost and Unit Control are the same for

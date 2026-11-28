@@ -1,9 +1,9 @@
-//! The Drone Operator — `factions/gdo/units/drone_operator.md` (design change 0366, slice M6-GK): "GDO specialist
+//! The Drone Operator — `factions/gdo/units/drone_operator.md`: "GDO specialist
 //! infantry, trained at the Barracks once the player owns a Career Campus. Carries explosive suicide drones, launches
 //! them one at a time and pilots them into enemies." Its drone is a kind of its own ([`OPERATOR_DRONE`]: "The drone is
 //! a separate flying unit **controlled directly by the player**"), named "Drone" as the design names it, its kind
 //! `OperatorDrone` beside the Colonists' `Drone` (plan decision T84). Their numbers are the design's "Placeholder
-//! stats" (design change 0421). (M6-GD) The operator's drone stock, which Build Drone fills and Launch Drone spends
+//! stats". The operator's drone stock, which Build Drone fills and Launch Drone spends
 //! (`UnitDef::stock`, `crate::stock`), the drone's explosion (its attack) and its leash and battery (`UnitDef::tether`,
 //! `crate::tether`), and the operator's Barracks entry ([`RECIPE`], in the Barracks' `production` since slice M6-GD).
 
@@ -17,7 +17,7 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/gdo/units/drone_operator.md`: the operator's placeholder stats (design change 0366).
+/// `factions/gdo/units/drone_operator.md`: the operator's placeholder stats.
 pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
     kind: ObjectKind::DroneOperator,
     name: "Drone Operator",
@@ -47,7 +47,7 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
         rugged_terrain_defense_bonus: Some(0.5),
         attack: None, // "The Drone Operator has **no weapon** of its own; its only offense is its drones."
         unit_control_cost: Some(1), // UnitControlCost 1
-        // `> Drone Stock` (design change 0421).
+        // `> Drone Stock`.
         stock: Some(StockDef {
             item: ObjectKind::OperatorDrone, // "launches a drone from its stock"
             max: 1,                          // "holds a **maximum of 1** (changed from 3)"
@@ -63,7 +63,7 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
 /// `factions/gdo/units/drone_operator.md > Placeholder stats`: "Drone (designer placeholders, 2026-11-26; Q0155):
 /// UnitBase **HoverCraft**; **Unit Control 0** (it is spent like ammunition); PointArmor 0, FullArmor 0; **Groupable
 /// true** (several drones can be flown as one group). Air unit 24x24; MaxHP 30; top speed 10 su/frame [...]; SightRange
-/// 5". (M6-GD) Its explosion, its attack, used once ("**AoE** (user, 2026-11-27), Damage **150** total, AoERadius **48
+/// 5". Its explosion, its attack, used once ("**AoE** (user, 2026-11-27), Damage **150** total, AoERadius **48
 /// su**, melee range"), and its leash and battery (`> Drone limits — how a drone ends`).
 pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
     kind: ObjectKind::OperatorDrone,
@@ -82,7 +82,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft, // UnitBase **HoverCraft**
         // "top speed 10 su/frame (DragMovement ForwardAcceleration 0.9, OmniDirectionalAcceleration 0.1, DragRatio
-        // 0.1, TurnRate 10°/frame, as the Supply Chopper; Q0154)" (design change 0420).
+        // 0.1, TurnRate 10°/frame, as the Supply Chopper; Q0154)".
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.9,
             omni_directional_acceleration: 0.1,
@@ -101,7 +101,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
                 blast: BlastDomain::Attack,
             },
             damage: 150.0, // Damage **150** total
-            // Range: melee, a reach of 8 su, a placeholder (design change 0149).
+            // Range: melee, a reach of 8 su, a placeholder.
             range: MELEE_CONTACT_GU,
             min_range: 0.0,
             projectile_speed: None, // FullyConnected: no projectile
@@ -128,8 +128,8 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
 };
 
 /// `factions/gdo/structures/barracks.md > Produces`, and `> Placeholder stats` of
-/// `factions/gdo/units/drone_operator.md`: "trained at the Barracks on **R** (Q0155) [...] Cost: Barracks, 100 Space
-/// Crystals **+ 1 Supply** (user, 2026-11-26; was 2), 160 frames" (design change 0441), behind its Unit Prerequisite,
+/// `factions/gdo/units/drone_operator.md`: "trained at the Barracks on **R** [...] Cost: Barracks, 100 Space
+/// Crystals **+ 1 Supply** (user, 2026-11-26; was 2), 160 frames", behind its Unit Prerequisite,
 /// "TechPrerequisite - player owns at least one Career Campus". In the Barracks' `production` since slice M6-GD, which
 /// built the Supply cost (`Recipe::supplies`: "paid with the crystals when queued", `sim/producers/queuing.rs`).
 pub(crate) const RECIPE: Recipe = Recipe {
@@ -146,7 +146,7 @@ mod tests {
     use crate::defs::Domain;
 
     /// The operator's placeholder stats: LightInfantry, 24×24, MaxHP 45, armour 1/1, SightRange 6, Unit Control 1; the
-    /// Peacekeeper's movement; no weapon. (M6-GD) Its stock: one drone at the start, one at most, another for 50 Space
+    /// Peacekeeper's movement; no weapon. Its stock: one drone at the start, one at most, another for 50 Space
     /// Crystals in 160 frames. Its Barracks entry, 100 Space Crystals and 1 Supply in 160 frames behind a Career
     /// Campus, is the Barracks' fourth (`super::super::super::structures::barracks`).
     #[test]
@@ -186,9 +186,9 @@ mod tests {
         assert_eq!(RECIPE, recipe);
     }
 
-    /// The drone's (design change 0421): a HoverCraft in the air, 24×24, named "Drone", MaxHP 30, no armour,
+    /// The drone's: a HoverCraft in the air, 24×24, named "Drone", MaxHP 30, no armour,
     /// SightRange 5, Groupable, Unit Control 0; DragMovement to a top speed of 10 su a frame, turning 10° a frame, as the
-    /// Supply Chopper's; a SeparationRadius of 32 su, more than its Silhouette. (M6-GD) Its explosion, a melee attack
+    /// Supply Chopper's; a SeparationRadius of 32 su, more than its Silhouette. Its explosion, a melee attack
     /// on the ground of 150 over 48 su; its leash of 8 GU and its battery of 320 frames; no stock of its own.
     #[test]
     fn the_operators_drone_follows_the_design() {

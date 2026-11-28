@@ -337,7 +337,7 @@ fn spawn_status_line(commands: &mut Commands) {
     ));
 }
 
-/// The F1 help. (M5-S6) A play-test says so in the game's top bar (`crate::hud::TopBarNote::PlayTest`), in place of
+/// The F1 help. A play-test says so in the game's top bar (`crate::hud::TopBarNote::PlayTest`), in place of
 /// the banner laid over it here, which covered its figures.
 fn spawn_overlays(commands: &mut Commands) {
     commands.spawn((

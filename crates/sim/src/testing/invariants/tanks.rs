@@ -1,4 +1,4 @@
-//! (M6-SB) The tank invariant N1 (`Object::tanks`, `Sim::patches`, `crate::patches`): an object has tanks exactly when
+//! The tank invariant N1 (`Object::tanks`, `Sim::patches`, `crate::patches`): an object has tanks exactly when
 //! its type has a tank (`UnitDef::tanks`), and a tank its type doesn't have is full and off; a toggle is on only with a
 //! charge left in its tank ("an empty tank switches its toggle off", design change 0425), its trail's newest patch on
 //! the ground where it says, and off it names none; a unit held off the map has both off ("Entering the Tunnel Network

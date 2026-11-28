@@ -3,7 +3,7 @@
 //! selectable, nor their raised Riot Shields, leave its selection, can't be targeted and aren't marked by command
 //! indicators; combat effects in the fog don't show; the debug toggle and `--no-fog` show everything; the map editor
 //! never shows fog. Headless, one tick per update, as in `client.rs`. A new map size gets a new texture that the
-//! layer shows: `texture` (slice M5-Z3).
+//! layer shows: `texture`.
 
 mod texture;
 
@@ -289,8 +289,8 @@ fn hidden_enemies_cannot_be_targeted_or_marked() {
     assert_eq!(markers(&app), []);
 }
 
-/// Shots and deaths player 1 can't see don't show: a shot only along the part of its path over Visible tiles
-/// (design change 0177), a death marker on a Visible tile or for one of the player's own objects. Player 1's
+/// Shots and deaths player 1 can't see don't show: a shot only along the part of its path over Visible tiles,
+/// a death marker on a Visible tile or for one of the player's own objects. Player 1's
 /// Peacekeeper on (4, 8) sees up to tile (9, 8) along the row: a shot within that is drawn whole, a shot from (18, 8)
 /// only from the east edge of (9, 8) on, and one between (18, 8) and (20, 8) not at all. A fight between two of
 /// player 2's units in player 1's fog draws nothing for player 1.
@@ -338,7 +338,7 @@ fn combat_in_the_fog_shows_nothing() {
 
     order(&mut app, P2, 2, OrderKind::Attack(ObjectId(3)));
     let ordered = tick(&app);
-    // The Guard's shot lands after its Aim of 4 ticks (design change 0186).
+    // The Guard's shot lands after its Aim of 4 ticks.
     run_until(&mut app, ordered + 6);
     assert!(
         !app.world().resource::<CombatEffects>().tracers.is_empty(),

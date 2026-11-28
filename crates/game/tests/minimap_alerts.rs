@@ -2,7 +2,7 @@
 //! headless game, one tick an update, as player 1: a hit on one of their buildings off screen pings at its spot and
 //! one on screen doesn't; a fight goes on pinging once every 10 s, and two fights far apart ping each; the ring shrinks
 //! and fades and is gone after 2 s; Space centres the camera on the latest alert, and does nothing before the first;
-//! a restart (the playtest menu's) leaves no alert of the old game; and (design change 0453) a crush pings nothing.
+//! a restart (the playtest menu's) leaves no alert of the old game; and a crush pings nothing.
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;

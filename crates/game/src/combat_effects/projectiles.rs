@@ -1,10 +1,10 @@
-//! (M4-O) Projectiles in flight (plan decision T52): each drawn from its launch (`SimEvent::ProjectileLaunched`) to its
+//! Projectiles in flight (plan decision T52): each drawn from its launch (`SimEvent::ProjectileLaunched`) to its
 //! landing, along the straight path from where it left to the point it was locked on
 //! (`systems/combat.md > DoublyDisjointed`: it "travels to the location the target was at at the end of the Aiming
 //! phase"), at the place the ticks gone of its flight put it, lifted off the ground by a cosmetic arc with its shadow
-//! under it. Placeholders until the art direction (Q0001): a lob as a grenade's, for every projectile but a missile;
+//! under it. Placeholders until the art direction: a lob as a grenade's, for every projectile but a missile;
 //! each in its thrower's style ([`ShotStyle::of`], from its kind's client module, plan decision T52): the Grenadier's
-//! a grenade with its fuse lit (slice M4-U), any other a plain ball. (M5-K) A missile, the Rocketman's
+//! a grenade with its fuse lit, any other a plain ball. A missile, the Rocketman's
 //! ([`ShotStyle::Missile`]), flies flat instead, from the shooter's muzzle to the target's body as a shot does
 //! (`super::draw::MUZZLE_LIFT`), up to an aircraft's flight ([`Flight::lift`]), nose first with its exhaust lit
 //! ([`missile_shape`]). A homing missile (HeadDisjointed, `sc_sim::combat::projectiles::Homing`) has no path known at
@@ -39,7 +39,7 @@ const SHADOW: Vec2 = Vec2::new(5.0, 3.0);
 /// A grenade's lit fuse: a spark on its top, its radius su (placeholders, Q0001).
 const FUSE: Color = Color::srgb(1.0, 0.85, 0.35);
 const FUSE_RADIUS: f32 = 2.0;
-/// (M5-K) A missile's body, its length and width, its exhaust's flame's length and width, and its shadow's radii, su,
+/// A missile's body, its length and width, its exhaust's flame's length and width, and its shadow's radii, su,
 /// and the flame's and the nose's colours (placeholders, Q0001).
 const MISSILE_LENGTH: f32 = 14.0;
 const MISSILE_WIDTH: f32 = 3.0;
@@ -67,7 +67,7 @@ pub struct Flight {
     pub to: Vec2,
     /// The tick it lands in.
     pub lands_at: Tick,
-    /// (M5-K) How far above the ground its two ends are drawn, terrain levels, as a shot's are (`super::Tracer::lift`):
+    /// How far above the ground its two ends are drawn, terrain levels, as a shot's are (`super::Tracer::lift`):
     /// its shooter's flight and its target's at its launch (`crate::object_render::flight_lift`), so that a missile at
     /// an aircraft flies up to it.
     pub lift: (f32, f32),
@@ -97,7 +97,7 @@ impl Flight {
 
     /// How high above its point on the ground it is drawn at `progress`, su: the arc's parabola, [`ARC`] of its path's
     /// length halfway, over a line from the shooter's muzzle (`draw::MUZZLE_LIFT` up) down to the ground it lands on;
-    /// (M5-K) a missile's at a muzzle's height all the way, flat, from its shooter's body to its target's.
+    /// a missile's at a muzzle's height all the way, flat, from its shooter's body to its target's.
     pub fn height(&self, progress: f32) -> f32 {
         if ShotStyle::of(self.weapon) == ShotStyle::Missile {
             return MUZZLE_LIFT;
@@ -106,7 +106,7 @@ impl Flight {
         arc + MUZZLE_LIFT * (1.0 - progress)
     }
 
-    /// (M5-K) Its lift at `progress`, terrain levels: from its shooter's to its target's ([`Flight::lift`]).
+    /// Its lift at `progress`, terrain levels: from its shooter's to its target's ([`Flight::lift`]).
     pub fn lift_at(&self, progress: f32) -> f32 {
         self.lift.0 + (self.lift.1 - self.lift.0) * progress
     }
@@ -134,7 +134,7 @@ pub fn shows_flight(sim: &Sim, sight: &Sight, flight: &Flight, progress: f32) ->
 }
 
 /// The projectile at `progress` of its way, in its shooter's colour, above its shadow on the ground; a grenade
-/// ([`ShotStyle::Grenade`]) with its fuse lit on its top; (M5-K) a missile ([`ShotStyle::Missile`]) as
+/// ([`ShotStyle::Grenade`]) with its fuse lit on its top; a missile ([`ShotStyle::Missile`]) as
 /// [`missile_shape`] draws one, heading along its path.
 pub(super) fn projectile_shape(mesh: &mut ColorMesh, map: &Map, flight: &Flight, progress: f32, z: f32) {
     let ground = flight.ground(progress);
@@ -166,7 +166,7 @@ pub(super) fn projectile_shape(mesh: &mut ColorMesh, map: &Map, flight: &Flight,
     }
 }
 
-/// (M5-K) A missile to draw, view space: its body's middle, the way it heads (a unit vector), its shadow's place on the
+/// A missile to draw, view space: its body's middle, the way it heads (a unit vector), its shadow's place on the
 /// ground under it, and its shooter's owner, whose colour its body is.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Missile {
@@ -176,7 +176,7 @@ pub struct Missile {
     pub owner: Option<PlayerId>,
 }
 
-/// (M5-K) The homing missiles in flight that `sight` shows (module docs): each of the sim's store with a flight of its
+/// The homing missiles in flight that `sight` shows (module docs): each of the sim's store with a flight of its
 /// own (`sc_sim::combat::projectiles::Projectile::homing`), between where the last two ticks left it, `alpha` of the
 /// way (`Homing::prev` to `Homing::pos`, as an object is drawn), while its point on the ground is over a tile Visible
 /// to the player (`core/vision.md > Attacks from outside vision`, design change 0293). It is lifted from its shooter's
@@ -215,7 +215,7 @@ pub fn homing_missiles(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuni
         .collect()
 }
 
-/// (M5-K) A missile (placeholder look, Q0001): its shadow on the ground, and over it a slim body in its shooter's
+/// A missile (placeholder look, Q0001): its shadow on the ground, and over it a slim body in its shooter's
 /// colour, dark-rimmed, with a pale nose ahead and its exhaust's flame behind.
 pub(super) fn missile_shape(mesh: &mut ColorMesh, missile: &Missile, z: f32) {
     oval(
@@ -307,7 +307,7 @@ mod tests {
         assert_eq!(f.height(1.0), 0.0);
     }
 
-    /// (M5-K) A missile (a Rocketman's) flies flat, at a muzzle's height all the way, and up from its shooter's flight
+    /// A missile (a Rocketman's) flies flat, at a muzzle's height all the way, and up from its shooter's flight
     /// to its target's: half way up to an aircraft at half its way.
     #[test]
     fn a_missile_flies_flat_up_to_its_target() {
@@ -323,7 +323,7 @@ mod tests {
         assert_eq!(missile.lift_at(1.0), 3.0);
     }
 
-    /// (M5-K) A homing missile is drawn from the sim's store (`Sim::projectiles`): between where the last two ticks
+    /// A homing missile is drawn from the sim's store (`Sim::projectiles`): between where the last two ticks
     /// left it, `alpha` of the way, at a muzzle's height over the ground (a ground unit at each end), heading the way
     /// it flies, east at its target; in its shooter's owner's colour. Only a viewer who sees its point on the ground
     /// sees it: none for one who sees nothing.

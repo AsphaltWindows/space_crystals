@@ -111,7 +111,7 @@ fn a_kind_costing_150_refunds_112() {
         command: cancel,
     });
     assert_eq!(refused, Err(Reject::NoOperation(TUNNEL)));
-    // Its own Cancel Construction, the site's only command (design change 0254).
+    // Its own Cancel Construction, the site's only command.
     next(&mut t, expand(16, 12));
     let Some(Operation::Building(site)) = operation(&t) else {
         panic!("the Tunnel builds again: {:?}", operation(&t));

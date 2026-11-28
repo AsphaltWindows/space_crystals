@@ -149,7 +149,7 @@ fn unit_control(sim: &Sim) {
         let usages: u32 = halls.iter().map(|hall| lineages.usage(hall.id)).sum();
         let orphans = lineages.orphaned(p.id);
         let alive: u32 = everything(sim)
-            // (M6-CM) An illusion costs none (`sc_sim::mirage`: "They use **no Unit Control**").
+            // An illusion costs none (`sc_sim::mirage`: "They use **no Unit Control**").
             .filter(|o| o.owner == Some(p.id) && !sc_sim::mirage::is_illusion(o))
             .map(|o| cost(o.kind))
             .sum();
@@ -176,7 +176,7 @@ fn unit_control(sim: &Sim) {
 }
 
 /// Held units (module docs): only in buildings that are on the map, hold units and are their owner's, at sites, or
-/// (M6-ST1) aboard their owner's carriers in the game, on the map or held (`sc_sim::carry`).
+/// aboard their owner's carriers in the game, on the map or held (`sc_sim::carry`).
 fn held(sim: &Sim) {
     let tick = sim.tick();
     for held in sim.held() {

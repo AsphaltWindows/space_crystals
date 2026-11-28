@@ -28,7 +28,7 @@ fn outcomes(t: &TestSim, target: u32) -> (usize, usize, usize) {
 /// two Sparrows (4, 5), spawned directly 280 su east of them and 180 su apart, which circle where they came into the
 /// game, in sight; auto-targeting off, so that nobody fights but on orders. In tick 2 all three lock onto Sparrow 4
 /// and, Shift-queued, onto Sparrow 5 (a queued order waits behind the lock, design change 0438). Sparrow 4 falls to
-/// three locked missiles, (M5-S8) each a whole burst on its centre ([`BURST`]); then the locks on Sparrow 5 start,
+/// three locked missiles, each a whole burst on its centre ([`BURST`]); then the locks on Sparrow 5 start,
 /// LockOnDuration again, and it falls too, the other Sparrow too far off for a burst to reach. Every missile they fire
 /// is a locked one, every hit a whole burst, and the Rocketmen end idle.
 #[test]
@@ -126,7 +126,7 @@ fn a_circling_sparrow_dodges_the_normal_missile_and_never_a_locked_one() {
 /// SightRange of 6 grid units, where player 1's Generators round the field keep it in sight. Every second in which none
 /// of the Rocketmen has a lock under way and player 1 sees the Sparrow, player 1 orders all three to lock onto it
 /// again, as a player would: a lock breaks as the Sparrow leaves its LockRange of 7. Within 30 seconds the Sparrow
-/// falls, the locked missiles' hits among those it takes, every one a whole burst on its centre ([`BURST`]); (M5-S8) a
+/// falls, the locked missiles' hits among those it takes, every one a whole burst on its centre ([`BURST`]); a
 /// normal missile's burst may graze it, and takes no more. Fired at an aircraft, no burst hits the Rocketmen under it,
 /// and the three stand.
 #[test]

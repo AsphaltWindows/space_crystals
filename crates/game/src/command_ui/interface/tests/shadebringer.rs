@@ -1,4 +1,4 @@
-//! (M6-SB) The Shadebringer's panel as plain data, read from a game (`factions/syndicate/units/shadebringer.md >
+//! The Shadebringer's panel as plain data, read from a game (`factions/syndicate/units/shadebringer.md >
 //! ObjectInterfaceState`: "Move-type commands like a combat unit without an attack, plus the two toggles"; `>
 //! Placeholder stats`: "Toggles follow the mode-switch rule (keep orders, not queueable). Hotkeys: **R** Sludge, **F**
 //! Cover"): what its key shows, and what the gate says greys it. In a game: `crates/game/tests/commands/sludge.rs`.

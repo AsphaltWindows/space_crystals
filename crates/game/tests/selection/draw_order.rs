@@ -1,6 +1,6 @@
 //! What is drawn in front where objects overlap, and so what a click there picks (`docs/architecture/client-architecture-visuals.md > Client
 //! architecture > Visuals > Draw order`): a unit is drawn above every structure, also while it crosses one's
-//! footprint, as a unit walking out of a portal's energy doorway does (slice M3-D2, design change 0145), and its
+//! footprint, as a unit walking out of a portal's energy doorway does, and its
 //! selection ring between the two; a click on it picks the unit, not the portal under it, also once it is stuck there
 //! half out (design change 0145, point 4: "a normal unit there"; slice M3-K2a).
 
@@ -159,7 +159,7 @@ fn walled_in_bio_portal() -> Scenario {
 /// Where the Sabre of [`walled_in_bio_portal`] stops, half out.
 const HALF_OUT: Vec2 = Vec2::new(1664.0, 864.0);
 
-/// Design change 0145, point 4 (slice M3-K2a): a unit that can't get out of a portal stays "half out at the edge of
+/// Design change 0145, point 4: a unit that can't get out of a portal stays "half out at the edge of
 /// the footprint. It is a normal unit there (selectable, attackable, able to attack)". A click on the half of the
 /// Sabre still over the portal picks it, drawn above the portal, though it stands in its doorway (its attacks:
 /// `sc_sim`'s `production::half_out`).

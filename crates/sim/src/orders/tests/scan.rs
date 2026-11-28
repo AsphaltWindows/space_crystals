@@ -301,7 +301,7 @@ fn an_idle_artillery_rig_fires_on_an_enemy_another_spots_within_its_range() {
     assert!(fired(&t), "it fires");
 }
 
-/// Dropping a target (design change 0490): a Guard holding a Peacekeeper 200 su off lets go of it once it stands 300
+/// Dropping a target: a Guard holding a Peacekeeper 200 su off lets go of it once it stands 300
 /// su off, beyond the reach (4 grid units) though the Guard's owner still sees it, and takes nothing else.
 #[test]
 fn an_idle_unit_drops_a_target_that_leaves_its_reach() {
@@ -331,7 +331,7 @@ fn an_idle_unit_drops_a_target_that_leaves_its_reach() {
     );
 }
 
-/// Dropping a target (design change 0490): the deployed Artillery Rig of
+/// Dropping a target: the deployed Artillery Rig of
 /// [`an_idle_artillery_rig_fires_on_an_enemy_another_spots_within_its_range`] lets go of its target once the
 /// Shadebringer that spotted it, 5.5 grid units north of it (beyond the Peacekeeper's Range, so that no shot of the
 /// Peacekeeper's reveals it), is gone and the vision of the player has caught up, though it lies within the reach.

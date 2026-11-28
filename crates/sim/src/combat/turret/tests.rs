@@ -1,4 +1,4 @@
-//! (M5-U1) A unit's turret in phase 5e (`super`): its arc and its turn (`systems/units.md > TurretAttributes`), and
+//! A unit's turret in phase 5e (`super`): its arc and its turn (`systems/units.md > TurretAttributes`), and
 //! plan U1's acceptance of them, on the test turret units (`super::testing`): the time a turn takes before the first
 //! shot, a cone that holds its fire until the base turns, and a turret that fires on the move. What locks its targets
 //! is tested with its behaviour (`orders::turret`).

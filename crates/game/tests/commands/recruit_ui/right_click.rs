@@ -15,7 +15,7 @@ const GROUND: Vec2 = Vec2::new(1400.0, 800.0);
 const ARMORY_SITE: TilePos = TilePos::new(20, 9);
 
 /// 0400's Verification 1: "Select Recruits, open Basic Construct and right-click ground: the Recruits move and the
-/// build menu stays open." W opens Basic Construct (design change 0398). The pointer previews the right-click as in
+/// build menu stays open." W opens Basic Construct. The pointer previews the right-click as in
 /// DefaultState, Move (**reading**: the pointer rules list no menu, `space_crystals::command_ui::pointer_display`). The
 /// right-click gives the four Recruits their Move there, one order, and the menu stays open while they walk.
 #[test]

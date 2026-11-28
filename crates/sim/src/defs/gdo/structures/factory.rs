@@ -1,11 +1,11 @@
 //! The Factory — `factions/gdo/structures/factory.md` (design change 0366, slices M6-GK and M6-GF): "GDO vehicle
 //! production structure. Allows the building of vehicles." Its numbers are the design's "Placeholder stats" (plan
-//! decision T84). (M6-GF) The Deployment Center constructs it ([`RECIPE`], in its `constructs`), behind a Barracks, and
+//! decision T84). The Deployment Center constructs it ([`RECIPE`], in its `constructs`), behind a Barracks, and
 //! it produces "as the Barracks (queue 20, refunds, rally)": its vehicles out of the doorway of its exit side, B, their
 //! boxes turned to face out of it (plan decision T100, `ExitRule::Side`), and it starts with the default RallyPoint of a
 //! building that releases vehicles through an exit side (`core/entities.md > Entrance and exit > Exit Doorway` point
 //! 7, design changes 0446 and 0447: 3 grid units out, `ProductionDef::default_rally`). It trains the Raptor and the
-//! Twister, and (M6-GA) the Artillery Rig behind Advanced Mechanics; the Prospector, the design's other one, is slice
+//! Twister, and the Artillery Rig behind Advanced Mechanics; the Prospector, the design's other one, is slice
 //! M6-GP's, its entry held until then (`crate::defs::PLANNED_RECIPES`).
 
 use crate::defs::gdo::units::{artillery_rig, raptor, twister};
@@ -14,7 +14,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/gdo/structures/factory.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/structures/factory.md`: its placeholder stats.
 pub(crate) const FACTORY: ObjectDef = ObjectDef {
     kind: ObjectKind::Factory,
     name: "Factory",
@@ -35,16 +35,16 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
         symmetry: SymmetryType::ABAC, // SymmetryType ABAC (exit side B, like the Barracks)
         build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
         power: -30,                   // Power -30
-        // (M6-GF) "Production as the Barracks (queue 20, refunds, rally)": the Barracks' queue, refunds and rally point
+        // "Production as the Barracks (queue 20, refunds, rally)": the Barracks' queue, refunds and rally point
         // (`crate::production`), out of the doorway in the middle of side B, a vehicle's box turned to face out of it
         // (plan decision T100; `sim/producers/release.rs`'s `exit_half`, slice M5-N6's).
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::B), // "exit side B, like the Barracks"
             // `factions/gdo/structures/factory.md > Produces`, in its order: "Raptor: 100 Space Crystals, 240 frames
             // (15 seconds) (placeholder)" and "Twister: 125 Space Crystals, 320 frames (20 seconds) (placeholder)",
-            // its "+ 1 Supply" (design change 0441), each its def module's; (M6-GA) "Artillery Rig: 250 Space
+            // its "+ 1 Supply", each its def module's; "Artillery Rig: 250 Space
             // Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at least one Advanced Mechanics",
-            // its "+ 5 Supplies" (design change 0435). The Prospector's, behind Advanced Mechanics too, is held until
+            // its "+ 5 Supplies". The Prospector's, behind Advanced Mechanics too, is held until
             // slice M6-GP (`crate::defs::PLANNED_RECIPES`).
             recipes: &[raptor::RECIPE, twister::RECIPE, artillery_rig::RECIPE],
             recruitment: None,
@@ -63,7 +63,7 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
 };
 
 /// `factions/gdo/structures/deployment_center.md > Constructs`: "Factory: 250 Space Crystals, 480 frames (30 seconds)
-/// (placeholder). Requires: player owns at least one Barracks" (its own TechPrerequisite). (M6-GF) In the Deployment
+/// (placeholder). Requires: player owns at least one Barracks" (its own TechPrerequisite). In the Deployment
 /// Center's `constructs`.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Factory,
@@ -78,9 +78,9 @@ mod tests {
     use super::*;
 
     /// The placeholder stat block, ABAC, and its TechPrerequisite: a Barracks. Its Deployment Center entry, 250 Space
-    /// Crystals and 480 frames, is live (M6-GF). It constructs nothing, and produces as the Barracks does, out of side
+    /// Crystals and 480 frames, is live. It constructs nothing, and produces as the Barracks does, out of side
     /// B: the Raptor for 100 Space Crystals in 240 frames, then the Twister for 125 and 1 Supply in 320, each with no
-    /// prerequisite of its own, then (M6-GA) the Artillery Rig for 250 and 5 Supplies in 480, behind Advanced Mechanics;
+    /// prerequisite of its own, then the Artillery Rig for 250 and 5 Supplies in 480, behind Advanced Mechanics;
     /// with a default rally point 3 grid units out.
     #[test]
     fn the_factory_follows_the_design() {

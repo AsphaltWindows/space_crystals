@@ -37,7 +37,7 @@ fn buffs(objects: &BTreeMap<ObjectId, Object>, id: u32) -> Vec<Buff> {
     objects[&ObjectId(id)].buffs.clone()
 }
 
-/// "a unit is affected when its **centre** is inside" (Q0118): a centre on the circle's edge is in it, a hair beyond
+/// "a unit is affected when its **centre** is inside": a centre on the circle's edge is in it, a hair beyond
 /// it isn't, whatever the unit's size.
 #[test]
 fn a_unit_is_in_the_circle_by_its_centre() {
@@ -161,7 +161,7 @@ fn hash_of(value: &impl StateHash) -> u64 {
     h.finish()
 }
 
-/// (M6-SN) Widening `Buff::ability` to a [`BuffKind`] (plan decision T98) left every ability's buff as it was: hashed
+/// Widening `Buff::ability` to a [`BuffKind`] (plan decision T98) left every ability's buff as it was: hashed
 /// as its ability was, so that the states with one hash as they did, and saved by its ability's name, so that the
 /// files written before load; the Null Chamber's hashes as none of them does and saves as `"NullChamber"`. The kinds
 /// keep the abilities' order, the Null Chamber's last.
@@ -195,7 +195,7 @@ fn a_buff_kind_hashes_and_saves_as_its_ability_did() {
     assert!(serde_json::from_value::<BuffKind>(serde_json::json!("Detection")).is_err());
 }
 
-/// (M6-SN) The Null Chamber's buff is held by a manned unit, every Syndicate unit (`network::services::manned`), and
+/// The Null Chamber's buff is held by a manned unit, every Syndicate unit (`network::services::manned`), and
 /// not by a structure nor another faction's unit.
 #[test]
 fn the_null_chamber_s_buff_affects_the_syndicate_s_units() {

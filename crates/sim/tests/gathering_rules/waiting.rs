@@ -1,5 +1,5 @@
-//! Waiting at a crowded patch, the re-check and the return to the last mined patch (design change 0132), and which
-//! waiting Drone mines next (0133).
+//! Waiting at a crowded patch, the re-check and the return to the last mined patch, and which
+//! waiting Drone mines next.
 
 use super::*;
 

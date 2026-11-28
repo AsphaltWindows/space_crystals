@@ -5,7 +5,7 @@
 //! waits at 0% (`ProductionStatus::blocked`, one `SimEvent::ProductionWaiting`) and starts by itself once there is;
 //! a unit in production always finishes (Q0041 point 2). One test per point of 0143's Verification and of 0112's as
 //! 0143 amends it, a portal over capacity (slice M3-D's acceptance), the refunds of a waiting and of a producing
-//! producer (design changes 0084 and 0085), a cancel, a producer without power, and a game with waits saved and
+//! producer, a cancel, a producer without power, and a game with waits saved and
 //! replayed.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
@@ -389,8 +389,8 @@ fn a_waiting_unit_can_be_cancelled_for_a_full_refund() {
     assert_eq!(front(t.sim(), BARRACKS), (1, None));
 }
 
-/// The start check is made when the building would begin progress (design change 0143): a Barracks with nothing
-/// generated works at a power ratio of 0 (design change 0089), so its Peacekeeper doesn't start, takes no Unit
+/// The start check is made when the building would begin progress: a Barracks with nothing
+/// generated works at a power ratio of 0, so its Peacekeeper doesn't start, takes no Unit
 /// Control and doesn't wait for any, though there is room for one. With a Generator it starts.
 #[test]
 fn a_barracks_without_power_starts_nothing_and_takes_nothing() {

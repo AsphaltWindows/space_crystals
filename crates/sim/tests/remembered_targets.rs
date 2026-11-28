@@ -29,8 +29,8 @@ const GENERATOR: ObjectId = ObjectId(5);
 const LAST_KNOWN: Vec2 = Vec2::new(2240.0, 320.0);
 /// Where unit 1's queued Move goes.
 const BACK: Vec2 = Vec2::new(1200.0, 700.0);
-/// The scout that saw the Generator is removed in tick 2: the Generator's tiles stay Visible for the fog delay
-/// (design change 0178), and player 1 remembers it out of its sight from this tick on.
+/// The scout that saw the Generator is removed in tick 2: the Generator's tiles stay Visible for the fog delay,
+/// and player 1 remembers it out of its sight from this tick on.
 const REMEMBERED: Tick = 2 + FOG_DELAY_TICKS;
 /// The tick of [`ordered`]'s orders.
 const ORDERED: Tick = REMEMBERED + 1;
@@ -267,7 +267,7 @@ fn the_walk_to_a_remembered_building_is_the_same_whether_or_not_it_stands() {
 /// The gate judges a remembered object by its record (design change 0139: no leak of the real state): an Attack on
 /// a remembered patch is `NotAttackable` whether or not the patch still exists, and a Move to it is taken; an object
 /// the player never saw stays out of reach (`NotVisible`, or `UnknownObject` for an id that names nothing): player
-/// 2's Generator, of its starting layout, never pre-known (design change 0159).
+/// 2's Generator, of its starting layout, never pre-known.
 #[test]
 fn the_gate_takes_remembered_objects_by_their_records() {
     let scenario = ScenarioBuilder::new(&format!("{}\n", ".".repeat(40)).repeat(12))

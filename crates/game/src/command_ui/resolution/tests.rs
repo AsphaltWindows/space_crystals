@@ -118,7 +118,7 @@ const SHIELDED: UnitCapabilities = combat_unit(Some(TargetDomain::Ground), false
 const UNARMED: UnitCapabilities = combat_unit(None, true);
 /// One that attacks anything.
 const UNIVERSAL: UnitCapabilities = combat_unit(Some(TargetDomain::Universal), true);
-/// A Drone: a worker without an attack, of the Drone's template (slice M3-J1); and one with a load.
+/// A Drone: a worker without an attack, of the Drone's template; and one with a load.
 const DRONE: UnitCapabilities = UnitCapabilities {
     template: Some(InterfaceTemplate::Drone),
     abilities: Some(Abilities {
@@ -178,7 +178,7 @@ fn clicks_resolve_by_what_is_under_the_cursor() {
     let left = |pending, target: MapTarget| target_order(pending, &target);
     assert_eq!(left(PanelCommand::Attack, enemy()), Some(OrderKind::Attack(id(6))));
     assert_eq!(left(PanelCommand::Attack, ground), Some(OrderKind::AttackMove(P)));
-    // Force-attack (0059, 0064): own and neutral destructible objects too, never an indestructible one.
+    // Force-attack: own and neutral destructible objects too, never an indestructible one.
     assert_eq!(left(PanelCommand::Attack, own()), Some(OrderKind::Attack(id(2))));
     assert_eq!(
         left(PanelCommand::Attack, neutral_unit()),
@@ -193,7 +193,7 @@ fn clicks_resolve_by_what_is_under_the_cursor() {
     assert_eq!(left(PanelCommand::Move, patch()), Some(object(8)));
     assert_eq!(left(PanelCommand::Patrol, ground), Some(OrderKind::Patrol(P)));
     assert_eq!(left(PanelCommand::Patrol, enemy()), None);
-    // Slice M4-O: the ground only, as `systems/controls/interface.md > AwaitingTarget[AttackGround]
+    // The ground only, as `systems/controls/interface.md > AwaitingTarget[AttackGround]
     // resolution` has it.
     assert_eq!(
         left(PanelCommand::AttackGround, ground),
@@ -203,11 +203,11 @@ fn clicks_resolve_by_what_is_under_the_cursor() {
     assert_eq!(left(PanelCommand::AttackGround, own()), None);
 }
 
-/// The Riot Shield's two rules. A right-click that would attack sends a shielded unit after the target instead
-/// (design change 0074): it follows a unit and moves to a structure. An explicit Attack, on any object, own ones too
+/// The Riot Shield's two rules. A right-click that would attack sends a shielded unit after the target instead:
+/// it follows a unit and moves to a structure. An explicit Attack, on any object, own ones too
 /// (force-attack), sends it to the object, a Move to it, as every unit that can't attack (design change 0398: "on a
 /// target they move to it (as a Move on that object)"); every other order of a targeting click, an AttackMove
-/// included (0076), goes to it as to the others.
+/// included, goes to it as to the others.
 #[test]
 fn a_raised_shield_follows_on_a_right_click_and_moves_to_the_target_of_an_explicit_attack() {
     assert_eq!(unit_right_click(SHIELDED, &enemy()), Some(object(6)));
@@ -323,10 +323,10 @@ fn each_unit_resolves_a_right_click_for_itself() {
     assert_eq!(resolved(BUILDING, MapTarget::ground(P)), None);
 }
 
-/// `factions/colonists/units/drone.md > Right-Click Resolution`, by the sim's one rule (design change 0136): a
-/// patch gives Gather, the player's own node Drop Off while the Drone carries a load and a Move there without one
-/// (design change 0140), an enemy a Move to it (unarmed: it follows a unit), the ground a Move. A target the player
-/// remembers resolves as one it sees, by what it knows (design change 0139); one it knows nothing of (only the fog's
+/// `factions/colonists/units/drone.md > Right-Click Resolution`, by the sim's one rule: a
+/// patch gives Gather, the player's own node Drop Off while the Drone carries a load and a Move there without one,
+/// an enemy a Move to it (unarmed: it follows a unit), the ground a Move. A target the player
+/// remembers resolves as one it sees, by what it knows; one it knows nothing of (only the fog's
 /// debug toggle shows it) gives a Move to it, which the sim refuses.
 #[test]
 fn a_drone_resolves_a_right_click_by_its_own_table() {
@@ -354,9 +354,9 @@ fn a_drone_resolves_a_right_click_by_its_own_table() {
 }
 
 /// Slice M3-J1's objects without a right-click: the Beacon, and an object that transforms (a Beacon deploying, an
-/// Egress Node under Warp In: design change 0116), which gets neither a template nor abilities. (M5-S6) But an
+/// Egress Node under Warp In: design change 0116), which gets neither a template nor abilities. But an
 /// unfinished building that will produce or release units, under Warp In or under construction, sets its rally point
-/// on what was right-clicked, "as on the finished building" (design change 0396): every type that has one.
+/// on what was right-clicked, "as on the finished building": every type that has one.
 #[test]
 fn the_beacon_and_a_transforming_object_resolve_nothing() {
     let modes = Modes::default().with_transforming([id(2)]);
@@ -498,7 +498,7 @@ fn a_menu_previews_the_right_click_as_default_state_does() {
     assert_eq!(pointer_display(placing, &[ARMED], &ground), D::Inactive);
 }
 
-/// `systems/controls/hud.md > Mixed Right-Click Preview` (design change 0063): the pointer shows what the
+/// `systems/controls/hud.md > Mixed Right-Click Preview`: the pointer shows what the
 /// units would do, or Mixed when they would do different things. Moving to a spot and following are both Move.
 #[test]
 fn units_that_would_do_different_things_show_the_mixed_pointer() {
@@ -518,7 +518,7 @@ fn units_that_would_do_different_things_show_the_mixed_pointer() {
     assert_eq!(preview(&[], enemy()), D::Inactive);
 }
 
-/// `systems/controls/interface.md > Production Building Default Right-Click` (design change 0086) and
+/// `systems/controls/interface.md > Production Building Default Right-Click` and
 /// `factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`: a producer's right-click, and a left-click
 /// while Set Rally Point awaits its target, set its rally point on what is under the cursor: the ground or any object
 /// (the producer itself too, which the sim takes as clearing it). It gives no order. The pointer shows Move

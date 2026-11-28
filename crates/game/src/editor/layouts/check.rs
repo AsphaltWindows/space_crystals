@@ -3,8 +3,8 @@
 //! every layout is valid on its own with "that faction's normal in-game placement rules, minus visibility" (`core/
 //! map_editor.md > Starting Layouts > Layout validation`, design change 0097: structures by the placement check in
 //! Layout mode, starting units by the unit-start rule) and, on a Skirmish Default map, holds only its faction's
-//! Starting Conditions (`> Skirmish Default restriction`). There are no visibility checks and no sight warnings
-//! (0097). The editor adds its own two rules for symmetric maps, as for pre-placed objects: an object goes in the
+//! Starting Conditions (`> Skirmish Default restriction`). There are no visibility checks and no sight warnings.
+//! The editor adds its own two rules for symmetric maps, as for pre-placed objects: an object goes in the
 //! editable part, and not across an axis onto its own image.
 
 use std::collections::BTreeSet;

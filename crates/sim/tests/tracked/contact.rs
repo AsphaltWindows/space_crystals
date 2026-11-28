@@ -9,7 +9,7 @@ use sc_sim::{MoveStatus, SpawnAt, Vec2};
 
 use super::{HAND, P1, done, facing, flat, move_to};
 
-/// A Hand of Heaven turned 30° drives at an idle Hand of Heaven of its owner, which stands (design change 0440), whose
+/// A Hand of Heaven turned 30° drives at an idle Hand of Heaven of its owner, which stands, whose
 /// middle is 4 su to its right of its line. Its front meets the other's corner: the face it met lies across its
 /// heading, so it steps straight sideways, to its left, the near side, by its own width of 40 su: not along an axis,
 /// and not by the 66.6 su its turned box is high. It keeps its facing all the while, moves nothing forward, and once

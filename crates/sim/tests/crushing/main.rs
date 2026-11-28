@@ -7,7 +7,7 @@
 //! was crushed in, so no exception is needed.
 //!
 //! One test binary:
-//! - `braking` (design change 0453): a tank sent onto a spot covered by enemy Peacekeepers crushes those it overlaps
+//! - `braking`: a tank sent onto a spot covered by enemy Peacekeepers crushes those it overlaps
 //!   and then blocks the others; one given Stop just before enemy infantry coasts into it and crushes it; one braking to
 //!   set off the other way crushes what it brakes into;
 //! - `spin`: design change 0418's Verification: an enemy Light Infantry against a stopped tank's side dies as the
@@ -19,7 +19,7 @@
 //!   every player is their own side);
 //! - `soak`: Hands of Heaven among both players' Peacekeepers, Recruits and Guards under random orders.
 //!
-//! The surfaced Subterranean Transport's crushing (design change 0419, slice M6-ST1) is `tests/transport`'s (`combat`).
+//! The surfaced Subterranean Transport's crushing is `tests/transport`'s (`combat`).
 
 mod braking;
 mod friendly;

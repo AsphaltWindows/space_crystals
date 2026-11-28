@@ -171,7 +171,7 @@ fn a_right_click_on_the_minimap_is_the_map_s_right_click_on_that_ground() {
 
 /// "Press A, left-click the minimap: they Attack Move there": the same AttackMove as a click on that ground point in
 /// the world view, and back to DefaultState; a Shift-click queues it and keeps the target awaited until Shift is let
-/// go, as on the map (design change 0070). The targeting click moves no camera, and a press that moves beyond the
+/// go, as on the map. The targeting click moves no camera, and a press that moves beyond the
 /// click allowance gives nothing, the target still awaited.
 #[test]
 fn a_targeting_click_on_the_minimap_is_the_map_s_click_on_that_ground() {
@@ -211,7 +211,7 @@ fn a_targeting_click_on_the_minimap_is_the_map_s_click_on_that_ground() {
     assert_eq!(dragged, []);
 }
 
-/// (M5-V2) Where player 1's Seeker of [`seeker_orders_after`] stands, in the world view.
+/// Where player 1's Seeker of [`seeker_orders_after`] stands, in the world view.
 const SEEKER_AT: Vec2 = Vec2::new(1200.0, 900.0);
 
 /// The orders a fresh game of player 1's Seeker, a Cults WheeledVehicle (CanReverse), gives after `act`, with the
@@ -233,7 +233,7 @@ fn seeker_orders_after(act: impl FnOnce(&mut App)) -> Vec<Given> {
     orders(&app)
 }
 
-/// (M5-V2) W: Reverse awaits a ground point (`systems/controls/interface.md > AwaitingTarget[Reverse] resolution`:
+/// W: Reverse awaits a ground point (`systems/controls/interface.md > AwaitingTarget[Reverse] resolution`:
 /// "Left-click Ground: issues Reverse command to that location"), so a left-click on the minimap gives the Seeker the
 /// same Reverse as a click on that ground point in the world view, and moves no camera.
 #[test]

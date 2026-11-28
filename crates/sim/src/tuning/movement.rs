@@ -12,17 +12,17 @@ tunables! {
     // Steering (`crate::mover`, `crate::movement`).
 
     /// `docs/movement.md > 5.6`: a unit runs its staggered checks in the ticks where `(tick + id) % stagger == 0`.
-    /// Placeholder (not in the design): the movement implementation's (slice M1-D); a quarter of the units check in
+    /// Placeholder (not in the design): the movement implementation's; a quarter of the units check in
     /// each tick, and each unit four times a second.
     stagger: Tick = 4,
 
     /// `docs/movement.md > 6.3`: a unit that found no way forward for this many ticks in a row counts as stationary
-    /// for the others. Placeholder (not in the design): the movement implementation's (slice M1-D), three quarters of a
+    /// for the others. Placeholder (not in the design): the movement implementation's, three quarters of a
     /// second.
     jammed_ticks: u16 = 12,
 
     /// `docs/movement.md > 6.3`, rule 4: a switch of `avoid_side` commits for this many ticks. Placeholder (not in the
-    /// design): the movement implementation's (slice M1-D), a second, so that a unit doesn't swap sides at every
+    /// design): the movement implementation's, a second, so that a unit doesn't swap sides at every
     /// contact.
     avoid_commit_ticks: Tick = 16,
 
@@ -35,7 +35,7 @@ tunables! {
 
     /// `docs/movement.md > 6.3`, rule 4: from this share of its move along the blocker's face on, a unit goes around on
     /// the side it leans to; below it the contact is head-on and `Mover::avoid_side` decides. Placeholder (not in the
-    /// design): the movement implementation's (slice M1-D).
+    /// design): the movement implementation's.
     lean: f32 = 0.3,
 
     /// The detour round a row of its owner's firing units passes the row's box at this distance, space units, so that
@@ -86,21 +86,21 @@ tunables! {
     // Friendly yielding (`systems/units.md > UnitCollision > Ground Collision > Friendly yielding`, design change 0022;
     // `docs/movement.md > 6.6`, `mover::sidestep`, `movement::yielding`; slice M1-Y).
 
-    /// Friendly yielding (0022): an idle unit whose centre is within this many space units of the line a mover walks
+    /// Friendly yielding: an idle unit whose centre is within this many space units of the line a mover walks
     /// along stands "in the middle" of its way, and steps to the side the mover isn't going round on; farther out it
     /// steps to the side it is already on. Placeholder (not in the design): slice M1-Y's.
     yield_centred_su: f32 = 4.0,
 
-    /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding` (design change 0022): the longest
+    /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: the longest
     /// "one short sidestep" of a yielding unit, in widths of its own silhouette. A placeholder, TBD in the design
     /// (0022, 0023: "sidestep distance"). The unit steps only as far as the mover's lane needs, up to this.
     yield_sidestep_widths: f32 = 1.0,
 
-    /// Friendly yielding (0022): the shortest sidestep, space units. Placeholder (not in the design): one, so that a
+    /// Friendly yielding: the shortest sidestep, space units. Placeholder (not in the design): one, so that a
     /// request always moves the unit a little.
     yield_min_sidestep_su: f32 = 1.0,
 
-    /// Friendly yielding (0022) in a dense idle group: a sidestep blocked by another idle unit of the owner passes the
+    /// Friendly yielding in a dense idle group: a sidestep blocked by another idle unit of the owner passes the
     /// request on, at most this many units deep; beyond that the first unit stays an ordinary blocker
     /// (`docs/movement.md > 6.6`). Placeholder (not in the design): slice M1-Y's.
     yield_chain_depth: u8 = 4,
@@ -125,41 +125,41 @@ tunables! {
 
     /// `docs/movement.md > 6.5`: a stuck unit that isn't in contact with a unit this very tick waits this many ticks
     /// more to meet its blocker again before it recovers without knowing it. Placeholder (not in the design): the
-    /// movement implementation's (slice M1-D), half a second.
+    /// movement implementation's, half a second.
     stuck_grace_ticks: Tick = 8,
 
-    // (M5-V1) Oriented Silhouettes (plan decision T78; `systems/units.md > UnitCollision > Collision Response
+    // Oriented Silhouettes (plan decision T78; `systems/units.md > UnitCollision > Collision Response
     // (Un-sticking)`: "Overlap caused by the rotation itself (a corner sweeping into a wall) follows the same
     // principle: the blocked part is discarded and the unit never ends up overlapping. The exact geometric method is a
     // technical choice"; `movement::collide::turn`).
 
-    /// (M5-V1) T78: "If blocked, it is halved up to five times, the free part is kept": a blocked turn of a Silhouette
+    /// T78: "If blocked, it is halved up to five times, the free part is kept": a blocked turn of a Silhouette
     /// that turns with its facing, or a move up to an oriented shape that the sweep's contact leaves inside it by a
     /// rounding, is bisected this many times, so the unit keeps all but at most a 32nd of the free part. Placeholder
     /// (not in the design: its "exact geometric method is a technical choice").
     step_halvings: u32 = 5,
 
-    /// (M5-V1) How far the corners of a Silhouette that turns with its facing move at most between two tries of its
+    /// How far the corners of a Silhouette that turns with its facing move at most between two tries of its
     /// turn: 4 su, a 16th of a tile. A turn is tried in parts no longer, so between two tries a corner can cut through
     /// at most the tip of another shape's corner, about half this deep, and it never ends inside one (each try is the
     /// predicates of invariants I1 and I2). A spin of the Hand of Heaven (64x40, its corners 37.7 su from its centre)
     /// at its SpinRate, 1/3 radian a tick, takes 4 tries. Placeholder (not in the design: a technical bound).
     turn_try_su: f32 = 4.0,
 
-    // (M5-V3) Tracked movement (`movement::tracked`; `systems/units.md > SpeedTurnRadiusMovement`, design change 0417).
+    // Tracked movement (`movement::tracked`; `systems/units.md > SpeedTurnRadiusMovement`, design change 0417).
 
-    /// (M5-V3) How many speeds the corner choice of a SpeedTurnRadiusMovement unit compares (`movement::tracked`): from
+    /// How many speeds the corner choice of a SpeedTurnRadiusMovement unit compares (`movement::tracked`): from
     /// a stop up to the leg's top speed, evenly spaced, both ends among them. It takes each turn at the one that makes
     /// it soonest, of those whose arc fits. Placeholder (not in the design, which leaves the method open: "the
     /// implementation may use pre-computed values"): 32 steps, 0.16 su a tick apart for the Hand of Heaven.
     corner_speeds: u32 = 32,
 
-    /// (M5-V3) The most a SpeedTurnRadiusMovement unit's arc turns between two of the poses at which the corner choice
+    /// The most a SpeedTurnRadiusMovement unit's arc turns between two of the poses at which the corner choice
     /// tests it against the nav grid: 22.5°. Placeholder (not in the design: a technical bound): between two tests the
     /// corners of the Hand of Heaven's Silhouette (37.7 su from its centre) bulge out of both by less than 1 su.
     arc_test_rad: f32 = core::f32::consts::FRAC_PI_8,
 
-    /// (M5-V3) How far a SpeedTurnRadiusMovement unit's heading may miss its steering waypoint, space units, and be
+    /// How far a SpeedTurnRadiusMovement unit's heading may miss its steering waypoint, space units, and be
     /// held as it is: at full speed the tread law turns it not at all, so it doesn't slow down to turn for less. It
     /// still passes within a step of the waypoint. And how near to where it passes a waypoint it counts as there,
     /// braking for the corner at it (`Tracked::ahead`). Placeholder (not in the design: a technical bound).
@@ -167,7 +167,7 @@ tunables! {
 }
 
 impl Movement {
-    /// Friendly yielding (0022): a sidestep ends this many ticks after the time its distance takes, however far the
+    /// Friendly yielding: a sidestep ends this many ticks after the time its distance takes, however far the
     /// unit got: time for the units it asked in turn to make room, one tick per link of the chain (so not a tunable of
     /// its own: [`Movement::yield_chain_depth`]'s).
     pub const fn yield_wait_ticks(&self) -> u8 {

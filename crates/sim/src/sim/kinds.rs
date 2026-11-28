@@ -2,7 +2,7 @@
 //! deploying into a Beacon (`factions/colonists/economy.md > Beacon Deployment`, slice M3-F), a Beacon warping in a
 //! building (`factions/colonists/economy.md > Warp In`, M3-E), a Legionnaire pressed to convert its weapon
 //! (`factions/colonists/units/weapon_conversion.md`, M3-B; its type switches at the press, design change 0198) and a
-//! Peacekeeper raising or lowering its Riot Shield (M3-S) each stay the same object, with the same `ObjectId`, so
+//! Peacekeeper raising or lowering its Riot Shield each stay the same object, with the same `ObjectId`, so
 //! selections, control groups, rally points and the fog's records keep it ("the Drone unit itself transforms into the
 //! Beacon in place").
 //!
@@ -63,10 +63,10 @@ impl Capabilities {
             orders: is_unit.then(Orders::default),
             mover: is_unit.then(Mover::default),
             // `systems/combat.md > AttackAttributes`: units that can attack, and structures that do (plan decision T49,
-            // slice M4-S1: the Laser Turret's `StructureDef::attack`); their weapon starts ready.
+            // The Laser Turret's `StructureDef::attack`); their weapon starts ready.
             attack: combat::weapon_of(kind).map(|_| AttackState::default()),
             // `factions/gdo/units/peacekeeper.md > Riot Shield`: units that carry one; it starts down on the
-            // Peacekeeper, up on the Peacekeeper (Shielded) (design change 0173).
+            // Peacekeeper, up on the Peacekeeper (Shielded).
             riot_shield: unit
                 .and_then(|unit| unit.riot_shield.as_ref())
                 .map(|shield| RiotShield::fresh(kind, shield)),
@@ -104,7 +104,7 @@ fn rebuilt<T>(old: Option<T>, fresh: Option<T>, keep: bool) -> Option<T> {
 }
 
 /// The grid a unit of this type plans and collides on (`docs/movement.md > 5.2`): its type's class
-/// (`UnitDef::nav_class`: its base's, but for (M6-ST1) a type of a Domain of its own) and its size class.
+/// (`UnitDef::nav_class`: its base's, but for a type of a Domain of its own) and its size class.
 fn grid_key(def: &ObjectDef) -> Option<(Option<nav::NavClass>, u8)> {
     let class = def.unit.as_ref()?.nav_class();
     Some((class, nav::size_class(def.silhouette()?)))
@@ -121,7 +121,7 @@ impl Sim {
     ///   interpolated values itself (`factions/colonists/economy.md > Beacon Deployment > HP/Shields Interpolation`,
     ///   design change 0110), and a Weapon Conversion's forms have the same maxima (`crate::conversion`). A
     ///   conversion or a transformation under way is its caller's to end.
-    /// - (M5-N1a) **Its Augmentations** (plan decision T73, `factions/cults/augmentation.md > Persistence`): kept
+    /// - **Its Augmentations** (plan decision T73, `factions/cults/augmentation.md > Persistence`): kept
     ///   through a change to a kind that can have them (`augmentation::is_augmentable`: "a trained unit inherits its
     ///   Recruit's AugmentationState unchanged"), lost through a change to any other ("if augmented Recruits are
     ///   consumed to produce a vehicle, their Augmentations are lost"). The new kind's MaxHP that its HP stays within
@@ -179,7 +179,7 @@ impl Sim {
             return false;
         };
         // The weapon in hand before and after: the form's (`conversion::form`), which a pending conversion holds
-        // whatever the type (design change 0198).
+        // whatever the type.
         let held = o.conversion;
         let keeps_weapon = combat::weapon_of(conversion::form_of(from, held.as_ref()))
             == combat::weapon_of(conversion::form_of(kind, held.as_ref()));
@@ -223,21 +223,21 @@ impl Sim {
             // Kept: whose research applies to it doesn't depend on its kind.
             kept_research: _,
             buffs,
-            // (M6-GD) Kept: no type of the design gains or loses a stock or a drone by a change of kind
+            // Kept: no type of the design gains or loses a stock or a drone by a change of kind
             // (`crate::stock`, `crate::tether`).
             stock: _,
             tether: _,
             drone: _,
-            // (M6-GR) Kept: no type of the design becomes a Radar Station or stops being one.
+            // Kept: no type of the design becomes a Radar Station or stops being one.
             cooldown: _,
-            // (M6-GH1) Kept: no type of the design gains or loses ammo by a change of kind (`crate::aircraft`).
+            // Kept: no type of the design gains or loses ammo by a change of kind (`crate::aircraft`).
             aircraft: _,
-            // (M6-CM) Kept: no illusion changes its kind, the Garrison, which trains nothing, being the one building
+            // Kept: no illusion changes its kind, the Garrison, which trains nothing, being the one building
             // that takes one in (`crate::mirage`).
             illusion_of: _,
             // Kept: the attacker its behaviour answers next (`orders::engage::idle`), whatever its kind.
             attacked_by: _,
-            // (M6-SB) Kept: no type of the design gains or loses tanks by a change of kind (`crate::patches`).
+            // Kept: no type of the design gains or loses tanks by a change of kind (`crate::patches`).
             tanks: _,
             // Kept: no type of the design gains or loses thrusts by a change of kind (`crate::thrust`).
             thrust: _,
@@ -262,13 +262,13 @@ impl Sim {
         *shields = new
             .max_shields
             .map(|max| shields.map_or(max, |shields| shields.min(max)));
-        // (M5-N4a) Kept at most the new maximum, or the new type's start, as Shields (`crate::energy::after_change`).
+        // Kept at most the new maximum, or the new type's start, as Shields (`crate::energy::after_change`).
         *energy = crate::energy::after_change(*energy, kind);
         // Amplify's mark, kept while the new type's attack has surges (`crate::surge`): the Laser Battery's two modes.
         *amplified &= crate::surge::of_kind(kind).is_some();
         // Its relay ends (`crate::relay`): the relay step finds it again from its orders, which a change of kind ends.
         *relay = None;
-        // (M5-N5) Kept while their ability affects the new kind (`crate::buffs`): a Recruit's Health regeneration in
+        // Kept while their ability affects the new kind (`crate::buffs`): a Recruit's Health regeneration in
         // the Militant it is trained into, not in a Seeker.
         buffs.retain(|buff| buff.ability.affects(kind));
         *resource = None;
@@ -285,7 +285,7 @@ impl Sim {
             }
         }
         *attack = match (attack.take(), fresh.attack) {
-            // (M5-U1) A turret goes with its type (`combat::turret`): a type without one has none; with a new weapon,
+            // A turret goes with its type (`combat::turret`): a type without one has none; with a new weapon,
             // the new type's starts centred with nothing locked.
             (Some(old), Some(_)) if keeps_weapon => Some(AttackState {
                 turret: old.turret.filter(|_| combat::turret::attrs_of(kind).is_some()),

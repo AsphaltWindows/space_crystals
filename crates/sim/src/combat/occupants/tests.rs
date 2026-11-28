@@ -1,5 +1,5 @@
 //! The occupants' weapons and where their shots leave from (slice M5-N2, `factions/cults/structures/garrison.md >
-//! Garrisoning`), and (M5-S2b) the threat they make of their building ([`threat`]). Their fire through the whole sim
+//! Garrisoning`), and the threat they make of their building ([`threat`]). Their fire through the whole sim
 //! is `tests/garrison/`.
 
 use glam::Vec2;
@@ -50,7 +50,7 @@ fn objects() -> crate::testing::TestSim {
 /// Militant); a **Disciple or illusion inside doesn't attack** (user, 2026-11-27; replaces "Disciples fire as
 /// Militants"); Militants and Gunners use their own AttackAttributes", and "**Militants and Gunners** inside get **+1
 /// grid unit of Range** on their attack. Recruits (firing with the Militant's attack) do not get the bonus": Range 4, 5
-/// and 6, and (M6-CM, design change 0450) no attack for the Disciple; the Gunner's MinRange of 2 stays, measured from
+/// and 6, and no attack for the Disciple; the Gunner's MinRange of 2 stays, measured from
 /// the footprint.
 #[test]
 fn each_kind_fires_its_own_or_the_militants_attack_with_its_bonus() {
@@ -71,7 +71,7 @@ fn each_kind_fires_its_own_or_the_militants_attack_with_its_bonus() {
     );
 }
 
-/// (M5-N1a) "**Augmentations don't change the borrowed attack**", nor an armed unit's own
+/// "**Augmentations don't change the borrowed attack**", nor an armed unit's own
 /// (`factions/cults/augmentation.md > Increments`: "Armed infantry (Militant, Gunner) receive only the MaxHP part of
 /// Constitution increments and only the movement-speed part of Metabolism increments"): each kind with both
 /// Augmentations, at Level 2 of both lines, fires as it does without them, and a Recruit exactly the Militant's attack,

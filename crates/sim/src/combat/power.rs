@@ -1,4 +1,4 @@
-//! (M6-GR) A consumer's weapon at low Power (design change 0423, `factions/gdo/overview.md > GDOResources > Power`):
+//! A consumer's weapon at low Power (design change 0423, `factions/gdo/overview.md > GDOResources > Power`):
 //! "**Everything a consumer does is slowed** [...] **weapons** (the Missile Turret's whole attack cycle: aim, firing,
 //! cooldown and reload take longer by the ratio) [...] Durations already running stretch from that moment on (they
 //! progress at the ratio each frame)". A structure of negative Power that attacks runs its attack sequence

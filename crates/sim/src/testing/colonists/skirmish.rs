@@ -1,4 +1,4 @@
-//! `dev_skirmish` played by script from its real start (slice M3-K1): the golden games `colonists_opening` and
+//! `dev_skirmish` played by script from its real start: the golden games `colonists_opening` and
 //! `colonists_vs_gdo` (`tests/golden/colonists.rs`), and longer runs of the same games. Player 1 plays the Colonists
 //! from slot 1's Colonists Starting Layout (an Egress Node, a Robo Portal, four Drones and 100 Space Crystals,
 //! `factions/colonists/economy.md > Starting Conditions`) as a [`Colonists`] line; player 2 plays the GDO from slot
@@ -99,7 +99,7 @@ pub struct Skirmish {
     sabres: Vec<(Tick, ObjectId)>,
     /// How many of them convert to Rifle Legionnaires, the first first.
     converts: usize,
-    /// How many Peacekeepers player 2 sends at a time: [`WAVE`], or (slice M5-Mb) the soak's
+    /// How many Peacekeepers player 2 sends at a time: [`WAVE`], or the soak's
     /// ([`Skirmish::versus_gdo_in_waves`]).
     wave: usize,
 }
@@ -128,7 +128,7 @@ impl Skirmish {
         Self::new(colonists(30, 8, DEFENCE), Some(gdo), usize::MAX)
     }
 
-    /// [`Skirmish::versus_gdo`] with player 2's Peacekeepers sent `wave` at a time rather than [`WAVE`] (slice M5-Mb):
+    /// [`Skirmish::versus_gdo`] with player 2's Peacekeepers sent `wave` at a time rather than [`WAVE`]:
     /// `tests/skirmish_soak.rs`'s game, whose Colonists must win the fight and gather on for 10 minutes. Since design
     /// change 0323's contact step (slice M4-W3, `4ae8017a`) the first wave of five meets the Rifle Legionnaires at
     /// [`DEFENCE`] one at a time, and the second takes the Colonists' base; the golden game keeps its waves of five.
@@ -183,7 +183,7 @@ impl Skirmish {
         let plays = |player| sim.outcome().is_none() && sim.player(player).is_some_and(|p| !p.is_defeated());
 
         // Sabres convert CONVERT_AFTER ticks after they come out, as many as the game converts, if they are still
-        // Sabres: a Convert to one pressed already would flip it back (design change 0198).
+        // Sabres: a Convert to one pressed already would flip it back.
         let new = sim.events().iter().filter_map(|e| match *e {
             SimEvent::UnitProduced { unit, .. } => sim
                 .object(unit)

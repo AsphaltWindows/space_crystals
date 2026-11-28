@@ -101,9 +101,9 @@ impl MovementAttrs {
         }
     }
 
-    /// (M5-V2) How the unit backs up on the Reverse order (`systems/controls/command_behaviors.md >
+    /// How the unit backs up on the Reverse order (`systems/controls/command_behaviors.md >
     /// ReversingToLocation`), for the models that reverse: a FixedTurnRadiusMovement unit by its ReverseMaxSpeed and
-    /// ReverseAcceleration, (M5-V3) a SpeedTurnRadiusMovement unit by its ReverseMaxSpeed and its one Acceleration
+    /// ReverseAcceleration, a SpeedTurnRadiusMovement unit by its ReverseMaxSpeed and its one Acceleration
     /// (design change 0417: "reverse is capped at ReverseMaxSpeed"). `None` for the others.
     pub fn reverse_speed(&self) -> Option<ReverseSpeed> {
         match *self {
@@ -127,7 +127,7 @@ impl MovementAttrs {
         }
     }
 
-    /// (M5-V3) SpinRate, radians per tick, for SpeedTurnRadiusMovement: `2 × MaxSpeed ÷ TrackWidth`, the rate it turns
+    /// SpinRate, radians per tick, for SpeedTurnRadiusMovement: `2 × MaxSpeed ÷ TrackWidth`, the rate it turns
     /// at when stopped, treads in opposite directions (`systems/units.md > SpeedTurnRadiusMovement > The turning
     /// law`, design change 0417). `None` for the other models.
     pub fn spin_rate(&self) -> Option<f32> {
@@ -140,7 +140,7 @@ impl MovementAttrs {
     }
 }
 
-/// (M5-V2) A model's numbers for backing up ([`MovementAttrs::reverse_speed`]).
+/// A model's numbers for backing up ([`MovementAttrs::reverse_speed`]).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct ReverseSpeed {
     /// The top speed backwards, space units per tick: ReverseMaxSpeed.

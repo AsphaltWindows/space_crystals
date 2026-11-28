@@ -1,4 +1,4 @@
-//! (M6-GL) Propulsion Labs and the Dragonfly (`factions/gdo/structures/propulsion_labs.md`,
+//! Propulsion Labs and the Dragonfly (`factions/gdo/structures/propulsion_labs.md`,
 //! `factions/gdo/units/dragonfly.md`; `systems/mechanics/aircraft_landing.md > Assigned base`; design changes
 //! 0366, 0428, 0435 and 0457; plan decision T88), through the gate. One test binary:
 //! - `training`: the Deployment Center's Propulsion Labs behind an Airfield, and the Airfield's W, a Dragonfly behind
@@ -14,7 +14,7 @@
 //!   (design change 0428 point 1); landed or landing, it dies with its Airfield, and taking off it escapes (point 3);
 //!   an order during its rearm lifts it off with the rounds rearmed so far (point 4);
 //! - `separation`: two Dragonflies end their SeparationRadius of 48 su apart, pushed at a Glider's third of the
-//!   HoverCraft strength (design changes 0405 and 0412).
+//!   HoverCraft strength.
 //!
 //! Auto-targeting is off (`TestSim::without_auto_targeting`), so that only orders fight.
 
@@ -401,7 +401,7 @@ fn lands_on(frames: &[Frame], slot: Vec2, idle: usize) -> Frame {
 /// Dragonfly `n`'s take-off off `slot`, which began in this tick: it rises straight up, held still on the slot's spot
 /// with no speed for its rise's first 15 ticks, an air target, and flies in the rise's last, from IdleSpeed: "takes off
 /// straight up, leaving at IdleSpeed" (`systems/mechanics/aircraft_landing.md > Assigned base`; `Mover::rise`,
-/// slice M6-SD's, as the Hornet's). Returns the game in the tick of its first flight.
+/// As the Hornet's). Returns the game in the tick of its first flight.
 fn rises_off(t: &mut TestSim, n: u32, slot: Vec2) {
     assert_eq!(landing_of(t.sim(), n), None, "off its slot");
     for rise in 1..LANDING {

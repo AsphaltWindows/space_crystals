@@ -154,7 +154,7 @@ fn a_drone_stopped_in_full_flight_brakes_to_a_stop() {
 }
 
 /// Acceptance, **Stopping and arrival**: "A Drone arrives … within the 8-su reach of a patch without overshoot or
-/// oscillation." On the reference trip (design change 0107) it never turns back on its way to the patch or to the
+/// oscillation." On the reference trip it never turns back on its way to the patch or to the
 /// node, it is at rest when it begins to mine and while it mines, and it never touches either: it stops by braking,
 /// not against them.
 #[test]

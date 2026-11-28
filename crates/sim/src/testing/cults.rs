@@ -1,4 +1,4 @@
-//! Scripted Cults lines (slice M5-L): a sibling of `testing::build_order`, `testing::colonists` and
+//! Scripted Cults lines: a sibling of `testing::build_order`, `testing::colonists` and
 //! `testing::syndicate` that plays a Cults player through the gate (Gather, a group's Build, Enter, Train Militant,
 //! rally), and the reference layouts that the Cults' economy check is measured on (`factions/cults/economy.md > Economy
 //! check`, design change 0346; `fields.rs`).

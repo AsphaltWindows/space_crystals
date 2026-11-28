@@ -65,7 +65,7 @@ fn units_path_around_a_crystal_field() {
 }
 
 /// A station seals a corridor two tiles wide: a unit ordered to the far side walks up to it and stops there, the
-/// nearest point it can reach (design change 0025), never crossing. On open ground a unit walks around one.
+/// nearest point it can reach, never crossing. On open ground a unit walks around one.
 #[test]
 fn units_cant_walk_across_a_supply_station() {
     let wall = "MMMMMMMMMMMMMMMMMMMM\n";

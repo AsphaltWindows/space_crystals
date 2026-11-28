@@ -37,7 +37,7 @@ fn an_unseen_structure_is_open_ground_for_plans_but_solid() {
     assert_eq!(failed_moves(&t), 0);
 
     // A goal inside the footprint: the unit walks up to the wall and has arrived there, the nearest point it can
-    // reach (design change 0025).
+    // reach.
     let mut t = scene();
     let inside = at(16.0, 6.0);
     move_to(&mut t, 2, inside);

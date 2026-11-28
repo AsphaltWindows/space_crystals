@@ -37,7 +37,7 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
         turret: None,                       // TurretAttributes - None
-        // The laser rifle (design change 0186): one shot every 24 frames, instant hit; the numbers are placeholders.
+        // The laser rifle: one shot every 24 frames, instant hit; the numbers are placeholders.
         attack: Some(AttackAttrs {
             // FullyConnected (laser; instant hit, cannot miss); its Range of 3 grid units makes it the Ranged subtype
             // (`systems/combat.md > FullyConnected > Melee` is adjacent contact).

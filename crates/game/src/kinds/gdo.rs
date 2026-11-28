@@ -1,6 +1,6 @@
 //! The GDO's kinds (`factions/gdo/`): the Peacekeeper's two types, the Deployment Center, the Generator, the
-//! Barracks, the Extraction Facility and its Extraction Plate, the Career Campus and the Field Engineer (slice M5-N9),
-//! the Arsenal and the Rocketman (slice M5-K), and the rest of the design's (slice M6-GK, design change 0366): the
+//! Barracks, the Extraction Facility and its Extraction Plate, the Career Campus and the Field Engineer,
+//! the Arsenal and the Rocketman, and the rest of the design's: the
 //! Factory, the Airfield, Advanced Mechanics, Propulsion Labs, the Industrial Powerplant, the Radar Station, the
 //! Defense System, the Missile Turret, the Outpost, the Bunker, the First Aid Tent and the Supply Tower; the Raptor, the
 //! Twister, the Prospector, the Artillery Rig's two types, the Hornet, the Dragonfly, the Drone Operator and its drone,

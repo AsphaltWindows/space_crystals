@@ -1,5 +1,5 @@
 //! The pointer's look (`systems/controls/hud.md > PointerDisplayType`), placeholders until the art
-//! (Q0001).
+//! .
 //!
 //! [`PointerLook`] is what the pointer shows this frame: the PointerDisplayType over the map, whether a target is
 //! awaited, and how the object under the cursor relates to the local player. Its image is drawn in code and cached
@@ -7,7 +7,7 @@
 //! PointerDisplayType (`> Types`: Inactive muted grey; Move green, Attack red, Patrol orange as their indicators;
 //! AttackGround crimson; GatherResources the cyan of the crystals, ReturnResources gold, slice M3-J2; Enter violet,
 //! slice M4-J1; Assist blue and Repair tan, slice M5-J1 (design change 0322: placeholder looks; Repair's shows from
-//! slice M5-N8 on); (M5-N5) a Shrine's Cast pink, a placeholder; Mixed, "a generic hybrid cursor" whose visual is TBD,
+//! slice M5-N8 on); a Shrine's Cast pink, a placeholder; Mixed, "a generic hybrid cursor" whose visual is TBD,
 //! striped in the Attack red and the Move green),
 //! with a dot in the
 //! relation's colour (own green, enemy red, neutral yellow, as the selection markers) while
@@ -47,7 +47,7 @@ const SPRITE_Z: i32 = 10_000;
 /// have the Gather marker's cyan and the Return Resources marker's gold (`super::indicators::gathering`).
 const INACTIVE_COLOR: Color = Color::srgb(0.80, 0.82, 0.86);
 const ATTACK_GROUND_COLOR: Color = Color::srgb(0.90, 0.20, 0.50);
-/// Enter's (slice M4-J1), a placeholder: the violet of nothing else on the map.
+/// Enter's, a placeholder: the violet of nothing else on the map.
 pub const ENTER_COLOR: Color = Color::srgb(0.62, 0.42, 0.98);
 /// Assist's (slice M5-J1, design change 0322: "Two new pointer types (placeholder looks)"), a placeholder: a
 /// chartreuse of nothing else on the map (player 1's blue would have hidden it).
@@ -55,7 +55,7 @@ pub const ASSIST_COLOR: Color = Color::srgb(0.78, 1.00, 0.20);
 /// Repair's (slice M5-J1, design change 0322; shown from slice M5-N8's Repair on), a placeholder: a tan of nothing
 /// else on the map.
 pub const REPAIR_COLOR: Color = Color::srgb(0.80, 0.62, 0.40);
-/// (M5-N5) A Shrine's Cast, a placeholder: a pink of nothing else on the map, which the ring of the cast's circle
+/// A Shrine's Cast, a placeholder: a pink of nothing else on the map, which the ring of the cast's circle
 /// shares (`super::indicators::cast`).
 pub const CAST_COLOR: Color = Color::srgb(1.00, 0.55, 0.88);
 /// The Mixed look (`> Mixed Right-Click Preview`, design change 0063: visual TBD), a placeholder: diagonal stripes
@@ -72,7 +72,7 @@ pub struct PointerLook {
     /// A target is awaited (`> AwaitingTarget`): a crosshair instead of an arrow.
     pub targeting: bool,
     /// A building is placed (`> AwaitingPlacement`) and the cursor is over the map: no pointer, the ghost is the
-    /// cursor (`crate::placement`). Not for a Warp In, whose ghost stands on its Beacon (design change 0121).
+    /// cursor (`crate::placement`). Not for a Warp In, whose ghost stands on its Beacon.
     pub placing: bool,
     /// How the object under the cursor relates to the local player; none while a building is placed.
     pub hovered: Option<Relation>,
@@ -130,7 +130,7 @@ impl Plugin for CursorPlugin {
 }
 
 /// `> PointerDisplayType > Resolution Rules`: from the local player's ControlState and what is under the cursor,
-/// among the objects it may select and the records of those it remembers, which it may target (design change 0139):
+/// among the objects it may select and the records of those it remembers, which it may target:
 /// the fog of war hides the others (`crate::fog`). In DefaultState each selected unit resolves the right-click for
 /// itself, with its mode (the Riot Shield), and the pointer shows the one thing they would all do, or Mixed (design
 /// change 0063).
@@ -438,7 +438,7 @@ mod tests {
     }
 
     /// Slice M5-J1 (design change 0322: "Two new pointer types (placeholder looks)"): Assist and Repair are arrows of
-    /// their own colours, and so (M5-N5) is a Shrine's Cast.
+    /// their own colours, and so is a Shrine's Cast.
     #[test]
     fn assist_and_repair_have_their_own_colours() {
         let looks = [

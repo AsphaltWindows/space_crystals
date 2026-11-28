@@ -17,15 +17,15 @@ fn base_flags_follow_the_design() {
         [
             UnitBase::LightInfantry,
             UnitBase::HeavyInfantry,
-            // "RuggedTerrain - true, with double drag" (design change 0039).
+            // "RuggedTerrain - true, with double drag".
             UnitBase::HoverVehicle,
             UnitBase::Mech
         ]
     );
     let crushable: Vec<UnitBase> = UnitBase::ALL.into_iter().filter(|b| b.def().crushable).collect();
     assert_eq!(crushable, [UnitBase::LightInfantry]);
-    // (M5-V4) `systems/units.md > UnitCollision > Crushing`: "TrackedVehicle, Mech, and a DrillUnit in its above-ground
-    // mode"; the DrillUnit has no such mode yet (slice M6-ST1), and underground it never crushes (design change 0419).
+    // `systems/units.md > UnitCollision > Crushing`: "TrackedVehicle, Mech, and a DrillUnit in its above-ground
+    // mode"; the DrillUnit has no such mode yet, and underground it never crushes.
     let crushers: Vec<UnitBase> = UnitBase::ALL.into_iter().filter(|b| b.def().crushes).collect();
     assert_eq!(crushers, [UnitBase::TrackedVehicle, UnitBase::Mech]);
     let air: Vec<UnitBase> = UnitBase::ALL
@@ -34,7 +34,7 @@ fn base_flags_follow_the_design() {
         .collect();
     assert_eq!(air, [UnitBase::HoverCraft, UnitBase::Glider]);
     assert_eq!(UnitBase::DrillUnit.def().domain, Domain::Underground);
-    // `systems/units.md > UnitBase > CanHaveTurret` (design change 0154): infantry can't carry a turret; every
+    // `systems/units.md > UnitBase > CanHaveTurret`: infantry can't carry a turret; every
     // vehicle, mech and aircraft base can.
     for base in UnitBase::ALL {
         let infantry = matches!(base, UnitBase::LightInfantry | UnitBase::HeavyInfantry);
@@ -42,7 +42,7 @@ fn base_flags_follow_the_design() {
     }
 }
 
-/// (M5-H2) `systems/units.md > Air Collision`: the air bases keep apart softly (`movement::air`), a HoverCraft by the
+/// `systems/units.md > Air Collision`: the air bases keep apart softly (`movement::air`), a HoverCraft by the
 /// whole push, as in slice M5-H1, a Glider by a third of it (design change 0412: "**Gliders push apart slowly** [...]
 /// (**a third** of the HoverCraft strength [...]; was a quarter)", design change 0405's); the others collide hard and
 /// have no strength.

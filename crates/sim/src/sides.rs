@@ -1,5 +1,5 @@
-//! Which side of a placed structure is which: `core/entities.md > Structure Type > Side lettering convention`
-//! (design change 0079). A structure type's SymmetryType letters its four sides clockwise from the top edge in the
+//! Which side of a placed structure is which: `core/entities.md > Structure Type > Side lettering convention`.
+//! A structure type's SymmetryType letters its four sides clockwise from the top edge in the
 //! default orientation (rotation 0, unflipped): top, right, bottom, left. Rotating or flipping the building carries
 //! its sides with it. [`sides`] is the one place that says where a placed structure's lettered sides face, for every
 //! rule that needs a side (the Barracks' exit on side B, the placement ghost's labels).

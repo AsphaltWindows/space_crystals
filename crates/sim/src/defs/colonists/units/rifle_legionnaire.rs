@@ -10,7 +10,7 @@ use crate::math::PI;
 use crate::player::Faction;
 
 /// `factions/colonists/units/rifle_legionnaire.md`: the ranged form of the Legionnaire, "Not directly produced —
-/// reached only by converting a Sabre Legionnaire" (slice M3-B).
+/// reached only by converting a Sabre Legionnaire".
 pub(crate) const RIFLE_LEGIONNAIRE: ObjectDef = ObjectDef {
     kind: ObjectKind::RifleLegionnaire,
     name: "Rifle Legionnaire",

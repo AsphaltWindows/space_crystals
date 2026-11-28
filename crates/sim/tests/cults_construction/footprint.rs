@@ -1,5 +1,5 @@
 //! Who may stand on the footprint as a group's site starts (`factions/cults/economy.md > Cults Building Mechanics >
-//! Group construction rules`, slice M5-J1): design change 0362 (Q0130), "the site **waits** for Recruits of the same
+//! Group construction rules`, slice M5-J1): design change 0362, "the site **waits** for Recruits of the same
 //! order who stand on the footprint to step off, then starts. Only other units fail it", in place of design change
 //! 0339's "including Recruits of the same order"; and 0339's rule for the others, "**the whole order fails** (refunded
 //! once in full ...)", the check on arrival being the truth (`core/entities.md > Placement Validation > Worker-Built

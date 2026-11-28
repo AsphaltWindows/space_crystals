@@ -7,7 +7,7 @@
 //! "on ground they move to the spot (with the group, as for Attack Move)". On a Colonists field (Drones and Sabre
 //! Legionnaires, design change 0399's Verification with the Legionnaires for its Militants, of another faction), a
 //! Cults one (Militants, a Prayer-mobile and a Sparrow, 0397's Verification) and a GDO one (Field Engineers and
-//! Peacekeepers); and (slice M5-K) with a Barracks in focus, selected with Peacekeepers and Rocketmen (design change
+//! Peacekeepers); and with a Barracks in focus, selected with Peacekeepers and Rocketmen (design change
 //! 0407's Verification).
 
 use sc_sim::Faction;
@@ -179,7 +179,7 @@ fn cults_game() -> App {
 /// Design change 0397's Verification: "Select Militants and a Prayer-mobile, press A and click ground: the Militants
 /// Attack Move, and the Prayer-mobile moves with them", here with the Sparrow too (slice M5-H1; its panel is
 /// BasicCombatUnitInterfaceState's, its A Attack). With the Prayer-mobile in focus, whose panel is the BasicCombatUnit's
-/// without its attack commands (slice M5-N11), A is Attack, common, and so it is with the Militants' group and the
+/// without its attack commands, A is Attack, common, and so it is with the Militants' group and the
 /// Sparrow's. A
 /// and a click on the ground give the four one AttackMove: the Militants and the Sparrow carry it out, and the
 /// Prayer-mobile moves there with them. The Prayer-mobile alone shows no A; the Sparrow alone does.
@@ -294,7 +294,7 @@ fn barracks_game() -> App {
 /// Design change 0407's Verification (slice M5-S5's rule, folded into slice M5-K): "Select a Barracks plus some units,
 /// Tab to the Barracks: A: Attack is shown, and A + click sends the units to attack." A click selects the Barracks and
 /// a Shift + box adds the Peacekeepers and the Rocketmen; with the Barracks in focus, whose own panel has no A, A is
-/// Attack, common, as one of the selected units can attack (design change 0399). A and a click on the Guard give the
+/// Attack, common, as one of the selected units can attack. A and a click on the Guard give the
 /// four units one Attack on it, which they carry out, and the Barracks nothing (design change 0397: "an Attack (A) is
 /// issued to **every selected unit**").
 #[test]

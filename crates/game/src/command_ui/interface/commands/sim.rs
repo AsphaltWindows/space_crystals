@@ -6,10 +6,10 @@ use sc_sim::{Ability, ConstructionCommand, HoldCommand, ObjectKind, OrderKind, P
 use super::PanelCommand;
 
 impl PanelCommand {
-    /// The order of a unit command that needs no target: Hold Position's, Stop's, (M5-N4b) a Disciple's Shroud,
-    /// channelled where it stands, (M6-GD) a Drone Operator's Launch Drone, over itself, (M6-GH1) an aircraft's
-    /// Return to Base, to its Airfield, (M6-GA) a vehicle's Deploy or Undeploy, where it stands, into the type named,
-    /// and (M6-ST1) a carrier's Unload All, round it.
+    /// The order of a unit command that needs no target: Hold Position's, Stop's, a Disciple's Shroud,
+    /// channelled where it stands, a Drone Operator's Launch Drone, over itself, an aircraft's
+    /// Return to Base, to its Airfield, a vehicle's Deploy or Undeploy, where it stands, into the type named,
+    /// and a carrier's Unload All, round it.
     pub fn immediate_order(self) -> Option<OrderKind> {
         match self {
             PanelCommand::HoldPosition => Some(OrderKind::Hold),
@@ -25,8 +25,8 @@ impl PanelCommand {
 
     /// The ability of an ability command issued at once (`sc_sim::Command::Ability`): Raise Shield's raises, Lower
     /// Shield's lowers (each type's panel has the one that turns its shields the other way, design change 0173),
-    /// Convert's flips the target form, (M6-GD) a Drone Operator's Build Drone buys one, (M6-CM) a Disciple's
-    /// Mirage casts it, and (M6-SB) a tank's toggle switches it the way its key says. Set Drop-off's waits for
+    /// Convert's flips the target form, a Drone Operator's Build Drone buys one, a Disciple's
+    /// Mirage casts it, and a tank's toggle switches it the way its key says. Set Drop-off's waits for
     /// its target, the drop-off (`crate::command_ui::resolution::target_resolution`).
     pub fn ability(self) -> Option<Ability> {
         match self {
@@ -43,8 +43,8 @@ impl PanelCommand {
 
     /// The production command of a producer's command that needs no target (`sc_sim::Command::Production`): Train
     /// and Cancel Production, a pool building's KindMenu entries, a training of a kind and a Release, and an Altar's
-    /// AugmentMenu\[UnitType, State\] entries, an order and a Release of the type and the state (slice M5-N1b), and a
-    /// Temple's Research (slice M5-N3). Set Rally Point's waits for its target
+    /// AugmentMenu\[UnitType, State\] entries, an order and a Release of the type and the state, and a
+    /// Temple's Research. Set Rally Point's waits for its target
     /// (`crate::command_ui::resolution::target_resolution`).
     pub fn production(self) -> Option<ProductionCommand> {
         match self {
@@ -60,7 +60,7 @@ impl PanelCommand {
     }
 
     /// The holding command of a command issued at once to buildings that hold units (`sc_sim::Command::Holding`):
-    /// Eject All, and (M5-N3) a Temple's release of one Recruit of a kind.
+    /// Eject All, and a Temple's release of one Recruit of a kind.
     pub fn holding(self) -> Option<HoldCommand> {
         match self {
             PanelCommand::EjectAll => Some(HoldCommand::EjectAll),
@@ -103,7 +103,7 @@ impl PanelCommand {
     }
 
     /// The building it constructs, places, warps in or builds: a build menu's entry, a ready building's slot, the
-    /// Deployment Center's E: Place (design change 0388), an ExpandMenu entry, a worker's Build (an Agent's, a
+    /// Deployment Center's E: Place, an ExpandMenu entry, a worker's Build (an Agent's, a
     /// Recruit's Construct menu entry: slice M5-J1).
     pub fn building(self) -> Option<ObjectKind> {
         match self {

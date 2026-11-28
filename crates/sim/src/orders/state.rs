@@ -19,7 +19,7 @@ pub struct Pursuit {
     /// The unit's current move is the approach to `target` (`MoveGoal::Object`), so the mover's status is this
     /// approach's outcome.
     pub chasing: bool,
-    /// (M6-S6a) Design change 0454 (`> AttackingObject > Can't aim from where it stands`): the unit couldn't bring its
+    /// Design change 0454 (`> AttackingObject > Can't aim from where it stands`): the unit couldn't bring its
     /// weapon to bear on `target` from where it stood, and its current move takes it to this spot, from which it can
     /// (`orders::aim`). Left out of files while unset, and out of the hash, as [`AttackOrder`]'s fields.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -76,7 +76,7 @@ pub struct AttackOrder {
     pub chasing: bool,
     /// The unit's owner has seen the target while the order ran. From then on, the target no longer visible to it
     /// ends the order at once (`> AttackingObject` 6, design change 0200); until then, a target it remembers is
-    /// walked to (design change 0139, `remembered`). Optional in files (slice M3-L3).
+    /// walked to (design change 0139, `remembered`). Optional in files.
     #[serde(default)]
     pub seen: bool,
     /// Design change 0139: the owner doesn't see the target but remembers it (a structure), and the unit's current
@@ -92,7 +92,7 @@ pub struct AttackOrder {
     /// Design change 0182 (`> AttackingObject > Target inside MinRange`): the target came inside the unit's MinRange,
     /// and the unit's current move is its back-off from it (`orders::engage::too_close`), given when the target stood
     /// here, to MinRange + 1 grid unit (design change 0454, which replaced question Q0054's middle of the band). The
-    /// unit engages nothing meanwhile, and engages the target again as the back-off ends (slice M5-O3).
+    /// unit engages nothing meanwhile, and engages the target again as the back-off ends.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub backing_off: Option<Vec2>,
     /// Design change 0182: the target is inside the unit's MinRange and the unit can't move to back off, or can't
@@ -100,7 +100,7 @@ pub struct AttackOrder {
     /// ends the order, with the "Target too close" feedback (`Sim::step_too_close`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub too_close: bool,
-    /// (M6-S6a) Design change 0454 (`> AttackingObject > Can't aim from where it stands`): as
+    /// Design change 0454 (`> AttackingObject > Can't aim from where it stands`): as
     /// [`Pursuit::repositioning`], the spot the unit's current move takes it to, from which it can bring its weapon to
     /// bear on the target.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -108,9 +108,9 @@ pub struct AttackOrder {
 }
 
 /// `> MovingToObject`: the state of a Move to an object. A followed unit that goes out of the owner's sight ends it
-/// at once (design change 0200), so nothing of where it was is kept.
+/// at once, so nothing of where it was is kept.
 ///
-/// Its `remembered` (slice M3-R) is left out of files while unset, and out of the hash, as [`AttackOrder`]'s.
+/// Its `remembered` is left out of files while unset, and out of the hash, as [`AttackOrder`]'s.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Approach {
     /// The unit's current move is the approach to the object.
@@ -137,7 +137,7 @@ fn is_false(b: &bool) -> bool {
 pub struct Leg {
     /// TargetLocation: this unit's own destination.
     pub to: Vec2,
-    /// PathReference (design change 0180): the route planned when the leg began, from where it began; the leash is
+    /// PathReference: the route planned when the leg began, from where it began; the leash is
     /// measured from it. Until the path is there (`planned`), the straight line. Kept after a fight (the walking path
     /// is planned again, `walking`), and replaced by the new path when the leg's own move re-routes, a detour.
     pub reference: Vec<Vec2>,
@@ -169,7 +169,7 @@ pub struct Leg {
 /// Design change 0230: what a judgement of an enemy by AttackMove's reach rule depended on, besides the leg's
 /// PathReference (`orders::reach`).
 ///
-/// Its `from` (slice M3-L5) is left out of files while unset, and out of the hash, as [`AttackOrder`]'s fields.
+/// Its `from` is left out of files while unset, and out of the hash, as [`AttackOrder`]'s fields.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Judged {
     pub target: ObjectId,
@@ -189,7 +189,7 @@ pub struct Judged {
 /// `> Patrolling`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Patrol {
-    /// PatrolOrigin: where the unit was when the Patrol started executing (design change 0036).
+    /// PatrolOrigin: where the unit was when the Patrol started executing.
     pub origin: Vec2,
     /// PatrolDestination: this unit's own destination.
     pub destination: Vec2,
@@ -242,7 +242,7 @@ pub struct Gather {
     /// (`tuning::gathering::Gathering::leg_retry_ticks`). 0 while no leg has.
     pub retry_at: Tick,
     /// Where the order's patch is, its centre, while the worker can't go by the patch itself: out of its owner's sight,
-    /// where the owner remembers it (design change 0139), and once it has left the game, where it was (design change
+    /// where the owner remembers it, and once it has left the game, where it was (design change
     /// 0134, `factions/colonists/units/drone.md > Patch Occupancy > A patch that runs out`). Gone to the owner, the
     /// patch is "treated like an occupied one": the worker heads for its spot and looks for another patch there.
     /// Meanwhile the order may name a patch that is gone (`orders::Order::outlives_target`). `None` while the owner
@@ -279,20 +279,20 @@ impl Gather {
 /// The state of a worker's walk to its site (`orders::build`): a Deploy order's (`crate::deploy`) and a Build order's
 /// (`crate::construction::site`).
 ///
-/// Its `spot` (slice M5-E) is left out of files while unset, and out of the hash, as [`AttackOrder`]'s later fields.
+/// Its `spot` is left out of files while unset, and out of the hash, as [`AttackOrder`]'s later fields.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SiteWalk {
-    /// The worker's walk to its site is over (design change 0117): the step right after phase 5a starts its deployment
+    /// The worker's walk to its site is over: the step right after phase 5a starts its deployment
     /// or its site, or fails the order (`Sim::step_deployments`).
     pub arrived: bool,
-    /// (M5-E) A worker that shares builds (`WorkerDef::shares_builds`, the Recruit): its own spot beside the footprint,
+    /// A worker that shares builds (`WorkerDef::shares_builds`, the Recruit): its own spot beside the footprint,
     /// where its walk goes, once the spots' step gave it one (`crate::spot_work`, plan decision T62). `None` for a
     /// worker that walks to the footprint's centre (a Drone, an Agent). Optional in files.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub spot: Option<Vec2>,
 }
 
-/// (M5-E) The state of an order a unit carries out from its own spot beside a footprint (`crate::spot_work`): an
+/// The state of an order a unit carries out from its own spot beside a footprint (`crate::spot_work`): an
 /// Assist's (`orders::assist`).
 #[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SpotWork {
@@ -301,7 +301,7 @@ pub struct SpotWork {
     pub spot: Option<Vec2>,
 }
 
-/// (M5-N8) The state of a Repair order (`orders::repair`), by what it repairs: a building from a spot beside it, a
+/// The state of a Repair order (`orders::repair`), by what it repairs: a building from a spot beside it, a
 /// vehicle by following it.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum RepairWork {
@@ -316,10 +316,10 @@ pub enum RepairWork {
 pub struct Enter {
     /// The unit's walk to the entry path is over, wherever it ended: the step right after phase 5a takes the unit
     /// into the structure being entered if it got there, and ends the order if it didn't (`Sim::step_entries`).
-    /// (M6-SD) Never set for an air unit, whose flight to the air entry door goes on until it is in
+    /// Never set for an air unit, whose flight to the air entry door goes on until it is in
     /// (`orders::enter`).
     pub walked: bool,
-    /// (M6-SD) An air unit's descent into the air entry door (design change 0431: "it **descends** into the entry door
+    /// An air unit's descent into the air entry door (design change 0431: "it **descends** into the entry door
     /// [...] over **16 frames (1 s)**", `UnitDef::air_door_ticks`): the ticks of it done. It stays on the map
     /// meanwhile, an air target, flying on to the door's centre, and goes in once the descent is over, wherever a push
     /// of the air units' separation left it (`Sim::step_entries`). A new order ends the Enter and its descent with it:
@@ -329,7 +329,7 @@ pub struct Enter {
     pub descent: Option<Progress>,
 }
 
-/// (M4-O) The state of an Attack Ground order (`orders::attack_ground`).
+/// The state of an Attack Ground order (`orders::attack_ground`).
 ///
 /// The fields slices M5-O3 and M6-S6a added (`backing_off`, `too_close`, `repositioning`) are left out of files while
 /// they are unset, and out of the hash ([`hash`]), as [`AttackOrder`]'s, so that states saved before they existed still
@@ -339,17 +339,17 @@ pub struct AttackGround {
     /// The unit's current move is this order's walk into range. While it is, the mover's status is the move's
     /// outcome.
     pub moving: bool,
-    /// (M5-O3) Design change 0182, for a location (`> AttackingLocation`, as `> AttackingObject > Target inside
+    /// Design change 0182, for a location (`> AttackingLocation`, as `> AttackingObject > Target inside
     /// MinRange`): as [`AttackOrder::backing_off`], the location came inside the unit's MinRange, and the unit's
     /// current move is its back-off from it (`orders::engage::too_close`, an Attack's own), the location itself.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub backing_off: Option<Vec2>,
-    /// (M5-O3) As [`AttackOrder::too_close`], for a location: it is inside the unit's MinRange and the unit can't move
+    /// As [`AttackOrder::too_close`], for a location: it is inside the unit's MinRange and the unit can't move
     /// to back off, or can't back off further (design change 0204 point 3), so it can't carry the order out. The step
     /// right after phase 5a ends the order, with the "Target too close" feedback (`Sim::step_too_close`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub too_close: bool,
-    /// (M6-S6a) Design change 0460 (`> AttackingLocation`: "**Can't aim from where it stands** applies"): as
+    /// Design change 0460 (`> AttackingLocation`: "**Can't aim from where it stands** applies"): as
     /// [`AttackOrder::repositioning`], the spot the unit's current move takes it to, from which it can bring its
     /// weapon to bear on the location (`orders::aim`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -377,16 +377,16 @@ pub enum Behaviour {
     /// A unit on its way into the structure being entered, a Tunnel or a building that holds units
     /// (`systems/controls/commands.md > Enter`).
     Enter(Enter),
-    /// (M4-O) A unit attacking a location (`systems/controls/command_behaviors.md > AttackingLocation`).
+    /// A unit attacking a location (`systems/controls/command_behaviors.md > AttackingLocation`).
     AttackGround(AttackGround),
     /// A worker on its way to build (`core/entities.md > Placement Validation > Worker-Built Structures`, slice M4-E).
     Build(SiteWalk),
-    /// (M5-E) A worker building a site from outside, from its own spot beside it (`factions/cults/economy.md > Assist
+    /// A worker building a site from outside, from its own spot beside it (`factions/cults/economy.md > Assist
     /// Construction Command`).
     Assist(SpotWork),
-    /// (M5-N8) A repairer at a damaged own building or vehicle (`factions/cults/units/recruit.md > Repair`).
+    /// A repairer at a damaged own building or vehicle (`factions/cults/units/recruit.md > Repair`).
     Repair(RepairWork),
-    /// (M6-GA) A vehicle deploying into its pair's other type (`crate::vehicle_deploy`, plan decision T44: "The
+    /// A vehicle deploying into its pair's other type (`crate::vehicle_deploy`, plan decision T44: "The
     /// progress is the order's behaviour state, hashed with the orders"): its frames done of the type's, which the
     /// step right before phase 5a counts.
     VehicleDeploy(Progress),
@@ -395,7 +395,7 @@ pub enum Behaviour {
     Thrust {
         fired: bool,
     },
-    /// (M6-R2) A Landing carrier's Load (`crate::carry`, `super::unload`): whether its unit has been sent onto it, once
+    /// A Landing carrier's Load (`crate::carry`, `super::unload`): whether its unit has been sent onto it, once
     /// it was down beside it (`Sim::step_loads`).
     Load {
         called: bool,

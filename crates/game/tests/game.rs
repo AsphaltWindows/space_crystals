@@ -1,4 +1,4 @@
-//! The client's integration tests, in one test program (slice M5-T): every test file is a module of it, so that an
+//! The client's integration tests, in one test program: every test file is a module of it, so that an
 //! edit links Bevy into one program rather than into one for each file. `Cargo.toml` lists it, with
 //! `autotests = false`.
 //!

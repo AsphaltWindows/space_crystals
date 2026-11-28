@@ -1,4 +1,4 @@
-//! (Slice M5-S7, design change 0413) The game window and the cursor in it: `core/camera.md > Window Mode` and
+//! The game window and the cursor in it: `core/camera.md > Window Mode` and
 //! `core/camera.md > Panning > Arrow keys and screen edge`.
 //!
 //! - **At launch** ([`super::PlatformPlugin::primary_window`]): "The game starts in **borderless full screen** by

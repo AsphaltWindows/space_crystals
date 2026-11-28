@@ -276,7 +276,7 @@ fn a_point_inside_its_turn_it_slows_down_for() {
 
 /// `systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception, and
 /// `factions/cults/units/sparrow.md > Flight rules`: "Strafing: after a pass it flies on until the target's **centre**
-/// is out of range, then loops back at full speed" (design change 0408). On a run at an object 1000 su east of it, out
+/// is out of range, then loops back at full speed". On a run at an object 1000 su east of it, out
 /// to its Range of 192 su, a Sparrow passes over it again and again, each pass a fly-past within a few su of it; past
 /// it, it holds its course until the target's centre is more than 192 su from its edge; it never slows below MaxSpeed
 /// once at it, and never arrives.
@@ -348,7 +348,7 @@ fn a_strafing_run_s_loop_is_the_same_size_whatever_the_target() {
     assert!((400.0..600.0).contains(&small), "{small}");
 }
 
-/// (M5-N7) `factions/cults/units/sparrow.md > Flight rules`: "**Takeoff**: it appears over the runway's B end facing C
+/// `factions/cults/units/sparrow.md > Flight rules`: "**Takeoff**: it appears over the runway's B end facing C
 /// at IdleSpeed and speeds up along the runway". A Sparrow on its takeoff run west along a runway whose end is 236 su
 /// ahead, ordered to a point behind it, flies straight on, speeding up by its Acceleration from IdleSpeed, until its
 /// centre is past the end, and only then turns for its goal; its run is over there.

@@ -6,7 +6,7 @@
 //! ```
 //!
 //! The assertions are on the deterministic counters only, never on wall time; `movement_collision/` asserts the
-//! same counters in the normal test run. (M6-SB) `perf_500_units_on_256_through_four_trails` is the same game with
+//! same counters in the normal test run. `perf_500_units_on_256_through_four_trails` is the same game with
 //! four Shadebringers' sludge trails across both armies' way, for an A/B against the plain one, and
 //! `perf_500_units_on_256_beside_four_shadebringers` the same Shadebringers with their Sludge off: the difference of
 //! the two is the trails' cost with what their slow does to both armies' moves, and the first also times the slow's
@@ -71,7 +71,7 @@ fn armies() -> TestSim {
     t
 }
 
-/// (M6-SB) Where the four Shadebringers of [`trails`] lay theirs, x, across both armies' way (y 700 to 1300), from the
+/// Where the four Shadebringers of [`trails`] lay theirs, x, across both armies' way (y 700 to 1300), from the
 /// north: each drives south from y 600 towards y 1500.
 const TRAILS_X: [f32; 4] = [3000.0, 6000.0, 9000.0, 12000.0];
 /// A wave of them lays its trails for its tanks' 10 s, then the next takes over from where they began; the first
@@ -79,7 +79,7 @@ const TRAILS_X: [f32; 4] = [3000.0, 6000.0, 9000.0, 12000.0];
 const WAVE: Tick = 160;
 const FIRST_WAVE: Tick = 20;
 
-/// (M6-SB) Before a tick of [`perf_500_units_on_256_through_four_trails`]: from tick 20, every [`WAVE`] ticks, the
+/// Before a tick of [`perf_500_units_on_256_through_four_trails`]: from tick 20, every [`WAVE`] ticks, the
 /// Shadebringers out (their tanks empty) leave the game and four new ones come in at the north ends of their lines
 /// ([`TRAILS_X`]), which in the tick after switch their Sludge on, if `sludge`, and drive south across both armies'
 /// way: four trails on the ground from then on, 48 su wide, each patch lasting 10 s, slowing the Peacekeepers and
@@ -123,7 +123,7 @@ fn perf_500_units_on_256() {
     measure(&mut t, |_| {});
 }
 
-/// (M6-SB) [`perf_500_units_on_256`] through four Shadebringers' trails ([`trails`]): what the patches cost, every
+/// [`perf_500_units_on_256`] through four Shadebringers' trails ([`trails`]): what the patches cost, every
 /// unit's lookup of them where it stands (`sc_sim::patches::slow`), the slow of those in them and the laying
 /// (`sc_sim::patches::lay`), A/B against the plain game, on master's build and on this one. The lookups are timed
 /// alone too, each tick's again from outside the sim (`Patches::covers` for every unit with a mover).
@@ -161,7 +161,7 @@ fn perf_500_units_on_256_through_four_trails() {
     );
 }
 
-/// (M6-SB) [`perf_500_units_on_256_through_four_trails`]'s Shadebringers, their Sludge off: the game it is beside
+/// [`perf_500_units_on_256_through_four_trails`]'s Shadebringers, their Sludge off: the game it is beside
 /// the plain one, for the trails' own cost.
 #[test]
 #[ignore = "prints timings; run in release with --ignored --nocapture"]

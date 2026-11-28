@@ -18,7 +18,7 @@
 //! point of a toggle or a shot (design change 0198: a press flips the target state).
 //!
 //! Every greyed-out button has its reason ([`WhyUnavailable`], from the same check that greys it), which pressing it
-//! shows (design change 0162). The Egress Node's F shows only while the node has Drones to select
+//! shows. The Egress Node's F shows only while the node has Drones to select
 //! (`factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`, [`Conditions::shows`]).
 //!
 //! A Tunnel's EjectMenu tiles are its Ejects, which the gate answers too (`factions/syndicate/tunnel_menus.md >
@@ -27,7 +27,7 @@
 //! and its count is the network's ([`Conditions::network_count`]). Its ExpandMenu's entries are greyed by the gate's
 //! answer to an Expand short of its placement (`Sim::can_expand`, slice M4-F: an operation under way, a Tier
 //! Requirement above this Tunnel's tier, a prerequisite missing, too few Space Crystals), where the expansion goes
-//! being the ghost's to show; its X while it performs no operation. Its Q, Upgrade Tunnel (slice M4-G), asks the gate
+//! being the ghost's to show; its X while it performs no operation. Its Q, Upgrade Tunnel, asks the gate
 //! for its Upgrade, by the truth (`Sim::can_upgrade`: already at its top tier, an operation under way, too few
 //! Supplies, or something that blocks the larger area, never said what), and its hint names the price
 //! ([`Conditions::price`], `Sim::upgrade_price`).
@@ -48,7 +48,7 @@
 //! while none of its recipients carries a load (`factions/syndicate/units/agent.md > DefaultState commands`: "Always
 //! visible, greyed out when Agent is not carrying resources"), the gate's own test (`Reject::NothingToDeliver`). A
 //! site's panel is its Cancel alone ([`Conditions::site`], design change 0237), an expansion's too, but the C of one
-//! that will produce or release units (slice M5-S6, design change 0396).
+//! that will produce or release units.
 //!
 //! A pool building's kind buttons (design change 0337, `factions/cults/structures/README.md > Choosing Recruits,
 //! Release and Eject All`: "Each kind's button shows the unit with an **icon for its augments** and the count inside
@@ -57,7 +57,7 @@
 //! KindMenu (`Reject::NoRecruit`); a KindMenu's training and Release ask the gate (a Release with no free unit of the
 //! kind left: "the second press is greyed"), and so does its Eject All (`Command::Holding`: nothing in the pool, "Only
 //! available if StoredRecruits is not empty"). Its W, Train Gunner, asks the gate too, which refuses it while the player
-//! owns no Gunworks (`Reject::Requires`, "Requires a Gunworks"; slice M5-G2). (M5-N10) A KindMenu's training names its
+//! owns no Gunworks (`Reject::Requires`, "Requires a Gunworks"; slice M5-G2). A KindMenu's training names its
 //! recipe's price in its hint, "W: Build Hand of Heaven (150 Space Crystals)" ([`Conditions::price`]), as a Recruit's
 //! Build and a Temple's Research do: greyed or not, the player sees what it costs.
 //!
@@ -69,7 +69,7 @@
 //! says so of its first state's); its orders and Releases ask the gate ("Available only if the group still has an
 //! unreserved unit, the AugmentationQueue is not full, and the player has sufficient Space Crystals").
 //!
-//! (M5-N3) A Temple's keys (`factions/cults/structures/temple.md > Placeholder stats`: "**Q** Enhanced Constitution
+//! A Temple's keys (`factions/cults/structures/temple.md > Placeholder stats`: "**Q** Enhanced Constitution
 //! (next level), **W** Improved Metabolism (next level)") show what the gate says of each technology of their line
 //! ([`Conditions::key`]): the first one not completed (`Reject::Researched`), "In progress" while it is queued or in
 //! progress at any of the player's structures (`Reject::ResearchUnderWay`: "its key shows "In progress" meanwhile"),
@@ -78,20 +78,20 @@
 //! kind and are greyed while there are none, as the gate would refuse them (`Reject::NoRecruit`: "it is greyed if
 //! there are none").
 //!
-//! (M5-N4b) A Disciple's R, Shroud (`factions/cults/units/disciple.md > Placeholder stats`), asks the gate for its
+//! A Disciple's R, Shroud (`factions/cults/units/disciple.md > Placeholder stats`), asks the gate for its
 //! Shroud order, unqueued, to the one Disciple of the ActiveGroup: it is greyed below 10 energy
-//! (`Reject::NotEnoughEnergy`: "needs at least **10 energy** to start"). (M6-CM) Its F, Mirage, asks for its
+//! (`Reject::NotEnoughEnergy`: "needs at least **10 energy** to start"). Its F, Mirage, asks for its
 //! `Command::Ability` alike: greyed below 50 energy
 //! (`factions/cults/units/disciple.md > Placeholder stats > Mirage numbers`: "**50 energy**"); and both are greyed for
 //! an illusion (`Reject::IllusionsCantCast`: "**No spells**: illusions can't cast"), whose panel is a Disciple's.
 //!
-//! (M5-N5) A Shrine's Q and W (`factions/cults/structures/shrine.md > Placeholder stats`) ask the gate for their cast
+//! A Shrine's Q and W (`factions/cults/structures/shrine.md > Placeholder stats`) ask the gate for their cast
 //! wherever it would be cast (`Sim::can_cast`): greyed while the Shrine hasn't the energy it costs
 //! (`Reject::NotEnoughEnergy`; N5's acceptance: "too little energy greys the command"), or while it is a site. Where
 //! it is cast is the click's (`crate::command_ui::resolution::target_resolution`: a point out of vision is an invalid
 //! target).
 //!
-//! (M6-GD) A Drone Operator's R, Launch Drone, asks the gate for its Launch order, unqueued, and its F, Build Drone,
+//! A Drone Operator's R, Launch Drone, asks the gate for its Launch order, unqueued, and its F, Build Drone,
 //! for its `Command::Ability`, to every operator of the ActiveGroup (`factions/gdo/units/drone_operator.md`): R is
 //! greyed while the drone is out or none is in stock, F while the stock is full, a drone is out (design change 0421:
 //! "Build Drone can start only once the operator's drone has **ended**"), a purchase runs or the bank can't pay; F's
@@ -100,7 +100,7 @@
 //! drone active"), the command is greyed for what the gate would say of its order (`Reject::DroneOut`;
 //! [`Modes::tethered`]).
 //!
-//! (M6-SB) A Shadebringer's R, its Sludge's toggle (`factions/syndicate/units/shadebringer.md > Placeholder stats`),
+//! A Shadebringer's R, its Sludge's toggle (`factions/syndicate/units/shadebringer.md > Placeholder stats`),
 //! shows the way a press switches it ([`Conditions::key`]): off while every one of its recipients has it on, on
 //! otherwise, as the gate takes the press for each of them (`sc_sim::Ability::Sludge`: "the panel sends on unless every
 //! unit it goes to has it on already"). It asks for its `Command::Ability`: switched on, it is greyed while none of its
@@ -146,10 +146,10 @@ pub enum WhyUnavailable {
     /// AwaitingTarget > Other commands while targeting`, design change 0066: "unavailable until the player cancels").
     Waiting,
     /// The type can't carry it out (`systems/controls/interface.md > BasicCombatUnitInterfaceState`: Reverse
-    /// without CanReverse, AttackGround without CanTargetGround; (M5-N4a) Attack without a weapon, the Disciple's
+    /// without CanReverse, AttackGround without CanTargetGround; Attack without a weapon, the Disciple's
     /// "AttackAttributes - None").
     NotForThisType,
-    /// It isn't in the game yet: a building or a unit whose costs are TBD (design change 0124), a build menu none of
+    /// It isn't in the game yet: a building or a unit whose costs are TBD, a build menu none of
     /// whose buildings is.
     NotYet,
     /// A Place button's building is still under construction (design changes 0388 and 0392: "greyed out, with a
@@ -181,30 +181,30 @@ pub struct Conditions {
     /// at the click"); none while the ActiveGroup isn't a Tunnel.
     network: BTreeMap<ObjectKind, u32>,
     /// The price of each Build the ActiveGroup offers (`PanelCommand::Build`), in its resource, as the sim would charge
-    /// it now (`Sim::build_price`, design change 0233): a Tunnel's in Supplies, a Cults building's in Space Crystals
-    /// (slice M5-J1); of a Tunnel's Upgrade, in Supplies (`PanelCommand::UpgradeTunnel`, `Sim::upgrade_price`,
-    /// slice M4-G); and (M5-N10) of a pool building's training (`PanelCommand::TrainFrom`), its recipe's Space
+    /// it now (`Sim::build_price`, design change 0233): a Tunnel's in Supplies, a Cults building's in Space Crystals;
+    /// of a Tunnel's Upgrade, in Supplies (`PanelCommand::UpgradeTunnel`, `Sim::upgrade_price`,
+    /// slice M4-G); and of a pool building's training (`PanelCommand::TrainFrom`), its recipe's Space
     /// Crystals, which "queuing an order deducts" (`factions/cults/structures/chop_shop.md > Production`).
     prices: BTreeMap<PanelCommand, BuildPrice>,
     /// Whether the ActiveGroup is a site under construction (`sc_sim::Object::is_site`; design change 0237: "a Tunnel
     /// site is a structure that does nothing but Cancel"), whose panel is its X Cancel Construction, whatever its type
-    /// (`super::templates::SITE_GRID`), and its C if it will produce or release units (design change 0396).
+    /// (`super::templates::SITE_GRID`), and its C if it will produce or release units.
     pub site: bool,
     /// The free units of each kind in the active pool building (`Sim::pool_counts`, by `RecruitKind as usize`): those
-    /// no order reserves (slice M5-F2); (M5-N3) the staff of each kind in the ActiveGroup's Temples, which each let
+    /// no order reserves; the staff of each kind in the ActiveGroup's Temples, which each let
     /// one out (`sc_sim::HoldCommand::ReleaseOne`; **Placeholder (not in the design: several Temples' counts are
     /// their sum)**); none while the ActiveGroup is neither.
     pool: [u32; 4],
-    /// (M5-N1b) The free units of each type its tiles show in the active Altar, by kind (`Sim::pool_counts_of`); none
+    /// The free units of each type its tiles show in the active Altar, by kind (`Sim::pool_counts_of`); none
     /// while the ActiveGroup isn't an Altar.
     stored: BTreeMap<ObjectKind, [u32; 4]>,
-    /// (M6-GD) The purchase under way of the first unit of the ActiveGroup that buys one (`sc_sim::stock::Stock::buying`,
+    /// The purchase under way of the first unit of the ActiveGroup that buys one (`sc_sim::stock::Stock::buying`,
     /// a Drone Operator's Build Drone), which F's bar shows ([`Conditions::purchase`]); none while none of them buys.
     purchase: Option<Progress>,
-    /// (M6-GA) The deploy under way of the first unit of the ActiveGroup that deploys (`sc_sim::vehicle_deploy::
+    /// The deploy under way of the first unit of the ActiveGroup that deploys (`sc_sim::vehicle_deploy::
     /// under_way`), which R's bar shows ([`Conditions::deploy`]); none while none of them deploys.
     deploy: Option<Progress>,
-    /// (M6-SB) The toggles that every recipient of theirs has on (`sc_sim::patches::Tank::on`), whose keys switch them
+    /// The toggles that every recipient of theirs has on (`sc_sim::patches::Tank::on`), whose keys switch them
     /// off ([`Conditions::key`]); none while the ActiveGroup has no toggle.
     on: BTreeSet<PatchKind>,
 }
@@ -213,7 +213,7 @@ impl Conditions {
     /// The conditions of `player`'s `selection` in `sim`: the modes, the ActiveGroup's constructor state, and
     /// `Sim::validate`'s answer to the `Command::Production`, `Command::Construction` or `Command::Ability` each such
     /// command the ActiveGroup may show would send ([`commands`]; `probes::refusal`). Raise and Lower Shield and Convert are never
-    /// refused: the gate takes them whenever a recipient has the mode (design change 0198). The modes are those of
+    /// refused: the gate takes them whenever a recipient has the mode. The modes are those of
     /// the types the selection groups its objects as ([`Modes::of`]). A Warp In menu entry asks for its Warp In
     /// unturned, and leaves
     /// out the placement's refusal (`Reject::Unplaceable`, the gate's last check): the player turns the ghost before it
@@ -222,13 +222,13 @@ impl Conditions {
     /// M5-J1: a group's Build, paid once, its TechPrerequisite and the bank the gate's). A Tunnel's EjectMenu tile and its Cancel ask for their `Command::Tunnel`, and the
     /// network's counts are the player's while the ActiveGroup opens the EjectMenu. An ExpandMenu entry asks
     /// `Sim::can_expand`, the gate's Expand short of its placement, for the same reason as a Warp In's. A pool
-    /// building's Eject All asks for its `Command::Holding`, and its kind buttons count its free units. (M5-N3) A
+    /// building's Eject All asks for its `Command::Holding`, and its kind buttons count its free units. A
     /// Temple's Research asks for its `Command::Production` of each technology the Temple offers, its key showing the
     /// answers ([`Conditions::key`]), priced at the technology's cost; its releases ask for their `Command::Holding` and
-    /// count its staff. (M5-N4b) A Disciple's Shroud asks for its `Command::Order`, unqueued. (M5-N5) A Shrine's cast
-    /// asks `Sim::can_cast`, and its releases count its participants as a Temple's count its staff. (M6-GD) A Drone
+    /// count its staff. A Disciple's Shroud asks for its `Command::Order`, unqueued. A Shrine's cast
+    /// asks `Sim::can_cast`, and its releases count its participants as a Temple's count its staff. A Drone
     /// Operator's Launch Drone asks for its `Command::Order`, unqueued, and its Build Drone for its `Command::Ability`,
-    /// priced at its stock's price, its bar the ActiveGroup's first purchase under way. (M6-SB) A tank's toggle asks for
+    /// priced at its stock's price, its bar the ActiveGroup's first purchase under way. A tank's toggle asks for
     /// its `Command::Ability` both ways, its key showing the way a press switches it, by its recipients' tanks.
     pub fn of(sim: &Sim, player: PlayerId, selection: &Selection) -> Self {
         let commands = selection
@@ -356,7 +356,7 @@ impl Conditions {
         }
     }
 
-    /// (M6-SB) The same, with the toggle of the tanks that lay `lays`' patches on for every recipient: for the unit
+    /// The same, with the toggle of the tanks that lay `lays`' patches on for every recipient: for the unit
     /// tests.
     pub fn toggled_on(mut self, lays: PatchKind) -> Self {
         self.on.insert(lays);
@@ -375,25 +375,25 @@ impl Conditions {
         self
     }
 
-    /// (M6-GD) The same, with `purchase` under way in the ActiveGroup: for the unit tests.
+    /// The same, with `purchase` under way in the ActiveGroup: for the unit tests.
     pub fn buying(mut self, purchase: Progress) -> Self {
         self.purchase = Some(purchase);
         self
     }
 
-    /// (M6-GD) The purchase under way that a Build Drone's bar shows: the first of the ActiveGroup's, in the order of
+    /// The purchase under way that a Build Drone's bar shows: the first of the ActiveGroup's, in the order of
     /// its instances; none while none of them buys.
     pub fn purchase(&self) -> Option<Progress> {
         self.purchase
     }
 
-    /// (M6-GA) The same, with `deploy` under way in the ActiveGroup: for the unit tests.
+    /// The same, with `deploy` under way in the ActiveGroup: for the unit tests.
     pub fn deploying(mut self, deploy: Progress) -> Self {
         self.deploy = Some(deploy);
         self
     }
 
-    /// (M6-GA) The deploy under way that a vehicle's R shows on its bar: the first of the ActiveGroup's, in the order of
+    /// The deploy under way that a vehicle's R shows on its bar: the first of the ActiveGroup's, in the order of
     /// its instances; none while none of them deploys.
     pub fn deploy(&self) -> Option<Progress> {
         self.deploy
@@ -416,7 +416,7 @@ impl Conditions {
         self
     }
 
-    /// Why placeholder entry `planned` is greyed (design change 0162): it isn't in the game yet. (The ExpandMenu's
+    /// Why placeholder entry `planned` is greyed: it isn't in the game yet. (The ExpandMenu's
     /// Laser Turret and the Armory's Gunner, which said their prerequisites, are in the game since slices M4-S2 and
     /// M5-G2, greyed by their gate: `Reject::Requires`.)
     pub fn planned(&self, _planned: Planned) -> WhyUnavailable {
@@ -440,12 +440,12 @@ impl Conditions {
         self
     }
 
-    /// (M5-N1b) An Altar's type tile's count: its free units of type `unit`, of every kind.
+    /// An Altar's type tile's count: its free units of type `unit`, of every kind.
     pub fn stored_count(&self, unit: ObjectKind) -> u32 {
         self.stored.get(&unit).map_or(0, |counts| counts.iter().sum())
     }
 
-    /// (M5-N1b) An Altar's state tile's count: its free units of type `unit` with the Augmentations of kind `state`.
+    /// An Altar's state tile's count: its free units of type `unit` with the Augmentations of kind `state`.
     pub fn stored_state_count(&self, unit: ObjectKind, state: RecruitKind) -> u32 {
         self.stored.get(&unit).map_or(0, |counts| counts[state as usize])
     }
@@ -458,7 +458,7 @@ impl Conditions {
 
     /// What a Build or a Tunnel's Upgrade costs now, in its resource (`Sim::build_price`, `Sim::upgrade_price`), a
     /// Temple's Research, its technology's Space Crystals (slice M5-N3; `core/tech_and_research.md > Research > Shared
-    /// Rules` 2: "The cost is deducted when the technology is queued"), and (M5-N10) a pool building's training, its
+    /// Rules` 2: "The cost is deducted when the technology is queued"), and a pool building's training, its
     /// recipe's Space Crystals (the Chop Shop's "**W: Build Hand of Heaven**", 150): `None` for another command, and
     /// for the Upgrade of a Tunnel at its top tier.
     pub fn price(&self, command: PanelCommand) -> Option<BuildPrice> {
@@ -477,12 +477,12 @@ impl Conditions {
         self.network.get(&kind).copied().unwrap_or(0)
     }
 
-    /// (M5-N3) What the slot of `command` shows now: a Temple's key, which holds its line's Level 1, the line's next
+    /// What the slot of `command` shows now: a Temple's key, which holds its line's Level 1, the line's next
     /// level, the first of its technologies the gate doesn't refuse as completed (`Reject::Researched`), and "In
     /// progress" while that one is queued or in progress (`Reject::ResearchUnderWay`: `PanelCommand::Researching`;
     /// `factions/cults/structures/temple.md > Placeholder stats`: "**Q** Enhanced Constitution (next level)", "its key
     /// shows "In progress" meanwhile"); nothing once the line is completed (`core/tech_and_research.md > Research >
-    /// Shared Rules` 4: "Once completed, it no longer appears in any research menu"). (M6-SB) A tank's toggle, which
+    /// Shared Rules` 4: "Once completed, it no longer appears in any research menu"). A tank's toggle, which
     /// holds it switching on: switching off while every one of its recipients has it on, on otherwise (module docs).
     /// Any other command itself.
     pub fn key(&self, command: PanelCommand) -> Option<PanelCommand> {
@@ -519,8 +519,8 @@ impl Conditions {
     /// Slot Assignments`, design change 0399: "**A is shown whenever at least one selected group can attack**"): its
     /// type takes an Attack (`sc_sim::combat::takes_attack_orders`, the gate's rule: a weapon, and no Riot Shield up,
     /// `factions/gdo/units/peacekeeper.md > Riot Shield`: "the player must lower the shield before ordering an
-    /// attack"; (M5-N4a) a Disciple has no weapon) and its mode lets it ([`Modes::can_attack`]: design change 0202, a
-    /// Peacekeeper whose shield is on its way down takes one); (M6-GA) a unit that deploys, as the type it becomes
+    /// attack"; a Disciple has no weapon) and its mode lets it ([`Modes::can_attack`]: design change 0202, a
+    /// Peacekeeper whose shield is on its way down takes one); a unit that deploys, as the type it becomes
     /// ([`Modes::becomes`]: the mobile Rig, which deploys, holds an Attack it carries out deployed).
     pub fn attacks(&self, selection: &Selection) -> bool {
         (selection.members())
@@ -538,10 +538,10 @@ impl Conditions {
     /// doesn't: their types, their loads (a Drop Off none of whose recipients carries anything, the gate's
     /// `Reject::NothingToDeliver`; a Drop Off Supplies none of whose choppers carries Supplies),
     /// their choppers (a Schedule Deliveries none of whose Supply Towers has a chopper attached,
-    /// `Reject::NoChopperAttached`), (M6-GD) their drones (a command that would move them while every one of them holds
-    /// still for its drone, the gate's `Reject::DroneOut`), (M6-GA) their types again (a Move, a Reverse or a Patrol
+    /// `Reject::NoChopperAttached`), their drones (a command that would move them while every one of them holds
+    /// still for its drone, the gate's `Reject::DroneOut`), their types again (a Move, a Reverse or a Patrol
     /// while every one of them is of a type that can't move and doesn't deploy, the gate's `Reject::CannotMove`: a
-    /// deployed Rig), (M6-GH1) their ammo (an Attack or Attack Ground while none of them has any left, the gate's
+    /// deployed Rig), their ammo (an Attack or Attack Ground while none of them has any left, the gate's
     /// `Reject::OutOfAmmo`), a pool building's free units (a kind button with none of its kind, which every entry of
     /// its KindMenu would want: `Reject::NoRecruit`), an Altar's (a type or state tile with none, said as the first
     /// state's, Unaugmented, for a type tile), a Temple's key in progress (`Reject::ResearchUnderWay`, which its
@@ -556,10 +556,10 @@ impl Conditions {
                 } else if recipients.iter().any(|&id| self.modes.shielded(id)) {
                     Some(WhyUnavailable::ShieldsUp)
                 } else if recipients.iter().any(|&id| self.modes.empty(id)) {
-                    // (M6-GH1) Aircraft with no ammo left.
+                    // Aircraft with no ammo left.
                     Some(WhyUnavailable::Refused(Reject::OutOfAmmo))
                 } else {
-                    // (M5-N4a) Units without a weapon: a Disciple's Attack, greyed (its panel's "attack commands").
+                    // Units without a weapon: a Disciple's Attack, greyed (its panel's "attack commands").
                     Some(WhyUnavailable::NotForThisType)
                 }
             }
@@ -569,7 +569,7 @@ impl Conditions {
                     .any(|id| self.modes.carries(id));
                 (!loaded).then_some(WhyUnavailable::Refused(Reject::NothingToDeliver))
             }
-            // (M6-GS2) A chopper with units aboard takes no supply command (`sc_sim::Reject::CarriesUnits`).
+            // A chopper with units aboard takes no supply command (`sc_sim::Reject::CarriesUnits`).
             PanelCommand::PickUpSupplies | PanelCommand::AttachToTower | PanelCommand::DropOffSupplies
                 if recipients(selection, command)
                     .into_iter()
@@ -597,7 +597,7 @@ impl Conditions {
                 } else if command != PanelCommand::AttackGround && all(&|id| self.modes.immobile(id)) {
                     Some(WhyUnavailable::Refused(Reject::CannotMove))
                 } else {
-                    // (M6-GH1) An Attack Ground none of whose recipients has ammo left.
+                    // An Attack Ground none of whose recipients has ammo left.
                     let empty = command == PanelCommand::AttackGround && all(&|id| self.modes.empty(id));
                     empty.then_some(WhyUnavailable::Refused(Reject::OutOfAmmo))
                 }

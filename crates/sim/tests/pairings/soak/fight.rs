@@ -10,7 +10,7 @@
 //!   Suppress first it waits at home until it can, then drives to the meeting point;
 //! - their **Shrine**, spawned with the Recruits that charge it (`EnergyRegen::PerUnitInside`), casts Health
 //!   regeneration on their army and Energy regeneration on their casters, in turn;
-//! - their **Disciples** channel Shroud with enemies near, (M6-CM) the first of each player's casting Mirage once
+//! - their **Disciples** channel Shroud with enemies near, the first of each player's casting Mirage once
 //!   first, its illusions mirroring its channels from then on; and the GDO's **Rocketmen** lock on.
 //!
 //! Each command is one the gate takes as the game stands before its step, a caster's one a tick.
@@ -85,7 +85,7 @@ pub(super) struct Fight {
     next: BTreeMap<ObjectId, AreaAbility>,
     /// How many times each Hand of Heaven has crossed the meeting point.
     crossings: BTreeMap<ObjectId, u32>,
-    /// (M6-CM) The Disciples that have cast Mirage.
+    /// The Disciples that have cast Mirage.
     mirrored: Vec<ObjectId>,
     /// The tick each Disciple last channelled Shroud from.
     channelled: BTreeMap<ObjectId, Tick>,
@@ -201,7 +201,7 @@ impl Fight {
                     attackers.push(o.id);
                 }
                 match o.kind {
-                    // (M6-CM) The first Disciple casts Mirage once, with an enemy near, as soon as it can.
+                    // The first Disciple casts Mirage once, with an enemy near, as soon as it can.
                     Disciple
                         if Some(o.id) == decoy
                             && !self.mirrored.contains(&o.id)
@@ -403,7 +403,7 @@ fn cast(caster: ObjectId, ability: AreaAbility, at: Vec2) -> Command {
     }
 }
 
-/// (M6-CM) `caster`'s Mirage (`Ability::Mirage`).
+/// `caster`'s Mirage (`Ability::Mirage`).
 fn mirage(caster: ObjectId) -> Command {
     Command::Ability {
         units: vec![caster],

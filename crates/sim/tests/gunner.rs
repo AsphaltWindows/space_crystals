@@ -24,7 +24,7 @@ const GUNNER: ObjectId = ObjectId(1);
 const TARGET: ObjectId = ObjectId(2);
 /// `factions/cults/units/gunner.md > AttackAttributes`: "Damage: 16".
 const DAMAGE: f32 = 16.0;
-/// `factions/cults/units/gunner.md > AttackAttributes`: "FiringDuration: 4 frames" (design change 0333).
+/// `factions/cults/units/gunner.md > AttackAttributes`: "FiringDuration: 4 frames".
 const FIRING: Tick = 4;
 /// `factions/cults/units/gunner.md > AttackAttributes`: one shot every Aim 4 + Firing 4 + Cooldown 6 + Reload 8
 /// frames (design change 0333: "so the rate of fire is unchanged").

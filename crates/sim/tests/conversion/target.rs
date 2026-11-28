@@ -74,7 +74,7 @@ fn four_sabres_and_six_rifles_r_then_r_again_all_end_as_sabres() {
 /// weapon again, it doesn't convert at all"); Sabre 3 is a frame into its conversion ("it finishes the 4 frames, then
 /// converts back"); Sabre 4 has its rifle already ("it converts back"). The Rifle's shot under way lands, with its
 /// rifle (`> Eligibility`: "The shot already under way still finishes"), and it attacks on; each unit keeps its orders
-/// throughout (design change 0150), and one converting holds still.
+/// throughout, and one converting holds still.
 #[test]
 fn a_press_on_a_waiting_a_converting_and_a_converted_unit() {
     let mut t = builder()
@@ -182,7 +182,7 @@ fn spam_r_on_a_fighting_group_all_end_in_the_form_of_the_presses_parity() {
             t.order_at(2 + i as Tick, P1, &[id(n)], OrderKind::Attack(target(n)), false);
         }
         let struck = |t: &TestSim, n: u32| hits(t).iter().any(|&(_, attacker, _)| attacker == id(n));
-        // (M4-W3) With automatic targeting on, and a longer wait (160 ticks until design change 0323). The
+        // With automatic targeting on, and a longer wait (160 ticks until design change 0323). The
         // Sabres of one building all head for one point by its corner. The second there is stopped by the first, which
         // strikes and doesn't yield; its contact step takes it a whole width round it on its near side, away from the
         // building's face (`docs/movement.md > 6.3`), where it used to shuffle along the first into reach. It then counts

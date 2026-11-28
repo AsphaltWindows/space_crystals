@@ -5,9 +5,9 @@ use super::*;
 
 /// What stands in the gap of [`remembered_until_seen_gone`].
 enum InTheGap {
-    /// An enemy Generator the unit scouts first (design change 0040).
+    /// An enemy Generator the unit scouts first.
     ScoutedGenerator,
-    /// Two crystal patches of the map, never seen (design change 0042), known from the start (0159).
+    /// Two crystal patches of the map, never seen, known from the start.
     MapPatches,
 }
 

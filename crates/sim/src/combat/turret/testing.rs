@@ -1,4 +1,4 @@
-//! (M5-U1) The test turret units of plan U1's acceptance (`defs::test_defs`): the sim's tests give the Guard a turret
+//! The test turret units of plan U1's acceptance (`defs::test_defs`): the sim's tests give the Guard a turret
 //! on a Mech's base (`systems/units.md > Mech`: it can carry a turret, turns in place, on TurnRateMovement), and a
 //! gun with fixed numbers, so that they test the turret apart from any real unit's tuning. The real turret units, the
 //! Seeker, the Sparrow and the Hand of Heaven, are slice M5-G2's data, which their slices move (V1, V2, H1). Also what

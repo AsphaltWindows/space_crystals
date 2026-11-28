@@ -3,7 +3,7 @@
 //! their Recruitment Hall, Storage and six Recruits, the Recruits go where they are clicked, as units; an incomplete
 //! layout lists what it lacks and the map can't be play-tested (design change 0012: "Leave the Cults layout
 //! incomplete: the editor lists the missing Recruits, and the map can't be started"); a Hall flush against the map's
-//! edge is valid (design change 0387, slice M5-S4); and the map plays once the layout is complete.
+//! edge is valid; and the map plays once the layout is complete.
 
 use bevy::prelude::App;
 use sc_sim::{
@@ -86,7 +86,7 @@ fn cults(app: &App, slot: SlotId) -> Vec<LayoutObject> {
 /// the next kind as each is done; a Hall's ghost flush against the map's edge is valid (design change 0387's
 /// Verification: "Place a Hall flush against the map edge: it is accepted"; slice M5-J1 refused it, design change 0341
 /// point 1); a Recruit goes exactly where it is clicked, a point. Two Recruits short, the Layout panel and the Problems
-/// list name them, and the map can't be play-tested (design change 0012). Complete, slot 2's layout is the image, and
+/// list name them, and the map can't be play-tested. Complete, slot 2's layout is the image, and
 /// the map plays: slot 2's Cults player starts with it, each Recruit of its Hall's lineage, at Unit Control 6/20.
 #[test]
 fn the_cults_layout_lists_its_missing_recruits_until_complete() {

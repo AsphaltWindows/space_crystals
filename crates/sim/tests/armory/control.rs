@@ -51,7 +51,7 @@ fn hall(t: &TestSim) -> HallState {
     t.sim().hall_state(HALL).expect("the Hall")
 }
 
-/// The plan's acceptance (slice M5-F2): "Unit Control is unchanged through training." The Hall's Recruit inside the
+/// The plan's acceptance: "Unit Control is unchanged through training." The Hall's Recruit inside the
 /// Armory is trained into a Militant: the Hall's usage and the player's Unit Control stay as they were every tick of the
 /// training and after it (the Recruit and the Hall's next one in production), and the Militant names the Hall.
 #[test]

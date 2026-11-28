@@ -43,7 +43,7 @@ fn returning_to(o: &Object) -> Option<ObjectId> {
 
 impl Sim {
     /// The gate for `OrderKind::Gather(target)`: a patch `player` sees or remembers, and takes to be gatherable, as
-    /// it knows it (design change 0139, `Sim::check_gather_target`), or a Supply Delivery Station (slice M4-I).
+    /// it knows it (design change 0139, `Sim::check_gather_target`), or a Supply Delivery Station.
     pub(super) fn check_gather(&self, player: PlayerId, target: ObjectId) -> Result<(), Reject> {
         self.check_gather_target(player, target)
     }
@@ -108,7 +108,7 @@ impl Sim {
     /// `systems/mechanics/gathering.md > Drop Off order > Empty Drones`: "Drop Off is only resolved for a Drone that
     /// is carrying something"; there is no empty Drop Off order). The Director's choice for the gate: the empty ones
     /// are left out, and the command is rejected if none is left ([`Reject::NothingToDeliver`]). The client gives an
-    /// empty Drone a Move to the node instead (slice M3-J2).
+    /// empty Drone a Move to the node instead.
     pub(super) fn carrying_among(&self, mut workers: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
         workers.retain(|id| {
             let worker = self.objects.get(id).and_then(|o| o.worker);
@@ -182,7 +182,7 @@ impl Sim {
     /// once"): an Egress Node whose Warp In completes later in that tick isn't one of them.
     ///
     /// Any other worker forgets a drop-off that goes (`Worker::forget`), and takes the nearest as its next return
-    /// trip starts (0135).
+    /// trip starts.
     pub(super) fn reassign_drop_offs(&mut self, gone: &[ObjectId]) {
         let is_gone = |id: ObjectId| gone.binary_search(&id).is_ok();
         let lost = |id: &ObjectId| self.objects.get(id).is_some_and(|o| is_drop_off(o.kind));

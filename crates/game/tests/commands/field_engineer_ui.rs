@@ -107,7 +107,7 @@ fn z() -> CommandSlot {
 
 /// `factions/gdo/units/field_engineer.md > Placeholder stats`: "Panel (rearranged 2026-11-27 [...]): **Q** Move; **W**
 /// Construct (a menu: **Q** Bunker, **W** First Aid Tent, both greyed until designed; **Z** back); **D** Repair [...];
-/// **X** Stop" (design change 0398). The selected Field Engineers show those four and no A, carrying no weapon (design
+/// **X** Stop". The selected Field Engineers show those four and no A, carrying no weapon (design
 /// change 0399: "Only when **no** selected unit can attack is A not shown"); W is labelled "Constr", its hint naming it
 /// Construct; W opens the menu, whose Q Build Bunker and W Set up First Aid Tent are greyed as not in the game yet and
 /// say so when pressed, the menu staying open, and Z goes back. D awaits its target and gives no order until it has
@@ -178,7 +178,7 @@ fn the_field_engineers_panel_and_its_construct_menu() {
 }
 
 /// The Field Engineer's W opens a build menu of its own (`BuildMenu::Construct`), which no other type has: its button
-/// reads "Constr", the six letters a label keeps its size with (slice M3-K2a), and its hint "W: Construct". A Recruit
+/// reads "Constr", the six letters a label keeps its size with, and its hint "W: Construct". A Recruit
 /// of player 1's (a debug spawn) still shows "Basic" in W and "Adv." in E, its two Construct menus (design change
 /// 0398), and the Deployment Center the same in Q and W, its two build menus.
 #[test]
@@ -199,8 +199,8 @@ fn the_field_engineers_w_reads_constr_and_the_recruits_basic() {
     assert_eq!(shown(&mut app, w()), Some((menu(BuildMenu::Advanced), "Adv.")));
 }
 
-/// `factions/gdo/units/field_engineer.md > Placeholder stats`: "Right-click a damaged own building or vehicle: Repair"
-/// (design change 0328). Over player 1's Barracks at its full 300 HP the Field Engineers' pointer is Move; at half its
+/// `factions/gdo/units/field_engineer.md > Placeholder stats`: "Right-click a damaged own building or vehicle: Repair".
+/// Over player 1's Barracks at its full 300 HP the Field Engineers' pointer is Move; at half its
 /// HP it is Repair, and a right-click gives the two a Repair of it. They walk to it and restore it, paid for as it is
 /// restored (`> Abilities`: "costs **half its price** [...] paid gradually as HP is restored"): half the Barracks' 200
 /// Space Crystals from 0 to full, so 50 for its last 150 HP. They stop once it is full ("repairers **stop once the

@@ -1,5 +1,5 @@
-//! The placement ghost and the build area overlay: the ghost green or red tile by tile by the placement rules
-//! (design change 0093), R and F turning it and its side letters (0079), and the overlay following the build
+//! The placement ghost and the build area overlay: the ghost green or red tile by tile by the placement rules,
+//! R and F turning it and its side letters, and the overlay following the build
 //! area as Generators come and go, and as the player explores it.
 
 use sc_sim::VisibilityState;
@@ -70,7 +70,7 @@ fn the_ghost_is_green_or_red_tile_by_tile_by_the_placement_rules() {
 /// `factions/gdo/structures/deployment_center.md > AwaitingPlacement`: "R rotates the ghost 90 degrees clockwise,
 /// Shift+R rotates 90 degrees counter-clockwise. Non-square buildings swap footprint dimensions when rotated to 90
 /// or 270. F flips the ghost horizontally, Shift+F flips vertically. Side labels (A/B/C/D per SymmetryType) are
-/// displayed on the ghost and update with rotation/flipping" (design change 0079): the Barracks, ABAC (top A, right B,
+/// displayed on the ghost and update with rotation/flipping": the Barracks, ABAC (top A, right B,
 /// bottom A, left C). R and F are the placement keys here, not command slots, and Shift with them turns the other way:
 /// it doesn't queue anything (risk R11). The Barracks goes on the map as the ghost was turned.
 #[test]

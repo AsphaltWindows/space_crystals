@@ -305,7 +305,7 @@ fn the_debug_switch_turns_auto_targeting_off_and_on() {
     t.debug_at(61, DebugCommand::SetAutoTargeting { on: true })
         .run_until(70);
     assert!(t.sim().auto_targeting());
-    // The Guard's AimDuration is 4 ticks (design change 0186), the Peacekeeper's 2.
+    // The Guard's AimDuration is 4 ticks, the Peacekeeper's 2.
     assert_eq!(attack_ticks(&t, 2), [65], "now it does");
     assert_eq!(attack_ticks(&t, 3), [63], "and so does the unit on Hold");
 

@@ -126,7 +126,7 @@ fn the_mesh_tints_each_tile_within_the_outline() {
 }
 
 /// The Effectiveness label stands 1.5 tiles north of a Hall's footprint, on the map; for a Hall flush against the
-/// north edge or a tile from it (design change 0387, slice M5-S4), where that point is off the map and out of the view,
+/// north edge or a tile from it, where that point is off the map and out of the view,
 /// 1.5 tiles south of it.
 #[test]
 fn the_label_stands_north_of_the_hall_and_south_of_one_at_the_north_edge() {

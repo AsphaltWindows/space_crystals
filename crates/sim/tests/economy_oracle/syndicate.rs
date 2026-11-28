@@ -1,5 +1,5 @@
-//! The Syndicate (slice M4-L): the economy check of `factions/syndicate/units/agent.md > Gathering > Space Crystals >
-//! Syndicate economy check` (design changes 0259 and 0294) on the reference layouts of `sc_sim::testing::syndicate`,
+//! The Syndicate: the economy check of `factions/syndicate/units/agent.md > Gathering > Space Crystals >
+//! Syndicate economy check` on the reference layouts of `sc_sim::testing::syndicate`,
 //! played through the gate, with `TestSim`'s invariants after every tick:
 //! - **The table** ([`DESIGN`]), recomputed by 0294 for 4 seconds of mining: one Agent's trip, its income, its
 //!   payback and the Agents that saturate a Tunnel, from its steady trip; the income of 2, 3 and 4 Agents. "Tolerance:
@@ -24,7 +24,7 @@
 //! - **An income**: the Agents sent to the patch with one command, as one right-click sends a selection; the average
 //!   over minutes 5 to 10 of a ten-minute game ([`INCOME_FROM`] to [`GAME`]), as `tests/agent_gathering/` measures it:
 //!   with collision the Agents take minutes to settle into their lanes.
-//! - **Out of tolerance** figures are brought to the designer with the measured table (design change 0108) and pinned
+//! - **Out of tolerance** figures are brought to the designer with the measured table and pinned
 //!   meanwhile ([`OUT_OF_TOLERANCE`]): a change that moves one in or out of the tolerance fails here.
 //!
 //! `cargo test -p sc_sim --test sim economy_oracle::syndicate -- --nocapture` prints the table from 3 grid units,
@@ -71,7 +71,7 @@ const fn row(trip: f64, per_agent: f64, payback: f64, saturate: f64, incomes: [f
     }
 }
 
-/// The design's table, at 0 to 6 grid units from the hatch (design change 0294).
+/// The design's table, at 0 to 6 grid units from the hatch.
 const DESIGN: [Row; 7] = [
     row(8.0, 6.25, 16.0, 2.00, [12.5, 12.5, 12.5]),
     row(9.3, 5.36, 19.0, 2.33, [10.7, 12.5, 12.5]),
@@ -260,7 +260,7 @@ fn syndicate_table() {
 /// each sent to its own side's patch, against twice the ceiling, within the tolerance; each Tunnel within it, and the
 /// ceiling at each; and every Agent at work throughout.
 ///
-/// (M4-W3, design change 0384) The Agents sent to a side's patch don't all stay with it: on its first way back an
+/// The Agents sent to a side's patch don't all stay with it: on its first way back an
 /// Agent may step a whole width round another in its way (`docs/movement.md > 6.3`), and a few go on at the other
 /// patch (Agents 8 and 12 from their first loads, 10 later). Each takes the Tunnel nearest to it at every return,
 /// that of the patch it mines, so over the game more than four Agents deliver at one Tunnel.

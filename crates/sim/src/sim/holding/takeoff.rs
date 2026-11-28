@@ -1,4 +1,4 @@
-//! (M5-N7) The takeoff of a trained aircraft from its building's runway (`ExitRule::Runway`, plan decision T71;
+//! The takeoff of a trained aircraft from its building's runway (`ExitRule::Runway`, plan decision T71;
 //! `production::Runway`): the Airstrip's Sparrow (`factions/cults/structures/airstrip.md > Production`: "A finished
 //! aircraft **takes off from the Airstrip** to its RallyPoint; Cults aircraft (so far) never land back").
 //!
@@ -6,7 +6,7 @@
 //!   out (`Sim::step_holding`), whatever waits at the building's doorway: "Aircraft and units released underground ...
 //!   are not covered by this rule" (`core/entities.md > Structure Type > Exit Doorway`), so nothing on the runway holds
 //!   the next one back and the building never pauses. The units it lets out on the ground, ejected or released, keep to
-//!   their doorway and their order (design change 0348).
+//!   their doorway and their order.
 //! - **How** ([`Sim::take_off`]): the first Recruit the entry reserved, the one inside the longest (design change 0332:
 //!   "first in, first trained"), comes out as the aircraft it trains (`Sim::train`: at full HP whatever the Recruit's
 //!   damage, its Augmentations lost, design change 0330), over the runway's `from` end, facing along it, flying at its

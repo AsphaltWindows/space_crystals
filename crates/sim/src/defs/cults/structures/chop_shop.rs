@@ -9,11 +9,11 @@ use crate::sides::SideLetter;
 
 /// `factions/cults/structures/chop_shop.md`: the "Tier 2 major building of the Tech/Weaponry branch. A scavenger's
 /// garage where Recruits are turned into vehicles". Its numbers, its site and its pool (slice M5-G2, plan decision
-/// T69), and (M5-N6) its production: the Seeker, trained of two pooled Recruits as the Armory trains a Militant of one
+/// T69), and its production: the Seeker, trained of two pooled Recruits as the Armory trains a Militant of one
 /// (plan decision T71: one pool path for every such building, `sim/producers/pool.rs`), which drives out of the exit
-/// doorway on side C; (M5-N10) and the Hand of Heaven of three (`> Production`: "missile platform; 3 Recruits"), its
+/// doorway on side C; and the Hand of Heaven of three (`> Production`: "missile platform; 3 Recruits"), its
 /// recipe after the Seeker's, in the panel's order (design change 0444: "**Q: Build Seeker**, **W: Build Hand of
-/// Heaven**, **E: Build Prayer-mobile**"); (M5-N11) and the Prayer-mobile of two (`> Production`: "wheeled caster; 2
+/// Heaven**, **E: Build Prayer-mobile**"); and the Prayer-mobile of two (`> Production`: "wheeled caster; 2
 /// Recruits; requires a Temple"), its recipe after the Hand of Heaven's, once its player owns a Temple. Recruits build
 /// it (`factions/cults/units/recruit.md > Constructs`) once their player owns an Armory. Its numbers are the design's
 /// "Placeholder stats".
@@ -64,7 +64,7 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
                     requires: &[],
                     supplies: 0,
                 },
-                // (M5-N10) "**W: Build Hand of Heaven**" (design change 0444, answering Q0174), "missile platform; 3
+                // "**W: Build Hand of Heaven**" (design change 0444, answering Q0174), "missile platform; 3
                 // Recruits": its 3 Recruits are its Unit Control cost, as the Seeker's are
                 // (`factions/cults/units/hand_of_heaven.md > Produced at - Chop Shop (consumes **3 Recruits**; Unit
                 // Control cost **3**)`), and "Cost: Chop Shop, 3 Recruits, **150 Space Crystals, 480 frames (30 s)**",
@@ -76,7 +76,7 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
                     requires: &[],
                     supplies: 0,
                 },
-                // (M5-N11) `factions/cults/units/prayer_mobile.md > Placeholder stats`: "Cost: Chop Shop, 2 Recruits,
+                // `factions/cults/units/prayer_mobile.md > Placeholder stats`: "Cost: Chop Shop, 2 Recruits,
                 // **125 Space Crystals, 400 frames (25 s)**; requires a Temple" ("**E: Build Prayer-mobile** (greyed
                 // "Requires a Temple" until one stands"): its 2 Recruits its Unit Control cost ("consumes **2
                 // Recruits**; Unit Control cost **2**"), its TechPrerequisite its own ("player owns at least one
@@ -91,7 +91,7 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
             ],
             recruitment: None,
             augment: &[],
-            // (M5-S8) `core/entities.md > Entrance and exit > Exit Doorway` point 7: "idle wheeled and tracked vehicles
+            // `core/entities.md > Entrance and exit > Exit Doorway` point 7: "idle wheeled and tracked vehicles
             // don't step aside [...], so a vehicle stopping just outside the exit would block the next one. Every
             // building that releases **wheeled or tracked vehicles** through an exit side (today the Cults **Chop
             // Shop** and the GDO **Factory**) therefore **starts with a RallyPoint 3 grid units straight out from the
@@ -134,10 +134,10 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 3×3, ABAC, MaxHP 450, PointArmor 1, FullArmor 9 (the building armour rule's n = 1), SightRange 4, not Groupable
-    /// (design change 0348), behind an Armory. Its pool: Recruits walk in at side B and come out of side C, 10 of them,
-    /// reserved ones counted. It trains the Seeker of two Recruits for 75 Space Crystals in 320 frames, (M5-N10) the
-    /// Hand of Heaven of three for 150 in 480 and (M5-N11) the Prayer-mobile of two for 125 in 400 once a Temple
+    /// 3×3, ABAC, MaxHP 450, PointArmor 1, FullArmor 9 (the building armour rule's n = 1), SightRange 4, not Groupable,
+    /// behind an Armory. Its pool: Recruits walk in at side B and come out of side C, 10 of them,
+    /// reserved ones counted. It trains the Seeker of two Recruits for 75 Space Crystals in 320 frames, the
+    /// Hand of Heaven of three for 150 in 480 and the Prayer-mobile of two for 125 in 400 once a Temple
     /// stands, in that order, out of side C. Recruits build it from outside for 200 Space Crystals in 640 frames with
     /// one of them, from 10% HP.
     #[test]

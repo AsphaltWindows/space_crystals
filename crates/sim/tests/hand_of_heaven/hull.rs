@@ -3,7 +3,7 @@
 //! "Turret: TurnAngle **20°** total; TurnRate 4°/frame"). Its attack comes from its launcher, a turret
 //! (`systems/combat.md > TurretSource`), whose sequence starts only at a target within its arc
 //! (`systems/controls/command_behaviors.md > AttackingObject` 2: "within Range, beyond MinRange, and within turret arc
-//! (turret units)"). (M5-N10) In range but out of the arc it stands, and its behaviour asks the movement step, phase
+//! (turret units)"). In range but out of the arc it stands, and its behaviour asks the movement step, phase
 //! 5d, to turn its hull toward the target (`combat::turret::aims_by_hull`, `Mover::turn_to`), which spins it by the
 //! SpinRate of a TrackedVehicle at rest (`systems/units.md > SpeedTurnRadiusMovement`, slice M5-V3), 1/3 radian a
 //! tick, as far as its Silhouette stays free: once the target is within ±10° of its heading, it aims. Out of range it
@@ -223,7 +223,7 @@ fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     );
 }
 
-/// (M6-S6a) A map 30 × 20 whose rows 7 and 8 are cliff from side to side, and whose row 10 too is cliff west of column
+/// A map 30 × 20 whose rows 7 and 8 are cliff from side to side, and whose row 10 too is cliff west of column
 /// `open_from` (30: none), so that row 9 is a corridor a tile wide that far: player 1's Hand of Heaven (1) at the
 /// centre of tile (10, 9), facing east along the cliff, its side 12 su from the cliff's face, and player 2's Chop Shop
 /// (2) across the cliff on tiles (9, 1) to (11, 3), its centre due north, a quarter turn off its heading, in its range

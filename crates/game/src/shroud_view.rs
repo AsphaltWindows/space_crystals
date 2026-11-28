@@ -10,9 +10,9 @@
 //!   circles it went over, as they were (a join's or a split's old cloud too), for `LookTuning::release_ticks`,
 //!   fading, over
 //!   the same Visible tiles.
-//! - (M6-CM) **A lingering circle** (`sc_sim::shroud::Member::until`: "the cloud **stays for 1.5 s (24 frames,
+//! - **A lingering circle** (`sc_sim::shroud::Member::until`: "the cloud **stays for 1.5 s (24 frames,
 //!   placeholder)**", design change 0448) is drawn as any other, where its channel was: the sim keeps it in its cloud.
-//! - (M6-CM) **The channelling stance** of a Disciple that channels and of an illusion that mirrors it, alike: a ring
+//! - **The channelling stance** of a Disciple that channels and of an illusion that mirrors it, alike: a ring
 //!   at the unit's feet ([`stance`]).
 //!
 //! One mesh and one texture, over the box of tiles the clouds and the flashes cover ([`Area`]), never an entity per
@@ -23,7 +23,7 @@
 //! and nothing is computed.
 //!
 //! Placeholders (Q0001, the design being silent on the look): the haze's colour and opacity, the flash's, its length.
-//! (M5-X2) The opacities and the length are tunables (`crate::tuning::look`), which a data file tunes while the game
+//! The opacities and the length are tunables (`crate::tuning::look`), which a data file tunes while the game
 //! runs; the colours stay here.
 
 use bevy::asset::RenderAssetUsages;
@@ -160,7 +160,7 @@ struct Key {
     revision: Option<Revision>,
     map_build: u32,
     clouds: Vec<Vec<(Vec2, f32)>>,
-    /// (M5-X2) The haze's opacity (`LookTuning::cloud_alpha`), which a data file may change.
+    /// The haze's opacity (`LookTuning::cloud_alpha`), which a data file may change.
     cloud_alpha: u8,
     flashes: Vec<(Vec<(Vec2, f32)>, u8)>,
 }

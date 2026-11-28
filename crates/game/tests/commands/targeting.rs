@@ -3,7 +3,7 @@
 //! left-click on the map, which issues the command and returns to DefaultState; Esc, a right-click and Back (Z) cancel.
 //! The rules of design changes 0064 to 0069: force-attack on own and neutral destructible objects, invalid target
 //! clicks, no other commands and no box while targeting, the press point, and which selection changes cancel. Shift
-//! while targeting (0070) is `shift_targeting.rs`, the click allowance (0073) `click_allowance.rs`.
+//! while targeting is `shift_targeting.rs`, the click allowance `click_allowance.rs`.
 
 use bevy::prelude::*;
 use sc_sim::{Command, ObjectId, OrderKind, Target};
@@ -110,7 +110,7 @@ fn attack_awaits_a_target_and_resolves_by_it() {
 
 /// Design change 0064 (force-attack, 0059): while Attack awaits its target, an own or a neutral destructible object
 /// is one: the pointer shows Attack over it, the click gives Attack on it, and the sim takes it. The crystal patch,
-/// indestructible, stays Inactive. A right-click never attacks them: it moves to them (0059).
+/// indestructible, stays Inactive. A right-click never attacks them: it moves to them.
 #[test]
 fn attack_targeting_takes_own_and_neutral_destructible_objects() {
     let mut app = game();

@@ -68,7 +68,7 @@ fn the_shadebringer_is_the_one_type_with_tanks() {
 /// "**Infantry and non-hover vehicles** that step into sludge are **slowed**", Mechs and Drill Units on the surface
 /// too; "Not affected: hover units (HoverVehicle, HoverCraft) and air units": by base and domain, of the kinds there
 /// are on their bases' Domains. A Drill Unit's base is underground ("unaffected while underground"): the burrowed
-/// Subterranean Transport's; (M6-ST1) above ground, by its type's own Domain, the Transport is slowed ("**Drill Units**
+/// Subterranean Transport's; above ground, by its type's own Domain, the Transport is slowed ("**Drill Units**
 /// are slowed while on the surface").
 #[test]
 fn sludge_slows_the_ground_units_but_hover_units_and_aircraft() {
@@ -209,7 +209,7 @@ fn the_store_saves_as_one_list_and_loads_alike() {
 }
 
 /// A tank full and off leaves its unit's hash and file alike (module docs): a unit's tanks hash only what isn't so,
-/// each under its sub-tag, so that a Cover (slice M6-SC) never used changes nothing.
+/// each under its sub-tag, so that a Cover never used changes nothing.
 #[test]
 fn a_tank_full_and_off_is_left_out() {
     let hash = |tanks: &Tanks| {

@@ -1,4 +1,4 @@
-//! Path knowledge — `systems/controls/behaviors.md > PathKnowledge` (design changes 0040, 0041 and 0042): paths are
+//! Path knowledge — `systems/controls/behaviors.md > PathKnowledge`: paths are
 //! planned only from what the unit's owner knows, so pathing never leaks hidden information.
 //!
 //! What a player knows to stand in the way, besides the terrain ([`known_blockers`]):
@@ -84,7 +84,7 @@ impl PlayerKnowledge {
         self.version
     }
 
-    /// The map's resources the player still takes on trust (design change 0042), by ascending id: an older save's
+    /// The map's resources the player still takes on trust, by ascending id: an older save's
     /// (module docs).
     pub fn assumed(&self) -> &[Assumed] {
         &self.assumed

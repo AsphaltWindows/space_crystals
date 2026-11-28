@@ -1,9 +1,9 @@
-//! An Agent's Tunnel ghost (slice M4-J1): judged as the sim's placement check judges a Build, by what the player knows
+//! An Agent's Tunnel ghost: judged as the sim's placement check judges a Build, by what the player knows
 //! of the map (`sc_sim::Sim::build_check`, slice M4-E; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area
 //! Non-Overlap Rule`, design changes 0237 and 0242), its Tier 1 Tunnel Area drawn around it, and the rings of its later
 //! tiers around that, but no Tunnel's area (slice M4-J3; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area
 //! display`, design changes 0299 and 0300). Its problems are the sim's, and a click on a red ghost says the first of
-//! them. An own Tunnel's upgrade reserves its larger area against it (slice M4-G).
+//! them. An own Tunnel's upgrade reserves its larger area against it.
 
 const FOG_DELAY_TICKS: sc_sim::Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;
 use sc_sim::{PlacementCheck, PlacementProblem, TileProblem, TunnelCommand, WholeProblem};
@@ -202,13 +202,13 @@ fn the_tunnel_ghost_is_judged_by_what_the_player_knows() {
     assert_eq!(interface(&app), InterfaceState::DefaultState);
 }
 
-/// Slice M4-G, `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "from the start of the upgrade, the
+/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "from the start of the upgrade, the
 /// larger Tunnel Area of the target tier counts against other placements". While player 1's Tunnel upgrades to Tier
 /// 2, their ghost is red over the Tier 2 area it reserves, (13, 12) to (22, 21), a column past its Tier 1 area, and
 /// green a tile further. There, the rings of its later tiers are red over the reserved area (design change 0300:
 /// "cells overlapping the areas of **your own** other Tunnels"; the reserved one, as the ghost's check counts it: a
 /// reading, `space_crystals::placement::tunnel_areas::rings`): Tier 2's column of 8 along it, Tier 3's column of 9 and
-/// the corner cell beyond. Selected, the Tunnel shows its current area (design change 0299), the one its expansions
+/// the corner cell beyond. Selected, the Tunnel shows its current area, the one its expansions
 /// lie in.
 #[test]
 fn an_upgrading_tunnel_reserves_its_larger_area_against_the_ghost() {

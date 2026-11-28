@@ -89,7 +89,7 @@ fn the_defense_system_builds_one_turret_at_a_time_as_the_extraction_facility_doe
 }
 
 /// The plan's acceptance under the penalty: the Defense System is a consumer (Power −20), so at 30 generated for 51
-/// consumed it constructs at the ratio, as the Extraction Facility (design change 0089): a turret ordered in tick 2 is
+/// consumed it constructs at the ratio, as the Extraction Facility: a turret ordered in tick 2 is
 /// ready at the end of tick 409, `⌈240 × 65536 / 38551⌉` = 408 ticks, while the Deployment Center builds a Generator at
 /// full speed, in 240.
 #[test]

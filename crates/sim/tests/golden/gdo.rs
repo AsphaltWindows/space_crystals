@@ -1,4 +1,4 @@
-//! The GDO's golden game (slice M2-J1): `dev_skirmish` from its real start, both players GDO, playing by
+//! The GDO's golden game: `dev_skirmish` from its real start, both players GDO, playing by
 //! script ([`Opening`]).
 
 use super::*;

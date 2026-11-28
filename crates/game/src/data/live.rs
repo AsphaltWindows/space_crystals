@@ -1,4 +1,4 @@
-//! (M5-X2) A game's data directory (`--tuning <dir>`, games only, with debug commands on): read before the first
+//! A game's data directory (`--tuning <dir>`, games only, with debug commands on): read before the first
 //! tick, then whenever it changes, its rules given to the game and its client tuning to the client ([`TuningData`]).
 //!
 //! - **The rules** go to the game as a `DebugCommand::SetRules` of the local player (or, once it is defeated, of a

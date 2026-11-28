@@ -24,7 +24,7 @@
 //!   one of the player's objects off screen, outside [`viewed_ground`], pings there, a red ring over the image that
 //!   shrinks and fades, at most one an area every 10 s; Space centres the camera on the latest.
 //!
-//! Colours and sizes are placeholders (Q0001).
+//! Colours and sizes are placeholders.
 
 mod alerts;
 mod frame;
@@ -58,7 +58,7 @@ pub use input::{MinimapClick, MinimapPointer, MinimapPress};
 /// slice M5-MM): often enough for units to move smoothly at the sim's 16 ticks a second, seldom enough to cost
 /// nothing. A technical constant.
 pub const REDRAWS_PER_SECOND: f64 = 15.0;
-/// The camera's outline: its width (logical pixels) and colour. Placeholders (Q0001).
+/// The camera's outline: its width (logical pixels) and colour. Placeholders.
 const OUTLINE_PX: f32 = 1.0;
 const OUTLINE_COLOR: Color = Color::srgb(0.95, 0.95, 0.95);
 

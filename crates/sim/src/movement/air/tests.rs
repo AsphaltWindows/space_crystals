@@ -1,5 +1,5 @@
 //! The soft separation of air units (`movement::air`) in a sim: test air units (a Peacekeeper given a HoverCraft base
-//! and a SeparationRadius of 32 su, the Sparrow's in slice M5-H1: no HoverCraft type of the game has one yet; (M5-H2) a
+//! and a SeparationRadius of 32 su, the Sparrow's in slice M5-H1: no HoverCraft type of the game has one yet; a
 //! Guard given the Glider base, which stands where it is pushed, unlike a Glider in flight) and Sparrows. The scenario
 //! tests in `crates/sim/tests/air/` cover a crowd of Sparrows and two Sparrows strafing one target.
 
@@ -21,7 +21,7 @@ fn hovercraft() -> TestDef {
     })
 }
 
-/// (M5-H2) A Guard built on the Glider base, keeping 32 su apart from other air units: it takes a Glider's share of
+/// A Guard built on the Glider base, keeping 32 su apart from other air units: it takes a Glider's share of
 /// each push (`UnitBaseDef::separation_strength`), and stands where it is pushed, its movement still a Guard's.
 fn glider_based() -> TestDef {
     TestDef::unit(ObjectKind::Guard, |unit| {
@@ -71,8 +71,8 @@ fn two_idle_air_units_part_by_at_most_2_su_a_tick_each_to_their_separation_radiu
     assert_eq!(SEPARATION_PUSH_SU, 2.0);
 }
 
-/// (M5-H2) Design change 0405: "**Gliders push apart slowly** [...] with a **much weaker** repulsion than other air
-/// units", (M5-N7) at "**a third** of the HoverCraft strength [...]; was a quarter" (design change 0412). Two idle units
+/// Design change 0405: "**Gliders push apart slowly** [...] with a **much weaker** repulsion than other air
+/// units", at "**a third** of the HoverCraft strength [...]; was a quarter". Two idle units
 /// of the Glider base 10 su apart part by a third of what two HoverCraft would: two thirds of a space unit a tick each
 /// while the pair lacks 4 su or more, then a third of half of what it lacks, so that the last few su close by a third
 /// each tick and the pair comes ever nearer its SeparationRadius without a last step onto it.
@@ -98,8 +98,8 @@ fn two_idle_units_of_the_glider_base_part_by_a_third_of_the_push() {
     assert!((31.99..=32.0).contains(&gap), "{gap}");
 }
 
-/// (M5-H2) Each unit of a pair takes its own base's share of the push: a HoverCraft and a unit of the Glider base 10 su
-/// apart part by 2 su a tick and (M5-N7, design change 0412) two thirds of a space unit, until the pair lacks less than
+/// Each unit of a pair takes its own base's share of the push: a HoverCraft and a unit of the Glider base 10 su
+/// apart part by 2 su a tick and two thirds of a space unit, until the pair lacks less than
 /// 4 su.
 #[test]
 fn a_hovercraft_and_a_glider_take_each_its_own_share_of_the_push() {

@@ -1,4 +1,4 @@
-//! (M5-F2) The reservation invariant R1 (`Production::reserved`, `sim/producers/pool.rs`): a building that trains the
+//! The reservation invariant R1 (`Production::reserved`, `sim/producers/pool.rs`): a building that trains the
 //! units inside it reserves, entry by entry of its queue, as many of them as the entry takes
 //! (`QueueEntry::units_reserved`), each held in that building and reserved by one entry alone, and of its reserved
 //! units only the front entry's first may be on its way out (`Held::leaving`: its entry finished). Every other

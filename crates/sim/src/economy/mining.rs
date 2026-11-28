@@ -16,13 +16,13 @@
 //!   "A new plate's first payment comes 48 frames after it is placed": like every system, mining starts in the tick
 //!   after the one that made the pair (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`), so a plate placed in tick `t`
 //!   first pays in tick `t + 48`.
-//! - **Loads** (design change 0099): 10 while the patch holds 10, then what is left (`factions/gdo/economy.md > Last
+//! - **Loads**: 10 while the patch holds 10, then what is left (`factions/gdo/economy.md > Last
 //!   partial load`: 5 of a 1505 patch), then the residual 1 forever: the patch stays under its plate with 0 left
 //!   (`factions/gdo/economy.md > Depleted patch under a plate`, GDO's exception to `core/map.md > SpaceCrystalsPatch`),
 //!   which `SimEvent::PatchDepleted` announces.
 //! - **On destruction** (`factions/gdo/economy.md > On destruction`): the patch of a plate that leaves the game is
 //!   uncovered, and a depleted one leaves with it ([`depleted_patch`], used by the removal path), which opens its tile
-//!   (design change 0038).
+//!   .
 
 use std::collections::BTreeMap;
 

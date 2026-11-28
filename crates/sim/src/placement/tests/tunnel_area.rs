@@ -1,5 +1,5 @@
 //! The Tunnel Area's rules (slice M4-B, `placement/tunnel_area.rs`): a Tunnel's whole Tier 1 area on the map and
-//! Drillable (design change 0242), in every mode, `Mode::Known` judging the ground by what the player explored; and a
+//! Drillable, in every mode, `Mode::Known` judging the ground by what the player explored; and a
 //! Starting Layout's underground structure wholly inside the area of a Tunnel of its layout.
 
 use super::*;
@@ -35,7 +35,7 @@ fn known(sim: &Sim) -> Mode<'_> {
     }
 }
 
-/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area` (design change 0242):
+/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area`:
 /// "a Tunnel can only be placed if every cell of its Tunnel Area is on the map and Drillable (no Water or Mountain
 /// ...)". A Tunnel at (4, 6) has its 8x8 Tier 1 area from x = 2: a column of Water or Mountain there refuses it as a
 /// whole, its own tiles being fine; Rugged ground or a Cliff there doesn't, being Drillable (`core/map.md >
@@ -142,8 +142,8 @@ fn the_ghost_judges_the_area_by_what_the_player_explored() {
 /// Tier 1 Tunnel containing one pre-built Hideout"): a layout's Hideout lies wholly inside the Tier 1 Tunnel Area of
 /// a Tunnel of its layout, here (2, 2) to (9, 9). Outside it, or half inside, it is refused as a whole
 /// (`OutsideTunnelArea`); on the Tunnel it is under a structure, and on a patch under a resource, as any building.
-/// Without a Tunnel in the layout it is outside: a map's Tunnel doesn't count. Its tiles follow the expansion method
-/// (slice M4-F): Rugged ground is Drillable (design change 0239), though not Buildable.
+/// Without a Tunnel in the layout it is outside: a map's Tunnel doesn't count. Its tiles follow the expansion method:
+/// Rugged ground is Drillable, though not Buildable.
 #[test]
 fn a_layout_hideout_lies_inside_its_tunnels_area() {
     let mut rows = vec![".".repeat(16); 16];

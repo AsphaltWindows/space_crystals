@@ -1,11 +1,11 @@
 //! Training a Militant (`factions/cults/structures/armory.md > Training`: "Q: Train Militant | 20 | 32 frames"; design
 //! change 0337's KindMenu\[kind\]: "**Q** Train Militant", of the Recruits of that kind inside): paid and reserved when
-//! queued, the Recruit that entered first first (design change 0332), out of side C as a Militant once trained, toward
+//! queued, the Recruit that entered first first, out of side C as a Militant once trained, toward
 //! the rally point, and X.
 
 use super::*;
 
-/// The plan's acceptance (slice M5-F2): "With three Recruits pooled, Q pays 20 Space Crystals and reserves; a Militant
+/// The plan's acceptance: "With three Recruits pooled, Q pays 20 Space Crystals and reserves; a Militant
 /// comes out of side C 32 ticks later." The Recruit that entered first is reserved at once (design change 0332: "First
 /// in, first trained"), and is no longer free: the pool counts two Plain Recruits. 32 ticks of training, the command's
 /// tick counting as a producer's (`tests/production/queue.rs`), and it comes out into the doorway of side C as a

@@ -363,7 +363,7 @@ fn ai_games() {
         for &a in &with_ai {
             for &b in &with_ai {
                 let mut scenario = with_factions(scenario.clone(), [a, b]);
-                // Slice M5-S7: the map unexplored at the start, as the rows have always been played (design change
+                // The map unexplored at the start, as the rows have always been played (design change
                 // 0416 made explored the client's default), so that they compare with master's.
                 scenario.setup.config.start_explored = false;
                 for profiles in pairings(a == b) {

@@ -6,12 +6,12 @@
 //!   the Space Crystals back; group Q; the refusals;
 //! - `pool`: a Release lets a Recruit out unchanged after 4 ticks, Eject All leaves the reserved Recruits inside, the
 //!   capacity counts the reserved ones, and a Cathedral destroyed lets everyone out, refunded, a Disciple trained and
-//!   waiting for the doorway a Disciple (design changes 0337, 0347, 0348 and 0349); a right-click on it is a Recruit's
+//!   waiting for the doorway a Disciple; a right-click on it is a Recruit's
 //!   Enter, damaged or not;
 //! - `disciple`: the Disciple trained keeps its Recruit's damage and augmentations, of which it gets only the MaxHP and
 //!   speed parts; it has no weapon, so it never attacks by itself, and a right-click on an enemy moves it;
 //! - `temple`: Recruits build the Cathedral only while their player owns a Temple, and losing the Temple cancels
-//!   nothing (design change 0335);
+//!   nothing;
 //! - `saves`: a game with Disciples training goes on alike after a save and in a replay.
 //!
 //! Every test runs under the invariants of `TestSim`, the reservation invariant R1 and the energy invariant E1 among

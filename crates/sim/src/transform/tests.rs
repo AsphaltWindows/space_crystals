@@ -290,7 +290,7 @@ fn hash_of(transform: &Transform) -> u64 {
     h.finish()
 }
 
-/// Every field of a transformation is state, the load a deploying Drone keeps (design change 0114) included: each
+/// Every field of a transformation is state, the load a deploying Drone keeps included: each
 /// one changes the hash.
 #[test]
 fn the_hash_covers_every_field() {

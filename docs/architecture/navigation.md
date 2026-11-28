@@ -28,7 +28,7 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
 - **`NavGrid::open_around(p)`**: the tile of `p` and its eight neighbours are free of solid tiles. The movement
   step asks it before `box_clear` and `los`, which hold there for a small box and a short move. A `Path` is unit
   state (serde, `PartialEq`, `StateHash`); `NavCounters` are output only.
-- **Switches** of Q0011's answers: `Paths::resources_block` (design change 0038) and `Paths::rugged_impassable` (0039).
+- **Switches** of Q0011's answers: `Paths::resources_block` and `Paths::rugged_impassable`.
 - **In the sim** (`paths.rs`, `paths/`): `NavState` holds the **true grids**, the `Nav` of the `(class, size class)`
   of each unit in the game (*Which grids*, below) under every blocking footprint (structures and map resources; an
   underground expansion's, `BlockerKind::UndergroundExpansion`, blocks none: units walk over it, plan decision T32
@@ -82,17 +82,17 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
     tick after it, with the units' path checks, 1.3 ms. Its sets hold one grid, `(GroundRugged, 1)`, the
     Peacekeepers', which is also every other infantry's and the Drone's (a HoverVehicle crosses Rugged terrain,
     design change 0039; on its stand-in mover it had a grid of its own, which doubled every set). The Cults' wheeled
-    and tracked vehicles (slice M5-G2) don't cross it and walk on `(Ground, 1)`, which slice M5-G2 put in every set,
+    and tracked vehicles don't cross it and walk on `(Ground, 1)`, which slice M5-G2 put in every set,
     whether or not a vehicle was in the game; slice M5-Z2 builds it with the first one (*Which grids*). A/B against
     master, interleaved, 8 rounds (medians, load average 2.3 to 2.7): the rebuild tick from 1.64 to 1.02 ms, the
     ticks around it unchanged (0.32 and 0.35 ms); with a vehicle in the game (`knowledge_rebuilds_256_with_a_vehicle`,
     two grids a set) 1.59 ms, master's cost. `structures_perf` (no vehicle): the whole tick 0.358 ms on both sides,
     p99 0.71 to 0.68 ms, the grid syncs' p99 0.26 to 0.15 ms, a tick with a rebuild 0.48 to 0.41 ms.
 - **Group destinations** (`orders/destinations.rs`, `docs/movement.md > 6.4`, the design's magic box): a location
-  order (Move to a point, AttackMove, Patrol) to several units looks at the bounding box of their silhouettes
-  (design change 0028). A click inside it sends every unit to the click; outside, each unit goes to the click plus
+  order (Move to a point, AttackMove, Patrol) to several units looks at the bounding box of their silhouettes.
+  A click inside it sends every unit to the click; outside, each unit goes to the click plus
   its offset from the box's centre. The order keeps the unit's own destination (`Order::slot`; `None` is the click),
-  resolved once, at the click (design change 0030). A Shift-queued order takes each unit where its earlier orders
+  resolved once, at the click. A Shift-queued order takes each unit where its earlier orders
   leave it (`planned_end`, design change 0029).
   A destination is clamped inside the map, and one the unit can't stand on or reach moves to the nearest point it
   can (`nav::reachable_point`, which never searches; design change 0025).
@@ -100,7 +100,7 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
   doorway of the building that released it stands on that building's tiles, which no search starts from. Its
   request starts at the first of the doorway's ways out where its box is clear on the grid it plans on
   (`Doorway::ways_out`: straight out, then in front of each tile of the exit side), and the unit heads for that
-  start first (`Mover::next` 0). **(M3-D2)** Out of a portal's energy doorway the start is where the unit's walk
+  start first (`Mover::next` 0). Out of a portal's energy doorway the start is where the unit's walk
   along its heading comes clear of the footprint (`EnergyDoorway::outside`), if its box is clear there: the walk
   takes it there (see *Movement and collision > The exit doorway*). With no way out its owner knows of, the request
   fails like any from a blocked tile (see *Production*).

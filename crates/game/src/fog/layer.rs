@@ -32,7 +32,7 @@ pub const FOG_SOFT_EDGES: bool = true;
 pub const FOG_Z: f32 = 0.06;
 
 /// The fog layer's handles: one mesh, rebuilt in place; one texture, written in place while the map keeps its size,
-/// and replaced by a new one when the size changes, which the material is pointed at (slice M5-Z3): a 2D material
+/// and replaced by a new one when the size changes, which the material is pointed at: a 2D material
 /// keeps the GPU texture it was prepared with, and an image of another size is a new texture on the GPU
 /// (`ARCHITECTURE.md > Bevy 0.20: verify, don't recall`). The size changes from the 1 × 1 stand-in at the first
 /// frame the fog applies after one it didn't (an editor play-test, F3 after `--no-fog`) and with the map between

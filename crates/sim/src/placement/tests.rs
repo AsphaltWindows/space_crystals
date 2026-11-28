@@ -7,9 +7,9 @@
 //!   player's reserved sites, and what a player who never explored a tile knows of it (`Mode::Known`);
 //! - `footprint`: the rules of the footprint as a whole (the build area, plates onto patches, structures only),
 //!   and the order the problems come in;
-//! - `tunnel_area`: the Tunnel Area's rules (slice M4-B): on the map and Drillable (design change 0242), and a
+//! - `tunnel_area`: the Tunnel Area's rules: on the map and Drillable, and a
 //!   layout's expansions inside their Tunnel's area;
-//! - `expansion`: the expansion method (slice M4-F): inside the Tunnel's area, on Drillable ground, with no flatness
+//! - `expansion`: the expansion method: inside the Tunnel's area, on Drillable ground, with no flatness
 //!   and no sight;
 //! - `recruitment_area`: a Recruitment Hall right up to the map's edge and in its corners, its area reaching off the
 //!   map, in every mode (slice M5-S4, design change 0387, in place of slice M5-J1's whole area on the map).

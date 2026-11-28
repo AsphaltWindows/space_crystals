@@ -1,6 +1,6 @@
 //! The gate's rules for `Command::Production` (slice M2-D2; `Sim::check_production`): which producers queue an entry,
 //! in design change 0083's order, what X takes back, and where a rally point goes. A pool producer's entries reserve
-//! their units here (`producers/pool.rs`, slice M5-F2), an Altar's augmentation orders among them (slice M5-N1b).
+//! their units here (`producers/pool.rs`, slice M5-F2), an Altar's augmentation orders among them.
 
 use super::{ProductionPlan, producer};
 use crate::aircraft;
@@ -18,7 +18,7 @@ struct Candidate {
     /// The work it has queued (`Production::remaining_work`), by which it is served.
     work: u64,
     id: ObjectId,
-    /// The entry's price there: its Space Crystals and (M6-GD) its Supplies (`QueueEntry::cost`,
+    /// The entry's price there: its Space Crystals and its Supplies (`QueueEntry::cost`,
     /// `QueueEntry::supplies`).
     crystals: u32,
     supplies: u32,
@@ -39,36 +39,36 @@ impl Sim {
     ///   has the recipe, or only a Recruitment Hall, which trains nothing on command: `sim/recruitment.rs`),
     ///   [`Reject::Requires`] (the player owns none of a type its entry requires, slice M4-K:
     ///   `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`, `crate::tech`; a unit already queued
-    ///   goes on whatever is lost later), [`Reject::InsufficientCrystals`], (M6-GD) [`Reject::InsufficientSupplies`],
-    ///   [`Reject::QueueFull`] or (M6-GH1) [`Reject::AirfieldFull`], an aircraft at an Airfield without room for it
+    ///   goes on whatever is lost later), [`Reject::InsufficientCrystals`], [`Reject::InsufficientSupplies`],
+    ///   [`Reject::QueueFull`] or [`Reject::AirfieldFull`], an aircraft at an Airfield without room for it
     ///   (`crate::aircraft`), passed over as a full queue. Queuing "needs only its Space Crystals (paid when queued) and a free queue slot; it
     ///   does **not** check or reserve Unit Control" (design change 0143, `factions/gdo/overview.md > GDOResources >
     ///   Unit Control > Reserved when production starts`; the Colonists' Beacon Capacity alike): the army cap is
-    ///   checked when production starts (`producers/step.rs`). (M6-GD) A recipe with Supplies (`Recipe::supplies`)
+    ///   checked when production starts (`producers/step.rs`). A recipe with Supplies (`Recipe::supplies`)
     ///   needs them too, paid with its crystals (design changes 0435 and 0441: "deducts 100 Space Crystals and 1
     ///   Supply", "the player has sufficient Space Crystals and Supplies").
     ///   Design change 0083: the producers are served by the work they have queued, least first, ties by id, each
     ///   check counting what the ones before it in this command took, **until the crystal check fails** (0143: 0083
     ///   no longer considers the army cap); a full queue is passed over. A pool producer (`producers/pool.rs`, slice
     ///   M5-F2) takes no `Train`: its units are of a kind.
-    /// - **TrainFrom** (slice M5-F2): the same, at pool producers alone, each needing the free units of the kind that
+    /// - **TrainFrom**: the same, at pool producers alone, each needing the free units of the kind that
     ///   the unit is made of ([`Reject::NoRecruit`]; passed over like a full queue) but no free queue slot: its
     ///   capacity bounds its queue (design change 0347 point 5).
-    /// - **Release** (slice M5-F2): a pool producer with a free unit of the kind queues it ([`Sim::plan_release`]); a
-    ///   **ReleaseOf** (slice M5-N1b), one with a free unit of the type and the kind.
-    /// - **Augment** (slice M5-N1b): an Altar with a free unit of the type and the kind that the order fits, and room
+    /// - **Release**: a pool producer with a free unit of the kind queues it ([`Sim::plan_release`]); a
+    ///   **ReleaseOf**, one with a free unit of the type and the kind.
+    /// - **Augment**: an Altar with a free unit of the type and the kind that the order fits, and room
     ///   in its queue, served as a training is ([`Sim::plan_augment`]).
-    /// - **Research** (slice M5-N3): one structure that offers the technology queues it, if T74's checks pass
+    /// - **Research**: one structure that offers the technology queues it, if T74's checks pass
     ///   (`producers/research.rs`, `Sim::plan_research`).
     /// - **CancelProduction**: a producer has something queued, else [`Reject::NothingQueued`]; never a Recruitment
-    ///   Hall, whose Recruit can't be cancelled (design change 0342). A Temple's takes back its last research
+    ///   Hall, whose Recruit can't be cancelled. A Temple's takes back its last research
     ///   (`factions/cults/structures/temple.md > Placeholder stats`: "**X: Cancel** (last research)").
     /// - **SetRally**: a point on the map ([`Reject::OffMap`]), or an object that exists and that the player sees,
     ///   as for an order's target ([`Sim::check_target_seen`]). The producer itself is always a target: it clears
-    ///   the rally (design change 0086). (M5-N3) Never a research structure, which has no RallyPoint
+    ///   the rally. Never a research structure, which has no RallyPoint
     ///   (`factions/cults/structures/temple.md > Placeholder stats`: its panel has no Set Rally Point), its staff
     ///   walking straight out of its exit side and stopping there (`core/entities.md > Structure Type > Exit Doorway`
-    ///   2): **Placeholder (not in the design: where a Temple's staff go)**. (M5-S6) Its producers are the player's
+    ///   2): **Placeholder (not in the design: where a Temple's staff go)**. Its producers are the player's
     ///   buildings of a type that has a RallyPoint ([`takes_rally`]), finished or not: an unfinished one takes it too
     ///   (design change 0396: "A building that will produce or release units can have its RallyPoint set while it is
     ///   still under construction or transformation, for every faction"); [`Reject::NoProducers`] if there is none.
@@ -168,7 +168,7 @@ impl Sim {
                         units.truncate(needed);
                         (short.then_some(Refusal::NoRecruit), units)
                     }
-                    // (M6-GH1) An aircraft at an Airfield without room for it (`crate::aircraft::room`; `factions/gdo/
+                    // An aircraft at an Airfield without room for it (`crate::aircraft::room`; `factions/gdo/
                     // structures/airfield.md > Aircraft Support`: "E.g. 3 assigned + 1 queued = full"), passed over as
                     // a full queue.
                     None => {
@@ -193,7 +193,7 @@ impl Sim {
         self.serve(player, entry, able, from)
     }
 
-    /// (M6-GH1) Whether a unit of `kind` is an aircraft that the Airfield `o` has no room for (`crate::aircraft::room`:
+    /// Whether a unit of `kind` is an aircraft that the Airfield `o` has no room for (`crate::aircraft::room`:
     /// its assignments and the aircraft in its queue at its capacity).
     fn airfield_full(&self, o: &crate::object::Object, kind: ObjectKind) -> bool {
         aircraft::def_of(kind).is_some()
@@ -201,7 +201,7 @@ impl Sim {
             && aircraft::room(&self.objects, o.id) == 0
     }
 
-    /// (M5-N1b) Which of `producers` queue `order` for `player`, each for its free unit of type `kind` and kind `from`
+    /// Which of `producers` queue `order` for `player`, each for its free unit of type `kind` and kind `from`
     /// that entered first (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType,
     /// State]`: "Available only if the group still has an unreserved unit, the AugmentationQueue is not full, and the
     /// player has sufficient Space Crystals"). [`Reject::AlreadyAugmented`] for units the order doesn't fit ("An order
@@ -255,7 +255,7 @@ impl Sim {
     /// Design change 0083's serving of `able`, the producers that may queue `entry` for `player`, which may take units of
     /// kind `from` ([`Sim::plan_training`], [`Sim::plan_augment`]): by the work they have queued, least first, ties by id,
     /// each paying out of what the ones before it in this command left, **until the check of the bank fails**: its Space
-    /// Crystals, then (M6-GD) its Supplies, both paid when the entry is queued ("crystals or any other resource paid at
+    /// Crystals, then its Supplies, both paid when the entry is queued ("crystals or any other resource paid at
     /// queue time", `systems/controls/selection.md > Group production with limited resources`; "both are required"). One
     /// passed over refuses it whatever the bank. If none takes it, the first reason: the bank's before a passed over
     /// one's, the crystals' before the Supplies' when both are short.
@@ -310,12 +310,12 @@ impl Sim {
         })
     }
 
-    /// (M5-F2) Which of `producers` queue a Release of a unit of kind `from` (design change 0337,
+    /// Which of `producers` queue a Release of a unit of kind `from` (design change 0337,
     /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): every pool producer with a
     /// free unit of that kind, in id order, each reserving its one that entered first. A Release costs nothing, so
     /// those without such a unit pass silently: no "insufficient resources" to tell (design change 0083's feedback),
     /// and the panel sends it to one building, the Ungroupable one Tabbed to (design change 0348 point 5).
-    /// [`Reject::NoHolders`] if none of them holds units, [`Reject::NoRecruit`] if none has such a unit free. (M5-N1b)
+    /// [`Reject::NoHolders`] if none of them holds units, [`Reject::NoRecruit`] if none has such a unit free.
     /// With a `unit` type, an Altar's (`ProductionCommand::ReleaseOf`), of that type too ([`Sim::free_units_of`]).
     fn plan_release(
         &self,

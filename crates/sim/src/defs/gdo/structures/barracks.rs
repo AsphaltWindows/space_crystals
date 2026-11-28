@@ -30,8 +30,8 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
         power: -30,                   // Power - -30
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::B), // "Units exit from one of the short sides (B side ...)"
-            // Produces: the Peacekeeper, the Rocketman (slice M5-K), the Drone Operator (slice M6-GD, its def module's
-            // recipe, with its Supply) and the Field Engineer (slice M5-N9), in the design's order.
+            // Produces: the Peacekeeper, the Rocketman, the Drone Operator (slice M6-GD, its def module's
+            // recipe, with its Supply) and the Field Engineer, in the design's order.
             recipes: &[
                 Recipe {
                     kind: ObjectKind::Peacekeeper, // "Peacekeeper: 50 Space Crystals, 80 frames (5 seconds)"
@@ -42,7 +42,7 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
                 },
                 Recipe {
                     // "Rocketman: 100 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns at
-                    // least one Arsenal." (design change 0356)
+                    // least one Arsenal."
                     kind: ObjectKind::Rocketman,
                     cost: 100,
                     frames: 160,
@@ -51,11 +51,11 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
                 },
                 // "Drone Operator: 100 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns at
                 // least one Career Campus." and "**R: Build Drone Operator** [...] deducts 100 Space Crystals and 1
-                // Supply" (design changes 0421 and 0441).
+                // Supply".
                 drone_operator::RECIPE,
                 Recipe {
                     // "Field Engineer: 75 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns
-                    // at least one Career Campus." (design change 0328), and its Supply
+                    // at least one Career Campus.", and its Supply
                     // (`factions/gdo/units/field_engineer.md > Placeholder stats`).
                     kind: ObjectKind::FieldEngineer,
                     cost: 75,
@@ -79,7 +79,7 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
 mod tests {
     use super::*;
 
-    /// `> Size - 2x3 grid units (2 tall, 3 wide in the default orientation)` (design change 0079).
+    /// `> Size - 2x3 grid units (2 tall, 3 wide in the default orientation)`.
     #[test]
     fn the_barracks_follows_the_design() {
         super::super::assert_stat_block(

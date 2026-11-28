@@ -1,4 +1,4 @@
-//! (M5-S2b) The threat its units inside make of a building (design change 0377, answering Q0139;
+//! The threat its units inside make of a building (design change 0377, answering Q0139;
 //! `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 1, which BaseAutoTargeting
 //! shares; `factions/cults/structures/garrison.md > Garrisoning`: "**Seen as a threat**"): what a Garrison threatens by
 //! who is inside, and 0377's Verification through the whole sim, the units' scan. A structure's own pick is
@@ -26,7 +26,7 @@ const P2: PlayerId = PlayerId(2);
 /// from inside, could attack the scanner's domain. This includes the Militant stand-in for Recruits [...]. An empty
 /// Garrison, or one with no weapon that can reach the scanner's domain, is not a threat." What it threatens: the
 /// Militant's TargetDomain, Universal, with a Militant inside, and with a Recruit, who fires the Militant's attack;
-/// (M6-CM) nothing with a Disciple, who fires nothing (design change 0450: "a **Disciple or illusion inside doesn't
+/// nothing with a Disciple, who fires nothing (design change 0450: "a **Disciple or illusion inside doesn't
 /// attack**"), alone or with another Disciple, and what the others threaten with others; Ground with a Gunner alone (no
 /// threat to an air scanner); Universal with a Gunner and a Recruit; nothing while it is empty. A unit held anywhere
 /// else, in the Tunnel Network, adds nothing, nor does one in a building that isn't in the game.

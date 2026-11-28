@@ -157,7 +157,7 @@ fn a_right_click_on_another_own_airfield_reassigns_it_and_it_lands_there() {
     step_until(&mut t, 2, "home there", |sim| home(sim, hornet));
 }
 
-/// (M6-GH2) Out of the air units' separation (`movement::air`; `systems/mechanics/aircraft_landing.md > Landed aircraft
+/// Out of the air units' separation (`movement::air`; `systems/mechanics/aircraft_landing.md > Landed aircraft
 /// (every archetype)`: "**Out of the air separation** while landed", design change 0465's Verification 4): a Hornet
 /// down on [`A`]'s first slot stays on it, still, while another flies straight over it, 10 su off its centre, well
 /// within their SeparationRadius of 56 su; and the one flying over isn't pushed off its line by it either.

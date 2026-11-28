@@ -42,7 +42,7 @@ pub(super) fn staggered_check(grid: &NavGrid, pos: Vec2, half: Vec2, mover: &mut
     }
     // The steering also stays out of the unit's avoid tiles, as its path does.
     let mut at = next;
-    // (M3-G2) Nor does it skip the waypoints of a detour round standing units: no grid shows what they lead round.
+    // Nor does it skip the waypoints of a detour round standing units: no grid shows what they lead round.
     while at + 1 < mover.path.len()
         && at >= usize::from(mover.detour_end)
         && at - next < MAX_WAYPOINTS_PER_CHECK

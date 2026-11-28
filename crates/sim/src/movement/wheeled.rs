@@ -24,7 +24,7 @@
 //!    at full lock lie on a circle of MinimumTurnRadius: each tick is the chord of its arc, as long as the arc (on the
 //!    Seeker's 64 su at 8 su a tick, a circle 0.04 su wider). As far as tiles and units allow, the two axes one after
 //!    the other where the whole move isn't free (`World::shuffle`).
-//! 4. **Blocked** (design change 0035): if the move or the turn met a tile or a unit, "the blocked portion of the
+//! 4. **Blocked**: if the move or the turn met a tile or a unit, "the blocked portion of the
 //!    movement is dropped ... and its velocity is set to 0": the unit starts again from rest in its next tick. Pressed
 //!    against an obstacle it moves one tick's acceleration a tick (the Seeker 1 su) and turns as far as that takes it,
 //!    so it creeps and turns out of the contact ("It creeps, but it keeps making its turn"). A turn cut where a corner
@@ -202,7 +202,7 @@ impl Wheeled {
     /// one that lands it on its goal is made also from a little faster, the rounding of the braking
     /// ([`Wheeled::approach`]), and leaves it at rest. Otherwise it moves by its speed along its heading, as far as
     /// tiles and units allow ([`World::shuffle`]). A move that met something, or a turn cut short, leaves it no
-    /// momentum (design change 0035). Where the rules' step is a slide along tiles, or none (blocked), the unit heads
+    /// momentum. Where the rules' step is a slide along tiles, or none (blocked), the unit heads
     /// for the step it asked for, as `super::drag` does: "running into the wall every frame", it creeps and turns
     /// towards its way at single-tick acceleration, its turns' blocked parts dropped, until it is free. `touched` is
     /// scratch.

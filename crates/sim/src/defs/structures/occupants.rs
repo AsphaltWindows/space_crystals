@@ -1,4 +1,4 @@
-//! (M5-N2) Structures whose occupants fire from inside (`StructureDef::occupants_fire`, plan decision T72): the
+//! Structures whose occupants fire from inside (`StructureDef::occupants_fire`, plan decision T72): the
 //! Garrison's (`factions/cults/structures/garrison.md > Garrisoning`). How they fire is `combat::occupants`'.
 
 use serde::{Deserialize, Serialize};
@@ -13,8 +13,8 @@ pub struct OccupantFire {
     /// The kinds inside that fire another kind's attack, each with that kind (`factions/cults/structures/garrison.md >
     /// Garrisoning`: "a Recruit inside attacks with the Militant's AttackAttributes (see Militant)"). It is that kind's
     /// attack as its def has it: "**Augmentations don't change the borrowed attack** [...]: a Recruit inside fires the
-    /// Militant's attack unchanged". (M6-CM) A kind without a stand-in or a weapon of its own fires nothing: "a
-    /// **Disciple or illusion inside doesn't attack**" (design change 0450).
+    /// Militant's attack unchanged". A kind without a stand-in or a weapon of its own fires nothing: "a
+    /// **Disciple or illusion inside doesn't attack**".
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub stand_in: &'static [(ObjectKind, ObjectKind)],
     /// The Range bonus, grid units: "**Militants and Gunners** inside get **+1 grid unit of Range** on their attack".

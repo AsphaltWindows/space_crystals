@@ -11,7 +11,7 @@ use crate::sides::SideLetter;
 /// inside it: Recruits fire **as if they were Militants** [...], while Militants and Gunners fire their own weapons.
 /// Without units inside, the Garrison does not attack." Its numbers and its site came with slice M5-G2 (plan decision
 /// T69), its garrisoning with slice M5-N2 (plan decision T72): who may enter, through its one door
-/// (`StructureDef::holds`), and how they fire from it (`StructureDef::occupants_fire`, `combat::occupants`); (M6-CM)
+/// (`StructureDef::holds`), and how they fire from it (`StructureDef::occupants_fire`, `combat::occupants`);
 /// design change 0450: "**Disciples and illusions don't fire** from inside (user, 2026-11-27): they are only
 /// sheltered". Its numbers are the design's "Placeholder stats".
 pub(crate) const GARRISON: ObjectDef = ObjectDef {
@@ -63,7 +63,7 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
         occupants_fire: Some(OccupantFire {
             // `> Garrisoning > Weapons`: "a Recruit inside attacks with the Militant's AttackAttributes (see Militant);
             // a **Disciple or illusion inside doesn't attack** (user, 2026-11-27; replaces "Disciples fire as
-            // Militants"); Militants and Gunners use their own AttackAttributes" (design change 0450): the Disciple,
+            // Militants"); Militants and Gunners use their own AttackAttributes": the Disciple,
             // which has no weapon of its own, has no stand-in either.
             stand_in: &[(ObjectKind::Recruit, ObjectKind::Militant)],
             // `> Garrisoning > Range bonus`: "**Militants and Gunners** inside get **+1 grid unit of Range** on their
@@ -100,7 +100,7 @@ mod tests {
     /// behind an Armory, with no attack of its own. Recruits build it from outside for 150 Space Crystals in 400 frames
     /// with one of them, from 10% HP. It holds 4 Recruits, Militants, Gunners and Disciples, in and out at its one
     /// door, B, everyone out at once; Recruits inside fire the Militant's attack, Militants and Gunners their own with
-    /// +1 grid unit of Range, and (M6-CM, design change 0450) Disciples nothing: their own attack, none.
+    /// +1 grid unit of Range, and Disciples nothing: their own attack, none.
     #[test]
     fn the_garrison_follows_the_design() {
         let structure = assert_structure(

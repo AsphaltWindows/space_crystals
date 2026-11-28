@@ -27,9 +27,9 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   saved only while true (`#[serde(default, skip_serializing_if)]`, as `Mover::momentum` is while non-zero), so that the
   games without a wait, the goldens among them, keep their hashes.
 - **Commands**: `Command::Production { objects, command }` with `ProductionCommand::Train(kind)`,
-  `CancelProduction` and `SetRally(Target)`, a pool building's `TrainFrom { kind, from }` and `Release(from)`
-  (slice M5-F2), an Altar's `Augment { kind, from, order }` and `ReleaseOf { kind, from }`, of a unit of a type
-  and a kind (slice M5-N1b), and a Temple's `Research(tech)` (slice M5-N3); the gate's rules are in *Commands, events
+  `CancelProduction` and `SetRally(Target)`, a pool building's `TrainFrom { kind, from }` and `Release(from)`,
+  an Altar's `Augment { kind, from, order }` and `ReleaseOf { kind, from }`, of a unit of a type
+  and a kind, and a Temple's `Research(tech)`; the gate's rules are in *Commands, events
   and replays*.
 - **Costs** (plan decision T7): a unit's Space Crystals are paid when it is queued, and only they and room in the
   queue are checked then. Its army cost (Unit Control, Beacon Capacity; see *Economy*) is taken when its production
@@ -38,7 +38,7 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   waiting for room included. When a producer leaves the game, destroyed or removed, `Sim::remove_objects` refunds
   its whole queue the same way, a finished unit waiting inside included (design changes 0084, 0085;
   `Sim::refund_production`); of the cap it frees only what its unit in production took.
-- **Group production** (design change 0083): a `Train` to several producers serves them by the work they have
+- **Group production**: a `Train` to several producers serves them by the work they have
   queued, least first (`Production::remaining_work`: remaining production time, a placeholder reading), ties by
   id, each check counting what the ones before it took, until the crystal check fails (0143: the army cap plays no
   part). A full queue is passed over. The others get `SimEvent::ProductionRefused`.
@@ -48,12 +48,12 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   the caps worked out once a step for the players who need them and the units that start in the step added as they
   do. Without room the producer stays at 0%, `Production::blocked`, and checks again every tick; the tick the wait
   begins it raises `SimEvent::ProductionWaiting { producer, reason }`, once (placeholder for 0143's notification,
-  whose system is TBD). Producers waiting for the same room are served in id order, the step's, lowest first
-  (design change 0175). A unit in production is never checked again: it always finishes (Q0041 point 2). At a power
+  whose system is TBD). Producers waiting for the same room are served in id order, the step's, lowest first.
+  A unit in production is never checked again: it always finishes (Q0041 point 2). At a power
   ratio of 0 a unit that passes makes no progress, so it neither starts nor takes anything, and another producer may
   take the room (design change 0176 point 2).
 - **The step** (`Sim::step_production`, see *Tick pipeline*): the start check, then the unit in production advances
-  by `PowerSummary::speed` (design change 0089), capped at its total. Trained in tick `t` at full power, a
+  by `PowerSummary::speed`, capped at its total. Trained in tick `t` at full power, a
   Peacekeeper (80 frames) is released in tick `t + 79`; at 30/51 in tick `t + 135`; a Drone or a Sabre Legionnaire
   (160 frames, the Colonists have no Power) in tick `t + 159`. The next one starts from 0 in the tick after a
   release.
@@ -81,11 +81,11 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   (`placement::recruitment_areas::known_claimants`). `PendingBuild::group`, its order's `OrderGroup`, gives the order
   the ghosts were placed in; `Sim::pending_without` is public for the display. `completed_at` is the tick
   `Capabilities::fresh` gives the producer, so a spawn's
-  insertion tick, 0 for a map's, and the tick `Sim::start_functions` completes a site (slice M5-E). **The start**
+  insertion tick, 0 for a map's, and the tick `Sim::start_functions` completes a site. **The start**
   (`Sim::start_recruits`, first in the producers' step): a completed Hall with an owner and an empty queue queues its
   recipe's Recruit, free, while its usage (`recruitment::Lineages`, its Recruit in production counted: design change
   0342 point 3) is below its capacity, BaseUnitControlCapacity × claimed / 100 rounded down (`recruitment::Capacity`,
-  design change 0341 point 2: 33 tiles stop at 6), whatever the global Unit Control (design change 0344); a Hall that
+  design change 0341 point 2: 33 tiles stop at 6), whatever the global Unit Control; a Hall that
   releases its Recruit queues the next at once (`Sim::recruit_next`), so it shows 0% rather than nothing between
   them, and one at capacity starts again from 0% in the tick a unit of its lineage is lost (0342 point 4). **The
   progress**
@@ -120,7 +120,7 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   (design change 0349 point 3, slice M5-F3), its other units evacuated as they are (*Object model > Buildings that
   hold units*). **Invariant R1** (`testing/invariants/reservations.rs`): only a pool building reserves, an entry
   each, each of its units held in its building and reserved once, and only the front's first may be leaving. The
-  Gunner's recipe requires a Gunworks (slice M5-G2), checked as it is queued and never again
+  Gunner's recipe requires a Gunworks, checked as it is queued and never again
   (`tests/armory/gunner.rs`: losing the last Gunworks keeps the Gunners queued and in training).
 - **The Altar** (slice M5-N1b, plan decisions T70 and T71; `factions/cults/augmentation.md > Altar`, design changes
   0332, 0336, 0337 and 0348; `augmentation/orders.rs`, `sim/producers/pool.rs`, `sim/producers/queuing.rs`): a pool
@@ -132,7 +132,7 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   unit of the type and the kind that went in first (`Sim::free_units_of`, design change 0332), the queue bounded by
   the capacity, the reserved units counted. The gate (`Sim::plan_augment`) refuses `AlreadyAugmented(kind)` for an
   order the kind doesn't fit, `CannotAugment(order)` where no producer has the recipe, and else serves the Altars as a
-  training (0083): `QueueFull`, `NoRecruit(from)`, `InsufficientCrystals`. **Out**, the unit gains the Augmentations
+  training: `QueueFull`, `NoRecruit(from)`, `InsufficientCrystals`. **Out**, the unit gains the Augmentations
   through `augmentation::set` (`Sim::augment`, from `Sim::complete`), its HP following its MaxHP; no level is stamped
   on it (design change 0336: its owner's levels are read whenever its stats are). `ReleaseOf { kind, from }` is the
   Armory's Release of a unit of a type (0337: in every state, a fully augmented unit's only way out but Eject All).
@@ -167,25 +167,25 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   (`producers::exit_half`) is what `Sim::held_spot`, `Sim::release_unit` and the evacuation's `footprint_spot` place,
   so a Seeker out of a north or south side is 28 su deep along its way out, not 20. It comes out half inside, facing
   out, and the movement's doorway walk drives it straight out (`movement/doorway.rs`, slice M5-V2), to its rally point
-  or, with none, to a stop just clear of the doorway; an idle vehicle doesn't yield (0353), so the next Seeker stands
+  or, with none, to a stop just clear of the doorway; an idle vehicle doesn't yield, so the next Seeker stands
   in the doorway behind it and the queue waits until the player moves the first (**the implementer's reading**, a jam
-  for the playtest notes). (M5-S8) **It starts with a rally point** 3 grid units out of side C (*Production > Rally
+  for the playtest notes). **It starts with a rally point** 3 grid units out of side C (*Production > Rally
   points*, design changes 0446 and 0447, answering Q0175), so that stall comes only with the rally point cleared ("A
   cleared vehicle building leaves the stall to the player"); left alone, three Seekers parked between the point and the
   door (the first on it, the others 62 and 126 su behind), and a fourth stopped in the doorway behind them, until
-  (M6-GF) design change 0451: the vehicles it trains park round the point (*Production > Parking round a taken rally
+  design change 0451: the vehicles it trains park round the point (*Production > Parking round a taken rally
   point*), and five leave without the doorway stalling. Recruits build it while their player owns an Armory, and it is the Machine
   Shop's and the Airstrip's TechPrerequisite. Tests: `crates/sim/tests/chop_shop/` (`training.rs`: 0319's NoRecruit,
   the price, the frames and the rally point, the queue of 5, X, Release and Eject All, the right-click; `exit.rs`: the
   four orientations, no rally point (cleared first since slice M5-S8: 0447's Verification), the doorway behind a
-  stopped Seeker; `rally.rs` (slice M5-S8): the default rally point in the 16 orientations, a site's from its
+  stopped Seeker; `rally.rs`: the default rally point in the 16 orientations, a site's from its
   placement through its completion, three Seekers to it with the doorway never stalling, a moved one, the map's edge
-  and water, a save with none; `parking.rs` (slice M6-GF): 0451's Verification, five Seekers, five Hands of Heaven
+  and water, a save with none; `parking.rs`: 0451's Verification, five Seekers, five Hands of Heaven
   and five Seekers rallied farther away, each time clustered round the point; `seeker.rs`: full HP and no Augmentation, the Unit
   Control; `combat.rs`: a Militant killed on the move, the DirectionalArmor's three sides, Rugged terrain;
   `destruction.rs`; `normal_game.rs`: an Armory, a Chop Shop and a Seeker from the Cults' start, the Machine Shop and
   the Airstrip no longer greyed; `saves.rs`) and `tests/repair/vehicles.rs` (the Seeker repaired by the real recipe),
-  each tick under the invariants. (M5-N11) **Its second recipe**, the Prayer-mobile (125 Space Crystals, 400 frames,
+  each tick under the invariants. **Its second recipe**, the Prayer-mobile (125 Space Crystals, 400 frames,
   `requires: &[Temple]`, design change 0444), trains the same way, 2 Recruits of the kind, refused
   `Reject::Requires(Temple)` without a Temple; it comes out with its type's 50 energy (`crates/sim/tests/prayer_mobile/
   production.rs`). The client puts it in the KindMenus' E (`PanelTemplate::trains`), W left to the Hand of Heaven.
@@ -200,7 +200,7 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   the Industrial Powerplant (Power +60) behind Advanced Mechanics, each its def module's `RECIPE` in the
   Deployment Center's `constructs`, in the design's order, its TechPrerequisite its own `StructureDef::requires`.
   A vehicle comes out half inside the middle of side B, its box turned out of the door (`producers::exit_half`), and
-  drives to the rally point, where (design change 0451) it parks round it if it is taken (below). The Raptor (a
+  drives to the rally point, where it parks round it if it is taken (below). The Raptor (a
   WheeledVehicle on FixedTurnRadiusMovement, an 80 su minimum turn radius, 10 su a frame forward) fires a homing
   missile from a 60° turret, so it takes slice M6-SV's rule for a narrow turret (`orders::engage`'s `rests_in_arc`,
   *Combat*) and slice M6-S6a's repositioning from a target inside its turning circle (`orders::aim`, *Behaviours*);
@@ -208,9 +208,9 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   (`Reject::CannotHit`, *Commands*). Tests: `crates/sim/tests/factory/` (below) and the golden `gdo_vehicles`.
 - **The Airfield** (slice M6-GH1; `factions/gdo/structures/airfield.md`, `factions/gdo/units/hornet.md`, design
   changes 0435 and 0441; plan decisions T88 and D34): its recipes are the Hornet, 150 Space Crystals and 2 Supplies
-  (`Recipe::supplies`), 320 frames, and (slice M6-GL) the Dragonfly, 175 Space Crystals and 4 Supplies, 320 frames,
+  (`Recipe::supplies`), 320 frames, and the Dragonfly, 175 Space Crystals and 4 Supplies, 320 frames,
   behind Propulsion Labs (its Unit Prerequisite, `Recipe::requires`: `Reject::Requires`), which the Deployment Center
-  constructs (200 Space Crystals, 400 frames, behind an Airfield); (slice M6-GH2) the Deployment Center constructs the
+  constructs (200 Space Crystals, 400 frames, behind an Airfield); the Deployment Center constructs the
   Airfield (250 Space Crystals, 480 frames, behind Advanced Mechanics).
   **Aircraft** (`aircraft.rs`, `Object::aircraft`): a unit whose type has ammo (`UnitDef::ammo`, an `AmmoDef`: its
   max and its RearmTimePerAmmo, the rearm's) comes into the game full (`aircraft::fresh`) and unassigned.
@@ -231,7 +231,7 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   **placeholder**, Q0195: the orders queued behind are dropped, as the Specter's), which any order interrupts, the
   ammo staying at 0; an order Shift-queued behind it starts as it lands, as behind an F (below). **The Hornet** (a
   HoverCraft, braking by drag alone: *Movement and collision > Movement models*) fires 5 DoublyDisjointed missiles,
-  one every 30 frames (an Aim of 2), each landing where its target stood and (slice M6-GH2, design change 0458)
+  one every 30 frames (an Aim of 2), each landing where its target stood and
   bursting there, 45 over 32 su on the ground only (`TargetType::AoE`, `BlastDomain::Attack`: each object in the
   circle hit by its share, *Combat > Area damage*; it was 30 on the one object covering the spot), and turns in place
   to aim (no turret). It comes out landed on a free slot (`ExitRule::Pad`, below). Tests:
@@ -289,12 +289,12 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   lands rises from as low as it came (`landing::rise_from`, a placeholder). On a slot it holds fire
   (`aircraft::may_fire`). **A destroyed Airfield** takes the aircraft on it, landing or down, along
   (`Sim::landed_on`, on the removal path, each with a `Died`); one taking off escapes, unassigned as the others. L1
-  checks it (*Movement and collision > Invariants*). (slice M6-GL) **A Glider**, which can't come to rest, flies its
+  checks it (*Movement and collision > Invariants*). **A Glider**, which can't come to rest, flies its
   **landing approach** to its slot instead (`sim/landing.rs`'s `glide_home`, `Mover::approach_to`;
   *Movement and collision > Movement models*, GliderMovement; the approach the designer's placeholder, Q0192 point 2:
   `systems/mechanics/aircraft_landing.md > Vertical`): it lands once it is over the slot (`Mover::is_over`) and
   within reach, held still from then on; with no slot free it flies to the Airfield's centre and circles there until
-  one is. Tests: `crates/sim/tests/landing/` (below), (slice M6-GL)
+  one is. Tests: `crates/sim/tests/landing/` (below),
   `crates/sim/tests/dragonfly/`, and the goldens `gdo_air` and `gdo_dragonflies`. The client draws an Airfield's pads
   (`Look::Pads`, `object_render/pads.rs`), a landing aircraft sinking to the ground and one down on it without its
   shadow (`object_render/flight.rs`).
@@ -322,7 +322,7 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   as it is home. One chopper flies to a station at a time, the closest Tower's first. Down on its own Tower a damaged
   chopper is **repaired free**, at the repairers' rate (full in 80 frames, design change 0435), slowed by its owner's
   Power (`PowerSummary::speed`, design change 0423: a reading). It is an air target but down (`landing::of`). The GDO
-  starts with 1 Supply (design change 0436). L1 checks the spots (*Movement and collision > Invariants*). Tests:
+  starts with 1 Supply. L1 checks the spots (*Movement and collision > Invariants*). Tests:
   `crates/sim/tests/supply_tower/` (below) and the golden `gdo_supplies`.
 - **Research** (slice M5-N3, plan decisions T70 and T74 as design changes 0335 to 0338 amend them;
   `core/tech_and_research.md > Research`, `factions/cults/structures/temple.md`; `defs/cults/research.rs`,
@@ -337,7 +337,7 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   a type that holds no one would research at one a frame. **The gate** (`Sim::plan_research`), in T74's order:
   `CannotResearch` where none of the producers offers it, `Researched`, `ResearchUnderWay` (queued or in progress at
   any of the player's structures, `Sim::research_site`), `RequiresTech(previous)` until the previous level has
-  **completed** (Q0117), `Requires(Cathedral)` for Level 2, checked as it is queued and never again, then the Temple
+  **completed**, `Requires(Cathedral)` for Level 2, checked as it is queued and never again, then the Temple
   with room in its queue and the least work (0083's order, ties by id), `QueueFull`, `InsufficientCrystals`. A
   Temple has no rally point: `SetRally` leaves research structures out (`NoProducers` for a Temple alone), and its
   staff step out of C and stop (**Placeholder**). **Completion**, in the producers' step (`Sim::complete_research`):
@@ -397,15 +397,15 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
     rally's order, or with none circling 2 grid units past the `toward` end (`Mover::orbit`,
     `tuning::air::Air::runway_circle_past_gu`). `exit_rule` gives such a building its holder's exit, so its ejected and
     released units, and the door arrows, use the side doorway as any pool building's.
-  - **No doorway: into the Tunnel Network** (slice M4-C, `ExitRule::Network`, the Hideout's, (M6-SV) the
-    Vehicle Assembly's and (M6-SD) the Aerospace Assembly's, whose aircraft come out by the air exit door;
+  - **No doorway: into the Tunnel Network** (slice M4-C, `ExitRule::Network`, the Hideout's, the
+    Vehicle Assembly's and the Aerospace Assembly's, whose aircraft come out by the air exit door;
     `factions/syndicate/structures/README.md > Rally Point Behavior`, design changes 0252 and 0253;
     `Sim::release_into_network`): the finished unit comes into the game held in its owner's network
     (`SimEvent::UnitProduced` without a `Spawned`), with no transit delay, and nothing ever holds the release up.
     With no rally point, or one on a Tunnel of its owner's, it stays inside. Any other rally is on the surface: the
     unit joins the end of its **parent Tunnel's** eject queue (`tunnel::area::parent`, derived) with its default command
     on the rally target, resolved at production (`Sim::rally_order_of`); a rally on an own underground structure is a
-    Move to the point above it, not an object target (0252). Without a parent Tunnel, or one whose tier lets the unit
+    Move to the point above it, not an object target. Without a parent Tunnel, or one whose tier lets the unit
     out, it stays inside. An entry's order whose target leaves the game meanwhile is dropped (`forget`), and the unit
     then walks straight out and idles.
   - **Onto a slot** (slice M6-GH1's `ExitRule::Pad`, the Airfield's; since slice M6-GH2 `Sim::release_onto_slot`,
@@ -448,15 +448,15 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   random heading, where it comes clear). The producer itself as the target clears the rally. A rally on an object
   that is removed and that the owner doesn't remember resets to None (`Production::forget`). At the end of each tick
   `rally::follow` (`Sim::follow_targets`) notes where the owner sees the object: an **enemy unit** leaving its sight
-  turns the rally into a ground rally at its last-seen position (design change 0088), so an enemy dying in the fog
+  turns the rally into a ground rally at its last-seen position, so an enemy dying in the fog
   changes nothing; a **structure** or a resource stays the rally out of sight, at its last-known position, until the
   owner sees its place without it (design change 0139: "A rally point on an enemy structure stays on it after it
   leaves sight"), and a rally may be set on one the owner only remembers.
 - **On an unfinished building** (slice M5-S6, design change 0396: "A building that will produce or release units can
   have its RallyPoint set while it is still under construction or transformation, for every faction"): a type takes
   one if it has one finished (`production::takes_rally`: a `ProductionDef` and no `ResearchDef`, so the Barracks, the
-  portals, the Hideout, the Recruitment Hall, the Armory, the Altar, the Cathedral, the Airstrip (slice M5-N7) and the
-  Chop Shop (slice M5-N6); not the Temple, the Garrison,
+  portals, the Hideout, the Recruitment Hall, the Armory, the Altar, the Cathedral, the Airstrip and the
+  Chop Shop; not the Temple, the Garrison,
   whose panel has none, nor the Shrine), a site, an expansion's included, or under Warp In. Its functions held back
   (`Object::production` is `None`), it holds a `Production` with the rally alone while one is set, and `None` again
   once it is cleared, so a game that sets none keeps its hashes (the goldens'), but for a vehicle building's site,
@@ -484,7 +484,7 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   set by hand may be. A saved game's building placed before it existed has none, and loads with none: loading
   builds no object anew. Tests: `tests/chop_shop/rally.rs` and `exit.rs`; in the client,
   `crates/game/tests/commands/chop_shop.rs` (0446's and 0447's Verifications: the marker 3 grid units out of side C,
-  a right-click on the Chop Shop clearing it, one turned a quarter) and (M6-GF) `crates/game/tests/commands/
+  a right-click on the Chop Shop clearing it, one turned a quarter) and `crates/game/tests/commands/
   factory.rs` (the Factory's, 3 grid units out of side B).
 - **Parking round a taken rally point** (slice M6-GF, `sim/producers/park.rs`; `core/entities.md > Entrance and exit
   > Exit Doorway` point 7, design change 0451 answering Q0177): "a newly released vehicle whose rally point is
@@ -512,7 +512,7 @@ their energy doorway, slice M3-D2: design change 0145, `factions/colonists/struc
   (slice M5-C: the area, the exact capacity, the claims and their order, the lineages' points),
   `recruitment/preview/tests.rs` (slice M5-J2: the preview's claimants in their order, completed before pending,
   0351's placement order, 0341's tie rule as the game's claims split it, the Effectiveness rounded down, off-map tiles,
-  known Water and unexplored ground, a Hall flush against the edge at 70% (0387); in the client,
+  known Water and unexplored ground, a Hall flush against the edge at 70%; in the client,
   `placement/recruitment_areas/tests.rs`, the pending Halls' order, the mesh and the label's place, and
   `crates/game/tests/commands/recruitment_areas.rs`, with the fog on: 0350's, 0351's and 0352's Verifications, a Hall
   never seen, the label, a selected Hall's claims and an enemy's none, 0387's at the edge and in the corner),

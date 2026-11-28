@@ -14,7 +14,7 @@
 //! - `rules`: the Drone's job rules on the Agent, patch sharing, the Drop Off order, the gate and the default order;
 //! - `soak`: six Agents on two stacked Tunnels for ten minutes (ignored).
 //! - `jam`: the jam at the hatch of four or more Agents that come along the wall (slices M4-W and M4-W2), ended by
-//!   design change 0323's contact step (slice M4-W3): the 30 layouts of the measurements.
+//!   design change 0323's contact step: the 30 layouts of the measurements.
 
 mod jam;
 mod line;
@@ -260,7 +260,7 @@ fn watch(t: &mut TestSim, ticks: Tick, agents: &[u32], tunnels: &[u32]) -> Watch
 }
 
 /// The deliveries at `tunnel` come no closer together than DropOffDuration: "a Tunnel takes in at most 50 Space
-/// Crystals per 4 seconds = 12.5 Space Crystals per second", exactly (design change 0259).
+/// Crystals per 4 seconds = 12.5 Space Crystals per second", exactly.
 fn assert_ceiling(t: &TestSim, tunnel: u32) {
     let ticks: Vec<Tick> = (deliveries(t).iter()).filter(|d| d.2 == tunnel).map(|d| d.0).collect();
     for pair in ticks.windows(2) {

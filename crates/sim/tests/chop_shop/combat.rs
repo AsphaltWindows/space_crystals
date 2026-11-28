@@ -13,7 +13,7 @@ const DIRECTIONAL_SIDE: f32 = sc_sim::tuning::combat::BUILTIN.directional_side;
 
 use super::*;
 
-/// The plan's acceptance (slice M5-N6): "it kills a Militant while driving past". Player 1's Seeker is sent east along
+/// The plan's acceptance: "it kills a Militant while driving past". Player 1's Seeker is sent east along
 /// row 6 of an open map, past player 2's Militant, which stands 86 su off its way, both with auto-targeting on. The
 /// Seeker never stops for it: its turret fires on the move (every one of its hits lands while it drives) and kills the
 /// Militant, a 3-damage shot every 4 ticks on 40 HP and no armour, and the Seeker drives on to its goal. The Militant

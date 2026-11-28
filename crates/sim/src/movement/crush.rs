@@ -1,4 +1,4 @@
-//! (M5-V4) Crushing — `systems/units.md > UnitCollision > Crushing`, plan decision T86 with design changes 0418 and
+//! Crushing — `systems/units.md > UnitCollision > Crushing`, plan decision T86 with design changes 0418 and
 //! 0419 (`docs/movement.md > 6.13`): "Units whose UnitBase can crush (TrackedVehicle, Mech, and a **DrillUnit in its
 //! above-ground mode** [...]; never underground) crush enemy units whose UnitBase has Crushable = true (Light
 //! Infantry)" (`UnitBaseDef::crushes`, `UnitBaseDef::crushable`). "**Effect**: instant death of the crushed unit."
@@ -30,7 +30,7 @@
 //!   exception.
 //! - **Enemies** (`economy::defeat::allied`): another player's units. Neutral ones are nobody's enemy, and block.
 //!
-//! (M6-ST1) Whether a type crushes is its own flag over its base's (`UnitDef::crushes`): the DrillUnit base's is false,
+//! Whether a type crushes is its own flag over its base's (`UnitDef::crushes`): the DrillUnit base's is false,
 //! since underground it never crushes, and the Subterranean Transport's above-ground type crushes by its own (design
 //! change 0419: "Above ground it **crushes** enemy Light Infantry like any tracked vehicle").
 
@@ -70,9 +70,9 @@ pub(super) fn crushes(mover: &Body, other: &Body) -> bool {
     mover.crushes && other.crushable && enemies(mover.owner, other.owner)
 }
 
-/// Whether the move a unit whose type crushes if `crushes` (`UnitDef::crushes`: (M6-ST1) its own flag, else its
+/// Whether the move a unit whose type crushes if `crushes` (`UnitDef::crushes`: its own flag, else its
 /// base's) makes in its turn of this tick crushes (module docs; [`Body::crushes`]), as its turn begins, `mover` as it
-/// is: a crusher's always does, Moving, Reversing, Stopping (design change 0453) or a spin, but for one at rest that
+/// is: a crusher's always does, Moving, Reversing, Stopping or a spin, but for one at rest that
 /// its attack holds (`held`), which makes no move.
 pub(super) fn drives(crushes: bool, mover: &Mover, held: bool) -> bool {
     crushes && !(held && mover.momentum == Vec2::ZERO)

@@ -14,7 +14,7 @@ use crate::{buffs, combat, economy, energy, movement, orders, patches, paths, sh
 /// `tests/structures_perf.rs`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Phase {
-    /// The tick's bookkeeping: the events cleared, (M5-X1b) the tick's rules (`sim/rules.rs`), the positions kept for
+    /// The tick's bookkeeping: the events cleared, the tick's rules (`sim/rules.rs`), the positions kept for
     /// interpolation.
     Start,
     /// The defeat check's first walk: who owns structures as the tick starts (`economy::defeat`).
@@ -37,9 +37,9 @@ pub enum Phase {
     PopUps,
     /// The Shields regenerate (`shields`, slice M3-B).
     Shields,
-    /// (M5-N4a) The energy pools regenerate (`energy`).
+    /// The energy pools regenerate (`energy`).
     Energy,
-    /// (M5-N5) The buffs work, and those whose time is up end (`buffs`).
+    /// The buffs work, and those whose time is up end (`buffs`).
     Buffs,
     /// The economy: construction, mining, the workers, the transformations, then the producers (plan decision T5).
     Economy,
@@ -89,7 +89,7 @@ impl Sim {
     pub fn step_observed(&mut self, inputs: &TickInputs, mut observe: impl FnMut(Phase)) {
         observe(Phase::Start);
         self.events.clear();
-        // (M5-X1b) The rules of the whole tick (`sim/rules.rs`): those of the last tick's SetRules, every object
+        // The rules of the whole tick (`sim/rules.rs`): those of the last tick's SetRules, every object
         // following its new maxima, or the game's, made the current ones whatever another game stepped on before.
         self.start_rules();
         self.nav.begin_tick();
@@ -112,7 +112,7 @@ impl Sim {
         // Modes (`sim/modes.rs`): after the commands, so that a toggle counts from its own tick; before 5a, so that
         // the behaviours, the movement and the combat of the tick all see the mode it leaves.
         self.step_modes(first_new);
-        // (M6-GA) The vehicle deploys under way take a frame, and those done complete (`sim/vehicle_deploy.rs`): after
+        // The vehicle deploys under way take a frame, and those done complete (`sim/vehicle_deploy.rs`): after
         // the Modes step, as T44 has it; before 5a, so that a unit that has deployed acts as its new type from here on,
         // its held order first.
         self.step_vehicle_deploys(first_new);
@@ -139,7 +139,7 @@ impl Sim {
         // The workers that got to their sites in 5a deploy or start their sites, or their orders fail
         // (`sim/builds.rs`); before 5b claims the footprints.
         self.step_deployments(first_new);
-        // (M5-E) The units that work at a footprint from a spot beside it get their spots and walk there
+        // The units that work at a footprint from a spot beside it get their spots and walk there
         // (`sim/spot_work.rs`): after the arrivals, which may have started their site; before 5c serves their paths.
         self.step_spots(first_new);
         // The units that walked into the entry path of the structure being entered in 5a leave the map for it (the
@@ -150,18 +150,18 @@ impl Sim {
         // The choppers attach to their towers, evicting the others there (`sim/supply_run.rs`): before the landings,
         // which fly and land them by the supply loop's rules on its spots.
         self.step_supply_runs(first_new);
-        // (M6-GH2) The landings under way take a frame, and every aircraft flying to a spot, on a structure or on open
+        // The landings under way take a frame, and every aircraft flying to a spot, on a structure or on open
         // ground, flies on to it and lands (`sim/landing.rs`, `crate::landing`): after 5a, which starts the flights and
         // lifts the aircraft off; before 5b to 5f, so that the tick's movement flies each to its spot and its combat
         // sees each as it is left.
         self.step_landings(first_new);
-        // The Attacks 5a found a unit can't carry out, its target too close (design change 0182), fail.
+        // The Attacks 5a found a unit can't carry out, its target too close, fail.
         self.step_too_close(first_new);
-        // (M6-GD) The Launches 5a started launch their drones (`sim/drones.rs`, `crate::tether`): before 5b, so that a
+        // The Launches 5a started launch their drones (`sim/drones.rs`, `crate::tether`): before 5b, so that a
         // drone has its grid from its first tick; it moves and attacks from the next one, as every new object.
         self.step_launches(first_new);
-        // (M5-N4b) The clouds follow the channels as 5a leaves them (`crate::shroud`, plan decision T77): a channel that
-        // started in it protects in this tick's 5e; (M6-CM) one that ended lingers, and a circle whose linger is over
+        // The clouds follow the channels as 5a leaves them (`crate::shroud`, plan decision T77): a channel that
+        // started in it protects in this tick's 5e; one that ended lingers, and a circle whose linger is over
         // vanishes, its cloud's buffer released there.
         self.clouds.update(channelling, self.tick, &mut self.events);
         // 5b: the movement below must collide with this tick's obstacles (the true grids), and every unit that came
@@ -184,7 +184,7 @@ impl Sim {
         );
         // 5d: the one movement pipeline, the single place that moves units.
         observe(Phase::Movement);
-        // (M6-SB) The units in sludge, where the last tick left them, are slowed from this tick on
+        // The units in sludge, where the last tick left them, are slowed from this tick on
         // (`patches::slow`): before they move, by top speeds that their slow lowers.
         patches::slow(&mut self.objects, &self.patches, first_new, self.tick);
         let (nav, scratch) = self.nav.for_movement();
@@ -198,7 +198,7 @@ impl Sim {
             Research::new(&self.players),
             &mut self.events,
         );
-        // (M5-V4) The crushed die in 5d, before 5e (`movement::crush`): they leave through the removal path, the grids
+        // The crushed die in 5d, before 5e (`movement::crush`): they leave through the removal path, the grids
         // follow as after 5e's deaths, and a Disciple's Shroud ends with its death (`shroud::Clouds::settle`), its
         // circle lingering from there (M6-CM; with no linger, its buffer released in this tick's 5e).
         if !crushed.is_empty() {
@@ -207,11 +207,11 @@ impl Sim {
             self.clouds
                 .settle(|id| self.objects.get(&id), self.tick, &mut self.events);
         }
-        // (M6-GD) The drones whose end comes fall (`sim/drones.rs`, `crate::tether`): after 5d, which moved them past
+        // The drones whose end comes fall (`sim/drones.rs`, `crate::tether`): after 5d, which moved them past
         // their leash; before 5e, so that a drone that falls attacks nothing in the tick, and the blast of one past its
         // leash lands in it.
         self.step_tethers(first_new);
-        // (M6-SB) The patches whose time is over go, and the Shadebringers with a toggle on lay their trails where 5d
+        // The patches whose time is over go, and the Shadebringers with a toggle on lay their trails where 5d
         // left them and drain (`patches::lay`): after the crushed left, who lay nothing; before 5f, which shows them.
         patches::lay(&mut self.objects, &mut self.patches, first_new, self.tick);
         // 5e: shoots from the positions movement committed, and the projectiles due land (`combat::projectiles`). The
@@ -247,7 +247,7 @@ impl Sim {
             self.remove_objects(&dead);
             paths::sync(&mut self.nav, &self.objects, &mut self.nav_version);
         }
-        // (M6-GH1) The aircraft whose last round went in 5e fly home by themselves (`sim/aircraft.rs`): after the
+        // The aircraft whose last round went in 5e fly home by themselves (`sim/aircraft.rs`): after the
         // removal of the dead, which unassigns an Airfield's aircraft as it falls.
         if !emptied.is_empty() {
             self.send_home(&emptied);
@@ -262,12 +262,12 @@ impl Sim {
         // never do; before the economy, whose transformations then raise them with their maxima.
         observe(Phase::Shields);
         shields::step(&mut self.objects, first_new);
-        // (M5-N4a) The energy pools regenerate (plan decision T75), right after the Shields and for the same reasons:
+        // The energy pools regenerate (plan decision T75), right after the Shields and for the same reasons:
         // the dead never do, and the units the economy brings into the game start at their start in their first tick
         // (a Disciple trained as it leaves its Cathedral, `Sim::step_holding`).
         observe(Phase::Energy);
         energy::step(&mut self.objects, &mut self.held, first_new);
-        // (M5-N5) The buffs work (plan decision T75), beside the Shields and the energy and for the same reasons: the
+        // The buffs work (plan decision T75), beside the Shields and the energy and for the same reasons: the
         // dead never heal. After the energy, which reads a buff's bonus in the buff's last tick too.
         observe(Phase::Buffs);
         buffs::step(
@@ -281,13 +281,13 @@ impl Sim {
         // it; before 5f, so that what it brings into the game is seen in its own tick.
         observe(Phase::Economy);
         let depleted = economy::step(&mut self.objects, &mut self.players, first_new, &mut self.events);
-        // `core/map.md > SpaceCrystalsPatch`: the patches the workers emptied disappear, and their tiles open
-        // (design change 0038), so the grids follow as after 5e's deaths.
+        // `core/map.md > SpaceCrystalsPatch`: the patches the workers emptied disappear, and their tiles open,
+        // so the grids follow as after 5e's deaths.
         if !depleted.is_empty() {
             self.remove_objects(&depleted);
             paths::sync(&mut self.nav, &self.objects, &mut self.nav_version);
         }
-        // (M5-N8) The Tunnel expansions regenerate (`sim/expansions.rs`): before the sites, the upgrades and the decay,
+        // The Tunnel expansions regenerate (`sim/expansions.rs`): before the sites, the upgrades and the decay,
         // so that one completed or taken back by a Tunnel in the tick regenerates from the next one on, and keeps the
         // damage it was built with, or that its decay left it, in this one.
         self.regenerate_expansions();
@@ -297,7 +297,7 @@ impl Sim {
         // The sites (`sim/sites.rs`), beside the transformations and for the same reason: a site completed in the tick
         // is a Tunnel in operation for what follows (its Agent in the network, for the network's step).
         self.step_sites(first_new);
-        // (M5-N8) The repairs (`sim/repairs.rs`), beside the sites, whose builders they are counted as: after 5e, so
+        // The repairs (`sim/repairs.rs`), beside the sites, whose builders they are counted as: after 5e, so
         // that the HP an object lost in the tick is what its repairers restore; a site completed in the tick has no
         // repairers yet.
         self.step_repairs();
@@ -307,10 +307,10 @@ impl Sim {
         // The neutral expansions decay (slice M4-H, `sim/tunnels.rs`): after the sites and the upgrades, so that one a
         // Tunnel finished over in this tick is its owner's again first.
         self.step_decay();
-        // The producers (slice M2-D2), part of the economy phase: here, not inside `economy::step`, because a
+        // The producers, part of the economy phase: here, not inside `economy::step`, because a
         // finished unit is inserted into the game. Before 5f, so that it is seen in its own tick.
         self.step_production(first_new);
-        // (M6-GD) The stocks' purchases (`sim/drones.rs`, `crate::stock`), beside the producers: a unit's stock holds
+        // The stocks' purchases (`sim/drones.rs`, `crate::stock`), beside the producers: a unit's stock holds
         // the item from the tick its frames are done.
         self.step_stocks(first_new);
         // The Tunnel Network (`sim/network.rs`), part of the economy phase: the units inside regenerate, then each
@@ -323,10 +323,10 @@ impl Sim {
         // comes out (slice M5-F2, `sim/producers/pool.rs`). After the producers, so that an entry finished in this
         // tick lets its unit out in it, as a producer's finished unit, and for the same reasons: after 5d, before 5f.
         self.step_holding();
-        // (M6-ST1) The carriers on an Unload All that 5d brought to rest put their passengers on the map round them
+        // The carriers on an Unload All that 5d brought to rest put their passengers on the map round them
         // (`sim/holding/carriers.rs`, `crate::carry`), beside the buildings and for the same reasons.
         self.step_unloads(first_new);
-        // (M6-R2) The Landing carriers on a Load, down beside their unit, send it onto them, and end the Load once it
+        // The Landing carriers on a Load, down beside their unit, send it onto them, and end the Load once it
         // is aboard or has stopped coming (`sim/holding/carriers.rs`): after the landings, which brought them down.
         self.step_loads(first_new);
         // The falls, then the Drops (`sim/holding/drops.rs`, `crate::paradrop`), beside the unloads and for the same
@@ -347,9 +347,9 @@ impl Sim {
         );
         // A defeated player's network goes with their last structure (`sim/network.rs`).
         self.clear_defeated_networks();
-        // (M5-N4b) The clouds of the channels that ended since 5a, by a death in 5e or a defeat's cleared orders
-        // (`shroud::Clouds::settle`; (M5-V4) a crush in 5d settled them before 5e): after every way a channel ends;
-        // (M6-CM) their circles linger from there, and those whose linger is over vanish, their buffers waiting for the
+        // The clouds of the channels that ended since 5a, by a death in 5e or a defeat's cleared orders
+        // (`shroud::Clouds::settle`; a crush in 5d settled them before 5e): after every way a channel ends;
+        // their circles linger from there, and those whose linger is over vanish, their buffers waiting for the
         // next tick's 5e.
         self.clouds
             .settle(|id| self.objects.get(&id), self.tick, &mut self.events);
@@ -360,7 +360,7 @@ impl Sim {
         self.update_supply_stations(first_new);
         // Last: the records of what each player sees keep the tick's final state, the deliveries included.
         self.vision.remember(self.tick, |id| self.objects.get(&id));
-        // Rally points on enemies follow them only while their owner sees them (design change 0088): on the
+        // Rally points on enemies follow them only while their owner sees them: on the
         // vision this tick leaves.
         self.follow_targets();
         // Path knowledge, after everything it follows from (the objects, the vision and its records): what each
@@ -368,7 +368,7 @@ impl Sim {
         // once per player and tick. Nothing after this may change the objects or the vision.
         observe(Phase::PathKnowledge);
         self.path_knowledge.observe(&self.vision);
-        // Every unit the tick brought has its grid, in the true grids and each player's (slice M5-Z2).
+        // Every unit the tick brought has its grid, in the true grids and each player's.
         self.cover_grids();
         paths::sync_known(&mut self.nav, &self.objects, &self.vision, &mut self.path_knowledge);
         debug_assert!(

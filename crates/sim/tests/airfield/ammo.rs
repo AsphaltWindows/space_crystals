@@ -1,7 +1,7 @@
 //! The Hornet's missiles (`factions/gdo/units/hornet.md > AttackAttributes`: "Ammo: **5 missiles**, then it must
 //! reload at its assigned Airfield"; "**DoublyDisjointed** (not homing [...] it can Attack Ground)"), the automatic
-//! return (`systems/mechanics/aircraft_landing.md > Assigned base`), (M6-GH2) the burst at the spot each flies
-//! to (design change 0458), and its aim: "No turret (fires forward; it turns in place to aim)".
+//! return (`systems/mechanics/aircraft_landing.md > Assigned base`), the burst at the spot each flies
+//! to, and its aim: "No turret (fires forward; it turns in place to aim)".
 
 use sc_sim::math;
 use sc_sim::ruleset::rules;
@@ -60,12 +60,12 @@ fn emptied() -> TestSim {
     t
 }
 
-/// "Five shots" (`m6-plan.md > GH1 > Acceptance`): five missiles, one every 30 frames, each (M6-GH2) bursting on the
+/// "Five shots" (`m6-plan.md > GH1 > Acceptance`): five missiles, one every 30 frames, each bursting on the
 /// spot its target stood on (design change 0458: "the missile **bursts at the spot** it flies to"), 32 su across, and
 /// hitting it for its share of the 45 less its share of the target's armour (`systems/combat.md > AoEDamage`). Then the
 /// attack is unavailable (`Reject::OutOfAmmo`, for an Attack and an Attack Ground alike; its right-click on an enemy no
 /// longer attacks), and "when an aircraft runs out of ammo, it automatically flies back to its assigned Airfield, lands
-/// and rearms": (M6-GH2) on the Airfield's first slot, its flight home over as it is down, where it rearms and stays,
+/// and rearms": on the Airfield's first slot, its flight home over as it is down, where it rearms and stays,
 /// full. There, with auto-targeting on, it fires at nothing: on a slot it holds fire (`aircraft::may_fire`;
 /// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`: "**Landed aircraft hold fire**").
 #[test]
@@ -134,7 +134,7 @@ fn five_missiles_then_it_flies_home_lands_and_rearms() {
 }
 
 /// "The automatic return **can be interrupted** by giving the aircraft any other order": a Move takes it elsewhere,
-/// where it stays, with no ammo and its base; F (Return to Base) then flies it home, (M6-GH2) where it lands on its
+/// where it stays, with no ammo and its base; F (Return to Base) then flies it home, where it lands on its
 /// slot and rearms.
 #[test]
 fn a_move_interrupts_the_return_and_the_ammo_stays_at_0() {

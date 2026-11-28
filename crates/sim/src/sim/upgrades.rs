@@ -38,7 +38,7 @@
 //!   Turret's conversion follows from the areas, with no call (slice S2).
 //! - **Cancel** ([`Sim::cancel_upgrade`], the Tunnel's X: "Cancel Upgrade — cancels the in-progress Tunnel upgrade
 //!   ... Supplies refunded at the current top price"): the operation slot is free again, and the owner gets the
-//!   price back that the upgrade would cost now, not counting itself (design changes 0232 and 0284). "The Supplies paid
+//!   price back that the upgrade would cost now, not counting itself. "The Supplies paid
 //!   for what the player still has always equal the formula's total", whatever the order of starts and cancels.
 //! - **Destroyed mid-upgrade** (`Sim::remove_objects`): "the Supplies paid for the upgrade are lost". The operation
 //!   goes with the Tunnel, and the removal path leaves its expansions neutral by its current area (`sim/tunnels.rs`).

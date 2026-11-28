@@ -36,7 +36,7 @@ fn the_hash_covers_every_field() {
     }
 }
 
-/// Slice M4-I: a worker's load of Space Crystals hashes, and is saved, as before the resource existed; one of
+/// A worker's load of Space Crystals hashes, and is saved, as before the resource existed; one of
 /// Supplies says so in its file.
 #[test]
 fn the_resource_shows_only_for_supplies() {

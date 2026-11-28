@@ -126,7 +126,7 @@ fn a_grenade_is_judged_by_where_it_was_thrown_from() {
     assert_eq!((hp(&t, 2), hits_on(&t, 2).len()), (before, 1));
 }
 
-/// Design change 0334 (Q0113): a release's shares take "pre-armor reductions, armor and minimum damage ... but **not
+/// Design change 0334: a release's shares take "pre-armor reductions, armor and minimum damage ... but **not
 /// directional armor**: a release has no direction". Player 2's Hand of Heaven, firing at the ground on the centre of
 /// player 1's Scrap Hangar, which it doesn't see, puts its 600 into the cloud through the hangar (its blast wholly on
 /// the hangar, whose centre is under the Disciple's cloud); player 1's
@@ -169,8 +169,8 @@ fn a_release_has_no_direction() {
     assert_eq!(hp(&t, 3), 150.0 - expected);
 }
 
-/// Design change 0334 (Q0113): "Syndicate units underground, expansions and lowered turrets under a cloud are protected
-/// like ground objects, and take their share of releases, as ground area damage hits them (Q0071)". Player 1's pop-up
+/// Design change 0334: "Syndicate units underground, expansions and lowered turrets under a cloud are protected
+/// like ground objects, and take their share of releases, as ground area damage hits them". Player 1's pop-up
 /// Laser Turret, lowered in its Tunnel's area, takes a grenade of player 2's without a cloud, its share of the 100 less
 /// its underground armour (6 by the part of it in the blast); under one, nothing at the blast, its share whole in the
 /// buffer, and the area minimum at the release.

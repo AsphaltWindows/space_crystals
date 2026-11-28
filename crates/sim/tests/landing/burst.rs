@@ -1,7 +1,7 @@
 //! Design change 0458 (`factions/gdo/units/hornet.md > AttackAttributes`): "the missile **bursts at the spot** it flies
 //! to (systems/combat.md > AoEDamage; friendly fire applies), hitting **ground (and underground) objects only**, as an
 //! air-to-ground weapon. If nothing is in the circle, it bursts harmlessly"; "**Damage 45 total over an AoERadius of 32
-//! su**". Its Verification, point by point, with (M6-GH2) a Hornet landed on its slot among the ground objects.
+//! su**". Its Verification, point by point, with a Hornet landed on its slot among the ground objects.
 
 use sc_sim::math::PI;
 use sc_sim::{Faction, math};
@@ -149,7 +149,7 @@ fn a_burst_into_a_clump_of_infantry_hits_several_own_units_included() {
 
 /// Verification 4: "Fire at the ground under an enemy aircraft. The aircraft takes nothing": player 1's Hornet (9)
 /// fires at the ground under player 2's hovering Hornet (7), over player 2's Peacekeeper (8): the burst hits the
-/// Peacekeeper, a ground object, and not the aircraft. (M6-GH2) An aircraft down on its slot is a ground target, for a
+/// Peacekeeper, a ground object, and not the aircraft. An aircraft down on its slot is a ground target, for a
 /// burst as for any weapon (design change 0428 point 1, `combat::object_domain`): player 2's Hornet's burst on the slot
 /// of player 1's landed Hornet (10) hits it, and the Airfield under it.
 #[test]

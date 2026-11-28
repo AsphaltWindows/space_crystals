@@ -2,10 +2,10 @@
 //! (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`, design change 0104) and
 //! the Extraction Facility's plate (`factions/gdo/economy.md > ExtractionFacility >
 //! ObjectInterfaceState[ExtractionFacility]`): Construct, Cancel Construction and Cancel Ready Building, then
-//! AwaitingPlacement, whose ghost follows the cursor green or red tile by tile (design change 0093) with the letters
-//! of its sides (0079), turns with R and F (risk R11), places with a left-click (once with Shift, 0071) and goes back
+//! AwaitingPlacement, whose ghost follows the cursor green or red tile by tile with the letters
+//! of its sides, turns with R and F (risk R11), places with a left-click (once with Shift, 0071) and goes back
 //! with Esc, a right-click or Back, while the overlay shows the build area as it is. Nothing of it once the game is
-//! over (0101). It plays on a field of its own ([`construction_scenario`]).
+//! over. It plays on a field of its own ([`construction_scenario`]).
 //!
 //! By topic: the build menu, Construct and Cancel Construction (`build_menu`); the ghost, its tiles, its letters
 //! turned by R and F, and the overlay (`ghost_and_overlay`); a ready building placed, or not, and placement left
@@ -51,9 +51,9 @@ const GENERATOR: ObjectKind = ObjectKind::Generator;
 const BARRACKS_KIND: ObjectKind = ObjectKind::Barracks;
 const EXTRACTION_FACILITY: ObjectKind = ObjectKind::ExtractionFacility;
 const PLATE_KIND: ObjectKind = ObjectKind::ExtractionPlate;
-/// BuildMenu[Basic]'s D (slice M5-N9): greyed in these games, which have no Barracks, its TechPrerequisite.
+/// BuildMenu[Basic]'s D: greyed in these games, which have no Barracks, its TechPrerequisite.
 const CAREER_CAMPUS: ObjectKind = ObjectKind::CareerCampus;
-/// BuildMenu[Basic]'s S (slice M5-K): greyed in these games, as the Career Campus is, for the same TechPrerequisite.
+/// BuildMenu[Basic]'s S: greyed in these games, as the Career Campus is, for the same TechPrerequisite.
 const ARSENAL: ObjectKind = ObjectKind::Arsenal;
 
 // The objects of [`construction_scenario`], by id.
@@ -355,7 +355,7 @@ fn f() -> CommandSlot {
 }
 
 /// Three of the Basic menu's buildings, greyed in their slots in these games whatever the Deployment Center is doing:
-/// R the Supply Tower, and (M6-GR) A the Radar Station and F the Defense System, which it constructs once
+/// R the Supply Tower, and A the Radar Station and F the Defense System, which it constructs once
 /// their TechPrerequisites stand: these games have no Generator of player 1's ("Requires a Generator") and no Radar
 /// Station ("Requires a Radar Station").
 fn greyed_basic() -> [(CommandSlot, PanelButton, ButtonLook, &'static str); 3] {

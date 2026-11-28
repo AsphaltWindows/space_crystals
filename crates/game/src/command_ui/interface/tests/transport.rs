@@ -1,4 +1,4 @@
-//! (M6-ST1) The Subterranean Transport's panel as plain data, read from a game
+//! The Subterranean Transport's panel as plain data, read from a game
 //! (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "Panel: Q Move, X Stop, **R: Burrow /
 //! Surface**, **F: Unload All**"): what the gate says greys its F.
 

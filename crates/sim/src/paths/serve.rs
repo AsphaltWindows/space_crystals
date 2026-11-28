@@ -26,10 +26,10 @@ fn planned_goal_of_direct(aimed_at: &[(ObjectId, Vec2)], id: ObjectId, goal: Vec
         .map_or(goal, |i| aimed_at[i].1)
 }
 
-/// `core/entities.md > Structure Type > Exit Doorway` (design change 0080): where the path of unit `o` starts if it
+/// `core/entities.md > Structure Type > Exit Doorway`: where the path of unit `o` starts if it
 /// is still in the exit doorway of the building that released it (`Mover::exit`): the first of the doorway's ways
 /// out (`Doorway::ways_out`: straight out, then in front of each tile of the exit side) where its box is clear on
-/// the grid it plans on. (M3-D2) Out of a portal's energy doorway (design change 0145), the one way out: where its
+/// the grid it plans on. Out of a portal's energy doorway, the one way out: where its
 /// walk along its heading (`Mover::exit_heading`) comes clear of the footprint (`EnergyDoorway::outside`). `None`
 /// for any other unit, and for one with no way out that its owner knows of: its request then fails like any from a
 /// blocked tile, and the unit waits in the doorway (`movement::doorway::leave`, `movement::doorway::emerge`).
@@ -90,7 +90,7 @@ fn one_in(count: Tick, period: Tick) -> bool {
 /// **Object goals** (`MoveGoal::Object`): the path is planned to the point nearest the object's centre that the
 /// unit can stand on (`nav::reachable_point`: right at the wall of a structure or map resource, which blocks its
 /// own tiles), and `Mover::planned_target` notes where the object was. [`chase_check`] keeps the path up to date
-/// as the object moves. (M5-H1) An object is where it counts as being on `map` (`Object::map_pos`): a Glider past the
+/// as the object moves. An object is where it counts as being on `map` (`Object::map_pos`): a Glider past the
 /// map's edge at the nearest edge tile.
 #[expect(
     clippy::too_many_arguments,
@@ -218,7 +218,7 @@ pub(crate) fn serve(
                 // Without a grid of its class the request fails on any set (`PathFail::NoGrid`).
                 on.push(plan.map_or(0, |(index, _)| index));
             }
-            // (M6-GK) A HoverCraft's path ends at the nearest point at which its box lies on the map (`Map::clamp_box`),
+            // A HoverCraft's path ends at the nearest point at which its box lies on the map (`Map::clamp_box`),
             // as a ground unit's ends at the nearest point it can reach: its own move is held there
             // (`movement::step`; `systems/units.md > Air Collision > Map edge`: "HoverCraft stay inside the map"), so it
             // lands on that end and arrives. A Glider may fly past the edge.

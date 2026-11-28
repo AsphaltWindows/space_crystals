@@ -285,7 +285,7 @@ fn a_drop_given_docked_takes_off_along_the_runway_and_drops_after_the_run() {
     drop_all(&mut t, 2, 1500);
 }
 
-/// "**Orders given while it falls are held** [...] and carried out the moment it lands" (design change 0500).
+/// "**Orders given while it falls are held** [...] and carried out the moment it lands".
 #[test]
 fn an_order_given_to_a_falling_passenger_runs_once_it_lands() {
     let mut t = loaded(&map(None), 1);

@@ -75,7 +75,7 @@ fn current(t: &TestSim, id: ObjectId) -> Option<OrderKind> {
 /// 'about 2 s over 4 GU')". An Attack Ground 256 su east of the thrower: the projectile leaves from its centre at the
 /// end of Firing, flies 32 ticks, and its blast hits the Peacekeeper of player 2 standing there with its share less its
 /// FullArmor, all of it inside the circle. The store holds the projectile just as long; the order goes on past the
-/// blast, as an Attack Ground keeps firing (design change 0293), and the next grenade leaves a cycle after the first.
+/// blast, as an Attack Ground keeps firing, and the next grenade leaves a cycle after the first.
 #[test]
 fn a_shot_at_four_grid_units_lands_32_ticks_after_it_leaves() {
     let _grenadier = grenadier(GRENADE);
@@ -388,7 +388,7 @@ fn the_store_counts_only_while_a_projectile_flies() {
     assert_eq!(loaded.projectiles(), t.sim().projectiles());
 }
 
-/// (M5-K) A single-target projectile, the test dart (`combat::testing::DART`, the Rocketman's missile before design
+/// A single-target projectile, the test dart (`combat::testing::DART`, the Rocketman's missile before design
 /// change 0445 made it burst: Damage 20, 16 su a tick), at a Peacekeeper of player 2 standing 256 su east: it leaves
 /// from the shooter's centre at the end of Firing, flies 16 ticks, and lands where the Peacekeeper stood at the end of
 /// Aiming, a blast of radius 0 there, hitting the Peacekeeper with its Damage less its PointArmor.
@@ -410,7 +410,7 @@ fn a_missile_hits_the_unit_at_the_spot() {
     assert_eq!(hits_on(&t, TARGET), [(launched + 16, 20.0 - peacekeeper.armor.point)]);
 }
 
-/// (M5-K) `systems/combat.md > DoublyDisjointed`: "Targets can dodge by moving out of the locked location". The
+/// `systems/combat.md > DoublyDisjointed`: "Targets can dodge by moving out of the locked location". The
 /// Peacekeeper walks off as the dart leaves: it lands behind it, and hits nothing.
 #[test]
 fn a_target_that_walks_off_dodges_the_missile() {
@@ -431,7 +431,7 @@ fn a_target_that_walks_off_dodges_the_missile() {
     assert_eq!(hits_on(&t, TARGET), []);
 }
 
-/// (M5-K) "The effect applies to whatever units are at the target location when the projectile arrives", whoever owns
+/// "The effect applies to whatever units are at the target location when the projectile arrives", whoever owns
 /// them (the module docs' placeholder: TailDisjointed's rule): an Attack Ground on the spot of one of the shooter's own
 /// Peacekeepers hits the Peacekeeper, and never the shooter itself.
 #[test]

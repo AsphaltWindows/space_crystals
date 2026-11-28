@@ -1,4 +1,4 @@
-//! (M4-O) Area attacks in the fog (plan decision T52; `core/vision.md > Attacks from outside vision`): a projectile
+//! Area attacks in the fog (plan decision T52; `core/vision.md > Attacks from outside vision`): a projectile
 //! shows only over the player's Visible tiles, a revealed shooter's at the player's own objects too (design change
 //! 0293, answering Q0083 point 4: "No exceptions"); a blast only where the player sees its centre; and a victim hidden
 //! from the player, a Hideout under a blast, shows nothing: no HP bar, no death marker, no hit. No type of the game

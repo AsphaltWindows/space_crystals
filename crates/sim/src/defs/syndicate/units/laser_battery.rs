@@ -164,8 +164,8 @@ mod tests {
     use crate::defs::syndicate::tests::timings;
 
     /// A 64×44 TrackedVehicle, MaxHP 220, PointArmor 3, FullArmor 3, SightRange 7, Groupable ("true (assumed)"),
-    /// TunnelSpaceCost 3; SpeedTurnRadiusMovement at 4.5 su a frame on a 33 su track, spinning about 15.6° a frame
-    /// (Q0153); a 30° turret turning 6° a frame; a red laser that can't miss, at the ground, up to 8 grid units, aiming
+    /// TunnelSpaceCost 3; SpeedTurnRadiusMovement at 4.5 su a frame on a 33 su track, spinning about 15.6° a frame;
+    /// a 30° turret turning 6° a frame; a red laser that can't miss, at the ground, up to 8 grid units, aiming
     /// 8 frames, a normal surge's 4 × 10^(2/3) damage, about 18.6, every 16 frames once engaged (plan decision T97's
     /// split).
     #[test]

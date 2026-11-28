@@ -14,13 +14,13 @@ use crate::units::{Tick, TilePos};
 
 impl Vision {
     /// Checks the incremental state against a vision built from scratch out of `objects` (all of the sim's, in id
-    /// order) at the end of `tick`, from the same history (records, tiles that linger, reveals, (M6-GR) scans): the
+    /// order) at the end of `tick`, from the same history (records, tiles that linger, reveals, scans): the
     /// same sources, the
     /// same Visible tiles seen by as many of them, and the same tiles lingering until the same ticks, for every player;
     /// every Visible tile Explored; no tile lingering while a source sees it, and no delay or reveal that ends in the
     /// past or beyond its length (`Vision::fog_delay_ticks`, `Vision::reveal_ticks`); the same reveals, so none was due
     /// to end; and the memory a fresh build makes of the same records: none dropped or refreshed, none of an object the
-    /// player owns, and the same objects in sight; (M6-GR) no scan cast and left unstamped, and none that ends by
+    /// player owns, and the same objects in sight; no scan cast and left unstamped, and none that ends by
     /// `tick` (`super::scans`). The test harness runs it after every tick (`testing::invariants`, V1). The first
     /// difference, and where on the map (space units).
     pub(crate) fn check<'a>(

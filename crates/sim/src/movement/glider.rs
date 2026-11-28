@@ -1,4 +1,4 @@
-//! (M5-H1) GliderMovement — `systems/units.md > GliderMovement` (plan decision T81): "Unit must always maintain
+//! GliderMovement — `systems/units.md > GliderMovement` (plan decision T81): "Unit must always maintain
 //! movement to stay airborne. When idle, the unit circles at a low speed in tight loops. When given orders, the unit
 //! accelerates to max speed. Turn radius is governed by centripetal acceleration (r = v²/a), so higher speeds produce
 //! wider turns and lower speeds allow tighter circles."
@@ -15,7 +15,7 @@
 //!   Acceleration or Deceleration in a tick (`None`: at once, as for the other models). It wants MaxSpeed while it has
 //!   a goal ("When given orders, the unit accelerates to max speed") and IdleSpeed while it circles. One that hasn't
 //!   flown yet starts at IdleSpeed: **Placeholder (not in the design: a Glider that comes into the game in the air, as
-//!   a debug spawn does, is flying at IdleSpeed)**. (M5-N7) Out of a runway it appears flying at IdleSpeed too
+//!   a debug spawn does, is flying at IdleSpeed)**. Out of a runway it appears flying at IdleSpeed too
 //!   (`factions/cults/units/sparrow.md > Flight rules`: "Takeoff: it appears over the runway's B end facing C at
 //!   IdleSpeed and speeds up along the runway"; `production::Runway`).
 //! - **Its turn** in a tick is at most MaxCentripetalAcceleration / v radians at the speed v it flies in that tick
@@ -32,7 +32,7 @@
 //!   arrived (`MoveStatus::Arrived`) once within the idle circle's radius of a point, or within the goal's reach of an
 //!   object (its gap, edge to edge, as the other models measure it), and circles the goal's point from then on
 //!   (`systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception: "Final step is Locomotion
-//!   = Moving(idle circle over TargetLocation), Orientation = Turning(circle path)"). (M5-H2) That arrival is where a
+//!   = Moving(idle circle over TargetLocation), Orientation = Turning(circle path)"). That arrival is where a
 //!   Move "first reaches TargetLocation" and completes (design change 0404, `orders::run`): the next queued order
 //!   starts in the next tick's phase 5a, and with none the Glider circles the point, idle. An object that is gone ends
 //!   the goal as `TargetLost`. A point inside its turn at the speed it has, which it would circle without ever
@@ -48,7 +48,7 @@
 //!   speed"). The loop is the same size whatever the target. Only this check measures to the centre: its fire, and
 //!   every other range check, measure edge to edge (`systems/combat.md > Range Measurement`). A run begins as a turn
 //!   toward the goal, wherever the goal is ("1. Fly toward TargetObject").
-//! - (M5-N7) **A takeoff run** (`Mover::takeoff`): out of a runway, it flies straight on at MaxSpeed, speeding up from
+//! - **A takeoff run** (`Mover::takeoff`): out of a runway, it flies straight on at MaxSpeed, speeding up from
 //!   IdleSpeed, until its centre is past the runway's end, whatever its goal; then its goal, or its orbit past the
 //!   runway's end, takes it on (`production::Runway`).
 //! - **The map's edge**: nothing keeps it on the map (`systems/units.md > Air Collision`: "Gliders may unavoidably
@@ -90,7 +90,7 @@ enum Aim {
     Circle(Vec2),
     /// This point, at MaxSpeed; `slows`: unless it lies inside the Glider's turn (a goal it arrives at, not a run).
     At { at: Vec2, slows: bool },
-    /// Straight on, at MaxSpeed: past the goal of its strafing run, and (M5-N7) along its runway.
+    /// Straight on, at MaxSpeed: past the goal of its strafing run, and along its runway.
     Straight,
 }
 

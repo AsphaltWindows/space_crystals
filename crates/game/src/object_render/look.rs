@@ -1,4 +1,4 @@
-//! The look of a kind's placeholder, until the art direction (Q0001) settles it: each kind's is in its module
+//! The look of a kind's placeholder, until the art direction settles it: each kind's is in its module
 //! (`crate::kinds::ClientKind::look`), and `object_render` draws it, as the SelectionPanel does its portrait.
 
 use sc_sim::ObjectKind;
@@ -14,10 +14,10 @@ pub enum Look {
     /// A structure that attacks (plan decision T49: the Laser Turret, slice M4-S1): a structure's look, with a barrel
     /// that turns to face what it fires at (`super::turret`).
     Turret,
-    /// (M5-N7) A structure whose aircraft take off along it (`sc_sim::defs::ExitRule::Runway`: the Airstrip): a
+    /// A structure whose aircraft take off along it (`sc_sim::defs::ExitRule::Runway`: the Airstrip): a
     /// structure's look, with a runway down its length (`super::runway`).
     Runway,
-    /// (M6-GH2) A structure its aircraft land on (`sc_sim::defs::AirfieldDef`: the Airfield): a structure's look, with
+    /// A structure its aircraft land on (`sc_sim::defs::AirfieldDef`: the Airfield): a structure's look, with
     /// a pad on each of its landing slots (`super::pads`).
     Pads,
     /// A Space Crystals Patch's shards (`super::resources`).
@@ -29,17 +29,17 @@ pub enum Look {
 /// A unit's body (`super::units`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum UnitShape {
-    /// The body that turns with its unit's facing (`super::units::body_turns`), as (slice M5-V1) any whose
+    /// The body that turns with its unit's facing (`super::units::body_turns`), as any whose
     /// Silhouette turns does.
     Round,
     Square,
     /// A square with its corners cut off.
     Octagon,
-    /// (M5-N11) The Prayer-mobile's: a square hull on four wheels, with a megaphone at its front, a cone widening
+    /// The Prayer-mobile's: a square hull on four wheels, with a megaphone at its front, a cone widening
     /// forward (`factions/cults/units/prayer_mobile.md`: "a wheeled vehicle carrying a **megaphone**"; placeholder,
     /// Q0001).
     Megaphone,
-    /// (M5-N10) A tracked hull: the Square's rectangle, its length along its facing, with a dark tread down each of
+    /// A tracked hull: the Square's rectangle, its length along its facing, with a dark tread down each of
     /// its long sides (`super::units::treads`): the Hand of Heaven's, a TrackedVehicle.
     Tracked,
 }

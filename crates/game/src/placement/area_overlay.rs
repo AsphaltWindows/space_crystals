@@ -1,4 +1,4 @@
-//! What the area displays share (slice M5-J2): the Tunnel Area display's (`super::tunnel_areas`) and the Recruitment
+//! What the area displays share: the Tunnel Area display's (`super::tunnel_areas`) and the Recruitment
 //! Area display's (`super::recruitment_areas`), the second built as the first
 //! (`factions/cults/structures/recruitment_hall.md > Recruitment Area display`: "as the Tunnel Area display").
 //!

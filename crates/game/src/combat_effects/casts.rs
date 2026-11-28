@@ -1,10 +1,10 @@
-//! (M5-N11) The casts round a caster or ahead of it (`SimEvent::Cast` of an ability whose area is
+//! The casts round a caster or ahead of it (`SimEvent::Cast` of an ability whose area is
 //! `AbilityArea::AroundCaster` or `AbilityArea::Ahead`: a Prayer-mobile's Inspire and Suppress), shown where they were
 //! cast for `FeedbackTuning::cast_ticks`: Inspire's circle of 4 grid units round the vehicle ("every own infantry unit
 //! within **4 grid units** of the vehicle") as a gold ring that settles to its radius and fades, over a faint disc;
 //! Suppress's arc ("an arc of **90° total** in front of the vehicle's current facing, **5 grid units** long") as a red
 //! wedge that fades, its edges brighter. The units the cast took in carry its buff's mark meanwhile (`super::buffs`). A
-//! Shrine's cast at a point shows nothing of its own, as before, nor (M6-GR) a Radar Station's Scan, whose circle
+//! Shrine's cast at a point shows nothing of its own, as before, nor a Radar Station's Scan, whose circle
 //! the fog shows lifting. **Placeholder (not in the design: the casts' look;
 //! Q0001)**.
 //!

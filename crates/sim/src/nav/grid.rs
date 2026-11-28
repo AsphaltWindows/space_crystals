@@ -292,7 +292,7 @@ impl NavGrid {
         self.index(t).is_none_or(|i| self.solid[i as usize])
     }
 
-    /// (M5-F3) The terrain's part of [`NavGrid::is_solid`]: whether tile `t` is impassable for the class whatever
+    /// The terrain's part of [`NavGrid::is_solid`]: whether tile `t` is impassable for the class whatever
     /// stands on it, no footprint counted. Outside the map: yes.
     pub fn is_terrain_solid(&self, t: TilePos) -> bool {
         self.index(t).is_none_or(|i| self.terrain[i as usize])

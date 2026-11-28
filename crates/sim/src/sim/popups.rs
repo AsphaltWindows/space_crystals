@@ -31,7 +31,7 @@ use crate::shape::Shape;
 use crate::tunnel;
 
 /// The box of `o` if it is a unit that stands on the ground: what keeps a turret under it from rising (design change
-/// 0296 point 3; air units fly over it, as they block no placement: design change 0094). (M5-V1) The bounding box of
+/// 0296 point 3; air units fly over it, as they block no placement: design change 0094). The bounding box of
 /// its shape (`Shape::bound_half`), a turned Silhouette's for one that turns with its facing, as invariant I2 tests it.
 fn ground_box(o: &Object) -> Option<(Vec2, Vec2)> {
     let def = o.def();

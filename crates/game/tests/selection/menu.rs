@@ -1,4 +1,4 @@
-//! (Slice M5-S7) While the playtest menu is open, game input is blocked (design change 0414; the brief: "no
+//! While the playtest menu is open, game input is blocked (design change 0414; the brief: "no
 //! selection, no commands, no camera keys"): the menu holds the input (`space_crystals::input::Modal`). Clicks and
 //! boxes select nothing, the control group keys and Tab do nothing, a right-click and a command key give no order, and
 //! the arrow keys and the middle-button grab leave the camera where it is; the screen edge's pans, which only a

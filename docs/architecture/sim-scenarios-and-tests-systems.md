@@ -67,8 +67,8 @@ Read this when you write or find a sim test of movement, behaviours, the economy
 - **Economy tests** are `crates/sim/tests/economy_mining.rs` (lumps every 48 ticks and the first 48 ticks after
   placement, the cycles under the power penalty and across a change of ratio, the loads down to the residual, a plate
   gone from a patch with crystals left or from a depleted one, by a debug removal or in combat, after which a unit
-  walks through the opened tile, a patch mined out in the fog that another player assumes until it sees the tile
-  (design change 0042), and the links in any order) and `economy_resources.rs` (the banks and
+  walks through the opened tile, a patch mined out in the fog that another player assumes until it sees the tile,
+  and the links in any order) and `economy_resources.rs` (the banks and
   `SetResources`, power and the ticks a building counts in, Unit Control, a mining game replayed and saved).
 - **Construction tests** are `crates/sim/tests/construction/` (each building's frames at full power and the plate's
   680 ticks at 30/51 beside an unslowed Deployment Center, the refunds and their events, every refused command changing
@@ -88,7 +88,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   reference line on `testing::colonists::reference_field` (one Robo Portal training Drones without a break, every
   6th deploying) and the GDO's reference line measured the same way (what each delivered or mined over the 21 s
   centred on a time) against both columns of the table of `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`
-  (`main.rs`'s `TABLE`) within ±15% (design change 0108) and its targets 1 to 4, and the saturation curve of the row by
+  (`main.rs`'s `TABLE`) within ±15% and its targets 1 to 4, and the saturation curve of the row by
   number of Drones against `factions/colonists/units/drone.md > Patch Occupancy`. Since design change 0236 the table and
   the curve are this measurement (slice M3-K3's), rounded; a figure out of the tolerance or a failing target is a
   question to the Designer, not tuned. **The GDO** (slice M2-J1, `played.rs` and `gdo.rs`): GDO openings on
@@ -101,13 +101,13 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   lands, a wait for money up to one cycle longer, a bank under a trickle's by less than a lump per plate), while
   costs, build times, lumps and the power penalty are checked exactly. `--nocapture` prints each line's timeline.
   **The Syndicate** (slice M4-L, `syndicate.rs`): the economy check of `factions/syndicate/units/agent.md > Gathering >
-  Space Crystals` (design changes 0259 and 0294) on `testing::syndicate`'s layouts: one Agent's trip and the income
+  Space Crystals` on `testing::syndicate`'s layouts: one Agent's trip and the income
   of 2, 3 and 4 Agents (minutes 5 to 10 of a ten-minute game) at 3 to 6 GU within ±15% of the table, a test for each
   row (rows 0 to 2 are theoretical: the ignored `syndicate_table` measures them for the record); the ceiling, no two
   deliveries at a Tunnel less than 64 ticks apart, in every game; two stacked Tunnels at 3 GU doubling the field's
   intake; the opening at 3 GU from the Starting Conditions, its third Agent out within 0:34–0:46, both books
   balanced every tick; and the lowest one-base saturation. **The Cults** (slices M5-L, M5-S2a and M5-S3, `cults.rs`):
-  the economy check of `factions/cults/economy.md > Economy check` (design changes 0346 and 0385) on
+  the economy check of `factions/cults/economy.md > Economy check` on
   `testing::cults`'s layouts, played by a `Cults` line through the gate with the books balanced every tick: every
   target within ±15%, those out of it pinned (`OUT_OF_TOLERANCE`), and the seats of the reference field (8 patches in
   a row, mined from both long sides: about 32). Its two scenarios start from the one starting Storage and add
@@ -124,26 +124,26 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   `layout_rules`, `skirmish_default`) and the unit tests of
   `scenario/starting.rs` (the table, and a layout made for other Starting Conditions). `colonists_start.rs` (slice
   M3-C) has the Colonists' start on `dev_skirmish` in either slot, its Drones clear of the node and the portal, the
-  validation of every faction combination and of an incomplete layout, and Beacon Capacity (design change 0143):
+  validation of every faction combination and of an incomplete layout, and Beacon Capacity:
   seven Drones queued and the seventh waiting for room, group production past the capacity, a fall in capacity, and
-  the refined banks. `syndicate_start.rs` (slice M4-B) has the Syndicate's start in either slot (the objects, 100
+  the refined banks. `syndicate_start.rs` has the Syndicate's start in either slot (the objects, 100
   Space Crystals and 1 Supply, Tunnel Space 1/11, the camera on the Tunnel), the crystal hatch 1 grid unit from a
   patch (`tunnel::hatch_square`), the nine faction combinations, an incomplete layout, a layout Tunnel by the lake
-  or the edge refused (0242), and an expansion over full Tunnel Space removing nothing. `cults_start.rs` (slice M5-B)
+  or the edge refused, and an expansion over full Tunnel Space removing nothing. `cults_start.rs`
   has the Cults' start in either slot (the objects, 0 Space Crystals, the six Recruits of the Hall's lineage, Unit
   Control 6/20, the camera on the Hall), the Hall's seventh Recruit started at once and out of its bottom door at tick
   192, `dev_skirmish`'s layout as the design asks for it (the Hall's area on the map, Recruitable and uncontested; the
   Storage a 1-tile gap from the patches; the Recruits beside it, clear of the doors), the 16 faction combinations, an
   incomplete layout and one with a Recruit too many, a layout's Hall flush against the map's edge at 70% (slice M5-S4,
   0387), and a layout's units belonging to its first Hall. `pairings/`
-  (slice M5-R) starts every ordered pair of the four factions, 16, on every Skirmish Default map and plays it to a win
+  starts every ordered pair of the four factions, 16, on every Skirmish Default map and plays it to a win
   (*Adding a faction*, item 19); its ignored `soak_sweep` (slice M5-Mb, `pairings/soak.rs`) plays each with four
   seeds: the openings with the Cults' Armory destroyed with Recruits inside (the evacuation and its refunds checked),
   then a fight of debug-spawned extras (the Hand of Heaven crushing, a Sparrow off the map's edge, Suppress, Inspire,
   the Shrine's two abilities, Shroud, Target Lock), checking T65's invariants (each Cults player's usages and orphans
   against their units, held units only in buildings that exist, sites within their totals) and the addendum's and
   later ones (a Glider within its overshoot bound, a crushed unit gone with no Hit, a suppressed unit starting no
-  attack, a buff lasting its full time) after every tick: 192 games in about a minute. `playtest_map.rs` (slice M5-P3) has `maps/playtest.json`: generated from its
+  attack, a buff lasting its full time) after every tick: 192 games in about a minute. `playtest_map.rs` has `maps/playtest.json`: generated from its
   editable part and started in the 16 pairings; each slot's field the reference line of `testing::cults::fields`
   moved, and each of its Storage sites holding the starting Storage or free for a Recruit's Build; the Hall at 100%;
   the Deployment Center seeing and reaching every patch, the crystal hatch 3 grid units from the line, and the Drones
@@ -177,7 +177,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   target form, design change 0198: 4 Sabres and 6 Rifles, a press on a unit waiting, converting and converted, fast
   presses ending in their parity). The resolution's cases are unit-tested in `combat/damage.rs`, the regeneration
   in `shields.rs`, the conversion's pieces in `conversion/tests.rs`, a change waiting for the Cooldown's end and a
-  second press dropping it in `sim/modes/tests.rs` (0153, 0198). In the client: `tests/combat/` (the shield bar),
+  second press dropping it in `sim/modes/tests.rs`. In the client: `tests/combat/` (the shield bar),
   `tests/commands/convert.rs` (R: the type and the group switched at the press, a deferred unit's too, the drawn
   form, design change 0198), `tests/commands/riot_shield/` (`groups.rs`: the groups at the press; `target.rs`: 0198's
   and 0202's Verifications through the panel and the mouse) and the InfoPanel's Shields line in `hud/info_panel`.
@@ -198,36 +198,36 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   row; an idle Drone parked in the strip, an enemy's and the gatherer's own; a Drone ordered out of a mining Drone,
   and solid once apart; a Drone stopped inside another, not pushed apart).
 - **Warp In tests** are `crates/sim/tests/warp_in/` (slice M3-E: each building's WarpInTime and the Train it takes
-  from the next tick; the interpolated maxima; damage carried through, taken before or during it (0110); the
-  derived footprint, its corners, flips, turns and exit sides (0121); the Robo Portal's ring, blocked by a unit of
-  either player, a patch or a structure (0118); every tile Visible, an unseen unit leaking nothing (0119); the
-  footprint solid from the first frame and the Beacon's 2 × 2 after a cancel (0109); no drop-off at an Egress Node
-  warping in (0116); the cancels' refunds, 75 % rounded down (56, 112, and 187 for the Robo Portal, 250 since
-  design change 0167), and HP (0111); Beacon Capacity kept (0112); defeat and destruction, with no
-  refund for either portal (0113, 0115); the gate against `Sim::warp_in_check` in every orientation, a save, a
+  from the next tick; the interpolated maxima; damage carried through, taken before or during it; the
+  derived footprint, its corners, flips, turns and exit sides; the Robo Portal's ring, blocked by a unit of
+  either player, a patch or a structure; every tile Visible, an unseen unit leaking nothing; the
+  footprint solid from the first frame and the Beacon's 2 × 2 after a cancel; no drop-off at an Egress Node
+  warping in; the cancels' refunds, 75 % rounded down (56, 112, and 187 for the Robo Portal, 250 since
+  design change 0167), and HP; Beacon Capacity kept; defeat and destruction, with no
+  refund for either portal; the gate against `Sim::warp_in_check` in every orientation, a save, a
   replay, and a fuzz of the gate; in modules by topic: `timings`, `interpolation`, `footprints`, `under_warp_in`,
   `cancel`, `gate`, `saves`). The arithmetic and the footprint are unit-tested in `transform/tests.rs`. In the
   client: `tests/client/visuals/` (a visual rebuilt and tinted), `tests/selection/panels.rs` (a selected Beacon
   through its Warp In), and the InfoPanel's line in `hud/info_panel` and `activity.rs`.
-- **Tunnel Network tests** (slice M4-C) are `crates/sim/tests/tunnel_network/` (`enter.rs`: the walk into the entry
+- **Tunnel Network tests** are `crates/sim/tests/tunnel_network/` (`enter.rs`: the walk into the entry
   path, what leaving the map ends, cleared orders, the gate and the tiers with a vehicle, a Tunnel gone or
   unsuitable, the Failure rule, the transit delay of design change 0245 and the regeneration of 0249; `eject.rs`:
-  the paths in all 8 orientations (0248), 10 Guards streaming out and a blocked exit spot (0250), the unit inside
-  longest, the reservation and a destroyed Tunnel's queue (0251), the gate; `production.rs`: the Hideout's Agent
+  the paths in all 8 orientations, 10 Guards streaming out and a blocked exit spot, the unit inside
+  longest, the reservation and a destroyed Tunnel's queue, the gate; `production.rs`: the Hideout's Agent
   into the network, the rallies of 0252 and the shared queue of 0253, a Hideout without a parent; `crowds.rs`: 20
-  Guards filing in (0246), entries and exits side by side at two Tunnels, 40 Guards in and out; `saves.rs`: saves at
+  Guards filing in, entries and exits side by side at two Tunnels, 40 Guards in and out; `saves.rs`: saves at
   every stage and a replay, the store hashed and saved only while it holds a unit), each tick under the held
   store's invariants (`check_held`). `network.rs`'s unit tests have the geometry in every orientation, the delay and
   the regeneration; `sim/network/tests.rs` an air unit refused at every tier (a test def), a unit's id, HP and load
   through `take_off_map` and `put_on_map`, and a defeated player's network. In the client:
   `tests/commands/tunnel_network.rs` (a right-click on an own Tunnel is Enter; units that go in leave the selection
   and stay in their control groups, whose recall selects those on the map).
-- **Holding tests** (slice M5-F1) are `crates/sim/tests/holding/` (`entering.rs`: ten Recruits filing in, timed, from
+- **Holding tests** are `crates/sim/tests/holding/` (`entering.rs`: ten Recruits filing in, timed, from
   a block and from every side, the eleventh's Enter failing for want of room, the QA run's ejected ten going round
   to side B and back in, the gate, the right-click, an Enter whose Armory goes, a Recruit walled in against side B
-  that gets in only once it can reach the doorway (slice M5-F3), a site its Recruits build that no Enter gets into
+  that gets in only once it can reach the doorway, a site its Recruits build that no Enter gets into
   and a right-click on assists; `eject.rs`: Eject All streaming the pool out of side C one at a time, a Recruit that
-  goes in during the stream, the gate; `evacuation.rs` (slice M5-F3): design change 0349's Verification, ten
+  goes in during the stream, the gate; `evacuation.rs`: design change 0349's Verification, ten
   inside the footprint in the tick, then apart and idle, the same whatever stands round it (a Storage, an enemy, a
   unit in the doorway), a tile no Recruit can stand on passed over, the evacuees of a defeated player; `loads.rs`: a
   load kept inside and out by real gathering, and through an evacuation; `saves.rs`: saves at every stage and a
@@ -237,7 +237,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   the Eject All mark hashed and saved only while set; `defs/tests/holds.rs` every exit opposite its entrance (0347
   point 1). The ignored `holding_perf.rs` times eight Armories
   cycling, then evacuated (*Object model > Buildings that hold units*).
-- **Garrison tests** (slice M5-N2) are `crates/sim/tests/garrison/` (`entering.rs`: the four kinds going in through
+- **Garrison tests** are `crates/sim/tests/garrison/` (`entering.rs`: the four kinds going in through
   the door on B, the fifth finding it full and idling, Unit Control unchanged inside, the right-click, a site that
   can't be entered and a right-click on it that assists, a damaged Garrison entered, not repaired; `eject.rs`:
   design change 0335's "Eject All releases all four together from side B", through each other, apart once clear,
@@ -245,26 +245,26 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   Units that fire from inside a building*), each tick checking `testing::dangling_references`; `defs/tests/holds.rs`
   checks the one door and the occupants' fire of every def (`holds_are_consistent`). The ignored `garrisons_perf.rs`
   times ten full Garrisons firing (*Combat > Units that fire from inside a building*).
-- **Shroud tests** (slice M5-N4b) are `crates/sim/tests/shroud/` (`absorption.rs`: a Militant shot once from outside
+- **Shroud tests** are `crates/sim/tests/shroud/` (`absorption.rs`: a Militant shot once from outside
   taking the area minimum 8 ticks later, fire from under the same cloud in full, a grenade judged by where it was
   thrown from, a release without direction, a lowered turret protected and taking its share; `clouds.rs`: two
   Disciples 5 grid units apart sharing a buffer and a third 8 away not, a channel between two clouds releasing both,
   a Stop releasing a joined pair's buffer over both circles (since slice M6-CM as the stopped one's lingering circle
   vanishes); `channel.rs`: damage not ending a channel and a new order ending it, the circle lingering where it was
   as its Disciple walks off, a full pool running dry 711 ticks on and the 10 energy to start again, a queued Shroud
-  ending at once below 10; (M6-CM) `linger.rs`: 0448's Verification step 8, a circle lingering 24 ticks after a Stop
+  ending at once below 10; `linger.rs`: 0448's Verification step 8, a circle lingering 24 ticks after a Stop
   and after its Disciple's death, absorbing a shot meanwhile and releasing it as it vanishes; `state.rs`: clouds
   splitting and merging phase by phase in a replay that reproduces its hash, the clouds saved and loaded and left out
   while there are none), each tick checking the invariants, C1 among them. The
   golden `cults_shroud` is a battle under the clouds, and the ignored `shroud_perf.rs` times eight Disciples over
   sixty units under fire (*Combat > Shroud*).
-- **Armory tests** (slice M5-F2) are `crates/sim/tests/armory/` (`training.rs`: Q pays 20 and a Militant comes out
+- **Armory tests** are `crates/sim/tests/armory/` (`training.rs`: Q pays 20 and a Militant comes out
   of side C 32 ticks later toward the rally point, first in first trained, X's refund, the gate, Q to three Armories;
   `release.rs`: design change 0337's Verification, X taking a Release back, a Release queued like any order;
   `eject.rs`: Eject All leaving the reserved units inside, the order units are ready in; `capacity.rs`: 0347's
   Verification, the load a trained unit drops and a released one keeps; `destruction.rs`: an Armory destroyed
   mid-training, and one holding a trained Militant waiting for its doorway, which comes out a Militant, unrefunded,
-  with the rest refunded (slice M5-F3); `control.rs`: the Unit Control unchanged through training, and a Militant
+  with the rest refunded; `control.rs`: the Unit Control unchanged through training, and a Militant
   trained of a destroyed
   Hall's Recruit an orphan; `saves.rs`: saves at every stage and a replay), each tick under the invariants, R1 among
   them, and checking `testing::dangling_references`.
@@ -272,14 +272,14 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   orphan's point (test defs); `production/tests.rs` the queue's entries. In the client:
   `tests/commands/armory.rs` (0337's and 0348's verifications, Q, X, Eject All and the right-click rally),
   `command_ui/interface/tests/cults.rs` (the panel as data) and `hud/info_panel/activity/tests/armory.rs`. The
-  Altar's (slice M5-N1b): `tests/commands/altar.rs` (units right-clicked in, W,Q,Q's order with the InfoPanel's
+  Altar's: `tests/commands/altar.rs` (units right-clicked in, W,Q,Q's order with the InfoPanel's
   queue, R,R's Release alone, X's refund, Eject All) and `command_ui/interface/tests/altar.rs` (the three stages as
-  data, their counts from a game, one Altar Tabbed to). The Cathedral's (slice M5-N4a): `tests/commands/cathedral.rs`
+  data, their counts from a game, one Altar Tabbed to). The Cathedral's: `tests/commands/cathedral.rs`
   (Recruits right-clicked in, Q,Q's Disciple out with its energy, its panel and InfoPanel, its right-click on an enemy
   a move), `command_ui/interface/tests/cathedral.rs` (the Cathedral's and the Disciple's panels as data, an Attack
   sending the Disciple to its target), `tests/combat/` (the energy bar) and `hud/info_panel/tests.rs` (the energy
   line). The
-  Temple's (slice M5-N3): `tests/commands/temple.rs` (Recruits right-clicked in, Q's research "In progress" then
+  Temple's: `tests/commands/temple.rs` (Recruits right-clicked in, Q's research "In progress" then
   Level 2 greyed "Requires a Cathedral", an Enhanced Constitution Militant's MaxHP 60 to 80 at once, A/S/D/F's one
   Recruit out of C, Eject All, X's refund), `command_ui/interface/tests/temple.rs` (the grid, the keys following the
   gate, the counts, the group) and `command_ui/resolution/tests/temple.rs` (the Enter, no right-click of its own).

@@ -1,4 +1,4 @@
-//! A Colonists start in the client (slice M3-C), headless, one tick per update: `--factions` picks each slot's
+//! A Colonists start in the client, headless, one tick per update: `--factions` picks each slot's
 //! faction (plan decision T24); the camera starts on the Colonists' Robo Portal (`core/camera.md > Starting
 //! Position`); the resource bar shows the faction's DisplayHud, and the debug player switch (F2) the other player's
 //! (`factions/colonists/overview.md > DisplayHud`, plan decision T23); a Train refused for the army cap names Beacon
@@ -147,7 +147,7 @@ fn a_colonists_game_starts_on_the_robo_portal_with_their_bar() {
 /// `dev_skirmish` with their Starting Conditions' objects (`factions/cults/economy.md > Starting Conditions`); the
 /// camera starts on their Recruitment Hall, on tiles (8, 8) to (11, 11) (`core/camera.md > Starting Position`: "Cults:
 /// starting Recruitment Hall"); and the bar reads their figures (`factions/cults/overview.md > DisplayHud`), 7/20 from
-/// the first tick, the Hall's seventh Recruit then in production (design change 0342). F2 shows the GDO's, and back. In
+/// the first tick, the Hall's seventh Recruit then in production. F2 shows the GDO's, and back. In
 /// slot 2, the camera starts on the image of that Hall.
 #[test]
 fn a_cults_game_starts_on_the_recruitment_hall_with_their_bar() {

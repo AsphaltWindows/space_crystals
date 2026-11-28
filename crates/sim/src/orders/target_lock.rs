@@ -1,4 +1,4 @@
-//! (M5-K) The Target Lock order's behaviour (`OrderKind::TargetLock`), `factions/gdo/units/rocketman.md > Target Lock
+//! The Target Lock order's behaviour (`OrderKind::TargetLock`), `factions/gdo/units/rocketman.md > Target Lock
 //! (targeted ability)`. The lock is phase 5e's (`crate::combat::target_lock`: its locking, its breaks and its homing
 //! missiles); the order holds the unit while it lasts.
 //!

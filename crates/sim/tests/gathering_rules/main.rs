@@ -5,19 +5,19 @@
 //! `systems/mechanics/gathering.md > Drop Off order`, `systems/mechanics/gathering.md > When a Gather ends`,
 //! `factions/colonists/units/drone.md > Assigned Drop-off`): one test per Verification point of design changes 0123,
 //! 0127 to 0135, 0137, 0138, 0140, 0141 and 0170 that `gathering/` doesn't already cover, one test binary:
-//! - `ends`: when a Gather ends (0123), a Deploy queued behind a Drop Off (0127), a patch that runs out under a
-//!   Drone on its way (0134);
-//! - `loads`: Gather while carrying (0128), other orders keep the load (0129), the Drop Off of a mixed group (0140),
-//!   the last load of a patch (0138);
-//! - `waiting`: waiting at a crowded patch and re-checking, returning to the last mined patch (0132), which waiting
-//!   Drone mines next (0133);
-//! - `reach`: a patch walled off by units or by terrain (0141);
-//! - `knowledge`: only known patches count, never a plated one (0131), and a plate placed on a patch being mined
-//!   (0137);
-//! - `drop_offs`: a group's node destroyed, then every node, then a node warped in (0135); a node removed, and one
-//!   destroyed in combat, while Drones are on their way back to it (0170);
-//! - `remembered` (slice M3-R): a Gather on a patch out of sight, by what the player knows of it (0139), and the
-//!   map's patches, known from the start (0159).
+//! - `ends`: when a Gather ends, a Deploy queued behind a Drop Off, a patch that runs out under a
+//!   Drone on its way;
+//! - `loads`: Gather while carrying, other orders keep the load, the Drop Off of a mixed group,
+//!   the last load of a patch;
+//! - `waiting`: waiting at a crowded patch and re-checking, returning to the last mined patch, which waiting
+//!   Drone mines next;
+//! - `reach`: a patch walled off by units or by terrain;
+//! - `knowledge`: only known patches count, never a plated one, and a plate placed on a patch being mined
+//!   ;
+//! - `drop_offs`: a group's node destroyed, then every node, then a node warped in; a node removed, and one
+//!   destroyed in combat, while Drones are on their way back to it;
+//! - `remembered`: a Gather on a patch out of sight, by what the player knows of it, and the
+//!   map's patches, known from the start.
 //!
 //! `gathering/` has the others: 0130 (`trip.rs`, `interrupted_mining_collects_nothing_and_frees_the_patch_at_once`)
 //! and 0134's last patch (`depletion.rs`, `with_no_patch_left_a_drone_delivers_its_load_and_idles`). Every test
@@ -47,7 +47,7 @@ const PATCH: ObjectKind = ObjectKind::CrystalPatch;
 const LOAD: u32 = 8;
 const MINING: Tick = 32;
 /// `factions/colonists/units/drone.md > Patch Occupancy > Waiting and re-checking`: the interval of a waiting Drone's
-/// re-check (design change 0132).
+/// re-check.
 const RECHECK: Tick = 16;
 /// A player's starting bank in these scenarios.
 const BANK: u32 = 100;

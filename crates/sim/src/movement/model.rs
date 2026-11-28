@@ -1,5 +1,5 @@
 //! The movement models with momentum, which carry a unit's velocity from tick to tick (`Mover::momentum`): DragMovement
-//! (`super::drag`, slice M3-G), (M5-V2) FixedTurnRadiusMovement (`super::wheeled`) and (M5-V3) SpeedTurnRadiusMovement
+//! (`super::drag`, slice M3-G), FixedTurnRadiusMovement (`super::wheeled`) and SpeedTurnRadiusMovement
 //! (`super::tracked`). Each replaces only the "desired
 //! direction → facing and velocity" part of a unit's tick (`docs/movement.md > 6.3`, `> 6.7`): the shared rules give
 //! it the step a unit without momentum would take (`super::follow`), and the model drives towards it. A unit of
@@ -25,7 +25,7 @@ pub(super) enum Model {
 impl Model {
     /// The model of a unit with these movement numbers and this mover, `None` for one that stops within the tick.
     /// `terms` are what only DragMovement asks: whether the tile under its centre is Rugged terrain
-    /// (`systems/units.md > HoverVehicle > RuggedTerrain`), and (M6-GH1) whether its base brakes by drag alone.
+    /// (`systems/units.md > HoverVehicle > RuggedTerrain`), and whether its base brakes by drag alone.
     pub(super) fn of(movement: &MovementAttrs, mover: &Mover, terms: Terms) -> Option<Self> {
         Drag::with(movement, mover.speed_factor, terms)
             .map(Model::Drag)

@@ -65,8 +65,8 @@ pub enum MoveStatus {
     Idle,
     /// On the way, or waiting for its path.
     Moving,
-    /// Reached the goal, or the reachable point nearest to it (design change 0025), or stopped within
-    /// `Movement::occupied_arrival_gu` of it behind units that won't move (design changes 0026, 0032, 0033 and 0169).
+    /// Reached the goal, or the reachable point nearest to it, or stopped within
+    /// `Movement::occupied_arrival_gu` of it behind units that won't move.
     Arrived,
     /// Gave up: no path, or stuck with no repath left (`systems/controls/command_behaviors.md > MovingToLocation >
     /// Failure`; the numbers are design change 0024). Two units head-on in a passage too narrow to pass both end here
@@ -84,7 +84,7 @@ pub enum Locomotion {
     /// Moving backwards along the path (bases with CanReverse only; none in M1).
     Reversing,
     /// Slowing down to a stop. With infinite deceleration (every M1 unit) it never lasts beyond the tick. A
-    /// DragMovement unit without a goal is Stopping while it brakes off its [`Mover::momentum`] (slice M3-G).
+    /// DragMovement unit without a goal is Stopping while it brakes off its [`Mover::momentum`].
     Stopping,
     /// Not moving.
     #[default]
@@ -141,7 +141,7 @@ pub struct Mover {
     /// them.
     pub locomotion: Locomotion,
     pub orientation: Orientation,
-    /// This tick's displacement, space units per tick; zero when the unit stood still or arrived. (M5-H1) Its own move's:
+    /// This tick's displacement, space units per tick; zero when the unit stood still or arrived. Its own move's:
     /// not the soft separation of air units that follows it (`movement::air`).
     pub velocity: Vec2,
     /// MaxSpeed is multiplied by this. The unit's modes set it when they change: 0.5 from the moment its Riot Shield
@@ -180,7 +180,7 @@ pub struct Mover {
     pub avoid_side: Side,
     /// `avoid_side` doesn't switch before this tick.
     pub avoid_until: Tick,
-    /// Friendly yielding (design change 0022): the sidestep the unit is taking for a blocked unit of its owner.
+    /// Friendly yielding: the sidestep the unit is taking for a blocked unit of its owner.
     /// Only a unit without a goal and without an order has one; an order ends it.
     pub sidestep: Option<Sidestep>,
     /// The producing structure whose exit doorway the unit is still in: it was released there and its box still
@@ -192,20 +192,20 @@ pub struct Mover {
     pub exit: Option<ObjectId>,
     /// The velocity a unit with momentum carries into its next tick, space units per tick (slice M3-G:
     /// `systems/units.md > DragMovement`, `movement::drag`): its latest displacement, with whatever an obstacle
-    /// blocked of it dropped (design change 0035). Always zero for the models that stop within the tick. Unlike
+    /// blocked of it dropped. Always zero for the models that stop within the tick. Unlike
     /// `velocity` it outlives the goal: [`Mover::stop`] and [`Mover::finish`] leave it, and the movement step
     /// brakes the unit to a stop from it (`Locomotion::Stopping`). Left out of files while zero, so that states
     /// saved before it existed still load, and of the hash while zero (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_zero")]
     pub momentum: Vec2,
-    /// (M3-D2) The heading of a unit in a portal's energy doorway (design change 0145, `production::EnergyDoorway`):
+    /// The heading of a unit in a portal's energy doorway (design change 0145, `production::EnergyDoorway`):
     /// the unit vector it moves out along, straight from the portal's centre, chosen when it was released. Set with
     /// `exit` by that release alone and cleared with it; `None` in a side doorway (the Barracks'). Left out of files
     /// and of the hash while `None` (`mover/hash.rs`), so that states without such a unit, the goldens among them,
     /// are as they were.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exit_heading: Option<Vec2>,
-    /// (M3-G2) The end of a detour round a row of standing units (`movement::round`, [`Mover::go_round`]): the
+    /// The end of a detour round a row of standing units (`movement::round`, [`Mover::go_round`]): the
     /// index into `path` just after its last waypoint, 0 without one. The waypoints before it lead round units,
     /// which are in no grid, so the staggered check doesn't skip them for a later waypoint the tiles let it see
     /// (`paths::checks`). Cleared when the unit is past them, and with every new path. Left out of files and of
@@ -228,23 +228,23 @@ pub struct Mover {
     /// path ends it ([`Mover::follow`], a detour of [`Mover::go_round`]), and so does a new leg or a stop. Left out of files and of the hash while `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub step_aside: Option<StepAside>,
-    /// (M5-H1) The point a Glider circles while it has no goal (`movement::glider`; `systems/units.md >
+    /// The point a Glider circles while it has no goal (`movement::glider`; `systems/units.md >
     /// GliderMovement`: "When idle, the unit circles at a low speed in tight loops"): its goal's point once it arrived
     /// (`systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception: "Final step is Locomotion
-    /// = Moving(idle circle over TargetLocation)"; (M5-H2) a Move completes there, and with nothing queued the Glider
+    /// = Moving(idle circle over TargetLocation)"; a Move completes there, and with nothing queued the Glider
     /// "keeps circling there, as when idle", design change 0404), else the point of the map nearest to where it was
     /// when its goal ended or it was stopped (`factions/cults/units/sparrow.md > Flight rules`: "Stop: it circles where
-    /// it is"), which the movement step notes in its next turn; (M5-N7) out of a runway whose building has no rally
+    /// it is"), which the movement step notes in its next turn; out of a runway whose building has no rally
     /// point, the point past the runway's end that it circles ("**No rally point**: it circles 2 grid units past the
     /// runway's C end", `production::Runway::circle_point`). A new leg and a stop clear it. Always `None` for the other
     /// models. Left out of files and of the hash while `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub orbit: Option<Vec2>,
-    /// (M5-H1) A Glider's strafing run at its goal ([`Strafe`], [`Mover::strafe`]). A new leg and a stop end it. Left
+    /// A Glider's strafing run at its goal ([`Strafe`], [`Mover::strafe`]). A new leg and a stop end it. Left
     /// out of files and of the hash while `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub strafe: Option<Strafe>,
-    /// (M5-N7) A Glider's takeoff run along the runway it appeared on ([`Takeoff`]; `Sim::step_holding`): it flies
+    /// A Glider's takeoff run along the runway it appeared on ([`Takeoff`]; `Sim::step_holding`): it flies
     /// straight along it until its centre is past the runway's end, whatever its goal (`movement::glider`), and the
     /// movement step clears it there. Neither a new leg nor a stop ends it. Left out of files and of the hash while
     /// `None` (`mover/hash.rs`).
@@ -256,14 +256,14 @@ pub struct Mover {
     /// stop ends it. Left out of files and of the hash while `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub touchdown: Option<Touchdown>,
-    /// (M5-V2) `systems/controls/command_behaviors.md > ReversingToLocation`: "Identical to MovingToLocation except the
+    /// `systems/controls/command_behaviors.md > ReversingToLocation`: "Identical to MovingToLocation except the
     /// plan uses Reversing locomotion instead of Moving": this leg is driven backwards, on the Reverse order
     /// (`orders::OrderKind::Reverse`; `movement::wheeled`). A property of one leg, as `presses_on` is: the behaviour
     /// sets it after [`Mover::go_to`] ([`Mover::reverse`]); a new leg and a stop end it. Only a unit that takes the
     /// order has it (`defs::UnitDef::can_reverse`). Left out of files and of the hash while unset (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub reverses: bool,
-    /// (M6-SD) An aircraft's rise out of a Tier 3 Tunnel's air exit door (`crate::network`; design change 0431: "it
+    /// An aircraft's rise out of a Tier 3 Tunnel's air exit door (`crate::network`; design change 0431: "it
     /// **rises** out of the exit door over **16 frames (1 s)**", `UnitDef::air_door_ticks`): the ticks of it done. It
     /// holds still meanwhile, keeping its goal ([`Mover::rises`], `movement::step`), an air unit on the map that may be
     /// hit and may fire, and the movement step clears it in its last tick, in which the unit moves. Neither a new leg
@@ -277,13 +277,13 @@ pub struct Mover {
     /// ([`Mover::launching`]). Left out of files and of the hash while `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unfold: Option<Progress>,
-    /// (M6-GL) A Glider's landing approach ([`Approach`], [`Mover::approach_to`]): it flies at its goal's point to stop
+    /// A Glider's landing approach ([`Approach`], [`Mover::approach_to`]): it flies at its goal's point to stop
     /// over it (`movement::approach`), then holds still there, in the air, its leg over, until its landing begins
     /// (`Sim::step_landings`). A new leg and a stop end it. Always `None` for the other models. Left out of files and
     /// of the hash while `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approach: Option<Approach>,
-    /// (M5-N10) A point its behaviour asks the unit to turn toward in place in this tick, standing: the
+    /// A point its behaviour asks the unit to turn toward in place in this tick, standing: the
     /// OrientationChannel's Turning, "rotating toward a target position" (`systems/controls/action_channels.md >
     /// OrientationChannel`). The hull aim of a unit whose turret's arc is narrower than its targets need
     /// (`combat::turret::aims_by_hull`, the Hand of Heaven: "the vehicle must **stop and turn its hull** to face
@@ -393,17 +393,17 @@ impl Mover {
         self.presses_on = true;
     }
 
-    /// (M5-V2) The leg that just began ([`Mover::go_to`]) is driven backwards ([`Mover::reverses`]).
+    /// The leg that just began ([`Mover::go_to`]) is driven backwards ([`Mover::reverses`]).
     pub fn reverse(&mut self) {
         self.reverses = true;
     }
 
     /// No goal: the unit stops where it is (instantly, with infinite deceleration) and stands still. `status`
     /// becomes `Idle`. A sidestep ends too: every order stops or sends the unit, and a unit with an order doesn't
-    /// yield (design change 0023). A unit with [`Mover::momentum`] keeps it: from its next turn in phase 5d it
-    /// brakes to a stop (`movement::drag`), and only then is at rest. (M5-H1) A Glider, which can't stop, circles
+    /// yield. A unit with [`Mover::momentum`] keeps it: from its next turn in phase 5d it
+    /// brakes to a stop (`movement::drag`), and only then is at rest. A Glider, which can't stop, circles
     /// where it is from its next turn on (`movement::glider`): its [`Mover::orbit`] and its strafing run end, and
-    /// (M6-GL) its landing approach ([`Mover::approach`]). (M5-V2) A leg driven backwards ([`Mover::reverses`]) ends
+    /// its landing approach ([`Mover::approach`]). A leg driven backwards ([`Mover::reverses`]) ends
     /// with it.
     pub fn stop(&mut self) {
         self.sidestep = None;
@@ -453,10 +453,10 @@ impl Mover {
         }
     }
 
-    /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding` (design change 0023): whether the
+    /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: whether the
     /// unit can move at all in its current mode, at `max_speed` space units per tick. Modes that only slow it
     /// (a raised Riot Shield, `speed_factor` 0.5) leave it able to, and it sidesteps at that speed. **The hook for
-    /// units that can't move**: (M6-GA) a deployed Artillery Rig answers `false` here, its type's top speed 0 (plan
+    /// units that can't move**: a deployed Artillery Rig answers `false` here, its type's top speed 0 (plan
     /// decision T87, `crate::vehicle_deploy::immobile`), and then it never yields; a deploying one has an order, so it
     /// never yields either (`crate::vehicle_deploy`).
     pub fn can_move(&self, max_speed: f32) -> bool {

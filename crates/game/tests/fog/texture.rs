@@ -1,4 +1,4 @@
-//! (Slice M5-Z3) The fog layer's texture across a change of its size. Bevy 0.20 keeps the GPU texture a 2D material
+//! The fog layer's texture across a change of its size. Bevy 0.20 keeps the GPU texture a 2D material
 //! was prepared with, so an image resized under its handle stays on screen at its old size and contents
 //! (`ARCHITECTURE.md > Bevy 0.20: verify, don't recall`): a new size is a new texture, which the material is pointed
 //! at. Its size changes from the 1 × 1 stand-in in the first frame the fog applies after frames it didn't (an editor

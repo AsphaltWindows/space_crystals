@@ -169,7 +169,7 @@ fn factions_set_each_slots_faction() {
     }
 }
 
-/// Slice M4-B: "`--factions syndicate,gdo` starts the Syndicate's layout". The default scenario, `dev_skirmish`, now
+/// "`--factions syndicate,gdo` starts the Syndicate's layout". The default scenario, `dev_skirmish`, now
 /// has one in each slot (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): player 1 starts with its
 /// Tunnel, Hideout and Agent, and the Syndicate's banks, in either slot.
 #[test]

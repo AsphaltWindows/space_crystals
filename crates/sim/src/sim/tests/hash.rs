@@ -8,7 +8,7 @@ use crate::combat::{TargetLock, TurretState};
 type Mutation = (&'static str, fn(&mut Sim));
 
 /// Gives unit `id` a current order, a queued one, a path, an attack being aimed, a turret turned and locked (any unit
-/// may hold one here), (M5-K) a Target Lock under way (the same) and a Riot Shield on its way up, so every field of its
+/// may hold one here), a Target Lock under way (the same) and a Riot Shield on its way up, so every field of its
 /// orders, mover, attack and shield has a value.
 fn make_busy(sim: &mut Sim, id: u32) {
     let order = Order {
@@ -152,7 +152,7 @@ fn state_hash_covers_every_field() {
         ("move target", |s| {
             orders(s, 3).queue[0].kind = OrderKind::Move(Target::Object(ObjectId(1)));
         }),
-        // (M5-K) A Target Lock order, and its target.
+        // A Target Lock order, and its target.
         ("target lock order", |s| {
             orders(s, 3).queue[0].kind = OrderKind::TargetLock(ObjectId(2));
         }),
@@ -200,7 +200,7 @@ fn state_hash_covers_every_field() {
         ("sidestep", |s| {
             mover(s, 3).sidestep = Some(crate::mover::Sidestep::new(Vec2::X, 24.0, 4.0, 0, None));
         }),
-        // (M5-H1) A Glider's flight (`mover::flight`).
+        // A Glider's flight (`mover::flight`).
         ("orbit", |s| mover(s, 3).orbit = Some(Vec2::new(64.0, 64.0))),
         ("strafe", |s| mover(s, 3).strafe(192.0)),
         ("strafe pass", |s| {
@@ -247,7 +247,7 @@ fn state_hash_covers_every_field() {
                 target: Some(ObjectId(2)),
             });
         }),
-        // (M5-U1) A unit's turret (`combat::turret`), each of its fields.
+        // A unit's turret (`combat::turret`), each of its fields.
         ("turret none", |s| attack(s, 3).turret = None),
         ("turret facing", |s| attack(s, 3).turret.as_mut().unwrap().facing = -0.5),
         ("turret locked", |s| {
@@ -256,7 +256,7 @@ fn state_hash_covers_every_field() {
         ("turret locked none", |s| {
             attack(s, 3).turret.as_mut().unwrap().locked = None
         }),
-        // (M5-K) A Target Lock (`combat::target_lock`), each of its fields.
+        // A Target Lock (`combat::target_lock`), each of its fields.
         ("target lock none", |s| attack(s, 3).target_lock = None),
         ("target lock target", |s| {
             attack(s, 3).target_lock.as_mut().unwrap().target = ObjectId(1)
@@ -316,12 +316,12 @@ fn state_hash_covers_every_field() {
             obj(s, 3).tunnel = Some(crate::tunnel::TunnelState::at(2));
         }),
         ("tunnel tier", |s| obj(s, 4).tunnel.as_mut().unwrap().tier = 3),
-        // (M5-A) A Cults unit's lineage (plan decision T56; any unit may hold one here), one entry per Recruit (M5-C).
+        // A Cults unit's lineage (plan decision T56; any unit may hold one here), one entry per Recruit.
         ("lineage", |s| obj(s, 3).lineage = vec![ObjectId(4)]),
         ("lineage entries", |s| {
             obj(s, 3).lineage = vec![ObjectId(4), ObjectId(4)]
         }),
-        // (M5-F2) A Cults infantry unit's Augmentations (any unit may hold them here), each of the two.
+        // A Cults infantry unit's Augmentations (any unit may hold them here), each of the two.
         ("augmentation constitution", |s| {
             obj(s, 3).augmentation = Augmentation::of(RecruitKind::Constitution)
         }),
@@ -337,7 +337,7 @@ fn state_hash_covers_every_field() {
     }
 }
 
-/// (M5-A) A unit's lineage (`Object::lineage`, plan decision T56; one entry per Recruit it embodies, the Director's
+/// A unit's lineage (`Object::lineage`, plan decision T56; one entry per Recruit it embodies, the Director's
 /// amendment for design change 0319, slice M5-C) is part of the state while it has an entry: hashed, by the Halls it
 /// names, how many and in their order, and saved. While it has none, nothing of it is hashed, and an object's file has
 /// no `lineage` key and loads with none, so that the states and the files without one are as they were before it
@@ -354,7 +354,7 @@ fn a_lineage_is_hashed_and_saved_only_while_it_is_set() {
     assert_eq!(with(&[]).state_hash(), base.state_hash());
     assert_ne!(with(&[1]).state_hash(), base.state_hash());
     assert_ne!(with(&[1]).state_hash(), with(&[2]).state_hash(), "by its Hall");
-    // A Seeker's two Recruits, from one Hall or two (design change 0319).
+    // A Seeker's two Recruits, from one Hall or two.
     assert_ne!(with(&[1]).state_hash(), with(&[1, 1]).state_hash(), "by its entries");
     assert_ne!(with(&[1, 2]).state_hash(), with(&[2, 1]).state_hash(), "in their order");
     for halls in [&[][..], &[1], &[1, 2]] {
@@ -368,7 +368,7 @@ fn a_lineage_is_hashed_and_saved_only_while_it_is_set() {
     }
 }
 
-/// (M5-F2) A unit's Augmentations (`Object::augmentation`, `crate::augmentation`) are part of the state while it has
+/// A unit's Augmentations (`Object::augmentation`, `crate::augmentation`) are part of the state while it has
 /// one: hashed, which of the two, and saved. While it has neither, nothing of them is hashed, and an object's file has
 /// no `augmentation` key and loads with neither, so that the states and the files without one are as they were before
 /// they existed (the goldens stand).
@@ -399,7 +399,7 @@ fn an_augmentation_is_hashed_and_saved_only_while_it_is_set() {
     }
 }
 
-/// (M5-U1) A unit's turret (`AttackState::turret`, `combat::turret`) is part of the state from the first time it locks
+/// A unit's turret (`AttackState::turret`, `combat::turret`) is part of the state from the first time it locks
 /// a target or turns: hashed, its facing and its LockedTarget, and saved. While it has none, nothing of it is hashed,
 /// and an attack's file has no `turret` key and loads with none, so that the states and the files without one are as
 /// they were before turrets existed (the goldens stand).
@@ -437,7 +437,7 @@ fn a_turret_is_hashed_and_saved_only_while_it_is_set() {
     }
 }
 
-/// (M5-K) A Target Lock (`AttackState::target_lock`, `combat::target_lock`) is part of the state while one is under
+/// A Target Lock (`AttackState::target_lock`, `combat::target_lock`) is part of the state while one is under
 /// way: hashed, its target, its locking time and whether it is locked, and saved. While there is none, nothing of it is
 /// hashed, and an attack's file has no `target_lock` key and loads with none, so that the states and the files without
 /// one are as they were before it existed (the goldens stand).
@@ -477,7 +477,7 @@ fn a_target_lock_is_hashed_and_saved_only_while_one_is_under_way() {
     }
 }
 
-/// (M4-O) A projectile in flight with every field set (`combat::projectiles`).
+/// A projectile in flight with every field set (`combat::projectiles`).
 fn projectile() -> Projectile {
     Projectile {
         shooter: ObjectId(3),
@@ -493,8 +493,8 @@ fn projectile() -> Projectile {
     }
 }
 
-/// (M4-O) Every field of a projectile in flight changes the hash, and so does the order of the store; an empty store
-/// hashes as a sim without one (`state_hash_covers_every_field`, "a projectile"). (M5-K) So does every field of a
+/// Every field of a projectile in flight changes the hash, and so does the order of the store; an empty store
+/// hashes as a sim without one (`state_hash_covers_every_field`, "a projectile"). So does every field of a
 /// homing one's flight, and the flight itself.
 #[test]
 fn state_hash_covers_every_projectile_field() {

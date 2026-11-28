@@ -1,4 +1,4 @@
-//! The sim's timings, the `*_perf` test files, in a test program of their own (slice M5-T), so that a release build
+//! The sim's timings, the `*_perf` test files, in a test program of their own, so that a release build
 //! for them compiles nothing else. Their tests are ignored, and each runs in release, alone, by name:
 //! `cargo test -p sc_sim --release --test perf -- --ignored --nocapture --test-threads=1 agents_perf`. A file is a
 //! module here as in `sim.rs`.

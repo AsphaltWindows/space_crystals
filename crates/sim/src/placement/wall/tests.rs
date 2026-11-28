@@ -1,4 +1,4 @@
-//! The wall round a footprint (design change 0339): its points, the search along it and the way round.
+//! The wall round a footprint: its points, the search along it and the way round.
 
 use super::*;
 use crate::units::TilePos;

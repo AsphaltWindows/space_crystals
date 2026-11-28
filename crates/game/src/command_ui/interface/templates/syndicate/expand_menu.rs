@@ -11,7 +11,7 @@
 //! slot after them, the tenth (0291: "The Laser Turret is always the tenth slot"): its Expand too, since slice M4-S2
 //! (`factions/syndicate/structures/laser_turret.md > Construction`: "**By a Tunnel**: from the Tunnel's ExpandMenu"),
 //! greyed by the same gate: "Requires an Optics Lab" until the player owns one, and the Tunnel's one operation slot,
-//! which its turret takes like an expansion (design change 0267).
+//! which its turret takes like an expansion.
 
 use sc_sim::defs::{EXPAND_MENU, ExpandEntry};
 

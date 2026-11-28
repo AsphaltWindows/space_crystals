@@ -7,10 +7,10 @@ Read this when you touch unit movement, steering, collision, jams or aircraft fl
 The design is `docs/movement.md > 6` (binding; its **(D)** marks are where slice D changed it, **(M)** where the
 magic box did, **(Y)** where friendly yielding and the answers to Q0008 did, **(Q)** where queued group orders did, **(G)** where
 the hardening of crowds and nav performance did, **(H2)** where gathering Drones passing through each other did,
-**(M3-G)** where DragMovement and idle units moving apart did, **(M3-G2)** where a queueing unit going round
-the row in its way did, **(M3-G3)** where one with no way round giving up did, **(H1)** where Gliders and the soft
-separation of air units did, **(M5-H2)** where a Glider's Move completing on arrival and Gliders pushing apart slowly
-did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where crushing did), and the code is
+ where DragMovement and idle units moving apart did, where a queueing unit going round
+the row in its way did, where one with no way round giving up did, **(H1)** where Gliders and the soft
+separation of air units did, where a Glider's Move completing on arrival and Gliders pushing apart slowly
+did, **(V1)** where Silhouettes turning with the facing did, where crushing did), and the code is
 `crates/sim/src/movement.rs` and `movement/`, with the unit's state in
 `mover.rs`.
 
@@ -52,12 +52,12 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
   Measured (`tests/vehicles_perf.rs`, 15 Seekers and 15 Hands of Heaven driven through each other, 600 ticks,
   release, load average 4.6 to 7): a whole tick 0.038 ms on average, 0.12 to 0.13 ms at the 99th percentile; the
   movement phase 0.016 and 0.083 ms. `movement_perf` (no turned unit in it) ran A/B against master, interleaved, six
-  rounds each: 1.15 ms on average on master's side, 1.08 ms on this one, within the noise of that load. (M5-V3) With
+  rounds each: 1.15 ms on average on master's side, 1.08 ms on this one, within the noise of that load. With
   the Hands of Heaven tracked, three interleaved rounds at a load average of 2.7 to 3.2: a whole tick 0.039 to 0.046
   ms on average, 0.14 to 0.20 ms at the 99th percentile (master's side, which had no tread law, 0.032 and 0.10); with
   30 more Hands of Heaven crossing north of them (`perf_30_vehicles_and_30_more_tracked`), 0.093 ms and 0.24 to 0.25
   ms. The corner choice tests arcs against the nav grid each tick a unit turns. `movement_perf`: 0.485 ms on master's
-  side, 0.483 on this one. (M6-GF) With fifteen Raptors in place of the Seekers (`perf_30_vehicles_with_raptors`), ten
+  side, 0.483 on this one. With fifteen Raptors in place of the Seekers (`perf_30_vehicles_with_raptors`), ten
   rounds interleaved with master's runs at a load average of 1.1: a whole tick 0.037 to 0.048 ms on average, 0.13 to
   0.18 ms at the 99th percentile, beside master's Seekers' 0.040 to 0.050 and 0.13 to 0.23 in the same rounds.
 - **One unit's tick** (`step_unit`, `collide.rs`): turn towards the steering waypoint (at most TurnRate), then move
@@ -114,8 +114,8 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
   UnitCollision > Crushing`, `docs/movement.md > 6.13`; `movement/crush.rs`): a unit whose base crushes
   (`UnitBaseDef::crushes`: the TrackedVehicle and the Mech; the DrillUnit only above ground, slice M6-ST1) crushes the
   crushable enemies (`UnitBaseDef::crushable`: Light Infantry; enemies by `economy::defeat::allied`, neutrals
-  nobody's) in its way while its move crushes: at any speed (Moving, Reversing or Stopping, 0453) or turning in place
-  (0418), unless its attack holds it at rest (`crush::drives`, decided before its move). At its commit, those its
+  nobody's) in its way while its move crushes: at any speed (Moving, Reversing or Stopping, 0453) or turning in place,
+  unless its attack holds it at rest (`crush::drives`, decided before its move). At its commit, those its
   Silhouette overlaps where it ends or swept in its turn or its move (`crush::victims`) leave the grid at once, so the
   units after it don't meet them and those not yet moved don't move, and `movement::step` returns them: `Sim::step`
   removes them at the end of 5d through the removal path (grids synced, a Disciple's Shroud ended, before 5e), each
@@ -142,7 +142,7 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
   re-enter.
   - **Out of a side doorway** (the Barracks'), with a goal the unit moves by the ordinary rules (lane seeking,
     going around, yielding requests); without one, `doorway::leave` walks it straight out and stops it against the
-    exit side (design change 0086), trying again every tick while something is in the way.
+    exit side, trying again every tick while something is in the way.
   - **Out of a portal's energy doorway** (slice M3-D2, `doorway::emerge`), goal or none, the unit moves **straight
     along `Mover::exit_heading`** (chosen at its release, see *Production*) and nothing else: no lane, no way round,
     no sidestep (`yielding::can_yield` leaves it out), so it never leaves the ray, and the ray leaves through an
@@ -166,7 +166,7 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
   last progress. **Occupied target**: within `Movement::occupied_arrival_gu` (3, design change 0169; 2 under 0026) of its goal
   behind a stationary unit that won't yield to it, the unit has arrived instead, without a repath: when stuck, or
   after `Movement::jammed_ticks` without a way forward if the blocker has no goal. That covers a unit walled out of its
-  magic-box spot by its own group's arrivals (design change 0183): arrived within the radius, given up beyond it.
+  magic-box spot by its own group's arrivals: arrived within the radius, given up beyond it.
   Two moving units head-on in a passage too narrow to pass both fail. **The crowd sweep** of slice M1-G3 is kept as
   the ignored `movement_crowds.rs::crowd_sweep` (two blocks crossing head-on, 288 layouts, run in release): for
   0169 it went from 43 to 7 failed units of 5 856 for each owner count (Peacekeepers 8 → 0, Guards 20 → 4,
@@ -212,7 +212,7 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
   rules after the sweep, yielding and the stuck clock are shared (`follow`), and a model (`movement/model.rs`,
   `Model::of`) replaces only the "direction → facing and velocity" part. Four are built so: the units that stop
   within the tick (every GDO unit and the Legionnaires: the step the rules give is their move), **DragMovement** (the
-  Drone, slice M3-G, plan decision T25), (slice M5-V2) **FixedTurnRadiusMovement** and (slice M5-V3)
+  Drone, slice M3-G, plan decision T25), **FixedTurnRadiusMovement** and
   **SpeedTurnRadiusMovement** (below). **GliderMovement** (below) replaces the whole tick.
   - **The integration scheme is fixed**: turn (at most TurnRate, towards the step the unit wants; it never stands
     to turn), drag (`v ← v × (1 − DragRatio)`, the ratio doubled while the tile under the unit's centre is Rugged:
@@ -225,7 +225,7 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
     it within the path that is left. So braking begins when the stopping distance reaches the remaining path
     (35 su before the goal from top speed with the Drone's numbers of design change 0205, 51 before them), and the
     last step lands exactly on the goal. No overshoot.
-  - **(M6-GH1) An air HoverCraft brakes by drag alone** (`UnitBaseDef::brakes_by_drag`, the HoverCraft base's;
+  - **An air HoverCraft brakes by drag alone** (`UnitBaseDef::brakes_by_drag`, the HoverCraft base's;
     `movement::drag::Terms`; `systems/units.md > DragMovement`: "Air units typically have high drag and high
     acceleration, relying on drag alone to stop"): it never thrusts against its motion. Without a goal it drifts,
     `v ← v × (1 − DragRatio)`, and holds still once a tick's thrust takes all its drag leaves (**placeholder**: how it
@@ -242,7 +242,7 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
     the unit thrusts at the step it asked for, into the tile, and meets it every tick: it creeps along the wall
     at single-tick acceleration (1.2 su for the Drone) until its way is free, then accelerates normally. That
     creep is progress for the stuck clock wherever it gets closer (`movement/follow/tests.rs`). A wall it only
-    touches, a unit it passes through (`space::blocks`) and a unit it moves off (0126) are no obstacles. A debug
+    touches, a unit it passes through (`space::blocks`) and a unit it moves off are no obstacles. A debug
     teleport zeroes the velocity too.
   - **`Mover::momentum`** is the velocity carried into the next tick: the displacement the unit made, or zero if
     it was blocked. It is hashed and
@@ -256,7 +256,7 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
     moves (`Moved::aside`): the manoeuvre takes it a dozen ticks, and turning back costs it all its speed.
   - **Kinematic for every model**: a yielding unit's sidestep, the walk out of a side doorway and an idle
     unit's step off a unit it overlaps are plain steps without momentum. A corner is taken at speed: the unit
-    swings wide, or meets the wall beyond and starts again from rest. **(M3-D2)** The walk out of a portal's energy
+    swings wide, or meets the wall beyond and starts again from rest. The walk out of a portal's energy
     doorway is the model's own (`Drag::along`: thrust along the heading, the speed carried from tick to tick, and
     without a path braking to land where the unit comes clear).
   - **FixedTurnRadiusMovement** (`movement/wheeled.rs`, `Wheeled::drive`; slice M5-V2, plan decision T79; the
@@ -270,7 +270,7 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
     a slide or nothing it heads along the step it asked for. A goal inside its turning circle is reached by a
     forward loop (`Wheeled::steer`; a waypoint on the way inside it is passed). At a blocker it grazes
     (`ContactStep::Graze`: no step aside, a whole step along the face, its side committed); an idle vehicle
-    doesn't yield (design change 0353). Ask `MovementAttrs::reverse_speed` for how a model backs up, and
+    doesn't yield. Ask `MovementAttrs::reverse_speed` for how a model backs up, and
     `UnitDef::can_reverse` whether a unit takes the Reverse order (`OrderKind::Reverse`; the gate keeps only those
     units, `Reject::CannotReverse` if none). Invariant W1: it turns by its speed.
   - **SpeedTurnRadiusMovement** (`movement/tracked.rs`, `Tracked::drive`, and `movement/tracked/corner.rs`; slice
@@ -283,8 +283,8 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
     else a stop and spin; for the turn now and, braking in time, for the corner at its steering waypoint
     (`Tracked::ahead`). A turn cut short backs off by what its corners sweep, at most what the unit moves in the
     tick; at rest it takes a glance off a unit and a cut spin's step as they are, its facing kept, and a spin runs
-    the stuck rules. Its contact step (0323) is taken as it is, a turned Silhouette's straight along the face it met;
-    an idle one doesn't yield (design change 0440). Phase 5e's aim has its SpinRate, less what its speed takes
+    the stuck rules. Its contact step is taken as it is, a turned Silhouette's straight along the face it met;
+    an idle one doesn't yield. Phase 5e's aim has its SpinRate, less what its speed takes
     (`movement::turn_rate`, `tracked_turn_noted`). Invariant S1: it turns by the law at its speed.
 - **GliderMovement** (`movement/glider.rs`, `Glider::fly`; slice M5-H1, plan decision T81; `docs/movement.md > 6.9`): a
   Glider (the Sparrow) flies instead of following a path, and collides with nothing. Its speed is `Mover::momentum`'s
@@ -295,17 +295,17 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
   on until out of range, back at full speed), set by `orders::engage::close_in` and `orders::attack_ground`. (slice
   M5-N7, design change 0408) **Where a pass ends** is the one range check measured from the glider's edge to the
   target's **centre** (`Shape::distance_to`, `Strafe::range`): the loop is the same size whatever the target, about
-  490 su for the Sparrow; firing and every other range check stay edge to edge. (slice M5-N7) **A takeoff run**
+  490 su for the Sparrow; firing and every other range check stay edge to edge. **A takeoff run**
   (`Mover::takeoff`, `Takeoff`; hashed and saved only while set): an aircraft its building lets out flies straight
   along the runway, never turning, until its centre is past the runway's end (`Takeoff::is_over`); neither a new leg
   nor a stop ends it, so an order given meanwhile waits for the end (Placeholder (not in the design: a takeoff run
   cut short)). Ask
   `UnitDef::glides` (or a behaviour's `orders::world::Unit::glides`) whether a unit is a Glider. **Never make a Glider
   stand**: `Mover::stop` and `finish` clear its goal, orbit and run, and it circles where it is from its next flight;
-  (slice M5-H2, design change 0404) a Move's order completes as it arrives, and the next queued order starts there
+  a Move's order completes as it arrives, and the next queued order starts there
   (`orders::run`; with none it circles the point, idle). The
   ground units' back-off from a target inside MinRange is skipped for it. Its base gets no turn budget in phase 5e
-  (`movement::turn_rate` is 0 for it): only its turret aims, and (slice M6-GL) a Glider with none, the Dragonfly,
+  (`movement::turn_rate` is 0 for it): only its turret aims, and a Glider with none, the Dragonfly,
   fires once its flight has its heading within `Combat::facing_tolerance` of its target
   (`combat::turret::Source::Base`). **Its landing is the one exception** (slice M6-GL, `movement/approach.rs`; design
   change 0428 point 5: "it approaches its slot at IdleSpeed, stops over it while it lands (16 frames), and takes off
@@ -330,21 +330,21 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
   the same.
 - **Air units keep apart softly** (`movement/air.rs`, `air::separate`; slice M5-H1, plan decision T81, design change
   0328; `docs/movement.md > 6.10`): after every unit has moved and yielded in 5d, each pair of air units with a
-  SeparationRadius (`UnitDef::separation_radius`: the Sparrow's 48 su, (slice M5-H2) design change 0405, was 32)
+  SeparationRadius (`UnitDef::separation_radius`: the Sparrow's 48 su, design change 0405, was 32)
   nearer than the larger radius is pushed apart, each by half of what the pair lacks, a unit's whole push in a tick
-  capped at `tuning::air::Air::separation_push_su` (2 su, a placeholder). (M5-H2) Each unit takes its own base's share of
-  its pushes and of the cap (`UnitBaseDef::separation_strength`): a HoverCraft all of it, a Glider (slice M5-N7) a
+  capped at `tuning::air::Air::separation_push_su` (2 su, a placeholder). Each unit takes its own base's share of
+  its pushes and of the cap (`UnitBaseDef::separation_strength`): a HoverCraft all of it, a Glider a
   third (design change 0412; a quarter from design change 0405: "Gliders push apart slowly"). The pairs come from a
   `space::Layer` of the air units, in id order, and
   the pushes are summed and applied together; nothing blocks them. A HoverCraft is kept on the map (design change
-  0045), a Glider isn't. (Slice M6-GK) So is a HoverCraft's own move (`movement::step`: the edge stops it as an
+  0045), a Glider isn't. So is a HoverCraft's own move (`movement::step`: the edge stops it as an
   obstacle does, design change 0035), the end of its straight path (`paths::serve`, so that it arrives at a corner
   or an edge) and where the gate puts it (`Sim::check_unit_fits`, Blocked), all by `Map::clamp_box`. A thrust's burst
   (`crate::thrust`, the Prism's) is added after that clamp, which writes the unit's own move into its `velocity`: the
   burst goes through `World::shuffle` and, for a HoverCraft, `Map::clamp_box`, but never into `velocity` or
   `momentum`, so that the drift after it is the unit's own; none while the unit rises out of an air door. I3 and
   I5/I7 allow a tick's burst step (`thrust::burst_moved`). A push is no part of the unit's own move: `velocity` and `momentum` stay its movement's, and
-  a unit at rest stays at rest. Units spawned in the tick are pushed against but not pushed. (M6-GH2) An aircraft on
+  a unit at rest stays at rest. Units spawned in the tick are pushed against but not pushed. An aircraft on
   an Airfield's slot, landing or down (`landing::at`), is out of the separation, neither pushed nor pushing, so that it
   stays on its slot while others fly in beside it or over it (**placeholder**; *Production > The Airfield*).
 - **Idle units that overlap move apart** (`movement/separate.rs`; design change 0126, which amends 0106's "nothing
@@ -362,70 +362,70 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
   overlapped a tick earlier, until they have been apart (a Drone counts as on its job for the tick in which the job
   ended without another order: a patch emptied in the economy phase ends it after the movement), and (design change
   0349, slice M5-F3) a unit evacuated in the tick with any other (`SimEvent::Evacuated`: it wasn't on the map a tick
-  earlier), and (slice M5-N2) two units one building's door let out together in the tick (`SimEvent::LeftBuilding`,
+  earlier), and two units one building's door let out together in the tick (`SimEvent::LeftBuilding`,
   the Garrison's `ExitRule::AtOnce`). Any other overlap fails,
   the first tick it exists (`tests/invariants_overlap.rs` puts units where they must not be and asks the checker); I2 no
   ground box overlaps a blocked tile or leaves the map, except a unit in an exit doorway (`Mover::exit`), which
   overlaps the tiles of the building that released it and no other blocked tile, nor ground under them it can't
-  stand on (slice M5-Z1), overlaps that footprint for as
+  stand on, overlaps that footprint for as
   long as `exit` is set, never moves deeper in (`ExitDoor::allows`), never stands off a portal's open arc
   (**M3-D2**: `EnergyDoorway::margin` at least −1e-3, `ARC_TOLERANCE`), and never comes to be in a doorway by
   moving (`tests/production/portal_stalls.rs` has the energy doorway's negative tests for I1 and I2); I3 a unit moves at most its speed per tick; I4 every float
   is finite (I3's speed is the model's maximum for a unit with momentum: a mode that slows it only weakens its thrust;
-  (M5-N3) in a tick a research level completes, after the movement step, the larger of its MaxSpeeds before and after;
-  (M5-N11) so too in a tick that changed what its buffs add to it, an Inspire cast or ended; (M6-SB) a unit with
+  in a tick a research level completes, after the movement step, the larger of its MaxSpeeds before and after;
+  so too in a tick that changed what its buffs add to it, an Inspire cast or ended; a unit with
   momentum that the sludge slows brakes from the speed it carried down to its lowered top speeds, the larger of the
   two);
   I5 a unit without a goal doesn't move; I6 repaths per leg are capped and no path request waits longer
   than `MAX_REQUEST_AGE`; I7 an arrived unit never moves again without an order or a move of its behaviour, and a
   unit without a goal is at rest. A leg is one `Mover::go_to`: an order's move, or one a behaviour starts (a chase,
   a Patrol's next leg, the way back to an IdleOrigin). The exceptions to I5 and I7 are a unit taking its sidestep,
-  which must have neither a goal nor an order, a unit walking out of an exit doorway, **(M3-G)** a DragMovement
+  which must have neither a goal nor an order, a unit walking out of an exit doorway, a DragMovement
   unit braking off the momentum it had (it must be `Stopping`, its velocity its momentum, and slower than a tick
   before; no other model may ever have momentum), and an idle unit that overlapped another a tick earlier, or was
-  evacuated in the tick, or (M5-N6) that an evacuee came out on (`overlaps::landed_on`: a unit in the doorway of the
-  building that went, I1's exception 3), moving off it (design changes 0126 and 0349), and (M5-H1) a Glider, which flies and has
+  evacuated in the tick, or that an evacuee came out on (`overlaps::landed_on`: a unit in the doorway of the
+  building that went, I1's exception 3), moving off it, and a Glider, which flies and has
   momentum without a goal, and an air unit with a SeparationRadius pushed off another, by at most
-  `Air::separation_push_su` ((M5-H2) its base's share of it; which I3 allows it beyond its speed too). (M5-H1) G1
+  `Air::separation_push_su` (its base's share of it; which I3 allows it beyond its speed too). G1
   (`gliders`): every Glider that was in the game a tick earlier flies at a speed between its IdleSpeed and MaxSpeed,
   its velocity its momentum, and its `map_pos` is on the map; one stopped after its flight (its Attack's target died
-  in phase 5e) shows no move until its next, and keeps its speed; (slice M6-GL) one held still by its landing (on a
+  in phase 5e) shows no move until its next, and keeps its speed; one held still by its landing (on a
   slot, rising off it, or over its approach's point, `movement::approach`) shows no move and no flight, Stationary,
   with no speed. K1 (`paths`): each player's known grids are
   those a fresh build
   from the state gives. P1 (`projectiles`, slice M4-O, plan decision T42): every projectile in flight lands after the
   tick just played, between finite points. O1 (`operations`, slice M4-F): a Tunnel's operation and its site name each
   other (`TunnelState::operation`, `Builder::Tunnel`); an upgrading Tunnel is in operation, a tier below its target,
-  over its target tier's frames (slice M4-G). R1 (`reservations`, slice M5-F2) is under *Production > Pool buildings*.
-  (M5-M1) H1 (`hit_points`): every object, on the map or held, has HP exactly when it has a MaxHP, above 0 and at most
+  over its target tier's frames. R1 (`reservations`, slice M5-F2) is under *Production > Pool buildings*.
+  H1 (`hit_points`): every object, on the map or held, has HP exactly when it has a MaxHP, above 0 and at most
   its MaxHP with its Augmentations (`Object::max_hp_with`), and Shields within 0 and its MaxShields; B1 (`banks`): no
   bank wraps below 0 or past its top in a tick (it changes by less than half its range, but by a `SetResources` of the
-  tick); A1 (`augmentations`): only an augmentable kind has an Augmentation, and (M5-N3) only a neutral unit keeps
-  research, a defeated player's (`Object::kept_research`); (M5-N4a) E1 (`energy`): every object,
-  on the map or held, has energy exactly when its kind has a pool and (M6-CM) it is no illusion, at most its maximum;
-  (M5-N3) T1 (`research`):
+  tick); A1 (`augmentations`): only an augmentable kind has an Augmentation, and only a neutral unit keeps
+  research, a defeated player's (`Object::kept_research`); E1 (`energy`): every object,
+  on the map or held, has energy exactly when its kind has a pool and it is no illusion, at most its maximum;
+  T1 (`research`):
   techs come only from completed research: a player holds a technology only with its previous level, none is both
   completed and queued, nor queued twice or at two structures, and each queued one is offered by its structure's type
-  (`StructureDef::research`), at a structure with an owner who has its previous level; (M5-N4b) C1 (`clouds`): every
-  cloud member that channels is a live unit channelling Shroud in the channel it names, (M6-CM) every lingering one
+  (`StructureDef::research`), at a structure with an owner who has its previous level; C1 (`clouds`): every
+  cloud member that channels is a live unit channelling Shroud in the channel it names, every lingering one
   vanishes within `Spells::linger` ticks, at the tick it said the tick before (its time only runs down), each unit
   that channels is in exactly one cloud, a cloud's circles are connected and two clouds never touch, and a buffer is
-  never below 0, its timer running while it holds anything and never past due; (M5-N5) F1 (`buffs`): no object, on
+  never below 0, its timer running while it holds anything and never past due; F1 (`buffs`): no object, on
   the map or held, holds two buffs of an ability, each ends within its ability's duration from now, and only a kind
-  the ability affects holds it; (M6-CM) M1 (`illusions`): an illusion's parent is in the game, on the map or held,
+  the ability affects holds it; M1 (`illusions`): an illusion's parent is in the game, on the map or held,
   made before it, no illusion, of its type, a type that casts Mirage; a parent has no more illusions than its Mirage
-  makes; an illusion has no lineage; (M6-GH2) L1 (`landings`): an aircraft on a slot, landing or down, is on an
+  makes; an illusion has no lineage; L1 (`landings`): an aircraft on a slot, landing or down, is on an
   Airfield in the game, within `Air::landing_reach_su` of one of its slots, rises no more, and rearms exactly while it
-  is down and short of ammo; no Airfield has more on it than its 4 slots; a held unit is on none; (M6-GS1) a Supply
+  is down and short of ammo; no Airfield has more on it than its 4 slots; a held unit is on none; a Supply
   Chopper on a spot is on a Supply Tower or a station in the game, within reach of its spot, alone there, and neither
-  rises nor rearms; (M6-SB) N1
+  rises nor rearms; N1
   (`tanks`): an object has tanks exactly when its type has one, a tank its type doesn't have is full and off, a toggle
   is on only with a charge left and its trail's newest patch on the ground where it says, a held unit's toggles are
-  off, and every patch on the ground is of a kind a type lays, a disc, and not yet gone; (M6-ST1) U1 (`carriers`): a
+  off, and every patch on the ground is of a kind a type lays, a disc, and not yet gone; U1 (`carriers`): a
   passenger is aboard a carrier in the game, on the map or held, not itself, of a type that carries, its own owner's,
   and of a base its hold takes;
-  (M5-V2) W1 (`momentum`): a FixedTurnRadiusMovement unit turns in a tick by at most the speed it can have in it (its
-  momentum and one tick's acceleration) over its MinimumTurnRadius, never in place; (M5-V3) S1 (`momentum`): a
+  W1 (`momentum`): a FixedTurnRadiusMovement unit turns in a tick by at most the speed it can have in it (its
+  momentum and one tick's acceleration) over its MinimumTurnRadius, never in place; S1 (`momentum`): a
   SpeedTurnRadiusMovement unit turns in a tick by at most the tread law's rate at the slowest speed it can have in it
   (its momentum less one tick's acceleration or braking). A
   `TestSim` checks them after

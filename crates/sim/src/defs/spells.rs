@@ -1,5 +1,5 @@
-//! (M5-N4b) The spells a unit casts on its energy (`UnitDef::spells`, `crate::energy`): the Disciple's Shroud
-//! (`factions/cults/units/disciple.md > Spells`), and (M5-N11) the Prayer-mobile's Inspire and Suppress
+//! The spells a unit casts on its energy (`UnitDef::spells`, `crate::energy`): the Disciple's Shroud
+//! (`factions/cults/units/disciple.md > Spells`), and the Prayer-mobile's Inspire and Suppress
 //! (`factions/cults/units/prayer_mobile.md > Abilities`), each a [`SpellDef`] with its numbers. Every spell needs some
 //! energy to start ([`SpellDef::needs`]), which one check asks (`energy::has`; the gate's `Reject::NotEnoughEnergy`).
 //!
@@ -8,7 +8,7 @@
 //! - **A cast** ([`SpellDef::Cast`]) is a command, applied at once in the commands phase, which spends its cost then
 //!   and gives its buff to the units its area takes in (`Command::Cast`, `crate::buffs`): the Prayer-mobile's
 //!   Inspire and Suppress, area abilities as the Shrine's are (`AreaAbility`), round the vehicle and ahead of it.
-//! - (M6-CM) **Mirage** ([`SpellDef::Mirage`]) is an ability, applied at once in the commands phase, with no target
+//! - **Mirage** ([`SpellDef::Mirage`]) is an ability, applied at once in the commands phase, with no target
 //!   (`Ability::Mirage`, `crate::mirage`): it spends its cost then and makes the Disciple's illusions round it.
 
 use serde::{Deserialize, Serialize};
@@ -21,18 +21,18 @@ pub enum SpellDef {
     /// `factions/cults/units/disciple.md > Spells > Shroud`: "A **channeling** spell: while the Disciple channels it, its
     /// energy **drains gradually**, and it creates a **cloud**" (`crate::shroud`; its order, `OrderKind::Shroud`).
     Shroud(ShroudDef),
-    /// (M5-N11) An area ability the unit casts at once, with no target (`factions/cults/units/prayer_mobile.md >
+    /// An area ability the unit casts at once, with no target (`factions/cults/units/prayer_mobile.md >
     /// Placeholder stats`: "**Inspire** (hotkey **R**, instant, no target)", "**Suppress** (hotkey **F**, instant, no
     /// target)"), whose numbers are the ability's (`AreaAbility::def`): a `Command::Cast` (module docs).
     Cast(AreaAbility),
-    /// (M6-CM) `factions/cults/units/disciple.md > Spells > Mirage`: "An **instant** spell: the Disciple creates **4
+    /// `factions/cults/units/disciple.md > Spells > Mirage`: "An **instant** spell: the Disciple creates **4
     /// illusions** of itself" (`crate::mirage`; its command, `Ability::Mirage`).
     Mirage(MirageDef),
 }
 
 impl SpellDef {
-    /// The energy it needs to start, points: Shroud's "needs at least **10 energy** to start"; (M5-N11) a cast's, its
-    /// cost (Inspire's "75 energy", Suppress's "100 energy"), and (M6-CM) Mirage's ("**50 energy**"), all of which it
+    /// The energy it needs to start, points: Shroud's "needs at least **10 energy** to start"; a cast's, its
+    /// cost (Inspire's "75 energy", Suppress's "100 energy"), and Mirage's ("**50 energy**"), all of which it
     /// spends.
     pub fn needs(&self) -> f32 {
         match self {
@@ -50,7 +50,7 @@ impl SpellDef {
         }
     }
 
-    /// (M5-N11) The ability it casts, if it is a cast.
+    /// The ability it casts, if it is a cast.
     pub fn cast(&self) -> Option<AreaAbility> {
         match self {
             SpellDef::Cast(ability) => Some(*ability),
@@ -58,7 +58,7 @@ impl SpellDef {
         }
     }
 
-    /// (M6-CM) Its numbers, if it is Mirage.
+    /// Its numbers, if it is Mirage.
     pub fn mirage(&self) -> Option<&MirageDef> {
         match self {
             SpellDef::Mirage(mirage) => Some(mirage),
@@ -79,7 +79,7 @@ pub struct ShroudDef {
     pub needs: f32,
 }
 
-/// (M6-CM) `factions/cults/units/disciple.md > Placeholder stats > Mirage numbers`, and the illusions' own number
+/// `factions/cults/units/disciple.md > Placeholder stats > Mirage numbers`, and the illusions' own number
 /// (`factions/cults/units/disciple.md > Spells > Mirage`; `crate::mirage`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MirageDef {

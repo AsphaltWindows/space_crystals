@@ -1,7 +1,7 @@
-//! (M5-H1) What a Glider's mover keeps of its flight from tick to tick (plan decision T81): the point it circles
-//! ([`Mover::orbit`]) and its strafing run ([`Strafe`]); (M5-N7) its takeoff run along a runway ([`Takeoff`]). The
+//! What a Glider's mover keeps of its flight from tick to tick (plan decision T81): the point it circles
+//! ([`Mover::orbit`]) and its strafing run ([`Strafe`]); its takeoff run along a runway ([`Takeoff`]). The
 //! movement step flies it (`movement::glider`); its speed is its [`Mover::momentum`], as a DragMovement unit's velocity
-//! is. (M6-SD) And an aircraft's rise out of a Tunnel's air exit door ([`Mover::rise`], [`Mover::rises`]). (M6-GL) And
+//! is. And an aircraft's rise out of a Tunnel's air exit door ([`Mover::rise`], [`Mover::rises`]). And
 //! a Glider's landing approach, which ends stopped over its point ([`Approach`], [`Mover::approach_to`]).
 
 use glam::Vec2;
@@ -44,7 +44,7 @@ pub enum Pass {
 }
 
 impl Mover {
-    /// (M6-SD) One tick of the unit's rise out of an air door ([`Mover::rise`]), in the movement step: whether it still
+    /// One tick of the unit's rise out of an air door ([`Mover::rise`]), in the movement step: whether it still
     /// rises in this tick, and so holds still. The rise's last tick ends it, and in that tick the unit moves: a rise of
     /// 16 ticks, begun as the unit came out (after the movement step of its tick), holds it in the next 15 and lets it
     /// move in the 16th. A unit that unfolds ([`Mover::unfold`]) unfolds in the ticks after its rise, still holding
@@ -80,7 +80,7 @@ impl Mover {
         self.launching() || self.takeoff.is_some()
     }
 
-    /// (M6-GL) A Glider's leg to `spot` that ends stopped over it, in the air, as the Dragonfly's landing does
+    /// A Glider's leg to `spot` that ends stopped over it, in the air, as the Dragonfly's landing does
     /// ([`Approach`]): a new leg to the point ([`Mover::go_to`]), flown as a landing approach (`movement::approach`).
     /// Its landing at an Airfield's slot (`Sim::step_landings`).
     pub fn approach_to(&mut self, spot: Vec2, tick: Tick) {
@@ -96,7 +96,7 @@ impl Mover {
         self.field = Some(point);
     }
 
-    /// (M6-GL) Whether it is a Glider stopped over the point of its landing approach ([`Approach::Over`]).
+    /// Whether it is a Glider stopped over the point of its landing approach ([`Approach::Over`]).
     pub fn is_over(&self) -> bool {
         self.approach == Some(Approach::Over)
     }
@@ -112,7 +112,7 @@ impl Mover {
     }
 }
 
-/// (M6-GL) A Glider's landing approach to its goal's point ([`Mover::approach`], [`Mover::approach_to`]):
+/// A Glider's landing approach to its goal's point ([`Mover::approach`], [`Mover::approach_to`]):
 /// `systems/mechanics/aircraft_landing.md > Assigned base`: "**The Dragonfly** (a Glider) lands and takes off
 /// **vertically**, as the Specter at an air door (user, 2026-11-26; Q0162): it approaches its slot at IdleSpeed, stops
 /// over it while it lands (16 frames), and takes off straight up, leaving at IdleSpeed. Landed, it doesn't move"
@@ -126,7 +126,7 @@ pub enum Approach {
     Over,
 }
 
-/// (M5-N7) A Glider's takeoff run along the runway it appeared on (`ExitRule::Runway`, `production::Runway`;
+/// A Glider's takeoff run along the runway it appeared on (`ExitRule::Runway`, `production::Runway`;
 /// `factions/cults/units/sparrow.md > Flight rules`: "**Takeoff**: it appears over the runway's B end facing C at
 /// IdleSpeed and speeds up along the runway"): it flies straight on, speeding up toward its MaxSpeed, until its centre
 /// is past the runway's end ([`Takeoff::is_over`]), and only then as its goal or its orbit sends it (`movement::glider`).

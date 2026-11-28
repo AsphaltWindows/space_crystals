@@ -8,12 +8,12 @@
 //!   and time; the Powerplant's +60 counts in the Power summary;
 //! - `production`: the Factory trains the Raptor for 100 Space Crystals in 240 frames and the Twister for 125 and a
 //!   Supply in 320, Unit Control 2 each, reserved as production starts; with no Supply the Twister is refused;
-//! - `exit`: a Factory starts with its rally point 3 grid units out of side B, however it is turned (0446); five
+//! - `exit`: a Factory starts with its rally point 3 grid units out of side B, however it is turned; five
 //!   Raptors queued with no orders come out of side B one by one, facing out, their boxes turned with them, never
 //!   overlapping, and drive off to the rally point, the doorway never stalling;
 //! - `parking`: design change 0451's Verification at the Factory, five Raptors and five Twisters parking round the
 //!   default rally point, all ten out with the doorway never stalling; with the point cleared, the second stands in
-//!   the doorway and the third waits inside (0447);
+//!   the doorway and the third waits inside;
 //! - `raptor`: its homing missile hits a running Peacekeeper at Range 6, one every 32 frames, its turret tracking
 //!   while its hull drives; `raptor::close_range`, question Q0184's cases for it, the Raptor as built: a target near
 //!   the rim of its turning circle, which it gives up, and Attack Ground, which its attack can't take;

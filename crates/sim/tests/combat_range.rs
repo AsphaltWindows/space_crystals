@@ -120,7 +120,7 @@ fn min_range() {
 
 /// `systems/combat.md > ValidTarget` 3: Ground attacks target Ground (and surfaced Underground) units, Air attacks
 /// Air units, Universal attacks anything. Every M1 unit is a ground unit; the Peacekeeper's attack is Ground, the
-/// Guard's laser rifle Universal (design change 0186).
+/// Guard's laser rifle Universal.
 #[test]
 fn target_domain() {
     use Domain::{Air, Ground, Underground};

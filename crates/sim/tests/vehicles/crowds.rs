@@ -1,4 +1,4 @@
-//! Acceptance, **Crowds** (slice M5-V2): "eight Seekers cross a field of idle own infantry, with no overlap and within
+//! Acceptance, **Crowds**: "eight Seekers cross a field of idle own infantry, with no overlap and within
 //! a time bound", and design change 0353's Verification: "infantry idle in its path step aside; an idle Seeker bumped
 //! by infantry stays put" (`systems/units.md > UnitCollision > Ground Collision > Who yields > Vehicles`: "an **idle
 //! vehicle doesn't yield** (it can't take a sidestep; it stands like a unit on Hold Position). **Own idle infantry

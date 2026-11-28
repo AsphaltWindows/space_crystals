@@ -54,7 +54,7 @@ impl Sim {
                 let accepts = holding::holds(o)
                     .filter(|_| o.owner == Some(player) && o.placement.is_some() && o.is_operational())
                     .map_or(&[][..], |holds| holds.accepts);
-                // (M6-ST1) An own carrier that loads now (`crate::carry`), (M6-R3b) a Docked carrier docked or not: the
+                // An own carrier that loads now (`crate::carry`), a Docked carrier docked or not: the
                 // gate refuses an Enter onto one that isn't (`Reject::NotDocked`).
                 let carrier = carry::def_of(o).filter(|_| o.owner == Some(player) && carry::enterable(o));
                 Some(Aimed {
@@ -70,20 +70,20 @@ impl Sim {
                         .filter(|_| o.owner == Some(player) && network::is_exit(o))
                         .map_or(&[], |row| row.transit),
                     accepts,
-                    // (M5-S2b) With no room left now, everyone inside counted (design change 0378), (M6-ST1) or
+                    // With no room left now, everyone inside counted, or
                     // every place aboard taken.
                     full: (!accepts.is_empty() || carrier.is_some()) && self.room(id) == 0,
-                    // (M5-E) An own site built from outside, which the units that assist it Assist.
+                    // An own site built from outside, which the units that assist it Assist.
                     site: (o.owner == Some(player) && o.is_built_from_outside()).then_some(o.kind),
-                    // (M5-N8) A damaged own object, complete, which the units that repair its kind Repair.
+                    // A damaged own object, complete, which the units that repair its kind Repair.
                     repair: (o.owner == Some(player)
                         && repair::damage(o, self.research()).is_some()
                         && repair::reachable(o))
                     .then_some(o.kind),
-                    // (M6-GH1) An own Airfield in operation, which the aircraft are assigned to (`crate::aircraft`).
+                    // An own Airfield in operation, which the aircraft are assigned to (`crate::aircraft`).
                     airfield: o.owner == Some(player) && aircraft::is_airfield(o),
                     runway: o.owner == Some(player) && crate::landing::runway(o).is_some(),
-                    // (M6-CM) Such a building that refuses illusions (`crate::mirage`: the Altar).
+                    // Such a building that refuses illusions (`crate::mirage`: the Altar).
                     refuses_illusions: !accepts.is_empty() && crate::mirage::refuses_illusions(o.kind),
                     carrier,
                     // An own Supply Tower in operation, with the chopper attached to it (`crate::supply_run`).
@@ -146,7 +146,7 @@ impl Sim {
     /// `systems/controls/interface.md > RightClickResolution` for one unit (`crate::orders::resolution`): the
     /// order unit `unit` gets by default against `target`, the target as its owner knows it ([`Sim::aimed`]). `None`
     /// if `unit` is no unit that takes orders, or its owner knows nothing of the object. The client resolves a
-    /// right-click with the same rule, on what it shows; a rally point with this (design change 0136).
+    /// right-click with the same rule, on what it shows; a rally point with this.
     pub fn default_order(&self, unit: ObjectId, target: Target) -> Option<OrderKind> {
         self.default_order_of(self.objects.get(&unit)?, target)
     }
@@ -223,7 +223,7 @@ impl Sim {
         Ok(self.referenced(id, None)?.kind)
     }
 
-    /// (M6-GH2) The domain object `id` is targeted in as `player` knows it, for the gate's checks of an Attack
+    /// The domain object `id` is targeted in as `player` knows it, for the gate's checks of an Attack
     /// (`Reject::CannotHit` through [`combat::can_hit`], the check the client shares, slice M6-S6a; the vehicle
     /// deploy's `can_take`): a remembered object's its recorded type's (`combat::kind_domain`: a structure or a
     /// resource, on the ground, as [`Sim::aimed`] has it for the client), any other's its own

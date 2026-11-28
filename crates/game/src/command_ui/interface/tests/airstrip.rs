@@ -1,4 +1,4 @@
-//! (M5-N7) The Airstrip's panel as plain data: the pool buildings' (`factions/cults/structures/airstrip.md >
+//! The Airstrip's panel as plain data: the pool buildings' (`factions/cults/structures/airstrip.md >
 //! Placeholder stats`: "Panel like the Armory's (choose a kind with Q/W/E/R first, then; README > Choosing Recruits,
 //! Release and Eject All): **Q: Build Sparrow**, **A: Release** in the kind menu; **A: Eject All**, **C: Set Rally
 //! Point**, **X: Cancel Production**"). In a game: `crates/game/tests/commands/airstrip.rs`.

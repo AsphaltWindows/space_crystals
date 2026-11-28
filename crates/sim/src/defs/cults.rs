@@ -14,7 +14,7 @@
 //! Recruits consumed to make it (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`), kept in
 //! `UnitDef::unit_control_cost`; each point of it counts against the Hall its Recruit came from (`Object::lineage`,
 //! plan decision T56). The faction's own rules: the Recruits' two Construct menus ([`CONSTRUCT_MENU`], slice
-//! M5-J1), which the client's panel reads, and (M5-X1) its numbers in the ruleset ([`CultsRules`]): the augmentation
+//! M5-J1), which the client's panel reads, and its numbers in the ruleset ([`CultsRules`]): the augmentation
 //! table, the technologies' and the area abilities'.
 
 pub(crate) mod abilities;
@@ -32,14 +32,14 @@ crate::tuning::tunables! {
     /// The Cults' own rules (`crate::ruleset::Ruleset::factions`).
     CultsRules;
 
-    /// (M5-N1a) What one increment does and each Augmentation's increments by research level
+    /// What one increment does and each Augmentation's increments by research level
     /// (`defs/cults/augmentation.rs`).
     augmentation: augmentation::AugmentationTable = augmentation::AUGMENTATION,
 
-    /// (M5-N3) Each technology's numbers (`defs/cults/research.rs`), which `Tech::def` reads.
+    /// Each technology's numbers (`defs/cults/research.rs`), which `Tech::def` reads.
     techs: research::Techs = research::TECHS,
 
-    /// (M5-N5, M5-N11) Each area ability's numbers (`defs/cults/abilities.rs`), which `AreaAbility::def` reads.
+    /// Each area ability's numbers (`defs/cults/abilities.rs`), which `AreaAbility::def` reads.
     abilities: abilities::Abilities = abilities::ABILITIES,
 }
 

@@ -1,4 +1,4 @@
-//! The Missile Turret — `factions/gdo/structures/missile_turret.md` (design change 0366, slice M6-GK): "GDO defensive
+//! The Missile Turret — `factions/gdo/structures/missile_turret.md`: "GDO defensive
 //! structure. Attacks both air and ground targets". Its numbers are the design's "Placeholder stats" (plan decision
 //! T84). Slice M6-GR gives it its homing missile ([`MISSILE_TURRET_ATTACK`], `StructureDef::attack`), which it fires
 //! with the Laser Turret's targeting (`crate::combat::structures`), and makes its Defense System entry ([`RECIPE`])
@@ -10,7 +10,7 @@ use crate::defs::units::{AttackAttrs, AttackType, TargetDomain, TargetType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/structures/missile_turret.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/structures/missile_turret.md`: its placeholder stats.
 pub(crate) const MISSILE_TURRET: ObjectDef = ObjectDef {
     kind: ObjectKind::MissileTurret,
     name: "Missile Turret",
@@ -32,7 +32,7 @@ pub(crate) const MISSILE_TURRET: ObjectDef = ObjectDef {
         build_radius_extension: 0,    // BuildRadiusExtension 0
         power: -10,                   // Power −10
         requires: &[],                // TechPrerequisite - None
-        // (M6-GR) "Targeting as the Laser Turret's (BaseAutoTargeting, closest, keeps its target)": a structure's own
+        // "Targeting as the Laser Turret's (BaseAutoTargeting, closest, keeps its target)": a structure's own
         // pick (`crate::combat::structures`). No pop-up: it stands raised, firing from its first tick.
         attack: Some(MISSILE_TURRET_ATTACK),
         ..StructureDef::NONE
@@ -50,7 +50,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     supplies: 0,
 };
 
-/// (M6-GR) `> Placeholder stats`: "Attack: **HeadDisjointed** (homing missiles, cannot miss; user, 2026-11-27),
+/// `> Placeholder stats`: "Attack: **HeadDisjointed** (homing missiles, cannot miss; user, 2026-11-27),
 /// TargetDomain Universal, SingleTarget; Damage 18; Range 6 grid units; MinRange 0; ProjectileSpeed 16 su/frame; Aim 4,
 /// Firing 2, Cooldown 4, Reload 14 frames (one missile per 24 frames)" (`systems/combat.md > HeadDisjointed`; design
 /// change 0368: "homing").
@@ -73,7 +73,7 @@ pub(crate) const MISSILE_TURRET_ATTACK: AttackAttrs = AttackAttrs {
 mod tests {
     use super::*;
 
-    /// The placeholder stat block, with no TechPrerequisite; (M6-GR) its homing missile, one per 24 frames, and no
+    /// The placeholder stat block, with no TechPrerequisite; its homing missile, one per 24 frames, and no
     /// pop-up; its Defense System entry, 100 Space Crystals and 240 frames, is live.
     #[test]
     fn the_missile_turret_follows_the_design() {

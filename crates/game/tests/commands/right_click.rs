@@ -10,7 +10,7 @@ use super::*;
 use KeyCode::{ControlLeft, KeyR, ShiftLeft, Tab};
 
 /// Ground: Move to the point. An enemy: Attack it. An own unit, the neutral patch and the neutral station: Move to
-/// that object; a right-click never attacks an own or a neutral object (design change 0059). Each to the whole
+/// that object; a right-click never attacks an own or a neutral object. Each to the whole
 /// selection, replacing the units' orders.
 #[test]
 fn a_right_click_resolves_by_what_is_under_the_cursor() {

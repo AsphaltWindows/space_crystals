@@ -2,7 +2,7 @@
 //! Crystals cost and **reserves the vehicle's number of Recruits** from the pool (an order can only be queued if enough
 //! unreserved Recruits are inside); when it finishes, they are consumed and the vehicle exits to the RallyPoint";
 //! "**Seeker**: 2 Recruits, 75 Space Crystals, 320 frames"): paid and reserved when queued, the two Recruits that
-//! entered first first (design change 0332), out of side C as a Seeker once trained, toward the rally point; the queue
+//! entered first first, out of side C as a Seeker once trained, toward the rally point; the queue
 //! its capacity bounds; X; a Release; and the right-click that sends Recruits in.
 
 use sc_sim::mover::MoveStatus;
@@ -52,7 +52,7 @@ fn q_needs_two_free_recruits_of_its_kind_inside() {
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// The plan's acceptance (slice M5-N6): "75 SC and two Recruits make a Seeker, which leaves through C after 320 frames
+/// The plan's acceptance: "75 SC and two Recruits make a Seeker, which leaves through C after 320 frames
 /// and drives to its rally point". Of three Recruits, Q reserves the two that entered first at once; 320 ticks of
 /// training, the command's tick counting as a producer's, and the first comes out into the doorway of side C as a
 /// Seeker, the same unit (`SimEvent::KindChanged`, no `Spawned`), half inside the middle of the side and facing out of

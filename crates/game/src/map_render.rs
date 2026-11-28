@@ -195,7 +195,7 @@ fn base_color(map: &Map, tile: Tile, heights: [f32; 4]) -> (Srgba, bool) {
     }
 }
 
-/// (M5-MM) The colour of tile `t` before the terrain mesh shades its faces: what the minimap paints it in, flat
+/// The colour of tile `t` before the terrain mesh shades its faces: what the minimap paints it in, flat
 /// (`crate::hud::minimap`). A tile off the map is a flat Plane's.
 pub fn tile_base_color(map: &Map, t: TilePos) -> Srgba {
     let heights = t.corners().map(|c| SurfacePoint::corner(map, c).height);

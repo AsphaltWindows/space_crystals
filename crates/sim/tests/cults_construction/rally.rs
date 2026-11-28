@@ -1,4 +1,4 @@
-//! (M5-S6) A rally point on a building its Recruits are still building (design change 0396;
+//! A rally point on a building its Recruits are still building (design change 0396;
 //! `systems/controls/selection.md > SelectionGroup`: "a building that will produce or release units can have its
 //! **RallyPoint set while still under construction or transformation** [...]. The rally point is kept when it
 //! completes"): an Armory's site takes one and keeps it, and its Militants go there; a building that never produces nor
@@ -35,7 +35,7 @@ fn held_rally(t: &TestSim, id: ObjectId) -> Option<(Option<Rally>, usize)> {
 /// `crates/game/tests/commands/recruit_ui/unfinished_rally.rs`): player 1's four Recruits build an Armory at [`SITE`],
 /// whose site takes a rally point on the ground, as on the finished building. Its production holds that alone, and
 /// nothing else of a producer's works yet: a Train goes to no producer ([`Reject::NoProducers`]). A rally point on the
-/// site itself clears it (design change 0086), and the site has no production again. Complete, the Armory keeps the
+/// site itself clears it, and the site has no production again. Complete, the Armory keeps the
 /// point, and the Militant it trains of a Recruit that went in comes out of side C and walks there.
 #[test]
 fn an_armory_under_construction_takes_a_rally_point_and_its_militants_go_there() {

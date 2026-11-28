@@ -1,5 +1,5 @@
 //! The serde form of [`Vision`]: each player's history, its Explored tiles, its records, the tiles still Visible for
-//! the fog delay, the attackers revealed to it and (M6-GR) its scans. The rest is derived from the objects when a save
+//! the fog delay, the attackers revealed to it and its scans. The rest is derived from the objects when a save
 //! is loaded.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -34,7 +34,7 @@ pub(crate) struct SavedVision {
     /// The attackers revealed to the player ([`super::reveal`]), by ascending id. Optional like `lingering`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) revealed: Vec<SavedReveal>,
-    /// (M6-GR) Its scans under way ([`super::scans`]), in the order they end. Optional like `lingering`, so that the
+    /// Its scans under way ([`super::scans`]), in the order they end. Optional like `lingering`, so that the
     /// saves without one are as they were.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) scans: Vec<Scan>,
@@ -104,7 +104,7 @@ impl Serialize for Vision {
 /// exactly `players`, in order: Explored rows of `map`'s size; records of objects the player doesn't own, each once, on
 /// the map and seen by `tick` at the latest; tiles that linger, each once, in order, on the map, their delays ending
 /// within the `Vision::fog_delay_ticks` after `tick`; reveals, each once, in id order, ending within the
-/// `Vision::reveal_ticks` after `tick`; and (M6-GR) scans on the map, of a finite radius above 0, in the order they
+/// `Vision::reveal_ticks` after `tick`; and scans on the map, of a finite radius above 0, in the order they
 /// end, after `tick`. The rest is derived from `objects` (all of the sim's), as at the end of the tick: tiles Visible
 /// now count as Explored even if the save forgot them, a tile a source sees no longer lingers, and the records of the
 /// objects in sight take their current state.
@@ -185,7 +185,7 @@ fn revealed(saved: &SavedVision, tick: Tick) -> Result<Vec<(ObjectId, Tick)>, St
     Ok(reveals)
 }
 
-/// (M6-GR) A player's saved scans ([`super::scans`]): each centred on the map, of a finite radius above 0, ending after
+/// A player's saved scans ([`super::scans`]): each centred on the map, of a finite radius above 0, ending after
 /// `tick`, in the order they end. Their tiles are stamped by the load's look at the objects.
 fn check_scans(map: &Map, saved: &SavedVision, tick: Tick) -> Result<(), String> {
     let player = saved.player.0;

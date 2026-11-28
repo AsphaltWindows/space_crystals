@@ -1,4 +1,4 @@
-//! The Colonists' golden games (slice M3-K1): `dev_skirmish` from its real start, played by script as
+//! The Colonists' golden games: `dev_skirmish` from its real start, played by script as
 //! `sc_sim::testing::colonists::skirmish` plays it (its module docs), through the gate:
 //! - [`opening`]: player 1 alone, gathering, training Drones, deploying, warping in a Bio Portal, training Sabre
 //!   Legionnaires and converting one;

@@ -22,7 +22,7 @@ const LINES: [&str; 4] = ["Cults, One Hall", "Cults, Two Halls", "GDO", "Colonis
 /// Design change 0382: "**Income/s**: delivered over the preceding 10 s (160 frames), divided by 10".
 const INCOME_WINDOW: Tick = 160;
 
-/// One line's figures at a checkpoint (design change 0382), in Space Crystals: what it gathered over the
+/// One line's figures at a checkpoint, in Space Crystals: what it gathered over the
 /// [`INCOME_WINDOW`] before it, ten times its income per second; "**Total mined**: delivered since 0:00, excluding the
 /// starting bank" (the GDO's: what its plates mined); "**Bank**: unspent crystals"; and "Spent on economy", which
 /// design change 0383 makes "**everything spent**" ("total crystals spent, net of refunds").

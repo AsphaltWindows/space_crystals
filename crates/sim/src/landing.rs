@@ -8,7 +8,7 @@
 //! is a ground target once down ([`down`], `combat::object_domain`), it is out of the air separation
 //! (`movement::air`), and one on a structure dies with it (`Sim::landed_on`).
 //!
-//! (M6-GH2) Landing and rearming at an Airfield — plan decision T88; `factions/gdo/structures/airfield.md > Aircraft
+//! Landing and rearming at an Airfield — plan decision T88; `factions/gdo/structures/airfield.md > Aircraft
 //! Support`, `systems/mechanics/aircraft_landing.md > Vertical` and `systems/mechanics/aircraft_landing.md > Assigned
 //! base`; design changes 0428 (answering Q0162) and 0423 (answering Q0157). An aircraft that rearms at an Airfield
 //! (`crate::aircraft`) flies home on a Return to Base or a Rebase (`orders::air_base`), lands on one of its Airfield's
@@ -511,7 +511,7 @@ pub(crate) fn take_off(
     if on.at.structure().is_some_and(|at| lands_on(kind, base) == Some(at)) {
         return false;
     }
-    // (M6-R3b) Nor a Docked carrier's Unload All, which it takes docked (`crate::carry`;
+    // Nor a Docked carrier's Unload All, which it takes docked (`crate::carry`;
     // `systems/mechanics/carrying.md > Docked carrier`: "any order makes it take off", but that one).
     if kind == OrderKind::UnloadAll && crate::carry::def_of_kind(unit).is_some_and(crate::carry::docks) {
         return false;

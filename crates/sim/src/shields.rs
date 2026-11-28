@@ -69,7 +69,7 @@ mod tests {
         assert_eq!(regenerate(9.9, 10.0), 10.0);
         // A maximum that fell below the Shields (none of the design's does) takes them down to it.
         assert_eq!(regenerate(12.0, 10.0), 10.0);
-        // Up to the maximum now: a transforming object's interpolated one (design change 0110).
+        // Up to the maximum now: a transforming object's interpolated one.
         assert_eq!(regenerate(14.9, 15.0), 15.0);
     }
 }

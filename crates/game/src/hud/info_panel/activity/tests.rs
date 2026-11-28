@@ -39,7 +39,7 @@ fn shown(sim: &Sim) -> Vec<String> {
 /// `core/entities.md > Object Type > InfoPanel` (design change 0105's first verification: "Select your own
 /// Barracks while it's producing. It shows its name, HP, progress, queue length and rally point"). Player 1's
 /// Deployment Center (1) and Barracks (2, at full power) with a Generator (3) flush against its exit side, so the
-/// first Peacekeeper stays in the doorway and the second waits inside at 100% (design change 0085); player 2's
+/// first Peacekeeper stays in the doorway and the second waits inside at 100%; player 2's
 /// Peacekeeper (4) in sight.
 #[test]
 fn a_barracks_shows_its_unit_queue_and_rally_point() {
@@ -100,7 +100,7 @@ fn a_barracks_shows_its_unit_queue_and_rally_point() {
             "Rally point: Deployment Center"
         ]
     );
-    // The building itself clears the rally point (design change 0086).
+    // The building itself clears the rally point.
     t.at(
         201,
         P1,
@@ -179,7 +179,7 @@ fn a_constructor_shows_its_construction_then_its_ready_building() {
     assert_eq!(shown(t.sim()), ["Generator ready to place"]);
 }
 
-/// Slice M3-E: a Beacon warping in a building shows the building and the Warp In's progress, "frames elapsed /
+/// A Beacon warping in a building shows the building and the Warp In's progress, "frames elapsed /
 /// WarpInTime" (`factions/colonists/economy.md > Warp In > HP/Shields Interpolation`) in whole percent rounded
 /// down, and nothing else (design change 0116: functions start at completion); cancelled, a Beacon again, it
 /// shows nothing. Player 1's Beacon (1) warps in a Robo Portal (4 × 4 tiles centred on it, WarpInTime 640 frames)
@@ -222,7 +222,7 @@ fn a_warp_in_shows_its_building_and_its_progress() {
     assert_eq!(shown(t.sim()), Vec::<String>::new(), "a Beacon again");
 }
 
-/// Slice M4-F, `factions/syndicate/tunnel_menus.md > Expansions under construction`: "**The Tunnel meanwhile** shows
+/// `factions/syndicate/tunnel_menus.md > Expansions under construction`: "**The Tunnel meanwhile** shows
 /// the progress". Player 1's Tunnel (1) builds a Hideout (400 frames) in its area from tick 1: its line names the
 /// expansion and its site's progress, a quarter after 100 frames, until the Tunnel's X cancels it.
 #[test]
@@ -296,7 +296,7 @@ fn a_tunnel_shows_the_tier_it_upgrades_to_and_its_progress() {
 /// map (design change 0387: "The part of its 10x10 area beyond the map edge yields **no Recruitable tiles**.
 /// Effectiveness still divides by the full 100"), so 49% and a capacity of 9.8, 9 (design change 0341: "Capacity is
 /// rounded down everywhere"). From its first step its Recruit is in production at 49 tiles a
-/// frame, and counts (design change 0342); out at 392 frames (192 × 100 / 49, rounded up), when its next Recruit starts
+/// frame, and counts; out at 392 frames (192 × 100 / 49, rounded up), when its next Recruit starts
 /// at once: the Hall's usage is 2. No queue line: a Hall has none to fill.
 #[test]
 fn a_recruitment_hall_shows_its_effectiveness_unit_control_and_recruit() {

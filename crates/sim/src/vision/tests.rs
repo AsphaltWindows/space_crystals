@@ -129,7 +129,7 @@ fn an_exempt_eye_sees_its_sight_range_over_any_ground() {
 }
 
 /// The update changes what differs, and the revision only when a tile's state does. A tile no source sees any more
-/// stays Visible for the fog delay (design change 0178), and turns Explored in the update of the tick its delay ends.
+/// stays Visible for the fog delay, and turns Explored in the update of the tick its delay ends.
 #[test]
 fn updates_change_only_what_moved() {
     let map = Map::new(30, 20);

@@ -64,7 +64,7 @@ pub struct OrderIssued {
     pub tick: Tick,
 }
 
-/// `systems/controls/interface.md > AwaitingTarget > Invalid target clicks` (design change 0065): a left-click
+/// `systems/controls/interface.md > AwaitingTarget > Invalid target clicks`: a left-click
 /// on a target the pending command can't use, which gave nothing (no order, nor a rally point the sim would take); the
 /// target is still awaited. For the feedback ([`feedback`]).
 #[derive(Message, Copy, Clone, Debug, PartialEq)]
@@ -98,7 +98,7 @@ pub struct CommandRefused {
     pub tick: Tick,
 }
 
-/// (Slice M5-X2) A data directory's files refused (`crate::data`): a file, a member of it and why ("tuning/combat.json:
+/// A data directory's files refused (`crate::data`): a file, a member of it and why ("tuning/combat.json:
 /// minimum_damage: expected a number"), or the game's refusal of their rules. The game keeps the rules it had. For the
 /// feedback ([`feedback`]), which shows it longer than a click's (`FeedbackTuning::refusal_ticks`).
 #[derive(Message, Copy, Clone, Debug, PartialEq)]

@@ -1,4 +1,4 @@
-//! (M4-O) Timings of the sim's ticks with 200 grenades in flight (the Director's note on performance): 200 test
+//! Timings of the sim's ticks with 200 grenades in flight (the Director's note on performance): 200 test
 //! throwers (`combat::testing`) attack the ground under a line of Peacekeepers, all at once, in volleys; 200 more
 //! Peacekeepers stand away from it, so that each blast takes its overlap with 400 objects (`super::super::area`). A
 //! unit test, as the throwers need the test defs; ignored by default, and printed, never asserted:
@@ -72,7 +72,7 @@ fn projectiles_perf_200_grenades_in_flight() {
     let mut t = battlefield();
     let (mut flying, mut flying_ticks, mut worst_flying) = (Duration::ZERO, 0_u32, Duration::ZERO);
     let (mut landing, mut landing_ticks, mut worst_landing) = (Duration::ZERO, 0_u32, Duration::ZERO);
-    // Every tick with a grenade in flight or landing, for the 99th percentile (slice M4-M).
+    // Every tick with a grenade in flight or landing, for the 99th percentile.
     let mut samples = Vec::new();
     let mut most = 0;
     for _ in 0..VOLLEYS {

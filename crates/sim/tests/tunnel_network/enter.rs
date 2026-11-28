@@ -12,8 +12,8 @@ fn validate(t: &TestSim, player: PlayerId, command: Command) -> Result<(), Rejec
 }
 
 /// The plan's acceptance for Enter, and `factions/syndicate/tunnels.md > Walking in`: "A unit leaves the map once it
-/// has walked into the Tunnel." A Guard ordered to Enter walks to the entry path, the half of Side A nearer Side D
-/// (design change 0248), and leaves the map into its owner's network, with its id.
+/// has walked into the Tunnel." A Guard ordered to Enter walks to the entry path, the half of Side A nearer Side D,
+/// and leaves the map into its owner's network, with its id.
 #[test]
 fn a_guard_walks_into_the_entry_path_and_leaves_the_map() {
     let mut t = base().start();
@@ -343,7 +343,7 @@ fn a_unit_inside_the_network_still_takes_its_army_cost() {
     assert_eq!(used(&t), before);
 }
 
-/// Slice M4-B: the Syndicate's own army cap, Tunnel Space, counts a unit inside the network as one on the map
+/// The Syndicate's own army cap, Tunnel Space, counts a unit inside the network as one on the map
 /// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: the units "currently-committed", design change 0265;
 /// plan decision T30: "for as long as the unit lives"), through `Sim::army_cap`'s held units. Player 1's Tier 1 Tunnel
 /// gives 12 (48 tunnel-region cells over 4); each Guard takes its TunnelSpaceCost of 1. The Guard that goes in keeps

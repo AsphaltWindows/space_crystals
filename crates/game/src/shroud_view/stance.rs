@@ -1,4 +1,4 @@
-//! (M6-CM) The channelling stance (`factions/cults/units/disciple.md > Spells > Mirage`: "when the parent Disciple
+//! The channelling stance (`factions/cults/units/disciple.md > Spells > Mirage`: "when the parent Disciple
 //! **starts channelling Shroud**, its illusions **play the same channelling animation**, but make **no cloud** (so a
 //! watching enemy can tell which one is real while it channels)"): a ring at the feet of every unit that stands
 //! channelling, its current order a Shroud (`sc_sim::shroud::stands_channelling`), a Disciple that channels and an

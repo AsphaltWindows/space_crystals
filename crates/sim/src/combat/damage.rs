@@ -146,7 +146,7 @@ pub fn resolve(hit: &Hit, shields: Option<f32>) -> Taken {
 ///   for a unit standing on several);
 /// - the Peacekeeper's raised Riot Shield (`factions/gdo/units/peacekeeper.md > Riot Shield`): "a 50% pre-armor
 ///   reduction ... multiplying with other pre-armor reductions" (`riot_shield::damage_factor`);
-/// - (M6-SN) the Null Chamber exit buff (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`:
+/// - the Null Chamber exit buff (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`:
 ///   "**Percentage damage-taken reduction**, applied **before armor**: damage taken = Attack Damage × (1 − reduction) −
 ///   armor"; `network::services::damage_factor`), 0.8 while the unit holds it.
 pub fn pre_armor_multiplier(map: &Map, o: &Object) -> f32 {
@@ -183,7 +183,7 @@ pub fn directional_multiplier(facing: f32, to_source: Vec2) -> f32 {
 /// Applies the tick's `hits`, in their order (attacker id order), each to the Shields and the HP its target has
 /// then ([`resolve`]), then finds the dead: every object a hit brought to 0 HP or less. All hits count, including
 /// those on a target an earlier hit in the list has already killed. Returns the dead in id order, for the removal
-/// path. (M6-CM) An illusion loses twice the HP ([`mirage::damage_taken`]), which its `SimEvent::Hit` says.
+/// path. An illusion loses twice the HP ([`mirage::damage_taken`]), which its `SimEvent::Hit` says.
 pub(super) fn apply(
     objects: &mut BTreeMap<ObjectId, Object>,
     hits: &[Hit],
@@ -194,7 +194,7 @@ pub(super) fn apply(
         let Some(o) = objects.get_mut(&hit.target) else {
             continue;
         };
-        // (M6-CM) An illusion's "double damage from all sources" (`crate::mirage`): the HP the hit takes, after every
+        // An illusion's "double damage from all sources" (`crate::mirage`): the HP the hit takes, after every
         // step of `systems/combat.md > DamageModifierOrder`, a release's share too.
         let factor = mirage::damage_taken(o);
         let Object {
@@ -234,7 +234,7 @@ pub(super) fn apply(
     struck
 }
 
-/// (M5-N4b) Where each attack whose hits are on a tick's list leaves from (`super::phases::Shooter::muzzle`: a unit's
+/// Where each attack whose hits are on a tick's list leaves from (`super::phases::Shooter::muzzle`: a unit's
 /// centre, a structure's, the footprint's edge for a unit firing from inside a building; a projectile's launch point,
 /// `super::Projectile::from`), for the Shroud's absorption ([`absorb`]): "an attack fired by a unit standing **under
 /// the cloud** is not absorbed; it hits normally" (`factions/cults/units/disciple.md > Spells > Shroud`), a projectile
@@ -271,7 +271,7 @@ impl Origins {
     }
 }
 
-/// (M5-N4b) The Shroud's absorption (`crate::shroud`; `factions/cults/units/disciple.md > Spells > Shroud`): each hit of
+/// The Shroud's absorption (`crate::shroud`; `factions/cults/units/disciple.md > Spells > Shroud`): each hit of
 /// the tick's list `hits` whose target is under a cloud of `clouds`, by its centre ("an object is under a cloud when its
 /// **centre** is inside the cloud's area"), goes into that cloud's buffer, its raw damage (the attack's Damage, or an
 /// area attack's share, before any modifier), and leaves the list, unless its attack leaves from under the same cloud
@@ -280,7 +280,7 @@ impl Origins {
 /// cloud, single-target and area alike, is **absorbed and redistributed**", and "It affects every ground object under
 /// it ... **not air units**"; "Underground objects are affected (user, 2026-11-26; Q0113) ... protected like ground
 /// objects": a target that a Ground area attack hits (`area::hits_domain`), whose hits only an anti-ground attack makes,
-/// a Ground or a Universal one. (M5-H1) Hits on a Sparrow under a cloud land in full (`tests/air/shroud.rs`).
+/// a Ground or a Universal one. Hits on a Sparrow under a cloud land in full (`tests/air/shroud.rs`).
 /// `targets` is phase 5e's snapshot, where the hits found them. Returns the hits absorbed, in their order, whose
 /// attackers their targets' owners still learn of (`super::step`; design change 0386: "An absorbed hit ... counts as
 /// landing on the object it was aimed at").
@@ -315,12 +315,12 @@ pub(super) fn absorb(
     absorbed
 }
 
-/// (M5-N4b) The Shroud's releases in phase 5e of `tick` (`crate::shroud::Clouds::take_releases`): each buffer due is
+/// The Shroud's releases in phase 5e of `tick` (`crate::shroud::Clouds::take_releases`): each buffer due is
 /// released "as **one area hit over the whole connected cloud** ... Each ground object under it takes its share by
 /// **overlap area** (systems/combat.md > AoEDamage), with armor applied once per release; the share falling on empty
 /// cloud area is **lost**", over its cloud's circles (as it was, for a cloud that ended). The hits go on `hits`, one
 /// for each object of `targets` that a Ground area attack hits (`area::hits_domain`: "Underground objects are affected
-/// ... and take their share of releases, as ground area damage hits them (Q0071)") with a part of its shape under the
+/// ... and take their share of releases, as ground area damage hits them") with a part of its shape under the
 /// cloud, under the AoE rules (`area::share`: the share, the effective FullArmor and the minimum by the part under
 /// it): "each receiver's share from a release is treated like any damage it receives: its own pre-armor reductions,
 /// armor and minimum damage apply as always (systems/combat.md > DamageModifierOrder), but **not directional armor**:

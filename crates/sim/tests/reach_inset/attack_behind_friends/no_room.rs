@@ -11,7 +11,7 @@
 //!
 //! An idle unit then takes the target again by itself after 32 ticks (`systems/controls/behaviors.md >
 //! BaseAutoTargeting > Unreachable auto-targets`, design change 0181), and fires once it is in range. An AttackMove
-//! treats the chase it gave up as one it can't finish (design change 0235, slice M3-L4): it walks on along its leg, and
+//! treats the chase it gave up as one it can't finish: it walks on along its leg, and
 //! takes the target again only within weapon range, or once it has moved or the known obstacles have changed
 //! (`orders::reach`).
 //!
@@ -148,7 +148,7 @@ fn watch(t: &mut TestSim, stories: &mut [Story], until: Tick) -> u32 {
 /// failed moves came after the leg's three attempts at another route (here, at a way round), when it was still
 /// stuck `STUCK_TICKS` after the last of them.
 fn assert_failure_rule(unit: u32, story: &Story) {
-    // (M4-W3) The grace four times over (once until design change 0323): each of the three attempts at another route
+    // The grace four times over (once until design change 0323): each of the three attempts at another route
     // and the giving up waits up to `STUCK_GRACE_TICKS` for a unit that touches nobody in the tick it is due, and
     // each attempt is timed from the one before. A unit shuffling a step along its blocker touched it in every
     // tick; one that takes a contact step across the corridor, a whole width, has nobody ahead of it for some ticks
@@ -252,7 +252,7 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
 /// fires." Each unit behind gives the building up once, on its AttackMove, and never takes it up again on it; it
 /// walks on along its leg, which is blocked by the first unit too, so that its AttackMove ends by the Failure rule
 /// in its turn. (Until 0235 it took the building up again after `GIVE_UP_RETRY_TICKS`, a lap of 116 ticks, and its
-/// AttackMove never ended.) Idle then, it tries for the building by itself every 32 ticks or so (design change 0181).
+/// AttackMove never ended.) Idle then, it tries for the building by itself every 32 ticks or so.
 ///
 /// And as in M3-G2's test they stay calm: once they have closed up (by tick 200), they don't step to and fro along
 /// the corridor, only sideways across it, and they plan few paths, where the bound is one a second for each of
@@ -265,7 +265,7 @@ fn in_a_corridor_the_units_behind_give_up_the_chase() {
     for (kind, n, x, spacing) in [(GUARD, 3, 560.0, 60.0), (PK, 4, 540.0, 40.0)] {
         let mut t = in_corridor(CORRIDOR, kind, n, (x, 224.0), spacing, order);
         let mut stories = vec![Story::default(); n as usize];
-        // (M4-W3) Closed up by tick 240 (200 until design change 0323): the last Peacekeeper crosses the corridor
+        // Closed up by tick 240 (200 until design change 0323): the last Peacekeeper crosses the corridor
         // by its contact step and back before it closes the last 24 su, in tick 219.
         watch(&mut t, &mut stories, 240);
         let closed_up: Vec<f32> = (FIRST..FIRST + n).map(|unit| t.pos(unit).x).collect();

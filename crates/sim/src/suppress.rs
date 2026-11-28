@@ -1,4 +1,4 @@
-//! (M5-N11) Suppress, the Prayer-mobile's screech — `factions/cults/units/prayer_mobile.md > Abilities`: "**Suppress**:
+//! Suppress, the Prayer-mobile's screech — `factions/cults/units/prayer_mobile.md > Abilities`: "**Suppress**:
 //! a screech in an **arc in front of it**. Affected units **temporarily can't attack**";
 //! `factions/cults/units/prayer_mobile.md > Placeholder stats`: "an arc of **90° total** in front of the vehicle's
 //! current facing, **5 grid units** long; units whose centre is inside can't attack for **4 s**. The driver aims it by

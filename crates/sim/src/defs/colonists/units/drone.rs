@@ -20,7 +20,7 @@ pub const BEACON_DEPLOYMENT: Recipe = Recipe {
 /// plan decision T25): it thrusts up to the equilibrium of 8 space units/frame (`MovementAttrs::max_speed`), 4 on
 /// Rugged terrain, and brakes with its omni-directional thrust. Design change 0205 raised its thrust and drag ×1.5
 /// (from 0.6 / 0.2 / 0.1), the same top speed reached sooner: about 65% of it after 7 frames, close to all of it
-/// after 20 (slice M3-K3).
+/// after 20.
 pub(crate) const DRONE: ObjectDef = ObjectDef {
     kind: ObjectKind::Drone,
     name: "Drone",
@@ -48,8 +48,8 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
             turn_rate: PI / 4.0,                // TurnRate: 45 degrees/frame
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // TurretAttributes - None: the HoverVehicle base can carry a turret (CanHaveTurret), and the Drone has none
-        // (design change 0154): it is unarmed.
+        // TurretAttributes - None: the HoverVehicle base can carry a turret (CanHaveTurret), and the Drone has none:
+        // it is unarmed.
         turret: None,
         attack: None,                    // AttackAttributes - None (unarmed)
         beacon_capacity_cost: Some(1),   // BeaconCapacityCost - 1
@@ -72,7 +72,7 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
             builds: &[],
             shares_builds: false,
         }),
-        // It repairs nothing (slice M5-N8): no Colonists repair is in the design.
+        // It repairs nothing: no Colonists repair is in the design.
         repairs: None,
         ..UnitDef::NONE
     }),
@@ -99,7 +99,7 @@ mod tests {
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(20.0), Some(10.0), Armor { point: 0.0, full: 0.0 }, 5.0)
         );
-        // Destructible - true, Groupable - true (design change 0125)
+        // Destructible - true, Groupable - true
         assert_eq!((def.destructible, def.groupable, def.selectable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
         // UnitBase - HoverVehicle, BeaconCapacityCost - 1

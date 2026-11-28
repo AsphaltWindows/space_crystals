@@ -1,8 +1,8 @@
 //! Warp In (slice M3-E; `factions/colonists/economy.md > Warp In`, `core/entities.md > Placement Validation > Warp
 //! In`): a Beacon transforms in place into an Egress Node, a Robo Portal or a Bio Portal. One test per acceptance
 //! point of the plan (`artifacts/director/m3-plan.md` §3.3 E): the timings, the interpolated maxima and the damage
-//! carried through them (design change 0110), the footprint derived from the Beacon (design change 0121), its ring
-//! (ground units block it, 0118), its sight (0119) and its claim from the first frame (0109), the cancel, the
+//! carried through them, the footprint derived from the Beacon, its ring
+//! (ground units block it, 0118), its sight and its claim from the first frame, the cancel, the
 //! destruction, the gate against `Sim::warp_in_check`, saves and replays; and the gate's rules, fuzzed. The
 //! scenarios are built with test maps and spawns, not with the Colonists' Starting Conditions.
 //! `TestSim` checks the movement invariants after every tick.
@@ -11,18 +11,18 @@
 //! - `timings`: each building's WarpInTime, its cost paid as the command applies, and the building at work from
 //!   the next tick;
 //! - `interpolation`: MaxHP and MaxShields interpolated by the formulas, and the damage taken while warping in or
-//!   before (design change 0110);
-//! - `footprints`: the footprint derived from the Beacon and its orientation (0121), its ring of tiles clear (0118),
-//!   every tile visible (0119), and solid from the first frame (0109);
-//! - `under_warp_in`: a building under Warp In takes no drop-off (0116), keeps providing Beacon Capacity (0112) and
-//!   keeps its owner undefeated (0113); destroyed, it refunds nothing (0115) and its last structure defeats its
+//!   before;
+//! - `footprints`: the footprint derived from the Beacon and its orientation, its ring of tiles clear,
+//!   every tile visible, and solid from the first frame;
+//! - `under_warp_in`: a building under Warp In takes no drop-off, keeps providing Beacon Capacity and
+//!   keeps its owner undefeated; destroyed, it refunds nothing and its last structure defeats its
 //!   owner;
-//! - `cancel`: the 75% refund and the Beacon back with the fraction of its HP (0111), and the cancel going to every
+//! - `cancel`: the 75% refund and the Beacon back with the fraction of its HP, and the cancel going to every
 //!   transforming object named;
 //! - `gate`: the gate's other rules, a transforming Beacon, the gate and `Sim::warp_in_check` in agreement, and
 //!   the gate fuzzed;
 //! - `saves`: a game saved in the middle of its Warp Ins, and its replay;
-//! - `rally` (slice M5-S6, design change 0396): a portal warping in takes a rally point and keeps it when it completes;
+//! - `rally`: a portal warping in takes a rally point and keeps it when it completes;
 //!   a cancelled Warp In loses it; an Egress Node takes none.
 
 mod cancel;
@@ -76,7 +76,7 @@ fn construction(objects: &[u32], command: ConstructionCommand) -> Command {
     }
 }
 
-/// A Warp In of `kind`, unturned: its footprint follows from the Beacon (design change 0121).
+/// A Warp In of `kind`, unturned: its footprint follows from the Beacon.
 fn warp(kind: ObjectKind) -> ConstructionCommand {
     WarpIn {
         kind,

@@ -1,4 +1,4 @@
-//! Defeat and the end of the game (slice M2-F2): `core/game_rules.md > Defeat Condition`, `> On Defeat` and `> End
+//! Defeat and the end of the game: `core/game_rules.md > Defeat Condition`, `> On Defeat` and `> End
 //! of Game`, plan decision T8, design changes 0101, 0102 and 0163 (slice M3-V: the draw).
 //!
 //! - **Defeat** (T8): a player is defeated in the tick their owned-structure count drops to 0. Every structure
@@ -10,9 +10,9 @@
 //!   never counted, and a player who loses their last structure and gains one in the same tick isn't defeated. The
 //!   defeat is recorded in hashed state (`Player::defeated_at`) with a [`SimEvent::PlayerDefeated`], and the gate
 //!   refuses every command from that player from then on (`Reject::Defeated`).
-//! - **On defeat** (0101): the player's units become neutral ([`to_neutral`]).
+//! - **On defeat**: the player's units become neutral ([`to_neutral`]).
 //! - **Sides** ([`allied`]): the sim has no team or alliance data, so every player is their own side.
-//! - **End of game** (0101): the defeat that leaves at most one side standing ends the game ([`Outcome`]); when it
+//! - **End of game**: the defeat that leaves at most one side standing ends the game ([`Outcome`]); when it
 //!   leaves none, the game is a draw (0163, [`Outcome::is_draw`]).
 
 use std::collections::BTreeMap;
@@ -45,7 +45,7 @@ pub struct Outcome {
     pub tick: Tick,
     /// The players of the side left standing, in id order: they see Victory, everyone else Defeat. A side wins as
     /// one ("it wins"), so a team's players defeated before the end win with it. Empty when the last sides were
-    /// defeated in the same tick: a draw (design change 0163), nobody wins and everyone sees Draw, the players
+    /// defeated in the same tick: a draw, nobody wins and everyone sees Draw, the players
     /// defeated before it too.
     pub winners: Vec<PlayerId>,
 }
@@ -56,7 +56,7 @@ impl Outcome {
         self.winners.contains(&player)
     }
 
-    /// Whether the game ended as a draw (design change 0163): every remaining side was defeated in its last tick,
+    /// Whether the game ended as a draw: every remaining side was defeated in its last tick,
     /// so nobody won, and every player sees Draw.
     pub fn is_draw(&self) -> bool {
         self.winners.is_empty()
@@ -152,7 +152,7 @@ pub(crate) fn step(
     }
 }
 
-/// `core/game_rules.md > On Defeat` (design change 0101): the objects of the `defeated` players stay on the map and
+/// `core/game_rules.md > On Defeat`: the objects of the `defeated` players stay on the map and
 /// belong to no one from now on. By T8 they are units only: a defeated player owns no structure. So no producer is
 /// ever handed over with its queue (the note from M2-D2 in plan §9: nothing to decide), and a unit leaving the
 /// doorway of its producer was let go when the building was removed.
@@ -166,7 +166,7 @@ pub(crate) fn step(
 /// - plans its path again (`Mover::repath`; the note from M2-E in plan §9): what it had was planned on its old
 ///   owner's knowledge grids, and a neutral unit plans on the true grids. A unit standing still has no goal to plan
 ///   for, so today this asks for nothing; it stays for whatever may keep a transferred unit moving;
-/// - (M5-N3) keeps its research (design change 0379: "**Research is kept too** [...]: the defeated player's completed
+/// - keeps its research (design change 0379: "**Research is kept too** [...]: the defeated player's completed
 ///   research is **frozen** at the moment of defeat and keeps applying to their former units [...], so nothing changes
 ///   on them"): a unit whose stats follow research, one with an Augmentation, keeps its owner's
 ///   (`Object::kept_research`), so its MaxHP, speed and weapon stay as they were: an Enhanced Constitution Militant of
@@ -202,7 +202,7 @@ fn to_neutral(objects: &mut BTreeMap<ObjectId, Object>, defeated: &[PlayerId], t
     }
 }
 
-/// `core/game_rules.md > End of Game` (design change 0101): the game ends once at most one side ([`allied`]) has a
+/// `core/game_rules.md > End of Game`: the game ends once at most one side ([`allied`]) has a
 /// player who isn't defeated. The winners are that side's players, all of them; nobody if no side is left, a draw
 /// (`> Draw`, design change 0163).
 fn game_end(players: &[Player], tick: Tick) -> Option<Outcome> {
@@ -240,7 +240,7 @@ mod tests {
     }
 
     /// Every player is their own side (no teams): the game goes on while two players stand, and the last one wins;
-    /// with nobody left, nobody wins: a draw (design change 0163).
+    /// with nobody left, nobody wins: a draw.
     #[test]
     fn the_last_player_standing_wins() {
         assert_eq!(game_end(&players(&[]), 9), None);

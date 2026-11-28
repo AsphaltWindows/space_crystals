@@ -1,4 +1,4 @@
-//! (M5-S6) A rally point on an Armory its Recruits are still building (design change 0396): its unfinished panel's C
+//! A rally point on an Armory its Recruits are still building: its unfinished panel's C
 //! next to X Cancel Construction, a right-click on the ground and the marker it shows, kept through completion, and
 //! the Militants trained there walking to it. The gate's rules and the other factions' unfinished buildings are the
 //! sim's (`crates/sim/tests/cults_construction/rally.rs`, `crates/sim/tests/warp_in/rally.rs`), the panel as plain

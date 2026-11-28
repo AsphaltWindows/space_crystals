@@ -77,7 +77,7 @@ fn a_unit_going_round_on_its_lean_side_never_steps_back() {
     assert!(pos.x < 500.0 && pos.y < 360.0, "{pos}");
 }
 
-/// `systems/units.md > UnitCollision > Units that already overlap` (design change 0106), for a pair that has no
+/// `systems/units.md > UnitCollision > Units that already overlap`, for a pair that has no
 /// Drone in it: "The overlap rule is general". A Peacekeeper inside a Guard walks out of it at full speed, straight
 /// through, and the Guard isn't moved (nothing writes another unit's position). Once the two are apart the Guard
 /// is solid: sent back, the Peacekeeper goes round it and never enters its box again.

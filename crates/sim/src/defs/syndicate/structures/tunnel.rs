@@ -54,10 +54,10 @@ pub(crate) const TUNNEL_DEF: TunnelDef = TunnelDef {
             }),
         },
     ],
-    // `> Tunnel Network > Transit delay` (design change 0245): "after a unit **enters** the network, there is a
+    // `> Tunnel Network > Transit delay`: "after a unit **enters** the network, there is a
     // **small delay before it can exit**: **2 seconds (32 frames), placeholder**". Flat, "not by distance".
     transit_delay: 32,
-    // `> Tunnel Network > Regeneration inside` (design change 0249): "every unit inside the Tunnel Network slowly
+    // `> Tunnel Network > Regeneration inside`: "every unit inside the Tunnel Network slowly
     // regenerates HP: **1% of its MaxHP per second, placeholder**".
     regen_per_second: 0.01,
 };
@@ -66,7 +66,7 @@ pub(crate) const TUNNEL_DEF: TunnelDef = TunnelDef {
 pub(crate) const TUNNEL_SITE: SiteDef = SiteDef {
     // `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`: "Cost = current Tunnels owned (all tiers
     // count), in Supplies"; "Lingering Tunnel ghosts count as Tunnels owned [...] (likewise a Tunnel under construction
-    // counts)" (design change 0233).
+    // counts)".
     price: SitePrice::SuppliesPerOwned,
     // `factions/syndicate/tunnels.md > Cost Scaling > Construction Time`: "480 frames (30 seconds)".
     frames: 480,
@@ -79,7 +79,7 @@ pub(crate) const TUNNEL_SITE: SiteDef = SiteDef {
 };
 
 /// `factions/syndicate/tunnels.md > Tunnel`: one type with a tier (plan decision T39; `crate::tunnel`). It blocks,
-/// sees and can be destroyed (slice M4-A), and takes the Agents' Space Crystals at its Side B hatch (slice M4-D). An
+/// sees and can be destroyed, and takes the Agents' Space Crystals at its Side B hatch. An
 /// Agent builds it (`> Constructed by - Agent`, slice M4-E: [`TUNNEL_SITE`]). The network, the Supplies at Side D and
 /// its upgrades come with slices M4-C to M4-I.
 pub(crate) const TUNNEL: ObjectDef = ObjectDef {
@@ -99,7 +99,7 @@ pub(crate) const TUNNEL: ObjectDef = ObjectDef {
         full: 16.0, // Tiers: FullArmor 16 (every tier)
     },
     // A surface structure (`core/map.md > Elevation > Structures only on flat terrain`): only the expansions may stand
-    // on slopes (design change 0005).
+    // on slopes.
     needs_flat_ground: true,
     structure: Some(StructureDef {
         // SymmetryType - ABCD, clockwise from the top: A the entrance and exit, B the crystal hatch, C the back wall
@@ -108,7 +108,7 @@ pub(crate) const TUNNEL: ObjectDef = ObjectDef {
         symmetry: SymmetryType::ABCD,
         build_radius_extension: 0,
         power: 0,
-        // Agents deliver to its hatches, crystals at Side B and Supplies at Side D (design change 0248), each "1 grid
+        // Agents deliver to its hatches, crystals at Side B and Supplies at Side D, each "1 grid
         // square, near the middle of the side" (0255 point 6; `economy::drop_off`), one Agent at a time (plan
         // decision T34, with the side rule in its def). Supplies from slice M4-I on.
         drop_off: Some(DropOff::Hatches {
@@ -166,7 +166,7 @@ mod tests {
             ]
         );
         // `> Tunnel Network`: the transit delay, "2 seconds (32 frames)", and the regeneration, "1% of its MaxHP per
-        // second" (design changes 0245 and 0249).
+        // second".
         let network = structure.tunnel.unwrap();
         assert_eq!((network.transit_delay, network.regen_per_second), (32, 0.01));
         // Design change 0248: crystals at the hatch on Side B, Supplies at the one on Side D.
@@ -236,9 +236,9 @@ mod tests {
         }
     }
 
-    /// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs` (slice M4-G): "**Upgrade to Tier 2**: 2 + 2 x
+    /// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "**Upgrade to Tier 2**: 2 + 2 x
     /// (number of T2+ Tunnels owned)", "**Upgrade to Tier 3**: 3 + 3 x (number of T3 Tunnels owned)", each in "480
-    /// frames (30 seconds)" (design change 0229); no upgrade reaches the base tier.
+    /// frames (30 seconds)"; no upgrade reaches the base tier.
     #[test]
     fn each_upgrade_takes_480_frames_and_its_price_rule() {
         let upgrades: Vec<Option<(u32, u32, u32)>> = (TUNNEL_DEF.tiers.iter())

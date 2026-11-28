@@ -204,7 +204,7 @@ fn shift_let_go_before_a_click_keeps_targeting() {
     assert_eq!(orders(&app), [given(&[1], attack(ENEMY_PK), false)]);
 }
 
-/// Shift counts as the button goes down, where the click does (design change 0068): Shift let go while the button
+/// Shift counts as the button goes down, where the click does: Shift let go while the button
 /// is still held, after a queued click, still queues that click's order, and targeting ends after it.
 #[test]
 fn shift_counts_as_the_button_goes_down() {

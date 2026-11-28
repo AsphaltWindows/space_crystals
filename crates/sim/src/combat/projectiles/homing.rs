@@ -1,4 +1,4 @@
-//! (M5-K) Homing projectiles — `systems/combat.md > HeadDisjointed`: "The Firing phase is short and spawns a projectile
+//! Homing projectiles — `systems/combat.md > HeadDisjointed`: "The Firing phase is short and spawns a projectile
 //! which tracks the target independently of the attacking unit's further actions. The unit enters Cooldown and
 //! Reloading while the projectile is in flight. The effect of the attack is delayed until the projectile reaches the
 //! target. The projectile cannot miss." The Rocketman's locked missiles are the first
@@ -26,7 +26,7 @@
 //!   Placeholder (not in the design, which says only "The projectile cannot miss"): the missile flies on to where its
 //!   target last stood and lands there, hitting nothing, as a FullyConnected shot at a target destroyed before it lands
 //!   "hits nothing" (`systems/combat.md > FullyConnected > Hit timing and overkill`: "Overkill is intentionally
-//!   wasteful"). (M5-S8) The Rocketman's locked missile, area damage since design change 0445 ("bursting on the
+//!   wasteful"). The Rocketman's locked missile, area damage since design change 0445 ("bursting on the
 //!   target"), bursts there all the same, in the domain of what it was fired at, fixed as it left: harmlessly, or on
 //!   whatever of that domain is there.
 

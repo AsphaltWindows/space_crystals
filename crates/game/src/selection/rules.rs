@@ -78,7 +78,7 @@ impl ControlState {
             .all(|id| objects.get(id).is_some_and(Selectable::is_own))
     }
 
-    /// `> MapClickSelection` (design changes 0011, 0048, 0052 and 0053): a click at the view point `at` on the map,
+    /// `> MapClickSelection`: a click at the view point `at` on the map,
     /// `double` for the second click of a double-click; `visible` is the world view (view space). On an own object, a
     /// unit or (slice M5-N7, design change 0410: "**Own buildings too**") a building:
     /// - a plain click selects that object alone;
@@ -91,7 +91,7 @@ impl ControlState {
     ///
     /// Units and buildings may mix, as own objects may (`> Selection > Constraints`). Any click on another object
     /// selects that object alone, so an enemy or a neutral object is always alone, also when the click is modified
-    /// (0048).
+    /// .
     ///
     /// On empty ground (`> BoxSelection > Empty clicks and boxes`, 0051 and 0052): a plain click clears the
     /// selection; a Shift-, Ctrl- or Ctrl+Shift-click changes nothing. Says whether the selection changed.
@@ -148,7 +148,7 @@ impl ControlState {
     /// The add inputs (`> BoxSelection > Shift + box (add)`, `> MapClickSelection`; design changes 0049, 0052 and
     /// 0053): adds the objects `ids` that the player may select to the selection, which keeps everything it holds and
     /// its ActiveGroup. Under the Constraints nothing is added when that would put a non-owned object together with
-    /// others: neither another player's or a neutral object into a selection of own objects (0049), nor anything into
+    /// others: neither another player's or a neutral object into a selection of own objects, nor anything into
     /// the selection of one non-owned object, which stays selected (`> Adding to a non-owned selection`, 0053). A
     /// full selection ([`super::MAX_SELECTED`]) takes no more. Says whether the selection changed.
     pub fn add_to_selection(&mut self, ids: impl IntoIterator<Item = ObjectId>, objects: &Selectables) -> bool {
@@ -223,7 +223,7 @@ impl ControlState {
     }
 
     /// `> Operations > Add`: merges the selection into the group, without duplicates. Only own objects go into
-    /// control groups (design change 0056): while another player's or a neutral object is selected, Add changes
+    /// control groups: while another player's or a neutral object is selected, Add changes
     /// nothing. Says whether the group took the selection.
     pub fn add_to_group(&mut self, group: ControlGroup, objects: &Selectables) -> bool {
         if !self.all_own(objects) {
@@ -262,7 +262,7 @@ impl ControlState {
     }
 
     /// `> GroupCycling`: Tab (`forward`) or Shift-Tab, in the order of the groups ([`Selection::groups`]), which is
-    /// the SelectionPanel's too (design change 0055).
+    /// the SelectionPanel's too.
     pub fn cycle_groups(&mut self, forward: bool) -> bool {
         self.selection.cycle(forward)
     }

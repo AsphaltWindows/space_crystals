@@ -234,7 +234,7 @@ mod tests {
         );
     }
 
-    /// Slice M4-B: the Tunnel Area's rules in the Problems list, each named with its object and the rule's text. A
+    /// The Tunnel Area's rules in the Problems list, each named with its object and the rule's text. A
     /// Syndicate layout's Tunnel 1 tile from the map's edge, whose Tier 1 area reaches off the map (design change
     /// 0242), and its Hideout outside that area.
     #[test]

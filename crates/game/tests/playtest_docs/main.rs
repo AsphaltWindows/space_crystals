@@ -8,7 +8,7 @@
 //! - **The controls doc can't drift**: its test fails when the doc isn't what the templates and the bindings give,
 //!   naming the line that differs and the command that regenerates it ([`keep_current`]).
 //! - **The placeholders list may**: slice M5-X1 moves the constants and their docs, so the list is regenerated at the
-//!   milestone's end (slice M5-Mb), and its test only checks that the scan works ([`rewrite_if_updating`]).
+//!   milestone's end, and its test only checks that the scan works ([`rewrite_if_updating`]).
 //!
 //! The tests read the variable, as the goldens read `SC_BLESS`, and set nothing: the tests share one process.
 

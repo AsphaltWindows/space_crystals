@@ -1,6 +1,6 @@
 //! The stacked-Tunnel soak (slice D's acceptance as the Director changed it for design change 0255): six Agents on
 //! two Tier 1 Tunnels sharing one field for ten minutes, the Tunnels "on opposite sides of the field, each hatch
-//! facing it, so every Agent's nearest Tunnel is its own" (design change 0259). Liveness: income keeps flowing, every
+//! facing it, so every Agent's nearest Tunnel is its own". Liveness: income keeps flowing, every
 //! Agent keeps delivering, and no Agent stands at a hatch that is free for longer than a stated bound. Ignored by
 //! default:
 //!

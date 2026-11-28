@@ -6,7 +6,7 @@
 //! node inside its camera's viewport.
 //!
 //! The game has no zoom (`core/camera.md > Zoom`). The map editor has its own: [`CameraZoom`] scales the view
-//! relative to the game's pixel scale, 28 GU across the full surface width. (Slice M5-X2) In a game, the zoom is the
+//! relative to the game's pixel scale, 28 GU across the full surface width. In a game, the zoom is the
 //! data files' view width over the built-in one (`follow_view_width`), 1 unless they tune it.
 //!
 //! The camera looks at view space (`crate::coords`): [`CameraView::center`] is a view point, the cursor maps to a
@@ -56,7 +56,7 @@ pub struct ViewportInsets {
 }
 
 /// Map editor zoom: how many times more world the view shows than the game, whose scale is 28 GU across the full
-/// surface width (`core/camera.md > Zoom`). Always 1 in the game, which has no zoom, unless (slice M5-X2) a data file
+/// surface width (`core/camera.md > Zoom`). Always 1 in the game, which has no zoom, unless a data file
 /// tunes the view's width (`CameraTuning::view_width_gu`): then the tuned width over the built-in one
 /// (`follow_view_width`).
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
@@ -279,7 +279,7 @@ fn spawn_cameras(mut commands: Commands, surface: Res<RenderSurface>) {
     ));
 }
 
-/// (Slice M5-X2) The game's view as wide as the data files tune it (`CameraTuning::view_width_gu`, `crate::data`): its
+/// The game's view as wide as the data files tune it (`CameraTuning::view_width_gu`, `crate::data`): its
 /// [`CameraZoom`], the tuned width over the built-in one, 1 as long as no data file changes it, a restart's included.
 /// Only in a game launched as one (`ClientMode::Game`): the editor and its play-tests keep their own zoom, and run with
 /// the built-in tuning.

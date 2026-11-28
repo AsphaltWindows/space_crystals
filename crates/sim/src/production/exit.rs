@@ -1,6 +1,6 @@
-//! The exit doorways — `core/entities.md > Structure Type > Exit Doorway` (design change 0080) and the portals' energy
+//! The exit doorways — `core/entities.md > Structure Type > Exit Doorway` and the portals' energy
 //! doorway (design change 0145, `factions/colonists/structures/README.md > Portals > Portal Exits (energy doorway)`):
-//! where a producing structure releases its units and a building that holds units lets them out (slice M5-F1), and
+//! where a producing structure releases its units and a building that holds units lets them out, and
 //! the one case in which a unit's box may overlap a structure.
 //!
 //! A building's exit rule ([`exit_rule`]: `ProductionDef::exits`, or `HoldsDef::exit` for a building that holds units
@@ -13,11 +13,11 @@
 //!   through the first free one in its order ([`Doorway::order`]: the one facing the rally point, the bottom one
 //!   without a rally point, then clockwise; **Placeholder (not in the design: no building has several exit sides
 //!   now)**). A unit in the doorway is in the door whose side it is nearest
-//!   ([`Doorway::door_at`]), and leaves through that side alone. (M5-N2) The Garrison's one door (`ExitRule::AtOnce`)
+//!   ([`Doorway::door_at`]), and leaves through that side alone. The Garrison's one door (`ExitRule::AtOnce`)
 //!   is a side doorway too, which everyone it lets out comes out of at once (`Sim::step_holding`).
 //! - **An energy doorway** ([`EnergyDoorway`], `ExitRule::Centre`, `energy.rs`): the unit materializes at the centre
 //!   and moves straight out along a heading that leaves through an open side.
-//! - (M5-N7) **No doorway** for a runway's aircraft ([`Runway`], `ExitRule::Runway`, `runway.rs`): they appear over its
+//! - **No doorway** for a runway's aircraft ([`Runway`], `ExitRule::Runway`, `runway.rs`): they appear over its
 //!   `from` end and take off along it (`core/entities.md > Structure Type > Exit Doorway`: "Aircraft [...] are not
 //!   covered by this rule"). The runway's building holds units, which it lets out on the ground through its own exit's
 //!   doorway ([`exit_rule`]: the Airstrip's ejected and released Recruits, out of side C).
@@ -201,7 +201,7 @@ pub struct Door {
 /// none, by the exit of the units it holds (`HoldsDef::exit`, slice M5-F1: an Armory's Eject All, "Trained units and
 /// ejected Recruits exit through the exit side, one at a time through the exit doorway",
 /// `factions/cults/structures/armory.md > ExitSide - opposite short side (C)`). The two agree for a type with both
-/// (`defs_are_consistent`), but for (M5-N7) a runway's (`ExitRule::Runway`, the Airstrip's): its aircraft take off
+/// (`defs_are_consistent`), but for a runway's (`ExitRule::Runway`, the Airstrip's): its aircraft take off
 /// and use no doorway ([`Runway`]), so its doorway is the exit of the units it holds, which come out on the ground.
 /// `None` for a type that releases none.
 pub fn exit_rule(structure: &StructureDef) -> Option<ExitRule> {

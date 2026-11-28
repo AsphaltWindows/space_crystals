@@ -3,7 +3,7 @@
 //! 0108), and its targets 1 to 4, against the GDO's reference line (`played::plates_first`, slice M2-J1) measured
 //! the same way. Since design change 0236 (answering Q0055 and Q0072) the table is this measurement, rounded.
 //! Nothing here is tuned to the table: a figure out of the tolerance, or a target that fails, goes to the Designer
-//! with the measured table (0108).
+//! with the measured table.
 //!
 //! **The line** (`sc_sim::testing::colonists`): player 1 on the reference field (`colonists::reference_field`, design
 //! change 0107) from the Colonists' Starting Conditions, one Robo Portal and four Drones with 100 Space Crystals. The
@@ -297,7 +297,7 @@ fn delta(measured: f64, design: f64) -> f64 {
 /// - **the line as the design has it**: a Drone every 10 seconds, the portal never waiting for money or Beacon
 ///   Capacity; the 5th, 11th, 17th and 23rd Drones made deploy, and every deployment completes; the working Drones
 ///   and Beacons at the table's times are the design's where it gives them;
-/// - **each figure**, the Colonists' and the GDO's, within ±15% of the table (design change 0108);
+/// - **each figure**, the Colonists' and the GDO's, within ±15% of the table;
 /// - **the targets** as they read, target 1 as design change 0236 restated it.
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]

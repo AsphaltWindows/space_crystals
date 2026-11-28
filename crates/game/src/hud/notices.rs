@@ -3,7 +3,7 @@
 //! ticks, so a QA screenshot of a tick always shows it alike, and a sim replaced (a load, a replay) shows none of the
 //! old one's. A notice never takes the pointer: clicks pass through it to the map.
 //!
-//! - **The empty-station notice** (slice M4-I): a placeholder for design change 0256 point 3's notification
+//! - **The empty-station notice**: a placeholder for design change 0256 point 3's notification
 //!   (`factions/syndicate/units/agent.md > Gathering > Supplies`: "An empty station: the owner gets a notification
 //!   (notifications not designed yet)"; 0256's Implementation impact: "M4 may show it in a placeholder form"). When the
 //!   sim reports that a Supply Delivery Station where the local player's Agents gather has run out

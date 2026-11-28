@@ -77,7 +77,7 @@ fn record() -> Replay {
     ];
     let mut replay = Replay::new(scenario);
     let mut sim = replay.start();
-    // (M5-M1) Under the invariants, as the units' goldens are (`tests/golden/harness.rs`).
+    // Under the invariants, as the units' goldens are (`tests/golden/harness.rs`).
     let mut invariants = Invariants::new(&sim);
     replay.checkpoint(&sim);
     for tick in 1..=END {
@@ -122,7 +122,7 @@ fn json(replay: &Replay) -> String {
 }
 
 /// The game still does what it is there for: grenades flew, several at once; one blast hit two objects; the Hideout
-/// was hit, again and again until it fell (design change 0293); and some died of it all.
+/// was hit, again and again until it fell; and some died of it all.
 fn check(replay: &Replay) {
     let mut sim = replay.start();
     let (mut launched, mut most_in_flight, mut most_in_one_blast) = (0, 0, 0);

@@ -29,7 +29,7 @@ fn in_doorway(t: &TestSim, building: ObjectId) -> Vec<ObjectId> {
         .collect()
 }
 
-/// The plan's acceptance (slice M5-F1): "Eject All streams the pool out of side C, one at a time." The first comes out
+/// The plan's acceptance: "Eject All streams the pool out of side C, one at a time." The first comes out
 /// in the tick of the command, the others longest inside first, each "half inside the building, at the middle of the
 /// exit side" (`core/entities.md > Structure Type > Exit Doorway` 1) once the one before it has walked clear of the
 /// doorway (3: "the next unit can only appear once the doorway is free"): never two in the doorway, and a few ticks

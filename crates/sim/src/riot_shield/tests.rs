@@ -67,7 +67,7 @@ fn unit(kind: ObjectKind, up: u32) -> Object {
 
 /// Design change 0173: the two types share one shield, which names them; the Peacekeeper starts with it down, the
 /// Peacekeeper (Shielded) with it up. `factions/gdo/units/peacekeeper.md > Toggle time`: 6 frames, a placeholder
-/// (design change 0174) that "should stay under half a second".
+/// that "should stay under half a second".
 #[test]
 fn both_types_carry_the_one_shield() {
     let def = |kind: ObjectKind| *kind.def().unit.as_ref().unwrap().riot_shield.as_ref().unwrap();

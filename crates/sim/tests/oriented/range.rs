@@ -18,7 +18,7 @@ fn field() -> String {
     format!("{}\n", ".".repeat(24)).repeat(24)
 }
 
-/// The Seeker (#1) comes in facing east, 64 su west and 364 su south of [`AT`], and is sent there. (M5-V2) It can't
+/// The Seeker (#1) comes in facing east, 64 su west and 364 su south of [`AT`], and is sent there. It can't
 /// turn in place (`systems/units.md > FixedTurnRadiusMovement`): it turns left on its 64 su circle as it sets off and
 /// drives north onto the point, where it stands facing north to within 0.01 rad.
 fn a_seeker_facing_north() -> TestSim {

@@ -88,7 +88,7 @@ fn peacekeeper_attacks_every_17_ticks() {
     assert_eq!(attack_ticks(&t, ATTACKER), [4, 21, 38, 55]);
 }
 
-/// `factions/syndicate/units/guard.md`, its laser rifle (design change 0186): Aim 4, Firing 1, Cooldown 3, Reload
+/// `factions/syndicate/units/guard.md`, its laser rifle: Aim 4, Firing 1, Cooldown 3, Reload
 /// 16, a period of 24 ticks. Ordered in tick 2, it aims in ticks 2–5, fires in 6, cools down in 7–9 and reloads in
 /// 10–25; the next sequence starts in 26. Its third hit of 17 kills the Peacekeeper (50 HP, PointArmor 1).
 #[test]

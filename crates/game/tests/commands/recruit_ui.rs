@@ -3,10 +3,10 @@
 //! over an Armory, the gathering pointers and a load carried; and Tab, which stops once on the Recruits. Its panel's
 //! letters and its two Construct menus, each building in its fixed slot and greyed until it can be built, are
 //! [`menus`]'s; a Construct menu's placement for the whole group, the Shift chain and a Hall placed flush against the
-//! map's edge (slice M5-S4) [`placing`]'s; the Repair pointer, D Repair and the right-click on a damaged building
-//! [`repairing`]'s (slice M5-N8); the door arrows on the Armory's ghost and on the selected Armory [`doors`]' (design
-//! changes 0390 and 0394); the rally point of an Armory being built [`unfinished_rally`]'s (design change 0396); a
-//! right-click in the Construct menu and in its placement (design change 0400) [`right_click`]'s.
+//! map's edge [`placing`]'s; the Repair pointer, D Repair and the right-click on a damaged building
+//! [`repairing`]'s; the door arrows on the Armory's ghost and on the selected Armory [`doors`]' (design
+//! changes 0390 and 0394); the rally point of an Armory being built [`unfinished_rally`]'s; a
+//! right-click in the Construct menu and in its placement [`right_click`]'s.
 
 mod doors;
 mod menus;
@@ -358,7 +358,7 @@ fn the_enter_gather_and_return_pointers() {
 /// Design change 0072's Verification 4: "Pressing Tab with Recruits and Soldiers selected stops once on the Recruits as
 /// a group". Four Recruits and two Militants are two SelectionGroups: Tab goes from one to the other and back, and the
 /// panel follows, the Recruits' Construct menus a group command, their A Attack a common one, the whole selection's
-/// (design change 0397).
+/// .
 #[test]
 fn tab_stops_once_on_the_recruits() {
     let mut app = recruit_game(0);

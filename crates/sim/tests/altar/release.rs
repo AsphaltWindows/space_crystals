@@ -56,7 +56,7 @@ fn a_release_lets_a_unit_of_the_type_and_state_out_unchanged_4_ticks_later() {
     assert!(o.pos.distance(RALLY) < 40.0, "at the rally point: {}", o.pos);
 }
 
-/// The brief's acceptance (design change 0337): "Fully augmented units: one enters; its R tile is enabled with Release
+/// The brief's acceptance: "Fully augmented units: one enters; its R tile is enabled with Release
 /// only; Release or Eject All brings it out." (`> Entry`: "Fully augmented units (both Augmentations already applied)
 /// can also enter, but there is nothing to apply to them"; the tile is the client's, `crates/game/tests/commands/
 /// altar.rs`.) Two Disciples with both go in, and every order is refused them; a Release lets the first one in out,

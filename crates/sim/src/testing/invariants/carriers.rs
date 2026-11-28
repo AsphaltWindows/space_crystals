@@ -1,4 +1,4 @@
-//! (M6-ST1) The carrier invariant U1 (`crate::carry`, `network::Place::Carrier`): a passenger is aboard a carrier in
+//! The carrier invariant U1 (`crate::carry`, `network::Place::Carrier`): a passenger is aboard a carrier in
 //! the game, on the map or held in its owner's Tunnel Network, not itself, of a type that carries (`UnitDef::carries`),
 //! its own owner's, and of a base the carrier's hold takes (`carry::takes`): it boarded so (`Sim::board`), its carrier
 //! changes its type only into one that carries too (a carrier's two types, the Subterranean Transport's), and the

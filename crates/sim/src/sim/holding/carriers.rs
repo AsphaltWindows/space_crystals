@@ -1,4 +1,4 @@
-//! (M6-ST1) Carriers in a game (`crate::carry`, plan decision T94): their passengers as the sim shows them, the places
+//! Carriers in a game (`crate::carry`, plan decision T94): their passengers as the sim shows them, the places
 //! they take ([`Sim::room`] counts them), the gate's rule for an Unload All, its step in the economy phase, and the
 //! passengers' part of the removal path. The way aboard is the Enter order's (`Sim::board`, `sim/network/entries.rs`).
 //!
@@ -116,8 +116,8 @@ impl Sim {
     /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "Only available if StoredRecruits is not
     /// empty"). Whether one unloads now, above ground (`carry::loads`), is its type's rule, checked last
     /// (`vehicle_deploy::can_take`). A queued Unload All is judged as it is given: one that starts with no one aboard
-    /// ends at once. (M6-R2) `at` is its point, for a targeted one: each carrier takes the form its archetype gives
-    /// (`carry::unloads_at_a_point`: a Landing carrier's is targeted, a Ground carrier's not). (M6-R3b) A Docked
+    /// ends at once. `at` is its point, for a targeted one: each carrier takes the form its archetype gives
+    /// (`carry::unloads_at_a_point`: a Landing carrier's is targeted, a Ground carrier's not). A Docked
     /// carrier takes it only while it is docked ([`Sim::loads_now`]): of them, unless the order is queued, those that
     /// are, else [`Reject::NotDocked`]; a queued one is judged as it starts (`Sim::step_unloads`).
     pub(in crate::sim) fn check_unload(
@@ -149,7 +149,7 @@ impl Sim {
         Ok(loaded)
     }
 
-    /// (M6-R2) The gate for a Load of `player`'s unit `unit` (`crate::carry`, `orders::unload`): the carriers among
+    /// The gate for a Load of `player`'s unit `unit` (`crate::carry`, `orders::unload`): the carriers among
     /// `units` that take the Load (`carry::loads_by_order`), else [`Reject::LacksAbility`]; the unit is `player`'s, on
     /// the map ([`Reject::NotOwned`], [`Reject::UnknownObject`]), and of them those other than it that take it in
     /// (`network::lets_in`: their hold takes its base, with no Supplies aboard), else [`Reject::NotAccepted`]. Their
@@ -190,8 +190,8 @@ impl Sim {
     /// The unloads (`orders::unload`), in the economy phase (module docs): each carrier before `first_new` whose
     /// current order is an Unload All, in id order, once it is at rest (`Mover::momentum`: it brakes off its speed from
     /// the order's start, which stopped it), ends it and unloads ([`Sim::unload`]); one that doesn't load now
-    /// (`carry::loads`: a hand-edited save's, (M6-R3b) or a Docked carrier not docked as a queued one starts) ends it
-    /// with no unload. (M6-R2) A Landing carrier on a targeted one waits until it is down in the field
+    /// (`carry::loads`: a hand-edited save's, or a Docked carrier not docked as a queued one starts) ends it
+    /// with no unload. A Landing carrier on a targeted one waits until it is down in the field
     /// (`landing::Spot::Field`), then ends it, unloads and takes off by itself
     /// (`systems/mechanics/carrying.md > Landing carrier`: "then **takes off by itself** once loading or unloading is
     /// done"; `landing::lift_off`).
@@ -228,7 +228,7 @@ impl Sim {
         }
     }
 
-    /// (M6-R2) The Loads (`orders::unload`, `systems/mechanics/carrying.md > Landing carrier`: "it flies to the unit,
+    /// The Loads (`orders::unload`, `systems/mechanics/carrying.md > Landing carrier`: "it flies to the unit,
     /// lands beside it, and the unit walks in"), in the economy phase: each carrier before `first_new` on a Load, in id
     /// order. Down in the field (`landing::Spot::Field`), it sends its unit onto it, once: an Enter, in place of the
     /// unit's orders (`Orders::give`), which boards it as any Enter does (`Sim::board`). The order ends, the carrier
@@ -280,13 +280,13 @@ impl Sim {
         }
     }
 
-    /// (M6-R3b) The structure `o` is landed on, landing or down (`landing::at`): a Docked carrier's dock, if it is
+    /// The structure `o` is landed on, landing or down (`landing::at`): a Docked carrier's dock, if it is
     /// docked (`carry::docked`).
     pub(in crate::sim) fn dock_of(&self, o: &Object) -> Option<&Object> {
         landing::at(o).and_then(|id| self.objects.get(&id))
     }
 
-    /// Whether carrier `o` takes units in and lets them out now (`carry::loads`), (M6-R3b) a Docked carrier by the
+    /// Whether carrier `o` takes units in and lets them out now (`carry::loads`), a Docked carrier by the
     /// structure it is landed on ([`Sim::dock_of`]).
     pub(in crate::sim) fn loads_now(&self, o: &Object) -> bool {
         carry::loads(o, self.dock_of(o))
@@ -299,7 +299,7 @@ impl Sim {
         }
     }
 
-    /// (M6-R2) `carrier` takes off by itself (`landing::lift_off`), if it is on a spot: a Landing carrier done loading
+    /// `carrier` takes off by itself (`landing::lift_off`), if it is on a spot: a Landing carrier done loading
     /// or
     /// unloading (`crate::carry`).
     pub(in crate::sim) fn take_off_carrier(&mut self, carrier: ObjectId) {
@@ -332,7 +332,7 @@ impl Sim {
             .filter_map(|&(_, kind)| Some((kind.def().silhouette()? / 2.0).length()))
             .fold(0.0, f32::max);
         let facing = o.facing;
-        // (M6-R3b) A Docked carrier's along its structure's side, each passenger at the nearest free spot of the rows.
+        // A Docked carrier's along its structure's side, each passenger at the nearest free spot of the rows.
         let dock = self.dock_of(o).filter(|&dock| carry::docked(o, Some(dock)));
         let rings: Vec<Vec<Vec2>> = (0..rules().tuning.holding.unload_rings)
             .map(|ring| match dock {

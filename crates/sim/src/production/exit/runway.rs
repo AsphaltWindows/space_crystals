@@ -1,4 +1,4 @@
-//! (M5-N7) A runway (`ExitRule::Runway`, plan decision T71): the Airstrip's, where its aircraft take off
+//! A runway (`ExitRule::Runway`, plan decision T71): the Airstrip's, where its aircraft take off
 //! (`factions/cults/structures/airstrip.md > Production`: "A finished aircraft **takes off from the Airstrip** to its
 //! RallyPoint; Cults aircraft (so far) never land back"). They use no doorway: "Aircraft and units released underground
 //! ... are not covered by this rule" (`core/entities.md > Structure Type > Exit Doorway`), so nothing on the runway

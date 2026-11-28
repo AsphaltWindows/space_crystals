@@ -29,7 +29,7 @@ fn set_drop_off(player: PlayerId, units: &[u32], node: u32) -> PlayerCommand {
 #[test]
 fn the_gate_rejects_invalid_worker_commands_and_they_change_nothing() {
     // Patch 1; patch 2 under player 1's plate 9, powered by its Generator 10; patch 3 far in the fog, known from the
-    // start (design change 0159); player 1's node 4, Drone 5 and Peacekeeper 6; player 2's node 7 and Drone 8.
+    // start; player 1's node 4, Drone 5 and Peacekeeper 6; player 2's node 7 and Drone 8.
     let scenario = flat(24, 10)
         .spawn(PATCH, None, tile(5, 2))
         .spawn(PATCH, None, tile(7, 2))

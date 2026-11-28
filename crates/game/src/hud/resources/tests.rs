@@ -20,7 +20,7 @@ fn texts(sim: &Sim, player: PlayerId) -> Vec<String> {
 /// `factions/gdo/overview.md > DisplayHud` on the starting base of `factions/gdo/economy.md > Starting Conditions`
 /// (design change 0090's first verification: "Power 21/30"; Supplies 1),
 /// then with a Barracks before any Generator (its second: "51/30", in red). The banks start at the Starting
-/// Conditions' 100 Space Crystals (slice M2-F1).
+/// Conditions' 100 Space Crystals.
 #[test]
 fn the_gdo_bar_reads_the_banks_power_and_unit_control() {
     let base = || {
@@ -194,11 +194,11 @@ fn the_syndicate_bar_reads_their_banks_and_tunnel_space() {
     assert_eq!(texts(&sim, P1)[2], "Tunnel Space 12/10!");
 }
 
-/// `factions/cults/overview.md > DisplayHud` (slice M5-C): Space Crystals, and Unit Control as used / available
+/// `factions/cults/overview.md > DisplayHud`: Space Crystals, and Unit Control as used / available
 /// (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`). A Recruitment Hall on open Plane
 /// provides 20; two map Recruits, no Hall's, are orphaned points (design change 0344: "Recruits no Hall produced
-/// (custom maps, debug) are orphans from the start"), and the Hall's Recruits count from the start of their production
-/// (design change 0342). The Hall lost (a Storage keeps the player in the game), its capacity goes, and so does its
+/// (custom maps, debug) are orphans from the start"), and the Hall's Recruits count from the start of their production.
+/// The Hall lost (a Storage keeps the player in the game), its capacity goes, and so does its
 /// Recruit in production, while the one out stays, over capacity and not in red. A player not in the game shows
 /// nothing.
 #[test]

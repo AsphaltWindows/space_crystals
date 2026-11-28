@@ -1,5 +1,5 @@
 //! Construction times (`docs/architecture/economy.md > Economy > Recipe timing`): at full power, and under the power
-//! penalty, which slows the Extraction Facility and never the Deployment Center (design change 0089).
+//! penalty, which slows the Extraction Facility and never the Deployment Center.
 
 use super::*;
 

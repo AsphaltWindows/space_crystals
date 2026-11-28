@@ -62,10 +62,10 @@ fn field() -> TestSim {
     t
 }
 
-/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area display` (design change 0299): "Selecting one of your
+/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`: "Selecting one of your
 /// Tunnels shows its Tunnel Area", each own Tunnel in the selection at its tier now; "Enemy Tunnel Areas are never
 /// shown", seen or not; a Guard has none. An own Tunnel that upgrades shows its current area, not the larger one it
-/// reserves (slice M4-G).
+/// reserves.
 #[test]
 fn the_selection_shows_its_own_tunnels_areas_only() {
     let mut t = field();
@@ -134,7 +134,7 @@ fn undrillable_ground_the_player_knows_is_red_in_its_ring() {
 }
 
 /// Design change 0300: "off-map cells (confirmed)" are red. A Tunnel 2 tiles from the west edge has its Tier 1 area
-/// on the map (design change 0283) and both rings off it on that side: Tier 2's column of 10, Tier 3's column of 12
+/// on the map and both rings off it on that side: Tier 2's column of 10, Tier 3's column of 12
 /// and its two corner cells beyond the edge. The map's edge shows them, a mark on the west side of each of the 12
 /// tiles of column 0 they lie across from.
 #[test]
@@ -169,7 +169,7 @@ fn an_own_tunnels_area_is_red_where_the_rings_would_overlap_it() {
 
 /// What the ghost's check counts against the player's own Tunnels (`sc_sim::Sim::build_check`), each of which would
 /// block an upgrade once built (module docs of `rings`): player 1's Tunnel 1 at its Tier 1 area, Tunnel 2, upgrading,
-/// at the Tier 2 area it reserves (slice M4-G), the site Agent 5 started (design change 0289 point 3) and the Tier 1
+/// at the Tier 2 area it reserves, the site Agent 5 started (design change 0289 point 3) and the Tier 1
 /// area of Agent 6's pending ghost (0289 point 2); never player 2's Tunnel. The ghosts of the Agent placing don't
 /// count while a click without Shift would replace its orders.
 #[test]

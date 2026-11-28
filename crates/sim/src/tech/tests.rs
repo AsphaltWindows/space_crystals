@@ -4,7 +4,7 @@
 //! Syndicate expansion's (the Vault's kind, on the Chemical Plant) and a worker-built one's (on the Tunnel). The
 //! design's own, the Optics Lab and the Guard, and the Chemical Plant and the Grenadier (slice M4-U, whose recipe
 //! replaced the stand-in this module had), are played in `crates/sim/tests/prerequisites/`. [`losing`] is the table of
-//! what losing one leaves going, for every faction, with test prerequisites and the design's (design change 0335).
+//! what losing one leaves going, for every faction, with test prerequisites and the design's.
 
 use crate::command::{Command, DebugCommand, PlayerCommand, TunnelCommand};
 use crate::construction::ConstructionCommand;

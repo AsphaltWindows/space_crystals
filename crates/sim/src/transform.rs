@@ -8,7 +8,7 @@
 //!   is the target kind from the first frame (`Sim::change_kind`; design change 0109: "the object is the target
 //!   building under Warp In from the first frame, with its full footprint claimed at once"), so no unit can walk onto
 //!   a building in the making, and it counts as a structure for defeat (`core/game_rules.md > Defeat Condition`,
-//!   design change 0113), auto-targeting (design change 0103), Beacon Capacity (`factions/colonists/economy.md > Beacon
+//!   design change 0113), auto-targeting, Beacon Capacity (`factions/colonists/economy.md > Beacon
 //!   Capacity Retention`: "A building being warped in keeps providing 5", design change 0112; `economy::army`) and the
 //!   fog's records. Its functions wait for completion (design change 0116: "Production, drop-off, research and
 //!   abilities start at completion"): it holds back what it would produce, construct or mine (`Sim::step_transforms`),
@@ -37,7 +37,7 @@
 //!   tiles consumed, the others clear of ground units of any player, 0118); `ConstructionCommand::CancelTransform` goes
 //!   to every transforming object it names (`factions/colonists/economy.md > Cancel Warp In`): "refunds 75% of the
 //!   building's resource cost (rounded down), and the structure reverts to being a normal, fully-functional Beacon" on
-//!   its old tiles (design change 0109), keeping the fraction of its HP it had, at least 1 ([`keep_fraction`], design
+//!   its old tiles, keeping the fraction of its HP it had, at least 1 ([`keep_fraction`], design
 //!   change 0111), with a `SimEvent::TransformCancelled`. Both apply in the commands phase, before phase 5b brings the
 //!   grids up to date with the footprint.
 //! - **Destroyed** (`factions/colonists/economy.md > Vulnerability`: "If destroyed mid-Warp-In, the Beacon is destroyed
@@ -232,7 +232,7 @@ pub fn warp_in_recipe(beacon: ObjectKind, kind: ObjectKind) -> Option<&'static R
     warp_in_recipes(beacon).iter().find(|r| r.kind == kind)
 }
 
-/// `factions/colonists/economy.md > Warp In > Warp In Command` (design change 0121): the footprint of a `kind`
+/// `factions/colonists/economy.md > Warp In > Warp In Command`: the footprint of a `kind`
 /// building warped in on the Beacon standing at `beacon`, turned by `orientation`. It is derived, never chosen: the
 /// command carries no position, and there is no snapping to the cursor. In the default orientation the footprint is
 /// "centered on the Beacon's location"; an odd-sized building, which can't be (the 3 × 3 Bio Portal on the 2 × 2
@@ -242,7 +242,7 @@ pub fn warp_in_recipe(beacon: ObjectKind, kind: ObjectKind) -> Option<&'static R
 /// vertical flip the extra row to the top, each quarter turn the extras to the next corner clockwise. An
 /// even-sized building is centred exactly in every orientation: the Egress Node (2 × 2) on the Beacon's own tiles,
 /// the Robo Portal (4 × 4) one tile beyond them all round. The command gate, [`crate::Sim::warp_in_check`] and the
-/// Warp In ghost (slice M3-J1) all take the footprint from here. `None` for a kind without a tile footprint (a
+/// Warp In ghost all take the footprint from here. `None` for a kind without a tile footprint (a
 /// unit); a footprint that would lie past the tile coordinates stops at their edge (it is off the map anyway).
 pub fn warp_in_footprint(beacon: &Placement, kind: ObjectKind, orientation: BuildingOrientation) -> Option<Placement> {
     let (w, h) = kind.def().tile_size()?;

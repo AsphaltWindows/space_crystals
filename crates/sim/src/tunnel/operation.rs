@@ -28,9 +28,9 @@ use crate::progress::Progress;
 /// What a Tunnel is doing as its one operation (module docs).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Operation {
-    /// Building the expansion that is this site, in its Tunnel Area (slice M4-F): its progress is the site's.
+    /// Building the expansion that is this site, in its Tunnel Area: its progress is the site's.
     Building(ObjectId),
-    /// Upgrading to tier `to`, the one above the Tunnel's own (slice M4-G): `progress` counts the frames of that
+    /// Upgrading to tier `to`, the one above the Tunnel's own: `progress` counts the frames of that
     /// tier's upgrade. Until it completes the Tunnel is at its tier, but for its Tunnel Area, of which it reserves the
     /// one of `to` ([`super::TunnelState::reserved_tier`]).
     Upgrading { progress: Progress, to: u8 },
@@ -61,7 +61,7 @@ impl StateHash for Operation {
                 h.tag(0);
                 site.hash(h);
             }
-            // (M4-G) Its own tag, then its progress and its tier.
+            // Its own tag, then its progress and its tier.
             Operation::Upgrading { progress, to } => {
                 h.tag(1);
                 progress.hash(h);

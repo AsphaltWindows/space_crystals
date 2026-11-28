@@ -61,7 +61,7 @@ fn random_point(rng: &mut Rng) -> Vec2 {
 /// takes to walk four sides of the map, more than the longest way around both walls (about three) and the fights on
 /// it. Only a run that fails waits this long.
 ///
-/// Per order in flight, not once (slice M3-K2): a unit's Shift-queued orders each take it as far again. Seed 5 has
+/// Per order in flight, not once: a unit's Shift-queued orders each take it as far again. Seed 5 has
 /// five Peacekeepers with three orders left at the last order, a Move and two queued AttackMoves, each to the other
 /// side of both walls; walking at full speed all along (progress every tick, no repath, no target dropped), they
 /// finish 2765 ticks after the last order, beyond the 2560 of a single order's allowance.

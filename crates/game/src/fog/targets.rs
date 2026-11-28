@@ -1,9 +1,9 @@
 //! What the local player knows of an object its orders and rally points target, as the client shows it:
-//! `core/vision.md > Explored > Targeting remembered objects` (design change 0139): "The order goes to the object's
+//! `core/vision.md > Explored > Targeting remembered objects`: "The order goes to the object's
 //! **last-known position**. [...] Nothing about the real state leaks: the cursor, the command and any rally marker
 //! treat the remembered object as present until the player sees otherwise." The sim's [`TargetView`]
 //! (`sc_sim::targets`), through a [`Sight`], so that it agrees with what the world view draws: the object itself
-//! while the sight shows it, the record drawn in its place while the player remembers it (slice M3-K2a). And whether
+//! while the sight shows it, the record drawn in its place while the player remembers it. And whether
 //! an attacker is revealed to the player ([`Sight::reveals`]); its shots are drawn only over the player's Visible
 //! tiles all the same (design change 0293, which replaced design change 0206's whole path).
 

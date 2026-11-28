@@ -5,7 +5,7 @@
 //! unit and structure (Guard, Laser Battery, Laser Turret) fires a **red** laser". "The turret has no commands"
 //! (`factions/syndicate/structures/laser_turret.md > Targeting`), so no panel: a selected one shows its InfoPanel
 //! alone, and its site the site's Cancel (`crate::command_ui::interface::templates::SITE_GRID`). Its label is its
-//! initials, "LT", as the Agent's D placeholder's was (slice M4-J1).
+//! initials, "LT", as the Agent's D placeholder's was.
 
 use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::PanelTemplate;

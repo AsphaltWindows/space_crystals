@@ -76,8 +76,8 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   its editable part generates; validation flags it (`ScenarioProblem::NotSymmetric`).
 - Built-in scenarios live in `scenarios.rs`, behind `by_name(name)` and `NAMES`, each with its default setup. Keep
   the two in sync, because the client's `--scenario` flag uses them. Currently there are `dev_skirmish`, a 64×48
-  Skirmish Default development map (Q0003) with 180° symmetry: starts in opposite corners, each with a GDO Starting
-  Layout whose Deployment Center sees and reaches its 8-patch field (design change 0095) and two plates on it, and a
+  Skirmish Default development map with 180° symmetry: starts in opposite corners, each with a GDO Starting
+  Layout whose Deployment Center sees and reaches its 8-patch field and two plates on it, and a
   Colonists one (slice M3-C, plan decision T24: the Egress Node on tile (4, 4) within the field's arc, the Robo
   Portal on (6, 6), the Drones at points clear of the node's sides and the portal's), and a Syndicate one (slice
   M4-B: the Tunnel on (6, 6) turned 180°, Side A south to the open map, Side D east to the middle, its crystal hatch
@@ -90,7 +90,7 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   `scenarios::empty(w, h)` builds an empty scenario of any size, `empty_map(w, h)` its map.
 - Unit tests sit in their module (`#[cfg(test)] mod tests`). Scenario and integration tests go in `crates/sim/tests/`
   (the client's in `crates/game/tests/`) and use only the public API.
-- **Test programs** (slice M5-T): each crate's integration tests are modules of a few test programs, the `[[test]]`
+- **Test programs**: each crate's integration tests are modules of a few test programs, the `[[test]]`
   targets of its `Cargo.toml` (with `autotests = false`), so that an edit links one program rather than one for each
   file: the sim's `sim` (`tests/sim.rs`) and `perf` (`tests/perf.rs`, the `*_perf` timings, so that their release
   build compiles nothing else), the client's `game` (`tests/game.rs`); and the games on other rules than the built-in
@@ -129,21 +129,21 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   tick it checks the movement invariants (see Movement and collision); `pos(id)`, `mover(id)` and `status(id)` read
   a unit, and `ascii(focus)` draws the map. Units of different players fight when they see each other: a test
   about anything else calls `without_auto_targeting()` first, or keeps them apart or on Hold out of range.
-  `testing::build_order` plays a player's opening by script (slice M2-J1), with the player's own commands through
+  `testing::build_order` plays a player's opening by script, with the player's own commands through
   the gate: a `BuildOrder` is tracks of `Order`s (a building for one of the player's constructors, a unit for a
   producer) in priority order, and `commands(&sim)` gives the commands for the next tick: each ready building placed
   at the first origin, row by row, that the placement check takes (`first_spot`), then each track's next order once
   the bank covers it and its builder is free. `Books::open` before a step and `close` after it check a player's bank:
   it changed by what the plates mined (read off their patches) and the workers delivered (the step's
   `ResourcesDelivered`, plan decision T27), less what the step's orders paid, plus the refunds its events report.
-  An `Order` whose builder is a Beacon is a Warp In (slice M3-K1), issued once `Sim::warp_in_check` takes it; a
-  builder that transforms is never free. `testing::colonists` (slice M3-K1) plays a Colonists player the same way:
+  An `Order` whose builder is a Beacon is a Warp In, issued once `Sim::warp_in_check` takes it; a
+  builder that transforms is never free. `testing::colonists` plays a Colonists player the same way:
   a `Colonists` line sends the Drones to gather (one command, or each to a patch of its own), sets the portals'
   rally points, sends a Drone a portal releases to deploy at the next of its sites when the room under Beacon
   Capacity falls to 1 (the 5th Drone made and every 6th after it), and pays for the rest through a `BuildOrder`.
   `reference_field(drones)` is the reference geometry of design change 0107, and `colonists::skirmish` plays
   `dev_skirmish` with a Colonists line against the GDO's (the Colonists' golden games, and longer runs of them).
-  `testing::syndicate` (slice M4-L) plays a Syndicate player the same way: a `Syndicate` line sends the Agents to
+  `testing::syndicate` plays a Syndicate player the same way: a `Syndicate` line sends the Agents to
   gather (one command), sets the Hideouts' rally points, gives the player's `n`th Agent a job (Supplies at a station,
   or a Tunnel to build once the Supplies cover `Sim::build_price` and the build check takes its site), ejects an Agent
   that finished a Tunnel by it, has the `n`th Tunnel build the line's expansions once `Sim::can_expand` allows them
@@ -151,12 +151,12 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   `tests/syndicate_line.rs`), trains units behind a prerequisite (the Guards behind an Optics Lab) only while the
   player owns it, and pays for its Agents through a `BuildOrder`; `SupplyBooks` balance the Supplies as `Books` do the
   crystals. `reference_field(distance, agents)`, `opening_field(distance)` and `stacked_field(distance, agents)` are
-  the Syndicate economy check's reference layouts (design changes 0259 and 0294), and `syndicate::skirmish` plays
+  the Syndicate economy check's reference layouts, and `syndicate::skirmish` plays
   `dev_skirmish` with a Syndicate line, alone or against the GDO's (the Syndicate's golden games).
-  `testing::cults` (slice M5-L) plays a Cults player the same way: a `Cults` line deals each idle Recruit to a seat
+  `testing::cults` plays a Cults player the same way: a `Cults` line deals each idle Recruit to a seat
   (a patch, in groups, near what the design says a face holds: since design change 0380 about 2 Recruits a tile of
-  face length) once the player has a completed Storage, and keeps the seat it dealt until the Recruit is idle again
-  (slice M5-S2a). A group (`Seats`, slice M5-S3, `seats.rs`) may face the Storage it is the room of, which the line
+  face length) once the player has a completed Storage, and keeps the seat it dealt until the Recruit is idle again.
+  A group (`Seats`, slice M5-S3, `seats.rs`) may face the Storage it is the room of, which the line
   builds once the player's Recruits outnumber the room standing, wait for it to be complete, and send its Recruits
   by a Move to the lane in front of their patch before the Gather. The line orders its buildings in turn, one at a
   time, each as one group Build from its crew (the Recruits whose seat has no room yet and those without one, or the

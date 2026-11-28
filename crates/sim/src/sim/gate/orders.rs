@@ -17,7 +17,7 @@ use crate::stock::{self, Unbuyable};
 use crate::{aircraft, combat, conversion, mirage, patches, tether, thrust, vehicle_deploy};
 
 impl Sim {
-    /// `docs/movement.md > 3`, with the approved gate change: ids that no longer exist are dropped. (M6-GA) A unit that
+    /// `docs/movement.md > 3`, with the approved gate change: ids that no longer exist are dropped. A unit that
     /// deploys passes the capability filters (`crate::vehicle_deploy`: "Orders arriving during deploying are stored,
     /// not executed or rejected"), its order's target checked as any; the last filter, the vehicle deploy model's,
     /// holds the order behind its deploy, and holds every other unit to what its type can carry out
@@ -35,7 +35,7 @@ impl Sim {
             return Err(Reject::NoUnits);
         }
         let kind = self.onto_map(kind)?;
-        // (M6-GA) What a unit that deploys can carry out is checked as its deploy completes, against its new type
+        // What a unit that deploys can carry out is checked as its deploy completes, against its new type
         // (`crate::vehicle_deploy`): the filters of what a type can do pass it. So does a Shift-queued order to a unit
         // whose type a deploy before it changes (`vehicle_deploy::kind_then`): [`Sim::takers`] judges it by that type.
         let switching =
@@ -56,9 +56,9 @@ impl Sim {
                 self.check_target_known(player, id)?;
                 // `factions/gdo/units/peacekeeper.md > Riot Shield`: "Attack orders are not possible" while the
                 // shield is up ("the player must lower the shield before ordering an attack"): those units ignore it.
-                // Which orders a unit takes follows its type from the press (design change 0202): a Peacekeeper
+                // Which orders a unit takes follows its type from the press: a Peacekeeper
                 // (Shielded), its shield up or on its way up, takes none; a Peacekeeper whose shield is on its way
-                // down takes it, and attacks once its shield is down. (M5-N4a) A unit without a weapon (the
+                // down takes it, and attacks once its shield is down. A unit without a weapon (the
                 // Disciple's "AttackAttributes - None") ignores it too, as Attack Ground below
                 // (`combat::takes_attack_orders`).
                 ordered.retain(|id| {
@@ -68,13 +68,13 @@ impl Sim {
                 if ordered.is_empty() {
                     return Err(Reject::CannotAttack);
                 }
-                // (M6-GF) `systems/combat.md > ValidTarget` 3: the units whose weapon can hit the target's domain, as
+                // `systems/combat.md > ValidTarget` 3: the units whose weapon can hit the target's domain, as
                 // the player knows the target (a structure stands on the ground), take it, the others ignore it, as a
                 // unit whose attack can't target the ground ignores an Attack Ground: none of them, and the Attack is
                 // refused (the plan's "An Attack on a Peacekeeper is refused, with feedback", for the Twister's
-                // anti-air machine gun; `Reject::CannotHit`). (M6-GH2) An aircraft down on an Airfield's slot is a
-                // ground target (`Sim::known_domain`, `crate::landing`). (M6-S6a) By the client's own check
-                // (`combat::can_hit`), which sends those units after the target instead (design change 0461).
+                // anti-air machine gun; `Reject::CannotHit`). An aircraft down on an Airfield's slot is a
+                // ground target (`Sim::known_domain`, `crate::landing`). By the client's own check
+                // (`combat::can_hit`), which sends those units after the target instead.
                 let domain = self.known_domain(player, id)?;
                 let research = self.research();
                 let hits = |o: &Object| {
@@ -85,7 +85,7 @@ impl Sim {
                 if ordered.is_empty() {
                     return Err(Reject::CannotHit(id));
                 }
-                // (M6-GH1) Nor an aircraft out of ammo (`crate::aircraft::armed`): of them, those with ammo left.
+                // Nor an aircraft out of ammo (`crate::aircraft::armed`): of them, those with ammo left.
                 ordered = self.armed_among(ordered)?;
             }
             OrderKind::Hold | OrderKind::Stop => {}
@@ -105,7 +105,7 @@ impl Sim {
             // `systems/controls/commands.md > Enter` (`sim/network.rs`): the units the structure being entered lets
             // in take it (a Tunnel's tier, a building's kinds), the others ignore it.
             OrderKind::Enter(target) => ordered = self.check_enter(player, ordered, target)?,
-            // (M4-O) `systems/controls/commands.md > AttackGround`: "Only available to units whose AttackType has
+            // `systems/controls/commands.md > AttackGround`: "Only available to units whose AttackType has
             // CanTargetGround" (plan decision T47): those units take it, the others ignore it. The point is the one
             // clicked, on the map; no one needs to see it.
             OrderKind::AttackGround(_) => {
@@ -118,7 +118,7 @@ impl Sim {
                 if ordered.is_empty() {
                     return Err(Reject::CannotTargetGround);
                 }
-                // (M6-GH1) Nor an aircraft out of ammo, as an Attack.
+                // Nor an aircraft out of ammo, as an Attack.
                 ordered = self.armed_among(ordered)?;
             }
             // `core/entities.md > Worker-Built Structures` (`sim/builds.rs`): one worker takes it, and pays for it.
@@ -127,16 +127,16 @@ impl Sim {
                 origin,
                 orientation,
             } => ordered = self.check_build(ordered, (kind, origin, orientation), queue)?,
-            // (M5-E) `factions/cults/economy.md > Assist Construction Command` (`crate::spot_work`): the workers that
+            // `factions/cults/economy.md > Assist Construction Command` (`crate::spot_work`): the workers that
             // assist the site take it, the others ignore it.
             OrderKind::Assist(site) => ordered = self.check_assist(player, ordered, site)?,
-            // (M5-N8) `factions/cults/units/recruit.md > Repair` (`crate::repair`): the units that can repair the object
+            // `factions/cults/units/recruit.md > Repair` (`crate::repair`): the units that can repair the object
             // take it, the others ignore it.
             OrderKind::Repair(target) => ordered = self.check_repair(player, ordered, target)?,
-            // (M5-N4b) `factions/cults/units/disciple.md > Spells > Shroud` (`orders::shroud`): the units whose type
+            // `factions/cults/units/disciple.md > Spells > Shroud` (`orders::shroud`): the units whose type
             // casts it, with the energy it needs to start, take it; the others ignore it.
             OrderKind::Shroud => ordered = self.check_spell(ordered, |spell| matches!(spell, SpellDef::Shroud(_)))?,
-            // (M5-V2) `systems/controls/commands.md > Reverse`: "Only available to bases with CanReverse = true": the
+            // `systems/controls/commands.md > Reverse`: "Only available to bases with CanReverse = true": the
             // units that can back up take it (`UnitDef::can_reverse`), the others ignore it. The point is on the map.
             OrderKind::Reverse(_) => {
                 let can = |o: &Object| switching(o) || o.def().unit.as_ref().is_some_and(|unit| unit.can_reverse());
@@ -145,27 +145,27 @@ impl Sim {
                     return Err(Reject::CannotReverse);
                 }
             }
-            // (M5-K) `factions/gdo/units/rocketman.md > Target Lock` (`crate::combat::target_lock`): the units whose
+            // `factions/gdo/units/rocketman.md > Target Lock` (`crate::combat::target_lock`): the units whose
             // type has a Target Lock take it, the others ignore it.
             OrderKind::TargetLock(target) => ordered = self.check_target_lock(player, ordered, target)?,
-            // (M6-GD) `factions/gdo/units/drone_operator.md > Launching and piloting` (`crate::tether`): the units
+            // `factions/gdo/units/drone_operator.md > Launching and piloting` (`crate::tether`): the units
             // that launch from their stock take it, the others ignore it.
             OrderKind::Launch => ordered = self.check_launch(ordered)?,
-            // (M6-GH1) `systems/mechanics/aircraft_landing.md > Assigned base` (`crate::aircraft`): the aircraft that
+            // `systems/mechanics/aircraft_landing.md > Assigned base` (`crate::aircraft`): the aircraft that
             // the Airfield has room for take it, the others ignore it.
             OrderKind::Rebase(airfield) => ordered = self.check_rebase(player, ordered, airfield)?,
             // `factions/cults/units/pilgrim.md > On the runway`: the aircraft that land on runways take it, the others
             // ignore it.
             OrderKind::Land(runway) => ordered = self.check_land(player, ordered, runway)?,
-            // (M6-GH1) `systems/mechanics/aircraft_landing.md > Assigned base`: the aircraft with a base take it.
+            // `systems/mechanics/aircraft_landing.md > Assigned base`: the aircraft with a base take it.
             OrderKind::ReturnToBase => ordered = self.check_return(ordered)?,
-            // (M6-GA) `factions/gdo/units/artillery_rig.md > Modes` (`crate::vehicle_deploy`): the units whose type
+            // `factions/gdo/units/artillery_rig.md > Modes` (`crate::vehicle_deploy`): the units whose type
             // deploys into the type it names take it, the others ignore it ([`Sim::takers`]).
             OrderKind::VehicleDeploy { .. } => {}
-            // (M6-ST1) `factions/syndicate/units/subterranean_transport.md > Placeholder stats` (`crate::carry`): the
+            // `factions/syndicate/units/subterranean_transport.md > Placeholder stats` (`crate::carry`): the
             // carriers with a passenger aboard take it, the others ignore it.
             OrderKind::UnloadAll => ordered = self.check_unload(ordered, None, queue)?,
-            // (M6-R2) `systems/mechanics/carrying.md > Landing carrier` (`crate::carry`): the carriers whose Unload All
+            // `systems/mechanics/carrying.md > Landing carrier` (`crate::carry`): the carriers whose Unload All
             // is targeted, with a passenger aboard, take it; those that take a Load, on an own unit their hold takes,
             // take that; the others ignore them.
             OrderKind::UnloadAllAt(at) => ordered = self.check_unload(ordered, Some(at), queue)?,
@@ -185,7 +185,7 @@ impl Sim {
             // that relay take it, the others ignore it, if the Prism is reachable from every one of them.
             OrderKind::Relay { prism } => ordered = crate::relay::check(&self.objects, player, ordered, prism)?,
         }
-        // (M6-GD) "The Drone Operator **cannot move** while it has a drone active" (`crate::tether`): a unit that holds
+        // "The Drone Operator **cannot move** while it has a drone active" (`crate::tether`): a unit that holds
         // still for its drone ignores an order that would move it; if every unit does, the order is refused, with
         // feedback.
         if !tether::allows(kind) {
@@ -194,7 +194,7 @@ impl Sim {
                 return Err(Reject::DroneOut);
             }
         }
-        // (M6-GA) The vehicle deploy model's filter, last (`crate::vehicle_deploy`).
+        // The vehicle deploy model's filter, last (`crate::vehicle_deploy`).
         let ordered = self.takers(player, ordered, kind, queue)?;
         Ok(Checked::Order {
             units: ordered,
@@ -203,7 +203,7 @@ impl Sim {
         })
     }
 
-    /// (M5-H1) `kind` with its point, if it has one, on the map (`systems/units.md > Air Collision`: "Orders can only
+    /// `kind` with its point, if it has one, on the map (`systems/units.md > Air Collision`: "Orders can only
     /// target points inside the map"; plan decision T81: "The gate clamps orders' points into the map"): a point past
     /// the map's edge moves to the nearest point of the nearest edge tile (`Map::clamp_point`), so that a click past
     /// the edge sends the units to the edge (design change 0045: "Clicking outside the map issues no order beyond the
@@ -231,7 +231,7 @@ impl Sim {
         })
     }
 
-    /// (M5-E) The gate for an Assist of `site` (`factions/cults/economy.md > Assist Construction Command`: "Select one
+    /// The gate for an Assist of `site` (`factions/cults/economy.md > Assist Construction Command`: "Select one
     /// or more Recruits", "Left Click on an in-progress building"): the player knows of it (`Sim::check_target_known`;
     /// it always sees its own), and it is a site of the player's that its builders build from outside
     /// (`Object::is_built_from_outside`; design change 0339, `factions/cults/economy.md > Cults Building Mechanics >
@@ -252,7 +252,7 @@ impl Sim {
         Ok(assisting)
     }
 
-    /// (M5-N8) The gate for a Repair of `target` (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`: "**D:
+    /// The gate for a Repair of `target` (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`: "**D:
     /// Repair** — targeted command (StateOnlyTransition). Left-click a damaged own building or vehicle to repair it";
     /// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState`: "a damaged own Tunnel or Laser Turret"): the
     /// player knows of it (`Sim::check_target_known`; it always sees its own), and the units of `units` that can repair
@@ -268,7 +268,7 @@ impl Sim {
         Ok(repairing)
     }
 
-    /// (M5-K) The gate for a Target Lock on `target` (`factions/gdo/units/rocketman.md > Target Lock`: "The player
+    /// The gate for a Target Lock on `target` (`factions/gdo/units/rocketman.md > Target Lock`: "The player
     /// orders Target Lock on one enemy unit"; "Target Lock can target structures (user, 2026-11-26) as well as units"):
     /// the player knows of it (`Sim::check_target_known`, as an Attack's target), and it is destructible
     /// ([`Reject::NotAttackable`]) and another player's ([`Reject::NotAnEnemy`]), as the player knows it (a remembered
@@ -299,12 +299,12 @@ impl Sim {
         Ok(locking)
     }
 
-    /// (M5-N4b) The gate for a spell's order: the units of `units` whose type casts the spell (the one of their type's
+    /// The gate for a spell's order: the units of `units` whose type casts the spell (the one of their type's
     /// `UnitDef::spells` that `is_spell` picks) take it, else [`Reject::LacksAbility`]; and of them only those with the
     /// energy it needs to start (`defs::SpellDef::needs`, `energy::has`), else [`Reject::NotEnoughEnergy`]: Shroud's
     /// "needs at least **10 energy** to start" (`factions/cults/units/disciple.md > Placeholder stats > Shroud
     /// numbers`). The check of every spell, the Prayer-mobile's to come too (`factions/cults/units/prayer_mobile.md`).
-    /// (M6-CM) Of the units whose type casts it, the illusions don't ([`Reject::IllusionsCantCast`],
+    /// Of the units whose type casts it, the illusions don't ([`Reject::IllusionsCantCast`],
     /// `factions/cults/units/disciple.md > Spells > Mirage`: "**No spells**: illusions can't cast"): Shroud and Mirage
     /// alike.
     fn check_spell(&self, units: Vec<ObjectId>, is_spell: impl Fn(&SpellDef) -> bool) -> Result<Vec<ObjectId>, Reject> {
@@ -331,7 +331,7 @@ impl Sim {
         Ok(ready)
     }
 
-    /// (M6-GD) The gate for a Launch (`crate::tether`): the units of `units` whose stock holds drones take it (their
+    /// The gate for a Launch (`crate::tether`): the units of `units` whose stock holds drones take it (their
     /// stock's kind is tethered, `UnitDef::tether`), else [`Reject::LacksAbility`]; of them those without a drone out
     /// ("Only **one drone can be active at a time** per operator"), else [`Reject::DroneOut`]; and of them those with a
     /// drone in stock, else [`Reject::StockEmpty`]. A queued Launch is judged as it is given, as a channel's energy
@@ -393,7 +393,7 @@ impl Sim {
         Ok(aimed)
     }
 
-    /// (M6-GA) Of `units`, which the gate's other checks of an order of `kind` took, those that take it by the vehicle
+    /// Of `units`, which the gate's other checks of an order of `kind` took, those that take it by the vehicle
     /// deploy model (`crate::vehicle_deploy`, plan decision T44): a unit that deploys takes any order but a vehicle
     /// deploy ([`Reject::Deploying`]), held behind its deploy and checked against its new type as it completes
     /// (`Sim::step_vehicle_deploys`); every other unit an order its type can carry out by the rule that check goes by,
@@ -440,7 +440,7 @@ impl Sim {
         }
     }
 
-    /// (M6-GH1) The units of `units` with ammo left, or whose weapon never runs out (`crate::aircraft::armed`), else
+    /// The units of `units` with ammo left, or whose weapon never runs out (`crate::aircraft::armed`), else
     /// [`Reject::OutOfAmmo`]: an Attack's and an Attack Ground's, which an aircraft out of ammo ignores.
     fn armed_among(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
         let armed: Vec<ObjectId> = (units.into_iter())
@@ -452,7 +452,7 @@ impl Sim {
         Ok(armed)
     }
 
-    /// (M6-GH1) The gate for a Rebase to `airfield` (`systems/mechanics/aircraft_landing.md > Assigned base`:
+    /// The gate for a Rebase to `airfield` (`systems/mechanics/aircraft_landing.md > Assigned base`:
     /// "**Reassigning**: the player can move an aircraft's assignment to another Airfield, if that Airfield has room:
     /// its assignments plus the aircraft in its production queue must be **fewer than 4**"; plan decision T88): it is
     /// an Airfield of the player's in operation (`aircraft::is_airfield`), else [`Reject::NotAnAirfield`]; the aircraft
@@ -493,7 +493,7 @@ impl Sim {
         Ok(taking)
     }
 
-    /// (M6-GH1) The gate for a Return to Base (`systems/mechanics/aircraft_landing.md > Assigned base`: "An
+    /// The gate for a Return to Base (`systems/mechanics/aircraft_landing.md > Assigned base`: "An
     /// unassigned aircraft has no base [...] Return to Base is unavailable until it is reassigned"): the aircraft of
     /// `units` take it, else [`Reject::LacksAbility`], and of them those with a base (`aircraft::base_of`), else
     /// [`Reject::NoBase`].
@@ -515,7 +515,7 @@ impl Sim {
         Ok(based)
     }
 
-    /// (M6-GD) The gate for a Buy (`crate::stock`, plan decision T89), of `units`, the player's own units with a stock:
+    /// The gate for a Buy (`crate::stock`, plan decision T89), of `units`, the player's own units with a stock:
     /// those that may start a purchase now (`stock::refusal`), else the reason of the first in id order
     /// ([`Reject::DroneOut`], [`Reject::PurchaseUnderWay`], [`Reject::StockFull`]); and the bank pays for the first
     /// of them, else [`Reject::InsufficientCrystals`] (T7's checked spend). The others are paid at the press in id
@@ -555,7 +555,7 @@ impl Sim {
     /// player's remains at all, [`Reject::LacksAbility`] if none of it has the ability. A toggle is never refused for
     /// what the unit is doing (design change 0198: a press flips the unit's target, `sim/modes.rs`): a Convert goes
     /// to every unit with another form (`conversion::converts_to`), a conversion waiting or under way included, and
-    /// a Riot Shield's to every unit that carries one. (M6-SB) A tank's toggle goes to every unit with the tank
+    /// a Riot Shield's to every unit that carries one. A tank's toggle goes to every unit with the tank
     /// (`crate::patches`), but that one switched on goes to those whose tank has any charge left: [`Reject::TankEmpty`]
     /// if none has (design change 0369: "a toggle can be switched on with **any charge** left in its tank").
     ///
@@ -571,11 +571,11 @@ impl Sim {
             Ability::RiotShield { .. } => o.riot_shield.is_some(),
             Ability::SetDropOff(_) => Sim::sets_drop_off(o),
             Ability::Convert => conversion::converts_to(o.kind).is_some(),
-            // (M6-GD) A unit with a stock (`crate::stock`).
+            // A unit with a stock (`crate::stock`).
             Ability::Buy => o.stock.is_some(),
-            // (M6-CM) A unit whose type casts Mirage (`crate::mirage`).
+            // A unit whose type casts Mirage (`crate::mirage`).
             Ability::Mirage => mirage::def_of(o.kind).is_some(),
-            // (M6-SB) A unit with the tank (`crate::patches`): the Shadebringer's Sludge's; its Cover's is slice M6-SC's.
+            // A unit with the tank (`crate::patches`): the Shadebringer's Sludge's; its Cover's is slice M6-SC's.
             Ability::Sludge { .. } | Ability::Cover { .. } => (ability.toggle())
                 .is_some_and(|(kind, _)| o.tanks.is_some() && patches::tank_def(o.kind, kind).is_some()),
             // A unit whose attack has surges (`crate::surge`), in either of the Laser Battery's modes.
@@ -598,10 +598,10 @@ impl Sim {
         }
         let units = match ability {
             Ability::Buy => self.check_buy(player, units)?,
-            // (M6-CM) No illusion, with the energy it costs: "**50 energy**" (`factions/cults/units/disciple.md >
+            // No illusion, with the energy it costs: "**50 energy**" (`factions/cults/units/disciple.md >
             // Placeholder stats > Mirage numbers`), as a spell's order is checked.
             Ability::Mirage => self.check_spell(units, |spell| matches!(spell, SpellDef::Mirage(_)))?,
-            // (M6-SB) On, only with a charge left; off, every unit with the tank.
+            // On, only with a charge left; off, every unit with the tank.
             Ability::Sludge { on: true } | Ability::Cover { on: true } => self.check_charged(units, ability)?,
             // A relaying unit only while the Prism it relays to has an active target (`crate::relay`).
             Ability::Amplify => crate::relay::check_amplify(&self.objects, units)?,
@@ -614,7 +614,7 @@ impl Sim {
         Ok(Checked::Ability { units, ability })
     }
 
-    /// (M6-SB) Of `units`, which have the tank `ability` toggles, those whose tank has any charge left, so that a press
+    /// Of `units`, which have the tank `ability` toggles, those whose tank has any charge left, so that a press
     /// switches it on (`crate::patches`): [`Reject::TankEmpty`] if none has.
     fn check_charged(&self, units: Vec<ObjectId>, ability: Ability) -> Result<Vec<ObjectId>, Reject> {
         let Some((kind, _)) = ability.toggle() else {

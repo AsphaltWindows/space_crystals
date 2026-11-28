@@ -8,7 +8,7 @@
 //! compares the new one with it (`BuildArea`'s `PartialEq`, as the sim suggests), so it follows every placement and
 //! every loss without redrawing every frame.
 //!
-//! The look, placeholders until the art (Q0001): every tile of the area tinted on the terrain's surface, as the
+//! The look, placeholders until the art: every tile of the area tinted on the terrain's surface, as the
 //! terrain mesh draws it (tile by tile rather than by `BuildArea::runs`: a run's tiles may slope), and a brighter line
 //! along the area's edge. Building it takes about 0.2 ms for a whole 28 × 28 area (dev profile). It lies in the
 //! terrain's z band like the fog layer and the grid, so the terrain in front hides it and objects stand on it, just
@@ -253,7 +253,7 @@ mod tests {
         assert_eq!(area_mesh(&map, &BuildArea::default(), |_| true).vertex_count(), 0);
     }
 
-    /// Slice M3-J3: the tiles left out (those the player hasn't explored) get neither tint nor edge, and no edge
+    /// The tiles left out (those the player hasn't explored) get neither tint nor edge, and no edge
     /// shows where the area goes on into them. Of the Generator's area, tiles (4, 4) to (7, 7), the west half: 8
     /// quads, and 8 tile edges, 4 to the west, 2 to the north and 2 to the south.
     #[test]

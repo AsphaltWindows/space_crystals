@@ -11,7 +11,7 @@ use super::*;
 /// one that was built first claims it"). Hall 1's area is tiles (5, 5) to (14, 14), Hall 2's (11, 5) to (20, 14):
 /// Hall 1, completed first (Hall 2 is a debug spawn's of tick 1, which recruits from tick 2), has the 40 they share.
 /// Hall 1 gone in tick 50, Hall 2's Recruit gains 100 tiles in tick 50 already. Each Hall's Recruit in production
-/// counts (design change 0342), and Hall 1's goes with it.
+/// counts, and Hall 1's goes with it.
 #[test]
 fn the_second_hall_takes_the_freed_tiles_in_the_same_tick() {
     let (first, second) = (ObjectId(1), ObjectId(2));
@@ -69,7 +69,7 @@ fn halls_completed_together_split_the_shared_tiles() {
 /// (`factions/cults/structures/recruitment_hall.md > On Destruction`: "Surviving units produced by this hall remain on
 /// the field and continue to count toward the global usage sum. Its LocalUnitControlCapacity is removed from the global
 /// sum"). The other Hall recruits by its own usage alone, so the HUD ends over capacity, 23/20. Each Hall's Recruit in
-/// production counts (design change 0342); the lost Hall's goes with it.
+/// production counts; the lost Hall's goes with it.
 #[test]
 fn a_destroyed_halls_recruits_still_count_and_its_capacity_goes() {
     let (lost, kept) = (ObjectId(1), ObjectId(2));

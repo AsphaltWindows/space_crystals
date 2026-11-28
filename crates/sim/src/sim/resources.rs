@@ -16,7 +16,7 @@ impl Sim {
     }
 
     /// `player`'s army cap at the end of the latest tick (plan decision T20, `economy::army`): what their units and
-    /// their producers' units in production take up of their faction's cap (design change 0143), and what is
+    /// their producers' units in production take up of their faction's cap, and what is
     /// available (the GDO's Unit Control, the Colonists' Beacon Capacity, the Syndicate's Tunnel Space, the Cults' Unit
     /// Control by their Recruitment Halls, slice M5-C). The HUD's figure, and what a unit at the front of a queue is
     /// checked against when its production would start (`sim/producers/step.rs`), but for the Cults', which is for

@@ -19,34 +19,34 @@ pub enum PointerDisplay {
     Attack,
     AttackGround,
     Patrol,
-    /// "Unit will gather from this resource" (slice M3-J2).
+    /// "Unit will gather from this resource".
     GatherResources,
-    /// "Unit will return carried resources to this drop-off point" (slice M3-J2).
+    /// "Unit will return carried resources to this drop-off point".
     ReturnResources,
-    /// "Unit will enter this object" (slice M4-J1): "Cursor over own Tunnel (Syndicate unit, tier sufficient)", the
+    /// "Unit will enter this object": "Cursor over own Tunnel (Syndicate unit, tier sufficient)", the
     /// sim's Enter (`sc_sim::OrderKind::Enter`): an Agent that carries nothing, or any unit the Tunnel's tier lets
-    /// into the network, over an own Tunnel in operation; never over a site, which takes no Enter (design change 0237).
+    /// into the network, over an own Tunnel in operation; never over a site, which takes no Enter.
     /// The Recruits' too, over an own building in operation that takes them in, the Armory (slice M5-J1;
     /// `factions/cults/units/recruit.md > Right-Click Resolution`: "Own Armory → Enter Armory"), and never over its
     /// site (design change 0347 point 4); and the Garrison's four kinds' over an own Garrison (slice M5-N2: "Own
-    /// Garrison → Enter Garrison"). (M5-S2b) Not the Recruits' over one full and damaged, which they repair (design
+    /// Garrison → Enter Garrison"). Not the Recruits' over one full and damaged, which they repair (design
     /// change 0378).
     Enter,
-    /// `systems/controls/hud.md > Mixed Right-Click Preview` (design change 0063): the selected units
+    /// `systems/controls/hud.md > Mixed Right-Click Preview`: the selected units
     /// would do different things on a right-click.
     Mixed,
-    /// (M5-J1) The Recruits' Assist Construction (design change 0322, a placeholder look: `crate::command_ui::cursor`):
+    /// The Recruits' Assist Construction (design change 0322, a placeholder look: `crate::command_ui::cursor`):
     /// over an own building under construction that the selection builds from outside, on a right-click
     /// (`factions/cults/units/recruit.md > Right-Click Resolution`: "In-progress own building → Assist Construction")
     /// and while S awaits its target.
     Assist,
-    /// (M5-J1) The Recruits' Repair (design change 0322, a placeholder look): over a damaged own building or vehicle
+    /// The Recruits' Repair (design change 0322, a placeholder look): over a damaged own building or vehicle
     /// the selection can repair, and the Agents' over a damaged own Tunnel or Laser Turret (slice M5-N8,
     /// `sc_sim::OrderKind::Repair`), on a right-click and while D awaits its target. On a right-click, over a building
     /// the selection could enter only while it is full (slice M5-S2b; design change 0378: "a damaged enterable
     /// building that is **full at the moment of the click** resolves to **Repair** (the pointer shows Repair)").
     Repair,
-    /// (M5-N5) A Shrine's cast (`factions/cults/structures/shrine.md > Placeholder stats`: "Targeting: AwaitingTarget,
+    /// A Shrine's cast (`factions/cults/structures/shrine.md > Placeholder stats`: "Targeting: AwaitingTarget,
     /// left-click a point in vision"), over a point the player sees now, while Q or W awaits it: **Placeholder (not in
     /// the design's Types: plan §N5's "the AwaitingTarget cursor, with a 4 GU ring")**, a look of its own
     /// (`crate::command_ui::cursor`), with the ability's circle on the ground around the point
@@ -61,18 +61,18 @@ impl PointerDisplay {
     /// "will issue AttackMove"); GatherResources for a Gather ("Cursor over resource (resource gatherer selected)"),
     /// ReturnResources for a Drop Off ("Cursor over drop-off point (resource gatherer carrying resources)"), Enter for
     /// an Enter ("Cursor over own Tunnel (Syndicate unit, tier sufficient)"), Assist for an Assist and Repair for a
-    /// Repair (design change 0322). (M6-GH1) An aircraft's right-click on an own Airfield, a Rebase onto another or a
+    /// Repair. An aircraft's right-click on an own Airfield, a Rebase onto another or a
     /// Return to Base onto its own (`systems/mechanics/aircraft_landing.md > Assigned base`: "right-click the other
     /// Airfield"), shows Enter: **Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for it;
     /// the aircraft flies there to land, as a unit goes into what it enters)**; and so does a Supply Chopper's
     /// Attach to Tower, the same placeholder, its Pick Up Supplies GatherResources and its Drop Off Supplies
     /// ReturnResources, an Agent's on a station and at its Tunnel (placeholders: no row names them). No click gives
-    /// Hold, Stop, (M5-N4b) a Shroud, (M6-GD) a Launch, (M6-GA) a vehicle deploy or (M6-ST1) an Unload All.
+    /// Hold, Stop, a Shroud, a Launch, a vehicle deploy or an Unload All.
     pub fn of_order(kind: OrderKind) -> Self {
         match kind {
             // No click gives a Deploy (slice M3-J1 places it), nor a Build.
             OrderKind::Move(_) | OrderKind::Deploy { .. } | OrderKind::Build { .. } => PointerDisplay::Move,
-            // (M5-V2) `systems/controls/hud.md`: "AwaitingTarget[Reverse] over ground: **Move**".
+            // `systems/controls/hud.md`: "AwaitingTarget[Reverse] over ground: **Move**".
             OrderKind::Reverse(_) => PointerDisplay::Move,
             // A Prism's thrust toward a point (`sc_sim::thrust`): **Placeholder (not in the design:
             // `systems/controls/hud.md > Types` has no row for it)**, Move.
@@ -88,13 +88,13 @@ impl PointerDisplay {
             OrderKind::Repair(_) => PointerDisplay::Repair,
             OrderKind::Gather(_) | OrderKind::PickUpSupplies(_) => PointerDisplay::GatherResources,
             OrderKind::DropOff(_) | OrderKind::DropOffSupplies(_) => PointerDisplay::ReturnResources,
-            // (M5-K) A Target Lock's click, R's (`systems/controls/hud.md` has no row for it): placeholder, Attack.
+            // A Target Lock's click, R's (`systems/controls/hud.md` has no row for it): placeholder, Attack.
             OrderKind::Attack(_) | OrderKind::AttackMove(_) | OrderKind::TargetLock(_) => PointerDisplay::Attack,
             OrderKind::Patrol(_) => PointerDisplay::Patrol,
             OrderKind::AttackGround(_) => PointerDisplay::AttackGround,
             OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch => PointerDisplay::Inactive,
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => PointerDisplay::Inactive,
-            // (M6-GS2) A Landing carrier's Load and targeted Unload All: **Placeholder (not in the design:
+            // A Landing carrier's Load and targeted Unload All: **Placeholder (not in the design:
             // `systems/controls/hud.md > Types` has no row for them)**, Enter's and Move's.
             OrderKind::UnloadAllAt(_) | OrderKind::Drop(_) => PointerDisplay::Move,
             OrderKind::Load(_) => PointerDisplay::Enter,
@@ -106,7 +106,7 @@ impl PointerDisplay {
     /// Move (rally point)"; `systems/controls/hud.md > Resolution Rules > AwaitingTarget[CommandType]`:
     /// "AwaitingTarget\[SetRallyPoint\] over ground or object: Move"). Set Drop-off over a drop-off shows
     /// ReturnResources: **placeholder**, the rules have no AwaitingTarget\[SetDropOffLocation\] row, and its target is
-    /// the drop-off point the loads will return to. (M5-N5) A cast shows Cast. A Schedule Deliveries shows
+    /// the drop-off point the loads will return to. A cast shows Cast. A Schedule Deliveries shows
     /// GatherResources (`systems/controls/hud.md > Resolution Rules > AwaitingTarget[CommandType]`:
     /// "AwaitingTarget\[ScheduleDeliveries\] over valid target: **GatherResources**").
     pub fn of(resolved: Resolved) -> Self {
@@ -145,7 +145,7 @@ pub fn pointer_display(interface: InterfaceState, units: &[UnitCapabilities], ta
 }
 
 /// `systems/controls/hud.md > Resolution Rules > DefaultState` and
-/// `systems/controls/hud.md > Mixed Right-Click Preview` (design change 0063): the right-click preview,
+/// `systems/controls/hud.md > Mixed Right-Click Preview`: the right-click preview,
 /// from the action each of `units` would take ([`object_right_click`]). One action shows its pointer, more than one
 /// Mixed, none Inactive. An action is a PointerDisplayType, so a Move to the location, a Follow and a rally point are
 /// all Move.
@@ -164,8 +164,8 @@ pub fn right_click_display(units: &[UnitCapabilities], target: &MapTarget) -> Po
 }
 
 /// `systems/controls/hud.md > Resolution Rules > AwaitingTarget[CommandType]`: the pending command's look
-/// over a target it can use, else Inactive ((M5-V2) Reverse's over the ground: "AwaitingTarget[Reverse] over ground:
-/// **Move**"; "over non-ground: **Inactive**"). (M5-N8)
+/// over a target it can use, else Inactive (Reverse's over the ground: "AwaitingTarget[Reverse] over ground:
+/// **Move**"; "over non-ground: **Inactive**").
 /// A Repair's over a damaged own object that one of the selected `units` repairs ([`repaired_by`]): over one that none
 /// of them repairs, an Agent's over a Storage, the gate would refuse the click. A Supply Chopper's Drop Off
 /// Supplies' and Attach to Tower's over an own Supply Tower free for one of them ([`tower_free`]): over one another

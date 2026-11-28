@@ -26,7 +26,7 @@
 //! - **Not cancellable** (design change 0213; "once deploying has started it always runs to completion; Stop doesn't
 //!   interrupt it"): an order given meanwhile goes behind it (`Orders::give`, `Sim::drop_orders`): "the **last order
 //!   given** (without Shift; each new one replaces the previous) is **held**, and it is the first thing the unit tries
-//!   once deployment finishes. Shift-queued orders line up behind it as usual" (design change 0214). A Stop is held as
+//!   once deployment finishes. Shift-queued orders line up behind it as usual". A Stop is held as
 //!   any order: it takes the held orders off, and the deploy goes on.
 //! - **The gate** (`Sim::check_order`; T44: "the gate skips its per-unit capability filters for a deploying unit; its
 //!   target checks still apply"): design change 0214's "Orders arriving during deploying are stored, not executed or
@@ -106,7 +106,7 @@ pub fn immobile(kind: ObjectKind) -> bool {
 /// Whether an order of `kind` takes its unit somewhere, its point being where the unit goes: a unit that can't move
 /// can't carry one out ([`immobile`]; `factions/gdo/units/artillery_rig.md > Modes`: "one it can't carry out (e.g.
 /// **Move**, since a deployed unit can't move)"). A Move, to a point or to an object, an Attack Move, a Patrol and a
-/// Reverse; a worker's jobs, an Enter, and (M6-GH1) an aircraft's flight to its Airfield. Not an Attack nor an Attack
+/// Reverse; a worker's jobs, an Enter, and an aircraft's flight to its Airfield. Not an Attack nor an Attack
 /// Ground, which a unit in range carries out where it stands (an immobile unit's with its target inside its MinRange
 /// fails: `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`, design change 0182), nor a
 /// Hold or a Stop, nor the orders carried out where the unit stands. **Reading**: the design names the Move alone; an
@@ -121,7 +121,7 @@ pub fn moves(kind: OrderKind) -> bool {
         OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => true,
         OrderKind::Attack(_) | OrderKind::AttackGround(_) | OrderKind::Hold | OrderKind::Stop => false,
         OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch | OrderKind::VehicleDeploy { .. } => false,
-        // (M6-ST1) A carrier unloads where it comes to rest.
+        // A carrier unloads where it comes to rest.
         OrderKind::UnloadAll => false,
         // A Landing carrier's flight to land (`crate::carry`).
         OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => true,
@@ -142,15 +142,15 @@ pub fn moves(kind: OrderKind) -> bool {
 ///   deploy now, else [`Reject::Deploying`] ("**Undeploy is only available once deployment is complete**").
 /// - **An Attack**: its type takes Attack orders (`combat::takes_attack_orders`, the mobile Rig's doesn't: "has no
 ///   attack"), else [`Reject::CannotAttack`]; its weapon targets the target's domain (`systems/combat.md > ValidTarget`
-///   3, the deployed Rig's shell "TargetDomain: Ground"), else [`Reject::CannotHit`]; and (M6-GH1) an aircraft has ammo
+///   3, the deployed Rig's shell "TargetDomain: Ground"), else [`Reject::CannotHit`]; and an aircraft has ammo
 ///   left, else [`Reject::OutOfAmmo`].
 /// - **An Attack Ground**: its weapon can target the ground (`combat::can_target_ground`), else
 ///   [`Reject::CannotTargetGround`]; with ammo, as an Attack.
 /// - **A Reverse**: it can back up (`UnitDef::can_reverse`), else [`Reject::CannotReverse`].
-/// - (M6-ST1) **An Unload All**: it is a carrier that unloads now (`carry::loads`: the Subterranean Transport above
+/// - **An Unload All**: it is a carrier that unloads now (`carry::loads`: the Subterranean Transport above
 ///   ground, "**F: Unload All** (above ground only; they come out around it)"), else [`Reject::LacksAbility`].
 /// - **An order that takes it somewhere** ([`moves`]): its type can move ([`immobile`]), else [`Reject::CannotMove`];
-///   (M6-GD) and its drone isn't out (`tether::holds`), else [`Reject::DroneOut`].
+///   and its drone isn't out (`tether::holds`), else [`Reject::DroneOut`].
 ///
 /// The rules of the other orders, a worker's, a caster's, a launcher's, an aircraft's flight home, are the gate's
 /// alone (`Sim::check_order`): no pair's types differ in them, neither of the Rig's being a worker, a caster, a
@@ -191,7 +191,7 @@ pub fn can_take(o: &Object, kind: OrderKind, target: Option<Domain>, research: R
         OrderKind::Reverse(_) if !o.def().unit.as_ref().is_some_and(|unit| unit.can_reverse()) => {
             return Err(Reject::CannotReverse);
         }
-        // (M6-R3b) A Docked carrier's is the sim's to judge, by its structure (`Sim::check_unload`).
+        // A Docked carrier's is the sim's to judge, by its structure (`Sim::check_unload`).
         OrderKind::UnloadAll if !carry::def_of(o).is_some_and(carry::docks) && !carry::loads(o, None) => {
             return Err(Reject::LacksAbility);
         }

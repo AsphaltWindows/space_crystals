@@ -1,5 +1,5 @@
-//! (M5-S6) The top bar's notes on how this client shows the game ([`TopBarNote`]), each in the bar's row while it
-//! applies: "(AI)" after a computer player's name (slice A1), "Fog off (F3)", "Play-test (F5)", (M5-X2) "Tuned: N
+//! The top bar's notes on how this client shows the game ([`TopBarNote`]), each in the bar's row while it
+//! applies: "(AI)" after a computer player's name (slice A1), "Fog off (F3)", "Play-test (F5)", "Tuned: N
 //! files".
 
 use bevy::prelude::*;
@@ -14,7 +14,7 @@ use crate::sim_driver::LocalPlayer;
 /// The top bar's notes ([`TopBarNote`]): the amber of the map editor's warnings (placeholder).
 const NOTE_COLOR: Color = Color::srgb(0.98, 0.76, 0.32);
 
-/// (M5-S6) A note in the top bar on how this client shows the game, shown only while it applies, in the bar's row:
+/// A note in the top bar on how this client shows the game, shown only while it applies, in the bar's row:
 /// it takes room of its own there, so it never covers the name, the resources or the tick, and it gives that room up
 /// first, shrinking and clipped at its end when the bar is short of room, while they keep their size
 /// ([`spawn_note`]). Placeholders, the design having no such note: the wording, the colour, the place.
@@ -33,7 +33,7 @@ pub enum TopBarNote {
     /// button says. It replaces the banner the editor laid over the top bar, which covered its figures (found by slice
     /// M5-Z3).
     PlayTest,
-    /// (M5-X2) "Tuned: N files", on the right before the tick, while the data files of `--tuning` change N of their
+    /// "Tuned: N files", on the right before the tick, while the data files of `--tuning` change N of their
     /// counterparts in the data the game plays by (`crate::data`): the game isn't on the built-in rules, and a finding
     /// reported from it names the directory (`docs/playtest/README.md > Reporting a finding`).
     Tuned,
@@ -51,7 +51,7 @@ impl TopBarNote {
     }
 
     /// Whether the note shows, with the fog of war `fog`, in `mode`, while a computer plays the local player or not
-    /// (`computer`), and (M5-X2) with `tuned` files of a data directory changing their counterparts.
+    /// (`computer`), and with `tuned` files of a data directory changing their counterparts.
     pub fn applies(self, fog: FogOfWar, mode: ClientMode, computer: bool, tuned: usize) -> bool {
         match self {
             TopBarNote::Computer => computer,
@@ -62,7 +62,7 @@ impl TopBarNote {
     }
 }
 
-/// (M5-X2) What the [`TopBarNote::Tuned`] note says with `tuned` files changing their counterparts: "Tuned: 1 file",
+/// What the [`TopBarNote::Tuned`] note says with `tuned` files changing their counterparts: "Tuned: 1 file",
 /// "Tuned: 3 files".
 pub fn tuned_text(tuned: usize) -> String {
     match tuned {
@@ -91,7 +91,7 @@ pub(super) fn spawn_note(side: &mut ChildSpawnerCommands, note: TopBarNote) {
 
 /// Shows each of the top bar's notes while it applies ([`TopBarNote::applies`]): when the fog of war is switched,
 /// when the mode changes (a play-test starts or ends), when the local player changes (F2), who may be a computer's,
-/// and (M5-X2) when the data files are read, the tuned note saying how many change something ([`tuned_text`]).
+/// and when the data files are read, the tuned note saying how many change something ([`tuned_text`]).
 pub(super) fn update_top_bar_notes(
     fog: Res<FogOfWar>,
     mode: Res<ClientMode>,

@@ -29,7 +29,7 @@ pub(super) fn remaining(pos: Vec2, path: &[Vec2], next: usize) -> f32 {
     pos.distance(ahead[0]) + rest
 }
 
-/// (M3-H2) Whether the units waiting behind a unit on its way share its progress clock ([`after_move`]): it **has
+/// Whether the units waiting behind a unit on its way share its progress clock ([`after_move`]): it **has
 /// got on since its leg began**. A new leg sets the unit's own clock to the tick it begins (`Mover::go_to`), which
 /// is right for the unit (it is stuck only `STUCK_TICKS` after it was sent) but is no progress: an order isn't.
 /// Until this rule, those behind it took that clock over all the same, so a unit whose legs kept beginning again
@@ -57,7 +57,7 @@ fn shared_progress(blocker: &Body) -> Option<Tick> {
 /// engages; the unit's own index and `blocker` index it. (The check is a few comparisons, so it runs in every tick
 /// the unit is blocked.)
 ///
-/// **(M3-G2) A queueing unit goes round** (`systems/units.md > UnitCollision > Ground Collision`: "Moving units must
+/// **A queueing unit goes round** (`systems/units.md > UnitCollision > Ground Collision`: "Moving units must
 /// pathfind around occupied space"; `systems/controls/command_behaviors.md > AttackingObject > Blocked by its own
 /// side`, "Farther out"). A unit behind its owner's firing line stood out of range for as long as the target lived,
 /// with open ground on both sides (`docs/playtest/m3.md`: the last of four Peacekeepers on a building). The units ahead
@@ -111,7 +111,7 @@ fn avoid_blocker(pos: Vec2, mover: &mut Mover, blocker: &Body) {
 
 /// (G) Notes the tiles of the units that arrived with the order group `group` as ones to avoid, the nearest to
 /// `pos` first (ties by id), as many as `MAX_AVOID_TILES` allow ([`avoid_blocker`] for each). For a unit shut out
-/// of its place by its own group: those units won't make way for it (design change 0027), so its new route goes
+/// of its place by its own group: those units won't make way for it, so its new route goes
 /// round all of them, not round the one in its way into the next, and comes at its place from the open side. Two
 /// blocks that crossed head-on arrive out of order, and a Guard can't pass between Guards that stand 16 su apart:
 /// the late ones stopped behind the group farther than `Movement::occupied_arrival_gu` from their places and gave up
@@ -136,9 +136,9 @@ fn avoid_group(pos: Vec2, mover: &mut Mover, bodies: &[Body], group: u32) {
 ///   target"; design changes 0032, 0033 and 0169): the same rule and radius, measured as the gap between the unit's
 ///   shape and the object's (`chased`). What reaching it means is the behaviour's: a followed unit is waited for, a
 ///   static target completes the order.
-/// - **Yielding comes first** (design changes 0022, 0023): a blocker that yields to this unit has been asked to step
+/// - **Yielding comes first**: a blocker that yields to this unit has been asked to step
 ///   aside, and a unit whose blocker steps aside isn't stuck. So the rule is for blockers that stay: units that
-///   arrived with its own group order (0027), units on Hold, busy units, enemies, units that can't move, and a
+///   arrived with its own group order, units on Hold, busy units, enemies, units that can't move, and a
 ///   yielding unit that found no room.
 /// - **Timing** (the design leaves it open; 0026's Verification says "straight away, with no re-route attempts"): when
 ///   the unit is stuck (`Mover::is_stuck`, 24 ticks), which is 8 ticks before its first attempt at another route; or
@@ -194,13 +194,13 @@ fn target_is_occupied(
 /// 1. **Occupied target** ([`target_is_occupied`], design change 0026): the unit has `Arrived`.
 /// 2. Not **stuck** (`Mover::is_stuck`, design change 0024: `STUCK_TICKS` without getting closer): carry on.
 /// 3. **Queueing** ([`queues_behind`]): a unit chasing its attack's target behind its owner's attackers asks for
-///    no other route. **(M3-G2)** When an attempt is due it goes round the row they stand in instead
-///    ([`round::detour`]). **(0223)** With no attempt left it gives up by rule 5, like any unit.
+///    no other route. When an attempt is due it goes round the row they stand in instead
+///    ([`round::detour`]). With no attempt left it gives up by rule 5, like any unit.
 /// 4. **Another route**, when its wait is over (`Mover::recovery_due`: 8, 16 and 32 ticks after the unit became
 ///    stuck or after the attempt before), if an attempt is left. The tile of a stationary unit in its way is added
 ///    to `avoid_tiles` first ([`avoid_blocker`]): at once if that unit has no goal of its own; if it is on its way
 ///    itself (jammed for now), only from the second attempt on, the first being a plain retry. **(G)** A unit that
-///    arrived with this unit's own group order won't make way for it (design change 0027), and nor will the others
+///    arrived with this unit's own group order won't make way for it, and nor will the others
 ///    that did: then the tiles of all of them are added ([`avoid_group`]), and the new route goes round the group.
 ///    If the search finds no way around the avoid tiles, phase 5c drops them and plans again: tiles are too coarse
 ///    next to units to conclude that there is no way.
@@ -259,7 +259,7 @@ pub(super) fn after_move(
         .filter(|_| queues_behind(chased, engaged, world, moved.blocker));
     if let Some(index) = queueing {
         // Rule 3: round the row while an attempt is left or a race was lost. Otherwise it carries on, and fails
-        // by rule 5 as any unit does (design change 0223).
+        // by rule 5 as any unit does.
         let ahead = &world.bodies[index];
         let jammed = ahead.progress.is_none() && mover.blocked_ticks >= tuning.jammed_ticks;
         let lost_race = ahead.moved > mover.last_repath;
@@ -284,7 +284,7 @@ pub(super) fn after_move(
     }
     if queueing.is_some() {
         // Never reached: with an attempt left and its wait over, rule 3 went round. A queueing unit is never
-        // given a path request for the row, which no grid shows (M3-G2).
+        // given a path request for the row, which no grid shows.
         return false;
     }
     let first_repath = mover.repaths_left == tuning.max_repaths;
@@ -311,7 +311,7 @@ mod tests {
         assert_eq!(remaining(Vec2::ZERO, &[], 0), 0.0);
     }
 
-    /// (M3-H2) A unit's progress clock counts for those behind it once it has got on since its leg began: not on
+    /// A unit's progress clock counts for those behind it once it has got on since its leg began: not on
     /// the tick it was sent, nor while it only stands blocked; from its first progress on, and for good after a
     /// counted repath (it was stuck on this leg, and its clock is old).
     #[test]

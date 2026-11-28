@@ -69,7 +69,7 @@ impl Levels {
         levels
     }
 
-    /// (M5-N3) The current level of `line`.
+    /// The current level of `line`.
     pub fn line(self, line: ResearchLine) -> Level {
         match line {
             ResearchLine::EnhancedConstitution => self.constitution,

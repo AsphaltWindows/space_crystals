@@ -1,7 +1,7 @@
-//! (M6-CM) The Disciple's Mirage in the client (`factions/cults/units/disciple.md > Spells > Mirage`; `> Placeholder
+//! The Disciple's Mirage in the client (`factions/cults/units/disciple.md > Spells > Mirage`; `> Placeholder
 //! stats`: "ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: Shroud** and **F: Mirage**"): F casts it at
-//! once, and its four illusions appear. Their owner reads each as "Disciple (illusion)", its energy line its parent's
-//! (design change 0452), sees it washed out, its portrait too, and has its R and F greyed, "Illusions can't cast"; the
+//! once, and its four illusions appear. Their owner reads each as "Disciple (illusion)", its energy line its parent's,
+//! sees it washed out, its portrait too, and has its R and F greyed, "Illusions can't cast"; the
 //! other player (the debug player switch, F2) sees five Disciples alike, on the map and in the InfoPanel ("**Seen by
 //! enemies**: exactly like a Disciple, on the map and when selected; enemies can't tell them apart"). The panels as
 //! plain data are the

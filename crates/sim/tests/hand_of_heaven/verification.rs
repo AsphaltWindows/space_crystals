@@ -1,5 +1,5 @@
 //! Design change 0363's Verification: "Fire at a building 12 tiles away: it aims for 3 s, launches, and can drive off
-//! at once. The missile lands about 6 s later. A unit inside 4 tiles can't be targeted." And (M6-S6a) design change
+//! at once. The missile lands about 6 s later. A unit inside 4 tiles can't be targeted." And design change
 //! 0454's first: "Order a lone Hand of Heaven to attack an enemy 2 GU away. It backs off to about 5 GU, keeps the
 //! target in sight, and fires."
 

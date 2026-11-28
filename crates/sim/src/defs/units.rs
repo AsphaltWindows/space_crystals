@@ -30,7 +30,7 @@ use super::{MirageDef, ObjectKind, Recipe, ShroudDef, SpellDef, SupplyChopperDef
 use crate::nav::NavClass;
 
 /// `systems/units.md > TurretAttributes`: only on units whose base can carry a turret (`UnitBaseDef::can_have_turret`),
-/// and a unit of such a base may still have none (design change 0154).
+/// and a unit of such a base may still have none.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TurretAttrs {
     /// `systems/units.md > TurnAngle`: the full arc, radians, at most a full turn.
@@ -103,78 +103,78 @@ pub struct UnitDef {
     pub deploy: Option<Recipe>,
     /// `factions/colonists/units/drone.md > Gathering`: `None` for units that gather nothing.
     pub worker: Option<WorkerDef>,
-    /// (M5-N1a) `factions/cults/augmentation.md > Eligibility`: "All four Cults infantry types: Recruit, Militant,
+    /// `factions/cults/augmentation.md > Eligibility`: "All four Cults infantry types: Recruit, Militant,
     /// Gunner, and Disciple. Only Cults infantry can be augmented". `None` for every other type: a unit whose kind
     /// changes to one loses its Augmentations (plan decision T73, `Sim::change_kind`). What they do:
     /// `crate::augmentation`.
     #[serde(default)]
     pub augmentable: Option<Augmentable>,
-    /// (M5-N8) What it repairs (plan decision T83, `crate::repair`): the Recruit and the Field Engineer their owner's
+    /// What it repairs (plan decision T83, `crate::repair`): the Recruit and the Field Engineer their owner's
     /// buildings and vehicles, the Agent its owner's Tunnels and Laser Turrets. `None` for a type that repairs
-    /// nothing. A unit's, not a worker's (slice M5-N9): the Field Engineer repairs but gathers nothing
+    /// nothing. A unit's, not a worker's: the Field Engineer repairs but gathers nothing
     /// (`factions/gdo/units/field_engineer.md > Abilities`). Optional in files: none.
     #[serde(default)]
     pub repairs: Option<RepairDef>,
-    /// (M5-N4b) The spells it casts on its energy pool (`ObjectDef::energy`, `crate::energy`), in its panel's order:
+    /// The spells it casts on its energy pool (`ObjectDef::energy`, `crate::energy`), in its panel's order:
     /// the Disciple's Shroud (`factions/cults/units/disciple.md > Spells > Shroud`, `crate::shroud`). Empty for a type
     /// that casts none. Optional in files: none.
     #[serde(default, deserialize_with = "super::leak::slice")]
     pub spells: &'static [SpellDef],
-    /// (M5-H1) `systems/units.md > Air Collision > SeparationRadius`: "per unit type, circular, the distance at which
+    /// `systems/units.md > Air Collision > SeparationRadius`: "per unit type, circular, the distance at which
     /// air-to-air repulsion activates. Must be larger than the unit's Silhouette", space units (`movement::air`). Only
     /// air units have one; `None` for every other type. Optional in files: none.
     #[serde(default)]
     pub separation_radius: Option<f32>,
-    /// (M5-K) Its Target Lock (`factions/gdo/units/rocketman.md > Target Lock`, `combat::target_lock`): the
+    /// Its Target Lock (`factions/gdo/units/rocketman.md > Target Lock`, `combat::target_lock`): the
     /// Rocketman's. `None` for every other type. Optional in files: none.
     #[serde(default)]
     pub target_lock: Option<TargetLockDef>,
-    /// (M6-GD) Its stock (plan decision T89, `crate::stock`): the Drone Operator's drones. `None` for every other type.
+    /// Its stock (plan decision T89, `crate::stock`): the Drone Operator's drones. `None` for every other type.
     pub stock: Option<StockDef>,
-    /// (M6-GD) Its leash and battery, for a unit its launcher keeps on a leash (plan decision T91, `crate::tether`):
+    /// Its leash and battery, for a unit its launcher keeps on a leash (plan decision T91, `crate::tether`):
     /// the operator's drone. `None` for every other type.
     pub tether: Option<TetherDef>,
-    /// (M6-SD) How long the unit takes to rise out of a Tier 3 Tunnel's air exit door, and to descend into its air
+    /// How long the unit takes to rise out of a Tier 3 Tunnel's air exit door, and to descend into its air
     /// entry door, ticks (`Mover::rise`, `orders::state::Enter::descent`): the Phantom's 16
     /// (`factions/syndicate/units/phantom.md > Placeholder stats`, design change 0431: "it **descends** into the entry
     /// door and **rises** out of the exit door over **16 frames (1 s) each**"). 0 for every other type: an air unit
     /// with none comes out at once, and goes in once it is over the door (the plan's D46).
     pub air_door_ticks: u32,
-    /// (M6-GH1) Its ammo, for an aircraft that rearms at its Airfield (plan decision T88, `crate::aircraft`;
+    /// Its ammo, for an aircraft that rearms at its Airfield (plan decision T88, `crate::aircraft`;
     /// `factions/gdo/structures/airfield.md > Aircraft Support`: "GDO aircraft carry limited ammo and **rearm at an
     /// Airfield**"): the Hornet's missiles. `None` for every other type, whose weapon never runs out.
     pub ammo: Option<AmmoDef>,
-    /// (M6-GA) Its deploy into its pair's other type, for a unit of a vehicle deploy pair (plan decisions T44 and T87,
+    /// Its deploy into its pair's other type, for a unit of a vehicle deploy pair (plan decisions T44 and T87,
     /// `crate::vehicle_deploy`): the Artillery Rig's two types (`factions/gdo/units/artillery_rig.md > Modes`), one row
     /// on each. `None` for every other type.
     pub vehicle_deploy: Option<VehicleDeploy>,
-    /// (M6-SB) Its tanks, for a unit that lays patches on the ground while a toggle is on (plan decision T93,
+    /// Its tanks, for a unit that lays patches on the ground while a toggle is on (plan decision T93,
     /// `crate::patches`): the Shadebringer's Sludge (`factions/syndicate/units/shadebringer.md > Charges and
-    /// recharging`: "Sludge and Cover each have their **own, separate charge**"), and (slice M6-SC) its Cover's; at
+    /// recharging`: "Sludge and Cover each have their **own, separate charge**"), and its Cover's; at
     /// most one of each kind ([`TankDef::lays`]). Empty for every other type.
     #[serde(deserialize_with = "super::leak::slice")]
     pub tanks: &'static [TankDef],
     /// Its part in the supply loop, for a Supply Chopper (`crate::supply_run`): it carries Supplies, and lands
     /// on Supply Towers and Supply Delivery Stations. `None` for every other type.
     pub supply_chopper: Option<SupplyChopperDef>,
-    /// (M6-ST1) Its own Domain, in place of its base's (plan decision T94; read through [`UnitDef::domain()`]): the
+    /// Its own Domain, in place of its base's (plan decision T94; read through [`UnitDef::domain()`]): the
     /// Subterranean Transport's above-ground type, a DrillUnit ("Domain - Underground", `systems/units.md > DrillUnit`)
     /// that "**drives out of the Tunnel in its above-ground mode**, behaving as a tracked vehicle"
     /// (`factions/syndicate/units/subterranean_transport.md > Above-ground mode`): Ground. `None` for every other type,
     /// the Transport's burrowed one among them, which has its base's.
     pub domain: Option<Domain>,
-    /// (M6-ST1) Whether its moves crush, in place of its base's `UnitBaseDef::crushes` (read through
+    /// Whether its moves crush, in place of its base's `UnitBaseDef::crushes` (read through
     /// [`UnitDef::crushes()`]): the Transport's above-ground type, which "**crushes** enemy Light Infantry like any
     /// tracked vehicle" (`factions/syndicate/units/subterranean_transport.md > Above-ground mode`, design change 0419;
     /// "underground it crushes nothing", its burrowed type its base's). `None` for every other type.
     pub crushes: Option<bool>,
-    /// (M6-ST1) Whether it yields, in place of its base's `UnitBaseDef::yields` (read through
+    /// Whether it yields, in place of its base's `UnitBaseDef::yields` (read through
     /// [`UnitDef::yields()`]): the Transport's above-ground type stands as a TrackedVehicle does (design change 0440,
     /// answering Q0172 point 1: "WheeledVehicle, TrackedVehicle and a DrillUnit in its above-ground mode stand (they
     /// don't yield and don't take the idle push-apart nudge)"). `None` for every other type, the burrowed Transport's
     /// among them.
     pub yields: Option<bool>,
-    /// (M6-ST1) Its hold, for a carrier (plan decision T94, `crate::carry`): the Subterranean Transport's, both of its
+    /// Its hold, for a carrier (plan decision T94, `crate::carry`): the Subterranean Transport's, both of its
     /// types ("they travel along inside it and stay aboard",
     /// `factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network loaded`). `None` for every
     /// other type.
@@ -255,7 +255,7 @@ pub struct ThrustDef {
     pub frames: u32,
 }
 
-/// (M6-ST1) A carrier's hold (plan decision T94, `crate::carry`): how many places it has, and the bases of the units
+/// A carrier's hold (plan decision T94, `crate::carry`): how many places it has, and the bases of the units
 /// it takes with the places one takes. The Subterranean Transport "carries **infantry only**", "**Capacity 4**
 /// infantry (user, 2026-11-27: **4 heavy infantry, e.g. 4 Guards**; Syndicate infantry are Heavy Infantry)"
 /// (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`): 4 places, an infantry unit of either
@@ -321,7 +321,7 @@ pub struct ParadropDef {
     pub fall: u32,
 }
 
-/// (M6-ST1) The places a unit of `base` takes aboard a carrier ([`CarrierDef::places`]).
+/// The places a unit of `base` takes aboard a carrier ([`CarrierDef::places`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Places {
     pub base: UnitBase,
@@ -343,7 +343,7 @@ impl CarrierDef {
     }
 }
 
-/// (M6-GH1) An aircraft's ammo (plan decision T88, `crate::aircraft`): "Ammo per unit is on each aircraft"
+/// An aircraft's ammo (plan decision T88, `crate::aircraft`): "Ammo per unit is on each aircraft"
 /// (`factions/gdo/structures/airfield.md > Aircraft Support`), and "**Rearm time is per unit of ammo**, and the value
 /// differs per aircraft type" (`systems/mechanics/aircraft_landing.md > Assigned base`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -359,8 +359,8 @@ pub struct AmmoDef {
     pub rearm_ticks_per_ammo: u32,
 }
 
-/// (M6-GD) A unit's stock (plan decision T89, `crate::stock`): items it carries, buys one at a time and spends one at a
-/// time. The Drone Operator's drones (`factions/gdo/units/drone_operator.md > Drone Stock`); (slice M6-GM) the
+/// A unit's stock (plan decision T89, `crate::stock`): items it carries, buys one at a time and spends one at a
+/// time. The Drone Operator's drones (`factions/gdo/units/drone_operator.md > Drone Stock`); the
 /// Twister's mines.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StockDef {
@@ -378,7 +378,7 @@ pub struct StockDef {
     pub frames: u32,
 }
 
-/// (M6-GD) A unit on its launcher's leash (plan decision T91, `crate::tether`): the operator's drone
+/// A unit on its launcher's leash (plan decision T91, `crate::tether`): the operator's drone
 /// (`factions/gdo/units/drone_operator.md > Drone limits — how a drone ends`). Its attack is its explosion, which it
 /// uses once: "a **melee-range attack that it can use only once** — the attack is its explosion [...] using its attack
 /// destroys it" (`crate::combat`).
@@ -391,7 +391,7 @@ pub struct TetherDef {
     pub battery: u32,
 }
 
-/// (M6-GA) A vehicle deploy (plan decisions T44 and T87, `crate::vehicle_deploy`): the unit becomes a unit of type
+/// A vehicle deploy (plan decisions T44 and T87, `crate::vehicle_deploy`): the unit becomes a unit of type
 /// `into` in place, an order that takes `frames` frames and can't be cancelled (`factions/gdo/units/artillery_rig.md >
 /// Modes`: "**Deploy is an order, not a mode switch** [...] **the deploying process is what actually changes the
 /// unit**: it stays the mobile type until the process completes"). Each type of a pair has its row, which names the
@@ -404,7 +404,7 @@ pub struct VehicleDeploy {
     pub frames: u32,
 }
 
-/// (M5-N1a) How an augmentable unit type takes its Augmentations' increments (`UnitDef::augmentable`,
+/// How an augmentable unit type takes its Augmentations' increments (`UnitDef::augmentable`,
 /// `factions/cults/augmentation.md > Increments`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Augmentable {
@@ -420,7 +420,7 @@ impl UnitDef {
         self.base.def()
     }
 
-    /// (M6-ST1) Its Domain (`systems/units.md > UnitBase > Domain`): its own (its field `domain`, plan decision T94),
+    /// Its Domain (`systems/units.md > UnitBase > Domain`): its own (its field `domain`, plan decision T94),
     /// else its base's. Every reader of a type's domain asks this: targeting (`combat::kind_domain`), the collision
     /// layers, the grids and the gate's spots; a landed aircraft is a Ground target by its object
     /// (`combat::object_domain`), and stays on its type's air layer.
@@ -428,19 +428,19 @@ impl UnitDef {
         self.domain.unwrap_or(self.base_def().domain)
     }
 
-    /// (M6-ST1) Whether its moves crush (`systems/units.md > UnitCollision > Crushing`, `movement::crush`): its own
+    /// Whether its moves crush (`systems/units.md > UnitCollision > Crushing`, `movement::crush`): its own
     /// (its field `crushes`), else its base's (`UnitBaseDef::crushes`).
     pub fn crushes(&self) -> bool {
         self.crushes.unwrap_or(self.base_def().crushes)
     }
 
-    /// (M6-ST1) Whether it yields (`systems/units.md > UnitCollision > Ground Collision > Friendly yielding`,
+    /// Whether it yields (`systems/units.md > UnitCollision > Ground Collision > Friendly yielding`,
     /// `movement::yielding`): its own (its field `yields`), else its base's (`UnitBaseDef::yields`).
     pub fn yields(&self) -> bool {
         self.yields.unwrap_or(self.base_def().yields)
     }
 
-    /// (M6-ST1) The class of the grid it walks on (`UnitBaseDef::nav_class`), by its own Domain
+    /// The class of the grid it walks on (`UnitBaseDef::nav_class`), by its own Domain
     /// ([`UnitDef::domain()`]): the Transport's above-ground type a ground vehicle's, its burrowed one its base's
     /// drillable ground.
     pub fn nav_class(&self) -> Option<NavClass> {
@@ -454,29 +454,29 @@ impl UnitDef {
         self.turret.is_some()
     }
 
-    /// (M5-N4b) Its Shroud's numbers, if it casts Shroud ([`UnitDef::spells`]).
+    /// Its Shroud's numbers, if it casts Shroud ([`UnitDef::spells`]).
     pub fn shroud(&self) -> Option<&'static ShroudDef> {
         self.spells.iter().find_map(SpellDef::shroud)
     }
 
-    /// (M6-CM) Its Mirage's numbers, if it casts Mirage ([`UnitDef::spells`]; `crate::mirage`).
+    /// Its Mirage's numbers, if it casts Mirage ([`UnitDef::spells`]; `crate::mirage`).
     pub fn mirage(&self) -> Option<&'static MirageDef> {
         self.spells.iter().find_map(SpellDef::mirage)
     }
 
-    /// (M6-SB) Its tank of `kind`'s patches, if it has one ([`UnitDef::tanks`]; `crate::patches`).
+    /// Its tank of `kind`'s patches, if it has one ([`UnitDef::tanks`]; `crate::patches`).
     pub fn tank(&self, kind: PatchKind) -> Option<&'static TankDef> {
         self.tanks.iter().find(|tank| tank.lays == kind)
     }
 
-    /// (M5-V2) Whether it takes the Reverse order (`systems/controls/commands.md > Reverse`: "Only available to bases
+    /// Whether it takes the Reverse order (`systems/controls/commands.md > Reverse`: "Only available to bases
     /// with CanReverse = true"): its base can reverse, and its movement model knows how ([`MovementAttrs::reverse_speed`]:
     /// FixedTurnRadiusMovement and, M5-V3, SpeedTurnRadiusMovement). The gate and the client's command card ask this.
     pub fn can_reverse(&self) -> bool {
         self.base_def().can_reverse && self.movement.reverse_speed().is_some()
     }
 
-    /// (M5-H1) Whether it moves by GliderMovement (`systems/units.md > GliderMovement`): it never stops
+    /// Whether it moves by GliderMovement (`systems/units.md > GliderMovement`): it never stops
     /// (`movement::glider`). Its kind's movement model, which no Augmentation changes.
     pub fn glides(&self) -> bool {
         matches!(self.movement, MovementAttrs::Glider { .. })

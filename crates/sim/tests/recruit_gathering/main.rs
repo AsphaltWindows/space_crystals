@@ -6,13 +6,13 @@
 //!
 //! In modules by topic, one test binary:
 //! - `trips`: one Recruit's trip at gaps of 1, 2 and 3 tiles against the design's formula, and a trip phase by phase;
-//! - `storages`: which Storage (design changes 0345 and 0375), edge to edge, a new one, one completed beside a busy
+//! - `storages`: which Storage, edge to edge, a new one, one completed beside a busy
 //!   patch (0345's Verification), the ends of faces on adjacent patches (0375's), a tie, a lost one, none;
 //! - `rules`: patch sharing, unloading together, collision kept, the Drop Off order, the gate, a patch that runs out;
 //! - `crowds`: 4 and 5 Recruits on one 2-tile face, the lanes of a 3-tile face (0380's Verification), 10 on an
 //!   8-patch field with three Storages, for 5 minutes, and the jam check (no Recruit goes 10 seconds without a
 //!   delivery);
-//! - `jam`: more Recruits than a face holds starve one another, the design's behaviour (design change 0320): pins of
+//! - `jam`: more Recruits than a face holds starve one another, the design's behaviour: pins of
 //!   that starvation, four Recruits on one patch, and the measurements by layout and count (ignored).
 
 mod crowds;
@@ -196,7 +196,7 @@ fn face(recruits: u32, gap: i32, patches: u32, shift: i32) -> TestSim {
 }
 
 /// [`face`] with Storage 1 unturned on tiles (10, 6) to (12, 7), so that the patches face one of its long sides, 3
-/// tiles (design change 0380): `shift` 0 and three patches, the whole face.
+/// tiles: `shift` 0 and three patches, the whole face.
 fn long_face(recruits: u32, gap: i32, patches: u32, shift: i32) -> TestSim {
     faced(tile(10, 6), Rotation::R0, recruits, gap, patches, shift)
 }

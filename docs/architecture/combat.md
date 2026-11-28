@@ -63,15 +63,15 @@ ticks spent in it. Hashed and serialized like all state.
   first, at full value; an overflow goes through `hit_damage` with the MinimumDamage capped at it (`systems/combat.md >
   MinimumDamage > Shield overflow`: 10.25 on 10 Shields and PointArmor 1 takes 0.25 HP); a hit the Shields take whole
   costs no HP, and no armour is consulted. No modifier touches the Shields: the pre-armor multipliers and the
-  DirectionalArmor touch the overflow only (design change 0147). `SimEvent::Hit` says what each hit took (`damage` of
+  DirectionalArmor touch the overflow only. `SimEvent::Hit` says what each hit took (`damage` of
   the HP, `shield_damage`). The Shields regenerate 0.25 a tick (`Shields::shield_regen_per_tick`; `systems/combat.md >
   ShieldRegenRate`: "continuously (not gated by a delay after taking damage)") up to the maximum now, a neutral object's
-  too (design change 0146), in their own step (see *Tick pipeline*). A transforming object's follow its interpolated
+  too, in their own step (see *Tick pipeline*). A transforming object's follow its interpolated
   maximum as its HP do and regenerate up to it (design changes 0110 and 0146, `transform::follow_max`), and a cancel
   keeps their fraction, with no minimum (0111, `transform::keep_fraction`). The vision's records keep no Shields.
 - **Energy** (`energy.rs`; slice M5-N4a, plan decision T75; `factions/cults/units/disciple.md > Energy`): an object
   whose kind has an energy pool (`ObjectDef::energy`, an `EnergyDef` in points as the design gives them: its maximum,
-  its start and its regeneration, `EnergyRegen::PerSecond` or, for the Shrine (slice M5-N5), `PerUnitInside`: so
+  its start and its regeneration, `EnergyRegen::PerSecond` or, for the Shrine, `PerUnitInside`: so
   many a second for each unit inside, everyone held counted, those on their way out too, a Placeholder) has
   `Object::energy`, a whole number of `energy::ONE`s (`RATIO_ONE`) a point, so that the design's rates add up exactly
   (0.5 a second is 2048 a tick, `energy::per_tick`: 50 to 200 in 4800 ticks, 300 s to the tick) and a spell's
@@ -81,7 +81,7 @@ ticks spent in it. Hashed and serialized like all state.
   exception). Hashed (tag 7) and saved only while set, so that a save from before loads with none and a game without
   a pool hashes as it did. Spending is the spells' (Shroud's drain, slice M5-N4b; the Shrine's casts, M5-N5;
   Mirage's cost, M6-CM). The client reads it in points (`energy::of`): the energy bar and the InfoPanel's line, through
-  `Sim::energy_shown`, which for an illusion, which has no pool, is its parent's, live (design change 0452). E1
+  `Sim::energy_shown`, which for an illusion, which has no pool, is its parent's, live. E1
   (*Movement and collision > Invariants*) holds it within the pool.
 - **Buffs** (`buffs.rs`, `defs/cults/abilities.rs`, `sim/casts.rs`; slice M5-N5, plan decisions T75 and T76;
   `factions/cults/structures/shrine.md > Abilities`): an area ability (`AreaAbility`, the Shrine's two, Q Health
@@ -95,10 +95,10 @@ ticks spent in it. Hashed and serialized like all state.
   energy step, up to the MaxEnergy), wherever the unit goes, into a building too (a Placeholder), and the unit keeps it
   through a change of kind its ability still affects. Units inside a building or a Tunnel Network aren't in the area,
   and the buff stays when its caster is gone (a Placeholder). Hashed (tag 9) and saved only while a unit has one.
-  (Slice M6-SN) `Buff::ability` is a `BuffKind`: an area ability's (`BuffKind::Area`), or a buff no cast gives, the
+  `Buff::ability` is a `BuffKind`: an area ability's (`BuffKind::Area`), or a buff no cast gives, the
   Null Chamber exit buff's (`BuffKind::NullChamber`, *The Null Chamber*; `BuffKind::duration` and `affects` in place
   of an `AbilityDef`'s, `effect()` `None`); an area ability's hashes and saves as the ability did, so no state moved.
-  (Slice M6-SB) So is the sludge's slow (`BuffKind::Sludge`, *The Vault and the Sludge*): held while a unit's centre
+  So is the sludge's slow (`BuffKind::Sludge`, *The Vault and the Sludge*): held while a unit's centre
   is in a sludge patch and for 2 s after, its top speeds × 0.6 (`patches::speed_factor`).
   F1 (*Movement and collision > Invariants*) checks them. The client marks each buff a seen unit has beside its HP
   bar's place (`combat_effects/buffs.rs`, *Client architecture*).
@@ -134,7 +134,7 @@ ticks spent in it. Hashed and serialized like all state.
   (`cooldown::step`): a station that scans in tick `t` at full Power is refused through `t + 959`
   (`Reject::CoolingDown`) and scans again in `t + 960`; at 30/51 its cooldown takes 1632 ticks, 102 s (design change
   0423: "Everything a consumer does is slowed"). It replaces the plan's `cooldown_until`, a tick that the ratio
-  couldn't slow. Hashed (tag 10) and saved only while set. Each station has its own: Ungroupable (design change 0422),
+  couldn't slow. Hashed (tag 10) and saved only while set. Each station has its own: Ungroupable,
   each press goes to one. Tests: `crates/sim/tests/radar/` (`building.rs`, `scans.rs`, `cooldown.rs`, `power.rs`,
   `saves.rs`), `vision/scans.rs`'s unit test and the golden `gdo_defense`.
 - **Powered weapons** (`combat/power.rs`; slice M6-GR, design change 0423): a structure that consumes Power and
@@ -179,7 +179,7 @@ ticks spent in it. Hashed and serialized like all state.
   never runs (a raised shield's Reloading goes on behind it: the weapon is kept). No ability is stored: the type and
   the form's state say it (`conversion::waits_to_convert`, `ShieldMode::Deferred`). A lowering never waits (a shield
   off the ground has no shot to wait for), and one pressed while a raise waits drops it: the shield never starts
-  rising (design change 0198).
+  rising.
 - **Removal path**: `Sim::remove_objects` (`sim/removal.rs`) is the one way objects leave the game, for deaths and
   debug removals alike. It emits `Removed` and clears every reference to the removed: a current order naming one
   completes, queued ones are dropped, a move towards one ends `TargetLost`, an attack on one stops (an aim is
@@ -195,7 +195,7 @@ ticks spent in it. Hashed and serialized like all state.
   footprint in the same way (`Sim::evacuations` first, before the refunds, `Sim::evacuate` once the building and
   every reference to it are gone; slices M5-F1 and M5-F3, *Object model > Buildings that hold units*).
 - **Riot Shield** (`riot_shield.rs`; `factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`, slice
-  M3-S): shield down and shield up are two unit types, `Peacekeeper` and `PeacekeeperShielded` (design change 0173),
+  M3-S): shield down and shield up are two unit types, `Peacekeeper` and `PeacekeeperShielded`,
   which carry the same `RiotShieldDef`, naming both; the Barracks trains the first, and the Unit Control, a sum over
   the objects, is the same. `Object::riot_shield` (`RiotShield { up }`) is how many ticks of the toggle time the
   shield is up (`RiotShieldDef::toggle_ticks`, 6, design change 0174); the type says which way it goes (*Object model
@@ -203,7 +203,7 @@ ticks spent in it. Hashed and serialized like all state.
   Raised, Lowering). `Command::Ability` switches the type at the press, a raise that waits for a shot included
   (design change 0198; `Sim::change_kind` from `sim/modes.rs`: the orders, the move, the HP and the whole attack
   kept), and the Modes step takes the shield a tick on (`riot_shield::step`), so a toggle in tick `t` is done at the
-  end of tick `t + toggle_ticks − 1`; a reversal turns back from where the shield is (0171). A raise pressed during
+  end of tick `t + toggle_ticks − 1`; a reversal turns back from where the shield is. A raise pressed during
   Firing or Cooldown waits for the shot, the shield down meanwhile (0172, `ShieldMode::Deferred`, *Changes that wait
   for an attack*), and a lowering pressed then drops it. From the start of a raise to the end of a lowering the unit
   moves at half speed (`Mover::speed_factor`, from how far up the shield is: `riot_shield::speed_factor`) and can't
@@ -213,25 +213,25 @@ ticks spent in it. Hashed and serialized like all state.
   to the weapon: the gate, the default command and the client's panel and right-click ask the latter): a Peacekeeper
   (Shielded) takes no Attack (the gate drops it from new Attack orders, `Reject::CannotAttack` when none is left;
   design change 0075; the client's Attack gives it a Move on its target instead, design change 0397), and a
-  right-click on an enemy makes it follow (0074); so (slice M5-N4a) does a type without a
+  right-click on an enemy makes it follow; so does a type without a
   weapon (`UnitDef::attack` none, the Disciple: "AttackAttributes - None"), which has no `attack` capability and so
   never auto-targets;
   a Peacekeeper whose shield is on its way down takes one, "accepted and held", and attacks once the shield is down.
   Meanwhile its behaviours see no attack (`Unit::attrs`: no auto-targeting, Hold disengages), and 5e cancels an
-  aim (`can_attack_now` is false); a shot already being fired lands. **Orders are kept** (design change 0150): an
+  aim (`can_attack_now` is false); a shot already being fired lands. **Orders are kept**: an
   Attack it had goes on hold, following its target as a Move to it would (`AttackOrder::on_hold`), and attacks again
-  once the shield is down; an AttackMove or a Patrol only moves meanwhile (0076); the toggle never touches the queue,
-  and Shift means nothing for it (0151). Only once the shield is all the way up is the damage it takes halved, a
+  once the shield is down; an AttackMove or a Patrol only moves meanwhile; the toggle never touches the queue,
+  and Shift means nothing for it. Only once the shield is all the way up is the damage it takes halved, a
   pre-armor multiplier (`riot_shield::damage_factor` in `damage::pre_armor_multiplier`, with the Rugged bonus; 0171:
-  "a half-raised shield gives none"). A mode is not a task: the unit keeps its orders and yields like any other
-  (design change 0023). The placeholders are listed in the module docs. The toggle doesn't use the conversion's
+  "a half-raised shield gives none"). A mode is not a task: the unit keeps its orders and yields like any other.
+  The placeholders are listed in the module docs. The toggle doesn't use the conversion's
   machinery (`conversion.rs`), whose change runs to its end once begun and holds the unit still; they share the
   type-and-form model, `Sim::change_kind` at the press, the wait for a shot and the Modes step.
 - **Projectiles** (`combat/projectiles.rs`, slice M4-O, plan decisions T45 and T48; `systems/combat.md >
   DoublyDisjointed`): a DoublyDisjointed attack (`Shooter::locks`) locks its target's position at the end of Aiming
   (`AttackPhase::FiringAt { at, target }`) and at the end of Firing launches a `Projectile` into `Sim::projectiles`, in
   launch order: its shooter and the shooter's owner, the object it was locked on (cleared when that object leaves:
-  `projectiles::forget`; (M5-K) a homing one's flight, *HeadDisjointed and Target Lock* below), its start, the locked
+  `projectiles::forget`; a homing one's flight, *HeadDisjointed and Target Lock* below), its start, the locked
   point, its arrival tick (`flight_ticks`: the distance over the attack's ProjectileSpeed, rounded up: 32 ticks for 4
   GU at 8 su per tick), and the attack's Damage, AoE radius and TargetDomain, copied at launch (slice M5-S8: the
   TargetDomain its blast hits, `area::blast_domain`, the Rocketman's the domain of what it was fired at). The unit goes
@@ -242,7 +242,7 @@ ticks spent in it. Hashed and serialized like all state.
   hashes as before (the goldens unchanged). Its golden, a fight of test throwers (`combat::testing`), is a unit test
   (`combat/projectiles/golden.rs`, see *Replays and golden hashes*), and so is the ignored `projectiles_perf` (200 in
   flight). The game's throwers are the Grenadier (slice M4-U, `defs/syndicate/units/grenadier.rs`), played with its
-  own numbers in `tests/grenadier.rs`, and (slice M5-S8) the Rocketman, whose missiles burst
+  own numbers in `tests/grenadier.rs`, and the Rocketman, whose missiles burst
   (`tests/rocketman/bursts.rs`); the mechanics' tests keep their test throwers, whose numbers stay put, among them a
   single-target dart (`combat::testing::DART`, the Rocketman's missile before design change 0445), since no type of
   the game fires a single-target projectile now.
@@ -304,7 +304,7 @@ ticks spent in it. Hashed and serialized like all state.
   `Capabilities`), so hashed and saved as a unit's; the goldens, which have no such structure, are as they were.
   **A pop-up fires only while raised** (slice M4-S2, `popup::may_fire`; "It can't fire while rising or retracting"):
   lowered, rising and retracting it picks and faces its target as ever and starts no sequence (an aim is cancelled, a
-  reload runs on); **and only while active**, inside its Tunnel's area (design change 0360): an inactive one, a
+  reload runs on); **and only while active**, inside its Tunnel's area: an inactive one, a
   neutral one among them, stays down and never fires. Its armour is `Object::armor()`, the underground one while
   fully lowered (*Object model > The pop-up form*).
 - **Units' turrets** (`combat/turret.rs`, `orders/turret.rs`; slice M5-U1, plan decision T80; `systems/combat.md >
@@ -321,7 +321,7 @@ ticks spent in it. Hashed and serialized like all state.
   starts in Firing or Cooldown (their TurretSourceActions are None). A sequence starts at a seen lock in range and
   in the arc (`turret::in_arc`, bounds included), Aiming lasts until the turret faces it too and is cancelled when
   it leaves the arc, and an Attack Ground's location takes the same arc. The base turns only in 5d: `base_is_free`
-  holds throughout. **(M5-N10) A hull that aims too** (`turret::aims_by_hull`: a turret on a base that turns in place,
+  holds throughout. **A hull that aims too** (`turret::aims_by_hull`: a turret on a base that turns in place,
   the Hand of Heaven's TrackedVehicle, whose launcher turns 20° in all; `factions/cults/units/hand_of_heaven.md`:
   "stop and turn its hull"): its behaviour stops it in range wherever its target is (`Unit::takes_aim` in `close_in`
   and the Attack Ground) rather than approach, which heads where its path does and at a building's corner kept the
@@ -330,10 +330,10 @@ ticks spent in it. Hashed and serialized like all state.
   unit at rest without a goal so (`movement::turn_in_place`, `Tracked::spin`): at its SpinRate, as far as its
   Silhouette stays free (`World::turn`); a spin cut short backs off, or creeps one tick's Acceleration toward the
   target, out of the contact (I5 and I7 allow it that), and an own idle unit that stopped it is asked to make way;
-  the spin crushes as any spin in place does (M5-V4). (M6-S6a) One whose turn the tiles cut where it stands and
+  the spin crushes as any spin in place does. One whose turn the tiles cut where it stands and
   wherever that creep would take it can't aim from where it stands, and repositions (design change 0454; *Behaviours*,
   `orders/aim.rs`). Only what its base engages turns its hull: a lock its turret
-  keeps on its own (on Hold, on a Move) turns none. **(M6-SV) A base that can't turn in place with a narrow turret**
+  keeps on its own (on Hold, on a Move) turns none. **A base that can't turn in place with a narrow turret**
   (`engage::brakes_into_arc`: FixedTurnRadiusMovement and an arc short of a full turn, the Assault Bike's 40°, the
   Raptor's 60°) stops for a target in range only where the target will still be in its arc at rest
   (`engage::rests_in_arc`: the point the coast's braking along its facing brings it to, its facing as it is, since
@@ -345,7 +345,7 @@ ticks spent in it. Hashed and serialized like all state.
   the Reverse order) until the target lies beyond by the margin and its weapon's MinRange, from where it comes round
   to rest beyond that (design change 0454; *Behaviours*). An Attack Ground's location takes the same rules (design
   change 0460, answering Q0184: under the literal rule the Bike circled a location in range far out of its arc for
-  good, halting once a lap), and the Bike's mortar has a MinRange of a grid unit (0460), so that it never fires from
+  good, halting once a lap), and the Bike's mortar has a MinRange of a grid unit, so that it never fires from
   within its own round's blast.
   **In 5a**, right after the base's behaviour, the turret's own (`orders/turret.rs::run`): it keeps
   a lock its base engages; any other it keeps only while it could fire at it from where it stands (`fireable`: seen,
@@ -367,7 +367,7 @@ ticks spent in it. Hashed and serialized like all state.
 - **Units that fire from inside a building** (`combat/occupants.rs`, plan decision T72; slice M5-N2, the Garrison,
   `factions/cults/structures/garrison.md > Garrisoning`): **`StructureDef::occupants_fire: Option<OccupantFire {
   stand_in, range_bonus_gu, bonus_for }>`**, the Garrison's: the Recruit fires the Militant's AttackAttributes
-  ((M6-CM) design change 0450: "**Disciples and illusions don't fire** from inside", so the Disciple, which has no
+  (design change 0450: "**Disciples and illusions don't fire** from inside", so the Disciple, which has no
   weapon, has no stand-in either, and a Garrison holding only Disciples and illusions fires nothing and is no threat),
   the Militant and the Gunner their own (`combat::weapon`) with **+1 grid unit of Range**
   (`OccupantFire::weapon_kind`, `range_bonus`; `occupants::weapon` returns the attack as fired, owned, so the
@@ -384,7 +384,7 @@ ticks spent in it. Hashed and serialized like all state.
   (`Shooter::muzzle`: the target's point clamped into the footprint; a unit's or a structure's own is its centre):
   `SimEvent::Attacked::from`, `Missed::from`, a projectile's start and the side directional armour is hit from.
   A hit's reveal (`vision.reveal`) names the Garrison (`occupants::building_of`), which the victim then sees. **No
-  spells from inside** (Q0115): only the attack runs. **It is a threat while manned** (slice M5-S2b; design change
+  spells from inside**: only the attack runs. **It is a threat while manned** (slice M5-S2b; design change
   0377, answering Q0139: "enemies' target scans treat the Garrison as a threatening target while any occupant could
   attack the scanner's domain", `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection
   Priority` 1, the Militant stand-in included; "An empty Garrison, or one with no weapon that can reach the scanner's
@@ -397,7 +397,7 @@ ticks spent in it. Hashed and serialized like all state.
   the unit's attack (`Sim::put_on_map`, a made one gone). Tests: `combat/occupants/tests.rs` (the weapons, the muzzle)
   and `tests/garrison/fire.rs`, `tests/garrison/protection.rs` (0319's "A Garrison with 4 Militants fires at range 5":
   4.9 grid units off the footprint hit, 5.1 never; the stand-in at 4 with an augmented Recruit's blow unchanged;
-  the Gunner's band from the edge; no fire while empty; (M6-CM) 0450's Verification, Disciples inside firing nothing
+  the Gunner's band from the edge; no fire while empty; 0450's Verification, Disciples inside firing nothing
   and a Recruit with them the Militant's attack, illusions nothing, `tests/mirage/garrison.rs`; each its own target;
   no damage inside, a Grenadier's blasts on the footprint included).
   - **Measured** (`tests/garrisons_perf.rs`, ignored, release): ten full Garrisons, forty inside, under ten waves of
@@ -415,7 +415,7 @@ ticks spent in it. Hashed and serialized like all state.
   regeneration going on, and the channel ends when the pool can't pay, at a Stop or any other order, or with the unit
   (`SimEvent::ShroudStarted`, `ShroudEnded`). **`Sim::clouds`** (`shroud::Clouds`) keeps the clouds: each a connected
   component of the channelling units' circles (touching or overlapping), with its buffer and its timer, updated at the
-  end of 5a and again at the end of the tick (*Tick pipeline*). (Slice M6-CM) **A channel's circle lingers**: a channel
+  end of 5a and again at the end of the tick (*Tick pipeline*). **A channel's circle lingers**: a channel
   that ends, for any reason, its unit's death included, leaves its circle where it was for `Spells::linger` ticks, 24
   (design change 0448: "the cloud **stays for 1.5 s (24 frames, placeholder)** and keeps absorbing as usual"; a
   Placeholder), a member of its cloud as any other (`shroud::Member::until`, the tick it vanishes in, hashed under a
@@ -437,12 +437,12 @@ ticks spent in it. Hashed and serialized like all state.
   is the cloud's first member). Hashed under tag 3 of `Sim::state_hash` and saved only while there is a cloud or a
   buffer waiting, so that a game without Shroud hashes as before; C1 (*Movement and collision > Invariants*) holds the
   clouds to the channels. Without a cloud none of it runs. Tests: `tests/shroud/` (absorption, the clouds, the
-  channel, (M6-CM) the linger after a Stop and after a death, 0448's Verification step 8, their state through splits
+  channel, the linger after a Stop and after a death, 0448's Verification step 8, their state through splits
   and joins, a replay and a save, and what an absorbed hit and a release reveal) and the golden `cults_shroud`
   (*Replays and golden hashes*; slice M6-CM's linger moved it, and only it: with `Spells::linger` at 0 it gives its
   old hashes); a 3x3 building wholly under a circle, which no Disciple can stand in, is a unit test's
   (`combat/damage/tests.rs`). The client draws the clouds (`shroud_view`, *Client architecture > Visuals*), a
-  lingering circle as any, (M6-CM) the channelling stance (`shroud_view::stance`), and puts the spell in the
+  lingering circle as any, the channelling stance (`shroud_view::stance`), and puts the spell in the
   Disciple's R.
   - **Measured** (`tests/shroud_perf.rs`, ignored, release): eight Disciples, four clouds of two circles, over sixty
     Militants under the fire of forty (711 ticks, 236 releases, 3540 hits, none killed): over six runs, a mean of
@@ -467,9 +467,9 @@ ticks spent in it. Hashed and serialized like all state.
   an enemy a Disciple (the map, the InfoPanel, the computer players' `View`, every other event) shows one of an
   illusion with no masking code, and what the link makes of it is read where each rule is: `mirage::damage_taken`
   doubles the HP each hit takes, a release's share too (`combat::damage::apply`); `recruitment::Lineages` gives it no
-  Unit Control; it has no `Object::energy`, and `Sim::energy_shown` is its parent's, wherever the parent is (0452);
+  Unit Control; it has no `Object::energy`, and `Sim::energy_shown` is its parent's, wherever the parent is;
   the Altar, a building that augments, doesn't take it in (`mirage::admitted`: the gate's `Reject::NotAccepted`, the
-  right-click's `Aimed::refuses_illusions`); a Garrison does, and it fires nothing there, as a Disciple doesn't (0450);
+  right-click's `Aimed::refuses_illusions`); a Garrison does, and it fires nothing there, as a Disciple doesn't;
   a buff affects it as a Disciple. **Mirroring** (`orders::run::update`): in 5a, its parent having had its turn (an
   illusion's id is above its parent's), an illusion whose parent's channel started in this phase takes a Shroud order
   of its own in place of its orders ("An illusion that is moving or busy when the parent starts channelling stops

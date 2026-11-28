@@ -1,5 +1,5 @@
 //! The clouds' texels as plain data: over the Visible tiles only, merged where circles overlap, a release's flash
-//! brighter and fading; and the box they cover. (M6-CM) And the channelling stance's rings.
+//! brighter and fading; and the box they cover. And the channelling stance's rings.
 
 use super::*;
 
@@ -141,7 +141,7 @@ fn a_release_flashes_over_its_circles_and_fades() {
     );
 }
 
-/// (M6-CM) The channelling stance (`stance`): a Disciple that channels (1) and the illusions that mirror it (2, 4 and 5)
+/// The channelling stance (`stance`): a Disciple that channels (1) and the illusions that mirror it (2, 4 and 5)
 /// stand alike, a ring each of the same radius at its feet, to its owner and to the other player alike; an illusion
 /// stopped (3) has none, and once the channel is over none of them has one. The Disciple casts Mirage in tick 1, then
 /// channels once its energy is back to 10.

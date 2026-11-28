@@ -79,7 +79,7 @@ pub(super) fn to_drop_off(
     // drop-off yet), and it takes the one nearest to itself where it finished mining (or turned round with the load it
     // brought, design change 0128): the Recruit the Storage nearest edge to edge, the Agent the Tunnel whose crystal
     // hatch is nearest in a straight line. One lost on the way was replaced by the removal path, as any worker's is
-    // (design change 0170).
+    // .
     let starts = state.node.is_none() && matches!(*kind, OrderKind::Gather(_));
     let chosen = match def.drop_off {
         DropOffChoice::EachReturn(Nearest::EdgeToEdge) if starts => {
@@ -99,7 +99,7 @@ pub(super) fn to_drop_off(
         state.enter(GatherPhase::Delivered);
         return Flow::Next;
     }
-    // The hatch and the reach are those of what it carries (slice M4-I); the nearest drop-off is by its crystal hatch,
+    // The hatch and the reach are those of what it carries; the nearest drop-off is by its crystal hatch,
     // whatever it carries (design change 0292 point 2, [`nearest_drop_off`]).
     let resource = worker.resource;
     let own_drop_off = |id: ObjectId| {
@@ -134,7 +134,7 @@ pub(super) fn to_drop_off(
         state.retry_at = 0;
     }
     // Where it takes the load: the structure, or the hatch of what it carries, Space Crystals at Side B and Supplies at
-    // Side D (design change 0248). (One that takes none now, being warped in, is walked to as a whole.)
+    // Side D. (One that takes none now, being warped in, is walked to as a whole.)
     let anywhere = DropPoint {
         shape: node.shape,
         centre: node.pos,
@@ -202,7 +202,7 @@ pub(super) fn delivered(kind: OrderKind, state: &mut Gather) -> Flow {
     state.node = None;
     match kind {
         // 0132, item 4: back to "the patch where it last successfully mined", which the order names; or to where
-        // it was, if it is gone (0134).
+        // it was, if it is gone.
         OrderKind::Gather(_) if !state.ending => {
             state.enter(GatherPhase::ToPatch);
             Flow::Next

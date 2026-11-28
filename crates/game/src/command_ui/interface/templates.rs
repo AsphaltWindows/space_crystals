@@ -8,16 +8,16 @@
 //! has two Warp In menus built the same way, the Drone its Deploy and its Set Drop-off, the Egress Node its F, and an
 //! object that transforms shows only its Cancel ([`colonists`], slices M3-J1 and M3-J2), a portal its C besides
 //! ([`unfinished_grid`], slice M5-S6). The Syndicate's Tunnel opens
-//! its EjectMenu ([`syndicate`], slice M4-J2), and its Agent builds Tunnels (slice M4-J1). The Cults' pool buildings,
+//! its EjectMenu ([`syndicate`], slice M4-J2), and its Agent builds Tunnels. The Cults' pool buildings,
 //! the Armory first, open a menu per kind of Recruit ([`cults`], slice M5-F2), and the Recruit two Construct menus
-//! built the same way, their entries the group's Builds (slice M5-J1); the Garrison lets everyone out (slice M5-N2).
-//! The GDO's Field Engineer repairs, and its Construct menu holds its buildings' slots (slice M5-N9). The Cults' Altar
-//! picks a unit type, then a state, then the orders (slice M5-N1b); their Cathedral is a pool building as the Armory
-//! is, and their Disciple's panel the BasicCombatUnit's, its spell's slot held in R (slice M5-N4a); their Temple
-//! researches each line's next level and lets its staff out (slice M5-N3), and their Shrine casts its two area
-//! abilities and lets its participants out (slice M5-N5). The GDO's Drone Operator launches its drone and builds the
-//! next, and its drone is flown with Move, Attack and Stop (slice M6-GD); its Radar Station scans, and its Defense
-//! System builds Missile Turrets as the Extraction Facility its plate (slice M6-GR). The GDO's Supply Tower trains
+//! built the same way, their entries the group's Builds; the Garrison lets everyone out.
+//! The GDO's Field Engineer repairs, and its Construct menu holds its buildings' slots. The Cults' Altar
+//! picks a unit type, then a state, then the orders; their Cathedral is a pool building as the Armory
+//! is, and their Disciple's panel the BasicCombatUnit's, its spell's slot held in R; their Temple
+//! researches each line's next level and lets its staff out, and their Shrine casts its two area
+//! abilities and lets its participants out. The GDO's Drone Operator launches its drone and builds the
+//! next, and its drone is flown with Move, Attack and Stop; its Radar Station scans, and its Defense
+//! System builds Missile Turrets as the Extraction Facility its plate. The GDO's Supply Tower trains
 //! Supply Choppers and schedules deliveries, and the chopper runs Supplies. An entry not in the game yet
 //! holds its slot, unavailable ([`Planned`]).
 
@@ -73,27 +73,27 @@ pub enum InterfaceTemplate {
     /// `factions/gdo/economy.md > ExtractionFacility > ObjectInterfaceState[ExtractionFacility]`: its DefaultState
     /// builds the Extraction Plate, then places it. No right-click.
     ExtractionFacility,
-    /// `factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState` (design change 0124): its DefaultState
+    /// `factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`: its DefaultState
     /// opens the two Warp In menus, whose entries enter the Warp In's placement on the Beacon. No right-click.
     Beacon,
     /// `factions/colonists/units/drone.md > Drone ObjectInterfaceState`: Q Move, W Deploy, S Set Drop-off, X Stop. Its
     /// right-click (`factions/colonists/units/drone.md > Right-Click Resolution`: Gather, Drop Off, Move, Follow) is
     /// the sim's one rule, as every unit's (`crate::command_ui::resolution::unit_right_click`, slice M3-R).
     Drone,
-    /// `factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`: "F: Select Returning Drones"
-    /// (slice M3-J2). No right-click.
+    /// `factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`: "F: Select Returning Drones".
+    /// No right-click.
     EgressNode,
-    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState` (design change 0257, slice M4-J2): Q Upgrade,
+    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: Q Upgrade,
     /// W Expand, E Eject, which opens the EjectMenu, and X Cancel ([`syndicate::tunnel`]). No right-click: the Tunnel
     /// produces no units.
     Tunnel,
     /// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState` (design changes 0257, 0359 and 0398, slice
-    /// M4-J1): Q Move, W Build Tunnel, A Attack, S Drop Off, D Repair (slice M5-N8), X Stop ([`syndicate::agent`]). Its
+    /// M4-J1): Q Move, W Build Tunnel, A Attack, S Drop Off, D Repair, X Stop ([`syndicate::agent`]). Its
     /// right-click
     /// (`factions/syndicate/units/agent.md > Right-Click Resolution`: Gather, Drop Off, Enter, Repair, Attack, Move) is
     /// the sim's one rule, as every unit's.
     Agent,
-    /// `factions/syndicate/units/prism.md > Panel` (Q0168): Q Move, R Thrust, X Stop ([`syndicate::prism`]). Its
+    /// `factions/syndicate/units/prism.md > Panel`: Q Move, R Thrust, X Stop ([`syndicate::prism`]). Its
     /// right-click is the sim's one rule, as every unit's.
     Prism,
     /// A pool building's panel (design change 0337, `factions/cults/structures/README.md > Choosing Recruits, Release
@@ -101,48 +101,48 @@ pub enum InterfaceTemplate {
     /// picks a kind of Recruit, each opening its KindMenu, whose entries train or release one of that kind. Its
     /// right-click sets the rally point (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`).
     PoolProducer,
-    /// (M5-J1) `factions/cults/units/recruit.md > Recruit ObjectInterfaceState` (design changes 0322, 0327 and 0398): Q
-    /// Move, W Basic Construct, E Advanced Construct, A Attack, S Assist Construction, D Repair (slice M5-N8), X Stop
+    /// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState`: Q
+    /// Move, W Basic Construct, E Advanced Construct, A Attack, S Assist Construction, D Repair, X Stop
     /// ([`cults::recruit`]); its Construct menus' entries enter the group's placement ([`cults::construct_menu`]). Its
     /// right-click (`factions/cults/units/recruit.md > Right-Click Resolution`: Gather, Drop Off, Enter, Assist,
     /// Repair, Attack, Move) is the sim's one rule, as every unit's.
     Recruit,
-    /// (M5-N2) `factions/cults/structures/garrison.md > Placeholder stats > Panel`: "**A: Eject All** (everyone inside
+    /// `factions/cults/structures/garrison.md > Placeholder stats > Panel`: "**A: Eject All** (everyone inside
     /// leaves); **X: Cancel construction** while being built" ([`cults::garrison`]; X is its site's, [`SITE_GRID`]).
     /// "Right-click resolution: none (it has no rally point)".
     Garrison,
-    /// (M5-N9) `factions/gdo/units/field_engineer.md > Placeholder stats` (design changes 0328 and 0398): "**Q** Move;
+    /// `factions/gdo/units/field_engineer.md > Placeholder stats`: "**Q** Move;
     /// **W** Construct (a menu: **Q** Bunker, **W** First Aid Tent, both greyed until designed; **Z** back); **D**
     /// Repair (targeted: a damaged own building or vehicle); **X** Stop" ([`gdo::field_engineer`]). Its right-click ("a
     /// damaged own building or vehicle: Repair (Enter wins on a building it can enter, as for Recruits)") is the sim's
     /// one rule, as every unit's.
     FieldEngineer,
-    /// (M5-N1b) `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`: "a three-stage selection:
+    /// `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`: "a three-stage selection:
     /// **unit
     /// type → current AugmentationState → Augmentation to apply**" ([`cults::altar`]), its orders those of its
     /// `ProductionDef::augment`, with A Eject All, X Cancel Production and C Set Rally Point. Its right-click sets the
     /// rally point ("Right-click Ground: issues SetRallyPoint command to that location").
     Altar,
-    /// (M5-N3) `factions/cults/structures/temple.md > Placeholder stats`: "**Q** Enhanced Constitution (next level),
+    /// `factions/cults/structures/temple.md > Placeholder stats`: "**Q** Enhanced Constitution (next level),
     /// **W** Improved Metabolism (next level), **A/S/D/F** release one Recruit of a kind [...], **V: Eject All** (staff
     /// leave), **X: Cancel** (last research)" ([`cults::temple`]), its keys showing their line's next level
     /// (`super::Conditions::key`). No right-click: it has no rally point.
     Temple,
-    /// (M5-N5) `factions/cults/structures/shrine.md > Placeholder stats`: "**Health regeneration** (hotkey Q)",
+    /// `factions/cults/structures/shrine.md > Placeholder stats`: "**Health regeneration** (hotkey Q)",
     /// "**Energy regeneration** (hotkey W)"; "Targeting: AwaitingTarget, left-click a point in vision. **A/S/D/F**
     /// release one Recruit of a kind, **V: Eject All**" ([`cults::shrine`]). No right-click: it has no rally point.
     Shrine,
-    /// (M6-GD) The Drone Operator's drone (plan §GD: "the drone's panel: Move, Attack, Stop";
+    /// The Drone Operator's drone (plan §GD: "the drone's panel: Move, Attack, Stop";
     /// [`gdo::operator_drone`]). Its right-click is the sim's one rule, as every unit's.
     OperatorDrone,
-    /// (M6-GR) `factions/gdo/structures/radar_station.md > Placeholder stats`: "**Scan** (hotkey **Q**, targeted:
+    /// `factions/gdo/structures/radar_station.md > Placeholder stats`: "**Scan** (hotkey **Q**, targeted:
     /// left-click any point on the map)" ([`gdo::radar_station`]). No right-click: it has no rally point.
     RadarStation,
-    /// (M6-GR) `factions/gdo/structures/defense_system.md > Placeholder stats`: "**Works like the Extraction Facility**
+    /// `factions/gdo/structures/defense_system.md > Placeholder stats`: "**Works like the Extraction Facility**
     /// [...] one slot, Q, no build menu": its DefaultState builds a Missile Turret, then places it
     /// ([`gdo::defense_system`]). No right-click.
     DefenseSystem,
-    /// (M6-ST1) `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "Panel: Q Move, X Stop, **R:
+    /// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "Panel: Q Move, X Stop, **R:
     /// Burrow / Surface**, **F: Unload All**" ([`syndicate::transport`]). Its right-click is the sim's one rule, as
     /// every unit's.
     Transport,
@@ -150,7 +150,7 @@ pub enum InterfaceTemplate {
     /// and its supply run's three commands, Pick Up Supplies, Drop Off Supplies and Attach to Tower
     /// ([`gdo::supply_chopper`]). Its right-click is the sim's one rule, as every unit's.
     SupplyChopper,
-    /// (M6-CP) `factions/cults/units/pilgrim.md > Carrying`: a glider's Move, Hold Position and Stop, **R: Drop** and
+    /// `factions/cults/units/pilgrim.md > Carrying`: a glider's Move, Hold Position and Stop, **R: Drop** and
     /// **F: Unload All** ([`cults::pilgrim`]). Its right-click is the sim's one rule, as every unit's.
     Pilgrim,
 }
@@ -169,7 +169,7 @@ pub enum BuildMenu {
     Basic,
     /// BuildMenu\[Advanced\], "W: Advanced Construction": the Factory and everything after it.
     Advanced,
-    /// (M5-N9) The Field Engineer's one build menu, its W: "**W** Construct (a menu: **Q** Bunker, **W** First Aid
+    /// The Field Engineer's one build menu, its W: "**W** Construct (a menu: **Q** Bunker, **W** First Aid
     /// Tent, both greyed until designed; **Z** back)" (`factions/gdo/units/field_engineer.md > Placeholder stats`). A
     /// menu of its own, named Construct, since a panel with one build menu has no Basic or Advanced one. No other type
     /// has it.
@@ -180,7 +180,7 @@ impl BuildMenu {
     pub const ALL: [BuildMenu; 3] = [BuildMenu::Basic, BuildMenu::Advanced, BuildMenu::Construct];
 
     /// The Deployment Center's entries, slot by slot (`CommandSlot::all` order): the buildings it constructs, and
-    /// (M6-GK) those it will, greyed ([`gdo::deployment_center::menu`]).
+    /// those it will, greyed ([`gdo::deployment_center::menu`]).
     pub fn entries(self) -> &'static [Option<PanelCommand>; 12] {
         gdo::deployment_center::menu(self)
     }
@@ -194,19 +194,19 @@ pub struct PanelTemplate {
     /// Its ObjectInterfaceState template ([`InterfaceTemplate::of`]); none for a type without commands.
     pub interface: Option<InterfaceTemplate>,
     /// The units of a producing structure's panel that aren't in the game yet ([`Planned`]), each with its slot
-    /// (`CommandSlot::all` order), which [`production_grid`] adds to its recipes: a portal's (design change 0124); and
+    /// (`CommandSlot::all` order), which [`production_grid`] adds to its recipes: a portal's; and
     /// the commands of a combat unit's panel that aren't in the game yet, which the BasicCombatUnit grid adds to its
     /// own ([`basic_combat_unit_grid`]): the Disciple's Shroud held R from slice M5-N4a until slice M5-N4b brought it
-    /// ([`SHROUD_SLOT`]), and (M6-GF) the Twister's mines hold R and F until slice M6-GM.
+    /// ([`SHROUD_SLOT`]), and the Twister's mines hold R and F until slice M6-GM.
     pub planned: &'static [(usize, Planned)],
-    /// (M5-N9) The units of a producing structure's panel that the design puts in a slot of their own, each with its
+    /// The units of a producing structure's panel that the design puts in a slot of their own, each with its
     /// slot (`CommandSlot::all` order), where [`production_grid`] puts their Train, the others going in order into the
     /// slots left: the Barracks' Rocketman in W and Field Engineer in E (slice M5-K, [`gdo::barracks`]).
     pub trains: &'static [(usize, ObjectKind)],
     /// The commands the design names after the object whose panel shows them, with their names
     /// (`PanelCommand::name_on`).
     pub names: &'static [(PanelCommand, &'static str)],
-    /// (M5-N11) Whether its design leaves its template's attack commands out: the Prayer-mobile's,
+    /// Whether its design leaves its template's attack commands out: the Prayer-mobile's,
     /// "BasicCombatUnitInterfaceState without attack commands" (`factions/cults/units/prayer_mobile.md > Placeholder
     /// stats`), which shows no D Attack Ground, not even unavailable as the Disciple's is
     /// ([`basic_combat_unit_grid`]). Its A is the selection's, as every unit's ([`attack_slot`], design change 0399: "A
@@ -248,7 +248,7 @@ const BASIC_COMBAT_UNIT_GRID: [Option<PanelCommand>; 12] = {
 };
 
 /// `factions/gdo/units/peacekeeper.md > Riot Shield > Hotkey`: "**Hotkey: R** (Raise Shield on Peacekeeper, Lower
-/// Shield on Peacekeeper (Shielded)), placeholder" (design change 0174): slot R, the first slot the BasicCombatUnit
+/// Shield on Peacekeeper (Shielded)), placeholder": slot R, the first slot the BasicCombatUnit
 /// grid leaves free, where the Colonists' Legionnaires have their own command ([`CONVERT_SLOT`]).
 const RIOT_SHIELD_SLOT: usize = 3;
 
@@ -257,7 +257,7 @@ const RIOT_SHIELD_SLOT: usize = 3;
 /// **A**"), which the panel fills as the selection has it ([`attack_slot`]).
 const ATTACK_SLOT: usize = 4;
 
-/// (M5-N11) `systems/controls/interface.md > BasicCombatUnitInterfaceState > DefaultState commands`: "[D]
+/// `systems/controls/interface.md > BasicCombatUnitInterfaceState > DefaultState commands`: "[D]
 /// AttackGround*", which a panel without attack commands leaves empty ([`PanelTemplate::without_attacks`]).
 const ATTACK_GROUND_SLOT: usize = 6;
 
@@ -265,18 +265,18 @@ const ATTACK_GROUND_SLOT: usize = 6;
 /// R: Convert to Rifle Legionnaire", and the Rifle Legionnaire's "R: Convert to Sabre Legionnaire".
 const CONVERT_SLOT: usize = 3;
 
-/// (M5-N4b) `factions/cults/units/disciple.md > Placeholder stats`: "ObjectInterfaceState:
+/// `factions/cults/units/disciple.md > Placeholder stats`: "ObjectInterfaceState:
 /// BasicCombatUnitInterfaceState, plus **R: Shroud**" ("Q0112: R, as the other units that add an ability to the combat
 /// panel; Q stays Move").
 const SHROUD_SLOT: usize = 3;
 
-/// (M5-K) `factions/gdo/units/rocketman.md > Placeholder stats`: "Panel: BasicCombatUnitInterfaceState, plus **R:
+/// `factions/gdo/units/rocketman.md > Placeholder stats`: "Panel: BasicCombatUnitInterfaceState, plus **R:
 /// Target Lock** (targeted: left-click an enemy unit or structure)".
 const TARGET_LOCK_SLOT: usize = 3;
 
-/// (M5-N11) The slot of a unit's cast of `ability` (`sc_sim::defs::SpellDef::Cast`):
+/// The slot of a unit's cast of `ability` (`sc_sim::defs::SpellDef::Cast`):
 /// `factions/cults/units/prayer_mobile.md > Placeholder stats`: "ObjectInterfaceState: BasicCombatUnitInterfaceState
-/// without attack commands, plus **R: Inspire** and **F: Suppress**". None for the Shrine's and (M6-GR) the Radar
+/// without attack commands, plus **R: Inspire** and **F: Suppress**". None for the Shrine's and the Radar
 /// Station's, a structure's, in its own grid (`cults::shrine::GRID`, `gdo::radar_station::GRID`).
 fn cast_slot(ability: AreaAbility) -> Option<usize> {
     match ability {
@@ -291,7 +291,7 @@ impl InterfaceTemplate {
     /// the map resources, and the structures that have none (the Generator, the Extraction Plate). The Legionnaires'
     /// is "BasicCombatUnitInterfaceState, plus" their R (`factions/colonists/units/sabre_legionnaire.md >
     /// ObjectInterfaceState`: Convert, [`grid`]). Every type that produces units has the Production template; the
-    /// Egress Node has its own, its F (slice M3-J2). Whatever its type, an object that transforms shows only its
+    /// Egress Node has its own, its F. Whatever its type, an object that transforms shows only its
     /// Cancel ([`TRANSFORMING_GRID`], `super::panel`) and resolves no right-click
     /// (`super::super::resolution::UnitCapabilities::of`), but a building that will produce or release units, which
     /// adds its C and sets its rally point (slice M5-S6, design change 0396: [`unfinished_grid`]).
@@ -331,7 +331,7 @@ impl InterfaceTemplate {
 }
 
 /// A `kind` unit's BasicCombatUnit DefaultState ([`BASIC_COMBAT_UNIT_GRID`]), with its commands not in the game yet in
-/// their slots ([`PanelTemplate::planned`]), none now (the Disciple's Shroud held R in slice M5-N4a); (M5-N11) without
+/// their slots ([`PanelTemplate::planned`]), none now (the Disciple's Shroud held R in slice M5-N4a); without
 /// its D, Attack Ground, for a type whose design leaves its attack commands out ([`PanelTemplate::without_attacks`]:
 /// the Prayer-mobile).
 fn basic_combat_unit_grid(kind: ObjectKind) -> [Option<PanelCommand>; 12] {
@@ -347,7 +347,7 @@ fn basic_combat_unit_grid(kind: ObjectKind) -> [Option<PanelCommand>; 12] {
 }
 
 /// `systems/combat.md > AttackType > CanTargetGround`, derived from the AttackType: the sim's rule, which its gate
-/// takes an Attack Ground by (slice M4-O).
+/// takes an Attack Ground by.
 pub use sc_sim::combat::can_target_ground;
 
 /// `kind`'s DefaultState commands, slot by slot (`CommandSlot::all` order): its template's grid, plus its own
@@ -355,20 +355,20 @@ pub use sc_sim::combat::can_target_ground;
 /// (`factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`, design change 0173: "The Peacekeeper's
 /// panel shows **Raise Shield**; Peacekeeper (Shielded)'s shows **Lower Shield**": [`PanelCommand::RaiseShield`] or
 /// [`PanelCommand::LowerShield`]); a unit with another form, a Legionnaire, the Convert to that form in R
-/// ([`PanelCommand::Convert`]: "R: Convert to Rifle Legionnaire" on the Sabre's panel); (M5-N4b) a unit that casts
-/// Shroud, the Disciple, the spell in R ([`PanelCommand::Shroud`], `sc_sim::defs::UnitDef::shroud`); (M5-K) a unit
+/// ([`PanelCommand::Convert`]: "R: Convert to Rifle Legionnaire" on the Sabre's panel); a unit that casts
+/// Shroud, the Disciple, the spell in R ([`PanelCommand::Shroud`], `sc_sim::defs::UnitDef::shroud`); a unit
 /// with a Target Lock, the Rocketman, its Target Lock in R ([`PanelCommand::TargetLock`],
-/// `sc_sim::defs::UnitDef::target_lock`); (M5-N11) a unit that casts area abilities, the Prayer-mobile, Inspire in R
+/// `sc_sim::defs::UnitDef::target_lock`); a unit that casts area abilities, the Prayer-mobile, Inspire in R
 /// and
-/// Suppress in F ([`PanelCommand::Cast`], [`cast_slot`]); (M6-GD) a unit whose stock holds drones, the Drone Operator,
+/// Suppress in F ([`PanelCommand::Cast`], [`cast_slot`]); a unit whose stock holds drones, the Drone Operator,
 /// Launch Drone in R and Build Drone in F ([`PanelCommand::Launch`], [`PanelCommand::Buy`]:
 /// `sc_sim::defs::UnitDef::stock`
-/// whose item is on a leash, `sc_sim::defs::UnitDef::tether`; [`gdo::drone_operator`]); (M6-GH1) an aircraft, one with
-/// ammo (`sc_sim::aircraft::def_of`), the Hornet, Return to Base in F ([`PanelCommand::ReturnToBase`]); (M6-GA) a unit
+/// whose item is on a leash, `sc_sim::defs::UnitDef::tether`; [`gdo::drone_operator`]); an aircraft, one with
+/// ammo (`sc_sim::aircraft::def_of`), the Hornet, Return to Base in F ([`PanelCommand::ReturnToBase`]); a unit
 /// of a type that deploys into another (`sc_sim::defs::UnitDef::vehicle_deploy`), the Artillery Rig, its Deploy or
-/// Undeploy in R ([`PanelCommand::VehicleDeploy`], [`gdo::artillery_rig`]); (M6-CM) a unit that casts Mirage, the
-/// Disciple, Mirage in F ([`PanelCommand::Mirage`], `sc_sim::mirage::def_of`); (M6-SL) a unit whose attack has surges
-/// (`sc_sim::surge::of_kind`), the Laser Battery, Amplify in F ([`PanelCommand::Amplify`]); (M6-SB) a unit with tanks
+/// Undeploy in R ([`PanelCommand::VehicleDeploy`], [`gdo::artillery_rig`]); a unit that casts Mirage, the
+/// Disciple, Mirage in F ([`PanelCommand::Mirage`], `sc_sim::mirage::def_of`); a unit whose attack has surges
+/// (`sc_sim::surge::of_kind`), the Laser Battery, Amplify in F ([`PanelCommand::Amplify`]); a unit with tanks
 /// (`sc_sim::defs::UnitDef::tanks`), the Shadebringer, each tank's toggle in its slot, switching it on, which its key
 /// turns about ([`PanelCommand::Toggle`], [`syndicate::shadebringer::slot`]); a Supply Tower
 /// (`sc_sim::supply_run::tower_def`), Schedule Deliveries in S ([`PanelCommand::ScheduleDeliveries`],
@@ -432,23 +432,23 @@ pub fn grid(kind: ObjectKind) -> [Option<PanelCommand>; 12] {
     grid
 }
 
-/// (M6-GH1) `factions/gdo/units/hornet.md > AttackAttributes`: "Panel: BasicCombatUnitInterfaceState plus **F: Return
+/// `factions/gdo/units/hornet.md > AttackAttributes`: "Panel: BasicCombatUnitInterfaceState plus **F: Return
 /// to
 /// Base**" (`systems/mechanics/aircraft_landing.md > Assigned base`: "hotkey **F**, placeholder").
 const RETURN_TO_BASE_SLOT: usize = 7;
 
-/// (M6-CM) `factions/cults/units/disciple.md > Placeholder stats`: "ObjectInterfaceState:
+/// `factions/cults/units/disciple.md > Placeholder stats`: "ObjectInterfaceState:
 /// BasicCombatUnitInterfaceState, plus **R: Shroud** and **F: Mirage**"
 /// (`factions/cults/units/disciple.md > Placeholder stats > Mirage numbers`: "hotkey **F** (designer placeholders,
 /// 2026-11-27; W is the panel's Reverse slot)").
 const MIRAGE_SLOT: usize = 7;
 
-/// (M6-SL) `factions/syndicate/units/laser_battery.md > Amplify (ability)`: "**Amplify** (hotkey **F**)", on the
+/// `factions/syndicate/units/laser_battery.md > Amplify (ability)`: "**Amplify** (hotkey **F**)", on the
 /// BasicCombatUnit's panel in both modes beside R's Deploy or Undeploy
 /// (`factions/gdo/units/artillery_rig.md > Placeholder stats`: the same panel plus R).
 const AMPLIFY_SLOT: usize = 7;
 
-/// `systems/controls/interface.md > CommandPanel > Standard Slot Assignments` (design changes 0397 and 0399): "**A:
+/// `systems/controls/interface.md > CommandPanel > Standard Slot Assignments`: "**A:
 /// Attack, on every unit** (user, 2026-11-27): Attack is always in slot **A**, whichever group is in focus, so the
 /// key never changes. No unit puts another command on A [...]. **A is shown whenever at least one selected group can
 /// attack** (user, 2026-11-27), whichever group is in focus, and issues the Attack to the whole selection. Only when

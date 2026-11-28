@@ -1,7 +1,7 @@
-//! The Dragonfly — `factions/gdo/units/dragonfly.md` (design change 0366, slice M6-GK): "GDO air-to-air fighter
+//! The Dragonfly — `factions/gdo/units/dragonfly.md`: "GDO air-to-air fighter
 //! produced at the Airfield once the player owns Propulsion Labs. Fires **air-to-air missiles**." Its numbers are the
 //! design's "Placeholder stats" (plan decision T84), its GliderMovement and its homing missile among them; its idle
-//! circle's radius, "1 grid unit", is every Glider's (`crate::tuning::air`). (M6-GL) Its ammo (`> AttackAttributes`:
+//! circle's radius, "1 grid unit", is every Glider's (`crate::tuning::air`). Its ammo (`> AttackAttributes`:
 //! "Ammo: **1 missile**, then it must reload at its assigned Airfield"; "**RearmTimePerAmmo 64 frames**";
 //! `crate::aircraft`), and the Airfield trains it behind Propulsion Labs ([`RECIPE`]). It lands on the Airfield's slots
 //! and takes off from them vertically (`crate::landing`, `movement::approach`). With no turret it fires along its
@@ -15,7 +15,7 @@ use crate::defs::units::{
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/units/dragonfly.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/units/dragonfly.md`: its placeholder stats.
 pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
     kind: ObjectKind::Dragonfly,
     name: "Dragonfly",
@@ -70,7 +70,7 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
         unit_control_cost: Some(2), // UnitControlCost 2
         // "SeparationRadius **48** su (raised from 32, Q0148; must exceed the 40 su Silhouette)"
         separation_radius: Some(48.0),
-        // (M6-GL) "Ammo: **1 missile**, then it must reload at its assigned Airfield"; "**RearmTimePerAmmo 64
+        // "Ammo: **1 missile**, then it must reload at its assigned Airfield"; "**RearmTimePerAmmo 64
         // frames**".
         ammo: Some(AmmoDef {
             max: 1,
@@ -84,7 +84,7 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
 /// `factions/gdo/structures/airfield.md > Produces (so far)`: "Dragonfly: 175 Space Crystals, 320 frames (20 seconds)
 /// (placeholder). Requires: player owns at least one Propulsion Labs", its Unit Prerequisite, and `> Placeholder
 /// stats` of `factions/gdo/units/dragonfly.md`: "Cost: Airfield, 175 Space Crystals **+ 4 Supplies** (user,
-/// 2026-11-26; Q0169), 320 frames" (design change 0435). The Airfield's since slice M6-GL
+/// 2026-11-26; Q0169), 320 frames". The Airfield's since slice M6-GL
 /// (`super::super::structures::airfield`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Dragonfly,
@@ -101,7 +101,7 @@ mod tests {
 
     /// The placeholder stats: a Glider, 40×40, MaxHP 100, armour 1/1, SightRange 8, Unit Control 2; GliderMovement from
     /// an idle 6 su a frame to 14; no turret; a homing missile at air only, 90 damage up to 6 grid units at 20 su a
-    /// frame, no reload (its one missile); a SeparationRadius of 48 su, more than its Silhouette. (M6-GL) 1 missile, 64
+    /// frame, no reload (its one missile); a SeparationRadius of 48 su, more than its Silhouette. 1 missile, 64
     /// frames to rearm. Its Airfield entry, 175 Space Crystals and 4 Supplies in 320 frames behind Propulsion Labs.
     #[test]
     fn the_dragonfly_follows_the_design() {

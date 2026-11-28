@@ -7,7 +7,7 @@
 //! before a tapped click was read, the click's order with it: a click right after a menu's keys placed no building
 //! in time for the next screenshot (slice M5-Mb's walkthrough).
 //!
-//! (Slice M5-S7) One step a frame: the steps of one tick apply in consecutive frames, in file order, the sim waiting at
+//! One step a frame: the steps of one tick apply in consecutive frames, in file order, the sim waiting at
 //! the tick for the last of them, so that each step's input is read before the next one's. A step that opens the
 //! playtest menu (F10, `crate::playtest_menu`) pauses the game, and the one that clicks in the menu comes at the same
 //! tick, in a frame of its own, once the menu holds the input.
@@ -163,7 +163,7 @@ pub(super) fn apply_input_script(mut qa: ResMut<QaState>, sim: Res<SimRes>, mut 
     }
 }
 
-/// (Slice M6-S6a) The end of a frame that applied no step: the last step's input has been read in full, a tapped
+/// The end of a frame that applied no step: the last step's input has been read in full, a tapped
 /// click's too, and the sim may go on from its tick (module docs). Before [`super::QaState::next_stop`] is read.
 pub(super) fn input_read(mut qa: ResMut<QaState>) {
     if !qa.input_applied {

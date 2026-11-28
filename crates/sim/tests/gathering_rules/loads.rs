@@ -1,5 +1,5 @@
-//! Loads: a Gather while carrying (design change 0128), other orders keep the load (0129), the Drop Off of a group
-//! of loaded and empty Drones (0140), and the last load of a patch (0138).
+//! Loads: a Gather while carrying, other orders keep the load, the Drop Off of a group
+//! of loaded and empty Drones, and the last load of a patch.
 
 use sc_sim::Reject;
 
@@ -64,7 +64,7 @@ fn a_loaded_drone_sent_to_a_far_patch_turns_round_there_without_mining() {
 }
 
 /// Design change 0129 (`systems/mechanics/gathering.md > Other orders keep the load`; its Verification: "Move a
-/// loaded Drone away, then right-click a patch: it skips mining there and delivers the old load (0128)"): an order
+/// loaded Drone away, then right-click a patch: it skips mining there and delivers the old load"): an order
 /// clears no load; only a delivery does.
 #[test]
 fn a_load_survives_stop_hold_and_move_and_the_next_gather_delivers_it() {
@@ -156,7 +156,7 @@ fn a_mixed_group_s_drop_off_goes_to_its_loaded_drones_only() {
 
 /// Design change 0138 (`systems/mechanics/gathering.md > Last load of a patch`; its Verification: "A patch with 3
 /// left: the Drone mines 2 s, carries 3, the patch disappears"), and `systems/mechanics/gathering.md > When a Gather
-/// ends` (0123): with no patch left the Gather ends once the 3 are delivered.
+/// ends`: with no patch left the Gather ends once the 3 are delivered.
 #[test]
 fn a_patch_with_3_left_gives_a_load_of_3_after_the_full_mining() {
     // Patch 1 holds 3, node 2, Drone 3.

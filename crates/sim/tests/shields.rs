@@ -1,6 +1,6 @@
 //! Shields in the game (slice M3-B; `systems/combat.md > Shields`, plan decision T18): the design's cases on
 //! Colonists targets, two hits in one tick, the regeneration, the objects of no one, saves and the state hash, and the
-//! Shields of a building being warped in (design changes 0110 and 0111). The resolution itself, case by case, is
+//! Shields of a building being warped in. The resolution itself, case by case, is
 //! `combat/damage.rs`'s unit tests. `TestSim` checks the movement invariants after every tick.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -98,7 +98,7 @@ fn a_sabre_strike_takes_a_legionnaires_shields_and_five_hp() {
 }
 
 /// The design's fourth case in a game: Shields that take a whole hit leave the HP alone, and armour is never
-/// consulted, so the MinimumDamage doesn't apply either. A Guard's 18 (design change 0186) on a Robo Portal's 20
+/// consulted, so the MinimumDamage doesn't apply either. A Guard's 18 on a Robo Portal's 20
 /// Shields (PointArmor 1) takes 18 Shields and no HP.
 #[test]
 fn shields_that_take_a_whole_hit_leave_the_hp_alone() {

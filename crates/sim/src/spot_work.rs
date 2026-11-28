@@ -2,7 +2,7 @@
 //! does that builds a site from outside — `factions/cults/economy.md > Cults Building Mechanics` ("Cults buildings are
 //! constructed on-site by Recruits working from outside the structure"; "Construction speed scales proportionally with
 //! the number of Recruits currently assigned"), `factions/cults/economy.md > Cults Building Mechanics > Group
-//! construction rules` (design change 0339), `factions/cults/economy.md > Assist Construction Command` ("Once the
+//! construction rules`, `factions/cults/economy.md > Assist Construction Command` ("Once the
 //! selected Recruits reach the building they join construction from outside"). Two rules, each written once over an
 //! order and its target, not for one order alone, so that every order worked so reuses them: a group's Build, an
 //! Assist, and a Repair (slice M5-N8, `crate::repair`: "several repairers on one target repair **faster, scaling
@@ -104,8 +104,8 @@ pub(crate) fn spot_mut(o: &mut Object) -> Option<&mut Option<Vec2>> {
 /// Whether `order`, carried by `unit`, works at `target` (module docs): an Assist at a site of the same owner's that
 /// its builders build from outside (`Object::is_built_from_outside`; design change 0339, `factions/cults/economy.md >
 /// Cults Building Mechanics > Group construction rules`: "**Assist** targets only a building **already under
-/// construction**, not a ghost whose order hasn't started"); (M5-N8) a Repair at an object that `unit` can repair now
-/// (`repair::can_repair`: its owner's, complete and damaged, of a kind its type repairs; (M5-N1a) damaged below its
+/// construction**, not a ghost whose order hasn't started"); a Repair at an object that `unit` can repair now
+/// (`repair::can_repair`: its owner's, complete and damaged, of a kind its type repairs; damaged below its
 /// MaxHP at its owner's levels in `research`). The orders that work at no target suit none.
 pub fn suits(order: OrderKind, unit: &Object, target: &Object, research: Research) -> bool {
     let owner = unit.owner;
@@ -189,7 +189,7 @@ pub fn assisted(order: OrderKind) -> Option<ObjectId> {
     }
 }
 
-/// (M5-N8) The object an order repairs, if it is a Repair: the target of the count of its repairers ([`at_work`]).
+/// The object an order repairs, if it is a Repair: the target of the count of its repairers ([`at_work`]).
 pub fn repaired(order: OrderKind) -> Option<ObjectId> {
     match order {
         OrderKind::Repair(target) => Some(target),

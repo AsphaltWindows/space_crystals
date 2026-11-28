@@ -20,7 +20,7 @@ examples, and against M5 (the Cults) by slice M5-Mb: M5's slices had added the C
    names the factions that have one.
 2. **Banks**: a resource the faction stores is a `Player` field (`u32`, hashed in `hash.rs`, `#[serde(default)]`),
    in `Banks` and `DebugCommand::SetResources` (`serde(default)` there too, so older command files load). Re-bless
-   the goldens (see *Replays and golden hashes*). The Syndicate's Supplies (slice M4-I) took no new field: the bank
+   the goldens (see *Replays and golden hashes*). The Syndicate's Supplies took no new field: the bank
    was there, and what was new was gathering it (item 12's workers, from a neutral station).
 3. **Starting Conditions** (`scenario/starting.rs`): a `static StartingConditions` table and its arm in
    `StartingConditions::of`. A game then starts the player's banks from it (`Player::starting`), and the camera on
@@ -52,14 +52,14 @@ examples, and against M5 (the Cults) by slice M5-Mb: M5's slices had added the C
    kind's panel template, in its client module (*Adding a unit or structure*), `PanelTemplate::NONE` until its slice
    builds one. A producer takes `InterfaceTemplate::Production`, whose grid comes from its `ProductionDef` (a new unit
    to train shows its label; a producer that recruits by itself, the Recruitment Hall, shows no Train and no X, only
-   C), and a pool building `InterfaceTemplate::PoolProducer`, whose KindMenus come from it (slice M5-F2).
+   C), and a pool building `InterfaceTemplate::PoolProducer`, whose KindMenus come from it.
    A builder needs its `Builder` (`command_ui/interface/placing.rs`: where the ghost stands,
    which check colours it, what a click sends; slice M3-J1 has a constructor's, the Drones' and the Beacon's), and a
    building not in the game yet holds its menu slot as a `PanelCommand::Planned`. A type that transforms shows only its
    Cancel while it does (`TRANSFORMING_GRID`; `colonists::becomes` lists the types that may).
 8. **Producers' exits** (`ProductionDef::exits`, slices M3-D and M3-D2): `ExitRule::Side` for a side doorway
    (the unit appears half inside that side), `ExitRule::Sides` for a door on every side of that letter, the first
-   free one in `Doorway::order` taking the unit (slice M5-C), `ExitRule::Centre` for an energy doorway open through the
+   free one in `Doorway::order` taking the unit, `ExitRule::Centre` for an energy doorway open through the
    sides with the letters given (the unit appears at the centre and walks out through them; its arc comes from the
    sides, so a new portal needs no code; see *Production*). `defs_are_consistent` checks that the letters name the
    type's sides.
@@ -69,8 +69,8 @@ examples, and against M5 (the Cults) by slice M5-Mb: M5's slices had added the C
    units go into the held store
    (item 15), and a rally point brings them out of a Tunnel. `ExitRule::Runway` is a holder's that trains aircraft
    (the Airstrip, slice M5-N7): they take off along the runway between its two sides, its ground units leaving by
-   the holder's exit; the client draws it as `Look::Runway`. `ExitRule::Pad` is an Airfield's (slice M6-GH1): its
-   aircraft appear (slice M6-GH2) landed on a free slot, assigned to it, and need no doorway
+   the holder's exit; the client draws it as `Look::Runway`. `ExitRule::Pad` is an Airfield's: its
+   aircraft appear landed on a free slot, assigned to it, and need no doorway
    (`Sim::release_onto_slot`); the client draws its slots as `Look::Pads`.
 
 The faction's own mechanics come next, each only if it has them (M3's and M4's in brackets):
@@ -88,21 +88,21 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
     `combat::mid_attack`; *Object model > Type and form*); the client's `PanelCommand`, its template slot and a
     label of six characters at most with its full name in the hover hint, and the press shown at once
     (`ControlState::toggle`, `PendingCommands::kind_of`).
-11. **Shields** (M3-B): `max_shields` in the def; `Object::shields` absorbs in `combat/damage.rs::resolve` and
-    regenerates in `Phase::Shields`; the client draws the bar and the InfoPanel line. **Energy** (M5-N4a) likewise:
+11. **Shields**: `max_shields` in the def; `Object::shields` absorbs in `combat/damage.rs::resolve` and
+    regenerates in `Phase::Shields`; the client draws the bar and the InfoPanel line. **Energy** likewise:
     `energy` in the def (an `EnergyDef`); `Object::energy` regenerates in `Phase::Energy`, and E1 bounds it; the
-    client draws its bar and line from `energy::of`. **Area abilities** (M5-N5): an `AreaAbility` with its
+    client draws its bar and line from `energy::of`. **Area abilities**: an `AreaAbility` with its
     `AbilityDef` (`defs/cults/abilities.rs`), listed in its caster's `StructureDef::abilities`; `Command::Cast` and
     its gate (`sim/casts.rs`), `Object::buffs` in `Phase::Buffs` (`buffs.rs`), and F1 bounds them; the client's
     `PanelCommand::Cast` in the caster's template, the cast's circle (`indicators/cast.rs`) and the buffs' marks
-    (`combat_effects/buffs.rs`). (M5-N11) A unit casts one as a spell, `SpellDef::Cast` in its `UnitDef::spells`,
+    (`combat_effects/buffs.rs`). A unit casts one as a spell, `SpellDef::Cast` in its `UnitDef::spells`,
     with the area its `AbilityDef::area` says (round it or ahead of it); its effect, a `BuffEffect`, is read where it
     counts (`buffs::max_speed_bonus`, `buffs::inspired`, `suppress::holds_fire`); the client's `templates::cast_slot`
-    puts its key, and `combat_effects/casts.rs` draws the cast. (M6-SN) A buff no cast gives is a `BuffKind` variant
+    puts its key, and `combat_effects/casts.rs` draws the cast. A buff no cast gives is a `BuffKind` variant
     of its own, with its duration and the kinds it affects (`BuffKind::duration`, `affects`), given by
     `buffs::hold`, hashed as a number no ability's takes and saved by a name of its own (`buffs::SavedKind`), and a
     mark in `combat_effects/buffs.rs`.
-12. **Workers** (M3-H, M3-H2, M3-H3, M3-K2a): a `WorkerDef` (its carry capacity, mining and drop-off times and
+12. **Workers**: a `WorkerDef` (its carry capacity, mining and drop-off times and
     reaches, search radius and `pass_through`), the Gather and Drop Off orders (`orders/gather.rs`, the gate in
     `sim/workers.rs`), the timed work and the bank credit (`economy/gathering.rs`, `SimEvent::ResourcesDelivered`),
     `StructureDef::drop_off` for the buildings that take loads, and a new drop-off for the workers of one that goes
@@ -113,7 +113,7 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
     (`drag.rs` beside `follow.rs`), the movement invariants amended in writing, and `movement_perf` run A/B.
 14. **Orders of its own** (M3-F Deploy): an `OrderKind` with its behaviour in `orders/`, its gate check and its
     events (`SimEvent::DeployFailed`), reservations that others' placements respect (`Sim::pending_builds`), and the
-    client's ghost (a `Builder` in `command_ui/interface/placing.rs`). **A worker-built structure** (M4-E) needs no
+    client's ghost (a `Builder` in `command_ui/interface/placing.rs`). **A worker-built structure** needs no
     order of its own: its def's `StructureDef::site` (`SiteDef`: the price, the frames, the share of its MaxHP it
     starts at, where the builder goes) and its builder's `WorkerDef::builds`, and the Build order, the price and the
     site take it (*Economy > Agent-built Tunnels*).
@@ -124,7 +124,7 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
     (`Sim::forget_references`), a defeated player's units, the state hash and saves, `testing::dangling_references`,
     the client's control groups. A new kind of holder (a transport) gives `Place` a variant and matches it
     everywhere `Place` is matched. The client reads the store for its menus (`Sim::network_counts`, `next_out`).
-    (M6-SN) **A network service** (the Null Chamber's, (M6-SB) the Vault's): its queue in
+    **A network service** (the Null Chamber's, the Vault's): its queue in
     `network::services::step` (design change 0424: services run side by side, each in its own queue), its turn a
     field of its own in `network::Service`, hashed under a tag of its own only while set, unless the unit's own state
     is its turn (the Vault's: the tanks), and what it gives on the way out in `Sim::leave_network`; the EjectMenu's
@@ -163,7 +163,7 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
       golden game (`tests/skirmish_soak.rs`, `tests/syndicate_soak.rs`: invariants, books, no stuck order, the hash
       stable over two runs; the Syndicate's adds the network's invariants, `check_network`, and plays on past the
       golden's end with more on both sides);
-    - its opening in the playtest pairings (slice M5-R), one line in `OPENINGS` (`tests/pairings/main.rs`, its hook in
+    - its opening in the playtest pairings, one line in `OPENINGS` (`tests/pairings/main.rs`, its hook in
       `openings.rs`): every ordered pair of the four factions (16) plays on every Skirmish Default map
       under the invariants, the books and the gate, until player 2's buildings are removed and player 1 wins; the
       client's `tests/pairings.rs` starts each pair from `--factions`. A faction without a line plays idle;

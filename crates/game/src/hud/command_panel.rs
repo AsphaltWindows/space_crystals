@@ -1,8 +1,8 @@
 //! The CommandPanel (`systems/controls/interface.md > CommandPanel`): the ActiveGroup's commands in the
 //! 4 × 3 grid (`crate::command_ui::interface::panel`), shown while everything selected is the local player's.
 //!
-//! Placeholder buttons until the art exists (Q0001): a short label in the middle and the slot's hotkey, from the
-//! bindings, in the top-left corner; an EjectMenu tile's count in the bottom-right one (slice M4-J2); a Place
+//! Placeholder buttons until the art exists: a short label in the middle and the slot's hotkey, from the
+//! bindings, in the top-left corner; an EjectMenu tile's count in the bottom-right one; a Place
 //! button's progress bar along the bottom while its building is constructed (`super::progress_bar`, design changes
 //! 0388 and 0392), which moves on in place, the buttons rebuilt only when something else changes. Every label
 //! keeps the label size at 720p (slice M3-K2a: six characters at most, `crate::command_ui::PanelCommand::label`); a
@@ -320,7 +320,7 @@ mod tests {
         labels
     }
 
-    /// Slice M3-K2a: every label of every panel keeps the label size on its button at 720p, lit or not, on one line
+    /// Every label of every panel keeps the label size on its button at 720p, lit or not, on one line
     /// ("Cancel Ready" and the other long labels came out at about 6 px there, slice M3-U having made a label too
     /// long for its button shrink to fit), and so on every surface of these, of any shape, down to 800 × 600. That is
     /// six characters at most at 720p: a seventh would not fit. The full names are the hint's

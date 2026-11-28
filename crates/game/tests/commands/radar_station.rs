@@ -3,7 +3,7 @@
 //! for **8 seconds** (128 frames); **cooldown 60 seconds** (960 frames); free. Each Radar Station has its own
 //! cooldown"): Q awaits any point on the map under the Cast pointer and the circle of the scan, out of sight too, and
 //! scans there from the ActiveGroup's one station, which then cools down, greyed and saying so; two stations are two
-//! SelectionGroups, Tab moving from one to the other (design change 0422). The panel and the clicks as plain data are
+//! SelectionGroups, Tab moving from one to the other. The panel and the clicks as plain data are
 //! the unit tests' (`command_ui/resolution/tests/radar_station.rs`), the scans themselves the sim's
 //! (`crates/sim/tests/radar`).
 

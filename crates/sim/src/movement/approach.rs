@@ -1,4 +1,4 @@
-//! (M6-GL) A Glider's landing approach and its hold in the air — `systems/mechanics/aircraft_landing.md > Vertical`
+//! A Glider's landing approach and its hold in the air — `systems/mechanics/aircraft_landing.md > Vertical`
 //! (design change 0428 point 5, answering Q0162): "**The Dragonfly** (a Glider) lands and takes off **vertically**, as
 //! the Specter at an air door: it approaches its slot at IdleSpeed, stops over it while it lands (16 frames), and takes
 //! off straight up, leaving at IdleSpeed. Landed, it doesn't move"; plan decision T88: "a glider takes GL's straight

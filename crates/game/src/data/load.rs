@@ -1,4 +1,4 @@
-//! (M5-X2) Reading a data directory ([`load`]): every `.json` file in it and its folders, each a merge patch over its
+//! Reading a data directory ([`load`]): every `.json` file in it and its folders, each a merge patch over its
 //! built-in counterpart (`super::patch`, `super::layout`), into the rules and the client's tuning they give
 //! ([`Data`]), or the first refusal ([`Refusal`]), which names the file and the member and says why. A refused
 //! directory gives nothing: the game keeps the rules and the tuning it had until the files pass again.

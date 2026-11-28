@@ -11,7 +11,7 @@
 //! - [`MapClick`] and [`SelectionBox`] messages report the pointer actions' clicks and boxes on the map, never over
 //!   the UI.
 //! - While a text field has the keyboard ([`TextFocus`]), keys type text and fire no binding.
-//! - (Slice M5-S7) While a modal UI holds the input ([`Modal`]: the playtest menu), the frame's presses are its own
+//! - While a modal UI holds the input ([`Modal`]: the playtest menu), the frame's presses are its own
 //!   ([`ActionState::modal_pressed`]): the other systems see only the actions that pass it
 //!   ([`InputAction::passes_modal`]), no press, click or box on the map, and the cursor over the UI.
 //! - Tests and scripts drive all of it through [`InjectedInput`], a virtual keyboard and mouse, without winit.
@@ -54,7 +54,7 @@ pub struct ActionState {
     cursor: Option<Vec2>,
     modifiers: Modifiers,
     pointer: Pointer,
-    /// (M5-S7) The actions pressed this frame while a modal UI holds the input ([`Modal`]); empty otherwise.
+    /// The actions pressed this frame while a modal UI holds the input ([`Modal`]); empty otherwise.
     modal_pressed: BTreeSet<InputAction>,
 }
 
@@ -106,7 +106,7 @@ impl ActionState {
         &self.pointer
     }
 
-    /// (M5-S7) Whether `action` was pressed this frame while a modal UI holds the input ([`Modal`]): what that UI reads,
+    /// Whether `action` was pressed this frame while a modal UI holds the input ([`Modal`]): what that UI reads,
     /// a click being a press of [`InputAction::Select`] at [`ActionState::cursor`]. The other systems don't see it,
     /// unless the action passes the modal UI ([`InputAction::passes_modal`]), when it is [`ActionState::just_pressed`]
     /// too.
@@ -151,7 +151,7 @@ pub struct RawInput {
     pub enabled: bool,
 }
 
-/// (Slice M5-S7) Whether a modal UI holds the input: the playtest menu while it is open (`crate::playtest_menu`;
+/// Whether a modal UI holds the input: the playtest menu while it is open (`crate::playtest_menu`;
 /// `core/game_rules.md > Playtest menu (temporary)`, where game input is blocked). The input layer then gives the
 /// frame's presses to that UI alone ([`ActionState::modal_pressed`]) and the other systems only the actions that pass
 /// it ([`InputAction::passes_modal`]), held or pressed: no pan, selection, command, control group or camera key, no
@@ -231,7 +231,7 @@ struct Devices<'w, 's> {
     mode: Option<Res<'w, ClientMode>>,
     placing: Option<Res<'w, Placing>>,
     modal: Option<Res<'w, Modal>>,
-    /// (M5-X2) The wheel's pixels to a line, the double tap's time and the screen edge's margin.
+    /// The wheel's pixels to a line, the double tap's time and the screen edge's margin.
     tuning: Res<'w, ClientTuning>,
 }
 
@@ -429,7 +429,7 @@ mod tests {
         assert_eq!(at(400.0, 2.0), vec![InputAction::PanUp]);
     }
 
-    /// (M5-S7) Design change 0413's Verification: "Hold the cursor 5 px from an edge (not touching): the map pans",
+    /// Design change 0413's Verification: "Hold the cursor 5 px from an edge (not touching): the map pans",
     /// within the 8 px margin (`core/camera.md > Panning > Arrow keys and screen edge`); 9 px from it, it doesn't. A
     /// cursor `d` px from an edge stands on the pixel `d` from it: `d` from the left and top, `size - 1 - d` from the
     /// right and bottom.

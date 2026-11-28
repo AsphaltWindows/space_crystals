@@ -6,18 +6,18 @@
 //! - **Engaged** (`AttackState::location`): from the order's start (`orders::run::start`) for as long as it runs, but
 //!   while the unit backs off from it (below). No one needs to see the location.
 //! - **In range** (`combat::reaches_point`: from the unit's shape to the point, `systems/combat.md > Range
-//!   Measurement`), and (M5-U1) for a unit with a turret within its arc ("Range/arc check is against the target
+//!   Measurement`), and for a unit with a turret within its arc ("Range/arc check is against the target
 //!   location", `combat::turret::in_arc`): the unit stops, and phase 5e aims and fires. Its turret's LockedTarget
 //!   stays as it was ("TurretCommandState.LockedTarget is not set (turret fires at location, not a unit)"): the
-//!   turret aims at the location while the order runs (`combat::turret::step`). (M5-N10) A unit that aims with its
+//!   turret aims at the location while the order runs (`combat::turret::step`). A unit that aims with its
 //!   hull as well (`combat::turret::aims_by_hull`: the Hand of Heaven) stops in range wherever the location is
 //!   (`Unit::takes_aim`), and asks phase 5d to turn its hull toward it (`Unit::aim_hull`), as for a target object
-//!   (`engage::close_in`). (M6-S6a) A unit that can't turn in place stops only where the location will be in its arc
+//!   (`engage::close_in`). A unit that can't turn in place stops only where the location will be in its arc
 //!   at rest (`engage::rests_in_arc`, as for a target object).
 //! - **Out of range**: MovingToLocation, to the point itself; the walk ends in range, where this behaviour stops it.
 //!   It starts once the attack sequence lets the unit move (`combat::may_move`), as an Attack's approach does. A walk
 //!   that ends out of range gives up, and the order completes (`systems/controls/command_behaviors.md > Failure`).
-//! - (M6-S6a) **Can't aim from where it stands** (design change 0460, answering Q0184:
+//! - **Can't aim from where it stands** (design change 0460, answering Q0184:
 //!   `systems/controls/command_behaviors.md > AttackingLocation > Algorithm`, "a unit in range of the location that
 //!   can't bring its weapon to bear (e.g. a narrow-arc wheeled vehicle beside the spot) **repositions** to a spot from
 //!   which it can fire [...]; it doesn't circle the spot forever"): as for an explicit Attack (`engage::close_in`), a
@@ -44,7 +44,7 @@
 //!   Attack Ground follows its ammo rules, `factions/syndicate/units/specter.md`: slice N7's.)
 //! - The point is the one clicked, with no snapping and no group destinations (plan decision T47): every unit given
 //!   the order fires at it.
-//! - (M5-H1) **A Glider strafes it** (`systems/controls/command_behaviors.md > AttackingLocation`, GliderMovement
+//! - **A Glider strafes it** (`systems/controls/command_behaviors.md > AttackingLocation`, GliderMovement
 //!   exception: "Same strafing run pattern as AttackingObject, targeting the ground location"): its move is a strafing
 //!   run at the point (`Mover::strafe`, `movement::glider`) out to its attack's Range, and phase 5e fires while the
 //!   point is within Range and its turret's arc. It never stops, backs off nor gives up: only another order ends it,
@@ -90,7 +90,7 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
         gap: shape.distance_to(at),
         elevation: ground,
     };
-    // (M6-S6a) A unit on its way to a spot to aim from goes on there though its way pass inside MinRange: the spot
+    // A unit on its way to a spot to aim from goes on there though its way pass inside MinRange: the spot
     // lies beyond it (`orders::aim`).
     if state.repositioning.is_none()
         && let Some(complete) = too_close(unit, attrs, state.back_off(), from, world)
@@ -131,7 +131,7 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
             return false;
         }
         state.moving = false;
-        // (M6-S6a) As near as it gets, in range, out of its arc (design change 0460): it repositions.
+        // As near as it gets, in range, out of its arc: it repositions.
         if in_range
             && unit.may_move()
             && let Some(spot) = spot(unit, attrs, at, ground, world)
@@ -143,7 +143,7 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
         return true;
     }
     if unit.may_move() {
-        // (M6-S6a) A location it can't come round onto from here (design change 0460).
+        // A location it can't come round onto from here.
         if in_range
             && aim::stuck(unit, attrs, at, world)
             && let Some(spot) = spot(unit, attrs, at, ground, world)

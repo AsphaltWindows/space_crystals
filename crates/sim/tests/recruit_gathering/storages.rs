@@ -204,7 +204,7 @@ fn a_storage_completed_beside_a_busy_patch_takes_the_next_returns() {
 }
 
 /// A Storage lost while the Recruit is on its way to it: it turns to the nearest other at once, as every worker does
-/// (design change 0170, `Sim::reassign_drop_offs`). With none left it idles holding its load (design change 0345).
+/// (design change 0170, `Sim::reassign_drop_offs`). With none left it idles holding its load.
 #[test]
 fn a_storage_lost_on_the_way_is_replaced_and_with_none_left_the_recruit_idles_with_its_load() {
     let mut t = two_storages().start();

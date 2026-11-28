@@ -1,4 +1,4 @@
-//! The give-up schedule (design change 0024): stuck after 24 ticks, three re-route attempts after waits of 8,
+//! The give-up schedule: stuck after 24 ticks, three re-route attempts after waits of 8,
 //! 16 and 32 ticks, then give up; a unit blocked for less than that carries on.
 
 use super::*;

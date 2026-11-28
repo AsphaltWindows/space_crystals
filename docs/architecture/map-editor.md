@@ -16,7 +16,7 @@ Read this when you touch the map editor.
   as `maps/<name>.json`. Saves are atomic: `files::save` writes a hidden temporary file next to the target (named
   after the process too, so that two processes writing one file never write into each other's), flushes it and
   renames it over the target. Replays are written the same way (`files::write_atomically`). `maps/dev_skirmish.json` is the built-in `dev_skirmish` saved by the editor. `maps/playtest.json`
-  (slice M5-P3) is the map to playtest on (`docs/playtest/README.md > Starting a pairing`): `dev_skirmish`'s terrain,
+  is the map to playtest on (`docs/playtest/README.md > Starting a pairing`): `dev_skirmish`'s terrain,
   each base beside the Cults' reference crystal line. A test checks that every map in `maps/` is playable, that the
   editor saves it unchanged, byte for byte, and that `dev_skirmish.json` still matches the built-in.
 - **Actions**: every change is an `EditorAction` (`editor/actions.rs`), queued in the `EditorActions` resource and
@@ -60,15 +60,15 @@ Read this when you touch the map editor.
     the layout may still take (a placed kind moves the tool on to the next one missing); on a Custom map every kind a
     player may own. Every faction has Starting Conditions (plan decision T63), so every faction has a palette.
     Structures snap to tiles and units, such as the Colonists' Drones, go at the point clicked (`objects::snap_spawn`;
-    `tests/editor/colonists.rs`). The Syndicate's palette is its Tunnel, Hideout and Agent (slice M4-B); a Tunnel
+    `tests/editor/colonists.rs`). The Syndicate's palette is its Tunnel, Hideout and Agent; a Tunnel
     whose Tier 1 Tunnel Area reaches off the map or onto undrillable ground, or a Hideout outside that area, shows a
     red ghost and is refused with the rule's text (`rule_text`; `tests/editor/syndicate.rs`). The Cults' is their
-    Recruitment Hall, Storage and six Recruits (slice M5-B), and an incomplete Cults layout lists the Recruits it
+    Recruitment Hall, Storage and six Recruits, and an incomplete Cults layout lists the Recruits it
     lacks and keeps the map from play-testing (0012; `tests/editor/cults.rs`).
   - **Checks** (`layouts/check.rs::check_object`): the editor's own rules first (the Starting Conditions' kinds and
     counts on a Skirmish Default map, the editable part, no overlap with the object's own image), then the sim's:
     `MapDef::validate` of the map with the object in place, keeping only that object's problems. The sim is the
-    oracle; the editor has no placement rule of its own, so no sight checks or warnings (0097). The ghost
+    oracle; the editor has no placement rule of its own, so no sight checks or warnings. The ghost
     (`LayoutPreview`, recomputed only when the document, the tools, the cursor or the gesture changed) shows the
     verdict, red on the refused tiles, and the status line says why.
   - **Overlay** (`overlay/layouts.rs`): while the tool is on, the other factions' layouts at the slot are drawn
@@ -78,7 +78,7 @@ Read this when you touch the map editor.
   - **Problems** (`layouts/problems.rs::problem_lines`): the Problems list holds everything that keeps a play-test
     from starting (`PlayTestSetup::problems`: `Scenario::validate` of the map with the play-test setup, listed again
     whenever the document or the setup changes, `sync_problems`), so two slots' layouts in each other's way
-    (`LayoutOverlap`) show as soon as the map has no problems of its own, not only when F5 is refused (slice M2-J2).
+    (`LayoutOverlap`) show as soon as the map has no problems of its own, not only when F5 is refused.
     It gives each layout that lacks objects one line that names them all and the tool ("S1 GDO layout: add Deployment
     Center, Extraction Facility, Extraction Plate x2 (Layout tool, T); S2 follows"), folding the generated slots'
     identical lines into their editable slot's. A click on a line chooses the slot, the faction and the first missing

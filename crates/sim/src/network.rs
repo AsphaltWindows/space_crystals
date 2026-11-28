@@ -10,10 +10,10 @@
 //!   forgotten case can't show, move or hit a unit that isn't there. What must count the held units says so:
 //!   Tunnel Space (`Sim::army_cap`), the invariants (`testing::invariants`), the hash and the saves, the client's
 //!   control groups.
-//! - **Inside** (design change 0249): the unit is inert. Its orders are cleared, "queued ones included", its move and
+//! - **Inside**: the unit is inert. Its orders are cleared, "queued ones included", its move and
 //!   its attack end; an Agent "keeps its load". It regenerates a share of its MaxHP every second, the Tunnel's
 //!   `TunnelDef::regen_per_second` ([`Held::regenerate`]).
-//! - **The transit delay** (design changes 0245 and 0246): a unit that walked in "can exit only once" the Tunnel's
+//! - **The transit delay**: a unit that walked in "can exit only once" the Tunnel's
 //!   `TunnelDef::transit_delay` has passed, from any Tunnel; a unit produced inside has none ([`Held::may_exit`]).
 //!   These two numbers are the Tunnel Network's, so the Tunnel type's: every Tunnel is one, at any tier (plan decision
 //!   T39; [`rules`]).
@@ -21,17 +21,17 @@
 //!   of Side A nearer the crystal hatch (Side B), the entry path the half nearer the Supplies hatch (Side D). Both turn
 //!   and flip with the Tunnel." Each has one fixed spot on the side's line, `Tunnel::path_offset_su` from its middle,
 //!   where the client draws the path (`object_render::tunnel`).
-//! - (M6-SD) **The air doors** ([`Paths::air_entry`], [`Paths::air_exit`], plan decision T96): an air unit goes in and
+//! - **The air doors** ([`Paths::air_entry`], [`Paths::air_exit`], plan decision T96): an air unit goes in and
 //!   comes out only through the two doors on a Tier 3 Tunnel's roof, never by Side A's paths
 //!   (`factions/syndicate/tunnels.md > Tunnel > Look by tier`: "Aircraft use these doors, not the Side A paths";
 //!   [`uses_air_doors`]). It rises out of the exit door, and descends into the entry door, for its type's
-//!   `UnitDef::air_door_ticks`, on the map meanwhile, an air target (design change 0431); each door lets one aircraft
+//!   `UnitDef::air_door_ticks`, on the map meanwhile, an air target; each door lets one aircraft
 //!   through every `Tunnel::air_door_interval_ticks` (`TunnelState::air_out`, `TunnelState::air_in`), beside the ground
 //!   lane (`sim/network/ejects.rs`, `sim/network/entries.rs`).
 //! - **Which Tunnels** ([`admits`]): one whose tier's Transit lists the unit's base, at "the tier it had before the
 //!   upgrade began" while it upgrades (0249; `TunnelState::tier` is that tier until an upgrade completes, slice
-//!   M4-G): (M6-SD) an air unit at Tier 3, through the air doors.
-//! - (M6-SN) **The services** ([`services`], plan decision T98): the manned units inside take their turns in their
+//!   M4-G): an air unit at Tier 3, through the air doors.
+//! - **The services** ([`services`], plan decision T98): the manned units inside take their turns in their
 //!   owner's Null Chambers ([`Held::service`]), and leave the network buffed once their turn is done.
 //!
 //! The steps that take units in and let them out are the sim's (`sim/network.rs`); the walk to the entry path, and the
@@ -64,7 +64,7 @@ pub fn rules() -> &'static TunnelDef {
 }
 
 /// Where a held unit is (plan decision T30). Match it exhaustively, and never assume a held unit's place is on the
-/// map: (M6-ST1) a carrier's passengers are held at their carrier ([`Place::Carrier`]), which may itself be held.
+/// map: a carrier's passengers are held at their carrier ([`Place::Carrier`]), which may itself be held.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Place {
     /// In its owner's Tunnel Network.
@@ -81,7 +81,7 @@ pub enum Place {
     /// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`; `sim/holding.rs`). Not in
     /// any network: it doesn't regenerate.
     Building(ObjectId),
-    /// (M6-ST1) Aboard this carrier (plan decision T94, `crate::carry`): a passenger of the Subterranean Transport
+    /// Aboard this carrier (plan decision T94, `crate::carry`): a passenger of the Subterranean Transport
     /// (`factions/syndicate/units/subterranean_transport.md`). It comes out around the carrier as it unloads (Unload
     /// All), and dies with it (`factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`: "**all
     /// infantry inside die** with it"). The carrier is on the map, or held itself in its owner's Tunnel Network
@@ -99,7 +99,7 @@ pub struct Held {
     pub object: Object,
     pub place: Place,
     /// The tick it came to its place: `factions/syndicate/tunnel_menus.md > EjectMenu`'s "the one that has been inside
-    /// the network longest" comes out first (design change 0251); in a building, the pool's order
+    /// the network longest" comes out first; in a building, the pool's order
     /// (`Sim::held_in`).
     pub since: Tick,
     /// Whether it walked in (design change 0245: "Each unit inside stores when it entered"), so that the transit
@@ -108,7 +108,7 @@ pub struct Held {
     /// completes a Tunnel can be ejected at once [...] produced units rallied into the network have no delay
     /// either").
     pub entered: bool,
-    /// (M5-F1, M5-F2) The tick from which it is ready to leave the building it is in through the building's exit
+    /// The tick from which it is ready to leave the building it is in through the building's exit
     /// doorway: ejected (`factions/cults/structures/armory.md > Eject All`: "ejects all stored Recruits from the exit
     /// side in a rapid stream, one after another"), or reserved by the entry at the front of the building's queue,
     /// which finished in that tick (a Release lets it out unchanged, a training trains it as it comes out:
@@ -118,7 +118,7 @@ pub struct Held {
     /// states of games in which no unit leaves a building hash as they did before the field existed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub leaving: Option<Tick>,
-    /// (M6-SN) Its turns at its network's services (plan decision T98, [`services`]): its Null Chamber turn, under way
+    /// Its turns at its network's services (plan decision T98, [`services`]): its Null Chamber turn, under way
     /// or done, while it is inside. Saved and hashed only while it has one, so the states of games in which no unit
     /// takes a turn hash as they did before the field existed.
     #[serde(default, skip_serializing_if = "Service::is_none")]
@@ -126,16 +126,16 @@ pub struct Held {
 }
 
 impl Held {
-    /// Whether the unit may leave the network in `tick` (design changes 0245 and 0246): at once if it was produced
+    /// Whether the unit may leave the network in `tick`: at once if it was produced
     /// inside, the transit delay ([`rules`]) after it walked in otherwise.
     pub fn may_exit(&self, tick: Tick) -> bool {
         !self.entered || tick >= self.since.saturating_add(rules().transit_delay)
     }
 
-    /// One tick of `factions/syndicate/tunnels.md > Regeneration inside` (design change 0249): the network's share of
+    /// One tick of `factions/syndicate/tunnels.md > Regeneration inside`: the network's share of
     /// its MaxHP a second ([`rules`]), up to its MaxHP (`crate::regeneration`, the rule of the Tunnel expansions' too),
-    /// (M5-N1a) its Augmentations' included, at its owner's levels in `research`. Only "inside the Tunnel Network": a
-    /// unit held elsewhere regenerates nothing, (M6-ST1) a carrier's passengers included, wherever their carrier is
+    /// its Augmentations' included, at its owner's levels in `research`. Only "inside the Tunnel Network": a
+    /// unit held elsewhere regenerates nothing, a carrier's passengers included, wherever their carrier is
     /// (design change 0432 point 2: "only the Transport regenerates").
     pub(crate) fn regenerate(&mut self, research: Research) {
         match self.place {
@@ -149,16 +149,16 @@ impl Held {
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum NoTransit {
     /// The object takes no units in: it is neither a Tunnel nor a building that holds units, or isn't one that works
-    /// yet (under construction); (M6-ST1) nor a carrier that loads now (`carry::loads`: not the burrowed Subterranean
+    /// yet (under construction); nor a carrier that loads now (`carry::loads`: not the burrowed Subterranean
     /// Transport).
     NotATunnel,
     /// The kind isn't a unit.
     NotAUnit,
     /// Its tier's Transit doesn't list the unit's base (`factions/syndicate/tunnels.md > Transit Tier Requirements`):
-    /// (M6-SD) an air unit's below Tier 3 too, the doors being Tier 3's.
+    /// an air unit's below Tier 3 too, the doors being Tier 3's.
     Tier,
-    /// (M5-F1) A building that holds units, whose type doesn't take units of the kind in (`HoldsDef::accepts`;
-    /// `systems/controls/commands.md > Enter`: "Cults — Armory, Cathedral: Recruits only"); (M6-ST1) a carrier, whose
+    /// A building that holds units, whose type doesn't take units of the kind in (`HoldsDef::accepts`;
+    /// `systems/controls/commands.md > Enter`: "Cults — Armory, Cathedral: Recruits only"); a carrier, whose
     /// type carries no unit of the kind's base (`CarrierDef::places`: the Transport "carries **infantry only**").
     NotAccepted,
     /// A Tunnel, on the way in ([`lets_in`]), to a unit whose type never goes back into the Tunnel Network
@@ -166,11 +166,11 @@ pub enum NoTransit {
     OneWay,
 }
 
-/// Whether `target` lets a unit of `kind` in: (M6-ST1) a carrier by its own rule (`carry::admits`, plan decision T94),
+/// Whether `target` lets a unit of `kind` in: a carrier by its own rule (`carry::admits`, plan decision T94),
 /// a building that holds units by its own (`holding::admits`, slice M5-F1), and a Tunnel into or out of the network by
 /// `factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`: it is a Tunnel in operation
 /// ([`is_exit`]) whose tier's Transit lists the unit's base: "Tier 1+: Infantry", "Tier 2+: Vehicles", "Tier 3+: Air
-/// units", (M6-SD) by its air doors. The tier is the one the Tunnel has (`TunnelState::tier`), which an upgrade under
+/// units", by its air doors. The tier is the one the Tunnel has (`TunnelState::tier`), which an upgrade under
 /// way leaves alone until it completes (design change 0249: "until the upgrade has fully finished, a Tunnel only
 /// accepts, and only lets out, units supported by the tier it had before the upgrade began"): a Tunnel upgrading to
 /// Tier 3 lets no aircraft through ("not one mid-upgrade to Tier 3", `factions/syndicate/units/specter.md`).
@@ -214,20 +214,20 @@ pub fn one_way(kind: ObjectKind) -> bool {
 }
 
 /// Whether a Tunnel whose tier's Transit is `transit` lets a unit of `class` through: the tier lists the class. The one
-/// rule of the gate, the steps and the default command (`orders::resolution`). (M6-SD) Air units pass at Tier 3, by the
+/// rule of the gate, the steps and the default command (`orders::resolution`). Air units pass at Tier 3, by the
 /// air doors, since slice M6-SD (until then the switch `Tunnel::air_doors` kept every one out).
 pub fn passes(transit: &[Transit], class: Transit) -> bool {
     transit.contains(&class)
 }
 
-/// (M6-SD) Whether a unit of `kind` goes in and comes out by a Tunnel's air doors rather than Side A's paths: an air
+/// Whether a unit of `kind` goes in and comes out by a Tunnel's air doors rather than Side A's paths: an air
 /// unit, a Hover Craft's or a Glider's ("Tier 3+: Air units (Hover Craft, Glider)", `Transit::Air`; "Aircraft use these
 /// doors, not the Side A paths").
 pub fn uses_air_doors(kind: ObjectKind) -> bool {
     (kind.def().unit.as_ref()).is_some_and(|unit| Transit::of(unit.base) == Transit::Air)
 }
 
-/// (M6-SD) How far up out of an air door unit `o` is while it rises out of the exit door (`Mover::rise`) or descends
+/// How far up out of an air door unit `o` is while it rises out of the exit door (`Mover::rise`) or descends
 /// into the entry door (`Enter::descent`; design change 0431): from 0, in the door, to 1, in the air, by the whole
 /// ticks of it done. `None` for a unit doing neither, in the air as any air unit is. The client draws its height by it
 /// (`object_render::flight`).
@@ -272,12 +272,12 @@ impl StateHash for Place {
                 h.tag(1);
                 site.hash(h);
             }
-            // (M5-F1) A tag of its own: a state with no unit in a building hashes as it did before.
+            // A tag of its own: a state with no unit in a building hashes as it did before.
             Place::Building(building) => {
                 h.tag(2);
                 building.hash(h);
             }
-            // (M6-ST1) A tag of its own, the same way.
+            // A tag of its own, the same way.
             Place::Carrier(carrier) => {
                 h.tag(3);
                 carrier.hash(h);
@@ -300,12 +300,12 @@ impl StateHash for Held {
         place.hash(h);
         since.hash(h);
         entered.hash(h);
-        // (M5-F1) Only while set, under a tag of its own: the goldens stand.
+        // Only while set, under a tag of its own: the goldens stand.
         if let Some(tick) = leaving {
             h.tag(1);
             tick.hash(h);
         }
-        // (M6-SN) The same for its services' turns.
+        // The same for its services' turns.
         if !service.is_none() {
             h.tag(2);
             service.hash(h);

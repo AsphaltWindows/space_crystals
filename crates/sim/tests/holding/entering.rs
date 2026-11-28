@@ -9,7 +9,7 @@ use sc_sim::{BuildingOrientation, Target};
 
 use super::*;
 
-/// The plan's acceptance (slice M5-F1): "Ten Recruits right-clicking an Armory go in one after another, with no jam
+/// The plan's acceptance: "Ten Recruits right-clicking an Armory go in one after another, with no jam
 /// (timed)." A block of ten, two rows of five 32 su apart, about three grid units east of the entrance, ordered in
 /// together: each goes in as soon as it gets to the entry path, as into a Tunnel
 /// (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`: "there is no fixed hold time per unit"), one after

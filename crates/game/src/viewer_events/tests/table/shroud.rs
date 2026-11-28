@@ -1,6 +1,6 @@
-//! (M5-N4b) The rows of Shroud's events in the filter's table (`super::table`), player 1's unit standing for a
+//! The rows of Shroud's events in the filter's table (`super::table`), player 1's unit standing for a
 //! Disciple: its channel starting and ending happen to it, as to any object, and to one that died in the frame where it
-//! was; a release reaches every player, whose drawing keeps it to their Visible tiles (`crate::shroud_view`). (M6-CM)
+//! was; a release reaches every player, whose drawing keeps it to their Visible tiles (`crate::shroud_view`).
 //! And a Mirage, which names the illusions: to the Disciple's owner alone, even an enemy who sees it seeing only the
 //! Disciples come (`factions/cults/units/disciple.md > Spells > Mirage`: "enemies can't tell them apart").
 

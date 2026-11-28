@@ -2,7 +2,7 @@
 //! Recruitment Area display`, design changes 0350, 0351 and 0352, answering Q0107), with the fog of war on: the
 //! preview of a Hall placed beside an own Hall, an other player's Hall in sight, one never seen, one remembered and
 //! destroyed unseen, and an own ghost Hall; its Effectiveness by the ghost; a selected own Hall's claimed tiles; never
-//! an enemy's area; and the preview of a Hall at the map's edge and in its corner (slice M5-S4, design change 0387).
+//! an enemy's area; and the preview of a Hall at the map's edge and in its corner.
 
 use sc_sim::recruitment::preview::{Claimer, PreviewTile};
 use sc_sim::testing::ScenarioBuilder;

@@ -1,10 +1,10 @@
 //! The client's feel tunables, kept apart from the logic that uses them (`ARCHITECTURE.md > Tunables`): the camera's
 //! ([`camera`]), the input's ([`input`]), how long feedback shows ([`feedback`], the minimap alerts' throttle with it)
-//! and (slice M5-X2) the looks a playtest tunes ([`look`]: the Shroud's clouds, the bars over the units, the air units'
+//! and the looks a playtest tunes ([`look`]: the Shroud's clouds, the bars over the units, the air units'
 //! lift and its shadow's offset). Colours and the other drawing sizes stay with the drawing code, and technical
 //! constants where they are used.
 //!
-//! (M5-X2) Each module is one struct, declared by `tunables!` as the sim's tuning modules are: a field per tunable,
+//! Each module is one struct, declared by `tunables!` as the sim's tuning modules are: a field per tunable,
 //! named as the constant it was, with its doc comment citing the design or saying that it is a placeholder and why; and
 //! the module's `BUILTIN`, its values. The four are the [`ClientTuning`] resource, which the client's systems read and
 //! the data files tune while the game runs (`client/<module>.json`, `crate::data`). A test reads a module's `BUILTIN`.
@@ -47,7 +47,7 @@ pub mod feedback;
 pub mod input;
 pub mod look;
 
-/// (M5-X2) The client's feel tunables (module docs), as the data files have tuned them: the built-in ones without
+/// The client's feel tunables (module docs), as the data files have tuned them: the built-in ones without
 /// `--tuning`. Each plugin whose systems read it makes sure it is there.
 #[derive(Resource, Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

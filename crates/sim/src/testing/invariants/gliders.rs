@@ -1,4 +1,4 @@
-//! (M5-H1) The Glider invariant G1 (`movement::glider`, plan decision T81): a Glider in flight never stops and keeps
+//! The Glider invariant G1 (`movement::glider`, plan decision T81): a Glider in flight never stops and keeps
 //! within its speeds. Every Glider on the map that was in the game in the tick before (one that came in this tick
 //! hasn't flown yet) flies (Locomotion Moving), at a speed (its momentum's length, `Mover::momentum`) between its
 //! IdleSpeed and its MaxSpeed (`systems/units.md > GliderMovement`: "Unit must always maintain movement to stay
@@ -8,7 +8,7 @@
 //! stopped after its flight in the tick (`Mover::stop`: an order that ended in phase 5e, its target gone) shows no
 //! move, Stationary, until its next flight, from which it circles where it is; it keeps its speed.
 //!
-//! (M6-GL) Its landing is the exception (`movement::approach`): one held still in the air, on an Airfield's slot
+//! Its landing is the exception (`movement::approach`): one held still in the air, on an Airfield's slot
 //! (landing or down, `crate::landing`), rising off it (`Mover::rise`), or over the point of its landing approach after
 //! a tick of holding there (`Approach::Over`), shows no move and no flight (Stationary), and has no speed. One that
 //! stopped over that point in this tick's flight, its leg over, is one stopped after its flight: no move, Stationary,
@@ -16,8 +16,8 @@
 //!
 //! It also holds the exemptions the Gliders and the soft separation need from I3, I5 and I7 (`super::check_units`):
 //! a Glider moves, and has momentum, without a goal, and an air unit is pushed apart from another by at most
-//! `Air::separation_push_su` a tick, beyond its own move ((M5-H2) its base's share of it,
-//! `UnitBaseDef::separation_strength`: a Glider's is (M5-N7) a third, design change 0412; a quarter from design change
+//! `Air::separation_push_su` a tick, beyond its own move (its base's share of it,
+//! `UnitBaseDef::separation_strength`: a Glider's is a third, design change 0412; a quarter from design change
 //! 0405).
 
 use std::collections::BTreeMap;
@@ -58,7 +58,7 @@ pub(super) fn gliders(sim: &Sim, seen: &BTreeMap<ObjectId, Seen>) -> Result<(), 
         };
         let speed = mover.momentum.length();
         let at_rest = mover.velocity == Vec2::ZERO && mover.locomotion == Locomotion::Stationary;
-        // (M6-GL) Held still in the air by its landing (module docs).
+        // Held still in the air by its landing (module docs).
         let held = landing::of(o).is_some() || mover.rise.is_some() || (mover.is_over() && speed == 0.0);
         if held && !(at_rest && speed == 0.0) {
             return fail(format!("is held still by its landing, and flies: {mover:?}"));
@@ -98,7 +98,7 @@ pub(super) fn glides(o: &Object) -> bool {
 }
 
 /// If `o` is an air unit that keeps apart from others (`movement::air`): its SeparationRadius, and the most the soft
-/// separation pushes it in a tick, (M5-H2) its base's share of `Air::separation_push_su`
+/// separation pushes it in a tick, its base's share of `Air::separation_push_su`
 /// (`UnitBaseDef::separation_strength`), space units.
 fn separation(o: &Object) -> Option<(f32, f32)> {
     let unit = o.def().unit.as_ref()?;
@@ -217,7 +217,7 @@ mod tests {
         assert!(broken.message.contains("isn't flying"), "{broken:?}");
     }
 
-    /// (M6-GL) A Glider held still in the air by its landing, over the point of its approach (`Approach::Over`) with
+    /// A Glider held still in the air by its landing, over the point of its approach (`Approach::Over`) with
     /// no speed, no move and Stationary, passes G1 so, its circle kept; moved while held, it breaks G1, and with no
     /// speed but not held, it is a Glider stopped in the air. Over the point the tick it stops there, its speed kept
     /// and its leg over, it is one stopped after its flight.

@@ -30,7 +30,7 @@ fn energy(sim: &Sim) -> u32 {
 
 /// The Disciple (1) under its own cloud, shot by player 2's Militant (2) from outside it, takes the releases' shares
 /// and channels on; a Move ends its channel in the tick it is given. The Militant fires every 8 ticks, so a shot lands
-/// in each release's tick, before it, and goes with it: a release every 16 ticks, two shots in each. (M6-CM) The cloud
+/// in each release's tick, before it, and goes with it: a release every 16 ticks, two shots in each. The cloud
 /// lingers where it was as the Disciple walks off, and vanishes 24 ticks after the Move (design change 0448: "the cloud
 /// **stays for 1.5 s (24 frames, placeholder)** [...]. It stays **where it was** (designer's reading: the Disciple may
 /// walk away meanwhile)").
@@ -123,7 +123,7 @@ fn from_full_a_channel_runs_dry_711_ticks_after_it_starts_and_another_needs_10_e
     }
     assert_eq!(sim.tick(), start + 711, "711 ticks after it started");
     assert_eq!(energy(&sim), 2 * A_TICK, "2,048 left, and the tick's regeneration");
-    // (M6-CM) Its cloud lingers (design change 0448).
+    // Its cloud lingers.
     let lingering = sim.clouds().list()[0].members[0].until;
     assert_eq!(lingering, Some(sim.tick() + LINGER), "its cloud lingers");
     let mut accepted = None;
@@ -181,7 +181,7 @@ fn a_queued_shroud_that_starts_below_10_energy_ends_at_once() {
     let orders = t.sim().object(ObjectId(1)).unwrap().orders.clone().unwrap();
     assert!(orders.is_idle(), "{orders:?}");
     assert_eq!(energy(t.sim()), 14_336 + A_TICK);
-    // (M6-CM) The first's cloud lingers, the queued one's none.
+    // The first's cloud lingers, the queued one's none.
     let members: Vec<_> = (t.sim().clouds().list().iter())
         .flat_map(|c| c.members.clone())
         .collect();

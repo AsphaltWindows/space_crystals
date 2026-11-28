@@ -275,7 +275,7 @@ fn a_group_keeps_its_shape_around_the_click() {
     }
 }
 
-/// `systems/controls/command_behaviors.md > MovingToLocation > Unreachable target location` (design change 0025),
+/// `systems/controls/command_behaviors.md > MovingToLocation > Unreachable target location`,
 /// Verification: "Right-click a plateau with no ramp: the unit goes to the closest reachable spot below it."
 #[test]
 fn a_goal_on_a_plateau_without_a_ramp_ends_at_the_closest_spot_below() {
@@ -321,7 +321,7 @@ fn a_goal_on_a_plateau_without_a_ramp_ends_at_the_closest_spot_below() {
     );
 }
 
-/// `systems/controls/command_behaviors.md > MovingToLocation > Unreachable target location` (design change 0025),
+/// `systems/controls/command_behaviors.md > MovingToLocation > Unreachable target location`,
 /// Verification: "Right-click the middle of a lake: the unit walks to the nearest shore point and stops."
 /// `docs/movement.md > 5.3`: a goal on blocked ground is moved to the nearest reachable tile; the unit arrives there.
 #[test]

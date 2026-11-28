@@ -5,7 +5,7 @@
 use super::*;
 
 /// Design changes 0009 and 0012 (`core/map_editor.md > Starting Layouts > Skirmish Default restriction`): a new
-/// Skirmish Default map's layouts are empty, and it can't be played until the GDO's, the Syndicate's (slice M4-B), the
+/// Skirmish Default map's layouts are empty, and it can't be played until the GDO's, the Syndicate's, the
 /// Cults' (slice M5-B, plan decision T63) and the Colonists' (slice M3-C, plan decision T24) are complete at every
 /// start; the 180° symmetry mirrors a layout onto the opposite start, turning its buildings; a third plate, a Barracks,
 /// or a Peacekeeper in the Cults' layout is beyond the Starting Conditions; an owned object outside the layouts is

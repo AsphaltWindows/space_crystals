@@ -1,5 +1,5 @@
 //! A portrait cell's look (placeholders until the portraits' art exists, Q0001): the type's shape in its owner's
-//! colour, round as its placeholder on the map is or square, over its label; dimmed while it transforms; (M6-CM) for an
+//! colour, round as its placeholder on the map is or square, over its label; dimmed while it transforms; for an
 //! illusion of the viewer's, washed out as on the map (`object_render::illusion_color`;
 //! `factions/cults/units/disciple.md > Spells > Mirage`: "**Seen by the owner**: they **look different on the
 //! screen**"), so that a selection of a Disciple and its illusions tells its owner which portrait is the Disciple. An

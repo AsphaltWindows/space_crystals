@@ -10,7 +10,7 @@
 //! are on the result, never on wall time.
 //! It prints the 99th percentile besides the worst tick, which a busy machine's preemption can inflate.
 //!
-//! (M6-GR) The same with four Radar Station scans active over the armies' way all along
+//! The same with four Radar Station scans active over the armies' way all along
 //! (`perf_vision_500_units_and_four_scans_on_256`): `sc_sim::vision::scans`' stamps and withdrawals on top of the
 //! units' sight.
 

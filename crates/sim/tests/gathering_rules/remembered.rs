@@ -1,6 +1,6 @@
 //! A Gather on a patch out of the player's sight, by what the player knows of it (design change 0139: remembered
 //! objects can be targeted, Gather among the orders; "nothing about the real state leaks"), and the map's patches,
-//! known from the start (design change 0159).
+//! known from the start.
 
 use sc_sim::orders::state::Behaviour;
 use sc_sim::testing::dangling_references;
@@ -14,7 +14,7 @@ use super::*;
 enum Known {
     /// Seen by a Drone that was there in tick 1 and removed in tick 2: a greyed patch, remembered since.
     Scouted,
-    /// Never seen: the map's, known from the start (design change 0159).
+    /// Never seen: the map's, known from the start.
     FromTheStart,
 }
 
@@ -60,7 +60,7 @@ fn gather_state(t: &TestSim, n: u32) -> (Option<Vec2>, bool) {
 /// walk there and mine"), and for 0159 a patch of the map the player has never seen, far off: the gate takes the
 /// Gather, the Drone walks to where its owner knows the patch, without ever being told more (its move heads for a
 /// point, never the patch itself, and the order notes the spot), and mines it once there. A scouted patch is greyed
-/// once the fog delay after its scout's removal is over (design change 0178): in sight through tick 9.
+/// once the fog delay after its scout's removal is over: in sight through tick 9.
 #[test]
 fn a_drone_walks_to_a_patch_out_of_sight_and_mines_it() {
     let greyed = 2 + FOG_DELAY_TICKS;
@@ -110,7 +110,7 @@ fn a_drone_walks_to_a_patch_out_of_sight_and_mines_it() {
 /// Design change 0139's Verification for a Gather ("Gather: the redirect rules"), and its rule that nothing about the
 /// real state leaks: patch A goes in tick 2 out of player 1's sight, in one of two games. Until the Drone sees its
 /// place, the Drone is the same in both games, tick by tick. Then, where A stands, it mines A; where it doesn't, it
-/// goes on to where A was and looks round there, as at a patch that ran out (design change 0134): on to B.
+/// goes on to where A was and looks round there, as at a patch that ran out: on to B.
 #[test]
 fn a_patch_gone_out_of_sight_changes_nothing_until_its_place_is_seen() {
     let mut standing = far_field(Known::FromTheStart);

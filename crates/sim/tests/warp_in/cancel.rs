@@ -1,5 +1,5 @@
 //! Cancel Warp In (`factions/colonists/economy.md > Cancel Warp In`): 75% of the cost refunded and the Beacon
-//! back with the fraction of its HP (design change 0111), and the cancel going to every transforming object
+//! back with the fraction of its HP, and the cancel going to every transforming object
 //! it names (plan decision T22).
 
 use super::*;

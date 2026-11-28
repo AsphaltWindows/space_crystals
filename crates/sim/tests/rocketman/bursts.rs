@@ -1,4 +1,4 @@
-//! (M5-S8) Design change 0445's Verification (answering Q0173): the Rocketman's missiles, normal and locked, burst as
+//! Design change 0445's Verification (answering Q0173): the Rocketman's missiles, normal and locked, burst as
 //! area damage (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`: "Damage **40** total over an
 //! AoERadius of **32 su**", `systems/combat.md > AoEDamage`), keeping the domain of what they were fired at. Units are
 //! spawned directly, with auto-targeting off, so that nobody fights but on orders.

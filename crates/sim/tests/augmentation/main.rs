@@ -2,7 +2,7 @@
 //! `factions/cults/augmentation.md > Increments`, `factions/cults/augmentation.md > Augmentation Effects`), through
 //! the gate: a debug command gives them (`DebugCommand::SetAugmentation`, until the Altar does in slice M5-N1b), and
 //! the unit's stats follow at once, read through the accessors at its owner's research levels: "No research" for
-//! everyone until the Temple (slice M5-N3), other levels through `Research::at`.
+//! everyone until the Temple, other levels through `Research::at`.
 //! - `stats`: the amounts, an unarmed unit's and an armed one's, and units that move and strike by them;
 //! - `hp`: a unit's HP when its MaxHP changes;
 //! - `kinds`: a unit trained into infantry keeps its Augmentations;

@@ -204,7 +204,7 @@ fn a_garrison_site_cant_be_entered_and_a_right_click_on_it_assists() {
 /// click** resolves to **Repair**"), its Verification: "Fill a Garrison (4 inside) and damage it. Right-click it with
 /// Recruits: [...] they repair it", and "With a free slot, the same right-click enters". Player 2's Militant damages
 /// player 1's Garrison, three Militants inside: with its free slot, the right-click of each kind it takes in is an
-/// Enter, the Recruits' too (design change 0325). A fourth Militant fills it: the Recruits' right-click is now a
+/// Enter, the Recruits' too. A fourth Militant fills it: the Recruits' right-click is now a
 /// Repair, and they restore it to its MaxHP; the Gunner and the Disciple, whose types repair nothing, still get the
 /// Enter (it would end at the door: the normal Full-building rule). Repaired, the full Garrison is the Recruits' to
 /// enter again, with nothing to repair.

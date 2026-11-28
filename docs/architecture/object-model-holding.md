@@ -20,7 +20,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   will be held at a carrier that may itself be held). `Sim::take_off_map(id, place, entered)` and `Sim::put_on_map(id,
   pos, facing)` are the only ways off and back: the first ends every reference to the unit as a removal does, without
   a death's effects (no `Died`, no `Removed`), and clears the unit's own orders (a Build among them refunded,
-  `Sim::drop_orders`), move and attack (design change 0249), its HP, load and modes kept; call it before 5b, as a
+  `Sim::drop_orders`), move and attack, its HP, load and modes kept; call it before 5b, as a
   change of kind. `Sim::held()`, `held_unit(id)`, `network(player)`,
   `network_counts(player)` (the EjectMenu's tiles: unreserved units by kind), `reserved()` and `next_out(player,
   kind)` are what the interface reads. Hashed and saved **only while non-empty** (`#[serde(default,
@@ -28,9 +28,9 @@ Read this when you work on units off the map (the held store), sites, buildings 
   states without a held unit, the goldens among them, are as they were. Inside, a unit regenerates 1% of its MaxHP
   a second (`TunnelDef::regen_per_second`, placeholder, 0249; `crate::regeneration`, the rule of the expansions'
   regeneration too since slice M5-N8) and may leave `TRANSIT_DELAY_TICKS` (32, placeholder, 0245) after it walked in, a
-  unit produced inside at once (0246; `Held::may_exit`). (Slice M6-SN) A manned unit takes its turns at its owner's
+  unit produced inside at once (0246; `Held::may_exit`). A manned unit takes its turns at its owner's
   Null Chambers there, `Held::service` (*The Null Chamber* below), hashed (tag 2) and saved only while it has one.
-  (Slice M6-SB) A unit with a tank that isn't full has it refilled at its owner's Vaults there, its tanks being its
+  A unit with a tank that isn't full has it refilled at its owner's Vaults there, its tanks being its
   turn (*The Vault and the Sludge* below).
   **Measured** (`tests/agents_perf.rs`, ignored, release; slice
   M4-M): 4 Tunnels with 4 Agents each on two shared fields and 60 Guards cycling through Enter and Eject, a mean of
@@ -48,7 +48,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   (`gives_tunnel_space`) all ask it, so that a site does nothing but Cancel. A site counts for defeat, blocks and is
   seen as any structure; the worker inside, held, is not. (Slice M4-S1's Laser Turret site of an Agent's went with
   design change 0359: a turret's site is a Tunnel's expansion's, hidden, *The pop-up form*; it holds its fire until
-  complete, *Combat > Structures that attack*.) (M5-E) A Cults site is `Builder::Recruits`: nobody is held, and it
+  complete, *Combat > Structures that attack*.) A Cults site is `Builder::Recruits`: nobody is held, and it
   gains a frame for each Recruit building it from outside (*Economy > Cults construction*); its functions are held
   back while it is a site (`sim/transform.rs`, `hold_back`) and start as it completes (`Sim::start_functions`), so that a Hall
   claims and produces from then on (`Production::completed_at`); all but a rally point, which it may take meanwhile
@@ -136,14 +136,14 @@ Read this when you work on units off the map (the held store), sites, buildings 
     ms a tick, the evacuation's tick 0.129 and 0.131 ms; `recruits_perf` at work 0.076 ms, its Movement 0.032 ms)
     (load average 2.7 to 3.8).
   - **The pool** (`Sim::pool`, the Armory's StoredRecruits) is the units inside that no entry of the building's queue
-    reserves and that aren't on their way out (slice M5-F2); `Sim::held_in` is everyone inside. The client's Enter
+    reserves and that aren't on their way out; `Sim::held_in` is everyone inside. The client's Enter
     pointer is slice M5-J1's (*Client architecture*, *The Recruit's panel*). Design change 0319's other holders fit
     the def as it is: the Chop Shop, the Cathedral and the Airstrip have their `HoldsDef` since slice M5-G2 (in at B,
-    out at C, 10 Recruits), the Altar (slice M5-N1b), the Temple (slice M5-N3: in at B, out at C, 6 Recruits, its
+    out at C, 10 Recruits), the Altar, the Temple (slice M5-N3: in at B, out at C, 6 Recruits, its
     staff, *Production > Research*) and the Shrine (slice M5-N5: in at B, out at C one at a time, 8 Recruits, its
     participants, staffed as the Temple's are, `holding::staffed`; they charge its energy, *Combat > Energy*) have
-    theirs, and the Gunworks and the Machine Shop (ABAC, as the Shrine) hold no one until their research is designed
-    (design change 0328), so a right-click on one with Recruits is a Move.
+    theirs, and the Gunworks and the Machine Shop (ABAC, as the Shrine) hold no one until their research is designed,
+    so a right-click on one with Recruits is a Move.
   - **The Garrison** (slice M5-N2, plan decision T72 as design change 0335 amended it;
     `factions/cults/structures/garrison.md`): `HoldsDef { entrance: B, exit: ExitRule::AtOnce(B), capacity: 4,
     accepts: Recruit, Militant, Gunner, Disciple }`, SymmetryType AAAB: "**the door on side B** (one door, entrance and
@@ -170,7 +170,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
     (`economy/army/cults.rs` counts the held units). A unit comes out with no attack under way
     (`Sim::put_on_map`: T72, "leaving clears it"). Right-click: the four kinds' on an own Garrison in operation is
     an Enter by `RULES`'s one Enter row (an own building in operation that takes the kind in, before N8's Repair, so a
-    damaged Garrison is entered, design change 0325; (M5-S2b) but a full one, damaged, is the Recruits' to repair,
+    damaged Garrison is entered, design change 0325; but a full one, damaged, is the Recruits' to repair,
     as at every building that holds units, design change 0378: `Aimed::full`), so no row of its own.
 - **Expansions and a Tunnel's operation** (`sim/expansions.rs`, `tunnel/operation.rs`; slice M4-F;
   `factions/syndicate/tunnel_menus.md > ExpandMenu`, `factions/syndicate/tunnel_menus.md > AwaitingPlacement
@@ -183,13 +183,13 @@ Read this when you work on units off the map (the held store), sites, buildings 
   player's Tunnel in operation, no operation under way `Reject::OperationUnderWay`, the kind's Tier Requirement
   `Reject::TierRequirement`, its TechPrerequisite `Reject::Requires`, *Tech prerequisites* below, then
   the bank), which the ExpandMenu greys its entries by, then the placement by the truth (`Sim::expansion_truth`,
-  `Reject::Unplaceable`). Paid at the click, Tunnel Space used and the ConstructionHP rule from the start (0254);
+  `Reject::Unplaceable`). Paid at the click, Tunnel Space used and the ConstructionHP rule from the start;
   completion (`Sim::complete_expansion`) ends the operation, and so does a cancel, the site's X or the Tunnel's
   (`TunnelCommand::Cancel`, `Sim::cancel_operation`; 75% back, `Refund::Expansion`), or the site gone any other way
   (`forget_references`, no refund). **The ExpandMenu's one table** is `defs::EXPAND_MENU` (`ExpandEntry::Kind(kind)` or
   `ExpandEntry::Planned(name)`): the nine expansions of the Tech Tree table in its order and the Laser Turret tenth
   (its `Kind` since slice M4-S2: a Tunnel builds it as an expansion, *The pop-up form* below; the only builder of it
-  since design change 0359), each holding its slot (0291); the slice that brings one turns its entry into its `Kind`,
+  since design change 0359), each holding its slot; the slice that brings one turns its entry into its `Kind`,
   and tests check the list against the design's table and against `StructureDef::expansion`.
   `Sim::operation_progress(tunnel)` gives the operation and its `Progress` for the Tunnel's InfoPanel.
 - **The pop-up form** (`popup.rs`, `sim/popups.rs`; slices M4-S2 and M5-Y, plan decision T50;
@@ -227,7 +227,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   down. **A Tunnel's turret** is the ExpandMenu's tenth entry (`StructureDef::expansion`, its one way to be built:
   slice M4-S1's `site`, an Agent's Build, went with 0359), placed by `Method::Expansion` with the ground a surface
   structure needs as well (Buildable, flat and Drillable, 0358 point 3), from Tier 1 (0358 point 4), its site lowered
-  from its first frame: hidden, walked over, and taking the Tunnel's one operation (0267). Tests: `popup.rs`'s (the
+  from its first frame: hidden, walked over, and taking the Tunnel's one operation. Tests: `popup.rs`'s (the
   cycle), `tests/popup/` (`cycle`, `blocking`, `hidden`, `building`, `active`: 0358's and 0360's Verifications),
   `combat/area/tests.rs` (a blast against each armour). **Measured** (`tests/popup_perf.rs`, ignored, release; 12
   pop-ups in three areas on 256 × 256, their pairs rising and retracting 10 ticks apart every 64, under 200 walkers
@@ -254,7 +254,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   cancels or disables anything already started or finished"; `sim/tech/tests/losing.rs`, every faction's cases)
   (`core/tech_and_research.md > Tech Prerequisites > Losing a Prerequisite`). Today the Hideout's Guard and the Laser
   Turret (slice M4-S1; the ExpandMenu's alone since design change 0359) require the Optics Lab, and the Hideout's
-  Grenadier the Chemical Plant (slice M4-U); the Optics Lab and the Chemical Plant are placeholder expansions (2 × 2,
+  Grenadier the Chemical Plant; the Optics Lab and the Chemical Plant are placeholder expansions (2 × 2,
   150 Space Crystals, 400 frames, HP 400, 6 / 24) that only count. The GDO's Career Campus requires a Barracks, and
   the Barracks' Field Engineer the Career Campus (slice M5-N9, `tests/field_engineer/prerequisites.rs`); the Arsenal
   requires a Barracks, and the Barracks' Rocketman the Arsenal (slice M5-K, `tests/rocketman/prerequisites.rs`).
@@ -276,8 +276,8 @@ Read this when you work on units off the map (the held store), sites, buildings 
   share of its MaxHP the decay has left (`decayed`, computed from the whole ticks in 64 bits, so that a full Hideout
   dies in its 1600th tick of decay, the first being its Tunnel's last; a turret loses 3 HP a second of its 300). An
   owned one under its Tunnel regenerates instead (slice M5-N8, *Economy > Expansions' regeneration*).
-  **Reclaiming** is `Sim::reclaim(tunnel)`, which a site's completion calls (`Sim::complete_site`) and an upgrade's
-  (slice M4-G): every neutral expansion wholly inside the finished Tunnel's area, at or below its tier (the Tier
+  **Reclaiming** is `Sim::reclaim(tunnel)`, which a site's completion calls (`Sim::complete_site`) and an upgrade's:
+  every neutral expansion wholly inside the finished Tunnel's area, at or below its tier (the Tier
   Requirement, `ExpansionDef::tier`: 1 for the Hideout and the turret), becomes the Tunnel owner's, stops decaying and
   is hidden again, with no event: a turret is active again. **No turret keeps a Syndicate player in the game** (0360:
   "losing its last Tunnel defeats the Syndicate unless it owns some other structure"): it is neutral with the Tunnel's
@@ -300,7 +300,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   then fail on arrival. **The reserved area**: from the start, the Tunnel holds its target tier's area against every
   placement and upgrade (`Occupant::of`, the truth and its owner's knowledge; the other players judge by the tier they
   see, `Occupant::as_seen`, and records keep only the tier), while transit, exits, Tunnel Space and reclaiming read
-  the tier it has (0249). **The frames**: `Sim::step_upgrades` (*Tick pipeline*); completion is `Sim::set_tier` (the
+  the tier it has. **The frames**: `Sim::step_upgrades` (*Tick pipeline*); completion is `Sim::set_tier` (the
   HP rising with the MaxHP), then `Sim::reclaim`. Events `UpgradeStarted`, `UpgradeCompleted`, `UpgradeCancelled`.
   Tests: `tests/upgrades/` (`costs`, with the books over random orders; `blocked`, every edge; `during`; `completion`)
   and `sim/upgrades.rs`'s (0231's 500/600 to 700/800).
@@ -308,7 +308,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   exit, for the sim and the client's drawing (`object_render/tunnel.rs` reads `Tunnel::path_offset_su`): two spots on Side
   A's line, 30 su from its middle, the exit towards Side B and the entry towards Side D, wherever the sides face
   (`sides`). A unit stands on one with its box against the wall (`entry_stand`, `exit_stand`): (M6-SV, plan decision
-  T100) its box as it lies there, a vehicle's Silhouette turned with it (slice M5-V1), facing out of Side A as it is
+  T100) its box as it lies there, a vehicle's Silhouette turned with it, facing out of Side A as it is
   ejected (`sim/network/ejects.rs`'s `exit_half`, its fit checked on that box, `Sim::check_unit_fits_facing`) and
   facing the wall as it drives in (`orders::enter`, `EntryPath::reached` on `Shape::bound_half`); a square
   Silhouette's is its own, so infantry is as it was. `network::admits(tunnel,
@@ -341,8 +341,8 @@ Read this when you work on units off the map (the held store), sites, buildings 
   and id: the first so many whose turn isn't done, the slots of all the player's chambers together, each take a tick
   of it (`Service::chamber`, a `Progress` of the turn's ticks), the others waiting with what of theirs is done. So a
   unit in, or finished, in tick E takes ticks E to E+31 and may leave buffed at E+32, as the transit delay lets it; a
-  chamber finished in tick C serves in C. A turn done is kept while the unit stays inside, with no chamber left too
-  (design change 0463). **Side by side** (0424, Q0158): each service has a queue of its own, and a field of its own in
+  chamber finished in tick C serves in C. A turn done is kept while the unit stays inside, with no chamber left too.
+  **Side by side**: each service has a queue of its own, and a field of its own in
   `Service` hashed under a tag of its own (the chamber's 0; the Vault's turn, slice M6-SB, is the unit's tanks); the
   EjectMenu takes the unit inside longest, done or not. **The buff** (`Sim::leave_network`, both lanes: Side A's exit
   path and the air exit door): a unit whose turn is done, out whatever became of its owner's chambers meanwhile
@@ -353,7 +353,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   only**", though a scan takes only what its owner sees, so a buffed unit alone may engage up to its and its target's
   half extents sooner, `tests/null_chamber/buff.rs`'s reading) and the hits on it × 0.8 before armour
   (`services::damage_factor` in `combat::pre_armor_multiplier`). `buffs::step` drops it as any buff, in the 319th tick
-  after the exit's. Detection, the design's first effect, isn't built (0267). The step returns at once while no unit
+  after the exit's. Detection, the design's first effect, isn't built. The step returns at once while no unit
   waits or no player owns a chamber: `tests/agents_perf.rs` (no chamber) measured the same A/B against master (mean
   0.090 ms a tick with the network, 0.125 ms shelled; load 3). Tests: `tests/null_chamber/`, the golden
   `syndicate_null_chamber`.
@@ -382,7 +382,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   the first so many, the Vaults' slots together, each have every tank of theirs filled a tick's refill. The tanks are
   the turn, so it has no field in `Service` (Service sub-tag 1 stays free): over when the unit leaves, however full
   (0424: "half-filled if ejected early"); nothing drains a held unit's tanks; one slot fills both (Placeholder). It runs
-  beside the Null Chamber's queue (0424): a unit is served by both at once. **Hashed** only while there is something:
+  beside the Null Chamber's queue: a unit is served by both at once. **Hashed** only while there is something:
   `Sim::patches` under tag 4 of `Sim::state_hash`, `Object::tanks` under tag 24, each tank under a sub-tag only while it
   isn't full and off, `BuffKind::Sludge` as the number past the Null Chamber's; saved the same way, so no state from
   before moved. Invariant N1 (*Movement and collision > Invariants*). The client draws the trail (`patches_view.rs`),
@@ -442,7 +442,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   saved** as the store is: `Place::Carrier` is the
   Place's tag 3, `OrderKind::UnloadAll` the order's tag 25, so no state from before moved; invariant U1
   (*Movement and collision > Invariants*). The client: the Transport's panel (Q Move, R Burrow or Surface held for
-  slice M6-ST2, F Unload All, X Stop; `templates/syndicate/transport.rs`), the Vehicle Assembly's R live, and the
+  F Unload All, X Stop; `templates/syndicate/transport.rs`), the Vehicle Assembly's R live, and the
   passenger pips over the carrier's bars, to its owner (`HpBar::passengers`). Tests: `tests/transport/`, the unit
   tests in `carry/tests.rs` and `sim/holding/carriers/tests.rs` (a pocket of cliffs), the golden
   `syndicate_transport`. Perf, interleaved against master's binary (10 rounds, load 3 to 5): `tests/movement_perf.rs`'s

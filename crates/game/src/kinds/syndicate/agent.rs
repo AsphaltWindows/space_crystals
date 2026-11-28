@@ -1,6 +1,6 @@
-//! The Agent (`factions/syndicate/units/agent.md`): a HeavyInfantry's square with its label (slice M4-A); its
+//! The Agent (`factions/syndicate/units/agent.md`): a HeavyInfantry's square with its label; its
 //! pistol's shots are tracers. Its panel is its own (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`,
-//! slice M4-J1: `crate::command_ui::interface::templates::syndicate::agent`).
+//! `crate::command_ui::interface::templates::syndicate::agent`).
 
 use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::syndicate;

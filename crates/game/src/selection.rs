@@ -10,7 +10,7 @@
 //! - [`pick`]: what the local player can select and where it is drawn: click picking, the box's priority tiers;
 //! - [`rules`]: what clicks, boxes, portrait clicks, control group keys and Tab do, under the Constraints;
 //! - [`markers`]: the selection markers under selected objects and the box being dragged;
-//! - [`doors`]: the door arrows of the selected buildings (design change 0394);
+//! - [`doors`]: the door arrows of the selected buildings;
 //! - the systems (`systems.rs`): the input layer's clicks, boxes and actions become those rules, and removed
 //!   objects leave every selection and control group at once.
 //!

@@ -3,7 +3,7 @@
 //! (`factions/colonists/overview.md > ColonistResources > Beacon Capacity`, `factions/colonists/economy.md > Warp In >
 //! Beacon Capacity Retention`; plan decision T20): taken when a unit's production starts, not when it is queued, so
 //! that group production leaves it out (design change 0143, answering Q0041 points 1 and 2, slice M3-P; design change
-//! 0083), and kept by the units and the unit in production when the capacity falls (design change 0112). Also the
+//! 0083), and kept by the units and the unit in production when the capacity falls. Also the
 //! refined banks that `SetResources` sets (T21). The Starting Conditions table is unit-tested in
 //! `scenario/starting.rs`, the caps in `economy/army.rs`, the bar and the camera in the client; the waits at production
 //! start in `tests/production/capacity.rs`.

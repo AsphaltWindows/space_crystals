@@ -1,4 +1,4 @@
-//! (M6-GR) The Radar Station's clicks and pointers: its Scan awaits any point on the map, seen or not, where a click
+//! The Radar Station's clicks and pointers: its Scan awaits any point on the map, seen or not, where a click
 //! scans, under the Cast pointer; a point off the map is an invalid target, under the Inactive pointer. The station
 //! has no right-click.
 

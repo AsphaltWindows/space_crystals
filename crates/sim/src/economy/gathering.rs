@@ -28,13 +28,13 @@
 //!   its drop-off in tick `t` is paid at the end of `t + 1` and sets off in `t + 2`.
 //! - **Depletion** (`core/map.md > SpaceCrystalsPatch`: "When a patch is fully depleted, it disappears from the
 //!   map"): [`step`] returns the patches its loads emptied, and `Sim::step` takes them out through the removal
-//!   path, which opens their tiles (design change 0038) and leaves the workers that gathered them heading for where
+//!   path, which opens their tiles and leaves the workers that gathered them heading for where
 //!   they were (`Sim::keep_gatherers_on_spots`, design change 0134). A patch under a GDO plate stays
-//!   (`factions/gdo/economy.md > ExtractionPlate`); for workers it is gone already (design change 0137).
+//!   (`factions/gdo/economy.md > ExtractionPlate`); for workers it is gone already.
 //!
 //! **Trip times with DragMovement** (slice M3-G, plan decision T25; pinned by `tests/gathering/`): with the patch 2
-//! grid units from the Egress Node, edge to edge (design change 0107), one Drone alone delivers a load every
-//! **73 ticks** (4.56 s) with its numbers of design change 0205 (slice M3-K3): 31 of mining after the tick it
+//! grid units from the Egress Node, edge to edge, one Drone alone delivers a load every
+//! **73 ticks** (4.56 s) with its numbers of design change 0205: 31 of mining after the tick it
 //! begins, 2 of unloading and two legs of 20 ticks each. A leg is about 85 su and not the 128 of the 2 grid units:
 //! the Drone's own 36 su come off, and it begins its work when it comes within reach, 8 su short, while it brakes
 //! off the last of its speed. It never reaches its top speed on a leg (it peaks near 7 su a tick). That is 1.75
@@ -72,19 +72,19 @@ use crate::player::Player;
 ///
 /// It no longer keeps the patch it gathers (slice M3-H had it, for question Q0037 point 1's proposal: back to the
 /// patch after a Drop Off order). Design change 0127 dropped that, and the patch a Gather goes back to after a
-/// delivery, "the patch where it last successfully mined" (0132), is the one its order names. A save that has
+/// delivery, "the patch where it last successfully mined", is the one its order names. A save that has
 /// the field still loads: serde passes over it.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Worker {
     /// The Space Crystals it carries, at most its CarryCapacity. It keeps them through other orders and delivers
-    /// them at its next drop-off (design change 0129).
+    /// them at its next drop-off.
     pub load: u32,
     /// `factions/colonists/units/drone.md > Assigned Drop-off`: "the Egress Node or refinery it delivers its current
     /// and future loads to". `None` until its first Gather assigns one, and again when that one is gone, but for a
     /// worker on its way back to it, which takes the nearest other at once (design change 0170,
     /// `Sim::reassign_drop_offs`).
     pub drop_off: Option<ObjectId>,
-    /// What its load is of (slice M4-I): Space Crystals, or Supplies for a worker of a type that gathers them
+    /// What its load is of: Space Crystals, or Supplies for a worker of a type that gathers them
     /// (module docs). Space Crystals while it carries nothing. Optional in files and left out of them while Space
     /// Crystals, so that states saved before it existed load, and hashed only while Supplies.
     #[serde(default, skip_serializing_if = "is_crystals")]
@@ -114,7 +114,7 @@ impl StateHash for Worker {
         } = self;
         load.hash(h);
         drop_off.hash(h);
-        // (M4-I) Only while it carries Supplies, under a tag of its own: the states of games in which no worker
+        // Only while it carries Supplies, under a tag of its own: the states of games in which no worker
         // carries any hash as they did before the field existed, so the goldens stand.
         match resource {
             Resource::Crystals => {}
@@ -182,7 +182,7 @@ pub(super) fn step(
     let mut mined: Vec<(ObjectId, ObjectId, u32)> = Vec::new();
     let mut picked: Vec<(ObjectId, ObjectId, u32)> = Vec::new();
     // The timed work of the workers of a type that gathers Supplies too, as (worker, patch or station, frames done):
-    // how long it lasts depends on where it is done, a station's being a pick-up of Supplies (slice M4-I), which the
+    // how long it lasts depends on where it is done, a station's being a pick-up of Supplies, which the
     // pass over the workers can't look up. It is told after the pass, from their targets alone, so that no tick looks
     // for the stations among all the objects.
     let mut either: Vec<(ObjectId, ObjectId, u32)> = Vec::new();

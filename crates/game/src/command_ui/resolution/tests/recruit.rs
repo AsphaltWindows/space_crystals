@@ -1,4 +1,4 @@
-//! The Recruit's clicks and pointers (slice M5-J1): `factions/cults/units/recruit.md > Right-Click Resolution`, the
+//! The Recruit's clicks and pointers: `factions/cults/units/recruit.md > Right-Click Resolution`, the
 //! sim's one rule, previewed by the pointer (design change 0322's Assist pointer, 0347 point 4's site that no one
 //! enters), and S Assist Construction's target.
 
@@ -80,7 +80,7 @@ fn a_recruit_assists_a_site_enters_an_armory_and_gathers() {
 
 /// `> Recruit ObjectInterfaceState > DefaultState commands`: "**S: Assist Construction** — targeted command
 /// (StateOnlyTransition). Left-click an in-progress own building to join construction": a click on an own site gives
-/// the recipients an Assist, under the Assist pointer; anything else is an invalid target (design change 0065), and
+/// the recipients an Assist, under the Assist pointer; anything else is an invalid target, and
 /// the pointer is Inactive there. No right-click here is a Repair: nothing is damaged (the Repair's are
 /// `super::repair`'s, slice M5-N8).
 #[test]

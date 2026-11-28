@@ -4,14 +4,14 @@
 //! and Eject All`: "The four **kinds** are: **Plain** (unaugmented), **Constitution** (Enhanced Constitution only),
 //! **Metabolism** (Improved Metabolism only) and **Both**"), and what they do.
 //!
-//! - **The state** (slice M5-F2): which Augmentations a unit has ([`Augmentation`]), and its kind
+//! - **The state**: which Augmentations a unit has ([`Augmentation`]), and its kind
 //!   ([`Augmentation::kind`]). A unit keeps it inside a building and through a change to another augmentable kind,
 //!   such as its training into infantry (`factions/cults/augmentation.md > Persistence`: "a trained unit inherits its
 //!   Recruit's AugmentationState unchanged"), and loses it through a change to any other ("if augmented Recruits are
 //!   consumed to produce a vehicle, their Augmentations are lost"; `Sim::change_kind`).
-//! - **The amounts** (slice M5-N1a, design change 0336): from its owner's current research levels, read whenever a
+//! - **The amounts**: from its owner's current research levels, read whenever a
 //!   stat is ([`Research`], [`Levels`]; `levels.rs`). No research yet: every amount is the table's "No research"
-//!   column until the Temple (slice M5-N3).
+//!   column until the Temple.
 //! - **The effects** (slice M5-N1a, plan decision T73; `stats.rs`): a unit's MaxHP, speed and weapon are read through
 //!   accessors that apply its net increments ([`Increments`]): `Object::max_hp_with`, `Object::movement`,
 //!   `Object::max_speed` and `combat::weapon`. Its HP follows its MaxHP when its Augmentations change ([`follow_max`]):
@@ -67,7 +67,7 @@ impl Augmentation {
         *self == Augmentation::NONE
     }
 
-    /// The kind of unit it makes (design change 0337).
+    /// The kind of unit it makes.
     pub fn kind(self) -> RecruitKind {
         match (self.constitution, self.metabolism) {
             (false, false) => RecruitKind::Plain,

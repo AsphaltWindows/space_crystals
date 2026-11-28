@@ -1,4 +1,4 @@
-//! Timings of `Sim::placement_check` and `Sim::build_area` (slice M2-C), which the placement ghost will call every
+//! Timings of `Sim::placement_check` and `Sim::build_area`, which the placement ghost will call every
 //! frame and the command gate on every `Place` command: on a 256 × 256 map with 500 units, 168 crystal patches and
 //! 101 buildings of player 1's. Ignored by default:
 //!

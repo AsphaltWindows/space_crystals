@@ -22,7 +22,7 @@
 //! - **Who** (the gate, `sim/gate/orders.rs`): every one of the player's units with another form ([`converts_to`]),
 //!   whatever it is doing, a conversion waiting or under way included: a press is a flip of the target, never refused.
 //!   The client sends it to the ActiveGroup alone (`> Convert Command`: "It goes only to the ActiveGroup"), whose
-//!   units all have one type, and switches their group at the press (design change 0198).
+//!   units all have one type, and switches their group at the press.
 //! - **Working toward the type** (the Modes step, [`step`]; `> A toggle sets a target form`: "Then each unit works
 //!   toward its target"):
 //!   - **waiting** (design change 0153, `> Eligibility`: "It cannot interrupt the Firing or Cooldown phases [...].

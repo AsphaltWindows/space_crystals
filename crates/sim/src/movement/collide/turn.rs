@@ -1,4 +1,4 @@
-//! (M5-V1) The turn of a Silhouette that turns with its facing, and the halving of a blocked step — plan decision T78;
+//! The turn of a Silhouette that turns with its facing, and the halving of a blocked step — plan decision T78;
 //! `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: "Overlap caused by the rotation itself (a
 //! corner sweeping into a wall) follows the same principle: the blocked part is discarded and the unit never ends up
 //! overlapping. The exact geometric method is a technical choice."
@@ -12,7 +12,7 @@
 //!   rounding leaves that point inside the other, the move up to it is halved the same way ([`World::free_part`]).
 //! - A unit whose Silhouette is square turns freely: its box is the same at every facing.
 //!
-//! A turn that is cut is a blocked move (design change 0035): the unit's speed is zeroed, its stuck clock runs, and
+//! A turn that is cut is a blocked move: the unit's speed is zeroed, its stuck clock runs, and
 //! the unit that stopped it is its blocker, asked to yield. It doesn't stand and wait: it takes its step in the shape
 //! it has (`super::super::follow::creep_on`), for "blocked units don't freeze; they creep and turn out of the
 //! contact". The turn is tried before the move, not with it: the halving of one whole step would test only where it
@@ -99,7 +99,7 @@ impl World<'_> {
         whole
     }
 
-    /// (M5-V2) The turn of a unit that can't turn in place, cut ([`World::turn`]), made all the same with its blocked
+    /// The turn of a unit that can't turn in place, cut ([`World::turn`]), made all the same with its blocked
     /// part dropped (design change 0035, `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: "Overlap
     /// caused by the rotation itself (a corner sweeping into a wall) follows the same principle: the blocked part is
     /// discarded"): the unit at `pos` lies at `facing`, backed off along the unit vector `back`, the way it came, by the

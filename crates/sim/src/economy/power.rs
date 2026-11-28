@@ -55,7 +55,7 @@ impl PowerSummary {
         self.consumed > self.generated
     }
 
-    /// The speed at which a structure of `kind` works for this player, in [`RATIO_ONE`]s (design change 0089):
+    /// The speed at which a structure of `kind` works for this player, in [`RATIO_ONE`]s:
     /// a consumer, a structure of negative Power (the Extraction Facility's plate construction, the Barracks'
     /// production), at the [`PowerSummary::ratio`]; any other at full speed, "power producers are never slowed"
     /// (the Deployment Center builds at full speed at negative power). The plates' mining follows its own rule

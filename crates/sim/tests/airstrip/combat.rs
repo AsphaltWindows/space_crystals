@@ -114,7 +114,7 @@ fn under_a_sparrow(kind: ObjectKind, faction: Faction) -> (usize, Option<OrderKi
 }
 
 /// Who can hit it (the plan's acceptance): "Militants, Guards and the Laser Turret hit it. Peacekeepers, Legionnaires
-/// and Agents can't (their TargetDomain is Ground)", and (slice M5-N6) the Seeker ("it hits a Sparrow (Universal)":
+/// and Agents can't (their TargetDomain is Ground)", and the Seeker ("it hits a Sparrow (Universal)":
 /// `factions/cults/units/seeker.md`, "TargetDomain: **Universal** (ground and air)"), its turret on it. Each under a
 /// Sparrow circling it on Hold for 20 s: the first four, whose attacks are Universal, land hits on it, and their
 /// right-click on it is an Attack; the others, Ground only, land none, and their right-click on it follows it

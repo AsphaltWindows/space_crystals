@@ -50,17 +50,17 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
         // equals the number of Recruits consumed to produce it" (`factions/cults/structures/recruitment_hall.md > Unit
         // Control Tracking`; plan decision T55).
         unit_control_cost: Some(1),
-        // (M5-N1a) `factions/cults/units/disciple.md > AttackAttributes`: "for Augmentation it is **armed**".
+        // `factions/cults/units/disciple.md > AttackAttributes`: "for Augmentation it is **armed**".
         augmentable: Some(Augmentable { unarmed: false }),
         spells: &[
-            // (M5-N4b) `> Spells > Shroud`; Shroud numbers - cloud radius 3 grid units around the Disciple; drains 5
+            // `> Spells > Shroud`; Shroud numbers - cloud radius 3 grid units around the Disciple; drains 5
             // energy per second; [...] needs at least 10 energy to start
             SpellDef::Shroud(ShroudDef {
                 radius: 3.0,
                 drain: 5.0,
                 needs: 10.0,
             }),
-            // (M6-CM) `> Spells > Mirage`: "the Disciple creates **4 illusions** of itself"; "illusions take **double
+            // `> Spells > Mirage`: "the Disciple creates **4 illusions** of itself"; "illusions take **double
             // damage from all sources**"; Mirage numbers - **50 energy**; illusions appear **1 grid unit** from the
             // Disciple's centre (centre to centre) (designer placeholders, 2026-11-27)
             SpellDef::Mirage(MirageDef {
@@ -88,10 +88,10 @@ mod tests {
     use super::*;
 
     /// The Cults' infantry body (LightInfantry, 24×24, MaxHP 40, no armour, MaxSpeed 4, RuggedTerrainDefenseBonus 50%),
-    /// with SightRange 6, not Groupable (Q0112), and no weapon nor turret; Unit Control 1, the one Recruit it is
-    /// trained from; (M5-N4a) its energy pool: "MaxEnergy 200; starts at 50; regenerates 0.5 per second"; (M5-N4b) its
+    /// with SightRange 6, not Groupable, and no weapon nor turret; Unit Control 1, the one Recruit it is
+    /// trained from; its energy pool: "MaxEnergy 200; starts at 50; regenerates 0.5 per second"; its
     /// Shroud: "cloud radius **3 grid units** around the Disciple; drains **5 energy per second**; [...] needs at least
-    /// **10 energy** to start"; (M6-CM) its Mirage: "**50 energy**", "**4 illusions**", "**1 grid unit** from the
+    /// **10 energy** to start"; its Mirage: "**50 energy**", "**4 illusions**", "**1 grid unit** from the
     /// Disciple's centre", "**double damage**".
     #[test]
     fn the_disciple_follows_the_design() {

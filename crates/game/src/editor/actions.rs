@@ -208,7 +208,7 @@ pub struct Editor<'w> {
     pub size: Res<'w, SurfaceSize>,
     pub insets: Res<'w, ViewportInsets>,
     pub map_view: ResMut<'w, MapView>,
-    /// (M5-X2) The editor's zoom and its markers' grab radius (`crate::tuning`): the built-in ones, the editor running
+    /// The editor's zoom and its markers' grab radius (`crate::tuning`): the built-in ones, the editor running
     /// without a data directory.
     pub tuning: Res<'w, ClientTuning>,
     pub exit: MessageWriter<'w, AppExit>,

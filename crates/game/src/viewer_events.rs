@@ -1,4 +1,4 @@
-//! What each player may perceive of the sim's events (slice M4-V): the one filter between the sim's events and every
+//! What each player may perceive of the sim's events: the one filter between the sim's events and every
 //! view of them.
 //!
 //! The sim tells every event to everyone (`sim_driver::SimEventMessage`). `filter_events` alone reads that stream, in
@@ -24,12 +24,12 @@
 //!   (`core/vision.md > Attacks from outside vision`, design change 0293: "No exceptions"); a blast shows where its
 //!   centre is Visible, and what it hits underground shows nothing (plan decision T52: "nothing is drawn for a hidden
 //!   victim"); a death shows to its object's owner, and to the others where it is Visible, never to one it was hidden
-//!   from as it died (`SimEvent::Died::hiding`). (M5-V4) A crush is a death (`SimEvent::Crushed`), and reaches them
+//!   from as it died (`SimEvent::Died::hiding`). A crush is a death (`SimEvent::Crushed`), and reaches them
 //!   alike.
 //! - **A removal** ([`Audience::Removal`]): to whoever was shown the object where it went, but never to a player who
 //!   remembers it out of sight, whose record of it stays as last seen (`core/vision.md > Explored`).
 //! - **Everyone** ([`Audience::Everyone`]): a defeat, and the end of the game (`core/game_rules.md > End of Game`:
-//!   "Every player sees Victory or Defeat"); (M5-N4b) and a Shroud's release, which happens to a cloud every player
+//!   "Every player sees Victory or Defeat"); and a Shroud's release, which happens to a cloud every player
 //!   sees over their Visible tiles, and which the drawing keeps to them (`factions/cults/units/disciple.md > Spells >
 //!   Shroud`: "the cloud is shown to **every player**, over the tiles that are Visible to them").
 //!
@@ -42,7 +42,7 @@
 //! fully lowered (`factions/syndicate/structures/laser_turret.md > Pop-up rules`: "**Hidden only while fully
 //! lowered**"), holds for all three at once.
 //!
-//! Q0090's points, answered as built (design change 0357):
+//! Q0090's points, answered as built:
 //! - A shot's glow and a projectile's body are in the colour of their shooter's owner, whom the viewer may not see
 //!   (`combat_effects`; `core/vision.md > Attacks from outside vision`: "a shot is always drawn in the **shooter's
 //!   player colour**, even when the viewer doesn't see the shooter").
@@ -174,7 +174,7 @@ impl Audience {
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Sighting {
     /// The one player who perceives it whole wherever it is: the owner of the object it happens to. Nobody for a shot,
-    /// a projectile or a blast, which their shooter's owner too sees only where the others do (design change 0293).
+    /// a projectile or a blast, which their shooter's owner too sees only where the others do.
     pub whole_to: Option<PlayerId>,
     /// Whom it is hidden from: its object's (`sc_sim::vision::Hiding`).
     pub hiding: Hiding,
@@ -321,7 +321,7 @@ fn take_objects(sim: &Sim, known: &mut Vec<(ObjectId, Sighting)>) {
 /// as it last saw them.
 struct Arrival<'a> {
     sim: &'a Sim,
-    /// The frame's deaths: each dead object where it died, as hidden as it was (`SimEvent::Died::hiding`), (M5-V4) the
+    /// The frame's deaths: each dead object where it died, as hidden as it was (`SimEvent::Died::hiding`), the
     /// crushed too (`SimEvent::Crushed`).
     deaths: Vec<(ObjectId, Sighting)>,
     known: &'a [(ObjectId, Sighting)],
@@ -394,13 +394,13 @@ impl<'a> Arrival<'a> {
             | SimEvent::EnterFailed { unit, .. }
             | SimEvent::TargetTooClose { unit, .. }
             | SimEvent::LocationTooClose { unit, .. } => self.owner(unit),
-            // A TailDisjointed shot that hit nothing is a shot as well (slice M5-O3).
+            // A TailDisjointed shot that hit nothing is a shot as well.
             SimEvent::Attacked { from, to, .. }
             | SimEvent::Missed { from, to, .. }
             | SimEvent::ProjectileLaunched { from, to, .. } => Audience::Seen(Sighting::path(from, to)),
             // A blast's damage too: what it hit underground shows nothing (plan decision T52).
             SimEvent::Hit { target, .. } => self.object(target),
-            // (M5-V4) A crush is a death.
+            // A crush is a death.
             SimEvent::Died { owner, pos, hiding, .. } | SimEvent::Crushed { owner, pos, hiding, .. } => {
                 Audience::Seen(Sighting::object_at(owner, hiding, pos))
             }
@@ -425,14 +425,14 @@ impl<'a> Arrival<'a> {
             // before it (`core/game_rules.md > On Defeat`: "**Everyone learns of it**", design change 0357), in the
             // defeat notice (`hud::notices`).
             SimEvent::PlayerDefeated { .. } | SimEvent::GameOver { .. } => Audience::Everyone,
-            // (M5-X1b) The game's rules are everyone's (`DebugCommand::SetRules`).
+            // The game's rules are everyone's (`DebugCommand::SetRules`).
             SimEvent::RulesChanged => Audience::Everyone,
             SimEvent::ResourcesDelivered { worker, .. }
             | SimEvent::BuildFailed { worker, .. }
             | SimEvent::BuildRefunded { worker, .. } => self.owner(worker),
             SimEvent::TransformCancelled { id, .. } => self.owner(id),
             SimEvent::DeployFailed { drone, .. } => self.owner(drone),
-            // The unit walks into the Tunnel, or the building that holds it (slice M5-F1), and is off the map from then
+            // The unit walks into the Tunnel, or the building that holds it, and is off the map from then
             // on.
             SimEvent::EnteredNetwork { tunnel: into, .. } | SimEvent::EnteredBuilding { building: into, .. } => {
                 self.object(into)
@@ -453,27 +453,27 @@ impl<'a> Arrival<'a> {
             | SimEvent::UpgradeCompleted { tunnel, .. }
             | SimEvent::UpgradeCancelled { tunnel, .. } => self.owner(tunnel),
             SimEvent::Blast { at, .. } => Audience::Seen(Sighting::at(at)),
-            // (M5-N4b) A Disciple's channel starting or ending happens to the Disciple. A release happens to the cloud,
+            // A Disciple's channel starting or ending happens to the Disciple. A release happens to the cloud,
             // which every player sees over their Visible tiles (`factions/cults/units/disciple.md > Spells > Shroud`:
             // "the cloud is shown to **every player**, over the tiles that are Visible to them, so its edge can be seen
             // even when the Disciple can't"): to every player, whose drawing keeps it to those tiles, as the cloud's
             // (`crate::shroud_view`).
             SimEvent::ShroudStarted { disciple, .. } | SimEvent::ShroudEnded { disciple } => self.object(disciple),
             SimEvent::ShroudReleased { .. } => Audience::Everyone,
-            // (M5-N5) A Shrine's cast shows where it was cast, as a blast: to its owner, who sees the point
+            // A Shrine's cast shows where it was cast, as a blast: to its owner, who sees the point
             // (`Sim::can_cast`), and to anyone else who does.
             SimEvent::Cast { at, .. } => Audience::Seen(Sighting::at(at)),
-            // (M6-GD) A launch and a fall happen to the drone, whoever is shown it (a fallen one where it fell, as its
+            // A launch and a fall happen to the drone, whoever is shown it (a fallen one where it fell, as its
             // death); a drone bought, to its operator's owner, as a unit queued is its producer's.
             SimEvent::DroneLaunched { drone, .. } | SimEvent::DroneFell { drone, .. } => self.object(drone),
             SimEvent::StockBought { unit } => self.owner(unit),
-            // (M6-GA) An order the unit's deploy dropped: its owner's feedback, as an order the gate refused.
+            // An order the unit's deploy dropped: its owner's feedback, as an order the gate refused.
             SimEvent::OrderDropped { unit, .. } => self.owner(unit),
-            // (M6-CM) A Mirage names its illusions, which only their owner may tell from Disciples
+            // A Mirage names its illusions, which only their owner may tell from Disciples
             // (`factions/cults/units/disciple.md > Spells > Mirage`: "enemies can't tell them apart"): to the caster's
             // owner alone. Everyone else sees Disciples come, by their `SimEvent::Spawned`.
             SimEvent::Mirage { disciple, .. } => self.owner(disciple),
-            // (M6-ST1) A unit boards its carrier before whoever is shown the carrier, as it goes into a building, and
+            // A unit boards its carrier before whoever is shown the carrier, as it goes into a building, and
             // comes out of it onto the map, as out of one (`sc_sim::carry`).
             SimEvent::Boarded { carrier, .. } => self.object(carrier),
             SimEvent::Unloaded { unit, .. } => self.object(unit),

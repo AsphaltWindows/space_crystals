@@ -25,7 +25,7 @@ or `Visible` for each player, and each player remembers the structures and resou
   source of the player sees any more in 5f of tick `t` lingers, genuinely Visible, at the end of ticks `t` to
   `t + FOG_DELAY_TICKS − 1` (8, a placeholder); 5f of `t + FOG_DELAY_TICKS` turns it Explored unless a source sees
   it again first. It is the one fix for a target blinking out at the edge of sight: Attack and Follow have no grace
-  period of their own, and end once the delay is over (0200). Per player, `Linger` keeps a bit and an end tick
+  period of their own, and end once the delay is over. Per player, `Linger` keeps a bit and an end tick
   per tile and a FIFO of `(end, tile)` in the order the delays end (a tile back in sight leaves a stale entry that
   the pop skips), so 5f costs the tiles that leave sight or come back, as before, plus the entries due, never a pass
   over the map. A delay that ends changes the revision, and the memory takes it as the tile leaving sight. It
@@ -44,7 +44,7 @@ or `Visible` for each player, and each player remembers the structures and resou
   ElevationModifier (plan D39), stamped in 5f of its cast's tick and withdrawn in 5f of the tick its 128 end, so that
   they are Visible at the end of the cast's tick and of the 127 after it, then linger the fog delay as any sight does.
   It shows hidden objects no more than other sight does (D39: an enemy's underground expansion stays hidden). Smoke
-  over a scan is slice M6-SC's (design change 0433): the reveal is stamped in `Vision::step_scans`.
+  over a scan is slice M6-SC's: the reveal is stamped in `Vision::step_scans`.
   `PlayerVision::scans` holds those pending and those active, saved (`SavedVision::scans`, checked as a save loads:
   on the map, a radius finite and above 0, ending after the save's tick and in order) and hashed (tag 1) only while
   there are some; `Vision::check` (V1) holds the stamps to them.
@@ -76,7 +76,7 @@ or `Visible` for each player, and each player remembers the structures and resou
   state flips; after the walk a noted tile under no footprint and no record costs two bit tests, and on the others
   objects enter or leave the sight and the records seen gone are dropped; `remember` reads only the objects in each
   player's sight. Measured (`tests/vision_perf.rs`, ignored, release): 500 moving units and 168 crystal patches on
-  256 × 256, `update` and `remember` 0.17 ms per tick on average, 0.2 ms at the 99th percentile; (M6-GR) the same
+  256 × 256, `update` and `remember` 0.17 ms per tick on average, 0.2 ms at the 99th percentile; the same
   with four scans active all along (`perf_vision_500_units_and_four_scans_on_256`) as fast, within noise of it.
 - **State**: the Explored bits, the records, the tiles that linger with their ends and the reveals are history, so
   they are hashed and serialized (each player's rows of `#` and `.`, its `last_known` records, and its `lingering`
@@ -106,7 +106,7 @@ or `Visible` for each player, and each player remembers the structures and resou
   remembers its own objects, whether or not it sees them). **Damage never asks**
   (`systems/combat.md > AoEDamage`, design change 0262, keeping 0218: underground objects "take their share of any blast
   over them, even unseen"): a hit on the tick's list lands whoever sees its target (`combat/damage.rs`). Hidden units
-  come with the Tunnel network (design change 0219). **A pop-up turret is hidden while fully lowered** (slice M4-S2,
+  come with the Tunnel network. **A pop-up turret is hidden while fully lowered** (slice M4-S2,
   design change 0296 point 1; `popup::is_lowered`), by its state, which its kind doesn't tell: seen and remembered
   like any structure while it rises, stands or retracts, and its record dropped once its tile is seen with it down.
   A neutral one is lowered for good and hidden from nobody (design change 0360: "visible to everyone"), as a neutral
@@ -115,5 +115,5 @@ or `Visible` for each player, and each player remembers the structures and resou
   (`SimEvent::Died::hiding`, slice M4-V), and the client's filter of events takes it for a removal (*Client
   architecture > Viewer events*).
 - **Paths** are planned from what each player knows (design changes 0040 and 0042; *Navigation > Path knowledge*):
-  the records' footprints are the other players' structures and the resources it knows of, the map's from the start
-  (0159); its own come from the live objects, as they are never recorded.
+  the records' footprints are the other players' structures and the resources it knows of, the map's from the start;
+  its own come from the live objects, as they are never recorded.

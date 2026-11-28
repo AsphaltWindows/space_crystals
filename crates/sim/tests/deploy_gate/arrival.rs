@@ -1,6 +1,6 @@
 //! The arrival, which judges the site on the truth: a Deploy into never explored ground, a ground unit or a
-//! patch on the site (design change 0118), a Drone walled off from its site or stopped while overlapping it
-//! (0117).
+//! patch on the site, a Drone walled off from its site or stopped while overlapping it
+//! .
 
 use super::*;
 

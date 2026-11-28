@@ -56,8 +56,8 @@ fn object(sim: &Sim, id: u32) -> &Object {
 }
 
 /// `factions/colonists/units/weapon_conversion.md`: a Sabre Legionnaire that becomes a Rifle Legionnaire is the same
-/// unit, where it was, with its HP, its orders and its move (design change 0150); its weapon is the Rifle's, ready
-/// (design change 0152), aimed at what its order engages. So it carries on with the order and fires its rifle.
+/// unit, where it was, with its HP, its orders and its move; its weapon is the Rifle's, ready,
+/// aimed at what its order engages. So it carries on with the order and fires its rifle.
 #[test]
 fn a_legionnaire_changes_its_weapon_and_carries_on_with_its_order() {
     let mut sim = sim(&[
@@ -134,7 +134,7 @@ fn a_legionnaire_changes_its_weapon_and_carries_on_with_its_order() {
     assert_eq!(shots.first(), Some(&(sabre, pk, 9.0)), "the Rifle Legionnaire fired");
 }
 
-/// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types` (design change 0173): "They share everything
+/// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: "They share everything
 /// except what the shield changes", the weapon included, so a Peacekeeper that becomes a Peacekeeper (Shielded) and
 /// back keeps its attack as it was, the reload under way with it, unlike a Legionnaire's new weapon; and it keeps its
 /// shield where it was, and its speed factor, which `riot_shield::settle` sets after a toggle.
@@ -438,7 +438,7 @@ fn a_changed_object_has_the_capabilities_of_a_new_one() {
     }
 }
 
-/// (M5-N1a) Plan decision T73 (`factions/cults/augmentation.md > Persistence`): a unit keeps its Augmentations through
+/// Plan decision T73 (`factions/cults/augmentation.md > Persistence`): a unit keeps its Augmentations through
 /// a change to a kind that can have them, its HP within that kind's MaxHP with them (a Recruit with Enhanced
 /// Constitution at 55 of its 60 is a Militant at 55 of 60, not held to the Militant's own 40), and loses them through a
 /// change to any other ("if augmented Recruits are consumed to produce a vehicle, their Augmentations are lost"): as

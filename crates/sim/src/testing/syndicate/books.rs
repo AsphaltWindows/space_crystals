@@ -1,4 +1,4 @@
-//! A Syndicate player's Supplies books (slice M4-L): [`SupplyBooks`], the Supplies' counterpart of
+//! A Syndicate player's Supplies books: [`SupplyBooks`], the Supplies' counterpart of
 //! [`Books`](crate::testing::build_order::Books).
 
 use std::collections::BTreeSet;

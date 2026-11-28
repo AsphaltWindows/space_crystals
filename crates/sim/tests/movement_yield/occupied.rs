@@ -1,4 +1,4 @@
-//! Occupied targets (design changes 0023, 0026 and 0169): a wall of units on Hold doesn't budge; a unit
+//! Occupied targets: a wall of units on Hold doesn't budge; a unit
 //! stopped within 3 grid units of its destination, or of the structure it moves to, behind units that won't
 //! move has arrived; one further away gives up.
 
@@ -74,7 +74,7 @@ fn a_unit_stopped_within_two_grid_units_behind_units_that_wont_move_has_arrived(
 
 /// After whatever `builder` holds: eight idle Peacekeepers of player 2 shoulder to shoulder across [`PASSAGE`] at x
 /// 500, the wall, and a Peacekeeper of player 1 west of it at (100, 160), the walker, all spawned in tick 1. The wall
-/// has no order and no goal, auto-targeting is off, and an enemy never steps aside (design change 0023): it stops
+/// has no order and no goal, auto-targeting is off, and an enemy never steps aside: it stops
 /// the walker at x 476 for good. The ids of the wall and of the walker.
 fn idle_enemy_wall(builder: ScenarioBuilder) -> (TestSim, Vec<ObjectId>, ObjectId) {
     let mut t = builder.start();
@@ -117,7 +117,7 @@ fn a_unit_blocked_two_and_a_half_grid_units_short_by_idle_units_has_arrived() {
 }
 
 /// Design change 0169 for `systems/controls/command_behaviors.md > MovingToObject`, whose "Blocked near the target" is
-/// the same rule with the same radius, measured edge to edge (design change 0033): the wall of [`idle_enemy_wall`], and
+/// the same rule with the same radius, measured edge to edge: the wall of [`idle_enemy_wall`], and
 /// player 1's Generator beyond it on tiles (10, 1) to (11, 2), its west edge at x 640. A Move to the Generator stops at
 /// the wall, the walker's edge 152 su (2.4 grid units) from the Generator's, and is complete there, without a re-route
 /// attempt or a failure.

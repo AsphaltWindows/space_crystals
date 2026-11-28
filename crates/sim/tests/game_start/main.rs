@@ -1,17 +1,17 @@
-//! The start of a game (slice M2-F1): each player gets their faction's Starting Conditions (`factions/gdo/economy.md >
+//! The start of a game: each player gets their faction's Starting Conditions (`factions/gdo/economy.md >
 //! Starting Conditions`), the banks and the objects of their faction's Starting Layout at their slot, exactly where
-//! the map puts them (design change 0008). The rules of the layouts (`core/map_editor.md > Starting Layouts`): each
-//! one valid on its own with its faction's placement rules minus sight (0097); on a Skirmish Default map exactly the
-//! Starting Conditions, complete at every start (0009, 0012), for every faction (plan decision T63: the Cults' too
+//! the map puts them. The rules of the layouts (`core/map_editor.md > Starting Layouts`): each
+//! one valid on its own with its faction's placement rules minus sight; on a Skirmish Default map exactly the
+//! Starting Conditions, complete at every start, for every faction (plan decision T63: the Cults' too
 //! since slice M5-B); derived "outdated" flags. And `dev_skirmish`'s GDO bases (0095; plan risk R13). The Starting
 //! Conditions table is unit-tested in `scenario/starting.rs`, a Cults player's start in `cults_start.rs`, the camera's
 //! start in the client.
 //!
 //! One test binary:
-//! - `start`: each player's Starting Conditions at the start of a game (0008), and `dev_skirmish`'s GDO bases;
-//! - `layout_rules`: each layout valid on its own by its faction's placement rules minus sight (0097), a
+//! - `start`: each player's Starting Conditions at the start of a game, and `dev_skirmish`'s GDO bases;
+//! - `layout_rules`: each layout valid on its own by its faction's placement rules minus sight, a
 //!   structure over a unit reported once, plates onto patches, and the layouts of a game's players kept apart;
-//! - `skirmish_default`: a Skirmish Default map's layouts, exactly the Starting Conditions (0009, 0012), and the
+//! - `skirmish_default`: a Skirmish Default map's layouts, exactly the Starting Conditions, and the
 //!   "outdated" flags.
 
 mod layout_rules;

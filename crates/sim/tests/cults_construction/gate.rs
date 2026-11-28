@@ -1,5 +1,5 @@
 //! The gate's checks of a group's Build and of an Assist (`sim/gate/orders.rs`), the ghosts, and a Recruitment Hall
-//! flush against the map's edge, which slice M5-J1's rule refused (slice M5-S4, design change 0387).
+//! flush against the map's edge, which slice M5-J1's rule refused.
 
 use super::*;
 

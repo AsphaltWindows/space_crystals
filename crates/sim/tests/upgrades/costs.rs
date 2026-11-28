@@ -159,7 +159,7 @@ struct Coverage {
     idle: u32,
 }
 
-/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs` (design change 0232): "The Supplies paid for what the
+/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "The Supplies paid for what the
 /// player still has always equal the formula's total, so the order of starting and cancelling can't gain or lose
 /// Supplies". For each seed of a fixed list, 50 commands from player 1, each an Upgrade or an X on one of [`four`]'s
 /// Tunnels drawn at random, a random wait of up to 6 seconds after each: some the gate refuses (the price, an

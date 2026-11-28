@@ -50,7 +50,7 @@ pub struct CliOptions {
     pub fast: bool,
     /// Debug commands are on unless `--no-debug`.
     pub debug: bool,
-    /// (Slice M5-S7) `--unexplored`: the map starts unexplored, not Explored for every player (design change 0416,
+    /// `--unexplored`: the map starts unexplored, not Explored for every player (design change 0416,
     /// `SimConfig::start_explored`).
     pub unexplored: bool,
     pub screenshots: Vec<ScreenshotRequest>,
@@ -61,7 +61,7 @@ pub struct CliOptions {
     pub show_paths: bool,
     /// The fog of war is on unless `--no-fog`.
     pub fog: bool,
-    /// `--windowed`: a window instead of borderless full screen (slice M5-S7), and a QA run's in a window instead of
+    /// `--windowed`: a window instead of borderless full screen, and a QA run's in a window instead of
     /// offscreen.
     pub windowed: bool,
     pub headless: bool,
@@ -71,9 +71,9 @@ pub struct CliOptions {
     pub record: Option<PathBuf>,
     /// `--no-record`: games are recorded unless this is given.
     pub no_record: bool,
-    /// (M5-X2) `--export-data`: write the built-in data files into this directory, and exit (`crate::data`).
+    /// `--export-data`: write the built-in data files into this directory, and exit (`crate::data`).
     pub export_data: Option<PathBuf>,
-    /// (M5-X2) `--tuning`: the game's data directory, read before the first tick and while it runs.
+    /// `--tuning`: the game's data directory, read before the first tick and while it runs.
     pub tuning: Option<PathBuf>,
     pub help: bool,
 }
@@ -192,7 +192,7 @@ pub fn into_config(options: CliOptions) -> Result<AppConfig, String> {
     }
     if playback.is_none() {
         // A replay keeps the recorded game's options: only with them does it play out the same. The client starts its
-        // games with the map explored (design change 0416), unless `--unexplored`; the editor's play-tests take the
+        // games with the map explored, unless `--unexplored`; the editor's play-tests take the
         // options too.
         scenario.setup.config = SimConfig {
             debug: options.debug,
@@ -287,7 +287,7 @@ pub fn into_config(options: CliOptions) -> Result<AppConfig, String> {
         qa.is_active(),
         scenario.name(),
     )?;
-    // (M5-S7) `core/camera.md > Window Mode`: "The game starts in borderless full screen by default"; a QA run keeps
+    // `core/camera.md > Window Mode`: "The game starts in borderless full screen by default"; a QA run keeps
     // its window's size.
     let fullscreen = display == DisplayMode::Window && !qa.is_active() && !options.windowed;
     let recording_names = if options.record.is_some() {

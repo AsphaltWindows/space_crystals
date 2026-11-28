@@ -1,4 +1,4 @@
-//! The First Aid Tent — `factions/gdo/structures/first_aid_tent.md` (design change 0366, slice M6-GK): "GDO support
+//! The First Aid Tent — `factions/gdo/structures/first_aid_tent.md`: "GDO support
 //! structure set up by a Field Engineer. Heals nearby infantry." Its numbers are the design's "Placeholder stats"
 //! (plan decision T84). No Field Engineer sets one up, and it heals nobody, until slice M6-GB: its site, its healing
 //! ("whose centre is within **3 grid units**: **+2 HP per second**") and its Field Engineer entry ([`RECIPE`], held)
@@ -8,7 +8,7 @@ use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/structures/first_aid_tent.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/structures/first_aid_tent.md`: its placeholder stats.
 pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
     kind: ObjectKind::FirstAidTent,
     name: "First Aid Tent",

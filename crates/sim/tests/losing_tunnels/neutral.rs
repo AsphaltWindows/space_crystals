@@ -1,8 +1,8 @@
 //! A Tunnel destroyed leaves its expansions neutral (`factions/syndicate/tunnels.md > Losing Tunnels`): visible to
-//! everyone and remembered, every kind of them from that tick, its Laser Turrets too (design change 0360), decaying at
+//! everyone and remembered, every kind of them from that tick, its Laser Turrets too, decaying at
 //! 1% of their MaxHP a second (design change 0258 point 1), their work in progress lost and their queue refunded; the
 //! Syndicate is defeated with its last structure, a turret no longer keeping it in the game, and its network goes with
-//! it (design change 0258 point 5). An expansion it was building is destroyed with it, unrefunded (design change 0254).
+//! it (design change 0258 point 5). An expansion it was building is destroyed with it, unrefunded.
 
 use sc_sim::targets::TargetView;
 use sc_sim::tunnel::Operation;

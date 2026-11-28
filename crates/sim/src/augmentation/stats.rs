@@ -3,8 +3,8 @@
 //! ([`Object::movement`], [`Object::max_speed`]) and the weapon ([`augmented`], which `combat::weapon` applies). The
 //! numbers are data (`defs::CultsRules::augmentation`); a unit's net increments are derived from them and its owner's
 //! levels whenever a stat is read, never stored ([`Increments`]). A unit without an Augmentation reads its kind's stats
-//! unchanged, at the cost of one branch. (M5-N11) The same accessors add an Inspire's top speed and faster attack
-//! (`crate::buffs::max_speed_bonus`, `crate::buffs::inspired`), and (M6-SB) the sludge's slow lowers the top speeds
+//! unchanged, at the cost of one branch. The same accessors add an Inspire's top speed and faster attack
+//! (`crate::buffs::max_speed_bonus`, `crate::buffs::inspired`), and the sludge's slow lowers the top speeds
 //! (`crate::patches::speed_factor`): a unit without an Augmentation nor a buff reads its kind's.
 
 use super::{Augmentation, Levels, Research};
@@ -74,7 +74,7 @@ pub fn is_augmentable(kind: ObjectKind) -> bool {
 // are worked out out of line ([`augmented_increments`]). The hints keep the release build's split into codegen units
 // from leaving the calls out of line (`docs/architecture/object-model-state.md > Object model > Augmented stats`).
 impl Object {
-    /// (M5-N1a) Its net increments ([`Increments`]): its Augmentations' at its owner's current levels
+    /// Its net increments ([`Increments`]): its Augmentations' at its owner's current levels
     /// (`Research::levels`), none for a kind that can't be augmented.
     #[inline]
     pub fn increments(&self, research: Research) -> Increments {
@@ -84,21 +84,21 @@ impl Object {
         }
     }
 
-    /// (M5-N1a) Its MaxHP: [`Object::max_hp`]'s with its Augmentations' ([`max_hp_of`]). The MaxHP that a unit's HP
+    /// Its MaxHP: [`Object::max_hp`]'s with its Augmentations' ([`max_hp_of`]). The MaxHP that a unit's HP
     /// stays within and that its HP bar and panel show. `None` for an indestructible object.
     #[inline]
     pub fn max_hp_with(&self, research: Research) -> Option<f32> {
         Some(max_hp_of(self.max_hp()?, self.increments(research)))
     }
 
-    /// (M5-N1a) Its movement numbers: its kind's with its Augmentations' top speed ([`movement_of`]). `None` for an
+    /// Its movement numbers: its kind's with its Augmentations' top speed ([`movement_of`]). `None` for an
     /// object that isn't a unit.
     #[inline]
     pub fn movement(&self, research: Research) -> Option<MovementAttrs> {
         self.movement_ref(research, &mut None).copied()
     }
 
-    /// (M5-N1a) Its movement numbers ([`Object::movement`]) by reference: its kind's own without an Augmentation (nor,
+    /// Its movement numbers ([`Object::movement`]) by reference: its kind's own without an Augmentation (nor,
     /// M5-N11, a buff), else made in `slot`. What phase 5d moves it by, with nothing copied for a unit without one.
     #[inline]
     pub fn movement_ref<'a>(
@@ -113,7 +113,7 @@ impl Object {
         }
     }
 
-    /// (M5-N1a) Its top speed, space units per tick, before its mode's `Mover::speed_factor` ([`Object::movement`]'s
+    /// Its top speed, space units per tick, before its mode's `Mover::speed_factor` ([`Object::movement`]'s
     /// `MovementAttrs::max_speed`); 0 for an object that isn't a unit.
     #[inline]
     pub fn max_speed(&self, research: Research) -> f32 {
@@ -121,10 +121,10 @@ impl Object {
     }
 }
 
-/// The movement numbers of `o`, which has an Augmentation or (M5-N11) a buff, from its kind's `movement`, made in `slot`
+/// The movement numbers of `o`, which has an Augmentation or a buff, from its kind's `movement`, made in `slot`
 /// ([`Object::movement_ref`]): its Augmentations' top speed ([`movement_of`]), and its Inspire's on top
 /// (`crate::buffs::max_speed_bonus`: "**Stacks with augmentation** (e.g. Improved Metabolism): different sources add
-/// up", `factions/cults/units/prayer_mobile.md > Abilities`), as [`faster`] raises it; then (M6-SB) the sludge's slow
+/// up", `factions/cults/units/prayer_mobile.md > Abilities`), as [`faster`] raises it; then the sludge's slow
 /// on the whole (`crate::patches::speed_factor`: "slowed by **Y = 40%**"), as [`slower`] lowers it.
 #[inline(never)]
 fn augmented_movement<'a>(
@@ -203,7 +203,7 @@ fn faster(movement: MovementAttrs, extra: f32) -> MovementAttrs {
     movement
 }
 
-/// (M6-SB) `movement` with every top speed of its model times `factor` (`crate::patches::speed_factor`): forward and,
+/// `movement` with every top speed of its model times `factor` (`crate::patches::speed_factor`): forward and,
 /// for the models that back up, in reverse; a Glider's least speed too, which stays below its top one; and for a model
 /// with momentum its thrusts, whose balance with its drag is its top speed. Its accelerations and its turning are its
 /// own, but where the model turns by its speed (a tracked unit's spin, from its treads' top speed).
@@ -243,7 +243,7 @@ fn slower(movement: MovementAttrs, factor: f32) -> MovementAttrs {
     movement
 }
 
-/// (M5-N1a) `attrs`, the weapon that `o` holds (`combat::weapon`), as its Augmentations make it
+/// `attrs`, the weapon that `o` holds (`combat::weapon`), as its Augmentations make it
 /// (`factions/cults/augmentation.md > Increments`): an unarmed unit's (the Recruit's) melee Damage "+1" per net
 /// Constitution increment and its FiringDuration "−1 frame" per net Metabolism increment ("a negative increment adds 1
 /// frame"), "never below 2 frames"; no other floor (design change 0331: "**No floors** on the results", so an Improved
@@ -278,7 +278,7 @@ pub(super) fn unarmed_weapon(attrs: &AttackAttrs, increments: Increments) -> Att
     }
 }
 
-/// (M5-N1a) A unit's HP `hp` when its Augmentations take its MaxHP from `before` to `after`
+/// A unit's HP `hp` when its Augmentations take its MaxHP from `before` to `after`
 /// (`factions/cults/augmentation.md > Increments`, "HP when MaxHP changes", design changes 0330 and 0331, which replace
 /// plan decision T73's floor at 1 HP). Every change of a unit's Augmentations or of its owner's levels takes its HP
 /// this way: `DebugCommand::SetAugmentation` now ([`set`]), the Altar and the Temple's research later.
@@ -299,7 +299,7 @@ pub fn follow_max(hp: f32, before: f32, after: f32) -> f32 {
     }
 }
 
-/// (M5-N1a) `o`'s Augmentations become `augmentation` (`Object::augmentation`), its HP following its MaxHP by the
+/// `o`'s Augmentations become `augmentation` (`Object::augmentation`), its HP following its MaxHP by the
 /// rule ([`follow_max`]); none for a kind that can't be augmented, which keeps none. The debug command can take one
 /// away, which the game never does: **Placeholder (not in the design: "A unit cannot receive an Augmentation it already
 /// has", and none is lost but with the unit or into a vehicle)**, its MaxHP then going up or down by the same rule.

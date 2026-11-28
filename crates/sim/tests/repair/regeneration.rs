@@ -80,7 +80,7 @@ fn a_hideout_regenerates_under_fire() {
     );
 }
 
-/// The Laser Turret is repaired, by the Agents (design change 0360), and regenerates nothing (**Placeholder (not in the
+/// The Laser Turret is repaired, by the Agents, and regenerates nothing (**Placeholder (not in the
 /// design: whether a turret, built from the ExpandMenu, regenerates as the expansions do)**: `factions/syndicate/units/
 /// agent.md > Repair` sets it apart from them). Damaged, with no one to repair it, it stays as it is.
 #[test]

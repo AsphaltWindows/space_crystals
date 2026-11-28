@@ -1,4 +1,4 @@
-//! (M5-S6) A rally point on a building under Warp In (design change 0396: "A building that will produce or release
+//! A rally point on a building under Warp In (design change 0396: "A building that will produce or release
 //! units can have its RallyPoint set while it is still under construction or transformation, for every faction.
 //! Examples: [...] Colonists portals warping in"; over 0116's "no rally point"): a portal takes one and keeps it when
 //! it completes; a cancelled Warp In takes it away with the portal; an Egress Node, which produces nothing, takes none.
@@ -31,7 +31,7 @@ fn rally_of(t: &TestSim, n: u32) -> Option<Option<Rally>> {
 /// Design change 0396 through a transformation: a Robo Portal warping in on Beacon 1 takes a rally point on the ground
 /// (a Train still goes to no producer: it doesn't work yet, design change 0116), keeps it when its Warp In is complete
 /// at the end of tick 640 ("The rally point is kept when the building completes"), and the Drone it then trains walks
-/// there, its default command on the ground (design change 0136).
+/// there, its default command on the ground.
 #[test]
 fn a_portal_warping_in_takes_a_rally_point_and_keeps_it() {
     let mut t = base().start();

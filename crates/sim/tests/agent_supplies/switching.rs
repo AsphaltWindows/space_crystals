@@ -92,7 +92,7 @@ fn a_supply_is_lost_as_mining_ends() {
 
 /// Design change 0292's Verification: "An Agent ordered off a station mid-pick-up still carries its crystals" (point 3:
 /// the old load goes as the new pick-up ends). Moved away in the middle of its pick-up, it keeps them (and takes no
-/// Supply, design change 0130). A Gather on the patch then turns it round there with its crystals, as any load (0128),
+/// Supply, design change 0130). A Gather on the patch then turns it round there with its crystals, as any load,
 /// and they are delivered.
 #[test]
 fn an_interrupted_pick_up_keeps_the_old_load() {

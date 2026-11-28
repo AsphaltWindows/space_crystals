@@ -22,9 +22,9 @@ use sc_sim::{
 const P1: PlayerId = PlayerId(1);
 
 /// The two unit types still out of play, each unit's second type after its first
-/// (`factions/syndicate/units/README.md`): the nine but the Laser Battery and its deployed type (slice M6-SL), the
-/// Assault Bike (slice M6-SV), the Phantom (slice M6-SD), the
-/// Shadebringer (slice M6-SB), the Subterranean Transport above ground (slice M6-ST1) and the Prism.
+/// (`factions/syndicate/units/README.md`): the nine but the Laser Battery and its deployed type, the
+/// Assault Bike, the Phantom, the
+/// Shadebringer, the Subterranean Transport above ground and the Prism.
 const UNITS: [ObjectKind; 2] = [ObjectKind::SubterraneanTransportBurrowed, ObjectKind::Specter];
 
 /// Player 1's Tunnel in [`full_base`], on tiles (4, 8) to (7, 11), at Tier 3: its area is (0, 4) to (11, 15).
@@ -32,9 +32,9 @@ const T1: ObjectId = ObjectId(1);
 /// Player 1's Hideout in [`full_base`], on tiles (8, 12) to (9, 13).
 const H1: ObjectId = ObjectId(2);
 /// Player 1's Vehicle Assembly in [`full_base`], a debug spawn: the Forge's prerequisite, and a producer of the
-/// Assault Bike, (slice M6-SB) the Shadebringer and (slice M6-ST1) the Subterranean Transport alone.
+/// Assault Bike, the Shadebringer and the Subterranean Transport alone.
 const VA: ObjectId = ObjectId(5);
-/// Player 1's Aerospace Assembly in [`full_base`], a debug spawn, a producer of the Phantom (slice M6-SD) and the Prism.
+/// Player 1's Aerospace Assembly in [`full_base`], a debug spawn, a producer of the Phantom and the Prism.
 const AA: ObjectId = ObjectId(7);
 
 fn flat(w: usize, h: usize) -> String {
@@ -105,8 +105,8 @@ fn full_base() -> TestSim {
 /// Producing (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): no building trains one of the
 /// four. Sent to the Hideout with the Vehicle Assembly and the Aerospace Assembly, with every recipe's prerequisite
 /// and 10 000 Space Crystals, a Train of each is refused as no producer's recipe ([`Reject::CannotProduce`]), where
-/// the Hideout takes the Guard's, the Vehicle Assembly the Assault Bike's (slice M6-SV), the Shadebringer's (slice
-/// M6-SB) and the Subterranean Transport's (slice M6-ST1), and the Aerospace Assembly the Phantom's (slice M6-SD) and
+/// the Hideout takes the Guard's, the Vehicle Assembly the Assault Bike's, the Shadebringer's (slice
+/// M6-SB) and the Subterranean Transport's, and the Aerospace Assembly the Phantom's and
 /// the Prism's, behind the Orbital Command; sent to the Vehicle Assembly alone, as not its recipe, the Laser Battery's
 /// waiting for its slice and the burrowed Transport's, a type no one trains; sent to the Aerospace Assembly alone, as
 /// not its recipe either, the Specter's waiting for slice M6-SA.
@@ -168,7 +168,7 @@ fn no_building_trains_one_of_the_new_units() {
 }
 
 /// "Eject" (`factions/syndicate/tunnel_menus.md > EjectMenu`): no Tunnel ejects one of the four, none being in the
-/// network. At the Tier 3 Tunnel, which lets vehicles through and (slice M6-SD) aircraft by its air doors, each Eject
+/// network. At the Tier 3 Tunnel, which lets vehicles through and aircraft by its air doors, each Eject
 /// is refused as none inside ([`Reject::NotInNetwork`]: its tile's count is 0), the Specter's too.
 #[test]
 fn no_tunnel_ejects_one_of_the_new_units() {
@@ -240,7 +240,7 @@ fn only_the_debug_spawn_makes_one() {
 /// Plan decision T87's "immobile by its def" (`factions/syndicate/units/laser_battery.md > Deploy (ability)`:
 /// "**Deployed**: **cannot move**"): a deployed Laser Battery, the debug spawn's, ordered to move 4 grid units east,
 /// stays where it is, every frame, and its move ends, failed or idle, its Move order done, with no panic and the
-/// invariants holding throughout. (M6-GA) The gate refuses the Move, an order the type can't carry out
+/// invariants holding throughout. The gate refuses the Move, an order the type can't carry out
 /// (`sc_sim::vehicle_deploy::can_take`; `factions/gdo/units/artillery_rig.md > Modes`: "one it can't carry out (e.g.
 /// **Move**, since a deployed unit can't move)"), so the order played is ignored.
 #[test]

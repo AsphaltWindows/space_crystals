@@ -1,6 +1,6 @@
 //! The spatial grids and the box geometry of the movement step — `docs/movement.md > 6.1`, `docs/movement.md > 3`
 //! (collision shape). What it holds of a unit is [`Body`] (`space/body.rs`: the two types alone, split out by plan
-//! decision T28; their code is here). (M5-V4) Keep the grid's code and the geometry's together here: with the grid
+//! decision T28; their code is here). Keep the grid's code and the geometry's together here: with the grid
 //! split out into a module of its own, the movement step took 8 % longer in `vehicles_perf` (the code as the release
 //! build's codegen units place it).
 //!
@@ -12,7 +12,7 @@
 //! calls apart is never "already inside" for the sweep. Contact positions are assigned ([`resting`]), not
 //! accumulated.
 //!
-//! **(M5-V1) Oriented Silhouettes** (plan decision T78; `systems/units.md > UnitCollision > Silhouette Rotation`): a
+//! **Oriented Silhouettes** (plan decision T78; `systems/units.md > UnitCollision > Silhouette Rotation`): a
 //! body whose Silhouette turns with its facing ([`Body::oriented`]) collides with its turned shape
 //! (`shape::Shape`): [`overlaps`] and [`contact`] take the separating-axis test for any pair with such a body in it,
 //! "a square box against an oriented one" too, and the box test of two boxes as before. Its [`Body::half`] is the
@@ -65,7 +65,7 @@ impl Oriented {
 ///    freely through the other, deeper in too. An idle one moves off by itself (design change 0126,
 ///    `super::separate`); nothing moves a unit that has a command.
 ///
-/// 3. **(M5-V4) Crushing** (`systems/units.md > UnitCollision > Crushing`, plan decision T86 with design change
+/// 3. **Crushing** (`systems/units.md > UnitCollision > Crushing`, plan decision T86 with design change
 ///    0418): a crusher whose move this tick crushes ([`Body::crushes`]: Moving, Reversing or Stopping, design change
 ///    0453, or turning in place)
 ///    passes through the crushable units of its enemies ([`Body::crushable`]): "crushers may path and drive through
@@ -76,7 +76,7 @@ impl Oriented {
 ///    counts.
 ///
 /// A unit ignored for a move is ignored for the whole of it: the sweeps, the lanes and [`overlaps`] at the
-/// position it commits all ask here, and (M5-V4) so does a turn's every part (`super::collide::World::turn`). So a
+/// position it commits all ask here, and so does a turn's every part (`super::collide::World::turn`). So a
 /// move never brings two units to overlap unless one of the rules holds between them at its start, and under rule 3
 /// the crushable doesn't outlive the tick.
 pub(crate) fn blocks(mover: &Body, other: &Body) -> bool {
@@ -106,7 +106,7 @@ pub(crate) struct Layer {
 /// [`Body::kinds`]: the body steps aside for a blocked unit of its owner (`Body::yields`).
 pub(crate) const KIND_YIELDS: u16 = 1 << 8;
 
-/// (M5-V4) [`Body::kinds`]: the body is crushable (`Body::crushable`), for the crush step's query
+/// [`Body::kinds`]: the body is crushable (`Body::crushable`), for the crush step's query
 /// (`super::crush`).
 pub(crate) const KIND_CRUSHABLE: u16 = 1 << 9;
 
@@ -154,7 +154,7 @@ pub(crate) fn kinds_against(ahead: Vec2, cos: f32) -> u16 {
 }
 
 impl Body {
-    /// (M5-V1) Its shape with its centre at `pos`: its Silhouette turned as it lies ([`Body::oriented`]), else its box.
+    /// Its shape with its centre at `pos`: its Silhouette turned as it lies ([`Body::oriented`]), else its box.
     pub(crate) fn shape_at(&self, pos: Vec2) -> Shape {
         match self.oriented {
             Some(oriented) => Shape::oriented(pos, oriented.half, oriented.axis),
@@ -162,7 +162,7 @@ impl Body {
         }
     }
 
-    /// (M5-V1) The body turned to lie as `oriented` (a Silhouette that turns with its facing): its box follows.
+    /// The body turned to lie as `oriented` (a Silhouette that turns with its facing): its box follows.
     pub(crate) fn turned(&self, oriented: Oriented) -> Self {
         Self {
             half: oriented.bound_half(),
@@ -179,7 +179,7 @@ impl Body {
     }
 
     /// (G) What a query may look for in a cell ([`Layer::near_any`]): the sector of the body's heading (bits 0 to 7;
-    /// none for a body that isn't heading anywhere), [`KIND_YIELDS`] and (M5-V4) [`KIND_CRUSHABLE`].
+    /// none for a body that isn't heading anywhere), [`KIND_YIELDS`] and [`KIND_CRUSHABLE`].
     pub(crate) fn kinds(&self) -> u16 {
         let heading = if self.heading == Vec2::ZERO {
             0
@@ -309,10 +309,10 @@ impl Layer {
 pub(crate) struct Contact {
     /// The part of the displacement travelled before contact, `0..1`.
     pub t: f32,
-    /// The axis the boxes meet on: 0 for x, 1 for y. (M5-V1) For two shapes of which one turns with its facing, the
+    /// The axis the boxes meet on: 0 for x, 1 for y. For two shapes of which one turns with its facing, the
     /// one nearest to the edge direction they meet on ([`contact`]).
     pub axis: usize,
-    /// (M5-V1) The edge direction two shapes meet on, a unit vector, if one of them turns with its facing: the face
+    /// The edge direction two shapes meet on, a unit vector, if one of them turns with its facing: the face
     /// they meet on is then no axis. `None` for two boxes.
     pub normal: Option<Vec2>,
 }
@@ -327,7 +327,7 @@ impl Contact {
     }
 }
 
-/// (M5-V1) The face a moving unit met (`Contact::face`), for the rules that go round it
+/// The face a moving unit met (`Contact::face`), for the rules that go round it
 /// (`super::collide::World::around`): the parts of a vector straight at it and along it. For two boxes the face lies
 /// along an axis, and the parts are a vector's coordinates, exactly as those rules always took them; for a shape that
 /// turns with its facing, the projections on the edge direction they meet on and on the direction across it.
@@ -438,7 +438,7 @@ pub(crate) fn resting(other: f32, reach: f32, low_side: bool) -> f32 {
 }
 
 /// Whether `me`'s box at `pos` overlaps `other`'s where it is (`docs/movement.md > 3`): the predicate of invariant I1.
-/// (M5-V1) Their shapes', if either turns with its facing (`Shape::overlaps`, the separating-axis test).
+/// Their shapes', if either turns with its facing (`Shape::overlaps`, the separating-axis test).
 pub(crate) fn overlaps(me: &Body, pos: Vec2, other: &Body) -> bool {
     if me.oriented.is_none() && other.oriented.is_none() {
         return boxes_overlap(pos, me.half, other.pos, other.half);
@@ -446,7 +446,7 @@ pub(crate) fn overlaps(me: &Body, pos: Vec2, other: &Body) -> bool {
     me.shape_at(pos).overlaps(&other.shape_at(other.pos))
 }
 
-/// Where `me`, moving from `pos` along `d`, first meets `other`, which stands: [`sweep`] for two boxes; (M5-V1) the
+/// Where `me`, moving from `pos` along `d`, first meets `other`, which stands: [`sweep`] for two boxes; the
 /// sweep of their shapes if either turns with its facing (`Shape::sweep`, the separating-axis test along the move),
 /// with the edge direction they meet on, the face that the rules going round it read (`Contact::face`), and the one of
 /// `x` and `y` nearest to it. `None` if they never overlap on the way; touching is free.

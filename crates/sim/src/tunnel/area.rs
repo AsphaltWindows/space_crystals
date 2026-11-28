@@ -4,7 +4,7 @@
 //! Tiers`: 2, 3 and 4 grid units). This module is the one place that works a Tunnel Area out: Tunnel Space
 //! (`crate::economy::army`, plan decision T33 as design change 0242 revised it), the placement rule of 0242
 //! (`crate::placement`), an expansion's parent Tunnel (`Sim::parent_tunnel`, slice M4-C), and the slices that will
-//! place Tunnels and expansions, keep Tunnel Areas apart and upgrade Tunnels (M4-E, M4-F, M4-G, M4-H, M4-J) all ask it.
+//! place Tunnels and expansions, keep Tunnel Areas apart and upgrade Tunnels all ask it.
 //!
 //! - **The area** ([`area`], [`of`]): the footprint grown by the radius on all four sides, a rectangle of cells that
 //!   may reach past the map's edge, as a footprint may. It is never clamped to the map.
@@ -15,7 +15,7 @@
 //!   at Tiers 1, 2 and 3. It counts every cell, on the map or off it, Drillable or not (0242: "So every tunnel-region
 //!   cell is usable"; the earlier off-map and non-Drillable cases of design changes 0238 and 0241 are void).
 //! - **The breaches** ([`breaches`]): `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule >
-//!   Drillable area` (0242), "a Tunnel can only be placed if every cell of its Tunnel Area is on the map and Drillable
+//!   Drillable area`, "a Tunnel can only be placed if every cell of its Tunnel Area is on the map and Drillable
 //!   (no Water or Mountain ...)": the cells that aren't. Drillable is the cell's preset's flag (`core/map.md > Tile`:
 //!   "Any combination of properties is valid"), never its look.
 
@@ -42,7 +42,7 @@ pub fn area(footprint: TileRect, radius: u32) -> TileRect {
 }
 
 /// The Tunnel Area of `o` at its current tier ([`tier_def`]): `None` for an object that isn't a placed Tunnel. During
-/// an upgrade it is the current tier's, as the tier changes only when the upgrade completes (slice M4-G): the area its
+/// an upgrade it is the current tier's, as the tier changes only when the upgrade completes: the area its
 /// expansions lie in, its Tunnel Space and what it reclaims.
 pub fn of(o: &Object) -> Option<TileRect> {
     let placement = o.placement?;
@@ -50,7 +50,7 @@ pub fn of(o: &Object) -> Option<TileRect> {
     Some(area(TileRect::new(placement.origin, placement.w, placement.h), radius))
 }
 
-/// The Tunnel Area `o` holds against the other Tunnels' (slice M4-G): its current one ([`of`]), but during an upgrade
+/// The Tunnel Area `o` holds against the other Tunnels': its current one ([`of`]), but during an upgrade
 /// the target tier's (`super::TunnelState::reserved_tier`; `factions/syndicate/tunnels.md > Cost Scaling > Upgrade
 /// Costs`: "**The future area is reserved**"). `None` for an object that isn't a placed Tunnel.
 pub fn reserved(o: &Object) -> Option<TileRect> {
@@ -77,7 +77,7 @@ pub fn parent<'a>(expansion: &Object, tunnels: impl IntoIterator<Item = &'a Obje
 }
 
 /// The Tunnel Area radius of a new object of `kind`, at [`BASE_TIER`]: Tier 1's 2 for the Tunnel, what a Tunnel being
-/// placed is checked at (design change 0242). `None` for a kind without a tier table.
+/// placed is checked at. `None` for a kind without a tier table.
 pub fn base_radius(kind: ObjectKind) -> Option<u32> {
     Some(def_of(kind)?.tier(BASE_TIER)?.area_radius)
 }
@@ -240,7 +240,7 @@ mod tests {
             lake.iter()
                 .all(|&(c, b)| b == Breach::NotDrillable && (c.x == 3 || c.x == 4))
         );
-        // 2 tiles from the east edge, the area (x 8 to 15) just reaches it: valid (design change 0283); 1 tile
+        // 2 tiles from the east edge, the area (x 8 to 15) just reaches it: valid; 1 tile
         // from it, a column of 8 lies off the map.
         assert_eq!(found(area(footprint(10, 6), 2)), []);
         let off = found(area(footprint(11, 6), 2));

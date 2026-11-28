@@ -40,7 +40,7 @@ impl ObjectDef {
 impl UnitDef {
     /// The struct-update default of every unit type's attributes (module docs): no Rugged-terrain bonus, turret or
     /// attack, no Unit Control, Tunnel Space or Beacon Capacity cost, and none of the abilities of a few types (nor, M6-GA, a
-    /// vehicle deploy, nor, M6-SB, a tank, nor a Supply Chopper's part); (M6-ST1) its base's Domain, crushing and
+    /// vehicle deploy, nor, M6-SB, a tank, nor a Supply Chopper's part); its base's Domain, crushing and
     /// yielding, and no hold.
     pub(crate) const NONE: UnitDef = UnitDef {
         base: UnitBase::LightInfantry,
@@ -90,7 +90,7 @@ impl StructureDef {
     /// The struct-update default of every structure type's attributes (module docs): it seeds no build area,
     /// produces, mines, constructs and warps in nothing, takes no drop-off, isn't underground, requires nothing, and has
     /// none of the parts of a few types (a Tunnel's, a site, an expansion's, an attack, a pop-up, a hold, research,
-    /// abilities, an Airfield's, a Null Chamber's, (M6-SB) a Vault's, a Supply Tower's).
+    /// abilities, an Airfield's, a Null Chamber's, a Vault's, a Supply Tower's).
     pub(crate) const NONE: StructureDef = StructureDef {
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,

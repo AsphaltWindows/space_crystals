@@ -1,6 +1,6 @@
 # The economy oracle: measured results
 
-**On demand only, its pins no longer maintained (design change 0401).** The economy checks are closed: `factions/cults/economy.md > Economy check`, `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)` and the Syndicate's in `factions/syndicate/units/agent.md`. Their targets stay in the design as reference for playtests. The oracle stays as a tool to run on demand: every one of its tests is ignored, so the default `cargo test` runs none of them, and its pins and this page are no longer updated, so a test may fail and a figure here may be out of date. The pairings tests (`crates/sim/tests/pairings/`: every faction's workers gather) still run.
+**On demand only, its pins no longer maintained.** The economy checks are closed: `factions/cults/economy.md > Economy check`, `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)` and the Syndicate's in `factions/syndicate/units/agent.md`. Their targets stay in the design as reference for playtests. The oracle stays as a tool to run on demand: every one of its tests is ignored, so the default `cargo test` runs none of them, and its pins and this page are no longer updated, so a test may fail and a figure here may be out of date. The pairings tests (`crates/sim/tests/pairings/`: every faction's workers gather) still run.
 
 The economy oracle (`crates/sim/tests/economy_oracle/`, see `docs/architecture/sim-scenarios-and-tests-setup.md > Sim scenarios and tests`) plays openings from a real start, the way a player would, through the command gate, and checks them against `factions/gdo/economy.md`, the Syndicate's economy check (`factions/syndicate/units/agent.md > Gathering > Space Crystals`) and the Cults' (`factions/cults/economy.md > Economy check`). This page records what it measured, last while its pins were maintained. Its tests check these numbers against the design, each within the tolerance named where it is checked.
 
@@ -12,7 +12,7 @@ cargo test --release -p sc_sim --test sim economy_oracle -- --ignored --nocaptur
 
 That runs its checks and its measurements: the Colonists' lines to 6:00, the saturation curve, the Syndicate's whole table, and the Cults' measurements.
 
-## The GDO (slice M2-J1)
+## The GDO
 
 The GDO player starts on `maps/dev_skirmish.json` with the reference base (`factions/gdo/economy.md > Opening Economy Baseline`).
 
@@ -36,7 +36,7 @@ The Colonists play the reference geometry of design change 0107: 8 adjacent patc
 
 Income at a time is the crystals delivered over the 21 s centred on that time. At 0:00 it is the starting Drones' rate once under way. The GDO figures come from M2's reference line (plates first), measured over the same window. M2's own oracle averages over the 9 s ending at the time; on that measure the GDO's figures are 6.67, 10.00, 13.33, 13.33, 16.67, 23.33, 25.56, 26.67 and 26.67.
 
-### The measured economy is the design (design change 0236, slice M3-K4)
+### The measured economy is the design
 
 Design change 0236 answered Q0055 and Q0072: the measured economy is the design, and the Drone keeps the numbers of design change 0205. The table of `factions/gdo/economy.md > Economy Targets` is now the measurement below, slice M3-K3's, rounded. Its Colonists column is the reference line, and its GDO column is M2's reference line measured over the same window. No game number changed.
 
@@ -81,7 +81,7 @@ Since 0236 the design's curve is this measurement too (`factions/colonists/units
 
 Dealt out, the Drones fill the middle patches first. The 17th to 22nd are third Drones on the middle six patches, which two Drones already keep busy most of the time: a trip there takes 73 to 83 ticks, and two Drones mine for 64. So a third Drone mostly waits, or is sent on from patch to patch and loses time. The 23rd and 24th are the end patches' third Drones, and three Drones' 96 ticks of mining just cover the end patches' 95-tick trips, so the whole row is mined without a break. Sent with one command, the row takes 25 Drones.
 
-### Design change 0205 (slice M3-K3)
+### Design change 0205
 
 Design change 0205 raised the Drone's thrust and drag by half: ForwardAcceleration 0.9, OmniDirectionalAcceleration 0.3 and DragRatio 0.15, where they were 0.6, 0.2 and 0.1. Its top speed stays 8 su a frame. It now reaches 68% of it after 7 frames and 96% after 20, and stops from it in 26 su (42 before). No other number changed, and the table and the targets stayed as they were: 0205 was a step toward the question Q0055. Slice M3-K3 measured the figures above, which went to the Designer as Q0072. Design change 0236 answered both questions.
 
@@ -125,7 +125,7 @@ Full saturation took 24 Drones dealt out, as the design estimated (`factions/gdo
 - **The first trip shortened only a little.** A new Drone's first delivery comes 139 to 154 ticks after it leaves the portal, or later when it is sent on from patch to patch. Before 0205 it came after about 150 ticks. Most of that time is the walk out from the portal, at top speed either way: only the Drone's starts and stops got shorter. So about one Drone is still always on its first trip.
 - **A higher start.** The four starting Drones first deliver after 76, 81, 82 and 103 ticks (84, 90, 90 and 113 before 0205). Once under way they earn 6.93 SC/s, up from 6.17. That was 13.5% above the table's 6.1 then, within the tolerance but above the GDO's 6.67, which the design says it roughly matches. This higher start is what made target 1 fail, and why 0236 restated it.
 
-### Before design change 0205 (slice M3-K1)
+### Before design change 0205
 
 These are the figures that went to the Designer as Q0055, with the Drone's earlier numbers: ForwardAcceleration 0.6, OmniDirectionalAcceleration 0.2 and DragRatio 0.1. Figures outside the tolerance are in bold.
 
@@ -172,9 +172,9 @@ Full saturation (8 patches at 4 SC/s) took 27 Drones. The design estimated about
 - **Longer trips at the row's ends.** Trips took 81–82 ticks on the middle patches, 92 on the next two out, and 104 on the end patches.
 - **Saturation needed more Drones.** The end patches needed four Drones each to stay busy.
 
-Following design change 0108, no game number was changed. The figures outside the tolerance and the failing targets went to the Designer as Q0055 (slice M3-K1), and the oracle pinned them as measured until an answer came. Design change 0205 then changed the Drone's numbers, and design change 0236 answered the question: the figures measured with 0205 are the design (above).
+Following design change 0108, no game number was changed. The figures outside the tolerance and the failing targets went to the Designer as Q0055, and the oracle pinned them as measured until an answer came. Design change 0205 then changed the Drone's numbers, and design change 0236 answered the question: the figures measured with 0205 are the design (above).
 
-## The Syndicate (slice M4-L)
+## The Syndicate
 
 The Syndicate's economy check (`factions/syndicate/units/agent.md > Gathering > Space Crystals > Syndicate economy check`, design changes 0259 and 0294) is measured on its reference layout: one Tunnel with its crystal hatch facing a single patch, the distance counted edge to edge from the patch to the hatch square (`sc_sim::testing::syndicate::reference_field`). The Agent mines for 64 frames (design change 0294; 80 before) and unloads for 64, and Agents keep their collision.
 
@@ -296,7 +296,7 @@ What each line builds: when it was ordered, by how many Recruits, and when it wa
 
 Both Cults scenarios, the GDO's reference line and the Colonists' run to 6:00 (`economy_oracle/compared.rs`), each as above on its own reference field. At each checkpoint:
 
-- **Income/s** is what the line gathered over the 160 frames before, divided by 10 (0382).
+- **Income/s** is what the line gathered over the 160 frames before, divided by 10.
 - **Total mined** is what it gathered since 0:00, the starting bank not included: the Recruits' and the Drones' deliveries, and what the GDO's plates mined.
 - **Bank** is its unspent Space Crystals.
 - **Spent** is everything it paid, net of refunds (0383: "everything spent", Generators included). These lines build nothing but economy.
@@ -335,11 +335,11 @@ At every checkpoint bank + spent = starting bank + total mined. The banks start 
 
 ### Before design change 0385 (slices M5-L and M5-S2a)
 
-The field was mined from one side only. Its 8 patches stood in faces a free column apart, each face with its own Storage a 1-tile gap south of it. From slice M5-S2a there were three faces, of 3, 3 and 2 patches, for the 3x2 Storage (design change 0380). Before that there were four 2-tile faces for the 2x2. The scenarios were ideal mining, which had every Storage from the start, and the user's realistic opening.
+The field was mined from one side only. Its 8 patches stood in faces a free column apart, each face with its own Storage a 1-tile gap south of it. From slice M5-S2a there were three faces, of 3, 3 and 2 patches, for the 3x2 Storage. Before that there were four 2-tile faces for the 2x2. The scenarios were ideal mining, which had every Storage from the start, and the user's realistic opening.
 
 - **The field's ceiling** was about 16 Recruits: 20.31 SC/s with 16 and 21.05 with 20 (the 2x2 field's 20.49 and 21.97).
 - **Ideal mining** (3x2) gathered 918 SC by 1:30, 0.94 of the GDO's and 0.89 of the Colonists'. By 2:48 it had 2362, 0.88 and 0.86 (out). Its income at 4:00 was 23.6 SC/s, and by 6:00 it had 6572 SC.
 - **The realistic opening** (3x2) had its second Hall at 1:45.56 and its Storages at 1:52.44 and 1:59.94. It never overtook ideal mining: at 4:00 it took in 21.6 SC/s against 23.6 and had 3424 SC against 3904, and at 6:00 it was 630 SC behind. Its second Hall's Recruits found no seat on the one-sided field.
-- **The 2x2 Storage** (slice M5-L): 5 Recruits on a 2-tile face brought 0.82 of five alone (out). A face's gain was 3.04 SC/s and a Storage's payback 32.9 s (both out). Ideal mining gathered 952 SC by 1:30 (0.97 and 0.92) and 2408 by 2:48 (0.90 and 0.88, out), and its earliest second Hall was complete at 1:07.62. The realistic opening gathered 504 SC by 1:30 and 1668 by 2:48.
+- **The 2x2 Storage**: 5 Recruits on a 2-tile face brought 0.82 of five alone (out). A face's gain was 3.04 SC/s and a Storage's payback 32.9 s (both out). Ideal mining gathered 952 SC by 1:30 (0.97 and 0.92) and 2408 by 2:48 (0.90 and 0.88, out), and its earliest second Hall was complete at 1:07.62. The realistic opening gathered 504 SC by 1:30 and 1668 by 2:48.
 - **Adjacent patches** (slice M5-S2a, one side): 8 adjacent patches with their Storages under the row took in as much as the faces apart with 16 Recruits (20.34 against 20.31 SC/s), and 8% less with 20. With one Storage north of the row the Recruits, coming from the south, mined every patch from the south, and that Storage took nothing. On the 2x2 field's adjacent patches, 0345's rule (nearest edge to edge from the patch) took in 15.74 SC/s with 16 Recruits, and 0375's (from the Recruit) 21.12.
-- **A seat is kept** (slice M5-S2a). Before, a Recruit the game sent on to another patch left its seat free, and the realistic opening dealt all 40 Recruits to the field's 20 seats and jammed: 14.0 SC/s at 4:00.
+- **A seat is kept**. Before, a Recruit the game sent on to another patch left its seat free, and the realistic opening dealt all 40 Recruits to the field's 20 seats and jammed: 14.0 SC/s at 4:00.

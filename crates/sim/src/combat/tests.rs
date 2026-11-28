@@ -1,5 +1,5 @@
 //! The attack state's own rules (`super::AttackState`): what interrupts an aim, forgetting the objects gone, a
-//! location engaged in place of a target (slice M4-O), and its hash while no location is set.
+//! location engaged in place of a target, and its hash while no location is set.
 
 use super::*;
 use crate::hash::{StateHash, StateHasher};
@@ -78,7 +78,7 @@ fn aiming_and_reloading_are_interruptible() {
     assert!(!firing_at.interruptible());
 }
 
-/// (M4-O) At most one of a target and a location is engaged; an aim at the other is interrupted, as an aim at
+/// At most one of a target and a location is engaged; an aim at the other is interrupted, as an aim at
 /// another target is, and a Firing at a locked location runs on whatever the unit engages.
 #[test]
 fn engaging_a_location_lets_go_of_the_target_and_back() {

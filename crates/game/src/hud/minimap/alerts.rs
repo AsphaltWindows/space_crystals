@@ -24,7 +24,7 @@
 //!   made, faded or not (not the latest hit, which the throttle may have kept from pinging); nothing before the first.
 //! - **A new sim** (a restart, a play-test) has none: they belong to the sim's generation (`SimRes::generation`).
 //!
-//! Colours and sizes are placeholders (Q0001).
+//! Colours and sizes are placeholders.
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -45,7 +45,7 @@ use crate::tuning::feedback::FeedbackTuning;
 use crate::viewer_events::ViewerEvents;
 
 /// A ping's ring as it is made and as it ends, its outer size (logical pixels); its border's width; its colour.
-/// Placeholders (Q0001).
+/// Placeholders.
 const RING_START_PX: f32 = 28.0;
 const RING_END_PX: f32 = 6.0;
 const RING_BORDER_PX: f32 = 2.0;

@@ -1,4 +1,4 @@
-//! (M6-GD) The operator's drone on its leash — plan decision T91, `factions/gdo/units/drone_operator.md > Launching and
+//! The operator's drone on its leash — plan decision T91, `factions/gdo/units/drone_operator.md > Launching and
 //! piloting`: "The drone is a separate flying unit **controlled directly by the player**"; "Only **one drone can be
 //! active at a time** per operator"; "The Drone Operator **cannot move** while it has a drone active".
 //!
@@ -84,8 +84,8 @@ pub fn holds(o: &Object) -> bool {
 }
 
 /// Whether a unit that holds still for its drone ([`holds`]) takes an order of `kind` (module docs): only one that
-/// doesn't move it, a Stop, a Hold Position, (M5-N4b) a channel or (M5-K) a Target Lock, which stand where the unit
-/// is; a Launch has its own refusal while the drone is out (`Reject::DroneOut`); and (M6-GA) a vehicle deploy, which
+/// doesn't move it, a Stop, a Hold Position, a channel or a Target Lock, which stand where the unit
+/// is; a Launch has its own refusal while the drone is out (`Reject::DroneOut`); and a vehicle deploy, which
 /// stands too (no operator deploys). Every other order moves the unit, to a point, an object or within range.
 pub fn allows(kind: OrderKind) -> bool {
     match kind {
@@ -94,10 +94,10 @@ pub fn allows(kind: OrderKind) -> bool {
         OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } | OrderKind::Enter(_) => false,
         OrderKind::AttackGround(_) | OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) => false,
         OrderKind::Reverse(_) => false,
-        // (M6-GH1) An aircraft's flight to its Airfield (no operator is one).
+        // An aircraft's flight to its Airfield (no operator is one).
         OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => false,
         OrderKind::VehicleDeploy { .. } => true,
-        // (M6-ST1) A carrier's unload, which stands too (no operator carries).
+        // A carrier's unload, which stands too (no operator carries).
         OrderKind::UnloadAll => true,
         // A Landing carrier's flight to land (no operator carries).
         OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => false,

@@ -1,7 +1,7 @@
 //! The Agents' repairs (`factions/syndicate/units/agent.md > Repair`: "Agents can **repair** own **Tunnels** and
 //! **Laser Turrets** [...] **Laser Turrets cost Space Crystals to repair; Tunnels are repaired for free**"): the
-//! Tunnel's rate by its construction at every tier (design change 0328), and the turret's by its build, lowered or
-//! raised, but never once it is neutral (design change 0360).
+//! Tunnel's rate by its construction at every tier, and the turret's by its build, lowered or
+//! raised, but never once it is neutral.
 
 use sc_sim::popup::PopUp;
 

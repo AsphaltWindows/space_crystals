@@ -62,8 +62,8 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// Player 1's three Recruits (ids 2–4) go into its Airstrip (id 1) in tick 1; at [`TRAIN`] it sets its rally point
 /// west of it and queues three Sparrows (`factions/cults/structures/airstrip.md > Placeholder stats`: "**Sparrow**: 1
 /// Recruit, 75 Space Crystals, 320 frames"), all its 225 Space Crystals. Each takes off at its tick of [`TAKEOFFS`],
-/// the Recruit inside the longest first (design change 0332), over the runway's B end at IdleSpeed, on its takeoff run
-/// (design change 0354), and flies along the runway, then to the rally point, where it circles. At [`ATTACK`] the
+/// the Recruit inside the longest first, over the runway's B end at IdleSpeed, on its takeoff run,
+/// and flies along the runway, then to the rally point, where it circles. At [`ATTACK`] the
 /// three AttackMove onto player 2's Militant (id 5) and Guard (id 6) behind it, and strafe them: they kill the Militant,
 /// which outranges them (4 grid units to 3) and takes one of them with it, and hit the Guard, 80 HP behind PointArmor
 /// 1, which kills the other two (as the game played when it was made).

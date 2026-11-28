@@ -1,5 +1,5 @@
-//! The repairs of vehicles in a game: the Seeker by the Chop Shop's recipe (slice M5-N6), and the Sparrow, a glider, by
-//! the Airstrip's (slice M5-N7), with a test def (`defs::test_defs`) for what the design's types can't show: a Seeker
+//! The repairs of vehicles in a game: the Seeker by the Chop Shop's recipe, and the Sparrow, a glider, by
+//! the Airstrip's, with a test def (`defs::test_defs`) for what the design's types can't show: a Seeker
 //! that glides. Two Recruits repair a Seeker and follow it as it drives off (`orders::repair`: a vehicle is followed,
 //! its repairers parking within reach of it); the gate refuses a glider, by its movement.
 

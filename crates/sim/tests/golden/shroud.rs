@@ -21,7 +21,7 @@ const ATTACKERS: [u32; 4] = [10, 11, 12, 13];
 const JOIN: Tick = 67;
 /// Disciple 2 is given a Stop in this tick, which ends its channel: its circle lingers.
 const SPLIT: Tick = 112;
-/// (M6-CM) How long a circle lingers once its channel has ended (`Spells::linger`): 24 ticks.
+/// How long a circle lingers once its channel has ended (`Spells::linger`): 24 ticks.
 const LINGER: Tick = 24;
 /// Disciple 2's circle vanishes in this tick, which splits the cloud; its buffer happens to be empty, released on its
 /// timer at tick 126 and nothing absorbed since.
@@ -81,7 +81,7 @@ fn phase(tick: Tick) -> (Vec<Vec<u32>>, Vec<u32>) {
 /// units apart, theirs don't): the fire at the Militants under them goes into their buffers and comes out 8 frames
 /// later over each cloud's area (`> Spells > Shroud`). At [`JOIN`] Disciple 2, between them, channels too: its circle
 /// overlaps both, which joins the three into one cloud, and each of the two releases its buffer at once over its own
-/// area (design change 0334, Q0113); at [`SPLIT`] its Stop ends its channel, and its circle lingers (slice M6-CM,
+/// area; at [`SPLIT`] its Stop ends its channel, and its circle lingers (slice M6-CM,
 /// design change 0448), so that the cloud splits at [`SPLIT_GONE`], when it vanishes, which releases the joint buffer at
 /// once over its three circles (empty by then); at [`REJOIN`] it joins them again. At [`DRY`] 1 and 3 run dry, and
 /// their circles vanish at [`DRY_GONE`], which leaves 2's cloud, over the Militants behind; at [`DRY_2`] 2 runs dry,

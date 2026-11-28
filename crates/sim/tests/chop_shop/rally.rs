@@ -1,4 +1,4 @@
-//! (M5-S8) The Chop Shop's default rally point (`core/entities.md > Entrance and exit > Exit Doorway` point 7, design
+//! The Chop Shop's default rally point (`core/entities.md > Entrance and exit > Exit Doorway` point 7, design
 //! changes 0446 and 0447, answering Q0175): a building that releases wheeled or tracked vehicles "**starts with a
 //! RallyPoint 3 grid units straight out from the middle of its exit side** (placeholder distance)", "set when the
 //! building is placed, so it already exists while it is under construction", and "an ordinary rally point: the player
@@ -108,7 +108,7 @@ fn its_site_has_its_rally_point_from_its_placement_and_keeps_it() {
 /// "Build three Seekers without touching the rally: each drives to the rally point area; the doorway never stalls."
 /// Six Recruits inside queue three Seekers at once: each comes out 320 frames after the one before, never held back
 /// by its doorway (the building never waits, `ProductionStatus::waiting`), and drives to its default rally point:
-/// the first stops on it; (M6-GF) the second and third, the point taken, park at the free spot nearest it (design
+/// the first stops on it; the second and third, the point taken, park at the free spot nearest it (design
 /// change 0451, `parking.rs`), all out of the doorway (measured: beside the first, 55 su north and south of it and 8
 /// su nearer side C; before 0451 they stopped in a line toward the door, 62 and 126 su east of it).
 #[test]

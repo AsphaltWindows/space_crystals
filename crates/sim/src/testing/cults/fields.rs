@@ -1,6 +1,6 @@
 //! The reference layouts of the Cults' economy check (`factions/cults/economy.md > Economy check`, design changes 0346
 //! and 0385; "**Distance** is measured **edge to edge**, patch to Storage, in whole tiles"). "The reference layout is
-//! only a benchmark" (design change 0108): nothing in the game assumes them.
+//! only a benchmark": nothing in the game assumes them.
 //!
 //! **The reference field** (slice M5-S3, design change 0385, answering Q0144 in part): "**8 patches in a contiguous
 //! line**, mined from **both long sides**. It should seat about **32 Recruits** at full efficiency (8 tiles × 2 sides ×

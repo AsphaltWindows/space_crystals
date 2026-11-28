@@ -1,10 +1,10 @@
-//! (M6-GK) The GDO's kinds of design change 0366 before the slices that make them live (plan decision T84, after T69's
+//! The GDO's kinds of design change 0366 before the slices that make them live (plan decision T84, after T69's
 //! rule): no player makes one. The Deployment Center constructs none of the new buildings and the Barracks trains none
-//! of the new units but (M6-GD) the Drone Operator; a Field Engineer builds no Bunker and no First Aid Tent; the new
-//! buildings produce and construct nothing; and no game start spawns one. (M6-GR) The Radar Station, the Defense System
-//! and the Missile Turret are live since slice M6-GR, and (M6-GF) the Factory, Advanced Mechanics, the Industrial
-//! Powerplant, the Raptor and the Twister since slice M6-GF, (M6-GH2) the Airfield in the Deployment Center since
-//! slice M6-GH2, (M6-GL) Propulsion Labs and the Dragonfly since slice M6-GL, and the Supply Tower and the Supply
+//! of the new units but the Drone Operator; a Field Engineer builds no Bunker and no First Aid Tent; the new
+//! buildings produce and construct nothing; and no game start spawns one. The Radar Station, the Defense System
+//! and the Missile Turret are live since slice M6-GR, and the Factory, Advanced Mechanics, the Industrial
+//! Powerplant, the Raptor and the Twister since slice M6-GF, the Airfield in the Deployment Center since
+//! Propulsion Labs and the Dragonfly since slice M6-GL, and the Supply Tower and the Supply
 //! Chopper ([`LIVE`]; their tests are `tests/radar/`, `tests/defense_system/`, `tests/factory/`, `tests/airfield/`,
 //! `tests/landing/`, `tests/dragonfly/` and `tests/supply_tower/`). The debug spawn, the map editor's, places every
 //! one, the new units take orders and move, and a deployed Artillery Rig given a Move stays where it is (plan
@@ -26,9 +26,9 @@ const DC: u32 = 1;
 const BARRACKS: u32 = 2;
 const FIELD_ENGINEER: u32 = 3;
 
-/// (M6-GR) Slice M6-GK's kinds that are live: the Deployment Center constructs the Radar Station and the Defense
-/// System, the Defense System the Missile Turret; (M6-GF) the Deployment Center the Factory, Advanced Mechanics and the
-/// Industrial Powerplant, the Factory the Raptor and the Twister; (M6-GH2) the Deployment Center the Airfield; (M6-GL)
+/// Slice M6-GK's kinds that are live: the Deployment Center constructs the Radar Station and the Defense
+/// System, the Defense System the Missile Turret; the Deployment Center the Factory, Advanced Mechanics and the
+/// Industrial Powerplant, the Factory the Raptor and the Twister; the Deployment Center the Airfield;
 /// the Deployment Center Propulsion Labs, the Airfield the Dragonfly; the Deployment Center the Supply Tower, the
 /// Supply Tower the Supply Chopper.
 const LIVE: [ObjectKind; 13] = [
@@ -144,8 +144,8 @@ fn spawn(kind: ObjectKind, at: SpawnAt) -> DebugCommand {
 /// `factions/gdo/structures/deployment_center.md > Constructs`, held (`sc_sim::defs::PLANNED_RECIPES`): the
 /// Deployment Center constructs none of the new buildings but the live ones ([`LIVE`]), every one of its own among
 /// them (it holds none), with the bank to pay for each (`Reject::CannotConstruct`), and still constructs a Generator.
-/// (M6-GF) Of the live ones, the Factory, which [`base`]'s Barracks allows, and Advanced Mechanics, the Industrial
-/// Powerplant, (M6-GH2) the Airfield, (M6-GL) Propulsion Labs and the Supply Tower, each refused for its own
+/// Of the live ones, the Factory, which [`base`]'s Barracks allows, and Advanced Mechanics, the Industrial
+/// Powerplant, the Airfield, Propulsion Labs and the Supply Tower, each refused for its own
 /// TechPrerequisite there (a Factory, Advanced Mechanics, an Airfield, a Radar Station: `Reject::Requires`).
 #[test]
 fn the_deployment_center_constructs_none_of_them_but_the_live_ones() {
@@ -185,7 +185,7 @@ fn the_deployment_center_constructs_none_of_them_but_the_live_ones() {
     assert_eq!(gate(&t, construct(DC, ObjectKind::Generator)), Ok(()));
 }
 
-/// `factions/gdo/structures/barracks.md > Produces`: the Barracks trains none of the new units but (M6-GD) the Drone
+/// `factions/gdo/structures/barracks.md > Produces`: the Barracks trains none of the new units but the Drone
 /// Operator, which requires a Career Campus (`Reject::Requires`), nor a mine (`Reject::CannotProduce`), and still trains
 /// a Peacekeeper.
 #[test]
@@ -216,10 +216,10 @@ fn the_field_engineer_builds_none_of_them() {
     }
 }
 
-/// The new buildings that will produce, spawned: (M6-GF) the Factory produces neither its held Prospector nor its held
-/// Artillery Rig (`Reject::CannotProduce`: it produces its Raptor and Twister, `tests/factory/`); (M6-GH1) the
-/// Airfield trains the Hornet (`tests/airfield/`) and (M6-GL) the Dragonfly (`tests/dragonfly/`), and holds none.
-/// (M6-GR) The Defense System constructs its Missile Turret (`tests/defense_system/`), and the Supply Tower trains its
+/// The new buildings that will produce, spawned: the Factory produces neither its held Prospector nor its held
+/// Artillery Rig (`Reject::CannotProduce`: it produces its Raptor and Twister, `tests/factory/`); the
+/// Airfield trains the Hornet (`tests/airfield/`) and the Dragonfly (`tests/dragonfly/`), and holds none.
+/// The Defense System constructs its Missile Turret (`tests/defense_system/`), and the Supply Tower trains its
 /// Supply Chopper (`tests/supply_tower/`).
 #[test]
 fn the_new_buildings_make_nothing_yet() {

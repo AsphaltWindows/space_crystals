@@ -57,7 +57,7 @@ pub enum ButtonLook {
 pub struct PanelSlot {
     pub button: PanelButton,
     pub look: ButtonLook,
-    /// Why a disabled or unavailable button is greyed out, which pressing it says (design change 0162); none for
+    /// Why a disabled or unavailable button is greyed out, which pressing it says; none for
     /// the others.
     pub why: Option<WhyUnavailable>,
     /// An EjectMenu tile's count (`factions/syndicate/tunnel_menus.md > EjectMenu`: "Each tile shows the unit type icon
@@ -68,18 +68,18 @@ pub struct PanelSlot {
     pub count: Option<u32>,
     /// What a Build costs now, in its resource ([`Conditions::price`], design change 0233: "the price shown on the
     /// Build button is the next Tunnel's"; a Cults building's Space Crystals, slice M5-J1), and a Tunnel's Upgrade,
-    /// in Supplies (slice M4-G), (M5-N11) and a pool building's training, in Space Crystals, which the InfoPanel's hint
+    /// in Supplies, and a pool building's training, in Space Crystals, which the InfoPanel's hint
     /// for the button shows (`crate::hud::info_panel::hint`); none on the other buttons.
     pub price: Option<BuildPrice>,
     /// The progress a Place button shows on its bar while its building is constructed ([`progress`]; design changes
-    /// 0388 and 0392: "a running progress bar on the button showing the construction's progress"), and (M6-GD) a Build
+    /// 0388 and 0392: "a running progress bar on the button showing the construction's progress"), and a Build
     /// Drone while its drone is bought (plan §GD: "F Build Drone with a progress bar"), the sim's; none on the other
     /// buttons, on a Place button once its building is ready, and on a Build Drone while nothing is bought.
     pub progress: Option<Progress>,
 }
 
 impl PanelSlot {
-    /// The button's label: a placeholder for its icon (Q0001).
+    /// The button's label: a placeholder for its icon.
     pub fn label(&self) -> &'static str {
         match self.button {
             PanelButton::Command(command) => command.label(),
@@ -178,10 +178,10 @@ pub fn commandable(sim: &Sim, player: PlayerId, selection: &Selection) -> bool {
 /// ExpandMenu, its entries greyed while the gate would refuse their Expand (`sc_sim::Sim::can_expand`). A site under
 /// construction shows X Cancel Construction (`super::SITE_GRID`, design change 0237), whatever its type (an
 /// expansion's too), with its C if it has one, and an Agent's Build its price ([`PanelSlot::price`]). A pool
-/// building's kind buttons show their counts, greyed at 0, and its KindMenu works as a build menu does (slice M5-F2);
+/// building's kind buttons show their counts, greyed at 0, and its KindMenu works as a build menu does;
 /// an Altar's type and state tiles
-/// alike, and its AugmentMenus (slice M5-N1b). A Temple's keys show their line's next level, or that it is in progress
-/// ([`Conditions::key`]), and its releases their counts, greyed at 0 (slice M5-N3).
+/// alike, and its AugmentMenus. A Temple's keys show their line's next level, or that it is in progress
+/// ([`Conditions::key`]), and its releases their counts, greyed at 0.
 pub fn panel(selection: &Selection, interface: InterfaceState, conditions: &Conditions) -> Panel {
     let mut panel = Panel::default();
     let Some(active) = selection.active() else {
@@ -201,7 +201,7 @@ pub fn panel(selection: &Selection, interface: InterfaceState, conditions: &Cond
         let Some(command) = shown.filter(|&command| conditions.shows(command)) else {
             continue;
         };
-        // The selection's Attack, which an unarmed type's panel shows too (design change 0399).
+        // The selection's Attack, which an unarmed type's panel shows too.
         let offered = to_every_unit(command) || offers(active.group_type(), command);
         let (look, why) = if !offered {
             (ButtonLook::Unavailable, Some(not_offered(command, conditions)))
@@ -269,9 +269,9 @@ pub fn panel(selection: &Selection, interface: InterfaceState, conditions: &Cond
 }
 
 /// The progress the Place button of a `kind` constructor's `command` shows while the constructor, in its state
-/// (`Conditions::constructor`), constructs its building (design changes 0388 and 0392): its ConstructionProgress of its
+/// (`Conditions::constructor`), constructs its building: its ConstructionProgress of its
 /// recipe's frames (`construction::recipe`), as the sim counts it (`Constructor::Constructing`), never kept by the
-/// client; (M6-GD) a Build Drone's, the purchase under way ([`Conditions::purchase`]); and (M6-GA) a vehicle's R, the
+/// client; a Build Drone's, the purchase under way ([`Conditions::purchase`]); and a vehicle's R, the
 /// deploy under way ([`Conditions::deploy`]). None for another command, or while the building isn't under construction.
 fn progress(kind: ObjectKind, command: PanelCommand, conditions: &Conditions) -> Option<Progress> {
     if let PanelCommand::Buy(_) = command {
@@ -320,7 +320,7 @@ pub enum SlotPress {
     Issue(PanelCommand, OrderKind),
     /// A CommandIssuingTransition: the command's ability, at once (`sc_sim::Command::Ability`).
     UseAbility(PanelCommand, Ability),
-    /// (M5-N11) A CommandIssuingTransition: a cast round its caster or ahead of it, at once (`sc_sim::Command::Cast`): a
+    /// A CommandIssuingTransition: a cast round its caster or ahead of it, at once (`sc_sim::Command::Cast`): a
     /// Prayer-mobile's R and F, "instant, no target" (`factions/cults/units/prayer_mobile.md > Placeholder stats`).
     Cast(PanelCommand, AreaAbility),
     /// A CommandIssuingTransition: the command's production command, at once (`sc_sim::Command::Production`).
@@ -332,7 +332,7 @@ pub enum SlotPress {
     OpenMenu(BuildMenu),
     /// A StateOnlyTransition to AwaitingPlacement of the ready building, a `kind`.
     AwaitPlacement(ObjectKind),
-    /// The same, from the Deployment Center's E: Place (design change 0388), which Escape leaves for DefaultState
+    /// The same, from the Deployment Center's E: Place, which Escape leaves for DefaultState
     /// (`super::Placing::shortcut`).
     AwaitShortcutPlacement(ObjectKind),
     /// A StateOnlyTransition to AwaitingPlacement of a `kind` that the active Beacon warps in.
@@ -362,7 +362,7 @@ pub enum SlotPress {
     /// A StateOnlyTransition to an Altar's AugmentMenu\[UnitType, State\] (`InterfaceState::AugmentStateMenu`).
     OpenAugmentStateMenu(ObjectKind, RecruitKind),
     /// A CommandIssuingTransition: the command's holding command, at once (`sc_sim::Command::Holding`): a pool
-    /// building's Eject All, a Temple's release of one Recruit of a kind (slice M5-N3).
+    /// building's Eject All, a Temple's release of one Recruit of a kind.
     Hold(PanelCommand, HoldCommand),
     /// Back to the previous state (`InterfaceState::back`).
     Back,
@@ -445,7 +445,7 @@ pub fn press(panel: &Panel, slot: CommandSlot) -> SlotPress {
 /// ActiveGroup is all there is to it. Otherwise it is a group command. A pool building takes no common command but as
 /// the ActiveGroup (design change 0348 point 5, `factions/cults/structures/README.md > Choosing Recruits, Release and
 /// Eject All`: "Cults production buildings (Armory, Altar, Cathedral, Chop Shop, Airstrip) are Ungroupable: a command
-/// goes to one building"), its X and C, which a Barracks shares with the others of its selection (design change 0083),
+/// goes to one building"), its X and C, which a Barracks shares with the others of its selection,
 /// too. Attack is always common: it goes to every selected unit ([`to_every_unit`]).
 pub fn is_common(selection: &Selection, command: PanelCommand) -> bool {
     if to_every_unit(command) {
@@ -458,7 +458,7 @@ pub fn is_common(selection: &Selection, command: PanelCommand) -> bool {
 }
 
 /// Whether objects of type `ty` take a command one at a time (design change 0348 point 5): the pool buildings
-/// (`sc_sim::holding::trains`), and (M5-S6) an unfinished one too, its C as the finished one's (design change 0396: "as
+/// (`sc_sim::holding::trains`), and an unfinished one too, its C as the finished one's (design change 0396: "as
 /// on the finished building"); its Cancel is the ActiveGroup's anyway (`PanelCommand::instance_only`).
 fn one_building(ty: GroupType) -> bool {
     holding::trains(ty.kind)
@@ -466,7 +466,7 @@ fn one_building(ty: GroupType) -> bool {
 
 /// `> CommandPanel`: who a panel command goes to: "Clicking a common command issues it to all selected objects.
 /// Clicking a group-specific command issues it only to objects in the ActiveGroup." `> SelectionGroup > No
-/// smart-casting` (design changes 0071 and 0075): every one of them, the whole Selection or the whole ActiveGroup,
+/// smart-casting`: every one of them, the whole Selection or the whole ActiveGroup,
 /// never a single member picked out. An Attack goes to every selected unit, whichever group is in focus
 /// ([`to_every_unit`], design change 0397: "An Attack is issued to **every selected unit**"), each unit that can't
 /// attack moving instead (`super::super::resolution::unit_target_order`, design change 0398).
@@ -475,8 +475,8 @@ fn one_building(ty: GroupType) -> bool {
 /// command goes to the ActiveGroup"; design change 0198: "Only the ActiveGroup receives the press"). Every panel
 /// command, by hotkey
 /// or button, goes to these objects: a Train to every Barracks of the ActiveGroup, which the sim serves least work
-/// first as far as the player can pay (design change 0083), but never to an unfinished one, which is in a group of
-/// its own and offers its Cancel (design change 0185), and its C alone besides (design change 0396). A constructor's
+/// first as far as the player can pay, but never to an unfinished one, which is in a group of
+/// its own and offers its Cancel, and its C alone besides. A constructor's
 /// command goes to the ActiveGroup, the one
 /// Deployment Center or Extraction Facility whose state the panel shows ([`is_common`]).
 pub fn recipients(selection: &Selection, command: PanelCommand) -> Vec<ObjectId> {

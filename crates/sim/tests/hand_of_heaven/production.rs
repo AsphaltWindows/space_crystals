@@ -25,7 +25,7 @@ const BANK: u32 = 1000;
 /// Player 1's Chop Shop (1), unturned, on tiles (12, 10) to (14, 12) of a flat 30 × 22 map (its entrance, B, faces
 /// east, its exit, C, west, [`EXIT`]), their Armory (2), its TechPrerequisite, and `count` of their Recruits, which
 /// are given [`BANK`] Space Crystals in tick 1 and ordered in in tick 2; returned once all are inside, longest inside
-/// first, the Chop Shop's default rally point 3 grid units out of side C (design change 0446).
+/// first, the Chop Shop's default rally point 3 grid units out of side C.
 fn workshop(count: u32) -> (TestSim, Vec<ObjectId>) {
     let mut t = cults(30, 22)
         .spawn(CHOP_SHOP, Some(P1), tile(12, 10))

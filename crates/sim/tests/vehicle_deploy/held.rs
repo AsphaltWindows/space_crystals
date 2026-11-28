@@ -114,7 +114,7 @@ fn shift_queued_orders_line_up_behind_the_held_one() {
     assert_eq!((current(&t, UNIT), queued(&t, UNIT)), (Some(attack), vec![ground]));
 }
 
-/// "When deploying completes, they are validated against the deployed type" (design change 0214): an Attack on a
+/// "When deploying completes, they are validated against the deployed type": an Attack on a
 /// Sparrow, held by the deploying Rig, is dropped as it deploys, since its shell hits ground alone ("TargetDomain:
 /// Ground"; `Reject::CannotHit`, which the deployed Rig gets for it at the gate).
 #[test]

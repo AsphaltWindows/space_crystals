@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::units::TilePos;
 
 /// A rule one footprint tile breaks (`core/entities.md > Placement Validation > Direct Placement`), in the order they
-/// are checked. The placement ghost shows them tile by tile (design change 0093).
+/// are checked. The placement ghost shows them tile by tile.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum TileProblem {
     /// The tile lies off the map; nothing else is checked on it.
@@ -34,11 +34,11 @@ pub enum TileProblem {
     /// Placement Validation > All placement methods: no buildings on resources`, design change 0096).
     Resource,
     /// A ground unit's box overlaps the tile, whoever owns it: units are never pushed aside, and air and underground
-    /// units don't count (design change 0094).
+    /// units don't count.
     Unit,
     /// One of the placing player's pending worker builds covers the tile (`core/entities.md > Placement Validation >
     /// Lingering build ghosts`: it "reserves the site against the owner's further placements: a new ghost overlapping
-    /// it is invalid", design change 0125): a Deploy (slice M3-F) or a Build (slice M4-E), current or queued
+    /// it is invalid", design change 0125): a Deploy or a Build, current or queued
     /// (`crate::Sim::pending_builds`). The tile's only problem on ground the player never explored
     /// ([`super::Mode::Known`]).
     Reserved,

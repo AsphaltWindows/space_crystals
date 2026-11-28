@@ -1,6 +1,6 @@
-//! The Colonists' gathering clicks and pointers (slice M3-J2): `systems/controls/hud.md >
-//! PointerDisplayType > Resolution Rules > DefaultState`'s GatherResources and ReturnResources, resolved per unit
-//! (design change 0063), and the Drones' Set Drop-off (`factions/colonists/units/drone.md > Drone
+//! The Colonists' gathering clicks and pointers: `systems/controls/hud.md >
+//! PointerDisplayType > Resolution Rules > DefaultState`'s GatherResources and ReturnResources, resolved per unit,
+//! and the Drones' Set Drop-off (`factions/colonists/units/drone.md > Drone
 //! ObjectInterfaceState > S: Set Drop-off Location`).
 
 use sc_sim::Ability;
@@ -8,7 +8,7 @@ use sc_sim::Ability;
 use super::*;
 
 /// "Cursor over resource (resource gatherer selected): GatherResources"; "Cursor over drop-off point (resource
-/// gatherer carrying resources): ReturnResources". An empty Drone moves to its node (design change 0140): Move. Each
+/// gatherer carrying resources): ReturnResources". An empty Drone moves to its node: Move. Each
 /// unit resolves its own right-click, so Drones with a combat unit, or loaded with empty ones over the node, would do
 /// different things: Mixed (`systems/controls/hud.md > PointerDisplayType > Mixed Right-Click Preview`).
 #[test]

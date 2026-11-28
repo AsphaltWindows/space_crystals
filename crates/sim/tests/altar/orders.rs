@@ -4,7 +4,7 @@
 //! from the exit side and moves to the RallyPoint"; "**Enhanced Constitution** and **Improved Metabolism**: 25 Space
 //! Crystals, **48 frames (3 s)** each; **Both**: the sum, 50 Space Crystals, **96 frames (6 s)**", design change
 //! 0391's), the unit's HP as its MaxHP changes (`factions/cults/augmentation.md > Increments`), and which unit an order
-//! takes (design change 0332).
+//! takes.
 
 use sc_sim::combat;
 
@@ -29,10 +29,10 @@ fn augmented(t: &TestSim) -> Vec<(Tick, ObjectId)> {
     produced(t).into_iter().map(|(tick, _, unit)| (tick, unit)).collect()
 }
 
-/// The plan's acceptance (slice M5-N1b): "With three Militants inside, W, Q, Q queues Enhanced Constitution for one: 25
+/// The plan's acceptance: "With three Militants inside, W, Q, Q queues Enhanced Constitution for one: 25
 /// SC and 160 frames. The Militant leaves through C with MaxHP 60." (W, Q, Q, AugmentMenu\[Militant, Unaugmented\]'s Q,
 /// is the client's: `crates/game/tests/commands/altar.rs`; the frames are 48 since design change 0391.) The Militant
-/// that entered first is reserved at once (design change 0332), the pool counting two Plain Militants; 48 ticks (3 s)
+/// that entered first is reserved at once, the pool counting two Plain Militants; 48 ticks (3 s)
 /// later, the command's tick counting as a producer's, it comes out into the doorway of side C, the same unit
 /// (`SimEvent::UnitProduced`, no kind change), with Enhanced Constitution, "+2 Constitution / −1 Metabolism" at no
 /// research (`> Augmentation Effects`): MaxHP 60, full as it was full; its Damage 4 and its FiringDuration 2 kept, an

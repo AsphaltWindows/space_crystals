@@ -184,7 +184,7 @@ fn the_unit_inside_longest_comes_out_first() {
     assert_eq!(inside(&t), [id(2)]);
 }
 
-/// `> EjectMenu` (design change 0251): "each click reserves a specific unit (the tile's count drops at the click);
+/// `> EjectMenu`: "each click reserves a specific unit (the tile's count drops at the click);
 /// the queue can't be cancelled; if the Tunnel is destroyed with a queue, the queued units stay in the network".
 #[test]
 fn a_click_reserves_a_unit_and_a_destroyed_tunnel_frees_it() {

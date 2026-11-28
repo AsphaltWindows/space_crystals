@@ -1,11 +1,11 @@
-//! The placement rules of the Tunnel Area (slice M4-B), on the geometry of `crate::tunnel::area`:
+//! The placement rules of the Tunnel Area, on the geometry of `crate::tunnel::area`:
 //!
 //! - **The area rule** ([`area_rule`]; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule >
 //!   Drillable area`, design change 0242): "a Tunnel can only be **placed** if every cell of its Tunnel Area is **on
 //!   the map and Drillable** (no Water or Mountain ...). So **no Tunnel near the map edge** (closer than its area
 //!   reaches)". It is checked for every kind with a tier table, at the base tier's radius (a Tunnel is placed at Tier
 //!   1), in every [`Mode`], so that the Starting Layouts, the editor and the Agent's ghost and arrival check to come
-//!   (slice M4-E) share it. [`Mode::Layout`], [`Mode::Arrival`] and [`Mode::Command`] judge by the truth;
+//!   share it. [`Mode::Layout`], [`Mode::Arrival`] and [`Mode::Command`] judge by the truth;
 //!   [`Mode::Known`] counts an undrillable cell only on a tile the player has explored ("terrain is always known to the
 //!   player as far as explored; never-explored tiles pass on the ghost, and the real check happens on arrival"), and a
 //!   cell off the map always, the map's edge being known. Map spawns and debug spawns don't take the placement check,
@@ -18,7 +18,7 @@
 //!   `factions/syndicate/structures/README.md > Tunnel Expansions`: "Underground buildings constructed within a
 //!   Tunnel's Tunnel Area"), the way a layout's Extraction Plates lie in the build area of its own Deployment Center.
 //!   It follows the expansion method of a game ([`super::Method::Expansion`], slice M4-F) in that area: Drillable
-//!   ground (design change 0239), and every structure, resource and ground unit keeps clear of it.
+//!   ground, and every structure, resource and ground unit keeps clear of it.
 
 use super::problems::WholeProblem;
 use super::site::{Method, Mode, Occupant, Site};

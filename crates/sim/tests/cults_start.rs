@@ -7,7 +7,7 @@
 //! and an incomplete Cults layout lists what it lacks (`core/map_editor.md > Starting Layouts > Skirmish Default
 //! restriction`; design change 0012: "Leave the Cults layout incomplete: the editor lists the missing Recruits, and
 //! the map can't be started"), and a layout's Hall flush against the map's edge is valid, its area's tiles off the map
-//! counting as non-Recruitable (design change 0387). The lineage of a layout's units wherever its Hall stands, on a
+//! counting as non-Recruitable. The lineage of a layout's units wherever its Hall stands, on a
 //! Custom map, and without one. The Starting Conditions table is unit-tested in `scenario/starting.rs`, the Halls in
 //! `tests/recruitment/`, the bar, the camera and the editor in the client.
 

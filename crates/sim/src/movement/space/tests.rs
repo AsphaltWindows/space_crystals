@@ -193,7 +193,7 @@ fn only_two_gathering_drones_pass_through_each_other() {
     assert!(!blocks(&me, &me), "never itself");
 }
 
-/// `systems/units.md > UnitCollision > Units that already overlap` (design change 0106): two units whose boxes
+/// `systems/units.md > UnitCollision > Units that already overlap`: two units whose boxes
 /// overlap ignore each other, whatever they are, and only until they have separated: touching is apart.
 #[test]
 fn units_that_already_overlap_ignore_each_other_until_they_are_apart() {

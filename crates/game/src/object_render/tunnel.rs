@@ -5,7 +5,7 @@
 //! (0248, correcting 0224's C and D):
 //! - **Side A**, "two paths: one for entering, one for exiting": two strips from the edge in, "narrow and
 //!   shaggy-looking" at Tier 1 (ragged dirt), "wider and well paved" at Tiers 2 and 3. They lie on the half nearer B,
-//!   the exit, and the half nearer D, the entry (0248), drawn alike, where the sim lets units out and in
+//!   the exit, and the half nearer D, the entry, drawn alike, where the sim lets units out and in
 //!   (`sc_sim::network::Paths`, slice M4-C).
 //! - **Sides B and D**, each "a hatch": a framed square at the edge, B's in the crystals' cyan, D's in the Supplies'
 //!   amber (the map resources' colours, `super::resources`). Side C, the back wall, has no mark. Each is drawn on its
@@ -212,7 +212,7 @@ mod tests {
     }
 
     /// Design change 0248: unturned, with A on top, the hatches are on Sides B (east) and D (west), and Side C, the
-    /// back wall at the bottom, has no mark; Side A's paths lie on its halves towards B and D, and (M6-SD) the air
+    /// back wall at the bottom, has no mark; Side A's paths lie on its halves towards B and D, and the air
     /// doors over the same halves (0251 point 11), across the middle, clear of the paths and the hatches.
     #[test]
     fn the_hatches_are_on_sides_b_and_d() {
@@ -248,7 +248,7 @@ mod tests {
         assert!(door_on(&t3, true) && door_on(&t3, false), "one door over each half");
     }
 
-    /// (M6-SD) The air doors are drawn where the sim lets aircraft out and in (`Paths::air_exit`, `Paths::air_entry`),
+    /// The air doors are drawn where the sim lets aircraft out and in (`Paths::air_exit`, `Paths::air_entry`),
     /// each disc's rim at the sim's door radius (`Tunnel::air_door_radius_su`) round its centre, however the Tunnel is
     /// turned: the sim's offsets from the footprint's centre, its +y south turned to the view's +y north.
     #[test]

@@ -146,8 +146,8 @@ fn a_single_recruit_builds_alone() {
     assert!(idle(&t, 2));
 }
 
-/// Design change 0072: "Shift with two buildings: the group builds one, then the other", each paid as it is given
-/// (design change 0071): the group's second Build waits in its queue until the first building is complete, and then
+/// Design change 0072: "Shift with two buildings: the group builds one, then the other", each paid as it is given:
+/// the group's second Build waits in its queue until the first building is complete, and then
 /// the second site starts.
 #[test]
 fn a_shift_chain_of_two_is_built_one_after_the_other() {

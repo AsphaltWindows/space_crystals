@@ -6,7 +6,7 @@
 
 use super::*;
 
-/// The builders' wall round a Storage's 3 × 2 footprint (design change 0380), for a Recruit: each side's length and
+/// The builders' wall round a Storage's 3 × 2 footprint, for a Recruit: each side's length and
 /// (12 + 4) × 2 more, 2 × 224 + 2 × 160 = 768 su long, a room of 32 su for each builder, corners included
 /// (`sim/spot_work.rs`).
 const ROOM_ROUND: usize = 24;

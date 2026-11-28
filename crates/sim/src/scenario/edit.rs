@@ -132,8 +132,8 @@ mod tests {
         Spawn::new(kind, owner.map(SlotId), SpawnAt::Tile(TilePos::new(x, y)))
     }
 
-    /// Whether the only problems of `map`, a new Skirmish Default map, are its Starting Layouts: they start empty
-    /// (design change 0009), and such a map is played with each one complete (design change 0012).
+    /// Whether the only problems of `map`, a new Skirmish Default map, are its Starting Layouts: they start empty,
+    /// and such a map is played with each one complete.
     fn only_layouts_missing(map: &MapDef) -> bool {
         let problems = map.validate();
         !problems.is_empty()

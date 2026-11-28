@@ -67,7 +67,7 @@ fn a_computer_players_player_takes_no_commands_from_the_client() {
     tap(&mut app, &[], KeyCode::F2);
     assert_eq!(local_player(&app), P2);
     assert_eq!(notes(&mut app), ["Fog off (F3)"], "player 2 is a human's");
-    // Player 2 has a camera of their own, at their start (slice M3-J3): back to this test's view.
+    // Player 2 has a camera of their own, at their start: back to this test's view.
     app.world_mut().resource_mut::<CameraView>().center = VIEW_CENTER;
     select_box(&mut app, &[ENEMY_PK]);
     right_click(&mut app, away, &[]);

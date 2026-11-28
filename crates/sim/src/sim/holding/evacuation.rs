@@ -59,7 +59,7 @@ pub(in crate::sim) struct Evacuation {
 /// The entry a building's front had finished as the building went (design change 0349 point 3: "comes out as the
 /// trained unit, with no refund"): its first reserved unit, waiting for the doorway (`Sim::ready_to_leave`), comes out
 /// as the entry makes it (`Sim::complete`): a training's as the unit it trains, the others it reserved going into it
-/// (`Sim::train`), an augmentation order's augmented (slice M5-N1b), a Release's as it is.
+/// (`Sim::train`), an augmentation order's augmented, a Release's as it is.
 #[derive(Clone, Debug, PartialEq)]
 struct Finished {
     unit: ObjectId,
@@ -170,7 +170,7 @@ impl Sim {
     /// centre, moved in as far as it takes for the unit's box to lie inside the footprint (along an axis on which the
     /// box is longer than the footprint, at the footprint's middle; no type the design's buildings hold is), if the
     /// terrain under the box is all ground the unit's grid lets it stand on (`nav::box_on_terrain`). The box is
-    /// (M5-N6) the bounding box of its Silhouette as it faces (`Shape::bound_half`), a Seeker's turned with it. `None`
+    /// the bounding box of its Silhouette as it faces (`Shape::bound_half`), a Seeker's turned with it. `None`
     /// if it isn't, or `kind` is no unit.
     fn footprint_spot(&self, kind: ObjectKind, facing: Vec2, placement: &Placement, tile: TilePos) -> Option<Vec2> {
         let def = kind.def();

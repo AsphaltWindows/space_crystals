@@ -4,9 +4,9 @@
 //!
 //! - **GDO** (`factions/gdo/overview.md > DisplayHud`), left to right:
 //!   - Space Crystals and Supplies, the banks (`Player::crystals`, `Player::supplies`); Supplies stay 0 for now, as
-//!     nothing gathers or costs them (design change 0077);
+//!     nothing gathers or costs them;
 //!   - Power as used / available: what the player's structures consume over what they generate (`Sim::power`),
-//!     shown in red while consumption exceeds generation (design change 0090);
+//!     shown in red while consumption exceeds generation;
 //!   - Unit Control as used / the cap (`Sim::unit_control`, `GdoRules::unit_control_cap`). "Used" counts the units in
 //!     production too, not the ones only queued (design change 0143: "The HUD's 'used' count includes in-production
 //!     units, not merely queued ones"): the sim's one accessor counts them, so the bar follows it without a rule of
@@ -15,7 +15,7 @@
 //!   - Space Crystals, Alloys, Essence and Flux, the banks (`Player::alloys` and the others, plan decision T21);
 //!     the refined ones stay 0 until refining exists (question Q0043 point 1);
 //!   - Beacon Capacity as used / available (`Sim::army_cap`, plan decision T20): the units and the units in
-//!     production (design change 0143) over 5 per Colonists building, at most 200; in red while more is used than
+//!     production over 5 per Colonists building, at most 200; in red while more is used than
 //!     available (`factions/colonists/overview.md > Beacon Capacity > Over capacity`, design change 0112). No Power:
 //!     the Colonists have none (T21).
 //! - **Syndicate** (`factions/syndicate/overview.md > DisplayHud`; slice M4-B), left to right:
@@ -49,7 +49,7 @@ use crate::sim_driver::{LocalPlayer, SimRes};
 const FIGURE_VH: f32 = 2.0;
 /// The space between two figures (placeholder).
 const FIGURE_GAP_VH: f32 = 3.0;
-/// A figure that warns: power in the red (design change 0090), Beacon Capacity or Tunnel Space over capacity (0112,
+/// A figure that warns: power in the red, Beacon Capacity or Tunnel Space over capacity (0112,
 /// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`); the shade is a placeholder.
 pub const ALERT_COLOR: Color = Color::srgb(1.0, 0.35, 0.3);
 
@@ -137,7 +137,7 @@ impl ResourceFigure {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Reading {
     pub text: String,
-    /// Shown as a warning, in [`ALERT_COLOR`]: power in the red (design change 0090), Beacon Capacity or Tunnel Space
+    /// Shown as a warning, in [`ALERT_COLOR`]: power in the red, Beacon Capacity or Tunnel Space
     /// over capacity (0112, `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`).
     pub alert: bool,
 }

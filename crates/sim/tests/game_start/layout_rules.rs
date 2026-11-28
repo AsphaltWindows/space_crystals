@@ -122,7 +122,7 @@ fn a_layout_structure_over_a_layout_unit_is_reported_once() {
 
 /// A layout's plate goes exactly onto a patch (`factions/gdo/economy.md > ExtractionPlate`: "Placed onto a Space
 /// Crystal Patch"): one off its patch is the plate's [`ScenarioProblem::LayoutPlacement`], by the rule a game's
-/// placement uses, `WholeProblem::NotOnPatch` of the placement check that both modes share (design change 0097), so
+/// placement uses, `WholeProblem::NotOnPatch` of the placement check that both modes share, so
 /// the two can't drift apart. `dev_skirmish`'s layouts, plates on patches, are valid, the built-in map and its file.
 #[test]
 fn a_layout_plate_goes_onto_a_patch_by_the_games_rule() {

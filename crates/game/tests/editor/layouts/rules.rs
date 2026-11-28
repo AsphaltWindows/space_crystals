@@ -1,4 +1,4 @@
-//! The rules a layout follows: its faction's placement rules minus sight (design change 0097), plates onto
+//! The rules a layout follows: its faction's placement rules minus sight, plates onto
 //! uncovered patches only (the Place tool's too), and the layouts of two slots in each other's way, listed
 //! under Problems at once.
 

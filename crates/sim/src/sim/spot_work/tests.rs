@@ -158,7 +158,7 @@ fn run_to(t: &mut TestSim, limit: Tick, what: &str, done: impl Fn(&TestSim) -> b
 }
 
 /// The builders' wall round a Storage holds twenty-four Recruits, a room of 32 su each along its 768 su round its
-/// 3x2 (design change 0380).
+/// 3x2.
 const ROOM_ROUND: usize = 24;
 
 /// Twenty-eight Recruits on a Storage that lasts: twenty-four build, each on its own spot of the builders' wall, and
@@ -197,7 +197,7 @@ fn those_who_wait_further_out_move_in_as_room_frees() {
     assert_eq!(moved_in, 2);
 }
 
-/// (M5-J1) The site waits for the order's own Recruits to step off its footprint (design change 0362,
+/// The site waits for the order's own Recruits to step off its footprint (design change 0362,
 /// `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`: "the site **waits** for Recruits
 /// of the same order who stand on the footprint to step off, then starts"), so none may stand still there. #1 stands at
 /// its spot west of the footprint, #2 on its middle; as #2 walks off, its walk ends where it stands, still on the

@@ -29,13 +29,13 @@
 //!    one tick's acceleration, away from its way. Else it **stops at contact**.
 //! 3. **Displacement**: the speed along the heading halfway through the tick's turn, as far as tiles and units allow
 //!    (`World::shuffle`).
-//! 4. **Blocked** (design change 0035): a move that met something, or a turn cut short, leaves no momentum.
+//! 4. **Blocked**: a move that met something, or a turn cut short, leaves no momentum.
 //!
 //! **At rest** (`docs/movement.md > 6.12`; design change 0035: "Blocked units don't freeze; they creep and turn out of
 //! the contact"):
 //! - **A glance**, the rules' step along the face of a unit it met that doesn't move away ([`glances`]), is taken as
 //!   it is where the unit would spin to head along it: its facing kept and no speed carried, as it takes its contact
-//!   step (design change 0323). A glance depends on how the Silhouette lies, and a spin would turn the Silhouette into
+//!   step. A glance depends on how the Silhouette lies, and a spin would turn the Silhouette into
 //!   the contact or out of it, and the glance with it, so that the unit turned to and fro where it stood. A slide
 //!   along tiles is no glance: there the unit heads along the step it asked for, which its Silhouette doesn't change.
 //! - **A spin cut short** that backing off doesn't free takes the rules' step as far as its Silhouette lies free where
@@ -140,20 +140,20 @@ impl Tracked {
         approach_speed(dist, 1.0, self.decel, self.top)
     }
 
-    /// The tread law (design change 0417): the most the unit turns in a tick at the speed `speed`, radians,
+    /// The tread law: the most the unit turns in a tick at the speed `speed`, radians,
     /// `SpinRate × (1 − |speed| ÷ MaxSpeed)`, nothing at MaxSpeed and beyond.
     pub(super) fn rate(&self, speed: f32) -> f32 {
         (self.spin * (1.0 - speed.abs() / self.max)).max(0.0)
     }
 
-    /// (M5-N10) Step 2 at rest alone, for a unit that turns in place toward the direction `dir` and doesn't drive
+    /// Step 2 at rest alone, for a unit that turns in place toward the direction `dir` and doesn't drive
     /// (`super::turn_in_place`, the hull aim): it spins by the law's rate at rest, its SpinRate, as far as its
     /// Silhouette stays free (`World::turn`); a spin cut short is made all the same backing off by what its corners
     /// sweep, at most one tick's acceleration, backwards along its heading (`World::back_off`), as step 2's spin at
     /// rest is. One that backing off doesn't free stops at contact and creeps one tick's acceleration toward `dir`, as
     /// far as its Silhouette lies free where the spin stopped (`World::clear`, `World::shuffle`): as a spin at rest cut
     /// on a path takes the rules' step along its way (module docs), for "blocked units don't freeze; they creep and
-    /// turn out of the contact" (design change 0035). A hull 64 × 40 centred on a tile beside a wall turns only some
+    /// turn out of the contact". A hull 64 × 40 centred on a tile beside a wall turns only some
     /// 26° either way before a corner meets it. Returns where it stands then, and the unit that stopped a spin that
     /// backing off didn't free, if a unit did rather than the tiles; `touched` is scratch.
     pub(super) fn spin(
@@ -283,7 +283,7 @@ impl Tracked {
             // corners sweep (`World::back_off`), but by no more than it moves in the tick: its speed, or from rest one
             // tick's acceleration, backing away from its way (it creeps out of the contact, design change 0035). Slow,
             // the law turns it far more than a wheeled unit's speed does, and its corners sweep farther than it moves.
-            // Else it stops at contact (slice M5-V1).
+            // Else it stops at contact.
             let swept =
                 math::wrap_angle(*facing - start).abs() * world.body().oriented.map_or(0.0, |o| o.half.length());
             let (most, back) = if speed != 0.0 {
@@ -388,7 +388,7 @@ impl Tracked {
 
     /// Steps 1, 3 and 4 for a unit that isn't steering this tick (no goal, no path yet, held by its attack) and still
     /// has momentum: it brakes by Deceleration along its facing, which stays as it is, and moves by what is left, as
-    /// far as tiles and units allow. It stands once at rest, or when it meets a tile or a unit (design change 0035).
+    /// far as tiles and units allow. It stands once at rest, or when it meets a tile or a unit.
     pub(super) fn coast(
         &self,
         pos: &mut Vec2,

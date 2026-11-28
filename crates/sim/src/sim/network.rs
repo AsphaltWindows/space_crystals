@@ -31,7 +31,7 @@ use crate::tunnel;
 
 impl Sim {
     /// Every unit held off the map (plan decision T30, `crate::network`), in id order: those inside the Tunnel
-    /// Networks, the Agents building sites, and (slice M5-F1) those inside the buildings that hold units
+    /// Networks, the Agents building sites, and those inside the buildings that hold units
     /// (`network::Place`). None of them is among [`Sim::objects`].
     pub fn held(&self) -> impl Iterator<Item = &Held> + '_ {
         self.held.values()
@@ -108,7 +108,7 @@ impl Sim {
     /// reference to it on the map ends as for a removal, without the effects of a death (`Sim::forget_references`:
     /// "orders, attacks and follows on it end, and rallies on it reset"; no `Died`, no `Removed`, no refund). Its own
     /// orders, "queued ones included", its move and its attack are cleared (design change 0249: "it is idle
-    /// inside"); what it carries stays (an Agent "keeps its load"), and so do its HP and its modes, but (M6-SB) its
+    /// inside"); what it carries stays (an Agent "keeps its load"), and so do its HP and its modes, but its
     /// tanks' toggles, which go off (`crate::patches`; design change 0425: "Entering the Tunnel Network switches both
     /// toggles off: it comes out with both off"). `entered` says whether it walked in, for the transit delay
     /// (`Held::entered`). Returns whether there was such an object.
@@ -161,7 +161,7 @@ impl Sim {
 
     /// Plan decision T30: held unit `id` comes back onto the map at `pos`, facing along `facing`, the object it was
     /// (its id, HP, load and modes), without an order. The caller found the spot clear (`Sim::check_unit_fits`; out
-    /// of an exit doorway, `Sim::doorway_spot`, slice M5-F1). Returns whether there was such a held unit. (M5-N2) It
+    /// of an exit doorway, `Sim::doorway_spot`, slice M5-F1). Returns whether there was such a held unit. It
     /// comes out with no attack under way: one that fired from inside (`combat::occupants`, plan decision T72: "A held
     /// object keeps it, and leaving clears it") drops its target and its sequence, as every unit held had at
     /// [`Sim::take_off_map`], and a unit without a weapon of its own that fired a stand-in's the sequence it had inside
@@ -184,14 +184,14 @@ impl Sim {
     /// The held units `ids` leave the game (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`: "any
     /// unit inside the Tunnel Network that can no longer exit through any remaining Tunnel [...] is destroyed"; slice
     /// M4-H calls it), each with a `SimEvent::Removed`, in id order; an eject queue that reserved one lets it go.
-    /// (M6-CM) A Disciple's illusions go with it, those held too and those on the map after it, through the removal
-    /// path (`Sim::illusions_of`, `crate::mirage`). (M6-ST1) A carrier's passengers go with it (`crate::carry`), "above
+    /// A Disciple's illusions go with it, those held too and those on the map after it, through the removal
+    /// path (`Sim::illusions_of`, `crate::mirage`). A carrier's passengers go with it (`crate::carry`), "above
     /// ground or underground".
     pub(super) fn remove_held(&mut self, ids: &[ObjectId]) {
         let (illusions, held_illusions) = self.illusions_of(ids);
         let mut gone: Vec<ObjectId> = ids.to_vec();
         gone.extend(held_illusions);
-        // (M6-ST1) A held carrier's passengers go with it (`Sim::passengers_of`, `crate::carry`).
+        // A held carrier's passengers go with it (`Sim::passengers_of`, `crate::carry`).
         gone.extend(self.passengers_of(ids));
         gone.sort_unstable();
         gone.dedup();

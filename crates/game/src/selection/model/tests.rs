@@ -128,7 +128,7 @@ fn a_control_state_drops_objects_from_both() {
 /// `systems/controls/selection.md > ControlState`: a removal resets the ObjectInterfaceState only when it takes
 /// away the ActiveGroup (`systems/controls/interface.md > AwaitingTarget > Selection changes while targeting`:
 /// "Targeting is only cancelled if the whole ActiveGroup is gone"), whose next group in Tab order becomes active
-/// (design change 0199).
+/// .
 #[test]
 fn a_removal_resets_the_interface_state_only_with_the_active_group() {
     let awaiting = InterfaceState::awaiting(crate::command_ui::PanelCommand::Attack);
@@ -293,7 +293,7 @@ fn a_completed_building_joins_the_finished_group() {
 
 /// A mode toggle's press (design change 0198, `ControlState::toggle`): the pressed units switch type at once, to the
 /// one the sim gives them, and join that type's group, merging with its units, and that group becomes the
-/// ActiveGroup, in its DefaultState (design change 0199). Four Sabres (active) and six Rifles: Convert on the Sabres
+/// ActiveGroup, in its DefaultState. Four Sabres (active) and six Rifles: Convert on the Sabres
 /// gives ten Rifles in one active group; Convert on the ten, ten Sabres. Raise Shield on two Peacekeepers makes them
 /// Peacekeepers (Shielded), with the one selected already, and that group becomes active, whichever was (the Guards'
 /// here, which no press from the panel can be: it goes to the ActiveGroup). A toggle that switches none of its units

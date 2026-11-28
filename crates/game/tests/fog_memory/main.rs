@@ -1,9 +1,9 @@
 //! What the client shows of the structures and resources the local player remembers (`core/vision.md > Explored`):
 //! Explored tiles show their records, as last seen, never the live objects there; only a GDO player may select a
 //! remembered SupplyDeliveryStation (`> Explored Selectability`), whose InfoPanel shows it as last seen but with the
-//! station's real delivery timer (design change 0057); and a shot from the fog shows from the fog edge, a shooter's it
+//! station's real delivery timer; and a shot from the fog shows from the fog edge, a shooter's it
 //! revealed too (design changes 0177 and 0293; 0293 replaced 0206 and 0244, which drew those at the player's own
-//! objects whole); and the markers on a remembered target stay on its record (design change 0139). Headless, one tick
+//! objects whole); and the markers on a remembered target stay on its record. Headless, one tick
 //! per update, as in `fog.rs`.
 //!
 //! One test binary: `records` (the records drawn on Explored tiles, an enemy structure's as placed, a Tunnel's at the
@@ -113,7 +113,7 @@ fn world_with(faction: Faction, station: SpawnSettings) -> App {
     app
 }
 
-/// Moves player 1's scout to tile (`x`, `y`) in the next tick, and runs on through the fog delay (design change 0178),
+/// Moves player 1's scout to tile (`x`, `y`) in the next tick, and runs on through the fog delay,
 /// until the tiles it left are Explored: (20, 7) sees neither the patch nor the station.
 fn scout_to(app: &mut App, x: i32, y: i32) {
     move_to(app, ObjectId(SCOUT), x, y);

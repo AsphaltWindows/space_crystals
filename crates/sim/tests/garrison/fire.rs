@@ -1,6 +1,6 @@
 //! The occupants' fire (`factions/cults/structures/garrison.md`: "Infantry enter the Garrison and fire from inside it:
 //! Recruits fire **as if they were Militants** [...], while Militants and Gunners fire their own weapons. Without units
-//! inside, the Garrison does not attack"; `> Garrisoning > Range bonus`, `> Targets`; (M6-CM) design change 0450:
+//! inside, the Garrison does not attack"; `> Garrisoning > Range bonus`, `> Targets`; design change 0450:
 //! "**Disciples and illusions don't fire** from inside"), from its footprint (`combat::occupants`). The illusions' part
 //! of 0450 is `tests/mirage/`'s.
 //!
@@ -123,7 +123,7 @@ fn a_garrison_with_four_militants_fires_at_range_5() {
 /// Militant's normal Range" of 4 grid units, no bonus, and "**Augmentations don't change the borrowed attack**: a
 /// Recruit inside fires the Militant's attack unchanged": a Recruit with both augmentations deals the Militant's 4 a hit
 /// (its own blow is 3), a shot every 8 ticks (Aim 2, Firing 2, Cooldown 1, Reload 3), on a target 3.9 grid units off
-/// the footprint, and never on one 4.1 off it. (M6-CM) No longer a Disciple, which fires nothing (design change 0450,
+/// the footprint, and never on one 4.1 off it. No longer a Disciple, which fires nothing (design change 0450,
 /// [`disciples_inside_dont_fire_and_a_recruit_with_them_does`]).
 #[test]
 fn a_recruit_inside_fires_the_militants_attack_unchanged() {
@@ -221,7 +221,7 @@ fn an_empty_garrison_does_not_attack() {
     assert!(hits_on(&t, near).iter().any(|&(_, attacker, _)| attacker == militant));
 }
 
-/// (M6-CM) Design change 0450's Verification, its first two steps: "Put 2 Disciples in a Garrison near an enemy: the
+/// Design change 0450's Verification, its first two steps: "Put 2 Disciples in a Garrison near an enemy: the
 /// Garrison doesn't fire. Add a Recruit: it fires (the Militant's attack)." Two Disciples go in, and an enemy 1 grid unit
 /// off the footprint is never shot at; a Recruit joins them, and it alone fires at the enemy, 4 a hit. (The third step,
 /// with illusions in place of the Disciples, is `tests/mirage/`'s.)

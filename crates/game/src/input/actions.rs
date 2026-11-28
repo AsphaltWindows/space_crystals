@@ -79,7 +79,7 @@ pub enum InputAction {
     /// Modifier: `systems/controls/commands.md > Unit Command`: a command issued while it is held is appended to
     /// the queue instead of replacing it.
     Queue,
-    /// Modifier of the selection's add inputs (design changes 0049, 0052 and 0053): a click toggles an own unit in
+    /// Modifier of the selection's add inputs: a click toggles an own unit in
     /// the selection (`systems/controls/selection.md > MapClickSelection`), a box adds what it selects
     /// (`systems/controls/selection.md > BoxSelection > Shift + box (add)`), and with
     /// [`InputAction::SelectSameType`] a click adds all own units of that type on screen. On a portrait, it removes
@@ -97,7 +97,7 @@ pub enum InputAction {
     /// Debug only, like [`InputAction::DebugSwitchPlayer`]: turns the fog of war off and on (`crate::fog`), a view
     /// option for QA. Placeholder binding.
     DebugToggleFog,
-    /// (Slice M5-X2) Debug only, in a game with a data directory (`--tuning`, `crate::data`): restarts the game as the
+    /// Debug only, in a game with a data directory (`--tuning`, `crate::data`): restarts the game as the
     /// playtest menu's Restart does, reads the directory again and gives the new game its rules in its first tick.
     /// Placeholder binding: F8, which nothing else takes.
     DebugRestartWithData,
@@ -111,13 +111,13 @@ pub enum InputAction {
     ReplaySlower,
     /// Replay playback: the next faster speed.
     ReplayFaster,
-    /// (Slice M5-S7, design change 0413) `core/camera.md > Window Mode`: switches the window between borderless full
+    /// `core/camera.md > Window Mode`: switches the window between borderless full
     /// screen and a window (`crate::platform`). The design's placeholder keys: F11, and Alt + Enter.
     ToggleFullscreen,
-    /// (Slice M5-S7, design change 0414) `core/game_rules.md > Playtest menu (temporary)`: opens the playtest menu
+    /// `core/game_rules.md > Playtest menu (temporary)`: opens the playtest menu
     /// during a game, which pauses it, and closes it again (`crate::playtest_menu`). The design's key: F10.
     PlaytestMenu,
-    /// (Slice M5-MM2, design change 0443) `systems/controls/hud.md > Minimap > Alerts`: "Jump to the latest alert:
+    /// `systems/controls/hud.md > Minimap > Alerts`: "Jump to the latest alert:
     /// **Space** (user, 2026-11-26; default key): centres the camera on the **latest** alert's spot"
     /// (`crate::hud::minimap::alerts`); "Later notifications of other kinds (none yet) will use the same key". The
     /// game's, in a game, a play-test and a replay's playback alike, where the pings are the shown player's.
@@ -150,11 +150,11 @@ impl InputAction {
         self.context().is_none_or(|c| c == context)
     }
 
-    /// (Slice M5-S7) Whether the action reaches the client's systems while a modal UI holds the input
+    /// Whether the action reaches the client's systems while a modal UI holds the input
     /// ([`super::Modal`]: the playtest menu, while game input is blocked): the window's full-screen toggle and the
     /// menu's own key, which work whatever holds the input, and the debug keys, which change only what the client
     /// shows (whose view, the fog), so that at the end of a hot-seat game each player still sees their own result under
-    /// the menu (`crate::hud::outcome`). (Slice M5-X2) And F8, which is the menu's Restart with the data directory
+    /// the menu (`crate::hud::outcome`). And F8, which is the menu's Restart with the data directory
     /// read again ([`InputAction::DebugRestartWithData`]), and closes the menu as its Restart does. Every other action
     /// is the modal UI's alone ([`super::ActionState::modal_pressed`]).
     pub fn passes_modal(self) -> bool {

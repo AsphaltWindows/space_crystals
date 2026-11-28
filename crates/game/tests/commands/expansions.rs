@@ -1,4 +1,4 @@
-//! A Tunnel's expansions in the client (slice M4-F; design changes 0254, 0257, 0290 and 0291): W opens the ExpandMenu,
+//! A Tunnel's expansions in the client: W opens the ExpandMenu,
 //! nine expansion slots and then the Laser Turret; an entry's placement, its ghost held within the Tunnel Area while
 //! the area shows, green over a standing unit and red over a crystal patch; a click that builds, one the bank can't
 //! pay; Z back to the menu; the Tunnel's operation in its InfoPanel, its menu greyed meanwhile, the site's X alone with
@@ -153,12 +153,12 @@ fn placing_hideout() -> InterfaceState {
     InterfaceState::AwaitingPlacement(Placing::expansion(ObjectId(TUNNEL), HIDEOUT))
 }
 
-/// Design change 0291's verification, "The ExpandMenu shows nine expansion slots and then the turret": W opens it
-/// (design change 0257), the Hideout in Q, the Optics Lab in W and the Chemical Plant in E (slice M4-K), the Vehicle
-/// Assembly in A (slice M6-SV), the Forge in S and the Aerospace Assembly in F (slice M6-SD) and the Null Chamber in D
-/// (slice M6-SN), each greyed by its gate: this Tunnel is at Tier 1 ("Tier Requirement - 2", "- 3"); the Vault in R
-/// (slice M6-SB), greyed by its TechPrerequisite: this player owns no Hideout; the Orbital Command in X, greyed by its
-/// tier, Z being Back, and the Laser Turret in C (slice M4-S2), greyed by its gate with its prerequisite: this
+/// Design change 0291's verification, "The ExpandMenu shows nine expansion slots and then the turret": W opens it,
+/// the Hideout in Q, the Optics Lab in W and the Chemical Plant in E, the Vehicle
+/// Assembly in A, the Forge in S and the Aerospace Assembly in F and the Null Chamber in D,
+/// each greyed by its gate: this Tunnel is at Tier 1 ("Tier Requirement - 2", "- 3"); the Vault in R,
+/// greyed by its TechPrerequisite: this player owns no Hideout; the Orbital Command in X, greyed by its
+/// tier, Z being Back, and the Laser Turret in C, greyed by its gate with its prerequisite: this
 /// player owns no Optics Lab. A greyed entry says why and leaves the menu open;
 /// Z goes back to DefaultState, and so does Escape. A right-click does the Tunnel's, nothing, and the menu stays open
 /// (design change 0400: "right-click **doesn't reset a menu**").
@@ -222,7 +222,7 @@ fn w_opens_the_expand_menu_nine_expansions_then_the_turret() {
 /// is accepted": the ghost is green over the Guard. East of the area the ghost stays at its edge, on the crystal patch:
 /// red, and a click there says why and sends nothing. Z goes back to the ExpandMenu ("**Z**: returns to ExpandMenu"), Q
 /// places again, and a click over the Guard builds the Hideout there (one `TunnelCommand::Expand`) and returns to
-/// DefaultState: paid at once (design change 0254), the Guard where it stood.
+/// DefaultState: paid at once, the Guard where it stood.
 #[test]
 fn the_ghost_stays_in_the_area_and_a_click_builds_the_hideout() {
     let mut app = expansion_game();
@@ -292,10 +292,10 @@ fn an_expansion_the_bank_cant_pay_says_so() {
     assert_eq!(interface(&app), InterfaceState::ExpandMenu);
 }
 
-/// `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254): while the Tunnel builds a
+/// `factions/syndicate/tunnel_menus.md > Expansions under construction`: while the Tunnel builds a
 /// Hideout, "**The Tunnel meanwhile** shows the progress" (its InfoPanel's activity), its ExpandMenu's entries are
 /// greyed ("A Tunnel can only perform one operation at a time") and its X is no longer greyed. The site "offers only
-/// **X Cancel Construction**", and (M5-S6) C Set Rally Point next to it, a Hideout being a building that will produce
+/// **X Cancel Construction**", and C Set Rally Point next to it, a Hideout being a building that will produce
 /// units (design change 0396: "Its unfinished panel adds **C: Set Rally Point**, next to Cancel"); it shows its
 /// progress bar. "The Tunnel's X cancels whatever operation it is running": the site goes, "refunding **75%** of its
 /// cost".

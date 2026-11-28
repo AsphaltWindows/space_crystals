@@ -21,7 +21,7 @@ use crate::selection::LocalControl;
 /// holds the building ready, whose ActiveGroup is no longer Drones or the Beacon, or one under deployment (design
 /// change 0116), or any of them whose selection is no longer commandable (no longer all the player's, or the game is
 /// over: design change 0101), goes back to DefaultState. A selected unit that died has already left the selection
-/// (`crate::selection`), and with the ActiveGroup left the target is still awaited (design change 0069).
+/// (`crate::selection`), and with the ActiveGroup left the target is still awaited.
 pub(in crate::command_ui) fn validate_interface(mut control: LocalControl) {
     let state = control.state();
     if state.interface == InterfaceState::DefaultState {
@@ -61,17 +61,17 @@ pub(in crate::command_ui) fn cancel_on_escape(actions: Res<ActionState>, mut con
 /// give its one constructor a construction command and return to DefaultState ("CommandIssuingTransition, returns to
 /// DefaultState"). A Beacon's enter its Warp In menus and a Warp In's placement on it (`factions/colonists/economy.md >
 /// Beacon > Beacon ObjectInterfaceState`, design change 0122: the Beacon Tabbed to), the Drones' W the placement of a
-/// Beacon (design change 0125), an Egress Node's F selects its returning Drones instead
+/// Beacon, an Egress Node's F selects its returning Drones instead
 /// (`factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`, slice M3-J2), and the X of
-/// whatever transforms cancels it (design change 0116). A Tunnel's E opens its EjectMenu, whose tiles each send the
+/// whatever transforms cancels it. A Tunnel's E opens its EjectMenu, whose tiles each send the
 /// Tunnel an Eject, the menu staying open (`factions/syndicate/tunnel_menus.md > EjectMenu`, slice M4-J2); its W opens
 /// its ExpandMenu, whose entries enter their placement in the Tunnel Area, and its X cancels its operation
 /// (`factions/syndicate/tunnel_menus.md > ExpandMenu`, slice M4-F). A pool building's Q, W, E and R open their
-/// KindMenus, whose entries train or release at once, the menu staying open, and its A ejects (slice M5-F2); an
+/// KindMenus, whose entries train or release at once, the menu staying open, and its A ejects; an
 /// Altar's tiles open its AugmentMenus, whose entries augment or release at once, the menu staying open (slice
-/// M5-N1b). (M5-N11) A Prayer-mobile's R and F cast at once, from where it stands. Back (Z) returns to the previous
+/// M5-N1b). A Prayer-mobile's R and F cast at once, from where it stands. Back (Z) returns to the previous
 /// state. While a target
-/// is awaited or a building placed the other commands are unavailable (design change 0066), and so is a production or
+/// is awaited or a building placed the other commands are unavailable, and so is a production or
 /// construction command the gate would refuse (design change 0081; never for the army cap, 0143): [`press`] finds
 /// nothing to do for them, and a greyed-out button says why it is ([`CommandRefused`], design change 0162: "nothing is
 /// issued, and the player gets the same feedback as when an order is refused, naming the reason"). Nothing while the selection isn't commandable (a defeated player's, or
@@ -124,7 +124,7 @@ pub(in crate::command_ui) fn press_command_slots(
                 }
             }
             SlotPress::Cast(command, ability) => {
-                // (M5-N11) From where the one Prayer-mobile of the ActiveGroup (Ungroupable) stands: the sim takes the
+                // From where the one Prayer-mobile of the ActiveGroup (Ungroupable) stands: the sim takes the
                 // area from it, the point names nothing (`sc_sim::Sim::check_cast`).
                 let casters = recipients(&state.selection, command);
                 let at = casters.first().and_then(|&id| control.sim().object(id)).map(|o| o.pos);
@@ -147,7 +147,7 @@ pub(in crate::command_ui) fn press_command_slots(
             }
             SlotPress::AwaitPlacement(kind) => {
                 // The constructor of the ActiveGroup, which holds the building ready: its one Deployment Center or
-                // Extraction Facility (Ungroupable), or (M6-GR) the first of its Defense Systems (Groupable), whose
+                // Extraction Facility (Ungroupable), or the first of its Defense Systems (Groupable), whose
                 // construction the panel shows (`templates::gdo::defense_system`).
                 if let Some(&constructor) = recipients(&state.selection, PanelCommand::PlaceReady(kind)).first() {
                     let placing = Placing::new(constructor, kind);
@@ -174,7 +174,7 @@ pub(in crate::command_ui) fn press_command_slots(
                 let builders = recipients(&state.selection, PanelCommand::Build(kind));
                 let shared = (state.selection.active_group()).is_some_and(|group| shares_builds(group.kind()));
                 let placing = match builders[..] {
-                    // (M5-J1) The Recruits of the ActiveGroup (Groupable: every selected Recruit), who build it
+                    // The Recruits of the ActiveGroup (Groupable: every selected Recruit), who build it
                     // together (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`).
                     [_, ..] if shared => Some(Placing::recruits(kind)),
                     // The one Agent of the ActiveGroup (Ungroupable), the one Tabbed to.

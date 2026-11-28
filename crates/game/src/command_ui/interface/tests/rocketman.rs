@@ -1,4 +1,4 @@
-//! (M5-K) The Rocketman's panel as plain data (`factions/gdo/units/rocketman.md > Placeholder stats`: "Panel:
+//! The Rocketman's panel as plain data (`factions/gdo/units/rocketman.md > Placeholder stats`: "Panel:
 //! BasicCombatUnitInterfaceState, plus **R: Target Lock** (targeted: left-click an enemy unit or structure)"). In a
 //! game: `crates/game/tests/commands/rocketman_ui.rs`.
 

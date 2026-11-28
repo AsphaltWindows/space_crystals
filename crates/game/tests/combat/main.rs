@@ -2,7 +2,7 @@
 //! (with shield bars over those that have Shields) and a marker where a unit died, each kept for its number of
 //! ticks. Headless, one tick per update, as in
 //! `client.rs`. How the fog of war hides them is tested in `fog.rs`. The Gunner's shots, which can miss, are in
-//! [`gunner`]; (M5-N4b) the Shroud clouds and their releases in [`shroud`].
+//! [`gunner`]; the Shroud clouds and their releases in [`shroud`].
 
 mod gunner;
 mod shroud;
@@ -259,7 +259,7 @@ fn a_disciple_shows_an_energy_bar_under_its_hp_bar() {
     assert_eq!(shown(&app), [(1.0, Some(50.5 / 200.0)), (1.0, None)]);
 }
 
-/// (M6-GH1) An aircraft's ammo shows as pips under its HP bar (plan §GH1: "the Hornet's ammo pips"; Placeholder, not
+/// An aircraft's ammo shows as pips under its HP bar (plan §GH1: "the Hornet's ammo pips"; Placeholder, not
 /// in the design's art): a Hornet's missiles left of its 5 (`factions/gdo/units/hornet.md > AttackAttributes`: "Ammo: **5
 /// missiles**"), 2 once it has fired three at a Prospector. Its bars show as the HP bar does, while it is selected or
 /// damaged; a Peacekeeper beside it, selected too, has no pips.
@@ -295,7 +295,7 @@ fn a_hornet_shows_its_missiles_left_as_pips_under_its_hp_bar() {
     assert_eq!(pips(&app), [Some((2, 5)), None, None], "and the Prospector, damaged");
 }
 
-/// (M6-ST1) A carrier's passengers show as pips over its HP bar, to its owner (plan §ST1: "the passenger pips";
+/// A carrier's passengers show as pips over its HP bar, to its owner (plan §ST1: "the passenger pips";
 /// Placeholder, not in the design's art): a Subterranean Transport's places taken of its 4
 /// (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "**Capacity 4** infantry"), none and then
 /// 2 once two Guards have boarded it. Its bars show as the HP bar does, while it is selected or damaged; player 2's
@@ -382,7 +382,7 @@ fn a_structure_shows_its_bar_along_the_top_of_its_footprint() {
 /// Design change 0207: every Syndicate laser is drawn red, whoever fires it, and other shots as tracers in their
 /// shooter's colour. Player 1 (blue) has a Guard and an Agent; both attack player 2's Peacekeeper. The Guard's laser
 /// rifle is a red laser, drawn red; the Agent's pistol, its first shot 4 ticks after the order (Aim 3, Fire 1), is a
-/// tracer like the Peacekeeper's. The Laser Turret's laser is red too (slice M4-S1).
+/// tracer like the Peacekeeper's. The Laser Turret's laser is red too.
 #[test]
 fn a_guards_laser_is_drawn_red() {
     // In the order they are spawned.
@@ -436,7 +436,7 @@ fn a_guards_laser_is_drawn_red() {
     assert_eq!(ShotStyle::of(Some(ObjectKind::LaserTurret)), ShotStyle::RedLaser);
 }
 
-/// Slice M4-U: the Grenadier's grenade is no laser (design change 0207 makes the Syndicate's lasers red) and no shot:
+/// The Grenadier's grenade is no laser (design change 0207 makes the Syndicate's lasers red) and no shot:
 /// a projectile in its thrower's style ([`ShotStyle::Grenade`], plan decision T52: "The styles come from each kind's
 /// client module"), drawn from its launch to where it lands, and then a blast there. Player 1's Grenadier attacks
 /// player 2's Peacekeeper, 160 su east: its grenade leaves at the end of its Firing (Aim 6, Firing 2) and lands 20
@@ -509,7 +509,7 @@ fn drawn_in(app: &mut App, color: Color) -> bool {
     (colors.iter()).any(|c| c[3] > 0.0 && (0..3).all(|i| (c[i] - rgb[i]).abs() < 1e-4))
 }
 
-/// (M5-S8) Design change 0445: the Rocketman's missiles burst as area damage (`factions/gdo/units/rocketman.md`: "an
+/// Design change 0445: the Rocketman's missiles burst as area damage (`factions/gdo/units/rocketman.md`: "an
 /// AoERadius of **32 su**"), each burst the grenade's blast at that radius, its ring in its shooter's colour. Player
 /// 1's Rocketman attacks player 2's Peacekeeper, 256 su east: its missile flies 16 ticks (16 su a tick) and bursts
 /// there, on the ground, a ring in player 1's blue. Then it locks onto player 2's Sparrow, circling far off: its locked

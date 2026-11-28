@@ -1,4 +1,4 @@
-//! (M5-K) The Target Locks' reticles: one on each lock's target, at its body, for the lock's owner alone, filling as
+//! The Target Locks' reticles: one on each lock's target, at its body, for the lock's owner alone, filling as
 //! LockOnDuration runs, then locked; none once the lock is gone.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};

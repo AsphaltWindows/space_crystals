@@ -1,4 +1,4 @@
-//! (M6-S6a) `systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands` (design change
+//! `systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands` (design change
 //! 0454, answering Q0179) and `systems/controls/command_behaviors.md > AttackingLocation` (design change 0460,
 //! answering Q0184: "**Can't aim from where it stands** applies"): "A unit in range that **can't bring its weapon to
 //! bear from where it stands** (e.g. a hull-aiming unit whose turn is stopped by a wall or cliff beside it)" "moves to
@@ -6,7 +6,7 @@
 //! wait in place, and doesn't give up for this reason". "How the spot is chosen is the Director's call": this module's,
 //! a placeholder throughout (the numbers are `tuning::orders::Orders`'s `aim_*`). The behaviours that close in on a
 //! target run it (`super::engage::close_in`, and `super::attack_ground` for a location: [`Mark::point`]); it reads the
-//! tiles only, as the owner knows them ([`World::plan_grid`]): units move, and yield (design change 0035).
+//! tiles only, as the owner knows them ([`World::plan_grid`]): units move, and yield.
 //!
 //! - **Who can't aim from where it stands** ([`stuck`]), its mark in range. Every other unit can: infantry turns on the
 //!   spot, and a turret that turns all the way round needs no turn of its base.
@@ -63,7 +63,7 @@ use crate::ruleset::rules;
 use crate::shape::{Shape, bounding_half};
 use crate::units::{SU_PER_GU, TilePos, gu};
 
-/// What a unit aims at ([`spot`]): an object, as its owner sees it, or (design change 0460) an Attack Ground's
+/// What a unit aims at ([`spot`]): an object, as its owner sees it, or an Attack Ground's
 /// location.
 #[derive(Copy, Clone, Debug)]
 pub(super) struct Mark {
@@ -312,7 +312,7 @@ fn beyond_its_circles(def: &UnitDef, attrs: &AttackAttrs, pos: Vec2, at: Vec2) -
     turn_radius(def).is_none_or(|radius| pos.distance(at) >= 2.0 * radius + margin(attrs))
 }
 
-/// (M6-S6a) How far beyond the rims of the circles it turns on a unit that can't turn in place needs its mark to come
+/// How far beyond the rims of the circles it turns on a unit that can't turn in place needs its mark to come
 /// round onto it with its weapon, `attrs`: `Orders::aim_turn_margin_su`, and the weapon's MinRange (design change 0460:
 /// the Assault Bike's 1 grid unit). **Placeholder (not in the design: how a vehicle comes round onto a mark beyond its
 /// MinRange)**: coming round at speed, it brakes straight on, up to 78 su from the Bike's top speed, and from a mark

@@ -1,4 +1,4 @@
-//! (M6-CM) The Disciple's Mirage and its illusions (`factions/cults/units/disciple.md > Spells > Mirage`; design change
+//! The Disciple's Mirage and its illusions (`factions/cults/units/disciple.md > Spells > Mirage`; design change
 //! 0448, with design change 0450's correction and 0452's answer to Q0185; `sc_sim::mirage`), played through the gate,
 //! one test binary:
 //! - `cast`: F's four illusions north, east, south and west of the Disciple, 1 grid unit off, for 50 energy (0448's

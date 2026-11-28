@@ -104,7 +104,7 @@ fn in_top_bar(app: &mut App, note: TopBarNote) -> bool {
 }
 
 /// The play-test's game setup is no part of the map: each slot's faction, the slot you play and the seed are chosen
-/// in the editor, and play-tests run with debug commands on. (M5-S6) The game's top bar says it is a play-test,
+/// in the editor, and play-tests run with debug commands on. The game's top bar says it is a play-test,
 /// "Play-test (F5)", a note in its own row (`TopBarNote::PlayTest`) where the editor laid a banner over the bar's
 /// figures (found by slice M5-Z3); the note goes with the play-test.
 #[test]

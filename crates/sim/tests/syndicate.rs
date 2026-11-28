@@ -311,7 +311,7 @@ fn an_enemy_never_sees_an_owned_hideout() {
 }
 
 /// `factions/syndicate/tunnels.md > Losing Tunnels`: hiding is for owned expansions only. A neutral Hideout is seen
-/// and recorded like any neutral structure, from the start (design change 0159), by every player.
+/// and recorded like any neutral structure, from the start, by every player.
 #[test]
 fn a_neutral_hideout_is_visible() {
     let mut t = syndicate(&flat(24, 10))
@@ -336,7 +336,7 @@ fn a_neutral_hideout_is_visible() {
 }
 
 /// `factions/syndicate/units/agent.md > Attack`: the pistol, "one shot every 20 frames", Range 2 grid units,
-/// edge to edge (design change 0031). On Hold Position, an Agent's first hit on an enemy Peacekeeper lands after its
+/// edge to edge. On Hold Position, an Agent's first hit on an enemy Peacekeeper lands after its
 /// Aim of 3 frames, in tick 5, and then every 20 ticks, at a gap of 128 su; 1 su further, never.
 #[test]
 fn an_agent_shoots_an_enemy_peacekeeper_every_20_ticks_up_to_2_gu() {
@@ -359,7 +359,7 @@ fn an_agent_shoots_an_enemy_peacekeeper_every_20_ticks_up_to_2_gu() {
 /// Plan decision T39 (`factions/syndicate/tunnels.md > Tiers`): a Tunnel has its tier's MaxHP, 600 at Tier 1; set to
 /// Tier 2 (by the debug command here; upgrades come with slice M4-H) it has 800, and keeps its damage (design change
 /// 0231 point 4). There is no tier 4, and nothing but a Tunnel has a tier. A player who sees the Tunnel records the
-/// tier it sees (design change 0237), and keeps it once out of sight.
+/// tier it sees, and keeps it once out of sight.
 #[test]
 fn a_tunnels_tier_sets_its_max_hp() {
     let mut t = syndicate(&flat(28, 10))
@@ -417,7 +417,7 @@ fn a_tunnels_tier_sets_its_max_hp() {
     assert_eq!(remembered, Some((tier(2), Some(800.0))));
 }
 
-/// `core/map.md > Elevation` (design change 0005): an underground expansion may stand on sloped tiles, a surface
+/// `core/map.md > Elevation`: an underground expansion may stand on sloped tiles, a surface
 /// structure such as the Tunnel may not. For the ElevationModifier the Hideout stands at the level of the terrain
 /// under its centre (plan decision T32), here 1 on a footprint rising from 0 to 2.
 #[test]

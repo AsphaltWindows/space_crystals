@@ -13,7 +13,7 @@
 //!   from: they apply to what starts after the change.
 //!
 //! A value's structure is its serialization with every number and name blanked ([`Skeleton`]): two rulesets have the
-//! same structure when their skeletons are the same, and the first token where they part names the change. (M5-X2)
+//! same structure when their skeletons are the same, and the first token where they part names the change.
 //! The skeleton keeps each number's value beside its blank, which `Ruleset::check` compares with the built-in rules'
 //! ([`Skeleton::numbers_beside`]).
 
@@ -27,7 +27,7 @@ use serializer::Never;
 
 /// A place in a ruleset: the entry (the kind, the unit base, the tech or the ability, by name, or the part of the
 /// ruleset: `factions`, `tuning`) and the field, the innermost one named. Where a ruleset's structure differs from
-/// another's ([`super::Ruleset::structural_diff`]), or (M5-X1b) where a number isn't finite
+/// another's ([`super::Ruleset::structural_diff`]), or where a number isn't finite
 /// ([`super::Ruleset::non_finite`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct RuleField {
@@ -61,7 +61,7 @@ const FREE: &[(&str, &str)] = &[
 /// which the nav grids, the placement of every building and the space of every unit are built on (`Footprint`).
 const KEPT: &[(&str, &str)] = &[("Footprint", "w"), ("Footprint", "h")];
 
-/// (M5-X2) The name of the first enum variant `value` serializes, `""` for none: a kind's (`ObjectKind::HandOfHeaven`'s
+/// The name of the first enum variant `value` serializes, `""` for none: a kind's (`ObjectKind::HandOfHeaven`'s
 /// "HandOfHeaven"), as a [`RuleField`] names its entry.
 pub(super) fn variant_name<T: Serialize + ?Sized>(value: &T) -> &'static str {
     let skeleton = Skeleton::of(value);
@@ -98,7 +98,7 @@ struct Step {
     token: Token,
     entry: &'static str,
     field: &'static str,
-    /// (M5-X2) A number's value, `None` for any other token: what `Ruleset::check` compares
+    /// A number's value, `None` for any other token: what `Ruleset::check` compares
     /// ([`Skeleton::numbers_beside`]), which the structure doesn't.
     value: Option<f64>,
 }
@@ -117,10 +117,10 @@ pub(super) struct Skeleton {
     in_key: bool,
     /// Whether the number being serialized is structure ([`KEPT`]).
     keep_number: bool,
-    /// (M5-X1b) Whether the value being serialized stays out of the skeleton: a field in [`FREE`], whose numbers are
+    /// Whether the value being serialized stays out of the skeleton: a field in [`FREE`], whose numbers are
     /// checked all the same ([`Skeleton::non_finite`]).
     muted: bool,
-    /// (M5-X1b) The first number that isn't finite, if one isn't, and where.
+    /// The first number that isn't finite, if one isn't, and where.
     pub(super) non_finite: Option<RuleField>,
 }
 
@@ -156,7 +156,7 @@ impl Skeleton {
         }
     }
 
-    /// (M5-X2) The numbers of `other`, a skeleton of the same structure, each beside this one's at the same place,
+    /// The numbers of `other`, a skeleton of the same structure, each beside this one's at the same place,
     /// with where they are, in order: up to the first step where the two part, if they do (`Ruleset::check`). The
     /// numbers in [`FREE`] fields aren't in skeletons.
     pub(super) fn numbers_beside<'a>(

@@ -5,7 +5,7 @@
 
 use super::*;
 
-/// The plan's acceptance (slice M5-F2): "Eject All leaves reserved Recruits inside." Two of four Recruits reserved by
+/// The plan's acceptance: "Eject All leaves reserved Recruits inside." Two of four Recruits reserved by
 /// two Militants, Eject All lets the other two out and the reserved ones stay, to be trained in their turn; with only
 /// reserved Recruits inside, Eject All has nothing to eject ("Only available if StoredRecruits is not empty").
 #[test]

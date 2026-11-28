@@ -16,7 +16,7 @@ fn tile_spawn(kind: ObjectKind, x: i32, y: i32) -> Spawn {
     Spawn::new(kind, None, SpawnAt::Tile(t(x, y)))
 }
 
-/// Slice M2-I: a quarter turn swaps a footprint's sides for the snap, the area and the tiles (the Barracks is 3
+/// A quarter turn swaps a footprint's sides for the snap, the area and the tiles (the Barracks is 3
 /// wide and 2 tall unturned, design change 0079).
 #[test]
 fn turned_structures_snap_and_cover_their_turned_footprint() {
@@ -45,7 +45,7 @@ fn turned_structures_snap_and_cover_their_turned_footprint() {
     );
 }
 
-/// Slice M2-I: the one overlap the sim allows (`ObjectKind::may_overlap`), a plate onto an uncovered patch.
+/// The one overlap the sim allows (`ObjectKind::may_overlap`), a plate onto an uncovered patch.
 #[test]
 fn a_plate_goes_onto_an_uncovered_patch_only() {
     let mut map = scenarios::empty_map(8, 6);
@@ -253,7 +253,7 @@ fn the_palette_lists_every_object_type_once() {
     assert_eq!(sorted.len(), listed.len(), "no type twice");
     assert_eq!(sorted.len(), ObjectKind::ALL.len(), "every type");
     assert_eq!(groups[0].title, "Resources");
-    // (M6-GK) The GDO's mine, of a category of its own (design change 0426), in a group of its own.
+    // The GDO's mine, of a category of its own, in a group of its own.
     let mines = groups.iter().find(|g| g.title == "GDO mines").expect("the GDO's mines");
     assert_eq!(mines.kinds, [ObjectKind::Mine]);
 }

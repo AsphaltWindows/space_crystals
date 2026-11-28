@@ -3,7 +3,7 @@
 //! **Placeholder (the letters, not in the design)**, from `systems/controls/interface.md > CommandPanel > Standard Slot
 //! Assignments` and the other units' panels: Q Move, E Hold Position and X Stop, their BasicCombatUnitInterfaceState
 //! slots; R Pick Up Supplies, the slot the units' own commands take; S Drop Off Supplies, the Agent's Drop Off's; D
-//! Attach to Tower, and (M6-GS2) F, Unload All, which the design names. The chopper has no Load button
+//! Attach to Tower, and F, Unload All, which the design names. The chopper has no Load button
 //! (`factions/gdo/units/supply_chopper.md > Unit Transport`). The chopper is unarmed: its A is the selection's
 //! ([`super::super::attack_slot`]),
 //! shown only beside a unit that can attack.

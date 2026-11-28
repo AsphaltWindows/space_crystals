@@ -18,7 +18,7 @@ const DRONE: MovementAttrs = MovementAttrs::Drag {
 };
 
 /// 0035's Implementation impact: "Make sure creeping along an obstacle still counts as progress where it actually
-/// gets closer, so the stuck/give-up rule (0024) doesn't fire on a unit that is successfully scraping free."
+/// gets closer, so the stuck/give-up rule doesn't fire on a unit that is successfully scraping free."
 ///
 /// A Drone rests against a wall to its south, and its steering target lies far east and a little south, behind
 /// the wall's line: every tick its move runs into the wall, the blocked part is dropped and its velocity is 0, so

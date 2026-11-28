@@ -1,6 +1,6 @@
 //! A ready building (`factions/gdo/structures/deployment_center.md > BuildMenu (building ready)`,
 //! `factions/gdo/structures/deployment_center.md > AwaitingPlacement`): placed with a left-click where the ghost is
-//! green, once with Shift (design change 0071), refused by the sim when the game no longer allows it (plan decision
+//! green, once with Shift, refused by the sim when the game no longer allows it (plan decision
 //! T4), and placement left with Esc or Back for the build menu, with a right-click for DefaultState (design change
 //! 0400).
 
@@ -118,7 +118,7 @@ fn escape_and_back_leave_placement_for_the_build_menu_and_a_right_click_for_defa
     );
 }
 
-/// `systems/controls/interface.md > AwaitingTarget > Shift while placing` (design change 0071): a GDO
+/// `systems/controls/interface.md > AwaitingTarget > Shift while placing`: a GDO
 /// constructor has one building ready at most, so a Shift-click places it once and ends placement like a plain click;
 /// the next Shift-click places nothing.
 #[test]

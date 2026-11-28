@@ -167,7 +167,7 @@ fn the_nearest_tunnel_is_the_one_with_the_nearest_hatch() {
 }
 
 /// "A lost Tunnel means picking the nearest again" (the Drone's rule, design change 0170: at once for an Agent on
-/// its way there); with none left the Agent idles holding its load (0135).
+/// its way there); with none left the Agent idles holding its load.
 #[test]
 fn a_lost_tunnel_means_the_nearest_again() {
     let mut t = two_tunnels(1_000_000);

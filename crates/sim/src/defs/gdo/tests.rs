@@ -1,4 +1,4 @@
-//! (M6-GK) The GDO's kinds as a whole: every one of the design's is in the registry, and the ones of design change 0366
+//! The GDO's kinds as a whole: every one of the design's is in the registry, and the ones of design change 0366
 //! that no player makes yet are made by nothing until their slices (plan decision T84). The rules every kind follows
 //! are in `defs_are_consistent` (`defs/tests.rs`), and each kind's own numbers in its module's test.
 
@@ -92,7 +92,7 @@ fn economy_buildings() -> BTreeSet<String> {
 /// Every kind of the GDO's design, the M1 to M5 kinds, then slice M6-GK's ([`NEW`], plan decision T84). The list is
 /// complete: every structure of `factions/gdo/structures/` and every economy building of `factions/gdo/economy.md`
 /// has its kind, and so has every unit of `factions/gdo/units/`, with the second types of three of them, Peacekeeper
-/// (Shielded) (design change 0173), Artillery Rig (Deployed) (`factions/gdo/units/artillery_rig.md > Modes`) and the
+/// (Shielded), Artillery Rig (Deployed) (`factions/gdo/units/artillery_rig.md > Modes`) and the
 /// Drone Operator's drone (`factions/gdo/units/drone_operator.md > Placeholder stats`), and the Twister's mine
 /// (`factions/gdo/units/twister.md > Mines`). No other GDO kind exists.
 #[test]
@@ -132,12 +132,12 @@ fn the_gdo_kinds_are_every_designed_one() {
 }
 
 /// The kinds of [`NEW`] that a slice since M6-GK has made live, each with the kind whose list makes it, in the order
-/// the slices landed: (M6-GD) the Barracks' Drone Operator, and its drone, which the operator's stock launches
-/// (`UnitDef::stock`); (M6-GR) the Deployment Center's Radar Station and Defense System, and the Defense System's
-/// Missile Turret; (M6-GF) the Deployment Center's Factory, Advanced Mechanics and Industrial Powerplant, and the
-/// Factory's Raptor and Twister; (M6-GH1) the Airfield's Hornet; (M6-GA) the Factory's Artillery Rig, and each of its
-/// two types, which the other's vehicle deploy leads into (`UnitDef::vehicle_deploy`); (M6-GH2) the Deployment
-/// Center's Airfield; (M6-GL) the Deployment Center's Propulsion Labs and the Airfield's Dragonfly; the Deployment
+/// the slices landed: the Barracks' Drone Operator, and its drone, which the operator's stock launches
+/// (`UnitDef::stock`); the Deployment Center's Radar Station and Defense System, and the Defense System's
+/// Missile Turret; the Deployment Center's Factory, Advanced Mechanics and Industrial Powerplant, and the
+/// Factory's Raptor and Twister; the Airfield's Hornet; the Factory's Artillery Rig, and each of its
+/// two types, which the other's vehicle deploy leads into (`UnitDef::vehicle_deploy`); the Deployment
+/// Center's Airfield; the Deployment Center's Propulsion Labs and the Airfield's Dragonfly; the Deployment
 /// Center's Supply Tower, and the Supply Tower's Supply Chopper, which it produces and comes with
 /// (`StructureDef::supply_tower`).
 const LIVE: &[(ObjectKind, ObjectKind)] = &[
@@ -164,7 +164,7 @@ const LIVE: &[(ObjectKind, ObjectKind)] = &[
 
 /// The kinds that some live list makes, each with the kind whose list it is: a constructor's `Constructs` list
 /// (`StructureDef::constructs`), a Beacon's Warp In list, a producer's `Produces` list, a builder's builds, a unit's
-/// deploy, its Riot Shield's two types, a Legionnaire's two forms, (M6-GD) a unit's stock and (M6-GA) the type its
+/// deploy, its Riot Shield's two types, a Legionnaire's two forms, a unit's stock and the type its
 /// vehicle deploy leads into; and the menus of the
 /// Cults' Recruits and of the Syndicate's Agents, whose builders are their builds' (already listed).
 fn made() -> Vec<(ObjectKind, ObjectKind)> {
@@ -247,8 +247,8 @@ fn no_new_kind_is_made_yet() {
 }
 
 /// `factions/gdo/structures/deployment_center.md > Constructs`: the Deployment Center's eight new buildings, held or
-/// live ((M6-GR) the Radar Station and the Defense System; (M6-GF) the Factory, Advanced Mechanics and the Industrial
-/// Powerplant; (M6-GH2) the Airfield; (M6-GL) Propulsion Labs; the Supply Tower), each behind the buildings of its
+/// live (the Radar Station and the Defense System; the Factory, Advanced Mechanics and the Industrial
+/// Powerplant; the Airfield; Propulsion Labs; the Supply Tower), each behind the buildings of its
 /// "Requires" clause, its own TechPrerequisite (`StructureDef::requires`): the Supply Tower a Radar Station, the
 /// Factory a Barracks, the Radar Station a Generator, Advanced Mechanics a Factory, the Airfield Advanced Mechanics,
 /// Propulsion Labs an Airfield, the Industrial Powerplant Advanced Mechanics, and the Defense System a Radar Station

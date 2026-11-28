@@ -19,7 +19,7 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   and the player isn't defeated (`Defeated`, see *Economy > Defeat and the end of the game*), a debug command needs
   debug commands on (`DebugDisabled`), then the command's own rules: every id it names exists (`UnknownObject`) and, for
   a player's orders to objects, belongs to that player (`NotOwned`, through `Sim::referenced(id, Some(player))`; debug
-  commands and targets may name anyone's objects), positions are finite and on the map (`OffMap`; (M5-H1) an order's
+  commands and targets may name anyone's objects), positions are finite and on the map (`OffMap`; an order's
   finite point is clamped onto the map instead, `Map::clamp_point`, so that a click past the edge sends the units to
   the edge: plan decision T81, design change 0045), an order's target
   object is one the issuing player sees or remembers (`NotVisible`, below), spawns fit (`Spawn(SpawnProblem)`) and keep apart
@@ -40,17 +40,17 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   `DropOff(node)` (`factions/colonists/units/drone.md > Unit Commands`), and `Thrust(point)` (`crate::thrust`,
   `factions/syndicate/units/prism.md > Movement`: the units whose type has thrusts, `LacksAbility` if none, and of
   them those with a charge left, `NoCharges` if none; a queued one is judged as it is given, and ends at once if it
-  starts with no charge left, Placeholder Q0198). (M6-GH1) An Attack and an Attack Ground go
+  starts with no charge left, Placeholder Q0198). An Attack and an Attack Ground go
   to the units with ammo left, or whose weapon never runs out (`aircraft::armed`; `OutOfAmmo` if none). The gate
   takes an order whole or not at all, but tolerates stale selections: at most `MAX_ORDER_UNITS`
   ids (`TooManyUnits`), repeated ids count once, ids of objects that are gone and objects that take no orders are
   dropped, and nothing left is `NoUnits`; any id of another player's object rejects it (`NotOwned`). Points must be
   finite and on the map, target objects must exist (`UnknownObject`) and an attack's target be destructible
-  (`NotAttackable`); (M6-GF) an Attack goes to the units whose weapon can hit the target's domain (`systems/combat.md
-  > ValidTarget` 3), and none is `CannotHit(target)`: Twisters alone on a Peacekeeper. (Slice M6-S6a) By the client's
+  (`NotAttackable`); an Attack goes to the units whose weapon can hit the target's domain (`systems/combat.md
+  > ValidTarget` 3), and none is `CannotHit(target)`: Twisters alone on a Peacekeeper. By the client's
   own check (`combat::can_hit`, the target's domain as the player knows it, `Sim::known_domain`, as `Sim::aimed` has
   it: a landed aircraft's is `combat::object_domain`'s to say), so that the two can't disagree: the client sends those
-  units after the target instead, and finds an Attack none can carry out an invalid target (design change 0461). A
+  units after the target instead, and finds an Attack none can carry out an invalid target. A
   Gather's target is a Space Crystals patch the player sees or remembers, with no plate on it
   that the player knows of (`NotGatherable`; a remembered one judged by its record), a Drop Off's a drop-off of the
   player's own (`NotDropOff`), and only the workers among the units
@@ -59,7 +59,7 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   Beacon Deployment*) goes to the one Drone among the units (`NoWorkers` if none, `SeveralConstructors` if more: the
   client picks one, design change 0125), with a site allowed as far as the player knows, its pending sites reserved
   (`Unplaceable(PlacementProblem)`, not reported: `Sim::deploy_check`). `Enter(target)` (slice M4-C,
-  `systems/controls/commands.md > Enter`, `Sim::check_enter`) names the structure being entered (design change 0319),
+  `systems/controls/commands.md > Enter`, `Sim::check_enter`) names the structure being entered,
   the player's own (`NotOwned`): a Tunnel in operation, and goes to the units its tier lets in (`network::lets_in`: never to a unit whose type is one way, `OneWay` if all
   are; `NoTransit` if none), or a building that holds units, not a site (`UnderConstruction`; slice M5-F1), and goes to
   the units of the kinds it takes in (`NotAccepted` if none); anything else is `NotATunnel`. Any unit of the target's
@@ -89,16 +89,16 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   produce units, found as an order's units are (stale and repeated ids dropped, `NotOwned`); none is
   `Reject::NoProducers`. `Train(kind)` is taken when at least one producer queues the unit, else
   `CannotProduce(kind)`, `InsufficientCrystals` or `QueueFull` (the army cap is no reason: design change 0143 checks
-  it when production starts); a pool building takes no `Train` (slice M5-F2) but `TrainFrom { kind, from }`, the same
+  it when production starts); a pool building takes no `Train` but `TrainFrom { kind, from }`, the same
   at pool buildings alone, each needing as many free units of kind `from` as the unit costs Unit Control
   (`NoRecruit(from)`; one without them is passed over as a full queue is, `Refusal::NoRecruit`) but no free queue
   slot, its capacity bounding its queue; `Release(from)` when a pool building has a free unit of the kind
   (`NoRecruit`, `NoHolders` for none that holds units), free, and `ReleaseOf { kind, from }` alike, of a unit of the
-  type (slice M5-N1b); `Augment { kind, from, order }` at an Altar (`AlreadyAugmented`, `CannotAugment`, then as a
+  type; `Augment { kind, from, order }` at an Altar (`AlreadyAugmented`, `CannotAugment`, then as a
   `TrainFrom`, *Production > The Altar*); `Research(tech)` at a research structure (`CannotResearch`, `Researched`,
   `ResearchUnderWay`, `RequiresTech`, `Requires`, `QueueFull`, `InsufficientCrystals`: *Production > Research*);
   `CancelProduction` when a producer other than a
-  Recruitment Hall (design change 0342) has something queued, else `NothingQueued`; `SetRally` with a point on the
+  Recruitment Hall has something queued, else `NothingQueued`; `SetRally` with a point on the
   map (`OffMap`) or an object the
   player sees or remembers, as for an order's target (`UnknownObject`, `NotVisible`; the producer itself
   always). `Sim::validate` gives the interface the same answers for its buttons.
@@ -146,7 +146,7 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   units*): the player's buildings among `objects` that hold units take it, the player's other objects are ignored
   (`NotOwned` for another's, `NoHolders` if none is left). **`EjectAll`** (`factions/cults/structures/armory.md >
   Eject All`): those whose pool has a unit (`NothingInside` if none has) mark their pool for Eject All.
-  **`ReleaseOne(kind)`** (slice M5-N3): the staffed ones among them (`NoHolders` if none) with a free unit of the kind
+  **`ReleaseOne(kind)`**: the staffed ones among them (`NoHolders` if none) with a free unit of the kind
   (`NoRecruit(kind)` if none has) each mark the one that went in first (*Object model > Buildings that hold units*).
 - **`Command::Cast { casters, ability, at }`** (slice M5-N5, plan decision T76; `sim/casts.rs`, *Combat > Buffs*):
   of the player's `casters` that cast the ability (`LacksAbility` if none), in operation (`UnderConstruction` if
@@ -155,10 +155,10 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   and on a tile Visible to the player now, as the last tick left their vision (`OutOfSight`: "anywhere the player
   currently has vision"; `Sim::sees_point`, which the client's cast cursor and its click use too). `Sim::can_cast` is
   the checks but the point's, what the panel greys Q and W by. "No cooldowns": the Shrine casts again as soon as it
-  has the energy. `SimEvent::Cast` says where it went. (M5-N11) A cast round its caster or ahead of it (the
+  has the energy. `SimEvent::Cast` says where it went. A cast round its caster or ahead of it (the
   Prayer-mobile's Inspire and Suppress, *Combat > Inspire and Suppress*) has no point to check: `at` names nothing (the
   client sends the caster's position), the area is the caster's as the last tick left it, and `SimEvent::Cast` carries
-  the caster's position and its `facing`, which the client draws Suppress's arc along. (M6-GR) A caster of an ability
+  the caster's position and its `facing`, which the client draws Suppress's arc along. A caster of an ability
   with a cooldown casts only once it is over: the first in id order with the energy and no cooldown casts, and
   `CoolingDown` if every one with the energy waits; a Scan's point needs only be on the map (`AbilityArea::AnyPoint`,
   `OffMap` else, a point that isn't finite among them).
@@ -175,11 +175,11 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   damaged own object; a remembered one by its record) and `Sim::default_order(unit, target)` the sim's answer; the rally
   points use it (*Production > Rally points*), and the client's right-click calls `resolve` itself on what it shows
   (*Client architecture > Command UI*).
-  `tests/default_order.rs` has the table of unit kinds against targets. The rules on an object are data (slice M5-J1):
+  `tests/default_order.rs` has the table of unit kinds against targets. The rules on an object are data:
   `RULES`, a list of `Rule`s tried in order (Gather, GatherSupplies, DropOff, Enter, Assist, Repair, Attack), the
   first that applies (`Rule::order`) giving the order; a new default order is a `Rule` in its place in the list
   (slice M5-N8's Repair is after Enter and Assist, design changes 0322 and 0325: a damaged own building that the unit
-  can enter is entered; `Aimed::repair` against `repair::repairs`, *Economy > Repair*). (M5-S2b) **Unless it is
+  can enter is entered; `Aimed::repair` against `repair::repairs`, *Economy > Repair*). **Unless it is
   full**: the Enter row lets a building that holds units through to the Repair row while it has no room at the moment
   of the click (`Aimed::full`: `Sim::room` is 0, everyone inside counted, reserved units included; design change
   0378, answering Q0140: "a damaged enterable building that is **full at the moment of the click** resolves to
@@ -206,7 +206,7 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   the map, as the Altar gives them, slice M5-N1b; *Object model > The Cults*; since slice M5-N1a its HP follows its
   MaxHP, and
   `NotAugmentable` refuses Augmentations to a unit that can't have them, *Object model > Augmented stats*), and
-  (M5-X1b) `SetRules(rules)` (the game's rules from the next tick on, *Tunables > Generations*; `RulesStructural` for
+  `SetRules(rules)` (the game's rules from the next tick on, *Tunables > Generations*; `RulesStructural` for
   rules of another structure, `RulesNotFinite` for a NaN or an infinity, `RulesFull` when no generation is left), for
   development and QA. `Spawn`
   places a tile-based object in an
@@ -233,43 +233,43 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   sounds and
   UI. The sim never reads them, and tells each to every player; the client shows a player only what they may
   perceive of it (*Client architecture > Viewer events*). `ProjectileLaunched { shooter, target, from, to, lands_at }`
-  and `Blast { at, radius }` (slice M4-O) are a projectile leaving and landing; a blast's damage follows as a `Hit`
+  and `Blast { at, radius }` are a projectile leaving and landing; a blast's damage follows as a `Hit`
   for each object it took, which the client draws nothing of, and `Died` (see *Client architecture > Visuals*,
-  Combat effects). A TailDisjointed shot (slice M5-O3) is an `Attacked` on what it struck, its `to` the spot it
+  Combat effects). A TailDisjointed shot is an `Attacked` on what it struck, its `to` the spot it
   locked, or a `Missed { attacker, target, from, to }` when nothing was there: `target` is what it was aimed at, none
-  for the ground. `DeployFailed { drone, origin, problems }` (slice M3-F) is a Deploy that failed on arrival; the
+  for the ground. `DeployFailed { drone, origin, problems }` is a Deploy that failed on arrival; the
   client's feedback line says why (`command_ui/feedback.rs`). `TargetTooClose { unit, target }` (slice M3-L2, design
   change 0182) is an Attack order that failed because its target is inside the MinRange of a unit that can't move,
   or can't back off further (design change 0204 point 3); the feedback line says "Target too close". So does it for
-  `LocationTooClose { unit, at }` (slice M5-O3), the same failure of an Attack Ground at the location `at`.
+  `LocationTooClose { unit, at }`, the same failure of an Attack Ground at the location `at`.
   `SupplyStationEmpty { station, owner }` (slice M4-I, design change 0256 point 3) is a station whose last Supply was
   picked up, for each player gathering there; the client's notice says so (`hud/notices.rs`).
-  `EnteredNetwork { unit, tunnel }` and `LeftNetwork { unit, tunnel }` (slice M4-C) are a unit leaving the map
+  `EnteredNetwork { unit, tunnel }` and `LeftNetwork { unit, tunnel }` are a unit leaving the map
   for a Tunnel Network and coming back with its id: no `Removed` and no `Spawned` go with them. `EnterFailed { unit,
   target, full }` is an Enter that ended without the unit going in, `full` when a building that holds units had no
   room for it (the feedback line says "No room inside"). `EnteredBuilding { unit, building }`, `LeftBuilding { unit,
-  building }` and `Evacuated { unit, building }` (slice M5-F1) are the same for a building that holds units: in, out
+  building }` and `Evacuated { unit, building }` are the same for a building that holds units: in, out
   of its doorway by Eject All or a Release, and out inside its former footprint as it is destroyed, after its
   `Removed` (and after the `KindChanged` of a unit whose training was finished, design change 0349).
-  `ReleaseQueued { producer, unit }` and `ReleaseCancelled { producer, unit }` (slice M5-F2) are a pool building's
+  `ReleaseQueued { producer, unit }` and `ReleaseCancelled { producer, unit }` are a pool building's
   Release, queued and taken back by X or a refund; its trained unit is a `UnitProduced`. `AugmentQueued { producer,
-  unit, order }` and `AugmentCancelled { producer, unit, order, refund }` (slice M5-N1b) are an Altar's order, queued
+  unit, order }` and `AugmentCancelled { producer, unit, order, refund }` are an Altar's order, queued
   and taken back; its unit out augmented is a `UnitProduced`. `BuildFailed {
   worker, kind, origin, orientation, problems }`, `BuildRefunded { worker, kind, refund }`, `SiteStarted { worker,
   site }`, `SiteCompleted { site, worker }`, `SiteCancelled { site, kind, refund }` and `LeftSite { worker, site }`
-  (slice M4-E) are a Build that failed on arrival, a Build refunded, and a site's life; `LeftSite` is its worker back
-  on the map with its id. `SiteBuilt { site }` (slice M5-E) is a site built from outside complete: no worker comes
+  are a Build that failed on arrival, a Build refunded, and a site's life; `LeftSite` is its worker back
+  on the map with its id. `SiteBuilt { site }` is a site built from outside complete: no worker comes
   out, its builders were never in.
   `UpgradeStarted { tunnel, to, price }`, `UpgradeCompleted { tunnel, tier }` and `UpgradeCancelled { tunnel, to,
-  refund }` (slice M4-G) are a Tunnel upgrade's life; one destroyed mid-upgrade has no event of its own.
-  `ProductionWaiting { producer, reason }` (slice M3-P, design change 0143) is a producer whose unit at the front
+  refund }` are a Tunnel upgrade's life; one destroyed mid-upgrade has no event of its own.
+  `ProductionWaiting { producer, reason }` is a producer whose unit at the front
   began to wait for room under the army cap `reason`, raised once per wait: the placeholder of 0143's notification.
   `Sim::events()` holds only the latest step's events, and `Sim::new` discards the events from the scenario's
   initial spawns. `Hit { attacker, target, damage, shield_damage }` says what a hit took of the target's HP and of
   its Shields (see *Combat > Shields*). `KindChanged { id, from, to }` (`Sim::change_kind`) says that an object
   changed its kind in place (a toggled unit's type at the press, design change 0198).
-  The client's response (slice M3-E) reads the objects themselves, so a replay's jump or a loaded game gets it too:
+  The client's response reads the objects themselves, so a replay's jump or a loaded game gets it too:
   the object's visual is made anew with the new kind's mesh, size and tag (*Client architecture > Visuals*), it
   stays selected with the same id as its new kind and its marker takes its new shape (*Selection*), and the panels
   re-resolve its type. The Warp In's own interface (its ghost, Cancel on its panel) is slice M3-J1's; a converted
-  Legionnaire (slice M3-B) gets the same response and nothing else.
+  Legionnaire gets the same response and nothing else.

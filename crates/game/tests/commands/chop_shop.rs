@@ -4,9 +4,9 @@
 //! [...]), **A: Release** in the kind menu"): Recruits right-clicked into it, the selected Chop Shop's door arrows, in at
 //! B and out at C, a kind of Recruit first, then KindMenu\[kind\], whose Q builds a Seeker of two Recruits and is
 //! greyed while fewer are free; the Seeker driving out of side C, its panel the BasicCombatUnit's, whose W awaits a
-//! Reverse's ground point. (M5-N10) Its W builds a Hand of Heaven of three Recruits (design change 0444: "**W: Build
+//! Reverse's ground point. Its W builds a Hand of Heaven of three Recruits (design change 0444: "**W: Build
 //! Hand of Heaven**"), priced in its hint and greyed while the bank can't pay or fewer are free; the Hand of Heaven's
-//! D awaits an Attack Ground's point. (M5-N11) Its E is greyed until a Temple stands, then builds a Prayer-mobile
+//! D awaits an Attack Ground's point. Its E is greyed until a Temple stands, then builds a Prayer-mobile
 //! (0444's Verification: Q, W and E). The panel as plain data is the unit tests'
 //! (`command_ui/interface/tests/chop_shop.rs`), the training and the exit the sim's (`crates/sim/tests/chop_shop`,
 //! `crates/sim/tests/hand_of_heaven`, `crates/sim/tests/prayer_mobile/production.rs`).
@@ -87,15 +87,15 @@ fn object(app: &App, id: u32) -> Option<sc_sim::Object> {
 
 /// `factions/cults/structures/chop_shop.md > Placeholder stats`: "**Seeker**: 2 Recruits, 75 Space Crystals, 320
 /// frames (20 seconds)". Selected, the Chop Shop shows its door arrows, in at the middle of B and out at the middle of
-/// C (design change 0394), and the pool buildings' DefaultState: each kind with its count of free Recruits inside, the
+/// C, and the pool buildings' DefaultState: each kind with its count of free Recruits inside, the
 /// kinds it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q Build Seeker, whose hint
-/// names it and (M5-N10) its price, W Build Hand of Heaven, (M5-N11) E Build Prayer-mobile, greyed without a Temple
+/// names it and its price, W Build Hand of Heaven, E Build Prayer-mobile, greyed without a Temple
 /// ([`e_is_greyed_until_a_temple_stands_and_then_builds_a_prayer_mobile`]), A Release, Z Back. Q queues one Seeker for
 /// 75 Space Crystals, reserving two of the three Recruits, the menu staying open; with one free Recruit left Q and W
 /// are greyed, as the gate refuses them (0319's Verification: `Reject::NoRecruit`), and Q says why when pressed,
 /// giving nothing. The Recruit that went in first comes
 /// out 320 frames later a Seeker, half inside the middle of side C, facing west, the second gone into it, and drives
-/// out; its panel is the BasicCombatUnit's, whose W, Reverse (slice M5-V2), awaits a point of the ground, and a click
+/// out; its panel is the BasicCombatUnit's, whose W, Reverse, awaits a point of the ground, and a click
 /// there orders it.
 #[test]
 fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
@@ -212,9 +212,9 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
     );
 }
 
-/// (M5-N10) "**W: Build Hand of Heaven**" (design change 0444; `factions/cults/units/hand_of_heaven.md > Placeholder
+/// "**W: Build Hand of Heaven**" (design change 0444; `factions/cults/units/hand_of_heaven.md > Placeholder
 /// stats`: "Cost: Chop Shop, 3 Recruits, **150 Space Crystals, 480 frames (30 s)**"). In KindMenu\[Plain\], the three
-/// Recruits inside, W's hint names it and its price; (M5-N11) E, the Prayer-mobile's, is greyed throughout, no Temple
+/// Recruits inside, W's hint names it and its price; E, the Prayer-mobile's, is greyed throughout, no Temple
 /// standing. With 100 Space Crystals in the bank W is greyed, as the gate
 /// refuses it (`Reject::InsufficientCrystals`), while Q, the Seeker's 75, isn't, and W says why when pressed, giving
 /// nothing. With 1000 W queues one for 150, reserving all three Recruits, the menu staying open; then Q, W and A
@@ -318,9 +318,9 @@ fn w_builds_a_hand_of_heaven_of_three_recruits_which_attacks_the_ground() {
     );
 }
 
-/// (M5-N11) Design change 0444's Verification: "Chop Shop kind menu with 3+ Recruits inside: Q Seeker, W Hand of
+/// Design change 0444's Verification: "Chop Shop kind menu with 3+ Recruits inside: Q Seeker, W Hand of
 /// Heaven, E Prayer-mobile greyed until a Temple exists". With three Plain Recruits inside and no Temple,
-/// KindMenu\[Plain\] shows Q Build Seeker and (slice M5-N10) W Build Hand of Heaven lit and E Build Prayer-mobile
+/// KindMenu\[Plain\] shows Q Build Seeker and W Build Hand of Heaven lit and E Build Prayer-mobile
 /// greyed, its hint naming it and its 125 Space Crystals (`factions/cults/units/prayer_mobile.md > Placeholder stats`: "Cost:
 /// Chop Shop, 2 Recruits, **125 Space Crystals, 400 frames (25 s)**; requires a Temple"); E says "Requires a Temple"
 /// and sends nothing. Once a Temple stands, E is lit and builds one of two Recruits for 125 Space Crystals, the menu
@@ -406,10 +406,10 @@ fn e_is_greyed_until_a_temple_stands_and_then_builds_a_prayer_mobile() {
     assert_eq!(feedback(&app), Some(NOT_ENOUGH_ENERGY_TEXT));
 }
 
-/// (M5-S8) Design change 0446's Verification, "Place a Chop Shop: selected, it shows a rally point 3 GU out of side
+/// Design change 0446's Verification, "Place a Chop Shop: selected, it shows a rally point 3 GU out of side
 /// C", and 0447's, "Select a new Chop Shop and right-click it: its default rally point disappears". The new Chop Shop
 /// starts with a rally point (`core/entities.md > Entrance and exit > Exit Doorway` point 7), which shows as any does
-/// while it is selected (design change 0087): a green marker on the ground 3 grid units west of the middle of side C,
+/// while it is selected: a green marker on the ground 3 grid units west of the middle of side C,
 /// with its line from the building. A right-click on the Chop Shop itself clears it (`systems/controls/interface.md >
 /// CommandPanel > Production Building Default Right-Click`), and nothing shows. One turned a quarter shows it 3 grid
 /// units out of side C where that side faces then (north).

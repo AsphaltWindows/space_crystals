@@ -77,7 +77,7 @@ fn the_damage_stays_through_the_upgrade() {
     assert_eq!(hp(&t, T1), (Some(damaged + 200.0), Some(800.0)));
 }
 
-/// `factions/syndicate/tunnels.md > Losing Tunnels` (design change 0258): "**Reclaiming happens** the moment the
+/// `factions/syndicate/tunnels.md > Losing Tunnels`: "**Reclaiming happens** the moment the
 /// covering Tunnel, or its upgrade, **finishes**". Player 1 loses [`T1`]: its Hideout (2), on (8, 8) to (9, 9), turns
 /// neutral. Player 1's Tunnel 4, spawned on (11, 8) to (14, 11), covers only the Hideout's east column with its Tier 1
 /// area, (9, 6) to (16, 13): the Hideout stays neutral, and decays, through the upgrade ("a Tunnel that is

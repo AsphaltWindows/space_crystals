@@ -4,13 +4,13 @@
 //! PointerDisplayType`), as plain data. Unit tested here; the systems apply it to clicks (`systems.rs`) and to the
 //! pointer ([`super::cursor`]).
 //!
-//! - **Right-click** (design changes 0062 and 0063): each selected object resolves it for itself, by its own
+//! - **Right-click**: each selected object resolves it for itself, by its own
 //!   template and capabilities ([`object_right_click`]), whichever group is active. A unit gets its default command
 //!   on what is under the cursor ([`unit_right_click`]): the sim's one rule, `sc_sim::orders::resolution::resolve`,
-//!   the rally point's too (design change 0136), on what the unit can do and what the player knows of the target
+//!   the rally point's too, on what the unit can do and what the player knows of the target
 //!   (`Sim::aimed`: an object it sees, or one it remembers, design change 0139). A unit that can't carry out the
 //!   command moves to the location or to the object instead, following a unit; so does a Peacekeeper (Shielded),
-//!   whose type takes no Attack (design changes 0074 and 0202); a Drone gathers a patch, delivers its load to its own
+//!   whose type takes no Attack; a Drone gathers a patch, delivers its load to its own
 //!   Egress Node,
 //!   and moves to anything else, following a unit (`factions/colonists/units/drone.md > Right-Click Resolution`;
 //!   an empty Drone moves to the node, design change 0140). The orders go out grouped, one per distinct order
@@ -19,23 +19,23 @@
 //!   Production Building Default Right-Click`): the ground, any object, or itself, which clears it (design change
 //!   0086).
 //! - **What a click is on** ([`MapTarget`], `systems/controls/interface.md > CursorTarget`): an object the
-//!   player may select, or a record of one it remembers, which it may target but not select (design change 0139); else
+//!   player may select, or a record of one it remembers, which it may target but not select; else
 //!   the ground.
 //! - **Left-click while a target is awaited** ([`target_resolution`]): the PendingCommand's order for the target
 //!   ([`target_order`]); Attack takes any destructible object, own and neutral ones too (design changes 0059 and
 //!   0064). It goes to every unit of the command's recipients, every selected unit for an Attack (design change
 //!   0397), except that a unit that can't attack moves to the object instead of an explicit Attack on it
 //!   ([`unit_target_order`], design change 0398; a Peacekeeper whose shield is on its way down takes the Attack, and
-//!   attacks once the shield is down, design change 0202), and so does (M6-S6a) one whose weapon can't hit the
-//!   object's domain (design change 0461), but for a unit that can't move; an Attack none of them can carry out is an
-//!   invalid target ([`target_orders`]); an AttackMove goes to all of them (design change 0076),
+//!   attacks once the shield is down, design change 0202), and so does one whose weapon can't hit the
+//!   object's domain, but for a unit that can't move; an Attack none of them can carry out is an
+//!   invalid target ([`target_orders`]); an AttackMove goes to all of them,
 //!   which plays out as a move for those that can't attack. Set Rally Point takes the ground or any object, as the
 //!   right-click does; the Drones' Set Drop-off an own Egress Node, which becomes the AssignedDropOff of every one of
 //!   them (an ability, `sc_sim::Ability::SetDropOff`; slice M3-J2); the Agents' Drop Off an own Tunnel in operation, a
-//!   Drop Off order (slice M4-J1); the Recruits' Assist Construction an own site built from outside, an Assist order
-//!   (slice M5-J1); the Recruits' and the Agents' Repair a damaged own object that one of them repairs, a Repair order
-//!   (slice M5-N8); (M5-N5) a Shrine's cast a point the player sees now, the ground under the cursor, a cast there;
-//!   (M5-K) a Rocketman's Target Lock an enemy unit or structure the player sees now, a Target Lock order.
+//!   Drop Off order; the Recruits' Assist Construction an own site built from outside, an Assist order;
+//!   the Recruits' and the Agents' Repair a damaged own object that one of them repairs, a Repair order;
+//!   a Shrine's cast a point the player sees now, the ground under the cursor, a cast there;
+//!   a Rocketman's Target Lock an enemy unit or structure the player sees now, a Target Lock order.
 //! - **The pointer** ([`pointer_display`]): in DefaultState the one thing the selected objects would all do on a
 //!   right-click, or Mixed when they would do different things (a rally point shows Move:
 //!   `systems/controls/hud.md > Resolution Rules > DefaultState`, "Selection is a production building:
@@ -106,18 +106,18 @@ pub struct MapTarget {
     /// The ground point under the cursor: where a Move to the location goes.
     pub ground: Vec2,
     /// The object under the cursor as the player knows it (`Sim::aimed`): one it sees, as it is, or one it remembers,
-    /// by its record (design change 0139). `None` over the ground, and over an object the player knows nothing of,
+    /// by its record. `None` over the ground, and over an object the player knows nothing of,
     /// which only the fog's debug toggle shows.
     pub aimed: Option<Aimed>,
-    /// (M5-N5) Whether the player sees the ground point now, as the gate judges a cast's point (`Sim::sees_point`: on
+    /// Whether the player sees the ground point now, as the gate judges a cast's point (`Sim::sees_point`: on
     /// the map, on a tile Visible to them as the last tick left their vision; `factions/cults/structures/shrine.md >
     /// Abilities`: "cast on an area anywhere the player currently has vision").
     pub seen: bool,
-    /// (M6-GR) Whether the ground point is on the map, seen or not, as the gate judges a Scan's point
+    /// Whether the ground point is on the map, seen or not, as the gate judges a Scan's point
     /// (`sc_sim::AbilityArea::AnyPoint`; `factions/gdo/structures/radar_station.md > Placeholder stats`: "left-click
     /// any point on the map").
     pub on_map: bool,
-    /// (M5-K) Whether the player sees the object under the cursor now (`Sim::target_view`: Visible), not only
+    /// Whether the player sees the object under the cursor now (`Sim::target_view`: Visible), not only
     /// remembers it: a Target Lock's target must be seen (`factions/gdo/units/rocketman.md > Target Lock`: "Locking
     /// succeeds only if the target stays within LockRange and visible for the whole duration"). `false` over the
     /// ground.
@@ -131,7 +131,7 @@ impl MapTarget {
         Self::of(sim, player, CursorTarget::at(objects, view, ground), ground)
     }
 
-    /// (M5-MM) The ground at `ground` alone, never an object there: what a click on the minimap is on
+    /// The ground at `ground` alone, never an object there: what a click on the minimap is on
     /// (`systems/controls/hud.md > Minimap > Using it`, the designer's placeholder: "the minimap targets only ground,
     /// never an object"), as `player` sees it in `sim`.
     pub fn on_ground(sim: &Sim, player: PlayerId, ground: Vec2) -> Self {
@@ -179,8 +179,8 @@ impl MapTarget {
 /// the ActiveGroup's"): a unit, or a producing structure, whose right-click sets its rally point.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct UnitCapabilities {
-    /// Its type's ObjectInterfaceState template; none for a type without commands and for an object that transforms
-    /// (slice M3-J1). A producing structure's right-click sets its rally point
+    /// Its type's ObjectInterfaceState template; none for a type without commands and for an object that transforms.
+    /// A producing structure's right-click sets its rally point
     /// (`systems/controls/interface.md > Production Building Default Right-Click`): **placeholder reading**,
     /// design change 0062 ("Buildings in the selection aren't affected") is read as the buildings without a right-click
     /// of their own, so a Barracks selected with units sets its rally point as the units take their orders. A
@@ -194,9 +194,9 @@ pub struct UnitCapabilities {
 impl UnitCapabilities {
     /// Those of the selected object `id`, of type `kind`, whose mode and load are in `modes`. An object that isn't in
     /// operation yet resolves nothing (`factions/colonists/economy.md > Beacon Deployment > While transforming: only
-    /// Cancel`, design change 0116; slice M3-J1), but (M5-S6) a building that will produce or release units, whose
+    /// Cancel`, design change 0116; slice M3-J1), but a building that will produce or release units, whose
     /// right-click sets its rally point "as on the finished building" (design change 0396,
-    /// `sc_sim::production::takes_rally`). (M6-GA) A unit that deploys resolves as the type it becomes
+    /// `sc_sim::production::takes_rally`). A unit that deploys resolves as the type it becomes
     /// ([`Modes::becomes`]): it holds the order, the first thing it tries once its deploy is done
     /// (`factions/gdo/units/artillery_rig.md > Modes`), so that the mobile Rig, deploying, holds an Attack on the enemy
     /// right-clicked.
@@ -222,13 +222,13 @@ impl UnitCapabilities {
         }
     }
 
-    /// Its type takes an Attack: not a Peacekeeper (Shielded) ([`Modes::can_attack`], design change 0202), nor (M5-N4a)
+    /// Its type takes an Attack: not a Peacekeeper (Shielded) ([`Modes::can_attack`], design change 0202), nor
     /// a unit without a weapon. One that doesn't moves instead of an Attack ([`unit_target_order`]).
     pub fn may_attack(&self) -> bool {
         self.abilities.is_none_or(|abilities| abilities.may_attack)
     }
 
-    /// (M6-S6a) It takes an Attack on a target in `domain` ([`MapTarget::domain`]), and its weapon can hit that domain:
+    /// It takes an Attack on a target in `domain` ([`MapTarget::domain`]), and its weapon can hit that domain:
     /// the sim's check, the gate's (`sc_sim::orders::resolution::Abilities::attacks`, `sc_sim::combat::can_hit`; design
     /// change 0461). One that can't moves to the target of an Attack instead ([`unit_target_order`]).
     pub fn attacks(&self, domain: Domain) -> bool {
@@ -251,12 +251,12 @@ pub enum Resolved {
     /// A unit's order (`Command::Order`).
     Order(OrderKind),
     /// A producer's rally point (`ProductionCommand::SetRally`): the ground or an object, the producer itself to
-    /// clear it (design change 0086).
+    /// clear it.
     Rally(Target),
     /// A unit's ability on the target (`Command::Ability`): the Drones' Set Drop-off, on an own Egress Node (slice
     /// M3-J2). No right-click gives one.
     Ability(Ability),
-    /// (M5-N5) A Shrine's cast of the ability at the point (`Command::Cast`). No right-click gives one.
+    /// A Shrine's cast of the ability at the point (`Command::Cast`). No right-click gives one.
     Cast(AreaAbility, Vec2),
     /// A Supply Tower's Schedule Deliveries from the station (`Command::Schedule`). No right-click gives one.
     Schedule(ObjectId),
@@ -278,7 +278,7 @@ pub fn object_right_click(object: UnitCapabilities, target: &MapTarget) -> Optio
         // A constructor produces no units, and the Beacon, the Egress Node and the Tunnel have no right-click, nor has
         // the Garrison (`factions/cults/structures/garrison.md > Placeholder stats > Panel`: "Right-click resolution:
         // none (it has no rally point)", slice M5-N2), nor the Temple, which researches and has no rally point either
-        // (slice M5-N3; its panel has no C), nor (M5-N5) the Shrine, which casts and has none either, nor (M6-GR)
+        // (slice M5-N3; its panel has no C), nor the Shrine, which casts and has none either, nor
         // the Radar Station, which scans, nor the Defense System, a constructor.
         Some(
             InterfaceTemplate::DeploymentCenter
@@ -297,7 +297,7 @@ pub fn object_right_click(object: UnitCapabilities, target: &MapTarget) -> Optio
         // (`factions/syndicate/units/agent.md > Right-Click Resolution`, slice M4-J1) and the Recruit's
         // (`factions/cults/units/recruit.md > Right-Click Resolution`, slice M5-J1), and the Field Engineer's
         // (`factions/gdo/units/field_engineer.md > Placeholder stats`: "Right-click a damaged own building or vehicle:
-        // Repair", slice M5-N9), (M6-GD) the operator's drone's, (M6-ST1) the Subterranean Transport's, and the Supply
+        // Repair", slice M5-N9), the operator's drone's, the Subterranean Transport's, and the Supply
         // Chopper's (`factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper] > Right-click
         // resolution`). Without a template, an object that transforms, which resolves nothing (`unit_right_click`: it
         // has no abilities then).
@@ -321,7 +321,7 @@ pub fn object_right_click(object: UnitCapabilities, target: &MapTarget) -> Optio
 /// Right-Click`, `systems/controls/interface.md > Standard Slot Assignments > C`): the ground point, or the
 /// object, whoever owns it. Which objects the player may rally on, the sim decides (`Sim::validate`): one it sees, the
 /// producer itself (which clears the rally point, design change 0086), and one it remembers, on which the rally point
-/// stays while it is out of sight (design change 0139).
+/// stays while it is out of sight.
 pub fn rally_target(target: &MapTarget) -> Target {
     match target.target.object() {
         Some(id) => Target::Object(id),
@@ -359,7 +359,7 @@ pub fn move_to(target: &MapTarget) -> OrderKind {
 }
 
 /// The order one of a targeting click's recipients takes, when the click gives `kind` ([`target_order`]):
-/// `systems/controls/interface.md > CommandPanel` (design changes 0397 and 0398): "an Attack (A) is issued to **every
+/// `systems/controls/interface.md > CommandPanel`: "an Attack (A) is issued to **every
 /// selected unit**, even when some can't attack: Units that can attack carry it out: Attack on a target, or Attack
 /// Move on ground. Units that can't attack [...] treat an Attack or an Attack Move as a **Move** (user, 2026-11-27): on
 /// ground they move to the spot (with the group, as for Attack Move); on a target they move to it (as a Move on that
@@ -370,9 +370,9 @@ pub fn move_to(target: &MapTarget) -> OrderKind {
 /// to every recipient as it is, an AttackMove too (design change 0076, `systems/controls/commands.md > AttackMove >
 /// Units that can't attack`: it plays out as a move for a unit that can't attack), so that the group's units go to the
 /// spot as one group. **Reading**: the Peacekeeper (Shielded) moves to the target too, though
-/// `factions/gdo/units/peacekeeper.md > Riot Shield` still leaves it out of an explicit Attack (design change 0075),
+/// `factions/gdo/units/peacekeeper.md > Riot Shield` still leaves it out of an explicit Attack,
 /// "follow[ing] the CommandPanel rule that a command goes only to objects that can carry it out", the rule design
-/// change 0397 replaced. Unlike the right-click ([`unit_right_click`]), on purpose. (M6-S6a) A unit whose weapon can't
+/// change 0397 replaced. Unlike the right-click ([`unit_right_click`]), on purpose. A unit whose weapon can't
 /// hit the target, its domain `domain` ([`MapTarget::domain`]), "is treated like a unit that can't attack: it **moves
 /// to the target (follows it) with the group**" (design change 0461, answering Q0186: "e.g. an anti-air Twister on a
 /// ground unit or structure, Peacekeepers on a Sparrow"; [`UnitCapabilities::attacks`]).
@@ -383,7 +383,7 @@ pub fn unit_target_order(unit: UnitCapabilities, kind: OrderKind, domain: Domain
     }
 }
 
-/// (M6-S6a) The orders a targeting click of `kind` gives `units`, its command's recipients with their types, in
+/// The orders a targeting click of `kind` gives `units`, its command's recipients with their types, in
 /// `modes` (theirs, `Modes::of`), the clicked target in `domain` ([`MapTarget::domain`]): each its order as
 /// [`unit_target_order`] has it, by its capabilities ([`UnitCapabilities::of`]), but none to a unit that can't move
 /// (`sc_sim::vehicle_deploy::immobile`: a deployed Artillery Rig, or one deploying into one, judged as the type it
@@ -432,15 +432,15 @@ pub fn group_orders(orders: impl IntoIterator<Item = (ObjectId, OrderKind)>) -> 
 /// `systems/controls/interface.md > BasicCombatUnitInterfaceState > AwaitingTarget[..] resolution`: the order a
 /// left-click on `target` gives while `pending` awaits it, if the target is valid. Attack takes any destructible
 /// object, an own or a neutral one too (force-attack, `systems/controls/commands.md > Attack`, design changes 0059 and
-/// 0064), one the player remembers too (design change 0139), and the ground, for an AttackMove. AttackGround takes the
+/// 0064), one the player remembers too, and the ground, for an AttackMove. AttackGround takes the
 /// ground only (`systems/controls/interface.md > AwaitingTarget[AttackGround] resolution`: "Left-click Ground:
 /// issues AttackGround command to that location"; slice M4-O), wherever the click falls on it, over an object the
 /// player doesn't see too. The Agent's Drop Off takes an own drop-off in operation ([`drop_off_target`], slice M4-J1;
 /// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState`: "Requires clicking an own Tunnel"). The Recruits'
 /// Assist Construction takes an own site built from outside ([`assist_target`], slice M5-J1), and the Repair a damaged
-/// own object ([`repair_target`], slice M5-N8). (M5-V2) Reverse takes the ground only
+/// own object ([`repair_target`], slice M5-N8). Reverse takes the ground only
 /// (`systems/controls/interface.md > AwaitingTarget[Reverse] resolution`: "Left-click Ground: issues Reverse command to
-/// that location"). (M5-K) A Rocketman's Target Lock takes an enemy unit or structure
+/// that location"). A Rocketman's Target Lock takes an enemy unit or structure
 /// (`factions/gdo/units/rocketman.md > Placeholder stats`: "targeted: left-click an enemy unit or structure") that the
 /// player sees now ([`MapTarget::visible`]): **reading**, a lock "succeeds only if the target stays within LockRange
 /// and visible for the whole duration", and one on a structure the player only remembers would break at once
@@ -494,12 +494,12 @@ pub fn thrust_aim(pending: PanelCommand, target: MapTarget, thrusting: &[ObjectI
 /// `target` gives, if the target is valid. A unit command's order ([`target_order`]); the rally point of Set Rally
 /// Point, which takes the ground and any object (`factions/gdo/structures/barracks.md`: "Left-click ground or object
 /// sets the rally point"; `systems/controls/interface.md > Standard Slot Assignments > C`: the building itself
-/// clears it); the Drones' new drop-off for Set Drop-off ([`drop_off_target`]). (M5-N5) A Shrine's cast: the ground
+/// clears it); the Drones' new drop-off for Set Drop-off ([`drop_off_target`]). A Shrine's cast: the ground
 /// point under the cursor, over an object too, while the player sees it (`factions/cults/structures/shrine.md >
 /// Placeholder stats`: "Targeting: AwaitingTarget, left-click a point in vision"; [`MapTarget::seen`]); a point out of
 /// vision is an invalid target (plan §N5: "a click outside vision gives "invalid target" feedback"). A click over a
 /// unit casts on the ground under it: **Placeholder (not in the design: "a point" read as the ground under the
-/// cursor, whatever stands there)**. (M6-GR) A Radar Station's Scan takes any point on the map, seen or not
+/// cursor, whatever stands there)**. A Radar Station's Scan takes any point on the map, seen or not
 /// (`factions/gdo/structures/radar_station.md > Placeholder stats`: "left-click any point on the map"; the gate's
 /// `sc_sim::AbilityArea::AnyPoint`): a point off it is an invalid target. A Supply Tower's Schedule Deliveries
 /// takes a Supply Delivery Station ([`station_target`]): "Left-click SupplyDeliveryStation: sets ScheduledSDS to the
@@ -525,13 +525,13 @@ pub fn target_resolution(pending: PanelCommand, target: &MapTarget) -> Option<Re
 /// target, if it is one of the player's own that takes loads now (`sc_sim::orders::resolution::Aimed::drop_off`, the
 /// gate's own check: not while it is warped in, nor while it is a site). The same for the Agent's Drop Off, whose
 /// drop-off is an own Tunnel (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`: "Requires clicking an
-/// own Tunnel"). Anything else is an invalid target (design change 0065).
+/// own Tunnel"). Anything else is an invalid target.
 pub fn drop_off_target(target: &MapTarget) -> Option<ObjectId> {
     target.aimed.filter(|aimed| aimed.drop_off).map(|aimed| aimed.id)
 }
 
 /// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: "**S: Assist
-/// Construction** — [...] Left-click an in-progress own building to join construction" (slice M5-J1): the site under a
+/// Construction** — [...] Left-click an in-progress own building to join construction": the site under a
 /// click while Assist Construction awaits its target, if it is one of the player's own that its builders build from
 /// outside (`sc_sim::orders::resolution::Aimed::site`, the right-click's Assist: a Cults building under construction).
 /// Which recipients build its kind, the gate decides (`Reject::NoWorkers`). Anything else is an invalid target.
@@ -539,7 +539,7 @@ pub fn assist_target(target: &MapTarget) -> Option<ObjectId> {
     target.aimed.filter(|aimed| aimed.site.is_some()).map(|aimed| aimed.id)
 }
 
-/// (M5-N8) `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: "**D: Repair** —
+/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: "**D: Repair** —
 /// [...] Left-click a damaged own building or vehicle to repair it" (the Agent's: "a damaged own Tunnel or Laser
 /// Turret"): the object under a click while Repair awaits its target, if it is one of the player's own that a repair
 /// may restore (`sc_sim::orders::resolution::Aimed::repair`, the right-click's Repair: complete and below its MaxHP).
@@ -552,7 +552,7 @@ pub fn repair_target(target: &MapTarget) -> Option<ObjectId> {
         .map(|aimed| aimed.id)
 }
 
-/// (M5-N8) Whether one of `units` repairs the object under `target` (`sc_sim::repair::repairs`, by its kind): a
+/// Whether one of `units` repairs the object under `target` (`sc_sim::repair::repairs`, by its kind): a
 /// damaged own object, complete ([`repair_target`]), of a kind one of their types repairs, which a Repair's click on it
 /// would give that unit.
 pub fn repaired_by(units: &[UnitCapabilities], target: &MapTarget) -> bool {

@@ -82,7 +82,7 @@ fn a_bike_starts_only_when_its_tunnel_space_of_2_fits() {
 
 /// `factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`, for the Bike: "**No rally
 /// point, or rally point set on the parent Tunnel**: Unit stays in the Tunnel Network"; "**Rally point on any own
-/// Tunnel**: the unit stays inside the network" (design change 0252); "**Rally point set on the surface**: Unit
+/// Tunnel**: the unit stays inside the network"; "**Rally point set on the surface**: Unit
 /// auto-ejects from the parent Tunnel (Side A) and moves to the rally point"; "**Rally point on an expansion**: treated
 /// as the surface location above it" (a Move to its centre). Out of the parent Tunnel, the Tier 2 [`T1`], in the tick
 /// it is finished, on the exit path's spot; then it drives there and stops.

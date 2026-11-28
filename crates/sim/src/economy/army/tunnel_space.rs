@@ -17,7 +17,7 @@
 //!   Space"), counted cell by cell, so that one partly inside takes only its cells inside. The Laser Turret is one
 //!   (slice M4-S2; `factions/syndicate/structures/laser_turret.md > Pop-up turret`: it "Occupies 1 grid unit of that
 //!   Tunnel's tunnel-region, like an expansion"). Another player's expansion is never counted: areas never overlap
-//!   (design change 0237) and expansions lie in their own Tunnel's area, and counting it would leak a hidden structure
+//!   and expansions lie in their own Tunnel's area, and counting it would leak a hidden structure
 //!   through the HUD. An expansion takes its cells from its first frame, construction starting at once (design changes
 //!   0254 point 4 and 0255), a turret too (design change 0358 point 5: "**A turret site takes its Tunnel Space from the
 //!   start of construction**").
@@ -26,7 +26,7 @@
 //!   within capacity"): being derived, the figure needs no rule of its own, as for Beacon Capacity (`super`).
 //!
 //! The cells are counted per Tunnel and summed, as the formula reads: two Tunnels whose areas overlap, which only
-//! spawns can make (0237), would count their shared cells twice.
+//! spawns can make, would count their shared cells twice.
 
 use crate::ids::PlayerId;
 use crate::nav::TileRect;
@@ -247,8 +247,8 @@ mod tests {
 
     /// Used (`factions/syndicate/tunnel_area_and_space.md > Production and Tunnel Space`: "the unit's Tunnel Space
     /// counts as used from that moment — through production and for as long as the unit lives"): the player's units by
-    /// their TunnelSpaceCost, and their producers' units in production (design change 0143), not those only queued; a
-    /// unit of another faction costs none. No Syndicate building produces yet (slice M4-C), so a Barracks of the
+    /// their TunnelSpaceCost, and their producers' units in production, not those only queued; a
+    /// unit of another faction costs none. No Syndicate building produces yet, so a Barracks of the
     /// player's stands in for one.
     #[test]
     fn used_counts_the_units_and_the_units_in_production() {

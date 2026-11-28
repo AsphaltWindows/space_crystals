@@ -1,4 +1,4 @@
-//! The Arsenal — `factions/gdo/structures/arsenal.md` (design change 0356, slice M5-K): the Rocketman's Unit
+//! The Arsenal — `factions/gdo/structures/arsenal.md`: the Rocketman's Unit
 //! Prerequisite at the Barracks (`factions/gdo/structures/barracks.md > Produces`: "Rocketman [...] Requires: player
 //! owns at least one Arsenal"). It has no panel yet ("Panel: none yet (its research is not designed; it only unlocks
 //! the Rocketman for now)").
@@ -7,7 +7,7 @@ use crate::defs::structures::{StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/structures/arsenal.md`: its placeholder stats (design change 0356).
+/// `factions/gdo/structures/arsenal.md`: its placeholder stats.
 pub(crate) const ARSENAL: ObjectDef = ObjectDef {
     kind: ObjectKind::Arsenal,
     name: "Arsenal",

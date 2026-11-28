@@ -1,4 +1,4 @@
-//! The Syndicate's golden games (slice M4-L): `dev_skirmish` from its real start, played by script as
+//! The Syndicate's golden games: `dev_skirmish` from its real start, played by script as
 //! `sc_sim::testing::syndicate::skirmish` plays it (its module docs), through the gate:
 //! - [`opening`]: player 1 alone. Its Agents gather the patch 3 grid units from the crystal hatch, and its Hideout,
 //!   rallied on the patch, trains four more. The third of them builds a second Tunnel with the starting Supply, comes

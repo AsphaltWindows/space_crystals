@@ -1,4 +1,4 @@
-//! (M6-GA) The vehicle deploy order's behaviour (`OrderKind::VehicleDeploy`, plan decision T44: "the behaviour in
+//! The vehicle deploy order's behaviour (`OrderKind::VehicleDeploy`, plan decision T44: "the behaviour in
 //! `orders/vehicle_deploy.rs`, holding still with no auto-targeting"), `factions/gdo/units/artillery_rig.md > Modes`:
 //! "switching modes takes time [...]; the unit can neither move nor attack while switching". The model is
 //! `crate::vehicle_deploy`'s.

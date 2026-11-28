@@ -101,11 +101,11 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 2 tall and 3 wide, ABAC, MaxHP 300, PointArmor 1, FullArmor 6 (the building armour rule's n = 1), SightRange 4,
-    /// not Groupable (design change 0348), behind a Storage. Recruits walk in at its short side B and come out of the
+    /// not Groupable, behind a Storage. Recruits walk in at its short side B and come out of the
     /// opposite one, C, and it holds 10 of them. It trains Militants of them, 20 Space Crystals and 32 frames each, out
-    /// of C too (slice M5-F2), and Gunners, 40 Space Crystals and 32 frames each, for a player who owns a Gunworks
-    /// (slice M5-G2). Recruits build it from outside for 200 Space Crystals in 480 frames with one of them, from 10% HP
-    /// (slice M5-E).
+    /// of C too, and Gunners, 40 Space Crystals and 32 frames each, for a player who owns a Gunworks.
+    /// Recruits build it from outside for 200 Space Crystals in 480 frames with one of them, from 10% HP
+    /// .
     #[test]
     fn the_armory_follows_the_design() {
         let structure = assert_structure(

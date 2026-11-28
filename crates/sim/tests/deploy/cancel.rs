@@ -1,6 +1,6 @@
 //! Cancel Deployment (`factions/colonists/economy.md > Beacon Deployment > Cancel Deployment`): back to the
-//! Drone with the fraction of its HP and of its Shields (design change 0111), and its Beacon Capacity taken
-//! back even over the cap (0112).
+//! Drone with the fraction of its HP and of its Shields, and its Beacon Capacity taken
+//! back even over the cap.
 
 use super::*;
 

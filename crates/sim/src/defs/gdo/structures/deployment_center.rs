@@ -33,12 +33,12 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
         // BuildRadiusExtension".
         seeds_build_area: true,
         // Constructs: the buildings in the game, each with its cost and time, in the design's order: the three of the
-        // start, the Arsenal (slice M5-K, design change 0356) and the Career Campus (slice M5-N9, design change 0328),
+        // start, the Arsenal and the Career Campus,
         // whose "Requires: player owns at least one Barracks" is each type's own TechPrerequisite
-        // (`StructureDef::requires`), and (M6-GR) the Radar Station and the Defense System, each with its own (a
-        // Generator; a Radar Station and an Arsenal), and (M6-GF) the Factory, Advanced Mechanics and the Industrial
+        // (`StructureDef::requires`), and the Radar Station and the Defense System, each with its own (a
+        // Generator; a Radar Station and an Arsenal), and the Factory, Advanced Mechanics and the Industrial
         // Powerplant, each its def module's entry, behind its own (a Barracks, a Factory, Advanced Mechanics), and
-        // (M6-GH2) the Airfield, behind its own (Advanced Mechanics), (M6-GL) Propulsion Labs, behind its own (an
+        // the Airfield, behind its own (Advanced Mechanics), Propulsion Labs, behind its own (an
         // Airfield), and the Supply Tower, behind its own (a Radar Station), all in the design's order.
         constructs: &[
             Recipe {
@@ -79,24 +79,24 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
                 requires: &[], // Requires: player owns at least one Barracks (the Career Campus's own)
                 supplies: 0,
             },
-            // (M6-GF) "Factory: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at
+            // "Factory: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at
             // least one Barracks."
             factory::RECIPE,
-            // (M6-GR) Radar Station: 150 Space Crystals, 320 frames (20 seconds) (placeholder).
+            // Radar Station: 150 Space Crystals, 320 frames (20 seconds) (placeholder).
             radar_station::RECIPE,
-            // (M6-GF) "Advanced Mechanics: 200 Space Crystals, 400 frames (25 seconds) (placeholder). Requires: player
+            // "Advanced Mechanics: 200 Space Crystals, 400 frames (25 seconds) (placeholder). Requires: player
             // owns at least one Factory."
             advanced_mechanics::RECIPE,
-            // (M6-GH2) "Airfield: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at
+            // "Airfield: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at
             // least one Advanced Mechanics."
             airfield::RECIPE,
-            // (M6-GL) "Propulsion Labs: 200 Space Crystals, 400 frames (25 seconds) (placeholder). Requires: player
+            // "Propulsion Labs: 200 Space Crystals, 400 frames (25 seconds) (placeholder). Requires: player
             // owns at least one Airfield."
             propulsion_labs::RECIPE,
-            // (M6-GF) "Industrial Powerplant: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires:
+            // "Industrial Powerplant: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires:
             // player owns at least one Advanced Mechanics."
             industrial_powerplant::RECIPE,
-            // (M6-GR) Defense System: 150 Space Crystals, 320 frames (20 seconds) (placeholder).
+            // Defense System: 150 Space Crystals, 320 frames (20 seconds) (placeholder).
             defense_system::RECIPE,
         ],
         requires: &[], // No TechPrerequisite: none declared
@@ -111,11 +111,11 @@ mod tests {
 
     /// The stat block, and `> Constructs`: the twelve buildings in the game with each one's cost and time, in the
     /// design's order, the Arsenal and the Career Campus requiring a Barracks (each its own TechPrerequisite, which
-    /// `tech::recipe_requires` adds to its entry's), (M6-GR) the Radar Station a Generator, the Defense System a Radar
-    /// Station and an Arsenal, (M6-GF) the Factory a Barracks, Advanced Mechanics a Factory and the Industrial
-    /// Powerplant Advanced Mechanics, (M6-GH2) the Airfield Advanced Mechanics, (M6-GL) Propulsion Labs an
+    /// `tech::recipe_requires` adds to its entry's), the Radar Station a Generator, the Defense System a Radar
+    /// Station and an Arsenal, the Factory a Barracks, Advanced Mechanics a Factory and the Industrial
+    /// Powerplant Advanced Mechanics, the Airfield Advanced Mechanics, Propulsion Labs an
     /// Airfield, and the Supply Tower a Radar Station. It, the Extraction Facility
-    /// (`factions/gdo/economy.md > ExtractionFacility > Constructs`) and (M6-GR) the Defense System are the three
+    /// (`factions/gdo/economy.md > ExtractionFacility > Constructs`) and the Defense System are the three
     /// constructors.
     #[test]
     fn the_deployment_center_follows_the_design() {

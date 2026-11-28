@@ -33,7 +33,7 @@ fn spawn_own(app: &mut App, kind: ObjectKind, at: TilePos) -> u32 {
 }
 
 /// `factions/syndicate/units/agent.md > Right-Click Resolution`: "Own Tunnel (not carrying resources) → Enter (also
-/// when damaged: Enter wins over Repair)"; "Damaged own Laser Turret → Repair" (design change 0325). With player 1's
+/// when damaged: Enter wins over Repair)"; "Damaged own Laser Turret → Repair". With player 1's
 /// Tunnel at half its 600 HP and a Laser Turret at half its 300, the two Agents' pointer is Repair over the turret and
 /// Enter over the Tunnel, and a right-click on each gives them that order.
 #[test]

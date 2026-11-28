@@ -1,4 +1,4 @@
-//! A shot from the fog (design change 0177): its shooter is revealed for a while to the player whose object it hit,
+//! A shot from the fog: its shooter is revealed for a while to the player whose object it hit,
 //! and every shot shows only over the player's Visible tiles, from the fog edge, a revealed shooter's included (design
 //! change 0293, answering Q0083 point 4: "No exceptions"; it replaced design changes 0206 and 0244, which drew a
 //! revealed attacker's shots at the player's own objects whole).
@@ -282,7 +282,7 @@ const P3: PlayerId = PlayerId(3);
 /// Design change 0244's Verification, which design change 0293 keeps: "In a three-player game, a revealed enemy then
 /// shoots a third player's unit hidden in the fog. Only the part of the shot inside your vision is drawn." Player 2's
 /// Peacekeeper on the high ground (15, 2) shoots player 1's on (10, 2), from beyond player 1's sight, and is revealed to
-/// player 1: player 1 sees that shot from the fog edge, the east edge of tile (14, 2), a tenth of the way (0293). Then
+/// player 1: player 1 sees that shot from the fog edge, the east edge of tile (14, 2), a tenth of the way. Then
 /// it shoots player 3's Peacekeeper on the high ground (13, 5), which player 1 doesn't see (4.2 grid units up to level
 /// 1, beyond its 4): player 1 sees the shot only over tile (13, 4), the one tile of its path that player 1's unit sees
 /// (3.6 grid units), from three quarters of the way to five sixths, neither where the shooter stands nor where the

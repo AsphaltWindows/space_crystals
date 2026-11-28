@@ -272,7 +272,7 @@ impl EnergyDoorway {
                 for x in first.x..=last.x {
                     let t = TilePos::new(x, y);
                     let tile = (t.corner() - half, t.corner() + Vec2::splat(SU_PER_GU) + half);
-                    // Off the map is solid; under the footprint only ground the unit can't stand on is (M5-Z1).
+                    // Off the map is solid; under the footprint only ground the unit can't stand on is.
                     if self.frame.blocks(grid, t) && segment_enters_box(centre, d, tile.0, tile.1) {
                         return false;
                     }

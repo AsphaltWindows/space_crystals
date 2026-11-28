@@ -1,6 +1,6 @@
 //! The gate of a Deploy (`Sim::check_deploy`): the order goes to one Drone of the player's, the site is judged
 //! by what the player knows (design change 0120, `Mode::Known`), and a Beacon under deployment takes only
-//! Cancel (0116).
+//! Cancel.
 
 use super::*;
 
@@ -97,7 +97,7 @@ fn the_gate_judges_a_site_by_what_the_player_knows() {
     assert_eq!(verdict(&t, 3, 3), unplaceable(3, 3, Structure));
     assert_eq!(verdict(&t, 4, 10), unplaceable(5, 11, Resource));
     assert_eq!(verdict(&t, 8, 5), unplaceable(8, 6, NotBuildable));
-    // Open ground in sight, and the ground under the Drone itself, which doesn't count (design change 0118).
+    // Open ground in sight, and the ground under the Drone itself, which doesn't count.
     assert_eq!(verdict(&t, 5, 5), Ok(()));
     assert_eq!(verdict(&t, 5, 8), Ok(()));
     // A Shift-queued Deploy is judged alike.

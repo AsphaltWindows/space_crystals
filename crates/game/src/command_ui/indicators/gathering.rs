@@ -1,14 +1,14 @@
 //! The gathering markers (`systems/controls/hud.md > CommandIndicators > Gathering markers`; design
 //! change 0201 point 4, answering Q0052): "Gather, Drop Off and Set Drop-off each have their **own distinct marker**
 //! on the target object, not the Move marker", and "Like all indicators, they are shown only to the owner while the
-//! unit is selected". Their looks are TBD ("an art choice"): placeholders until the art (Q0001), each with a shape and
+//! unit is selected". Their looks are TBD ("an art choice"): placeholders until the art, each with a shape and
 //! a colour of its own ([`GatheringMarker`]), around the target as the player knows it (`super::targets`, slice
 //! M3-K2a: a patch remembered in the fog keeps its marker on its record).
 //!
 //! - The **Gather marker** (`systems/controls/hud.md > Indicator assignments`: "Gather (sets the source:
 //!   crystal patch, refinery's output) | Object | Gather marker"): four corner brackets round the source, in the
 //!   GatherResources pointer's cyan, on a worker's current Gather, and on its queued ones while Shift is held. The
-//!   order follows the worker from patch to patch (design change 0132), and the marker with it. No refinery is in the
+//!   order follows the worker from patch to patch, and the marker with it. No refinery is in the
 //!   game yet.
 //! - The **Return Resources marker** ("Drop Off (return resources to an Egress Node or refinery) | Object | Return
 //!   Resources marker"): a ring with four arrowheads pointing in, in the ReturnResources pointer's gold, on a Drop
@@ -17,7 +17,7 @@
 //!   wider than the other rings so that it shows round a Drop Off's on the same node, on the AssignedDropOff of each
 //!   selected worker ([`drop_off_indicators`]). Set Drop-off Location applies at once and leaves the AssignedDropOff it
 //!   sets (`sc_sim::Ability::SetDropOff`: it "only updates AssignedDropOff"), as Set Rally Point leaves a rally point;
-//!   so the marker shows as a rally point's does (design change 0087), while the worker is selected, on the drop-off it
+//!   so the marker shows as a rally point's does, while the worker is selected, on the drop-off it
 //!   has now. That is also one its first Gather assigned (`factions/colonists/units/drone.md > Assigned Drop-off >
 //!   Auto-assignment`), the one its InfoPanel names. A reading: the design gives the marker, not when it shows.
 //!
@@ -52,7 +52,7 @@ const SET_DROP_OFF_REACH: f32 = 8.0;
 /// A Set Drop-off marker's ring: this many pieces, drawn two on, two off.
 const DASH_SEGMENTS: usize = 48;
 
-/// The three gathering markers (module docs). Placeholders until the art (Q0001), named for the design's.
+/// The three gathering markers (module docs). Placeholders until the art, named for the design's.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum GatheringMarker {
     /// "Gather marker": on a Gather's source.

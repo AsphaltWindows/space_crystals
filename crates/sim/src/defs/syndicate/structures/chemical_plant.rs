@@ -9,7 +9,7 @@ use crate::player::Faction;
 /// propulsion technologies", an underground expansion (plan decision T32) that is only a prerequisite ("Commands -
 /// none for now: it is only a prerequisite (explosives/propulsion research TBD)"): "Prerequisite for the Grenadier
 /// ... and the Vehicle Assembly", each naming it in its `requires` (plan decision T37): the Grenadier's recipe at the
-/// Hideout does (slice M4-U), and the Vehicle Assembly will after M4. Hidden from the other players while owned, walked
+/// Hideout does, and the Vehicle Assembly will after M4. Hidden from the other players while owned, walked
 /// over, and destroyed as any structure. A Tunnel builds it in its Tunnel Area ([`CHEMICAL_PLANT_EXPANSION`]); it
 /// counts as a prerequisite once complete (`crate::tech`).
 pub(crate) const CHEMICAL_PLANT: ObjectDef = ObjectDef {
@@ -30,7 +30,7 @@ pub(crate) const CHEMICAL_PLANT: ObjectDef = ObjectDef {
     // Expansions > High armor underground`, design change 0264: "this replaces the 1/4 listed in individual stat
     // blocks").
     armor: Armor { point: 6.0, full: 24.0 },
-    // `core/map.md > Elevation` (design change 0005): "Syndicate underground expansions (inside a Tunnel Area) may be
+    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
     // placed on sloped tiles; the flatness rule doesn't apply to them".
     needs_flat_ground: false,
     structure: Some(StructureDef {
@@ -52,7 +52,7 @@ pub(crate) const CHEMICAL_PLANT_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,     // Tier Requirement - 1
     cost: 150,   // Cost - 150 Space Crystals (no Supplies)
     frames: 400, // Build Time - 400 frames (25 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254): "the ConstructionHP
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
     // Rule applies to every expansion (starts at 10%, grows with progress)".
     start_hp: 0.1,
 };
@@ -61,10 +61,10 @@ pub(crate) const CHEMICAL_PLANT_EXPANSION: ExpansionDef = ExpansionDef {
 mod tests {
     use super::*;
 
-    /// The stat block (design change 0260): the Optics Lab's placeholders, an underground structure, 2×2, HP 400,
+    /// The stat block: the Optics Lab's placeholders, an underground structure, 2×2, HP 400,
     /// Groupable, no commands and no TechPrerequisite; built by a Tier 1 Tunnel for 150 Space Crystals in 400 frames,
-    /// from 10% of its HP (design change 0254). An expansion's high armor, 6 / 24 (design change 0264), no sight, and
-    /// slopes allowed (design change 0005). Not given, so a placeholder: SymmetryType AAAA (plan decision T29).
+    /// from 10% of its HP. An expansion's high armor, 6 / 24, no sight, and
+    /// slopes allowed. Not given, so a placeholder: SymmetryType AAAA (plan decision T29).
     #[test]
     fn the_chemical_plant_follows_the_design() {
         let def = ObjectKind::ChemicalPlant.def();

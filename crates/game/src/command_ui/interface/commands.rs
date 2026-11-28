@@ -48,7 +48,7 @@ pub enum PanelCommand {
     Patrol,
     AttackGround,
     Stop,
-    /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types` (design change 0173): "The Peacekeeper's
+    /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: "The Peacekeeper's
     /// panel shows **Raise Shield**": each Peacekeeper becomes a Peacekeeper (Shielded), its shield going up from
     /// where it is, at once (`sc_sim::Ability::RiotShield`; one Firing or in Cooldown once its shot is over, design
     /// change 0172).
@@ -74,7 +74,7 @@ pub enum PanelCommand {
     /// (`> AwaitingTarget[SetRallyPoint]`).
     SetRallyPoint,
     /// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter] > DefaultState`: "Q:
-    /// Basic Construction" and "W: Advanced Construction" (design change 0104): open that build menu (a
+    /// Basic Construction" and "W: Advanced Construction": open that build menu (a
     /// StateOnlyTransition).
     BuildMenu(BuildMenu),
     /// A build menu's entry of an idle constructor (`factions/gdo/structures/deployment_center.md > BuildMenu[Basic]`:
@@ -87,7 +87,7 @@ pub enum PanelCommand {
     /// "X: Cancel Ready Building" (the Extraction Facility's "X: Cancel Ready Plate"): "refunds 75% cost (rounded
     /// down), clears ReadyToPlace", at once.
     CancelReady,
-    /// The ready building's own slot, "Select completed building" (design change 0104), the Extraction Facility's
+    /// The ready building's own slot, "Select completed building", the Extraction Facility's
     /// "Q: Place Plate": enters AwaitingPlacement for it (a StateOnlyTransition), where a click places it. The
     /// Extraction Facility's shows while its plate is constructed too, greyed, with the construction's progress
     /// (`factions/gdo/economy.md > ExtractionFacility > ObjectInterfaceState[ExtractionFacility]`, design change 0392:
@@ -112,7 +112,7 @@ pub enum PanelCommand {
     /// `sc_sim::OrderKind::Deploy`).
     Deploy,
     /// `factions/colonists/economy.md > Beacon Deployment > While transforming: only Cancel`: "X" Cancel Deployment and
-    /// Cancel Warp In (design change 0116), the one command of an object that transforms, at once
+    /// Cancel Warp In, the one command of an object that transforms, at once
     /// (`sc_sim::ConstructionCommand::CancelTransform`; `factions/colonists/economy.md > Beacon Deployment > Cancel
     /// Deployment`, `factions/colonists/economy.md > Warp In > Cancel Warp In`).
     CancelTransform,
@@ -130,9 +130,9 @@ pub enum PanelCommand {
     /// slice M3-J2). "Only available if at least one such Drone exists": it shows only then
     /// (`super::Conditions::shows`).
     SelectReturningDrones,
-    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**E** Eject" (design change 0257), which
+    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**E** Eject", which
     /// "enters EjectMenu (StateOnlyTransition)" (`super::InterfaceState::EjectMenu`): the unit types of the player's
-    /// Tunnel Network, to eject from this Tunnel (slice M4-J2).
+    /// Tunnel Network, to eject from this Tunnel.
     EjectMenu,
     /// An EjectMenu tile (`factions/syndicate/tunnel_menus.md > EjectMenu`): "Click an enabled unit type tile: ejects
     /// one unit of that type from this Tunnel's Side A (CommandIssuingTransition)", at once
@@ -146,26 +146,26 @@ pub enum PanelCommand {
     /// DefaultState commands`: "**W: Build Tunnel** — enters AwaitingPlacement for a Tunnel (StateOnlyTransition)";
     /// slice M4-J1), where a left-click on a valid location "confirms placement and dispatches the Agent
     /// (CommandIssuingTransition, returns to DefaultState)": a Build order (`sc_sim::OrderKind::Build`, plan decision
-    /// T31) to the one Agent of the ActiveGroup, paid as it is given (design change 0233).
+    /// T31) to the one Agent of the ActiveGroup, paid as it is given.
     Build(ObjectKind),
     /// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState > DefaultState commands`: "Drop Off Resources —
     /// targeted command (CommandIssuingTransition). Requires clicking an own Tunnel. Agent walks to the appropriate
-    /// side automatically (Side B for crystals, Side D for supplies)", in S (design change 0257): awaits its drop-off,
+    /// side automatically (Side B for crystals, Side D for supplies)", in S: awaits its drop-off,
     /// where a left-click gives the recipients a Drop Off order (`sc_sim::OrderKind::DropOff`; the gate leaves out
     /// those that carry nothing). "Always visible, greyed out when Agent is not carrying resources"
     /// (`super::Conditions::unavailable`).
     DropOff,
-    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**W** Expand Tunnel" (design change 0257),
+    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**W** Expand Tunnel",
     /// which "enters ExpandMenu (StateOnlyTransition)" (`super::InterfaceState::ExpandMenu`): the expansions this
-    /// Tunnel builds (slice M4-F).
+    /// Tunnel builds.
     ExpandMenu,
     /// An ExpandMenu entry (`factions/syndicate/tunnel_menus.md > ExpandMenu`): "Click an expansion type: begins
     /// construction if the Tunnel is not already performing an operation (enters AwaitingPlacement for that
     /// expansion)", a StateOnlyTransition to its placement in this Tunnel's Tunnel Area, where a click builds it
     /// (`sc_sim::TunnelCommand::Expand`).
     Expand(ObjectKind),
-    /// The Tunnel's X, "Cancel (upgrade, construction or the current operation)" (design change 0257): `> Expansions
-    /// under construction` (design change 0254): "The Tunnel's X cancels whatever operation it is running (an upgrade
+    /// The Tunnel's X, "Cancel (upgrade, construction or the current operation)": `> Expansions
+    /// under construction`: "The Tunnel's X cancels whatever operation it is running (an upgrade
     /// or an expansion)", at once (`sc_sim::TunnelCommand::Cancel`). Not an eject queue, which isn't an operation:
     /// "the queue can't be cancelled" (`factions/syndicate/tunnel_menus.md > EjectMenu`).
     CancelOperation,
@@ -193,14 +193,14 @@ pub enum PanelCommand {
     /// Recruits from the exit side. Only available if StoredRecruits is not empty", at once
     /// (`sc_sim::HoldCommand::EjectAll`): every unit inside that no order reserves.
     EjectAll,
-    /// (M5-J1) `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: "**S: Assist
+    /// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: "**S: Assist
     /// Construction** — targeted command (StateOnlyTransition). Left-click an in-progress own building to join
     /// construction": awaits its site, where a left-click on an own site that the recipients build from outside gives
     /// them an Assist order (`sc_sim::OrderKind::Assist`, `factions/cults/economy.md > Assist Construction Command`):
     /// every selected Recruit ("both right-click and panel commands (Construct, Assist Construction, Repair) are issued
     /// to all of them").
     Assist,
-    /// (M5-N8) `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: "**D: Repair**
+    /// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: "**D: Repair**
     /// — targeted command (StateOnlyTransition). Left-click a damaged own building or vehicle to repair it", and the
     /// Agent's D (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`: "Left-click a damaged own Tunnel or
     /// Laser Turret to repair it"): awaits its target, where a left-click on a damaged own object that a recipient
@@ -209,54 +209,54 @@ pub enum PanelCommand {
     /// right-click entering it (`factions/cults/units/recruit.md > Right-Click Resolution`: "Repair those with **D:
     /// Repair**").
     Repair,
-    /// (M5-N1b) An Altar's unit type tile (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`:
+    /// An Altar's unit type tile (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`:
     /// "Unit
     /// type tiles (StateOnlyTransition to AugmentMenu[UnitType]) — each tile shows the count of that unit type in
     /// StoredUnits; disabled if there are none: **Q: Recruit**, **W: Militant**, **E: Gunner**, **R: Disciple**"): a
     /// StateOnlyTransition to `super::InterfaceState::AugmentMenu` (`super::PanelSlot::count`,
     /// `super::Conditions::stored_count`).
     AugmentMenu(ObjectKind),
-    /// (M5-N1b) An AugmentMenu\[UnitType\]'s AugmentationState tile (`factions/cults/augmentation.md > Altar >
+    /// An AugmentMenu\[UnitType\]'s AugmentationState tile (`factions/cults/augmentation.md > Altar >
     /// ObjectInterfaceState[Altar] > AugmentMenu[UnitType]`: "StateOnlyTransition to AugmentMenu[UnitType, State].
     /// Each tile shows the count of unreserved units of that type and state in StoredUnits; disabled if there are
     /// none"): **Q: Unaugmented**, **W: Enhanced Constitution only**, **E: Improved Metabolism only**, "**R: Fully
     /// augmented** — enabled when there are any (only Release is possible)"; a StateOnlyTransition to
     /// `super::InterfaceState::AugmentStateMenu`.
     AugmentState(ObjectKind, RecruitKind),
-    /// (M5-N1b) An AugmentMenu\[UnitType, State\]'s order (`factions/cults/augmentation.md > Altar >
+    /// An AugmentMenu\[UnitType, State\]'s order (`factions/cults/augmentation.md > Altar >
     /// ObjectInterfaceState[Altar] > AugmentMenu[UnitType, State]`: "Each click queues one order
     /// (CommandIssuingTransition) and stays in this menu so further clicks queue more"), for a unit of the type and the
     /// state, at once (`sc_sim::ProductionCommand::Augment`).
     Augment(ObjectKind, RecruitKind, AugmentOrder),
-    /// (M5-N1b) An AugmentMenu\[UnitType, State\]'s "In every state: **A: Release** (free no-op, 4 frames,
-    /// placeholder; the unit walks out unchanged)" (design change 0337), of a unit of the type and the state, at once
+    /// An AugmentMenu\[UnitType, State\]'s "In every state: **A: Release** (free no-op, 4 frames,
+    /// placeholder; the unit walks out unchanged)", of a unit of the type and the state, at once
     /// (`sc_sim::ProductionCommand::ReleaseOf`); the menu stays open, as for an order.
     ReleaseOf(ObjectKind, RecruitKind),
-    /// (M5-N3) A Temple's "**Q** Enhanced Constitution (next level), **W** Improved Metabolism (next level)"
+    /// A Temple's "**Q** Enhanced Constitution (next level), **W** Improved Metabolism (next level)"
     /// (`factions/cults/structures/temple.md > Placeholder stats`): pays for the technology and adds it to the research
     /// queue, at once (`sc_sim::ProductionCommand::Research`; `core/tech_and_research.md > Research > Shared Rules` 2:
     /// "The cost is deducted when the technology is queued"). Its slot holds its line's Level 1, which the panel shows
     /// as the line's next level (`super::Conditions::key`).
     Research(Tech),
-    /// (M5-N3) The key of a line whose next level is queued or in progress, at any of the player's structures
+    /// The key of a line whose next level is queued or in progress, at any of the player's structures
     /// (`factions/cults/structures/temple.md > Placeholder stats`: "a Level 2 can't be queued until its Level 1 has
     /// **completed** (its key shows "In progress" meanwhile)"): greyed, as the gate refuses the level again
     /// (`sc_sim::Reject::ResearchUnderWay`), and saying so.
     Researching(Tech),
-    /// (M5-N3) A Temple's "**A/S/D/F** release one Recruit of a kind (README > Choosing Recruits, Release and Eject
+    /// A Temple's "**A/S/D/F** release one Recruit of a kind (README > Choosing Recruits, Release and Eject
     /// All)" (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: "pressing one sends
     /// **one** Recruit of that kind out of the exit at once (no queue)"), at once (`sc_sim::HoldCommand::ReleaseOne`):
     /// the one of the kind that went in first. Its button "shows the unit with an icon for its augments and the count
     /// inside [...]; it is greyed if there are none" (`super::PanelSlot::count`, `super::Conditions::pool_count`).
     ReleaseOne(RecruitKind),
-    /// (M5-N4b) The Disciple's R (`factions/cults/units/disciple.md > Placeholder stats`: "ObjectInterfaceState:
+    /// The Disciple's R (`factions/cults/units/disciple.md > Placeholder stats`: "ObjectInterfaceState:
     /// BasicCombatUnitInterfaceState, plus **R: Shroud**"; "hotkey **R** (R starts the channel; Stop or another order
     /// cancels it [...])"): a Shroud order, at once, where the Disciple stands (`sc_sim::OrderKind::Shroud`), to the
     /// one Disciple of the ActiveGroup: "Groupable - false (user, 2026-11-26; Q0112: each R press starts one
     /// Disciple's channel; Tab to the next)". Greyed while the gate would refuse it, below 10 energy
     /// (`sc_sim::Reject::NotEnoughEnergy`: "needs at least **10 energy** to start").
     Shroud,
-    /// (M5-N5) The Shrine's Q and W (`factions/cults/structures/shrine.md > Placeholder stats`: "**Health
+    /// The Shrine's Q and W (`factions/cults/structures/shrine.md > Placeholder stats`: "**Health
     /// regeneration** (hotkey Q)", "**Energy regeneration** (hotkey W)"; "Targeting: AwaitingTarget, left-click a point
     /// in vision"): awaits its point, where a left-click on a point the player sees now casts the ability there
     /// (`sc_sim::Command::Cast`, plan decision T76), from the one Shrine of the ActiveGroup: "Groupable **false**
@@ -266,13 +266,13 @@ pub enum PanelCommand {
     /// below its cost in energy (`sc_sim::Sim::can_cast`: `sc_sim::Reject::NotEnoughEnergy`); a click on a point out of
     /// vision is an invalid target (`crate::command_ui::resolution::target_resolution`).
     Cast(AreaAbility),
-    /// (M5-K) The Rocketman's R (`factions/gdo/units/rocketman.md > Placeholder stats`: "Panel:
+    /// The Rocketman's R (`factions/gdo/units/rocketman.md > Placeholder stats`: "Panel:
     /// BasicCombatUnitInterfaceState, plus **R: Target Lock** (targeted: left-click an enemy unit or structure)"):
     /// awaits its target, where a left-click on an enemy unit or structure that the player sees now gives a Target Lock
     /// order on it (`sc_sim::OrderKind::TargetLock`, `crate::command_ui::resolution::target_order`) to every selected
     /// Rocketman, the Rocketman being Groupable ("Groupable true"). Shift queues it, as any unit order.
     TargetLock,
-    /// (M6-GD) The Drone Operator's R (`factions/gdo/units/drone_operator.md > Placeholder stats`: "**Launch Drone**
+    /// The Drone Operator's R (`factions/gdo/units/drone_operator.md > Placeholder stats`: "**Launch Drone**
     /// (hotkey **R**)"; `> Launching and piloting`: "The Drone Operator launches a drone from its stock"): a Launch
     /// order, at once, where the operator stands (`sc_sim::OrderKind::Launch`, plan decision T91: "untargeted and
     /// queueable"), to every operator of the ActiveGroup, the operator being Groupable ("Groupable true"): each puts
@@ -280,7 +280,7 @@ pub enum PanelCommand {
     /// queues it, as any unit order. Greyed while the gate would refuse it: its drone out ("Only **one drone can be
     /// active at a time** per operator", `sc_sim::Reject::DroneOut`), or none in stock (`sc_sim::Reject::StockEmpty`).
     Launch,
-    /// (M6-GD) The Drone Operator's F, "**Build Drone** (hotkey **F**): 50 Space Crystals, 160 frames (10 s)": the
+    /// The Drone Operator's F, "**Build Drone** (hotkey **F**): 50 Space Crystals, 160 frames (10 s)": the
     /// purchase of one more of its stock's item, this kind (`sc_sim::defs::StockDef::item`, the drone), at once
     /// (`sc_sim::Ability::Buy`, plan decision T89), which keeps the operator's orders, as a Riot Shield does, so Shift
     /// changes nothing; to every operator of the ActiveGroup, each that may buy one paying at the press while the
@@ -289,18 +289,18 @@ pub enum PanelCommand {
     /// (`sc_sim::Reject::PurchaseUnderWay`), too few Space Crystals; with the purchase's progress on its bar while it
     /// runs (`super::PanelSlot::progress`), and its price in its hint (`super::Conditions::price`).
     Buy(ObjectKind),
-    /// (M6-GH1) An aircraft's F (`factions/gdo/units/hornet.md > AttackAttributes`: "Panel:
+    /// An aircraft's F (`factions/gdo/units/hornet.md > AttackAttributes`: "Panel:
     /// BasicCombatUnitInterfaceState
     /// plus **F: Return to Base**"; `systems/mechanics/aircraft_landing.md > Assigned base`: "**Return to Base**
     /// command: sends the aircraft to its assigned Airfield to land and rearm (hotkey **F**, placeholder)"): a Return
     /// to
     /// Base order, at once (`sc_sim::OrderKind::ReturnToBase`), to every aircraft of the ActiveGroup, each flying to
     /// its
-    /// own Airfield, where (M6-GH2) it lands and rearms. Shift queues it, as any unit order. Greyed while none
+    /// own Airfield, where it lands and rearms. Shift queues it, as any unit order. Greyed while none
     /// of them has a base ("An unassigned aircraft has no base [...] Return to Base is unavailable until it is
     /// reassigned", `sc_sim::Reject::NoBase`).
     ReturnToBase,
-    /// (M6-GA) A vehicle's R, which leads its type into its pair's other, the one named (`sc_sim::vehicle_deploy`, plan
+    /// A vehicle's R, which leads its type into its pair's other, the one named (`sc_sim::vehicle_deploy`, plan
     /// decisions T44 and T87; `sc_sim::defs::UnitDef::vehicle_deploy`): the Artillery Rig's "**R: Deploy** (mobile) /
     /// **R: Undeploy** (deployed)" (`factions/gdo/units/artillery_rig.md > Placeholder stats`), "Deploy" into a type
     /// that can't move and "Undeploy" into one that can (`sc_sim::vehicle_deploy::immobile`). A vehicle deploy order,
@@ -310,7 +310,7 @@ pub enum PanelCommand {
     /// available once deployment is complete**", `sc_sim::Reject::Deploying`), with its progress on its bar
     /// (`super::PanelSlot::progress`).
     VehicleDeploy(ObjectKind),
-    /// (M6-CM) The Disciple's F (`factions/cults/units/disciple.md > Placeholder stats`: "ObjectInterfaceState:
+    /// The Disciple's F (`factions/cults/units/disciple.md > Placeholder stats`: "ObjectInterfaceState:
     /// BasicCombatUnitInterfaceState, plus **R: Shroud** and **F: Mirage**"; `> Spells > Mirage`: "An **instant**
     /// spell: the Disciple creates **4 illusions** of itself"): its cast, at once (`sc_sim::Ability::Mirage`), by the
     /// one
@@ -321,14 +321,14 @@ pub enum PanelCommand {
     /// illusion
     /// (`sc_sim::Reject::IllusionsCantCast`: "**No spells**: illusions can't cast"), whose R is greyed alike.
     Mirage,
-    /// (M6-SL) The Laser Battery's F (`factions/syndicate/units/laser_battery.md > Amplify (ability)`: "**Amplify**
+    /// The Laser Battery's F (`factions/syndicate/units/laser_battery.md > Amplify (ability)`: "**Amplify**
     /// (hotkey **F**)"): the next surge of each unit of the ActiveGroup uses its whole battery
     /// (`sc_sim::Ability::Amplify`),
     /// at once, in either mode. An ability, which Shift doesn't queue and which keeps the orders (the design says it
     /// isn't an order). Greyed while the gate would refuse it (`sc_sim::Reject::LacksAbility`, for a unit without
     /// surges).
     Amplify,
-    /// (M6-SB) A tank's toggle (`factions/syndicate/units/shadebringer.md > Placeholder stats`: "Hotkeys: **R** Sludge,
+    /// A tank's toggle (`factions/syndicate/units/shadebringer.md > Placeholder stats`: "Hotkeys: **R** Sludge,
     /// **F** Cover"; `> Sludge (toggle)`): the Shadebringer's R, its Sludge, switched on (`on`) or off, at once
     /// (`sc_sim::Ability::Sludge`), by every unit of the selection that has the tank, the Shadebringer being Groupable
     /// ("Groupable - true (assumed)"), each laying its trail and draining its tank (`sc_sim::patches`). Its key shows
@@ -344,19 +344,19 @@ pub enum PanelCommand {
         lays: PatchKind,
         on: bool,
     },
-    /// (M6-ST1) A carrier's F (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`:
+    /// A carrier's F (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`:
     /// "**Unloading**: **F: Unload All** (above ground only; they come out around it)"; `sc_sim::carry`): an Unload All
     /// order, at once (`sc_sim::OrderKind::UnloadAll`), to every carrier of the ActiveGroup, each putting its
     /// passengers on the map round it once it is at rest. Shift queues it, as any unit order (so Shift-F after a Move
     /// unloads where the move ends). Greyed while the gate would refuse it: no one aboard
     /// (`sc_sim::Reject::NothingInside`), or underground (`sc_sim::Reject::LacksAbility`, `sc_sim::carry::loads`).
     UnloadAll,
-    /// (M6-GS2) A Landing carrier's F (`factions/gdo/units/supply_chopper.md > Unit Transport`; `sc_sim::carry`):
+    /// A Landing carrier's F (`factions/gdo/units/supply_chopper.md > Unit Transport`; `sc_sim::carry`):
     /// awaits a point, where a left-click gives every carrier of the ActiveGroup an Unload All at it
     /// (`sc_sim::OrderKind::UnloadAllAt`): it flies there, lands and lets everyone out round it. Shift queues it.
     /// Greyed while none carries a unit (`sc_sim::Reject::NothingInside`).
     UnloadAllAt,
-    /// (M6-CP) The Pilgrim's R (`factions/cults/units/pilgrim.md > Carrying`: "**Drop**: targeted, anywhere on the
+    /// The Pilgrim's R (`factions/cults/units/pilgrim.md > Carrying`: "**Drop**: targeted, anywhere on the
     /// map"; `sc_sim::paradrop`): awaits a point, where a left-click gives every carrier of the ActiveGroup a Drop
     /// there (`sc_sim::OrderKind::Drop`). Shift queues it. Greyed only for a unit with no Paradrop
     /// (`sc_sim::Reject::LacksAbility`): an empty Pilgrim may Drop.

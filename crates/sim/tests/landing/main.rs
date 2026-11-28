@@ -1,6 +1,6 @@
-//! (M6-GH2) Landing and rearming at the Airfield (`sc_sim::landing`, plan decision T88;
+//! Landing and rearming at the Airfield (`sc_sim::landing`, plan decision T88;
 //! `factions/gdo/structures/airfield.md > Aircraft Support`, `systems/mechanics/aircraft_landing.md > Assigned base`;
-//! design changes 0428 and 0423), and the Hornet's burst (design change 0458), through the gate. One test binary:
+//! design changes 0428 and 0423), and the Hornet's burst, through the gate. One test binary:
 //! - `slots`: four Hornets out of ammo land on the Airfield's 4 slots, each in 16 frames, holding still, and rearm
 //!   there; F from anywhere, or a right-click on its own Airfield, flies one home to land and rearm; one landed there
 //!   already stays; a right-click on another own Airfield reassigns it, and it lands there;
@@ -8,7 +8,7 @@
 //!   0428 point 1), for the weapons, the gate's `Reject::CannotHit` and the blasts;
 //! - `rearm`: RearmTimePerAmmo × the missing ammo, landed after; a Move lifts it off in 16 frames; an order during the
 //!   rearm takes it off with the ammo rearmed so far (0428 point 4), and so does one Shift-queued behind its F, as it
-//!   lands (design change 0466); F alone rearms it fully, idle, landed; low Power slows it (design change 0423);
+//!   lands; F alone rearms it fully, idle, landed; low Power slows it;
 //! - `destroyed`: the aircraft landed on a destroyed Airfield, down or still landing, die with it; one taking off
 //!   escapes, unassigned (0428 point 3);
 //! - `burst`: design change 0458's Verification, the Hornet's missile bursting at the spot it flies to.

@@ -9,7 +9,7 @@ use crate::augmentation::Research;
 use crate::object::Object;
 use crate::units::TICKS_PER_SECOND;
 
-/// One tick of regeneration of `o` at `share_per_second` of its MaxHP a second, up to its MaxHP: (M5-N1a) its
+/// One tick of regeneration of `o` at `share_per_second` of its MaxHP a second, up to its MaxHP: its
 /// Augmentations' included, at its owner's levels in `research` (`Object::max_hp_with`). Nothing for an object without
 /// HP.
 pub(crate) fn regenerate(o: &mut Object, share_per_second: f32, research: Research) {

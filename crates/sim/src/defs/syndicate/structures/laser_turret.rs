@@ -2,7 +2,7 @@
 //! slice M4-S1): a structure that attacks (plan decision T49), always a **pop-up** (slice M4-S2, plan decision T50:
 //! `crate::popup`), which only a Tunnel builds, from the ExpandMenu's tenth slot (`StructureDef::expansion`).
 //!
-//! Slice M5-Y (design changes 0359 and 0360): "**Only Tunnels build it** ... it is always a hidden **pop-up
+//! Slice M5-Y: "**Only Tunnels build it** ... it is always a hidden **pop-up
 //! turret**, and is **only active inside its Tunnel's area** ... There is no upright form any more". Slice M4-S1's
 //! Agent-built turret and its upright form are gone.
 
@@ -88,7 +88,7 @@ pub(crate) const LASER_TURRET_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,
     cost: 100,   // "Cost: 100 Space Crystals (no Supplies)"
     frames: 320, // "Build time: 320 frames (20 s)"
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254): "the ConstructionHP
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
     // Rule applies to every expansion (starts at 10%, grows with progress)".
     start_hp: 0.1,
 };
@@ -108,10 +108,10 @@ pub(crate) const LASER_TURRET_POPUP: PopUpDef = PopUpDef {
 mod tests {
     use super::*;
 
-    /// The placeholder stats (design change 0260): a 1x1 structure of 300 HP on flat ground that sees 6 grid units, at
+    /// The placeholder stats: a 1x1 structure of 300 HP on flat ground that sees 6 grid units, at
     /// the building armour rule's 1 / 1 raised, requiring an Optics Lab; its red laser hits ground and air for 24 at 5
     /// grid units, one shot in 24 frames. A Tunnel builds it in 320 frames for 100 Space Crystals, from 10% of its HP,
-    /// at any tier (design change 0358 point 4), and no worker does (design change 0359). It rises in 8 frames,
+    /// at any tier (design change 0358 point 4), and no worker does. It rises in 8 frames,
     /// retracts after 32 with no target, in 8, and has 6 / 6 underground. Not given, so placeholders: Groupable,
     /// SymmetryType AAAA (plan decision T29).
     #[test]

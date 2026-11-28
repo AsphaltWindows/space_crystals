@@ -94,7 +94,7 @@ impl Ruleset {
         structure::Skeleton::of(self).diff(&structure::Skeleton::of(other))
     }
 
-    /// (M5-X1b) The first number of these rules that isn't finite, if one isn't: NaN or an infinity, which a data
+    /// The first number of these rules that isn't finite, if one isn't: NaN or an infinity, which a data
     /// file's number makes of one too large for its field. No rule of the sim's is made for one, so
     /// `DebugCommand::SetRules` refuses such rules (`Reject::RulesNotFinite`).
     pub fn non_finite(&self) -> Option<RuleField> {

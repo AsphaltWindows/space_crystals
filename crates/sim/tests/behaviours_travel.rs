@@ -389,7 +389,7 @@ fn an_attack_move_group_engages_on_the_way_and_resumes() {
     assert!(exact >= 4, "{exact} of 6 stand on their own place");
 }
 
-/// `> AttackMovingToLocation` 3 (design change 0180): "The unit does not move to chase a target if that would take it
+/// `> AttackMovingToLocation` 3: "The unit does not move to chase a target if that would take it
 /// beyond AttackMoveLeashDistance (perpendicular distance from PathReference). If the target is out of weapon range
 /// and can only be reached by going beyond the leash: disengage … resume MovingToLocation". A Guard attack-moves
 /// east; a Peacekeeper it acquires on the way runs south, a little slower than the Guard follows. The Guard goes

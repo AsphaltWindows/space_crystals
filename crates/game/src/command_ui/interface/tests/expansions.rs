@@ -1,4 +1,4 @@
-//! The Tunnel's ExpandMenu and an expansion's placement as plain data (slice M4-F; design changes 0257 and 0291): the
+//! The Tunnel's ExpandMenu and an expansion's placement as plain data: the
 //! menu's letters, its entries greyed with the gate's reasons, the placement it enters and where Z goes back to, and
 //! the ghost held within the Tunnel Area.
 
@@ -29,9 +29,9 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
 /// Design change 0291's verification, "The ExpandMenu shows nine expansion slots and then the turret": the Tech Tree's
 /// expansions in its order take Q, W, E, R, A, S, D, F and X (design change 0257: "entries take the grid slots in order
 /// (Q, W, E, R, A, S, …)", Z being Back), the Hideout in Q, the Optics Lab in W and the Chemical Plant in E (slice
-/// M4-K), the Vault in R (slice M6-SB), the Vehicle Assembly in A (slice M6-SV), the Forge in S and the Aerospace
-/// Assembly in F (slice M6-SD), the Null Chamber in D (slice M6-SN), the Orbital Command in X, and the Laser Turret the
-/// tenth, C (slice M4-S2), greyed by its gate with its prerequisite while the player owns no Optics Lab. Each says
+/// M4-K), the Vault in R, the Vehicle Assembly in A, the Forge in S and the Aerospace
+/// Assembly in F, the Null Chamber in D, the Orbital Command in X, and the Laser Turret the
+/// tenth, C, greyed by its gate with its prerequisite while the player owns no Optics Lab. Each says
 /// what it builds and, greyed, why; Q, W, E, R, A, S, D, F and X enter their placements, and Z goes back to
 /// DefaultState.
 #[test]
@@ -92,7 +92,7 @@ fn the_expand_menu_shows_nine_expansion_slots_and_then_the_turret() {
     assert_eq!(press(&menu, slot(1, 3)), SlotPress::AwaitExpansion(AEROSPACE_ASSEMBLY));
     assert_eq!(press(&menu, slot(2, 1)), SlotPress::AwaitExpansion(ORBITAL_COMMAND));
     assert_eq!(press(&menu, slot(2, 2)), SlotPress::AwaitExpansion(TURRET));
-    // The turret's own gate greys it (slice M4-S2): its Optics Lab, as the Agent's D says it.
+    // The turret's own gate greys it: its Optics Lab, as the Agent's D says it.
     let no_lab = Conditions::default().refusing(Expand(TURRET), Reject::Requires(OPTICS_LAB));
     let without_a_lab = panel(&tunnel, InterfaceState::ExpandMenu, &no_lab);
     assert_eq!(
@@ -101,10 +101,10 @@ fn the_expand_menu_shows_nine_expansion_slots_and_then_the_turret() {
     );
     assert_eq!(why_text(&without_a_lab, slot(2, 2)), Some("Requires an Optics Lab"));
     assert_eq!(press(&without_a_lab, slot(2, 2)), SlotPress::Nothing);
-    // (M6-SV) The Vehicle Assembly's gate greys it the same way: a Tier 1 Tunnel ("Tier Requirement - 2"), and no
-    // Chemical Plant owned ("TechPrerequisite - player owns at least one Chemical Plant"); (M6-SD) and the Forge's
-    // and the Aerospace Assembly's theirs: a Tunnel below Tier 2 or 3, and no Vehicle Assembly or Forge owned; (M6-SN)
-    // and the Null Chamber's: a Tunnel below Tier 2, and no Hideout owned; (M6-SB) and the Vault's: no Hideout owned
+    // The Vehicle Assembly's gate greys it the same way: a Tier 1 Tunnel ("Tier Requirement - 2"), and no
+    // Chemical Plant owned ("TechPrerequisite - player owns at least one Chemical Plant"); and the Forge's
+    // and the Aerospace Assembly's theirs: a Tunnel below Tier 2 or 3, and no Vehicle Assembly or Forge owned;
+    // and the Null Chamber's: a Tunnel below Tier 2, and no Hideout owned; and the Vault's: no Hideout owned
     // ("Tier Requirement - 1").
     let tier = |kind, tier| (Reject::TierRequirement { kind, tier }, "This Tunnel's tier is too low");
     let gates = [

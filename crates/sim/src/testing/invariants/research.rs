@@ -1,4 +1,4 @@
-//! (M5-N3) The research invariant T1 (`Player::techs`, `QueueEntry::Research`; `core/tech_and_research.md > Research >
+//! The research invariant T1 (`Player::techs`, `QueueEntry::Research`; `core/tech_and_research.md > Research >
 //! Shared Rules`), the M5 plan's "techs come only from completed research":
 //! - a player holds a technology only with the one it requires, its line's previous level (5: "each requiring the
 //!   previous level");

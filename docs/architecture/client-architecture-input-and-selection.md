@@ -99,7 +99,7 @@ ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the 
   and the HUD read; a new kind needs nothing (0173's Peacekeeper (Shielded) is one). The groups come in one stable
   order, by the `GroupKey`: `ObjectKind`, the finished before the unfinished, then the instance (`Selection::groups`),
   which is the order of the SelectionPanel's portraits and of Tab and Shift + Tab (the placeholder of 0055). The
-  ActiveGroup is one SelectionGroup, named by its `GroupKey` (0048): Tab and Shift + Tab cycle it with wrap-around,
+  ActiveGroup is one SelectionGroup, named by its `GroupKey`: Tab and Shift + Tab cycle it with wrap-around,
   adding objects keeps it, and when its last member leaves the selection (dead, or no longer selectable) the next
   group in Tab order becomes active, wrapping around (design change 0199, `Selection::fix_active`); no group left,
   the selection is empty. At most `MAX_SELECTED`
@@ -110,7 +110,7 @@ ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the 
   the fog off, everything), each object's box as it is drawn: interpolated, lifted by the height it stands at, in
   view space. A click picks the frontmost box under it (grown by `input.pick_slop_su`): a unit before a tile-based
   object, which it is drawn above (see Draw order), then the southernmost, and of boxes drawn at one depth anything
-  before a map resource, so a click on a covered patch's tile picks its plate (design change 0099); a box
+  before a map resource, so a click on a covered patch's tile picks its plate; a box
   (the input layer's `SelectionBox`) applies the priority tiers. `Relation::of` says own, enemy or neutral (no teams
   yet, so no allies); allies would count with enemies in the tiers. `Selectables::target_at` picks a target the same
   way among the selectables and the records the player remembers but may not select (design change 0139:
@@ -118,16 +118,16 @@ ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the 
   records to add.
 - **Rules** (`selection/rules.rs`, pure and unit tested): map clicks, boxes, portrait clicks, control group keys and
   Tab on a `ControlState`, under the Constraints: another player's object or a resource is only ever selected alone,
-  and any click on one selects it alone (design change 0048). On an own object, a unit or (slice M5-N7, design change
+  and any click on one selects it alone. On an own object, a unit or (slice M5-N7, design change
   0410) a building, a click selects it, Shift toggles it, Ctrl or a double-click selects its type on screen, and Ctrl
-  + Shift adds that type (0052); "its type" is its SelectionGroup's (`Selectables::own_on_screen` by `GroupType`), so
+  + Shift adds that type; "its type" is its SelectionGroup's (`Selectables::own_on_screen` by `GroupType`), so
   an unfinished building takes only the unfinished ones of its kind, and units and buildings may mix. A box selects
   what its tiers give, one own building at most, even of a groupable type (design change 0411: several Halls are
-  selected with a double-click, a Ctrl- or Shift-click, or Shift + box), and Shift + box adds that (0049). The add inputs all go through `ControlState::add_to_selection`: they
+  selected with a double-click, a Ctrl- or Shift-click, or Shift + box), and Shift + box adds that. The add inputs all go through `ControlState::add_to_selection`: they
   remove nothing and add nothing the Constraints forbid, so they do nothing while another player's or a neutral
-  object is selected (0053). A plain click on empty ground or an empty box clears the selection; a modified click
-  there or an empty Shift + box changes nothing (0051). Control groups take only own objects: Assign and Add with
-  another player's or a neutral object selected change nothing (0056). What the modifiers of a click or a box mean
+  object is selected. A plain click on empty ground or an empty box clears the selection; a modified click
+  there or an empty Shift + box changes nothing. Control groups take only own objects: Assign and Add with
+  another player's or a neutral object selected change nothing. What the modifiers of a click or a box mean
   comes from the bindings (`ClickRoles`; Shift is `ToggleSelection`, the add inputs' modifier). Every rule the design
   leaves open is marked as a placeholder where it is made.
 - **Systems** (`SelectionSystems`): `Sync` (in `SyncSim`) removes objects that left the sim from every selection and
@@ -138,7 +138,7 @@ ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the 
   (`ControlState::set_type`). The ActiveGroup stays while it exists (`systems/controls/interface.md >
   ObjectInterfaceState`: a change the player didn't make keeps the state unless the ActiveGroup becomes empty; design
   change 0199: changes in a group that isn't active never change it); one whose members changed type gives way to the
-  group they joined (0199), and the ObjectInterfaceState resets with the ActiveGroup. A unit's type there is the sim's
+  group they joined, and the ObjectInterfaceState resets with the ActiveGroup. A unit's type there is the sim's
   with the toggles already sent for its next tick applied (`PendingCommands::kind_of`), so the group a press switched
   (`ControlState::toggle`, below) stays switched in the frame before the sim's tick.
   `Sync` also starts every state over when the sim is replaced (`SimRes::generation`). `Input` (in `Actions`) applies

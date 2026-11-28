@@ -1,6 +1,6 @@
 //! The Warp In's footprint (`core/entities.md > Placement Validation > Warp In`): derived from the Beacon and
-//! its orientation (design change 0121), its ring of tiles clear (0118) and every tile visible (0119), and the
-//! whole of it solid from the first frame (0109).
+//! its orientation, its ring of tiles clear and every tile visible, and the
+//! whole of it solid from the first frame.
 
 use super::*;
 

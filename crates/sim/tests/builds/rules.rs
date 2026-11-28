@@ -1,13 +1,13 @@
 //! Where a Tunnel may stand (`core/entities.md > Placement Validation > Worker-Built Structures`): its ghost judged by
 //! what the player knows (`Sim::build_check`, `Mode::Known`), its arrival by the truth; the overlap rule (design change
-//! 0237), the Drillable area (0242), the hidden expansions (0240), a unit on the site, and the lingering ghosts
+//! 0237), the Drillable area, the hidden expansions, a unit on the site, and the lingering ghosts
 //! (0125; design change 0289 point 2).
 
 use super::*;
 const FOG_DELAY_TICKS: sc_sim::Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;
 use sc_sim::{PlacementProblem, TileProblem, WholeProblem};
 
-/// What a ghost shows whose only problem is its area's overlap with another Tunnel's (design change 0237).
+/// What a ghost shows whose only problem is its area's overlap with another Tunnel's.
 fn overlap() -> PlacementCheck {
     PlacementCheck {
         tiles: Vec::new(),
@@ -230,7 +230,7 @@ fn hidden_expansions_0240() {
     assert_eq!(sites(&syndicate), []);
 }
 
-/// `core/entities.md > Placement Validation > Worker-Built Structures`, as for the Drone (design change 0118): the
+/// `core/entities.md > Placement Validation > Worker-Built Structures`, as for the Drone: the
 /// check on arrival is the truth, and a ground unit standing on the footprint fails the order; the ghost goes, the
 /// Agent idles, and the price comes back. Player 2's Guard 3 stands on [`SITE`], out of player 1's sight when the
 /// order is given (auto-targeting off).
@@ -255,7 +255,7 @@ fn a_unit_on_the_site_fails_the_order() {
     assert!(idle(&t, 2));
 }
 
-/// `core/entities.md > Placement Validation > Lingering build ghosts` (design change 0125): Agent 2's pending Build
+/// `core/entities.md > Placement Validation > Lingering build ghosts`: Agent 2's pending Build
 /// reserves its site against its owner's further placements (`TileProblem::Reserved`) and, a Tunnel's, its whole
 /// Tier 1 area against their further Tunnels (design change 0289 point 2, `WholeProblem::TunnelAreaOverlap`); it may
 /// be touched. It is its owner's alone (`Sim::pending_builds`: "Visible to its owner. Enemies never see it"), and

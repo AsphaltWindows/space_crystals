@@ -2,8 +2,8 @@
 //! 0125): "Every ordered worker build (Drone Deploy, Agent build, Cults Recruits' Construct), including every
 //! Shift-queued one, leaves a ghost of the building on its site until construction actually starts", "Visible to its
 //! owner. Enemies never see it". The local player's pending worker builds (`Sim::pending_builds`), each the footprint
-//! of what it builds on its site, in the game modes: a Drone's Beacon, an Agent's Tunnel (slice M4-E), the Tunnel's
-//! with its Tier 1 Tunnel Area (slice M4-J1), which it reserves too (`sc_sim::WholeProblem::TunnelAreaOverlap`; design
+//! of what it builds on its site, in the game modes: a Drone's Beacon, an Agent's Tunnel, the Tunnel's
+//! with its Tier 1 Tunnel Area, which it reserves too (`sc_sim::WholeProblem::TunnelAreaOverlap`; design
 //! change 0289, `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`: "reserves its whole Tier
 //! 1 Tunnel Area against its owner's further Tunnel placements"). A ghost goes with its order: when the deployment or
 //! the site starts, or the order is cancelled, replaced by a new one, or fails. They block no one (the sim's rule:
@@ -12,7 +12,7 @@
 //! player's never show (`sim_driver::LocalPlayer`, the view the client draws).
 //!
 //! One mesh, under one handle, rebuilt in place only when the sites or the map change. The look, placeholders until
-//! the art (Q0001): each footprint tile tinted pale blue on the terrain's surface, as the terrain mesh draws it, and
+//! the art: each footprint tile tinted pale blue on the terrain's surface, as the terrain mesh draws it, and
 //! an outline around each footprint; a Tunnel ghost's area fainter, with its own outline, as the Tunnel Area overlay
 //! draws an area (`super::overlay::tint_area`), but on the tiles the player hasn't explored; in the terrain's z band,
 //! just in front of the build area overlay ([`LINGERING_Z`]): the terrain in front hides it, units stand and walk on
@@ -227,7 +227,7 @@ mod tests {
         assert_eq!(lingering_mesh(&map, &[], &[], all).vertex_count(), 0);
     }
 
-    /// Slice M4-J1: a Tunnel ghost's Tier 1 area (8 × 8 around its 4 × 4 footprint) is drawn with it, its 64 tiles and
+    /// A Tunnel ghost's Tier 1 area (8 × 8 around its 4 × 4 footprint) is drawn with it, its 64 tiles and
     /// its 32 outline segments, but on the tiles not drawn (unexplored) and off the map.
     #[test]
     fn a_tunnel_ghost_has_its_tier_1_area() {

@@ -3,7 +3,7 @@
 //! When in range and turret arc: fire while passing through 3. Continue past the target 4. Loop around for another
 //! pass 5. Repeat until target is destroyed or a new command is issued"; `factions/cults/units/sparrow.md > Flight
 //! rules`: "Strafing: after a pass it flies on until the target's **centre** is out of range [...], then loops back at
-//! full speed" (design change 0408).
+//! full speed".
 
 use sc_sim::{Shape, math};
 
@@ -100,7 +100,7 @@ fn an_attack_makes_pass_after_pass_over_a_stationary_target() {
     assert_eq!(current(&t, 1), Some(OrderKind::Attack(ObjectId(2))));
 }
 
-/// The Sparrow's SightRange, 8 grid units (design change 0403).
+/// The Sparrow's SightRange, 8 grid units.
 const SIGHT: f32 = 8.0 * 64.0;
 
 /// Design change 0403's Verification: "A lone Sparrow ordered to Attack a stationary target, with no spotter, makes

@@ -128,7 +128,7 @@ fn an_augment_menu_shows_the_four_states_of_its_type() {
 /// missing. Each click queues one order (CommandIssuingTransition) and stays in this menu so further clicks queue more.
 /// From Unaugmented: **Q: Enhanced Constitution**, **W: Improved Metabolism**, **E: Both**. From Enhanced Constitution
 /// only: **W: Improved Metabolism**. From Improved Metabolism only: **Q: Enhanced Constitution**", and "In every state:
-/// **A: Release**" (design change 0337); "**Z**: returns to AugmentMenu[UnitType]". An order and a Release go at once;
+/// **A: Release**"; "**Z**: returns to AugmentMenu[UnitType]". An order and a Release go at once;
 /// one the gate refuses is greyed, saying why (`> Augmentation Orders`: "Available only if the group still has an
 /// unreserved unit, the AugmentationQueue is not full, and the player has sufficient Space Crystals"); the menu stays
 /// open with no unit of its state left.

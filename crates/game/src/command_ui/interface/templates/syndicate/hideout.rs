@@ -1,6 +1,6 @@
 //! The Hideout's panel (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`, slice M4-J2): the
 //! Production template (plan decision T23, `super::super::production_grid`), "Q: Build Agent", "W: Build Guard", "E:
-//! Build Grenadier" (design change 0260), "X: Cancel Production" and "C: Set Rally Point"; its right-click sets the
+//! Build Grenadier", "X: Cancel Production" and "C: Set Rally Point"; its right-click sets the
 //! rally point. Q, W and E are its recipes, in their order, each greyed while the gate refuses it, with the gate's
 //! reason: the Guard's while the player owns no Optics Lab (slice M4-K: "Only available if the player owns at least
 //! one Optics Lab", `sc_sim::Reject::Requires`), the Grenadier's while they own no Chemical Plant (slice M4-U: "Only

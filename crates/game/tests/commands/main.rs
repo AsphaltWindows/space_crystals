@@ -15,11 +15,11 @@
 //! player 1's Barracks added ([`production_scenario`]): `production` for Train and Cancel Production, `rally` for the
 //! rally points and their indicators.
 //!
-//! The Colonists' portals (slice M3-D) show the same production panel, built from their recipes: `portals`, on a
-//! Colonists field of their own. The Legionnaires' Weapon Conversion (slice M3-B), R: `convert`, on another.
+//! The Colonists' portals show the same production panel, built from their recipes: `portals`, on a
+//! Colonists field of their own. The Legionnaires' Weapon Conversion, R: `convert`, on another.
 //!
 //! Remembered targets with the fog of war on, rally points by the units' own default commands and a right-click on a
-//! selected unit (slice M3-R): `remembered`.
+//! selected unit: `remembered`.
 //!
 //! The construction UI of slice M2-H2 (the Deployment Center's build menu, the Extraction Facility's plate, and
 //! AwaitingPlacement with its ghost and the build area overlay) plays on a base of its own: `construction`.
@@ -68,7 +68,7 @@
 //! `production`'s, and the Deployment Center's D, the Career Campus, `construction`'s. The GDO's Rocketman (slice
 //! M5-K: R Target Lock on the enemy clicked, its pointer, an invalid target on the ground, and Shift+R after a Move,
 //! a lock on a structure queued behind it): `rocketman_ui`. A Barracks in focus with units, whose A sends them to
-//! attack (design change 0407), is in `panel::attack`. The Drone Operator (slice M6-GD: the Barracks' R greyed for want
+//! attack, is in `panel::attack`. The Drone Operator (slice M6-GD: the Barracks' R greyed for want
 //! of a Supply, then paid in both resources and refunded; the operator's R launching its drone, the selection kept, and
 //! its refusal to move, with feedback, until the drone is gone): `drone_operator_ui`. The Radar Station (slice M6-GR:
 //! two stations two SelectionGroups, Q's Scan at any point under the Cast pointer and its circle, the station cooling

@@ -165,7 +165,7 @@ fn an_order_names_at_most_max_order_units_ids() {
     assert_eq!(t.sim().validate(&too_many), Err(Reject::TooManyUnits));
 }
 
-/// (M5-H1) A point past the map's edge is taken to the nearest point of the nearest edge tile (plan decision T81: "The
+/// A point past the map's edge is taken to the nearest point of the nearest edge tile (plan decision T81: "The
 /// gate clamps orders' points into the map"; `systems/units.md > Air Collision`: "Orders can only target points inside
 /// the map"): the order goes there. One that isn't finite is refused.
 #[test]

@@ -1,4 +1,4 @@
-//! (M6-SB) A unit's tanks (plan decision T93, `crate::patches`): what a Shadebringer lays behind it while one of its
+//! A unit's tanks (plan decision T93, `crate::patches`): what a Shadebringer lays behind it while one of its
 //! toggles is on, and how much of it it carries (`factions/syndicate/units/shadebringer.md > Charges and recharging`:
 //! "Sludge and Cover each have their **own, separate charge**"; "**Each charge is a tank** that **drains while its
 //! toggle is on**").
@@ -33,11 +33,11 @@ impl PatchKind {
     }
 }
 
-/// (M6-SB) One of a unit's tanks (`UnitDef::tanks`, plan decision T93): what it lays while its toggle is on, how much
+/// One of a unit's tanks (`UnitDef::tanks`, plan decision T93): what it lays while its toggle is on, how much
 /// it holds, and the patches it lays (`factions/syndicate/units/shadebringer.md > Placeholder stats`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TankDef {
-    /// What it lays: sludge (R), or (slice M6-SC) smoke (F). A unit has one tank of each kind at most.
+    /// What it lays: sludge (R), or smoke (F). A unit has one tank of each kind at most.
     pub lays: PatchKind,
     /// How much it holds, full: "**Tanks**: 100 each".
     pub capacity: f32,
@@ -52,11 +52,11 @@ pub struct TankDef {
     /// The trail's width, space units: each patch a disc that wide ("trail width 48 su").
     pub width: f32,
     /// What a patch does to a unit whose centre is in it, if it slows it: sludge's ([`SlowDef`]). `None` for a patch
-    /// that slows no one: (slice M6-SC) smoke's.
+    /// that slows no one: smoke's.
     pub slow: Option<SlowDef>,
 }
 
-/// (M6-SB) A patch's slow (`TankDef::slow`, `crate::patches`): `factions/syndicate/units/shadebringer.md > Sludge
+/// A patch's slow (`TankDef::slow`, `crate::patches`): `factions/syndicate/units/shadebringer.md > Sludge
 /// (toggle)`, "**Infantry and non-hover vehicles** that step into sludge are **slowed by Y%** for **Z seconds**", and
 /// `> Placeholder stats`, "units are slowed by **Y = 40%** for **Z = 2 s** after leaving it, and the slow **refreshes
 /// while they stay in it**".

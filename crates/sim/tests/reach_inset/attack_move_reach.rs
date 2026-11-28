@@ -30,7 +30,7 @@ const CORRIDOR: &str = "
 /// Design change 0235's Verification (answering question Q0073): "Four Peacekeepers attack-move through a 1-tile
 /// corridor at a building. The rear ones give up once (about 7 s), walk on, and don't turn back while the front one
 /// still fires." The first stops in range of the Deployment Center and fires; the three behind can't get past it,
-/// and their chases fail by the Failure rule (design change 0223). "A chase given up by the Failure rule puts the
+/// and their chases fail by the Failure rule. "A chase given up by the Failure rule puts the
 /// enemy in the reach rule's rejected set": each of them takes the building once, keeps a rejection of it from
 /// then on, and never takes it again while the first stands (with the 32-tick retry of old, each went round a lap
 /// of 116 ticks for good). Their AttackMoves end. When the first unit leaves, the next one walks up and fires:

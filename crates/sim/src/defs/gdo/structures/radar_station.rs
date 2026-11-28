@@ -1,4 +1,4 @@
-//! The Radar Station — `factions/gdo/structures/radar_station.md` (design change 0366, slice M6-GK): "GDO
+//! The Radar Station — `factions/gdo/structures/radar_station.md`: "GDO
 //! reconnaissance structure. Has an ability to scan and grant vision of an area on the map on a cooldown." Its numbers
 //! are the design's "Placeholder stats" (plan decision T84). Slice M6-GR brings its Scan ([`SCAN`],
 //! `AreaAbility::Scan`, plan decision T92: "reveals a circle of radius **6 grid units** for **8 seconds** (128
@@ -10,7 +10,7 @@ use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/structures/radar_station.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/structures/radar_station.md`: its placeholder stats.
 pub(crate) const RADAR_STATION: ObjectDef = ObjectDef {
     kind: ObjectKind::RadarStation,
     name: "Radar Station",
@@ -20,7 +20,7 @@ pub(crate) const RADAR_STATION: ObjectDef = ObjectDef {
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     destructible: true,
     // "**Groupable false** (user, 2026-11-26; Q0156: each Scan press scans from one station, as the Shrine; Q, Tab, Q
-    // scans two places)" (design change 0422).
+    // scans two places)".
     groupable: false,
     sight_range: 8.0,    // SightRange 8 grid units
     max_hp: Some(300.0), // MaxHP 300
@@ -35,7 +35,7 @@ pub(crate) const RADAR_STATION: ObjectDef = ObjectDef {
         power: -20,                   // Power -20
         // TechPrerequisite - player owns at least one Generator, wherever it is constructed (`crate::tech`).
         requires: &[ObjectKind::Generator],
-        // (M6-GR) "**Scan** (hotkey **Q**, targeted ...)", cast from the station (`Command::Cast`).
+        // "**Scan** (hotkey **Q**, targeted ...)", cast from the station (`Command::Cast`).
         abilities: Some(&[AreaAbility::Scan]),
         ..StructureDef::NONE
     }),
@@ -53,7 +53,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     supplies: 0,
 };
 
-/// (M6-GR) `> Placeholder stats`: "**Scan** (hotkey **Q**, targeted: left-click any point on the map): reveals a circle
+/// `> Placeholder stats`: "**Scan** (hotkey **Q**, targeted: left-click any point on the map): reveals a circle
 /// of radius **6 grid units** for **8 seconds** (128 frames); **cooldown 60 seconds** (960 frames); free. Each Radar
 /// Station has its own cooldown" (`GdoRules::scan`; `crate::vision::scans`, `Object::cooldown`).
 pub(crate) const SCAN: AbilityDef = AbilityDef {
@@ -72,7 +72,7 @@ pub(crate) const SCAN: AbilityDef = AbilityDef {
 mod tests {
     use super::*;
 
-    /// The placeholder stat block, not Groupable (design change 0422), and its TechPrerequisite: a Generator. (M6-GR)
+    /// The placeholder stat block, not Groupable, and its TechPrerequisite: a Generator.
     /// Its Scan, a circle of 6 grid units round any point, seen for 128 ticks, free, on a cooldown of 960, and no buff;
     /// its Deployment Center entry, 150 Space Crystals and 320 frames, is live.
     #[test]

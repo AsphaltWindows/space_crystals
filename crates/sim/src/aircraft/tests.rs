@@ -87,7 +87,7 @@ fn an_airfields_room_counts_its_assignments_and_its_queue() {
     assert!(!takes_place(&QueueEntry::Unit(ObjectKind::Peacekeeper)) && !takes_place(&QueueEntry::Release));
 }
 
-/// Hashed field by field: its ammo and its base each count, and (M6-GH2) its landing only while it has one, under a
+/// Hashed field by field: its ammo and its base each count, and its landing only while it has one, under a
 /// sub-tag: an aircraft in the air hashes as it did before the field existed, its ammo and its base alone.
 #[test]
 fn its_ammo_and_its_base_are_hashed() {
@@ -127,7 +127,7 @@ fn its_ammo_and_its_base_are_hashed() {
     assert_ne!(object_hash(Some(landing)), object_hash(Some(rearming)));
 }
 
-/// (M6-GH2) On a slot, landing or down, an aircraft with ammo holds fire (`may_fire`), though it is armed: it takes
+/// On a slot, landing or down, an aircraft with ammo holds fire (`may_fire`), though it is armed: it takes
 /// an Attack, which lifts it off (`crate::landing`).
 #[test]
 fn on_a_slot_it_holds_fire() {

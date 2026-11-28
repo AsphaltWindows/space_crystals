@@ -7,29 +7,29 @@
 //! from the state gives: `paths`), the projectile invariant P1 (every projectile lands by its arrival tick:
 //! `projectiles`), the operation invariant O1 (a Tunnel's operation and its site name each other: `operations`), the
 //! reservation invariant R1 (a building that trains the units inside it reserves them as its queue has them:
-//! `reservations`, slice M5-F2), (M5-M1) the hit-point invariant H1 (every object's HP is above 0 and at most its MaxHP
+//! `reservations`, slice M5-F2), the hit-point invariant H1 (every object's HP is above 0 and at most its MaxHP
 //! with its Augmentations, its Shields within 0 and its MaxShields: `hit_points`), the bank invariant B1 (no bank goes
 //! below 0 or past its top: `banks`) and the augmentation invariant A1 (only a kind that can be augmented has an
 //! Augmentation: `augmentations`), H1 and A1 over the held units too, the energy invariant E1 (an object has energy
-//! exactly when its type has a pool, and at most its maximum, held units too: `energy`, slice M5-N4a), (M5-N3) the
+//! exactly when its type has a pool, and at most its maximum, held units too: `energy`, slice M5-N4a), the
 //! research invariant T1 (techs come only from completed research, each queued at one structure that offers it:
-//! `research`), (M5-N4b) the cloud invariant C1 (Shroud's clouds are the channels under way, each connected:
-//! `clouds`), (M5-N5) the buff invariant F1 (no unit holds two buffs of an ability, each ends within its ability's
-//! duration and only a kind the ability affects holds it, held units too: `buffs`), (M5-H1) the Glider invariant G1 (a
+//! `research`), the cloud invariant C1 (Shroud's clouds are the channels under way, each connected:
+//! `clouds`), the buff invariant F1 (no unit holds two buffs of an ability, each ends within its ability's
+//! duration and only a kind the ability affects holds it, held units too: `buffs`), the Glider invariant G1 (a
 //! Glider in flight never stops, keeps within its IdleSpeed and MaxSpeed, and counts as being on the map: `gliders`),
-//! (M5-V2) the wheeled invariant W1 (a FixedTurnRadiusMovement unit turns by its speed, never in place: `momentum`),
-//! (M6-GD) the drone invariant D1 (stocks within their max, a drone and its operator naming each other, the drone
-//! within its leash and battery, its operator standing still: `tethers`), (M6-CM) the illusion invariant M1 (an
-//! illusion's parent is in the game, a Disciple that casts Mirage, with one set at most: `illusions`), (M6-GH2) the
+//! the wheeled invariant W1 (a FixedTurnRadiusMovement unit turns by its speed, never in place: `momentum`),
+//! the drone invariant D1 (stocks within their max, a drone and its operator naming each other, the drone
+//! within its leash and battery, its operator standing still: `tethers`), the illusion invariant M1 (an
+//! illusion's parent is in the game, a Disciple that casts Mirage, with one set at most: `illusions`), the
 //! landing invariant L1 (an aircraft on a slot is on an Airfield in the game, at most 4 there, rising no more, and
-//! rearms exactly while down and short of ammo: `landings`), (M6-SB) the tank invariant N1 (tanks on the types that
+//! rearms exactly while down and short of ammo: `landings`), the tank invariant N1 (tanks on the types that
 //! have them, a toggle on only with a charge and its newest patch on the ground, off in the network, the patches on
-//! the ground in their time: `tanks`), (M6-ST1) the carrier invariant U1 (a passenger is aboard a carrier of its
+//! the ground in their time: `tanks`), the carrier invariant U1 (a passenger is aboard a carrier of its
 //! owner's in the game that takes it: `carriers`), and an ASCII picture of the map with its units for readable
 //! failures.
 //!
 //! [`super::TestSim`] checks them after every tick (on by default). A test that steps a bare [`Sim`] keeps its own
-//! [`Invariants`] and calls [`Invariants::check`] after each step, as the golden games do (slice M5-M1); the fuzz's
+//! [`Invariants`] and calls [`Invariants::check`] after each step, as the golden games do; the fuzz's
 //! games call [`Invariants::check_rules`], the invariants of the game's rules alone.
 
 mod augmentations;
@@ -75,7 +75,7 @@ use crate::units::Tick;
 /// tick (`docs/movement.md > 5.5`), so this bounds how far a test's scenario may fall behind, not the sim.
 pub const MAX_REQUEST_AGE: Tick = 32;
 
-/// (M3-D2) I2: how far off the open arc of a portal's energy doorway a unit in it may be, by
+/// I2: how far off the open arc of a portal's energy doorway a unit in it may be, by
 /// `EnergyDoorway::margin` (in the footprint's half extents): the rounding of a walk along an end of the arc.
 const ARC_TOLERANCE: f32 = 1e-3;
 
@@ -96,10 +96,10 @@ pub struct Violation {
 #[derive(Clone, Debug)]
 struct Seen {
     pos: Vec2,
-    /// (M5-V1) Its facing, which a Silhouette that turns lies along (`shape::Shape::silhouette`).
+    /// Its facing, which a Silhouette that turns lies along (`shape::Shape::silhouette`).
     facing: f32,
     had_goal: bool,
-    /// It was taking a sidestep for a blocked unit of its owner (design change 0022).
+    /// It was taking a sidestep for a blocked unit of its owner.
     sidestepping: bool,
     repaths_left: u8,
     /// The building whose exit doorway it was still in (`Mover::exit`, design change 0080).
@@ -108,12 +108,12 @@ struct Seen {
     gathering: bool,
     /// The velocity it carried into the next tick (`Mover::momentum`, slice M3-G).
     momentum: Vec2,
-    /// (M5-N3) Its MaxSpeed at its owner's research levels (`Object::max_speed`), for I3 in a tick that changes them.
+    /// Its MaxSpeed at its owner's research levels (`Object::max_speed`), for I3 in a tick that changes them.
     max_speed: f32,
-    /// (M5-N11) What its buffs add to its MaxSpeed (`crate::buffs::max_speed_bonus`), for I3 in a tick whose end takes an
+    /// What its buffs add to its MaxSpeed (`crate::buffs::max_speed_bonus`), for I3 in a tick whose end takes an
     /// Inspire.
     speed_bonus: f32,
-    /// (M5-Mb) Whether it had an owner, for I5/I7 in the tick a defeat makes it neutral.
+    /// Whether it had an owner, for I5/I7 in the tick a defeat makes it neutral.
     owned: bool,
     /// Its thrusts (`crate::thrust`), for I3 and I5/I7 in a tick a burst moves it.
     thrust: Option<Thrust>,
@@ -124,9 +124,9 @@ struct Seen {
 #[derive(Clone, Debug)]
 pub struct Invariants {
     seen: BTreeMap<ObjectId, Seen>,
-    /// (M5-M1) Each player's banks of the tick before, for B1.
+    /// Each player's banks of the tick before, for B1.
     books: banks::Books,
-    /// (M6-CM) The lingering circles of the tick before, for C1.
+    /// The lingering circles of the tick before, for C1.
     lingering: clouds::Lingering,
 }
 
@@ -181,7 +181,7 @@ impl Invariants {
     /// "move" without a goal). Returns the first violation.
     pub fn check(&mut self, sim: &Sim, inputs: &TickInputs) -> Result<(), Violation> {
         let teleported = teleported(inputs);
-        // (M5-F3) The units evacuated in this tick (design change 0349), which came onto the map overlapping.
+        // The units evacuated in this tick, which came onto the map overlapping.
         let evacuated: Vec<ObjectId> = (sim.events().iter())
             .filter_map(|e| match *e {
                 SimEvent::Evacuated { unit, .. } => Some(unit),
@@ -199,9 +199,9 @@ impl Invariants {
         result
     }
 
-    /// (M5-M1) Of [`Invariants::check`]'s invariants, those of the game's rules alone: P1, O1, R1, H1, B1, A1, E1
-    /// (slice M5-N4a), T1 (slice M5-N3), C1 (slice M5-N4b), F1 (slice M5-N5), G1 (slice M5-H1), D1 (slice M6-GD), M1
-    /// (slice M6-CM), L1 (slice M6-GH2) and N1 (slice M6-SB),
+    /// Of [`Invariants::check`]'s invariants, those of the game's rules alone: P1, O1, R1, H1, B1, A1, E1,
+    /// T1, C1, F1, G1, D1, M1,
+    /// L1 and N1,
     /// which hold whatever the input and cost little. Not the movement invariants, whose I6 bounds how far a scenario
     /// may fall behind, nor V1 and K1, which rebuild every player's vision and planning grids and make most of a
     /// check's cost. For a harness of many games of random input: `tests/robustness.rs`, whose seed sweep V1 and K1
@@ -236,7 +236,7 @@ impl Invariants {
         let tick = sim.tick();
         let overlapped = overlaps::overlapped_before(sim, &self.seen);
         let landed_on = overlaps::landed_on(sim, &self.seen, evacuated);
-        // (M5-N3) The research levels changed after the movement step of this tick: a level completed in the economy
+        // The research levels changed after the movement step of this tick: a level completed in the economy
         // phase (`SimEvent::ResearchCompleted`). The units moved at the MaxSpeeds of the levels before (I3). A defeat
         // changes none: the units turned neutral keep their research (design change 0379, `Object::kept_research`).
         let levels_changed = (sim.events().iter()).any(|e| matches!(e, SimEvent::ResearchCompleted { .. }));
@@ -256,7 +256,7 @@ impl Invariants {
             let (Some(unit), Some(silhouette), Some(mover)) = (&def.unit, def.silhouette(), &o.mover) else {
                 continue;
             };
-            // (M5-V1) Its shape: a Silhouette that turns with its facing is tested against the tiles as it lies
+            // Its shape: a Silhouette that turns with its facing is tested against the tiles as it lies
             // (`Shape::clear_on`), in a doorway by its bounding box (`Shape::bound_half`), as the movement step tests
             // it.
             let shape = Shape::of(o);
@@ -267,7 +267,7 @@ impl Invariants {
             // its box still overlaps that building's footprint (`Mover::exit`), overlaps that footprint's tiles
             // and no other blocked tile, nor ground under the footprint that it can't stand on (slice M5-Z1:
             // `ExitDoor::box_clear`, so that it stands on open ground once the building is gone); and from tick to
-            // tick it only comes out (`ExitDoor::allows`). (M3-D2) Out of a portal's energy doorway (design change
+            // tick it only comes out (`ExitDoor::allows`). Out of a portal's energy doorway (design change
             // 0145) it never stands off the open arc: its centre lies in an open direction from the portal's,
             // within a rounding tolerance (`EnergyDoorway::margin`).
             // Every unit in the game has the grid it walks on (slice M5-Z2, `paths`): a missing one would let it pass.
@@ -321,17 +321,17 @@ impl Invariants {
                     }
                 }
             }
-            // I3: a unit moves at most its speed per tick, (M5-N1a) its Augmentations' included. (M3-G) For a unit
-            // with momentum that is its model's maximum, where thrust and drag balance on open ground, or (M5-V2) its
+            // I3: a unit moves at most its speed per tick, its Augmentations' included. For a unit
+            // with momentum that is its model's maximum, where thrust and drag balance on open ground, or its
             // ForwardMaxSpeed: a mode that slows the unit only weakens its thrust or lowers its top speed, and the
-            // speed it has decays. (M5-N3) In a tick that changed the
+            // speed it has decays. In a tick that changed the
             // research levels after the movement step, the larger of its MaxSpeeds before and after: it moved at the
-            // one before, and moves at the one after from the next tick (`Sim::complete_research`). (M5-N11) So too in
+            // one before, and moves at the one after from the next tick (`Sim::complete_research`). So too in
             // a tick that changed what its buffs add to it: an Inspire cast in the commands phase, which it moved with,
             // or one whose last tick this was, which it moved with too and which the tick's end took (`crate::buffs`).
-            // (M5-H1) An air unit that keeps apart from others may be pushed by at most `SEPARATION_PUSH_SU` on top
-            // (`gliders`), (M5-H2) its base's share of it (a Glider's a third, design change 0412; a quarter from
-            // design change 0405). (M6-SB) A unit with momentum that the sludge slows (`crate::patches`) brakes from
+            // An air unit that keeps apart from others may be pushed by at most `SEPARATION_PUSH_SU` on top
+            // (`gliders`), its base's share of it (a Glider's a third, design change 0412; a quarter from
+            // design change 0405). A unit with momentum that the sludge slows (`crate::patches`) brakes from
             // the speed it carried down to its lowered top speed, as for a mode: at most the larger of the two.
             let drag = momentum::carries(&unit.movement);
             let glides = gliders::glides(o);
@@ -355,7 +355,7 @@ impl Invariants {
             if moved > step * 1.0001 + 1e-3 {
                 return fail("I3", format!("moved {moved} su in one tick, more than its {step}"));
             }
-            // (M5-V2) W1: a wheeled unit turns by its speed, never in place; (M5-V3) S1: a tracked one by the tread
+            // W1: a wheeled unit turns by its speed, never in place; S1: a tracked one by the tread
             // law.
             let wheeled = o.movement(sim.research()).zip(before);
             if let Some((invariant, message)) =
@@ -373,12 +373,12 @@ impl Invariants {
                 );
             }
             // I5, I7: a unit without a goal doesn't move, so an Arrived unit never moves again without an order,
-            // except by the one short sidestep it takes for a blocked unit of its owner (design change 0022).
+            // except by the one short sidestep it takes for a blocked unit of its owner.
             // It may move in a tick it ends without a goal only if it had one before, an order started, or it was
             // taking a sidestep.
             let had_goal = before.is_some_and(|b| b.had_goal);
             let sidestepping = before.is_some_and(|b| b.sidestepping);
-            // A unit in an exit doorway walks out of it by itself (design changes 0080 and 0086).
+            // A unit in an exit doorway walks out of it by itself.
             let leaving = before.is_some_and(|b| b.exit.is_some());
             let order_started = leg_of(o) == Some(tick);
             // A leg is one `Mover::go_to`: an order's move, or one a behaviour starts (a chase, a Patrol's next
@@ -386,8 +386,8 @@ impl Invariants {
             // also when the move ended in the same tick.
             let new_leg = mover.repaths_left == rules().tuning.movement.max_repaths && mover.last_repath == tick;
             let began = order_started || new_leg;
-            // (M3-G) A unit with momentum that still had some brakes to a stop, moving meanwhile (`momentum`): a
-            // DragMovement unit and (M5-V2) a FixedTurnRadiusMovement one. (M5-H1) A Glider's is its speed, and it
+            // A unit with momentum that still had some brakes to a stop, moving meanwhile (`momentum`): a
+            // DragMovement unit and a FixedTurnRadiusMovement one. A Glider's is its speed, and it
             // never stops (G1). No other model has momentum, ever.
             let had_momentum = before.is_some_and(|b| b.momentum != Vec2::ZERO);
             if mover.momentum != Vec2::ZERO && !drag && !glides {
@@ -399,18 +399,18 @@ impl Invariants {
             let coasting = drag && had_momentum;
             // An idle unit that overlapped another moves off it (design change 0126, `movement::separate`), and so does
             // one evacuated in this tick, which may have come out in its commands phase, before the movement
-            // (`may_overlap`'s exception 3), and (M5-N6) one an evacuee came out on (`overlaps::landed_on`).
+            // (`may_overlap`'s exception 3), and one an evacuee came out on (`overlaps::landed_on`).
             let separating = (overlapped.contains(&o.id) || evacuated.contains(&o.id) || landed_on.contains(&o.id))
                 && o.orders.as_ref().is_some_and(|orders| orders.is_idle());
-            // (M5-H1) A Glider flies whether or not it has a goal (G1), and an air unit near another may be pushed off
+            // A Glider flies whether or not it has a goal (G1), and an air unit near another may be pushed off
             // it (`movement::air`).
             let flying = glides || gliders::pushed(sim, o);
             // A thrust's burst moves it whether or not it has a goal (`crate::thrust`).
             let thrusting = burst.is_some();
-            // (M5-N10) A unit that turned in place toward its aim in this tick without a goal
+            // A unit that turned in place toward its aim in this tick without a goal
             // (`movement::turn_in_place`, the hull aim: its Orientation Turning, which a unit without a goal has from
             // nothing else, as the step stands every other one) may creep out of the contact of a spin cut short, by at
-            // most one tick's Acceleration (`momentum::spin_creep`). (M5-Mb) So may one a defeat made neutral in this
+            // most one tick's Acceleration (`momentum::spin_creep`). So may one a defeat made neutral in this
             // tick: the defeat check ends the economy phase, after 5d, and stops it (`economy::defeat`, `Mover::stop`),
             // its Orientation Maintaining as the tick ends whatever its turn in 5d was.
             let neutralized = before.is_some_and(|b| b.owned) && o.owner.is_none();
@@ -443,7 +443,7 @@ impl Invariants {
                 );
             }
             // A finished move leaves the unit standing (`docs/movement.md > 6.5`), and so does a finished sidestep.
-            // (M3-G) But a unit braking off its momentum (`momentum::braking`).
+            // But a unit braking off its momentum (`momentum::braking`).
             let at_rest = mover.velocity == Vec2::ZERO && mover.locomotion == Locomotion::Stationary;
             let braking = drag && momentum::braking(mover, before);
             if mover.goal == MoveGoal::None
@@ -457,7 +457,7 @@ impl Invariants {
             {
                 return fail("I7", format!("has no goal but isn't at rest: {mover:?}"));
             }
-            // Only a unit without a goal and without an order takes a sidestep (design change 0023).
+            // Only a unit without a goal and without an order takes a sidestep.
             let idle = o.orders.as_ref().is_some_and(|orders| orders.is_idle());
             if mover.sidestep.is_some() && (mover.goal != MoveGoal::None || !idle) {
                 return fail("I7", format!("sidesteps though it has a goal or an order: {mover:?}"));
@@ -514,7 +514,7 @@ fn path_knowledge(sim: &Sim) -> Result<(), Violation> {
     })
 }
 
-/// (M5-M1) Every object in the game, each with whether it is held: those on the map in id order, then the units held off
+/// Every object in the game, each with whether it is held: those on the map in id order, then the units held off
 /// it (`Sim::held`: in the Tunnel Network or a building), which H1 and A1 check as well.
 fn every_object(sim: &Sim) -> impl Iterator<Item = (&Object, bool)> + '_ {
     let held = sim.held().map(|held| (&held.object, true));

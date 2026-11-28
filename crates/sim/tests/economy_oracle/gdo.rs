@@ -1,4 +1,4 @@
-//! The GDO's openings (slice M2-J1) against `factions/gdo/economy.md > Opening Economy Baseline` (the module docs of
+//! The GDO's openings against `factions/gdo/economy.md > Opening Economy Baseline` (the module docs of
 //! `main.rs`).
 
 use sc_sim::testing::TestSim;
@@ -167,7 +167,7 @@ fn the_fastest_clean_barracks_starts_at_about_48_seconds() {
 /// `> How the opening plays out`: "An all-in Barracks (halting everything else) can start at ~15 seconds, but
 /// leaves power at −21, so plates and Peacekeeper production run at ~59% speed until Generators catch up." The line:
 /// the Barracks first, nothing bought before it; then a Peacekeeper, a plate and a Peacekeeper at −21; then two
-/// Generators, built at full speed all the same (0089), and a last Peacekeeper at −4, after the first Generator.
+/// Generators, built at full speed all the same, and a last Peacekeeper at −4, after the first Generator.
 /// 30 / 51 is 58.8%: a Peacekeeper's 80 frames take 136 ticks, a plate's 400 take 680, and the plates' cycles 81.6
 /// ticks.
 #[test]

@@ -8,13 +8,13 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   `Sim::change_kind(id, kind, placement)` is the one place a kind changes, and it emits `SimEvent::KindChanged`. It
   keeps the id, owner and facing; the position too, unless the object gets a placement, whose centre it then jumps
   to (`prev_pos` too); the HP, clamped to the new MaxHP (callers interpolate HP themselves); the Shields, clamped
-  to the new MaxShields (a kind without any has none, one that gains them starts full); and (slice M5-N4a) the energy,
+  to the new MaxShields (a kind without any has none, one that gains them starts full); and the energy,
   kept at most the new maximum (`energy::after_change`: a kind without a pool has none, one that gains a pool starts
   at its type's start, so the Recruit a Cathedral trains comes out a Disciple with 50). It rebuilds the
   capabilities from the new def with `kinds::Capabilities::fresh`, which `Sim::insert_object` uses as well: a
   capability whose def part is unchanged keeps its state, a new one starts fresh, one the new kind lacks goes. A
-  unit that stays a unit keeps its orders and its move (design change 0150), replanning if its grid changes; a
-  kept attack keeps its target and restarts its sequence (0152), or keeps its whole state when the weapon in hand
+  unit that stays a unit keeps its orders and its move, replanning if its grid changes; a
+  kept attack keeps its target and restarts its sequence, or keeps its whole state when the weapon in hand
   stays the same (`combat::weapon`: the Riot Shield's two types, and a Legionnaire pressed to convert, which keeps its
   form's weapon until its conversion ends; a shot or a reload goes on). Paid state the new kind has no place for (a production
   queue, a construction) is refunded first, as on removal. Call it before 5b (in the commands phase, or a step
@@ -22,10 +22,10 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   building warping in) holds its functions back itself. Slice E's Warp In and its cancel are its first callers
   (`sim/transform.rs`), then a toggle's press (`Sim::use_ability` in `sim/modes.rs`: slice B's Weapon Conversion and
   slice M3-S's Riot Shield, see *Type and form*), slice F's deployment (`sim/deploy.rs`, the step right after
-  5a) and (M6-GA) a vehicle deploy's completion (`sim/vehicle_deploy.rs`, the step right after the Modes step, see
+  5a) and a vehicle deploy's completion (`sim/vehicle_deploy.rs`, the step right after the Modes step, see
   *Vehicle deploy*). `sim/kinds/tests.rs` unit-tests it. The client rebuilds the visuals of
   a changed object and keeps it selected (see *Commands, events and replays > Events*).
-- **Type and form** (design change 0198, slice M3-T): a toggle, the Legionnaires' Convert or the Peacekeeper's Riot
+- **Type and form**: a toggle, the Legionnaires' Convert or the Peacekeeper's Riot
   Shield, sets the state the unit works toward ("however fast R is pressed, every unit that received the presses
   ends up in the same form"). Its **type**, `Object::kind`, is that target: the press switches it at once
   (`Sim::use_ability`, `Ability::switched_kind`, through `Sim::change_kind`, so with a `SimEvent::KindChanged`),
@@ -78,13 +78,13 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
     that copied the numbers out (`Object::movement`, `combat::weapon` in the loops) ran `movement_perf` 2% slower.
   - **HP restored** goes up to `max_hp_with`: the repair's (`repair::damage`, whose MaxHP also sets its rate and its
     price's steps, slice M5-N8) and the regeneration's (`crate::regeneration`). No repairer repairs infantry yet.
-  - **HP when MaxHP changes** (design changes 0330 and 0331): `augmentation::follow_max`, applied by
+  - **HP when MaxHP changes**: `augmentation::follow_max`, applied by
     `augmentation::set` (the Altar's orders, slice M5-N1b, and `DebugCommand::SetAugmentation`), by a completed level
     to every unit of its owner's with the line's Augmentation, on the map or held (`Sim::complete_research`, slice
     M5-N3).
     Up, the HP rises as
     much: `transform::follow_max`'s rule, the damage staying. Down, the HP stays unless it is above the new MaxHP:
-    there the two rules part, as a transformation's keeps the damage (design change 0110). No floor; an augmentation
+    there the two rules part, as a transformation's keeps the damage. No floor; an augmentation
     never kills.
   - **Kind changes** (`Sim::change_kind`): a unit keeps its Augmentations as a kind that can have them, loses them as
     any other, its HP within the new kind's MaxHP with those it keeps; `Sim::train` follows the MaxHP with them before
@@ -105,7 +105,7 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   its type's frames and can't be cancelled, unlike a toggle ("**the deploying process is what actually changes the
   unit**: it stays the mobile type until the process completes"). **Data**: each type of a pair has a row,
   `UnitDef::vehicle_deploy` (`VehicleDeploy { into, frames }`), so a new pair is a def row on each type (the Artillery
-  Rig's and (M6-SL) the Laser Battery's pairs; slice M6-ST2's Transport next). **The order**, `OrderKind::VehicleDeploy {
+  Rig's and the Laser Battery's pairs; slice M6-ST2's Transport next). **The order**, `OrderKind::VehicleDeploy {
   into }` (the panel's R, `PanelCommand::VehicleDeploy`), names the type the unit becomes, so a Deploy pressed twice is
   no Undeploy; it starts in 5a (`Behaviour::VehicleDeploy`, a `Progress`), stops the unit where it is and keeps it
   from attacking (`Unit::may_attack`), and the step after the Modes step counts its frames and completes it (*Tick

@@ -1,7 +1,7 @@
 //! The Airfield's Dragonfly behind the Deployment Center's Propulsion Labs: `factions/gdo/structures/airfield.md >
 //! Produces (so far)`: "Dragonfly: 175 Space Crystals, 320 frames (20 seconds) (placeholder). Requires: player owns at
 //! least one Propulsion Labs", and "**W** Dragonfly (greyed without Propulsion Labs)"; `factions/gdo/units/dragonfly.md
-//! > Placeholder stats`: "Cost: Airfield, 175 Space Crystals **+ 4 Supplies**" (design change 0435);
+//! > Placeholder stats`: "Cost: Airfield, 175 Space Crystals **+ 4 Supplies**";
 //! `factions/gdo/structures/deployment_center.md > Constructs`: "Propulsion Labs: 200 Space Crystals, 400 frames (25
 //! seconds) (placeholder). Requires: player owns at least one Airfield". A new Dragonfly appears landed on a free slot
 //! of its Airfield (design change 0428 point 2) and, landed, doesn't move; with a rally point it takes off straight up

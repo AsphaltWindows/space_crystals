@@ -30,7 +30,7 @@ pub(crate) const STORAGE: ObjectDef = ObjectDef {
         build_radius_extension: 0,
         power: 0,
         // "Multiple Recruits can drop off Space Crystals simultaneously"; `factions/cults/units/recruit.md >
-        // Gathering`: DropOffReach is measured to "the Storage's edge" (slice M5-D).
+        // Gathering`: DropOffReach is measured to "the Storage's edge".
         drop_off: Some(DropOff::Anywhere),
         site: Some(STORAGE_SITE),
         requires: &[], // TechPrerequisite - None
@@ -59,7 +59,7 @@ mod tests {
 
     /// 3×2, ABAB, MaxHP 250, PointArmor 1, FullArmor 6 (design change 0380; the building armour rule's n = 1),
     /// SightRange 3, Groupable, no TechPrerequisite; Recruits drop off anywhere at it, any number at once. Recruits
-    /// build it from outside for 100 Space Crystals in 320 frames with one of them, from 10% HP (slice M5-E).
+    /// build it from outside for 100 Space Crystals in 320 frames with one of them, from 10% HP.
     #[test]
     fn the_storage_follows_the_design() {
         let structure = assert_structure(

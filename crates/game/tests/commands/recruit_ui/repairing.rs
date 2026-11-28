@@ -1,7 +1,7 @@
 //! The Recruits' Repair in the client (slice M5-N8; `factions/cults/units/recruit.md > Repair`, design changes 0322,
 //! 0325 and 0329): the Repair pointer over a damaged own building and the right-click that repairs it, the Recruits at
-//! work on it until it is full; a damaged Armory, which a right-click enters and D repairs; (M5-S2b) a full damaged
-//! Garrison, which a right-click repairs, and one with a free slot, which it enters (design change 0378); and D over a
+//! work on it until it is full; a damaged Armory, which a right-click enters and D repairs; a full damaged
+//! Garrison, which a right-click repairs, and one with a free slot, which it enters; and D over a
 //! building at full HP, Inactive, where a click is an invalid target.
 
 use space_crystals::command_ui::feedback::INVALID_TARGET_TEXT;
@@ -17,8 +17,8 @@ fn armory_at() -> Vec2 {
 }
 const GROUND: Vec2 = Vec2::new(1800.0, 800.0);
 
-/// `factions/cults/units/recruit.md > Right-Click Resolution`: "Damaged own building or vehicle (completed) → Repair"
-/// (design change 0325). Over player 1's Storage at half its 250 HP, the four Recruits' pointer is Repair, and a
+/// `factions/cults/units/recruit.md > Right-Click Resolution`: "Damaged own building or vehicle (completed) → Repair".
+/// Over player 1's Storage at half its 250 HP, the four Recruits' pointer is Repair, and a
 /// right-click gives them a Repair of it. They walk to it and restore it, paid for as it is restored (`> Repair`:
 /// "costs **half its price** [...] paid gradually as HP is restored"): half the Storage's 100 Space Crystals from 0 to
 /// full, so 25 for its last 125 HP. They stop once it is full (design change 0329: "repairers **stop once the target is
@@ -48,7 +48,7 @@ fn a_right_click_on_a_damaged_storage_repairs_it() {
 
 /// `factions/cults/units/recruit.md > Right-Click Resolution`: a damaged own building that the selection may enter is
 /// entered: "Repair, **unless the building can be entered** by the selection: then **Enter** wins [...]. Repair those
-/// with **D: Repair**" (design change 0325). Over player 1's Armory at half its 300 HP, the Recruits' pointer is Enter,
+/// with **D: Repair**". Over player 1's Armory at half its 300 HP, the Recruits' pointer is Enter,
 /// and a right-click sends them in; D awaits a target, the pointer is Repair over the Armory, and a click on it gives
 /// the four a Repair of it, the panel back in DefaultState.
 #[test]
@@ -155,7 +155,7 @@ fn a_right_click_repairs_a_full_damaged_garrison_and_enters_one_with_a_free_slot
 
 /// `systems/controls/hud.md > Resolution Rules > AwaitingTarget[CommandType]`: while D awaits its target, the pointer
 /// is Inactive over an own building at full HP, which has nothing to repair, and over the ground. A click on such a
-/// building is an invalid target (design change 0065): no order, the message, and D still awaits a target.
+/// building is an invalid target: no order, the message, and D still awaits a target.
 #[test]
 fn d_is_inactive_over_a_building_at_full_hp() {
     let mut app = recruit_game(100);

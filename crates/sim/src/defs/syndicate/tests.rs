@@ -30,7 +30,7 @@ const NEVER_INSIDE: [ObjectKind; 2] = [
 
 /// Design change 0257: the EjectMenu lists every Syndicate unit type, each once and nothing else, the Agent in Q, the
 /// Guard in W and the Grenadier in E ("Agent, Guard, Grenadier, …"; design change 0285), then the vehicles and the
-/// aircraft in `factions/syndicate/units/README.md > Files`'s order (slice M6-SK), but the two second types that never
+/// aircraft in `factions/syndicate/units/README.md > Files`'s order, but the two second types that never
 /// enter the network ([`NEVER_INSIDE`]).
 #[test]
 fn the_eject_menu_lists_every_syndicate_unit_once() {
@@ -124,9 +124,9 @@ fn the_syndicate_kinds_are_every_designed_one() {
 }
 
 /// Slice M6-SK's kinds (plan decision T84) still out of play, in the registry's order: its fifteen but those a slice
-/// has made live, the Vehicle Assembly and the Assault Bike (slice M6-SV), the Forge, the Aerospace Assembly and the
-/// Phantom (slice M6-SD), the Null Chamber (slice M6-SN), the Vault and the Shadebringer (slice M6-SB), and the
-/// Laser Battery and its deployed type (slice M6-SL), the Subterranean Transport above ground (slice M6-ST1; its
+/// has made live, the Vehicle Assembly and the Assault Bike, the Forge, the Aerospace Assembly and the
+/// Phantom, the Null Chamber, the Vault and the Shadebringer, and the
+/// Laser Battery and its deployed type, the Subterranean Transport above ground (slice M6-ST1; its
 /// burrowed type waits for slice M6-ST2), and the Orbital Command and the Prism.
 const SK_KINDS: [ObjectKind; 2] = [ObjectKind::SubterraneanTransportBurrowed, ObjectKind::Specter];
 
@@ -194,7 +194,7 @@ fn no_player_makes_one_of_the_new_kinds() {
 /// What every expansion of slice M6-SK is (`factions/syndicate/structures/README.md > Tunnel Expansions`, design
 /// change 0367's "Placeholder stats"): `name`, an underground Syndicate structure of `side` × `side` tiles, MaxHP
 /// `max_hp`, the expansions' armour (n = 6: PointArmor 6, FullArmor 6 × its squares), no sight and Groupable (design
-/// change 0254), slopes allowed (design change 0005), SymmetryType AAAA (plan decision T29: not given), behind
+/// change 0254), slopes allowed, SymmetryType AAAA (plan decision T29: not given), behind
 /// `requires`, as the Tech Tree Overview's table has it; while it is out of play ([`SK_KINDS`]), no Tunnel builds it
 /// and it produces nothing until its slice (plan decision T84), whose own test checks what it makes live.
 pub(super) fn assert_expansion(kind: ObjectKind, name: &str, side: u32, max_hp: f32, requires: &[ObjectKind]) {

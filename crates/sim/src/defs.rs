@@ -8,7 +8,7 @@
 //! faction's own rules. Unit bases and the attributes of unit types are in `defs/units.rs`, those of structure types in
 //! `defs/structures.rs`.
 //!
-//! (M5-X1) The statics are the built-in rules (`crate::ruleset::Ruleset::builtin`); the sim reads the current rules,
+//! The statics are the built-in rules (`crate::ruleset::Ruleset::builtin`); the sim reads the current rules,
 //! which a game may tune (`DebugCommand::SetRules`): [`ObjectKind::def`], `UnitBase::def`, `Tech::def` and
 //! `AreaAbility::def` hand out their entries, and the factions' own numbers are their rules structs
 //! ([`FactionRules`]), read as `rules().factions.<faction>.<field>`.
@@ -148,7 +148,7 @@ kind_registry! {
     SabreLegionnaire => colonists::units::sabre_legionnaire::SABRE_LEGIONNAIRE,
     /// `factions/colonists/units/rifle_legionnaire.md`
     RifleLegionnaire => colonists::units::rifle_legionnaire::RIFLE_LEGIONNAIRE,
-    /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types` (design change 0173): the Peacekeeper
+    /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the Peacekeeper
     /// with its shield up
     PeacekeeperShielded => gdo::units::peacekeeper::PEACEKEEPER_SHIELDED,
     /// `factions/syndicate/units/agent.md`
@@ -157,19 +157,19 @@ kind_registry! {
     Tunnel => syndicate::structures::tunnel::TUNNEL,
     /// `factions/syndicate/structures/hideout.md`
     Hideout => syndicate::structures::hideout::HIDEOUT,
-    /// `factions/syndicate/structures/optics_lab.md` (design change 0229)
+    /// `factions/syndicate/structures/optics_lab.md`
     OpticsLab => syndicate::structures::optics_lab::OPTICS_LAB,
-    /// `factions/syndicate/structures/chemical_plant.md` (design change 0260)
+    /// `factions/syndicate/structures/chemical_plant.md`
     ChemicalPlant => syndicate::structures::chemical_plant::CHEMICAL_PLANT,
-    /// `factions/syndicate/units/grenadier.md` (design change 0260)
+    /// `factions/syndicate/units/grenadier.md`
     Grenadier => syndicate::units::grenadier::GRENADIER,
-    /// `factions/syndicate/structures/laser_turret.md` (design change 0260)
+    /// `factions/syndicate/structures/laser_turret.md`
     LaserTurret => syndicate::structures::laser_turret::LASER_TURRET,
     /// `factions/cults/units/recruit.md`
     Recruit => cults::units::recruit::RECRUIT,
-    /// `factions/cults/units/militant.md` (design change 0302)
+    /// `factions/cults/units/militant.md`
     Militant => cults::units::militant::MILITANT,
-    /// `factions/cults/units/gunner.md` (design change 0304)
+    /// `factions/cults/units/gunner.md`
     Gunner => cults::units::gunner::GUNNER,
     /// `factions/cults/structures/recruitment_hall.md`
     RecruitmentHall => cults::structures::recruitment_hall::RECRUITMENT_HALL,
@@ -204,9 +204,9 @@ kind_registry! {
     Seeker => cults::units::seeker::SEEKER,
     /// `factions/cults/units/sparrow.md`
     Sparrow => cults::units::sparrow::SPARROW,
-    /// `factions/cults/units/hand_of_heaven.md` (design changes 0361 and 0363)
+    /// `factions/cults/units/hand_of_heaven.md`
     HandOfHeaven => cults::units::hand_of_heaven::HAND_OF_HEAVEN,
-    /// `factions/cults/units/prayer_mobile.md` (design changes 0364 and 0365)
+    /// `factions/cults/units/prayer_mobile.md`
     PrayerMobile => cults::units::prayer_mobile::PRAYER_MOBILE,
     /// `factions/gdo/structures/career_campus.md` (slice M5-N9: design change 0328's two placeholders, the Field
     /// Engineer's prerequisite first)
@@ -264,7 +264,7 @@ kind_registry! {
     OperatorDrone => gdo::units::drone_operator::OPERATOR_DRONE,
     /// `factions/gdo/units/supply_chopper.md`
     SupplyChopper => gdo::units::supply_chopper::SUPPLY_CHOPPER,
-    /// `factions/gdo/units/twister.md > Mines`: what a Twister lays (design change 0426)
+    /// `factions/gdo/units/twister.md > Mines`: what a Twister lays
     Mine => gdo::mine::MINE,
     /// `factions/syndicate/structures/vault.md` (slice M6-SK, plan decision T84: design change 0367's kinds, the
     /// expansions in the order of `factions/syndicate/structures/README.md > Tech Tree Overview`, then the units in that
@@ -329,8 +329,8 @@ pub enum Category {
     Structure,
     /// `core/map.md > Resource`: indestructible, unowned, no vision.
     Resource,
-    /// (M6-GK) `factions/gdo/units/twister.md > Mines`: "**closer to a permanently deployed unit** than to a structure.
-    /// It is **not a structure**" (design change 0426), a category of its own (plan decision T90): a Silhouette, and
+    /// `factions/gdo/units/twister.md > Mines`: "**closer to a permanently deployed unit** than to a structure.
+    /// It is **not a structure**", a category of its own (plan decision T90): a Silhouette, and
     /// neither unit nor structure attributes. The GDO's mine (`ObjectKind::Mine`) only.
     Mine,
 }
@@ -381,7 +381,7 @@ pub struct ObjectDef {
     /// Values`; the map editor, debug spawns: `SpawnSettings::defaults`): the map resources'; `None` for the types
     /// without such values.
     pub default_settings: Option<SpawnSettings>,
-    /// (M5-N4a) Its energy pool, which its spells spend (plan decision T75): the Disciple's
+    /// Its energy pool, which its spells spend (plan decision T75): the Disciple's
     /// (`factions/cults/units/disciple.md > Energy`); `None` for the types without one. A unit's or a structure's alike,
     /// as `max_shields`. The current energy is `Object::energy` (`crate::energy`). Optional in files.
     #[serde(default)]
@@ -404,7 +404,7 @@ impl Armor {
     pub const NONE: Armor = Armor { point: 0.0, full: 0.0 };
 }
 
-/// (M5-N4a) An object type's energy pool (plan decision T75, `ObjectDef::energy`), in points, as the design gives them
+/// An object type's energy pool (plan decision T75, `ObjectDef::energy`), in points, as the design gives them
 /// (the Disciple's "Energy - MaxEnergy 200; starts at 50; regenerates 0.5 per second": `factions/cults/units/disciple.md
 /// > Placeholder stats`). The sim counts it in integers (`crate::energy`), each number here converting exactly.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -417,7 +417,7 @@ pub struct EnergyDef {
     pub regen: EnergyRegen,
 }
 
-/// (M5-N4a) How an energy pool regenerates (plan decision T75): every tick, up to its maximum (`crate::energy::step`).
+/// How an energy pool regenerates (plan decision T75): every tick, up to its maximum (`crate::energy::step`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum EnergyRegen {
     /// So many points a second: the Disciple's 0.5 (`factions/cults/units/disciple.md > Energy`: "It regenerates
@@ -425,7 +425,7 @@ pub enum EnergyRegen {
     PerSecond(f32),
     /// So many points a second for each unit inside the structure, none with none inside: the Shrine's 0.25 a Recruit
     /// (`factions/cults/structures/shrine.md > Energy`: "proportional to the number of Recruits inside [...] With no
-    /// Recruits inside, the Shrine does not regenerate energy"), whose slice gives it its pool (M5-N5).
+    /// Recruits inside, the Shrine does not regenerate energy"), whose slice gives it its pool.
     PerUnitInside(f32),
 }
 
@@ -439,13 +439,13 @@ impl ObjectDef {
     }
 
     /// Half a unit's Silhouette (`docs/movement.md > 3`): half its length and half its width, its collision box facing
-    /// east; (M5-V1) one that turns with the facing ([`ObjectDef::silhouette_turns`]) lies along the unit's facing
+    /// east; one that turns with the facing ([`ObjectDef::silhouette_turns`]) lies along the unit's facing
     /// (`shape::Shape::silhouette`). `None` for tile-based types.
     pub fn half_extents(&self) -> Option<Vec2> {
         self.silhouette().map(|s| s / 2.0)
     }
 
-    /// (M5-V1) Whether its Silhouette turns with its unit's facing (`systems/units.md > UnitCollision > Silhouette
+    /// Whether its Silhouette turns with its unit's facing (`systems/units.md > UnitCollision > Silhouette
     /// Rotation`, design change 0033): a Silhouette that isn't square, its length along the facing. A square one stays
     /// axis-aligned (plan decision T78, `docs/movement.md` gap G6).
     pub fn silhouette_turns(&self) -> bool {

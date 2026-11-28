@@ -15,7 +15,7 @@
 //!   (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`): the price once it has gone. So "the Supplies
 //!   paid for what the player still has always equal the formula's total, so the order of starting and cancelling
 //!   can't gain or lose Supplies" (the same).
-//! - **A price in Space Crystals** (`SitePrice::Crystals`): a Cults building's (slice M5-E), by the same rules with no
+//! - **A price in Space Crystals** (`SitePrice::Crystals`): a Cults building's, by the same rules with no
 //!   scaling, its "current top price" being its price. Every price is in its def's resource ([`BuildPrice`]), and so
 //!   is every refund of it; an order that replaces Builds counts only the refunds in its own resource toward its price.
 //!   A cancelled site's 75% is `sim/sites.rs`'s.
@@ -59,7 +59,7 @@ pub(super) struct Dropped {
     pub owner: PlayerId,
     /// What it would have built.
     pub kind: ObjectKind,
-    /// (M5-E) A group's Build (plan decision T59): its ticket, which is refunded once, when no unit holds it any more
+    /// A group's Build (plan decision T59): its ticket, which is refunded once, when no unit holds it any more
     /// ([`Sim::refund_builds`]). `None` for one worker's.
     pub ticket: Option<Ticket>,
 }
@@ -122,14 +122,14 @@ impl Sim {
     /// [`Sim::build_check`], [`Sim::warp_in_check`]), a Tunnel's its whole Tier 1 area against further Tunnels too
     /// (design change 0289 point 2), and block no one.
     ///
-    /// (M5-E) A group's Build is one ghost, however many workers hold it (plan decision T59: one ghost per ticket), at
+    /// A group's Build is one ghost, however many workers hold it (plan decision T59: one ghost per ticket), at
     /// the place of its holder with the lowest id.
     pub fn pending_builds(&self, player: PlayerId) -> Vec<PendingBuild> {
         self.pending_without(player, &[])
     }
 
     /// `player`'s pending worker builds ([`Sim::pending_builds`]) as they will be once the units `except` have dropped
-    /// their orders: a ghost goes only with its last holder. (M5-J2) Public for the Recruitment Area display
+    /// their orders: a ghost goes only with its last holder. Public for the Recruitment Area display
     /// (`factions/cults/structures/recruitment_hall.md > Recruitment Area display`): a click without Shift replaces the
     /// orders of the Recruits placing, whose ghosts then don't count, as in their placement check.
     pub fn pending_without(&self, player: PlayerId, except: &[ObjectId]) -> Vec<PendingBuild> {
@@ -202,11 +202,11 @@ impl Sim {
     ///   [`Reject::ConstructorBusy`] (without Shift, the new one replaces it).
     /// - **Its TechPrerequisite** (slice M4-K, `crate::tech`): the player owns what `kind` requires
     ///   (`StructureDef::requires`; none for a Tunnel, a Storage for an Armory), else [`Reject::Requires`]. Checked as
-    ///   the order is given, which is when it is paid (design change 0233), as a constructor's Construct is, and only
+    ///   the order is given, which is when it is paid, as a constructor's Construct is, and only
     ///   then: `core/tech_and_research.md > Tech Prerequisites > Check Timing`, "checked only at the moment
     ///   construction is **started** (queued at the constructor, ...)", the moment the order is paid, so the worker's
     ///   arrival doesn't check it again (`Sim::arrive_to_build`), and a prerequisite lost on the way stops nothing.
-    /// - **The price** (design change 0233): "The order is refused, with feedback, if the player can't pay"
+    /// - **The price**: "The order is refused, with feedback, if the player can't pay"
     ///   ([`Reject::InsufficientSupplies`], or [`Reject::InsufficientCrystals`] for a price in Space Crystals): the
     ///   price once the Build orders it replaces have gone ([`Sim::build_price`]), out of the bank and their refunds
     ///   in its resource ([`Sim::replacing`]).
@@ -215,7 +215,7 @@ impl Sim {
     ///
     /// Not reported by an event, as a Deploy isn't: the client checks the same before it sends the order.
     ///
-    /// (M5-E) Builders that share builds (the Recruits) take it together ([`Sim::check_shared_build`]).
+    /// Builders that share builds (the Recruits) take it together ([`Sim::check_shared_build`]).
     pub(super) fn check_build(
         &self,
         units: Vec<ObjectId>,
@@ -298,7 +298,7 @@ impl Sim {
 
     /// Unit `id`'s orders all go, current and queued, and the Build orders among them are refunded
     /// ([`Sim::refund_builds`]): a new order replaces them (`Sim::give_order`), or the unit leaves the map
-    /// (`Sim::take_off_map`). Nothing for an object without orders. (M6-GA) But for a vehicle deploy under way, which
+    /// (`Sim::take_off_map`). Nothing for an object without orders. But for a vehicle deploy under way, which
     /// nothing cancels (`crate::vehicle_deploy`: "once deploying has started it always runs to completion"): it stays,
     /// and the new order goes behind it (`Orders::give`).
     pub(super) fn drop_orders(&mut self, id: ObjectId) {
@@ -320,7 +320,7 @@ impl Sim {
     /// `SimEvent::BuildRefunded`. They went one at a time in order, so each of those after one still counted when it
     /// went. A price in Space Crystals comes back whole, having no scaling.
     ///
-    /// (M5-E) A group's Build once, by the first of its holders among `dropped`, and only once none holds it any more
+    /// A group's Build once, by the first of its holders among `dropped`, and only once none holds it any more
     /// ([`Sim::refundable`]): design change 0340 (`factions/cults/economy.md > Cults Building Mechanics > Group
     /// construction refunds`), "the cost is refunded only once **no Recruit of the group still holds the order**".
     pub(super) fn refund_builds(&mut self, dropped: &[Dropped]) {
@@ -346,7 +346,7 @@ impl Sim {
     /// The arrivals' step, right after phase 5a and before 5b (`orders::build`; `docs/architecture/tick-pipeline.md > Tick pipeline`):
     /// each worker from before this tick (`first_new`) whose walk to its site is over (its behaviour's `arrived`, set
     /// by phase 5a), in id order: a Drone deploys there or fails its order (`Sim::arrive`, slice M3-F), and so does a
-    /// worker's Build (`Sim::arrive_to_build`). (M5-E) Then each group's Build with such a worker, once, in the order
+    /// worker's Build (`Sim::arrive_to_build`). Then each group's Build with such a worker, once, in the order
     /// of its first such holder: its site starts, it fails, or it waits for its others ([`Sim::arrive_together`]).
     pub(super) fn step_deployments(&mut self, first_new: ObjectId) {
         let arrived: Vec<(ObjectId, OrderKind)> = self

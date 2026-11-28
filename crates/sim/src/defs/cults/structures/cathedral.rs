@@ -102,8 +102,8 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 2 tall and 3 wide, ABAC, MaxHP 400, PointArmor 1, FullArmor 6 (the building armour rule's n = 1), SightRange 4,
-    /// not Groupable (design change 0348), behind a Temple. Its pool: Recruits walk in at side B and come out of side
-    /// C, 10 of them, reserved ones counted; (M5-N4a) it trains them into Disciples, for 75 Space Crystals in 320
+    /// not Groupable, behind a Temple. Its pool: Recruits walk in at side B and come out of side
+    /// C, 10 of them, reserved ones counted; it trains them into Disciples, for 75 Space Crystals in 320
     /// frames each, out of side C, the recipe behind no other building. Recruits build it from outside for 250 Space
     /// Crystals in 640 frames with one of them, from 10% HP.
     #[test]

@@ -4,7 +4,7 @@
 //! slots of the locked part are generated from it, building orientations turned to match, `core/map_editor.md >
 //! Symmetry > Editing a symmetric map`).
 //!
-//! - **Placing from scratch**: layouts start empty (0009); a click places the chosen object type
+//! - **Placing from scratch**: layouts start empty; a click places the chosen object type
 //!   ([`EditorTools::layout_kind`]), turned as R, Shift+R, F and Shift+F turned it ([`super::orientation`]); a click
 //!   on an object of the layout selects it and drags it; Delete removes it.
 //! - **Validation** ([`check`]): an object goes only where its layout stays valid by the sim's rules, "that faction's
@@ -20,11 +20,11 @@
 //!   preview gives every slot a player of the edited faction ([`preview_scenario`]), so the sim shows that faction's
 //!   layouts; the other factions' layouts of the edited slot are drawn dimmed over them (`super::overlay`).
 //! - **Every faction** has Starting Conditions (plan decision T63, slice M5-B): the GDO's palette offers their
-//!   Deployment Center, Extraction Facility and two plates; the Colonists' (slice M3-C) their Egress Node, Robo Portal
-//!   and four Drones, placed as units at the point clicked; the Syndicate's (slice M4-B) their Tunnel, Hideout and
+//!   Deployment Center, Extraction Facility and two plates; the Colonists' their Egress Node, Robo Portal
+//!   and four Drones, placed as units at the point clicked; the Syndicate's their Tunnel, Hideout and
 //!   Agent (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`); the Cults' their Recruitment Hall,
 //!   Storage and six Recruits (`factions/cults/economy.md > Starting Conditions`). A Syndicate layout's Tunnel goes
-//!   only where its whole Tier 1 Tunnel Area is on the map and Drillable (design change 0242), and its Hideout only
+//!   only where its whole Tier 1 Tunnel Area is on the map and Drillable, and its Hideout only
 //!   wholly inside that area: [`check`] refuses the rest with the rule's text.
 
 pub mod check;

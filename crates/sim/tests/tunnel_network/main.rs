@@ -4,8 +4,8 @@
 //! the gate, one test binary:
 //! - `enter`: the Enter order (the walk into the entry path, what leaving the map ends, the gate, the tiers, the
 //!   Failure rule) and the units inside (design changes 0245 to 0249);
-//! - `eject`: the Eject command and the exit path (design changes 0248, 0250 and 0251);
-//! - `production`: the Hideout's units and their rally points (design changes 0252 and 0253);
+//! - `eject`: the Eject command and the exit path;
+//! - `production`: the Hideout's units and their rally points;
 //! - `crowds`: lines and crowds at Side A (design change 0246's Verification, the plan's 40 Guards);
 //! - `saves`: a game with units inside replayed, saved and loaded, and the hash.
 //!

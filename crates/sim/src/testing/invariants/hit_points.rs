@@ -1,4 +1,4 @@
-//! (M5-M1) The hit-point invariant H1: every object, on the map or held off it (`Sim::held`), has HP exactly when it
+//! The hit-point invariant H1: every object, on the map or held off it (`Sim::held`), has HP exactly when it
 //! has a MaxHP, and its HP is above 0 and at most its MaxHP with its Augmentations (`Object::max_hp_with`, slice M5-N1a):
 //! the M5 plan's "repair never lifts HP above its maximum" (slice M), for every way HP rises or MaxHP falls. That is a
 //! repair (`sim/repairs.rs`), a regeneration (`crate::regeneration`: the Tunnel Network's and the expansions'), a change

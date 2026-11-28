@@ -3,7 +3,7 @@
 //! arrives in its own shape, centred on the click; clicked inside, it converges and bunches up, and nobody fails; a
 //! mixed group strings out, fast units first; an offset destination off the unit's ground or off the map is
 //! retargeted (question Q0008); a single unit goes to the click as before; a unit walled out of its spot by its own
-//! group has arrived within 3 grid units of it and gives up beyond (design changes 0169 and 0183). Every `TestSim`
+//! group has arrived within 3 grid units of it and gives up beyond. Every `TestSim`
 //! checks the invariants I1–I7 after each tick (`docs/movement.md > 8`), and the runs replay to the same state.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -133,7 +133,7 @@ fn a_click_inside_the_box_makes_the_group_converge() {
         assert_eq!(t.status(id), MoveStatus::Arrived, "#{id}\n{}", t.ascii(None));
     }
     // Bunched up: sixteen boxes of 24 su need a square of 96 su, so the farthest unit can't be much nearer than
-    // 68 su; it started 116 su away. Everyone ends near the click, within `OCCUPIED_ARRIVAL_GU` of it (0026).
+    // 68 su; it started 116 su away. Everyone ends near the click, within `OCCUPIED_ARRIVAL_GU` of it.
     let farthest = |points: Vec<Vec2>| points.iter().map(|p| p.distance(click)).fold(0.0_f32, f32::max);
     let before = farthest(square.iter().map(|u| u.1).collect());
     let after = farthest((1..=16).map(|id| t.pos(id)).collect());
@@ -167,7 +167,7 @@ fn a_line_clicked_on_itself_closes_up() {
             t.ascii(None)
         );
     }
-    // (M4-W3) Shoulder to shoulder with the middle unit: its neighbours touch it. Until design change 0323 they
+    // Shoulder to shoulder with the middle unit: its neighbours touch it. Until design change 0323 they
     // stopped beside it on the line, at (156, 300) and (204, 300). With the contact step each goes round on its near
     // side by a whole width (`docs/movement.md > 6.3`), and they end above and below it, at (182, 324) and (178, 276):
     // the line has closed up into a column on the click.
@@ -258,7 +258,7 @@ fn a_line_clicked_between_two_units_converges_and_clicked_above_keeps_its_shape(
     assert_nobody_failed(&t);
     for (id, &(_, start)) in (1..=5).zip(&line) {
         assert_eq!(t.status(id), MoveStatus::Arrived);
-        // (M4-W3) Within a tile of the click. Until design change 0323 no unit ended farther from it than it began;
+        // Within a tile of the click. Until design change 0323 no unit ended farther from it than it began;
         // now the third, which began 21 su from it, ends 51 su away: the second took the click, and the third went
         // round it by its contact step, a whole width (`docs/movement.md > 6.3`). The group still converges.
         let (before, after) = (start.distance(between), t.pos(id).distance(between));
@@ -360,10 +360,10 @@ fn a_single_unit_goes_to_the_click_as_before() {
 }
 
 /// Design change 0183 (answering question Q0018 point 6), with design change 0169's radius: a unit walled out of its
-/// magic-box spot by its own group, whose units arrived before it and don't make way for it (design change 0027),
+/// magic-box spot by its own group, whose units arrived before it and don't make way for it,
 /// counts as arrived within `OCCUPIED_ARRIVAL_GU` (3 grid units) of its spot, and gives up beyond it. Seven Guards
 /// in a column along a dead-end corridor one Guard wide, clicked beyond its end: every offset spot lies in the water
-/// and becomes the corridor's end (design change 0025), so the whole group crowds one spot. The Guards stack up
+/// and becomes the corridor's end, so the whole group crowds one spot. The Guards stack up
 /// behind the first to get there, each against the one before, 36 su apart: the fifth and the sixth stop 144 and 180
 /// su short of the spot (2.25 and 2.8 grid units) and have arrived, the seventh 216 su short (3.4) re-routes and
 /// gives up.

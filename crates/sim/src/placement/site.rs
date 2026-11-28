@@ -43,7 +43,7 @@ impl Occupant {
     }
 
     /// What object `o`, seen now, is to a placement by another player than its owner ([`Mode::Known`]): as
-    /// [`Occupant::of`], but a Tunnel at its tier, whatever it upgrades to (slice M4-G). The design shows no one else a
+    /// [`Occupant::of`], but a Tunnel at its tier, whatever it upgrades to. The design shows no one else a
     /// Tunnel's upgrade ("The ghost judges enemy Tunnels by what the player knows: their remembered position and their
     /// tier as last seen", `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`; the InfoPanel
     /// shows another player's structure with "no production or queue information", `core/entities.md > Object Type >
@@ -73,7 +73,7 @@ impl Occupant {
 pub enum Mode<'a> {
     /// A player's placement in a game (`core/entities.md > Placement Validation > Direct Placement`,
     /// `core/entities.md > Warp In`): every footprint tile must be Visible to `player` in `vision`, as the latest tick
-    /// left it; an Extraction Plate's too (design change 0095), and a Warp In's (design change 0119).
+    /// left it; an Extraction Plate's too, and a Warp In's.
     Command { vision: &'a Vision, player: PlayerId },
     /// A worker-built structure's order, its gate and its ghost (plan decision T16; `core/entities.md > Placement
     /// Validation > Worker-Built Structures`, design change 0120: "The ghost judges by what the player knows"; slice
@@ -102,11 +102,11 @@ pub enum Method {
     /// game), within the build area for a GDO building.
     Direct,
     /// `core/entities.md > Warp In` (`factions/colonists/economy.md > Warp In`): the Beacon standing at `beacon`
-    /// transforms in place into the structure, on the footprint `crate::transform::warp_in_footprint` derives from it
-    /// (design change 0121), which the caller checks. Every footprint tile must be Buildable, flat and unoccupied
+    /// transforms in place into the structure, on the footprint `crate::transform::warp_in_footprint` derives from it,
+    /// which the caller checks. Every footprint tile must be Buildable, flat and unoccupied
     /// "except for the Beacon's own footprint, which will be consumed by the transformation": the tiles under `beacon`
-    /// break no rule but sight. A ground unit of any player occupies its tiles, air and underground units never do
-    /// (design change 0118), as for a Direct Placement. Every tile must be Visible, as for a Direct Placement (design
+    /// break no rule but sight. A ground unit of any player occupies its tiles, air and underground units never do,
+    /// as for a Direct Placement. Every tile must be Visible, as for a Direct Placement (design
     /// change 0119: "a tile that isn't is red on the ghost", whatever stands there), the Beacon's own included (its
     /// owner's Beacon always sees them). There is no build area.
     WarpIn { beacon: Placement },
@@ -114,7 +114,7 @@ pub enum Method {
     /// a worker on a site it walks to. The tile rules of a Direct Placement, sight aside (the [`Mode`] decides what is
     /// seen), and no build area ("no range limit from other Colonists buildings",
     /// `factions/colonists/economy.md > Beacon Deployment > Placement`). "The building worker itself (e.g. the
-    /// deploying Drone) doesn't count" (design change 0118): the caller leaves it out of the occupants, as a Warp In's
+    /// deploying Drone) doesn't count": the caller leaves it out of the occupants, as a Warp In's
     /// caller leaves out its Beacon.
     WorkerBuilt,
     /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)` (slice M4-F, plan decisions T32 and T53;
@@ -126,7 +126,7 @@ pub enum Method {
     /// Buildable; no flatness (`core/map.md > Elevation`) and no sight ("Surface visibility is not relevant"), whatever
     /// the [`Mode`]. Every structure blocks it, whoever owns it and whichever its layer, the Tunnel's own footprint
     /// included (design change 0240: "no expansion can be placed under any surface building, any player's"); so do the
-    /// resources (0241). Ground units don't (design change 0290, `core/entities.md > Direct Placement`'s exception:
+    /// resources. Ground units don't (design change 0290, `core/entities.md > Direct Placement`'s exception:
     /// "ground units **don't** block a Syndicate expansion's placement, since it is underground and units walk over
     /// expansions anyway"). No lingering ghost is in its way, so a game reserves none against it (0290: "a Tunnel ghost
     /// can never be placed inside another Tunnel's area [...], and expansions are placed only inside their own Tunnel's

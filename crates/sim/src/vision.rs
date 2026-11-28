@@ -100,9 +100,9 @@ pub enum VisibilityState {
 struct Eye {
     /// Index of the owner in [`Vision`]'s players.
     player: usize,
-    /// The object's centre, space units, (M5-H1) where it counts as being (`Object::map_pos`).
+    /// The object's centre, space units, where it counts as being (`Object::map_pos`).
     at: Vec2,
-    /// Its type's SightRange, grid units, (M6-SN) with its buff's ([`sight::range`]); above 0.
+    /// Its type's SightRange, grid units, with its buff's ([`sight::range`]); above 0.
     sight: f32,
     /// Its side of the ElevationModifier: its elevation level, or exempt (air units).
     elevation: Elevation,
@@ -255,7 +255,7 @@ impl Vision {
             self.withdraw(&gone, tick);
         }
         self.sources = kept;
-        // (M6-GR) The scans that end now, then those cast in the tick (`scans`).
+        // The scans that end now, then those cast in the tick (`scans`).
         self.step_scans(tick);
         let changes = self.footprints.finish(footprints);
         for player in &mut self.players {
@@ -281,7 +281,7 @@ impl Vision {
         }
     }
 
-    /// (Slice M5-S7, design change 0416) `core/vision.md > Starting exploration`: "every tile starts **Explored** for
+    /// `core/vision.md > Starting exploration`: "every tile starts **Explored** for
     /// every player instead of Unexplored". The sim calls it at the start of a game that starts explored
     /// (`SimConfig::start_explored`, `Sim::settle_start`), before [`Vision::seed`] gives every player its records of
     /// the neutral objects and the first look: Explored is history, so it is hashed and saved as any explored tile is.

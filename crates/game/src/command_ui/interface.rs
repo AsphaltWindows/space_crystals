@@ -17,20 +17,20 @@
 //! - here: the ObjectInterfaceState itself ([`InterfaceState`]), and whether it still holds ([`still_valid`]).
 //!
 //! The Peacekeeper's Riot Shield (`factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`): shield
-//! down and shield up are two unit types (design change 0173), Peacekeeper and Peacekeeper (Shielded), which form
+//! down and shield up are two unit types, Peacekeeper and Peacekeeper (Shielded), which form
 //! separate SelectionGroups. The Peacekeeper's panel has Raise Shield in slot R ([`PanelCommand::RaiseShield`]), the
 //! Peacekeeper (Shielded)'s Lower Shield there ([`PanelCommand::LowerShield`]) and no Attack (design change 0174: R,
 //! a placeholder). Each is its type's own, so in a selection of both it goes to the ActiveGroup. A mode toggle sets
-//! a target state (design change 0198): the units pressed switch their type at the press, before the sim applies
+//! a target state: the units pressed switch their type at the press, before the sim applies
 //! the command (`crate::selection::ControlState::toggle`, and `crate::sim_driver::PendingCommands::kind_of` until
 //! it does), including those whose raise waits for their shot, so they move to the other type's group at once,
-//! which becomes the ActiveGroup (design change 0199), and a second press reaches them all. Which orders a unit
+//! which becomes the ActiveGroup, and a second press reaches them all. Which orders a unit
 //! takes follows its type (design change 0202, [`Modes`]): a Peacekeeper (Shielded) takes no Attack (its panel alone
 //! has none, [`templates::attack_slot`]; an explicit Attack sends it to the target instead, as every unit that can't
 //! attack, `super::resolution::unit_target_order`, design change 0398; and a right-click on an enemy sends it after
 //! the enemy, `super::resolution::unit_right_click`), while a Peacekeeper whose shield is on its way down takes one,
 //! and the sim holds it until the shield is down. In a selection with other units, an AttackMove takes it along
-//! (design change 0076).
+//! .
 //!
 //! **Attack goes to everyone** (`systems/controls/interface.md > CommandPanel`, design changes 0397 to 0399): A is
 //! Attack on every unit's panel, shown whenever one of the selected units can attack, whichever group is in focus
@@ -39,8 +39,8 @@
 //! group (the Attack Move, which plays out as a move for them) or to the object (a Move to it).
 //!
 //! The Colonists' Legionnaires convert between their two forms with R (`factions/colonists/units/weapon_conversion.md`,
-//! [`PanelCommand::Convert`]), each form's own command, so that in a selection of both it goes to the ActiveGroup alone
-//! (design change 0198), issued at once and never queued, and never refused: it flips each unit's target form. The
+//! [`PanelCommand::Convert`]), each form's own command, so that in a selection of both it goes to the ActiveGroup alone,
+//! issued at once and never queued, and never refused: it flips each unit's target form. The
 //! units switch their type at the press as the shield's do, joining the other form's group, which becomes the
 //! ActiveGroup, and are drawn by their form, the weapon in hand, until their conversion is over
 //! (`crate::object_render`, `sc_sim::conversion::form`).
@@ -55,20 +55,20 @@
 //!
 //! A Deployment Center (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`,
 //! design change 0104) opens BuildMenu\[Basic\] (Q) and BuildMenu\[Advanced\] (W), every building in its slot, those
-//! it doesn't construct yet greyed (slice M6-GK); a menu's entry constructs its building and returns to DefaultState;
+//! it doesn't construct yet greyed; a menu's entry constructs its building and returns to DefaultState;
 //! once the building is ready, its entry enters AwaitingPlacement; X cancels the construction, or the building ready
 //! to place. An Extraction Facility (`factions/gdo/economy.md > ExtractionFacility >
 //! ObjectInterfaceState[ExtractionFacility]`) does the same with its plate from DefaultState: Q builds it, then places
 //! it. Their commands go to the one instance whose state the panel shows ([`recipients`]).
 //!
-//! The Colonists build by transforming (slice M3-J1, design change 0124). A Beacon (`factions/colonists/economy.md >
+//! The Colonists build by transforming. A Beacon (`factions/colonists/economy.md >
 //! Beacon > Beacon ObjectInterfaceState`) opens Warp In (Basic) (Q) and Warp In (Advanced) (W) like the Deployment
 //! Center's menus; a menu's building enters AwaitingPlacement on the Beacon, the ghost centred on it and turned by
-//! the placement keys about its centre (design change 0121), and a click warps it in; the buildings not in the game
+//! the placement keys about its centre, and a click warps it in; the buildings not in the game
 //! yet show unavailable. A Drone's W (`factions/colonists/units/drone.md > Drone ObjectInterfaceState`) enters
 //! AwaitingPlacement of a Beacon under the cursor; each click sends one Drone of the group to deploy there (design
 //! change 0125), with Shift the next one that has no Deploy yet. Whatever transforms, a Beacon under deployment or
-//! a building under Warp In, shows X Cancel and nothing else (design change 0116): the unfinished buildings of a type
+//! a building under Warp In, shows X Cancel and nothing else: the unfinished buildings of a type
 //! form a SelectionGroup of their own, with that panel, apart from the finished ones and their panel (design change
 //! 0185, `crate::selection::GroupType`). Warp In applies to the Beacon Tabbed to (Beacons are Ungroupable, design
 //! change 0122).
@@ -77,11 +77,11 @@
 //! slice M4-J2) opens its EjectMenu (E): a tile per unit type of the player's Tunnel Network, with its count, in the
 //! sim's order, each ejecting the unit of its type inside the longest, at once, the menu staying open (design change
 //! 0300, answering Q0086 point 3: "The panel stays in the EjectMenu after a click"); Z goes back. Its W
-//! opens the ExpandMenu (slice M4-F): every expansion of the Tech Tree in its slot, in the sim's order
+//! opens the ExpandMenu: every expansion of the Tech Tree in its slot, in the sim's order
 //! (`sc_sim::defs::EXPAND_MENU`), greyed with why while this Tunnel can't build it (its operation, its tier, the bank,
 //! or not in the game yet); an entry enters the expansion's placement, its ghost held within the Tunnel Area, where a
 //! click builds it and returns to DefaultState, and Z goes back to the menu. Its X cancels its operation, and its Q
-//! upgrades it (slice M4-G). The Hideout's Q, W and E train the Agent, the Guard and the Grenadier, each greyed with
+//! upgrades it. The Hideout's Q, W and E train the Agent, the Guard and the Grenadier, each greyed with
 //! why while the gate refuses it (slices M4-K and M4-U).
 //!
 //! The Cults' Armory (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`, design change 0337; slice
@@ -101,7 +101,7 @@
 //! are the Armory's, and every command goes to the Altar Tabbed to.
 //!
 //! The Syndicate's Agent (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`, design changes 0257,
-//! 0359 and 0398; slices M4-J1 and M5-Y) has Q Move, W Build Tunnel, A Attack, S Drop Off, D Repair (slice M5-N8) and
+//! 0359 and 0398; slices M4-J1 and M5-Y) has Q Move, W Build Tunnel, A Attack, S Drop Off, D Repair and
 //! X Stop: a Laser Turret is the Tunnel's ExpandMenu's alone. W enters AwaitingPlacement of a Tunnel built by the Agent
 //! Tabbed to ([`Builder::Agent`]), greyed while the gate would refuse it (the bank can't pay its price, which its hint
 //! shows, [`PanelSlot::price`], design change 0233); a click sends that Agent its Build and returns to DefaultState,
@@ -112,7 +112,7 @@
 //!
 //! The Cults' Recruit (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`, design changes 0322, 0327
 //! and 0398; slice M5-J1) has Q Move, W Basic Construct, E Advanced Construct, A Attack, S Assist Construction, D
-//! Repair (slice M5-N8) and X Stop. W and E open the two Construct menus, fixed slots from the sim's table
+//! Repair and X Stop. W and E open the two Construct menus, fixed slots from the sim's table
 //! (`sc_sim::defs::CONSTRUCT_MENU`), every building in its slot, greyed with why until it can be built (its
 //! TechPrerequisite, the bank, or not in the game yet); Z goes back. An entry enters AwaitingPlacement of the building
 //! that all the selected Recruits build together ([`Builder::Recruits`]: Groupable, they are one ActiveGroup, and the
@@ -130,7 +130,7 @@
 //!
 //! No smart-casting (`systems/controls/selection.md > SelectionGroup > No smart-casting`, design changes 0071
 //! and 0075): a panel command goes to every object it is issued to ([`recipients`]), a Train to every selected
-//! Barracks, whose payments the sim orders (design change 0083).
+//! Barracks, whose payments the sim orders.
 //!
 //! While a target is awaited or a building is placed, the other commands are unavailable
 //! (`systems/controls/interface.md > AwaitingTarget > Other commands while targeting`, design change 0066): the
@@ -173,14 +173,14 @@ pub enum InterfaceState {
     AwaitingTarget {
         /// The PendingCommand.
         pending: PanelCommand,
-        /// `systems/controls/interface.md > AwaitingTarget > Shift while targeting` (design change 0070): a
+        /// `systems/controls/interface.md > AwaitingTarget > Shift while targeting`: a
         /// Shift-click has queued the command since the target began to be awaited. Targeting then ends when Shift is
         /// released; before the first queued click a release of Shift changes nothing (the design's TBD, its proposed
         /// default: "targeting simply continues").
         queued: bool,
     },
     /// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`: one of the
-    /// Deployment Center's build menus is open (design change 0104), in whichever state the Deployment Center is:
+    /// Deployment Center's build menus is open, in whichever state the Deployment Center is:
     /// idle, constructing or holding a building ready; or one of a Beacon's Warp In menus
     /// (`factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`).
     BuildMenu(BuildMenu),
@@ -192,23 +192,23 @@ pub enum InterfaceState {
     /// per unit type of the player's Tunnel Network, which ejects one from this Tunnel and leaves the menu open
     /// (`PanelCommand::Eject`; design change 0300: "**The panel stays in the EjectMenu after a click**", so repeated
     /// clicks eject more); "**Z**: returns to DefaultState (StateOnlyTransition)". Like a build menu, it leaves
-    /// the map's clicks to the selection (slice M4-J2).
+    /// the map's clicks to the selection.
     EjectMenu,
     /// `factions/syndicate/tunnel_menus.md > ExpandMenu`: the Tunnel's ExpandMenu is open (W, design change 0257): the
     /// expansions it may build, each entering its placement in the Tunnel Area (`PanelCommand::Expand`); "**Z**:
     /// returns to DefaultState (StateOnlyTransition)". Like a build menu, it leaves the map's clicks to the selection
-    /// (slice M4-F).
+    /// .
     ExpandMenu,
     /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a pool building's
     /// KindMenu\[kind\] is open (design change 0337: "Q/W/E/R pick a kind"): "the building's production options, using
     /// Recruits of that kind [...], plus **A: Release**; **Z** back. Clicks stay in the menu so they can be repeated."
-    /// Like a build menu, it leaves the map's clicks to the selection (slice M5-F2).
+    /// Like a build menu, it leaves the map's clicks to the selection.
     KindMenu(RecruitKind),
-    /// (M5-N1b) `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType]`: an
+    /// `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType]`: an
     /// Altar's AugmentationState tiles for the unit type chosen in its DefaultState ("**Z**: returns to DefaultState
     /// (StateOnlyTransition)"). Like a build menu, it leaves the map's clicks to the selection.
     AugmentMenu(ObjectKind),
-    /// (M5-N1b) `... > AugmentMenu[UnitType, State]`: the orders a unit of the type and the state may take, and Release
+    /// `... > AugmentMenu[UnitType, State]`: the orders a unit of the type and the state may take, and Release
     /// ("Each click queues one order (CommandIssuingTransition) and stays in this menu so further clicks queue more";
     /// "**Z**: returns to AugmentMenu[UnitType] (StateOnlyTransition)").
     AugmentStateMenu(ObjectKind, RecruitKind),
@@ -295,14 +295,14 @@ impl InterfaceState {
 /// game is not):
 /// - AwaitingTarget while its ActiveGroup's DefaultState panel still has the PendingCommand, which the game still
 ///   allows (`conditions`): the selection's Attack while one of the selected units can attack, whichever group is in
-///   focus (design change 0399);
+///   focus;
 /// - a build menu while the ActiveGroup is a Deployment Center, a Beacon that isn't being deployed, or Recruits (slice
 ///   M5-J1): the menu stays open while its state changes (a construction that completes shows its building ready in the
 ///   menu);
 /// - AwaitingPlacement while the ActiveGroup is the constructor, which still holds the building ready
 ///   (`conditions`: its state); while it is Drones; while it is the Beacon, which isn't being deployed (the bank is
 ///   the click's to check: `crate::command_ui::feedback` says why it is refused); while it is the Agent placing, the
-///   bank the click's to check as well (slice M4-J1); while it is the Tunnel, whose type builds the expansion (its
+///   bank the click's to check as well; while it is the Tunnel, whose type builds the expansion (its
 ///   operation, its tier and the bank are the click's to check, as a Warp In's bank; slice M4-F); while it is
 ///   Recruits, whose type builds the building (the bank and the ground are the click's to check; slice M5-J1);
 /// - the EjectMenu and the ExpandMenu while the ActiveGroup is a Tunnel: the menu stays open while the network's
@@ -310,12 +310,12 @@ impl InterfaceState {
 /// - a KindMenu while the ActiveGroup is a pool building: the menu stays open while its pool changes, its kind's
 ///   last Recruit used or gone out included (its entries greyed then), so that clicks can be repeated;
 /// - an AugmentMenu while the ActiveGroup is an Altar with its tile: the menu stays open while its units change, as a
-///   KindMenu does (slice M5-N1b).
+///   KindMenu does.
 ///
 /// A selected object that transforms has the panel of its new type's unfinished group, only its Cancel (design
 /// changes 0116 and 0185): what its old type was doing ends (`crate::selection::ControlState::set_type`), and so does
-/// a target awaited for it (the panel offers no command but the Cancel), but (M5-S6) a rally point's, on a building
-/// that will produce or release units, which offers its C (design change 0396).
+/// a target awaited for it (the panel offers no command but the Cancel), but a rally point's, on a building
+/// that will produce or release units, which offers its C.
 pub fn still_valid(
     interface: InterfaceState,
     selection: &Selection,

@@ -1,7 +1,7 @@
 //! The state hash of the behaviours' working state (`hash.rs`): every field, destructured, so that a new one doesn't
 //! compile until it is hashed. The fields added after M2 are hashed only while set, so that a state without them
 //! hashes as it did before they existed (the goldens stand); but `AttackOrder::seen`, which took the place of M2's
-//! last seen position (slice M3-L3, design change 0200), is hashed where that was.
+//! last seen position, is hashed where that was.
 
 use super::*;
 use crate::hash::{StateHash, StateHasher};
@@ -15,7 +15,7 @@ impl StateHash for Pursuit {
         } = self;
         target.hash(h);
         chasing.hash(h);
-        // (M6-S6a) Only while set, as `AttackOrder`'s: a pursuit that never repositioned hashes as before the field
+        // Only while set, as `AttackOrder`'s: a pursuit that never repositioned hashes as before the field
         // existed.
         if let Some(spot) = repositioning {
             h.tag(1);
@@ -71,9 +71,9 @@ impl StateHash for AttackOrder {
             repositioning,
         } = self;
         chasing.hash(h);
-        // (M3-L3) In the place of the last-seen position and the walk there, which design change 0200 removed.
+        // In the place of the last-seen position and the walk there, which design change 0200 removed.
         seen.hash(h);
-        // (M3-R, M3-L2) Only while set, as `Mover::momentum` (`mover/hash.rs`): an Attack that never went for a
+        // Only while set, as `Mover::momentum` (`mover/hash.rs`): an Attack that never went for a
         // remembered target, waited behind a Riot Shield nor had its target inside its MinRange hashes as if the
         // fields didn't exist. A state with one differs from the same state without by its tag and value.
         if *remembered {
@@ -90,7 +90,7 @@ impl StateHash for AttackOrder {
         if *too_close {
             h.tag(4);
         }
-        // (M6-S6a) Design change 0454, the same way.
+        // Design change 0454, the same way.
         if let Some(spot) = repositioning {
             h.tag(5);
             spot.hash(h);
@@ -107,7 +107,7 @@ impl StateHash for Approach {
         } = self;
         moving.hash(h);
         parked.hash(h);
-        // (M3-R) Only while set, as `AttackOrder`'s.
+        // Only while set, as `AttackOrder`'s.
         if *remembered {
             h.tag(1);
         }
@@ -132,10 +132,10 @@ impl StateHash for Leg {
         planned.hash(h);
         marching.hash(h);
         engaged.hash(h);
-        // (M3-L4) In the place of the target the leg gave up on for a while, which design change 0230's reach rule
+        // In the place of the target the leg gave up on for a while, which design change 0230's reach rule
         // replaced: a leg that never rejected an enemy hashes as it did.
         h.tag(0);
-        // (M3-L2) Only while set, as `AttackOrder`'s.
+        // Only while set, as `AttackOrder`'s.
         if !walking.is_empty() {
             h.tag(1);
             walking.hash(h);
@@ -143,7 +143,7 @@ impl StateHash for Leg {
         if *resumed {
             h.tag(2);
         }
-        // (M3-L4) Design change 0230, the same way.
+        // Design change 0230, the same way.
         if !rejected.is_empty() {
             h.tag(3);
             h.len(rejected.len());
@@ -169,7 +169,7 @@ impl StateHash for Judged {
         target.hash(h);
         at.hash(h);
         knowledge.hash(h);
-        // (M3-L5) Design change 0243, only while set, as `AttackOrder`'s: a judgement on 0230's triggers alone hashes
+        // Design change 0243, only while set, as `AttackOrder`'s: a judgement on 0230's triggers alone hashes
         // as it did.
         if let Some(from) = from {
             h.tag(1);
@@ -275,7 +275,7 @@ impl StateHash for Behaviour {
             Behaviour::Enter(Enter { walked, descent }) => {
                 h.tag(8);
                 walked.hash(h);
-                // (M6-SD) Only while an air unit descends, under a tag of its own: an Enter without one hashes as
+                // Only while an air unit descends, under a tag of its own: an Enter without one hashes as
                 // before the field existed.
                 if let Some(descent) = descent {
                     h.tag(1);
@@ -290,7 +290,7 @@ impl StateHash for Behaviour {
             }) => {
                 h.tag(9);
                 moving.hash(h);
-                // (M5-O3) Only while set, as `AttackOrder`'s: an Attack Ground that never had its location inside the
+                // Only while set, as `AttackOrder`'s: an Attack Ground that never had its location inside the
                 // unit's MinRange hashes as it did before they existed.
                 if let Some(from) = backing_off {
                     h.tag(1);
@@ -299,7 +299,7 @@ impl StateHash for Behaviour {
                 if *too_close {
                     h.tag(2);
                 }
-                // (M6-S6a) Design change 0460, the same way.
+                // Design change 0460, the same way.
                 if let Some(spot) = repositioning {
                     h.tag(3);
                     spot.hash(h);
@@ -309,12 +309,12 @@ impl StateHash for Behaviour {
                 h.tag(10);
                 walk.hash(h);
             }
-            // (M5-E) A new tag, hashed only while a unit carries an Assist.
+            // A new tag, hashed only while a unit carries an Assist.
             Behaviour::Assist(SpotWork { spot }) => {
                 h.tag(11);
                 spot.hash(h);
             }
-            // (M5-N8) A new tag, hashed only while a unit carries a Repair.
+            // A new tag, hashed only while a unit carries a Repair.
             Behaviour::Repair(work) => {
                 h.tag(12);
                 match work {
@@ -328,7 +328,7 @@ impl StateHash for Behaviour {
                     }
                 }
             }
-            // (M6-GA) A new tag, hashed only while a unit deploys.
+            // A new tag, hashed only while a unit deploys.
             Behaviour::VehicleDeploy(progress) => {
                 h.tag(13);
                 progress.hash(h);
@@ -338,7 +338,7 @@ impl StateHash for Behaviour {
                 h.tag(17);
                 fired.hash(h);
             }
-            // (M6-R2) A new tag, 22, the Director's, hashed only while a carrier is on a Load.
+            // A new tag, 22, the Director's, hashed only while a carrier is on a Load.
             Behaviour::Load { called } => {
                 h.tag(22);
                 called.hash(h);
@@ -358,7 +358,7 @@ impl StateHash for SiteWalk {
     fn hash(&self, h: &mut StateHasher) {
         let SiteWalk { arrived, spot } = self;
         arrived.hash(h);
-        // (M5-E) Only while set, as `AttackOrder`'s later fields: a walk to the footprint's centre hashes as it did.
+        // Only while set, as `AttackOrder`'s later fields: a walk to the footprint's centre hashes as it did.
         if let Some(spot) = spot {
             h.tag(1);
             spot.hash(h);

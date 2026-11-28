@@ -101,7 +101,7 @@ fn orders_on_units_out_of_sight_are_rejected() {
 
 /// An enemy that was seen and isn't any more (its tiles are Explored) is out of sight like any other: the order is
 /// rejected, where an order given while it was in sight was taken. For the fog delay after the player's sight leaves
-/// it (design change 0178) it is still Visible, and a target.
+/// it it is still Visible, and a target.
 #[test]
 fn a_unit_seen_before_is_no_target_once_it_is_out_of_sight() {
     let mut t = ScenarioBuilder::new(&open()).start();

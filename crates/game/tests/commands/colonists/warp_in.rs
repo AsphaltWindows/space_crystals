@@ -3,8 +3,8 @@
 //! (Advanced), whose buildings not in the game yet show unavailable; a building enters AwaitingPlacement with its
 //! ghost on the Beacon, centred, an odd size's extras to the bottom-right, turned about the Beacon's centre by R and
 //! F and never moved by the mouse, red where blocked; a click anywhere warps it in, Z goes back, and Tab picks the
-//! Beacon. Whatever transforms shows only X Cancel (design change 0116), a portal C Set Rally Point besides, which it
-//! takes meanwhile (slice M5-S6, design change 0396), and a greyed-out button pressed says why (design change 0162).
+//! Beacon. Whatever transforms shows only X Cancel, a portal C Set Rally Point besides, which it
+//! takes meanwhile, and a greyed-out button pressed says why.
 
 use sc_sim::{BuildingOrientation, Rally, Rotation, TileProblem, transform};
 use space_crystals::command_ui::{BuildMenu, PanelCommand, Planned, PointerDisplay};
@@ -58,11 +58,11 @@ fn footprint(kind: ObjectKind, orientation: BuildingOrientation) -> (TilePos, (u
     (p.origin, (p.w, p.h))
 }
 
-/// `> Beacon ObjectInterfaceState` (design change 0124): DefaultState opens Warp In (Basic) in Q and Warp In
+/// `> Beacon ObjectInterfaceState`: DefaultState opens Warp In (Basic) in Q and Warp In
 /// (Advanced) in W; Basic has Q Egress Node, W Robo Portal, E Bio Portal, and A Alloy Furnace, S Essence Refinery, D
 /// Flux Reactor unavailable ("shown but unavailable until defined"), Z Back. A building enters placement: the Robo
 /// Portal's 4 × 4 ghost centred on the Beacon (`> Warp In Command`: "shown as a ghost overlay centered on the Beacon's
-/// location"), which the mouse never moves (design change 0121), over the HUD too; the pointer shows, the ghost isn't
+/// location"), which the mouse never moves, over the HUD too; the pointer shows, the ghost isn't
 /// the cursor. Z goes back to the menu, and from the menu to DefaultState.
 #[test]
 fn the_beacon_opens_warp_in_basic_and_its_ghost_stands_on_the_beacon() {
@@ -186,7 +186,7 @@ fn the_bio_portal_turns_about_the_beacon_and_warps_in_where_its_ghost_was() {
 /// `> Warp In Command`: "If the footprint is blocked elsewhere, the ghost is tinted red and placement cannot be
 /// confirmed": a unit on a tile of the Robo Portal's ring (design change 0119: units block), red, and a click sends
 /// nothing but says why; once it is gone, the ghost is green and a click warps the Robo Portal in. A tile out of the
-/// player's sight would be red too (design change 0119), but the Beacon's own sight always covers its footprint: the
+/// player's sight would be red too, but the Beacon's own sight always covers its footprint: the
 /// sim's `a_warp_in_needs_every_tile_visible` (`crates/sim/tests/warp_in/`) and the ghost's
 /// `a_warp_in_ghost_shows_a_tile_out_of_sight_red` check it.
 #[test]
@@ -287,11 +287,11 @@ fn the_warp_in_goes_to_the_beacon_tabbed_to() {
 }
 
 /// Design change 0116: "A Beacon under deployment and a building under Warp In show only the Cancel command in their
-/// CommandPanel", and (M5-S6) a portal C Set Rally Point besides (design change 0396: "Its unfinished panel adds **C:
+/// CommandPanel", and a portal C Set Rally Point besides (design change 0396: "Its unfinished panel adds **C:
 /// Set Rally Point**, next to Cancel. Right-clicking ground or an object sets it, as on the finished building"): the
 /// Robo Portal warping in shows X and C; C then a click sets its rally point, and so does a right-click, whose pointer
 /// previews Move; X cancels the Warp In, and it is a Beacon again, which has no rally point. Selected with a working
-/// Robo Portal, it is a group of its own (design change 0185), which stays active, with X and C, which both portals
+/// Robo Portal, it is a group of its own, which stays active, with X and C, which both portals
 /// take, a common command, and Tab shows the working portal's panel.
 #[test]
 fn a_portal_warping_in_shows_cancel_and_takes_a_rally_point() {

@@ -1,5 +1,5 @@
-//! (M5-O3) `systems/combat.md > TailDisjointed`: what a shot strikes at the spot it locked ([`at_the_spot`]); and,
-//! through the whole sim, a target walking off the spot in the Gunner's Firing of 4 frames (design change 0333), and,
+//! `systems/combat.md > TailDisjointed`: what a shot strikes at the spot it locked ([`at_the_spot`]); and,
+//! through the whole sim, a target walking off the spot in the Gunner's Firing of 4 frames, and,
 //! with the Gunner given other numbers (`defs::test_defs`) where its own can't show a rule, an area attack's blast at
 //! the spot (the GDO's Artillery Rig's, which isn't built). The Gunner is played in `crates/sim/tests/gunner.rs`.
 
@@ -15,7 +15,7 @@ use crate::units::{SU_PER_GU, Tick, gu};
 
 const P2: PlayerId = PlayerId(2);
 const GUNNER: ObjectId = ObjectId(1);
-/// `factions/cults/units/gunner.md > AttackAttributes`: "FiringDuration: 4 frames" (design change 0333).
+/// `factions/cults/units/gunner.md > AttackAttributes`: "FiringDuration: 4 frames".
 const FIRING: Tick = 4;
 
 /// 16 × 10 open tiles.

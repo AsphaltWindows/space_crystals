@@ -1,7 +1,7 @@
-//! The GDO structures in sight and in mind (slice M2-A): they are sight sources with the ElevationModifier
+//! The GDO structures in sight and in mind: they are sight sources with the ElevationModifier
 //! (`core/vision.md`), enemies remember them in the fog (`core/vision.md > Explored`), a plate shares its tile with the
 //! patch it is placed onto (`factions/gdo/economy.md > ExtractionPlate`) and nothing else overlaps (design change
-//! 0096), and units attack enemy structures on their own, after the targets that shoot back (design change 0103).
+//! 0096), and units attack enemy structures on their own, after the targets that shoot back.
 //! `TestSim` checks the invariants after every tick, the vision invariant V1 included.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -146,7 +146,7 @@ fn an_enemy_barracks_is_remembered_in_the_fog() {
         "seen, not remembered"
     );
 
-    // Away in tick 3: in sight for the fog delay (design change 0178), through tick 10.
+    // Away in tick 3: in sight for the fog delay, through tick 10.
     teleport(&mut t, 3, 2, centre(28, 5));
     t.run_until(3);
     assert!(is_visible(&t, P1, 1), "for the fog delay");

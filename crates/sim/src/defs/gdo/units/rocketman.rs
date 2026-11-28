@@ -1,10 +1,10 @@
-//! The Rocketman — `factions/gdo/units/rocketman.md` (design change 0356, slice M5-K): GDO missile infantry, trained at
+//! The Rocketman — `factions/gdo/units/rocketman.md`: GDO missile infantry, trained at
 //! the Barracks once its owner has an Arsenal (`factions/gdo/structures/barracks.md > Produces`). "Fires missiles at
 //! both ground and air targets. Normally its missiles fly to where the target was when it fired, so they can be
 //! dodged": its normal attack is DoublyDisjointed (`systems/combat.md > DoublyDisjointed`,
-//! `crate::combat::projectiles`), with a MinRange (design change 0203), whose rules are the behaviours'
+//! `crate::combat::projectiles`), with a MinRange, whose rules are the behaviours'
 //! (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`,
-//! `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`). (M5-S8) Its missiles, normal and
+//! `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`). Its missiles, normal and
 //! locked, burst as area damage (`crate::combat::area`) in the domain of what they were fired at (design change 0445,
 //! answering Q0173). Its numbers are the design's "Placeholder stats".
 
@@ -16,7 +16,7 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/gdo/units/rocketman.md`: its placeholder stats (design change 0356).
+/// `factions/gdo/units/rocketman.md`: its placeholder stats.
 pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
     kind: ObjectKind::Rocketman,
     name: "Rocketman",
@@ -53,7 +53,7 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
             // (systems/combat.md > AoEDamage; friendly fire applies). **Domain of the burst** (user, 2026-11-26): it
             // keeps the domain of what it was fired at: fired at an **air** unit it hits only air units; fired at a
             // **ground** unit or the ground, only ground (and underground) objects"; "Damage **40** total over an
-            // AoERadius of **32 su**" (design change 0445).
+            // AoERadius of **32 su**".
             target_type: TargetType::AoE {
                 radius: 32.0 / SU_PER_GU,
                 blast: BlastDomain::Target,
@@ -93,7 +93,7 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: LightInfantry, 24×24, MaxHP 45, armour 1/1, SightRange 6, Groupable, Unit Control 1; the
-    /// Peacekeeper's movement at 3 su a frame; a dodgeable missile at ground and air, (M5-S8) bursting over 32 su in the
+    /// Peacekeeper's movement at 3 su a frame; a dodgeable missile at ground and air, bursting over 32 su in the
     /// domain of what it was fired at, 40 damage from 2 to 6 grid units at 16 su a frame, one every 32 frames.
     #[test]
     fn the_rocketman_follows_the_design() {
@@ -147,7 +147,7 @@ mod tests {
     }
 
     /// "Target Lock: **LockOnDuration 48 frames (3 s)**; **LockRange 7 grid units**": "a bit longer than the normal
-    /// missile Range". (M5-S8) "locked missiles use the same Damage, radius and timings, homing; they are **area damage
+    /// missile Range". "locked missiles use the same Damage, radius and timings, homing; they are **area damage
     /// too**": the lock's attack is the normal one's, homing (`crate::combat::target_lock::attrs`).
     #[test]
     fn the_rocketmans_target_lock_follows_the_design() {

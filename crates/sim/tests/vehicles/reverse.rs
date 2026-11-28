@@ -1,4 +1,4 @@
-//! Acceptance, **Reverse** (slice M5-V2): "W drives it backwards at up to 3 su/frame, turning at |v| / r"
+//! Acceptance, **Reverse**: "W drives it backwards at up to 3 su/frame, turning at |v| / r"
 //! (`systems/controls/commands.md > Reverse`, `systems/controls/command_behaviors.md > ReversingToLocation`: "Same as
 //! MovingToLocation, except: Plan uses Reversing(path) instead of Moving(path)"; the Seeker's ReverseMaxSpeed 3 su a
 //! frame and ReverseAcceleration 0.5). Only units that can back up take the order (`systems/controls/commands.md >
@@ -96,8 +96,8 @@ fn a_reverse_at_full_speed_brakes_first() {
 }
 
 /// Only units that can back up take a Reverse: the Guard among the units keeps the order it had; given to Guards
-/// alone it is refused, `Reject::CannotReverse`. (M5-V3) A Hand of Heaven alone takes it: a TrackedVehicle has
-/// CanReverse, and its SpeedTurnRadiusMovement backs up at its ReverseMaxSpeed (design change 0417).
+/// alone it is refused, `Reject::CannotReverse`. A Hand of Heaven alone takes it: a TrackedVehicle has
+/// CanReverse, and its SpeedTurnRadiusMovement backs up at its ReverseMaxSpeed.
 #[test]
 fn only_units_that_can_reverse_take_the_order() {
     let mut t = flat(24, 10)

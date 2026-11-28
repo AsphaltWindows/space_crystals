@@ -2,7 +2,7 @@
 //! Portal shows the production panel built from its `ProductionDef`, as the Barracks does (`production`, `rally`):
 //! Q trains its unit (the Drone, the Sabre Legionnaire), X cancels the last one queued, and C or a right-click sets
 //! its rally point. At the Beacon Capacity a Train stays available and queues, and the portal waits for room and
-//! starts by itself once there is (design changes 0112 and 0143).
+//! starts by itself once there is.
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;

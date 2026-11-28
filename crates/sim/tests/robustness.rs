@@ -105,7 +105,7 @@ fn random_id(rng: &mut Rng, sim: &Sim) -> ObjectId {
 }
 
 /// An order to a few ids, often the issuing player's units, sometimes anyone's or none; one in six raises or
-/// lowers their Riot Shields instead (or buys, or (M6-CM) casts Mirage). (M5-N4b) One in twelve is a Shroud, which the
+/// lowers their Riot Shields instead (or buys, or casts Mirage). One in twelve is a Shroud, which the
 /// Disciples among them channel.
 fn random_order(rng: &mut Rng, sim: &Sim, player: PlayerId) -> Command {
     let own: Vec<ObjectId> = sim
@@ -121,8 +121,8 @@ fn random_order(rng: &mut Rng, sim: &Sim, player: PlayerId) -> Command {
         .collect();
     if rng.below(6) == 0 {
         let raise = rng.below(2) == 0;
-        // (M6-GD) A Buy in place of a Riot Shield for a group whose first unit's id is a multiple of 3, so that the
-        // stream of random numbers stays the same; (M6-CM) a Mirage in place of a raise for one whose first unit's id
+        // A Buy in place of a Riot Shield for a group whose first unit's id is a multiple of 3, so that the
+        // stream of random numbers stays the same; a Mirage in place of a raise for one whose first unit's id
         // leaves 1 by 3, which the Disciples among them cast.
         let ability = match units.first() {
             Some(unit) if unit.0.is_multiple_of(3) => Ability::Buy,
@@ -150,20 +150,20 @@ fn random_order(rng: &mut Rng, sim: &Sim, player: PlayerId) -> Command {
         }
         2 => OrderKind::AttackMove(random_point(rng, sim)),
         3 => OrderKind::Patrol(random_point(rng, sim)),
-        // (M6-GD) A Launch in place of a Hold for a group whose first unit's id is a multiple of 3, the stream of random
+        // A Launch in place of a Hold for a group whose first unit's id is a multiple of 3, the stream of random
         // numbers the same.
         4 => match units.first() {
             Some(unit) if unit.0.is_multiple_of(3) => OrderKind::Launch,
             _ => OrderKind::Hold,
         },
-        // (M6-GA) A vehicle deploy in place of a Stop for a group whose first unit's type deploys and whose id is even,
+        // A vehicle deploy in place of a Stop for a group whose first unit's type deploys and whose id is even,
         // into the type it deploys into, the stream of random numbers the same.
         5 => match units.first().and_then(|&unit| sim.object(unit)) {
             Some(o) if o.id.0.is_multiple_of(2) => (sc_sim::vehicle_deploy::def_of(o.kind))
                 .map_or(OrderKind::Stop, |deploy| OrderKind::VehicleDeploy { into: deploy.into }),
             _ => OrderKind::Stop,
         },
-        // (M5-K) A Target Lock on the nearest object, in place of a Shroud for a group whose first unit's id is even,
+        // A Target Lock on the nearest object, in place of a Shroud for a group whose first unit's id is even,
         // so that the stream of random numbers stays the same.
         6 => match nearest {
             Some(id) if units.first().is_some_and(|unit| unit.0.is_multiple_of(2)) => OrderKind::TargetLock(id),
@@ -188,7 +188,7 @@ fn random_command(rng: &mut Rng, sim: &Sim) -> PlayerCommand {
     }
     let command = match rng.below(3) {
         0 => {
-            // A unit half the time, so that the stream keeps units moving, (M5-H1) a Sparrow among them, so that its
+            // A unit half the time, so that the stream keeps units moving, a Sparrow among them, so that its
             // orders fly Gliders; else any kind, structures included.
             let kind = if rng.below(2) == 0 {
                 [ObjectKind::Peacekeeper, ObjectKind::Guard, ObjectKind::Sparrow][rng.below(3) as usize]
@@ -241,14 +241,14 @@ fn random_command(rng: &mut Rng, sim: &Sim) -> PlayerCommand {
 }
 
 /// Every object stays where the sim's rules allow it. Units (`docs/movement.md > 8`): I2, a ground unit's box
-/// overlaps no blocked tile and stays inside the map, and (M6-GK) a HoverCraft's stays inside the map too
+/// overlaps no blocked tile and stays inside the map, and a HoverCraft's stays inside the map too
 /// (`systems/units.md > Air Collision > Map edge`: "HoverCraft stay inside the map"; design change 0045); I3, no unit
-/// moves more than its top speed in a tick, (M5-H1) an
+/// moves more than its top speed in a tick, an
 /// air unit that keeps apart from others more than that and the push of their soft separation (`SEPARATION_PUSH_SU`,
-/// (M5-H2) its base's share of it, `UnitBaseDef::separation_strength`).
+/// its base's share of it, `UnitBaseDef::separation_strength`).
 /// A Glider may fly past the map's edge, and counts as being at the nearest edge tile (`Object::map_pos`): that is on
-/// the map. (M5-M1) And the invariants of the game's rules hold, whatever the input (`Invariants::check_rules`: P1, O1,
-/// R1, and H1, B1 and A1, the HP, the banks and the Augmentations, (M5-N4a) E1, the energy, and (M5-H1) G1, the
+/// the map. And the invariants of the game's rules hold, whatever the input (`Invariants::check_rules`: P1, O1,
+/// R1, and H1, B1 and A1, the HP, the banks and the Augmentations, E1, the energy, and G1, the
 /// Gliders' flight), `rules` having seen the tick before the step that applied `inputs`.
 /// Each message begins with what broke and the tick, so that [`seed_sweep`]'s list reads at a glance.
 fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants) {
@@ -270,7 +270,7 @@ fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants) {
         }
         let def = o.def();
         if let (Some(unit), Some(silhouette)) = (&def.unit, def.silhouette()) {
-            // (M5-V1) Its shape, a Silhouette that turns with its facing as it lies: tested itself against the
+            // Its shape, a Silhouette that turns with its facing as it lies: tested itself against the
             // tiles, by its bounding box in a doorway, as the movement step tests it.
             let shape = Shape::of(o);
             let half = shape.bound_half();
@@ -279,7 +279,7 @@ fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants) {
                     .nav()
                     .grid(class, nav::size_class(silhouette))
                     .expect("a grid for each unit in the game (slice M5-Z2)");
-                // A unit in the exit doorway of the building that released it (design change 0080) overlaps that
+                // A unit in the exit doorway of the building that released it overlaps that
                 // footprint's tiles but no other blocked tile, nor any ground of the footprint it can't stand on
                 // (`ExitDoor::box_clear`; `testing::invariants` checks the rest of the doorway's rules).
                 let door = (o.mover.as_ref().and_then(|mover| mover.exit))
@@ -290,7 +290,7 @@ fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants) {
                 };
                 assert!(clear, "I2 in tick {tick}: {o:?}");
             } else if !unit.glides() {
-                // (M6-GK) A HoverCraft, which no grid holds, keeps its box on the map by itself (`Map::clamp_box`).
+                // A HoverCraft, which no grid holds, keeps its box on the map by itself (`Map::clamp_box`).
                 assert_eq!(
                     map.clamp_box(o.pos, half),
                     o.pos,
@@ -630,7 +630,7 @@ fn any_spawn_settings_are_handled() {
                     delivery_size: value(),
                     delivery_interval: value(),
                 }),
-                // Units, structures and (M6-GK) the mine have no per-object values.
+                // Units, structures and the mine have no per-object values.
                 ObjectKind::Peacekeeper
                 | ObjectKind::Guard
                 | ObjectKind::DeploymentCenter

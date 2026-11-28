@@ -166,7 +166,7 @@ fn it_throws_a_grenade_every_40_ticks_at_a_target_that_stands() {
 /// Expansions`: "Expansions are invisible to enemies without detection"). Player 2's Grenadier throws at the ground
 /// over player 1's Hideout, which player 2 can't see; it may (`systems/combat.md > AttackType > CanTargetGround`). The
 /// blast, its whole circle inside the Hideout, does 100 less 24 × 5026.5 / 16384, about 92.6, and reveals the thrower
-/// to player 1 when it lands (design change 0293). Player 2 learns nothing of the Hideout: before the throw, after the
+/// to player 1 when it lands. Player 2 learns nothing of the Hideout: before the throw, after the
 /// blast and through the next grenade, player 2 neither sees nor remembers it, nor can name it in an order.
 #[test]
 fn a_blast_over_a_hidden_hideout_does_about_93_and_tells_its_thrower_nothing() {
@@ -219,8 +219,8 @@ fn a_blast_over_a_hidden_hideout_does_about_93_and_tells_its_thrower_nothing() {
 /// 1 Tunnel on tiles (12, 10) to (15, 13), unturned, its Side A north (y = 640), its entry path's spot at (866, 640),
 /// its exit path's at (926, 640). The Grenadier, just north of Side A, takes an Enter, walks in and is held in the
 /// Tunnel Network, off the map; an Eject is refused for the transit delay (design change 0245, `Reject::InTransit`),
-/// and then brings it out on the exit path's spot, its box against the wall (design change 0250), from where it walks
-/// 1 grid unit straight out (design change 0288).
+/// and then brings it out on the exit path's spot, its box against the wall, from where it walks
+/// 1 grid unit straight out.
 #[test]
 fn it_walks_into_a_tier_1_tunnel_and_is_ejected_as_infantry() {
     let map = vec![".".repeat(30); 22].join("\n");

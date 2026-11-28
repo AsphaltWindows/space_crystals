@@ -3,7 +3,7 @@
 //! area: the tiles it would claim, the tiles already claimed by your own Halls, the non-Recruitable tiles, and its
 //! Effectiveness in %". A pure function of the Halls it is given ([`Preview::of`]), by the game's rule of claiming
 //! (`super::winners`), so that the two can't drift apart. Display only: a Hall claims nothing until it is complete
-//! (design change 0351: "a Hall still claims nothing until it is complete (0341)"), and the game's claims are
+//! (design change 0351: "a Hall still claims nothing until it is complete"), and the game's claims are
 //! [`super::Claims`]'s.
 //!
 //! - **The claimants** ([`Claimant`]), in the order they claim ([`Rank`]): the completed Halls first, as they claim
@@ -44,7 +44,7 @@ pub enum Rank {
     /// A completed Hall, completed in that tick: it claims as it does in the game ("Priority goes to the Hall completed
     /// first", ties to the nearer centre, then the lower id).
     Completed(Tick),
-    /// A Hall of the player's not completed yet, the n-th in their order of placement (design change 0351).
+    /// A Hall of the player's not completed yet, the n-th in their order of placement.
     Pending(u32),
 }
 

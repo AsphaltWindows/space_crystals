@@ -28,20 +28,20 @@ impl Sim {
     ///
     /// A plate takes its patch along if that is depleted, in the same tick (`factions/gdo/economy.md >
     /// ExtractionPlate > On destruction`: "the patch is removed from the map"; a debug removal stands for a
-    /// destruction), which opens its tile (design change 0038); a patch with crystals left stays, uncovered. A plate
-    /// whose patch is removed from under it (a debug command) mines nothing from then on. (M6-GD) An operator takes its
+    /// destruction), which opens its tile; a patch with crystals left stays, uncovered. A plate
+    /// whose patch is removed from under it (a debug command) mines nothing from then on. An operator takes its
     /// drone along, which falls without exploding (`factions/gdo/units/drone_operator.md > Drone limits — how a drone
-    /// ends`: "Its **operator dies**"; `Sim::drones_of`), and an operator whose drone goes is free. (M6-GH1) An
-    /// Airfield's aircraft are unassigned as it goes (`crate::aircraft`), and (M6-GH2) those landed on it, landing or
+    /// ends`: "Its **operator dies**"; `Sim::drones_of`), and an operator whose drone goes is free. An
+    /// Airfield's aircraft are unassigned as it goes (`crate::aircraft`), and those landed on it, landing or
     /// down, die with it (design change 0428 point 3: "**Aircraft landed on it are destroyed with it**";
-    /// `Sim::landed_on`, `crate::landing`), one taking off from it escaping, unassigned. (M6-CM) A Disciple takes its
+    /// `Sim::landed_on`, `crate::landing`), one taking off from it escaping, unassigned. A Disciple takes its
     /// illusions along, which vanish with no death, those held in a building too (`factions/cults/units/disciple.md >
     /// Spells > Mirage`: "an illusion lasts until it **dies**, its **parent dies**, or the parent **casts Mirage
     /// again** [...]. An illusion inside a Garrison when it ends simply vanishes"; `Sim::illusions_of`).
     ///
     /// A producer's whole queue is refunded as if cancelled, a finished unit waiting inside for the doorway included
     /// (design changes 0084 and 0085, `Sim::refund_production`); of the army cap it frees what its unit in production
-    /// took, the only one of the queue that took any (design change 0143). But a building that trains the units inside
+    /// took, the only one of the queue that took any. But a building that trains the units inside
     /// it lets its finished one out trained, unrefunded (design change 0349 point 3: "comes out as the trained unit,
     /// with no refund"; `Sim::evacuations`, before the refunds).
     /// A rally point on a removed object resets to None, and a unit in the doorway of a removed building is an
@@ -85,18 +85,18 @@ impl Sim {
             ids.iter()
                 .filter_map(|&id| economy::mining::depleted_patch(&self.objects, id)),
         );
-        // (M6-GD) An operator takes its drone along, which falls (`Sim::drones_of`, `crate::tether`).
+        // An operator takes its drone along, which falls (`Sim::drones_of`, `crate::tether`).
         gone.extend(self.drones_of(ids));
-        // (M6-GH2) An Airfield takes along the aircraft landed on it, landing or down (`Sim::landed_on`,
+        // An Airfield takes along the aircraft landed on it, landing or down (`Sim::landed_on`,
         // `crate::landing`).
         gone.extend(self.landed_on(ids));
-        // (M6-CM) A Disciple takes its illusions along, which vanish (`Sim::illusions_of`, `crate::mirage`): those on
+        // A Disciple takes its illusions along, which vanish (`Sim::illusions_of`, `crate::mirage`): those on
         // the map with it, those held in a building once everything else has gone.
         let (illusions, held_illusions) = self.illusions_of(ids);
         gone.extend(illusions);
         gone.sort_unstable();
         gone.dedup();
-        // (M6-ST1) A carrier takes its passengers along, who die with it (`Sim::passengers_of`, `crate::carry`): their
+        // A carrier takes its passengers along, who die with it (`Sim::passengers_of`, `crate::carry`): their
         // deaths told now, while it is there to say where, and they leave the game once everything else has gone.
         let passengers = self.passengers_of(&gone);
         self.passengers_die(&passengers);
@@ -126,14 +126,14 @@ impl Sim {
         }
         self.events.extend(gone.iter().map(|&id| SimEvent::Removed(id)));
         self.forget_references(&gone);
-        // Everyone inside comes out alive inside the footprints, which have gone (slice M5-F1, design change 0349).
+        // Everyone inside comes out alive inside the footprints, which have gone.
         self.evacuate(&evacuations);
         // What the Tunnels leave behind (`factions/syndicate/tunnels.md > Losing Tunnels`, `sim/tunnels.rs`): their
         // expansions neutral, their unfinished ones destroyed, and the network units stranded.
         self.lose_tunnels(&tunnels);
-        // (M6-CM) "An illusion inside a Garrison when it ends simply vanishes" (`crate::mirage`).
+        // "An illusion inside a Garrison when it ends simply vanishes" (`crate::mirage`).
         self.remove_held(&held_illusions);
-        // (M6-ST1) `factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`: "If it is
+        // `factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`: "If it is
         // destroyed, **all infantry inside die** with it" (`crate::carry`).
         self.remove_held(&passengers);
     }
@@ -187,7 +187,7 @@ impl Sim {
 
 /// `o` drops every reference to the objects `gone` (sorted by id), but for its orders that outlive their targets
 /// (`orders::Order::outlives_target`; `remembered` says whether its owner remembers an object out of its sight) and
-/// its rally point on a remembered object (design change 0139).
+/// its rally point on a remembered object.
 fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bool) {
     let is_gone = |id: ObjectId| gone.binary_search(&id).is_ok();
     let ends = |order: &Order, state: Option<&Behaviour>| {
@@ -201,9 +201,9 @@ fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bo
         // The enemies its behaviours engaged by themselves (`orders::state`).
         orders.forget(&is_gone);
     }
-    // (M3-L3) Slice M3-G2 also stopped a walk to a point here when it ended the order: the walk to where the target
+    // Slice M3-G2 also stopped a walk to a point here when it ended the order: the walk to where the target
     // was last seen, which went on there without an order (`behaviours_soak`'s seed 17). Design change 0200 removed
-    // that walk, and a walk to a remembered target (0139) outlives the target, as its order does. A back-off from a
+    // that walk, and a walk to a remembered target outlives the target, as its order does. A back-off from a
     // target inside the unit's MinRange, the one walk to a point left, ends at the unit's next turn in 5a, as any
     // move left over from an order (`orders::engage::idle`, or the start of its next order).
     if let Some(mover) = &mut o.mover
@@ -215,12 +215,12 @@ fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bo
     if let Some(attack) = &mut o.attack {
         attack.forget(gone);
     }
-    // (M6-GD) An operator whose drone has gone is free (`crate::tether`). A drone goes with its operator
+    // An operator whose drone has gone is free (`crate::tether`). A drone goes with its operator
     // (`Sim::drones_of`); one whose operator has left the map some other way falls in the tether's next step.
     if o.drone.is_some_and(is_gone) {
         o.drone = None;
     }
-    // (M6-GH1) An aircraft whose Airfield has gone is unassigned (`crate::aircraft`;
+    // An aircraft whose Airfield has gone is unassigned (`crate::aircraft`;
     // `systems/mechanics/aircraft_landing.md > Assigned base`: "**Airfield destroyed**: its aircraft become
     // **unassigned** [...] **There is no automatic reassignment**, even if another Airfield has room"). A Rebase to it
     // ends with it, and a Return to Base where the unit is, in its next tick (`orders::air_base`).

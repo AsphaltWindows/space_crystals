@@ -4,7 +4,7 @@ The game's numbers are written in Rust. The object types' defs are in `crates/si
 in `crates/sim/src/tuning/`, and the client's feel in `crates/game/src/tuning/`. These are the committed rules, with
 their design citations and tests.
 
-Data files (slice M5-X2) are a layer over them for playtests: you change a number while the game runs and try it.
+Data files are a layer over them for playtests: you change a number while the game runs and try it.
 When a value should stay, it is baked into the Rust default (*Baking a value*). The tests and the golden replays
 never read a data file.
 

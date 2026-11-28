@@ -201,7 +201,7 @@ pub(super) fn track_pointer(
         raw.enabled && hover.over_ui_node()
     };
     let in_view = screen.and_then(|s| world.view_at(s));
-    // (M5-S7) While a modal UI holds the input, the pointer is over it.
+    // While a modal UI holds the input, the pointer is over it.
     let over_ui = screen.is_some() && (over_node || in_view.is_none() || modal.0);
     let view = in_view.filter(|_| !over_ui);
     let ground_at = |view| ground_under(world.sim.map(), view);

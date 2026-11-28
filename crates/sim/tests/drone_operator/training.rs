@@ -65,7 +65,7 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
     t.events().iter().filter_map(unit).collect()
 }
 
-/// "**R: Build Drone Operator** [...] deducts 100 Space Crystals and 1 Supply" (design change 0441), "greyed without
+/// "**R: Build Drone Operator** [...] deducts 100 Space Crystals and 1 Supply", "greyed without
 /// it": with no Supply the gate refuses R (`Reject::InsufficientSupplies`, the client's greyed button and its feedback
 /// line) and the bank keeps everything, while a Peacekeeper, which needs none, still trains. With 1 Supply the Barracks
 /// takes it with the 100 Space Crystals as it queues the operator, and a second R finds no Supply. The operator comes
@@ -107,7 +107,7 @@ fn the_drone_operator_costs_100_crystals_and_a_supply() {
     assert_eq!(operator.stock, Some(Stock { count: 1, buying: None }));
 }
 
-/// "Refunded with them on cancel" (design change 0441): the Barracks' Cancel Production gives back the operator's 100
+/// "Refunded with them on cancel": the Barracks' Cancel Production gives back the operator's 100
 /// Space Crystals and its Supply; and the Barracks lost with an operator queued refunds both, "as if cancelled"
 /// (`factions/gdo/structures/barracks.md > Destroyed while producing`).
 #[test]

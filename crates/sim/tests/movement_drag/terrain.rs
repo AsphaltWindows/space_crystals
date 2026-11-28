@@ -1,5 +1,5 @@
-//! The Drone and the ground: Rugged terrain at half speed (design change 0039), a wall met at speed that takes
-//! all its velocity (0035), and a wall it only touches, which is no obstacle to a move along it.
+//! The Drone and the ground: Rugged terrain at half speed, a wall met at speed that takes
+//! all its velocity, and a wall it only touches, which is no obstacle to a move along it.
 
 use super::*;
 

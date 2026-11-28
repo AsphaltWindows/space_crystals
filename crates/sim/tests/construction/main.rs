@@ -9,10 +9,10 @@
 //!
 //! One test binary:
 //! - `timings`: construction times at full power, and the power penalty, which slows the Extraction Facility and
-//!   not the Deployment Center (0089);
+//!   not the Deployment Center;
 //! - `refunds`: the refunds of a cancel, while constructing and once ready, and of a constructor destroyed, by a
-//!   removal or in combat (0084);
-//! - `gate`: the refused commands, a command to several constructors in id order (design change 0071), and the
+//!   removal or in combat;
+//! - `gate`: the refused commands, a command to several constructors in id order, and the
 //!   gate fuzzed;
 //! - `placing`: a valid Place, a refused one, and a Place checked as it applies (T4);
 //! - `saves`: a game saved in the middle of its constructions, and its replay.

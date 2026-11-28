@@ -3,7 +3,7 @@
 //! count of its free Recruits inside, then KindMenu\[kind\], whose Q trains a Militant and A releases a Recruit, the
 //! menu staying open (design change 0337's verification); A ejects every free Recruit; a right-click sets the rally
 //! point; and two Armories selected show one panel at a time, each command going to the one Tabbed to (design change
-//! 0348's verification). Its W, Train Gunner, live once a Gunworks stands (slice M5-G2), is [`gunner`]'s. The panel as
+//! 0348's verification). Its W, Train Gunner, live once a Gunworks stands, is [`gunner`]'s. The panel as
 //! plain data is the unit tests' (`command_ui/interface/tests/cults.rs`), the training itself the sim's
 //! (`crates/sim/tests/armory`).
 

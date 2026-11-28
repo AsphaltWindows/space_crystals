@@ -1,10 +1,10 @@
 //! Area damage — `systems/combat.md > AoEDamage` (plan decision T46): the one path of every area attack in the game.
-//! A grenade's blast calls it now (`super::projectiles`), and (M5-S8) the Rocketman's missiles' bursts, normal and
-//! locked (design change 0445); the mortar's, the bombs', the shells' and the mines' will. Single-target damage keeps
+//! A grenade's blast calls it now (`super::projectiles`), and the Rocketman's missiles' bursts, normal and
+//! locked; the mortar's, the bombs', the shells' and the mines' will. Single-target damage keeps
 //! its own path (`super::damage`).
 //!
 //! - **Who is hit** ([`hits_domain`]): every destructible object whose domain the blast's TargetDomain reaches, the
-//!   attack's, or (M5-S8) for the Rocketman's missiles the domain of what they were fired at ([`blast_domain`]), any
+//!   attack's, or for the Rocketman's missiles the domain of what they were fired at ([`blast_domain`]), any
 //!   owner, the attacker's own objects and the attacker itself included: `systems/combat.md > AoEDamage`, "**Friendly
 //!   fire** ... area damage hits **every** object in the circle whose domain matches, **whoever owns it**: own units
 //!   and structures, the attacker itself, allies, enemies and neutral objects" (design change 0293, answering Q0083
@@ -58,7 +58,7 @@ pub fn hits_domain(attack: TargetDomain, target: Domain) -> bool {
     }
 }
 
-/// (M5-S8) The TargetDomain of the blast of attack `attrs` fired at an object of domain `target`, or at the ground with
+/// The TargetDomain of the blast of attack `attrs` fired at an object of domain `target`, or at the ground with
 /// none (an Attack Ground), fixed as it is fired: by its def's [`BlastDomain`] (`TargetType::AoE`).
 /// - **The attack's** (`BlastDomain::Attack`, every area attack's but the Rocketman's): its TargetDomain, "AoE only
 ///   affects units whose domain matches the attack's TargetDomain" (`systems/combat.md > AoEDamage`), a Universal
@@ -203,7 +203,7 @@ pub(super) fn strike(blast: &Blast, targets: &Targets, hits: &mut Vec<Hit>) {
 /// of which lies inside `t`'s shape, whose own area is `total` (`inside` > 0, `total` > 0): its damage share `damage ×
 /// inside / area`, its effective FullArmor `FullArmor × inside / total`, its minimum `MinimumDamage × inside / total`,
 /// and the DirectionalArmor multiplier `directional`. The one place these rules are written: [`strike`]'s, for a
-/// circle, and (M5-N4b) a Shroud's release, over its cloud (`crate::shroud`).
+/// circle, and a Shroud's release, over its cloud (`crate::shroud`).
 pub(super) fn share(
     attacker: ObjectId,
     t: &TargetView,

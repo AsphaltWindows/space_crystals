@@ -25,7 +25,7 @@ fn until_arrived(t: &mut TestSim, order: OrderKind, point: Vec2) -> f32 {
     }
 }
 
-/// Unit 1, idle, circles `point` at IdleSpeed on the idle circle's radius of 1 grid unit (design change 0354), from 20
+/// Unit 1, idle, circles `point` at IdleSpeed on the idle circle's radius of 1 grid unit, from 20
 /// s on, for 10 s, and never stops.
 fn circles_idle(t: &mut TestSim, point: Vec2) {
     assert_eq!((current(t, 1), t.mover(1).orbit), (None, Some(point)));

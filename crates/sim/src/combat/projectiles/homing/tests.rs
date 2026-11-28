@@ -1,4 +1,4 @@
-//! (M5-K) `systems/combat.md > HeadDisjointed` through the whole sim, with the test missile (`combat::testing`): the
+//! `systems/combat.md > HeadDisjointed` through the whole sim, with the test missile (`combat::testing`): the
 //! flight at a target that stands still and at one that walks off, the shooter's Cooldown and Reloading while it flies,
 //! a target that leaves the game in flight, and the store's files.
 
@@ -78,7 +78,7 @@ fn a_homing_missile_at_a_target_that_stands_still_flies_straight_at_it() {
 /// "tracks the target independently of the attacking unit's further actions ... The projectile cannot miss": the
 /// Peacekeeper walks east as the missile leaves, at 4 su a tick to the missile's 8, and the missile follows it and
 /// lands on it, wherever it has got to, later than the straight flight would (the blast at its centre then), though
-/// the target has left its shooter's sight by then, which ended the shooter's Attack (design change 0200). "The unit
+/// the target has left its shooter's sight by then, which ended the shooter's Attack. "The unit
 /// enters Cooldown and Reloading while the projectile is in flight".
 #[test]
 fn a_homing_missile_follows_a_target_that_walks_off_and_hits_it() {

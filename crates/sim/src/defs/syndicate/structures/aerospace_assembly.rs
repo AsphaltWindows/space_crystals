@@ -1,5 +1,5 @@
 //! The Aerospace Assembly — `factions/syndicate/structures/aerospace_assembly.md` (design change 0367's placeholders;
-//! slice M6-SK: its numbers; slice M6-SD: a Tier 3 Tunnel builds it, and it produces the Phantom).
+//! Its numbers; slice M6-SD: a Tier 3 Tunnel builds it, and it produces the Phantom).
 
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -27,7 +27,7 @@ pub(crate) const AEROSPACE_ASSEMBLY: ObjectDef = ObjectDef {
     sight_range: 0.0,
     max_hp: Some(600.0),                     // MaxHP 600
     armor: Armor { point: 6.0, full: 54.0 }, // PointArmor 6, FullArmor 54 (underground expansion, n = 6)
-    // `core/map.md > Elevation` (design change 0005): "Syndicate underground expansions (inside a Tunnel Area) may be
+    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
     // placed on sloped tiles".
     needs_flat_ground: false,
     structure: Some(StructureDef {
@@ -37,7 +37,7 @@ pub(crate) const AEROSPACE_ASSEMBLY: ObjectDef = ObjectDef {
         power: 0,
         // The Hideout's production, into the Tunnel Network (`factions/syndicate/structures/README.md > Tunnel
         // Expansions > Rally Point Behavior`), its recipes the consts below, in the panel's order, each live with its
-        // unit's slice: the Phantom (slice M6-SD) and the Prism.
+        // unit's slice: the Phantom and the Prism.
         production: Some(ProductionDef {
             exits: ExitRule::Network,
             recipes: &[PHANTOM_RECIPE, PRISM_RECIPE],
@@ -59,7 +59,7 @@ pub(crate) const AEROSPACE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 3,     // Tier Requirement - 3
     cost: 300,   // Cost 300 Space Crystals
     frames: 640, // Build Time 640 frames (40 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254): "the ConstructionHP
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
     // Rule applies to every expansion (starts at 10%, grows with progress)".
     start_hp: 0.1,
 };
@@ -71,7 +71,7 @@ pub(crate) const AEROSPACE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
 // TunnelSpaceCosts are the units' own (`UnitDef::tunnel_space_cost`). "Panel: **Q** Phantom, **W** Specter, **E**
 // Prism".
 
-/// Q: the Phantom, behind an Optics Lab (slice M6-SD).
+/// Q: the Phantom, behind an Optics Lab.
 pub(crate) const PHANTOM_RECIPE: Recipe = Recipe {
     kind: ObjectKind::Phantom,
     cost: 175,
@@ -104,7 +104,7 @@ mod tests {
     use super::*;
     use crate::defs::syndicate::tests::assert_expansion;
 
-    /// The stat block (design change 0367): an underground structure, 3×3, MaxHP 600, the expansions' 6 / 54, behind a
+    /// The stat block: an underground structure, 3×3, MaxHP 600, the expansions' 6 / 54, behind a
     /// Forge; a Tier 3 Tunnel's for 300 Space Crystals in 640 frames. Its three recipes, in its panel's order, each
     /// with its unit's TechPrerequisite; the Phantom's and the Prism's live, into the Tunnel Network as the Hideout's.
     #[test]

@@ -1,4 +1,4 @@
-//! (M5-X2) The data files as plain data: the merge patch, the layout and the export, the round trip, each refusal,
+//! The data files as plain data: the merge patch, the layout and the export, the round trip, each refusal,
 //! and the poll on a driven clock. Each test has a directory of its own under the system's temporary directory.
 
 use std::fs;

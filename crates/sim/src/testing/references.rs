@@ -8,10 +8,10 @@ use crate::production::Rally;
 use crate::sim::Sim;
 
 /// The objects `o` refers to, in no particular order: those its orders (current and queued) name, those its behaviours
-/// engaged by themselves, its move's goal object, its attack's target, its turret's LockedTarget (slice M5-U1), its
-/// Target Lock's (slice M5-K) and the target of its attack phase, the patch a plate mines, the object a producer's
+/// engaged by themselves, its move's goal object, its attack's target, its turret's LockedTarget, its
+/// Target Lock's and the target of its attack phase, the patch a plate mines, the object a producer's
 /// rally point is on, the building whose exit doorway a unit is leaving, a worker's drop-off, a Tunnel's operation's
-/// site and an expansion's building Tunnel (slice M4-F), (M6-GD) an operator's drone and a drone's operator.
+/// site and an expansion's building Tunnel, an operator's drone and a drone's operator.
 pub fn referenced_ids(o: &Object) -> Vec<ObjectId> {
     let mut ids = Vec::new();
     if let Some(orders) = &o.orders {
@@ -47,10 +47,10 @@ pub fn referenced_ids(o: &Object) -> Vec<ObjectId> {
     }
     ids.extend((o.tunnel.as_ref()).and_then(|tunnel| tunnel.operation?.site()));
     ids.extend(o.construction.and_then(|site| site.builder.tunnel()));
-    // (M6-GD) An operator's drone, and a drone's operator (`crate::tether`).
+    // An operator's drone, and a drone's operator (`crate::tether`).
     ids.extend(o.drone);
     ids.extend(o.tether.map(|tether| tether.operator));
-    // (M6-GH1) An aircraft's Airfield (`crate::aircraft`), which the removal path unassigns as it goes, and (M6-GH2)
+    // An aircraft's Airfield (`crate::aircraft`), which the removal path unassigns as it goes, and
     // the one it is landed on (`crate::landing`), which takes it along as it goes.
     ids.extend(crate::aircraft::base_of(o));
     ids.extend(crate::landing::at(o));

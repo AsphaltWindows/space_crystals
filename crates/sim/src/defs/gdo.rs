@@ -1,6 +1,6 @@
 //! The GDO — `factions/gdo/`: its own rules, and one module per unit (`units/`, `factions/gdo/units/*.md`) and per
 //! structure (`structures/`, `factions/gdo/structures/*.md`, the economy buildings in `factions/gdo/economy.md`), and
-//! (M6-GK) the Twister's mine (`mine`, `factions/gdo/units/twister.md > Mines`). Since slice M6-GK every kind of the
+//! the Twister's mine (`mine`, `factions/gdo/units/twister.md > Mines`). Since slice M6-GK every kind of the
 //! GDO's design is in the registry (plan decision T84), and the entries that make the ones no player makes yet are
 //! held ([`PLANNED_RECIPES`]).
 
@@ -18,12 +18,12 @@ crate::tuning::tunables! {
     /// Unit Control past it doesn't start production until there is room (design change 0143; `economy::army`).
     unit_control_cap: u32 = 200,
 
-    /// (M6-GR) The Radar Station's Scan's numbers (`defs/gdo/structures/radar_station.rs`, plan decision T92), which
+    /// The Radar Station's Scan's numbers (`defs/gdo/structures/radar_station.rs`, plan decision T92), which
     /// `AreaAbility::def` reads: an area ability's, as the Cults' are theirs (`CultsRules::abilities`).
     scan: crate::defs::AbilityDef = structures::radar_station::SCAN,
 }
 
-/// (M6-GK) The entries that make the GDO's kinds of design change 0366, each with the kind that will make it, held out
+/// The entries that make the GDO's kinds of design change 0366, each with the kind that will make it, held out
 /// of every list a player's command reads until the slice that makes it live (plan decision T84, after T69's rule: no
 /// `constructs`, `production`, `builds` or menu entry goes live with the kinds). Each is its kind's module's `RECIPE`,
 /// its numbers the design's: the Deployment Center's buildings, in its `Constructs` order

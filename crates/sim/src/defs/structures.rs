@@ -84,7 +84,7 @@ pub struct StructureDef {
     /// Its `TechPrerequisite` (`core/tech_and_research.md > Tech Prerequisites`; plan decision T37, slice M4-K): the
     /// structure types its player must own, each at least once, before one can be started, by whichever way it is
     /// built (a constructor's Construct, a Warp In, an expansion, a worker's Build; `crate::tech`). Empty for none;
-    /// the Laser Turret's Optics Lab was the first (slice M4-S1).
+    /// the Laser Turret's Optics Lab was the first.
     #[serde(deserialize_with = "super::leak::slice")]
     pub requires: &'static [ObjectKind],
     /// The type's attack, for a structure that attacks (plan decision T49, slice M4-S1; `systems/combat.md >
@@ -105,30 +105,30 @@ pub struct StructureDef {
     /// many its pool holds, and the kinds it takes. `None` for a type that holds none. Optional in files.
     #[serde(default)]
     pub holds: Option<HoldsDef>,
-    /// (M5-N2) How the units it holds fire from it, for a structure whose occupants fire (plan decision T72,
+    /// How the units it holds fire from it, for a structure whose occupants fire (plan decision T72,
     /// `combat::occupants`): the Garrison's (`factions/cults/structures/garrison.md > Garrisoning`). `None` for every
     /// other structure. Optional in files.
     #[serde(default)]
     pub occupants_fire: Option<OccupantFire>,
-    /// (M5-N3) The technologies the type researches (plan decision T74, `crate::defs::Tech`;
+    /// The technologies the type researches (plan decision T74, `crate::defs::Tech`;
     /// `core/tech_and_research.md > Research`), on its production queue (`QueueEntry::Research`): the Temple's. `None`
     /// for every other structure. Optional in files.
     #[serde(default)]
     pub research: Option<ResearchDef>,
-    /// (M5-N5) The area abilities the type casts (plan decisions T75 and T76, `crate::defs::AreaAbility`, each with its
+    /// The area abilities the type casts (plan decisions T75 and T76, `crate::defs::AreaAbility`, each with its
     /// numbers; `factions/cults/structures/shrine.md > Abilities`), each paid from its energy (`ObjectDef::energy`) by a
     /// `Command::Cast`: the Shrine's two, in the order of its keys. `None` for every other structure. Optional in files.
     #[serde(default, deserialize_with = "crate::defs::leak::option_slice")]
     pub abilities: Option<&'static [AreaAbility]>,
-    /// (M6-GH1) The aircraft it supports, for an Airfield (plan decision T88, `crate::aircraft`;
+    /// The aircraft it supports, for an Airfield (plan decision T88, `crate::aircraft`;
     /// `factions/gdo/structures/airfield.md > Aircraft Support`: "provides a landing/reloading zone" for the aircraft
     /// assigned to it). `None` for every other structure.
     pub airfield: Option<AirfieldDef>,
-    /// (M6-SN) Its service of its owner's Tunnel Network, for a Null Chamber (plan decision T98,
+    /// Its service of its owner's Tunnel Network, for a Null Chamber (plan decision T98,
     /// `network::services`): the units it buffs at a time, each one's turn, and the buff they leave the network with.
     /// `None` for every other structure.
     pub chamber: Option<ChamberDef>,
-    /// (M6-SB) Its service of its owner's Tunnel Network, for a Vault (plan decision T98, `network::services`): the
+    /// Its service of its owner's Tunnel Network, for a Vault (plan decision T98, `network::services`): the
     /// units it re-arms or recharges at a time. `None` for every other structure.
     pub vault: Option<VaultDef>,
     /// Its part in the supply loop, for a Supply Tower (`crate::supply_run`): the chopper it comes with and
@@ -136,10 +136,10 @@ pub struct StructureDef {
     pub supply_tower: Option<SupplyTowerDef>,
 }
 
-/// (M6-SB) A Vault's service of the Tunnel Network (`StructureDef::vault`, plan decision T98, `network::services`):
+/// A Vault's service of the Tunnel Network (`StructureDef::vault`, plan decision T98, `network::services`):
 /// `factions/syndicate/structures/vault.md > Placeholder stats`, "**Throughput**: each Vault re-arms or recharges **2
 /// units at a time**; others wait their turn (network-wide, first come first served)". How fast a unit's tanks refill
-/// is each tank's (`TankDef::refill`: "Shadebringer tanks refill at 5 per second each"); (slice M6-SA) a Specter's
+/// is each tank's (`TankDef::refill`: "Shadebringer tanks refill at 5 per second each"); a Specter's
 /// re-arming joins it.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VaultDef {
@@ -147,7 +147,7 @@ pub struct VaultDef {
     pub slots: u32,
 }
 
-/// (M6-SN) A Null Chamber's service of the Tunnel Network (`StructureDef::chamber`, plan decision T98,
+/// A Null Chamber's service of the Tunnel Network (`StructureDef::chamber`, plan decision T98,
 /// `network::services`): `factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff` and `> Placeholder
 /// stats`, "Exit buff: duration **20 s**; **+2 grid units SightRange**; **20%** damage-taken reduction; ends abruptly; no
 /// research needed. Throughput: each Null Chamber buffs **4 units at a time**, each buff taking **2 s** inside before
@@ -167,24 +167,24 @@ pub struct ChamberDef {
     pub reduction: f32,
 }
 
-/// (M6-GH1) An Airfield's support of its aircraft (`StructureDef::airfield`, plan decision T88, `crate::aircraft`);
-/// (M6-GH2) its landing slots (`crate::landing`).
+/// An Airfield's support of its aircraft (`StructureDef::airfield`, plan decision T88, `crate::aircraft`);
+/// its landing slots (`crate::landing`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AirfieldDef {
     /// The most aircraft assigned to it, those in its production queue counting
     /// (`factions/gdo/structures/airfield.md > Aircraft Support`: "**Capacity: each Airfield supports at most 4
     /// aircraft.**"; `systems/mechanics/aircraft_landing.md > Assigned base`: "An Airfield holds at most **4
     /// assignments**"; `factions/gdo/structures/airfield.md > Aircraft Support`: "An Airfield **can't queue another
-    /// aircraft** if its assignments plus the aircraft already in its production queue would exceed 4"). (M6-GH2) It
+    /// aircraft** if its assignments plus the aircraft already in its production queue would exceed 4"). It
     /// has as many landing slots (`factions/gdo/structures/airfield.md > Aircraft Support`: "An Airfield has **4
     /// landing slots**, one per possible assignment, so all of its aircraft can be landed at the same time";
     /// `crate::landing::slots`), at most the placeholder layout's 4 (`Ruleset::check`).
     pub capacity: u32,
-    /// (M6-GH2) The frames an aircraft takes to land on one of its slots, and to take off from it
+    /// The frames an aircraft takes to land on one of its slots, and to take off from it
     /// (`systems/mechanics/aircraft_landing.md > Assigned base`: "Landing and take-off: **16 frames (1 s)**
     /// each (placeholder)"; `crate::landing`).
     pub landing_ticks: u32,
-    /// (M6-GH2) **Placeholder (Q0189 point 4)**, the designer's (`factions/gdo/structures/airfield.md > Aircraft
+    /// **Placeholder (Q0189 point 4)**, the designer's (`factions/gdo/structures/airfield.md > Aircraft
     /// Support`: "a 2x2 grid, one slot near each corner of the footprint"): the slots are the centres of the
     /// footprint's quarters, each this far from its centre along both axes, space units (`crate::landing::slots`). 48
     /// su on the 3×3 footprint: a Hornet's 48 × 48 Silhouette inside it on each, 48 su apart from the next.
@@ -263,7 +263,7 @@ pub struct SiteDef {
     pub frames: u32,
     /// `core/entities.md > ConstructionHP Rule`: the share of its MaxHP a site starts at, "10%". Its MaxHP grows
     /// linearly from there to the whole as the construction progresses ("HP during construction = MaxHP x (10% + 90% x
-    /// construction_progress)"), and the damage it takes stays taken (design change 0234).
+    /// construction_progress)"), and the damage it takes stays taken.
     pub start_hp: f32,
     /// Where the builder goes as the construction completes (plan decision T51).
     pub builder_goes: BuilderGoes,
@@ -338,11 +338,11 @@ pub struct TunnelDef {
     /// Tier 1, the base, first: tier `n` is `tiers[n - 1]` ([`TunnelDef::tier`]).
     #[serde(deserialize_with = "super::leak::slice")]
     pub tiers: &'static [TierDef],
-    /// `factions/syndicate/tunnels.md > Tunnel Network > Transit delay` (design change 0245): how long after it walks
+    /// `factions/syndicate/tunnels.md > Tunnel Network > Transit delay`: how long after it walks
     /// into the network a unit can first exit, ticks, from any Tunnel; none for a unit produced inside (0246;
     /// `network::Held::may_exit`).
     pub transit_delay: Tick,
-    /// `factions/syndicate/tunnels.md > Tunnel Network > Regeneration inside` (design change 0249): the fraction of its
+    /// `factions/syndicate/tunnels.md > Tunnel Network > Regeneration inside`: the fraction of its
     /// MaxHP that a unit inside the network regenerates a second (`network::Held::regenerate`).
     pub regen_per_second: f32,
 }
@@ -365,7 +365,7 @@ pub struct TierDef {
     pub area_radius: u32,
     /// `Transit`: the classes of unit that may enter and leave the Tunnel Network through a Tunnel of this tier
     /// (`factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`). Data only until units enter the
-    /// network (slice M4-C).
+    /// network.
     #[serde(deserialize_with = "super::leak::slice")]
     pub transit: &'static [Transit],
     /// How a Tunnel upgrades to this tier from the one below (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade

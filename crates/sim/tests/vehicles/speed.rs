@@ -1,4 +1,4 @@
-//! Acceptance, **Speed** (slice M5-V2): "from a standstill, full speed after 8 frames; a stop takes 8 frames and about
+//! Acceptance, **Speed**: "from a standstill, full speed after 8 frames; a stop takes 8 frames and about
 //! 32–36 su". The speed comes before the move by it (`systems/units.md > UnitCollision > Collision Response`: "1.
 //! Velocity: add this frame's acceleration [...] 2. Displacement"), so the moves are 1, 2 … 8 su; a Stop's braking
 //! moves 7, 6 … 1 su, 28 su in all, at rest in its 8th tick (`movement/wheeled.rs`). On its way to a goal it brakes

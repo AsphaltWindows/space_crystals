@@ -220,7 +220,7 @@ impl Players {
         if !self.cleared
             && let Some(hideout) = first
         {
-            // The producer itself as the target clears its rally point (design change 0086).
+            // The producer itself as the target clears its rally point.
             commands.push(command(Command::Production {
                 objects: vec![hideout],
                 command: ProductionCommand::SetRally(Target::Object(hideout)),
@@ -524,7 +524,7 @@ fn label(sim: &Sim, current: &ActiveOrder) -> (String, Tick) {
     }
     let kind = current.order.kind;
     // Hold and Patrol last until the next order, and so does a Move to a unit, which follows it, and an Attack Ground,
-    // which keeps firing (design change 0293).
+    // which keeps firing.
     let bound = match kind {
         OrderKind::Hold | OrderKind::Patrol(_) | OrderKind::AttackGround(_) => Tick::MAX,
         OrderKind::Move(Target::Object(id)) if sim.object(id).is_some_and(|o| o.mover.is_some()) => Tick::MAX,

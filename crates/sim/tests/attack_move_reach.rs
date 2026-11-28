@@ -41,7 +41,7 @@ fn past_the_drone() -> (TestSim, Vec2) {
 /// a wall. If the only way to the Drone leaves the leash or loses sight of it, the Guard walks on without turning
 /// back, and arrives." The way to the Drone leads back west round the wall, out of the Guard's sight of it at once.
 /// Taken whenever seen (question Q0058: 78 times in 1500 ticks), the Guard would never arrive. It never takes it,
-/// judges it by one path, again by one for each grid unit it walks with the Drone in its sight (design change 0243),
+/// judges it by one path, again by one for each grid unit it walks with the Drone in its sight,
 /// and walks on.
 #[test]
 fn a_guard_walks_on_past_a_drone_it_would_lose_sight_of_on_the_way() {

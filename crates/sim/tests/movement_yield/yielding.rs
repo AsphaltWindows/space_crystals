@@ -1,4 +1,4 @@
-//! Who yields (design changes 0022 and 0023): an idle unit of the walker's owner steps aside; an enemy, a
+//! Who yields: an idle unit of the walker's owner steps aside; an enemy, a
 //! moving unit, a unit busy where it stands and one that can't move don't; a shielded one does, at its speed.
 //! A save in the middle of a sidestep continues identically.
 
@@ -83,7 +83,7 @@ fn two_own_units_head_on_in_a_corridor_both_give_up() {
         .spawn_unit_at(1, GUARD, P1, east)
         .order_at(2, P1, &[ObjectId(1)], move_to(east), false)
         .order_at(2, P1, &[ObjectId(2)], move_to(west), false);
-    // They meet after (832 − 36) / (2 × 5) = 80 ticks. (M4-W3) Their contact steps (design change 0323) take them
+    // They meet after (832 − 36) / (2 × 5) = 80 ticks. Their contact steps take them
     // from wall to wall across the corridor's middle, which with their closing up is once more half a step nearer:
     // their clocks stand from 16 ticks after they met.
     let done = run_until_done(&mut t, &ids(1..=2), 2 + 80 + GIVE_UP_TICKS + 8 + 16);

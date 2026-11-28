@@ -2,7 +2,7 @@
 //! `core/entities.md > Entrance and exit > Exit Doorway`): a vehicle appears "half inside the building, at the middle
 //! of the exit side", facing out of it, its box turned with it (plan decision T100; the 64 × 48 Artillery Rig's box is
 //! the sim's unit test, `sim/producers/tests.rs`), and drives to the rally point the Factory starts with, 3 grid units
-//! out (design changes 0446 and 0447).
+//! out.
 
 use sc_sim::{BuildingOrientation, Rotation, math};
 

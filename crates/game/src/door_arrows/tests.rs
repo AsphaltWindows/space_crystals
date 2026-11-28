@@ -127,7 +127,7 @@ fn every_exit_side_has_an_arrow_out_and_every_entrance_one_in() {
     }
 }
 
-/// (M5-N7) The Airstrip's arrows lie along its runway (design changes 0390 and 0394; `factions/cults/structures/
+/// The Airstrip's arrows lie along its runway (design changes 0390 and 0394; `factions/cults/structures/
 /// airstrip.md > Placeholder stats`: "EntranceSide B (Recruits walk in); [...] takes off along it toward C"): in at
 /// the middle of B, its entrance, and out at the middle of C, the end its Sparrows take off toward (the module's
 /// placeholder reading), both short sides of its 4 × 2; turned clockwise, B faces south and C north.

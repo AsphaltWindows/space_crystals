@@ -2,9 +2,9 @@
 //! Shield`): a right-click on an enemy has it follow a unit or move to a structure instead of attacking (design
 //! change 0074) while the others of the selection attack; so does an explicit Attack on an object, which goes to every
 //! selected unit (design changes 0397 and 0398: those that can't attack "move to it (as a Move on that object)"; 0075
-//! left it out, on its orders); an AttackMove takes it along, walking on without firing (0076). A Peacekeeper with its
-//! shield up is a Peacekeeper (Shielded) (design change 0173), whose panel shows no A when no selected unit can attack
-//! (design change 0399). Guards stand in for the design's Rocketmen and tanks, which M1 doesn't have.
+//! left it out, on its orders); an AttackMove takes it along, walking on without firing. A Peacekeeper with its
+//! shield up is a Peacekeeper (Shielded), whose panel shows no A when no selected unit can attack.
+//! Guards stand in for the design's Rocketmen and tanks, which M1 doesn't have.
 
 use bevy::prelude::*;
 use sc_sim::defs::RIOT_SHIELD_TOGGLE_TICKS;

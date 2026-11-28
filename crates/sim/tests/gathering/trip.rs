@@ -5,7 +5,7 @@ use super::*;
 
 /// Slice H's first acceptance point: one Drone, the patch 2 grid units from the node. It mines for 32 frames, the
 /// patch loses 8 as the mining ends, it unloads for 2 frames, and the bank rises by 8 at the end of each drop-off.
-/// The trip time with DragMovement (slice M3-G) is pinned here and recorded in `economy/gathering.rs`: 73 ticks
+/// The trip time with DragMovement is pinned here and recorded in `economy/gathering.rs`: 73 ticks
 /// with the Drone's numbers of design change 0205 (81 before them).
 #[test]
 fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {

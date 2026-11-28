@@ -11,7 +11,7 @@
 //! hatch is the player's job; steps 2 and 3 of design change 0324 are dropped):
 //! - **facing the hatch at 1 grid unit** (4, 5 and 6 Agents): two Agents mine and unload from one place each,
 //!   between the patch and the hatch square, and keep the hatch at 10.7 to 12.5 Space Crystals per second; the others
-//!   stand loaded behind them, 40 to 70 su from the hatch and out of its reach, so they aren't in its line (0255) and
+//!   stand loaded behind them, 40 to 70 su from the hatch and out of its reach, so they aren't in its line and
 //!   get no turn;
 //! - **six Agents** at 1 and 3 grid units to the side and at 4 facing it: they take turns at a saturated hatch (11.6
 //!   to 12.5 per second, 17 to 30 loads each), and the longest wait for a turn is 66 to 76 seconds.
@@ -75,7 +75,7 @@ type Layout = (bool, i32, u32);
 /// The layouts in which some Agent still goes a minute or more without a load **with design change 0323's contact
 /// step built** (module docs): an oversaturated hatch, where the Tunnel's income never stops and extra Agents wait
 /// without a turn. **Accepted** (design change 0336, answering question Q0127 with its option (a); `factions/syndicate/
-/// units/agent.md > Gathering`): sorting it out is the player's job, as with Recruits (design change 0320). Until 0323
+/// units/agent.md > Gathering`): sorting it out is the player's job, as with Recruits. Until 0323
 /// they were 20 of the 30, nine of them with the income stopped for a minute or more.
 /// The least an oversaturated hatch takes in, Space Crystals per second ([`WAITS`]): 85% of its full rate of 12.5.
 const OVERSATURATED: f32 = 10.6;

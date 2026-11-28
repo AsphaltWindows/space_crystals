@@ -96,7 +96,7 @@ pub struct PlayerVision {
     /// `> Explored`: the last-known records of the structures and resources the player has seen (history), and which
     /// of those objects it sees now (derived).
     pub(super) memory: Memory,
-    /// (M6-GR) The player's scans under way, each a disc of tiles it sees until its end ([`super::scans`]). History:
+    /// The player's scans under way, each a disc of tiles it sees until its end ([`super::scans`]). History:
     /// hashed and serialized while it has one.
     pub(super) scans: Scans,
 }
@@ -193,14 +193,14 @@ impl PlayerVision {
     }
 
     /// How the player sees `object` ([`PlayerVision::object_box_state`] of the box its silhouette (a unit) or its
-    /// footprint (a structure or resource) makes, `combat::object_box`, and of whom it is hidden from now). (M5-H1)
+    /// footprint (a structure or resource) makes, `combat::object_box`, and of whom it is hidden from now).
     /// The box is where the object counts as being ([`PlayerVision::map_box`]).
     pub fn object_state(&self, object: &Object) -> VisibilityState {
         let (lo, hi) = self.map_box(object);
         self.object_box_state(object.id, lo, hi, Hiding::of(object))
     }
 
-    /// (M5-H1) The box of `object` (`combat::object_box`) where it counts as being (`Object::map_pos`): a Glider past
+    /// The box of `object` (`combat::object_box`) where it counts as being (`Object::map_pos`): a Glider past
     /// the map's edge "stays visible [...] as if it were at the nearest edge tile" (`systems/units.md > Air
     /// Collision`), its box moved with its centre to the point of the map nearest to it.
     pub(super) fn map_box(&self, object: &Object) -> (Vec2, Vec2) {
@@ -287,7 +287,7 @@ impl PlayerVision {
         self.reveals.retain(|_, &mut end| end > tick);
     }
 
-    /// (M5-S7) `core/vision.md > Starting exploration`: every tile Explored, as a game that starts explored has
+    /// `core/vision.md > Starting exploration`: every tile Explored, as a game that starts explored has
     /// them before its first look ([`super::Vision::explore_all`]).
     pub(super) fn explore_all(&mut self) {
         self.explored.fill(self.width as usize * self.height as usize);
@@ -322,14 +322,14 @@ impl PlayerVision {
         self.reveals.iter().map(|(&id, &end)| (id, end))
     }
 
-    /// (M6-GR) The player's scans under way ([`super::scans`]): those stamped, in the order they end, then those cast
+    /// The player's scans under way ([`super::scans`]): those stamped, in the order they end, then those cast
     /// in the tick under way (none between ticks).
     pub fn scans(&self) -> impl Iterator<Item = &Scan> + '_ {
         self.scans.list()
     }
 
     /// Whether `other` has the same history: the Explored tiles, the tiles that linger, the reveals, the records and
-    /// (M6-GR) the scans.
+    /// the scans.
     pub(super) fn same_history(&self, other: &PlayerVision) -> bool {
         self.id == other.id
             && self.explored == other.explored
@@ -369,7 +369,7 @@ impl PlayerVision {
 
 impl StateHash for PlayerVision {
     /// The history: the Explored tiles, the records (the memory's only state), the tiles that linger, the reveals and
-    /// (M6-GR) the scans. The rest is derived from the objects, or output.
+    /// the scans. The rest is derived from the objects, or output.
     fn hash(&self, h: &mut StateHasher) {
         let PlayerVision {
             id,
@@ -400,7 +400,7 @@ impl StateHash for PlayerVision {
             id.hash(h);
             end.hash(h);
         }
-        // (M6-GR) Only while it has a scan, under a tag of its own, so that the games without one hash as they did.
+        // Only while it has a scan, under a tag of its own, so that the games without one hash as they did.
         if !scans.is_empty() {
             h.tag(1);
             scans.hash(h);

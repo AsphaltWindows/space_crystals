@@ -1,4 +1,4 @@
-//! (M5-K) Target Lock in phase 5e — `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`: "The player
+//! Target Lock in phase 5e — `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`: "The player
 //! orders Target Lock on one enemy unit. **Locking:** the Rocketman aims at the target continuously for LockOnDuration.
 //! The target may move; the Rocketman turns to keep aiming at it. Locking succeeds only if the target stays within
 //! LockRange and visible for the whole duration. **Locked:** once locked, the Rocketman fires at the locked target from
@@ -37,7 +37,7 @@
 //!   its target: it doesn't auto-target. An order given without Shift breaks the lock, and "a Shift-queued order waits
 //!   behind the lock and runs when it ends" (`factions/gdo/units/rocketman.md > Target Lock`, design change 0438,
 //!   answering Q0171; plan decision T76).
-//! - (M5-N11) **Suppressed** (`crate::suppress`; `factions/cults/units/prayer_mobile.md > Abilities`: "A Rocketman's
+//! - **Suppressed** (`crate::suppress`; `factions/cults/units/prayer_mobile.md > Abilities`: "A Rocketman's
 //!   **Target Lock can be maintained**, but no missile can be fired while suppressed"): the lock's tick runs as above,
 //!   counting, holding and breaking as it would, and locked it engages its target; but its shooters hold their fire
 //!   (`phases::Shooter`), so no sequence starts, and its first missile's begins once the status is over.
@@ -51,7 +51,7 @@ use crate::defs::{AttackAttrs, AttackType, ObjectKind, TargetLockDef};
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
 
-/// (M5-K) A Target Lock under way (module docs), `AttackState::target_lock`.
+/// A Target Lock under way (module docs), `AttackState::target_lock`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TargetLock {
     /// The object locked onto: an enemy unit or structure (the gate: `factions/gdo/units/rocketman.md > Target Lock`,
@@ -75,12 +75,12 @@ impl TargetLock {
 }
 
 impl AttackState {
-    /// (M5-K) A Target Lock onto `target` begins, in place of any under way (module docs).
+    /// A Target Lock onto `target` begins, in place of any under way (module docs).
     pub fn begin_target_lock(&mut self, target: ObjectId) {
         self.target_lock = Some(TargetLock::new(target));
     }
 
-    /// (M5-K) The Target Lock under way, if any, ends: an order of another kind starts, or the unit has none
+    /// The Target Lock under way, if any, ends: an order of another kind starts, or the unit has none
     /// (`orders::update`). Whatever its order engages next is the order's own business.
     pub fn end_target_lock(&mut self) {
         self.target_lock = None;

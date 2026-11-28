@@ -8,10 +8,10 @@
 //! - `blocking`: design change 0296 point 3: a raised turret blocks a walker and a lowered one doesn't; a unit over it
 //!   keeps it down, an enemy or an own unit with an order; its owner's idle unit is pushed off, and it rises;
 //! - `hidden`: what the other player sees of it lowered, nothing, and its two armours;
-//! - `building`: the Tunnel's build of it, from the ExpandMenu: the Optics Lab, the price, the operation slot
-//!   (0267), the hidden site, the 75% cancel, Tunnel Space by quarters from the site's first frame; and no Agent's
-//!   (design change 0359);
-//! - `active`: active only inside its Tunnel's area (design change 0360): one outside its owner's areas stays down, and
+//! - `building`: the Tunnel's build of it, from the ExpandMenu: the Optics Lab, the price, the operation slot,
+//!   the hidden site, the 75% cancel, Tunnel Space by quarters from the site's first frame; and no Agent's
+//!   ;
+//! - `active`: active only inside its Tunnel's area: one outside its owner's areas stays down, and
 //!   an area that comes to cover it makes it active; its Tunnel lost, it drops, neutral and seen by everyone, never
 //!   fires and decays, until a new Tunnel takes it back, active again; lost under an enemy, it shows at once, at its
 //!   underground armour, and stays down once clear (design change 0358's verification, its point 1 now 0360's).

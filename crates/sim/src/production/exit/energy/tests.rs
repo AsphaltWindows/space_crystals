@@ -55,8 +55,8 @@ fn the_robo_portal_is_open_all_round_in_every_orientation() {
     }
 }
 
-/// `factions/colonists/structures/bio_portal.md > Exit Behavior` (design change 0145): open through its two A sides,
-/// top and right unturned (design change 0079), wherever they face once it is placed: "a half-circle from pointing at
+/// `factions/colonists/structures/bio_portal.md > Exit Behavior`: open through its two A sides,
+/// top and right unturned, wherever they face once it is placed: "a half-circle from pointing at
 /// the top-left corner round to pointing at the bottom-right corner", turned and flipped with it, its ends open (the
 /// Director's reading). 17 of the 32 headings.
 #[test]
@@ -299,7 +299,7 @@ fn the_way_out_is_free_unless_a_blocked_tile_or_a_unit_lies_in_its_sweep() {
     assert!(portal.way_out_free(Vec2::NEG_X, HALF, grid, &[]));
 }
 
-/// (M5-Z1) Under the portal, ground the unit can't stand on blocks it (`Frame::blocks`): a map's object or a debug
+/// Under the portal, ground the unit can't stand on blocks it (`Frame::blocks`): a map's object or a debug
 /// spawn may stand on any flat ground, and the doorway lets the unit overlap the portal, not that ground. A Robo
 /// Portal over a Cliff has no way out across it, and no spot over it; its open tiles never block.
 #[test]

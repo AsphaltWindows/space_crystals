@@ -1,7 +1,7 @@
-//! The Syndicate's panels in the client (slice M4-J2): the Tunnel's letters and its EjectMenu, with the network's
+//! The Syndicate's panels in the client: the Tunnel's letters and its EjectMenu, with the network's
 //! counts (design change 0257, `factions/syndicate/tunnel_menus.md > EjectMenu`); the Hideout's letters (design change
-//! 0260), its E training Grenadiers behind a Chemical Plant (slice M4-U), and its rallies on a Hideout and on a Tunnel
-//! (design change 0252); a control group whose units are all in the network; and the Tunnel Area overlay while a
+//! 0260), its E training Grenadiers behind a Chemical Plant, and its rallies on a Hideout and on a Tunnel;
+//! a control group whose units are all in the network; and the Tunnel Area overlay while a
 //! Tunnel is selected.
 
 use bevy::prelude::*;
@@ -176,14 +176,14 @@ fn rally_markers(app: &App) -> Vec<RallyIndicator> {
     rally_indicators(sim, &Sight::new(sim, local_player(app), false), states)
 }
 
-/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState` (design change 0257): Q Upgrade Tunnel, greyed
+/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: Q Upgrade Tunnel, greyed
 /// while the bank can't pay it (slice M4-G: `tunnel_upgrade`), W Expand Tunnel, which opens the ExpandMenu (slice M4-F:
 /// `expansions`), E Eject, X Cancel, greyed while there is no operation to cancel. A greyed button says why. E opens
 /// the EjectMenu, the Agent's, the Guard's and the Grenadier's tiles in that order (design change 0285, answering
 /// Q0086 point 1: "0257's parenthetical (Agent, Guard, Grenadier, …) is the intended order"), each there with a count
 /// of 0 and greyed while the network has none of its type, saying so (design change 0299, answering Q0086 point 2:
 /// "every Syndicate unit type keeps its EjectMenu tile; types with none inside show 0, greyed"); Z goes back, as
-/// Escape does, and a right-click, the Tunnel's, does nothing and leaves the menu open (design change 0400). While the
+/// Escape does, and a right-click, the Tunnel's, does nothing and leaves the menu open. While the
 /// Tunnel is selected its area shows, and it hides with the selection (design change 0299: "selecting one of your
 /// Tunnels shows its area").
 #[test]
@@ -231,7 +231,7 @@ fn the_tunnel_has_its_letters_and_e_opens_the_eject_menu() {
         ])
     );
     assert_eq!(counts_drawn(&mut app), eject_counts(["0", "0", "0"]));
-    // Slice M6-SK's: greyed, saying why (a Tier 1 Tunnel lets no vehicle out, nor (M6-SD) an aircraft, whose air
+    // Greyed, saying why (a Tier 1 Tunnel lets no vehicle out, nor an aircraft, whose air
     // doors are a Tier 3 Tunnel's), and refused.
     for key in [KeyR, KeyF] {
         tap(&mut app, &[], key);
@@ -258,7 +258,7 @@ fn the_tunnel_has_its_letters_and_e_opens_the_eject_menu() {
 }
 
 /// `factions/syndicate/tunnel_menus.md > EjectMenu`: each tile counts the units of its type in the network, the Agents
-/// in Q, the Guards in W and the Grenadiers in E (design change 0257); a type whose every unit only just walked in is
+/// in Q, the Guards in W and the Grenadiers in E; a type whose every unit only just walked in is
 /// greyed for the transit delay, and its press refused (design change 0288's Verification: "Eject a Guard right after
 /// it entered: its tile is grey for 2 s"; point 1: "its tile is greyed and the click is refused; nothing is queued");
 /// Q ejects the Agent inside the longest, the count dropping at the press, and the menu stays open (plan M4-J2: "Q

@@ -8,7 +8,7 @@
 //!   player's that is in operation (`Object::is_operational`): not a site (a Syndicate expansion "must have finished
 //!   construction", a worker's building alike), nor transforming (a Colonists building: "the Warp In transformation
 //!   must have completed"). A GDO building ready in its constructor's slot is no object yet ("A completed building
-//!   sitting in a constructor's ReadyToPlace slot does not count"). A neutral expansion is no one's (slice M4-H), so it
+//!   sitting in a constructor's ReadyToPlace slot does not count"). A neutral expansion is no one's, so it
 //!   counts for no player. For the Syndicate, "satisfied by a fully constructed structure anywhere in the Tunnel
 //!   Network" (`factions/syndicate/structures/README.md > Tunnel Expansions > Expansion Requirements`): any of its own,
 //!   whichever Tunnel built it.

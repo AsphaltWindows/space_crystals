@@ -7,7 +7,7 @@
 //!   it hits sees a tile under the attacker. That uses the vision of the end of tick `t − 1`, which every check of
 //!   5e reads, and the attacker's box where it fires from. A reveal doesn't count as vision, so every shot from
 //!   outside renews it.
-//! - **The fog delay** doesn't count either: the two timers are independent (design change 0178). An attacker
+//! - **The fog delay** doesn't count either: the two timers are independent. An attacker
 //!   firing from a tile that is Visible only for the fog delay ([`super::linger`]) is revealed too. It is Visible
 //!   anyway, but it would otherwise drop from view once the delay ran out, until its next shot, though it keeps
 //!   firing.
@@ -46,7 +46,7 @@ impl Vision {
         let Some(vision) = self.players.iter_mut().find(|p| p.id == player) else {
             return;
         };
-        // (M5-H1) Where the attacker counts as being: a Glider past the map's edge at its nearest edge tile.
+        // Where the attacker counts as being: a Glider past the map's edge at its nearest edge tile.
         let (lo, hi) = vision.map_box(attacker);
         if !vision.sources_see_box(lo, hi) {
             vision.reveals.insert(attacker.id, tick + tuning.reveal_ticks);

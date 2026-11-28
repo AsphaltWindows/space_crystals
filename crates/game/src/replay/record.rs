@@ -9,7 +9,7 @@
 //! A recording belongs to the sim it started with: should the sim be replaced (`SimRes::generation`), the recording
 //! is written once more and stops.
 //!
-//! (Slice M5-S7) **A restarted game** (the playtest menu's Restart, `crate::playtest_menu`) keeps its own replay, the
+//! **A restarted game** (the playtest menu's Restart, `crate::playtest_menu`) keeps its own replay, the
 //! Director's call on design change 0414: the restart writes the game's recording one last time, with a checkpoint of
 //! its last tick ([`Recorder::close`]), and records the new game from its tick 0 to a file of its own
 //! ([`RecordingNames::restart_path`]): beside `--record`'s file, numbered (`game.json`, `game.restart1.json`,
@@ -33,7 +33,7 @@ use crate::sim_driver::{LoadedScenario, RecordedInputs, SimRes, StepSim};
 /// not a design number.
 pub const AUTOSAVE_TICKS: Tick = 160;
 
-/// (Slice M5-S7) How the recordings of restarted games are named (module docs).
+/// How the recordings of restarted games are named (module docs).
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub enum RecordingNames {
     /// Beside the first game's file, numbered: `game.json`, then `game.restart1.json`, `game.restart2.json`, … The
@@ -99,7 +99,7 @@ impl Recorder {
         }
     }
 
-    /// (M5-S7) Writes the recording one last time, with a checkpoint of `sim`'s latest tick, and stops it: its game is
+    /// Writes the recording one last time, with a checkpoint of `sim`'s latest tick, and stops it: its game is
     /// about to be replaced by a restart, which records the new one elsewhere (module docs).
     pub fn close(&mut self, sim: &SimRes) {
         if !self.stopped {

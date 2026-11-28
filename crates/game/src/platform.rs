@@ -4,7 +4,7 @@
 //! Every other plugin reads [`RenderSurface`] (what cameras render to) and [`SurfaceSize`] (its size), so none of
 //! them cares which of the three is active.
 //!
-//! (Slice M5-S7, design change 0413) A game opens in borderless full screen, F11 or Alt + Enter switches between full
+//! A game opens in borderless full screen, F11 or Alt + Enter switches between full
 //! screen and a window, and the cursor stays in the window while it has the focus ([`window`]).
 
 pub mod window;
@@ -84,7 +84,7 @@ pub struct PlatformPlugin {
     pub reproducible: bool,
     /// Run frames back to back instead of pacing them (`--fast`).
     pub unpaced: bool,
-    /// (M5-S7) Open the window in borderless full screen (`core/camera.md > Window Mode`): a game's default, not with
+    /// Open the window in borderless full screen (`core/camera.md > Window Mode`): a game's default, not with
     /// `--windowed`. Never in a reproducible run, whose window keeps its size ([`PlatformPlugin::primary_window`]).
     pub fullscreen: bool,
 }

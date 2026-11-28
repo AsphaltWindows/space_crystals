@@ -34,14 +34,14 @@ impl Mover {
         true
     }
 
-    /// (M3-G2) Whether an attempt at a way round a row of standing units may happen in `tick`
+    /// Whether an attempt at a way round a row of standing units may happen in `tick`
     /// ([`Mover::go_round`]): the wait since the last attempt (or since the leg began) is over, and one is left,
     /// or this one is `free`.
     pub fn may_go_round(&self, tick: Tick, free: bool) -> bool {
         (free || self.repaths_left > 0) && tick >= self.last_repath.saturating_add(self.next_wait())
     }
 
-    /// (M3-G2) An attempt at a way round a row of standing units (`movement::round`), which counts against the
+    /// An attempt at a way round a row of standing units (`movement::round`), which counts against the
     /// leg's cap like a repath and waits like one, but asks for no path: `detour` (waypoints from `from`, where the
     /// unit stands, round the row) goes in front of what is left of its path; with none, only the attempt is
     /// counted. Progress is measured afresh, as on a new path. Returns `false`, changing nothing, unless
@@ -67,13 +67,13 @@ impl Mover {
             self.next = 1;
             self.best_remaining = f32::MAX;
             self.blocked_ticks = 0;
-            // (0323) The detour is the unit's way round now: a contact step it was taking ends.
+            // The detour is the unit's way round now: a contact step it was taking ends.
             self.step_aside = None;
         }
         true
     }
 
-    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure` (design change 0024): whether the unit is
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: whether the unit is
     /// **stuck** in `tick`: `Movement::stuck_ticks` have passed without it getting any closer.
     pub fn is_stuck(&self, tick: Tick) -> bool {
         let tuning = &rules().tuning.movement;

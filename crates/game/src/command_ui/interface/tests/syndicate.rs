@@ -1,7 +1,7 @@
-//! The Syndicate's panels as plain data (slice M4-J2; design changes 0257 and 0260): the Tunnel's letters, its
+//! The Syndicate's panels as plain data: the Tunnel's letters, its
 //! EjectMenu with its counts and its greyed tiles, the Hideout's letters, its Guard and its Grenadier behind their
-//! prerequisites (slices M4-K and M4-U), each greyed with why, (M6-SV) the Vehicle Assembly's letters, (M6-SD) the
-//! Aerospace Assembly's and the Forge's none, and the Grenadier's combat grid with its Attack Ground (slice M4-U). The
+//! prerequisites (slices M4-K and M4-U), each greyed with why, the Vehicle Assembly's letters, the
+//! Aerospace Assembly's and the Forge's none, and the Grenadier's combat grid with its Attack Ground. The
 //! ExpandMenu's are `super::expansions`'.
 
 use std::collections::BTreeSet;
@@ -28,8 +28,8 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
     panel.get(slot)?.why.map(unavailable_text)
 }
 
-/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState` (design change 0257): Q Upgrade Tunnel, W Expand
-/// Tunnel, E Eject, X Cancel. Q sends the Upgrade (slice M4-G) and names its price; W opens the ExpandMenu (slice
+/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: Q Upgrade Tunnel, W Expand
+/// Tunnel, E Eject, X Cancel. Q sends the Upgrade and names its price; W opens the ExpandMenu (slice
 /// M4-F) and E the EjectMenu; X cancels the Tunnel's operation, greyed while it performs none (`Reject::NoOperation`),
 /// and sends the Cancel once it does (`factions/syndicate/tunnel_menus.md > Expansions under construction`: "The
 /// Tunnel's X cancels whatever operation it is running"), an upgrade's too. A greyed-out button does nothing and says
@@ -86,7 +86,7 @@ fn the_tunnel_has_q_upgrade_w_expand_e_eject_and_x_cancel() {
     );
 }
 
-/// Slice M4-G: the Tunnel's Q is greyed while the gate refuses its Upgrade (`Sim::can_upgrade`), with the gate's
+/// The Tunnel's Q is greyed while the gate refuses its Upgrade (`Sim::can_upgrade`), with the gate's
 /// reason: already at its top tier (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "Unavailable if
 /// already Tier 3"), an operation under way, too few Supplies, or something that blocks the larger area, never what
 /// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`: "learns that something blocks it").
@@ -124,7 +124,7 @@ fn the_tunnels_upgrade_is_greyed_with_the_gates_reason() {
 /// with the gate's reason; a tile ejects at once and leaves the menu open (0300, answering Q0086 point 3: "the
 /// panel **stays in the EjectMenu**"); Z goes back to DefaultState. Slice M6-SK's seven units take R to C, after the
 /// Grenadier (`factions/syndicate/units/README.md > Files`: "then the vehicles and aircraft in production-building
-/// order"), each greyed with its 0, as none is ever inside until its slice (plan decision T84); (M6-SD) a Phantom
+/// order"), each greyed with its 0, as none is ever inside until its slice (plan decision T84); a Phantom
 /// inside, F is greyed for the tier below Tier 3, whose air exit door it goes out by (plan decision T96).
 #[test]
 fn the_eject_menu_shows_the_network_in_grid_order_with_counts() {
@@ -265,8 +265,8 @@ fn the_eject_menu_takes_the_slots_in_order_but_z() {
 }
 
 /// `factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`: Q Build Agent, W Build Guard, E Build
-/// Grenadier (design change 0260), X Cancel Production, C Set Rally Point. W and E are the Guard's recipe (slice M4-K)
-/// and the Grenadier's (slice M4-U), each greyed while the gate refuses it for want of its prerequisite ("W: Build
+/// Grenadier, X Cancel Production, C Set Rally Point. W and E are the Guard's recipe
+/// and the Grenadier's, each greyed while the gate refuses it for want of its prerequisite ("W: Build
 /// Guard [...] Only available if the player owns at least one Optics Lab"; "E: Build Grenadier [...] Only available if
 /// the player owns at least one Chemical Plant": `Reject::Requires`), and each trains its unit once the gate takes it.
 #[test]
@@ -317,11 +317,11 @@ fn the_hideout_has_q_w_e_x_and_c() {
     }
 }
 
-/// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats` (slice M6-SV): "Panel as the Hideout:
+/// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: "Panel as the Hideout:
 /// **Q** Assault Bike, **W** Shadebringer, **E** Laser Battery, **R** Subterranean Transport (greyed until their
 /// prerequisites are owned), **X** Cancel Production, **C** Set Rally Point". Q, W, E and R are its recipes, which
 /// train
-/// a Bike, (slice M6-SB) a Shadebringer, (slice M6-SL) a Laser Battery and (slice M6-ST1) a Transport, W greyed while
+/// a Bike, a Shadebringer, a Laser Battery and a Transport, W greyed while
 /// the gate refuses it for want of its Vault ("**Shadebringer** (requires a Vault)": `Reject::Requires`), E for want of
 /// an Optics Lab ("**Laser Battery** (requires an Optics Lab)") and R for want of its Forge
 /// (`factions/syndicate/units/subterranean_transport.md > TechPrerequisite`: "player owns at least one **Forge**"); C
@@ -406,11 +406,11 @@ fn the_vehicle_assembly_has_q_w_e_r_x_and_c() {
     );
 }
 
-/// `factions/syndicate/structures/aerospace_assembly.md > Placeholder stats` (slice M6-SD): "Panel: **Q** Phantom,
+/// `factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`: "Panel: **Q** Phantom,
 /// **W** Specter, **E** Prism, **X** Cancel Production, **C** Set Rally Point". Q is its recipe, which trains a
 /// Phantom, greyed while the gate refuses it for want of its prerequisite ("**Phantom** (requires an Optics Lab)":
 /// `Reject::Requires`), and E the Prism's, greyed alike without an Orbital Command; W holds the unit it doesn't train
-/// yet (slice M6-SA), not available ("Not available yet"), labelled and named by its type; C awaits the rally point's
+/// yet, not available ("Not available yet"), labelled and named by its type; C awaits the rally point's
 /// target. The Forge has no panel
 /// (`factions/syndicate/structures/forge.md`: "No commands for now (prerequisite only)").
 #[test]
@@ -467,7 +467,7 @@ fn the_aerospace_assembly_has_q_w_e_x_and_c() {
     assert_eq!(InterfaceTemplate::of(ObjectKind::Forge), None);
 }
 
-/// `factions/syndicate/units/grenadier.md > ObjectInterfaceState: BasicCombatUnitInterfaceState` (slice M4-U): the
+/// `factions/syndicate/units/grenadier.md > ObjectInterfaceState: BasicCombatUnitInterfaceState`: the
 /// Grenadier's panel is the generic combat grid, whose D, Attack Ground, it can take, as every attack that can miss
 /// (`systems/combat.md > AttackType > CanTargetGround`: true for a DoublyDisjointed one; slice M4-O), where the
 /// Guard's laser can't. Common to Grenadiers, D awaits its target and goes to them all; beside a Guard, it is their

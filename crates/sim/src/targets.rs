@@ -22,7 +22,7 @@ use crate::ids::{ObjectId, PlayerId};
 use crate::object::{Placement, ResourceState};
 use crate::vision::{LastKnown, PlayerVision};
 
-/// What a player knows of an object one of its orders or rally points targets (design change 0139).
+/// What a player knows of an object one of its orders or rally points targets.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum TargetView {
     /// The player sees it now, and its own objects always: the object as it is.

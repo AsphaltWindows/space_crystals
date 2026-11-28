@@ -9,7 +9,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
 
 - **Core fields**: `id`, `kind`, `owner` (`None` means neutral), `pos`, `prev_pos`, `facing`, `prev_facing`, `hp`
   (`None` means indestructible), `shields` (the current Shields of an object whose kind has MaxShields, the
-  Colonists' kinds; `None` for the rest; see *Combat > Shields*) and (slice M5-N4a) `energy` (the energy of an object
+  Colonists' kinds; `None` for the rest; see *Combat > Shields*) and `energy` (the energy of an object
   whose kind has an energy pool, the Disciple's: a whole number of `energy::ONE`s a point; `None` for the rest; see
   *Combat > Energy*).
 - **Capabilities**: today these are `placement` (the tile footprint), `resource` (`ResourceState`), and for units
@@ -31,18 +31,18 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   for a Legionnaire whose form isn't its type, `conversion` (`Conversion`, `conversion.rs`: the form it has, and the
   frames left of the conversion under way, none while it waits for its Cooldown; see *Type and form* below and
   *Combat > Weapon Conversion*); for a Tunnel, `tunnel` (`TunnelState`, `tunnel.rs`: its tier, plan decision T39;
-  see *The Syndicate* below); (slice M6-GD) for a unit whose type has a stock, the Drone Operator, `stock` (`Stock`,
+  see *The Syndicate* below); for a unit whose type has a stock, the Drone Operator, `stock` (`Stock`,
   `stock.rs`: the items it holds and the purchase under way) and `drone` (the drone it has out), and for that drone
   `tether` (`Tether`, `tether.rs`: its operator and the tick its battery runs out; see *The Drone Operator* below);
-  (slice M6-GR) for a caster waiting out an ability's cooldown, the Radar Station, `cooldown` (a `Progress`,
-  `cooldown.rs`; see *Combat > Scan and cooldowns*); (slice M6-GH1) for an aircraft that rearms at an Airfield, the
+  for a caster waiting out an ability's cooldown, the Radar Station, `cooldown` (a `Progress`,
+  `cooldown.rs`; see *Combat > Scan and cooldowns*); for an aircraft that rearms at an Airfield, the
   Hornet, `aircraft` (`AircraftState`, `aircraft.rs`: its ammo, the Airfield it is assigned to, hashed under tag 14
-  and saved only while set; see *Production > The Airfield*); (slice M6-CM) for an illusion, `illusion_of` (the
+  and saved only while set; see *Production > The Airfield*); for an illusion, `illusion_of` (the
   Disciple whose Mirage made it, `mirage.rs`, hashed under tag 15 and saved only while set; see *Combat > Mirage*);
-  (slice M6-SB) for a unit whose type has tanks, the Shadebringer, `tanks` (`Tanks`, `patches.rs`: what each tank has
+  for a unit whose type has tanks, the Shadebringer, `tanks` (`Tanks`, `patches.rs`: what each tank has
   used, its toggle and its trail's newest patch, hashed under tag 24 and saved only while set; see *The Vault and the
   Sludge* below); for a unit whose type has thrusts (`UnitDef::thrust`), the Prism, `thrust` (`Thrust`, `thrust.rs`:
-  the charges it has spent and its burst under way, hashed under tag 17 and saved only while set); (slice M6-GS1) for a Supply Chopper, `chopper` (`ChopperState`, `supply_run.rs`: its cargo, one kind
+  the charges it has spent and its burst under way, hashed under tag 17 and saved only while set); for a Supply Chopper, `chopper` (`ChopperState`, `supply_run.rs`: its cargo, one kind
   at a time, the Supply Tower it is attached to, hashed under tag 27), and for a Supply Tower `schedule` (the station whose deliveries it runs, tag 28), each saved only while set; see
   *Production > The Supply Tower* below; for any unit that lands, `landing` (`landing::Landing` on a `landing::Spot`,
   `landing.rs`: on a structure's spot or on open ground, from its landing's first frame to its take-off), hashed with
@@ -62,7 +62,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   back): their names and lists stay `&'static str` and `&'static [T]`, which the deserializer leaks once
   (`defs/leak.rs`), so the defs stay `Copy` (the Director accepted this for the playtest loader). A unit type also
   has `ObjectDef::unit: Some(UnitDef)` (`defs/units.rs`, `systems/units.md`): its `UnitBase`, whose `static UnitBaseDef`
-  holds the base's domain, movement model and flags (turret, crushable, (M5-V4) crushes, …), the attributes of that
+  holds the base's domain, movement model and flags (turret, crushable, crushes, …), the attributes of that
   movement model (`MovementAttrs`, `defs/units/movement_attrs.rs` since slice M5-V3), and its turret, attack and
   costs (its attack's types in `defs/units/attack.rs`, a worker's and a repairer's in `defs/units/worker.rs`, split
   off in slice M6-GK). Its box is its silhouette (`ObjectDef::half_extents`). Armour (`ObjectDef::armor`, an `Armor`
@@ -130,9 +130,9 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   the Drone, the Beacon, the Egress Node, the Robo Portal, the Bio Portal and the Sabre and Rifle Legionnaires, after
   the M2 kinds. Three def fields came before their slices: `ObjectDef::max_shields` (MaxShields, set for exactly
   the Colonists' kinds; their Shields came with M3-B, see *Combat > Shields*), `UnitDef::beacon_capacity_cost`
-  (M3-C) and `StructureDef::warp_in`, the Beacon's Constructs List (M3-E). `warp_in` is not `constructs`, so the
+  and `StructureDef::warp_in`, the Beacon's Constructs List. `warp_in` is not `constructs`, so the
   Beacon is no GDO-style constructor (plan decision T14). Their structures have no Power and no build area. The
-  portals produce (slice M3-D) through an energy doorway, out through their A sides, all four of the Robo Portal's
+  portals produce through an energy doorway, out through their A sides, all four of the Robo Portal's
   (slice M3-D2, design change 0145, see *Production*). The Drone, a
   HoverVehicle, moves by DragMovement (slice M3-G, see *Movement and collision > Movement models*): its equilibrium
   is `(ForwardAcceleration + OmniDirectionalAcceleration) / DragRatio` = 8 su per tick (`MovementAttrs::max_speed`).
@@ -140,7 +140,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   infantry's `(GroundRugged, 1)` grid.
 - **The Syndicate** (`defs/syndicate/`; `factions/syndicate/`, slice M4-A): the Guard (M3), then the Agent, the
   Tunnel and the Hideout, after the Colonists' kinds, the Optics Lab and the Chemical Plant (slice M4-K, *Tech
-  prerequisites* below), and the Grenadier (slice M4-U), which throws grenades (*Projectiles*), trained at the Hideout
+  prerequisites* below), and the Grenadier, which throws grenades (*Projectiles*), trained at the Hideout
   behind a Chemical Plant. The Agent has its pistol; units enter and leave the Tunnel
   Network at a Tunnel's Side A and the Hideout produces into it (slice M4-C, *Units off the map* below); the rest is
   inert so far but for blocking, sight and being targets. **The Tunnel is one kind with a tier** (plan decision
@@ -153,14 +153,14 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   expansion**, as are the Optics Lab and the Chemical Plant (`StructureDef::underground`, plan decision T32): it needs
   no flat ground (`ObjectDef::needs_flat_ground`, design change 0005), stands for the ElevationModifier at the level
   under its centre, blocks no movement (*Navigation*) and is hidden from the other players (*Vision > Hidden
-  objects*). Surface and underground footprints never share a tile (design change 0240): `may_overlap` keeps them
+  objects*). Surface and underground footprints never share a tile: `may_overlap` keeps them
   apart as any two footprints, and so do the placement methods of slices M4-E and M4-F (*Placement*).
 - **The Cults** (`defs/cults/`; `factions/cults/`, slice M5-A, plan decision T55): the Recruit, the Militant and the
   Gunner, the Recruitment Hall, the Storage and the Armory, after the Syndicate's kinds, with their numbers and their
   client kinds, and none of the faction's systems: **each system's slice adds its own field** to their defs (the
   Recruit's `worker`, the Storage's `drop_off`, every structure's `site`, the Hall's and the Armory's `production`,
   the Armory's holding; plan §3.2, "one field per slice"), and `attack` and `popup` stay `None` on every Cults
-  structure. The Armory's `requires: [Storage]` is data until Recruits build (slice M5-E). **A Cults unit's Unit
+  structure. The Armory's `requires: [Storage]` is data until Recruits build. **A Cults unit's Unit
   Control cost** is the Recruits it takes (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`),
   kept in the GDO's `UnitDef::unit_control_cost`, 1 for each infantry unit (`defs/cults/tests.rs` checks every Cults
   unit's), and counted in the Cults' own Unit Control alone (`ArmyResource::CultsUnitControl`, slice M5-C; *Economy*).
@@ -204,6 +204,6 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   M6-S6a), and the first TailDisjointed attack (slice M5-O3, *Combat > TailDisjointed
   attacks*), which can miss; the Armory trains it for a player who owns a Gunworks (slice M5-G2, `Recipe::requires`,
   *Tech prerequisites*). The Storage was 1/4 on its 2x2 from slice M5-G2 (Q0094 a), and is 1/6 on its 3x2 since
-  design change 0380 (slice M5-S2a), so the building armour test has no exception left. The Cults start a game since
+  design change 0380, so the building armour test has no exception left. The Cults start a game since
   slice M5-B (plan decision T63; `tests/cults_start.rs`, *Sim scenarios and tests*): no faction is "not implemented"
   any more.

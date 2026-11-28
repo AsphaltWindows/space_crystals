@@ -1,4 +1,4 @@
-//! Construction (slice M2-D1): the GDO constructors, the Deployment Center and the Extraction Facility, build one
+//! Construction: the GDO constructors, the Deployment Center and the Extraction Facility, build one
 //! building at a time and hold it ready until the player places it — `factions/gdo/structures/deployment_center.md`,
 //! `factions/gdo/economy.md > ExtractionFacility`.
 //!
@@ -22,7 +22,7 @@
 //!   bank is short ("Only available if player has sufficient Space Crystals"). Cancelling refunds through
 //!   [`Refund`]: in full while constructing, 75% rounded down once ready
 //!   (`factions/gdo/structures/deployment_center.md > Cancellation`, `factions/gdo/economy.md > ExtractionFacility >
-//!   Cancellation`). A constructor that leaves the game refunds the same way, as if cancelled (design change 0084),
+//!   Cancellation`). A constructor that leaves the game refunds the same way, as if cancelled,
 //!   through the removal path (`Sim::remove_objects`). Each refund says what went back
 //!   (`SimEvent::ConstructionCancelled`).
 //! - **Progress** ([`step`], in the economy phase; plan decisions T5 and T6): a construction advances each tick by
@@ -44,7 +44,7 @@
 //! - **Not built** (`artifacts/director/m2-plan.md` 1.2): tech prerequisites, as none of the buildings with a cost and
 //!   a time has one; ConstructionHP, as GDO buildings are placed whole.
 //!
-//! The on-site construction of worker-built structures, which has ConstructionHP, is [`site`] (slice M4-E).
+//! The on-site construction of worker-built structures, which has ConstructionHP, is [`site`].
 
 pub mod site;
 

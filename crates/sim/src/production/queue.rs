@@ -1,6 +1,6 @@
 //! The entries of a producer's queue (`crate::production`): a unit to train, every producer's, a pool building's
 //! Release (slice M5-F2, design change 0337: "Release is a new queue order type"), an Altar's augmentation order
-//! (slice M5-N1b, plan decision T70: one queue engine), or a Temple's research (slice M5-N3).
+//! (slice M5-N1b, plan decision T70: one queue engine), or a Temple's research.
 
 use serde::{Deserialize, Serialize};
 
@@ -27,12 +27,12 @@ pub enum QueueEntry {
     /// 2026-11-26): a **no-op order**: **free**, very fast (**4 frames**, placeholder), queued like any order; when it
     /// completes the reserved unit walks out of the exit **unchanged** and goes to the RallyPoint".
     Release,
-    /// (M5-N1b) `factions/cults/augmentation.md > Altar > Augmentation Orders`: "Queuing an order immediately deducts
+    /// `factions/cults/augmentation.md > Altar > Augmentation Orders`: "Queuing an order immediately deducts
     /// its Space Crystals cost and reserves one unit of the selected type and AugmentationState from StoredUnits [...].
     /// When an order finishes, the unit's AugmentationState is updated [...], and the unit **automatically exits** from
     /// the exit side and moves to the RallyPoint": `order`, for the one unit the entry reserved.
     Augment { order: AugmentOrder },
-    /// (M5-N3) `core/tech_and_research.md > Research > Shared Rules`: "each technology has a resource cost and a
+    /// `core/tech_and_research.md > Research > Shared Rules`: "each technology has a resource cost and a
     /// research time. The cost is deducted when the technology is queued"; "a research structure researches one
     /// technology at a time. Additional technologies can be queued behind it and are processed in queue order": `tech`,
     /// which reserves no unit (its staff are "not consumed").
@@ -49,7 +49,7 @@ impl QueueEntry {
         }
     }
 
-    /// (M5-N3) The technology it researches; `None` for every other entry.
+    /// The technology it researches; `None` for every other entry.
     pub fn tech(self) -> Option<Tech> {
         match self {
             QueueEntry::Research { tech } => Some(tech),
@@ -80,7 +80,7 @@ impl QueueEntry {
         }
     }
 
-    /// (M6-GD) Its Supplies cost at a `def` producer, paid with its Space Crystals when it is queued and refunded with
+    /// Its Supplies cost at a `def` producer, paid with its Space Crystals when it is queued and refunded with
     /// them (`Recipe::supplies`; `factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`: "**R: Build
     /// Drone Operator** [...] deducts 100 Space Crystals and 1 Supply"): a unit's recipe's. Nothing else costs any.
     pub fn supplies(self, def: &ProductionDef) -> u32 {
@@ -93,7 +93,7 @@ impl QueueEntry {
     /// How many units it reserves at a building that trains the units inside it (`Production::reserved`, slice M5-F2):
     /// a unit's Unit Control cost, at least one (`factions/cults/structures/README.md > Cults Vehicles`: "a trained
     /// unit's Unit Control cost equals the number of Recruits consumed"; plan decision T70; a Seeker 2), and one for a
-    /// Release or an augmentation order ("reserves one unit"). (M5-N3) None for a research: its staff are "not
+    /// Release or an augmentation order ("reserves one unit"). None for a research: its staff are "not
     /// consumed" (`core/tech_and_research.md > Research > Faction Exceptions > Cults — research is staffed by
     /// Recruits`).
     pub fn units_reserved(self) -> usize {
@@ -117,7 +117,7 @@ impl StateHash for QueueEntry {
                 (u32::MAX - 1).hash(h);
                 order.hash(h);
             }
-            // (M5-N3) None of these, then the technology.
+            // None of these, then the technology.
             QueueEntry::Research { tech } => {
                 (u32::MAX - 2).hash(h);
                 tech.hash(h);
@@ -131,7 +131,7 @@ mod tests {
     use super::*;
 
     /// A unit is saved and hashed as its kind alone, as before Releases existed; a Release, an augmentation order
-    /// (slice M5-N1b) and a research (slice M5-N3) apart from every kind and from each other.
+    /// and a research apart from every kind and from each other.
     #[test]
     fn a_unit_entry_is_its_kind_in_files_and_the_hash() {
         let augment = QueueEntry::Augment {

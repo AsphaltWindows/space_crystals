@@ -1,4 +1,4 @@
-//! (Slice M5-S7, design change 0413) The game window (`core/camera.md > Window Mode`) and the cursor in it
+//! The game window (`core/camera.md > Window Mode`) and the cursor in it
 //! (`core/camera.md > Panning > Arrow keys and screen edge`), on a window of the test's own: a headless app has none,
 //! and `bevy_winit`, which would apply the window's mode and the cursor's grab, isn't there either, so the tests read
 //! what the client asks of them. The startup mode is the command line's (`cli::tests`), the 8 px edge margin

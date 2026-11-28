@@ -40,7 +40,7 @@ fn overlaps_a_unit(t: &TestSim, unit: ObjectId) -> bool {
 
 /// Design change 0250 ("Each unit appears at the exit path's spot just outside Side A") for a vehicle, in the four
 /// rotations of the Tunnel (plan decision T100: "out of a Tier 2+ Tunnel's Side A exit path"): a Bike ejected comes out
-/// facing out of Side A, its 56 × 32 Silhouette turned with it (slice M5-V1), so 56 su deep out of the side and 32 su
+/// facing out of Side A, its 56 × 32 Silhouette turned with it, so 56 su deep out of the side and 32 su
 /// along it, its box against the wall, a sixty-fourth of a su clear of the footprint, on the exit path's spot. It then
 /// drives 1 grid unit straight out (`factions/syndicate/tunnel_menus.md > EjectMenu`: "with no rally point, a unit
 /// walks about 1 grid unit straight out of Side A and idles"), never turning.

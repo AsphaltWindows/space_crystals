@@ -9,7 +9,7 @@ use crate::sides::SideLetter;
 
 /// `factions/cults/structures/airstrip.md`: the "Tier 3 major building of the Tech/Weaponry branch. A makeshift runway
 /// where Recruits are turned into aircraft". Its numbers, its site and its pool (slice M5-G2, plan decision T69), and
-/// (M5-N7) its production: the Sparrow, trained of a pooled Recruit as at the Armory, which "**takes off from the
+/// its production: the Sparrow, trained of a pooled Recruit as at the Armory, which "**takes off from the
 /// Airstrip**" along its runway (plan decision T71's `ExitRule::Runway`). Its numbers are the design's "Placeholder
 /// stats". The Pilgrim, an Advanced aircraft (`> Production`: "require the player to own a Scrap Hangar"), is the
 /// second recipe; the airship/zeppelin is TBD, and so not here.
@@ -125,7 +125,7 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 2 tall and 4 wide (a runway), ABAC, MaxHP 400, PointArmor 1, FullArmor 8 (the building armour rule's n = 1),
-    /// SightRange 4, not Groupable (design change 0348), behind a Chop Shop. Its pool: Recruits walk in at side B, 10
+    /// SightRange 4, not Groupable, behind a Chop Shop. Its pool: Recruits walk in at side B, 10
     /// of
     /// them, reserved ones counted, and come out of side C (placeholder). It trains the Sparrow of one Recruit for 75
     /// Space Crystals in 320 frames, which takes off along its runway from B toward C. Recruits build it from outside

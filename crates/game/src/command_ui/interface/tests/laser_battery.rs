@@ -1,4 +1,4 @@
-//! (M6-SL) The Laser Battery's two panels as plain data (`factions/syndicate/units/laser_battery.md > Amplify
+//! The Laser Battery's two panels as plain data (`factions/syndicate/units/laser_battery.md > Amplify
 //! (ability)`: "**Amplify** (hotkey **F**)"; its modes work like the Artillery Rig's, whose panel is
 //! "BasicCombatUnitInterfaceState plus **R: Deploy** (mobile) / **R: Undeploy** (deployed)",
 //! `factions/gdo/units/artillery_rig.md > Placeholder stats`).
@@ -13,7 +13,7 @@ const DEPLOYED: ObjectKind = ObjectKind::LaserBatteryDeployed;
 /// The mobile Battery's panel is the BasicCombatUnit's (Move, Reverse, Hold, Attack, Patrol, Stop) with R Deploy and F
 /// Amplify; the deployed one's has R Undeploy and F Amplify, its Move, Reverse and Patrol greyed by the gate. Amplify
 /// is an ability at once, which Shift doesn't queue, to every Battery of the ActiveGroup (it is Groupable), and its
-/// slot F leaves the Relay's key free (slice M6-SR).
+/// slot F leaves the Relay's key free.
 #[test]
 fn both_batteries_have_r_for_the_switch_and_f_for_amplify() {
     use ButtonLook::Common;

@@ -63,12 +63,12 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// Player 1's four Recruits (ids 2–5) go into its Chop Shop (id 1) in tick 1; at [`TRAIN`] it sets its rally point west
 /// of it and queues two Seekers (`factions/cults/structures/chop_shop.md > Placeholder stats`: "**Seeker**: 2 Recruits,
 /// 75 Space Crystals, 320 frames"), all its 150 Space Crystals, each of the two Recruits inside the longest of those
-/// left (design change 0332). Each comes out at its tick of [`OUT`], the first of its two Recruits, half inside the
+/// left. Each comes out at its tick of [`OUT`], the first of its two Recruits, half inside the
 /// middle of side C and facing out of it, and drives to the rally point. At [`ATTACK`] the two AttackMove onto player
 /// 2's Militants (ids 6, 7) and the Guards (ids 8, 9) behind them: they kill the two Militants, a Guard kills one of
-/// them, and the other kills both Guards (as the game played when it was made). (M5-S8) Until [`TRAIN`] the Chop Shop
-/// has the rally point it starts with, 3 grid units out of side C (design change 0446), which the game's own replaces:
-/// re-blessed for it, the checkpoints of ticks 0 and 32 alone moved. (M6-GF) The second Seeker, the rally point taken
+/// them, and the other kills both Guards (as the game played when it was made). Until [`TRAIN`] the Chop Shop
+/// has the rally point it starts with, 3 grid units out of side C, which the game's own replaces:
+/// re-blessed for it, the checkpoints of ticks 0 and 32 alone moved. The second Seeker, the rally point taken
 /// by the first, parks at the free spot nearest it rather than stopping behind it (design change 0451,
 /// `sim/producers/park.rs`): re-blessed for it, the checkpoints from tick 704 on moved, the game the same with the
 /// parking switched off (`Production::parking_radius_gu` 0), and the fight ending as before.

@@ -20,7 +20,7 @@
 //!   `tuning::combat::Combat::facing_tolerance`, as a base's aim), and is cancelled once the target leaves the arc or
 //!   the range (plan decision T80). An Attack Ground's location is aimed at the same way, its turret's arc included
 //!   (`systems/controls/command_behaviors.md > AttackingLocation`: "Range/arc check is against the target location").
-//! - **(M5-N10) A hull that aims too** ([`aims_by_hull`]): a unit whose base turns in place (a TrackedVehicle: the Hand
+//! - **A hull that aims too** ([`aims_by_hull`]): a unit whose base turns in place (a TrackedVehicle: the Hand
 //!   of Heaven, whose launcher turns 20° in all) stops where its target is in range, outside the arc as well
 //!   (`orders::engage`, `orders::attack_ground`), and asks phase 5d to turn its hull toward it (`Unit::aim_hull`,
 //!   `Mover::turn_to`), which spins it in place at the SpinRate of a TrackedVehicle at rest, as far as its Silhouette
@@ -90,7 +90,7 @@ pub(crate) fn attrs_of(kind: ObjectKind) -> Option<TurretAttrs> {
     kind.def().unit.as_ref()?.turret
 }
 
-/// (M5-N10) Whether a unit of `unit`'s type aims with its hull as well as its turret (module docs): it has a turret,
+/// Whether a unit of `unit`'s type aims with its hull as well as its turret (module docs): it has a turret,
 /// and its base turns in place (`UnitBaseDef::can_turn_in_place`; `factions/cults/units/hand_of_heaven.md`:
 /// "TrackedVehicle (turns in place)"). The Hand of Heaven's, today: the other turret units, the Seeker (a
 /// WheeledVehicle, whose turret turns all the way round anyway) and the Sparrow (a Glider), don't turn in place.
@@ -193,13 +193,13 @@ pub(super) fn step(state: &mut AttackState, attrs: &TurretAttrs, facing: f32, sh
 }
 
 impl AttackState {
-    /// (M5-U1) Its turret's LockedTarget (`systems/controls/commands.md > TurretCommandState`), if it has one (module
+    /// Its turret's LockedTarget (`systems/controls/commands.md > TurretCommandState`), if it has one (module
     /// docs).
     pub fn locked(&self) -> Option<ObjectId> {
         self.turret.and_then(|turret| turret.locked)
     }
 
-    /// (M5-U1) The turret of a unit with TurretAttributes locks `target`, or nothing (module docs; the callers ask the
+    /// The turret of a unit with TurretAttributes locks `target`, or nothing (module docs; the callers ask the
     /// unit's type). An aim at another target is interrupted (`systems/combat.md > Aiming`), as a new target interrupts
     /// a base's aim (`AttackState::engage`); a shot under way runs on, and a reload keeps counting.
     pub(crate) fn lock(&mut self, target: Option<ObjectId>) {

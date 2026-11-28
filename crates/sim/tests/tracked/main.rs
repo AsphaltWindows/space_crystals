@@ -15,8 +15,8 @@
 //! - `corners`: a right-angled bend of a corridor two tiles wide, taken without touching the walls; a gentle curve
 //!   within a tenth of MaxSpeed; Rugged terrain is no ground for it;
 //! - `contact`: the contact step of a Hand of Heaven turned 30°, straight sideways by its own width;
-//! - `standing`: an idle Hand of Heaven stands, and own infantry goes round it (design change 0440);
-//! - `group_reverse`: a Reverse given to three is placed by the magic box (design change 0439).
+//! - `standing`: an idle Hand of Heaven stands, and own infantry goes round it;
+//! - `group_reverse`: a Reverse given to three is placed by the magic box.
 
 mod contact;
 mod corners;

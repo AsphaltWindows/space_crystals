@@ -1,4 +1,4 @@
-//! (M5-N4b) The Shroud order's behaviour (`OrderKind::Shroud`, plan decision T76), `factions/cults/units/disciple.md >
+//! The Shroud order's behaviour (`OrderKind::Shroud`, plan decision T76), `factions/cults/units/disciple.md >
 //! Spells > Shroud`: "while the Disciple channels it, its energy **drains gradually**"; "The Disciple **can't move while
 //! channeling**"; "**What ends the channel** (user, 2026-11-26, corrected): only the Disciple's **death**, a **cancel**
 //! command (Stop or any other order), or running **out of energy**. Taking damage does **not** end it." The cloud of a
@@ -21,7 +21,7 @@
 //! - **A new Shroud order** while the unit channels is "any other order" to the channel under way: that one ends and
 //!   the new one starts its own, with its own start check (`crate::shroud`: a member is a channel, the unit and its
 //!   order's start).
-//! - (M6-CM) **An illusion's** Shroud order mirrors its parent's channel (`crate::mirage`, `super::run::update`, which
+//! - **An illusion's** Shroud order mirrors its parent's channel (`crate::mirage`, `super::run::update`, which
 //!   gives it): it stands, as a channel does, drains nothing, the illusion having no energy, and casts no cloud
 //!   (`crate::shroud::member`); "all of them stop when the parent's channel ends": it completes in the first tick its
 //!   parent channels no more, and before that, as a channel does, by Stop or another order ("Each illusion's animation
@@ -33,7 +33,7 @@ use crate::energy;
 
 /// One tick of a Shroud order (module docs), `first` in the tick it started: whether it is complete. A unit whose type
 /// casts no Shroud or has no energy pool (only a save edited by hand gives it the order) completes it at once.
-/// (M6-CM) An illusion's completes once its parent's channel has ended ([`Unit::mirrors`]).
+/// An illusion's completes once its parent's channel has ended ([`Unit::mirrors`]).
 pub(super) fn run(unit: &mut Unit, first: bool) -> bool {
     if let Some(parent_channels) = unit.mirrors {
         return !parent_channels;

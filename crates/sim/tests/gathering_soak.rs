@@ -99,7 +99,7 @@ impl Field {
         }
     }
 
-    /// The reference field with its 8 patches (design change 0107), the Drones ordered as [`Field::order`] says.
+    /// The reference field with its 8 patches, the Drones ordered as [`Field::order`] says.
     fn reference(drones: u32, spread: bool) -> Self {
         let mut field = Self::new(8, drones);
         field.order(spread);

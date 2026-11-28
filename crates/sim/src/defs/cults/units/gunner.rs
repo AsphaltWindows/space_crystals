@@ -9,7 +9,7 @@ use crate::player::Faction;
 
 /// `factions/cults/units/gunner.md`: "the Cults' heavier-hitting combat infantry, trained from a Recruit at the
 /// Armory", which "Shares the Militant's physical profile but trades air targeting and attack speed for a longer-range,
-/// harder-hitting ground attack that **can miss**" (design change 0304). The first kind with a MinRange: a target
+/// harder-hitting ground attack that **can miss**". The first kind with a MinRange: a target
 /// nearer than 2 grid units is too close to fire at (`systems/controls/command_behaviors.md > AttackingObject > Target
 /// inside MinRange`, slice M3-L2's code, `crate::orders`). The Armory trains it of a Recruit (slice M5-F2's pool
 /// training) for a player who owns a Gunworks (slice M5-G2: the Armory's recipe requires one).
@@ -72,7 +72,7 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
         // equals the number of Recruits consumed to produce it": one, the Recruit an Armory trains it from
         // (`factions/cults/structures/armory.md > Training`; plan decision T55).
         unit_control_cost: Some(1),
-        // (M5-N1a) `factions/cults/augmentation.md > Increments`: "Armed infantry (Militant, Gunner)".
+        // `factions/cults/augmentation.md > Increments`: "Armed infantry (Militant, Gunner)".
         augmentable: Some(Augmentable { unarmed: false }),
         ..UnitDef::NONE
     }),
@@ -87,7 +87,7 @@ mod tests {
     use crate::defs::cults::tests::{assert_infantry, timings};
 
     /// The Militant's body (LightInfantry, 24×24, MaxHP 40, no armour, SightRange 5, MaxSpeed 4) with its gun:
-    /// TailDisjointed (design change 0304), so it can target the ground, ground only, single target, 16 damage from 2
+    /// TailDisjointed, so it can target the ground, ground only, single target, 16 damage from 2
     /// to 5 grid units, no projectile, one shot every 22 frames (Aim 4, Fire 4, Cooldown 6, Reload 8: design change
     /// 0333, the rate of fire unchanged); Unit Control 1.
     #[test]

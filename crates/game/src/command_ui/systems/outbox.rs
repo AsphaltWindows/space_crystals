@@ -36,7 +36,7 @@ impl OrderOutbox<'_> {
 
     /// The same, saying why nothing was sent: the gate's refusal (`Reject::NoUnits` when none of `units` is the
     /// player's, `Reject::OffMap` for a point that isn't finite). An Agent's Build placed on a site it can't pay
-    /// for says so (slice M4-J1, design change 0162).
+    /// for says so.
     pub(super) fn try_give(
         &mut self,
         player: PlayerId,
@@ -122,7 +122,7 @@ impl OrderOutbox<'_> {
     /// `player`'s producers among `objects` carry out `command` (`Command::Production`), one command for all of
     /// them, at once: production isn't queued. Nothing when none of them is the player's producer, or when the sim
     /// would reject it (`Sim::validate`, the predicates the panel greys its buttons out by: e.g. a full queue, too
-    /// few Space Crystals, nothing to cancel, a rally point off the map, which a non-finite point is too). (M5-S6) An
+    /// few Space Crystals, nothing to cancel, a rally point off the map, which a non-finite point is too). An
     /// unfinished building that will produce or release units is a producer too, for its rally point (design change
     /// 0396, `sc_sim::production::takes_rally`), whose production waits for its completion.
     pub(super) fn produce(&mut self, player: PlayerId, objects: Vec<ObjectId>, command: ProductionCommand) -> bool {
@@ -220,7 +220,7 @@ impl OrderOutbox<'_> {
     }
 
     /// `player`'s buildings among `objects` carry out `command` (`Command::Holding`), at once: a pool building's Eject
-    /// All (slice M5-F2), to the one Tabbed to. Nothing when none of them is the player's, or when the sim would reject
+    /// All, to the one Tabbed to. Nothing when none of them is the player's, or when the sim would reject
     /// it (`Sim::validate`, the predicate the panel greys the button out by: nothing in the pool).
     pub(super) fn hold(&mut self, player: PlayerId, objects: Vec<ObjectId>, command: HoldCommand) -> bool {
         let objects: Vec<ObjectId> = (objects.into_iter())
@@ -241,8 +241,8 @@ impl OrderOutbox<'_> {
         true
     }
 
-    /// (M5-N5) `player`'s Shrine among `casters` casts `ability` at `at` (`Command::Cast`), at once: the one Shrine of
-    /// the ActiveGroup (the Shrine is Ungroupable: "each press casts from one Shrine"); (M5-N11) or the one
+    /// `player`'s Shrine among `casters` casts `ability` at `at` (`Command::Cast`), at once: the one Shrine of
+    /// the ActiveGroup (the Shrine is Ungroupable: "each press casts from one Shrine"); or the one
     /// Prayer-mobile, Ungroupable too, round it or ahead of it, `at` where it stands. Nothing when none of them is the
     /// player's, for a point that isn't finite (`docs/architecture/commands-events-replays.md > Commands, events and replays`), or when the sim
     /// would reject it (`Sim::validate`: a point out of vision, too little energy).

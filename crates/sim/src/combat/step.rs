@@ -33,13 +33,13 @@ use crate::vision::{Hiding, Vision};
 /// footprint must re-sync the grids (`paths::sync`), as phase 5b does. `vision` is the last tick's: what each owner
 /// sees, all through the phase (the reveals don't change what it sees of tiles). `turns` holds the angle phase 5d of
 /// this tick turned each unit: the aim turns a unit only by what is left of its TurnRate (one budget per tick).
-/// (M5-N1a) Each attacks with its weapon as its Augmentations make it, at its owner's levels in `research`
-/// ([`super::weapon`]). (M5-N4b) While there is a cloud (`Sim::clouds`), the hits on objects under one from outside it go
+/// Each attacks with its weapon as its Augmentations make it, at its owner's levels in `research`
+/// ([`super::weapon`]). While there is a cloud (`Sim::clouds`), the hits on objects under one from outside it go
 /// into its buffer before the list is applied (`damage::absorb`), each still revealing its attacker as a hit does, and
-/// the buffers due follow the tick's hits on the list (`damage::release`), revealing no one. (M5-K) A unit whose type
+/// the buffers due follow the tick's hits on the list (`damage::release`), revealing no one. A unit whose type
 /// has a Target Lock runs its sequence through the lock's tick (`target_lock::step`), with its locked missiles too.
-/// (M6-GD) A unit its attack spent (`phases::Volley::spent`, the operator's drone) is among the objects destroyed.
-/// (M6-GH1) An aircraft spends a round of its ammo with each shot (`crate::aircraft`), and attacks nothing with none
+/// A unit its attack spent (`phases::Volley::spent`, the operator's drone) is among the objects destroyed.
+/// An aircraft spends a round of its ammo with each shot (`crate::aircraft`), and attacks nothing with none
 /// left, its sequence under way running on to its end; those whose last round went in the tick join `emptied`, in the
 /// order they fired, for their return (`Sim::send_home`).
 #[expect(
@@ -63,7 +63,7 @@ pub(crate) fn step(
     events: &mut Vec<SimEvent>,
 ) -> Vec<ObjectId> {
     // A structure that attacks is always busy: it looks for its targets in this phase. So is a turret with a target
-    // locked, which it turns toward, and (M5-K) a unit with a Target Lock under way.
+    // locked, which it turns toward, and a unit with a Target Lock under way.
     let busy = |o: &Object| {
         o.attack.as_ref().is_some_and(|a| {
             a.target.is_some()
@@ -74,9 +74,9 @@ pub(crate) fn step(
                 || o.placement.is_some()
         })
     };
-    // (M5-N2) So is a unit inside a building whose occupants fire (`occupants`).
+    // So is a unit inside a building whose occupants fire (`occupants`).
     let inside = occupants::firing(objects, held, first_new);
-    // (M5-N4b) And a cloud's release due (`crate::shroud`).
+    // And a cloud's release due (`crate::shroud`).
     let releases = !clouds.is_empty() && clouds.due(tick);
     if projectiles.is_empty()
         && inside.is_empty()
@@ -87,10 +87,10 @@ pub(crate) fn step(
         return Vec::new();
     }
     let targets = targeting::Targets::snapshot(map, objects).with_occupants(&Threats::of(objects, held));
-    // (M5-N4b) Where each attack leaves from, kept only while there is a cloud to absorb its hits.
+    // Where each attack leaves from, kept only while there is a cloud to absorb its hits.
     let shrouded = !clouds.list().is_empty();
     let mut volley = phases::Volley::new(tick, shrouded);
-    // (M6-GR) The owners' Power, which slows a consumer structure's weapon (`power`), only while one attacks.
+    // The owners' Power, which slows a consumer structure's weapon (`power`), only while one attacks.
     let powered = power::summaries(objects, first_new);
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         // `factions/colonists/units/weapon_conversion.md`: a unit converting its weapon attacks nothing; what it
@@ -98,12 +98,12 @@ pub(crate) fn step(
         if conversion::is_converting(o) {
             continue;
         }
-        // (M6-GH1) Not an aircraft out of ammo (`aircraft::armed`), as behind a raised Riot Shield, nor (M6-GH2) one on
+        // Not an aircraft out of ammo (`aircraft::armed`), as behind a raised Riot Shield, nor one on
         // an Airfield's slot, which holds fire there (`aircraft::may_fire`).
         let may_attack = riot_shield::allows_attack(o) && aircraft::may_fire(o) && !crate::relay::locked_in(o);
         // The weapon in hand: the form's, which a Legionnaire whose conversion waits still fights with (design change
         // 0198); its shape and its turn rate are its type's, the same in either form. A structure's is its type's.
-        // (M5-N1a) With its Augmentations' effects.
+        // With its Augmentations' effects.
         let mut augmented = None;
         let Some(attrs) = weapon_ref(o, research, &mut augmented) else {
             continue;
@@ -117,7 +117,7 @@ pub(crate) fn step(
         if structure && !o.is_operational() {
             continue;
         }
-        // (M4-S2) A pop-up turret fires only while raised (`popup::may_fire`: "It can't fire while rising or
+        // A pop-up turret fires only while raised (`popup::may_fire`: "It can't fire while rising or
         // retracting"; lowered, it is underground).
         let may_fire = popup::may_fire(o);
         let sight = o.owner.and_then(|owner| vision.player(owner));
@@ -130,7 +130,7 @@ pub(crate) fn step(
             shooter = shooter.relayed(feed);
         }
         let relay_picks = feed.is_some() && crate::relay::picks_own(o);
-        // (M5-K) A unit whose type has a Target Lock, with its locked missiles (`target_lock`).
+        // A unit whose type has a Target Lock, with its locked missiles (`target_lock`).
         let lock = (o.def().unit.as_ref()).and_then(|unit| unit.target_lock);
         let lock_attrs = lock.map(|def| target_lock::attrs(attrs, &def));
         let locked = (lock_attrs.as_ref()).map(|attrs| phases::Shooter::new(map, o, attrs, sight, turns.angle(o.id)));
@@ -189,10 +189,10 @@ pub(crate) fn step(
         &mut volley,
         events,
     );
-    // (M5-K) The homing projectiles in flight fly on, those launched in this tick from the next on.
+    // The homing projectiles in flight fly on, those launched in this tick from the next on.
     projectiles::steer(projectiles, tick, &targets);
     projectiles.append(&mut volley.launched);
-    // (M6-GH1) The rounds the aircraft fired in the tick (`phases::Volley::rounds`), each one spent.
+    // The rounds the aircraft fired in the tick (`phases::Volley::rounds`), each one spent.
     for id in std::mem::take(&mut volley.rounds) {
         if objects.get_mut(&id).is_some_and(aircraft::spend) {
             emptied.push(id);
@@ -210,7 +210,7 @@ pub(crate) fn step(
     projectiles::land(projectiles, tick, &targets, &mut hits, &mut origins, events);
     origins.append(std::mem::take(&mut volley.origins), hits.len());
     hits.append(&mut volley.hits);
-    // (M5-N4b) Shroud: the hits under a cloud from outside it into its buffer, then the buffers due, after the tick's
+    // Shroud: the hits under a cloud from outside it into its buffer, then the buffers due, after the tick's
     // own hits (`damage::absorb`, `damage::release`). Nothing of it runs without a cloud.
     let mut absorbed = Vec::new();
     let own = if clouds.is_empty() {
@@ -224,7 +224,7 @@ pub(crate) fn step(
     let mut dead = damage::apply(objects, &hits, events);
     // The idle units an enemy damaged answer it in their next turn (`super::answer`).
     super::answer::record(objects, held, &hits);
-    // (M6-GD) The units their attack spent (`phases::Volley::spent`): the drones that exploded leave with the tick's
+    // The units their attack spent (`phases::Volley::spent`): the drones that exploded leave with the tick's
     // dead, each with a `SimEvent::Died`, once their blasts have landed, unless a hit of the tick killed them already.
     for id in std::mem::take(&mut volley.spent) {
         let Some(o) = objects.get(&id).filter(|_| !dead.contains(&id)) else {
@@ -244,8 +244,8 @@ pub(crate) fn step(
     // attacker as a shot does, here, when its damage lands, not at the throw; only to the owners of the objects it
     // damaged (every hit takes something, its minimum at least, so a blast that hits nothing, a dodged grenade,
     // reveals nobody); and only if the attacker is still alive: one that died during the flight is out of the game
-    // (plan decision T45). One killed in this tick, by its own blast too, leaves with the tick's dead, unseen. (M5-N2) A
-    // unit firing from inside a building reveals the building (`occupants::building_of`). (M5-N4b) Design change 0386
+    // (plan decision T45). One killed in this tick, by its own blast too, leaves with the tick's dead, unseen. A
+    // unit firing from inside a building reveals the building (`occupants::building_of`). Design change 0386
     // (answering Q0143; `factions/cults/units/disciple.md > Spells > Shroud`, Reveals): "An absorbed hit, whether a
     // direct shot, a projectile or an area hit, counts as landing on the object it was aimed at. It reveals the attacker
     // to that object's owner for the usual 1.5 s. The cloud's later release reveals nobody": the hits a cloud absorbed

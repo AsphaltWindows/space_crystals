@@ -1,6 +1,6 @@
 //! Banks, power and Unit Control (slice M2-B; `factions/gdo/overview.md > GDOResources`): the banks start at the
-//! Starting Conditions (slice M2-F1) and `DebugCommand::SetResources` sets them; power and Unit Control follow the objects, counting a building from the
-//! tick it is placed until the tick it is destroyed (design change 0089); and a game with mining is deterministic:
+//! Starting Conditions and `DebugCommand::SetResources` sets them; power and Unit Control follow the objects, counting a building from the
+//! tick it is placed until the tick it is destroyed; and a game with mining is deterministic:
 //! hashed, serialized and replayed.
 
 use sc_sim::economy::RATIO_ONE;

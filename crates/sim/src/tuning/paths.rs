@@ -8,11 +8,11 @@ tunables! {
     Paths;
 
     /// `docs/movement.md > 5.5`: node expansions per tick within which the path server starts jobs. Placeholder (not in
-    /// the design): the navigation library's (slice M1-C), a bound on a tick's path work.
+    /// the design): the navigation library's, a bound on a tick's path work.
     path_budget: u32 = 32_000,
 
     /// `docs/movement.md > 5.5`: from this many requests of one order group on whose goals the group's anchor sees,
-    /// they share one Dijkstra field. Placeholder (not in the design): the navigation library's (slice M1-C).
+    /// they share one Dijkstra field. Placeholder (not in the design): the navigation library's.
     group_field_min: usize = 4,
 
     /// `docs/movement.md > 5.3`: cost of an orthogonal step. Placeholder (not in the design): with

@@ -26,7 +26,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
     // 0264; the stat block's since design change 0284): "Placeholder for every expansion: n = 6, i.e. PointArmor 6,
     // FullArmor 6 x size in grid squares (a 2x2 expansion: 6 / 24)".
     armor: Armor { point: 6.0, full: 24.0 },
-    // `core/map.md > Elevation` (design change 0005): "Syndicate underground expansions (inside a Tunnel Area) may be
+    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
     // placed on sloped tiles; the flatness rule doesn't apply to them".
     needs_flat_ground: false,
     structure: Some(StructureDef {
@@ -36,7 +36,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
         power: 0,
         // `> Produces`, into the Tunnel Network (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally
         // Point Behavior`), in the order of `> ObjectInterfaceState[Hideout]`'s Q, W and E: the Agent, the Guard
-        // behind its prerequisite, the Optics Lab (slice M4-K), and the Grenadier behind the Chemical Plant (slice
+        // behind its prerequisite, the Optics Lab, and the Grenadier behind the Chemical Plant (slice
         // M4-U).
         production: Some(ProductionDef {
             exits: ExitRule::Network,
@@ -85,7 +85,7 @@ pub(crate) const HIDEOUT_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,     // Tier Requirement - 1
     cost: 200,   // Cost - 200 Space Crystals
     frames: 400, // Build Time - 400 frames (25 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254): "the ConstructionHP
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
     // Rule applies to every expansion (starts at 10%, grows with progress)".
     start_hp: 0.1,
 };
@@ -126,10 +126,10 @@ mod tests {
             (structure.underground, structure.tunnel, structure.drop_off.is_some()),
             (true, None, false)
         );
-        // `> Produces`, into the Tunnel Network (slice M4-C): "Agent: 100 Space Crystals, 240 frames (15 seconds)";
+        // `> Produces`, into the Tunnel Network: "Agent: 100 Space Crystals, 240 frames (15 seconds)";
         // "Guard: 125 Space Crystals, 120 frames (7.5 seconds). Unit Prerequisite: player owns at least one Optics
-        // Lab" (slice M4-K); "Grenadier: 150 Space Crystals, 160 frames (10 seconds), placeholder. Unit Prerequisite:
-        // player owns at least one Chemical Plant" (slice M4-U), in the panel's order, Q, W and E. No TechPrerequisite
+        // Lab"; "Grenadier: 150 Space Crystals, 160 frames (10 seconds), placeholder. Unit Prerequisite:
+        // player owns at least one Chemical Plant", in the panel's order, Q, W and E. No TechPrerequisite
         // of its own.
         let production = structure.production.expect("the Hideout produces");
         assert_eq!(production.exits, ExitRule::Network);

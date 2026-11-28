@@ -15,12 +15,12 @@ impl Sim {
     /// Network, with no transit delay (design change 0246: "they can exit as soon as they are produced"; 0301,
     /// answering Q0087: "produced units rallied into the network have no delay either"), and:
     /// - "**No rally point, or rally point set on the parent Tunnel**: Unit stays in the Tunnel Network"; "**Rally
-    ///   point on any own Tunnel**: the unit stays inside the network" (design change 0252);
+    ///   point on any own Tunnel**: the unit stays inside the network";
     /// - "**Rally point set on the surface**: Unit auto-ejects from the parent Tunnel (Side A) and moves to the rally
     ///   point", which is "the unit's default right-click action at the rally target" (design change 0136,
     ///   [`Sim::rally_order_of`]); "**Rally point on an expansion**: treated as the surface location above it"
     ///   (0252: a Move to its centre, not an object target). It joins "the parent Tunnel's exit queue in order with
-    ///   manual ejects" (0253).
+    ///   manual ejects".
     ///
     /// A unit whose producer has no parent Tunnel (plan decision T32: derived, [`Sim::parent_tunnel`]), or whose
     /// parent's tier doesn't let it out, stays in the network. Nothing holds a release up: the network has no

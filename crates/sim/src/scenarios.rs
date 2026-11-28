@@ -179,7 +179,7 @@ pub fn dev_skirmish_map() -> MapDef {
         None,
         SpawnAt::Tile(TilePos::new(31, 23)),
     ));
-    // Starts in opposite corners (design change 0007). The first slot's GDO Starting Layout (`factions/gdo/
+    // Starts in opposite corners. The first slot's GDO Starting Layout (`factions/gdo/
     // economy.md > Starting Conditions`; the second slot's is its image): the Deployment Center on (5, 5) to (8, 8),
     // inside the field's arc, so that its sight of 6 grid units covers every patch of the field (design change 0095:
     // their centres lie 4.5 to 5.2 grid units from its centre, all at level 0) and its build area holds all eight
@@ -222,7 +222,7 @@ pub fn dev_skirmish_map() -> MapDef {
         drone(4.5, 10.0),
     ];
     // The first slot's Syndicate Starting Layout (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`;
-    // slice M4-B, the second slot's is its image). The Tunnel on (6, 6) to (9, 9), turned 180° so that its sides
+    // The second slot's is its image). The Tunnel on (6, 6) to (9, 9), turned 180° so that its sides
     // (design change 0248: "A: entrance/exit; B: crystal hatch; C: back wall (no function); D: Supplies hatch") face A
     // south, toward the open map, B west, C north and D east, toward the middle of the map and its station. The crystal
     // hatch, (6, 7) (`tunnel::hatch_square`, slice M4-D; design change 0295: "of the side's two middle squares, the one
@@ -232,7 +232,7 @@ pub fn dev_skirmish_map() -> MapDef {
     // each other's way). Its Tier 1 Tunnel Area, (4, 4) to (11, 11), is all on the map and flat Plane (design change
     // 0242: on the map and Drillable). The Hideout on (10, 10) to (11, 11), in that area, off the Tunnel and the
     // patches; the Agent 1.5 grid units south of Side A's middle, at (8, 11.5) grid units, clear of the doorway the
-    // Tunnel's units use (slice M4-C). No camera start: the camera starts on the Tunnel (`core/camera.md > Starting
+    // Tunnel's units use. No camera start: the camera starts on the Tunnel (`core/camera.md > Starting
     // Position`: "Syndicate: starting Tunnel").
     let turned = BuildingOrientation {
         rotation: Rotation::R180,

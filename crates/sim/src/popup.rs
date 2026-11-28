@@ -8,8 +8,8 @@
 //!   The state is hashed and saved only while set, so the games without a turret are as they were.
 //! - **Active only inside its Tunnel's area** ([`is_active`]): a turret in operation is active while it has a parent
 //!   Tunnel (`tunnel::area::parent`, the expansions' rule: an own Tunnel in operation whose current Tunnel Area fully
-//!   contains it). **A reading**: "in operation", as for reclaiming (design change 0258): an upgrading Tunnel's area is
-//!   its current tier's until the upgrade completes (design change 0249). An inactive turret is **lowered at once** and
+//!   contains it). **A reading**: "in operation", as for reclaiming: an upgrading Tunnel's area is
+//!   its current tier's until the upgrade completes. An inactive turret is **lowered at once** and
 //!   stays down whatever it sees ([`step`]), so it never fires: a neutral one (`> When its Tunnel is lost`: "keeps its
 //!   **high underground armor** (a raised turret retracts at once; it never fires again while neutral)",
 //!   `sim/tunnels.rs`), and one that a map or a debug spawn stands outside every own Tunnel Area. **A reading** of

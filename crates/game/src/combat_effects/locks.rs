@@ -1,4 +1,4 @@
-//! (M5-K) The feedback of the Target Locks under way (`factions/gdo/units/rocketman.md > Target Lock`): on the target
+//! The feedback of the Target Locks under way (`factions/gdo/units/rocketman.md > Target Lock`): on the target
 //! of each lock of one of the player's own units (`sc_sim::AttackState::target_lock`), while the player sees it, a
 //! reticle round its body. While locking ("the Rocketman aims at the target continuously for LockOnDuration"): an
 //! amber arc that fills clockwise from the top as LockOnDuration runs, four ticks that close in on the target with it,

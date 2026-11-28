@@ -1,6 +1,6 @@
 //! What an attack sequence does as its Firing ends (`super::end`; `systems/combat.md > Firing`): a single-target hit
 //! ([`fire`]), a TailDisjointed strike at the spot locked ([`strike`]) or a projectile's launch ([`launch`]), a
-//! DoublyDisjointed one's to the spot locked, (M5-K) a HeadDisjointed one's at its target.
+//! DoublyDisjointed one's to the spot locked, a HeadDisjointed one's at its target.
 
 use glam::Vec2;
 
@@ -16,7 +16,7 @@ use crate::units::gu;
 
 /// `systems/combat.md > Firing`: the attack's effect takes place, at the end of the phase (a placeholder reading:
 /// the design says only "during" it; TailDisjointed attacks apply theirs at its end). A FullyConnected attack can't
-/// miss (`systems/combat.md > FullyConnected`): it lands on the target wherever the target is now. (M5-K) A
+/// miss (`systems/combat.md > FullyConnected`): it lands on the target wherever the target is now. A
 /// HeadDisjointed attack launches its projectile instead ([`launch`]).
 pub(super) fn fire(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>, events: &mut Vec<SimEvent>) {
     hit(shooter, t, hits);
@@ -47,7 +47,7 @@ fn hit(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>) {
     ));
 }
 
-/// (M5-O3) `systems/combat.md > TailDisjointed`: "The animation and effect are applied to that location ... The effect
+/// `systems/combat.md > TailDisjointed`: "The animation and effect are applied to that location ... The effect
 /// applies to whatever units are at the target location at the end of the Firing phase": at the end of Firing, at
 /// `at`, the location locked at the end of Aiming, where the object aimed at (`target`, while it is in the game) stood
 /// then, or the location aimed at. Nothing asks whether the shooter's owner sees what is there.
@@ -57,7 +57,7 @@ fn hit(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>) {
 ///   instant gunshot").
 /// - **An area attack** (no kind has one yet: the GDO's Artillery Rig, `factions/gdo/units/artillery_rig.md >
 ///   AttackAttributes`, "the blast lands there at the end of Firing (no tracking projectile)") blasts the spot, as a
-///   projectile that lands does (`super::area`: everything in the circle, whoever owns it). (M6-GD) So does a
+///   projectile that lands does (`super::area`: everything in the circle, whoever owns it). So does a
 ///   FullyConnected one at the end of its Firing, round its attacker (`super::Shooter::bursts`: the operator's drone's
 ///   explosion).
 pub(super) fn strike(
@@ -69,7 +69,7 @@ pub(super) fn strike(
     events: &mut Vec<SimEvent>,
 ) {
     if let TargetType::AoE { radius, .. } = shooter.attrs.target_type {
-        // (M5-S8) In the domain of what it was fired at, for an attack whose blast takes it (`area::blast_domain`).
+        // In the domain of what it was fired at, for an attack whose blast takes it (`area::blast_domain`).
         let aimed = target.and_then(|id| targets.get(id)).map(|t| t.domain);
         let blast = Blast {
             attacker: shooter.id,
@@ -106,7 +106,7 @@ pub(super) fn strike(
     }
 }
 
-/// (M5-O3) What a single-target TailDisjointed shot at the spot `at` strikes ([`strike`]): an object that covers the
+/// What a single-target TailDisjointed shot at the spot `at` strikes ([`strike`]): an object that covers the
 /// point and that the attack can target at all (`systems/combat.md > ValidTarget` 3: its TargetDomain allows it; not
 /// the shooter itself), a structure too (a Gunner may be ordered to attack one), whoever owns it (design change 0304:
 /// "whatever unit stands at the spot then is hit instead (any owner)"), the shooter's owner's own included; of
@@ -120,11 +120,11 @@ pub(super) fn at_the_spot<'t>(
     targets.at_the_spot(at, target, |t| shooter.can_target(t))
 }
 
-/// (M4-O) `systems/combat.md > DoublyDisjointed`: "The Firing phase is short and spawns a projectile which travels to
+/// `systems/combat.md > DoublyDisjointed`: "The Firing phase is short and spawns a projectile which travels to
 /// the location the target was at at the end of the Aiming phase": at the end of Firing, from the shooter's centre
 /// (`Shooter::muzzle`) to `at`, the location locked (plan decision T48). `target`: the object it was aimed at, if
-/// any, as the phase's snapshot has it, whose domain (M5-S8) the Rocketman's missile keeps (`area::blast_domain`).
-/// (M5-K) A HeadDisjointed attack's (`systems/combat.md > HeadDisjointed`: "spawns a projectile which tracks the
+/// any, as the phase's snapshot has it, whose domain the Rocketman's missile keeps (`area::blast_domain`).
+/// A HeadDisjointed attack's (`systems/combat.md > HeadDisjointed`: "spawns a projectile which tracks the
 /// target") leaves for `at`, its target's centre, and homes in on `target` (`super::super::projectiles::Homing`).
 pub(super) fn launch(
     shooter: &Shooter,

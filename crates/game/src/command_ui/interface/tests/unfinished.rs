@@ -1,4 +1,4 @@
-//! (M5-S6) The panel of an unfinished building that will produce or release units (design change 0396): C, Set Rally
+//! The panel of an unfinished building that will produce or release units: C, Set Rally
 //! Point, next to its Cancel, on a site and while it transforms; none on a building that produces nothing.
 
 use super::*;

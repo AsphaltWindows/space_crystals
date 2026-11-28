@@ -83,8 +83,8 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 2×2, ABAC, MaxHP 300, PointArmor 1, FullArmor 4 (the building armour rule's n = 1), SightRange 4, not Groupable
-    /// (Q0118), behind a Temple. It holds 8 Recruits, in at B and out of C, produces nothing, has a pool of 200 energy
+    /// 2×2, ABAC, MaxHP 300, PointArmor 1, FullArmor 4 (the building armour rule's n = 1), SightRange 4, not Groupable,
+    /// behind a Temple. It holds 8 Recruits, in at B and out of C, produces nothing, has a pool of 200 energy
     /// from 0 that regenerates 0.25 a second for each Recruit inside, and casts Health and Energy regeneration.
     /// Recruits build it from outside for 200 Space Crystals in 480 frames with one of them, from 10% HP.
     #[test]

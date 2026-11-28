@@ -1,4 +1,4 @@
-//! (M5-X2) The numbers of a ruleset within what the game is made for ([`Ruleset::check`]), so that a data file's
+//! The numbers of a ruleset within what the game is made for ([`Ruleset::check`]), so that a data file's
 //! tuning (`DebugCommand::SetRules`, plan decision T66) can't stop the game: a number may change, but not to one that
 //! a count, a division or a timer of the sim isn't made for. The gate refuses the rules otherwise
 //! (`Reject::RulesInvalid`). Two rules, for rules of the built-in rules' structure (`Ruleset::structural_diff`, which
@@ -15,16 +15,16 @@
 //!   stays within [`WIDEST_RECRUITMENT_AREA`] tiles a side; an air unit's SeparationRadius is longer than its
 //!   Silhouette's longer side (`systems/units.md > Air Collision`: "Must be larger than the unit's Silhouette"); a
 //!   default rally point lies out of its building (`ProductionDef::default_rally`, which isn't structure, so the
-//!   signs don't take it); (M6-GD) a stock's purchase takes at most [`LONGEST_RECIPE`] ticks, as a recipe, and a unit
-//!   starts with at most its stock's max (`UnitDef::stock`); (M6-SD) so does an aircraft's rise and descent at an air
+//!   signs don't take it); a stock's purchase takes at most [`LONGEST_RECIPE`] ticks, as a recipe, and a unit
+//!   starts with at most its stock's max (`UnitDef::stock`); so does an aircraft's rise and descent at an air
 //!   door (`UnitDef::air_door_ticks`), counted in fixed point as well (`Mover::rise`, `orders::state::Enter::descent`);
-//!   (M6-SN) a Null Chamber turn (`ChamberDef::turn`, in seconds, counted in ticks in fixed point:
-//!   `network::Service::chamber`); (M6-GA) and a vehicle deploy (`UnitDef::vehicle_deploy`, `crate::vehicle_deploy`);
-//!   (M6-GH2) and an aircraft's landing and take-off at an Airfield (`AirfieldDef::landing_ticks`) and its rearm of a
+//!   a Null Chamber turn (`ChamberDef::turn`, in seconds, counted in ticks in fixed point:
+//!   `network::Service::chamber`); and a vehicle deploy (`UnitDef::vehicle_deploy`, `crate::vehicle_deploy`);
+//!   and an aircraft's landing and take-off at an Airfield (`AirfieldDef::landing_ticks`) and its rearm of a
 //!   round (`AmmoDef::rearm_ticks_per_ammo`), counted in fixed point as well (`crate::landing`). An Airfield has a
 //!   landing slot for each of its assignments, so its capacity is at most [`LANDING_SLOTS`], the slots of the
 //!   placeholder layout (`landing::slots`), which lie inside its footprint (`AirfieldDef::slot_offset_su`).
-//!   (M6-SB) A tank holds at most [`LARGEST_TANK`] units of charge, counted in fixed point (`crate::patches`), and a
+//!   A tank holds at most [`LARGEST_TANK`] units of charge, counted in fixed point (`crate::patches`), and a
 //!   patch's slow takes less than the whole of a unit's speed (`SlowDef::by`), so that a unit in sludge still moves
 //!   out of it. An aircraft's own landing and take-off on a spot take at most [`LONGEST_RECIPE`] ticks
 //!   (`LandingDef`), counted in fixed point as at an Airfield (`crate::landing`), and a Supply
@@ -41,7 +41,7 @@ use crate::units::{SU_PER_GU, seconds};
 /// (`defs/tests.rs`: "short enough for their progress in fixed point").
 const LONGEST_RECIPE: u32 = u32::MAX / RATIO_ONE;
 
-/// (M6-SB) The largest tank, units of charge (`TankDef::capacity`): its charge in fixed point, `capacity × RATIO_ONE`
+/// The largest tank, units of charge (`TankDef::capacity`): its charge in fixed point, `capacity × RATIO_ONE`
 /// (`crate::patches`), fits a `u32`.
 const LARGEST_TANK: f32 = (u32::MAX / RATIO_ONE) as f32;
 
@@ -59,7 +59,7 @@ pub struct Invalid {
 }
 
 impl Ruleset {
-    /// (M5-X2) The first number of these rules that the game isn't made for, if one is (module docs): one whose sign
+    /// The first number of these rules that the game isn't made for, if one is (module docs): one whose sign
     /// isn't the built-in rules', or one beyond a bound of the defs. `None` for the built-in rules. Rules of another
     /// structure than the built-in rules' are checked as far as the two have the same (`Ruleset::structural_diff`
     /// refuses them).
@@ -138,7 +138,7 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     {
         return invalid("separation_radius", "must be longer than the Silhouette");
     }
-    // (M6-GD) A stock's purchase counts its progress in fixed point as a recipe does (`crate::stock`), and a unit
+    // A stock's purchase counts its progress in fixed point as a recipe does (`crate::stock`), and a unit
     // starts with no more than its stock holds.
     if let Some(stock) = def.unit.as_ref().and_then(|unit| unit.stock) {
         if stock.frames > LONGEST_RECIPE {
@@ -148,7 +148,7 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
             return invalid("start", "must be at most the stock's max");
         }
     }
-    // (M6-SD) The rise out of an air door and the descent into one count their progress in fixed point too.
+    // The rise out of an air door and the descent into one count their progress in fixed point too.
     if def
         .unit
         .as_ref()
@@ -156,17 +156,17 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     {
         return invalid("air_door_ticks", "must be at most 65535 ticks");
     }
-    // (M6-SN) And so does a unit's turn in a Null Chamber, of its seconds in ticks.
+    // And so does a unit's turn in a Null Chamber, of its seconds in ticks.
     let chamber = def.structure.as_ref().and_then(|structure| structure.chamber);
     if chamber.is_some_and(|chamber| seconds(chamber.turn) > LONGEST_RECIPE) {
         return invalid("turn", "must be at most 65535 ticks (4095 s)");
     }
-    // (M6-GA) So does a vehicle deploy (`crate::vehicle_deploy`).
+    // So does a vehicle deploy (`crate::vehicle_deploy`).
     let deploy = def.unit.as_ref().and_then(|unit| unit.vehicle_deploy);
     if deploy.is_some_and(|deploy| deploy.frames > LONGEST_RECIPE) {
         return invalid("frames", "must be at most 65535 ticks");
     }
-    // (M6-GH2) So do an aircraft's rearm of a round and its landing and take-off at an Airfield (`crate::landing`); an
+    // So do an aircraft's rearm of a round and its landing and take-off at an Airfield (`crate::landing`); an
     // Airfield has a slot for each assignment, the placeholder layout's at most, inside its footprint.
     let ammo = def.unit.as_ref().and_then(|unit| unit.ammo);
     if ammo.is_some_and(|ammo| ammo.rearm_ticks_per_ammo > LONGEST_RECIPE) {
@@ -200,7 +200,7 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
             return invalid("spot_offset_su", "must keep the landing spot inside the footprint");
         }
     }
-    // (M6-SB) A tank's charge, in fixed point, and a slow that leaves a unit some speed (`crate::patches`).
+    // A tank's charge, in fixed point, and a slow that leaves a unit some speed (`crate::patches`).
     for tank in def.unit.as_ref().map_or(&[][..], |unit| unit.tanks) {
         if tank.capacity > LARGEST_TANK {
             return invalid("capacity", "must be at most 65535");

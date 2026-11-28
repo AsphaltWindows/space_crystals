@@ -1,4 +1,4 @@
-//! `dev_skirmish` played by script from its real start (slice M5-L): the golden games `cults_opening` and
+//! `dev_skirmish` played by script from its real start: the golden games `cults_opening` and
 //! `cults_vs_syndicate` (`tests/golden/cults.rs`). Player 1 plays the Cults from slot 1's Cults Starting Layout (a
 //! Recruitment Hall, a Storage, six Recruits and 0 Space Crystals, `factions/cults/economy.md > Starting Conditions`)
 //! as a [`Cults`] line; player 2 plays the Syndicate from slot 2's Syndicate Starting Layout as a [`Syndicate`] line,
@@ -49,7 +49,7 @@ pub const SYNDICATE: PlayerId = PlayerId(2);
 /// to (7, 5), edge to edge: the northern row's (4, 2) to (7, 2), patches 5 to 8, two each on patches 6 and 7 and one
 /// on patch 8, the three straight above the Storage's long north side, and one on patch 5 at its corner; and (3, 3),
 /// patch 4. Seven seats, as slice M5-L set them for the 2x2 Storage of the time (design change 0320's 4–5 Recruits a
-/// 2-tile face, for its north face and its corner); kept with the 3x2 (design change 0380), whose 3-tile side holds
+/// 2-tile face, for its north face and its corner); kept with the 3x2, whose 3-tile side holds
 /// "about 2 Recruits per tile of face length".
 pub const NEAR: [(ObjectId, u32); 5] = [
     (ObjectId(6), 2),

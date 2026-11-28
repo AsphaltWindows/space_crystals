@@ -2,16 +2,16 @@
 //! UnitCollision > Ground Collision`, "Moving units steer around blockers themselves": how a unit goes around the
 //! standing or oncoming unit its sweep ran into ([`World::around`]): which side it takes, and the step to that side.
 //!
-//! **The contact step** (design change 0323): "for **infantry (LightInfantry, HeavyInfantry), hover vehicles
+//! **The contact step**: "for **infantry (LightInfantry, HeavyInfantry), hover vehicles
 //! (HoverVehicle, HoverCraft) and TrackedVehicles**, the step is at **90°** to its heading (straight sideways), and
 //! its length is **the unit's own width** (the size of its Silhouette across its heading), so it clears the lane it
 //! was in." Which step a base takes is data on its def (`defs::ContactStep`, [`World::contact`]). The technical
-//! decisions, each the simplest predictable rule (design change 0223):
+//! decisions, each the simplest predictable rule:
 //! - **Straight sideways is along the blocker's face.** Boxes are axis-aligned: for a unit that meets a face
 //!   squarely that is 90° to its heading; for one that leans, the quarter turn of its heading leans into the blocker
-//!   on one side and is never free there. The width is the box's extent along that face. (M5-V1) Where a Silhouette
+//!   on one side and is never free there. The width is the box's extent along that face. Where a Silhouette
 //!   that turns with its facing meets another shape, the face is the edge direction the two meet on, no axis
-//!   (`space::Face`): the glance, the lean and the step along the face follow it. (M5-V3) So does the contact step
+//!   (`space::Face`): the glance, the lean and the step along the face follow it. So does the contact step
 //!   of a turned Silhouette (the Hand of Heaven's, a TrackedVehicle's): straight along the face, by the turned
 //!   shape's own extent along it (`StepAside::end`), which is its width where the face lies across its heading. A
 //!   box's stays along the axis of the face, by its extent along it.
@@ -43,11 +43,11 @@
 //!
 //! A base with `ContactStep::Diagonal` steps as before 0323: `d` turned 45°, else one tick's step along the face.
 //!
-//! **(M5-V2) Turn and graze** (`ContactStep::Graze`; 0323: "**WheeledVehicles** instead **turn and graze** around the
+//! **Turn and graze** (`ContactStep::Graze`; 0323: "**WheeledVehicles** instead **turn and graze** around the
 //! obstacle"): a unit that can't turn in place takes no step aside. Its step is a whole step along the blocker's face,
 //! to the side the rules above choose (the near side at a standing blocker), if that is free; the unit's model turns it
 //! to head along that step and drives on (`super::super::wheeled`): its side scrapes past the blocker, and a move that
-//! meets it is blocked as any (design change 0035), so the unit creeps and keeps turning until it is past. It commits
+//! meets it is blocked as any, so the unit creeps and keeps turning until it is past. It commits
 //! its side for `Movement::avoid_commit_ticks` from each such step, as a contact step does: a unit that turns by its
 //! speed would not get round a blocker by turning one way and then the other.
 
@@ -70,7 +70,7 @@ pub(super) fn turned_45(d: Vec2, side: Side) -> Vec2 {
 }
 
 /// Where this tick's part of the contact step `aside` takes a unit at `pos` that moves `speed` space units a tick:
-/// `speed` nearer to the step's end along its axis, or exactly onto it; (M5-V3) a turned Silhouette's straight
+/// `speed` nearer to the step's end along its axis, or exactly onto it; a turned Silhouette's straight
 /// towards its end point.
 fn part_of(aside: StepAside, pos: Vec2, speed: f32) -> Vec2 {
     if let Some(end) = aside.end {
@@ -114,7 +114,7 @@ impl World<'_> {
     ///   `Movement::avoid_commit_ticks` and its sidestep is tried. A blocker that itself moves along its face is passed
     ///   **behind**: once `avoid_until` has passed, the side switches (and commits) to the one the blocker comes
     ///   from; stepping the way it goes would keep the two side by side.
-    /// - **(M3-G) The near side**, for a unit with momentum (`near_side`), and (M4-W3) for every unit whose base
+    /// - **The near side**, for a unit with momentum (`near_side`), and for every unit whose base
     ///   takes the contact step (`ContactStep::Sideways`), at a blocker that stands: it goes round
     ///   on the side of the blocker's middle it is on, the shorter way, whatever its lean, and `avoid_side` only
     ///   decides when it is dead in the middle. Seen from that side it never changes: a step aside doesn't turn
@@ -138,7 +138,7 @@ impl World<'_> {
         near_side: bool,
     ) -> Option<(Vec2, bool)> {
         let tuning = &rules().tuning.movement;
-        // (M5-V1) The face met: an axis for two boxes, else the edge direction of the shapes (`space::Face`).
+        // The face met: an axis for two boxes, else the edge direction of the shapes (`space::Face`).
         let face = hit.contact.face();
         let lean = face.along(d);
         let glance = face.along_by(lean);
@@ -149,7 +149,7 @@ impl World<'_> {
         let at_face = face.at_by(d.length().copysign(face.at(d)));
         let towards = |side: Side| face.along(turned_90(at_face, side));
         let standing = self.bodies[hit.index].velocity == Vec2::ZERO;
-        // (0323) A contact step takes as many ticks as a unit with momentum takes over a step aside, and (M5-V2) a
+        // A contact step takes as many ticks as a unit with momentum takes over a step aside, and a
         // grazing unit turns as slowly.
         let near_side = near_side || matches!(self.contact, ContactStep::Sideways | ContactStep::Graze);
         if near_side && standing {
@@ -195,7 +195,7 @@ impl World<'_> {
     }
 
     /// Whether the unit is going round on the side it last took a contact step to, whatever its lean (design change
-    /// 0323, the module docs): a contact step commits its side for `Movement::avoid_commit_ticks`, and (M5-V2) so does
+    /// 0323, the module docs): a contact step commits its side for `Movement::avoid_commit_ticks`, and so does
     /// a graze. A `ContactStep::Diagonal` base never does: its lean chooses in every tick, as before.
     fn keeps_its_side(&self, mover: &Mover, tick: Tick) -> bool {
         self.contact != ContactStep::Diagonal && tick < mover.avoid_until
@@ -208,7 +208,7 @@ impl World<'_> {
     ///   the unit's own width. This tick's part of it, `speed` long, if that is wholly free; the rest is the
     ///   mover's from now on (`Mover::step_aside`, [`World::step_aside`]).
     /// - `ContactStep::Diagonal`: `d` turned 45°, which gets the unit on, else a whole step along the face.
-    /// - (M5-V2) `ContactStep::Graze`: a whole step along the face, its side committed (the module docs).
+    /// - `ContactStep::Graze`: a whole step along the face, its side committed (the module docs).
     #[expect(clippy::too_many_arguments, reason = "one unit's move, and the blocker's face")]
     fn sidestep(
         &mut self,
@@ -240,7 +240,7 @@ impl World<'_> {
                 let along_y = along.y.abs() > along.x.abs();
                 let axis = usize::from(along_y);
                 let aside = match self.body().oriented {
-                    // (M5-V3) A Silhouette that turns steps straight along the face it met, by its own extent along
+                    // A Silhouette that turns steps straight along the face it met, by its own extent along
                     // it: its width where the face lies across its heading (0323: "the size of its Silhouette across
                     // its heading").
                     Some(oriented) if along != Vec2::ZERO => {
@@ -312,7 +312,7 @@ impl World<'_> {
         if !self.clear_to(pos, at, touched) {
             mover.step_aside = None;
             at = match aside.end {
-                // (M5-V3) A turned Silhouette's step: as far along it as is free.
+                // A turned Silhouette's step: as far along it as is free.
                 Some(_) => self.free_part(pos, at - pos, 1.0),
                 None => self.along_axis(pos, axis, at[axis] - pos[axis], touched),
             };

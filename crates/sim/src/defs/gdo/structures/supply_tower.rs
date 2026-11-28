@@ -1,4 +1,4 @@
-//! The Supply Tower — `factions/gdo/economy.md > SupplyTower` (design change 0366, slice M6-GK): "GDO supply
+//! The Supply Tower — `factions/gdo/economy.md > SupplyTower`: "GDO supply
 //! collection structure. Serves as the drop-off point for supplies gathered by Supply Choppers. Produces Supply
 //! Choppers and comes with one free Supply Chopper when placed." Its numbers are the design's (plan decision T84).
 //! The Deployment Center constructs it ([`RECIPE`]), it produces Supply Choppers (`> Produces`: "Supply

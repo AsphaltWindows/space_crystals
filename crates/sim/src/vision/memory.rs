@@ -41,7 +41,7 @@
 //!
 //! Each player's records are indexed by tile too: which tiles lie under one ([`PlayerVision::record_tiles`]), and a
 //! revision that changes whenever a record comes, goes or moves ([`PlayerVision::records_revision`]), for views and
-//! for paths planned from what a player knows (design change 0040).
+//! for paths planned from what a player knows.
 //!
 //! [`Vision::remember`]: super::Vision::remember
 //! [`Vision::update`]: super::Vision::update
@@ -92,7 +92,7 @@ pub struct LastKnown {
     /// Whether it was a site, a structure under construction, when last seen, and how far its construction had come
     /// then (`Object::construction`'s progress, `crate::construction::site`): a site in the fog is remembered as one,
     /// as last seen, though it may have been finished since (`core/vision.md > Explored`), and its look and its MaxHP
-    /// follow (slice M4-I2). Not who builds it (`Construction::builder`): an Agent inside is unseen
+    /// follow. Not who builds it (`Construction::builder`): an Agent inside is unseen
     /// (`factions/syndicate/units/agent.md > While the Tunnel is under construction`: enemies see "the site, like any
     /// surface structure, but not the Agent inside it"), and a Tunnel's operation is its owner's business. `None` for a
     /// finished structure and a resource. Optional in files and left out of them while `None`, as `tunnel`.
@@ -162,12 +162,12 @@ impl StateHash for LastKnown {
         hp.hash(h);
         resource.hash(h);
         seen.hash(h);
-        // (M4-A) Only while set, as `Object::tunnel`: the records of games without a Tunnel hash as before.
+        // Only while set, as `Object::tunnel`: the records of games without a Tunnel hash as before.
         if let Some(tunnel) = tunnel {
             h.tag(1);
             tunnel.hash(h);
         }
-        // (M4-I2) Only while set too: the records of games in which no one saw a site hash as before.
+        // Only while set too: the records of games in which no one saw a site hash as before.
         if let Some(site) = site {
             h.tag(2);
             site.hash(h);
@@ -259,8 +259,8 @@ impl PlayerVision {
 
     /// The objects whose records the latest update ([`super::Vision::update`], phase 5f) dropped because the player
     /// saw their place without them (`core/vision.md > Explored`: gone, or no longer there), by ascending id. Until
-    /// then the player remembered them there, and the orders and rally points that name one went on as if it stood
-    /// (design change 0139): the sim ends them in the same tick (`Sim::follow_targets`). Scratch, not state: a
+    /// then the player remembered them there, and the orders and rally points that name one went on as if it stood:
+    /// the sim ends them in the same tick (`Sim::follow_targets`). Scratch, not state: a
     /// loaded save starts with none, so read it only within the tick of the update.
     pub fn seen_gone(&self) -> &[ObjectId] {
         &self.memory.seen_gone

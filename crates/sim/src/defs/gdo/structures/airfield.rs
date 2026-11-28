@@ -1,9 +1,9 @@
-//! The Airfield — `factions/gdo/structures/airfield.md` (design change 0366, slice M6-GK): "GDO aircraft production
+//! The Airfield — `factions/gdo/structures/airfield.md`: "GDO aircraft production
 //! structure. Constructs aircraft and provides a landing/reloading zone for them." Its numbers are the design's
 //! "Placeholder stats" (plan decision T84). Since slice M6-GH1 it trains the Hornet (`> Produces (so far)`), and
-//! supports at most 4 aircraft (`> Aircraft Support`, `AirfieldDef`; `crate::aircraft`). (M6-GH2) Its aircraft land on
+//! supports at most 4 aircraft (`> Aircraft Support`, `AirfieldDef`; `crate::aircraft`). Its aircraft land on
 //! its 4 landing slots and rearm there, a new one appearing landed on a free slot (`ExitRule::Pad`, `crate::landing`),
-//! and the Deployment Center constructs it ([`RECIPE`], behind Advanced Mechanics). (M6-GL) It trains the Dragonfly
+//! and the Deployment Center constructs it ([`RECIPE`], behind Advanced Mechanics). It trains the Dragonfly
 //! too, behind Propulsion Labs, which lands on its slots and takes off from them vertically.
 
 use crate::defs::gdo::units::{dragonfly, hornet};
@@ -11,7 +11,7 @@ use crate::defs::structures::{AirfieldDef, ExitRule, ProductionDef, Recipe, Stru
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/structures/airfield.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/structures/airfield.md`: its placeholder stats.
 pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
     kind: ObjectKind::Airfield,
     name: "Airfield",
@@ -34,7 +34,7 @@ pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
         power: -30,                   // Power -30
         // TechPrerequisite - player owns at least one Advanced Mechanics, wherever it is constructed (`crate::tech`).
         requires: &[ObjectKind::AdvancedMechanics],
-        // (M6-GH1) `> Produces (so far)`: the Hornet, and (M6-GL) the Dragonfly ("Requires: player owns at least one
+        // `> Produces (so far)`: the Hornet, and the Dragonfly ("Requires: player owns at least one
         // Propulsion Labs", its Unit Prerequisite), in the design's order.
         production: Some(ProductionDef {
             exits: ExitRule::Pad,
@@ -43,7 +43,7 @@ pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
             augment: &[],
             default_rally: None,
         }),
-        // (M6-GH1) "**Capacity: each Airfield supports at most 4 aircraft.**" (M6-GH2) "An Airfield has **4 landing
+        // "**Capacity: each Airfield supports at most 4 aircraft.**" "An Airfield has **4 landing
         // slots**, one per possible assignment"; "Landing and take-off: **16 frames (1 s)** each (placeholder)"; the
         // slots' layout the designer's placeholder ("a 2x2 grid"), the quarters' centres.
         airfield: Some(AIRFIELD_SUPPORT),
@@ -52,7 +52,7 @@ pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// (M6-GH2) Its support of its aircraft (`AirfieldDef`): "**Capacity: each Airfield supports at most 4 aircraft**",
+/// Its support of its aircraft (`AirfieldDef`): "**Capacity: each Airfield supports at most 4 aircraft**",
 /// on "**4 landing slots**", landing and taking off in "**16 frames (1 s)** each (placeholder)"
 /// (`factions/gdo/structures/airfield.md > Aircraft Support`, `systems/mechanics/aircraft_landing.md > Assigned base`),
 /// the slots 48 su from its centre along both axes (**Placeholder (Q0189 point 4)**, the designer's: "**Slot layout**
@@ -78,8 +78,8 @@ pub(crate) const RECIPE: Recipe = Recipe {
 mod tests {
     use super::*;
 
-    /// The placeholder stat block, and its TechPrerequisite: Advanced Mechanics. (M6-GH1) It trains the Hornet, (M6-GL)
-    /// then the Dragonfly, and supports at most 4 aircraft; it holds and constructs nothing. (M6-GH2) Its aircraft land
+    /// The placeholder stat block, and its TechPrerequisite: Advanced Mechanics. It trains the Hornet,
+    /// then the Dragonfly, and supports at most 4 aircraft; it holds and constructs nothing. Its aircraft land
     /// on its 4 slots in 16 frames, and appear landed on them (`ExitRule::Pad`); its slots lie 48 su from its centre
     /// along both axes, each a Hornet's Silhouette inside its footprint. Its Deployment Center entry: 250 Space
     /// Crystals and 480 frames.

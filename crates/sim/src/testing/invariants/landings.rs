@@ -1,4 +1,4 @@
-//! (M6-GH2) The landing invariant L1 (`crate::landing`, `AircraftState::landing`): an aircraft on a slot, landing or
+//! The landing invariant L1 (`crate::landing`, `AircraftState::landing`): an aircraft on a slot, landing or
 //! down, is on an Airfield in the game, within `Air::landing_reach_su` of one of its slots (it lands only that near
 //! one, and holds still there, out of the air units' separation: `movement::air`); no Airfield has more aircraft on it
 //! than the slots of the placeholder layout (`landing::LANDING_SLOTS`: each lands only on a slot it takes,

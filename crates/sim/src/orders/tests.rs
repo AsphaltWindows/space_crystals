@@ -255,7 +255,7 @@ fn orders_without_a_target_or_an_attack_complete_and_the_others_set_off() {
         orders.current.as_ref().map(|a| &a.state),
         Some(Behaviour::AttackMove(leg)) if leg.to == to && leg.marching
     ));
-    // The AttackMove arrives: the Patrol starts from here (design change 0036) and never completes.
+    // The AttackMove arrives: the Patrol starts from here and never completes.
     mover.finish(MoveStatus::Arrived);
     tick(&mut orders, &mut mover, None, 9);
     let Some(Behaviour::Patrol(patrol)) = orders.current.as_ref().map(|a| &a.state) else {
@@ -263,7 +263,7 @@ fn orders_without_a_target_or_an_attack_complete_and_the_others_set_off() {
     };
     assert_eq!((patrol.origin, patrol.outbound), (Vec2::new(40.0, 40.0), true));
     assert_eq!(mover.goal, MoveGoal::Point(Vec2::new(40.0, 100.0)));
-    // A leg arrives: the unit turns around in the same tick. A leg that fails counts as arrived (0037) ...
+    // A leg arrives: the unit turns around in the same tick. A leg that fails counts as arrived ...
     mover.finish(MoveStatus::Arrived);
     tick(&mut orders, &mut mover, None, 20);
     assert_eq!(mover.goal, MoveGoal::Point(Vec2::new(40.0, 40.0)));

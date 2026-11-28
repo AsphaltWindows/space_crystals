@@ -33,7 +33,7 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
         .collect()
 }
 
-/// The plan's acceptance (slice M5-N11): "refused without a Temple; with one, 2 Recruits → Prayer-mobile after 400
+/// The plan's acceptance: "refused without a Temple; with one, 2 Recruits → Prayer-mobile after 400
 /// ticks". Player 1's Chop Shop (1) and Armory (2), its TechPrerequisite, and two of their Recruits inside the Chop
 /// Shop: E is refused for want of a Temple (`Reject::Requires`), the Space Crystals and the Recruits there. A Temple
 /// of theirs is spawned, and E is taken: it pays 125 and reserves the two. 400 ticks of training, the command's tick

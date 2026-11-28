@@ -58,7 +58,7 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
         // equals the number of Recruits consumed to produce it": one, the Recruit an Armory trains it from
         // (`factions/cults/structures/armory.md > Training`; plan decision T55).
         unit_control_cost: Some(1),
-        // (M5-N1a) `factions/cults/augmentation.md > Increments`: "Armed infantry (Militant, Gunner)".
+        // `factions/cults/augmentation.md > Increments`: "Armed infantry (Militant, Gunner)".
         augmentable: Some(Augmentable { unarmed: false }),
         ..UnitDef::NONE
     }),

@@ -35,7 +35,7 @@ pub(crate) trait Script {
 }
 
 /// Plays `game` and records it: the replay with its checkpoints, and the game at its end. A `script` gives its
-/// commands before each step. (M5-M1) After every step it checks the invariants, as a `TestSim` does
+/// commands before each step. After every step it checks the invariants, as a `TestSim` does
 /// (`sc_sim::testing::invariants`), and panics on the first one broken, with a picture of the map.
 fn record(game: &Game, mut script: Option<Box<dyn Script>>) -> (Replay, Sim) {
     let mut inputs = vec![TickInputs::default(); game.end as usize];

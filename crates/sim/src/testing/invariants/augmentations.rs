@@ -1,11 +1,11 @@
-//! (M5-M1) The augmentation invariant A1, the M5 plan's "only augmentable kinds carry an augmentation" (slice M): an
+//! The augmentation invariant A1, the M5 plan's "only augmentable kinds carry an augmentation" (slice M): an
 //! object, on the map or held off it (`Sim::held`), has an Augmentation only if its kind can be augmented
 //! (`UnitDef::augmentable`, `augmentation::is_augmentable`; `factions/cults/augmentation.md > Eligibility`: "Only Cults
 //! infantry can be augmented"). A unit loses its Augmentations as it changes into a kind that can't have them
 //! (`Sim::change_kind`, `Sim::train`: "if augmented Recruits are consumed to produce a vehicle, their Augmentations are
 //! lost", `factions/cults/augmentation.md > Persistence`), and gets them only through `augmentation::set`, which gives
 //! none to such a kind: the Altar's orders as the unit comes out (`Sim::augment`, slice M5-N1b), and
-//! `DebugCommand::SetAugmentation`, which refuses such a kind (`Reject::NotAugmentable`). (M5-N3) And only a neutral
+//! `DebugCommand::SetAugmentation`, which refuses such a kind (`Reject::NotAugmentable`). And only a neutral
 //! unit keeps a player's research, a defeated player's (`Object::kept_research`, design change 0379): it is set as a
 //! defeated player's units turn neutral (`economy::defeat`), never otherwise.
 

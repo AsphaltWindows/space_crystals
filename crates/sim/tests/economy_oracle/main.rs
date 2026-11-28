@@ -7,10 +7,10 @@
 //!   targets 1 to 4 of `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`, on the reference field, against
 //!   the GDO's line, and the saturation curve of `factions/colonists/units/drone.md > Patch Occupancy`.
 //! - **The Syndicate** (slice M4-L; `syndicate.rs`): the Syndicate economy check of `factions/syndicate/units/agent.md >
-//!   Gathering > Space Crystals` (design changes 0259 and 0294), its table, ceiling, opening and stacked Tunnels, on the
+//!   Gathering > Space Crystals`, its table, ceiling, opening and stacked Tunnels, on the
 //!   reference layouts of `sc_sim::testing::syndicate`.
 //! - **The Cults** (slices M5-L, M5-S2a and M5-S3; `cults.rs`): the Cults economy check of `factions/cults/economy.md
-//!   > Economy check` (design changes 0346 and 0385), its One Hall and Two Halls scenarios, on the reference layouts of
+//!   > Economy check`, its One Hall and Two Halls scenarios, on the reference layouts of
 //!   `sc_sim::testing::cults`.
 //! - **The economies compared** (design changes 0381 to 0383 and 0385; `compared.rs`): both Cults scenarios, the GDO's
 //!   line and the Colonists' out to 6:00, at the five checkpoints of `factions/cults/economy.md > Economy check`.
@@ -25,7 +25,7 @@
 //! and each line is played only to the last time it checks.
 //!
 //! The design computed its numbers with a trickle of income; the sim pays plates in lumps of 10 at the end of each
-//! 48-frame cycle (0098) and counts whole frames. The tolerances follow from that, each named where it is used:
+//! 48-frame cycle and counts whole frames. The tolerances follow from that, each named where it is used:
 //! - **Income** at a time is the average over the 9 seconds (3 cycles, `played::WINDOW`) ending then: a plate that
 //!   mined through the window counts exactly 10/3 per second, as in the design's plates landing every 25 seconds
 //!   (`gdo::model`). A plate that lands within the 12 seconds before counts less, as its first lump comes 3 seconds

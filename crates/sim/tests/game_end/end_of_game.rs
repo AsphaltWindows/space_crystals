@@ -1,5 +1,5 @@
 //! The end of the game (`core/game_rules.md > End of Game`): a 1v1 ends with the first defeat, three players
-//! with the second, and players defeated in the same tick draw (design change 0163).
+//! with the second, and players defeated in the same tick draw.
 
 use super::*;
 

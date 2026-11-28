@@ -1,4 +1,4 @@
-//! The Prospector — `factions/gdo/units/prospector.md` (design change 0366, slice M6-GK): "GDO expansion vehicle
+//! The Prospector — `factions/gdo/units/prospector.md`: "GDO expansion vehicle
 //! produced at the Factory once the player owns Advanced Mechanics. A tracked vehicle that deploys into an
 //! **Outpost**". Its numbers are the design's "Placeholder stats" (plan decision T84). Its deploy (`> Deploy into
 //! Outpost (ability)`: "**Deploy 64 frames (4 s)**; it follows the vehicle deploy model") and its Factory entry
@@ -9,7 +9,7 @@ use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/units/prospector.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/units/prospector.md`: its placeholder stats.
 pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
     kind: ObjectKind::Prospector,
     name: "Prospector",

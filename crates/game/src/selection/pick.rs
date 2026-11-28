@@ -1,6 +1,6 @@
 //! What the local player can select and where it is drawn (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`): picking
 //! by click and by box (`systems/controls/selection.md > MapClickSelection`, `> BoxSelection`) in view space, against
-//! each object's box as it is drawn this frame, lifted by its terrain height ((M5-H1) and an air unit's by its flight,
+//! each object's box as it is drawn this frame, lifted by its terrain height (and an air unit's by its flight,
 //! `crate::object_render::body_height`). The live objects the player sees count, and on Explored tiles the records
 //! shown in their place (`fog::Sight::remembered`). What a click may target takes in the records the player may not
 //! select too (design change 0139: remembered structures and objects "can be targeted [...] but are still not
@@ -98,7 +98,7 @@ impl Selectable {
                 ..Self::placed(object.id, object.kind, relation, p, map)
             };
         }
-        // (M5-V1) A Silhouette that turns with the facing is picked by the box around it as it lies.
+        // A Silhouette that turns with the facing is picked by the box around it as it lies.
         let half = match object.def().half_extents() {
             Some(_) => Shape::of(object).bound_half(),
             None => Vec2::splat(SU_PER_GU / 4.0),
@@ -183,10 +183,10 @@ impl BoxTier {
 #[derive(Clone, Debug)]
 pub struct Selectables {
     objects: Vec<Selectable>,
-    /// The records shown in place of objects that the player may target but not select (design change 0139), in id
+    /// The records shown in place of objects that the player may target but not select, in id
     /// order: where they show them.
     targets: Vec<Selectable>,
-    /// (M5-X2) How far around its drawn box a click still picks an object (`InputTuning::pick_slop_su`).
+    /// How far around its drawn box a click still picks an object (`InputTuning::pick_slop_su`).
     slop: f32,
 }
 
@@ -294,7 +294,7 @@ impl Selectables {
     }
 
     /// `> MapClickSelection > Ctrl-click`: the own objects of type `group` currently on screen, the world view
-    /// `visible` (view space): (M5-N7) own buildings as own units (design change 0410, `> MapClickSelection > Own
+    /// `visible` (view space): own buildings as own units (design change 0410, `> MapClickSelection > Own
     /// buildings too`), and "of that type" by the SelectionGroup rule, so an unfinished building is of another type
     /// than the finished ones of its kind ([`GroupType`]). Placeholder bound, unspecified: an object counts as on
     /// screen while any part of its drawn box is.
@@ -461,7 +461,7 @@ mod tests {
         assert_eq!(objects.own_on_screen(peacekeepers, visible), [ObjectId(1), ObjectId(2)]);
     }
 
-    /// (M5-N7) Design change 0410: own buildings count as own units do, an unfinished one as another type than the
+    /// Design change 0410: own buildings count as own units do, an unfinished one as another type than the
     /// finished ones of its kind (`> MapClickSelection > Own buildings too`).
     #[test]
     fn own_buildings_on_screen_are_of_their_kind_finished_or_not() {
@@ -487,7 +487,7 @@ mod tests {
         assert_eq!(objects.own_on_screen(sites, visible), [ObjectId(3)]);
     }
 
-    /// (M5-H1) An air unit is picked where its body is drawn, 48 su above its ground point
+    /// An air unit is picked where its body is drawn, 48 su above its ground point
     /// (`crate::object_render::flight_lift`), in front of a ground unit there, and not at its shadow; past the map's
     /// edge too, where it flies (its own position, not the edge's).
     #[test]

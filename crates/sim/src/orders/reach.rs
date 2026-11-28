@@ -27,8 +27,8 @@
 //!   rounds a wall into the open judges the enemy it passed over again, as a fresh unit there would judge it.
 //! - **A chase that ends without the target reached is a rejection too** (design change 0235: "A chase given up by
 //!   the Failure rule puts the enemy in the reach rule's rejected set"; `travel::pursue`), on 0230's triggers only,
-//!   and so is a chase that lost its target to the fog: "Failure-rule and fog rejections keep 0230's triggers"
-//!   (design change 0243), so the units behind their own side in a corridor don't take the target again each time
+//!   and so is a chase that lost its target to the fog: "Failure-rule and fog rejections keep 0230's triggers",
+//!   so the units behind their own side in a corridor don't take the target again each time
 //!   they shuffle along.
 //! - **The cost bound**. A unit judges at most [`JUDGE_PATHS_PER_TICK`] paths per tick ([`Reach`]), its candidates
 //!   in target-priority order (`travel::march`); the rest wait for later ticks. An enemy the PathReference rules out
@@ -128,7 +128,7 @@ pub(super) enum Verdict {
 impl Judged {
     /// The judgement of `target` as the unit's owner knows the obstacles now (`version`), on 0230's triggers alone:
     /// the judgement a chase goes by (`Leg::chase`), and the rejection of a chase given up by the Failure rule or lost
-    /// to the fog, which keep those triggers (design change 0243).
+    /// to the fog, which keep those triggers.
     pub(super) fn of(target: &View, version: u32) -> Self {
         Self {
             target: target.id,

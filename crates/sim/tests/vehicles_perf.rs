@@ -12,11 +12,11 @@
 //! (`movement::collide::turn`, the separating-axis tests of `shape`). Auto-targeting is off. The run is 600 ticks,
 //! 37.5 s; every invariant is checked after each tick, outside the timing.
 //!
-//! (M5-V3) The Hands of Heaven drive by the tread law (SpeedTurnRadiusMovement) since slice M5-V3. A second run adds
+//! The Hands of Heaven drive by the tread law (SpeedTurnRadiusMovement) since slice M5-V3. A second run adds
 //! thirty more of them, fifteen a player, crossing the same way north of the first two groups
 //! (`perf_30_vehicles_and_30_more_tracked`).
 //!
-//! (M6-GF) A third run has player 1 play the GDO, its fifteen Seekers replaced by fifteen Raptors (48 × 32 su; the
+//! A third run has player 1 play the GDO, its fifteen Seekers replaced by fifteen Raptors (48 × 32 su; the
 //! same FixedTurnRadiusMovement, an 80 su turn radius, 10 su a frame), each with its 60° turret
 //! (`perf_30_vehicles_with_raptors`).
 //!
@@ -42,7 +42,7 @@ const PHASES: usize = Phase::ALL.len() - 1;
 /// Where each group starts (the middle of its block) and is sent: the other's side.
 const WEST: Vec2 = Vec2::new(700.0, 1024.0);
 const EAST: Vec2 = Vec2::new(2372.0, 1024.0);
-/// (M5-V3) Where the thirty more Hands of Heaven start and are sent, a group a player: north of the others.
+/// Where the thirty more Hands of Heaven start and are sent, a group a player: north of the others.
 const NORTH_WEST: Vec2 = Vec2::new(700.0, 400.0);
 const NORTH_EAST: Vec2 = Vec2::new(2372.0, 400.0);
 const END: Tick = 600;
@@ -65,7 +65,7 @@ fn timed_step(sim: &mut Sim, inputs: &TickInputs) -> [Duration; PHASES] {
     times
 }
 
-/// A run's crowd: player 1's first group of wheeled vehicles, the Seekers or (M6-GF) the Raptors, and (M5-V3) whether
+/// A run's crowd: player 1's first group of wheeled vehicles, the Seekers or the Raptors, and whether
 /// thirty more Hands of Heaven cross north of the first two groups.
 #[derive(Copy, Clone)]
 struct Crowd {
@@ -151,7 +151,7 @@ fn perf_30_vehicles_in_a_crowd() {
     });
 }
 
-/// (M5-V3) The same with thirty more tracked units, the Hands of Heaven north of the others.
+/// The same with thirty more tracked units, the Hands of Heaven north of the others.
 #[test]
 #[ignore = "timing: run with --release --ignored --nocapture"]
 fn perf_30_vehicles_and_30_more_tracked() {
@@ -161,7 +161,7 @@ fn perf_30_vehicles_and_30_more_tracked() {
     });
 }
 
-/// (M6-GF) The first run with fifteen Raptors in place of the Seekers.
+/// The first run with fifteen Raptors in place of the Seekers.
 #[test]
 #[ignore = "timing: run with --release --ignored --nocapture"]
 fn perf_30_vehicles_with_raptors() {

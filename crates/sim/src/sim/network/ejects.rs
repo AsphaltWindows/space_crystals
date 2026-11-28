@@ -1,5 +1,5 @@
 //! Leaving the Tunnel Network (`crate::network`, slice M4-C): the gate's rules for a Tunnel's commands, its eject
-//! queue, and the network's step of the economy phase (regeneration, (M6-SN) the services, then the eject queues).
+//! queue, and the network's step of the economy phase (regeneration, the services, then the eject queues).
 //!
 //! **Ejecting** ([`Sim::step_network`], `factions/syndicate/tunnel_menus.md > EjectMenu`, design changes 0250, 0251 and
 //! 0253): each Tunnel's queue lets its first unit out when the exit path's spot is clear: "Each unit appears at the
@@ -7,13 +7,13 @@
 //! it clears; no other spot is tried." No minimum gap is left between two units (0250 "replaces the earlier 'every 8
 //! frames minimum'"): "the exit rate is set by unit speed and size", by the unit before walking off the spot.
 //!
-//! (M6-SD) **Two lanes** (plan decision T96: "Eject entries for air kinds release from the air exit door on their own
+//! **Two lanes** (plan decision T96: "Eject entries for air kinds release from the air exit door on their own
 //! lane, one per 8 frames, beside the ground lane. The queue keeps its order within each lane"): a queue's ground units
 //! come out of Side A's exit path, one after another as above, and its air units out of the Tier 3 air exit door, one
 //! every `Tunnel::air_door_interval_ticks` ("**Air units** leave through the Tier 3 **air exit door**, in parallel
 //! with ground units"). Neither lane waits for the other.
 //!
-//! (M6-SN) **Buffed** ([`Sim::leave_network`], `network::services`): a unit whose Null Chamber turn is done comes out
+//! **Buffed** ([`Sim::leave_network`], `network::services`): a unit whose Null Chamber turn is done comes out
 //! of either lane with the Null Chamber exit buff, while its owner owns a chamber.
 
 use glam::Vec2;
@@ -81,10 +81,10 @@ impl Sim {
     }
 
     /// The network's step of the economy phase, after the producers (module docs): every unit inside the networks
-    /// regenerates (`> Tunnel Network > Regeneration inside`, design change 0249), (M6-SN) the manned units take a tick
+    /// regenerates (`> Tunnel Network > Regeneration inside`, design change 0249), the manned units take a tick
     /// of their Null Chamber turns (`network::services::step`), then each Tunnel with an eject queue, in id order, lets
     /// the first unit of each of its two lanes out if it can: its ground lane's by Side A's exit path
-    /// ([`Sim::eject_next`]), (M6-SD) its air lane's by its air exit door ([`Sim::eject_air`]). The turns before the
+    /// ([`Sim::eject_next`]), its air lane's by its air exit door ([`Sim::eject_air`]). The turns before the
     /// queues, so that a unit whose turn is done in a tick leaves buffed in it.
     pub(in crate::sim) fn step_network(&mut self) {
         if self.held.is_empty() {
@@ -106,7 +106,7 @@ impl Sim {
         }
     }
 
-    /// (M6-SD) The first entry of `tunnel`'s eject queue in its air lane (`air`) or its ground lane, with its index in
+    /// The first entry of `tunnel`'s eject queue in its air lane (`air`) or its ground lane, with its index in
     /// the queue (module docs): the first whose unit goes out by the air doors (`network::uses_air_doors`), or the
     /// first whose unit doesn't, an entry whose unit is no longer held among them.
     fn lane_front(&self, tunnel: ObjectId, air: bool) -> Option<(usize, Eject)> {
@@ -120,15 +120,15 @@ impl Sim {
             .map(|(i, &entry)| (i, entry))
     }
 
-    /// `factions/syndicate/tunnel_menus.md > EjectMenu` (design change 0250): the first unit of `tunnel`'s ground lane
+    /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the first unit of `tunnel`'s ground lane
     /// ([`Sim::lane_front`]) comes out, if the exit path's spot is clear for it: its box there overlaps no blocked
     /// tile, no blocking footprint and no unit of its layer (`Sim::check_unit_fits`, the rule of every unit put on the
     /// map). Else the lane waits: "no other spot is tried". The unit appears facing out of Side A
-    /// (`SimEvent::LeftNetwork`) and gets its order: its rally's (design change 0253), or, "with no rally point, a unit
+    /// (`SimEvent::LeftNetwork`) and gets its order: its rally's, or, "with no rally point, a unit
     /// walks about 1 grid unit straight out of Side A and idles (a blocked walk follows the normal Failure rule)", a
     /// Move there. One unit a tick at most: the next would stand on it.
     ///
-    /// (M6-SV) Its box is the one it has where it appears ([`exit_half`], plan decision T100: "Syndicate vehicles
+    /// Its box is the one it has where it appears ([`exit_half`], plan decision T100: "Syndicate vehicles
     /// [...] out of a Tier 2+ Tunnel's Side A exit path"): a vehicle's Silhouette turned to face out of Side A, so that
     /// it stands against the wall whichever way the Tunnel is turned, a Bike 56 su deep out of it, and its spot is
     /// checked with it turned so.
@@ -173,7 +173,7 @@ impl Sim {
         }
     }
 
-    /// (M6-SD) The first unit of `tunnel`'s air lane ([`Sim::lane_front`]) comes out of its air exit door, if the door
+    /// The first unit of `tunnel`'s air lane ([`Sim::lane_front`]) comes out of its air exit door, if the door
     /// is free (`factions/syndicate/tunnel_menus.md > EjectMenu`: "**Air units** leave through the Tier 3 **air exit
     /// door**, in parallel with ground units; since aircraft don't collide, the door has its own **exit rate: one
     /// aircraft per 8 frames (0.5 s)**", [`TunnelState::door_free`]). It appears over the door, facing out of Side A as
@@ -186,7 +186,7 @@ impl Sim {
     /// out. A type that unfolds (`UnitDef::unfold_ticks`) unfolds once risen, its orders held until then
     /// (`Mover::unfold`; `factions/syndicate/units/prism.md > Launch`).
     ///
-    /// (M6-GK) A HoverCraft stays inside the map (`systems/units.md > Air Collision > Map edge`, `Map::clamp_box`): it
+    /// A HoverCraft stays inside the map (`systems/units.md > Air Collision > Map edge`, `Map::clamp_box`): it
     /// appears at the point nearest the door's centre where its box, facing out, lies on the map
     /// (`network::door_spot`), the door's centre itself but where a door's tuned offset would put it past the edge, and
     /// waits while not even that spot takes it (`Sim::check_unit_fits`).
@@ -242,7 +242,7 @@ impl Sim {
         }
     }
 
-    /// (M6-SN) Held unit `unit` comes out of the network at `pos`, facing along `facing` ([`Sim::put_on_map`]), and
+    /// Held unit `unit` comes out of the network at `pos`, facing along `facing` ([`Sim::put_on_map`]), and
     /// holds the Null Chamber exit buff from this tick if it leaves buffed (`network::services::leaves_buffed`: its
     /// turn done, whether or not its owner still owns a chamber, design change 0463). Returns whether it was held.
     fn leave_network(&mut self, unit: ObjectId, pos: Vec2, facing: Vec2) -> bool {
@@ -266,7 +266,7 @@ impl Sim {
     }
 }
 
-/// (M6-SV) The half extents, world axes, of the box of a unit of `kind` that comes out of a Tunnel facing `outward`,
+/// The half extents, world axes, of the box of a unit of `kind` that comes out of a Tunnel facing `outward`,
 /// out of Side A (plan decision T100, the side doorways' rule: `sim/producers/release.rs`'s `exit_half`): its
 /// Silhouette's bounding box turned to that direction (slice M5-V1, `Shape::bound_half`). A Bike out of a Side A that
 /// faces north or south is 32 su across the side and 56 su deep out of it; a square Silhouette's is its own. `None`

@@ -2,7 +2,7 @@
 //! `factions/gdo/structures/defense_system.md`, `factions/gdo/structures/missile_turret.md`): a Deployment Center
 //! constructs and places a Radar Station, which scans the Sparrows' holding point, then a Defense System, which builds
 //! two Missile Turrets; the second turret takes player 1's Power below what it generates as three Sparrows raid the
-//! base, so that the turrets fire slowed and the station's cooldown runs slow (design change 0423), until a Generator
+//! base, so that the turrets fire slowed and the station's cooldown runs slow, until a Generator
 //! placed mid-fight brings both back to full speed; the turrets' homing missiles bring the three down, and the station
 //! scans again once its cooldown is over.
 

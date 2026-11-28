@@ -34,7 +34,7 @@ fn a_unit_starts_with_its_types_stock() {
     assert_eq!(fresh(ObjectKind::Peacekeeper), None);
 }
 
-/// Why a purchase can't start: the drone out first (design change 0421), then a purchase under way, then a full stock;
+/// Why a purchase can't start: the drone out first, then a purchase under way, then a full stock;
 /// none once the drone has ended and the stock has room.
 #[test]
 fn a_purchase_starts_only_with_room_no_purchase_and_no_drone_out() {

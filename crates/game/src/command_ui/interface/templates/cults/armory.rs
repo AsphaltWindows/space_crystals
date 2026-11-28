@@ -6,7 +6,7 @@
 //!   KindMenu\[kind\]); **A** Eject All; **C** Set Rally Point; **X** Cancel Production";
 //! - KindMenu\[kind\] ([`kind_menu`]): "the building's production options, using Recruits of that kind (e.g. Armory:
 //!   **Q** Train Militant, **W** Train Gunner [...]), plus **A: Release**; **Z** back. Clicks stay in the menu so they
-//!   can be repeated." The Armory's are its two recipes', Q Train Militant and W Train Gunner (slice M5-G2), the
+//!   can be repeated." The Armory's are its two recipes', Q Train Militant and W Train Gunner, the
 //!   Gunner's greyed while its owner has no Gunworks, as the gate refuses it (`sc_sim::Reject::Requires`); the
 //!   Cathedral's its one, Q Train Disciple (slice M5-N4a, `factions/cults/structures/cathedral.md > Placeholder stats`:
 //!   "**Q: Train Disciple**, **A: Release** in the kind menu"). A unit not in the game would hold its slot
@@ -24,7 +24,7 @@ use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate, slot_index};
 use crate::input::CommandSlot;
 use crate::kinds;
 
-/// The Armory's panel template: the pool buildings', its KindMenus its recipes'; the Cathedral's too (slice M5-N4a),
+/// The Armory's panel template: the pool buildings', its KindMenus its recipes'; the Cathedral's too,
 /// the next pool building, whose panel is its data.
 pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::PoolProducer);
 
@@ -49,7 +49,7 @@ const TRAIN_SLOTS: [usize; 7] = [0, 1, 2, 3, 5, 6, 7];
 const RELEASE_SLOT: usize = 4;
 
 /// The KindMenu\[`from`\] of a `kind` pool building, slot by slot (`CommandSlot::all` order): a training of each unit
-/// of its `ProductionDef`, of Recruits of kind `from`, in the design's order from Q on, but (M5-N11) for a unit the
+/// of its `ProductionDef`, of Recruits of kind `from`, in the design's order from Q on, but for a unit the
 /// design puts in a slot of its own, which takes that slot first ([`PanelTemplate::trains`]: the Chop Shop's
 /// Prayer-mobile in E, design change 0444, its W the Hand of Heaven's); its units not in the game yet in their slots
 /// ([`PanelTemplate::planned`]); A: Release. Z is Back (`super::super::super::panel`), to DefaultState.

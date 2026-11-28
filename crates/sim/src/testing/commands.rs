@@ -97,7 +97,7 @@ pub fn every_command() -> Vec<Command> {
         units: units.clone(),
         ability: Ability::Amplify,
     });
-    // (M6-SB) The tanks' toggles, each on and off.
+    // The tanks' toggles, each on and off.
     commands.extend([true, false].map(|on| Command::Ability {
         units: units.clone(),
         ability: Ability::Sludge { on },
@@ -191,7 +191,7 @@ pub fn every_command() -> Vec<Command> {
                     metabolism: false,
                 },
             },
-            // (M5-X1b) The built-in rules: a game on them goes on as it was, and no generation is installed, which the
+            // The built-in rules: a game on them goes on as it was, and no generation is installed, which the
             // tests that play these commands mustn't do (`crate::ruleset`: one test program installs others).
             DebugCommand::SetRules(Box::new(Ruleset::builtin())),
         ]

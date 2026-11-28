@@ -17,7 +17,7 @@ pub(super) struct Found {
     pub any: Option<ObjectId>,
 }
 
-/// `> Patch Occupancy > Search radius` (design changes 0123 and 0131): the patches `unit` looks at are "within a
+/// `> Patch Occupancy > Search radius`: the patches `unit` looks at are "within a
 /// radius around itself" (`WorkerDef::search_radius`, centre to centre), those its owner knows ("currently
 /// visible, or remembered from earlier sight", as its owner knows them: `World::known_patches_near`, design change
 /// 0139; "a Drone never finds a patch hidden in fog", but the map's are known from the start, 0159) and "not covered

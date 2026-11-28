@@ -30,14 +30,14 @@
 //!   (`docs/architecture/economy.md > Economy > Recipe timing`). Otherwise the order fails: the Drone stands, its next queued order
 //!   starts in the next tick, if it has one, and `SimEvent::DeployFailed` says why.
 //! - **The transformation** is the Warp In's (`crate::transform`): its HP interpolates from the Drone's 20 to the
-//!   Beacon's 120, damage staying taken (design change 0110), and it completes one way
+//!   Beacon's 120, damage staying taken, and it completes one way
 //!   (`factions/colonists/economy.md > Completion`). Its only command is Cancel Deployment,
-//!   `ConstructionCommand::CancelTransform` (design change 0116), which turns it back into the Drone at the footprint's
-//!   centre (0109), idle, with the fraction of its HP it had, at least 1 (0111).
-//! - **Beacon Capacity** (design change 0112): the Drone's 1 is freed as it starts, a Beacon costing none, and the
+//!   `ConstructionCommand::CancelTransform`, which turns it back into the Drone at the footprint's
+//!   centre, idle, with the fraction of its HP it had, at least 1.
+//! - **Beacon Capacity**: the Drone's 1 is freed as it starts, a Beacon costing none, and the
 //!   Beacon's 5 comes only with completion: a Beacon under deployment provides none ([`Object::is_deploying`],
 //!   `economy::army`). A cancel takes the 1 back, even over capacity, and is never refused.
-//! - **Defeat** (design change 0113): a Beacon under deployment is a structure, so it keeps its owner in the game; a
+//! - **Defeat**: a Beacon under deployment is a structure, so it keeps its owner in the game; a
 //!   cancel that leaves the player no structure defeats them in that tick (`economy::defeat`).
 //! - **The load** (design change 0114, `factions/colonists/economy.md > Deploying with a load`): kept by the
 //!   transformation (`Transform::load`), lost at completion, carried again by the Drone after a cancel.

@@ -14,7 +14,7 @@
 //!   truth; the placement is refused"), reported to the player as a Place's is (`SimEvent::PlacementRefused`, plan
 //!   decision T4), the Tunnel its constructor.
 //! - **The start** ([`Sim::start_expansion`]): "**Paid when the ghost is placed** ... **Tunnel Space is used once
-//!   construction has started.** Today placing the ghost starts construction at once" (design change 0254): the site
+//!   construction has started.** Today placing the ghost starts construction at once": the site
 //!   comes into the game as the command applies, its owner's, which Tunnel Space counts from then on
 //!   (`economy::army`, an underground structure in the Tunnel Area), at 10% of its MaxHP ("the ConstructionHP Rule
 //!   applies to every expansion (starts at 10%, grows with progress)"), its functions held back as a transforming
@@ -72,7 +72,7 @@ impl Sim {
     }
 
     /// Tunnel `tunnel`'s operation, if it performs one, with how far it is: an expansion's its site's progress
-    /// (`Construction::progress`), an upgrade's its own (slice M4-G). For the Tunnel's InfoPanel: "**The Tunnel
+    /// (`Construction::progress`), an upgrade's its own. For the Tunnel's InfoPanel: "**The Tunnel
     /// meanwhile** shows the progress" (`factions/syndicate/tunnel_menus.md > Expansions under construction`).
     pub fn operation_progress(&self, tunnel: ObjectId) -> Option<(Operation, Progress)> {
         let operation = self.object(tunnel)?.tunnel.as_ref()?.operation?;
@@ -226,7 +226,7 @@ impl Sim {
     /// Plan decision T4 for an Expand (`Sim::report_refusal`): one that the truth refuses as it applies changes
     /// nothing, and the sim reports it with every problem the check finds there (`SimEvent::PlacementRefused`, the
     /// Tunnel as its constructor), so that the client can tell the player: "judged by the truth; the placement is
-    /// refused" (design change 0240), where the ghost judged by what the player knows. Every other refusal of a Tunnel
+    /// refused", where the ghost judged by what the player knows. Every other refusal of a Tunnel
     /// command is silent.
     pub(super) fn report_tunnel_refusal(&mut self, tunnel: ObjectId, command: TunnelCommand, reject: Reject) {
         let (
@@ -252,7 +252,7 @@ impl Sim {
         }
     }
 
-    /// (M5-N8) The expansions' regeneration (module docs), in the economy phase beside the decay: each complete
+    /// The expansions' regeneration (module docs), in the economy phase beside the decay: each complete
     /// underground expansion (`StructureDef::underground`; a Laser Turret, which Agents repair, is none) with a parent
     /// Tunnel (`tunnel::area::parent`: its owner's Tunnel in operation whose area contains it) regains
     /// `tuning::tunnel::Tunnel::expansion_regen_per_second` of its MaxHP a second, up to it (`crate::regeneration`), in

@@ -1,4 +1,4 @@
-//! (M5-N3) The types that research (`StructureDef::research`, plan decision T74): what `defs_are_consistent` checks of
+//! The types that research (`StructureDef::research`, plan decision T74): what `defs_are_consistent` checks of
 //! them.
 
 use crate::defs::{ObjectDef, ObjectKind, StructureDef};

@@ -1,8 +1,8 @@
 //! Design change 0182's Verification (`systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`,
 //! `> AttackingObject > Target inside MinRange`), with a Peacekeeper given a MinRange of 2 grid units (Range 4), and
 //! for the deployed Artillery Rig, which doesn't exist yet, one that can't move either (`defs::test_defs`); and the
-//! Gunner, the first kind with a MinRange of its own (slice M5-A), as one that can't move, at a target and at a location
-//! (slice M5-O3).
+//! Gunner, the first kind with a MinRange of its own, as one that can't move, at a target and at a location
+//! .
 
 use glam::Vec2;
 
@@ -205,7 +205,7 @@ fn auto_targeting_skips_enemies_inside_the_min_range() {
     }
 }
 
-/// Slice M5-A: the Gunner (`factions/cults/units/gunner.md`: "Range: 5 grid units", "MinRange: 2"), the first kind of
+/// The Gunner (`factions/cults/units/gunner.md`: "Range: 5 grid units", "MinRange: 2"), the first kind of
 /// the design with a MinRange, its own def but for a MaxSpeed of 0: a Gunner that can't move, as a garrisoned one will
 /// be (`factions/cults/structures/garrison.md > Garrisoning`: "Militants and Gunners use their own AttackAttributes";
 /// none can be yet). Ordered to attack a Peacekeeper of player 2 that hugs it, it fails the order in its first tick
@@ -248,7 +248,7 @@ fn a_gunner_that_cant_move_fails_its_attack_on_a_target_too_close() {
     assert_eq!(t.pos(1), at, "it never moved");
 }
 
-/// Slice M5-O3: the same at a location (`systems/controls/command_behaviors.md > AttackingLocation`, "Same as
+/// The same at a location (`systems/controls/command_behaviors.md > AttackingLocation`, "Same as
 /// AttackingObject"). The Gunner that can't move is ordered to attack the ground 40 su off its edge, inside its MinRange,
 /// with an Attack Ground 3 grid units off queued after it. The first order fails in its first tick with a
 /// `SimEvent::LocationTooClose` (the client's "Target too close" as well), and the queued one starts in the next tick:

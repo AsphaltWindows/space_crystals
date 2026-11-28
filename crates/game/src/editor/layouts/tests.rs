@@ -66,7 +66,7 @@ fn the_palette_offers_what_the_layout_may_take() {
     assert!(custom.iter().all(|e| e.kind.def().category != Category::Resource));
 }
 
-/// Slice M4-B: the Syndicate's palette on a Skirmish Default map holds its three kinds, one each
+/// The Syndicate's palette on a Skirmish Default map holds its three kinds, one each
 /// (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: one Tier 1 Tunnel, one Hideout, one Agent), and
 /// its missing list names them.
 #[test]

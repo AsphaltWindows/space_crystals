@@ -1,7 +1,7 @@
 //! The pool's shared paths, re-run on the Cathedral (`factions/cults/structures/cathedral.md > Placeholder stats`:
 //! "Panel like the Armory's (choose a kind with Q/W/E/R first, then; README > Choosing Recruits, Release and Eject
 //! All): **Q: Train Disciple**, **A: Release** in the kind menu; **A: Eject All**"; "InternalRecruitCapacity 10,
-//! counting reserved Recruits; so at most 10 orders queued"): Release (design change 0337), Eject All and the reserved
+//! counting reserved Recruits; so at most 10 orders queued"): Release, Eject All and the reserved
 //! units, the capacity (0347 point 5), the evacuation on destruction (0349, `factions/cults/economy.md > Cults
 //! Building Mechanics > Evacuation on Destruction`), and the right-click that sends Recruits in.
 
@@ -53,7 +53,7 @@ fn a_release_lets_a_recruit_out_unchanged_after_4_ticks() {
     assert_eq!(inside(&t, C1).len(), 2);
 }
 
-/// `factions/cults/structures/armory.md > Eject All`, the pool buildings' (design change 0337): "Recruits already
+/// `factions/cults/structures/armory.md > Eject All`, the pool buildings': "Recruits already
 /// reserved by a queued training order are not ejected and remain committed to that order". Two of four Recruits
 /// reserved by two Disciples, Eject All lets the other two out, and the reserved ones stay to be trained in turn; with
 /// only reserved Recruits inside, Eject All has nothing to eject.
@@ -122,7 +122,7 @@ fn ten_queued_fill_the_cathedral_and_an_eleventh_recruit_is_refused() {
     assert!(produced(&t).is_empty());
 }
 
-/// The evacuation on destruction (design change 0349): "**Everyone inside is evacuated alive** [...] a Recruit
+/// The evacuation on destruction: "**Everyone inside is evacuated alive** [...] a Recruit
 /// mid-training comes out as a Recruit"; "**A unit that had finished training** and was waiting for the doorway comes
 /// out **as the trained unit**, with no refund"; "**Orders are cancelled with a full refund**". The Cathedral's exit is
 /// walled off by Mountain, so a first Release's Recruit stays in its doorway: a Disciple trained then waits inside for

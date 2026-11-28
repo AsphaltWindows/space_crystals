@@ -1,6 +1,6 @@
-//! The Garrison's clicks and pointers (slice M5-N2): the four kinds it takes in enter it on a right-click, the sim's
-//! one rule, under the Enter pointer, and never its site; it has no right-click of its own. (M5-S2b) Full and damaged,
-//! it is the Recruits' to repair (design change 0378).
+//! The Garrison's clicks and pointers: the four kinds it takes in enter it on a right-click, the sim's
+//! one rule, under the Enter pointer, and never its site; it has no right-click of its own. Full and damaged,
+//! it is the Recruits' to repair.
 
 use super::*;
 
@@ -71,7 +71,7 @@ fn the_four_kinds_enter_an_own_garrison_under_the_enter_pointer() {
     }
 }
 
-/// (M5-S2b) Design change 0378, answering Q0140 (`factions/cults/units/recruit.md > Right-Click Resolution`: "a damaged
+/// Design change 0378, answering Q0140 (`factions/cults/units/recruit.md > Right-Click Resolution`: "a damaged
 /// enterable building that is **full at the moment of the click** resolves to **Repair** (the pointer shows
 /// Repair)"): over an own Garrison that the sim aims full and damaged (`Aimed::full`, `Aimed::repair`), the Recruit's
 /// right-click is a Repair, under the Repair pointer; the other three kinds, whose types repair nothing, enter it, so

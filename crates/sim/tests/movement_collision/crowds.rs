@@ -24,7 +24,7 @@ fn twenty_units_go_through_a_choke() {
     // Five columns of four, west of the wall, 56 su apart. The group keeps this shape at the click (the magic box),
     // and its units fit through the gaps between those already standing there. In a tighter shape the first
     // arrivals wall off places behind them, and a unit shut out farther than 2 GU from its place gives up
-    // (design changes 0026 and 0027).
+    // .
     let mut n = 0;
     for col in 0..5 {
         for row in 0..4 {
@@ -39,7 +39,7 @@ fn twenty_units_go_through_a_choke() {
     for id in 1..=n {
         assert_eq!(t.status(id), MoveStatus::Arrived, "#{id}:\n{}", t.ascii(None));
         assert!(t.pos(id).x > 704.0, "#{id} is through the choke");
-        // (M4-W3) 192 su, three tiles (160 until design change 0323): one unit, shut out of its place by those that
+        // 192 su, three tiles (160 until design change 0323): one unit, shut out of its place by those that
         // arrived before it, stops 165 su from the click. Its contact steps round them are a whole width each
         // (`docs/movement.md > 6.3`), so it has arrived by the occupied-target rule a step farther out than a unit
         // that shuffled along them; every unit is through the choke and has arrived, and no move fails.

@@ -1,4 +1,4 @@
-//! Scripted build orders (slice M2-J1), for tests that play an opening the way a player would: with the player's own
+//! Scripted build orders, for tests that play an opening the way a player would: with the player's own
 //! `Command::Construction` and `Command::Production`, through the command gate, never with debug commands. The
 //! economy oracle (`tests/economy_oracle/`) checks `factions/gdo/economy.md > Opening Economy Baseline` with them,
 //! and the golden game `gdo_opening` (`tests/golden/gdo.rs`) plays one. A Colonists player's line
@@ -12,9 +12,9 @@
 //!    check accepts ([`first_spot`]);
 //! 2. then each track in turn issues its next order, once the bank covers its cost (as the tracks before it in this
 //!    tick left the bank) and its builder is free: a constructor that is idle or places its ready building in this
-//!    tick (the Place applies first), a producer with nothing queued, a Beacon (slice M3-K1) whose Warp In the
+//!    tick (the Place applies first), a producer with nothing queued, a Beacon whose Warp In the
 //!    placement check allows now, unturned (`Sim::warp_in_check`). Nothing that transforms is free: a building under
-//!    Warp In and a Beacon under deployment take only their cancel (design change 0116). The builder is the player's
+//!    Warp In and a Beacon under deployment take only their cancel. The builder is the player's
 //!    first object of the order's `by` kind, by id; a constructor or producer that came into the game in a tick
 //!    takes orders from the next (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`).
 //!
@@ -306,7 +306,7 @@ pub(crate) fn owned(sim: &Sim, player: PlayerId) -> BTreeSet<ObjectId> {
 
 /// What event `e` gives back in `resource` to the player who owned `own` as the step started ([`owned`]), if it
 /// reports a refund for one of them: a construction's, a production's or a Warp In's (`economy::Refund`), and an
-/// expansion's, by its Tunnel (design change 0254), in Space Crystals; a Build order's that went before its site
+/// expansion's, by its Tunnel, in Space Crystals; a Build order's that went before its site
 /// started, and a cancelled site's, in the resource of its price (`construction::site::BuildPrice`: a Tunnel's
 /// Supplies, design change 0233; a Cults building's Space Crystals, slice M5-E); an upgrade's, in Supplies (design
 /// change 0232).
@@ -356,7 +356,7 @@ pub struct Entry {
     pub mined: u32,
     /// Each patch that lost crystals in the step, by id, and how many: its plate's lump.
     pub paid: Vec<(ObjectId, u32)>,
-    /// What the player's workers delivered: their `SimEvent::ResourcesDelivered` of Space Crystals (slice M3-K1).
+    /// What the player's workers delivered: their `SimEvent::ResourcesDelivered` of Space Crystals.
     pub delivered: u32,
     /// Each delivery of the step: the worker, and what it delivered.
     pub deliveries: Vec<(ObjectId, u32)>,

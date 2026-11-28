@@ -5,10 +5,10 @@
 //! Every position this module returns passed [`World::is_free`], the exact predicates of invariants I1 and I2
 //! (`docs/movement.md > 8`), against the tiles and against every unit at the position it has right now. Units are
 //! committed one after another, so no two ever come to overlap, by construction (`docs/movement.md > 4`), but
-//! those `space::blocks` lets through each other (design change 0106). When a candidate
+//! those `space::blocks` lets through each other. When a candidate
 //! fails that test (a rounding corner case), the unit stays where it is, which is free by induction.
 //!
-//! (M5-V1) A unit whose Silhouette turns with its facing (`space::Body::oriented`) is tested in its turned shape, at
+//! A unit whose Silhouette turns with its facing (`space::Body::oriented`) is tested in its turned shape, at
 //! the facing its tick has turned it to so far ([`World::body`], [`World::mine`]); its turn is tried in `turn`
 //! ([`World::turn`]). Its contacts are those of its shape, and so are those of a square box against it
 //! (`space::contact`, `space::overlaps`); where such a contact leaves the move is the halving of [`World::up_to`].
@@ -53,7 +53,7 @@ pub(super) struct World<'a> {
     /// Scratch of [`World::lane`].
     pub lanes: &'a mut Vec<Lane>,
     pub counters: &'a mut MoveCounters,
-    /// (M5-V1) The moving unit as its tick has turned it so far: `bodies[me]`, with a Silhouette that turns with its
+    /// The moving unit as its tick has turned it so far: `bodies[me]`, with a Silhouette that turns with its
     /// facing turned to it ([`World::turn`]). It is what [`World::body`] returns and every move of the unit is tested
     /// in; `bodies[me]` stays as the tick began, which the exceptions of `space::blocks` read.
     pub mine: Body,
@@ -76,11 +76,11 @@ pub(super) struct Moved {
     pub forward: bool,
     /// The unit (index into `bodies`) that blocked the way to the steering target, if one did.
     pub blocker: Option<usize>,
-    /// (M3-G) The step is one aside: along its blocker's face, or straight across to a lane. It doesn't get the
+    /// The step is one aside: along its blocker's face, or straight across to a lane. It doesn't get the
     /// unit on (`forward` is false), but it is how the unit gets round. A unit with momentum needs many ticks for
     /// it, and isn't blocked while it makes them (`super::follow`).
     pub aside: bool,
-    /// (M3-G) The step is a slide along tiles: the way to the steering target ran into a blocked tile or the map's
+    /// The step is a slide along tiles: the way to the steering target ran into a blocked tile or the map's
     /// edge, and the step is what was left of it. A unit with momentum makes the move it asked for itself and
     /// meets the tile (`super::drag`, design change 0035).
     pub slid: bool,
@@ -95,14 +95,14 @@ fn turned_90(d: Vec2, side: Side) -> Vec2 {
 }
 
 impl World<'_> {
-    /// The moving unit, (M5-V1) as its tick has turned it so far ([`World::mine`]).
+    /// The moving unit, as its tick has turned it so far ([`World::mine`]).
     pub(super) fn body(&self) -> &Body {
         &self.mine
     }
 
-    /// **The one collision exception against tiles** (design changes 0080 and 0145): for a unit still in the exit
+    /// **The one collision exception against tiles**: for a unit still in the exit
     /// doorway of the building that released it, whether its box, with half extents `half`, may be at `to`, coming
-    /// from `from`. That building's tiles don't block it, but for ground under them it can't stand on (slice M5-Z1),
+    /// from `from`. That building's tiles don't block it, but for ground under them it can't stand on,
     /// every other blocked tile does (`ExitDoor::box_clear`), and it may only come out of the footprint
     /// (`ExitDoor::allows`). `None` for every other unit: the tiles block it as they are.
     fn door_free(&self, half: Vec2, from: Vec2, to: Vec2) -> Option<bool> {
@@ -124,7 +124,7 @@ impl World<'_> {
         let reach = self.body().half.max_element() + d.abs().max_element();
         (reach <= SU_PER_GU && grid.open_around(pos))
             || nav::los(grid, self.body().half, pos, pos + d)
-            // (M5-V1) The bounding box of a turned Silhouette is wider than it at a corner: the shape decides.
+            // The bounding box of a turned Silhouette is wider than it at a corner: the shape decides.
             || (self.body().oriented.is_some() && self.body().shape_at(pos).tile_contact(d, grid).is_none())
     }
 
@@ -136,7 +136,7 @@ impl World<'_> {
             return None;
         }
         self.counters.unit_sweeps += 1;
-        // (M5-V1) Its shape as turned so far; the exceptions are read where its tick began.
+        // Its shape as turned so far; the exceptions are read where its tick began.
         let (me, start) = (*self.body(), &self.bodies[self.me]);
         let (lo, hi) = (pos.min(pos + d) - me.half, pos.max(pos + d) + me.half);
         let mut best: Option<Hit> = None;
@@ -180,11 +180,11 @@ impl World<'_> {
         self.fits(me, who, pos)
     }
 
-    /// [`World::is_free_for`] for unit `who` (an index into `bodies`) as `me` says it lies: (M5-V1) the moving unit
+    /// [`World::is_free_for`] for unit `who` (an index into `bodies`) as `me` says it lies: the moving unit
     /// turned some way ([`World::turn`]). The exceptions of `space::blocks` are read from `bodies[who]`, as its tick
     /// began.
     fn fits(&self, me: &Body, who: usize, pos: Vec2) -> bool {
-        // (G) In the open, a small box is clear of the tiles without a look at them. (M5-V1) A turned Silhouette
+        // (G) In the open, a small box is clear of the tiles without a look at them. A turned Silhouette
         // where its bounding box isn't: the shape itself decides (`Shape::clear_on`).
         let clear = |grid: &NavGrid| {
             (me.half.max_element() <= SU_PER_GU && grid.open_around(pos))
@@ -226,7 +226,7 @@ impl World<'_> {
     }
 
     /// `pos` moved along `d` up to the contact with `hit` (`docs/movement.md > 6.3`: advance to contact). On the
-    /// contact axis the position is assigned from the blocker's edge. `pos` itself if that spot isn't free. (M5-V1)
+    /// contact axis the position is assigned from the blocker's edge. `pos` itself if that spot isn't free.
     /// Where one of the two turns with its facing, the sweep's contact, or the free part of the way to it
     /// ([`World::free_part`]): no edge to assign from.
     fn up_to(&mut self, pos: Vec2, d: Vec2, hit: Hit) -> Vec2 {
@@ -268,7 +268,7 @@ impl World<'_> {
         } else if let Some(grid) = self.grid
             && self.body().oriented.is_some()
         {
-            // (M5-V1) A turned Silhouette slides up to where it meets the tiles, or as near as is free: no border it
+            // A turned Silhouette slides up to where it meets the tiles, or as near as is free: no border it
             // rests on is a whole number of su from its centre.
             if let Some(t) = self.body().shape_at(pos).tile_contact(to - pos, grid) {
                 to = self.free_part(pos, to - pos, t);
@@ -338,7 +338,7 @@ impl World<'_> {
     }
 
     /// [`World::resolve`] for a unit that goes round a standing unit on the **near side** if `near_side`
-    /// ([`World::around`]): the units with momentum (slice M3-G). `speed` is how far the unit moves in a tick: `d`
+    /// ([`World::around`]): the units with momentum. `speed` is how far the unit moves in a tick: `d`
     /// is shorter next to its steering target, and a contact step isn't.
     #[expect(
         clippy::too_many_arguments,

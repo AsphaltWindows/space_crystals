@@ -1,6 +1,6 @@
 //! The scratch of phase 5d (`docs/movement.md > 3`) and the bodies it is built from: every unit as the others see it
 //! this tick ([`Body`], [`body_of`]), the objects the units head for ([`Chased`]), the collision layers, the turn
-//! budget phase 5e reads ([`Turns`]) and (M5-V4) the tick's crushes. Rebuilt from the objects every tick by
+//! budget phase 5e reads ([`Turns`]) and the tick's crushes. Rebuilt from the objects every tick by
 //! `super::step`.
 
 use glam::Vec2;
@@ -33,7 +33,7 @@ pub struct MoveCounters {
 }
 
 /// The collision layers with hard collision (`docs/movement.md > 6.1`): ground and underground. Air units have
-/// none: they collide with nothing, and (M5-H1) keep apart softly after the moves ([`air`]).
+/// none: they collide with nothing, and keep apart softly after the moves ([`air`]).
 pub(super) const LAYERS: usize = 2;
 
 pub(super) fn layer_of(domain: Domain) -> Option<usize> {
@@ -66,7 +66,7 @@ pub(crate) struct Chased {
 
 /// (G) The one turn budget of a tick (`docs/movement.md > 6.3`): a unit turns at most its [`turn_rate`] per tick in
 /// all. Phase 5d notes here the angle it turned each unit, and phase 5e's Aiming turns a unit only by what is left
-/// of the budget (`combat::step`). By ascending id; a unit that didn't turn isn't listed, nor (M5-V2) one whose model
+/// of the budget (`combat::step`). By ascending id; a unit that didn't turn isn't listed, nor one whose model
 /// turns it by its speed ([`turn_rate`] 0: a Glider, a FixedTurnRadiusMovement unit), which has no budget to spend.
 /// Listed, it would leave its aim a negative budget, which `math::turn_toward` spends as a positive one: the aim of a
 /// base would turn it in place by as much again.
@@ -106,16 +106,16 @@ pub(crate) struct Scratch {
     pub(super) lanes: Vec<collide::Lane>,
     /// The sidesteps asked of idle units this tick (`yielding`), applied when every unit has moved.
     pub(super) requests: Vec<yielding::Request>,
-    /// (M4-S2) The footprints of the lowered pop-up turrets that want to rise and have a unit over them
+    /// The footprints of the lowered pop-up turrets that want to rise and have a unit over them
     /// (`popup::is_blocked`), each with its owner: their owners' idle units there are asked to step off
     /// (`yielding::make_way`).
     pub(super) rising: Vec<(Option<PlayerId>, Vec2, Vec2)>,
     /// The angle each unit turned in this tick's phase 5d, for 5e.
     pub(super) turns: Turns,
     pub(super) counters: MoveCounters,
-    /// (M5-H1) The air units' separation ([`air`]).
+    /// The air units' separation ([`air`]).
     pub(super) air: air::Scratch,
-    /// (M5-V4) This tick's crushes, in the order they came ([`crush`]).
+    /// This tick's crushes, in the order they came ([`crush`]).
     pub(super) crushed: Vec<crush::Crush>,
 }
 
@@ -138,14 +138,14 @@ fn heading_of(pos: Vec2, mover: &Mover) -> Vec2 {
     target.map_or(Vec2::ZERO, |&target| target - pos)
 }
 
-/// (M5-V1) How unit `o`'s Silhouette, of half extents `half`, lies if it turns with the facing
+/// How unit `o`'s Silhouette, of half extents `half`, lies if it turns with the facing
 /// (`defs::ObjectDef::silhouette_turns`): along its facing. `None` for a square one.
 pub(super) fn oriented_of(o: &Object, half: Vec2) -> Option<space::Oriented> {
     (o.def().silhouette_turns()).then(|| space::Oriented::facing(half, o.facing))
 }
 
 /// A unit as the others see it this tick; `movement`, its movement numbers (`Object::movement`); `half`, half its
-/// Silhouette. (M5-V1) One that turns with the facing lies along it ([`oriented_of`]), its box the bounding box of
+/// Silhouette. One that turns with the facing lies along it ([`oriented_of`]), its box the bounding box of
 /// that.
 pub(super) fn body_of(o: &Object, mover: &Mover, movement: &MovementAttrs, half: Vec2) -> Body {
     // Also while it waits for a path: a unit that just planned again is still on its way.
@@ -166,13 +166,13 @@ pub(super) fn body_of(o: &Object, mover: &Mover, movement: &MovementAttrs, half:
         gathers: gather::on_gather_job(o),
         leads: stuck::leads(mover),
         moved: mover.last_progress,
-        // (M5-V4) Set for the unit's own turn alone (`super::crush::drives`).
+        // Set for the unit's own turn alone (`super::crush::drives`).
         crushes: false,
         crushable: o.def().unit.as_ref().is_some_and(|unit| unit.base_def().crushable),
     }
 }
 
-/// A unit that takes part in movement: its definition, (M5-N1a) its movement numbers as its Augmentations make them
+/// A unit that takes part in movement: its definition, its movement numbers as its Augmentations make them
 /// at its owner's levels in `research` (`Object::movement_ref`: its kind's own, or made in `slot`), and its half
 /// extents.
 pub(super) fn unit_of<'a>(

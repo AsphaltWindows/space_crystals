@@ -1,4 +1,4 @@
-//! (M5-S8) The Rocketman's missiles' bursts (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`,
+//! The Rocketman's missiles' bursts (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`,
 //! design change 0445, answering Q0173) through the whole sim, with its own def: the domain each keeps, of what it was
 //! fired at (`area::blast_domain`), fixed as it leaves; and a locked one's whose target left the game in flight (the
 //! placeholder of `super::super::homing`). The design change's Verification is played in

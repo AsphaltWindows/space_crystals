@@ -1,5 +1,5 @@
 //! What an illusion mirrors of its parent (`factions/cults/units/disciple.md > Spells > Mirage`): the channel's stance
-//! ("**Shroud mirroring**"), and the energy it shows (design change 0452).
+//! ("**Shroud mirroring**"), and the energy it shows.
 
 use super::*;
 use sc_sim::Target;

@@ -126,7 +126,7 @@ fn sloped_tiles() {
     );
 }
 
-/// Rule 4 (design change 0095): every tile Visible to the placing player in a game, as their sight is now; no sight
+/// Rule 4: every tile Visible to the placing player in a game, as their sight is now; no sight
 /// is needed for a Starting Layout.
 #[test]
 fn tiles_out_of_sight() {

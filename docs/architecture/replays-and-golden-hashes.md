@@ -62,7 +62,7 @@ unchecked.
   `cults_mirage` (slice M6-CM, below), `gdo_air` (slice M6-GH2, below), `syndicate_sludge` (slice M6-SB, below),
   `syndicate_transport` (slice M6-ST1, below), `gdo_dragonflies` (slice M6-GL, below) and `gdo_supplies` (slice
   M6-GS1, below), are blessed as replays
-  with a checkpoint every 32 ticks and at the end, in `crates/sim/tests/golden/<name>.json`. Another, `area_attacks` (slice M4-O), is a unit test
+  with a checkpoint every 32 ticks and at the end, in `crates/sim/tests/golden/<name>.json`. Another, `area_attacks`, is a unit test
   (`combat/projectiles/golden.rs`), as it plays test throwers (`combat::testing`): grenades in flight, blasts over a
   hidden Hideout and a group, an Attack Ground. Its file is `tests/golden/test_defs/area_attacks.json`, out of the
   client's playback of `tests/golden/*.json`, which knows only the game's types. The test plays each game from its definition, checks that the
@@ -97,7 +97,7 @@ unchecked.
   and trains four Militants; in `cults_vs_syndicate` (to 2:55, where it ends) it builds the Armory first, then a
   Gunworks, and trains eight Militants and three Gunners (slice M5-N1a's first step) of the Recruits it has no seat
   for, which attack-move in a wave to player 2's Tunnel, while player 2 plays the Syndicate: two Agents, an Optics Lab,
-  a Laser Turret from the Tunnel's ExpandMenu (slice M5-Y) and four Guards at its patch. Three Militants die
+  a Laser Turret from the Tunnel's ExpandMenu and four Guards at its patch. Three Militants die
   before the turret is destroyed, and then the Tunnel falls, which defeats player 2. Both players' books balance
   every step, player 2's Supplies too. In `cults_garrison` (to 0:40, on a test map) three Militants and a Gunner go
   into a Garrison through its door, and four Agents and two Grenadiers attack-move onto it: the four fire from the
@@ -182,7 +182,7 @@ unchecked.
   bring the three down without a miss, and the station scans again in tick 1300, its cooldown over at the end of 1297,
   16 ticks later than at full Power. In `gdo_vehicles` (to 1:40, debug commands on for player 1's Space Crystals and
   2 Supplies) a Factory trains two Raptors and two Twisters, which drive out of side B and park round its default
-  rally point, the first on it and each other at the free spot nearest it (design change 0451), then attack-move onto
+  rally point, the first on it and each other at the free spot nearest it, then attack-move onto
   four Recruits and two Sparrows: the Raptors' missiles kill the Recruits, the Twisters' machine guns, which hit air
   alone, the Sparrows, all six down by 1:34 (by 1:33 before design change 0454, whose repositioning backs a Raptor up
   from a Recruit inside the circles it turns on). In `syndicate_air` (to 1:33.75, on an open test map, debug commands on
@@ -244,7 +244,7 @@ unchecked.
   with a Supply the runs brought (`expect`: every landing, load and payment, the bank at 12 Supplies). The
   ignored
   `tests/skirmish_soak.rs`
-  (slice M3-K2) plays the Colonists' two players for 10 minutes, twice, until player 1's field runs out: the
+  plays the Colonists' two players for 10 minutes, twice, until player 1's field runs out: the
   movement invariants and the books every tick, no dangling id, no order stuck in one step beyond a bound (a waiting
   Drone re-checks within 16 ticks once its patch is free), the field's 12000 crystals all delivered, no game end, and
   the hash every 64 ticks equal over both runs and the replay

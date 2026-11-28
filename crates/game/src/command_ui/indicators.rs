@@ -1,5 +1,5 @@
 //! Command indicators (`systems/controls/hud.md > CommandIndicators`), placeholders until the art
-//! (Q0001):
+//! :
 //!
 //! - **Markers** at the targets of the current orders of the local player's selected units (`> Indicator
 //!   assignments`): a ring with a dot on the ground for a Location indicator (Move, AttackMove, Patrol, AttackGround;
@@ -89,7 +89,7 @@ pub enum Indicator {
     /// `> Object Indicator`: a marker around an object's perimeter, as the local player knows the object
     /// ([`targets`]).
     Object { id: ObjectId, color: Color },
-    /// `> Gathering markers` (design change 0201): an Object indicator with a look of its own, one of the three
+    /// `> Gathering markers`: an Object indicator with a look of its own, one of the three
     /// gathering markers ([`gathering`]), around an object as the local player knows it.
     Gathering { id: ObjectId, marker: GatheringMarker },
 }
@@ -153,9 +153,9 @@ impl Plugin for IndicatorsPlugin {
 pub fn order_color(kind: OrderKind) -> Option<Color> {
     match kind {
         // `> Indicator assignments` has no row for a Deploy: placeholder, it shows as a Move to its site's centre
-        // beside its ghost (slice M3-J1); a Build too (slice M4-E).
+        // beside its ghost; a Build too.
         OrderKind::Move(_) | OrderKind::Deploy { .. } | OrderKind::Build { .. } => Some(MOVE_COLOR),
-        // `> Indicator assignments`: "Reverse | Location | Green" (slice M5-V2).
+        // `> Indicator assignments`: "Reverse | Location | Green".
         OrderKind::Reverse(_) => Some(MOVE_COLOR),
         // A Prism's thrust (`sc_sim::thrust`): **Placeholder (not in the design: `> Indicator assignments` has no row
         // for it)**, a Location, the Move's.
@@ -164,10 +164,10 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
         // `> Indicator assignments` has no row for it)).
         OrderKind::Relay { .. } => None,
         // `> Indicator assignments`: "Enter | Object | Green", the Move's green (slice M4-C; its look is M4-J1's).
-        // (M5-E) No row for an Assist either: placeholder, the Enter's (its look is slice M5-J1's). (M5-N8) Nor for a
+        // No row for an Assist either: placeholder, the Enter's (its look is slice M5-J1's). Nor for a
         // Repair: the same placeholder.
         OrderKind::Enter(_) | OrderKind::Assist(_) | OrderKind::Repair(_) => Some(MOVE_COLOR),
-        // (M6-GH1) No row for a Rebase either, an aircraft's flight to the Airfield it is assigned to: the same
+        // No row for a Rebase either, an aircraft's flight to the Airfield it is assigned to: the same
         // placeholder.
         OrderKind::Rebase(_) | OrderKind::Land(_) => Some(MOVE_COLOR),
         // Design change 0201: the gathering markers' own colours. No row for a Supply Chopper's Pick Up
@@ -176,15 +176,15 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
         OrderKind::Gather(_) | OrderKind::PickUpSupplies(_) => Some(GATHER_COLOR),
         OrderKind::DropOff(_) | OrderKind::DropOffSupplies(_) => Some(RETURN_COLOR),
         OrderKind::AttachToTower(_) => Some(MOVE_COLOR),
-        // (M6-GS2) No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's.
+        // No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's.
         OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => Some(MOVE_COLOR),
-        // `> Indicator assignments`: "AttackGround | Location | Red" (slice M4-O). (M5-K) No row for a Target Lock:
+        // `> Indicator assignments`: "AttackGround | Location | Red". No row for a Target Lock:
         // placeholder, the Attack's.
         OrderKind::Attack(_) | OrderKind::AttackGround(_) | OrderKind::TargetLock(_) => Some(ATTACK_COLOR),
         OrderKind::AttackMove(_) | OrderKind::Patrol(_) => Some(AGGRESSIVE_COLOR),
-        // (M5-N4b) A Shroud is channelled where the Disciple stands: no target; (M6-GD) a Launch puts the drone over
-        // its operator; (M6-GH1) a Return to Base names none, its Airfield being the aircraft's base; (M6-GA) a vehicle
-        // deploys where it stands; (M6-ST1) a carrier unloads round itself.
+        // A Shroud is channelled where the Disciple stands: no target; a Launch puts the drone over
+        // its operator; a Return to Base names none, its Airfield being the aircraft's base; a vehicle
+        // deploys where it stands; a carrier unloads round itself.
         OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch | OrderKind::ReturnToBase => None,
         OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
     }

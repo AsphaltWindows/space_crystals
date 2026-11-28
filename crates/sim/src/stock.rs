@@ -1,4 +1,4 @@
-//! (M6-GD) Unit stocks — plan decision T89, `factions/gdo/units/drone_operator.md > Drone Stock`: "Starts with **1**
+//! Unit stocks — plan decision T89, `factions/gdo/units/drone_operator.md > Drone Stock`: "Starts with **1**
 //! drone when trained; holds a **maximum of 1**"; "**Build Drone** is one of the Drone Operator's abilities: once its
 //! drone has been used, it purchases/builds a replacement". A unit whose type has a stock (`UnitDef::stock`) holds a
 //! [`Stock`]: how many items it has, and the purchase under way.

@@ -10,7 +10,7 @@ fn blocked(t: &TestSim, x: i32, y: i32) -> bool {
 }
 
 /// `core/map.md > SpaceCrystalsPatch`: "When a patch is fully depleted, it disappears from the map", and its tile
-/// opens (design change 0038). Design change 0138: the last load is what is left, after the full MiningDuration.
+/// opens. Design change 0138: the last load is what is left, after the full MiningDuration.
 /// Design change 0134: the Drone that mined it looks for another patch where it stands, and goes on there once it
 /// has delivered.
 #[test]
@@ -55,7 +55,7 @@ fn a_depleted_patch_disappears_and_its_drones_go_on_at_another() {
     assert_eq!(order(&t, 4), Some(OrderKind::Gather(id(2))));
 }
 
-/// `> When a Gather ends` (design change 0123): with no patch left, the Gather ends, after the Drone has delivered
+/// `> When a Gather ends`: with no patch left, the Gather ends, after the Drone has delivered
 /// its load. Design change 0134 (its Verification: "Deplete the last patch: Drones arrive, find nothing, deliver
 /// any load and idle"): the Drone on its way back to the patch walks on to where it was before it looks round.
 #[test]

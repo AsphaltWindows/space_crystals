@@ -72,7 +72,7 @@ pub(crate) fn walking_keys<'a>(
 }
 
 /// The grid of `nav` that a unit of type `unit` with silhouette `silhouette` walks on, by its class
-/// (`UnitDef::nav_class`: (M6-ST1) by its type's own Domain over its base's); `None` for one that walks on none (an air
+/// (`UnitDef::nav_class`: by its type's own Domain over its base's); `None` for one that walks on none (an air
 /// unit). Every unit in the game has its grid ([`NavState::cover`]), so a missing one is a bug, and a debug build
 /// doesn't let it pass: its readers (the movement step, a doorway's or an evacuation's spot, the destinations, the
 /// gathering) would take the unit's ground for open.

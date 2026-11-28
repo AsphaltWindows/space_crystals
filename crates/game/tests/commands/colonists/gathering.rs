@@ -1,9 +1,9 @@
-//! The Colonists' gathering UI (slice M3-J2) on a field of its own ([`gathering_game`]): a Drone's right-click
+//! The Colonists' gathering UI on a field of its own ([`gathering_game`]): a Drone's right-click
 //! (`factions/colonists/units/drone.md > Right-Click Resolution`), each selected unit resolving its own, with the
 //! pointer it shows (`systems/controls/hud.md > PointerDisplayType > Resolution Rules`); a load carried,
 //! on the map and in the InfoPanel; a portal's rally point on a patch; the portals' units not in the game yet (design
 //! change 0124). A Drone's S, Set Drop-off: `drop_off`; the Egress Node's F, Select Returning Drones: `returning`; the
-//! gathering markers (design change 0201): `markers`. A right-click on a patch remembered in the fog (design change
+//! gathering markers: `markers`. A right-click on a patch remembered in the fog (design change
 //! 0139) is `remembered`'s (`drones_right_clicked_on_a_greyed_patch_walk_there_and_mine`).
 
 mod drop_off;
@@ -251,7 +251,7 @@ fn drones_and_a_sabre_each_resolve_their_own_right_click() {
 }
 
 /// `factions/colonists/units/drone.md > Right-Click Resolution`: "Own Egress Node while carrying → Drop Off", and an
-/// empty Drone "gets a Move there" (design change 0140). With a Drone carrying its load back and an empty one selected,
+/// empty Drone "gets a Move there". With a Drone carrying its load back and an empty one selected,
 /// the pointer over the node is Mixed (ReturnResources for the one, "Cursor over drop-off point (resource gatherer
 /// carrying resources)", Move for the other), and one right-click gives each its own. Once the load is in the bank, a
 /// right-click there moves both, under the Move pointer.
@@ -320,7 +320,7 @@ fn a_drone_shows_the_load_it_carries() {
 /// `systems/controls/hud.md > CommandIndicators > Indicator assignments`: "Rally point (own or neutral
 /// object) | Object | Green". A Robo Portal right-clicked onto a patch rallies there, under the Move pointer
 /// ("Selection is a production building: Move (rally point)"), and while it is selected a green ring marks the patch,
-/// with its line from the portal. Its Drones gather there (design change 0136): `remembered`.
+/// with its line from the portal. Its Drones gather there: `remembered`.
 #[test]
 fn a_portal_rallied_on_a_patch_marks_the_patch() {
     let mut app = gathering_game();
@@ -346,7 +346,7 @@ fn a_portal_rallied_on_a_patch_marks_the_patch() {
 }
 
 /// Design change 0124: "Buildings and units whose costs are TBD show in their slot, unavailable": the Robo Portal's W
-/// Scout, the Bio Portal's W Lancer and E psionic unit (slice M3-J2). Pressing one, by its hotkey or on the panel,
+/// Scout, the Bio Portal's W Lancer and E psionic unit. Pressing one, by its hotkey or on the panel,
 /// trains nothing and says why (design change 0162: "Not available yet").
 #[test]
 fn a_portals_units_not_in_the_game_yet_are_unavailable() {

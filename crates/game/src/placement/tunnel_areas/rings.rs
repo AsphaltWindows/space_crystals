@@ -17,12 +17,12 @@
 //!     never explored is unknown, the map's edge always known);
 //!   - in the area of one of the player's own other Tunnels ([`own_areas`]). A reading: the areas the ghost's own check
 //!     counts against their Tunnels (`sc_sim::Sim::build_check`), each of which would block the upgrade once built: a
-//!     Tunnel's at its tier, an upgrading one's at the target tier it reserves (slice M4-G), a site's (design change
+//!     Tunnel's at its tier, an upgrading one's at the target tier it reserves, a site's (design change
 //!     0289 point 3), and each pending Tunnel ghost's Tier 1 area (0289 point 2), but those of the Agent placing, which
 //!     a click without Shift replaces, as the check leaves them out;
 //!   - never another player's: "Enemy areas stay hidden, so an unseen enemy Tunnel can still block an upgrade".
 //!
-//! **The look**, placeholders until the art (Q0001): each ring's cells in its own tint ([`RING_COLORS`]), a line along
+//! **The look**, placeholders until the art: each ring's cells in its own tint ([`RING_COLORS`]), a line along
 //! its outer edge, its red cells red ([`BLOCKED_FILL`]); not on the tiles the player hasn't explored, which stay black,
 //! nor off the map, where the view never goes (the camera keeps to the map: `crate::camera::clamp_center`). Where a
 //! ring runs off the map, a red line along the map's edge shows it instead ([`edge_marks`]), on the edge's explored

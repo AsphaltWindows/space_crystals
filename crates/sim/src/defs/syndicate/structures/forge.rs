@@ -1,5 +1,5 @@
 //! The Forge — `factions/syndicate/structures/forge.md` (design change 0367's placeholders; slice M6-SK: its numbers;
-//! slice M6-SD: a Tier 2 Tunnel builds it).
+//! A Tier 2 Tunnel builds it).
 
 use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -26,7 +26,7 @@ pub(crate) const FORGE: ObjectDef = ObjectDef {
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
     armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation` (design change 0005): "Syndicate underground expansions (inside a Tunnel Area) may be
+    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
     // placed on sloped tiles".
     needs_flat_ground: false,
     structure: Some(StructureDef {
@@ -49,7 +49,7 @@ pub(crate) const FORGE_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 2,     // Tier Requirement - 2
     cost: 200,   // Cost 200 Space Crystals
     frames: 480, // Build Time 480 frames (30 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254): "the ConstructionHP
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
     // Rule applies to every expansion (starts at 10%, grows with progress)".
     start_hp: 0.1,
 };
@@ -59,7 +59,7 @@ mod tests {
     use super::*;
     use crate::defs::syndicate::tests::assert_expansion;
 
-    /// The stat block (design change 0367): an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind a
+    /// The stat block: an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind a
     /// Vehicle Assembly, with no commands; a Tier 2 Tunnel's for 200 Space Crystals in 480 frames, live since slice
     /// M6-SD.
     #[test]

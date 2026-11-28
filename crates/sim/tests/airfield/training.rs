@@ -1,6 +1,6 @@
 //! The Airfield's Hornet (`factions/gdo/structures/airfield.md > Produces (so far)`): "Hornet: 150 Space Crystals,
 //! 320 frames", and its 2 Supplies (design changes 0435 and 0441: "Paid with the Space Crystals at the moment of
-//! queueing (the order needs enough of both), and refunded with them on cancel"). A new Hornet appears (M6-GH2)
+//! queueing (the order needs enough of both), and refunded with them on cancel"). A new Hornet appears
 //! landed on a free slot of the Airfield (design change 0428 point 2, which replaced slice M6-GH1's appearance over its
 //! centre), assigned to it.
 
@@ -48,12 +48,12 @@ fn until_produced(t: &mut TestSim, producer: u32) -> (Tick, u32) {
     }
 }
 
-/// The Hornet comes out 320 frames after its Q, (M6-GH2) landed on the first slot of its Airfield (design change 0428
+/// The Hornet comes out 320 frames after its Q, landed on the first slot of its Airfield (design change 0428
 /// point 2: "New aircraft appear **landed on a free slot** [...] with no rally point they stay landed"), assigned to
 /// the Airfield that built it (`systems/mechanics/aircraft_landing.md > Assigned base`: "An aircraft is assigned to the
 /// Airfield that built it") with its 5 missiles, and stays there without a rally point (`ExitRule::Pad`). The next,
 /// with a rally point set on the ground, appears on the next free slot, facing it, and takes off and flies there: its
-/// default order on the point, a Move (design change 0136).
+/// default order on the point, a Move.
 #[test]
 fn a_new_hornet_appears_landed_on_its_airfield_assigned_to_it() {
     let mut t = field(|builder| builder);

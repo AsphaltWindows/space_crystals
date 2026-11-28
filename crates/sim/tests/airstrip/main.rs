@@ -2,14 +2,14 @@
 //! `factions/cults/units/sparrow.md`): the Armory's pool path as data (plan decision T71), whose trained aircraft takes
 //! off along the runway (`ExitRule::Runway`, `production::Runway`), one test binary:
 //! - `takeoff`: a Sparrow appears over the runway's B end facing C at IdleSpeed, speeds up along the runway and, past
-//!   C, flies to the rally point; with none it circles 2 grid units past C (design change 0354); it never pauses: an
+//!   C, flies to the rally point; with none it circles 2 grid units past C; it never pauses: an
 //!   occupied doorway holds the Recruits back, never a Sparrow (`core/entities.md > Structure Type > Exit Doorway`:
 //!   "Aircraft [...] are not covered by this rule");
-//! - `training`: Q pays 75 Space Crystals and reserves the Recruit inside the longest (design change 0332), which comes
-//!   out a Sparrow at full HP, its augmentations lost (design change 0330); X gives both back; Eject All lets the
+//! - `training`: Q pays 75 Space Crystals and reserves the Recruit inside the longest, which comes
+//!   out a Sparrow at full HP, its augmentations lost; X gives both back; Eject All lets the
 //!   Recruits out of side C's doorway, onto the ground; a right-click on the Airstrip is a Recruit's Enter, and a
 //!   Sparrow's Move: it never lands;
-//! - `combat`: it strafes a group of Agents, which can't hit it; Militants, Guards, the Laser Turret and (slice M5-N6)
+//! - `combat`: it strafes a group of Agents, which can't hit it; Militants, Guards, the Laser Turret and
 //!   the Seeker hit it, and Peacekeepers, Legionnaires and Agents can't (their TargetDomain is Ground);
 //! - `destruction`: a destroyed Airstrip evacuates its pool, refunded, and leaves the Sparrows in the air alone, one
 //!   still on its takeoff run, which flies on to its rally point, or circles 2 grid units past C without one, never
@@ -44,7 +44,7 @@ const PRICE: u32 = 75;
 const FRAMES: Tick = 320;
 
 /// The Sparrow's GliderMovement (`factions/cults/units/sparrow.md`): IdleSpeed and MaxSpeed, su a tick; its idle
-/// circle's radius, 1 grid unit (design change 0354).
+/// circle's radius, 1 grid unit.
 const IDLE_SPEED: f32 = 4.0;
 const MAX_SPEED: f32 = 10.0;
 const IDLE_RADIUS: f32 = 64.0;

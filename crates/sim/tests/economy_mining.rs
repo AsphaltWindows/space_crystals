@@ -1,6 +1,6 @@
 //! Plate mining (slice M2-B; `factions/gdo/economy.md > ExtractionPlate`): plates pay their owner in lumps at the end
-//! of each 48-tick cycle, slowed by the power ratio with the remainder carried over (design change 0098); they take
-//! 10, then what is left, then the residual 1 (0099); and the removal path takes a depleted patch away with its plate,
+//! of each 48-tick cycle, slowed by the power ratio with the remainder carried over; they take
+//! 10, then what is left, then the residual 1; and the removal path takes a depleted patch away with its plate,
 //! opening its tile (`> On destruction`, 0038). `TestSim` checks the invariants after every tick.
 
 use sc_sim::economy::RATIO_ONE;
@@ -148,7 +148,7 @@ fn under_the_power_penalty_the_cycles_slow_down() {
     assert!(pays.windows(2).all(|w| (81..=82).contains(&(w[1].0 - w[0].0))));
 }
 
-/// "The cycle timer advances by the power ratio each frame" (design change 0098): when the ratio changes during a
+/// "The cycle timer advances by the power ratio each frame": when the ratio changes during a
 /// cycle, the progress made so far counts. 50 ticks at 30/51 (38 551 a tick in 1/65 536 of a tick) leave 1 218 178
 /// of the cycle's 3 145 728: 19 ticks at full power once the Barracks is gone, so the load comes in tick 69, and the
 /// next ones 48 ticks apart.
@@ -295,7 +295,7 @@ fn a_plate_destroyed_on_a_depleted_patch_takes_it_along() {
 /// Design change 0042's second verification with the mining itself ("A patch mined out in the fog is still routed
 /// around until a unit sees its tile"; `path_knowledge/` has it with a debug removal): player 2's plate mines out a
 /// map patch of 10 in tick 48 and is removed in tick 50, taking the patch along, which opens the true grid at once.
-/// Player 1, who never saw either, still knows the patch there by its record from the start (design change 0159),
+/// Player 1, who never saw either, still knows the patch there by its record from the start,
 /// its planning grid blocked, until its Peacekeeper comes in sight of the tile.
 #[test]
 fn a_patch_mined_out_in_the_fog_is_known_until_its_tile_is_seen() {

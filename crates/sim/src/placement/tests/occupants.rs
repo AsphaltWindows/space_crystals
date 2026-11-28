@@ -1,6 +1,6 @@
 //! The tile rules of what stands on a tile (rules 5 to 7): structures, map resources and ground units; the
-//! sites the placing player has reserved (design change 0125); and `Mode::Known`, where what stands on a tile
-//! the player never explored passes (design change 0120).
+//! sites the placing player has reserved; and `Mode::Known`, where what stands on a tile
+//! the player never explored passes.
 
 use super::*;
 
@@ -18,7 +18,7 @@ fn tiles_under_structures() {
     );
 }
 
-/// Rule 6 (design change 0096): no tile under a map resource, but for a plate on a patch.
+/// Rule 6: no tile under a map resource, but for a plate on a patch.
 #[test]
 fn tiles_under_resources() {
     let (map, area) = open(16, 16);
@@ -43,7 +43,7 @@ fn tiles_under_resources() {
     );
 }
 
-/// Rule 7 (design change 0094): no tile a ground unit's box overlaps, whoever owns it; a box only touching the
+/// Rule 7: no tile a ground unit's box overlaps, whoever owns it; a box only touching the
 /// footprint leaves it free.
 #[test]
 fn tiles_under_ground_units() {

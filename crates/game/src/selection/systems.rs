@@ -27,11 +27,11 @@ use crate::viewer_events::ViewerEvents;
 /// sight is deselected at once (a placeholder rule: the design doesn't say). A record the player may select (a GDO
 /// player's remembered SupplyDeliveryStation) stays selected even if its object is removed out of sight: the player
 /// doesn't learn of it (the filter gives them no such removal). A unit that walked into a Tunnel leaves the
-/// selection and stays in its control groups, whose recall selects the members on the map (design change 0249). An
+/// selection and stays in its control groups, whose recall selects the members on the map. An
 /// object the player sees that changed its kind in place (`SimEvent::KindChanged`, plan decision T15), or that started
 /// or stopped being unfinished (design change 0185: a building whose Warp In completes or is cancelled), stays selected
 /// as the type it groups as now (`ControlState::set_type`), so the panels show its new group: the group its members
-/// joined becomes the ActiveGroup if theirs is gone (design change 0199); and the ActiveGroup whose last member left
+/// joined becomes the ActiveGroup if theirs is gone; and the ActiveGroup whose last member left
 /// gives way to the next group in Tab order. The type a mode toggle pressed for the next tick switches it to counts as
 /// its type from the press (design change 0198: `PendingCommands::kind_of`, which `ControlState::toggle` took at the
 /// press), so that the selection keeps it until the sim has it too. A replaced sim (`SimRes::generation`) starts every

@@ -1,5 +1,5 @@
 //! The one short sidestep of a yielding unit — `systems/units.md > UnitCollision > Ground Collision > Friendly
-//! yielding` (design changes 0022 and 0023), `docs/movement.md > 6.6`. The movement step takes it
+//! yielding`, `docs/movement.md > 6.6`. The movement step takes it
 //! (`movement::yielding`).
 
 use crate::ruleset::rules;
@@ -20,8 +20,8 @@ pub struct Sidestep {
     /// How many units the request was passed through: 0 when a moving unit asked
     /// (`tuning::movement::Movement::yield_chain_depth`).
     pub depth: u8,
-    /// The order group of the moving unit that asked. A unit that arrived with that group doesn't yield to it
-    /// (design change 0027), so a request passed on keeps it.
+    /// The order group of the moving unit that asked. A unit that arrived with that group doesn't yield to it,
+    /// so a request passed on keeps it.
     pub for_group: Option<u32>,
 }
 

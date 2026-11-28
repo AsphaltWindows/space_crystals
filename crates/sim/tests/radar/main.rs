@@ -8,7 +8,7 @@
 //! - `cooldown`: the station's next Scan is refused for 960 ticks, while another station scans (design change 0422,
 //!   the gate's part: each press names the ActiveGroup's one station);
 //! - `power`: at 30 generated for 51 consumed the cooldown takes 1632 ticks, about 102 s, and Generators that bring the
-//!   Power back to positive give it full speed at once (design change 0423);
+//!   Power back to positive give it full speed at once;
 //! - `saves`: a game with scans and cooldowns under way goes on alike after a save and in its replay, and a save with a
 //!   scan off the map or over is refused.
 //!

@@ -6,7 +6,7 @@
 //! the unit's order (`Order::slot`). A unit carries it out alone whenever the order's turn comes, and nothing
 //! recomputes it then (design change 0030: destinations are resolved when the order is given), so the group's shape
 //! appears at each destination although its units start their legs at different times.
-//! - The **box** is the bounding rectangle of the units' full Silhouettes (design change 0028), their collision
+//! - The **box** is the bounding rectangle of the units' full Silhouettes, their collision
 //!   boxes, so a straight line of units has a real box. The group's centre is the box's centre.
 //! - A click **inside** the box, its edges included, makes the group **converge**: every unit goes to the clicked
 //!   point itself, and those the crowd blocks stop by the occupied target rule (`docs/movement.md > 6.5`, rule 1).
@@ -68,7 +68,7 @@ pub(crate) fn assign(
             (lo.min(at - half), hi.max(at + half))
         });
     // 0021: a click inside the box converges. The edges count as inside. A group standing in a line has a box as
-    // high as its units, so a click on or between them converges it (0028).
+    // high as its units, so a click on or between them converges it.
     if click.cmpge(lo).all() && click.cmple(hi).all() {
         return everyone_to_the_click;
     }
@@ -84,7 +84,7 @@ pub(crate) fn assign(
 
 /// Design change 0029 (`systems/controls/commands.md > Group Destinations (Magic Box)`, queued orders): where an order
 /// appended to `orders` finds its unit, if that is known: the destination of the unit's last order that moves it, the
-/// current one included, when that order ends at a known location (a Move to a point, an AttackMove or (M5-V2) a
+/// current one included, when that order ends at a known location (a Move to a point, an AttackMove or a
 /// Reverse: the unit's own
 /// spot, or the click it converges on). Stop and Hold move nobody, so the order before them decides. `None`, for which
 /// the unit's current position stands in (0029's fallback), when no order moves the unit, or when the last one ends
@@ -102,8 +102,8 @@ fn planned_end(orders: &Orders) -> Option<Vec2> {
             OrderKind::Move(Target::Point(_)) | OrderKind::AttackMove(_) | OrderKind::Reverse(_) => {
                 return order.destination();
             }
-            // (M5-N4b) A channel, as a Hold, leaves the unit where the orders before it did; (M5-K) a Target Lock too,
-            // and (M6-GD) a Launch.
+            // A channel, as a Hold, leaves the unit where the orders before it did; a Target Lock too,
+            // and a Launch.
             OrderKind::Stop | OrderKind::Hold | OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => {}
             OrderKind::Move(Target::Object(_)) | OrderKind::Attack(_) | OrderKind::Patrol(_) => return None,
             // A worker's job ends wherever its drop-off is by then; a Deploy leaves no unit to go on.
@@ -111,12 +111,12 @@ fn planned_end(orders: &Orders) -> Option<Vec2> {
             // An Enter leaves no unit on the map to go on, nor a Build (the worker goes into its site); an Attack Ground
             // ends wherever the unit got in range.
             OrderKind::Enter(_) | OrderKind::Build { .. } | OrderKind::AttackGround(_) => return None,
-            // (M5-E) An Assist ends wherever its spot beside the site was; (M5-N8) a Repair too, or wherever its vehicle
+            // An Assist ends wherever its spot beside the site was; a Repair too, or wherever its vehicle
             // led it.
             OrderKind::Assist(_) | OrderKind::Repair(_) => return None,
-            // (M6-GH1) An aircraft's flight to its Airfield ends over it, wherever the Airfield's pads are.
+            // An aircraft's flight to its Airfield ends over it, wherever the Airfield's pads are.
             OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => return None,
-            // (M6-GA) A vehicle deploy leaves the unit where the orders before it did, as a Hold, and (M6-ST1) so does
+            // A vehicle deploy leaves the unit where the orders before it did, as a Hold, and so does
             // an unload.
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => {}
             // A carrier's flight to land ends at the free spot nearest its point, or beside its unit.
@@ -241,7 +241,7 @@ mod tests {
     }
 
     /// `systems/controls/commands.md > Group Destinations (Magic Box)`: inside the box, its edges included, everyone
-    /// goes to the click. The box bounds the units' silhouettes (design change 0028).
+    /// goes to the click. The box bounds the units' silhouettes.
     #[test]
     fn inside_the_box_everyone_goes_to_the_click() {
         // The box is x 88..192, y 88..172.

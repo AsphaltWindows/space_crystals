@@ -1,4 +1,4 @@
-//! (M5-N3) The Temple's panel as plain data (`factions/cults/structures/temple.md > Placeholder stats`: "Panel:
+//! The Temple's panel as plain data (`factions/cults/structures/temple.md > Placeholder stats`: "Panel:
 //! **Q** Enhanced Constitution (next level), **W** Improved Metabolism (next level), **A/S/D/F** release one Recruit of
 //! a kind (README > Choosing Recruits, Release and Eject All), **V: Eject All** (staff leave), **X: Cancel** (last
 //! research)"): its grid, its keys following the gate's answers, its releases' counts, and who its commands go to. In

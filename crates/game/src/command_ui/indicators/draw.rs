@@ -1,5 +1,5 @@
 //! The indicators' mesh: one alpha-blended mesh in the overlays layer, rebuilt every frame while anything shows,
-//! with a cast's circle (slice M5-N5), the leash rings (slice M6-GD), the routes and the rally lines at the back, then
+//! with a cast's circle, the leash rings, the routes and the rally lines at the back, then
 //! the markers, then the flashes (placeholders until the art, Q0001).
 
 use std::f32::consts::TAU;
@@ -113,8 +113,8 @@ pub(super) fn draw_indicators(
     if mode.is_game() {
         let (sim, sight) = (local.sim(), local.get());
         let z = DrawLayer::Overlays.base_z() + INDICATORS_Z;
-        // (M5-N5) While a Shrine's cast awaits its point, its circle around the point under the pointer, over the map;
-        // (M6-GR) a Radar Station's Scan's too.
+        // While a Shrine's cast awaits its point, its circle around the point under the pointer, over the map;
+        // a Radar Station's Scan's too.
         let pointer = actions.pointer();
         if let Some(ability) = cast::awaited(states.of(sight.player()).interface)
             && let Some(ground) = pointer.ground.filter(|_| !pointer.over_ui)
@@ -122,7 +122,7 @@ pub(super) fn draw_indicators(
             let valid = cast::takes_point(sim, sight.player(), ability, ground);
             cast::draw(&mut mesh, sim.map(), ability, ground, valid, z);
         }
-        // (M6-GD) Round the operators of the selected drones and of the selected operators whose drones are out, the
+        // Round the operators of the selected drones and of the selected operators whose drones are out, the
         // leashes.
         for held in leash::leashes(sim, states.selection(sight.player()), sight.player()) {
             if let Some(ring) = leash::ring(sim, held, alpha.0) {

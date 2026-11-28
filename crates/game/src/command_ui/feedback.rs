@@ -8,7 +8,7 @@
 //!   resources`, design change 0083): "The others don't queue, and the player gets insufficient-resources feedback".
 //!   The sim tells which (`SimEvent::ProductionRefused`); a full queue is no resource, and gives none. A Train that no
 //!   producer would queue is never sent: its button is disabled (`super::interface::Conditions`). The army cap is
-//!   checked when production starts, not when a unit is queued (design change 0143), so it refuses nothing;
+//!   checked when production starts, not when a unit is queued, so it refuses nothing;
 //! - a producer whose unit at the front waits at 0% for room under the army cap (`SimEvent::ProductionWaiting`,
 //!   design change 0143: "A blocked queue raises a notification (not yet designed)"): placeholder for that
 //!   notification, the cap's name ([`army_cap_text`]: Unit Control, or the Colonists' Beacon Capacity, plan decision
@@ -38,14 +38,14 @@
 //!   order is refused, naming the reason (e.g. "Not enough Space Crystals", "Queue is full")"), and a Warp In whose
 //!   click the sim refused (`super::CommandRefused`): the button's reason ([`unavailable_text`]), placeholder
 //!   wordings but the design's two;
-//! - (M6-GD) a right-click that moves nothing for the units' drones (`factions/gdo/units/drone_operator.md > Launching
+//! - a right-click that moves nothing for the units' drones (`factions/gdo/units/drone_operator.md > Launching
 //!   and piloting`: "The Drone Operator **cannot move** while it has a drone active"; plan §GD's acceptance: "The
 //!   operator refuses Move, with feedback, until the drone is gone"): every order it gives refused, one of them for a
 //!   drone out (`sc_sim::Reject::DroneOut`), said as a greyed Move is ([`DRONE_OUT_TEXT`], `super::CommandRefused`);
-//! - (M6-GH1) a right-click on an own Airfield that reassigns no aircraft, the Airfield full
+//! - a right-click on an own Airfield that reassigns no aircraft, the Airfield full
 //!   (`systems/mechanics/aircraft_landing.md > Assigned base`: "if that Airfield has room";
 //!   `sc_sim::Reject::AirfieldFull`): [`AIRFIELD_FULL_TEXT`], as a greyed Q says it;
-//! - (M6-GA) an order a vehicle deploy dropped as it ended (`SimEvent::OrderDropped`; `factions/gdo/units/
+//! - an order a vehicle deploy dropped as it ended (`SimEvent::OrderDropped`; `factions/gdo/units/
 //!   artillery_rig.md > Modes`: "one it can't carry out (e.g. **Move**, since a deployed unit can't move) is
 //!   **dropped**
 //!   with the usual unavailable-command feedback"): the gate's refusal of that order to the unit as it is now
@@ -59,7 +59,7 @@
 //! The message ([`INVALID_TARGET_TEXT`], [`NO_CRYSTALS_TEXT`], an [`army_cap_text`], a [`placement_text`], an
 //! [`unavailable_text`], [`TARGET_TOO_CLOSE_TEXT`] or [`BUILDING_FULL_TEXT`]) shows over the world view, centred just
 //! above the HUD Bar, on a dark band, for `FeedbackTuning::feedback_ticks` after the latest cause; a new one replaces
-//! it. (M5-X2) A data directory's refusal (`DataRefused`, `crate::data`) shows there too, for
+//! it. A data directory's refusal (`DataRefused`, `crate::data`) shows there too, for
 //! `FeedbackTuning::refusal_ticks`, long enough to read its file and member. It ages by the sim's ticks, so a QA
 //! screenshot of a tick always shows it alike. It never takes the pointer: clicks pass through it to the map.
 
@@ -82,14 +82,14 @@ use crate::{ClientMode, ClientSystems};
 
 /// The message of an invalid target. Placeholder wording, the design's.
 pub const INVALID_TARGET_TEXT: &str = "Invalid target";
-/// The message of a Train that producers didn't queue for want of Space Crystals (design change 0083). Placeholder
+/// The message of a Train that producers didn't queue for want of Space Crystals. Placeholder
 /// wording.
 pub const NO_CRYSTALS_TEXT: &str = "Not enough Space Crystals";
 /// The message of a Build its player can't pay for (`factions/syndicate/tunnels.md > Cost Scaling > Construction
 /// Cost`, design change 0233: "The order is refused, with feedback, if the player can't pay"). Placeholder wording,
-/// after the design's "Not enough Space Crystals" (0162).
+/// after the design's "Not enough Space Crystals".
 pub const NO_SUPPLIES_TEXT: &str = "Not enough Supplies";
-/// The messages of a producer that waits for room under the army cap (design change 0143), by the faction's cap (plan
+/// The messages of a producer that waits for room under the army cap, by the faction's cap (plan
 /// decision T20: the faction's name in the feedback; [`army_cap_text`]). Placeholder wordings.
 pub const UNIT_CONTROL_TEXT: &str = "Unit Control limit reached";
 pub const BEACON_CAPACITY_TEXT: &str = "Beacon Capacity limit reached";
@@ -97,9 +97,9 @@ pub const TUNNEL_SPACE_TEXT: &str = "Tunnel Space limit reached";
 /// The message of a building that can't be placed for no rule the check names (the sim refused the command
 /// otherwise). Placeholder wording, like those of [`placement_text`].
 pub const CANNOT_PLACE_TEXT: &str = "Cannot place there";
-/// The message of a Deploy whose Drone stopped short of its site (design change 0117). Placeholder wording.
+/// The message of a Deploy whose Drone stopped short of its site. Placeholder wording.
 pub const SITE_UNREACHED_TEXT: &str = "Could not reach the site";
-/// The message of a Train pressed with every queue it would go to full (design change 0162). The design's wording.
+/// The message of a Train pressed with every queue it would go to full. The design's wording.
 pub const QUEUE_FULL_TEXT: &str = "Queue is full";
 /// The message of a Cancel pressed with nothing to cancel. Placeholder wording.
 pub const NOTHING_TO_CANCEL_TEXT: &str = "Nothing to cancel";
@@ -108,7 +108,7 @@ pub const NOTHING_TO_CANCEL_TEXT: &str = "Nothing to cancel";
 /// unavailable"). Placeholder wording.
 pub const BUSY_TEXT: &str = "Already building";
 /// The message of an Attack pressed while every recipient is a Peacekeeper (Shielded), its shield up or on its way
-/// up (design change 0202). Placeholder wording, after `factions/gdo/units/peacekeeper.md > Riot Shield`: "the
+/// up. Placeholder wording, after `factions/gdo/units/peacekeeper.md > Riot Shield`: "the
 /// player must lower the shield before ordering an attack".
 pub const SHIELDS_UP_TEXT: &str = "Lower the Riot Shield first";
 /// The message of another command pressed while one awaits its target or a building is placed (design change 0066:
@@ -141,7 +141,7 @@ pub const TIER_TOO_LOW_TEXT: &str = "This Tunnel's tier is too low";
 pub const OPERATION_UNDER_WAY_TEXT: &str = "This Tunnel is busy";
 /// The message of an Attack its unit can't carry out, the target inside its MinRange and the unit unable to move
 /// (`SimEvent::TargetTooClose`), and of an Attack Ground whose location is (`SimEvent::LocationTooClose`, slice M5-O3).
-/// The design's wording (design change 0182).
+/// The design's wording.
 pub const TARGET_TOO_CLOSE_TEXT: &str = "Target too close";
 /// The message of an Enter that ended at a building's entrance with no room in its pool (`SimEvent::EnterFailed` with
 /// `full`; slice M5-F1; design change 0347 point 2, `factions/cults/structures/README.md > Entering pool buildings`:
@@ -160,24 +160,24 @@ pub const NOTHING_INSIDE_TEXT: &str = "No free unit inside";
 
 /// The message of an Enter or an Unload All on a Pilgrim that isn't docked on an own Airstrip (`Reject::NotDocked`).
 pub const NOT_DOCKED_TEXT: &str = "Not docked";
-/// (M5-N1b) The message of an Altar's order for units that have an Augmentation it applies (`Reject::AlreadyAugmented`;
+/// The message of an Altar's order for units that have an Augmentation it applies (`Reject::AlreadyAugmented`;
 /// `factions/cults/augmentation.md > Altar > Augmentation Orders`: "An order can only target a unit that is missing
 /// every Augmentation the order applies"), which the panel never shows. Placeholder wording.
 pub const ALREADY_AUGMENTED_TEXT: &str = "Already has that Augmentation";
-/// (M5-N3) The message of a Temple's key while its line's next level is queued or in progress at one of the player's
+/// The message of a Temple's key while its line's next level is queued or in progress at one of the player's
 /// structures (`Reject::ResearchUnderWay`; `factions/cults/structures/temple.md > Placeholder stats`: "its key shows
 /// "In progress" meanwhile"). The design's words.
 pub const IN_PROGRESS_TEXT: &str = "In progress";
-/// (M5-N3) The message of a technology the player has completed (`Reject::Researched`; `core/tech_and_research.md >
+/// The message of a technology the player has completed (`Reject::Researched`; `core/tech_and_research.md >
 /// Research > Shared Rules` 4: "Once completed, it no longer appears in any research menu"), which the panel never
 /// shows. Placeholder wording.
 pub const RESEARCHED_TEXT: &str = "Already researched";
-/// (M5-N4b) The message of a spell pressed while none of its casters has the energy it needs
+/// The message of a spell pressed while none of its casters has the energy it needs
 /// (`Reject::NotEnoughEnergy`;
 /// `factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`: "needs at least **10 energy** to start").
 /// Placeholder wording.
 pub const NOT_ENOUGH_ENERGY_TEXT: &str = "Not enough energy";
-/// (M6-GR) The message of a Scan pressed while its station cools down (`Reject::CoolingDown`;
+/// The message of a Scan pressed while its station cools down (`Reject::CoolingDown`;
 /// `factions/gdo/structures/radar_station.md > Placeholder stats`: "**cooldown 60 seconds** (960 frames)").
 /// Placeholder wording.
 pub const COOLING_DOWN_TEXT: &str = "Cooling down";
@@ -194,50 +194,50 @@ pub const TOP_TIER_TEXT: &str = "Already at the top tier";
 /// that something blocks it"): it never says what, as the owner may not see it. Placeholder wording (the brief's
 /// "something blocks it").
 pub const UPGRADE_BLOCKED_TEXT: &str = "Something blocks the upgrade";
-/// (M6-GD) The message of an order that would move a Drone Operator whose drone is out (`Reject::DroneOut`;
+/// The message of an order that would move a Drone Operator whose drone is out (`Reject::DroneOut`;
 /// `factions/gdo/units/drone_operator.md > Launching and piloting`: "The Drone Operator **cannot move** while it has a
 /// drone active"), of a second Launch Drone ("Only **one drone can be active at a time** per operator") and of a Build
 /// Drone meanwhile (design change 0421: "Build Drone can start only once the operator's drone has **ended**").
 /// Placeholder wording.
 pub const DRONE_OUT_TEXT: &str = "The drone is out";
-/// (M6-GD) The message of a Build Drone with the stock full (`Reject::StockFull`; `factions/gdo/units/drone_operator.md
+/// The message of a Build Drone with the stock full (`Reject::StockFull`; `factions/gdo/units/drone_operator.md
 /// >
 /// Drone Stock`: "holds a **maximum of 1**"). Placeholder wording.
 pub const STOCK_FULL_TEXT: &str = "Already carries a drone";
-/// (M6-GD) The message of a Build Drone while one is bought (`Reject::PurchaseUnderWay`). Placeholder wording.
+/// The message of a Build Drone while one is bought (`Reject::PurchaseUnderWay`). Placeholder wording.
 pub const PURCHASE_UNDER_WAY_TEXT: &str = "Already building a drone";
-/// (M6-GD) The message of a Launch Drone with none in stock (`Reject::StockEmpty`;
+/// The message of a Launch Drone with none in stock (`Reject::StockEmpty`;
 /// `factions/gdo/units/drone_operator.md
 /// > Drone Stock`: "once its drone has been used, it purchases/builds a replacement"). Placeholder wording.
 pub const STOCK_EMPTY_TEXT: &str = "No drone to launch";
-/// (M6-GH1) The message of an Airfield's Q with its assignments and its queue at its capacity, and of a Rebase onto it
+/// The message of an Airfield's Q with its assignments and its queue at its capacity, and of a Rebase onto it
 /// (`Reject::AirfieldFull`, `Refusal::AirfieldFull`; `m6-plan.md > GH1 > Acceptance`: "Q is refused ("Airfield
 /// full")"; `factions/gdo/structures/airfield.md > Aircraft Support`).
 pub const AIRFIELD_FULL_TEXT: &str = "Airfield full";
-/// (M6-GH1) The message of a Return to Base for aircraft without a base (`Reject::NoBase`;
+/// The message of a Return to Base for aircraft without a base (`Reject::NoBase`;
 /// `systems/mechanics/aircraft_landing.md > Assigned base`: "An unassigned aircraft has no base [...] Return to
 /// Base is unavailable until it is reassigned"). Placeholder wording.
 pub const NO_BASE_TEXT: &str = "No Airfield assigned";
-/// (M6-GH1) The message of an Attack or an Attack Ground for aircraft with no ammo left (`Reject::OutOfAmmo`;
+/// The message of an Attack or an Attack Ground for aircraft with no ammo left (`Reject::OutOfAmmo`;
 /// `factions/gdo/units/hornet.md > AttackAttributes`: "Ammo: **5 missiles**, then it must reload at its assigned
 /// Airfield"). Placeholder wording.
 pub const OUT_OF_AMMO_TEXT: &str = "Out of ammo";
-/// (M6-GH1) The message of a Rebase onto what isn't one of the player's Airfields (`Reject::NotAnAirfield`).
+/// The message of a Rebase onto what isn't one of the player's Airfields (`Reject::NotAnAirfield`).
 /// Placeholder wording; no click gives one.
 pub const NOT_AN_AIRFIELD_TEXT: &str = "Not an Airfield";
-/// (M6-GA) The message of an order that would move units of a type that can't move (`Reject::CannotMove`;
+/// The message of an order that would move units of a type that can't move (`Reject::CannotMove`;
 /// `factions/gdo/units/artillery_rig.md > Modes`: "**Deployed:** cannot move"), and of such an order a deploy dropped
 /// (`SimEvent::OrderDropped`). Placeholder (not in the design: the wording).
 pub const CANNOT_MOVE_TEXT: &str = "Cannot move while deployed";
-/// (M6-GA) The message of a Deploy or an Undeploy while every one of its units deploys already (`Reject::Deploying`;
+/// The message of a Deploy or an Undeploy while every one of its units deploys already (`Reject::Deploying`;
 /// `factions/gdo/units/artillery_rig.md > Modes`: "**Undeploy is only available once deployment is complete**").
 /// Placeholder (not in the design: the wording).
 pub const DEPLOYING_TEXT: &str = "Still switching modes";
-/// (M6-CM) The message of an illusion's R or F, its spells (`Reject::IllusionsCantCast`;
+/// The message of an illusion's R or F, its spells (`Reject::IllusionsCantCast`;
 /// `factions/cults/units/disciple.md > Spells > Mirage`: "**No spells**: illusions can't cast"). Placeholder wording,
 /// which only the illusion's owner, who commands it, ever reads.
 pub const ILLUSIONS_CANT_CAST_TEXT: &str = "Illusions can't cast";
-/// (M6-SB) The message of a toggle switched on with its tank empty (`Reject::TankEmpty`;
+/// The message of a toggle switched on with its tank empty (`Reject::TankEmpty`;
 /// `factions/syndicate/units/shadebringer.md > Charges and recharging`: "When a tank runs **empty**, that ability
 /// switches off and can't be switched back on until the tank has some charge again"). Placeholder wording.
 pub const TANK_EMPTY_TEXT: &str = "Tank empty";
@@ -282,9 +282,9 @@ pub struct TargetFeedback {
     pub text: &'static str,
     /// The `SimRes::generation` it belongs to: a replaced sim shows none.
     generation: Option<u32>,
-    /// (M5-X2) How many ticks it shows: a refusal of the data files' longer than the rest.
+    /// How many ticks it shows: a refusal of the data files' longer than the rest.
     lasts: u32,
-    /// (M5-Mb) The player whose message it is: the local player its cause came from (their click or press, or an
+    /// The player whose message it is: the local player its cause came from (their click or press, or an
     /// event of theirs, `crate::viewer_events`). It shows to them alone, so the debug player switch (F2) takes it off
     /// the line: another player's refusal ("Requires …", "Not enough …") is none of the new local player's. `None` for
     /// a data directory's refusal, which is nobody's and shows to whoever plays.
@@ -353,9 +353,9 @@ fn spawn_feedback(mut commands: Commands) {
     ));
 }
 
-/// The message of a producer that didn't queue a unit others of its command took (design change 0083): for want of
-/// Space Crystals, (M6-GD) of Supplies (the Drone Operator's: design change 0441, "greyed without it, with a feedback
-/// line that names Supplies"), or of a free Recruit of the kind at a pool building (slice M5-F2); none for a full
+/// The message of a producer that didn't queue a unit others of its command took: for want of
+/// Space Crystals, of Supplies (the Drone Operator's: design change 0441, "greyed without it, with a feedback
+/// line that names Supplies"), or of a free Recruit of the kind at a pool building; none for a full
 /// queue.
 fn refusal_text(reason: Refusal) -> Option<&'static str> {
     match reason {
@@ -369,7 +369,7 @@ fn refusal_text(reason: Refusal) -> Option<&'static str> {
 
 /// The message of a producer whose unit waits for room under the army cap `resource` (`SimEvent::ProductionWaiting`,
 /// design change 0143; placeholder for its notification), named after it: Unit Control, the Colonists' Beacon
-/// Capacity, or the Syndicate's Tunnel Space (slice M4-B). The Cults' Unit Control makes nothing wait
+/// Capacity, or the Syndicate's Tunnel Space. The Cults' Unit Control makes nothing wait
 /// (`ArmyResource::reserves`, slice M5-C), and would read as the GDO's.
 pub fn army_cap_text(resource: ArmyResource) -> &'static str {
     match resource {
@@ -408,7 +408,7 @@ pub fn placement_text(problem: Option<PlacementProblem>) -> &'static str {
     }
 }
 
-/// The message of a greyed-out button pressed (design change 0162), by why it is greyed out: the gate's refusal
+/// The message of a greyed-out button pressed, by why it is greyed out: the gate's refusal
 /// ([`reject_text`]), the Riot Shields, a command awaiting its target, the type, that it isn't in the game yet, or a
 /// Place button's building under construction.
 pub fn unavailable_text(why: WhyUnavailable) -> &'static str {
@@ -423,16 +423,16 @@ pub fn unavailable_text(why: WhyUnavailable) -> &'static str {
 }
 
 /// The message of a command the gate refuses (`sc_sim::Reject`), as a greyed-out button or a Warp In click says it:
-/// "Not enough Space Crystals", "Queue is full" (design change 0162), the placement's first problem
-/// ([`placement_text`]), an EjectMenu tile's (slice M4-J2), an ExpandMenu entry's and the Tunnel's Cancel's (slice
+/// "Not enough Space Crystals", "Queue is full", the placement's first problem
+/// ([`placement_text`]), an EjectMenu tile's, an ExpandMenu entry's and the Tunnel's Cancel's (slice
 /// M4-F: its operation, an expansion's Tier Requirement above its tier, nothing to cancel), a prerequisite missing
 /// ([`requires_text`], slice M4-K), the Tunnel's Upgrade's (slice M4-G: its top tier, something blocking it), a pool
 /// building's (slice M5-F2: no free Recruit of the kind, nothing to eject), a Temple's key's (slice M5-N3: in progress,
-/// completed, its previous level missing), (M6-GD) a Drone Operator's (its drone out, its stock full, empty or being
-/// filled; Supplies short for the Barracks' R, "a feedback line that names Supplies", design change 0441), (M6-GR) a
-/// Scan's (its station cooling down), (M6-GH1) an Airfield's and its aircraft's (the Airfield full, no base, out of
-/// ammo, not an Airfield), (M6-GA) a vehicle's (it can't move, it deploys already), (M6-CM) an illusion's spells'
-/// ([`ILLUSIONS_CANT_CAST_TEXT`]), (M6-SB) a tank's toggle's ([`TANK_EMPTY_TEXT`]), the supply run's (no
+/// completed, its previous level missing), a Drone Operator's (its drone out, its stock full, empty or being
+/// filled; Supplies short for the Barracks' R, "a feedback line that names Supplies", design change 0441), a
+/// Scan's (its station cooling down), an Airfield's and its aircraft's (the Airfield full, no base, out of
+/// ammo, not an Airfield), a vehicle's (it can't move, it deploys already), an illusion's spells'
+/// ([`ILLUSIONS_CANT_CAST_TEXT`]), a tank's toggle's ([`TANK_EMPTY_TEXT`]), the supply run's (no
 /// chopper attached, a Tower taken, not a station, not a Tower), and placeholders for the others.
 pub fn reject_text(reject: Reject) -> &'static str {
     match reject {
@@ -512,7 +512,7 @@ pub fn requires_text(kind: ObjectKind) -> &'static str {
     TEXTS[kind as usize]
 }
 
-/// (M5-N3) The message of a technology whose previous level the player hasn't completed (`Reject::RequiresTech`;
+/// The message of a technology whose previous level the player hasn't completed (`Reject::RequiresTech`;
 /// `core/tech_and_research.md > Tech Prerequisites > Research Prerequisites`: "A next level can only be queued once
 /// the previous level has **completed**"), which the panel never shows, as its key shows the previous level until
 /// then: "Requires" and the technology's name, as a building's prerequisite says it ([`requires_text`]).
@@ -525,7 +525,7 @@ pub fn requires_tech_text(tech: Tech) -> &'static str {
     TEXTS[tech as usize]
 }
 
-/// (M6-GA) The message of an order of `unit`'s that its vehicle deploy dropped as it ended (`SimEvent::OrderDropped`):
+/// The message of an order of `unit`'s that its vehicle deploy dropped as it ended (`SimEvent::OrderDropped`):
 /// the gate's refusal of that order, unqueued, to the unit as it is now ([`reject_text`]), as the order's greyed button
 /// or a refused click says it (`factions/gdo/units/artillery_rig.md > Modes`: "the usual unavailable-command feedback";
 /// design change 0162: "the same feedback as when an order is refused, naming the reason"): "Cannot move while
@@ -558,10 +558,10 @@ pub fn deploy_failed_text(problems: &PlacementCheck) -> &'static str {
 }
 
 /// Takes the frame's invalid clicks (on a target, or a placement), its greyed-out buttons pressed, the refusals and
-/// the waits of the producers, constructors and units, (M6-GA) the orders their deploys dropped, that the local player
+/// the waits of the producers, constructors and units, the orders their deploys dropped, that the local player
 /// perceives (their own:
-/// `crate::viewer_events`), and (M5-X2) the data files' refusals, and shows the latest one's message for
-/// `FeedbackTuning::feedback_ticks` (a data file's for `FeedbackTuning::refusal_ticks`). (M5-Mb) A message shows to
+/// `crate::viewer_events`), and the data files' refusals, and shows the latest one's message for
+/// `FeedbackTuning::feedback_ticks` (a data file's for `FeedbackTuning::refusal_ticks`). A message shows to
 /// the player it belongs to ([`TargetFeedback::owner`]): once F2 switches to another player, an earlier one of the
 /// player before goes, and doesn't come back on the switch back.
 #[expect(clippy::too_many_arguments, reason = "a system's parameters")]

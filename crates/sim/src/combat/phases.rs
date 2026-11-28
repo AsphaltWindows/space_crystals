@@ -1,5 +1,5 @@
 //! A unit's attack sequence, one tick at a time — `systems/combat.md > AttackPhase`. A structure that attacks runs the
-//! same sequence (plan decision T49, slice M4-S1: the Laser Turret): it fires in any direction. (M5-U1) So does a unit
+//! same sequence (plan decision T49, slice M4-S1: the Laser Turret): it fires in any direction. So does a unit
 //! that attacks from its turret (`super::turret`), at its LockedTarget, which its turret turns toward before the
 //! phases run; at a target within its arc, and Aiming lasts until the turret faces it.
 //!
@@ -17,28 +17,28 @@
 //! that never dies does: an Attack Ground keeps firing until another order (design change 0293, answering Q0083
 //! point 3; `orders::attack_ground`).
 //!
-//! (M5-O3) A TailDisjointed attack (`systems/combat.md > TailDisjointed`: the Cults' Gunner's, design change 0304)
+//! A TailDisjointed attack (`systems/combat.md > TailDisjointed`: the Cults' Gunner's, design change 0304)
 //! aims, locks and stays engaged at a location the same way, with no projectile: "The effect applies to whatever units
 //! are at the target location at the end of the Firing phase" ([`strike`]). A target that has left the spot by then
 //! is missed ("Targets can dodge by moving out of the locked location"), and whatever stands there is hit in its
 //! place, whoever owns it.
 //!
-//! (M5-K) A HeadDisjointed attack (`systems/combat.md > HeadDisjointed`: the Rocketman's locked missile,
+//! A HeadDisjointed attack (`systems/combat.md > HeadDisjointed`: the Rocketman's locked missile,
 //! `factions/gdo/units/rocketman.md > Target Lock`) aims at its target as a FullyConnected one does, and at the end of
 //! its Firing launches a projectile that homes in on it (`super::projectiles::Homing`), instead of hitting it there and
 //! then: "The unit enters Cooldown and Reloading while the projectile is in flight".
 //!
-//! (M5-N11) A suppressed unit holds its fire (`crate::suppress`; `factions/cults/units/prayer_mobile.md > Abilities`:
+//! A suppressed unit holds its fire (`crate::suppress`; `factions/cults/units/prayer_mobile.md > Abilities`:
 //! "Affected units **temporarily can't attack**"): its shooter starts no sequence, and an aim under way is cancelled,
 //! as a new command cancels one, while a Firing, a Cooldown and a Reloading under way run on to their ends.
 //!
-//! (M6-GD) A FullyConnected area attack (the operator's drone's explosion, `factions/gdo/units/drone_operator.md >
+//! A FullyConnected area attack (the operator's drone's explosion, `factions/gdo/units/drone_operator.md >
 //! Launching and piloting`: "It takes normal Attack orders and attacks like any melee unit") aims at its target as a
 //! melee attack does, and at the end of its Firing blasts the circle round its attacker (`effects::strike`, by
 //! `super::area`'s rule: every object of its TargetDomain in the circle, whoever owns it), whatever became of its
 //! target. A tethered unit's attack spends it then ("using its attack destroys it"): it leaves with the tick's dead.
 //!
-//! (M6-GR) A consumer structure's tick at low Power is a share of one (`super::power`, design change 0423): its phase
+//! A consumer structure's tick at low Power is a share of one (`super::power`, design change 0423): its phase
 //! takes a tick only once the shares banked make one.
 
 use glam::Vec2;
@@ -70,17 +70,17 @@ use crate::ruleset::rules;
 use effects::{fire, launch, strike};
 
 /// What one tick of attack sequences puts out (`super::step`): the hits of single-target attacks, for the tick's list,
-/// and the projectiles launched, for the store (plan decision T48); (M5-N4b) where each attack with hits leaves from,
-/// while there is a cloud (`super::damage::Origins`); (M6-GD) the units their attack spent, in the order they attacked.
+/// and the projectiles launched, for the store (plan decision T48); where each attack with hits leaves from,
+/// while there is a cloud (`super::damage::Origins`); the units their attack spent, in the order they attacked.
 pub(super) struct Volley {
     pub tick: Tick,
     pub hits: Vec<Hit>,
     pub origins: Origins,
     pub launched: Vec<Projectile>,
-    /// (M6-GD) The units whose attack was their end ([`Shooter::spent_by_attack`]): the drones that exploded, which
+    /// The units whose attack was their end ([`Shooter::spent_by_attack`]): the drones that exploded, which
     /// leave with the tick's dead (`super::step`).
     pub spent: Vec<ObjectId>,
-    /// (M6-GH1) The aircraft that fired a round of their ammo ([`Shooter::spends_rounds`]), once per shot, in the order
+    /// The aircraft that fired a round of their ammo ([`Shooter::spends_rounds`]), once per shot, in the order
     /// they fired: `super::step` spends them (`crate::aircraft::spend`).
     pub rounds: Vec<ObjectId>,
     /// The surges fired ([`Shooter::surge`]), each with the charge it used, in the order they fired: `super::step`
@@ -124,18 +124,18 @@ pub(super) struct Shooter<'a> {
     source: Source,
     /// Its owner's vision as of the end of the last tick; `None` for a unit without an owner, which sees nothing.
     sight: Option<&'a PlayerVision>,
-    /// (M5-N2) It is a unit firing from inside a building (`super::occupants`): its shots leave from the footprint's
+    /// It is a unit firing from inside a building (`super::occupants`): its shots leave from the footprint's
     /// edge ([`Shooter::muzzle`]).
     inside: bool,
-    /// (M5-N11) It holds its fire, suppressed (`crate::suppress::holds_fire`): it starts no sequence ([`run`]).
+    /// It holds its fire, suppressed (`crate::suppress::holds_fire`): it starts no sequence ([`run`]).
     holds_fire: bool,
-    /// (M6-GD) Its attack is its end, "a melee-range attack that it can use only once" (`UnitDef::tether`: the
+    /// Its attack is its end, "a melee-range attack that it can use only once" (`UnitDef::tether`: the
     /// operator's drone, `crate::tether`): the end of its Firing spends it ([`Volley::spent`]).
     spent_by_attack: bool,
-    /// (M6-GH1) Each shot it fires or launches spends a round of its ammo ([`Volley::rounds`]): an aircraft that rearms
+    /// Each shot it fires or launches spends a round of its ammo ([`Volley::rounds`]): an aircraft that rearms
     /// at an Airfield (`Object::aircraft`, `crate::aircraft`).
     spends_rounds: bool,
-    /// (M6-GR) Its share of each tick, in `RATIO_ONE`s (`super::power`): a whole one but for a consumer's weapon at low
+    /// Its share of each tick, in `RATIO_ONE`s (`super::power`): a whole one but for a consumer's weapon at low
     /// Power.
     pub(super) speed: u32,
     /// The surge its attack would fire now, for an attack with surges (`AttackAttrs::surge`, `crate::surge`): what it
@@ -161,7 +161,7 @@ impl<'a> Shooter<'a> {
         Self {
             id: o.id,
             owner: o.owner,
-            // (M5-H1) Where it counts as being (`Object::map_pos`): a Glider past the map's edge fires from the
+            // Where it counts as being (`Object::map_pos`): a Glider past the map's edge fires from the
             // nearest edge tile, as it is attacked there.
             pos: o.map_pos(map),
             // A unit's silhouette where it stands, a structure's footprint (`Shape::of`).
@@ -182,7 +182,7 @@ impl<'a> Shooter<'a> {
         }
     }
 
-    /// (M5-N2) Unit `id`, held inside `building`, firing from it with `attrs` (`super::occupants`, plan decision T72:
+    /// Unit `id`, held inside `building`, firing from it with `attrs` (`super::occupants`, plan decision T72:
     /// "Its `Shooter` is built from the Garrison: its footprint shape, elevation, owner and vision"): `building`'s
     /// footprint and elevation, its owner and its owner's vision `sight`, firing in any direction as a structure does.
     /// Its hits and its events name the unit.
@@ -215,7 +215,7 @@ impl<'a> Shooter<'a> {
         }
     }
 
-    /// (M6-GH1) The shot it fired or launched spends a round of its ammo, if it has ammo ([`Shooter::spends_rounds`]).
+    /// The shot it fired or launched spends a round of its ammo, if it has ammo ([`Shooter::spends_rounds`]).
     fn spend_round(&self, volley: &mut Volley) {
         if self.spends_rounds {
             volley.rounds.push(self.id);
@@ -251,7 +251,7 @@ impl<'a> Shooter<'a> {
         }
     }
 
-    /// (M5-N11) The same shooter, holding its fire if `holds`: a unit inside a building that is suppressed
+    /// The same shooter, holding its fire if `holds`: a unit inside a building that is suppressed
     /// (`crate::suppress::holds_fire`, `super::occupants`).
     pub(super) fn holding_fire(self, holds: bool) -> Self {
         Self {
@@ -260,7 +260,7 @@ impl<'a> Shooter<'a> {
         }
     }
 
-    /// Where its shot at the point `at` leaves from: its centre (`Shooter::pos`), the Laser Turret's too; (M5-N2) for a
+    /// Where its shot at the point `at` leaves from: its centre (`Shooter::pos`), the Laser Turret's too; for a
     /// unit firing from inside a building, the point of the footprint's edge nearest `at` (plan decision T72: "shots
     /// start from the footprint's edge nearest the target"). Its drawn path starts there (`SimEvent::Attacked::from`),
     /// a projectile's flight too, and the side of a target with directional armour it hits is the one facing it.
@@ -295,7 +295,7 @@ impl<'a> Shooter<'a> {
         t.id != self.id && domain_allows(self.attrs.target_domain, t.domain)
     }
 
-    /// (M4-O, M5-O3) Whether its attack locks a location at the end of Aiming, where its effect lands, and may aim at
+    /// Whether its attack locks a location at the end of Aiming, where its effect lands, and may aim at
     /// a location: a DoublyDisjointed one, which launches a projectile there, and a TailDisjointed one, which strikes
     /// there at the end of Firing (module docs). They are the attacks that can target the ground
     /// (`super::can_target_ground`).
@@ -306,13 +306,13 @@ impl<'a> Shooter<'a> {
         )
     }
 
-    /// (M5-K) Whether its attack launches a projectile that homes in on its target at the end of its Firing, a
+    /// Whether its attack launches a projectile that homes in on its target at the end of its Firing, a
     /// HeadDisjointed one (module docs), instead of hitting it there and then.
     fn homes(&self) -> bool {
         matches!(self.attrs.attack_type, AttackType::HeadDisjointed)
     }
 
-    /// (M6-GD) Whether its attack bursts round it at the end of its Firing (module docs): a FullyConnected area attack,
+    /// Whether its attack bursts round it at the end of its Firing (module docs): a FullyConnected area attack,
     /// the operator's drone's explosion, a blast centred on the attacker (plan decision T91: "a melee area hit, centred
     /// on the drone").
     fn bursts(&self) -> bool {
@@ -333,7 +333,7 @@ impl<'a> Shooter<'a> {
         reaches(self.attrs, &self.shape, self.elevation, &t.shape, t.elevation)
     }
 
-    /// (M4-O) Whether the location `at` is within its Range and beyond its MinRange from where it stands
+    /// Whether the location `at` is within its Range and beyond its MinRange from where it stands
     /// (`systems/combat.md > Range Measurement`: "measured from the attacker's shape to the target point").
     fn reaches_point(&self, at: Vec2) -> bool {
         reaches_point(
@@ -352,7 +352,7 @@ impl<'a> Shooter<'a> {
     }
 
     /// Whether a unit facing `facing` faces the point `at`, its target's centre or a location
-    /// (`Combat::facing_tolerance`): (M5-U1) its turret in `turret` does, on that base (`super::turret::aim_facing`); a
+    /// (`Combat::facing_tolerance`): its turret in `turret` does, on that base (`super::turret::aim_facing`); a
     /// structure always does.
     fn faces(&self, facing: f32, turret: Option<TurretState>, at: Vec2) -> bool {
         let aim = match self.source {
@@ -364,7 +364,7 @@ impl<'a> Shooter<'a> {
             .is_none_or(|wanted| math::wrap_angle(wanted - aim).abs() <= rules().tuning.combat.facing_tolerance)
     }
 
-    /// (M5-U1) Whether the point `at` is within its turret's arc, on its base facing `facing` (`super::turret::in_arc`);
+    /// Whether the point `at` is within its turret's arc, on its base facing `facing` (`super::turret::in_arc`);
     /// always for an attack from its base or a structure's.
     fn in_arc(&self, facing: f32, at: Vec2) -> bool {
         match self.source {
@@ -373,7 +373,7 @@ impl<'a> Shooter<'a> {
         }
     }
 
-    /// (M5-U1) The object its sequence aims at: its turret's LockedTarget (`super::turret`), else what its behaviour
+    /// The object its sequence aims at: its turret's LockedTarget (`super::turret`), else what its behaviour
     /// engages.
     fn aimed(&self, state: &AttackState) -> Option<ObjectId> {
         match self.source {
@@ -407,7 +407,7 @@ fn duration(attrs: &AttackAttrs, phase: AttackPhase) -> u32 {
 
 /// One tick of a unit's attack sequence (module docs): drop a target it can't attack, start a sequence if the
 /// weapon is ready and the target in range, then spend the tick in the current phase, ending the phases that have
-/// run their course. `facing` is the unit's; hits and projectiles go to `volley`. (M5-N11) A shooter that holds its
+/// run their course. `facing` is the unit's; hits and projectiles go to `volley`. A shooter that holds its
 /// fire (`crate::suppress`) starts none, and cancels an aim under way.
 pub(super) fn run(
     state: &mut AttackState,
@@ -425,16 +425,16 @@ pub(super) fn run(
     {
         state.engage(None);
     }
-    // (M4-O) So is a location, for an attack that doesn't aim at one (module docs): the gate gives an Attack Ground
+    // So is a location, for an attack that doesn't aim at one (module docs): the gate gives an Attack Ground
     // only to attacks that can target the ground, but a weapon may change under an order.
     if state.location.is_some() && !shooter.locks() {
         state.engage(None);
     }
-    // (M5-U1) A turret turns first, by its own TurnRate (`super::turret::step`); the base turned in phase 5d.
+    // A turret turns first, by its own TurnRate (`super::turret::step`); the base turned in phase 5d.
     if let Source::Turret(attrs) = &shooter.source {
         turret::step(state, attrs, *facing, shooter, targets);
     }
-    // (M5-N11) A unit that holds its fire, suppressed, starts no sequence, and an aim under way is cancelled; a shot, a
+    // A unit that holds its fire, suppressed, starts no sequence, and an aim under way is cancelled; a shot, a
     // cooldown or a reload under way runs on to its end (`crate::suppress`: **Placeholder (not in the design)**). It
     // keeps what it engages.
     if shooter.holds_fire
@@ -485,7 +485,7 @@ pub(super) fn run(
                 };
                 Some(t.pos)
             }
-            // (M4-O) The same at a location: still the one engaged, and in range
+            // The same at a location: still the one engaged, and in range
             // (`systems/controls/command_behaviors.md > AttackingLocation`: "range/arc check against location").
             AttackPhase::AimingAt { at } => {
                 if state.location != Some(at) || !shooter.reaches_point(at) || !shooter.in_arc(*facing, at) {
@@ -508,7 +508,7 @@ pub(super) fn run(
             state.elapsed = 0;
             continue;
         }
-        // (M6-GR) At low Power, only once the shares banked make a tick (`super::power`).
+        // At low Power, only once the shares banked make a tick (`super::power`).
         if !tick_left || !power::spend(&mut state.power_carry, shooter.speed) {
             break;
         }
@@ -518,7 +518,7 @@ pub(super) fn run(
         state.elapsed = state.elapsed.saturating_add(1);
         tick_left = false;
     }
-    // (M6-GR) A sequence over keeps no share of a tick: the next starts with none.
+    // A sequence over keeps no share of a tick: the next starts with none.
     if state.phase.is_none() {
         state.power_carry = 0;
     }
@@ -536,7 +536,7 @@ fn end(
 ) -> Option<AttackPhase> {
     match phase {
         AttackPhase::Aiming { target } => match aimed_at {
-            // (M4-O) The location is locked where the target stands now (module docs).
+            // The location is locked where the target stands now (module docs).
             Some(at) if shooter.locks() => Some(AttackPhase::FiringAt {
                 at,
                 target: Some(target),
@@ -546,7 +546,7 @@ fn end(
         AttackPhase::AimingAt { at } => Some(AttackPhase::FiringAt { at, target: None }),
         AttackPhase::Firing { target } => {
             if shooter.bursts() {
-                // (M6-GD) Round the attacker, whatever became of its target: the blast needs none.
+                // Round the attacker, whatever became of its target: the blast needs none.
                 volley.origins.mark(volley.hits.len(), shooter.pos);
                 strike(shooter, shooter.pos, target, targets, &mut volley.hits, events);
             } else if let Some(t) = target.and_then(|id| targets.get(id)) {
@@ -557,10 +557,10 @@ fn end(
                     fire(shooter, t, &mut volley.hits, events);
                     shooter.spend_surge(volley);
                 }
-                // (M6-GH1) A round of its ammo, fired.
+                // A round of its ammo, fired.
                 shooter.spend_round(volley);
             }
-            // (M6-GD) "using its attack destroys it".
+            // "using its attack destroys it".
             if shooter.spent_by_attack {
                 volley.spent.push(shooter.id);
             }
@@ -577,7 +577,7 @@ fn end(
                     launch(shooter, at, aimed, volley, events)
                 }
             }
-            // (M6-GH1) A round of its ammo, launched at the locked location (the Hornet's missile).
+            // A round of its ammo, launched at the locked location (the Hornet's missile).
             shooter.spend_round(volley);
             Some(AttackPhase::Cooldown)
         }

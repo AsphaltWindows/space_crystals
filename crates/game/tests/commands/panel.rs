@@ -1,7 +1,7 @@
 //! The CommandPanel (`systems/controls/interface.md > CommandPanel`): its layout for the M1 units, its hotkeys
 //! and buttons, who receives its commands (no smart-casting: all of them, design change 0071), and that only the local
-//! player's units do. A: Attack, shown while one of the selected units can attack and given to the whole selection
-//! (design changes 0397 and 0399), is [`attack`]'s.
+//! player's units do. A: Attack, shown while one of the selected units can attack and given to the whole selection,
+//! is [`attack`]'s.
 
 mod attack;
 
@@ -40,7 +40,7 @@ fn texts(app: &mut App) -> Vec<String> {
 }
 
 /// `systems/controls/interface.md > BasicCombatUnitInterfaceState > DefaultState commands` and
-/// `systems/controls/interface.md > Standard Slot Assignments` (0002): a selection of Peacekeepers and Guards
+/// `systems/controls/interface.md > Standard Slot Assignments`: a selection of Peacekeepers and Guards
 /// shows Move (Q), Hold (E), Attack (A), Patrol (S) and Stop (X), all common to both types; Reverse (W) and
 /// AttackGround (D) unavailable to both; Z, C and V empty. The Peacekeepers, the ActiveGroup, add their Raise Shield in
 /// R, a group command (`factions/gdo/units/peacekeeper.md > Riot Shield`), labelled "Raise" to fit its button at 720p.
@@ -184,15 +184,15 @@ fn bare_ground(app: &App) -> Vec2 {
         .expect("bare ground")
 }
 
-/// `systems/controls/selection.md > SelectionGroup > No smart-casting` (design change 0071) with
+/// `systems/controls/selection.md > SelectionGroup > No smart-casting` with
 /// `systems/controls/interface.md > CommandPanel`: every command the panel shows, by its hotkey and by its
 /// button, reaches every unit it is issued to, never some of them: a common command the whole selection, a group
 /// command the whole ActiveGroup. For each ActiveGroup of a selection of three Peacekeepers and two Guards (Tab), each
 /// command shown is used: an immediate one is issued, one that awaits a target gets a click on the ground. The orders
 /// and abilities given must go to exactly those units, all at once. A shown command this does not know how to give, or
 /// that gives nothing, fails it. (The unavailable Reverse and AttackGround go to nobody: no M1 unit has them.) Raise
-/// Shield's hotkey turns the three Peacekeepers into Peacekeepers (Shielded), whose group becomes the ActiveGroup
-/// (design change 0173), so its button, in R, is then Lower Shield, which goes to the same three and turns them back.
+/// Shield's hotkey turns the three Peacekeepers into Peacekeepers (Shielded), whose group becomes the ActiveGroup,
+/// so its button, in R, is then Lower Shield, which goes to the same three and turns them back.
 #[test]
 fn every_panel_command_reaches_all_its_recipients() {
     use PanelCommand::*;
@@ -250,7 +250,7 @@ fn every_panel_command_reaches_all_its_recipients() {
 }
 
 /// 0071 Verification 3: four Peacekeepers selected and the Riot Shield key (R): all four raise their shields, and
-/// are Peacekeepers (Shielded) from the toggle's start (design change 0173).
+/// are Peacekeepers (Shielded) from the toggle's start.
 #[test]
 fn the_riot_shield_key_raises_every_selected_peacekeeper() {
     let mut app = game();
@@ -291,7 +291,7 @@ fn only_the_local_players_units_take_commands() {
 
     tap(&mut app, &[], F2);
     assert_eq!(local_player(&app), PlayerId(2));
-    // Player 2 has a camera of their own, at their start (slice M3-J3): back to this test's view.
+    // Player 2 has a camera of their own, at their start: back to this test's view.
     app.world_mut().resource_mut::<CameraView>().center = VIEW_CENTER;
     click(&mut app, at(ENEMY_PK), &[]);
     tap(&mut app, &[], KeyE);

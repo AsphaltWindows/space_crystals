@@ -21,7 +21,7 @@ use crate::sim_driver::LocalPlayer;
 /// Shift+R rotates 90 degrees counter-clockwise. [...] F flips the ghost horizontally, Shift+F flips vertically": the
 /// placement keys, which the input layer fires in place of the command slots R and F while a building is placed
 /// ([`report_placing`]), the editor's own (`InputAction::is_placement`, `Turn::of_action`). A Warp In's ghost turns
-/// about its Beacon's centre (design change 0121); a Deploy's Beacon doesn't turn (`Placing::turned`).
+/// about its Beacon's centre; a Deploy's Beacon doesn't turn (`Placing::turned`).
 pub(in crate::command_ui) fn turn_ghost(actions: Res<ActionState>, mut control: LocalControl) {
     let Some(placing) = control.state().interface.placing() else {
         return;
@@ -85,7 +85,7 @@ pub(in crate::command_ui) fn end_queued_placement(actions: Res<ActionState>, mut
 ///   DefaultState)"; slice M4-J1): the ghost under the click, if `Sim::build_check` allows it: one `OrderKind::Build`
 ///   to the Agent placing, queued with Shift (`systems/controls/interface.md > AwaitingTarget > Shift while
 ///   placing`: "each Agent takes exactly one placement", and placement ends like a plain click's; Tab and W again
-///   place with the next Agent), and back to DefaultState. It is paid as it is given (design change 0233): a Build
+///   place with the next Agent), and back to DefaultState. It is paid as it is given: a Build
 ///   the gate refuses (too few Supplies since W was pressed, the Agent building already) sends nothing, says why
 ///   ([`CommandRefused`], design change 0162) and placement goes on, as a Warp In's.
 /// - **A Tunnel's expansion** (`factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: "Left-click valid
@@ -97,7 +97,7 @@ pub(in crate::command_ui) fn end_queued_placement(actions: Res<ActionState>, mut
 ///   Shift-click places it and ends placement (`systems/controls/interface.md > AwaitingTarget > Shift while placing`:
 ///   "This only applies when the builder **can carry out more queued buildings**"). It is paid as it is given: an
 ///   Expand the gate refuses (too few Space Crystals since its entry was pressed) sends nothing, says why
-///   ([`CommandRefused`]) and placement goes on; one the truth refuses (design change 0240) as an invalid click.
+///   ([`CommandRefused`]) and placement goes on; one the truth refuses as an invalid click.
 /// - **The Recruits' building** (slice M5-J1; `factions/cults/economy.md > Build Command`): the ghost under the click,
 ///   if their group's check allows it (`crate::placement::ghost::recruits_check`, the ghost's own): one
 ///   `OrderKind::Build` to every Recruit of the ActiveGroup (`recipients`: "Construct sends every selected Recruit

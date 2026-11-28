@@ -8,7 +8,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/syndicate/units/agent.md`: the Syndicate's worker, with its pistol (slice M4-A) and its gathering of
+/// `factions/syndicate/units/agent.md`: the Syndicate's worker, with its pistol and its gathering of
 /// Space Crystals and Supplies (`> Gathering`: its `worker`, slices M4-D and M4-I), and its Tunnels (`> Building`:
 /// its worker's `builds`, slice M4-E).
 pub(crate) const AGENT: ObjectDef = ObjectDef {
@@ -78,24 +78,24 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
                 drop_off_reach: 8.0, // DropOffReach: 8 space units from the Supplies hatch on Side D (placeholder)
             }),
             shares_patches: true, // Patch sharing: any number of Agents may mine the same patch
-            // `> Gathering rules`, Which Tunnel (design changes 0375 and 0384): the own operational Tunnel whose
+            // `> Gathering rules`, Which Tunnel: the own operational Tunnel whose
             // crystal hatch is nearest to the Agent itself (straight line) when it finishes mining, at every return.
             drop_off: DropOffChoice::EachReturn(Nearest::StraightLine),
-            // `> Gathering rules > Search radius` (design change 0295): "within 6 grid units of itself, the Drone's
+            // `> Gathering rules > Search radius`: "within 6 grid units of itself, the Drone's
             // value (placeholder)".
             search_radius: 6.0,
             // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: "Drones only"; `> Gathering
-            // > Space Crystals > Close patches and traffic` (design change 0294): "Agents keep normal collision while
+            // > Space Crystals > Close patches and traffic`: "Agents keep normal collision while
             // gathering (no pass-through)".
             pass_through: false,
-            // `> Building > Tunnel Construction Flow` (slice M4-E): the Tunnel alone, since design change 0359
+            // `> Building > Tunnel Construction Flow`: the Tunnel alone, since design change 0359
             // (`factions/syndicate/structures/laser_turret.md > Construction`: "**only Tunnels build turrets**").
             builds: &[ObjectKind::Tunnel],
             // `> Tunnel Construction Flow`: one Agent builds a site, from inside it ("the partially-built Tunnel
             // appears at the location with the Agent inside it").
             shares_builds: false,
         }),
-        // `> Repair` (slice M5-N8): "Agents can **repair** own **Tunnels** and **Laser Turrets**, but **not
+        // `> Repair`: "Agents can **repair** own **Tunnels** and **Laser Turrets**, but **not
         // expansions** ... **Laser Turrets cost Space Crystals to repair; Tunnels are repaired for free**".
         repairs: Some(RepairDef {
             targets: RepairTargets::Kinds(&[

@@ -1,4 +1,4 @@
-//! (M6-GR) The Defense System's panel (`factions/gdo/structures/defense_system.md > Placeholder stats`, design change
+//! The Defense System's panel (`factions/gdo/structures/defense_system.md > Placeholder stats`, design change
 //! 0392: "**Works like the Extraction Facility** [...] one slot, Q, no build menu"): Q builds a Missile Turret, greyed
 //! with its progress bar while it is constructed, X cancels it with a full refund, and once it is ready Q enters its
 //! placement in the GDO build area. Defense Systems are Groupable ("Groupable true"): two selected are one

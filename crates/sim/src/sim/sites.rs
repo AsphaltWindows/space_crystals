@@ -8,7 +8,7 @@
 //!   starts at 10% HP (ConstructionHP Rule). The Agent is untargetable for the duration of construction." The
 //!   structure comes into the game on its footprint, which phase 5b claims, at the rule's maximum HP; the Agent leaves
 //!   the map for it (`Sim::take_off_map`, `network::Place::Site`, plan decision T30), and "keeps its load, in the site
-//!   and in the network" (design change 0234). The site is a new object, so its first frame is the next tick's
+//!   and in the network". The site is a new object, so its first frame is the next tick's
 //!   (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`): the maximum is 10% at the end of the arrival's tick and the
 //!   whole after the site's frames.
 //! - **The frames** ([`Sim::step_sites`], in the economy phase beside the transformations): one a tick ("Agent must
@@ -27,7 +27,7 @@
 //!   any Supplies spent are lost."
 //!
 //! Wherever the site goes, "Where the Agent comes out on cancel or destruction: at the centre of the footprint, which
-//! is now free; it then idles" (0234): the removal path's rule for a unit held at a removed object
+//! is now free; it then idles": the removal path's rule for a unit held at a removed object
 //! ([`Sim::site_builders`], [`Sim::release_builders`]).
 //!
 //! The Cults' buildings, which their Recruits build from outside (`Builder::Recruits`, slice M5-E), take the same
@@ -79,7 +79,7 @@ impl Sim {
     /// tick (`first_new`), in id order, does a frame, its HP following its maximum up; a site whose frames are done is
     /// complete ([`Sim::complete_site`]).
     ///
-    /// (M5-E) A site built from outside (`Builder::Recruits`) does a frame for each of its builders within reach of its
+    /// A site built from outside (`Builder::Recruits`) does a frame for each of its builders within reach of its
     /// footprint in the tick (`spot_work::counts`: the units on an Assist of it there), so that n of them build n times
     /// as fast (`factions/cults/economy.md > BaseConstructionTime Scaling`: "2 Recruits halve it, 3 Recruits reduce it
     /// to a third, and so on"), and none with none: "If all Recruits are pulled off a site, progress stalls at its
@@ -128,9 +128,9 @@ impl Sim {
         };
         let worker = match site.builder {
             Builder::Held(worker) => worker,
-            // A Tunnel's expansion (slice M4-F).
+            // A Tunnel's expansion.
             Builder::Tunnel(tunnel) => return self.complete_expansion(id, tunnel),
-            // (M5-E) A Cults building, built from outside.
+            // A Cults building, built from outside.
             Builder::Recruits => return self.complete_from_outside(id),
         };
         let tick = self.tick;
@@ -142,7 +142,7 @@ impl Sim {
                     held.since = tick;
                     held.entered = false;
                 }
-                // (M5-E) A site built from outside holds no one.
+                // A site built from outside holds no one.
                 BuilderGoes::Outside => {}
             }
         }
@@ -151,7 +151,7 @@ impl Sim {
         self.reclaim(id);
     }
 
-    /// (M5-E) Site `id`, built from outside, is complete (`Builder::Recruits`; module docs): what its kind does starts,
+    /// Site `id`, built from outside, is complete (`Builder::Recruits`; module docs): what its kind does starts,
     /// as a transformation's does at its completion (`Sim::start_functions`: a Recruitment Hall's production, with the
     /// tick it is complete in, from which its claims count, `Production::completed_at`), and the Assists of it end,
     /// current and queued, so that its builders go on to their next orders from the next tick, a Shift chain's next
@@ -176,7 +176,7 @@ impl Sim {
     /// player whose only structure it was is defeated in the tick
     /// (`economy::defeat`: the defeat check counts the structures at the end of the economy phase).
     pub(super) fn cancel_site(&mut self, site: ObjectId) {
-        // A Tunnel's expansion has its own refund (slice M4-F, design change 0254).
+        // A Tunnel's expansion has its own refund.
         if (self.objects.get(&site)).is_some_and(|o| o.construction.is_some_and(|c| c.builder.tunnel().is_some())) {
             return self.cancel_expansion(site);
         }
@@ -209,7 +209,7 @@ impl Sim {
 
     /// The removal path's rule for the units held at a removed object (plan decision T30), for the sites: each worker
     /// of `builders` ([`Sim::site_builders`]) still held in its site, which has left the game, comes out at the centre
-    /// of its footprint, now free (design change 0234), idle, with what it carries and facing as it did, with a
+    /// of its footprint, now free, idle, with what it carries and facing as it did, with a
     /// `SimEvent::LeftSite`. Whatever took the site: a cancel, a destruction, a debug removal.
     pub(super) fn release_builders(&mut self, builders: &[(ObjectId, ObjectId, Vec2)]) {
         for &(worker, site, centre) in builders {

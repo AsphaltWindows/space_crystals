@@ -1,6 +1,6 @@
 //! A Beacon under deployment, a structure from the first frame (design change 0109, `factions/colonists/economy.md > A
-//! Beacon from the first frame`): it keeps its owner in the game (0113), claims its footprint, is taken for a structure
-//! by enemy auto-targeting, keeps the damage it takes (0110), and destroyed midway loses the one object
+//! Beacon from the first frame`): it keeps its owner in the game, claims its footprint, is taken for a structure
+//! by enemy auto-targeting, keeps the damage it takes, and destroyed midway loses the one object
 //! (`factions/colonists/economy.md > Vulnerability`).
 
 use super::*;

@@ -30,7 +30,7 @@ impl<'a> World<'a> {
             .unwrap_or(self.nav_version)
     }
 
-    /// (M6-S6a) The grid `unit` plans its moves on where it stands (`paths::NavState::plan_grid`: what its owner knows
+    /// The grid `unit` plans its moves on where it stands (`paths::NavState::plan_grid`: what its owner knows
     /// of the obstacles); `None` for a unit that walks on no grid (an air unit).
     pub(crate) fn plan_grid(&self, unit: &Unit) -> Option<&NavGrid> {
         let def = unit.kind.def();

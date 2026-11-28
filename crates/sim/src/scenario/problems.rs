@@ -64,7 +64,7 @@ pub enum ScenarioProblem {
         index: usize,
         tile: TilePos,
     },
-    /// `core/map_editor.md > Starting Layouts > Layout validation` (design change 0097): structure `index` of a slot's
+    /// `core/map_editor.md > Starting Layouts > Layout validation`: structure `index` of a slot's
     /// Starting Layout for `faction` breaks the faction's placement rules, minus sight, among the map's pre-placed
     /// objects and the rest of its layout ([`crate::placement::check_layout`]); `check` says how.
     LayoutPlacement {
@@ -74,7 +74,7 @@ pub enum ScenarioProblem {
         kind: ObjectKind,
         check: PlacementCheck,
     },
-    /// `core/map_editor.md > Skirmish Default restriction` (design changes 0009, 0012): on a Skirmish Default map,
+    /// `core/map_editor.md > Skirmish Default restriction`: on a Skirmish Default map,
     /// object `index` of a slot's layout for `faction` is beyond the faction's Starting Conditions, which hold
     /// `allowed` objects of its kind: 0 for a kind they don't hold. Of more objects of a kind than allowed, the later
     /// ones are reported.

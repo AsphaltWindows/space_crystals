@@ -1,5 +1,5 @@
 //! A structure that attacks (plan decision T49: the Laser Turret, slice M4-S1), its placeholder look until the art
-//! direction (Q0001) settles it; the design gives none. A structure's footprint (`super::structures`) with a round
+//! direction settles it; the design gives none. A structure's footprint (`super::structures`) with a round
 //! head on its roof ([`draw_head`]) and a barrel ([`TurretBarrel`]) that turns with the turret's facing, which the sim
 //! turns at once to face what it fires at (plan decision T49: "A structure has no turn rate (it fires in any
 //! direction)"; `sc_sim::combat`), interpolated between ticks as a unit's facing tick is ([`place_barrels`]). A site
@@ -30,11 +30,11 @@ use crate::coords::{facing_to_rotation, lerp_facing};
 use crate::shapes::{ColorMesh, darken};
 use crate::sim_driver::{RenderAlpha, SimRes};
 
-/// The barrel of a turret's visual: a child of the visual, turned by the object's facing, or (M5-U1) a unit's turret's.
+/// The barrel of a turret's visual: a child of the visual, turned by the object's facing, or a unit's turret's.
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct TurretBarrel(pub ObjectId);
 
-/// (M5-U1) The facing of a unit's turret in the last two ticks its barrel saw ([`place_barrels`]), radians, as on the
+/// The facing of a unit's turret in the last two ticks its barrel saw ([`place_barrels`]), radians, as on the
 /// map (`sc_sim::combat::turret_facing`), for the barrel's interpolation between them.
 #[derive(Component, Copy, Clone, Debug, PartialEq)]
 pub struct TurretTrack {
@@ -73,7 +73,7 @@ impl TurretTrack {
     }
 }
 
-/// (M5-U1) Whether a `kind` unit carries a turret's barrel: its type has TurretAttributes (`sc_sim::defs::UnitDef`).
+/// Whether a `kind` unit carries a turret's barrel: its type has TurretAttributes (`sc_sim::defs::UnitDef`).
 pub(super) fn on_unit(kind: ObjectKind) -> bool {
     kind.def().unit.as_ref().is_some_and(|unit| unit.turret.is_some())
 }
@@ -131,7 +131,7 @@ pub(super) fn draw_fixed(mesh: &mut ColorMesh, color: Color) {
 
 /// Turns each barrel to its turret's facing, interpolated between the last tick's and this one's
 /// (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals > Interpolation`), as `super::place_object_visuals` does a
-/// unit's facing tick: a structure's facing, or (M5-U1) a unit's turret's ([`TurretTrack`]), less its body's turn.
+/// unit's facing tick: a structure's facing, or a unit's turret's ([`TurretTrack`]), less its body's turn.
 pub(super) fn place_barrels(
     sim: Res<SimRes>,
     alpha: Res<RenderAlpha>,
@@ -155,7 +155,7 @@ pub(super) fn place_barrels(
             _ => facing,
         };
         let facing = aim - body;
-        // A pop-up on its way up or down (slice M4-S2): the barrel as long as the turret is far up.
+        // A pop-up on its way up or down: the barrel as long as the turret is far up.
         let out = object
             .popup
             .map_or(1.0, |popup| RISING_FROM + (1.0 - RISING_FROM) * popup.height());

@@ -17,7 +17,7 @@ fn goal(t: &TestSim, n: u32) -> Vec2 {
 /// Design change 0170 (`factions/colonists/units/drone.md > Assigned Drop-off > Destroyed mid-trip`; its Verification:
 /// "Destroy the node while Drones are returning: they turn toward the nearest other node immediately"): in the tick
 /// their node goes, the Drones on their way back to it take the nearest of the nodes left, from where each is, and head
-/// there. A Drone mining meanwhile has none until its trip back starts, and then takes the nearest from there (0135).
+/// there. A Drone mining meanwhile has none until its trip back starts, and then takes the nearest from there.
 #[test]
 fn drones_on_their_way_back_to_a_node_that_goes_turn_to_the_nearest_other_at_once() {
     // Patches 1 (west) and 2 (east), node 3 south of them, nodes 4 (far west) and 5 (far east); Drones 6 and 7

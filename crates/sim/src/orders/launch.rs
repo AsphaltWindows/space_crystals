@@ -1,4 +1,4 @@
-//! (M6-GD) The Launch order's behaviour (`OrderKind::Launch`, plan decision T91), `factions/gdo/units/drone_operator.md
+//! The Launch order's behaviour (`OrderKind::Launch`, plan decision T91), `factions/gdo/units/drone_operator.md
 //! > Launching and piloting`: "The Drone Operator launches a drone from its stock".
 //!
 //! - **It stops**: the order's start stops the unit, as every order's but a Move to a point does (`super::run::start`).

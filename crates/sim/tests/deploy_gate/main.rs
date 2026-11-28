@@ -1,18 +1,18 @@
 //! Beacon Deployment's gate and arrival (slice M3-F; `sc_sim::deploy`): the Deploy order goes to one Drone of the
 //! player's; the gate judges its site by what the player knows (design change 0120, `Mode::Known`); the arrival judges
-//! it on the truth, and fails the order for a ground unit, a structure or a patch there (0118), or for a Drone that
-//! stopped short of it (0117); a Beacon under deployment takes only Cancel (0116); the sites of pending Deploys
-//! reserve their footprints against their owner's further placements and block no one (0125); and the gate, fuzzed.
+//! it on the truth, and fails the order for a ground unit, a structure or a patch there, or for a Drone that
+//! stopped short of it; a Beacon under deployment takes only Cancel; the sites of pending Deploys
+//! reserve their footprints against their owner's further placements and block no one; and the gate, fuzzed.
 //! `tests/deploy/` is the deployment itself. Walks are judged by their outcomes, never by their ticks (the Drone's
 //! DragMovement sets their pace). `TestSim` checks the movement invariants after every tick.
 //!
 //! One test binary:
-//! - `gate`: the Deploy to one Drone of the player's, the site judged by what the player knows (0120), and a
-//!   Beacon under deployment that takes only Cancel (0116);
-//! - `arrival`: the site judged on the truth on arrival: never explored ground, a ground unit or a patch on it
-//!   (0118), a Drone walled off from it or stopped while overlapping it (0117);
+//! - `gate`: the Deploy to one Drone of the player's, the site judged by what the player knows, and a
+//!   Beacon under deployment that takes only Cancel;
+//! - `arrival`: the site judged on the truth on arrival: never explored ground, a ground unit or a patch on it,
+//!   a Drone walled off from it or stopped while overlapping it;
 //! - `pending`: the sites of pending Deploys, reserved against their owner's placements and blocking no one
-//!   (0125);
+//!   ;
 //! - `fuzz`: the gate and the arrival, fuzzed.
 
 mod arrival;

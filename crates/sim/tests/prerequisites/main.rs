@@ -43,7 +43,7 @@ const SOUTH_WEST: TilePos = TilePos::new(2, 12);
 const GUARD_COST: u32 = 125;
 const GUARD_TICKS: u32 = 120;
 /// `factions/syndicate/structures/hideout.md > Produces`: "Grenadier: 150 Space Crystals, 160 frames (10 seconds),
-/// placeholder" (design change 0260).
+/// placeholder".
 const GRENADIER_COST: u32 = 150;
 const GRENADIER_TICKS: u32 = 160;
 
@@ -298,8 +298,8 @@ fn a_lab_left_neutral_by_its_fallen_tunnel_no_longer_counts() {
 /// counts (for the Grenadier it enables: [`the_hideout_trains_grenadiers_once_a_chemical_plant_stands`]). Each
 /// expansion takes a Tunnel Space for good (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`:
 /// "Tunnel Space = floor((sum of unused tunnel-region grid units across all owned Tunnels) / 4)"; "Building an
-/// expansion permanently converts part of a Tunnel's unused tunnel-region into occupied space"), from the click
-/// (design change 0254): from the start's 1/11, 1/10 with the Chemical Plant, and 1/9 with an Optics Lab beside it.
+/// expansion permanently converts part of a Tunnel's unused tunnel-region into occupied space"), from the click:
+/// from the start's 1/11, 1/10 with the Chemical Plant, and 1/9 with an Optics Lab beside it.
 #[test]
 fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
     let mut t = started(base(), 1000);

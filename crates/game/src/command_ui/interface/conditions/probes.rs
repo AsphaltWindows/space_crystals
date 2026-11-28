@@ -17,12 +17,12 @@ use crate::selection::Selection;
 /// entry asks `Sim::can_expand`, the gate's Expand short of its placement; a Warp In menu entry asks for its Warp In
 /// unturned, and an Agent's or a Recruits' Build for its Build order ([`build_probe`]), each leaving out the
 /// placement's refusal (`Reject::Unplaceable`, the gate's last check): the ghost judges each spot as it is placed.
-/// (M5-N5) A Shrine's cast asks `Sim::can_cast`, the gate's checks of a cast but its point's: where it is cast is the
-/// click's to judge (`crate::command_ui::resolution::target_resolution`). (M5-N4b) A Disciple's Shroud, (M6-GD) a
-/// Drone Operator's Launch Drone, (M6-GH1) an aircraft's Return to Base, (M6-GA) a vehicle's Deploy or Undeploy and
-/// (M6-ST1) a carrier's Unload All ask for their order, unqueued: R is greyed while every one of its units deploys
-/// already (`Reject::Deploying`), F while no one is aboard (`Reject::NothingInside`). (M6-SB) A tank's toggle asks for
-/// its `Command::Ability`, the way it switches (`sc_sim::Ability::switching`). (M6-SP) A Prism's Thrust asks for its
+/// A Shrine's cast asks `Sim::can_cast`, the gate's checks of a cast but its point's: where it is cast is the
+/// click's to judge (`crate::command_ui::resolution::target_resolution`). A Disciple's Shroud, a
+/// Drone Operator's Launch Drone, an aircraft's Return to Base, a vehicle's Deploy or Undeploy and
+/// a carrier's Unload All ask for their order, unqueued: R is greyed while every one of its units deploys
+/// already (`Reject::Deploying`), F while no one is aboard (`Reject::NothingInside`). A tank's toggle asks for
+/// its `Command::Ability`, the way it switches (`sc_sim::Ability::switching`). A Prism's Thrust asks for its
 /// order, unqueued: R is greyed while every charge is spent (`Reject::NoCharges`) or claimed by a Thrust given
 /// (`Reject::ChargesClaimed`), leaving out the refusal of its point (`Reject::ThrustAtSelf`, the gate's last check of
 /// a Thrust), which is the click's to judge. `None` for a command the panel sends no

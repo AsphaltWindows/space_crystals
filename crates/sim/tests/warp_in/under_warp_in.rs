@@ -1,5 +1,5 @@
-//! A building under Warp In: no drop-off until it completes (design change 0116), its Beacon Capacity kept
-//! (0112), its owner kept in the game (0113); and destroyed mid-Warp-In, it refunds nothing (0115) and, the last
+//! A building under Warp In: no drop-off until it completes, its Beacon Capacity kept,
+//! its owner kept in the game; and destroyed mid-Warp-In, it refunds nothing and, the last
 //! structure of its owner, defeats them.
 
 use super::*;
@@ -106,7 +106,7 @@ fn a_building_being_warped_in_keeps_its_owner_undefeated() {
 
 /// Design change 0115 ("A building destroyed mid-Warp-In refunds nothing; Beacon and cost are both lost"), and the
 /// trap it names: a Robo Portal and a Bio Portal are producers from their first frame, yet the refunds of a destroyed
-/// producer (design changes 0084, 0085) find nothing to give back. Each portal, warping in on Beacon 1, is destroyed
+/// producer find nothing to give back. Each portal, warping in on Beacon 1, is destroyed
 /// by player 2's six Peacekeepers; player 1's bank stays as the Warp In left it, and no refund event is sent.
 #[test]
 fn a_portal_destroyed_mid_warp_in_refunds_nothing() {
@@ -143,8 +143,8 @@ fn a_portal_destroyed_mid_warp_in_refunds_nothing() {
 }
 
 /// The plan's acceptance, "Destroyed mid-Warp-In" (`factions/colonists/economy.md > Vulnerability`: "If destroyed
-/// mid-Warp-In, the Beacon is destroyed along with it"): the object is removed through the normal path with no refund
-/// (design change 0115), and its owner, for whom it was the last structure, stays in the game until then and is
+/// mid-Warp-In, the Beacon is destroyed along with it"): the object is removed through the normal path with no refund,
+/// and its owner, for whom it was the last structure, stays in the game until then and is
 /// defeated in the same tick (`core/game_rules.md > Defeat Condition`, design change 0113): player 2's Peacekeepers
 /// destroy player 1's only structure, a Beacon warping in an Egress Node.
 #[test]

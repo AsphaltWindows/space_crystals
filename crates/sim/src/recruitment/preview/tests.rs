@@ -160,7 +160,7 @@ fn pending_halls_claim_after_the_completed_in_their_order_of_placement() {
     }
 }
 
-/// `factions/cults/structures/recruitment_hall.md > TileClaiming`, Claiming details (design change 0341): of Halls
+/// `factions/cults/structures/recruitment_hall.md > TileClaiming`, Claiming details: of Halls
 /// completed in the same tick "each contested tile goes to the Hall whose centre is nearer; at exactly equal distance,
 /// to the Hall with the lower object id", as the game's claims split them: two Halls 5 tiles apart are equally far
 /// from the column between them, which goes to the lower id, whoever's it is; with different ticks, the first one

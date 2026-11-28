@@ -1,11 +1,11 @@
-//! (M5-H1) Air units keep apart softly — `systems/units.md > Air Collision`: "Air units use soft separation with
+//! Air units keep apart softly — `systems/units.md > Air Collision`: "Air units use soft separation with
 //! other air units — a gentle repulsion force that prevents stacking but does not hard-block"; "SeparationRadius — per
 //! unit type, circular, the distance at which air-to-air repulsion activates" (plan decision T81).
 //!
 //! After every unit has moved (`super::step`), each pair of air units closer than the larger of their two
 //! SeparationRadii (`UnitDef::separation_radius`), centre to centre, is pushed apart along the line between them, each
 //! unit by half of what the pair lacks, at most `Air::separation_push_su`; a unit's pushes from all its pairs together
-//! are capped at that too (plan decision T81: "by at most 2 su a tick each"). (M5-H2) A unit takes its base's share of
+//! are capped at that too (plan decision T81: "by at most 2 su a tick each"). A unit takes its base's share of
 //! each push and of the cap (`UnitBaseDef::separation_strength`): a HoverCraft all of it, a Glider a third (design
 //! changes 0405 and 0412: "**Gliders push apart slowly** [...] (**a third** of the HoverCraft strength [...]; was a
 //! quarter), so they drift apart gradually, mostly while circling, and their attack runs and loops are barely bent").
@@ -21,7 +21,7 @@
 //! centre, so that a unit looks only at the cells within the largest radius of it. Units spawned in this tick are
 //! pushed against but not pushed, as they don't move in their spawn tick (`docs/movement.md > 4`).
 //!
-//! (M6-GH2) An aircraft on an Airfield's slot, landing or down (`crate::landing::at`), is out of the separation: it is
+//! An aircraft on an Airfield's slot, landing or down (`crate::landing::at`), is out of the separation: it is
 //! neither pushed nor pushes, its slot holding it (plan decision T88: "Descend, 16 frames" over its pad; down, it is a
 //! ground unit, design change 0428: "**Landed aircraft are ground targets**"), so that one flying in to land beside it,
 //! or passing over the Airfield, leaves it where it landed (`systems/mechanics/aircraft_landing.md > Landed aircraft
@@ -46,7 +46,7 @@ struct Flyer {
     pos: Vec2,
     /// Its SeparationRadius, space units.
     radius: f32,
-    /// (M5-H2) Its base's share of each push (`UnitBaseDef::separation_strength`).
+    /// Its base's share of each push (`UnitBaseDef::separation_strength`).
     strength: f32,
     /// It moves in this tick: it wasn't spawned in it.
     moves: bool,

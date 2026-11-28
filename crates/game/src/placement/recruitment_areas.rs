@@ -12,8 +12,8 @@
 //!     its place without it, though it may be gone, and a Hall they never saw doesn't (`core/vision.md > Explored`;
 //!     "no information leak"). Nothing of what they don't see reaches the preview: it reads the records of their
 //!     sight (`crate::fog::Sight::remembered`) and the objects it shows them (`Sight::sees`);
-//!   - their own Halls not completed yet, "under construction and placed ghosts", in their order of placement
-//!     (design change 0351): the sites in the order they started, before the ghosts in the order they were placed
+//!   - their own Halls not completed yet, "under construction and placed ghosts", in their order of placement:
+//!     the sites in the order they started, before the ghosts in the order they were placed
 //!     (`sc_sim::PendingBuild::group`). **Placeholder (not in the design: the sim keeps no time of placement for a
 //!     site, so the sites, already started, rank before every ghost still pending).** Without Shift, the click
 //!     replaces the orders of the Recruits placing, whose ghosts then don't count, as in their placement check
@@ -393,7 +393,7 @@ fn label_at(map: &Map, footprint: &Placement) -> Vec3 {
 /// The point of the ground under the Effectiveness label of a Hall's ghost on `footprint` (space units): north of the
 /// footprint, between it and the area's edge; south of it, as far, where that point would be off the map, which the
 /// view never shows (the camera stays over the map, `crate::camera`): a Hall flush against the north edge or a tile
-/// from it, which design change 0387 lets be placed (slice M5-S4). **Placeholder (not in the design: where the
+/// from it, which design change 0387 lets be placed. **Placeholder (not in the design: where the
 /// Effectiveness shows)**, as [`LABEL_NORTH_GU`].
 fn label_ground(footprint: &Placement) -> Vec2 {
     let center = footprint.center();

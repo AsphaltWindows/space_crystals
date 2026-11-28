@@ -1,4 +1,4 @@
-//! `dev_skirmish` played by script from its real start (slice M4-L): the golden games `syndicate_opening` and
+//! `dev_skirmish` played by script from its real start: the golden games `syndicate_opening` and
 //! `syndicate_vs_gdo` (`tests/golden/syndicate.rs`), and longer runs of the same games. Player 1 plays the Syndicate
 //! from slot 1's Syndicate Starting Layout (a Tunnel with its Hideout, one Agent, 100 Space Crystals and 1 Supply,
 //! `factions/syndicate/tunnels.md > Starting Conditions`) as a [`Syndicate`] line; player 2 plays the GDO from slot
@@ -50,7 +50,7 @@ pub const SYNDICATE: PlayerId = PlayerId(1);
 /// The GDO's, in slot 2.
 pub const GDO: PlayerId = PlayerId(2);
 /// `dev_skirmish`'s patch on tile (2, 7): of slot 1's field (the map's first spawns, in its order), the one in the row
-/// of slot 1's crystal hatch (6, 7), 3 grid units from it edge to edge (design change 0294). The starting Agent is
+/// of slot 1's crystal hatch (6, 7), 3 grid units from it edge to edge. The starting Agent is
 /// sent to it, and the Hideout is rallied on it.
 pub const PATCH: ObjectId = ObjectId(3);
 /// `dev_skirmish`'s Supply Delivery Station, on the plateau in the middle of the map: the spawn after slot 1's field.
@@ -202,7 +202,7 @@ impl Skirmish {
         if !self.cleared
             && let Some(hideout) = first
         {
-            // The producer itself as the target clears its rally point (design change 0086).
+            // The producer itself as the target clears its rally point.
             commands.push(command(Command::Production {
                 objects: vec![hideout],
                 command: ProductionCommand::SetRally(Target::Object(hideout)),

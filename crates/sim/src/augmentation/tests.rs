@@ -199,7 +199,7 @@ fn hp_follows_max_hp_by_the_augmentation_rule() {
 }
 
 /// Everyone at `levels` reads those levels for any owner, none included; the game's players read theirs, "No research"
-/// until the Temple (slice M5-N3), as does an object without an owner or one whose player is gone.
+/// until the Temple, as does an object without an owner or one whose player is gone.
 #[test]
 fn research_reads_each_owner_s_levels() {
     let l2 = levels(Level::L2, Level::L1);
@@ -216,7 +216,7 @@ fn research_reads_each_owner_s_levels() {
     assert_eq!(research.levels(Some(crate::ids::PlayerId(99))), Levels::NONE);
 }
 
-/// (M5-N3) Design change 0379: a neutral unit reads the levels of the defeated player whose research it keeps
+/// Design change 0379: a neutral unit reads the levels of the defeated player whose research it keeps
 /// (`Object::kept_research`), frozen at their defeat; one that keeps none reads "No research"; an owned one reads its
 /// owner's, whatever it might keep.
 #[test]

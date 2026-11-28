@@ -1,4 +1,4 @@
-//! (M6-CM) Mirage in a game (`crate::mirage`): the cast, at once in the commands phase ([`Sim::cast_mirage`]); the
+//! Mirage in a game (`crate::mirage`): the cast, at once in the commands phase ([`Sim::cast_mirage`]); the
 //! illusions that go with their parents through the removal path ([`Sim::illusions_of`]); and the energy an illusion
 //! shows, its parent's ([`Sim::energy_shown`]).
 
@@ -127,7 +127,7 @@ impl Sim {
         (on_map, held)
     }
 
-    /// (Design change 0452) The energy `o` shows, and its pool's maximum, in points: an illusion's parent's, wherever
+    /// The energy `o` shows, and its pool's maximum, in points: an illusion's parent's, wherever
     /// the parent is (on the map or held), live; every other object's own (`mirage::shown_energy`). What the energy bar
     /// and the InfoPanel show, to every player who sees the object.
     pub fn energy_shown(&self, o: &Object) -> Option<(f32, f32)> {

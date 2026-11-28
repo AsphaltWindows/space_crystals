@@ -1,4 +1,4 @@
-//! (M6-GD) The Drone Operator's drones in a game (`crate::stock`, `crate::tether`; plan decisions T89 and T91): a
+//! The Drone Operator's drones in a game (`crate::stock`, `crate::tether`; plan decisions T89 and T91): a
 //! Buy's purchase, paid at the press ([`Sim::buy`]), its frames in the economy phase ([`Sim::step_stocks`]), the launch
 //! right after phase 5a ([`Sim::step_launches`]), and the tether's step right after phase 5d ([`Sim::step_tethers`]).
 
@@ -111,7 +111,7 @@ impl Sim {
         self.events.push(SimEvent::DroneLaunched { operator, drone });
     }
 
-    /// (M6-GD) The removal path (`Sim::remove_objects`), for the objects `ids` about to leave the game: the drones their
+    /// The removal path (`Sim::remove_objects`), for the objects `ids` about to leave the game: the drones their
     /// operators take along, those not among `ids`, in the order of their operators in `ids`. Each falls without
     /// exploding (`crate::tether`: "Its **operator dies**: Drone falls, no explosion"), with a `SimEvent::DroneFell`
     /// and a `SimEvent::Died`.

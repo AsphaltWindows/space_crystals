@@ -1,4 +1,4 @@
-//! (M5-U1) Timings of the sim's ticks with turret units fighting on the move: 48 test turret units of each player
+//! Timings of the sim's ticks with turret units fighting on the move: 48 test turret units of each player
 //! (`super::testing`, a 360° turret at 12° a tick) drive past each other in lanes 48 su apart, each on a Move across
 //! the field, so that every turret scans each tick (`orders::turret`) and most of them turn and fire as they pass
 //! (`combat::turret`). A unit test, as the turret units need the test defs; ignored by default, and printed, never

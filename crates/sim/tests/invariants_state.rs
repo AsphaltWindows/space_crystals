@@ -1,4 +1,4 @@
-//! The invariants H1, B1, A1 (slice M5-M1) and T1 (slice M5-N3) of `testing::invariants`: **negative tests**. Every
+//! The invariants H1, B1, A1 and T1 of `testing::invariants`: **negative tests**. Every
 //! game keeps them (`TestSim` checks them after every tick, as it does the rest), so no game can show the checker
 //! failing. These tests break each one by editing a saved state, as `invariants_overlap.rs` does, and ask the checker,
 //! which last saw the state a tick before the edited one:
@@ -6,7 +6,7 @@
 //!   a dead object still in the game; HP missing; Shields out of 0 to the MaxShields;
 //! - B1 (`invariants/banks.rs`): a bank that wrapped below 0 or past its top, unless a `DebugCommand::SetResources` of
 //!   the tick set the player's banks;
-//! - A1 (`invariants/augmentations.rs`): an Augmentation on a kind that can't have it, on the map or held; (M5-N3)
+//! - A1 (`invariants/augmentations.rs`): an Augmentation on a kind that can't have it, on the map or held;
 //!   research kept by a unit that has an owner (`Object::kept_research`, design change 0379);
 //! - T1 (`invariants/research.rs`): a technology held without its previous level, queued before it, queued once
 //!   completed, queued twice, at two structures or at one, at a structure whose type doesn't research it, or for no
@@ -27,7 +27,7 @@ const P2: PlayerId = PlayerId(2);
 
 /// The objects of [`game`]: player 1's Armory and the Recruit inside it, a Peacekeeper and a Drone (MaxShields 10) of
 /// player 2's, two Recruits of player 1's, one with Enhanced Constitution (MaxHP 40 + 20) and one with Improved
-/// Metabolism (MaxHP 40 − 10), and two Temples of player 1's (slice M5-N3), nothing queued.
+/// Metabolism (MaxHP 40 − 10), and two Temples of player 1's, nothing queued.
 const ARMORY: u32 = 1;
 const HELD: u32 = 2;
 const PEACEKEEPER: u32 = 3;
@@ -244,7 +244,7 @@ fn an_augmentation_on_a_kind_that_cant_have_one_breaks_a1() {
     assert_eq!(broken_alone(&before, &held), Some("A1"));
 }
 
-/// (M5-N3) A1: only a neutral unit keeps research, a defeated player's (design change 0379: "the defeated player's
+/// A1: only a neutral unit keeps research, a defeated player's (design change 0379: "the defeated player's
 /// completed research is **frozen** at the moment of defeat and keeps applying to their former units"), never one that
 /// has an owner, whose research is its owner's. The neutral units of `tests/research/neutral.rs` keep it, A1 holding.
 #[test]

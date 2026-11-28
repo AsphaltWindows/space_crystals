@@ -75,7 +75,7 @@ fn shields_take_a_hit_first_and_the_overflow_meets_the_armour() {
     assert_eq!(resolve(&hit(3.0, 5.0), None), taken(0.0, MINIMUM_DAMAGE));
 }
 
-/// `> DamageModifierOrder` (design change 0147): "no modifier of any step touches Shields"; the pre-armor
+/// `> DamageModifierOrder`: "no modifier of any step touches Shields"; the pre-armor
 /// multipliers and the DirectionalArmor touch the overflow only.
 #[test]
 fn the_multipliers_touch_the_overflow_only() {
@@ -178,10 +178,10 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     assert!(matches!(events[1], SimEvent::Died { id: ObjectId(2), .. }));
 }
 
-/// (M5-N4b) The plan's acceptance, "A 3x3 building wholly under a cloud takes about 32% of the absorbed damage, before
+/// The plan's acceptance, "A 3x3 building wholly under a cloud takes about 32% of the absorbed damage, before
 /// armour": a release of 600 over one 3-GU circle that holds a Scrap Hangar's whole footprint (2,304 of the circle's
 /// 7,232 lattice points here: `crate::shroud::lattice`) puts 31.9% of it on the hangar, with its whole FullArmor, 9, and
-/// the minimum of 0.5, as an area hit (`systems/combat.md > AoEDamage`), and no direction (design change 0334). A game
+/// the minimum of 0.5, as an area hit (`systems/combat.md > AoEDamage`), and no direction. A game
 /// can't put a 3x3 building wholly under one circle, whose Disciple would stand inside it: the circle is the cloud's
 /// data alone here. A unit beyond the circle takes nothing.
 #[test]

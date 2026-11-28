@@ -113,7 +113,7 @@ impl Sim {
             };
             let to = spot.unwrap_or(pads.wait);
             // Its move over: an arrival holds it still from its next tick on (`movement::drag`'s braking approach).
-            // (M6-GL) A Glider's, once it has stopped over its spot at the end of its landing approach
+            // A Glider's, once it has stopped over its spot at the end of its landing approach
             // (`movement::approach`).
             let at_rest = if glides {
                 mover.is_over()
@@ -291,7 +291,7 @@ impl Sim {
         }
     }
 
-    /// (M6-GH2) The removal path (`Sim::remove_objects`), for the objects `ids` about to leave the game: the aircraft
+    /// The removal path (`Sim::remove_objects`), for the objects `ids` about to leave the game: the aircraft
     /// landed on the Airfields among them, landing or down, those not among `ids`, in id order, each with a
     /// `SimEvent::Died` (design change 0428 point 3, `systems/mechanics/aircraft_landing.md > Assigned base`:
     /// "**Aircraft landed on it are destroyed with it**: they don't take off by themselves. Designer's reading: an
@@ -312,7 +312,7 @@ impl Sim {
     }
 }
 
-/// (M6-GL) A Glider's flight home to an Airfield centred on `centre`, as the landing step leaves it in `tick` (module
+/// A Glider's flight home to an Airfield centred on `centre`, as the landing step leaves it in `tick` (module
 /// docs, [`Sim::step_landings`]): its landing approach to `slot`, the slot it takes, unless it flies it already (a new
 /// one from wherever it is, over another slot or its approach's way); with none free, on to the centre, to circle there
 /// as a Glider does at its goal (`movement::glider`), unless it circles there already. **Placeholder (Q0192 point

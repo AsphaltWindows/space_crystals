@@ -276,7 +276,7 @@ impl Sim {
 
     /// Plan decision T4: a Place that the placement check refuses as it applies changes nothing (the building stays
     /// ready to place), and the sim reports it, with every problem the check finds there
-    /// (`SimEvent::PlacementRefused`), so that the client can tell the player. A Warp In refused so (slice M3-E)
+    /// (`SimEvent::PlacementRefused`), so that the client can tell the player. A Warp In refused so
     /// is reported the same way, with its Beacon as the constructor ([`Sim::warp_in_check`]). Every other
     /// rejection is silent.
     pub(super) fn report_refusal(&mut self, cmd: &PlayerCommand, reject: Reject) {

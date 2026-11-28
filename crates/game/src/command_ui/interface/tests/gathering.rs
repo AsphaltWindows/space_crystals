@@ -1,4 +1,4 @@
-//! The Colonists' gathering panels as plain data (slice M3-J2, design change 0124): the Drone's S, Set Drop-off, and
+//! The Colonists' gathering panels as plain data: the Drone's S, Set Drop-off, and
 //! its targeting; the Egress Node's F, Select Returning Drones, shown only while there are Drones to select; and the
 //! portals' units not in the game yet, in their slots and unavailable.
 
@@ -78,7 +78,7 @@ fn the_egress_nodes_f_shows_only_with_drones_to_select() {
 
 /// Design change 0124: "Robo Portal: Q Drone, W Scout, X, C. Bio Portal: Q Sabre, W Lancer, E psionic unit, X, C";
 /// "Buildings and units whose costs are TBD show in their slot, unavailable": pressing one does nothing and says it
-/// isn't in the game yet (design change 0162).
+/// isn't in the game yet.
 #[test]
 fn the_portals_show_their_units_not_in_the_game_yet() {
     use PanelCommand::Planned as P;

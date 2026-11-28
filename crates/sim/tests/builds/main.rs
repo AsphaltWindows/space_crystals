@@ -4,9 +4,9 @@
 //! - `flow`: the order, the walk and the site: the price paid at once, the HP, the completion and the Agent in the
 //!   network; what the site does (nothing but Cancel), what is seen of it, and how it goes (cancelled, destroyed,
 //!   the defeat);
-//! - `price`: the price and its refunds (0233), and the books, a property test over random orders;
-//! - `rules`: where a Tunnel may stand: the overlap rule (0237), the Drillable area (0242), the hidden expansions
-//!   (0240), a unit on the site, and the lingering ghosts' reservations (design change 0289 point 2).
+//! - `price`: the price and its refunds, and the books, a property test over random orders;
+//! - `rules`: where a Tunnel may stand: the overlap rule, the Drillable area, the hidden expansions,
+//!   a unit on the site, and the lingering ghosts' reservations (design change 0289 point 2).
 //!
 //! (An Agent builds Tunnels alone since design change 0359: slice M4-S1's Laser Turret by an Agent is gone, and with it
 //! this binary's `turret`. The Tunnel's turret is `tests/popup`'s.)
@@ -38,7 +38,7 @@ const T1: ObjectId = ObjectId(1);
 /// Tunnel's.
 const SITE: TilePos = TilePos::new(16, 8);
 
-/// The centre of [`SITE`]'s footprint, where its Agent comes out (design change 0234).
+/// The centre of [`SITE`]'s footprint, where its Agent comes out.
 const SITE_CENTRE: Vec2 = Vec2::new(18.0 * 64.0, 10.0 * 64.0);
 
 /// The longest walk to a site in these tests, ticks.
@@ -215,7 +215,7 @@ fn starts(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
 fn check_sites(t: &TestSim) {
     let sim = t.sim();
     for o in sim.objects() {
-        // A Tunnel's expansion has no worker (slice M4-F).
+        // A Tunnel's expansion has no worker.
         let Some(worker) = o.construction.and_then(|site| site.builder.unit()) else {
             continue;
         };

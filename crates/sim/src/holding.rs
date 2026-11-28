@@ -51,14 +51,14 @@ pub fn holds(o: &Object) -> Option<&'static HoldsDef> {
 /// Whether objects of `kind` train the units they hold (slice M5-F2, `sim/producers/pool.rs`): the type holds units
 /// and produces, the Armory first (plan decisions T70 and T71: the Cathedral, the Chop Shop and the Airstrip as data).
 /// Design change 0337 calls them "pool buildings" (`factions/cults/structures/README.md > Choosing Recruits, Release
-/// and Eject All`). (M5-N3) Not a type that researches on its queue, the Temple, whose units staff it ([`staffed`]).
+/// and Eject All`). Not a type that researches on its queue, the Temple, whose units staff it ([`staffed`]).
 pub fn trains(kind: ObjectKind) -> bool {
     (kind.def().structure.as_ref()).is_some_and(|s| s.holds.is_some() && s.production.is_some() && s.research.is_none())
 }
 
-/// (M5-N3) Whether objects of `kind` are staffed by the units inside them: tech buildings
+/// Whether objects of `kind` are staffed by the units inside them: tech buildings
 /// (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: "**Tech buildings** (Temple,
-/// Gunworks, Machine Shop, Shrine)"), the types that hold units and research (`StructureDef::research`) or (M5-N5) cast
+/// Gunworks, Machine Shop, Shrine)"), the types that hold units and research (`StructureDef::research`) or cast
 /// (`StructureDef::abilities`). The Temple and the Shrine so far; the other two hold no one yet. A research building
 /// researches only while Recruits are inside, as fast as their number (`core/tech_and_research.md > Research >
 /// Faction Exceptions > Cults — research is staffed by Recruits`; `Sim::staff`), the Shrine's energy regenerates by
@@ -100,7 +100,7 @@ pub fn entry_path(building: &Object) -> Option<EntryPath> {
         outward,
         spot: side_middle(placement, outward),
         standoff: rules().tuning.holding.entry_standoff_su,
-        // (M6-SD) No building that holds units takes an air unit in.
+        // No building that holds units takes an air unit in.
         air_door: None,
     })
 }

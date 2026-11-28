@@ -1,4 +1,4 @@
-//! (M6-GR) Cooldowns (plan decision T92: "a cooldown instead of energy"): the wait after a cast of an ability with one
+//! Cooldowns (plan decision T92: "a cooldown instead of energy"): the wait after a cast of an ability with one
 //! (`AbilityDef::cooldown`), each caster's own (`Object::cooldown`, a [`Progress`]): the Radar Station's Scan,
 //! "**cooldown 60 seconds** (960 frames) [...] Each Radar Station has its own cooldown"
 //! (`factions/gdo/structures/radar_station.md > Placeholder stats`).

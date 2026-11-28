@@ -4,16 +4,16 @@
 
 use super::*;
 
-/// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]` (design change 0104): a
+/// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`: a
 /// selected Deployment Center shows Q Basic Construction and W Advanced Construction. W opens BuildMenu[Advanced]: Q
-/// Factory, W Advanced Mechanics and A Industrial Powerplant (slice M6-GF), greyed without a Barracks, a Factory and an
-/// Advanced Mechanics (Q says "Requires a Barracks" and sends nothing), E Airfield (slice M6-GH2), greyed without an
+/// Factory, W Advanced Mechanics and A Industrial Powerplant, greyed without a Barracks, a Factory and an
+/// Advanced Mechanics (Q says "Requires a Barracks" and sends nothing), E Airfield, greyed without an
 /// Advanced Mechanics (it says "Requires an Advanced Mechanics" and sends nothing), and R Propulsion Labs (slice
 /// M6-GL), greyed without an Airfield (it says "Requires an Airfield" and sends nothing).
 /// Q, or a click on its button, opens BuildMenu[Basic]: Q Generator, W Barracks, E Extraction Facility, S Arsenal
-/// (slice M5-K) and D Career Campus (slice M5-N9; both greyed: "Requires a Barracks"), A Radar Station and F Defense
+/// and D Career Campus (slice M5-N9; both greyed: "Requires a Barracks"), A Radar Station and F Defense
 /// System (slice M6-GR; greyed: "Requires a Generator", "Requires a Radar Station"), R Supply Tower greyed as not
-/// constructed yet (slice M6-GK), and Z Back. Back
+/// constructed yet, and Z Back. Back
 /// and Esc return to DefaultState (`factions/gdo/structures/deployment_center.md > BuildMenu (instance idle)`:
 /// "Escape: returns to DefaultState (StateOnlyTransition). Right-click does its normal right-click and the menu stays
 /// open", design change 0400): a right-click on the ground does the Deployment Center's, nothing, and the menu stays
@@ -130,7 +130,7 @@ fn the_deployment_center_opens_its_basic_build_menu() {
 /// are unavailable while it is constructed (`factions/gdo/structures/deployment_center.md > BuildMenu (instance
 /// constructing)`), and X cancels from there too, by hotkey or by button: a full refund
 /// (`factions/gdo/structures/deployment_center.md > Cancellation`), and back to DefaultState. The InfoPanel shows the
-/// construction and its progress (design change 0105).
+/// construction and its progress.
 #[test]
 fn a_construction_is_cancelled_with_a_full_refund() {
     use ButtonLook::{Back, Common, Disabled};
@@ -195,8 +195,8 @@ fn a_construction_is_cancelled_with_a_full_refund() {
 
 /// `factions/gdo/structures/deployment_center.md > Constructs`: "Career Campus: 150 Space Crystals, 320 frames (20
 /// seconds) (placeholder). Requires: player owns at least one Barracks", BuildMenu[Basic]'s D (design change 0328;
-/// slice M5-N9), and (slice M5-K) "Arsenal: 150 Space Crystals, 320 frames (20 seconds) (placeholder). Requires: player
-/// owns at least one Barracks", its S (design change 0356). Without a Barracks, each is greyed, says "Requires a
+/// slice M5-N9), and "Arsenal: 150 Space Crystals, 320 frames (20 seconds) (placeholder). Requires: player
+/// owns at least one Barracks", its S. Without a Barracks, each is greyed, says "Requires a
 /// Barracks" when pressed and sends nothing; with one (a debug spawn), each constructs its building for 150 Space
 /// Crystals, and the menu closes.
 #[test]
@@ -242,7 +242,7 @@ fn constructs_once_a_barracks_stands(key: KeyCode, at: CommandSlot, kind: Object
     assert_eq!(constructor(&app, DC).current(), Some(kind));
 }
 
-/// (M6-GR) `factions/gdo/structures/deployment_center.md > Constructs`: "Radar Station: 150 Space Crystals, 320 frames
+/// `factions/gdo/structures/deployment_center.md > Constructs`: "Radar Station: 150 Space Crystals, 320 frames
 /// (20 seconds) (placeholder). Requires: player owns at least one Generator", BuildMenu[Basic]'s A, and "Defense System:
 /// 150 Space Crystals, 320 frames (20 seconds) (placeholder). Requires: player owns at least one Radar Station and at
 /// least one Arsenal", its F. Without a Generator, A is greyed, says "Requires a Generator" when pressed and sends

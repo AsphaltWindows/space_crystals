@@ -1,10 +1,10 @@
 //! Soft separation (`super`): `systems/units.md > Air Collision`: "Air units use soft separation with other air units —
 //! a gentle repulsion force that prevents stacking but does not hard-block"; "SeparationRadius — per unit type,
 //! circular, the distance at which air-to-air repulsion activates. Must be larger than the unit's Silhouette", the
-//! Sparrow's 48 su; and (M5-H2) "**Gliders push apart slowly** (user, 2026-11-27; Q0148): gliders do separate, but with
+//! Sparrow's 48 su; and "**Gliders push apart slowly** (user, 2026-11-27; Q0148): gliders do separate, but with
 //! a **much weaker** repulsion than other air units (**a third** of the HoverCraft strength, user, 2026-11-26, Q0152,
 //! to try; was a quarter), so they drift apart gradually, mostly while circling, and their attack runs and loops are
-//! barely bent" (design change 0405, answering Q0148 part 3; (M5-N7) a third from design change 0412, answering Q0152).
+//! barely bent" (design change 0405, answering Q0148 part 3; a third from design change 0412, answering Q0152).
 //! The two tests are 0405's Verification, as 0412 states it.
 
 use super::*;

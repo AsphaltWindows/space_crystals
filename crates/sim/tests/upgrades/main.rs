@@ -3,13 +3,13 @@
 //! Tunnel Area Non-Overlap Rule`; design changes 0229, 0231, 0232, 0237, 0242, 0249, 0283 and 0284), through the gate,
 //! one test binary:
 //! - `costs`: the prices (2 then 4, 3 then 6, a Tier 3 Tunnel counted in the Tier 2 price, two upgrades started
-//!   together), the refunds at the current top price in either order (0232, 0284), and the books over random orders;
-//! - `blocked`: what refuses an upgrade: an own neighbour's area, an enemy's by the truth (0237), Mountain or Water in
-//!   the larger area (0242), the map's edge on every side (0283), an operation under way, the top tier; and what
+//!   together), the refunds at the current top price in either order, and the books over random orders;
+//! - `blocked`: what refuses an upgrade: an own neighbour's area, an enemy's by the truth, Mountain or Water in
+//!   the larger area, the map's edge on every side, an operation under way, the top tier; and what
 //!   doesn't: the owner's lingering ghost, whose build then fails on arrival;
 //! - `during`: the reserved area against the owner's ghosts and builds and against an enemy's, the old tier's transit,
-//!   exits and Tunnel Space (0249), a cancel, the Tunnel destroyed;
-//! - `completion`: the 480 frames (0229), the HP (0231), Tunnel Space, a neutral expansion reclaimed (0258), and a game
+//!   exits and Tunnel Space, a cancel, the Tunnel destroyed;
+//! - `completion`: the 480 frames, the HP, Tunnel Space, a neutral expansion reclaimed, and a game
 //!   saved mid-upgrade.
 //!
 //! Every test runs under the invariants of `TestSim`, the operation invariant O1 among them (an upgrading Tunnel is in

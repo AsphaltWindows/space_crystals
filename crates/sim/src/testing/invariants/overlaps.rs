@@ -1,4 +1,4 @@
-//! I1, no two units of a layer with hard collision overlap, with its exceptions ([`may_overlap`]). (M5-V1) A unit's
+//! I1, no two units of a layer with hard collision overlap, with its exceptions ([`may_overlap`]). A unit's
 //! shape is its Silhouette as it lies (`shape::Shape`): one that turns with its facing is turned, and two shapes
 //! overlap by the separating-axis test, strictly, as in the movement step (`docs/movement.md > 3`).
 
@@ -18,7 +18,7 @@ use crate::sim::Sim;
 pub(super) struct Arrivals<'a> {
     /// The units evacuated (`SimEvent::Evacuated`, design change 0349).
     evacuated: &'a [ObjectId],
-    /// (M5-N2) The units a building let out, each with the building (`SimEvent::LeftBuilding`): those let out of one
+    /// The units a building let out, each with the building (`SimEvent::LeftBuilding`): those let out of one
     /// door together came out overlapping (`ExitRule::AtOnce`, the Garrison's).
     let_out: Vec<(ObjectId, ObjectId)>,
 }
@@ -44,7 +44,7 @@ impl<'a> Arrivals<'a> {
 }
 
 /// I1: no two units of a layer with hard collision overlap. Touching is free.
-/// I1's exceptions (design changes 0106 and 0349, slice M5-N2): whether the units `a` and `b` of one layer, whose boxes
+/// I1's exceptions: whether the units `a` and `b` of one layer, whose boxes
 /// overlap as the tick ends, may. `before` is what the checker saw of the units a tick earlier, `arrivals` the units
 /// that came onto the map in this tick.
 ///
@@ -67,8 +67,8 @@ impl<'a> Arrivals<'a> {
 ///    clear of the footprint"): the two came out of one building's door in this tick (`SimEvent::LeftBuilding`, the
 ///    Garrison's `ExitRule::AtOnce`), at its one spot. From the next tick on the pair is exception 2's.
 ///
-/// Everything else fails: two units that come to overlap, unless both are gathering Drones. (M3-D2) A portal's
-/// energy doorway (design change 0145) takes no exception here: its unit appears at the centre only where its box is
+/// Everything else fails: two units that come to overlap, unless both are gathering Drones. A portal's
+/// energy doorway takes no exception here: its unit appears at the centre only where its box is
 /// clear of every unit and walks out only up to contact, so it overlaps no unit (`tests/production/portal_stalls.rs`
 /// has the negative test).
 fn may_overlap(a: &Object, b: &Object, before: &BTreeMap<ObjectId, Seen>, arrivals: &Arrivals) -> bool {
@@ -93,7 +93,7 @@ fn may_overlap(a: &Object, b: &Object, before: &BTreeMap<ObjectId, Seen>, arriva
         || arrivals.together(a.id, b.id)
 }
 
-/// (M5-V1) The shape of unit `o` where the checker saw it a tick earlier: its Silhouette at the position and facing it
+/// The shape of unit `o` where the checker saw it a tick earlier: its Silhouette at the position and facing it
 /// had then (`Shape::silhouette`). `None` for an object without one.
 fn seen_shape(o: &Object, seen: &Seen) -> Option<Shape> {
     o.def().silhouette()?;
@@ -116,7 +116,7 @@ fn by_low_x(sim: &Sim, domain: Domain, shape: impl Fn(&Object) -> Option<Shape>)
 }
 
 /// The units whose box overlapped another unit's of their layer a tick earlier, by what the checker saw then: those
-/// that may be moving off it now, if they are idle (design change 0126). (M5-V1) Their shapes as they lay then. The
+/// that may be moving off it now, if they are idle. Their shapes as they lay then. The
 /// units that died in this tick count too ([`died`]).
 pub(super) fn overlapped_before(sim: &Sim, before: &BTreeMap<ObjectId, Seen>) -> Vec<ObjectId> {
     let mut found = Vec::new();
@@ -162,7 +162,7 @@ fn died(sim: &Sim, before: &BTreeMap<ObjectId, Seen>, domain: Domain) -> Vec<(f3
         .collect()
 }
 
-/// (M5-N6) The units that a unit evacuated in this tick (`evacuated`, design change 0349) came out on: their shapes as
+/// The units that a unit evacuated in this tick (`evacuated`, design change 0349) came out on: their shapes as
 /// the checker saw them a tick earlier overlap the evacuee's where it was put (its `Object::prev_pos` and
 /// `Object::prev_facing`: the spot it came out at, before this tick's movement), in its layer. A unit still in the
 /// doorway of the building that went is one (I1's exception 3, [`may_overlap`]): idle, it may be moving off the evacuee
@@ -191,7 +191,7 @@ pub(super) fn landed_on(sim: &Sim, before: &BTreeMap<ObjectId, Seen>, evacuated:
         .collect()
 }
 
-/// I1: no two units of a layer overlap, but for the exceptions of [`may_overlap`]. (M5-V1) Their shapes
+/// I1: no two units of a layer overlap, but for the exceptions of [`may_overlap`]. Their shapes
 /// (`Shape::of`): a Silhouette that turns with its facing as it lies, by the separating-axis test (`Shape::overlaps`).
 pub(super) fn no_overlaps(sim: &Sim, before: &BTreeMap<ObjectId, Seen>, arrivals: &Arrivals) -> Result<(), Violation> {
     for domain in [Domain::Ground, Domain::Underground] {

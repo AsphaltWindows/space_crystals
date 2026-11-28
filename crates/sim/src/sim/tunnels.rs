@@ -55,7 +55,7 @@
 //!   that Tunnel's tier meets the expansion's Tier Requirement, the expansion becomes owned by that Tunnel's owner —
 //!   the original Syndicate player or an enemy Syndicate player — and stops decaying"; "**Reclaiming happens** the
 //!   moment the covering Tunnel, or its upgrade, **finishes**; a Tunnel under construction reclaims nothing". A site's
-//!   completion calls it (`Sim::complete_site`), and an upgrade's will (slice M4-G). An expansion only partly
+//!   completion calls it (`Sim::complete_site`), and an upgrade's will. An expansion only partly
 //!   covered, or above the tier, stays neutral and keeps decaying. A reclaimed expansion is hidden again: from the
 //!   other players (`vision::hidden`), whose records of it go once they see its tiles (`vision::memory`), and from
 //!   its new owner's memory at once ([`Vision::forget_own`]: a player never remembers its own objects). No event
@@ -340,7 +340,7 @@ mod tests {
     use super::*;
     use crate::defs::test_defs::TestDef;
 
-    /// The Tier Requirement a reclaiming Tunnel must meet is the expansion's def's (slice M4-F): the Hideout's 1, the
+    /// The Tier Requirement a reclaiming Tunnel must meet is the expansion's def's: the Hideout's 1, the
     /// Laser Turret's 1 ("Tier 1 suffices", design change 0360), a test kind's 2, and the base tier for a kind no
     /// Tunnel builds.
     #[test]

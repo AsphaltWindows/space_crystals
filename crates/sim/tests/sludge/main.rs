@@ -10,11 +10,11 @@
 //!   over its own trail and one braking across another's; hover units and aircraft not, nor a unit whose box reaches
 //!   into it but whose centre stays out;
 //! - `vault`: into the network the toggles go off; the Vault refills the tanks 5 a second, 2 units at a time, first
-//!   come first served, while the Null Chamber serves them too (0424), and the EjectMenu takes the unit inside longest;
+//!   come first served, while the Null Chamber serves them too, and the EjectMenu takes the unit inside longest;
 //! - `saves`: a game with a trail, slowed units and tanks filling goes on alike after a save and in a replay, and the
 //!   patches and the tanks are in the hash and the save only while there are any.
 //!
-//! Every test runs under the invariants of `TestSim`, the tank invariant N1 (slice M6-SB) and the buff invariant F1
+//! Every test runs under the invariants of `TestSim`, the tank invariant N1 and the buff invariant F1
 //! among them.
 
 mod building;

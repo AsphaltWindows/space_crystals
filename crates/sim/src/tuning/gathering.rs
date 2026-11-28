@@ -8,7 +8,7 @@ tunables! {
     /// The tunables of gathering (module docs).
     Gathering;
 
-    /// `factions/colonists/units/drone.md > Patch Occupancy > Waiting and re-checking`, item 2 (design change 0132): a
+    /// `factions/colonists/units/drone.md > Patch Occupancy > Waiting and re-checking`, item 2: a
     /// waiting worker looks round again at this interval, in the ticks that are multiples of it. The design's
     /// placeholder: 16 frames, 1 second.
     ///

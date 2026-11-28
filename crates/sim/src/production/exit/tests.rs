@@ -115,7 +115,7 @@ fn a_unit_in_the_doorway_may_only_come_out() {
     }
 }
 
-/// (M5-Z1) The exception's tiles (`Frame::blocks`): a released unit's box may overlap its building's tiles, but not
+/// The exception's tiles (`Frame::blocks`): a released unit's box may overlap its building's tiles, but not
 /// ground under them that it can't stand on, and no solid tile outside. A map's object or a debug spawn may stand on
 /// any flat ground: here a Barracks over a Cliff, whose doorway then has no spot over it, half inside or fully, while
 /// its open tiles stay open to the unit.

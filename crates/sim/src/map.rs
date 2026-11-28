@@ -253,13 +253,13 @@ impl Map {
         p.is_finite() && self.in_bounds(TilePos::containing(p))
     }
 
-    /// (M5-H1) The point of the map nearest to `p` (`units::clamp_to_map`): `p` itself on the map, else the nearest
+    /// The point of the map nearest to `p` (`units::clamp_to_map`): `p` itself on the map, else the nearest
     /// point of the nearest edge tile.
     pub fn clamp_point(&self, p: Vec2) -> Vec2 {
         crate::units::clamp_to_map(p, self.width, self.height)
     }
 
-    /// (M6-GK) The point nearest to `p` at which a box of half extents `half` lies on the map: `p` itself where it
+    /// The point nearest to `p` at which a box of half extents `half` lies on the map: `p` itself where it
     /// does. Where a HoverCraft is held (`systems/units.md > Air Collision > Map edge`: "HoverCraft stay inside the
     /// map"; design change 0045: "clamp HoverCraft to the map"): by its own move (`movement::step`), by the push of the
     /// soft separation (`movement::air`), at the end of its path (`paths::serve`) and by the gate (`Sim::check_unit_fits`).

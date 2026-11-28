@@ -18,7 +18,7 @@
 //! - [`path_overlay`]: the units' remaining paths, a development view;
 //! - [`combat_effects`]: placeholder combat feedback: tracers, HP bars, death markers;
 //! - [`shroud_view`]: the Disciples' Shroud clouds and their releases, over each player's Visible tiles;
-//! - [`patches_view`]: (M6-SB) the patches on the ground, the Shadebringers' trails of sludge, over each player's
+//! - [`patches_view`]: the patches on the ground, the Shadebringers' trails of sludge, over each player's
 //!   Visible tiles;
 //! - [`selection`]: the players' selections and control groups (client-side UI state), and their markers;
 //! - [`command_ui`]: orders from the command panel, right-clicks and targeting; command indicators and cursors;
@@ -150,7 +150,7 @@ pub struct AppConfig {
     pub display: DisplayMode,
     /// Physical size of the window or offscreen image.
     pub window_size: UVec2,
-    /// (Slice M5-S7) Open the window in borderless full screen (`core/camera.md > Window Mode`): a game's default
+    /// Open the window in borderless full screen (`core/camera.md > Window Mode`): a game's default
     /// (`crate::cli`), not with `--windowed` nor in a QA run, whose window keeps its size ([`platform::window`]). Off in
     /// [`AppConfig::new`], so tests never ask for it.
     pub fullscreen: bool,
@@ -162,7 +162,7 @@ pub struct AppConfig {
     /// Record the game to this file (`replay::record`). `None` in the editor, in a replay's playback, in QA runs
     /// without `--record`, with `--no-record`, and in tests.
     pub record: Option<PathBuf>,
-    /// (Slice M5-S7) How the recordings of restarted games ([`playtest_menu`]) are named: beside [`AppConfig::record`],
+    /// How the recordings of restarted games ([`playtest_menu`]) are named: beside [`AppConfig::record`],
     /// numbered (`--record`'s, and the default here), or each a new dated one in `replays/` (the default recording's).
     pub recording_names: RecordingNames,
     /// Play this recorded game back instead of playing `scenario` (`--replay`, `replay::playback`), whose
@@ -171,7 +171,7 @@ pub struct AppConfig {
     /// The players computers play (`--ai`, [`ai_players`]). Never in the editor nor in a replay's playback, whose
     /// recorded commands are the computers' own.
     pub ai: Vec<AiSlot>,
-    /// (Slice M5-X2) The game's data directory (`--tuning`, [`data`]): games only, with debug commands on. `None` in
+    /// The game's data directory (`--tuning`, [`data`]): games only, with debug commands on. `None` in
     /// [`AppConfig::new`], so tests and goldens never read one.
     pub tuning: Option<PathBuf>,
 }
@@ -254,7 +254,7 @@ pub fn build_app(config: AppConfig) -> App {
                 .chain(),
         )
         .insert_resource(if editing { ClientMode::Editor } else { ClientMode::Game })
-        // (M5-X2) The client's feel tunables: the built-in ones, which a data directory tunes (`DataPlugin`).
+        // The client's feel tunables: the built-in ones, which a data directory tunes (`DataPlugin`).
         .init_resource::<ClientTuning>()
         // Mode-independent: everything a view of the map needs.
         .add_plugins((

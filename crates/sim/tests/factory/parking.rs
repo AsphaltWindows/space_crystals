@@ -1,7 +1,7 @@
 //! Design change 0451 at the Factory (`core/entities.md > Entrance and exit > Exit Doorway` point 7: "a newly
 //! released vehicle whose rally point is already taken by parked vehicles **parks at the nearest free spot around
 //! the point**"; `sim/producers/park.rs`), its Verification's "Also five Raptors and five Twisters at the Factory,
-//! with the default point", and "With the point cleared, the stall stays the player's" (design change 0447). The
+//! with the default point", and "With the point cleared, the stall stays the player's". The
 //! Chop Shop's cases are `tests/chop_shop/parking.rs`'.
 
 use super::*;

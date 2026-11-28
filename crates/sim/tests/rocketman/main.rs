@@ -1,11 +1,11 @@
-//! The GDO's anti-air (slice M5-K, design change 0356): the Rocketman (`factions/gdo/units/rocketman.md`) and the
+//! The GDO's anti-air: the Rocketman (`factions/gdo/units/rocketman.md`) and the
 //! Arsenal (`factions/gdo/structures/arsenal.md`), through the gate. One test binary:
 //! - `anti_air`: 0356's Verification, "Rocketmen can shoot down a Sparrow" and "A circling Sparrow can sometimes dodge
 //!   the normal missile; a locked one can't", with Sparrows spawned directly: locked Rocketmen shoot down two circling
 //!   Sparrows, one lock after the other; a circling Sparrow dodges the normal missiles and takes every locked one; and
 //!   a strafing Sparrow, which player 1's buildings keep in sight, falls to locks given again whenever none is under
 //!   way, as a player would;
-//! - `bursts` (M5-S8): design change 0445's Verification, the missiles' bursts of 32 su: one into a clump of infantry
+//! - `bursts`: design change 0445's Verification, the missiles' bursts of 32 su: one into a clump of infantry
 //!   hits several and the shooter's own infantry beside the target; one at a Sparrow that flies on bursts harmlessly
 //!   in the air, over a ground unit it spares; a locked one on a Sparrow in a group hits the neighbours too;
 //! - `min_range`: the normal attack never fires within its MinRange of 2 grid units, backing off first; a locked
@@ -31,8 +31,8 @@ const ROCKETMAN: ObjectKind = ObjectKind::Rocketman;
 const ARSENAL: ObjectKind = ObjectKind::Arsenal;
 const SPARROW: ObjectKind = ObjectKind::Sparrow;
 
-/// (M5-S8) A missile's burst on a Sparrow's centre, as a locked one lands: `factions/gdo/units/rocketman.md >
-/// AttackAttributes (normal attack)`, "Damage **40** total over an AoERadius of **32 su**" (design change 0445), all
+/// A missile's burst on a Sparrow's centre, as a locked one lands: `factions/gdo/units/rocketman.md >
+/// AttackAttributes (normal attack)`, "Damage **40** total over an AoERadius of **32 su**", all
 /// of the Sparrow's 40 × 40 Silhouette inside the circle, its share 40 × 1600 / (π × 32²) ≈ 19.9 (`systems/combat.md >
 /// AoEDamage`), which its FullArmor 0 leaves whole, against its MaxHP 50 (`factions/cults/units/sparrow.md`): three
 /// bring it down.

@@ -380,7 +380,7 @@ fn a_unit_standing_still_judges_no_rejection_again() {
         if is_idle(&t, 1) {
             break;
         }
-        // Only its sideways tries along the blocker's face move it. (M4-W3) Two of its widths at most, 48 su (one
+        // Only its sideways tries along the blocker's face move it. Two of its widths at most, 48 su (one
         // until design change 0323): its contact step is a whole width, begun from a step off its line.
         let at = pos(&t, 1);
         assert!(
@@ -395,8 +395,8 @@ fn a_unit_standing_still_judges_no_rejection_again() {
     assert!(attack_ticks(&t, 1, 2).is_empty() && attack_ticks(&t, 1, 3).is_empty());
 }
 
-/// "Covered: reach-rule rejections, and chases that end beyond the leash", the leash being part of the reach rule
-/// (design change 0230). In the open, the Guard attack-moving east along row 1 takes the Drone 4 rows south of its
+/// "Covered: reach-rule rejections, and chases that end beyond the leash", the leash being part of the reach rule.
+/// In the open, the Guard attack-moving east along row 1 takes the Drone 4 rows south of its
 /// route, within its reach, and goes after it. Pushed aside (a teleport) beyond the leash, 6.9 grid units from its
 /// route, with the Drone in its reach and out of its Range, it lets go: a rejection by the reach rule, where it
 /// stands. It walks back towards its route, judging nothing while beyond the leash; on the leash again, more than a

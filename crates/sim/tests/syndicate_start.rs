@@ -2,7 +2,7 @@
 //! the objects of the Starting Layout on `dev_skirmish` in either slot, and Tunnel Space
 //! (`factions/syndicate/overview.md > SyndicateResources > Tunnel Space`,
 //! `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`), derived from the Tunnel and the Hideout;
-//! `dev_skirmish` with every faction in either slot; and the layout's Tunnel Area rules (design change 0242) as the
+//! `dev_skirmish` with every faction in either slot; and the layout's Tunnel Area rules as the
 //! map's validation applies them. The Starting Conditions table is unit-tested in `scenario/starting.rs`, the
 //! derivation of Tunnel Space in `economy/army/tunnel_space.rs`, the placement rules in
 //! `placement/tests/tunnel_area.rs`, the bar and the camera in the client.
@@ -106,7 +106,7 @@ fn a_syndicate_player_starts_with_their_starting_conditions() {
     }
 }
 
-/// The layout's geometry (slice M4-B; design changes 0248, 0255, 0259): in either slot, the Tunnel's Side A (the
+/// The layout's geometry: in either slot, the Tunnel's Side A (the
 /// entrance) faces the open map, south in slot 1, and its Side D (the Supplies hatch) the middle of the map, east in
 /// slot 1; its crystal hatch, on Side B (`tunnel::hatch_square`, slice M4-D; design change 0295: "of the side's two
 /// middle squares, the one farther from Side A"), lies 3 grid units edge to edge from the field's nearest patches,
@@ -189,7 +189,7 @@ fn dev_skirmish_validates_with_every_faction_in_either_slot() {
 /// Design change 0242 ("Starting Layouts must respect this"): `dev_skirmish`'s starting Tunnel moved to the lake's
 /// shore, (18, 6) to (21, 9), its area taking in the Water from x = 22, or to (12, 1), 1 tile from the north edge,
 /// is refused as a whole by the map's validation, in slot 1 and in its image, and no game starts. 2 tiles from the
-/// edge it is valid (design change 0283), the Hideout following it into the area.
+/// edge it is valid, the Hideout following it into the area.
 #[test]
 fn a_layout_tunnel_by_the_lake_or_the_edge_is_refused() {
     let moved = |tunnel: (i32, i32), hideout: (i32, i32)| {

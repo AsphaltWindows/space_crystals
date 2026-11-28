@@ -1,4 +1,4 @@
-//! Unit tests of the contact step (design change 0323), through one unit's whole tick (`follow::step_unit`): the
+//! Unit tests of the contact step, through one unit's whole tick (`follow::step_unit`): the
 //! step is begun by the rules after the sweep and taken over several ticks.
 
 use glam::Vec2;
@@ -109,7 +109,7 @@ fn walk(
     (pos, mover)
 }
 
-/// `systems/units.md > UnitCollision > Ground Collision`, "The contact step" (design change 0323): "the step is at
+/// `systems/units.md > UnitCollision > Ground Collision`, "The contact step": "the step is at
 /// **90°** to its heading (straight sideways), and its length is **the unit's own width** [...] so it clears the lane
 /// it was in"; "to its right first". A unit heading east meets a standing one squarely: it steps straight south,
 /// its Right, 36 su in six ticks of its speed, without a step forward, and then walks on past it to its goal.

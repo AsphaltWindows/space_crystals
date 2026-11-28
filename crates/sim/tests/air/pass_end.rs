@@ -7,7 +7,7 @@
 
 use super::*;
 
-/// The Sparrow's SightRange, 8 grid units (design change 0403).
+/// The Sparrow's SightRange, 8 grid units.
 const SIGHT: f32 = 8.0 * 64.0;
 
 /// A lone Sparrow of player 1's (1), with no spotter, attacks player 2's `kind` (2), whose player plays `faction`, some

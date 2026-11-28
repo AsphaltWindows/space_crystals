@@ -9,7 +9,7 @@ use super::*;
 /// The design's table: the trip time in seconds at 0 to 6 grid units from the hatch (recomputed by design change 0294
 /// for 4 seconds of mining).
 const TABLE_TRIP_S: [f32; 7] = [8.0, 9.3, 10.7, 12.0, 13.3, 14.7, 16.0];
-/// One Agent's trip as measured, ticks, at 0 to 6 grid units: 64 of mining (design change 0294), 64 of unloading and
+/// One Agent's trip as measured, ticks, at 0 to 6 grid units: 64 of mining, 64 of unloading and
 /// the two legs. At 0 the Agent stands within both reaches at once and never walks. The legs are shorter than the
 /// table's (which walks the whole distance both ways at 1.5 grid units per second): the Agent's own 36 su and the two
 /// reaches come off. With 80 frames of mining they were 16 ticks longer: 144, 150, 172, 192, 214, 236 and 256.
@@ -115,7 +115,7 @@ fn measured(count: u32, distance: i32) -> (f32, Vec<usize>) {
 /// hatch the strip between them is 64 su wide, and an Agent is 36: Agents can't pass each other in it. Each works in
 /// a lane of its own from the wall to the patch, and one that comes to stand behind another in its lane blocks it
 /// head-on, for good: neither yields, having an order (`systems/units.md > Ground Collision > Friendly yielding`:
-/// "Two moving units never yield to each other or swap places"), and neither gives up (design change 0255). From
+/// "Two moving units never yield to each other or swap places"), and neither gives up. From
 /// these starts, south-east of the Tunnel, two of three Agents end up so. Design change 0294 keeps collision and
 /// leaves rows 0 to 2 of the table theoretical (`factions/syndicate/units/agent.md > Gathering > Space Crystals >
 /// Close patches and traffic`: "Very close to the hatch (0–2 grid units) they can get in each other's way and income

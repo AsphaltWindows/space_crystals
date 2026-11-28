@@ -1,4 +1,4 @@
-//! `tests/landing`'s rules (slice M6-GH2), for a Dragonfly: design change 0428 point 1
+//! `tests/landing`'s rules, for a Dragonfly: design change 0428 point 1
 //! (`systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`), "**Landed aircraft are ground
 //! targets**", and "**During landing and take-off** (16 frames each), the aircraft is an **air target**"; point 3
 //! (`systems/mechanics/aircraft_landing.md > Assigned base`), "**Aircraft landed on it are destroyed with it** [...] an

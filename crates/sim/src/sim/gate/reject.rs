@@ -48,7 +48,7 @@ pub enum Reject {
     /// None of the units an ability names has that ability.
     LacksAbility,
     /// None of the units an Attack order names can attack now: their Riot Shields are up
-    /// (`factions/gdo/units/peacekeeper.md > Riot Shield`: "Attack orders are not possible"), or (M5-N4a) they have no
+    /// (`factions/gdo/units/peacekeeper.md > Riot Shield`: "Attack orders are not possible"), or they have no
     /// weapon (the Disciple's "AttackAttributes - None"; `combat::takes_attack_orders`).
     CannotAttack,
     /// A unit's box there would overlap a blocked tile, a blocking footprint or the map's edge
@@ -74,7 +74,7 @@ pub enum Reject {
     InsufficientCrystals,
     /// The player's Supplies don't cover a Build order's price (`factions/syndicate/tunnels.md > Cost Scaling >
     /// Construction Cost`, design change 0233: "The order is refused, with feedback, if the player can't pay";
-    /// `Sim::build_price`, slice M4-E), or (M6-GD) a unit's (`Recipe::supplies`; `factions/gdo/structures/barracks.md >
+    /// `Sim::build_price`, slice M4-E), or a unit's (`Recipe::supplies`; `factions/gdo/structures/barracks.md >
     /// ObjectInterfaceState[Barracks]`: "Only available if [...] the player has sufficient Space Crystals and
     /// Supplies").
     InsufficientSupplies,
@@ -83,7 +83,7 @@ pub enum Reject {
     /// None of the objects a construction command names is one of the player's constructors that exists
     /// (`crate::construction`); for a Warp In, one of the player's Beacons (`crate::transform`).
     NoConstructor,
-    /// A Place names more than one constructor: one building is placed by one constructor (design change 0071); a
+    /// A Place names more than one constructor: one building is placed by one constructor; a
     /// Warp In more than one Beacon: one Beacon becomes the building (plan decision T22); a Deploy more than one
     /// Drone: one Drone becomes the Beacon (`crate::deploy`).
     SeveralConstructors,
@@ -104,7 +104,7 @@ pub enum Reject {
     /// none of those a Deploy names deploys (`crate::deploy`).
     NoWorkers,
     /// A Gather's target isn't a Space Crystals patch that workers can gather, nor a Supply Delivery Station: another
-    /// object, or a patch under a mining structure (design change 0137).
+    /// object, or a patch under a mining structure.
     NotGatherable(ObjectId),
     /// The target of a Drop Off order or of Set Drop-off Location isn't a drop-off of the player's, an own Egress
     /// Node (`factions/colonists/units/drone.md > Assigned Drop-off`).
@@ -124,15 +124,15 @@ pub enum Reject {
     NoSuchTier { id: ObjectId, tier: u8 },
     /// The target of an Enter order is neither a Tunnel in operation nor a building that holds units
     /// (`systems/controls/commands.md > Enter`: "the structure being entered"; `crate::network::is_exit`,
-    /// `crate::holding::holds`), or the target of a Tunnel command isn't a Tunnel in operation. (M6-ST1) Or the target
+    /// `crate::holding::holds`), or the target of a Tunnel command isn't a Tunnel in operation. Or the target
     /// of an Enter is a carrier that doesn't load now (`crate::carry::loads`: the Subterranean Transport underground).
     NotATunnel(ObjectId),
-    /// (M6-R3b) The target of an Enter, or a carrier an Unload All names, is a Docked carrier that isn't docked
+    /// The target of an Enter, or a carrier an Unload All names, is a Docked carrier that isn't docked
     /// (`crate::carry::docked`; `systems/mechanics/carrying.md > Docked carrier`: it "loads and unloads **only while
     /// landed on a given own structure**"): a Pilgrim in flight. `systems/mechanics/carrying.md > Docked carrier`: refused.
     NotDocked(ObjectId),
     /// The Tunnel's tier lets none of the units an Enter names into the network, or not a unit of the kind an Eject
-    /// names out of it (`factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`): (M6-SD) an air
+    /// names out of it (`factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`): an air
     /// unit below Tier 3, whose air doors it goes through.
     NoTransit { tunnel: ObjectId, kind: Option<ObjectKind> },
     /// An Eject for a kind of which the player has no unit in the Tunnel Network that isn't queued to come out
@@ -142,166 +142,166 @@ pub enum Reject {
     /// (`factions/syndicate/tunnels.md > Tunnel Network > Transit delay`, design change 0245: "For 2 s it can't be
     /// ejected anywhere").
     InTransit(ObjectKind),
-    /// (M4-O) None of the units an Attack Ground names has an attack that can target the ground
+    /// None of the units an Attack Ground names has an attack that can target the ground
     /// (`systems/controls/commands.md > AttackGround`: "Only available to units whose AttackType has CanTargetGround";
     /// `combat::can_target_ground`).
     CannotTargetGround,
-    /// (M6-GF) None of the units an Attack names has a weapon that can hit its target, an object of a domain no
+    /// None of the units an Attack names has a weapon that can hit its target, an object of a domain no
     /// weapon of theirs targets (`systems/combat.md > ValidTarget` 3: "Ground attacks can target Ground and surfaced
     /// Underground units, Air attacks can target Air units, Universal attacks can target any unit";
     /// `combat::domain_allows`): a Twister's anti-air machine gun at a Peacekeeper.
     CannotHit(ObjectId),
-    /// (M4-F) The Tunnel performs an operation already (`factions/syndicate/tunnels.md > Construction and Upgrade
+    /// The Tunnel performs an operation already (`factions/syndicate/tunnels.md > Construction and Upgrade
     /// Rules`: "A Tunnel can only perform one operation at a time"; `tunnel::Operation`).
     OperationUnderWay(ObjectId),
-    /// (M4-F) The building Tunnel's tier is below the expansion's Tier Requirement, `tier`
+    /// The building Tunnel's tier is below the expansion's Tier Requirement, `tier`
     /// (`factions/syndicate/tunnel_menus.md > ExpandMenu`: "available only if (1) its Tier Requirement is at or below
     /// **this** Tunnel's tier").
     TierRequirement { kind: ObjectKind, tier: u8 },
-    /// (M4-F) A Tunnel's Cancel while it performs no operation ("**X** Cancel (upgrade, construction or the current
+    /// A Tunnel's Cancel while it performs no operation ("**X** Cancel (upgrade, construction or the current
     /// operation)", `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`).
     NoOperation(ObjectId),
-    /// (M4-K) The player owns no complete structure of this type, which what the command starts requires: a unit's
+    /// The player owns no complete structure of this type, which what the command starts requires: a unit's
     /// Unit Prerequisite as it is queued, a building's TechPrerequisite as its construction starts
     /// (`core/tech_and_research.md > Tech Prerequisites`; `crate::tech`, plan decision T37). The first one missing.
     Requires(ObjectKind),
-    /// (M4-G) An Upgrade to a Tunnel at its table's last tier (`factions/syndicate/tunnels.md > Tunnel
+    /// An Upgrade to a Tunnel at its table's last tier (`factions/syndicate/tunnels.md > Tunnel
     /// ObjectInterfaceState`: "Unavailable if already Tier 3").
     TopTier(ObjectId),
-    /// (M4-G) Something blocks the Tunnel's upgrade, by the truth: its area at the target tier would overlap another
+    /// Something blocks the Tunnel's upgrade, by the truth: its area at the target tier would overlap another
     /// Tunnel's (any player's, as it reserves it), or reach a cell off the map or not Drillable
     /// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`). It never says what: "the upgrade
     /// check uses the truth; the upgrading Tunnel's owner learns that something blocks it".
     UpgradeBlocked(ObjectId),
-    /// (M5-F1) The target of an Enter is a building that holds units, under construction (design change 0347 point 4,
+    /// The target of an Enter is a building that holds units, under construction (design change 0347 point 4,
     /// `factions/cults/structures/README.md > Entering pool buildings`: "a building under construction **can't be
     /// entered**; a right-click on it Assists").
     UnderConstruction(ObjectId),
-    /// (M5-F1) The building takes none of the units an Enter names (`systems/controls/commands.md > Enter`: "Cults —
-    /// Armory, Cathedral: Recruits only"; `HoldsDef::accepts`). (M6-ST1) Or the carrier (`crate::carry`): the
+    /// The building takes none of the units an Enter names (`systems/controls/commands.md > Enter`: "Cults —
+    /// Armory, Cathedral: Recruits only"; `HoldsDef::accepts`). Or the carrier (`crate::carry`): the
     /// Subterranean Transport "carries **infantry only**".
     NotAccepted(ObjectId),
-    /// (M5-F1) None of the objects a holding command, or a Release (slice M5-F2), names holds units (or exists any
-    /// more): `crate::holding`. (M5-N3) Or none of those that do takes it: a Release at buildings none of which trains
+    /// None of the objects a holding command, or a Release, names holds units (or exists any
+    /// more): `crate::holding`. Or none of those that do takes it: a Release at buildings none of which trains
     /// the units inside (`holding::trains`), a `HoldCommand::ReleaseOne` at buildings none of which is a tech building
     /// (`holding::staffed`).
     NoHolders,
-    /// (M5-F1) An Eject All to buildings none of which has a unit in its pool
+    /// An Eject All to buildings none of which has a unit in its pool
     /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "Only available if StoredRecruits is not
-    /// empty"). (M6-ST1) Or an Unload All to carriers none of which has a passenger aboard (`crate::carry`).
+    /// empty"). Or an Unload All to carriers none of which has a passenger aboard (`crate::carry`).
     NothingInside,
-    /// (M5-E) The target of an Assist is no site of the player's that its builders build from outside
+    /// The target of an Assist is no site of the player's that its builders build from outside
     /// (`factions/cults/economy.md > Assist Construction Command`: "Left Click on an in-progress building"; design
     /// change 0339, `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`: "**Assist**
     /// targets only a building **already under construction**, not a ghost whose order hasn't started").
     NotASite(ObjectId),
-    /// (M5-F2) None of the buildings a TrainFrom or a Release names has enough free units of this kind inside: the
+    /// None of the buildings a TrainFrom or a Release names has enough free units of this kind inside: the
     /// unit's Unit Control cost of them, one for a Release (`Refusal::NoRecruit`; `factions/cults/structures/README.md
     /// > Choosing Recruits, Release and Eject All`: a kind's button "is greyed if there are none").
     NoRecruit(RecruitKind),
-    /// (M5-N8) None of the units of a Repair can repair its target now (`Sim::can_repair`, `crate::repair`): it is
+    /// None of the units of a Repair can repair its target now (`Sim::can_repair`, `crate::repair`): it is
     /// no damaged own object, complete, of a kind their types repair.
     CantRepair(ObjectId),
-    /// (M5-N1a) A `DebugCommand::SetAugmentation` that gives Augmentations to a unit of a kind that can't have them
+    /// A `DebugCommand::SetAugmentation` that gives Augmentations to a unit of a kind that can't have them
     /// (`factions/cults/augmentation.md > Eligibility`: "Only Cults infantry can be augmented";
     /// `augmentation::is_augmentable`).
     NotAugmentable(ObjectId),
-    /// (M5-N1b) None of the producers of an Augment takes the order (`ProductionDef::augment`: only an Altar does).
+    /// None of the producers of an Augment takes the order (`ProductionDef::augment`: only an Altar does).
     CannotAugment(AugmentOrder),
-    /// (M5-N1b) An Augment for units of this kind, which have an Augmentation the order applies
+    /// An Augment for units of this kind, which have an Augmentation the order applies
     /// (`factions/cults/augmentation.md > Altar > Augmentation Orders`: "An order can only target a unit that is
     /// missing every Augmentation the order applies"; `AugmentOrder::fits`).
     AlreadyAugmented(RecruitKind),
-    /// (M5-N3) None of the structures of a Research offers the technology (`StructureDef::research`: only a Temple
+    /// None of the structures of a Research offers the technology (`StructureDef::research`: only a Temple
     /// does).
     CannotResearch(Tech),
-    /// (M5-N3) The player has completed the technology (`core/tech_and_research.md > Research > Shared Rules` 4: "Once
+    /// The player has completed the technology (`core/tech_and_research.md > Research > Shared Rules` 4: "Once
     /// completed, it no longer appears in any research menu").
     Researched(Tech),
-    /// (M5-N3) The technology is queued or in progress at a structure of the player's (`core/tech_and_research.md >
+    /// The technology is queued or in progress at a structure of the player's (`core/tech_and_research.md >
     /// Research > Shared Rules` 4: "a technology cannot be queued or in progress at more than one structure at the same
     /// time"): what the Temple's key shows as "In progress".
     ResearchUnderWay(Tech),
-    /// (M5-N3) The player hasn't completed this technology, the previous level of the one a Research names
+    /// The player hasn't completed this technology, the previous level of the one a Research names
     /// (`core/tech_and_research.md > Tech Prerequisites > Research Prerequisites`: "A next level can only be queued
     /// once the previous level has **completed**").
     RequiresTech(Tech),
-    /// (M5-N4b) None of the units of a spell's order that cast it has the energy it needs to start
+    /// None of the units of a spell's order that cast it has the energy it needs to start
     /// (`defs::SpellDef::needs`, `energy::has`): Shroud's "needs at least **10 energy** to start"
     /// (`factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`). The spells' one refusal for want of
-    /// energy (`crate::energy`), and (M5-N5) the casts': none of the casters of a `Command::Cast` that cast its ability
+    /// energy (`crate::energy`), and the casts': none of the casters of a `Command::Cast` that cast its ability
     /// has the energy it costs (`factions/cults/structures/shrine.md > Abilities`: "spend Shrine energy"; plan decision
     /// T76), what greys the Shrine's Q and W.
     NotEnoughEnergy,
-    /// (M5-N5) A cast's point isn't in the issuing player's vision now, as the last tick left it
+    /// A cast's point isn't in the issuing player's vision now, as the last tick left it
     /// (`factions/cults/structures/shrine.md > Abilities`: "cast on an area anywhere the player currently has vision";
     /// plan decision T76).
     OutOfSight,
-    /// (M6-GR) Every caster of a `Command::Cast` that casts its ability, and has the energy it costs, waits out its
+    /// Every caster of a `Command::Cast` that casts its ability, and has the energy it costs, waits out its
     /// cooldown (`Object::cooldown`, `crate::cooldown`; `factions/gdo/structures/radar_station.md > Placeholder stats`:
     /// "**cooldown 60 seconds** (960 frames) [...] Each Radar Station has its own cooldown"): what greys the Radar
     /// Station's Q.
     CoolingDown,
-    /// (M5-V2) None of the units a Reverse names can back up (`systems/controls/commands.md > Reverse`: "Only available
+    /// None of the units a Reverse names can back up (`systems/controls/commands.md > Reverse`: "Only available
     /// to bases with CanReverse = true"; `UnitDef::can_reverse`).
     CannotReverse,
-    /// (M5-K) A Target Lock's target is the issuing player's own, or nobody's, as the player knows it
+    /// A Target Lock's target is the issuing player's own, or nobody's, as the player knows it
     /// (`factions/gdo/units/rocketman.md > Target Lock`: "The player orders Target Lock on one enemy unit").
     NotAnEnemy(ObjectId),
-    /// (M5-X1b) A `DebugCommand::SetRules` whose rules differ from the game's in structure, here first
+    /// A `DebugCommand::SetRules` whose rules differ from the game's in structure, here first
     /// (`Ruleset::structural_diff`, plan decision T66): they need a new game.
     RulesStructural(RuleField),
-    /// (M5-X1b) A `DebugCommand::SetRules` whose rules have a number that isn't finite, here first
+    /// A `DebugCommand::SetRules` whose rules have a number that isn't finite, here first
     /// (`Ruleset::non_finite`).
     RulesNotFinite(RuleField),
-    /// (M5-X1b) A `DebugCommand::SetRules` for which the process has no generation left
+    /// A `DebugCommand::SetRules` for which the process has no generation left
     /// (`ruleset::GENERATION_COUNT`): rules other than every generation installed, when all are taken.
     RulesFull,
-    /// (M5-X2) A `DebugCommand::SetRules` whose rules have a number the game isn't made for, here first
+    /// A `DebugCommand::SetRules` whose rules have a number the game isn't made for, here first
     /// (`Ruleset::check`): `why` says what it must be ("must be positive", ...).
     RulesInvalid { field: RuleField, why: &'static str },
-    /// (M6-GD) Every unit of a Buy that has a stock holds as many items as it can (`crate::stock`;
+    /// Every unit of a Buy that has a stock holds as many items as it can (`crate::stock`;
     /// `factions/gdo/units/drone_operator.md > Drone Stock`: "holds a **maximum of 1**").
     StockFull,
-    /// (M6-GD) Every unit of a Buy that has a stock is buying one already (plan decision T89: "refused while a purchase
+    /// Every unit of a Buy that has a stock is buying one already (plan decision T89: "refused while a purchase
     /// runs").
     PurchaseUnderWay,
-    /// (M6-GD) Every unit of the command has its drone out (`crate::tether`; `factions/gdo/units/drone_operator.md`):
+    /// Every unit of the command has its drone out (`crate::tether`; `factions/gdo/units/drone_operator.md`):
     /// a Buy ("Build Drone can start only once the operator's drone has **ended**", design change 0421), a Launch ("Only
     /// **one drone can be active at a time** per operator"), and an order that would move it ("The Drone Operator
     /// **cannot move** while it has a drone active").
     DroneOut,
-    /// (M6-GD) None of the units of a Launch has an item in its stock to launch (`crate::stock`).
+    /// None of the units of a Launch has an item in its stock to launch (`crate::stock`).
     StockEmpty,
-    /// (M6-GH1) The Airfield has no room (`crate::aircraft::room`): for the aircraft a Train would queue
+    /// The Airfield has no room (`crate::aircraft::room`): for the aircraft a Train would queue
     /// (`factions/gdo/structures/airfield.md > Aircraft Support`: "An Airfield **can't queue another aircraft** if its
     /// assignments plus the aircraft already in its production queue would exceed 4"), or for any of the aircraft a
     /// Rebase names that it doesn't hold yet (`systems/mechanics/aircraft_landing.md > Assigned base`: "if that
     /// Airfield has room: its assignments plus the aircraft in its production queue must be **fewer than 4**").
     AirfieldFull,
-    /// (M6-GH1) A Rebase's target isn't an Airfield of the player's in operation (`crate::aircraft::is_airfield`).
+    /// A Rebase's target isn't an Airfield of the player's in operation (`crate::aircraft::is_airfield`).
     NotAnAirfield(ObjectId),
-    /// (M6-GH1) None of the aircraft of a Return to Base has a base (`systems/mechanics/aircraft_landing.md > Assigned
+    /// None of the aircraft of a Return to Base has a base (`systems/mechanics/aircraft_landing.md > Assigned
     /// base`: "An unassigned aircraft has no base [...] Return to Base is unavailable until it is reassigned").
     NoBase,
-    /// (M6-GH1) None of the units of an Attack or an Attack Ground that would take it has ammo left (`crate::aircraft`;
+    /// None of the units of an Attack or an Attack Ground that would take it has ammo left (`crate::aircraft`;
     /// `factions/gdo/units/hornet.md > AttackAttributes`: "Ammo: **5 missiles**, then it must reload at its assigned
     /// Airfield").
     OutOfAmmo,
-    /// (M6-GA) None of the units of an order that would take them somewhere can move: their types can't
+    /// None of the units of an order that would take them somewhere can move: their types can't
     /// (`crate::vehicle_deploy::immobile`, plan decision T87: "The deployed kind is immobile by its def";
     /// `factions/gdo/units/artillery_rig.md > Modes`: "one it can't carry out (e.g. **Move**, since a deployed unit
     /// can't move)").
     CannotMove,
-    /// (M6-GA) Every unit of a vehicle deploy deploys already (`crate::vehicle_deploy`;
+    /// Every unit of a vehicle deploy deploys already (`crate::vehicle_deploy`;
     /// `factions/gdo/units/artillery_rig.md > Modes`: "**Undeploy is only available once deployment is complete**";
     /// "Deploy is available again only once it has").
     Deploying,
-    /// (M6-CM) Every unit of a spell's order or of a Mirage whose type casts it is an illusion (`crate::mirage`;
+    /// Every unit of a spell's order or of a Mirage whose type casts it is an illusion (`crate::mirage`;
     /// `factions/cults/units/disciple.md > Spells > Mirage`: "**No spells**: illusions can't cast"): what greys an
     /// illusion's R and F. Only its owner, who gives it orders, ever meets it.
     IllusionsCantCast,
-    /// (M6-SB) Every unit a toggle would switch on has an empty tank (`crate::patches`;
+    /// Every unit a toggle would switch on has an empty tank (`crate::patches`;
     /// `factions/syndicate/units/shadebringer.md > Charges and recharging`: "When a tank runs **empty**, that ability
     /// switches off and can't be switched back on until the tank has some charge again"): what greys a Shadebringer's
     /// R once its Sludge's tank is empty.

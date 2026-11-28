@@ -4,7 +4,7 @@
 //! (`core/map_editor.md > Starting Layouts`).
 //!
 //! - **The table** ([`StartingConditions::of`]) lives in the sim, one for every faction (plan decision T63): the
-//!   GDO's, the Colonists' (slice M3-C), the Syndicate's (slice M4-B) and the Cults' (slice M5-B, which ended T11's
+//!   GDO's, the Colonists', the Syndicate's and the Cults' (slice M5-B, which ended T11's
 //!   staging: no faction is "not implemented yet" any more).
 //! - **Game start**: a player's banks start at their faction's Starting Conditions (`crate::Sim::try_new`), and their
 //!   objects are those of their faction's Starting Layout at their slot (`Scenario::start_objects`), the Cults'
@@ -79,7 +79,7 @@ static COLONISTS: StartingConditions = StartingConditions {
     primary: ObjectKind::RoboPortal,
 };
 
-/// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions` (slice M4-B): "One pre-built **Tier 1 Tunnel**
+/// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: "One pre-built **Tier 1 Tunnel**
 /// containing one pre-built **Hideout**", "One **Agent**", "**1 Supply** (enough for the 2nd Tunnel, which costs 1
 /// Supply)", "Starting Space Crystals: **100** (same as GDO and the Colonists)". The Tunnel is at Tier 1 as every new
 /// one is (`crate::tunnel::BASE_TIER`); the layout puts the Hideout inside its Tunnel Area (`crate::placement::
@@ -97,7 +97,7 @@ static SYNDICATE: StartingConditions = StartingConditions {
     primary: ObjectKind::Tunnel,
 };
 
-/// `factions/cults/economy.md > Starting Conditions` (slice M5-B): "One pre-built **Recruitment Hall**", "One
+/// `factions/cults/economy.md > Starting Conditions`: "One pre-built **Recruitment Hall**", "One
 /// pre-built **Storage**", "Six **Recruits**, all belonging to the starting Recruitment Hall (they count toward its
 /// LocalUnitControlUsage — see RecruitmentHall > Unit Control Tracking)", "**0 Space Crystals**". The Cults have no
 /// Supplies, so 0. The Recruits' lineage is the Hall of their layout (`Scenario::start_objects`), so a Hall whose

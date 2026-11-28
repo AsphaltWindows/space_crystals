@@ -96,7 +96,7 @@ fn a_blast_over_the_garrison_hurts_no_one_inside() {
 /// the Garrison shares: `Sim::evacuate`): a Recruit, a Militant, a Gunner and a Disciple, that were firing from inside
 /// (at a target 3 grid units off it), come out at once, at full HP, idle, each with its attack as its type has it,
 /// cleared (plan decision T72: "leaving clears it"): no target, no sequence; the Disciple, which fires nothing from
-/// inside ((M6-CM) design change 0450), with none at all. A Storage keeps player 1 in the game.
+/// inside (design change 0450), with none at all. A Storage keeps player 1 in the game.
 #[test]
 fn destroying_the_garrison_evacuates_them_alive() {
     let mut t = base().spawn(ObjectKind::Storage, Some(P1), tile(2, 2)).start(); // 2
@@ -108,8 +108,8 @@ fn destroying_the_garrison_evacuates_them_alive() {
     run_for(&mut t, 12);
     let firing = (t.events().iter()).filter(|(tick, e)| *tick > now && matches!(e, SimEvent::Attacked { .. }));
     assert!(firing.count() > 0, "they fire from inside");
-    // The target fallen before the Garrison goes, so that none of them takes it up again as it comes out: (M6-CM) the
-    // Disciple no longer fires from inside (design change 0450), and the three others take longer than 12 ticks.
+    // The target fallen before the Garrison goes, so that none of them takes it up again as it comes out: the
+    // Disciple no longer fires from inside, and the three others take longer than 12 ticks.
     while t.sim().object(target).is_some() {
         assert!(t.sim().tick() < now + 200, "the target falls");
         step_checked(&mut t);

@@ -5,7 +5,7 @@
 //! resolved ([`Checked`]), the dispatch by command ([`Sim::check`]) and the lookups of the objects a command names.
 //! Each family of commands has its own checks (plan decision T28): orders and abilities in `gate/orders.rs`, debug
 //! commands in `gate/debug.rs`, production in `sim/producers.rs`, construction in `sim/construction.rs`, the Tunnels'
-//! in `sim/network.rs`, the buildings that hold units' (slice M5-F1) in `sim/holding.rs`, the casts (slice M5-N5) in
+//! in `sim/network.rs`, the buildings that hold units' in `sim/holding.rs`, the casts in
 //! `sim/casts.rs`, and the supply loop's orders and schedules in `gate/supply_run.rs`.
 
 mod debug;
@@ -103,19 +103,19 @@ pub(super) enum Checked {
         buildings: Vec<ObjectId>,
         command: HoldCommand,
     },
-    /// `id`: a unit on the map (slice M5-F2).
+    /// `id`: a unit on the map.
     SetAugmentation {
         id: ObjectId,
         augmentation: Augmentation,
     },
-    /// (M5-N5) `caster`: the player's, in operation, casting `ability`, with the energy for it; `at`: a point the
+    /// `caster`: the player's, in operation, casting `ability`, with the energy for it; `at`: a point the
     /// player sees (`sim/casts.rs`).
     Cast {
         caster: ObjectId,
         ability: AreaAbility,
         at: Vec2,
     },
-    /// (M5-X1b) The rules of the `DebugCommand::SetRules`, which have the game's structure, finite numbers and a
+    /// The rules of the `DebugCommand::SetRules`, which have the game's structure, finite numbers and a
     /// generation (`sim/rules.rs`).
     SetRules,
     /// `towers`: the player's Supply Towers in operation with a chopper attached, in id order; `station`: a
@@ -140,9 +140,9 @@ impl Sim {
     /// 4. the command's own rules hold: an order's size and target (which the player must see, [`Reject::NotVisible`]),
     ///    and for an Attack, units that can attack now ([`Reject::CannotAttack`]) with a weapon that can hit the
     ///    target's domain ([`Reject::CannotHit`], slice M6-GF), for an Attack Ground, a point on the
-    ///    map and units that can target the ground ([`Reject::CannotTargetGround`]), (M5-N4b) for a Shroud, units that
-    ///    cast it ([`Reject::LacksAbility`]) with the energy it needs to start ([`Reject::NotEnoughEnergy`]), (M5-V2)
-    ///    for a Reverse, units that can back up ([`Reject::CannotReverse`]), (M5-K) for a Target Lock, an enemy's
+    ///    map and units that can target the ground ([`Reject::CannotTargetGround`]), for a Shroud, units that
+    ///    cast it ([`Reject::LacksAbility`]) with the energy it needs to start ([`Reject::NotEnoughEnergy`]),
+    ///    for a Reverse, units that can back up ([`Reject::CannotReverse`]), for a Target Lock, an enemy's
     ///    destructible object ([`Reject::NotAnEnemy`]) and units that have one ([`Reject::LacksAbility`]); the units of
     ///    an ability that have it ([`Reject::LacksAbility`]); the producers of a production command and what they can
     ///    queue (`sim/producers.rs`); the constructors of a construction command that can carry it out, the bank that
@@ -150,7 +150,7 @@ impl Sim {
     ///    transforming objects a cancel goes to (`sim/transform.rs`); a spawn's owner and placement (a footprint apart
     ///    from the others but for a plate on its patch, [`Reject::Overlaps`]), a teleport to a unit and onto the map, a
     ///    unit's box clear of blocked ground and of the units of its layer, and the player whose banks a debug command
-    ///    sets; (M5-N5) a cast's caster, its energy and its point (`sim/casts.rs`).
+    ///    sets; a cast's caster, its energy and its point (`sim/casts.rs`).
     pub fn validate(&self, cmd: &PlayerCommand) -> Result<(), Reject> {
         self.check(cmd).map(|_| ())
     }
@@ -160,7 +160,7 @@ impl Sim {
         let Some(player) = self.player(cmd.player) else {
             return Err(Reject::UnknownPlayer(cmd.player));
         };
-        // `core/game_rules.md > End of Game`, `core/game_rules.md > On Defeat` (design change 0101).
+        // `core/game_rules.md > End of Game`, `core/game_rules.md > On Defeat`.
         if self.outcome.is_some() {
             return Err(Reject::GameOver);
         }

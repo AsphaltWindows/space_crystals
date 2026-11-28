@@ -1,4 +1,4 @@
-//! The filter's table (slice M4-V): every kind of `SimEvent`, and what each viewer perceives of it. The world and the
+//! The filter's table: every kind of `SimEvent`, and what each viewer perceives of it. The world and the
 //! test are here, the rows in `tests/table.rs`.
 
 use serde::Deserialize;
@@ -20,7 +20,7 @@ const P3: PlayerId = PlayerId(3);
 
 /// The objects of [`world`], by id: player 1's unit, its Tunnel and its Hideout (hidden from the others), player 2's
 /// unit, which sees them where they are, player 3's, far off in the east, which sees none of them, and player 1's
-/// Laser Turret, a structure that shoots (slice M4-S1), lowered in its Tunnel's area with no target (design change
+/// Laser Turret, a structure that shoots, lowered in its Tunnel's area with no target (design change
 /// 0360: always a pop-up), so hidden from player 2 as the Hideout is.
 const UNIT: ObjectId = ObjectId(1);
 const TUNNEL: ObjectId = ObjectId(2);
@@ -39,7 +39,7 @@ const HIDDEN_DEAD: ObjectId = ObjectId(93);
 /// `factions/syndicate/structures/laser_turret.md > Pop-up rules`: "**Hidden only while fully lowered**"): its death
 /// says whom it was hidden from, by `Hiding::of`'s arm for it.
 const LOWERED: ObjectId = ObjectId(94);
-/// (M5-V4) Player 1's unit that a crusher crushed in the frame, where player 2 sees: its death is a `Crushed`, which
+/// Player 1's unit that a crusher crushed in the frame, where player 2 sees: its death is a `Crushed`, which
 /// says where it was as a `Died` does.
 const CRUSHED: ObjectId = ObjectId(95);
 
@@ -100,8 +100,8 @@ impl Seen {
 /// an enemy who sees where it is, an enemy in the fog and that enemy with the fog off as the table says; a path is
 /// clipped to the event's own. Player 1's own business reaches player 1 alone, fog or none; what happens to an object
 /// or at a place reaches whoever sees the object or the place, never one the object is hidden from (the Hideout, and a
-/// death that says it was hidden); every shot and projectile is clipped for every viewer, its shooter's owner too
-/// (design change 0293). And every kind of event has a row: a new kind fails here until it has one, as it doesn't
+/// death that says it was hidden); every shot and projectile is clipped for every viewer, its shooter's owner too.
+/// And every kind of event has a row: a new kind fails here until it has one, as it doesn't
 /// compile until [`Arrival::audience`] has its rule.
 #[test]
 fn every_kind_of_event_reaches_whom_the_table_says() {

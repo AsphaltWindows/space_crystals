@@ -1,4 +1,4 @@
-//! (M6-GA) The Artillery Rig's two panels as plain data, read from a game (`factions/gdo/units/artillery_rig.md >
+//! The Artillery Rig's two panels as plain data, read from a game (`factions/gdo/units/artillery_rig.md >
 //! Placeholder stats`: "Panel: BasicCombatUnitInterfaceState plus **R: Deploy** (mobile) / **R: Undeploy** (deployed);
 //! the mobile Rig has no attack commands"; `> Modes`): what a deploy under way and the deployed Rig's standstill grey,
 //! R's bar, and the type a deploying Rig is judged as. In a game: `crates/game/tests/commands/artillery_rig_ui.rs`.

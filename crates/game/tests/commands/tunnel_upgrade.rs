@@ -141,7 +141,7 @@ fn overlay(app: &App) -> Option<Vec<(u32, u8, TileRect)>> {
     overlay.visible.then(|| shown.collect())
 }
 
-/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState` (design change 0257): "**Q** Upgrade Tunnel", its
+/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**Q** Upgrade Tunnel", its
 /// hint naming the price (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: 2 Supplies to Tier 2 for a
 /// player with no other Tunnel at Tier 2 or above). Q sends the Upgrade and the Supplies go; meanwhile the Tunnel's
 /// InfoPanel shows "Upgrading to Tier 2" and the progress (placeholder wording), Q is greyed ("A Tunnel can only

@@ -9,7 +9,7 @@ use super::*;
 /// The middle of the tiles of [`base`]'s Armory, x 768..960 and y 640..768.
 const FOOTPRINT: (Vec2, Vec2) = (Vec2::new(768.0, 640.0), Vec2::new(960.0, 768.0));
 
-/// The full HP of Recruit `unit` of these tests: 40, (M5-N1a) 60 for `constitution`, the one with Enhanced Constitution
+/// The full HP of Recruit `unit` of these tests: 40, 60 for `constitution`, the one with Enhanced Constitution
 /// (+2 Constitution increments at no research, `factions/cults/augmentation.md > Augmentation Effects`).
 fn full_hp(unit: ObjectId, constitution: ObjectId) -> f32 {
     if unit == constitution { 60.0 } else { 40.0 }
@@ -52,7 +52,7 @@ fn idle_on_the_footprint(t: &TestSim, unit: ObjectId) {
     assert!(o.orders.as_ref().unwrap().is_idle(), "{unit:?} idle");
 }
 
-/// The plan's acceptance (slice M5-F2): "Destroying the Armory mid-training brings a Recruit out; every entry is
+/// The plan's acceptance: "Destroying the Armory mid-training brings a Recruit out; every entry is
 /// refunded." Two Militants and a Release queued, the Armory goes 10 ticks into the first training: the four Recruits
 /// come out on its footprint, all in the tick it goes, longest inside first, as Recruits, unchanged (the Constitution
 /// one with its augmentation), and the 40 Space Crystals come back, each entry with its cancellation event. Nothing

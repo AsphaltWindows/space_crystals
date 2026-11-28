@@ -1,6 +1,6 @@
 //! An expansion under construction (`factions/syndicate/tunnel_menus.md > Expansions under construction`, design change
 //! 0254): the click pays and takes Tunnel Space, the frames and the HP, the expansion at work once complete, its rally
-//! point set meanwhile (slice M5-S6, design change 0396), and the Tunnel's Eject meanwhile.
+//! point set meanwhile, and the Tunnel's Eject meanwhile.
 
 use sc_sim::{ProductionCommand, Rally, Target, Vec2};
 
@@ -114,7 +114,7 @@ fn a_hideout_is_built_in_400_ticks_keeping_its_damage_then_trains() {
     assert_eq!(gate(&t, P1, expand(6, 12)), Ok(()), "the Tunnel is free");
 }
 
-/// (M5-S6) Design change 0396 for a Syndicate expansion ("A building that will produce or release units can have its
+/// Design change 0396 for a Syndicate expansion ("A building that will produce or release units can have its
 /// RallyPoint set while it is still under construction"): a Hideout under construction takes a rally point on the
 /// surface, keeps it when it is complete ("The rally point is kept when the building completes"), and the Agent it
 /// then trains comes out and walks there (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point

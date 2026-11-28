@@ -191,7 +191,7 @@ fn dev_skirmish_resources_start_full_and_empty() {
                 );
                 stations += 1;
             }
-            // The players' starting bases, from the map's Starting Layouts (slice M2-F1).
+            // The players' starting bases, from the map's Starting Layouts.
             None => assert!(o.owner.is_some(), "{:?} has no resource state", o.id),
         }
     }

@@ -1,6 +1,6 @@
-//! Propulsion Labs — `factions/gdo/structures/propulsion_labs.md` (design change 0366, slice M6-GK): "GDO advanced
+//! Propulsion Labs — `factions/gdo/structures/propulsion_labs.md`: "GDO advanced
 //! aircraft structure [...] Unlocks the **Dragonfly** at the Airfield." Its numbers are the design's "Placeholder
-//! stats" (plan decision T84); it has no panel ("Panel: none yet"). (M6-GL) The Deployment Center constructs it
+//! stats" (plan decision T84); it has no panel ("Panel: none yet"). The Deployment Center constructs it
 //! ([`RECIPE`]), behind an Airfield, and it is the Dragonfly's Unit Prerequisite at the Airfield
 //! (`super::super::units::dragonfly::RECIPE`).
 
@@ -8,7 +8,7 @@ use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/structures/propulsion_labs.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/structures/propulsion_labs.md`: its placeholder stats.
 pub(crate) const PROPULSION_LABS: ObjectDef = ObjectDef {
     kind: ObjectKind::PropulsionLabs,
     name: "Propulsion Labs",

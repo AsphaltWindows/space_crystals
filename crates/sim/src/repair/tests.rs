@@ -21,7 +21,7 @@ fn a_repair_takes_half_the_build_time_and_costs_half_the_price() {
     // Design change 0328: "a Tunnel's rate uses its construction time, 480 frames, at every Tier"; its price is in
     // Supplies, so no repairer that pays repairs it.
     assert_eq!(of(ObjectKind::Tunnel), Some((240.0, None)));
-    // The Laser Turret by its Tunnel's build of it (design change 0359): 320 frames, 100 Space Crystals.
+    // The Laser Turret by its Tunnel's build of it: 320 frames, 100 Space Crystals.
     assert_eq!(of(ObjectKind::LaserTurret), Some((160.0, Some(50.0))));
     // A vehicle by its recipe, "its **Space Crystals only**, not the Recruits it consumed": the Seeker by the Chop
     // Shop's (slice M5-N6; `factions/cults/structures/chop_shop.md > Placeholder stats`: "**Seeker**: 2 Recruits, 75

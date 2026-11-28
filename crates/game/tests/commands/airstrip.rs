@@ -73,7 +73,7 @@ fn object(app: &App, id: u32) -> Option<sc_sim::Object> {
 
 /// `factions/cults/structures/airstrip.md > Placeholder stats`: "**Sparrow**: 1 Recruit, 75 Space Crystals, 320 frames
 /// (20 seconds)". Selected, the Airstrip shows its door arrows, in at the middle of B and out at the middle of C, along
-/// its runway (design change 0394), and the pool buildings' DefaultState: each kind with its count of free Recruits
+/// its runway, and the pool buildings' DefaultState: each kind with its count of free Recruits
 /// inside, the kinds it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q Build
 /// Sparrow,
 /// whose hint names it and its price, A Release, Z Back. Q queues one Sparrow for 75 Space Crystals, the menu staying

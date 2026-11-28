@@ -1,4 +1,4 @@
-//! The Bunker — `factions/gdo/structures/bunker.md` (design change 0366, slice M6-GK): "GDO field defensive
+//! The Bunker — `factions/gdo/structures/bunker.md`: "GDO field defensive
 //! structure built by a Field Engineer. Infantry garrison inside and fire out." Its numbers are the design's
 //! "Placeholder stats" (plan decision T84). No Field Engineer builds one, and it holds nobody, until slice M6-GB: its
 //! site, its garrison (`> Garrison`: "up to **4 units**", firing out) and its Field Engineer entry ([`RECIPE`], held)
@@ -8,7 +8,7 @@ use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/structures/bunker.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/structures/bunker.md`: its placeholder stats.
 pub(crate) const BUNKER: ObjectDef = ObjectDef {
     kind: ObjectKind::Bunker,
     name: "Bunker",

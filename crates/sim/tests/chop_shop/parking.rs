@@ -1,10 +1,10 @@
-//! (M6-GF) Design change 0451's Verification at the Chop Shop (answering Q0177; `core/entities.md > Entrance and exit >
+//! Design change 0451's Verification at the Chop Shop (answering Q0177; `core/entities.md > Entrance and exit >
 //! Exit Doorway` point 7: "a newly released vehicle whose rally point is already taken by parked vehicles **parks at
 //! the nearest free spot around the point** (the free spot nearest the point where it fits), not in a line behind the
 //! last one back toward the door. Applies to the rally move of a newly released vehicle, at any rally distance";
 //! `sim/producers/park.rs`): five Seekers, five Hands of Heaven (tracked), and five Seekers rallied farther away, each
 //! time clustering round the point and leaving the doorway clear. "With the point cleared, the stall stays the
-//! player's" (design change 0447) is `exit.rs`'s `a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_
+//! player's" is `exit.rs`'s `a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_
 //! first`; the Factory's cases are `tests/factory/parking.rs`'.
 
 use sc_sim::production::Doorway;
@@ -14,7 +14,7 @@ use super::*;
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
 /// The parking radius (`Production::parking_radius_gu`, 3 grid units), space units.
 const RADIUS: f32 = 3.0 * 64.0;
-/// [`base`]'s Chop Shop's default rally point (design change 0446): 3 grid units west of [`EXIT`], out of side C.
+/// [`base`]'s Chop Shop's default rally point: 3 grid units west of [`EXIT`], out of side C.
 const DEFAULT: Vec2 = Vec2::new(EXIT.x - RADIUS, EXIT.y);
 
 /// Runs `t` until the Chop Shop has released `count` vehicles, at most `limit` ticks, checking every tick that it never

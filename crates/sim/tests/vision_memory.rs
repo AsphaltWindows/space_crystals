@@ -74,7 +74,7 @@ fn resource(t: &TestSim, id: u32) -> ResourceState {
 
 /// A record holds the object as the player last saw it: refreshed every tick in sight, the station's countdown
 /// included, and kept out of sight while the station takes a delivery the player doesn't see. The scout leaves in
-/// tick 6; the station's tiles stay Visible for the fog delay (design change 0178), through tick 13.
+/// tick 6; the station's tiles stay Visible for the fog delay, through tick 13.
 #[test]
 fn records_keep_the_last_state_seen() {
     let mut t = world();
@@ -190,7 +190,7 @@ fn an_object_placed_in_the_fog_stays_unknown() {
     assert_eq!(record(&t, P1, placed).map(|r| r.seen), Some(21));
 }
 
-/// Each player remembers what it saw itself: the map's objects, which both know from the start (design change 0159),
+/// Each player remembers what it saw itself: the map's objects, which both know from the start,
 /// each as it last saw them, and an object placed later only the player who saw it (player 2, patch 6 on (27, 3)).
 #[test]
 fn players_remember_apart() {

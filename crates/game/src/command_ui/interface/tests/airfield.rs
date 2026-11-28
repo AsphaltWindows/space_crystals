@@ -1,7 +1,7 @@
-//! (M6-GH1) The Airfield's panel and the Hornet's as plain data, read from a game (`factions/gdo/structures/airfield.md >
+//! The Airfield's panel and the Hornet's as plain data, read from a game (`factions/gdo/structures/airfield.md >
 //! Placeholder stats`: "Panel: **Q** Hornet, **W** Dragonfly (greyed without Propulsion Labs), **X** Cancel Production,
 //! **C** Set Rally Point"; `factions/gdo/units/hornet.md > Placeholder stats`: "Panel: BasicCombatUnitInterfaceState
-//! plus **F: Return to Base**", and (M6-GL) `factions/gdo/units/dragonfly.md`'s alike): what the gate says greys them.
+//! plus **F: Return to Base**", and `factions/gdo/units/dragonfly.md`'s alike): what the gate says greys them.
 
 use bevy::math::Vec2;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -27,7 +27,7 @@ fn field(supplies: u32, hornets: u32) -> TestSim {
     field_of(supplies, hornets, false)
 }
 
-/// [`field`], (M6-GL) with Propulsion Labs after the Generator if `labs`.
+/// [`field`], with Propulsion Labs after the Generator if `labs`.
 fn field_of(supplies: u32, hornets: u32, labs: bool) -> TestSim {
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(32); 24].join("\n"))
         .faction(P1, Faction::Gdo)
@@ -89,12 +89,12 @@ fn look(panel: &Panel, slot: CommandSlot) -> Option<ButtonLook> {
     panel.get(slot).map(|shown| shown.look)
 }
 
-/// The Airfield's DefaultState: Q trains a Hornet, "HT", at once; (M6-GL) W a Dragonfly, "DY", greyed while the player
+/// The Airfield's DefaultState: Q trains a Hornet, "HT", at once; W a Dragonfly, "DY", greyed while the player
 /// owns no Propulsion Labs ("Requires a Propulsion Labs"; it held its slot, not available, until slice M6-GL); X
 /// Cancel Production (greyed with nothing queued) and C Set Rally Point, as on every producer. With 1 Supply Q is
 /// greyed, "Not enough Supplies" (the Hornet's 2, design change 0435); with three Hornets assigned and one queued,
 /// "Airfield full" (`factions/gdo/structures/airfield.md > Aircraft Support`: "3 assigned + 1 queued = full"). With
-/// Propulsion Labs W trains a Dragonfly at once, with its 4 Supplies (design change 0435), and is greyed with 3, "Not
+/// Propulsion Labs W trains a Dragonfly at once, with its 4 Supplies, and is greyed with 3, "Not
 /// enough Supplies".
 #[test]
 fn the_airfields_q_trains_a_hornet_and_w_a_dragonfly() {

@@ -1,4 +1,4 @@
-//! (M5-K) `factions/gdo/units/rocketman.md > Target Lock` through the whole sim, with the Rocketman: the locking and
+//! `factions/gdo/units/rocketman.md > Target Lock` through the whole sim, with the Rocketman: the locking and
 //! the homing missiles from anywhere within LockRange, MinRange ignored; the four breaks, a Shift-queued order behind
 //! the lock and a locked missile whose Firing outlives its lock; a lock on a structure; the gate.
 

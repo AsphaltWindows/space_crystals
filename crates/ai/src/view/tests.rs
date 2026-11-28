@@ -1,6 +1,6 @@
 //! The View's fog rule (`core/game_rules.md > Computer players (playtest tool)`: "a computer player sees only what its
 //! own objects see and remembers what it has seen ... It never sees the whole map"): a View never shows an object of
-//! another player that its player neither sees nor remembers, and shows every one it does; (M6-CM) and an enemy's
+//! another player that its player neither sees nor remembers, and shows every one it does; and an enemy's
 //! illusions are Disciples to it.
 
 use sc_sim::testing::TestSim;
@@ -178,7 +178,7 @@ fn every_player_knows_every_start() {
     );
 }
 
-/// (M6-CM) An enemy's illusions are Disciples to a computer player (`factions/cults/units/disciple.md > Spells >
+/// An enemy's illusions are Disciples to a computer player (`factions/cults/units/disciple.md > Spells >
 /// Mirage`: "**Seen by enemies**: exactly like a Disciple, on the map and when selected; enemies can't tell them
 /// apart"; plan: no leak of the illusion flag, its parent or its Unit Control to an enemy, the computer players' View
 /// included). Player 1's Disciple casts Mirage under player 2's eyes: player 2's View shows five Disciples, each the

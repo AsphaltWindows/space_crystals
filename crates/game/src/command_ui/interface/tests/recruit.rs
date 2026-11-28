@@ -1,5 +1,5 @@
-//! The Recruit's panel and its Construct menus as plain data (slice M5-J1; design changes 0322 and 0327): its letters,
-//! D Repair awaiting its target (slice M5-N8); the two menus' fixed slots, every building greyed with the gate's reason
+//! The Recruit's panel and its Construct menus as plain data: its letters,
+//! D Repair awaiting its target; the two menus' fixed slots, every building greyed with the gate's reason
 //! (its TechPrerequisite, the bank: read from a game), all of them in the game since slice M5-N6; a building's
 //! placement for the whole group, which goes back to its menu; and Tab, which stops once on the Recruits (design change
 //! 0072).
@@ -50,7 +50,7 @@ fn labels_and_names(panel: &Panel) -> Vec<(&'static str, String)> {
 /// and 0398): "**Q** Move, **W** Basic Construct, **E** Advanced Construct, **A** Attack, **S** Assist, **D** Repair,
 /// **X** Stop", each named as the design names it. 0398's Verification: "Recruits: W opens Basic Construct, E opens
 /// Advanced Construct, A attacks": A awaits the target of an Attack, "as BasicCombatUnitInterfaceState's Attack"
-/// (design change 0389's E, moved to A). Q, S and D (slice M5-N8) await their targets too, and X stops at once. No Hold
+/// (design change 0389's E, moved to A). Q, S and D await their targets too, and X stops at once. No Hold
 /// Position or Patrol button. Every command goes to all four ("both right-click and panel commands (Construct, Assist
 /// Construction, Repair) are issued to all of them").
 #[test]
@@ -110,8 +110,8 @@ fn the_recruit_has_q_move_w_and_e_construct_a_attack_s_assist_d_repair_and_x_sto
 /// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, BuildMenu[Basic] (design
 /// change 0327: "Fixed slots: every building keeps its key and is greyed until its TechPrerequisite is met, so no
 /// hotkey ever moves"): Q Recruitment Hall, W Storage, A Armory, S Gunworks, D Garrison, X Altar, and Z back. Read from
-/// a game with 250 Space Crystals: the Hall, 300, is greyed for the bank, the Armory, the Gunworks (slice M5-G2), the
-/// Garrison (slice M5-N2) and the Altar (slice M5-N1b) for their TechPrerequisites ("Requires: Storage", "Requires:
+/// a game with 250 Space Crystals: the Hall, 300, is greyed for the bank, the Armory, the Gunworks, the
+/// Garrison and the Altar for their TechPrerequisites ("Requires: Storage", "Requires:
 /// Armory", "TechPrerequisite - player owns at least one Armory", the Altar's "Requires: Storage"); the Storage enters
 /// its placement. Each Build shows its price. Once a Storage stands and the bank holds 300, A enters the Armory's
 /// placement (0327's Verification: "Recruits: A then A places an Armory"), and so do Q the Hall's and X the Altar's;
@@ -210,10 +210,10 @@ fn the_basic_menu_keeps_its_slots_greying_what_cant_be_built() {
     assert_eq!(menu_of(RECRUIT, GARRISON), Some(BuildMenu::Basic));
 }
 
-/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, BuildMenu[Advanced]
-/// (design change 0327): A Chop Shop, S Machine Shop, D Airstrip, F Scrap Hangar; X Temple, C Cathedral, V Shrine; and
+/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, BuildMenu[Advanced]:
+/// A Chop Shop, S Machine Shop, D Airstrip, F Scrap Hangar; X Temple, C Cathedral, V Shrine; and
 /// Z back, every label its own. The Machine Shop and the Scrap Hangar are built since slice M5-G2, the Temple since
-/// slice M5-N3, the Cathedral since slice M5-N4a, the Shrine since slice M5-N5, the Airstrip since slice M5-N7 and the
+/// The Cathedral since slice M5-N4a, the Shrine since slice M5-N5, the Airstrip since slice M5-N7 and the
 /// Chop Shop since slice M5-N6, each greyed by the gate while its TechPrerequisite isn't met
 /// (`factions/cults/units/recruit.md > Constructs`: "Chop Shop: 200 Space Crystals [...] Requires: Armory.", "Machine
 /// Shop [...] Requires: Chop Shop", "Airstrip: 250 Space Crystals [...] Requires: Chop Shop.", "Scrap Hangar [...]
@@ -375,9 +375,9 @@ fn a_construct_entry_places_its_building_for_the_whole_group() {
 
 /// The Builds a Recruit offers are its Construct menus' buildings, all of them in the game since slice M5-N6, and no
 /// other (the Agent's Tunnel and Laser Turret are not), each in one menu: slice M5-A's three, the Gunworks, the
-/// Garrison (slice M5-N2) and the Altar (slice M5-N1b) in the Basic one, the Chop Shop (slice M5-N6), the Machine Shop
-/// and the Scrap Hangar (slice M5-G2), the Temple (slice M5-N3), the Cathedral (slice M5-N4a), the Shrine (slice M5-N5)
-/// and the Airstrip (slice M5-N7) in the Advanced one; the panel's other commands are those of its grid.
+/// Garrison and the Altar in the Basic one, the Chop Shop, the Machine Shop
+/// and the Scrap Hangar, the Temple, the Cathedral, the Shrine
+/// and the Airstrip in the Advanced one; the panel's other commands are those of its grid.
 #[test]
 fn a_recruit_builds_what_its_menus_hold() {
     let mut builds: Vec<ObjectKind> = (commands(RECRUIT).into_iter())

@@ -1,10 +1,10 @@
-//! (M5-N4a) The Cathedral's and the Disciple's panels as plain data. The Cathedral's is the pool buildings'
+//! The Cathedral's and the Disciple's panels as plain data. The Cathedral's is the pool buildings'
 //! (`factions/cults/structures/cathedral.md > Placeholder stats`: "Panel like the Armory's (choose a kind with Q/W/E/R
 //! first, then; README > Choosing Recruits, Release and Eject All): **Q: Train Disciple**, **A: Release** in the kind
 //! menu; **A: Eject All**, **C: Set Rally Point**, **X: Cancel Production**"); the Disciple's the BasicCombatUnit's,
 //! its attack commands greyed or not shown for want of a weapon, and its R, Shroud (`factions/cults/units/disciple.md >
 //! Placeholder stats`: "ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: Shroud**"; slice M5-N4b), and
-//! (M6-CM) its F, Mirage, both greyed for an illusion. Both in a game: `crates/game/tests/commands/cathedral.rs`.
+//! its F, Mirage, both greyed for an illusion. Both in a game: `crates/game/tests/commands/cathedral.rs`.
 
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{Faction, PlayerId, RecruitKind, SpawnAt};
@@ -87,12 +87,12 @@ fn the_cathedral_trains_disciples_from_its_kind_menus() {
 /// Reverse and D Attack Ground are unavailable, as an infantry's without a ground attack are; A Attack isn't shown: it
 /// has no weapon ("AttackAttributes - None"), the gate refusing its Attack (`sc_sim::combat::takes_attack_orders`,
 /// plan decision T10), and no selected unit can attack (design change 0399: "Only when **no** selected unit can attack
-/// is A not shown"). R is Shroud (slice M5-N4b), labelled with its name, a
+/// is A not shown"). R is Shroud, labelled with its name, a
 /// Shroud order at once. The Disciple is Ungroupable ("Groupable - false (user, 2026-11-26; Q0112: each R press starts
 /// one Disciple's channel; Tab to the next)"): two are two groups, a common command goes to both, and R to the one of
 /// the ActiveGroup alone. Below 10 energy R is greyed, "Not enough energy", as the gate refuses it
 /// (`sc_sim::Reject::NotEnoughEnergy`: "needs at least **10 energy** to start"): after a channel that ran the
-/// Disciple's 50 dry. (M6-CM) F is Mirage ("plus **R: Shroud** and **F: Mirage**"), labelled with its name, an ability
+/// Disciple's 50 dry. F is Mirage ("plus **R: Shroud** and **F: Mirage**"), labelled with its name, an ability
 /// at once, which Shift doesn't queue, to the one Disciple of the ActiveGroup as R; available with the Disciple's 50,
 /// "**50 energy**" its cost, and greyed below, "Not enough energy".
 #[test]
@@ -179,7 +179,7 @@ fn the_disciple_greys_its_attack_commands_and_shrouds_with_r() {
     assert_eq!(other.unavailable(&tabbed, Mirage), None, "the other one has its energy");
 }
 
-/// (M6-CM) An illusion's panel (`factions/cults/units/disciple.md > Spells > Mirage`): its owner commands it "as a
+/// An illusion's panel (`factions/cults/units/disciple.md > Spells > Mirage`): its owner commands it "as a
 /// **normal unit**", a Disciple's panel, but "**No spells**: illusions can't cast": R and F greyed, "Illusions can't
 /// cast" (`sc_sim::Reject::IllusionsCantCast`), from a game where Disciple 1 cast Mirage (its illusions 2 to 5).
 /// Another Disciple selected with it keeps its own: its Mirage is its own press (Tab), refused only below 50 energy.

@@ -1,4 +1,4 @@
-//! `factions/cults/augmentation.md > Increments`, "HP when MaxHP changes" (design changes 0330 and 0331): "MaxHP goes
+//! `factions/cults/augmentation.md > Increments`, "HP when MaxHP changes": "MaxHP goes
 //! up: HP goes up by the same amount, so the damage taken stays the same (a full unit stays full)"; "MaxHP goes down:
 //! HP is unchanged, unless it is now above the new MaxHP, in which case it becomes the new MaxHP"; "An augmentation
 //! therefore never kills"; "No floors on the results".

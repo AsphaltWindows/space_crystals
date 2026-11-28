@@ -74,7 +74,7 @@ fn shielded_pair() -> (App, u32) {
 /// their shots land, in their Cooldown, makes them Peacekeepers (Shielded) at the press, their panel Lower Shield's,
 /// their raise waiting for the end of their shot; R again the next frame lowers them all (`> Two unit types`: "Lower
 /// pressed while a raise is still deferred [...] the shield never starts rising"). Their shields never leave the
-/// ground, and they fight on, Peacekeepers, with their Attack (design change 0150).
+/// ground, and they fight on, Peacekeepers, with their Attack.
 #[test]
 fn peacekeepers_mid_shot_r_shows_lower_shield_at_once_and_r_again_before_the_shot_ends_none_raise() {
     let mut app = game();

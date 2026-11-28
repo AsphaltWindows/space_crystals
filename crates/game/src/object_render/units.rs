@@ -1,10 +1,10 @@
 //! Units' placeholder visuals (until the art direction, Q0001, settles them; `docs/architecture/client-architecture-visuals.md > Client architecture >
 //! Visuals`): a shape of its own per kind, its silhouette's size, in its owner's colour, with a tick showing its
-//! facing. A body turns with its facing only if it is round or (slice M5-V1) its Silhouette turns, as a vehicle's
+//! facing. A body turns with its facing only if it is round or its Silhouette turns, as a vehicle's
 //! does ([`body_turns`]); the Colonists' units, the Peacekeepers
 //! and the Agent carry a two-letter tag of their type ([`UnitTag`]), drawn above the command indicators and upright.
 //! A Peacekeeper's raised Riot Shield is a pale arc in front of it ([`riot_shield_mesh`]), the Peacekeeper
-//! (Shielded)'s too: the two types share their body (design change 0173).
+//! (Shielded)'s too: the two types share their body.
 
 use bevy::prelude::*;
 use sc_sim::{ObjectId, ObjectKind};
@@ -22,7 +22,7 @@ fn shape(kind: ObjectKind) -> UnitShape {
     Look::of(kind).unit_shape().unwrap_or(UnitShape::Square)
 }
 
-/// Whether a `kind` unit's body turns with its facing: a round one does, and (slice M5-V1) one whose Silhouette turns
+/// Whether a `kind` unit's body turns with its facing: a round one does, and one whose Silhouette turns
 /// with the facing (`sc_sim::ObjectDef::silhouette_turns`: a Silhouette that isn't square, the Cults' vehicles'), as
 /// its collision shape does (`sc_sim::Shape`), the rectangle of its length along the facing. Any other square or
 /// octagon stays axis-aligned, like the unit's collision box (`sc_sim::ObjectDef::half_extents`), and only its tick
@@ -33,7 +33,7 @@ pub(super) fn body_turns(kind: ObjectKind) -> bool {
 
 /// Whether a `kind` unit carries its type's tag ([`UnitTag`]), by its look (`crate::kinds`): the Colonists' units,
 /// the Peacekeeper's two types (slice M3-J3: M3-K2's walkthrough found the Peacekeepers unlabelled on the map), and
-/// the Agent (slice M4-A). The Legionnaire's two forms share one silhouette
+/// the Agent. The Legionnaire's two forms share one silhouette
 /// (`factions/colonists/units/weapon_conversion.md`), as the Peacekeeper's two types share their body (design change
 /// 0173); a square is the Guard's too, which goes without, and the Agent's, which its AG tells apart.
 pub(super) fn tagged(kind: ObjectKind) -> bool {
@@ -51,7 +51,7 @@ const TAG_COLOR: Color = Color::srgb(0.97, 0.97, 0.94);
 /// How far above the command indicators a tag is drawn (at its unit's ground y), in the overlays layer.
 const TAG_OVER_INDICATORS: f32 = 0.1;
 
-/// A `kind` unit's tag's z over its visual's: up from its visual's layer (`super::draw_layer`: (M5-H1) an air
+/// A `kind` unit's tag's z over its visual's: up from its visual's layer (`super::draw_layer`: an air
 /// unit's is the air layer) into the overlays layer, just above the command indicators
 /// (`command_ui::indicators::INDICATORS_Z`), y-sorted as its unit is (slice M3-J3: M3-K2's walkthrough found the
 /// Bio Portal's rally marker, where its Rifle Legionnaire stood, hiding the unit's tag). So a marker on a unit never
@@ -143,7 +143,7 @@ pub(super) fn unit_mesh(kind: ObjectKind, color: Color, with_tick: bool) -> Mesh
     mesh.into_mesh()
 }
 
-/// (M5-N11) A Prayer-mobile's four wheels ([`UnitShape::Megaphone`]): dark tyres under the hull's corners, along its
+/// A Prayer-mobile's four wheels ([`UnitShape::Megaphone`]): dark tyres under the hull's corners, along its
 /// length (local +x), a little out from its sides.
 fn wheels(mesh: &mut ColorMesh, half: Vec2) {
     let tyre = Vec2::new(half.x * 0.22, 3.5);
@@ -159,7 +159,7 @@ fn wheels(mesh: &mut ColorMesh, half: Vec2) {
 const TREAD_COLOR: Color = Color::srgb(0.15, 0.15, 0.16);
 const LINK_COLOR: Color = Color::srgb(0.38, 0.38, 0.40);
 
-/// (M5-N10) A tracked hull's two treads ([`UnitShape::Tracked`]): a dark band down each long side, inside the rim, a
+/// A tracked hull's two treads ([`UnitShape::Tracked`]): a dark band down each long side, inside the rim, a
 /// fifth of the width each (8 su of the Hand of Heaven's 40), with a link across it every 8 su, so that the hull reads
 /// as one on treads and its length as its heading.
 fn treads(mesh: &mut ColorMesh, half: Vec2) {
@@ -182,7 +182,7 @@ fn treads(mesh: &mut ColorMesh, half: Vec2) {
     }
 }
 
-/// (M5-N11) A Prayer-mobile's megaphone ([`UnitShape::Megaphone`]): a brass cone on its front half, from its narrow end
+/// A Prayer-mobile's megaphone ([`UnitShape::Megaphone`]): a brass cone on its front half, from its narrow end
 /// past the tag's letters to its bell at the hull's front edge, over its facing tick, in a dark rim.
 fn megaphone(mesh: &mut ColorMesh, half: Vec2) {
     let cone = |grow: f32| {

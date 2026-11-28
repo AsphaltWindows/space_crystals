@@ -1,4 +1,4 @@
-//! The GDO lines (slice M2-J1): a build order played for player 1 on the reference base, with its books, power and
+//! The GDO lines: a build order played for player 1 on the reference base, with its books, power and
 //! plates step by step, and what can be read off them.
 
 use std::collections::BTreeMap;
@@ -14,7 +14,7 @@ use ObjectKind::{
 };
 
 /// A plate's cycle at full power, ticks: "10 Space Crystals per 48 frames" (`factions/gdo/economy.md >
-/// ExtractionPlate > MiningRate`), paid at its end (0098).
+/// ExtractionPlate > MiningRate`), paid at its end.
 pub(crate) const CYCLE: Tick = 48;
 /// The income window: three cycles, 9 seconds.
 pub(crate) const WINDOW: Tick = 3 * CYCLE;
@@ -214,7 +214,7 @@ impl Played {
     /// Exact checks of the design's numbers that hold on every line: each order paid the design's cost (the books
     /// saw the bank pay it), and, where the power ratio stayed the same throughout, each recipe and each plate's
     /// cycle took its frames at that ratio, to the whole frame: `frames / ratio` ticks, the last frame's tick
-    /// counting whole. The Deployment Center is never slowed (0089); the Extraction Facility's plates, the Barracks'
+    /// counting whole. The Deployment Center is never slowed; the Extraction Facility's plates, the Barracks'
     /// units and the plates' cycles are (`factions/gdo/economy.md > ExtractionPlate > PowerPenalty`, 0098). Every lump
     /// is 10.
     pub(crate) fn check_design_numbers(&self) {

@@ -17,8 +17,8 @@ use crate::tuning::ClientTuning;
 /// Spawns a visual for every object without one and despawns visuals whose object is gone, or is drawn otherwise
 /// now ([`MeshKey`]: its kind, owner, size or tint changed), which then get a new one, children included (tag, tick,
 /// Riot Shield, load marker, a finished turret's barrel; a pop-up turret's as it leaves the ground or is down again;
-/// (M5-H1) an air unit's shadow, [`flight`]). A replaced sim (new generation) starts from scratch, because its ids may
-/// repeat the old ones. (M6-CM) The local player's illusions are drawn as such for it alone ([`MeshKey::illusion`]), so
+/// an air unit's shadow, [`flight`]). A replaced sim (new generation) starts from scratch, because its ids may
+/// repeat the old ones. The local player's illusions are drawn as such for it alone ([`MeshKey::illusion`]), so
 /// a change of the local player (the debug player switch, F2) makes them anew.
 #[expect(clippy::too_many_arguments, reason = "a system's parameters")]
 pub(super) fn sync_object_visuals(
@@ -143,7 +143,7 @@ pub(super) fn sync_object_visuals(
                 ChildOf(entity),
             ));
         }
-        // (M5-U1) A unit's turret too, turned to its own facing on its body's (`turret::TurretTrack`).
+        // A unit's turret too, turned to its own facing on its body's (`turret::TurretTrack`).
         let unit_turret = (sc_sim::combat::turret_facing(object)).filter(|_| turret::on_unit(drawn));
         if (Look::of(drawn) == Look::Turret && !key.site && !key.lowered) || unit_turret.is_some() {
             let barrel = assets

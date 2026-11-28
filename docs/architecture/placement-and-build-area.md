@@ -11,7 +11,7 @@ Layout validation can't disagree. **Never test a placement rule anywhere else: a
 - **In**: a footprint (kind, top-left tile, `BuildingOrientation`), a `Site` (the map, the `BuildArea` to reach and
   the `Mode`) and the `Occupant`s (the kind, centre and footprint of everything on the map). `Mode::Command { vision,
   player }` is a game: every tile must be Visible to the player as the latest tick left it. `Mode::Layout` is a
-  Starting Layout: no sight (design change 0097). A game asks `Sim::placement_check(player, kind, origin,
+  Starting Layout: no sight. A game asks `Sim::placement_check(player, kind, origin,
   orientation)`, a layout object `placement::check_layout(map, others, layout, index)`.
 - **Out**: a `PlacementCheck`: the `TileProblem`s of each footprint tile (off the map, not Buildable, not Drillable,
   sloped, not Visible, under a structure, under a resource, under a ground unit, reserved), row by row and in that
@@ -23,8 +23,8 @@ Layout validation can't disagree. **Never test a placement rule anywhere else: a
   nothing the fog hides.
 - **The rules** are listed with their design sections in the module docs. Footprints share tiles only as
   `ObjectKind::may_overlap` allows. A ground unit of any player blocks the tiles its box overlaps, and is never pushed
-  aside (design change 0094); air and underground units never block, and no unit blocks an underground expansion
-  (design change 0290). A plate goes exactly onto a patch
+  aside; air and underground units never block, and no unit blocks an underground expansion.
+  A plate goes exactly onto a patch
   (`placement::Onto`), the one rule of the check that map validation applies to pre-placed objects too
   (`SpawnProblem::NotOnPatch`, slice M2-J2).
 - **The Tunnel Area rules** (slice M4-B, `placement/tunnel_area.rs`): a kind with a tier table, the Tunnel, has its
@@ -47,7 +47,7 @@ Layout validation can't disagree. **Never test a placement rule anywhere else: a
   a Recruitment Hall takes its footprint's rules alone, in every mode, right up to the map's edge and into its
   corners. Slice M5-J1's rule, its whole area on the map (design change 0341 point 1,
   `WholeProblem::RecruitmentAreaOffMap`), is gone. The tiles of its area off the map count among its 100 and are
-  never Recruitable (*Production > The Recruitment Halls*). Tunnel Areas keep their own edge rule (0242).
+  never Recruitable (*Production > The Recruitment Halls*). Tunnel Areas keep their own edge rule.
 - **The files** (`placement/`): `site.rs` (`Site`, `Mode`, `Method`, `Occupant`), `problems.rs` (the problems,
   `PlacementCheck`, their texts), `check.rs` (the check), `footprint.rs` (its tiles), `tunnel_area.rs`,
   `tunnel_overlap.rs`, `build_area.rs` and `onto.rs`. The geometry of Tunnel Areas, their regions and an expansion's
@@ -57,14 +57,14 @@ Layout validation can't disagree. **Never test a placement rule anywhere else: a
   check applies that method's rules. `Method::Direct` is the GDO's Direct Placement, with its build area.
   `Method::WarpIn { beacon }` (slice M3-E; `core/entities.md > Placement Validation > Warp In`) has the same tile
   rules, sight included (design change 0119: a tile out of sight is invalid whatever stands there), none but sight
-  on the tiles of the Beacon the building consumes, ground units of any player blocking the others (0118), and no
+  on the tiles of the Beacon the building consumes, ground units of any player blocking the others, and no
   build area. A Warp In's footprint is never chosen: `transform::warp_in_footprint(beacon, kind, orientation)`
   derives it (0121: centred on the Beacon; an odd-sized building's extra row and column at the bottom-right, turned
   and flipped about the Beacon's centre as the building's sides are), and `Sim::warp_in_check(beacon, kind,
-  orientation)` checks it. The gate and the Warp In ghost (slice M3-J1) call those two. `Method::WorkerBuilt`
+  orientation)` checks it. The gate and the Warp In ghost call those two. `Method::WorkerBuilt`
   (slice M3-F; `core/entities.md > Worker-Built Structures`: a Drone's Deploy, and an Agent's Build since slice M4-E)
   has the tile rules without a build area;
-  the caller leaves the worker out of the occupants (0118). Its order is judged in `Mode::Known { vision, player }`
+  the caller leaves the worker out of the occupants. Its order is judged in `Mode::Known { vision, player }`
   (0120: what the player knows: its own objects, the others it sees, its records of structures and resources in the fog;
   a tile never explored passes, but for the reservations), its arrival in `Mode::Arrival` (the truth, no sight rule).
   `Sim::deploy_check(drone, origin, queued)` and `Sim::build_check(worker, kind, origin, orientation, queued)` are the
@@ -73,11 +73,11 @@ Layout validation can't disagree. **Never test a placement rule anywhere else: a
   Tunnel's underground expansion: wholly inside `area`, the Tunnel's current area (`OutsideTunnelArea`), on Drillable
   tiles in place of Buildable ones (`TileProblem::NotDrillable`, design change 0239), with no flatness and no sight
   in any mode. Every structure blocks it, whichever its layer and whoever owns it, the Tunnel's own footprint
-  included (0240), and so do resources (0241); no unit does, and no reservation is checked against it, since no
-  lingering ghost can be in its way (0290). `Sim::expansion_check(tunnel, kind, origin, orientation)` is the ghost's,
+  included, and so do resources; no unit does, and no reservation is checked against it, since no
+  lingering ghost can be in its way. `Sim::expansion_check(tunnel, kind, origin, orientation)` is the ghost's,
   in `Mode::Known` (what the owner knows); the gate checks the same by the truth (`Sim::expansion_truth`, in
-  `Mode::Command` without its sight rule), so a surface building the owner doesn't know of refuses the Expand
-  (0240). The other way round, a direct placement and a Warp In over a hidden expansion are red at once, since
+  `Mode::Command` without its sight rule), so a surface building the owner doesn't know of refuses the Expand.
+  The other way round, a direct placement and a Warp In over a hidden expansion are red at once, since
   `Mode::Command` reads every object (0240's accepted leak; 0290 for the Warp In), while a worker-built ghost judges
   by what the player knows and fails on arrival.
 - **Reservations** (design change 0125, `core/entities.md > Lingering build ghosts`): each worker build ordered and not
@@ -91,7 +91,7 @@ Layout validation can't disagree. **Never test a placement rule anywhere else: a
   union of one rectangle per GDO building the player owns: its footprint grown by its BuildRadiusExtension on every
   side, clamped to the map (design change 0091: square). A building with an extension of 0, the plate, adds nothing.
   It is derived, never stored or hashed: worked out from the objects whenever it is asked for, so it follows every
-  placement and every loss at once (0092). It is the area only, apart from the tiles' validity (0093): an overlay
+  placement and every loss at once. It is the area only, apart from the tiles' validity: an overlay
   draws `BuildArea::runs`, a ghost the check's tiles. A Starting Layout's area is that of its Deployment Center
   (`BuildArea::of_layout`). The Deployment Center seeds the area and needs no tile in it (`seeds_build_area`).
 - **Not placement rules**: debug spawns bypass them (they keep the map's rules and apart from other footprints, see

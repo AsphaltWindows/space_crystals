@@ -134,8 +134,8 @@ fn phase(app: &App, n: u32) -> Option<AttackPhase> {
     sim.object(ObjectId(n)).unwrap().attack.as_ref().and_then(|a| a.phase)
 }
 
-/// Unit `n`'s conversion: `None` without one, `Some(true)` while its Convert waits for the unit's Cooldown to end
-/// (design change 0153), `Some(false)` under way.
+/// Unit `n`'s conversion: `None` without one, `Some(true)` while its Convert waits for the unit's Cooldown to end,
+/// `Some(false)` under way.
 fn waits(app: &App, n: u32) -> Option<bool> {
     let sim = app.world().resource::<SimRes>();
     let o = sim.object(ObjectId(n)).unwrap();
@@ -170,7 +170,7 @@ fn until(app: &mut App, wanted: fn(Option<AttackPhase>) -> bool) {
 /// that form [...] and that merged group becomes the ActiveGroup"), whose R, "Convert to Sabre Legionnaire", is common
 /// to the three; the sim has the two as Rifles from its next tick. They are drawn as the Sabres they are until their
 /// 4-frame conversion is over, and as Rifles from then. The button converts all three to Sabres, each drawn anew, and
-/// Shift with R queues nothing (design change 0151).
+/// Shift with R queues nothing.
 #[test]
 fn r_converts_the_active_group_and_the_other_forms_group_becomes_active() {
     let mut app = legion_game();
@@ -270,7 +270,7 @@ fn four_sabres_and_six_rifles_r_gives_ten_rifles_and_r_again_ten_sabres() {
 /// (`factions/colonists/units/weapon_conversion.md > Eligibility`: "The shot already under way still finishes"), and it
 /// waits for its Cooldown. R again before that goes to both: the Sabre converts, and the Rifle, its target its weapon
 /// again, doesn't convert at all ("it just takes the new target; if that is its current weapon again, it doesn't
-/// convert at all"); it fights on with its Attack (design change 0150). Both are Rifles, one group.
+/// convert at all"); it fights on with its Attack. Both are Rifles, one group.
 #[test]
 fn r_mid_attack_switches_the_group_at_once_and_r_again_drops_the_waiting_conversion() {
     let mut app = legion_game();

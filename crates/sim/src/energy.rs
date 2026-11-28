@@ -83,19 +83,19 @@ pub fn regenerate(energy: u32, gain: u32, max: u32) -> u32 {
     energy.saturating_add(gain).min(max)
 }
 
-/// (M5-N4b) Whether `o` has at least `points` of energy ([`enough`]): what a spell needs to start
+/// Whether `o` has at least `points` of energy ([`enough`]): what a spell needs to start
 /// (`defs::SpellDef::needs`; the gate's `Reject::NotEnoughEnergy`). An object without an energy pool has none.
 pub fn has(o: &Object, points: f32) -> bool {
     o.energy.is_some_and(|energy| enough(energy, points))
 }
 
-/// (M5-N4b) Whether `energy` (`Object::energy`'s units) is at least `points`: the one check of what a spell needs to
+/// Whether `energy` (`Object::energy`'s units) is at least `points`: the one check of what a spell needs to
 /// start ([`has`]; Shroud's start, `orders::shroud`).
 pub fn enough(energy: u32, points: f32) -> bool {
     energy >= units(points)
 }
 
-/// (M5-N4b) Spends `cost` of `energy` (`Object::energy`'s units), if it has that much, and says whether it did: a
+/// Spends `cost` of `energy` (`Object::energy`'s units), if it has that much, and says whether it did: a
 /// spell's spending, all of it or nothing (Shroud's drain, a tick's, `orders::shroud`). The one way energy goes down.
 pub fn spend(energy: &mut u32, cost: u32) -> bool {
     match energy.checked_sub(cost) {
@@ -119,7 +119,7 @@ fn inside(held: &BTreeMap<ObjectId, Held>) -> BTreeMap<ObjectId, u32> {
 }
 
 /// One tick of `o`'s regeneration, if it has energy: its type's rate, by the units inside it for a pool that
-/// regenerates by them (`inside`, asked only then), and (M5-N5) its buffs' (`crate::buffs::energy_bonus`: a Disciple's
+/// regenerates by them (`inside`, asked only then), and its buffs' (`crate::buffs::energy_bonus`: a Disciple's
 /// Energy regeneration, "+1 per second for 20 seconds", `factions/cults/structures/shrine.md > Placeholder stats`).
 fn regenerate_object(o: &mut Object, inside: impl FnOnce(ObjectId) -> u32) {
     let (Some(energy), Some(EnergyDef { max, regen, .. })) = (o.energy, o.def().energy) else {

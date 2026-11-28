@@ -1,11 +1,11 @@
-//! (M6-GD) The leash ring (plan §GD: "the client: [...] the leash ring"; `factions/gdo/units/drone_operator.md >
+//! The leash ring (plan §GD: "the client: [...] the leash ring"; `factions/gdo/units/drone_operator.md >
 //! Placeholder stats`: "**leash range 8 grid units**, measured **edge to edge** like ranges"): while the local player
 //! has a launched drone selected, or the operator it is on the leash of, a ring on the ground round the operator where
 //! the leash ends, each operator's once ([`leashes`]). It is the line the drone's centre crosses as its Silhouette comes
 //! its leash from the operator's, edge to edge (`sc_sim::tether::past_leash`): both Silhouettes are square, so they
 //! never turn, and the line is the square of their two half extents rounded by the leash ([`ring`]). Past it the drone
 //! falls and explodes ("falls and explodes"). Each point is drawn at the terrain's height, as a cast's circle is
-//! ([`super::cast`]), at the back of the indicators. Placeholder look (Q0001): a thin pale blue line.
+//! ([`super::cast`]), at the back of the indicators. Placeholder look: a thin pale blue line.
 
 use std::f32::consts::FRAC_PI_2;
 

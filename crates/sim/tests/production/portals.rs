@@ -1,4 +1,4 @@
-//! The Colonists' portals (slice M3-D; slice M3-D2, design change 0145): `factions/colonists/structures/README.md >
+//! The Colonists' portals: `factions/colonists/structures/README.md >
 //! Portals > Portal Exits (energy doorway)`, `factions/colonists/structures/robo_portal.md`,
 //! `factions/colonists/structures/bio_portal.md > Exit Behavior`. A finished unit materializes at the portal's centre
 //! and walks straight out along its heading: towards the rally point if that direction is open, else the nearest open
@@ -450,7 +450,7 @@ fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
 }
 
 /// Plan acceptance, after design changes 0084 and 0085: a portal destroyed with Drones queued refunds them in full,
-/// and the Beacon Capacity its Drone in production held, the only one that took any (design change 0143), is free
+/// and the Beacon Capacity its Drone in production held, the only one that took any, is free
 /// again (the 5 the portal provided goes with it). A debug removal stands for the destruction, as for the Barracks.
 #[test]
 fn a_destroyed_portal_refunds_its_queue_and_frees_its_capacity() {

@@ -1,4 +1,4 @@
-//! The Place buttons with their progress bars (design changes 0388 and 0392): the Deployment Center's DefaultState E:
+//! The Place buttons with their progress bars: the Deployment Center's DefaultState E:
 //! Place (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter] > DefaultState
 //! commands`) and the Extraction Facility's Q: Place Plate (`factions/gdo/economy.md > ExtractionFacility >
 //! ObjectInterfaceState[ExtractionFacility]`), greyed with a bar that fills as the sim constructs the building, lit

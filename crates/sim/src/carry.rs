@@ -113,7 +113,7 @@ pub fn def_of(o: &Object) -> Option<&'static CarrierDef> {
 
 /// Whether carrier `o` takes units in and lets them out now (module docs), by its archetype: a Ground carrier in its
 /// loading state (`combat::object_domain`: the Transport above ground, by its type's Domain, `UnitDef::domain`), a
-/// Landing carrier down on a spot (`landing::down`), (M6-R3b) a Docked carrier docked on `dock`, the structure it is
+/// Landing carrier down on a spot (`landing::down`), a Docked carrier docked on `dock`, the structure it is
 /// landed on, if any (`landing::at`, [`docked`]). `false` for anything else.
 pub fn loads(o: &Object, dock: Option<&Object>) -> bool {
     match def_of(o).map(|def| def.archetype) {
@@ -126,7 +126,7 @@ pub fn loads(o: &Object, dock: Option<&Object>) -> bool {
     }
 }
 
-/// (M6-R3b) Whether Docked carrier `o` is docked (module docs): down (`landing::down`) on a spot of `dock`, the
+/// Whether Docked carrier `o` is docked (module docs): down (`landing::down`) on a spot of `dock`, the
 /// structure it is landed on (`landing::at`), which is its owner's and of a kind its archetype lists. `false` for any
 /// other carrier, and for anything else.
 pub fn docked(o: &Object, dock: Option<&Object>) -> bool {
@@ -142,13 +142,13 @@ pub fn docked(o: &Object, dock: Option<&Object>) -> bool {
     })
 }
 
-/// (M6-R3b) Whether a carrier whose hold is `def` is a Docked carrier.
+/// Whether a carrier whose hold is `def` is a Docked carrier.
 pub fn docks(def: &CarrierDef) -> bool {
     matches!(def.archetype, CarrierArchetype::Docked { .. })
 }
 
 /// Whether an Enter onto carrier `o` is good now (module docs): a Ground carrier's while it loads ([`loads`]), a
-/// Landing carrier's always, since the Enter lands it. (M6-R3b) A Docked carrier's always too: whether it is docked,
+/// Landing carrier's always, since the Enter lands it. A Docked carrier's always too: whether it is docked,
 /// which needs its structure, is the sim's to judge (`Sim::check_enter`, `Sim::board`). `false` for anything else.
 pub fn enterable(o: &Object) -> bool {
     match def_of(o).map(|def| def.archetype) {
@@ -265,7 +265,7 @@ pub fn ring_spots(carrier: &Object, radius: f32, ring: u32) -> Vec<Vec2> {
         .collect()
 }
 
-/// (M6-R3b) The spots of row `row` (0 the nearest) along the side of `dock` that Docked carrier `carrier`, docked on
+/// The spots of row `row` (0 the nearest) along the side of `dock` that Docked carrier `carrier`, docked on
 /// it, lets its passengers out along (module docs; [`DockSide`]), for passengers that each fit in a circle of radius
 /// `radius` round their centre: a line parallel to that side of its footprint, `Holding::unload_gap_su` clear of it
 /// and of the row inside it, with spots along the side's length, centred on its middle, at least two radii and that

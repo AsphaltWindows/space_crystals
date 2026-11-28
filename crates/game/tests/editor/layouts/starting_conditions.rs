@@ -1,4 +1,4 @@
-//! Layouts and their faction's Starting Conditions: on a Skirmish Default map (design changes 0009 and 0012)
+//! Layouts and their faction's Starting Conditions: on a Skirmish Default map
 //! the palette offers only them and the map says what its layouts lack until it plays; and an outdated layout
 //! is flagged until fixed (`core/map_editor.md > Outdated layouts`).
 
@@ -102,7 +102,7 @@ fn a_new_skirmish_map_lists_what_its_layouts_lack_until_it_plays() {
         "{panel:?}"
     );
 
-    // The Extraction Facility goes where the Deployment Center's build area reaches (0097).
+    // The Extraction Facility goes where the Deployment Center's build area reaches.
     assert_eq!(tools(&app).layout_kind, EF);
     click(&mut app, spot(7, 6, 3, 3));
     click(&mut app, at(3, 3));

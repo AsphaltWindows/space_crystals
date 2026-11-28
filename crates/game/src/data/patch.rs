@@ -1,4 +1,4 @@
-//! (M5-X2) A data file is a JSON merge patch (RFC 7386) over its built-in counterpart ([`merge`]), checked against
+//! A data file is a JSON merge patch (RFC 7386) over its built-in counterpart ([`merge`]), checked against
 //! it before it is read ([`check`]): a full exported file is a valid patch that changes nothing, and a file that
 //! names one number changes that number alone.
 //!

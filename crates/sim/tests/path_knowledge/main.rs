@@ -7,9 +7,9 @@
 //! its south end, rows 18 and 19: the gap is the short way east, the south end the long one.
 //!
 //! One test binary:
-//! - `plans`: what a plan goes by: a hidden wall seen on the way (0040), the owner's own structures, and a crystal
-//!   field never seen (0042);
-//! - `remembered`: what the player knows of, gone out of its sight, routed around until seen gone (0040, 0042);
+//! - `plans`: what a plan goes by: a hidden wall seen on the way, the owner's own structures, and a crystal
+//!   field never seen;
+//! - `remembered`: what the player knows of, gone out of its sight, routed around until seen gone;
 //! - `collision`: units collide with what is really there, known or not;
 //! - `grids`: the players' grids, built with their first walking unit, and a save with stale knowledge.
 

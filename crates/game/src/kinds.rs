@@ -24,7 +24,7 @@ pub use syndicate::tunnel::tier_label;
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct ClientKind {
     /// Its label (placeholders until the art, Q0001): on its portrait, on the map (`object_render`'s tags) and on the
-    /// button that makes it. Each its own (slice M3-J3): none is another type's, nor a planned unit's or building's
+    /// button that makes it. Each its own: none is another type's, nor a planned unit's or building's
     /// button label (`Planned::label`: the Scout's had been the patch's "SC").
     pub label: &'static str,
     /// The look of its placeholder, on the map and on its portrait.

@@ -67,7 +67,7 @@ impl Sim {
             Checked::Holding { buildings, command } => self.apply_holding(&buildings, command),
             Checked::Cast { caster, ability, at } => self.cast(caster, ability, at),
             Checked::SetAugmentation { id, augmentation } => {
-                // (M5-N1a) Its HP follows its MaxHP (`augmentation::set`).
+                // Its HP follows its MaxHP (`augmentation::set`).
                 let research = Research::new(&self.players);
                 if let Some(o) = self.objects.get_mut(&id) {
                     augmentation::set(o, augmentation, research);
@@ -75,7 +75,7 @@ impl Sim {
             }
             // The towers' Scheduled Supply Delivery Station (`sim/supply_run.rs`).
             Checked::Schedule { towers, station } => self.schedule(&towers, station),
-            // (M5-X1b) The next tick starts on the command's rules (`sim/rules.rs`).
+            // The next tick starts on the command's rules (`sim/rules.rs`).
             Checked::SetRules => {
                 if let Command::Debug(DebugCommand::SetRules(rules)) = &cmd.command {
                     self.set_rules(rules);
@@ -87,16 +87,16 @@ impl Sim {
     /// `systems/controls/commands.md > Unit Command`: one order for each of `units` (checked: unique existing
     /// units), sharing a new order group. A location order (Move to a point, AttackMove, Patrol) gives each unit of a
     /// group its own destination by the magic box (`> Group Destinations (Magic Box)`, `docs/movement.md > 6.4`),
-    /// resolved here, at the click, and kept in the unit's order (design change 0030); a Shift-queued one builds the
-    /// box where the units' earlier orders leave them (design change 0029). Orders only fill queues here; phase 5a
+    /// resolved here, at the click, and kept in the unit's order; a Shift-queued one builds the
+    /// box where the units' earlier orders leave them. Orders only fill queues here; phase 5a
     /// starts them. An order given without Shift replaces the unit's, a Build among them refunded, and a Build is paid
-    /// for as it is given (`sim/builds.rs`). (M5-E) A group's Build is one order, paid once (`sim/builds/shared.rs`).
-    /// (M6-GH1) A Rebase reassigns each aircraft that takes it as it is given (`Sim::rebase`, plan decision T88).
+    /// for as it is given (`sim/builds.rs`). A group's Build is one order, paid once (`sim/builds/shared.rs`).
+    /// A Rebase reassigns each aircraft that takes it as it is given (`Sim::rebase`, plan decision T88).
     pub(super) fn give_order(&mut self, units: &[ObjectId], kind: OrderKind, queue: bool) {
         let group = OrderGroup(self.next_group);
         self.next_group = self.next_group.wrapping_add(1);
         let slots = match kind {
-            // (M5-V2) A Reverse is a location-targeted movement order too (`OrderKind::Reverse`).
+            // A Reverse is a location-targeted movement order too (`OrderKind::Reverse`).
             OrderKind::Move(Target::Point(click))
             | OrderKind::AttackMove(click)
             | OrderKind::Patrol(click)
@@ -115,15 +115,15 @@ impl Sim {
             OrderKind::Enter(_) | OrderKind::Build { .. } => vec![None; units.len()],
             // Each unit fires at the point clicked (plan decision T47: no magic box).
             OrderKind::AttackGround(_) => vec![None; units.len()],
-            // (M5-E) Each walks to its own spot beside the site (`crate::spot_work`); (M5-N8) a Repair's beside its
+            // Each walks to its own spot beside the site (`crate::spot_work`); a Repair's beside its
             // building, or after its vehicle.
             OrderKind::Assist(_) | OrderKind::Repair(_) => vec![None; units.len()],
-            // (M5-N4b) Each channels where it stands; (M5-K) each locks from where it stands; (M6-GD) each launches
+            // Each channels where it stands; each locks from where it stands; each launches
             // over itself.
             OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => vec![None; units.len()],
-            // (M6-GH1) Each flies to its Airfield (`orders::air_base`).
+            // Each flies to its Airfield (`orders::air_base`).
             OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => vec![None; units.len()],
-            // (M6-GA) Each deploys where it stands (`crate::vehicle_deploy`); (M6-ST1) each unloads round itself
+            // Each deploys where it stands (`crate::vehicle_deploy`); each unloads round itself
             // (`crate::carry`).
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => vec![None; units.len()],
             // Each carrier lands at the free spot nearest the point, or beside the unit (`crate::carry`).
@@ -140,7 +140,7 @@ impl Sim {
             return self.give_shared_build(units, kind, queue, group);
         }
         for (id, slot) in units.iter().zip(slots) {
-            // (M6-GH1) A Rebase assigns the aircraft as it is given (`Sim::rebase`): one the Airfield has no room for
+            // A Rebase assigns the aircraft as it is given (`Sim::rebase`): one the Airfield has no room for
             // any more gets no order.
             if let OrderKind::Rebase(airfield) = kind
                 && !self.rebase(*id, airfield)

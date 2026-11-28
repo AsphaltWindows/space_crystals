@@ -1,4 +1,4 @@
-//! The Grenadier — `factions/syndicate/units/grenadier.md` (design changes 0187 and 0260; slice M4-U).
+//! The Grenadier — `factions/syndicate/units/grenadier.md`.
 
 use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef,
@@ -14,7 +14,7 @@ use crate::units::SU_PER_GU;
 /// whatever is there when it lands (`crate::combat::projectiles`, `crate::combat::area`, slice M4-O); and, like every
 /// attack that can miss, it can Attack Ground (`systems/combat.md > AttackType`: "CanTargetGround - derived (... true
 /// for TailDisjointed/DoublyDisjointed)"). Its numbers are the design's "Placeholder stats (designer, 2026-11-25,
-/// Q0071; tune later)" (design change 0260).
+/// Q0071; tune later)".
 pub(crate) const GRENADIER: ObjectDef = ObjectDef {
     kind: ObjectKind::Grenadier,
     name: "Grenadier",

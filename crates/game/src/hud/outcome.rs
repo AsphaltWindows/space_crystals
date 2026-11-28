@@ -4,10 +4,10 @@
 //! ([`super::results`]):
 //! - **The banner** ([`Banner`]): once the game is over, "every player sees Victory or Defeat": Victory for the
 //!   players of the side left standing (`Outcome::winners`), Defeat for everyone else; and when no side is left
-//!   standing, a draw, Draw for every player (design change 0163), the players defeated before it too. A player
-//!   defeated while an ally of theirs plays on sees that they are defeated and spectating (design change 0102); one
+//!   standing, a draw, Draw for every player, the players defeated before it too. A player
+//!   defeated while an ally of theirs plays on sees that they are defeated and spectating; one
 //!   whose side is gone while the game goes on has left for the results screen, and sees no banner until the end,
-//!   which then shows over that screen (design change 0164). The banner is the local player's, so the debug player
+//!   which then shows over that screen. The banner is the local player's, so the debug player
 //!   switch (F2) shows each player's.
 //! - **No command input**: a defeated player "can't command anything", and after the end nobody can. The command
 //!   UI's input doesn't run ([`may_command`]); the sim's gate refuses their commands anyway.
@@ -46,10 +46,10 @@ pub enum Banner {
     Victory,
     /// The game is over, and the player's side didn't win.
     Defeat,
-    /// The game is over and nobody won: the last sides were defeated in the same tick (design change 0163). Every
+    /// The game is over and nobody won: the last sides were defeated in the same tick. Every
     /// player sees it.
     Draw,
-    /// The player is defeated and the game goes on, with an ally of theirs still playing (design change 0102): they
+    /// The player is defeated and the game goes on, with an ally of theirs still playing: they
     /// watch with their team's vision, and command nothing. Without one they have left for the results screen
     /// (design change 0164, [`results::has_left`]).
     Spectating,

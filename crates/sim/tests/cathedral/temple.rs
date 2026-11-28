@@ -70,7 +70,7 @@ fn recruits_build_a_cathedral_only_while_their_player_owns_a_temple() {
     assert_eq!(bank(&t, P1), BANK - 250 - PRICE);
 }
 
-/// The plan's acceptance: "Losing the Temple never cancels a Disciple already queued (0335)". Two Disciples queued,
+/// The plan's acceptance: "Losing the Temple never cancels a Disciple already queued". Two Disciples queued,
 /// the Temple goes 10 ticks into the first: both come out in their time, and the Cathedral, finished, is not disabled
 /// by it either ("never cancels or disables anything already started or finished"): a third is taken, paid and
 /// trained. Only a new Cathedral is refused.

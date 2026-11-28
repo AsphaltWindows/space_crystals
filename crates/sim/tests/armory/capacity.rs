@@ -2,7 +2,7 @@
 //! buildings"): point 5, "**Capacity counts everyone inside**, reserved units included: the queue can never hold more
 //! orders than the building's capacity allows (e.g. the Armory: 10 Recruits inside in all, so at most 10 queued
 //! orders)"; point 3, "a Recruit carrying Space Crystals **keeps its load** inside and comes out with it; a Recruit
-//! consumed by training loses it". (M5-S2b) And design change 0378: a right-click on a full damaged Armory, its
+//! consumed by training loses it". And design change 0378: a right-click on a full damaged Armory, its
 //! reserved Recruits counted, is a Repair.
 
 use sc_sim::SpawnSettings;
@@ -68,7 +68,7 @@ fn an_armory_with_ten_inside_and_ten_queued_refuses_an_eleventh_recruit() {
     assert!(inside(&t, A1).contains(&eleventh));
 }
 
-/// (M5-S2b) Design change 0378, answering Q0140 (`factions/cults/structures/README.md > Entering pool buildings`:
+/// Design change 0378, answering Q0140 (`factions/cults/structures/README.md > Entering pool buildings`:
 /// "**Right-click on a full building** [...]: if it is also damaged, Recruits' right-click resolves to **Repair**
 /// instead of Enter"; 0378: "fullness, counting reserved units, is checked at click time", "This applies to every
 /// building that holds units"): player 2's Militant damages the Armory, ten Recruits inside, and ten Militants queued

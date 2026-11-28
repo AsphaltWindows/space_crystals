@@ -1,6 +1,6 @@
 //! The effects' mesh: one vertex-coloured, alpha-blended mesh in the overlays layer, rebuilt every frame while
-//! anything shows, with the death markers at the back, then (slice M5-N11) the casts and the blasts on the ground, the
-//! tracers, the projectiles in the air, the HP bars, (slice M5-N5) the buffs' marks and (slice M5-K) the Target Locks'
+//! anything shows, with the death markers at the back, then the casts and the blasts on the ground, the
+//! tracers, the projectiles in the air, the HP bars, the buffs' marks and the Target Locks'
 //! reticles (placeholders until the art direction, Q0001).
 
 use bevy::prelude::*;
@@ -29,21 +29,21 @@ use crate::tuning::ClientTuning;
 pub(super) const MUZZLE_LIFT: f32 = 8.0;
 /// A shield bar's fill (placeholder colour, until the art direction: Q0001).
 const SHIELD_FILL: Color = Color::srgb(0.35, 0.72, 1.0);
-/// (M5-N4a) An energy bar's fill: Placeholder (not in the design: Q0001's art direction), a violet, apart from the
+/// An energy bar's fill: Placeholder (not in the design: Q0001's art direction), a violet, apart from the
 /// HP bar's green, yellow and red and the shield bar's blue.
 const ENERGY_FILL: Color = Color::srgb(0.72, 0.45, 1.0);
-/// (M6-GH1) An ammo pip's fill, a round left: Placeholder (not in the design: Q0001's art direction), an amber, apart
+/// An ammo pip's fill, a round left: Placeholder (not in the design: Q0001's art direction), an amber, apart
 /// from the bars' colours; a spent round's pip is its dark frame alone.
 const AMMO_FILL: Color = Color::srgb(1.0, 0.68, 0.15);
-/// (M6-SB) A tank bar's fill, by its kind (`PatchKind::ALL`'s order): Placeholder (not in the design: Q0001's art
-/// direction), the sludge's olive brown (`crate::patches_view`) and (slice M6-SC) the smoke's grey; while the toggle
+/// A tank bar's fill, by its kind (`PatchKind::ALL`'s order): Placeholder (not in the design: Q0001's art
+/// direction), the sludge's olive brown (`crate::patches_view`) and the smoke's grey; while the toggle
 /// is on, lightened by [`TANK_ON_LIGHTEN`].
 const TANK_FILLS: [Srgba; 2] = [Srgba::rgb(0.55, 0.50, 0.16), Srgba::rgb(0.62, 0.64, 0.68)];
 const TANK_ON_LIGHTEN: f32 = 0.45;
 /// A carried Supply's pip's fill: Placeholder (not in the design: Q0001's art direction), a teal, apart from
 /// the bars' colours and the ammo's amber.
 const SUPPLY_FILL: Color = Color::srgb(0.25, 0.85, 0.75);
-/// (M6-ST1) A passenger pip's fill, a place taken aboard a carrier: Placeholder (not in the design: Q0001's art
+/// A passenger pip's fill, a place taken aboard a carrier: Placeholder (not in the design: Q0001's art
 /// direction), a pale ivory, apart from the bars' colours and the ammo's amber; a free place's pip is its dark frame
 /// alone.
 const PASSENGER_FILL: Color = Color::srgb(0.93, 0.91, 0.80);
@@ -53,7 +53,7 @@ const EFFECTS_Z: f32 = 1.0;
 /// A red laser's glow and core (placeholders: 0207 says only "red").
 const LASER_GLOW: Srgba = Srgba::rgb(1.0, 0.12, 0.10);
 const LASER_CORE: Srgba = Srgba::rgb(1.0, 0.62, 0.58);
-/// (M6-SL) A Laser Battery's constant beam: a thin line (widths in su, alphas) under the surges' tracers.
+/// A Laser Battery's constant beam: a thin line (widths in su, alphas) under the surges' tracers.
 const BEAM_GLOW_WIDTH: f32 = 3.0;
 const BEAM_CORE_WIDTH: f32 = 1.0;
 const BEAM_GLOW_ALPHA: f32 = 0.25;
@@ -80,7 +80,7 @@ pub(super) fn spawn_effects_mesh(
 
 /// Rebuilds the effects mesh: death markers at the back, then casts, blasts, tracers, projectiles (the homing missiles too),
 /// HP bars, the buffs' marks and the Target Locks' reticles (alpha blending draws a mesh's triangles in order), each
-/// only where the local player sees it. Hidden while nothing shows. (M5-X2) How long each lasts, the bars' sizes
+/// only where the local player sees it. Hidden while nothing shows. How long each lasts, the bars' sizes
 /// and the air units' lift are the [`ClientTuning`]'s.
 #[expect(clippy::too_many_arguments, reason = "a system's parameters")]
 pub(super) fn draw_effects(
@@ -152,7 +152,7 @@ pub(super) fn draw_effects(
     visibility.set_if_neq(Visibility::Inherited);
 }
 
-/// Where a shot leaves or reaches a unit standing at `ground`, in Bevy world space; (M5-H1) one in flight, `lift`
+/// Where a shot leaves or reaches a unit standing at `ground`, in Bevy world space; one in flight, `lift`
 /// levels above it (`Tracer::lift`).
 fn muzzle(map: &Map, ground: Vec2, lift: f32) -> Vec2 {
     view_to_world(drawn_at_height(ground, map.height_at(ground) + lift) - Vec2::new(0.0, MUZZLE_LIFT))
@@ -169,7 +169,7 @@ fn tracer_line(mesh: &mut ColorMesh, map: &Map, tracer: &Tracer, span: (f32, f32
     );
     let (from, to) = (muzzle_from.lerp(muzzle_to, span.0), muzzle_from.lerp(muzzle_to, span.1));
     let (glow, core) = match ShotStyle::of(tracer.weapon) {
-        // A grenade takes effect by its blast, never as a shot, (M5-K) and a missile where it lands: drawn as a
+        // A grenade takes effect by its blast, never as a shot, and a missile where it lands: drawn as a
         // tracer, were they one.
         ShotStyle::Tracer | ShotStyle::Grenade | ShotStyle::Missile => (
             lighten(player_color(tracer.owner).to_srgba(), 0.3),
@@ -221,12 +221,12 @@ fn death_marker(mesh: &mut ColorMesh, map: &Map, death: &DeathMarker, fade: f32,
 }
 
 /// A dark frame around the bar's fill, each bar `height` su high (`LookTuning::bar_height`): green above 60%, yellow
-/// above 30%, red below. The shield bar, if any, right above it, its fill in [`SHIELD_FILL`]; (M5-N4a) the energy
-/// bar, if any, right under it, its fill in [`ENERGY_FILL`]; (M6-GH1) an aircraft's ammo pips under them, one square
+/// above 30%, red below. The shield bar, if any, right above it, its fill in [`SHIELD_FILL`]; the energy
+/// bar, if any, right under it, its fill in [`ENERGY_FILL`]; an aircraft's ammo pips under them, one square
 /// a round, as high as a bar, centred under it, those of the rounds left filled in [`AMMO_FILL`] from the left;
-/// (M6-SB) a unit's tank bars under those, one a tank, in its kind's [`TANK_FILLS`], lighter while its toggle is on;
+/// a unit's tank bars under those, one a tank, in its kind's [`TANK_FILLS`], lighter while its toggle is on;
 /// a Supply Chopper's Supplies under those, one pip a Supply up to `SUPPLY_PIPS`, filled in [`SUPPLY_FILL`];
-/// (M6-ST1) a carrier's passenger pips over them all, one square a place, as the ammo pips are, those of the places
+/// a carrier's passenger pips over them all, one square a place, as the ammo pips are, those of the places
 /// taken filled in [`PASSENGER_FILL`] from the left.
 fn hp_bar_shape(mesh: &mut ColorMesh, bar: HpBar, height: f32, z: f32) {
     let center = view_to_world(bar.center);
@@ -275,7 +275,7 @@ fn hp_bar_shape(mesh: &mut ColorMesh, bar: HpBar, height: f32, z: f32) {
 }
 
 /// A row of pips centred on `center` (Bevy world space), `of.1` of them, each a square `height` su a side in a dark
-/// frame, 3 su apart, the first `of.0` filled in `fill` from the left: (M6-GH1) the ammo's, (M6-ST1) the passengers'.
+/// frame, 3 su apart, the first `of.0` filled in `fill` from the left: the ammo's, the passengers'.
 fn pips_shape(mesh: &mut ColorMesh, center: Vec2, of: (u32, u32), height: f32, fill: Color, z: f32) {
     let (filled, count) = of;
     let step = height + 3.0;

@@ -1,4 +1,4 @@
-//! A `Sim`'s serialized form: the objects as a list in id order, (M5-X1b) the rules as themselves while they aren't
+//! A `Sim`'s serialized form: the objects as a list in id order, the rules as themselves while they aren't
 //! the built-in ones, and a save checked before it becomes a `Sim` (unique ids below the next id, the vision's records,
 //! rules of this build's structure); the derived data (the grids, the Visible tiles) is rebuilt from the objects.
 
@@ -35,12 +35,12 @@ pub(super) fn serialize_held<S: Serializer>(held: &BTreeMap<ObjectId, Held>, ser
     serializer.collect_seq(held.values())
 }
 
-/// (M5-X1b) A game's rules (`Sim::rules`) as the rules themselves: a generation's number is the process's.
+/// A game's rules (`Sim::rules`) as the rules themselves: a generation's number is the process's.
 pub(super) fn serialize_rules<S: Serializer>(rules: &Generation, serializer: S) -> Result<S::Ok, S::Error> {
     rules.rules().serialize(serializer)
 }
 
-/// (M5-X1b) The rules the next tick starts on (`Sim::next_rules`), as [`serialize_rules`].
+/// The rules the next tick starts on (`Sim::next_rules`), as [`serialize_rules`].
 pub(super) fn serialize_next_rules<S: Serializer>(
     rules: &Option<Generation>,
     serializer: S,
@@ -48,7 +48,7 @@ pub(super) fn serialize_next_rules<S: Serializer>(
     rules.map(Generation::rules).serialize(serializer)
 }
 
-/// (M5-X1b) A save's rules as a generation, installed (`crate::ruleset`): the built-in rules' for none. An error for
+/// A save's rules as a generation, installed (`crate::ruleset`): the built-in rules' for none. An error for
 /// rules whose structure isn't this build's (a save of a build with other kinds or footprints,
 /// `Ruleset::structural_diff`) and when the process has no generation left for them.
 fn generation(rules: Option<&Ruleset>) -> Result<Generation, String> {
@@ -80,10 +80,10 @@ pub(super) struct SimState {
     /// Optional, so that states saved before projectiles existed still load, and those without one in flight.
     #[serde(default)]
     projectiles: Vec<Projectile>,
-    /// (M5-N4b) Optional, so that states saved before Shroud still load, and those without a cloud.
+    /// Optional, so that states saved before Shroud still load, and those without a cloud.
     #[serde(default)]
     clouds: Clouds,
-    /// (M6-SB) Optional, so that states saved before the Shadebringer still load, and those without a patch.
+    /// Optional, so that states saved before the Shadebringer still load, and those without a patch.
     #[serde(default)]
     patches: Patches,
     next_id: u32,
@@ -95,11 +95,11 @@ pub(super) struct SimState {
     events: Vec<SimEvent>,
     vision: Vec<vision::SavedVision>,
     path_knowledge: PathKnowledge,
-    /// (M5-X1b) The rules the game plays by, while they aren't the built-in ones (`Sim::rules`). Optional, so that the
+    /// The rules the game plays by, while they aren't the built-in ones (`Sim::rules`). Optional, so that the
     /// states saved before rules could change still load, and those of games on the built-in rules.
     #[serde(default)]
     rules: Option<Box<Ruleset>>,
-    /// (M5-X1b) The rules of the last tick's `DebugCommand::SetRules`, which the next one starts on; optional, as
+    /// The rules of the last tick's `DebugCommand::SetRules`, which the next one starts on; optional, as
     /// `rules`.
     #[serde(default)]
     next_rules: Option<Box<Ruleset>>,
@@ -131,7 +131,7 @@ impl TryFrom<SimState> for Sim {
             rules,
             next_rules,
         } = state;
-        // (M5-X1b) The rules first, the current ones from here on: what follows reads the defs (`sim/rules.rs`).
+        // The rules first, the current ones from here on: what follows reads the defs (`sim/rules.rs`).
         let rules = generation(rules.as_deref())?;
         let next_rules = next_rules.as_deref().map(|rules| generation(Some(rules))).transpose()?;
         ruleset::select(rules);
@@ -141,17 +141,17 @@ impl TryFrom<SimState> for Sim {
             if o.shields.is_none() {
                 o.shields = o.max_shields();
             }
-            // (M5-N4a) One saved before it had energy (`Object::energy`) has its type's start; (M6-CM) not an illusion,
+            // One saved before it had energy (`Object::energy`) has its type's start; not an illusion,
             // which has none (`crate::mirage`).
             if o.energy.is_none() && !crate::mirage::is_illusion(&o) {
                 o.energy = crate::energy::start(o.kind);
             }
-            // (M6-GH1) An aircraft saved before it had ammo (`Object::aircraft`, a debug spawn's) has its type's full
+            // An aircraft saved before it had ammo (`Object::aircraft`, a debug spawn's) has its type's full
             // ammo, unassigned.
             if o.aircraft.is_none() {
                 o.aircraft = crate::aircraft::fresh(o.kind);
             }
-            // (M6-SB) A Shadebringer saved before it had tanks (`Object::tanks`, a debug spawn's) has them full and off.
+            // A Shadebringer saved before it had tanks (`Object::tanks`, a debug spawn's) has them full and off.
             if o.tanks.is_none() {
                 o.tanks = crate::patches::fresh(o.kind);
             }
@@ -175,7 +175,7 @@ impl TryFrom<SimState> for Sim {
         // object's.
         let mut held = BTreeMap::new();
         for mut unit in held_list {
-            // (M5-N4a) The same for a held unit, and (M6-GH1) its ammo.
+            // The same for a held unit, and its ammo.
             if unit.object.energy.is_none() && !crate::mirage::is_illusion(&unit.object) {
                 unit.object.energy = crate::energy::start(unit.object.kind);
             }
@@ -215,11 +215,11 @@ impl TryFrom<SimState> for Sim {
                 ));
             }
         }
-        // (M5-N4b) A cloud names its units by their ids, which a buffer waiting for its release may outlive.
+        // A cloud names its units by their ids, which a buffer waiting for its release may outlive.
         if let Some(id) = clouds.ids().find(|id| id.0 >= next_id) {
             return Err(format!("cloud member id {} is not below next_id {next_id}", id.0));
         }
-        // (M6-SB) A patch names the unit that laid it, which it may outlive; between ticks it is on the ground.
+        // A patch names the unit that laid it, which it may outlive; between ticks it is on the ground.
         for patch in patches.iter() {
             if patch.by.0 >= next_id {
                 return Err(format!("patch layer id {} is not below next_id {next_id}", patch.by.0));

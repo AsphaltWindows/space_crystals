@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// (M2-E) Path knowledge, risk R1 of the M2 plan: four players on 256 × 256, each with 100 units on the move and
+/// Path knowledge, risk R1 of the M2 plan: four players on 256 × 256, each with 100 units on the move and
 /// observers around a block of ten Generators, which all go in one tick in sight of all four. That tick rebuilds
 /// the true grids (phase 5b) and, at its end, each player's known grids: five sets. The target is a worst tick of
 /// 5 ms in release; the assertions are on the counts only.
@@ -13,7 +13,7 @@ fn knowledge_rebuilds_256() {
     knowledge_rebuilds(false);
 }
 
-/// (M5-Z2) The same with a vehicle in the game, player 1's idle Seeker, a wheeled vehicle, which doesn't cross Rugged
+/// The same with a vehicle in the game, player 1's idle Seeker, a wheeled vehicle, which doesn't cross Rugged
 /// terrain: each set then holds its grid, `(Ground, 1)`, beside the infantry's, and the tick of the deaths rebuilds
 /// both in each of the five.
 #[test]
@@ -74,7 +74,7 @@ fn knowledge_rebuilds(vehicle: bool) {
     }
     // And one out of everyone else's way, which keeps player 1 in the game when the ten go (`core/game_rules.md >
     // Defeat Condition`): a defeated player's units become nobody's, and a player without units has no grids to
-    // rebuild (slice M2-J2).
+    // rebuild.
     map.spawns.push(Spawn::new(
         ObjectKind::Generator,
         Some(SlotId(1)),

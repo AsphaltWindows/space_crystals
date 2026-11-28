@@ -48,7 +48,7 @@ fn two_guards_head_on_in_a_corridor_both_fail() {
         .spawn_unit_at(1, GUARD, P2, east)
         .order_at(2, P1, &[ObjectId(1)], move_to(east), false)
         .order_at(2, P2, &[ObjectId(2)], move_to(west), false);
-    // They meet after (832 − 36) / (2 × 5) = 80 ticks. (M4-W3) Their contact steps (design change 0323) take them
+    // They meet after (832 − 36) / (2 × 5) = 80 ticks. Their contact steps take them
     // from wall to wall across the corridor's middle, which with their closing up is once more half a step nearer:
     // their clocks stand from 16 ticks after they met (202 in all).
     let done = run_until_done(&mut t, &ids(1..=2), 2 + 80 + GIVE_UP_TICKS + 8 + 16);
@@ -70,7 +70,7 @@ fn two_guards_head_on_in_a_corridor_both_fail() {
     assert!(done > 82, "they met first");
 }
 
-/// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding` (design change 0022): an idle unit of
+/// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: an idle unit of
 /// the mover's owner standing exactly in its way takes one short sidestep, without turning, and stays there (no
 /// way back); an enemy's idle unit never moves, and the mover walks around it.
 #[test]
@@ -96,7 +96,7 @@ fn an_idle_unit_in_the_way_steps_aside_if_it_is_the_movers_own() {
     assert!(done >= 177);
 }
 
-/// `systems/units.md > UnitCollision > Ground Collision`, "The contact step" (design change 0323): "the step is at
+/// `systems/units.md > UnitCollision > Ground Collision`, "The contact step": "the step is at
 /// **90°** to its heading (straight sideways), and its length is **the unit's own width** [...] so it clears the lane
 /// it was in". An Agent (36 su wide, 6 su a tick) walks east at an enemy's Agent, which stands and never yields:
 /// in contact it steps straight south, its Right, for six ticks, 36 su in all and not a step forward, then walks on

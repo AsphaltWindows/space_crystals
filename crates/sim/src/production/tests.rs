@@ -147,7 +147,7 @@ fn the_wait_is_hashed_and_saved_only_while_it_lasts() {
     assert_eq!(saved, waiting);
 }
 
-/// (M5-C) A Recruitment Hall's completion tick is hashed only while it isn't 0 (the goldens stand), and left out
+/// A Recruitment Hall's completion tick is hashed only while it isn't 0 (the goldens stand), and left out
 /// of files while it is, so that a state saved before it existed loads. Its Recruit's total is 192 frames of
 /// its area's 100 tiles: 192 ticks at 100 tiles a frame, 384 at 50 (`factions/cults/structures/recruitment_hall.md >
 /// BaseUnitControlCapacity - 20`: "production time = 24 seconds per Recruit").
@@ -218,12 +218,12 @@ fn a_rally_on_an_object_that_is_gone_is_cleared() {
     assert!(ground.rally.is_some());
 }
 
-/// (M5-S6) The types that have a RallyPoint, which an unfinished building of theirs takes too (design change 0396: "A
+/// The types that have a RallyPoint, which an unfinished building of theirs takes too (design change 0396: "A
 /// building that will produce or release units"): those that train, recruit or augment units and let them out, the
-/// Hideout and (M6-SV) the Vehicle Assembly and (M6-SD) the Aerospace Assembly into the Tunnel Network, (M5-N7) the
-/// Airstrip off its runway, (M5-N6) the Chop Shop, (M6-GF) the Factory, (M6-GH1) the Airfield over its pads,
+/// Hideout and the Vehicle Assembly and the Aerospace Assembly into the Tunnel Network, the
+/// Airstrip off its runway, the Chop Shop, the Factory, the Airfield over its pads,
 /// the Supply Tower (`factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`: "C: Set Rally
-/// Point"); not the Temple, which researches (slice M5-N3), nor the Garrison, which lets its units out but "has no
+/// Point"); not the Temple, which researches, nor the Garrison, which lets its units out but "has no
 /// rally point" (`factions/cults/structures/garrison.md > Placeholder stats > Panel`), nor any other structure or unit.
 #[test]
 fn the_types_that_produce_or_release_units_take_a_rally_point() {
@@ -257,7 +257,7 @@ fn the_types_that_produce_or_release_units_take_a_rally_point() {
     }
 }
 
-/// The Armory's training (slice M5-F2), as a pool building's entries have it: 20 Space Crystals and 32 frames for a
+/// The Armory's training, as a pool building's entries have it: 20 Space Crystals and 32 frames for a
 /// Militant (`factions/cults/structures/armory.md > Training`).
 const ARMORY: ProductionDef = ProductionDef {
     exits: ExitRule::Side(SideLetter::C),
@@ -273,7 +273,7 @@ const ARMORY: ProductionDef = ProductionDef {
     default_rally: None,
 };
 
-/// (M5-F2) A pool building's entries each come with the units they reserve, which the queue hands back with the entry
+/// A pool building's entries each come with the units they reserve, which the queue hands back with the entry
 /// as it leaves: at the front once finished (`Production::release`), at the end by X (`Production::cancel_last`:
 /// "returns its reserved Recruit to StoredRecruits", `factions/cults/structures/armory.md >
 /// ObjectInterfaceState[Armory]`), all of them when the building goes (`Production::take_queue`). A Release is free
@@ -320,7 +320,7 @@ fn a_pool_buildings_entries_hand_back_their_reserved_units() {
     assert!(p.queue.is_empty() && p.reserved.is_empty());
 }
 
-/// (M5-F2) The reservations are hashed only while there are some, and left out of files while there are none, so
+/// The reservations are hashed only while there are some, and left out of files while there are none, so
 /// that the states of games without a pool building at work hash and save as before they existed (the goldens).
 #[test]
 fn the_reservations_are_hashed_and_saved_only_while_there_are_some() {

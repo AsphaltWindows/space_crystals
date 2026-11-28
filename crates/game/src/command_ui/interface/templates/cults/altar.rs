@@ -11,7 +11,7 @@
 //! - AugmentMenu\[UnitType, State\] ([`state_menu`]): "Shows only the Augmentations the selected group is missing", each
 //!   in its slot ("From Unaugmented: **Q: Enhanced Constitution**, **W: Improved Metabolism**, **E: Both**"; "From
 //!   Enhanced Constitution only: **W: Improved Metabolism**"; "From Improved Metabolism only: **Q: Enhanced
-//!   Constitution**"), and "In every state: **A: Release**" (design change 0337); Z back to AugmentMenu\[UnitType\].
+//!   Constitution**"), and "In every state: **A: Release**"; Z back to AugmentMenu\[UnitType\].
 //!   "Each click queues one order (CommandIssuingTransition) and stays in this menu so further clicks queue more."
 //!
 //! Its right-click sets the rally point (`> Right-click resolution`: "Right-click Ground: issues SetRallyPoint command to

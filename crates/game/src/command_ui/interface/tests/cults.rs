@@ -1,7 +1,7 @@
-//! The Cults' panels as plain data (slice M5-C): the Recruitment Hall's, read from a game, which has no X (design change
-//! 0342); the Armory's (slice M5-F2, design change 0337): a kind of Recruit first, then its KindMenu, each command to
+//! The Cults' panels as plain data: the Recruitment Hall's, read from a game, which has no X (design change
+//! 0342); the Armory's: a kind of Recruit first, then its KindMenu, each command to
 //! the one Armory Tabbed to (design change 0348 point 5); the Gunworks', the Machine Shop's and the Scrap Hangar's,
-//! empty (slice M5-G2); and the Garrison's, its Eject All (slice M5-N2). The Armory's panel in a game, its counts and
+//! empty; and the Garrison's, its Eject All. The Armory's panel in a game, its counts and
 //! its presses, is `crates/game/tests/commands/armory.rs`'s.
 
 use sc_sim::testing::ScenarioBuilder;
@@ -114,7 +114,7 @@ fn the_armory_picks_a_kind_of_recruit_first() {
 /// Design change 0337: KindMenu[kind] has "the building's production options, using Recruits of that kind (e.g.
 /// Armory: **Q** Train Militant, **W** Train Gunner [...]), plus **A: Release**; **Z** back. Clicks stay in the menu so
 /// they can be repeated." Q trains a Militant of a Recruit of the kind and A releases one, both at once; W trains a
-/// Gunner (slice M5-G2), greyed while the gate refuses it for want of a Gunworks
+/// Gunner, greyed while the gate refuses it for want of a Gunworks
 /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "**W: Train Gunner** [...] and the player
 /// owns at least one Gunworks (TechPrerequisite)": `Reject::Requires`), saying so: "Requires a Gunworks". The menu
 /// stays open while no Recruit of its kind is left (its entries greyed by the gate then), and Z goes back to
@@ -234,7 +234,7 @@ fn each_command_goes_to_the_armory_tabbed_to() {
     assert!(is_common(&one, CancelProduction), "the ActiveGroup is all of it");
 }
 
-/// Slice M5-G2: the Gunworks and the Machine Shop "Until its research is designed ... [have] no panel commands"
+/// The Gunworks and the Machine Shop "Until its research is designed ... [have] no panel commands"
 /// (`factions/cults/structures/gunworks.md`, `factions/cults/structures/machine_shop.md`), and the Scrap Hangar "No
 /// panel commands (it only unlocks)" (`factions/cults/structures/scrap_hangar.md`): one of each, complete and selected,
 /// shows an empty panel, alone or together.
@@ -267,7 +267,7 @@ fn the_tech_buildings_have_no_commands() {
     assert!(shown.is_empty());
 }
 
-/// `factions/cults/structures/garrison.md > Placeholder stats > Panel` (slice M5-N2): "**A: Eject All** (everyone
+/// `factions/cults/structures/garrison.md > Placeholder stats > Panel`: "**A: Eject All** (everyone
 /// inside leaves); **X: Cancel construction** while being built". A Garrison shows A alone, which lets everyone out at
 /// once, greyed by the gate's refusal while it is empty (`Reject::NothingInside`); it is Groupable (its placeholder
 /// stats: "Groupable true"), so two Garrisons both take it, a common command, unlike a pool building's. Its site shows

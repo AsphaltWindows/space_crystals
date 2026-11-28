@@ -1,6 +1,6 @@
 //! The Artillery Rig's UI in the client (slice M6-GA; `factions/gdo/units/artillery_rig.md`, plan decisions T44 and
 //! T87, the vehicle deploy model): the Factory's R, greyed for want of its 5 Supplies, then paid in both resources and
-//! refunded (design change 0435); the mobile Rig's R, Deploy, greyed while it deploys with the progress on its bar and
+//! refunded; the mobile Rig's R, Deploy, greyed while it deploys with the progress on its bar and
 //! in the InfoPanel, and the Rig, deployed 48 frames on, in its new SelectionGroup, which is active, with R Undeploy;
 //! an Attack right-clicked while it deploys, held, and a Shift-Move dropped as it ends, with feedback; and the deployed
 //! Rig's refusal to move, with feedback, until it undeploys. The panels as plain data are

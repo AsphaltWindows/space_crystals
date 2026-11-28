@@ -63,11 +63,11 @@ impl Sim {
     /// `first_new` on were created this tick and wait for the next. The released units are in the game from this
     /// tick, and act from the next (the spawn-tick rule); the next unit in the queue starts in the next tick.
     ///
-    /// (M5-C) The Recruitment Halls queue their Recruits by themselves first (`Sim::start_recruits`,
+    /// The Recruitment Halls queue their Recruits by themselves first (`Sim::start_recruits`,
     /// `sim/recruitment.rs`), a Hall's Recruit advances by the tiles the Hall claims, whatever the power (plan decision
     /// T57), and a Hall that releases one queues the next at once (`Sim::recruit_next`).
     ///
-    /// (M5-N3) A staffed building's research advances by a `RATIO_ONE` for each unit staffing it (`Sim::staff`), and
+    /// A staffed building's research advances by a `RATIO_ONE` for each unit staffing it (`Sim::staff`), and
     /// a finished one completes at once, leaving the queue (`Sim::complete_research`, `producers/research.rs`).
     pub(in crate::sim) fn step_production(&mut self, first_new: ObjectId) {
         let claims = self.start_recruits(first_new);
@@ -150,7 +150,7 @@ impl Sim {
         let Some(cap) = cap else {
             return true;
         };
-        // A Release costs nothing (slice M5-F2).
+        // A Release costs nothing.
         let fits = cap.fits(entry.unit().map_or(0, |kind| cap.resource.cost_of(kind)));
         let Some(production) = self.objects.get_mut(&id).and_then(|o| o.production.as_mut()) else {
             return false;

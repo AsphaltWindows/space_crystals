@@ -1,5 +1,5 @@
 //! The rows of the filter's table (`every_kind_of_event_reaches_whom_the_table_says`), in the world of `super::world`;
-//! those of the buildings that hold units in `table/holding.rs`, and (M5-N4b) Shroud's in `table/shroud.rs`.
+//! those of the buildings that hold units in `table/holding.rs`, and Shroud's in `table/shroud.rs`.
 
 use sc_sim::{ArmyResource, BuildingOrientation, PlacementCheck, Refusal};
 
@@ -141,7 +141,7 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
-        // (M5-V4) A crush is a death, and the crushed unit's removal reaches whom its death did.
+        // A crush is a death, and the crushed unit's removal reaches whom its death did.
         (
             SimEvent::Crushed {
                 id: CRUSHED,
@@ -309,7 +309,7 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, N, N, N],
         ),
-        // Slice M5-O3: an Attack Ground's location inside the MinRange of a unit that can't back off.
+        // An Attack Ground's location inside the MinRange of a unit that can't back off.
         (
             SimEvent::LocationTooClose {
                 unit: UNIT,
@@ -430,7 +430,7 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
-        // (M6-GD) A drone launched: to whoever sees it, as its spawn; one that fell, to whoever saw it where it fell, as
+        // A drone launched: to whoever sees it, as its spawn; one that fell, to whoever saw it where it fell, as
         // its death; a drone bought, to its operator's owner alone. The unit stands for both the operator and the drone.
         (
             SimEvent::DroneLaunched {
@@ -448,7 +448,7 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             [W, W, N, W],
         ),
         (SimEvent::StockBought { unit: UNIT }, [W, N, N, N]),
-        // (M6-GA) An order a vehicle deploy dropped: to the unit's owner alone, whose feedback it is.
+        // An order a vehicle deploy dropped: to the unit's owner alone, whose feedback it is.
         (
             SimEvent::OrderDropped {
                 unit: UNIT,
@@ -456,7 +456,7 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, N, N, N],
         ),
-        // (M5-N5) A Shrine's cast, at a point player 1 sees (the gate's rule): where it was cast, as a blast, to whoever
+        // A Shrine's cast, at a point player 1 sees (the gate's rule): where it was cast, as a blast, to whoever
         // sees the point. The caster stands for a Shrine of player 1's: the point is what counts.
         (
             SimEvent::Cast {
@@ -467,7 +467,7 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
-        // (M5-N11) A Prayer-mobile's Suppress, ahead of it: its point is where it stood, which counts as the Shrine's.
+        // A Prayer-mobile's Suppress, ahead of it: its point is where it stood, which counts as the Shrine's.
         (
             SimEvent::Cast {
                 caster: TUNNEL,
@@ -477,7 +477,7 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
-        // A TailDisjointed shot that hit nothing (slice M5-O3), aimed at an object or at the ground: a shot as any
+        // A TailDisjointed shot that hit nothing, aimed at an object or at the ground: a shot as any
         // other.
         (
             SimEvent::Missed {

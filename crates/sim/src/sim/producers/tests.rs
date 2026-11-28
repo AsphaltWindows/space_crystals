@@ -1,4 +1,4 @@
-//! The release of a producer's finished unit where a test needs a type no game has (`defs::test_defs`): (M6-GF) a
+//! The release of a producer's finished unit where a test needs a type no game has (`defs::test_defs`): a
 //! vehicle of the Artillery Rig's 64 × 48 su out of the Factory's side B (plan decision T100: "GDO vehicles leave by
 //! the Barracks' `ExitRule::Side`, their spot fitting the oriented box, facing out. GF tests it with the 64x48 Rig's
 //! box"), the Rig's entry held until slice M6-GA.
@@ -83,7 +83,7 @@ fn released(t: &TestSim) -> Option<ObjectId> {
 /// with it, 64 su deep out of the side and 48 su along it, moved in from half inside (its centre on the side) as far
 /// as its 32 su half length and a sixty-fourth of a su take it to stand clear of the Peacekeeper, and touching the
 /// Peacekeeper's box, never overlapping it (`Sim::doorway_spot`). It then drives out of the doorway to the Factory's
-/// default rally point (design change 0446), the Peacekeeper making way for it, under the invariants.
+/// default rally point, the Peacekeeper making way for it, under the invariants.
 #[test]
 fn a_64_by_48_vehicle_comes_out_of_side_b_facing_out_its_box_turned_with_it() {
     let _trains_rigs = TestDef::structure(ObjectKind::Factory, |structure| {

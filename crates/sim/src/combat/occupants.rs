@@ -22,9 +22,9 @@
 //!   with the Garrison's SightRange").
 //! - **Weapons** ([`weapon`]): a stand-in's attack for the kinds that fire another kind's, as the stand-in type's def
 //!   has it ("a Recruit inside attacks with the Militant's AttackAttributes"; "**Augmentations don't change the
-//!   borrowed attack**"), else the unit's own weapon (`super::weapon`, (M5-N1a) with its Augmentations', which leave an
+//!   borrowed attack**"), else the unit's own weapon (`super::weapon`, with its Augmentations', which leave an
 //!   armed unit's as it is), with the Range bonus of its kind ("**Militants and Gunners** inside get **+1 grid unit of
-//!   Range**"). "**No spells from inside**": an attack is all they use. (M6-CM) "a **Disciple or illusion inside
+//!   Range**"). "**No spells from inside**": an attack is all they use. "a **Disciple or illusion inside
 //!   doesn't attack**" (design change 0450, replacing "Disciples fire as Militants"): with no stand-in and no weapon
 //!   of its own, it has none to fire, so it fires nothing and threatens nothing ([`Threats`]): a Garrison holding only
 //!   Disciples and illusions is no threat.
@@ -79,7 +79,7 @@ pub(super) fn firing(
 
 /// The attack unit `o` fires from a building whose occupants fire by `fire` (module docs): the stand-in type's, as its
 /// def has it, for a kind that fires another kind's ([`OccupantFire::weapon_kind`]), which no Augmentation changes,
-/// else its own weapon (`super::weapon`, the form's, (M5-N1a) with its Augmentations' at its owner's levels in
+/// else its own weapon (`super::weapon`, the form's, with its Augmentations' at its owner's levels in
 /// `research`), its Range raised by its kind's bonus ([`OccupantFire::range_bonus`]). `None` for a unit without one.
 pub(super) fn weapon(fire: &OccupantFire, o: &Object, research: Research) -> Option<AttackAttrs> {
     let mut attrs = if fire.fires_own(o.kind) {
@@ -98,7 +98,7 @@ fn domain_inside(fire: &OccupantFire, o: &Object) -> Option<TargetDomain> {
     weapon(fire, o, Research::NONE).map(|attrs| attrs.target_domain)
 }
 
-/// (M5-S2b) What the units inside threaten, building by building, as the target scans rank their targets
+/// What the units inside threaten, building by building, as the target scans rank their targets
 /// (`systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 1, design change 0377,
 /// answering Q0139: "**Buildings that fire through their occupants** (e.g. the Cults Garrison [...]) count as
 /// threatening while **any occupant's weapon** (as fired from inside, e.g. a Recruit's Militant stand-in) could attack
@@ -184,7 +184,7 @@ fn covering(a: TargetDomain, b: TargetDomain) -> TargetDomain {
 
 /// Phase 5e's fire of the units `firing` ([`firing`]) from the buildings they are in (module docs), after every
 /// object's own attack: each picks its target ([`structures::pick`]) and runs its sequence ([`phases::run`]) from its
-/// building, its hits and its projectiles going to `volley` with the others of the tick. (M5-N1a) Their weapons are as
+/// building, its hits and its projectiles going to `volley` with the others of the tick. Their weapons are as
 /// their Augmentations make them at their owners' levels in `research` ([`weapon`]).
 #[expect(clippy::too_many_arguments, reason = "phase 5e's state, as `super::step` holds it")]
 pub(super) fn step(
@@ -212,10 +212,10 @@ pub(super) fn step(
         let Some(attrs) = weapon(fire, &held.object, research) else {
             continue;
         };
-        // (M5-N11) One suppressed before it went in holds its fire in here too (`crate::suppress`).
+        // One suppressed before it went in holds its fire in here too (`crate::suppress`).
         let holds_fire = suppress::holds_fire(&held.object);
         // A unit whose type has no attack would fire its stand-in's with a sequence of its own while inside, which it
-        // loses as it leaves (`Sim::put_on_map`): none so far, the Disciple firing nothing (design change 0450).
+        // loses as it leaves (`Sim::put_on_map`): none so far, the Disciple firing nothing.
         let Object { attack, facing, .. } = &mut held.object;
         let state = attack.get_or_insert_with(AttackState::default);
         let sight = building.owner.and_then(|owner| vision.player(owner));

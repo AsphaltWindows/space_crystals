@@ -1,4 +1,4 @@
-//! (M6-SB) The patches on the ground (`crate::patches`, plan decision T93): the Shadebringer's trails. A trail's own
+//! The patches on the ground (`crate::patches`, plan decision T93): the Shadebringer's trails. A trail's own
 //! numbers, its width and its patches' life, its slow and its tank's, are its layer's def's (`defs::TankDef`).
 
 tunables! {

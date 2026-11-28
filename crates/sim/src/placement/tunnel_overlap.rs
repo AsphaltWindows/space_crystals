@@ -1,6 +1,6 @@
-//! The non-overlap rule of Tunnel Areas (slice M4-E), `factions/syndicate/tunnel_area_and_space.md > Tunnel Area
-//! Non-Overlap Rule`: "The non-overlap check uses the **current tier's area**", and "**Every player's Tunnels count**"
-//! (design change 0237). A Tunnel is placed at Tier 1, so its Tier 1 area must overlap no other Tunnel's area at that
+//! The non-overlap rule of Tunnel Areas, `factions/syndicate/tunnel_area_and_space.md > Tunnel Area
+//! Non-Overlap Rule`: "The non-overlap check uses the **current tier's area**", and "**Every player's Tunnels count**".
+//! A Tunnel is placed at Tier 1, so its Tier 1 area must overlap no other Tunnel's area at that
 //! Tunnel's tier:
 //!
 //! - **Which Tunnels**: every Tunnel among the occupants, whoever owns it, a site included (design change 0289 point
@@ -10,7 +10,7 @@
 //!   player knows: their remembered position and their tier as last seen", and "The real check on arrival uses the
 //!   truth, so a build can fail on arrival because an enemy Tunnel was upgraded unseen". A Tunnel of a map or of a
 //!   Starting Layout counts at the base tier, where it starts.
-//! - **Upgrades** (slice M4-G): a Tunnel that upgrades holds the target tier's area from the upgrade's start
+//! - **Upgrades**: a Tunnel that upgrades holds the target tier's area from the upgrade's start
 //!   (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "**The future area is reserved** ... counts
 //!   against other placements (Tunnel Area Non-Overlap Rule)"), in truth and for its owner, whose ghosts are red over
 //!   it; another player's ghost judges it at its tier (`Occupant::as_seen`), and the arrival by the truth.

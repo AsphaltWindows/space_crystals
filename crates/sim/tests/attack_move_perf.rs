@@ -178,7 +178,7 @@ fn perf_100_guards_attack_moving_past_100_unreachable_drones() {
 }
 
 /// The standing targets of design change 0243: a rejected building is judged again for each grid unit a Guard walks
-/// with it in its sight (slice M3-L5).
+/// with it in its sight.
 #[test]
 #[ignore = "prints timings; run in release with --ignored --nocapture"]
 fn perf_100_guards_attack_moving_past_30_unreachable_structures() {

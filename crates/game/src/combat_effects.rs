@@ -5,24 +5,24 @@
 //! selected objects, with a
 //! shield bar above the HP bar of an object that has Shields (`systems/combat.md > Shields > Display`, slice M3-B,
 //! design change 0148: "a shield bar sits directly above the HP bar"; its styling waits for the HUD pass) and (slice
-//! M5-N4a) an energy bar under it of an object that has an energy pool (a Disciple's, [`hp_bars`]), (slice M6-GH1) an
-//! aircraft's ammo pips under that (a Hornet's missiles left, [`HpBar::ammo`]), (slice M6-SB) a tank bar under them for
+//! M5-N4a) an energy bar under it of an object that has an energy pool (a Disciple's, [`hp_bars`]), an
+//! aircraft's ammo pips under that (a Hornet's missiles left, [`HpBar::ammo`]), a tank bar under them for
 //! each tank of a unit that has tanks (a Shadebringer's Sludge, [`HpBar::tanks`]), a Supply Chopper's carried Supplies
-//! as pips under those ([`HpBar::supplies`]), (slice M6-ST1) a carrier's passenger pips over its bars, to its owner (a
+//! as pips under those ([`HpBar::supplies`]), a carrier's passenger pips over its bars, to its owner (a
 //! Subterranean Transport's, [`HpBar::passengers`]), and a fading marker
-//! where an object died (`SimEvent::Died`; (M5-V4) or was crushed, `SimEvent::Crushed`). Slice M4-O adds the
+//! where an object died (`SimEvent::Died`; or was crushed, `SimEvent::Crushed`). Slice M4-O adds the
 //! projectiles in flight
 //! ([`projectiles`], from `SimEvent::ProjectileLaunched`, plan decision T52), each in its thrower's style (the
-//! Grenadier's grenade, slice M4-U), and the blasts where they land ([`blasts`], `SimEvent::Blast`). (M5-N2) The shots
+//! Grenadier's grenade, slice M4-U), and the blasts where they land ([`blasts`], `SimEvent::Blast`). The shots
 //! of the units inside a Garrison leave from its footprint's edge nearest their targets, where the sim says they do
-//! (`SimEvent::Attacked::from`), each in the style of the weapon it fires there ([`occupant_form`]). (M5-N5) Beside
-//! the HP bar's place of each unit with a buff, a mark of each of its buffs ([`buffs`]). (M5-K) A missile flies flat
+//! (`SimEvent::Attacked::from`), each in the style of the weapon it fires there ([`occupant_form`]). Beside
+//! the HP bar's place of each unit with a buff, a mark of each of its buffs ([`buffs`]). A missile flies flat
 //! from its shooter's muzzle to its target's body, nose first ([`ShotStyle::Missile`]), a homing one along the path the
 //! sim steers it ([`projectiles::homing_missiles`]), and where a single-target projectile lands an impact puff shows
-//! ([`blasts`]), (M5-S8) where a missile bursts a ring of its radius in its shooter's colour; on the target of each
-//! Target Lock of the player's own units, a reticle ([`locks`]). (M5-N11) Where a Prayer-mobile casts, its Inspire's
+//! ([`blasts`]), where a missile bursts a ring of its radius in its shooter's colour; on the target of each
+//! Target Lock of the player's own units, a reticle ([`locks`]). Where a Prayer-mobile casts, its Inspire's
 //! circle or its Suppress's arc, fading ([`casts`]); the units they took in carry their buffs' marks ([`buffs`]).
-//! (M6-SL) A Laser Battery's constant thin beam to its target while it fires ([`beams`]), its surges the tracers.
+//! A Laser Battery's constant thin beam to its target while it fires ([`beams`]), its surges the tracers.
 //!
 //! Everything is one vertex-coloured, alpha-blended mesh in the overlays layer, rebuilt every frame while anything
 //! shows. Effects age by the sim's ticks plus the render alpha, so a QA screenshot of a tick (alpha 1) always shows
@@ -38,7 +38,7 @@
 //!   0293, answering Q0083 point 4): "every shot, tracer or projectile, whoever fires it and at whatever, is drawn
 //!   **only over your Visible tiles**". The attacker itself is the sim's to reveal (`sc_sim::vision::reveal`):
 //!   revealed, it shows like any object the player sees, and its shots still come out of the fog edge. 0293 replaced
-//!   the exception of design changes 0206 and 0244 (Q0056, Q0075), which drew a revealed attacker's shots at the
+//!   the exception of design changes 0206 and 0244, which drew a revealed attacker's shots at the
 //!   player's own objects whole, from the attacker to the target.
 //! - **A death marker** only on a Visible tile or for one of the player's own objects, and **an HP bar** only over an
 //!   object the player sees (`Sight::sees`): placeholder rules, the design is silent. Neither ever shows for an object
@@ -97,7 +97,7 @@ pub struct Tracer {
     pub target: Option<ObjectId>,
     pub from: Vec2,
     pub to: Vec2,
-    /// (M5-H1) How far above the ground its two ends are drawn, terrain levels: an air unit's flight, the attacker's
+    /// How far above the ground its two ends are drawn, terrain levels: an air unit's flight, the attacker's
     /// and the target's (`crate::object_render::flight_lift`), so that the shot leaves and reaches the bodies drawn.
     pub lift: (f32, f32),
     /// Whom it reaches, and how: along its path, over each viewer's Visible tiles (`crate::viewer_events`,
@@ -116,19 +116,19 @@ pub enum ShotStyle {
     RedLaser,
     /// A grenade (`factions/syndicate/units/grenadier.md`, slice M4-U): no laser, and no shot either: a projectile,
     /// drawn in flight as a lobbed grenade, its fuse lit ([`projectiles`]), that takes effect by its blast, never as
-    /// a `SimEvent::Attacked`). Placeholder look (Q0001).
+    /// a `SimEvent::Attacked`). Placeholder look.
     Grenade,
-    /// (M5-K) A missile (`factions/gdo/units/rocketman.md`): no tracer either, a projectile, drawn in flight nose first
+    /// A missile (`factions/gdo/units/rocketman.md`): no tracer either, a projectile, drawn in flight nose first
     /// with its exhaust lit, flying flat from its shooter's muzzle to its target's body ([`projectiles`]), and up to an
     /// aircraft's flight; a homing one along the path the sim steers it ([`projectiles::homing_missiles`]). It takes
-    /// effect where it lands, (M5-S8) its burst showing there: the grenade's blast at its radius, its ring in its
-    /// shooter's colour ([`blasts::ring_color`]), in the air if it was fired at an aircraft. Placeholder look (Q0001).
+    /// effect where it lands, its burst showing there: the grenade's blast at its radius, its ring in its
+    /// shooter's colour ([`blasts::ring_color`]), in the air if it was fired at an aircraft. Placeholder look.
     Missile,
 }
 
 impl ShotStyle {
     /// The style of a shot or a projectile fired in the form `weapon`, its kind's: the Guard's laser rifle and the
-    /// Laser Turret's laser (slice M4-S1) are red lasers (the Laser Battery's will be when it exists), the Grenadier's
+    /// Laser Turret's laser are red lasers (the Laser Battery's will be when it exists), the Grenadier's
     /// grenade a grenade; every other weapon, the Agent's pistol included, a tracer, as is a shot whose shooter the
     /// client no longer knows.
     pub fn of(weapon: Option<ObjectKind>) -> Self {
@@ -138,7 +138,7 @@ impl ShotStyle {
     }
 }
 
-/// An object that died in `tick`, where it stood (`SimEvent::Died`, (M5-V4) `SimEvent::Crushed`).
+/// An object that died in `tick`, where it stood (`SimEvent::Died`, `SimEvent::Crushed`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct DeathMarker {
     pub tick: Tick,
@@ -156,12 +156,12 @@ pub struct DeathMarker {
 pub struct CombatEffects {
     pub tracers: Vec<Tracer>,
     pub deaths: Vec<DeathMarker>,
-    /// The projectiles in flight, in launch order (slice M4-O).
+    /// The projectiles in flight, in launch order.
     pub flights: Vec<Flight>,
     pub blasts: Vec<Blast>,
-    /// (M5-N11) The casts round a caster or ahead of it ([`casts`]).
+    /// The casts round a caster or ahead of it ([`casts`]).
     pub casts: Vec<CastFlash>,
-    /// (M6-SL) The targets the surges' beams hold between surges ([`beams::HeldBeams`]).
+    /// The targets the surges' beams hold between surges ([`beams::HeldBeams`]).
     pub held: beams::HeldBeams,
     /// The `SimRes::generation` they belong to.
     generation: Option<u32>,
@@ -177,24 +177,24 @@ pub struct HpBar {
     pub fraction: f32,
     /// The share of its MaxShields its Shields fill (`Object::shields`), if it has Shields.
     pub shields: Option<f32>,
-    /// (M5-N4a) The share of its maximum its energy fills (`sc_sim::energy::of`), if it has an energy pool: a
-    /// Disciple's; (M6-CM) an illusion's parent's, live (`sc_sim::Sim::energy_shown`; design change 0452).
+    /// The share of its maximum its energy fills (`sc_sim::energy::of`), if it has an energy pool: a
+    /// Disciple's; an illusion's parent's, live (`sc_sim::Sim::energy_shown`; design change 0452).
     pub energy: Option<f32>,
-    /// (M6-GH1) An aircraft's ammo, the rounds it has left and the most it carries (`sc_sim::aircraft`): a Hornet's
+    /// An aircraft's ammo, the rounds it has left and the most it carries (`sc_sim::aircraft`): a Hornet's
     /// missiles, "Ammo: **5 missiles**" (`factions/gdo/units/hornet.md > AttackAttributes`), shown as pips under its
     /// bars, one a round (plan §GH1: "the Hornet's ammo pips"). Placeholder (not in the design: Q0001's art direction).
     pub ammo: Option<(u32, u32)>,
-    /// (M6-SB) A unit's tanks (`sc_sim::patches`), in `PatchKind::ALL`'s order, each its type has with the share of
+    /// A unit's tanks (`sc_sim::patches`), in `PatchKind::ALL`'s order, each its type has with the share of
     /// its capacity left and whether its toggle is on (`factions/syndicate/units/shadebringer.md > Charges and
     /// recharging`: "**Each charge is a tank** that **drains while its toggle is on**"): a Shadebringer's Sludge, and
-    /// (slice M6-SC) its Cover. Shown as bars under the others, each in its kind's colour, brighter while on (plan
+    /// its Cover. Shown as bars under the others, each in its kind's colour, brighter while on (plan
     /// §SB: "the tank bars"). Placeholder (not in the design: Q0001's art direction).
     pub tanks: [Option<(f32, bool)>; 2],
     /// The Supplies a Supply Chopper carries, if any (`sc_sim::supply_run::carried`;
     /// `factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`), shown as pips under its bars, one a
     /// Supply, at most [`SUPPLY_PIPS`]. Placeholder (not in the design: Q0001's art direction).
     pub supplies: Option<u32>,
-    /// (M6-ST1) A carrier's places taken and its capacity (`sc_sim::carry`, `Sim::room`): the Subterranean Transport's
+    /// A carrier's places taken and its capacity (`sc_sim::carry`, `Sim::room`): the Subterranean Transport's
     /// passengers of its 4 ("**Capacity 4** infantry",
     /// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`), shown to its owner as pips over its
     /// bars, one a place (plan §ST1: "the passenger pips"; `systems/mechanics/carrying.md > Passengers`: "**one pip
@@ -226,7 +226,7 @@ impl Plugin for CombatEffectsPlugin {
 }
 
 /// How long ago `tick` was, in ticks, as drawn now: the sim's tick shows at alpha 1, so an effect of the latest tick
-/// is 0 ticks old then. (M5-MM2) The minimap's pings age by it too (`crate::hud::minimap::alerts`).
+/// is 0 ticks old then. The minimap's pings age by it too (`crate::hud::minimap::alerts`).
 pub(crate) fn age(sim: &Sim, alpha: f32, tick: Tick) -> f32 {
     (sim.tick().saturating_sub(tick) as f32 + alpha - 1.0).max(0.0)
 }
@@ -238,20 +238,20 @@ fn shows(sim: &Sim, tick: Tick, ticks: u32) -> bool {
 
 /// The HP bars to draw: one over each object that is damaged (its HP or its Shields short of their maximum) or
 /// `selected`, at its interpolated position, among those `sight` sees. Out of its MaxHP and MaxShields now: a
-/// transforming object's interpolated ones (`Object::max_hp`, `Object::max_shields`), (slice M5-N1a) an augmented
-/// unit's with its Augmentations (`Object::max_hp_with`). (M5-N4a) An object with an energy pool has its energy bar
+/// transforming object's interpolated ones (`Object::max_hp`, `Object::max_shields`), an augmented
+/// unit's with its Augmentations (`Object::max_hp_with`). An object with an energy pool has its energy bar
 /// with its HP bar: Placeholder (not in the design, which says nothing of energy's display: the plan's "an energy bar
-/// under the HP bar"), so shown when the HP bar is, energy short of its maximum not counting as damage. (M6-GH1) An
-/// aircraft's ammo pips alike: shown with its HP bar, ammo short of its maximum not counting as damage. (M6-CM) An
+/// under the HP bar"), so shown when the HP bar is, energy short of its maximum not counting as damage. An
+/// aircraft's ammo pips alike: shown with its HP bar, ammo short of its maximum not counting as damage. An
 /// illusion, which has no energy of its own, shows its parent's, live, to every player who sees it
 /// (`sc_sim::Sim::energy_shown`; design change 0452: "an illusion's energy bar and InfoPanel always show its
-/// **parent's current energy**, live"), as a Disciple's bar would. (M6-SB) A unit's tank bars alike, as the energy
+/// **parent's current energy**, live"), as a Disciple's bar would. A unit's tank bars alike, as the energy
 /// bar: shown with its HP bar, to every player who sees the unit, a tank short of full not counting as damage.
 /// A Supply Chopper's Supplies alike, while it carries some.
-/// (M6-ST1) A carrier's passenger pips alike, shown with its HP bar, but to its owner alone, and to everyone while the
+/// A carrier's passenger pips alike, shown with its HP bar, but to its owner alone, and to everyone while the
 /// fog doesn't apply (Placeholder, not in the design: who sees who is aboard).
 ///
-/// (M5-X2) Their sizes and the air units' lift are `tuning`'s (`LookTuning::bar_height` and the next).
+/// Their sizes and the air units' lift are `tuning`'s (`LookTuning::bar_height` and the next).
 pub fn hp_bars(
     sim: &Sim,
     sight: &Sight,
@@ -321,7 +321,7 @@ pub fn visible_spans(sight: &Sight, from: Vec2, to: Vec2) -> Vec<(f32, f32)> {
     spans
 }
 
-/// How `sight` shows the shot of `tracer` now: for `tuning`'s `FeedbackTuning::tracer_ticks` (design change 0177), as
+/// How `sight` shows the shot of `tracer` now: for `tuning`'s `FeedbackTuning::tracer_ticks`, as
 /// its sighting reaches the player (`crate::viewer_events`): the [`visible_spans`] of its path, all of it while the fog
 /// doesn't apply; none once it has faded. The same for every shot, a revealed attacker's at the player's own objects
 /// included (design change 0293, answering Q0083 point 4: "No exceptions ... every shot, tracer or projectile, whoever
@@ -378,14 +378,14 @@ fn hp_bar(map: &Map, o: &Object, alpha: f32, bars: (f32, (Option<f32>, Option<f3
     }
 }
 
-/// (M6-SB) `o`'s tank bars ([`HpBar::tanks`]): each tank its type has (`sc_sim::patches::tank_def`), the share of it
+/// `o`'s tank bars ([`HpBar::tanks`]): each tank its type has (`sc_sim::patches::tank_def`), the share of it
 /// left (`sc_sim::patches::Tank::fraction`) and its toggle; none for a unit without tanks.
-/// (M6-ST1) The passenger pips of `o` as `sight` shows them ([`HpBar::passengers`]): a carrier's places taken and its
+/// The passenger pips of `o` as `sight` shows them ([`HpBar::passengers`]): a carrier's places taken and its
 /// capacity, to its owner, or to anyone while the fog doesn't apply; none for an object that carries no one, or that
 /// carries Supplies.
 fn passenger_pips(sim: &Sim, sight: &Sight, o: &Object) -> Option<(u32, u32)> {
     let def = sc_sim::carry::def_of(o)?;
-    // (M6-GS2) A chopper with Supplies aboard carries no unit: its Supplies pips show instead.
+    // A chopper with Supplies aboard carries no unit: its Supplies pips show instead.
     let shown = sc_sim::supply_run::carried(o) == 0 && !sight.is_fogged() || o.owner == Some(sight.player());
     shown.then(|| (def.capacity.saturating_sub(sim.room(o.id)), def.capacity))
 }
@@ -401,7 +401,7 @@ fn tank_bars(o: &Object) -> [Option<(f32, bool)>; 2] {
     })
 }
 
-/// (M5-N2) The form whose weapon unit `held` fires from inside its building: in a building whose occupants fire, the
+/// The form whose weapon unit `held` fires from inside its building: in a building whose occupants fire, the
 /// one it fires there (`sc_sim::defs::OccupantFire::weapon_kind`: the Garrison's Recruits and Disciples fire the
 /// Militant's), else its own.
 pub fn occupant_form(sim: &Sim, held: &Held) -> ObjectKind {
@@ -414,9 +414,9 @@ pub fn occupant_form(sim: &Sim, held: &Held) -> ObjectKind {
     fire.map_or(held.object.kind, |fire| fire.weapon_kind(held.object.kind))
 }
 
-/// Takes the new shots, deaths, projectiles, blasts and (M5-N11) casts from the frame's events, each with its sighting
+/// Takes the new shots, deaths, projectiles, blasts and casts from the frame's events, each with its sighting
 /// (`ViewerEvents::sightings`), and drops the effects that have faded and the projectiles that have landed. A replaced
-/// sim starts from none. (M5-X2) The air units' lift and how long each effect lasts are `tuning`'s.
+/// sim starts from none. The air units' lift and how long each effect lasts are `tuning`'s.
 fn collect_effects(
     sim: Res<SimRes>,
     events: Res<ViewerEvents>,
@@ -434,7 +434,7 @@ fn collect_effects(
         effects.held = beams::HeldBeams::default();
         effects.generation = Some(sim.generation());
     }
-    // An attacker gone by now died in one of these ticks: its type and owner are its death's, (M5-V4) or its crush's.
+    // An attacker gone by now died in one of these ticks: its type and owner are its death's, or its crush's.
     let fallen = |id: ObjectId| {
         events.sightings().find_map(|(_, event, _)| match *event {
             SimEvent::Died {
@@ -446,9 +446,9 @@ fn collect_effects(
             _ => None,
         })
     };
-    // (M5-K) The kind of an object of the game, or one gone in these ticks.
+    // The kind of an object of the game, or one gone in these ticks.
     let kind_of = |id: ObjectId| sim.object(id).map(|o| o.kind).or_else(|| Some(fallen(id)?.0));
-    // The form a shooter fired in (`sc_sim::conversion::form`), whose weapon it was, and its owner; (M5-N2) a unit's
+    // The form a shooter fired in (`sc_sim::conversion::form`), whose weapon it was, and its owner; a unit's
     // inside a building, from which it fires ([`occupant_form`]).
     let shooter_of = |id: ObjectId| match (sim.object(id), sim.held_unit(id)) {
         (Some(o), _) => Some((sc_sim::conversion::form(o), o.owner)),
@@ -456,7 +456,7 @@ fn collect_effects(
         (None, None) => fallen(id),
     };
     for (tick, event, seen) in events.sightings() {
-        // A shot: a hit, or a TailDisjointed one's miss (slice M5-O3), drawn alike, to the spot.
+        // A shot: a hit, or a TailDisjointed one's miss, drawn alike, to the spot.
         let shot = match *event {
             SimEvent::Attacked {
                 attacker,
@@ -489,7 +489,7 @@ fn collect_effects(
             });
         }
         match *event {
-            // (M5-K) Not a homing projectile, whose flight follows its target: its launch says only where it set off
+            // Not a homing projectile, whose flight follows its target: its launch says only where it set off
             // for (`SimEvent::ProjectileLaunched::homing`).
             SimEvent::ProjectileLaunched {
                 shooter,
@@ -520,12 +520,12 @@ fn collect_effects(
                 // The flight that landed here, if the client keeps one (not a homing missile's): its shooter's.
                 let landed = (effects.flights.iter())
                     .find(|f| f.lands_at == tick && f.to == at && attacker.is_none_or(|a| f.shooter == a));
-                // (M5-S8) Its shooter, for its look: as its flight had it, else as the client knows it now.
+                // Its shooter, for its look: as its flight had it, else as the client knows it now.
                 let (weapon, owner) = match landed {
                     Some(f) => (f.weapon, f.owner),
                     None => (attacker.and_then(shooter_of)).map_or((None, None), |(form, owner)| (Some(form), owner)),
                 };
-                // (M5-K) Where a single-target projectile struck, and (M5-S8) where a missile burst: in the air, on an
+                // Where a single-target projectile struck, and where a missile burst: in the air, on an
                 // aircraft. A missile that flew straight lands where its flight was aimed, at its target's flight
                 // then; a homing one on its target, which stands, or fell, right there.
                 let struck = || {
@@ -558,7 +558,7 @@ fn collect_effects(
                     seen,
                 });
             }
-            // (M5-V4) A crush is a death, marked as any other (Placeholder (not in the design: no look of its own)).
+            // A crush is a death, marked as any other (Placeholder (not in the design: no look of its own)).
             SimEvent::Died { kind, owner, pos, .. } | SimEvent::Crushed { kind, owner, pos, .. } => {
                 effects.deaths.push(DeathMarker {
                     tick,

@@ -6,9 +6,9 @@
 //! design names no place for a command's name (placeholder until the HUD pass). An Agent's Build names its price too,
 //! "W: Build Tunnel (2 Supplies)" (slice M4-J1; design change 0233: "the price shown on the Build button is the next
 //! Tunnel's"; `crate::command_ui::PanelSlot::price`), the placeholder for its tooltip, as a Recruit's does in its
-//! resource, "W: Build Storage (100 Space Crystals)" (slice M5-J1), and so does a Tunnel's Upgrade, "Q: Upgrade Tunnel
-//! (2 Supplies)" (slice M4-G), and (slice M5-N10) a pool building's training, "W: Build Hand of Heaven (150 Space
-//! Crystals)" or (M5-N11) "E: Build Prayer-mobile (125 Space Crystals)" on the Chop Shop's.
+//! resource, "W: Build Storage (100 Space Crystals)", and so does a Tunnel's Upgrade, "Q: Upgrade Tunnel
+//! (2 Supplies)", and a pool building's training, "W: Build Hand of Heaven (150 Space
+//! Crystals)" or "E: Build Prayer-mobile (125 Space Crystals)" on the Chop Shop's.
 
 use bevy::prelude::*;
 use sc_sim::construction::site::BuildPrice;
@@ -100,7 +100,7 @@ mod tests {
     /// The panels of a selection of one object of type `ty`, in every state it may be in: DefaultState, for a
     /// constructor idle, constructing and holding ready each building it constructs; in each of its menus; awaiting
     /// the target of each of its commands that needs one. An Egress Node has Drones to select; an unfinished object
-    /// may be a site (slice M4-J1); (M6-SB) a unit's toggles may be on.
+    /// may be a site; a unit's toggles may be on.
     fn panels_of(ty: GroupType) -> Vec<Panel> {
         let selection = Selection::new([(ObjectId(1), ty)]);
         let base = Conditions::default().with_returning(vec![ObjectId(2)]);
@@ -119,7 +119,7 @@ mod tests {
             ];
             conditions.extend(states.map(|state| base.clone().with_constructor(state)));
         }
-        // (M5-N3) A Temple's keys at each level of their lines, and in progress (`Conditions::key`).
+        // A Temple's keys at each level of their lines, and in progress (`Conditions::key`).
         let research = ty.kind.def().structure.as_ref().and_then(|s| s.research.as_ref());
         for &tech in research.map_or(&[][..], |research| research.techs) {
             let researched = |previous| sc_sim::Reject::Researched(previous);
@@ -133,7 +133,7 @@ mod tests {
             conditions.push(reached.clone().refusing(PanelCommand::Research(tech), under_way));
             conditions.push(reached);
         }
-        // (M6-SB) A unit's toggles on, whose keys switch them off (`Conditions::key`).
+        // A unit's toggles on, whose keys switch them off (`Conditions::key`).
         for command in grid(ty.kind).into_iter().flatten() {
             if let PanelCommand::Toggle { lays, .. } = command {
                 conditions.push(base.clone().toggled_on(lays));
@@ -145,7 +145,7 @@ mod tests {
         states.push(InterfaceState::EjectMenu);
         states.push(InterfaceState::ExpandMenu);
         states.extend(sc_sim::RecruitKind::ALL.map(InterfaceState::KindMenu));
-        // An Altar's two stages of AugmentMenus, for each type it has a tile for (slice M5-N1b).
+        // An Altar's two stages of AugmentMenus, for each type it has a tile for.
         for command in grid(ty.kind).into_iter().flatten() {
             if let PanelCommand::AugmentMenu(unit) = command {
                 states.push(InterfaceState::AugmentMenu(unit));
@@ -172,7 +172,7 @@ mod tests {
         hint(&panel(&selection, state, &conditions), &hotkeys, slot).expect("a button")
     }
 
-    /// Slice M3-K2a: the hint names every button of every panel in full, after its hotkey: every command each type
+    /// The hint names every button of every panel in full, after its hotkey: every command each type
     /// may show, in every state, greyed out or not, and Back. A label that is its command's name in full ("Move",
     /// "Back", the Disciple's "Shroud" since slice M5-N4a, the Radar Station's "Scan" since slice M6-GR, the Disciple's
     /// "Mirage" since slice M6-CM, the Shadebringer's "Cover" placeholder since slice M6-SB, the Subterranean
@@ -239,10 +239,10 @@ mod tests {
         assert!(backs > 0);
     }
 
-    /// Slice M4-J1: the Agent's buttons by name (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`), its
-    /// W Build (design change 0398) with the price the sim would charge (design change 0233: "the price shown on the
+    /// The Agent's buttons by name (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`), its
+    /// W Build with the price the sim would charge (design change 0233: "the price shown on the
     /// Build button is the next Tunnel's", the hint standing in for its tooltip), greyed or not; its A, Attack; its D,
-    /// Repair (design change 0359, slice M5-N8), with no price; and a site's one button. (A price in Space Crystals, a
+    /// Repair, with no price; and a site's one button. (A price in Space Crystals, a
     /// Cults building's, is `tests/commands/recruit_ui.rs`'s.)
     #[test]
     fn the_hint_names_the_agents_buttons_and_their_prices() {
@@ -279,7 +279,7 @@ mod tests {
         );
     }
 
-    /// Slice M4-G: a Tunnel's Q names its Upgrade's price (`Sim::upgrade_price`), greyed or not, as an Agent's Build
+    /// A Tunnel's Q names its Upgrade's price (`Sim::upgrade_price`), greyed or not, as an Agent's Build
     /// does; none at its top tier, which has no upgrade.
     #[test]
     fn the_hint_names_the_tunnels_upgrade_and_its_price() {

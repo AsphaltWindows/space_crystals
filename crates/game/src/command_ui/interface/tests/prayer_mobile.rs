@@ -1,4 +1,4 @@
-//! (M5-N11) The Prayer-mobile's panel as plain data (`factions/cults/units/prayer_mobile.md > Placeholder stats`:
+//! The Prayer-mobile's panel as plain data (`factions/cults/units/prayer_mobile.md > Placeholder stats`:
 //! "ObjectInterfaceState: BasicCombatUnitInterfaceState without attack commands, plus **R: Inspire** and **F:
 //! Suppress**"; "**Inspire** (hotkey **R**, instant, no target): 75 energy", "**Suppress** (hotkey **F**, instant, no
 //! target): 100 energy"; "Energy: MaxEnergy 200; starts at 50"): its grid, its casts greyed by the gate's answer until

@@ -1,4 +1,4 @@
-//! (M5-N3) The research capability of structure types (`StructureDef::research`, plan decision T74;
+//! The research capability of structure types (`StructureDef::research`, plan decision T74;
 //! `core/tech_and_research.md > Research`: "A structure type may offer **Research**: technologies that a player pays for
 //! once at that structure and that then apply to that player's eligible objects"): which technologies a type offers,
 //! and how many its queue holds. The technologies themselves are `defs/cults/research.rs`'s.

@@ -13,12 +13,12 @@ use crate::units::TilePos;
 /// footprint grown by its BuildRadiusExtension on every side, diagonals included, so a square building adds a square
 /// (design change 0091: the starting Deployment Center, 4 × 4 with 12, adds 28 × 28 tiles). The area is the union of
 /// what the buildings standing now add: it shrinks when one is destroyed, unless another covers the same tiles, and it
-/// needs no Deployment Center (design change 0092). A building with a BuildRadiusExtension of 0 (the Extraction
+/// needs no Deployment Center. A building with a BuildRadiusExtension of 0 (the Extraction
 /// Plate) adds nothing, its own footprint included: such buildings "never extend it" (`> GDOBuildArea`, of the Field
 /// Engineer's), and nothing else can be placed on that footprint anyway.
 ///
 /// It is the area only, never what is valid on it right now: slopes, fog and units show on the placement ghost, tile
-/// by tile, and make no holes in it (design change 0093). It is derived from the buildings and never stored or hashed:
+/// by tile, and make no holes in it. It is derived from the buildings and never stored or hashed:
 /// [`crate::Sim::build_area`] works it out from the objects whenever it is asked, so it follows every placement and
 /// every loss at once, also between two commands of one tick. A view that draws it keeps the last one it drew and
 /// redraws when the new one differs (`PartialEq`).

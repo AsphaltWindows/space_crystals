@@ -1,4 +1,4 @@
-//! Timings of 12 pop-up Laser Turrets cycling under traffic on a 256 × 256 map (slice M4-S2): what a raised pop-up
+//! Timings of 12 pop-up Laser Turrets cycling under traffic on a 256 × 256 map: what a raised pop-up
 //! costs as a dynamic obstacle. Ignored by default:
 //!
 //! ```sh

@@ -127,7 +127,7 @@ pub struct QaState {
     commands: VecDeque<TimedCommand>,
     /// `--input-script` steps still to apply, by tick.
     input_steps: VecDeque<InputStep>,
-    /// (Slice M6-S6a) The tick of the input step applied in this frame or the last, while its input may still be read:
+    /// The tick of the input step applied in this frame or the last, while its input may still be read:
     /// the sim waits there a frame after each step ([`input_script`]).
     input_tick: Option<Tick>,
     /// Whether this frame applied an input step.
@@ -163,7 +163,7 @@ impl QaState {
     }
 
     /// The tick the sim must wait at next: the next screenshot, input step or the exit tick, whichever comes
-    /// first, or (slice M6-S6a) the tick of the last input step while its input may still be read ([`input_script`]).
+    /// first, or the tick of the last input step while its input may still be read ([`input_script`]).
     pub fn next_stop(&self) -> Option<Tick> {
         let shot = self.pending.front().map(|s| s.tick);
         let step = self.input_steps.front().map(|s| s.tick);
@@ -337,7 +337,7 @@ fn remove_stale(path: &Path) {
     }
 }
 
-/// Exits at the exit tick, once its screenshots are saved and (slice M6-S6a) its input read, after writing the state
+/// Exits at the exit tick, once its screenshots are saved and its input read, after writing the state
 /// dump.
 fn exit_when_done(mut qa: ResMut<QaState>, sources: DumpSources, mut exit: MessageWriter<AppExit>) {
     let tick = sources.sim.tick();

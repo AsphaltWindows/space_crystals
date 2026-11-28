@@ -34,7 +34,7 @@ fn the_gathering_markers_have_colours_of_their_own() {
     assert_eq!(distinct.len(), colors.len(), "{colors:?}");
 }
 
-/// (M6-GD) The leash ring: a selected drone, or its selected operator, or both, show its leash once, round the operator;
+/// The leash ring: a selected drone, or its selected operator, or both, show its leash once, round the operator;
 /// a Peacekeeper, or an operator whose drone is in stock, none, and another player's selection none. Every point of the
 /// ring is where the drone's Silhouette would be its leash from the operator's, 8 grid units edge to edge
 /// (`sc_sim::tether::past_leash`): just inside it the drone flies on, just outside it falls.

@@ -1,13 +1,13 @@
 //! Training a Disciple (`factions/cults/structures/cathedral.md > Training`: "queuing an order deducts its Space
 //! Crystals cost and reserves one Recruit; when the order finishes, the Recruit is consumed and the trained unit exits
 //! to the RallyPoint"; "**Disciple**: 1 Recruit, 75 Space Crystals, 320 frames"): paid and reserved when queued, the
-//! Recruit that entered first first (design change 0332), out of side C as a Disciple once trained, with its energy
+//! Recruit that entered first first, out of side C as a Disciple once trained, with its energy
 //! (`factions/cults/units/disciple.md > Placeholder stats`: "Energy - MaxEnergy 200; starts at 50; regenerates 0.5 per
 //! second"), toward the rally point, and X.
 
 use super::*;
 
-/// The plan's acceptance (slice M5-N4a): "with a Temple owned and a Recruit inside, KindMenu\[Plain\] Q costs 75 SC and
+/// The plan's acceptance: "with a Temple owned and a Recruit inside, KindMenu\[Plain\] Q costs 75 SC and
 /// takes 320 frames. A Disciple leaves through C with 50 energy". The Recruit that entered first is reserved at once
 /// and no longer free; 320 ticks of training, the command's tick counting as a producer's, and it comes out into the
 /// doorway of side C as a Disciple, the same unit (`SimEvent::KindChanged`, no `Spawned`), its energy its type's start,

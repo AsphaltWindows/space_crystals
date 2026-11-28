@@ -19,7 +19,7 @@ use crate::vision::Hiding;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SimEvent {
     Spawned(ObjectId),
-    /// The object left the game (`Sim::remove_objects`), after its `Died` event if it was destroyed (or (M5-V4) its
+    /// The object left the game (`Sim::remove_objects`), after its `Died` event if it was destroyed (or its
     /// `Crushed`).
     Removed(ObjectId),
     /// A Supply Delivery Station received a delivery.
@@ -44,7 +44,7 @@ pub enum SimEvent {
     /// An attack took effect: `attacker`'s Firing phase ended on `target` (`systems/combat.md > Firing`). The
     /// positions of both, space units, for drawing the shot. Its damage follows as a [`SimEvent::Hit`]. A single-target
     /// attack's only: a projectile's launch and its blast have events of their own ([`SimEvent::ProjectileLaunched`],
-    /// [`SimEvent::Blast`]). (M5-O3) A TailDisjointed shot's `to` is the location it locked, not where `target` stands
+    /// [`SimEvent::Blast`]). A TailDisjointed shot's `to` is the location it locked, not where `target` stands
     /// (`systems/combat.md > TailDisjointed`): `target` is whatever was there at the end of Firing, the object it was
     /// aimed at or another in its place (`crate::combat`); one that hit nothing is a [`SimEvent::Missed`].
     Attacked {
@@ -64,8 +64,8 @@ pub enum SimEvent {
         #[serde(default)]
         shield_damage: f32,
     },
-    /// The object was destroyed: its HP reached 0, or (M6-GD) it was a drone that ended (`crate::tether`): it fell
-    /// ([`SimEvent::DroneFell`]), or its explosion spent it, or (M6-GH2) it was an aircraft landed on an Airfield that
+    /// The object was destroyed: its HP reached 0, or it was a drone that ended (`crate::tether`): it fell
+    /// ([`SimEvent::DroneFell`]), or its explosion spent it, or it was an aircraft landed on an Airfield that
     /// was destroyed (`crate::landing`, `Sim::landed_on`). What it was and where, since its `Removed` event follows
     /// in the same tick.
     Died {
@@ -100,7 +100,7 @@ pub enum SimEvent {
         reason: Refusal,
     },
     /// A unit of `kind` left `producer`'s BuildQueue unbuilt and `refund` Space Crystals went back to its owner:
-    /// cancelled by a command, or refunded as the producer left the game (design changes 0084 and 0085).
+    /// cancelled by a command, or refunded as the producer left the game.
     ProductionCancelled {
         producer: ObjectId,
         kind: ObjectKind,
@@ -171,7 +171,7 @@ pub enum SimEvent {
     },
     /// `worker` finished unloading at `drop_off`, and `amount` of `resource` entered its owner's bank
     /// (`factions/colonists/economy.md > Egress Node > Drop Off`; `crate::economy::gathering`): Space Crystals, or
-    /// Supplies at a Tunnel's Supplies hatch (slice M4-I).
+    /// Supplies at a Tunnel's Supplies hatch.
     ResourcesDelivered {
         worker: ObjectId,
         drop_off: ObjectId,
@@ -219,7 +219,7 @@ pub enum SimEvent {
     /// `unit` walked into `tunnel`'s entry path and left the map for its owner's Tunnel Network
     /// (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`; `crate::network`, `Sim::step_entries`). It
     /// keeps its id, and is no longer among the sim's objects: no `Removed` follows. The client drops it from the
-    /// selection and keeps it in its control groups (design change 0249).
+    /// selection and keeps it in its control groups.
     EnteredNetwork {
         unit: ObjectId,
         tunnel: ObjectId,
@@ -245,7 +245,7 @@ pub enum SimEvent {
         target: ObjectId,
         full: bool,
     },
-    /// (M5-F1) `unit` walked into `building`'s entry path and went inside, into its pool (`crate::holding`;
+    /// `unit` walked into `building`'s entry path and went inside, into its pool (`crate::holding`;
     /// `systems/controls/commands.md > Enter`: "The unit walks to the structure's entrance side and goes inside"). It
     /// keeps its id, and is held off the map (`network::Place::Building`), as in a Tunnel Network: no `Removed`
     /// follows.
@@ -253,18 +253,18 @@ pub enum SimEvent {
         unit: ObjectId,
         building: ObjectId,
     },
-    /// (M5-F1) `unit`, ejected (`HoldCommand::EjectAll`) or released (`ProductionCommand::Release`, slice M5-F2), came
+    /// `unit`, ejected (`HoldCommand::EjectAll`) or released (`ProductionCommand::Release`, slice M5-F2), came
     /// out of `building` into its exit doorway, and is among the sim's objects again, with the id it had
     /// (`factions/cults/structures/armory.md > Eject All`; `Sim::step_holding`). No `Spawned` comes with it.
     LeftBuilding {
         unit: ObjectId,
         building: ObjectId,
     },
-    /// (M5-F1) `unit` was inside `building` as the building left the game, and came out alive inside its former
+    /// `unit` was inside `building` as the building left the game, and came out alive inside its former
     /// footprint, idle (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`: "Everyone
     /// inside is evacuated alive"; design change 0349, slice M5-F3: they "all appear at the same time inside its former
     /// footprint"; `Sim::evacuate`), a unit whose training had finished as its new type, after its `KindChanged`, and
-    /// one whose augmentation had finished augmented (slice M5-N1b). It follows the building's `Removed`, in the same
+    /// one whose augmentation had finished augmented. It follows the building's `Removed`, in the same
     /// tick, with the id it had.
     Evacuated {
         unit: ObjectId,
@@ -305,7 +305,7 @@ pub enum SimEvent {
     /// at the location with the Agent inside it"; `sim/sites.rs`). The worker keeps its id and is held off the map
     /// (`network::Place::Site`): no `Removed` follows. A `Spawned` comes with the site.
     ///
-    /// (M5-E) Or `site`, a Cults building, came into the game under construction as a group's Build began there, which
+    /// Or `site`, a Cults building, came into the game under construction as a group's Build began there, which
     /// its Recruits build from outside, staying on the map (`factions/cults/economy.md > Cults Building Mechanics`;
     /// `sim/builds/shared.rs`): `worker` is the first of them within reach of its footprint.
     SiteStarted {
@@ -319,7 +319,7 @@ pub enum SimEvent {
         site: ObjectId,
         worker: ObjectId,
     },
-    /// (M5-E) `site`, a Cults building that Recruits built from outside, is complete, a structure in operation from
+    /// `site`, a Cults building that Recruits built from outside, is complete, a structure in operation from
     /// now on, and its builders are free for their next orders (`factions/cults/economy.md > Cults Building
     /// Mechanics`: "On completion, all Recruits that participated remain on the field as ordinary Recruits, free to be
     /// issued new orders"; `sim/sites.rs`).
@@ -327,7 +327,7 @@ pub enum SimEvent {
         site: ObjectId,
     },
     /// `site`, a `kind` under construction, was cancelled (`ConstructionCommand::CancelConstruction`), and its owner
-    /// got `refund` back in the resource of its price: a Tunnel's Supplies, the current top price (design change 0233),
+    /// got `refund` back in the resource of its price: a Tunnel's Supplies, the current top price,
     /// a Cults building's Space Crystals, 75% of them rounded down (`factions/cults/economy.md > Cancel Construction`).
     /// It left the game (`Removed`), and its worker, if one was inside, came out ([`SimEvent::LeftSite`]).
     SiteCancelled {
@@ -352,7 +352,7 @@ pub enum SimEvent {
         site: ObjectId,
     },
     /// Expansion `site` is complete, a structure in operation from now on, and Tunnel `tunnel`'s operation is over
-    /// (slice M4-F).
+    /// .
     ExpansionCompleted {
         tunnel: ObjectId,
         site: ObjectId,
@@ -375,13 +375,13 @@ pub enum SimEvent {
         to: u8,
         price: u32,
     },
-    /// Tunnel `tunnel`'s upgrade is complete: it is at `tier` from now on, and its operation is over (slice M4-G).
+    /// Tunnel `tunnel`'s upgrade is complete: it is at `tier` from now on, and its operation is over.
     UpgradeCompleted {
         tunnel: ObjectId,
         tier: u8,
     },
     /// Tunnel `tunnel`'s upgrade to tier `to` was cancelled (its X), and its owner got `refund` Supplies back, the
-    /// current top price (design changes 0232 and 0284; slice M4-G).
+    /// current top price.
     UpgradeCancelled {
         tunnel: ObjectId,
         to: u8,
@@ -391,7 +391,7 @@ pub enum SimEvent {
     /// end of its Aiming phase, where it lands in phase 5e of tick `lands_at` (`systems/combat.md > DoublyDisjointed`,
     /// `crate::combat::projectiles`, plan decision T48). `target`: the object it was aimed at, none for a shot at the
     /// ground (Attack Ground). For drawing it in flight, which the client clips to what each player sees (plan decision
-    /// T52): the event says nothing about who stands where it lands. (M5-K) `homing`: a HeadDisjointed attack's, which
+    /// T52): the event says nothing about who stands where it lands. `homing`: a HeadDisjointed attack's, which
     /// tracks `target` (`systems/combat.md > HeadDisjointed`, `crate::combat::projectiles::Homing`), so that `to` is
     /// only where the target stood as it left and `lands_at` when it would land if the target stood still: its flight
     /// is in the store (`Sim::projectiles`).
@@ -412,13 +412,13 @@ pub enum SimEvent {
     Blast {
         at: Vec2,
         radius: f32,
-        /// (M5-S8) The object whose attack it is, which may be gone (a projectile's shooter), so that the client draws
+        /// The object whose attack it is, which may be gone (a projectile's shooter), so that the client draws
         /// it in its shooter's style (a missile's burst in its shooter's colour). Optional in files (none), so that the
         /// states saved before it existed still load.
         #[serde(default)]
         attacker: Option<ObjectId>,
     },
-    /// (M5-O3) `attacker`'s TailDisjointed attack took effect on nothing: its Firing phase ended with no object at
+    /// `attacker`'s TailDisjointed attack took effect on nothing: its Firing phase ended with no object at
     /// `to`, the location locked at the end of its Aiming (`systems/combat.md > TailDisjointed`: "Targets can dodge by
     /// moving out of the locked location"; `systems/combat.md > CanMiss`), and its damage is lost. `from` is its
     /// centre, for drawing the shot as an [`SimEvent::Attacked`]'s is drawn, to the spot (design change 0304:
@@ -430,7 +430,7 @@ pub enum SimEvent {
         from: Vec2,
         to: Vec2,
     },
-    /// (M5-O3) `unit`'s Attack Ground order on the location `at` failed as a [`SimEvent::TargetTooClose`] Attack does:
+    /// `unit`'s Attack Ground order on the location `at` failed as a [`SimEvent::TargetTooClose`] Attack does:
     /// the location is inside the unit's MinRange and the unit can't move to back off, or can't back off further
     /// (`systems/controls/command_behaviors.md > AttackingLocation`, as `systems/controls/command_behaviors.md >
     /// AttackingObject > Target inside MinRange`; `Sim::step_too_close`). The client's feedback line says "Target too
@@ -439,7 +439,7 @@ pub enum SimEvent {
         unit: ObjectId,
         at: Vec2,
     },
-    /// (M5-F2) `producer`, a building that trains the units inside it (`sim/producers/pool.rs`), queued a Release of
+    /// `producer`, a building that trains the units inside it (`sim/producers/pool.rs`), queued a Release of
     /// `unit`, one of them, which it reserves from then on (`ProductionCommand::Release`; design change 0337,
     /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): free, it lets the unit out
     /// as it is once it completes, with a [`SimEvent::LeftBuilding`].
@@ -447,14 +447,14 @@ pub enum SimEvent {
         producer: ObjectId,
         unit: ObjectId,
     },
-    /// (M5-F2) `producer`'s Release of `unit` left its queue before the unit came out: X took it off
+    /// `producer`'s Release of `unit` left its queue before the unit came out: X took it off
     /// (`ProductionCommand::CancelProduction`), or the building left the game. The unit is back in the pool, or comes
     /// out as the building's units do then (`Sim::evacuate`). A Release is free, so nothing is refunded.
     ReleaseCancelled {
         producer: ObjectId,
         unit: ObjectId,
     },
-    /// (M5-N1b) `producer`, an Altar, queued `order` for `unit`, one of the units inside, which it reserves from then on
+    /// `producer`, an Altar, queued `order` for `unit`, one of the units inside, which it reserves from then on
     /// (`ProductionCommand::Augment`; `factions/cults/augmentation.md > Altar > Augmentation Orders`: "Queuing an order
     /// immediately deducts its Space Crystals cost and reserves one unit of the selected type and AugmentationState
     /// from StoredUnits"). Once the order completes the unit comes out augmented, with a [`SimEvent::UnitProduced`].
@@ -463,7 +463,7 @@ pub enum SimEvent {
         unit: ObjectId,
         order: AugmentOrder,
     },
-    /// (M5-N1b) `producer`'s `order` for `unit` left its queue before the unit came out, and `refund` Space Crystals
+    /// `producer`'s `order` for `unit` left its queue before the unit came out, and `refund` Space Crystals
     /// went back to its owner: X took it off ("refunds its full Space Crystals cost, and returns its reserved unit to
     /// StoredUnits"), or the building left the game. The unit is back in the pool, unaugmented by it, or comes out as
     /// the building's units do then (`Sim::evacuate`).
@@ -473,36 +473,36 @@ pub enum SimEvent {
         order: AugmentOrder,
         refund: u32,
     },
-    /// (M5-N3) `producer`, a Temple, queued `tech` and its owner paid for it (`ProductionCommand::Research`).
+    /// `producer`, a Temple, queued `tech` and its owner paid for it (`ProductionCommand::Research`).
     ResearchQueued {
         producer: ObjectId,
         tech: Tech,
     },
-    /// (M5-N3) `producer`'s `tech` left its queue unfinished, `refund` Space Crystals back: X took it off, or the
+    /// `producer`'s `tech` left its queue unfinished, `refund` Space Crystals back: X took it off, or the
     /// building left the game (`core/tech_and_research.md > Research > Shared Rules` 6 and 7).
     ResearchCancelled {
         producer: ObjectId,
         tech: Tech,
         refund: u32,
     },
-    /// (M5-N3) `producer` completed `tech` for its owner, whose units with the line's Augmentation took the new
+    /// `producer` completed `tech` for its owner, whose units with the line's Augmentation took the new
     /// amounts at once (`Sim::complete_research`).
     ResearchCompleted {
         producer: ObjectId,
         tech: Tech,
     },
-    /// (M5-N4b) `disciple` channels Shroud, standing at `at`, from this tick on: its circle is part of a cloud
+    /// `disciple` channels Shroud, standing at `at`, from this tick on: its circle is part of a cloud
     /// (`factions/cults/units/disciple.md > Spells > Shroud`, `crate::shroud`).
     ShroudStarted {
         disciple: ObjectId,
         at: Vec2,
     },
-    /// (M5-N4b) `disciple`'s channel ended in this tick ("only the Disciple's **death**, a **cancel** command (Stop or any
+    /// `disciple`'s channel ended in this tick ("only the Disciple's **death**, a **cancel** command (Stop or any
     /// other order), or running **out of energy**", or its player's defeat): its circle is no cloud's any more.
     ShroudEnded {
         disciple: ObjectId,
     },
-    /// (M5-N4b) A cloud's buffer, `damage`, was released "as **one area hit over the whole connected cloud**" over the
+    /// A cloud's buffer, `damage`, was released "as **one area hit over the whole connected cloud**" over the
     /// circles `circles` (centres and radii, space units; as the cloud was, for one that ended). Its shares follow as
     /// [`SimEvent::Hit`]s. Every player sees it over their Visible tiles, as the cloud ("the cloud is shown to **every
     /// player**, over the tiles that are Visible to them").
@@ -510,9 +510,9 @@ pub enum SimEvent {
         circles: Vec<(Vec2, f32)>,
         damage: f32,
     },
-    /// (M5-N5) `caster`, a Shrine, cast `ability` at `at`, space units, and paid its energy (`Command::Cast`): its
+    /// `caster`, a Shrine, cast `ability` at `at`, space units, and paid its energy (`Command::Cast`): its
     /// owner's units in the circle hold its buff from this tick on (`crate::buffs`). Seen where it was cast, as a
-    /// blast is. (M5-N11) A Prayer-mobile's Inspire or Suppress, `at` its centre as it cast, `facing` its facing then
+    /// blast is. A Prayer-mobile's Inspire or Suppress, `at` its centre as it cast, `facing` its facing then
     /// (radians), which Suppress's arc lies along (`AbilityArea::Ahead`); a Shrine's facing, which nothing reads.
     Cast {
         caster: ObjectId,
@@ -520,7 +520,7 @@ pub enum SimEvent {
         at: Vec2,
         facing: f32,
     },
-    /// (M5-V4) `crusher`'s move in phase 5d crushed `id`, a crushable enemy its Silhouette overlapped or swept
+    /// `crusher`'s move in phase 5d crushed `id`, a crushable enemy its Silhouette overlapped or swept
     /// (`movement::crush`; `systems/units.md > UnitCollision > Crushing`: "**Effect**: instant death of the crushed
     /// unit"). A death in place of a [`SimEvent::Died`], told as one: what it was, whose, where it died and whom it was
     /// hidden from as it died. It is no damage: no [`SimEvent::Hit`] comes with it. Its `Removed` follows in the tick.
@@ -532,16 +532,16 @@ pub enum SimEvent {
         hiding: Hiding,
         crusher: ObjectId,
     },
-    /// (M5-X1b) The game's rules changed, as the tick ended, to those of a `DebugCommand::SetRules` of the tick
+    /// The game's rules changed, as the tick ended, to those of a `DebugCommand::SetRules` of the tick
     /// (`crate::ruleset`): the next tick plays by them, and every object's HP, Shields and energy already follow their
     /// new maxima. Told to everyone.
     RulesChanged,
-    /// (M6-GD) `operator` launched `drone` from its stock, over itself (`crate::tether`): its `Spawned` came first.
+    /// `operator` launched `drone` from its stock, over itself (`crate::tether`): its `Spawned` came first.
     DroneLaunched {
         operator: ObjectId,
         drone: ObjectId,
     },
-    /// (M6-GD) `drone`, which `operator` launched, fell (`crate::tether`; `factions/gdo/units/drone_operator.md >
+    /// `drone`, which `operator` launched, fell (`crate::tether`; `factions/gdo/units/drone_operator.md >
     /// Drone limits — how a drone ends`): its operator died, it went past its leash (its explosion, a
     /// [`SimEvent::Blast`], lands where it fell in this tick's phase 5e) or its battery ran out. Its `Died` and its
     /// `Removed` follow in the tick.
@@ -550,12 +550,12 @@ pub enum SimEvent {
         operator: ObjectId,
         why: Fall,
     },
-    /// (M6-GD) `unit`'s purchase is done: its stock holds one item more (`crate::stock`, the Drone Operator's Build
+    /// `unit`'s purchase is done: its stock holds one item more (`crate::stock`, the Drone Operator's Build
     /// Drone).
     StockBought {
         unit: ObjectId,
     },
-    /// (M6-GA) `unit`'s vehicle deploy completed in this tick, and its type can't carry out `order`, which was held or
+    /// `unit`'s vehicle deploy completed in this tick, and its type can't carry out `order`, which was held or
     /// queued behind it (`crate::vehicle_deploy`; `factions/gdo/units/artillery_rig.md > Modes`: "one it can't carry
     /// out (e.g. **Move**, since a deployed unit can't move) is **dropped** with the usual unavailable-command
     /// feedback"): the order is gone from its queue. After its `KindChanged`.
@@ -563,7 +563,7 @@ pub enum SimEvent {
         unit: ObjectId,
         order: OrderKind,
     },
-    /// (M6-CM) `disciple` cast Mirage (`crate::mirage`): its old illusions vanished, their `Removed` first, and these
+    /// `disciple` cast Mirage (`crate::mirage`): its old illusions vanished, their `Removed` first, and these
     /// are its new ones, in id order, each after its `Spawned`. Told to its owner only, as only its owner may tell an
     /// illusion from a Disciple (`factions/cults/units/disciple.md > Spells > Mirage`: "enemies can't tell them
     /// apart").
@@ -571,13 +571,13 @@ pub enum SimEvent {
         disciple: ObjectId,
         illusions: Vec<ObjectId>,
     },
-    /// (M6-ST1) `unit` boarded `carrier`, its owner's (`crate::carry`): it keeps its id, held off the map aboard it
+    /// `unit` boarded `carrier`, its owner's (`crate::carry`): it keeps its id, held off the map aboard it
     /// (`network::Place::Carrier`), as in a building: no `Removed` follows.
     Boarded {
         unit: ObjectId,
         carrier: ObjectId,
     },
-    /// (M6-ST1) `unit` came out of `carrier` as the carrier unloaded (`crate::carry`, Unload All), back on the map
+    /// `unit` came out of `carrier` as the carrier unloaded (`crate::carry`, Unload All), back on the map
     /// round it, the object it was.
     Unloaded {
         unit: ObjectId,

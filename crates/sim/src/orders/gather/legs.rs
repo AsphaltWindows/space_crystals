@@ -10,7 +10,7 @@
 //! **A leg to a patch that ends short of it** (the mover arrived as near as it gets behind units that won't move,
 //! `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`, or gave up) counts as
 //! arriving there, out of reach: "a patch the Drone can't get within MiningReach of (path blocked by units, structures
-//! or terrain) is treated like an occupied patch" (design change 0141). A leg back to the drop-off that ends short is
+//! or terrain) is treated like an occupied patch". A leg back to the drop-off that ends short is
 //! begun again after `Gathering::leg_retry_ticks`, a back-off: what stopped it is a unit that won't move, and that is
 //! rarely gone a tick later. A worker that set off again at once would ask for a path every dozen ticks and jitter
 //! against its blocker; standing, it is a unit at rest, which the units behind it route around at once. **Not an
@@ -96,7 +96,7 @@ fn approach_point(unit: &Unit, target: &Shape, beside: f32, world: &World) -> Ve
 }
 
 /// The leg to `target`: it begins, unless it is under way. One that ended is the caller's business: at a patch it
-/// counts as arriving (design change 0141).
+/// counts as arriving.
 ///
 /// `beside` is `None` for a worker that stands in front of its target, wholly within a face ([`approach_point`]), and
 /// its reach for one that may stand anywhere against a face from where it is within that reach of the target: at a

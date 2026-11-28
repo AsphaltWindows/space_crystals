@@ -26,8 +26,8 @@
 //!   only the Agent, which repairs it for free, repairs it).
 //! - **The target** ([`can_repair`]): an object of the repairer's owner's, complete (no site, nothing transforming:
 //!   `factions/cults/units/recruit.md > Right-Click Resolution`: "Damaged own building or vehicle (completed) →
-//!   Repair"), below its MaxHP ([`damage`]), that the repairer repairs. A neutral turret, its Tunnel lost, is nobody's
-//!   (design change 0360). The gate (`Sim::check_order`), the right-click (`orders::resolution`) and the client's
+//!   Repair"), below its MaxHP ([`damage`]), that the repairer repairs. A neutral turret, its Tunnel lost, is nobody's.
+//!   The gate (`Sim::check_order`), the right-click (`orders::resolution`) and the client's
 //!   pointer all go by this.
 //! - **The order** (`OrderKind::Repair`, `orders::repair`) takes the repairer to a building's edge or to a vehicle, and
 //!   **the step** (`Sim::step_repairs`, after the sites' in the economy phase) restores HP for each repairer at work,
@@ -132,7 +132,7 @@ pub fn repairs(repairer: ObjectKind, target: ObjectKind) -> bool {
     payment(repairer, target).is_some()
 }
 
-/// The HP of `o` and its MaxHP now, (M5-N1a) its Augmentations' included, at its owner's levels in `research`
+/// The HP of `o` and its MaxHP now, its Augmentations' included, at its owner's levels in `research`
 /// (`Object::max_hp_with`), if it is complete (no site, nothing transforming) and below that MaxHP: what a repair may
 /// restore (module docs). The one place where repair reads a MaxHP.
 pub fn damage(o: &Object, research: Research) -> Option<(f32, f32)> {

@@ -1,4 +1,4 @@
-//! (M5-X1b) Games on other rules than the built-in ones (`DebugCommand::SetRules`, plan decision T66, `sim/rules.rs`),
+//! Games on other rules than the built-in ones (`DebugCommand::SetRules`, plan decision T66, `sim/rules.rs`),
 //! in a test program of their own: the rules a game reads are the process's (`sc_sim::ruleset`, the current
 //! generation), and the `sim` program's tests all play at once on the built-in ones. Each test here holds
 //! [`one_at_a_time`] for all of its games, so that no two games on different rules step at once.
@@ -6,7 +6,7 @@
 //! One duel throughout, `combat_duel.rs`'s: a Peacekeeper (id 1, player 1) and a Guard (id 2, player 2), 160 su apart,
 //! ordered to attack each other in tick 2. On the built-in rules the Guard wins, taking the Peacekeeper's 50 HP in
 //! three hits of 17, the last in tick 54, while the Peacekeeper lands three hits of 9 (its Damage 10, the Guard's
-//! Armor 1). (M6-SD) And a Tunnel's air doors tuned past the map's edge, which the built-in numbers never put there.
+//! Armor 1). And a Tunnel's air doors tuned past the map's edge, which the built-in numbers never put there.
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -289,7 +289,7 @@ fn a_save_keeps_the_rules() {
 
 /// Rules that change more than numbers are refused (`Reject::RulesStructural`), naming the first change: a
 /// Peacekeeper's Silhouette of 30 × 30 su, a Mech that doesn't crush. So are rules with a number that isn't finite
-/// (`Reject::RulesNotFinite`): a Guard's Damage of NaN; and (M5-X2) rules with a number the game isn't made for
+/// (`Reject::RulesNotFinite`): a Guard's Damage of NaN; and rules with a number the game isn't made for
 /// (`Reject::RulesInvalid`, `Ruleset::check`): a Peacekeeper's speed of 0. The game goes on as if it had never been
 /// given them, tick by tick. Numbers alone pass, and the game's own rules too, which change nothing: no
 /// `RulesChanged`. With debug commands off, none passes (`Reject::DebugDisabled`).
@@ -347,7 +347,7 @@ fn rules_that_change_more_than_numbers_are_refused() {
     assert_eq!(check(&off, &numbers), Err(Reject::DebugDisabled));
 }
 
-/// (M6-SD) A Tunnel's air doors tuned past the map's edge (the brief: "A Tunnel by the map's edge may put its exit
+/// A Tunnel's air doors tuned past the map's edge (the brief: "A Tunnel by the map's edge may put its exit
 /// door's Phantom partly off the map [...] it never ends up placed off it"; `systems/units.md > Air Collision > Map
 /// edge`: "HoverCraft stay inside the map"): with `Tunnel::air_door_offset_su` at 200 su, from 52, a door lies 72 su
 /// beyond its Tunnel's footprint, and an aircraft goes in and comes out at the nearest point at which its box lies on

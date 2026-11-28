@@ -7,7 +7,7 @@
 //!   area only; at low Power its construction slows by the ratio;
 //! - `turret`: the Missile Turret's homing missiles never miss, a circling Sparrow and a running Peacekeeper; placed, it
 //!   fires from its first tick; at 30 generated for 51 consumed its cycle takes 41 ticks, and Generators that bring the
-//!   Power back to positive give it full speed at once (design change 0423).
+//!   Power back to positive give it full speed at once.
 //!
 //! Every test runs under the invariants of `TestSim`.
 

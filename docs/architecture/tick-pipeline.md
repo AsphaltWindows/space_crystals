@@ -6,7 +6,7 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
 
 `Sim::step(&TickInputs)` advances exactly one tick. It runs fixed phases in this order (`sim/phase.rs`):
 
-1. **Clear events**, so that `Sim::events()` holds only this tick's events. (M5-X1b) Then **the tick's rules**
+1. **Clear events**, so that `Sim::events()` holds only this tick's events. Then **the tick's rules**
    (`sim/rules.rs`): those of the last tick's `DebugCommand::SetRules`, the objects following them, or the game's own,
    become the current ones, so that the whole tick reads one generation (*Tunables > Generations*).
 2. **Advance the tick** (`tick += 1`).
@@ -14,8 +14,8 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
    and note who owns a structure as the tick starts (`economy::defeat::structure_owners`, for the defeat check).
 4. **Commands**: apply each `PlayerCommand` in `TickInputs` order (`apply_command`). Each passes the gate against
    the state the commands before it left, so a cost is paid from the bank as they left it and a Place is checked
-   with the footprints they placed (see *Economy > Construction*). (M5-N5) A `Command::Cast` pays its energy and gives
-   its buffs here, to the units where the last tick left them (plan decision T76; *Combat > Buffs*); (M5-N11) a
+   with the footprints they placed (see *Economy > Construction*). A `Command::Cast` pays its energy and gives
+   its buffs here, to the units where the last tick left them (plan decision T76; *Combat > Buffs*); a
    Prayer-mobile's Inspire and Suppress too, round it and ahead of it as the last tick left it (*Combat > Inspire and
    Suppress*).
 5. **Systems**, each walking the objects in id order, one function per module (`docs/movement.md > 4`):
@@ -37,7 +37,7 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      Vehicle deploy*). It passes over every object each tick, a check of its current order.
    - 5a `orders::update`: a unit's finished order completes and its next one starts, until one is in progress, so
      legs follow each other without an idle tick; then that order's behaviour runs for the tick, or the idle one
-     (see *Behaviours*), and a turret's own after it (slice M5-U1). They write goals (`Mover::go_to`, `stop`), the
+     (see *Behaviours*), and a turret's own after it. They write goals (`Mover::go_to`, `stop`), the
      target the attack engages and a turret's LockedTarget (*Combat > Units' turrets*). Everything
      they read of other objects comes from one snapshot taken first (`orders::world::World`): the positions and the
      vision the last tick left.
@@ -58,10 +58,10 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      Walking in`): part of 5a, right after the deployments, in id order. Each unit whose current order is an Enter
      and whose box is within `Tunnel::entry_reach_su` of its Tunnel's entry spot leaves the map for the network
      (`Sim::take_off_map`, `SimEvent::EnteredNetwork`), on its way or at the end of its walk alike: no hold between
-     units (design change 0246). An Enter whose Tunnel is gone or no longer suits the unit, or whose walk ended short
+     units. An Enter whose Tunnel is gone or no longer suits the unit, or whose walk ended short
      of the path (the normal Failure rule, 0247), ends (`SimEvent::EnterFailed`). Into a building that holds units
      (slice M5-F1, *Object model > Buildings that hold units*) the same, at its entry spot, if its pool has room then
-     (`SimEvent::EnteredBuilding`); with none the Enter ends there. (M6-ST1) Onto a carrier on the map (*Object model >
+     (`SimEvent::EnteredBuilding`); with none the Enter ends there. Onto a carrier on the map (*Object model >
      Carriers*) the same, within Proximity of its shape from any side (`Orders::proximity_su`), if it has room then
      (`Sim::board`, `SimEvent::Boarded`); with none the Enter ends there (`EnterFailed` with `full`). Before 5b to 5f,
      so that no grid, collision, shot or sight of the tick includes a unit that has gone in.
@@ -80,7 +80,7 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      chopper landing or down there evicted); each landing under way takes a frame; each chopper flying to a spot flies
      on to it and, come to rest over it, lands, one per spot (the Tower's attached chopper first), a scheduled one once
      the delivery is due by its touch-down.
-   - Attacks on a target too close, `Sim::step_too_close` (slice M3-L2, design change 0182): part of 5a, right after
+   - Attacks on a target too close, `Sim::step_too_close`: part of 5a, right after
      the deployments, in id order. Each unit that can't move, or can't back off further (design change 0204 point
      3), whose Attack order 5a found with its target inside its MinRange (`AttackOrder::too_close`) ends the order,
      and its next queued one starts in the next tick, with `SimEvent::TargetTooClose`; and so does each whose Attack
@@ -105,9 +105,9 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      as of the end of the last tick (see *Navigation > Path knowledge*).
    - 5d `movement::step`: steering and hard collision, the only code that writes a unit's `pos` besides a teleport
      (see Movement and collision). Units move one after another in id order and never come to overlap, gathering
-     Drones apart (design change 0106). (M5-V4) A crusher's move passes through its crushable enemies and crushes
+     Drones apart. A crusher's move passes through its crushable enemies and crushes
      those it overlaps or sweeps: they leave the game at the end of 5d, before 5e, through the removal path, each with
-     a `SimEvent::Crushed` (see *Movement and collision > Crushing*). (M6-SB) Before the move, the sludge's slow
+     a `SimEvent::Crushed` (see *Movement and collision > Crushing*). Before the move, the sludge's slow
      (`patches::slow`): a unit whose centre the last tick left in a sludge patch holds `BuffKind::Sludge`, its top
      speeds × 0.6 for this move (*Object model > The Vault and the Sludge*).
    - Tethers, `Sim::step_tethers` (slice M6-GD, `sim/drones.rs`, `tether.rs`): right after 5d, for the drones before
@@ -115,7 +115,7 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      its battery spent) leaves the game through the removal path with `SimEvent::DroneFell` and `Died`, and one past
      its leash drops its explosion where it fell. Before 5e, so that a fallen drone attacks nothing in the tick and
      its explosion lands in it.
-   - Patches, `patches::lay` (slice M6-SB): right after the tethers, the patches whose time is over go; then each
+   - Patches, `patches::lay`: right after the tethers, the patches whose time is over go; then each
      unit with a toggle on, in id order, lays its trail where 5d left it (a new patch, or its last again) and drains
      its tank, its toggle off once the tank is empty. Before 5f, whose vision the client shows them by.
    - Relays, `relay::step` (slice M6-SR, `relay.rs`): right before 5e, from the positions 5d left. Each relaying
@@ -149,25 +149,25 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      its MaxEnergy: after 5e's removals, so that the dead regenerate nothing; before the economy, so that a unit it
      trains has its type's start at the end of its first tick. An object created in the tick (`first_new` on)
      regenerates from the next; a unit trained as its building is destroyed (the evacuation, in 5e) gets its pool
-     before this step, and ends its tick a tick's regeneration above its start. (M5-N5) An Energy regeneration buff
+     before this step, and ends its tick a tick's regeneration above its start. An Energy regeneration buff
      adds its rate here (`buffs::energy_bonus`), from the tick of its cast.
    - Buffs, `buffs::step` (slice M5-N5, plan decision T75, see *Combat > Buffs*): right after the energy. Every
      object's buffs, on the map and then held, in id order: a Health regeneration adds its HP, up to the unit's MaxHP
      with its Augmentations, and each buff whose last tick this was ends. After 5e's removals, so that the dead never
      heal and a hit's tick ends with the heal on top of it; an object created in the tick (`first_new` on) has its
-     effects from the next. (M5-N11) Inspire and Suppress do nothing here but end: what they change is read where it
+     effects from the next. Inspire and Suppress do nothing here but end: what they change is read where it
      counts, the speed by the movement step and the attack cycle by phase 5e, and Suppress by phase 5e's start of an
      attack (`suppress::holds_fire`), in every tick of the buff, its cast's included (*Combat > Inspire and
      Suppress*); Suppress has no step of its own.
    - Economy, `economy::step` (plan decision T5, see *Economy*): after 5e's removals and their `paths::sync`, so
      that a building destroyed in the tick counts for nothing in it; before 5f, so that what it brings into the game
      is seen in its own tick. In order: every player's power (the structures this tick's commands placed included),
-     the constructors (`construction::step`; when a recipe's frames count: *Economy > Recipe timing*), (slice M6-GR)
+     the constructors (`construction::step`; when a recipe's frames count: *Economy > Recipe timing*),
      the casters' cooldowns (`cooldown::step`: each by its owner's `PowerSummary::speed`, the cast's tick the first,
-     dropped once done; *Combat > Scan and cooldowns*), (slice M6-GH2) the aircraft down on an Airfield's slot, which
+     dropped once done; *Combat > Scan and cooldowns*), the aircraft down on an Airfield's slot, which
      rearm a round every RearmTimePerAmmo by its owner's `PowerSummary::speed` (`landing::rearm`, design change 0423;
      the touchdown's tick the first), the plates' mining, the workers' timed work
-     (`gathering::step`, slice M3-H: mining takes its load from the patch, a drop-off pays the bank), (slice M6-GS1)
+     (`gathering::step`, slice M3-H: mining takes its load from the patch, a drop-off pays the bank),
      the Supply Choppers down on a spot (`economy/supply_run.rs`: a pick-up takes all the station holds that no
      pick-up has claimed, a drop-off pays it in, and a chopper down on its own Tower is repaired free by its owner's
      `PowerSummary::speed`).
@@ -206,7 +206,7 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      `economy::step` and not inside it, because a finished unit is inserted into the game (`Sim::insert_object`).
      The Recruitment Halls first queue their Recruits by themselves (slice M5-C, `Sim::start_recruits`: their claims
      and lineages are read here, after 5e's deaths, so a Hall lost in the tick frees its tiles to the next Hall in
-     it). A unit at the front starts only if its owner's army cap has room for it (design change 0143), the unit in
+     it). A unit at the front starts only if its owner's army cap has room for it, the unit in
      production advances, and a finished one is released into its exit doorway, or held while that is occupied.
      Nothing in `economy::step` reads what the producers write, or the other way round, so the order between the
      two is free; after the transformations, so that a Beacon completed in the tick gives its room in it, as the
@@ -216,13 +216,13 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      unit's purchase under way advances a frame, whatever its owner's Power, and one whose frames are done adds its
      item to the stock (`SimEvent::StockBought`).
    - The Tunnel Network, `Sim::step_network` (slice M4-C, `sim/network.rs`): part of the economy phase, right after
-     the producers. Every held unit regenerates; (slice M6-SB) the units with a tank that isn't full take a tick of
-     their Vault turns, and (slice M6-SN) the manned units a tick of their Null Chamber turns
+     the producers. Every held unit regenerates; the units with a tank that isn't full take a tick of
+     their Vault turns, and the manned units a tick of their Null Chamber turns
      (`network::services::step`, *The Null Chamber*, *The Vault and the Sludge*); then each Tunnel with an eject
      queue, in id order, lets
      its first unit out onto the exit spot if that is clear of tiles, footprints and units of its layer
      (`Sim::check_unit_fits`, the rule of every unit put on the map), else the queue waits: no other spot, no minimum
-     gap (design change 0250), one unit a tick at most. The unit keeps its id (`Sim::put_on_map`,
+     gap, one unit a tick at most. The unit keeps its id (`Sim::put_on_map`,
      `SimEvent::LeftNetwork`; buffed if its turn is done, `Sim::leave_network`) and gets its order through
      `Sim::give_order`: its rally's, or a Move 1 grid unit straight out. After the producers, so that a unit finished
      in the tick with a surface rally comes out in it; the turns before the queues, so that a unit whose turn is done
@@ -247,11 +247,11 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      game*): the economy phase's last step, run by `step` after the producers, so that every way a structure left
      the game in the tick counts (the commands' removals, 5e's deaths). Before 5f, so that the units a defeat makes
      neutral are nobody's eyes in its own tick.
-   - Clouds again, `Clouds::settle` (slice M5-N4b): after the defeat and its networks, the clouds of the channels
+   - Clouds again, `Clouds::settle`: after the defeat and its networks, the clouds of the channels
      that ended after 5a, by a death in 5e or a defeat's cleared orders. Their buffers wait for the next tick's 5e
      (Placeholder: the design says "released immediately").
    - 5f `Vision::update`: every player's sight from the objects as the tick leaves them, those this tick's commands
-     spawned included, then the fog delays and the reveals that end (see Vision), then (slice M6-GR) the scans: those
+     spawned included, then the fog delays and the reveals that end (see Vision), then the scans: those
      cast in the tick stamped, those that end withdrawn (`Vision::step_scans`, *Vision > Scans*). Combat in 5e reads
      the vision of the tick before, and its hits reveal their attackers on top of it.
    - `update_supply_stations` (`core/map.md > SupplyDeliveryStation`).

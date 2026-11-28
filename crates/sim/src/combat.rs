@@ -31,7 +31,7 @@
 //!
 //! - **Riot Shield** (`factions/gdo/units/peacekeeper.md > Riot Shield`, `riot_shield`): only a Peacekeeper whose
 //!   shield is all the way down attacks (`riot_shield::allows_attack`): one whose shield is up or on its way (design
-//!   change 0171), or whose raise waits for its shot (design change 0198), doesn't. Its behaviours engage nothing
+//!   change 0171), or whose raise waits for its shot, doesn't. Its behaviours engage nothing
 //!   then; whatever is still engaged is dropped here, which cancels an aim, while Firing and Cooldown run on, and a
 //!   reload keeps counting. Its shield all the way up halves the hits against it before armour
 //!   ([`pre_armor_multiplier`]).
@@ -124,7 +124,7 @@ pub use turret::{TurretState, turret_facing};
 /// `systems/combat.md > AttackPhase`, one value of the design's BaseAttackChannel
 /// (`systems/controls/action_channels.md > BaseAttackChannel`). The phases run in this order; after Reloading the
 /// sequence is over. A disjointed attack's Aiming at a location and its Firing at the location it locked have values of
-/// their own (slice M4-O), tagged after the others in the hash, so that the states of attacks without them hash as they
+/// their own, tagged after the others in the hash, so that the states of attacks without them hash as they
 /// did.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum AttackPhase {
@@ -175,7 +175,7 @@ pub fn mid_attack(o: &Object) -> bool {
 /// The AttackAttributes of the weapon `o` fights with now (`systems/combat.md > AttackAttributes`): its form's
 /// (`conversion::form`), which is its type's but while a Legionnaire's change of form is pending (design change 0198:
 /// its type is the form it works toward, its form the one whose weapon it has; `docs/architecture/object-model-state.md > Object model > Type
-/// and form`), with (M5-N1a) its Augmentations' effects at its owner's levels in `research`
+/// and form`), with its Augmentations' effects at its owner's levels in `research`
 /// (`augmentation::augmented`: an unarmed unit's Damage and FiringDuration), a copy. The one source of a unit's attack
 /// attributes for what it does in the world: phase 5e and the behaviours (`orders::world::Unit::attrs`), which read it
 /// by reference ([`weapon_ref`]). `None` for an object without an attack.
@@ -184,9 +184,9 @@ pub fn weapon(o: &Object, research: Research) -> Option<AttackAttrs> {
     weapon_ref(o, research, &mut None).copied()
 }
 
-/// (M5-N1a) [`weapon`] by reference: the weapon in hand without an Augmentation (nor, M5-N11, a buff), else made in
+/// [`weapon`] by reference: the weapon in hand without an Augmentation (nor, M5-N11, a buff), else made in
 /// `slot`. The read of the behaviours' and phase 5e's loops over every unit, with nothing copied for a unit without one
-/// (inlined into them, as the other accessors are: `augmentation/stats.rs`). (M5-N11) An Inspire's faster attack
+/// (inlined into them, as the other accessors are: `augmentation/stats.rs`). An Inspire's faster attack
 /// after the Augmentations' effects (`buffs::inspired`: "different sources add up").
 #[inline]
 pub fn weapon_ref<'a>(o: &Object, research: Research, slot: &'a mut Option<AttackAttrs>) -> Option<&'a AttackAttrs> {
@@ -217,8 +217,8 @@ pub(crate) fn weapon_of(form: ObjectKind) -> Option<&'static AttackAttrs> {
 /// that attacks, a structure that attacks once complete (`Object::is_operational`: a site does nothing but cancel). What
 /// the auto-targeting scans rank first (`systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`:
 /// "threatening targets first"): the behaviours' (`orders::world`), and a structure's own pick ([`structures`]), whose
-/// snapshots add (M5-S2b) what a building's units inside threaten ([`Threats`], design change 0377). (M6-GH1) Not an
-/// aircraft out of ammo (`crate::aircraft::armed`), which attacks nothing, nor (M6-GH2) one on an Airfield's slot,
+/// snapshots add what a building's units inside threaten ([`Threats`], design change 0377). Not an
+/// aircraft out of ammo (`crate::aircraft::armed`), which attacks nothing, nor one on an Airfield's slot,
 /// which holds fire there (`crate::aircraft::may_fire`).
 pub(crate) fn threat(o: &Object) -> Option<TargetDomain> {
     weapon_in_hand(o)
@@ -236,32 +236,32 @@ pub struct AttackState {
     pub phase: Option<AttackPhase>,
     /// Ticks spent in `phase` so far.
     pub elapsed: u32,
-    /// (M4-O) The ground location the unit's behaviour engages (`systems/combat.md > AttackTarget > LocationTarget`,
+    /// The ground location the unit's behaviour engages (`systems/combat.md > AttackTarget > LocationTarget`,
     /// plan decision T47): an Attack Ground's (`orders::attack_ground`), for as long as the order runs: it keeps
     /// firing at the location until another order (design change 0293, answering Q0083 point 3). At most one of it and
     /// [`AttackState::target`] is set. Left out of files while unset, and out of the hash, so that the states saved
     /// before it existed load and hash as they did.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub location: Option<Vec2>,
-    /// (M5-U1) A unit's turret, its facing and its LockedTarget ([`turret`], plan decision T80): for a unit with
+    /// A unit's turret, its facing and its LockedTarget ([`turret`], plan decision T80): for a unit with
     /// TurretAttributes, from the first time its turret locks or turns. Its attack sequence runs at the LockedTarget,
     /// not at [`AttackState::target`], which stays what its base's behaviour engages. Left out of files while unset,
     /// and out of the hash, as the location.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub turret: Option<TurretState>,
-    /// (M5-K) The Target Lock under way, locking or locked ([`target_lock`], `factions/gdo/units/rocketman.md > Target
+    /// The Target Lock under way, locking or locked ([`target_lock`], `factions/gdo/units/rocketman.md > Target
     /// Lock`): set as its order starts (`orders::target_lock`), until it breaks. Left out of files while unset, and
     /// out of the hash, as the location.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_lock: Option<TargetLock>,
-    /// (M6-GR) A consumer structure's sequence at low Power ([`power`], design change 0423): the share of a tick it has
+    /// A consumer structure's sequence at low Power ([`power`], design change 0423): the share of a tick it has
     /// banked toward its phase's next tick, in `RATIO_ONE`s. 0 at full speed, and whenever no sequence runs, so for
     /// every unit. Left out of files while 0, and out of the hash, as the location.
     #[serde(default, skip_serializing_if = "power_carry_is_none")]
     pub power_carry: u32,
 }
 
-/// (M6-GR) Whether a sequence has no share of a tick banked ([`AttackState::power_carry`]): left out of files.
+/// Whether a sequence has no share of a tick banked ([`AttackState::power_carry`]): left out of files.
 fn power_carry_is_none(carry: &u32) -> bool {
     *carry == 0
 }
@@ -273,7 +273,7 @@ impl AttackState {
     /// (`systems/combat.md > Reloading`).
     pub fn engage(&mut self, target: Option<ObjectId>) {
         let interrupted = match self.phase {
-            // (M5-U1) A turret aims at its LockedTarget, which the base's target leaves as it is (`AttackState::lock`).
+            // A turret aims at its LockedTarget, which the base's target leaves as it is (`AttackState::lock`).
             Some(AttackPhase::Aiming { target: aimed }) => self.turret.is_none() && Some(aimed) != target,
             Some(AttackPhase::AimingAt { .. }) => true,
             _ => false,
@@ -285,7 +285,7 @@ impl AttackState {
         self.location = None;
     }
 
-    /// (M4-O) The unit's behaviour engages the ground location `at` (`systems/controls/command_behaviors.md >
+    /// The unit's behaviour engages the ground location `at` (`systems/controls/command_behaviors.md >
     /// AttackingLocation`), and no object: as [`AttackState::engage`], an aim at anything else is interrupted.
     pub fn engage_ground(&mut self, at: Vec2) {
         let interrupted = match self.phase {
@@ -301,7 +301,7 @@ impl AttackState {
     }
 
     /// The removal path (`Sim::remove_objects`): the objects `gone` (sorted by id) left the game. The unit no longer
-    /// engages them, nor does its turret lock them, nor (M5-K) its Target Lock; an attack aimed at one is cancelled,
+    /// engages them, nor does its turret lock them, nor its Target Lock; an attack aimed at one is cancelled,
     /// and one being fired at one hits nothing.
     pub fn forget(&mut self, gone: &[ObjectId]) {
         let is_gone = |id: ObjectId| gone.binary_search(&id).is_ok();
@@ -313,7 +313,7 @@ impl AttackState {
         {
             turret.locked = None;
         }
-        // (M5-K) "The lock (or the locking in progress) breaks when [...] the target dies".
+        // "The lock (or the locking in progress) breaks when [...] the target dies".
         if self.target_lock.is_some_and(|lock| is_gone(lock.target)) {
             self.target_lock = None;
         }
@@ -348,7 +348,7 @@ impl AttackState {
 /// `TurretSourceBaseActions`), and so may every object without an attack. The movement step (5d) holds a unit that may
 /// not, keeping its goal; the behaviours (5a) don't start a chase then. Before 5e it reads the phase the last tick
 /// left, which is the one this tick runs in; a Stop or a new target in 5a has already cancelled an aim. A unit that
-/// converts its weapon holds still whatever its attack (`conversion`: "The unit converts in place"), and so (M6-GD)
+/// converts its weapon holds still whatever its attack (`conversion`: "The unit converts in place"), and so
 /// does an operator with its drone out (`crate::tether`: "The Drone Operator **cannot move** while it has a drone
 /// active").
 pub fn may_move(o: &Object) -> bool {
@@ -368,7 +368,7 @@ pub fn may_turn(o: &Object) -> bool {
 /// Both rules come to the same in the design's phase table: the base is either free or held by the attack. For a
 /// unit of `kind` whose attack is in `state` (the behaviours hold a unit's parts, not the object).
 ///
-/// (M4-O) A DoublyDisjointed attack frees the base once its projectile is away: `systems/combat.md >
+/// A DoublyDisjointed attack frees the base once its projectile is away: `systems/combat.md >
 /// DoublyDisjointed`, "The unit is free after the projectile spawns", which plan decision T48 reads as the unit going
 /// on into Cooldown and Reload free to move. Its Cooldown still can't be interrupted.
 pub(crate) fn base_is_free(kind: ObjectKind, state: Option<&AttackState>) -> bool {

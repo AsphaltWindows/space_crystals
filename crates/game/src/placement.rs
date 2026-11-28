@@ -6,11 +6,11 @@
 //! (`crate::command_ui::InterfaceState::AwaitingPlacement`); this module only shows it:
 //! - [`ghost`]: "A ghost preview of the building follows the cursor, snapped to the grid", green or red tile by tile
 //!   as the check its builder faces has it now (design change 0093; the Drones' as far as the player knows, design
-//!   change 0120), with the letters of its sides (design change 0079). It is the cursor over the map: no pointer
+//!   change 0120), with the letters of its sides. It is the cursor over the map: no pointer
 //!   shows there (`crate::command_ui::cursor`). A Warp In's ghost stands on its Beacon instead, whatever the cursor
-//!   does (design change 0121), and the pointer shows;
+//!   does, and the pointer shows;
 //! - [`overlay`]: "The player's current GDO build area is highlighted as a semi-transparent overlay on the ground",
-//!   the area only (design change 0093), redrawn only when the area or the map changes; while a GDO constructor
+//!   the area only, redrawn only when the area or the map changes; while a GDO constructor
 //!   places its building;
 //! - [`ghost_area`]: the Tier 1 Tunnel Area of a Tunnel ghost, green or red as the check finds it (slice M4-J1,
 //!   design change 0242), within the rings of its later tiers ([`tunnel_areas`]);

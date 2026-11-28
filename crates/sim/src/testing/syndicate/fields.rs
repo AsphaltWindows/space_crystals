@@ -41,15 +41,15 @@ fn patch() -> SpawnSettings {
     }
 }
 
-/// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Syndicate economy check > Reference layout`
-/// (design change 0259): "one Tunnel with its crystal hatch facing a single patch at each distance", here `distance`
+/// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Syndicate economy check > Reference layout`:
+/// "one Tunnel with its crystal hatch facing a single patch at each distance", here `distance`
 /// grid units from the hatch square, edge to edge (0259: "measured edge to edge, from the patch's edge to the Tunnel's
 /// crystal hatch"), on a flat 30 × 20 map. The Tunnel ([`FIELD_TUNNEL`]) is unturned at tiles (6, 6) to (9, 9), Side A
 /// to the north and Side B to the east, so its crystal hatch is tile (9, 8) (`tunnel::hatch_square`); the patch
 /// ([`FIELD_PATCH`], [`FIELD_RESERVE`]) lies east of it in the same row, on tile (10 + `distance`, 8). The `agents`
 /// (ids 3 on) start in a row south-east of the Tunnel, on the centres of tiles (12, 12), (13, 12) and on, as
 /// `tests/agent_gathering/` stands them. Player 1 has the Syndicate's starting banks. "The reference layout is only a
-/// benchmark" (design change 0108): nothing in the game assumes it.
+/// benchmark": nothing in the game assumes it.
 pub fn reference_field(distance: i32, agents: u32) -> Scenario {
     let mut builder = flat(30, 20)
         .spawn(ObjectKind::Tunnel, Some(FIELD_PLAYER), tile(6, 6))

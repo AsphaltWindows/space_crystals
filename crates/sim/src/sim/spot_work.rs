@@ -48,7 +48,7 @@ impl Sim {
     /// - in the ticks that are multiples of `tuning::construction::Construction::respot_ticks`, a unit whose walk is
     ///   over takes the place where it stands as its spot if it is within reach of the footprint, so that a unit that
     ///   stopped short of its spot doesn't keep another from the spot it stands on; out of reach, it looks for a free
-    ///   spot on the builders' wall, its own claim aside, and walks there if it finds one. (M5-J1) One whose walk ended
+    ///   spot on the builders' wall, its own claim aside, and walks there if it finds one. One whose walk ended
     ///   on the footprint itself, short of its spot ([`on_site`], as the placement check counts a unit on it: a group's
     ///   Build before its site starts), looks as one without a spot does, on row 0 and then on every row from the third
     ///   on, and with none on the whole map its order ends ([`Sim::no_spot`]): the site waits for its own Recruits to

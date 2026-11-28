@@ -1,4 +1,4 @@
-//! The Hand of Heaven — `factions/cults/units/hand_of_heaven.md` (design changes 0361 and 0363).
+//! The Hand of Heaven — `factions/cults/units/hand_of_heaven.md`.
 
 use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
@@ -11,7 +11,7 @@ use crate::units::SU_PER_GU;
 /// `factions/cults/units/hand_of_heaven.md`: "The Cults' **long-range, mobile, semi-ballistic missile platform**, built
 /// at the Chop Shop", "a **shoot-and-scoot** unit". Its numbers (slice M5-G2, plan decision T69): it drives by the
 /// tread law of SpeedTurnRadiusMovement (slice M5-V3, `crate::movement`), and its launcher turns within its arc at its
-/// rate (`crate::combat::turret`). (M5-N10) The Chop Shop builds it of three Recruits (its "**W: Build Hand of
+/// rate (`crate::combat::turret`). The Chop Shop builds it of three Recruits (its "**W: Build Hand of
 /// Heaven**", design change 0444; `crate::defs::cults::structures::chop_shop`). Its hull aims it ("to aim at most
 /// targets the vehicle must **stop and turn its hull** to face them"), as its turret and its TrackedVehicle base say
 /// (`crate::combat::turret::aims_by_hull`): a target in range but outside the launcher's arc stops it, and phase 5d

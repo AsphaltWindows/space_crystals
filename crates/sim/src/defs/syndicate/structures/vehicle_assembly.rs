@@ -11,8 +11,8 @@ use crate::player::Faction;
 /// with slice M6-SK (plan decision T84, by T69's rule); slice M6-SV makes it live: a Tier 2 Tunnel builds it
 /// ([`VEHICLE_ASSEMBLY_EXPANSION`], its ExpandMenu entry its kind), and its production is the Hideout's
 /// (`ExitRule::Network`, plan decision T100: into the Tunnel Network, out of a Tier 2+ Tunnel's Side A), the Assault
-/// Bike its first recipe, (slice M6-SB) the Shadebringer its second and (M6-ST1) the Subterranean Transport its third;
-/// the Laser Battery its third (M6-SL), in its panel slot.
+/// Bike its first recipe, the Shadebringer its second and the Subterranean Transport its third;
+/// the Laser Battery its third, in its panel slot.
 /// Its numbers are the design's "Placeholder stats".
 pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
     kind: ObjectKind::VehicleAssembly,
@@ -29,7 +29,7 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
     sight_range: 0.0,
     max_hp: Some(600.0),                     // MaxHP 600
     armor: Armor { point: 6.0, full: 54.0 }, // PointArmor 6, FullArmor 54 (underground expansion, n = 6)
-    // `core/map.md > Elevation` (design change 0005): "Syndicate underground expansions (inside a Tunnel Area) may be
+    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
     // placed on sloped tiles".
     needs_flat_ground: false,
     structure: Some(StructureDef {
@@ -39,8 +39,8 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
         power: 0,
         // `> Placeholder stats`: "Panel as the Hideout": the Hideout's production, into the Tunnel Network
         // (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`), its recipes the
-        // consts below, in the panel's order, each live with its unit's slice: the Assault Bike (slice M6-SV) and the
-        // Shadebringer (slice M6-SB) and the Subterranean Transport (slice M6-ST1).
+        // consts below, in the panel's order, each live with its unit's slice: the Assault Bike and the
+        // Shadebringer and the Subterranean Transport.
         production: Some(ProductionDef {
             exits: ExitRule::Network,
             recipes: &[
@@ -67,7 +67,7 @@ pub(crate) const VEHICLE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 2,     // Tier Requirement - 2
     cost: 250,   // Cost 250 Space Crystals
     frames: 480, // Build Time 480 frames (30 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254): "the ConstructionHP
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
     // Rule applies to every expansion (starts at 10%, grows with progress)".
     start_hp: 0.1,
 };
@@ -78,7 +78,7 @@ pub(crate) const VEHICLE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
 // Transport** (requires a Forge)"); the TunnelSpaceCosts are the units' own (`UnitDef::tunnel_space_cost`). Its panel
 // is "as the Hideout: **Q** Assault Bike, **W** Shadebringer, **E** Laser Battery, **R** Subterranean Transport".
 
-/// Q: the Assault Bike (slice M6-SV).
+/// Q: the Assault Bike.
 pub(crate) const ASSAULT_BIKE_RECIPE: Recipe = Recipe {
     kind: ObjectKind::AssaultBike,
     cost: 125,
@@ -87,7 +87,7 @@ pub(crate) const ASSAULT_BIKE_RECIPE: Recipe = Recipe {
     supplies: 0,
 };
 
-/// W: the Shadebringer, behind a Vault (slice M6-SB).
+/// W: the Shadebringer, behind a Vault.
 pub(crate) const SHADEBRINGER_RECIPE: Recipe = Recipe {
     kind: ObjectKind::Shadebringer,
     cost: 150,
@@ -105,7 +105,7 @@ pub(crate) const LASER_BATTERY_RECIPE: Recipe = Recipe {
     supplies: 0,
 };
 
-/// R: the Subterranean Transport, behind a Forge (slice M6-ST1).
+/// R: the Subterranean Transport, behind a Forge.
 pub(crate) const SUBTERRANEAN_TRANSPORT_RECIPE: Recipe = Recipe {
     kind: ObjectKind::SubterraneanTransport,
     cost: 200,
@@ -119,11 +119,11 @@ mod tests {
     use super::*;
     use crate::defs::syndicate::tests::assert_expansion;
 
-    /// The stat block (design change 0367): an underground structure, 3×3, MaxHP 600, the expansions' 6 / 54, behind a
+    /// The stat block: an underground structure, 3×3, MaxHP 600, the expansions' 6 / 54, behind a
     /// Chemical Plant; a Tier 2 Tunnel's for 250 Space Crystals in 480 frames, from 10% of its MaxHP. Its four recipes,
-    /// in its panel's order, each with its unit's TechPrerequisite; live (slice M6-SV), its production the Hideout's
-    /// into the Tunnel Network, with the Assault Bike's, (slice M6-SB) the Shadebringer's and (M6-ST1) the Subterranean
-    /// Transport's, (M6-SL) the Laser Battery's.
+    /// in its panel's order, each with its unit's TechPrerequisite; live, its production the Hideout's
+    /// into the Tunnel Network, with the Assault Bike's, the Shadebringer's and the Subterranean
+    /// Transport's, the Laser Battery's.
     #[test]
     fn the_vehicle_assembly_follows_the_design() {
         let expansion = ExpansionDef {

@@ -1,4 +1,4 @@
-//! (M5-N4b) Shroud's clouds (plan decision T77, amended by design change 0334): `factions/cults/units/disciple.md >
+//! Shroud's clouds (plan decision T77, amended by design change 0334): `factions/cults/units/disciple.md >
 //! Spells > Shroud`. The Disciple's channel is its order (`OrderKind::Shroud`, `orders::shroud`: it stands, its energy
 //! drained); this module keeps the clouds of the units that channel, their buffers and their releases, and phase 5e
 //! absorbs the hits and applies the releases (`combat::damage::absorb`, `combat::damage::release`).
@@ -12,7 +12,7 @@
 //!   or a dry pool ends one (`Sim::step`, [`Clouds::update`]), so that a cloud protects from the tick its channel
 //!   starts; and again at the end of the tick, for the channels that ended after 5a: a unit killed in 5e, or a
 //!   defeated player's units, whose orders the defeat clears ([`Clouds::settle`]).
-//! - **The linger** (M6-CM, design change 0448): "when the channel ends, by the Disciple's death or for any other
+//! - **The linger**: "when the channel ends, by the Disciple's death or for any other
 //!   reason, the cloud **stays for 1.5 s (24 frames, placeholder)** and keeps absorbing as usual. It stays **where it
 //!   was** (designer's reading: the Disciple may walk away meanwhile). When it vanishes, its buffer is released as
 //!   below": a channel that ends leaves its circle where it was, a lingering member ([`Member::until`]),
@@ -59,7 +59,7 @@ use crate::orders::{ActiveOrder, OrderKind};
 use crate::ruleset::rules;
 use crate::units::{Tick, gu};
 
-/// One channel of a cloud: a unit that channels Shroud, and its circle (module docs); (M6-CM) or one that did, its
+/// One channel of a cloud: a unit that channels Shroud, and its circle (module docs); or one that did, its
 /// circle lingering where it was.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -73,7 +73,7 @@ pub struct Member {
     pub at: Vec2,
     /// Its circle's radius, space units: its type's Shroud's (`defs::ShroudDef::radius`).
     pub radius: f32,
-    /// (M6-CM) Once its channel has ended, the tick its circle vanishes, `Spells::linger` after the tick of the end
+    /// Once its channel has ended, the tick its circle vanishes, `Spells::linger` after the tick of the end
     /// (module docs: "the cloud **stays for 1.5 s (24 frames, placeholder)** and keeps absorbing as usual"); `None`
     /// while the unit channels. Hashed and saved only while set: never with a linger of 0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -105,7 +105,7 @@ impl Member {
 }
 
 /// The channel `o` has now, if it channels Shroud: its current order is a Shroud and its type casts it (module docs).
-/// (M6-CM) Not an illusion's, whose order only mirrors its parent's channel (`crate::mirage`: "its illusions **play
+/// Not an illusion's, whose order only mirrors its parent's channel (`crate::mirage`: "its illusions **play
 /// the same channelling animation**, but make **no cloud**").
 pub fn member(o: &Object) -> Option<Member> {
     let ActiveOrder { order, since, .. } = o.orders.as_ref()?.current.as_ref()?;
@@ -122,7 +122,7 @@ pub fn member(o: &Object) -> Option<Member> {
     })
 }
 
-/// (M6-CM) Whether `o` stands channelling: its current order is a Shroud. A Disciple that channels, and an illusion
+/// Whether `o` stands channelling: its current order is a Shroud. A Disciple that channels, and an illusion
 /// that mirrors its parent's channel, which makes no cloud ([`member`]): the stance the client draws alike for both
 /// (`factions/cults/units/disciple.md > Spells > Mirage`: "its illusions **play the same channelling animation**, but
 /// make **no cloud** (so a watching enemy can tell which one is real while it channels)").
@@ -397,7 +397,7 @@ impl StateHash for Member {
         since.hash(h);
         at.hash(h);
         radius.hash(h);
-        // (M6-CM) Only a lingering circle has one, under a tag of its own, so that the states without one hash as
+        // Only a lingering circle has one, under a tag of its own, so that the states without one hash as
         // they did before the linger.
         if let Some(until) = until {
             h.tag(1);

@@ -33,7 +33,7 @@ pub(super) fn to_patch(
         Site::Nowhere => return end(state, unit),
     };
     // `factions/colonists/units/drone.md > Gathering`: MiningReach. A leg that ended short of the patch counts as
-    // arriving, out of reach (0141).
+    // arriving, out of reach.
     let in_reach = unit.shape().gap(&target) <= def.crystals.pick_up_reach;
     let ended = state.moving && unit.mover.status != MoveStatus::Moving;
     if !in_reach && !ended {
@@ -65,7 +65,7 @@ pub(super) fn to_patch(
     }
     // `factions/colonists/units/drone.md > Patch Occupancy`: "When a Drone arrives at an occupied patch, it goes to the
     // nearest unoccupied patch to itself instead" (0132, item 1; and item 3: one sent on that finds that patch taken
-    // too "starts over from there"), and so it does at a patch it can't reach (0141). With none, it waits.
+    // too "starts over from there"), and so it does at a patch it can't reach. With none, it waits.
     if let Some(other) = search(world, claims, unit, def, Some(patch.id)).free {
         go_on(kind, state, (unit.id, unit.owner), other, !def.shares_patches, claims);
         return Flow::Next;
@@ -92,7 +92,7 @@ pub(super) fn wait(
         Site::Nowhere => return end(state, unit),
     };
     // 0132, item 1: it "mines it as soon as it frees up"; 0133: the lowest id of those waiting there. Not one out of
-    // its owner's sight (design change 0139).
+    // its owner's sight.
     let in_reach = unit.shape().gap(&patch.shape) <= def.crystals.pick_up_reach;
     if in_reach && patch.seen && !taken(world, claims, def, patch.id, unit.id, true) {
         claim(claims, def, patch.id, unit);

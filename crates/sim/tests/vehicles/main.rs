@@ -9,12 +9,12 @@
 //!
 //! One test binary:
 //! - `speed`: from rest to full speed in its 8th tick, a Stop's 8 ticks and 28 su, braking onto its goal;
-//! - `turning`: a 90° turn at full speed on its 64 su circle; the forward loop to a point just behind it (0353);
+//! - `turning`: a 90° turn at full speed on its 64 su circle; the forward loop to a point just behind it;
 //! - `reverse`: the Reverse order (W): backing up at 3 su a tick at most, turning at |v| / r; who takes it;
 //! - `walls`: pressed against a wall at an angle, and nose first (0035's Verification), it scrapes free; Rugged
 //!   terrain is no ground for it;
 //! - `crowds`: eight Seekers through a field of idle own infantry, which steps aside, and an idle Seeker that stays
-//!   put when infantry bumps it (0353).
+//!   put when infantry bumps it.
 
 mod crowds;
 mod reverse;

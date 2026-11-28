@@ -47,7 +47,7 @@ pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
             target_domain: TargetDomain::Ground,   // TargetDomain: Ground
             target_type: TargetType::SingleTarget, // TargetType: SingleTarget
             damage: 15.0,                          // Damage: 15
-            // Range: melee (adjacent contact): a reach of 8 su, a placeholder (design change 0149).
+            // Range: melee (adjacent contact): a reach of 8 su, a placeholder.
             range: MELEE_CONTACT_GU,
             min_range: 0.0,         // none listed: contact is as near as a target gets
             projectile_speed: None, // FullyConnected: no projectile

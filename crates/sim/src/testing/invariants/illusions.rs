@@ -1,4 +1,4 @@
-//! (M6-CM) The illusion invariant M1 (`crate::mirage`, `Object::illusion_of`): an illusion's parent is in the game, on
+//! The illusion invariant M1 (`crate::mirage`, `Object::illusion_of`): an illusion's parent is in the game, on
 //! the map or held off it, made before it (the orders' phase gives the parent its turn first: `orders::run::update`),
 //! no illusion itself, and of the illusion's own type, a type that casts Mirage; a parent has no more illusions than
 //! its Mirage makes ("a Disciple never has more than one set", `factions/cults/units/disciple.md > Spells > Mirage`);

@@ -76,7 +76,7 @@ fn said(app: &App) -> Option<(&'static str, sc_sim::Tick)> {
     feedback.since.map(|since| (feedback.text, since))
 }
 
-/// `factions/gdo/units/drone_operator.md > Placeholder stats`: "trained at the Barracks on **R** (Q0155) [...] Cost:
+/// `factions/gdo/units/drone_operator.md > Placeholder stats`: "trained at the Barracks on **R** [...] Cost:
 /// Barracks, 100 Space Crystals **+ 1 Supply**"; design change 0441: "greyed without it, with a feedback line that
 /// names Supplies". With a Career Campus and 1000 Space Crystals but no Supply, the Barracks' R is greyed, says "Not
 /// enough Supplies" when pressed and sends nothing. Given a Supply it trains: R sends the Train, which takes 100 Space

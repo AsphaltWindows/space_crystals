@@ -3,7 +3,7 @@
 //! Seeker**, **W: Build Hand of Heaven**, **E: Build Prayer-mobile** (greyed "Requires a Temple" until one stands),
 //! **A: Release** in the kind menu; **A: Eject All**, **C: Set Rally Point**, **X: Cancel Production**", design change
 //! 0444): the pool buildings' ([`super::armory`]), as the Airstrip's is ([`super::airstrip`]), its KindMenus its
-//! recipes' in their order, Q the Seeker's, (M5-N10) W the Hand of Heaven's and (M5-N11) E the Prayer-mobile's (placed
+//! recipes' in their order, Q the Seeker's, W the Hand of Heaven's and E the Prayer-mobile's (placed
 //! there by [`PanelTemplate::trains`]), each training named as the design names it, "Build Seeker", "Build Hand of
 //! Heaven" and "Build Prayer-mobile" (`PanelCommand::name_on`), its hint with its price (`Conditions::price`). A kind's
 //! training is greyed while fewer Recruits of the kind are free inside than the vehicle reserves, two for a Seeker or a

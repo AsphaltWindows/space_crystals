@@ -17,10 +17,10 @@ pub(crate) struct Body {
     /// units).
     pub owner: Option<PlayerId>,
     pub pos: Vec2,
-    /// The half extents of its box: half its Silhouette, or (M5-V1) for one that turns with its facing
+    /// The half extents of its box: half its Silhouette, or for one that turns with its facing
     /// ([`Body::oriented`]) of the bounding box of the turned Silhouette (`shape::bounding_half`).
     pub half: Vec2,
-    /// (M5-V1) For a unit whose Silhouette turns with its facing (`defs::ObjectDef::silhouette_turns`): how it lies.
+    /// For a unit whose Silhouette turns with its facing (`defs::ObjectDef::silhouette_turns`): how it lies.
     /// `None` for a square one, whose shape is its box, `half`.
     pub oriented: Option<Oriented>,
     /// Its latest displacement: this tick's if it already moved, else last tick's.
@@ -42,21 +42,21 @@ pub(crate) struct Body {
     /// Whether it is a Drone on a Gather job (`orders::gather::on_gather_job`, design change 0106): two such
     /// bodies don't collide ([`blocks`](super::blocks)).
     pub gathers: bool,
-    /// (M3-H2) Whether those waiting behind it share its `progress` (`super::stuck::leads`): it has got on since
+    /// Whether those waiting behind it share its `progress` (`super::stuck::leads`): it has got on since
     /// its leg began.
     pub leads: bool,
-    /// (M3-G2) `Mover::last_progress`, whether or not the unit is on its way: for one that stands, about when it
+    /// `Mover::last_progress`, whether or not the unit is on its way: for one that stands, about when it
     /// got there (its last leg's latest progress, or the tick that leg began). A unit queueing behind it reads
     /// from it whether it came to stand in its way since its last attempt at a way round (`super::stuck`).
     pub moved: Tick,
-    /// (M5-V4) Whether its move this tick crushes (`super::crush::drives`): set on the moving unit's own body for its
+    /// Whether its move this tick crushes (`super::crush::drives`): set on the moving unit's own body for its
     /// turn alone, false on every other body, as [`blocks`](super::blocks) reads only the mover's.
     pub crushes: bool,
-    /// (M5-V4) `UnitBaseDef::crushable`: a crusher's move goes through it if it is an enemy's ([`blocks`](super::blocks)).
+    /// `UnitBaseDef::crushable`: a crusher's move goes through it if it is an enemy's ([`blocks`](super::blocks)).
     pub crushable: bool,
 }
 
-/// (M5-V1) How a Silhouette that turns with its unit's facing lies (`systems/units.md > UnitCollision > Silhouette
+/// How a Silhouette that turns with its unit's facing lies (`systems/units.md > UnitCollision > Silhouette
 /// Rotation`): its length along the facing.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub(crate) struct Oriented {

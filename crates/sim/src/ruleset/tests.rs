@@ -139,7 +139,7 @@ fn only_numbers_change_without_a_new_game() {
     );
 }
 
-/// (M6-GD) The Drone Operator's stock and its drone's tether (`crate::stock`, `crate::tether`): their numbers apply
+/// The Drone Operator's stock and its drone's tether (`crate::stock`, `crate::tether`): their numbers apply
 /// live (the stock's size, start, price and frames, the leash and the battery); having one, and what a stock holds, are
 /// structure.
 #[test]
@@ -191,7 +191,7 @@ fn a_stock_and_a_tether_are_structure_and_their_numbers_live() {
     );
 }
 
-/// (M6-GA) A vehicle deploy is structure, the type it leads into included (`crate::vehicle_deploy`: a type's order and
+/// A vehicle deploy is structure, the type it leads into included (`crate::vehicle_deploy`: a type's order and
 /// its panel's R follow it), and its frames are a number that applies live.
 #[test]
 fn a_vehicle_deploy_is_structure_and_its_frames_live() {
@@ -243,7 +243,7 @@ fn a_surge_is_structure_and_its_numbers_live() {
     );
 }
 
-/// (M5-X1b) `Ruleset::non_finite` names the first number that isn't finite: an attack's NaN Damage, an infinite
+/// `Ruleset::non_finite` names the first number that isn't finite: an attack's NaN Damage, an infinite
 /// MaxHP, a tunable; none of the built-in rules'.
 #[test]
 fn a_number_that_isnt_finite_is_named() {
@@ -267,8 +267,8 @@ fn a_number_that_isnt_finite_is_named() {
     );
 }
 
-/// (M6-GH1) The Hornet's ammo and the Airfield's assignments (`crate::aircraft`): their numbers apply live (the
-/// rounds, the rearm frames and the capacity, and (M6-GH2) the landing's frames and the slots' layout,
+/// The Hornet's ammo and the Airfield's assignments (`crate::aircraft`): their numbers apply live (the
+/// rounds, the rearm frames and the capacity, and the landing's frames and the slots' layout,
 /// `crate::landing`); having them, the Airfield's pads (`ExitRule::Pad`) and the HoverCraft's braking by drag alone
 /// (`UnitBaseDef::brakes_by_drag`) are structure.
 #[test]
@@ -396,7 +396,7 @@ fn a_supply_loop_is_structure_and_its_numbers_live() {
     );
 }
 
-/// (M6-SN) The Null Chamber's service (`StructureDef::chamber`, `network::services`): its numbers apply live (the
+/// The Null Chamber's service (`StructureDef::chamber`, `network::services`): its numbers apply live (the
 /// slots, the turn, and the buff's duration, sight and reduction); having one is structure, the Null Chamber's as
 /// another type's.
 #[test]
@@ -433,7 +433,7 @@ fn a_chamber_is_structure_and_its_numbers_live() {
     );
 }
 
-/// (M6-CM) The Disciple's Mirage (`crate::mirage`): its numbers apply live (its cost, its count of illusions, their
+/// The Disciple's Mirage (`crate::mirage`): its numbers apply live (its cost, its count of illusions, their
 /// offset and the damage they take; the search for a blocked spot's and the cloud's linger, tunables); having it, a
 /// spell of a unit's (`SpellDef::Mirage`), is structure.
 #[test]
@@ -493,7 +493,7 @@ fn a_mirage_is_structure_and_its_numbers_live() {
     );
 }
 
-/// (M6-SB) The Shadebringer's tanks and the Vault's service (`crate::patches`, `network::services`): their numbers apply
+/// The Shadebringer's tanks and the Vault's service (`crate::patches`, `network::services`): their numbers apply
 /// live (a tank's capacity, drain, refill, its patches' life and width, its slow's share and time, the Vault's slots,
 /// and the trail's spacing, a tunable); having a tank, and so its toggle, what it lays, whether its patches slow and
 /// which bases, and having a Vault's service are structure, the Shadebringer's and the Vault's as another type's.
@@ -594,7 +594,7 @@ fn tanks_and_a_vault_are_structure_and_their_numbers_live() {
     );
 }
 
-/// (M6-ST1) A carrier's hold is structure, what it takes included (`crate::carry`: who boards, and the panel's F,
+/// A carrier's hold is structure, what it takes included (`crate::carry`: who boards, and the panel's F,
 /// follow it), and its numbers apply live (its capacity, a base's places); a type's own Domain, crushing and
 /// yielding over its base's are structure too (`UnitDef::domain`: its collision layer and its grids follow it).
 #[test]

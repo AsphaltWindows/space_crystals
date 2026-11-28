@@ -2,9 +2,9 @@
 //! `core/entities.md > Structure Type > Exit Doorway`): "half inside the building, at the middle of the exit side",
 //! facing out, or as far in as it takes to stand clear of a unit right in front of the doorway; then straight out by
 //! its FixedTurnRadiusMovement (slice M5-V2, `movement::doorway`), or to the rally point. Its 56 × 40 Silhouette turns
-//! with its facing (slice M5-V1), so out of a side that faces north or south it is 56 su deep and 40 su across. (M5-S8)
+//! with its facing, so out of a side that faces north or south it is 56 su deep and 40 su across.
 //! A Chop Shop starts with a rally point (`rally.rs`, design change 0446): the tests of a Seeker with none clear it
-//! first, as the player does by rallying on the building itself (design change 0447).
+//! first, as the player does by rallying on the building itself.
 
 use sc_sim::production::Doorway;
 use sc_sim::{BuildingOrientation, Rotation, math};
@@ -30,7 +30,7 @@ fn turned(rotation: Rotation, count: u32) -> (TestSim, Vec<ObjectId>) {
     (t, order)
 }
 
-/// (M5-S8) `building`'s rally point, if it has one.
+/// `building`'s rally point, if it has one.
 fn rally_of(t: &TestSim, building: ObjectId) -> Option<sc_sim::production::Rally> {
     t.sim().object(building)?.production.as_ref()?.rally
 }
@@ -135,7 +135,7 @@ fn with_no_rally_point_it_drives_straight_out_and_stops_just_clear() {
 /// Structure Type > Exit Doorway`, "If the way is blocked, it stops in the doorway" and "While a unit still stands in
 /// it, the building pauses"; design change 0353, an idle vehicle never makes way). The first parks just clear of side C
 /// (above); the second comes out behind it, fully inside the doorway, its box touching the first's, and stands there
-/// for good, the doorway occupied: a third waits inside until the player moves the first. (M5-S8) Design change 0447's
+/// for good, the doorway occupied: a third waits inside until the player moves the first. Design change 0447's
 /// Verification: "Select a new Chop Shop and right-click it: its default rally point disappears; a second Seeker then
 /// stalls behind the first, as before 0446" ("A cleared vehicle building leaves the stall to the player",
 /// `core/entities.md > Entrance and exit > Exit Doorway` point 7): the new Chop Shop's rally point, cleared by Set

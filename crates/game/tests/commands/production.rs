@@ -2,8 +2,8 @@
 //! M2-H1): Q trains a Peacekeeper and X cancels the last unit queued, by hotkey and by button, as one
 //! `Command::Production` to every selected Barracks (no smart-casting, design changes 0071 and 0075: the sim orders
 //! the payments, 0083, and the player hears when crystals fell short). A Train or a Cancel Production that the
-//! command gate would refuse shows disabled and does nothing (0081); Unit Control never does: it is checked when
-//! production starts, and the player hears when a Barracks waits for it (design change 0143).
+//! command gate would refuse shows disabled and does nothing; Unit Control never does: it is checked when
+//! production starts, and the player hears when a Barracks waits for it.
 
 use bevy::prelude::*;
 use sc_sim::{ArmyResource, Command, ObjectKind, PlayerId, ProductionCommand};
@@ -108,7 +108,7 @@ fn feedback(app: &App) -> Option<&'static str> {
     feedback.since.map(|_| feedback.text)
 }
 
-/// No smart-casting (design changes 0071 and 0075): with three Barracks selected, Q and X each go to all of them as
+/// No smart-casting: with three Barracks selected, Q and X each go to all of them as
 /// one command, by hotkey and by button. With Space Crystals for two Peacekeepers only, Q still goes to all three,
 /// the sim queues the unit at the two with the least work queued, ties by id, and the player is told the crystals
 /// fell short (0083's first verification and its feedback).
@@ -227,7 +227,7 @@ fn q_stays_available_at_the_unit_control_cap() {
 }
 
 /// `> ObjectInterfaceState[Barracks]`: "E: Build Field Engineer [...] Only available if the player owns at least one
-/// Career Campus" (design change 0328; slice M5-N9). Without one, E is greyed, says "Requires a Career Campus" when
+/// Career Campus". Without one, E is greyed, says "Requires a Career Campus" when
 /// pressed and sends nothing; with a Career Campus (a debug spawn) it queues a Field Engineer for 75 Space Crystals and
 /// its Supply, 1 (`factions/gdo/units/field_engineer.md > Placeholder stats`), which the bank holds. The Career Campus
 /// lost, E is greyed again, and the Field Engineer stays queued (`core/tech_and_research.md > Tech Prerequisites > Unit

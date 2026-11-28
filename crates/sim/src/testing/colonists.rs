@@ -320,7 +320,7 @@ pub const FIELD_SITES: [TilePos; 8] = [
 /// the Starting Conditions (`factions/colonists/economy.md > Starting Conditions`: "one pre-built Egress Node, one
 /// pre-built Robo Portal [...] and four Drones"; 100 Space Crystals, `ScenarioBuilder::faction`) it is the Colonists'
 /// start on the reference field; with more, the field at a number of Drones. Player 2 has nothing. "The reference
-/// layout is only a benchmark" (design change 0108): nothing in the game assumes it.
+/// layout is only a benchmark": nothing in the game assumes it.
 pub fn reference_field(drones: u32) -> Scenario {
     let mut builder =
         ScenarioBuilder::new(&vec![".".repeat(16); 17].join("\n")).faction(FIELD_PLAYER, Faction::Colonists);

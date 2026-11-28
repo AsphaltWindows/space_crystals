@@ -1,5 +1,5 @@
-//! When a Gather ends (design change 0123), a Deploy queued behind a Drop Off (0127), and a patch that runs out
-//! while a Drone is on its way to it (0134).
+//! When a Gather ends, a Deploy queued behind a Drop Off, and a patch that runs out
+//! while a Drone is on its way to it.
 
 use sc_sim::Faction;
 use sc_sim::deploy;
@@ -101,7 +101,7 @@ fn with_the_next_patch_8_grid_units_away_the_drones_deliver_and_idle() {
 }
 
 /// Design change 0127 (its Verification: "Right-click the node, then Shift-place a Beacon: after delivering it goes
-/// to deploy"): a Drop Off is only a delivery, and the Deploy queued behind it (slice M3-F) starts once the load is
+/// to deploy"): a Drop Off is only a delivery, and the Deploy queued behind it starts once the load is
 /// in.
 #[test]
 fn a_deploy_queued_behind_a_drop_off_starts_once_the_load_is_delivered() {

@@ -1,4 +1,4 @@
-//! (M5-K) The Rocketman's R, Target Lock: it awaits an enemy unit or structure the player sees now, where a click gives
+//! The Rocketman's R, Target Lock: it awaits an enemy unit or structure the player sees now, where a click gives
 //! a Target Lock order on it, under the Attack pointer (placeholder); anything else is an invalid target, under the
 //! Inactive pointer.
 

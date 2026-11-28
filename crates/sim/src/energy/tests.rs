@@ -66,7 +66,7 @@ fn energy_regenerates_up_to_the_maximum() {
     assert_eq!(regenerate(u32::MAX - 1, 2048, u32::MAX), u32::MAX, "no overflow");
 }
 
-/// (M5-N4b) A spell spends all of a cost or nothing, never below 0, and needs what it needs exactly: 10 points is
+/// A spell spends all of a cost or nothing, never below 0, and needs what it needs exactly: 10 points is
 /// 655,360 units, and one unit less isn't enough.
 #[test]
 fn spending_is_all_or_nothing_and_the_need_compares_exactly() {

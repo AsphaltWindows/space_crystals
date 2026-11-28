@@ -32,7 +32,7 @@ One kind (plan decision T54, slices M4-R1 and M4-R2): its own files, and one lin
    `EJECT_MENU_ORDER` (`NEVER_INSIDE`, `defs/syndicate/tests.rs`). A kind registered before its slice makes it (the
    GDO's, slice M6-GK) keeps its `Recipe` in its def module, held in `defs::PLANNED_RECIPES` with its producer; its
    slice moves it into the producer's `constructs`, `production` or `builds` (and its `Planned` menu entry, if it has
-   one, becomes its command). (M6-GH1) An aircraft that rearms at an Airfield (the Hornet and, slice M6-GL, the
+   one, becomes its command). An aircraft that rearms at an Airfield (the Hornet and, slice M6-GL, the
    Dragonfly) has its ammo in `UnitDef::ammo` (an `AmmoDef`), which alone gives it `Object::aircraft`, its assignment,
    the gate's ammo checks, its F Return to Base and its pips (*Production > The Airfield*), and, a Glider, its landing
    approach (`movement/approach.rs`); an Airfield's limit is its `StructureDef::airfield` (an `AirfieldDef`).

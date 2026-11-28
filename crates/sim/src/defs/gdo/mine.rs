@@ -1,6 +1,6 @@
-//! The GDO's mine — `factions/gdo/units/twister.md > Mines` (design change 0366, slice M6-GK): what a Twister lays.
+//! The GDO's mine — `factions/gdo/units/twister.md > Mines`: what a Twister lays.
 //! "**What a mine is** (user, 2026-11-26; Q0160): **closer to a permanently deployed unit** than to a structure. It is
-//! **not a structure** [...] and it **can be selected** by its owner, like a unit" (design change 0426): an object of
+//! **not a structure** [...] and it **can be selected** by its owner, like a unit": an object of
 //! a category of its own ([`Category::Mine`], plan decision T90), with a Silhouette and neither unit nor structure
 //! attributes, so that it neither moves nor collides, nor counts as a building. Its numbers are the design's
 //! "Placeholder stats". Nothing lays one until slice M6-GM, whose are its trigger and its blast ("activation radius
@@ -10,7 +10,7 @@
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/units/twister.md > Mines`: its placeholder stats (design change 0366).
+/// `factions/gdo/units/twister.md > Mines`: its placeholder stats.
 pub(crate) const MINE: ObjectDef = ObjectDef {
     kind: ObjectKind::Mine,
     name: "Mine",
@@ -37,7 +37,7 @@ mod tests {
     use super::*;
 
     /// A GDO mine: a 16×16 su object of its own category, selectable and Groupable, MaxHP 40, with neither unit nor
-    /// structure attributes, and so no movement, no tile footprint and no Unit Control (design change 0426).
+    /// structure attributes, and so no movement, no tile footprint and no Unit Control.
     #[test]
     fn the_mine_follows_the_design() {
         let def = ObjectKind::Mine.def();

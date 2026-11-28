@@ -1,5 +1,5 @@
-//! The Prayer-mobile — `factions/cults/units/prayer_mobile.md` (design changes 0364 and 0365): its numbers, and
-//! (M5-N11) those of its two abilities, Inspire ([`INSPIRE`]) and Suppress ([`SUPPRESS`]), which `AreaAbility::def`
+//! The Prayer-mobile — `factions/cults/units/prayer_mobile.md`: its numbers, and
+//! those of its two abilities, Inspire ([`INSPIRE`]) and Suppress ([`SUPPRESS`]), which `AreaAbility::def`
 //! reads.
 
 use crate::defs::cults::abilities::{AbilityArea, AbilityDef, Affects, BuffEffect};
@@ -71,7 +71,7 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// (M5-N11) `> Placeholder stats`: "**Inspire** (hotkey **R**, instant, no target): 75 energy; every own infantry unit
+/// `> Placeholder stats`: "**Inspire** (hotkey **R**, instant, no target): 75 energy; every own infantry unit
 /// within **4 grid units** of the vehicle gets **+1.5 su/frame MaxSpeed** for **10 s**; Recruits also attack **25%
 /// faster** (their attack cycle × 0.75) for the same time"; `> Abilities`: "**Who** (user, 2026-11-27): every own
 /// infantry type (Recruit, Militant, Gunner, Disciple) gets the movement speed; Recruits also get the attack speed".
@@ -94,11 +94,11 @@ pub(crate) const INSPIRE: AbilityDef = AbilityDef {
         faster_attacks: &[ObjectKind::Recruit],
     },
     duration: 10.0,
-    // (M6-GR) None: `> Placeholder stats` gives none.
+    // None: `> Placeholder stats` gives none.
     cooldown: 0.0,
 };
 
-/// (M5-N11) `> Placeholder stats`: "**Suppress** (hotkey **F**, instant, no target): 100 energy; an arc of **90°
+/// `> Placeholder stats`: "**Suppress** (hotkey **F**, instant, no target): 100 energy; an arc of **90°
 /// total** in front of the vehicle's current facing, **5 grid units** long; units whose centre is inside can't attack
 /// for **4 s**"; `> Abilities`: "**Affects every unit in the arc, enemies and own alike** (user, 2026-11-27), like
 /// friendly fire. **Not buildings** [...] **Air units in the arc are affected** too" (`crate::suppress`).
@@ -110,7 +110,7 @@ pub(crate) const SUPPRESS: AbilityDef = AbilityDef {
     affects: Affects::EveryUnit,
     effect: BuffEffect::HoldFire,
     duration: 4.0,
-    // (M6-GR) None, as Inspire.
+    // None, as Inspire.
     cooldown: 0.0,
 };
 
@@ -122,7 +122,7 @@ mod tests {
 
     /// A 56×40 WheeledVehicle, MaxHP 150, PointArmor 1, FullArmor 1, SightRange 7, not Groupable; the Seeker's
     /// FixedTurnRadiusMovement but 6 su a frame forward; no weapon and no turret; Unit Control 2, the Recruits it is
-    /// made of; (M5-N11) a pool of 200 energy from 50, +0.5 a second, and its two spells, Inspire and Suppress.
+    /// made of; a pool of 200 energy from 50, +0.5 a second, and its two spells, Inspire and Suppress.
     #[test]
     fn the_prayer_mobile_follows_the_design() {
         let def = ObjectKind::PrayerMobile.def();
@@ -186,7 +186,7 @@ mod tests {
         );
     }
 
-    /// (M5-N11) Inspire: 75 energy, round the vehicle, 4 grid units, own infantry, +1.5 su a tick and the Recruits'
+    /// Inspire: 75 energy, round the vehicle, 4 grid units, own infantry, +1.5 su a tick and the Recruits'
     /// attack cycle × 0.75, for 10 s; Suppress: 100 energy, 90° ahead, 5 grid units long, every unit, 4 s.
     #[test]
     fn its_abilities_follow_the_design() {

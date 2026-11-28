@@ -1,4 +1,4 @@
-//! The Defense System — `factions/gdo/structures/defense_system.md` (design change 0366, slice M6-GK): "GDO main
+//! The Defense System — `factions/gdo/structures/defense_system.md`: "GDO main
 //! defense-related structure. Constructs defensive structure(s)." Its numbers are the design's "Placeholder stats"
 //! (plan decision T84). Slice M6-GR makes its Deployment Center entry ([`RECIPE`]) live, and its Missile Turret: it
 //! constructs one at a time, as a constructor does (`crate::construction`), "**Works like the Extraction Facility**
@@ -9,7 +9,7 @@ use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/structures/defense_system.md`: its placeholder stats (design change 0366).
+/// `factions/gdo/structures/defense_system.md`: its placeholder stats.
 pub(crate) const DEFENSE_SYSTEM: ObjectDef = ObjectDef {
     kind: ObjectKind::DefenseSystem,
     name: "Defense System",
@@ -33,7 +33,7 @@ pub(crate) const DEFENSE_SYSTEM: ObjectDef = ObjectDef {
         // TechPrerequisite - player owns at least one Radar Station and at least one Arsenal, wherever it is
         // constructed (`crate::tech`).
         requires: &[ObjectKind::RadarStation, ObjectKind::Arsenal],
-        // (M6-GR) `## Constructs: - Missile Turret: 100 Space Crystals, 240 frames (15 seconds) (placeholder)`.
+        // `## Constructs: - Missile Turret: 100 Space Crystals, 240 frames (15 seconds) (placeholder)`.
         constructs: &[missile_turret::RECIPE],
         ..StructureDef::NONE
     }),
@@ -55,7 +55,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
 mod tests {
     use super::*;
 
-    /// The placeholder stat block, and its TechPrerequisite: a Radar Station and an Arsenal. (M6-GR) It constructs the
+    /// The placeholder stat block, and its TechPrerequisite: a Radar Station and an Arsenal. It constructs the
     /// Missile Turret, and nothing else, as a constructor (no producer); its Deployment Center entry, 150 Space
     /// Crystals and 320 frames, is live.
     #[test]

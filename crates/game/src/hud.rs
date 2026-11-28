@@ -251,7 +251,7 @@ fn spawn_hud(mut commands: Commands, size: Res<SurfaceSize>) {
         .with_children(|bar| {
             // The player's name on the left and the tick on the right take equal shares of the width the resources
             // leave, so the resources stay in the middle, whatever the texts beside them say; what doesn't fit in a
-            // share is clipped there, never drawn over the resources (M5-S6).
+            // share is clipped there, never drawn over the resources.
             let side = |justify_content| Node {
                 flex_grow: 1.0,
                 flex_basis: px(0),

@@ -24,7 +24,7 @@
 //!   predicate, for every function that waits for completion: the exits and the Enter target (`network::is_exit`),
 //!   the drop-offs (`orders::world`, `Sim::nearest_drop_off`, the gate) and Tunnel Space (`economy::army`).
 //! - **The order, the price and the steps** are the game's: `sim/builds.rs` and `sim/sites.rs`. A price is in its
-//!   def's resource ([`BuildPrice`]): Supplies for a Tunnel, Space Crystals for a Cults building (slice M5-E).
+//!   def's resource ([`BuildPrice`]): Supplies for a Tunnel, Space Crystals for a Cults building.
 
 use serde::{Deserialize, Serialize};
 
@@ -99,8 +99,8 @@ impl BuildPrice {
     }
 
     /// What cancelling a site gives back, `self` being the price of the next one once the site has gone
-    /// (`Sim::build_price`) and `rule` its type's (`SiteDef::price`): a Tunnel's all of it, "the current top price"
-    /// (design changes 0233 and 0284); a Cults building's 75%, rounded down (`factions/cults/economy.md > Cancel
+    /// (`Sim::build_price`) and `rule` its type's (`SiteDef::price`): a Tunnel's all of it, "the current top price";
+    /// a Cults building's 75%, rounded down (`factions/cults/economy.md > Cancel
     /// Construction`: "refunds 75% of the building's Space Crystals cost (rounded down)"; `Refund::Expansion`, an
     /// expansion's share).
     pub fn cancelled(self, rule: SitePrice) -> Self {
@@ -168,7 +168,7 @@ impl Construction {
         }
     }
 
-    /// An expansion of `def`'s that Tunnel `tunnel` builds (slice M4-F), with no frame done.
+    /// An expansion of `def`'s that Tunnel `tunnel` builds, with no frame done.
     pub fn expansion(def: &ExpansionDef, tunnel: ObjectId) -> Self {
         Self {
             progress: Progress::new(def.frames),
@@ -364,7 +364,7 @@ mod tests {
         assert_eq!((Builder::Recruits.unit(), Builder::Recruits.tunnel()), (None, None));
     }
 
-    /// A record of a site keeps its progress, not who builds it (slice M4-I2): its maximum takes the share it started
+    /// A record of a site keeps its progress, not who builds it: its maximum takes the share it started
     /// at by its kind, as its builder's def gave it, a Tunnel site's halfway 330 of 600 and a Hideout's 220 of 400.
     /// No kind is built both ways (since design change 0359, which took the Laser Turret from the Agents), so its kind
     /// tells its builder; none for a kind never built so.
@@ -403,9 +403,9 @@ mod tests {
     }
 
     /// The Agent builds the Tunnel, alone (the Laser Turret no more: design change 0359); the Recruit the Recruitment
-    /// Hall, the Storage and the Armory (slice M5-E), the Gunworks, the Machine Shop and the Scrap Hangar (slice
-    /// M5-G2), the Garrison (slice M5-N2), the Altar (slice M5-N1b), the Temple (slice M5-N3), the Cathedral (slice
-    /// M5-N4a), the Shrine (slice M5-N5), the Airstrip (slice M5-N7) and the Chop Shop (slice M5-N6), every Cults
+    /// Hall, the Storage and the Armory, the Gunworks, the Machine Shop and the Scrap Hangar (slice
+    /// M5-G2), the Garrison, the Altar, the Temple, the Cathedral (slice
+    /// M5-N4a), the Shrine, the Airstrip and the Chop Shop, every Cults
     /// building, a group sharing the build, and assists them; nothing else builds anything (the Drone deploys).
     #[test]
     fn the_agent_and_the_recruit_build_their_own() {

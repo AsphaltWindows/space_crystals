@@ -125,7 +125,7 @@ impl Opening for Colonists {
 /// [`AGENTS`] more; the Tunnel expands an Optics Lab at [`expansion_site`], and the Hideout then trains [`GUARDS`]
 /// Guards, which wait in the Tunnel Network ([`SyndicateOpening`]).
 ///
-/// Three Agents on one crystal hatch, its saturation (design change 0294), and no more: as built, four or more whose
+/// Three Agents on one crystal hatch, its saturation, and no more: as built, four or more whose
 /// patch lies to the side of the hatch can gridlock beside it for good, and the income stops (Q0109, whose first step,
 /// design change 0315, is built and doesn't end it; `docs/playtest/m4.md > Known issues (from the M4 QA, not fixed
 /// yet)`: "Three Agents a hatch, the design's saturation, never jammed"). So this line keeps to three, as
@@ -193,7 +193,7 @@ pub fn cults(sim: &Sim, player: PlayerId) -> Box<dyn Opening> {
     cults_training(sim, player, MILITANTS)
 }
 
-/// [`cults`], training `militants` Militants rather than [`MILITANTS`]: (slice M5-Mb) the soak's, whose Armory holds
+/// [`cults`], training `militants` Militants rather than [`MILITANTS`]: the soak's, whose Armory holds
 /// Recruits long enough for the soak to destroy it with Recruits inside (`super::soak`).
 pub fn cults_training(sim: &Sim, player: PlayerId, militants: usize) -> Box<dyn Opening> {
     let mut line = Cults::new(player);
@@ -322,7 +322,7 @@ fn footprint(o: &Object) -> Option<TileRect> {
 
 /// Where `tunnel` expands a `kind` (`Syndicate::expand`): the first origin of its area, row by row
 /// (`tunnel::area::cells`), that the expansion check takes as the game starts. An underground expansion blocks no
-/// movement, and no unit blocks it (design change 0290), so any spot of the area serves.
+/// movement, and no unit blocks it, so any spot of the area serves.
 fn expansion_site(sim: &Sim, tunnel: &Object, kind: ObjectKind) -> Option<TilePos> {
     let orientation = BuildingOrientation::default();
     let check = |origin| sim.expansion_check(tunnel.id, kind, origin, orientation);

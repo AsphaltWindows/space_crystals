@@ -1,6 +1,6 @@
 //! Entering the Tunnel Network (`crate::network`, slice M4-C), or a building that holds units (`crate::holding`, slice
 //! M5-F1): the gate's rule for an Enter order, and the step right after phase 5a that takes units in. One rule for
-//! both, by the one entry path (`network::EntryPath`). (M6-ST1) And boarding a carrier, from any side
+//! both, by the one entry path (`network::EntryPath`). And boarding a carrier, from any side
 //! ([`Sim::board`], `crate::carry`).
 //!
 //! **Entering** ([`Sim::step_entries`], `factions/syndicate/tunnels.md > Tunnel Network > Walking in`): right after 5a,
@@ -12,7 +12,7 @@
 //! Entering pool buildings`: "a unit arriving when the building is full has its Enter **end** and idles beside the
 //! building (the normal Failure rule)"), with a `SimEvent::EnterFailed`.
 //!
-//! (M6-SD) **Descending** ([`Sim::fly_in`], plan decision T96): an air unit goes in by a Tier 3 Tunnel's air entry
+//! **Descending** ([`Sim::fly_in`], plan decision T96): an air unit goes in by a Tier 3 Tunnel's air entry
 //! door instead, once its centre is over the door (`orders::enter`, the plan's D46): it descends into it for its
 //! type's `UnitDef::air_door_ticks` (design change 0431: "it **descends** into the entry door [...] over **16 frames
 //! (1 s)** [...], and it can be hit during both **as an air unit**"), on the map meanwhile, and leaves the map once the
@@ -44,8 +44,8 @@ impl Sim {
     /// **can't be entered**"; slice M5-F1). The units it lets in take the order ([`network::lets_in`]), the others
     /// ignore it; none is [`Reject::NoTransit`] at a Tunnel and [`Reject::NotAccepted`] at a building. A building's
     /// room is judged as a unit gets there, not here (0347 point 2). Any unit of the target's owner may enter, whatever
-    /// faction its type belongs to: only a debug game has others. (M6-CM) An illusion doesn't go into a building that
-    /// augments (`mirage::admitted`: "Illusions can't be augmented at the Altar themselves"). (M6-ST1) Or the target is
+    /// faction its type belongs to: only a debug game has others. An illusion doesn't go into a building that
+    /// augments (`mirage::admitted`: "Illusions can't be augmented at the Altar themselves"). Or the target is
     /// a carrier that loads now ([`Reject::NotATunnel`] otherwise: `carry::loads`, the Subterranean Transport above
     /// ground, "it must be above ground"), which the units of a base it takes board, the carrier itself ignoring it;
     /// none is [`Reject::NotAccepted`]. Its room is judged as a unit gets to it, as a building's is. A unit whose type
@@ -66,7 +66,7 @@ impl Sim {
         if (carrier && !carry::enterable(object)) || (!building && !carrier && !network::is_exit(object)) {
             return Err(Reject::NotATunnel(target));
         }
-        // (M6-R3b) A Docked carrier only while it is docked (`carry::docked`): `systems/mechanics/carrying.md > Docked carrier`.
+        // A Docked carrier only while it is docked (`carry::docked`): `systems/mechanics/carrying.md > Docked carrier`.
         if carry::def_of(object).is_some_and(carry::docks) && !self.loads_now(object) {
             return Err(Reject::NotDocked(target));
         }
@@ -93,8 +93,8 @@ impl Sim {
 
     /// The entries' step, right after phase 5a and before 5b (module docs; `docs/architecture/tick-pipeline.md > Tick pipeline`): each
     /// unit from before this tick (`first_new`) whose current order is an Enter, in id order, goes in if it has walked
-    /// into its target's entry path, and loses the order if it can't go on; (M6-SD) an air unit descends by its air
-    /// entry door ([`Sim::fly_in`]); (M6-ST1) a unit boards the carrier on the map that it is on its way to
+    /// into its target's entry path, and loses the order if it can't go on; an air unit descends by its air
+    /// entry door ([`Sim::fly_in`]); a unit boards the carrier on the map that it is on its way to
     /// ([`Sim::board`]).
     pub(in crate::sim) fn step_entries(&mut self, first_new: ObjectId) {
         let entering: Vec<(ObjectId, ObjectId, Enter, bool)> = self
@@ -124,7 +124,7 @@ impl Sim {
         self.land_carriers(&carriers);
     }
 
-    /// (M6-R2) The Landing carriers before `first_new` (`crate::carry`; `systems/mechanics/carrying.md > Landing
+    /// The Landing carriers before `first_new` (`crate::carry`; `systems/mechanics/carrying.md > Landing
     /// carrier`), as the boardings of `entries` (each a unit and the carrier its Enter was onto) leave them, in id
     /// order: one with a unit of its owner's still on its way to board it that it has room for ([`Sim::room`]) drops
     /// its orders ([`interrupt`]) and lands where it is ("**Enter** makes it land **where it is**"; Field landing,
@@ -177,7 +177,7 @@ impl Sim {
         }
     }
 
-    /// (M6-SD) Unit `unit`, an air unit (`network::uses_air_doors`), is on an Enter order to `target` in `state`
+    /// Unit `unit`, an air unit (`network::uses_air_doors`), is on an Enter order to `target` in `state`
     /// (module docs, `orders::enter`):
     /// - **The target doesn't suit it** (it stands, is its owner's and lets the unit in, [`network::lets_in`]: a Tunnel
     ///   in operation at Tier 3, the tier it had before an upgrade under way): "the Enter order ends and the unit
@@ -228,7 +228,7 @@ impl Sim {
         }
     }
 
-    /// (M6-SD) Air unit `unit`'s Enter descends, `descent` of it done (`Enter::descent`).
+    /// Air unit `unit`'s Enter descends, `descent` of it done (`Enter::descent`).
     fn descend(&mut self, unit: ObjectId, descent: Progress) {
         let active = (self.objects.get_mut(&unit))
             .and_then(|o| o.orders.as_mut())
@@ -249,7 +249,7 @@ impl Sim {
 
     /// Unit `unit` is on an Enter order to `target`, its walk over or not (`walked`).
     /// - **The target suits it** (it stands, is its owner's and lets the unit in, [`network::lets_in`]) **and the unit
-    ///   has walked into the entry path** ([`EntryPath::reached`], (M6-SV) by its box as it lies: a vehicle's
+    ///   has walked into the entry path** ([`EntryPath::reached`], by its box as it lies: a vehicle's
     ///   Silhouette turned with its facing, `Shape::bound_half`): it goes into the network
     ///   (`SimEvent::EnteredNetwork`), or into the building's pool (`SimEvent::EnteredBuilding`) if the pool has room
     ///   ([`Sim::room`]), on its way or at the end of its walk alike, so a line never pauses. With no room, the order
@@ -287,7 +287,7 @@ impl Sim {
         }
     }
 
-    /// (M6-ST1) Unit `unit` is on an Enter order to `carrier`, a carrier on the map (`crate::carry`, plan decision
+    /// Unit `unit` is on an Enter order to `carrier`, a carrier on the map (`crate::carry`, plan decision
     /// T94), its walk over or not (`walked`; `orders::enter`):
     /// - **The carrier suits it** (it is its owner's, loads now and takes the unit's base, [`network::lets_in`]) **and
     ///   the unit is within Proximity of it** (`Orders::proximity_su`, the gap between their shapes as they lie, edge
@@ -301,7 +301,7 @@ impl Sim {
     ///   as at an entry path): the Enter ends and the unit idles (`SimEvent::EnterFailed`).
     /// - Otherwise it walks on, after the carrier.
     ///
-    /// (M6-R3b) A Docked carrier suits it only while it is docked (`carry::docked`): one that took off before the unit
+    /// A Docked carrier suits it only while it is docked (`carry::docked`): one that took off before the unit
     /// got to it leaves it where it is, idle (`systems/mechanics/carrying.md > Docked carrier`).
     pub(in crate::sim) fn board(&mut self, unit: ObjectId, carrier: ObjectId, walked: bool) {
         let (Some(o), Some(c)) = (self.objects.get(&unit), self.objects.get(&carrier)) else {
@@ -318,7 +318,7 @@ impl Sim {
         let near = Shape::of(o).gap(&Shape::of(c)) <= rules().tuning.orders.proximity_su;
         let room = places.is_some_and(|places| places <= self.room(carrier));
         match (suits, near) {
-            // (M6-R2) A Landing carrier not down yet, which lands for it (`carry::enterable`): it waits beside it.
+            // A Landing carrier not down yet, which lands for it (`carry::enterable`): it waits beside it.
             (true, true) if room && !loads => {}
             (true, true) if room => {
                 if self.take_off_map(unit, Place::Carrier(carrier), true) {
@@ -332,7 +332,7 @@ impl Sim {
     }
 
     /// `unit`'s Enter order on `target` ends where it stands, the unit idle (`SimEvent::EnterFailed`; `full`: for want
-    /// of room in a building's pool, (M6-ST1) or aboard a carrier).
+    /// of room in a building's pool, or aboard a carrier).
     fn end_entry(&mut self, unit: ObjectId, target: ObjectId, full: bool) {
         let Some(o) = self.objects.get_mut(&unit) else {
             return;

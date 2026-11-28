@@ -12,7 +12,7 @@
 //!   (design change 0432 part 2);
 //! - `combat`: a ground unit: no shots from its passengers (0432 part 1), a Peacekeeper's target and not a Twister's
 //!   (`Reject::CannotHit`), colliding with ground units, crushing enemy Recruits and stopped by its own infantry
-//!   (0419);
+//!   ;
 //! - `saves`: a game with passengers aboard, on the map and in the network, goes on alike after a save and in a replay.
 //!
 //! Every test runs under the invariants of `TestSim`, the carrier invariant U1 among them.

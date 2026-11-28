@@ -89,7 +89,7 @@ fn a_drone_walks_to_the_centre_of_its_site_and_deploys_on_arrival() {
 
 /// The plan's acceptance, "Shift" (`systems/controls/commands.md > Unit Command`: "the new command is appended to the
 /// end of the queue"): a Deploy queued behind a Move runs after it. Drone 2 is sent to (6, 15), and the Deploy is
-/// queued in the same tick: it is pending from then on (design change 0125), the Drone stands on (6, 15) before it
+/// queued in the same tick: it is pending from then on, the Drone stands on (6, 15) before it
 /// sets off for its site, and it deploys there.
 #[test]
 fn a_deploy_queued_behind_a_move_runs_after_it() {

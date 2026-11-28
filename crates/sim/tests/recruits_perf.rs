@@ -10,7 +10,7 @@
 //! between the rows, a tile from either (`factions/cults/structures/storage.md`: "The best layout leaves a 1-tile gap
 //! between patch and Storage"), so that each Storage takes loads at two faces; 60 Recruits, dealt to the patches in
 //! tick 1 from blocks north and south of the field; and three Recruitment Halls south of it, which produce what their
-//! slice (M5-C) makes them produce. The Recruits keep their collision while they gather (design change 0106): 60 on
+//! slice makes them produce. The Recruits keep their collision while they gather: 60 on
 //! 22 patches are more than the faces hold (`tests/recruit_gathering/jam.rs`), so the field is a crowd all along:
 //! legs that end short and begin again, Recruits waiting at patches they can't get to, and the steering of all of
 //! them in lanes a Recruit wide. That is the load this test times, not an economy to measure.

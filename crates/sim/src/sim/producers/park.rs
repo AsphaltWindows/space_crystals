@@ -1,4 +1,4 @@
-//! (M6-GF) Parking round a taken rally point: `core/entities.md > Entrance and exit > Exit Doorway` point 7 (design
+//! Parking round a taken rally point: `core/entities.md > Entrance and exit > Exit Doorway` point 7 (design
 //! change 0451, answering Q0177): "a newly released vehicle whose rally point is already taken by parked vehicles
 //! **parks at the nearest free spot around the point** (the free spot nearest the point where it fits), not in a line
 //! behind the last one back toward the door. Applies to the rally move of a newly released vehicle, at any rally
@@ -141,7 +141,7 @@ fn parks(base: UnitBase) -> bool {
 }
 
 impl Sim {
-    /// (M6-GF) Design change 0451 (module docs): `unit`, just released through `door` with the order its rally point
+    /// Design change 0451 (module docs): `unit`, just released through `door` with the order its rally point
     /// gives it, parks at the free spot nearest its rally point if that is taken: its Move to the point gets that spot
     /// as its own destination (`orders::Order::slot`). Nothing for any other unit or order, nor with the point free or
     /// no spot free near it.
@@ -178,7 +178,7 @@ impl Sim {
         };
         let size = def.half_extents()?;
         let reach = size.length();
-        // (M6-ST1) Its type's Domain, its own over its base's (`UnitDef::domain`), as the others' below.
+        // Its type's Domain, its own over its base's (`UnitDef::domain`), as the others' below.
         let domain = unit_def.domain();
         let tuning = &rules().tuning.production;
         let near = tuning.parking_radius_gu * SU_PER_GU + reach;

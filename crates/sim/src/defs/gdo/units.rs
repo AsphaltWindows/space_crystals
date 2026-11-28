@@ -14,7 +14,7 @@ pub(crate) mod rocketman;
 pub(crate) mod supply_chopper;
 pub(crate) mod twister;
 
-/// (M6-GK) A GDO unit's stat block (`factions/gdo/units/*.md`): its name, Silhouette (w × h), UnitBase, MaxHP,
+/// A GDO unit's stat block (`factions/gdo/units/*.md`): its name, Silhouette (w × h), UnitBase, MaxHP,
 /// PointArmor and FullArmor, SightRange and UnitControlCost. It is a selectable, destructible, Groupable GDO unit
 /// (every one of slice M6-GK's is), with no MaxShields and none of the other factions' costs. Its unit attributes.
 #[cfg(test)]

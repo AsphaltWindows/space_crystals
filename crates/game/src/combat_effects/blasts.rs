@@ -1,9 +1,9 @@
-//! (M4-O) Blasts (plan decision T52): a ring the size of an area attack's circle where its projectile landed
+//! Blasts (plan decision T52): a ring the size of an area attack's circle where its projectile landed
 //! (`SimEvent::Blast`; `systems/combat.md > AoEDamage`: "Damage is uniform across the AoE circle"), flashing and fading
-//! for `FeedbackTuning::blast_ticks`. Placeholder look until the art direction (Q0001). (M5-S8) A missile's burst (a
+//! for `FeedbackTuning::blast_ticks`. Placeholder look until the art direction. A missile's burst (a
 //! Rocketman's, normal or locked: design change 0445 made them area damage, of 32 su) is the grenade's blast at its own
 //! radius, its ring in its shooter's colour ([`ring_color`]), and in the air over an aircraft it was fired at
-//! ([`Blast::lift`]). (M5-K) A single-target projectile's landing (radius 0; no type of the game fires one since 0445)
+//! ([`Blast::lift`]). A single-target projectile's landing (radius 0; no type of the game fires one since 0445)
 //! is a small puff where it struck instead, at a body's height over its point, in the air over an aircraft.
 //!
 //! The fog: a blast shows only while the tile under its centre is Visible to the player ([`shows_blast`]), however far
@@ -24,13 +24,13 @@ use crate::shapes::ColorMesh;
 use crate::tuning::ClientTuning;
 use crate::viewer_events::{Perception, Sighting};
 
-/// The ring's width, su, and its look: a fire's orange round a pale flash (placeholders, Q0001); (M5-S8) a missile's
+/// The ring's width, su, and its look: a fire's orange round a pale flash (placeholders, Q0001); a missile's
 /// in its shooter's colour ([`ring_color`]).
 const RING_WIDTH: f32 = 4.0;
 const RING: Srgba = Srgba::rgb(1.0, 0.55, 0.15);
 const FLASH: Srgba = Srgba::rgb(1.0, 0.92, 0.7);
 const SEGMENTS: usize = 32;
-/// (M5-K) An impact puff's radius as it starts, su (placeholder, Q0001): it grows to twice that as it fades.
+/// An impact puff's radius as it starts, su (placeholder, Q0001): it grows to twice that as it fades.
 const PUFF: f32 = 5.0;
 
 /// An area attack that landed in `tick` (`SimEvent::Blast`): its circle's centre, ground space, and radius, su.
@@ -39,13 +39,13 @@ pub struct Blast {
     pub tick: Tick,
     pub at: Vec2,
     pub radius: f32,
-    /// (M5-S8) The form its shooter fired in, whose weapon it was (`super::ShotStyle::of`), and its owner: as its
+    /// The form its shooter fired in, whose weapon it was (`super::ShotStyle::of`), and its owner: as its
     /// flight had them when it was launched, else (a homing missile's, which the client keeps no flight of) as the
     /// client knows the shooter as it lands (`SimEvent::Blast::attacker`); none if it no longer does, drawn then as a
     /// grenade's blast.
     pub weapon: Option<ObjectKind>,
     pub owner: Option<PlayerId>,
-    /// How far above the ground it is drawn, terrain levels: (M5-K) where a single-target projectile struck, and (M5-S8)
+    /// How far above the ground it is drawn, terrain levels: where a single-target projectile struck, and
     /// a missile's burst, an aircraft's flight (`crate::object_render::flight_lift`) for one at an aircraft; 0 for any
     /// other blast, on the ground.
     pub lift: f32,
@@ -63,7 +63,7 @@ pub fn shows_blast(sim: &Sim, sight: &Sight, blast: &Blast, tuning: &ClientTunin
 
 /// The blast `t` of the way through its time (`FeedbackTuning::blast_ticks`) after it landed: a pale disc that fades in
 /// its first third, inside a ring ([`ring_color`]) that grows from three quarters of its radius to all of it as it
-/// fades, (M5-S8) [`Blast::lift`] levels up; (M5-K) a single-target projectile's, an impact puff ([`impact_shape`]).
+/// fades, [`Blast::lift`] levels up; a single-target projectile's, an impact puff ([`impact_shape`]).
 pub(super) fn blast_shape(mesh: &mut ColorMesh, map: &Map, blast: &Blast, t: f32, z: f32) {
     let t = t.clamp(0.0, 1.0);
     if blast.radius <= 0.0 {
@@ -84,8 +84,8 @@ pub(super) fn blast_shape(mesh: &mut ColorMesh, map: &Map, blast: &Blast, t: f32
     );
 }
 
-/// The colour of `blast`'s ring: (M5-S8) a missile's burst in its shooter's colour (`ShotStyle::Missile`, as its flight
-/// is: `crate::object_render::player_color`), every other blast a fire's orange. Placeholder look (Q0001).
+/// The colour of `blast`'s ring: a missile's burst in its shooter's colour (`ShotStyle::Missile`, as its flight
+/// is: `crate::object_render::player_color`), every other blast a fire's orange. Placeholder look.
 pub fn ring_color(blast: &Blast) -> Color {
     match ShotStyle::of(blast.weapon) {
         ShotStyle::Missile => player_color(blast.owner),
@@ -93,7 +93,7 @@ pub fn ring_color(blast: &Blast) -> Color {
     }
 }
 
-/// (M5-K) A single-target projectile's impact, `t` of the way through its time: a puff where it struck, at a
+/// A single-target projectile's impact, `t` of the way through its time: a puff where it struck, at a
 /// body's height over its point (`super::draw::MUZZLE_LIFT`, where a shot reaches a unit), [`Blast::lift`] levels up
 /// for an aircraft: a pale flash that fades in its first half, inside a ring that grows from [`PUFF`] to twice that
 /// as it fades.

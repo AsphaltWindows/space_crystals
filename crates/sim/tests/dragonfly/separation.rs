@@ -1,6 +1,6 @@
 //! The Dragonfly's soft separation: `factions/gdo/units/dragonfly.md > Placeholder stats`: "SeparationRadius **48** su
-//! (raised from 32, Q0148; must exceed the 40 su Silhouette)" (design change 0405); and `systems/units.md > Air
-//! Collision`: "**Gliders push apart slowly** [...] **a third** of the HoverCraft strength" (design change 0412). It is
+//! (raised from 32, Q0148; must exceed the 40 su Silhouette)"; and `systems/units.md > Air
+//! Collision`: "**Gliders push apart slowly** [...] **a third** of the HoverCraft strength". It is
 //! every Glider's (`UnitBaseDef::separation_strength`, `movement::air`), as the Sparrow's (`tests/air`'s `separation`).
 
 use super::*;

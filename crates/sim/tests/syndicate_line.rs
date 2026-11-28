@@ -1,4 +1,4 @@
-//! `sc_sim::testing::syndicate`'s line (slice M4-L) beyond what its golden games play, through the gate, with both of
+//! `sc_sim::testing::syndicate`'s line beyond what its golden games play, through the gate, with both of
 //! the player's banks balanced every tick: an upgrade (`Syndicate::upgrade`, `TunnelCommand::Upgrade`, slice M4-G)
 //! paid by the Supplies its Agent gathers, on `dev_skirmish` from its real start; and its builders' eject
 //! (`Syndicate::eject_builders`) by the Tunnel they finish.

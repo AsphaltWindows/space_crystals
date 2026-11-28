@@ -1,7 +1,7 @@
 //! The Factory's production (`factions/gdo/structures/factory.md > Produces`, "Production as the Barracks (queue 20,
 //! refunds, rally)"): the Raptor and the Twister at their cost and time, Unit Control 2 each
 //! (`factions/gdo/units/raptor.md`, `factions/gdo/units/twister.md > Placeholder stats`: "UnitControlCost 2"),
-//! reserved as its production starts (design change 0143), and the
+//! reserved as its production starts, and the
 //! Twister's Supply (design change 0441: "+ 1 Supply"): the tests give player 1 theirs with
 //! `DebugCommand::SetResources`, over the GDO's starting 1 (`factions/gdo/economy.md > Starting Conditions`). The
 //! Prospector and the Artillery Rig, its E and R, are held until slices M6-GP and M6-GA
@@ -94,7 +94,7 @@ fn the_twister_needs_a_supply() {
 
 /// "**E** Prospector, **R** Artillery Rig (greyed without Advanced Mechanics)": slice M6-GP's Prospector, its entry
 /// held until then, which the Factory doesn't train, with Advanced Mechanics or without (`Reject::CannotProduce`; the
-/// client greys E, "Not available yet"). (M6-GA) The Artillery Rig, live: refused without Advanced Mechanics
+/// client greys E, "Not available yet"). The Artillery Rig, live: refused without Advanced Mechanics
 /// (`Reject::Requires`), queued with it (`tests/artillery_rig/` tests the rest).
 #[test]
 fn it_trains_no_prospector_yet_and_the_rig_behind_advanced_mechanics() {

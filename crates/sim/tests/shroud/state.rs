@@ -11,7 +11,7 @@ use super::*;
 /// that one of player 2's shoots from outside the clouds (9–12). 1 and 3, 7 grid units apart, channel apart; 2,
 /// between them, joins them at [`JOIN`]; 4 joins the three; 2's Stop splits the cloud in two; 3 walks off, which ends
 /// its channel; 1 runs dry in tick 178, its 50 energy spent; 3 channels again farther on, which joins it to 4 again;
-/// and 4's Stop leaves 3's cloud alone. (M6-CM) Each channel that ends leaves its circle 24 ticks where it was (design
+/// and 4's Stop leaves 3's cloud alone. Each channel that ends leaves its circle 24 ticks where it was (design
 /// change 0448), so that each change comes 24 ticks after the end: 2's circle holds the cloud together until tick 124.
 fn splits_and_merges() -> TestSim {
     let mut builder = flat(32, 14);
@@ -85,7 +85,7 @@ fn a_replay_with_clouds_splitting_and_merging_reproduces_the_hash() {
 
 /// The clouds go into the files only while there are any, and a save loads to the same game, which goes on alike
 /// through its releases; the hash sees a cloud's buffer, and an empty `clouds` in a file is no cloud. A cloud naming
-/// an id the game hasn't given out doesn't load. (M6-CM) A lingering circle too: its `until` in the file, and the
+/// an id the game hasn't given out doesn't load. A lingering circle too: its `until` in the file, and the
 /// game loaded from it goes on alike until it vanishes; the hash sees it; and the files leave it out while the unit
 /// channels.
 #[test]

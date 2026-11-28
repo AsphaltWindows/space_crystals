@@ -1,4 +1,4 @@
-//! (slice M5-Mb) The soak sweep (`artifacts/director/m5-plan.md > 7. QA and the playtest`: "`soak_sweep` over all 16
+//! The soak sweep (`artifacts/director/m5-plan.md > 7. QA and the playtest`: "`soak_sweep` over all 16
 //! pairings and several seeds (ignored). Scripted Cults orders: gathering, group building, training, evacuation by
 //! destruction. T65's invariants"): every pairing on every Skirmish Default map ([`super::maps`]), each with every
 //! seed of [`SEEDS`] (the game's, `GameSetup::seed`, and the script's choices, [`STREAM`]), in three parts:
@@ -20,18 +20,18 @@
 //! (`watch`):
 //! - **Unit Control** (T65: "the sum of the Cults usages plus the orphans equals the Cults units alive"): for each
 //!   Cults player, their Halls' usages and their orphaned points (`Lineages`) are the Unit Control costs of their
-//!   units, on the map and held, but (M6-CM) for their illusions, and of their Halls' Recruits in production, and the
+//!   units, on the map and held, but for their illusions, and of their Halls' Recruits in production, and the
 //!   HUD's figure (`Sim::army_cap`).
 //! - **Held units** (T65: "held units are only in buildings that exist"): a unit held in a building is in one that is
 //!   on the map, holds units, and is its owner's; one held at a site, in a site.
 //! - **Sites** (T65: "a site's progress is never above its total").
 //! - **Gliders** (the addendum: "air units stay within the overshoot bound"): a Glider is never farther off the map
 //!   than its overshoot bound (`watch::overshoot_bound`).
-//! - **Crushing** (M5-V4): a crushed unit is gone in the tick, removed with no Hit and no Died, crushable, and the
+//! - **Crushing**: a crushed unit is gone in the tick, removed with no Hit and no Died, crushable, and the
 //!   crusher's enemy, by a kind that crushes; the soak counts them.
-//! - **Suppress** (M5-N11): a unit that holds its fire doesn't aim, and fires only a shot under way as it was
+//! - **Suppress**: a unit that holds its fire doesn't aim, and fires only a shot under way as it was
 //!   suppressed (`sc_sim::suppress`: "a shot being fired [...] run[s] on").
-//! - **Buffs** (M5-N5, M5-N11): a buff works until its time is up, never less (F1 checks it ends then): one held in a
+//! - **Buffs**: a buff works until its time is up, never less (F1 checks it ends then): one held in a
 //!   tick whose time isn't up after the next is held after it, of a unit that is still there and still of a kind its
 //!   ability affects.
 //!
@@ -191,7 +191,7 @@ struct Tally {
     /// Casts, by ability: Health regeneration, Energy regeneration, Inspire, Suppress, Scan.
     casts: [u32; 5],
     shrouds: u32,
-    /// (M6-CM) Mirages cast.
+    /// Mirages cast.
     mirages: u32,
     crushed: u32,
     /// Unit ticks spent holding fire, and buffs that ended as their time was up.

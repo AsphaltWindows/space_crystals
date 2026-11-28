@@ -35,17 +35,17 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   Attack"), the Disciple's and the unarmed workers' show none on their own. A building's own A stays (a pool
   building's Eject All), and a building's empty A shows the selection's Attack (a reading: the design names units).
   An Attack on an object sends the units that can't attack to it, a Move on it (0397 and 0398, where 0075 left the
-  shielded units out), and (slice M6-S6a) those whose weapon can't hit it (0461), and an AttackMove takes them along
-  (0076). A toggle's press switches its units' type, and group, at once (`ControlState::toggle`, by
+  shielded units out), and those whose weapon can't hit it, and an AttackMove takes them along.
+  A toggle's press switches its units' type, and group, at once (`ControlState::toggle`, by
   `Ability::switched_kind`, before the sim's tick has it; design change 0198): the group they join becomes the
-  ActiveGroup, in its DefaultState (design change 0199), so the next press goes to every unit the last one reached.
+  ActiveGroup, in its DefaultState, so the next press goes to every unit the last one reached.
   `Modes` holds the selected units' modes: whether a unit takes an Attack, by its type from the press (design change
   0202, `riot_shield::takes_attack_orders`: a Peacekeeper whose shield is on its way down takes it and attacks once the
-  shield is down), and (slice M5-N4a) the selected units whose type takes none at all (`Modes::held`,
+  shield is down), and the selected units whose type takes none at all (`Modes::held`,
   `combat::takes_attack_orders`: without a weapon, the Disciple, or Shielded), so that an explicit Attack sends them
   to its target instead (`unit_target_order`) and A shows while one selected unit takes one (were it pressed with
   none, it would say "Lower the Riot Shield first" while a recipient is shielded, else "Not available for this unit",
-  `WhyUnavailable::NotForThisType`); (slice M6-GH1) and the selected aircraft's bases and those out of ammo
+  `WhyUnavailable::NotForThisType`); and the selected aircraft's bases and those out of ammo
   (`Modes::aircraft`, `Modes::empty`), which count as held for A and are refused an Attack and an Attack Ground
   ("Out of ammo"). An Attack sent in the frame of a Lower Shield, before the sim's tick, goes too:
   the gate refuses it only because the unit is still a Peacekeeper (Shielded), and the tick applies the Lower first
@@ -60,7 +60,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   off in slice M5-N1b), beside `commands.rs`, the commands. A `MapTarget` is what is under the cursor
   (`CursorTarget`, from `Selectables::target_at`: a remembered record too, 0139), with the ground point there and,
   for an object, the target as the local player knows it (`aimed`, the sim's `Sim::aimed`). A right-click resolves
-  per unit (design changes 0062, 0063), whichever group is active, by the sim's one rule (`unit_right_click` calls
+  per unit, whichever group is active, by the sim's one rule (`unit_right_click` calls
   `sc_sim::orders::resolution::resolve`, the rally point's rule too, design change 0136) on `UnitCapabilities` (the
   unit's template and the sim's `Abilities`: its attack's TargetDomain, whether its type takes an Attack, 0202, whether it is
   a worker and carries a load): an enemy it can attack gives Attack, a patch Gather for a Drone, anything else a Move
@@ -78,7 +78,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   one; a right-click never attacks them. `unit_target_order` is the targeting click's rule for the units that can't
   attack, per unit: an explicit Attack on an object is a Move on it for them, a Peacekeeper (Shielded), a Disciple or
   a worker without a weapon (design change 0398: "on a target they move to it (as a Move on that object)", where 0075
-  left the shielded units on their orders; 0202), and (slice M6-S6a) a unit whose weapon can't hit the target's domain
+  left the shielded units on their orders; 0202), and a unit whose weapon can't hit the target's domain
   (design change 0461, answering Q0186: "it **moves to the target (follows it) with the group**"; the gate's check,
   `UnitCapabilities::attacks`, `sc_sim::combat::can_hit`, on the domain `Sim::aimed` gives, so that a Twister follows a
   Hornet down on its Airfield, a ground target, slice M6-GH2). `target_orders` gives each recipient its order: none to a
@@ -88,7 +88,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   among the units that can't attack, `Modes::empty`, as the gate's `OutOfAmmo` has it); an AttackMove goes to every
   unit, shielded and unarmed ones too, which the sim walks on without engaging (0076, `systems/controls/commands.md >
   AttackMove > Units that can't attack`: the sim's gate drops the units that can't attack from Attack only). The pointer
-  previews the set of per-unit right-click actions: one shows its pointer, several show `Mixed` (0063); while a target
+  previews the set of per-unit right-click actions: one shows its pointer, several show `Mixed`; while a target
   is awaited, the pending command's look over a target it can use, else Inactive. In a menu (a build menu, the
   EjectMenu and the ExpandMenu, a KindMenu, the AugmentMenus) the right-click is DefaultState's, previewed as there,
   and the menu stays open; in AwaitingTarget and AwaitingPlacement it goes straight back to DefaultState, a building
@@ -103,7 +103,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   targeting click each recipient's order is `unit_target_order`'s. An ability is a `Command::Ability`, validated the
   same way, never queued, and no `OrderIssued`. A producer's command is one `Command::Production` to every recipient
   (`OrderOutbox::produce`: the player's own producers, validated the same way), never queued, no `OrderIssued`: no
-  smart-casting, the sim decides which producers a Train reaches and pays for (0083); a Shift-click while Set Rally
+  smart-casting, the sim decides which producers a Train reaches and pays for; a Shift-click while Set Rally
   Point awaits its target sets the rally point and ends targeting like a plain click (a placeholder reading: a rally
   point isn't queued). While a target is awaited (`systems/controls/interface.md > AwaitingTarget`, design
   changes 0065 to 0070 and 0073): the other commands do nothing (`press`; the panel shows them disabled); a click counts
@@ -118,7 +118,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   targeting (`end_queued_targeting`, first in `Input`, after a targeting press still held has had its click), while
   before the first queued click it changes nothing (0070's TBD, its proposed default). Esc, a right-click and Back
   cancel, Shift held or not. The player's changes of the selection or the ActiveGroup cancel targeting
-  (`LocalControl::update`), and so does every control group recall, of the same selection too (0078); removals by
+  (`LocalControl::update`), and so does every control group recall, of the same selection too; removals by
   the game (deaths) don't, unless the whole ActiveGroup is gone (`ControlState::retain`).
 - **Construction** (slice M2-H2; `factions/gdo/structures/deployment_center.md >
   ObjectInterfaceState[DeploymentCenter]`, design change 0104; `factions/gdo/economy.md > ExtractionFacility >
@@ -134,15 +134,15 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   `Command::Construction` (`OrderOutbox::construct`, validated like the others), and Construct and the Cancels return to
   DefaultState. Back and Esc go back one state (`InterfaceState::back`): from AwaitingPlacement to the Deployment
   Center's build menu (its DefaultState from E's) or the Extraction Facility's DefaultState, from a build menu to
-  DefaultState; a right-click leaves a placement for DefaultState, and a build menu open (0400). While placing, the
+  DefaultState; a right-click leaves a placement for DefaultState, and a build menu open. While placing, the
   placement keys turn the ghost (`turn_ghost`, see Input), and a left-click on
   the map places it if `Sim::placement_check` allows it now: one Place at the footprint centred under the cursor
-  (`Placing::origin_under`), as turned, and back to DefaultState; a Shift-click the same (0071); elsewhere nothing is
+  (`Placing::origin_under`), as turned, and back to DefaultState; a Shift-click the same; elsewhere nothing is
   sent, placing goes on, and an `InvalidPlacement` message says why. A Place the sim refuses as it applies it
   (`SimEvent::PlacementRefused`) leaves the building ready and the player in DefaultState. A build menu leaves the map's
   clicks to the selection; AwaitingPlacement takes them (`InterfaceState::takes_map_clicks`). `Validate` ends a build
   menu the ActiveGroup doesn't have, a placement whose constructor isn't active or holds the building no more, and both
-  when the selection isn't commandable. **Place buttons** (design changes 0388 and 0392): the Deployment Center's
+  when the selection isn't commandable. **Place buttons**: the Deployment Center's
   DefaultState shows `Place(kind)` in E (its template's `PLACE_SLOT`, labelled with the building's tag for its icon)
   while it constructs or holds a building ready, and the Extraction Facility's Q is `PlaceReady(plate)` from the start
   of the plate's construction; both are greyed until the building is ready (`WhyUnavailable::UnderConstruction`) and
@@ -165,7 +165,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   `ConstructionCommand::WarpIn` if `Sim::warp_in_check` allows it (`OrderOutbox::try_construct`; a gate refusal,
   the bank short since the entry was pressed, says why and placement goes on), and Back returns to its menu. A
   menu entry is greyed out by the gate's answer to its Warp In unturned, `Unplaceable` left out: the ghost shows
-  where it can't stand. The Drone's grid (`InterfaceTemplate::Drone`) is Q Move, W Deploy (design change 0398), S Set
+  where it can't stand. The Drone's grid (`InterfaceTemplate::Drone`) is Q Move, W Deploy, S Set
   Drop-off, X Stop (S and the right-click: Gathering below); W enters `AwaitingPlacement` with
   `Builder::Drones { queued }`: the ghost
   under the cursor, checked by `Sim::deploy_check` for the Drone the click would go to (`deploy_recipient`: a plain
@@ -180,7 +180,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   ends a transforming Beacon's menu or placement; `Modes::transforming` gives the object no template in the
   resolution (no right-click). Since slice M5-S6 a portal warping in adds C Set Rally Point, as every unfinished
   building of a type with a rally point does (`unfinished_grid`, below). A Drone that deploys stays selected as its Beacon in a group of its
-  own (`ControlState::set_type`), and a Drones' placement ends once the ActiveGroup is no longer Drones. A greyed-out button (design change 0162) keeps its reason (`PanelSlot::why`, a
+  own (`ControlState::set_type`), and a Drones' placement ends once the ActiveGroup is no longer Drones. A greyed-out button keeps its reason (`PanelSlot::why`, a
   `WhyUnavailable`: the gate's `Reject`, the shields, a command awaiting its target, the type, not in the game
   yet); pressing it, by hotkey or click, issues nothing and sends `CommandRefused`, whose message
   (`feedback::unavailable_text`) the feedback band shows.
@@ -224,12 +224,12 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   `Sim::network_counts`, so the count drops at the press); a kind with none inside keeps its tile, 0 and greyed (design
   change 0299, answering Q0086 point 2; the order is 0285's, point 1). A tile sends `TunnelCommand::Eject` to the Tunnel
   Tabbed to (Tunnels are Ungroupable; `SlotPress::Tunnel`, `OrderOutbox::tunnel`) and the menu stays open (0300, point
-  3); Z and Escape go back, not a right-click (0400). Held units leave the selection and stay in their control groups
+  3); Z and Escape go back, not a right-click. Held units leave the selection and stay in their control groups
   (`ControlState::retain_on_map`); a recall selects the members on the map, and a group with none on the map recalls as
   an empty one does: nothing changes (`ControlState::recall_group`; 0299, point 5). A Hideout's rally pointer and marker
   on an own Tunnel or Hideout are every producer's (Move, a green Object marker); the sim decides what the unit does
-  (0252).
-- **The ExpandMenu and an expansion's placement** (slice M4-F; design changes 0257, 0290 and 0291): W enters
+  .
+- **The ExpandMenu and an expansion's placement**: W enters
   `InterfaceState::ExpandMenu` (`SlotPress::OpenExpandMenu`), whose grid is `sc_sim::defs::EXPAND_MENU` in the
   EjectMenu's tile slots (`expand_menu::grid`): a `PanelCommand::Expand(kind)` per type in the game, greyed by
   `Sim::can_expand` (`Conditions::of`, its reasons "This Tunnel is busy", "This Tunnel's tier is too low", "Requires
@@ -268,7 +268,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   ReturnResources; on a site, Move. **A site's panel** (`templates/site.rs`, `SITE_GRID`) is X
   `CancelConstruction` alone, for any site (`Conditions::site`: `Object::is_site`, never its kind), which slice M4-F
   reuses, a turret's site among its expansions': an unfinished `GroupType` offers both Cancels (`offers::UNFINISHED`),
-  and the gate takes the one that fits. (M5-S6, design change 0396) **An unfinished building of a type with a rally
+  and the gate takes the one that fits. **An unfinished building of a type with a rally
   point** (`sc_sim::production::takes_rally`, *Production > Rally points*) adds C `SetRallyPoint` next to its X, a
   site's or a transform's (`site::unfinished_grid`): "Its unfinished panel adds **C: Set Rally Point**, next to
   Cancel". `offers` gives it to that type's unfinished group, a common command (the Cancels stay instance only), so
@@ -293,7 +293,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   `Command::Holding` (`SlotPress::Hold`, `OrderOutbox::hold`), greyed by the gate ("No free unit inside"). The
   right-click sets the rally point, as a producer's (`object_right_click`). **One building at a time** (design change
   0348 point 5: the Armory is Ungroupable): every command of a pool building's panel goes to the one Tabbed to, X and C
-  too (`is_common`, `holding::trains`), where a Barracks shares them with the others selected (0083); a right-click
+  too (`is_common`, `holding::trains`), where a Barracks shares them with the others selected; a right-click
   still rallies every selected producer, as each selected object resolves it for itself.
 - **The Cathedral's and the Disciple's panels** (slice M5-N4a; `factions/cults/structures/cathedral.md > Placeholder
   stats`: "Panel like the Armory's [...]: **Q: Train Disciple**, **A: Release** in the kind menu";
@@ -337,7 +337,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   `PanelCommand::ReleaseOne(kind)` (Plain, Constitution, Metabolism, Both, the kind buttons' order), X
   `CancelProduction` and V `EjectAll`. **A key shows its line's next level** as the gate answers
   (`Conditions::key`, a substitution from `Sim::validate` alone, as plan decision T10 has every button; the other is
-  (slice M6-SB) a toggle's off form, *The Shadebringer's panel*):
+  a toggle's off form, *The Shadebringer's panel*):
   the first level the gate doesn't refuse as `Researched`; `PanelCommand::Researching(tech)`, labelled "InProg",
   greyed and saying "In progress", while it refuses it as `ResearchUnderWay` (0335's "its key shows "In progress"
   meanwhile"); Level 2 greyed "Requires a Cathedral" while the gate wants one; nothing once the line is completed
@@ -367,7 +367,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   cursor while it is awaited (`indicators/cast.rs`: a faint disc and a ring of its radius on the terrain's surface,
   in the Cast colour over a point in vision, grey out of it; a placeholder look). The Recruit's Advanced Construct V
   is its Build, greyed "Requires a Temple" until one stands.
-- **The Radar Station's and the Defense System's panels** (slice M6-GR): `templates/gdo/radar_station.rs`
+- **The Radar Station's and the Defense System's panels**: `templates/gdo/radar_station.rs`
   (`InterfaceTemplate::RadarStation`) is Q `PanelCommand::Cast(AreaAbility::Scan)`, "Scan", which awaits any point on
   the map (`MapTarget::on_map`; `indicators/cast.rs::takes_point` colours the cursor's 6-grid-unit circle by it),
   greyed while the station cools down (`Sim::can_cast`: `Reject::CoolingDown`, "Cooling down"). Ungroupable (design
@@ -378,7 +378,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   first one's construction, and its Place places the first one's turret (`systems/panel.rs`, a Placeholder). The
   Deployment Center's A and F construct them. The Missile Turret has the turret look (`Look::Turret`) and draws its
   missiles as the Rocketman's (`ShotStyle::Missile`).
-- **The Factory's panel** (slice M6-GF): `templates/gdo/factory.rs`, the Production template of its recipes, the
+- **The Factory's panel**: `templates/gdo/factory.rs`, the Production template of its recipes, the
   Raptor in Q and the Twister in W (greyed while the bank holds no Supply: "Not enough Supplies"), its Prospector and
   Artillery Rig held in E and R (`Planned::Prospector`, `Planned::ArtilleryRig`: "Not available yet"), X and C. The
   Deployment Center's Advanced menu constructs the Factory (Q), Advanced Mechanics (W) and the Industrial Powerplant
@@ -387,10 +387,10 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   0461), and its R and F hold its mines' commands, Lay Mine ("Lay") and Buy Mine ("Buy"), greyed "Not available yet"
   until slice M6-GM (`Planned::LayMine`, `Planned::BuyMine`, in the BasicCombatUnit grid by its template's `planned`).
   Tests: `crates/game/tests/commands/factory.rs`.
-- **The Airfield's and the Hornet's panels** (slice M6-GH1): `templates/gdo/airfield.rs`, the Production template of
+- **The Airfield's and the Hornet's panels**: `templates/gdo/airfield.rs`, the Production template of
   its recipes, the Hornet in Q ("HT", greyed "Not enough Supplies" with under 2 and "Airfield full" at its limit,
   `Refusal::AirfieldFull`), its Dragonfly held in W (`Planned::Dragonfly`, "DY": "Not available yet"), X and C;
-  (slice M6-GH2) the Deployment Center's Advanced menu constructs it in E ("AD"), greyed "Requires an Advanced
+  the Deployment Center's Advanced menu constructs it in E ("AD"), greyed "Requires an Advanced
   Mechanics" without one. An aircraft's grid
   (`templates::grid`, a kind with ammo) adds **F Return to Base** (`PanelCommand::ReturnToBase`, "Base",
   `OrderKind::ReturnToBase` at once; Shift queues it), greyed "No Airfield assigned" without a base
@@ -421,7 +421,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   Attach, on a taken one a Move; their pointers GatherResources, ReturnResources and Enter (placeholders,
   `PointerDisplay::of_order`), their markers the Gather marker, the Return Resources marker and the Move marker. Its
   carried Supplies show as pips under its HP bar (*Combat effects*). The Barracks' E, the Field Engineer, is greyed "Not
-  enough Supplies" too without its Supply (design change 0435). Tests: `command_ui/interface/tests/supply_tower.rs`,
+  enough Supplies" too without its Supply. Tests: `command_ui/interface/tests/supply_tower.rs`,
   `command_ui/resolution/tests/supply_run.rs`, `crates/game/tests/commands/construction.rs`.
 - **The Prayer-mobile's panel** (slice M5-N11; `factions/cults/units/prayer_mobile.md > Placeholder stats`:
   "ObjectInterfaceState: BasicCombatUnitInterfaceState without attack commands, plus **R: Inspire** and **F:
@@ -438,7 +438,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
 - **The Recruit's panel** (slice M5-J1; `factions/cults/units/recruit.md > Recruit ObjectInterfaceState`, design
   changes 0322, 0327, 0347 and 0398): `templates/cults/recruit.rs` (`InterfaceTemplate::Recruit`) is Q Move, W and E
   `PanelCommand::BuildMenu` (named "Basic Construct" and "Advanced Construct", `PanelTemplate::names`), A Attack, S
-  `PanelCommand::Assist`, D `PanelCommand::Repair` (slice M5-N8) and X Stop. Recruits are Groupable: every
+  `PanelCommand::Assist`, D `PanelCommand::Repair` and X Stop. Recruits are Groupable: every
   command goes to all the selected Recruits, the one ActiveGroup (Tab stops on them once). **The Construct menus**
   (`templates/cults/construct_menu.rs`) are the sim's `defs::CONSTRUCT_MENU`, the one table of their fixed slots: a
   type in the game is its `PanelCommand::Build(kind)`, greyed by the gate (its TechPrerequisite, the bank); one not
@@ -456,7 +456,7 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   Shift is held (`end_queued_placement`), each Build its ticket's one lingering ghost. **S** awaits an own site that
   the recipients build from outside (`resolution::assist_target`) and gives `OrderKind::Assist`. The pointer shows
   `PointerDisplay::Assist` over such a site (`cursor::ASSIST_COLOR`, a placeholder), on a right-click as while S
-  awaits. **D** (slice M5-N8, design changes 0322 and 0325) awaits a damaged own object that a recipient repairs
+  awaits. **D** awaits a damaged own object that a recipient repairs
   (`resolution::repair_target`: `Aimed::repair`) and gives `OrderKind::Repair`, which the gate gives to the recipients
   that can repair it (`Reject::CantRepair`); it is never greyed, there being no target to judge before the click. The
   pointer shows `PointerDisplay::Repair` (`cursor::REPAIR_COLOR`, a placeholder) where the right-click gives a Repair,

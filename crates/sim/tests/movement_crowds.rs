@@ -124,7 +124,7 @@ fn eighteen_meet_eighteen_head_on() {
 }
 
 /// A group of 18 ordered through a standing block of 18 idle Peacekeepers as wide as itself. An enemy block never
-/// moves, and much of the group gives up in front of it; the owner's own block makes way (0022), and the group
+/// moves, and much of the group gives up in front of it; the owner's own block makes way, and the group
 /// arrives.
 ///
 /// (G) The idle block **parts** for the group and isn't shoved along: the movers walk between its rows, and the
@@ -183,7 +183,7 @@ fn eighteen_walk_through_eighteen_idle() {
 
 /// (G) `docs/movement.md > 6.3`, lane seeking: two dense blocks ordered onto each other's place in open ground
 /// pass through each other, whatever their shape. The gaps between the units are narrower than a unit, so the
-/// blocks have to mesh and spread; both are moving, so nobody yields (design change 0022), and collision stays
+/// blocks have to mesh and spread; both are moving, so nobody yields, and collision stays
 /// hard (the invariants run every tick). [`eighteen_meet_eighteen_head_on`] has the layout of 0022's Verification,
 /// 18 against 18 Peacekeepers.
 ///

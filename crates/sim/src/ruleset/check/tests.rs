@@ -66,8 +66,8 @@ fn numbers_keep_their_signs() {
 
 /// The bounds of `defs/tests.rs` beyond the signs: a recipe's time and a technology's, a Recruitment Area that
 /// covers its Hall, an air unit's SeparationRadius beyond its Silhouette, a default rally point out of its building
-/// (a field the signs don't take: it isn't structure), (M6-GD) a stock's purchase time and its start, (M6-SD) an
-/// aircraft's time at an air door, (M6-GA) a vehicle deploy's time.
+/// (a field the signs don't take: it isn't structure), a stock's purchase time and its start, an
+/// aircraft's time at an air door, a vehicle deploy's time.
 #[test]
 fn numbers_stay_within_the_defs_bounds() {
     let longest = |r: &mut Ruleset| {
@@ -111,7 +111,7 @@ fn numbers_stay_within_the_defs_bounds() {
         checked(&|r| production(r, ObjectKind::ChopShop).default_rally = Some(0)),
         Some(("ChopShop", "default_rally", "must be positive"))
     );
-    // (M6-GD) The Drone Operator's stock: a purchase as long as a recipe at most, and no more drones at the start
+    // The Drone Operator's stock: a purchase as long as a recipe at most, and no more drones at the start
     // than it holds; as many is its own.
     assert_eq!(
         checked(&|r| stock(r).frames = LONGEST_RECIPE + 1),
@@ -128,7 +128,7 @@ fn numbers_stay_within_the_defs_bounds() {
         }),
         None
     );
-    // (M6-SD) The Phantom's rise and descent at an air door: as long as a recipe at most.
+    // The Phantom's rise and descent at an air door: as long as a recipe at most.
     let door = |ticks| {
         move |r: &mut Ruleset| {
             r.defs
@@ -143,7 +143,7 @@ fn numbers_stay_within_the_defs_bounds() {
         checked(&door(LONGEST_RECIPE + 1)),
         Some(("Phantom", "air_door_ticks", "must be at most 65535 ticks"))
     );
-    // (M6-GA) The Artillery Rig's deploy: as long as a recipe at most, and never instant.
+    // The Artillery Rig's deploy: as long as a recipe at most, and never instant.
     let deploy = |frames| {
         move |r: &mut Ruleset| {
             let unit = r.defs.get_mut(ObjectKind::ArtilleryRig).unit.as_mut().unwrap();
@@ -168,7 +168,7 @@ fn numbers_stay_within_the_defs_bounds() {
     );
 }
 
-/// (M6-SN) A Null Chamber turn's seconds, of a ruleset whose Null Chamber's turn is `turn`: as long as a recipe at most,
+/// A Null Chamber turn's seconds, of a ruleset whose Null Chamber's turn is `turn`: as long as a recipe at most,
 /// in ticks (4095.9 s round to 65534, 4096 to 65536), and positive by the sign's rule.
 #[test]
 fn a_null_chamber_turn_stays_within_a_recipe_s_bound() {
@@ -186,7 +186,7 @@ fn a_null_chamber_turn_stays_within_a_recipe_s_bound() {
     assert_eq!(checked(&turn(0.0)), Some(("NullChamber", "turn", "must be positive")));
 }
 
-/// (M6-GH2) An Airfield's landing and its slots, and an aircraft's rearm of a round: the landing and the rearm as long
+/// An Airfield's landing and its slots, and an aircraft's rearm of a round: the landing and the rearm as long
 /// as a recipe at most, in fixed point, and positive by the sign's rule; the capacity at most the 4 slots of the
 /// placeholder layout, one per assignment; the slots inside the 3 × 3 footprint, 96 su from its centre or nearer.
 #[test]
@@ -274,7 +274,7 @@ fn a_chopper_s_landing_and_a_tower_s_spot_stay_within_their_bounds() {
     );
 }
 
-/// (M6-SB) The Shadebringer's Sludge's tank: at most 65535 units of charge, its charge counted in fixed point, and its
+/// The Shadebringer's Sludge's tank: at most 65535 units of charge, its charge counted in fixed point, and its
 /// slow less than the whole speed, both positive by the sign's rule.
 #[test]
 fn a_tank_stays_within_its_fixed_point_and_a_slow_below_a_standstill() {
@@ -307,7 +307,7 @@ fn a_tank_stays_within_its_fixed_point_and_a_slow_below_a_standstill() {
     );
 }
 
-/// (M6-GD) The Drone Operator's stock in `rules`.
+/// The Drone Operator's stock in `rules`.
 fn stock(rules: &mut Ruleset) -> &mut StockDef {
     let unit = rules
         .defs

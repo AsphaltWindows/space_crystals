@@ -1,4 +1,4 @@
-//! The Supply Chopper — `factions/gdo/units/supply_chopper.md` (design change 0366, slice M6-GK): "GDO supply
+//! The Supply Chopper — `factions/gdo/units/supply_chopper.md`: "GDO supply
 //! transport air unit. An unarmed hovercraft that collects supplies from Supply Delivery Stations and delivers them to
 //! Supply Towers." Its numbers are the design's (plan decision T84). The Supply Tower produces it
 //! ([`RECIPE`]); it carries Supplies, from the stations to the towers, and lands on both (`crate::supply_run`). It is

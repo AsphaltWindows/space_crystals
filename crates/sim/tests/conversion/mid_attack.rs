@@ -174,7 +174,7 @@ fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_late
         t.order_at(2 + i as Tick, P1, &[id(n)], OrderKind::Attack(id(target)), false);
     }
     let struck = |t: &TestSim, n: u32| hits(t).iter().any(|&(_, attacker, _)| attacker == id(n));
-    // (M4-W3) With automatic targeting on, and a longer wait (160 ticks until design change 0323). The
+    // With automatic targeting on, and a longer wait (160 ticks until design change 0323). The
     // Sabres of one building all head for one point by its corner. The second there is stopped by the first, which
     // strikes and doesn't yield; its contact step takes it a whole width round it on its near side, away from the
     // building's face (`docs/movement.md > 6.3`), where it used to shuffle along the first into reach. It then counts

@@ -1,6 +1,6 @@
-//! (M5-N4a) The energy invariant E1 (`Object::energy`, `crate::energy`): an object has energy exactly when its type has
+//! The energy invariant E1 (`Object::energy`, `crate::energy`): an object has energy exactly when its type has
 //! an energy pool (`ObjectDef::energy`), and from 0 to the pool's maximum (`energy::max`; never below 0, being a count
-//! of `energy::ONE`s), a unit held off the map as one on it. (M6-CM) But for an illusion (`crate::mirage`), which never
+//! of `energy::ONE`s), a unit held off the map as one on it. But for an illusion (`crate::mirage`), which never
 //! has energy: "Illusions have no energy of their own".
 
 use super::Violation;
@@ -79,7 +79,7 @@ mod tests {
         let recruit = check_with(saved(), 2, 5.into()).unwrap_err();
         assert_eq!(recruit.invariant, "E1", "{recruit:?}");
         assert!(recruit.message.contains("no energy pool"), "{recruit:?}");
-        // (M6-CM) An illusion has none, a Disciple though it is.
+        // An illusion has none, a Disciple though it is.
         let mut json = saved();
         let objects = json["objects"].as_array_mut().expect("the objects are a list");
         let disciple = objects.iter_mut().find(|o| o["id"] == 1).expect("in the state");

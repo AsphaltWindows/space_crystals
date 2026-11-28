@@ -1,4 +1,4 @@
-//! Unit tests of the shapes: the axis-aligned rectangles of the square Silhouettes and the footprints, and (M5-V1) the
+//! Unit tests of the shapes: the axis-aligned rectangles of the square Silhouettes and the footprints, and the
 //! oriented Silhouettes, in rotated pairs touching, corner to edge and edge to edge.
 
 use super::*;

@@ -1,8 +1,8 @@
 //! The Recruits' placement (slice M5-J1, `space_crystals::command_ui::Builder::Recruits`): a Construct menu's entry
-//! places its building for the whole group, paid once (design changes 0072 and 0327); a Shift chain of two, one
+//! places its building for the whole group, paid once; a Shift chain of two, one
 //! lingering ghost each (design change 0072, `systems/controls/interface.md > AwaitingTarget > Shift while
-//! placing`); a Storage's ghost, 3x2, turning between two orientations (design change 0380); and a Recruitment Hall
-//! flush against the map's edge, its Recruitment Area reaching off the map, placed (design change 0387).
+//! placing`); a Storage's ghost, 3x2, turning between two orientations; and a Recruitment Hall
+//! flush against the map's edge, its Recruitment Area reaching off the map, placed.
 
 use space_crystals::command_ui::feedback::placement_text;
 use space_crystals::command_ui::{Builder, Placing};
@@ -54,7 +54,7 @@ fn w_then_a_places_an_armory_for_the_whole_group() {
 /// while placing`: "e.g. Cults Recruits (the whole selected group) build one and walk together to the next"). With
 /// Shift held, each click queues a Storage's Build for the four and placement stays; the second ghost is red over the
 /// first one's site, reserved, and a click there says so and sends nothing. Letting go of Shift ends placement. Two
-/// Builds, each paid as it was given, and two lingering ghosts: one per ticket, not per Recruit (slice M5-E).
+/// Builds, each paid as it was given, and two lingering ghosts: one per ticket, not per Recruit.
 #[test]
 fn shift_chains_the_groups_buildings_one_ghost_each() {
     let mut app = recruit_game(200);

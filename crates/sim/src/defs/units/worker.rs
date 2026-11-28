@@ -72,7 +72,7 @@ pub struct WorkerDef {
     /// Its loads of Space Crystals.
     pub crystals: LoadDef,
     /// Its loads of Supplies (`factions/syndicate/units/agent.md > Gathering > Supplies`), for a type that gathers
-    /// them: the Agent (slice M4-I). Such a worker takes a Gather on a Supply Delivery Station (`orders::gather`).
+    /// them: the Agent. Such a worker takes a Gather on a Supply Delivery Station (`orders::gather`).
     pub supplies: Option<LoadDef>,
     /// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing`: "any number of Agents may
     /// mine the same Space Crystals patch at the same time (unlike Drones)"; `factions/syndicate/units/agent.md >
@@ -85,7 +85,7 @@ pub struct WorkerDef {
     /// the design hasn't named the stat yet), grid units: a worker looks for another patch only within this distance of
     /// itself, centre to centre (`orders::gather`).
     pub search_radius: f32,
-    /// `factions/colonists/units/drone.md > Gathering Drones pass through each other` (design change 0106):
+    /// `factions/colonists/units/drone.md > Gathering Drones pass through each other`:
     /// workers of this type that are on a Gather job don't collide with each other, whoever owns them
     /// (`orders::gather::on_gather_job`, `movement::space::blocks`). "Drones only": the workers of the other
     /// factions keep normal collision while they mine.
@@ -96,7 +96,7 @@ pub struct WorkerDef {
     /// Empty for a worker that builds nothing so: the Drone deploys instead (`UnitDef::deploy`).
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub builds: &'static [ObjectKind],
-    /// Plan decision T59 (slice M5-E): workers of this type **share a build**. A Build order given to several of them
+    /// Plan decision T59: workers of this type **share a build**. A Build order given to several of them
     /// is one order, paid once, and they build its one site together from outside it, each from its own spot beside
     /// the footprint (`factions/cults/economy.md > Build Command`: "All selected Recruits walk to the location and
     /// begin construction from outside the site"; `factions/cults/units/recruit.md > Building`; `crate::spot_work`):
@@ -106,7 +106,7 @@ pub struct WorkerDef {
     pub shares_builds: bool,
 }
 
-/// (M5-N8) What a unit type repairs (`UnitDef::repairs`, plan decision T83; `crate::repair`): "**Repair rules
+/// What a unit type repairs (`UnitDef::repairs`, plan decision T83; `crate::repair`): "**Repair rules
 /// shared by every repairer**" (`factions/cults/units/recruit.md > Repair`, `factions/syndicate/units/agent.md >
 /// Repair`, `factions/gdo/units/field_engineer.md > Abilities`). Only its owner's objects, and only those whose repair
 /// has terms (`repair::terms`).
@@ -115,7 +115,7 @@ pub struct RepairDef {
     pub targets: RepairTargets,
 }
 
-/// (M5-N8) The objects a repairer repairs ([`RepairDef`]), and whether it pays for each.
+/// The objects a repairer repairs ([`RepairDef`]), and whether it pays for each.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum RepairTargets {
     /// Its owner's buildings and vehicles, for Space Crystals (`factions/cults/units/recruit.md > Repair`: "Recruits
@@ -129,7 +129,7 @@ pub enum RepairTargets {
     Kinds(#[serde(deserialize_with = "crate::defs::leak::slice")] &'static [(ObjectKind, RepairPayment)]),
 }
 
-/// (M5-N8) Whether a repair costs its owner anything ([`RepairTargets`]).
+/// Whether a repair costs its owner anything ([`RepairTargets`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RepairPayment {
     /// "Repaired for free".

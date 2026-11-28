@@ -8,9 +8,9 @@
 //!   Ungroupable, so two selected are two groups), a site's too (a Tunnel under construction, whose area counts from
 //!   the moment it appears: design change 0289 point 3). Each at its tier now (`sc_sim::tunnel::area::of`): an own
 //!   Tunnel that upgrades shows its current area, the one its expansions lie in; the target tier's area it reserves
-//!   meanwhile is a rule of the placements (slice M4-G), not of the display. It hides as the selection changes.
+//!   meanwhile is a rule of the placements, not of the display. It hides as the selection changes.
 //!   "**Placing an expansion** (from a selected Tunnel) shows that Tunnel's area too": that placement is its
-//!   Tunnel's, which stays selected all along (slice M4-F).
+//!   Tunnel's, which stays selected all along.
 //! - **The rings of a Tunnel ghost** ([`ghost_rings`], [`rings`]): "**Placing a Tunnel** shows the ghost's Tier 1 area
 //!   **and the would-be Tier 2 and Tier 3 areas**", their cells that would block a later upgrade red. The Tier 1 area
 //!   is the ghost's own (`super::ghost_area`); the rings around it follow the ghost (`super::ghost`) tile by tile.
@@ -19,7 +19,7 @@
 //!   knows"): red over a known enemy Tunnel's area, with the reason its click says (`crate::command_ui::feedback`).
 //! - No view modes with toggles ("maybe later").
 //!
-//! It shows in the game modes only. **The look**, placeholders until the art (Q0001): the GDO build area's
+//! It shows in the game modes only. **The look**, placeholders until the art: the GDO build area's
 //! (`super::overlay`), each area's tiles tinted on the terrain's surface with a brighter line along its edge, a
 //! selected Tunnel's in violet, the rings in theirs ([`rings::RING_COLORS`]); not on the tiles the player hasn't
 //! explored, which stay black (`core/vision.md > Unexplored`), nor off the map. One mesh, under one handle, rebuilt in

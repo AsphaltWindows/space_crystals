@@ -10,7 +10,7 @@
 //! On a flat 60 × 32 map player 1 has two fields side by side, each the stacked layout of the Syndicate economy check
 //! (`factions/syndicate/units/agent.md > Gathering > Space Crystals > Syndicate economy check`,
 //! `testing::syndicate::stacked_field`): two patches between two Tier 1 Tunnels whose crystal hatches face them, 3
-//! grid units away (design change 0294), and 4 Agents for each Tunnel, sent to its patch in tick 1. The 60 Guards stand
+//! grid units away, and 4 Agents for each Tunnel, sent to its patch in tick 1. The 60 Guards stand
 //! north of the second field's western Tunnel and go in by its Side A in tick 1 (`systems/controls/commands.md >
 //! Enter`). Each tick that a Guard inside is free to leave, the Tunnel ejects one, the network's longest inside
 //! (`factions/syndicate/tunnel_menus.md > EjectMenu`). A Guard that came out walks off at once, as a player would clear

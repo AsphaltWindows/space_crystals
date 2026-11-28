@@ -21,7 +21,7 @@ pub(crate) const SUBTERRANEAN_TRANSPORT: ObjectDef = SUBTERRANEAN_TRANSPORT_DEF;
 /// cliffs**: across **all drillable terrain**" (its base's nav class, `NavClass::Underground`), the above-ground type's
 /// in all but its speed: "underground MaxSpeed 3.5". Its other handling underground isn't given: **Placeholder (not in
 /// the design: its Acceleration, Deceleration, TrackWidth and ReverseMaxSpeed underground)**, its above-ground type's.
-/// (M6-ST1) Its Domain, crushing and yielding are its DrillUnit base's (plan decision T94: "the burrowed kind keeps
+/// Its Domain, crushing and yielding are its DrillUnit base's (plan decision T94: "the burrowed kind keeps
 /// Underground"; "underground it crushes nothing"), and it keeps its passengers aboard (its hold, `UnitDef::carries`),
 /// which board and leave above ground only (`crate::carry::loads`). Nothing makes one yet: burrowing, 48 frames each
 /// way, comes with slice M6-ST2.
@@ -89,8 +89,8 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
     turret: None,                       // Not listed: it has no attack
     attack: None,                       // AttackAttributes - none (confirmed, Q0071)
     tunnel_space_cost: Some(3),         // TunnelSpaceCost 3
-    // (M6-ST1) Above ground "as a TrackedVehicle" (plan decision T94): a ground unit, which crushes (design change
-    // 0419) and stands (design change 0440) as one.
+    // Above ground "as a TrackedVehicle" (plan decision T94): a ground unit, which crushes (design change
+    // 0419) and stands as one.
     domain: Some(Domain::Ground),
     crushes: Some(true),
     yields: Some(false),
@@ -126,7 +126,7 @@ mod tests {
 
     /// A 72×48 DrillUnit, MaxHP 300, PointArmor 3, FullArmor 3, SightRange 5, Groupable (not listed: a unit used all
     /// together), TunnelSpaceCost 3, with no turret and no attack; above ground the Laser Battery's tracked handling on
-    /// a 36 su track, spinning about 14.3° a frame (Q0153).
+    /// a 36 su track, spinning about 14.3° a frame.
     #[test]
     fn the_subterranean_transport_follows_the_design() {
         let def = ObjectKind::SubterraneanTransport.def();
@@ -143,8 +143,8 @@ mod tests {
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::DrillUnit);
-        // (M6-ST1) Its own domain over its base's (plan decision T94): a ground unit, which crushes and stands as a
-        // tracked vehicle (design changes 0419 and 0440).
+        // Its own domain over its base's (plan decision T94): a ground unit, which crushes and stands as a
+        // tracked vehicle.
         assert_eq!(
             (unit.base_def().domain, unit.domain()),
             (Domain::Underground, Domain::Ground)
@@ -210,7 +210,7 @@ mod tests {
             reverse_max_speed: 2.25,
         };
         assert_eq!(burrowed.movement, underground);
-        // (M6-ST1) Its base's Domain, crushing and yielding (plan decision T94), its hold the surfaced type's.
+        // Its base's Domain, crushing and yielding (plan decision T94), its hold the surfaced type's.
         assert_eq!(burrowed.domain(), Domain::Underground);
         assert_eq!((burrowed.crushes(), burrowed.yields()), (false, true));
         assert_eq!(

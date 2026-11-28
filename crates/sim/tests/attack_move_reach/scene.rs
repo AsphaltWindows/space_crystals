@@ -84,7 +84,7 @@ pub(super) struct Walk {
     /// Paths planned to judge enemies, in all, and the most in one tick.
     pub(super) paths: u32,
     pub(super) most_paths: u32,
-    /// Rejections judged again for the unit's own movement (design change 0243): replaced by one of the same enemy,
+    /// Rejections judged again for the unit's own movement: replaced by one of the same enemy,
     /// standing where it stood, judged a grid unit or more from where the unit judged the one before.
     pub(super) again: u32,
     /// It never stepped back west.

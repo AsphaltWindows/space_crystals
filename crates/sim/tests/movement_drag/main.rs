@@ -7,8 +7,8 @@
 //! `movement/drag/tests.rs`. `TestSim` checks the invariants after every tick.
 //!
 //! One test binary:
-//! - `flight`: the speed curve, its top speed within 1.25 s (0205), braking and exact arrival, turning on the
-//!   move, a Stop in full flight and its drift (0205), and arrival within reach of a patch;
+//! - `flight`: the speed curve, its top speed within 1.25 s, braking and exact arrival, turning on the
+//!   move, a Stop in full flight and its drift, and arrival within reach of a patch;
 //! - `terrain`: Rugged terrain at half speed, a wall met at speed, and a wall the Drone only touches;
 //! - `momentum`: the momentum as state: a save in full flight, the amended I5 and I7 from their wrong side, and a
 //!   teleport.

@@ -1,17 +1,17 @@
 //! The end of the game in the client (slice M2-F2; `core/game_rules.md > End of Game`, design changes 0101, 0102,
 //! 0163 and 0164), headless, one tick per update (`docs/architecture/client-architecture-placement-and-tests.md > Client architecture > Client tests`):
 //! - the winner sees Victory and the loser Defeat, the game stops at its last tick, and nobody gives orders any more;
-//! - when the last sides fall in the same tick, everyone sees Draw (0163), the players defeated before it too;
+//! - when the last sides fall in the same tick, everyone sees Draw, the players defeated before it too;
 //! - the recording is saved at the end, complete, a QA run's later stops come down to the last tick, and a
 //!   playback pauses there;
 //! - a player defeated while the game goes on, with no ally left (every player of these games: the sim has no
-//!   teams), leaves for the results screen and sees nothing of the world, while the others play on (0164); the debug
+//!   teams), leaves for the results screen and sees nothing of the world, while the others play on; the debug
 //!   player switch and a replay show each player's view;
-//! - a defeated player whose ally plays on would watch through the union of their own vision and their allies'
-//!   (0102): tested through `Sight::watching`, and the rule of who leaves with `hud::results::left_the_game`'s unit
+//! - a defeated player whose ally plays on would watch through the union of their own vision and their allies':
+//!   tested through `Sight::watching`, and the rule of who leaves with `hud::results::left_the_game`'s unit
 //!   tests;
-//! - every other player is told of a defeat while the game goes on (0357), in the defeat notice;
-//! - (slice M5-S7) the playtest menu opens at the end, under the banner, with Restart and Quit (0414).
+//! - every other player is told of a defeat while the game goes on, in the defeat notice;
+//! - the playtest menu opens at the end, under the banner, with Restart and Quit.
 //!
 //! One test binary: `outcome` (the banners, Victory, Defeat and Draw, and the stop), `recording` (the recording
 //! saved, a QA run's stop, a playback's pause), `results` (the results screen, in a game and in a replay, and

@@ -1,9 +1,9 @@
-//! (M5-X2) Which data file holds which part of the rules or of the client's tuning ([`Layout`]), as the modules hold
+//! Which data file holds which part of the rules or of the client's tuning ([`Layout`]), as the modules hold
 //! them (plan decision T66):
 //!
 //! - `defs/<faction>/units/<object>.json` and `defs/<faction>/structures/<object>.json`: an object type's def
 //!   (`Ruleset::defs`), by its faction and whether it is a unit or a building, its file named after the kind in snake
-//!   case (`Peacekeeper`'s `defs/gdo/units/peacekeeper.json`); (M6-GK) one that is neither, the GDO's Mine, in its
+//!   case (`Peacekeeper`'s `defs/gdo/units/peacekeeper.json`); one that is neither, the GDO's Mine, in its
 //!   faction's folder, `defs/gdo/mine.json`; a type of no faction's in `defs/map/<object>.json`. So each file mirrors
 //!   its def module, `crates/sim/src/defs/<faction>/{units,structures}/<object>.rs`, `defs/<faction>/<object>.rs` and
 //!   `crates/sim/src/defs/map/<object>.rs` (the kind registry, `sc_sim::defs`), but for the forms a kind turns into,

@@ -1,5 +1,5 @@
-//! (M6-SB) Patches on the ground, and the tanks that lay them (plan decision T93): the Shadebringer's Sludge
-//! (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`), and beside it (slice M6-SC) its Cover's smoke.
+//! Patches on the ground, and the tanks that lay them (plan decision T93): the Shadebringer's Sludge
+//! (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`), and beside it its Cover's smoke.
 //!
 //! - **The tanks** ([`Tanks`], `Object::tanks`): "Sludge and Cover each have their **own, separate charge**", "**Each
 //!   charge is a tank** that **drains while its toggle is on**" (`> Charges and recharging`). A unit whose type has
@@ -9,7 +9,7 @@
 //!   fills 20 480 a tick ("refill **5 per second** inside the network with a Vault", 320 ticks from empty;
 //!   `network::services`).
 //! - **The toggles** ([`switch`]; `Ability::Sludge`, and `Ability::Cover`, which slice M6-SC makes live: one rule for
-//!   both). "A toggle can be switched on with **any charge** left in its tank" (design change 0369), and is refused
+//!   both). "A toggle can be switched on with **any charge** left in its tank", and is refused
 //!   with none (`Reject::TankEmpty`). "Toggles follow the mode-switch rule (keep orders, not queueable)": a press
 //!   applies in the commands phase of its tick (`Sim::use_ability`) and leaves the unit's orders be. On, a tank drains
 //!   every tick, whether its unit moves or not, and "an empty tank switches its toggle off" (design change 0425: "it
@@ -23,13 +23,13 @@
 //!   doesn't slow it"); a new disc each time that point has moved the patches' spacing from the last one
 //!   (`tuning::patches::Patches::spacing`). Until then the last disc is laid again, its life starting over, as is the
 //!   disc where it stands when switched on again: "a Shadebringer with a toggle on that isn't moving keeps laying its
-//!   effect **where it stands** (and keeps draining)" (design change 0425), so that a parked one holds its spot until
+//!   effect **where it stands** (and keeps draining)", so that a parked one holds its spot until
 //!   its tank is empty, and its last patch lasts its life after that. A patch lasts its tank's `TankDef::life` ("each patch lasts **X = 10 s**"): laid in a tick, it is
 //!   on the ground at the end of that tick and of the 159 after it, and gone in the next one's step.
 //! - **The slow** ([`slow`], in phase 5d before the units move): "**Infantry and non-hover vehicles** that step into
 //!   sludge are **slowed by Y%** for **Z seconds**", Mechs and Drill Units on the surface too, "**Affects
 //!   everyone**". A unit of a base sludge slows (`SlowDef::bases`), on the ground by its type's Domain
-//!   (`UnitDef::domain()`: a Drill Unit's base is underground, and (M6-ST1) the Subterranean Transport above ground has
+//!   (`UnitDef::domain()`: a Drill Unit's base is underground, and the Subterranean Transport above ground has
 //!   its own, Ground, its burrowed type its base's: "**Drill Units** are slowed while on the surface", "unaffected
 //!   while underground"), whose centre is in a sludge patch where the last
 //!   tick left it (design change 0425: "a unit is in sludge [...] when its **centre** is inside the trail"; on its
@@ -133,7 +133,7 @@ pub struct Tanks {
     /// Its Sludge's (R).
     #[serde(default, skip_serializing_if = "Tank::is_default")]
     pub sludge: Tank,
-    /// (Slice M6-SC) Its Cover's (F).
+    /// Its Cover's (F).
     #[serde(default, skip_serializing_if = "Tank::is_default")]
     pub smoke: Tank,
 }
@@ -165,7 +165,7 @@ impl Tanks {
         self.sludge.used > 0 || self.smoke.used > 0
     }
 
-    /// Both toggles go off (module docs): its unit enters the Tunnel Network (design change 0425).
+    /// Both toggles go off (module docs): its unit enters the Tunnel Network.
     pub(crate) fn switch_off(&mut self) {
         self.sludge.off();
         self.smoke.off();
@@ -175,7 +175,7 @@ impl Tanks {
 impl StateHash for Tanks {
     fn hash(&self, h: &mut StateHasher) {
         let Tanks { sludge, smoke } = self;
-        // Each tank only while it isn't full and off, under a sub-tag of its own: a unit whose Cover (slice M6-SC) is
+        // Each tank only while it isn't full and off, under a sub-tag of its own: a unit whose Cover is
         // never used hashes as before it.
         for (tag, tank) in [(0, sludge), (1, smoke)] {
             if !tank.is_default() {
@@ -295,7 +295,7 @@ pub fn trail_point(o: &Object) -> Vec2 {
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Patch {
-    /// What it is: sludge, or (slice M6-SC) smoke.
+    /// What it is: sludge, or smoke.
     pub kind: PatchKind,
     /// The unit that laid it, which it outlives.
     pub by: ObjectId,

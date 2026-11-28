@@ -17,9 +17,9 @@ const LEASH: f32 = 6.0 * 64.0;
 /// looping Sparrow's target"). Flying on out of range and looping back at full speed on its 200-su turn radius, the
 /// Sparrow swings more than the leash off its way after its second pass, and it lets the Drone go as it crosses the
 /// leash ("Leash is measured the same way"; `systems/controls/command_behaviors.md > AttackMovingToLocation` 3) and
-/// resumes its way. (M5-N7) It crosses the leash on its loop back toward the Drone, heading away from its way, so its
+/// resumes its way. It crosses the leash on its loop back toward the Drone, heading away from its way, so its
 /// turn for its destination swings it some 700 su off its way, and the Drone is farther than its SightRange of 8 grid
-/// units (0403) by the time it is back within the leash: the reach rule, which judges the Drone again like any other
+/// units by the time it is back within the leash: the reach rule, which judges the Drone again like any other
 /// enemy (design change 0230: "There is no memory of the targets it let go"), doesn't take it again ("without leaving
 /// its route or losing sight of it"). Before design change 0408, each pass flew on until the Drone's far edge was out
 /// of range, not its centre, some 18 su farther (its half width); the loop crossed the leash elsewhere, and the Sparrow

@@ -66,7 +66,7 @@ fn a_gunners_miss_is_drawn_to_the_spot_it_locked() {
     assert_eq!((hit.target, hit.from, hit.to), (Some(target), from, away));
 }
 
-/// Slice M5-O3: an Attack Ground that its Gunner can't carry out fails with the feedback an Attack's does
+/// An Attack Ground that its Gunner can't carry out fails with the feedback an Attack's does
 /// (`SimEvent::LocationTooClose`; `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`:
 /// "the same "Target too close" feedback"), through the sim. Player 1's Gunner, its back to the map's west edge, is
 /// ordered to attack the ground 8 su off its edge, inside its MinRange: it backs off as far as the edge lets it, gives

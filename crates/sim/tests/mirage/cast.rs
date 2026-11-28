@@ -57,7 +57,7 @@ fn f_makes_four_illusions_north_east_south_and_west_1_gu_off_for_50_energy() {
 }
 
 /// "Each illusion starts with the Disciple's **current HP**, and has its MaxHP and speed (augmentations included)";
-/// "can't be augmented, but copies the parent's augmented stats when created" (design change 0448). A Disciple with
+/// "can't be augmented, but copies the parent's augmented stats when created". A Disciple with
 /// both Augmentations (a debug command: EnhancedConstitution's MaxHP, ImprovedMetabolism's speed,
 /// `factions/cults/augmentation.md`), shot by player 2's Militant to 8 HP under its MaxHP, casts: each illusion has its
 /// HP, its MaxHP and its top speed, all above a plain Disciple's but the HP.

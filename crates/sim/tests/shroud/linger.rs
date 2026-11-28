@@ -1,4 +1,4 @@
-//! (M6-CM) The cloud's linger: design change 0448's Verification, step 8, "Shroud linger: channel, then Stop. The cloud
+//! The cloud's linger: design change 0448's Verification, step 8, "Shroud linger: channel, then Stop. The cloud
 //! stays 1.5 s where it was, and a hit fired into it during that time is still absorbed. The buffer releases when the
 //! cloud vanishes. The same happens when the Disciple dies while channelling" (`factions/cults/units/disciple.md >
 //! Spells > Shroud`: "**The cloud lingers**: when the channel ends for any reason (cancel, out of energy, or the

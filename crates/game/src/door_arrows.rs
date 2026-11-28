@@ -32,7 +32,7 @@
 //!   take no units in yet: `factions/cults/structures/gunworks.md`, "Until its research is designed [...] Recruits
 //!   can't enter it").
 //!
-//! The look, a placeholder until the art (Q0001): a flat arrow on the ground just outside the side, along the way
+//! The look, a placeholder until the art: a flat arrow on the ground just outside the side, along the way
 //! units go: its head at the wall for an entrance, away from it for an exit, at both ends for a two-way door; blue in,
 //! amber out, white both ways.
 
@@ -112,7 +112,7 @@ pub fn door_arrows(kind: ObjectKind, placement: &Placement) -> Vec<DoorArrow> {
         // The end its aircraft take off toward (module docs: a placeholder reading), had its exit no doorway.
         Some(ExitRule::Runway { toward, .. }) => letter == toward,
         Some(ExitRule::Centre(open)) => open.contains(&letter),
-        // (M6-GH1) An Airfield's aircraft appear over it, through no side.
+        // An Airfield's aircraft appear over it, through no side.
         Some(ExitRule::Network | ExitRule::Pad) | None => false,
     };
     let mut ways: [Option<Way>; 4] = letters.map(|letter| is_exit(letter).then_some(Way::Out));

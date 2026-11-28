@@ -68,7 +68,7 @@ pub struct Player {
     /// before it existed still load.
     #[serde(default)]
     pub defeated_at: Option<Tick>,
-    /// (M5-N3) The technologies the player has completed (`core/tech_and_research.md > Research > Shared Rules` 1: "a
+    /// The technologies the player has completed (`core/tech_and_research.md > Research > Shared Rules` 1: "a
     /// technology is researched once [...] and on completion applies to all of that player's eligible objects"; plan
     /// decision T74): the Temple's (`crate::defs::Tech`), whose levels the amounts of the Augmentations follow
     /// (`augmentation::Levels::of`). Empty as a game starts; a research that completes adds its technology
@@ -135,7 +135,7 @@ impl Player {
         (self.alloys, self.essence, self.flux) = (alloys, essence, flux);
     }
 
-    /// (M5-N3) Whether the player has completed `tech` ([`Player::techs`]).
+    /// Whether the player has completed `tech` ([`Player::techs`]).
     pub fn has(&self, tech: Tech) -> bool {
         self.techs.contains(&tech)
     }
@@ -228,7 +228,7 @@ mod tests {
     }
 
     /// A game starts each player at their faction's Starting Conditions, the refined resources at 0 (plan decision
-    /// T21): the Syndicate with 100 Space Crystals and 1 Supply (slice M4-B), and the GDO alike
+    /// T21): the Syndicate with 100 Space Crystals and 1 Supply, and the GDO alike
     /// (`factions/gdo/economy.md > Starting Conditions`); the Cults
     /// with nothing, "**0 Space Crystals**" (`factions/cults/economy.md > Starting Conditions`, slice M5-B).
     /// `set_banks` sets all five.

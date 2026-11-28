@@ -1,5 +1,5 @@
 //! The Phantom — `factions/syndicate/units/phantom.md` (design change 0367's placeholders; slice M6-SK: its numbers;
-//! slice M6-SD: the Aerospace Assembly trains it, and it rises out of and descends into a Tier 3 Tunnel's air doors).
+//! The Aerospace Assembly trains it, and it rises out of and descends into a Tier 3 Tunnel's air doors).
 
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase,
@@ -95,10 +95,10 @@ mod tests {
     use crate::defs::syndicate::tests::timings;
 
     /// A 44×44 HoverCraft, in the air, MaxHP 70, PointArmor 1, FullArmor 1, SightRange 8, Groupable, TunnelSpaceCost
-    /// 2; DragMovement to a top speed of 9 su a frame, turning 10° a frame (Q0154); a 75° turret turning 8° a frame; a
+    /// 2; DragMovement to a top speed of 9 su a frame, turning 10° a frame; a 75° turret turning 8° a frame; a
     /// red laser that can't miss, at air and ground, 12 damage up to 5 grid units every 16 frames, 12 a second before
-    /// armor; its SeparationRadius a placeholder of 52 su, more than its Silhouette (Q0181); 16 frames to rise out of
-    /// an air door and to descend into one (design change 0431).
+    /// armor; its SeparationRadius a placeholder of 52 su, more than its Silhouette; 16 frames to rise out of
+    /// an air door and to descend into one.
     #[test]
     fn the_phantom_follows_the_design() {
         let def = ObjectKind::Phantom.def();

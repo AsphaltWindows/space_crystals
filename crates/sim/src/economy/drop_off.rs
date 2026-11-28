@@ -12,7 +12,7 @@
 //!
 //! DropOffReach is measured to that square (`factions/syndicate/units/agent.md > Gathering > Space Crystals`:
 //! "within 8 su of the crystal hatch on Side B"). Each resource has its point ([`drop_point`]): a load of Supplies is
-//! taken at the Supplies hatch on Side D (design change 0248; slice M4-I).
+//! taken at the Supplies hatch on Side D.
 //!
 //! **Which drop-off** ([`nearest`]): the nearest is measured to its crystal point, whatever the load: a Tunnel's
 //! crystal hatch (`factions/syndicate/units/agent.md > Gathering rules`, design change 0375: "the own operational
@@ -194,7 +194,7 @@ mod tests {
     }
 
     /// Plan decision T34: an Egress Node takes loads anywhere, a Tunnel at its crystal hatch on Side B and its
-    /// Supplies hatch on Side D, a Storage anywhere (slice M5-D), and nothing else takes any.
+    /// Supplies hatch on Side D, a Storage anywhere, and nothing else takes any.
     #[test]
     fn only_the_egress_node_the_tunnel_and_the_storage_take_loads() {
         for &kind in ObjectKind::ALL {
@@ -216,7 +216,7 @@ mod tests {
             (point.side, point.centre, point.shape),
             (Some(B), tile.center(), Shape::rect(tile.center(), Vec2::splat(32.0)))
         );
-        // Slice M4-I: Supplies at the hatch on Side D, tile (10, 22).
+        // Supplies at the hatch on Side D, tile (10, 22).
         let point = drop_point(
             ObjectKind::Tunnel,
             placement.center(),

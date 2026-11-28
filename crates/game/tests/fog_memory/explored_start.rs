@@ -1,4 +1,4 @@
-//! (Slice M5-S7) The map explored from the start (design change 0416, `core/vision.md > Starting exploration`), as the
+//! The map explored from the start (design change 0416, `core/vision.md > Starting exploration`), as the
 //! client shows it at 0:00: the fog dims every tile out of the local player's sight instead of hiding it in black, and
 //! there the neutral objects show as remembered, at their starting state, while no other player's object shows,
 //! neither live nor remembered (bases must still be scouted); the live objects show only where Visible. Without it,

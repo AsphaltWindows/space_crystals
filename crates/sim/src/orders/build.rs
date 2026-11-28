@@ -37,7 +37,7 @@ pub struct PendingBuild {
     pub kind: ObjectKind,
     /// Its footprint, turned as ordered.
     pub site: Placement,
-    /// (M5-J2) Its order's group (`super::Order::group`): its command's, a new one with each command
+    /// Its order's group (`super::Order::group`): its command's, a new one with each command
     /// (`Sim::give_order`), so the order the ghosts were placed in (design change 0351: "in their order of placement",
     /// `crate::recruitment::preview`), until the counter wraps after 2³² commands.
     pub group: OrderGroup,
@@ -87,12 +87,12 @@ pub(super) fn begin(site: &Placement, unit: &mut Unit, tick: Tick) -> SiteWalk {
 /// reachable point nearest to it, or stopped within 3 grid units of it behind units that won't move
 /// (`MoveStatus::Arrived`), or given up (`Failed`); the arrival then sees whether the worker overlaps the footprint
 /// ([`on_site`]). It is also over when the worker, still on its way, is "stopped by a blocker on the way while already
-/// overlapping the footprint" (design change 0117): it found no way forward for `Movement::jammed_ticks` in a row, the
-/// movement's own notion of a unit at a standstill (`docs/movement.md > 6.3`), or (M4-W3) it began the contact step
+/// overlapping the footprint": it found no way forward for `Movement::jammed_ticks` in a row, the
+/// movement's own notion of a unit at a standstill (`docs/movement.md > 6.3`), or it began the contact step
 /// of design change 0323 round a unit in its way (`Mover::step_aside`), which would take it a whole width off the
 /// footprint: until 0323 a blocked worker shuffled a step and stood. Never complete (module docs).
 ///
-/// (M5-E) A worker that shares builds walks to its own spot, and its walk is over while it has one and its move there
+/// A worker that shares builds walks to its own spot, and its walk is over while it has one and its move there
 /// has ended, whatever the outcome: the arrivals' step sees whether it stands within reach of the footprint's edge
 /// (`sim/builds/shared.rs`), and the spots' step may send it on again (`crate::spot_work`).
 pub(super) fn run(site: &Placement, state: &mut SiteWalk, unit: &mut Unit) -> bool {
@@ -101,7 +101,7 @@ pub(super) fn run(site: &Placement, state: &mut SiteWalk, unit: &mut Unit) -> bo
         state.arrived = state.spot.is_some() && ended;
         return false;
     }
-    // (M4-W3) Or it began a contact step (design change 0323): a blocker stopped it, and the step, a whole width
+    // Or it began a contact step: a blocker stopped it, and the step, a whole width
     // sideways, would take it off the footprint it overlaps.
     let stopped = unit.mover.blocked_ticks >= rules().tuning.movement.jammed_ticks || unit.mover.step_aside.is_some();
     let stuck_on_site = || stopped && on_site(unit.kind, unit.pos, site);

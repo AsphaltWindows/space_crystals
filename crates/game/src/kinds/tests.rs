@@ -9,7 +9,7 @@ use crate::command_ui::interface::templates::Planned;
 /// tier, T1 to T3, T1 its type's. Slice M4-K: the Optics Lab's OL and the Chemical Plant's CP, their ExpandMenu
 /// placeholders' labels before them; slice M4-U the Grenadier's GR, its Hideout placeholder's. Slice M4-S1: the Laser
 /// Turret's LT, which its placeholder entry still in the ExpandMenu (until slice M4-S2) shares, being the same type's.
-/// Slice M5-A: the Cults' RT, MT, GU, RH, SE and AY, by `Planned::label`'s rules, but for the Gunner's GU (its first
+/// The Cults' RT, MT, GU, RH, SE and AY, by `Planned::label`'s rules, but for the Gunner's GU (its first
 /// and last letters are the Grenadier's GR). Slice M5-G2: the Cults' buildings with their Construct menus' entries'
 /// labels (`kinds::cults`), and the Disciple's DE, the Seeker's SKR, the Sparrow's SW, the Hand of Heaven's HOH and the
 /// Prayer-mobile's PM. Slice M5-N9: the Career Campus's CC and the Field Engineer's FEN (FE is the Forge's), and the
@@ -150,10 +150,10 @@ fn every_label_is_its_own() {
     );
 }
 
-/// A kind's module agrees with its def: a unit's look is a unit's, or (slice M6-GK) a mine's, "closer to a permanently
-/// deployed unit" (design change 0426), a structure's a structure's, a turret's a structure's that attacks (plan
+/// A kind's module agrees with its def: a unit's look is a unit's, or a mine's, "closer to a permanently
+/// deployed unit", a structure's a structure's, a turret's a structure's that attacks (plan
 /// decision T49: `StructureDef::attack`), a runway's a structure's whose aircraft take off along it (slice M5-N7:
-/// `ExitRule::Runway`), (M6-GH2) the pads' a structure's its aircraft land on (`StructureDef::airfield`), a map
+/// `ExitRule::Runway`), the pads' a structure's its aircraft land on (`StructureDef::airfield`), a map
 /// resource's its own; and a kind has a shot style exactly when it has a weapon, a unit's
 /// or a structure's.
 #[test]

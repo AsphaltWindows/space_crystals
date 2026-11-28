@@ -1,9 +1,9 @@
-//! The Agent's UI in the client (slice M4-J1; design changes 0233, 0234, 0237, 0257, 0260 and 0359): its panel's
-//! letters, S greyed with its reason; no turret of the Agent's, the Tunnel's ExpandMenu's alone (slice M5-Y);
+//! The Agent's UI in the client: its panel's
+//! letters, S greyed with its reason; no turret of the Agent's, the Tunnel's ExpandMenu's alone;
 //! Build Tunnel's price and its refusal while the bank can't pay; Shift placing one ghost per Agent; a site's X Cancel
 //! Construction alone; the lingering Tunnel ghosts, which only their owner sees; the Enter and Drop Off pointers; and
-//! the Supply an Agent carries. The Tunnel ghost's verdicts are [`ghost`]'s (design change 0242), the Agents' Repair
-//! [`repairing`]'s (slice M5-N8).
+//! the Supply an Agent carries. The Tunnel ghost's verdicts are [`ghost`]'s, the Agents' Repair
+//! [`repairing`]'s.
 
 mod ghost;
 mod repairing;
@@ -200,7 +200,7 @@ fn click_on(app: &mut App, id: u32) {
 
 /// Design changes 0257, 0359 and 0398 (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`): Q Move, W
 /// Build Tunnel, A Attack, S Drop Off Resources, D Repair, X Stop, and no Hold or Patrol. S, greyed, says why when
-/// pressed (design change 0162), that the Agent carries nothing, and does nothing. D (slice M5-N8) awaits its target:
+/// pressed, that the Agent carries nothing, and does nothing. D awaits its target:
 /// "Left-click a damaged own Tunnel or Laser Turret to repair it" (`factions/syndicate/units/agent.md > Agent
 /// ObjectInterfaceState > DefaultState commands`), and so does A, an Attack's. W's hint names the Tunnel's price as the
 /// sim would charge it (design change 0233: 1 Supply with one Tunnel owned), A's and D's their names alone.
@@ -445,7 +445,7 @@ fn construction_commands(app: &App) -> Vec<(Vec<u32>, ConstructionCommand)> {
     commands.filter_map(construction).collect()
 }
 
-/// `core/entities.md > Placement Validation > Lingering build ghosts` (design change 0125): "Visible to its owner.
+/// `core/entities.md > Placement Validation > Lingering build ghosts`: "Visible to its owner.
 /// Enemies never see it." Player 1's pending Build shows its ghost with its Tier 1 area to player 1; switched to player
 /// 2 (F2, the debug player switch: the per-player view the client draws), none shows; back to player 1, it does again.
 #[test]
