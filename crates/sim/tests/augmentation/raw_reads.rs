@@ -103,6 +103,13 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
         "the movement model, which no Augmentation changes",
     ),
     (
+        "crates/sim/src/testing/reach.rs",
+        WEAPON_OF,
+        1,
+        "the tests' acquisition reach of a type (`testing::acquisition_reach`), from its def's weapon, before any unit's \
+         Augmentations",
+    ),
+    (
         "crates/sim/src/vehicle_deploy.rs",
         MOVEMENT,
         1,
