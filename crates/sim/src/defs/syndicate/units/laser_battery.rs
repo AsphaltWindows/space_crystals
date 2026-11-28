@@ -231,9 +231,9 @@ mod tests {
         assert_eq!(def.energy, Some(battery), "capacity 100; charge rate 5 per second");
         let ((aim, firing, cooldown, reload), _) = timings(&attack);
         assert_eq!(
-            (aim, firing + cooldown + reload),
-            (8, 16),
-            "Aim 8; a surge every 16 frames"
+            (aim, firing, cooldown, reload),
+            (2, 2, 2, 10),
+            "one surge interval of 16 frames: Aim 2, Firing 2, Cooldown 2, Reload 10"
         );
         assert_eq!(
             (

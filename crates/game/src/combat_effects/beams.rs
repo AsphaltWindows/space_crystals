@@ -80,7 +80,7 @@ pub fn beams(sim: &Sim, held: &HeldBeams, sight: &Sight, alpha: f32, tuning: &Cl
             None => since.is_some_and(|ticks| ticks < cycle(o.kind)),
             Some(_) => false,
         };
-        let Some(target) = Some(locked).filter(|_| beam_on).and_then(|id| sim.object(id)) else {
+        let Some(target) = beam_on.then_some(locked).and_then(|id| sim.object(id)) else {
             continue;
         };
         let from = o.prev_pos.lerp(o.pos, alpha);
