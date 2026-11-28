@@ -396,7 +396,7 @@ fn a_unit_judges_a_bounded_number_of_enemies_per_tick() {
     let mut t = builder.start();
     for drone in 2..=7 {
         let from_centre = Shape::of(t.sim().object(id(drone)).unwrap()).distance_to(pos(&t, 1));
-        assert!(from_centre <= 4.0 * 64.0 && gap(&t, 1, drone) > 3.0 * 64.0);
+        assert!(from_centre <= sc_sim::testing::acquisition_reach(GUARD) && gap(&t, 1, drone) > 3.0 * 64.0);
     }
     let to = centre(29, 1);
     t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)

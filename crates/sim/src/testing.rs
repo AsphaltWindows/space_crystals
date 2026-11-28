@@ -29,6 +29,7 @@ pub mod colonists;
 mod commands;
 pub mod cults;
 pub mod invariants;
+mod reach;
 mod references;
 pub mod syndicate;
 
@@ -51,6 +52,7 @@ use crate::units::Tick;
 pub use builder::ScenarioBuilder;
 pub use commands::every_command;
 use invariants::Invariants;
+pub use reach::{acquisition_reach, acquisition_reach_on, at_reach};
 pub use references::{dangling_references, referenced_ids};
 
 /// A sim driven by a schedule of commands. It records a [`Replay`] of everything it runs

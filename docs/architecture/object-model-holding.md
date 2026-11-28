@@ -348,7 +348,8 @@ Read this when you work on units off the map (the held store), sites, buildings 
   path and the air exit door): a unit whose turn is done, out whatever became of its owner's chambers meanwhile
   (design change 0463, answering Q0187: "**A finished turn always buffs**"), holds `BuffKind::NullChamber` from that
   tick for 320 ticks (`buffs::hold`, a restart if it had one): +2 GU in its eye (`vision/sight.rs`'s `range`,
-  `services::sight_bonus`; the auto-targeting scan and the AttackMove reach keep the type's SightRange, 0463: "**vision
+  `services::sight_bonus`; the acquisition reach, `docs/architecture/behaviours.md > Behaviours`, and the AttackMove
+  reach rule keep the type's SightRange, 0463: "**vision
   only**", though a scan takes only what its owner sees, so a buffed unit alone may engage up to its and its target's
   half extents sooner, `tests/null_chamber/buff.rs`'s reading) and the hits on it × 0.8 before armour
   (`services::damage_factor` in `combat::pre_armor_multiplier`). `buffs::step` drops it as any buff, in the 319th tick

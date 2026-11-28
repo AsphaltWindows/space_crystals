@@ -51,8 +51,19 @@ fn armies(apart: f32) -> (TestSim, Vec<ObjectId>, Vec<ObjectId>) {
     (t, west, east)
 }
 
-/// Runs `ticks` ticks (or until `done`) and prints the mean and the worst tick.
-fn measure(label: &str, t: &mut TestSim, ticks: u32, done: impl Fn(&TestSim) -> bool) {
+/// Runs `ticks` ticks (or until `done`) and prints the mean and the worst tick. Returns the ticks it ran.
+fn measure(label: &str, t: &mut TestSim, ticks: u32, done: impl Fn(&TestSim) -> bool) -> u32 {
+    measure_with(label, t, ticks, done, |_| {})
+}
+
+/// [`measure`], with `between` called on the game after each tick, outside the timing.
+fn measure_with(
+    label: &str,
+    t: &mut TestSim,
+    ticks: u32,
+    done: impl Fn(&TestSim) -> bool,
+    mut between: impl FnMut(&mut TestSim),
+) -> u32 {
     let (mut total, mut worst, mut ran) = (Duration::ZERO, Duration::ZERO, 0_u32);
     let (mut searches, mut worst_expansions) = (0_u64, 0);
     while ran < ticks && !done(t) {
@@ -65,12 +76,44 @@ fn measure(label: &str, t: &mut TestSim, ticks: u32, done: impl Fn(&TestSim) -> 
         let nav = t.sim().nav_counters();
         searches += u64::from(nav.searches);
         worst_expansions = worst_expansions.max(nav.expansions);
+        between(t);
     }
     println!(
         "{label}: {ran} ticks, mean {:.3} ms, worst {:.3} ms per whole sim tick; {searches} path searches, worst tick {worst_expansions} expansions",
         total.as_secs_f64() * 1e3 / f64::from(ran.max(1)),
         worst.as_secs_f64() * 1e3
     );
+    ran
+}
+
+/// Whether every object is idle, or without orders.
+fn all_idle(t: &TestSim) -> bool {
+    t.sim()
+        .objects()
+        .all(|o| o.orders.as_ref().is_none_or(|orders| orders.is_idle()))
+}
+
+/// Sends each player's units that are left on an AttackMove onto the middle of the other's, when all of them are idle
+/// with both sides left.
+fn send_on(t: &mut TestSim) {
+    let side = |t: &TestSim, player: PlayerId| -> (Vec<ObjectId>, Vec2) {
+        let units: Vec<_> = t
+            .sim()
+            .objects()
+            .filter(|o| o.owner == Some(player))
+            .map(|o| (o.id, o.pos))
+            .collect();
+        let middle = units.iter().map(|&(_, pos)| pos).sum::<Vec2>() / units.len().max(1) as f32;
+        (units.into_iter().map(|(id, _)| id).collect(), middle)
+    };
+    let (west, west_middle) = side(t, PlayerId(1));
+    let (east, east_middle) = side(t, PlayerId(2));
+    if west.is_empty() || east.is_empty() || !all_idle(t) {
+        return;
+    }
+    let next = t.sim().tick() + 1;
+    t.order_at(next, PlayerId(1), &west, OrderKind::AttackMove(east_middle), false)
+        .order_at(next, PlayerId(2), &east, OrderKind::AttackMove(west_middle), false);
 }
 
 #[test]
@@ -117,7 +160,17 @@ fn perf_500_units_under_the_behaviours() {
         let first = owners.next();
         owners.all(|owner| Some(owner) == first)
     };
-    measure("the battle, until one side is destroyed", &mut t, 6000, one_side_left);
+    // Survivors whose AttackMoves have ended with nobody in their reach stay idle (a Peacekeeper takes nothing beyond
+    // its Range: `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition reach), so the
+    // survivors are sent on at each other whenever all of them are idle, as their players would.
+    measure_with(
+        "the battle, until one side is destroyed",
+        &mut t,
+        6000,
+        one_side_left,
+        send_on,
+    );
+    assert!(one_side_left(&t), "the battle is fought to the end");
     let alive = t.sim().objects().count();
     let deaths = t
         .events()
@@ -125,9 +178,18 @@ fn perf_500_units_under_the_behaviours() {
         .filter(|(_, e)| matches!(e, SimEvent::Died { .. }))
         .count();
     println!("at tick {}: {alive} units left, {deaths} destroyed", t.sim().tick());
-    measure("the winners going on to their destination", &mut t, 600, |t| {
-        t.sim()
-            .objects()
-            .all(|o| o.orders.as_ref().is_none_or(|orders| orders.is_idle()))
-    });
+    assert!(deaths >= UNITS as usize / 2, "one side destroyed: {deaths}");
+    // The winners go on to their destination: the other's place, sent there again if their orders have ended.
+    if all_idle(&t) {
+        let winners: Vec<ObjectId> = t.sim().objects().map(|o| o.id).collect();
+        let player = t.sim().objects().find_map(|o| o.owner).expect("the winners");
+        let to = if player == PlayerId(1) {
+            centre(2000.0 + 1152.0 + 3000.0 + 576.0)
+        } else {
+            centre(2576.0)
+        };
+        t.order_at(t.sim().tick() + 1, player, &winners, OrderKind::AttackMove(to), false);
+    }
+    let going_on = measure("the winners going on to their destination", &mut t, 600, all_idle);
+    assert!(going_on > 0, "the winners go on");
 }

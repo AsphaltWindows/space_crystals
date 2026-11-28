@@ -36,7 +36,7 @@ use crate::vision::{Hiding, Vision};
 
 use gathering::Gathering;
 pub(crate) use gathering::{KnownPatch, KnownStation, pick_up};
-pub(crate) use scan::{Candidate, Scan};
+pub(crate) use scan::{Acquisition, Candidate, Scan};
 
 /// An object as the behaviours see it this tick.
 #[derive(Copy, Clone, Debug)]
