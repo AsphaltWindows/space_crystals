@@ -96,7 +96,7 @@ impl PointerDisplay {
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => PointerDisplay::Inactive,
             // (M6-GS2) A Landing carrier's Load and targeted Unload All: **Placeholder (not in the design:
             // `systems/controls/hud.md > Types` has no row for them)**, Enter's and Move's.
-            OrderKind::UnloadAllAt(_) => PointerDisplay::Move,
+            OrderKind::UnloadAllAt(_) | OrderKind::Drop(_) => PointerDisplay::Move,
             OrderKind::Load(_) => PointerDisplay::Enter,
         }
     }
