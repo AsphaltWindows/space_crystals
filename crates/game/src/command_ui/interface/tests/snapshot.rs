@@ -10,6 +10,7 @@ use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{Faction, PlayerId, Scenario, Sim, SpawnAt, TilePos};
 
 use super::*;
+use crate::command_ui::resolution::{MapTarget, UnitCapabilities, object_right_click};
 
 const P1: PlayerId = PlayerId(1);
 const KEYS: [&str; 12] = ["Q", "W", "E", "R", "A", "S", "D", "F", "Z", "X", "C", "V"];
@@ -96,6 +97,11 @@ fn snapshot() -> String {
         let conditions = Conditions::of(t.sim(), P1, &selection);
         let _ = writeln!(out, "DefaultState");
         let menus = grid(&mut out, &panel(&selection, InterfaceState::DefaultState, &conditions));
+        let _ = writeln!(out, "  offers {:?}", commands(kind));
+        let modes = Modes::of(t.sim(), &selection);
+        let ground = MapTarget::ground(Vec2::new(100.0, 100.0));
+        let right_click = object_right_click(UnitCapabilities::of(object.id, kind, &modes), &ground);
+        let _ = writeln!(out, "  right-click {right_click:?}");
         for state in menus {
             let _ = writeln!(out, "{state:?}");
             grid(&mut out, &panel(&selection, state, &conditions));

@@ -1,8 +1,12 @@
 == CrystalPatch
 DefaultState
+  offers []
+  right-click None
 
 == SupplyDeliveryStation
 DefaultState
+  offers []
+  right-click None
 
 == Peacekeeper
 DefaultState
@@ -14,6 +18,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, RaiseShield]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Guard
 DefaultState
@@ -24,11 +30,15 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == DeploymentCenter
 DefaultState
   Q BuildMenu(Basic) [Basic] "Basic Construction" Common -> OpenMenu(Basic)
   W BuildMenu(Advanced) [Adv.] "Advanced Construction" Common -> OpenMenu(Advanced)
+  offers [BuildMenu(Basic), BuildMenu(Advanced), Construct(Generator), Construct(Barracks), Construct(ExtractionFacility), Construct(CareerCampus), Construct(Arsenal), Construct(Factory), Construct(Airfield), Construct(AdvancedMechanics), Construct(PropulsionLabs), Construct(IndustrialPowerplant), Construct(RadarStation), Construct(DefenseSystem), Construct(SupplyTower), CancelConstruction, CancelReady, PlaceReady(Generator), PlaceReady(Barracks), PlaceReady(ExtractionFacility), PlaceReady(CareerCampus), PlaceReady(Arsenal), PlaceReady(Factory), PlaceReady(Airfield), PlaceReady(AdvancedMechanics), PlaceReady(PropulsionLabs), PlaceReady(IndustrialPowerplant), PlaceReady(RadarStation), PlaceReady(DefenseSystem), PlaceReady(SupplyTower), Place(Generator), Place(Barracks), Place(ExtractionFacility), Place(CareerCampus), Place(Arsenal), Place(Factory), Place(Airfield), Place(AdvancedMechanics), Place(PropulsionLabs), Place(IndustrialPowerplant), Place(RadarStation), Place(DefenseSystem), Place(SupplyTower)]
+  right-click None
 BuildMenu(Basic)
   Q Construct(Generator) [GN] "Build Generator" Common -> Construct(Construct(Generator), Construct(Generator))
   W Construct(Barracks) [BR] "Build Barracks" Disabled why=Refused(InsufficientCrystals) -> Nothing
@@ -49,6 +59,8 @@ BuildMenu(Advanced)
 
 == Generator
 DefaultState
+  offers []
+  right-click None
 
 == Barracks
 DefaultState
@@ -58,13 +70,19 @@ DefaultState
   R Train(DroneOperator) [DO] "Train Drone Operator" Disabled why=Refused(Requires(CareerCampus)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [Train(Peacekeeper), Train(FieldEngineer), Train(Rocketman), Train(DroneOperator), CancelProduction, SetRallyPoint]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == ExtractionFacility
 DefaultState
   Q Construct(ExtractionPlate) [EP] "Build Extraction Plate" Common -> Construct(Construct(ExtractionPlate), Construct(ExtractionPlate))
+  offers [Construct(ExtractionPlate), CancelConstruction, CancelReady, PlaceReady(ExtractionPlate)]
+  right-click None
 
 == ExtractionPlate
 DefaultState
+  offers []
+  right-click None
 
 == Drone
 DefaultState
@@ -72,11 +90,15 @@ DefaultState
   W Deploy [Deploy] "Deploy" Common -> AwaitDeploy
   S SetDropOff [Drop] "Set Drop-off Location" Common -> AwaitTarget(SetDropOff)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Stop, Deploy, SetDropOff]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Beacon
 DefaultState
   Q BuildMenu(Basic) [Basic] "Warp In (Basic)" Common -> OpenMenu(Basic)
   W BuildMenu(Advanced) [Adv.] "Warp In (Advanced)" Common -> OpenMenu(Advanced)
+  offers [BuildMenu(Basic), BuildMenu(Advanced), WarpIn(EgressNode), WarpIn(RoboPortal), WarpIn(BioPortal)]
+  right-click None
 BuildMenu(Basic)
   Q WarpIn(EgressNode) [EN] "Warp In Egress Node" Common -> AwaitWarpIn(EgressNode)
   W WarpIn(RoboPortal) [RP] "Warp In Robo Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing
@@ -98,6 +120,8 @@ BuildMenu(Advanced)
 
 == EgressNode
 DefaultState
+  offers [SelectReturningDrones]
+  right-click None
 
 == RoboPortal
 DefaultState
@@ -105,6 +129,8 @@ DefaultState
   W Planned(Scout) [ST] "Train Scout" Unavailable why=NotYet -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [Train(Drone), CancelProduction, SetRallyPoint, Planned(Scout)]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == BioPortal
 DefaultState
@@ -113,6 +139,8 @@ DefaultState
   E Planned(PsionicUnit) [PU] "Train Psionic unit" Unavailable why=NotYet -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [Train(SabreLegionnaire), CancelProduction, SetRallyPoint, Planned(Lancer), Planned(PsionicUnit)]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == SabreLegionnaire
 DefaultState
@@ -124,6 +152,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Convert(RifleLegionnaire)]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == RifleLegionnaire
 DefaultState
@@ -135,6 +165,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Convert(SabreLegionnaire)]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == PeacekeeperShielded
 DefaultState
@@ -145,6 +177,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, LowerShield]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Agent
 DefaultState
@@ -154,6 +188,8 @@ DefaultState
   S DropOff [Drop] "Drop Off Resources" Disabled why=Refused(NothingToDeliver) -> Nothing
   D Repair [Repair] "Repair" Common -> AwaitTarget(Repair)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Attack, Stop, Build(Tunnel), DropOff, Repair]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Tunnel
 DefaultState
@@ -161,6 +197,8 @@ DefaultState
   W ExpandMenu [Expand] "Expand Tunnel" Common -> OpenExpandMenu
   E EjectMenu [Eject] "Eject" Common -> OpenEjectMenu
   X CancelOperation [Cancel] "Cancel Operation" Disabled why=Refused(NoOperation(ObjectId(1))) -> Nothing
+  offers [EjectMenu, Eject(Guard), Eject(Agent), Eject(Grenadier), Eject(AssaultBike), Eject(Shadebringer), Eject(LaserBattery), Eject(SubterraneanTransport), Eject(Phantom), Eject(Specter), Eject(Prism), ExpandMenu, Expand(Hideout), Expand(OpticsLab), Expand(ChemicalPlant), Expand(LaserTurret), Expand(Vault), Expand(VehicleAssembly), Expand(Forge), Expand(NullChamber), Expand(AerospaceAssembly), Expand(OrbitalCommand), CancelOperation, UpgradeTunnel]
+  right-click None
 ExpandMenu
   Q Expand(Hideout) [HI] "Build Hideout" Disabled why=Refused(InsufficientCrystals) -> Nothing
   W Expand(OpticsLab) [OL] "Build Optics Lab" Disabled why=Refused(InsufficientCrystals) -> Nothing
@@ -193,12 +231,18 @@ DefaultState
   E Train(Grenadier) [GR] "Train Grenadier" Disabled why=Refused(Requires(ChemicalPlant)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [Train(Guard), Train(Agent), Train(Grenadier), CancelProduction, SetRallyPoint]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == OpticsLab
 DefaultState
+  offers []
+  right-click None
 
 == ChemicalPlant
 DefaultState
+  offers []
+  right-click None
 
 == Grenadier
 DefaultState
@@ -209,9 +253,13 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == LaserTurret
 DefaultState
+  offers []
+  right-click None
 
 == Recruit
 DefaultState
@@ -222,6 +270,8 @@ DefaultState
   S Assist [Assist] "Assist Construction" Common -> AwaitTarget(Assist)
   D Repair [Repair] "Repair" Common -> AwaitTarget(Repair)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Attack, Stop, BuildMenu(Basic), BuildMenu(Advanced), Build(RecruitmentHall), Build(Storage), Build(Armory), Build(Gunworks), Build(Garrison), Build(ChopShop), Build(MachineShop), Build(Airstrip), Build(ScrapHangar), Build(Altar), Build(Temple), Build(Cathedral), Build(Shrine), Assist, Repair]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 BuildMenu(Basic)
   Q Build(RecruitmentHall) [RH] "Build Recruitment Hall" Disabled why=Refused(InsufficientCrystals) -> Nothing
   W Build(Storage) [SE] "Build Storage" Disabled why=Refused(InsufficientCrystals) -> Nothing
@@ -249,6 +299,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Gunner
 DefaultState
@@ -259,13 +311,19 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == RecruitmentHall
 DefaultState
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [SetRallyPoint]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == Storage
 DefaultState
+  offers []
+  right-click None
 
 == Armory
 DefaultState
@@ -276,6 +334,8 @@ DefaultState
   A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [CancelProduction, SetRallyPoint, KindMenu(Plain), KindMenu(Constitution), KindMenu(Metabolism), KindMenu(Both), TrainFrom(Militant, Plain), TrainFrom(Militant, Constitution), TrainFrom(Militant, Metabolism), TrainFrom(Militant, Both), TrainFrom(Gunner, Plain), TrainFrom(Gunner, Constitution), TrainFrom(Gunner, Metabolism), TrainFrom(Gunner, Both), Release(Plain), Release(Constitution), Release(Metabolism), Release(Both), EjectAll]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 KindMenu(Plain)
   Q TrainFrom(Militant, Plain) [MT] "Train Militant" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
   W TrainFrom(Gunner, Plain) [GU] "Train Gunner" Disabled why=Refused(Requires(Gunworks)) -> Nothing
@@ -299,10 +359,14 @@ KindMenu(Both)
 
 == Gunworks
 DefaultState
+  offers []
+  right-click None
 
 == Garrison
 DefaultState
   A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+  offers [EjectAll]
+  right-click None
 
 == ChopShop
 DefaultState
@@ -313,6 +377,8 @@ DefaultState
   A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [CancelProduction, SetRallyPoint, KindMenu(Plain), KindMenu(Constitution), KindMenu(Metabolism), KindMenu(Both), TrainFrom(Seeker, Plain), TrainFrom(Seeker, Constitution), TrainFrom(Seeker, Metabolism), TrainFrom(Seeker, Both), TrainFrom(HandOfHeaven, Plain), TrainFrom(HandOfHeaven, Constitution), TrainFrom(HandOfHeaven, Metabolism), TrainFrom(HandOfHeaven, Both), TrainFrom(PrayerMobile, Plain), TrainFrom(PrayerMobile, Constitution), TrainFrom(PrayerMobile, Metabolism), TrainFrom(PrayerMobile, Both), Release(Plain), Release(Constitution), Release(Metabolism), Release(Both), EjectAll]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 KindMenu(Plain)
   Q TrainFrom(Seeker, Plain) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
   W TrainFrom(HandOfHeaven, Plain) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
@@ -340,6 +406,8 @@ KindMenu(Both)
 
 == MachineShop
 DefaultState
+  offers []
+  right-click None
 
 == Airstrip
 DefaultState
@@ -350,6 +418,8 @@ DefaultState
   A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [CancelProduction, SetRallyPoint, KindMenu(Plain), KindMenu(Constitution), KindMenu(Metabolism), KindMenu(Both), TrainFrom(Sparrow, Plain), TrainFrom(Sparrow, Constitution), TrainFrom(Sparrow, Metabolism), TrainFrom(Sparrow, Both), TrainFrom(Pilgrim, Plain), TrainFrom(Pilgrim, Constitution), TrainFrom(Pilgrim, Metabolism), TrainFrom(Pilgrim, Both), Release(Plain), Release(Constitution), Release(Metabolism), Release(Both), EjectAll]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 KindMenu(Plain)
   Q TrainFrom(Sparrow, Plain) [SW] "Build Sparrow" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
   W TrainFrom(Pilgrim, Plain) [PG] "Build Pilgrim" Disabled why=Refused(Requires(ScrapHangar)) -> Nothing
@@ -373,6 +443,8 @@ KindMenu(Both)
 
 == ScrapHangar
 DefaultState
+  offers []
+  right-click None
 
 == Altar
 DefaultState
@@ -383,6 +455,8 @@ DefaultState
   A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [CancelProduction, SetRallyPoint, EjectAll, AugmentMenu(Recruit), AugmentMenu(Militant), AugmentMenu(Gunner), AugmentMenu(Disciple), AugmentState(Recruit, Plain), AugmentState(Recruit, Constitution), AugmentState(Recruit, Metabolism), AugmentState(Recruit, Both), AugmentState(Militant, Plain), AugmentState(Militant, Constitution), AugmentState(Militant, Metabolism), AugmentState(Militant, Both), AugmentState(Gunner, Plain), AugmentState(Gunner, Constitution), AugmentState(Gunner, Metabolism), AugmentState(Gunner, Both), AugmentState(Disciple, Plain), AugmentState(Disciple, Constitution), AugmentState(Disciple, Metabolism), AugmentState(Disciple, Both), Augment(Recruit, Plain, EnhancedConstitution), Augment(Recruit, Plain, ImprovedMetabolism), Augment(Recruit, Plain, Both), Augment(Recruit, Constitution, ImprovedMetabolism), Augment(Recruit, Metabolism, EnhancedConstitution), Augment(Militant, Plain, EnhancedConstitution), Augment(Militant, Plain, ImprovedMetabolism), Augment(Militant, Plain, Both), Augment(Militant, Constitution, ImprovedMetabolism), Augment(Militant, Metabolism, EnhancedConstitution), Augment(Gunner, Plain, EnhancedConstitution), Augment(Gunner, Plain, ImprovedMetabolism), Augment(Gunner, Plain, Both), Augment(Gunner, Constitution, ImprovedMetabolism), Augment(Gunner, Metabolism, EnhancedConstitution), Augment(Disciple, Plain, EnhancedConstitution), Augment(Disciple, Plain, ImprovedMetabolism), Augment(Disciple, Plain, Both), Augment(Disciple, Constitution, ImprovedMetabolism), Augment(Disciple, Metabolism, EnhancedConstitution), ReleaseOf(Recruit, Plain), ReleaseOf(Recruit, Constitution), ReleaseOf(Recruit, Metabolism), ReleaseOf(Recruit, Both), ReleaseOf(Militant, Plain), ReleaseOf(Militant, Constitution), ReleaseOf(Militant, Metabolism), ReleaseOf(Militant, Both), ReleaseOf(Gunner, Plain), ReleaseOf(Gunner, Constitution), ReleaseOf(Gunner, Metabolism), ReleaseOf(Gunner, Both), ReleaseOf(Disciple, Plain), ReleaseOf(Disciple, Constitution), ReleaseOf(Disciple, Metabolism), ReleaseOf(Disciple, Both)]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 AugmentMenu(Recruit)
   Q AugmentState(Recruit, Plain) [Plain] "Unaugmented" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
   W AugmentState(Recruit, Constitution) [Const.] "Enhanced Constitution only" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
@@ -418,6 +492,8 @@ DefaultState
   F ReleaseOne(Both) [Both] "Release one Both Recruit" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   V EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+  offers [CancelProduction, EjectAll, Research(EnhancedConstitutionL1), Research(EnhancedConstitutionL2), Research(ImprovedMetabolismL1), Research(ImprovedMetabolismL2), Researching(EnhancedConstitutionL1), Researching(EnhancedConstitutionL2), Researching(ImprovedMetabolismL1), Researching(ImprovedMetabolismL2), ReleaseOne(Plain), ReleaseOne(Constitution), ReleaseOne(Metabolism), ReleaseOne(Both)]
+  right-click None
 
 == Cathedral
 DefaultState
@@ -428,6 +504,8 @@ DefaultState
   A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [CancelProduction, SetRallyPoint, KindMenu(Plain), KindMenu(Constitution), KindMenu(Metabolism), KindMenu(Both), TrainFrom(Disciple, Plain), TrainFrom(Disciple, Constitution), TrainFrom(Disciple, Metabolism), TrainFrom(Disciple, Both), Release(Plain), Release(Constitution), Release(Metabolism), Release(Both), EjectAll]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 KindMenu(Plain)
   Q TrainFrom(Disciple, Plain) [DE] "Train Disciple" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
   A Release(Plain) [Rel.] "Release" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
@@ -454,6 +532,8 @@ DefaultState
   D ReleaseOne(Metabolism) [Metab.] "Release one Metabolism Recruit" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
   F ReleaseOne(Both) [Both] "Release one Both Recruit" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
   V EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+  offers [EjectAll, ReleaseOne(Plain), ReleaseOne(Constitution), ReleaseOne(Metabolism), ReleaseOne(Both), Cast(HealthRegeneration), Cast(EnergyRegeneration)]
+  right-click None
 
 == Disciple
 DefaultState
@@ -465,6 +545,8 @@ DefaultState
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   F Mirage [Mirage] "Mirage" Common -> UseAbility(Mirage, Mirage)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Shroud, Mirage]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Seeker
 DefaultState
@@ -475,6 +557,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Sparrow
 DefaultState
@@ -485,6 +569,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == HandOfHeaven
 DefaultState
@@ -495,6 +581,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == PrayerMobile
 DefaultState
@@ -505,9 +593,13 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   F Cast(Suppress) [Suppr.] "Suppress" Disabled why=Refused(NotEnoughEnergy) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, Cast(Inspire), Cast(Suppress)]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == CareerCampus
 DefaultState
+  offers []
+  right-click None
 
 == FieldEngineer
 DefaultState
@@ -515,6 +607,8 @@ DefaultState
   W BuildMenu(Construct) [Constr] "Construct" Common -> OpenMenu(Construct)
   D Repair [Repair] "Repair" Common -> AwaitTarget(Repair)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Stop, BuildMenu(Construct), Repair]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 BuildMenu(Construct)
   Q Planned(Bunker) [BKR] "Build Bunker" Unavailable why=NotYet -> Nothing
   W Planned(FirstAidTent) [FAT] "Set up First Aid Tent" Unavailable why=NotYet -> Nothing
@@ -522,6 +616,8 @@ BuildMenu(Construct)
 
 == Arsenal
 DefaultState
+  offers []
+  right-click None
 
 == Rocketman
 DefaultState
@@ -533,6 +629,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, TargetLock]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Factory
 DefaultState
@@ -542,6 +640,8 @@ DefaultState
   R Train(ArtilleryRig) [ARG] "Train Artillery Rig" Disabled why=Refused(Requires(AdvancedMechanics)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [Train(Raptor), Train(Twister), Train(ArtilleryRig), CancelProduction, SetRallyPoint, Planned(Prospector)]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == Airfield
 DefaultState
@@ -549,35 +649,55 @@ DefaultState
   W Train(Dragonfly) [DY] "Train Dragonfly" Disabled why=Refused(Requires(PropulsionLabs)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [Train(Hornet), Train(Dragonfly), CancelProduction, SetRallyPoint]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == AdvancedMechanics
 DefaultState
+  offers []
+  right-click None
 
 == PropulsionLabs
 DefaultState
+  offers []
+  right-click None
 
 == IndustrialPowerplant
 DefaultState
+  offers []
+  right-click None
 
 == RadarStation
 DefaultState
   Q Cast(Scan) [Scan] "Scan" Common -> AwaitTarget(Cast(Scan))
+  offers [Cast(Scan)]
+  right-click None
 
 == DefenseSystem
 DefaultState
   Q Construct(MissileTurret) [MTT] "Build Missile Turret" Common -> Construct(Construct(MissileTurret), Construct(MissileTurret))
+  offers [Construct(MissileTurret), CancelConstruction, CancelReady, PlaceReady(MissileTurret)]
+  right-click None
 
 == MissileTurret
 DefaultState
+  offers []
+  right-click None
 
 == Outpost
 DefaultState
+  offers []
+  right-click None
 
 == Bunker
 DefaultState
+  offers []
+  right-click None
 
 == FirstAidTent
 DefaultState
+  offers []
+  right-click None
 
 == SupplyTower
 DefaultState
@@ -585,6 +705,8 @@ DefaultState
   S ScheduleDeliveries [Sched.] "Schedule Deliveries" Disabled why=Refused(NoChopperAttached) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [Train(SupplyChopper), CancelProduction, SetRallyPoint, ScheduleDeliveries]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == Raptor
 DefaultState
@@ -595,6 +717,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Twister
 DefaultState
@@ -607,6 +731,8 @@ DefaultState
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   F Planned(BuyMine) [Buy] "Buy Mine" Unavailable why=NotYet -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Planned(LayMine), Planned(BuyMine)]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Prospector
 DefaultState
@@ -615,6 +741,8 @@ DefaultState
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == ArtilleryRig
 DefaultState
@@ -624,6 +752,8 @@ DefaultState
   R VehicleDeploy(ArtilleryRigDeployed) [Deploy] "Deploy" Common -> Issue(VehicleDeploy(ArtilleryRigDeployed), VehicleDeploy { into: ArtilleryRigDeployed })
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, VehicleDeploy(ArtilleryRigDeployed)]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == ArtilleryRigDeployed
 DefaultState
@@ -635,6 +765,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Disabled why=Refused(CannotMove) -> Nothing
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, VehicleDeploy(ArtilleryRig)]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Hornet
 DefaultState
@@ -646,6 +778,8 @@ DefaultState
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   F ReturnToBase [Base] "Return to Base" Disabled why=Refused(NoBase) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, ReturnToBase]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Dragonfly
 DefaultState
@@ -657,6 +791,8 @@ DefaultState
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   F ReturnToBase [Base] "Return to Base" Disabled why=Refused(NoBase) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, ReturnToBase]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == DroneOperator
 DefaultState
@@ -667,12 +803,16 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   F Buy(OperatorDrone) [DRN] "Build Drone" Disabled why=Refused(StockFull) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, Launch, Buy(OperatorDrone)]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == OperatorDrone
 DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Attack, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == SupplyChopper
 DefaultState
@@ -683,12 +823,18 @@ DefaultState
   D AttachToTower [Attach] "Attach to Tower" Common -> AwaitTarget(AttachToTower)
   F UnloadAllAt [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, HoldPosition, Stop, UnloadAllAt, PickUpSupplies, DropOffSupplies, AttachToTower]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Mine
 DefaultState
+  offers []
+  right-click None
 
 == Vault
 DefaultState
+  offers []
+  right-click None
 
 == VehicleAssembly
 DefaultState
@@ -698,12 +844,18 @@ DefaultState
   R Train(SubterraneanTransport) [STR] "Train Subterranean Transport" Disabled why=Refused(Requires(Forge)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [Train(AssaultBike), Train(Shadebringer), Train(LaserBattery), Train(SubterraneanTransport), CancelProduction, SetRallyPoint]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == Forge
 DefaultState
+  offers []
+  right-click None
 
 == NullChamber
 DefaultState
+  offers []
+  right-click None
 
 == AerospaceAssembly
 DefaultState
@@ -712,9 +864,13 @@ DefaultState
   E Train(Prism) [PRM] "Train Prism" Disabled why=Refused(Requires(OrbitalCommand)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [Train(Phantom), Train(Prism), CancelProduction, SetRallyPoint, Planned(Specter)]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == OrbitalCommand
 DefaultState
+  offers []
+  right-click None
 
 == AssaultBike
 DefaultState
@@ -725,6 +881,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Shadebringer
 DefaultState
@@ -735,6 +893,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   F Planned(Cover) [Cover] "Cover" Unavailable why=NotYet -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, Planned(Cover), Toggle { lays: Sludge, on: false }, Toggle { lays: Sludge, on: true }]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == LaserBattery
 DefaultState
@@ -747,6 +907,8 @@ DefaultState
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   F Amplify [Ampl.] "Amplify" Common -> UseAbility(Amplify, Amplify)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, VehicleDeploy(LaserBatteryDeployed), Amplify]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == LaserBatteryDeployed
 DefaultState
@@ -759,6 +921,8 @@ DefaultState
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   F Amplify [Ampl.] "Amplify" Common -> UseAbility(Amplify, Amplify)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, VehicleDeploy(LaserBattery), Amplify]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == SubterraneanTransport
 DefaultState
@@ -766,6 +930,8 @@ DefaultState
   R Planned(Burrow) [Burrow] "Burrow" Unavailable why=NotYet -> Nothing
   F UnloadAll [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Stop, Planned(Burrow), UnloadAll]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == SubterraneanTransportBurrowed
 DefaultState
@@ -773,6 +939,8 @@ DefaultState
   R Planned(Surface) [Surf.] "Surface" Unavailable why=NotYet -> Nothing
   F UnloadAll [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Stop, Planned(Surface), UnloadAll]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Phantom
 DefaultState
@@ -783,6 +951,8 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Specter
 DefaultState
@@ -793,12 +963,16 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Prism
 DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   R Thrust [Thrust] "Thrust" Common -> AwaitTarget(Thrust)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Thrust, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Pilgrim
 DefaultState
@@ -807,4 +981,6 @@ DefaultState
   R Drop [Drop] "Paradrop" Common -> AwaitTarget(Drop)
   F UnloadAll [Unload] "Unload All" Disabled why=Refused(NotDocked(ObjectId(1))) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, HoldPosition, Stop, UnloadAll, Drop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
