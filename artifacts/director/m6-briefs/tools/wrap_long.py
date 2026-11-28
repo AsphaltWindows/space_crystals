@@ -22,7 +22,7 @@ for f, ns in todo.items():
     done = 0
     for n in sorted(ns, reverse=True):
         l = lines[n - 1]
-        m = re.match(r"^(\s*//[/!]?\s?)", l)
+        m = re.match(r"^(\s*//[/!]?\s*)", l)
         if not m or len(l) <= 120:
             print(f"SKIPPED {f}:{n} (not a long comment line)")
             continue
