@@ -184,9 +184,8 @@ fn directional_armour_touches_the_overflow_only() {
     assert_eq!(object(t.sim(), 1).hp, Some(20.0 - 7.1875));
 }
 
-/// `> ShieldRegenRate`, "Regen": 0.25 a tick, so 0 to 10 in 40 ticks, and never above the maximum. A neutral object's
-/// Shields regenerate too (including neutral ones; a defeated player's objects become no one's, `core/game_rules.md >
-/// On Defeat`).
+/// `> ShieldRegenRate`: 0.25 a tick, so 0 to 10 in 40 ticks, and never above the maximum. A neutral object's Shields
+/// regenerate too (a defeated player's objects become no one's, `core/game_rules.md > On Defeat`).
 #[test]
 fn shields_regenerate_from_nothing_to_full_in_40_ticks() {
     let t = colonists(ScenarioBuilder::new(&flat(12, 6)))
@@ -205,8 +204,8 @@ fn shields_regenerate_from_nothing_to_full_in_40_ticks() {
     assert_eq!(object(&sim, 1).shields, Some(10.0), "and no more");
 }
 
-/// Dead objects don't regenerate: the regeneration runs after phase 5e's dead have left the game, so a unit killed in a
-/// tick ends it gone, its Shields with it. Player 2's two Peacekeepers kill player 1's Drone (20 HP, 10 Shields).
+/// A dead object does not regenerate: the regeneration runs after phase 5e's dead have left the game, so a unit killed
+/// in a tick ends it gone, its Shields with it. Player 2's two Peacekeepers kill player 1's Drone (20 HP, 10 Shields).
 #[test]
 fn the_dead_are_gone_before_the_shields_regenerate() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
@@ -299,11 +298,11 @@ fn warping_portal() -> TestSim {
     t
 }
 
-/// The brief's acceptance During a transformation (Shields regenerate normally up to the current maximum; current +=
-/// (newMax − oldMax) each frame; design change): undamaged, the portal's Shields are its interpolated maximum all the
-/// way, 15 at 50%, 20 at the end. Emptied at 50%, each tick they regenerate 0.25, up to the maximum then, and follow
-/// its rise of 1/64 a frame, so they gain 17/64 a tick until they meet it, 60 ticks on, and from then on stay exactly
-/// at it, never above. Every value is a whole number of 64ths, so the arithmetic is exact.
+/// During a transformation Shields regenerate normally up to the current maximum, and the current value moves with the
+/// maximum's change each frame: undamaged, the portal's Shields are its interpolated maximum all the way, 15 at 50%, 20
+/// at the end. Emptied at 50%, each tick they regenerate 0.25, up to the maximum then, and follow its rise of 1/64 a
+/// frame, so they gain 17/64 a tick until they meet it, 60 ticks on, and from then on stay exactly at it, never above.
+/// Every value is a whole number of 64ths, so the arithmetic is exact.
 #[test]
 fn shields_follow_their_maximum_through_a_warp_in_and_regenerate_up_to_it() {
     let mut t = warping_portal();
@@ -331,10 +330,10 @@ fn shields_follow_their_maximum_through_a_warp_in_and_regenerate_up_to_it() {
     assert_eq!(o.shields, Some(20.0));
 }
 
-/// The brief's acceptance "Cancel", with and Shields added (Cancel a Warp In at 50% HP → Beacon 60/120; Shields by the
-/// same fraction (no minimum needed)): the Robo Portal half warped in has 360 HP and 15 Shields at most. With 180 HP
-/// and 7.5 Shields it goes back to a Beacon of 60 HP and 5 Shields; with 0.75 Shields, to 0.5, below the 1 HP keeps;
-/// with none, to none. The tick of the cancel then regenerates 0.25.
+/// Cancelling a Warp In at 50% HP leaves a Beacon at 60/120, and Shields go back by the same fraction (no minimum
+/// needed): the Robo Portal half warped in has 360 HP and 15 Shields at most. With 180 HP and 7.5 Shields it goes back
+/// to a Beacon of 60 HP and 5 Shields; with 0.75 Shields, to 0.5, below the 1 HP keeps; with none, to none. The tick of
+/// the cancel then regenerates 0.25.
 #[test]
 fn a_cancel_keeps_the_fraction_of_the_shields() {
     let mut t = warping_portal();

@@ -30,12 +30,15 @@ section of its own.
   left out until it completes, *Beacon Deployment*); and the Syndicate's **Tunnel Space** (`economy/army/tunnel_space.rs`; `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`), out of min(`SyndicateRules::tunnel_space_cap` 200, ⌊the unused tunnel-region cells of the player's Tunnels /
   `SyndicateRules::cells_per_tunnel_space` 4⌋): each Tunnel's region is its Tunnel Area at its current tier less its own footprint
   (`tunnel::area::region`: 48, 84 and 128 cells), every cell counted, on the map or off it, Drillable or not;
-  a cell is used when an underground structure of the player's or a neutral one stands on it, cell by cell, never another player's. The regions are summed Tunnel by Tunnel, as the formula reads. And the Cults'
-  **Unit Control** (`economy/army/cults.rs`; `recruitment.rs`; `factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`): available is the sum of their
-  completed Recruitment Halls' capacities, each rounded down (`"Capacity is rounded down`
-  `everywhere"`, so two Halls of 6.6 give 12); used is their Halls' usage, the entries of every unit's lineage that
+  a cell is used when an underground structure of the player's or a neutral one stands on it, cell by cell, never
+  another player's. The regions are summed Tunnel by Tunnel, as the formula reads. And the Cults'
+  **Unit Control** (`economy/army/cults.rs`, `recruitment.rs`; `factions/cults/structures/recruitment_hall.md > Cults
+  Unit Control HUD Display`): available is the sum of their
+  completed Recruitment Halls' capacities, each rounded down (so two Halls of 6.6 give 12); used is their Halls' usage,
+  the entries of every unit's lineage that
   name them and each Hall's Recruit in production, plus their orphaned points, the
-  entries whose Hall is gone and the points of a Cults unit's cost that no entry stands for (`"Recruits no Hall produced (custom maps, debug) are orphans from the start"`), the units held off the map counted
+  entries whose Hall is gone and the points of a Cults unit's cost that no entry stands for (a Recruit no Hall produced,
+  on a custom map or by debug, is an orphan from the start), the units held off the map counted
   too. **A unit costs only in its own faction's
   resource** (`ArmyResource::cost_of`; the Director's decision): another faction's unit, which only a
   debug or a Custom game gives a player, costs 0 in it, both ways (`economy/army.rs`'s
@@ -87,7 +90,7 @@ section of its own.
   resource (`crystals`, and `supplies`, the Agent's: 1 a trip, 48 frames to pick up and 48 to unload,
   reaches of 8 su, `WorkerDef::load(Resource)`), `shares_patches`, `drop_off` (`DropOffChoice`: `Assigned`, the
   Drone; `EachReturn(Nearest)`, chosen as each return starts, `StraightLine` for the Agent, and
-  `EdgeToEdge` for the Recruit and the design), `search_radius`
+  `EdgeToEdge` for the Recruit), `search_radius`
   and `pass_through`; `StructureDef::drop_off` is `None`, `DropOff::Anywhere` (the Egress Node, the Storage) or
   `DropOff::Hatches { crystals, supplies }` (the Tunnel: Sides B and D; `DropOff::hatch`).
   `Worker::resource` (`defs::Resource`, Crystals by default) is what the load is, kept in saves and hashed only while
@@ -101,12 +104,15 @@ section of its own.
   structure; the client draws the hatches there. The Agent: 50 a load, 64 frames of mining (80
   before), 64 of unloading, reaches of 8 su; alone it delivers every 128, 134, 156, 176, 198, 220 and 240 ticks at 0
   to 6 GU from hatch to patch, edge to edge (the design's table: 8.0 to 16.0 s; all within 15%).
-  **Measured with DragMovement, the rules of and the Drone's numbers of the design**
+  **Measured with DragMovement, with the Drone's numbers of the design**
   (`tests/gathering/`, `tests/gathering_soak.rs`; nothing is tuned to the design's table): one Drone with its
   patch 2 GU from the node, edge to edge, delivers every 73 ticks, 1.75 Space Crystals per second (81 ticks and
-  1.58 before the design; 60 ticks on the stand-in mover it had before DragMovement). On the reference field (8 patches
-  in a row, the node 2 GU south of the middle), with gathering Drones passing through each other, nothing jams: 4, 8, 12, 16, 20 and 24 Drones dealt out over the patches give 6.9, 12.7, 18.8, 25.3, 26.1
-  and 31.4 per second (before the design: 6.3, 11.7, 17.2, 23.1, 24.5, 26.2;: 17.9 for 12, 25.6 for 20,
+  1.58 before the design's numbers; 60 ticks on the stand-in mover it had before DragMovement). On the reference field
+  (8 patches
+  in a row, the node 2 GU south of the middle), with gathering Drones passing through each other, nothing jams: 4, 8,
+  12, 16, 20 and 24 Drones dealt out over the patches give 6.9, 12.7, 18.8, 25.3, 26.1
+  and 31.4 per second (before the design's numbers: 6.3, 11.7, 17.2, 23.1, 24.5, 26.2; with the earlier rules: 17.9 for
+  12, 25.6 for 20,
   27.3 for 24; the stand-in: 8.3, 15.1, 22.0, 26.8, 32.0, 32.0; the design: 6.9 for 4,
   about 25 for 16, about 26 for 20, 32 for 24). Three findings for the economy oracle (slices K1 and K3): 24
   Drones dealt out nearly saturate 8
@@ -115,9 +121,10 @@ section of its own.
   (dealt out, the longest one of 24 went between two deliveries is 393 ticks, within the plan's 480, 30 s; 357 to
   578 across earlier builds); and the waiting Drones' re-check costs up to 0.6 per second
   below 16 Drones and up to 1.3 over 16 (measured): the patch a waiting Drone leaves for is
-  usually one whose own Drone is on its way back to it. The 24-Drone soak costs 25.4 µs a tick in release (24.4 rules and 13 on the stand-in, each measured side by side: a Drone's tick is the rules' step
+  usually one whose own Drone is on its way back to it. The 24-Drone soak costs 25.4 µs a tick in release (24.4 before
+  the rules and 13 on the stand-in, each measured side by side: a Drone's tick is the rules' step
   and then its own); with the numbers of the design, 25.8 against 27.0 before them, side by side. Under
-  hard collision first had it, the field gridlocked from 12 Drones on.
+  hard collision, as it first was, the field gridlocked from 12 Drones on.
 - **Removal** (`Sim::remove_objects`): a plate takes its patch along if that is depleted, in the same tick, which
   opens the tile (the caller's grid sync covers it); a patch with crystals left stays, uncovered.
   A plate whose patch is removed (only a debug command does that) loses its extractor. `testing::referenced_ids`
@@ -196,9 +203,10 @@ section of its own.
   cancelled or destroyed, it lets its worker out at the footprint's centre, idle, with its load
   (`Sim::release_builders`, on the removal path).
 - **No Agent-built Laser Turrets**: an Agent builds Tunnels alone (its
-  `WorkerDef::builds`), and the gate refuses its Build of anything else (`Reject::NoWorkers`). turret of
-  an Agent's (its price in Space Crystals at the order; its Agent out
-  beside it; no operation slot; its visible site) went with it; a turret is the Tunnel's ExpandMenu's alone (*Object
+  `WorkerDef::builds`), and the gate refuses its Build of anything else (`Reject::NoWorkers`). The turret an Agent once
+  built
+  (its price in Space Crystals at the order, its Agent out
+  beside it, no operation slot, its visible site) went with it; a turret is the Tunnel's ExpandMenu's alone (*Object
   model > The pop-up form*). What it brought stays where another builder uses it: the price in the def's resource
   (`construction::site::BuildPrice { resource, amount }`, `SitePrice::Crystals`), a Cults building's, refunded whole by
   an order that goes and 75% of it rounded down by a cancelled site (`BuildPrice::cancelled`, `Refund::Expansion`),

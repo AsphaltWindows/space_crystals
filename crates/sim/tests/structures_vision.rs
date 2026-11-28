@@ -202,10 +202,10 @@ fn a_plate_on_a_patch() {
     assert_eq!(records(&t), (vec![1, 2], true), "both remembered");
 }
 
-/// (`core/entities.md > Placement Validation > All placement methods: no buildings on resources`): a structure over a
-/// patch or a station makes a map invalid, and so does one in a Starting Layout; a plate on an uncovered patch is
-/// valid, also from a layout, and one on no patch isn't (`factions/gdo/economy.md > ExtractionPlate`). The debug
-/// spawn's side is in `structures.rs`.
+/// A structure over a patch or a station makes a map invalid (`core/entities.md > Placement Validation > All placement
+/// methods: no buildings on resources`), and so does one in a Starting Layout; a plate on an uncovered patch is valid,
+/// also from a layout, and one on no patch isn't (`factions/gdo/economy.md > ExtractionPlate`). The debug spawn's side
+/// is in `structures.rs`.
 #[test]
 fn only_a_plate_may_cover_a_resource() {
     let gdo = |kind, x, y| Spawn::new(kind, Some(SlotId(1)), tile(x, y));

@@ -6,11 +6,12 @@ Read this when you work on units off the map (the held store), sites, buildings 
   is a `Held { object, place, since, entered }` in `Sim::held`, a second map by id beside `Sim::objects`, with the
   id it had. So every system that walks the objects (movement, collision, vision, targeting, auto-targeting, picking,
   records, the client's visuals, which diff against `Sim::objects()`) passes it by without a filter, and a forgotten
-  case fails closed: it can't show, move or hit a unit that isn't there. The one exception to `"never a separate store`
-  `keyed by id"` above, for that reason. **What must count held units says so**: `Sim::army_cap` (their army cost,
+  case fails closed: it can't show, move or hit a unit that isn't there. The one exception to the rule above against a
+  separate
+  store keyed by id, for that reason. **What must count held units says so**: `Sim::army_cap` (their army cost,
   Tunnel Space), the removal path's reference cleanup (`Sim::forget_references` walks them too, so a held unit never
   names an object that is gone), the navigation grids (`paths::walking_keys`: a held unit's grid is there for the spot
-  it comes out at), `Sim::clear_defeated_networks` (a defeated player's go, `Sim::remove_held`, which
+  it comes out at), `Sim::clear_defeated_networks` (a defeated player's go, `Sim::remove_held`, which the
   stranded-unit rule calls too), the state hash and the saves, `testing::dangling_references`, the
   client's control groups (`ControlState::retain_on_map`). `Place` is where: `Network`, or `Site(site)`, a worker
   inside the site it builds (*Sites* below: not in the network, so no Eject brings it out, and it doesn't
@@ -61,26 +62,26 @@ Read this when you work on units off the map (the held store), sites, buildings 
   everything the store does for a Tunnel's (references, the hash, the saves, a defeat) holds for them too.
   - **In**: Enter order, generalized, not forked. The ways in ask `network::lets_in`: `network::admits`, and at a Tunnel no unit whose type is one way (`UnitDef::one_way`, the Prism; `NoTransit::OneWay`, and `Reject::OneWay` when all of an Enter are; `factions/syndicate/units/prism.md > One way only`); the way out asks `network::admits` alone. `network::admits(target, kind)` asks `holding::admits` of a
     building that holds units (placed, owned, `Object::is_operational`: a site refuses, `Reject::UnderConstruction`
-    at the gate: `"a building under construction **can't be entered**; a right-click on`
-    `it Assists"`, *Economy > Cults construction*; `accepts` names the kind, else `NoTransit::NotAccepted`,
+    at the gate: a building under construction can't be entered, and a right-click on it Assists,
+    *Economy > Cults construction*; `accepts` names the kind, else `NoTransit::NotAccepted`,
     `Reject::NotAccepted` when none of the units is let in). The walk ends at `network::EntryPath` (`outward`, `spot`;
     `stand(half)`, `reached(pos, half)`), `EntryPath::of_object`: a Tunnel's from `Paths::entry_path`, a holder's
-    the middle of its entrance side (`holding::entry_path`: `"a dedicated doorway at the middle of the`
-    `entrance side"`: a unit goes in once its box is within `Tunnel::entry_reach_su`, 8 su, of that one point, and nowhere
+    the middle of its entrance side (`holding::entry_path`: one dedicated doorway there): a unit goes in once its box is
+    within `Tunnel::entry_reach_su`, 8 su, of that one point, and nowhere
     else along the side, `entering.rs`). A Tunnel's units walk up
     against the wall (unchanged); a holder's stop `holding::ENTRY_STANDOFF_SU` (4 su, within the reach) clear
     of it (`EntryPath::standoff`): against it, a Recruit pressed along the wall by the crowd coming round the corner of
     the entrance side slid ever more slowly towards a spot it couldn't get round the corner to, and gave up with the
     one behind it (`entering.rs`, the QA run's game). **The room is judged on
     arrival** (`Sim::room`: capacity less everyone inside, those an order reserves and those on their way out
-    included: `"Capacity counts reserved units"`), not at the gate: a unit that gets there
+    included: capacity counts reserved units), not at the gate: a unit that gets there
     with no room loses its order and idles beside the building (`SimEvent::EnterFailed { full: true }`, the client's
-    `"No room inside" line: "a unit arriving when the building is full has its Enter **end** and idles`
-    `beside the building (the normal Failure rule)"`). The right-click resolves an own operational holder that takes
-    the unit's kind to Enter (`Aimed::accepts`, `Abilities::kind`; `"Own Armory → Enter Armory"`).
+    `No room inside` line; a unit arriving when the building is full has its Enter end and idles
+    beside the building (the normal Failure rule)). The right-click resolves an own operational holder that takes
+    the unit's kind to Enter (`Aimed::accepts`, `Abilities::kind`; `Own Armory → Enter Armory`).
   - **One of a kind out** (`HoldCommand::ReleaseOne(kind)`; `factions/cults/structures/README.md >
-    Choosing Recruits, Release and Eject All`, the tech buildings' `"pressing one sends **one** Recruit of that kind out`
-    `of the exit at once (no queue)"`): a staffed building's (`holding::staffed`: it holds units and researches, the
+    Choosing Recruits, Release and Eject All`, the tech buildings: pressing one sends one Recruit of that kind out of
+    the exit at once, no queue): a staffed building's (`holding::staffed`: it holds units and researches, the
     Temple) free unit of the kind that went in first is marked ready to leave, as an Eject All marks them all
     (`NoHolders` where none is staffed: a pool building releases by its queue; `NoRecruit(kind)` where none has one).
     Several Temples each let one out (**Placeholder**, as Eject All goes to every one of the selection).
@@ -89,8 +90,9 @@ Read this when you work on units off the map (the held store), sites, buildings 
     (the tick it was marked; hashed and saved only while set), and `Sim::step_holding`, in the economy phase right
     after `Sim::step_network`, lets each building's unit ready first out, in id order of the buildings, through its
     exit doorway (`Sim::let_out`, `Sim::release_held`, a producer's release: `doorway_spot`, `Mover::exit`, one at a
-    time, only once the doorway is free; of several doors, the first free one in `Doorway::order`, rule;
-    `SimEvent::LeftBuilding`): `"in the order they are ready"`, ties by the longest inside,
+    time, only once the doorway is free; of several doors, the first free one in `Doorway::order`;
+    `SimEvent::LeftBuilding`): in the
+    order they are ready, ties by the longest inside,
     then id. A pool building's trained and released units are made ready the same way (*Production > Pool
     buildings*), so one doorway serves them all in that order. A unit that goes in meanwhile isn't marked, and stays,
     and so do the reserved ones. Out, the unit goes to the building's RallyPoint with the rally's order (point 3:
@@ -121,20 +123,20 @@ Read this when you work on units off the map (the held store), sites, buildings 
     and Eject All, a mean of 0.028 ms and a p99 of 0.071 ms a whole sim tick (the economy phase, `step_holding`
     with the rest, 0.001 ms); the tick that removes all 8 with 80 inside, 0.22 ms. `agents_perf` (the Tunnels'
     Enter) and `recruits_perf` ran A/B against master unchanged: the same games, the same timings (load average 3.9).
-    (its ready order, the pool producers' step) ran `holding_perf`, `structures_perf` and `recruits_perf`
+    One change (its ready order, the pool producers' step) ran `holding_perf`, `structures_perf` and `recruits_perf`
     A/B against master: the same games, the same timings within noise (load average 2.4; `recruits_perf`'s tick 1, a
-    single cold sample, varies with the build, 0.28 to 0.42 ms on either side). (the evacuation inside
+    single cold sample, varies with the build, 0.28 to 0.42 ms on either side). Another (the evacuation inside
     the footprint) ran `holding_perf` and `recruits_perf` A/B against master, interleaved, three rounds each: the
     same games, the same timings within noise (cycling, 0.030 to 0.037 ms a tick on either side; `recruits_perf`,
     0.076 to 0.079 ms), but for the tick that removes the 8 Armories with 80 inside, 0.22 to 0.23 ms before and 0.135
     to 0.141 ms now (its commands phase, where the removal is, 0.14 ms before and 0.04 ms now: no search round the
-    footprints) (load average 2.0). (the doorway's tile test, `Frame::blocks`) ran both A/B against
+    footprints) (load average 2.0). A third (the doorway's tile test, `Frame::blocks`) ran both A/B against
     master, interleaved, 13 rounds each: the same games, the same timings (medians on either side: cycling 0.030
     ms a tick, the evacuation's tick 0.129 and 0.131 ms; `recruits_perf` at work 0.076 ms, its Movement 0.032 ms)
     (load average 2.7 to 3.8).
   - **The pool** (`Sim::pool`, the Armory's StoredRecruits) is the units inside that no entry of the building's queue
     reserves and that aren't on their way out; `Sim::held_in` is everyone inside. The client's Enter
-    pointer is (*Client architecture*, *The Recruit's panel*). The design's other holders fit
+    pointer is the client's (*Client architecture*, *The Recruit's panel*). The design's other holders fit
     the def as it is: the Chop Shop, the Cathedral and the Airstrip have their `HoldsDef` (in at B,
     out at C, 10 Recruits), the Altar, the Temple (in at B, out at C, 6 Recruits, its
     staff, *Production > Research*) and the Shrine (in at B, out at C one at a time, 8 Recruits, its
@@ -182,8 +184,8 @@ Read this when you work on units off the map (the held store), sites, buildings 
   (`TunnelCommand::Cancel`, `Sim::cancel_operation`; 75% back, `Refund::Expansion`), or the site gone any other way
   (`forget_references`, no refund). **The ExpandMenu's one table** is `defs::EXPAND_MENU` (`ExpandEntry::Kind(kind)` or
   `ExpandEntry::Planned(name)`): the nine expansions of the Tech Tree table in its order and the Laser Turret tenth
-  (its `Kind`: a Tunnel builds it as an expansion, *The pop-up form* below; the only builder of it
-), each holding its slot; the slice that brings one turns its entry into its `Kind`,
+  (its `Kind`: a Tunnel builds it as an expansion, *The pop-up form* below; the only builder of it is a Tunnel), each
+  holding its slot; the slice that brings one turns its entry into its `Kind`,
   and tests check the list against the design's table and against `StructureDef::expansion`.
   `Sim::operation_progress(tunnel)` gives the operation and its `Progress` for the Tunnel's InfoPanel.
 - **The pop-up form** (`popup.rs`; `sim/popups.rs`; `factions/syndicate/structures/laser_turret.md > Pop-up turret`; `factions/syndicate/structures/laser_turret.md >
@@ -193,10 +195,10 @@ Read this when you work on units off the map (the held store), sites, buildings 
   `Raised { idle }`, `Retracting(Progress)`) from its first tick, lowered (`Sim::new_object`), its site too, so the
   state is hashed (a tag) and saved only for a turret. **Active is derived, never stored**: a turret in operation is
   active while it has a parent Tunnel (`popup::is_active`, `Sim::is_active_turret`: the expansions' rule,
-  `tunnel::area::parent`, an own Tunnel in operation whose current area encloses it; a reading: `"in operation", as for`
-  `reclaiming, and an upgrading Tunnel's area is its current tier's), so a new Tunnel, an upgrade and a Tunnel's loss`
-  `change it with no event. **An inactive turret is lowered at once** (a reading of "`a raised turret retracts at
-  once": in the tick, with no retract frames, so that its armour is the underground one from then) and never fires:
+  `tunnel::area::parent`, an own Tunnel in operation whose current area encloses it; a reading: in operation, as for
+  reclaiming, and an upgrading Tunnel's area is its current tier's), so a new Tunnel, an upgrade and a Tunnel's loss
+  change it with no event. **An inactive turret is lowered at once** (a reading of the design's raised turret retracting
+  once inactive: in the tick, with no retract frames, so that its armour is the underground one from then) and never fires:
   a neutral one (*Losing Tunnels*), and one a map or a debug spawn puts outside its owner's areas. **The cycle** of an
   active one is `popup::step`, once a tick in `Sim::step_popups` (*Tick pipeline*): lowered with no target; rising for
   its frames once phase 5e picked one, then raised, where alone it fires (`popup::may_fire`, which `combat::step`
@@ -236,12 +238,11 @@ Read this when you work on units off the map (the held store), sites, buildings 
   (`Sim::check_requires`, `Reject::Requires(kind)`): a Train as it is queued (`plan_training`: a producer whose recipe
   isn't met is passed over, and with none left the reason is the first unmet kind), a Construct, a Warp In, an Expand
   (`Sim::can_expand`) and a worker's Build as they are ordered (`Sim::check_build`; the worker's arrival doesn't check
-  again: `core/tech_and_research.md > Tech Prerequisites > Check Timing`, `"checked only at the moment construction is`
-  `**started** (queued at the constructor,...)", read as the order, which is when it is paid), each before`
-  `the bank, so a greyed entry says "`Requires...`" rather than the price. Nothing checks again:`
-  `work queued or started goes on when the last one is lost, a worker's Build ordered and paid but short of its site`
-  `among it, and a finished building keeps working and counting ("losing a prerequisite never`
-  `cancels or disables anything already started or finished"`; `sim/tech/tests/losing.rs`, every faction's cases)
+  again: `core/tech_and_research.md > Tech Prerequisites > Check Timing`, read as the order, which is when it is paid),
+  each before the bank, so a greyed entry says `Requires ...` rather than the price. Nothing checks again: work queued
+  or started goes on when the last one is lost, a worker's Build ordered and paid but short of its site among it, and a
+  finished building keeps working and counting (losing a prerequisite cancels nothing already started or finished;
+  `sim/tech/tests/losing.rs`, every faction's cases)
   (`core/tech_and_research.md > Tech Prerequisites > Losing a Prerequisite`). Today the Hideout's Guard and the Laser
   Turret (the ExpandMenu's alone) require the Optics Lab, and the Hideout's
   Grenadier the Chemical Plant; the Optics Lab and the Chemical Plant are placeholder expansions (2 × 2,

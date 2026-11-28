@@ -26,7 +26,7 @@ use sc_sim::{
 };
 
 const SIDE: usize = 256;
-/// The target of for a whole tick, at worst.
+/// The target for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;

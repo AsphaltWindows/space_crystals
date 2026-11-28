@@ -147,7 +147,7 @@ fn after_an_attack_lost_in_the_fog_the_unit_goes_on_to_its_queued_move() {
     assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0], "the Guard was never in range");
 }
 
-/// `> MovingToObject` (Follow) The Follow never ends by itself, so its queued Move waits for it: the followed Guard
+/// `> MovingToObject` (Follow): the Follow never ends by itself, so its queued Move waits for it: the followed Guard
 /// runs out of sight, the Follow ends, and the Move starts in the same tick.
 #[test]
 fn after_a_follow_lost_in_the_fog_the_unit_goes_on_to_its_queued_order() {
@@ -158,12 +158,12 @@ fn after_a_follow_lost_in_the_fog_the_unit_goes_on_to_its_queued_order() {
     assert!(is_idle(&t, 1));
 }
 
-/// The brief's reading of for a structure: 'No longer visible' means a change during the behaviour. An order given on a
-/// remembered object still walks to its record, and attacks once the target is seen. A target that leaves vision after
-/// that completes the behaviour. Player 1's Peacekeeper (1) attacks player 2's Generator (3), far east, which only its
-/// scout (2) sees; the scout is removed on the way. Once the fog delay is over the owner remembers the Generator, out
-/// of its sight, and the Attack ends at once: the Peacekeeper stops where it is. It doesn't walk on to the record.
-/// Ordered again, on the remembered Generator, it does, and attacks it once it sees it standing.
+/// A target no longer visible means a change during the behaviour, for a structure too: an order given on a remembered
+/// object still walks to its record, and attacks once the target is seen; a target that leaves vision after that
+/// completes the behaviour. Player 1's Peacekeeper (1) attacks player 2's Generator (3), far east, which only its scout
+/// (2) sees; the scout is removed on the way. Once the fog delay is over the owner remembers the Generator, out of its
+/// sight, and the Attack ends at once: the Peacekeeper stops where it is. It doesn't walk on to the record. Ordered
+/// again, on the remembered Generator, it does, and attacks it once it sees it standing.
 #[test]
 fn an_attack_on_a_structure_the_fog_covers_ends_and_may_be_ordered_again() {
     let mut t = ScenarioBuilder::new(&open())
@@ -211,12 +211,12 @@ fn an_attack_on_a_structure_the_fog_covers_ends_and_may_be_ordered_again() {
     );
 }
 
-/// The brief's reading of for AttackMove: When the attack completes this way, the unit resumes its leg (`>
-/// AttackMovingToLocation` 3: the unit resume[s] MovingToLocation from current position toward TargetLocation). A Guard
-/// attack-moves east and goes after an unarmed Drone ahead of it, in its sight but out of its Range; the Drone vanishes
-/// into the fog (set far off), and the Guard lets go of it at once and walks on along its leg. Set back on its way,
-/// within its Range, the Drone is taken again and fought; the Guard then goes on to its destination. (Out of its Range,
-/// it is judged like any other enemy by the reach rule once it has moved, `orders::reach`, `attack_move_reach.rs`.)
+/// For AttackMove, when the attack completes by the target's being lost, the unit resumes its leg (`>
+/// AttackMovingToLocation` 3). A Guard attack-moves east and goes after an unarmed Drone ahead of it, in its sight but
+/// out of its Range; the Drone vanishes into the fog (set far off), and the Guard lets go of it at once and walks on
+/// along its leg. Set back on its way, within its Range, the Drone is taken again and fought; the Guard then goes on to
+/// its destination. (Out of its Range, it is judged like any other enemy by the reach rule once it has moved,
+/// `orders::reach`, `attack_move_reach.rs`.)
 #[test]
 fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
     let to = v(2400.0, 300.0);
@@ -261,12 +261,12 @@ fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
     assert!(is_idle(&t, 1));
 }
 
-/// The brief's reading of for idle units: If the auto-target leaves vision, the attack completes, and the Idle
-/// behaviour's own rules (IdleLeashDistance) take over (`> Active during Idle`). An idle Guard goes after an enemy
-/// Guard that walks away as fast as it follows, in its acquisition reach and out of its Range; the enemy vanishes into
-/// the fog (set far off), and the unit stops where it is: it doesn't walk back to where it stood. Set back into its
-/// sight, walking on, the enemy is engaged again, from there: the unit chases it up to IdleLeashDistance from where it
-/// stopped, its new IdleOrigin, and walks back there.
+/// For idle units, if the auto-target leaves vision, the attack completes, and the Idle behaviour's own rules
+/// (IdleLeashDistance) take over (`> Active during Idle`). An idle Guard goes after an enemy Guard that walks away as
+/// fast as it follows, in its acquisition reach and out of its Range; the enemy vanishes into the fog (set far off),
+/// and the unit stops where it is: it doesn't walk back to where it stood. Set back into its sight, walking on, the
+/// enemy is engaged again, from there: the unit chases it up to IdleLeashDistance from where it stopped, its new
+/// IdleOrigin, and walks back there.
 #[test]
 fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_leash() {
     let origin = v(300.0, 500.0);

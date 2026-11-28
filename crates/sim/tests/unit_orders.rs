@@ -220,7 +220,7 @@ fn order_targets_must_exist_and_lie_on_the_map() {
         order(P1, &[1], OrderKind::Move(Target::Object(ObjectId(2))), false),
         Ok(()),
     );
-    // Question point 2: a target must be in the player's sight (`tests/behaviours_gate.rs` has the rest).
+    // A target must be in the player's sight (`tests/behaviours_gate.rs` has the rest).
     apply(
         &mut t,
         order(P1, &[1], OrderKind::Move(Target::Object(ObjectId(3))), false),

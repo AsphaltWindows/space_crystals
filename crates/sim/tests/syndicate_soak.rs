@@ -26,7 +26,7 @@
 //!   held at a site builds it and each site's builder is held there; each eject queue holds its owner's units in the
 //!   network; no two Tunnel Areas overlap (the reserved ones: an upgrade's future area included); each owned expansion,
 //!   a Laser Turret among them, lies in one of its owner's Tunnel Areas, and only a neutral expansion decays; every
-//!   Laser Turret has its pop-up state, lowered while it isn't active (`Sim::is_active_turret`, design change);
+//!   Laser Turret has its pop-up state, lowered while it isn't active (`Sim::is_active_turret`);
 //! - that nothing names a removed object (`testing::dangling_references`);
 //! - that the gate takes every command the players give, and that the books balance: both players' Space Crystals
 //!   (`testing::build_order::Books`; the GDO's only while no patch under its plates could run out in the step) and

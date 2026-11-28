@@ -28,11 +28,12 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
 - **`NavGrid::open_around(p)`**: the tile of `p` and its eight neighbours are free of solid tiles. The movement
   step asks it before `box_clear` and `los`, which hold there for a small box and a short move. A `Path` is unit
   state (serde, `PartialEq`, `StateHash`); `NavCounters` are output only.
-- **Switches** of answers: `Paths::resources_block` and `Paths::rugged_impassable`.
+- **Switches** for what the design left open: `Paths::resources_block` and `Paths::rugged_impassable`.
 - **In the sim** (`paths.rs`, `paths/`): `NavState` holds the **true grids**, the `Nav` of the `(class, size class)`
   of each unit in the game (*Which grids*, below) under every blocking footprint (structures and map resources; an
-  underground expansion's; `BlockerKind::UndergroundExpansion`; blocks none: units walk over it; nor does a pop-up turret's while it is fully lowered; `paths::blocking`; nor a
-  neutral turret's record; `paths::remembered_blocking`), and each player's **known grids** (below). It
+  underground expansion's, `BlockerKind::UndergroundExpansion`, blocks none: units walk over it; nor does a pop-up
+  turret's while it is fully lowered, `paths::blocking`, nor a
+  neutral turret's record, `paths::remembered_blocking`), and each player's **known grids** (below). It
   is derived, like the `Nav`: not hashed, compared or serialized, built when a `Sim` is created or loaded. The true
   grids are rebuilt in phase 5b; `Sim::nav()` (the true grids), `nav_version()`, `nav_counters()` and
   `nav_rebuilds()` (sets of grids the latest step rebuilt) expose it to tests and overlays.
@@ -77,9 +78,10 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
   - Measured (`tests/nav_perf/`, ignored, release; 4 players, 412 units and 160 patches on 256 × 256): the tick
     in which ten Generators go in sight of all four players rebuilds 5 sets of grids and takes 1.0 ms; the worst
     tick after it, with the units' path checks, 1.3 ms. Its sets hold one grid, `(GroundRugged, 1)`, the
-    Peacekeepers', which is also every other infantry's and the Drone's (a HoverVehicle crosses Rugged terrain; on its stand-in mover it had a grid of its own; which doubled every set). The Cults' wheeled
-    and tracked vehicles don't cross it and walk on `(Ground, 1)`, which put in every set,
-    whether or not a vehicle was in the game builds it with the first one (*Which grids*). A/B against
+    Peacekeepers', which is also every other infantry's and the Drone's (a HoverVehicle crosses Rugged terrain; on its
+    stand-in mover it had a grid of its own, which doubled every set). The Cults' wheeled
+    and tracked vehicles don't cross it and walk on `(Ground, 1)`, which is in every set,
+    whether or not a vehicle is in the game, and is built with the first one (*Which grids*). A/B against
     master, interleaved, 8 rounds (medians, load average 2.3 to 2.7): the rebuild tick from 1.64 to 1.02 ms, the
     ticks around it unchanged (0.32 and 0.35 ms); with a vehicle in the game (`knowledge_rebuilds_256_with_a_vehicle`,
     two grids a set) 1.59 ms, master's cost. `structures_perf` (no vehicle): the whole tick 0.358 ms on both sides,

@@ -4,7 +4,7 @@ Read this when you touch weapons, damage, projectiles, shields, energy, armor or
 
 ## Combat
 
-Slice W (`combat.rs`, `combat/`, `elevation.rs`; `systems/combat.md`). A unit that can attack has an `AttackState`:
+Combat (`combat.rs`, `combat/`, `elevation.rs`; `systems/combat.md`). A unit that can attack has an `AttackState`:
 the target its behaviour engages (`target`, set by its Attack order in 5a), the phase of the running sequence and the
 ticks spent in it. Hashed and serialized like all state.
 
@@ -138,7 +138,7 @@ ticks spent in it. Hashed and serialized like all state.
   drops what was (`AttackState::cancel`); at full Power nothing is ever banked, so that every other weapon is as
   before. A consumer whose owner generates nothing never fires (ratio 0). `combat::step` reads the summaries only while
   such a weapon exists (`power::summaries`). Hashed (the attack state's tag 4) and saved only while not 0. **The
-  Missile Turret** (`defs/gdo/structures/missile_turret.rs`) fires a homing missile, HeadDisjointed
+  Missile Turret** (`defs/gdo/structures/missile_turret.rs`) fires a homing missile, a HeadDisjointed
   (*HeadDisjointed and Target Lock* below; Universal, 18 damage, range 6, 16 su a frame; Aim 4, Fire 2, Cooldown 4,
   Reload 14), picking its targets as the Laser Turret does:
   `crates/sim/tests/defense_system/turret.rs` has it hit a circling Sparrow and a running Peacekeeper, never missing,
@@ -321,8 +321,8 @@ ticks spent in it. Hashed and serialized like all state.
   `"Stopping + Turning: invalid"`); until then `close_in` keeps driving it toward the target, turning. Stopping as soon
   as the target came into its arc, it coasted on straight, the target slipped out again, and it ended beside the
   target and gave the Attack up. A target inside a circle it turns on, or less than a grid unit beyond its rim, it
-  reached only in contact, where it gave up or fired from within its own round's blast (question readings):
- it can't aim from where it stands, and repositions first, straight on (a vehicle backs up only on
+  reached only in contact, where it gave up or fired from within its own round's blast (the design question's readings):
+  now it can't aim from where it stands, and repositions first, straight on (a vehicle backs up only on
   the Reverse order) until the target lies beyond by the margin and its weapon's MinRange, from where it comes round
   to rest beyond that (*Behaviours*). An Attack Ground's location takes the same rules (under the literal rule the Bike circled a location in range far out of its arc for
   good, halting once a lap), and the Bike's mortar has a MinRange of a grid unit, so that it never fires from
@@ -344,7 +344,7 @@ ticks spent in it. Hashed and serialized like all state.
   turret units passing each other) runs as `projectiles_perf` does.
 - **Units that fire from inside a building** (`combat/occupants.rs`; the Garrison; `factions/cults/structures/garrison.md > Garrisoning`): **`StructureDef::occupants_fire: Option<OccupantFire {
   stand_in, range_bonus_gu, bonus_for }>`**, the Garrison's: the Recruit fires the Militant's AttackAttributes
-  (`"**Disciples and illusions don't fire** from inside"`, so the Disciple, which has no
+  (the design: Disciples and illusions don't fire from inside, so the Disciple, which has no
   weapon, has no stand-in either, and a Garrison holding only Disciples and illusions fires nothing and is no threat),
   the Militant and the Gunner their own (`combat::weapon`) with **+1 grid unit of Range**
   (`OccupantFire::weapon_kind`, `range_bonus`; `occupants::weapon` returns the attack as fired, owned, so the
@@ -400,12 +400,12 @@ ticks spent in it. Hashed and serialized like all state.
   were, and the clouds that follow start empty. In 5e, while there is a cloud, **`damage::absorb`** takes off the
   tick's list each hit on an object whose centre is under a cloud, by an anti-ground attack (`hits_domain(Ground)`:
   ground and underground
-  targets; an air unit's hits stay, to test), whose attack doesn't leave from under the same cloud
+  targets; an air unit's hits stay, a case to test), whose attack doesn't leave from under the same cloud
   (`damage::Origins`, where each attack left, kept only while there is a cloud; Placeholder: a projectile's launch
   point, judged as it lands), into the cloud's buffer at its raw damage; the first starts the 8-tick timer
   (`tuning::spells::Spells::release_delay`). An absorbed hit still reveals its attacker to the owner of the object it was
-  aimed at, as if it had landed (`"whether a direct shot, a projectile or an area`
-  `hit"`). Then **`damage::release`** turns each buffer due into one area hit: `SimEvent::ShroudReleased`, which every
+  aimed at, as if it had landed (whether a direct shot, a projectile or an area hit). Then **`damage::release`** turns
+  each buffer due into one area hit: `SimEvent::ShroudReleased`, which every
   player is told of, then a `Hit` for each object under the cloud by its overlap share of the cloud's area (counted on
   a lattice, `shroud::lattice`), under the AoE rules (`area::share`) but without directional armour; the share over
   empty cloud is lost, and a release reveals no one (`"The cloud's later release reveals nobody"`; its attacker

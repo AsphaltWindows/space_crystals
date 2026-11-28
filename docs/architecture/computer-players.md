@@ -4,13 +4,13 @@ Read this when you touch `sc_ai`, the computer players or their tests.
 
 ## Computer players
 
-A computer player plays one player's slot (slice A1; `core/game_rules.md > Computer players (playtest tool)`): a
-playtest tool, started from the command line (`--ai`, see *QA mode*), whose behaviour is the Director's placeholder
-. It lives in `crates/ai`, `sc_ai`, which depends on the sim and never on Bevy.
+A computer player plays one player's slot (`core/game_rules.md > Computer players (playtest tool)`): a
+playtest tool, started from the command line (`--ai`, see *QA mode*), whose behaviour is the Director's placeholder.
+It lives in `crates/ai`, `sc_ai`, which depends on the sim and never on Bevy.
 
 ### The crate
 
-- **`Ai`** plays one player with a `Profile`: `standard`; `rush` (slice A2d: its faction's opening cut short toward
+- **`Ai`** plays one player with a `Profile`: `standard`; `rush` (its faction's opening cut short toward
   an early army, and a small first wave, `FactionAi::waves`; then as standard); or `passive` (standard's play, but it
   never attacks). Each faction's module plays its own rush (`Profile::rushes`), its numbers in `tuning::<faction>`
   (`RUSH_WAVE`, and the GDO's `RUSH_OPENING`, the Cults' `RUSH_CREW`). `Ai::think(&sim)` runs once a tick before the
@@ -25,7 +25,7 @@ playtest tool, started from the command line (`--ai`, see *QA mode*), whose beha
   - `build`: where a building goes, the nearest spot the placement check takes, with a free ring around it;
   - `army`, shared by every faction: the staging point, the waves and the defense. A wave that knows of nothing to
     attack searches the patches near the enemy starts, then the ground around the enemy's start
-    (`army::search_points`; slice A2a, for the Cults' Halls away from any patch, and since slice A2d in every game,
+    (`army::search_points`, for the Cults' Halls away from any patch, and in every game,
     for the Colonists' last Beacons too). The View tells every player's faction (`View::faction`), shown to every
     player at game start;
   - `factions`: one module per faction behind `FactionAi`. It decides what to build and train, which units fight and
@@ -72,28 +72,29 @@ It never panics, whatever the game's state: an assumption that fails skips the a
 - **Restart**: the playtest menu's Restart gives the new game new `Ai`s of the same players and profiles
   (`AiPlayers::start`, as at launch), so a restarted game plays out as a fresh launch does
   (`tests/playtest_menu/restart.rs`: an AI-against-AI game restarted at tick 600 has, 1200 ticks later, a fresh
-  launch's hash; and a rush and a passive player stay so, slice A2d).
+  launch's hash; and a rush and a passive player stay so).
 
 ### Tests
 
 - **The View's fog rule**: `crates/ai/src/view/tests.rs`. **The seam** (a computer player only for a faction that has
   one): `crates/ai/tests/seam.rs`.
 - **AI against AI, headless**: `crates/ai/tests/games.rs`, on `games/harness.rs`. After every step the harness checks
-  the invariants, that the gate takes every command, and the design's Verification (`"an AI doesn't attack a`
-  `building it has never seen or scouted, apart from the known start locations"`): each Attack and Attack Move must aim
+  the invariants, that the gate takes every command, and the design's Verification (an AI attacks no building it has
+  never
+  seen or scouted, apart from the known start locations): each Attack and Attack Move must aim
   at a building the player knew of, a start, a patch, a point of the ground a wave searches around a start
   (`army::search_points`) or a point of its own. The tests:
   - the default run: standard against passive of each faction with a computer player, on `dev_skirmish` for 6
-    minutes, every invariant checked; and each faction's rush against its passive the same way (slice A2d), whose
+    minutes, every invariant checked; and each faction's rush against its passive the same way, whose
     first wave must leave before standard's would;
-  - the Syndicate's growth (slice A2d): on `maps/playtest.json`, explored or not, two crystal hatches staffed by 5:00;
+  - the Syndicate's growth: on `maps/playtest.json`, explored or not, two crystal hatches staffed by 5:00;
   - the design's check on a game to a defeat, and on a planted target;
   - determinism: the same game twice gives the same hash, for each faction with a computer player, and with every
     faction's rush;
   - the ignored `ai_games`, `cargo test -p sc_ai --release --test ai games::ai_games -- --ignored --nocapture`. It
     plays every pairing of factions that have a computer player on every Skirmish Default map, standard against
     passive from either slot and against standard, and in each faction's mirror its rush against passive and against
-    standard from either slot (slice A2d). Standard must beat its own faction's passive within 15 minutes from either
+    standard from either slot. Standard must beat its own faction's passive within 15 minutes from either
     slot, standard against standard must end in a defeat, and a rush's first wave must leave before standard's in its
     place. The Colonists' standard must bank under 500 Space Crystals on average from 3:00 to 10:00 in their mirror,
     the Cults' under 1,000 against the GDO's passive. Standard beating another faction's passive within 20 minutes is

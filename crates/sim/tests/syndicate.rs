@@ -166,8 +166,8 @@ fn the_tunnel_blocks_the_ground_and_sees_5() {
     assert_eq!(seen, expected);
 }
 
-/// And units walk over an underground expansion. A Hideout adds no blocker to the ground grids, true or known, whoever
-/// owns it; a unit may start on one, and both players' Agents walk straight across one, its owner's and an enemy's.
+/// Units walk over an underground expansion. A Hideout adds no blocker to the ground grids, true or known, whoever owns
+/// it; a unit may start on one, and both players' Agents walk straight across one, its owner's and an enemy's.
 #[test]
 fn units_walk_across_a_hideout() {
     let scenario = syndicate(&flat(20, 8))

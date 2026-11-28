@@ -6,15 +6,15 @@ Read this when you touch the panel's visuals, placement, Bevy code conventions, 
   changes; each shows its command's label (`PanelSlot::label`) and its hotkey from the bindings, and an EjectMenu tile
   its count in its bottom-right corner. **Every label keeps
   the full label size at 720p: six characters at most** (a unit test measures every label of every
-  panel on surfaces down to 800 × 600): what a button makes by its type's tag (`"PK" trains a Peacekeeper, "`GN`" builds`
-  `a Generator, "RP"` warps in a Robo Portal, as `short_label` shows them on the map), "Place" for a ready building,
-  `"Cancel" for every Cancel, else the command's name, its first word or a shortening ("`Raise", `"Drop", "Rev.",`
-  `"AtkGnd"`, "Adv."). **Never add a label longer than that**; its full name goes in `PanelCommand::name`. The
-  InfoPanel names every button under the pointer in full, with its hotkey (`hud/info_panel/hint.rs`; `Panel::name`:
-  `"R: Raise Shield"; "Q: Train Peacekeeper"`; the client has no tooltips), after the
-  ActiveGroup's type where the design names a command so (`PanelCommand::name_on`: a Beacon's `"Warp In (Basic)"`,
-  `"Cancel Deployment" and "Cancel Warp In"`; a Convert names its target form, `"Convert to Rifle Legionnaire"`), and with
-  a Build's price, the sim's (`PanelSlot::price`: `"W: Build Tunnel (1 Supply)"`). A label never wraps
+  panel on surfaces down to 800 × 600): what a button makes by its type's tag (`PK` trains a Peacekeeper, `GN` builds a
+  Generator, `RP` warps in a Robo Portal, as `short_label` shows them on the map), `Place` for a ready building,
+  `Cancel` for every Cancel, else the command's name, its first word or a shortening (`Raise`, `Drop`, `Rev.`, `AtkGnd`,
+  `Adv.`). **Never add a label longer than that**; its full name goes in `PanelCommand::name`. The
+  InfoPanel names every button under the pointer in full, with its hotkey (`hud/info_panel/hint.rs`, `Panel::name`: `R:
+  Raise Shield`, `Q: Train Peacekeeper`; the client has no tooltips), after the ActiveGroup's type where the design
+  names a command so (`PanelCommand::name_on`: a Beacon's `Warp In (Basic)`, `Cancel Deployment` and `Cancel Warp In`; a
+  Convert names its target form, `Convert to Rifle Legionnaire`), and with a Build's price, the sim's
+  (`PanelSlot::price`: `W: Build Tunnel (1 Supply)`). A label never wraps
   (`TextLayout::no_wrap`): one too long for its button at `LABEL_VH` (on a surface too small for it) is drawn smaller
   to fit on one line inside a lit button's thicker border (`label_px`, from the default font's fixed advance, 0.6 em,
   which a unit test checks against the font), so a label keeps its size when its button lights up. The indicators
@@ -22,11 +22,11 @@ Read this when you touch the panel's visuals, placement, Bevy code conventions, 
   one mesh in the overlays layer, rebuilt every frame while anything shows: markers at the targets of the selected
   own units' current orders (and queued ones while Shift is held), a flash where an order was just given
   (`feedback.flash_ticks`), and while Shift is held each unit's route through its waypoints as dashed lines; colours
-  follow `systems/controls/hud.md > Color language` (an Attack Ground's marker; is a Location in
-  red; `systems/controls/hud.md > Indicator assignments`, and its route leg ends at its point; the D
-  slot's AwaitingTarget gives the order on the ground only; `command_ui/resolution.rs`). **A marker or a route leg that names an object goes by what
-  the local player knows of it, never by the live object** (`indicators/targets.rs`; `Sight::target_view`: the sim's
-  `TargetView` through the client's `Sight`): where the object is drawn while the
+  follow `systems/controls/hud.md > Color language` (an Attack Ground's marker is a Location in red,
+  `systems/controls/hud.md > Indicator assignments`, and its route leg ends at its point; the D slot's AwaitingTarget
+  gives the order on the ground only, `command_ui/resolution.rs`). **A marker or a route leg that names an object goes
+  by what the local player knows of it, never by the live object** (`indicators/targets.rs`, `Sight::target_view`: the
+  sim's `TargetView` through the client's `Sight`): where the object is drawn while the
   player sees it, around its record (last-known position and footprint) while the player remembers it, wherever the
   object really is (a Beacon whose deployment was cancelled walks away as a Drone) and whether it still exists, and
   nothing while the player knows nothing of it (a unit out of sight). `marker_ring` is where a marker is drawn; the

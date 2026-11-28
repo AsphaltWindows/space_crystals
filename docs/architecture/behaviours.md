@@ -4,7 +4,7 @@ Read this when you touch orders and the behaviours that carry them out (attack, 
 
 ## Behaviours
 
-Slice E (`orders.rs`, `orders/`, phase 5a's loop in `orders/run.rs`; `systems/controls/behaviors.md`). Phase 5a runs one
+Orders (`orders.rs`, `orders/`, phase 5a's loop in `orders/run.rs`; `systems/controls/behaviors.md`). Phase 5a runs one
 behaviour per unit and tick: its current order's, or the idle one. A behaviour never moves or shoots anything itself: it
 writes the mover's goal and the target the attack engages, and reads `Mover::status` and the snapshot.
 
@@ -39,8 +39,8 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   the approach failed, or ended as near as the unit gets to a target that hasn't moved.
   **A remembered target** (the snapshot's `World::known`; the owner's `TargetView`) not seen
   since the order began: the unit walks to its last-known position, engaging nothing (`AttackOrder::remembered`),
-  attacks it once its owner sees it standing, and stops where its owner sees its place empty, `"the way it would for`
-  `a vanished target"` (the next queued order starts). Once seen, it is lost as above when the fog covers it again.
+  attacks it once its owner sees it standing, and stops where its owner sees its place empty, as it would for a vanished
+  target (the next queued order starts). Once seen, it is lost as above when the fog covers it again.
   The removal path leaves such an order alone (*Combat > Removal path*).
   **A target inside MinRange** (`engage::too_close`): a unit that can move backs straight away from
   it, to where the gap would be MinRange + `Orders::back_off_gu` (1 grid unit), never beyond Range
@@ -125,7 +125,8 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     `Orders::rejudge_move_su` (1 GU, a placeholder) of where it was judged, the owner's `PlayerKnowledge::version` the same,
     the PathReference the same (`Leg::set_reference` clears them). A rejection by the reach rule (a chase the unit
     can't finish, or one that ended beyond the leash) also records where the unit stood (`Judged::from`), and stands
-    only while it stands within `Orders::rejudge_self_su` (1 GU, the design's placeholder) of there, `"so the same situation always gets the same response"` (a unit that rounds a wall judges the
+    only while it stands within `Orders::rejudge_self_su` (1 GU, the design's placeholder) of there, so that the same
+    situation always gets the same response (a unit that rounds a wall judges the
     building it passed over again, as a fresh unit there would). A chase that ends without the target reached is a
     rejection too: given up by the Failure rule or as near as the unit gets, beyond the leash, or out of the
     owner's sight (then where the target was judged, never where it went); the Failure rule's and the fog's keep
@@ -155,10 +156,10 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     occupies, waits for nor claims a patch, and isn't in `World::patch_mined` or `waited_at`, so a Drone and an Agent
     mine one patch together); with `WorkerDef::drop_off` (`DropOffChoice`) `EachReturn(Nearest::StraightLine)` and
     not `Assigned` (the Drone's) a Gather begins with no AssignedDropOff and each return takes the nearest drop-off as
-    it starts (`"It is chosen **at every return**, like the Recruit's Storage"`, replacing the design's
-    choice kept for the Gather; there is no Set Drop-off for the type: the gate's `Sim::sets_drop_off`). `"Nearest" is`
-    `from the worker's own centre where it finished mining ("`nearest to the Agent
-    itself (straight line) when it finishes mining", the earlier id among equals), to the centre of the crystal point,
+    it starts (it is chosen at every return, like the Recruit's Storage, replacing the choice the design kept for the
+    Gather; there is no Set Drop-off for the type: the gate's `Sim::sets_drop_off`). The nearest is
+    taken from the worker's own centre where it finished mining (the nearest to the Agent
+    itself (straight line) when it finishes mining, the earlier id among equals), to the centre of the crystal point,
     whatever the load (`economy::drop_off::nearest`, the one rule of the
     Drone's and the Agent's return leg and of the removal path): a Tunnel's crystal hatch (point 2:
     `"the same measure as for crystals"`), an Egress Node's own centre.
@@ -211,7 +212,8 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     the mover gives it up (stuck with no attempt left, 104 ticks) the next leg begins in the next tick, for ever
     (`"It waits as long as it takes; it never gives up"`). `Gathering::leg_retry_ticks` (32) is left for a leg that ends out of
     reach with nothing in its way (the end of its path, or no path), and for the Drones' and Recruits' legs back. A
-    worker pushed out of reach loses its place. **the design doesn't end the jam of four or more Agents that come to the
+    worker pushed out of reach loses its place. **The design's rule doesn't end the jam of four or more Agents that come
+    to the
     hatch along the wall** (`docs/playtest/m4.md > Known issues`, `tests/agent_gathering/jam.rs`).
   - **Hard collision at the hatch** (Agents don't pass through each other: "Drones only"): from 2 GU between
     hatch and patch on, Agents walk round each other and every one delivers (`tests/agent_gathering/`). At 0 and 1
@@ -278,10 +280,10 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
 - **Placeholders** (the design is silent; each is a comment or a named const in `orders/`):
   a 45° step reaches up to its upper bound; a unit backing off
   from a target inside its MinRange went to the middle of the band from MinRange to Range (now MinRange + 1 grid
-  unit), and gives the order up when a back-off ends with the target inside and where it was
-  (both written into the design since, the second with the `"Target too close"` feedback, which
-  added); how a unit that can't aim from where it stands finds its spot, and what one with none does
-  (leaves it to the Director; `orders/aim.rs`); a queued Attack or Follow
+  unit), and gives the order up when a back-off ends with the target inside and where it was (both written into the
+  design since, the second with the `Target too close` feedback); how a unit that can't aim from where it stands finds
+  its spot, and what one with none does (the design leaves it to the Director; `orders/aim.rs`); a queued Attack or
+  Follow
   whose target, a unit, is out of its owner's sight when its turn comes completes at once, as one lost from vision
   .
 - **Auto-targeting switch**: `DebugCommand::SetAutoTargeting { on }` (`Sim::auto_targeting`, hashed state) turns

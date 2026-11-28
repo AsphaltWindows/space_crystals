@@ -4,10 +4,10 @@ Read this when you add a faction.
 
 ## Adding a faction
 
-What a faction needs before players can start with it, in the order M3 (the Colonists) built it. Started and finished from what the M3 slices needed (plan `artifacts/director/m3-plan.md`, the Built entries of
-`artifacts/director/plan.md`); reviewed against M4 (the Syndicate), which added items 15 to 18 and M4's
-examples, and against M5 (the Cults): M5's slices had added the Cults' cases as they went (items 1, 4,
-5, 7, 8, 11 and 19), and  added item 16's.
+What a faction needs before players can start with it, in the order M3 (the Colonists) built it. Written from what the
+M3 slices needed (plan `artifacts/director/m3-plan.md`, the Built entries of `artifacts/director/plan.md`), and reviewed
+against M4 (the Syndicate), which added items 15 to 18 and M4's examples, and against M5 (the Cults), whose cases came
+as it went (items 1, 4, 5, 7, 8, 11, 16 and 19).
 
 1. **Defs** (laid out): the faction's root module, `defs/<faction>.rs`, with its own rules (its
    caps and divisors), and a def module per kind under `defs/<faction>/`, each with its line at the end of the kind
@@ -31,7 +31,7 @@ examples, and against M5 (the Cults): M5's slices had added the Cults' cases as 
    `tests/editor/syndicate.rs::with_syndicate` and `tests/editor/cults.rs::with_cults`). Check each layout with
    `MapDef::validate` (its structures by `placement::check_layout`, its units by the unit-start rule), and keep the
    starting units clear of the structures' sides and exits. The goldens on `dev_skirmish` embed its map, layouts and
-   all, so they are re-blessed for the new layouts, every checkpoint the same (did; *Replays
+   all, so they are re-blessed for the new layouts, every checkpoint the same (*Replays
    and golden hashes*). Every faction has Starting Conditions: a test that needs
    a faction without something uses `test_defs`. A faction's own layout rule goes into `check_layout` (the
    Syndicate's expansions inside their Tunnel's area), and its text into the editor's `rule_text` and the client's
@@ -49,7 +49,7 @@ examples, and against M5 (the Cults): M5's slices had added the Cults' cases as 
    to train shows its label; a producer that recruits by itself, the Recruitment Hall, shows no Train and no X, only
    C), and a pool building `InterfaceTemplate::PoolProducer`, whose KindMenus come from it.
    A builder needs its `Builder` (`command_ui/interface/placing.rs`: where the ghost stands,
-   which check colours it, what a click sends has a constructor's, the Drones' and the Beacon's), and a
+   which check colours it, what a click sends; the Colonists have a constructor's, the Drones' and the Beacon's), and a
    building not in the game yet holds its menu slot as a `PanelCommand::Planned`. A type that transforms shows only its
    Cancel while it does (`TRANSFORMING_GRID`; `colonists::becomes` lists the types that may).
 8. **Producers' exits** (`ProductionDef::exits`): `ExitRule::Side` for a side doorway
@@ -141,8 +141,9 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
     reader's answer. The client draws what only its owner sees as an outline.
 18. **Prerequisites**: `StructureDef::requires` and `Recipe::requires` name the kinds that
     must stand; one rule for every faction counts them (`tech::counts`, *Object model > Tech prerequisites*), and the
-    gate checks them only as the work starts (`Reject::Requires`). The client greys the entry with `"Requires a/an`
-    `<name>"`, so a faction's prerequisites need data only.
+    gate checks them only as the work starts (`Reject::Requires`). The client greys the entry with `Requires a/an
+    <name>`,
+    so a faction's prerequisites need data only.
 19. **Tests and QA**: `ScenarioBuilder::faction` sets a
     test player's faction, and `cargo run -- --factions <f1,f2>` starts a game with it, which its replay records. Then:
     - a build line through the gate beside `testing::build_order` (`testing::colonists`: Train, Gather, Deploy and
@@ -171,5 +172,5 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
     that has one.
 21. **What a unit lays on the ground**: a `PatchKind` and its `TankDef` in the unit's
     `UnitDef::tanks` (its toggle, its key in R or F and its bar follow), what a patch does where it is read (the
-    sludge's slow in `patches::slow`, before the move; smoke in the vision), and its look in the client
+    sludge's slow in `patches::slow`, before the move; the smoke in the vision), and its look in the client
     (`patches_view.rs`). The store, its grid and its hash are `patches.rs`'s, one for every kind.

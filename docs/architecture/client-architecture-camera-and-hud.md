@@ -59,19 +59,20 @@ what it is doing; another player's (or a neutral one) its owner and HP only. The
 waits at the doorway), the queue against `Production::queue_limit`, and the rally point (placeholder wordings). A
 constructor's (`activity::construction`) are the building under construction and its progress (frames done of
 its recipe's, whole percent rounded down), or the building ready to place. A Recruitment Hall's
-(`activity::recruitment`, `Sim::hall_state`) are its Effectiveness with its claimed tiles, "Effectiveness:
-49% (49/100 tiles)`", and its "Unit Control: usage / capacity"` rounded down, before its production's "Recruiting Recruit:
-50%" and rally point, with no queue line. A building that holds units (`activity::holding`) shows "Inside:
-3 / 10`", everyone inside of its capacity, and a pool building its free units by kind, "`Free: Plain 2, Constitution 1,
-Metabolism 0, Both 0`", one that takes in several types, the Altar, by type, "`Free: Recruit 0, Militant 2, Gunner 0,
-Disciple 1" (a placeholder; another; the Garrison; the kinds inside with their counts; in
-its `accepts` order; `"Occupants: Militant 2; Gunner 1"`: a placeholder; the design has no GarrisonInstanceState; a Temple; its
-staff; `"Staff: 3 / 6"`; those not on their way out; `Sim::staff`, and their kinds as the pool's; a placeholder too; a
-Shrine; its participants alike; `"Participants: 8 / 8"; a placeholder; beside its energy; "`Energy 40 / 200"; the body's line of any pool); its
-queue line names the entries and the units they reserve of its capacity, `"Queue: Militant, Release (2 / 10)"` (a Seeker's entry reserves two, so the Chop Shop's two are `"Queue: Seeker, Seeker (4 / 10)"`), and a
-Release under way is `"Releasing Recruit: 50%", an Altar's order "`Augmenting Militant (Enhanced Constitution): 45%",
-its queue line naming its orders, a Temple's research `"Researching Enhanced Constitution Level 1: 45%"`, its queue
-line naming the technologies, of its research queue, `"Queue: Enhanced Constitution Level 1 (1 / 5)"`, and no rally
+(`activity::recruitment`, `Sim::hall_state`) are its Effectiveness with its claimed tiles, `Effectiveness: 49% (49/100
+tiles)`, and its `Unit Control: usage / capacity` rounded down, before its production's `Recruiting Recruit: 50%` and
+rally point, with no queue line. A building that holds units (`activity::holding`) shows `Inside: 3 / 10`, everyone
+inside of its capacity, and a pool building its free units by kind, `Free: Plain 2, Constitution 1, Metabolism 0, Both
+0`, one that takes in several types, the Altar, by type, `Free: Recruit 0, Militant 2, Gunner 0, Disciple 1` (a
+placeholder); another, the Garrison, shows the kinds inside with their counts, in its `accepts` order, `Occupants:
+Militant 2, Gunner 1` (a placeholder, the design has no GarrisonInstanceState); a Temple shows its staff, `Staff: 3 /
+6`, those not on their way out (`Sim::staff`), and their kinds as the pool's, a placeholder too; a Shrine its
+participants alike, `Participants: 8 / 8`, a placeholder, beside its energy, `Energy 40 / 200`, the body's line of any
+pool; its queue line names the entries and the units they reserve of its capacity, `Queue: Militant, Release (2 / 10)`
+(a Seeker's entry reserves two, so the Chop Shop's two are `Queue: Seeker, Seeker (4 / 10)`), and a Release under way is
+`Releasing Recruit: 50%`, an Altar's order `Augmenting Militant (Enhanced Constitution): 45%`, its queue line naming its
+orders, a Temple's research `Researching Enhanced Constitution Level 1: 45%`, its queue line naming the technologies, of
+its research queue, `Queue: Enhanced Constitution Level 1 (1 / 5)`, and no rally
 point. A transforming structure's
 (`activity::transformation`; first) is the building it becomes and its progress, "Warping in: Robo Portal
 45%" ("Deploying" from a unit), and its HP is out of its interpolated MaxHP (`Object::max_hp`), as its HP

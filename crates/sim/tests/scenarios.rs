@@ -263,7 +263,7 @@ fn units_start_on_open_ground_and_apart() {
     assert!(sim.objects().all(|o| o.orders.is_some() && o.mover.is_some()));
 
     // Each Starting Layout on its own, whoever plays (`core/map_editor.md > Starting Layouts > Layout validation`,
-    // design change): its units come after all the pre-placed objects. (Layouts hold no blocking footprints here:
+    // as it is validated): its units come after all the pre-placed objects. (Layouts hold no blocking footprints here:
     // stations are map resources.)
     s.map.spawns.push(tile_spawn(station, None, 0, 4)); // x 0..128, y 256..384
     let layout = |kind, x, y| LayoutObject {

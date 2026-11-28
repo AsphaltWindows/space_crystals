@@ -54,7 +54,8 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   def module, named as its design file: `defs/<faction>/{units,structures}/<object>.rs`, and `defs/map/<object>.rs`
   for the map's objects (*Adding a unit or structure*). Reach them through `ObjectKind::def()` or `Object::def()`.
   Every value cites its design section. A faction's own rules, which belong to no one type (its caps and divisors),
-  are in its root module, `defs/<faction>.rs`. What a type does differently is a field of its def where it can be turned three `match`es on `ObjectKind` into `StructureDef::onto` (the kind a structure is placed onto),
+  are in its root module, `defs/<faction>.rs`. What a type does differently is a field of its def where it can be: three
+  `match`es on `ObjectKind` became `StructureDef::onto` (the kind a structure is placed onto),
   `StructureDef::seeds_build_area` and `UnitBaseDef::transit` (which `Transit::of` reads). **The defs are plain serde
   data** (for the data files of playtest; `defs/tests/serde.rs` takes every def through JSON and
   back): their names and lists stay `&'static str` and `&'static [T]`, which the deserializer leaks once
@@ -86,7 +87,8 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   which only counts so far (its research is to come), the Rocketman one of the Barracks' recipes (`Recipe::requires` an
   Arsenal), LightInfantry with the Peacekeeper's movement at MaxSpeed 3, a DoublyDisjointed Universal missile (Range
   6, MinRange 2) and Target Lock (`UnitDef::target_lock`, *Combat > HeadDisjointed and Target Lock*).
-  **Every other GDO kind** (plan §B > GK) follows the Rocketman, Syndicate kinds: the twelve buildings (the Factory to the Supply Tower), the ten units (the Raptor to the
+  **Every other GDO kind** (plan §B > GK) follows the Rocketman, before the Syndicate kinds: the twelve buildings (the
+  Factory to the Supply Tower), the ten units (the Raptor to the
   Supply Chopper, the deployed Artillery Rig, `ArtilleryRigDeployed`, and the Drone Operator's drone,
   `OperatorDrone`, named "Drone", among them) and the `Mine`, of a category of its own, `Category::Mine` (a
   silhouette, no `UnitDef` and no `StructureDef`, no orders; never on tiles: `paths` and `placement` pass it by; the
@@ -102,7 +104,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   requiring a Career Campus, for 100 Space Crystals **and 1 Supply**, the first recipe with a Supply cost
   (`Recipe::supplies`, `QueueEntry::supplies`): both are paid as it is queued, or neither (`Sim::plan_training`
   checks the crystals, then the Supplies: `Reject::InsufficientSupplies`, `Refusal::Supplies` for a passed-over
-  producer), and both are refunded on a cancel or the producer's loss. Slices, GH1, GM and GS reuse it as
+  producer), and both are refunded on a cancel or the producer's loss. Later kinds reuse it as
   data, a `Recipe::supplies` and nothing more. **Its stock** (`UnitDef::stock`, a `StockDef` of item, max, start,
   price and frames; `stock.rs`) holds its drones, at most 1, 1 at the start; `Ability::Buy` (its F) buys one for 50
   Space Crystals paid at the press, in 160 frames counted in the economy phase whatever the Power
@@ -123,7 +125,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
 - **The Colonists** (`defs/colonists/`; `factions/colonists/units/`; `factions/colonists/economy.md`):
   the Drone, the Beacon, the Egress Node, the Robo Portal, the Bio Portal and the Sabre and Rifle Legionnaires, after
   the M2 kinds. Three def fields came before their slices: `ObjectDef::max_shields` (MaxShields, set for exactly
-  the Colonists' kinds; their Shields came, see *Combat > Shields*), `UnitDef::beacon_capacity_cost`
+  the Colonists' kinds; their Shields are described in *Combat > Shields*), `UnitDef::beacon_capacity_cost`
   and `StructureDef::warp_in`, the Beacon's Constructs List. `warp_in` is not `constructs`, so the
   Beacon is no GDO-style constructor. Their structures have no Power and no build area. The
   portals produce through an energy doorway, out through their A sides, all four of the Robo Portal's
@@ -147,7 +149,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   no flat ground (`ObjectDef::needs_flat_ground`), stands for the ElevationModifier at the level
   under its centre, blocks no movement (*Navigation*) and is hidden from the other players (*Vision > Hidden
   objects*). Surface and underground footprints never share a tile: `may_overlap` keeps them
-  apart as any two footprints, and so do the placement methods of and  (*Placement*).
+  apart as any two footprints, and so do the placement methods (*Placement*).
 - **The Cults** (`defs/cults/`; `factions/cults/`): the Recruit, the Militant and the
   Gunner, the Recruitment Hall, the Storage and the Armory, after the Syndicate's kinds, with their numbers and their
   client kinds, and none of the faction's systems: **each system's slice adds its own field** to their defs (the
@@ -162,9 +164,9 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   `Sim::change_kind`, to which a pool building's training adds the lineages of the other Recruits it consumes (*Production > Pool buildings*), and set by the Hall that releases the Recruit (*Production > The
   Recruitment Halls*; by the layout at a game's start). An entry whose Hall is gone stays: it is an orphaned
   point, and so is each point of a Cults unit's cost that no entry stands for (`recruitment::Lineages::of`: the cost
-  less the entries), so a unit without an entry is orphaned whole (`"Recruits no Hall produced`
-  `(custom maps, debug) are orphans from the start"`); `testing::references` doesn't check an entry as a reference for
-  that reason. **Every other Cults kind** (the last slice of M5 that adds a kind)
+  less the entries), so a unit without an entry is orphaned whole (a Recruit no Hall produced is an orphan from the
+  start, as in custom maps and debug games); `testing::references` doesn't check an entry as a reference for
+  that reason. **Every other Cults kind** (the last kinds added to the Cults)
   follows, in the tech tree's order, then the design's two vehicles: the Gunworks, the Garrison, the
   Chop Shop, the Machine Shop, the Airstrip, the Scrap Hangar, the Altar (`factions/cults/augmentation.md > Altar`),
   the Temple, the Cathedral and the Shrine; the Disciple, the Seeker (once the Jackal), the
@@ -173,9 +175,11 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   structure of `factions/cults/structures/README.md > Tech Tree Overview`, every file of `factions/cults/units/`). Each
   of the others' slices adds its behaviour: the Chop Shop, the Airstrip and the Cathedral held 10 Recruits (`HoldsDef`: an editor-placed one could be entered, with no panel yet), and the
   Recruits built none of the six left until their slices (the Construct menus held their slots, *Client architecture
-  > The Recruit's panel*) made the Garrison live (*Object model > Buildings that hold units > The
-  Garrison*) the Chop Shop, the last (*Production > The Chop Shop*). The units' `MovementAttrs` (the Seeker's and the Prayer-mobile's
-  `FixedTurnRadius`, the Hand of Heaven's `SpeedTurnRadius`, the Sparrow's `Glider`) are their models' (the Glider) (the FixedTurnRadius) and  (the SpeedTurnRadius: *Movement and collision > Movement
+  > The Recruit's panel*); the Garrison is live (*Object model > Buildings that hold units > The
+  Garrison*), and so is the Chop Shop, the last (*Production > The Chop Shop*). The units' `MovementAttrs` (the Seeker's
+  and the Prayer-mobile's
+  `FixedTurnRadius`, the Hand of Heaven's `SpeedTurnRadius`, the Sparrow's `Glider`) are their models' (the Glider, the
+  FixedTurnRadius and the SpeedTurnRadius: *Movement and collision > Movement
   models*), and nothing produces those units before their buildings' slices. Their `TurretAttrs` are their
   turrets' (*Combat > Units' turrets*). The wheeled and tracked
   vehicles don't cross Rugged terrain, so every game's set of grids holds a `(Ground, 1)` grid beside
@@ -187,8 +191,10 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   by. The Altar gives them (*Production > The Altar*), and `DebugCommand::SetAugmentation` for
   development and QA; their effects are read through accessors (*Augmented stats* below).
   The Gunner is the first
-  kind with a MinRange, which code serves (*Behaviours* gave a unit that can't back off its `"Target too`
-  `close"` took the back-off on to the middle of the band; question an open design question, and gave
-  an Attack Ground's location the same rule brought it back to MinRange + 1 grid unit), and the first TailDisjointed attack (*Combat > TailDisjointed
-  attacks*), which can miss; the Armory trains it for a player who owns a Gunworks (`Recipe::requires`, *Tech prerequisites*). The Storage was 1/4 on its 2x2 (a), and is 1/6 on its 3x2, so the building armour test has no exception left. The Cults start a game (`tests/cults_start.rs`; *Sim scenarios and tests*): no faction is "not implemented"
+  kind with a MinRange, which the behaviour code serves (*Behaviours*: a unit that can't back off says `Target too
+  close`, the back-off goes on to the middle of the band, an Attack Ground's location has the same rule, and it comes
+  back to MinRange + 1 grid unit), and the first TailDisjointed attack (*Combat > TailDisjointed attacks*), which can
+  miss; the Armory trains it for a player who owns a Gunworks (`Recipe::requires`, *Tech prerequisites*). The Storage is
+  1/6 on its 3x2, so the building armour test has no exception left. The Cults start a game (`tests/cults_start.rs`,
+  *Sim scenarios and tests*): no faction is "not implemented"
   any more.

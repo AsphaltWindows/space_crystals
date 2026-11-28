@@ -5,7 +5,8 @@ Read this when you touch the client's skeleton: kinds, the sim driver, drawing o
 ## Client architecture
 
 M0 builds this skeleton, so follow it. The art direction is 2.5D pixel-art sprites in the style of StarCraft 1 and
-Age of Empires 2, with the details still open in an open design question. Until that art exists, everything is a placeholder shape laid
+Age of Empires 2, with the details still open in the design. Until that art exists, everything is a placeholder shape
+laid
 out by the same rules.
 
 **Kinds** (`kinds.rs`): what the client knows of each object kind beside its def, one module per kind
@@ -164,10 +165,11 @@ these.
   to the spot it locked, hit or miss, `Tracer::target` none for a miss), drawn only along the parts of its
   path over the local player's Visible tiles (`shot_spans`, through `visible_spans`, which cuts it at every tile edge it
   crosses: a shot from the fog shows from the fog edge, one all in the fog not at all; its attacker
-  is revealed by the sim), **with no exception** (every shot; tracer or
-  projectile; whoever fires it and at whatever; a revealed attacker's at the player's own objects too; it replaced
-  the design; which drew those whole; from the attacker to the target); a
-  tracer's look is its weapon's (`ShotStyle::of` on the form that fired, its kind's `ClientKind::shot`: the Syndicate's lasers, the Guard's and the Laser Turret's, red), HP bars over damaged and selected objects (a
+  is revealed by the sim), **with no exception** (every shot, tracer or projectile, whoever fires it and at whatever, a
+  revealed attacker's at the player's own objects too; the design replaced rules that drew those whole, from the
+  attacker to the target); a
+  tracer's look is its weapon's (`ShotStyle::of` on the form that fired, its kind's `ClientKind::shot`: the Syndicate's
+  lasers, the Guard's and the Laser Turret's, red), HP bars over damaged and selected objects (a
   unit's clear of its silhouette's corners, a structure's along the top edge of its footprint and as wide as it), with a
   shield bar right above for an object that has Shields (`systems/combat.md > Shields > Display`; `SHIELD_FILL`; a placeholder colour), shown too while only its Shields are down, and an energy bar
   right under it for an object that has an energy pool (`HpBar::energy`, from `sc_sim::energy::of`; `ENERGY_FILL`, a
@@ -194,7 +196,7 @@ these.
   Placeholder (not in the design: no look of its own)), never for an object that was hidden from the local player
   (`shows_death`, the `Hiding` its death carries: `"nothing is drawn for a hidden victim"`, as a
   Hideout under a blast; no hit is drawn for any victim). Each effect keeps its event's `Sighting` (*Viewer events*):
-  the drawing code only cuts a path to the Visible tiles. adds the projectiles in flight
+  the drawing code only cuts a path to the Visible tiles. It also draws the projectiles in flight
   (`combat_effects/projectiles.rs`, `Flight`, from `SimEvent::ProjectileLaunched`): each along the straight path to
   its locked point at the pace of the ticks, lifted by a cosmetic arc (`ARC`) over its shadow, shown while its point
   on the ground is over a Visible tile (`shows_flight`; `core/vision.md > Attacks from outside vision`), whoever
@@ -225,8 +227,8 @@ these.
   cloud or flash shows. A lingering circle is drawn as any, and **the channelling stance**
   (`shroud_view/stance.rs`) marks each unit that stands channelling (`sc_sim::shroud::stands_channelling`: a Disciple
   channelling, and its illusions mirroring it, which have no cloud) with a ring of its own at its feet, to every
-  player who sees the unit, the two alike, so that only the cloud tells them apart ("so a watching enemy can
-  tell which one is real while it channels"; a placeholder for the animation). Colours
+  player who sees the unit, the two alike, so that only the cloud tells them apart (the design lets a watching enemy see
+  which one is real while it channels; a placeholder for the animation). Colours
   and lengths are placeholders. Tests: `shroud_view/tests.rs` (the texels, the stance's rings),
   `tests/combat/shroud.rs` (each player's Visible tiles, the release's flash, the circle lingering where it
   was after a Stop).

@@ -19,9 +19,9 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   form's weapon until its conversion ends; a shot or a reload goes on). Paid state the new kind has no place for (a production
   queue, a construction) is refunded first, as on removal. Call it before 5b (in the commands phase, or a step
   right after 5a), or sync the grids yourself (`paths::sync`). A caller whose new kind isn't functional yet (a
-  building warping in) holds its functions back itself. Slice E's Warp In and its cancel are its first callers
-  (`sim/transform.rs`), then a toggle's press (`Sim::use_ability` in `sim/modes.rs`: slice B's Weapon Conversion and
-  Riot Shield, see *Type and form*), slice F's deployment (`sim/deploy.rs`, the step right after
+  building warping in) holds its functions back itself. The Warp In and its cancel are its first callers
+  (`sim/transform.rs`), then a toggle's press (`Sim::use_ability` in `sim/modes.rs`: Weapon Conversion and
+  Riot Shield, see *Type and form*), the deployment (`sim/deploy.rs`, the step right after
   5a) and a vehicle deploy's completion (`sim/vehicle_deploy.rs`, the step right after the Modes step, see
   *Vehicle deploy*). `sim/kinds/tests.rs` unit-tests it. The client rebuilds the visuals of
   a changed object and keeps it selected (see *Commands, events and replays > Events*).
@@ -101,7 +101,7 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   its type's frames and can't be cancelled, unlike a toggle (`"**the deploying process is what actually changes the`
   `unit**: it stays the mobile type until the process completes"`). **Data**: each type of a pair has a row,
   `UnitDef::vehicle_deploy` (`VehicleDeploy { into, frames }`), so a new pair is a def row on each type (the Artillery
-  Rig's and the Laser Battery's pairs; Transport next). **The order**, `OrderKind::VehicleDeploy {
+  Rig's and the Laser Battery's pairs; the Transport's next). **The order**, `OrderKind::VehicleDeploy {
   into }` (the panel's R, `PanelCommand::VehicleDeploy`), names the type the unit becomes, so a Deploy pressed twice is
   no Undeploy; it starts in 5a (`Behaviour::VehicleDeploy`, a `Progress`), stops the unit where it is and keeps it
   from attacking (`Unit::may_attack`), and the step after the Modes step counts its frames and completes it (*Tick

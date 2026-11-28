@@ -97,9 +97,9 @@ fn the_line_upgrades_its_starting_tunnel_with_the_supplies_its_agent_gathers() {
 
 /// `Syndicate::eject_builders`: an Agent that finishes a Tunnel goes into the network, and the line ejects it by that
 /// Tunnel and gives it its job (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`; an Agent
-/// builds nothing else since design change). On a flat 40 × 20 map, player 1's Tunnel (1) on tiles (4, 8) to (7, 11),
-/// an Agent (2) south-east of it and a crystal patch (3) north of it, with the Syndicate's starting Supply: the line's
-/// Agent builds a Tunnel east of the first, for the Supply, and gathers the patch once ejected.
+/// builds nothing else). On a flat 40 × 20 map, player 1's Tunnel (1) on tiles (4, 8) to (7, 11), an Agent (2)
+/// south-east of it and a crystal patch (3) north of it, with the Syndicate's starting Supply: the line's Agent builds
+/// a Tunnel east of the first, for the Supply, and gathers the patch once ejected.
 #[test]
 fn the_line_ejects_a_tunnels_builder() {
     const P1: PlayerId = PlayerId(1);

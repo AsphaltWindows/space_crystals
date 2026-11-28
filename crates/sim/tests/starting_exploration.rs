@@ -1,4 +1,4 @@
-//! (`core/vision.md > Starting exploration`): with the game option `SimConfig::start_explored` on, the map starts
+//! The game option `SimConfig::start_explored` (`core/vision.md > Starting exploration`), when on, starts the map
 //! explored, the fog of war still on. Every tile starts Explored for every player, and each remembers the terrain and
 //! the neutral objects as they are at the start (the patches with their starting amounts, the Supply Delivery Stations:
 //! their records), never a player's objects, so bases still have to be scouted; from there memory works as ever. With
@@ -100,7 +100,7 @@ fn remaining(sim: &Sim, id: u32) -> u32 {
     }
 }
 
-/// first Verification, the sim's half: Start a game with no flag: the whole map shows terrain and crystal patches,
+/// The sim's half of the first check, a game started with no flag: the whole map shows terrain and crystal patches,
 /// dimmed; enemy bases are not shown until scouted; units only where you see. At 0:00 every tile is Explored or, around
 /// each player's own objects, Visible, for both players; each remembers every neutral object as it stands at the start
 /// (the patches at 1500, the station empty) and none of a player's: player 1 remembers patches 1 and 2, though its
@@ -156,9 +156,9 @@ fn at_the_start_every_tile_is_explored_and_only_the_neutral_objects_are_remember
     ));
 }
 
-/// second Verification, the sim's half: Start with the flag set to unexplored: the map is black outside your sight.
-/// With the option off the map starts Unexplored but where each player sees, with the same records of the neutral
-/// objects. The option is off by default, left out of files and of the hash while off, and hashed while on.
+/// The sim's half of the second check, the flag set to unexplored: the map is black outside your sight. With the option
+/// off the map starts Unexplored but where each player sees, with the same records of the neutral objects. The option
+/// is off by default, left out of files and of the hash while off, and hashed while on.
 #[test]
 fn with_the_option_off_the_map_starts_unexplored_as_before() {
     let t = game(false);
@@ -184,9 +184,9 @@ fn with_the_option_off_the_map_starts_unexplored_as_before() {
     assert_ne!(sim.state_hash(), game(true).sim().state_hash(), "hashed while on");
 }
 
-/// third Verification: Mine a remote patch an enemy can't see: the enemy still remembers its starting amount until it
-/// looks again. Player 1's plates mine patch 1 out of player 2's sight; player 2's record keeps 1500, as of tick 0,
-/// until their Peacekeeper comes to look (moved by a debug command), when it takes what is left.
+/// A remote patch an enemy can't see, mined: the enemy still remembers its starting amount until it looks again. Player
+/// 1's plates mine patch 1 out of player 2's sight; player 2's record keeps 1500, as of tick 0, until their Peacekeeper
+/// comes to look (moved by a debug command), when it takes what is left.
 #[test]
 fn a_patch_mined_out_of_an_enemy_s_sight_keeps_its_starting_amount_in_their_memory() {
     let mut t = game(true);

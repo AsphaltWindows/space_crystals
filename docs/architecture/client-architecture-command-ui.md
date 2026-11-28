@@ -14,10 +14,10 @@ Drones, through one command flow.
   every producer's Production grid, built from its `ProductionDef`: its units' Train from Q on,
   Cancel Production in X, Set Rally Point in C, so the Barracks trains the Peacekeeper in Q, the Robo Portal the
   Drone and the Bio Portal the Sabre Legionnaire; a unit its design gives a slot of its own
-  takes it (`PanelTemplate::trains`; placed before the others fill Q; W and on: the Barracks' Field Engineer in E; greyed `"Requires a Career Campus" until one stands; the Rocketman in W; greyed "`Requires an Arsenal`"`
-  `until one stands), while the portals' units not in the game yet hold their slots unavailable, the design's`
-  `"W Scout"`
-  and `"W Lancer, E psionic unit"`, as `PanelCommand::Planned`),
+  takes it (`PanelTemplate::trains`, placed before the others fill Q, W and on: the Barracks' Field Engineer in E,
+  greyed `Requires a Career Campus` until one stands; the Rocketman in W, greyed `Requires an Arsenal` until one
+  stands), while the portals' units not in the game yet hold their slots unavailable, the design's `W Scout` and `W
+  Lancer, E psionic unit`, as `PanelCommand::Planned`),
   the `Panel` a selection gets (common, group, pending, disabled and unavailable buttons; Back in Z while a target is
   awaited) and who receives a command (`recipients`: a common one the whole selection; a group one the whole
   ActiveGroup; by hotkey or button; never some of them; no smart-casting; apart from the units that can't carry
@@ -25,12 +25,12 @@ Drones, through one command flow.
   commands (`grid`: in R,
   Raise Shield for the Peacekeeper and Lower Shield for the Peacekeeper (Shielded);
   Convert to Rifle Legionnaire for the Sabre and Convert to Sabre Legionnaire for the Rifle, `PanelCommand::Convert`
-  of the target form: `"It goes only to the ActiveGroup"`; each its type's own, so in a selection
+  of the target form: it goes only to the ActiveGroup; each its type's own, so in a selection
   of both it goes to the ActiveGroup). **A is the selection's** (`attack_slot`, in `state_grid` and on a site's or
-  a transforming object's panel: `"A: Attack, on every unit", "A is shown whenever at`
-  `least one selected group can attack"`): Attack while one of the selected units can attack (`Conditions::attacks`),
-  whichever group is in focus, and empty while none can, so that the Peacekeeper (Shielded)'s panel ("no
-  Attack"), the Disciple's and the unarmed workers' show none on their own. A building's own A stays (a pool
+  a transforming object's panel: A is Attack on every unit, shown whenever at least one selected group can attack):
+  Attack while one of the selected units can attack (`Conditions::attacks`),
+  whichever group is in focus, and empty while none can, so that the Peacekeeper (Shielded)'s panel (no
+  Attack), the Disciple's and the unarmed workers' show none on their own. A building's own A stays (a pool
   building's Eject All), and a building's empty A shows the selection's Attack (a reading: the design names units).
   An Attack on an object sends the units that can't attack to it, a Move on it (where the design left the
   shielded units out), and those whose weapon can't hit it, and an AttackMove takes them along.
@@ -41,7 +41,7 @@ Drones, through one command flow.
   shield is down), and the selected units whose type takes none at all (`Modes::held`,
   `combat::takes_attack_orders`: without a weapon, the Disciple, or Shielded), so that an explicit Attack sends them
   to its target instead (`unit_target_order`) and A shows while one selected unit takes one (were it pressed with
-  none, it would say `"Lower the Riot Shield first" while a recipient is shielded, else "`Not available for this unit",
+  none, it would say `Lower the Riot Shield first` while a recipient is shielded, else `Not available for this unit`,
   `WhyUnavailable::NotForThisType`); and the selected aircraft's bases and those out of ammo
   (`Modes::aircraft`, `Modes::empty`), which count as held for A and are refused an Attack and an Attack Ground
   (`"Out of ammo"`). An Attack sent in the frame of a Lower Shield, before the sim's tick, goes too:
@@ -115,9 +115,9 @@ Drones, through one command flow.
 - **Construction** (`factions/gdo/structures/deployment_center.md >
   ObjectInterfaceState[DeploymentCenter]`; `factions/gdo/economy.md > ExtractionFacility >
   ObjectInterfaceState[ExtractionFacility]`): the constructors' commands are `PanelCommand`s too: `BuildMenu(menu)` (the
-  Deployment Center's Q Basic and W Advanced every building of its Constructs holds its slot, those
-  it doesn't construct yet as `PanelCommand::Planned`, greyed `"Not available yet"`, `deployment_center::menu`),
-  `Construct(kind)`, `CancelConstruction` and `CancelReady` (X), and `PlaceReady(kind)`, `"Select completed building"`,
+  Deployment Center's Q Basic and W Advanced; every building of its Constructs holds its slot, those
+  it doesn't construct yet as `PanelCommand::Planned`, greyed `Not available yet`, `deployment_center::menu`),
+  `Construct(kind)`, `CancelConstruction` and `CancelReady` (X), and `PlaceReady(kind)`, `Select completed building`,
   which takes its building's slot once it is ready. `InterfaceState` adds `BuildMenu(menu)` and
   `AwaitingPlacement(Placing { builder, kind, orientation, shortcut })`, the builder a constructor's
   `Builder::Constructor(id)`. A constructor's panel follows its state (`state_grid`, from `Conditions::constructor`, the
@@ -168,7 +168,7 @@ Drones, through one command flow.
   (`ConstructionCommand::CancelTransform`, to the ActiveGroup), as `offers` and `commands` of an unfinished
   `GroupType` give the Cancel and nothing else, so the finished group's commands never go to it and `still_valid`
   ends a transforming Beacon's menu or placement; `Modes::transforming` gives the object no template in the
-  resolution (no right-click). a portal warping in adds C Set Rally Point, as every unfinished
+  resolution (no right-click). A portal warping in adds C Set Rally Point, as every unfinished
   building of a type with a rally point does (`unfinished_grid`, below). A Drone that deploys stays selected as its Beacon in a group of its
   own (`ControlState::set_type`), and a Drones' placement ends once the ActiveGroup is no longer Drones. A greyed-out button keeps its reason (`PanelSlot::why`, a
   `WhyUnavailable`: the gate's `Reject`, the shields, a command awaiting its target, the type, not in the game
@@ -193,8 +193,8 @@ Drones, through one command flow.
   ObjectInterfaceState[Hideout]`): `command_ui/interface/templates/syndicate/` has
   `tunnel.rs` (`InterfaceTemplate::Tunnel`, no right-click: W `PanelCommand::ExpandMenu`, E `PanelCommand::EjectMenu`, X
   `PanelCommand::CancelOperation`; Q `PanelCommand::UpgradeTunnel`: greyed by `Sim::can_upgrade` with the
-  gate's reason, `"Something blocks the upgrade" never saying what, its price in the hint, "`Q: Upgrade Tunnel (2
-  Supplies)", `Conditions::price`), `hideout.rs` (the Production grid: W
+  gate's reason, `Something blocks the upgrade`, never saying what, its price in the hint, `Q: Upgrade Tunnel (2
+  Supplies)`, `Conditions::price`), `hideout.rs` (the Production grid: W
   trains the Guard; greyed `"Requires an Optics Lab"` by the gate until the player owns one; E the
   Grenadier; greyed `"Requires a Chemical Plant"` alike), `eject_menu.rs` and `expand_menu.rs`. **A
   placeholder entry** (`templates/planned.rs`, `Planned`) holds its slot greyed with its reason
@@ -218,31 +218,34 @@ Drones, through one command flow.
 - **The ExpandMenu and an expansion's placement**: W enters
   `InterfaceState::ExpandMenu` (`SlotPress::OpenExpandMenu`), whose grid is `sc_sim::defs::EXPAND_MENU` in the
   EjectMenu's tile slots (`expand_menu::grid`): a `PanelCommand::Expand(kind)` per type in the game, greyed by
-  `Sim::can_expand` (`Conditions::of`, its reasons `"This Tunnel is busy", "This Tunnel's tier is too low"`, `"Requires`
-  `a...", "Not enough Space Crystals"`), and a `Planned` placeholder per entry not in the game yet, found by name
+  `Sim::can_expand` (`Conditions::of`, its reasons `This Tunnel is busy`, `This Tunnel's tier is too low`, `Requires a
+  ...`,
+  `Not enough Space Crystals`), and a `Planned` placeholder per entry not in the game yet, found by name
   (`Planned::expansion`), so a slice that brings an expansion changes the sim's list only: the Laser Turret's C is its
   `Expand`, greyed by the same gate (`"Requires an Optics Lab"`, the operation slot), and the one place
   a turret is ordered from (`tests/commands/agent_ui.rs`). An entry enters `AwaitingPlacement`
   with **`Builder::Tunnel`** for the Tunnel Tabbed to (`SlotPress::AwaitExpansion`); Z goes back to the menu, where the
   panel stays meanwhile (`state_grid`). **The ghost is held within the Tunnel's area** (`Placing::origin`,
-  `placing::within`: the cursor outside leaves it at the nearest spot inside; a reading of `"follows the cursor within`
-  `the Tunnel Area"`), and judged by `Sim::expansion_check`, what the owner knows, in `ghost::check_now` with every
-  builder's; the Tunnel's area shows meanwhile, the Tunnel being selected (`TunnelAreaOverlay`: "as
-  built"). A click on a green ghost sends `TunnelCommand::Expand` through `OrderOutbox::try_tunnel` and ends placement,
+  `placing::within`: the cursor outside leaves it at the nearest spot inside; a reading of the ghost following the
+  cursor within the Tunnel Area), and judged by `Sim::expansion_check`, what the owner knows, in `ghost::check_now` with
+  every
+  builder's; the Tunnel's area shows meanwhile, the Tunnel being selected (`TunnelAreaOverlay`, drawn as
+  built). A click on a green ghost sends `TunnelCommand::Expand` through `OrderOutbox::try_tunnel` and ends placement,
   Shift or not (one operation, no queue); the gate's refusal sends `CommandRefused` (the bank) or `InvalidPlacement`
   (the truth) and placement goes on. X is `CancelOperation` (`TunnelCommand::Cancel`), greyed while there is none
-  (`Reject::NoOperation`, `"Nothing to cancel"`). The expansion's site is any site: `SITE_GRID`, and the look and progress
-  bar of `object_render/site.rs`. The Tunnel's InfoPanel shows its operation, `"Building Hideout: 25%" or "Upgrading to`
-  `Tier 2: 25%"` (placeholder wording; `activity::operation`), which its X cancels either way.
-- **The Agent's panel** (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`): `templates/syndicate/agent.rs` (`InterfaceTemplate::Agent`) is Q Move, W
+  (`Reject::NoOperation`, `Nothing to cancel`). The expansion's site is any site: `SITE_GRID`, and the look and progress
+  bar of `object_render/site.rs`. The Tunnel's InfoPanel shows its operation, `Building Hideout: 25%` or `Upgrading to
+  Tier 2: 25%` (placeholder wording; `activity::operation`), which its X cancels either way.
+- **The Agent's panel** (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`):
+  `templates/syndicate/agent.rs` (`InterfaceTemplate::Agent`) is Q Move, W
   `PanelCommand::Build(Tunnel)`, A Attack, S `PanelCommand::DropOff`, D `PanelCommand::Repair` (as the
   Recruit's D) and X Stop, with no Build of a Laser Turret (D, which the design took away: a turret is
   the ExpandMenu's alone); its right-click is the sim's one rule (*Gathering* above). **W Build** is an instance command
   (`SlotPress::AwaitBuild`): `AwaitingPlacement` with `Builder::Agent` for the ActiveGroup's one Agent (Agents are
   Ungroupable: Tab picks the next one). It is greyed exactly when the gate refuses an unqueued Build of that Agent's
   (`conditions::build_probe`), the placement's own refusal left out; its price (`Sim::build_price`, a `BuildPrice` in
-  its resource) is `PanelSlot::price`, which the hint names (`"W: Build Tunnel (2 Supplies)"; a Recruit's "`W: Build
-  Storage (100 Space Crystals)"). A click checks the ghost (`Sim::build_check`; a red one sends `InvalidPlacement`),
+  its resource) is `PanelSlot::price`, which the hint names (`W: Build Tunnel (2 Supplies)`; a Recruit's `W: Build
+  Storage (100 Space Crystals)`). A click checks the ghost (`Sim::build_check`; a red one sends `InvalidPlacement`),
   then gives the order through `OrderOutbox::try_give`, which returns the gate's `Reject`: a refused one (the bank,
   "Already building" for a second Build queued to an Agent) sends `CommandRefused` and placement goes on; a sent one,
   queued with Shift, ends it (`"each Agent takes exactly one placement"`). The client counts no Build still in
@@ -269,8 +272,8 @@ Drones, through one command flow.
   `Reject::NoRecruit`, `"No free unit of that kind"`, the Altar's units being of four types); it enters
   `InterfaceState::KindMenu(kind)` (`SlotPress::OpenKindMenu`), whose grid (`armory::kind_menu`) is a
   `PanelCommand::TrainFrom(unit, kind)` per recipe
-  from Q (`ProductionCommand::TrainFrom`: the Armory's Q Militant and W Gunner, the Gunner greyed `"Requires a`
-  `Gunworks"` by the gate's `Reject::Requires` while its player owns none), a unit not in the game yet in
+  from Q (`ProductionCommand::TrainFrom`: the Armory's Q Militant and W Gunner, the Gunner greyed `Requires a Gunworks`
+  by the gate's `Reject::Requires` while its player owns none), a unit not in the game yet in
   its slot (`PanelTemplate::planned`, none today), A `PanelCommand::Release(kind)` and Z Back; the menu stays open while
   its entries are used (`still_valid`), greyed by the gate. Eject All is a
   `Command::Holding` (`SlotPress::Hold`, `OrderOutbox::hold`), greyed by the gate (`"No free unit inside"`). The
@@ -306,7 +309,7 @@ Drones, through one command flow.
   Groupable and trains nothing, so Eject All is a common command, to every selected Garrison (`is_common`). It
   resolves no right-click (`object_right_click`: `None`, with the Beacon's and the Tunnel's); the right-click of the
   four kinds it takes in on it is the sim's Enter, under `PointerDisplay::Enter` (the Recruit's template, and the
-  BasicCombatUnit one of the Militant, the Gunner and, the Disciple, all resolve by the sim's one
+  BasicCombatUnit one of the Militant, the Gunner and the Disciple, all resolve by the sim's one
   rule). Its occupants'
   shots are drawn from where the sim says they leave, the footprint's edge (`SimEvent::Attacked::from`), in the
   style of the weapon they fire there and their owner's colour (`combat_effects::occupant_form`, from
@@ -319,14 +322,14 @@ Drones, through one command flow.
   `CancelProduction` and V `EjectAll`. **A key shows its line's next level** as the gate answers
   (`Conditions::key`, a substitution from `Sim::validate` alone has every button; the other is
   a toggle's off form, *The Shadebringer's panel*):
-  the first level the gate doesn't refuse as `Researched`; `PanelCommand::Researching(tech)`, labelled `"InProg",`
-  `greyed and saying "`In progress", while it refuses it as `ResearchUnderWay` (`"its key shows "In progress"`
-  meanwhile`"); Level 2 greyed "Requires a Cathedral"` while the gate wants one; nothing once the line is completed
+  the first level the gate doesn't refuse as `Researched`; `PanelCommand::Researching(tech)`, labelled `InProg`,
+  greyed and saying `In progress`, while it refuses it as `ResearchUnderWay` (its key shows `In progress`
+  meanwhile); Level 2 greyed `Requires a Cathedral` while the gate wants one; nothing once the line is completed
   (`core/tech_and_research.md > Research > Shared Rules` 4). So `Conditions::of` validates every level of both lines
-  (`templates::offers` offers them all at a Temple). Q's hint prices it, `"Q: Research Enhanced Constitution Level 1`
-  `(100 Space Crystals)"`. A, S, D and F count the staff of their kind (`Conditions::pool_count`, `Sim::pool_counts`
-  summed over the Temples selected: **Placeholder**), greyed by the gate at none (`Reject::NoRecruit`, `"No free unit`
-  `of that kind"`), each press a `HoldCommand::ReleaseOne`. It is Groupable: every command goes to all the Temples
+  (`templates::offers` offers them all at a Temple). Q's hint prices it, `Q: Research Enhanced Constitution Level 1 (100
+  Space Crystals)`. A, S, D and F count the staff of their kind (`Conditions::pool_count`, `Sim::pool_counts`
+  summed over the Temples selected: **Placeholder**), greyed by the gate at none (`Reject::NoRecruit`, `No free unit of
+  that kind`), each press a `HoldCommand::ReleaseOne`. It is Groupable: every command goes to all the Temples
   selected (`is_common`), a Research taken by the one the sim picks. It has no rally point (no C) and resolves no
   right-click
   (`object_right_click`: `None`); a Recruit's right-click on it is the sim's Enter, under `PointerDisplay::Enter`.
@@ -353,8 +356,8 @@ Drones, through one command flow.
   the map (`MapTarget::on_map`; `indicators/cast.rs::takes_point` colours the cursor's 6-grid-unit circle by it),
   greyed while the station cools down (`Sim::can_cast`: `Reject::CoolingDown`, "Cooling down"). Ungroupable: each press goes to the one station Tabbed to. `templates/gdo/defense_system.rs`
   (`InterfaceTemplate::DefenseSystem`) is the Extraction Facility's flow for the Missile Turret: Q Build Missile
-  Turret, then Q Place, greyed with its progress bar while constructed, X Cancel Construction or `"Cancel Ready`
-  `Turret"`. It is Groupable: a group's Build and Cancels go to every one of its Defense Systems, its panel follows the
+  Turret, then Q Place, greyed with its progress bar while constructed, X Cancel Construction or `Cancel Ready Turret`.
+  It is Groupable: a group's Build and Cancels go to every one of its Defense Systems, its panel follows the
   first one's construction, and its Place places the first one's turret (`systems/panel.rs`, a Placeholder). The
   Deployment Center's A and F construct them. The Missile Turret has the turret look (`Look::Turret`) and draws its
   missiles as the Rocketman's (`ShotStyle::Missile`).
@@ -362,14 +365,16 @@ Drones, through one command flow.
   Raptor in Q and the Twister in W (greyed while the bank holds no Supply: `"Not enough Supplies"`), its Prospector and
   Artillery Rig held in E and R (`Planned::Prospector`, `Planned::ArtilleryRig`: `"Not available yet"`), X and C. The
   Deployment Center's Advanced menu constructs the Factory (Q), Advanced Mechanics (W) and the Industrial Powerplant
-  (A), each greyed "Requires a..." without the one before it. A Twister's A-click on a ground unit is an invalid
-  target, as the gate refuses it (`Reject::CannotHit`), but beside a unit that can hit it a Move on it, and its R and F hold its mines' commands, Lay Mine (`"Lay") and Buy Mine ("`Buy`"), greyed "Not available yet"` (`Planned::LayMine`, `Planned::BuyMine`, in the BasicCombatUnit grid by its template's `planned`).
+  (A), each greyed `Requires a ...` without the one before it. A Twister's A-click on a ground unit is an invalid
+  target, as the gate refuses it (`Reject::CannotHit`), but beside a unit that can hit it a Move on it, and its R and F
+  hold its mines' commands, Lay Mine (`Lay`) and Buy Mine (`Buy`), greyed `Not available yet` (`Planned::LayMine`,
+  `Planned::BuyMine`, in the BasicCombatUnit grid by its template's `planned`).
   Tests: `crates/game/tests/commands/factory.rs`.
 - **The Airfield's and the Hornet's panels**: `templates/gdo/airfield.rs`, the Production template of
-  its recipes, the Hornet in Q (`"HT", greyed "Not enough Supplies"` with under 2 and "Airfield full" at its limit,
-  `Refusal::AirfieldFull`), its Dragonfly held in W (`Planned::Dragonfly`, `"DY": "Not available yet"`), X and C;
-  the Deployment Center's Advanced menu constructs it in E (`"AD"), greyed "Requires an Advanced`
-  `Mechanics"` without one. An aircraft's grid
+  its recipes, the Hornet in Q (`HT`, greyed `Not enough Supplies` with under 2 and `Airfield full` at its limit,
+  `Refusal::AirfieldFull`), its Dragonfly held in W (`Planned::Dragonfly`, `DY`: `Not available yet`), X and C;
+  the Deployment Center's Advanced menu constructs it in E (`AD`), greyed `Requires an Advanced Mechanics` without one.
+  An aircraft's grid
   (`templates::grid`, a kind with ammo) adds **F Return to Base** (`PanelCommand::ReturnToBase`, "Base",
   `OrderKind::ReturnToBase` at once; Shift queues it), greyed `"No Airfield assigned"` without a base
   (`Reject::NoBase`). With none of the selection able to attack, an aircraft out of ammo shows no A, and its D is
@@ -388,8 +393,8 @@ Drones, through one command flow.
   station and a line to it (`indicators/schedule.rs`). The Deployment Center's Basic menu constructs the Tower in R
   ("SPT"; its `Planned` entry gone), greyed `"Requires a Radar Station"` without one. `templates/gdo/supply_chopper.rs`
   (`InterfaceTemplate::SupplyChopper`; placeholder letters, from `systems/controls/interface.md > CommandPanel >
-  Standard Slot Assignments`) is Q Move, E Hold Position, R Pick Up Supplies (`"PickUp"), S Drop Off Supplies ("`Drop`"),`
-  `D Attach to Tower ("Attach"`) and X Stop, F left free for Unload All. R, S and D await their targets
+  Standard Slot Assignments`) is Q Move, E Hold Position, R Pick Up Supplies (`PickUp`), S Drop Off Supplies (`Drop`),
+  D Attach to Tower (`Attach`) and X Stop, F left free for Unload All. R, S and D await their targets
   (`resolution::station_target`, `tower_target`) and give `OrderKind::PickUpSupplies`, `DropOffSupplies` and
   `AttachToTower`, which Shift queues; S is greyed `"Not carrying resources"` while no chopper of the ActiveGroup carries
   Supplies (`Modes::chopper`, `Reject::NothingToDeliver`). A click on a Tower another chopper is attached to is an
@@ -398,8 +403,8 @@ Drones, through one command flow.
   on a station a Pick Up, on an own Tower that is free (or its own) a Drop Off while it carries Supplies and else an
   Attach, on a taken one a Move; their pointers GatherResources, ReturnResources and Enter (placeholders,
   `PointerDisplay::of_order`), their markers the Gather marker, the Return Resources marker and the Move marker. Its
-  carried Supplies show as pips under its HP bar (*Combat effects*). The Barracks' E, the Field Engineer, is greyed `"Not`
-  `enough Supplies"` too without its Supply. Tests: `command_ui/interface/tests/supply_tower.rs`,
+  carried Supplies show as pips under its HP bar (*Combat effects*). The Barracks' E, the Field Engineer, is greyed `Not
+  enough Supplies` too without its Supply. Tests: `command_ui/interface/tests/supply_tower.rs`,
   `command_ui/resolution/tests/supply_run.rs`, `crates/game/tests/commands/construction.rs`.
 - **The Prayer-mobile's panel** (`factions/cults/units/prayer_mobile.md > Placeholder stats`:
   `"ObjectInterfaceState: BasicCombatUnitInterfaceState without attack commands; plus **R: Inspire** and **F:`
@@ -408,10 +413,10 @@ Drones, through one command flow.
   `cast_slot`), labelled `"Insp." and "Suppr."`. A cast round its caster or ahead of it needs no target
   (`PanelCommand::needs_target` is the ability's `AbilityArea::AtPoint` alone): its press is `SlotPress::Cast`, sent
   at once as one `Command::Cast` from the one Prayer-mobile Tabbed to (Ungroupable, an instance command), its point
-  the vehicle's position; greyed by `Sim::can_cast` (`"Not enough energy"`). The Chop Shop's KindMenus put its training
-  in E (`PanelTemplate::trains`, which `cults::armory::kind_menu` honours as `production_grid` does), greyed `"Requires`
-  `a Temple"`; a pool building's training names its recipe's price in its hint (`Conditions::price`, `"E: Build`
-  `Prayer-mobile (125 Space Crystals)"`). Its look is `UnitShape::Megaphone` (`object_render/units.rs`: the turned
+  the vehicle's position; greyed by `Sim::can_cast` (`Not enough energy`). The Chop Shop's KindMenus put its training
+  in E (`PanelTemplate::trains`, which `cults::armory::kind_menu` honours as `production_grid` does), greyed `Requires a
+  Temple`; a pool building's training names its recipe's price in its hint (`Conditions::price`, `E: Build Prayer-mobile
+  (125 Space Crystals)`). Its look is `UnitShape::Megaphone` (`object_render/units.rs`: the turned
   Silhouette on four wheels, a megaphone over its front; a placeholder).
 - **The Recruit's panel** (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`): `templates/cults/recruit.rs` (`InterfaceTemplate::Recruit`) is Q Move, W and E
   `PanelCommand::BuildMenu` (named `"Basic Construct" and "Advanced Construct"`, `PanelTemplate::names`), A Attack, S
@@ -419,10 +424,12 @@ Drones, through one command flow.
   command goes to all the selected Recruits, the one ActiveGroup (Tab stops on them once). **The Construct menus**
   (`templates/cults/construct_menu.rs`) are the sim's `defs::CONSTRUCT_MENU`, the one table of their fixed slots: a
   type in the game is its `PanelCommand::Build(kind)`, greyed by the gate (its TechPrerequisite, the bank); one not
-  yet built by the Recruits (`ConstructEntry::Planned`) held its slot as a `Planned` entry, found by name, made the last of them, the Chop Shop, live (greyed `"Requires an Armory"`), and the client has no placeholder
-  for one now (`construct_menu::command`: `None`, the sim's tests ruling one out) (made the Gunworks, the
+  yet built by the Recruits (`ConstructEntry::Planned`) held its slot as a `Planned` entry, found by name, until the
+  last of them, the Chop Shop, went live (greyed `Requires an Armory`), and the client has no placeholder
+  for one now (`construct_menu::command`: `None`, the sim's tests ruling one out) (the Gunworks, the
   Machine Shop and the Scrap Hangar
-  `Build`s, greyed `"Requires an Armory", "Requires a Chop Shop"` and `"Requires an Airstrip"` until those stand the Garrison's D, greyed `"Requires an Armory"`); Z is Back. A Build enters `AwaitingPlacement` with
+  `Build`s, greyed `Requires an Armory`, `Requires a Chop Shop` and `Requires an Airstrip` until those stand, and the
+  Garrison's D, greyed `Requires an Armory`); Z is Back. A Build enters `AwaitingPlacement` with
   **`Builder::Recruits { queued }`** (`Placing::recruits`): one ghost for the group, judged by
   `ghost::recruits_check` (`Sim::group_build_check`, the gate's own check as far as the player knows, the group left
   out of the occupants, a Recruit of the order on the footprint makes the site wait, so no
@@ -445,15 +452,15 @@ Drones, through one command flow.
   Drone's (`"Carrying 2 Space Crystals"`, `info_panel::worker_lines`).
 - **The Field Engineer's panel** (`factions/gdo/units/field_engineer.md`): `templates/gdo/field_engineer.rs` (`InterfaceTemplate::FieldEngineer`) is Q Move, W Construct, D Repair and X
   Stop, its A empty, unarmed (the selection's Attack when an armed unit is selected with it). W
-  is `PanelCommand::BuildMenu(BuildMenu::Construct)`, a build menu of its own that no other type has, labelled `"Constr"`
-  `(six letters, the most a label keeps its size with) and named "`Construct" in its hint; the Recruit's and the
+  is `PanelCommand::BuildMenu(BuildMenu::Construct)`, a build menu of its own that no other type has, labelled `Constr`
+  (six letters, the most a label keeps its size with) and named `Construct` in its hint; the Recruit's and the
   Deployment Center's stay Basic and Advanced. Its menu (`field_engineer::menu`, by `menu_grid`) is Q Bunker and W First
-  Aid Tent, both `Planned` makes them built (their kinds are registered), and Z
+  Aid Tent, both `Planned` until they are built (their kinds are registered), and Z
   Back. D is the Recruit's Repair, and the right-click the sim's one rule
   (`object_right_click`, as the BasicCombatUnit's): Repair on a damaged own building or vehicle, under
   `PointerDisplay::Repair`. The Barracks' panel is the Production template with the Field Engineer in E
-  (`templates/gdo/barracks.rs`). The Career Campus, the Deployment Center's BuildMenu[Basic] D (greyed `"Requires a`
-  `Barracks"` until one stands), has no panel yet (`PanelTemplate::NONE`).
+  (`templates/gdo/barracks.rs`). The Career Campus, the Deployment Center's BuildMenu[Basic] D (greyed `Requires a
+  Barracks` until one stands), has no panel yet (`PanelTemplate::NONE`).
 - **The Rocketman's panel** (`factions/gdo/units/rocketman.md`): the BasicCombatUnit's
   grid with **R Target Lock** (`PanelCommand::TargetLock`, labelled "Lock"), which `templates::grid` puts in R for a
   kind with a Target Lock (`UnitDef::target_lock`). It awaits its target, a group command (the Rocketman is
@@ -466,9 +473,9 @@ Drones, through one command flow.
   Drone** (`PanelCommand::Launch`, "Launch", `OrderKind::Launch` at once; Shift queues it) and **F Build Drone**
   (`PanelCommand::Buy(item)`, "DRN" by the item's tag, `Ability::Buy`, with its price in the hint), which
   `templates::grid` puts in R and F for a kind whose stock holds a tethered item. F's button shows the purchase's
-  progress bar (`Conditions::purchase`); the gate's answer greys R and F (`"The drone is out", "No drone to launch"`,
-  `"Already carries a drone", "Already building a drone"`). While every recipient's drone is out
-  (`Modes::tethered`), Move, Reverse, Patrol and Attack Ground are greyed `"The drone is out"`, and a right-click that
+  progress bar (`Conditions::purchase`); the gate's answer greys R and F (`The drone is out`, `No drone to launch`,
+  `Already carries a drone`, `Already building a drone`). While every recipient's drone is out
+  (`Modes::tethered`), Move, Reverse, Patrol and Attack Ground are greyed `The drone is out`, and a right-click that
   would move it gives no order and says so (`Reject::DroneOut` through `CommandRefused`); with other units selected
   they take the command. The drone's grid (`templates/gdo/operator_drone.rs`, `InterfaceTemplate::OperatorDrone`) is
   Q Move, A Attack and X Stop, and the right-click the BasicCombatUnit's. **The leash ring** (`indicators/leash.rs`,
@@ -476,26 +483,26 @@ Drones, through one command flow.
   line on the terrain round the operator where the drone's Silhouette meets the leash edge to edge, the operator's
   and the drone's square half extents rounded by the leash (`leash::ring`), each operator's once. The drone's
   explosion is drawn as a blast's ring on the ground (`combat_effects/blasts.rs`). The Barracks trains it in R,
-  greyed `"Requires a Career Campus" until one stands and "`Not enough Supplies" while its owner has no Supply
+  greyed `Requires a Career Campus` until one stands and `Not enough Supplies` while its owner has no Supply
   (`Refusal::Supplies`; the GDO starts with 1, and its Supply Tower brings more).
-- **The Shadebringer's panel** (`factions/syndicate/units/shadebringer.md > ObjectInterfaceState`: `"the two`
-  `toggles"`, and its `Placeholder stats`: `"Hotkeys: **R** Sludge; **F** Cover"`): `templates/syndicate/shadebringer.rs` is
+- **The Shadebringer's panel** (`factions/syndicate/units/shadebringer.md > ObjectInterfaceState`, and its `Placeholder
+  stats`): `templates/syndicate/shadebringer.rs` is
   the BasicCombatUnit's grid without attack commands, its W Reverse, and `templates::grid` puts a `PanelCommand::Toggle
   { lays, on: true }` in R or F for each of its type's tanks (`shadebringer::slot`), so that smoke tank
   brings F's toggle by itself (F holds `Planned::Cover`, `"Not available yet"`, until then). A press sends
   `Ability::switching(lays, on)` at once (no target, no queue: the mode-switch rule). **The key shows the way a press
-  switches** (`Conditions::key`, `Conditions::on`): on, `"Sludge" / "Sludge On"`, while one of its recipients has it off,
-  and off, `"Sl.Off" / "Sludge Off"`, once every one has it on (Placeholders); greyed "Tank empty" by the gate
-  (`Reject::TankEmpty`). The Vehicle Assembly trains it in W, greyed `"Requires a Vault"` until one stands; the Tunnel's
-  ExpandMenu builds the Vault in R, greyed `"Requires a Hideout"`; the Vault has no panel.
+  switches** (`Conditions::key`, `Conditions::on`): on, `Sludge` / `Sludge On`, while one of its recipients has it off,
+  and off, `Sl.Off` / `Sludge Off`, once every one has it on (Placeholders); greyed `Tank empty` by the gate
+  (`Reject::TankEmpty`). The Vehicle Assembly trains it in W, greyed `Requires a Vault` until one stands; the Tunnel's
+  ExpandMenu builds the Vault in R, greyed `Requires a Hideout`; the Vault has no panel.
 - **The Laser Battery's panels** (`factions/syndicate/units/laser_battery.md > Amplify (ability)` and
   `factions/gdo/units/artillery_rig.md > Placeholder stats`): both types' are the BasicCombatUnit template, as the
   Rig's, with **R Deploy / Undeploy** (the grid adds it for a type with `vehicle_deploy`) and **F Amplify**
   (`PanelCommand::Amplify`, added for a type whose attack has surges: `sc_sim::surge::of_kind`), an ability at once,
-  not queued, to every Battery of the ActiveGroup. The Vehicle Assembly trains it in E, greyed `"Requires an Optics`
-  `Lab"`. Slice SR's Relay takes a slot the grid leaves free (not R, not F).
+  not queued, to every Battery of the ActiveGroup. The Vehicle Assembly trains it in E, greyed `Requires an Optics Lab`.
+  The Relay takes a slot the grid leaves free (not R, not F).
 - **The Prism's panel** (`factions/syndicate/units/prism.md > Panel`):
-  `templates/syndicate/prism.rs` is its own grid, with no A until it is armed (slice SR). **R, Thrust**
+  `templates/syndicate/prism.rs` is its own grid, with no A until it is armed. **R, Thrust**
   (`PanelCommand::Thrust`) is targeted (a left-click on ground gives `OrderKind::Thrust(point)`,
   `resolution::target_order`) and queueable; its probe (`conditions/probes.rs`) asks the gate for a Thrust, so R is
   greyed `"Every charge is spent"` (`Reject::NoCharges`) once the charges are gone. Its right-click is the sim's one rule:

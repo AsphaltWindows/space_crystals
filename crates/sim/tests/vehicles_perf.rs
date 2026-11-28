@@ -11,8 +11,8 @@
 //! (`movement::collide::turn`, the separating-axis tests of `shape`). Auto-targeting is off. The run is 600 ticks, 37.5
 //! s; every invariant is checked after each tick, outside the timing.
 //!
-//! The Hands of Heaven drive by the tread law (SpeedTurnRadiusMovement) since. A second run adds thirty more of them,
-//! fifteen a player, crossing the same way north of the first two groups (`perf_30_vehicles_and_30_more_tracked`).
+//! The Hands of Heaven drive by the tread law (SpeedTurnRadiusMovement). A second run adds thirty more of them, fifteen
+//! a player, crossing the same way north of the first two groups (`perf_30_vehicles_and_30_more_tracked`).
 //!
 //! A third run has player 1 play the GDO, its fifteen Seekers replaced by fifteen Raptors (48 × 32 su; the same
 //! FixedTurnRadiusMovement, an 80 su turn radius, 10 su a frame), each with its 60° turret

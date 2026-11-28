@@ -20,7 +20,7 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   debug commands on (`DebugDisabled`), then the command's own rules: every id it names exists (`UnknownObject`) and, for
   a player's orders to objects, belongs to that player (`NotOwned`, through `Sim::referenced(id, Some(player))`; debug
   commands and targets may name anyone's objects), positions are finite and on the map (`OffMap`; an order's
-  finite point is clamped onto the map instead; `Map::clamp_point`; so that a click past the edge sends the units to
+  finite point is clamped onto the map instead, `Map::clamp_point`, so that a click past the edge sends the units to
   the edge), an order's target
   object is one the issuing player sees or remembers (`NotVisible`, below), spawns fit (`Spawn(SpawnProblem)`) and keep apart
   from other footprints (`Overlaps(id)`, see Object model). A rejected command changes nothing, neither the state
@@ -72,9 +72,10 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
 - **`Command::Ability { units, ability }`**: the units use an ability at once, beside their orders: no queue, no
   Shift, no group, and their orders go on. `Ability::RiotShield { raise }` says which way rather than "toggle", so a
   group and a replay mean the same whatever each unit's mode. `Ability::SetDropOff(node)` sets the workers'
-  AssignedDropOff to a drop-off of the player's own (`NotDropOff`), and `"does not interrupt the Drone's current`
-  `action"` (`factions/colonists/units/drone.md > Assigned Drop-off`). `Ability::Convert` flips the Legionnaires'
-  target form (see *Combat > Weapon Conversion*). `Ability::Amplify` (`factions/syndicate/units/laser_battery.md > Amplify
+  AssignedDropOff to a drop-off of the player's own (`NotDropOff`), and does not interrupt the Drone's current action
+  (`factions/colonists/units/drone.md > Assigned Drop-off`). `Ability::Convert` flips the Legionnaires'
+  target form (see *Combat > Weapon Conversion*). `Ability::Amplify` (`factions/syndicate/units/laser_battery.md >
+  Amplify
   (ability)`) marks each unit's next surge to use its whole battery (`Object::amplified`, cleared by that surge): at once, no
   Shift, and it is no order, so the unit's orders go on and it fires nothing itself; the gate refuses it to a unit whose
   attack has no surges (`Reject::LacksAbility`). A toggle switches its units' type at the press (*Object model >
@@ -121,8 +122,9 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   the one view of it: `Visible`, `Remembered { position, footprint }` (a record out of the player's sight: the order
   goes to the last-known position) or `Gone`. Whether the player sees an object is the one visibility query of the
   object's holder (`Vision::sees` through `Sim::is_visible`; `World::sees` for the behaviours' snapshot, the one
-  ValidTarget goes by; `targets::Live::seen`), so that whatever adds to what a player sees (the fog's
-  delay; an attacker revealed) reaches the targets too. It reads only the player's sight and records, so a remembered object
+  ValidTarget goes by; `targets::Live::seen`), so that whatever else a player comes to see (the fog's
+  delay; an attacker revealed) reaches the targets too. It reads only the player's sight and records, so a remembered
+  object
   destroyed in the fog is taken exactly as one that stands, and the gate's verdict leaks nothing. Remembered objects
   stay unselectable (the GDO player's Supply Delivery Station excepted, `core/vision.md > Explored Selectability`).
   The check is on the sim's vision, whatever the client draws (`--no-fog` is display only). A queued order passed
@@ -131,10 +133,11 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
 - **`Command::Tunnel { tunnel, command }`** (`TunnelCommand`; to which Expand; Upgrade and the cancels come to): the player's own Tunnel in operation (`NotOwned`,
   `NotATunnel`). **`Eject { kind }`** (`factions/syndicate/tunnel_menus.md > EjectMenu`): the tier lets the kind out
   (`NoTransit`), and a unit of the kind in the player's network is free to leave: not reserved on a queue already
-  (`NotInNetwork`) and past its transit delay (`InTransit`: **a reading**, the design's `"For 2 s it can't be`
-  `ejected anywhere"` refuses the click rather than queueing the unit). The gate picks the one inside longest
+  (`NotInNetwork`) and past its transit delay (`InTransit`: **a reading**, the design's 2 s during which it can't be
+  ejected anywhere refuses the click rather than queueing the unit). The gate picks the one inside longest
   (`Sim::next_out`, ties by id) and the command reserves it at the end of the Tunnel's queue.
-  The queue can't be cancelled, and goes with its Tunnel, its units staying in the network. **`Upgrade`**: `Sim::can_upgrade` (*Tunnel upgrades*); **`Cancel`** ends the Tunnel's operation, an expansion or an
+  The queue can't be cancelled, and goes with its Tunnel, its units staying in the network. **`Upgrade`**:
+  `Sim::can_upgrade` (*Tunnel upgrades*); **`Cancel`** ends the Tunnel's operation, an expansion or an
   upgrade (`NoOperation`).
 - **`Command::Holding { objects, command }`** (`HoldCommand`; *Object model > Buildings that hold
   units*): the player's buildings among `objects` that hold units take it, the player's other objects are ignored
@@ -144,10 +147,10 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   (`NoRecruit(kind)` if none has) each mark the one that went in first (*Object model > Buildings that hold units*).
 - **`Command::Cast { casters, ability, at }`** (`sim/casts.rs`; *Combat > Buffs*):
   of the player's `casters` that cast the ability (`LacksAbility` if none), in operation (`UnderConstruction` if
-  none), the first in id order with the energy it costs (`NotEnoughEnergy` if none; one Shrine casts, `"each`
-  `press casts from one Shrine"`, a command naming several being a Placeholder) casts at `at`, on the map (`OffMap`)
-  and on a tile Visible to the player now, as the last tick left their vision (`OutOfSight`: `"anywhere the player`
-  `currently has vision"`; `Sim::sees_point`, which the client's cast cursor and its click use too). `Sim::can_cast` is
+  none), the first in id order with the energy it costs (`NotEnoughEnergy` if none; one Shrine casts, a command naming
+  several being a Placeholder) casts at `at`, on the map (`OffMap`)
+  and on a tile Visible to the player now, as the last tick left their vision (`OutOfSight`; `Sim::sees_point`, which
+  the client's cast cursor and its click use too). `Sim::can_cast` is
   the checks but the point's, what the panel greys Q and W by. "No cooldowns": the Shrine casts again as soon as it
   has the energy. `SimEvent::Cast` says where it went. A cast round its caster or ahead of it (the
   Prayer-mobile's Inspire and Suppress, *Combat > Inspire and Suppress*) has no point to check: `at` names nothing (the
@@ -260,5 +263,5 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   The client's response reads the objects themselves, so a replay's jump or a loaded game gets it too:
   the object's visual is made anew with the new kind's mesh, size and tag (*Client architecture > Visuals*), it
   stays selected with the same id as its new kind and its marker takes its new shape (*Selection*), and the panels
-  re-resolve its type. The Warp In's own interface (its ghost, Cancel on its panel) is slice 's; a converted
+  re-resolve its type. The Warp In's own interface (its ghost, Cancel on its panel) is the client's; a converted
   Legionnaire gets the same response and nothing else.

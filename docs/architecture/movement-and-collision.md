@@ -163,7 +163,7 @@ did, **(V1)** where Silhouettes turning with the facing did, where crushing did)
   behind a stationary unit that won't yield to it, the unit has arrived instead, without a repath: when stuck, or
   after `Movement::jammed_ticks` without a way forward if the blocker has no goal. That covers a unit walled out of its
   magic-box spot by its own group's arrivals: arrived within the radius, given up beyond it.
-  Two moving units head-on in a passage too narrow to pass both fail. **The crowd sweep** of is kept as
+  Two moving units head-on in a passage too narrow to pass both fail. **The crowd sweep** is kept as
   the ignored `movement_crowds.rs::crowd_sweep` (two blocks crossing head-on, 288 layouts, run in release): for
   the design it went from 43 to 7 failed units of 5 856 for each owner count (Peacekeepers 8 → 0, Guards 20 → 4,
   Peacekeepers against Guards 15 → 3).
@@ -192,8 +192,8 @@ did, **(V1)** where Silhouettes turning with the facing did, where crushing did)
   skipping them. An attempt counts against the leg's `Movement::max_repaths` on the repath schedule, or comes after
   `Movement::jammed_ticks` behind a unit with no goal; it asks for no path. One after a lost race (the unit now in the way
   moved after this unit's last attempt, `Body::moved`) is free. **With no way round, or no attempt left, the
-  Failure rule applies** (`"it does not wait behind the blockers indefinitely"`):
-  the unit gives up still stuck `Movement::stuck_ticks` after its last attempt, and its behaviour gives the target up. 
+  Failure rule applies** (the unit does not wait behind the blockers indefinitely):
+  the unit gives up still stuck `Movement::stuck_ticks` after its last attempt, and its behaviour gives the target up.
   had it wait and stand there (`stuck::waits_in_queue`, `World::hold`, both gone). Measured
   (`tests/attack_behind_friends/`): four Peacekeepers in a column all fire on a building within 135 ticks of the
   order in all 16 layouts, where one of the four never fired in 5; eight within 255; in a corridor the ones behind
@@ -264,7 +264,8 @@ did, **(V1)** where Silhouettes turning with the facing did, where crushing did)
     doesn't yield. Ask `MovementAttrs::reverse_speed` for how a model backs up, and
     `UnitDef::can_reverse` whether a unit takes the Reverse order (`OrderKind::Reverse`; the gate keeps only those
     units, `Reject::CannotReverse` if none). Invariant W1: it turns by its speed.
-  - **SpeedTurnRadiusMovement** (`movement/tracked.rs`; `Tracked::drive`, and `movement/tracked/corner.rs` as the design replaced its law; the Hand of Heaven): the tread law, SpinRate =
+  - **SpeedTurnRadiusMovement** (`movement/tracked.rs`, `Tracked::drive`, and `movement/tracked/corner.rs`; the Hand of
+    Heaven): the tread law, SpinRate =
     2 × MaxSpeed ÷ TrackWidth (`MovementAttrs::spin_rate`) and at the speed `v` at most SpinRate × (1 − |v| ÷
     MaxSpeed): it spins in place at rest and can't turn at MaxSpeed. A signed speed in `Mover::momentum` as
     FixedTurnRadiusMovement's, backing up on a Reverse leg at ReverseMaxSpeed by the same law. **The corner choice**
@@ -333,8 +334,9 @@ did, **(V1)** where Silhouettes turning with the facing did, where crushing did)
   a unit at rest stays at rest. Units spawned in the tick are pushed against but not pushed. An aircraft on
   an Airfield's slot, landing or down (`landing::at`), is out of the separation, neither pushed nor pushing, so that it
   stays on its slot while others fly in beside it or over it (**placeholder**; *Production > The Airfield*).
-- **Idle units that overlap move apart** (`movement/separate.rs`; which amends the design's `"nothing`
-  `is pushed apart"`): in its turn, a unit that yields (`yielding::can_yield`: no command at all) and is at rest
+- **Idle units that overlap move apart** (`movement/separate.rs`; it amends an earlier rule of the design that nothing
+  is
+  pushed apart): in its turn, a unit that yields (`yielding::can_yield`: no command at all) and is at rest
   takes a step off the lowest-id unit its box overlaps, along the axis it is out soonest, at
   `Movement::separate_speed_su` (2 su a tick, a placeholder), no farther than to where the boxes touch. Where two centres
   coincide the lower id goes west or north. Units with a command are never moved (Hold, a Gather, any order).
