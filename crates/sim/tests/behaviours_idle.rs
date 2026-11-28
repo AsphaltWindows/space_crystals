@@ -79,7 +79,8 @@ fn teleport(t: &mut TestSim, tick: Tick, n: u32, to: Vec2) {
 }
 
 /// `> Active during Idle`, the brief's "chase and leash return": an idle Guard acquires an enemy Guard
-/// in its acquisition reach but out of range, which walks away as fast as it follows. Where it stood when it acquired the enemy is
+/// in its acquisition reach but out of range, which walks away as fast as it follows. Where it stood when it acquired
+/// the enemy is
 /// its IdleOrigin. Once it is farther than IdleLeashDistance (4 grid units) from there it disengages and walks
 /// back, without looking for targets on the way, and stands on the IdleOrigin again.
 #[test]
@@ -216,7 +217,8 @@ fn an_idle_unit_picks_by_rotation_then_by_distance() {
     assert_eq!(target(&t, 1), Some(id(2)));
     t.run(10);
     assert!(pos(&t, 1).x > at.x);
-    // Beyond its reach (its edge 272 su from the centre, the reach 268), though player 1 sees it through a scout: nothing.
+    // Beyond its reach (its edge 272 su from the centre, the reach 268), though player 1 sees it through a scout:
+    // nothing.
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, at)
         .spawn_unit_at(1, PK, P2, at + v(12.0 + 260.0 + 12.0, 0.0))

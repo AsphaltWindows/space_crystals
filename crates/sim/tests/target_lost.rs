@@ -270,7 +270,8 @@ fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
 /// The brief's reading of 0200 for idle units: "If the auto-target leaves vision, the attack completes, and the Idle
 /// behaviour's own rules (IdleLeashDistance) take over" (`> Active during Idle`: "If the target ... leaves
 /// the acquisition reach, the unit returns to idle at its current position (new IdleOrigin)"). An idle Guard goes after
-/// an enemy Guard that walks away as fast as it follows, in its acquisition reach and out of its Range; the enemy vanishes
+/// an enemy Guard that walks away as fast as it follows, in its acquisition reach and out of its Range; the enemy
+/// vanishes
 /// into the fog (set far off), and the unit stops where it is: it doesn't walk back to where it stood. Set back into
 /// its sight, walking on, the enemy is engaged again, from there: the unit chases it up to IdleLeashDistance from
 /// where it stopped, its new IdleOrigin, and walks back there.

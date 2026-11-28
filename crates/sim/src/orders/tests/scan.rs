@@ -132,7 +132,8 @@ fn the_radius_is_the_larger_part_from_the_units_centre() {
 }
 
 /// A lone Guard (36 su wide; SightRange 5, Range 3) and a Peacekeeper whose west edge runs through the sight point of
-/// tile (11, 3), which the Guard's own eye sees from 5 grid units: taken from 4 grid units off its edge, and no farther.
+/// tile (11, 3), which the Guard's own eye sees from 5 grid units: taken from 4 grid units off its edge, and no
+/// farther.
 #[test]
 fn a_lone_guard_takes_a_target_from_its_sight_less_1_gu_off_the_targets_edge() {
     let edge = TilePos::new(11, 3).center();

@@ -78,7 +78,8 @@ fn attack_ticks(t: &TestSim, attacker: u32, target: u32) -> Vec<Tick> {
 }
 
 /// Whether unit 1's scan finds enemy `enemy` this tick: its owner sees it, within its acquisition reach
-/// from unit 1's centre to the enemy's edge (`World::pick`, by the snapshot the last tick left: read it before the step).
+/// from unit 1's centre to the enemy's edge (`World::pick`, by the snapshot the last tick left: read it before the
+/// step).
 fn in_its_reach(t: &TestSim, enemy: u32) -> bool {
     let object = t.sim().object(id(enemy)).expect("exists");
     t.sim().is_visible(P1, object) && Shape::of(object).distance_to(pos(t, 1)) <= reach_su()

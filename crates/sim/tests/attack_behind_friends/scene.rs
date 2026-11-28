@@ -100,7 +100,8 @@ pub(super) fn assert_all_fire(kind: ObjectKind, n: u32, formation: Formation, at
 }
 
 /// The layouts of [`assault`] (how far apart the units walk, and their row) in which not every attacker fired within
-/// `bound` ticks or before the building fell, each with the tick the game ended in. No move fails in any layout in which they all fire.
+/// `bound` ticks or before the building fell, each with the tick the game ended in. No move fails in any layout in
+/// which they all fire.
 pub(super) fn not_all_fire(
     kind: ObjectKind,
     n: u32,
