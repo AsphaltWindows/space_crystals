@@ -1,5 +1,5 @@
-//! Beacon Deployment's gate and arrival (slice M3-F; `sc_sim::deploy`): the Deploy order goes to one Drone of the
-//! player's; the gate judges its site by what the player knows (design change 0120, `Mode::Known`); the arrival judges
+//! Beacon Deployment's gate and arrival (`sc_sim::deploy`): the Deploy order goes to one Drone of the
+//! player's; the gate judges its site by what the player knows (`Mode::Known`); the arrival judges
 //! it on the truth, and fails the order for a ground unit, a structure or a patch there, or for a Drone that
 //! stopped short of it; a Beacon under deployment takes only Cancel; the sites of pending Deploys
 //! reserve their footprints against their owner's further placements and block no one; and the gate, fuzzed.
@@ -38,7 +38,7 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 
 /// `player`'s pending Deploys, each a Drone and its Beacon's site: their lingering build ghosts
-/// (`Sim::pending_builds`, every worker build's since slice M4-E).
+/// (`Sim::pending_builds`).
 fn pending_deploys(sim: &Sim, player: PlayerId) -> Vec<(ObjectId, sc_sim::Placement)> {
     (sim.pending_builds(player).into_iter())
         .filter(|pending| pending.kind == Beacon)

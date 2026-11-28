@@ -1,10 +1,9 @@
-//! The Airstrip and the Sparrow (slice M5-N7; `factions/cults/structures/airstrip.md`,
-//! `factions/cults/units/sparrow.md`): the Armory's pool path as data (plan decision T71), whose trained aircraft takes
+//! The Airstrip and the Sparrow (`factions/cults/structures/airstrip.md`, `factions/cults/units/sparrow.md`): the
+//! Armory's pool path as data, whose trained aircraft takes
 //! off along the runway (`ExitRule::Runway`, `production::Runway`), one test binary:
 //! - `takeoff`: a Sparrow appears over the runway's B end facing C at IdleSpeed, speeds up along the runway and, past
 //!   C, flies to the rally point; with none it circles 2 grid units past C; it never pauses: an
-//!   occupied doorway holds the Recruits back, never a Sparrow (`core/entities.md > Structure Type > Exit Doorway`:
-//!   "Aircraft [...] are not covered by this rule");
+//!   occupied doorway holds the Recruits back, never a Sparrow (`core/entities.md > Structure Type > Exit Doorway`);
 //! - `training`: Q pays 75 Space Crystals and reserves the Recruit inside the longest, which comes
 //!   out a Sparrow at full HP, its augmentations lost; X gives both back; Eject All lets the
 //!   Recruits out of side C's doorway, onto the ground; a right-click on the Airstrip is a Recruit's Enter, and a
@@ -38,8 +37,8 @@ const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const SPARROW: ObjectKind = ObjectKind::Sparrow;
 const AIRSTRIP: ObjectKind = ObjectKind::Airstrip;
 
-/// `factions/cults/structures/airstrip.md > Placeholder stats`: "**Sparrow**: 1 Recruit, 75 Space Crystals, 320 frames
-/// (20 seconds)".
+/// `factions/cults/structures/airstrip.md > Placeholder stats`: the Sparrow's price: 1 Recruit, 75 Space Crystals, 320
+/// frames (20 seconds).
 const PRICE: u32 = 75;
 const FRAMES: Tick = 320;
 
@@ -82,7 +81,7 @@ fn cults(map: &str) -> ScenarioBuilder {
 
 /// Player 1's Airstrip (1) on `map`, unturned, and their Storage (2) in the north-west corner, which keeps player 1 in
 /// the game should the Airstrip go. The Airstrip covers tiles (12, 10) to (15, 11), x 768..1024 and y 640..768: 4 wide
-/// and 2 tall, as "Size 2x4 (a runway)" is given in the default orientation; its entrance and the runway's start, B,
+/// and 2 tall, a runway in the default orientation; its entrance and the runway's start, B,
 /// face east (x = 1024, its middle at (1024, 704)); its far end and its Recruits' exit, C, face west (x = 768,
 /// [`C_END`]).
 fn on(map: &str) -> ScenarioBuilder {
@@ -175,7 +174,7 @@ fn production(objects: &[ObjectId], command: ProductionCommand) -> Command {
     }
 }
 
-/// KindMenu\[`from`\]'s "Q: Build Sparrow".
+/// KindMenu\[`from`\]'s Q: Build Sparrow.
 fn train(objects: &[ObjectId], from: RecruitKind) -> Command {
     production(objects, ProductionCommand::TrainFrom { kind: SPARROW, from })
 }
@@ -185,7 +184,7 @@ fn release(objects: &[ObjectId], from: RecruitKind) -> Command {
     production(objects, ProductionCommand::Release(from))
 }
 
-/// "X: Cancel Production".
+/// X: Cancel Production.
 fn cancel(objects: &[ObjectId]) -> Command {
     production(objects, ProductionCommand::CancelProduction)
 }

@@ -1,8 +1,8 @@
-//! `factions/cults/augmentation.md > Persistence`: "a trained unit inherits its Recruit's AugmentationState
-//! unchanged" (`factions/cults/structures/armory.md > Training`), and keeps their effects: plan decision T73,
-//! `Sim::change_kind` keeps a unit's Augmentations through a change to a kind that can have them. "If augmented
-//! Recruits are consumed to produce a vehicle, their Augmentations are lost": no vehicle is trained of Recruits yet,
-//! so that is the sim's unit tests' (`sim/kinds/tests.rs`, `sim/producers/pool/tests.rs`).
+//! `factions/cults/augmentation.md > Persistence`: a trained unit inherits its Recruit's AugmentationState unchanged
+//! (`factions/cults/structures/armory.md > Training`), and keeps their effects: `Sim::change_kind` keeps a unit's
+//! Augmentations through a change to a kind that can have them. Augmented Recruits consumed to produce a vehicle lose
+//! them, but no vehicle is trained of Recruits yet, so that is the sim's unit tests' (`sim/kinds/tests.rs`,
+//! `sim/producers/pool/tests.rs`).
 
 use sc_sim::{ProductionCommand, Research};
 

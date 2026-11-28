@@ -1,7 +1,7 @@
-//! The GDO's anti-air golden game (slice M5-K, design change 0356; `factions/gdo/structures/arsenal.md`,
-//! `factions/gdo/units/rocketman.md`): a Deployment Center constructs and places an Arsenal, the Barracks trains three
+//! The GDO's anti-air golden game (`factions/gdo/structures/arsenal.md`, `factions/gdo/units/rocketman.md`): a
+//! Deployment Center constructs and places an Arsenal, the Barracks trains three
 //! Rocketmen, and they shoot down two Sparrows, spawned directly, first with normal missiles, which the circling
-//! Sparrows dodge (almost always, design change 0445: a burst may graze one), then with Target Locks, one after the
+//! Sparrows dodge (almost always: a burst may graze one), then with Target Locks, one after the
 //! other, whose bursts land on them.
 
 use std::cell::RefCell;
@@ -23,12 +23,11 @@ const ROCKETMEN: [u32; 3] = [8, 9, 10];
 /// The Arsenal's tiles' corner: in the Deployment Center's sight, as placing needs (`Reject::Unplaceable`).
 const ARSENAL_AT: (i32, i32) = (7, 7);
 /// The Arsenal is ready in the Deployment Center in this tick, 320 frames after its Construct
-/// (`factions/gdo/structures/deployment_center.md > Constructs`: "Arsenal: 150 Space Crystals, 320 frames"), and
-/// placed in the next.
+/// (`factions/gdo/structures/deployment_center.md > Constructs`), and placed in the next.
 const READY: Tick = 320;
 const PLACE: Tick = READY + 1;
 /// The Barracks queues three Rocketmen in this tick, the Arsenal standing, and each comes out 160 frames after the one
-/// before (`factions/gdo/structures/barracks.md > Produces`: "Rocketman: 100 Space Crystals, 160 frames").
+/// before (`factions/gdo/structures/barracks.md > Produces`).
 const TRAIN: Tick = PLACE + 1;
 const PRODUCED: [Tick; 3] = [TRAIN + 159, TRAIN + 319, TRAIN + 479];
 /// The Rocketmen walk from the rally point to within their Range of both Sparrows, and fire normal missiles once there.
@@ -52,7 +51,7 @@ struct Missiles {
 }
 
 /// A missile's burst on a Sparrow's centre, as a locked one lands: its Damage of 40 over its AoERadius of 32 su
-/// (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`, design change 0445), all of the Sparrow's 40 ×
+/// (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`), all of the Sparrow's 40 ×
 /// 40 Silhouette inside the circle (its corners 28.3 su out), no armour: 40 × 1600 / (π × 32²) ≈ 19.9.
 const LOCKED_BURST: f32 = 40.0 * 1600.0 / (std::f32::consts::PI * 32.0 * 32.0);
 
@@ -80,13 +79,13 @@ fn train() -> Command {
 
 /// Player 2's Sparrows hold over their spots from tick 1, circling, firing only at what comes within their Range of 3
 /// (`factions/cults/units/sparrow.md > Flight rules`). Player 1's Deployment Center constructs an Arsenal from tick 1
-/// and places it at [`PLACE`], the Barracks refusing W until then ("Requires an Arsenal"); at [`TRAIN`] the Barracks
+/// and places it at [`PLACE`], the Barracks refusing W until then (it requires an Arsenal); at [`TRAIN`] the Barracks
 /// queues three Rocketmen, all the bank, with a rally point east of it. At [`MOVE`] the three walk east, within their
 /// Range of both Sparrows and in sight of them, and fire normal missiles, which the circling Sparrows dodge (all but
-/// one, as the game played when it was re-blessed for design change 0445 in slice M5-S8: that one's burst of 32 su,
+/// one: that one's burst of 32 su,
 /// in the air, grazed a Sparrow's corner for 0.34 HP), while the Sparrows' guns hit them when they circle within
 /// range. At [`LOCK`] they lock onto Sparrow 4 and, Shift-queued, onto Sparrow 5 (a queued order waits behind the
-/// lock, design change 0438): after LockOnDuration each fires locked missiles, which can't miss, and Sparrow 4 falls to
+/// lock): after LockOnDuration each fires locked missiles, which can't miss, and Sparrow 4 falls to
 /// three of them, each bursting on its centre ([`LOCKED_BURST`]); the locks on Sparrow 5 start at once, and it falls
 /// to three more. Every burst is in the air, fired at an aircraft, and none hits the Rocketmen under it. The Rocketmen
 /// all stand.

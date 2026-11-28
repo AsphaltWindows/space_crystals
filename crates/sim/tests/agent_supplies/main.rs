@@ -1,26 +1,22 @@
-//! Agents gather Supplies (slice M4-I; `factions/syndicate/units/agent.md > Gathering > Supplies`, design changes
-//! 0248, 0255 and 0256; `core/map.md > SupplyDeliveryStation`; `factions/syndicate/tunnels.md > Tunnel > SymmetryType -
-//! ABCD`): the Gather job of slice M4-D at a Supply Delivery Station, the delivery at the Supplies hatch on Side D, and
-//! design change 0256's rules. `TestSim` checks the invariants after every tick, and [`step`] checks the station's
-//! claims too: no pick-up runs without a Supply of its own.
+//! Agents gather Supplies (`factions/syndicate/units/agent.md > Gathering > Supplies`; `core/map.md >
+//! SupplyDeliveryStation`; `factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`): the Gather job at a
+//! Supply Delivery Station, and the delivery at the Supplies hatch on Side D. `TestSim` checks the invariants after
+//! every tick, and [`step`] checks the station's claims too: no pick-up runs without a Supply of its own.
 //!
 //! In modules by topic, one test binary:
 //! - `trips`: one Agent empties a station of 4 in four trips, the countdown runs, 4 Supplies arrive again, and the bank
-//!   gains 4 (the slice's acceptance); two Agents at one station at once;
-//! - `station`: 0256's Verification: several Agents picking up at once, a Supply leaving only as its pick-up ends, the
-//!   empty station's wait and its event, for every player gathering there;
+//!   gains 4; two Agents at one station at once;
+//! - `station`: several Agents picking up at once, a Supply leaving only as its pick-up ends, the empty station's wait
+//!   and its event, for every player gathering there;
 //! - `hatches`: a crystal delivery at B and a Supplies delivery at D in the same ticks, one Agent at a time at D, and
-//!   the nearest Tunnel by its crystal hatch, chosen as each return starts and again when it is
-//!   lost (design change 0292 point 2);
+//!   the nearest Tunnel by its crystal hatch, chosen as each return starts and again when it is lost;
 //! - `switching`: the load lost on switching resources, both ways, as the new pick-up or mining ends, and an
-//!   interrupted pick-up that keeps it (design change 0292 point 3 and its Verification), and a Supply carried to a
-//!   station;
+//!   interrupted pick-up that keeps it, and a Supply carried to a station;
 //! - `orders`: the gate and the default order on a station, a rally on a station, a Supply carried through the Tunnel
 //!   Network and delivered by a Drop Off order.
 //!
 //! The stations of the trips stand 3 grid units from the Supplies hatch, or more: closer, Agents get in each other's
-//! way there (design change 0294: Agents keep collision, and "Very close to the hatch (0–2 grid units) they can get in
-//! each other's way").
+//! way there (`factions/syndicate/units/agent.md > Gathering > Space Crystals > Close patches and traffic`).
 
 mod hatches;
 mod orders;
@@ -42,8 +38,7 @@ const P2: PlayerId = PlayerId(2);
 const AGENT: ObjectKind = ObjectKind::Agent;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 /// `factions/syndicate/units/agent.md > Gathering > Supplies`: CarryCapacity, PickUpDuration, DropOffDuration, and the
-/// reaches (design change 0292 point 1: "8 su reaches for pick-up at a station and for drop-off at the Supplies
-/// hatch").
+/// reaches (8 su for pick-up at a station and for drop-off at the Supplies hatch).
 const CARRY: u32 = 1;
 const PICK_UP: Tick = 48;
 const DROP_OFF: Tick = 48;
@@ -252,10 +247,10 @@ fn picking_up_at(t: &TestSim, agents: &[u32], station: u32) -> Vec<u32> {
         .collect()
 }
 
-/// One tick, and the claims of design change 0256 point 2 ("A pick-up starts only if a Supply remains that no running
-/// pick-up has claimed"; "A Supply leaves the station when the pick-up ends"): at the end of every tick, the pick-ups
+/// One tick, and the claims on the station: at the end of every tick, the pick-ups
 /// running at each station of `stations` are no more than the Supplies it still holds, each of them a Supply of its
-/// own.
+/// own. A pick-up starts only if a Supply remains that no running pick-up has claimed, and a Supply leaves the
+/// station when the pick-up ends.
 fn step(t: &mut TestSim, agents: &[u32], stations: &[u32]) {
     t.step();
     for &station in stations {

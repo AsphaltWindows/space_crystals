@@ -1,19 +1,18 @@
-//! The Aerospace Assembly's production (`factions/syndicate/structures/aerospace_assembly.md`: "Produces (2026-11-25):
-//! **Phantom** (requires an Optics Lab)", "**Phantom** 175 SC, 320 f, 2"; plan decision T96: "the Aerospace Assembly is
-//! the Hideout's `ExitRule::Network`, and its rally auto-ejects through the doors") and its rally points
-//! (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`, design changes 0246, 0252 and
-//! 0253).
+//! The Aerospace Assembly's production (`factions/syndicate/structures/aerospace_assembly.md`: it trains the Phantom,
+//! which requires an Optics Lab; the Assembly is the Hideout's `ExitRule::Network`, and its rally auto-ejects through
+//! the doors) and its rally points (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point
+//! Behavior`).
 
 use sc_sim::MoveStatus;
 use sc_sim::network::Place;
 
 use super::*;
 
-/// The plan's "It trains the Phantom (Q, with an Optics Lab)": without an Optics Lab the Train is refused for it
+/// It trains the Phantom (Q, with an Optics Lab): without an Optics Lab the Train is refused for it
 /// ([`Reject::Requires`]); with one, the click pays 175 Space Crystals and production starts at once, taking the
 /// Phantom's Tunnel Space of 2 from that tick. 320 frames on, the Phantom comes into the game inside the network, at
-/// its full 70 HP, nowhere on the map, produced, not walked in (design change 0246: "they can exit as soon as they are
-/// produced"): an Eject in the next tick takes it out at once, over the air exit door.
+/// its full 70 HP, nowhere on the map, produced, not walked in (units can exit as soon as they are
+/// produced): an Eject in the next tick takes it out at once, over the air exit door.
 #[test]
 fn the_aerospace_assembly_trains_a_phantom_into_the_network() {
     let no_lab = started(
@@ -58,14 +57,13 @@ fn the_aerospace_assembly_trains_a_phantom_into_the_network() {
     assert_eq!(tunnel_space(&t, P1), (2, available), "and on the map");
 }
 
-/// The plan's acceptance, "A produced Phantom goes into the network and auto-ejects by the air exit door to its rally
-/// point" (`factions/syndicate/structures/README.md > Rally Point Behavior`: "**Rally point set on the surface**: Unit
-/// auto-ejects from the parent Tunnel (Side A) and moves to the rally point"; design change 0431: "it **rises** out of
-/// the exit door over **16 frames (1 s)**"): with a rally point 8 grid units north of the Tunnel, the finished Phantom
+/// A produced Phantom goes into the network and auto-ejects by the air exit door to its rally
+/// point (`factions/syndicate/structures/README.md > Rally Point Behavior`): with a rally point 8 grid units north of
+/// the Tunnel, the finished Phantom
 /// comes out over the air exit door in the tick it is finished, never by Side A's exit path, its Move to the point
 /// given at once; it holds still there through its rise, rising tick by tick, and in the 16th tick after it came out
 /// it moves, flying to the point, where it arrives and stops, its order done. The Assembly's next Phantom, rallied to
-/// the Tunnel (design change 0252: "the unit stays inside the network"), stays inside.
+/// the Tunnel (the unit stays inside the network), stays inside.
 #[test]
 fn a_phantom_rallied_to_the_surface_comes_out_of_the_air_exit_door_and_flies_there_once_risen() {
     let mut t = hangar();

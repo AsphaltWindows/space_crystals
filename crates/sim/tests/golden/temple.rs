@@ -1,4 +1,4 @@
-//! The Temple's golden game (slice M5-N3, `factions/cults/structures/temple.md`): a staffed Temple completes Enhanced
+//! The Temple's golden game (`factions/cults/structures/temple.md`): a staffed Temple completes Enhanced
 //! Constitution Level 1 while Enhanced Constitution Militants fight Agents.
 
 use std::cell::RefCell;
@@ -43,9 +43,9 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 }
 
 /// Player 1's six Recruits (ids 2–7) go into its Temple (id 1) at tick 1, and at [`RESEARCH`] it queues Enhanced
-/// Constitution Level 1 (`factions/cults/structures/temple.md > Recruit Staffing`: "100 SC, 960 frames"), all its 100
+/// Constitution Level 1 (`factions/cults/structures/temple.md > Recruit Staffing`: 100 SC, 960 frames), all its 100
 /// Space Crystals, which six Recruits research in 160 frames (`core/tech_and_research.md > Research > Faction
-/// Exceptions > Cults — research is staffed by Recruits`: "Linear scaling"). Its three Militants (ids 8–10), Enhanced
+/// Exceptions > Cults — research is staffed by Recruits`: linear scaling). Its three Militants (ids 8–10), Enhanced
 /// Constitution since tick 1 (60 MaxHP: 40, +2 Constitution), stand south-west of it; at [`ATTACK`] three Agents of
 /// player 2's (ids 11–13) AttackMove onto them. The Militants outrange them, 4 grid units to 2, and fire first, but the
 /// Agents close in and wear #9 down, and the fight is on when the research completes at [`COMPLETED`]: every Militant

@@ -1,4 +1,4 @@
-//! The price and its refunds (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`, design change 0233):
+//! The price and its refunds (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`):
 //! paid as the order is given, a lingering ghost counting as a Tunnel, refused when the player can't pay, refunded at
 //! the current top price whenever an order goes before its site starts; and the books, over random orders.
 
@@ -9,9 +9,9 @@ use sc_sim::testing::build_order::Books;
 use sc_sim::testing::syndicate::SupplyBooks;
 use sc_sim::{Rng, Sim, Target};
 
-/// Design change 0233's verification: "With 3 Supplies and 1 Tunnel, order two Tunnels with Shift. Both ghosts appear
-/// and 1 + 2 Supplies are deducted at once. Cancel one order: 2 come back." With two Agents, one placement each, as the
-/// client sends Shift-placements ("each Agent takes exactly one placement", `systems/controls/interface.md >
+/// With 3 Supplies and 1 Tunnel, order two Tunnels with Shift. Both ghosts appear
+/// and 1 + 2 Supplies are deducted at once. Cancel one order: 2 come back. With two Agents, one placement each, as the
+/// client sends Shift-placements (each Agent takes exactly one placement, `systems/controls/interface.md >
 /// AwaitingTarget > Shift while placing`): a second Build Shift-queued to the same Agent is refused, and so is one
 /// naming both.
 #[test]
@@ -44,7 +44,7 @@ fn two_orders_cost_1_and_2_and_cancelling_one_refunds_2() {
     assert_eq!(price(&t, P1), 2);
 }
 
-/// Design change 0233: "The order is refused, with feedback, if the player can't pay": with 0 Supplies and 1 Tunnel the
+/// The order is refused, with feedback, if the player can't pay: with 0 Supplies and 1 Tunnel the
 /// gate says `Reject::InsufficientSupplies` (the client's "Not enough Supplies"), and the order changes nothing. A
 /// Build that replaces the Agent's own pays out of its refund: with the 1 Supply it had paid, a new Build without
 /// Shift goes through at 0 Supplies.
@@ -74,12 +74,13 @@ fn an_order_the_player_cannot_pay_for_is_refused() {
     assert_eq!(refunds(&t), [(id(2), 1)]);
 }
 
-/// Design change 0233: "If the order is cancelled, replaced, or fails before construction starts, it is refunded at the
-/// current top price": replaced by a Move (a Move Shift-queued after it leaves it be); gone with its Agent's orders as
-/// the Agent walks into Tunnel 1 (an Enter before it); and its Agent gone before the start (design change 0289 point
-/// 1: "If an Agent is killed before construction starts, its order is refunded at the current top price"; removed here,
+/// If the order is cancelled, replaced, or fails before construction starts, it is refunded at the
+/// current top price: replaced by a Move (a Move Shift-queued after it leaves it be); gone with its Agent's orders as
+/// the Agent walks into Tunnel 1 (an Enter before it); and its Agent gone before the start (an Agent killed before
+/// construction starts has its order refunded at the current top price; removed here,
 /// the removal path every death takes, and killed in
-/// [`an_agent_killed_walking_to_build_gets_its_supplies_back`]). Each gives back 1, the price of a Tunnel for the player
+/// [`an_agent_killed_walking_to_build_gets_its_supplies_back`]). Each gives back 1, the price of a Tunnel for the
+/// player
 /// who has Tunnel 1 only. Failing on arrival is `rules`'.
 #[test]
 fn orders_gone_before_their_site_starts_refund_the_top_price() {
@@ -114,8 +115,7 @@ fn orders_gone_before_their_site_starts_refund_the_top_price() {
     assert_eq!((ghosts(&t, P1), price(&t, P1)), (vec![], 1));
 }
 
-/// Design change 0289's Verification: "Kill an Agent walking to build: the Supplies come back" (point 1: "If an Agent
-/// is killed before construction starts, its order is refunded at the current top price"). Agent 2 walks to [`SITE`],
+/// Kill an Agent walking to build: the Supplies come back. Agent 2 walks to [`SITE`],
 /// north-east; six of player 2's Guards, on its way, are ordered to attack it and shoot it dead long before it gets
 /// there. Its order gives back 1, the price of a Tunnel for the player who has Tunnel 1 only, and its ghost goes.
 #[test]
@@ -140,7 +140,7 @@ fn an_agent_killed_walking_to_build_gets_its_supplies_back() {
     assert_eq!((ghosts(&t, P1), price(&t, P1)), (vec![], 1));
 }
 
-/// `factions/syndicate/tunnels.md > Losing Tunnels`: "with no Tunnels owned, a new Tunnel costs 0 Supplies"; the next
+/// `factions/syndicate/tunnels.md > Losing Tunnels`: with no Tunnels owned, a new Tunnel costs 0 Supplies; the next
 /// costs 1, for the first's ghost. Player 2's Tunnel counts for player 2 only.
 #[test]
 fn with_no_tunnels_the_next_costs_0() {
@@ -180,7 +180,7 @@ const CANDIDATES: [(i32, i32); 15] = [
     (26, 14),
 ];
 
-/// The expansions Tunnel 1 builds in [`the_books_balance_whatever_the_orders`] (slices M4-F and M4-S2), each a kind and
+/// The expansions Tunnel 1 builds in [`the_books_balance_whatever_the_orders`], each a kind and
 /// the top-left tile of its footprint, in its area clear of it and the Optics Lab: three Laser Turrets and three
 /// Hideouts.
 const EXPANSIONS: [(ObjectKind, (i32, i32)); 6] = [
@@ -213,7 +213,7 @@ fn owned(sim: &Sim, player: PlayerId) -> u32 {
 }
 
 /// What player 1's `command`, which the gate takes, pays as it applies: (Space Crystals, Supplies). A Build, of a
-/// Tunnel (an Agent builds nothing else, design change 0359), pays its price once the Builds it replaces, its Agent's
+/// Tunnel (an Agent builds nothing else), pays its price once the Builds it replaces, its Agent's
 /// own, have gone (`Sim::give_order`; the gate refuses one with Shift to an Agent that has one): the count of what
 /// player 1 has, its Agent's Builds of a Tunnel left out. An Expand pays its expansion's cost.
 fn pays(sim: &Sim, command: &Command) -> (u32, u32) {
@@ -326,15 +326,15 @@ struct Coverage {
     expansion_cancelled: u32,
 }
 
-/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "The Supplies paid for what the player still has
-/// always equal the formula's total, so the order of starting and cancelling can't gain or lose Supplies" (design
-/// change 0233; the plan's check: "after any sequence of orders and cancels with no destruction, Supplies spent less
-/// refunded equals the formula's total"). For each seed of a fixed list, 60 random commands from player 1
+/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the Supplies paid for what the player still has
+/// always equal the formula's total, so the order of starting and cancelling can't gain or lose Supplies: after any
+/// sequence of orders and cancels with no destruction, Supplies spent less refunded equals the formula's total. For
+/// each seed of a fixed list, 60 random commands from player 1
 /// ([`random_command`]), a random wait of up to 4 seconds after each: some the gate refuses (the price, a busy Agent,
 /// an area over another), which changes nothing; Agents complete Tunnels and are ejected again. After every tick the
 /// Supplies spent less those refunded equal the formula's total for what player 1 has, over the Tunnel it started with,
-/// and the price is the count of what it has. Among the commands, Tunnel 1's expansions, Hideouts and Laser Turrets
-/// (slices M4-Z and M4-S2), their sites cancelled and refunded in Space Crystals: both of player
+/// and the price is the count of what it has. Among the commands, Tunnel 1's expansions, Hideouts and Laser Turrets,
+/// their sites cancelled and refunded in Space Crystals: both of player
 /// 1's banks balance every tick, by
 /// `testing::build_order::Books` and `testing::syndicate::SupplyBooks`, each with what the tick's command paid in its
 /// resource ([`pays`]).

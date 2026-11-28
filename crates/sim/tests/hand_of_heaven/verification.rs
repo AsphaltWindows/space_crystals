@@ -1,7 +1,7 @@
-//! Design change 0363's Verification: "Fire at a building 12 tiles away: it aims for 3 s, launches, and can drive off
-//! at once. The missile lands about 6 s later. A unit inside 4 tiles can't be targeted." And design change
-//! 0454's first: "Order a lone Hand of Heaven to attack an enemy 2 GU away. It backs off to about 5 GU, keeps the
-//! target in sight, and fires."
+//! Firing at a building 12 tiles away: it aims for 3 s, launches, and can drive off at once; the missile lands about 6
+//! s
+//! later; a unit inside 4 tiles can't be targeted. And a lone Hand of Heaven ordered to attack an enemy 2 GU away backs
+//! off to about 5 GU, keeps the target in sight, and fires.
 
 use sc_sim::gu;
 
@@ -10,7 +10,7 @@ use super::*;
 /// Player 1's Hand of Heaven (1) at the centre of tile (6, 12), facing east, and player 2's Chop Shop (2) on tiles
 /// (17, 11) to (19, 13), whose centre is 12 tiles due east of the Hand of Heaven's: the gap between them, edge to edge,
 /// is 768 − 96 − 32 = 640 su, 10 grid units, within its Range of 14. Player 1's Recruit (3) north of the Chop Shop is
-/// its spotter, as the Hand of Heaven sees 7 grid units ("it needs spotters for its full range"); player 2's Storage
+/// its spotter, as the Hand of Heaven sees 7 grid units (it needs spotters for its full range); player 2's Storage
 /// (4) in the far corner keeps it in the game.
 pub(super) fn shooting_range() -> TestSim {
     let mut t = cults(40, 24)
@@ -23,8 +23,8 @@ pub(super) fn shooting_range() -> TestSim {
     t
 }
 
-/// "Fire at a building 12 tiles away: it aims for 3 s, launches, and can drive off at once. The missile lands about 6 s
-/// later." Facing it, the Hand of Heaven aims at the Chop Shop from the order's tick for its AimDuration, 48 ticks (3
+/// Fire at a building 12 tiles away: it aims for 3 s, launches, and can drive off at once. The missile lands about 6 s
+/// later. Facing it, the Hand of Heaven aims at the Chop Shop from the order's tick for its AimDuration, 48 ticks (3
 /// s), and fires for its FiringDuration, 2: the missile leaves at the end of tick 1 + 48 + 2 − 1, from its centre to
 /// the Chop Shop's, where it lands 768 / 8 = 96 ticks (6 s) later. A Move given in the next tick turns it at once, its
 /// attack's Cooldown of 4 and Reload of 96 running on to their ends; it is driving well before the Reload is over,
@@ -139,13 +139,13 @@ fn gap(hand: Vec2, target: Vec2) -> f32 {
     hand.distance(target) - 32.0 - 12.0
 }
 
-/// "A unit inside 4 tiles can't be targeted" (`factions/cults/units/hand_of_heaven.md`: "enemies closer than MinRange
-/// can't be targeted (systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange)"), with a
+/// A unit inside 4 tiles can't be targeted (`factions/cults/units/hand_of_heaven.md`: enemies closer than MinRange
+/// can't be targeted, `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), with a
 /// spotter: ordered to attack the Militant 3 grid units off, the Hand of Heaven backs off to MinRange + 1 grid unit (5
-/// grid units; design changes 0182 and 0454) first, and every missile of its twenty seconds leaves from beyond
+/// grid units) first, and every missile of its twenty seconds leaves from beyond
 /// MinRange. On its own, it never picks the Militant: with auto-targeting on, the Militant on Hold
 /// firing at it, it fires at nothing in ten seconds (`systems/controls/behaviors.md > BaseAutoTargeting > Targets
-/// inside MinRange`: auto-targeting "skips enemies inside the weapon's MinRange").
+/// inside MinRange`: auto-targeting skips enemies inside the weapon's MinRange).
 #[test]
 fn a_unit_inside_4_tiles_is_never_fired_at() {
     let mut t = hugged(3.0, true);
@@ -169,14 +169,11 @@ fn a_unit_inside_4_tiles_is_never_fired_at() {
     assert_eq!(launches(&t), [], "it never fires at the Militant");
 }
 
-/// Design change 0454's Verification 1 (answering Q0179): "Order a lone Hand of Heaven to attack an enemy 2 GU away. It
-/// backs off to about 5 GU, keeps the target in sight, and fires." `systems/controls/command_behaviors.md >
-/// AttackingObject > Target inside MinRange`: "to **MinRange + 1 grid unit** (never beyond Range), every unit". With
+/// A lone Hand of Heaven ordered to attack an enemy 2 GU away backs off to about 5 GU, keeps the target in sight, and
+/// fires. `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: the unit backs off to
+/// MinRange + 1 grid unit (never beyond Range). With
 /// no spotter, ordered to attack the Militant 2 grid units off, the Hand of Heaven backs off to 5 grid units, edge to
 /// edge, within its own SightRange of 7, turns back to the Militant and fires at it, its Attack running all the while.
-/// (Before 0454 it backed off to the middle of the band, 9 grid units, out of its own sight of the Militant, and its
-/// Attack ended there unfired, as a target lost from vision does: "The band's middle took the Hand of Heaven, 9 GU,
-/// beyond its own 7 GU sight, so alone it lost the target and never fired".)
 #[test]
 fn alone_it_backs_off_to_5_grid_units_keeps_the_target_in_sight_and_fires() {
     let mut t = hugged(2.0, false);

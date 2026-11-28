@@ -1,6 +1,6 @@
 //! `DebugCommand::SetAugmentation`'s refusals: like every debug command, none while debug commands are off; none for
 //! an object that isn't a unit; and none that gives Augmentations to a unit that can't have them
-//! (`factions/cults/augmentation.md > Eligibility`: "Only Cults infantry can be augmented").
+//! (`factions/cults/augmentation.md > Eligibility`: only Cults infantry can be augmented).
 
 use sc_sim::{PlayerCommand, Reject, SimConfig};
 

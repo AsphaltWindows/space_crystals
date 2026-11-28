@@ -1,13 +1,12 @@
-//! Eject All and the orders (`factions/cults/structures/armory.md > Eject All`: "Recruits already reserved by a queued
-//! training order are not ejected and remain committed to that order"; design change 0348 point 4,
-//! `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: "units sharing the exit doorway
-//! come out **in the order they are ready**").
+//! Eject All and the orders (`factions/cults/structures/armory.md > Eject All`): Recruits already reserved by a queued
+//! training order are not ejected and remain committed to that order; units sharing the exit doorway come out in the
+//! order they are ready (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`).
 
 use super::*;
 
-/// The plan's acceptance: "Eject All leaves reserved Recruits inside." Two of four Recruits reserved by
+/// Eject All leaves reserved Recruits inside. Two of four Recruits reserved by
 /// two Militants, Eject All lets the other two out and the reserved ones stay, to be trained in their turn; with only
-/// reserved Recruits inside, Eject All has nothing to eject ("Only available if StoredRecruits is not empty").
+/// reserved Recruits inside, Eject All has nothing to eject (it is only available if StoredRecruits is not empty).
 #[test]
 fn eject_all_leaves_the_reserved_recruits_inside() {
     let (mut t, order) = filled(4);
@@ -29,8 +28,8 @@ fn eject_all_leaves_the_reserved_recruits_inside() {
     assert!(inside(&t, A1).is_empty());
 }
 
-/// Design change 0348 point 4: "Units come out in the order they are ready": a Militant's Recruit is ready once its
-/// training completes, an ejected one at once (plan reading). With a Militant 6 ticks from done, Eject All lets nine
+/// Units come out in the order they are ready: a Militant's Recruit is ready once its
+/// training completes, an ejected one at once. With a Militant 6 ticks from done, Eject All lets nine
 /// Recruits out one after another, all ready before it, so it comes out after the ninth, later than its training ends,
 /// its entry holding the front of the queue meanwhile.
 #[test]

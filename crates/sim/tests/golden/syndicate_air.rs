@@ -1,5 +1,5 @@
-//! The air doors' golden game (slice M6-SD, plan decision T96; `factions/syndicate/structures/forge.md`,
-//! `factions/syndicate/structures/aerospace_assembly.md`, `factions/syndicate/units/phantom.md`, design change 0431): a
+//! The air doors' golden game (`factions/syndicate/structures/forge.md`,
+//! `factions/syndicate/structures/aerospace_assembly.md`, `factions/syndicate/units/phantom.md`): a
 //! Tier 3 Tunnel builds a Forge behind its Vehicle Assembly while its Aerospace Assembly trains three Phantoms into the
 //! Tunnel Network: two ejected by hand out of the air exit door, 8 frames apart and rising at once, the third
 //! auto-ejected by a surface rally point; they fight two Peacekeepers, which can't shoot at them, and a Sparrow, kill

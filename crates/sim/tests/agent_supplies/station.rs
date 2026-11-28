@@ -1,12 +1,12 @@
-//! Design change 0256's Verification at the station (`factions/syndicate/units/agent.md > Gathering > Supplies`):
-//! - point 1, "any number pick up at once, as at patches": four Agents, one off each face, pick up together; a crowd
-//!   sent from one side spreads round the station (`orders::gather::station::spot`);
-//! - point 2, "A Supply leaves the station when the pick-up ends. A pick-up starts only if a Supply remains that no
-//!   running pick-up has claimed": a station holding 2 keeps them until each pick-up's last frame, an interrupted
-//!   pick-up takes none, and of four Agents only two pick up;
-//! - point 3, "An empty station: the owner gets a notification, and every Agent picking up there stands next to it
-//!   indefinitely, keeping its job, waiting for the next supply delivery": `SimEvent::SupplyStationEmpty`, once for
-//!   each player whose Agents gather there, and the Agents resume when it refills.
+//! The station's rules (`factions/syndicate/units/agent.md > Gathering > Supplies`):
+//! - any number pick up at once, as at patches: four Agents, one off each face, pick up together; a crowd sent from
+//!   one side spreads round the station (`orders::gather::station::spot`);
+//! - a Supply leaves the station when the pick-up ends, and a pick-up starts only if a Supply remains that no running
+//!   pick-up has claimed: a station holding 2 keeps them until each pick-up's last frame, an interrupted pick-up takes
+//!   none, and of four Agents only two pick up;
+//! - an empty station notifies the owner, and every Agent picking up there stands next to it indefinitely, keeping its
+//!   job, waiting for the next supply delivery: `SimEvent::SupplyStationEmpty`, once for each player whose Agents
+//!   gather there, and the Agents resume when it refills.
 
 use super::*;
 
@@ -68,11 +68,10 @@ fn a_crowd_from_one_side_spreads_round_the_station() {
     }
 }
 
-/// Point 2: a Supply leaves the station as its pick-up ends, and not before. The pick-up's PickUpDuration counts
-/// the tick it began in and the one it ended in (`docs/architecture/economy.md > Economy > Recipe timing`): the station holds 2
-/// through its first 47 frames, and 1 at the end of the 48th, when the Agent carries the Supply. A pick-up stopped
-/// before then takes nothing (design change 0130: "interrupted work collects nothing"), and the Supply it claimed is
-/// free again: the next Gather picks it up.
+/// A Supply leaves the station as its pick-up ends, and not before. The pick-up's PickUpDuration counts
+/// the tick it began in and the one it ended in (`docs/architecture/economy.md > Economy > Recipe timing`): the station
+/// holds 2 through its first 47 frames, and 1 at the end of the 48th, when the Agent carries the Supply. A pick-up
+/// stopped before then takes nothing, and the Supply it claimed is free again: the next Gather picks it up.
 #[test]
 fn a_supply_leaves_the_station_as_its_pick_up_ends() {
     let mut t = field(1, 3, station_of(2)).start();
@@ -165,10 +164,10 @@ fn only_unclaimed_supplies_are_picked_up_and_an_empty_station_keeps_its_agents()
     assert_eq!(empties(&t), [(emptied, STATION, P1), (again, STATION, P1)]);
 }
 
-/// Point 3: "the owner gets a notification", read as each player whose Agents gather at the station when its last
-/// Supply goes, in player order (Placeholder: the notifications are not designed; 0256's "Implementation impact").
-/// Player 2's Agent at another station, and player 2's own Agent sent to an empty one, get no notification: the
-/// station they wait at was empty already.
+/// The owner gets a notification, read as each player whose Agents gather at the station when its last
+/// Supply goes, in player order (Placeholder: the notifications are not designed). Player 2's Agent at another
+/// station, and player 2's own Agent sent to an empty one, get no notification: the station they wait at was empty
+/// already.
 #[test]
 fn every_player_gathering_at_a_station_is_notified_when_it_empties() {
     let mut t = flat(30, 20)

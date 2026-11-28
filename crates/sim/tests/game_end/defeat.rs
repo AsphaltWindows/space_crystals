@@ -1,11 +1,11 @@
-//! The Defeat Condition (`core/game_rules.md > Defeat Condition`, plan decision T8): the last structure lost,
+//! The Defeat Condition (`core/game_rules.md > Defeat Condition`): the last structure lost,
 //! plates included, to a debug removal or in combat; never for a player who never owned one.
 
 use super::*;
 
-/// T8, by debug removal: player 2 loses their Generator but still has a plate, which counts as a structure
-/// (`> Defeat Condition`: "including GDO Extraction Plates"); they are defeated in the tick the plate goes, with one
-/// event, and in a two-player game that ends it.
+/// By debug removal: player 2 loses their Generator but still has a plate, which counts as a structure
+/// (`core/game_rules.md > Defeat Condition`: GDO Extraction Plates included); they are defeated in the tick the plate
+/// goes, with one event, and in a two-player game that ends it.
 #[test]
 fn losing_the_last_structure_to_a_removal_defeats_the_player_plates_included() {
     let mut t = ScenarioBuilder::new(&flat(24, 12))
@@ -26,8 +26,8 @@ fn losing_the_last_structure_to_a_removal_defeats_the_player_plates_included() {
     assert!(t.sim().object(ObjectId(3)).is_some());
 }
 
-/// T8, in combat: player 1's Peacekeepers destroy player 2's last structure, a plate, by themselves (design change
-/// 0103: enemy structures are automatic targets). Player 2 is defeated in the tick it dies, and their Peacekeeper,
+/// In combat: player 1's Peacekeepers destroy player 2's last structure, a plate, by themselves (enemy structures are
+/// automatic targets). Player 2 is defeated in the tick it dies, and their Peacekeeper,
 /// far away, becomes neutral in that same tick.
 #[test]
 fn losing_the_last_structure_in_combat_defeats_the_player() {

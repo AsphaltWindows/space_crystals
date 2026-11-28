@@ -1,6 +1,6 @@
-//! The GDO's Dragonfly golden game (slice M6-GL; `factions/gdo/structures/propulsion_labs.md`,
-//! `factions/gdo/units/dragonfly.md`, `systems/mechanics/aircraft_landing.md > Assigned base`; design changes
-//! 0366, 0428 and 0435): the Deployment Center constructs Propulsion Labs, which unlocks the Airfield's Dragonfly;
+//! The GDO's Dragonfly golden game (`factions/gdo/structures/propulsion_labs.md`,
+//! `factions/gdo/units/dragonfly.md`, `systems/mechanics/aircraft_landing.md > Assigned base`): the Deployment Center
+//! constructs Propulsion Labs, which unlocks the Airfield's Dragonfly;
 //! three Dragonflies rebased onto the Airfield land on its slots by their landing approach, stopping over each in the
 //! air and landing vertically, and the one it trains appears landed on the last. A raid on player 2's Sparrows: each
 //! Dragonfly's one homing missile, fired along its heading, shoots at one, and the Sparrows' guns hit back; out of
@@ -112,9 +112,9 @@ fn all_home(sim: &Sim) {
 /// the first slot free in id order, the last of it at IdleSpeed, stops over the slot in the air, and lands there in 16
 /// frames (`movement::approach`). Propulsion Labs is placed at [`PLACED`], and the Airfield's W, refused until then,
 /// trains a Dragonfly, which appears at [`OUT`] landed on the last slot, south-east, and with no rally point stays
-/// there (design change 0428 point 2). At [`RAID`] the four lift off straight up and AttackMove east, head on at the
+/// there. At [`RAID`] the four lift off straight up and AttackMove east, head on at the
 /// line of Sparrows: each fires its one missile along its heading at a Sparrow as it comes within its Range, and the
-/// missile homes in (Damage 90 on MaxHP 50). As the game played when it was made, the four missiles killed four
+/// missile homes in (Damage 90 on MaxHP 50). The four missiles killed four
 /// Sparrows, one each, and the Sparrows' guns hit two Dragonflies in passing. Out of ammo, each flies
 /// home by itself (the automatic return), lands on the first slot free in id order and rearms in 64 frames, and stays
 /// landed. At [`SORTIE`] a Move lifts the four off again, to circle a point in the north-west together; at [`HOME`]

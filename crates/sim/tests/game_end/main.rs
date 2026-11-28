@@ -1,8 +1,8 @@
 //! Defeat and the end of the game: `core/game_rules.md > Defeat Condition`, `> On Defeat` and `> End
-//! of Game`, plan decision T8, design changes 0101 and 0102; the draw, design change 0163.
+//! of Game`.
 //!
 //! - A player is defeated in the tick they lose their last structure, plates included, whether to a debug removal
-//!   or in combat; a player who never owned one (an M1 sandbox) never is.
+//!   or in combat; a player who never owned one (a sandbox) never is.
 //! - Their units become neutral: no orders, standing where they are, nobody's eyes, never shot at by themselves,
 //!   but open to an explicit Attack. The gate refuses every command of theirs.
 //! - The defeat that leaves one side standing ends the game, recorded in the hashed state; from then on the gate
@@ -13,7 +13,7 @@
 //! knowledge (K1), so the tick of a defeat keeps them all.
 //!
 //! One test binary, a module a point: `defeat`; `on_defeat`, with a defeat that hands over no producer;
-//! `end_of_game`, with the draws of design change 0163; and `saves`.
+//! `end_of_game`, with the draws; and `saves`.
 
 mod defeat;
 mod end_of_game;

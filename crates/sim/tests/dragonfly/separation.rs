@@ -1,19 +1,20 @@
-//! The Dragonfly's soft separation: `factions/gdo/units/dragonfly.md > Placeholder stats`: "SeparationRadius **48** su
-//! (raised from 32, Q0148; must exceed the 40 su Silhouette)"; and `systems/units.md > Air
-//! Collision`: "**Gliders push apart slowly** [...] **a third** of the HoverCraft strength". It is
-//! every Glider's (`UnitBaseDef::separation_strength`, `movement::air`), as the Sparrow's (`tests/air`'s `separation`).
+//! The Dragonfly's soft separation: `factions/gdo/units/dragonfly.md > Placeholder stats`: SeparationRadius 48 su (it
+//! must exceed the 40 su Silhouette); and `systems/units.md > Air Collision`: Gliders push apart slowly, with a third
+//! of
+//! the HoverCraft strength. It is every Glider's (`UnitBaseDef::separation_strength`, `movement::air`), as the
+//! Sparrow's (`tests/air`'s `separation`).
 
 use super::*;
 
 /// The Dragonfly's SeparationRadius, su.
 const SEPARATION: f32 = 48.0;
-/// Every Glider's idle circle: "1 grid unit" (`tuning::air`).
+/// Every Glider's idle circle: 1 grid unit (`tuning::air`).
 const IDLE_RADIUS: f32 = 64.0;
 
-/// The plan's acceptance, "two Dragonflies end 48 su apart, pushed at the gliders' third of the HoverCraft strength".
+/// Two Dragonflies end 48 su apart, pushed at the gliders' third of the HoverCraft strength.
 /// Two Dragonflies side by side 30 su apart, 400 su west of a point, each sent to it on its own (the same point for
 /// both), fly there together and circle it, 21 su apart at closest. Their weak push parts them gradually as they
-/// circle: as the game played when this test was made, the pair was last under 90 % of the SeparationRadius at 8.1 s,
+/// circle: the pair was last under 90 % of the SeparationRadius at 8.1 s,
 /// under 99 % at 10.3 s and more than 0.01 su short of it at 15.8 s. They end on the point's idle circle, idle, 48 su
 /// apart, where the push stops, and stay so.
 #[test]

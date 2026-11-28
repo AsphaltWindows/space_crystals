@@ -1,7 +1,6 @@
-//! `factions/gdo/units/drone_operator.md > Drone limits — how a drone ends`: "Leaves the **leash range** around its
-//! operator: falls, **explodes** (falls and explodes)"; "Runs out of **battery** (time limit): falls, no explosion";
-//! "Its **operator dies**: falls, no explosion" (`crate::tether`; plan decision T91, D33's placeholder: the drone
-//! falls in the tick its end comes).
+//! `factions/gdo/units/drone_operator.md > Drone limits — how a drone ends`: a drone that leaves the leash range around
+//! its operator falls and explodes; one that runs out of battery (time limit) falls, with no explosion; one whose
+//! operator dies falls, with no explosion (`crate::tether`): the drone falls in the tick its end comes.
 
 use super::*;
 
@@ -83,7 +82,8 @@ fn the_battery_runs_out_320_ticks_after_the_launch() {
     assert_eq!(blasts(&t).iter().map(|b| (b.0, b.1)).collect::<Vec<_>>(), [(3, far)]);
 }
 
-/// "Its **operator dies**: falls, no explosion": player 2's three Peacekeepers (2 to 4) shoot the operator; the drone
+/// Its operator dies: the drone falls, no explosion: player 2's three Peacekeepers (2 to 4) shoot the operator; the
+/// drone
 /// (6), hovering over player 2's fourth (5), falls in the tick its operator dies (`Fall::Operator`), and nothing
 /// explodes. An operator removed from the game takes its drone along in the same way.
 #[test]

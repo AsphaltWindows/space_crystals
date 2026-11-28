@@ -1,6 +1,6 @@
-//! The amounts as the accessors read them (`factions/cults/augmentation.md > Increments`: Constitution "+10 MaxHP;
-//! +1 melee Damage (unarmed units only)", Metabolism "+0.5 space units/frame MaxSpeed" and "for unarmed units also −1
-//! frame of FiringDuration"), and phases 5d and 5e moving and striking by them.
+//! The amounts as the accessors read them (`factions/cults/augmentation.md > Increments`: Constitution gives +10 MaxHP
+//! and +1 melee Damage (unarmed units only), Metabolism +0.5 space units/frame MaxSpeed and, for unarmed units, −1
+//! frame of FiringDuration), and phases 5d and 5e moving and striking by them.
 
 use sc_sim::combat;
 use sc_sim::{Increments, Level, Levels, Research, SimEvent, Target};
@@ -46,8 +46,8 @@ fn recruit_stats(o: &Object, research: Research) -> (Option<f32>, f32, u32, f32)
     )
 }
 
-/// "Militant (MaxHP 40) with Enhanced Constitution at no research: 60; at Level 2: 100": +2 Constitution increments,
-/// +6 at Level 2 (`> Augmentation Effects`: "+6 Constitution / −3 Metabolism"). A full unit stays full. Its kind's
+/// A Militant (MaxHP 40) with Enhanced Constitution at no research: 60; at Level 2: 100: +2 Constitution increments,
+/// +6 at Level 2 (`factions/cults/augmentation.md > Augmentation Effects`). A full unit stays full. Its kind's
 /// MaxHP, before Augmentations, is still 40.
 #[test]
 fn a_militant_with_enhanced_constitution_has_60_max_hp_and_100_at_level_2() {
@@ -63,9 +63,9 @@ fn a_militant_with_enhanced_constitution_has_60_max_hp_and_100_at_level_2() {
     assert_eq!((o.max_hp(), o.max_hp_with(Research::NONE)), (Some(40.0), Some(60.0)));
 }
 
-/// "Both at no research: +1 Constitution / +1 Metabolism": a Recruit of MaxHP 50, Damage 4, FiringDuration 7 and
-/// MaxSpeed 4.5 (a Plain one's 40, 3, 8 and 4). With Improved Metabolism at Level 2 instead ("+6 Metabolism / −3
-/// Constitution"), MaxHP 10, Damage 0, FiringDuration 2 and MaxSpeed 7: "No floors on the results".
+/// Both at no research are +1 Constitution / +1 Metabolism: a Recruit of MaxHP 50, Damage 4, FiringDuration 7 and
+/// MaxSpeed 4.5 (a Plain one's 40, 3, 8 and 4). With Improved Metabolism at Level 2 instead (+6 Metabolism / −3
+/// Constitution), MaxHP 10, Damage 0, FiringDuration 2 and MaxSpeed 7: there are no floors on the results.
 #[test]
 fn a_recruit_s_amounts_follow_its_augmentations() {
     let mut t = infantry();
@@ -80,8 +80,8 @@ fn a_recruit_s_amounts_follow_its_augmentations() {
     assert_eq!(hp(&t, PLAIN), (30.0, 30.0), "at no research, −1 Constitution increment");
 }
 
-/// "Armed infantry (Militant, Gunner) receive only the MaxHP part of Constitution increments and only the
-/// movement-speed part of Metabolism increments", and so does the Disciple, armed for Augmentation
+/// Armed infantry (Militant, Gunner) receive only the MaxHP part of Constitution increments and only the
+/// movement-speed part of Metabolism increments, and so does the Disciple, armed for Augmentation
 /// (`factions/cults/units/disciple.md > AttackAttributes`): with both Augmentations at Level 2, +3/+3, MaxHP 70 and
 /// MaxSpeed 5.5, their weapons their kinds'.
 #[test]

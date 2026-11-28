@@ -1,8 +1,7 @@
-//! The stacked-Tunnel soak (slice D's acceptance as the Director changed it for design change 0255): six Agents on
-//! two Tier 1 Tunnels sharing one field for ten minutes, the Tunnels "on opposite sides of the field, each hatch
-//! facing it, so every Agent's nearest Tunnel is its own". Liveness: income keeps flowing, every
-//! Agent keeps delivering, and no Agent stands at a hatch that is free for longer than a stated bound. Ignored by
-//! default:
+//! The stacked-Tunnel soak: six Agents on two Tier 1 Tunnels sharing one field for ten minutes, the Tunnels on
+//! opposite sides of the field, each hatch facing it, so every Agent's nearest Tunnel is its own. Liveness: income
+//! keeps flowing, every Agent keeps delivering, and no Agent stands at a hatch that is free for longer than a stated
+//! bound. Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test sim agent_gathering::soak -- --ignored --nocapture
@@ -12,8 +11,7 @@ use super::*;
 
 const TICKS: Tick = 10 * 60 * 16;
 /// The longest an Agent may stand with its load, within reach of its hatch or short of it, while nobody unloads
-/// there: the walk in, and until design change 0315 a retry of the leg back (32 ticks; the leg to a hatch no longer
-/// ends short behind standing Agents, `orders::gather::legs::return_leg`). Measured: see the test.
+/// there: the walk in (`orders::gather::legs::return_leg`). Measured: see the test.
 const FREE_HATCH_BOUND: Tick = 64;
 
 /// Tunnel 1 unturned at tiles (6, 6) to (9, 9), crystal hatch (9, 8) facing east; the field, six patches at tiles
@@ -71,8 +69,7 @@ fn six_agents_on_two_stacked_tunnels_keep_delivering() {
             );
         }
     }
-    // Income keeps flowing: minute by minute, and "Two Tier 1 Tunnels may share a rich crystal field (doubling its
-    // intake)".
+    // Income keeps flowing, minute by minute (two Tier 1 Tunnels may share a rich crystal field, doubling its intake).
     for minute in 1..10 {
         let rate = income(&t, minute * 960, (minute + 1) * 960);
         println!("minute {minute}: {rate:.2} Space Crystals per second");

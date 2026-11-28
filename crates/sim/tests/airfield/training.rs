@@ -1,15 +1,14 @@
-//! The Airfield's Hornet (`factions/gdo/structures/airfield.md > Produces (so far)`): "Hornet: 150 Space Crystals,
-//! 320 frames", and its 2 Supplies (design changes 0435 and 0441: "Paid with the Space Crystals at the moment of
-//! queueing (the order needs enough of both), and refunded with them on cancel"). A new Hornet appears
-//! landed on a free slot of the Airfield (design change 0428 point 2, which replaced slice M6-GH1's appearance over its
-//! centre), assigned to it.
+//! The Airfield's Hornet (`factions/gdo/structures/airfield.md > Produces (so far)`) and its 2 Supplies, paid with the
+//! Space Crystals at the moment of queueing (the order needs enough of both), and refunded with them on cancel. A new
+//! Hornet appears landed on a free slot of the Airfield, assigned to it.
 
 use sc_sim::math;
 
 use super::*;
 
-/// "**Q** Hornet" with 1 Supply: the gate refuses it (`Reject::InsufficientSupplies`, the client's greyed button and
-/// its "Not enough Supplies"), and the bank keeps everything. With 2 the Airfield takes them with the 150 Space Crystals
+/// **Q** Hornet with 1 Supply: the gate refuses it (`Reject::InsufficientSupplies`, the client's greyed button and
+/// its "Not enough Supplies"), and the bank keeps everything. With 2 the Airfield takes them with the 150 Space
+/// Crystals
 /// as it queues the Hornet; a cancel (X) gives both back.
 #[test]
 fn the_hornet_costs_150_crystals_and_2_supplies() {
@@ -48,10 +47,10 @@ fn until_produced(t: &mut TestSim, producer: u32) -> (Tick, u32) {
     }
 }
 
-/// The Hornet comes out 320 frames after its Q, landed on the first slot of its Airfield (design change 0428
-/// point 2: "New aircraft appear **landed on a free slot** [...] with no rally point they stay landed"), assigned to
-/// the Airfield that built it (`systems/mechanics/aircraft_landing.md > Assigned base`: "An aircraft is assigned to the
-/// Airfield that built it") with its 5 missiles, and stays there without a rally point (`ExitRule::Pad`). The next,
+/// The Hornet comes out 320 frames after its Q, landed on the first slot of its Airfield (new aircraft appear landed on
+/// a free slot, and with no rally point they stay landed), assigned to
+/// the Airfield that built it (`systems/mechanics/aircraft_landing.md > Assigned base`) with its 5 missiles, and stays
+/// there without a rally point (`ExitRule::Pad`). The next,
 /// with a rally point set on the ground, appears on the next free slot, facing it, and takes off and flies there: its
 /// default order on the point, a Move.
 #[test]

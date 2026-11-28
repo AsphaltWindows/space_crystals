@@ -1,15 +1,14 @@
 //! The Cathedral's TechPrerequisite (`factions/cults/structures/cathedral.md > TechPrerequisite - player owns at least
-//! one Temple`; `factions/cults/units/recruit.md > Constructs`: "Cathedral: 250 Space Crystals, 640 frames (40
-//! seconds) BaseConstructionTime (placeholder). Requires: Temple."), checked as the Build is given
-//! (`core/tech_and_research.md > Tech Prerequisites`), and design change 0335: "**losing a prerequisite never cancels or
-//! disables anything already started or finished**, for structures, units and research".
+//! one Temple`; `factions/cults/units/recruit.md > Constructs`), checked as the Build is given
+//! (`core/tech_and_research.md > Tech Prerequisites`): losing a prerequisite never cancels or
+//! disables anything already started or finished, for structures, units and research.
 
 use super::*;
 
 /// Where the Recruits of these tests build their Cathedral: tiles (16, 4) to (18, 5).
 const SITE: TilePos = TilePos::new(16, 4);
 
-/// The plan's acceptance: "without a Temple the Construct entry is greyed and the gate refuses the build" (the entry's
+/// Without a Temple the Construct entry is greyed and the gate refuses the build (the entry's
 /// greying is the client's, `crates/game/tests/commands/`). A Recruit's Build of a Cathedral is refused while its
 /// player owns no Temple (`Reject::Requires`), another player's not counting; once theirs stands it is taken and paid,
 /// 250 Space Crystals, and the Recruit builds the Cathedral, which then trains a Disciple.
@@ -70,9 +69,9 @@ fn recruits_build_a_cathedral_only_while_their_player_owns_a_temple() {
     assert_eq!(bank(&t, P1), BANK - 250 - PRICE);
 }
 
-/// The plan's acceptance: "Losing the Temple never cancels a Disciple already queued". Two Disciples queued,
+/// Losing the Temple never cancels a Disciple already queued. Two Disciples queued,
 /// the Temple goes 10 ticks into the first: both come out in their time, and the Cathedral, finished, is not disabled
-/// by it either ("never cancels or disables anything already started or finished"): a third is taken, paid and
+/// by it either: a third is taken, paid and
 /// trained. Only a new Cathedral is refused.
 #[test]
 fn losing_the_temple_cancels_no_disciple() {
@@ -109,7 +108,7 @@ fn losing_the_temple_cancels_no_disciple() {
     );
 }
 
-/// Design change 0335 for a structure: "losing a prerequisite never cancels or disables anything already started". A
+/// Losing a prerequisite never cancels or disables anything already started, for a structure too. A
 /// Recruit's Build of a second Cathedral, taken and paid while the Temple stands, goes on once the Temple is gone the
 /// next tick: the Recruit walks to the site, starts it and builds it, unrefunded.
 #[test]

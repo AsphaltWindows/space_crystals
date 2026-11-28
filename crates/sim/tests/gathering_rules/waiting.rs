@@ -3,9 +3,8 @@
 
 use super::*;
 
-/// Design change 0132 (`factions/colonists/units/drone.md > Patch Occupancy > Waiting and re-checking`; its
-/// Verification: "Overcrowd one patch: extra Drones wait beside it; when a neighbouring patch frees, a waiting Drone
-/// moves over within ~1 s").
+/// Overcrowd one patch (`factions/colonists/units/drone.md > Patch Occupancy > Waiting and re-checking`): extra Drones
+/// wait beside it; when a neighbouring patch frees, a waiting Drone moves over within about 1 s.
 #[test]
 fn extra_drones_wait_beside_a_crowded_patch_and_one_moves_over_when_a_neighbour_frees() {
     // Patch 1; patch 2 two tiles east of it, mined by player 2's Drone 3, whose node 4 is far to the north-east;
@@ -50,8 +49,8 @@ fn extra_drones_wait_beside_a_crowded_patch_and_one_moves_over_when_a_neighbour_
     run_to(&mut t, 60, "it mines patch 2", |t| mines(t, mover, 2));
 }
 
-/// Design change 0132 (`factions/colonists/units/drone.md > Returning to the last mined patch`; its Verification: "A
-/// Drone redirected from patch A to patch B mines B, delivers, and then returns to B, not A"): the Gather follows the
+/// A Drone redirected from patch A to patch B mines B, delivers, and then returns to B, not A
+/// (`factions/colonists/units/drone.md > Returning to the last mined patch`): the Gather follows the
 /// patch the Drone mines.
 #[test]
 fn a_drone_redirected_from_a_to_b_returns_to_b() {
@@ -98,8 +97,8 @@ fn miners(t: &mut TestSim, drones: &[u32], until: Tick) -> Vec<(Tick, u32)> {
     started
 }
 
-/// Design change 0133 with the Director's choice (its Verification: "Same setup replayed twice gives the same Drone
-/// mining next"): of the Drones waiting at a patch as it frees, the lowest id mines next, whenever it came.
+/// Of the Drones waiting at a patch as it frees, the lowest id mines next, whenever it came: the same setup replayed
+/// twice gives the same Drone mining next.
 #[test]
 fn the_same_game_twice_gives_the_same_drone_mining_next() {
     // Patch 1, node 2 far to the east; Drone 6 is nearest, then Drones 5 and 4, and Drone 3 comes from farthest.

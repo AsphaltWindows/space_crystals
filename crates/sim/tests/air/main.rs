@@ -1,15 +1,14 @@
-//! Gliders and air units (slice M5-H1, plan decision T81): Sparrows (`factions/cults/units/sparrow.md`) played through
+//! Gliders and air units: Sparrows (`factions/cults/units/sparrow.md`) played through
 //! the gate, one test binary:
 //! - `flight`: the Glider's flight (`systems/units.md > GliderMovement`): it speeds up by its Acceleration to MaxSpeed
 //!   on orders, its full-speed 180° turn has a radius of v² / a = 200 su, and idle it circles where it came into the
 //!   game;
-//! - `moves`: a Move completes as the Sparrow arrives within the idle circle's radius of its point (design
-//!   change 0404): alone, it circles the point, idle, at IdleSpeed on the idle circle of 1 grid unit (design change
-//!   0354); a Shift-queued Move or AttackMove starts there, and the Sparrow flies on
-//!   (`systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception);
+//! - `moves`: a Move completes as the Sparrow arrives within the idle circle's radius of its point: alone, it circles
+//!   the point, idle, at IdleSpeed on the idle circle of 1 grid unit; a Shift-queued Move or AttackMove starts there,
+//!   and the Sparrow flies on (`systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception);
 //! - `strafing`: an Attack makes pass after pass over a stationary target, firing only while the target is within the
 //!   turret's 45° cone and the Range of 3 grid units, flying on until out of range and looping back at full speed
-//!   (`systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception; Q0120); a lone
+//!   (`systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception); a lone
 //!   Sparrow, with no spotter, until its target dies, its SightRange of 8 grid units keeping the target in sight
 //!   through its loops;
 //! - `orders`: Stop circles where the Sparrow is, Hold circles there and fires only at what comes into range, without
@@ -21,14 +20,13 @@
 //!   (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception);
 //! - `edge`: circling near the map's edge takes it past the edge, where it stays visible and attackable as at the
 //!   nearest edge tile; a click past the edge sends it to the edge (`systems/units.md > Air Collision`). A
-//!   HoverCraft, a Hornet, stays inside the map ("HoverCraft stay inside the map"): the gate puts it only where its box
+//!   HoverCraft, a Hornet, stays inside the map: the gate puts it only where its box
 //!   lies on the map, its own move is held there, and sent to a corner or an edge it arrives with its box on the map;
 //! - `separation`: six Sparrows sent to one point circle it without stacking (`systems/units.md > Air Collision`:
-//!   SeparationRadius); design change 0405's Verification: pushed by a third of a HoverCraft's push
-//!   (design change 0412: "Gliders push apart slowly", a quarter before), they drift apart while they circle it and
+//!   SeparationRadius); pushed by a third of a HoverCraft's push, they drift apart while they circle it and
 //!   end 48 su apart, in roughly 10 s or more, and two Sparrows strafing one target stay on their lines;
 //! - `shroud`: Shroud doesn't protect air units: a Sparrow under a cloud takes an anti-air attack's hits in full
-//!   (`factions/cults/units/disciple.md > Spells > Shroud`: "not air units").
+//!   (`factions/cults/units/disciple.md > Spells > Shroud`).
 //!
 //! The model alone (speeds, turns, the idle circle, a strafing run's parts) and the soft separation's rules are the
 //! sim's unit tests (`movement/glider/tests.rs`, `movement/air/tests.rs`); the HoverCraft cases of the behaviours,
@@ -56,7 +54,7 @@ const IDLE_SPEED: f32 = 4.0;
 const MAX_SPEED: f32 = 10.0;
 /// The idle circle's radius: 1 grid unit.
 const IDLE_RADIUS: f32 = 64.0;
-/// The Sparrow's Range, 3 grid units, and its SeparationRadius (design change 0405: was 32).
+/// The Sparrow's Range, 3 grid units, and its SeparationRadius.
 const RANGE: f32 = 192.0;
 const SEPARATION: f32 = 48.0;
 

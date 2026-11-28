@@ -1,9 +1,9 @@
 //! A group builds a building from outside (`factions/cults/economy.md > Build Command`, `> Cults Building Mechanics`,
-//! `> BaseConstructionTime Scaling`; design change 0072).
+//! `> BaseConstructionTime Scaling`).
 
 use super::*;
 
-/// Design change 0072: four Recruits build a Storage, paid once as the order is given. One off each of its sides,
+/// Four Recruits build a Storage, paid once as the order is given. One off each of its sides,
 /// they get there together: its site starts as they get within reach of its footprint, at 10% of its MaxHP, gains four
 /// frames a tick from the next, and is complete 80 ticks later (320 frames over 4). They stand round it, each on its
 /// own spot, never on it, and are idle and on the map once it is complete. Coming from one side, they get there one
@@ -68,9 +68,9 @@ fn file(count: u32) -> TestSim {
     t
 }
 
-/// Design change 0339's first verification (`factions/cults/economy.md > Cults Building Mechanics > Group
-/// construction rules`): "Five Recruits from one side: the first builds at once, and the others spread along the
-/// wall." Five in a file west of a Storage: the first takes the part of the footprint closest to it, the middle of its
+/// Five Recruits from one side: the first builds at once, and the others spread along the wall
+/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`). Five in a file west of a
+/// Storage: the first takes the part of the footprint closest to it, the middle of its
 /// west side; each next one, finding that part taken, the nearest free part along the wall, a builder's room from the
 /// others, of two as near the clockwise one (north, on the west side). The site starts as the first gets there, and it
 /// builds from the next tick while the others still walk; each adds its frame as it arrives, and all five build from
@@ -110,8 +110,8 @@ fn five_recruits_from_one_side_the_first_builds_at_once_and_the_others_spread_al
     }
 }
 
-/// Design change 0339's second verification (`> Group construction rules`): "With two builders the progress rate
-/// doubles while both work": two Recruits on a Storage, one off each side, build it two frames a tick while both are
+/// With two builders the progress rate doubles while both work (`> Group construction rules`): two Recruits on a
+/// Storage, one off each side, build it two frames a tick while both are
 /// at work, and one frame a tick once one of them is pulled off.
 #[test]
 fn two_builders_double_the_rate_while_both_work() {
@@ -131,7 +131,7 @@ fn two_builders_double_the_rate_while_both_work() {
     assert_eq!(frames(&t, site) - one, 10, "one frame a tick with one");
 }
 
-/// `> BaseConstructionTime Scaling`: "the time to complete construction with exactly 1 Recruit assigned": one Recruit
+/// `> BaseConstructionTime Scaling`: the time to complete construction with exactly 1 Recruit assigned: one Recruit
 /// builds a Storage alone, 320 frames from its arrival.
 #[test]
 fn a_single_recruit_builds_alone() {
@@ -146,7 +146,7 @@ fn a_single_recruit_builds_alone() {
     assert!(idle(&t, 2));
 }
 
-/// Design change 0072: "Shift with two buildings: the group builds one, then the other", each paid as it is given:
+/// Shift with two buildings: the group builds one, then the other, each paid as it is given:
 /// the group's second Build waits in its queue until the first building is complete, and then
 /// the second site starts.
 #[test]
@@ -173,8 +173,8 @@ fn a_shift_chain_of_two_is_built_one_after_the_other() {
     }
 }
 
-/// `> BaseConstructionTime Scaling`: "Construction speed scales proportionally with the number of Recruits currently
-/// assigned". One of four builders pulled off, the site gains three frames a tick; all of them, it stalls with its
+/// `> BaseConstructionTime Scaling`: construction speed scales proportionally with the number of Recruits currently
+/// assigned. One of four builders pulled off, the site gains three frames a tick; all of them, it stalls with its
 /// progress and its HP kept; sent back by Assist (`> Assist Construction Command`), they build it on to the end.
 #[test]
 fn builders_pulled_off_slow_or_stall_the_site_and_assist_brings_them_back() {

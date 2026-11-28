@@ -1,8 +1,7 @@
-//! What each tier lets through (`factions/syndicate/tunnels.md > Transit Tier Requirements`: "Tier 1: Infantry only",
-//! "Tier 2+: Vehicles", "Tier 3+: Air units (Hover Craft, Glider)"; `factions/syndicate/units/phantom.md`: "UnitBase -
-//! HoverCraft (enters and exits only through Tier 3 Tunnels' air doors)"), during an upgrade (design change 0249: "the
-//! tier it had before the upgrade began"), and when the last Tier 3 Tunnel falls (`factions/syndicate/tunnels.md >
-//! Losing Tunnels > Stranded units`).
+//! What each tier lets through (`factions/syndicate/tunnels.md > Transit Tier Requirements`; the Phantom's UnitBase is
+//! HoverCraft, entering and exiting only through Tier 3 Tunnels' air doors, `factions/syndicate/units/phantom.md`),
+//! during an upgrade (the tier it had before the upgrade began), and when the last Tier 3 Tunnel falls
+//! (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`).
 
 use sc_sim::Transit;
 
@@ -26,8 +25,8 @@ fn units_at(tier: u8) -> (TestSim, [ObjectId; 3]) {
     (t, units)
 }
 
-/// The plan's acceptance, "Ejected from a Tier 2 Tunnel, it is refused ("Tier 3")", and slice M6-SK's note on the tier
-/// refusals (the brief: "With the doors built, check that each tier's refusal says the right thing"): at each tier,
+/// Ejected from a Tier 2 Tunnel, the Phantom is refused for the tier, and each tier's refusal says the right thing: at
+/// each tier,
 /// alone, each of a Guard, a Bike and a Phantom has its Enter taken where the tier lists its base and refused for the
 /// tier where it doesn't ([`Reject::NoTransit`], which the client words "This Tunnel's tier is too low"), its
 /// right-click on the Tunnel an Enter or a Move to it alike; and an Eject of its type, none being inside, is refused
@@ -71,7 +70,7 @@ fn each_tier_lets_its_units_through_and_refuses_the_others_for_the_tier() {
     }
 }
 
-/// The plan's acceptance, "A Tunnel being upgraded to Tier 3 admits no air unit (0249: the tier it had before)": a Tier
+/// A Tunnel being upgraded to Tier 3 admits no air unit (it keeps the tier it had before): a Tier
 /// 2 Tunnel upgrading to Tier 3, paid in Supplies, refuses a Phantom's Enter and its Eject for the tier throughout the
 /// upgrade's 480 frames, its right-click there a Move; the Guard's and the Bike's are taken. The upgrade complete, the
 /// Phantom's Enter is taken and it flies in by the air entry door.
@@ -119,10 +118,9 @@ fn a_tunnel_upgrading_to_tier_3_admits_no_air_unit_until_it_completes() {
     assert_eq!(inside(&t), [phantom]);
 }
 
-/// The plan's acceptance, "Losing the last Tier 3 Tunnel destroys the aircraft inside"
-/// (`factions/syndicate/tunnels.md > Tunnel Network > Losing Tunnels`, "Stranded units": "any unit inside the Tunnel
-/// Network that can no longer exit through any remaining Tunnel (no remaining Tunnel's tier is sufficient for its unit
-/// base category) is **destroyed**"): player 1's Tier 3 Tunnel and a second one far east at Tier 2; a Phantom and a
+/// Losing the last Tier 3 Tunnel destroys the aircraft inside
+/// (`factions/syndicate/tunnels.md > Tunnel Network > Losing Tunnels`, "Stranded units"): player 1's Tier 3 Tunnel and
+/// a second one far east at Tier 2; a Phantom and a
 /// Guard go in by the first, which then falls: the Phantom leaves the game in that tick, the Guard stays inside. With
 /// the second Tunnel at Tier 3 instead, the Phantom stays too.
 #[test]

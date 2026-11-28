@@ -1,11 +1,8 @@
-//! The Dragonfly's landing (design change 0428 point 5; `systems/mechanics/aircraft_landing.md > Vertical`): "**The
-//! Dragonfly** (a Glider) lands and takes off **vertically**, as the Specter at an air door: it approaches its slot at
-//! IdleSpeed, stops over it while it lands (16 frames), and takes off straight up, leaving at IdleSpeed. Landed, it
-//! doesn't move" (`movement::approach`); and the plan's acceptance, "It never stops in the air. It lands from any
-//! heading". **Placeholder (Q0192 point 2)**, the designer's (`systems/mechanics/aircraft_landing.md > Vertical`: "it
-//! slows from MaxSpeed to IdleSpeed 4 GU before the spot, lines up by flying straight on [...] and lands facing the way
-//! it came"): it flies the last 4 grid units at IdleSpeed (`Air::approach_gu`), and its arrival faces the way it came
-//! in.
+//! The Dragonfly's landing (`systems/mechanics/aircraft_landing.md > Vertical`): the Dragonfly (a Glider) lands and
+//! takes off vertically, as the Specter at an air door: it approaches its slot at IdleSpeed, stops over it while it
+//! lands (16 frames), and takes off straight up, leaving at IdleSpeed. Landed, it doesn't move (`movement::approach`);
+//! it never stops in the air, and lands from any heading. **Placeholder (Q0192 point 2)**, the designer's: it flies the
+//! last 4 grid units at IdleSpeed (`Air::approach_gu`), and its arrival faces the way it came in.
 
 use super::*;
 
@@ -37,7 +34,7 @@ fn lands_from(start: Vec2, first: Option<(Vec2, Tick)>) -> Frame {
     lands_on(&frames, B_SLOTS[0], 8)
 }
 
-/// "It lands from any heading": a Dragonfly starting in each of eight directions from [`B`]'s first slot, near (inside
+/// It lands from any heading: a Dragonfly starting in each of eight directions from [`B`]'s first slot, near (inside
 /// its turn at MaxSpeed) and far, facing east from its spawn; and four already at MaxSpeed on a Move, away from the
 /// slot, across it and past it. Each lands on its slot, never stopping in the air, the last of its approach at
 /// IdleSpeed, and comes in on whatever heading its flight gave it: from every quarter of the compass among them.
@@ -89,8 +86,8 @@ fn three_at_once_land_side_by_side() {
     assert_eq!(after, held, "landed, they don't move");
 }
 
-/// **Placeholder (Q0192 point 2)**, the designer's (`systems/mechanics/aircraft_landing.md > Vertical`: "**No free
-/// spot** at its base: a Glider circles over the structure's centre until one frees"): a Dragonfly flying home to an
+/// **Placeholder (Q0192 point 2)**, the designer's (`systems/mechanics/aircraft_landing.md > Vertical`: with no free
+/// spot at its base a Glider circles over the structure's centre until one frees): a Dragonfly flying home to an
 /// Airfield whose slots are all taken flies on to its centre, as a Glider flies to any goal (`movement::glider`), and
 /// takes the first slot freed, flying its approach to it from there. Four are landed on [`A`]; one is rebased onto
 /// [`B`], which lifts it off, and in the same tick a fifth is rebased onto [`A`]: until the first has risen off its

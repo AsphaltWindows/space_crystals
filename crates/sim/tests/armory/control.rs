@@ -1,5 +1,5 @@
 //! A trained unit and its Recruitment Hall's Unit Control (`factions/cults/structures/recruitment_hall.md > Unit
-//! Control Tracking`: "Each Recruit tracks which Recruitment Hall produced it"; slice M5-C's lineages): the Militant is
+//! Control Tracking`): each Recruit tracks which Recruitment Hall produced it, and the Militant is
 //! the Recruit it was trained of, its lineage with it, so the Unit Control it uses is the Recruit's, its Hall's while
 //! the Hall stands and an orphaned point once it is gone. An Armory's queue takes no Unit Control of its own: its units
 //! are counted already (`ArmyResource::taken_by`).
@@ -51,8 +51,9 @@ fn hall(t: &TestSim) -> HallState {
     t.sim().hall_state(HALL).expect("the Hall")
 }
 
-/// The plan's acceptance: "Unit Control is unchanged through training." The Hall's Recruit inside the
-/// Armory is trained into a Militant: the Hall's usage and the player's Unit Control stay as they were every tick of the
+/// Unit Control is unchanged through training. The Hall's Recruit inside the
+/// Armory is trained into a Militant: the Hall's usage and the player's Unit Control stay as they were every tick of
+/// the
 /// training and after it (the Recruit and the Hall's next one in production), and the Militant names the Hall.
 #[test]
 fn unit_control_is_unchanged_through_training() {
@@ -77,7 +78,7 @@ fn unit_control_is_unchanged_through_training() {
     assert_eq!((hall(&t).usage, unit_control(&t, P1)), before);
 }
 
-/// The plan's acceptance: "A Militant from a destroyed Hall's Recruit is an orphan." The Hall goes while its Recruit
+/// A Militant from a destroyed Hall's Recruit is an orphan. The Hall goes while its Recruit
 /// is inside (an orphaned point, `tests/holding/control.rs`); trained, the Militant names the Hall that is gone, and is
 /// the same orphaned point.
 #[test]

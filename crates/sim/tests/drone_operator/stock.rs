@@ -1,8 +1,7 @@
-//! `factions/gdo/units/drone_operator.md > Drone Stock`: "Starts with **1** drone when trained; holds a **maximum of
-//! 1**"; "**Build Drone** [...] once its drone has been used, it purchases/builds a replacement"; "**Not while a drone
-//! is out** (user, 2026-11-26; Q0155): Build Drone can start only once the operator's drone has **ended**" (design
-//! change 0421); "**Build Drone** (hotkey **F**): 50 Space Crystals, 160 frames (10 s)" (`crate::stock`, plan decision
-//! T89).
+//! `factions/gdo/units/drone_operator.md > Drone Stock`: it starts with 1 drone when trained and holds a maximum of 1;
+//! once its drone has been used, it purchases a replacement; Build Drone can start only once the operator's drone has
+//! ended, not while a drone is out; Build Drone (hotkey F) costs 50 Space Crystals, 160 frames (10 s)
+//! (`crate::stock`).
 
 use super::*;
 
@@ -54,7 +53,7 @@ fn build_drone_waits_for_the_drone_to_end() {
     assert_eq!(gate(t.sim(), P1, launch(&[1])), Ok(()));
 }
 
-/// F's price through the bank's checked spend (plan decision T7): refused without the 50 Space Crystals
+/// F's price through the bank's checked spend: refused without the 50 Space Crystals
 /// (`Reject::InsufficientCrystals`); two operators given F together with 70 pay in id order as long as the bank
 /// covers one, so only the first buys.
 #[test]

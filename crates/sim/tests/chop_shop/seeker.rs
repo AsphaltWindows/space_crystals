@@ -1,8 +1,8 @@
 //! The Seeker trained (`factions/cults/units/seeker.md`): of two Recruits, the first of which it is, at full HP and
 //! with no augmentation, and its Unit Control, a point for each of its Recruits' Halls
-//! (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: "A trained unit's Unit Control cost equals
+//! (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`): a trained unit's Unit Control cost equals
 //! the number of Recruits consumed to produce it, with each point of cost attributed to the originating hall of the
-//! respective Recruit").
+//! respective Recruit.
 
 use sc_sim::recruitment::Lineages;
 
@@ -31,10 +31,11 @@ fn hurt(t: &mut TestSim, tick: Tick, unit: ObjectId, attacker: ObjectId) {
     run_checked(t, removed);
 }
 
-/// Design change 0330 (`factions/cults/structures/chop_shop.md`: "**Full HP** (user, 2026-11-26; Q0121): a vehicle comes
-/// out at **full HP**, whatever damage its Recruits had"; `factions/cults/augmentation.md > Persistence`: "if augmented
-/// Recruits are consumed to produce a vehicle, their Augmentations are lost"). Two Recruits with both Augmentations
-/// (MaxHP 50 at no research), each hit once, 47 HP, are trained in KindMenu\[Both\]: the Seeker is the first of them, at
+/// A vehicle comes out at full HP, whatever damage its Recruits had (`factions/cults/structures/chop_shop.md`), and if
+/// augmented Recruits are consumed to produce one, their Augmentations are lost (`factions/cults/augmentation.md >
+/// Persistence`). Two Recruits with both Augmentations
+/// (MaxHP 50 at no research), each hit once, 47 HP, are trained in KindMenu\[Both\]: the Seeker is the first of them,
+/// at
 /// its full MaxHP of 120, with no augmentation, and its own ForwardMaxSpeed and machine gun.
 #[test]
 fn two_damaged_augmented_recruits_make_a_seeker_at_full_hp_with_no_augmentation() {
@@ -132,8 +133,8 @@ fn usage_of(t: &TestSim, units: &[ObjectId]) -> (u32, u32, u32) {
     (point(H1), point(H2), with.orphaned(P1))
 }
 
-/// The plan's acceptance: "a Seeker counts 1 against each of its two Recruits' Halls. Losing one Hall
-/// makes half of it an orphan." A Seeker trained of a Recruit of each of two Halls names them both (`Object::lineage`,
+/// A Seeker counts 1 against each of its two Recruits' Halls. Losing one Hall
+/// makes half of it an orphan. A Seeker trained of a Recruit of each of two Halls names them both (`Object::lineage`,
 /// `Sim::train`: the second Recruit's entry appended), a point of its Unit Control cost of 2 at each; the player's
 /// Unit Control is the same in the tick it comes out as in the tick before, its two Recruits' points now its own. Once
 /// one Hall is gone, its point is an orphan, and the other Hall's stays.

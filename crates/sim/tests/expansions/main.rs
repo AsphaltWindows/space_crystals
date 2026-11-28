@@ -1,10 +1,9 @@
-//! A Tunnel's expansions (slice M4-F; `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > ExpandMenu`,
+//! A Tunnel's expansions (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > ExpandMenu`,
 //! `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`, `factions/syndicate/tunnel_menus.md >
-//! Expansions under construction`; design changes 0239, 0240, 0241 and 0254), through the gate, one test binary:
+//! Expansions under construction`), through the gate, one test binary:
 //! - `placing`: where an expansion may go: inside the Tunnel's area, on Drillable ground, clear of every
 //!   structure and resource, ground units standing on it or not, its ghost judging
-//!   by what the owner knows and the command by the truth. No lingering ghost can be in its way (0290: "No ghost check
-//!   is needed"), and none is checked;
+//!   by what the owner knows and the command by the truth. No lingering ghost can be in its way, and none is checked;
 //! - `building`: the click pays and takes Tunnel Space, the frames and the HP, completion, the one operation, and Eject
 //!   meanwhile;
 //! - `cancelling`: the refunds by the Tunnel's X and by the site's own Cancel Construction, and the site gone

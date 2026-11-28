@@ -1,14 +1,12 @@
-//! Out of the air exit door (`factions/syndicate/tunnel_menus.md > EjectMenu`: "**Air units** leave through the Tier 3
-//! **air exit door**, in parallel with ground units; since aircraft don't collide, the door has its own **exit rate:
-//! one aircraft per 8 frames (0.5 s), placeholder**"; plan decision T96: "Eject entries for air kinds release from the
-//! air exit door on their own lane, one per 8 frames, beside the ground lane. The queue keeps its order within each
-//! lane"), and the rise out of it (design change 0431: "it **rises** out of the exit door over **16 frames (1 s)**
-//! [...], and it can be hit during both **as an air unit**. At the doors' rate (one aircraft per 8 frames) up to two
-//! Phantoms rise at once").
+//! Out of the air exit door (`factions/syndicate/tunnel_menus.md > EjectMenu`): air units leave through the Tier 3 air
+//! exit door, in parallel with ground units; since aircraft don't collide, the door has its own exit rate, one
+//! aircraft per 8 frames (0.5 s), a placeholder. Air kinds release from the door on their own lane beside the ground
+//! lane, and the queue keeps its order within each lane. And the rise out of it: a Phantom rises over 16 frames (1 s),
+//! and can be hit during it as an air unit; at the doors' rate up to two Phantoms rise at once.
 
 use super::*;
 
-/// The plan's acceptance, "Five Phantoms come out one every 8 ticks, while Guards walk out of Side A at the same time":
+/// Five Phantoms come out one every 8 ticks, while Guards walk out of Side A at the same time:
 /// five Phantoms and three Guards trained into the network, all eight ejected in one tick, the Phantoms first in the
 /// queue. The air lane lets the first Phantom out in that tick, over the air exit door, and each of the others 8 ticks
 /// after the one before, in the queue's order; Side A's ground lane lets the first Guard out in that tick too, on the
@@ -62,7 +60,7 @@ fn five_phantoms_come_out_one_every_8_ticks_while_guards_walk_out_of_side_a() {
     assert!(queued(&t, T1).is_empty() && inside(&t).is_empty());
 }
 
-/// Design change 0431's "up to two Phantoms rise at once": two Phantoms ejected together, the second 8 ticks after
+/// Up to two Phantoms rise at once: two Phantoms ejected together, the second 8 ticks after
 /// the first by the door's rate. Each appears over the air exit door with its rise at 0 of 16 ticks, the second while
 /// the first has done 8; from then until the first's rise ends both are rising, 8 ticks, the first ahead of the second
 /// by 8; the first's ends 16 ticks after it came out, the second's 16 after it did. Neither has an order: each stays
@@ -115,12 +113,11 @@ fn two_phantoms_ejected_8_frames_apart_are_both_rising_at_once() {
     assert_eq!(exits(&t, T1), [(out, first), (out + DOOR_RATE, second)]);
 }
 
-/// Design change 0431's "it can be hit during both **as an air unit**": a Phantom rallied north comes out over the air
+/// A Phantom can be hit during its rise as an air unit: a Phantom rallied north comes out over the air
 /// exit door, and in the next tick player 2's Guard, 96 su east of the door off the Tunnel's roof (its laser's
-/// TargetDomain is Universal), and player 2's Peacekeeper beside it (its TargetDomain is Ground: "a Peacekeeper hits
-/// it" in the brief can't be, a reading for the Director) are ordered to attack it. The Guard hits it while it rises,
-/// still over the door; the Peacekeeper never does, and its right-click on the Phantom is a Move to it, not an Attack
-/// (`orders::resolution`), as on any air unit.
+/// TargetDomain is Universal), and player 2's Peacekeeper beside it (its TargetDomain is Ground) are ordered to attack
+/// it. The Guard hits it while it rises, still over the door; the Peacekeeper never does, and its right-click on the
+/// Phantom is a Move to it, not an Attack (`orders::resolution`), as on any air unit.
 #[test]
 fn a_rising_phantom_is_an_air_target() {
     let mut t = hangar();

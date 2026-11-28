@@ -5,10 +5,10 @@ use sc_sim::{Command, OrderKind};
 
 use super::*;
 
-/// The plan's acceptance, "Energy: start, cap and regeneration, exact in integers": a Disciple of the map's starts at
+/// Energy: start, cap and regeneration, exact in integers: a Disciple of the map's starts at
 /// 50, and each tick adds 2048 exactly; one spawned in tick 1 has its start at that tick's end, as an object a command
-/// brings in regenerates from the next tick (`docs/architecture/tick-pipeline.md > Tick pipeline`). 150 points to go take each 4800 ticks,
-/// 300 s, to the tick, and then the energy stays at 200.
+/// brings in regenerates from the next tick (`docs/architecture/tick-pipeline.md > Tick pipeline`). 150 points to go
+/// take each 4800 ticks, 300 s, to the tick, and then the energy stays at 200.
 #[test]
 fn a_disciple_regenerates_from_50_to_200_in_300_seconds_exactly() {
     let mut t = cults().spawn(DISCIPLE, Some(P1), point(300.0, 300.0)).start();
@@ -37,9 +37,9 @@ fn a_disciple_regenerates_from_50_to_200_in_300_seconds_exactly() {
     assert_eq!(shown, Some((200.0, 200.0)), "in points");
 }
 
-/// Placeholder (not in the design: "It regenerates naturally over time" names no exception): a Disciple inside a
-/// building, a Garrison (`factions/cults/structures/garrison.md`: it takes the Cults' infantry), regenerates as on the
-/// map, and comes out with what it gained inside.
+/// Placeholder (not in the design: the Disciple's energy regenerates naturally over time and names no exception): a
+/// Disciple inside a building, a Garrison (`factions/cults/structures/garrison.md`: it takes the Cults' infantry),
+/// regenerates as on the map, and comes out with what it gained inside.
 #[test]
 fn a_disciple_inside_a_garrison_regenerates_too() {
     let mut t = cults()

@@ -1,15 +1,13 @@
-//! A Hand of Heaven driving through enemy infantry (`systems/units.md > UnitCollision > Crushing`: "**Pathing
-//! exception to hard collision**: crushers may path and drive through crushable enemies — those enemies are not
-//! obstacles to them"; "**Trigger**: [...] while the crusher has any speed (Locomotion = Moving, Reversing or
-//! **Stopping** [...])"), and past a Guard, which isn't crushable (`systems/units.md > HeavyInfantry`: "cannot be
-//! crushed").
+//! A Hand of Heaven driving through enemy infantry (`systems/units.md > UnitCollision > Crushing`): crushers may path
+//! and drive through crushable enemies, which are not obstacles to them, while the crusher has any speed (Locomotion
+//! = Moving, Reversing or Stopping); and past a Guard, which isn't crushable (`systems/units.md > HeavyInfantry`).
 
 use sc_sim::{MoveStatus, ObjectId, OrderKind, SpawnAt};
 
 use super::{GUARD, HAND, P1, P2, PEACEKEEPER, alive, any_died, centre, crushes, facing, flat, move_to};
 
-/// The plan's acceptance: "A moving test tracked unit drives through 5 enemy Peacekeepers. All die, and its path stays
-/// straight." Player 2's Peacekeepers stand a tile apart on the tank's way east, from (5, 4) to (9, 4); the tank,
+/// A moving test tracked unit drives through 5 enemy Peacekeepers. All die, and its path stays
+/// straight. Player 2's Peacekeepers stand a tile apart on the tank's way east, from (5, 4) to (9, 4); the tank,
 /// sent from (2, 4) to (20, 4), crushes each as it reaches it, in order, and never leaves its line nor turns.
 #[test]
 fn driving_through_five_enemy_peacekeepers_crushes_them_all_on_a_straight_path() {
@@ -66,7 +64,7 @@ fn backing_up_through_an_enemy_peacekeeper_crushes_it() {
     assert!(!any_died(&t));
 }
 
-/// "Heavy Infantry (Guards) are never crushed": player 2's Guard on the tank's way east is an obstacle to it, as any
+/// Heavy Infantry (Guards) are never crushed: player 2's Guard on the tank's way east is an obstacle to it, as any
 /// unit that isn't crushable. The tank goes round it and gets where it was sent; the Guard is never crushed.
 #[test]
 fn a_guard_is_never_crushed() {

@@ -10,8 +10,8 @@ fn east_of_a() -> [Vec2; 3] {
     [0.0, 96.0, 192.0].map(|dy| A_AT + Vec2::new(448.0, dy))
 }
 
-/// "An Airfield **can't queue another aircraft** if its assignments plus the aircraft already in its production
-/// queue would exceed 4": with 3 Hornets assigned and 1 queued, Q is refused (`Reject::AirfieldFull`, the client's
+/// An Airfield can't queue another aircraft if its assignments plus the aircraft already in its production
+/// queue would exceed 4: with 3 Hornets assigned and 1 queued, Q is refused (`Reject::AirfieldFull`, the client's
 /// "Airfield full") and the bank keeps everything; the other Airfield still trains. Once one of the 3 is gone, Q works.
 #[test]
 fn an_airfield_holds_four_aircraft_its_queue_counting() {
@@ -35,10 +35,10 @@ fn an_airfield_holds_four_aircraft_its_queue_counting() {
     assert_eq!(gate(t.sim(), P1, &train(A)), Err(Reject::AirfieldFull));
 }
 
-/// "**Reassigning** an aircraft to another Airfield is possible only if that Airfield has room [...] Input: select the
-/// aircraft and **right-click the other Airfield**": its right-click there is a Rebase, which assigns it; on its own
-/// Airfield, a Return to Base (`systems/mechanics/aircraft_landing.md > Assigned base`: "Right-clicking its own
-/// Airfield does the same"). A Rebase onto a full one, its queue counting, is refused (`Reject::AirfieldFull`), and of
+/// Reassigning an aircraft to another Airfield is possible only if that Airfield has room: select the
+/// aircraft and right-click the other Airfield. Its right-click there is a Rebase, which assigns it; on its own
+/// Airfield, a Return to Base (`systems/mechanics/aircraft_landing.md > Assigned base`). A Rebase onto a full one, its
+/// queue counting, is refused (`Reject::AirfieldFull`), and of
 /// a group only as many as it has room for move over, the first ones; the rest keep theirs.
 #[test]
 fn a_right_click_on_another_airfield_with_room_reassigns() {
@@ -131,8 +131,8 @@ fn only_aircraft_rebase_and_only_onto_an_own_airfield() {
     );
 }
 
-/// "**Airfield destroyed**: its aircraft become **unassigned** [...] **There is no automatic reassignment**", and
-/// "An unassigned aircraft has no base [...] Return to Base is unavailable until it is reassigned": with A gone, its
+/// A destroyed Airfield's aircraft become unassigned, with no automatic reassignment, and an unassigned aircraft has no
+/// base: Return to Base is unavailable until it is reassigned. With A gone, its
 /// Hornets have no base, though B has room, and F is refused (`Reject::NoBase`) until a right-click on B reassigns one.
 /// A Hornet on its way home when its Airfield goes stops, drifting to rest short of where it stood.
 #[test]

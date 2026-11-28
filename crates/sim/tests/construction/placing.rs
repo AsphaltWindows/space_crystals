@@ -1,4 +1,4 @@
-//! Place, through the placement check (`sc_sim::placement`) as it applies (plan decision T4): a valid Place, a
+//! Place, through the placement check (`sc_sim::placement`) as it applies: a valid Place, a
 //! refused one and why, and a Place checked against what the tick's earlier commands left.
 
 use super::*;
@@ -126,8 +126,8 @@ fn a_placed_building_is_on_the_map_in_its_orientation() {
     );
 }
 
-/// The plan's acceptance, an invalid Place, for each problem of the placement check (`crate::placement`): the
-/// command is refused, the building stays ready, and the event lists the problems (plan decision T4). The check's
+/// An invalid Place, for each problem of the placement check (`crate::placement`): the
+/// command is refused, the building stays ready, and the event lists the problems. The check's
 /// `NotAStructure` never comes up: a ready building is a structure. Then a valid Place of each: the plate goes onto
 /// the patch and mines it, 48 ticks after its placement.
 #[test]

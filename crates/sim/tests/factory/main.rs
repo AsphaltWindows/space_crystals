@@ -1,21 +1,21 @@
-//! The Factory, Advanced Mechanics, the Industrial Powerplant, the Raptor and the Twister (slice M6-GF;
-//! `factions/gdo/structures/factory.md`, `factions/gdo/structures/advanced_mechanics.md`,
+//! The Factory, Advanced Mechanics, the Industrial Powerplant, the Raptor and the Twister
+//! (`factions/gdo/structures/factory.md`, `factions/gdo/structures/advanced_mechanics.md`,
 //! `factions/gdo/structures/industrial_powerplant.md`, `factions/gdo/units/raptor.md`,
-//! `factions/gdo/units/twister.md`; design changes 0366, 0441, 0446, 0447 and 0451), through the gate, one test
+//! `factions/gdo/units/twister.md`), through the gate, one test
 //! binary:
 //! - `buildings`: the Deployment Center constructs the Factory behind a Barracks, Advanced Mechanics behind a Factory
-//!   and the Industrial Powerplant behind Advanced Mechanics, each refused without its TechPrerequisite, at 0366's cost
+//!   and the Industrial Powerplant behind Advanced Mechanics, each refused without its TechPrerequisite, at its cost
 //!   and time; the Powerplant's +60 counts in the Power summary;
 //! - `production`: the Factory trains the Raptor for 100 Space Crystals in 240 frames and the Twister for 125 and a
 //!   Supply in 320, Unit Control 2 each, reserved as production starts; with no Supply the Twister is refused;
 //! - `exit`: a Factory starts with its rally point 3 grid units out of side B, however it is turned; five
 //!   Raptors queued with no orders come out of side B one by one, facing out, their boxes turned with them, never
 //!   overlapping, and drive off to the rally point, the doorway never stalling;
-//! - `parking`: design change 0451's Verification at the Factory, five Raptors and five Twisters parking round the
+//! - `parking`: five Raptors and five Twisters parking round the
 //!   default rally point, all ten out with the doorway never stalling; with the point cleared, the second stands in
 //!   the doorway and the third waits inside;
 //! - `raptor`: its homing missile hits a running Peacekeeper at Range 6, one every 32 frames, its turret tracking
-//!   while its hull drives; `raptor::close_range`, question Q0184's cases for it, the Raptor as built: a target near
+//!   while its hull drives; `raptor::close_range`, the Raptor's cases at close range: a target near
 //!   the rim of its turning circle, which it gives up, and Attack Ground, which its attack can't take;
 //! - `twister`: its machine gun, on a turret that turns all the way round, hits a Sparrow; an Attack on a Peacekeeper
 //!   is refused.
@@ -45,15 +45,14 @@ const RAPTOR: ObjectKind = ObjectKind::Raptor;
 const TWISTER: ObjectKind = ObjectKind::Twister;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 
-/// `factions/gdo/structures/factory.md > Produces`: "Raptor: 100 Space Crystals, 240 frames (15 seconds)
-/// (placeholder)", "Twister: 125 Space Crystals, 320 frames (20 seconds) (placeholder)", and its "+ 1 Supply" (design
-/// change 0441).
+/// `factions/gdo/structures/factory.md > Produces`: the Raptor's cost (100 Space Crystals, 240 frames, a placeholder),
+/// the Twister's (125 Space Crystals, 320 frames, a placeholder), and its 1 Supply.
 const RAPTOR_PRICE: u32 = 100;
 const RAPTOR_FRAMES: Tick = 240;
 const TWISTER_PRICE: u32 = 125;
 const TWISTER_FRAMES: Tick = 320;
 
-/// "3 grid units" (`core/entities.md > Entrance and exit > Exit Doorway` point 7, placeholder distance), space units.
+/// 3 grid units (`core/entities.md > Entrance and exit > Exit Doorway` point 7, a placeholder distance), space units.
 const RALLY_OUT: f32 = 3.0 * 64.0;
 
 // The objects of [`works`], by id: 1 player 1's Deployment Center on tiles (2, 2) to (5, 5) (Power +30), 2 and 3 their

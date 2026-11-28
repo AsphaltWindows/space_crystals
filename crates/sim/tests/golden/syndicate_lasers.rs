@@ -1,5 +1,5 @@
-//! The Laser Battery's golden game (slice M6-SL; `factions/syndicate/units/laser_battery.md`,
-//! `factions/syndicate/structures/vehicle_assembly.md`, design change 0369): a Tier 2 Tunnel's Vehicle Assembly trains
+//! The Laser Battery's golden game (`factions/syndicate/units/laser_battery.md`,
+//! `factions/syndicate/structures/vehicle_assembly.md`): a Tier 2 Tunnel's Vehicle Assembly trains
 //! a
 //! Laser Battery behind an Optics Lab, which comes out of the Tunnel Network and surges at a GDO Factory until its
 //! battery is empty, stops and charges, Amplifies, deploys, and shoots down a Sparrow.

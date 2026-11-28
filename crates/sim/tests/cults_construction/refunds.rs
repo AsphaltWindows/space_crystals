@@ -1,14 +1,15 @@
-//! The refunds of a group's Build (`factions/cults/economy.md > Build Command`, `> Cancel Construction`; design change
-//! 0340, `factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`): paid once as it is
+//! The refunds of a group's Build (`factions/cults/economy.md > Build Command`, `> Cancel Construction`,
+//! `factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`): paid once as it is
 //! given, it comes back once, as the last Recruit holding it drops it before its site starts, and never after the
-//! start; X on the site refunds 75% of it. A failed order is refunded once in full (design change 0339,
-//! `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`): those that fail on arrival
+//! start; X on the site refunds 75% of it. A failed order is refunded once in full
+//! (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`): those that fail on arrival
 //! are `footprint`'s.
 
 use super::*;
 
-/// Design change 0340's verification (`> Group construction refunds`: "the cost is refunded only once **no Recruit of
-/// the group still holds the order**"): "Re-order 2 of 3 builders: no refund. Re-order the third: full refund." Two of
+/// The cost is refunded only once no Recruit of the group still holds the order
+/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`): re-order 2 of 3 builders: no
+/// refund; re-order the third: full refund. Two of
 /// three re-ordered before the site starts give nothing back, and the ghost stays; the third gives the price back,
 /// once, and the ghost goes.
 #[test]
@@ -37,8 +38,9 @@ fn two_of_three_reordered_give_nothing_back_and_the_third_the_full_price() {
     assert!(sites(&t).is_empty());
 }
 
-/// Design change 0340 (`> Group construction refunds`): "**All builders killed** before the start: **full refund**":
-/// the group killed one by one before its site starts, the price comes back once, as the last dies.
+/// All builders killed before the start: full refund
+/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`): the group killed one by one
+/// before its site starts, the price comes back once, as the last dies.
 #[test]
 fn the_group_killed_before_the_start_is_refunded_once() {
     let mut t = world(4);
@@ -55,9 +57,9 @@ fn the_group_killed_before_the_start_is_refunded_once() {
     assert!(t.sim().pending_builds(P1).is_empty());
 }
 
-/// `> Build Command`: "Once construction has started, the order can no longer be cancelled through the Recruits":
-/// once the site stands, nothing comes back when its builders are re-ordered or killed; the site stays, stalled, for
-/// them or others to Assist.
+/// Once construction has started, the order can no longer be cancelled through the Recruits
+/// (`factions/cults/economy.md > Build Command`): once the site stands, nothing comes back when its builders are
+/// re-ordered or killed; the site stays, stalled, for them or others to Assist.
 #[test]
 fn after_the_start_nothing_comes_back() {
     let mut t = world(4);
@@ -75,8 +77,9 @@ fn after_the_start_nothing_comes_back() {
     assert!(object(&t, site).is_site());
 }
 
-/// Design change 0340 (`> Group construction refunds`): "each queued building is refunded in full when its **last
-/// holder drops it** before its construction starts". A Shift chain of two, the group re-ordered once the first site
+/// Each queued building is refunded in full when its last holder drops it before its construction starts
+/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`). A Shift chain of two, the
+/// group re-ordered once the first site
 /// stands: the second building, still queued, comes back in full, once, as the last of them drops it; the first,
 /// started, stays paid.
 #[test]
@@ -122,8 +125,8 @@ fn cancelling_the_site_refunds_75_of_100() {
     }
 }
 
-/// Design change 0340 (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`): "After
-/// Cancel Construction: Recruits with more orders queued (e.g. Shift-queued buildings) **go on to them**". X on the
+/// After Cancel Construction, Recruits with more orders queued (e.g. Shift-queued buildings) go on to them
+/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`). X on the
 /// first site of a Shift chain of two: the group builds the second, paid as it was given and never refunded.
 #[test]
 fn after_a_cancel_the_group_goes_on_to_its_queued_building() {

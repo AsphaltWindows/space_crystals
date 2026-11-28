@@ -1,15 +1,13 @@
 //! Who may stand on the footprint as a group's site starts (`factions/cults/economy.md > Cults Building Mechanics >
-//! Group construction rules`, slice M5-J1): design change 0362, "the site **waits** for Recruits of the same
-//! order who stand on the footprint to step off, then starts. Only other units fail it", in place of design change
-//! 0339's "including Recruits of the same order"; and 0339's rule for the others, "**the whole order fails** (refunded
-//! once in full ...)", the check on arrival being the truth (`core/entities.md > Placement Validation > Worker-Built
-//! Structures`).
+//! Group construction rules`): the site waits for Recruits of the same order who stand on the footprint to step off,
+//! then starts; only other units fail it, and then the whole order fails (refunded once in full), the check on arrival
+//! being the truth (`core/entities.md > Placement Validation > Worker-Built Structures`).
 
 use sc_sim::{Placement, TileProblem};
 
 use super::*;
 
-/// `factions/cults/units/recruit.md > Constructs`: "RecruitmentHall: 300 Space Crystals".
+/// `factions/cults/units/recruit.md > Constructs`: the RecruitmentHall's price, 300 Space Crystals.
 const HALL_PRICE: u32 = 300;
 
 /// A Storage's footprint west of [`SITE`], touching it: tiles (17, 14) to (19, 15), x 1088..1280 and y 896..1024.
@@ -31,8 +29,8 @@ fn walk_over(t: &TestSim, n: u32) -> bool {
     current.is_some_and(|active| matches!(active.state, Behaviour::Build(walk) if walk.arrived))
 }
 
-/// Design change 0362's first verification: "Place a building under a group of Recruits: they walk off, and
-/// construction starts with no failure." Nine Recruits stand on a Recruitment Hall's footprint, tiles (20, 14) to
+/// Place a building under a group of Recruits: they walk off, and
+/// construction starts with no failure. Nine Recruits stand on a Recruitment Hall's footprint, tiles (20, 14) to
 /// (23, 17), in three rows of three 80 su apart round its middle. Given the Build, those nearest its edges are soon at
 /// their spots beside it, and the site waits while the others still stand on it; they walk off to their own spots, and
 /// the site starts, paid once and never refunded, every one of them on an Assist of it, and all nine build it.
@@ -85,9 +83,8 @@ fn a_building_placed_under_a_group_of_recruits_starts_once_they_have_walked_off(
     assert!(failures(&t).is_empty());
 }
 
-/// Design change 0362 ("the site **waits** for Recruits of the same order who stand on the footprint to step off,
-/// then starts"), in place of 0339's third verification ("A Recruit of the order standing on the ghost at the first
-/// arrival fails the order with a full refund"): one Recruit of the group stands at its spot beside the footprint, the
+/// The site waits for Recruits of the same order who stand on the footprint to step off,
+/// then starts: one Recruit of the group stands at its spot beside the footprint, the
 /// other on its middle. The first is there at once, and the site waits, its ghost lingering and its price paid, while
 /// the second walks off the footprint to its own spot; then it starts, the first arrival named, with no failure, and
 /// the two build it.
@@ -120,8 +117,7 @@ fn the_site_waits_for_a_recruit_of_the_order_to_step_off_the_footprint() {
     assert_eq!(crystals(&t), BANK - STORAGE_PRICE, "paid once, never refunded");
 }
 
-/// Design change 0362's second verification: "An enemy standing there fails it with a refund" ("Only other units fail
-/// it"; 0339: "**the whole order fails** (refunded once in full ...)"). A Recruit of player 2's stands on the footprint
+/// An enemy standing on the footprint fails the order with a refund. A Recruit of player 2's stands on the footprint
 /// as the first of the group gets within reach: the whole order fails, once, its problems the tile under the enemy,
 /// and is refunded once, its ghost gone and the group idle.
 #[test]
@@ -144,7 +140,7 @@ fn an_enemy_on_the_site_fails_the_whole_order_refunded_once() {
     }
 }
 
-/// Design change 0362 ("Only other units fail it"): a Recruit of player 1's that isn't on the order, standing on the
+/// Only other units fail it: a Recruit of player 1's that isn't on the order, standing on the
 /// footprint as the first of the group gets within reach, fails the whole order as an enemy does, refunded once.
 #[test]
 fn an_own_recruit_not_on_the_order_fails_it_too() {
@@ -164,10 +160,10 @@ fn an_own_recruit_not_on_the_order_fails_it_too() {
     assert!(group.iter().all(|&n| idle(&t, n)) && idle(&t, 6));
 }
 
-/// Design change 0372 (answering Q0131; `factions/cults/economy.md > Cults Building Mechanics > Group construction
-/// rules`): "**A Recruit holding this Build queued** behind another order (a Shift chain) counts as one of the order's
-/// own Recruits ...: the site waits until it steps off, e.g. once it has finished the earlier building and walks
-/// over". #2 builds a Storage alone, at its spot west of [`SITE`]; then #2 and #3 are given, with Shift, a second
+/// A Recruit holding this Build queued behind another order (a Shift chain) counts as one of the order's own Recruits
+/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`): the site waits until it steps
+/// off, e.g. once it has finished the earlier building and walks over. #2 builds a Storage alone, at its spot west of
+/// [`SITE`]; then #2 and #3 are given, with Shift, a second
 /// Storage touching the first on that side, [`SITE_WEST`], whose footprint holds #2's spot. #3 takes it at once and is
 /// soon beside it, and the second site waits for #2, which builds the first until it is built, then walks off to its
 /// own spot beside the second; then the second starts. No failure, and each building paid once.
@@ -207,9 +203,9 @@ fn a_recruit_holding_the_order_queued_holds_the_site_back_until_it_walks_off() {
 /// y 832..1088. Its Recruitment Area, 3 tiles further on every side, lies on the map.
 const HALL_WEST: TilePos = TilePos::new(16, 13);
 
-/// Design change 0372's Verification: "With 2 Recruits, Build a Storage, then Shift-place a Hall whose footprint
+/// With 2 Recruits, Build a Storage, then Shift-place a Hall whose footprint
 /// covers one Recruit's work spot at the Storage. The Hall site waits, and starts once that Recruit leaves the
-/// footprint." #2 builds the Storage on [`SITE`] from its west face, and #3 from its north face at the west end; then
+/// footprint. #2 builds the Storage on [`SITE`] from its west face, and #3 from its north face at the west end; then
 /// both are given, with Shift, a Hall west of it, [`HALL_WEST`], whose footprint holds #2's spot and touches #3's.
 /// Once the Storage is built, #3 is soon beside the Hall while #2 still stands on its footprint, and the site waits
 /// for #2 to walk off to a spot of its own; then it starts. No failure, and each building paid once.

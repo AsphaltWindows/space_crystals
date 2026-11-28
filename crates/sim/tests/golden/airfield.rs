@@ -1,5 +1,5 @@
-//! The GDO's air golden game (slice M6-GH2, plan decision T88; `factions/gdo/structures/airfield.md`,
-//! `factions/gdo/units/hornet.md`, design changes 0428 and 0458): an Airfield's four Hornets, three rebased onto it and
+//! The GDO's air golden game (`factions/gdo/structures/airfield.md`, `factions/gdo/units/hornet.md`): an Airfield's
+//! four Hornets, three rebased onto it and
 //! one it trains, which appears landed on the last free slot, raid a block of Recruits, which can't hit back: their
 //! missiles' bursts hit several Recruits at once. Out of ammo, each flies home by itself, lands on a free slot and
 //! rearms, then stays landed until the second raid lifts them off and kills the rest; sent home (F), the four land
@@ -100,9 +100,9 @@ fn all_home(sim: &Sim, order: bool) {
 /// Recruits stand on Hold 17 grid units east. In tick 1 the Airfield queues a Hornet, and the three in the air are
 /// rebased onto it (`OrderKind::Rebase`, a right-click on it): each flies to the first slot free in id order and lands
 /// there in 16 frames. The trained one appears at [`OUT`] landed on the last, south-east, and with no rally point stays
-/// there (design change 0428 point 2). At the first of [`RAIDS`] the four lift off and AttackMove east: their missiles
-/// burst over the block (`TargetType::AoE`, 32 su, design change 0458), each hitting the Recruits within its circle,
-/// each by its share. As the game played when it was made, a burst hit up to six at once, and the first raid's 20
+/// there. At the first of [`RAIDS`] the four lift off and AttackMove east: their missiles
+/// burst over the block (`TargetType::AoE`, 32 su), each hitting the Recruits within its circle,
+/// each by its share. A burst hit up to six at once, and the first raid's 20
 /// missiles killed six; out of ammo, each Hornet flies home by itself (the automatic return), lands on the first slot
 /// free in id order and rearms its five missiles in 160 frames, and stays landed. The second raid lifts them off again
 /// and kills the other six; the two out of ammo fly home by themselves, the two with a missile left fly on to [`ONTO`].

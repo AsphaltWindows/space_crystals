@@ -12,19 +12,19 @@ use ObjectKind::{
     Barracks, DeploymentCenter as DC, ExtractionFacility as EF, ExtractionPlate as Plate, Generator, Peacekeeper as PK,
 };
 
-/// The reference line's income at `tick` by `> How the opening plays out`, as a trickle: the two starting plates and
-/// the k-th plate built landing at 25·k seconds ("Fully plated at ~2:30 on the reference base (6 plates to build at 25
-/// seconds each)"), each mining [`PLATE_RATE`] from then. Until design change 0236 this model was the GDO column of
-/// `> Economy Targets (GDO vs Colonists)`'s table; since then the column is the line measured (`main.rs`'s `TABLE`,
-/// checked in `colonists.rs`).
+/// The reference line's income at `tick` (`factions/gdo/economy.md > How the opening plays out`), as a trickle: the two
+/// starting plates and the k-th plate built landing at 25·k seconds (fully plated at about 2:30 on the reference base,
+/// 6 plates to build at 25 seconds each), each mining [`PLATE_RATE`] from then. The GDO column of
+/// `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`'s table is the line measured (`main.rs`'s `TABLE`,
+/// checked in `colonists.rs`), not this model.
 fn model(tick: Tick) -> f64 {
     PLATE_RATE * f64::from(2 + (tick / at(0, 25)).min(6))
 }
 
-/// The reference line against `> Opening Economy Baseline`: income at the times of `> Economy Targets (GDO vs
-/// Colonists)`'s table by its plates ([`model`]); the Extraction Facility plating non-stop but for money, the plates
-/// landing every 25 seconds, "fully plated at ~2:30"; "Power is not a constraint in the opening"; and every cost,
-/// build time and lump exactly the design's.
+/// The reference line against `factions/gdo/economy.md > Opening Economy Baseline`: income at the times of
+/// `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`'s table by its plates ([`model`]); the Extraction
+/// Facility plating non-stop but for money, the plates landing every 25 seconds, fully plated at about 2:30; Power is
+/// not a constraint in the opening; and every cost, build time and lump exactly the design's.
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn the_plates_first_line_earns_the_targets_income() {
@@ -32,7 +32,7 @@ fn the_plates_first_line_earns_the_targets_income() {
     g.print(&TABLE.map(|(t, ..)| t.max(1)));
     g.check_design_numbers();
 
-    // The model lands the k-th built plate at 25·k seconds ("6 plates to build at 25 seconds each"). Here each
+    // The model lands the k-th built plate at 25·k seconds. Here each
     // lands then or up to one cycle later: the Extraction Facility waits for its 75 Space Crystals once a Generator
     // took the bank.
     let plates = g.runs_of(Plate);
@@ -45,7 +45,7 @@ fn the_plates_first_line_earns_the_targets_income() {
             "plate {k} landed at {landed} s, the design's at {model} s"
         );
     }
-    // "Fully plated at ~2:30": every patch of the field under a plate.
+    // Fully plated at about 2:30: every patch of the field under a plate.
     assert_eq!(g.plated.len(), 8, "all 8 patches plated");
     let full = seconds(plates[5].placed.unwrap());
     assert!((150.0..=153.0).contains(&full), "fully plated at {full} s");
@@ -73,10 +73,11 @@ fn the_plates_first_line_earns_the_targets_income() {
     );
 }
 
-/// `> How the opening plays out`: "from about 1:00 a Generators-only Deployment Center floats Space Crystals (~300
-/// banked by 1:30, ~600 by 2:00)". The bank lags a trickle's by less than a lump per plate (5 plates at 1:30, 6 at
-/// 2:00) and by 10 more for the Extraction Facility's wait for money at 0:50, which lands two plates 1.5 s later than
-/// a trickle would; the design's figures are round, to 15 either way.
+/// `factions/gdo/economy.md > How the opening plays out`: from about 1:00 a Generators-only Deployment Center floats
+/// Space Crystals (about 300 banked by 1:30, about 600 by 2:00). The bank lags a trickle's by less than a lump per
+/// plate
+/// (5 plates at 1:30, 6 at 2:00) and by 10 more for the Extraction Facility's wait for money at 0:50, which lands two
+/// plates 1.5 s later than a trickle would; the design's figures are round, to 15 either way.
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn a_generators_only_deployment_center_floats_crystals() {
@@ -93,10 +94,11 @@ fn a_generators_only_deployment_center_floats_crystals() {
     }
 }
 
-/// `> How the opening plays out`: "Opening with a Generator delays the first plate by ~11 seconds and costs ≈ 8% of
-/// income by 3:00", against the reference line. The delay is a wait for 75 Space Crystals from two plates, 11.25 s
-/// as a trickle and up to one cycle more with lumps. The income is what the plates mined by 3:00; each second the
-/// later plates land later costs about half a point, so the lumps' up to 3 s give 2 points either way.
+/// `factions/gdo/economy.md > How the opening plays out`: opening with a Generator delays the first plate by about 11
+/// seconds and costs about 8% of income by 3:00, against the reference line. The delay is a wait for 75 Space Crystals
+/// from two plates, 11.25 s as a trickle and up to one cycle more with lumps. The income is what the plates mined by
+/// 3:00; each second the later plates land later costs about half a point, so the lumps' up to 3 s give 2 points either
+/// way.
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn opening_with_a_generator_delays_the_first_plate_and_costs_income() {
@@ -128,11 +130,11 @@ fn opening_with_a_generator_delays_the_first_plate_and_costs_income() {
     assert_eq!(g.negative(), Vec::<Tick>::new());
 }
 
-/// `> How the opening plays out`: "Fastest clean Barracks (Plate, Generator, Generator, Barracks) starts at ~46
-/// seconds and finishes at ~56 seconds", "≈48 s instead of 45.8 s" with lumps (`> ExtractionPlate > Paid in
-/// lumps`): a wait for money, so up to one cycle after the trickle's 45.8 s. Power never goes negative ("building
-/// one without going negative requires two Generators first"). Slice M2-D1 measured it first (its mini-oracle):
-/// started in tick 769 and ready at the end of tick 928, pinned here.
+/// `factions/gdo/economy.md > How the opening plays out`: the fastest clean Barracks (Plate, Generator, Generator,
+/// Barracks) starts at about 46 seconds and finishes at about 56 seconds, about 48 s instead of 45.8 s with lumps
+/// (`factions/gdo/economy.md > ExtractionPlate > Paid in lumps`): a wait for money, so up to one cycle after the
+/// trickle's 45.8 s. Power never goes negative (building one without going negative requires two Generators first).
+/// Measured: started in tick 769 and ready at the end of tick 928, pinned here.
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn the_fastest_clean_barracks_starts_at_about_48_seconds() {
@@ -164,10 +166,11 @@ fn the_fastest_clean_barracks_starts_at_about_48_seconds() {
     assert_eq!((power.generated, power.consumed), (70, 54));
 }
 
-/// `> How the opening plays out`: "An all-in Barracks (halting everything else) can start at ~15 seconds, but
-/// leaves power at −21, so plates and Peacekeeper production run at ~59% speed until Generators catch up." The line:
-/// the Barracks first, nothing bought before it; then a Peacekeeper, a plate and a Peacekeeper at −21; then two
-/// Generators, built at full speed all the same, and a last Peacekeeper at −4, after the first Generator.
+/// `factions/gdo/economy.md > How the opening plays out`: an all-in Barracks (halting everything else) can start at
+/// about 15 seconds, but leaves power at −21, so plates and Peacekeeper production run at about 59% speed until
+/// Generators catch up. The line: the Barracks first, nothing bought before it; then a Peacekeeper, a plate and a
+/// Peacekeeper at −21; then two Generators, built at full speed all the same, and a last Peacekeeper at −4, after the
+/// first Generator.
 /// 30 / 51 is 58.8%: a Peacekeeper's 80 frames take 136 ticks, a plate's 400 take 680, and the plates' cycles 81.6
 /// ticks.
 #[test]

@@ -1,10 +1,8 @@
-//! Moves (`super`): `systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception, as design
-//! change 0404 (answering Q0148 part 2) rewrote it: "Final step is Locomotion = Moving(idle circle over
-//! TargetLocation), Orientation = Turning(circle path). **The behavior completes when the glider first reaches
-//! TargetLocation** (user, 2026-11-27; Q0148; replaces "does not complete"): the next queued order then starts; with
-//! nothing queued it keeps circling there, as when idle". A Sparrow reaches its point as it arrives within the idle
-//! circle's radius of it, in its flight (phase 5d, `MoveStatus::Arrived`), and its Move completes in the next tick's
-//! phase 5a, where the next queued order starts.
+//! Moves (`super`): `systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception. The behavior
+//! completes when the glider first reaches the target location: the next queued order then starts; with nothing queued
+//! it keeps circling there, as when idle. A Sparrow reaches its point as it arrives within the idle circle's radius of
+//! it, in its flight (phase 5d, `MoveStatus::Arrived`), and its Move completes in the next tick's phase 5a, where the
+//! next queued order starts.
 
 use sc_sim::MoveStatus;
 
@@ -42,9 +40,9 @@ fn circles_idle(t: &mut TestSim, point: Vec2) {
     assert_eq!((current(t, 1), t.mover(1).orbit), (None, Some(point)));
 }
 
-/// A Move alone ends as it always did: a Sparrow sent to a point arrives within the idle circle's radius of it and
+/// A Move alone: a Sparrow sent to a point arrives within the idle circle's radius of it and
 /// circles it, clockwise, at IdleSpeed, on the radius of 1 grid unit, lap after lap. Its Move is its order until it
-/// arrives, and complete in the next tick: it is idle from then on, and circles there "as when idle".
+/// arrives, and complete in the next tick: it is idle from then on, and circles there as when idle.
 #[test]
 fn alone_its_move_completes_as_it_arrives_and_it_circles_the_point() {
     let goal = Vec2::new(1600.0, 640.0);
@@ -58,8 +56,8 @@ fn alone_its_move_completes_as_it_arrives_and_it_circles_the_point() {
     circles_idle(&mut t, goal);
 }
 
-/// Design change 0404's Verification: "Shift-queue Move A then Move B for a Sparrow: it passes A and flies on to B,
-/// then circles at B." Sent east to A, with a Move to B, 1000 su beyond A and 260 su to the south, Shift-queued behind
+/// Shift-queue Move A then Move B for a Sparrow: it passes A and flies on to B, then circles at B. Sent east to A, with
+/// a Move to B, 1000 su beyond A and 260 su to the south, Shift-queued behind
 /// it: its Move to A is its order until it arrives within the idle circle's radius of A, and the Move to B from the
 /// next tick. It flies past A, within that radius, and on to B, never turning back west and never slowing by more than
 /// its Deceleration of a tick (in its arrival's tick at A, where it begins to circle until the Move to B starts); at B
@@ -111,10 +109,10 @@ fn shift_queued_moves_pass_a_and_fly_on_to_b_then_circle_at_b() {
     circles_idle(&mut t, b);
 }
 
-/// A Move with an AttackMove Shift-queued behind it, which waited for ever before design change 0404: the AttackMove
+/// A Move with an AttackMove Shift-queued behind it: the AttackMove
 /// starts the tick after the Sparrow arrives at the Move's point, and takes it on to its own destination, where it is
-/// over (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception: "On arrival at
-/// TargetLocation, transitions to idle circling"), and the Sparrow circles there, idle.
+/// over (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception), and the Sparrow
+/// circles there, idle.
 #[test]
 fn a_queued_attack_move_starts_as_the_move_before_it_arrives() {
     let (a, c) = (Vec2::new(1300.0, 640.0), Vec2::new(2300.0, 640.0));
@@ -131,10 +129,10 @@ fn a_queued_attack_move_starts_as_the_move_before_it_arrives() {
     circles_idle(&mut t, c);
 }
 
-/// Stop and Hold are as they were (`factions/cults/units/sparrow.md > Flight rules`: "**Stop**: it circles where it
-/// is. **Hold Position**: it circles there"; `super::orders`), Shift-queued behind a Move too: each starts the tick
-/// after the Sparrow arrives within the idle circle's radius of the Move's point, and it circles where it is as it
-/// starts, short of the point, not the point itself. The Stop is done at once; the Hold stays its order.
+/// Stop and Hold (`factions/cults/units/sparrow.md > Flight rules`; `super::orders`), Shift-queued behind a Move too:
+/// each starts the tick after the Sparrow arrives within the idle circle's radius of the Move's point, and it circles
+/// where it is as it starts, short of the point, not the point itself. The Stop is done at once; the Hold stays its
+/// order.
 #[test]
 fn a_queued_stop_or_hold_circles_where_the_sparrow_reaches_the_point() {
     for (kind, then) in [(OrderKind::Stop, None), (OrderKind::Hold, Some(OrderKind::Hold))] {

@@ -1,15 +1,13 @@
-//! Switching resources (design change 0256 point 4, `factions/syndicate/units/agent.md > Gathering > Supplies`: "an
-//! Agent carrying Space Crystals that is ordered to gather Supplies goes straight to the station; its crystals are
-//! lost when it picks up the Supply. (Assumed the same the other way: a carried Supply is lost when it mines
-//! crystals.)"). When the old load goes is design change 0292 point 3's: "the old load is lost when the new pick-up or
-//! mining ends, both ways", with the new load; an Agent stopped before then keeps it. And design change 0128 (the
-//! Drone's rule, design change 0255): an Agent that carries a Supply turns round at the station and delivers it
-//! first.
+//! Switching resources (`factions/syndicate/units/agent.md > Gathering > Supplies`): an Agent carrying Space Crystals
+//! that is ordered to gather Supplies goes straight to the station, and its crystals are lost when it picks up the
+//! Supply (and the same the other way). The old load goes when the new pick-up or mining ends, with the new load; an
+//! Agent stopped before then keeps it. And an Agent that carries a Supply turns round at the station and delivers it
+//! first (the Drone's rule).
 
 use super::*;
 
-/// `> Gathering > Space Crystals`: CarryCapacity, 50 Space Crystals per load; MiningDuration, 64 frames (design change
-/// 0294).
+/// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: CarryCapacity, 50 Space Crystals per load;
+/// MiningDuration, 64 frames.
 const CRYSTALS: u32 = 50;
 const MINING: Tick = 64;
 
@@ -34,9 +32,9 @@ fn load_up(t: &mut TestSim, target: u32) {
     run_to(t, &[A], &[STATION], 400, "a load", |t| load(t, A).0 > 0);
 }
 
-/// 0256's Verification: "An Agent carrying 50 crystals, ordered onto a Supply station, picks up a Supply and no
-/// longer carries the crystals." It goes straight there, delivering nothing; it carries its crystals through the
-/// pick-up and loses them as the pick-up ends, with the Supply in hand; and it delivers the Supply.
+/// An Agent carrying 50 crystals, ordered onto a Supply station, picks up a Supply and no longer carries the
+/// crystals. It goes straight there, delivering nothing; it carries its crystals through the pick-up and loses them as
+/// the pick-up ends, with the Supply in hand; and it delivers the Supply.
 #[test]
 fn crystals_are_lost_as_the_supply_pick_up_ends() {
     let mut t = both();
@@ -63,7 +61,7 @@ fn crystals_are_lost_as_the_supply_pick_up_ends() {
     assert_eq!(banks(&t, P1), (before.0, before.1 + 1), "the crystals are lost");
 }
 
-/// "The same the other way": an Agent carrying a Supply, ordered onto a patch, goes straight there, mines with the
+/// The same the other way: an Agent carrying a Supply, ordered onto a patch, goes straight there, mines with the
 /// Supply in hand, loses it as the mining ends, and delivers 50 Space Crystals at the crystal hatch.
 #[test]
 fn a_supply_is_lost_as_mining_ends() {
@@ -90,10 +88,9 @@ fn a_supply_is_lost_as_mining_ends() {
     assert_eq!(banks(&t, P1), (before.0 + CRYSTALS, before.1), "the Supply is lost");
 }
 
-/// Design change 0292's Verification: "An Agent ordered off a station mid-pick-up still carries its crystals" (point 3:
-/// the old load goes as the new pick-up ends). Moved away in the middle of its pick-up, it keeps them (and takes no
-/// Supply, design change 0130). A Gather on the patch then turns it round there with its crystals, as any load,
-/// and they are delivered.
+/// An Agent ordered off a station mid-pick-up still carries its crystals (the old load goes as the new pick-up ends).
+/// Moved away in the middle of its pick-up, it keeps them (and takes no Supply). A Gather on the patch then turns it
+/// round there with its crystals, as any load, and they are delivered.
 #[test]
 fn an_interrupted_pick_up_keeps_the_old_load() {
     let mut t = both();
@@ -121,9 +118,9 @@ fn an_interrupted_pick_up_keeps_the_old_load() {
     assert_eq!(banks(&t, P1), (before.0 + CRYSTALS, before.1));
 }
 
-/// Design change 0128 ("Gather while carrying a load", one of the Drone's job rules, design change 0255) at a
-/// station: an Agent that carries a Supply, ordered to gather there, picks up nothing; it turns round, delivers its
-/// Supply at the Supplies hatch, and comes back for the next.
+/// Gather while carrying a load (one of the Drone's job rules) at a station: an Agent that carries a Supply, ordered to
+/// gather there, picks up nothing; it turns round, delivers its Supply at the Supplies hatch, and comes back for the
+/// next.
 #[test]
 fn an_agent_carrying_a_supply_turns_round_at_the_station() {
     let mut t = both();

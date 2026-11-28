@@ -1,18 +1,17 @@
-//! Training a Gunner: `factions/cults/structures/armory.md > Training`: "**Gunner** (SpaceCrystalsCost:
-//! 40, TrainingTime: 32 frames). TechPrerequisite: player owns at least one Gunworks", KindMenu\[kind\]'s "**W: Train
-//! Gunner**" (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). The gate refuses it while its
+//! Training a Gunner: `factions/cults/structures/armory.md > Training` (a Gunner needs the player to own at least one
+//! Gunworks), KindMenu\[kind\]'s W: Train Gunner (`factions/cults/structures/armory.md >
+//! ObjectInterfaceState[Armory]`).
+//! The gate refuses it while its
 //! player owns no Gunworks (`Reject::Requires`), and once one stands it is paid, reserved and trained as a Militant is;
 //! the Gunworks lost, the Gunners queued and in training complete, and a new one is refused
-//! (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`: "units already queued or in production
-//! continue and complete normally; new ones cannot be queued until the player again owns a qualifying prerequisite
-//! structure").
+//! (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`).
 
 use super::*;
 
 const GUNNER: ObjectKind = ObjectKind::Gunner;
 const GUNWORKS: ObjectKind = ObjectKind::Gunworks;
 
-/// KindMenu\[`from`\]'s "W: Train Gunner".
+/// KindMenu\[`from`\]'s W: Train Gunner.
 fn train_gunner(objects: &[ObjectId], from: RecruitKind) -> Command {
     production(objects, ProductionCommand::TrainFrom { kind: GUNNER, from })
 }
@@ -37,10 +36,10 @@ fn gunworks_of(t: &TestSim, player: PlayerId) -> Vec<ObjectId> {
         .collect()
 }
 
-/// The plan's acceptance (addendum G2): "W stays greyed, "Requires a Gunworks", until one is complete. Then a Gunner
-/// costs 40 SC and 32 frames." With three Recruits pooled and no Gunworks, the gate refuses W and a W sent anyway
-/// changes nothing; another player's Gunworks doesn't count. Once player 1's stands, W pays 40 Space Crystals and
-/// reserves the Recruit that entered first; it comes out of side C as a Gunner 32 ticks later, the same unit
+/// W stays greyed until a Gunworks is complete. Then a Gunner
+/// costs 40 Space Crystals and 32 frames. With three Recruits pooled and no Gunworks, the gate refuses W and a W sent
+/// anyway changes nothing; another player's Gunworks doesn't count. Once player 1's stands, W pays 40 Space Crystals
+/// and reserves the Recruit that entered first; it comes out of side C as a Gunner 32 ticks later, the same unit
 /// (`SimEvent::KindChanged`).
 #[test]
 fn w_trains_a_gunner_in_32_ticks_once_a_gunworks_stands() {
@@ -95,8 +94,8 @@ fn w_trains_a_gunner_in_32_ticks_once_a_gunworks_stands() {
     assert_eq!(bank(&t, P1), BANK - 40);
 }
 
-/// The plan's acceptance (addendum G2): "When the last Gunworks is lost, queued Gunners complete and no new one can be
-/// queued." Two Gunners queued, the first in training, and a Gunworks of player 1's two lost: the other still counts.
+/// When the last Gunworks is lost, queued Gunners complete and no new one can be
+/// queued. Two Gunners queued, the first in training, and a Gunworks of player 1's two lost: the other still counts.
 /// Then the last one lost: nothing is refunded nor cancelled, both Gunners come out, one after the other, and the gate
 /// refuses a third while it takes a Militant, which needs no Gunworks. A new Gunworks lets W train again.
 #[test]

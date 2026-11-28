@@ -1,15 +1,15 @@
-//! An expansion under construction (`factions/syndicate/tunnel_menus.md > Expansions under construction`, design change
-//! 0254): the click pays and takes Tunnel Space, the frames and the HP, the expansion at work once complete, its rally
+//! An expansion under construction (`factions/syndicate/tunnel_menus.md > Expansions under construction`): the click
+//! pays and takes Tunnel Space, the frames and the HP, the expansion at work once complete, its rally
 //! point set meanwhile, and the Tunnel's Eject meanwhile.
 
 use sc_sim::{ProductionCommand, Rally, Target, Vec2};
 
 use super::*;
 
-/// 0254: "**Paid when the ghost is placed** ... **Tunnel Space is used once construction has started.** Today placing
-/// the ghost starts construction at once": from the start's 1/11 (48 tunnel-region cells less the Hideout's 4, over
+/// An expansion is paid when the ghost is placed, and Tunnel Space is used once construction has started. Placing the
+/// ghost starts construction at once: from the start's 1/11 (48 tunnel-region cells less the Hideout's 4, over
 /// 4; the Agent's 1), a second Hideout gives 1/10 at the click, which pays its 200 Space Crystals
-/// (`factions/syndicate/structures/hideout.md`: "Cost - 200 Space Crystals"). The site is player 1's, a structure
+/// (`factions/syndicate/structures/hideout.md`: Cost 200 Space Crystals). The site is player 1's, a structure
 /// under construction from the Tunnel, at 10% of its HP.
 #[test]
 fn the_click_pays_and_takes_tunnel_space() {
@@ -35,8 +35,8 @@ fn the_click_pays_and_takes_tunnel_space() {
     assert_eq!(gate(&t, P1, expand(2, 6)), Err(Reject::InsufficientCrystals));
 }
 
-/// `factions/syndicate/structures/hideout.md` ("Build Time - 400 frames (25 seconds)", "HP - 400") and 0254: "**HP**:
-/// the ConstructionHP Rule applies to every expansion (starts at 10%, grows with progress); damage taken stays". Placed
+/// `factions/syndicate/structures/hideout.md` (Build Time 400 frames (25 seconds), HP 400): the ConstructionHP Rule
+/// applies to every expansion (it starts at 10% and grows with progress), and damage taken stays. Placed
 /// in tick 2, the Hideout's maximum grows a frame a tick from 40, from tick 3 on, while the damage it takes from player
 /// 1's own Peacekeeper (an Attack on it: the owner sees it) stays taken, and it is complete at the end of tick 402,
 /// at 400 less that damage. It takes no Train until then (its production held back), and then trains Agents into the
@@ -114,12 +114,12 @@ fn a_hideout_is_built_in_400_ticks_keeping_its_damage_then_trains() {
     assert_eq!(gate(&t, P1, expand(6, 12)), Ok(()), "the Tunnel is free");
 }
 
-/// Design change 0396 for a Syndicate expansion ("A building that will produce or release units can have its
-/// RallyPoint set while it is still under construction"): a Hideout under construction takes a rally point on the
-/// surface, keeps it when it is complete ("The rally point is kept when the building completes"), and the Agent it
+/// A Syndicate expansion can have its RallyPoint set while it is still under construction, and the point is kept when
+/// it is complete: a Hideout under construction takes a rally point on the
+/// surface, keeps it when it is complete, and the Agent it
 /// then trains comes out and walks there (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point
-/// Behavior`: "Rally point set on the surface: Unit auto-ejects from the parent Tunnel (Side A) and moves to the rally
-/// point").
+/// Behavior`: a rally point set on the surface auto-ejects the unit from the parent Tunnel (Side A) and moves it to the
+/// rally point).
 #[test]
 fn a_hideout_under_construction_takes_a_rally_point_its_agents_go_to() {
     let mut t = started(base(), 1000);
@@ -152,7 +152,7 @@ fn a_hideout_under_construction_takes_a_rally_point_its_agents_go_to() {
     }
 }
 
-/// 0254: "**The Tunnel meanwhile** shows the progress; Eject still works (it isn't an operation)": an Agent in the
+/// The Tunnel meanwhile shows the progress, and Eject still works (it isn't an operation): an Agent in the
 /// network is ejected while the Tunnel builds, and the construction goes on. The Tunnel's progress is the site's
 /// (`Sim::operation_progress`).
 #[test]

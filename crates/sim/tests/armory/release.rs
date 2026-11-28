@@ -1,6 +1,6 @@
-//! Release (design change 0337, `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: "a
-//! **no-op order**: **free**, very fast (**4 frames**, placeholder), queued like any order; when it completes the
-//! reserved unit walks out of the exit **unchanged** and goes to the RallyPoint"), and its place in the queue.
+//! Release (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): a no-op order, free and
+//! very fast (4 frames, a placeholder), queued like any order; when it completes the reserved unit walks out of the
+//! exit unchanged and goes to the RallyPoint. And its place in the queue.
 
 use super::*;
 
@@ -23,9 +23,9 @@ fn two_plain_and_one_constitution() -> (TestSim, Vec<ObjectId>, ObjectId) {
     (t, plain, constitution)
 }
 
-/// Design change 0337's Verification, as the sim has it (the panel's half is the client's,
-/// `crates/game/tests/commands/armory.rs`): "An Armory with 2 Plain and 1 Constitution Recruit: W shows 1. Pressing W,
-/// A, A queues one Release; the second press is greyed. The Constitution Recruit walks out after ¼ s." The pool counts
+/// An Armory with 2 Plain and 1 Constitution Recruit: W shows 1. Pressing W, A, A queues one Release; the second press
+/// is greyed. The Constitution Recruit walks out after ¼ s. This is the sim's half (the panel's half is the client's,
+/// `crates/game/tests/commands/armory.rs`). The pool counts
 /// one Constitution Recruit; a Release of one costs nothing and reserves it, so a second has none left; 4 ticks later,
 /// the command's counting, it comes out of side C a Recruit with its augmentation, the same unit
 /// (`SimEvent::LeftBuilding`), and walks to the rally point. The Plain Recruits stay inside.
@@ -89,11 +89,11 @@ fn x_takes_back_a_release() {
     assert_eq!((exits(&t), inside(&t, A1)), (Vec::new(), order));
 }
 
-/// A Release is "queued like any order": behind a training it waits its turn, and the training behind it waits for its
-/// Recruit to be out (`factions/cults/structures/armory.md > Training`: "orders are processed one at a time, in the
-/// order queued"; "Only the front of the queue actively trains"). The doorway is the one way out, so the Released
+/// A Release is queued like any order: behind a training it waits its turn, and the training behind it waits for its
+/// Recruit to be out (`factions/cults/structures/armory.md > Training`: orders are processed one at a time, in the
+/// order queued, and only the front of the queue actively trains). The doorway is the one way out, so the Released
 /// Recruit comes out once the Militant before it has walked clear of it (`core/entities.md > Structure Type > Exit
-/// Doorway` 3: "the next unit can only appear once the doorway is free"); the second Militant 32 ticks after that.
+/// Doorway`: the next unit can only appear once the doorway is free); the second Militant 32 ticks after that.
 #[test]
 fn a_release_is_queued_like_any_order() {
     let (mut t, plain, constitution) = two_plain_and_one_constitution();

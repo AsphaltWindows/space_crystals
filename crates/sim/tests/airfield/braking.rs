@@ -1,8 +1,8 @@
-//! Braking by drag alone (`systems/units.md > DragMovement`: "Air units [...] relying on drag alone to stop";
-//! `systems/units.md > HoverCraft`: "Relies on high drag to decelerate passively"): an air HoverCraft such as the
-//! Hornet thrusts nothing against its motion, and drifts to rest as its DragRatio slows it, where a ground hover unit
-//! still brakes with its thrust (`sc_sim::defs::UnitBaseDef::brakes_by_drag`). The map's edge still stops it
-//! (`Map::clamp_box`, design change 0045).
+//! Braking by drag alone (`systems/units.md > DragMovement`, `systems/units.md > HoverCraft`): an air HoverCraft such
+//! as
+//! the Hornet thrusts nothing against its motion, and drifts to rest as its DragRatio slows it, where a ground hover
+//! unit still brakes with its thrust (`sc_sim::defs::UnitBaseDef::brakes_by_drag`). The map's edge still stops it
+//! (`Map::clamp_box`).
 
 use super::*;
 

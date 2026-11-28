@@ -1,13 +1,13 @@
-//! Training a Militant (`factions/cults/structures/armory.md > Training`: "Q: Train Militant | 20 | 32 frames"; design
-//! change 0337's KindMenu\[kind\]: "**Q** Train Militant", of the Recruits of that kind inside): paid and reserved when
+//! Training a Militant (`factions/cults/structures/armory.md > Training`; KindMenu\[kind\]'s Q: Train Militant, of the
+//! Recruits of that kind inside): paid and reserved when
 //! queued, the Recruit that entered first first, out of side C as a Militant once trained, toward
 //! the rally point, and X.
 
 use super::*;
 
-/// The plan's acceptance: "With three Recruits pooled, Q pays 20 Space Crystals and reserves; a Militant
-/// comes out of side C 32 ticks later." The Recruit that entered first is reserved at once (design change 0332: "First
-/// in, first trained"), and is no longer free: the pool counts two Plain Recruits. 32 ticks of training, the command's
+/// With three Recruits pooled, Q pays 20 Space Crystals and reserves; a Militant
+/// comes out of side C 32 ticks later. The Recruit that entered first is reserved at once (first
+/// in, first trained), and is no longer free: the pool counts two Plain Recruits. 32 ticks of training, the command's
 /// tick counting as a producer's (`tests/production/queue.rs`), and it comes out into the doorway of side C as a
 /// Militant, the same unit (`SimEvent::KindChanged`, no `Spawned`), and walks to the rally point; the room in the
 /// Armory is one more.
@@ -72,9 +72,9 @@ fn q_pays_20_space_crystals_and_a_militant_comes_out_32_ticks_later() {
     assert_eq!(bank(&t, P1), BANK - 20);
 }
 
-/// Design change 0332 (`factions/cults/structures/armory.md > Training`: "an order reserves the matching unit(s) that
-/// **entered the building first** (first in, first trained)"; "orders are processed one at a time, in the order
-/// queued"): two Militants queued in one tick reserve the first two in, in order, and come out one after the other, the
+/// An order reserves the matching unit(s) that entered the building first (first in, first trained;
+/// `factions/cults/structures/armory.md > Training`), and orders are processed one at a time, in the order
+/// queued: two Militants queued in one tick reserve the first two in, in order, and come out one after the other, the
 /// second's training starting the tick after the first came out.
 #[test]
 fn the_recruits_that_entered_first_are_trained_first() {
@@ -92,9 +92,9 @@ fn the_recruits_that_entered_first_are_trained_first() {
     assert_eq!(inside(&t, A1), [order[2]]);
 }
 
-/// `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "**X: Cancel Production**: removes the last
+/// X: Cancel Production (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`) removes the last
 /// entry from TrainingQueue, refunds its full Space Crystals cost to the player, and returns its reserved Recruit to
-/// StoredRecruits." The last of two Militants first, then the one in training, its progress lost: the Space Crystals
+/// StoredRecruits. The last of two Militants first, then the one in training, its progress lost: the Space Crystals
 /// are all back, the three Recruits free and Recruits still, and nothing comes out.
 #[test]
 fn x_gives_back_the_recruit_and_the_20_space_crystals() {
@@ -128,10 +128,10 @@ fn x_gives_back_the_recruit_and_the_20_space_crystals() {
     assert!((t.sim().held_in(A1).iter()).all(|held| held.object.kind == RECRUIT && held.leaving.is_none()));
 }
 
-/// The gate (plan decision T70: "Refusal::NoRecruit: fewer free Recruits than the order needs"): KindMenu\[kind\]'s Q
+/// The gate: KindMenu\[kind\]'s Q
 /// is refused at an Armory without a free Recruit of the kind, an empty one, one whose Recruits are all reserved, or
 /// one with Recruits of another kind; for want of Space Crystals; at another player's Armory. The Armory takes no
-/// plain Train, which is the other producers' (Barracks: "Q: Build Peacekeeper"), nor the Hall a TrainFrom.
+/// plain Train, which is the other producers' (Barracks: Q: Build Peacekeeper), nor the Hall a TrainFrom.
 #[test]
 fn the_gate_refuses_training_without_a_free_recruit_of_the_kind() {
     let mut t = base()
@@ -184,10 +184,10 @@ fn the_gate_refuses_training_without_a_free_recruit_of_the_kind() {
     );
 }
 
-/// The plan's acceptance: "Group Q works on three Armories" (in the sim: since design change 0348 point 5, "Cults
-/// production buildings aren't groupable", the panel sends it to one). One Q to three Armories, each with a Recruit,
-/// queues a Militant at each as a Barracks' group Train does (design change 0083: "those with the least work queued
-/// pay first, as many as the player can afford"): with Space Crystals for two, the third is refused for want of them,
+/// Group Q works on three Armories (in the sim; the panel sends it to one, as Cults
+/// production buildings aren't groupable). One Q to three Armories, each with a Recruit,
+/// queues a Militant at each as a Barracks' group Train does (those with the least work queued
+/// pay first, as many as the player can afford): with Space Crystals for two, the third is refused for want of them,
 /// and one without a free Recruit of the kind is passed over.
 #[test]
 fn group_q_trains_at_three_armories() {

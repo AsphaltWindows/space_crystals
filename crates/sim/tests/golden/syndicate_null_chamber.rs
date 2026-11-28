@@ -1,5 +1,5 @@
-//! The Null Chamber's golden game (slice M6-SN, plan decision T98; `factions/syndicate/structures/null_chamber.md >
-//! Null Chamber Exit Buff`, `factions/syndicate/structures/null_chamber.md > Placeholder stats`): a Tier 2 Tunnel
+//! The Null Chamber's golden game (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`,
+//! `factions/syndicate/structures/null_chamber.md > Placeholder stats`): a Tier 2 Tunnel
 //! builds a Null Chamber behind its Hideout while five Guards go in and wait; the chamber finished, they take their
 //! turns, four at a time, come out buffed and fight three Peacekeepers beside a sixth Guard that never went in. A
 //! Peacekeeper's hit takes 7 HP of a buffed Guard and 9 of the other, and each buff ends 20 s after its Guard came out.
@@ -28,7 +28,7 @@ const CHAMBER: ObjectId = ObjectId(12);
 const CHAMBER_AT: TilePos = TilePos::new(9, 11);
 const EXPAND: Tick = 2;
 const BUILT: Tick = EXPAND + 480;
-/// "each Null Chamber buffs **4 units at a time**, each buff taking **2 s**", "duration **20 s**", ticks.
+/// Each Null Chamber buffs 4 units at a time, each buff taking 2 s, for a duration of 20 s, in ticks.
 const TURN: Tick = 32;
 const DURATION: Tick = 320;
 /// The five sent in, all in before the chamber is finished; ejected once their turns are done, the fifth's 2 s after
@@ -41,8 +41,8 @@ const FIGHT: Tick = EJECT + 60;
 const ANSWER: Tick = FIGHT + 48;
 /// The game's last tick, after every buff's end.
 const END: Tick = EJECT + DURATION + 120;
-/// A Peacekeeper's hit (`factions/gdo/units/peacekeeper.md`: "Damage: 10") on a Guard (PointArmor 1): 10 − 1, and on a
-/// buffed one 10 × 0.8 − 1 ("damage taken = Attack Damage × (1 − reduction) − armor").
+/// A Peacekeeper's hit (`factions/gdo/units/peacekeeper.md`: Damage 10) on a Guard (PointArmor 1): 10 − 1, and on a
+/// buffed one 10 × 0.8 − 1 (damage taken = Attack Damage × (1 − reduction) − armor).
 const PLAIN_HIT: f32 = 9.0;
 const BUFFED_HIT: f32 = 7.0;
 

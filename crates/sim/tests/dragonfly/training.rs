@@ -1,10 +1,10 @@
 //! The Airfield's Dragonfly behind the Deployment Center's Propulsion Labs: `factions/gdo/structures/airfield.md >
-//! Produces (so far)`: "Dragonfly: 175 Space Crystals, 320 frames (20 seconds) (placeholder). Requires: player owns at
-//! least one Propulsion Labs", and "**W** Dragonfly (greyed without Propulsion Labs)"; `factions/gdo/units/dragonfly.md
-//! > Placeholder stats`: "Cost: Airfield, 175 Space Crystals **+ 4 Supplies**";
-//! `factions/gdo/structures/deployment_center.md > Constructs`: "Propulsion Labs: 200 Space Crystals, 400 frames (25
-//! seconds) (placeholder). Requires: player owns at least one Airfield". A new Dragonfly appears landed on a free slot
-//! of its Airfield (design change 0428 point 2) and, landed, doesn't move; with a rally point it takes off straight up
+//! Produces (so far)` (a Dragonfly requires the player to own at least one Propulsion Labs, and W is greyed without
+//! it); `factions/gdo/units/dragonfly.md > Placeholder stats` (its cost is 175 Space Crystals and 4 Supplies);
+//! `factions/gdo/structures/deployment_center.md > Constructs` (Propulsion Labs: 200 Space Crystals, 400 frames,
+//! requires
+//! an Airfield). A new Dragonfly appears landed on a free slot
+//! of its Airfield and, landed, doesn't move; with a rally point it takes off straight up
 //! and leaves at IdleSpeed (`systems/mechanics/aircraft_landing.md > Assigned base`).
 
 use sc_sim::aircraft::AircraftState;
@@ -148,9 +148,9 @@ fn the_dragonfly_costs_175_crystals_and_4_supplies() {
     assert_eq!((crystals(t.sim()), supplies(t.sim())), (COST, SUPPLIES), "both back");
 }
 
-/// The Dragonfly comes out 320 frames after its W, landed on the first slot of its Airfield (design change 0428 point
-/// 2), assigned to it with its missile, and, with no rally point, stays there without moving ("Landed, it doesn't
-/// move"). The next, with a rally point set on the ground, appears on the next free slot, facing it; it takes off
+/// The Dragonfly comes out 320 frames after its W, landed on the first slot of its Airfield,
+/// assigned to it with its missile, and, with no rally point, stays there without moving (landed, it doesn't
+/// move). The next, with a rally point set on the ground, appears on the next free slot, facing it; it takes off
 /// straight up and leaves from IdleSpeed, flies there and circles it, as a Glider at its goal does.
 #[test]
 fn a_new_dragonfly_appears_landed_and_takes_off_straight_up_for_its_rally_point() {

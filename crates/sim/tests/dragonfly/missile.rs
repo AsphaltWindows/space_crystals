@@ -1,9 +1,9 @@
-//! The Dragonfly's missile (`factions/gdo/units/dragonfly.md > AttackAttributes`): "Attack: **HeadDisjointed** (homing
-//! air-to-air missile)", "TargetDomain: Air", "Damage **90**", "Ammo: **1 missile**, then it must reload at its
-//! assigned Airfield", "**RearmTimePerAmmo 64 frames**"; "No turret (fires forward)", which follows the Sparrow's rule
-//! (`m6-plan.md > GL > Placeholders`: its attack is its base's, `combat::turret::Source::Base`, fired once its heading
-//! faces its target); `systems/mechanics/aircraft_landing.md > Assigned base`: "**Automatic return**: when an
-//! aircraft runs out of ammo, it automatically flies back to its assigned Airfield, lands and rearms".
+//! The Dragonfly's missile (`factions/gdo/units/dragonfly.md > AttackAttributes`): HeadDisjointed (a homing air-to-air
+//! missile), TargetDomain Air, Damage 90, Ammo of 1 missile, then it must reload at its assigned Airfield, with
+//! RearmTimePerAmmo 64 frames; it has no turret (it fires forward), which follows the Sparrow's rule: its attack is its
+//! base's (`combat::turret::Source::Base`), fired once its heading faces its target.
+//! `systems/mechanics/aircraft_landing.md > Assigned base`: when an aircraft runs out of ammo, it automatically flies
+//! back to its assigned Airfield, lands and rearms.
 
 use sc_sim::mover::Pass;
 
@@ -23,10 +23,10 @@ fn sparrow_and_dragonfly() -> TestSim {
     t
 }
 
-/// The plan's acceptance, "One missile shoots down a Sparrow. Then the Dragonfly flies home, lands in 16 ticks and
-/// rearms in 64", and design change 0428's Verification: "A Dragonfly returns: it slows to IdleSpeed over its slot,
-/// descends, rearms, lifts straight up". The Attack lifts it off; it flies at the Sparrow and fires its one missile as
-/// its heading faces it, which kills it. Out of ammo, it flies home by itself (`OrderKind::ReturnToBase`), never
+/// One missile shoots down a Sparrow. Then the Dragonfly flies home, lands in 16 ticks and rearms in 64: it slows to
+/// IdleSpeed over its slot, descends, rearms, lifts straight up. The Attack lifts it off; it flies at the Sparrow and
+/// fires its one missile as its heading faces it, which kills it. Out of ammo, it flies home by itself
+/// (`OrderKind::ReturnToBase`), never
 /// stopping in the air: it flies the last of its approach at IdleSpeed, stops over its slot, lands in 16 ticks and
 /// rearms its missile in 64, from the tick it is down; its flight home over, it stays landed, still, until a Move lifts
 /// it straight up.
@@ -91,10 +91,11 @@ fn it_hits_air_alone_and_with_its_missile_spent_nothing() {
     assert!(!matches!(click, Some(OrderKind::Attack(_))), "{click:?}");
 }
 
-/// Design change 0470's Verification 1 and 2 (`factions/gdo/units/hornet.md > Placeholder stats`,
-/// `factions/gdo/units/dragonfly.md > Placeholder stats`: limited-ammo aircraft fire "**from their base, with no
-/// turret**, so they never spend their payload on enemies they pass on a Move (base engagement isn't active on
-/// Move)"): with auto-targeting on, two Hornets and two Dragonflies fly a Move east straight over two of player 2's
+/// Limited-ammo aircraft fire from their base, with no turret, so they never spend their payload on enemies they pass
+/// on
+/// a Move (base engagement isn't active on Move; `factions/gdo/units/hornet.md > Placeholder stats`,
+/// `factions/gdo/units/dragonfly.md > Placeholder stats`): with auto-targeting on, two Hornets and two Dragonflies fly
+/// a Move east straight over two of player 2's
 /// Prospectors, which the Hornets can hit, and past its Sparrow circling just off their line, which the Dragonflies
 /// can, and launch nothing; flown back on an Attack Move, both kinds engage.
 #[test]
@@ -137,9 +138,9 @@ fn on_a_move_hornets_and_dragonflies_fire_nothing_and_on_an_attack_move_they_eng
     }
 }
 
-/// Design change 0470's Verification 3, "A Dragonfly attacking a circling Sparrow flies out, comes back head-on and
-/// launches within a pass or two" (`systems/controls/command_behaviors.md > AttackingObject`, the GliderMovement
-/// exception: past its target it flies on until the target's centre is out of range, then loops back): a Dragonfly in
+/// A Dragonfly attacking a circling Sparrow flies out, comes back head-on and launches within a pass or two
+/// (`systems/controls/command_behaviors.md > AttackingObject`, the GliderMovement exception: past its target it flies
+/// on until the target's centre is out of range, then loops back): a Dragonfly in
 /// the air just east of the Sparrow's idle circle, flying away from it, attacks it; it comes round, and launches its
 /// missile within its first two passes (`mover::Pass::Run`, the Sparrow ahead of it).
 #[test]

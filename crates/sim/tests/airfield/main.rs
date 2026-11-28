@@ -1,5 +1,5 @@
-//! The Airfield and the Hornet (slice M6-GH1; `factions/gdo/structures/airfield.md`, `factions/gdo/units/hornet.md`,
-//! design changes 0366, 0420, 0435 and 0441; plan decisions T88 and D34), through the gate. One test binary:
+//! The Airfield and the Hornet (`factions/gdo/structures/airfield.md`, `factions/gdo/units/hornet.md`), through the
+//! gate. One test binary:
 //! - `training`: the Airfield's Q, a Hornet for 150 Space Crystals and 2 Supplies, both paid as it is queued and
 //!   refunded with a cancel; it appears landed on a free slot of the Airfield, assigned
 //!   to it, with its 5 missiles, and takes off with the order its rally point gives;
@@ -7,8 +7,8 @@
 //!   another Airfield with room reassigns (`OrderKind::Rebase`), on its own one flies home (`OrderKind::ReturnToBase`);
 //!   a destroyed Airfield leaves its aircraft unassigned, with no Return to Base (`Reject::NoBase`), and none is
 //!   reassigned;
-//! - `ammo`: five missiles, each dodgeable, bursting at the spot it flies to for 45 over 32 su (design change
-//!   0458), then no attack (`Reject::OutOfAmmo`) and the Hornet flies home by itself, where it lands and
+//! - `ammo`: five missiles, each dodgeable, bursting at the spot it flies to for 45 over 32 su, then no attack
+//!   (`Reject::OutOfAmmo`) and the Hornet flies home by itself, where it lands and
 //!   rearms, unless an order interrupts it; it hovers and turns in place to aim, and fires only once it faces its
 //!   target;
 //! - `braking`: an air HoverCraft brakes by drag alone, a ground hover unit with its thrust (`systems/units.md >
@@ -40,13 +40,13 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const HORNET: ObjectKind = ObjectKind::Hornet;
 
-/// `factions/gdo/structures/airfield.md > Produces (so far)`: "Hornet: 150 Space Crystals, 320 frames", and its "**+ 2
-/// Supplies**" (`factions/gdo/units/hornet.md > Placeholder stats`).
+/// `factions/gdo/structures/airfield.md > Produces (so far)`: the Hornet's cost, and its 2 Supplies
+/// (`factions/gdo/units/hornet.md > Placeholder stats`).
 const COST: u32 = 150;
 const SUPPLIES: u32 = 2;
 const FRAMES: Tick = 320;
-/// `factions/gdo/units/hornet.md > AttackAttributes`: "Ammo: **5 missiles**"; "**Damage 45 total over an
-/// AoERadius of 32 su**".
+/// `factions/gdo/units/hornet.md > AttackAttributes`: Ammo of 5 missiles; damage 45 total over an
+/// AoERadius of 32 su.
 const AMMO: u32 = 5;
 const DAMAGE: f32 = 45.0;
 const RADIUS: f32 = 32.0;

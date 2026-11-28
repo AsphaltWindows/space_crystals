@@ -1,8 +1,8 @@
-//! The mobile Rig (`factions/gdo/units/artillery_rig.md > Modes`: "**Mobile:** moves normally; **has no attack**").
+//! The mobile Rig (`factions/gdo/units/artillery_rig.md > Modes`): it moves normally and has no attack.
 
 use super::*;
 
-/// Acceptance, "The mobile Rig never fires": with auto-targeting on and player 2's Peacekeeper 4 grid units off firing
+/// The mobile Rig never fires: with auto-targeting on and player 2's Peacekeeper 4 grid units off firing
 /// at it, it attacks nothing for 200 frames; the gate refuses it an Attack (`Reject::CannotAttack`) and an Attack
 /// Ground (`Reject::CannotTargetGround`). It drives.
 #[test]

@@ -1,4 +1,4 @@
-//! The GDO's drones golden game (slice M6-GD; `factions/gdo/units/drone_operator.md`): a Barracks trains a Drone
+//! The GDO's drones golden game (`factions/gdo/units/drone_operator.md`): a Barracks trains a Drone
 //! Operator for 100 Space Crystals and 1 Supply, and its four drones end each in its own way: the first explodes on
 //! a group of Peacekeepers, the second falls past its leash and explodes there, the third runs out of battery, and the
 //! fourth falls with its operator. Between them the operator buys the next drone, once the last has ended.
@@ -22,7 +22,7 @@ const DRONES: [u32; 4] = [10, 11, 12, 13];
 /// Where the operator stands, the Barracks' rally point.
 const SPOT: (i32, i32) = (16, 10);
 /// The operator comes out of the Barracks 160 frames after its R in tick 1 (`factions/gdo/structures/barracks.md >
-/// Produces`: "Drone Operator: 100 Space Crystals, 160 frames").
+/// Produces`).
 const PRODUCED: Tick = 160;
 /// The four launches (R); the first drone attack-moves onto the Peacekeepers, the second is sent past its leash of 8
 /// grid units, the third left hovering, and the fourth held over its operator, which player 2's Peacekeepers then
@@ -30,7 +30,7 @@ const PRODUCED: Tick = 160;
 const LAUNCHES: [Tick; 4] = [280, 600, 880, 1380];
 /// The three Build Drones (F), each once the drone before has ended: 50 Space Crystals, 160 frames.
 const BUYS: [Tick; 3] = [400, 700, 1210];
-/// `factions/gdo/units/drone_operator.md > Placeholder stats`: "**battery 20 s** (320 frames)".
+/// `factions/gdo/units/drone_operator.md > Placeholder stats`: battery 20 s (320 frames).
 const BATTERY: Tick = 320;
 /// Player 2's Peacekeepers attack-move onto the operator's spot, out of their sight until then.
 const ASSAULT: Tick = 1382;

@@ -1,5 +1,5 @@
 //! The gate of a Deploy (`Sim::check_deploy`): the order goes to one Drone of the player's, the site is judged
-//! by what the player knows (design change 0120, `Mode::Known`), and a Beacon under deployment takes only
+//! by what the player knows (`Mode::Known`), and a Beacon under deployment takes only
 //! Cancel.
 
 use super::*;
@@ -12,10 +12,10 @@ fn cancel(objects: &[u32]) -> Command {
     }
 }
 
-/// The plan's gate for a Deploy (`Sim::check_deploy`): the units named are the player's (`Reject::NotOwned`); the
-/// Drones among them take it, exactly one ("a Drone becomes the Beacon, so each takes exactly one placement",
-/// `systems/controls/interface.md > Shift while placing`; the client picks the one Drone of a group, design
-/// change 0125): none is `Reject::NoWorkers`, several `Reject::SeveralConstructors`, and the others named keep what
+/// The gate for a Deploy (`Sim::check_deploy`): the units named are the player's (`Reject::NotOwned`); the
+/// Drones among them take it, exactly one (a Drone becomes the Beacon, so each takes exactly one placement,
+/// `systems/controls/interface.md > Shift while placing`; the client picks the one Drone of a group):
+/// none is `Reject::NoWorkers`, several `Reject::SeveralConstructors`, and the others named keep what
 /// they were doing; and the footprint is on the map, whatever the origin.
 #[test]
 fn a_deploy_goes_to_one_drone_of_the_players() {
@@ -53,7 +53,7 @@ fn a_deploy_goes_to_one_drone_of_the_players() {
     assert_eq!(pending_deploys(t.sim(), P1), [(id(2), deploy::site(SITE))]);
 }
 
-/// Design change 0120 ("The ghost judges by what the player knows"; the plan's `Mode::Known`): tiles never explored
+/// The ghost judges by what the player knows (`Mode::Known`): tiles never explored
 /// pass; explored ground, remembered structures and resources, and the units the player sees count. Player 1's
 /// scout, Drone 4, saw player 2's Egress Node 5 and Peacekeeper 6 at the start, and is removed in tick 1: then, once
 /// the fog delay is over, the Egress Node is remembered in the fog, and the Peacekeeper hidden there. Player 2's
@@ -85,11 +85,11 @@ fn the_gate_judges_a_site_by_what_the_player_knows() {
         )
     );
     let verdict = |t: &TestSim, x, y| gate(t, P1, deploy(&[2], at(x, y), false));
-    // "Ghost over a fogged area containing a remembered enemy building: red there."
+    // A ghost over a fogged area containing a remembered enemy building is red there.
     assert_eq!(verdict(&t, 27, 11), unplaceable(28, 12, Structure));
-    // "A hidden enemy unit standing in fog on the site: ghost still green."
+    // A hidden enemy unit standing in fog on the site leaves the ghost green.
     assert_eq!(verdict(&t, 24, 12), Ok(()));
-    // "Ghost over a never-explored area: green", whatever stands there or the ground is.
+    // A ghost over a never-explored area is green, whatever stands there or the ground is.
     assert_eq!(verdict(&t, 36, 2), Ok(()));
     assert_eq!(verdict(&t, 35, 7), Ok(()));
     // In sight: a unit, a building of the player's own, a patch, ground that isn't buildable.
@@ -105,8 +105,9 @@ fn the_gate_judges_a_site_by_what_the_player_knows() {
     assert_eq!(gate(&t, P1, deploy(&[2], at(36, 2), true)), Ok(()));
 }
 
-/// Design change 0116 (`factions/colonists/economy.md > Beacon Deployment > Cancel Deployment`): "Only cancel is
-/// available" on a Beacon under deployment. Each command of `every_command` but the debug ones, given to it, is
+/// Only cancel is available on a Beacon under deployment
+/// (`factions/colonists/economy.md > Beacon Deployment > Cancel Deployment`). Each command of `every_command` but the
+/// debug ones, given to it, is
 /// refused: the orders (it is a unit no more), the abilities, production and rallies, construction and Warp In; and
 /// Cancel Deployment is taken. Cancelled, it is a Drone again and takes orders.
 #[test]

@@ -1,5 +1,5 @@
-//! The Shadebringer's golden game (slice M6-SB, plan decisions T93 and T98; `factions/syndicate/units/shadebringer.md >
-//! Sludge (toggle)`, `factions/syndicate/structures/vault.md`; design changes 0369, 0424 and 0425): two Shadebringers
+//! The Shadebringer's golden game (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`,
+//! `factions/syndicate/structures/vault.md`): two Shadebringers
 //! lay their trails across the way of four Peacekeepers, slowed in them and for 2 s after while a fifth, away from
 //! them, isn't; one backs up over its own trail, slowed too; then both drive into a Tier 2 Tunnel, the one with its
 //! Sludge on switched off as it goes in, and its Vault refills their tanks, both at once, until they are full.
@@ -46,15 +46,15 @@ const B_IN: Tick = 180;
 const A_IN: Tick = 240;
 /// The game's last tick, once both tanks are full.
 const END: Tick = 720;
-/// `factions/syndicate/units/shadebringer.md > Placeholder stats`, fixed point (`sc_sim::patches`): "**Tanks**: 100
-/// each; drain **10 per second** while on [...]; refill **5 per second** inside the network with a Vault", a tick's
-/// of each; "each patch lasts **X = 10 s**", "trail width 48 su".
+/// `factions/syndicate/units/shadebringer.md > Placeholder stats`, fixed point (`sc_sim::patches`): tanks of 100
+/// each; drain 10 per second while on; refill 5 per second inside the network with a Vault, a tick's
+/// of each; each patch lasts X = 10 s, trail width 48 su.
 const CAPACITY: u32 = 100 << 16;
 const DRAIN: u32 = (10 << 16) / 16;
 const REFILL: u32 = (5 << 16) / 16;
 const LIFE: Tick = 160;
 const RADIUS: f32 = 24.0;
-/// "slowed by **Y = 40%**": a slowed Peacekeeper's move in a tick, at most, of its MaxSpeed of 4.
+/// Slowed by Y = 40%: a slowed Peacekeeper's move in a tick, at most, of its MaxSpeed of 4.
 const SLOWED_PK: f32 = 4.0 * 0.6;
 
 /// The game's events of interest so far.

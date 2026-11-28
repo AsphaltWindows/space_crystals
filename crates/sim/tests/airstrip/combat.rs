@@ -1,6 +1,6 @@
-//! The Sparrow in a fight (`super`; `factions/cults/units/sparrow.md`: "A **small glider** built at the Airstrip, with a
-//! **machine-gun-style** attack that hits **both air and ground**"): out of the Airstrip, it strafes a group of Agents,
-//! which can't hit it; and who can hit it at all (`systems/combat.md > ValidTarget`: an attack's TargetDomain).
+//! The Sparrow in a fight (`super`; `factions/cults/units/sparrow.md`): out of the Airstrip, it strafes a group of
+//! Agents, which can't hit it; and who can hit it at all (`systems/combat.md > ValidTarget`: an attack's
+//! TargetDomain).
 
 use sc_sim::defs::{Domain, TargetDomain};
 
@@ -9,13 +9,13 @@ use super::*;
 /// Three Agents of player 2's, the Syndicate's, south-west of the Airstrip.
 const AGENTS: Vec2 = Vec2::new(300.0, 1000.0);
 
-/// The plan's acceptance: "It never lands, and it strafes a group of Agents". Player 1's Airstrip trains a Sparrow,
+/// It never lands, and it strafes a group of Agents. Player 1's Airstrip trains a Sparrow,
 /// auto-targeting on, which is given an Attack Move on three Agents as it comes out; the order waits for the end of its
 /// takeoff run, and then it flies at them and strafes them, one after the other (its turret also fires at whatever
 /// comes within its arc and Range between passes, as any turret does): it hits the Agents only, most of its hits on
 /// strafing passes (`Mover::strafe`), and kills all three, flying all along (the Glider invariant G1 checks its speed
 /// every tick) and never inside a building again. The Agents, whose attack is Ground only
-/// (`factions/syndicate/units/agent.md`: "TargetDomain: Ground"), never hit it.
+/// (`factions/syndicate/units/agent.md`), never hit it.
 #[test]
 fn a_sparrow_out_of_the_airstrip_strafes_a_group_of_agents_which_can_t_hit_it() {
     let scenario = ScenarioBuilder::new(&flat(30, 22))
@@ -113,12 +113,12 @@ fn under_a_sparrow(kind: ObjectKind, faction: Faction) -> (usize, Option<OrderKi
     (landed, right_click)
 }
 
-/// Who can hit it (the plan's acceptance): "Militants, Guards and the Laser Turret hit it. Peacekeepers, Legionnaires
-/// and Agents can't (their TargetDomain is Ground)", and the Seeker ("it hits a Sparrow (Universal)":
-/// `factions/cults/units/seeker.md`, "TargetDomain: **Universal** (ground and air)"), its turret on it. Each under a
+/// Who can hit it: Militants, Guards and the Laser Turret hit it. Peacekeepers, Legionnaires
+/// and Agents can't (their TargetDomain is Ground), and the Seeker's TargetDomain is Universal
+/// (`factions/cults/units/seeker.md`), its turret on it. Each under a
 /// Sparrow circling it on Hold for 20 s: the first four, whose attacks are Universal, land hits on it, and their
 /// right-click on it is an Attack; the others, Ground only, land none, and their right-click on it follows it
-/// (`systems/controls/commands.md`: a unit that can't attack a target moves to it). The Rocketman comes with slice K.
+/// (`systems/controls/commands.md`: a unit that can't attack a target moves to it).
 #[test]
 fn militants_guards_the_laser_turret_and_the_seeker_hit_it_and_ground_attacks_can_t() {
     let cases = [

@@ -1,6 +1,6 @@
-//! More Recruits than there is room for round a site (design change 0339, `factions/cults/economy.md > Cults Building
-//! Mechanics > Group construction rules`: "Recruits still walking, waiting for a spot or doing anything else add
-//! nothing. There is no cap other than room around the site"). The wall full and the others waiting, then moving in as
+//! More Recruits than there is room for round a site (`factions/cults/economy.md > Cults Building Mechanics > Group
+//! construction rules`): Recruits still walking, waiting for a spot or doing anything else add nothing; there is no
+//! cap other than room around the site. The wall full and the others waiting, then moving in as
 //! room frees, are the sim's own test (`sim/spot_work/tests.rs`), on a site that lasts as long as it needs: a Storage
 //! is complete long before Recruits from one side have walked round to its far side.
 

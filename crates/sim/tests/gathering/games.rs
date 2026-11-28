@@ -2,8 +2,7 @@
 
 use super::*;
 
-/// Question Q0037 point 9 (its proposal): a Drone produced with the rally point on a patch gets a Gather, its
-/// default right-click there.
+/// A Drone produced with the rally point on a patch gets a Gather, its default right-click there.
 #[test]
 fn a_drone_rallied_on_a_patch_gathers_it() {
     // Patch 1, node 2, Robo Portal 3.

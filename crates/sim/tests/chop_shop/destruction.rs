@@ -1,13 +1,14 @@
-//! A destroyed Chop Shop (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`, design
-//! change 0349): "**Everyone inside is evacuated alive**", "**Orders are cancelled with a full refund**", and "**A unit
-//! that had finished training** and was waiting for the doorway comes out **as the trained unit**, with no refund".
+//! A destroyed Chop Shop (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`):
+//! everyone inside is evacuated alive, orders are cancelled with a full refund, and a unit that had finished training
+//! and was waiting for the doorway comes out as the trained unit, with no refund.
 
 use super::*;
 
 /// A Chop Shop whose exit is walled off: the three tiles in front of side C are cliffs, so a Recruit released comes
-/// out fully inside its doorway and stands there for good (`core/entities.md > Structure Type > Exit Doorway`: "If the
-/// way is blocked, it stops in the doorway"), the doorway occupied. Six Recruits inside: a Release, then two Seekers.
-/// The first Seeker, trained, waits for the doorway, the second is in training, when the Chop Shop is destroyed (a debug
+/// out fully inside its doorway and stands there for good (`core/entities.md > Structure Type > Exit Doorway`: if the
+/// way is blocked, it stops in the doorway), the doorway occupied. Six Recruits inside: a Release, then two Seekers.
+/// The first Seeker, trained, waits for the doorway, the second is in training, when the Chop Shop is destroyed (a
+/// debug
 /// removal): the first comes out a Seeker, of its two Recruits, inside the former footprint with its whole box, the
 /// second's Recruits and the free one as Recruits, all in the same tick; the second's 75 Space Crystals come back, the
 /// first's don't.

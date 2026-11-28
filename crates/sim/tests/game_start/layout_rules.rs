@@ -1,11 +1,12 @@
-//! The rules of a layout (`core/map_editor.md > Starting Layouts > Layout validation`, design change 0097):
+//! The rules of a layout (`core/map_editor.md > Starting Layouts > Layout validation`):
 //! its faction's placement rules minus sight, a structure over one of its units reported once, a plate onto a
 //! patch (pre-placed ones too), and the layouts of a game's players kept apart (`Scenario::validate`).
 
 use super::*;
 
-/// Design change 0097 (`core/map_editor.md > Starting Layouts > Layout validation`): a layout follows its faction's
-/// placement rules minus sight, on any map. The GDO's Extraction Facility and plates need a tile in the build area
+/// A layout follows its faction's placement rules minus sight, on any map
+/// (`core/map_editor.md > Starting Layouts > Layout validation`). The GDO's Extraction Facility and plates need a tile
+/// in the build area
 /// of the Deployment Center in the same layout, not of one pre-placed for the slot; a structure can't cover a unit;
 /// starting units can't stand on impassable ground; and there is no other check: a Deployment Center that sees none
 /// of its plates' patches is fine. Layouts of different factions may overlap.
@@ -61,8 +62,8 @@ fn each_layout_follows_its_factions_placement_rules_without_sight() {
     assert_eq!(s.map.validate(), [blocked]);
     gdo(&mut s).pop();
     // Another faction's layout over the GDO's: the Cults' Hall on its Deployment Center, which needs no build area,
-    // from (3, 3) to (6, 6), its Recruitment Area on the map, so that none of it is lost (design change 0387: "The part
-    // of its 10x10 area beyond the map edge yields **no Recruitable tiles**").
+    // from (3, 3) to (6, 6), its Recruitment Area on the map, so that none of it is lost (the part of its 10x10 area
+    // beyond the map edge yields no Recruitable tiles).
     *s.map.slots[0].layouts.get_mut(Faction::Cults) = vec![laid(HALL, 3, 3)];
     assert_eq!(s.validate(), []);
 
@@ -120,8 +121,8 @@ fn a_layout_structure_over_a_layout_unit_is_reported_once() {
     assert_eq!(s.map.validate(), [blocked]);
 }
 
-/// A layout's plate goes exactly onto a patch (`factions/gdo/economy.md > ExtractionPlate`: "Placed onto a Space
-/// Crystal Patch"): one off its patch is the plate's [`ScenarioProblem::LayoutPlacement`], by the rule a game's
+/// A layout's plate goes exactly onto a patch (`factions/gdo/economy.md > ExtractionPlate`: placed onto a Space
+/// Crystal Patch): one off its patch is the plate's [`ScenarioProblem::LayoutPlacement`], by the rule a game's
 /// placement uses, `WholeProblem::NotOnPatch` of the placement check that both modes share, so
 /// the two can't drift apart. `dev_skirmish`'s layouts, plates on patches, are valid, the built-in map and its file.
 #[test]
@@ -159,7 +160,7 @@ fn a_layout_plate_goes_onto_a_patch_by_the_games_rule() {
 }
 
 /// A plate pre-placed on the map, not in a layout, goes onto a patch too (`factions/gdo/economy.md >
-/// ExtractionPlate`: "Placed onto a Space Crystal Patch"; M2-I's finding, fixed in slice M2-J2), by the rule of a
+/// ExtractionPlate`: placed onto a Space Crystal Patch), by the rule of a
 /// layout's plate and a game's placement (`placement::Onto`), so the three can't drift apart. One off its patch is
 /// its spawn's `SpawnProblem::NotOnPatch`, and the game doesn't start: it would start the plate on nothing, and the
 /// plate would never mine. On its patch it is valid, before or after the patch in the list, owned or neutral.

@@ -1,9 +1,9 @@
-//! The drone's explosion (`factions/gdo/units/drone_operator.md > Launching and piloting`): "**Detonation:** the drone
-//! behaves like a combat unit with a **melee-range attack that it can use only once** — the attack is its explosion.
-//! It takes normal Attack orders and attacks like any melee unit; using its attack destroys it"; "**Explosion targets
-//! ground units only** (TargetDomain: Ground) — the drone cannot attack air units"; "The drone **can be shot down** —
-//! but only by attacks that can hit air (Air or Universal TargetDomain). It is an Air-domain unit"; "Explosion: **AoE**
-//! (user, 2026-11-27), Damage **150** total, AoERadius **48 su**, melee range".
+//! The drone's explosion (`factions/gdo/units/drone_operator.md > Launching and piloting`): the drone behaves like a
+//! combat unit with a melee-range attack that it can use only once; the attack is its explosion. It takes normal Attack
+//! orders and attacks like any melee unit; using its attack destroys it. The explosion targets ground units only
+//! (TargetDomain Ground), so the drone cannot attack air units. The drone can be shot down, but only by attacks that
+//! can hit air (Air or Universal TargetDomain), being an Air-domain unit. The explosion is AoE, Damage 150 total,
+//! AoERadius 48 su, melee range.
 
 use super::*;
 
@@ -82,7 +82,7 @@ fn a_drone_explodes_on_a_peacekeeper_group() {
     assert!(t.pos(1).x < HOME.x - 40.0, "it walks: {}", t.pos(1));
 }
 
-/// "The drone cannot attack air units": ordered to Attack player 2's Supply Chopper (2), an air unit, hovering beside
+/// The drone cannot attack air units: ordered to Attack player 2's Supply Chopper (2), an air unit, hovering beside
 /// it, the drone does nothing; and the chopper stays untouched.
 #[test]
 fn the_drone_attacks_no_air_unit() {
@@ -103,8 +103,9 @@ fn the_drone_attacks_no_air_unit() {
     assert_eq!(object(t.sim(), drone).hp, Some(30.0), "still out");
 }
 
-/// "The drone **can be shot down** — but only by attacks that can hit air": player 2's Peacekeeper (2), whose rifle
-/// hits the ground only, ordered to Attack the hovering drone, never hits it; three Rocketmen (3 to 5), Universal, shoot
+/// The drone can be shot down, but only by attacks that can hit air: player 2's Peacekeeper (2), whose rifle
+/// hits the ground only, ordered to Attack the hovering drone, never hits it; three Rocketmen (3 to 5), Universal,
+/// shoot
 /// it down. It dies of its wounds (`SimEvent::Died`, no fall and no explosion), and its operator is free.
 #[test]
 fn rocketmen_shoot_the_drone_down_and_peacekeepers_cant() {

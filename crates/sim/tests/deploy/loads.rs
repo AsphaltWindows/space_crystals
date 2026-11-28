@@ -1,4 +1,4 @@
-//! A Drone that deploys with a load (design change 0114, `factions/colonists/economy.md > Deploying with a load`): the
+//! A Drone that deploys with a load (`factions/colonists/economy.md > Deploying with a load`): the
 //! load is lost at completion, and comes back with the Drone on a cancel.
 
 use super::*;
@@ -9,8 +9,8 @@ fn bank(t: &TestSim, player: PlayerId) -> u32 {
 
 /// [`base`] with a Space Crystals patch 4 at (6, 13), which Drone 2 is sent to gather in tick 1, run until it holds
 /// its first load, 8 (`factions/colonists/units/drone.md > Gathering`: CarryCapacity 8), on its way to the Egress
-/// Node. Then it is ordered in the next tick to deploy at [`SITE`], replacing its Gather: "A Drone carrying a load
-/// deploys without delivering it first" (`factions/colonists/economy.md > Deploying with a load`). Run until it began;
+/// Node. Then it is ordered in the next tick to deploy at [`SITE`], replacing its Gather: a Drone carrying a load
+/// deploys without delivering it first (`factions/colonists/economy.md > Deploying with a load`). Run until it began;
 /// returns that tick.
 fn deployed_with_a_load(t: &mut TestSim) -> Tick {
     t.order_at(1, P1, &[id(2)], OrderKind::Gather(id(4)), false);
@@ -24,8 +24,8 @@ fn deployed_with_a_load(t: &mut TestSim) -> Tick {
     t.sim().tick()
 }
 
-/// Design change 0114's Verification ("Deploy a carrying Drone: the bank doesn't change, the load is gone at
-/// completion"): the load stays with the deploying object (`Transform::load`) and is lost when the deployment
+/// Deploy a carrying Drone: the bank doesn't change, the load is gone at
+/// completion: the load stays with the deploying object (`Transform::load`) and is lost when the deployment
 /// completes; nothing was delivered, and nothing is.
 #[test]
 fn a_load_deployed_with_is_lost_at_completion() {
@@ -49,7 +49,7 @@ fn a_load_deployed_with_is_lost_at_completion() {
     assert_eq!(delivered, [] as [Tick; 0]);
 }
 
-/// Design change 0114 ("on cancel the Drone returns still carrying it"): the Drone cancelled back carries its 8, and
+/// On cancel the Drone returns still carrying its load: the Drone cancelled back carries its 8, and
 /// delivers them when sent to Egress Node 1 (a Drop Off order): the bank rises by 8.
 #[test]
 fn a_load_comes_back_with_the_drone_and_can_be_delivered() {

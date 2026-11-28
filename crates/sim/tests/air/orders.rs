@@ -1,6 +1,4 @@
-//! Stop and Hold (`super`): `factions/cults/units/sparrow.md > Flight rules`: "**Stop**: it circles where it is.
-//! **Hold Position**: it circles there and fires only at what comes into range, without chasing" (design change 0354,
-//! point 7).
+//! Stop and Hold (`super`): `factions/cults/units/sparrow.md > Flight rules`.
 
 use sc_sim::DebugCommand;
 
@@ -34,7 +32,7 @@ fn stopped_it_circles_where_it_is() {
 /// Drones come into the game and auto-targeting is turned on: it never leaves its circle for them, though it sees them.
 /// The one 320 su north, out of its Range wherever it is on the circle, it never shoots nor chases; the one 100 su
 /// south, which the circle brings into range and its turret's cone, it shoots (`systems/controls/command_behaviors.md >
-/// HoldingPosition`: "turret continues autonomous scanning and engaging targets within range and arc").
+/// HoldingPosition`).
 #[test]
 fn on_hold_it_circles_there_and_fires_only_at_what_comes_into_range() {
     let mut t = quiet(

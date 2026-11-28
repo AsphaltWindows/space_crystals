@@ -1,6 +1,6 @@
-//! The Seeker in a fight (`factions/cults/units/seeker.md`: "a **machine-gun turret** that fires **low damage at a high
-//! rate**, **cannot miss**, and **rotates 360°**"): its turret fires on the move (`systems/controls/behaviors.md`: on a
-//! Move, "Turret units' TurretAutonomousScanning still operates independently"); hits on it count by the side they
+//! The Seeker in a fight (`factions/cults/units/seeker.md`): a machine-gun turret that fires low damage at a high
+//! rate, cannot miss, and rotates 360°. Its turret fires on the move (`systems/controls/behaviors.md`: on a Move,
+//! TurretAutonomousScanning still operates independently); hits on it count by the side they
 //! come from (`systems/combat.md > DirectionalArmor`, the WheeledVehicle's); and its ground is never Rugged
 //! (`systems/units.md > WheeledVehicle`: RuggedTerrain false). Its hits on a Sparrow are `tests/airstrip/combat.rs`'.
 
@@ -13,7 +13,7 @@ const DIRECTIONAL_SIDE: f32 = sc_sim::tuning::combat::BUILTIN.directional_side;
 
 use super::*;
 
-/// The plan's acceptance: "it kills a Militant while driving past". Player 1's Seeker is sent east along
+/// It kills a Militant while driving past. Player 1's Seeker is sent east along
 /// row 6 of an open map, past player 2's Militant, which stands 86 su off its way, both with auto-targeting on. The
 /// Seeker never stops for it: its turret fires on the move (every one of its hits lands while it drives) and kills the
 /// Militant, a 3-damage shot every 4 ticks on 40 HP and no armour, and the Seeker drives on to its goal. The Militant
@@ -111,7 +111,7 @@ fn first_hit_from(side: f32) -> f32 {
     damage
 }
 
-/// The plan's acceptance: "rear hits do more than frontal ones". `systems/units.md > WheeledVehicle`: DirectionalArmor
+/// Rear hits do more than frontal ones. `systems/units.md > WheeledVehicle`: DirectionalArmor
 /// true, so a hit from within 45° of its facing takes ×0.75, one from within 45° of behind it ×1.25, one from its side
 /// ×1 (`systems/combat.md > DirectionalArmor`), after its PointArmor of 1: of a Militant's 4 damage, 2.25 from the
 /// front, 3 from the side and 3.75 from behind.
@@ -138,8 +138,9 @@ fn rear_hits_do_more_than_frontal_ones() {
     assert!(front < side && side < rear);
 }
 
-/// The plan's acceptance: "it can't enter Rugged tiles". `systems/units.md > WheeledVehicle`: RuggedTerrain false, so
-/// its ground is `NavClass::Ground`, whose Rugged tiles are blocked (`tests/vehicles/walls.rs` drives one round a band of
+/// It can't enter Rugged tiles. `systems/units.md > WheeledVehicle`: RuggedTerrain false, so
+/// its ground is `NavClass::Ground`, whose Rugged tiles are blocked (`tests/vehicles/walls.rs` drives one round a band
+/// of
 /// them). A band of Rugged tiles two wide runs the height of the map between the Chop Shop's exit and its rally point:
 /// the Seeker drives up to it and stays east of it, never with any part of its box on it, while a Recruit released
 /// after it, LightInfantry (RuggedTerrain true), walks over it to the rally point.

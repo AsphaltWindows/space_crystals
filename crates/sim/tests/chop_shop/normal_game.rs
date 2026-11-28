@@ -1,5 +1,5 @@
-//! The Chop Shop in a normal game (the plan's acceptance, slice M5-N6: "from the Cults' start: an Armory, then a Chop
-//! Shop, then a Seeker. The Airstrip and the Machine Shop are no longer greyed once the Chop Shop stands"): `dev_skirmish`
+//! The Chop Shop in a normal game: from the Cults' start, an Armory, then a Chop Shop, then a Seeker; the Airstrip and
+//! the Machine Shop are no longer greyed once the Chop Shop stands. `dev_skirmish`
 //! from slot 1's Cults Starting Layout (a Recruitment Hall, a Storage, six Recruits and no Space Crystals), the player
 //! giving their own commands through the gate, no debug command, as a `testing::cults` line plays them.
 
@@ -45,12 +45,13 @@ fn idle(sim: &Sim, kind: ObjectKind) -> Vec<ObjectId> {
         .collect()
 }
 
-/// The plan's acceptance. The line deals the Recruits to the field nearest the Storage, builds an Armory and, once it
-/// stands, a Chop Shop (`factions/cults/units/recruit.md > Constructs`: "Chop Shop: 200 Space Crystals, 640 frames
-/// [...] Requires: Armory"), which its Recruits can't order before then: the gate refuses it for the missing Armory,
+/// The line deals the Recruits to the field nearest the Storage, builds an Armory and, once it
+/// stands, a Chop Shop (`factions/cults/units/recruit.md > Constructs`: it requires an Armory), which its Recruits
+/// can't order before then: the gate refuses it for the missing Armory,
 /// and the Airstrip's and the Machine Shop's Builds for the missing Chop Shop (`factions/cults/structures/airstrip.md`,
 /// `factions/cults/structures/machine_shop.md`: TechPrerequisite a Chop Shop) until it is complete. Then two spare
-/// Recruits are ordered in, and the Chop Shop trains a Seeker of them for 75 Space Crystals, which drives out of side C.
+/// Recruits are ordered in, and the Chop Shop trains a Seeker of them for 75 Space Crystals, which drives out of side
+/// C.
 #[test]
 fn from_the_cults_start_an_armory_then_a_chop_shop_then_a_seeker() {
     let mut t = TestSim::new(skirmish::scenario(false));

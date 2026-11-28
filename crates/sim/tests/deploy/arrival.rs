@@ -15,19 +15,19 @@ fn kind_changes(t: &TestSim) -> Vec<(Tick, u32, ObjectKind, ObjectKind)> {
         .collect()
 }
 
-/// The plan's acceptance, "Deploy in sight", at Beacon Capacity 10/10:
-/// - `> Deploy Command`: "The Drone walks to the location, then begins deploying in place"; design change 0117: "the
-///   Drone walks to the centre of the Beacon's footprint and starts deploying when it gets there". Drone 2 stood on
-///   the centre of its site the tick before it began.
-/// - Design change 0109: "The moment deployment begins, the Drone becomes a Beacon under deployment", "the same
-///   object", "a structure on its 2x2 footprint": the object is the Beacon on the site, transforming from the Drone
-///   (no footprint to go back to, nothing paid), with neither orders nor a move nor a worker.
-/// - Design change 0112: "The Drone's 1 Beacon Capacity is freed as soon as deployment starts", "The Beacon's 5 is
-///   provided only on completion": 9/10 at once, 9/15 at completion.
-/// - `> Deployment Duration` (48 frames) and `docs/architecture/economy.md > Economy > Recipe timing`: the first frame is the
-///   tick it began, and it is complete at the end of that tick + 47.
-/// - `> HP/Shields Interpolation`: "HP = Drone MaxHP + (Beacon MaxHP - Drone MaxHP) x progress", 20 to 120, and an
-///   undamaged one at its maximum; its maximum Shields 10 throughout ("Shields stay at 10", 10 to 10).
+/// Deploy in sight, at Beacon Capacity 10/10:
+/// - the Drone walks to the centre of the Beacon's footprint and starts deploying when it gets there
+///   (`factions/colonists/economy.md > Beacon Deployment`). Drone 2 stood on the centre of its site the tick before it
+///   began.
+/// - The moment deployment begins, the Drone becomes a Beacon under deployment, the same object, a structure on its
+///   2x2 footprint: the object is the Beacon on the site, transforming from the Drone (no footprint to go back to,
+///   nothing paid), with neither orders nor a move nor a worker.
+/// - The Drone's 1 Beacon Capacity is freed as soon as deployment starts, and the Beacon's 5 is provided only on
+///   completion: 9/10 at once, 9/15 at completion.
+/// - Deployment Duration is 48 frames (`docs/architecture/economy.md > Economy > Recipe timing`): the first frame is
+///   the tick it began, and it is complete at the end of that tick + 47.
+/// - HP interpolates as Drone MaxHP + (Beacon MaxHP - Drone MaxHP) x progress, 20 to 120, and an undamaged one is at
+///   its maximum; its maximum Shields stay 10 throughout (`factions/colonists/economy.md > HP/Shields Interpolation`).
 #[test]
 fn a_drone_walks_to_the_centre_of_its_site_and_deploys_on_arrival() {
     let mut t = at_capacity().start();
@@ -87,8 +87,8 @@ fn a_drone_walks_to_the_centre_of_its_site_and_deploys_on_arrival() {
     assert_eq!(kind_changes(&t).len(), 1, "one object throughout");
 }
 
-/// The plan's acceptance, "Shift" (`systems/controls/commands.md > Unit Command`: "the new command is appended to the
-/// end of the queue"): a Deploy queued behind a Move runs after it. Drone 2 is sent to (6, 15), and the Deploy is
+/// Shift (`systems/controls/commands.md > Unit Command`: the new command is appended to the end of the queue): a Deploy
+/// queued behind a Move runs after it. Drone 2 is sent to (6, 15), and the Deploy is
 /// queued in the same tick: it is pending from then on, the Drone stands on (6, 15) before it
 /// sets off for its site, and it deploys there.
 #[test]

@@ -1,5 +1,5 @@
-//! A lost drop-off (design change 0135, `factions/colonists/units/drone.md > Assigned Drop-off > Drop-off gone`), and
-//! one lost while the Drones are on their way back to it (design change 0170, `factions/colonists/units/drone.md >
+//! A lost drop-off (`factions/colonists/units/drone.md > Assigned Drop-off > Drop-off gone`), and
+//! one lost while the Drones are on their way back to it (`factions/colonists/units/drone.md >
 //! Destroyed mid-trip`).
 
 use sc_sim::{Ability, BuildingOrientation, ConstructionCommand, DebugCommand, Faction, MoveGoal};
@@ -14,8 +14,8 @@ fn goal(t: &TestSim, n: u32) -> Vec2 {
     }
 }
 
-/// Design change 0170 (`factions/colonists/units/drone.md > Assigned Drop-off > Destroyed mid-trip`; its Verification:
-/// "Destroy the node while Drones are returning: they turn toward the nearest other node immediately"): in the tick
+/// Destroy the node while Drones are returning (`factions/colonists/units/drone.md > Assigned Drop-off > Destroyed
+/// mid-trip`): they turn toward the nearest other node immediately: in the tick
 /// their node goes, the Drones on their way back to it take the nearest of the nodes left, from where each is, and head
 /// there. A Drone mining meanwhile has none until its trip back starts, and then takes the nearest from there.
 #[test]
@@ -71,9 +71,9 @@ fn drones_on_their_way_back_to_a_node_that_goes_turn_to_the_nearest_other_at_onc
     );
 }
 
-/// Design change 0170 with the node destroyed in combat, the way a game loses one: the Drone on its way back to it is
+/// The same with the node destroyed in combat, the way a game loses one: the Drone on its way back to it is
 /// reassigned in the tick the node dies, by the removal path of phase 5e (`Sim::reassign_drop_offs`), and turns for
-/// the new node in the next tick's behaviours, the tick it turned in when its return leg looked every tick.
+/// the new node in the next tick's behaviours.
 #[test]
 fn a_node_destroyed_in_combat_reassigns_the_drone_returning_to_it_in_the_tick_it_dies() {
     // Patch 1; node 2 far south of it, which Drone 4 is set to deliver to, and node 3 west; player 2's Peacekeepers
@@ -123,9 +123,10 @@ fn a_node_destroyed_in_combat_reassigns_the_drone_returning_to_it_in_the_tick_it
     assert_eq!(deliveries(&t)[0].2, 3, "at node 3");
 }
 
-/// Design change 0135 (its Verification: "Destroy the node a mining group delivers to: on their next return they
+/// Destroy the node a mining group delivers to: on their next return they
 /// go to the nearest remaining node. Destroy every node: Drones idle with loads; warp in a node and right-click it to
-/// deliver"): the nearest own Egress Node replaces a missing AssignedDropOff as the return trip starts; with none,
+/// deliver (`factions/colonists/units/drone.md > Assigned Drop-off > Drop-off gone`): the nearest own Egress Node
+/// replaces a missing AssignedDropOff as the return trip starts; with none,
 /// the Drone idles holding its load.
 #[test]
 fn drones_that_lose_their_node_take_the_nearest_then_idle_loaded_then_deliver_at_a_warped_in_node() {

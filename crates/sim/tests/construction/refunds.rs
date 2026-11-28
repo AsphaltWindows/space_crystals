@@ -1,6 +1,5 @@
 //! Refunds (`factions/gdo/structures/deployment_center.md > Cancellation`): a cancel while constructing and
-//! once ready, and a constructor destroyed, by a removal or in combat, refunding as if cancelled (design change
-//! 0084).
+//! once ready, and a constructor destroyed, by a removal or in combat, refunding as if cancelled.
 
 use super::*;
 
@@ -72,8 +71,9 @@ fn cancelling_refunds_in_full_while_constructing_and_75_percent_once_ready() {
     );
 }
 
-/// Design change 0084's verifications 2 and 3 (`> Cancellation`: "Destroyed while constructing or holding a ready
-/// building: refunded as if cancelled"): a Deployment Center destroyed while it builds a Generator gives 100 back,
+/// A constructor destroyed while constructing or holding a ready building is refunded as if cancelled
+/// (`factions/gdo/structures/deployment_center.md > Cancellation`): a Deployment Center destroyed while it builds a
+/// Generator gives 100 back,
 /// one holding a ready Generator 75; an Extraction Facility 75 and 56 for its plate; an idle one nothing. Each refund
 /// has its `ConstructionCancelled` event, before the constructor's `Removed`. A debug removal stands for a destruction
 /// (`Sim::remove_objects`, the one way out of the game).
@@ -123,7 +123,7 @@ fn a_destroyed_constructor_refunds_as_if_cancelled() {
     assert_eq!(dangling_references(t.sim()), []);
 }
 
-/// Design change 0084 in combat: player 2's Extraction Facility, holding a ready plate, is destroyed by player 1's
+/// The same in combat: player 2's Extraction Facility, holding a ready plate, is destroyed by player 1's
 /// Peacekeepers; player 2 gets 56 back in the tick it dies, with its `ConstructionCancelled` event.
 #[test]
 fn a_constructor_destroyed_in_combat_refunds_its_owner() {

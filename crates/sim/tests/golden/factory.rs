@@ -1,4 +1,4 @@
-//! The GDO's vehicles golden game (slice M6-GF; `factions/gdo/structures/factory.md`, `factions/gdo/units/raptor.md`,
+//! The GDO's vehicles golden game (`factions/gdo/structures/factory.md`, `factions/gdo/units/raptor.md`,
 //! `factions/gdo/units/twister.md`): a Factory trains two Raptors and two Twisters, which drive out of its doorway on
 //! side B and park round its default rally point, then attack-move onto player 2's
 //! Recruits and Sparrows: the Raptors' homing missiles, which hit ground and air, kill the Recruits, and the Twisters'
@@ -75,9 +75,8 @@ fn p1(command: Command) -> PlayerCommand {
 /// tick of [`OUT`], half inside the middle of side B and facing east, and drives to the default rally point; the first
 /// stops on it, and each of the others, the point taken, parks at the free spot nearest it. At
 /// [`ATTACK`] the four attack-move east: the Raptors' missiles kill the Recruits, the Twisters' machine guns, which hit
-/// air alone, the Sparrows, and all six of player 2's units fall, the last at 1:33 (tick 1496; tick 1499 before design
-/// change 0454: a Raptor whose Recruit runs in inside the circles it turns on drives straight on to come round onto it,
-/// `orders::aim`).
+/// air alone, the Sparrows, and all six of player 2's units fall, the last at 1:33 (tick 1496): a Raptor whose Recruit
+/// runs in inside the circles it turns on drives straight on to come round onto it (`orders::aim`).
 pub(crate) fn gdo_vehicles() -> Game {
     let builder = ScenarioBuilder::new(&open(40, 20))
         .faction(P1, Faction::Gdo)

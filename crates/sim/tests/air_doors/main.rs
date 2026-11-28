@@ -1,7 +1,7 @@
-//! The Tier 3 air doors, the Forge, the Aerospace Assembly and the Phantom (slice M6-SD, plan decision T96;
-//! `factions/syndicate/tunnels.md > Tunnel > Look by tier`, `factions/syndicate/tunnel_menus.md > EjectMenu`,
+//! The Tier 3 air doors, the Forge, the Aerospace Assembly and the Phantom
+//! (`factions/syndicate/tunnels.md > Tunnel > Look by tier`, `factions/syndicate/tunnel_menus.md > EjectMenu`,
 //! `factions/syndicate/structures/forge.md`, `factions/syndicate/structures/aerospace_assembly.md`,
-//! `factions/syndicate/units/phantom.md`; design changes 0367's and 0431's placeholders), through the gate, one test
+//! `factions/syndicate/units/phantom.md`), through the gate, one test
 //! binary:
 //! - `building`: a Tier 2 Tunnel builds the Forge behind a Vehicle Assembly, for 200 Space Crystals in 480 frames, and
 //!   a Tier 3 one the Aerospace Assembly behind a Forge, for 300 in 640, each refused a tier lower and without its
@@ -46,16 +46,17 @@ const PHANTOM: ObjectKind = ObjectKind::Phantom;
 const GUARD: ObjectKind = ObjectKind::Guard;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 
-/// `factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`: "**Phantom** 175 SC, 320 f, 2".
+/// `factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`: the Phantom's price (175 Space Crystals,
+/// 320 frames, Tunnel Space 2).
 const PHANTOM_PRICE: u32 = 175;
 const PHANTOM_FRAMES: Tick = 320;
-/// `factions/syndicate/units/phantom.md > Placeholder stats`: "it **descends** into the entry door
-/// and **rises** out of the exit door over **16 frames (1 s) each**".
+/// `factions/syndicate/units/phantom.md > Placeholder stats`: the Phantom descends into the entry door and rises out of
+/// the exit door over 16 frames (1 s) each.
 const DOOR_FRAMES: Tick = 16;
-/// `factions/syndicate/tunnel_menus.md > EjectMenu`: "one aircraft per 8 frames (0.5 s), placeholder (the same rate
-/// for the air entry door)".
+/// `factions/syndicate/tunnel_menus.md > EjectMenu`: one aircraft per 8 frames (0.5 s), a placeholder (the same rate
+/// for the air entry door).
 const DOOR_RATE: Tick = 8;
-/// `factions/syndicate/structures/hideout.md`: "Guard: 125 Space Crystals", "120 frames (7.5 seconds)".
+/// `factions/syndicate/structures/hideout.md`: the Guard's price and build time.
 const GUARD_FRAMES: Tick = 120;
 
 /// Player 1's Tunnel in [`base`].
@@ -81,8 +82,8 @@ const AA_AT: TilePos = TilePos::new(8, 14);
 /// The Space Crystals player 1 has from tick 1.
 const BANK: u32 = 10_000;
 
-/// [`base`]'s Tunnel's centre, and the centres of its air doors (`Paths::air_entry`, `Paths::air_exit`): "the entry
-/// door over the entry path's half of the Tunnel, the exit door over the exit path's half", 52 su west and east of the
+/// [`base`]'s Tunnel's centre, and the centres of its air doors (`Paths::air_entry`, `Paths::air_exit`): the entry door
+/// over the entry path's half of the Tunnel, the exit door over the exit path's half, 52 su west and east of the
 /// centre, as Side A faces north (Side D west, Side B east).
 const CENTRE: Vec2 = Vec2::new(896.0, 768.0);
 const AIR_ENTRY: Vec2 = Vec2::new(844.0, 768.0);
@@ -122,7 +123,7 @@ fn hangar_scenario() -> ScenarioBuilder {
 }
 
 /// `scenario` started with auto-targeting off, [`BANK`] Space Crystals and 100 Supplies for player 1 and, if `tier` is
-/// above 1, the Tunnel set to it (a debug command stands for its upgrades, slice M4-G's), all in tick 1, which has run.
+/// above 1, the Tunnel set to it (a debug command stands for its upgrades), all in tick 1, which has run.
 fn started(scenario: ScenarioBuilder, tier: u8) -> TestSim {
     let mut t = scenario.start();
     t.without_auto_targeting();

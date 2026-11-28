@@ -1,13 +1,12 @@
-//! The Supplies hatch (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`, design change 0248: Side D;
-//! `factions/syndicate/units/agent.md > Gathering > Supplies`: "Drop-off side: Tunnel Side D"): a delivery there
-//! and one at the crystal hatch on Side B in the same ticks, each within reach of its own hatch's square (design
-//! change 0292 point 1: "8 su reaches for pick-up at a station and for drop-off at the Supplies hatch"); the nearest
-//! Tunnel for Supplies, by its crystal hatch, and the delivery at its Supplies hatch (0292 point 2); and a Drop Off
-//! order with a Supply.
+//! The Supplies hatch (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`: Side D;
+//! `factions/syndicate/units/agent.md > Gathering > Supplies`): a delivery there and one at the crystal hatch on Side
+//! B in the same ticks, each within reach of its own hatch's square (8 su reaches for pick-up at a station and for
+//! drop-off at the Supplies hatch); the nearest Tunnel for Supplies, by its crystal hatch, and the delivery at its
+//! Supplies hatch; and a Drop Off order with a Supply.
 
 use super::*;
 
-/// The plan's "Both sides at once": one Agent mines a patch 2 grid units east of the crystal hatch, another gathers
+/// Both sides at once: one Agent mines a patch 2 grid units east of the crystal hatch, another gathers
 /// Supplies at a station 3 grid units west of the Supplies hatch, and their unloading overlaps: each side has a line
 /// of its own. Each unloads within its DropOffReach of its own hatch's square, and each bank gets its own deliveries.
 #[test]
@@ -64,13 +63,12 @@ fn a_crystal_delivery_at_b_and_a_supply_delivery_at_d_in_the_same_ticks() {
     );
 }
 
-/// Design change 0292 point 2 (`factions/syndicate/units/agent.md > Gathering > Supplies`): "'nearest Tunnel' for
-/// Supplies is measured to the crystal hatch, the same measure as for crystals", "even though Supplies are delivered at
-/// Side D". The two measures pick different Tunnels here: the west Tunnel (1) stands 1 grid unit from the station (2),
+/// The nearest Tunnel for Supplies is measured to the crystal hatch, the same measure as for crystals
+/// (`factions/syndicate/units/agent.md > Gathering > Supplies`), even though Supplies are delivered at Side D.
+/// The two measures pick different Tunnels here: the west Tunnel (1) stands 1 grid unit from the station (2),
 /// its crystal hatch facing it and its Supplies hatch on its far side; the east one (3) stands 4 grid units off, its
 /// Supplies hatch facing the station. The Agent takes the west one, nearer by its crystal hatch though the east one's
-/// Supplies hatch is nearer, as its return starts (at every return, design change 0384), and walks round it to unload
-/// at its Supplies hatch.
+/// Supplies hatch is nearer, as its return starts, and walks round it to unload at its Supplies hatch.
 #[test]
 fn the_nearest_tunnel_for_supplies_is_the_one_with_the_nearest_crystal_hatch() {
     let (west, east) = (1, 3);
@@ -106,7 +104,7 @@ fn the_nearest_tunnel_for_supplies_is_the_one_with_the_nearest_crystal_hatch() {
     );
 }
 
-/// Design change 0292 point 2 on the removal path: "a lost Tunnel means picking the nearest again"
+/// The removal path of the same rule: a lost Tunnel means picking the nearest again
 /// (`factions/syndicate/units/agent.md > Gathering rules`), by the crystal hatch too. The layout of
 /// [`the_nearest_tunnel_for_supplies_is_the_one_with_the_nearest_crystal_hatch`], with a third Tunnel (4) south of the
 /// station, turned a quarter back so that its crystal hatch faces the station and its Supplies hatch looks away. The
@@ -158,9 +156,9 @@ fn a_supply_carrier_that_loses_its_tunnel_takes_the_nearest_crystal_hatch() {
     assert_eq!(deliveries(&t), [(delivered, agent, south, CARRY, Resource::Supplies)]);
 }
 
-/// `factions/syndicate/units/agent.md > Gathering rules` (design change 0255, one of the Drone's job rules): "Other
-/// orders keep the load", and a Drop Off order "delivers to the Tunnel clicked, once": an Agent stopped with a Supply
-/// keeps it, and a Drop Off on its Tunnel delivers it at the Supplies hatch.
+/// `factions/syndicate/units/agent.md > Gathering rules`: other orders keep the load, and a Drop Off order delivers to
+/// the Tunnel clicked, once: an Agent stopped with a Supply keeps it, and a Drop Off on its Tunnel delivers it at the
+/// Supplies hatch.
 #[test]
 fn a_drop_off_order_delivers_a_supply_at_the_supplies_hatch() {
     let mut t = field(1, 3, station_of(10)).start();

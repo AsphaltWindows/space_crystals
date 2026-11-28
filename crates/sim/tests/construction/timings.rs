@@ -60,7 +60,7 @@ fn constructions_take_their_frames_at_full_power() {
     assert_eq!(bank(&t, P1), 425, "nothing more paid");
 }
 
-/// The plan's acceptance under the penalty and design change 0089's verification: at 30 generated and 51 consumed
+/// Under the power penalty: at 30 generated and 51 consumed
 /// (the all-in Barracks), the Extraction Facility builds a plate at 30/51, in exactly 680 ticks (400 × 51/30), while
 /// the Deployment Center builds a Generator at full speed, in 240: ordered in tick 1, ready at the end of ticks 680
 /// and 240.

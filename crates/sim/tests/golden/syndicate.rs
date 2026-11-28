@@ -111,8 +111,8 @@ pub(crate) fn versus_gdo() -> Game {
                 0,
                 "nothing of player 1's is in the Tunnel Network"
             );
-            // `factions/syndicate/tunnels.md > Losing Tunnels`: "every expansion in its Tunnel Area becomes neutral",
-            // and "They slowly lose HP until destroyed".
+            // `factions/syndicate/tunnels.md > Losing Tunnels`: every expansion in its Tunnel Area becomes neutral,
+            // and they slowly lose HP until destroyed.
             for kind in [Hideout, OpticsLab] {
                 let expansion = sim
                     .objects()
@@ -358,8 +358,8 @@ impl Script for Players {
             Some(last),
             "player 1 is defeated as its last Tunnel falls"
         );
-        // `factions/syndicate/tunnels.md > Losing Tunnels`, "Stranded units": "any unit inside the Tunnel Network that
-        // can no longer exit through any remaining Tunnel [...] is destroyed": the Guards that stayed in the network go
+        // `factions/syndicate/tunnels.md > Losing Tunnels`, Stranded units: any unit inside the Tunnel Network that
+        // can no longer exit through any remaining Tunnel is destroyed: the Guards that stayed in the network go
         // with the last Tunnel.
         let stranded: Vec<Tick> = self.stranded.iter().map(|&(tick, _)| tick).collect();
         assert_eq!(

@@ -1,9 +1,9 @@
-//! The Cults' construction (slice M5-E, plan decisions T59 and T62; design changes 0071, 0072, 0339, 0340 and, slice
-//! M5-J1, 0362), through the gate: `factions/cults/economy.md > Cults Building Mechanics`, `factions/cults/economy.md >
-//! Cults Building Mechanics > Group construction rules`, `factions/cults/economy.md > Cults Building Mechanics > Group
-//! construction refunds`, `factions/cults/economy.md > BaseConstructionTime Scaling`, `factions/cults/economy.md >
-//! Build Command`, `factions/cults/economy.md > Assist Construction Command`, `factions/cults/economy.md > Cancel
-//! Construction`, `factions/cults/units/recruit.md > Building` and `factions/cults/units/recruit.md > Constructs`. One
+//! The Cults' construction, through the gate: `factions/cults/economy.md > Cults Building Mechanics`,
+//! `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`, `factions/cults/economy.md >
+//! Cults Building Mechanics > Group construction refunds`, `factions/cults/economy.md > BaseConstructionTime Scaling`,
+//! `factions/cults/economy.md > Build Command`, `factions/cults/economy.md > Assist Construction Command`,
+//! `factions/cults/economy.md > Cancel Construction`, `factions/cults/units/recruit.md > Building` and
+//! `factions/cults/units/recruit.md > Constructs`. One
 //! test binary:
 //! - `flow`: a group builds a building from outside, faster with more builders, paid once; five from one side spread
 //!   along the wall, the first building at once; two builders build twice as fast; one Recruit alone; a Shift chain;
@@ -12,7 +12,7 @@
 //!   of X, the group going on to its queued building after X;
 //! - `footprint`: who may stand on the footprint as the site starts: the site waits for
 //!   the order's own Recruits to step off (a group under its building, one walking off the middle, one holding the
-//!   order queued, and 0372's Verification, a Hall Shift-placed over a builder's spot at a Storage); any other unit on
+//!   order queued, and a Hall Shift-placed over a builder's spot at a Storage); any other unit on
 //!   it, an enemy or an own one, fails the whole order, refunded once;
 //! - `gate`: the gate's checks of a Build and an Assist, the Armory's Storage, the ghosts, a Hall flush against the
 //!   map's edge;
@@ -20,7 +20,7 @@
 //!   footprint;
 //! - `hall`: a Recruitment Hall the Recruits build makes Recruits of its own lineage, at the map's edge and in its
 //!   corner at the Effectiveness the edge leaves it; gatherers taken off to build and sent back
-//!   keep gathering by slice M5-D's rules; a game saved and replayed;
+//!   keep gathering; a game saved and replayed;
 //! - `tech`: the Gunworks, the Machine Shop and the Scrap Hangar, each at its price and in its time,
 //!   behind its TechPrerequisite; the Gunworks unlocking the Gunner once complete; a right-click on one a Move;
 //! - `rally`: an Armory's site takes a rally point and keeps it, and its Militants
@@ -57,7 +57,7 @@ const HALL: ObjectKind = ObjectKind::RecruitmentHall;
 /// cancelled site doesn't defeat them, and the Armory's TechPrerequisite.
 const S1: ObjectId = ObjectId(1);
 
-/// Where the tests build: a Storage's footprint, unturned (design change 0380: 3x2), tiles (20, 14) to (22, 15),
+/// Where the tests build: a Storage's footprint, unturned (3x2), tiles (20, 14) to (22, 15),
 /// x 1280..1472 and y 896..1024.
 const SITE: TilePos = TilePos::new(20, 14);
 /// A second site, east of [`SITE`] across a gap of two tiles: tiles (25, 14) to (27, 15).
@@ -65,13 +65,13 @@ const SITE_2: TilePos = TilePos::new(25, 14);
 /// A third, south of [`SITE`]: tiles (20, 18) to (22, 19).
 const SITE_3: TilePos = TilePos::new(20, 18);
 
-/// `factions/cults/units/recruit.md > Constructs`: "Storage: 100 Space Crystals, 320 frames (20 seconds)
-/// BaseConstructionTime (with 1 Recruit)".
+/// `factions/cults/units/recruit.md > Constructs`: the Storage's price, 100 Space Crystals, 320 frames (20 seconds)
+/// BaseConstructionTime (with 1 Recruit).
 const STORAGE_PRICE: u32 = 100;
 const STORAGE_FRAMES: u32 = 320;
 /// The starting bank of [`world`].
 const BANK: u32 = 1000;
-/// `tuning::construction::Construction::build_reach_su`, design change 0339: "within its 8 su reach of the edge".
+/// `tuning::construction::Construction::build_reach_su`: within 8 su of the edge.
 const REACH: f32 = 8.0;
 /// The longest walk to a site in these tests, ticks.
 const WALK: Tick = 400;
@@ -242,7 +242,7 @@ fn idle(t: &TestSim, n: u32) -> bool {
     (t.sim().object(id(n))).is_some_and(|o| o.orders.as_ref().is_some_and(|orders| orders.is_idle()))
 }
 
-/// Whether unit `o` stands within reach of the footprint of `site` (design change 0339: 8 su of its edge).
+/// Whether unit `o` stands within reach of the footprint of `site` (8 su of its edge).
 fn in_reach(o: &Object, site: &Object) -> bool {
     let footprint = Shape::footprint(&site.placement.expect("a footprint"));
     Shape::of(o).gap(&footprint) <= REACH
@@ -254,7 +254,7 @@ fn walking(o: &Object) -> bool {
 }
 
 /// The builders at work on `site`: the units on an Assist of it within reach of its footprint, their walk over
-/// (design change 0339: "Recruits still walking, waiting for a spot or doing anything else add nothing"), in id order.
+/// (Recruits still walking, waiting for a spot or doing anything else add nothing), in id order.
 fn builders(t: &TestSim, site: ObjectId) -> Vec<ObjectId> {
     let s = object(t, site);
     (t.sim().objects())

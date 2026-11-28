@@ -1,7 +1,6 @@
-//! `factions/gdo/units/drone_operator.md > Launching and piloting`: "The Drone Operator launches a drone from its stock.
-//! The drone is a separate flying unit **controlled directly by the player**"; "Only **one drone can be active at a
-//! time** per operator"; "The Drone Operator **cannot move** while it has a drone active" (`crate::tether`,
-//! `OrderKind::Launch`, plan decision T91).
+//! `factions/gdo/units/drone_operator.md > Launching and piloting`: the Drone Operator launches a drone from its stock;
+//! the drone is a separate flying unit controlled directly by the player; only one drone can be active at a time per
+//! operator; and the operator cannot move while it has a drone active (`crate::tether`, `OrderKind::Launch`).
 
 use sc_sim::tether::Tether;
 
@@ -63,7 +62,7 @@ fn the_drone_comes_out_over_its_operator_which_holds_still() {
     assert!(t.pos(operator).x < HOME.x - 50.0, "free again: {}", t.pos(operator));
 }
 
-/// R is an order, untargeted and queueable (plan decision T91): Shift-queued behind a Move, the operator walks first
+/// R is an order, untargeted and queueable: Shift-queued behind a Move, the operator walks first
 /// and launches where the walk ends. R is refused to a unit without a stock (`Reject::LacksAbility`) and, its drone
 /// spent, to an operator with none in stock (`Reject::StockEmpty`).
 #[test]

@@ -1,8 +1,8 @@
-//! The Hand of Heaven (slice M5-N10; `factions/cults/units/hand_of_heaven.md`, design changes 0361 and 0363): the
+//! The Hand of Heaven (`factions/cults/units/hand_of_heaven.md`): the
 //! Cults' tracked missile platform, built at the Chop Shop of three Recruits (`factions/cults/structures/chop_shop.md >
-//! Production`, design change 0444: "**W: Build Hand of Heaven**"), which aims by turning its hull, its launcher
+//! Production`), which aims by turning its hull, its launcher
 //! barely turning (20° in all), and fires a slow DoublyDisjointed area missile out to 14 grid units. One test binary:
-//! - `verification`: design change 0363's Verification: fired at a building 12 tiles away, it aims for 3 s (48 ticks),
+//! - `verification`: fired at a building 12 tiles away, it aims for 3 s (48 ticks),
 //!   launches, and drives off at once on a Move, its Reload counting on; the missile lands 96 ticks later, about 6 s;
 //!   a unit inside its MinRange of 4 tiles is never fired at: it backs off first;
 //! - `hull`: stopped and facing 90° away from a building in range, it spins its hull until the building is within its
@@ -32,9 +32,9 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
 
-/// `factions/cults/units/hand_of_heaven.md > Placeholder stats`: "AimDuration **48** frames (3 s); FiringDuration 2;
-/// CooldownDuration **4**; ReloadDuration **96** (6 s)", "ProjectileSpeed **8 su/frame**", "AoERadius **96 su (1.5
-/// GU)**", "Damage **600** total over the circle", "Range **14 grid units**; MinRange **4 grid units**".
+/// `factions/cults/units/hand_of_heaven.md > Placeholder stats`: AimDuration 48 frames (3 s); FiringDuration 2;
+/// CooldownDuration 4; ReloadDuration 96 (6 s); ProjectileSpeed 8 su/frame; AoERadius 96 su (1.5 GU); Damage 600 total
+/// over the circle; Range 14 grid units; MinRange 4 grid units.
 const AIM: Tick = 48;
 const FIRING: Tick = 2;
 const COOLDOWN: Tick = 4;

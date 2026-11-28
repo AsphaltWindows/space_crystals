@@ -1,15 +1,15 @@
-//! A Convert pressed mid-attack (design change 0153, `factions/colonists/units/weapon_conversion.md >
-//! Eligibility`: "deferred, not rejected"): the gate takes it in every attack phase, and a unit Firing or in Cooldown
+//! A Convert pressed mid-attack (`factions/colonists/units/weapon_conversion.md > Eligibility`: deferred, not
+//! rejected): the gate takes it in every attack phase, and a unit Firing or in Cooldown
 //! converts once its Cooldown is over, alone or in a group in a fight.
 
 use super::*;
 
-/// The plan's acceptance, as design change 0153 changed it (`> Eligibility`: it "may be issued freely while the unit
-/// is idle, moving, or in the Aiming or Reloading phases [...], interrupting that phase immediately"; "Pressed during
-/// those phases [Firing and Cooldown], it is deferred, not rejected"). Player 1's Rifle 1 shoots player 2's
+/// A Convert may be issued freely while the unit is idle, moving, or in the Aiming or Reloading phases, interrupting
+/// that phase immediately; pressed while Firing or in Cooldown, it is deferred, not rejected
+/// (`factions/colonists/units/weapon_conversion.md > Eligibility`). Player 1's Rifle 1 shoots player 2's
 /// Peacekeeper 2, which stands by, through a whole attack sequence: the gate takes a Convert of it in every phase.
 /// Idle, Aiming or Reloading, it converts at once; Firing or in Cooldown, its conversion waits. A group's Convert with
-/// an idle Sabre 3 goes to both, the Sabre converting at once (question Q0042 point 9, as 0153 answers it). Converted
+/// an idle Sabre 3 goes to both, the Sabre converting at once. Converted
 /// while Reloading, its reload ends at once.
 #[test]
 fn convert_is_taken_in_every_phase_and_waits_in_firing_or_cooldown() {
@@ -54,13 +54,14 @@ fn convert_is_taken_in_every_phase_and_waits_in_firing_or_cooldown() {
     assert_eq!(phase(sim, 1), None, "the reload is over");
 }
 
-/// Design change 0153 for one unit (`> Eligibility`: "the unit finishes Firing and Cooldown, then converts
-/// immediately (instead of starting its Reloading phase)"; "Applies to single units too"). Player 1's Rifle 1 shoots
-/// player 2's Peacekeeper 2 and is sent a Convert while it is Firing: its type is the Sabre's from the press (design
-/// change 0198). It fires on with its rifle, its hit landing at Firing's end, and cools down, its conversion waiting;
+/// A Convert deferred for one unit (`factions/colonists/units/weapon_conversion.md > Eligibility`: the unit finishes
+/// Firing and Cooldown, then converts immediately instead of starting its Reloading phase; this applies to single units
+/// too). Player 1's Rifle 1 shoots
+/// player 2's Peacekeeper 2 and is sent a Convert while it is Firing: its type is the Sabre's from the press.
+/// It fires on with its rifle, its hit landing at Firing's end, and cools down, its conversion waiting;
 /// the gate takes a second Convert meanwhile, which would flip its target back (`target`), and one to a group with an
-/// idle Sabre 3 in the Cooldown's last tick flips the Rifle back, which then doesn't convert at all ("if that is its
-/// current weapon again, it doesn't convert at all"), and converts the Sabre. Left alone, in the tick after its
+/// idle Sabre 3 in the Cooldown's last tick flips the Rifle back, which then doesn't convert at all (if that is its
+/// current weapon again, it doesn't convert at all), and converts the Sabre. Left alone, in the tick after its
 /// Cooldown's last it converts, never having reloaded, and 4 ticks later it has its sabre, still attacking the
 /// Peacekeeper.
 #[test]
@@ -130,11 +131,11 @@ fn a_rifle_sent_a_convert_while_firing_converts_after_its_cooldown() {
     assert_eq!(current, Some(OrderKind::Attack(id(2))));
 }
 
-/// Design change 0153's Verification: "10 Sabres fighting, press R once: all 10 end up Rifles; a few convert 1–4
-/// frames after the others." Player 1's ten Sabres attack player 2's two Deployment Centers, set off a tick apart so
+/// 10 Sabres fighting, press R once: all 10 end up Rifles; a few convert 1 to 4 frames after the others. Player 1's ten
+/// Sabres attack player 2's two Deployment Centers, set off a tick apart so
 /// that their attack sequences don't keep step. Once each has struck, R goes to all ten in a tick when some of them
-/// are mid-swing (Firing or in Cooldown) and some aren't. All ten are of the Rifle's type from the press (design
-/// change 0198), so one group; those that aren't mid-swing have their rifles 4 ticks after it, each of the others as
+/// are mid-swing (Firing or in Cooldown) and some aren't. All ten are of the Rifle's type from the press, so one
+/// group; those that aren't mid-swing have their rifles 4 ticks after it, each of the others as
 /// many ticks later as it had Firing and Cooldown ticks left (1 to 4: a Sabre fires 3, cools down 1).
 #[test]
 fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_later() {
@@ -174,10 +175,10 @@ fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_late
         t.order_at(2 + i as Tick, P1, &[id(n)], OrderKind::Attack(id(target)), false);
     }
     let struck = |t: &TestSim, n: u32| hits(t).iter().any(|&(_, attacker, _)| attacker == id(n));
-    // With automatic targeting on, and a longer wait (160 ticks until design change 0323). The
+    // With automatic targeting on, and a long wait. The
     // Sabres of one building all head for one point by its corner. The second there is stopped by the first, which
     // strikes and doesn't yield; its contact step takes it a whole width round it on its near side, away from the
-    // building's face (`docs/movement.md > 6.3`), where it used to shuffle along the first into reach. It then counts
+    // building's face (`docs/movement.md > 6.3`). It then counts
     // as arrived behind it, out of reach, and its Attack ends (`systems/controls/command_behaviors.md >
     // AttackingObject > Failure`); idle, it takes the building up again by itself and gets to it.
     while !sabres.iter().all(|&n| struck(&t, n)) {

@@ -1,8 +1,7 @@
-//! The map's edge (`super`): `systems/units.md > Air Collision`: "Gliders may unavoidably travel a little outside the
-//! map edge while turning or circling, since they can't stop. Orders can only target points inside the map [...]. A
-//! Glider outside the map edge stays visible and attackable as if it were at the nearest edge tile"; design change 0354
-//! point 2: "no extra cap on overshooting the map edge"; plan decision T81: "The gate clamps orders' points into the
-//! map".
+//! The map's edge (`super`): `systems/units.md > Air Collision`: Gliders may unavoidably travel a little outside the
+//! map edge while turning or circling, since they can't stop; orders can only target points inside the map, and the
+//! gate clamps orders' points into the map. A Glider outside the map edge stays visible and attackable as if it were
+//! at the nearest edge tile; there is no extra cap on overshooting it.
 
 use sc_sim::{Command, DebugCommand, MoveGoal, MoveStatus, PlayerCommand, Reject, VisibilityState};
 
@@ -94,10 +93,10 @@ fn past_the_edge_it_stays_visible_and_attackable_as_at_the_nearest_edge_tile() {
 const HORNET: ObjectKind = ObjectKind::Hornet;
 const HORNET_HALF: f32 = 24.0;
 
-/// The gate puts a HoverCraft only where its box lies on the map (`systems/units.md > Air Collision > Map
-/// edge`: "HoverCraft stay inside the map"), as it puts a ground unit only where its box is clear of the tiles and inside
-/// the map: a spawn or a teleport of a Hornet whose box would hang over an edge is refused as Blocked, as a Militant's
-/// is. A Glider may be put there: it may fly past the edge.
+/// The gate puts a HoverCraft only where its box lies on the map (`systems/units.md > Air Collision > Map edge`), as it
+/// puts a ground unit only where its box is clear of the tiles and inside the map: a spawn or a teleport of a Hornet
+/// whose box would hang over an edge is refused as Blocked, as a Militant's is. A Glider may be put there: it may fly
+/// past the edge.
 #[test]
 fn a_hovercraft_is_put_only_where_its_box_lies_on_the_map() {
     assert_eq!(HORNET.def().half_extents(), Some(Vec2::splat(HORNET_HALF)));
@@ -151,9 +150,9 @@ fn a_hovercraft_is_put_only_where_its_box_lies_on_the_map() {
     }
 }
 
-/// A HoverCraft's own move is held inside the map (design change 0045: "clamp HoverCraft to the map"). A Hornet
+/// A HoverCraft's own move is held inside the map. A Hornet
 /// with its box against the east edge, facing east, is sent north. It turns 8° a frame, and its forward thrust along
-/// its facing pushes it east as it turns: the drift that took one past the edge in the fuzz's seed 81. The edge holds
+/// its facing pushes it east as it turns: a drift that could take it past the edge. The edge holds
 /// it, its box on the map every tick, and stops it as an obstacle does: the move's part past the
 /// edge is dropped, and no momentum is left. It flies on north along the edge and arrives.
 #[test]

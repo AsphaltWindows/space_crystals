@@ -1,8 +1,8 @@
-//! Weapon Conversion in the game (slice M3-B; `factions/colonists/units/weapon_conversion.md`, plan decision T26):
-//! its timing and what the unit keeps, who may convert, a mixed group, no cancel and no shelter, the orders that go on
-//! (`> Orders are kept`, design change 0150), saves and replays; `mid_attack`: a Convert pressed mid-attack, which
-//! waits for the Cooldown's end; `target`: a press flips the unit's target form (design change
-//! 0198, slice M3-T), its type switching at the press and its form, its weapon, when its conversion ends. Its pieces
+//! Weapon Conversion in the game (`factions/colonists/units/weapon_conversion.md`): its timing and what the unit keeps,
+//! who may convert, a mixed group, no cancel and no shelter, the orders that go on
+//! (`factions/colonists/units/weapon_conversion.md > Orders are kept`), saves and replays; `mid_attack`: a Convert
+//! pressed mid-attack, which waits for the Cooldown's end; `target`: a press flips the unit's target form, its type
+//! switching at the press and its form, its weapon, when its conversion ends. Its pieces
 //! are `conversion`'s unit tests. `TestSim` checks the movement invariants after every tick.
 
 use sc_sim::combat;
@@ -44,7 +44,7 @@ fn point(x: f32, y: f32) -> SpawnAt {
     SpawnAt::Point(Vec2::new(x, y))
 }
 
-/// A 16 × 6 flat map for two Colonists players (plan decision T27).
+/// A 16 × 6 flat map for two Colonists players.
 fn builder() -> ScenarioBuilder {
     ScenarioBuilder::new(&flat(16, 6))
         .faction(P1, Faction::Colonists)
@@ -109,11 +109,12 @@ fn waits(o: &Object) -> Option<bool> {
     }
 }
 
-/// The plan's acceptance: "A Sabre becomes a Rifle in 4 ticks, keeping HP and Shields" (`> Convert Command`: "The
-/// unit converts in place over 4 frames"; `> HP/Shields`: "current HP/Shields values carry over unchanged"). Player
+/// A Sabre becomes a Rifle in 4 ticks, keeping HP and Shields
+/// (`factions/colonists/units/weapon_conversion.md > Convert Command`, `> HP/Shields`): the unit converts in place over
+/// 4 frames, and the current HP/Shields values carry over unchanged. Player
 /// 1's Sabre, at 35 HP and 3 Shields, converts in tick 2: its type is the Rifle Legionnaire from that tick on, with a
-/// `KindChanged` in that tick only (design change 0198: "The unit's type, and so its SelectionGroup, switches at the
-/// press"); its form is the Sabre's, converting frame by frame, through tick 5, and the Rifle's from tick 6 on. Its HP
+/// `KindChanged` in that tick only (the unit's type, and so its SelectionGroup, switches at the press); its form is the
+/// Sabre's, converting frame by frame, through tick 5, and the Rifle's from tick 6 on. Its HP
 /// stays 35; its Shields regenerate all along, 0.25 a tick. It stood still throughout, and can move again.
 #[test]
 fn a_sabre_becomes_a_rifle_in_four_ticks_keeping_its_hp_and_shields() {
@@ -159,7 +160,8 @@ fn a_sabre_becomes_a_rifle_in_four_ticks_keeping_its_hp_and_shields() {
     assert!(mover.can_move(5.0), "at full speed again");
 }
 
-/// `> Eligibility`: "it may be issued freely while the unit is [...] moving". The Convert of a moving Sabre is taken.
+/// `factions/colonists/units/weapon_conversion.md > Eligibility`: it may be issued freely while the unit is moving. The
+/// Convert of a moving Sabre is taken.
 #[test]
 fn a_moving_legionnaire_may_convert() {
     let mut t = builder().spawn(SABRE, Some(P1), point(100.0, 192.0)).start();
@@ -170,8 +172,9 @@ fn a_moving_legionnaire_may_convert() {
     assert_eq!(check(t.sim(), &[1]), Ok(()));
 }
 
-/// The plan's acceptance: "A mixed group converts each unit to its other form" (`> Convert Command`: "units may be
-/// mixed in selection; each converts to its respective other form"). Player 1's Sabre 1, Rifle 2 and Drone 3 are
+/// A mixed group converts each unit to its other form
+/// (`factions/colonists/units/weapon_conversion.md > Convert Command`: units may be mixed in selection). Player 1's
+/// Sabre 1, Rifle 2 and Drone 3 are
 /// sent a Convert: the Legionnaires swap forms, their types at once and their weapons 4 ticks later, the Drone, which
 /// has no other form, is left out. A Convert to Drones alone is refused (`Reject::LacksAbility`), and so is one to
 /// another player's Legionnaire.
@@ -201,8 +204,8 @@ fn a_mixed_group_converts_each_unit_to_its_other_form() {
     assert_eq!(object(t.sim(), 3).conversion, None);
 }
 
-/// The plan's acceptance: "A conversion can't be cancelled, and the unit is attackable throughout" (`> Completion`:
-/// "runs to completion over its 4 frames and cannot be cancelled"; `> Vulnerability`: "no invulnerability window").
+/// A conversion can't be cancelled, and the unit is attackable throughout
+/// (`factions/colonists/units/weapon_conversion.md > Completion`, `> Vulnerability`).
 /// Player 2's Peacekeeper 2 shoots player 1's Sabre 1; the Sabre converts two ticks before a hit lands, which lands
 /// while it converts. A Stop, which is taken, changes nothing: the Sabre has its rifle 4 ticks after the Convert. (A
 /// second Convert doesn't cancel it either: the unit converts back once it is done, `target`.)
@@ -248,8 +251,8 @@ fn a_conversion_cannot_be_cancelled_and_the_unit_stays_attackable() {
     assert_eq!(o.conversion, None);
 }
 
-/// `factions/colonists/units/weapon_conversion.md > Orders are kept`: "The unit holds still for
-/// the 4 frames, then carries on with its current orders using the other weapon". Player 1's Sabre 1, walking east,
+/// `factions/colonists/units/weapon_conversion.md > Orders are kept`: the unit holds still for
+/// the 4 frames, then carries on with its current orders using the other weapon. Player 1's Sabre 1, walking east,
 /// converts in tick 10: it stands from tick 10 to 13 with its Move order still on, then walks on as a Rifle from tick
 /// 14 and arrives. Player 1's Rifle, shooting player 2's Peacekeeper from within its 4 grid units, converts while
 /// Reloading: as a Sabre it closes in on the same target and strikes it (Damage 15 less PointArmor 1), its Attack order
@@ -317,8 +320,9 @@ fn orders_stay_and_the_unit_carries_on_with_its_other_weapon() {
     assert_eq!(strike, Some(14.0), "a Sabre's strike");
 }
 
-/// Design change 0152's Verification (`> Orders are kept`: "New weapon starts ready"): "Rifle fires, convert during
-/// Reloading: the Sabre begins Aiming as soon as conversion ends and a target is in reach". Player 1's Rifle 1 shoots
+/// The new weapon starts ready (`factions/colonists/units/weapon_conversion.md > Orders are kept`): a Rifle fires,
+/// converts during Reloading, and the Sabre begins Aiming as soon as conversion ends and a target is in reach. Player
+/// 1's Rifle 1 shoots
 /// player 2's Peacekeeper 2, whose edge is 6 su from its own, within a Sabre's reach too. Converted while Reloading, it
 /// is a Sabre 4 ticks later and Aiming at the Peacekeeper in that very tick: no reload is left to wait for.
 #[test]
@@ -374,7 +378,7 @@ fn conversions_go_on_alike_after_a_save_and_in_a_replay() {
     assert_eq!(replay.run().state_hash(), t.sim().state_hash());
 }
 
-/// A state saved before design change 0198 had a conversion under way as its frames left alone, its unit's type
+/// A saved state with a conversion under way as its frames left alone, its unit's type
 /// being the form it converted from: it loads without it, the unit keeping that form (`conversion::saved`), and plays
 /// on.
 #[test]

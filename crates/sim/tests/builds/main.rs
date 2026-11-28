@@ -1,15 +1,14 @@
-//! Agent-built Tunnels (slice M4-E; `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`,
+//! Agent-built Tunnels (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`,
 //! `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`, `factions/syndicate/tunnel_area_and_space.md >
-//! Tunnel Area Non-Overlap Rule`; design changes 0233, 0234, 0237, 0240 and 0242), through the gate, one test binary:
+//! Tunnel Area Non-Overlap Rule`), through the gate, one test binary:
 //! - `flow`: the order, the walk and the site: the price paid at once, the HP, the completion and the Agent in the
 //!   network; what the site does (nothing but Cancel), what is seen of it, and how it goes (cancelled, destroyed,
 //!   the defeat);
 //! - `price`: the price and its refunds, and the books, a property test over random orders;
 //! - `rules`: where a Tunnel may stand: the overlap rule, the Drillable area, the hidden expansions,
-//!   a unit on the site, and the lingering ghosts' reservations (design change 0289 point 2).
+//!   a unit on the site, and the lingering ghosts' reservations.
 //!
-//! (An Agent builds Tunnels alone since design change 0359: slice M4-S1's Laser Turret by an Agent is gone, and with it
-//! this binary's `turret`. The Tunnel's turret is `tests/popup`'s.)
+//! The Tunnel's turret is `tests/popup`'s.
 //!
 //! Every test runs under the invariants of `TestSim`, and the sites' ([`check_sites`]) after each tick it steps.
 

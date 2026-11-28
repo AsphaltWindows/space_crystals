@@ -1,16 +1,15 @@
-//! Design change 0347 (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`, "Entering pool
-//! buildings"): point 5, "**Capacity counts everyone inside**, reserved units included: the queue can never hold more
-//! orders than the building's capacity allows (e.g. the Armory: 10 Recruits inside in all, so at most 10 queued
-//! orders)"; point 3, "a Recruit carrying Space Crystals **keeps its load** inside and comes out with it; a Recruit
-//! consumed by training loses it". And design change 0378: a right-click on a full damaged Armory, its
-//! reserved Recruits counted, is a Repair.
+//! Capacity (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`, "Entering pool
+//! buildings"): capacity counts everyone inside, reserved units included, so the queue can never hold more orders than
+//! the building's capacity allows (the Armory: 10 Recruits inside in all, so at most 10 queued orders); a Recruit
+//! carrying Space Crystals keeps its load inside and comes out with it, while a Recruit consumed by training loses it.
+//! And a right-click on a full damaged Armory, its reserved Recruits counted, is a Repair.
 
 use sc_sim::SpawnSettings;
 
 use super::*;
 
-/// Design change 0347's Verification: "An Armory with 10 Recruits inside and 10 queued refuses an 11th Recruit, which
-/// idles beside it." Ten Militants queued reserve the ten Recruits, and an eleventh Militant finds none; an eleventh
+/// An Armory with 10 Recruits inside and 10 queued refuses an 11th Recruit, which
+/// idles beside it. Ten Militants queued reserve the ten Recruits, and an eleventh Militant finds none; an eleventh
 /// Recruit walking in has its Enter fail for want of room (`SimEvent::EnterFailed` with `full`) and idles by the
 /// entrance. Once the first Militant is out, there is room for one again.
 #[test]
@@ -68,13 +67,12 @@ fn an_armory_with_ten_inside_and_ten_queued_refuses_an_eleventh_recruit() {
     assert!(inside(&t, A1).contains(&eleventh));
 }
 
-/// Design change 0378, answering Q0140 (`factions/cults/structures/README.md > Entering pool buildings`:
-/// "**Right-click on a full building** [...]: if it is also damaged, Recruits' right-click resolves to **Repair**
-/// instead of Enter"; 0378: "fullness, counting reserved units, is checked at click time", "This applies to every
-/// building that holds units"): player 2's Militant damages the Armory, ten Recruits inside, and ten Militants queued
+/// A right-click on a full building that is also damaged resolves, for Recruits, to Repair instead of Enter
+/// (`factions/cults/structures/README.md > Entering pool buildings`); fullness, counting reserved units, is checked at
+/// click time, for every building that holds units: player 2's Militant damages the Armory, ten Recruits inside, and
+/// ten Militants queued
 /// reserve them all. Nothing is left in its pool, yet it is full: an eleventh Recruit's right-click on it is a Repair.
-/// Once the first Militant is out there is room for one, and the right-click enters (design change 0325: "**Enter**
-/// wins").
+/// Once the first Militant is out there is room for one, and the right-click enters (Enter wins over Repair).
 #[test]
 fn a_full_damaged_armory_is_repaired_on_a_right_click_its_reserved_recruits_counted() {
     let (mut t, _) = filled(10);

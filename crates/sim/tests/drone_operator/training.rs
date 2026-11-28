@@ -1,7 +1,6 @@
-//! The Barracks' Drone Operator (`factions/gdo/structures/barracks.md > Produces`): "Drone Operator: 100 Space
-//! Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns at least one Career Campus", and its Supply
-//! (design changes 0435 and 0441: "deducts 100 Space Crystals and 1 Supply"), the first unit with a Supply cost: paid
-//! with the crystals as it is queued, both required, refunded with them on a cancel and with its Barracks.
+//! The Barracks' Drone Operator (`factions/gdo/structures/barracks.md > Produces`): 100 Space Crystals, 160 frames
+//! (placeholder), requiring the player to own at least one Career Campus, and its Supply: the first unit with a Supply
+//! cost, paid with the crystals as it is queued, both required, refunded with them on a cancel and with its Barracks.
 
 use sc_sim::{ProductionCommand, Refusal, TilePos};
 
@@ -65,12 +64,12 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
     t.events().iter().filter_map(unit).collect()
 }
 
-/// "**R: Build Drone Operator** [...] deducts 100 Space Crystals and 1 Supply", "greyed without
-/// it": with no Supply the gate refuses R (`Reject::InsufficientSupplies`, the client's greyed button and its feedback
+/// R: Build Drone Operator deducts 100 Space Crystals and 1 Supply, and is greyed without
+/// it: with no Supply the gate refuses R (`Reject::InsufficientSupplies`, the client's greyed button and its feedback
 /// line) and the bank keeps everything, while a Peacekeeper, which needs none, still trains. With 1 Supply the Barracks
 /// takes it with the 100 Space Crystals as it queues the operator, and a second R finds no Supply. The operator comes
-/// out 160 frames later with its one drone in stock and none out (`> Drone Stock`: "Starts with **1** drone when
-/// trained").
+/// out 160 frames later with its one drone in stock and none out (`factions/gdo/units/drone_operator.md > Drone
+/// Stock`).
 #[test]
 fn the_drone_operator_costs_100_crystals_and_a_supply() {
     let mut t = barracks(0, |builder| builder);
@@ -107,8 +106,8 @@ fn the_drone_operator_costs_100_crystals_and_a_supply() {
     assert_eq!(operator.stock, Some(Stock { count: 1, buying: None }));
 }
 
-/// "Refunded with them on cancel": the Barracks' Cancel Production gives back the operator's 100
-/// Space Crystals and its Supply; and the Barracks lost with an operator queued refunds both, "as if cancelled"
+/// Refunded with them on cancel: the Barracks' Cancel Production gives back the operator's 100
+/// Space Crystals and its Supply; and the Barracks lost with an operator queued refunds both, as if cancelled
 /// (`factions/gdo/structures/barracks.md > Destroyed while producing`).
 #[test]
 fn a_cancel_and_the_barracks_loss_refund_the_supply() {
@@ -133,7 +132,7 @@ fn a_cancel_and_the_barracks_loss_refund_the_supply() {
     );
 }
 
-/// "Requires: player owns at least one Career Campus": with its only Career Campus gone the Barracks refuses R
+/// It requires the player to own at least one Career Campus: with its only Career Campus gone the Barracks refuses R
 /// (`Reject::Requires`, the client's "Requires a Career Campus") whatever the bank.
 #[test]
 fn the_drone_operator_requires_a_career_campus() {
@@ -144,8 +143,8 @@ fn the_drone_operator_requires_a_career_campus() {
     assert_eq!(gate(t.sim(), P1, train(OPERATOR)), refused);
 }
 
-/// Design change 0083's serving with a second cost (`systems/controls/selection.md > Group production with limited
-/// resources`: "crystals or any other resource paid at queue time"): two Barracks given R with 1 Supply between them,
+/// Group production with a second cost (`systems/controls/selection.md > Group production with limited resources`):
+/// two Barracks given R with 1 Supply between them,
 /// and crystals for both. The one with the least work queued, the first by id on a tie, takes the Supply; the other is
 /// refused for want of one (`Refusal::Supplies`), and the bank keeps its crystals.
 #[test]

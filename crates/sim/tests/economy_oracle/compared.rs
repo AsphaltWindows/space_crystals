@@ -1,8 +1,7 @@
-//! The economies compared (design changes 0381 to 0383 and 0385; `factions/cults/economy.md > Economy check`, its
-//! Timeline and What to compare): both Cults scenarios of `cults.rs`, the GDO's reference line (`played::plates_first`)
+//! The economies compared (`factions/cults/economy.md > Economy check`, its Timeline and What to compare): both Cults
+//! scenarios of `cults.rs`, the GDO's reference line (`played::plates_first`)
 //! and the Colonists' (`colonists::Line`), each on its own reference field, out to 6:00, with each one's figures at
-//! the five checkpoints. Design change 0385 (answering Q0144 in part): "Report the new table as a question. Nothing is
-//! tuned until the user has seen it."
+//! the five checkpoints. The measured table is reported as a question; nothing is tuned until the user has seen it.
 
 use sc_sim::testing::TestSim;
 use sc_sim::testing::build_order::Entry;
@@ -15,17 +14,17 @@ use super::cults::{Game, one_hall, two_halls};
 use super::played::{plates_first, reference_base};
 use super::{at, clock, seconds};
 
-/// The comparison's checkpoints (design change 0381: "at **1:30, 2:48, 4:00, 5:00 and 6:00**").
+/// The comparison's checkpoints (`factions/cults/economy.md > Economy check`): 1:30, 2:48, 4:00, 5:00 and 6:00.
 const CHECKPOINTS: [Tick; 5] = [at(1, 30), at(2, 48), at(4, 0), at(5, 0), at(6, 0)];
 /// Its lines, in the order of [`COMPARED`].
 const LINES: [&str; 4] = ["Cults, One Hall", "Cults, Two Halls", "GDO", "Colonists"];
-/// Design change 0382: "**Income/s**: delivered over the preceding 10 s (160 frames), divided by 10".
+/// Income/s: delivered over the preceding 10 s (160 frames), divided by 10.
 const INCOME_WINDOW: Tick = 160;
 
 /// One line's figures at a checkpoint, in Space Crystals: what it gathered over the
-/// [`INCOME_WINDOW`] before it, ten times its income per second; "**Total mined**: delivered since 0:00, excluding the
-/// starting bank" (the GDO's: what its plates mined); "**Bank**: unspent crystals"; and "Spent on economy", which
-/// design change 0383 makes "**everything spent**" ("total crystals spent, net of refunds").
+/// [`INCOME_WINDOW`] before it, ten times its income per second; total mined, delivered since 0:00, excluding the
+/// starting bank (the GDO's: what its plates mined); bank, the unspent crystals; and spent on economy, which is
+/// everything spent (total crystals spent, net of refunds).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 struct Figures {
     window: u32,
@@ -35,8 +34,9 @@ struct Figures {
 }
 
 impl Figures {
-    /// A line's figures at tick `at`, from its books, its bank starting at `start`. Checks design change 0383's
-    /// Verification: "Bank + spent = starting bank + total mined, at every checkpoint".
+    /// A line's figures at tick `at`, from its books, its bank starting at `start`. Checks that bank + spent = starting
+    /// bank
+    /// + total mined, at every checkpoint.
     fn of(books: &[Entry], start: u32, at: Tick) -> Self {
         let until = &books[..at as usize];
         let figures = Self {
@@ -86,7 +86,7 @@ const fn row(window: u32, mined: u32, bank: u32, spent: u32) -> Figures {
     }
 }
 
-/// The comparison as slice M5-S3 measured it (`docs/economy_oracle.md > The Cults > The economies compared`), by
+/// The comparison as measured (`docs/economy_oracle.md > The Cults > The economies compared`), by
 /// line ([`LINES`]) and checkpoint ([`CHECKPOINTS`]): what each gathered over the 10 seconds before, since 0:00, its
 /// bank and what it spent.
 const COMPARED: [[Figures; 5]; 4] = [
@@ -120,7 +120,7 @@ const COMPARED: [[Figures; 5]; 4] = [
     ],
 ];
 
-/// Whether Two Halls has overtaken One Hall by 4:00, by income/s and by total mined, as slice M5-S3 measured it.
+/// Whether Two Halls has overtaken One Hall by 4:00, by income/s and by total mined, as measured.
 const OVERTAKEN: (bool, bool) = (true, true);
 
 /// The four lines played to 6:00.
@@ -182,9 +182,9 @@ fn ahead_from(ahead: &[u32], behind: &[u32]) -> Option<Tick> {
     }
 }
 
-/// Design change 0385 (answering Q0144 in part): the four lines out to 6:00, each one's figures at the five
+/// The four lines out to 6:00, each one's figures at the five
 /// checkpoints, consistent (`Figures::of`) and pinned ([`COMPARED`]). And whether Two Halls has overtaken One Hall by
-/// 4:00 ("Two Halls may fall behind early, but it should **overtake One Hall by about 4:00**"), by income and by total
+/// 4:00 (Two Halls may fall behind early, but it should overtake One Hall by about 4:00), by income and by total
 /// mined ([`OVERTAKEN`]).
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]

@@ -1,13 +1,11 @@
-//! Which Tunnel an Agent delivers to (`factions/syndicate/units/agent.md > Gathering rules > Which Tunnel`, design
-//! changes 0255, 0375 and 0384): "the own operational Tunnel whose crystal hatch is **nearest to the Agent itself**
-//! (straight line) **when it finishes mining** (user, 2026-11-27; Q0136); a tie goes to the Tunnel with the **earlier
-//! id**. This is chosen **regardless of how many other Agents already use it**; no load balancing. It is chosen **at
-//! every return**, like the Recruit's Storage (user, 2026-11-27; replaces "chosen at the first return and kept for that
-//! Gather"), so a new Tunnel is used at once; a Tunnel lost during a return means picking the nearest again."
+//! Which Tunnel an Agent delivers to (`factions/syndicate/units/agent.md > Gathering rules > Which Tunnel`): the own
+//! operational Tunnel whose crystal hatch is nearest to the Agent itself (straight line) when it finishes mining; a
+//! tie goes to the earlier id. It is chosen regardless of how many other Agents already use it, and at every return,
+//! so a new Tunnel is used at once; a Tunnel lost during a return means picking the nearest again.
 
 use super::*;
 
-/// Design change 0375: "nearest to the Agent itself (straight line) when it finishes mining", not to its patch. Patch
+/// The nearest Tunnel is by the Agent itself when it finishes mining, not by its patch. Patch
 /// 2 on tile (14, 8) lies midway between the crystal hatches of Tunnel 1, unturned at (6, 6) to (9, 9), hatch (9, 8),
 /// and Tunnel 3, flipped left and right at (19, 6) to (22, 9), hatch (19, 8). Agent 4 mines it from the west and
 /// Agent 5 from the east, and each delivers to the Tunnel on its side; from the patch both would take Tunnel 1, the
@@ -51,8 +49,7 @@ fn two_tunnels(first: u32) -> TestSim {
     TestSim::new(turned(scenario, 3, Rotation::R0, true))
 }
 
-/// Design change 0384: "It is chosen **at every return**, like the Recruit's Storage", in place of slice D's "Each
-/// Agent keeps its Tunnel for the whole Gather, even when it ends up nearer the other one". The Agent's first load
+/// The Tunnel is chosen at every return. The Agent's first load
 /// empties patch 2, by Tunnel 1, and goes there; the Gather goes on at patch 3 (the Drone's rule,
 /// `factions/colonists/units/drone.md > A patch that runs out`), by Tunnel 4, and its next loads go to Tunnel 4.
 #[test]
@@ -72,8 +69,8 @@ fn an_agents_tunnel_is_chosen_again_at_every_return() {
     assert_eq!(object(&t, 5).worker.unwrap().drop_off, Some(id(4)));
 }
 
-/// Design change 0384's Verification: "Agents gather to Tunnel A. Finish Tunnel B nearer their patch. From their next
-/// return on, they deliver to B without a new order." Tunnel A (1) unturned on tiles (6, 6) to (9, 9), its crystal
+/// Agents gather to Tunnel A. Finish Tunnel B nearer their patch. From their next return on, they deliver to B without
+/// a new order. Tunnel A (1) unturned on tiles (6, 6) to (9, 9), its crystal
 /// hatch (9, 8); patch 2 on tile (14, 8); Agents 3 and 4 south of it. Once each has delivered at A, Tunnel B comes into
 /// the game flipped left and right on tiles (16, 6) to (19, 9), its hatch (16, 8) across a free column from the
 /// patch: nearer to an Agent at any face of the patch. Each return that starts after that goes to B, with the same
@@ -136,8 +133,8 @@ fn a_tunnel_finished_nearer_the_patch_takes_the_next_returns() {
     }
 }
 
-/// "Straight line to its crystal hatch": Tunnel 1's hatch faces the Agent; Tunnel 2 is nearer centre to centre,
-/// but its hatch is on its far side. The Agent delivers to Tunnel 1.
+/// The measure is the straight line to its crystal hatch: Tunnel 1's hatch faces the Agent; Tunnel 2 is nearer centre
+/// to centre, but its hatch is on its far side. The Agent delivers to Tunnel 1.
 #[test]
 fn the_nearest_tunnel_is_the_one_with_the_nearest_hatch() {
     // Both unturned, Side B to the east: Tunnel 1 at (6, 6), Tunnel 2 at (14, 6) with the patch against its west
@@ -166,8 +163,8 @@ fn the_nearest_tunnel_is_the_one_with_the_nearest_hatch() {
     assert_eq!(deliveries(&t)[0].2, 1);
 }
 
-/// "A lost Tunnel means picking the nearest again" (the Drone's rule, design change 0170: at once for an Agent on
-/// its way there); with none left the Agent idles holding its load.
+/// A lost Tunnel means picking the nearest again, at once for an Agent on its way there; with none left the Agent
+/// idles holding its load.
 #[test]
 fn a_lost_tunnel_means_the_nearest_again() {
     let mut t = two_tunnels(1_000_000);

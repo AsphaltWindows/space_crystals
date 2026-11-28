@@ -1,11 +1,13 @@
-//! The Defense System and its Missile Turret (slice M6-GR; `factions/gdo/structures/defense_system.md`,
+//! The Defense System and its Missile Turret (`factions/gdo/structures/defense_system.md`,
 //! `factions/gdo/structures/missile_turret.md`), through the gate, one test binary:
 //! - `building`: the Deployment Center constructs a Defense System only for a player with a Radar Station and an
 //!   Arsenal;
-//! - `flow`: the Defense System builds one Missile Turret at a time, by the Extraction Facility's flow (design change
-//!   0392): build, cancel in full, ready, cancel the ready one for 75% rounded down, and place it inside the GDO build
+//! - `flow`: the Defense System builds one Missile Turret at a time, by the Extraction Facility's flow: build, cancel
+//!   in
+//!   full, ready, cancel the ready one for 75% rounded down, and place it inside the GDO build
 //!   area only; at low Power its construction slows by the ratio;
-//! - `turret`: the Missile Turret's homing missiles never miss, a circling Sparrow and a running Peacekeeper; placed, it
+//! - `turret`: the Missile Turret's homing missiles never miss, a circling Sparrow and a running Peacekeeper; placed,
+//!   it
 //!   fires from its first tick; at 30 generated for 51 consumed its cycle takes 41 ticks, and Generators that bring the
 //!   Power back to positive give it full speed at once.
 //!
@@ -28,8 +30,8 @@ const P2: PlayerId = PlayerId(2);
 const DEFENSE: ObjectKind = ObjectKind::DefenseSystem;
 const TURRET: ObjectKind = ObjectKind::MissileTurret;
 
-/// `factions/gdo/structures/defense_system.md > Constructs`: "Missile Turret: 100 Space Crystals, 240 frames (15
-/// seconds) (placeholder)".
+/// `factions/gdo/structures/defense_system.md > Constructs`: the Missile Turret's price, 100 Space Crystals, 240 frames
+/// (15 seconds), a placeholder.
 const TURRET_COST: u32 = 100;
 const TURRET_TICKS: Tick = 240;
 

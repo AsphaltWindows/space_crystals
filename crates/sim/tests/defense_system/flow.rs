@@ -1,9 +1,9 @@
-//! The Defense System's one slot (design change 0392, `factions/gdo/structures/defense_system.md > Placeholder
-//! stats`: "**Works like the Extraction Facility** [...] one slot, Q, no build menu"), on M2-D1's constructor
-//! (`sc_sim::construction`): "**Idle**: **Q: Build Missile Turret** (100 Space Crystals, starts construction)";
-//! "**Constructing**: [...] **X: Cancel Construction** (full refund)"; "**Ready**: **Q: Place Missile Turret** enters
-//! AwaitingPlacement (ghost within the GDO build area, as for the Deployment Center's buildings); **X: Cancel Ready
-//! Turret** (75% refund, rounded down)".
+//! The Defense System's one slot (`factions/gdo/structures/defense_system.md > Placeholder stats`): it works like the
+//! Extraction Facility, with one slot, Q, and no build menu, on the constructor (`sc_sim::construction`). Idle: Q
+//! builds
+//! a Missile Turret (100 Space Crystals, starts construction). Constructing: X cancels construction (full refund).
+//! Ready: Q places the Missile Turret, entering AwaitingPlacement (ghost within the GDO build area, as for the
+//! Deployment Center's buildings), and X cancels the ready turret (75% refund, rounded down).
 
 use sc_sim::{PlacementProblem, WholeProblem};
 
@@ -23,8 +23,8 @@ fn cancellations(t: &TestSim) -> Vec<(u32, ObjectKind, u32)> {
         .collect()
 }
 
-/// The plan's acceptance, "build, cancel (full refund), ready, cancel ready (75%, rounded down), and placing inside
-/// the build area only", and 0392's Verification, "the same for a Missile Turret at the Defense System": the Defense
+/// Build, cancel (full refund), ready, cancel ready (75%, rounded down), and placing inside the build area only; the
+/// same for a Missile Turret at the Defense System: the Defense
 /// System starts a turret for 100, from its command's tick; it constructs nothing else, and nothing more while busy
 /// (`Reject::ConstructorBusy`), and no one else constructs a turret. Cancelled, it gives the 100 back; started again it
 /// is ready at the end of its 240th tick; cancelled ready, it gives 75 back. Ready a third time, it can't be placed

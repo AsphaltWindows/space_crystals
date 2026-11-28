@@ -1,9 +1,9 @@
 //! The Disciple the Cathedral trains (`factions/cults/units/disciple.md`): it keeps its Recruit's damage and its
-//! Augmentations (`factions/cults/structures/cathedral.md > Training`: "The trained unit inherits the Recruit's
-//! AugmentationState"; design change 0332: infantry trained from a Recruit "keep the Recruit's damage"), of which it
-//! gets only the MaxHP and speed parts ("AttackAttributes - None (placeholder: no weapon; for Augmentation it is
-//! **armed**, i.e. it gets only the MaxHP and speed parts of increments"); and without a weapon it never attacks by
-//! itself, a right-click on an enemy moves it, as for any unit without an attack, and it ignores an Attack order.
+//! Augmentations (`factions/cults/structures/cathedral.md > Training`), of which it
+//! gets only the MaxHP and speed parts (`factions/cults/units/disciple.md > AttackAttributes`: it has no weapon, and
+//! for Augmentation it is armed, so it gets only the MaxHP and speed parts of increments); and without a weapon it
+//! never attacks by itself, a right-click on an enemy moves it, as for any unit without an attack, and it ignores an
+//! Attack order.
 
 use sc_sim::{Level, Levels, Research, combat};
 
@@ -37,8 +37,8 @@ fn hurt_and_inside(t: &mut TestSim, unit: ObjectId, attacker: ObjectId, kind: Re
     t.sim().held_unit(unit).and_then(|held| held.object.hp).expect("hurt")
 }
 
-/// The plan's acceptance: "the trained Disciple keeps its Recruit's damage and augmentation", and "a Disciple gets only
-/// its MaxHP and speed parts, through the Cathedral". A Recruit with both Augmentations (+1 Constitution, +1 Metabolism
+/// The trained Disciple keeps its Recruit's damage and augmentation, and gets only
+/// its MaxHP and speed parts, through the Cathedral. A Recruit with both Augmentations (+1 Constitution, +1 Metabolism
 /// at no research: MaxHP 50, Damage 4, FiringDuration 7, MaxSpeed 4.5, `factions/cults/augmentation.md > Increments`)
 /// hit once, trained in KindMenu\[Both\]: the Disciple keeps the 3 HP it lost of the same MaxHP 50 (40, +10) and its
 /// MaxSpeed 4.5 (4, +0.5), and has no weapon to take the damage and firing parts; at Level 2 of both lines (+3/+3) it
@@ -85,7 +85,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
     assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(70.0), 5.5));
 }
 
-/// The plan's acceptance: "A Disciple never auto-targets, and a right-click on an enemy moves it." With auto-targeting
+/// A Disciple never auto-targets, and a right-click on an enemy moves it. With auto-targeting
 /// on, a Disciple trained beside an enemy Disciple and an enemy Storage stays where it is and attacks nothing, having
 /// no attack (`Object::attack`); its default order on either is a Move to it (`Sim::default_order`, the sim's one rule
 /// of the right-click: an Attack wants a weapon), where a Militant's is an Attack. Given that Move, it walks up to the
@@ -158,8 +158,9 @@ fn a_disciple_never_attacks_and_a_right_click_on_an_enemy_moves_it() {
 
 /// A Disciple takes no Attack order (`combat::takes_attack_orders`): it has nothing to attack with, so it ignores an
 /// explicit Attack as a unit whose attack can't target the ground ignores an Attack Ground. Alone, the gate refuses the
-/// Attack (`Reject::CannotAttack`), which greys the panel's Attack (plan decision T10, the client's
-/// `command_ui::interface::conditions`); beside a Militant, the Militant takes it and attacks, and the Disciple keeps its
+/// Attack (`Reject::CannotAttack`), which greys the panel's Attack (the client's
+/// `command_ui::interface::conditions`); beside a Militant, the Militant takes it and attacks, and the Disciple keeps
+/// its
 /// own order, a Move.
 #[test]
 fn a_disciple_ignores_an_attack_order_a_militant_beside_it_takes() {

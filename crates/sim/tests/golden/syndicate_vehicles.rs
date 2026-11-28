@@ -1,4 +1,4 @@
-//! The Vehicle Assembly's golden game (slice M6-SV, `factions/syndicate/structures/vehicle_assembly.md`,
+//! The Vehicle Assembly's golden game (`factions/syndicate/structures/vehicle_assembly.md`,
 //! `factions/syndicate/units/assault_bike.md`): a Tier 2 Tunnel builds a Vehicle Assembly behind a Chemical Plant,
 //! which trains three Assault Bikes into the Tunnel Network: the first ejected by hand, the other two auto-ejected by a
 //! surface rally point, each out of Side A's exit path; then they shell a group of four Guards on Hold with their

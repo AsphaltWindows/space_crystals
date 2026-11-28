@@ -1,5 +1,4 @@
-//! The Subterranean Transport's golden game (slice M6-ST1, plan decision T94;
-//! `factions/syndicate/units/subterranean_transport.md`, design changes 0367's placeholders, 0419 and 0432): the
+//! The Subterranean Transport's golden game (`factions/syndicate/units/subterranean_transport.md`): the
 //! Vehicle Assembly trains a Transport behind a Forge into the Tunnel Network; ejected, it takes four Guards aboard,
 //! drives through a line of Peacekeepers, crushing them, and unloads the Guards in a ring where its move ends; two
 //! board it again and it drives into the Tunnel with them, loaded, and out again; then six Peacekeepers kill it, and

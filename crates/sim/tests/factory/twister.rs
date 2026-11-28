@@ -1,6 +1,6 @@
-//! The Twister in a fight (`factions/gdo/units/twister.md`): "TurnAngle: **360°** (full rotation)", "TurretTurnRate
-//! 12°/frame", "AttackType: FullyConnected (Ranged) — machine-gun type weapon", "TargetDomain: **Air** (anti-air
-//! only)", "Machine gun: Damage 4; Range 6 grid units; Aim 1, Firing 1, Cooldown 1, Reload 1 frames". Player 1's
+//! The Twister in a fight (`factions/gdo/units/twister.md`): a 360° turret (full rotation) with a TurretTurnRate of
+//! 12°/frame; FullyConnected (Ranged) machine-gun-type attack, TargetDomain Air (anti-air only); Machine gun: Damage 4,
+//! Range 6 grid units, Aim 1, Firing 1, Cooldown 1, Reload 1 frames. Player 1's
 //! Twister against player 2's Sparrow (`factions/cults/units/sparrow.md`: MaxHP 50, armour 0) and Peacekeeper, on an
 //! open field, auto-targeting off.
 
@@ -32,10 +32,11 @@ fn field(kind: ObjectKind, at: Vec2) -> TestSim {
     t
 }
 
-/// "The Twister hits a Sparrow": player 2's Sparrow, on Hold, circles 200 su behind the Twister, which faces east;
+/// The Twister hits a Sparrow: player 2's Sparrow, on Hold, circles 200 su behind the Twister, which faces east;
 /// ordered in tick 3 to attack it, the Twister never moves nor turns its hull: its turret, which turns all the way
 /// round, swings onto the Sparrow behind it at its 12° a frame and fires from there, more than 150° off the hull's
-/// facing at every hit. Each hit takes the machine gun's 4 (the Sparrow has no armour), one every 4 frames once it is on
+/// facing at every hit. Each hit takes the machine gun's 4 (the Sparrow has no armour), one every 4 frames once it is
+/// on
 /// the Sparrow (its Aim, Firing, Cooldown and Reload of 1 frame each), and the thirteenth kills it.
 #[test]
 fn its_machine_gun_hits_a_sparrow_behind_it_its_turret_turning_round() {
@@ -77,12 +78,13 @@ fn its_machine_gun_hits_a_sparrow_behind_it_its_turret_turning_round() {
     );
 }
 
-/// The plan's acceptance: "An Attack on a Peacekeeper is refused, with feedback" (the client's half,
-/// `crates/game/tests/commands/factory.rs`). A Twister's machine gun hits Air only (`systems/combat.md > ValidTarget` 3,
+/// An Attack on a Peacekeeper is refused, with feedback (the client's half,
+/// `crates/game/tests/commands/factory.rs`). A Twister's machine gun hits Air only (`systems/combat.md > ValidTarget`
+/// 3,
 /// `combat::can_hit`): the gate refuses its Attack on player 2's Peacekeeper (`Reject::CannotHit`), and one sent
 /// anyway leaves it idle; its right-click on the Peacekeeper follows it, as a unit's that can't attack its target.
 /// With a Raptor, whose missile hits the ground too, the group's Attack is taken, the Raptor's alone: it fires, the
-/// Twister stays idle. (The client sends such a Twister after the target instead, design change 0461: below.)
+/// Twister stays idle. (The client sends such a Twister after the target instead: below.)
 #[test]
 fn an_attack_on_a_peacekeeper_is_refused() {
     let mut t = field(PK, STAND + Vec2::new(256.0, 0.0));
@@ -112,10 +114,10 @@ fn an_attack_on_a_peacekeeper_is_refused() {
     );
 }
 
-/// Design change 0461's Verification 1, the sim's half (the client's: `command_ui::resolution::target_orders`): the
-/// orders the client gives Twisters and Raptors A-clicked on an enemy tank, an Attack to the Raptor and a Move on the
-/// tank to the Twister, whose machine gun hits air only ("it **moves to the target (follows it) with the group**",
-/// `systems/controls/interface.md > CommandPanel`, "Attack goes to everyone"). As player 2's Hand of Heaven drives off
+/// The sim's half of the orders the client gives Twisters and Raptors A-clicked on an enemy tank (the client's:
+/// `command_ui::resolution::target_orders`): an Attack to the Raptor and a Move on the
+/// tank to the Twister, whose machine gun hits air only, so it moves to the target (follows it) with the group
+/// (`systems/controls/interface.md > CommandPanel`: Attack goes to everyone). As player 2's Hand of Heaven drives off
 /// east, 10 grid units, the Raptor hits it, and the Twister follows it all the way
 /// (`systems/controls/command_behaviors.md > MovingToObject`), never more than 5 grid units behind, and stands by it at
 /// the end, its order going on.

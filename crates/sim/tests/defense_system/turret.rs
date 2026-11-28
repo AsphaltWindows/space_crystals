@@ -1,9 +1,8 @@
-//! The Missile Turret (`factions/gdo/structures/missile_turret.md > Placeholder stats`: "Attack: **HeadDisjointed**
-//! (homing missiles, cannot miss; user, 2026-11-27), TargetDomain Universal, SingleTarget; Damage 18; Range 6 grid
-//! units; MinRange 0; ProjectileSpeed 16 su/frame; Aim 4, Firing 2, Cooldown 4, Reload 14 frames (one missile per 24
-//! frames)"; "Targeting as the Laser Turret's (BaseAutoTargeting, closest, keeps its target)"), and low Power (design
-//! change 0423: "**weapons** (the Missile Turret's whole attack cycle: aim, firing, cooldown and reload take longer by
-//! the ratio)").
+//! The Missile Turret (`factions/gdo/structures/missile_turret.md > Placeholder stats`): HeadDisjointed (homing
+//! missiles, cannot miss), TargetDomain Universal, SingleTarget; Damage 18; Range 6 grid units; MinRange 0;
+//! ProjectileSpeed 16 su/frame; Aim 4, Firing 2, Cooldown 4, Reload 14 frames (one missile per 24 frames); targeting as
+//! the Laser Turret's (BaseAutoTargeting, closest, keeps its target). And low Power: the turret's whole attack cycle
+//! (aim, firing, cooldown and reload) takes longer by the ratio.
 
 use sc_sim::economy::RATIO_ONE;
 
@@ -34,7 +33,7 @@ pub(super) fn short() -> ScenarioBuilder {
 
 /// A flat map of 40 × 30 tiles with player 1's Missile Turret 1 on tile (10, 10), its centre at (672, 672), and its
 /// Generator 2 in the north-west corner, which powers it (with none generated, the Power ratio is 0, and the turret
-/// never fires: design change 0423); player 2 is the Cults', whose Sparrows they are.
+/// never fires); player 2 is the Cults', whose Sparrows they are.
 fn field() -> ScenarioBuilder {
     ScenarioBuilder::new(&flat(40, 30))
         .faction(P2, Faction::Cults)
@@ -59,11 +58,12 @@ fn never_missed(t: &TestSim, turret: u32, target: u32, in_flight: usize) -> Vec<
     hits
 }
 
-/// The plan's acceptance, "hits a circling Sparrow [...] and never misses": player 2's Sparrow 3, on Hold 320 su east
-/// of the turret's centre, circles there (`factions/cults/units/sparrow.md > Flight rules`: "**Hold Position**: it
-/// circles there and fires only at what comes into range", its Range 3 grid units, which never reaches the turret),
+/// The turret hits a circling Sparrow and never misses: player 2's Sparrow 3, on Hold 320 su east
+/// of the turret's centre, circles there (`factions/cults/units/sparrow.md > Flight rules`: Hold Position circles
+/// there and fires only at what comes into range, its Range 3 grid units, which never reaches the turret),
 /// always within the turret's Range and sight. The turret, complete from the start, aims at it from tick 1 and fires
-/// from tick 6, at the end of its Aim 4 and Firing 2, then every 24 ticks; each missile homes in on the Sparrow and hits
+/// from tick 6, at the end of its Aim 4 and Firing 2, then every 24 ticks; each missile homes in on the Sparrow and
+/// hits
 /// it for 18 (its armour 0), and the third brings it down (MaxHP 50).
 #[test]
 fn every_missile_hits_a_circling_sparrow() {
@@ -91,8 +91,9 @@ fn every_missile_hits_a_circling_sparrow() {
     assert!(hits_by(&t, 3).is_empty(), "the Sparrow never reached the turret");
 }
 
-/// The plan's acceptance, "hits [...] a running Peacekeeper and never misses": player 2's Peacekeeper 3 runs east,
-/// 200 su south of the turret's centre, across its Range at its full 4 su a frame, on a Move, which no attack stops. The
+/// The turret hits a running Peacekeeper and never misses: player 2's Peacekeeper 3 runs east,
+/// 200 su south of the turret's centre, across its Range at its full 4 su a frame, on a Move, which no attack stops.
+/// The
 /// turret fires at it once it sees it in Range, every 24 ticks, and each missile hits it, running, for 17 (its
 /// PointArmor 1): the third brings it down (MaxHP 50).
 #[test]
@@ -134,7 +135,7 @@ fn every_missile_hits_a_running_peacekeeper() {
     assert!(launched.windows(2).all(|w| w[1] - w[0] == 24), "{launched:?}");
 }
 
-/// The plan's acceptance, "it fires from its first tick (GDO buildings are placed complete)": player 2's Peacekeeper
+/// It fires from its first tick (GDO buildings are placed complete): player 2's Peacekeeper
 /// 7 holds 320 su east of where the Defense System's turret goes, which player 1 doesn't see, within the turret's Range
 /// and sight. The turret placed in tick `p` sees it at the end of tick `p`, aims from tick `p + 1`, its first, and
 /// fires at the end of tick `p + 6`.
@@ -167,12 +168,13 @@ fn a_placed_turret_fires_from_its_first_tick() {
     assert_eq!(launches(&t, turret).first(), Some(&(p + 6, Some(7), true)));
 }
 
-/// 0423's Verification, "Run Power to about 59% (e.g. 30 generated, 51 consumed): [...] a Missile Turret fires about
-/// every 41 frames", and "Build a Generator back to positive: all return to full speed at once". The turret of
+/// Run Power to about 59% (e.g. 30 generated, 51 consumed): a Missile Turret fires about
+/// every 41 frames; build a Generator back to positive: all return to full speed at once. The turret of
 /// [`short`] fires at player 2's Deployment Center 9, 4 grid units east of it: at 38 551 of 65 536 a tick its cycle of
 /// 24 ticks takes `⌈24 × 65536 / 38551⌉` = 41, its first missile at the 11th tick of each, `⌈6 × 65536 / 38551⌉`, from
 /// tick 11 on. The Deployment Center places a Generator in tick 242, 50/51, and the cycle takes 25, `⌈24 × 65536 /
-/// 64251⌉`; then a second in tick 482, 70/51, and from that tick every tick is a whole one for the turret, nothing banked
+/// 64251⌉`; then a second in tick 482, 70/51, and from that tick every tick is a whole one for the turret, nothing
+/// banked
 /// (`AttackState::power_carry`), so that its missiles come every 24 ticks.
 #[test]
 fn at_30_generated_for_51_consumed_the_turret_fires_every_41_ticks_and_a_generator_restores_it_at_once() {

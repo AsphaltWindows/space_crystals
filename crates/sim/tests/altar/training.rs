@@ -1,10 +1,9 @@
-//! Augmenting, then training (`factions/cults/augmentation.md > Persistence`: "**Training** (Armory or Cathedral): a
-//! trained unit inherits its Recruit's AugmentationState unchanged. Augmentation and training can happen in either
-//! order with the same result").
+//! Augmenting, then training (`factions/cults/augmentation.md > Persistence`): a trained unit inherits its Recruit's
+//! AugmentationState unchanged, and augmentation and training can happen in either order with the same result.
 
 use super::*;
 
-/// The plan's acceptance: "An augmented Recruit trained at the Armory keeps its augmentation." A
+/// An augmented Recruit trained at the Armory keeps its augmentation. A
 /// Recruit receives Enhanced Constitution at the Altar, comes out, walks into player 1's Armory and is trained there
 /// from the Constitution Recruits (KindMenu\[Constitution\]'s Q): the Militant has Enhanced Constitution, at the
 /// Militant's 60 MaxHP and full, as a Militant augmented at the Altar would be (`tests/altar/orders.rs`).

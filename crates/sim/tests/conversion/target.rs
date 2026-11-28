@@ -1,7 +1,9 @@
-//! A Convert flips the unit's target form (design change 0198, `factions/colonists/units/weapon_conversion.md > A
-//! toggle sets a target form`): "Pressing R **flips the unit's target form**; the unit then works to get itself into
-//! that form. So however fast R is pressed, every unit that received the presses ends up in the same form". Its type
-//! switches at the press, its weapon when its conversion ends (`docs/architecture/object-model-state.md > Object model > Type and form`).
+//! A Convert flips the unit's target form (`factions/colonists/units/weapon_conversion.md > A toggle sets a target
+//! form`): pressing R flips the unit's target form, and the unit then works to get itself into that form, so however
+//! fast R is pressed, every unit that received the presses ends up in the same form. Its type
+//! switches at the press, its weapon when its conversion ends (`docs/architecture/object-model-state.md > Object model
+//! >
+//! Type and form`).
 
 use super::*;
 
@@ -21,11 +23,13 @@ fn current(sim: &Sim, n: u32) -> Option<OrderKind> {
     orders.current.as_ref().map(|active| active.order.kind)
 }
 
-/// 0198's example (`> A toggle sets a target form`): "4 Sabres (active) and 6 Rifles selected; R → 10 Rifles in one
-/// active group; R again at once → all 10 target Sabre, including the original 6." The first R goes to the Sabres (the
-/// ActiveGroup, the client's choice), and all ten are of the Rifle's type at once; the second, to all ten in the next
-/// tick, makes all ten target the Sabre: the six Rifles convert, and the four, a frame into their conversion, finish
-/// it and convert back (8 frames). All ten end as Sabres. Pressed twice in one tick, the four never convert at all.
+/// The example of `factions/colonists/units/weapon_conversion.md > A toggle sets a target form`: 4 Sabres (active) and
+/// 6 Rifles selected; R makes 10 Rifles in one
+/// active group; R again at once makes all 10 target Sabre, including the original 6. The first R goes to the Sabres
+/// (the ActiveGroup, the client's choice), and all ten are of the Rifle's type at once; the second, to all ten in the
+/// next tick, makes all ten target the Sabre: the six Rifles convert, and the four, a frame into their conversion,
+/// finish it and convert back (8 frames). All ten end as Sabres. Pressed twice in one tick, the four never convert at
+/// all.
 #[test]
 fn four_sabres_and_six_rifles_r_then_r_again_all_end_as_sabres() {
     let sabres = [1, 2, 3, 4];
@@ -69,11 +73,12 @@ fn four_sabres_and_six_rifles_r_then_r_again_all_end_as_sabres() {
     assert_eq!(forms(t.sim(), &all), [SABRE; 10]);
 }
 
-/// 0198's three cases, one press reaching each (`> A toggle sets a target form`): player 1's Rifle 1, which shoots
-/// player 2's Peacekeeper 2, was pressed while Firing and waits ("it just takes the new target; if that is its current
-/// weapon again, it doesn't convert at all"); Sabre 3 is a frame into its conversion ("it finishes the 4 frames, then
-/// converts back"); Sabre 4 has its rifle already ("it converts back"). The Rifle's shot under way lands, with its
-/// rifle (`> Eligibility`: "The shot already under way still finishes"), and it attacks on; each unit keeps its orders
+/// The three cases of `factions/colonists/units/weapon_conversion.md > A toggle sets a target form`, one press reaching
+/// each: player 1's Rifle 1, which shoots
+/// player 2's Peacekeeper 2, was pressed while Firing and waits (it just takes the new target; if that is its current
+/// weapon again, it doesn't convert at all); Sabre 3 is a frame into its conversion (it finishes the 4 frames, then
+/// converts back); Sabre 4 has its rifle already (it converts back). The Rifle's shot under way lands, with its
+/// rifle (`> Eligibility`: the shot already under way still finishes), and it attacks on; each unit keeps its orders
 /// throughout, and one converting holds still.
 #[test]
 fn a_press_on_a_waiting_a_converting_and_a_converted_unit() {
@@ -145,8 +150,8 @@ fn a_press_on_a_waiting_a_converting_and_a_converted_unit() {
     assert!(!conversion::is_converting(object(t.sim(), 1)));
 }
 
-/// 0198's Verification: "Spam R on a fighting Legionnaire group. When you stop, all units share one form, the one
-/// matching the parity of the presses." Player 1's six Sabres attack player 2's two Deployment Centers, set off a
+/// Spam R on a fighting Legionnaire group. When you stop, all units share one form, the one
+/// matching the parity of the presses. Player 1's six Sabres attack player 2's two Deployment Centers, set off a
 /// tick apart; once each has struck, R goes to the six on irregular ticks, twice in one tick too. Their types are one
 /// at every tick (one group); once their conversions are over, their forms are too, the Rifle's after an odd count of
 /// presses, the Sabre's after an even one, and they still attack the same Deployment Centers.
@@ -182,10 +187,10 @@ fn spam_r_on_a_fighting_group_all_end_in_the_form_of_the_presses_parity() {
             t.order_at(2 + i as Tick, P1, &[id(n)], OrderKind::Attack(target(n)), false);
         }
         let struck = |t: &TestSim, n: u32| hits(t).iter().any(|&(_, attacker, _)| attacker == id(n));
-        // With automatic targeting on, and a longer wait (160 ticks until design change 0323). The
+        // With automatic targeting on, and a long wait. The
         // Sabres of one building all head for one point by its corner. The second there is stopped by the first, which
         // strikes and doesn't yield; its contact step takes it a whole width round it on its near side, away from the
-        // building's face (`docs/movement.md > 6.3`), where it used to shuffle along the first into reach. It then counts
+        // building's face (`docs/movement.md > 6.3`). It then counts
         // as arrived behind it, out of reach, and its Attack ends (`systems/controls/command_behaviors.md >
         // AttackingObject > Failure`); idle, it takes the building up again by itself and gets to it.
         while !sabres.iter().all(|&n| struck(&t, n)) {

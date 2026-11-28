@@ -9,9 +9,9 @@ fn blocked(t: &TestSim, x: i32, y: i32) -> bool {
     grid.is_blocked(TilePos::new(x, y))
 }
 
-/// `core/map.md > SpaceCrystalsPatch`: "When a patch is fully depleted, it disappears from the map", and its tile
-/// opens. Design change 0138: the last load is what is left, after the full MiningDuration.
-/// Design change 0134: the Drone that mined it looks for another patch where it stands, and goes on there once it
+/// `core/map.md > SpaceCrystalsPatch`: when a patch is fully depleted, it disappears from the map, and its tile
+/// opens. The last load is what is left, after the full MiningDuration.
+/// The Drone that mined it looks for another patch where it stands, and goes on there once it
 /// has delivered.
 #[test]
 fn a_depleted_patch_disappears_and_its_drones_go_on_at_another() {
@@ -55,9 +55,9 @@ fn a_depleted_patch_disappears_and_its_drones_go_on_at_another() {
     assert_eq!(order(&t, 4), Some(OrderKind::Gather(id(2))));
 }
 
-/// `> When a Gather ends`: with no patch left, the Gather ends, after the Drone has delivered
-/// its load. Design change 0134 (its Verification: "Deplete the last patch: Drones arrive, find nothing, deliver
-/// any load and idle"): the Drone on its way back to the patch walks on to where it was before it looks round.
+/// `systems/mechanics/gathering.md > When a Gather ends`: with no patch left, the Gather ends, after the Drone has
+/// delivered its load: Drones arrive, find nothing, deliver any load and idle.
+/// The Drone on its way back to the patch walks on to where it was before it looks round.
 #[test]
 fn with_no_patch_left_a_drone_delivers_its_load_and_idles() {
     // Patch 1 holds 12, node 2, Drone 3 mines first (south), Drone 4 waits (north).

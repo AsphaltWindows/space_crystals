@@ -1,9 +1,9 @@
-//! The Field Engineer and the Career Campus (slice M5-N9, design change 0328; `factions/gdo/units/field_engineer.md`,
+//! The Field Engineer and the Career Campus (`factions/gdo/units/field_engineer.md`,
 //! `factions/gdo/structures/career_campus.md`), through the gate. No command deals damage on demand: a test damages
 //! its target in a state dump of the game ([`damaged`], as the repairs' tests do) and plays on from it. One test
 //! binary:
-//! - `verification`: 0328's verification, "A Field Engineer from a Barracks (with a Career Campus) repairs a damaged
-//!   Barracks, spending crystals", end to end: the Deployment Center constructs and places a Career Campus, which
+//! - `verification`: a Field Engineer from a Barracks (with a Career Campus) repairs a damaged
+//!   Barracks, spending crystals, end to end: the Deployment Center constructs and places a Career Campus, which
 //!   draws 20 Power, and the Barracks trains two Field Engineers, each reserving its Unit Control as its production
 //!   starts; one repairs the Barracks from 150 to 300 HP in 40 frames, a crystal for every 3 HP, 50 in all, and the
 //!   two together in 20 frames for the same 50; a right-click on the damaged Barracks is that Repair;
@@ -39,16 +39,16 @@ const BANK: u32 = 1000;
 /// And its Supplies: a Field Engineer costs 1 (`factions/gdo/units/field_engineer.md > Placeholder stats`).
 const SUPPLIES: u32 = 10;
 
-/// `factions/gdo/structures/barracks.md > Produces`: "Field Engineer: 75 Space Crystals, 160 frames (10 seconds)
-/// (placeholder)".
+/// `factions/gdo/structures/barracks.md > Produces`: the Field Engineer's price, 75 Space Crystals, 160 frames (10
+/// seconds), a placeholder.
 const FIELD_ENGINEER_COST: u32 = 75;
 const FIELD_ENGINEER_TICKS: u32 = 160;
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Career Campus: 150 Space Crystals, 320 frames (20
-/// seconds) (placeholder)".
+/// `factions/gdo/structures/deployment_center.md > Constructs`: the Career Campus's price, 150 Space Crystals, 320
+/// frames (20 seconds), a placeholder.
 const CAREER_CAMPUS_COST: u32 = 150;
 
-/// What a Field Engineer at work on the Barracks restores in a tick, by the repairers' terms (`sc_sim::repair::terms`,
-/// design change 0321): its 300 HP in half its 160 frames.
+/// What a Field Engineer at work on the Barracks restores in a tick, by the repairers' terms (`sc_sim::repair::terms`):
+/// its 300 HP in half its 160 frames.
 const BARRACKS_RATE: f32 = 3.75;
 /// The longest walk, training or repair in these tests, ticks.
 const LONGEST: u32 = 1000;

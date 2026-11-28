@@ -1,14 +1,13 @@
-//! The deployed Rig's shell (`factions/gdo/units/artillery_rig.md > AttackAttributes (Deployed only)`): "AttackType:
-//! **TailDisjointed** — the target location is locked at the end of Aiming; the blast lands there at the end of Firing
-//! (no tracking projectile) [...] Can also be fired at a ground location"; "TargetType: AoE — **friendly fire**";
-//! "TargetDomain: Ground"; Range 12 and MinRange 3 grid units, a circle of 64 su; "It can fire at any enemy visible to
-//! its owner". The deployed Rig is spawned deployed.
+//! The deployed Rig's shell (`factions/gdo/units/artillery_rig.md > AttackAttributes (Deployed only)`): TailDisjointed,
+//! so the target location is locked at the end of Aiming and the blast lands there at the end of Firing (no tracking
+//! projectile); it can also be fired at a ground location; AoE with friendly fire; TargetDomain Ground; Range 12 and
+//! MinRange 3 grid units, a circle of 64 su; it can fire at any enemy visible to its owner. The deployed Rig is
+//! spawned deployed.
 
 use super::*;
 
-/// Acceptance, "an enemy at 2.5 GU can't be targeted (MinRange)" (`systems/controls/command_behaviors.md >
-/// AttackingObject > Target inside MinRange`: "A unit that can't move (e.g. a deployed Artillery Rig) can't carry it
-/// out: the order fails with feedback ("Target too close"; same channel as other refusals)"): an Attack on a
+/// An enemy at 2.5 GU can't be targeted (MinRange; `systems/controls/command_behaviors.md > AttackingObject > Target
+/// inside MinRange`: a unit that can't move can't carry it out, so the order fails with feedback): an Attack on a
 /// Peacekeeper 2.5 grid units from the deployed Rig, edge to edge, ends in its own tick with a
 /// `SimEvent::TargetTooClose`, and no shell is fired.
 #[test]
@@ -27,7 +26,7 @@ fn an_attack_inside_min_range_fails_too_close() {
     assert!(!ever_attacked(&t, UNIT));
 }
 
-/// "Auto-targeting never picks such an enemy": with auto-targeting on, the deployed Rig leaves alone a Disciple (which
+/// Auto-targeting never picks such an enemy: with auto-targeting on, the deployed Rig leaves alone a Disciple (which
 /// has no attack, so it never fires back) 2.5 grid units off, for 400 frames; one 4.5 grid units off it picks and
 /// shells.
 #[test]
@@ -88,7 +87,7 @@ fn shells_the_peacekeeper(t: &mut TestSim) {
     assert_eq!(object(t, UNIT).pos, at, "from where it stands");
 }
 
-/// Acceptance, "one at 12 GU can [be targeted]": player 2's Peacekeeper at the Rig's Range of 12 grid units, edge to
+/// An enemy at 12 GU can be targeted: player 2's Peacekeeper at the Rig's Range of 12 grid units, edge to
 /// edge, seen by a spotter, takes a shell.
 #[test]
 fn an_enemy_at_range_12_is_hit() {
@@ -96,9 +95,9 @@ fn an_enemy_at_range_12_is_hit() {
     shells_the_peacekeeper(&mut t);
 }
 
-/// `> AttackAttributes`, Vision: "It can fire at any enemy visible to its owner" (its Range of 12 is twice its sight of
-/// 6): an enemy 11 grid units off, out of the Rig's own sight, can't be attacked (`Reject::NotVisible`); seen by a
-/// friendly Peacekeeper, it is attacked, and hit.
+/// The Rig can fire at any enemy visible to its owner (`factions/gdo/units/artillery_rig.md > AttackAttributes`; its
+/// Range of 12 is twice its sight of 6): an enemy 11 grid units off, out of the Rig's own sight, can't be attacked
+/// (`Reject::NotVisible`); seen by a friendly Peacekeeper, it is attacked, and hit.
 #[test]
 fn a_spotters_target_11_grid_units_off_is_hit() {
     let pk = id(2);
@@ -124,8 +123,8 @@ fn agent(from: Vec2, walks: bool) -> TestSim {
     t
 }
 
-/// Acceptance, "a target that moves 1.5 GU during the 16-frame Firing is missed" (`systems/combat.md >
-/// TailDisjointed`): an Agent walking south across the Rig's line of fire, 4.5 grid units off, at its 6 su a frame, is
+/// A target that moves 1.5 GU during the 16-frame Firing is missed (`systems/combat.md > TailDisjointed`): an Agent
+/// walking south across the Rig's line of fire, 4.5 grid units off, at its 6 su a frame, is
 /// locked where it is as the Rig's Aiming ends; 16 frames on, the blast lands there, the Agent 96 su (1.5 grid units)
 /// on, its 36 su Silhouette well out of the 64 su circle, and hurts no one.
 #[test]
@@ -170,8 +169,8 @@ fn agent_at(walks: bool) -> TestSim {
     agent(east_of_rig(4.5, half(ObjectKind::Agent), dy), walks)
 }
 
-/// Acceptance, "own units in the blast are hurt" (`> AttackAttributes`: "TargetType: AoE — **friendly fire**: the
-/// blast damages friendly units too"): the shell at player 2's Peacekeeper hurts player 1's Peacekeeper beside it,
+/// Own units in the blast are hurt (`factions/gdo/units/artillery_rig.md > AttackAttributes`: the AoE has friendly
+/// fire): the shell at player 2's Peacekeeper hurts player 1's Peacekeeper beside it,
 /// inside the circle, as it hurts its target.
 #[test]
 fn own_units_in_the_blast_are_hurt() {
@@ -197,7 +196,7 @@ fn own_units_in_the_blast_are_hurt() {
     }
 }
 
-/// Acceptance, "Attack Ground works" (`systems/controls/command_behaviors.md > AttackingLocation`): the deployed Rig
+/// Attack Ground works (`systems/controls/command_behaviors.md > AttackingLocation`): the deployed Rig
 /// fires at a point 6 grid units east, where player 2's Peacekeeper stands, each blast centred there, and keeps firing
 /// at it, a shell every 104 frames, each hurting the Peacekeeper.
 #[test]
@@ -223,7 +222,7 @@ fn attack_ground_shells_the_spot() {
     assert_eq!(ticks, [blasts[0].0, blasts[1].0], "{hit:?}");
 }
 
-/// Slice M6-GF's `Reject::CannotHit` (`systems/combat.md > ValidTarget` 3), for the shell's "TargetDomain: Ground": an
+/// `Reject::CannotHit` (`systems/combat.md > ValidTarget` 3), for the shell's TargetDomain Ground: an
 /// Attack on a Sparrow is refused.
 #[test]
 fn an_attack_on_an_aircraft_is_refused() {

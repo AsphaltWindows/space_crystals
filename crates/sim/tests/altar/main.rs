@@ -1,7 +1,6 @@
-//! The Altar (slice M5-N1b, plan decisions T70 and T71; `factions/cults/augmentation.md > Altar`,
-//! `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`, `factions/cults/economy.md > Cults
-//! Building Mechanics > Evacuation on Destruction`; design changes 0332, 0336, 0337 and 0348): Cults infantry go in and
-//! are augmented there, by a serial queue paid as it is queued, through the gate, one test binary:
+//! The Altar (`factions/cults/augmentation.md > Altar`, `factions/cults/structures/README.md > Choosing Recruits,
+//! Release and Eject All`, `factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`): Cults
+//! infantry go in and are augmented there, by a serial queue paid as it is queued, through the gate, one test binary:
 //! - `orders`: Enhanced Constitution on a Militant, 25 Space Crystals and 48 ticks, out of side C
 //!   at 60 MaxHP with its damage; Both on a Recruit, 50 and 96; Improved Metabolism on a hurt Recruit; the unit of the
 //!   type and state that entered first first;
@@ -184,7 +183,7 @@ fn release(objects: &[ObjectId], kind: ObjectKind, from: RecruitKind) -> Command
     production(objects, ProductionCommand::ReleaseOf { kind, from })
 }
 
-/// "X: Cancel Production".
+/// X: Cancel Production.
 fn cancel(objects: &[ObjectId]) -> Command {
     production(objects, ProductionCommand::CancelProduction)
 }

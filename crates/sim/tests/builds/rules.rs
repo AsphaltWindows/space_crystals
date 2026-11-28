@@ -1,7 +1,6 @@
 //! Where a Tunnel may stand (`core/entities.md > Placement Validation > Worker-Built Structures`): its ghost judged by
-//! what the player knows (`Sim::build_check`, `Mode::Known`), its arrival by the truth; the overlap rule (design change
-//! 0237), the Drillable area, the hidden expansions, a unit on the site, and the lingering ghosts
-//! (0125; design change 0289 point 2).
+//! what the player knows (`Sim::build_check`, `Mode::Known`), its arrival by the truth; the overlap rule, the
+//! Drillable area, the hidden expansions, a unit on the site, and the lingering ghosts.
 
 use super::*;
 const FOG_DELAY_TICKS: sc_sim::Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;
@@ -27,12 +26,13 @@ fn tiles(origin: TilePos, w: i32, h: i32) -> Vec<TilePos> {
         .collect()
 }
 
-/// Design change 0237 (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`): a Tunnel's Tier 1
-/// area may not overlap the area of a Tunnel of its owner's, at its current tier ("The non-overlap check uses the
-/// current tier's area"); it may touch it. The ghost shows it as a whole problem (`WholeProblem::TunnelAreaOverlap`),
+/// A Tunnel's Tier 1
+/// area may not overlap the area of a Tunnel of its owner's, at its current tier; it may touch it
+/// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`). The ghost shows it as a whole
+/// problem (`WholeProblem::TunnelAreaOverlap`),
 /// and the gate refuses the order with it. On arrival the check is the truth: Tunnel 1, upgraded since the order (a
-/// debug tier here, as slice M4-G will), fails it, refunded. A site's area counts as any Tunnel's (design change 0289
-/// point 3: "A site counts with its whole area for every player from the moment it appears").
+/// debug tier here), fails it, refunded. A site's area counts as any Tunnel's: it counts with its whole area for every
+/// player from the moment it appears.
 #[test]
 fn an_area_may_not_overlap_an_own_tunnels() {
     let mut t = base()
@@ -69,9 +69,9 @@ fn an_area_may_not_overlap_an_own_tunnels() {
     assert!(ghost(&t, 3, at(24, 8)).is_valid());
 }
 
-/// Design change 0237: "Every player's Tunnels count"; "The ghost judges enemy Tunnels by what the player knows: their
-/// remembered position and their tier as last seen ... The real check on arrival uses the truth, so a build can fail on
-/// arrival because an enemy Tunnel was upgraded unseen". Player 2's Tunnel 2, on tiles (24, 8) to (27, 11), was seen
+/// Every player's Tunnels count. The ghost judges enemy Tunnels by what the player knows: their remembered position and
+/// their tier as last seen. The real check on arrival uses the truth, so a build can fail on arrival because an enemy
+/// Tunnel was upgraded unseen. Player 2's Tunnel 2, on tiles (24, 8) to (27, 11), was seen
 /// by player 1's scout, Agent 4, removed in tick 1: remembered at Tier 1, its area (22..30, 6..14). Then it goes to
 /// Tier 2 unseen: its area is (21..31, 5..15). Agent 3's walk to [`SITE`] keeps out of its sight.
 #[test]
@@ -107,10 +107,10 @@ fn an_enemy_tunnel_counts_as_last_seen_and_as_it_is_on_arrival() {
     assert!(idle(&t, 3));
 }
 
-/// Design change 0242's verification (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule >
-/// Drillable area`): "A Tunnel ghost whose 8x8 area touches Water is red"; a Tunnel 1 tile from the map's edge is red,
-/// 2 tiles away valid (design change 0283: "a footprint 2 tiles from the edge is valid, and 1 tile is red"); and
-/// "never-explored tiles pass on the ghost, and the real check happens on arrival". Water at (29, 9), in Agent 2's
+/// The Drillable area (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area`):
+/// a Tunnel ghost whose 8x8 area touches Water is red; a Tunnel 1 tile from the map's edge is red,
+/// 2 tiles away valid (a footprint 2 tiles from the edge is valid, and 1 tile is red); and
+/// never-explored tiles pass on the ghost, and the real check happens on arrival. Water at (29, 9), in Agent 2's
 /// sight, and at (35, 16), out of it.
 #[test]
 fn a_tunnels_area_lies_on_the_map_on_drillable_ground() {
@@ -148,9 +148,9 @@ fn a_tunnels_area_lies_on_the_map_on_drillable_ground() {
     assert_eq!((supplies(&t, P1), ghosts(&t, P1)), (10, vec![]));
 }
 
-/// Player 2's Syndicate base for [`hidden_expansions_0240`], player 1 playing `faction`, on a flat 24 × 20 map:
+/// Player 2's Syndicate base for [`hidden_expansions`], player 1 playing `faction`, on a flat 24 × 20 map:
 /// Tunnel 1 on tiles (12, 4) to (15, 7), and its Hideout 2 on (10, 6) to (11, 7), in the Tunnel's area (10..18,
-/// 2..10), which only player 2 sees (plan decision T32).
+/// 2..10), which only player 2 sees.
 fn hidden_base(faction: Faction) -> ScenarioBuilder {
     ScenarioBuilder::new(&flat(24, 20))
         .faction(P1, faction)
@@ -159,10 +159,10 @@ fn hidden_base(faction: Faction) -> ScenarioBuilder {
         .spawn(ObjectKind::Hideout, Some(P2), tile(10, 6)) // 2
 }
 
-/// Design change 0240's verification (`factions/syndicate/structures/README.md > Tunnel Expansions`: "Surface
-/// buildings over a hidden expansion: an enemy's placement is refused"): "A GDO player's ghost over a hidden Syndicate
-/// Hideout is red" (a direct placement judges by the truth: `TileProblem::Structure`); "A Colonists Drone ordered to
-/// deploy there fails on arrival" (its ghost green, by what the player knows); and an Agent's Tunnel ghost over it is
+/// Surface buildings over a hidden expansion (`factions/syndicate/structures/README.md > Tunnel Expansions`): an
+/// enemy's placement is refused. A GDO player's ghost over a hidden Syndicate
+/// Hideout is red (a direct placement judges by the truth: `TileProblem::Structure`); a Colonists Drone ordered to
+/// deploy there fails on arrival (its ghost green, by what the player knows); and an Agent's Tunnel ghost over it is
 /// green, and fails on arrival (player 2's Tunnel, never seen, overlaps it too).
 #[test]
 fn hidden_expansions_0240() {
@@ -257,8 +257,8 @@ fn a_unit_on_the_site_fails_the_order() {
 
 /// `core/entities.md > Placement Validation > Lingering build ghosts`: Agent 2's pending Build
 /// reserves its site against its owner's further placements (`TileProblem::Reserved`) and, a Tunnel's, its whole
-/// Tier 1 area against their further Tunnels (design change 0289 point 2, `WholeProblem::TunnelAreaOverlap`); it may
-/// be touched. It is its owner's alone (`Sim::pending_builds`: "Visible to its owner. Enemies never see it"), and
+/// Tier 1 area against their further Tunnels (`WholeProblem::TunnelAreaOverlap`); it may
+/// be touched. It is its owner's alone (`Sim::pending_builds`), and
 /// reserves nothing against another player. A Build without Shift to Agent 2 itself replaces it, so it doesn't count
 /// against that.
 #[test]

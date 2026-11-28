@@ -1,9 +1,7 @@
-//! Where a strafing pass ends (`super`; slice M5-N7, design change 0408, answering Q0149): "a strafing pass used to end
-//! when the target's far edge left weapon range (edge-to-edge range), so the loop grew with the target's size and a
-//! lone Sparrow lost Agents, vehicles and buildings beyond its 8 GU sight. Now the pass ends when the **target's
-//! centre** is out of weapon range, measured from the glider's edge to the target's centre. The loop is the same size
-//! whatever the target, and a lone Sparrow's sight 8 covers it" (`systems/controls/command_behaviors.md >
-//! AttackingObject`, GliderMovement exception, step 3; `factions/cults/units/sparrow.md > Flight rules`: "Strafing").
+//! Where a strafing pass ends (`super`): the pass ends when the target's **centre** is out of weapon range, measured
+//! from the glider's edge to the target's centre, so the loop is the same size whatever the target, and a lone
+//! Sparrow's sight 8 covers it (`systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception,
+//! step 3; `factions/cults/units/sparrow.md > Flight rules`).
 
 use super::*;
 
@@ -61,14 +59,13 @@ fn passes_until_it_dies(kind: ObjectKind, faction: Faction) -> (Vec<f32>, Tick) 
     }
 }
 
-/// 0408's Verification: "A lone Sparrow with no spotter given a direct Attack on a Seeker, a Guard and a building: it
-/// keeps making passes on each until the target dies, never losing it", and "The farthest point of its loop is about
-/// the same (~500 su from the target's centre) for a Peacekeeper and a building". Each in a game of its own: a Seeker
+/// A lone Sparrow with no spotter given a direct Attack on a Seeker, a Guard and a building keeps making passes on each
+/// until the target dies, never losing it, and the farthest point of its loop is about the same (~500 su from the
+/// target's centre) for a Peacekeeper and a building. Each in a game of its own: a Seeker
 /// (56 × 40, MaxHP 120), a Guard (36 × 36, MaxHP 80), a Barracks (3 × 2 tiles, 192 × 128 su, MaxHP 300) and a
 /// Peacekeeper (24 × 24, MaxHP 50), all with PointArmor 1, 2 HP a hit: 10, 7, 20 and 5 passes. Every loop takes the
 /// Sparrow 488 to 496 su from its target's centre, whatever the target (between 470 and 510 here), within its sight;
-/// the Barracks' farthest within 10 su of the Peacekeeper's. (Before 0408, edge to edge, the loops grew with the
-/// target: 497 to 502 su for the Peacekeeper, and the Sparrow lost the Seeker on its third loop, 512 su off.)
+/// the Barracks' farthest within 10 su of the Peacekeeper's.
 #[test]
 fn a_lone_sparrow_s_loop_is_the_same_size_whatever_it_attacks_until_the_target_dies() {
     let mut farthest = Vec::new();

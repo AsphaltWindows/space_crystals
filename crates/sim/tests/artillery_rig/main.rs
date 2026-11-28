@@ -1,12 +1,14 @@
-//! The Artillery Rig (slice M6-GA; `factions/gdo/units/artillery_rig.md`, `factions/gdo/structures/factory.md >
-//! Produces`; design changes 0366 and 0435), through the gate. Its deploy is the vehicle deploy model's
+//! The Artillery Rig (`factions/gdo/units/artillery_rig.md`, `factions/gdo/structures/factory.md > Produces`), through
+//! the gate. Its deploy is the vehicle deploy model's
 //! (`tests/vehicle_deploy/`). One test binary:
 //! - `training`: the Factory's R, behind Advanced Mechanics, for 250 Space Crystals and 5 Supplies, both paid as it is
-//!   queued and refunded with a cancel (0435's Verification), refused with fewer than 5 Supplies; it comes out of the
+//!   queued and refunded with a cancel, refused with fewer than 5 Supplies; it comes out of the
 //!   Factory 480 frames on;
-//! - `shell`: the deployed Rig's TailDisjointed shell, 300 over a circle of 1 grid unit: an enemy inside its MinRange of
-//!   3 ("Target too close" for an Attack; auto-targeting never picks one), one at its Range of 12 and one at 11 seen by
-//!   a spotter, a target that leaves the locked spot during the 16 frames of Firing missed, own units in the blast hurt,
+//! - `shell`: the deployed Rig's TailDisjointed shell, 300 over a circle of 1 grid unit: an enemy inside its MinRange
+//!   of
+//!   3 (Target too close for an Attack; auto-targeting never picks one), one at its Range of 12 and one at 11 seen by
+//!   a spotter, a target that leaves the locked spot during the 16 frames of Firing missed, own units in the blast
+//!   hurt,
 //!   Attack Ground, and an Attack on an aircraft refused (`Reject::CannotHit`);
 //! - `mobile`: the mobile Rig never fires, whatever is near, and takes no Attack.
 //!
@@ -33,10 +35,10 @@ const UNIT: ObjectId = ObjectId(1);
 const HOME: Vec2 = Vec2::new(672.0, 992.0);
 /// Half the Rig's 64 su length.
 const RIG_HALF: f32 = 32.0;
-/// `factions/gdo/units/artillery_rig.md > Placeholder stats`: "AimDuration 16, FiringDuration **16** (the shell's
-/// flight: the gap in which targets can leave the locked area)".
+/// `factions/gdo/units/artillery_rig.md > Placeholder stats`: AimDuration 16, FiringDuration 16 (the shell's flight:
+/// the gap in which targets can leave the locked area).
 const FIRING: Tick = 16;
-/// "AoERadius **64 su (1 GU)**".
+/// AoERadius 64 su (1 GU).
 const RADIUS: f32 = 64.0;
 
 fn id(n: u32) -> ObjectId {

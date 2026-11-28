@@ -1,7 +1,6 @@
-//! The Factory's R (`factions/gdo/structures/factory.md > Produces`: "Artillery Rig: 250 Space Crystals, 480 frames
-//! (30 seconds) (placeholder). Requires: player owns at least one Advanced Mechanics"; design change 0435: "Cost:
-//! Factory, 250 Space Crystals **+ 5 Supplies**"). The GDO starts with 1 Supply (`factions/gdo/economy.md > Starting
-//! Conditions`), so the tests grant them by a debug command.
+//! The Factory's R (`factions/gdo/structures/factory.md > Produces`): the Artillery Rig costs 250 Space Crystals and 5
+//! Supplies, takes 480 frames (a placeholder), and requires the player to own at least one Advanced Mechanics. The GDO
+//! starts with 1 Supply (`factions/gdo/economy.md > Starting Conditions`), so the tests grant them by a debug command.
 
 use super::*;
 
@@ -11,7 +10,7 @@ const WORKS: ObjectId = ObjectId(4);
 const MECHANICS: ObjectId = ObjectId(5);
 /// The Space Crystals player 1 has from tick 1.
 const BANK: u32 = 5000;
-/// "250 Space Crystals", "+ 5 Supplies", "480 frames".
+/// 250 Space Crystals, 5 Supplies, 480 frames.
 const PRICE: u32 = 250;
 const SUPPLIES: u32 = 5;
 const FRAMES: Tick = 480;
@@ -68,8 +67,8 @@ fn bank(t: &TestSim) -> (u32, u32) {
     (player.crystals, player.supplies)
 }
 
-/// Design change 0435's Verification: "queue a Rig at the Factory: 250 Space Crystals and 5 Supplies leave the bank;
-/// cancel it: both come back". Queued, the Factory's production is the Rig's.
+/// Queue a Rig at the Factory: 250 Space Crystals and 5 Supplies leave the bank;
+/// cancel it: both come back. Queued, the Factory's production is the Rig's.
 #[test]
 fn a_rig_costs_250_crystals_and_5_supplies_both_refunded_with_a_cancel() {
     let mut t = works(SUPPLIES);
@@ -81,7 +80,7 @@ fn a_rig_costs_250_crystals_and_5_supplies_both_refunded_with_a_cancel() {
     assert_eq!(bank(&t), (BANK, SUPPLIES), "both back");
 }
 
-/// "With fewer than 5 Supplies, R is greyed": the gate refuses the Rig with 4 (`Reject::InsufficientSupplies`, which
+/// With fewer than 5 Supplies, R is greyed: the gate refuses the Rig with 4 (`Reject::InsufficientSupplies`, which
 /// the client greys R for), and takes it with 5; without Advanced Mechanics it is refused for that
 /// (`Reject::Requires`).
 #[test]

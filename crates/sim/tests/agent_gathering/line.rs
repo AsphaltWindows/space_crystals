@@ -1,19 +1,17 @@
-//! The line at the hatch (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, "Waiting at the hatch",
-//! design changes 0255 and 0315: "an Agent waits only once it is within reach of the hatch, while another drops off;
-//! the first to arrive within reach delivers next. Until it is within reach it is never 'arrived' [...] It waits as
-//! long as it takes; it never gives up"), and where an Agent stands to deliver ("The hatch is 1 grid square long, near
-//! the middle of its side. An Agent must be within DropOffReach of the hatch to deliver").
+//! The line at the hatch (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, "Waiting at the hatch"):
+//! an Agent waits only once it is within reach of the hatch, the first to arrive within reach delivers next, and it
+//! never gives up; and where an Agent stands to deliver: within DropOffReach of the hatch square.
 
 use super::*;
 use sc_sim::{MoveStatus, PlayerId};
 
 const P2: PlayerId = PlayerId(2);
 
-/// Design change 0255's Verification: "Six Agents on one Tunnel queue at the hatch and all eventually deliver; none
-/// idles with a load." With the patch 3 grid units from the hatch, for ten minutes: every Agent goes on delivering,
-/// in the order they come within reach ([`watch`]), and an Agent within reach never stands at a free hatch beyond the
-/// tick the one before it finishes in. The Tunnel takes in 11.33 Space Crystals per second over the last five minutes
-/// (with 64 frames of mining, design change 0294; 11.5 or more with 80): within the check's 15% of saturated.
+/// Six Agents on one Tunnel queue at the hatch and all eventually deliver; none idles with a load. With the patch 3
+/// grid units from the hatch, for ten minutes: every Agent goes on delivering, in the order they come within reach
+/// ([`watch`]), and an Agent within reach never stands at a free hatch beyond the tick the one before it finishes
+/// in. The Tunnel takes in 11.33 Space Crystals per second over the last five minutes (with 64 frames of mining; 11.5
+/// or more with 80): within the check's 15% of saturated.
 #[test]
 fn six_agents_queue_at_one_hatch_and_all_deliver() {
     const TICKS: Tick = 10 * 60 * 16;
@@ -43,9 +41,9 @@ fn six_agents_queue_at_one_hatch_and_all_deliver() {
     assert!(income >= 12.5 * 0.85, "the Tunnel is all but saturated: {income}");
 }
 
-/// The Director's acceptance for 0255: "an Agent waiting in line at the hatch keeps waiting, and delivers when its
-/// turn comes". Three Agents with loads come to the hatch together: the first to come within reach unloads, the
-/// others wait their 64 and 128 frames and more without moving, and unload in the order they came.
+/// An Agent waiting in line at the hatch keeps waiting, and delivers when its turn comes. Three Agents with loads
+/// come to the hatch together: the first to come within reach unloads, the others wait their 64 and 128 frames and
+/// more without moving, and unload in the order they came.
 #[test]
 fn an_agent_in_line_keeps_waiting_and_delivers_when_its_turn_comes() {
     // Tunnel 1, a patch a tile off each end of the stretch of wall within reach of the hatch square, and an Agent
@@ -84,15 +82,12 @@ fn an_agent_in_line_keeps_waiting_and_delivers_when_its_turn_comes() {
     assert_eq!(workers, agents, "each delivered its load");
 }
 
-/// Design change 0315 (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, "Waiting at the hatch"):
-/// "Until it is within reach it is never 'arrived': it keeps actively moving toward the hatch [...] and is exempt from
-/// MovingToLocation's 'blocked near the target by standing units counts as arrived' rule [...] It waits as long as it
-/// takes; it never gives up". Five Guards on Hold Position stand along the wall in front of the hatch. The Agent comes
-/// back with its load and stops against them, 3 grid units or less from where it is going. Its leg never ends as
-/// arrived: it presses on, looks for other routes, and when the mover gives it up (104 ticks,
-/// `tuning::movement::Movement::give_up_ticks`) the next leg begins in the next tick, with no wait
-/// (`tuning::gathering::Gathering::leg_retry_ticks` was the wait until 0315). It keeps its order and its load; once the
-/// Guards are gone it delivers.
+/// An Agent is never "arrived" until it is within reach of the hatch (`factions/syndicate/units/agent.md > Gathering
+/// > Gathering rules`, "Waiting at the hatch"). Five Guards on Hold Position stand along the wall in front of the
+/// hatch. The Agent comes back with its load and stops against them, 3 grid units or less from where it is going. Its
+/// leg never ends as arrived: it presses on, looks for other routes, and when the mover gives it up (104 ticks,
+/// `tuning::movement::Movement::give_up_ticks`) the next leg begins in the next tick, with no wait. It keeps its
+/// order and its load; once the Guards are gone it delivers.
 #[test]
 fn an_agent_blocked_from_the_hatch_presses_on_and_never_gives_up() {
     // The wall is at x = 640, the hatch square at y 512 to 576: no Agent fits between the Guards and the wall.
@@ -105,7 +100,7 @@ fn an_agent_blocked_from_the_hatch_presses_on_and_never_gives_up() {
     let guards: Vec<ObjectId> = (4..9).map(id).collect();
     t.order_at(1, P1, &guards, OrderKind::Hold, false);
     gather(&mut t, 1, &[3], 2);
-    // Jammed behind the Guards (`Mover::is_stationary`): until 0315 it had arrived there within a few ticks.
+    // Jammed behind the Guards (`Mover::is_stationary`).
     let blocked = |t: &TestSim| phase(t, 3) == Some(GatherPhase::ToDropOff) && t.mover(3).blocked_ticks >= 8;
     run_to(&mut t, 600, "it is blocked short of the hatch", blocked);
     assert!(gap_to_hatch(&t, 3, 1) > REACH);
@@ -133,8 +128,8 @@ fn an_agent_blocked_from_the_hatch_presses_on_and_never_gives_up() {
         assert_eq!((order(&t, 3), load(&t, 3)), (Some(OrderKind::Gather(id(2))), LOAD));
         assert_eq!(phase(&t, 3), Some(GatherPhase::ToDropOff), "never within reach");
     }
-    // Six with design change 0323's contact step: a step of its whole width along the Guards and back is
-    // progress now and then, so a leg lasts longer than the 104 ticks (8 to 10 legs until then).
+    // Six: a step of its whole width along the Guards and back is progress now and then, so a leg lasts longer than the
+    // 104 ticks.
     assert!((6..=10).contains(&legs), "{legs} legs in a minute");
     assert_eq!(deliveries(&t), []);
     let now = t.sim().tick();
@@ -146,9 +141,9 @@ fn an_agent_blocked_from_the_hatch_presses_on_and_never_gives_up() {
     assert_eq!(deliveries(&t), [(unloading + DROP_OFF - 1, 3, 1, LOAD)]);
 }
 
-/// Design change 0315 is a property of one leg, the Agent's leg back to a hatch (`Mover::presses_on`): its leg to the
-/// patch doesn't press on (a patch it can't get to is waited at, design change 0141), and neither does a Drone's leg
-/// back to its Egress Node, which takes loads anywhere along its edge.
+/// Pressing on is a property of one leg, the Agent's leg back to a hatch (`Mover::presses_on`): its leg to the patch
+/// doesn't press on (a patch it can't get to is waited at), and neither does a Drone's leg back to its Egress Node,
+/// which takes loads anywhere along its edge.
 #[test]
 fn only_the_leg_to_a_hatch_presses_on() {
     // Tunnel 1, patch 2, Agent 3; player 2's Egress Node 4 and Drone 5, north of the patch.
@@ -177,9 +172,9 @@ fn only_the_leg_to_a_hatch_presses_on() {
     );
 }
 
-/// Design change 0255's Verification: "An Agent stands beside the hatch square, not at the side's far end", and
-/// 0248: the sides turn and flip with the Tunnel. In each orientation the patch lies 2 grid units out from the
-/// crystal hatch; the Agent unloads within DropOffReach of the square, against the wall.
+/// An Agent stands beside the hatch square, not at the side's far end, and the sides turn and flip with the Tunnel.
+/// In each orientation the patch lies 2 grid units out from the crystal hatch; the Agent unloads within DropOffReach
+/// of the square, against the wall.
 #[test]
 fn an_agent_stands_at_the_hatch_square_however_the_tunnel_is_turned() {
     // (rotation, flipped left and right, the hatch tile, the patch tile): the Tunnel is at tiles (6, 6) to (9, 9).

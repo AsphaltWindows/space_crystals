@@ -1,4 +1,4 @@
-//! One kind of cargo at a time (`factions/gdo/units/supply_chopper.md > Cargo`: "One kind at a time"), and the
+//! One kind of cargo at a time (`factions/gdo/units/supply_chopper.md > Cargo`), and the
 //! Chopper's target domain while it lands (`systems/mechanics/carrying.md > Landing carrier`).
 
 use sc_sim::combat::{can_hit, object_domain};
@@ -68,7 +68,7 @@ fn a_chopper_with_supplies_aboard_refuses_a_load() {
     assert!(aboard(&t, chopper).is_empty(), "no unit aboard");
 }
 
-/// "An air-only weapon hits it while it lands, but not once it is down" (design change 0442, Verification): the
+/// An air-only weapon hits it while it lands, but not once it is down: the
 /// Chopper is an Air target from the start of its landing, and a Ground one once down.
 #[test]
 fn an_air_only_weapon_hits_it_while_it_lands_but_not_once_it_is_down() {

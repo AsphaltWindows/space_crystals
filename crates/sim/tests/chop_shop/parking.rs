@@ -1,11 +1,10 @@
-//! Design change 0451's Verification at the Chop Shop (answering Q0177; `core/entities.md > Entrance and exit >
-//! Exit Doorway` point 7: "a newly released vehicle whose rally point is already taken by parked vehicles **parks at
-//! the nearest free spot around the point** (the free spot nearest the point where it fits), not in a line behind the
-//! last one back toward the door. Applies to the rally move of a newly released vehicle, at any rally distance";
-//! `sim/producers/park.rs`): five Seekers, five Hands of Heaven (tracked), and five Seekers rallied farther away, each
-//! time clustering round the point and leaving the doorway clear. "With the point cleared, the stall stays the
-//! player's" is `exit.rs`'s `a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_
-//! first`; the Factory's cases are `tests/factory/parking.rs`'.
+//! Parking at the Chop Shop (`core/entities.md > Entrance and exit > Exit Doorway` point 7; `sim/producers/park.rs`): a
+//! newly released vehicle whose rally point is already taken by parked vehicles parks at the nearest free spot around
+//! the point (the free spot nearest the point where it fits), not in a line behind the last one back toward the door,
+//! at any rally distance. Five Seekers, five Hands of Heaven (tracked), and five Seekers rallied farther away, each
+//! time clustering round the point and leaving the doorway clear. With the point cleared, the stall stays the
+//! player's: that is `exit.rs`'s `a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_first`; the
+//! Factory's cases are `tests/factory/parking.rs`'.
 
 use sc_sim::production::Doorway;
 
@@ -75,8 +74,8 @@ fn assert_cluster(t: &TestSim, vehicles: &[ObjectId], point: Vec2) {
     );
 }
 
-/// 0451's Verification 1: "A Chop Shop keeps its default rally point, with five Seekers queued. They cluster around the
-/// point, and all five leave without the door stalling." Ten Recruits inside queue five Seekers at once: each comes out
+/// A Chop Shop keeps its default rally point, with five Seekers queued. They cluster around the
+/// point, and all five leave without the door stalling. Ten Recruits inside queue five Seekers at once: each comes out
 /// 320 frames after the one before, the doorway never holding one back, and they park round the point.
 #[test]
 fn five_seekers_cluster_round_the_default_rally_point_and_never_stall_the_doorway() {
@@ -92,7 +91,7 @@ fn five_seekers_cluster_round_the_default_rally_point_and_never_stall_the_doorwa
     assert_cluster(&t, &seekers, DEFAULT);
 }
 
-/// 0451's Verification 2: "The same with Hands of Heaven" (tracked, three Recruits each, 480 frames;
+/// The same with Hands of Heaven (tracked, three Recruits each, 480 frames;
 /// `factions/cults/units/hand_of_heaven.md`). The Chop Shop holds ten Recruits, so the player keeps it going: ten
 /// inside queue three Hands at once, and as each comes out, three more of player 1's Recruits, waiting outside, go in,
 /// and a fourth and a fifth are queued as soon as they can be. All five park round the default rally point, the
@@ -143,7 +142,7 @@ fn five_hands_of_heaven_cluster_round_the_default_rally_point_and_never_stall_th
     assert_cluster(&t, &hands, DEFAULT);
 }
 
-/// 0451's Verification 3: "With a rally point set farther away, they cluster there": the rally point set 368 su west of
+/// With a rally point set farther away, they cluster there: the rally point set 368 su west of
 /// side C ([`RALLY`]), ten Recruits inside queue five Seekers, which park round it.
 #[test]
 fn with_a_rally_point_farther_away_they_cluster_there() {

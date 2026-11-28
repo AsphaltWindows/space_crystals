@@ -1,5 +1,6 @@
-//! What the other player sees of an expansion (`factions/syndicate/structures/README.md > Tunnel Expansions`:
-//! "Expansions are invisible to enemies without detection"; plan decision T32, `vision::hidden_from`): nothing, from
+//! What the other player sees of an expansion (`factions/syndicate/structures/README.md > Tunnel Expansions`):
+//! expansions
+//! are invisible to enemies without detection (`vision::hidden_from`): nothing, from
 //! the click on; but a Warp In over it is red at once, as a direct placement is.
 
 use sc_sim::vision::VisibilityState;
@@ -7,7 +8,7 @@ use sc_sim::{OrderKind, Target};
 
 use super::*;
 
-/// The M4 plan's acceptance, "The enemy never sees the new Hideout or its ghost", through player 2's view: its
+/// The enemy never sees the new Hideout or its ghost, through player 2's view: its
 /// Peacekeeper stands by the site, the tiles under it Visible to player 2, from the click to completion and after.
 /// Player 2 never sees it nor records it, and can't name it in an order; its own Agent's ghost of a Tunnel over it
 /// judges by what player 2 knows, without it, where player 1's Agent's has it. Player 2's record of player 1's Tunnel,
@@ -95,9 +96,9 @@ fn the_enemy_never_sees_it() {
     );
 }
 
-/// Design change 0290's verification, "A Beacon's Warp In ghost over a hidden enemy expansion is red"
-/// (`factions/syndicate/structures/README.md > Tunnel Expansions`: "A Colonists **Warp In** is judged the same way: red
-/// at once", as a direct placement, 0240: "which reveals that something is underground there; this is accepted"):
+/// A Beacon's Warp In ghost over a hidden enemy expansion is red
+/// (`factions/syndicate/structures/README.md > Tunnel Expansions`: a Colonists Warp In is judged the same way, red at
+/// once, as a direct placement, which reveals that something is underground there; this is accepted):
 /// player 2's Beacon (10, 12) to (11, 13), by player 1's Hideout on (8, 12) to (9, 13), which player 2 doesn't see on
 /// tiles it sees, warps in a Robo Portal on (9, 11) to (12, 14). The ghost (`Sim::warp_in_check`) is red on the
 /// Hideout's two tiles under it, by the truth, and the gate refuses the Warp In.

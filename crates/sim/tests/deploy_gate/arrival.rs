@@ -15,8 +15,8 @@ fn failures(t: &TestSim) -> Vec<(u32, TilePos)> {
         .collect()
 }
 
-/// The plan's acceptance, "Deploy into unexplored fog", and design change 0120 ("the Drone walks there and validates
-/// on arrival"): Drone 2's Deploy over player 2's Egress Node 4, never seen, is accepted; on arrival the order fails
+/// Deploy into unexplored fog: the Drone walks there and validates on arrival. Drone 2's Deploy over player 2's Egress
+/// Node 4, never seen, is accepted; on arrival the order fails
 /// for the structure, the Drone idles, and its site is no longer pending. Drone 5's Deploy to never-explored open
 /// ground deploys there.
 #[test]
@@ -48,9 +48,9 @@ fn a_deploy_into_never_explored_ground_is_checked_on_arrival() {
     assert_eq!(object(&t, 5).placement, Some(deploy::site(at(24, 12))));
 }
 
-/// Design change 0118 ("Park an enemy ground unit on a Deploy site: on arrival the order fails, Drone idles"; "a
-/// ground unit of any player"), with 0120 ("A hidden enemy unit standing in fog on the site: ghost still green; the
-/// order fails on arrival") and the plan's acceptance, "Occupied site": player 2's Peacekeeper 4 stands on a site
+/// Park an enemy ground unit on a Deploy site: on arrival the order fails, the Drone idles; a ground unit of any
+/// player. A hidden enemy unit standing in fog on the site leaves the ghost green, and the
+/// order fails on arrival. Player 2's Peacekeeper 4 stands on a site
 /// player 1 never saw, and player 1's own Peacekeeper 5 goes to stand on Drone 6's site, holding there, after its
 /// Deploy was accepted. Both orders fail on arrival for the unit; both Drones idle. Auto-targeting is off.
 #[test]
@@ -81,8 +81,8 @@ fn a_ground_unit_on_the_site_at_arrival_fails_the_order() {
     assert_eq!(current(&t, 5), Some(OrderKind::Hold), "it held");
 }
 
-/// The plan's acceptance, "Occupied site": "A patch refuses it at the gate if the player knows it, or on arrival if
-/// not". Patch 4 at (5, 11) is in Drone 2's sight, patch 5 at (25, 8) never seen.
+/// An occupied site: a patch refuses a Deploy at the gate if the player knows it, or on arrival if
+/// not. Patch 4 at (5, 11) is in Drone 2's sight, patch 5 at (25, 8) never seen.
 #[test]
 fn a_patch_on_the_site_refuses_it_at_the_gate_if_known_else_on_arrival() {
     let mut t = base()
@@ -100,8 +100,8 @@ fn a_patch_on_the_site_refuses_it_at_the_gate_if_known_else_on_arrival() {
     assert!(idle(&t, 2));
 }
 
-/// Design change 0117 ("Wall the Drone off before it reaches the footprint: order fails, Drone idles"; "if it stops
-/// without overlapping the footprint, the order fails"): a Mountain range at column 8 runs from top to bottom between
+/// Wall the Drone off before it reaches the footprint: the order fails, the Drone idles (if it stops
+/// without overlapping the footprint, the order fails). A Mountain range at column 8 runs from top to bottom between
 /// Drone 2 and its site. The Drone goes as near as it can and stops there, off the site: the order fails with no
 /// problem found on the site, and the Drone idles.
 #[test]
@@ -121,9 +121,9 @@ fn a_drone_walled_off_from_its_site_fails_and_idles() {
     assert!(idle(&t, 2), "it stays idle");
 }
 
-/// Design change 0117: "If it is stopped by a blocker on the way while already overlapping the footprint, it starts
-/// deploying from where it stands"; "the Beacon always appears on the footprint the ghost showed". Its Verification:
-/// "Block the approach with a unit just outside the footprint while the Drone's edge overlaps it: it deploys." The
+/// If the Drone is stopped by a blocker on the way while already overlapping the footprint, it starts
+/// deploying from where it stands, and the Beacon always appears on the footprint the ghost showed: block the approach
+/// with a unit just outside the footprint while the Drone's edge overlaps it, and it deploys. The
 /// site is in the bottom-right corner of the map; player 2's Peacekeepers 4 to 7 line its top edge and 8 to 11 its
 /// left edge, just outside it, their boxes touching it; Drone 2 stands in the corner they leave, overlapping its
 /// top-left tile by 8 × 8 space units. It can't get on, and deploys from there, onto the site. Auto-targeting is off.

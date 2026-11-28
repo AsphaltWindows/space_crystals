@@ -1,4 +1,4 @@
-//! The Garrison's golden game (slice M5-N2, `factions/cults/structures/garrison.md`): Militants and a Gunner inside
+//! The Garrison's golden game (`factions/cults/structures/garrison.md`): Militants and a Gunner inside
 //! it against Agents and Grenadiers.
 
 use sc_sim::network::Place;

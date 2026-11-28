@@ -1,4 +1,4 @@
-//! The GDO's defence golden game (slice M6-GR; `factions/gdo/structures/radar_station.md`,
+//! The GDO's defence golden game (`factions/gdo/structures/radar_station.md`,
 //! `factions/gdo/structures/defense_system.md`, `factions/gdo/structures/missile_turret.md`): a Deployment Center
 //! constructs and places a Radar Station, which scans the Sparrows' holding point, then a Defense System, which builds
 //! two Missile Turrets; the second turret takes player 1's Power below what it generates as three Sparrows raid the

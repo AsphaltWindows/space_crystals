@@ -1,6 +1,6 @@
-//! The Phantom's laser (`factions/syndicate/units/phantom.md`: "Fires a **red laser** that hits **both air and
-//! ground**"; "AttackType: FullyConnected (laser like other Syndicate lasers: instant, cannot miss)", "TargetDomain:
-//! Universal (ground and air)", "Laser: Damage 12; Range 5 grid units; Aim 2, Firing 1, Cooldown 3, Reload 10 frames").
+//! The Phantom's laser (`factions/syndicate/units/phantom.md`): a red laser that hits both air and ground,
+//! FullyConnected
+//! like other Syndicate lasers (instant, cannot miss), TargetDomain Universal; Damage 12, Range 5 grid units.
 
 use super::*;
 
@@ -23,7 +23,7 @@ fn duel() -> TestSim {
     t
 }
 
-/// The plan's acceptance, "The Phantom hits a Sparrow and a Peacekeeper": ordered to attack player 2's Peacekeeper, a
+/// The Phantom hits a Sparrow and a Peacekeeper: ordered to attack player 2's Peacekeeper, a
 /// ground unit, the Phantom lands its laser on it, 12 less the Peacekeeper's armour each, until it dies; ordered then
 /// to attack the circling Sparrow, an air unit, it lands its laser on it too, until it dies. Every hit is the
 /// Phantom's, instant (no projectile), none on anything else.

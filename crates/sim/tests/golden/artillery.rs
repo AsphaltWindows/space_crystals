@@ -1,6 +1,7 @@
-//! The Artillery Rig golden game (slice M6-GA; `factions/gdo/units/artillery_rig.md`, plan decisions T44 and T87, the
-//! vehicle deploy model): a Factory trains an Artillery Rig, which drives out to its rally point, then on a Move and a
-//! Shift-Deploy deploys where the Move ends; an Attack given while it deploys is held and a Shift-Move queued behind it,
+//! The Artillery Rig golden game (`factions/gdo/units/artillery_rig.md`, the vehicle deploy model): a Factory trains an
+//! Artillery Rig, which drives out to its rally point, then on a Move and a
+//! Shift-Deploy deploys where the Move ends; an Attack given while it deploys is held and a Shift-Move queued behind
+//! it,
 //! which is dropped as it deploys; deployed, it shells three Militants on Hold 10 grid units off, out of its own sight,
 //! which a Peacekeeper on Hold spots; at last it undeploys, and drives off on the Move held meanwhile.
 

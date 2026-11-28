@@ -1,20 +1,19 @@
-//! Agents gather Space Crystals (slice M4-D; `factions/syndicate/units/agent.md > Gathering`, design changes 0248,
-//! 0255 and 0259; `factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`; plan decision T34): one Gather job
-//! for the Drone and the Agent, which shares patches, delivers at the 1-square crystal hatch on its Tunnel's Side B,
-//! one Agent at a time, and takes the nearest Tunnel anew with each Gather. `TestSim` checks the invariants after
-//! every tick.
+//! Agents gather Space Crystals (`factions/syndicate/units/agent.md > Gathering`;
+//! `factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`): one Gather job for the Drone and the Agent, which
+//! shares patches, delivers at the 1-square crystal hatch on its Tunnel's Side B, one Agent at a time, and takes the
+//! nearest Tunnel anew with each Gather. `TestSim` checks the invariants after every tick.
 //!
 //! In modules by topic, one test binary:
 //! - `trips`: one Agent's trip at 0 to 6 grid units against the design's table, and the income of two, three and
 //!   four Agents, with the ceiling of 12.5 Space Crystals per second per Tunnel;
-//! - `line`: the line at the hatch (0255: the first to arrive delivers next, nobody gives up), an Agent blocked from
+//! - `line`: the line at the hatch (the first to arrive delivers next, nobody gives up), an Agent blocked from
 //!   the hatch, where an Agent stands, a turned Tunnel;
-//! - `tunnels`: which Tunnel (the nearest by its hatch to the Agent itself, design change 0375, chosen again at every
-//!   return, design change 0384, with its Verification; a lost one);
+//! - `tunnels`: which Tunnel (the nearest by its hatch to the Agent itself, chosen again at every return; a lost
+//!   one);
 //! - `rules`: the Drone's job rules on the Agent, patch sharing, the Drop Off order, the gate and the default order;
 //! - `soak`: six Agents on two stacked Tunnels for ten minutes (ignored).
-//! - `jam`: the jam at the hatch of four or more Agents that come along the wall (slices M4-W and M4-W2), ended by
-//!   design change 0323's contact step: the 30 layouts of the measurements.
+//! - `jam`: the jam at the hatch of four or more Agents that come along the wall, ended by the contact step: the 30
+//!   layouts of the measurements.
 
 mod jam;
 mod line;
@@ -34,8 +33,8 @@ use sc_sim::{
 const P1: PlayerId = PlayerId(1);
 const AGENT: ObjectKind = ObjectKind::Agent;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
-/// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: CarryCapacity, MiningDuration (64 frames since
-/// design change 0294), DropOffDuration and the two reaches.
+/// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: CarryCapacity, MiningDuration (64 frames),
+/// DropOffDuration and the two reaches.
 const LOAD: u32 = 50;
 const MINING: Tick = 64;
 const DROP_OFF: Tick = 64;
@@ -150,8 +149,8 @@ fn gap_to_hatch(t: &TestSim, n: u32, tunnel: u32) -> f32 {
     Shape::of(object(t, n)).gap(&hatch(t, tunnel))
 }
 
-/// The reference layout of design change 0259: "one Tunnel with its crystal hatch facing a single patch at each
-/// distance", `distance` grid units from the hatch square, edge to edge. The Tunnel is unturned at tiles (6, 6) to
+/// The reference layout: one Tunnel with its crystal hatch facing a single patch at each distance, `distance` grid
+/// units from the hatch square, edge to edge. The Tunnel is unturned at tiles (6, 6) to
 /// (9, 9), Side A to the north and Side B to the east, so its crystal hatch is tile (9, 8); the patch lies east of
 /// it in the same row. The `agents` start in a row south-east of the Tunnel. Ids: Tunnel 1, patch 2, Agents from 3.
 fn field(agents: u32, distance: i32) -> ScenarioBuilder {
@@ -192,10 +191,10 @@ struct Watched {
 }
 
 /// Runs `t` for `ticks` and checks the hatch rules after every tick, for the `agents` and the `tunnels`:
-/// - `factions/syndicate/tunnels.md > SymmetryType - ABCD`: "Only one Agent may drop off resources at a side at a
-///   time";
-/// - design change 0255: "the first to arrive delivers next": an Agent that begins to unload was the first of
-///   those waiting within reach, by arrival tick, then id.
+/// - only one Agent drops off resources at a side at a time
+///   (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`);
+/// - the first to arrive delivers next: an Agent that begins to unload was the first of those waiting within reach,
+///   by arrival tick, then id.
 fn watch(t: &mut TestSim, ticks: Tick, agents: &[u32], tunnels: &[u32]) -> Watched {
     let node = |t: &TestSim, n: u32| -> Option<u32> {
         let orders = object(t, n).orders.as_ref()?;
@@ -259,8 +258,8 @@ fn watch(t: &mut TestSim, ticks: Tick, agents: &[u32], tunnels: &[u32]) -> Watch
     watched
 }
 
-/// The deliveries at `tunnel` come no closer together than DropOffDuration: "a Tunnel takes in at most 50 Space
-/// Crystals per 4 seconds = 12.5 Space Crystals per second", exactly.
+/// The deliveries at `tunnel` come no closer together than DropOffDuration: a Tunnel takes in at most 50 Space
+/// Crystals per 4 seconds = 12.5 Space Crystals per second, exactly.
 fn assert_ceiling(t: &TestSim, tunnel: u32) {
     let ticks: Vec<Tick> = (deliveries(t).iter()).filter(|d| d.2 == tunnel).map(|d| d.0).collect();
     for pair in ticks.windows(2) {

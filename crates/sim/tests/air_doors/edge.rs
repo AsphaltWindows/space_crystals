@@ -1,6 +1,6 @@
-//! The air doors at the map's edge (the brief: "A Tunnel by the map's edge may put its exit door's Phantom partly off
-//! the map. Test a Tier 3 Tunnel at the edge. The Phantom comes out inside the map, or waits; it never ends up placed
-//! off it"; `systems/units.md > Air Collision > Map edge`: "HoverCraft stay inside the map", slice M6-GK). A door's
+//! The air doors at the map's edge: a Tunnel by the map's edge may put its exit door's Phantom partly off the map. A
+//! Tier 3 Tunnel at the edge: the Phantom comes out inside the map, or waits; it never ends up placed off it
+//! (`systems/units.md > Air Collision > Map edge`). A door's
 //! centre lies 76 su inside its Tunnel's footprint with the built-in offset, so a Phantom's 44 su box over it is on the
 //! map whatever the Tunnel's place; a tuned offset that puts the door past the edge is `tests/rules.rs`'s, as it
 //! changes the process's rules.
@@ -10,7 +10,7 @@ use sc_sim::Rotation;
 use super::*;
 
 /// A Tunnel against the map's edge that its Side B faces, set to Tier 3 by a debug command (no upgrade reaches Tier 3
-/// there: the Tier 3 area would leave the map, design change 0283), turned by `rotation`: Side A faces north unturned
+/// there: the Tier 3 area would leave the map), turned by `rotation`: Side A faces north unturned
 /// and Side B east, then a quarter turn clockwise at a time. Its tile, for the 40 × 24 map, against the east, south,
 /// west and north edges in turn.
 fn at_the_edge(rotation: Rotation) -> TestSim {

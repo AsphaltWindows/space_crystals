@@ -1,15 +1,14 @@
-//! Strafing (`super`): `systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception: "Gliders
-//! cannot stop. Instead of stopping when in range, the Glider performs strafing runs: 1. Fly toward TargetObject 2.
-//! When in range and turret arc: fire while passing through 3. Continue past the target 4. Loop around for another
-//! pass 5. Repeat until target is destroyed or a new command is issued"; `factions/cults/units/sparrow.md > Flight
-//! rules`: "Strafing: after a pass it flies on until the target's **centre** is out of range [...], then loops back at
-//! full speed".
+//! Strafing (`super`): `systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception: Gliders
+//! cannot stop, so instead of stopping when in range the Glider performs strafing runs;
+//! `factions/cults/units/sparrow.md
+//! > Flight rules`, "Strafing": after a pass it flies on until the target's centre is out of range, then loops back at
+//! full speed.
 
 use sc_sim::{Shape, math};
 
 use super::*;
 
-/// The Sparrow's turret: "TurnAngle 45° (total)", half of it each side of its facing (`systems/units.md >
+/// The Sparrow's turret: TurnAngle 45° (total), half of it each side of its facing (`systems/units.md >
 /// TurretAttributes`).
 const HALF_CONE: f32 = 22.5;
 
@@ -29,14 +28,14 @@ fn geometry(t: &TestSim, a: u32, b: u32) -> (f32, f32) {
 /// fires only while the target is within its turret's 45° cone and its Range of 3 grid units; between passes it flies
 /// on until out of range, and it flies at MaxSpeed throughout, once it has reached it. Its Attack never ends. A shot
 /// is fired in the tick before it hits: its Firing begins there, the arc and the Range checked as its Aiming ends, and
-/// lasts a frame (`systems/combat.md > Firing`; the Sparrow's "Aim 1, Firing 1" frames), so it is there that the target
+/// lasts a frame (`systems/combat.md > Firing`), so it is there that the target
 /// is within the cone, even when the Sparrow passes over it before the hit lands.
 ///
 /// The spotter keeps the target in player 1's sight, so that the passes alone are tested: from the start, 880 su off,
 /// and through the loops, as an Attack whose target its owner no longer sees ends
-/// (`systems/controls/command_behaviors.md > AttackingObject` 6, design change 0200). A loop back at full speed, 200 su
+/// (`systems/controls/command_behaviors.md > AttackingObject` 6). A loop back at full speed, 200 su
 /// to the side, takes the Sparrow some 500 su from its target, and more from one this long: about its SightRange of 8
-/// grid units (512 su, design change 0403; 6 when this test was written). The next test has no spotter.
+/// grid units (512 su). The next test has no spotter.
 #[test]
 fn an_attack_makes_pass_after_pass_over_a_stationary_target() {
     let mut t = quiet(
@@ -103,16 +102,14 @@ fn an_attack_makes_pass_after_pass_over_a_stationary_target() {
 /// The Sparrow's SightRange, 8 grid units.
 const SIGHT: f32 = 8.0 * 64.0;
 
-/// Design change 0403's Verification: "A lone Sparrow ordered to Attack a stationary target, with no spotter, makes
-/// repeated passes until the target dies" (`factions/cults/units/sparrow.md > Placeholder stats`: "SightRange **8 grid
-/// units** [...] its full-speed loop carries it up to ~500 su from its target, so 8 GU = 512 su keeps the target in
-/// sight through every pass and a lone Sparrow keeps strafing on an Attack"). Player 1's Sparrow (1), alone, attacks
+/// A lone Sparrow ordered to Attack a stationary target, with no spotter, makes repeated passes until the target dies
+/// (`factions/cults/units/sparrow.md > Placeholder stats`: its SightRange of 8 grid units keeps the target in sight
+/// through every pass). Player 1's Sparrow (1), alone, attacks
 /// player 2's Peacekeeper (2), 412 su east of it. The Peacekeeper stands still (auto-targeting off) at the centre of a
 /// tile, the one tile it covers, so that player 1 sees it only while that tile's centre, its own, is within the
 /// Sparrow's sight (or for the fog delay after). The Attack is the Sparrow's order until the Peacekeeper (MaxHP 50,
 /// PointArmor 1: 2 HP a hit) dies, on its fifth pass; each loop between two passes takes the Sparrow 488 to 496 su from
-/// its target (497 to 502 before design change 0408 ended a pass where the target's centre is out of range, not its
-/// far edge; `pass_end` has the other targets), within its sight; the Attack then completes.
+/// its target, within its sight; the Attack then completes (`pass_end` has the other targets).
 #[test]
 fn a_lone_sparrow_makes_pass_after_pass_until_its_target_dies() {
     let target = Vec2::new(1312.0, 1312.0);

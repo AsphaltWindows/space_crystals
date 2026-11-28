@@ -1,9 +1,7 @@
-//! Going in (`factions/cults/augmentation.md > Altar > Entry`: "Any Cults infantry (Recruit, Militant, Gunner, Disciple)
-//! can enter the Altar to join its StoredUnits pool, up to InternalUnitCapacity. Right-clicking an own Altar with Cults
-//! infantry selected issues Enter Altar."; `systems/controls/commands.md > Enter`: "**Cults — Altar**: any Cults
-//! infantry (Recruit, Militant, Gunner, Disciple)"), at the entrance, side B ("EntranceSide / ExitSide - B / C"), as at
-//! every entrance (`core/entities.md > Entrance and exit (production and research buildings)`: "units walk to it and go
-//! in there").
+//! Going in (`factions/cults/augmentation.md > Altar > Entry`): any Cults infantry (Recruit, Militant, Gunner,
+//! Disciple) can enter the Altar to join its StoredUnits pool, up to InternalUnitCapacity, and right-clicking an own
+//! Altar with Cults infantry selected issues Enter Altar (`systems/controls/commands.md > Enter`); at the entrance,
+//! side B, as at every entrance (`core/entities.md > Entrance and exit (production and research buildings)`).
 
 use super::*;
 
@@ -38,9 +36,9 @@ fn the_four_infantry_types_go_in_at_the_entrance_on_side_b() {
     }
 }
 
-/// `factions/cults/augmentation.md > Altar > Entry`: "Right-clicking an own Altar with Cults infantry selected issues
-/// Enter Altar" (`systems/controls/interface.md > RightClickResolution`; `factions/cults/units/recruit.md`: "Own Altar
-/// → Enter Altar"): the right-click of each of the four types on its own Altar is an Enter, by the sim's one rule
+/// The right-click of each of the four types on its own Altar is an Enter
+/// (`factions/cults/augmentation.md > Altar > Entry`; `systems/controls/interface.md > RightClickResolution`;
+/// `factions/cults/units/recruit.md`), by the sim's one rule
 /// (`RULES`'s Enter: an own building in operation that takes the type in). Another type (a GDO Peacekeeper, in this
 /// debug game) moves to it. On an enemy's Altar the Recruit, the Militant and the Gunner attack it, and the Disciple,
 /// which has no attack, moves to it.
@@ -68,8 +66,8 @@ fn a_right_click_on_an_own_altar_enters_it() {
     assert_eq!(right_click(units[4], A1), Some(OrderKind::Move(Target::Object(A1))));
 }
 
-/// Design change 0325 (`factions/cults/units/recruit.md > Right-Click Resolution`: "Damaged own building or vehicle
-/// (completed) → Repair, **unless the building can be entered** by the selection: then **Enter** wins"): player 2's
+/// A damaged own building that can be entered by the selection is entered, not repaired
+/// (`factions/cults/units/recruit.md > Right-Click Resolution`): player 2's
 /// Militant damages player 1's Altar. The Recruits repair it (the gate takes a Recruit's Repair on it), yet the
 /// right-click of each of the four types on it is an Enter, the Recruit's too.
 #[test]

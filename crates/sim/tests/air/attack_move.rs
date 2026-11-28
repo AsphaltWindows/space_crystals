@@ -1,6 +1,4 @@
-//! AttackMove (`super`): `systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception:
-//! "Glider follows its path, performing strafing runs on enemies within SightRange. Leash is measured the same way. On
-//! arrival at TargetLocation, transitions to idle circling."
+//! AttackMove (`super`): `systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception.
 
 use super::*;
 
@@ -13,19 +11,13 @@ const LEASH: f32 = 6.0 * 64.0;
 /// AttackMove is over, and from then on it is idle and circles the destination: within 15 s at IdleSpeed on its idle
 /// circle, for good.
 ///
-/// The leash lets the Drone go (design change 0403: "**Attack Move is unchanged**: its 6 GU leash may still drop a
-/// looping Sparrow's target"). Flying on out of range and looping back at full speed on its 200-su turn radius, the
-/// Sparrow swings more than the leash off its way after its second pass, and it lets the Drone go as it crosses the
-/// leash ("Leash is measured the same way"; `systems/controls/command_behaviors.md > AttackMovingToLocation` 3) and
-/// resumes its way. It crosses the leash on its loop back toward the Drone, heading away from its way, so its
-/// turn for its destination swings it some 700 su off its way, and the Drone is farther than its SightRange of 8 grid
-/// units by the time it is back within the leash: the reach rule, which judges the Drone again like any other
-/// enemy (design change 0230: "There is no memory of the targets it let go"), doesn't take it again ("without leaving
-/// its route or losing sight of it"). Before design change 0408, each pass flew on until the Drone's far edge was out
-/// of range, not its centre, some 18 su farther (its half width); the loop crossed the leash elsewhere, and the Sparrow
-/// took the Drone once more, for two more passes. The Drone's Shields, back up after each pass, keep it alive. (With
-/// the SightRange of 6 this test was written for, a spotter kept the Drone in sight, and the Sparrow took it once, for
-/// one pass.)
+/// The leash lets the Drone go (`systems/controls/command_behaviors.md > AttackMovingToLocation` 3). Flying on out of
+/// range and looping back at full speed on its 200-su turn radius, the Sparrow swings more than the leash off its way
+/// after its second pass, and it lets the Drone go as it crosses the leash and resumes its way. It crosses the leash
+/// on its loop back toward the Drone, heading away from its way, so its turn for its destination swings it some 700 su
+/// off its way, and the Drone is farther than its SightRange of 8 grid units by the time it is back within the leash:
+/// the reach rule, which judges the Drone again like any other enemy, doesn't take it again. Each pass flies on until
+/// the Drone's centre is out of range. The Drone's Shields, back up after each pass, keep it alive.
 #[test]
 fn on_an_attack_move_it_strafes_what_it_meets_and_circles_its_destination() {
     let destination = Vec2::new(2000.0, 640.0);

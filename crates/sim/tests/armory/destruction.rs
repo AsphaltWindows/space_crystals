@@ -1,8 +1,8 @@
 //! An Armory destroyed while it trains (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on
-//! Destruction`: "**Everyone inside is evacuated alive**: units in the internal pool, units reserved by queued orders,
-//! the unit currently being trained"; "a Recruit mid-training comes out as a Recruit"; "**A unit that had finished
-//! training** and was waiting for the doorway comes out **as the trained unit**, with no refund"; "**Orders are
-//! cancelled with a full refund**"; design change 0349, slice M5-F3). Where they come out is `tests/holding/`'s.
+//! Destruction`): everyone inside is evacuated alive (units in the internal pool, units reserved by queued orders, the
+//! unit currently being trained); a Recruit mid-training comes out as a Recruit; a unit that had finished training and
+//! was waiting for the doorway comes out as the trained unit, with no refund; orders are cancelled with a full refund.
+//! Where they come out is `tests/holding/`'s.
 
 use super::*;
 
@@ -52,8 +52,8 @@ fn idle_on_the_footprint(t: &TestSim, unit: ObjectId) {
     assert!(o.orders.as_ref().unwrap().is_idle(), "{unit:?} idle");
 }
 
-/// The plan's acceptance: "Destroying the Armory mid-training brings a Recruit out; every entry is
-/// refunded." Two Militants and a Release queued, the Armory goes 10 ticks into the first training: the four Recruits
+/// Destroying the Armory mid-training brings a Recruit out; every entry is
+/// refunded. Two Militants and a Release queued, the Armory goes 10 ticks into the first training: the four Recruits
 /// come out on its footprint, all in the tick it goes, longest inside first, as Recruits, unchanged (the Constitution
 /// one with its augmentation), and the 40 Space Crystals come back, each entry with its cancellation event. Nothing
 /// is trained, no one dies.
@@ -125,8 +125,7 @@ fn an_armory_destroyed_mid_training_lets_its_recruits_out_and_refunds_every_entr
 
 /// [`base`]'s map with Mountain against the Armory's exit side, C: tiles (11, 10) and (11, 11). A unit let out stays in
 /// the doorway, fully inside the footprint, and every unit ready after it waits inside (`core/entities.md > Structure
-/// Type > Exit Doorway` 5: "A building or cliff right against the exit side leaves the first unit stuck in the doorway
-/// and the building effectively stalled").
+/// Type > Exit Doorway`: a building or cliff right against the exit side leaves the first unit stuck in the doorway).
 fn walled_in() -> ScenarioBuilder {
     let mut rows: Vec<Vec<u8>> = (0..22).map(|_| vec![b'.'; 30]).collect();
     rows[10][11] = b'M';
@@ -135,7 +134,7 @@ fn walled_in() -> ScenarioBuilder {
     cults(&rows.join("\n")).spawn(ARMORY, Some(P1), tile(12, 10))
 }
 
-/// The brief's mixed evacuation (slice M5-F3; design change 0349 point 3): an Armory whose exit is walled off, so
+/// The mixed evacuation: an Armory whose exit is walled off, so
 /// that the Recruit a first Release let out stands in its doorway, holds a trained Militant waiting for the doorway,
 /// a second Militant queued behind it, a Release queued for its Constitution Recruit, and two free Recruits.
 /// Destroyed, it lets them all out at once on its footprint: the waiting Militant as a Militant, with no refund and no

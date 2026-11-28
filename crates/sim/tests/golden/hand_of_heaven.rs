@@ -1,4 +1,4 @@
-//! The Hand of Heaven's golden game (slice M5-N10, `factions/cults/units/hand_of_heaven.md`,
+//! The Hand of Heaven's golden game (`factions/cults/units/hand_of_heaven.md`,
 //! `factions/cults/structures/chop_shop.md`): a Chop Shop builds one of three Recruits, which shells an enemy building
 //! from beyond its own sight, a Recruit spotting for it, and drives off as its last missile flies.
 
@@ -36,7 +36,7 @@ const ATTACK: Tick = 620;
 /// in these, 131 ticks of flight later (1045.6 su at 8 su a tick), as the game played when it was made.
 const LAUNCHES: [Tick; 2] = [720, 870];
 const LANDINGS: [Tick; 2] = [851, 1001];
-/// It is sent back to the rally point in the tick after its second launch: "shoot-and-scoot".
+/// It is sent back to the rally point in the tick after its second launch (shoot-and-scoot).
 const SCOOT: Tick = LAUNCHES[1] + 1;
 /// What each missile takes off the Deployment Center: all 600 of its blast, the circle of 96 su wholly on the
 /// footprint, less its FullArmor 16 times the share of the footprint the circle covers (π × 96² / 256²).
@@ -65,7 +65,7 @@ fn gap(hand: &sc_sim::Object, target: &sc_sim::Object) -> f32 {
 }
 
 /// Player 1's three Recruits (ids 2–4) go into its Chop Shop (id 1) in tick 1, and its Recruit by player 2's base
-/// (id 5) holds there; at [`TRAIN`] the Chop Shop queues a Hand of Heaven ("**W: Build Hand of Heaven**"; 3 Recruits,
+/// (id 5) holds there; at [`TRAIN`] the Chop Shop queues a Hand of Heaven (W: Build Hand of Heaven; 3 Recruits,
 /// 150 Space Crystals, 480 frames), which comes out at [`OUT`] half inside the middle of side C, facing out, at full
 /// HP, the Recruit inside the longest, the other two gone, and drives to the Chop Shop's default rally point. At
 /// [`ATTACK`] it is ordered to attack player 2's Deployment Center (id 6), 20 grid units west: it drives into range,

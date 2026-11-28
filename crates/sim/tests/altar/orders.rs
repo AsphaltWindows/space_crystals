@@ -1,17 +1,16 @@
-//! Augmentation orders (`factions/cults/augmentation.md > Altar > Augmentation Orders`: "Queuing an order immediately
-//! deducts its Space Crystals cost and reserves one unit of the selected type and AugmentationState from StoredUnits
-//! [...]. When an order finishes, the unit's AugmentationState is updated [...], and the unit **automatically exits**
-//! from the exit side and moves to the RallyPoint"; "**Enhanced Constitution** and **Improved Metabolism**: 25 Space
-//! Crystals, **48 frames (3 s)** each; **Both**: the sum, 50 Space Crystals, **96 frames (6 s)**", design change
-//! 0391's), the unit's HP as its MaxHP changes (`factions/cults/augmentation.md > Increments`), and which unit an order
-//! takes.
+//! Augmentation orders (`factions/cults/augmentation.md > Altar > Augmentation Orders`): queuing an order immediately
+//! deducts its Space Crystals cost and reserves one unit of the selected type and AugmentationState from StoredUnits;
+//! when it finishes, the unit's AugmentationState is updated and the unit automatically exits from the exit side and
+//! moves to the RallyPoint. Enhanced Constitution and Improved Metabolism cost 25 Space Crystals and 48 frames (3 s)
+//! each; Both is the sum, 50 Space Crystals and 96 frames (6 s). Also the unit's HP as its MaxHP changes
+//! (`factions/cults/augmentation.md > Increments`), and which unit an order takes.
 
 use sc_sim::combat;
 
 use super::*;
 
-/// Unit `unit`'s MaxHP, Damage, FiringDuration and MaxSpeed, its Augmentations' at its owner's research levels ("No
-/// research" until the Temple, slice M5-N3), on the map.
+/// Unit `unit`'s MaxHP, Damage, FiringDuration and MaxSpeed, its Augmentations' at its owner's research levels (no
+/// research until the Temple), on the map.
 fn stats(t: &TestSim, unit: ObjectId) -> (Option<f32>, f32, u32, f32) {
     let research = t.sim().research();
     let o = t.sim().object(unit).expect("on the map");
@@ -29,15 +28,15 @@ fn augmented(t: &TestSim) -> Vec<(Tick, ObjectId)> {
     produced(t).into_iter().map(|(tick, _, unit)| (tick, unit)).collect()
 }
 
-/// The plan's acceptance: "With three Militants inside, W, Q, Q queues Enhanced Constitution for one: 25
-/// SC and 160 frames. The Militant leaves through C with MaxHP 60." (W, Q, Q, AugmentMenu\[Militant, Unaugmented\]'s Q,
-/// is the client's: `crates/game/tests/commands/altar.rs`; the frames are 48 since design change 0391.) The Militant
+/// With three Militants inside, Q queues Enhanced Constitution for one: 25 Space Crystals and 48 frames. The Militant
+/// leaves through C with MaxHP 60. (The key presses, W, Q, Q, AugmentMenu\[Militant, Unaugmented\]'s Q, are the
+/// client's: `crates/game/tests/commands/altar.rs`.) The Militant
 /// that entered first is reserved at once, the pool counting two Plain Militants; 48 ticks (3 s)
 /// later, the command's tick counting as a producer's, it comes out into the doorway of side C, the same unit
-/// (`SimEvent::UnitProduced`, no kind change), with Enhanced Constitution, "+2 Constitution / −1 Metabolism" at no
-/// research (`> Augmentation Effects`): MaxHP 60, full as it was full; its Damage 4 and its FiringDuration 2 kept, an
-/// armed unit's ("Armed infantry (Militant, Gunner) receive only the MaxHP part of Constitution increments and only the
-/// movement-speed part of Metabolism increments"); MaxSpeed 3.5. It walks to the rally point; the two others stay
+/// (`SimEvent::UnitProduced`, no kind change), with Enhanced Constitution, +2 Constitution / −1 Metabolism at no
+/// research (`factions/cults/augmentation.md > Augmentation Effects`): MaxHP 60, full as it was full; its Damage 4 and
+/// its FiringDuration 2 kept, as an armed unit receives only the MaxHP part of Constitution increments and only the
+/// movement-speed part of Metabolism increments; MaxSpeed 3.5. It walks to the rally point; the two others stay
 /// inside, Plain.
 #[test]
 fn w_q_q_gives_the_first_militant_in_enhanced_constitution_for_25_space_crystals_in_48_ticks() {
@@ -89,9 +88,9 @@ fn w_q_q_gives_the_first_militant_in_enhanced_constitution_for_25_space_crystals
     assert_eq!(bank(&t, P1), BANK - 25);
 }
 
-/// `> Increments`, "HP when MaxHP changes": "**MaxHP goes up**: HP goes up **by the same amount**, so the damage taken
-/// stays the same (a full unit stays full; 25/40 → 45/60)". A Militant an enemy hurt before it went in comes out of
-/// Enhanced Constitution with the damage it took: 20 HP more, of 60.
+/// `factions/cults/augmentation.md > Increments`, HP when MaxHP changes: when MaxHP goes up, HP goes up by the same
+/// amount, so the damage taken stays the same (a full unit stays full). A Militant an enemy hurt before it went in
+/// comes out of Enhanced Constitution with the damage it took: 20 HP more, of 60.
 #[test]
 fn a_hurt_militant_keeps_the_damage_it_took() {
     let (mut t, units) = spawned(&[MILITANT]);
@@ -106,11 +105,11 @@ fn a_hurt_militant_keeps_the_damage_it_took() {
     assert_eq!(hp(&t, units[0]), (left + 20.0, 60.0), "the damage stays");
 }
 
-/// The brief's acceptance: "Both, on a Recruit: 50 SC and 320 frames. Result: MaxHP 50, Damage 4, speed 4.5,
-/// FiringDuration 7" (`> Augmentation Effects`: "Both at no research: +1 Constitution / +1 Metabolism"; a Plain
-/// Recruit's are 40, 3, 4 and 8, and the Recruit is unarmed: "+1 melee Damage", "−1 frame of FiringDuration"). One
-/// order, "a single order that applies both", for the Recruit that entered first: out after 96 ticks (6 s, design
-/// change 0391), full.
+/// Both, on a Recruit: 50 Space Crystals and 96 frames. Result: MaxHP 50, Damage 4, speed 4.5,
+/// FiringDuration 7 (`factions/cults/augmentation.md > Augmentation Effects`: both at no research are +1 Constitution /
+/// +1 Metabolism; a Plain Recruit's are 40, 3, 4 and 8, and the Recruit is unarmed, so it gets +1 melee Damage and −1
+/// frame of FiringDuration). One order, applying both, for the Recruit that entered first: out after 96 ticks (6 s),
+/// full.
 #[test]
 fn both_gives_a_recruit_50_max_hp_4_damage_a_speed_of_4_5_and_7_frames_of_firing_for_50_space_crystals() {
     let (mut t, order) = filled(&[RECRUIT; 2], &[]);
@@ -138,10 +137,10 @@ fn both_gives_a_recruit_50_max_hp_4_damage_a_speed_of_4_5_and_7_frames_of_firing
     assert_eq!(t.sim().pool_counts_of(A1, RECRUIT), [1, 0, 0, 0]);
 }
 
-/// The brief's acceptance: "Improved Metabolism on a damaged Recruit: HP is capped, and the Recruit survives"
-/// (`> Increments`: "**MaxHP goes down**: HP is **unchanged**, unless it is now above the new MaxHP, in which case it
-/// becomes the new MaxHP (40/40 → 10/10; 8/40 → 8/10)"; "An augmentation therefore never kills"). Improved Metabolism
-/// is "+2 Metabolism / −1 Constitution" at no research: a Recruit's MaxHP 30, Damage 2, FiringDuration 6 and MaxSpeed
+/// Improved Metabolism on a damaged Recruit: HP is capped, and the Recruit survives
+/// (`factions/cults/augmentation.md > Increments`: when MaxHP goes down, HP is unchanged unless it is now above the new
+/// MaxHP, in which case it becomes the new MaxHP, so an augmentation never kills). Improved Metabolism
+/// is +2 Metabolism / −1 Constitution at no research: a Recruit's MaxHP 30, Damage 2, FiringDuration 6 and MaxSpeed
 /// 5. Of two hurt Recruits, the one above 30 HP comes out at 30, capped; the one at 10 or less with the HP it had; both
 /// alive, one after the other.
 #[test]
@@ -170,8 +169,8 @@ fn improved_metabolism_caps_a_hurt_recruit_s_hp_and_never_kills() {
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::Died { .. })));
 }
 
-/// Design change 0332 (`> Augmentation Orders`: "an order reserves the matching unit(s) that **entered the building
-/// first** (first in, first trained)"; "processed one at a time, in the order queued"), within the type and the state
+/// An order reserves the matching unit(s) that entered the building first (first in, first trained;
+/// `factions/cults/augmentation.md > Augmentation Orders`), within the type and the state
 /// the order names: of two Recruits, three Plain Militants and one with Enhanced Constitution, in that order, an
 /// Improved Metabolism for a Plain Militant reserves the first Plain Militant in, passing the Recruit before it; one
 /// for the Constitution Militant that one; an Enhanced Constitution for a Plain Militant the second Plain one. They

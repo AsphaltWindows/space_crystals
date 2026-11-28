@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// `dev_skirmish` from its real start, both players GDO, playing by script ([`Opening`]; slice M2-J1). Player 1 plays
+/// `dev_skirmish` from its real start, both players GDO, playing by script ([`Opening`]). Player 1 plays
 /// the fastest clean Barracks (Plate, Generator, Generator, Barracks: `tests/economy_oracle/`), trains ten
 /// Peacekeepers and rallies them to the edge of player 2's crystal field ([`RALLY`]), where they shoot what they find:
 /// player 2's plates first. Player 2 plates its field and builds Generators. Both players' books balance every step;

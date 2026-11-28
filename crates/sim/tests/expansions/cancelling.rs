@@ -1,6 +1,6 @@
-//! Cancelling an expansion (`factions/syndicate/tunnel_menus.md > Expansions under construction`, design change 0254:
-//! "while building, the expansion offers only **X Cancel Construction**, refunding **75%** of its cost (rounded down).
-//! The Tunnel's X cancels whatever operation it is running"), and the site gone otherwise.
+//! Cancelling an expansion (`factions/syndicate/tunnel_menus.md > Expansions under construction`): while building, the
+//! expansion offers only X Cancel Construction, refunding 75% of its cost (rounded down); the Tunnel's X cancels
+//! whatever operation it is running. And the site gone otherwise.
 
 use super::*;
 
@@ -17,7 +17,7 @@ fn cancels(t: &TestSim) -> Vec<(ObjectId, ObjectId, ObjectKind, u32)> {
     })
 }
 
-/// 0254's verification: "Place a Hideout (200 SC), then cancel: 150 SC come back", by the site's own Cancel
+/// Place a Hideout (200 SC), then cancel: 150 SC come back, by the site's own Cancel
 /// Construction, and the same through the Tunnel's X; each time the site leaves the game, its Tunnel Space comes back,
 /// the operation is freed, and the Tunnel builds again.
 #[test]

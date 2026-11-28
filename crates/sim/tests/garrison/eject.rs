@@ -1,7 +1,6 @@
-//! Eject All (`factions/cults/structures/garrison.md > Placeholder stats > Leaving`: "units leave **through the
-//! door**; on **Eject All** they all come out **at once**, ignoring collision with each other until they are clear of
-//! the footprint"; its `> Panel`'s "**A: Eject All** (everyone inside leaves)"), through the door on side B
-//! (`ExitRule::AtOnce`).
+//! Eject All (`factions/cults/structures/garrison.md > Placeholder stats > Leaving`: units leave through the door; on
+//! Eject All they all come out at once, ignoring collision with each other until they are clear of the footprint; and
+//! its `> Panel`'s A: Eject All, everyone inside leaves), through the door on side B (`ExitRule::AtOnce`).
 
 use super::*;
 
@@ -27,9 +26,9 @@ fn any_overlap(t: &TestSim, units: &[ObjectId]) -> bool {
     })
 }
 
-/// Design change 0335's verification: "Four Militants in a Garrison: Eject All releases all four together from side
-/// B." All four come out in the tick of the command, each at the door's one spot, "half inside the building, at the
-/// middle of the exit side" (`core/entities.md > Structure Type > Exit Doorway` 1), facing out, in the doorway; they
+/// Four Militants in a Garrison: Eject All releases all four together from side B. All four come out in the tick of the
+/// command, each at the door's one spot, half inside the building, at the
+/// middle of the exit side (`core/entities.md > Structure Type > Exit Doorway` 1), facing out, in the doorway; they
 /// pass through each other as they walk straight out of side B together (2: the Garrison has no rally point), and
 /// none of them is ever deeper in. Once they are clear of the footprint they are idle, and they part, as idle units
 /// that overlap do (`systems/units.md > UnitCollision > Units that already overlap > Idle units push apart`), until
@@ -109,11 +108,12 @@ fn eject_all_lets_all_four_out_through_the_door_at_once() {
     }
 }
 
-/// "ignoring collision with each other": only with each other. A Militant of player 1's holding position right in
+/// Ignoring collision with each other: only with each other. A Militant of player 1's holding position right in
 /// front of the door (Hold: it never steps aside, `systems/units.md > Ground Collision > Who yields`) leaves the four
-/// room to come out only fully inside, against side B (M2's reading of Exit Doorway 1, `production/exit.rs`: as far
-/// out as there is room); they come out all the same, at once, and stand in the doorway, up to the Militant and no
-/// farther, until it goes. Then they walk out.
+/// room to come out only fully inside, against side B (as far
+/// out as there is room, `production/exit.rs`); they come out all the same, at once, and stand in the doorway, up to
+/// the
+/// Militant and no farther, until it goes. Then they walk out.
 #[test]
 fn units_let_out_at_once_still_collide_with_the_others() {
     let mut t = base().start();
@@ -153,8 +153,8 @@ fn units_let_out_at_once_still_collide_with_the_others() {
     }
 }
 
-/// The gate refuses Eject All on an empty Garrison (F1's reading of the Armory's "Only available if StoredRecruits is
-/// not empty", for every building that holds units, `Sim::check_holding`); with one Gunner inside, it lets the Gunner
+/// The gate refuses Eject All on an empty Garrison (as the Armory's Eject All is only available if StoredRecruits is
+/// not empty, for every building that holds units, `Sim::check_holding`); with one Gunner inside, it lets the Gunner
 /// out at the door.
 #[test]
 fn an_empty_garrison_refuses_eject_all() {

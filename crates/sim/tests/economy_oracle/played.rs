@@ -13,7 +13,7 @@ use ObjectKind::{
     Barracks, DeploymentCenter as DC, ExtractionFacility as EF, ExtractionPlate as Plate, Generator, Peacekeeper as PK,
 };
 
-/// A plate's cycle at full power, ticks: "10 Space Crystals per 48 frames" (`factions/gdo/economy.md >
+/// A plate's cycle at full power, ticks: 10 Space Crystals per 48 frames (`factions/gdo/economy.md >
 /// ExtractionPlate > MiningRate`), paid at its end.
 pub(crate) const CYCLE: Tick = 48;
 /// The income window: three cycles, 9 seconds.
@@ -33,7 +33,7 @@ pub(crate) fn design(table: &[(ObjectKind, u32)], kind: ObjectKind) -> u32 {
 }
 
 /// The power ratio by the design's formula, available / used, at most 1 (`factions/gdo/economy.md > ExtractionPlate >
-/// PowerPenalty`, design change 0089): independent of the sim's fixed point.
+/// PowerPenalty`): independent of the sim's fixed point.
 pub(crate) fn ratio(power: PowerSummary) -> f64 {
     if power.consumed == 0 {
         return 1.0;
@@ -215,7 +215,7 @@ impl Played {
     /// saw the bank pay it), and, where the power ratio stayed the same throughout, each recipe and each plate's
     /// cycle took its frames at that ratio, to the whole frame: `frames / ratio` ticks, the last frame's tick
     /// counting whole. The Deployment Center is never slowed; the Extraction Facility's plates, the Barracks'
-    /// units and the plates' cycles are (`factions/gdo/economy.md > ExtractionPlate > PowerPenalty`, 0098). Every lump
+    /// units and the plates' cycles are (`factions/gdo/economy.md > ExtractionPlate > PowerPenalty`). Every lump
     /// is 10.
     pub(crate) fn check_design_numbers(&self) {
         for r in self.runs() {
@@ -292,9 +292,9 @@ impl Played {
     }
 }
 
-/// `factions/gdo/economy.md > How the opening plays out`: "Plates first is best: a plate at frame 0, the first
-/// Generator once 100 Space Crystals are banked", the Extraction Facility plating the field and the Deployment Center
-/// building Generators (the "Generators-only Deployment Center"). The plates get the money first when both builders are
+/// `factions/gdo/economy.md > How the opening plays out`: plates first is best: a plate at frame 0, the first
+/// Generator once 100 Space Crystals are banked, the Extraction Facility plating the field and the Deployment Center
+/// building Generators (the Generators-only Deployment Center). The plates get the money first when both builders are
 /// free.
 pub(crate) fn plates_first(until: Tick) -> Played {
     let line = BuildOrder::new(P1)

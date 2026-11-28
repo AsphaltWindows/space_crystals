@@ -1,12 +1,13 @@
-//! The Raptor in a fight (`factions/gdo/units/raptor.md`): "a missile launcher turret", "TurnAngle: **60°** full arc
-//! (±30° from the vehicle's facing)", "Turret TurnRate 10°/frame", "AttackType: HeadDisjointed (homing missiles —
-//! track the target, cannot miss)", "Damage 14; Range 6 grid units; MinRange 0; ProjectileSpeed 14 su/frame; Aim 4,
-//! Firing 2, Cooldown 4, Reload 22 frames (one missile per 32 frames)", on a WheeledVehicle's FixedTurnRadiusMovement
-//! ("MinimumTurnRadius 80 su; ForwardMaxSpeed **10 su/frame**"). On an open field, auto-targeting off: player 1's
+//! The Raptor in a fight (`factions/gdo/units/raptor.md`): a missile launcher turret with a 60° full arc (±30° from the
+//! vehicle's facing) and a turret TurnRate of 10°/frame; HeadDisjointed (homing missiles, tracking the target, cannot
+//! miss); Damage 14, Range 6 grid units, MinRange 0, ProjectileSpeed 14 su/frame; Aim 4, Firing 2, Cooldown 4, Reload
+//! 22
+//! frames (one missile per 32 frames); on a WheeledVehicle's FixedTurnRadiusMovement (MinimumTurnRadius 80 su,
+//! ForwardMaxSpeed 10 su/frame). On an open field, auto-targeting off: player 1's
 //! Raptor attacks player 2's Peacekeeper (`factions/gdo/units/peacekeeper.md`: MaxHP 50, PointArmor 1), which a
-//! missile hits for 13, four killing it. Question Q0184's cases, the Assault Bike's (`tests/vehicle_assembly/
-//! mortar.rs`), are pinned for the Raptor too, the second wheeled vehicle with a narrow turret
-//! (`orders::engage`'s `rests_in_arc`, slice M6-SV's), apart in [`close_range`].
+//! missile hits for 13, four killing it. The cases of a unit that can't aim from where it stands, the Assault Bike's
+//! (`tests/vehicle_assembly/mortar.rs`), are pinned for the Raptor too, the second wheeled vehicle with a narrow turret
+//! (`orders::engage`'s `rests_in_arc`), apart in [`close_range`].
 
 mod close_range;
 
@@ -20,11 +21,11 @@ const RAPTOR_ID: ObjectId = ObjectId(3);
 const PK_ID: ObjectId = ObjectId(4);
 /// A missile's hit on a Peacekeeper: its Damage 14 less the Peacekeeper's PointArmor 1.
 const HIT: f32 = 13.0;
-/// Half the turret's "TurnAngle: **60°** full arc", radians.
+/// Half the turret's 60° full arc, radians.
 const HALF_ARC: f32 = 30.0 * math::PI / 180.0;
 /// One degree, radians: `tuning::combat::Combat::facing_tolerance`.
 const DEGREE: f32 = math::PI / 180.0;
-/// "Range 6 grid units", space units: the gap between the two shapes (`combat::within_range`).
+/// Range 6 grid units, space units: the gap between the two shapes (`combat::within_range`).
 const RANGE: f32 = 6.0 * 64.0;
 
 /// Both players' Deployment Centers far off on a flat 40 × 30 map; player 1's Raptor ([`RAPTOR_ID`]), standing and
@@ -113,8 +114,8 @@ fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
     (t, moments)
 }
 
-/// The plan's acceptance: "The Raptor hits a running Peacekeeper at Range 6 every 32 frames, its turret tracking
-/// while the hull drives". The Peacekeeper, 400 su ahead of it, runs off 10° north of east at its 4 su a tick; the
+/// The Raptor hits a running Peacekeeper at Range 6 every 32 frames, its turret tracking
+/// while the hull drives. The Peacekeeper, 400 su ahead of it, runs off 10° north of east at its 4 su a tick; the
 /// Raptor launches from where it stands in tick 7 (Aiming 4 and Firing 2 from the order's tick), then one missile
 /// every 32 frames (Cooldown 4 and Reload 22 on), each with the Peacekeeper at its Range of 6 grid units (a gap of 384
 /// su as its Aiming starts, a few su more as the missile leaves: the Peacekeeper runs on). It keeps up, driving after

@@ -1,14 +1,14 @@
-//! `tests/landing`'s rules, for a Dragonfly: design change 0428 point 1
-//! (`systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`), "**Landed aircraft are ground
-//! targets**", and "**During landing and take-off** (16 frames each), the aircraft is an **air target**"; point 3
-//! (`systems/mechanics/aircraft_landing.md > Assigned base`), "**Aircraft landed on it are destroyed with it** [...] an
-//! aircraft still **landing** (not yet down) counts as landed and is destroyed; one already **taking off** escapes";
-//! point 4, "**An order during rearming**: the aircraft takes off at once **with the ammo rearmed so far**".
+//! `tests/landing`'s rules, for a Dragonfly (`systems/mechanics/aircraft_landing.md > Landed aircraft (every
+//! archetype)`): landed aircraft are ground targets, and during landing and take-off (16 frames each) the aircraft is
+//! an
+//! air target; (`systems/mechanics/aircraft_landing.md > Assigned base`) aircraft landed on a base are destroyed with
+//! it, an aircraft still landing (not yet down) counts as landed and is destroyed, and one already taking off escapes;
+//! an order during rearming makes the aircraft take off at once with the ammo rearmed so far.
 
 use super::*;
 
-/// Player 2's Twister (7), whose machine gun hits air units only (`factions/gdo/units/twister.md`: "TargetDomain:
-/// **Air** (anti-air only)"), and Peacekeeper (8), whose rifle hits ground units only ("TargetDomain: Ground"), both
+/// Player 2's Twister (7), whose machine gun hits air units only (`factions/gdo/units/twister.md`: TargetDomain Air,
+/// anti-air only), and Peacekeeper (8), whose rifle hits ground units only (TargetDomain Ground), both
 /// within their Range of [`A`]'s first slot.
 fn guarded() -> TestSim {
     field(|builder| {
@@ -98,9 +98,9 @@ fn a_dragonfly_is_an_air_target_landing_and_taking_off_and_a_ground_target_down(
     );
 }
 
-/// 0428's Verification, for Dragonflies: "Destroy an Airfield with two Hornets parked and one taking off: the two die,
-/// the third flies on, unassigned". The third's Move began in the tick before; it rises on, and flies to its point,
-/// where it circles.
+/// Destroy an Airfield with two Hornets parked and one taking off: the two die,
+/// the third flies on, unassigned, here for Dragonflies. The third's Move began in the tick before; it rises on, and
+/// flies to its point, where it circles.
 #[test]
 fn an_airfield_destroyed_takes_its_parked_dragonflies_along_and_one_taking_off_escapes() {
     let mut t = field(|builder| builder);
@@ -130,9 +130,9 @@ fn an_airfield_destroyed_takes_its_parked_dragonflies_along_and_one_taking_off_e
     });
 }
 
-/// The designer's reading: "an aircraft still **landing** (not yet down) counts as landed and is destroyed". A
+/// An aircraft still landing (not yet down) counts as landed and is destroyed. A
 /// Dragonfly a frame into its landing on [`A`] dies with it; another flying its approach to it flies on, unassigned,
-/// its flight home over (`orders::air_base`: with no base, "The order ends where the unit is, at once"), circling
+/// its flight home over (`orders::air_base`: with no base, the order ends where the unit is, at once), circling
 /// where it is, never stopping in the air.
 #[test]
 fn one_still_landing_counts_as_landed_and_one_on_its_approach_flies_on_unassigned() {
@@ -169,7 +169,7 @@ fn one_still_landing_counts_as_landed_and_one_on_its_approach_flies_on_unassigne
     assert!(t.pos(flying).distance(orbit) < 2.0 * 64.0, "where it was");
 }
 
-/// Design change 0428 point 4 for a Dragonfly: emptied on a Sparrow, home and down on its slot, it is given a Move 32
+/// An order during rearming, for a Dragonfly: emptied on a Sparrow, home and down on its slot, it is given a Move 32
 /// frames into its 64-frame rearm: it takes off at once with the ammo rearmed so far, none, the round under way lost.
 /// Sent home again (F), it lands and rearms its missile in 64 frames from the start.
 #[test]

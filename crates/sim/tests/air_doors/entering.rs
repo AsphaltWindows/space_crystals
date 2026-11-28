@@ -1,7 +1,6 @@
-//! Into the air entry door (plan decision T96: "An air unit's Enter flies it to the entry door, and it is taken in once
-//! it is over the door (D46's placeholder)"; design change 0431: "it **descends** into the entry door [...] over **16
-//! frames (1 s)** [...], and it can be hit during both **as an air unit**"; `factions/syndicate/tunnel_menus.md >
-//! EjectMenu`: "(the same rate for the air entry door)").
+//! Into the air entry door (`factions/syndicate/tunnel_menus.md > EjectMenu`): an air unit's Enter flies it to the
+//! entry door, and it is taken in once it is over the door; it descends into the entry door over 16 frames (1 s), and
+//! it can be hit during both as an air unit.
 
 use sc_sim::network::Place;
 
@@ -25,7 +24,7 @@ fn descending(t: &TestSim, unit: ObjectId) -> Option<u32> {
     }
 }
 
-/// The plan's acceptance, "A right-click on an own Tier 3 Tunnel takes a Phantom to the entry door, and it is held":
+/// A right-click on an own Tier 3 Tunnel takes a Phantom to the entry door, and it is held:
 /// player 1's Phantom, 6 grid units north-west of the Tunnel, right-clicks it (its default command there is Enter) and
 /// flies to the air entry door, never by Side A's paths. Once its centre is over the door its descent begins, and it
 /// stays on the map for the descent's 16 ticks, its lift going down a sixteenth a tick; player 2's Guard west of the
@@ -80,8 +79,9 @@ fn a_right_click_on_a_tier_3_tunnel_takes_a_phantom_down_the_air_entry_door_into
     assert_eq!(gate(&t, P1, eject(T1, PHANTOM)), Ok(()));
 }
 
-/// "(the same rate for the air entry door)": two Phantoms ordered in together. Each descends in its turn once over the
-/// door, the second's descent beginning 8 ticks after the first's at the soonest, and both go in, one after the other.
+/// The air entry door has the same rate as the exit: two Phantoms ordered in together. Each descends in its turn once
+/// over the door, the second's descent beginning 8 ticks after the first's at the soonest, and both go in, one after
+/// the other.
 /// The air units' soft separation keeps the second off the door while the first descends, so it waits, flying back
 /// to the door (Placeholder (not in the design: an aircraft waiting its turn at the entry door)).
 #[test]
@@ -126,8 +126,8 @@ fn an_order_during_the_descent_ends_it() {
     assert!(entries(&t, T1).is_empty() && inside(&t).is_empty());
 }
 
-/// `factions/syndicate/tunnels.md > Tunnel Network > Walking in > Target Tunnel gone or unsuitable` ("if the Tunnel a
-/// unit is heading for is destroyed [...] the Enter order ends and the unit idles"): a Phantom descending when its
+/// `factions/syndicate/tunnels.md > Tunnel Network > Walking in > Target Tunnel gone or unsuitable`: a Phantom
+/// descending when its
 /// Tunnel is destroyed (player 1 lives on by a second Tunnel, far east) stays on the map, idle, at the height of any
 /// air unit, and never goes in.
 #[test]

@@ -1,4 +1,4 @@
-//! The energy in the state (`Object::energy`; plan decision T75: "hashed only while set"): in the hash and the files
+//! The energy in the state (`Object::energy`): hashed only while set, in the hash and the files
 //! only for an object that has an energy pool, so that a game without one hashes as it did before the field existed
 //! (the goldens, `tests/golden/`, stand unchanged), and saved and loaded with the game, old saves included.
 
@@ -44,7 +44,7 @@ fn the_energy_is_saved_and_hashed_only_where_there_is_a_pool() {
     assert_ne!(more.state_hash(), t.sim().state_hash(), "the hash sees one unit");
 }
 
-/// The plan's acceptance, "saved and loaded": a save loads to the same game, which goes on alike, its energy too; and a
+/// Saved and loaded: a save loads to the same game, which goes on alike, its energy too; and a
 /// save from before the field existed, its Disciple without energy, loads with the Disciple at its start
 /// (`sim/load.rs`), the Recruit without.
 #[test]

@@ -1,6 +1,6 @@
-//! The reveal (`factions/cults/units/hand_of_heaven.md`: "Reveal: the shared rule applies (core/vision.md > Attacks
-//! from outside vision): it is revealed to those it damages when the missile lands"; `core/vision.md > Attacks from
-//! outside vision`: "For projectiles and area damage ... the reveal happens **when the damage lands**").
+//! The reveal (`factions/cults/units/hand_of_heaven.md`): the shared rule applies (`core/vision.md > Attacks from
+//! outside vision`): it is revealed to those it damages when the missile lands; for projectiles and area damage the
+//! reveal happens when the damage lands.
 
 use super::verification::shooting_range;
 use super::*;

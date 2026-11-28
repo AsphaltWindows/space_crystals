@@ -1,7 +1,7 @@
-//! Shroud's golden game (slice M5-N4b, `factions/cults/units/disciple.md > Spells > Shroud`): three Disciples shroud
+//! Shroud's golden game (`factions/cults/units/disciple.md > Spells > Shroud`): three Disciples shroud
 //! Militants under the fire of Guards and a Grenadier; the middle one's cloud joins the two others', its Stop splits
-//! them once its circle has lingered, it joins them again, and they run dry, their clouds lingering (slice M6-CM,
-//! design change 0448: "the cloud **stays for 1.5 s (24 frames, placeholder)** and keeps absorbing as usual").
+//! them once its circle has lingered, it joins them again, and they run dry, their clouds lingering (the cloud stays
+//! for 1.5 s (24 frames, a placeholder) and keeps absorbing as usual).
 
 use std::cell::RefCell;
 
@@ -77,18 +77,19 @@ fn phase(tick: Tick) -> (Vec<Vec<u32>>, Vec<u32>) {
 
 /// Player 1 (the Cults) has three Disciples in a row (ids 1–3) and six Militants on Hold (4–9); player 2 (the
 /// Syndicate) three Guards and a Grenadier (10–13), 7 grid units south, which AttackMove onto them at tick 1. Disciples
-/// 1 and 3 channel Shroud from tick 1 ("**Clouds connect**: overlapping or touching circles form one cloud"; 8 grid
+/// 1 and 3 channel Shroud from tick 1 (clouds connect: overlapping or touching circles form one cloud; 8 grid
 /// units apart, theirs don't): the fire at the Militants under them goes into their buffers and comes out 8 frames
-/// later over each cloud's area (`> Spells > Shroud`). At [`JOIN`] Disciple 2, between them, channels too: its circle
+/// later over each cloud's area (`factions/cults/units/disciple.md > Spells > Shroud`). At [`JOIN`] Disciple 2, between
+/// them, channels too: its circle
 /// overlaps both, which joins the three into one cloud, and each of the two releases its buffer at once over its own
-/// area; at [`SPLIT`] its Stop ends its channel, and its circle lingers (slice M6-CM,
-/// design change 0448), so that the cloud splits at [`SPLIT_GONE`], when it vanishes, which releases the joint buffer at
+/// area; at [`SPLIT`] its Stop ends its channel, and its circle lingers, so that the cloud splits at [`SPLIT_GONE`],
+/// when it vanishes, which releases the joint buffer at
 /// once over its three circles (empty by then); at [`REJOIN`] it joins them again. At [`DRY`] 1 and 3 run dry, and
 /// their circles vanish at [`DRY_GONE`], which leaves 2's cloud, over the Militants behind; at [`DRY_2`] 2 runs dry,
 /// and its circle vanishes at [`DRY_2_GONE`]. While a unit is under a cloud, every hit on it is a release; at each of
 /// the ticks a cloud changes every buffer goes at once, over its cloud as it was. Two of the Guards fall while the
 /// clouds are up, and no unit of player 1's; in the open, the third Guard and the Grenadier kill two of the three
-/// Militants in front, 5 and 4 (all three before the linger, which kept them under the clouds 24 ticks longer): the
+/// Militants in front, 5 and 4: the
 /// Guard walks to 4 at [`TURN`], and falls; the Grenadier, the last, has stood out of the holding Militants' range,
 /// shooting Disciple 2 from [`TURN`], and falls once 6, 7 and 9 AttackMove onto it at [`FINISH`].
 pub(crate) fn cults_shroud() -> Game {

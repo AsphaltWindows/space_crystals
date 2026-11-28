@@ -97,7 +97,7 @@ fn refused_construction_commands_change_nothing() {
     assert_eq!(bank(&t, P1), 1000 + 75);
 }
 
-/// A command goes to every constructor it names that can carry it out, in id order (design change 0071: no
+/// A command goes to every constructor it names that can carry it out, in id order (no
 /// smart-casting), each paying from what the ones before it left: with 150 crystals two idle Deployment Centers start
 /// one Generator, the lower id's.
 #[test]

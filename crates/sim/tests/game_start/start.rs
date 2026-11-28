@@ -1,6 +1,5 @@
 //! The start of a game: each player's objects exactly where their faction's layout at their slot puts them,
-//! and `dev_skirmish`'s GDO bases, which see and reach their fields (0095; plan risk
-//! R13).
+//! and `dev_skirmish`'s GDO bases, which see and reach their fields.
 
 use super::*;
 
@@ -9,7 +8,7 @@ fn banks(sim: &Sim) -> Vec<(u32, u32)> {
     sim.players().iter().map(|p| (p.crystals, p.supplies)).collect()
 }
 
-/// Design change 0008 and the plan's acceptance of the game start: each player's objects are exactly where their
+/// The game start: each player's objects are exactly where their
 /// faction's layout at their slot puts them, turned as it turns them, and none of another faction's layout comes; a
 /// GDO player has 100 Space Crystals, 1 Supply (`factions/gdo/economy.md > Starting Conditions`) and power +9, 21 used
 /// out of 30; the layout's plates mine their patches from the start, and pay at the end of the first cycle. A Cults
@@ -31,7 +30,7 @@ fn a_game_starts_with_each_players_starting_conditions() {
     ];
     // A Custom map's layouts may hold any objects (`core/map_editor.md > Map Types > Custom`), the Cults' here a
     // Recruit and its Hall, whose Recruitment Area, (6, 0) to (15, 9), lies on the map, so that none of it is lost
-    // (design change 0387: "The part of its 10x10 area beyond the map edge yields **no Recruitable tiles**"); nobody
+    // (the part of its 10x10 area beyond the map edge yields no Recruitable tiles); nobody
     // plays the Cults.
     *s.map.slots[0].layouts.get_mut(Faction::Cults) = vec![
         unit_at(RECRUIT, point(12.0, 8.0)),
@@ -73,7 +72,7 @@ fn a_game_starts_with_each_players_starting_conditions() {
 
     // Player 1 plays the Cults: their layout at slot 1, its Recruit of its Hall's lineage though listed before it
     // (`cults_start.rs`), and their Starting Conditions' banks, nothing (`factions/cults/economy.md > Starting
-    // Conditions`: "**0 Space Crystals**").
+    // Conditions`: 0 Space Crystals).
     s.setup.players[0].faction = Faction::Cults;
     let sim = Sim::try_new(&s).unwrap();
     let p1: Vec<_> = sim
@@ -91,10 +90,10 @@ fn a_game_starts_with_each_players_starting_conditions() {
     assert_eq!(banks(&sim), [(0, 0), (100, 1)]);
 }
 
-/// `dev_skirmish`'s GDO bases (design change 0095; plan risk R13): each Deployment Center sees every patch of its
+/// `dev_skirmish`'s GDO bases: each Deployment Center sees every patch of its
 /// field from the start, by its own sight alone (6 grid units; the base and the field lie at level 0, so no
 /// elevation modifier), and its build area holds all eight (`factions/gdo/economy.md > Opening Economy Baseline >
-/// Reference starting base`), so a plate can go onto each uncovered one at once (0095's verification 1). The layouts
+/// Reference starting base`), so a plate can go onto each uncovered one at once. The layouts
 /// are complete, the second one the image of the first, and not outdated.
 #[test]
 fn dev_skirmish_bases_see_and_reach_their_fields() {

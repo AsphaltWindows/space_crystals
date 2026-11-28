@@ -1,7 +1,7 @@
-//! The Career Campus and its Field Engineers (`core/tech_and_research.md > Tech Prerequisites`, slice M4-K's one rule):
-//! the Barracks' "Field Engineer [...] Requires: player owns at least one Career Campus"
-//! (`factions/gdo/structures/barracks.md > Produces`), and the Career Campus's own TechPrerequisite, "player owns at
-//! least one Barracks" (`factions/gdo/structures/career_campus.md`); and what it adds to its owner's build area.
+//! The Career Campus and its Field Engineers (`core/tech_and_research.md > Tech Prerequisites`): the Barracks' Field
+//! Engineer requires the player to own at least one Career Campus (`factions/gdo/structures/barracks.md > Produces`),
+//! and the Career Campus's own TechPrerequisite is that the player owns at least one Barracks
+//! (`factions/gdo/structures/career_campus.md`); and what it adds to its owner's build area.
 
 use sc_sim::{ConstructionCommand, Constructor};
 
@@ -23,7 +23,8 @@ fn construct_campus() -> Command {
     }
 }
 
-/// "Requires: player owns at least one Barracks" (`factions/gdo/structures/deployment_center.md > Constructs`): with
+/// The Career Campus requires the player to own at least one Barracks
+/// (`factions/gdo/structures/deployment_center.md > Constructs`): with
 /// its only Barracks gone, player 1's Deployment Center is refused the Career Campus (`Reject::Requires`, the client's
 /// "Requires a Barracks") and stays idle; with a Barracks it takes it, for 150 Space Crystals.
 #[test]
@@ -50,9 +51,9 @@ fn the_career_campus_requires_a_barracks() {
     assert_eq!(crystals(t.sim()), BANK - CAREER_CAMPUS_COST);
 }
 
-/// `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`, "Losing a Prerequisite": "units already
-/// queued or in production continue and complete normally; new ones cannot be queued until the player again owns a
-/// qualifying prerequisite structure". Two Field Engineers queued, the first in production, and then the only Career
+/// Losing a prerequisite (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): units already queued
+/// or in production continue and complete normally; new ones cannot be queued until the player again owns a qualifying
+/// prerequisite structure. Two Field Engineers queued, the first in production, and then the only Career
 /// Campus destroyed: the Barracks is refused a third (E greyed again, "Requires a Career Campus"), and both queued
 /// ones come out, for 75 Space Crystals each and 1 Supply (`factions/gdo/units/field_engineer.md > Placeholder stats`).
 #[test]
@@ -80,7 +81,7 @@ fn field_engineers_queued_before_the_campus_is_lost_come_out() {
     assert_eq!(production.map(|p| p.queue.len()), Some(0), "no third");
 }
 
-/// "BuildRadiusExtension 2 grid units" (`factions/gdo/structures/career_campus.md`;
+/// BuildRadiusExtension of 2 grid units (`factions/gdo/structures/career_campus.md`;
 /// `factions/gdo/structures/README.md > GDOBuildArea`): a Career Campus of player 1's on tiles (24, 10) to (25, 11),
 /// east of what their other buildings reach (tile 17), adds tiles (22, 8) to (27, 13) to their build area, its
 /// footprint grown by 2 on every side, and not a tile more.

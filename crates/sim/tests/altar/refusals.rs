@@ -1,13 +1,13 @@
-//! The gate's refusals of an augmentation order (plan decision T70; `factions/cults/augmentation.md > Altar >
-//! ObjectInterfaceState[Altar] > AugmentMenu[UnitType, State]`: "Available only if the group still has an unreserved
-//! unit, the AugmentationQueue is not full, and the player has sufficient Space Crystals"; `> Augmentation Orders`:
-//! "An order can only target a unit that is missing every Augmentation the order applies").
+//! The gate's refusals of an augmentation order (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]
+//! > AugmentMenu[UnitType, State]`, `factions/cults/augmentation.md > Augmentation Orders`): an order is available only
+//! if the group still has an unreserved unit, the AugmentationQueue is not full, and the player has sufficient Space
+//! Crystals; it can only target a unit that is missing every Augmentation the order applies.
 
 use super::*;
 
-/// "An order can only target a unit that is missing every Augmentation the order applies" (`> AugmentMenu[UnitType,
-/// State]`: "From Enhanced Constitution only: **W: Improved Metabolism**"; "From Improved Metabolism only: **Q:
-/// Enhanced Constitution**"; Fully augmented, "only Release is possible"): of a Militant of each augmented state, each
+/// An order can only target a unit that is missing every Augmentation the order applies
+/// (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType, State]`; a fully
+/// augmented unit has only Release): of a Militant of each augmented state, each
 /// order is taken or refused as it fits the state, whatever units are inside ([`Reject::AlreadyAugmented`]).
 #[test]
 fn an_order_for_a_unit_with_an_augmentation_it_applies_is_refused() {
@@ -43,8 +43,9 @@ fn an_order_for_a_unit_with_an_augmentation_it_applies_is_refused() {
     );
 }
 
-/// "Available only if the group still has an unreserved unit": an order for a type and a state of which no unit is
-/// free inside is refused ([`Reject::NoRecruit`], of the state): no Gunner at all, a Recruit of another state, a
+/// An order is available only if the group still has an unreserved unit: an order for a type and a state of which no
+/// unit is free inside is refused ([`Reject::NoRecruit`], of the state): no Gunner at all, a Recruit of another state,
+/// a
 /// Militant reserved by the order before. A Release of the reserved Militant alike.
 #[test]
 fn an_order_without_a_free_unit_of_the_type_and_state_is_refused() {
@@ -83,8 +84,8 @@ fn an_order_without_a_free_unit_of_the_type_and_state_is_refused() {
     assert_eq!(validate(&t, recruit), Ok(()), "the Constitution Recruit is free");
 }
 
-/// "AugmentationQueue: [...] (bounded by InternalUnitCapacity, reserved units included, Q0104; nominal max 20,
-/// placeholder)": ten Recruits fill the Altar, and ten orders take them all; an eleventh order is refused for the full
+/// The AugmentationQueue is bounded by InternalUnitCapacity, reserved units included (nominal max 20, a placeholder):
+/// ten Recruits fill the Altar, and ten orders take them all; an eleventh order is refused for the full
 /// queue ([`Reject::QueueFull`], which the gate gives before the want of a free unit: **Placeholder**, not in the
 /// design), and no more can go in. The nominal 20 is never reached.
 #[test]
@@ -106,7 +107,7 @@ fn the_queue_holds_as_many_orders_as_the_altar_holds_units() {
     assert_eq!(t.sim().room(A1), 0, "the reserved Recruits are inside");
 }
 
-/// "and the player has sufficient Space Crystals": with 49, Both (50) is refused ([`Reject::InsufficientCrystals`])
+/// The player needs sufficient Space Crystals: with 49, Both (50) is refused ([`Reject::InsufficientCrystals`])
 /// and Enhanced Constitution (25) taken; with the 24 left, Improved Metabolism (25) is refused too.
 #[test]
 fn an_order_the_player_cannot_pay_for_is_refused() {

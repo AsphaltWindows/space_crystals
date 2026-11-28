@@ -120,8 +120,7 @@ pub(crate) fn patrol() -> Game {
 }
 
 /// A Peacekeeper (player 1, id 1) attacks a Guard (player 2, id 2) that runs away east, faster than it: the
-/// Peacekeeper shoots while it can, chases, and stops where it stands once the Guard is lost in the fog (design
-/// change 0200, which replaced 0034's walk to where it last saw it).
+/// Peacekeeper shoots while it can, chases, and stops where it stands once the Guard is lost in the fog.
 pub(crate) fn fog_chase() -> Game {
     let builder = ScenarioBuilder::new(&open(48, 10))
         .spawn(PK, Some(P1), at(4, 5))

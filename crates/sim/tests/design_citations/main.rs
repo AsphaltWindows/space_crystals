@@ -1,7 +1,6 @@
-//! Design citations (`ARCHITECTURE.md > The design is the spec`; slice M4-R2, design change 0282, which split each
-//! faction's units and structures into a file per object): every design path the code and the docs cite exists, so a
-//! design file that is renamed, split or removed fails here, naming each file and line that still cite it; and every
-//! citation names its file, as the rule asks ([`rule`]: a relative ``> Section`` only in a module whose doc names
+//! Design citations (`ARCHITECTURE.md > The design is the spec`): every design path the code and the docs cite exists,
+//! so a design file that is renamed, split or removed fails here, naming each file and line that still cite it; and
+//! every citation names its file, as the rule asks ([`rule`]: a relative ``> Section`` only in a module whose doc names
 //! exactly one file, no bare file name).
 //!
 //! - **Scanned**: `crates/**/*.rs`, `docs/**/*.md` and `ARCHITECTURE.md`, from the repository's root.
@@ -13,10 +12,12 @@
 //! - **It must exist**: a design path in `artifacts/designer/design/`, the others from the repository's root (a
 //!   `docs/` path in the repository's `docs/`); a file for a path that ends in `.md`, a folder for one that ends in
 //!   `/`. Any other path (a module's `systems/panel.rs`) cites nothing.
-//! - **Architecture references are a gate**: an `ARCHITECTURE.md` with a section or `docs/architecture/<file>.md > Section`
+//! - **Architecture references are a gate**: an `ARCHITECTURE.md` with a section or `docs/architecture/<file>.md >
+//!   Section`
 //!   reference must name a heading of that file ([`architecture_references_name_headings`]; a heading may carry a
 //!   suffix after ` — `, as the title of a file that holds one part of a section does).
-//! - **The other sections** after a path (`core/map.md > Elevation > Map resources only on flat terrain`) are not checked:
+//! - **The other sections** after a path (`core/map.md > Elevation > Map resources only on flat terrain`) are not
+//!   checked:
 //!   the design names many of them by bold paragraphs, not headings. The ignored
 //!   `report_cited_sections_that_are_not_headings` lists the ones that aren't headings of the file they cite:
 //!   `cargo test -p sc_sim --test sim design_citations -- --ignored --nocapture`.

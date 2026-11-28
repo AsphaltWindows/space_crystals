@@ -1,7 +1,7 @@
-//! `factions/cults/augmentation.md > Increments`, "HP when MaxHP changes": "MaxHP goes
-//! up: HP goes up by the same amount, so the damage taken stays the same (a full unit stays full)"; "MaxHP goes down:
-//! HP is unchanged, unless it is now above the new MaxHP, in which case it becomes the new MaxHP"; "An augmentation
-//! therefore never kills"; "No floors on the results".
+//! `factions/cults/augmentation.md > Increments`, HP when MaxHP changes: when MaxHP goes up, HP goes up by the same
+//! amount, so the damage taken stays the same (a full unit stays full); when it goes down, HP is unchanged unless it is
+//! now above the new MaxHP, in which case it becomes the new MaxHP, so an augmentation never kills; there are no
+//! floors on the results.
 
 use super::*;
 

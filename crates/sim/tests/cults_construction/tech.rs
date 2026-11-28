@@ -1,9 +1,10 @@
-//! Slice M5-G2's three buildings that only unlock, the Gunworks (`factions/cults/structures/gunworks.md`), the Machine
-//! Shop (`factions/cults/structures/machine_shop.md`) and the Scrap Hangar (`factions/cults/structures/scrap_hangar.md`),
+//! The three buildings that only unlock, the Gunworks (`factions/cults/structures/gunworks.md`), the Machine
+//! Shop (`factions/cults/structures/machine_shop.md`) and the Scrap Hangar
+//! (`factions/cults/structures/scrap_hangar.md`),
 //! built by Recruits as every Cults building is (`factions/cults/units/recruit.md > Constructs`): each at its price and
 //! in its time, behind its TechPrerequisite (`Reject::Requires`), and a right-click on one with Recruits a Move
-//! (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState > Right-Click Resolution`: "Own Gunworks / Machine
-//! Shop → Move (not enterable until their research is designed, 0319)").
+//! (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState > Right-Click Resolution`: they are not enterable
+//! until their research is designed).
 
 use super::*;
 use sc_sim::{ProductionCommand, RecruitKind, Target};
@@ -16,10 +17,8 @@ const AIRSTRIP: ObjectKind = ObjectKind::Airstrip;
 const GUNNER: ObjectKind = ObjectKind::Gunner;
 
 /// Each building with the one its TechPrerequisite names, its price, its BaseConstructionTime, its MaxHP and its
-/// side, tiles (`factions/cults/units/recruit.md > Constructs`: "Gunworks: 150 Space Crystals, 480 frames (30 seconds)
-/// BaseConstructionTime (placeholder). Requires: Armory."; "Machine Shop: 150 Space Crystals, 480 frames [...]
-/// Requires: Chop Shop."; "Scrap Hangar: 200 Space Crystals, 640 frames [...] Requires: Airstrip."; and their design
-/// files' Placeholder stats: MaxHP 300, 300 and 450, Size 2x2, 2x2 and 3x3).
+/// side, tiles (`factions/cults/units/recruit.md > Constructs`, and the buildings' own design files' Placeholder
+/// stats: MaxHP 300, 300 and 450, Size 2x2, 2x2 and 3x3).
 const TECH: [(ObjectKind, ObjectKind, u32, u32, f32, i32); 3] = [
     (GUNWORKS, ARMORY, 150, 480, 300.0, 2),
     (MACHINE_SHOP, CHOP_SHOP, 150, 480, 300.0, 2),
@@ -42,7 +41,7 @@ fn four_round(prerequisite: ObjectKind, side: i32) -> TestSim {
 }
 
 /// A complete `kind` of `owner`'s, spawned at `origin` in `tick` (a debug spawn, quicker than a build: the Recruits
-/// build the Chop Shop and the Airstrip since slices M5-N6 and M5-N7, `tests/chop_shop/normal_game.rs`).
+/// build the Chop Shop and the Airstrip in `tests/chop_shop/normal_game.rs`).
 fn spawn(t: &mut TestSim, tick: Tick, kind: ObjectKind, owner: PlayerId, origin: TilePos) {
     let spawn = DebugCommand::Spawn {
         kind,
@@ -53,10 +52,10 @@ fn spawn(t: &mut TestSim, tick: Tick, kind: ObjectKind, owner: PlayerId, origin:
     t.debug_at(tick, spawn);
 }
 
-/// Plan addendum G2's acceptance: "Four Recruits build each simple building from the Construct menu, at 0319's cost
-/// and time, scaled by E's rule." Each, its prerequisite standing, is paid once as the order is given; its site starts
-/// at 10% of its MaxHP as the four get to it (`factions/cults/economy.md > Cults Building Mechanics`: sites "start at
-/// 10% of their maximum HP"), and it is complete a quarter of its BaseConstructionTime later
+/// Four Recruits build each simple building from the Construct menu, at its cost
+/// and time, scaled by the group rule. Each, its prerequisite standing, is paid once as the order is given; its site
+/// starts at 10% of its MaxHP as the four get to it (`factions/cults/economy.md > Cults Building Mechanics`), and it is
+/// complete a quarter of its BaseConstructionTime later
 /// (`factions/cults/economy.md > BaseConstructionTime Scaling`), at its MaxHP, holding no one and producing nothing.
 #[test]
 fn four_recruits_build_each_at_its_price_in_a_quarter_of_its_time() {
@@ -92,8 +91,8 @@ fn four_recruits_build_each_at_its_price_in_a_quarter_of_its_time() {
     }
 }
 
-/// Plan addendum G2's acceptance: "The Machine Shop is refused without a complete Chop Shop, and the Scrap Hangar
-/// without an Airstrip. The test spawns a complete Chop Shop and Airstrip: their kinds exist." The gate refuses each of
+/// The Machine Shop is refused without a complete Chop Shop, and the Scrap Hangar
+/// without an Airstrip. The test spawns a complete Chop Shop and Airstrip: their kinds exist. The gate refuses each of
 /// the three (`Reject::Requires`, `core/tech_and_research.md > Tech Prerequisites`) while player 1 owns none of the
 /// building it requires, another player's not counting, and takes it once theirs stands; the Recruits then build it.
 #[test]
@@ -135,10 +134,10 @@ fn each_is_refused_until_its_prerequisite_stands() {
     assert_eq!(crystals(&t), BANK - 150);
 }
 
-/// Plan addendum G2's acceptance: "W stays greyed, "Requires a Gunworks", until one is complete. Then a Gunner costs
-/// 40 SC and 32 frames." (`factions/cults/structures/armory.md > Training`: "TechPrerequisite: player owns at least one
-/// Gunworks"; `core/tech_and_research.md > Tech Prerequisites > Counting Rule`: a structure counts "once it is **fully
-/// constructed and present on the map**".) Four Recruits build a Gunworks while a fifth is in the Armory: the gate
+/// W stays greyed until a Gunworks is complete. Then a Gunner costs
+/// 40 SC and 32 frames (`factions/cults/structures/armory.md > Training`; `core/tech_and_research.md > Tech
+/// Prerequisites > Counting Rule`: a structure counts once it is fully constructed and present on the map). Four
+/// Recruits build a Gunworks while a fifth is in the Armory: the gate
 /// refuses its Gunner while the Gunworks is a site, and takes it once it is complete; the Recruit comes out a Gunner.
 #[test]
 fn a_gunworks_unlocks_the_gunner_once_it_is_complete() {
@@ -180,8 +179,8 @@ fn a_gunworks_unlocks_the_gunner_once_it_is_complete() {
     assert_eq!(object(&t, id(trainee)).kind, GUNNER);
 }
 
-/// `factions/cults/structures/gunworks.md`: "**Until its research is designed it has no panel commands and Recruits
-/// can't enter it** (a right-click on it with Recruits is a Move; Q0093)", and the Machine Shop alike; the Scrap Hangar
+/// `factions/cults/structures/gunworks.md`: until its research is designed it has no panel commands and Recruits can't
+/// enter it (a right-click on it with Recruits is a Move), and the Machine Shop alike; the Scrap Hangar
 /// holds no one either. A right-click on each, complete and their own, is a Move (`Sim::default_order`, the holders'
 /// rule: an own building that holds nothing); the Recruits walk to it and stay out, and the gate refuses an Enter of
 /// one, which holds no one (`Reject::NotATunnel`).

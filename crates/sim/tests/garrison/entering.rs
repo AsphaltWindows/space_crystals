@@ -1,8 +1,7 @@
-//! Going in (`factions/cults/structures/garrison.md > Garrisoning > Who can enter`: "Recruits, Militants, Gunners, and
-//! Disciples. Units enter with the Enter command (right-click own Garrison with eligible infantry selected), up to 4
-//! units total"), through its one door, on side B ("SymmetryType AAAB, **the door on side B** (one door, entrance and
-//! exit"), as at every entrance (`core/entities.md > Entrance and exit (production and research buildings)`: "units walk
-//! to it and go in there").
+//! Going in (`factions/cults/structures/garrison.md > Garrisoning > Who can enter`): Recruits, Militants, Gunners, and
+//! Disciples enter with the Enter command (right-click own Garrison with eligible infantry selected), up to 4 units
+//! total, through its one door, on side B (SymmetryType AAAB: one door, entrance and exit), as at every entrance
+//! (`core/entities.md > Entrance and exit (production and research buildings)`).
 
 use sc_sim::{BuildingOrientation, Target};
 
@@ -45,11 +44,11 @@ fn recruits_militants_gunners_and_disciples_go_in_through_the_door_on_side_b() {
     assert_eq!(failed(&t), []);
 }
 
-/// "up to 4 units total" (`factions/cults/structures/garrison.md > GarrisonCapacity - 4 units`): of five Militants
+/// Up to 4 units total (`factions/cults/structures/garrison.md > GarrisonCapacity - 4 units`): of five Militants
 /// ordered in, four go in; the fifth gets to the door with the Garrison full, and its Enter ends there, the unit idle
-/// beside the building (design change 0347 point 2, `factions/cults/structures/README.md > Entering pool buildings`: "a
-/// unit arriving when the building is full has its Enter **end** and idles beside the building (the normal Failure
-/// rule)", F3's rule for every building that holds units).
+/// beside the building (`factions/cults/structures/README.md > Entering pool buildings`: a unit arriving when the
+/// building is full has its Enter end and idles beside the building, the normal Failure rule, for every building that
+/// holds units).
 #[test]
 fn a_fifth_unit_finds_the_garrison_full_and_idles_beside_it() {
     let mut t = base().start();
@@ -80,8 +79,8 @@ fn a_fifth_unit_finds_the_garrison_full_and_idles_beside_it() {
     assert_eq!(t.sim().object(units[4]).unwrap().pos, at, "it stays idle");
 }
 
-/// `factions/cults/structures/garrison.md > Garrisoning`: "Units inside are not consumed and still count toward Unit
-/// Control": four Militants (orphans, no Hall made them: their whole cost each, design change 0344) count the same
+/// `factions/cults/structures/garrison.md > Garrisoning`: units inside are not consumed and still count toward Unit
+/// Control: four Militants (orphans, no Hall made them: their whole cost each) count the same
 /// inside as on the map.
 #[test]
 fn units_inside_still_count_toward_unit_control() {
@@ -101,9 +100,9 @@ fn units_inside_still_count_toward_unit_control() {
     assert_eq!(used(&t), 4);
 }
 
-/// `systems/controls/interface.md > RightClickResolution` (`factions/cults/units/recruit.md > Right-Click Resolution`:
-/// "Own Garrison → Enter Garrison"; `factions/cults/structures/garrison.md > Garrisoning`: "right-click own Garrison
-/// with eligible infantry selected"): the right-click of each of the four kinds on its own Garrison is an Enter, by the
+/// `systems/controls/interface.md > RightClickResolution` (`factions/cults/units/recruit.md > Right-Click Resolution`;
+/// `factions/cults/structures/garrison.md > Garrisoning`): the right-click of each of the four kinds on its own
+/// Garrison is an Enter, by the
 /// sim's one rule (`RULES`'s Enter: an own building in operation that takes the kind in). Another kind (a GDO
 /// Peacekeeper, in this debug game) moves to it. On an enemy's Garrison the Recruit, the Militant and the Gunner attack
 /// it, and the Disciple, which has no attack, moves to it.
@@ -130,10 +129,10 @@ fn a_right_click_on_an_own_garrison_enters_it() {
     assert_eq!(right_click(units[4], G1), Some(OrderKind::Move(Target::Object(G1))));
 }
 
-/// Design change 0347 point 4 (`factions/cults/structures/README.md > Entering pool buildings`: "a building under
-/// construction **can't be entered**; a right-click on it Assists"), F3's rule for every building that holds units:
+/// A building under construction can't be entered, and a right-click on it Assists
+/// (`factions/cults/structures/README.md > Entering pool buildings`, for every building that holds units):
 /// two Recruits build a Garrison (its TechPrerequisite, an Armory, is player 1's; `factions/cults/units/recruit.md >
-/// Constructs`: "Garrison: 150 Space Crystals, 400 frames"); while it is a site the gate refuses a Militant's Enter on
+/// Constructs`); while it is a site the gate refuses a Militant's Enter on
 /// it, and a third Recruit's right-click on it is an Assist. Once it is complete, the Militant's Enter is taken, and it
 /// goes in.
 #[test]
@@ -198,11 +197,10 @@ fn a_garrison_site_cant_be_entered_and_a_right_click_on_it_assists() {
     assert_eq!(inside(&t, site), [militant]);
 }
 
-/// Design change 0378, answering Q0140 (`factions/cults/units/recruit.md > Right-Click Resolution`: "Damaged own
-/// building or vehicle (completed) → Repair, **unless the building can be entered** by the selection: then **Enter**
-/// wins [...]. **Except when it is full** [...]: a damaged enterable building that is **full at the moment of the
-/// click** resolves to **Repair**"), its Verification: "Fill a Garrison (4 inside) and damage it. Right-click it with
-/// Recruits: [...] they repair it", and "With a free slot, the same right-click enters". Player 2's Militant damages
+/// A damaged enterable building that is full at the moment of the click resolves to Repair
+/// (`factions/cults/units/recruit.md > Right-Click Resolution`); otherwise Enter wins. Fill a Garrison (4 inside) and
+/// damage it; right-click it with Recruits and they repair it, and with a free slot the same right-click enters. Player
+/// 2's Militant damages
 /// player 1's Garrison, three Militants inside: with its free slot, the right-click of each kind it takes in is an
 /// Enter, the Recruits' too. A fourth Militant fills it: the Recruits' right-click is now a
 /// Repair, and they restore it to its MaxHP; the Gunner and the Disciple, whose types repair nothing, still get the

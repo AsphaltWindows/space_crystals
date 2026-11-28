@@ -1,14 +1,11 @@
-//! The jam at the hatch (found by slice M4-M's soak, `tests/syndicate_soak.rs`'s `TURRET_BUILDER`; diagnosed by slice
-//! M4-W, question Q0109): four or more Agents whose patch lies **to the side of the hatch**, so that they come to it
-//! along the Tunnel's wall, stop delivering, in many layouts for good.
+//! The jam at the hatch: four or more Agents whose patch lies **to the side of the hatch** come to it along the
+//! Tunnel's wall, and in many layouts could stop delivering for good.
 //!
-//! **Design change 0323's contact step ends it** (slice M4-W3; step 1 of design change 0324, "keep the 1-square hatch
-//! and 0315's rule. Implement 0323's sidestep (90°, one body width). Measure it"; `docs/movement.md > 6.3`): a
-//! blocked Agent leaves its lane by a whole width where it used to shuffle a step along the Agent in its way, and the
-//! pocket below opens. In none of the 30 layouts does the income stop any more
+//! **The contact step ends it** (`docs/movement.md > 6.3`): a blocked Agent leaves its lane by a whole width (90°, one
+//! body width) instead of shuffling a step along the Agent in its way, and the pocket below it opens. In none of the
+//! 30 layouts does the income stop any more
 //! ([`the_income_never_stops_and_no_agent_goes_a_minute_without_delivering`]). In six an Agent still goes a minute
-//! without a load ([`WAITS`]): none of those is a lock-up, and design change 0336 accepts them (an oversaturated
-//! hatch is the player's job; steps 2 and 3 of design change 0324 are dropped):
+//! without a load ([`WAITS`]): none of those is a lock-up. An oversaturated hatch is the player's job:
 //! - **facing the hatch at 1 grid unit** (4, 5 and 6 Agents): two Agents mine and unload from one place each,
 //!   between the patch and the hatch square, and keep the hatch at 10.7 to 12.5 Space Crystals per second; the others
 //!   stand loaded behind them, 40 to 70 su from the hatch and out of its reach, so they aren't in its line and
@@ -16,47 +13,37 @@
 //! - **six Agents** at 1 and 3 grid units to the side and at 4 facing it: they take turns at a saturated hatch (11.6
 //!   to 12.5 per second, 17 to 30 loads each), and the longest wait for a turn is 66 to 76 seconds.
 //!
-//! The rest of these notes is the jam as slices M4-W and M4-W2 found it, before 0323.
-//!
-//! **Design change 0315 was built first, and didn't end it** (slice M4-W2; `factions/syndicate/units/agent.md > Gathering >
-//! Gathering rules`, "Waiting at the hatch": "an Agent waits only once it is within reach of the hatch [...] Until it
-//! is within reach it is never 'arrived': it keeps actively moving toward the hatch"; built in
-//! `orders::gather::legs::return_leg`). The user chose to try it alone first; option (a) of Q0109, waiting Agents
-//! yielding like idle units, isn't adopted. Measured over ten minutes (the table is in `docs/playtest/m4.md > Known
-//! issues`): the layouts in which the income stopped for a minute or more were others than before, and no fewer
-//! (nine); and 0315's Verification, "no Agent should go 60 s without delivering", failed in 20 of the 30.
-//!
-//! **What happens under 0315** (traced in [`north_west`]'s layout at 3 grid units with five Agents, from tick 2500,
-//! and in the soak with six Agents on crystals, from tick 4788 to its end):
+//! An Agent waits at the hatch only once it is within reach of it (`factions/syndicate/units/agent.md > Gathering >
+//! Gathering rules`, built in `orders::gather::legs::return_leg`); until then it keeps actively moving toward it.
+//! That rule alone doesn't end the jam. What goes wrong without the contact step (traced in [`north_west`]'s layout
+//! at 3 grid units with five Agents, and in the soak with six Agents on crystals):
 //! 1. Every Agent's leg back heads for the point nearest to itself against the wall within DropOffReach of the hatch
 //!    square. Coming along the wall, that is the same point for all of them: the near end of the stretch within reach.
-//!    (Facing the hatch, as in design change 0259's reference layout and the economy oracle's, the points spread over
-//!    the square's front.)
+//!    (Facing the hatch, as in the economy oracle's layout, the points spread over the square's front.)
 //! 2. The Agent that has just unloaded stands at the wall, at that near end or in front of the square, and wants back
 //!    to the patch: through the loaded Agents coming for its place. One stops north of it against the wall, one or
-//!    two west of it. It is in a pocket. Its steering never steps back along a face (`docs/movement.md > 6.3`, rule
-//!    4), so it doesn't leave by the open south, and its attempts at another route bring back the path it has
-//!    (`docs/movement.md > 6.5`, rule 3: the Agents in its way stand in its own tile or the next). Its leg to the
-//!    patch ends as arrived or failed, it waits "at its patch" where it stands, and tries again every
+//!    two west of it. It is in a pocket. Its steering never steps back along a face (`docs/movement.md > 6.3`), so it
+//!    doesn't leave by the open south, and its attempts at another route bring back the path it has
+//!    (`docs/movement.md > 6.5`: the Agents in its way stand in its own tile or the next). Its leg to the patch ends
+//!    as arrived or failed, it waits "at its patch" where it stands, and tries again every
 //!    `tuning::gathering::Gathering::recheck_ticks`, for ever.
 //! 3. The loaded Agents are out of reach (in the soak the nearest one by 1 space unit, held by the corner of the
-//!    next), and under 0315 they **press on** where until then they stood and set off again every 32 ticks. Pressing
-//!    isn't making way: each heads for a point the pocketed Agent's Silhouette covers, or for a place beside it that
-//!    another loaded Agent is in the way of, and none of them heads away from it.
-//! 4. Nobody yields: all of them have an order (`systems/units.md > UnitCollision > Ground Collision > Who yields`:
-//!    "only units with no active command yield"). The hatch is free and nobody is within reach of it.
+//!    next), and they **press on** and set off again every 32 ticks. Pressing isn't making way: each heads for a
+//!    point the pocketed Agent's Silhouette covers, or for a place beside it that another loaded Agent is in the way
+//!    of, and none of them heads away from it.
+//! 4. Nobody yields: all of them have an order (`systems/units.md > UnitCollision > Ground Collision > Who yields`).
+//!    The hatch is free and nobody is within reach of it.
 //! 5. **In the worst cases the pressing Agents don't even look for another route.** The pocketed Agent's legs to the
 //!    patch begin again every second and shuffle a few space units each, which is progress, and those blocked by it
-//!    take over its progress clock (`docs/movement.md > 6.5`: waiting behind a unit that is getting on). In the
-//!    soak the five loaded Agents were each on one leg from about tick 4,800 to the end, without a step. Where the
-//!    clocks do stand still, a leg fails after 104 ticks and the next begins at once from where the Agent is by
-//!    then; those legs creep along the pocketed Agent's face, and that is what opens some jams after a while.
+//!    take over its progress clock (`docs/movement.md > 6.5`). In the soak the five loaded Agents were each on one
+//!    leg from about tick 4,800 to the end, without a step. Where the clocks do stand still, a leg fails after 104
+//!    ticks and the next begins at once from where the Agent is by then; those legs creep along the pocketed Agent's
+//!    face, and that is what opens some jams after a while.
 //!
 //! **At 1 grid unit** the patch's faces and the stretch within reach of the hatch are the same few places: the loaded
 //! Agents stand where they mined, each head-on with an unloaded one that wants that place, and no load is ever
 //! delivered. **Facing the hatch at 1 grid unit**, four and five Agents lock up the same way but for one, which mines
-//! and unloads from one place and keeps half the income going: the income never stops, and the others never deliver
-//! (five Agents brought the full income before 0315).
+//! and unloads from one place and keeps half the income going: the income never stops, and the others never deliver.
 //!
 //! **No existing rule resolves it**: the steering and the re-route are for a way that a step aside or the tiles
 //! show, and the yielding is for idle units. What would is a rule the design doesn't have (who makes way for whom).
@@ -64,19 +51,17 @@
 use super::*;
 
 const TEN_MINUTES: Tick = 10 * 60 * 16;
-/// Slice M4-W's acceptance: the income never stops for this long while crystals remain; and design change 0315's
-/// Verification: "no Agent should go 60 s without delivering". 60 seconds.
+/// The income never stops for this long while crystals remain, and no Agent goes this long without delivering. 60
+/// seconds.
 const LONGEST_GAP: Tick = 60 * 16;
 
 /// A layout of the measurements: whether the patch lies to the side of the hatch ([`north_west`]) or faces it
 /// ([`field`]), its distance from the hatch in grid units, and the Agents.
 type Layout = (bool, i32, u32);
 
-/// The layouts in which some Agent still goes a minute or more without a load **with design change 0323's contact
-/// step built** (module docs): an oversaturated hatch, where the Tunnel's income never stops and extra Agents wait
-/// without a turn. **Accepted** (design change 0336, answering question Q0127 with its option (a); `factions/syndicate/
-/// units/agent.md > Gathering`): sorting it out is the player's job, as with Recruits. Until 0323
-/// they were 20 of the 30, nine of them with the income stopped for a minute or more.
+/// The layouts in which some Agent still goes a minute or more without a load (module docs): an oversaturated hatch,
+/// where the Tunnel's income never stops and extra Agents wait without a turn. Sorting it out is the player's job
+/// (`factions/syndicate/units/agent.md > Gathering`), as with Recruits.
 /// The least an oversaturated hatch takes in, Space Crystals per second ([`WAITS`]): 85% of its full rate of 12.5.
 const OVERSATURATED: f32 = 10.6;
 
@@ -161,11 +146,9 @@ fn layouts() -> Vec<Layout> {
     layouts
 }
 
-/// Slice M4-W's focused repro: four Agents, the patch 2 grid units north-west of the hatch. Until design change 0315
-/// they delivered four loads, the last at tick 688, and then stood for the nine minutes left; with 0315 they locked
-/// up again and again (4.35 Space Crystals per second, one Agent 5,392 ticks without a load). With design change
-/// 0323's contact step they work: 11.85 per second, no stretch without a delivery beyond the walk to the first load,
-/// and no Agent more than 30 seconds without one.
+/// The focused repro: four Agents, the patch 2 grid units north-west of the hatch. They work: 11.85 Space Crystals
+/// per second, no stretch without a delivery beyond the walk to the first load, and no Agent more than 30 seconds
+/// without one.
 #[test]
 fn four_agents_coming_along_the_wall_keep_delivering() {
     let measured = measure((true, 2, 4));
@@ -178,14 +161,12 @@ fn four_agents_coming_along_the_wall_keep_delivering() {
     );
 }
 
-/// Design change 0324's Verification, step 1 ("The Q0111 grid: count the layouts where an Agent goes 60 s or more
-/// without delivering, against 20/30 now"), and slice M4-W's acceptance, in every layout of the measurements:
-/// - **the income never stops for 60 seconds**, in all 30 (the longest stretch is 19 seconds: at 5 grid units to the side, the walk to the first
-///   load at 5 grid units to the side; until 0323 it stopped in nine);
-/// - **no Agent goes 60 seconds without delivering** (0315's Verification), in every layout but [`WAITS`];
-/// - **in the layouts of [`WAITS`]** (design change 0336: accepted, the player's job): the income stays near the
-///   hatch's full rate of 12.5 Space Crystals per second, [`OVERSATURATED`] at least (10.7 to 12.5 measured), and no
-///   limit is set on an extra Agent's wait.
+/// Every layout of the measurements:
+/// - **the income never stops for 60 seconds**, in all 30 (the longest stretch is 19 seconds: at 5 grid units to the
+///   side, the walk to the first load);
+/// - **no Agent goes 60 seconds without delivering**, in every layout but [`WAITS`];
+/// - **in the layouts of [`WAITS`]**: the income stays near the hatch's full rate of 12.5 Space Crystals per second,
+///   [`OVERSATURATED`] at least (10.7 to 12.5 measured), and no limit is set on an extra Agent's wait.
 ///
 /// It prints the measurements of `docs/playtest/m4.md > Known issues`.
 #[test]

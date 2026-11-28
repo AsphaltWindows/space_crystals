@@ -1,6 +1,6 @@
-//! The Factory's way out (`factions/gdo/structures/factory.md`: "SymmetryType ABAC (exit side B, like the Barracks)";
-//! `core/entities.md > Entrance and exit > Exit Doorway`): a vehicle appears "half inside the building, at the middle
-//! of the exit side", facing out of it, its box turned with it (plan decision T100; the 64 × 48 Artillery Rig's box is
+//! The Factory's way out (`factions/gdo/structures/factory.md`: SymmetryType ABAC, exit side B, like the Barracks;
+//! `core/entities.md > Entrance and exit > Exit Doorway`): a vehicle appears half inside the building, at the middle
+//! of the exit side, facing out of it, its box turned with it (the 64 × 48 Artillery Rig's box is
 //! the sim's unit test, `sim/producers/tests.rs`), and drives to the rally point the Factory starts with, 3 grid units
 //! out.
 
@@ -23,8 +23,8 @@ fn orientations() -> Vec<BuildingOrientation> {
     all
 }
 
-/// Design change 0446's Verification, the sim's half (the client shows it, `crates/game/tests/commands/factory.rs`):
-/// "a new Factory shows its rally point 3 GU out of side B". In every orientation, turned or flipped, a Factory has it
+/// A new Factory shows its rally point 3 GU out of side B (the sim's half; the client shows it,
+/// `crates/game/tests/commands/factory.rs`). In every orientation, turned or flipped, a Factory has it
 /// on the outward normal of the middle of side B, wherever that side faces then: 3 grid units beyond its 3 × 3
 /// footprint's edge there. The gate would take it as a rally point set by hand.
 #[test]
@@ -47,13 +47,12 @@ fn a_factory_starts_with_its_rally_point_three_grid_units_out_of_side_b() {
     }
 }
 
-/// Design change 0446's Verification: "five Raptors queued with no orders leave without stalling the door"; and the
-/// plan's "Five Raptors queued leave by B, facing out, with no overlap". Queued at once in tick 2, they come out one
+/// Five Raptors queued with no orders leave without stalling the door, by B, facing out, with no overlap. Queued at
+/// once in tick 2, they come out one
 /// every 240 frames, never held back by the doorway (the Factory never waits, `ProductionStatus::waiting`), each half
 /// inside the middle of side B, facing out of it, its box turned with it (48 su out of the side, 32 su along it); no
 /// two Raptors' boxes ever overlap (checked every tick); and each drives off to the rally point, all five out of the
-/// doorway at the end, stopped, idle, round the point, the first on it (their parking, design change 0451, is
-/// `parking.rs`').
+/// doorway at the end, stopped, idle, round the point, the first on it (their parking is `parking.rs`').
 #[test]
 fn five_raptors_come_out_of_side_b_facing_out_and_never_stall_it() {
     let mut t = works(0);

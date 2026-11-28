@@ -1,18 +1,18 @@
 //! Propulsion Labs and the Dragonfly (`factions/gdo/structures/propulsion_labs.md`,
-//! `factions/gdo/units/dragonfly.md`; `systems/mechanics/aircraft_landing.md > Assigned base`; design changes
-//! 0366, 0428, 0435 and 0457; plan decision T88), through the gate. One test binary:
+//! `factions/gdo/units/dragonfly.md`; `systems/mechanics/aircraft_landing.md > Assigned base`), through the gate. One
+//! test binary:
 //! - `training`: the Deployment Center's Propulsion Labs behind an Airfield, and the Airfield's W, a Dragonfly behind
 //!   Propulsion Labs for 175 Space Crystals and 4 Supplies in 320 frames; a new one appears landed on a free slot,
 //!   doesn't move there, and takes off straight up for its rally point, leaving at IdleSpeed;
 //! - `missile`: its one homing missile, fired along its heading, shoots down a Sparrow; out of it, the Dragonfly flies
-//!   home by itself, slows to IdleSpeed over its slot, lands in 16 frames, rearms in 64 and lifts off straight up
-//!   (design change 0428's Verification); Hornets and Dragonflies fire nothing on a Move and engage on an Attack Move,
-//!   and a Dragonfly launches at a circling Sparrow within two passes (design change 0470's Verification);
-//! - `approach`: design change 0428 point 5, its vertical landing: it approaches its slot at IdleSpeed and stops over
+//!   home by itself, slows to IdleSpeed over its slot, lands in 16 frames, rearms in 64 and lifts off straight up;
+//!   Hornets and Dragonflies fire nothing on a Move and engage on an Attack Move, and a Dragonfly launches at a
+//!   circling Sparrow within two passes;
+//! - `approach`: its vertical landing: it approaches its slot at IdleSpeed and stops over
 //!   it while it lands, never stopping anywhere else in the air, from any heading, three at once among them;
-//! - `landing`: `tests/landing`'s rules for a Dragonfly: an air target landing and taking off, a ground target down
-//!   (design change 0428 point 1); landed or landing, it dies with its Airfield, and taking off it escapes (point 3);
-//!   an order during its rearm lifts it off with the rounds rearmed so far (point 4);
+//! - `landing`: `tests/landing`'s rules for a Dragonfly: an air target landing and taking off, a ground target down;
+//!   landed or landing, it dies with its Airfield, and taking off it escapes; an order during its rearm lifts it off
+//!   with the rounds rearmed so far;
 //! - `separation`: two Dragonflies end their SeparationRadius of 48 su apart, pushed at a Glider's third of the
 //!   HoverCraft strength.
 //!
@@ -35,15 +35,16 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const DRAGONFLY: ObjectKind = ObjectKind::Dragonfly;
 
-/// `factions/gdo/units/dragonfly.md > Placeholder stats`: "IdleSpeed 6, MaxSpeed **14 su/frame**, Acceleration 0.6";
-/// "Ammo: **1 missile**"; "**RearmTimePerAmmo 64 frames**".
+/// `factions/gdo/units/dragonfly.md > Placeholder stats`: IdleSpeed 6, MaxSpeed 14 su/frame, Acceleration 0.6; Ammo of
+/// 1
+/// missile; RearmTimePerAmmo 64 frames.
 const IDLE: f32 = 6.0;
 const MAX: f32 = 14.0;
 const ACCELERATION: f32 = 0.6;
 const AMMO: u32 = 1;
 const REARM: Tick = 64;
-/// `systems/mechanics/aircraft_landing.md > Assigned base`: "Landing and take-off: **16 frames (1 s)** each
-/// (placeholder)".
+/// `systems/mechanics/aircraft_landing.md > Assigned base`: landing and take-off take 16 frames (1 s) each
+/// (placeholder).
 const LANDING: Tick = 16;
 /// The rounding a speed may carry (a Glider's flight is its facing's unit vector times its speed).
 const SPEED_TOLERANCE: f32 = 1e-3;
@@ -337,7 +338,7 @@ fn frame(sim: &Sim, n: u32) -> Frame {
     }
 }
 
-/// "It never stops in the air" (`m6-plan.md > GL > Acceptance`): a Dragonfly flies at a speed between its IdleSpeed and
+/// It never stops in the air: a Dragonfly flies at a speed between its IdleSpeed and
 /// its MaxSpeed, unless its landing holds it still, with no speed: on a slot, rising off one, or over the point of its
 /// approach (`movement::approach`), the tick it stops there aside, which keeps the speed it came in at.
 fn flies_or_is_held(f: Frame) {
@@ -360,8 +361,8 @@ fn fly_down(t: &mut TestSim, n: u32, ticks: Tick) -> Vec<Frame> {
     frames
 }
 
-/// The landing that `frames` end with ([`fly_down`]'s), on `slot` (`systems/mechanics/aircraft_landing.md > Vertical`:
-/// "it approaches its slot at IdleSpeed, stops over it while it lands (16 frames)"): its approach's last `idle` ticks
+/// The landing that `frames` end with ([`fly_down`]'s), on `slot` (`systems/mechanics/aircraft_landing.md > Vertical`):
+/// it approaches its slot at IdleSpeed and stops over it while it lands (16 frames): its approach's last `idle` ticks
 /// at IdleSpeed, and its arrival right on the slot at IdleSpeed, where it stops in the air; its landing begins in the
 /// next tick, and it holds still there, with no speed, until it is down, 16 ticks on. Returns the arrival's frame.
 fn lands_on(frames: &[Frame], slot: Vec2, idle: usize) -> Frame {
@@ -399,9 +400,9 @@ fn lands_on(frames: &[Frame], slot: Vec2, idle: usize) -> Frame {
 }
 
 /// Dragonfly `n`'s take-off off `slot`, which began in this tick: it rises straight up, held still on the slot's spot
-/// with no speed for its rise's first 15 ticks, an air target, and flies in the rise's last, from IdleSpeed: "takes off
-/// straight up, leaving at IdleSpeed" (`systems/mechanics/aircraft_landing.md > Assigned base`; `Mover::rise`,
-/// As the Hornet's). Returns the game in the tick of its first flight.
+/// with no speed for its rise's first 15 ticks, an air target, and flies in the rise's last, from IdleSpeed
+/// (`systems/mechanics/aircraft_landing.md > Assigned base`; `Mover::rise`, as the Hornet's). Returns the game in the
+/// tick of its first flight.
 fn rises_off(t: &mut TestSim, n: u32, slot: Vec2) {
     assert_eq!(landing_of(t.sim(), n), None, "off its slot");
     for rise in 1..LANDING {

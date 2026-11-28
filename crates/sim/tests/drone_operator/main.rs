@@ -1,5 +1,4 @@
-//! The Drone Operator and its drone (slice M6-GD; `factions/gdo/units/drone_operator.md`, design changes 0366, 0421,
-//! 0435 and 0441; plan decisions T89 and T91), through the gate. One test binary:
+//! The Drone Operator and its drone (`factions/gdo/units/drone_operator.md`), through the gate. One test binary:
 //! - `training`: the Barracks' R, behind a Career Campus, for 100 Space Crystals and 1 Supply, both paid as it is
 //!   queued and refunded with a cancel and with the Barracks; refused without the Supply, a Peacekeeper still needing
 //!   none; the operator comes out with its one drone;
@@ -35,15 +34,15 @@ const OPERATOR: ObjectKind = ObjectKind::DroneOperator;
 const DRONE: ObjectKind = ObjectKind::OperatorDrone;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 
-/// `factions/gdo/units/drone_operator.md > Placeholder stats`: "**leash range 8 grid units**, measured **edge to
-/// edge** like ranges", space units.
+/// `factions/gdo/units/drone_operator.md > Placeholder stats`: leash range 8 grid units, measured edge to
+/// edge like ranges, in space units.
 const LEASH: f32 = 8.0 * SU_PER_GU;
-/// "**battery 20 s** (320 frames)".
+/// Battery 20 s (320 frames).
 const BATTERY: Tick = 320;
-/// "**Build Drone** (hotkey **F**): 50 Space Crystals, 160 frames (10 s)".
+/// Build Drone (hotkey F): 50 Space Crystals, 160 frames (10 s).
 const DRONE_PRICE: u32 = 50;
 const DRONE_FRAMES: Tick = 160;
-/// "Explosion: **AoE** (user, 2026-11-27), Damage **150** total, AoERadius **48 su**".
+/// Explosion: AoE, Damage 150 total, AoERadius 48 su.
 const EXPLOSION: f32 = 150.0;
 const RADIUS: f32 = 48.0;
 

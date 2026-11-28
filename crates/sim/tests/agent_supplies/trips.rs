@@ -1,15 +1,15 @@
-//! The trips at a station: the slice's acceptance ("One Agent at a station holding 4: four trips empty it, the 960-tick
-//! countdown runs, and 4 Supplies arrive again. The bank gains 4"), and two Agents at one station at once.
+//! The trips at a station: one Agent at a station holding 4 empties it in four trips, the 960-tick countdown runs, and
+//! 4 Supplies arrive again; and two Agents at one station at once.
 
 use super::*;
 
-/// The slice's acceptance, with the design's station (`core/map.md > SupplyDeliveryStation`: DeliverySize 4,
-/// DeliveryInterval 960, "The countdown begins only once the station is at 0"), 3 grid units from the Supplies hatch.
-/// Four trips of 1 Supply each (`factions/syndicate/units/agent.md > Gathering > Supplies`: "CarryCapacity: 1 Supply
-/// per trip") empty it: the bank's Supplies gain 4 and its Space Crystals nothing. The last pick-up notifies player 1
-/// (design change 0256 point 3), and the Agent comes back and waits beside the station, keeping its Gather. The
-/// countdown begins in the tick the station empties, its first frame (the recipes' convention, `docs/architecture/economy.md >
-/// Economy > Recipe timing`); 4 Supplies arrive 960 frames on, and the Agent picks up again in the next tick.
+/// One Agent, with the design's station (`core/map.md > SupplyDeliveryStation`: DeliverySize 4, DeliveryInterval 960,
+/// the countdown begins only once the station is at 0), 3 grid units from the Supplies hatch. Four trips of 1 Supply
+/// each (`factions/syndicate/units/agent.md > Gathering > Supplies`) empty it: the bank's Supplies gain 4 and its
+/// Space Crystals nothing. The last pick-up notifies player 1, and the Agent comes back and waits beside the station,
+/// keeping its Gather. The countdown begins in the tick the station empties, its first frame (the recipes' convention,
+/// `docs/architecture/economy.md > Economy > Recipe timing`); 4 Supplies arrive 960 frames on, and the Agent picks up
+/// again in the next tick.
 #[test]
 fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
     let mut t = field(1, 3, station_of(4)).start();
@@ -33,7 +33,7 @@ fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
         "{delivered:?}"
     );
     assert_eq!(banks(&t, P1), (before.0, before.1 + 4), "the bank gains 4 Supplies");
-    // 0256 point 3: "stands next to it indefinitely, keeping its job, waiting for the next supply delivery".
+    // It stands next to the station indefinitely, keeping its job, waiting for the next supply delivery.
     run_to(&mut t, &all, &[STATION], 300, "back at the station", |t| {
         is_waiting(t, 3)
     });
@@ -60,17 +60,16 @@ fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
     assert_eq!(picking_up_at(&t, &all, STATION), [3], "it resumes");
 }
 
-/// Design change 0256 point 1 ("any number pick up at once, as at patches"): two Agents at one station that holds
-/// plenty, 3 grid units from the hatch. They pick up at once, each delivers its Supplies at the Supplies hatch, one at
-/// a time there (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`: "Only one Agent may drop off resources
-/// at a side at a time"), and no Supply is lost or made: what the station gave is what the Agents carry and the bank
-/// holds.
+/// Any number pick up at once, as at patches: two Agents at one station that holds plenty, 3 grid units from the
+/// hatch. They pick up at once, each delivers its Supplies at the Supplies hatch, one at a time there
+/// (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`), and no Supply is lost or made: what the station
+/// gave is what the Agents carry and the bank holds.
 #[test]
 fn two_agents_pick_up_at_one_station_at_once() {
     let mut t = field(2, 3, station_of(100)).start();
     let all = agents(2);
     gather(&mut t, 1, &all, STATION);
-    // The Syndicate's starting Supplies (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`; slice M4-B).
+    // The Syndicate's starting Supplies (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`).
     let banked = banks(&t, P1).1;
     let mut together = false;
     for _ in 0..1200 {

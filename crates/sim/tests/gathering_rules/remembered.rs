@@ -1,5 +1,5 @@
-//! A Gather on a patch out of the player's sight, by what the player knows of it (design change 0139: remembered
-//! objects can be targeted, Gather among the orders; "nothing about the real state leaks"), and the map's patches,
+//! A Gather on a patch out of the player's sight, by what the player knows of it (remembered objects can be targeted,
+//! Gather among the orders; nothing about the real state leaks), and the map's patches,
 //! known from the start.
 
 use sc_sim::orders::state::Behaviour;
@@ -56,8 +56,8 @@ fn gather_state(t: &TestSim, n: u32) -> (Option<Vec2>, bool) {
     (spot, to_object)
 }
 
-/// The acceptance of slice M3-R for 0139 ("scout a field and leave, then right-click a greyed patch with Drones: they
-/// walk there and mine"), and for 0159 a patch of the map the player has never seen, far off: the gate takes the
+/// Scout a field and leave, then right-click a greyed patch with Drones: they walk there and mine; and a patch of the
+/// map the player has never seen, far off: the gate takes the
 /// Gather, the Drone walks to where its owner knows the patch, without ever being told more (its move heads for a
 /// point, never the patch itself, and the order notes the spot), and mines it once there. A scouted patch is greyed
 /// once the fog delay after its scout's removal is over: in sight through tick 9.
@@ -107,7 +107,7 @@ fn a_drone_walks_to_a_patch_out_of_sight_and_mines_it() {
     }
 }
 
-/// Design change 0139's Verification for a Gather ("Gather: the redirect rules"), and its rule that nothing about the
+/// A Gather follows the redirect rules and nothing about the
 /// real state leaks: patch A goes in tick 2 out of player 1's sight, in one of two games. Until the Drone sees its
 /// place, the Drone is the same in both games, tick by tick. Then, where A stands, it mines A; where it doesn't, it
 /// goes on to where A was and looks round there, as at a patch that ran out: on to B.
@@ -144,7 +144,7 @@ fn a_patch_gone_out_of_sight_changes_nothing_until_its_place_is_seen() {
     assert_eq!(dangling_references(gone.sim()), []);
 }
 
-/// Design change 0159 against 0131 ("A patch within 6 GU that the player has never seen is never chosen"): a patch
+/// A patch within 6 GU that the player has never seen is never chosen: a patch
 /// placed after the start out of the player's sight is unknown to it: the gate refuses a Gather on it as for any
 /// object the player doesn't know (`Reject::NotVisible`), and a Drone looking round never picks it
 /// (`knowledge::only_a_known_uncovered_patch_is_one_to_go_on_to`).

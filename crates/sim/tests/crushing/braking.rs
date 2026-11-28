@@ -1,8 +1,7 @@
-//! Design change 0453 (answering Q0178): "A crusher crushes while it has **any speed**: Moving, Reversing or
-//! **Stopping**. A tank braking for its goal, or coasting after Stop, rolls over enemy infantry in its path instead of
-//! halting against them. It becomes a hard obstacle only once it is Stationary and not turning"
-//! (`systems/units.md > UnitCollision > Crushing`: "**Trigger**: [...] while the crusher has any speed"). Its
-//! Verification: a Hand of Heaven sent onto a spot covered by enemy Peacekeepers crushes those it overlaps as it brakes
+//! Braking (`systems/units.md > UnitCollision > Crushing`): a crusher crushes while it has any speed (Moving, Reversing
+//! or Stopping). A tank braking for its goal, or coasting after Stop, rolls over enemy infantry in its path instead of
+//! halting against them. It becomes a hard obstacle only once it is Stationary and not turning. A Hand of Heaven sent
+//! onto a spot covered by enemy Peacekeepers crushes those it overlaps as it brakes
 //! onto it; one given Stop just before it reaches them coasts into them and crushes them; and once at rest it blocks
 //! them like any obstacle. A tank's braking to set off the other way is Stopping too.
 
@@ -35,10 +34,10 @@ fn until_at_rest(t: &mut TestSim, ticks: Tick) -> Vec<(Tick, ObjectId, Locomotio
     }
 }
 
-/// "Order a Hand of Heaven to stop on a spot covered by enemy Peacekeepers": player 2's nine Peacekeepers stand on a
+/// Order a Hand of Heaven to stop on a spot covered by enemy Peacekeepers: player 2's nine Peacekeepers stand on a
 /// square 24 su apart round (12, 4), and a tenth 56 su east of it, beyond the tank's front where it stops. Sent there
-/// from (2, 4), it brakes onto the spot along its leg (a Moving drive, slowing to its approach speed, which crushed
-/// before 0453 too), crushing the nine as it reaches each, and stands exactly on the spot: the tenth, which it never
+/// from (2, 4), it brakes onto the spot along its leg (a Moving drive, slowing to its approach speed), crushing the
+/// nine as it reaches each, and stands exactly on the spot: the tenth, which it never
 /// overlaps, stands. Once at rest the survivor, sent to (12, 2) right through it, goes round it: the tank blocks it,
 /// and crushes it never.
 #[test]
@@ -80,11 +79,10 @@ fn a_tank_sent_onto_a_spot_covered_by_enemy_infantry_crushes_those_it_overlaps_a
     assert!(!any_died(&t));
 }
 
-/// "Or press Stop just before it reaches them": player 2's Peacekeeper stands on (9, 4), on the way of a Hand of Heaven
+/// Press Stop just before it reaches them: player 2's Peacekeeper stands on (9, 4), on the way of a Hand of Heaven
 /// sent east from (2, 4) at full speed (5 su a tick), and a second on (12, 4), beyond. Stop comes as the tank's front
 /// is a tick's move from the first: it coasts to rest (Stopping, braking by its Deceleration, 1 su a tick, so some
-/// 10 su), its front into the Peacekeeper, which it crushes as it brakes: before 0453 the Peacekeeper stopped it at
-/// contact. It stops short of the second, which stands.
+/// 10 su), its front into the Peacekeeper, which it crushes as it brakes. It stops short of the second, which stands.
 #[test]
 fn a_tank_given_stop_just_before_enemy_infantry_coasts_into_it_and_crushes_it() {
     let mut t = (flat(16, 9))
@@ -119,10 +117,11 @@ fn a_tank_given_stop_just_before_enemy_infantry_coasts_into_it_and_crushes_it() 
     assert!(!any_died(&t));
 }
 
-/// Braking against its leg is Stopping too (`movement::tracked`: "Moving the other way from its leg, it brakes to rest
-/// first"): a Hand of Heaven driving east at full speed, ordered to back up to (2, 4) as its front is a tick's move
+/// Braking against its leg is Stopping too (`movement::tracked`: moving the other way from its leg, it brakes to rest
+/// first): a Hand of Heaven driving east at full speed, ordered to back up to (2, 4) as its front is a tick's move
 /// from player 2's Peacekeeper on (9, 4), brakes on east into it before it sets off backwards, and crushes it as it
-/// brakes. It then backs up where it was sent. (Sent forward the other way, it would slow for its turn, a Moving drive.)
+/// brakes. It then backs up where it was sent. (Sent forward the other way, it would slow for its turn, a Moving
+/// drive.)
 #[test]
 fn a_tank_braking_to_set_off_the_other_way_crushes_what_it_brakes_into() {
     let mut t = (flat(16, 9))

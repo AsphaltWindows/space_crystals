@@ -6,8 +6,8 @@ use sc_sim::deploy;
 
 use super::*;
 
-/// Design change 0123 (its Verification: "Shift-queue a Move behind a Gather: the Drone keeps mining until its
-/// field is exhausted, delivers its last load, then moves"): the queued order waits for the Gather to end on its
+/// Shift-queue a Move behind a Gather: the Drone keeps mining until its
+/// field is exhausted, delivers its last load, then moves: the queued order waits for the Gather to end on its
 /// own, which it does once no patch is left within the Drone's search radius.
 #[test]
 fn an_order_queued_behind_a_gather_waits_until_the_field_is_mined_out() {
@@ -39,7 +39,7 @@ fn an_order_queued_behind_a_gather_waits_until_the_field_is_mined_out() {
     assert_eq!(bank(&t, P1), BANK + 24);
 }
 
-/// Design change 0123 (its Verification: "A Drone waiting at an occupied patch with a queued order keeps waiting"):
+/// A Drone waiting at an occupied patch with a queued order keeps waiting:
 /// a Drone waiting is still gathering, so the order queued behind its Gather waits, trip after trip.
 #[test]
 fn a_drone_waiting_at_an_occupied_patch_keeps_its_gather_and_its_queue() {
@@ -70,8 +70,8 @@ fn a_drone_waiting_at_an_occupied_patch_keeps_its_gather_and_its_queue() {
     );
 }
 
-/// Design change 0123 (its Verification: "Deplete a field with a patch 8 GU away: Drones within 6 GU of no patch
-/// deliver and go idle"): the search radius is 6 grid units around the Drone (`WorkerDef::search_radius`), and a
+/// Deplete a field with a patch 8 GU away: Drones within 6 GU of no patch
+/// deliver and go idle: the search radius is 6 grid units around the Drone (`WorkerDef::search_radius`), and a
 /// patch farther away, known as it is, is no patch to go on to.
 #[test]
 fn with_the_next_patch_8_grid_units_away_the_drones_deliver_and_idle() {
@@ -100,8 +100,8 @@ fn with_the_next_patch_8_grid_units_away_the_drones_deliver_and_idle() {
     assert_eq!(remaining(&t, 5), 1500, "nobody went to the far patch");
 }
 
-/// Design change 0127 (its Verification: "Right-click the node, then Shift-place a Beacon: after delivering it goes
-/// to deploy"): a Drop Off is only a delivery, and the Deploy queued behind it starts once the load is
+/// Right-click the node, then Shift-place a Beacon: after delivering it goes
+/// to deploy: a Drop Off is only a delivery, and the Deploy queued behind it starts once the load is
 /// in.
 #[test]
 fn a_deploy_queued_behind_a_drop_off_starts_once_the_load_is_delivered() {
@@ -134,9 +134,9 @@ fn a_deploy_queued_behind_a_drop_off_starts_once_the_load_is_delivered() {
     );
 }
 
-/// Design change 0134 (its Verification: "Deplete a patch while a Drone is leaving the node toward it: it walks
-/// all the way to the empty spot, then moves to a neighbouring patch"): its Gather goes on to where the patch was,
-/// and the Drone looks round only there, "so the search radius is centred on the field".
+/// Deplete a patch while a Drone is leaving the node toward it: it walks
+/// all the way to the empty spot, then moves to a neighbouring patch: its Gather goes on to where the patch was,
+/// and the Drone looks round only there, so the search radius is centred on the field.
 #[test]
 fn a_drone_heading_for_a_patch_that_runs_out_walks_to_its_spot_then_on_to_a_neighbour() {
     // Patch 1 holds 8 and patch 2 is two tiles east of it; node 3 far to the south; Drone 4 mines patch 1 from the

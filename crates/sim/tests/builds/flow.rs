@@ -1,5 +1,5 @@
-//! The order, the walk and the site (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`, design
-//! change 0234): the price paid at once, the site's HP, its completion with the Agent in the network, what the site
+//! The order, the walk and the site (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`): the
+//! price paid at once, the site's HP, its completion with the Agent in the network, what the site
 //! does and what is seen of it, and how it goes.
 
 use super::*;
@@ -36,15 +36,15 @@ fn load(t: &TestSim, n: u32) -> u32 {
     o.worker.expect("a worker").load
 }
 
-/// `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow` and design changes 0233 and 0234: the
+/// `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: the
 /// order pays the price at once (1 Supply, for Tunnel 1) and leaves a ghost, its owner's only, which counts for the
 /// price. On arrival the site appears with the Agent inside, at 60 HP, 10% of the Tunnel's 600 (`core/entities.md >
 /// ConstructionHP Rule`), the ghost gone and nothing refunded. Its maximum grows a frame a tick while the damage it
 /// took stays taken, and 480 ticks later (`factions/syndicate/tunnels.md > Cost Scaling > Construction Time`) it is a
 /// Tunnel in operation at 600 less that damage: it gives Tunnel Space, and the Agent is in the network, free to leave
-/// at once: design change 0301's Verification (answering Q0087), "Finish a Tunnel and eject its builder immediately:
-/// it walks out with no delay", ejected in the tick after the Tunnel's completion and out in that tick, where a unit
-/// that walked in would wait out its 2 s transit delay (`factions/syndicate/tunnels.md > Tunnel Network`).
+/// at once: a finished Tunnel's builder is ejected with no delay, in the tick after the Tunnel's completion and out in
+/// that tick, where a unit that walked in would wait out its 2 s transit delay (`factions/syndicate/tunnels.md >
+/// Tunnel Network`).
 #[test]
 fn the_order_pays_at_once_and_the_site_grows_into_a_tunnel() {
     let mut t = field();
@@ -124,10 +124,9 @@ fn the_order_pays_at_once_and_the_site_grows_into_a_tunnel() {
     assert!(t.sim().object(id(2)).is_some(), "on the map");
 }
 
-/// Design change 0234: a Tunnel under construction "does nothing but Cancel: no Tunnel Space, no drop-offs, no Enter,
-/// no Expand, no Eject; the only command is X Cancel Construction" (`Object::is_operational`; Expand comes with slice
-/// M4-F). The Agent inside isn't in the network, so no Eject brings it out of another Tunnel. Only its owner cancels
-/// it. Once complete, the Tunnel takes the commands.
+/// A Tunnel under construction does nothing but Cancel: no Tunnel Space, no drop-offs, no Enter, no Expand, no Eject;
+/// the only command is X Cancel Construction (`Object::is_operational`). The Agent inside isn't in the network, so no
+/// Eject brings it out of another Tunnel. Only its owner cancels it. Once complete, the Tunnel takes the commands.
 #[test]
 fn the_site_does_nothing_but_cancel() {
     let mut t = field();
@@ -163,10 +162,10 @@ fn the_site_does_nothing_but_cancel() {
     assert!(gate(&t, P1, cancel(&[site])).is_err(), "nothing to cancel any more");
 }
 
-/// Design change 0234: "an Agent ordered to build while carrying crystals or Supplies keeps its load, in the site and in
-/// the network"; "The Agent is untargetable for the duration of construction" (`factions/syndicate/units/agent.md >
-/// Building > Tunnel Construction Flow`): it is off the map, and player 2's Guard can't be ordered to attack it, only
-/// the site; and "What enemies see: the site, like any surface structure, but not the Agent inside it". Agent 2
+/// An Agent ordered to build while carrying crystals or Supplies keeps its load, in the site and in the network, and
+/// is untargetable for the duration of construction (`factions/syndicate/units/agent.md > Building > Tunnel
+/// Construction Flow`): it is off the map, and player 2's Guard can't be ordered to attack it, only the site; enemies
+/// see the site, like any surface structure, but not the Agent inside it. Agent 2
 /// mines a load at patch 5 and is ordered to build before it delivers.
 #[test]
 fn the_agent_inside_keeps_its_load_and_is_out_of_reach() {
@@ -199,8 +198,8 @@ fn the_agent_inside_keeps_its_load_and_is_out_of_reach() {
     assert_eq!(load(&t, 2), carried);
 }
 
-/// What player 2 remembers of a site it saw (`core/vision.md > Explored`: "Structures and resources are shown in their
-/// last-known state (may have been destroyed or changed since)"; slice M4-I2): its Guard watches the site for 100
+/// What player 2 remembers of a site it saw (`core/vision.md > Explored`: structures and resources are shown in their
+/// last-known state): its Guard watches the site for 100
 /// ticks and is taken away. Once its sight has left the site's tiles, player 2 remembers a site at the progress it
 /// last saw, with that tick's HP and the ConstructionHP Rule's MaxHP for that progress, while the site grows on out of
 /// its sight and is finished. Back, the Guard sees a Tunnel, and the record is a finished Tunnel's.
@@ -246,9 +245,8 @@ fn a_site_in_the_fog_is_remembered_at_the_progress_last_seen() {
     assert_eq!(finished.max_hp(), Some(600.0));
 }
 
-/// Design changes 0233, 0234 and 0284: Cancel Construction refunds "the current construction price, not counting
-/// itself" ("the current top price"), 1 Supply for Tunnel 1, and the Agent "comes out at the centre of the
-/// footprint, which is now free; it then idles".
+/// Cancel Construction refunds the current construction price, not counting itself (the current top price), 1 Supply
+/// for Tunnel 1, and the Agent comes out at the centre of the footprint, which is now free; it then idles.
 #[test]
 fn a_cancelled_site_refunds_the_top_price_and_lets_the_agent_out() {
     let mut t = field();
@@ -270,8 +268,8 @@ fn a_cancelled_site_refunds_the_top_price_and_lets_the_agent_out() {
     assert!(t.sim().held_unit(id(2)).is_none());
 }
 
-/// `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: "If the partially-built Tunnel is
-/// destroyed: The Agent survives and emerges at the location. The Tunnel is lost and any Supplies spent are lost."
+/// `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: if the partially-built Tunnel is
+/// destroyed, the Agent survives and emerges at the location; the Tunnel is lost and any Supplies spent are lost.
 /// Six Guards of player 2's, spawned around the site once it stands, outdo its growing maximum.
 #[test]
 fn a_destroyed_site_loses_its_supplies_and_lets_the_agent_out() {
@@ -313,9 +311,9 @@ fn a_destroyed_site_loses_its_supplies_and_lets_the_agent_out() {
     assert!(!cancelled);
 }
 
-/// Design change 0234: "Defeat: the site counts as a structure ... Cancelling it when it is the player's only structure
-/// defeats them in that tick". Player 1 starts with no structure, only Agent 1, whose Tunnel costs nothing
-/// (`factions/syndicate/tunnels.md > Losing Tunnels`: "with no Tunnels owned, a new Tunnel costs 0 Supplies"), and
+/// Defeat: the site counts as a structure, so cancelling it when it is the player's only structure
+/// defeats them in that tick. Player 1 starts with no structure, only Agent 1, whose Tunnel costs nothing
+/// (`factions/syndicate/tunnels.md > Losing Tunnels`: with no Tunnels owned, a new Tunnel costs 0 Supplies), and
 /// gets nothing back for it; player 2, who never owned a structure, stands.
 #[test]
 fn cancelling_the_only_structure_defeats_its_player_in_that_tick() {

@@ -1,6 +1,7 @@
-//! Energy (plan decision T75, slice M5-N4a; `factions/cults/units/disciple.md > Energy`: "The Disciple has its own
-//! energy pool, which it spends on its spells. It regenerates naturally over time"; `> Placeholder stats`: "Energy -
-//! MaxEnergy 200; starts at 50; regenerates 0.5 per second"), one test binary:
+//! Energy (`factions/cults/units/disciple.md > Energy`: the Disciple has its own energy pool, which it spends on its
+//! spells and which regenerates naturally over time; `> Placeholder stats`: MaxEnergy 200, starts at 50, regenerates
+//! 0.5
+//! per second), one test binary:
 //! - `regeneration`: a Disciple's energy from its start to its maximum, exactly, in integers, on the map and inside a
 //!   building alike;
 //! - `state`: the energy in the state hash only while set, and in saves, old ones included.

@@ -1,8 +1,9 @@
-//! The Cathedral's training (slice M5-N4a; `factions/cults/structures/cathedral.md > Training`: "Works like the
-//! Armory's Training"), the Armory's pool path as data (plan decision T71), re-run on the Cathedral through the gate,
+//! The Cathedral's training (`factions/cults/structures/cathedral.md > Training`: it works like the Armory's
+//! Training), the Armory's pool path as data, re-run on the Cathedral through the gate,
 //! one test binary:
 //! - `training`: Q pays 75 Space Crystals and reserves the Recruit that entered first, a Disciple comes out of side C
-//!   320 ticks later with 50 energy, toward the rally point, and reaches 200 energy 300 s after; X gives the Recruit and
+//!   320 ticks later with 50 energy, toward the rally point, and reaches 200 energy 300 s after; X gives the Recruit
+//!   and
 //!   the Space Crystals back; group Q; the refusals;
 //! - `pool`: a Release lets a Recruit out unchanged after 4 ticks, Eject All leaves the reserved Recruits inside, the
 //!   capacity counts the reserved ones, and a Cathedral destroyed lets everyone out, refunded, a Disciple trained and
@@ -36,8 +37,9 @@ const DISCIPLE: ObjectKind = ObjectKind::Disciple;
 const CATHEDRAL: ObjectKind = ObjectKind::Cathedral;
 const TEMPLE: ObjectKind = ObjectKind::Temple;
 
-/// `factions/cults/structures/cathedral.md > Placeholder stats`: "**Disciple**: 1 Recruit, 75 Space Crystals, 320
-/// frames (20 seconds)".
+/// `factions/cults/structures/cathedral.md > Placeholder stats`: the Disciple's price: 1 Recruit, 75 Space Crystals,
+/// 320
+/// frames (20 seconds).
 const PRICE: u32 = 75;
 const FRAMES: Tick = 320;
 
@@ -156,7 +158,7 @@ fn production(objects: &[ObjectId], command: ProductionCommand) -> Command {
     }
 }
 
-/// KindMenu\[`from`\]'s "Q: Train Disciple".
+/// KindMenu\[`from`\]'s Q: Train Disciple.
 fn train(objects: &[ObjectId], from: RecruitKind) -> Command {
     production(objects, ProductionCommand::TrainFrom { kind: DISCIPLE, from })
 }
@@ -166,7 +168,7 @@ fn release(objects: &[ObjectId], from: RecruitKind) -> Command {
     production(objects, ProductionCommand::Release(from))
 }
 
-/// "X: Cancel Production".
+/// X: Cancel Production.
 fn cancel(objects: &[ObjectId]) -> Command {
     production(objects, ProductionCommand::CancelProduction)
 }
@@ -196,8 +198,7 @@ fn build(units: &[ObjectId], kind: ObjectKind, origin: TilePos) -> Command {
     }
 }
 
-/// Gives unit `unit` the augmentations of a Recruit of kind `kind`, at `tick` (a debug command stands for the Altar,
-/// slice M5-N1b's).
+/// Gives unit `unit` the augmentations of a Recruit of kind `kind`, at `tick` (a debug command stands for the Altar).
 fn augment(t: &mut TestSim, tick: Tick, unit: ObjectId, kind: RecruitKind) {
     let augmentation = Augmentation::of(kind);
     t.debug_at(tick, DebugCommand::SetAugmentation { id: unit, augmentation });

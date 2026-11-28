@@ -1,12 +1,12 @@
-//! The Armory's training (slice M5-F2, plan decision T61; `factions/cults/structures/armory.md > Training`,
+//! The Armory's training (`factions/cults/structures/armory.md > Training`,
 //! `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`, `factions/cults/structures/README.md >
-//! Choosing Recruits, Release and Eject All`; design changes 0332, 0337, 0347 and 0348), through the gate, one test
+//! Choosing Recruits, Release and Eject All`), through the gate, one test
 //! binary:
 //! - `training`: Q pays 20 Space Crystals and reserves the Recruit that entered first, a Militant comes out of side C
 //!   32 ticks later toward the rally point, X gives the Recruit and the Space Crystals back, and the refusals;
 //! - `gunner`: W, refused while its player owns no Gunworks, trains a Gunner for 40 Space Crystals in 32 ticks once one
 //!   stands, and the Gunners queued as the last Gunworks is lost complete;
-//! - `release`: a Release lets a Recruit of a kind out unchanged, 4 ticks after it is queued (0337's Verification);
+//! - `release`: a Release lets a Recruit of a kind out unchanged, 4 ticks after it is queued;
 //! - `eject`: Eject All leaves the reserved Recruits inside;
 //! - `capacity`: the capacity counts the reserved Recruits too, and a trained unit drops its load; a right-click
 //!   on a full damaged Armory is a Repair;
@@ -149,7 +149,7 @@ fn production(objects: &[ObjectId], command: ProductionCommand) -> Command {
     }
 }
 
-/// KindMenu\[`from`\]'s "Q: Train Militant".
+/// KindMenu\[`from`\]'s Q: Train Militant.
 fn train(objects: &[ObjectId], from: RecruitKind) -> Command {
     production(objects, ProductionCommand::TrainFrom { kind: MILITANT, from })
 }
@@ -176,7 +176,7 @@ fn eject_all(buildings: &[ObjectId]) -> Command {
 }
 
 /// Gives unit `unit` the augmentations of a Recruit of kind `kind`, at `tick` (a debug command stands for the
-/// Augmentation Center, slice M5-G's).
+/// Augmentation Center).
 fn augment(t: &mut TestSim, tick: Tick, unit: ObjectId, kind: RecruitKind) {
     let augmentation = Augmentation::of(kind);
     t.debug_at(tick, DebugCommand::SetAugmentation { id: unit, augmentation });

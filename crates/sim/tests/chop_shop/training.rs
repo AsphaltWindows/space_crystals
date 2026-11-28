@@ -1,7 +1,7 @@
-//! Training a Seeker (`factions/cults/structures/chop_shop.md > Production`: "queuing an order deducts its Space
-//! Crystals cost and **reserves the vehicle's number of Recruits** from the pool (an order can only be queued if enough
-//! unreserved Recruits are inside); when it finishes, they are consumed and the vehicle exits to the RallyPoint";
-//! "**Seeker**: 2 Recruits, 75 Space Crystals, 320 frames"): paid and reserved when queued, the two Recruits that
+//! Training a Seeker (`factions/cults/structures/chop_shop.md > Production`): queuing an order deducts its Space
+//! Crystals cost and reserves the vehicle's number of Recruits from the pool (an order can only be queued if enough
+//! unreserved Recruits are inside); when it finishes, they are consumed and the vehicle exits to the RallyPoint; a
+//! Seeker is 2 Recruits, 75 Space Crystals, 320 frames. Paid and reserved when queued, the two Recruits that
 //! entered first first, out of side C as a Seeker once trained, toward the rally point; the queue
 //! its capacity bounds; X; a Release; and the right-click that sends Recruits in.
 
@@ -9,9 +9,9 @@ use sc_sim::mover::MoveStatus;
 
 use super::*;
 
-/// Design change 0319's Verification ("The Chop Shop needs 2 free Recruits inside to queue a Jackal", the Seeker since
-/// 0364), with the kind picked (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: "a
-/// Seeker reserves 2 Recruits of the kind"). One Plain Recruit inside: Q in KindMenu\[Plain\] is refused for want of a
+/// The Chop Shop needs 2 free Recruits inside to queue a Seeker, with the kind picked
+/// (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a Seeker reserves 2 Recruits of
+/// the kind). One Plain Recruit inside: Q in KindMenu\[Plain\] is refused for want of a
 /// free Recruit (`Reject::NoRecruit`). A second of another kind, Constitution, doesn't make two of the kind: both
 /// KindMenus refuse it. A second Plain does: Q is taken, and reserves the two Plain ones.
 #[test]
@@ -52,11 +52,11 @@ fn q_needs_two_free_recruits_of_its_kind_inside() {
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// The plan's acceptance: "75 SC and two Recruits make a Seeker, which leaves through C after 320 frames
-/// and drives to its rally point". Of three Recruits, Q reserves the two that entered first at once; 320 ticks of
+/// 75 Space Crystals and two Recruits make a Seeker, which leaves through C after 320 frames
+/// and drives to its rally point. Of three Recruits, Q reserves the two that entered first at once; 320 ticks of
 /// training, the command's tick counting as a producer's, and the first comes out into the doorway of side C as a
 /// Seeker, the same unit (`SimEvent::KindChanged`, no `Spawned`), half inside the middle of the side and facing out of
-/// it, while the second is gone into it (plan decision T71). It drives to the rally point, at its ForwardMaxSpeed on the
+/// it, while the second is gone into it. It drives to the rally point, at its ForwardMaxSpeed on the
 /// way.
 #[test]
 fn q_pays_75_and_two_recruits_come_out_a_seeker_320_ticks_later_toward_the_rally_point() {
@@ -126,8 +126,8 @@ fn q_pays_75_and_two_recruits_come_out_a_seeker_320_ticks_later_toward_the_rally
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// The queue (`factions/cults/structures/chop_shop.md > Placeholder stats`: "InternalRecruitCapacity 10, counting
-/// reserved Recruits; so at most 5 Seekers queued (bounded by capacity: reserved units count toward it; Q0104)"). Ten
+/// The queue (`factions/cults/structures/chop_shop.md > Placeholder stats`: InternalRecruitCapacity 10, counting
+/// reserved Recruits, so at most 5 Seekers queued). Ten
 /// Recruits inside: five Seekers are queued, 75 Space Crystals each, each reserving the next two in, and a sixth is
 /// refused for want of free Recruits, whatever the bank. The Seekers come out one after the other, 320 ticks apart, to
 /// the rally point.
@@ -164,7 +164,7 @@ fn ten_recruits_queue_five_seekers_and_a_sixth_is_refused() {
     assert_eq!(reserved(&t, CS), pairs[2..].to_vec());
 }
 
-/// "Eject All and Cancel work as at the Armory (**cancel returns the reserved Recruits to the pool**)": X takes the
+/// Eject All and Cancel work as at the Armory (cancel returns the reserved Recruits to the pool): X takes the
 /// last entry back, its 75 Space Crystals and both its Recruits, free again; X again takes the one in training, its
 /// progress lost. Nothing comes out, and the four are Recruits still.
 #[test]
@@ -197,8 +197,8 @@ fn x_gives_back_both_recruits_and_the_75_space_crystals() {
     }
 }
 
-/// A Release (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`, design change 0337: the
-/// KindMenu's "A: Release" queues one Recruit of the kind to leave, unchanged, as at the Airstrip): queued behind a
+/// A Release (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: the
+/// KindMenu's A: Release queues one Recruit of the kind to leave, unchanged, as at the Airstrip): queued behind a
 /// Seeker, which reserved the two that entered first, it reserves the free one that entered first of the others, and
 /// lets it out of side C's doorway as a Recruit once the Seeker is out; Eject All lets the rest out the same way.
 /// Neither costs anything.
@@ -241,8 +241,9 @@ fn a_release_and_eject_all_let_recruits_out_of_side_c_unchanged() {
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// `factions/cults/units/recruit.md > Right-Click Resolution` (`systems/controls/commands.md > Enter`, "an own
-/// structure that can hold units"): a right-click on the Chop Shop is a Recruit's Enter, and the Seeker's is a Move
+/// `factions/cults/units/recruit.md > Right-Click Resolution` (`systems/controls/commands.md > Enter`): a right-click
+/// on
+/// the Chop Shop is a Recruit's Enter, and the Seeker's is a Move
 /// there: the Chop Shop takes Recruits only (`HoldsDef::accepts`), and refuses a Seeker's Enter.
 #[test]
 fn a_right_click_on_it_is_a_recruit_s_enter_and_a_seeker_s_move() {

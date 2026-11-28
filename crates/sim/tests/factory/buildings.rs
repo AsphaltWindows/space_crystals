@@ -1,10 +1,9 @@
-//! The Deployment Center's three new buildings (`factions/gdo/structures/deployment_center.md > Constructs`, design
-//! change 0366): "Factory: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at least
-//! one Barracks", "Advanced Mechanics: 200 Space Crystals, 400 frames (25 seconds) (placeholder). Requires: player
-//! owns at least one Factory" and "Industrial Powerplant: 250 Space Crystals, 480 frames (30 seconds) (placeholder).
-//! Requires: player owns at least one Advanced Mechanics", each the TechPrerequisite of its own page
-//! (`core/tech_and_research.md > Tech Prerequisites`); and the Powerplant's "Power +60"
-//! (`factions/gdo/structures/industrial_powerplant.md`).
+//! The Deployment Center's three new buildings (`factions/gdo/structures/deployment_center.md > Constructs`): the
+//! Factory (250 Space Crystals, 480 frames, requires a Barracks), Advanced Mechanics (200 Space Crystals, 400 frames,
+//! requires a Factory) and the Industrial Powerplant (250 Space Crystals, 480 frames, requires Advanced Mechanics),
+//! each
+//! the TechPrerequisite of its own page (`core/tech_and_research.md > Tech Prerequisites`); and the Powerplant's Power
+//! +60 (`factions/gdo/structures/industrial_powerplant.md`).
 
 use sc_sim::{BuildingOrientation, ConstructionCommand, Constructor, PowerSummary};
 
@@ -103,10 +102,10 @@ fn each_building_needs_the_one_before_it() {
     }
 }
 
-/// Their times (`docs/architecture/economy.md > Economy > Recipe timing`): ordered in tick 2, the Factory is ready at the end of
-/// tick 481 (480 frames, the command's own tick the first), and so is the Industrial Powerplant; Advanced Mechanics,
-/// in 400 frames, at the end of tick 401. Each Deployment Center builds at full speed (its construction is never
-/// slowed by Power, design change 0089).
+/// Their times (`docs/architecture/economy.md > Economy > Recipe timing`): ordered in tick 2, the Factory is ready at
+/// the end of tick 481 (480 frames, the command's own tick the first), and so is the Industrial Powerplant; Advanced
+/// Mechanics, in 400 frames, at the end of tick 401. Each Deployment Center builds at full speed (its construction is
+/// never slowed by Power).
 #[test]
 fn they_take_their_frames() {
     for (kind, frames) in [(FACTORY, 480), (MECHANICS, 400), (POWERPLANT, 480)] {

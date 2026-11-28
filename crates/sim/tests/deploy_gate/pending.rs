@@ -1,9 +1,9 @@
-//! Pending Deploys (design change 0125, `core/entities.md > Placement Validation > Lingering build ghosts`):
+//! Pending Deploys (`core/entities.md > Placement Validation > Lingering build ghosts`):
 //! their sites reserve their footprints against their owner's further placements, and block no one.
 
 use super::*;
 
-/// Design change 0125, "Lingering build ghosts" (`core/entities.md > Placement Validation`): every Deploy ordered,
+/// Lingering build ghosts (`core/entities.md > Placement Validation`): every Deploy ordered,
 /// current or Shift-queued, is pending until its deployment starts (`Sim::pending_builds`, derived from the orders),
 /// and its site is reserved against its owner's further placements: a Deploy (`TileProblem::Reserved`) and a Warp In
 /// alike. A Deploy without Shift replaces the Drone's orders, so its own sites don't count against it; another
@@ -104,7 +104,7 @@ fn pending_deploys_reserve_their_sites_against_their_owners_placements() {
     assert_eq!(gate(&t, P1, warp_in), Ok(()));
 }
 
-/// Design change 0125: a pending site "does not block units" ("Walk a unit over a ghost: not blocked"). Player 1's
+/// A pending site does not block units: player 1's
 /// Peacekeeper 4 crosses Drone 2's far site, which is pending all the while, and gets where it was going; a unit can
 /// be put on any of its tiles. The Drone then deploys there.
 #[test]

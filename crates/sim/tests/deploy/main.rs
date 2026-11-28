@@ -1,9 +1,9 @@
-//! Beacon Deployment (slice M3-F; `factions/colonists/economy.md > Beacon Deployment`, `sc_sim::deploy`): a Drone walks
-//! to a site and transforms in place into a Beacon over 48 frames. One test per acceptance point of the plan
-//! (`artifacts/director/m3-plan.md` §3.3 F) and per Verification point of design changes 0109 to 0114 that concerns a
-//! deployment: the walk and the start on arrival, the timing, the HP, the Shields and the Beacon Capacity, the cancel
+//! Beacon Deployment (`factions/colonists/economy.md > Beacon Deployment`, `sc_sim::deploy`): a Drone walks
+//! to a site and transforms in place into a Beacon over 48 frames. One test per acceptance point and per Verification
+//! point that concerns a deployment: the walk and the start on arrival, the timing, the HP, the Shields and the Beacon
+//! Capacity, the cancel
 //! and its fractions, the load, defeat, a destruction, the footprint claimed, Shift, saves and replays. The gate (what
-//! the player knows, the reservations of design change 0125, the commands a deploying Beacon refuses) and the failures
+//! the player knows, the reservations, the commands a deploying Beacon refuses) and the failures
 //! on arrival are `tests/deploy_gate/`'. The walks are measured by their outcomes, never by their ticks: the Drone's
 //! DragMovement sets their pace. `TestSim` checks the movement invariants after every tick.
 //!
@@ -37,7 +37,7 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 
 /// `player`'s pending Deploys, each a Drone and its Beacon's site: their lingering build ghosts
-/// (`Sim::pending_builds`, every worker build's since slice M4-E).
+/// (`Sim::pending_builds`).
 fn pending_deploys(sim: &Sim, player: PlayerId) -> Vec<(ObjectId, sc_sim::Placement)> {
     (sim.pending_builds(player).into_iter())
         .filter(|pending| pending.kind == Beacon)
@@ -144,7 +144,7 @@ fn walk(t: &mut TestSim, n: u32) -> Vec2 {
     last
 }
 
-/// `builder` with both players playing the Colonists (plan decision T27), whose army cap is Beacon Capacity.
+/// `builder` with both players playing the Colonists, whose army cap is Beacon Capacity.
 fn colonists(builder: ScenarioBuilder) -> ScenarioBuilder {
     builder.faction(P1, Faction::Colonists).faction(P2, Faction::Colonists)
 }

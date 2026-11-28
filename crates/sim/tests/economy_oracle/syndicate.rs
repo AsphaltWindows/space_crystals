@@ -1,22 +1,21 @@
 //! The Syndicate: the economy check of `factions/syndicate/units/agent.md > Gathering > Space Crystals >
 //! Syndicate economy check` on the reference layouts of `sc_sim::testing::syndicate`,
 //! played through the gate, with `TestSim`'s invariants after every tick:
-//! - **The table** ([`DESIGN`]), recomputed by 0294 for 4 seconds of mining: one Agent's trip, its income, its
-//!   payback and the Agents that saturate a Tunnel, from its steady trip; the income of 2, 3 and 4 Agents. "Tolerance:
-//!   ±15% on every figure" ([`TOLERANCE`]), checked "from 3 GU outward"; the rows 0 to 2 are "theoretical (with
-//!   collision, Agents may need the player's help there)", measured for the record only (the ignored
+//! - **The table** ([`DESIGN`]), for 4 seconds of mining: one Agent's trip, its income, its
+//!   payback and the Agents that saturate a Tunnel, from its steady trip; the income of 2, 3 and 4 Agents. The
+//!   tolerance is ±15% on every figure ([`TOLERANCE`]), checked from 3 GU outward; the rows 0 to 2 are theoretical
+//!   (with
+//!   collision, Agents may need the player's help there), measured for the record only (the ignored
 //!   [`syndicate_table`]).
-//! - **The ceiling**: "the 12.5 Space Crystals per second ceiling per Tunnel, which must hold exactly (hard rule: one
-//!   drop-off per 4 s)": in every game measured, no two deliveries at a Tunnel come less than DropOffDuration apart.
-//! - **The opening**: "3 Agents saturate a Tunnel around 0:40, i.e. 0:34–0:46, with the patch 3 GU from the hatch",
-//!   played from the Starting Conditions (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: "With 100,
-//!   the second Agent can start immediately and a starting Tunnel is saturated (3 Agents, 12.5 Space Crystals per
-//!   second) around 0:40").
-//! - **Stacked Tunnels** "double a field's intake" (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area
+//! - **The ceiling**: the 12.5 Space Crystals per second ceiling per Tunnel must hold exactly (a hard rule: one
+//!   drop-off per 4 s): in every game measured, no two deliveries at a Tunnel come less than DropOffDuration apart.
+//! - **The opening**: 3 Agents saturate a Tunnel around 0:40, i.e. 0:34 to 0:46, with the patch 3 GU from the hatch,
+//!   played from the Starting Conditions (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: with 100, the
+//!   second Agent can start immediately).
+//! - **Stacked Tunnels** double a field's intake (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area
 //!   Non-Overlap Rule > Crystal intake and stacked Tunnels`).
-//! - **The lowest one-base saturation**: "the Syndicate's one-base saturation income is the lowest of the measured
-//!   factions" (`factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`: "the Syndicate should have the lowest
-//!   one-base saturation income").
+//! - **The lowest one-base saturation**: the Syndicate's one-base saturation income is the lowest of the measured
+//!   factions (`factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`).
 //!
 //! How each figure is measured:
 //! - **A trip**: one Agent on [`reference_field`], the gap between its deliveries once it has settled (from its third
@@ -44,8 +43,8 @@ use sc_sim::{ObjectId, ObjectKind, OrderKind, SimEvent, Target, Tick};
 use super::{TOLERANCE, at, clock, seconds};
 
 /// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: 50 Space Crystals a load; DropOffDuration 64
-/// frames, the hatch's one drop-off at a time, so "a Tunnel takes in at most 50 Space Crystals per 4 seconds = 12.5
-/// Space Crystals per second".
+/// frames, the hatch's one drop-off at a time, so a Tunnel takes in at most 50 Space Crystals per 4 seconds = 12.5
+/// Space Crystals per second.
 const LOAD: f64 = 50.0;
 const DROP_OFF: Tick = 64;
 const CEILING: f64 = 12.5;
@@ -81,7 +80,7 @@ const DESIGN: [Row; 7] = [
     row(14.7, 3.41, 29.0, 3.67, [6.8, 10.2, 12.5]),
     row(16.0, 3.12, 32.0, 4.00, [6.2, 9.4, 12.5]),
 ];
-/// The figures of the checked rows ("the table from 3 GU outward", design change 0294: one test for each, from
+/// The figures of the checked rows (the table from 3 GU outward: one test for each, from
 /// [`syndicate_row_at_3_gu`] on) outside the tolerance, by distance and name ([`FIGURES`]), as measured: none.
 const OUT_OF_TOLERANCE: [(i32, &str); 0] = [];
 /// The figures' names, in a row's order.
@@ -194,9 +193,9 @@ fn off(distance: i32, measured: &Row) -> Vec<(i32, &'static str)> {
 
 /// The check's row at `distance` (module docs): its figures within 15% of the design's, but for those pinned out of
 /// it; the ceiling in each of its games; and no income above 12.5 per second, the Syndicate's one-base saturation,
-/// which is below the GDO's and the Colonists' (`factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`,
-/// "Reference check": "GDO fully plated = 26.7 per second for 8 plates", "Colonists fully saturated = 32 per second",
-/// as the GDO and Colonists oracles measure them).
+/// which is below the GDO's and the Colonists' (`factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`: the GDO
+/// fully plated is 26.7 per second for 8 plates and the Colonists fully saturated 32 per second, as the GDO and
+/// Colonists oracles measure them).
 fn check_row(distance: i32) {
     let measured = measure(distance);
     print(distance, &measured);
@@ -245,8 +244,8 @@ fn syndicate_row_at_6_gu() {
     check_row(6);
 }
 
-/// The whole table, rows 0 to 2 included, for the record (design change 0294: "Rows 0–2 are theoretical, since
-/// collision can cost income there"): nothing is checked but the ceiling.
+/// The whole table, rows 0 to 2 included, for the record (rows 0 to 2 are theoretical, since collision can cost income
+/// there): nothing is checked but the ceiling.
 #[test]
 #[ignore = "on demand only (design change 0401), the whole table for docs/economy_oracle.md: run in release"]
 fn syndicate_table() {
@@ -256,7 +255,7 @@ fn syndicate_table() {
     }
 }
 
-/// "Stacked Tunnels double a field's intake": [`stacked_field`] at 3 grid units with four Agents for each Tunnel,
+/// Stacked Tunnels double a field's intake: [`stacked_field`] at 3 grid units with four Agents for each Tunnel,
 /// each sent to its own side's patch, against twice the ceiling, within the tolerance; each Tunnel within it, and the
 /// ceiling at each; and every Agent at work throughout.
 ///

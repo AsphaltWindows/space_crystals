@@ -1,7 +1,7 @@
-//! The Hornet's missiles (`factions/gdo/units/hornet.md > AttackAttributes`: "Ammo: **5 missiles**, then it must
-//! reload at its assigned Airfield"; "**DoublyDisjointed** (not homing [...] it can Attack Ground)"), the automatic
-//! return (`systems/mechanics/aircraft_landing.md > Assigned base`), the burst at the spot each flies
-//! to, and its aim: "No turret (fires forward; it turns in place to aim)".
+//! The Hornet's missiles (`factions/gdo/units/hornet.md > AttackAttributes`: 5 missiles, then it must reload at its
+//! assigned Airfield; not homing, it can Attack Ground), the automatic return
+//! (`systems/mechanics/aircraft_landing.md > Assigned base`), the burst at the spot each flies
+//! to, and its aim: it has no turret, fires forward and turns in place to aim.
 
 use sc_sim::math;
 use sc_sim::ruleset::rules;
@@ -13,8 +13,7 @@ const RALLY: Vec2 = Vec2::new(A_AT.x + 640.0, A_AT.y);
 const TARGET_AT: Vec2 = Vec2::new(RALLY.x, RALLY.y + 192.0);
 /// A Prospector of player 2's (300 HP), which stands still and fights nothing.
 const TARGET: ObjectKind = ObjectKind::Prospector;
-/// Its attack's cycle, a launch every 30 frames: "**Aim 2** (was 4), Firing 2, Cooldown 4, Reload 22 frames"
-/// (`factions/gdo/units/hornet.md > Placeholder stats`).
+/// Its attack's cycle, a launch every 30 frames (`factions/gdo/units/hornet.md > Placeholder stats`).
 const CYCLE: Tick = 30;
 
 /// The Hornet's missiles so far.
@@ -60,14 +59,14 @@ fn emptied() -> TestSim {
     t
 }
 
-/// "Five shots" (`m6-plan.md > GH1 > Acceptance`): five missiles, one every 30 frames, each bursting on the
-/// spot its target stood on (design change 0458: "the missile **bursts at the spot** it flies to"), 32 su across, and
+/// Five shots: five missiles, one every 30 frames, each bursting on the
+/// spot its target stood on, 32 su across, and
 /// hitting it for its share of the 45 less its share of the target's armour (`systems/combat.md > AoEDamage`). Then the
 /// attack is unavailable (`Reject::OutOfAmmo`, for an Attack and an Attack Ground alike; its right-click on an enemy no
-/// longer attacks), and "when an aircraft runs out of ammo, it automatically flies back to its assigned Airfield, lands
-/// and rearms": on the Airfield's first slot, its flight home over as it is down, where it rearms and stays,
+/// longer attacks), and the aircraft automatically flies back to its assigned Airfield, lands
+/// and rearms: on the Airfield's first slot, its flight home over as it is down, where it rearms and stays,
 /// full. There, with auto-targeting on, it fires at nothing: on a slot it holds fire (`aircraft::may_fire`;
-/// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`: "**Landed aircraft hold fire**").
+/// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`).
 #[test]
 fn five_missiles_then_it_flies_home_lands_and_rearms() {
     let mut t = emptied();
@@ -133,7 +132,7 @@ fn five_missiles_then_it_flies_home_lands_and_rearms() {
     assert!(aircraft(t.sim(), 8).landing.is_some());
 }
 
-/// "The automatic return **can be interrupted** by giving the aircraft any other order": a Move takes it elsewhere,
+/// The automatic return can be interrupted by giving the aircraft any other order: a Move takes it elsewhere,
 /// where it stays, with no ammo and its base; F (Return to Base) then flies it home, where it lands on its
 /// slot and rearms.
 #[test]
@@ -165,10 +164,9 @@ fn a_move_interrupts_the_return_and_the_ammo_stays_at_0() {
     assert!(aircraft(t.sim(), 8).landing.is_some(), "landed");
 }
 
-/// Design change 0458: "the missile **bursts at the spot** it flies to [...] If nothing is in the circle, it bursts
-/// harmlessly". The Hornet's missile bursts on the spot its target stood on as it was launched: a target standing
-/// still is in the burst, and hit; one that has moved well off the spot is not, and the burst hits nothing (its
-/// Verification 1, "If the Raptor has left the spot, the missile bursts there and does at most partial damage": none
+/// The missile bursts at the spot it flies to, and if nothing is in the circle it bursts harmlessly. The Hornet's
+/// missile bursts on the spot its target stood on as it was launched: a target standing
+/// still is in the burst, and hit; one that has moved well off the spot is not, and the burst hits nothing (none
 /// at all 160 su off; `tests/landing` has the moving Raptor).
 #[test]
 fn a_missile_bursts_at_the_spot_its_target_stood_on() {
@@ -230,7 +228,7 @@ fn a_missile_bursts_at_the_spot_its_target_stood_on() {
     assert_eq!(object(t.sim(), 9).hp, hp);
 }
 
-/// "No turret (fires forward; it turns in place to aim)": ordered to attack a target in range behind it, the Hornet
+/// No turret (it fires forward and turns in place to aim): ordered to attack a target in range behind it, the Hornet
 /// hovers where it is, turns toward it by at most its TurnRate a frame (8°), and launches only once it faces it
 /// (`Combat::facing_tolerance`); it holds its place through all five missiles.
 #[test]

@@ -1,9 +1,8 @@
-//! Protection (`factions/cults/structures/garrison.md > Garrisoning`: "**Protection**: units inside cannot be targeted
-//! and take no damage while the Garrison stands") and Evacuation on Destruction ("Evacuation on Destruction applies:
-//! when the Garrison is destroyed, everyone inside comes out alive inside its former footprint"; F3's,
-//! `factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`). Units inside are held off the
-//! map (plan decision T72: "F1's held store and protection (held units are off the map, so they can't be targeted or
-//! hit)").
+//! Protection (`factions/cults/structures/garrison.md > Garrisoning`): units inside cannot be targeted and take no
+//! damage while the Garrison stands; and Evacuation on Destruction applies: when the Garrison is destroyed, everyone
+//! inside comes out alive inside its former footprint
+//! (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`). Units inside are held off the
+//! map, so they can't be targeted or hit.
 
 use sc_sim::Target;
 use sc_sim::combat::weapon;
@@ -44,8 +43,8 @@ fn units_inside_cant_be_targeted() {
     assert_eq!(validate_p2(&t, attack(G1)), Ok(()));
 }
 
-/// "take no damage while the Garrison stands", area damage included (plan §N2's acceptance: "Occupants can't be
-/// targeted, even by area damage over the Garrison"): player 2's Grenadier (`factions/syndicate/units/grenadier.md`, a
+/// Units inside take no damage while the Garrison stands, area damage included: player 2's Grenadier
+/// (`factions/syndicate/units/grenadier.md`, a
 /// blast of 0.625 grid units) throws its grenades at the Garrison, with four Militants inside (auto-targeting off, so
 /// that they don't shoot it first): every blast lands on the footprint and hits the Garrison, and nothing inside.
 #[test]
@@ -92,11 +91,11 @@ fn a_blast_over_the_garrison_hurts_no_one_inside() {
     assert!(garrison.hp.unwrap() < 400.0);
 }
 
-/// "when the Garrison is destroyed, everyone inside comes out alive inside its former footprint" (F3's evacuation, which
-/// the Garrison shares: `Sim::evacuate`): a Recruit, a Militant, a Gunner and a Disciple, that were firing from inside
+/// When the Garrison is destroyed, everyone inside comes out alive inside its former footprint (`Sim::evacuate`, which
+/// the Garrison shares): a Recruit, a Militant, a Gunner and a Disciple, that were firing from inside
 /// (at a target 3 grid units off it), come out at once, at full HP, idle, each with its attack as its type has it,
-/// cleared (plan decision T72: "leaving clears it"): no target, no sequence; the Disciple, which fires nothing from
-/// inside (design change 0450), with none at all. A Storage keeps player 1 in the game.
+/// cleared (leaving clears it): no target, no sequence; the Disciple, which fires nothing from
+/// inside, with none at all. A Storage keeps player 1 in the game.
 #[test]
 fn destroying_the_garrison_evacuates_them_alive() {
     let mut t = base().spawn(ObjectKind::Storage, Some(P1), tile(2, 2)).start(); // 2

@@ -1,7 +1,7 @@
-//! The Chop Shop and the Seeker (slice M5-N6; `factions/cults/structures/chop_shop.md`,
-//! `factions/cults/units/seeker.md`): the Armory's pool path as data (plan decision T71), whose trained vehicle is two
+//! The Chop Shop and the Seeker (`factions/cults/structures/chop_shop.md`, `factions/cults/units/seeker.md`): the
+//! Armory's pool path as data, whose trained vehicle is two
 //! Recruits and drives out of the doorway of side C on its FixedTurnRadiusMovement, one test binary:
-//! - `training`: Q needs two free Recruits of its kind (design change 0319's Verification), pays 75 Space Crystals and
+//! - `training`: Q needs two free Recruits of its kind, pays 75 Space Crystals and
 //!   reserves the two inside the longest; 320 ticks later the first comes out a Seeker, the second gone into it, and
 //!   drives to the rally point; ten Recruits queue five Seekers and a sixth is refused; X gives both Recruits and the
 //!   Space Crystals back; a Release lets a Recruit out as at the Airstrip; a right-click on it is a Recruit's Enter;
@@ -17,7 +17,8 @@
 //! - `seeker`: two damaged, augmented Recruits make a Seeker at full HP with no augmentation; it
 //!   counts one Unit Control against each of its Recruits' Halls, half of it an orphan once one Hall is gone;
 //! - `combat`: it kills a Militant while driving past, its turret firing on a Move; rear hits do more than frontal ones
-//!   (DirectionalArmor); it drives round Rugged ground, never onto it; the Sparrow's case is `tests/airstrip/combat.rs`;
+//!   (DirectionalArmor); it drives round Rugged ground, never onto it; the Sparrow's case is
+//!   `tests/airstrip/combat.rs`;
 //! - `destruction`: a destroyed Chop Shop evacuates its Recruits, refunded, and a Seeker finished and waiting for the
 //!   doorway comes out a Seeker inside the footprint;
 //! - `normal_game`: from the Cults' start, Recruits build an Armory and then a Chop Shop, which trains a Seeker, and
@@ -50,8 +51,8 @@ const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const SEEKER: ObjectKind = ObjectKind::Seeker;
 const CHOP_SHOP: ObjectKind = ObjectKind::ChopShop;
 
-/// `factions/cults/structures/chop_shop.md > Placeholder stats`: "**Seeker**: 2 Recruits, 75 Space Crystals, 320
-/// frames (20 seconds)".
+/// `factions/cults/structures/chop_shop.md > Placeholder stats`: the Seeker's price: 2 Recruits, 75 Space Crystals, 320
+/// frames (20 seconds).
 const PRICE: u32 = 75;
 const FRAMES: Tick = 320;
 
@@ -182,7 +183,7 @@ fn production(objects: &[ObjectId], command: ProductionCommand) -> Command {
     }
 }
 
-/// KindMenu\[`from`\]'s "**Q: Build Seeker**".
+/// KindMenu\[`from`\]'s Q: Build Seeker.
 fn train(objects: &[ObjectId], from: RecruitKind) -> Command {
     production(objects, ProductionCommand::TrainFrom { kind: SEEKER, from })
 }
@@ -192,7 +193,7 @@ fn release(objects: &[ObjectId], from: RecruitKind) -> Command {
     production(objects, ProductionCommand::Release(from))
 }
 
-/// "X: Cancel Production".
+/// X: Cancel Production.
 fn cancel(objects: &[ObjectId]) -> Command {
     production(objects, ProductionCommand::CancelProduction)
 }
@@ -202,7 +203,7 @@ fn rally(objects: &[ObjectId], at: Vec2) -> Command {
 }
 
 /// Clears `building`'s rally point, its default one among them: Set Rally Point on the building itself, as a
-/// right-click on it or C and a click on it does (design change 0447: "clear it by rallying on the building itself").
+/// right-click on it or C and a click on it does (it clears the rally point by rallying on the building itself).
 fn clear_rally(building: ObjectId) -> Command {
     production(&[building], ProductionCommand::SetRally(Target::Object(building)))
 }
@@ -214,8 +215,7 @@ fn eject_all(buildings: &[ObjectId]) -> Command {
     }
 }
 
-/// Gives unit `unit` the augmentations of a Recruit of kind `kind`, at `tick` (a debug command stands for the Altar,
-/// slice M5-N1b's).
+/// Gives unit `unit` the augmentations of a Recruit of kind `kind`, at `tick` (a debug command stands for the Altar).
 fn augment(t: &mut TestSim, tick: Tick, unit: ObjectId, kind: RecruitKind) {
     let augmentation = Augmentation::of(kind);
     t.debug_at(tick, DebugCommand::SetAugmentation { id: unit, augmentation });

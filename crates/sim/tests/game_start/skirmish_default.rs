@@ -1,13 +1,13 @@
 //! Layouts and the Starting Conditions (`core/map_editor.md > Starting Layouts > Skirmish Default
-//! restriction`, design changes 0009 and 0012): a Skirmish Default map's layouts hold exactly them, and a
+//! restriction`): a Skirmish Default map's layouts hold exactly them, and a
 //! layout that doesn't is flagged as outdated (`> Outdated layouts`).
 
 use super::*;
 
-/// Design changes 0009 and 0012 (`core/map_editor.md > Starting Layouts > Skirmish Default restriction`): a new
-/// Skirmish Default map's layouts are empty, and it can't be played until the GDO's, the Syndicate's, the
-/// Cults' (slice M5-B, plan decision T63) and the Colonists' (slice M3-C, plan decision T24) are complete at every
-/// start; the 180° symmetry mirrors a layout onto the opposite start, turning its buildings; a third plate, a Barracks,
+/// A new Skirmish Default map's layouts are empty, and it can't be played until the GDO's, the Syndicate's, the
+/// Cults' and the Colonists' are complete at every
+/// start (`core/map_editor.md > Starting Layouts > Skirmish Default restriction`); the 180° symmetry mirrors a layout
+/// onto the opposite start, turning its buildings; a third plate, a Barracks,
 /// or a Peacekeeper in the Cults' layout is beyond the Starting Conditions; an owned object outside the layouts is
 /// refused. A Custom map has no such restriction.
 #[test]
@@ -180,8 +180,8 @@ fn skirmish_default_layouts_hold_exactly_the_starting_conditions() {
     assert_eq!(owned.validate(), [refused(3), refused(7)]);
 }
 
-/// `core/map_editor.md > Starting Layouts > Outdated layouts`, derived (T11): a layout that holds objects but not
-/// exactly its faction's Starting Conditions is flagged, the Cults' as any (plan decision T63), and an empty one isn't.
+/// `core/map_editor.md > Starting Layouts > Outdated layouts`, derived: a layout that holds objects but not
+/// exactly its faction's Starting Conditions is flagged, the Cults' as any, and an empty one isn't.
 /// A flag only: on a Custom map, whose layouts may hold anything, it is no problem. (A layout made for other Starting
 /// Conditions is in `scenario/starting.rs`.)
 #[test]

@@ -1,8 +1,7 @@
-//! Orders on a station (`factions/syndicate/units/agent.md > Unit Commands`: "Gather — right-click Space Crystals
-//! patch or Supply Delivery Station"; `factions/syndicate/units/agent.md > Right-Click Resolution`: "Supply Delivery
-//! Station → Gather supplies"): the gate, the default order, a Hideout's rally on a station
-//! (`factions/syndicate/structures/README.md > Rally Point Behavior`: "the unit's default right-click action at the
-//! rally target"), and a Supply carried through the Tunnel Network (design change 0249: "An Agent keeps its load").
+//! Orders on a station (`factions/syndicate/units/agent.md > Unit Commands`, `factions/syndicate/units/agent.md >
+//! Right-Click Resolution`): the gate, the default order, a Hideout's rally on a station
+//! (`factions/syndicate/structures/README.md > Rally Point Behavior`), and a Supply carried through the Tunnel Network
+//! (an Agent keeps its load).
 
 use sc_sim::defs::TRANSIT_DELAY_TICKS;
 use sc_sim::{Command, DebugCommand, PlayerCommand, ProductionCommand, Reject, Target, TunnelCommand};
@@ -55,9 +54,8 @@ fn a_gather_on_a_station_goes_to_the_agents_among_the_units() {
     assert_eq!(order(&t, 4), None, "the Guard ignores it");
 }
 
-/// The default order on a station, in a game: Gather for an Agent, empty, with crystals (design change 0256 point 4:
-/// it "goes straight to the station") and with a Supply; a Move to it for a Guard. On its own Tunnel, an Agent with a
-/// Supply gets Drop Off ("Own Tunnel (carrying resources) → Drop off resources"), and on a patch, Gather.
+/// The default order on a station, in a game: Gather for an Agent, empty, with crystals and with a Supply; a Move to it
+/// for a Guard. On its own Tunnel, an Agent with a Supply gets Drop Off, and on a patch, Gather.
 #[test]
 fn an_agents_default_order_on_a_station_is_gather_whatever_it_carries() {
     let mut t = flat(30, 20)
@@ -88,12 +86,11 @@ fn an_agents_default_order_on_a_station_is_gather_whatever_it_carries() {
     assert_eq!(default_order(&t, 4, 3), Some(OrderKind::Gather(id(3))));
 }
 
-/// A Hideout's rally on a station: "the unit's default right-click action at the rally target" (design change 0252,
-/// Q0064 point 7). The Agent trained comes out of the parent Tunnel with a Gather on the station, picks up a Supply
-/// and delivers it at the Supplies hatch.
+/// A Hideout's rally on a station: the unit's default right-click action at the rally target. The Agent trained comes
+/// out of the parent Tunnel with a Gather on the station, picks up a Supply and delivers it at the Supplies hatch.
 #[test]
 fn an_agent_rallied_on_a_station_comes_out_and_gathers_supplies() {
-    // M4-C's layout (`tunnel_network::production`): the Tunnel (1) on tiles (12, 10) to (15, 13), its Supplies hatch
+    // The layout of `tunnel_network::production`: the Tunnel (1) on tiles (12, 10) to (15, 13), its Supplies hatch
     // on tile (12, 12); the Hideout (2) inside its area on tile (16, 11); a station (3) on tile (7, 12), 3 grid units
     // west of the Supplies hatch.
     let mut t = flat(30, 22)
@@ -142,7 +139,7 @@ fn an_agent_rallied_on_a_station_comes_out_and_gathers_supplies() {
     assert_eq!(supplies(&t, station), 9);
 }
 
-/// Design change 0249, "An Agent keeps its load", with a Supply: an Agent that picked one up walks into its Tunnel
+/// An Agent keeps its load, with a Supply: an Agent that picked one up walks into its Tunnel
 /// (Enter, given in place of the Drop Off a right-click gives), has it inside the network and when it comes out, and
 /// then delivers it at the Supplies hatch.
 #[test]

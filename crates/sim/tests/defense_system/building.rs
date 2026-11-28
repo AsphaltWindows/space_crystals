@@ -1,10 +1,11 @@
-//! The Defense System from the Deployment Center (`factions/gdo/structures/deployment_center.md > Constructs`:
-//! "Defense System: 150 Space Crystals, 320 frames (20 seconds) (placeholder). Requires: player owns at least one Radar
-//! Station and at least one Arsenal").
+//! The Defense System from the Deployment Center (`factions/gdo/structures/deployment_center.md > Constructs`): it
+//! costs
+//! 150 Space Crystals and 320 frames (a placeholder), and requires the player to own at least one Radar Station and at
+//! least one Arsenal.
 
 use super::*;
 
-/// The plan's acceptance, "the Defense System [is refused] without a Radar Station or without an Arsenal": player 1's
+/// The Defense System is refused without a Radar Station or without an Arsenal: player 1's
 /// Deployment Center and Generator alone can't start one, the Radar Station named first (`Reject::Requires`); with an
 /// Arsenal only, the Radar Station is missing; with a Radar Station only, the Arsenal. With both it costs 150 and takes
 /// its 320 frames, and placed it is complete and idle, a constructor of Missile Turrets.

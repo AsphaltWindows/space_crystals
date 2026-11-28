@@ -18,7 +18,7 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const CHOPPER: ObjectKind = ObjectKind::SupplyChopper;
 const PEACEKEEPER: ObjectKind = ObjectKind::Peacekeeper;
-/// `factions/gdo/units/supply_chopper.md > Cargo`: "Up to 4 infantry units".
+/// `factions/gdo/units/supply_chopper.md > Cargo`: up to 4 infantry units.
 const CAPACITY: usize = 4;
 /// Where the Chopper hovers at the start.
 const HOVER: Vec2 = Vec2::new(600.0, 600.0);
@@ -121,8 +121,8 @@ fn board(t: &mut TestSim, units: &[ObjectId], carrier: ObjectId) {
     step_until(t, 60, "it takes off", |t| flying(t, carrier));
 }
 
-/// "Select 4 Peacekeepers, right-click a hovering Chopper: it lands, they walk in and vanish one by one, it takes off.
-/// A fifth Peacekeeper stays outside" (design change 0442, Verification): it lands where it hovers, in its 16 frames;
+/// Select 4 Peacekeepers, right-click a hovering Chopper: it lands, they walk in and vanish one by one, it takes off.
+/// A fifth Peacekeeper stays outside: it lands where it hovers, in its 16 frames;
 /// four board, the fifth's Enter ends, full, and it idles outside; the Chopper takes off by itself.
 #[test]
 fn an_enter_lands_it_where_it_is_four_board_a_fifth_stays_out_and_it_takes_off() {
@@ -149,8 +149,8 @@ fn an_enter_lands_it_where_it_is_four_board_a_fifth_stays_out_and_it_takes_off()
     assert!(is_idle(&t, chopper));
 }
 
-/// `systems/mechanics/carrying.md > Landing carrier`: "**Load** (optional input): it flies to the unit, lands beside
-/// it, and the unit walks in", then it takes off by itself.
+/// `systems/mechanics/carrying.md > Landing carrier`: Load (an optional input): it flies to the unit, lands beside
+/// it, and the unit walks in; then it takes off by itself.
 #[test]
 fn a_load_flies_to_an_own_unit_lands_beside_it_and_the_unit_walks_in() {
     let mut t = started(&flat(), |scenario| {
@@ -169,8 +169,7 @@ fn a_load_flies_to_an_own_unit_lands_beside_it_and_the_unit_walks_in() {
     assert!(is_idle(&t, chopper), "the Load over");
 }
 
-/// "F, click a spot across the map: it flies there, lands, all four appear around it, it takes off" (design change
-/// 0442, Verification).
+/// F, click a spot across the map: it flies there, lands, all four appear around it, it takes off.
 #[test]
 fn a_targeted_unload_all_flies_across_the_map_lands_lets_everyone_out_round_it_and_takes_off() {
     let mut t = chopper_and(PEACEKEEPER, 4);
@@ -196,7 +195,7 @@ fn a_targeted_unload_all_flies_across_the_map_lands_lets_everyone_out_round_it_a
     assert!(is_idle(&t, chopper), "the order over");
 }
 
-/// `systems/mechanics/carrying.md > Landing carrier`: "a blocked spot means the nearest free spot": a Peacekeeper of
+/// `systems/mechanics/carrying.md > Landing carrier`: a blocked spot means the nearest free spot: a Peacekeeper of
 /// its own stands on the point; it lands beside it and unloads there.
 #[test]
 fn an_unload_all_on_a_blocked_point_lands_at_the_nearest_free_one() {
@@ -232,7 +231,7 @@ const POCKET: [&str; 8] = [
     "cccccccccc......",
 ];
 
-/// `systems/mechanics/carrying.md > Unloading`: "**Crowded**: passengers with no free spot **stay aboard**": four
+/// `systems/mechanics/carrying.md > Unloading`: passengers with no free spot stay aboard (crowded): four
 /// Guards
 /// aboard, its Unload All into [`POCKET`]'s west tile lets out those the pocket has room for, the rest stay aboard,
 /// and it takes off, the order over.
@@ -269,7 +268,7 @@ fn a_crowded_unload_leaves_the_rest_aboard() {
     assert_eq!(aboard(&t, chopper), still);
 }
 
-/// `factions/gdo/units/supply_chopper.md > Cargo`: "A single vehicle", "any one vehicle fits": a Raptor boards and
+/// `factions/gdo/units/supply_chopper.md > Cargo`: a single vehicle, any one vehicle fits: a Raptor boards and
 /// fills it; a Peacekeeper's Enter after it ends, full.
 #[test]
 fn one_vehicle_boards_alone() {
@@ -286,7 +285,7 @@ fn one_vehicle_boards_alone() {
     assert_eq!(aboard(&t, chopper), [raptor], "the vehicle alone");
 }
 
-/// "Shoot it down loaded: the passengers die" (design change 0442, Verification): player 2's Raptors, which hit air,
+/// Shoot it down loaded: the passengers die. Player 2's Raptors, which hit air,
 /// shoot it down in flight with two aboard; both die with it.
 #[test]
 fn shot_down_while_loaded_everyone_aboard_dies() {

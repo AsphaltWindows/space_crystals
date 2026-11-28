@@ -1,29 +1,27 @@
-//! The Colonists' economy (slices M3-K1, M3-K3 and M3-K4) against `factions/gdo/economy.md > Economy Targets (GDO
-//! vs Colonists)`: each figure of its table ([`TABLE`]), the Colonists' and the GDO's, within ±15% (design change
-//! 0108), and its targets 1 to 4, against the GDO's reference line (`played::plates_first`, slice M2-J1) measured
-//! the same way. Since design change 0236 (answering Q0055 and Q0072) the table is this measurement, rounded.
-//! Nothing here is tuned to the table: a figure out of the tolerance, or a target that fails, goes to the Designer
-//! with the measured table.
+//! The Colonists' economy against `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`: each figure of its
+//! table ([`TABLE`]), the Colonists' and the GDO's, within ±15%, and its targets 1 to 4, against the GDO's reference
+//! line
+//! (`played::plates_first`) measured the same way. The table is this measurement, rounded. Nothing here is tuned to the
+//! table: a figure out of the tolerance, or a target that fails, goes to the Designer with the measured table.
 //!
-//! **The line** (`sc_sim::testing::colonists`): player 1 on the reference field (`colonists::reference_field`, design
-//! change 0107) from the Colonists' Starting Conditions, one Robo Portal and four Drones with 100 Space Crystals. The
+//! **The line** (`sc_sim::testing::colonists`): player 1 on the reference field (`colonists::reference_field`) from the
+//! Colonists' Starting Conditions, one Robo Portal and four Drones with 100 Space Crystals. The
 //! portal trains Drones without a break and is rallied on the middle patch; the four starting Drones are sent there
 //! with one command; the occupancy rule deals them all out over the row. A Drone deploys whenever the room left
-//! under Beacon Capacity falls to 1 as it comes out: the 5th, 11th, 17th and 23rd made, "every 6th"
+//! under Beacon Capacity falls to 1 as it comes out: the 5th, 11th, 17th and 23rd made, every 6th
 //! (`factions/colonists/units/drone.md > BeaconCapacityCost`), at sites beside the portal. Neither money nor Beacon
 //! Capacity ever holds the portal up: the k-th Drone comes out at 10·k seconds, exactly.
 //!
 //! **Income** at a time is what the Drones delivered over the 21 seconds centred on it ([`WINDOW`], 7 of a plate's
 //! cycles and about 4 of a Drone's trips), the GDO's what its plates paid over the same window: an average that
 //! neither lags a growing income nor runs ahead of it. At 0:00, which the design gives as the starting economy's
-//! rate ("Two plates (≈6.7 Space Crystals per second) roughly match the Colonists' four starting Drones (≈6 per
-//! second at typical distances)"), the GDO's is its first window and the Colonists' is the four starting Drones'
+//! rate (two plates, about 6.7 Space Crystals per second, roughly match the Colonists' four starting Drones, about 6
+//! per
+//! second at typical distances), the GDO's is its first window and the Colonists' is the four starting Drones'
 //! own, from each one's first delivery over its next [`TRIPS`] trips: their walk out and first load are a start-up,
 //! not their rate.
 //!
-//! **Measured** (`--nocapture` prints the table), with the Drone's numbers of design change 0205 (slice M3-K3:
-//! thrust and drag ×1.5, the same top speed reached sooner), against the table, with the line's working Drones and
-//! Beacons:
+//! **Measured** (`--nocapture` prints the table), against the table, with the line's working Drones and Beacons:
 //!
 //! | Time | Colonists | Table | Delta | Drones | Beacons | GDO | Table | Delta |
 //! |---|---|---|---|---|---|---|---|---|
@@ -37,37 +35,24 @@
 //! | 3:00 | 26.29 | 26.3 | −0.1% | 19 | 3 | 26.67 | 26.7 | −0.1% |
 //! | 4:00 | 27.81 | 27.8 | +0.0% | 24 | 4 | 26.67 | 26.7 | −0.1% |
 //!
-//! The table rounds the measurement, so every figure is within 0.5% of it. The counts are the design's ("Colonists
-//! at 2 Drones per patch ≈ 23 Space Crystals per second for 18 Drones [...] including 2 Beacons"; "Colonists fully
-//! saturated = 32 per second (24 working Drones)"). **Targets** (each checked below as it reads): all four hold.
-//! Target 1, as 0236 restated it: the Colonists lead at 0:00 (by 0.26), 0:40 (1.43), 1:00 (0.48), 1:20 (0.76) and
+//! The table rounds the measurement, so every figure is within 0.5% of it. The counts are the design's (about 23 Space
+//! Crystals per second for 18 Drones at 2 Drones per patch, including 2 Beacons; fully saturated, 32 per second with 24
+//! working Drones). **Targets** (each checked below as it reads): all four hold.
+//! Target 1: the Colonists lead at 0:00 (by 0.26), 0:40 (1.43), 1:00 (0.48), 1:20 (0.76) and
 //! 1:40 (1.05). Target 2: each working Drone added brings 1.30 per second before 1:40 and 0.83 after, or 1.33 before
 //! 2 Drones per patch and 0.62 after. Target 4 holds at the design's 24 working Drones (27.8 at 4:00, and 32.0 for
 //! 24 Drones dealt out in `curve.rs`, against the GDO's 26.7). The line passes the GDO's ceiling between 3:40 and
 //! 4:00, with 23 to 24 working Drones, as the design has it.
 //!
-//! **What shapes the line** (the figures that went to the Designer with Q0055 and Q0072): a Drone's trip is 73
+//! **What shapes the line**: a Drone's trip is 73
 //! ticks at the middle patches and 75, 83 and 95 from there out (1.75 down to 1.35 per second and Drone), so three
 //! Drones' mining, 96 ticks, covers even an end patch's trip and 8 patches are mined without a break with 24
 //! Drones. A new Drone delivers first 139 to 154 ticks (about 9 s) after it comes out, a few more where it is sent
 //! on from patch to patch: its walk from the portal is long, at top speed either way, and only its starts and stops
-//! are shorter. So, with a Drone every 10 seconds, one is always on its first trip, about 1.5 per second that the
-//! table before 0236, an estimate, counted. Dealing every Drone to the patch with the fewest instead
+//! are shorter. So, with a Drone every 10 seconds, one is always on its first trip, about 1.5 per second.
+//! Dealing every Drone to the patch with the fewest instead
 //! ([`Colonists::deal`], printed by the ignored `measure_the_colonists_lines`) gives a little more at 1:00 (13.71)
 //! and a little less from 2:40 (24.76; 27.43 at 4:00).
-//!
-//! **Before design change 0236** (slice M3-K3, the question Q0072) the table was the design's estimate: 6.1, 12.1,
-//! 15.0, 16.5, 19.2, 23.1, 25.7, 27.9 and 31.9 for the Colonists, and 6.7, 10.0, 13.3, 16.7, 20.0, 23.3, 26.7, 26.7
-//! and 26.7 for the GDO (its plates landing every 25 seconds, `gdo::model`). The line above was within ±15% of it,
-//! from +13.5% at 0:00 to −12.8% at 4:00. Target 1 then read "Early on, the Colonists' economy grows faster — until
-//! they reach about 2 Drones per patch", and failed at 2:20 only: by then the Colonists had grown by 15.9 from 0:00
-//! and the GDO by 16.7, as the Colonists start higher (6.93, above the GDO's 6.67 and that table's 6.1).
-//!
-//! **Before design change 0205** (slice M3-K1, the question Q0055): against that estimated table, 1:00, 3:00 and
-//! 4:00 were outside ±15% (12.57, 23.62 and 24.38) and 0:40 just in (10.29); targets 1 and 4 failed, the line
-//! passing the GDO's ceiling at about 4:40, with 28 working Drones. The trips were 81 ticks at the middle patches
-//! and 82, 92 and 104 from there out (1.58 to 1.23 per second and Drone), and 8 patches needed 27 Drones; a new
-//! Drone delivered first about 150 ticks after it came out (`docs/economy_oracle.md` has every table).
 
 use sc_sim::testing::TestSim;
 use sc_sim::testing::build_order::{Books, BuildOrder, Entry, Order};
@@ -79,12 +64,13 @@ use super::{P1, TABLE, TOLERANCE, at, clock, seconds};
 
 use ObjectKind::{Beacon, Drone, RoboPortal};
 
-/// Target 1's "from the start to about 1:40".
+/// Target 1's span, from the start to about 1:40.
 const EARLY: Tick = at(1, 40);
-/// The table's row "2 Drones per patch".
+/// The table's row for 2 Drones per patch.
 const TWO_PER_PATCH: Tick = at(2, 20);
-/// The table's last row, 24 working Drones (`factions/gdo/economy.md > Reference check`: "Colonists fully saturated =
-/// 32 per second (24 working Drones)").
+/// The table's last row, 24 working Drones (`factions/gdo/economy.md > Reference check`: fully saturated is 32 per
+/// second
+/// with 24 working Drones).
 const LAST: Tick = at(4, 0);
 /// The line's working Drones and Beacons at the table's times: the design's counts where it gives them, 16 and 2 at
 /// 2 Drones per patch and 24 working at 4:00.
@@ -105,10 +91,10 @@ const WINDOW: Tick = 336;
 const END: Tick = LAST + WINDOW / 2;
 /// The starting Drones' trips their income at 0:00 is measured over.
 const TRIPS: usize = 4;
-/// "every 6th Drone becomes a Beacon": the Drones made that deploy, by their number.
+/// Every 6th Drone becomes a Beacon: the Drones made that deploy, by their number.
 const DEPLOYED: [usize; 4] = [5, 11, 17, 23];
-/// The design's costs: `factions/colonists/structures/robo_portal.md > Produces` ("Drone: 50 Space Crystals") and
-/// `factions/gdo/economy.md > ExtractionFacility > Constructs` ("Extraction Plate: 75 Space Crystals").
+/// The design's costs: `factions/colonists/structures/robo_portal.md > Produces` (the Drone's 50 Space Crystals) and
+/// `factions/gdo/economy.md > ExtractionFacility > Constructs` (the Extraction Plate's 75 Space Crystals).
 const DRONE_COST: u32 = 50;
 const PLATE_COST: u32 = 75;
 
@@ -280,8 +266,7 @@ impl Line {
 }
 
 /// The GDO's income on its reference line (`played::plates_first`), measured as the Colonists' is: over the
-/// [`WINDOW`] centred on `tick`, at 0:00 over the first. The GDO column of [`TABLE`] is this, rounded (design change
-/// 0236).
+/// [`WINDOW`] centred on `tick`, at 0:00 over the first. The GDO column of [`TABLE`] is this, rounded.
 fn gdo_income(g: &Played, tick: Tick) -> f64 {
     let from = tick.saturating_sub(WINDOW / 2);
     f64::from(g.mined(from, from + WINDOW)) / seconds(WINDOW)
@@ -298,7 +283,7 @@ fn delta(measured: f64, design: f64) -> f64 {
 ///   Capacity; the 5th, 11th, 17th and 23rd Drones made deploy, and every deployment completes; the working Drones
 ///   and Beacons at the table's times are the design's where it gives them;
 /// - **each figure**, the Colonists' and the GDO's, within ±15% of the table;
-/// - **the targets** as they read, target 1 as design change 0236 restated it.
+/// - **the targets** as they read.
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn the_colonists_reference_line_against_the_targets() {
@@ -331,7 +316,7 @@ fn the_colonists_reference_line_against_the_targets() {
         .collect();
     assert_eq!(counts, COUNTS, "working Drones and Beacons at the table's times");
 
-    // 0108: each figure, the Colonists' and the GDO's, within ±15% of the table.
+    // Each figure, the Colonists' and the GDO's, within ±15% of the table.
     for (tick, colonists, gdo) in TABLE {
         for (who, income, design) in [
             ("the Colonists", line.income(tick), colonists),
@@ -352,7 +337,7 @@ fn the_colonists_reference_line_against_the_targets() {
     let gdo = |tick: Tick| gdo_income(&g, tick);
     let working = |tick: Tick| line.counts[tick as usize].working();
 
-    // Target 1, as design change 0236 restated it: "Early on, the Colonists lead: from the start to about 1:40". At
+    // Target 1: early on, the Colonists lead, from the start to about 1:40. At
     // every time of the table from 0:00 to 1:40 the Colonists' income is above the GDO's.
     let early: Vec<Tick> = TABLE.iter().map(|&(tick, ..)| tick).filter(|&t| t <= EARLY).collect();
     let leads: Vec<String> = early
@@ -370,10 +355,10 @@ fn the_colonists_reference_line_against_the_targets() {
         );
     }
 
-    // Target 2: "After that, the Colonists grow more slowly (each extra Drone adds less, and every 6th Drone becomes
-    // a Beacon)": to 4:00 less per second and less per working Drone added than before; every 6th Drone deploys
-    // (above). "After that" follows target 1, and so reads, since design change 0236, as after 1:40; it read as
-    // after 2 Drones per patch before 0236, which left targets 2 to 4 unchanged. Both readings are checked.
+    // Target 2: after that, the Colonists grow more slowly (each extra Drone adds less, and every 6th Drone becomes
+    // a Beacon): to 4:00 less per second and less per working Drone added than before; every 6th Drone deploys
+    // (above). "After that" follows target 1, and so reads as after 1:40; reading it as
+    // after 2 Drones per patch leaves targets 2 to 4 unchanged. Both readings are checked.
     let per_second = |from: Tick, to: Tick| (colonists(to) - colonists(from)) / (seconds(to) - seconds(from));
     let per_drone = |from: Tick, to: Tick| (colonists(to) - colonists(from)) / f64::from(working(to) - working(from));
     for split in [EARLY, TWO_PER_PATCH] {
@@ -387,9 +372,10 @@ fn the_colonists_reference_line_against_the_targets() {
         );
     }
 
-    // Target 3: "GDO's full saturation yields more Space Crystals per second, and costs less, than the Colonists at 2
-    // Drones per patch": the GDO's fully plated income above the Colonists' at 2:20, and its 8 plates cheaper than
-    // the Colonists' Drones then, the Beacons' included (the design's "900 Space Crystals, including 2 Beacons").
+    // Target 3: the GDO's full saturation yields more Space Crystals per second, and costs less, than the Colonists at
+    // 2
+    // Drones per patch: the GDO's fully plated income above the Colonists' at 2:20, and its 8 plates cheaper than
+    // the Colonists' Drones then, the Beacons' included (the design's 900 Space Crystals, including 2 Beacons).
     let at_two = line.counts[TWO_PER_PATCH as usize];
     let (gdo_cost, colonists_cost) = (8 * PLATE_COST, (at_two.drones + at_two.beacons) * DRONE_COST);
     println!(
@@ -404,7 +390,7 @@ fn the_colonists_reference_line_against_the_targets() {
     );
     assert_eq!(colonists_cost, 900, "the design's 18 Drones");
 
-    // Target 4: "The Colonists' full saturation yields more than GDO's full saturation", at the design's 24 working
+    // Target 4: the Colonists' full saturation yields more than GDO's full saturation, at the design's 24 working
     // Drones (4:00); and with 24 Drones mining the row without a break: `curve.rs`.
     println!(
         "  target 4: Colonists at 4:00, 24 working Drones, {:.2}; GDO {:.2}",

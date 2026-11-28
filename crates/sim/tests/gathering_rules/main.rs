@@ -1,10 +1,9 @@
-//! The gathering rules of the design answers to questions Q0037 and Q0044 (slice M3-H3;
-//! `factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`, `systems/mechanics/gathering.md > Last
-//! load of a patch`, `systems/mechanics/gathering.md > Interrupted mining`, `systems/mechanics/gathering.md > Other
-//! orders keep the load`, `systems/mechanics/gathering.md > Gather while carrying a load`,
-//! `systems/mechanics/gathering.md > Drop Off order`, `systems/mechanics/gathering.md > When a Gather ends`,
-//! `factions/colonists/units/drone.md > Assigned Drop-off`): one test per Verification point of design changes 0123,
-//! 0127 to 0135, 0137, 0138, 0140, 0141 and 0170 that `gathering/` doesn't already cover, one test binary:
+//! The gathering rules of the design (`factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`,
+//! `systems/mechanics/gathering.md > Last load of a patch`, `systems/mechanics/gathering.md > Interrupted mining`,
+//! `systems/mechanics/gathering.md > Other orders keep the load`, `systems/mechanics/gathering.md > Gather while
+//! carrying a load`, `systems/mechanics/gathering.md > Drop Off order`, `systems/mechanics/gathering.md > When a Gather
+//! ends`, `factions/colonists/units/drone.md > Assigned Drop-off`): one test per Verification point that `gathering/`
+//! doesn't already cover, one test binary:
 //! - `ends`: when a Gather ends, a Deploy queued behind a Drop Off, a patch that runs out under a
 //!   Drone on its way;
 //! - `loads`: Gather while carrying, other orders keep the load, the Drop Off of a mixed group,
@@ -19,8 +18,9 @@
 //! - `remembered`: a Gather on a patch out of sight, by what the player knows of it, and the
 //!   map's patches, known from the start.
 //!
-//! `gathering/` has the others: 0130 (`trip.rs`, `interrupted_mining_collects_nothing_and_frees_the_patch_at_once`)
-//! and 0134's last patch (`depletion.rs`, `with_no_patch_left_a_drone_delivers_its_load_and_idles`). Every test
+//! `gathering/` has the others: interrupted mining (`trip.rs`,
+//! `interrupted_mining_collects_nothing_and_frees_the_patch_at_once`) and the last patch (`depletion.rs`,
+//! `with_no_patch_left_a_drone_delivers_its_load_and_idles`). Every test
 //! runs under the invariants of `TestSim`, checked after every tick.
 
 mod drop_offs;

@@ -1,7 +1,7 @@
 //! What the Recruits build works as any other of its kind: a Recruitment Hall claims its tiles and makes Recruits of
-//! its own lineage (`factions/cults/structures/recruitment_hall.md`, slice M5-C), at the map's edge too, at the
+//! its own lineage (`factions/cults/structures/recruitment_hall.md`), at the map's edge too, at the
 //! Effectiveness the edge leaves it; a Storage takes the loads; and
-//! gatherers taken off to build and sent back keep gathering by M5-D's rules.
+//! gatherers taken off to build and sent back keep gathering.
 
 use sc_sim::{ProductionCommand, Target};
 
@@ -15,15 +15,15 @@ fn made_by(t: &TestSim, hall: ObjectId) -> Vec<(Tick, ObjectId)> {
     })
 }
 
-/// Design change 0387's Verification: "Place a Hall flush against the map edge: it is accepted", and "the built Hall's
-/// capacity and production follow it" (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`: "The part of
-/// its area that lies **off the map yields no Recruitable tiles**"; `factions/cults/structures/recruitment_hall.md >
-/// Effectiveness`: "The total is always the full 10x10 = 100, **off-map tiles included**"). Four Recruits build a Hall
+/// Place a Hall flush against the map edge: it is accepted, and the built Hall's capacity and production follow it
+/// (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`: the part of its area that lies off the map
+/// yields no Recruitable tiles; `factions/cults/structures/recruitment_hall.md > Effectiveness`: the total is always
+/// the full 10x10 = 100, off-map tiles included). Four Recruits build a Hall
 /// flush against the north edge, and four others one in the north-east corner, both edges cutting its area; the exit
 /// of each, side B, faces west, on the map, and its rally point is in the south. Complete, the first claims the 70
 /// tiles of its area on the map, 70%: a capacity of 14 (20 × 70%), and 70 tiles a frame, a Recruit each 275 ticks (192
-/// × 100 / 70, rounded up); the corner one claims 49, 49%: a capacity of 9 (9.8 rounded down, design change 0341 point
-/// 2), a Recruit each 392 ticks. Each makes as many Recruits as its capacity, of its lineage, and then none.
+/// × 100 / 70, rounded up); the corner one claims 49, 49%: a capacity of 9 (9.8 rounded down), a Recruit each 392
+/// ticks. Each makes as many Recruits as its capacity, of its lineage, and then none.
 #[test]
 fn halls_built_at_the_map_edge_follow_their_effectiveness() {
     let mut t = world(8);
@@ -78,7 +78,7 @@ fn halls_built_at_the_map_edge_follow_their_effectiveness() {
 }
 
 /// Four Recruits build a Recruitment Hall (300 Space Crystals, 1440 frames with one): once complete it claims the
-/// tiles of its area, and makes Recruits whose lineage is that Hall (plan decision T56).
+/// tiles of its area, and makes Recruits whose lineage is that Hall.
 #[test]
 fn a_hall_the_recruits_build_makes_recruits_of_its_lineage() {
     let mut t = world(4);
@@ -105,13 +105,13 @@ fn a_hall_the_recruits_build_makes_recruits_of_its_lineage() {
 }
 
 /// Four Recruits gathering from a patch for Storage 1 are taken off by a Build of a Storage nearer to the patch, and
-/// sent back by a Gather once it is complete: they gather on by slice M5-D's rules, each load to the complete Storage
+/// sent back by a Gather once it is complete: they gather on, each load to the complete Storage
 /// nearest to the Recruit, now the one they built, on the side of the patch they come
 /// back to; the loads they carried while building are delivered, not lost.
 #[test]
 fn gatherers_taken_off_to_build_and_sent_back_gather_on() {
     // Storage 1 on tiles (2, 2) to (4, 3); the patch 2 on (7, 2), 128 su from it; the Recruits 3 to 6 beside the
-    // patch; the new Storage on (9, 2) to (11, 3), 64 su from the patch (design change 0380: each 3x2).
+    // patch; the new Storage on (9, 2) to (11, 3), 64 su from the patch (each 3x2).
     let mut scenario = cults().spawn_with(
         sc_sim::SpawnSettings::CrystalPatch {
             starting_amount: 1_000_000,

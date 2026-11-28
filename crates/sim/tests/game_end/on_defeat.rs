@@ -1,9 +1,9 @@
-//! What a defeat does (`core/game_rules.md > On Defeat`, design change 0101): the player's units neutral and
+//! What a defeat does (`core/game_rules.md > On Defeat`): the player's units neutral and
 //! idle, every command of theirs refused, and no producer handed over.
 
 use super::*;
 
-/// Design change 0101's verifications 1 and 2: player 2 is defeated while their Peacekeepers walk, with orders
+/// Player 2 is defeated while their Peacekeepers walk, with orders
 /// queued. In that tick the Peacekeepers become neutral, without orders, standing where they are; player 2 sees
 /// nothing any more and plans no path (`Mover::repath`: nothing was left to plan on their knowledge). Player 1's
 /// units walk up to them without shooting, and an explicit Attack destroys one. Player 3 keeps the game going.
@@ -37,8 +37,9 @@ fn a_defeated_players_units_become_neutral_and_idle() {
         assert_eq!(unit.attack.as_ref().unwrap().target, None);
         stood.push(unit.pos);
     }
-    // Nobody's eyes: no source of player 2's sees a tile, so their tiles are Visible only for the fog delay (design
-    // change 0178), and they keep no planning grid (no unit of theirs walks).
+    // Nobody's eyes: no source of player 2's sees a tile, so their tiles are Visible only for the fog delay, and they
+    // keep
+    // no planning grid (no unit of theirs walks).
     let vision = t.sim().vision().player(P2).unwrap();
     let map = t.sim().map();
     let tiles = (0..map.height() as i32).flat_map(|y| (0..map.width() as i32).map(move |x| TilePos::new(x, y)));
@@ -78,8 +79,8 @@ fn a_defeated_players_units_become_neutral_and_idle() {
     assert!(t.sim().object(ObjectId(7)).is_some(), "the other one is left alone");
 }
 
-/// `> On Defeat`: "nothing they had can be commanded"; design change 0101: refuse every command from that player,
-/// debug commands included. Nobody can give them an object either. The others play on.
+/// Nothing a defeated player had can be commanded (`core/game_rules.md > On Defeat`): every command from that player is
+/// refused, debug commands included. Nobody can give them an object either. The others play on.
 #[test]
 fn every_command_of_a_defeated_player_is_refused() {
     let mut t = three_way();
@@ -133,7 +134,7 @@ fn every_command_of_a_defeated_player_is_refused() {
     assert_eq!(t.sim().objects().count(), before);
 }
 
-/// Plan §9 (the note from M2-D2): a producer handed over to neutral would keep its queue. By T8 that never happens:
+/// A producer handed over to neutral would keep its queue. That never happens:
 /// a defeated player owns no structure, so a Barracks goes with its queue refunded before its
 /// owner is defeated, and nothing neutral is left that produces.
 #[test]

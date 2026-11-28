@@ -3,8 +3,8 @@
 
 use super::*;
 
-/// Design change 0101's verification 3 (the sim's half): in a 1v1, the defeat of one player ends the game in that
-/// tick, with the outcome in the hashed state, and from then on the sim accepts no command at all. It still steps if
+/// In a 1v1, the defeat of one player ends the game in that tick (the sim's half), with the outcome in the hashed
+/// state, and from then on the sim accepts no command at all. It still steps if
 /// asked; nobody is defeated after the end.
 #[test]
 fn a_1v1_ends_with_the_first_defeat() {
@@ -77,8 +77,8 @@ fn three_players_end_with_the_second_defeat() {
     );
 }
 
-/// Design change 0163 (`> End of Game > Draw`: "if the last remaining players or teams are all defeated in the same
-/// tick [...] the game ends as a draw. Nobody wins"), its Verification: two players lose their last structures in
+/// A draw (`core/game_rules.md > End of Game > Draw`): if the last remaining players or teams are all defeated in the
+/// same tick, the game ends as a draw and nobody wins. Two players lose their last structures in
 /// the same tick. The game ends in that tick without a winner, a draw.
 #[test]
 fn players_defeated_in_the_same_tick_draw() {
@@ -98,8 +98,8 @@ fn players_defeated_in_the_same_tick_draw() {
     assert!(!outcome.is_winner(P1) && !outcome.is_winner(P2));
 }
 
-/// Design change 0163 with three players: player 3 is defeated first and the game goes on; then the last two fall in
-/// one tick, and the game is a draw, which player 3 sees too (`> Draw`: "every player sees 'Draw'"): nobody won.
+/// A draw with three players: player 3 is defeated first and the game goes on; then the last two fall in
+/// one tick, and the game is a draw, which player 3 sees too (every player sees a draw): nobody won.
 #[test]
 fn the_last_two_of_three_defeated_in_the_same_tick_draw() {
     let mut t = three_way();

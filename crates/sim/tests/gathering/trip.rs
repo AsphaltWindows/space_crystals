@@ -1,12 +1,11 @@
 //! One Drone's loop (`factions/colonists/units/drone.md > Gathering`): its trip, pinned at 73 ticks (`TRIP`), and
-//! mining interrupted by another order (design change 0130, `systems/mechanics/gathering.md > Interrupted mining`).
+//! mining interrupted by another order (`systems/mechanics/gathering.md > Interrupted mining`).
 
 use super::*;
 
-/// Slice H's first acceptance point: one Drone, the patch 2 grid units from the node. It mines for 32 frames, the
+/// One Drone, the patch 2 grid units from the node. It mines for 32 frames, the
 /// patch loses 8 as the mining ends, it unloads for 2 frames, and the bank rises by 8 at the end of each drop-off.
-/// The trip time with DragMovement is pinned here and recorded in `economy/gathering.rs`: 73 ticks
-/// with the Drone's numbers of design change 0205 (81 before them).
+/// The trip time with DragMovement is pinned here and recorded in `economy/gathering.rs`: 73 ticks.
 #[test]
 fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {
     let mut t = one_patch(1500).start();
@@ -57,8 +56,8 @@ fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {
     assert_eq!(t.sim().returning_drones(id(2)), [id(3)]);
 }
 
-/// Design change 0130 (`systems/mechanics/gathering.md > Interrupted mining`; its Verification: "Order a mining Drone
-/// away at frame 20: it carries nothing; another waiting Drone starts mining that patch immediately"): the Drone that
+/// Order a mining Drone away at frame 20 (`systems/mechanics/gathering.md > Interrupted mining`): it carries nothing;
+/// another waiting Drone starts mining that patch immediately: the Drone that
 /// waited mines from that very tick.
 #[test]
 fn interrupted_mining_collects_nothing_and_frees_the_patch_at_once() {

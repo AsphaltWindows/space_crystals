@@ -1,10 +1,9 @@
-//! The oriented soak of slice M5-V1 (`tests/oriented/soak.rs`) with crushers: Hands of Heaven (64 × 40 su, tracked,
+//! The oriented soak (`tests/oriented/soak.rs`) with crushers: Hands of Heaven (64 × 40 su, tracked,
 //! their Silhouettes turning with their facing) among Peacekeepers and Recruits (Light Infantry) and Guards (Heavy
 //! Infantry), each kind half player 1's and half player 2's, on random maps of walls with gaps, under seeded random
 //! orders. `TestSim` checks the invariants after every tick, the no-overlap invariant I1 among them, with no exception:
 //! a crusher's move passes through its crushable enemies and overlaps them only within the tick of contact, after which
-//! they are dead and gone (the plan's "one exception: a moving crusher with an enemy crushable, in the tick of contact,
-//! after which it is dead" is checked here, crush by crush, instead).
+//! they are dead and gone (checked here, crush by crush).
 
 use std::collections::BTreeMap;
 
@@ -114,9 +113,9 @@ fn soak(seed: u64) -> TestSim {
 
 /// The invariants hold after every tick (`TestSim`), and so do the crushes, each in the tick it comes in: the crushed
 /// unit is a Light Infantry of an enemy of its crusher, a Hand of Heaven, and is out of the game; the crusher moved or
-/// turned in the tick (`movement::crush`: "while the crusher has any speed", Moving, Reversing or Stopping, design
-/// change 0453, or a spin in place, design change 0418). Nothing dies of damage. No unit is on its way for ever without getting anywhere (as in
-/// the oriented soak, design change 0024). The Hands of Heaven crush, and get where they are sent. The same seed
+/// turned in the tick (`movement::crush`: while the crusher has any speed, Moving, Reversing or Stopping, or a spin in
+/// place). Nothing dies of damage. No unit is on its way for ever without getting anywhere (as in
+/// the oriented soak). The Hands of Heaven crush, and get where they are sent. The same seed
 /// again gives the same state, and so does the replay.
 ///
 /// Seeds 1 and 2: 44 and 36 of the 48 Light Infantry crushed; of the Hands of Heaven's moves, 3 and 10 arrived, 8

@@ -3,8 +3,9 @@
 
 use super::*;
 
-/// `> Patch Occupancy (one Drone per patch)`: two Drones reach a patch in the same tick. The lower id mines; the
-/// other "goes to the nearest unoccupied patch to itself instead": the nearer of the two free ones.
+/// `factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`: two Drones reach a patch in the same
+/// tick. The lower id mines; the other goes to the nearest unoccupied patch to itself instead: the nearer of the two
+/// free ones.
 #[test]
 fn of_two_drones_arriving_together_the_lower_id_mines_and_the_other_goes_to_the_nearest_free_patch() {
     // Patches 1 to 3, node 4, Drone 5 south of patch 1 and Drone 6 north of it, as far away.
@@ -33,9 +34,9 @@ fn of_two_drones_arriving_together_the_lower_id_mines_and_the_other_goes_to_the_
     assert_eq!(remaining(&t, 3), 1500, "nobody went to the farther one");
 }
 
-/// `> Patch Occupancy`: "If no patch is unoccupied, it waits at the current patch and mines as soon as it frees
-/// up". Design change 0133 with the Director's choice: of the Drones waiting there, the lowest id mines next,
-/// whoever came first. Design change 0131: a patch its owner has never seen is no patch to go to, re-check after
+/// `factions/colonists/units/drone.md > Patch Occupancy`: if no patch is unoccupied, it waits at the current patch and
+/// mines as soon as it frees up. Of the Drones waiting there, the lowest id mines next,
+/// whoever came first. A patch its owner has never seen is no patch to go to, re-check after
 /// re-check.
 #[test]
 fn with_no_patch_free_drones_wait_and_the_lowest_id_mines_next() {
@@ -71,8 +72,10 @@ fn with_no_patch_free_drones_wait_and_the_lowest_id_mines_next() {
     assert_eq!(remaining(&t, 2), 1500);
 }
 
-/// `> Patch Occupancy`: "from any player — an enemy Drone mining a patch blocks your Drones too". Design change
-/// 0135 (`> Assigned Drop-off > Drop-off gone`): a Drone whose owner has no Egress Node idles holding its load.
+/// `factions/colonists/units/drone.md > Patch Occupancy`: occupancy is from any player, so an enemy Drone mining a
+/// patch
+/// blocks your Drones too. A Drone whose owner has no Egress Node idles holding its load
+/// (`factions/colonists/units/drone.md > Assigned Drop-off > Drop-off gone`).
 #[test]
 fn an_enemy_drone_mining_a_patch_blocks_it() {
     // Patch 1, player 1's node 2 and Drone 3 (south, far), player 2's Drone 4 (north, near).

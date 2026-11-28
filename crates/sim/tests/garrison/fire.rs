@@ -1,8 +1,7 @@
-//! The occupants' fire (`factions/cults/structures/garrison.md`: "Infantry enter the Garrison and fire from inside it:
-//! Recruits fire **as if they were Militants** [...], while Militants and Gunners fire their own weapons. Without units
-//! inside, the Garrison does not attack"; `> Garrisoning > Range bonus`, `> Targets`; design change 0450:
-//! "**Disciples and illusions don't fire** from inside"), from its footprint (`combat::occupants`). The illusions' part
-//! of 0450 is `tests/mirage/`'s.
+//! The occupants' fire (`factions/cults/structures/garrison.md`): infantry enter the Garrison and fire from inside it:
+//! Recruits fire as if they were Militants, while Militants and Gunners fire their own weapons; without units inside,
+//! the Garrison does not attack; `> Garrisoning > Range bonus`, `> Targets`; Disciples and illusions don't fire from
+//! inside. Fired from its footprint (`combat::occupants`). The illusions' part is `tests/mirage/`'s.
 //!
 //! The targets are player 2's Recruits holding position, harmless at a distance (a melee attack), each seen by a
 //! "spotter" of player 1's 2 grid units beyond it (a Recruit holding position too), so that what the occupants fire at
@@ -81,11 +80,11 @@ fn died(t: &TestSim, id: ObjectId) -> bool {
         .any(|(_, e)| matches!(e, SimEvent::Died { id: dead, .. } if *dead == id))
 }
 
-/// Design change 0319's verification: "A Garrison with 4 Militants fires at range 5." The Militant's Range of 4 grid
-/// units with the Garrison's bonus of 1 (`> Range bonus`: "**Militants and Gunners** inside get **+1 grid unit of
-/// Range**"), from the footprint's edge ("**Range** is measured **from the Garrison's edge** (its footprint)"): a target
+/// A Garrison with 4 Militants fires at range 5. The Militant's Range of 4 grid
+/// units with the Garrison's bonus of 1 (`factions/cults/structures/garrison.md > Garrisoning > Range bonus`: Militants
+/// and Gunners inside get +1 grid unit of Range, measured from the Garrison's edge, its footprint): a target
 /// 4.9 grid units off it is hit, by the four, until it dies; one 5.1 grid units off it, which player 1 sees, never.
-/// Every shot leaves from the footprint's edge nearest its target (plan decision T72), the east edge level with the
+/// Every shot leaves from the footprint's edge nearest its target, the east edge level with the
 /// first.
 #[test]
 fn a_garrison_with_four_militants_fires_at_range_5() {
@@ -119,12 +118,12 @@ fn a_garrison_with_four_militants_fires_at_range_5() {
     assert_eq!(inside(&t, G1), militants, "they fire from inside");
 }
 
-/// `> Garrisoning > Weapons`: "a Recruit inside attacks with the Militant's AttackAttributes (see Militant)", at "the
-/// Militant's normal Range" of 4 grid units, no bonus, and "**Augmentations don't change the borrowed attack**: a
-/// Recruit inside fires the Militant's attack unchanged": a Recruit with both augmentations deals the Militant's 4 a hit
+/// `factions/cults/structures/garrison.md > Garrisoning > Weapons`: a Recruit inside attacks with the Militant's
+/// AttackAttributes, at the Militant's normal Range of 4 grid units, no bonus, and augmentations don't change the
+/// borrowed attack: a Recruit with both augmentations deals the Militant's 4 a hit
 /// (its own blow is 3), a shot every 8 ticks (Aim 2, Firing 2, Cooldown 1, Reload 3), on a target 3.9 grid units off
-/// the footprint, and never on one 4.1 off it. No longer a Disciple, which fires nothing (design change 0450,
-/// [`disciples_inside_dont_fire_and_a_recruit_with_them_does`]).
+/// the footprint, and never on one 4.1 off it. No longer a Disciple, which fires nothing
+/// ([`disciples_inside_dont_fire_and_a_recruit_with_them_does`]).
 #[test]
 fn a_recruit_inside_fires_the_militants_attack_unchanged() {
     {
@@ -166,9 +165,10 @@ fn a_recruit_inside_fires_the_militants_attack_unchanged() {
     }
 }
 
-/// `> Garrisoning > Weapons`: "Militants and Gunners use their own AttackAttributes", the Gunner's TailDisjointed shot
-/// (`factions/cults/units/gunner.md`: Range 5, MinRange 2), with the bonus (Range 6), "**Range** is measured **from the
-/// Garrison's edge** (its footprint), including a Gunner's MinRange": a target 5.9 grid units off the footprint is hit,
+/// `factions/cults/structures/garrison.md > Garrisoning > Weapons`: Militants and Gunners use their own
+/// AttackAttributes, the Gunner's TailDisjointed shot
+/// (`factions/cults/units/gunner.md`: Range 5, MinRange 2), with the bonus (Range 6), measured from the Garrison's edge
+/// (its footprint), including a Gunner's MinRange: a target 5.9 grid units off the footprint is hit,
 /// 16 a shot, its shots leaving from the footprint's edge nearest it; one 1.9 grid units off it (too close) and one 6.1
 /// off it (too far), both seen, never.
 #[test]
@@ -199,7 +199,7 @@ fn a_gunner_inside_fires_its_own_shots_from_the_footprint() {
     }
 }
 
-/// "Without units inside, the Garrison does not attack": a target right beside it is never shot at while it is empty,
+/// Without units inside, the Garrison does not attack: a target right beside it is never shot at while it is empty,
 /// and is as soon as a Militant is inside.
 #[test]
 fn an_empty_garrison_does_not_attack() {
@@ -221,10 +221,10 @@ fn an_empty_garrison_does_not_attack() {
     assert!(hits_on(&t, near).iter().any(|&(_, attacker, _)| attacker == militant));
 }
 
-/// Design change 0450's Verification, its first two steps: "Put 2 Disciples in a Garrison near an enemy: the
-/// Garrison doesn't fire. Add a Recruit: it fires (the Militant's attack)." Two Disciples go in, and an enemy 1 grid unit
-/// off the footprint is never shot at; a Recruit joins them, and it alone fires at the enemy, 4 a hit. (The third step,
-/// with illusions in place of the Disciples, is `tests/mirage/`'s.)
+/// Disciples don't fire from inside: put 2 Disciples in a Garrison near an enemy and the
+/// Garrison doesn't fire; add a Recruit and it fires (the Militant's attack). Two Disciples go in, and an enemy 1 grid
+/// unit off the footprint is never shot at; a Recruit joins them, and it alone fires at the enemy, 4 a hit. (The case
+/// with illusions in place of the Disciples is `tests/mirage/`'s.)
 #[test]
 fn disciples_inside_dont_fire_and_a_recruit_with_them_does() {
     let mut t = base().start();
@@ -254,9 +254,10 @@ fn disciples_inside_dont_fire_and_a_recruit_with_them_does() {
     assert!(shots(&t).iter().all(|s| !disciples.contains(&s.1)));
 }
 
-/// `> Targets`: "each unit inside **picks its own target** by the normal targeting rules (as the Laser Turret:
-/// factions/syndicate/structures/laser_turret.md > Targeting)", which "**keeps its target** while the target stays
-/// valid and in range". A Militant and a Recruit inside, and a target 4.5 grid units off the footprint, which only the
+/// `factions/cults/structures/garrison.md > Garrisoning > Targets`: each unit inside picks its own target by the normal
+/// targeting rules (as the Laser Turret: factions/syndicate/structures/laser_turret.md > Targeting), and keeps its
+/// target while the target stays valid and in range. A Militant and a Recruit inside, and a target 4.5 grid units off
+/// the footprint, which only the
 /// Militant reaches (5 to the Recruit's 4): the Militant fires at it, the Recruit at nothing. A second target 3.5 off
 /// it comes: the Recruit takes it, and the Militant keeps its own, though the new one is closer.
 #[test]

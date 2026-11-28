@@ -1,12 +1,12 @@
-//! "**No friendly crushing**: crushers cannot run over their own or allied crushable units; those remain hard
-//! obstacles and crushers must path around them" (`systems/units.md > UnitCollision > Crushing`). Every player is
+//! No friendly crushing: crushers cannot run over their own or allied crushable units; those remain hard obstacles and
+//! crushers must path around them (`systems/units.md > UnitCollision > Crushing`). Every player is
 //! their own side so far (`economy::defeat::allied`): there are no allies to try.
 
 use sc_sim::{MoveStatus, ObjectId, OrderKind, SpawnAt};
 
 use super::{HAND, P1, RECRUIT, alive, any_died, centre, crushes, flat, move_to};
 
-/// The plan's acceptance: "Own and allied Light Infantry stop it, and it goes round them." Two of player 1's Recruits
+/// Own and allied Light Infantry stop it, and it goes round them. Two of player 1's Recruits
 /// hold their position one behind the other on its own Hand of Heaven's way east (holding, they don't make way): the
 /// tank meets the first and goes round both, and gets where it was sent. Nobody is crushed, and the Recruits never
 /// move.

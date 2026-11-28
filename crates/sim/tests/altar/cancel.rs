@@ -1,10 +1,10 @@
-//! X at the Altar (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`: "**X: Cancel Production**:
-//! removes the last entry from AugmentationQueue, refunds its full Space Crystals cost, and returns its reserved unit to
-//! StoredUnits. Only available if AugmentationQueue is not empty.").
+//! X at the Altar (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`): it removes the last entry
+//! from AugmentationQueue, refunds its full Space Crystals cost, and returns its reserved unit to StoredUnits. It is
+//! only available if AugmentationQueue is not empty.
 
 use super::*;
 
-/// The brief's acceptance: "Cancel: X refunds the last order and returns its unit." Enhanced Constitution for a Recruit
+/// Cancel: X refunds the last order and returns its unit. Enhanced Constitution for a Recruit
 /// and Both for a Militant: X takes the Both back, its 50 Space Crystals and its Militant free again
 /// (`SimEvent::AugmentCancelled`); a second X the order under way, 30 of its 48 ticks in, its
 /// progress lost. All 75 back, every unit free and as it went in, nothing comes out; a third X has nothing to take.

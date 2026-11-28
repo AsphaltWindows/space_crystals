@@ -1,8 +1,7 @@
-//! Design change 0451 at the Factory (`core/entities.md > Entrance and exit > Exit Doorway` point 7: "a newly
-//! released vehicle whose rally point is already taken by parked vehicles **parks at the nearest free spot around
-//! the point**"; `sim/producers/park.rs`), its Verification's "Also five Raptors and five Twisters at the Factory,
-//! with the default point", and "With the point cleared, the stall stays the player's". The
-//! Chop Shop's cases are `tests/chop_shop/parking.rs`'.
+//! Parking at the Factory (`core/entities.md > Entrance and exit > Exit Doorway` point 7; `sim/producers/park.rs`): a
+//! newly released vehicle whose rally point is already taken by parked vehicles parks at the nearest free spot around
+//! the point. Five Raptors and five Twisters at the Factory with the default point; and with the point cleared, the
+//! stall stays the player's. The Chop Shop's cases are `tests/chop_shop/parking.rs`'.
 
 use super::*;
 
@@ -25,7 +24,7 @@ fn release_all(t: &mut TestSim, count: usize, settle: Tick) -> Vec<ObjectId> {
     produced(t, WORKS).into_iter().map(|(_, unit)| unit).collect()
 }
 
-/// "Also five Raptors and five Twisters at the Factory, with the default point": queued at once, the five Raptors
+/// Five Raptors and five Twisters at the Factory, with the default point: queued at once, the five Raptors
 /// first, they come out one after the other, the Factory never waiting for its doorway, and park round the rally point
 /// it starts with: the first on it, each of the others at the free spot nearest it where it fits as it comes out,
 /// none farther from it than the parking radius (3 grid units, `Production::parking_radius_gu`) and its own reach, the
@@ -76,8 +75,9 @@ fn five_raptors_and_five_twisters_park_round_the_default_rally_point() {
     );
 }
 
-/// "With the point cleared, the stall stays the player's" (design change 0447: "A cleared vehicle building leaves the
-/// stall to the player"): the new Factory's rally point cleared by Set Rally Point on itself, as a right-click on it
+/// With the point cleared, the stall stays the player's (`core/entities.md > Entrance and exit > Exit Doorway` point
+/// 7: a cleared vehicle building leaves the stall to the player): the new Factory's rally point cleared by Set Rally
+/// Point on itself, as a right-click on it
 /// does, and three Raptors queued, the first drives straight out of side B and parks just clear of it; the second
 /// comes out behind it, fully inside the doorway, touching it, and stands there; the third waits inside, the Factory
 /// waiting, for as long as the player leaves them. Moved off by the player, the first makes way, and the third comes

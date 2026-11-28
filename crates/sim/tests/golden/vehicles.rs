@@ -1,5 +1,6 @@
-//! The Seekers' golden game (slice M5-N6, `factions/cults/structures/chop_shop.md`, `factions/cults/units/seeker.md`): a
-//! Chop Shop trains two Seekers of four Recruits, which drive out of its doorway on side C to their rally point and then
+//! The Seekers' golden game (`factions/cults/structures/chop_shop.md`, `factions/cults/units/seeker.md`): a
+//! Chop Shop trains two Seekers of four Recruits, which drive out of its doorway on side C to their rally point and
+//! then
 //! fight two Militants and two Guards, their turrets firing on the move.
 
 use std::cell::RefCell;
@@ -61,17 +62,16 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 }
 
 /// Player 1's four Recruits (ids 2–5) go into its Chop Shop (id 1) in tick 1; at [`TRAIN`] it sets its rally point west
-/// of it and queues two Seekers (`factions/cults/structures/chop_shop.md > Placeholder stats`: "**Seeker**: 2 Recruits,
-/// 75 Space Crystals, 320 frames"), all its 150 Space Crystals, each of the two Recruits inside the longest of those
+/// of it and queues two Seekers (`factions/cults/structures/chop_shop.md > Placeholder stats`: 2 Recruits,
+/// 75 Space Crystals, 320 frames each), all its 150 Space Crystals, each of the two Recruits inside the longest of
+/// those
 /// left. Each comes out at its tick of [`OUT`], the first of its two Recruits, half inside the
 /// middle of side C and facing out of it, and drives to the rally point. At [`ATTACK`] the two AttackMove onto player
 /// 2's Militants (ids 6, 7) and the Guards (ids 8, 9) behind them: they kill the two Militants, a Guard kills one of
-/// them, and the other kills both Guards (as the game played when it was made). Until [`TRAIN`] the Chop Shop
-/// has the rally point it starts with, 3 grid units out of side C, which the game's own replaces:
-/// re-blessed for it, the checkpoints of ticks 0 and 32 alone moved. The second Seeker, the rally point taken
-/// by the first, parks at the free spot nearest it rather than stopping behind it (design change 0451,
-/// `sim/producers/park.rs`): re-blessed for it, the checkpoints from tick 704 on moved, the game the same with the
-/// parking switched off (`Production::parking_radius_gu` 0), and the fight ending as before.
+/// them, and the other kills both Guards. Until [`TRAIN`] the Chop Shop
+/// has the rally point it starts with, 3 grid units out of side C, which the game's own replaces. The second Seeker,
+/// the rally point taken by the first, parks at the free spot nearest it rather than stopping behind it
+/// (`sim/producers/park.rs`); the game is the same with the parking switched off (`Production::parking_radius_gu` 0).
 pub(crate) fn cults_vehicles() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(40, 18)).spawn(ObjectKind::ChopShop, Some(P1), SpawnAt::Tile(TilePos::new(30, 8)));

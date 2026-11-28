@@ -1,16 +1,17 @@
-//! Release at the Altar (design change 0337, `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] >
-//! AugmentMenu[UnitType, State]`: "In every state: **A: Release** (free no-op, 4 frames, placeholder; the unit walks
-//! out unchanged; README > Choosing Recruits, Release and Eject All)"), of a unit of a type and a state
-//! (`ProductionCommand::ReleaseOf`), a fully augmented one's too, and Eject All (`factions/cults/augmentation.md >
-//! Altar > Eject All`: "ejects all StoredUnits from the exit side in a rapid stream. Units reserved by a queued order
-//! are not ejected").
+//! Release at the Altar (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType,
+//! State]`): in every state, A is a Release, a free no-op of 4 frames (a placeholder) in which the unit walks out
+//! unchanged (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`), of a unit of a type
+//! and a state (`ProductionCommand::ReleaseOf`), a fully augmented one's too, and Eject All
+//! (`factions/cults/augmentation.md > Altar > Eject All`), which ejects all StoredUnits from the exit side in a rapid
+//! stream, but not units reserved by a queued order.
 
 use super::*;
 
-/// The brief's acceptance: "Release: free, 4 frames; the unit comes out unchanged, to the rally." Of a Militant and a
+/// Release: free, 4 frames; the unit comes out unchanged, to the rally. Of a Militant and a
 /// Gunner with Improved Metabolism and a Plain Militant, AugmentMenu\[Militant, Improved Metabolism only\]'s A reserves
 /// the Metabolism Militant, and costs nothing; a second has no Metabolism Militant left, the Gunner being of another
-/// type. 4 ticks later, the command's counting, the Militant comes out of side C as it went in (`SimEvent::LeftBuilding`,
+/// type. 4 ticks later, the command's counting, the Militant comes out of side C as it went in
+/// (`SimEvent::LeftBuilding`,
 /// nothing augmented) and walks to the rally point.
 #[test]
 fn a_release_lets_a_unit_of_the_type_and_state_out_unchanged_4_ticks_later() {
@@ -56,9 +57,9 @@ fn a_release_lets_a_unit_of_the_type_and_state_out_unchanged_4_ticks_later() {
     assert!(o.pos.distance(RALLY) < 40.0, "at the rally point: {}", o.pos);
 }
 
-/// The brief's acceptance: "Fully augmented units: one enters; its R tile is enabled with Release
-/// only; Release or Eject All brings it out." (`> Entry`: "Fully augmented units (both Augmentations already applied)
-/// can also enter, but there is nothing to apply to them"; the tile is the client's, `crates/game/tests/commands/
+/// Fully augmented units: one enters; its R tile is enabled with Release
+/// only; Release or Eject All brings it out. (`factions/cults/augmentation.md > Altar > Entry`: fully augmented units
+/// can also enter, but there is nothing to apply to them; the tile is the client's, `crates/game/tests/commands/
 /// altar.rs`.) Two Disciples with both go in, and every order is refused them; a Release lets the first one in out,
 /// unchanged; Eject All the other.
 #[test]
@@ -86,7 +87,8 @@ fn a_fully_augmented_unit_goes_in_and_a_release_or_eject_all_brings_it_out() {
     assert_eq!(produced(&t), []);
 }
 
-/// `> Eject All`: "Units reserved by a queued order are not ejected". Eject All while a Gunner is augmented: the
+/// Eject All does not eject units reserved by a queued order (`factions/cults/augmentation.md > Altar > Eject All`).
+/// Eject All while a Gunner is augmented: the
 /// Recruit and the Militant come out one after the other, unchanged; the Gunner stays inside, and comes out with its
 /// Augmentation once its order is done.
 #[test]

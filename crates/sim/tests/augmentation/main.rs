@@ -1,13 +1,14 @@
-//! A Cults infantry unit's Augmentations in the game (slice M5-N1a, plan decision T73;
-//! `factions/cults/augmentation.md > Increments`, `factions/cults/augmentation.md > Augmentation Effects`), through
-//! the gate: a debug command gives them (`DebugCommand::SetAugmentation`, until the Altar does in slice M5-N1b), and
-//! the unit's stats follow at once, read through the accessors at its owner's research levels: "No research" for
+//! A Cults infantry unit's Augmentations in the game (`factions/cults/augmentation.md > Increments`,
+//! `factions/cults/augmentation.md > Augmentation Effects`), through
+//! the gate: a debug command gives them (`DebugCommand::SetAugmentation`), and
+//! the unit's stats follow at once, read through the accessors at its owner's research levels: no research for
 //! everyone until the Temple, other levels through `Research::at`.
 //! - `stats`: the amounts, an unarmed unit's and an armed one's, and units that move and strike by them;
 //! - `hp`: a unit's HP when its MaxHP changes;
 //! - `kinds`: a unit trained into infantry keeps its Augmentations;
 //! - `gate`: the debug command's refusals;
-//! - `raw_reads`: no code reads the stats past the accessors (`docs/architecture/object-model-state.md > Object model > Augmented stats`).
+//! - `raw_reads`: no code reads the stats past the accessors (`docs/architecture/object-model-state.md > Object model >
+//!   Augmented stats`).
 //!
 //! The table at every level, and a kind change into a vehicle, are the sim's unit tests' (`augmentation/tests.rs`,
 //! `sim/kinds/tests.rs`). Every test runs under the invariants of `TestSim`.

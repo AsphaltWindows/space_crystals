@@ -1,4 +1,4 @@
-//! A patch the Drone can't get to (design change 0141, `factions/colonists/units/drone.md > Patch Occupancy > A patch
+//! A patch the Drone can't get to (`factions/colonists/units/drone.md > Patch Occupancy > A patch
 //! it can't reach`): walled off by units, or by terrain.
 
 use super::*;
@@ -38,8 +38,8 @@ fn walled(b: bool) -> TestSim {
     t
 }
 
-/// Design change 0141 (its Verification: "Wall off a patch with idle tanks: the Drone switches to another free
-/// patch"): a patch the Drone can't get within MiningReach of is handled like an occupied one. The leg that ends
+/// Wall off a patch with idle tanks: the Drone switches to another free
+/// patch. A patch the Drone can't get within MiningReach of is handled like an occupied one. The leg that ends
 /// short of it is its arrival there, and the search skips the patch its owner's map shows no way to (C), nearer as
 /// it is.
 #[test]
@@ -62,8 +62,8 @@ fn a_drone_shut_out_of_its_patch_by_units_goes_to_another_free_one() {
     assert_eq!((remaining(&t, 1), remaining(&t, 2)), (1500, 1500));
 }
 
-/// Design change 0141 (its Verification: "if none, it waits near the wall and resumes once a tank moves"): with no
-/// other free patch it can get to, the Drone waits as close as it got, tries again at the waiting interval, and
+/// With no other free patch it can get to, the Drone waits near the wall and resumes once a tank moves: it waits as
+/// close as it got, tries again at the waiting interval, and
 /// mines once the way is clear. C, free and in sight, is never a patch to go to: nothing gets there.
 #[test]
 fn with_no_other_patch_it_waits_at_the_wall_and_mines_once_the_way_clears() {

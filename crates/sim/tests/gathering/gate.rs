@@ -58,7 +58,7 @@ fn the_gate_rejects_invalid_worker_commands_and_they_change_nothing() {
         (drop_at(&[5], 1), Reject::NotDropOff(id(1))),
         (drop_at(&[5], 99), Reject::UnknownObject(id(99))),
         (drop_at(&[8], 4), Reject::NotOwned(id(8))),
-        // Design change 0140: no Drone of them carries anything.
+        // No Drone of them carries anything.
         (drop_at(&[5, 6], 4), Reject::NothingToDeliver),
         (set_drop_off(P1, &[6], 4), Reject::LacksAbility),
         (set_drop_off(P1, &[5], 7), Reject::NotDropOff(id(7))),
@@ -77,7 +77,7 @@ fn the_gate_rejects_invalid_worker_commands_and_they_change_nothing() {
     twin.run(3);
     assert_eq!(t.sim().state_hash(), twin.sim().state_hash(), "they changed nothing");
 
-    // The valid forms; the units that aren't workers ignore them (a valid Drop Off is `gathering_rules`, for 0140).
+    // The valid forms; the units that aren't workers ignore them (a valid Drop Off is `gathering_rules`').
     let valid = [gather_at(&[5, 6], 1), set_drop_off(P1, &[5, 6], 4), gather_at(&[5], 3)];
     for cmd in &valid {
         assert_eq!(t.sim().validate(cmd), Ok(()), "{cmd:?}");

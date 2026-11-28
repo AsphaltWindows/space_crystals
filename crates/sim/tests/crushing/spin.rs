@@ -1,7 +1,7 @@
-//! Design change 0418's Verification (`systems/units.md > UnitCollision > Crushing`: "**Turning in place crushes**: a
-//! crusher turning in place (Stationary + Turning) **crushes the crushable enemies its turning Silhouette sweeps
-//! over**; they don't block the spin. Own and allied crushable units still block it (No friendly crushing): the spin
-//! stops at contact. A crusher that is stationary and **not** turning stays a hard obstacle"). A Hand of Heaven stands
+//! Turning in place crushes (`systems/units.md > UnitCollision > Crushing`): a crusher turning in place (Stationary +
+//! Turning) crushes the crushable enemies its turning Silhouette sweeps over; they don't block the spin. Own and allied
+//! crushable units still block it (no friendly crushing): the spin stops at contact. A crusher that is stationary and
+//! not turning stays a hard obstacle. A Hand of Heaven stands
 //! on (6, 4) facing east, and an infantry stands against the middle of its south side; the tank is sent due south,
 //! which it spins to face first (from rest every turn is a spin, `docs/movement.md > 6.12`).
 
@@ -17,8 +17,8 @@ fn against_its_side() -> Vec2 {
     centre(6, 4) + Vec2::new(0.0, HAND_HALF.y + INFANTRY_HALF)
 }
 
-/// "Put an enemy Light Infantry against a stopped Hand of Heaven's side, then order the tank to face it: the tank
-/// turns and the infantry dies when the hull sweeps it." Player 2's Peacekeeper is crushed in the tank's first tick of
+/// Put an enemy Light Infantry against a stopped Hand of Heaven's side, then order the tank to face it: the tank
+/// turns and the infantry dies when the hull sweeps it. Player 2's Peacekeeper is crushed in the tank's first tick of
 /// turning, before it has moved: its side swings into the Peacekeeper as its front turns south. It turns on, the
 /// Peacekeeper no obstacle, and goes where it was sent.
 #[test]
@@ -47,10 +47,10 @@ fn an_enemy_against_its_side_dies_as_it_turns_to_face_it() {
     assert!(!any_died(&t));
 }
 
-/// "Same with an own Recruit: the tank stops turning at contact; nobody dies." Player 1's Recruit holds its position
+/// The same with an own Recruit: the tank stops turning at contact; nobody dies. Player 1's Recruit holds its position
 /// against the tank's side, so it doesn't make way: the tank's spin is cut at once, every degree of it turning its side
-/// into the Recruit, and it turns none of it while the Recruit is there (it creeps out of the contact instead, design
-/// change 0035). Nobody is crushed, nobody dies, and the Recruit never moves.
+/// into the Recruit, and it turns none of it while the Recruit is there (it creeps out of the contact instead).
+/// Nobody is crushed, nobody dies, and the Recruit never moves.
 #[test]
 fn an_own_recruit_there_stops_the_turn_at_contact_and_nobody_dies() {
     let mut t = (flat(12, 12))
@@ -68,7 +68,7 @@ fn an_own_recruit_there_stops_the_turn_at_contact_and_nobody_dies() {
     assert_eq!(t.pos(2), recruit, "the Recruit held its ground");
 }
 
-/// "A stopped, non-turning tank: enemy infantry can't walk into it." Player 2's Peacekeeper, sent through an idle
+/// A stopped, non-turning tank: enemy infantry can't walk into it. Player 2's Peacekeeper, sent through an idle
 /// Hand of Heaven to the far side of it, goes round it, and nobody is crushed: the tank neither moves nor turns.
 #[test]
 fn a_tank_that_stands_and_does_not_turn_lets_no_enemy_walk_into_it() {

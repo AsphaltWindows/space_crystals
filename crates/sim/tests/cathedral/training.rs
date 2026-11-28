@@ -1,14 +1,14 @@
-//! Training a Disciple (`factions/cults/structures/cathedral.md > Training`: "queuing an order deducts its Space
+//! Training a Disciple (`factions/cults/structures/cathedral.md > Training`): queuing an order deducts its Space
 //! Crystals cost and reserves one Recruit; when the order finishes, the Recruit is consumed and the trained unit exits
-//! to the RallyPoint"; "**Disciple**: 1 Recruit, 75 Space Crystals, 320 frames"): paid and reserved when queued, the
+//! to the RallyPoint. Paid and reserved when queued, the
 //! Recruit that entered first first, out of side C as a Disciple once trained, with its energy
-//! (`factions/cults/units/disciple.md > Placeholder stats`: "Energy - MaxEnergy 200; starts at 50; regenerates 0.5 per
-//! second"), toward the rally point, and X.
+//! (`factions/cults/units/disciple.md > Placeholder stats`: MaxEnergy 200, starts at 50, regenerates 0.5 per
+//! second), toward the rally point, and X.
 
 use super::*;
 
-/// The plan's acceptance: "with a Temple owned and a Recruit inside, KindMenu\[Plain\] Q costs 75 SC and
-/// takes 320 frames. A Disciple leaves through C with 50 energy". The Recruit that entered first is reserved at once
+/// With a Temple owned and a Recruit inside, KindMenu\[Plain\] Q costs 75 Space Crystals and
+/// takes 320 frames. A Disciple leaves through C with 50 energy. The Recruit that entered first is reserved at once
 /// and no longer free; 320 ticks of training, the command's tick counting as a producer's, and it comes out into the
 /// doorway of side C as a Disciple, the same unit (`SimEvent::KindChanged`, no `Spawned`), its energy its type's start,
 /// and walks to the rally point, regenerating on the way.
@@ -70,8 +70,8 @@ fn q_pays_75_space_crystals_and_a_disciple_comes_out_320_ticks_later_with_50_ene
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// The plan's acceptance: the Disciple "reaches 200 after 300 s". At 0.5 a second, 2048 of `Object::energy`'s units a
-/// tick (plan decision T75), the 150 points from its start take 4800 ticks to the tick: below 200 a tick before, at
+/// The Disciple reaches 200 energy after 300 s. At 0.5 a second, 2048 of `Object::energy`'s units a
+/// tick, the 150 points from its start take 4800 ticks to the tick: below 200 a tick before, at
 /// 200 then, and there it stays.
 #[test]
 fn the_disciple_trained_reaches_200_energy_300_seconds_after_it_comes_out() {
@@ -94,8 +94,8 @@ fn the_disciple_trained_reaches_200_energy_300_seconds_after_it_comes_out() {
     assert_eq!(energy(&t, disciple), Some(200.0), "never above it");
 }
 
-/// Design change 0332 (`factions/cults/structures/README.md`: "first in, first trained"; the Cathedral's "training
-/// orders are queueable and serial"): two Disciples queued in one tick reserve the first two in, in order, and come out
+/// First in, first trained (`factions/cults/structures/README.md`; the Cathedral's training orders are queueable and
+/// serial): two Disciples queued in one tick reserve the first two in, in order, and come out
 /// one after the other, the second's training starting the tick after the first came out.
 #[test]
 fn the_recruits_that_entered_first_are_trained_first() {
@@ -116,7 +116,7 @@ fn the_recruits_that_entered_first_are_trained_first() {
     assert_eq!(inside(&t, C1), [order[2]]);
 }
 
-/// `factions/cults/structures/cathedral.md > Placeholder stats`: "**X: Cancel Production**", as the Armory's: the last
+/// X: Cancel Production (`factions/cults/structures/cathedral.md > Placeholder stats`), as the Armory's: the last
 /// entry goes, its Space Crystals back and its Recruit free again; the one in training then, its progress lost.
 /// Nothing comes out, and the three are Recruits still.
 #[test]
@@ -150,7 +150,7 @@ fn x_gives_back_the_recruit_and_the_75_space_crystals() {
     assert!((t.sim().held_in(C1).iter()).all(|held| held.object.kind == RECRUIT && held.leaving.is_none()));
 }
 
-/// The gate (plan decision T70), as at the Armory: Q is refused at a Cathedral without a free Recruit of the kind, for
+/// The gate, as at the Armory: Q is refused at a Cathedral without a free Recruit of the kind, for
 /// want of Space Crystals, at another player's Cathedral. The Cathedral trains Disciples only, and nothing else trains
 /// them: a Militant is refused there, a Disciple at an Armory, and a plain Train, the other producers', at both.
 #[test]
@@ -205,9 +205,9 @@ fn the_gate_refuses_what_the_cathedral_does_not_train() {
     );
 }
 
-/// Group Q, as at the Armory (`tests/armory/training.rs`; design change 0348 point 5: "Cults production buildings
-/// aren't groupable", so the panel sends it to one, and the sim takes it for several as a Barracks' group Train,
-/// design change 0083): one Q to three Cathedrals, each with a Recruit, with Space Crystals for two, queues a Disciple
+/// Group Q, as at the Armory (`tests/armory/training.rs`): Cults production buildings
+/// aren't groupable, so the panel sends it to one, and the sim takes it for several as a Barracks' group Train: one Q
+/// to three Cathedrals, each with a Recruit, with Space Crystals for two, queues a Disciple
 /// at two and refuses the third for want of them; with more, the third.
 #[test]
 fn group_q_trains_at_three_cathedrals() {

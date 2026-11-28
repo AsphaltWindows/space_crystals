@@ -35,7 +35,7 @@ fn overlaps(t: &TestSim, a: ObjectId, b: ObjectId) -> bool {
     Shape::of(object(t, a)).overlaps(&Shape::of(object(t, b)))
 }
 
-/// 0495's Verification: infantry ordered through a Chopper landed in the open walk round it; told to Enter, they board
+/// Infantry ordered through a Chopper landed in the open walk round it; told to Enter, they board
 /// from its edge; once it has taken off, units cross its former spot.
 #[test]
 fn infantry_walk_round_a_landed_chopper_board_it_from_its_edge_and_cross_its_spot_once_it_is_gone() {
@@ -143,7 +143,7 @@ fn a_chopper_landed_in_a_narrow_pass_blocks_it_and_never_steps_aside() {
 
 const SU: f32 = 64.0;
 
-/// 0496's Verification: a Chopper busy with its own order, infantry right-clicked onto it mid-flight: it stops, lands
+/// A Chopper busy with its own order, infantry right-clicked onto it mid-flight: it stops, lands
 /// at the nearest free spot, takes them aboard, and doesn't take up its order again.
 fn interrupted(busy: OrderKind, settings: Option<SpawnSettings>) {
     let mut t = started(&flat(), |scenario| {

@@ -1,7 +1,7 @@
-//! Gathering (slice M3-H, brought in line with the design answers by slice M3-H3; `factions/colonists/units/drone.md >
-//! Gathering`, `factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`,
-//! `systems/mechanics/gathering.md > When a Gather ends`, `factions/colonists/units/drone.md > Assigned Drop-off`;
-//! `factions/colonists/economy.md > Egress Node > Drop Off`): the loop and its trip time, occupancy, waiting and
+//! Gathering (`factions/colonists/units/drone.md > Gathering`, `factions/colonists/units/drone.md > Patch Occupancy
+//! (one Drone per patch)`, `systems/mechanics/gathering.md > When a Gather ends`,
+//! `factions/colonists/units/drone.md > Assigned Drop-off`; `factions/colonists/economy.md > Egress Node > Drop Off`):
+//! the loop and its trip time, occupancy, waiting and
 //! redirects, Set Drop-off Location, depletion, the Drop Off order, a lost Egress Node, the gate, a rally on a patch,
 //! and a game replayed and saved. `TestSim` checks the invariants after every tick. The Verification points of the
 //! design answers are `gathering_rules`; the crowd is `gathering_soak.rs`.
@@ -40,7 +40,7 @@ const LOAD: u32 = 8;
 const MINING: Tick = 32;
 const DROP_OFF: Tick = 2;
 /// One trip of the reference geometry with DragMovement (`economy/gathering.rs`, module docs), with the Drone's
-/// numbers of design change 0205: 81 before them.
+/// thrust and drag numbers.
 const TRIP: Tick = 73;
 
 fn flat(w: usize, h: usize) -> ScenarioBuilder {

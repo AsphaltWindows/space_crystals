@@ -1,5 +1,6 @@
-//! Design change 0328's verification end to end: "A Field Engineer from a Barracks (with a Career Campus) repairs a
-//! damaged Barracks, spending crystals", by the repairers' one mechanism (`sc_sim::repair`, slice M5-N8).
+//! A Field Engineer from a Barracks (with a Career Campus) repairs a damaged Barracks, spending crystals, end to end,
+//! by
+//! the repairers' one mechanism (`sc_sim::repair`).
 
 use sc_sim::repair;
 use sc_sim::testing::build_order::{BuildOrder, Order};
@@ -71,16 +72,17 @@ fn at_work(sim: &Sim, units: &[ObjectId], hp: f32) -> Sim {
     damaged(&sim, BARRACKS, hp)
 }
 
-/// Design change 0328's verification. The Barracks' E is refused while player 1 owns no Career Campus (the client's
+/// The Barracks' E is refused while player 1 owns no Career Campus (the client's
 /// "Requires a Career Campus"). The Deployment Center constructs one for 150 Space Crystals and places it, complete
-/// (`factions/gdo/structures/career_campus.md`: "Power −20": 50 consumed of the 50 the Deployment Center and the
+/// (`factions/gdo/structures/career_campus.md`: Power −20, 50 consumed of the 50 the Deployment Center and the
 /// Generator make). Then the Barracks takes E: two Field Engineers for 75 each, which take their Unit Control as their
-/// production starts, one after the other (`factions/gdo/overview.md > GDOResources > Unit Control`, design change
-/// 0143: "Reserved when production starts"), and come out, the first 160 frames after its Train (`docs/architecture/economy.md >
+/// production starts, one after the other (`factions/gdo/overview.md > GDOResources > Unit Control`: reserved when
+/// production starts), and come out, the first 160 frames after its Train (`docs/architecture/economy.md >
 /// Economy > Recipe timing`: released in the recipe's last frame). The Barracks damaged to 150 of its 300 HP, a
-/// right-click on it gives a Field Engineer a Repair (`Sim::default_order`, the client's rule), and by N8's terms
-/// (`repair::terms`: half of its 160 frames and of its 200 Space Crystals) one Field Engineer repairs it to full in 40
-/// frames, 3.75 HP a frame, paying a crystal for every 3 HP, 50 in all, and stops there; the two together in 20
+/// right-click on it gives a Field Engineer a Repair (`Sim::default_order`, the client's rule), and by the repairers'
+/// terms (`repair::terms`: half of its 160 frames and of its 200 Space Crystals) one Field Engineer repairs it to full
+/// in
+/// 40 frames, 3.75 HP a frame, paying a crystal for every 3 HP, 50 in all, and stops there; the two together in 20
 /// frames, for the same 50.
 #[test]
 fn a_field_engineer_from_a_barracks_with_a_career_campus_repairs_it_for_crystals() {

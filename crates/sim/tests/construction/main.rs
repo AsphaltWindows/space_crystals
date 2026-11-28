@@ -1,11 +1,10 @@
-//! Construction (slice M2-D1; `factions/gdo/structures/deployment_center.md`, `factions/gdo/economy.md >
+//! Construction (`factions/gdo/structures/deployment_center.md`, `factions/gdo/economy.md >
 //! ExtractionFacility`): the Deployment Center and the Extraction Facility build one building at a time and hold it
-//! ready to place. One test per acceptance point of the plan (`artifacts/director/m2-plan.md` §3.3 D1) and per
-//! verification point of design changes 0084 (a destroyed constructor refunds as if cancelled) and 0089 (the power
-//! penalty slows the Extraction Facility, never the Deployment Center); Place through the placement check as it
-//! applies (plan decision T4); the gate's rules, fuzzed; saves and replays. `TestSim` checks the invariants after
-//! every tick. The openings on the reference base, this slice's mini-oracle of the clean Barracks among them, are the
-//! economy oracle's (`tests/economy_oracle/`, slice M2-J1).
+//! ready to place. One test per acceptance point and per verification point (a destroyed constructor refunds as if
+//! cancelled; the power penalty slows the Extraction Facility, never the Deployment Center); Place through the
+//! placement check as it applies; the gate's rules, fuzzed; saves and replays. `TestSim` checks the invariants after
+//! every tick. The openings on the reference base, the mini-oracle of the clean Barracks among them, are the
+//! economy oracle's (`tests/economy_oracle/`).
 //!
 //! One test binary:
 //! - `timings`: construction times at full power, and the power penalty, which slows the Extraction Facility and
@@ -14,7 +13,7 @@
 //!   removal or in combat;
 //! - `gate`: the refused commands, a command to several constructors in id order, and the
 //!   gate fuzzed;
-//! - `placing`: a valid Place, a refused one, and a Place checked as it applies (T4);
+//! - `placing`: a valid Place, a refused one, and a Place checked as it applies;
 //! - `saves`: a game saved in the middle of its constructions, and its replay.
 
 mod gate;

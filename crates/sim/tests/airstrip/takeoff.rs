@@ -1,7 +1,7 @@
-//! The takeoff (`super`; `factions/cults/units/sparrow.md > Flight rules`, design change 0354): "**Takeoff**: it
-//! appears over the runway's B end facing C at IdleSpeed and speeds up along the runway"; "**No rally point**: it
-//! circles 2 grid units past the runway's C end"; `factions/cults/structures/airstrip.md > Production`: "A finished
-//! aircraft **takes off from the Airstrip** to its RallyPoint".
+//! The takeoff (`super`; `factions/cults/units/sparrow.md > Flight rules`): the Sparrow appears over the runway's B end
+//! facing C at IdleSpeed and speeds up along the runway; with no rally point it circles 2 grid units past the runway's
+//! C end; `factions/cults/structures/airstrip.md > Production`: a finished aircraft takes off from the Airstrip to its
+//! RallyPoint.
 
 use super::*;
 
@@ -81,7 +81,7 @@ fn a_sparrow_appears_over_the_b_end_takes_off_toward_c_and_flies_to_its_rally_po
     assert!(near(speed(&t, sparrow), IDLE_SPEED, 1e-3));
 }
 
-/// Design change 0354 point 4: "with no rally point, circles 2 GU past the C end". The Airstrip has no rally point: its
+/// With no rally point, the Sparrow circles 2 GU past the C end. The Airstrip has no rally point: its
 /// Sparrow takes off the same way, and past C it circles the point 2 grid units on from the middle of side C, along the
 /// runway, at IdleSpeed on its idle circle of 1 grid unit, idle.
 #[test]
@@ -108,8 +108,8 @@ fn with_no_rally_point_it_circles_2_grid_units_past_the_c_end() {
     assert_eq!(t.mover(sparrow.0).orbit, Some(CIRCLE));
 }
 
-/// "It never pauses" (the plan's N7): `core/entities.md > Structure Type > Exit Doorway`: "Aircraft and units released
-/// underground ... are not covered by this rule". Mountain walls off side C, so the Recruit a Release lets out stays in
+/// It never pauses (`core/entities.md > Structure Type > Exit Doorway`: aircraft and units released underground are
+/// not covered by the doorway rule). Mountain walls off side C, so the Recruit a Release lets out stays in
 /// the doorway, and the Recruits Eject All lets out wait inside for it, the doorway occupied. A Sparrow trained behind
 /// the Release takes off all the same, in the tick its training finishes, over the Recruit in the doorway and the
 /// Mountain, and flies on; the Recruits still wait.

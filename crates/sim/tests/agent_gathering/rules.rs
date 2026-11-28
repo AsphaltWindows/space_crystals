@@ -1,7 +1,5 @@
-//! The Drone's job rules on the Agent (`factions/syndicate/units/agent.md > Gathering rules`, design change 0255:
-//! "The Drone's job rules apply to Agents (Last load of a patch, Interrupted mining, Other orders keep the load,
-//! Gather while carrying a load, Drop Off order, When a Gather ends), with two exceptions: Agents share patches (no
-//! occupancy rule), and there is no Set Drop-off command"), and `> Right-Click Resolution`.
+//! The Drone's job rules on the Agent (`factions/syndicate/units/agent.md > Gathering rules`), and
+//! `factions/syndicate/units/agent.md > Right-Click Resolution`.
 
 use super::*;
 
@@ -20,8 +18,8 @@ fn order_of(units: &[u32], kind: OrderKind) -> PlayerCommand {
     })
 }
 
-/// `> Space Crystals > Patch sharing` (slice D's acceptance: "Four Agents mine one patch together"): "any number of
-/// Agents may mine the same Space Crystals patch at the same time". None of them waits or looks round.
+/// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing`: any number of Agents may mine the
+/// same Space Crystals patch at the same time. None of them waits or looks round.
 #[test]
 fn four_agents_mine_one_patch_together() {
     // Tunnel 1, patch 2 at tile (13, 8), and an Agent a tile off each of its faces: ids 3 to 6.
@@ -60,8 +58,8 @@ fn four_agents_mine_one_patch_together() {
     );
 }
 
-/// Design change 0255 point 5: "Agents of any player may share patches"; and the Drones' occupancy is the Drones'
-/// alone: an Agent at a patch neither holds it against a Drone nor waits for one.
+/// Agents of any player may share patches; and the Drones' occupancy is the Drones' alone: an Agent at a patch neither
+/// holds it against a Drone nor waits for one.
 #[test]
 fn an_agent_and_a_drone_mine_one_patch_together() {
     // Tunnel 1, patch 2, Agent 3; player 2's Egress Node 4 and Drone 5, north of the patch.
@@ -83,9 +81,8 @@ fn an_agent_and_a_drone_mine_one_patch_together() {
 }
 
 /// `systems/mechanics/gathering.md > Other orders keep the load`, `systems/mechanics/gathering.md > Drop Off
-/// order` (0127; slice D's acceptance: "A right-click on an own Tunnel while carrying delivers at Side B, then the
-/// order completes"), `> Right-Click Resolution`: "Space Crystals patch → Gather crystals", "Own Tunnel (carrying
-/// resources) → Drop off resources".
+/// order`, and `factions/syndicate/units/agent.md > Right-Click Resolution`: a right-click on a patch gathers, on an
+/// own Tunnel while carrying delivers.
 #[test]
 fn a_load_is_kept_through_another_order_and_a_drop_off_order_delivers_it() {
     let mut t = field(1, 3).start();
@@ -126,9 +123,9 @@ fn a_load_is_kept_through_another_order_and_a_drop_off_order_delivers_it() {
     );
 }
 
-/// `systems/mechanics/gathering.md > Gather while carrying a load`: the Agent "goes straight to the new
-/// pick-up point", skips mining there and returns to deliver; `systems/mechanics/gathering.md > Interrupted mining`:
-/// mining cut short collects nothing.
+/// `systems/mechanics/gathering.md > Gather while carrying a load`: the Agent goes straight to the new pick-up point,
+/// skips mining there and returns to deliver; `systems/mechanics/gathering.md > Interrupted mining`: mining cut short
+/// collects nothing.
 #[test]
 fn a_gather_while_carrying_skips_mining_and_interrupted_mining_collects_nothing() {
     // A second patch, 3, south of the first.
@@ -173,8 +170,8 @@ fn the_last_load_is_what_is_left_and_the_gather_ends_with_no_patch_left() {
     assert!(t.sim().object(id(2)).is_none(), "the patch is gone");
 }
 
-/// "There is no Set Drop-off command": the gate refuses it for an Agent, and takes a Drop Off on its Tunnel from one
-/// that carries a load.
+/// An Agent has no Set Drop-off command: the gate refuses it, and takes a Drop Off on its Tunnel from one that carries
+/// a load.
 #[test]
 fn an_agent_has_no_set_drop_off() {
     let mut t = field(1, 3).start();

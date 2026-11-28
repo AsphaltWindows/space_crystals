@@ -1,5 +1,5 @@
 //! The gate's checks of a group's Build and of an Assist (`sim/gate/orders.rs`), the ghosts, and a Recruitment Hall
-//! flush against the map's edge, which slice M5-J1's rule refused.
+//! flush against the map's edge.
 
 use super::*;
 
@@ -45,7 +45,7 @@ fn the_armory_needs_a_complete_storage() {
     assert_eq!(crystals(&t), BANK - STORAGE_PRICE - 200);
 }
 
-/// Design change 0071: three Shift-clicks place three ghosts, each paid as it is given, and the gate refuses a
+/// Three Shift-clicks place three ghosts, each paid as it is given, and the gate refuses a
 /// fourth that the bank can't pay (`Reject::InsufficientCrystals`).
 #[test]
 fn each_shift_click_is_paid_as_it_is_given() {
@@ -90,10 +90,10 @@ fn an_assist_is_of_an_own_site_by_its_builders() {
     assert_eq!(gate(&t, P1, assist(&[2, militant.0], site)), Ok(()));
 }
 
-/// Design change 0387's Verification: "Place a Hall flush against the map edge: it is accepted"
-/// (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`: "a Hall can be placed anywhere its 4x4 footprint
-/// fits on the map, including right at the edge"), where slice M5-J1's gate refused a Hall 2 tiles from it (design
-/// change 0341 point 1). The gate takes the Build of a Recruitment Hall flush against the north edge, of one in the
+/// Place a Hall flush against the map edge: it is accepted
+/// (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`: a Hall can be placed anywhere its 4x4 footprint
+/// fits on the map, including right at the edge). The gate takes the Build of a Recruitment Hall flush against the
+/// north edge, of one in the
 /// north-east corner, both edges cutting its area, and of one 2 tiles from the edge, and the site check of their ghost
 /// finds nothing wrong with any of them.
 #[test]

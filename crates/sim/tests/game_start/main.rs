@@ -2,8 +2,8 @@
 //! Starting Conditions`), the banks and the objects of their faction's Starting Layout at their slot, exactly where
 //! the map puts them. The rules of the layouts (`core/map_editor.md > Starting Layouts`): each
 //! one valid on its own with its faction's placement rules minus sight; on a Skirmish Default map exactly the
-//! Starting Conditions, complete at every start, for every faction (plan decision T63: the Cults' too
-//! since slice M5-B); derived "outdated" flags. And `dev_skirmish`'s GDO bases (0095; plan risk R13). The Starting
+//! Starting Conditions, complete at every start, for every faction; derived "outdated" flags. And `dev_skirmish`'s GDO
+//! bases. The Starting
 //! Conditions table is unit-tested in `scenario/starting.rs`, a Cults player's start in `cults_start.rs`, the camera's
 //! start in the client.
 //!
@@ -84,7 +84,7 @@ fn west_base() -> Vec<LayoutObject> {
     vec![laid(DC, 1, 1), laid(EF, 6, 1), laid(PLATE, 1, 8), laid(PLATE, 2, 8)]
 }
 
-/// A Colonists base in the north-west of a map (`factions/colonists/economy.md > Starting Conditions`, slice M3-C):
+/// A Colonists base in the north-west of a map (`factions/colonists/economy.md > Starting Conditions`):
 /// the Egress Node from (1, 1) to (2, 2), the Robo Portal from (4, 1) to (7, 4), and four Drones on the centres of
 /// tiles (1, 5) to (2, 6).
 fn west_colonists() -> Vec<LayoutObject> {
@@ -95,8 +95,8 @@ fn west_colonists() -> Vec<LayoutObject> {
     base
 }
 
-/// A Syndicate base in the north-west of a map (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`, slice
-/// M4-B): the Tunnel from (3, 3) to (6, 6), whose Tier 1 Tunnel Area, (1, 1) to (8, 8), lies on the map; the Hideout
+/// A Syndicate base in the north-west of a map (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`):
+/// the Tunnel from (3, 3) to (6, 6), whose Tier 1 Tunnel Area, (1, 1) to (8, 8), lies on the map; the Hideout
 /// from (7, 3) to (8, 4), inside it; and the Agent at (5.5, 9.5) grid units.
 fn west_syndicate() -> Vec<LayoutObject> {
     vec![
@@ -106,10 +106,10 @@ fn west_syndicate() -> Vec<LayoutObject> {
     ]
 }
 
-/// A Cults base in the north-west of a map (`factions/cults/economy.md > Starting Conditions`, slice M5-B): the
+/// A Cults base in the north-west of a map (`factions/cults/economy.md > Starting Conditions`): the
 /// Recruitment Hall from (3, 3) to (6, 6), whose Recruitment Area, (0, 0) to (9, 9), lies on the map, so that none of
-/// it is lost (design change 0387, `factions/cults/structures/recruitment_hall.md > RecruitmentArea`: "The part of its
-/// area that lies **off the map yields no Recruitable tiles**"), the Storage from (6, 1) to (8, 2), and six Recruits in
+/// it is lost (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`: the part of its area that lies off
+/// the map yields no Recruitable tiles), the Storage from (6, 1) to (8, 2), and six Recruits in
 /// a row on the centres of tiles (1, 7) to (6, 7).
 fn west_cults() -> Vec<LayoutObject> {
     let mut base = vec![laid(HALL, 3, 3), laid(ObjectKind::Storage, 6, 1)];

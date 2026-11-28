@@ -1,16 +1,15 @@
-//! The Chop Shop's default rally point (`core/entities.md > Entrance and exit > Exit Doorway` point 7, design
-//! changes 0446 and 0447, answering Q0175): a building that releases wheeled or tracked vehicles "**starts with a
-//! RallyPoint 3 grid units straight out from the middle of its exit side** (placeholder distance)", "set when the
-//! building is placed, so it already exists while it is under construction", and "an ordinary rally point: the player
-//! can move it, or **clear** it by rallying on the building itself". 0447's own case, a second Seeker stalling behind
-//! the first once the rally point is cleared, is `exit.rs`'s.
+//! The Chop Shop's default rally point (`core/entities.md > Entrance and exit > Exit Doorway` point 7): a building that
+//! releases wheeled or tracked vehicles starts with a RallyPoint 3 grid units straight out from the middle of its exit
+//! side (a placeholder distance), set when the building is placed, so it already exists while it is under
+//! construction, and an ordinary rally point: the player can move it, or clear it by rallying on the building itself.
+//! A second Seeker stalling behind the first once the rally point is cleared is `exit.rs`'s.
 
 use sc_sim::production::{Doorway, Rally};
 use sc_sim::{BuildingOrientation, Rotation, Sim};
 
 use super::*;
 
-/// "3 grid units" (placeholder distance), space units.
+/// 3 grid units (a placeholder distance), space units.
 const OUT: f32 = 3.0 * 64.0;
 /// [`base`]'s Chop Shop's default rally point: 3 grid units west of [`EXIT`], out of side C.
 const DEFAULT: Vec2 = Vec2::new(EXIT.x - OUT, EXIT.y);
@@ -35,7 +34,7 @@ fn orientations() -> Vec<BuildingOrientation> {
     all
 }
 
-/// "Place a Chop Shop: selected, it shows a rally point 3 GU out of side C" (the sim's half; the client shows it,
+/// A placed Chop Shop, selected, shows a rally point 3 GU out of side C (the sim's half; the client shows it,
 /// `crates/game/tests/commands/chop_shop.rs`). [`base`]'s, unturned, has it 3 grid units west of the middle of side C,
 /// as it comes into the game; and in every orientation, turned or flipped, a Chop Shop has it on the outward normal of
 /// the middle of side C, wherever that side faces then (`sc_sim::production::Doorway`, which `exit.rs` turns every
@@ -61,8 +60,8 @@ fn a_chop_shop_starts_with_a_rally_point_three_grid_units_out_of_side_c() {
     }
 }
 
-/// "It is set when the building is placed, so it already exists while it is under construction" (design change 0396:
-/// rally points on unfinished buildings). Player 1's three Recruits build a Chop Shop turned a quarter and flipped:
+/// The rally point is set when the building is placed, so it already exists while it is under construction.
+/// Player 1's three Recruits build a Chop Shop turned a quarter and flipped:
 /// its site has the rally point from its first tick, 3 grid units out of side C where that side faces, keeps it
 /// through its construction, and keeps it as it completes.
 #[test]
@@ -105,12 +104,12 @@ fn its_site_has_its_rally_point_from_its_placement_and_keeps_it() {
     assert_eq!(rally_of(t.sim(), site), Some(expected), "complete, it keeps it");
 }
 
-/// "Build three Seekers without touching the rally: each drives to the rally point area; the doorway never stalls."
+/// Build three Seekers without touching the rally: each drives to the rally point area; the doorway never stalls.
 /// Six Recruits inside queue three Seekers at once: each comes out 320 frames after the one before, never held back
 /// by its doorway (the building never waits, `ProductionStatus::waiting`), and drives to its default rally point:
-/// the first stops on it; the second and third, the point taken, park at the free spot nearest it (design
-/// change 0451, `parking.rs`), all out of the doorway (measured: beside the first, 55 su north and south of it and 8
-/// su nearer side C; before 0451 they stopped in a line toward the door, 62 and 126 su east of it).
+/// the first stops on it; the second and third, the point taken, park at the free spot nearest it
+/// (`parking.rs`), all out of the doorway (measured: beside the first, 55 su north and south of it and 8
+/// su nearer side C).
 #[test]
 fn three_seekers_drive_to_the_rally_point_area_and_the_doorway_never_stalls() {
     let (mut t, _) = filled(6);
@@ -153,7 +152,7 @@ fn three_seekers_drive_to_the_rally_point_area_and_the_doorway_never_stalls() {
     assert!(pos(&t, seekers[0].1).distance(DEFAULT) < 32.0, "the first at it");
 }
 
-/// "Move the rally point: new vehicles go there." The first Seeker drives to the default rally point; the player then
+/// Move the rally point: new vehicles go there. The first Seeker drives to the default rally point; the player then
 /// moves it (Set Rally Point, as a right-click on the ground does), and the second drives to the new one, not to the
 /// default.
 #[test]
@@ -203,10 +202,10 @@ fn a_rally_point_off_the_map_is_drawn_in_and_one_on_water_stays() {
     assert!(!map.preset(water.preset).traversible, "{DEFAULT} is on water");
 }
 
-/// "Saves and the hash: the rally point is ordinary state" (the brief): a building placed before the default rally
-/// point existed has none in its save, and loads as it was, with none. A Chop Shop with its rally point cleared, as
-/// every one was then, is saved and loaded: still none, the same game, whose first Seeker parks just clear of side C
-/// as before (`exit.rs`).
+/// Saves and the hash: the rally point is ordinary state. A building saved with no rally point
+/// loads as it was, with none. A Chop Shop with its rally point cleared
+/// is saved and loaded: still none, the same game, whose first Seeker parks just clear of side C
+/// (`exit.rs`).
 #[test]
 fn a_saved_chop_shop_with_no_rally_point_loads_with_none() {
     let (mut t, _) = filled(2);
