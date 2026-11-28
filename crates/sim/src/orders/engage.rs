@@ -295,7 +295,7 @@ fn strafe(
 ///   to the object's last-known position ([`walk_to_remembered`]), with nothing engaged, so that phase 5e reads
 ///   nothing of it: the walk is the same whether or not the target still stands. Once the owner sees it, the unit
 ///   engages it again and attacks; once the owner sees its place without it, the order ends where the unit is (the
-/// unit stops there and takes its next queued order or idles: `Sim::follow_targets`). A walk that ends without
+///   unit stops there and takes its next queued order or idles: `Sim::follow_targets`). A walk that ends without
 ///   the owner seeing it (no way there) ends the order.
 /// - **The Riot Shield**: while the unit may not attack, the order is on hold. The unit follows the target as a Move to
 ///   it would ([`approach`]: it follows a unit, and goes up to anything else and waits there), and the order never

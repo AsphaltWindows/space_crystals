@@ -27,12 +27,11 @@
 //!     just beyond a wall can be a long way round). On rings round the unit, the nearest first; along each, from the
 //!     point toward the mark on, further and further from it both ways, of two as far the clockwise one first.
 //!   - For one that can't turn in place, a spot **straight ahead** (as it drives without turning; never back, as a
-//! vehicle reverses only on the Reverse order,
-//!     `systems/units.md > UnitCollision`), from which its mark lies outside both of its circles by the margin, and by
-//!     its weapon's MinRange (`margin`: coming round at speed, it brakes straight on): the nearest first, its way there
-//!     clear of the tiles; for an order's own target, out to `Orders::aim_spot_far_gu`, since all along the line the
-//!     mark stays within twice its MinimumTurnRadius and the margin of it, in its sight. From there it comes round onto
-//!     the mark as it closes in again.
+//!     vehicle reverses only on the Reverse order, `systems/units.md > UnitCollision`), from which its mark lies
+//!     outside both of its circles by the margin, and by its weapon's MinRange (`margin`: coming round at speed, it
+//!     brakes straight on): the nearest first, its way there clear of the tiles; for an order's own target, out to
+//!     `Orders::aim_spot_far_gu`, since all along the line the mark stays within twice its MinimumTurnRadius and the
+//!     margin of it, in its sight. From there it comes round onto the mark as it closes in again.
 //!   - **None near** ([`far`]): an order's own target,
 //!     takes the nearest tile's centre within `Orders::aim_spot_far_gu`
 //!     with room to turn, its way there however long round, from which the attack of a unit that aims with its hull
@@ -42,7 +41,7 @@
 //!     unit with none there either, hemmed in, does as before: the hull turns as far as it can, the wheeled base closes
 //!     in.
 //! - **The leash** ([`Leash`]): for an auto-acquired target, the spot lies within the leash too (under the normal
-//! leash rules: IdleLeashDistance from the IdleOrigin, AttackMoveLeashDistance from
+//!   leash rules: IdleLeashDistance from the IdleOrigin, AttackMoveLeashDistance from
 //!   the leg's PathReference), and near; one with no spot within it disengages, as one past its leash does.
 
 use glam::Vec2;

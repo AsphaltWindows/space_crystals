@@ -5,11 +5,11 @@ use super::*;
 use sc_sim::{Augmentation, DebugCommand};
 
 /// Select a Disciple with at least 50 energy and press F: four illusions appear north, east, south and west of it, and
-/// energy drops by 50, as far as the sim goes. The Disciple starts at its 50 (`> Placeholder stats`) and casts in tick
-/// 1. Its illusions (2 to 5) come in that tick, each after its `Spawned` and before the `SimEvent::Mirage`, 1 grid unit
-/// from the Disciple's centre (centre to centre), north, east, south and west, while the Disciple stays where it is:
-/// Disciples of its player's, facing its way, linked to it, idle, with no energy of their own. Its energy is 50 below a
-/// game without the cast, and a second cast at once is refused, `Reject::NotEnoughEnergy`.
+/// energy drops by 50, as far as the sim goes. The Disciple starts at its 50 (`> Placeholder stats`) and casts in
+/// tick 1. Its illusions (2 to 5) come in that tick, each after its `Spawned` and before the `SimEvent::Mirage`, 1 grid
+/// unit from the Disciple's centre (centre to centre), north, east, south and west, while the Disciple stays where it
+/// is: Disciples of its player's, facing its way, linked to it, idle, with no energy of their own. Its energy is 50
+/// below a game without the cast, and a second cast at once is refused, `Reject::NotEnoughEnergy`.
 #[test]
 fn f_makes_four_illusions_north_east_south_and_west_1_gu_off_for_50_energy() {
     let mut without = lone();

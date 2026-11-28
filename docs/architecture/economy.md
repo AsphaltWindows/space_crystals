@@ -150,11 +150,11 @@ section of its own.
   is complete. `Sim::step_transforms` advances it by `RATIO_ONE` a tick (the Colonists have no power), by *Recipe
   timing*: ordered in tick `t`, a WarpInTime of `N` frames completes at the end of `t + N − 1`
   (`SimEvent::TransformCompleted`) and the building works from `t + N`. Its maxima interpolate (`Object::max_hp`,
-  `Object::max_shields`: from the Beacon's maximum towards the building's as progress rises), and its HP and Shields rise by
-  what their maxima rise (`transform::follow_max`: damage stays taken, whenever it was taken; the Shields, which
+  `Object::max_shields`: from the Beacon's maximum towards the building's as progress rises), and its HP and Shields
+  rise by what their maxima rise (`transform::follow_max`: damage stays taken, whenever it was taken; the Shields, which
   regenerate up to the maximum now). Until it is complete it holds its functions back (no production, drop-off or
-  abilities; the gate refuses a Train and a drop-off at it; a portal takes a rally point meanwhile over the design's
-  it has no rally point: *Production > Rally points*), but it counts for defeat and keeps providing its 5 Beacon Capacity.
+  abilities; the gate refuses a Train and a drop-off at it; a portal takes a rally point meanwhile over the design's it
+  has no rally point: *Production > Rally points*), but it counts for defeat and keeps providing its 5 Beacon Capacity.
   `ConstructionCommand::CancelTransform` turns every transforming object named back into what it was, on its old tiles,
   with the fraction of its HP it had and at least 1, and the fraction of its Shields with no minimum
   (`transform::keep_fraction`), and refunds `Refund::Ready` of what it paid (`SimEvent::TransformCancelled`); a
@@ -273,12 +273,12 @@ section of its own.
     the economy phase, 0.355 to 0.360 ms a whole tick (+1.3%, 8 interleaved rounds against build).
 - **Expansions' regeneration** (`Sim::regenerate_expansions` in `sim/expansions.rs`; `crate::regeneration`;
   `tuning::tunnel::Tunnel::expansion_regen_per_second`; `factions/syndicate/structures/README.md > Tunnel Expansions`):
-  `"Not repaired; they regenerate"`. Each complete underground expansion of its owner's with a parent Tunnel
-  (`tunnel::area::parent`: one of its owner's in operation whose area contains it) regains 1% of its MaxHP a second
-  (placeholder), always on, under fire too; a neutral one decays instead (*Object model > Losing Tunnels*); the Laser
-  Turret, which isn't underground, regenerates nothing (Agents repair it, placeholder). `regeneration::regenerate` is
-  the one rule of HP regained as a share of MaxHP a second, the network's held units' too (`network::Held::regenerate`),
-  up to the MaxHP with a unit's Augmentations (`Object::max_hp_with`).
+  no one repairs an expansion, which heals itself instead. Each complete underground expansion of its owner's with a
+  parent Tunnel (`tunnel::area::parent`: one of its owner's in operation whose area contains it) regains 1% of its MaxHP
+  a second (placeholder), always on, under fire too; a neutral one decays instead (*Object model > Losing Tunnels*); the
+  Laser Turret, which isn't underground, regenerates nothing (Agents repair it, placeholder). `regeneration::regenerate`
+  is the one rule of HP regained as a share of MaxHP a second, the network's held units' too
+  (`network::Held::regenerate`), up to the MaxHP with a unit's Augmentations (`Object::max_hp_with`).
 - **Adding to the economy**: put the new step into `economy::step` at its numbered place, advance
   progress by `PowerSummary::speed` from the tick the command applies (*Recipe timing*), take costs with
   `spend_crystals` when the command applies, and give refunds through `Refund`; `construction.rs` is the pattern.

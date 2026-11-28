@@ -23,9 +23,8 @@
 //!   `Production::blocked` meanwhile, which the interface shows.
 //! - **At a power ratio of 0** (a GDO consumer with nothing generated) the check passes or fails
 //!   all the same, but a unit that passes makes no progress, and so doesn't start or take anything: it is checked
-//!   again in the next step, as one that waits, and another producer may take the room (`factions/gdo/overview.md >
-//! Unit Control`: No power, no start a building that can't make progress
-//!  doesn't take the room; another building may use it).
+//!   again in the next step, as one that waits, and another producer may take the room
+//!   (`factions/gdo/overview.md > Unit Control`).
 
 use std::collections::BTreeMap;
 

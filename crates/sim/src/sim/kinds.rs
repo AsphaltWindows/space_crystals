@@ -133,8 +133,8 @@ impl Sim {
     ///   same one it goes on as it was, a shot or a reload included. The weapon in hand is the
     ///   form's (`combat::weapon`), which a pending Weapon Conversion holds (`Object::conversion`): a Legionnaire
     ///   whose type a press switches keeps its weapon, and its attack, until its conversion ends
-    /// (`conversion::hold_form`); the Riot Shield's two types have the same weapon (They share
-    ///  everything except what the shield changes). A Riot Shield that the new kind shares keeps how far up it is,
+    ///   (`conversion::hold_form`); the Riot Shield's two types have the same weapon, as only the shield sets them
+    ///   apart. A Riot Shield that the new kind shares keeps how far up it is,
     ///   whose speed its caller settles (`riot_shield`); one that goes takes its slowdown with it.
     /// - **Paid state is never lost**: a production queue or a construction the new kind has no place for is
     ///   refunded first, as when the object leaves the game (`Sim::refund_production`, `Sim::refund_constructors`).

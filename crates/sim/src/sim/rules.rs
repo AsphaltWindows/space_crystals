@@ -12,7 +12,7 @@
 //!   started on, and its vision records the objects as those rules left them; the next one sees them follow.
 //! - **Objects keep their state** but for what stays within a maximum that the rules give: HP and Shields follow
 //!   their maxima the way a transformation's do, the damage taken staying (`transform::follow_max`:
-//! never a rescale, and never a kill), energy stays within its MaxEnergy and a stock within its max
+//!   never a rescale, and never a kill), energy stays within its MaxEnergy and a stock within its max
 //!   (`crate::stock`). What is under way goes on by the new numbers, which it reads as it goes (a production's
 //!   remaining time, a refund at the new price); what was fixed as it started stays (a projectile's damage, a path
 //!   planned, a purchase's frames and a drone's battery).

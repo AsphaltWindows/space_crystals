@@ -58,7 +58,7 @@ fn each_repairer_repairs_what_its_def_says() {
     assert_eq!(payment(agent, ObjectKind::LaserTurret), Some(RepairPayment::Paid));
     // The Recruit pays in Space Crystals, and the Tunnel's price is in Supplies.
     assert_eq!(payment(recruit, ObjectKind::Tunnel), None);
-    // Not repaired: they regenerate (`factions/syndicate/structures/README.md > Tunnel Expansions`).
+    // No one repairs an expansion, which heals itself (`factions/syndicate/structures/README.md > Tunnel Expansions`).
     for expansion in [ObjectKind::Hideout, ObjectKind::ChemicalPlant, ObjectKind::OpticsLab] {
         assert!(terms(expansion).is_some(), "{expansion:?} has a build");
         assert_eq!(payment(agent, expansion), None, "{expansion:?}");

@@ -12,12 +12,12 @@
 //!   once that wall is full; and it sends the worker there, round the footprint.
 //! - **The building** is the sites' step's (`sim/sites.rs`): in each tick the site gains one frame for each worker on
 //!   an Assist of it that stands within reach of its footprint's edge, its walk over;
-//! and a worker keeps building when attacked, as a gatherer keeps gathering:
+//!   and a worker keeps building when attacked, as a gatherer keeps gathering:
 //!   an order holds the unit, and no auto-targeting takes it away.
 //! - **The end**: the order completes as its site does (`Sim::complete_site`), and its queued orders go on from the
 //!   next tick (a Shift chain's next Build); it ends with its site if the site goes, cancelled or destroyed (the
 //!   removal path: the order names it), and the worker idles or takes its queued orders (`factions/cults/economy.md >
-//! Cults Building Mechanics > Group construction refunds`).
+//!   Cults Building Mechanics > Group construction refunds`).
 //!   Never complete by itself.
 
 use super::state::SpotWork;
