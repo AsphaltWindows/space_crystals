@@ -636,6 +636,24 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
             "{name}: its deploy's frames {deploy:?}"
         );
     }
+    // (M6-SL) An attack with surges (`crate::surge`) is a FullyConnected single-target attack whose object has an
+    // energy
+    // pool, and a draw the pool can hold: `0 < draw <= max` (`factions/syndicate/units/laser_battery.md > Battery`).
+    if let Some(surge) = unit.attack.and_then(|attack| attack.surge) {
+        let attack = unit.attack.unwrap();
+        assert!(
+            matches!(attack.attack_type, AttackType::FullyConnected(_))
+                && attack.target_type == TargetType::SingleTarget,
+            "{name}: a surge's attack is a FullyConnected single-target one"
+        );
+        let pool = def
+            .energy
+            .unwrap_or_else(|| panic!("{name}: surges need an energy pool"));
+        assert!(
+            surge.draw > 0.0 && surge.draw <= pool.max && surge.constant > 0.0,
+            "{name}: its surge {surge:?} against its pool {pool:?}"
+        );
+    }
 }
 
 /// Only a plate and a patch share tiles, in either order.

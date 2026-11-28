@@ -85,6 +85,7 @@ impl PanelCommand {
             | PanelCommand::ReturnToBase
             | PanelCommand::VehicleDeploy(_)
             | PanelCommand::Mirage
+            | PanelCommand::Amplify
             | PanelCommand::Toggle { .. }
             | PanelCommand::UnloadAll => false,
         }
@@ -257,6 +258,7 @@ impl PanelCommand {
             | PanelCommand::Cast(_)
             | PanelCommand::Buy(_)
             | PanelCommand::Mirage
+            | PanelCommand::Amplify
             | PanelCommand::Toggle { .. }
             | PanelCommand::ScheduleDeliveries => false,
         }

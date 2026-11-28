@@ -126,17 +126,12 @@ fn the_syndicate_kinds_are_every_designed_one() {
 /// Slice M6-SK's kinds (plan decision T84) still out of play, in the registry's order: its fifteen but those a slice
 /// has made live, the Vehicle Assembly and the Assault Bike (slice M6-SV), the Forge, the Aerospace Assembly and the
 /// Phantom (slice M6-SD), the Null Chamber (slice M6-SN), the Vault and the Shadebringer (slice M6-SB), and the
-/// Subterranean Transport above ground (slice M6-ST1; its burrowed type waits for slice M6-ST2), and the Orbital
-/// Command and the Prism.
-const SK_KINDS: [ObjectKind; 4] = [
-    ObjectKind::LaserBattery,
-    ObjectKind::LaserBatteryDeployed,
-    ObjectKind::SubterraneanTransportBurrowed,
-    ObjectKind::Specter,
-];
+/// Laser Battery and its deployed type (slice M6-SL), the Subterranean Transport above ground (slice M6-ST1; its
+/// burrowed type waits for slice M6-ST2), and the Orbital Command and the Prism.
+const SK_KINDS: [ObjectKind; 2] = [ObjectKind::SubterraneanTransportBurrowed, ObjectKind::Specter];
 
 /// Plan decision T84, after T69's rule: no player makes one of slice M6-SK's kinds still out of play ([`SK_KINDS`]),
-/// each kept out until its slice. No def names one of the four where a kind is made: no producer's recipe
+/// each kept out until its slice. No def names one of the two where a kind is made: no producer's recipe
 /// (`ProductionDef::recipes`; the Vehicle Assembly trains the Assault Bike since slice M6-SV, the Shadebringer since
 /// slice M6-SB and the Subterranean Transport since slice M6-ST1, and the Aerospace Assembly the Phantom since slice
 /// M6-SD and the Prism), no constructor's

@@ -277,3 +277,17 @@ fn a_unit_with_an_energy_pool_shows_its_energy_under_its_hp() {
     t.run(1);
     assert_eq!(panel(t.sim(), P1, 1).body[2], "Energy 51 / 200");
 }
+
+/// (M6-SL) A Laser Battery's energy pool is its battery charge (`factions/syndicate/units/laser_battery.md > Battery`):
+/// its line reads "Battery 100 / 100", the Disciple's still "Energy".
+#[test]
+fn a_laser_batterys_energy_line_is_its_battery() {
+    let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
+        .spawn(
+            ObjectKind::LaserBattery,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(160.0, 160.0)),
+        )
+        .start();
+    assert_eq!(panel(t.sim(), P1, 1).body[2], "Battery 100 / 100");
+}

@@ -22,6 +22,7 @@
 //! ([`blasts`]), (M5-S8) where a missile bursts a ring of its radius in its shooter's colour; on the target of each
 //! Target Lock of the player's own units, a reticle ([`locks`]). (M5-N11) Where a Prayer-mobile casts, its Inspire's
 //! circle or its Suppress's arc, fading ([`casts`]); the units they took in carry their buffs' marks ([`buffs`]).
+//! (M6-SL) A Laser Battery's constant thin beam to its target while it fires ([`beams`]), its surges the tracers.
 //!
 //! Everything is one vertex-coloured, alpha-blended mesh in the overlays layer, rebuilt every frame while anything
 //! shows. Effects age by the sim's ticks plus the render alpha, so a QA screenshot of a tick (alpha 1) always shows
@@ -53,6 +54,7 @@
 //! when the viewer doesn't see the shooter", design change 0357, answering Q0090 as built). Placeholder (Q0001): the
 //! look.
 
+pub mod beams;
 pub mod blasts;
 pub mod buffs;
 pub mod casts;

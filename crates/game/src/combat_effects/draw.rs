@@ -6,6 +6,7 @@
 use bevy::prelude::*;
 use sc_sim::Map;
 
+use super::beams::{Beam, beams};
 use super::blasts::blast_shape;
 use super::buffs::{buff_marks, mark_shape};
 use super::casts::cast_shape;
@@ -52,6 +53,11 @@ const EFFECTS_Z: f32 = 1.0;
 /// A red laser's glow and core (placeholders: 0207 says only "red").
 const LASER_GLOW: Srgba = Srgba::rgb(1.0, 0.12, 0.10);
 const LASER_CORE: Srgba = Srgba::rgb(1.0, 0.62, 0.58);
+/// (M6-SL) A Laser Battery's constant beam: a thin line (widths in su, alphas) under the surges' tracers.
+const BEAM_GLOW_WIDTH: f32 = 3.0;
+const BEAM_CORE_WIDTH: f32 = 1.0;
+const BEAM_GLOW_ALPHA: f32 = 0.25;
+const BEAM_CORE_ALPHA: f32 = 0.8;
 
 pub(super) fn spawn_effects_mesh(
     mut commands: Commands,
@@ -105,6 +111,11 @@ pub(super) fn draw_effects(
     for blast in effects.blasts.iter().filter(|b| shows_blast(&sim, &sight, b, tuning)) {
         let t = age(&sim, alpha.0, blast.tick) / feedback.blast_ticks as f32;
         blast_shape(&mut mesh, sim.map(), blast, t, z);
+    }
+    for beam in beams(&sim, &sight, alpha.0, tuning) {
+        for &span in &beam.spans {
+            beam_line(&mut mesh, sim.map(), &beam, span, z);
+        }
     }
     for tracer in &effects.tracers {
         let fade = 1.0 - age(&sim, alpha.0, tracer.tick) / feedback.tracer_ticks as f32;
@@ -168,6 +179,26 @@ fn tracer_line(mesh: &mut ColorMesh, map: &Map, tracer: &Tracer, span: (f32, f32
     };
     mesh.segment(from, to, 5.0, z, glow.with_alpha(0.45 * fade).into());
     mesh.segment(from, to, 2.0, z, core.with_alpha(fade).into());
+}
+
+/// The part `span` of a Laser Battery's beam ([`Beam`]): a thin red line, constant, not fading.
+fn beam_line(mesh: &mut ColorMesh, map: &Map, beam: &Beam, span: (f32, f32), z: f32) {
+    let (a, b) = (muzzle(map, beam.from, beam.lift.0), muzzle(map, beam.to, beam.lift.1));
+    let (from, to) = (a.lerp(b, span.0), a.lerp(b, span.1));
+    mesh.segment(
+        from,
+        to,
+        BEAM_GLOW_WIDTH,
+        z,
+        LASER_GLOW.with_alpha(BEAM_GLOW_ALPHA).into(),
+    );
+    mesh.segment(
+        from,
+        to,
+        BEAM_CORE_WIDTH,
+        z,
+        LASER_CORE.with_alpha(BEAM_CORE_ALPHA).into(),
+    );
 }
 
 /// A dark scorch with a cross in the dead object's colour, fading out.

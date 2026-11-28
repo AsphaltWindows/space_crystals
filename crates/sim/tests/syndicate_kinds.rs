@@ -21,15 +21,11 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 
-/// The four unit types still out of play, each unit's second type after its first
-/// (`factions/syndicate/units/README.md`): the nine but the Assault Bike (slice M6-SV), the Phantom (slice M6-SD), the
+/// The two unit types still out of play, each unit's second type after its first
+/// (`factions/syndicate/units/README.md`): the nine but the Laser Battery and its deployed type (slice M6-SL), the
+/// Assault Bike (slice M6-SV), the Phantom (slice M6-SD), the
 /// Shadebringer (slice M6-SB), the Subterranean Transport above ground (slice M6-ST1) and the Prism.
-const UNITS: [ObjectKind; 4] = [
-    ObjectKind::LaserBattery,
-    ObjectKind::LaserBatteryDeployed,
-    ObjectKind::SubterraneanTransportBurrowed,
-    ObjectKind::Specter,
-];
+const UNITS: [ObjectKind; 2] = [ObjectKind::SubterraneanTransportBurrowed, ObjectKind::Specter];
 
 /// Player 1's Tunnel in [`full_base`], on tiles (4, 8) to (7, 11), at Tier 3: its area is (0, 4) to (11, 15).
 const T1: ObjectId = ObjectId(1);
@@ -224,7 +220,7 @@ fn only_the_debug_spawn_makes_one() {
         .filter(|o| o.mover.is_some() && o.kind != ObjectKind::LaserBatteryDeployed)
         .map(|o| (o.id, o.pos + Vec2::new(0.0, gu(4.0))))
         .collect();
-    assert_eq!(mobile.len(), 3);
+    assert_eq!(mobile.len(), 2);
     for &(id, goal) in &mobile {
         t.order_at(2, P1, &[id], OrderKind::Move(Target::Point(goal)), false);
     }

@@ -136,6 +136,15 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   held, the last one winning, and run once it has unfolded), `one_way` (`OneWay` for the Prism alone, its right-click a Move, a group Enter it ignores, no Null Chamber turn nor buff) and `saves` (a save mid-burst; the thrusts in the hash
   and the file only while a unit has them); with `thrust/tests.rs` (the burst, the waits, the allowance, the hash),
   and the ruleset's (`thrusts_are_structure_and_their_numbers_live`, `a_thrust_keeps_its_numbers_positive`, `one_way_is_data_and_structure`), and `a_one_way_unit_is_let_out_and_not_in` in `sim/network/tests.rs`.
+- **Laser Battery tests** (slice M6-SL) are `crates/sim/tests/laser_battery/`, as the real unit: `surges` (18.6 a
+  surge from full, the charge falling 5 a second, empty after about 20 s with 11.7 a surge then, Amplify before the
+  first surge 86 and emptying the battery, and between two surges spending what it holds), `domains` (mobile ground
+  only, deployed air only: `Reject::CannotHit`), `deploy` (48 frames each way with the battery charging through them,
+  an Attack on an aircraft held while it deploys and one on the ground dropped, a Shift-Move behind a queued Undeploy
+  and a Shift-Attack behind a queued Deploy judged by the type it will be), `amplify` (it keeps the orders and fires
+  nothing, `LacksAbility` for a Guard) and `training` (the Vehicle Assembly's E behind an Optics Lab, 200 in 400 frames);
+  the golden `syndicate_lasers`; in the client `command_ui/interface/tests/laser_battery.rs` (R and F on both panels),
+  `combat_effects/beams.rs` (the beam holds between surges) and the info panel's "Battery a / b" line.
 - **Transport tests** (slice M6-ST1) are `crates/sim/tests/transport/`, under the invariants (U1 among them):
   `production` (the Vehicle Assembly's R behind a Forge, 200 in 400 frames, into the network; ejected, boarded),
   `boarding` (four Guards board and a fifth idles beside it; boarding a Transport that drives away; no enemy, no

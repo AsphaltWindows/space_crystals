@@ -508,3 +508,13 @@ ticks spent in it. Hashed and serialized like all state.
   are unchanged. Reading: the Rocketman's SightRange of 6 is shorter than its LockRange of 7, so without other eyes its
   lock breaks on sight first; a strafing Sparrow's loop leaves the sight of a lone group of Rocketmen on every pass,
   and none of their locks completes (`tests/rocketman/anti_air.rs`).
+- **Surge attacks** (slice M6-SL and its mechanic, `factions/syndicate/units/laser_battery.md > Attack: constant beam
+  with surges`, `factions/syndicate/units/laser_battery.md > Battery`): an attack with `AttackAttrs::surge` (`SurgeDef { draw, constant }`) spends from its
+  object's energy pool (`energy.rs`; the Laser Battery's 100, charging 5 a second in every mode) each time it hits. It
+  is FullyConnected and single-target (`defs_are_consistent` checks that, the pool, and `0 < draw <= max`). A surge uses
+  its `draw` of the charge, what is left if that is less, or the whole pool once Amplify marked it, and deals
+  `constant × used^(2/3)` (`surge::damage`: 18.6 for a normal surge, 11.7 for the 5 an empty battery has, 86 amplified from
+  full). One aim of `aim_ticks` when it engages, then a surge every Firing + Cooldown + Reload while the beam holds on
+  the turret's locked target (`Shooter::beam_on`, in `combat/phases.rs`); the surge's hit lands in `end()` and its charge
+  is spent in `combat/step.rs` (`surge::spend`). The client draws a constant thin beam while it fires
+  (`combat_effects/beams.rs`), the surges the shots' tracers along it. `tests/laser_battery/surges.rs` has the numbers.

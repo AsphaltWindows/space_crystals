@@ -311,6 +311,13 @@ pub enum PanelCommand {
     /// gate would refuse it: below its 50 energy (`sc_sim::Reject::NotEnoughEnergy`: "**50 energy**"), or for an illusion
     /// (`sc_sim::Reject::IllusionsCantCast`: "**No spells**: illusions can't cast"), whose R is greyed alike.
     Mirage,
+    /// (M6-SL) The Laser Battery's F (`factions/syndicate/units/laser_battery.md > Amplify (ability)`: "**Amplify**
+    /// (hotkey **F**)"): the next surge of each unit of the ActiveGroup uses its whole battery
+    /// (`sc_sim::Ability::Amplify`),
+    /// at once, in either mode. An ability, which Shift doesn't queue and which keeps the orders (the design says it
+    /// isn't an order). Greyed while the gate would refuse it (`sc_sim::Reject::LacksAbility`, for a unit without
+    /// surges).
+    Amplify,
     /// (M6-SB) A tank's toggle (`factions/syndicate/units/shadebringer.md > Placeholder stats`: "Hotkeys: **R** Sludge,
     /// **F** Cover"; `> Sludge (toggle)`): the Shadebringer's R, its Sludge, switched on (`on`) or off, at once
     /// (`sc_sim::Ability::Sludge`), by every unit of the selection that has the tank, the Shadebringer being Groupable

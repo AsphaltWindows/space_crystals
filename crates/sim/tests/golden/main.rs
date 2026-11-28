@@ -35,7 +35,10 @@
 //! Guards' fire, a recast, and the Disciple's death taking its new set along), `airfield.rs` (an Airfield's four
 //! Hornets landed on its slots, raiding a block of Recruits with their bursts, flying home by themselves to land and
 //! rearm, and raiding again), `syndicate_sludge.rs` (two Shadebringers' trails slowing four Peacekeepers across them,
-//! one backing up over its own, and a Vault refilling both tanks at once in the network), `syndicate_transport.rs` (a
+//! one backing up over its own, and a Vault refilling both tanks at once in the network), `syndicate_lasers.rs` (a
+//! Vehicle Assembly's Laser
+//! Battery surging at a Factory until its battery is empty, Amplifying, deploying and shooting down a Sparrow),
+//! `syndicate_transport.rs` (a
 //! Vehicle Assembly's Subterranean Transport boarding four Guards, crushing a line of Peacekeepers, unloading them in
 //! a ring, into the Tunnel and out loaded, and dying with its two passengers), `dragonflies.rs` (Propulsion Labs
 //! constructed and the Airfield's Dragonfly trained, four Dragonflies landing on its slots by their landing approach, a
@@ -65,6 +68,7 @@ mod shroud;
 mod supplies;
 mod syndicate;
 mod syndicate_air;
+mod syndicate_lasers;
 mod syndicate_null_chamber;
 mod syndicate_sludge;
 mod syndicate_transport;
@@ -350,6 +354,11 @@ fn golden_gdo_air() {
 #[test]
 fn golden_syndicate_sludge() {
     golden("syndicate_sludge", syndicate_sludge::syndicate_sludge);
+}
+
+#[test]
+fn golden_syndicate_lasers() {
+    golden("syndicate_lasers", syndicate_lasers::syndicate_lasers);
 }
 
 #[test]

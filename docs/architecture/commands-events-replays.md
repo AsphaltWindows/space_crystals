@@ -77,7 +77,10 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   group and a replay mean the same whatever each unit's mode. `Ability::SetDropOff(node)` sets the workers'
   AssignedDropOff to a drop-off of the player's own (`NotDropOff`), and "does not interrupt the Drone's current
   action" (`factions/colonists/units/drone.md > Assigned Drop-off`). `Ability::Convert` flips the Legionnaires'
-  target form (see *Combat > Weapon Conversion*). A toggle switches its units' type at the press (*Object model >
+  target form (see *Combat > Weapon Conversion*). `Ability::Amplify` (slice M6-SL, `factions/syndicate/units/laser_battery.md > Amplify
+  (ability)`) marks each unit's next surge to use its whole battery (`Object::amplified`, cleared by that surge): at once, no
+  Shift, and it is no order, so the unit's orders go on and it fires nothing itself; the gate refuses it to a unit whose
+  attack has no surges (`Reject::LacksAbility`). A toggle switches its units' type at the press (*Object model >
   Type and form*, design change 0198), so a second one reaches them whatever their state. The gate tolerates stale
   selections as for orders (`TooManyUnits`, repeats, gone ids, `NotOwned`, `NoUnits`) and drops the units without
   the ability (`Reject::LacksAbility` when none is left); it refuses no toggle for the state its units are in.

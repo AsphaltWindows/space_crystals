@@ -319,19 +319,23 @@ fn the_hideout_has_q_w_e_x_and_c() {
 
 /// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats` (slice M6-SV): "Panel as the Hideout:
 /// **Q** Assault Bike, **W** Shadebringer, **E** Laser Battery, **R** Subterranean Transport (greyed until their
-/// prerequisites are owned), **X** Cancel Production, **C** Set Rally Point". Q, W and R are its recipes, which train a
-/// Bike, (slice M6-SB) a Shadebringer and (slice M6-ST1) a Transport, W greyed while the gate refuses it for want of
-/// its Vault ("**Shadebringer** (requires a Vault)": `Reject::Requires`), and R for want of its Forge
-/// (`factions/syndicate/units/subterranean_transport.md > TechPrerequisite`: "player owns at least one **Forge**"); E
-/// holds the unit it doesn't train yet (slice M6-SL), not available ("Not available yet"), labelled and named by its
-/// type; C awaits the rally point's target, and the panel's right-click sets it.
+/// prerequisites are owned), **X** Cancel Production, **C** Set Rally Point". Q, W, E and R are its recipes, which
+/// train
+/// a Bike, (slice M6-SB) a Shadebringer, (slice M6-SL) a Laser Battery and (slice M6-ST1) a Transport, W greyed while
+/// the gate refuses it for want of its Vault ("**Shadebringer** (requires a Vault)": `Reject::Requires`), E for want of
+/// an Optics Lab ("**Laser Battery** (requires an Optics Lab)") and R for want of its Forge
+/// (`factions/syndicate/units/subterranean_transport.md > TechPrerequisite`: "player owns at least one **Forge**"); C
+/// awaits the rally point's target, and the panel's right-click sets it.
 #[test]
 fn the_vehicle_assembly_has_q_w_e_r_x_and_c() {
-    use ButtonLook::{Common, Disabled, Unavailable};
-    use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train};
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::{CancelProduction, SetRallyPoint, Train};
     const TRANSPORT: ObjectKind = ObjectKind::SubterraneanTransport;
     let assembly = Selection::new([(id(1), VEHICLE_ASSEMBLY)]);
-    let no_forge = Conditions::default().refusing(Train(TRANSPORT), Reject::Requires(ObjectKind::Forge));
+    const LASER: ObjectKind = ObjectKind::LaserBattery;
+    let no_forge = Conditions::default()
+        .refusing(Train(TRANSPORT), Reject::Requires(ObjectKind::Forge))
+        .refusing(Train(LASER), Reject::Requires(ObjectKind::OpticsLab));
     let shown_panel = panel(&assembly, InterfaceState::DefaultState, &no_forge);
     let c = PanelButton::Command;
     assert_eq!(
@@ -339,7 +343,7 @@ fn the_vehicle_assembly_has_q_w_e_r_x_and_c() {
         [
             (slot(0, 0), c(Train(BIKE)), Common),
             (slot(0, 1), c(Train(SHADEBRINGER)), Common),
-            (slot(0, 2), c(P(Planned::LaserBattery)), Unavailable),
+            (slot(0, 2), c(Train(LASER)), Disabled),
             (slot(0, 3), c(Train(TRANSPORT)), Disabled),
             (CommandSlot::CANCEL_PRODUCTION, c(CancelProduction), Common),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), Common),
@@ -360,8 +364,13 @@ fn the_vehicle_assembly_has_q_w_e_r_x_and_c() {
             "Train Subterranean Transport"
         ]
     );
-    assert_eq!(why_text(&shown_panel, slot(0, 2)), Some("Not available yet"));
+    assert_eq!(why_text(&shown_panel, slot(0, 2)), Some("Requires an Optics Lab"));
     assert_eq!(press(&shown_panel, slot(0, 2)), SlotPress::Nothing);
+    let with_lab = panel(&assembly, InterfaceState::DefaultState, &Conditions::default());
+    assert_eq!(
+        press(&with_lab, slot(0, 2)),
+        SlotPress::Produce(Train(LASER), ProductionCommand::Train(LASER))
+    );
     assert_eq!(why_text(&shown_panel, slot(0, 3)), Some("Requires a Forge"));
     assert_eq!(press(&shown_panel, slot(0, 3)), SlotPress::Nothing);
     assert_eq!(

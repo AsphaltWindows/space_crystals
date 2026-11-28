@@ -515,6 +515,12 @@ Drones, through one command flow (plan decision T10, slices M2-H1, M2-H2 and M3-
   and off, "Sl.Off" / "Sludge Off", once every one has it on (Placeholders); greyed "Tank empty" by the gate
   (`Reject::TankEmpty`). The Vehicle Assembly trains it in W, greyed "Requires a Vault" until one stands; the Tunnel's
   ExpandMenu builds the Vault in R, greyed "Requires a Hideout"; the Vault has no panel.
+- **The Laser Battery's panels** (slice M6-SL, `factions/syndicate/units/laser_battery.md > Amplify (ability)` and
+  `factions/gdo/units/artillery_rig.md > Placeholder stats`): both types' are the BasicCombatUnit template, as the
+  Rig's, with **R Deploy / Undeploy** (the grid adds it for a type with `vehicle_deploy`) and **F Amplify**
+  (`PanelCommand::Amplify`, added for a type whose attack has surges: `sc_sim::surge::of_kind`), an ability at once,
+  not queued, to every Battery of the ActiveGroup. The Vehicle Assembly trains it in E, greyed "Requires an Optics
+  Lab". Slice SR's Relay takes a slot the grid leaves free (not R, not F).
 - **The Prism's panel** (`factions/syndicate/units/prism.md > Panel`, Q0168: "Q Move, R Thrust, X Stop"):
   `templates/syndicate/prism.rs` is its own grid, with no A until it is armed (slice SR). **R, Thrust**
   (`PanelCommand::Thrust`) is targeted (a left-click on ground gives `OrderKind::Thrust(point)`,

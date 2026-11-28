@@ -12,7 +12,7 @@ use crate::player::Faction;
 /// ([`VEHICLE_ASSEMBLY_EXPANSION`], its ExpandMenu entry its kind), and its production is the Hideout's
 /// (`ExitRule::Network`, plan decision T100: into the Tunnel Network, out of a Tier 2+ Tunnel's Side A), the Assault
 /// Bike its first recipe, (slice M6-SB) the Shadebringer its second and (M6-ST1) the Subterranean Transport its third;
-/// the Laser Battery's goes live with its slice (M6-SL), in its panel slot.
+/// the Laser Battery its third (M6-SL), in its panel slot.
 /// Its numbers are the design's "Placeholder stats".
 pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
     kind: ObjectKind::VehicleAssembly,
@@ -43,7 +43,12 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
         // Shadebringer (slice M6-SB) and the Subterranean Transport (slice M6-ST1).
         production: Some(ProductionDef {
             exits: ExitRule::Network,
-            recipes: &[ASSAULT_BIKE_RECIPE, SHADEBRINGER_RECIPE, SUBTERRANEAN_TRANSPORT_RECIPE],
+            recipes: &[
+                ASSAULT_BIKE_RECIPE,
+                SHADEBRINGER_RECIPE,
+                LASER_BATTERY_RECIPE,
+                SUBTERRANEAN_TRANSPORT_RECIPE,
+            ],
             recruitment: None,
             augment: &[],
             default_rally: None,
@@ -91,8 +96,7 @@ pub(crate) const SHADEBRINGER_RECIPE: Recipe = Recipe {
     supplies: 0,
 };
 
-/// E: the Laser Battery, behind an Optics Lab, for slice M6-SL.
-#[cfg_attr(not(test), expect(dead_code, reason = "slice M6-SL: the Vehicle Assembly's E"))]
+/// E: the Laser Battery, behind an Optics Lab.
 pub(crate) const LASER_BATTERY_RECIPE: Recipe = Recipe {
     kind: ObjectKind::LaserBattery,
     cost: 200,
@@ -119,7 +123,7 @@ mod tests {
     /// Chemical Plant; a Tier 2 Tunnel's for 250 Space Crystals in 480 frames, from 10% of its MaxHP. Its four recipes,
     /// in its panel's order, each with its unit's TechPrerequisite; live (slice M6-SV), its production the Hideout's
     /// into the Tunnel Network, with the Assault Bike's, (slice M6-SB) the Shadebringer's and (M6-ST1) the Subterranean
-    /// Transport's, the Laser Battery's its slice's.
+    /// Transport's, (M6-SL) the Laser Battery's.
     #[test]
     fn the_vehicle_assembly_follows_the_design() {
         let expansion = ExpansionDef {
@@ -135,7 +139,12 @@ mod tests {
         assert_eq!(structure.expansion, Some(expansion), "a Tier 2 Tunnel builds it");
         let production = ProductionDef {
             exits: ExitRule::Network,
-            recipes: &[ASSAULT_BIKE_RECIPE, SHADEBRINGER_RECIPE, SUBTERRANEAN_TRANSPORT_RECIPE],
+            recipes: &[
+                ASSAULT_BIKE_RECIPE,
+                SHADEBRINGER_RECIPE,
+                LASER_BATTERY_RECIPE,
+                SUBTERRANEAN_TRANSPORT_RECIPE,
+            ],
             recruitment: None,
             augment: &[],
             default_rally: None,
@@ -143,7 +152,7 @@ mod tests {
         assert_eq!(
             structure.production,
             Some(production),
-            "the Hideout's production, into the network; the Bike's, Shadebringer's and Transport's recipes so far"
+            "the Hideout's production, into the network; the four recipes"
         );
         let recipes = [
             ASSAULT_BIKE_RECIPE,

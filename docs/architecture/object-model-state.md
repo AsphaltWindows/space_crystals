@@ -105,7 +105,7 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   its type's frames and can't be cancelled, unlike a toggle ("**the deploying process is what actually changes the
   unit**: it stays the mobile type until the process completes"). **Data**: each type of a pair has a row,
   `UnitDef::vehicle_deploy` (`VehicleDeploy { into, frames }`), so a new pair is a def row on each type (the Artillery
-  Rig's two now; slices M6-SL's Laser Battery and M6-ST2's Transport). **The order**, `OrderKind::VehicleDeploy {
+  Rig's and (M6-SL) the Laser Battery's pairs; slice M6-ST2's Transport next). **The order**, `OrderKind::VehicleDeploy {
   into }` (the panel's R, `PanelCommand::VehicleDeploy`), names the type the unit becomes, so a Deploy pressed twice is
   no Undeploy; it starts in 5a (`Behaviour::VehicleDeploy`, a `Progress`), stops the unit where it is and keeps it
   from attacking (`Unit::may_attack`), and the step after the Modes step counts its frames and completes it (*Tick

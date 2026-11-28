@@ -1,10 +1,11 @@
 //! The Laser Battery — `factions/syndicate/units/laser_battery.md` (design change 0367's placeholders; slice M6-SK) —
 //! and its two unit types, mobile and deployed (`> Deploy (ability)`: "**Two unit types**: **Laser Battery** and
-//! **Laser Battery (Deployed)**, with separate SelectionGroups").
+//! **Laser Battery (Deployed)**, with separate SelectionGroups"), deploying and undeploying on the vehicle deploy
+//! model (`crate::vehicle_deploy`, from a row on each type); the Vehicle Assembly trains it.
 
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, SurgeDef, TargetDomain, TargetType, TurretAttrs,
-    UnitBase, UnitDef,
+    UnitBase, UnitDef, VehicleDeploy,
 };
 use crate::defs::{Armor, Category, EnergyDef, EnergyRegen, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
@@ -12,18 +13,17 @@ use crate::player::Faction;
 
 /// `factions/syndicate/units/laser_battery.md`: the "Syndicate laser vehicle running on a **battery**. Treaded. Fires a
 /// **red laser** (FullyConnected: instant, cannot miss) at **fairly long range**, **ground only** while mobile. Its
-/// turret has **relatively little mobility**." Its numbers only (slice M6-SK, plan decision T84, by T69's rule): it
-/// drives by its SpeedTurnRadiusMovement and fires from its turret as any tracked unit does, and nothing makes one yet:
-/// the Vehicle Assembly trains it behind an Optics Lab with slice M6-SL, which brings its battery, its surges' damage
-/// by the charge they use, Amplify and Deploy (plan decision T97), and slice M6-SR its Relay. Its numbers are the
-/// design's "Placeholder stats".
+/// turret has **relatively little mobility**." Its numbers only (plan decision T84, by T69's rule): it drives by its
+/// SpeedTurnRadiusMovement and fires from its turret as any tracked unit does; its battery, its surges' damage by the
+/// charge they use and Amplify are plan decision T97's, and the Vehicle Assembly trains it behind an Optics Lab
+/// (`LASER_BATTERY_RECIPE`). Its Relay is slice M6-SR's. Its numbers are the design's "Placeholder stats".
 pub(crate) const LASER_BATTERY: ObjectDef = LASER_BATTERY_DEF;
 
 /// `> Deploy (ability)`: "**Deployed**: **cannot move**. The turret gets **360° rotation**. It can **only target air
 /// units** (no ground targets while deployed)", the mobile type's in all else. Immobile by its def (plan decision T87):
 /// its MaxSpeed and ReverseMaxSpeed are 0, so it can't move (`Mover::can_move`), turns nothing (its SpinRate, 2 ×
-/// MaxSpeed ÷ TrackWidth, is 0) and never yields. Nothing makes one yet: deploying, 48 frames each way, comes with
-/// slice M6-SL (plan decision T87, GA's vehicle deploy model), and its Relay with slice M6-SR.
+/// MaxSpeed ÷ TrackWidth, is 0) and never yields. The mobile type's Deploy leads into it, and its Undeploy back, 48
+/// frames each way (the vehicle deploy model, plan decision T87).
 pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
     kind: ObjectKind::LaserBatteryDeployed,
     name: "Laser Battery (Deployed)",
@@ -45,6 +45,11 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
         attack: Some(AttackAttrs {
             target_domain: TargetDomain::Air,
             ..LASER
+        }),
+        // `> Placeholder stats`: "Deploy/Undeploy 48 frames each".
+        vehicle_deploy: Some(VehicleDeploy {
+            into: ObjectKind::LaserBattery,
+            frames: 48,
         }),
         ..LASER_BATTERY_UNIT
     }),
@@ -139,7 +144,11 @@ const LASER_BATTERY_UNIT: UnitDef = UnitDef {
     }),
     attack: Some(LASER),
     tunnel_space_cost: Some(3), // TunnelSpaceCost 3
-    deploy: None,               // Deploy is the vehicle deploy model's (slice M6-SL), not the Drone's (`deploy`)
+    deploy: None,               // Deploy is the vehicle deploy model's (`vehicle_deploy`), not the Drone's (`deploy`)
+    vehicle_deploy: Some(VehicleDeploy {
+        into: ObjectKind::LaserBatteryDeployed,
+        frames: 48, // "Deploy/Undeploy 48 frames each" (`> Placeholder stats`)
+    }),
     ..UnitDef::NONE
 };
 
@@ -278,6 +287,7 @@ mod tests {
                 movement: mobile.movement,
                 turret: mobile.turret,
                 attack: mobile.attack,
+                vehicle_deploy: mobile.vehicle_deploy,
                 ..deployed.clone()
             },
             *mobile

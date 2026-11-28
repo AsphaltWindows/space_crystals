@@ -66,11 +66,6 @@ pub enum Planned {
     /// The Bio Portal's E, "Psionic unit (TBD)" (`factions/colonists/structures/bio_portal.md > Bio Portal
     /// ObjectInterfaceState`).
     PsionicUnit,
-    /// (M6-SV) The Vehicle Assembly's E (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`:
-    /// "**W** Shadebringer, **E** Laser Battery, **R** Subterranean Transport (greyed until their prerequisites are
-    /// owned)"), which it trains from slice M6-SL on, as it does its W from slice M6-SB on and its R from slice M6-ST1
-    /// on. Its type is in the game (slice M6-SK), so its label is its type's ([`Planned::label`]).
-    LaserBattery,
     /// (M6-SD) The Aerospace Assembly's W (`factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`),
     /// which it trains from slice M6-SA on. Its type is in the game (slice M6-SK), so its label is its type's
     /// ([`Planned::label`]).
@@ -103,7 +98,7 @@ pub enum Planned {
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 24] = [
+    pub const ALL: [Planned; 23] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
@@ -118,7 +113,6 @@ impl Planned {
         Planned::Scout,
         Planned::Lancer,
         Planned::PsionicUnit,
-        Planned::LaserBattery,
         Planned::Specter,
         Planned::Bunker,
         Planned::FirstAidTent,
@@ -147,7 +141,6 @@ impl Planned {
             Planned::Scout => "Scout",
             Planned::Lancer => "Lancer",
             Planned::PsionicUnit => "Psionic unit",
-            Planned::LaserBattery => "Laser Battery",
             Planned::Specter => "Specter",
             Planned::Bunker => "Bunker",
             Planned::FirstAidTent => "First Aid Tent",
@@ -200,7 +193,6 @@ impl Planned {
             Planned::Scout => "ST",
             Planned::Lancer => "LA",
             Planned::PsionicUnit => "PU",
-            Planned::LaserBattery => "LB",
             Planned::Specter => "SPR",
             Planned::Bunker => "BKR",
             Planned::FirstAidTent => "FAT",
@@ -218,12 +210,7 @@ impl Planned {
     pub fn is_unit(self) -> bool {
         matches!(
             self,
-            Planned::Scout
-                | Planned::Lancer
-                | Planned::PsionicUnit
-                | Planned::LaserBattery
-                | Planned::Specter
-                | Planned::Prospector
+            Planned::Scout | Planned::Lancer | Planned::PsionicUnit | Planned::Specter | Planned::Prospector
         )
     }
 

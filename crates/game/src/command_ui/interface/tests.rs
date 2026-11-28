@@ -11,6 +11,7 @@ mod cults;
 mod drone_operator;
 mod expansions;
 mod gathering;
+mod laser_battery;
 mod place_buttons;
 mod prayer_mobile;
 mod prism;

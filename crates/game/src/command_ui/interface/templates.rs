@@ -33,7 +33,7 @@ pub mod syndicate;
 
 use sc_sim::defs::SpellDef;
 use sc_sim::{AreaAbility, ObjectKind};
-use sc_sim::{aircraft, conversion, mirage, supply_run, tether, vehicle_deploy};
+use sc_sim::{aircraft, conversion, mirage, supply_run, surge, tether, vehicle_deploy};
 
 pub use colonists::TRANSFORMING_GRID;
 pub use offers::{commands, offers};
@@ -360,7 +360,8 @@ pub use sc_sim::combat::can_target_ground;
 /// ammo (`sc_sim::aircraft::def_of`), the Hornet, Return to Base in F ([`PanelCommand::ReturnToBase`]); (M6-GA) a unit
 /// of a type that deploys into another (`sc_sim::defs::UnitDef::vehicle_deploy`), the Artillery Rig, its Deploy or
 /// Undeploy in R ([`PanelCommand::VehicleDeploy`], [`gdo::artillery_rig`]); (M6-CM) a unit that casts Mirage, the
-/// Disciple, Mirage in F ([`PanelCommand::Mirage`], `sc_sim::mirage::def_of`); (M6-SB) a unit with tanks
+/// Disciple, Mirage in F ([`PanelCommand::Mirage`], `sc_sim::mirage::def_of`); (M6-SL) a unit whose attack has surges
+/// (`sc_sim::surge::of_kind`), the Laser Battery, Amplify in F ([`PanelCommand::Amplify`]); (M6-SB) a unit with tanks
 /// (`sc_sim::defs::UnitDef::tanks`), the Shadebringer, each tank's toggle in its slot, switching it on, which its key
 /// turns about ([`PanelCommand::Toggle`], [`syndicate::shadebringer::slot`]); a Supply Tower
 /// (`sc_sim::supply_run::tower_def`), Schedule Deliveries in S ([`PanelCommand::ScheduleDeliveries`],
@@ -404,6 +405,9 @@ pub fn grid(kind: ObjectKind) -> [Option<PanelCommand>; 12] {
     if let Some(deploy) = vehicle_deploy::def_of(kind) {
         grid[gdo::artillery_rig::DEPLOY_SLOT] = Some(PanelCommand::VehicleDeploy(deploy.into));
     }
+    if surge::of_kind(kind).is_some() {
+        grid[AMPLIFY_SLOT] = Some(PanelCommand::Amplify);
+    }
     if mirage::def_of(kind).is_some() {
         grid[MIRAGE_SLOT] = Some(PanelCommand::Mirage);
     }
@@ -430,6 +434,11 @@ const RETURN_TO_BASE_SLOT: usize = 7;
 /// (`factions/cults/units/disciple.md > Placeholder stats > Mirage numbers`: "hotkey **F** (designer placeholders,
 /// 2026-11-27; W is the panel's Reverse slot)").
 const MIRAGE_SLOT: usize = 7;
+
+/// (M6-SL) `factions/syndicate/units/laser_battery.md > Amplify (ability)`: "**Amplify** (hotkey **F**)", on the
+/// BasicCombatUnit's panel in both modes beside R's Deploy or Undeploy
+/// (`factions/gdo/units/artillery_rig.md > Placeholder stats`: the same panel plus R).
+const AMPLIFY_SLOT: usize = 7;
 
 /// `systems/controls/interface.md > CommandPanel > Standard Slot Assignments` (design changes 0397 and 0399): "**A:
 /// Attack, on every unit** (user, 2026-11-27): Attack is always in slot **A**, whichever group is in focus, so the

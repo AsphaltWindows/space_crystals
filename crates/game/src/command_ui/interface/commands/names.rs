@@ -104,6 +104,7 @@ impl PanelCommand {
             PanelCommand::VehicleDeploy(into) if vehicle_deploy::immobile(into) => "Deploy",
             PanelCommand::VehicleDeploy(_) => "Undep.",
             PanelCommand::Mirage => "Mirage",
+            PanelCommand::Amplify => "Ampl.",
             PanelCommand::Toggle { lays, on: true } => toggle_name(lays),
             PanelCommand::Toggle {
                 lays: PatchKind::Sludge,
@@ -190,6 +191,7 @@ impl PanelCommand {
             | PanelCommand::Repair
             | PanelCommand::Shroud
             | PanelCommand::Mirage => self.label().into(),
+            PanelCommand::Amplify => "Amplify".into(),
         }
     }
 

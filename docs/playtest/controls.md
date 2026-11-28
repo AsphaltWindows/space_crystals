@@ -482,16 +482,26 @@ No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal 
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues |
 | E | Hold | Hold Position | Shift queues |
+| R | Deploy | Deploy | Shift queues |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
 | D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
+| F | Ampl. | Amplify |  |
 | X | Stop | Stop | Shift queues |
 
 #### Laser Battery (Deployed) (LBD)
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues |
+| E | Hold | Hold Position | Shift queues |
+| R | Undep. | Undeploy | Shift queues |
 | A | Attack | Attack | click a target; Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
+| F | Ampl. | Amplify |  |
+| X | Stop | Stop | Shift queues |
 
 #### Subterranean Transport (STR)
 
@@ -596,7 +606,7 @@ No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal 
 |---|---|---|---|
 | Q | AB | Train Assault Bike |  |
 | W | SBR | Train Shadebringer | Requires a Vault |
-| E | LB | Train Laser Battery | greyed: "Not available yet" |
+| E | LB | Train Laser Battery | Requires an Optics Lab |
 | R | STR | Train Subterranean Transport | Requires a Forge |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |

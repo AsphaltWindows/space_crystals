@@ -35,6 +35,7 @@ impl PanelCommand {
             PanelCommand::Convert(_) => Some(Ability::Convert),
             PanelCommand::Buy(_) => Some(Ability::Buy),
             PanelCommand::Mirage => Some(Ability::Mirage),
+            PanelCommand::Amplify => Some(Ability::Amplify),
             PanelCommand::Toggle { lays, on } => Some(Ability::switching(lays, on)),
             _ => None,
         }

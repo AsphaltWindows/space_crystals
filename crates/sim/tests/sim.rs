@@ -124,6 +124,8 @@ mod invariants_state;
 mod known_from_the_start;
 #[path = "landing/main.rs"]
 mod landing;
+#[path = "laser_battery/main.rs"]
+mod laser_battery;
 #[path = "losing_tunnels/main.rs"]
 mod losing_tunnels;
 #[path = "mirage/main.rs"]

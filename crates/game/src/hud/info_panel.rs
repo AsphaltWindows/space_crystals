@@ -10,7 +10,8 @@
 //!   Colonists', `systems/combat.md > Shields > Display`, slice M3-B, design change 0148: "Shields current/max" next to
 //!   the HP line) shows them on the line after its HP, "Shields a / b"; (slice M5-N4a) one that has an energy pool (a
 //!   Disciple, `factions/cults/units/disciple.md > Energy`) its energy on the line after those, "Energy a / b", rounded
-//!   down, so that a spell's threshold is met when the line says it is. Placeholder (not in the design: shown as the
+//!   down, so that a spell's threshold is met when the line says it is ("Battery a / b" for a Laser Battery's charge).
+//!   Placeholder (not in the design: shown as the
 //!   Shields are, to every player who sees the object). (M6-CM) An illusion's line is its parent's energy, live
 //!   (`sc_sim::Sim::energy_shown`; design change 0452), as a Disciple's would be, and its owner alone reads its name
 //!   as "Disciple (illusion)" (`factions/cults/units/disciple.md > Spells > Mirage`; everyone else reads "Disciple": the
@@ -218,7 +219,14 @@ fn object_info(sim: &Sim, sight: &Sight, shown: Shown, record: Option<&LastKnown
     }
     if let Some((energy, max)) = shown.energy {
         // Rounded down, unlike the HP: a spell that needs 10 energy can start once the line says 10.
-        body.push(format!("Energy {} / {}", energy.floor(), max.floor()));
+        // (M6-SL) A unit whose attack surges calls its pool its battery (`factions/syndicate/units/laser_battery.md >
+        // Battery`: "battery charge").
+        let name = if sc_sim::surge::of_kind(shown.kind).is_some() {
+            "Battery"
+        } else {
+            "Energy"
+        };
+        body.push(format!("{name} {} / {}", energy.floor(), max.floor()));
     }
     match shown.resource {
         Some(ResourceState::CrystalPatch { remaining }) => body.push(format!("Space Crystals: {remaining}")),
