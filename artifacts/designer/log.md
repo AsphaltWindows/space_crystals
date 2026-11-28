@@ -2466,3 +2466,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0200: burst unstoppable; thrust at own position refused (0493).
 - Q0201: Laser Battery aims each surge inside 16 f cycle (Aim 2), starts full (0494).
 - Q0202: landed aircraft block ground units (0495). Q0204, Q0205 received.
+- Q0203: Enter interrupts a busy Landing carrier (0496).

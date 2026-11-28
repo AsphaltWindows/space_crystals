@@ -23,7 +23,7 @@ A ground unit that loads and unloads **where it stands**.
 An aircraft that **lands to load and to unload**, then **takes off by itself** once loading or unloading is done.
 - **Where it lands**: only on ground that infantry can walk on, with no building or unit in the way; a blocked spot means the nearest free spot.
 - **Landing and taking off take a set time each** (parameter); it is an **air target** while landing and taking off and a **ground target** while landed.
-- **Enter** makes it land **where it is**; the units walk to it.
+- **Enter** makes it land **where it is**; the units walk to it. **This interrupts whatever it was doing** (user, 2026-11-28; Q0203): a carrier busy with its own order (a move, a supply run, an Unload All elsewhere) lands where it is at once (the nearest free spot, as above) and **its orders are dropped**.
 - **Load** (optional input): it flies to the unit, lands beside it, and the unit walks in.
 - Unload All is **targeted**: left-click a spot; it flies there, lands, and everyone comes out around it.
 
