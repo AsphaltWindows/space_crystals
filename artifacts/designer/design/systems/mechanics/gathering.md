@@ -32,6 +32,8 @@ A worker **picks up at X and delivers to Y**, repeating the trip: a Gather order
 
 **Empty workers that can repair or build** (user, 2026-11-28; Q0194): "a plain Move" above is the Drone's case, since Drones can't repair. Once Drop Off doesn't apply (the worker carries nothing), **the worker's own right-click rules decide**: a worker that can repair **repairs** a damaged own drop-off structure, and one that can assist **assists** an unfinished one (e.g. Cults Recruits on a Storage); otherwise it is a Move. **Repair is the default right-click on a damaged own building** for every unit that can repair it (systems/mechanics/hp_restoration.md > Repair).
 
+**Unfinished drop-offs take no deliveries** (Q0199; follows systems/mechanics/construction.md > Common rules: a site under construction does nothing but Cancel, no services): for every faction (an Egress Node under Warp In, 0116; a Tunnel under construction, 0234; a Storage under construction). So a **loaded** worker's right-click on an unfinished own drop-off is resolved as if it were empty: a worker that can assist **assists** (keeping its load), else a Move.
+
 ### When a Gather ends
 (user, 2026-11-24) A Gather order normally never ends: the Drone repeats its trip. It **ends on its own** only when the Drone runs out of crystals to mine: its patch is gone and no patch is left within its search radius. It first **delivers any load** it carries, then becomes idle (or starts its next queued order).
 

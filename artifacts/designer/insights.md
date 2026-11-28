@@ -28,6 +28,13 @@
 
 ## Open Director Questions
 
+- Q0196: scans from centre vs tile vision (buff edge case; weapon-range band). Non-blocking.
+- Q0197: Hold Position scan reach: weapon range or SightRange. Non-blocking.
+- Q0198: Prism queued thrusts beyond charges. Non-blocking.
+- Q0200: Prism burst vs orders; thrust at own position. Non-blocking.
+- Q0201: Laser Battery aim between surges, on retarget; starting charge. Non-blocking.
+- Q0202: field-landed aircraft block ground units? Non-blocking.
+- Q0203: Enter a busy Landing carrier. Non-blocking.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends
 - **NEXT SESSION: Colonists units (user, 2026-11-28).** Existing: Drone, Scout (Robo Portal, Relay Array; stats/stealth TBD), Lancer (Bio Portal, Exophysics Engine; salvo TBD), Sabre/Rifle Legionnaire + Weapon Conversion. Open per insights: Skylance salvo, Plasma Turret beam, Scout stealth/detection, psionic unit (Psionic Amplifier), Heavy Portal treaded vehicles (Structural Analyzer), Star Portal air units (Navigation Spire for large aircraft), research contents. New units: compose from systems/mechanics/ (new mechanic → doc first).
