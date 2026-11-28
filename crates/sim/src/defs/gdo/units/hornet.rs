@@ -1,7 +1,8 @@
 //! The Hornet — `factions/gdo/units/hornet.md`: the GDO's air-to-ground attack aircraft, produced at the Airfield, a
 //! HoverCraft (a chopper) that fires air-to-ground missiles. Its numbers are the design's "Placeholder stats", its
-//! DragMovement and its missile among them. Its ammo (`> AttackAttributes`, `crate::aircraft`), and the Airfield trains
-//! it ([`RECIPE`]). It rearms there (`crate::landing`), and its missile bursts at the spot it flies to.
+//! DragMovement and its missile among them. It carries a limited ammo and reloads at its assigned Airfield
+//! (`> AttackAttributes`, `crate::aircraft`), and the Airfield trains it ([`RECIPE`]). It rearms there
+//! (`crate::landing`), and its missile bursts at the spot it flies to.
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{

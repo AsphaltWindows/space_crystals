@@ -1,11 +1,11 @@
 //! The Dragonfly — `factions/gdo/units/dragonfly.md`: the GDO's air-to-air fighter, produced at the Airfield once the
-//! player owns Propulsion Labs, which fires air-to-air missiles. Its numbers are the design's "Placeholder stats", its
-//! GliderMovement and its homing missile among them; its idle circle's radius is every Glider's (`crate::tuning::air`).
-//! Its ammo (`> AttackAttributes`, `crate::aircraft`), and the Airfield trains it behind Propulsion Labs ([`RECIPE`]).
-//! It lands on the Airfield's slots and takes off from them vertically (`crate::landing`, `movement::approach`). With
-//! no turret it fires along its heading: its attack comes from its base (`combat::turret::Source::Base`), which its
-//! flight alone turns, so its missile leaves once its heading faces the target (`Combat::facing_tolerance`), as its
-//! strafing runs bring it to.
+//! player owns Propulsion Labs, which fires air-to-air missiles. Its numbers are the design's "Placeholder stats",
+//! its GliderMovement and its homing missile among them; its idle circle's radius is every Glider's
+//! (`crate::tuning::air`). It carries a limited ammo and reloads at its assigned Airfield (`> AttackAttributes`,
+//! `crate::aircraft`), and the Airfield trains it behind Propulsion Labs ([`RECIPE`]). It lands on the Airfield's slots
+//! and takes off from them vertically (`crate::landing`, `movement::approach`). With no turret it fires along its
+//! heading: its attack comes from its base (`combat::turret::Source::Base`), which its flight alone turns, so its
+//! missile leaves once its heading faces the target (`Combat::facing_tolerance`), as its strafing runs bring it to.
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -76,7 +76,8 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
 };
 
 /// `factions/gdo/structures/airfield.md > Produces (so far)` and `factions/gdo/units/dragonfly.md > Placeholder
-/// stats`: the Dragonfly behind Propulsion Labs, its Unit Prerequisite, with its Supplies. The Airfield's
+/// stats`: the Dragonfly behind Propulsion Labs, its Unit Prerequisite, with its Supplies. In the Airfield's
+/// production.
 /// (`super::super::structures::airfield`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Dragonfly,

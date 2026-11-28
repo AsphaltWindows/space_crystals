@@ -46,10 +46,9 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
         rugged_terrain_defense_bonus: Some(0.5), // RuggedTerrainDefenseBonus: 50%
         turret: None,                            // TurretAttributes - None
         attack: Some(AttackAttrs {
-            // AttackType: TailDisjointed (`systems/combat.md > AttackType`): the target's position is locked at the end
-            // of Aiming
-            // and the shot lands there at the end of Firing. CanTargetGround: true (derived,
-            // `crate::combat::can_target_ground`).
+            // AttackType: TailDisjointed (`systems/combat.md > AttackType`): the shot lands where the target was when
+            // Aiming
+            // ended. CanTargetGround: true (derived, `crate::combat::can_target_ground`).
             attack_type: AttackType::TailDisjointed,
             target_domain: TargetDomain::Ground,   // TargetDomain: Ground
             target_type: TargetType::SingleTarget, // TargetType: SingleTarget
@@ -68,10 +67,9 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
             reload_ticks: 8, // ReloadDuration: 8 frames
             surge: None,
         }),
-        // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: a trained unit's Unit Control cost
-        // equals
-        // the number of Recruits consumed to produce it: one, the Recruit an Armory trains it from
-        // (`factions/cults/structures/armory.md > Training`).
+        // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: its Unit Control cost is the
+        // Recruits it
+        // consumes: one, the Recruit an Armory trains it from (`factions/cults/structures/armory.md > Training`).
         unit_control_cost: Some(1),
         // `factions/cults/augmentation.md > Increments`: armed infantry (Militant, Gunner).
         augmentable: Some(Augmentable { unarmed: false }),

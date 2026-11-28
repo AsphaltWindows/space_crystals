@@ -8,8 +8,8 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/militant.md`: the Cults' basic combat infantry, trained from a Recruit at the Armory. A light
-/// infantry unit with a fully connected attack effective against both ground and air targets.
+/// `factions/cults/units/militant.md`: the Cults' basic combat infantry, a light unit trained from a Recruit at the
+/// Armory, whose attack is fully connected and works against both ground and air targets.
 pub(crate) const MILITANT: ObjectDef = ObjectDef {
     kind: ObjectKind::Militant,
     name: "Militant",
@@ -53,10 +53,9 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
             reload_ticks: 3,                        // ReloadDuration: 3 frames
             surge: None,
         }),
-        // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: a trained unit's Unit Control cost
-        // equals
-        // the number of Recruits consumed to produce it: one, the Recruit an Armory trains it from
-        // (`factions/cults/structures/armory.md > Training`).
+        // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: its Unit Control cost is the
+        // Recruits it
+        // consumes: one, the Recruit an Armory trains it from (`factions/cults/structures/armory.md > Training`).
         unit_control_cost: Some(1),
         // `factions/cults/augmentation.md > Increments`: armed infantry (Militant, Gunner).
         augmentable: Some(Augmentable { unarmed: false }),

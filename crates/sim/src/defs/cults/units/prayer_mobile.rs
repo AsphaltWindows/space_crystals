@@ -9,10 +9,10 @@ use crate::math::PI;
 use crate::player::Faction;
 
 /// `factions/cults/units/prayer_mobile.md`: a Cults energy-based caster vehicle, a wheeled vehicle carrying a
-/// megaphone, with no weapon (a pure caster). Its numbers, its movement as data, its energy (`> Energy`,
-/// `crate::energy`), its two abilities (`> Abilities`: Inspire and Suppress, each cast at once by a `Command::Cast`,
-/// `crate::buffs`) and its production at the Chop Shop, where its TechPrerequisite is its recipe's (`>
-/// TechPrerequisite`, `Recipe::requires`). Its numbers are the design's "Placeholder stats".
+/// megaphone, with no weapon (a pure caster). Its numbers are the design's "Placeholder stats". Its movement is data,
+/// it has an energy pool (`> Energy`, `crate::energy`) and two abilities (`> Abilities`: Inspire and Suppress, each
+/// cast at once by a `Command::Cast`, `crate::buffs`), and it is produced at the Chop Shop, where its TechPrerequisite
+/// is its recipe's (`> TechPrerequisite`, `Recipe::requires`).
 pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     kind: ObjectKind::PrayerMobile,
     name: "Prayer-mobile",

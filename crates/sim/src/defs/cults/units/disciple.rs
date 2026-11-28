@@ -45,8 +45,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
         // AttackAttributes - None (placeholder: no weapon; for Augmentation it is **armed**, i.e. it gets only the MaxHP
         // and speed parts of increments. To confirm with the user.)
         attack: None,
-        // `> Trained at - Cathedral`: a trained unit's Unit Control cost equals the number of Recruits consumed to
-        // produce it
+        // `> Trained at - Cathedral`: its Unit Control cost is the Recruits it consumes, here one
         // (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
         unit_control_cost: Some(1),
         // `factions/cults/units/disciple.md > AttackAttributes`: for Augmentation it is armed.

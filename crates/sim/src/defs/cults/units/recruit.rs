@@ -8,9 +8,9 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/recruit.md`: the Cults' basic worker unit, automatically produced by Recruitment Halls, with a
-/// melee attack for basic self-defense. Its gathering (`> Gathering`) and its building (`> Building`) are in its
-/// `worker`; its entering an Armory (`> Armory Entry`).
+/// `factions/cults/units/recruit.md`: the Cults' worker, made by Recruitment Halls, with a melee attack to defend
+/// itself. Its gathering (`> Gathering`) and its building (`> Building`) are in its `worker`; its entering an Armory
+/// (`> Armory Entry`).
 pub(crate) const RECRUIT: ObjectDef = ObjectDef {
     kind: ObjectKind::Recruit,
     name: "Recruit",
