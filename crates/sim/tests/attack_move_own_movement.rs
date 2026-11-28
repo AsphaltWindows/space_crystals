@@ -18,7 +18,9 @@ const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Rang
 const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
 /// The Guard's acquisition reach on flat ground, from its centre to the target's edge (its SightRange less 1 grid
 /// unit, beyond its Range plus half its width), and its Range, edge to edge.
-const REACH_SU: f32 = 4.0 * 64.0;
+fn reach_su() -> f32 {
+    sc_sim::testing::acquisition_reach(GUARD)
+}
 const RANGE_SU: f32 = 3.0 * 64.0;
 
 fn id(n: u32) -> ObjectId {
@@ -79,7 +81,7 @@ fn attack_ticks(t: &TestSim, attacker: u32, target: u32) -> Vec<Tick> {
 /// from unit 1's centre to the enemy's edge (`World::pick`, by the snapshot the last tick left: read it before the step).
 fn in_its_reach(t: &TestSim, enemy: u32) -> bool {
     let object = t.sim().object(id(enemy)).expect("exists");
-    t.sim().is_visible(P1, object) && Shape::of(object).distance_to(pos(t, 1)) <= REACH_SU
+    t.sim().is_visible(P1, object) && Shape::of(object).distance_to(pos(t, 1)) <= reach_su()
 }
 
 /// The rejections of unit 1's leg that its scan finds this tick and its own movement makes it judge again: it stands
@@ -170,7 +172,7 @@ fn a_guard_that_rounds_the_wall_attacks_the_building_as_a_fresh_one_would() {
     );
     let gap_then = gap(&t, 1, 2);
     assert!(
-        gap_then > RANGE_SU && gap_then <= REACH_SU,
+        gap_then > RANGE_SU && gap_then <= reach_su(),
         "in its sight, out of its Range: {gap_then}"
     );
     assert!(t.sim().reach_counters().paths >= 1, "by a judgement");
@@ -419,7 +421,7 @@ fn a_chase_that_ended_beyond_the_leash_is_judged_again_once_the_unit_has_moved()
     t.debug_at(pushed, DebugCommand::SetPosition { id: id(1), pos: beyond })
         .run_until(pushed);
     assert!(
-        gap(&t, 1, 2) > RANGE_SU && gap(&t, 1, 2) <= REACH_SU,
+        gap(&t, 1, 2) > RANGE_SU && gap(&t, 1, 2) <= reach_su(),
         "{}",
         gap(&t, 1, 2)
     );

@@ -81,9 +81,17 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   with none there either does as before, the hull turning as far as it can, the wheeled base closing in (a placeholder).
   The way round may take it out of its own sight of the target, which ends the Attack (design change 0200; 0454: "it
   still ends for the usual reasons"). A move to the spot that fails gives the target up (the Failure rule).
-- **Idle units** (`engage::idle`): scan their SightRange every tick; the acquired enemy is engaged with `close_in`
+- **The acquisition reach** (`orders::world::Acquisition`; `systems/controls/behaviors.md > BaseAutoTargeting >
+  Active during Idle`, Acquisition reach): how far the idle, AttackMove and Patrol scans take an enemy, from the
+  unit's centre to the target's edge. One radius per unit type on level ground: the larger of the type's unbuffed
+  SightRange less `Orders::acquisition_sight_inset_gu` (1 GU) and its weapon's Range plus half its Silhouette's
+  shorter side, each part with the ElevationModifier. A Peacekeeper's is its Range plus 12 su, so it takes nothing
+  out of Range; a Guard's (256 su) exceeds its Range, so it still chases. Tests place their units by the sim's own
+  radius, `sc_sim::testing::acquisition_reach` (`at_reach` for a point just inside or outside it), never by a copy
+  of the rule; `tests/behaviours_soak.rs`'s invariant keeps one of its own, to check the sim against.
+- **Idle units** (`engage::idle`): scan their acquisition reach every tick; the acquired enemy is engaged with `close_in`
   from the IdleOrigin, where the unit stood. Farther than `Orders::idle_leash_gu` (4) from it the unit disengages and walks
-  back without scanning; a target destroyed or out of SightRange leaves it idle where it is.
+  back without scanning; a target destroyed or out of the reach leaves it idle where it is.
 - **Hold Position** (`engage::hold`): scans its weapon's range only, never moves, and disengages the moment the
   target leaves that range. A unit with a turret engages nothing from its base: its turret scans and fires on its own
   (slice M5-U1, *Combat > Units' turrets*).
@@ -101,7 +109,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   order ends at once, as if arrived; a Shift-queued one completes in the tick it starts; the other units of the
   order follow it as usual (a right-click on one of the selected units).
 - **AttackMove** (`travel::march`): one `Leg` to the unit's own destination (the magic box). While moving it scans
-  its SightRange and engages with `close_in`, by **the reach rule** (design changes 0230 and 0235, `orders/reach.rs`,
+  its acquisition reach and engages with `close_in`, by **the reach rule** (design changes 0230 and 0235, `orders/reach.rs`,
   `travel::acquire`): an enemy within weapon range is always taken; one out of range only if the path to a firing
   position (the path phase 5c would serve the chase, `World::chase_path`, walked in quarter-tile steps,
   `reach::judge`) stays within `Orders::attack_move_leash_gu` (6) of its **PathReference** and keeps the target within the

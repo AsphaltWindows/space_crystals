@@ -128,7 +128,7 @@ Every number marked *(placeholder)* becomes a named const tagged with the questi
 | Chase | AttackingObject approaches until the target is within Range, beyond MinRange and in facing; resumes when it leaves range. Infantry (UnitBaseSource) cannot move during Aiming, Firing, Cooldown | `systems/controls/command_behaviors.md > AttackingObject`, `systems/combat.md > AttackPhase` |
 | Range | ±1 GU by elevation level difference, ground and underground only | `core/vision.md > ElevationModifier` |
 | AttackMove, Patrol | Leash 6 GU perpendicular to the path, recompute the path on resuming; Patrol swaps legs forever | `systems/controls/command_behaviors.md > AttackMovingToLocation`, `systems/controls/command_behaviors.md > Patrolling` |
-| Idle | Auto-acquire in SightRange, leash 4 GU from IdleOrigin, return to it | `systems/controls/behaviors.md > BaseAutoTargeting` |
+| Idle | Auto-acquire in the acquisition reach (`docs/architecture/behaviours.md > Behaviours`), leash 4 GU from IdleOrigin, return to it | `systems/controls/behaviors.md > BaseAutoTargeting` |
 | Hold, Stop | Hold: Locomotion Stationary always, never completes. Stop: Stopping, then no behaviour | `systems/controls/command_behaviors.md > HoldingPosition`, `systems/controls/command_behaviors.md > StoppingBehavior` |
 | Queue | Shift appends, otherwise the command replaces the whole queue; next order starts when the current behaviour completes | `systems/controls/commands.md > Unit Command` |
 | Channels | Locomotion (Moving, Reversing, Stopping, Stationary) and Orientation (Turning, Maintaining) are named state; combat and crushing read them | `systems/controls/action_channels.md > BaseActionChannels`, `systems/combat.md > LocomotionOrientationConstraints` |
