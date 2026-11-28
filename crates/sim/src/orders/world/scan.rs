@@ -149,17 +149,17 @@ impl World<'_> {
     /// (`systems/controls/behaviors.md > TurretAutonomousScanning`): the best ValidTarget within the reach of `scan`,
     /// if any, among those `admit` lets through:
     /// 1. **threatening** targets first, those whose own attack can target this unit's domain, and the
-    ///  buildings with a unit inside whose attack, as fired from there, can (answering:
-    ///  **Buildings that fire through their occupants** count as threatening while **any occupant's weapon**
-    ///   could attack this unit's domain; [`World::with_occupants`]);
-    /// 2. then the **least rotation** from the unit's facing, or its turret's for a unit with a turret (slice,
-    ///    [`Unit::aim_facing`]), in 45° steps ([`rotation_step`]): targets in one step count as
+    ///    buildings with a unit inside whose attack, as fired from there, can (a building that fires through its
+    ///    occupants counts as threatening while any occupant's weapon could attack this unit's domain;
+    ///    [`World::with_occupants`]);
+    /// 2. then the **least rotation** from the unit's facing, or its turret's for a unit with a turret
+    ///    ([`Unit::aim_facing`]), in 45° steps ([`rotation_step`]): targets in one step count as
     ///    needing equal rotation;
     /// 3. then the **closest** (the gap between the shapes); then the lowest id, the fixed order of the remaining
     ///    ties.
     ///
     /// Enemy structures are ValidTargets too (`systems/combat.md > ValidTarget`), so units
-    /// attack enemy buildings on their own; those that can't attack (all but a complete Laser Turret:
+    /// attack enemy buildings on their own; those that can't attack (all but a complete Laser Turret, see
     /// `combat::threat`, and a manned Garrison) are non-threatening, and come after the targets that can shoot
     /// back. An enemy inside the
     /// unit's MinRange is never picked ([`Scan`]).

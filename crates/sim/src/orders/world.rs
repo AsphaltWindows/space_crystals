@@ -229,7 +229,7 @@ impl<'a> Unit<'a> {
 
     /// Whether, the point `at` in range, it takes it on from where it stands: within its turret's arc
     /// ([`Unit::in_arc`]), or outside it if it aims with its hull as well (`combat::turret::aims_by_hull`: the Hand of
-    /// Heaven), whose hull then turns toward it ([`Unit::aim_hull`]): the vehicle must **stop and turn its hull** to
+    /// Heaven), whose hull then turns toward it ([`Unit::aim_hull`]): the vehicle stops and turns its hull to
     /// face them (`factions/cults/units/hand_of_heaven.md > TurretAttributes`).
     pub fn takes_aim(&self, at: Vec2) -> bool {
         self.in_arc(at) || self.unit_def().is_some_and(combat::turret::aims_by_hull)

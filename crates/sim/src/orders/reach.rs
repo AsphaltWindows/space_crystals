@@ -1,5 +1,6 @@
-//! AttackMove's reach rule — `systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm` 2 (it
-//! replaces's memory of dropped targets): an
+//! AttackMove's reach rule — `systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm` 2: a unit
+//! keeps
+//! no memory of the targets it dropped, and an
 //! attack-moving unit fights what it can reach without leaving its route or losing sight of it.
 //!
 //! - **The judgement** ([`judge`]). An enemy out of weapon range is taken only if the path to a firing position
@@ -14,10 +15,10 @@
 //!   too long to keep the target in sight ([`JUDGE_PATH_SIGHTS`], which bounds the search). The step before a point
 //!   out of reach is walked again in steps of [`REFINE_SU`], so that a firing position narrower than a step (at the
 //!   edge of higher ground) isn't passed over.
-//! - **No memory** (the same enemy, or an identical one swapped in unseen, must get the same response). A
+//! - **No memory** (the same enemy, or an identical one swapped in unseen, gets the same response). A
 //!   rejection is kept ([`Judged`], `Leg::rejected`) only to save judging again, and only while nothing the judgement
-//!  depends on has changed (the Director's decision under the design's the exact triggers and caching are the Director's
-//!  call): the enemy stands within `Orders::rejudge_move_su` of where it was judged, the unit's owner knows the same
+//!   depends on has changed (the Director's decision: the design leaves the exact triggers and caching to it):
+//!   the enemy stands within `Orders::rejudge_move_su` of where it was judged, the unit's owner knows the same
 //!   obstacles (`PlayerKnowledge::version`), and the PathReference is the same route (`Leg::rejected` is cleared when a
 //!   detour replaces it, [`Leg::set_reference`]).
 //! - **The unit's own movement** (the unit itself has moved a
@@ -25,9 +26,10 @@
 //!   rejection by the reach rule stands only while the unit stands within `Orders::rejudge_self_su` of where it judged
 //!   ([`Judged::from`]). That covers the chases that end beyond the leash, which is part of the rule. So a unit that
 //!   rounds a wall into the open judges the enemy it passed over again, as a fresh unit there would judge it.
-//! - **A chase that ends without the target reached is a rejection too** (A chase given up by
-//!  the Failure rule puts the enemy in the reach rule's rejected set; `travel::pursue`), on the design's triggers only,
-//!  and so is a chase that lost its target to the fog: Failure-rule and fog rejections keep the design's triggers,
+//! - **A chase that ends without the target reached is a rejection too** (a chase given up by
+//!   the Failure rule puts the enemy in the reach rule's rejected set; `travel::pursue`), on the design's triggers
+//!   only,
+//!   and so is a chase that lost its target to the fog: both keep those triggers,
 //!   so the units behind their own side in a corridor don't take the target again each time
 //!   they shuffle along.
 //! - **The cost bound**. A unit judges at most [`JUDGE_PATHS_PER_TICK`] paths per tick ([`Reach`]), its candidates
@@ -47,8 +49,8 @@ use super::state::{Judged, Leg};
 use super::world::{Unit, View, World};
 use crate::ruleset::rules;
 
-/// The most paths one unit plans in one tick to judge enemies by the reach rule (the Director's decision under
-/// Performance is a priority here). Technical: measured in `tests/attack_move_perf.rs`.
+/// The most paths one unit plans in one tick to judge enemies by the reach rule (the Director's decision, since
+/// performance matters here). Technical: measured in `tests/attack_move_perf.rs`.
 pub const JUDGE_PATHS_PER_TICK: u32 = 2;
 
 /// The most rejections one leg keeps (`Leg::rejected`). Technical: beyond it, those of enemies out of the unit's
@@ -57,7 +59,7 @@ pub const MAX_REJECTED: usize = 64;
 
 /// A judged path is searched no farther than this many times the unit's SightRange (with the ElevationModifier), in
 /// orthogonal steps: a longer one counts as leaving the target's sight. Technical, the cost bound of one judgement
-/// (the Director's call under Performance is a priority here): every point of a path the rule
+/// (the Director's call, since performance matters here): every point of a path the rule
 /// accepts lies within the unit's SightRange of the target, so such a path is longer than twice that range only
 /// where obstacles within sight of the target wind it about; and the search for a path round a long wall, which
 /// the rule rejects at its first steps anyway, stops there instead of flooding the map
@@ -188,8 +190,8 @@ impl Leg {
     /// The PathReference is `path` from now on. The rejections were judged by the old one, so they go with it, but
     /// only if `path` is another route: a re-route that found no way round (stuck behind its own side in a corridor,
     /// say) plans the old route again from where the unit stands, with every waypoint within [`SAME_ROUTE_SU`] of
-    /// it, and nothing a judgement depends on has changed (the Verification: the units behind
-    /// give up once … walk on, and don't turn back). The same holds for the path that comes for a leg across open
+    /// it, and nothing a judgement depends on has changed (the design's Verification: the units behind
+    /// a unit that gives up walk on, and don't turn back). The same holds for the path that comes for a leg across open
     /// ground, its straight line.
     pub(super) fn set_reference(&mut self, path: &[Vec2]) {
         let same_route = (path.iter()).all(|&p| distance_to_route(p, &self.reference) <= SAME_ROUTE_SU);

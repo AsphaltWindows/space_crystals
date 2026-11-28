@@ -40,7 +40,7 @@ pub(super) fn orientations() -> impl Iterator<Item = (Rotation, bool)> {
         .flat_map(|flip_h| [Rotation::R0, Rotation::R90, Rotation::R180, Rotation::R270].map(|r| (r, flip_h)))
 }
 
-/// and `core/entities.md > Exit Doorway`: the doorway is in the middle of side B, wherever that side faces.
+/// Per `core/entities.md > Exit Doorway`: the doorway is in the middle of side B, wherever that side faces.
 #[test]
 fn the_doorway_is_the_middle_of_side_b_in_all_eight_orientations() {
     // Unturned: 3 wide and 2 tall at tile (2, 1), so x 128..320 and y 64..192; B faces east.
@@ -248,7 +248,7 @@ fn four_doors_are_tried_from_the_one_facing_the_rally_point() {
     assert_eq!(barracks.door_at(Vec2::new(130.0, 70.0)), side_b(Rotation::R0, false));
 }
 
-/// the Recruitment Hall, AAAB, has one exit side, B, the west side unturned (`crate::sides`: the letters run clockwise
+/// The Recruitment Hall, AAAB, has one exit side, B, the west side unturned (`crate::sides`: the letters run clockwise
 /// from the top), whose door alone takes its Recruits whatever the rally point: at tile (2, 1), the middle of its west
 /// side, (128, 192), facing west; turned 90° clockwise, the north side's, (256, 64).
 #[test]

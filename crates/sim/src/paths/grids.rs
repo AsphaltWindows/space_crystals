@@ -149,8 +149,8 @@ pub(super) fn walkers(objects: &BTreeMap<ObjectId, Object>) -> Vec<PlayerId> {
     walkers
 }
 
-/// The keys of every unit type in the registry: the grids every game had before for the tests that compare grids built
-/// late with grids built from the start.
+/// The keys of every unit type in the registry: the grids every game started with, for the tests that compare grids
+/// built late with grids built from the start.
 #[cfg(test)]
 pub(crate) fn every_key() -> Vec<(NavClass, u8)> {
     ObjectKind::ALL.iter().filter_map(|&kind| key_of(kind)).collect()

@@ -13,7 +13,8 @@ use crate::units::TilePos;
 /// footprint grown by its BuildRadiusExtension on every side, diagonals included, so a square building adds a square.
 /// The area is the union of what the buildings standing now add: it shrinks when one is destroyed, unless another
 /// covers the same tiles, and it needs no Deployment Center. A building with a BuildRadiusExtension of 0 (the
-/// Extraction Plate) adds nothing, its own footprint included: such buildings (`> GDOBuildArea`, of the Field
+/// Extraction Plate) adds nothing, its own footprint included: such buildings never extend it (`> GDOBuildArea`, of the
+/// Field
 /// Engineer's), and nothing else can be placed on that footprint anyway.
 ///
 /// It is the area only, never what is valid on it right now: slopes, fog and units show on the placement ghost, tile
@@ -60,7 +61,8 @@ impl BuildArea {
         self.parts.iter().any(|part| overlap(*part, TileRect::new(tile, 1, 1)))
     }
 
-    /// Whether any tile of `rect` lies in the area: `> GDOBuildArea`.
+    /// Whether any tile of `rect` lies in the area: `> GDOBuildArea`, a new building needs at least one tile inside the
+    /// current build area.
     pub fn reaches(&self, rect: TileRect) -> bool {
         self.parts.iter().any(|part| overlap(*part, rect))
     }
@@ -110,7 +112,7 @@ impl BuildArea {
 
 /// Whether buildings of `kind` seed the build area instead of having to reach it, as their def says
 /// (`StructureDef::seeds_build_area`): the Deployment Center. The Outpost, which doesn't exist yet, will be the other:
-/// it.
+/// it deploys outside the current build area.
 pub fn seeds_build_area(kind: ObjectKind) -> bool {
     kind.def().structure.as_ref().is_some_and(|s| s.seeds_build_area)
 }

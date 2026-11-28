@@ -63,8 +63,9 @@ fn an_expansion_fits_entirely_within_the_area() {
     assert!(on_it.tiles.iter().all(|&(_, problem)| problem == Structure));
 }
 
-/// in place of Buildable: on Rugged ground and on a Cliff it is valid; over Water or a Mountain inside the area, those
-/// tiles are red. It is the preset's flag: a Plane-looking preset that isn't Drillable refuses it too.
+/// Every tile under it must be Drillable, in place of Buildable: on Rugged ground and on a Cliff it is valid; over
+/// Water or a Mountain inside the area, those tiles are red. It is the preset's flag: a Plane-looking preset that
+/// isn't Drillable refuses it too.
 #[test]
 fn an_expansion_needs_drillable_ground() {
     let mut map = Map::from_ascii(

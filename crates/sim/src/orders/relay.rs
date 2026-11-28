@@ -1,6 +1,6 @@
 //! The Relay order's behaviour (`OrderKind::Relay`, `crate::relay`):
-//! `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`, The Batteries are **locked in**:
-//! they do nothing else. The unit stands and engages nothing, its weapon held (`orders::run::update`), until another
+//! `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: the Batteries are **locked in** and
+//! do nothing else. The unit stands and engages nothing, its weapon held (`orders::run::update`), until another
 //! order replaces this one or its chain breaks, which the relay step right before phase 5e sees to, ending the order
 //! (`crate::relay::step`).
 

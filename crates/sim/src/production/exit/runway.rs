@@ -5,13 +5,16 @@
 //! - **The runway** ([`Runway::of`]) runs between the middles of its two ends, the sides its rule letters `from` and
 //!   `toward` (the Airstrip's B and C, its short sides), wherever they face once the building is placed
 //!   (`crate::sides::sides`).
-//! - **The start** ([`Runway::start`]): `factions/cults/units/sparrow.md > Flight rules`. It appears with its
-//!   silhouette wholly over the runway, against the `from` end, centred across it: **Placeholder (not in the design:
-//!   where over the end it appears)**, read from (`factions/cults/structures/airstrip.md > Placeholder stats`).
+//! - **The start** ([`Runway::start`]): `factions/cults/units/sparrow.md > Flight rules`: a takeoff appears over the
+//!   runway's B end facing C at IdleSpeed and speeds up along the runway. It
+//!   appears with its silhouette wholly over the runway, against the `from` end, centred across it: **Placeholder (not
+//!   in the design: where over the end it appears)**, read from `factions/cults/structures/airstrip.md > Placeholder
+//!   stats`, where a finished aircraft is placed directly on the runway.
 //! - **The run** ([`Runway::takeoff`], `Mover::takeoff`): it flies straight along the runway, speeding up toward its
 //!   MaxSpeed, until its centre is past the `toward` end; then it goes where its order sends it, as any Glider
 //!   (`movement::glider`). **Placeholder (not in the design: where the run ends)**.
-//! - **No rally point** ([`Runway::circle_point`]), the point that far along the runway past the middle of the `toward`
+//! - **No rally point** ([`Runway::circle_point`]): the aircraft circles past the runway's C end, by
+//!   `tuning::air::Air::runway_circle_past_gu`: the point that far along the runway past the middle of the `toward`
 //!   end, or the point of the map nearest to it (`Map::clamp_point`: a Glider's orbit is a point of the map).
 
 use glam::Vec2;

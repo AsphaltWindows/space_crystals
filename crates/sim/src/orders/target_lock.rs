@@ -11,7 +11,7 @@
 //!   auto-target (`super::engage::idle` runs only without an order).
 //! - **It completes** in the first tick the lock is gone: broken in the last phase 5e (the target left LockRange or its
 //!   owner's sight), or forgotten with its target (the removal path, which also ends the order itself). The orders
-//!  queued behind it start then (a Shift-queued order waits behind the lock and runs when it ends).
+//!   queued behind it start then (an order queued with Shift waits behind the lock and runs once it ends).
 
 use super::world::Unit;
 use crate::ids::ObjectId;

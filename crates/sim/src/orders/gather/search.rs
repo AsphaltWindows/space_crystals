@@ -19,10 +19,10 @@ pub(super) struct Found {
 
 /// `> Patch Occupancy > Search radius`: the patches `unit` looks at are within a
 /// radius around itself (`WorkerDef::search_radius`, centre to centre), those its owner knows (currently
-/// visible, or remembered from earlier sight, as its owner knows them: `World::known_patches_near` a Drone never finds
+/// visible, or remembered from earlier sight, as its owner knows them: `World::known_patches_near`; a Drone never finds
 /// a patch hidden in fog, but the map's are known from the start) and not covered
 /// by a structure, all but `except`, the one it comes from. The nearest unoccupied patch to itself is the nearest
-/// centre to centre, the lowest id among equals, of those not taken that it can reach; it treats a
+/// centre to centre, the lowest id among equals, of those not taken that it can reach; a unit treats a
 /// patch it can't reach like an occupied one (`World::reachable`, by the grids its owner knows; a wall of units shows
 /// only when a leg ends short of the patch). A patch in sight is taken as [`taken`] says; one out of it only if
 /// another of its owner's workers claimed it in this tick: what others do there, the owner doesn't see.

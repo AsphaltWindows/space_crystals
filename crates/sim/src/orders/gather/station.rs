@@ -1,9 +1,9 @@
 //! The job at a Supply Delivery Station (`factions/syndicate/units/agent.md > Gathering > Supplies`):
 //! the way there, the wait and the start of the pick-up. The Drone's
 //! job rules hold here as at a patch (the module docs of `orders::gather`), with the station's own:
-//! - **Any number pick up at once, as at patches**: there is no occupancy, and each worker heads for
-//!  a spot of its own round the station ([`spot`]). **A pick-up starts only if a Supply remains that no running
-//!  pick-up has claimed** (point 2): a worker within its PickUpReach of the station
+//! - **No limit on pick-ups, as at patches**: there is no occupancy, and each worker heads for
+//!   a spot of its own round the station ([`spot`]). **A pick-up starts only if a Supply is still unclaimed**: a
+//!   worker within its PickUpReach of the station
 //!   begins a pick-up if the station's Supplies that no pick-up under way claimed as the phase began
 //!   (`World::unclaimed_supplies`) outnumber those claimed in this tick ([`Claims`]), and claims one. The behaviours
 //!   run in id order, so the lowest ids get the last Supplies.

@@ -1,4 +1,4 @@
-//! Steps of rotation (`orders::world::scan::rotation_step`); the picks themselves are tested through
+//! The steps of rotation (`orders::world::scan::rotation_step`); the picks themselves are tested through
 //! the game in `tests/target_priority.rs`.
 
 use glam::Vec2;

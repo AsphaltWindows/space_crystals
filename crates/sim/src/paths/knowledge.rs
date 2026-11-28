@@ -14,7 +14,8 @@
 //!    patch mined out in the fog is routed around until a unit sees its tile. A player's starting layout is not among
 //!    them, and nothing of it is known until seen.
 //!
-//!    [`PlayerKnowledge::assumed`] is what an older save, from before has instead: the map's resources whose place the
+//!    [`PlayerKnowledge::assumed`] is what an older save, from before the map's neutral objects were recorded from the
+//!    start, has instead: the map's resources whose place the
 //!    player hadn't seen yet, without records. Each is taken on trust until a tile under it is Visible, and then the
 //!    player's record says what it knows (the resource as it last saw it, or nothing if it was already gone). A game
 //!    started now assumes nothing.
@@ -29,8 +30,9 @@
 //! of the tick before, as the behaviours and the combat use that tick's vision. So each player's grids are rebuilt
 //! at most once per tick, and between ticks they follow from the state alone, which is what a loaded save rebuilds.
 //!
-//! Which map-placed objects count as is's answer: the neutral ones. A structure a Custom map pre-places for a slot
-//! belongs to whoever takes the slot, and is known to the others only once seen, like any structure.
+//! Which map-placed objects count as known from the start is decided so: the neutral ones. A structure a Custom map
+//! pre-places for a slot belongs to whoever takes the slot, and is known to the others only once seen, like any
+//! structure.
 
 use std::collections::BTreeMap;
 

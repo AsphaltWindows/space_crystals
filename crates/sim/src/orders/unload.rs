@@ -1,6 +1,6 @@
 //! The Unload All order's behaviour (`OrderKind::UnloadAll`),
-//! `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: **Unloading**: **F: Unload All** (above
-//! ground only; they come out around it) (`crate::carry`).
+//! `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: Unload All happens above
+//! ground only, and the units come out around the transport (`crate::carry`).
 //!
 //! - **It stops**: the order's start stops the carrier, as every order's but a Move to a point does
 //!   (`super::run::start`).
@@ -18,8 +18,8 @@
 //! targeted Unload All (`OrderKind::UnloadAllAt`, [`run_at`]) and its Load (`OrderKind::Load`, [`run_load`]) fly it
 //! to land by Field landing, asking for it in each tick until it is on its spot (`Mover::land_at`;
 //! `systems/mechanics/aircraft_landing.md > Field landing`: a blocked spot means the nearest free spot). Down, the
-//! economy phase's steps do the rest and end the order (`Sim::step_unloads`, `Sim::step_loads`): On the move, it stops
-//! first is its landing. Neither behaviour completes by itself.
+//! economy phase's steps do the rest and end the order (`Sim::step_unloads`, `Sim::step_loads`); a transport on the
+//! move stops first, which is its landing. Neither behaviour completes by itself.
 
 use glam::Vec2;
 

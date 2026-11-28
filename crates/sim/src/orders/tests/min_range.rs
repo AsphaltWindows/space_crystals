@@ -1,4 +1,4 @@
-//! The rule's checks (`systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`,
+//! The MinRange rule's checks (`systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`,
 //! `> AttackingObject > Target inside MinRange`), with a Peacekeeper given a MinRange of 2 grid units (Range 4), and
 //! for the deployed Artillery Rig, which doesn't exist yet, one that can't move either (`defs::test_defs`); and the
 //! Gunner, the first kind with a MinRange of its own, as one that can't move, at a target and at a location
@@ -60,7 +60,7 @@ fn current(t: &TestSim, id: ObjectId) -> Option<OrderKind> {
     orders.current.as_ref().map(|active| active.order.kind)
 }
 
-/// Mobile MinRange unit ordered to attack an adjacent enemy: it backs away, then fires. The Peacekeeper stands 16
+/// A mobile MinRange unit ordered to attack an adjacent enemy backs away, then fires. The Peacekeeper stands 16
 /// su from a Guard of player 2 (auto-targeting off: the Guard doesn't fight back) and is ordered to attack it. It
 /// walks straight away from the Guard, never firing while the Guard is inside its MinRange, and once it is out
 /// of it, it stops, within its Range, and fires, its Attack order running all the while.
@@ -108,8 +108,8 @@ fn a_mobile_unit_backs_off_from_a_target_inside_its_min_range_then_fires() {
 /// The back-off is a walk to a point. When its target leaves the game, the removal path ends the order, and the walk
 /// ends at the unit's next turn in 5a (`orders::engage::idle`): the behavior completes, and the unit stops where it
 /// is (`systems/controls/command_behaviors.md > MovingToObject > Completion`). It doesn't walk on to the end of its
-/// back-off without an order, as a walk to a last seen position once did (`behaviours_soak`'s seed 17;
-/// removed that walk, and the stop gave it in `sim/removal.rs::forget`).
+/// back-off without an order, as a walk to a last seen position once did (`behaviours_soak`'s seed 17; that walk is
+/// removed, and so is the stop it gave in `sim/removal.rs::forget`).
 #[test]
 fn a_back_off_ends_where_the_unit_is_when_the_target_leaves_the_game() {
     let _pk = min_range_peacekeeper(true);
@@ -137,7 +137,8 @@ fn a_back_off_ends_where_the_unit_is_when_the_target_leaves_the_game() {
     assert_eq!(t.pos(1), there, "and it stays");
 }
 
-/// Deployed Artillery Rig: feedback, order ends. The Peacekeeper that can't move is ordered to attack a Guard
+/// A deployed Artillery Rig gives feedback and the order ends. The Peacekeeper that can't move is ordered to attack a
+/// Guard
 /// that hugs it, with a second Attack queued, on a Guard within its Range. The first order fails in its first tick
 /// with a `SimEvent::TargetTooClose` (the client's `Target too close`); the unit never fires at the near Guard, the
 /// queued order starts in the next tick and the unit fires at the far one.
@@ -207,7 +208,8 @@ fn auto_targeting_skips_enemies_inside_the_min_range() {
 
 /// The Gunner (`factions/cults/units/gunner.md`: Range: 5 grid units, MinRange: 2), the first kind of
 /// the design with a MinRange, its own def but for a MaxSpeed of 0: a Gunner that can't move, as a garrisoned one will
-/// be (`factions/cults/structures/garrison.md > Garrisoning`: Militants and Gunners use their own AttackAttributes;
+/// be (`factions/cults/structures/garrison.md > Garrisoning`: a garrisoned Militant or Gunner uses its own
+/// AttackAttributes;
 /// none can be yet). Ordered to attack a Peacekeeper of player 2 that hugs it, it fails the order in its first tick
 /// with a `SimEvent::TargetTooClose`, and never fires at it. One that can move backs off instead, and fails so only
 /// once it can't back off further (`crates/sim/tests/cults_combat.rs`).
@@ -248,8 +250,9 @@ fn a_gunner_that_cant_move_fails_its_attack_on_a_target_too_close() {
     assert_eq!(t.pos(1), at, "it never moved");
 }
 
-/// The same at a location (`systems/controls/command_behaviors.md > AttackingLocation`, Same as
-/// AttackingObject). The Gunner that can't move is ordered to attack the ground 40 su off its edge, inside its MinRange,
+/// The same at a location (`systems/controls/command_behaviors.md > AttackingLocation`: the same as
+/// AttackingObject). The Gunner that can't move is ordered to attack the ground 40 su off its edge, inside its
+/// MinRange,
 /// with an Attack Ground 3 grid units off queued after it. The first order fails in its first tick with a
 /// `SimEvent::LocationTooClose` (the client's `Target too close` as well), and the queued one starts in the next tick:
 /// the unit never fires at the near location, and fires at the far one.

@@ -81,10 +81,13 @@ pub fn check_reserving(
             if !preset.is_some_and(|preset| preset.drillable) {
                 found[i] |= TileProblem::NotDrillable.bit();
             }
-            // A Tunnel's Laser Turret is (`factions/syndicate/structures/laser_turret.md > Construction`), and is a
-            // surface structure once it rises: point 3 (`factions/syndicate/structures/laser_turret.md > Pop-up
-            // turret`) (`core/map.md > Elevation > Structures only on flat terrain`). Still no sight, and units over it
-            // don't block it: it starts lowered.
+            // A Tunnel's Laser Turret is placed within that Tunnel's Tunnel Area like an expansion
+            // (`factions/syndicate/structures/laser_turret.md > Construction`), and is a surface structure once it
+            // rises (`factions/syndicate/structures/laser_turret.md > Pop-up turret`): it needs ground that is
+            // Buildable, flat and
+            // Drillable, so that it can rise (`core/map.md > Elevation > Structures only on flat terrain`). Still no
+            // sight, and
+            // units over it don't block it: it starts lowered.
             if !surfaces {
                 continue;
             }
@@ -183,7 +186,7 @@ pub fn check_reserving(
     if !onto.is_kept() {
         whole.push(WholeProblem::NotOnPatch);
     }
-    // a Tunnel's whole Tier 1 area on the map and Drillable (`super::tunnel_area`).
+    // A Tunnel's whole Tier 1 area on the map and Drillable (`super::tunnel_area`).
     whole.extend(area_rule(site, kind, footprint.rect()));
     // and clear of every other Tunnel's area (`super::tunnel_overlap`).
     whole.extend(tunnel_areas.rule(footprint.rect()));

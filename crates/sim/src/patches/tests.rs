@@ -39,7 +39,7 @@ fn the_tank_s_numbers_in_fixed_point_follow_the_design() {
     assert_eq!((drain(&tiny), refill(&tiny), life(&tiny)), (1, 1, 1));
 }
 
-/// The Shadebringer is the one type with tanks (`def_of` reads its), Sludge's alone until a new one has them full and
+/// The Shadebringer is the one type with tanks (`def_of` reads its), Sludge's alone: a new one has them full and
 /// off, and no other object has any.
 #[test]
 fn the_shadebringer_is_the_one_type_with_tanks() {
@@ -65,9 +65,10 @@ fn the_shadebringer_is_the_one_type_with_tanks() {
     );
 }
 
-/// Mechs and Drill Units on the surface too: by base and domain, of the kinds there are on their bases' Domains. A
-/// Drill Unit's base is underground: the burrowed Subterranean Transport's; above ground, by its type's own Domain, the
-/// Transport is slowed.
+/// Infantry and non-hover vehicles that step into sludge are slowed, Mechs and Drill Units on the surface
+/// too, and hover units and air units are not: by base and domain, of the kinds there are on their bases' Domains. A
+/// Drill Unit's base is underground, where it is unaffected: the burrowed Subterranean Transport's; above ground, by
+/// its type's own Domain, the Transport is slowed.
 #[test]
 fn sludge_slows_the_ground_units_but_hover_units_and_aircraft() {
     let slowed = |base: UnitBase| {
@@ -248,7 +249,8 @@ fn each_toggle_switches_its_own_tank() {
     assert_eq!(Ability::Mirage.toggle(), None);
 }
 
-/// Both go off and their trails end, each tank keeping its charge.
+/// Entering the Tunnel Network switches both toggles off: both go off and their trails end, each tank keeping its
+/// charge.
 #[test]
 fn entering_the_network_switches_both_toggles_off() {
     let on = |used| Tank {

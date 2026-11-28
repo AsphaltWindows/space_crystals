@@ -76,14 +76,14 @@ pub(super) struct Gathering {
     /// looks round among are its owner's records, [`World::known_patches_near`].)
     drop_offs: Vec<(u32, Points)>,
     /// The Supply Delivery Stations, in id order, each with the Supplies it holds that no pick-up under way has
-    /// claimed as the phase began (`factions/syndicate/units/agent.md > Gathering > Supplies`,
-    /// point 2: A pick-up starts only if a Supply remains that no running pick-up has claimed). Derived from the
+    /// claimed as the phase began (`factions/syndicate/units/agent.md > Gathering > Supplies`): a pick-up
+    /// starts only if a Supply remains that no running pick-up has claimed. Derived from the
     /// workers' orders, as a patch's occupancy is.
     stations: Vec<(ObjectId, u32)>,
-    /// The hatches a worker was unloading at as the phase began, as `(drop-off, side)`, sorted: Only one Agent may
-    /// drop off resources at a side at a time (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`).
+    /// The hatches a worker was unloading at as the phase began, as `(drop-off, side)`, sorted: a side takes one
+    /// Agent's
+    /// drop-off at a time (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`).
     /// Derived from the workers' orders, as a patch's occupancy is, so that it can't outlive the order that holds it
-    ///.
     unloading: Vec<(ObjectId, SideLetter)>,
     /// The workers waiting at a hatch within their DropOffReach of it, as `(drop-off, side, since, worker)`, sorted:
     /// the line, in the order they arrived, ties by id (the first to arrive delivers next).
@@ -272,7 +272,7 @@ impl World<'_> {
         self.gathering.unloading.binary_search(&(node, side)).is_ok()
     }
 
-    /// (`factions/syndicate/units/agent.md > Gathering rules > Waiting at the hatch`): the
+    /// Per `factions/syndicate/units/agent.md > Gathering rules > Waiting at the hatch`: the
     /// worker that unloads next at the hatch on `side` of `node`, of those that waited within reach of it as the
     /// phase began: the first to arrive, the lowest id of those that arrived in one tick.
     pub(crate) fn first_in_line(&self, node: ObjectId, side: SideLetter) -> Option<ObjectId> {
@@ -376,7 +376,7 @@ impl World<'_> {
         known
     }
 
-    /// (`> Patch Occupancy > Waiting and re-checking`, item 4, and the Director's choice):
+    /// Per `> Patch Occupancy > Waiting and re-checking`, item 4, and the Director's choice:
     /// whether a worker other than `me` waits at `patch` within its MiningReach. Such a worker mines the patch as
     /// soon as it frees, so the patch is occupied for every other worker.
     pub(crate) fn waited_at(&self, patch: ObjectId, me: ObjectId) -> bool {
@@ -387,7 +387,7 @@ impl World<'_> {
             .any(|&(_, worker)| worker != me)
     }
 
-    /// (`> Patch Occupancy > A patch it can't reach`): whether `unit` can get to the edge of
+    /// Per `> Patch Occupancy > A patch it can't reach`: whether `unit` can get to the edge of
     /// `target`, a footprint, as far as its owner knows the map: a tile next to the footprint, where the unit can
     /// stand against it, is in the unit's component of the grid it plans on (`paths::NavState::planning`; the
     /// tiles diagonal to it count, a slight overestimate). Cheap: a ring of tiles, no search.

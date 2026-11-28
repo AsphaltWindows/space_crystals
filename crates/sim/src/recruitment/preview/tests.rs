@@ -58,9 +58,10 @@ fn a_lone_hall_would_claim_its_whole_area() {
     );
 }
 
-/// And those of the other players' Halls the player knows of are taken, and the Effectiveness drops with them: an own
-/// Hall 6 tiles west leaves the 4 columns its area shares with this one taken, an other player's 6 tiles south the 4
-/// rows, the corner where both reach the own Hall's or the other's by the tie rule.
+/// The tiles already claimed by the player's own Halls and those of the other players' Halls the player knows of are
+/// taken, and the Effectiveness drops with them: an own Hall 6 tiles west leaves the 4 columns its area shares with
+/// this one taken, an other player's 6 tiles south the 4 rows, the corner where both reach the own Hall's or the
+/// other's by the tie rule.
 #[test]
 fn the_tiles_of_the_halls_known_are_taken() {
     let map = map(40, 40, &[]);
@@ -88,8 +89,9 @@ fn the_tiles_of_the_halls_known_are_taken() {
     assert_eq!((preview.claimed(), preview.effectiveness_percent()), (36, 36));
 }
 
-/// after the completed Halls, and before the Hall placed: whoever is nearer, a completed Hall beats a pending one, the
-/// one placed first beats a later one, and every one of them the Hall placed.
+/// Own pending Halls are claimants in their order of placement, after the completed Halls and before the Hall placed:
+/// whoever is nearer, a completed Hall beats a pending one, the one placed first beats a later one, and every one of
+/// them the Hall placed.
 #[test]
 fn pending_halls_claim_after_the_completed_in_their_order_of_placement() {
     let map = map(40, 40, &[]);
@@ -234,8 +236,9 @@ fn off_map_tiles_count_and_cannot_be_claimed() {
     assert_eq!((preview.claimed(), preview.effectiveness_percent()), (49, 49));
 }
 
-/// (`TilePreset::recruitable`: Water) as far as the player knows the ground: known Water can't be claimed; ground they
-/// never explored passes, as in the placement checks, so the preview may be optimistic there, never pessimistic.
+/// The non-Recruitable tiles (`TilePreset::recruitable`: Water), as far as the player knows the ground: known Water
+/// can't be claimed; ground they never explored passes, as in the placement checks, so the preview may be optimistic
+/// there, never pessimistic.
 #[test]
 fn known_water_is_not_recruitable() {
     let map = map(40, 40, &[8, 30]);

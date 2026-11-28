@@ -113,8 +113,8 @@ impl StateHash for OrderKind {
                 airfield.hash(h);
             }
             OrderKind::ReturnToBase => h.tag(19),
-            // A new tag, hashed only while a unit carries the order: 21, the Director's (slice 22).
-            // Tag 20 is unused, and no later slice takes it: for which it was set aside, needed no order.
+            // A new tag, hashed only while a unit carries the order: 21, the Director's.
+            // Tag 20 is unused.
             OrderKind::VehicleDeploy { into } => {
                 h.tag(21);
                 into.hash(h);

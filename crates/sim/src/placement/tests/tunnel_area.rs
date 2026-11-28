@@ -80,8 +80,9 @@ fn a_custom_undrillable_preset_refuses_a_tunnel() {
     );
 }
 
-/// 1 tile from an edge, a row or a column of the area lies off the map; 2 tiles from it, the area just reaches
-///       the edge and the Tunnel is valid. With both problems, they come in the order of `WholeProblem`.
+/// A Tunnel near the map edge: 1 tile from an edge, a row or a column of the area lies off the map; 2 tiles from it,
+/// the area just reaches the edge and the Tunnel is valid. With both problems, they come in the order of
+/// `WholeProblem`.
 #[test]
 fn a_tunnels_area_must_be_on_the_map() {
     let map = Map::new(16, 12);
@@ -108,9 +109,9 @@ fn a_tunnels_area_must_be_on_the_map() {
     assert!(!off.tiles.is_empty() && off.tiles.iter().all(|&(_, p)| p == OffMap));
 }
 
-/// The Tunnel's ghost. In `Mode::Known`, the lake at x = 3 that player 1 never explored passes, and refuses the Tunnel once a
-/// Guard of theirs has seen it; a cell off the map always fails, the map's edge being known. On arrival
-/// (`Mode::Arrival`) and in a command (`Mode::Command`), the truth.
+/// The Tunnel's ghost knows the terrain as far as it is explored. In `Mode::Known`, the lake at x = 3 that player 1
+/// never explored passes, and refuses the Tunnel once a Guard of theirs has seen it; a cell off the map always fails,
+/// the map's edge being known. On arrival (`Mode::Arrival`) and in a command (`Mode::Command`), the truth.
 #[test]
 fn the_ghost_judges_the_area_by_what_the_player_explored() {
     let ascii = vec!["...~....................".to_string(); 16].join("\n");

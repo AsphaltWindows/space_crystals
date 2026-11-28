@@ -7,7 +7,7 @@
 //! (`World::known_station`).
 //! The map's patches are known from the start. A Gather on a patch out of its owner's sight
 //! notes where the owner remembers it (`state::Gather::spot`), so that if the patch turns out gone once the worker
-//! sees its place, the order goes on as for a patch that ran out: there, it looks round (Gather: the redirect
+//! sees its place, the order goes on as for a patch that ran out: there, it looks round (the Gather redirect
 //! rules).
 
 use crate::orders::OrderKind;
@@ -48,7 +48,7 @@ pub(super) fn site(kind: OrderKind, state: &Gather, unit: &Unit, world: &World) 
     }
 }
 
-/// (module docs): a Gather notes where its patch is while the patch is out of its owner's sight,
+/// A Gather notes where its patch is while the patch is out of its owner's sight (module docs),
 /// so that it heads on there if the patch turns out gone (`state::Gather::spot`). In sight, it goes by the patch. A
 /// patch gone to the owner leaves the spot as it is: where the patch was.
 pub(super) fn note_spot(kind: OrderKind, state: &mut Gather, unit: &Unit, world: &World) {

@@ -23,8 +23,8 @@ fn job(phase: GatherPhase) -> (OrderKind, Gather) {
     (OrderKind::Gather(PATCH), state)
 }
 
-/// The order follows the worker to another patch (its gather target follows where it
-/// actually mined; the spot of a patch that is gone is forgotten): at once if the worker was on its way there
+/// The order follows the worker to another patch (the gather target is where the worker actually mined; the spot of a
+/// patch that is gone is forgotten): at once if the worker was on its way there
 /// or at work, and it claims a free one; after its drop-off if it carries a load, and it claims nothing meanwhile.
 #[test]
 fn a_job_moves_on_to_another_patch() {

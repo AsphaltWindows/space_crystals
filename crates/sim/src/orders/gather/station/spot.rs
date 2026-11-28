@@ -1,6 +1,6 @@
 //! Where a worker stands to pick up at a Supply Delivery Station (`factions/syndicate/units/agent.md >
-//! Gathering > Supplies`). Any number pick up at once, as at patches, and Agents
-//! collide with each other (Agents keep normal collision while gathering), so a leg to a
+//! Gathering > Supplies`). Any number may pick up at once, as at patches, and Agents
+//! collide with each other while gathering, so a leg to a
 //! station heads for a **free spot**: the point nearest to the worker where its Silhouette stands against one of the
 //! station's four faces, or beside a face's end within its PickUpReach of the station (the hatch's rule,
 //! `legs::return_leg`), clear of

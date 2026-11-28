@@ -71,7 +71,7 @@ impl StateHash for AttackOrder {
             repositioning,
         } = self;
         chasing.hash(h);
-        // In the place of the last-seen position and the walk there, which removed.
+        // In the place of the last-seen position and the walk there, which are gone.
         seen.hash(h);
         // Only while set, as `Mover::momentum` (`mover/hash.rs`): an Attack that never went for a
         // remembered target, waited behind a Riot Shield nor had its target inside its MinRange hashes as if the
@@ -132,7 +132,7 @@ impl StateHash for Leg {
         planned.hash(h);
         marching.hash(h);
         engaged.hash(h);
-        // In the place of the target the leg gave up on for a while, which's reach rule
+        // In the place of the target the leg gave up on for a while, which the reach rule
         // replaced: a leg that never rejected an enemy hashes as it did.
         h.tag(0);
         // Only while set, as `AttackOrder`'s.

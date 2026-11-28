@@ -1,12 +1,14 @@
 //! The placement rules of the Tunnel Area, on the geometry of `crate::tunnel::area`:
 //!
-//! - **The area rule**. It is checked for every kind with a tier table, at the base tier's radius (a Tunnel is placed
-//!   at Tier 1), in every [`Mode`], so that the Starting Layouts, the editor and the Agent's ghost and arrival check to
-//!   come share it. [`Mode::Layout`], [`Mode::Arrival`] and [`Mode::Command`] judge by the truth; [`Mode::Known`]
-//!   counts an undrillable cell only on a tile the player has explored, and a cell off the map always, the map's edge
-//!   being known. Map spawns and debug spawns don't take the placement check, so they stay exempt, as from every
-//!   placement rule but the shared tiles and [`super::Onto`]. A Tunnel 2 tiles from the edge breaks nothing, its Tier 1
-//!   area just reaching the edge.
+//! - **The area rule** ([`area_rule`]; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule >
+//!   Drillable area`): a Tunnel can only be placed if every cell of its Tunnel Area is on the map and Drillable. It is
+//!   checked for every kind with a tier table, at the base tier's radius (a Tunnel is placed at Tier 1), in every
+//!   [`Mode`], so that the Starting Layouts, the editor and the Agent's ghost and arrival check to come share it.
+//!   [`Mode::Layout`], [`Mode::Arrival`] and [`Mode::Command`] judge by the truth; [`Mode::Known`] counts an
+//!   undrillable cell only on a tile the player has explored, and a cell off the map always, the map's edge being
+//!   known. Map spawns and debug spawns don't take the placement check, so they stay exempt, as from every placement
+//!   rule but the shared tiles and [`super::Onto`]. A Tunnel 2 tiles from the edge breaks nothing, its Tier 1 area just
+//!   reaching the edge.
 //! - **The expansion rule of Starting Layouts** ([`layout_method`]): a layout's underground structure lies wholly
 //!   inside the Tier 1 Tunnel Area of a Tunnel of the same layout (`factions/syndicate/tunnels.md > Tunnel > Starting
 //!   Conditions`; `factions/syndicate/structures/README.md > Tunnel Expansions`), the way a layout's Extraction Plates
@@ -22,10 +24,10 @@ use crate::tunnel::{self, area::Breach};
 use crate::units::TilePos;
 use crate::vision::VisibilityState;
 
-/// for a structure of `kind` whose footprint is `footprint`, at `site`: [`WholeProblem:: TunnelAreaOffMap`] if a cell
-/// of its Tier 1 Tunnel Area lies past the map's edge, then [`WholeProblem::TunnelAreaNotDrillable`] if one lies on
-/// ground that isn't Drillable and, in [`Mode::Known`], has been explored (module docs). Nothing for a kind without a
-/// tier table.
+/// The rule for a structure of `kind` whose footprint is `footprint`, at `site`: [`WholeProblem::TunnelAreaOffMap`] if
+/// a cell of its Tier 1 Tunnel Area lies past the map's edge, then [`WholeProblem::TunnelAreaNotDrillable`] if one
+/// lies on ground that isn't Drillable and, in [`Mode::Known`], has been explored (module docs). Nothing for a kind
+/// without a tier table.
 pub(super) fn area_rule(site: &Site<'_>, kind: ObjectKind, footprint: TileRect) -> Vec<WholeProblem> {
     let Some(radius) = tunnel::area::base_radius(kind) else {
         return Vec::new();

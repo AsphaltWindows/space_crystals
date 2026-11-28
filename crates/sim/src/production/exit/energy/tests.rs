@@ -41,7 +41,8 @@ fn the_headings_are_32_directions_that_the_square_turns_and_flips_into_one_anoth
     }
 }
 
-/// `factions/colonists/structures/robo_portal.md`, however it is turned.
+/// `factions/colonists/structures/robo_portal.md`: the Robo Portal is fully symmetric (AAAA), so units may leave in any
+/// direction, however it is turned.
 #[test]
 fn the_robo_portal_is_open_all_round_in_every_orientation() {
     for (rotation, flip_h) in orientations() {

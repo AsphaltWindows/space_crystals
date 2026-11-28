@@ -42,7 +42,7 @@ fn a_unit_takes_its_frames_at_full_power_and_longer_at_a_ratio() {
     assert_eq!(ticks(RATIO_ONE / 2), 160);
 }
 
-/// a finished unit stays at 100% until it is released; the next starts from nothing.
+/// A finished unit stays at 100% until it is released; the next starts from nothing.
 #[test]
 fn a_finished_unit_waits_at_full_progress() {
     let mut p = queued(2);
@@ -61,7 +61,7 @@ fn a_finished_unit_waits_at_full_progress() {
     assert_eq!(queued(0).status(&BARRACKS, None), None);
 }
 
-/// Takes the last entry; the unit in production last of all, with its progress.
+/// Cancel Production takes the last entry; the unit in production last of all, with its progress.
 #[test]
 fn cancelling_takes_the_last_entry() {
     let mut p = queued(2);
@@ -77,7 +77,7 @@ fn cancelling_takes_the_last_entry() {
     assert_eq!(p.cancel_last(), None);
 }
 
-/// the unit at the front is in production, and takes its army cost, once the building has begun progress on it: not
+/// The unit at the front is in production, and takes its army cost, once the building has begun progress on it: not
 /// while it is queued, nor at 0%, whether it is about to start or waits for room.
 #[test]
 fn a_unit_is_in_production_once_progress_has_begun() {
@@ -93,7 +93,7 @@ fn a_unit_is_in_production_once_progress_has_begun() {
     assert_eq!(queued(0).in_production(), None);
 }
 
-/// a waiting unit at the front shows the cap it waits for; the wait ends with the unit's place at the front: cancelled,
+/// A waiting unit at the front shows the cap it waits for; the wait ends with the unit's place at the front: cancelled,
 /// refunded with the whole queue, or, once it started, released. A cancel of an entry behind it leaves it waiting.
 #[test]
 fn the_wait_goes_with_the_unit_at_the_front() {
@@ -180,7 +180,7 @@ fn a_completion_tick_is_hashed_and_saved_only_while_it_is_set() {
     assert_eq!((1..=384).position(|_| half.advance(hall, 50)), Some(383));
 }
 
-/// the work queued is the time still ahead, the unit in production counted by what is left of it.
+/// The work queued is the time still ahead, the unit in production counted by what is left of it.
 #[test]
 fn the_work_queued_is_the_production_time_still_ahead() {
     assert_eq!(queued(0).remaining_work(&BARRACKS), 0);
@@ -216,9 +216,10 @@ fn a_rally_on_an_object_that_is_gone_is_cleared() {
 
 /// The types that have a RallyPoint, which an unfinished building of theirs takes too: those that train, recruit or
 /// augment units and let them out, the Hideout and the Vehicle Assembly and the Aerospace Assembly into the Tunnel
-/// Network, the Airstrip off its runway, the Chop Shop, the Factory, the Airfield over its pads, the Supply Tower; not
-/// the Temple, which researches, nor the Garrison, which lets its units out but (`factions/cults/structures/garrison.md
-/// > Placeholder stats > Panel`), nor any other structure or unit.
+/// Network, the Airstrip off its runway, the Chop Shop, the Factory, the Airfield over its pads, the Supply Tower
+/// (`factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`); not the Temple, which researches, nor
+/// the Garrison, which lets its units out but has no rally point
+/// (`factions/cults/structures/garrison.md > Placeholder stats > Panel`), nor any other structure or unit.
 #[test]
 fn the_types_that_produce_or_release_units_take_a_rally_point() {
     use ObjectKind::*;

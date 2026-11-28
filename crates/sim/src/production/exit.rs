@@ -5,13 +5,14 @@
 //! A building's exit rule ([`exit_rule`]: `ProductionDef::exits`, or `HoldsDef::exit` for a building that holds units
 //! and produces nothing) gives it one of two kinds of doorway ([`ExitDoor::of`]):
 //! - **A side doorway** ([`Doorway`], `ExitRule::Side`): the middle of its exit side ([`Door`]), the side lettered as
-//!   the rule says (the Barracks' B) wherever it faces once the building is placed (`crate::sides::sides`). The unit:
-//!   its centre on the exit side ([`Door::spot`]). A building with several exit sides has a door in the middle of each,
-//!   and releases each unit through the first free one in its order ([`Doorway::order`]: the one facing the rally
-//!   point, the bottom one without a rally point, then clockwise; **Placeholder (not in the design: no building has
-//!   several exit sides now)**). A unit in the doorway is in the door whose side it is nearest ([`Doorway::door_at`]),
-//!   and leaves through that side alone. The Garrison's one door (`ExitRule::AtOnce`) is a side doorway too, which
-//!   everyone it lets out comes out of at once (`Sim::step_holding`).
+//!   the rule says (the Barracks' B) wherever it faces once the building is placed (`crate::sides::sides`). The unit
+//!   appears half inside the building: its centre on the exit side ([`Door::spot`]). A building with several exit
+//!   sides has a door in the middle of each, and releases each unit through the first free one in its order
+//!   ([`Doorway::order`]: the one facing the rally point, the bottom one without a rally point, then clockwise;
+//!   **Placeholder (not in the design: no building has several exit sides now)**). A unit in the doorway is in the door
+//!   whose side it is nearest ([`Doorway::door_at`]), and leaves through that side alone. The Garrison's one door
+//!   (`ExitRule::AtOnce`) is a side doorway too, which everyone it lets out comes out of at once
+//!   (`Sim::step_holding`).
 //! - **An energy doorway** ([`EnergyDoorway`], `ExitRule::Centre`, `energy.rs`): the unit materializes at the centre
 //!   and moves straight out along a heading that leaves through an open side.
 //! - **No doorway** for a runway's aircraft ([`Runway`], `ExitRule::Runway`, `runway.rs`): they appear over its `from`
@@ -30,9 +31,9 @@
 //!   With several exit sides, a door is occupied while such a unit is in it, and the building waits only while every
 //!   door is; at most one unit is in each door.
 //!
-//! **Reading of the design, to confirm** (reported to the Director): point 1 says the unit appears half inside and
-//! that, and the verification has a unit appear although an enemy unit, or another building, stands flush against the
-//! exit side. Half inside, it would overlap that unit or building. So the unit appears as far out as there is room, at
+//! **Reading of the design, to confirm** (reported to the Director): point 1 says the unit appears half inside
+//! the building, and the verification has a unit appear although an enemy unit, or another building, stands flush
+//! against the exit side. Half inside, it would overlap that unit or building. So the unit appears as far out as there is room, at
 //! most half: with something right in front of the doorway it stands fully inside, against the exit side
 //! ([`Door::spot`] with a negative `out`).
 
@@ -87,10 +88,14 @@ impl Frame {
     /// Whether tile `t` blocks a unit the building released, on its class's `grid` (module docs, the exception): a
     /// solid tile **other than the footprint's**, and a tile of the footprint whose ground the unit can't stand on,
     /// whatever stands on it (`NavGrid::is_terrain_solid`; off the map, every tile). The building lets the unit overlap
-    /// it, not the ground under it, so the unit never stands where it couldn't once the building is gone: the ground a
-    /// holder's evacuation puts its units on too (`nav::box_on_terrain`). (seed 155 of the fuzz left a Recruit on a
-    /// Cliff that a debug-spawned Hall had covered; a map's custom presets can make Buildable ground that isn't
-    /// Traversible, `core/map.md > Tile`.).
+    /// it, not the ground under it (`core/entities.md > Structure Type > Exit Doorway`, point 1), so the unit never
+    /// stands
+    /// where it couldn't once the building is gone: the ground a holder's evacuation puts its units on too
+    /// (`nav::box_on_terrain`). A fuzz seed (155) left a Recruit on a Cliff that a debug-spawned Hall had covered; a
+    /// map's
+    /// custom presets can make Buildable ground that isn't Traversible (`core/map.md > Tile`). A leaving unit is never
+    /// released onto ground under its building that it couldn't stand on: such a building holds its finished unit
+    /// indefinitely, as an occupied doorway, and placement doesn't prevent it (point 6 of the same section).
     fn blocks(&self, grid: &NavGrid, t: TilePos) -> bool {
         if self.covers(t) {
             grid.is_terrain_solid(t)
@@ -321,8 +326,8 @@ impl Door {
         middle
     }
 
-    /// The point in the doorway whose centre lies `out` space units outside the exit side: 0 is; minus the unit's half
-    /// extent is fully inside, against the side.
+    /// The point in the doorway whose centre lies `out` space units outside the exit side: 0 is half inside the
+    /// building, at the middle of the exit side; minus the unit's half extent is fully inside, against the side.
     pub fn spot(&self, out: f32) -> Vec2 {
         self.middle() + self.outward() * out
     }

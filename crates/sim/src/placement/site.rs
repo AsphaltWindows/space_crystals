@@ -44,8 +44,9 @@ impl Occupant {
     /// What object `o`, seen now, is to a placement by another player than its owner ([`Mode::Known`]): as
     /// [`Occupant::of`], but a Tunnel at its tier, whatever it upgrades to. The design shows no one else a Tunnel's
     /// upgrade (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`; the InfoPanel shows
-    /// another player's structure with, `core/entities.md > Object Type > InfoPanel`): so the other player's ghost
-    /// ignores the reserved area, and the build fails on arrival, judged by the truth.
+    /// another player's structure without production or queue information, `core/entities.md > Object Type >
+    /// InfoPanel`):
+    /// so the other player's ghost ignores the reserved area, and the build fails on arrival, judged by the truth.
     pub fn as_seen(o: &Object) -> Self {
         Self::at_tier(o, |tunnel| tunnel.tier)
     }
@@ -82,7 +83,9 @@ pub enum Mode<'a> {
     /// A worker's check of its site on arrival (`core/entities.md > Worker-Built Structures`; `core/entities.md >
     /// Lingering build ghosts`): the truth, with no sight rule.
     Arrival,
-    /// An object of a Starting Layout: the faction's, as nothing is "visible" in the editor. The build area to reach is
+    /// An object of a Starting Layout (`core/map_editor.md > Starting Layouts > Layout validation`): the faction's
+    /// normal
+    /// in-game placement rules, minus visibility, as nothing is visible in the editor. The build area to reach is
     /// the layout's own ([`BuildArea::of_layout`]).
     Layout,
 }
@@ -102,17 +105,18 @@ pub enum Method {
     WarpIn { beacon: Placement },
     /// `core/entities.md > Worker-Built Structures` (a Drone deploying a Beacon, `crate::deploy`): built by a worker on
     /// a site it walks to. The tile rules of a Direct Placement, sight aside (the [`Mode`] decides what is seen), and
-    /// no build area (`factions/colonists/economy.md > Beacon Deployment > Placement`): the caller leaves it out of
-    /// the occupants, as a Warp In's caller leaves out its Beacon.
+    /// no build area (`factions/colonists/economy.md > Beacon Deployment > Placement`). The building worker itself (the
+    /// deploying Drone) doesn't count: the caller leaves it out of the occupants, as a Warp In's caller leaves out its
+    /// Beacon.
     WorkerBuilt,
-    /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)` (and T53; `core/entities.md > Direct
+    /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)` (`core/entities.md > Direct
     /// Placement`): an underground expansion a Tunnel builds in its Tunnel Area, `area` (the Tunnel's at its current
-    /// tier, `crate::tunnel::area::of`; a Starting Layout's Tunnel's at Tier 1).
-    /// ([`WholeProblem::OutsideTunnelArea`](super::WholeProblem::OutsideTunnelArea)) (
-    /// [`TileProblem::NotDrillable`](super::TileProblem::NotDrillable)), in place of Buildable; no flatness
+    /// tier, `crate::tunnel::area::of`; a Starting Layout's Tunnel's at Tier 1). It must fit entirely within that area
+    /// ([`WholeProblem::OutsideTunnelArea`](super::WholeProblem::OutsideTunnelArea)), and every tile under it must be
+    /// Drillable ([`TileProblem::NotDrillable`](super::TileProblem::NotDrillable)), in place of Buildable; no flatness
     /// (`core/map.md > Elevation`) and no sight, whatever the [`Mode`]. Every structure blocks it, whoever owns it and
-    /// whichever its layer, the Tunnel's own footprint included; so do the resources. Ground units don't. No lingering
-    /// ghost is in its way, so a game reserves none against it.
+    /// whichever its layer, the Tunnel's own footprint included; so do the resources. Ground units don't, since it is
+    /// underground. No lingering ghost is in its way, so a game reserves none against it.
     Expansion { area: TileRect },
 }
 

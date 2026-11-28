@@ -16,8 +16,8 @@ use super::state::{Approach, Judged, Leg, Patrol, Pursuit};
 use super::world::{Candidate, Known, Scan, Unit, View, World};
 use crate::ruleset::rules;
 
-/// (`core/vision.md > Explored > Targeting remembered objects`: The order goes to the object's
-/// **last-known position**): one tick of a unit's walk to `spot`, the last-known position of an object its owner
+/// One tick of a unit's walk to `spot` (`core/vision.md > Explored > Targeting remembered objects`), the last-known
+/// position of an object its owner
 /// remembers but doesn't see. `walking` says whether the unit's current move is this walk. The walk is a move to
 /// the point (`MoveGoal::Point`): the centre of the remembered footprint, which the owner's path knowledge blocks,
 /// so the path ends at its edge, as near as the unit gets. It never names the object, so
@@ -56,9 +56,9 @@ pub(super) fn walk_to_remembered(unit: &mut Unit, walking: &mut bool, spot: Vec2
 ///   building or the Tunnel Network doesn't exist yet. **The hook**: such an object will be gone from
 ///   `World::get`, or carry a flag this function reads where it looks the target up;
 /// - the move fails (`> Failure`);
-/// - the target **goes out of the owner's vision** (same as
-///  AttackingObject > Target lost from vision; it replaces's walk to the last seen position):
-///  the order completes at once and the unit stops where it is, or goes on to its next queued order. The fog
+/// - the target **goes out of the owner's vision** (the same as
+///   AttackingObject > Target lost from vision):
+///   the order completes at once and the unit stops where it is, or goes on to its next queued order. The fog
 ///   delay of the tiles that just left sight counts as seen (`World::sees`). A unit out of sight as the order
 ///   begins (queued behind others) ends it at once the same way. The player's own units are always seen.
 ///
@@ -199,7 +199,7 @@ impl Leg {
 /// 1. MovingToLocation towards the leg's destination.
 /// 2. While moving, the unit scans for ValidTarget enemies in its acquisition reach ([`World::pick`]) and switches to
 ///    AttackingObject on the one it acquires ([`close_in`]); a unit with a turret locks it on that enemy
-///  (For turret units: set TurretCommandState.LockedTarget = CurrentTarget). **But only if it is a chase the unit
+///    (for turret units, the lock is set to the current target). **But only if it is a chase the unit
 ///    can finish**
 ///    (the reach rule, [`acquire`]): an enemy within weapon range is always taken; one out of
 ///    range only if the path to a firing position stays within the leash of the PathReference and keeps the target
@@ -215,10 +215,10 @@ impl Leg {
 /// 4. Arrived: the leg is over. `> Failure`: as MovingToLocation.
 ///
 /// Further:
-/// - **A chase the unit gives up** (A chase given up by the Failure
-///  rule puts the enemy in the reach rule's rejected set; [`Closing::GaveUp`]: its move failed by `>
-///  MovingToLocation > Failure`, the way is blocked by own units, which the path check can't see or it stands as near
-///  as it gets). The enemy is judged again only on the design's change triggers
+/// - **A chase the unit gives up** (a chase given up by the Failure
+///   rule puts the enemy in the reach rule's rejected set; [`Closing::GaveUp`]: its move failed by `>
+///   MovingToLocation > Failure`, because the way is blocked by own units, which the path check can't see, or it stands
+///   as near as it gets). The enemy is judged again only on the design's change triggers
 ///   (`orders::reach`), and fought as always once within weapon range. It takes the place of the 32-tick retry an
 ///   idle unit has, by which units behind their own side in a corridor took the target again
 ///   and again and never finished their leg.

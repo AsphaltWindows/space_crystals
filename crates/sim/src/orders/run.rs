@@ -32,9 +32,9 @@ use crate::{aircraft, combat, conversion, riot_shield, tether};
 /// 5f. Returns the units that channel Shroud as the phase leaves them, in id order, for their clouds
 /// (`crate::shroud::Clouds::update`).
 ///
-/// An illusion mirrors its parent's channel (`crate::mirage`: when the parent Disciple **starts channelling
-/// Shroud**, its illusions **play the same channelling animation**), the parent, made before it, having had its turn:
-/// a channel that started in this phase gives the illusion a Shroud order of its own, in place of its orders (An
+/// An illusion mirrors its parent's channel (`crate::mirage`): when the parent Disciple starts channelling
+/// Shroud, its illusions play the same channelling animation, the parent, made before it, having had its turn:
+/// a channel that started in this phase gives the illusion a Shroud order of its own, in place of its orders (an
 /// illusion that is moving or busy when the parent starts channelling stops and plays the animation too), which ends
 /// when its parent channels no more (`super::shroud`). Placeholder (not in the design): an illusion made in the tick its
 /// parent starts channelling, which has no turn in it, doesn't mirror that channel.
@@ -179,12 +179,12 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
     // An Attack Ground engages its location instead (`systems/controls/command_behaviors.md >
     // AttackingLocation`).
     // A Stop also clears the turret's LockedTarget (`systems/controls/command_behaviors.md >
-    // StoppingBehavior` 2: Clear TurretCommandState.LockedTarget (turret falls back to autonomous scanning);
+    // StoppingBehavior` 2: the lock is cleared and the turret falls back to autonomous scanning;
     // `systems/controls/commands.md > TurretCommandState > When a lock ends`:
-    // **Stop clears the lock**. The turret then scans, and may pick the same enemy again, in this very tick,
+    // Stop clears the lock, and the turret then scans, and may pick the same enemy again, in this very tick,
     // the unit idle by then: `update`'s `turret::run`); every other order leaves it as it is
-    // (`systems/controls/commands.md > TurretCommandState`: When the base behavior does not specify a target, the
-    // turret retains its previous TurretCommandState; **Commands that set no target leave the lock alone**).
+    // (`systems/controls/commands.md > TurretCommandState`: a base behavior that specifies no target leaves the
+    // turret's previous TurretCommandState; commands that set no target leave the lock alone).
     match order.kind {
         OrderKind::AttackGround(at) => unit.engage_ground(at),
         OrderKind::Attack(id) => unit.engage(Some(id)),
@@ -194,8 +194,8 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         }
         _ => unit.engage(None),
     }
-    // `factions/gdo/units/rocketman.md > Target Lock`: The lock (or the locking in progress) breaks when
-    // the Rocketman is given **any** order: every order's start ends a Target Lock under way, and a Target Lock's
+    // `factions/gdo/units/rocketman.md > Target Lock`: the lock (or the locking in progress) breaks when
+    // the Rocketman is given any order: every order's start ends a Target Lock under way, and a Target Lock's
     // begins its own (`target_lock`).
     match order.kind {
         OrderKind::TargetLock(target) => target_lock::start(unit, target),
@@ -209,7 +209,8 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
             unit.mover.go_to(goal, Some(path_group(order, click)), tick);
             return Behaviour::Plain;
         }
-        // `systems/controls/command_behaviors.md > ReversingToLocation`: Same as MovingToLocation, except: Plan
+        // `systems/controls/command_behaviors.md > ReversingToLocation`: the same as MovingToLocation, except that the
+        // plan
         // uses Reversing(path) instead of Moving(path): the same move, its leg driven backwards (`Mover::reverses`).
         OrderKind::Reverse(click) => {
             let goal = MoveGoal::Point(order.slot.unwrap_or(click));
@@ -340,10 +341,10 @@ fn run(
         // `systems/controls/command_behaviors.md > MovingToLocation`: complete when stopped at the target, or after
         // failing to make progress (`systems/controls/command_behaviors.md > Failure`). A Glider's completes
         // as it arrives, within the idle circle's radius of the point, where it circles the point from then on
-        // (`movement::glider`): GliderMovement exception: **The behavior completes when the
+        // (`movement::glider`): the GliderMovement exception: the behavior completes when the
         // glider first reaches TargetLocation** [...]: the next queued order then starts; with nothing queued it keeps
         // circling there, as when idle.
-        // `systems/controls/command_behaviors.md > ReversingToLocation`: Same as MovingToLocation.
+        // `systems/controls/command_behaviors.md > ReversingToLocation`: the same as MovingToLocation.
         (OrderKind::Move(Target::Point(_)) | OrderKind::Reverse(_), _) => unit.mover.status != MoveStatus::Moving,
         // `systems/controls/command_behaviors.md > StoppingBehavior`: complete when stopped, at once with infinite
         // deceleration.

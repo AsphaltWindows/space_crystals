@@ -1,4 +1,4 @@
-//! The rule's checks (`systems/controls/command_behaviors.md > AttackMovingToLocation`: the leash
+//! The leash rule's checks (`systems/controls/command_behaviors.md > AttackMovingToLocation`: the leash
 //! limits chasing only), with Ranges no type has yet (`defs::test_defs`). The detour and the PathReference after a
 //! fight are tested with today's units in `tests/attack_move_leash.rs`.
 
@@ -58,8 +58,8 @@ const TO: Vec2 = Vec2::new(2400.0, 200.0);
 /// Peacekeeper fires back. The Guard fights from its route, without a step towards the
 /// Peacekeeper, kills it and walks on.
 ///
-/// Then the case the old rule got wrong (beyond the leash a unit used to disengage even from an enemy in weapon
-/// range): a second such Peacekeeper, and the Guard, once it is fighting it, is put 7 grid units off its route
+/// Then the case where beyond the leash a unit must still not disengage from an enemy in weapon
+/// range: a second such Peacekeeper, and the Guard, once it is fighting it, is put 7 grid units off its route
 /// (a debug teleport), with the Peacekeeper still in range. It fights on.
 #[test]
 fn a_unit_fights_back_at_an_enemy_beyond_its_leash_within_its_range() {

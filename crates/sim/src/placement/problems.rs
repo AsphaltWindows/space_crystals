@@ -32,7 +32,8 @@ pub enum TileProblem {
     /// A ground unit's box overlaps the tile, whoever owns it: units are never pushed aside, and air and underground
     /// units don't count.
     Unit,
-    /// One of the placing player's pending worker builds covers the tile: a Deploy or a Build, current or queued
+    /// One of the placing player's pending worker builds covers the tile (`core/entities.md > Placement Validation >
+    /// Lingering build ghosts`): a Deploy or a Build, current or queued
     /// (`crate::Sim::pending_builds`). The tile's only problem on ground the player never explored
     /// ([`super::Mode::Known`]).
     Reserved,
@@ -80,7 +81,8 @@ pub enum WholeProblem {
     /// [`super::Mode::Known`] only on ground the player has explored.
     TunnelAreaNotDrillable,
     /// The Tunnel Area that the Tunnel would have at Tier 1 overlaps the Tunnel Area of another Tunnel, any player's, a
-    /// site included, at that Tunnel's tier, or the Tier 1 area of one of the placing player's lingering Tunnel ghosts.
+    /// site included, at that Tunnel's tier (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area
+    /// Non-Overlap Rule`), or the Tier 1 area of one of the placing player's lingering Tunnel ghosts.
     /// In [`super::Mode::Known`] another player's Tunnel counts as the player knows it. The rule is in
     /// `placement/tunnel_overlap.rs`.
     TunnelAreaOverlap,

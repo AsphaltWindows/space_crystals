@@ -19,9 +19,10 @@ fn hall_in(sim: &Sim, mode: Mode<'_>, x: i32, y: i32) -> PlacementCheck {
     check(&site, [], RecruitmentHall, t(x, y), BuildingOrientation::default())
 }
 
-/// On a 20 × 16 map, a Hall flush against each edge, 3 rows or columns of its area off the map, and in
-/// each corner, both edges cutting its area, is valid; so is one 2 tiles from an edge, which refused. Only its
-/// footprint counts: a Hall a column past the edge has that column's tiles off the map, its one problem.
+/// On a 20 × 16 map, a Hall flush against each edge, 3 rows or columns of its area off the map, and in each corner,
+/// both edges cutting its area, is valid (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`); so is
+/// one 2 tiles from an edge. Only its footprint counts: a Hall a column past the edge has that column's tiles off the
+/// map, its one problem.
 #[test]
 fn a_hall_may_stand_right_up_to_the_map_edge() {
     let map = Map::new(20, 16);
@@ -37,10 +38,10 @@ fn a_hall_may_stand_right_up_to_the_map_edge() {
     assert_eq!(past.tiles, (6..10).map(|y| (t(20, y), OffMap)).collect::<Vec<_>>());
 }
 
-/// whoever checks it: a Hall flush against the north edge, in player 1's sight, is valid in every mode, the Recruits'
-/// ghost's (`Mode::Known`), the check on arrival (`Mode::Arrival`), a Starting Layout's (`Mode::Layout`) and a game's
-/// direct placement (`Mode::Command`). Out of sight, a direct placement's one problem is its own tiles'
-/// (`TileProblem::NotVisible`), nothing of the whole.
+/// A Hall can be placed wherever its footprint fits on the map, whoever checks it: a Hall flush against the north edge,
+/// in player 1's sight, is valid in every mode, the Recruits' ghost's (`Mode::Known`), the check on arrival
+/// (`Mode::Arrival`), a Starting Layout's (`Mode::Layout`) and a game's direct placement (`Mode::Command`). Out of
+/// sight, a direct placement's one problem is its own tiles' (`TileProblem::NotVisible`), nothing of the whole.
 #[test]
 fn every_mode_takes_a_hall_at_the_edge() {
     let rows = vec![".".repeat(20); 16].join("\n");
