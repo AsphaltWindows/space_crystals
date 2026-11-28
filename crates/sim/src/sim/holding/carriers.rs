@@ -1,9 +1,9 @@
-//! Carriers in a game (`crate::carry`, plan decision T94): their passengers as the sim shows them, the places
+//! Carriers in a game (`crate::carry`): their passengers as the sim shows them, the places
 //! they take ([`Sim::room`] counts them), the gate's rule for an Unload All, its step in the economy phase, and the
 //! passengers' part of the removal path. The way aboard is the Enter order's (`Sim::board`, `sim/network/entries.rs`).
 //!
 //! - **Unloading** ([`Sim::step_unloads`]): a passenger comes back onto the map as every held unit does, the object it
-//!   was (plan decision T35), in the economy phase, after 5d, so that it never moves in the tick it appears, and before
+//!   was, in the economy phase, after 5d, so that it never moves in the tick it appears, and before
 //!   5f, which sees it (`sim/network.rs`, *Old ids come back*).
 //! - **Death** ([`Sim::passengers_of`], [`Sim::passengers_die`]): `Sim::remove_objects` and `Sim::remove_held` take a
 //!   carrier's passengers along.
@@ -113,8 +113,8 @@ impl Sim {
     /// The gate for an Unload All (`crate::carry`, `orders::unload`): the carriers among `units` take it
     /// (`UnitDef::carries`), else [`Reject::LacksAbility`]; of them those with a passenger aboard, else
     /// [`Reject::NothingInside`], as an Eject All with no one inside
-    /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "Only available if StoredRecruits is not
-    /// empty"). Whether one unloads now, above ground (`carry::loads`), is its type's rule, checked last
+    /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: Only available if StoredRecruits is not
+    /// empty). Whether one unloads now, above ground (`carry::loads`), is its type's rule, checked last
     /// (`vehicle_deploy::can_take`). A queued Unload All is judged as it is given: one that starts with no one aboard
     /// ends at once. `at` is its point, for a targeted one: each carrier takes the form its archetype gives
     /// (`carry::unloads_at_a_point`: a Landing carrier's is targeted, a Ground carrier's not). A Docked
@@ -167,7 +167,7 @@ impl Sim {
         if loaders.is_empty() {
             return Err(Reject::LacksAbility);
         }
-        // `factions/gdo/units/supply_chopper.md > Cargo` ("One kind at a time"): a carrier with Supplies aboard takes
+        // `factions/gdo/units/supply_chopper.md > Cargo` (One kind at a time): a carrier with Supplies aboard takes
         // no unit.
         let loaders: Vec<ObjectId> = (loaders.into_iter())
             .filter(|id| (self.objects.get(id)).is_some_and(|o| crate::supply_run::carried(o) == 0))
@@ -193,8 +193,8 @@ impl Sim {
     /// (`carry::loads`: a hand-edited save's, or a Docked carrier not docked as a queued one starts) ends it
     /// with no unload. A Landing carrier on a targeted one waits until it is down in the field
     /// (`landing::Spot::Field`), then ends it, unloads and takes off by itself
-    /// (`systems/mechanics/carrying.md > Landing carrier`: "then **takes off by itself** once loading or unloading is
-    /// done"; `landing::lift_off`).
+    /// (`systems/mechanics/carrying.md > Landing carrier`: then **takes off by itself** once loading or unloading is
+    /// done; `landing::lift_off`).
     pub(in crate::sim) fn step_unloads(&mut self, first_new: ObjectId) {
         let unloading: Vec<ObjectId> = (self.objects.range(..first_new))
             .filter(|(_, o)| unload::unloading(o))
@@ -228,8 +228,8 @@ impl Sim {
         }
     }
 
-    /// The Loads (`orders::unload`, `systems/mechanics/carrying.md > Landing carrier`: "it flies to the unit,
-    /// lands beside it, and the unit walks in"), in the economy phase: each carrier before `first_new` on a Load, in id
+    /// The Loads (`orders::unload`, `systems/mechanics/carrying.md > Landing carrier`: it flies to the unit,
+    /// lands beside it, and the unit walks in), in the economy phase: each carrier before `first_new` on a Load, in id
     /// order. Down in the field (`landing::Spot::Field`), it sends its unit onto it, once: an Enter, in place of the
     /// unit's orders (`Orders::give`), which boards it as any Enter does (`Sim::board`). The order ends, the carrier
     /// taking off by itself (`landing::lift_off`), once the unit is off the map (aboard, or out of the game), or is no

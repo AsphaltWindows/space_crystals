@@ -137,7 +137,7 @@ impl TryFrom<SimState> for Sim {
         ruleset::select(rules);
         let mut objects = BTreeMap::new();
         for mut o in list {
-            // An object saved before it had Shields (slice M3-B, `Object::shields`) is at full Shields.
+            // An object saved before it had Shields (`Object::shields`) is at full Shields.
             if o.shields.is_none() {
                 o.shields = o.max_shields();
             }
@@ -171,7 +171,7 @@ impl TryFrom<SimState> for Sim {
                 return Err(format!("object id {} appears more than once", duplicate.id.0));
             }
         }
-        // The held units share the objects' ids (plan decision T30): each below the next id, none twice, none an
+        // The held units share the objects' ids: each below the next id, none twice, none an
         // object's.
         let mut held = BTreeMap::new();
         for mut unit in held_list {

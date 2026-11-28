@@ -1,7 +1,7 @@
 //! `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange` in a game:
 //! the step right after phase 5a that ends the Attack orders their units can't carry out, the target inside the unit's
-//! MinRange and the unit unable to move, or to back off further (design change 0204 point 3), with their feedback;
-//! and the Attack Ground orders whose location is (slice M5-O3; `systems/controls/command_behaviors.md >
+//! MinRange and the unit unable to move, or to back off further, with their feedback;
+//! and the Attack Ground orders whose location is (`systems/controls/command_behaviors.md >
 //! AttackingLocation`, as AttackingObject). The behaviour found it (`orders::engage::too_close`); behaviours don't
 //! report, so this step does, as `Sim::step_deployments` does for the Deploys.
 
@@ -13,8 +13,8 @@ use crate::orders::state::Behaviour;
 
 impl Sim {
     /// Each unit from before this tick (`first_new`) whose Attack order phase 5a marked as too close
-    /// (`AttackOrder::too_close`), or whose Attack Ground order (`AttackGround::too_close`), in id order: "the order
-    /// fails with feedback ("Target too close"; same channel as other refusals)". Its current order ends and its
+    /// (`AttackOrder::too_close`), or whose Attack Ground order (`AttackGround::too_close`), in id order: the order
+    /// fails with feedback (`Target too close`; same channel as other refusals). Its current order ends and its
     /// queued ones go on (the next one starts in the next tick, as after an order that completed:
     /// `systems/controls/commands.md > Unit Command`), with a `SimEvent::TargetTooClose`, or a
     /// `SimEvent::LocationTooClose` for a location. The behaviour has already disengaged the target and stopped the

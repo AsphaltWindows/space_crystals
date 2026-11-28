@@ -59,12 +59,12 @@ pub(crate) struct View {
     /// The TargetDomain of its attack, if it has one: whom it threatens (`systems/controls/behaviors.md >
     /// TurretAutonomousScanning`, priority 1); a building's units inside add theirs ([`World::with_occupants`]).
     threat: Option<TargetDomain>,
-    /// Whom it is hidden from (`vision::hidden`, plan decision T32), which [`World::sees`] asks.
+    /// Whom it is hidden from (`vision::hidden`), which [`World::sees`] asks.
     hiding: Hiding,
 }
 
-/// What a unit's owner knows of the object its order names, this tick (`crate::targets::TargetView`, design change
-/// 0139): the object as it is while the owner sees it, where its record has it while the owner only remembers it.
+/// What a unit's owner knows of the object its order names, this tick (`crate::targets::TargetView`): the object as it
+/// is while the owner sees it, where its record has it while the owner only remembers it.
 #[derive(Copy, Clone, Debug)]
 pub(crate) enum Known<'a> {
     Seen(&'a View),
@@ -139,7 +139,7 @@ impl<'a> Unit<'a> {
 
     /// Its attack, if it has one (`systems/combat.md > AttackAttributes`) and may use it now: the weapon in hand
     /// ([`Unit::weapon`]). A unit whose Riot Shield is up has none (`factions/gdo/units/peacekeeper.md > Riot
-    /// Shield`: it "cannot attack" and "does not auto-target enemies"): its behaviours pick no target and let go of
+    /// Shield`: it cannot attack and does not auto-target enemies): its behaviours pick no target and let go of
     /// the one they engaged. Nor has an aircraft on an Airfield's slot, which holds fire there until an order
     /// lifts it off (`crate::aircraft::may_fire`; [`Unit::take_off`]).
     pub fn attrs(&self) -> Option<&'a AttackAttrs> {
@@ -207,15 +207,15 @@ impl<'a> Unit<'a> {
         self.unit_def().is_some_and(UnitDef::glides)
     }
 
-    /// Its TurretAttributes, if it has a turret (`UnitDef::turret`, design change 0154): its attack comes
+    /// Its TurretAttributes, if it has a turret (`UnitDef::turret`): its attack comes
     /// from the turret (`combat::turret`).
     pub fn turret(&self) -> Option<TurretAttrs> {
         self.unit_def()?.turret
     }
 
     /// The direction its attack faces, from which a scan measures the rotation a target needs
-    /// (`systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`: "unit facing for infantry,
-    /// turret angle for turret units"): its turret's, on its own facing (`combat::turret::aim_facing`), else its own.
+    /// (`systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`: unit facing for infantry,
+    /// turret angle for turret units): its turret's, on its own facing (`combat::turret::aim_facing`), else its own.
     pub fn aim_facing(&self) -> f32 {
         let turret = self.attack.as_ref().and_then(|attack| attack.turret);
         combat::turret::aim_facing(turret, self.facing)
@@ -229,16 +229,16 @@ impl<'a> Unit<'a> {
 
     /// Whether, the point `at` in range, it takes it on from where it stands: within its turret's arc
     /// ([`Unit::in_arc`]), or outside it if it aims with its hull as well (`combat::turret::aims_by_hull`: the Hand of
-    /// Heaven), whose hull then turns toward it ([`Unit::aim_hull`]): "the vehicle must **stop and turn its hull** to
-    /// face them" (`factions/cults/units/hand_of_heaven.md > TurretAttributes`).
+    /// Heaven), whose hull then turns toward it ([`Unit::aim_hull`]): the vehicle must **stop and turn its hull** to
+    /// face them (`factions/cults/units/hand_of_heaven.md > TurretAttributes`).
     pub fn takes_aim(&self, at: Vec2) -> bool {
         self.in_arc(at) || self.unit_def().is_some_and(combat::turret::aims_by_hull)
     }
 
     /// Stopped to take on the point `at` ([`Unit::takes_aim`]), a unit that aims with its hull turns it toward
     /// `at` while `at` is outside its turret's arc: it asks phase 5d to turn it there in place (`Mover::turn_to`,
-    /// `movement::turn_in_place`), as infantry turns toward its target ("Orientation = Maintaining (or Turning toward
-    /// target for infantry)", `systems/controls/command_behaviors.md > AttackingObject` 3). Within the arc, its turret
+    /// `movement::turn_in_place`), as infantry turns toward its target (Orientation = Maintaining (or Turning toward
+    /// target for infantry), `systems/controls/command_behaviors.md > AttackingObject` 3). Within the arc, its turret
     /// turns the rest of the way.
     pub fn aim_hull(&mut self, at: Vec2) {
         if !self.in_arc(at) && self.unit_def().is_some_and(combat::turret::aims_by_hull) {
@@ -331,7 +331,7 @@ impl<'a> World<'a> {
                 destructible: o.hp.is_some(),
                 is_unit: o.mover.is_some(),
                 is_patch: matches!(o.resource, Some(ResourceState::CrystalPatch { .. })),
-                // The weapon in hand (`combat::weapon`: a Legionnaire's form's, design change 0198), a structure's
+                // The weapon in hand (`combat::weapon`: a Legionnaire's form's), a structure's
                 // once it is complete.
                 threat: combat::threat(o),
                 hiding: Hiding::of(o),
@@ -387,8 +387,8 @@ impl<'a> World<'a> {
         self
     }
 
-    /// The snapshot with what the units inside the buildings threaten (`combat::Threats`; design change 0377,
-    /// answering Q0139, `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 1): a
+    /// The snapshot with what the units inside the buildings threaten (`combat::Threats`,
+    /// `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 1): a
     /// building that fires through its occupants is a threatening target to a scan ([`World::pick`]) while one of
     /// them could attack the scanner's domain. Without this, no building but one with an attack of its own is.
     pub(crate) fn with_occupants(mut self, inside: &combat::Threats) -> Self {
@@ -419,7 +419,7 @@ impl<'a> World<'a> {
     }
 
     /// `systems/combat.md > ValidTarget` 2: whether `owner` sees `view` now, by the vision the last tick left
-    /// (`PlayerVision::object_box_state`: it isn't hidden from the owner, plan decision T32, and a tile its shape
+    /// (`PlayerVision::object_box_state`: it isn't hidden from the owner, and a tile its shape
     /// covers is Visible, the fog delay included, or it is an attacker revealed to the owner). A unit without an owner
     /// sees nothing.
     pub(crate) fn sees(&self, owner: Option<PlayerId>, view: &View) -> bool {
@@ -464,7 +464,7 @@ impl<'a> World<'a> {
 
     /// `systems/combat.md > ValidTarget`, for a target an auto-targeting behaviour may pick or keep: `view` is an
     /// **enemy** of `unit` (it belongs to another player; nobody's objects and the unit's own side are never
-    /// picked, question Q0014 point 1), destructible, seen by the unit's owner, and in a domain the unit's attack
+    /// picked), destructible, seen by the unit's owner, and in a domain the unit's attack
     /// can target.
     pub(crate) fn valid_target(&self, unit: &Unit, attrs: &AttackAttrs, view: &View) -> bool {
         view.owner.is_some()

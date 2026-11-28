@@ -85,7 +85,7 @@ fn refunds(t: &TestSim) -> Vec<u32> {
         .collect()
 }
 
-/// Design change 0254's rule for any cost, "refunding **75%** of its cost (rounded down)", and the M4 plan's
+/// Rule for any cost, refunding **75%** of its cost (rounded down), and the M4 plan's
 /// acceptance: a test kind costing 150 gives back 112, by the Tunnel's X as by the site's own Cancel Construction, and
 /// the operation is freed each time.
 #[test]
@@ -124,8 +124,8 @@ fn a_kind_costing_150_refunds_112() {
     assert_eq!((crystals(&t), operation(&t), refunds(&t)), (924, None, vec![112, 112]));
 }
 
-/// `factions/syndicate/tunnel_menus.md > ExpandMenu`: "An expansion is available only if (1) its Tier Requirement is at
-/// or below **this** Tunnel's tier": a test kind with Tier Requirement 2 is refused at a Tier 1 Tunnel, by the gate and
+/// `factions/syndicate/tunnel_menus.md > ExpandMenu`: An expansion is available only if (1) its Tier Requirement is at
+/// or below **this** Tunnel's tier: a test kind with Tier Requirement 2 is refused at a Tier 1 Tunnel, by the gate and
 /// by the menu's check ([`crate::sim::Sim::can_expand`], which greys its entry), and taken once the Tunnel is at
 /// Tier 2.
 #[test]

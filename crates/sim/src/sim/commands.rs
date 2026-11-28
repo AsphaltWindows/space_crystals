@@ -12,7 +12,7 @@ use crate::orders::{Order, OrderGroup, OrderKind, Target, destinations};
 impl Sim {
     /// `docs/architecture/commands-events-replays.md > Commands, events and replays`: every command passes the gate ([`Sim::validate`]) first.
     /// A rejected one changes nothing; player input never panics the sim. The one rejection the sim reports is a
-    /// Place the placement check refuses (plan decision T4, `Sim::report_refusal`).
+    /// Place the placement check refuses (`Sim::report_refusal`).
     pub(super) fn apply_command(&mut self, cmd: &PlayerCommand) {
         let checked = match self.check(cmd) {
             Ok(checked) => checked,
@@ -20,8 +20,8 @@ impl Sim {
         };
         match checked {
             Checked::Order { units, kind, queue } => {
-                // `factions/gdo/economy.md > SupplyTower > Landing and Attachment`: "Any command given to an
-                // attached Supply Chopper breaks its attachment to the tower" (`sim/supply_run.rs`).
+                // `factions/gdo/economy.md > SupplyTower > Landing and Attachment`: Any command given to an
+                // attached Supply Chopper breaks its attachment to the tower (`sim/supply_run.rs`).
                 self.detach(&units);
                 self.give_order(&units, kind, queue);
             }
@@ -34,7 +34,7 @@ impl Sim {
             } => {
                 self.insert_object(kind, owner, pos, placement, None);
                 // A debug spawn is the one way a unit comes into the game from nothing, between two grid syncs: the
-                // first of its class builds its grid now (slice M5-Z2, `paths`), for the commands after it.
+                // first of its class builds its grid now (`paths`), for the commands after it.
                 self.cover_kind(kind);
             }
             Checked::Remove(id) => self.remove_objects(&[id]),
@@ -46,7 +46,7 @@ impl Sim {
                     // A path from the old position leads nowhere now.
                     if let Some(mover) = &mut o.mover {
                         mover.repath(self.tick);
-                        // Nor does it arrive with the speed it had (`Mover::momentum`, slice M3-G).
+                        // Nor does it arrive with the speed it had (`Mover::momentum`).
                         mover.momentum = glam::Vec2::ZERO;
                     }
                 }
@@ -91,7 +91,7 @@ impl Sim {
     /// box where the units' earlier orders leave them. Orders only fill queues here; phase 5a
     /// starts them. An order given without Shift replaces the unit's, a Build among them refunded, and a Build is paid
     /// for as it is given (`sim/builds.rs`). A group's Build is one order, paid once (`sim/builds/shared.rs`).
-    /// A Rebase reassigns each aircraft that takes it as it is given (`Sim::rebase`, plan decision T88).
+    /// A Rebase reassigns each aircraft that takes it as it is given (`Sim::rebase`).
     pub(super) fn give_order(&mut self, units: &[ObjectId], kind: OrderKind, queue: bool) {
         let group = OrderGroup(self.next_group);
         self.next_group = self.next_group.wrapping_add(1);
@@ -113,7 +113,7 @@ impl Sim {
             }
             OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } => vec![None; units.len()],
             OrderKind::Enter(_) | OrderKind::Build { .. } => vec![None; units.len()],
-            // Each unit fires at the point clicked (plan decision T47: no magic box).
+            // Each unit fires at the point clicked (no magic box).
             OrderKind::AttackGround(_) => vec![None; units.len()],
             // Each walks to its own spot beside the site (`crate::spot_work`); a Repair's beside its
             // building, or after its vehicle.

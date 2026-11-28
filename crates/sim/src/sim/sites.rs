@@ -1,36 +1,36 @@
-//! On-site construction in a game (`crate::construction::site`, plan decision T31, slice M4-E): a structure a worker
+//! On-site construction in a game (`crate::construction::site`): a structure a worker
 //! builds where it stands, from the worker's arrival until the structure is complete, cancelled or destroyed. An
 //! Agent's Tunnel (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`), the one structure an
-//! Agent builds (design change 0359: "Agents no longer build" the Laser Turret, which only Tunnels build).
+//! Agent builds (Agents no longer build the Laser Turret, which only Tunnels build).
 //!
 //! - **The start** ([`Sim::start_site`], from the arrivals' step right after phase 5a, `sim/builds.rs`):
-//!   "Construction begins — the partially-built Tunnel appears at the location with the Agent inside it. The Tunnel
-//!   starts at 10% HP (ConstructionHP Rule). The Agent is untargetable for the duration of construction." The
+//!  Construction begins — the partially-built Tunnel appears at the location with the Agent inside it. The Tunnel
+//!  starts at 10% HP (ConstructionHP Rule). The Agent is untargetable for the duration of construction. The
 //!   structure comes into the game on its footprint, which phase 5b claims, at the rule's maximum HP; the Agent leaves
-//!   the map for it (`Sim::take_off_map`, `network::Place::Site`, plan decision T30), and "keeps its load, in the site
-//!   and in the network". The site is a new object, so its first frame is the next tick's
+//!  the map for it (`Sim::take_off_map`, `network::Place::Site`), and keeps its load, in the site
+//!  and in the network. The site is a new object, so its first frame is the next tick's
 //!   (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`): the maximum is 10% at the end of the arrival's tick and the
 //!   whole after the site's frames.
-//! - **The frames** ([`Sim::step_sites`], in the economy phase beside the transformations): one a tick ("Agent must
-//!   be present for the duration", `factions/syndicate/tunnels.md > Construction Time`: one Agent builds at one
-//!   speed), the HP following the maximum: "the ConstructionHP formula gives the maximum HP; damage taken stays"
-//!   (0234, `transform::follow_max`).
-//! - **Completion**: "The Tunnel becomes operational and the Agent is inside the Tunnel Network, available for
-//!   redeployment from any Tunnel". Its functions wait for this (`Object::is_operational`); the Agent goes on to the
-//!   network, free to leave at once (it walked into no Tunnel: no transit delay, `Held::entered`; design change 0301,
-//!   answering Q0087: "The Agent that completes a Tunnel can be ejected at once", `factions/syndicate/tunnels.md >
+//! - **The frames** ([`Sim::step_sites`], in the economy phase beside the transformations): one a tick (Agent must
+//!  be present for the duration, `factions/syndicate/tunnels.md > Construction Time`: one Agent builds at one
+//!  speed), the HP following the maximum: the ConstructionHP formula gives the maximum HP; damage taken stays
+//!   (`transform::follow_max`).
+//! - **Completion**: The Tunnel becomes operational and the Agent is inside the Tunnel Network, available for
+//!  redeployment from any Tunnel. Its functions wait for this (`Object::is_operational`); the Agent goes on to the
+//!  network, free to leave at once (it walked into no Tunnel: no transit delay, `Held::entered`,
+//!  The Agent that completes a Tunnel can be ejected at once, `factions/syndicate/tunnels.md >
 //!   Tunnel Network`).
-//! - **Cancel** ([`Sim::cancel_site`], `ConstructionCommand::CancelConstruction` on the site: "It does nothing but
-//!   Cancel"): the site goes, refunded at the current top price (design changes 0233 and 0284: "construction and
-//!   upgrade cancels refund the current top price"), and the Agent comes out.
-//! - **Destruction** (`Sim::remove_objects`): "The Agent survives and emerges at the location. The Tunnel is lost and
-//!   any Supplies spent are lost."
+//! - **Cancel** ([`Sim::cancel_site`], `ConstructionCommand::CancelConstruction` on the site: It does nothing but
+//!  Cancel): the site goes, refunded at the current top price (construction and
+//!  upgrade cancels refund the current top price), and the Agent comes out.
+//! - **Destruction** (`Sim::remove_objects`): The Agent survives and emerges at the location. The Tunnel is lost and
+//!  any Supplies spent are lost.
 //!
-//! Wherever the site goes, "Where the Agent comes out on cancel or destruction: at the centre of the footprint, which
-//! is now free; it then idles": the removal path's rule for a unit held at a removed object
+//! Wherever the site goes, Where the Agent comes out on cancel or destruction: at the centre of the footprint, which
+//! is now free; it then idles: the removal path's rule for a unit held at a removed object
 //! ([`Sim::site_builders`], [`Sim::release_builders`]).
 //!
-//! The Cults' buildings, which their Recruits build from outside (`Builder::Recruits`, slice M5-E), take the same
+//! The Cults' buildings, which their Recruits build from outside (`Builder::Recruits`), take the same
 //! steps: their frames, completion and cancel.
 
 use std::collections::BTreeMap;
@@ -64,8 +64,8 @@ impl Sim {
             orders.current = None;
         }
         // A surface site, which every player may see, its worker inside off the map and so seen by none
-        // (`factions/syndicate/units/agent.md > While the Tunnel is under construction`: "What enemies see: the site,
-        // like any surface structure, but not the Agent inside it").
+        // (`factions/syndicate/units/agent.md > While the Tunnel is under construction`: What enemies see: the site,
+        // like any surface structure, but not the Agent inside it).
         let id = self.insert_object(kind, Some(owner), site.center(), Some(site), None);
         if let Some(o) = self.objects.get_mut(&id) {
             o.construction = Some(Construction::new(def, Builder::Held(worker)));
@@ -81,9 +81,9 @@ impl Sim {
     ///
     /// A site built from outside (`Builder::Recruits`) does a frame for each of its builders within reach of its
     /// footprint in the tick (`spot_work::counts`: the units on an Assist of it there), so that n of them build n times
-    /// as fast (`factions/cults/economy.md > BaseConstructionTime Scaling`: "2 Recruits halve it, 3 Recruits reduce it
-    /// to a third, and so on"), and none with none: "If all Recruits are pulled off a site, progress stalls at its
-    /// current value (no decay)" (`factions/cults/economy.md > Cults Building Mechanics`), its HP as it was.
+    /// as fast (`factions/cults/economy.md > BaseConstructionTime Scaling`: 2 Recruits halve it, 3 Recruits reduce it
+    /// to a third, and so on), and none with none: If all Recruits are pulled off a site, progress stalls at its
+    /// current value (no decay) (`factions/cults/economy.md > Cults Building Mechanics`), its HP as it was.
     pub(super) fn step_sites(&mut self, first_new: ObjectId) {
         let builders = match self.objects.values().any(Object::is_built_from_outside) {
             true => spot_work::counts(&self.objects, self.research(), spot_work::assisted),
@@ -147,7 +147,7 @@ impl Sim {
             }
         }
         self.events.push(SimEvent::SiteCompleted { site: id, worker });
-        // A Tunnel that finishes takes back the neutral expansions it covers (slice M4-H, `sim/tunnels.rs`).
+        // A Tunnel that finishes takes back the neutral expansions it covers (`sim/tunnels.rs`).
         self.reclaim(id);
     }
 
@@ -155,8 +155,8 @@ impl Sim {
     /// as a transformation's does at its completion (`Sim::start_functions`: a Recruitment Hall's production, with the
     /// tick it is complete in, from which its claims count, `Production::completed_at`), and the Assists of it end,
     /// current and queued, so that its builders go on to their next orders from the next tick, a Shift chain's next
-    /// building among them, or idle (`factions/cults/economy.md > Cults Building Mechanics`: "On completion, all
-    /// Recruits that participated remain on the field as ordinary Recruits, free to be issued new orders"); a
+    /// building among them, or idle (`factions/cults/economy.md > Cults Building Mechanics`: On completion, all
+    /// Recruits that participated remain on the field as ordinary Recruits, free to be issued new orders); a
     /// `SimEvent::SiteBuilt`.
     fn complete_from_outside(&mut self, id: ObjectId) {
         self.start_functions(id);
@@ -170,8 +170,8 @@ impl Sim {
     }
 
     /// Cancel Construction on site `site` (module docs): it leaves the game, its worker comes out at the centre of its
-    /// footprint ([`Sim::release_builders`]), and its owner gets the current top price back (design change 0233, "the
-    /// current construction price, not counting itself": [`Sim::build_price`] once it has gone), in its resource, a
+    /// footprint ([`Sim::release_builders`]), and its owner gets the current top price back (the
+    /// current construction price, not counting itself: [`Sim::build_price`] once it has gone), in its resource, a
     /// Cults building's 75% of it (`construction::site::BuildPrice::cancelled`), with a `SimEvent::SiteCancelled`. A
     /// player whose only structure it was is defeated in the tick
     /// (`economy::defeat`: the defeat check counts the structures at the end of the economy phase).
@@ -207,7 +207,7 @@ impl Sim {
             .collect()
     }
 
-    /// The removal path's rule for the units held at a removed object (plan decision T30), for the sites: each worker
+    /// The removal path's rule for the units held at a removed object, for the sites: each worker
     /// of `builders` ([`Sim::site_builders`]) still held in its site, which has left the game, comes out at the centre
     /// of its footprint, now free, idle, with what it carries and facing as it did, with a
     /// `SimEvent::LeftSite`. Whatever took the site: a cancel, a destruction, a debug removal.

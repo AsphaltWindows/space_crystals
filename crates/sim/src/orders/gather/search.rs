@@ -1,5 +1,5 @@
 //! Occupancy and the search for another patch (`factions/colonists/units/drone.md > Patch Occupancy (one Drone
-//! per patch)`, design changes 0131 to 0134 and 0141; the module docs of `orders::gather`).
+//! per patch)`; the module docs of `orders::gather`).
 
 use crate::defs::WorkerDef;
 use crate::ids::ObjectId;
@@ -17,12 +17,12 @@ pub(super) struct Found {
     pub any: Option<ObjectId>,
 }
 
-/// `> Patch Occupancy > Search radius`: the patches `unit` looks at are "within a
-/// radius around itself" (`WorkerDef::search_radius`, centre to centre), those its owner knows ("currently
-/// visible, or remembered from earlier sight", as its owner knows them: `World::known_patches_near`, design change
-/// 0139; "a Drone never finds a patch hidden in fog", but the map's are known from the start, 0159) and "not covered
-/// by a structure", all but `except`, the one it comes from. "The nearest unoccupied patch to itself" is the nearest
-/// centre to centre, the lowest id among equals, of those not taken that it can reach: design change 0141 treats a
+/// `> Patch Occupancy > Search radius`: the patches `unit` looks at are within a
+/// radius around itself (`WorkerDef::search_radius`, centre to centre), those its owner knows (currently
+/// visible, or remembered from earlier sight, as its owner knows them: `World::known_patches_near` a Drone never finds
+/// a patch hidden in fog, but the map's are known from the start) and not covered
+/// by a structure, all but `except`, the one it comes from. The nearest unoccupied patch to itself is the nearest
+/// centre to centre, the lowest id among equals, of those not taken that it can reach; it treats a
 /// patch it can't reach like an occupied one (`World::reachable`, by the grids its owner knows; a wall of units shows
 /// only when a leg ends short of the patch). A patch in sight is taken as [`taken`] says; one out of it only if
 /// another of its owner's workers claimed it in this tick: what others do there, the owner doesn't see.
@@ -61,11 +61,11 @@ pub(super) fn search(world: &World, claims: &Claims, unit: &Unit, def: &WorkerDe
 
 /// `> Patch Occupancy (one Drone per patch)`: whether `patch` is taken for worker `me` (the module docs of
 /// `orders::gather`): a worker of any player mines it, or another one claimed it in this tick, or, unless `me`
-/// is `waiting` at it itself, another one waits at it within reach and gets it as soon as it frees (design change
-/// 0133). Among the workers waiting there, the claims alone decide: the lowest id claims first.
+/// is `waiting` at it itself, another one waits at it within reach and gets it as soon as it frees.
+/// Among the workers waiting there, the claims alone decide: the lowest id claims first.
 ///
 /// Never for a worker of a type that shares patches (`WorkerDef::shares_patches`: `factions/syndicate/units/agent.md >
-/// Gathering rules`, "Agents share patches (no occupancy rule)"). Such workers aren't among those that mine, wait or
+/// Gathering rules`, Agents share patches (no occupancy rule)). Such workers aren't among those that mine, wait or
 /// claim here either (`World::patch_mined`, [`claim`]): the occupancy is the other workers' alone.
 pub(super) fn taken(
     world: &World,

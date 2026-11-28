@@ -1,4 +1,4 @@
-//! The release of a producer's finished unit (slice M2-D2; `core/entities.md > Structure Type > Exit Doorway`): into
+//! The release of a producer's finished unit (`core/entities.md > Structure Type > Exit Doorway`): into
 //! its exit doorway, a portal's energy doorway or, from underground, its owner's Tunnel Network; and the
 //! spot in a side doorway where a unit appears ([`Sim::doorway_spot`]), which the buildings that hold units let theirs
 //! out at too (`sim/holding.rs`).
@@ -25,7 +25,7 @@ fn producer_def(o: &Object) -> Option<&'static ProductionDef> {
 }
 
 /// The half extents of the box of a unit of `kind` as it comes out of `door`, facing out of it
-/// (`Sim::put_on_map`): its Silhouette's bounding box turned to the door's outward direction (slice M5-V1,
+/// (`Sim::put_on_map`): its Silhouette's bounding box turned to the door's outward direction (slice,
 /// `Shape::bound_half`), the box the unit has where it appears. A Seeker out of a side facing north or south is 40 su
 /// wide across the door and 56 su long out of it; a square Silhouette's is its own.
 pub(in crate::sim) fn exit_half(kind: ObjectKind, door: &Door) -> Vec2 {
@@ -35,18 +35,18 @@ pub(in crate::sim) fn exit_half(kind: ObjectKind, door: &Door) -> Vec2 {
 impl Sim {
     /// `core/entities.md > Structure Type > Exit Doorway`: `producer`'s finished unit comes into
     /// the game in its exit doorway with the order its rally point gives (`factions/gdo/structures/barracks.md >
-    /// RallyPoint behavior`); or it stays inside, finished, while the doorway is occupied: "the next unit can only
-    /// appear once the doorway is free. While a unit still stands in it, the building pauses". The doorway is occupied
+    /// RallyPoint behavior`); or it stays inside, finished, while the doorway is occupied: the next unit can only
+    /// appear once the doorway is free. While a unit still stands in it, the building pauses. The doorway is occupied
     /// while a unit this building released (`Mover::exit`) is still in it. Out of a side doorway the unit appears half
     /// inside the middle of the exit side, facing out ([`Sim::doorway_spot`]), and a wheeled or tracked vehicle
-    /// whose rally point is taken parks at the free spot nearest it (design change 0451, `Sim::park`); out of a
+    /// whose rally point is taken parks at the free spot nearest it (`Sim::park`); out of a
     /// portal's energy doorway, at the
-    /// centre, facing the heading it leaves along (design change 0145: `production::EnergyDoorway::release`, which
+    /// centre, facing the heading it leaves along (`production::EnergyDoorway::release`, which
     /// draws from the sim's Rng only with no rally point and two or more ways out to choose from). A building with
     /// several exit sides releases it through the first door in its order whose doorway is free and has a spot for it
     /// (`production::Doorway::order`), and holds it while none has. A Recruitment
-    /// Hall's Recruit is of its lineage (`Object::lineage`, plan decision T56: "Each Recruit tracks which Recruitment
-    /// Hall produced it", `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
+    /// Hall's Recruit is of its lineage (`Object::lineage`: Each Recruit tracks which Recruitment
+    /// Hall produced it, `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
     pub(super) fn release_unit(&mut self, producer: ObjectId) {
         let Some(building) = self.objects.get(&producer) else {
             return;
@@ -125,7 +125,7 @@ impl Sim {
         self.events.push(SimEvent::UnitProduced { producer, unit: id });
         if let Some(kind) = rally.and_then(|rally| self.rally_order(id, rally)) {
             self.give_order(&[id], kind, false);
-            // Design change 0451: a vehicle out of an exit side parks round its rally point if that is taken
+            // A vehicle out of an exit side parks round its rally point if that is taken
             // (`producers/park.rs`).
             if let Some(door) = door {
                 self.park(id, &door);
@@ -134,14 +134,13 @@ impl Sim {
     }
 
     /// Where a unit of `kind` with half extents `half` (its box as it faces out of the door: [`exit_half`]) appears in
-    /// `door`: "half inside the building, at the middle of the exit side", or as far out as there is room when another
+    /// `door`: half inside the building, at the middle of the exit side, or as far out as there is room when another
     /// unit or a blocked tile is right in front of the doorway (fully inside, against the exit side, at most: see
     /// `production::exit` for this reading of the design). Its box overlaps no unit of its layer and no blocked tile
-    /// but the building's own, nor ground under those that the unit can't stand on (`production::ExitDoor::box_clear`,
-    /// slice M5-Z1). `None` if there is no such spot: the unit waits inside, as behind an occupied doorway. The tiles
+    /// but the building's own, nor ground under those that the unit can't stand on (`production::ExitDoor::box_clear`). `None` if there is no such spot: the unit waits inside, as behind an occupied doorway. The tiles
     /// are those of the grid its type walks on, by its Silhouette as it is (`paths::key_of`): the turned box
     /// may be a hair longer, a 64 su one 64.000008 su out of a side facing west, which would name the next size class's
-    /// grid, one no unit in the game walks on (plan decision T100's 64 × 48 Rig, `producers/tests.rs`).
+    /// grid, one no unit in the game walks on (the 64 × 48 Rig, `producers/tests.rs`).
     pub(in crate::sim) fn doorway_spot(&self, door: &Door, kind: ObjectKind, half: Vec2) -> Option<Vec2> {
         let def = kind.def();
         let (unit, silhouette) = (def.unit.as_ref()?, def.silhouette()?);

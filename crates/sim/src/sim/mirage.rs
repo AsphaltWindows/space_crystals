@@ -37,7 +37,7 @@ impl Sim {
         if !energy::spend(pool, energy::units(def.cost)) {
             return;
         }
-        // "Casting it cancels Shroud": the channel ends (its cloud lingers, `crate::shroud`), and what is queued behind
+        // Casting it cancels Shroud: the channel ends (its cloud lingers, `crate::shroud`), and what is queued behind
         // it goes on, from this tick's 5a.
         if let Some(orders) = &mut o.orders
             && (orders.current.as_ref()).is_some_and(|active| active.order.kind == OrderKind::Shroud)
@@ -45,7 +45,7 @@ impl Sim {
             orders.current = None;
         }
         let (kind, owner, pos, facing, hp, augmentation) = (o.kind, o.owner, o.pos, o.facing, o.hp, o.augmentation);
-        // "the old set vanishes and a new set of 4 appears; a Disciple never has more than one set".
+        // the old set vanishes and a new set of 4 appears; a Disciple never has more than one set.
         let (old, held) = self.illusions_of(&[caster]);
         self.remove_objects(&old);
         self.remove_held(&held);

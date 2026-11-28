@@ -1,86 +1,85 @@
-//! A unit's default command against a target — `systems/controls/interface.md > RightClickResolution` (design
-//! changes 0062, 0063 and 0074), the one rule behind both the right-click and the rally point (design change 0136:
-//! `systems/controls/interface.md > What a rally point makes a new unit do`: "A unit that spawns with a rally
+//! A unit's default command against a target — `systems/controls/interface.md > RightClickResolution`, the one rule
+//! behind both the right-click and the rally point (`systems/controls/interface.md > What a rally point makes a new
+//! unit do`: A unit that spawns with a rally
 //! point set **always** gets its **own default right-click command** resolved against the rally target [...]. No
-//! per-building lists override this").
+//! per-building lists override this).
 //!
 //! [`resolve`] is the rule, on what the unit can do ([`Abilities`]) and what its owner knows of the target ([`Aim`]):
 //! the sim builds both from the game (`Sim::default_order`, by the owner's [`crate::targets::TargetView`]: a target it
-//! sees or remembers, design change 0139), the client from what it shows (`command_ui::resolution`), so the click,
+//! sees or remembers), the client from what it shows (`command_ui::resolution`), so the click,
 //! its pointer and a rally point all come out of the same function.
 //!
 //! - **The ground**: Move there (`systems/controls/interface.md > BasicCombatUnitInterfaceState >
 //!   RightClickResolution`, `factions/colonists/units/drone.md > Right-Click Resolution`: "Ground → Move").
 //! - **A worker** (the Drone, `factions/colonists/units/drone.md > Right-Click Resolution`): a Space Crystals patch it
-//!   can gather gives Gather ("Space Crystal patch → Gather"; a patch under a mining structure is no patch to it,
-//!   question Q0037 point 11); its owner's drop-off that takes loads gives Drop Off while it carries a load ("Own
-//!   Egress Node (carrying resources) → Drop off resources"); without a load, a Move there. A
-//!   worker that gathers Supplies (the Agent, `factions/syndicate/units/agent.md > Right-Click Resolution`: "Supply
-//!   Delivery Station → Gather supplies"; slice M4-I) gets Gather on a Supply Delivery Station too, whatever it carries
-//!   (design change 0256 point 4: it "goes straight to the station").
-//! - **An own Tunnel** whose tier lets the unit through gives Enter (`systems/controls/commands.md > Enter`: "any
-//!   Syndicate unit, when the target Tunnel's tier is sufficient for the unit's base category";
-//!   `factions/syndicate/units/agent.md > Right-Click Resolution`: "Own Tunnel (not carrying resources) → Enter";
-//!   `crate::network`), after a worker's Drop Off there ("Own Tunnel (carrying resources) → Drop off
-//!   resources"), but to a unit whose type is one way (`network::one_way`;
-//!   `factions/syndicate/units/prism.md > One way only`: it "can't get back into the Tunnel Network"), which Moves to it
-//!   as to any other object. So does **an own building that holds units** of the unit's kind, in operation (slice M5-F1,
-//!   `crate::holding`; `factions/cults/units/recruit.md > Right-Click Resolution`: "Own Armory → Enter Armory";
-//!   `systems/controls/commands.md > Enter`: "Cults — Armory, Cathedral: Recruits only"), whether or not its pool has
-//!   room, which the unit finds out as it gets there (design change 0347 point 2,
-//!   `factions/cults/structures/README.md > Entering pool buildings`: "a unit arriving when the building is full has
-//!   its Enter **end** and idles beside the building"; design change 0378: "If the building fills up later while the
-//!   Recruits are walking over, the normal Full-building rule applies"), but for one full and damaged that the unit's
+//!  can gather gives Gather (Space Crystal patch → Gather; a patch under a mining structure is no patch to it); its owner's drop-off that takes loads gives Drop Off while it carries a load (Own
+//!  Egress Node (carrying resources) → Drop off resources); without a load, a Move there. A
+//!  worker that gathers Supplies (the Agent, `factions/syndicate/units/agent.md > Right-Click Resolution`: Supply
+//!  Delivery Station → Gather supplies) gets Gather on a Supply Delivery Station too, whatever it carries
+//!  (it goes straight to the station).
+//! - **An own Tunnel** whose tier lets the unit through gives Enter (`systems/controls/commands.md > Enter`: any
+//!  Syndicate unit, when the target Tunnel's tier is sufficient for the unit's base category;
+//!  `factions/syndicate/units/agent.md > Right-Click Resolution`: Own Tunnel (not carrying resources) → Enter;
+//!  `crate::network`), after a worker's Drop Off there (Own Tunnel (carrying resources) → Drop off
+//!  resources), but to a unit whose type is one way (`network::one_way`;
+//!  `factions/syndicate/units/prism.md > One way only`: it can't get back into the Tunnel Network), which Moves to it
+//!  as to any other object. So does **an own building that holds units** of the unit's kind, in operation (slice,
+//!  `crate::holding`; `factions/cults/units/recruit.md > Right-Click Resolution`: Own Armory → Enter Armory;
+//!  `systems/controls/commands.md > Enter`: Cults — Armory, Cathedral: Recruits only), whether or not its pool has
+//!  room, which the unit finds out as it gets there (`factions/cults/structures/README.md > Entering pool buildings`:
+//! a unit arriving when the building is full has
+//!  its Enter **end** and idles beside the building: If the building fills up later while the
+//!  Recruits are walking over, the normal Full-building rule applies), but for one full and damaged that the unit's
 //!   type repairs, which it Repairs (below). Not for an illusion at a building that refuses illusions
-//!   ([`Aimed::refuses_illusions`]: the Altar, `factions/cults/units/disciple.md > Spells > Mirage`: "Illusions can't
-//!   be augmented at the Altar themselves", `crate::mirage`), which it follows, an Enter there being certain to fail.
+//!  ([`Aimed::refuses_illusions`]: the Altar, `factions/cults/units/disciple.md > Spells > Mirage`: Illusions can't
+//!  be augmented at the Altar themselves, `crate::mirage`), which it follows, an Enter there being certain to fail.
 //!   So does **an own carrier** that loads now and takes the unit's base in ([`Aimed::carrier`],
-//!   `crate::carry`; `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "**Loading**:
-//!   right-click the transport with infantry selected (Enter); it must be above ground"), by the same rule as a
+//!  `crate::carry`; `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: **Loading**:
+//!  right-click the transport with infantry selected (Enter); it must be above ground), by the same rule as a
 //!   building.
-//! - **An own building under construction** that the unit's type builds from outside gives Assist (slice M5-E;
-//!   `factions/cults/units/recruit.md > Right-Click Resolution`: "In-progress own building → Assist Construction";
-//!   `OrderKind::Assist`), after Enter: an Armory under construction takes no one in (design change 0347 point 4:
-//!   "a building under construction **can't be entered**; a right-click on it Assists").
-//! - **A damaged own building or vehicle** that the unit's type repairs gives Repair (slice M5-N8, `crate::repair`;
-//!   `factions/cults/units/recruit.md > Right-Click Resolution`: "Damaged own building or vehicle (completed) → Repair,
-//!   **unless the building can be entered** by the selection: then **Enter** wins";
-//!   `factions/syndicate/units/agent.md > Right-Click Resolution`: "Own Tunnel (not carrying resources) → Enter (also
-//!   when damaged: Enter wins over Repair)", "Damaged own Laser Turret → Repair"; `OrderKind::Repair`), after Enter and
+//! - **An own building under construction** that the unit's type builds from outside gives Assist (slice;
+//!  `factions/cults/units/recruit.md > Right-Click Resolution`: In-progress own building → Assist Construction;
+//!  `OrderKind::Assist`), after Enter: an Armory under construction takes no one in (a building under construction
+//! **can't be entered**; a right-click on it Assists).
+//! - **A damaged own building or vehicle** that the unit's type repairs gives Repair (`crate::repair`;
+//!  `factions/cults/units/recruit.md > Right-Click Resolution`: Damaged own building or vehicle (completed) → Repair,
+//!  **unless the building can be entered** by the selection: then **Enter** wins;
+//!  `factions/syndicate/units/agent.md > Right-Click Resolution`: Own Tunnel (not carrying resources) → Enter (also
+//!  when damaged: Enter wins over Repair), Damaged own Laser Turret → Repair; `OrderKind::Repair`), after Enter and
 //!   Assist. **Unless it is full**: Enter gives way to it on a building that holds units with no room left at
-//!   the moment of the click ([`Aimed::full`]; design change 0378, answering Q0140, `factions/cults/units/recruit.md >
-//!   Right-Click Resolution`: "**Except when it is full** [...]: a damaged enterable building that is **full at the
+//!  the moment of the click ([`Aimed::full`], `factions/cults/units/recruit.md >
+//!  Right-Click Resolution`: **Except when it is full**: a damaged enterable building that is **full at the
 //!   moment of the click** resolves to **Repair** (the pointer shows Repair). This applies to every building that
-//!   holds units").
+//!  holds units).
 //! - **An own Airfield** in operation gives an aircraft that rearms at one (`crate::aircraft`) a Rebase to it
-//!   (`systems/mechanics/aircraft_landing.md > Assigned base`: "Input: select the aircraft and **right-click the other
-//!   Airfield**"), whether or not it has room, which the gate judges (`Reject::AirfieldFull`); its own Airfield a
-//!   Return to Base (`systems/mechanics/aircraft_landing.md > Assigned base`: "Right-clicking its own Airfield
-//!   does the same").
+//!  (`systems/mechanics/aircraft_landing.md > Assigned base`: Input: select the aircraft and **right-click the other
+//!  Airfield**), whether or not it has room, which the gate judges (`Reject::AirfieldFull`); its own Airfield a
+//!  Return to Base (`systems/mechanics/aircraft_landing.md > Assigned base`: Right-clicking its own Airfield
+//!  does the same).
 //! - **A Supply Chopper** (`crate::supply_run`; `factions/gdo/units/supply_chopper.md >
-//!   ObjectInterfaceState[SupplyChopper]`): a Supply Delivery Station gives Pick Up Supplies ("Right-click
-//!   SupplyDeliveryStation: issues PickUpSupplies command"); an own Supply Tower in operation Drop Off Supplies while
-//!   it carries Supplies, Attach to Tower while it doesn't ("Right-click own SupplyTower (when carrying supplies):
-//!   issues DropOffSupplies command", "(when not carrying supplies): issues AttachToTower command"), but for a tower
+//!  ObjectInterfaceState[SupplyChopper]`): a Supply Delivery Station gives Pick Up Supplies (Right-click
+//!  SupplyDeliveryStation: issues PickUpSupplies command); an own Supply Tower in operation Drop Off Supplies while
+//!  it carries Supplies, Attach to Tower while it doesn't (Right-click own SupplyTower (when carrying supplies):
+//!  issues DropOffSupplies command, (when not carrying supplies): issues AttachToTower command), but for a tower
 //!   another chopper is attached to, which takes none of them (the gate's `Reject::TowerTaken`): a Move to it, as for
-//!   "other friendly/neutral Object". An own unit its hold takes, while it carries no Supplies and has the
+//!  other friendly/neutral Object. An own unit its hold takes, while it carries no Supplies and has the
 //!   places free, gives Load ([`Rule::Load`]).
 //! - **An enemy** (another player's object) that the unit can attack gives Attack: it has an attack whose
 //!   TargetDomain allows the object's domain (`systems/combat.md > ValidTarget` 3; [`Abilities::attacks`], by
 //!   `combat::can_hit`, the gate's and the client's check too), and the object is destructible.
 //! - **Everything else** gives a Move to the object (`systems/controls/command_behaviors.md > MovingToObject`), which
-//!   follows a unit and moves to anything else: an own or neutral object (design change 0059: "Right-click never"
-//!   attacks them), and an enemy the unit can't attack (design change 0062: "Units that can't carry out the resolved
-//!   command [...] **move to or follow the target instead**"), an unarmed Drone's included ("Enemy or other object →
-//!   Move to it: **Follow** if it is a unit, Move to its location otherwise", design change 0136), or one its type
-//!   takes no Attack order against, a Peacekeeper (Shielded) (design change 0074; design change 0202: "While raising
-//!   (already Shielded): no Attack; a right-click follows"). A Peacekeeper whose shield is on its way down attacks
-//!   ("accepted and held, and the attack starts once the shield is fully down").
+//!  follows a unit and moves to anything else: an own or neutral object (Right-click never
+//!  attacks them), and an enemy the unit can't attack (Units that can't carry out the resolved
+//!  command **move to or follow the target instead**), an unarmed Drone's included (Enemy or other object →
+//!  Move to it: **Follow** if it is a unit, Move to its location otherwise), or one its type
+//!  takes no Attack order against, a Peacekeeper (Shielded) (While raising
+//!  (already Shielded): no Attack; a right-click follows). A Peacekeeper whose shield is on its way down attacks
+//!  (accepted and held, and the attack starts once the shield is fully down).
 //!
 //! The Peacekeeper, the Guard, the Sabre and the Rifle Legionnaire resolve by the BasicCombatUnit table, the Drone by
 //! its own; both are this one rule (`tests/default_order.rs` has the table of unit kinds against targets). The rules
-//! on an object are data, tried in their order ([`RULES`], [`Rule`]; slice M5-J1), so that a new default order is a
-//! row of the table: slice M5-N8 added the repairers' Repair after Enter and Assist.
+//! on an object are data, tried in their order ([`RULES`], [`Rule`]), so that a new default order is a
+//! row of the table: added the repairers' Repair after Enter and Assist.
 
 use glam::Vec2;
 
@@ -102,15 +101,15 @@ pub struct Abilities {
     /// The TargetDomain of its attack (`systems/combat.md > AttackAttributes`); `None` for a unit without one.
     pub attack: Option<TargetDomain>,
     /// Its type takes Attack orders (`combat::takes_attack_orders`): not a Peacekeeper (Shielded), whose shield is up or
-    /// on its way up (`riot_shield::takes_attack_orders`; design change 0202: "which orders the unit accepts follows
-    /// its new type from the press"), nor a unit without a weapon. A Peacekeeper whose shield is on its way
+    /// on its way up (`riot_shield::takes_attack_orders`: which orders the unit accepts follows
+    /// its new type from the press), nor a unit without a weapon. A Peacekeeper whose shield is on its way
     /// down takes them, and attacks once it is down.
     pub may_attack: bool,
     /// It gathers (`UnitDef::worker`): the Drone.
     pub worker: bool,
     /// A worker that carries a load (`economy::gathering::Worker::load`).
     pub carrying: bool,
-    /// A worker of a type that gathers Supplies (`WorkerDef::supplies`: the Agent; slice M4-I).
+    /// A worker of a type that gathers Supplies (`WorkerDef::supplies`: the Agent).
     pub gathers_supplies: bool,
     /// The class of its base for a Tunnel's transit (`factions/syndicate/tunnels.md > Tunnel Network > Transit Tier
     /// Requirements`, `Transit::of`).
@@ -140,7 +139,7 @@ pub struct Chopper {
 
 impl Abilities {
     /// Whether the unit can attack a target in `domain`, as its owner knows it ([`Aimed::domain`]): it may
-    /// attack now, and its weapon can hit that domain (`combat::can_hit`, design change 0461).
+    /// attack now, and its weapon can hit that domain (`combat::can_hit`).
     pub fn attacks(&self, domain: Domain) -> bool {
         self.may_attack && combat::can_hit(self.attack, domain)
     }
@@ -173,7 +172,7 @@ impl Abilities {
     }
 }
 
-/// An object a unit's default command is resolved against, as the unit's owner knows it (design change 0139: one it
+/// An object a unit's default command is resolved against, as the unit's owner knows it (one it
 /// sees, or one it remembers, by its record).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Aimed {
@@ -181,28 +180,28 @@ pub struct Aimed {
     /// It belongs to another player than the unit's owner (no teams yet, so no allies; nobody's objects are nobody's
     /// enemies).
     pub enemy: bool,
-    /// Its type is destructible (`systems/controls/commands.md > Attack`: "a specific destructible object instance").
+    /// Its type is destructible (`systems/controls/commands.md > Attack`: a specific destructible object instance).
     pub destructible: bool,
     /// The domain it is targeted in (`combat::object_domain`): a unit's base's, Ground for anything else.
     pub domain: Domain,
     /// It is a Space Crystals patch a worker can gather: no mining structure on it, as far as the owner knows
-    /// (question Q0037 point 11).
+    ///.
     pub gatherable: bool,
     /// It is a Supply Delivery Station (`core/map.md > SupplyDeliveryStation`), where the workers that gather Supplies
     /// pick them up.
     pub station: bool,
     /// It is a drop-off of the unit's owner's that takes loads now (`StructureDef::drop_off`: an Egress Node, warped
-    /// in: design change 0116).
+    /// in).
     pub drop_off: bool,
     /// The classes of unit it lets into the Tunnel Network: its tier's Transit if it is a Tunnel of the unit's owner's
     /// in operation (`network::is_exit`), none for anything else.
     pub transit: &'static [Transit],
     /// The kinds of unit it takes in: its type's (`HoldsDef::accepts`) if it is a building of the unit's owner's that
-    /// holds units, in operation (`holding::admits`; slice M5-F1), none for anything else.
+    /// holds units, in operation (`holding::admits`), none for anything else.
     pub accepts: &'static [ObjectKind],
     /// It is such a building ([`Aimed::accepts`]) with no room left now: its capacity taken by everyone
-    /// inside, reserved units included, as its pool counts it at the door (`Sim::room`; design change 0378, answering
-    /// Q0140: "fullness, counting reserved units, is checked at click time"). Or such a carrier
+    /// inside, reserved units included, as its pool counts it at the door (`Sim::room`:
+    /// fullness, counting reserved units, is checked at click time). Or such a carrier
     /// ([`Aimed::carrier`]) with no place free. `false` for anything else.
     pub full: bool,
     /// Its kind, if it is a site of the unit's owner's that its builders build from outside
@@ -277,15 +276,15 @@ pub enum Rule {
     /// An own Airfield, for an aircraft that rearms at one: Return to Base on its own, Rebase on another.
     Rebase,
     /// An own runway, for an aircraft that lands on runways: Land (`factions/cults/units/pilgrim.md > On the runway`:
-    /// "Right-click: an own Airstrip → land on it").
+    /// Right-click: an own Airstrip → land on it).
     Land,
     /// A Supply Delivery Station, for a Supply Chopper: Pick Up Supplies; an own Supply Tower with no other
     /// chopper attached: Drop Off Supplies while it carries Supplies, Attach to Tower while it doesn't.
     SupplyRun,
     /// An own unit that a carrier taking the Load input (`carry::loads_by_order`: the Supply Chopper), with no
     /// Supplies aboard and the places free, takes in: Load
-    /// (`factions/gdo/units/supply_chopper.md > Unit Transport`: "only if the chopper is not carrying Supplies and has
-    /// room").
+    /// (`factions/gdo/units/supply_chopper.md > Unit Transport`: only if the chopper is not carrying Supplies and has
+    /// room).
     Load,
     /// An enemy the unit can attack, its type taking Attack orders: Attack.
     Attack,
@@ -293,10 +292,10 @@ pub enum Rule {
 
 /// The rules of the resolution on an object, in the order they are tried, as data: the first that applies
 /// gives the order, and a Move to the object if none does (module docs). A new default order is a row in its place:
-/// slice M5-N8's Repair, after [`Rule::Enter`] and [`Rule::Assist`] and before [`Rule::Attack`], in the design's order
-/// (`factions/cults/units/recruit.md > Right-Click Resolution`, design change 0325: "Damaged own building or vehicle
-/// (completed) → Repair, **unless the building can be entered** by the selection: then **Enter** wins"), which
-/// a full building's Enter lets through to it ([`Rule::Enter`], design change 0378). The aircraft's Rebase,
+/// Repair, after [`Rule::Enter`] and [`Rule::Assist`] and before [`Rule::Attack`], in the design's order
+/// (`factions/cults/units/recruit.md > Right-Click Resolution`: Damaged own building or vehicle
+/// (completed) → Repair, **unless the building can be entered** by the selection: then **Enter** wins), which
+/// a full building's Enter lets through to it ([`Rule::Enter`]). The aircraft's Rebase,
 /// on an own Airfield, which no other rule gives anything; the Supply Chopper's supply run, on a station or an
 /// own Supply Tower, which no other rule gives a chopper anything.
 pub const RULES: &[Rule] = &[
@@ -322,7 +321,7 @@ impl Rule {
             Rule::GatherSupplies => (unit.gathers_supplies && target.station).then_some(OrderKind::Gather(id)),
             Rule::DropOff => (unit.worker && unit.carrying && target.drop_off).then_some(OrderKind::DropOff(id)),
             Rule::Enter => {
-                // Design change 0378: "An Enter certain to fail is a wasted click", so a full building goes to the
+                // An Enter certain to fail is a wasted click, so a full building goes to the
                 // Repair it would get. The Tunnel Network takes everyone the tier lets through.
                 let repairs_instead = target.full && Rule::Repair.order(unit, target).is_some();
                 // Nor is an illusion's at a building that refuses illusions (`crate::mirage`).

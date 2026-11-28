@@ -48,7 +48,7 @@ fn the_rings_go_out_from_the_unit_the_point_toward_the_mark_first() {
 
 /// The Assault Bike turns on circles of its MinimumTurnRadius, 128 su, either side of it: a target inside one, or less
 /// than the margin beyond its rim, it can't come round onto with its mortar, the margin a grid unit, and its mortar's
-/// MinRange, a grid unit (design change 0460; `margin`). Facing east at (640, 640): its circles' centres are 128 su
+/// MinRange, a grid unit (`margin`). Facing east at (640, 640): its circles' centres are 128 su
 /// north and south of it.
 #[test]
 fn a_wheeled_unit_can_t_come_round_onto_a_target_inside_its_circles_or_near_their_rims() {

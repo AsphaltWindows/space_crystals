@@ -7,7 +7,7 @@ use crate::sides::SideLetter;
 
 /// `factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`: the patches claimed so far in this
 /// tick's phase 5a, each with the worker that claimed it and its owner: one that starts mining it, or one that sets off
-/// for it, a free patch it found (design change 0133: "the lowest-id Drone whose check sees the patch free claims it").
+/// for it, a free patch it found (the lowest-id Drone whose check sees the patch free claims it).
 /// Scratch of one phase, never state.
 ///
 /// And the hatches a worker began to unload at in this tick (`factions/syndicate/tunnels.md > Tunnel > SymmetryType -
@@ -15,8 +15,8 @@ use crate::sides::SideLetter;
 /// come to a free hatch in one tick, the one with the lower id unloads.
 ///
 /// And the station of each pick-up that began in this tick (`factions/syndicate/units/agent.md > Gathering >
-/// Supplies`, design change 0256 point 2: "A pick-up starts only if a Supply remains that no running pick-up has
-/// claimed"): each claims one of its Supplies, so the lowest ids get the last ones.
+/// Supplies`: a pick-up starts only if a Supply remains that no running pick-up has
+/// claimed): each claims one of its Supplies, so the lowest ids get the last ones.
 ///
 /// And the spots at the stations that workers set off for in this tick, as `(station, the worker's Silhouette there)`
 /// (`station::spot`): of workers sent together, each heads for a spot the ones before it left free.

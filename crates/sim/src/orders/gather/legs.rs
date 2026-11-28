@@ -9,12 +9,12 @@
 //!
 //! **A leg to a patch that ends short of it** (the mover arrived as near as it gets behind units that won't move,
 //! `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`, or gave up) counts as
-//! arriving there, out of reach: "a patch the Drone can't get within MiningReach of (path blocked by units, structures
-//! or terrain) is treated like an occupied patch". A leg back to the drop-off that ends short is
+//! arriving there, out of reach: a patch the Drone can't get within MiningReach of (path blocked by units, structures
+//! or terrain) is treated like an occupied patch. A leg back to the drop-off that ends short is
 //! begun again after `Gathering::leg_retry_ticks`, a back-off: what stopped it is a unit that won't move, and that is
 //! rarely gone a tick later. A worker that set off again at once would ask for a path every dozen ticks and jitter
 //! against its blocker; standing, it is a unit at rest, which the units behind it route around at once. **Not an
-//! Agent's leg back to a hatch** (design change 0315, [`return_leg`]): that one never ends short behind standing units,
+//! Agent's leg back to a hatch** ([`return_leg`]): that one never ends short behind standing units,
 //! and begins again at once when the mover gives it up.
 
 use glam::Vec2;
@@ -28,8 +28,7 @@ use super::super::state::Gather;
 use super::super::world::{Unit, World};
 use crate::ruleset::rules;
 
-/// The shape a Space Crystals patch centred on `spot` had: where a patch that is gone was (design change 0134,
-/// `state::Gather::spot`).
+/// The shape a Space Crystals patch centred on `spot` had: where a patch that is gone was (`state::Gather::spot`).
 pub(super) fn spot_shape(spot: Vec2) -> Shape {
     let (w, h) = ObjectKind::CrystalPatch.def().tile_size().unwrap_or((1, 1));
     Shape::rect(spot, Vec2::new(w as f32, h as f32) * (SU_PER_GU / 2.0))
@@ -39,9 +38,9 @@ pub(super) fn spot_shape(spot: Vec2) -> Shape {
 /// against one of the target's four faces, wholly within that face's span, so that a worker stands in front of its
 /// own patch and not half in front of the next one in a row. A face is left out if the worker couldn't stand
 /// there for a structure or a map resource its owner knows of (the faces between the patches of a row;
-/// `World::known_fixed`, design change 0139: what stands out of the owner's sight is what it remembers there). With
+/// `World::known_fixed`: what stands out of the owner's sight is what it remembers there). With
 /// no face left, the point nearest to the unit where it touches the target at all; the mover takes it from there (the
-/// nearest point it can reach, design change 0025).
+/// nearest point it can reach).
 ///
 /// `beside` widens each face's span by as much at either end: 0 for a patch or a whole drop-off; for a hatch, what
 /// lets a worker stand beside the square within DropOffReach of it ([`return_leg`]).
@@ -114,7 +113,7 @@ pub(super) fn leg(state: &mut Gather, unit: &mut Unit, target: &Shape, beside: O
 }
 
 /// The leg to the point `to`: it begins, unless one is under way. The station's legs head for a spot of their own
-/// (`station::spot`, slice M4-I).
+/// (`station::spot`).
 pub(super) fn leg_to(state: &mut Gather, unit: &mut Unit, to: Vec2, world: &World) {
     if !state.moving {
         unit.mover.go_to(MoveGoal::Point(to), None, world.tick);
@@ -123,21 +122,19 @@ pub(super) fn leg_to(state: &mut Gather, unit: &mut Unit, to: Vec2, world: &Worl
 }
 
 /// The leg back to the drop-off point `target`: it begins, or begins again `Gathering::leg_retry_ticks` after it ended
-/// short of the drop-off (module docs). The worker never gives up (design change 0255: "Agents waiting at the hatch
-/// wait forever"; "The Drones' code placeholder (retry every 2 s, never give up) is consistent with this; consider the
-/// same rule for Drones settled").
+/// short of the drop-off (module docs). The worker never gives up.
 ///
 /// To a hatch (`hatch_reach`: the worker's DropOffReach there, `None` for a drop-off that takes loads anywhere) it
 /// heads for the point nearest to it against the hatch's wall **within reach of the hatch**: in front of the square,
 /// or beside it by up to the reach, so that those waiting stand side by side along the wall and the next one is in
 /// reach when the hatch frees.
 ///
-/// **The leg to a hatch presses on** (design change 0315, answering question Q0109 as a first step;
-/// `factions/syndicate/units/agent.md > Gathering > Gathering rules`, "Waiting at the hatch": "an Agent waits only
-/// once it is within reach of the hatch [...] Until it is within reach it is never 'arrived': it keeps actively
-/// moving toward the hatch, steering around whatever is in its way [...] and is exempt from MovingToLocation's
-/// 'blocked near the target by standing units counts as arrived' rule [...] It waits as long as it takes; it never
-/// gives up"):
+/// **The leg to a hatch presses on** (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, Waiting at
+/// the hatch):
+/// Until it is within reach it is never 'arrived': it keeps actively
+/// moving toward the hatch, steering around whatever is in its way, and is exempt from MovingToLocation's
+/// 'blocked near the target by standing units counts as arrived' rule. It waits as long as it takes; it never
+/// gives up:
 /// - the leg is exempt from the occupied-target rule (`Mover::press_on`, `movement::stuck`), so behind standing
 ///   Agents it stays a unit on its way: it steers, and looks for other routes on the mover's schedule;
 /// - when the mover gives the leg up, stuck with no attempt left (`systems/controls/command_behaviors.md >
@@ -147,8 +144,8 @@ pub(super) fn leg_to(state: &mut Gather, unit: &mut Unit, to: Vec2, world: &Worl
 ///   path out of reach, or found no path at all (the hatch walled off). Nothing is in its way to steer round, and a leg
 ///   begun in every tick would only be a path request in every tick.
 ///
-/// Only the leg to a hatch: a Drone's and a Recruit's return (`hatch_reach` `None`) are as they were (0315 is the
-/// Agent's rule; the Recruits' jam is the design's behaviour, design change 0320, answering question Q0110).
+/// Only the leg to a hatch: a Drone's and a Recruit's return (`hatch_reach` `None`) are not changed by it (it is the
+/// Agent's rule; the Recruits' jam is the design's behaviour).
 pub(super) fn return_leg(state: &mut Gather, unit: &mut Unit, target: &Shape, hatch_reach: Option<f32>, world: &World) {
     let presses_on = hatch_reach.is_some();
     if state.moving && unit.mover.status != MoveStatus::Moving {

@@ -1,6 +1,6 @@
 //! Training of the units inside, where a test needs the sim's inside: a hurt Recruit's damage carried into the unit it
-//! becomes (design change 0332's Verification; no command hurts a unit at will, so the test sets its HP), a vehicle's
-//! full HP and lost augmentations, and a unit made of two Recruits (plan decision T70: a Seeker's two, before the Chop
+//! becomes (the Verification; no command hurts a unit at will, so the test sets its HP), a vehicle's
+//! full HP and lost augmentations, and a unit made of two Recruits (a Seeker's two, before the Chop
 //! Shop exists), all of an Armory whose Militant a test def changes.
 
 use glam::Vec2;
@@ -111,11 +111,11 @@ fn train(sim: &mut Sim, invariants: &mut Invariants) -> (Tick, ObjectId, Vec<Obj
     panic!("no Militant came out");
 }
 
-/// Design change 0332's Verification (`factions/cults/structures/armory.md > Training`: "infantry trained from a
-/// Recruit **keep the Recruit's damage** (the missing HP carries over)"): a hurt Recruit, at 25 of its 40 HP, goes in
-/// first, a healthy one after it ("Send in a hurt Recruit, then a healthy one, and queue a Militant: the Militant comes
-/// out with the hurt Recruit's missing HP"); the Militant queued comes out of the hurt one, which "entered the building
-/// first", missing its 15 HP: at 45 of the 60 a test def gives the Militant (`transform::follow_max`), the same
+/// The rule's checks (`factions/cults/structures/armory.md > Training`: infantry trained from a
+/// Recruit **keep the Recruit's damage** (the missing HP carries over)): a hurt Recruit, at 25 of its 40 HP, goes in
+/// first, a healthy one after it (Send in a hurt Recruit, then a healthy one, and queue a Militant: the Militant comes
+/// out with the hurt Recruit's missing HP); the Militant queued comes out of the hurt one, which entered the building
+/// first, missing its 15 HP: at 45 of the 60 a test def gives the Militant (`transform::follow_max`), the same
 /// object. The healthy one stays inside, free.
 #[test]
 fn a_militant_trained_of_a_hurt_recruit_keeps_its_damage() {
@@ -133,10 +133,10 @@ fn a_militant_trained_of_a_hurt_recruit_keeps_its_damage() {
     assert_eq!(sim.held_unit(healthy).unwrap().object.hp, Some(40.0));
 }
 
-/// `factions/cults/structures/armory.md > Training`: "vehicles and aircraft come out at full HP", and
-/// `factions/cults/augmentation.md > Persistence`: "if augmented Recruits are consumed to produce a vehicle, their
-/// Augmentations are lost", while infantry keep theirs (`factions/cults/structures/armory.md > Training`: "The trained
-/// unit inherits the Recruit's AugmentationState unchanged"). A test def makes the Militant a wheeled vehicle: the hurt
+/// `factions/cults/structures/armory.md > Training`: vehicles and aircraft come out at full HP, and
+/// `factions/cults/augmentation.md > Persistence`: if augmented Recruits are consumed to produce a vehicle, their
+/// Augmentations are lost, while infantry keep theirs (`factions/cults/structures/armory.md > Training`: The trained
+/// unit inherits the Recruit's AugmentationState unchanged). A test def makes the Militant a wheeled vehicle: the hurt
 /// Recruit with Enhanced Constitution comes out of it at full HP, with no augmentation; as infantry, with its damage
 /// and its augmentation.
 #[test]
@@ -193,11 +193,11 @@ fn a_vehicle_comes_out_at_full_hp_without_the_augmentations() {
     );
 }
 
-/// Plan decision T70 (`factions/cults/structures/README.md > Cults Vehicles`: "a trained unit's Unit Control cost
-/// equals the number of Recruits consumed"): a unit of Unit Control cost 2, a test def's Militant, reserves the two
+/// `factions/cults/structures/README.md > Cults Vehicles`: a trained unit's Unit Control cost
+/// equals the number of Recruits consumed): a unit of Unit Control cost 2, a test def's Militant, reserves the two
 /// Plain Recruits that entered first, and comes out of the first, the second leaving the game into it with no death
-/// (`SimEvent::Removed`, no `Died`), its lineage joining the product's: one entry for each Recruit consumed (plan
-/// decision T56 as amended), so the Unit Control counted is the same before and after. A third Recruit stays inside.
+/// (`SimEvent::Removed`, no `Died`), its lineage joining the product's: one entry for each Recruit consumed, so the
+/// Unit Control counted is the same before and after. A third Recruit stays inside.
 /// With one Plain Recruit free, the order is refused for want of a second (`Reject::NoRecruit`).
 #[test]
 fn a_unit_of_two_recruits_consumes_both_with_both_lineages() {
@@ -236,8 +236,8 @@ fn a_unit_of_two_recruits_consumes_both_with_both_lineages() {
     );
 }
 
-/// The same unit of two Recruits, made of a Hall's Recruit and one no Hall produced (an orphan from the start, design
-/// change 0344): the product carries the one entry, and the point without one stays orphaned, so the player's Unit
+/// The same unit of two Recruits, made of a Hall's Recruit and one no Hall produced (an orphan from the start): the
+/// product carries the one entry, and the point without one stays orphaned, so the player's Unit
 /// Control counts the same (`Lineages::of`: every point of a unit's cost without an entry is orphaned).
 #[test]
 fn a_unit_of_an_orphan_and_a_halls_recruit_keeps_the_orphans_point() {

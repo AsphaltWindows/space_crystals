@@ -1,33 +1,33 @@
-//! Buildings that hold units in a game (`crate::holding`, plan decision T60, slice M5-F1): their pools as the sim shows
+//! Buildings that hold units in a game (`crate::holding`): their pools as the sim shows
 //! them, the gate's rule for their commands, Eject All, and the step of the economy phase that lets the units ready to
 //! leave out. The way in is the Enter order's (`sim/network/entries.rs`); the way out when the building is destroyed
 //! is `holding/evacuation.rs`'s; a producer that trains its units inside is `sim/producers/pool.rs`'s.
 //!
 //! - **The pool** ([`Sim::pool`]): the units inside that no entry of the building's queue reserves and that aren't on
 //!   their way out; **the room** ([`Sim::room`]) counts every unit inside.
-//! - **Eject All** (`factions/cults/structures/armory.md > Eject All`: "Immediate command that ejects all stored
-//!   Recruits from the exit side in a rapid stream, one after another"): the command marks every unit of the pool
-//!   ready to leave (`Held::leaving`); "Recruits already reserved by a queued training order are not ejected and
-//!   remain committed to that order". A unit that enters meanwhile stays: it wasn't stored when the
+//! - **Eject All** (`factions/cults/structures/armory.md > Eject All`: Immediate command that ejects all stored
+//!  Recruits from the exit side in a rapid stream, one after another): the command marks every unit of the pool
+//!  ready to leave (`Held::leaving`); Recruits already reserved by a queued training order are not ejected and
+//!  remain committed to that order. A unit that enters meanwhile stays: it wasn't stored when the
 //!   command came.
-//! - **Release one** (slice M5-N3; `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: at
-//!   a tech building, "pressing one sends **one** Recruit of that kind out of the exit at once (no queue)",
+//! - **Release one** (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: at
+//!  a tech building, pressing one sends **one** Recruit of that kind out of the exit at once (no queue),
 //!   `HoldCommand::ReleaseOne`): the command marks the unit of the kind that entered first ready to leave, as Eject
-//!   All marks them all (`Sim::free_units`: "Within a kind, the unit that entered first is used first").
-//! - **Leaving** ([`Sim::step_holding`]; design change 0348, `factions/cults/structures/README.md > Choosing Recruits,
-//!   Release and Eject All`: "units sharing the exit doorway come out **in the order they are ready**"): the building
-//!   lets its units ready to leave out through its exit doorway, one at a time, each "only once the doorway is free"
+//!  All marks them all (`Sim::free_units`: Within a kind, the unit that entered first is used first).
+//! - **Leaving** ([`Sim::step_holding`], `factions/cults/structures/README.md > Choosing Recruits,
+//!  Release and Eject All`: units sharing the exit doorway come out **in the order they are ready**): the building
+//!  lets its units ready to leave out through its exit doorway, one at a time, each only once the doorway is free
 //!   (`core/entities.md > Structure Type > Exit Doorway` 3), so a stream is as fast as each walks clear of the
 //!   doorway. Ejected and released units come out as they went in, "unchanged", a trained one as its new type
-//!   (`Sim::train`), and each goes to the building's RallyPoint ("ejected and released units walk **to the
-//!   RallyPoint**, like trained units"), or straight out of the exit side without one (`core/entities.md > Structure
+//!  (`Sim::train`), and each goes to the building's RallyPoint (ejected and released units walk **to the
+//!  RallyPoint**, like trained units), or straight out of the exit side without one (`core/entities.md > Structure
 //!   Type > Exit Doorway` 2).
-//! - **At once** (slice M5-N2; `factions/cults/structures/garrison.md > Placeholder stats > Leaving`: "units leave
+//! - **At once** (`factions/cults/structures/garrison.md > Placeholder stats > Leaving`: units leave
 //!   **through the door**; on **Eject All** they all come out **at once**, ignoring collision with each other until
-//!   they are clear of the footprint"): a building with one door (`ExitRule::AtOnce`, the Garrison's) lets every unit
+//!  they are clear of the footprint): a building with one door (`ExitRule::AtOnce`, the Garrison's) lets every unit
 //!   ready to leave out together, once its doorway is free ([`Sim::let_all_out`]).
 //! - **Takeoff** (`holding/takeoff.rs`): an aircraft a runway's building trains (`ExitRule::Runway`, the
-//!   Airstrip's) takes off the moment it is ready, whatever waits at the doorway: aircraft "are not covered by" the exit
+//!  Airstrip's) takes off the moment it is ready, whatever waits at the doorway: aircraft are not covered by the exit
 //!   doorway's rule (`core/entities.md > Structure Type > Exit Doorway`).
 //! - **Carriers** (`holding/carriers.rs`, `crate::carry`): units that hold units too, the Subterranean
 //!   Transport's passengers, with their room ([`Sim::room`]), Unload All, and their deaths with their carrier.
@@ -67,8 +67,8 @@ impl Sim {
 
     /// `building`'s pool, longest inside first: the Armory's "StoredRecruits" (`factions/cults/structures/armory.md >
     /// ArmoryInstanceState`), which Eject All empties and the orders draw on: the units inside that no entry of its
-    /// queue reserves (slice M5-F2, `Production::reserved`: an order "reserves one Recruit from StoredRecruits
-    /// (removing it from the internal pool for the duration it sits in the queue)",
+    /// queue reserves (`Production::reserved`: an order reserves one Recruit from StoredRecruits
+    /// (removing it from the internal pool for the duration it sits in the queue),
     /// `factions/cults/structures/armory.md > Training`) and that aren't on their way out (`Held::leaving`). None for
     /// anything but a building that holds units.
     pub fn pool(&self, building: ObjectId) -> Vec<&Held> {
@@ -79,10 +79,10 @@ impl Sim {
             .collect()
     }
 
-    /// How many more units `building` takes in now: its capacity (`HoldsDef::capacity`: "The Armory can hold up to 10
-    /// Recruits in its internal pool at a time", `factions/cults/structures/armory.md > InternalRecruitCapacity - 10`)
-    /// less every unit inside, those its orders reserved and the one in training included (design change 0347 point
-    /// 5: "Capacity counts reserved units: the queue can never exceed the capacity"). For a carrier on the
+    /// How many more units `building` takes in now: its capacity (`HoldsDef::capacity`: The Armory can hold up to 10
+    /// Recruits in its internal pool at a time, `factions/cults/structures/armory.md > InternalRecruitCapacity - 10`)
+    /// less every unit inside, those its orders reserved and the one in training included (
+    /// Capacity counts reserved units: the queue can never exceed the capacity). For a carrier on the
     /// map, its places free (`crate::carry`; `holding/carriers.rs`): its capacity less the places its passengers take.
     /// 0 for anything else.
     pub fn room(&self, building: ObjectId) -> u32 {
@@ -98,14 +98,14 @@ impl Sim {
 
     /// The gate for `Command::Holding`: the player's buildings among `objects` that hold units take `command`
     /// (`systems/controls/selection.md > SelectionGroup > No smart-casting`: every one of the selection), the
-    /// player's other objects ignore it ([`Reject::NoHolders`] if none is left). **Eject All**: "Only available if
-    /// StoredRecruits is not empty" (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`): the
+    /// player's other objects ignore it ([`Reject::NoHolders`] if none is left). **Eject All**: Only available if
+    /// StoredRecruits is not empty (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`): the
     /// buildings whose pool has a unit take it, [`Reject::NothingInside`] if none has: units reserved by an order, or
     /// on their way out already, are none of the pool's. **Release one**: the tech buildings among them
     /// (`holding::staffed`, else [`Reject::NoHolders`]: a pool building releases by its queue) with a unit of the kind
-    /// in their pool take it, [`Reject::NoRecruit`] if none has (the kind's button "is greyed if there are none"), each
+    /// in their pool take it, [`Reject::NoRecruit`] if none has (the kind's button is greyed if there are none), each
     /// letting its own out: **Placeholder (not in the design: A/S/D/F to several Temples)**, read as Eject All is
-    /// ("every one of the selection").
+    /// (every one of the selection).
     pub(in crate::sim) fn check_holding(
         &self,
         player: PlayerId,
@@ -170,7 +170,7 @@ impl Sim {
 
     /// The buildings' step of the economy phase (`sim/phase.rs`): each building with units ready to leave inside
     /// (`Held::leaving`: ejected, or the unit of a finished entry, `Sim::ready_to_leave`), in id order, lets the one
-    /// ready first out into its exit doorway if the doorway is free ([`Sim::let_out`]): "in the order they are ready",
+    /// ready first out into its exit doorway if the doorway is free ([`Sim::let_out`]): in the order they are ready,
     /// ties by the longest inside, then by id; a building with one door lets them all out at
     /// once ([`Sim::let_all_out`]). An aircraft trained at a runway takes off first, the moment it is ready,
     /// and takes no turn at the doorway ([`Sim::take_off`]). After the producers, whose finished entries make their
@@ -212,8 +212,8 @@ impl Sim {
     /// door (`systems/units.md > UnitCollision > Units that already overlap`: they ignore each other until
     /// separated; `core/entities.md > Structure Type > Exit Doorway` 2, with no rally point: the Garrison has none),
     /// idle; out of the footprint, they part as idle units that overlap do (`movement::separate`). A unit the doorway
-    /// has no spot for stays inside, ready, until the doorway is free again. **Reading of the design**: "through the
-    /// door" is the one spot an exit doorway puts a unit at, "half inside the building, at the middle of the exit side"
+    /// has no spot for stays inside, ready, until the doorway is free again. **Reading of the design**: through the
+    /// door is the one spot an exit doorway puts a unit at, half inside the building, at the middle of the exit side
     /// (`core/entities.md > Structure Type > Exit Doorway` 1), for all of them.
     fn let_all_out(&mut self, building: ObjectId) {
         let ready: Vec<ObjectId> = (self.held_in(building).into_iter())
@@ -234,14 +234,14 @@ impl Sim {
     /// leaves for:
     /// - the first unit the front entry of the building's queue reserved, that entry finished (`sim/producers/pool.rs`):
     ///   a training's comes out as the unit it trains (`Sim::train`, a `SimEvent::UnitProduced`), an augmentation
-    ///   order's augmented (`Sim::augment`, slice M5-N1b; a `SimEvent::UnitProduced` too), a Release's as it is
+    ///  order's augmented (`Sim::augment`; a `SimEvent::UnitProduced` too), a Release's as it is
     ///   (`SimEvent::LeftBuilding`), and the entry leaves the queue (`Production::release`);
     /// - any other, ejected: as it is (`SimEvent::LeftBuilding`).
     ///
     /// Then it goes to the building's RallyPoint, with the order the rally gives (`Sim::rally_order`), as a producer's
-    /// unit does (design change 0348, `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`:
-    /// "ejected and released units walk **to the RallyPoint**, like trained units"); a vehicle trained there
-    /// parks round the point if that is taken (design change 0451, `Sim::park_out_of`).
+    /// unit does (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`:
+    /// ejected and released units walk **to the RallyPoint**, like trained units); a vehicle trained there
+    /// parks round the point if that is taken (`Sim::park_out_of`).
     fn let_out(&mut self, building: ObjectId, unit: ObjectId) {
         let production = self.objects.get(&building).and_then(|o| o.production.as_ref());
         let rally = production.and_then(|production| production.rally);
@@ -271,7 +271,7 @@ impl Sim {
         };
         if let Some(kind) = rally.and_then(|rally| self.rally_order(unit, rally)) {
             self.give_order(&[unit], kind, false);
-            // Design change 0451: a vehicle the pool trained parks round its rally point if that is taken
+            // A vehicle the pool trained parks round its rally point if that is taken
             // (`producers/park.rs`).
             if trained {
                 self.park_out_of(building, unit);
@@ -280,14 +280,14 @@ impl Sim {
     }
 
     /// Unit `unit`, held in `building`, comes out into the building's exit doorway
-    /// (`core/entities.md > Structure Type > Exit Doorway` 1: it "appears half inside the building, at the middle of
-    /// the exit side"), facing out, as a producer's finished unit does (`Sim::release_unit`): only once the doorway is
-    /// free (3: "the next unit can only appear once the doorway is free"; a unit the building let out, `Mover::exit`,
+    /// (`core/entities.md > Structure Type > Exit Doorway` 1: it appears half inside the building, at the middle of
+    /// the exit side), facing out, as a producer's finished unit does (`Sim::release_unit`): only once the doorway is
+    /// free (3: the next unit can only appear once the doorway is free; a unit the building let out, `Mover::exit`,
     /// still stands in it), at the spot the doorway has room for (`Sim::doorway_spot`), a spot for a unit of kind
-    /// `becomes` if it comes out as one (a trained unit, slice M5-F2), else for its own. Of several exit sides, the
-    /// first door in their order toward `rally` that is free and has a spot (`production::Doorway::order`, slice
-    /// M5-C's rule). It is the object it was, with no order: the caller gives it the rally's ([`Sim::let_out`]), and
-    /// without one it walks straight out (2: "or straight out of the exit side if there is none"). Returns whether
+    /// `becomes` if it comes out as one (a trained unit), else for its own. Of several exit sides, the
+    /// first door in their order toward `rally` that is free and has a spot (`production::Doorway::order`)
+    /// It is the object it was, with no order: the caller gives it the rally's ([`Sim::let_out`]), and
+    /// without one it walks straight out (2: or straight out of the exit side if there is none). Returns whether
     /// it came out.
     pub(in crate::sim) fn release_held(
         &mut self,
@@ -302,7 +302,7 @@ impl Sim {
 
     /// Where unit `unit`, held in `building`, would come out now ([`Sim::release_held`]): the spot of the first door
     /// in their order toward `rally` that is free and has one, for a unit of kind `becomes` if it comes out as one,
-    /// its box turned to face out of the door (M5-N6, `producers::exit_half`: a vehicle's Silhouette isn't square).
+    /// its box turned to face out of the door (`producers::exit_half`: a vehicle's Silhouette isn't square).
     /// `None` while there is none: it waits inside.
     fn held_spot(
         &self,

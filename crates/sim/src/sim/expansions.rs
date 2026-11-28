@@ -1,40 +1,40 @@
-//! A Tunnel's expansions in a game (slice M4-F; `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState >
+//! A Tunnel's expansions in a game (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState >
 //! ExpandMenu`, `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`,
 //! `factions/syndicate/tunnel_menus.md > Expansions under construction`): a Tunnel builds an underground expansion in
 //! its Tunnel Area as its one operation (`tunnel::Operation`), on a site that is the expansion from its first frame
-//! (plan decision T31, `construction::site`).
+//! (`construction::site`).
 //!
 //! - **The gate** ([`Sim::check_expand`], `TunnelCommand::Expand`): the Tunnel is its player's and in operation
-//!   (`Sim::check_tunnel`), performs no operation ("A Tunnel can only perform one operation at a time",
+//!  (`Sim::check_tunnel`), performs no operation (A Tunnel can only perform one operation at a time,
 //!   `factions/syndicate/tunnels.md > Construction and Upgrade Rules`), and builds the kind (`StructureDef::expansion`)
-//!   at its tier ("its Tier Requirement is at or below **this** Tunnel's tier", `factions/syndicate/tunnel_menus.md >
-//!   ExpandMenu`); its TechPrerequisite holds ("satisfied anywhere in the Tunnel Network", `Sim::check_requires`, slice
-//!   M4-K: [`Reject::Requires`]), and the bank pays its cost. These are [`Sim::can_expand`], which the ExpandMenu greys
-//!   its entries by. Then the placement, by the truth (`Sim::expansion_truth`, design change 0240: "judged by the
-//!   truth; the placement is refused"), reported to the player as a Place's is (`SimEvent::PlacementRefused`, plan
-//!   decision T4), the Tunnel its constructor.
-//! - **The start** ([`Sim::start_expansion`]): "**Paid when the ghost is placed** ... **Tunnel Space is used once
-//!   construction has started.** Today placing the ghost starts construction at once": the site
+//!  at its tier (its Tier Requirement is at or below **this** Tunnel's tier, `factions/syndicate/tunnel_menus.md >
+//!   ExpandMenu`); its TechPrerequisite holds (`Sim::check_requires`,
+//!  [`Reject::Requires`]), and the bank pays its cost. These are [`Sim::can_expand`], which the ExpandMenu greys
+//!  its entries by. Then the placement, by the truth (`Sim::expansion_truth`: judged by the
+//!  truth; the placement is refused), reported to the player as a Place's is (`SimEvent::PlacementRefused`), the
+//!   Tunnel its constructor.
+//! - **The start** ([`Sim::start_expansion`]): **Paid when the ghost is placed**... **Tunnel Space is used once
+//!  construction has started.** Today placing the ghost starts construction at once: the site
 //!   comes into the game as the command applies, its owner's, which Tunnel Space counts from then on
-//!   (`economy::army`, an underground structure in the Tunnel Area), at 10% of its MaxHP ("the ConstructionHP Rule
-//!   applies to every expansion (starts at 10%, grows with progress)"), its functions held back as a transforming
+//!  (`economy::army`, an underground structure in the Tunnel Area), at 10% of its MaxHP (the ConstructionHP Rule
+//!  applies to every expansion (starts at 10%, grows with progress)), its functions held back as a transforming
 //!   building's are (`sim/transform.rs`: a Hideout trains nothing yet). Hidden from the other players as any owned
 //!   underground structure (`vision::hidden_from`).
 //! - **The frames**: the sites' step (`sim/sites.rs`): one a tick from the next tick on, the HP following the maximum
-//!   ("damage taken stays").
+//!  (damage taken stays).
 //! - **Completion** ([`Sim::complete_expansion`]): its functions start, as a new object of its kind has them (a Hideout
 //!   trains Agents into the Tunnel Network), and the Tunnel's operation is over.
-//! - **Cancel** ([`Sim::cancel_expansion`]): "while building, the expansion offers only **X Cancel Construction**,
-//!   refunding **75%** of its cost (rounded down). The Tunnel's X cancels whatever operation it is running"
+//! - **Cancel** ([`Sim::cancel_expansion`]): while building, the expansion offers only **X Cancel Construction**,
+//!  refunding **75%** of its cost (rounded down). The Tunnel's X cancels whatever operation it is running
 //!   (`TunnelCommand::Cancel`, [`Sim::cancel_operation`]; `economy::Refund::Expansion`).
 //! - **Its site gone** any other way (destroyed, a debug removal): the Tunnel's operation ends with it (the removal
-//!   path's reference cleanup, `sim/removal.rs`), with no refund. **Its Tunnel destroyed mid-build**: "the
-//!   unfinished expansion is destroyed, no refund", in the same removal (`sim/tunnels.rs`, slice M4-H).
-//! - **Eject** goes on meanwhile: "Eject still works (it isn't an operation)".
-//! - **Regeneration** ([`Sim::regenerate_expansions`], slice M5-N8): "**Not repaired; they regenerate** ... a completed
+//!  path's reference cleanup, `sim/removal.rs`), with no refund. **Its Tunnel destroyed mid-build**: the
+//!  unfinished expansion is destroyed, no refund, in the same removal (`sim/tunnels.rs`).
+//! - **Eject** goes on meanwhile: Eject still works (it isn't an operation).
+//! - **Regeneration** ([`Sim::regenerate_expansions`]): **Not repaired; they regenerate**... a completed
 //!   expansion **regenerates HP gradually** while it is part of a Tunnel system (its Tunnel is alive). Placeholder rate
-//!   (designer): **1% of MaxHP per second**, always on, **including during combat**"
-//!   (`factions/syndicate/structures/README.md > Tunnel Expansions`, design changes 0329 and 0330).
+//!  (designer): **1% of MaxHP per second**, always on, **including during combat**
+//!   (`factions/syndicate/structures/README.md > Tunnel Expansions`).
 
 use super::Sim;
 use super::gate::{Checked, Reject};
@@ -61,7 +61,7 @@ use crate::units::TilePos;
 impl Sim {
     /// `factions/syndicate/tunnel_menus.md > ExpandMenu`: whether `player`'s Tunnel `tunnel` may build an expansion of
     /// `kind` now, wherever it goes: the gate's answer to an Expand short of its placement (module docs), by which the
-    /// ExpandMenu greys an entry ("unavailable entries are greyed", design change 0257) and says why. The Tunnel is the
+    /// ExpandMenu greys an entry (unavailable entries are greyed) and says why. The Tunnel is the
     /// player's ([`Reject::NotOwned`]) and in operation ([`Reject::NotATunnel`]), as for every Tunnel command.
     pub fn can_expand(&self, player: PlayerId, tunnel: ObjectId, kind: ObjectKind) -> Result<(), Reject> {
         let target = self.referenced(tunnel, Some(player))?;
@@ -72,8 +72,8 @@ impl Sim {
     }
 
     /// Tunnel `tunnel`'s operation, if it performs one, with how far it is: an expansion's its site's progress
-    /// (`Construction::progress`), an upgrade's its own. For the Tunnel's InfoPanel: "**The Tunnel
-    /// meanwhile** shows the progress" (`factions/syndicate/tunnel_menus.md > Expansions under construction`).
+    /// (`Construction::progress`), an upgrade's its own. For the Tunnel's InfoPanel: **The Tunnel
+    /// meanwhile** shows the progress (`factions/syndicate/tunnel_menus.md > Expansions under construction`).
     pub fn operation_progress(&self, tunnel: ObjectId) -> Option<(Operation, Progress)> {
         let operation = self.object(tunnel)?.tunnel.as_ref()?.operation?;
         let progress = match operation {
@@ -131,7 +131,7 @@ impl Sim {
             return Err(Reject::TierRequirement { kind, tier: def.tier });
         }
         // `factions/syndicate/structures/README.md > Tunnel Expansions > Expansion Requirements`: its TechPrerequisite,
-        // "checked across the whole Tunnel Network" (slice M4-K, `crate::tech`).
+        // checked across the whole Tunnel Network (`crate::tech`).
         self.check_requires(player, tech::structure_requires(kind).iter().copied())?;
         if self.player(player).map_or(0, |p| p.crystals) < def.cost {
             return Err(Reject::InsufficientCrystals);
@@ -162,8 +162,8 @@ impl Sim {
             o.construction = Some(Construction::expansion(def, tunnel));
             o.hp = o.max_hp();
             hold_back(o);
-            // A turret's site is lowered from its first frame, as every turret is (`Sim::new_object`): "The **site is
-            // hidden** like an expansion under construction" (`factions/syndicate/structures/laser_turret.md >
+            // A turret's site is lowered from its first frame, as every turret is (`Sim::new_object`): The **site is
+            // hidden** like an expansion under construction (`factions/syndicate/structures/laser_turret.md >
             // Construction`), and it completes lowered (`popup`).
             debug_assert!(popup::def_of(kind).is_none() || o.popup == Some(PopUp::LOWERED));
         }
@@ -186,10 +186,10 @@ impl Sim {
         self.events.push(SimEvent::ExpansionCompleted { tunnel, site });
     }
 
-    /// `TunnelCommand::Cancel` on `tunnel` (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**X**
-    /// Cancel (upgrade, construction or the current operation)"): its operation is cancelled, an expansion as by its
+    /// `TunnelCommand::Cancel` on `tunnel` (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: **X**
+    /// Cancel (upgrade, construction or the current operation)): its operation is cancelled, an expansion as by its
     /// own Cancel Construction ([`Sim::cancel_expansion`]), an upgrade refunded at the current top price
-    /// (`Sim::cancel_upgrade`, slice M4-G).
+    /// (`Sim::cancel_upgrade`).
     pub(super) fn cancel_operation(&mut self, tunnel: ObjectId) {
         let operation = (self.objects.get(&tunnel)).and_then(|o| o.tunnel.as_ref()?.operation);
         match operation {
@@ -201,8 +201,8 @@ impl Sim {
 
     /// Cancel Construction on the expansion `site` (`ConstructionCommand::CancelConstruction` on it, through
     /// `Sim::cancel_site`, or its Tunnel's X): it leaves the game, which ends its Tunnel's operation (the removal path,
-    /// `sim/removal.rs`), and its owner gets back "**75%** of its cost (rounded down)" (design change 0254,
-    /// `economy::Refund::Expansion`); a `SimEvent::ExpansionCancelled`. Nothing for an object that isn't a Tunnel's
+    /// `sim/removal.rs`), and its owner gets back **75%** of its cost (rounded down) (`economy::Refund::Expansion`); a
+    /// `SimEvent::ExpansionCancelled`. Nothing for an object that isn't a Tunnel's
     /// site.
     pub(super) fn cancel_expansion(&mut self, site: ObjectId) {
         let Some((owner, kind, tunnel)) =
@@ -223,10 +223,10 @@ impl Sim {
         });
     }
 
-    /// Plan decision T4 for an Expand (`Sim::report_refusal`): one that the truth refuses as it applies changes
+    /// For an Expand (`Sim::report_refusal`): one that the truth refuses as it applies changes
     /// nothing, and the sim reports it with every problem the check finds there (`SimEvent::PlacementRefused`, the
-    /// Tunnel as its constructor), so that the client can tell the player: "judged by the truth; the placement is
-    /// refused", where the ghost judged by what the player knows. Every other refusal of a Tunnel
+    /// Tunnel as its constructor), so that the client can tell the player: judged by the truth; the placement is
+    /// refused, where the ghost judged by what the player knows. Every other refusal of a Tunnel
     /// command is silent.
     pub(super) fn report_tunnel_refusal(&mut self, tunnel: ObjectId, command: TunnelCommand, reject: Reject) {
         let (

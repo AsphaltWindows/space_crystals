@@ -1,7 +1,6 @@
 //! What a player knows of the objects its orders and rally points target, and what a unit does by default against
-//! one: `core/vision.md > Explored > Targeting remembered objects` (design change 0139, which answers question Q0017
-//! point 2) and `systems/controls/interface.md > What a rally point makes a new unit do` (design change
-//! 0136).
+//! one: `core/vision.md > Explored > Targeting remembered objects` (which answers
+//! point 2) and `systems/controls/interface.md > What a rally point makes a new unit do`.
 //!
 //! - [`Sim::target_view`]: the one view of a target (`crate::targets`): Visible, Remembered at its last-known position,
 //!   or Gone, from the player's sight and records only.
@@ -50,7 +49,7 @@ impl Sim {
         match self.target_view(player, id) {
             TargetView::Visible => {
                 let o = self.objects.get(&id)?;
-                // An own building that holds units, in operation (slice M5-F1, `crate::holding`).
+                // An own building that holds units, in operation (`crate::holding`).
                 let accepts = holding::holds(o)
                     .filter(|_| o.owner == Some(player) && o.placement.is_some() && o.is_operational())
                     .map_or(&[][..], |holds| holds.accepts);
@@ -125,13 +124,13 @@ impl Sim {
         (self.objects.values()).any(|o| o.owner == Some(player) && o.extractor.is_some_and(|e| e.patch == id))
     }
 
-    /// The gate's rule for a Gather's patch (`factions/colonists/units/drone.md > Unit Commands`: "right-click
-    /// Space Crystal patch"; design change 0139: a patch the player sees or remembers, "Gather" among the targeted
+    /// The gate's rule for a Gather's patch (`factions/colonists/units/drone.md > Unit Commands`: right-click
+    /// Space Crystal patch: a patch the player sees or remembers, Gather among the targeted
     /// commands): `player` knows of patch `id` ([`Sim::check_target_known`]), and takes it to be a Space Crystals
-    /// patch with no mining structure on it (design change 0137: "Drones can't gather a patch covered by a plate"),
+    /// patch with no mining structure on it (Drones can't gather a patch covered by a plate),
     /// as it knows it: a remembered one by its record ([`Reject::NotGatherable`]). Or a Supply Delivery Station
-    /// (`factions/syndicate/units/agent.md > Unit Commands`: "Gather — right-click Space Crystals patch or Supply
-    /// Delivery Station"; slice M4-I), which only the workers that gather Supplies take (`Sim::gatherers_among`).
+    /// (`factions/syndicate/units/agent.md > Unit Commands`: Gather — right-click Space Crystals patch or Supply
+    /// Delivery Station), which only the workers that gather Supplies take (`Sim::gatherers_among`).
     pub(in crate::sim) fn check_gather_target(&self, player: PlayerId, id: ObjectId) -> Result<(), Reject> {
         self.check_target_known(player, id)?;
         if !self
@@ -165,11 +164,11 @@ impl Sim {
         Some(resolve(abilities, aim))
     }
 
-    /// Design change 0136 (`systems/controls/interface.md > What a rally point makes a new unit do`): the order
-    /// unit `unit` gets as it leaves its producer, whose rally point is `rally`: "its **own default right-click
-    /// command** resolved against the rally target", as the unit's owner knows the target ([`Sim::default_order`]). A
+    /// (`systems/controls/interface.md > What a rally point makes a new unit do`): the order
+    /// unit `unit` gets as it leaves its producer, whose rally point is `rally`: its **own default right-click
+    /// command** resolved against the rally target, as the unit's owner knows the target ([`Sim::default_order`]). A
     /// rally on an object its owner knows nothing of any more (a unit gone out of its sight since the end of the last
-    /// tick, before the rally turned into a ground rally, design change 0088) is one on the ground where the rally
+    /// tick, before the rally turned into a ground rally) is one on the ground where the rally
     /// shows.
     pub(in crate::sim) fn rally_order(&self, unit: ObjectId, rally: Rally) -> Option<OrderKind> {
         self.rally_order_of(self.objects.get(&unit)?, rally)
@@ -187,7 +186,7 @@ impl Sim {
 
     /// The rally point a producer of `player`'s gets on object `id`, which the gate let through
     /// ([`Sim::check_target_known`]): on the object, at its position while the player sees it, at the last-known one
-    /// while it remembers it (design change 0139: "The order goes to the object's last-known position").
+    /// while it remembers it (The order goes to the object's last-known position).
     pub(in crate::sim) fn rally_on(&self, player: PlayerId, id: ObjectId) -> Option<Rally> {
         let at = match self.target_view(player, id) {
             TargetView::Visible => self.objects.get(&id)?.pos,
@@ -197,8 +196,8 @@ impl Sim {
         Some(Rally::Object { id, at })
     }
 
-    /// The gate's rule for an object target (design change 0139: remembered objects "can be targeted by
-    /// right-click and by targeted commands (Attack, Gather, Move to object, rally points)"): `player` sees object
+    /// The gate's rule for an object target (remembered objects can be targeted by
+    /// right-click and by targeted commands (Attack, Gather, Move to object, rally points)): `player` sees object
     /// `id` or remembers it ([`Sim::target_view`]). An object the player knows nothing of is
     /// [`Reject::UnknownObject`] if there is no such object and [`Reject::NotVisible`] if there is, as before the
     /// answer.
@@ -224,7 +223,7 @@ impl Sim {
     }
 
     /// The domain object `id` is targeted in as `player` knows it, for the gate's checks of an Attack
-    /// (`Reject::CannotHit` through [`combat::can_hit`], the check the client shares, slice M6-S6a; the vehicle
+    /// (`Reject::CannotHit` through [`combat::can_hit`], the check the client shares; the vehicle
     /// deploy's `can_take`): a remembered object's its recorded type's (`combat::kind_domain`: a structure or a
     /// resource, on the ground, as [`Sim::aimed`] has it for the client), any other's its own
     /// (`combat::object_domain`: Ground for an aircraft down on an Airfield's slot, `crate::landing`);

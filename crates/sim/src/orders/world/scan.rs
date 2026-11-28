@@ -15,8 +15,8 @@ use crate::ruleset::rules;
 use crate::units::gu;
 
 /// Which enemies a scan takes. Never one inside the unit's MinRange (`systems/controls/behaviors.md >
-/// BaseAutoTargeting > Targets inside MinRange`, design change 0182: auto-targeting "skips enemies inside the weapon's
-/// MinRange and picks one it can hit").
+/// BaseAutoTargeting > Targets inside MinRange`: auto-targeting skips enemies inside the weapon's
+/// MinRange and picks one it can hit).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scan {
     /// `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`,
@@ -93,7 +93,7 @@ impl<'a> Acquisition<'a> {
 
 /// The 45° step (`Orders::rotation_step`) of a rotation of `rotation` radians, 0 to π (either direction): 0 for 0° to
 /// 45°, 1 for over 45° to 90°, 2 for over 90° to 135°, 3 for over 135° to 180°. Targets in one step count as needing
-/// equal rotation. **The bounds**: the design's steps ("0–45°, 45–90°, 90–135°, 135–180°") share their bounds; a
+/// equal rotation. **The bounds**: the design's steps (0–45°, 45–90°, 90–135°, 135–180°) share their bounds; a
 /// placeholder reading takes each step up to its upper bound, so a target exactly 45° off is in the first step, with
 /// those dead ahead.
 pub(crate) fn rotation_step(rotation: f32) -> u8 {
@@ -107,8 +107,8 @@ pub(crate) fn rotation_step(rotation: f32) -> u8 {
 
 impl World<'_> {
     /// Whether `view` is within the reach of `scan` from `unit`:
-    /// - [`Scan::Sight`]: within the unit's acquisition reach ([`Acquisition`]), and beyond its MinRange (design change
-    ///   0182), the gap between their shapes (`systems/combat.md > Range Measurement`).
+    /// - [`Scan::Sight`]: within the unit's acquisition reach ([`Acquisition`]), and beyond its MinRange, the gap
+    ///  between their shapes (`systems/combat.md > Range Measurement`).
     /// - [`Scan::Weapon`]: within Range and beyond MinRange, the gap between their shapes (`combat::within_range`).
     pub(crate) fn within(&self, unit: &Unit, attrs: &AttackAttrs, scan: Scan, view: &View) -> bool {
         let gap = unit.shape().gap(&view.shape);
@@ -135,8 +135,8 @@ impl World<'_> {
     }
 
     /// The angle a unit at `pos` whose attack faces `facing` ([`Unit::aim_facing`]: its own facing, or its turret's)
-    /// would turn to face `view`, radians, 0 to π (design change 0179: "unit facing for infantry, turret angle for
-    /// turret units").
+    /// would turn to face `view`, radians, 0 to π (unit facing for infantry, turret angle for
+    /// turret units).
     fn rotation(pos: Vec2, facing: f32, view: &View) -> f32 {
         let to = view.pos - pos;
         if to == Vec2::ZERO {
@@ -149,20 +149,20 @@ impl World<'_> {
     /// (`systems/controls/behaviors.md > TurretAutonomousScanning`): the best ValidTarget within the reach of `scan`,
     /// if any, among those `admit` lets through:
     /// 1. **threatening** targets first, those whose own attack can target this unit's domain, and the
-    ///    buildings with a unit inside whose attack, as fired from there, can (design change 0377, answering Q0139:
-    ///    "**Buildings that fire through their occupants** [...] count as threatening while **any occupant's weapon**
-    ///    [...] could attack this unit's domain"; [`World::with_occupants`]);
-    /// 2. then the **least rotation** from the unit's facing, or its turret's for a unit with a turret (slice M5-U1,
-    ///    [`Unit::aim_facing`]), in 45° steps (design change 0179, [`rotation_step`]): targets in one step count as
+    ///  buildings with a unit inside whose attack, as fired from there, can (answering:
+    ///  **Buildings that fire through their occupants** count as threatening while **any occupant's weapon**
+    ///   could attack this unit's domain; [`World::with_occupants`]);
+    /// 2. then the **least rotation** from the unit's facing, or its turret's for a unit with a turret (slice,
+    ///    [`Unit::aim_facing`]), in 45° steps ([`rotation_step`]): targets in one step count as
     ///    needing equal rotation;
     /// 3. then the **closest** (the gap between the shapes); then the lowest id, the fixed order of the remaining
     ///    ties.
     ///
-    /// Enemy structures are ValidTargets too (`systems/combat.md > ValidTarget`, design change 0103), so units
-    /// attack enemy buildings on their own; those that can't attack (all but a complete Laser Turret, slice M4-S1:
-    /// `combat::threat`, and a manned Garrison, 0377) are non-threatening, and come after the targets that can shoot
+    /// Enemy structures are ValidTargets too (`systems/combat.md > ValidTarget`), so units
+    /// attack enemy buildings on their own; those that can't attack (all but a complete Laser Turret:
+    /// `combat::threat`, and a manned Garrison) are non-threatening, and come after the targets that can shoot
     /// back. An enemy inside the
-    /// unit's MinRange is never picked (design change 0182, [`Scan`]).
+    /// unit's MinRange is never picked ([`Scan`]).
     ///
     /// Nothing while auto-targeting is off (`DebugCommand::SetAutoTargeting`).
     ///
@@ -170,7 +170,7 @@ impl World<'_> {
     /// (`systems/controls/command_behaviors.md > HoldingPosition` 4, within `tuning::combat::Combat::facing_tolerance`,
     /// the exact angle).
     // Inlined into each caller, whose `admit` it specializes on: the behaviours' hottest scan. Without the hint, how
-    // the release build splits the crate into codegen units can leave a call to it out of line (slice M4-S1: the one
+    // the release build splits the crate into codegen units can leave a call to it out of line (the one
     // in `travel::march`, 3% of `behaviours_perf`'s battle, though nothing on the path had changed).
     #[inline]
     pub(crate) fn pick(
@@ -249,12 +249,12 @@ impl World<'_> {
     }
 
     /// `systems/controls/behaviors.md > TurretAutonomousScanning`: the target the turret `turret` of `unit`
-    /// locks when it has none ("selects the best available target from ValidTarget enemies within weapon range and
-    /// turret arc", Algorithm steps 1 to 3): the best by [`World::pick`]'s priority (threatening first, then the
+    /// locks when it has none (selects the best available target from ValidTarget enemies within weapon range and
+    /// turret arc, Algorithm steps 1 to 3): the best by [`World::pick`]'s priority (threatening first, then the
     /// least rotation from the turret's facing in 45° steps, then the closest) among the enemies within Range and
     /// within the arc (`combat::turret::in_arc`), never one inside MinRange ([`Scan::Weapon`];
-    /// `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`: auto-targeting "skips enemies
-    /// inside the weapon's MinRange and picks one it can hit; with none, it does nothing"). None: the turret stays
+    /// `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`: auto-targeting skips enemies
+    /// inside the weapon's MinRange and picks one it can hit; with none, it does nothing). None: the turret stays
     /// inactive (step 5).
     pub(crate) fn turret_pick(&self, unit: &Unit, turret: &TurretAttrs) -> Option<ObjectId> {
         let (pos, facing) = (unit.pos, unit.facing);

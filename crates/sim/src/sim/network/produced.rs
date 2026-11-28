@@ -1,4 +1,4 @@
-//! Units produced into the Tunnel Network (`crate::network`, plan decision T35): an underground producer's release
+//! Units produced into the Tunnel Network (`crate::network`): an underground producer's release
 //! (`ExitRule::Network`), and the surface rally point that sends a unit out of its parent Tunnel.
 
 use crate::events::SimEvent;
@@ -10,19 +10,19 @@ use crate::production::{QueueEntry, Rally};
 use crate::sim::Sim;
 
 impl Sim {
-    /// `factions/syndicate/structures/README.md > Rally Point Behavior` (plan decision T35): `producer`, an underground
+    /// `factions/syndicate/structures/README.md > Rally Point Behavior`: `producer`, an underground
     /// expansion (`ExitRule::Network`), finished its unit. The unit comes into the game inside its owner's Tunnel
-    /// Network, with no transit delay (design change 0246: "they can exit as soon as they are produced"; 0301,
-    /// answering Q0087: "produced units rallied into the network have no delay either"), and:
-    /// - "**No rally point, or rally point set on the parent Tunnel**: Unit stays in the Tunnel Network"; "**Rally
-    ///   point on any own Tunnel**: the unit stays inside the network";
-    /// - "**Rally point set on the surface**: Unit auto-ejects from the parent Tunnel (Side A) and moves to the rally
-    ///   point", which is "the unit's default right-click action at the rally target" (design change 0136,
-    ///   [`Sim::rally_order_of`]); "**Rally point on an expansion**: treated as the surface location above it"
-    ///   (0252: a Move to its centre, not an object target). It joins "the parent Tunnel's exit queue in order with
-    ///   manual ejects".
+    /// Network, with no transit delay (they can exit as soon as they are produced;,
+    /// produced units rallied into the network have no delay either), and:
+    /// - **No rally point, or rally point set on the parent Tunnel**: Unit stays in the Tunnel Network; **Rally
+    ///  point on any own Tunnel**: the unit stays inside the network;
+    /// - **Rally point set on the surface**: Unit auto-ejects from the parent Tunnel (Side A) and moves to the rally
+    ///  point, which is the unit's default right-click action at the rally target ([`Sim::rally_order_of`]); **Rally
+    /// point on an expansion**: treated as the surface location above it
+    ///  (a Move to its centre, not an object target). It joins the parent Tunnel's exit queue in order with
+    ///  manual ejects.
     ///
-    /// A unit whose producer has no parent Tunnel (plan decision T32: derived, [`Sim::parent_tunnel`]), or whose
+    /// A unit whose producer has no parent Tunnel (derived, [`Sim::parent_tunnel`]), or whose
     /// parent's tier doesn't let it out, stays in the network. Nothing holds a release up: the network has no
     /// doorway to be occupied.
     pub(in crate::sim) fn release_into_network(&mut self, producer: ObjectId) {

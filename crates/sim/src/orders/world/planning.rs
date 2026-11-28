@@ -1,6 +1,5 @@
 //! What the behaviours read of path planning (`systems/controls/behaviors.md > PathKnowledge`): the version of
-//! what a unit's owner knows, and the path a chase would get, for AttackMove's reach rule (`orders::reach`, design
-//! change 0230).
+//! what a unit's owner knows, and the path a chase would get, for AttackMove's reach rule (`orders::reach`).
 
 use glam::Vec2;
 
@@ -43,7 +42,7 @@ impl<'a> World<'a> {
     /// The path `unit` plans when it goes after `target` (`MoveGoal::Object`, as phase 5c serves it,
     /// `paths::serve`): on the grid of what its owner knows, from where it stands to the point nearest the target's
     /// centre that it can stand on; straight for a unit that walks on no grid (an air unit).
-    /// - `Err(())` if no path starts where the unit stands (a tile its grid blocks: the exit doorway of the building
+    /// - `Err()` if no path starts where the unit stands (a tile its grid blocks: the exit doorway of the building
     ///   that released it).
     /// - `Ok(None)` if the path is longer than `max_tiles` orthogonal steps: the search gives up there
     ///   (`nav::find_path_within`), so its cost is bounded by `max_tiles` and not by the map.

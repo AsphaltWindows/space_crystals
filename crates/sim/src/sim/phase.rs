@@ -10,7 +10,7 @@ use crate::{buffs, combat, economy, energy, movement, orders, patches, paths, sh
 
 /// The parts of a tick, in the order [`Sim::step`](super::Sim::step) runs them (`docs/architecture/tick-pipeline.md > Tick pipeline`):
 /// [`Sim::step_observed`](super::Sim::step_observed) marks each as it starts, then [`Phase::End`] when the tick is
-/// done, so the time from one mark to the next is that phase's. Only measurements look at them (slice M2-J2,
+/// done, so the time from one mark to the next is that phase's. Only measurements look at them (slice,
 /// `tests/structures_perf.rs`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Phase {
@@ -33,15 +33,15 @@ pub enum Phase {
     Combat,
     /// The dead leave the game and the true grids follow their footprints (5e).
     Deaths,
-    /// The pop-up turrets rise and retract, and the true grids follow their footprints (slice M4-S2, `sim/popups.rs`).
+    /// The pop-up turrets rise and retract, and the true grids follow their footprints (`sim/popups.rs`).
     PopUps,
-    /// The Shields regenerate (`shields`, slice M3-B).
+    /// The Shields regenerate (`shields`).
     Shields,
     /// The energy pools regenerate (`energy`).
     Energy,
     /// The buffs work, and those whose time is up end (`buffs`).
     Buffs,
-    /// The economy: construction, mining, the workers, the transformations, then the producers (plan decision T5).
+    /// The economy: construction, mining, the workers, the transformations, then the producers.
     Economy,
     /// The defeat check's second walk, which ends the economy phase.
     Defeat,
@@ -113,7 +113,7 @@ impl Sim {
         // the behaviours, the movement and the combat of the tick all see the mode it leaves.
         self.step_modes(first_new);
         // The vehicle deploys under way take a frame, and those done complete (`sim/vehicle_deploy.rs`): after
-        // the Modes step, as T44 has it; before 5a, so that a unit that has deployed acts as its new type from here on,
+        // the Modes step; before 5a, so that a unit that has deployed acts as its new type from here on,
         // its held order first.
         self.step_vehicle_deploys(first_new);
         // The scheduled choppers that leave now get their orders (`sim/supply_run.rs`): before 5a, so that
@@ -160,12 +160,12 @@ impl Sim {
         // The Launches 5a started launch their drones (`sim/drones.rs`, `crate::tether`): before 5b, so that a
         // drone has its grid from its first tick; it moves and attacks from the next one, as every new object.
         self.step_launches(first_new);
-        // The clouds follow the channels as 5a leaves them (`crate::shroud`, plan decision T77): a channel that
+        // The clouds follow the channels as 5a leaves them (`crate::shroud`): a channel that
         // started in it protects in this tick's 5e; one that ended lingers, and a circle whose linger is over
         // vanishes, its cloud's buffer released there.
         self.clouds.update(channelling, self.tick, &mut self.events);
         // 5b: the movement below must collide with this tick's obstacles (the true grids), and every unit that came
-        // into the game or was queued since the last tick has its grid from here on (slice M5-Z2, `paths`).
+        // into the game or was queued since the last tick has its grid from here on (`paths`).
         observe(Phase::NavSync);
         paths::sync(&mut self.nav, &self.objects, &mut self.nav_version);
         self.cover_grids();
@@ -200,7 +200,7 @@ impl Sim {
         );
         // The crushed die in 5d, before 5e (`movement::crush`): they leave through the removal path, the grids
         // follow as after 5e's deaths, and a Disciple's Shroud ends with its death (`shroud::Clouds::settle`), its
-        // circle lingering from there (M6-CM; with no linger, its buffer released in this tick's 5e).
+        // circle lingering from there (with no linger, its buffer released in this tick's 5e).
         if !crushed.is_empty() {
             self.remove_objects(&crushed);
             paths::sync(&mut self.nav, &self.objects, &mut self.nav_version);
@@ -218,7 +218,7 @@ impl Sim {
         // dead leave through the removal path; a footprint they leave behind no longer blocks, so the grids follow as
         // in 5b.
         // It reads the vision of the end of the last tick (5f below), as the design's ValidTarget asks, and its hits
-        // reveal the attackers their victims' owners don't see (design change 0177, `vision::reveal`).
+        // reveal the attackers their victims' owners don't see (`vision::reveal`).
         // A unit turns at most its TurnRate per tick in all: the aim has what 5d's turn left (`movement::Turns`).
         observe(Phase::Combat);
         // The relays chains from the positions 5d left, and the armed Prisms surges, which 5e fires
@@ -252,22 +252,22 @@ impl Sim {
         if !emptied.is_empty() {
             self.send_home(&emptied);
         }
-        // The pop-up turrets (slices M4-S2 and M5-Y, `sim/popups.rs`): after 5e, where each picked its target, and its
+        // The pop-up turrets (`sim/popups.rs`): after 5e, where each picked its target, and its
         // removals, so that a turret whose Tunnel is lost in this tick is down at its end; after 5d, so that the
         // footprint-clear test reads where the units stand as the tick ends; before 5f, which sees a turret from the
         // tick it starts to rise.
         observe(Phase::PopUps);
         self.step_popups(first_new);
-        // The Shields regenerate (plan decision T18): after 5e's hits and the removal of the dead, so that the dead
+        // The Shields regenerate: after 5e's hits and the removal of the dead, so that the dead
         // never do; before the economy, whose transformations then raise them with their maxima.
         observe(Phase::Shields);
         shields::step(&mut self.objects, first_new);
-        // The energy pools regenerate (plan decision T75), right after the Shields and for the same reasons:
+        // The energy pools regenerate, right after the Shields and for the same reasons:
         // the dead never do, and the units the economy brings into the game start at their start in their first tick
         // (a Disciple trained as it leaves its Cathedral, `Sim::step_holding`).
         observe(Phase::Energy);
         energy::step(&mut self.objects, &mut self.held, first_new);
-        // The buffs work (plan decision T75), beside the Shields and the energy and for the same reasons: the
+        // The buffs work, beside the Shields and the energy and for the same reasons: the
         // dead never heal. After the energy, which reads a buff's bonus in the buff's last tick too.
         observe(Phase::Buffs);
         buffs::step(
@@ -277,7 +277,7 @@ impl Sim {
             first_new,
             self.tick,
         );
-        // The economy (plan decision T5): after 5e, so that the buildings destroyed this tick count for nothing in
+        // The economy: after 5e, so that the buildings destroyed this tick count for nothing in
         // it; before 5f, so that what it brings into the game is seen in its own tick.
         observe(Phase::Economy);
         let depleted = economy::step(&mut self.objects, &mut self.players, first_new, &mut self.events);
@@ -291,8 +291,8 @@ impl Sim {
         // so that one completed or taken back by a Tunnel in the tick regenerates from the next one on, and keeps the
         // damage it was built with, or that its decay left it, in this one.
         self.regenerate_expansions();
-        // The transformations (slice M3-E, `crate::transform`), part of the economy phase after construction (plan
-        // decision T5's position): here, because completing one turns its functions on from the sim's objects.
+        // The transformations (`crate::transform`), part of the economy phase after construction  (position): here,
+        // because completing one turns its functions on from the sim's objects.
         self.step_transforms(first_new);
         // The sites (`sim/sites.rs`), beside the transformations and for the same reason: a site completed in the tick
         // is a Tunnel in operation for what follows (its Agent in the network, for the network's step).
@@ -301,10 +301,10 @@ impl Sim {
         // that the HP an object lost in the tick is what its repairers restore; a site completed in the tick has no
         // repairers yet.
         self.step_repairs();
-        // The Tunnels' upgrades (slice M4-G, `sim/upgrades.rs`), beside the sites and for the same reason: a Tunnel
+        // The Tunnels' upgrades (`sim/upgrades.rs`), beside the sites and for the same reason: a Tunnel
         // upgraded in the tick is at its new tier for what follows (its Tunnel Space, the network's transit).
         self.step_upgrades(first_new);
-        // The neutral expansions decay (slice M4-H, `sim/tunnels.rs`): after the sites and the upgrades, so that one a
+        // The neutral expansions decay (`sim/tunnels.rs`): after the sites and the upgrades, so that one a
         // Tunnel finished over in this tick is its owner's again first.
         self.step_decay();
         // The producers, part of the economy phase: here, not inside `economy::step`, because a
@@ -318,9 +318,9 @@ impl Sim {
         // that a unit a Hideout finished in this tick with a surface rally comes out in it; after 5d, so that a unit
         // never moves in the tick it appears; before 5f, so that it is seen in it.
         self.step_network();
-        // The buildings that hold units (slice M5-F1, `sim/holding.rs`): each lets its next unit ready to leave into its
+        // The buildings that hold units (`sim/holding.rs`): each lets its next unit ready to leave into its
         // exit doorway if the doorway is free: one Eject All took out, one a Release lets out, or one trained as it
-        // comes out (slice M5-F2, `sim/producers/pool.rs`). After the producers, so that an entry finished in this
+        // comes out (`sim/producers/pool.rs`). After the producers, so that an entry finished in this
         // tick lets its unit out in it, as a producer's finished unit, and for the same reasons: after 5d, before 5f.
         self.step_holding();
         // The carriers on an Unload All that 5d brought to rest put their passengers on the map round them
@@ -333,7 +333,7 @@ impl Sim {
         // reasons: a unit that jumps in this tick counts its first frame of fall in the next.
         self.step_falls();
         self.step_drops(first_new);
-        // The defeat check ends the economy phase (plan decisions T5 and T8, slice M2-F2): after every way a
+        // The defeat check ends the economy phase: after every way a
         // structure leaves the game; before 5f, so that the units a defeat makes neutral are no one's eyes in its
         // own tick.
         observe(Phase::Defeat);

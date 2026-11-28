@@ -1,4 +1,4 @@
-//! The toggles set a target state (module docs of `sim/modes.rs`, design change 0198), and what waits for an attack
+//! The toggles set a target state (module docs of `sim/modes.rs`), and what waits for an attack
 //! .
 
 use glam::Vec2;
@@ -53,13 +53,13 @@ fn weapon_of_kind(kind: ObjectKind) -> Option<crate::defs::AttackAttrs> {
     kind.def().unit.as_ref().unwrap().attack
 }
 
-/// Design change 0198: "The unit's type, and so its SelectionGroup, switches at the press to the target form" (and
-/// the Riot Shield's: "including when the raise is deferred behind a shot"), with a `SimEvent::KindChanged`; the
-/// unit's attack goes on as it was, the shot under way with the weapon in hand. Design change 0153
-/// (`factions/colonists/units/weapon_conversion.md > Eligibility`: "the unit finishes Firing and Cooldown, then
-/// converts immediately (instead of starting its Reloading phase)") and design change 0172
-/// (`factions/gdo/units/peacekeeper.md > During the toggle`: "the shot finishes, then the shield starts rising
-/// immediately"): the conversion and the raise wait through the Modes steps of the Firing and the Cooldown, the
+/// The unit's type, and so its SelectionGroup, switches at the press to the target form (and
+/// the Riot Shield's: including when the raise is deferred behind a shot), with a `SimEvent::KindChanged`; the
+/// unit's attack goes on as it was, the shot under way with the weapon in hand.
+/// (`factions/colonists/units/weapon_conversion.md > Eligibility`: the unit finishes Firing and Cooldown, then
+/// converts immediately (instead of starting its Reloading phase)) and
+/// (`factions/gdo/units/peacekeeper.md > During the toggle`: the shot finishes, then the shield starts rising
+/// immediately): the conversion and the raise wait through the Modes steps of the Firing and the Cooldown, the
 /// Legionnaire fighting with its old weapon and the Peacekeeper's shield down; in the first one after (its combat phase
 /// has put it into a Reloading that hasn't run a tick), the conversion takes its first frame, and the shield its first
 /// tick up, as for a press then. The conversion ends the reload; the shield doesn't, the weapon being the same.
@@ -150,10 +150,10 @@ fn a_toggle_mid_attack_switches_the_type_at_once_and_waits_for_the_cooldown() {
 }
 
 /// A raise waits only while the unit is Firing or in Cooldown: Aiming, Reloading or idle, the shield starts up in the
-/// press's Modes step. Design change 0198 (answering Q0053 point 2): "Lower pressed while a raise is still deferred:
-/// the target flips back to shield down, so the waiting raise is dropped; the shield never starts rising"; and a
-/// Convert pressed again while the conversion waits: "it just takes the new target; if that is its current weapon
-/// again, it doesn't convert at all", its attack going on (its reload not ended).
+/// press's Modes step. Lower pressed while a raise is still deferred:
+/// the target flips back to shield down, so the waiting raise is dropped; the shield never starts rising; and a
+/// Convert pressed again while the conversion waits: it just takes the new target; if that is its current weapon
+/// again, it doesn't convert at all, its attack going on (its reload not ended).
 #[test]
 fn a_second_press_before_the_change_began_drops_it() {
     for phase in [AttackPhase::Aiming { target: ObjectId(9) }, AttackPhase::Reloading] {

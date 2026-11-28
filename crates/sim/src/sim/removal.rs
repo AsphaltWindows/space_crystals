@@ -1,7 +1,7 @@
 //! The one way objects leave the game: destroyed in combat (phase 5e) or removed by a debug command. Whatever the
 //! cause, every reference other objects hold to them goes too, so no state ever names an object that is gone, but
-//! for the orders that outlive their targets (`orders::Order::outlives_target`, the one rule of design changes 0134
-//! and 0139): an order on an object its holder's owner remembers out of its sight goes on as if the object stood,
+//! for the orders that outlive their targets (`orders::Order::outlives_target`, the one rule of
+//! and): an order on an object its holder's owner remembers out of its sight goes on as if the object stood,
 //! until the owner sees its place ([`Sim::follow_targets`], at the end of the tick), and so does a rally point on it;
 //! a Gather on its way to its patch's spot goes on there.
 
@@ -27,40 +27,39 @@ impl Sim {
     /// `MoveStatus::TargetLost`; an attack on one stops (`combat::AttackState::forget`).
     ///
     /// A plate takes its patch along if that is depleted, in the same tick (`factions/gdo/economy.md >
-    /// ExtractionPlate > On destruction`: "the patch is removed from the map"; a debug removal stands for a
+    /// ExtractionPlate > On destruction`: the patch is removed from the map; a debug removal stands for a
     /// destruction), which opens its tile; a patch with crystals left stays, uncovered. A plate
     /// whose patch is removed from under it (a debug command) mines nothing from then on. An operator takes its
     /// drone along, which falls without exploding (`factions/gdo/units/drone_operator.md > Drone limits — how a drone
     /// ends`: "Its **operator dies**"; `Sim::drones_of`), and an operator whose drone goes is free. An
     /// Airfield's aircraft are unassigned as it goes (`crate::aircraft`), and those landed on it, landing or
-    /// down, die with it (design change 0428 point 3: "**Aircraft landed on it are destroyed with it**";
+    /// down, die with it (**Aircraft landed on it are destroyed with it**;
     /// `Sim::landed_on`, `crate::landing`), one taking off from it escaping, unassigned. A Disciple takes its
     /// illusions along, which vanish with no death, those held in a building too (`factions/cults/units/disciple.md >
-    /// Spells > Mirage`: "an illusion lasts until it **dies**, its **parent dies**, or the parent **casts Mirage
-    /// again** [...]. An illusion inside a Garrison when it ends simply vanishes"; `Sim::illusions_of`).
+    /// Spells > Mirage`: an illusion lasts until it **dies**, its **parent dies**, or the parent **casts Mirage
+    /// again**. An illusion inside a Garrison when it ends simply vanishes; `Sim::illusions_of`).
     ///
     /// A producer's whole queue is refunded as if cancelled, a finished unit waiting inside for the doorway included
-    /// (design changes 0084 and 0085, `Sim::refund_production`); of the army cap it frees what its unit in production
+    /// (`Sim::refund_production`); of the army cap it frees what its unit in production
     /// took, the only one of the queue that took any. But a building that trains the units inside
-    /// it lets its finished one out trained, unrefunded (design change 0349 point 3: "comes out as the trained unit,
-    /// with no refund"; `Sim::evacuations`, before the refunds).
+    /// it lets its finished one out trained, unrefunded (comes out as the trained unit,
+    /// with no refund; `Sim::evacuations`, before the refunds).
     /// A rally point on a removed object resets to None, and a unit in the doorway of a removed building is an
     /// ordinary unit from then on.
     ///
-    /// A constructor refunds its construction or its ready building to its owner as if cancelled (design change 0084,
-    /// `Sim::refund_constructors`).
+    /// A constructor refunds its construction or its ready building to its owner as if cancelled
+    /// (`Sim::refund_constructors`).
     ///
-    /// A worker's pending Build orders are refunded at the current top price once it has gone (`sim/builds.rs`;
-    /// design change 0289 point 1), and a site's worker comes out at the centre of its footprint, the Supplies paid for
-    /// it lost (`sim/sites.rs`, design change 0234).
+    /// A worker's pending Build orders are refunded at the current top price once it has gone (`sim/builds.rs`), and a site's worker comes out at the centre of its footprint, the Supplies paid for
+    /// it lost (`sim/sites.rs`).
     ///
     /// A worker gathering at a patch that goes keeps its Gather, and heads for where the patch was
-    /// (`Sim::keep_gatherers_on_spots`, design change 0134). A worker on its way back to a drop-off that goes takes
-    /// the nearest other at once (`Sim::reassign_drop_offs`, design change 0170); any other forgets it
+    /// (`Sim::keep_gatherers_on_spots`). A worker on its way back to a drop-off that goes takes
+    /// the nearest other at once (`Sim::reassign_drop_offs`); any other forgets it
     /// (`Worker::forget`).
     ///
-    /// Design change 0139 (`core/vision.md > Explored > Targeting remembered objects`: "Nothing about the real state
-    /// leaks"): the orders that outlive their targets stay (`orders::Order::outlives_target`): an Attack, a Move to an
+    /// (`core/vision.md > Explored > Targeting remembered objects`: Nothing about the real state
+    /// leaks): the orders that outlive their targets stay (`orders::Order::outlives_target`): an Attack, a Move to an
     /// object and a Gather, current or queued, on an object their holder's owner remembers out of its sight
     /// (`PlayerVision::remembered_record`, by the vision the last tick left), and a Gather on its way to its spot.
     /// The behaviours go on to the last-known position, and end once the owner sees the place
@@ -69,13 +68,13 @@ impl Sim {
     /// (`orders::travel::walk_to_remembered`, the Gather's legs).
     ///
     /// A Tunnel leaves its expansions neutral, destroys its unfinished ones and strands the network units no remaining
-    /// Tunnel can let out (`factions/syndicate/tunnels.md > Losing Tunnels`, slice M4-H: `sim/tunnels.rs`), once it
+    /// Tunnel can let out (`factions/syndicate/tunnels.md > Losing Tunnels`: `sim/tunnels.rs`), once it
     /// and everything else of `ids` has gone.
     ///
     /// Everyone inside a building that holds units comes out alive inside its former footprint, all at once, once it
     /// and everything else of `ids` has gone, in the same call, so always before the defeat check
-    /// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`; slice M5-F1, design change
-    /// 0349; `sim/holding/evacuation.rs`).
+    /// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`
+    /// `sim/holding/evacuation.rs`).
     ///
     /// The grids aren't touched: phase 5b catches up with a footprint that went away, and a removal after it must
     /// sync them (`paths::sync`).
@@ -101,7 +100,7 @@ impl Sim {
         let passengers = self.passengers_of(&gone);
         self.passengers_die(&passengers);
         // The units inside the buildings that go (`sim/holding/evacuation.rs`): first, with a finished training taken
-        // off its queue unrefunded (design change 0349 point 3), before the refunds below.
+        // off its queue unrefunded, before the refunds below.
         let evacuations = self.evacuations(&gone);
         // The workers gathering at a patch that goes, while it is still there to say where it was
         // (`Sim::keep_gatherers_on_spots`), and those on their way back to a drop-off that goes
@@ -116,7 +115,7 @@ impl Sim {
             .flat_map(builds::dropped_of)
             .collect();
         let builders = self.site_builders(&gone);
-        // The Tunnels among them, as they are before they go (slice M4-H, `sim/tunnels.rs`).
+        // The Tunnels among them, as they are before they go (`sim/tunnels.rs`).
         let tunnels = self.lost_tunnels(&gone);
         gone.retain(|id| self.objects.remove(id).is_some());
         self.refund_builds(&builds);
@@ -131,17 +130,17 @@ impl Sim {
         // What the Tunnels leave behind (`factions/syndicate/tunnels.md > Losing Tunnels`, `sim/tunnels.rs`): their
         // expansions neutral, their unfinished ones destroyed, and the network units stranded.
         self.lose_tunnels(&tunnels);
-        // "An illusion inside a Garrison when it ends simply vanishes" (`crate::mirage`).
+        // An illusion inside a Garrison when it ends simply vanishes (`crate::mirage`).
         self.remove_held(&held_illusions);
-        // `factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`: "If it is
-        // destroyed, **all infantry inside die** with it" (`crate::carry`).
+        // `factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`: If it is
+        // destroyed, **all infantry inside die** with it (`crate::carry`).
         self.remove_held(&passengers);
     }
 
-    /// The reference cleanup of a removal, without its effects of a death (plan decision T30): every object, and
+    /// The reference cleanup of a removal, without its effects of a death: every object, and
     /// every unit held off the map (`crate::network`), drops its references to the objects `gone` (sorted by id),
     /// which have left the map: removed from the game ([`Sim::remove_objects`]) or taken into a Tunnel Network
-    /// (`Sim::take_off_map`, where "orders, attacks and follows on it end, and rallies on it reset", as for a
+    /// (`Sim::take_off_map`, where orders, attacks and follows on it end, and rallies on it reset, as for a
     /// death). The orders that outlive their targets stay ([`forget`]). So do the projectiles aimed at them, which fly
     /// on to where they were locked (`combat::projectiles::forget`).
     pub(super) fn forget_references(&mut self, gone: &[ObjectId]) {
@@ -157,13 +156,13 @@ impl Sim {
 
     /// The end of the tick, on the vision it leaves (`Sim::step`, after `Vision::remember`): the orders and rally
     /// points that name an object follow what their owner knows of it.
-    /// - Design change 0139: an object a player remembered, and whose place it now sees without it
-    ///   (`PlayerVision::seen_gone`), is gone to that player: its orders that name it end "the way it would for a
-    ///   vanished target" ("the unit stops there and takes its next queued order or idles": the current one completes
+    /// - An object a player remembered, and whose place it now sees without it
+    ///  (`PlayerVision::seen_gone`), is gone to that player: its orders that name it end the way it would for a
+    ///  vanished target (the unit stops there and takes its next queued order or idles: the current one completes
     ///   where the unit is, a queued one is dropped), and its rally points on it reset to None. A current Gather goes
-    ///   on to its spot instead, and looks round there ("Gather: the redirect rules", `orders::Order::outlives_target`).
+    ///  on to its spot instead, and looks round there (Gather: the redirect rules, `orders::Order::outlives_target`).
     ///   An object that still exists elsewhere (its footprint changed) is left to the view of it (`TargetView`).
-    /// - Design change 0088: a rally point on an enemy unit turns into a ground rally point once the unit leaves its
+    /// - A rally point on an enemy unit turns into a ground rally point once the unit leaves its
     ///   owner's sight (`production::rally::follow`).
     pub(super) fn follow_targets(&mut self) {
         for vision in self.vision.players() {
@@ -201,9 +200,9 @@ fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bo
         // The enemies its behaviours engaged by themselves (`orders::state`).
         orders.forget(&is_gone);
     }
-    // Slice M3-G2 also stopped a walk to a point here when it ended the order: the walk to where the target
-    // was last seen, which went on there without an order (`behaviours_soak`'s seed 17). Design change 0200 removed
-    // that walk, and a walk to a remembered target outlives the target, as its order does. A back-off from a
+    // Slice also stopped a walk to a point here when it ended the order: the walk to where the target
+    // was last seen, which went on there without an order (`behaviours_soak`'s seed 17).
+    // A walk to a remembered target outlives the target, as its order does. A back-off from a
     // target inside the unit's MinRange, the one walk to a point left, ends at the unit's next turn in 5a, as any
     // move left over from an order (`orders::engage::idle`, or the start of its next order).
     if let Some(mover) = &mut o.mover
@@ -221,8 +220,8 @@ fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bo
         o.drone = None;
     }
     // An aircraft whose Airfield has gone is unassigned (`crate::aircraft`;
-    // `systems/mechanics/aircraft_landing.md > Assigned base`: "**Airfield destroyed**: its aircraft become
-    // **unassigned** [...] **There is no automatic reassignment**, even if another Airfield has room"). A Rebase to it
+    // `systems/mechanics/aircraft_landing.md > Assigned base`: **Airfield destroyed**: its aircraft become
+    // **unassigned** **There is no automatic reassignment**, even if another Airfield has room). A Rebase to it
     // ends with it, and a Return to Base where the unit is, in its next tick (`orders::air_base`).
     if let Some(aircraft) = &mut o.aircraft
         && aircraft.base.is_some_and(is_gone)
@@ -243,7 +242,7 @@ fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bo
     }
     // A rally point on an object that is gone resets to None (`factions/gdo/structures/barracks.md > RallyPoint
     // behavior`; for an enemy unit only while its owner saw it, `production::rally::follow`), but for one on a
-    // remembered object (design change 0139: "A rally point on an enemy structure stays on it after it leaves sight").
+    // remembered object (A rally point on an enemy structure stays on it after it leaves sight).
     if let Some(production) = &mut o.production {
         production.forget(|id| is_gone(id) && !remembered(id));
     }
@@ -259,16 +258,16 @@ fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bo
                 entry.order = None;
             }
         }
-        // The expansion it was building is gone, cancelled or destroyed: its operation ends (slice M4-F,
+        // The expansion it was building is gone, cancelled or destroyed: its operation ends (slice,
         // `sim/expansions.rs`).
         if (tunnel.operation).is_some_and(|operation| operation.site().is_some_and(is_gone)) {
             tunnel.operation = None;
         }
     }
-    // The building whose doorway a unit stood in: nothing is left to overlap, nor to leave along (design change
-    // 0145). `core/entities.md > Structure Type > Exit Doorway` (point 2: "the unit then walks out toward its
-    // RallyPoint (or straight out of the exit side if there is none)") doesn't say what happens when the building
-    // goes meanwhile. The Director's reading (slice A2a): one walking out without a goal stands where it is, as one
+    // The building whose doorway a unit stood in: nothing is left to overlap, nor to leave along. `core/entities.md >
+    // Structure Type > Exit Doorway` (point 2: the unit then walks out toward its
+    // RallyPoint (or straight out of the exit side if there is none)) doesn't say what happens when the building
+    // goes meanwhile. The Director's reading: one walking out without a goal stands where it is, as one
     // that has walked out does (`movement`), and one walking out toward its rally point goes on there.
     if let Some(mover) = &mut o.mover
         && mover.exit.is_some_and(is_gone)

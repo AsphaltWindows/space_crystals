@@ -140,7 +140,7 @@ impl Sim {
     /// the tiles as the movement step tests them (`Shape::clear_on`), against this tick's footprints by its bounding
     /// box.
     ///
-    /// The tiles are its grid's (slice M5-Z2, `paths`, *Which grids*); for a spawn of the first unit of its class,
+    /// The tiles are its grid's (`paths`, *Which grids*); for a spawn of the first unit of its class,
     /// whose grid the game builds only once it is in (`Sim::apply_command`), the grid it will build, made for the
     /// answer: of the footprints of the true grids, which the gate checks on.
     pub(in crate::sim) fn check_unit_fits(
@@ -154,7 +154,7 @@ impl Sim {
     }
 
     /// [`Sim::check_unit_fits`] for a unit of `kind` that will face `facing` (radians) at `pos`: a held unit
-    /// put back on the map facing out of the side it leaves by (plan decision T100, `Sim::eject_next`), its Silhouette
+    /// put back on the map facing out of the side it leaves by (`Sim::eject_next`), its Silhouette
     /// turned with that facing (`Shape::silhouette`).
     pub(in crate::sim) fn check_unit_fits_facing(
         &self,
@@ -187,7 +187,7 @@ impl Sim {
             }
         } else if !unit.glides() && self.map.clamp_box(pos, half) != pos {
             // No grid holds a HoverCraft's box on the map, as a ground unit's holds its own: the map does
-            // (`systems/units.md > Air Collision > Map edge`: "HoverCraft stay inside the map"). A Glider may be past it.
+            // (`systems/units.md > Air Collision > Map edge`: HoverCraft stay inside the map). A Glider may be past it.
             return Err(Reject::Blocked);
         }
         // The grids catch up with this tick's spawns and removals only in phase 5b: footprints are checked
@@ -213,7 +213,7 @@ impl Sim {
 
     /// A blocking footprint must not cover a ground unit (`docs/movement.md > 3`).
     /// `core/entities.md > Placement Validation`: a footprint of `kind` at `placement` overlaps no other footprint,
-    /// a structure's or a map resource's (design change 0096: no buildings on resources), except that a plate goes
+    /// a structure's or a map resource's (no buildings on resources), except that a plate goes
     /// onto an uncovered patch ([`ObjectKind::may_overlap`]). Else the first object in the way, by id.
     fn check_footprint_apart(&self, kind: ObjectKind, placement: &Placement) -> Result<(), Reject> {
         let in_the_way = self

@@ -1,22 +1,22 @@
-//! The job at a Supply Delivery Station (slice M4-I; `factions/syndicate/units/agent.md > Gathering > Supplies`,
-//! design change 0256, which answers question Q0067): the way there, the wait and the start of the pick-up. The Drone's
-//! job rules hold here as at a patch (design change 0255; the module docs of `orders::gather`), with the station's own:
-//! - **"Any number pick up at once, as at patches"** (0256 point 1): there is no occupancy, and each worker heads for
-//!   a spot of its own round the station ([`spot`]). **"A pick-up starts only if a Supply remains that no running
-//!   pick-up has claimed"** (point 2): a worker within its PickUpReach of the station
+//! The job at a Supply Delivery Station (`factions/syndicate/units/agent.md > Gathering > Supplies`):
+//! the way there, the wait and the start of the pick-up. The Drone's
+//! job rules hold here as at a patch (the module docs of `orders::gather`), with the station's own:
+//! - **Any number pick up at once, as at patches**: there is no occupancy, and each worker heads for
+//!  a spot of its own round the station ([`spot`]). **A pick-up starts only if a Supply remains that no running
+//!  pick-up has claimed** (point 2): a worker within its PickUpReach of the station
 //!   begins a pick-up if the station's Supplies that no pick-up under way claimed as the phase began
 //!   (`World::unclaimed_supplies`) outnumber those claimed in this tick ([`Claims`]), and claims one. The behaviours
 //!   run in id order, so the lowest ids get the last Supplies.
-//! - **An empty station** (point 3: "every Agent picking up there stands next to it indefinitely, keeping its job,
-//!   waiting for the next supply delivery"): with every Supply claimed or none left, the worker waits beside the
+//! - **An empty station** (point 3: every Agent picking up there stands next to it indefinitely, keeping its job,
+//!  waiting for the next supply delivery): with every Supply claimed or none left, the worker waits beside the
 //!   station (`GatherPhase::Waiting`), and begins its pick-up as soon as a Supply is free for it. It never looks round
-//!   for another station. One whose leg ended short of the station (design change 0141's rule for a patch it can't
+//!  for another station. One whose leg ended short of the station (the rule for a patch it can't
 //!   reach) waits as close as it got, and sets off again, for a spot free by then, every `Gathering::recheck_ticks`
 //!   while its owner's grids show a way.
-//! - **Gather while carrying a load** (design change 0128, one of the Drone's rules): a worker that carries a Supply
+//! - **Gather while carrying a load** (one of the Drone's rules): a worker that carries a Supply
 //!   goes to the station all the same, and on arrival turns round to deliver it, without picking up. One that carries
-//!   Space Crystals picks up as any other, and its crystals are lost when its pick-up ends (0256 point 4; design change
-//!   0292 point 3, `economy::gathering`).
+//!  Space Crystals picks up as any other, and its crystals are lost when its pick-up ends (
+//!  `economy::gathering`).
 //! - **The pick-up** (`GatherPhase::Mining` at a station) is timed work that the economy phase counts, PickUpDuration;
 //!   the Supply leaves the station as it ends (point 2, `economy::stations::take`). One that stops before then takes
 //!   nothing, and the Supply it claimed is free again in the next tick's snapshot.
@@ -33,7 +33,7 @@ use crate::ruleset::rules;
 
 mod spot;
 
-/// Whether a pick-up may start at `station` now (0256 point 2, module docs): a Supply remains that no pick-up claimed.
+/// Whether a pick-up may start at `station` now (module docs): a Supply remains that no pick-up claimed.
 fn supply_free(world: &World, claims: &Claims, station: &KnownStation) -> bool {
     world.unclaimed_supplies(station.id) > claims.supplies_taken(station.id)
 }
@@ -68,19 +68,19 @@ pub(super) fn to_station(
         spot::station_leg(state, unit, &station, load.pick_up_reach, world, claims);
         return Flow::Stay;
     }
-    // Design change 0128: with a Supply, it turns round without picking up, and claims nothing.
+    // With a Supply, it turns round without picking up, and claims nothing.
     if carrying(unit, Resource::Supplies) {
         state.enter(GatherPhase::ToDropOff);
         return Flow::Next;
     }
-    // Design change 0139: within reach the worker sees the station, at the latest in the next tick's snapshot.
+    // Within reach the worker sees the station, at the latest in the next tick's snapshot.
     if in_reach && !station.seen {
         return Flow::Stay;
     }
     if in_reach && supply_free(world, claims, &station) {
         return begin_pick_up(state, unit, &station, claims);
     }
-    // 0256 point 3: an empty station, or every Supply claimed; or a station it can't get to.
+    // An empty station, or every Supply claimed; or a station it can't get to.
     unit.halt();
     state.enter(GatherPhase::Waiting { since: world.tick });
     Flow::Stay

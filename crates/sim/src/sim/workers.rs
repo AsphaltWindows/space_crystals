@@ -1,4 +1,4 @@
-//! Workers in the sim (slices M3-H and M3-H3; `crate::economy::gathering`, `crate::orders::gather`): the gate's
+//! Workers in the sim (`crate::economy::gathering`, `crate::orders::gather`): the gate's
 //! rules for their orders and their ability, what the removal path does for them, and what the interface asks
 //! about them.
 
@@ -43,7 +43,7 @@ fn returning_to(o: &Object) -> Option<ObjectId> {
 
 impl Sim {
     /// The gate for `OrderKind::Gather(target)`: a patch `player` sees or remembers, and takes to be gatherable, as
-    /// it knows it (design change 0139, `Sim::check_gather_target`), or a Supply Delivery Station.
+    /// it knows it (`Sim::check_gather_target`), or a Supply Delivery Station.
     pub(super) fn check_gather(&self, player: PlayerId, target: ObjectId) -> Result<(), Reject> {
         self.check_gather_target(player, target)
     }
@@ -51,7 +51,7 @@ impl Sim {
     /// The workers among `units` that take a Gather on `target`, which the gate let through
     /// ([`Sim::check_gather`]): every worker for a patch; for a Supply Delivery Station, as `player` knows it, those of
     /// a type that gathers Supplies (`WorkerDef::supplies`: the Agent; `factions/syndicate/units/agent.md > Unit
-    /// Commands`: "Gather — right-click Space Crystals patch or Supply Delivery Station"; slice M4-I). The others
+    /// Commands`: Gather — right-click Space Crystals patch or Supply Delivery Station). The others
     /// ignore it ([`Reject::NoWorkers`] if none is left).
     pub(super) fn gatherers_among(
         &self,
@@ -74,10 +74,10 @@ impl Sim {
     }
 
     /// The gate for `OrderKind::DropOff(node)` and `Ability::SetDropOff(node)` (`factions/colonists/units/drone.md >
-    /// Unit Commands`: "own Egress Node"; `factions/colonists/units/drone.md > Drone ObjectInterfaceState`: "an Egress
-    /// Node or own refinery"): the target exists and is a drop-off of `player`'s, complete: an Egress Node being warped
-    /// in takes nothing yet (design change 0116: "A Drone can't deliver to an Egress Node under Warp In",
-    /// `crate::transform`), nor a Tunnel under construction (design change 0234: "no drop-offs";
+    /// Unit Commands`: "own Egress Node"; `factions/colonists/units/drone.md > Drone ObjectInterfaceState`: an Egress
+    /// Node or own refinery): the target exists and is a drop-off of `player`'s, complete: an Egress Node being warped
+    /// in takes nothing yet (A Drone can't deliver to an Egress Node under Warp In,
+    /// `crate::transform`), nor a Tunnel under construction (no drop-offs;
     /// `Object::is_operational`) ([`Reject::NotDropOff`]). A player always sees its own structures.
     pub(super) fn check_drop_off(&self, player: PlayerId, node: ObjectId) -> Result<(), Reject> {
         let target = self.referenced(node, None)?;
@@ -88,8 +88,8 @@ impl Sim {
     }
 
     /// Whether `o` takes `Ability::SetDropOff`: a worker of a type with a lasting AssignedDropOff
-    /// (`DropOffChoice::Assigned`: the Drone; `factions/syndicate/units/agent.md > Gathering rules`: "there is no
-    /// Set Drop-off command").
+    /// (`DropOffChoice::Assigned`: the Drone; `factions/syndicate/units/agent.md > Gathering rules`: there is no
+    /// Set Drop-off command).
     pub(super) fn sets_drop_off(o: &Object) -> bool {
         o.worker.is_some() && worker_def(o.kind).is_some_and(|def| def.drop_off == DropOffChoice::Assigned)
     }
@@ -104,9 +104,9 @@ impl Sim {
         Ok(units)
     }
 
-    /// The workers among `workers` that carry something, which take a Drop Off order (design change 0140,
-    /// `systems/mechanics/gathering.md > Drop Off order > Empty Drones`: "Drop Off is only resolved for a Drone that
-    /// is carrying something"; there is no empty Drop Off order). The Director's choice for the gate: the empty ones
+    /// The workers among `workers` that carry something, which take a Drop Off order (`systems/mechanics/gathering.md
+    /// > Drop Off order > Empty Drones`: Drop Off is only resolved for a Drone that
+    /// is carrying something; there is no empty Drop Off order). The Director's choice for the gate: the empty ones
     /// are left out, and the command is rejected if none is left ([`Reject::NothingToDeliver`]). The client gives an
     /// empty Drone a Move to the node instead.
     pub(super) fn carrying_among(&self, mut workers: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
@@ -121,8 +121,8 @@ impl Sim {
     }
 
     /// `factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`, F: Select Returning
-    /// Drones — "all Drones whose AssignedDropOff is this Egress Node and which are currently executing a Gather
-    /// command — whether mining, walking to the patch, carrying resources back, or dropping off", in id order.
+    /// Drones — all Drones whose AssignedDropOff is this Egress Node and which are currently executing a Gather
+    /// command — whether mining, walking to the patch, carrying resources back, or dropping off, in id order.
     pub fn returning_drones(&self, node: ObjectId) -> Vec<ObjectId> {
         self.objects
             .values()
@@ -135,9 +135,9 @@ impl Sim {
     }
 
     /// The removal path, before the objects `gone` (sorted) leave: the workers carrying out a Gather at a patch among
-    /// them keep it, and keep heading for where the patch was (`orders::state::Gather::spot`). Design change 0134
-    /// (`factions/colonists/units/drone.md > Patch Occupancy > A patch that runs out`): "a depleted patch is treated
-    /// like an occupied one". The behaviour looks round for another patch when the worker is there: at once for one
+    /// them keep it, and keep heading for where the patch was (`orders::state::Gather::spot`).
+    /// (`factions/colonists/units/drone.md > Patch Occupancy > A patch that runs out`): a depleted patch is treated
+    /// like an occupied one. The behaviour looks round for another patch when the worker is there: at once for one
     /// waiting at it or carrying off its last load, on arrival for one walking to it, after its drop-off for one
     /// carrying a load back (`orders::gather`). The order goes on naming the patch (`orders::Order::outlives_target`).
     pub(super) fn keep_gatherers_on_spots(&mut self, gone: &[ObjectId]) {
@@ -165,21 +165,21 @@ impl Sim {
         }
     }
 
-    /// The removal path, before the objects `gone` (sorted) leave: design change 0170, answering question Q0046
-    /// (`factions/colonists/units/drone.md > Assigned Drop-off > Destroyed mid-trip`): "if its drop-off is destroyed
+    /// The removal path, before the objects `gone` (sorted) leave:
+    /// (`factions/colonists/units/drone.md > Assigned Drop-off > Destroyed mid-trip`): if its drop-off is destroyed
     /// while the Drone is already on its way there, it switches at once to the nearest own Egress Node (or idles
     /// holding its load if there is none)". "How the loss is detected ... is the Director's choice; the user's goal is
-    /// to avoid performance cost": the destruction reassigns, once, and the return leg never checks that its drop-off
+    /// to avoid performance cost: the destruction reassigns, once, and the return leg never checks that its drop-off
     /// still stands. Each worker on its way back to a drop-off among `gone` ([`returning_to`]) takes its owner's
-    /// nearest to where it is, by the rule of a return trip that starts without one (design change 0135,
-    /// `factions/colonists/units/drone.md > Drop-off gone`; [`Sim::nearest_drop_off`]), or none if none is left: its
+    /// nearest to where it is, by the rule of a return trip that starts without one
+    /// (`factions/colonists/units/drone.md > Drop-off gone`; [`Sim::nearest_drop_off`]), or none if none is left: its
     /// return leg then goes on as one that starts without one, and with none to take the worker idles holding its load
     /// (`orders::gather`).
     ///
     /// The worker turns when it did while the leg checked every tick: in the first phase 5a after the loss, in the
     /// tick of a removal by a command and in the next one for a death in phase 5e. Only the assignment shows sooner
-    /// for a death, from the end of its tick. The drop-offs it chooses from are those at the destruction ("at
-    /// once"): an Egress Node whose Warp In completes later in that tick isn't one of them.
+    /// for a death, from the end of its tick. The drop-offs it chooses from are those at the destruction (at
+    /// once): an Egress Node whose Warp In completes later in that tick isn't one of them.
     ///
     /// Any other worker forgets a drop-off that goes (`Worker::forget`), and takes the nearest as its next return
     /// trip starts.
@@ -202,8 +202,8 @@ impl Sim {
     }
 
     /// The drop-off of `owner`'s nearest to `pos`, for a load of either resource, by its centre or the centre of its
-    /// crystal hatch (design change 0292 point 2; `economy::drop_off::nearest`), the lowest id among equals, of those
-    /// that take loads (an Egress Node being warped in takes nothing, design change 0116) and aren't `gone`: the rule of
+    /// crystal hatch (`economy::drop_off::nearest`), the lowest id among equals, of those
+    /// that take loads (an Egress Node being warped in takes nothing) and aren't `gone`: the rule of
     /// the return leg's `orders::gather::nearest_drop_off`, here on the game rather than on the behaviours' snapshot.
     fn nearest_drop_off(
         &self,

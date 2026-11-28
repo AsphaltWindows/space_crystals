@@ -67,8 +67,8 @@ impl Sim {
     /// The flights of `users` to structure `at` to land on it ([`Sim::step_landings`]), each to the spot it takes
     /// (`landing::claim`, of the spots its def gives: `landing::pads`), or to where the structure has it wait while it
     /// takes none (an Airfield's centre, the one spot of a tower or a station), and back to it once it has come to rest
-    /// off it. Once it has come to rest over its spot (`Air::landing_reach_su`; plan decision T88: "a HoverCraft
-    /// brakes to a stop over its pad") it lands there: its landing begins, none of its frames done, in its own landing
+    /// off it. Once it has come to rest over its spot (`Air::landing_reach_su`: a HoverCraft
+    /// brakes to a stop over its pad) it lands there: its landing begins, none of its frames done, in its own landing
     /// time (`LandingDef::landing_ticks`) or else the structure's (`AirfieldDef::landing_ticks`), and it holds still
     /// (`Mover::stop`), an air target until it is down. **A Glider**, which can't come to rest by itself
     /// (`movement::glider`), flies its landing approach to its spot instead (`Mover::approach_to`,
@@ -196,8 +196,8 @@ impl Sim {
     }
 
     /// The free spot nearest `point` for unit `o` to land on, if one is within the search's reach
-    /// (`landing::field_points`; `systems/mechanics/aircraft_landing.md > Field landing`: "only on ground infantry can
-    /// walk on, with no building or unit in the way"): its Silhouette there, facing as it does now, on the map, over
+    /// (`landing::field_points`; `systems/mechanics/aircraft_landing.md > Field landing`: only on ground infantry can
+    /// walk on, with no building or unit in the way): its Silhouette there, facing as it does now, on the map, over
     /// tiles infantry walk on (Traversible: `NavClass::GroundRugged`, the grid of the infantry bases), clear of every
     /// blocking footprint, of every ground unit, of every unit landed on open ground or taking off, and of `taken`.
     /// **Placeholder (not in the design: what blocks a Field landing)**: those, the ground grid's rules for infantry.
@@ -233,17 +233,17 @@ impl Sim {
     }
 
     /// `ExitRule::Pad`: `producer`'s finished aircraft comes into the game landed on the first slot of the Airfield
-    /// that no aircraft takes (`landing::claims`; design change 0428 point 2: "New aircraft appear **landed on a free
-    /// slot**; they take off for the Airfield's rally point, and with no rally point they stay landed"), down and full,
+    /// that no aircraft takes (`landing::claims`: New aircraft appear **landed on a free
+    /// slot**; they take off for the Airfield's rally point, and with no rally point they stay landed), down and full,
     /// facing its rally point if it has one (east if not, or if the rally point is on its slot), with the order its
     /// rally point gives, which lifts it off in its first tick (`landing::take_off`). It uses no doorway
-    /// (`core/entities.md > Structure Type > Exit Doorway`: "Aircraft [...] are not covered by this rule"). While no
+    /// (`core/entities.md > Structure Type > Exit Doorway`: Aircraft are not covered by this rule). While no
     /// slot is free (an aircraft rebased elsewhere still on one, or one rising from it: `landing::claims`), it stays
     /// inside, finished, as a unit behind an occupied doorway does (`Sim::release_unit`;
-    /// `systems/mechanics/aircraft_landing.md > Assigned base`: "No free spot: the finished aircraft waits inside"). It
-    /// is assigned to the Airfield that built it (`systems/mechanics/aircraft_landing.md > Assigned base`: "An aircraft
-    /// is assigned to the Airfield that built it"). A producer with no landing slots (no Airfield) lets it out over its
-    /// centre, in the air. It replaced slice M6-GH1's release over the Airfield's centre (D34).
+    /// `systems/mechanics/aircraft_landing.md > Assigned base`: No free spot: the finished aircraft waits inside). It
+    /// is assigned to the Airfield that built it (`systems/mechanics/aircraft_landing.md > Assigned base`: An aircraft
+    /// is assigned to the Airfield that built it). A producer with no landing slots (no Airfield) lets it out over its
+    /// centre, in the air. It replaced release over the Airfield's centre (D34).
     pub(super) fn release_onto_slot(&mut self, producer: ObjectId) {
         let Some(building) = self.objects.get(&producer) else {
             return;
@@ -293,10 +293,10 @@ impl Sim {
 
     /// The removal path (`Sim::remove_objects`), for the objects `ids` about to leave the game: the aircraft
     /// landed on the Airfields among them, landing or down, those not among `ids`, in id order, each with a
-    /// `SimEvent::Died` (design change 0428 point 3, `systems/mechanics/aircraft_landing.md > Assigned base`:
-    /// "**Aircraft landed on it are destroyed with it**: they don't take off by themselves. Designer's reading: an
+    /// `SimEvent::Died` (`systems/mechanics/aircraft_landing.md > Assigned base`:
+    /// **Aircraft landed on it are destroyed with it**: they don't take off by themselves. Designer's reading: an
     /// aircraft still **landing** (not yet down) counts as landed and is destroyed; one already **taking off**
-    /// escapes"). One taking off has no landing any more (`landing::take_off`): it flies on, unassigned as the
+    /// escapes). One taking off has no landing any more (`landing::take_off`): it flies on, unassigned as the
     /// Airfield's other aircraft are.
     pub(super) fn landed_on(&mut self, ids: &[ObjectId]) -> Vec<ObjectId> {
         let landed: Vec<ObjectId> = (self.objects.values())
@@ -316,8 +316,8 @@ impl Sim {
 /// docs, [`Sim::step_landings`]): its landing approach to `slot`, the slot it takes, unless it flies it already (a new
 /// one from wherever it is, over another slot or its approach's way); with none free, on to the centre, to circle there
 /// as a Glider does at its goal (`movement::glider`), unless it circles there already. **Placeholder (Q0192 point
-/// 2)**, the designer's (`systems/mechanics/aircraft_landing.md > Vertical`: "**No free spot** at its base: a Glider
-/// circles over the structure's centre until one frees").
+/// 2)**, the designer's (`systems/mechanics/aircraft_landing.md > Vertical`: **No free spot** at its base: a Glider
+/// circles over the structure's centre until one frees).
 fn glide_home(mover: &mut Mover, slot: Option<Vec2>, centre: Vec2, tick: Tick) {
     match slot {
         Some(slot) => {

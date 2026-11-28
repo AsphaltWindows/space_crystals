@@ -1,4 +1,4 @@
-//! The pop-up turrets in a game (`crate::popup`, plan decision T50, slices M4-S2 and M5-Y;
+//! The pop-up turrets in a game (`crate::popup`, and;
 //! `factions/syndicate/structures/laser_turret.md > Pop-up turret`,
 //! `factions/syndicate/structures/laser_turret.md > Pop-up rules`,
 //! `factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`): the step that takes each turret through
@@ -8,8 +8,8 @@
 //! - **after 5e**, where a turret picks its target (`combat::structures`), so that a turret starts to rise in the tick
 //!   it finds one, and after the tick's deaths, so that a turret whose Tunnel is lost in the tick is down at its end
 //!   (the removal path lowers a turret it leaves neutral at once: `sim/tunnels.rs`);
-//! - **after 5d**, so that the footprint-clear test (design change 0296 point 3: "it can't rise while any unit stands
-//!   over it") reads where the units stand as the tick ends: no unit moves again before the footprint blocks;
+//! - **after 5d**, so that the footprint-clear test (it can't rise while any unit stands
+//!  over it) reads where the units stand as the tick ends: no unit moves again before the footprint blocks;
 //! - **before 5f**, so that a turret is seen from the tick it starts to rise, and hidden from the tick it is down.
 //!
 //! **Navigation** follows as for any structure that appears or goes (`paths::sync`: the true grids here, each
@@ -30,8 +30,8 @@ use crate::popup::{self, PopUp};
 use crate::shape::Shape;
 use crate::tunnel;
 
-/// The box of `o` if it is a unit that stands on the ground: what keeps a turret under it from rising (design change
-/// 0296 point 3; air units fly over it, as they block no placement: design change 0094). The bounding box of
+/// The box of `o` if it is a unit that stands on the ground: what keeps a turret under it from rising  (air units fly
+/// over it, as they block no placement). The bounding box of
 /// its shape (`Shape::bound_half`), a turned Silhouette's for one that turns with its facing, as invariant I2 tests it.
 fn ground_box(o: &Object) -> Option<(Vec2, Vec2)> {
     let def = o.def();
@@ -41,9 +41,9 @@ fn ground_box(o: &Object) -> Option<(Vec2, Vec2)> {
 }
 
 impl Sim {
-    /// `factions/syndicate/structures/laser_turret.md`: "**only active inside its Tunnel's area**": whether `o` is an
+    /// `factions/syndicate/structures/laser_turret.md`: **only active inside its Tunnel's area**: whether `o` is an
     /// active turret now (`popup::is_active`): a turret in operation inside the current Tunnel Area of one of its
-    /// owner's Tunnels in operation, its parent. Derived, never stored (plan decision T50).
+    /// owner's Tunnels in operation, its parent. Derived, never stored.
     pub fn is_active_turret(&self, o: &Object) -> bool {
         popup::is_active(o, self.objects.values().filter(|t| t.tunnel.is_some()))
     }

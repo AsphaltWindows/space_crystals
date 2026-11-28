@@ -26,9 +26,9 @@ pub(super) fn walking_keys(
 
 impl Sim {
     /// The starting objects are in: every player knows the neutral objects the map placed, from records of them
-    /// (design change 0159: "known from the start (pathing and memory), like terrain", `Vision::seed`), and nothing
-    /// of the others' starting layouts; in a game that starts explored (`SimConfig::start_explored`, design change
-    /// 0416) every tile is Explored for every player besides, so those records show from the start; tick 0 already
+    /// (known from the start (pathing and memory), like terrain, `Vision::seed`), and nothing
+    /// of the others' starting layouts; in a game that starts explored (`SimConfig::start_explored`) every tile is
+    /// Explored for every player besides, so those records show from the start; tick 0 already
     /// shows what they see, and remembers what it saw; and the grids are built from all of it (`paths::knowledge`),
     /// for the units the game starts with.
     pub(super) fn settle_start(&mut self) {
@@ -46,7 +46,7 @@ impl Sim {
         self.events.clear();
     }
 
-    /// Slice M5-Z2 (`paths`, *Which grids*): the grids of every unit in the game, on the map or held off it, and of
+    /// Slice (`paths`, *Which grids*): the grids of every unit in the game, on the map or held off it, and of
     /// every unit a producer has queued, those that are missing built now (`NavState::cover`). The grid sync steps
     /// call it, phase 5b and the end of the tick (`sim/phase.rs`), so that every unit that came into the game since
     /// has its grid before it moves or plans, and the spot a queued or held unit comes out at is checked on its grid.
@@ -55,14 +55,14 @@ impl Sim {
         self.nav.cover(&self.map, keys);
     }
 
-    /// The grid a unit of `kind` walks on, built now if it is missing (slice M5-Z2, `NavState::cover`): for a unit
+    /// The grid a unit of `kind` walks on, built now if it is missing (`NavState::cover`): for a unit
     /// that comes into the game, or comes to walk on another grid, between two grid syncs, whose grid may be read
     /// meanwhile (a debug spawn, `Sim::apply_command`; a change of kind, `Sim::change_kind`).
     pub(in crate::sim) fn cover_kind(&mut self, kind: ObjectKind) {
         self.nav.cover(&self.map, paths::key_of(kind));
     }
 
-    /// The grids of every unit type there is, as every game had them before slice M5-Z2, built now: for the tests
+    /// The grids of every unit type there is, as every game had them before built now: for the tests
     /// that compare grids built late with grids built from the start.
     #[cfg(test)]
     pub(crate) fn build_every_grid(&mut self) {
@@ -95,7 +95,7 @@ impl Sim {
     }
 
     /// The true grid of `(class, size)`: the game's ([`Sim::nav`]), or, with no unit in the game that walks on it, the
-    /// one the first would build (slice M5-Z2, `NavState::fresh_grid`), as of the end of the latest tick: for the
+    /// one the first would build (`NavState::fresh_grid`), as of the end of the latest tick: for the
     /// tests and the tools that look at the ground of a class whose units the game may not have.
     pub fn true_grid(&self, class: NavClass, size: u8) -> Cow<'_, NavGrid> {
         match self.nav.nav().grid(class, size) {
@@ -126,7 +126,7 @@ impl Sim {
         self.nav.counters()
     }
 
-    /// The work of AttackMove's reach rule in the most recent [`Sim::step`] (`orders::reach`, design change 0230): the
+    /// The work of AttackMove's reach rule in the most recent [`Sim::step`] (`orders::reach`): the
     /// paths planned to judge enemies. Output for tests and timings, not state.
     pub fn reach_counters(&self) -> crate::orders::ReachCounters {
         self.nav.reach_counters()

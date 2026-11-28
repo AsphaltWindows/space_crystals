@@ -1,5 +1,5 @@
-//! **What the worker goes by** (design change 0139, `core/vision.md > Explored > Targeting remembered objects`:
-//! "Nothing about the real state leaks"): its patch as its owner knows it (`World::known_patch`, the target view of
+//! **What the worker goes by** (`core/vision.md > Explored > Targeting remembered objects`):
+//! its patch as its owner knows it (`World::known_patch`, the target view of
 //! `crate::targets`), as every order on an object does. A patch the owner sees is the patch as it is. One out of its
 //! sight is where the owner remembers it, standing or not, mined by others or not, plated since or not; and so are
 //! the patches the worker looks round among and the objects it stands clear of on its way (`World::known_fixed`). A
@@ -7,8 +7,8 @@
 //! (`World::known_station`).
 //! The map's patches are known from the start. A Gather on a patch out of its owner's sight
 //! notes where the owner remembers it (`state::Gather::spot`), so that if the patch turns out gone once the worker
-//! sees its place, the order goes on as for a patch that ran out: there, it looks round (0139: "Gather: the redirect
-//! rules").
+//! sees its place, the order goes on as for a patch that ran out: there, it looks round (Gather: the redirect
+//! rules).
 
 use crate::orders::OrderKind;
 use crate::orders::state::Gather;
@@ -23,9 +23,9 @@ pub(super) enum Site {
     /// which counts as standing where the owner remembers it until the owner sees its place.
     Patch(KnownPatch),
     /// The shape of a patch that is gone for the workers: one under a plate, or one gone to the owner, where
-    /// it was (design change 0134, `state::Gather::spot`).
+    /// it was (`state::Gather::spot`).
     Gone(Shape),
-    /// A Supply Delivery Station the owner knows of (slice M4-I, `super::station`). Stations never leave the game,
+    /// A Supply Delivery Station the owner knows of (`super::station`). Stations never leave the game,
     /// so a Gather on one is never on its way to where one was.
     Station(KnownStation),
     /// Nothing to head for: the order names no patch or station the owner knows of (a Drop Off, or a save edited by
@@ -48,7 +48,7 @@ pub(super) fn site(kind: OrderKind, state: &Gather, unit: &Unit, world: &World) 
     }
 }
 
-/// Design change 0139 (module docs): a Gather notes where its patch is while the patch is out of its owner's sight,
+/// (module docs): a Gather notes where its patch is while the patch is out of its owner's sight,
 /// so that it heads on there if the patch turns out gone (`state::Gather::spot`). In sight, it goes by the patch. A
 /// patch gone to the owner leaves the spot as it is: where the patch was.
 pub(super) fn note_spot(kind: OrderKind, state: &mut Gather, unit: &Unit, world: &World) {

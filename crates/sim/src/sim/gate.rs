@@ -3,7 +3,7 @@
 //!
 //! This file holds what every command shares: the reasons for a rejection ([`Reject`]), what a passed command
 //! resolved ([`Checked`]), the dispatch by command ([`Sim::check`]) and the lookups of the objects a command names.
-//! Each family of commands has its own checks (plan decision T28): orders and abilities in `gate/orders.rs`, debug
+//! Each family of commands has its own checks: orders and abilities in `gate/orders.rs`, debug
 //! commands in `gate/debug.rs`, production in `sim/producers.rs`, construction in `sim/construction.rs`, the Tunnels'
 //! in `sim/network.rs`, the buildings that hold units' in `sim/holding.rs`, the casts in
 //! `sim/casts.rs`, and the supply loop's orders and schedules in `gate/supply_run.rs`.
@@ -131,7 +131,7 @@ impl Sim {
     /// command through it before applying it, each against the state the earlier commands of the tick left. In
     /// order, it checks that:
     /// 1. the issuing player is in the game, the game isn't over ([`Reject::GameOver`]) and the player isn't defeated
-    ///    ([`Reject::Defeated`]: every command, debug commands included, design change 0101);
+    ///    ([`Reject::Defeated`]: every command, debug commands included);
     /// 2. a debug command comes while [`super::SimConfig::debug`] is on;
     /// 3. every object the command refers to exists, and every object a player's own order, ability, production or
     ///    construction command commands belongs to that player (debug commands may refer to anyone's objects). These
@@ -139,7 +139,7 @@ impl Sim {
     ///    (`docs/movement.md > 3`);
     /// 4. the command's own rules hold: an order's size and target (which the player must see, [`Reject::NotVisible`]),
     ///    and for an Attack, units that can attack now ([`Reject::CannotAttack`]) with a weapon that can hit the
-    ///    target's domain ([`Reject::CannotHit`], slice M6-GF), for an Attack Ground, a point on the
+    ///    target's domain ([`Reject::CannotHit`]), for an Attack Ground, a point on the
     ///    map and units that can target the ground ([`Reject::CannotTargetGround`]), for a Shroud, units that
     ///    cast it ([`Reject::LacksAbility`]) with the energy it needs to start ([`Reject::NotEnoughEnergy`]),
     ///    for a Reverse, units that can back up ([`Reject::CannotReverse`]), for a Target Lock, an enemy's

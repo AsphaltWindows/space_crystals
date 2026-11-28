@@ -31,8 +31,8 @@ fn current_order(o: &Object) -> Option<OrderKind> {
 }
 
 impl Sim {
-    /// `factions/gdo/economy.md > SupplyTower > On Placement`: "One Supply Chopper is spawned on the tower at no
-    /// additional cost (included in tower's construction cost). This chopper is automatically attached to the tower":
+    /// `factions/gdo/economy.md > SupplyTower > On Placement`: One Supply Chopper is spawned on the tower at no
+    /// additional cost (included in tower's construction cost). This chopper is automatically attached to the tower:
     /// a chopper of the tower's def's kind (`SupplyTowerDef::chopper`) comes into the game down on its spot, attached
     /// to it, for the tower's owner, as the tower is placed (`Sim::apply_construction`). Not for a tower a map or a
     /// debug spawn puts in the game, which places the one object it names: **Placeholder (not in the design: whether a
@@ -61,8 +61,8 @@ impl Sim {
         self.cover_kind(def.chopper);
     }
 
-    /// `factions/gdo/economy.md > SupplyTower > Landing and Attachment`: "Any command given to an attached Supply
-    /// Chopper breaks its attachment to the tower": each chopper among `units`, which a player's order command goes to
+    /// `factions/gdo/economy.md > SupplyTower > Landing and Attachment`: Any command given to an attached Supply
+    /// Chopper breaks its attachment to the tower: each chopper among `units`, which a player's order command goes to
     /// (`Sim::apply_command`), is unattached. The schedule's own orders (`Sim::step_schedules`) break nothing.
     pub(super) fn detach(&mut self, units: &[ObjectId]) {
         for id in units {
@@ -72,8 +72,8 @@ impl Sim {
         }
     }
 
-    /// `factions/gdo/economy.md > SupplyTower > AwaitingTarget[ScheduleDeliveries] resolution`: "sets ScheduledSDS to
-    /// the clicked station" for each of `towers` (the gate's: the player's, each with a chopper attached). A tower
+    /// `factions/gdo/economy.md > SupplyTower > AwaitingTarget[ScheduleDeliveries] resolution`: sets ScheduledSDS to
+    /// the clicked station for each of `towers` (the gate's: the player's, each with a chopper attached). A tower
     /// keeps it when its chopper's attachment breaks, its deliveries waiting for an attached chopper again:
     /// **Placeholder (not in the design: a schedule whose tower has no chopper attached any more)**.
     pub(super) fn schedule(&mut self, towers: &[ObjectId], station: ObjectId) {
@@ -86,21 +86,21 @@ impl Sim {
 
     /// `factions/gdo/economy.md > SupplyTower > Scheduled Deliveries`, before phase 5a, for the towers before
     /// `first_new`: each player's scheduled towers in operation with a chopper attached, station by station.
-    /// - "**Only one chopper flies to that SDS at a time**": none leaves while one of them has a Pick Up Supplies there
+    /// - **Only one chopper flies to that SDS at a time**: none leaves while one of them has a Pick Up Supplies there
     ///   (one player's: **Placeholder (not in the design: whether two players' schedules on one station wait for each
     ///   other)**, they don't).
-    /// - "**Priority: closest tower with a chopper ready to depart goes first**": of the choppers ready (idle, down on
+    /// - **Priority: closest tower with a chopper ready to depart goes first**: of the choppers ready (idle, down on
     ///   their own tower), the one whose tower is nearest the station, centre to centre (the lower id of two as near).
-    /// - "The attached chopper automatically departs at a time calculated so it arrives at the SDS simultaneously with
-    ///   the next expected supply delivery": it leaves once the station's Supplies are due ([`supply_run::due_in`]) no
+    /// - The attached chopper automatically departs at a time calculated so it arrives at the SDS simultaneously with
+    ///  the next expected supply delivery: it leaves once the station's Supplies are due ([`supply_run::due_in`]) no
     ///   later than its lead: its take-off, its flight by the drag model's estimate along the straight line
     ///   (`movement::flight_ticks`, **from a distance-and-drag estimate**, not by simulating ahead) and its landing,
     ///   with [`SCHEDULE_MARGIN_TICKS`]; it waits over the station for what the margin leaves, and so is down on it
-    ///   as the delivery comes (`Sim::step_supply_runs`). "If the travel distance is too long or deliveries at the SDS
-    ///   are too frequent, the chopper departs immediately after dropping off supplies": its lead is past the
+    ///  as the delivery comes (`Sim::step_supply_runs`). If the travel distance is too long or deliveries at the SDS
+    ///  are too frequent, the chopper departs immediately after dropping off supplies: its lead is past the
     ///   delivery as it is ready.
-    /// - "After picking up supplies, the chopper returns to the tower, drops off supplies, and waits for the next
-    ///   departure": it gets a Pick Up Supplies there and a Drop Off Supplies at its tower behind it, as the schedule's
+    /// - After picking up supplies, the chopper returns to the tower, drops off supplies, and waits for the next
+    ///  departure: it gets a Pick Up Supplies there and a Drop Off Supplies at its tower behind it, as the schedule's
     ///   own orders, which keep its attachment.
     pub(super) fn step_schedules(&mut self, first_new: ObjectId) {
         let scheduled: Vec<(ObjectId, ObjectId, PlayerId)> = (self.objects.range(..first_new).map(|(_, o)| o))

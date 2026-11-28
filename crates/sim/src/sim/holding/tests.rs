@@ -1,5 +1,5 @@
 //! Buildings that hold units, where a test needs the sim's inside: the mark Eject All leaves on a unit inside
-//! (`Held::leaving`, slice M5-F2's). (An Armory under construction, which no Enter gets into, is
+//! (`Held::leaving`). (An Armory under construction, which no Enter gets into, is
 //! `tests/holding/entering.rs`'s, on a site its Recruits build.)
 
 use glam::Vec2;

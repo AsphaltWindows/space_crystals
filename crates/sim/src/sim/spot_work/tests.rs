@@ -1,7 +1,7 @@
 //! The spots' step in a game, with test defs (`defs::test_defs`) for what the design's types can't show: a site that
-//! lasts as long as a test needs, for the Recruits waiting further out and moving in as room frees (design change
-//! 0339: "Recruits still walking, waiting for a spot or doing anything else add nothing"), and the oblong footprints
-//! with ABAC lettering, 2 × 3 and 2 × 4, at all four rotations (the Director's note 2 of slice M5-E: the ten Cults
+//! lasts as long as a test needs, for the Recruits waiting further out and moving in as room frees (
+//! Recruits still walking, waiting for a spot or doing anything else add nothing), and the oblong footprints
+//! with ABAC lettering, 2 × 3 and 2 × 4, at all four rotations (the Director's note 2 of the ten Cults
 //! buildings to come are data alone).
 
 use glam::Vec2;
@@ -197,9 +197,9 @@ fn those_who_wait_further_out_move_in_as_room_frees() {
     assert_eq!(moved_in, 2);
 }
 
-/// The site waits for the order's own Recruits to step off its footprint (design change 0362,
-/// `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`: "the site **waits** for Recruits
-/// of the same order who stand on the footprint to step off, then starts"), so none may stand still there. #1 stands at
+/// The site waits for the order's own Recruits to step off its footprint (`factions/cults/economy.md > Cults Building
+/// Mechanics > Group construction rules`: the site **waits** for Recruits
+/// of the same order who stand on the footprint to step off, then starts), so none may stand still there. #1 stands at
 /// its spot west of the footprint, #2 on its middle; as #2 walks off, its walk ends where it stands, still on the
 /// footprint, as a walk that found no way left does. It doesn't take that place as its spot (`Sim::step_spots`): within
 /// `RESPOT_TICKS` it looks for one again and walks off, and the site starts, with no failure.

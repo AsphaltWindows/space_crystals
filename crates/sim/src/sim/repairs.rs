@@ -1,24 +1,24 @@
-//! The repairs in a game (slice M5-N8, plan decision T83; `crate::repair`, `orders::repair`): in the economy phase,
+//! The repairs in a game (`crate::repair`, `orders::repair`): in the economy phase,
 //! right after the sites' step (`sim/sites.rs`), each object that repairers are at work on regains HP for each of them,
 //! and its owner pays for it; the Repair orders that are over end.
 //!
 //! - **Who is at work** (`spot_work::at_work`, as a site's builders are counted): each unit whose current order is a
 //!   Repair of an object it can repair now (`repair::can_repair`), standing within reach of its edge, its walk over.
 //!   A Repair of an object it can't repair any more ends: one at full HP, no longer its owner's (a Laser Turret whose
-//!   Tunnel is lost is nobody's, design change 0360), or no longer complete. One whose object left the game ended in
+//!  Tunnel is lost is nobody's), or no longer complete. One whose object left the game ended in
 //!   the removal path (`Sim::forget_references`).
 //! - **The HP**: `n` repairers at work restore `n` × MaxHP / the repair's frames (`repair::Terms::frames`) in the tick,
-//!   up to the MaxHP: "several repairers on one target repair **faster, scaling linearly** (2 repairers = twice the
-//!   rate), as construction does" (`factions/cults/units/recruit.md > Repair`). Those that repair it for free first,
+//!  up to the MaxHP: several repairers on one target repair **faster, scaling linearly** (2 repairers = twice the
+//!  rate), as construction does (`factions/cults/units/recruit.md > Repair`). Those that repair it for free first,
 //!   then those that pay (**Placeholder (not in the design: free and paying repairers on one object)**, which no
 //!   faction has yet: the Agent's free Tunnel is no one else's to repair).
 //! - **The price** (`repair::step_of`): the HP the paying repairers restore costs the crystals of the steps of the
-//!   repair's price it enters, taken from the owner's bank as it is restored ("paid gradually as HP is restored"). A
+//!  repair's price it enters, taken from the owner's bank as it is restored (paid gradually as HP is restored). A
 //!   bank short of them pays what it holds, the HP going no further than the top of the last step paid for
 //!   (`repair::top_of_step`): the bank never goes below 0.
-//! - **The end** (design change 0329, `factions/cults/units/recruit.md > Repair`: "repairers **stop once the target is
+//! - **The end** (`factions/cults/units/recruit.md > Repair`: repairers **stop once the target is
 //!   at full HP**; if the player **runs out of Space Crystals** mid-repair, the order **ends** (they stop; a free
-//!   Tunnel repair never runs out)"): at full HP, the current Repair of every unit on the object ends; when its
+//!  Tunnel repair never runs out)): at full HP, the current Repair of every unit on the object ends; when its
 //!   owner's bank can't pay for the next step, that of every unit that pays for it does, those still on their way
 //!   included (**Placeholder (not in the design: whether the repairers on their way stop too)**: the order ends for
 //!   all who pay). Their queued orders go on from the next tick (`orders::update`). A Repair given while the bank is

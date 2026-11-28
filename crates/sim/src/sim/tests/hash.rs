@@ -79,7 +79,7 @@ fn state_hash_covers_every_field() {
     obj(&mut base, plate.0).constructor = Some(Constructor::Ready {
         kind: ObjectKind::Generator,
     });
-    // A tier (any object may hold one here, plan decision T39).
+    // A tier (any object may hold one here).
     obj(&mut base, plate.0).tunnel = Some(crate::tunnel::TunnelState::at(2));
     // Shields and a conversion under way (any unit may hold them here).
     obj(&mut base, 3).shields = Some(7.5);
@@ -316,7 +316,7 @@ fn state_hash_covers_every_field() {
             obj(s, 3).tunnel = Some(crate::tunnel::TunnelState::at(2));
         }),
         ("tunnel tier", |s| obj(s, 4).tunnel.as_mut().unwrap().tier = 3),
-        // A Cults unit's lineage (plan decision T56; any unit may hold one here), one entry per Recruit.
+        // A Cults unit's lineage (any unit may hold one here), one entry per Recruit.
         ("lineage", |s| obj(s, 3).lineage = vec![ObjectId(4)]),
         ("lineage entries", |s| {
             obj(s, 3).lineage = vec![ObjectId(4), ObjectId(4)]
@@ -337,8 +337,8 @@ fn state_hash_covers_every_field() {
     }
 }
 
-/// A unit's lineage (`Object::lineage`, plan decision T56; one entry per Recruit it embodies, the Director's
-/// amendment for design change 0319, slice M5-C) is part of the state while it has an entry: hashed, by the Halls it
+/// A unit's lineage (`Object::lineage`; one entry per Recruit it embodies, the Director's
+/// amendment for) is part of the state while it has an entry: hashed, by the Halls it
 /// names, how many and in their order, and saved. While it has none, nothing of it is hashed, and an object's file has
 /// no `lineage` key and loads with none, so that the states and the files without one are as they were before it
 /// existed (the goldens stand).

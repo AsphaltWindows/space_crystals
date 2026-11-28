@@ -1,42 +1,42 @@
-//! A group's Build (plan decision T59, slice M5-E): the workers that share builds (`WorkerDef::shares_builds`, the
+//! A group's Build: the workers that share builds (`WorkerDef::shares_builds`, the
 //! Recruits) take a Build together, and build its one site from outside it — `factions/cults/economy.md > Build
-//! Command`: "Select one or more Recruits", "All selected Recruits walk to the location and begin construction from
-//! outside the site"; `factions/cults/economy.md > Cults Building Mechanics`.
+//! Command`: Select one or more Recruits, All selected Recruits walk to the location and begin construction from
+//! outside the site; `factions/cults/economy.md > Cults Building Mechanics`.
 //!
 //! - **The ticket** ([`Ticket`]): a Build given to several such workers at once is one order, which each of them holds,
 //!   current or queued: the same owner, kind, origin and orientation. Derived from the orders, never stored. It is one
 //!   lingering ghost (`Sim::pending_builds`), one structure for the price of the next (`Sim::owned_for_price`), and is
-//!   paid once, as it is given ([`Sim::give_shared_build`]; `factions/cults/economy.md > Build Command`: "the
+//!  paid once, as it is given ([`Sim::give_shared_build`]; `factions/cults/economy.md > Build Command`: the
 //!   building's Space Crystals cost is deducted as soon as the build order is given (the order requires enough Space
-//!   Crystals at that moment)").
+//!  Crystals at that moment)).
 //! - **The gate** ([`Sim::check_shared_build`]): every builder among the units takes it, so no
 //!   `Reject::SeveralConstructors`; and a Build queued with Shift is a further building, built after the earlier ones,
-//!   so no `Reject::ConstructorBusy` (design change 0072: Shift chains). Its TechPrerequisite, its price and its site
+//!  so no `Reject::ConstructorBusy` (Shift chains). Its TechPrerequisite, its price and its site
 //!   are checked as for one worker's, its site with the whole group left out ([`Sim::group_build_check`]).
 //! - **The refunds** (`Sim::refund_builds`): in full, once, when its last holder drops it before its site starts:
-//!   re-ordered, killed, gone into a building, or failed together (`factions/cults/economy.md > Build Command`: "if
+//!  re-ordered, killed, gone into a building, or failed together (`factions/cults/economy.md > Build Command`: if
 //!   the build order is cancelled before the building is placed (the Recruits are given another order before arriving,
-//!   or placement fails validation on arrival), the full Space Crystals cost is refunded"). Design change 0340
-//!   (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`): "the cost is refunded only
+//!  or placement fails validation on arrival), the full Space Crystals cost is refunded).
+//!  `factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`: the cost is refunded only
 //!   once **no Recruit of the group still holds the order**"; "**All builders killed** before the start: **full
 //!   refund**"; "each queued building is refunded in full when its **last holder drops it** before its construction
-//!   starts".
-//! - **The walk**: each holder walks to its own spot beside the footprint, round it (`crate::spot_work`, design change
-//!   0339's wall-hug), the spots' step's, not to the footprint's centre (`orders::build`).
+//!  starts.
+//! - **The walk**: each holder walks to its own spot beside the footprint, round it (`crate::spot_work` wall-hug), the
+//!  spots' step's, not to the footprint's centre (`orders::build`).
 //! - **The start** ([`Sim::arrive_together`], from the arrivals' step right after phase 5a): at the first holder that
 //!   ends its walk within reach of the footprint, by the check on arrival on the truth (`core/entities.md > Placement
-//!   Validation > Worker-Built Structures`: "validates on arrival"); design change 0339
-//!   (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`): "the site starts **as soon as
-//!   the first Recruit of the order arrives** (placement is checked then)". Design change 0362 (Q0130, the same
-//!   section): "the site **waits** for Recruits of the same order who stand on the footprint to step off, then starts.
-//!   Only other units fail it". So the check runs twice ([`Sim::arrival_check_without`]): with nobody left out, the
+//!  Validation > Worker-Built Structures`: validates on arrival);
+//!  (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`): the site starts **as soon as
+//!  the first Recruit of the order arrives** (placement is checked then). In the same
+//!  section the site **waits** for Recruits of the same order who stand on the footprint to step off, then starts.
+//!  Only other units fail it. So the check runs twice ([`Sim::arrival_check_without`]): with nobody left out, the
 //!   site starts; else with the order's holders left out, anything that still blocks it fails the order; else only its
 //!   own Recruits stand on the footprint, and the site waits, checked again each tick, as they walk off to their spots
 //!   beside it, the quickest way (`Sim::leg`). One whose walk ended on the footprint, short of its spot, looks for one
 //!   again (`Sim::step_spots`), so the site never waits on a Recruit standing still. A holder of the order counts
-//!   whether it holds it current or queued: design change 0372 (answering Q0131, the same section): "**A Recruit
+//!  whether it holds it current or queued: (the same section): **A Recruit
 //!   holding this Build queued** behind another order (a Shift chain) counts as one of the order's own Recruits ...:
-//!   the site waits until it steps off, e.g. once it has finished the earlier building and walks over". So the site
+//!  the site waits until it steps off, e.g. once it has finished the earlier building and walks over. So the site
 //!   waits for it as long as its current order keeps it on the footprint, an Assist of the building beside it until
 //!   that is built, then it walks off to build this one (the ghost leaves the whole group out too,
 //!   `group_build_check`). The site comes into the game on the
@@ -45,8 +45,8 @@
 //!   Assist of the site (`OrderKind::Assist`, `orders::assist`), the current ones keeping their spots and walks. A
 //!   `SimEvent::SiteStarted` names the first arrival.
 //! - **The failure**: a check on arrival that fails with the holders left out (another unit on the footprint, of any
-//!   player, or else its ground), or every holder's walk over and none within reach, fails the whole order (0339: "the
-//!   whole order fails (refunded once in full ...)", "nothing retries"): it goes from every holder, current and queued,
+//!  player, or else its ground), or every holder's walk over and none within reach, fails the whole order (the
+//!  whole order fails (refunded once in full...), nothing retries): it goes from every holder, current and queued,
 //!   the current ones stop, a `SimEvent::BuildFailed` names the first arrival (or the holder with the lowest id) with
 //!   the problems of that check, and the ticket is refunded once.
 
@@ -186,7 +186,7 @@ impl Sim {
         (self.objects.values()).any(|o| !except.contains(&o.id) && holds_ticket(o, ticket))
     }
 
-    /// The units that hold `ticket`, current or queued: the Recruits of the order (design change 0362, module docs).
+    /// The units that hold `ticket`, current or queued: the Recruits of the order (module docs).
     fn holders(&self, ticket: Ticket) -> Vec<ObjectId> {
         (self.objects.values())
             .filter(|o| holds_ticket(o, ticket))
@@ -235,8 +235,8 @@ impl Sim {
     /// The arrivals of `ticket` (module docs), from the arrivals' step, which found a holder whose walk is over: its
     /// site starts at the first holder within reach of the footprint if the check on arrival allows it with nobody
     /// left out; the order fails if that check doesn't with its holders left out, or if every holder's walk is over and
-    /// none is within reach. Otherwise it waits: for its own Recruits on the footprint to step off (design change
-    /// 0362), or for the holders on their way.
+    /// none is within reach. Otherwise it waits: for its own Recruits on the footprint to step off, or for the holders
+    /// on their way.
     pub(in crate::sim) fn arrive_together(&mut self, ticket: Ticket) {
         let Some(site) = ticket.site() else {
             return;

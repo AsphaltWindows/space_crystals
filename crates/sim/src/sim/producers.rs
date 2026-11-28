@@ -1,10 +1,10 @@
-//! Production in the sim (slice M2-D2; `crate::production` has the state and the rules it runs): the application of
+//! Production in the sim (`crate::production` has the state and the rules it runs): the application of
 //! `Command::Production`, whose gate is `producers/queuing.rs`, the producers' step of the economy phase
-//! (`producers/step.rs`, with the start check of design change 0143), the release of a finished unit
+//! (`producers/step.rs`, with the start check of), the release of a finished unit
 //! (`producers/release.rs`; a vehicle's parking round a taken rally point, `producers/park.rs`), and the
 //! refund when a producer leaves the game. A producer that holds units makes them of its units inside
-//! (`producers/pool.rs`, slice M5-F2). A Temple researches on its queue, staffed by the units inside
-//! (`producers/research.rs`, slice M5-N3).
+//! (`producers/pool.rs`). A Temple researches on its queue, staffed by the units inside
+//! (`producers/research.rs`).
 
 mod park;
 pub(super) mod pool;
@@ -49,7 +49,7 @@ fn producer(o: &Object) -> Option<(&Production, &'static ProductionDef)> {
 
 /// Sets the RallyPoint of `o`, a building of a type that has one (`crate::production::takes_rally`), to
 /// `rally`. An unfinished one's production waits for its completion (`super::transform::hold_back`), but not its rally
-/// point (design change 0396: "RallyPoint state must exist from the start of construction"): until then a production
+/// point (RallyPoint state must exist from the start of construction): until then a production
 /// of its own holds the rally point alone, nothing queued, which its completion keeps (`Sim::start_functions`), and it
 /// has none while it has no rally point, so that the states of games that set no such rally point are as they were
 /// before (the goldens).
@@ -91,8 +91,8 @@ impl Sim {
     /// What producer `id` is working on (`factions/gdo/structures/barracks.md > BarracksInstanceState`:
     /// CurrentBuild and CurrentBuildProgress), for the interface: `None` for an object that produces nothing or has
     /// an empty queue. `waiting` says the unit is finished and held inside because the exit doorway is occupied
-    /// (design change 0085: shown at 100%); `blocked` names the army cap the unit waits for at 0% (design change
-    /// 0143: the owner's Unit Control or Beacon Capacity).
+    /// (shown at 100%); `blocked` names the army cap the unit waits for at 0% (
+    /// The owner's Unit Control or Beacon Capacity).
     pub fn production_status(&self, id: ObjectId) -> Option<ProductionStatus> {
         let o = self.objects.get(&id)?;
         let (production, def) = producer(o)?;
@@ -124,11 +124,11 @@ impl Sim {
                         (QueueEntry::Research { tech }, _) => SimEvent::ResearchQueued { producer: id, tech },
                         (QueueEntry::Release | QueueEntry::Augment { .. }, None) => continue,
                     };
-                    // "deducts 50 Space Crystals from player, adds Peacekeeper to BuildQueue" (the gate checked
+                    // deducts 50 Space Crystals from player, adds Peacekeeper to BuildQueue (the gate checked
                     // the bank, each producer after what the ones before it took); a Release is free, an
-                    // augmentation order paid as a unit is ("Queuing an order immediately deducts its Space Crystals
-                    // cost"). A recipe's Supplies with its crystals, both or neither ("deducts 100 Space
-                    // Crystals and 1 Supply").
+                    // augmentation order paid as a unit is (Queuing an order immediately deducts its Space Crystals
+                    // cost). A recipe's Supplies with its crystals, both or neither (deducts 100 Space
+                    // Crystals and 1 Supply).
                     let paid = (self.players.iter_mut().find(|p| p.id == player)).is_some_and(|p| {
                         p.crystals >= cost
                             && p.supplies >= supplies
@@ -161,11 +161,11 @@ impl Sim {
                     let Some((entry, reserved)) = o.production.as_mut().and_then(Production::cancel_last) else {
                         continue;
                     };
-                    // "removes last entry from BuildQueue, refunds full cost to player". The army cost goes with the
-                    // unit in production, and a waiting one never took any: "the player can
-                    // still cancel it for a full refund". A pool producer's entry "returns its reserved Recruit to
-                    // StoredRecruits" (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`).
-                    // Its Supplies with its crystals ("refunded with them on cancel").
+                    // removes last entry from BuildQueue, refunds full cost to player. The army cost goes with the
+                    // unit in production, and a waiting one never took any: the player can
+                    // still cancel it for a full refund. A pool producer's entry returns its reserved Recruit to
+                    // StoredRecruits (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`).
+                    // Its Supplies with its crystals (refunded with them on cancel).
                     let refund = Refund::Full.of(def.map_or(0, |def| entry.cost(def)));
                     let supplies = Refund::Full.of(def.map_or(0, |def| entry.supplies(def)));
                     if let Some(p) = self.players.iter_mut().find(|p| p.id == player) {
@@ -180,8 +180,8 @@ impl Sim {
                 for id in producers {
                     let rally = match target {
                         Target::Point(p) => Some(Rally::Point(p)),
-                        // Design change 0086: "Setting a production building's rally point on the building itself
-                        // clears it (RallyPoint = None)."
+                        // Setting a production building's rally point on the building itself
+                        // clears it (RallyPoint = None).
                         Target::Object(target) if target == id => None,
                         Target::Object(target) => self.rally_on(player, target),
                     };
@@ -194,16 +194,15 @@ impl Sim {
     }
 
     /// `factions/gdo/structures/barracks.md > Destroyed while producing`: object
-    /// `id` is about to leave the game. If it produces units, its whole BuildQueue is refunded to its owner "as if
-    /// cancelled", the unit in production and a finished one still waiting inside included: the full Space
+    /// `id` is about to leave the game. If it produces units, its whole BuildQueue is refunded to its owner as if
+    /// cancelled, the unit in production and a finished one still waiting inside included: the full Space
     /// Crystals cost of each. Of their army cost only the unit in production's goes, being
-    /// the only one that took any ("Unit Control released for the unit in production"); a producer that waited for
+    /// the only one that took any (Unit Control released for the unit in production); a producer that waited for
     /// room frees nothing. A pool producer's entries give their units back to the pool
     /// (`Sim::unreserve`), which come out as they are, Recruits, when the building leaves the game
-    /// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`: "Orders are cancelled with
-    /// a full refund"; "a Recruit mid-training comes out as a Recruit"; `sim/holding/evacuation.rs`): all but a
-    /// finished one, which the evacuation took off the queue first, its unit coming out trained (design change 0349
-    /// point 3).
+    /// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`: Orders are cancelled with
+    /// a full refund; a Recruit mid-training comes out as a Recruit; `sim/holding/evacuation.rs`): all but a
+    /// finished one, which the evacuation took off the queue first, its unit coming out trained (point 3).
     pub(super) fn refund_production(&mut self, id: ObjectId) {
         let Some(o) = self.objects.get_mut(&id) else {
             return;
@@ -215,7 +214,7 @@ impl Sim {
         let owner = o.owner;
         for (entry, reserved) in production.take_queue() {
             let refund = Refund::Full.of(entry.cost(def));
-            // Its Supplies with its crystals, "as if cancelled".
+            // Its Supplies with its crystals, as if cancelled.
             let supplies = Refund::Full.of(entry.supplies(def));
             if let Some(p) = self.players.iter_mut().find(|p| Some(p.id) == owner) {
                 p.credit_crystals(refund);

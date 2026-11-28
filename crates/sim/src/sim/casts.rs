@@ -1,27 +1,27 @@
-//! The casts of the area abilities (plan decision T76, `Command::Cast`; `factions/cults/structures/shrine.md >
+//! The casts of the area abilities (`Command::Cast`; `factions/cults/structures/shrine.md >
 //! Abilities`): the gate's checks ([`Sim::check_cast`]), the part of them the panel greys Q and W by
 //! ([`Sim::can_cast`]), and the cast, in the commands phase ([`Sim::cast`]), whose buffs are `crate::buffs`'.
 //! The Prayer-mobile's Inspire and Suppress are casts too, round it and ahead of it (`AbilityArea`), which its R and F
-//! send at once ("instant, no target"). (M6-GR, plan decision T92) So is the Radar Station's Scan, free but on a
+//! send at once (instant, no target). So is the Radar Station's Scan, free but on a
 //! cooldown (`crate::cooldown`), cast at any point of the map, whose effect is sight (`crate::vision::scans`).
 //!
 //! The gate takes a cast when:
 //! - one of the casters, the player's, casts the ability (`StructureDef::abilities`; a unit's spells,
 //!   `SpellDef::Cast`), else [`Reject::LacksAbility`];
 //! - one of those is in operation (`Object::is_operational`), not a site, else [`Reject::UnderConstruction`];
-//! - one of those has the energy it costs (`factions/cults/structures/shrine.md > Abilities`: "spend Shrine
-//!   energy"; a free ability, Scan's, costs none), else [`Reject::NotEnoughEnergy`], and waits out no cooldown
-//!   (`Object::cooldown`), else [`Reject::CoolingDown`]: the first such one in id order casts ("each press casts from
-//!   one Shrine", Q0118; the client sends a press to the one Shrine of the ActiveGroup, which is Ungroupable;
-//!   the Prayer-mobile is too, "Groupable **false** (one cast spends one vehicle's energy, as for the Disciple)", and
-//!   the Radar Station, "**Groupable false** (user, 2026-11-26; Q0156: each Scan press scans from one station,
-//!   as the Shrine; Q, Tab, Q scans two places)", design change 0422). **Placeholder (not in the design: a command
+//! - one of those has the energy it costs (`factions/cults/structures/shrine.md > Abilities`: spend Shrine
+//!  energy; a free ability, Scan's, costs none), else [`Reject::NotEnoughEnergy`], and waits out no cooldown
+//!  (`Object::cooldown`), else [`Reject::CoolingDown`]: the first such one in id order casts (each press casts from
+//!  one Shrine; the client sends a press to the one Shrine of the ActiveGroup, which is Ungroupable;
+//!  the Prayer-mobile is too, Groupable **false** (one cast spends one vehicle's energy, as for the Disciple), and
+//!  the Radar Station, **Groupable false** (user, 2026-11-26: each Scan press scans from one station,
+//!  as the Shrine; Q, Tab, Q scans two places)). **Placeholder (not in the design: a command
 //!   naming several casters)**;
 //! - its point is finite, else [`Reject::OffMap`], and, for an ability cast at a point (the Shrine's), on the map,
 //!   else [`Reject::OffMap`], and the player sees it now, as the last tick left their vision
-//!   (`factions/cults/structures/shrine.md > Abilities`: "cast on an area anywhere the player currently has vision";
-//!   plan decision T76: "as a Place is judged by knowledge"): its tile is Visible, else [`Reject::OutOfSight`].
-//!   Scan's point is anywhere on the map, seen or not ("targeted: left-click any point on the map";
+//!  (`factions/cults/structures/shrine.md > Abilities`: cast on an area anywhere the player currently has vision;
+//!  as a Place is judged by knowledge): its tile is Visible, else [`Reject::OutOfSight`].
+//!  Scan's point is anywhere on the map, seen or not (targeted: left-click any point on the map;
 //!   `AbilityArea::AnyPoint`), else [`Reject::OffMap`].
 //!   An ability cast round or ahead of its caster takes its area from the caster, where the last tick left
 //!   it, its position and its facing, and the command's point names nothing: the client sends the caster's position.
@@ -47,7 +47,7 @@ use crate::vision::{Scan, VisibilityState};
 impl Sim {
     /// Which of `player`'s `casters` would cast `ability` now, wherever it is cast (module docs: the gate's checks but
     /// the point's): the first in id order that casts it, in operation, with the energy it costs and no
-    /// cooldown to wait out. What the panel greys the Shrine's Q and W by (plan decision T10), the
+    /// cooldown to wait out. What the panel greys the Shrine's Q and W by, the
     /// Prayer-mobile's R and F and the Radar Station's Q, and why it would refuse: [`Reject::CoolingDown`] if
     /// one has the energy but waits, else [`Reject::NotEnoughEnergy`].
     pub fn can_cast(&self, player: PlayerId, casters: &[ObjectId], ability: AreaAbility) -> Result<ObjectId, Reject> {
@@ -96,7 +96,7 @@ impl Sim {
                     return Err(Reject::OutOfSight);
                 }
             }
-            // Scan's: "any point on the map".
+            // Scan's: any point on the map.
             AbilityArea::AnyPoint => {
                 if !self.map.contains_point(at) {
                     return Err(Reject::OffMap);
@@ -107,8 +107,8 @@ impl Sim {
         Ok(Checked::Cast { caster, ability, at })
     }
 
-    /// Whether `player` sees the point `at` now, as the gate judges a cast's point (module docs: "anywhere the player
-    /// currently has vision"): on the map, on a tile Visible to them as the last tick left their vision. What the
+    /// Whether `player` sees the point `at` now, as the gate judges a cast's point (module docs: anywhere the player
+    /// currently has vision): on the map, on a tile Visible to them as the last tick left their vision. What the
     /// client's cast cursor shows by, and its click is taken by.
     pub fn sees_point(&self, player: PlayerId, at: Vec2) -> bool {
         self.map.contains_point(at) && self.vision.state(player, TilePos::containing(at)) == VisibilityState::Visible

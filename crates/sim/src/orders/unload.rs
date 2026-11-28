@@ -1,6 +1,6 @@
-//! The Unload All order's behaviour (`OrderKind::UnloadAll`, plan decision T94),
-//! `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "**Unloading**: **F: Unload All** (above
-//! ground only; they come out around it)" (`crate::carry`).
+//! The Unload All order's behaviour (`OrderKind::UnloadAll`),
+//! `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: **Unloading**: **F: Unload All** (above
+//! ground only; they come out around it) (`crate::carry`).
 //!
 //! - **It stops**: the order's start stops the carrier, as every order's but a Move to a point does
 //!   (`super::run::start`).
@@ -9,17 +9,17 @@
 //!   tracked vehicle brakes off its speed over a few ticks), then puts its passengers on the map round it and ends the
 //!   order; its queued orders go on from the next tick, as after any order that completed
 //!   (`systems/controls/commands.md > Unit Command`). So the behaviour itself never completes ([`run`]).
-//!   `systems/mechanics/carrying.md > Unloading`: "**On the move, it stops first**: the passengers come out once the
-//!   carrier is at rest".
+//!  `systems/mechanics/carrying.md > Unloading`: **On the move, it stops first**: the passengers come out once the
+//!  carrier is at rest.
 //! - **A queued Unload All** that starts with no one aboard, or with the carrier no longer one that loads, ends with no
 //!   unload: the gate judged it as it was given.
 //!
 //! **A Landing carrier's orders** (`systems/mechanics/carrying.md > Landing carrier`, `crate::carry`): its
 //! targeted Unload All (`OrderKind::UnloadAllAt`, [`run_at`]) and its Load (`OrderKind::Load`, [`run_load`]) fly it
 //! to land by Field landing, asking for it in each tick until it is on its spot (`Mover::land_at`;
-//! `systems/mechanics/aircraft_landing.md > Field landing`: "a blocked spot means the nearest free spot"). Down, the
-//! economy phase's steps do the rest and end the order (`Sim::step_unloads`, `Sim::step_loads`): "On the move, it stops
-//! first" is its landing. Neither behaviour completes by itself.
+//! `systems/mechanics/aircraft_landing.md > Field landing`: a blocked spot means the nearest free spot). Down, the
+//! economy phase's steps do the rest and end the order (`Sim::step_unloads`, `Sim::step_loads`): On the move, it stops
+//! first is its landing. Neither behaviour completes by itself.
 
 use glam::Vec2;
 

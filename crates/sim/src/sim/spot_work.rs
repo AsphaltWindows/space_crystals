@@ -1,4 +1,4 @@
-//! The spots' step (`crate::spot_work`, plan decision T62, design change 0339, slice M5-E): right after the arrivals'
+//! The spots' step (`crate::spot_work`): right after the arrivals'
 //! step (`Sim::step_deployments`), each unit that works at a footprint from a spot beside it gets its own spot along
 //! the footprint's wall (`placement::Wall`), and walks there round the footprint; a unit that ended its walk out of
 //! reach looks again now and then. Before 5b, so that the paths of this tick serve the walks it begins
@@ -52,7 +52,7 @@ impl Sim {
     ///   on the footprint itself, short of its spot ([`on_site`], as the placement check counts a unit on it: a group's
     ///   Build before its site starts), looks as one without a spot does, on row 0 and then on every row from the third
     ///   on, and with none on the whole map its order ends ([`Sim::no_spot`]): the site waits for its own Recruits to
-    ///   step off (design change 0362, `sim/builds/shared.rs`), so none may stand still there.
+    ///   step off (`sim/builds/shared.rs`), so none may stand still there.
     pub(super) fn step_spots(&mut self, first_new: ObjectId) {
         let workers: Vec<(ObjectId, Work)> = (self.objects.range(..first_new))
             .filter_map(|(&id, o)| Some((id, work_of(o)?)))
@@ -167,7 +167,7 @@ impl Sim {
     }
 
     /// The last row of walls round the footprint `at` for a unit of `kind` with a point on the map ([`Sim::free_spot`],
-    /// `placement::Wall::off_map`): a search "as far out as needed".
+    /// `placement::Wall::off_map`): a search as far out as needed.
     fn rows_on_map(&self, kind: ObjectKind, at: &Placement) -> u32 {
         let half = kind.def().half_extents().unwrap_or(Vec2::ZERO);
         let size = Vec2::new(self.map.width() as f32, self.map.height() as f32) * SU_PER_GU;
@@ -175,22 +175,22 @@ impl Sim {
     }
 
     /// The first spot of `rows` round the footprint `at` where unit `id` fits now, that no other unit's claim among
-    /// `claims` keeps it from (`spot_work::Claim::keeps`, its [`room`] against theirs): design change 0339's search
-    /// (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`: "each Recruit walks to the
+    /// `claims` keeps it from (`spot_work::Claim::keeps`, its [`room`] against theirs):'s search
+    /// (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`: each Recruit walks to the
     /// **part of the footprint closest to it**; if that part is taken (blocked), it **wall-hugs** along the footprint
-    /// until it reaches a part where it can work"), along each row's wall in turn (`placement::Wall::hug`): row 0 the
+    /// until it reaches a part where it can work), along each row's wall in turn (`placement::Wall::hug`): row 0 the
     /// builders' wall, each next one a [`room`] twice over further out. Along it, the point nearest the unit first,
     /// then further and further from there both ways, `tuning::construction::Construction::hug_step_su` at a time, of
     /// two as far the clockwise one first (**Placeholder (not in the design: the way along the wall, and how finely it
-    /// is searched)**: the nearest part either way, 0339 leaving it to the implementation, "shorter way first, with a
-    /// fixed tie-break"). A spot fits by the rule of every unit put on the map (`Sim::check_unit_fits`), the unit
+    /// is searched)**: the nearest part either way, shorter way first, with a
+    /// fixed tie-break). A spot fits by the rule of every unit put on the map (`Sim::check_unit_fits`), the unit
     /// itself aside: on the map, its box clear of blocked tiles, of blocking footprints and of the units of its layer.
     ///
     /// A unit claims its spot as it gets the order, not on arrival (**Placeholder (not in the design: when a builder
-    /// claims its part of the wall)**, 0339 leaving it to the implementation), so that the units of a group, those
+    /// claims its part of the wall)**), so that the units of a group, those
     /// nearest the footprint first, spread along the wall as they set off, each from its own nearest part, and none
-    /// walks to a part another is walking to. The search replaced plan decision T62's fixed order of spots for them
-    /// (design change 0339: "The fixed order of spots goes").
+    /// walks to a part another is walking to. The search replaced's fixed order of spots for them
+    /// (The fixed order of spots goes).
     fn free_spot(
         &self,
         id: ObjectId,
@@ -215,8 +215,8 @@ impl Sim {
 
     /// Unit `id` takes `spot` beside the footprint `at` for its work, and walks there, round the footprint and the
     /// others' spots among `claims` ([`Sim::leg`]). Each leg presses on (`Mover::press_on`): **Placeholder (not in the
-    /// design: a builder's walk to its spot)**, as design change 0315's walk to a hatch (`factions/syndicate/units/
-    /// agent.md > Gathering > Gathering rules`, "Waiting at the hatch"), since a unit short of its spot builds nothing:
+    /// design: a builder's walk to its spot)**, as's walk to a hatch (`factions/syndicate/units/
+    /// agent.md > Gathering > Gathering rules`, Waiting at the hatch), since a unit short of its spot builds nothing:
     /// blocked near it by units that won't move, the builders already at theirs, it doesn't count as arrived
     /// (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`) but steers round them,
     /// looks for other routes, and ends its walk when none is left, as any stuck unit does.
@@ -234,9 +234,9 @@ impl Sim {
         }
     }
 
-    /// Where unit `id` heads for now on its way to `spot` beside the footprint `at` (design change 0339: it "wall-hugs
-    /// along the footprint"), never over the footprint, since the site waits for a Recruit of the order standing on it
-    /// (design change 0362, `sim/builds/shared.rs`), nor through the builders at the wall: straight to its
+    /// Where unit `id` heads for now on its way to `spot` beside the footprint `at` (it wall-hugs
+    /// along the footprint), never over the footprint, since the site waits for a Recruit of the order standing on it
+    /// (`sim/builds/shared.rs`), nor through the builders at the wall: straight to its
     /// spot while that way keeps its box off the footprint and off the rooms of the others' spots among `claims`
     /// (`placement::crosses`); else round them, along the wall a row further out than its spot's
     /// (`placement::Wall::row_of`: row 1 for a builder's spot, which nobody waits on), by that wall's corners where the

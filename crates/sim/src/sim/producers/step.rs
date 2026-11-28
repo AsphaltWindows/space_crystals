@@ -1,32 +1,32 @@
-//! The producers' step of the economy phase (plan decision T5; `docs/architecture/tick-pipeline.md > Tick pipeline`), with the start
-//! check of design change 0143 (`factions/gdo/overview.md > GDOResources > Unit Control`, "Reserved when production
+//! The producers' step of the economy phase (`docs/architecture/tick-pipeline.md > Tick pipeline`), with the start
+//! check of (`factions/gdo/overview.md > GDOResources > Unit Control`, Reserved when production
 //! starts"; `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`): "When the unit
 //! reaches the front of the queue and production is about to start, it needs free [capacity] (available minus used)
 //! at least equal to its [cost] [...]. If there isn't enough, the building **waits** with the unit at the front (0%
-//! progress) and starts automatically once there is room".
+//! progress) and starts automatically once there is room.
 //!
 //! - **Which units**: a unit at 0% at the front of its queue, whether it has just reached the front or waits there.
-//!   A unit in production (`Production::in_production`) is never checked again: it "always finishes" (Q0041 point
-//!   2), however far the cap falls below what is used (design change 0112, `factions/colonists/overview.md > Over
+//!  A unit in production (`Production::in_production`) is never checked again: it always finishes
+//!   However far the cap falls below what is used (`factions/colonists/overview.md > Over
 //!   capacity`).
 //! - **The figures** are those of [`crate::Sim::army_cap`]: `cost == 0 || available − used ≥ cost`
 //!   ([`ArmyCap::fits`]), with `used` the player's units and their producers' units in production: a unit whose
-//!   cost is 0 always passes, even over the cap (design change 0176 point 3: "Zero-cost units always pass"). They are
+//!  cost is 0 always passes, even over the cap (Zero-cost units always pass). They are
 //!   worked out once a step for each player who has a unit to start, and the units that start are added as they do
 //!   ([`Room`]), so that one room is given once.
 //! - **Who is served first** when several producers wait for the same room: id order, the order of the step, lowest
-//!   id first (design change 0175, `factions/gdo/overview.md > Unit Control`: "Several buildings waiting [...] are
-//!   served in a fixed internal order (e.g. lowest id, effectively oldest building first)", for every faction's
-//!   cap). Design change 0083's "least work queued first" is the rule of a group `Train` at queue time
-//!   (`Sim::plan_training`), which 0143 leaves to the crystals.
-//! - **The notification** ("A blocked queue raises a notification (not yet designed)"): placeholder, a
+//!  id first (`factions/gdo/overview.md > Unit Control`: Several buildings waiting are
+//!  served in a fixed internal order (e.g. lowest id, effectively oldest building first), for every faction's
+//!  cap). The least work queued first is the rule of a group `Train` at queue time
+//!  (`Sim::plan_training`), where the crystals decide.
+//! - **The notification** (A blocked queue raises a notification (not yet designed)): placeholder, a
 //!   `SimEvent::ProductionWaiting` in the tick a wait begins, once until the unit starts or leaves the queue, and
 //!   `Production::blocked` meanwhile, which the interface shows.
-//! - **At a power ratio of 0** (a GDO consumer with nothing generated, design change 0089) the check passes or fails
+//! - **At a power ratio of 0** (a GDO consumer with nothing generated) the check passes or fails
 //!   all the same, but a unit that passes makes no progress, and so doesn't start or take anything: it is checked
-//!   again in the next step, as one that waits, and another producer may take the room (design change 0176 point 2,
-//!   `factions/gdo/overview.md > Unit Control`: "No power, no start [...] a building that can't make progress [...]
-//!   doesn't take the room; another building may use it").
+//!  again in the next step, as one that waits, and another producer may take the room (`factions/gdo/overview.md >
+//! Unit Control`: No power, no start a building that can't make progress
+//!  doesn't take the room; another building may use it).
 
 use std::collections::BTreeMap;
 
@@ -39,8 +39,8 @@ use crate::sim::Sim;
 
 /// The army caps of the players whose producers have a unit to start in this step (`None` for one that reserves
 /// nothing, the Cults' Unit Control): worked out the first time one is needed, then kept up to date with the units that
-/// start, so that the producers after them in the step see them (design change 0143: "it then counts as used for its
-/// production and life"). Nothing else in the producers' step changes what is used: a release turns a unit in
+/// start, so that the producers after them in the step see them (it then counts as used for its
+/// production and life). Nothing else in the producers' step changes what is used: a release turns a unit in
 /// production into a unit, counted either way; the dead of the tick left before the economy phase (5e), and a Beacon
 /// that completed in this tick provides already (`Sim::step_transforms` comes first).
 #[derive(Default)]
@@ -58,14 +58,14 @@ impl Room {
 impl Sim {
     /// The producers' step, in id order: a unit at 0% at the front of a queue starts if its owner's army cap has room
     /// for it, or the producer waits ([`Sim::may_start`]); the unit in production advances by its owner's power
-    /// ratio (design change 0089: "unit production speed" is slowed at negative power), and a finished one is
+    /// ratio (unit production speed is slowed at negative power), and a finished one is
     /// released through the exit doorway, or held while that is occupied (`Sim::release_unit`). Producers from
     /// `first_new` on were created this tick and wait for the next. The released units are in the game from this
     /// tick, and act from the next (the spawn-tick rule); the next unit in the queue starts in the next tick.
     ///
     /// The Recruitment Halls queue their Recruits by themselves first (`Sim::start_recruits`,
-    /// `sim/recruitment.rs`), a Hall's Recruit advances by the tiles the Hall claims, whatever the power (plan decision
-    /// T57), and a Hall that releases one queues the next at once (`Sim::recruit_next`).
+    /// `sim/recruitment.rs`), a Hall's Recruit advances by the tiles the Hall claims, whatever the power, and a Hall
+    /// that releases one queues the next at once (`Sim::recruit_next`).
     ///
     /// A staffed building's research advances by a `RATIO_ONE` for each unit staffing it (`Sim::staff`), and
     /// a finished one completes at once, leaving the queue (`Sim::complete_research`, `producers/research.rs`).
@@ -124,10 +124,10 @@ impl Sim {
         }
     }
 
-    /// Design change 0143's start check of producer `id`, before the step advances it: whether the unit at its front
+    /// Start check of producer `id`, before the step advances it: whether the unit at its front
     /// may get on. One in production always may; one at 0% while there is room for it under its owner's army cap, or
-    /// always under a cap that reserves nothing, the Cults' Unit Control (`ArmyResource::reserves`; design change 0344:
-    /// "Global total is for display only"; a Recruitment Hall's Recruit starts by the Hall's own rule,
+    /// always under a cap that reserves nothing, the Cults' Unit Control (`ArmyResource::reserves`:
+    /// Global total is for display only; a Recruitment Hall's Recruit starts by the Hall's own rule,
     /// `sim/recruitment.rs`). Without room the producer waits (`Production::blocked`), and in the tick its wait begins
     /// it raises a `SimEvent::ProductionWaiting`, once (module docs).
     fn may_start(&mut self, id: ObjectId, room: &mut Room) -> bool {

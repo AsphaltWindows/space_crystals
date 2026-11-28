@@ -1,12 +1,12 @@
-//! The Tunnel Network in a game (`crate::network`, slice M4-C): the held units as the sim shows them, and the two ways
-//! a unit leaves the map and comes back ([`Sim::take_off_map`], [`Sim::put_on_map`], plan decision T30). Its parts
-//! (plan decision T28):
+//! The Tunnel Network in a game (`crate::network`): the held units as the sim shows them, and the two ways
+//! a unit leaves the map and comes back ([`Sim::take_off_map`], [`Sim::put_on_map`]). Its parts
+//!:
 //! - `network/entries.rs`: the gate's rule for Enter, and the step right after phase 5a that takes units in;
 //! - `network/ejects.rs`: the gate's rules for a Tunnel's commands, the eject queues, and the network's step of the
 //!   economy phase (regeneration, then the eject queues);
 //! - `network/produced.rs`: a producer's release into the network.
 //!
-//! **Old ids come back** (plan decision T35): a unit that comes out is the object it was. It is put on the map in the
+//! **Old ids come back**: a unit that comes out is the object it was. It is put on the map in the
 //! economy phase, after 5d, so it never moves in the tick it appears, and before 5f, which sees it; the steps after it
 //! treat every object alike, whatever its id.
 
@@ -30,7 +30,7 @@ use crate::orders::Orders;
 use crate::tunnel;
 
 impl Sim {
-    /// Every unit held off the map (plan decision T30, `crate::network`), in id order: those inside the Tunnel
+    /// Every unit held off the map (`crate::network`), in id order: those inside the Tunnel
     /// Networks, the Agents building sites, and those inside the buildings that hold units
     /// (`network::Place`). None of them is among [`Sim::objects`].
     pub fn held(&self) -> impl Iterator<Item = &Held> + '_ {
@@ -51,9 +51,9 @@ impl Sim {
         })
     }
 
-    /// The units reserved on a Tunnel's eject queue (`factions/syndicate/tunnel_menus.md > EjectMenu`: "each click
-    /// reserves a specific unit (the tile's count drops at the click)"; design change 0253: auto-ejected units "don't
-    /// appear in the EjectMenu" while they wait), sorted by id.
+    /// The units reserved on a Tunnel's eject queue (`factions/syndicate/tunnel_menus.md > EjectMenu`: each click
+    /// reserves a specific unit (the tile's count drops at the click): auto-ejected units don't
+    /// appear in the EjectMenu while they wait), sorted by id.
     pub fn reserved(&self) -> Vec<ObjectId> {
         let queues = self.objects.values().filter_map(|o| o.tunnel.as_ref());
         let mut reserved: Vec<ObjectId> = queues.flat_map(|t| t.eject.iter().map(|entry| entry.unit)).collect();
@@ -61,8 +61,8 @@ impl Sim {
         reserved
     }
 
-    /// What the EjectMenu shows for `player` (`factions/syndicate/tunnel_menus.md > EjectMenu`: "a grid of unit type
-    /// tiles representing all units currently in the Tunnel Network. Each tile shows the unit type icon and a count"):
+    /// What the EjectMenu shows for `player` (`factions/syndicate/tunnel_menus.md > EjectMenu`: a grid of unit type
+    /// tiles representing all units currently in the Tunnel Network. Each tile shows the unit type icon and a count):
     /// how many units of each kind are in the network and not reserved on an eject queue, by kind in `ObjectKind`'s
     /// order.
     pub fn network_counts(&self, player: PlayerId) -> BTreeMap<ObjectKind, u32> {
@@ -77,9 +77,9 @@ impl Sim {
     }
 
     /// The unit an Eject of `kind` would bring out for `player` now (`factions/syndicate/tunnel_menus.md > EjectMenu`,
-    /// design change 0251: "of the chosen type, the one that has been inside the network longest"), among those free
-    /// to leave: in the network, not reserved, and past the transit delay (design change 0245; a unit produced inside
-    /// has none, 0246). Ties by id. Else why not: [`Reject::NotInNetwork`] with no free unit of the kind at all,
+    /// of the chosen type, the one that has been inside the network longest), among those free
+    /// to leave: in the network, not reserved, and past the transit delay (a unit produced inside
+    /// has none). Ties by id. Else why not: [`Reject::NotInNetwork`] with no free unit of the kind at all,
     /// [`Reject::InTransit`] while all of them only just walked in.
     pub fn next_out(&self, player: PlayerId, kind: ObjectKind) -> Result<ObjectId, Reject> {
         let reserved = self.reserved();
@@ -97,20 +97,20 @@ impl Sim {
             .ok_or(Reject::InTransit(kind))
     }
 
-    /// The parent Tunnel of `expansion` (plan decision T32, [`tunnel::area::parent`]): its owner's Tunnel in operation
+    /// The parent Tunnel of `expansion` ([`tunnel::area::parent`]): its owner's Tunnel in operation
     /// whose Tunnel Area fully contains it.
     pub fn parent_tunnel(&self, expansion: ObjectId) -> Option<ObjectId> {
         let expansion = self.objects.get(&expansion)?;
         tunnel::area::parent(expansion, self.objects.values().filter(|o| o.tunnel.is_some()))
     }
 
-    /// Plan decision T30: unit `id` leaves the map for `place`, and stays the object it is, with its id. Every
+    /// Unit `id` leaves the map for `place`, and stays the object it is, with its id. Every
     /// reference to it on the map ends as for a removal, without the effects of a death (`Sim::forget_references`:
-    /// "orders, attacks and follows on it end, and rallies on it reset"; no `Died`, no `Removed`, no refund). Its own
-    /// orders, "queued ones included", its move and its attack are cleared (design change 0249: "it is idle
-    /// inside"); what it carries stays (an Agent "keeps its load"), and so do its HP and its modes, but its
-    /// tanks' toggles, which go off (`crate::patches`; design change 0425: "Entering the Tunnel Network switches both
-    /// toggles off: it comes out with both off"). `entered` says whether it walked in, for the transit delay
+    /// orders, attacks and follows on it end, and rallies on it reset; no `Died`, no `Removed`, no refund). Its own
+    /// orders, queued ones included, its move and its attack are cleared (it is idle
+    /// inside); what it carries stays (an Agent keeps its load), and so do its HP and its modes, but its
+    /// tanks' toggles, which go off (`crate::patches`: Entering the Tunnel Network switches both
+    /// toggles off: it comes out with both off). `entered` says whether it walked in, for the transit delay
     /// (`Held::entered`). Returns whether there was such an object.
     ///
     /// Call it before 5b (a step right after 5a), as a change of kind: the grids hold no unit, but the movement,
@@ -159,13 +159,13 @@ impl Sim {
         true
     }
 
-    /// Plan decision T30: held unit `id` comes back onto the map at `pos`, facing along `facing`, the object it was
+    /// Held unit `id` comes back onto the map at `pos`, facing along `facing`, the object it was
     /// (its id, HP, load and modes), without an order. The caller found the spot clear (`Sim::check_unit_fits`; out
-    /// of an exit doorway, `Sim::doorway_spot`, slice M5-F1). Returns whether there was such a held unit. It
-    /// comes out with no attack under way: one that fired from inside (`combat::occupants`, plan decision T72: "A held
-    /// object keeps it, and leaving clears it") drops its target and its sequence, as every unit held had at
+    /// of an exit doorway, `Sim::doorway_spot`). Returns whether there was such a held unit. It
+    /// comes out with no attack under way: one that fired from inside (`combat::occupants`: A held
+    /// object keeps it, and leaving clears it) drops its target and its sequence, as every unit held had at
     /// [`Sim::take_off_map`], and a unit without a weapon of its own that fired a stand-in's the sequence it had inside
-    /// (none since design change 0450, under which a Disciple fires nothing from inside).
+    /// (none since under which a Disciple fires nothing from inside).
     pub(super) fn put_on_map(&mut self, id: ObjectId, pos: Vec2, facing: Vec2) -> bool {
         let Some(Held { mut object, .. }) = self.held.remove(&id) else {
             return false;
@@ -181,12 +181,12 @@ impl Sim {
         true
     }
 
-    /// The held units `ids` leave the game (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`: "any
-    /// unit inside the Tunnel Network that can no longer exit through any remaining Tunnel [...] is destroyed"; slice
-    /// M4-H calls it), each with a `SimEvent::Removed`, in id order; an eject queue that reserved one lets it go.
+    /// The held units `ids` leave the game (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`: any
+    /// unit inside the Tunnel Network that can no longer exit through any remaining Tunnel is destroyed;
+    /// each with a `SimEvent::Removed`, in id order; an eject queue that reserved one lets it go.
     /// A Disciple's illusions go with it, those held too and those on the map after it, through the removal
-    /// path (`Sim::illusions_of`, `crate::mirage`). A carrier's passengers go with it (`crate::carry`), "above
-    /// ground or underground".
+    /// path (`Sim::illusions_of`, `crate::mirage`). A carrier's passengers go with it (`crate::carry`), above
+    /// ground or underground.
     pub(super) fn remove_held(&mut self, ids: &[ObjectId]) {
         let (illusions, held_illusions) = self.illusions_of(ids);
         let mut gone: Vec<ObjectId> = ids.to_vec();
@@ -205,11 +205,11 @@ impl Sim {
         }
     }
 
-    /// Defeat-time cleanup (plan decision T30), right after the defeat check: the units held for a defeated player
+    /// Defeat-time cleanup, right after the defeat check: the units held for a defeated player
     /// leave the game ([`Sim::remove_held`]). A defeated player owns no structure (`core/game_rules.md > Defeat
     /// Condition`), so no Tunnel, and nothing inside their network could ever come out
-    /// (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`: with no Tunnel left, "every unit inside the
-    /// network is destroyed"; the rule for a player who lives on is slice M4-H's). Their units on the map become
+    /// (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`: with no Tunnel left, every unit inside the
+    /// network is destroyed; the rule for a player who lives on is). Their units on the map become
     /// neutral instead (`core/game_rules.md > On Defeat`, `economy::defeat`).
     pub(super) fn clear_defeated_networks(&mut self) {
         if self.held.is_empty() {

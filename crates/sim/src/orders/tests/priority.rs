@@ -1,4 +1,4 @@
-//! Design change 0179's steps of rotation (`orders::world::scan::rotation_step`); the picks themselves are tested through
+//! Steps of rotation (`orders::world::scan::rotation_step`); the picks themselves are tested through
 //! the game in `tests/target_priority.rs`.
 
 use glam::Vec2;
@@ -7,7 +7,7 @@ use crate::math;
 use crate::orders::world::scan::rotation_step;
 const ROTATION_STEP: f32 = crate::tuning::orders::BUILTIN.rotation_step;
 
-/// "Required rotation (0–180°, either direction) is bucketed into 45° steps": a step reaches up to its upper bound
+/// Required rotation (0–180°, either direction) is bucketed into 45° steps: a step reaches up to its upper bound
 /// (the placeholder reading at the shared bounds), and a target exactly 45° off, by the game's own angle, is in the
 /// first step.
 #[test]

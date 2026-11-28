@@ -1,10 +1,10 @@
-//! `factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction` (slice M5-F1; design change 0349,
-//! slice M5-F3): "Applies to every Cults building that can hold units inside [...]. When the building
-//! is destroyed: **Everyone inside is evacuated alive**"; "**Units come out unchanged**"; "the building is simply gone
+//! `factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction` (): Applies to every Cults
+//! building that can hold units inside. When the building
+//! is destroyed: **Everyone inside is evacuated alive**; **Units come out unchanged**; the building is simply gone
 //! [...], and evacuated units **all appear at the same time inside its former footprint**, unharmed, spread over it.
 //! Units that overlap ignore each other until separated, and idle ones push apart"; "**A unit that had finished
 //! training** and was waiting for the doorway comes out **as the trained unit**, with no refund"; "**Afterwards**
-//! evacuated units **idle**".
+//! evacuated units **idle**.
 //!
 //! It is part of the one way objects leave the game (`Sim::remove_objects`): the units inside a building that goes are
 //! read before anything else of the removal, and its finished entry taken off its queue ([`Sim::evacuations`]), then
@@ -17,16 +17,16 @@
 //!   units than tiles: of ten Recruits in an Armory (3 × 2 tiles), two on each of the first four tiles and one on each
 //!   of the last two. A tile whose terrain the unit can't stand on (`nav::box_on_terrain`) is passed over, so no unit
 //!   lands on terrain it can't stand on, and none starts outside the footprint. **Placeholder (not in the design: how
-//!   the units spread over the footprint)**: design change 0349 has "spread over it", and "No placement order".
+//!  the units spread over the footprint)**: has spread over it, and No placement order.
 //! - **Overlaps** are the movement's (`systems/units.md > Ground Collision > Units that already overlap`): units that
 //!   overlap as a unit's turn begins don't block each other (`movement::space`), and each idle one steps off another
 //!   until they are apart (`movement::separate`), from the first movement phase after the removal on.
 //! - **As what**: as they are, the units an entry reserved too, as Recruits (the refunds of `Sim::remove_objects`
-//!   come between: "Orders are cancelled with a full refund"; "a Recruit mid-training comes out as a Recruit"; "a unit
-//!   mid-augmentation does not receive the Augmentation"); the unit a finished training was letting out as its new
+//!  come between: Orders are cancelled with a full refund; a Recruit mid-training comes out as a Recruit; a unit
+//!  mid-augmentation does not receive the Augmentation); the unit a finished training was letting out as its new
 //!   type ([`Sim::evacuate`], `Sim::train`), and the one a finished augmentation order was letting out augmented
-//!   (slice M5-N1b, `Sim::augment`): **Placeholder (not in the design: an augmentation finished and waiting for the
-//!   doorway as its building goes)**, read as a training is ("its training was complete"), unrefunded. Each stands
+//!   (`Sim::augment`): **Placeholder (not in the design: an augmentation finished and waiting for the
+//!  doorway as its building goes)**, read as a training is (its training was complete), unrefunded. Each stands
 //!   where it is put, facing as it did, idle, with a `SimEvent::Evacuated`.
 
 use glam::Vec2;
@@ -56,8 +56,8 @@ pub(in crate::sim) struct Evacuation {
     finished: Option<Finished>,
 }
 
-/// The entry a building's front had finished as the building went (design change 0349 point 3: "comes out as the
-/// trained unit, with no refund"): its first reserved unit, waiting for the doorway (`Sim::ready_to_leave`), comes out
+/// The entry a building's front had finished as the building went (comes out as the
+/// trained unit, with no refund): its first reserved unit, waiting for the doorway (`Sim::ready_to_leave`), comes out
 /// as the entry makes it (`Sim::complete`): a training's as the unit it trains, the others it reserved going into it
 /// (`Sim::train`), an augmentation order's augmented, a Release's as it is.
 #[derive(Clone, Debug, PartialEq)]
@@ -71,7 +71,7 @@ impl Sim {
     /// The units inside the buildings among `gone` that hold units, as the buildings are before they go, in id order
     /// of the buildings, each building's longest inside first: the units its queue's entries reserved and the ones
     /// ejected and not out yet among them (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on
-    /// Destruction`: "units in the internal pool, units reserved by queued orders, the unit currently being trained").
+    /// Destruction`: units in the internal pool, units reserved by queued orders, the unit currently being trained).
     /// A pool producer's front entry, if finished, leaves its queue here, unrefunded ([`Sim::finished_entry`]);
     /// `Sim::remove_objects` refunds the others after this, in full, and their units come out as they went in.
     pub(in crate::sim) fn evacuations(&mut self, gone: &[ObjectId]) -> Vec<Evacuation> {
@@ -105,8 +105,8 @@ impl Sim {
     }
 
     /// Pool producer `building`'s front entry, if it is finished, its unit waiting for the doorway (the producers'
-    /// step, `sim/producers/pool.rs`), leaves its queue without a refund: "its training was complete" (design change
-    /// 0349 point 3), and so was an augmentation order (module docs); a Release's unit comes out as it is, as it was
+    /// step, `sim/producers/pool.rs`), leaves its queue without a refund: its training was complete, and so was an
+    /// augmentation order (module docs); a Release's unit comes out as it is, as it was
     /// leaving. `None` for an entry not finished (`Sim::refund_production` refunds it), and for any other building.
     fn finished_entry(&mut self, building: ObjectId) -> Option<Finished> {
         let o = self.objects.get_mut(&building)?;

@@ -1,4 +1,4 @@
-//! The rules a game plays by (plan decision T66, `crate::ruleset`): its generation ([`Sim::rules`]), the
+//! The rules a game plays by (`crate::ruleset`): its generation ([`Sim::rules`]), the
 //! current one while it steps, and `DebugCommand::SetRules`, which replaces it at a tick boundary.
 //!
 //! - **A tick reads one generation.** As each tick starts, the game's rules become the current ones
@@ -11,8 +11,8 @@
 //!   ([`Sim::start_rules`]), with a [`SimEvent::RulesChanged`]. So the tick of the command plays out on the rules it
 //!   started on, and its vision records the objects as those rules left them; the next one sees them follow.
 //! - **Objects keep their state** but for what stays within a maximum that the rules give: HP and Shields follow
-//!   their maxima the way a transformation's do, the damage taken staying (`transform::follow_max`, design change
-//!   0110: never a rescale, and never a kill), energy stays within its MaxEnergy and a stock within its max
+//!   their maxima the way a transformation's do, the damage taken staying (`transform::follow_max`:
+//! never a rescale, and never a kill), energy stays within its MaxEnergy and a stock within its max
 //!   (`crate::stock`). What is under way goes on by the new numbers, which it reads as it goes (a production's
 //!   remaining time, a refund at the new price); what was fixed as it started stays (a projectile's damage, a path
 //!   planned, a purchase's frames and a drone's battery).

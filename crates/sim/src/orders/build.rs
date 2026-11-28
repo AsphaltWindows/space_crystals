@@ -1,8 +1,8 @@
 //! A worker's walk to the site of what it builds (`core/entities.md > Placement Validation > Worker-Built
-//! Structures`: "The worker pathfinds to the location and validates on arrival"; plan decision T51: one walk and one
-//! arrival for every worker build): a Drone's Deploy (slice M3-F, `crate::deploy`; design change 0117: "The Drone walks
-//! to the centre of the Beacon's footprint and starts deploying when it gets there") and a Build order (slice M4-E,
-//! `OrderKind::Build`: an Agent's Tunnel, `crate::construction::site`). The walk is a move to the footprint's centre;
+//! Structures`: one walk and one
+//! arrival for every worker build): a Drone's Deploy (`crate::deploy`): the Drone walks
+//! to the centre of the Beacon's footprint and starts deploying when it gets there, and a Build order
+//! (`OrderKind::Build`: an Agent's Tunnel, `crate::construction::site`). The walk is a move to the footprint's centre;
 //! the behaviour only decides when it is over, and never completes the order itself: the step right after phase 5a
 //! does (`Sim::step_deployments`), by starting the deployment or the site, or by failing the order, with the events
 //! and the changes of the game that a behaviour may not make.
@@ -28,7 +28,7 @@ use crate::ruleset::rules;
 
 /// A lingering build ghost (`core/entities.md > Placement Validation > Lingering build ghosts`): a worker's order to
 /// build, current or queued, until the construction starts or the order goes. A group's Build is one ghost, however
-/// many workers share it (plan decision T59, slice M5-E: "`pending_builds` gives one ghost per ticket").
+/// many workers share it.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct PendingBuild {
     /// The worker ordered to build it: of a group's Build, the one with the lowest id that holds it.
@@ -38,8 +38,8 @@ pub struct PendingBuild {
     /// Its footprint, turned as ordered.
     pub site: Placement,
     /// Its order's group (`super::Order::group`): its command's, a new one with each command
-    /// (`Sim::give_order`), so the order the ghosts were placed in (design change 0351: "in their order of placement",
-    /// `crate::recruitment::preview`), until the counter wraps after 2³² commands.
+    /// (`Sim::give_order`), so the order the ghosts were placed in (`crate::recruitment::preview`), until the counter
+    /// wraps after 2³² commands.
     pub group: OrderGroup,
 }
 
@@ -72,9 +72,9 @@ pub fn footprint(kind: ObjectKind, origin: TilePos, orientation: BuildingOrienta
 }
 
 /// A worker-build order to `site` starts (`orders::start`): `unit` heads for the footprint's centre. A worker that
-/// shares builds (`WorkerDef::shares_builds`, the Recruit; slice M5-E) stands instead, until the spots' step right
-/// after this phase gives it its own spot beside the footprint and sends it there (`crate::spot_work`, plan decisions
-/// T59 and T62: "each builder walks to its own spot", "so a group doesn't converge on one point"; design change 0339:
+/// shares builds (`WorkerDef::shares_builds`, the Recruit) stands instead, until the spots' step right
+/// after this phase gives it its own spot beside the footprint and sends it there (`crate::spot_work`:
+/// each builder walks to its own spot, so a group doesn't converge on one point;
 /// the part of the footprint closest to it, or the nearest free part along the wall).
 pub(super) fn begin(site: &Placement, unit: &mut Unit, tick: Tick) -> SiteWalk {
     if !shares_builds(unit.kind) {
@@ -86,11 +86,11 @@ pub(super) fn begin(site: &Placement, unit: &mut Unit, tick: Tick) -> SiteWalk {
 /// One tick of the walk to `site`. It is over once the move ended, whatever its outcome: at the centre, at the
 /// reachable point nearest to it, or stopped within 3 grid units of it behind units that won't move
 /// (`MoveStatus::Arrived`), or given up (`Failed`); the arrival then sees whether the worker overlaps the footprint
-/// ([`on_site`]). It is also over when the worker, still on its way, is "stopped by a blocker on the way while already
-/// overlapping the footprint": it found no way forward for `Movement::jammed_ticks` in a row, the
+/// ([`on_site`]). It is also over when the worker, still on its way, is stopped by a blocker on the way while already
+/// overlapping the footprint: it found no way forward for `Movement::jammed_ticks` in a row, the
 /// movement's own notion of a unit at a standstill (`docs/movement.md > 6.3`), or it began the contact step
-/// of design change 0323 round a unit in its way (`Mover::step_aside`), which would take it a whole width off the
-/// footprint: until 0323 a blocked worker shuffled a step and stood. Never complete (module docs).
+/// round a unit in its way (`Mover::step_aside`), which would take it a whole width off the
+/// footprint. Never complete (module docs).
 ///
 /// A worker that shares builds walks to its own spot, and its walk is over while it has one and its move there
 /// has ended, whatever the outcome: the arrivals' step sees whether it stands within reach of the footprint's edge

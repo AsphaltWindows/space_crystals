@@ -1,6 +1,6 @@
-//! Plan §3.3 O's acceptance, Attack Ground: "The order walks into range", and "it is refused for a FullyConnected
-//! unit"; and design change 0293's verification (answering Q0083 point 3, which replaced the acceptance's "fires once,
-//! and completes at the blast"): "An Attack Ground keeps shelling until Stop". With the test grenade
+//! Attack Ground: the order walks into range, and is refused for a FullyConnected
+//! unit, and keeps shelling until Stop.
+//! With the test grenade
 //! (`combat::testing`).
 
 use glam::Vec2;
@@ -59,11 +59,11 @@ fn reach(t: &TestSim, at: Vec2) -> f32 {
 }
 
 /// A thrower 600 su from the point clicked walks towards it (MovingToLocation), stops in range (4 grid units from its
-/// edge) and fires at the point itself. Design change 0293's verification, "An Attack Ground keeps shelling until
-/// Stop" (`systems/controls/command_behaviors.md > AttackingLocation`: "the behavior repeats its attack cycle at the
-/// location until the player gives another order (or Stop)"): it throws again every cycle (Aim 6, Firing 2, Cooldown 4
+/// edge) and fires at the point itself. An Attack Ground keeps shelling until
+/// Stop (`systems/controls/command_behaviors.md > AttackingLocation`):
+/// It throws again every cycle (Aim 6, Firing 2, Cooldown 4
 /// and Reload 28 ticks) at the same point, long after its first blast, its order current all along and the Move
-/// Shift-queued behind it still waiting ("Queued orders after an Attack Ground therefore never start on their own").
+/// Shift-queued behind it still waiting (queued orders after an Attack Ground never start on their own).
 /// The Stop ends it: no grenade leaves after it, the one in the air lands, and the queued Move never starts.
 #[test]
 fn it_walks_into_range_and_keeps_shelling_until_stop() {
@@ -114,10 +114,10 @@ fn it_walks_into_range_and_keeps_shelling_until_stop() {
     assert_eq!(t.pos(1), from, "where it stood");
 }
 
-/// `systems/controls/commands.md > AttackGround`: "Only available to units whose AttackType has CanTargetGround". The
+/// `systems/controls/commands.md > AttackGround`: it is only available to units whose AttackType has CanTargetGround. The
 /// gate refuses the order for a Peacekeeper (FullyConnected) with `Reject::CannotTargetGround`, and nothing changes;
 /// a group with a thrower in it gives the order to the thrower alone. A point off the map is taken onto it,
-/// to the nearest point of the nearest edge tile (plan decision T81, `Sim::check_order`); one that isn't finite is
+/// to the nearest point of the nearest edge tile (`Sim::check_order`); one that isn't finite is
 /// refused.
 #[test]
 fn it_is_refused_for_units_that_cant_target_the_ground() {
@@ -170,7 +170,7 @@ fn it_is_refused_for_units_that_cant_target_the_ground() {
     assert_eq!(current(&both, peacekeeper), None, "the Peacekeeper ignores it");
 }
 
-/// Design change 0182, for a location (`systems/controls/command_behaviors.md > AttackingLocation`: as
+/// For a location (`systems/controls/command_behaviors.md > AttackingLocation`: as
 /// AttackingObject): a thrower given a MinRange of 2 grid units, ordered to attack the ground 50 su from its edge,
 /// backs off straight away from the point until it is beyond its MinRange, then fires at it.
 #[test]

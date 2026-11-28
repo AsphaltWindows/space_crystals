@@ -83,8 +83,8 @@ impl Sim {
         }
     }
 
-    /// `factions/cults/units/pilgrim.md > On the runway`: "**A new Pilgrim appears landed on the runway** and **stays
-    /// there until it is given an order**": unit `unit`, which has just come out of `building` over its `runway`
+    /// `factions/cults/units/pilgrim.md > On the runway`: **A new Pilgrim appears landed on the runway** and **stays
+    /// there until it is given an order**: unit `unit`, which has just come out of `building` over its `runway`
     /// (`Sim::take_off`), is down there if its type lands on runways, facing along it, with no run and no rally order.
     /// Returns whether it is.
     pub(in crate::sim) fn appears_landed(&mut self, building: ObjectId, unit: ObjectId, runway: Runway) -> bool {
@@ -188,9 +188,9 @@ mod tests {
         t
     }
 
-    /// `factions/cults/units/pilgrim.md > On the runway`: "it flies to **that** Airstrip and lands on its runway
+    /// `factions/cults/units/pilgrim.md > On the runway`: it flies to **that** Airstrip and lands on its runway
     /// (lining up
-    /// and touching down along it, toward C; [...] 32 frames [...]; an air target meanwhile)"; then a ground target
+    /// and touching down along it, toward C; 32 frames; an air target meanwhile); then a ground target
     /// that
     /// holds fire (`systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`).
     #[test]
@@ -234,8 +234,8 @@ mod tests {
         assert!(orders.is_idle(), "the order ends once it is down");
     }
 
-    /// `factions/cults/units/pilgrim.md > On the runway`: "**A new Pilgrim appears landed on the runway** and **stays
-    /// there until it is given an order**".
+    /// `factions/cults/units/pilgrim.md > On the runway`: **A new Pilgrim appears landed on the runway** and **stays
+    /// there until it is given an order**.
     #[test]
     fn a_new_pilgrim_appears_landed_on_the_runway_and_stays_there() {
         let mut t = landed();
@@ -250,10 +250,10 @@ mod tests {
         assert_eq!(o.pos, at, "it stays");
     }
 
-    /// "**Takeoff**: **any order** (a Move, a Drop, etc.) makes it **take off along the runway** toward its C end, as
+    /// **Takeoff**: **any order** (a Move, a Drop, etc.) makes it **take off along the runway** toward its C end, as
     /// the
     /// Sparrow does, and then carry the order out" (`factions/cults/units/pilgrim.md > On the runway`); "an order given
-    /// during the run waits for its end" (`systems/mechanics/aircraft_landing.md > Runway`).
+    /// during the run waits for its end (`systems/mechanics/aircraft_landing.md > Runway`).
     #[test]
     fn a_move_takes_it_off_along_the_runway_and_waits_for_the_runs_end() {
         let mut t = landed();
@@ -281,9 +281,9 @@ mod tests {
         assert_ne!(o.facing, facing, "then it turns for its Move");
     }
 
-    /// "An Airstrip holds **one landed Pilgrim** at a time; a Pilgrim sent to an occupied runway circles over it until
+    /// An Airstrip holds **one landed Pilgrim** at a time; a Pilgrim sent to an occupied runway circles over it until
     /// the
-    /// runway is free (designer's reading)" (`factions/cults/units/pilgrim.md > On the runway`).
+    /// runway is free (designer's reading) (`factions/cults/units/pilgrim.md > On the runway`).
     #[test]
     fn a_second_pilgrim_sent_onto_the_occupied_runway_circles_over_it_until_it_is_free() {
         let mut t = landed();
@@ -304,8 +304,8 @@ mod tests {
         assert_eq!(landing_of(&t, OTHER).unwrap().at, Spot::Runway(AIRSTRIP));
     }
 
-    /// "aircraft landed on a structure when it is destroyed are **destroyed with it** (e.g. a Pilgrim on an Airstrip,
-    /// with its passengers)" (`systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`).
+    /// aircraft landed on a structure when it is destroyed are **destroyed with it** (e.g. a Pilgrim on an Airstrip,
+    /// with its passengers) (`systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`).
     #[test]
     fn a_pilgrim_landed_on_the_airstrip_dies_with_it() {
         let mut t = landed();

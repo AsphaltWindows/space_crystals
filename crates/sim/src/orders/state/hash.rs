@@ -71,7 +71,7 @@ impl StateHash for AttackOrder {
             repositioning,
         } = self;
         chasing.hash(h);
-        // In the place of the last-seen position and the walk there, which design change 0200 removed.
+        // In the place of the last-seen position and the walk there, which removed.
         seen.hash(h);
         // Only while set, as `Mover::momentum` (`mover/hash.rs`): an Attack that never went for a
         // remembered target, waited behind a Riot Shield nor had its target inside its MinRange hashes as if the
@@ -90,7 +90,7 @@ impl StateHash for AttackOrder {
         if *too_close {
             h.tag(4);
         }
-        // Design change 0454, the same way.
+        // The same way.
         if let Some(spot) = repositioning {
             h.tag(5);
             spot.hash(h);
@@ -132,7 +132,7 @@ impl StateHash for Leg {
         planned.hash(h);
         marching.hash(h);
         engaged.hash(h);
-        // In the place of the target the leg gave up on for a while, which design change 0230's reach rule
+        // In the place of the target the leg gave up on for a while, which's reach rule
         // replaced: a leg that never rejected an enemy hashes as it did.
         h.tag(0);
         // Only while set, as `AttackOrder`'s.
@@ -143,7 +143,7 @@ impl StateHash for Leg {
         if *resumed {
             h.tag(2);
         }
-        // Design change 0230, the same way.
+        // The same way.
         if !rejected.is_empty() {
             h.tag(3);
             h.len(rejected.len());
@@ -169,7 +169,7 @@ impl StateHash for Judged {
         target.hash(h);
         at.hash(h);
         knowledge.hash(h);
-        // Design change 0243, only while set, as `AttackOrder`'s: a judgement on 0230's triggers alone hashes
+        // Only while set, as `AttackOrder`'s: a judgement on the design's triggers alone hashes
         // as it did.
         if let Some(from) = from {
             h.tag(1);
@@ -299,7 +299,7 @@ impl StateHash for Behaviour {
                 if *too_close {
                     h.tag(2);
                 }
-                // Design change 0460, the same way.
+                // The same way.
                 if let Some(spot) = repositioning {
                     h.tag(3);
                     spot.hash(h);

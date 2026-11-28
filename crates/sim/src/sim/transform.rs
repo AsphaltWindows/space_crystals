@@ -1,4 +1,4 @@
-//! Transformations in a game (`crate::transform`, slice M3-E): the rules of the Warp In and its cancel in the command
+//! Transformations in a game (`crate::transform`): the rules of the Warp In and its cancel in the command
 //! gate, what applying them does, and the step that advances every transformation and completes it.
 
 use super::Sim;
@@ -17,8 +17,8 @@ use crate::tech;
 use crate::transform::{self, Transform, follow_max, keep_fraction};
 
 impl Sim {
-    /// The Beacon of a Warp In among `objects` (plan decision T22: "names one Beacon, as Place names one
-    /// constructor"): the player's objects with a Warp In list ([`transform::warp_in_recipes`]), as the player's
+    /// The Beacon of a Warp In among `objects` (names one Beacon, as Place names one
+    /// constructor): the player's objects with a Warp In list ([`transform::warp_in_recipes`]), as the player's
     /// constructors are found (ids that no longer exist dropped, anyone else's object [`Reject::NotOwned`]): exactly
     /// one, else [`Reject::NoConstructor`] or [`Reject::SeveralConstructors`].
     pub(super) fn warper(&self, player: PlayerId, objects: &[ObjectId]) -> Result<ObjectId, Reject> {
@@ -32,13 +32,13 @@ impl Sim {
 
     /// `ConstructionCommand::WarpIn` (`factions/colonists/economy.md > Warp In > Warp In Command`), in this order:
     /// one Beacon of the player's ([`Sim::warper`]), complete, not transforming ([`Reject::ConstructorBusy`]: a
-    /// Beacon still being deployed, slice M3-F); `kind` on its Constructs List ([`Reject::CannotConstruct`]); what its
-    /// entry and the building require owned ([`Reject::Requires`], slice M4-K, `crate::tech`: "Warp In begun",
+    /// Beacon still being deployed); `kind` on its Constructs List ([`Reject::CannotConstruct`]); what its
+    /// entry and the building require owned ([`Reject::Requires`], `crate::tech`: Warp In begun,
     /// `core/tech_and_research.md > Tech Prerequisites > Check Timing`); a bank that covers the cost as the command
     /// applies, after the earlier commands of the tick ([`Reject::InsufficientCrystals`]); and the footprint, derived
-    /// from the Beacon ([`transform::warp_in_footprint`], design change 0121), allowed for a Warp In by the placement
+    /// from the Beacon ([`transform::warp_in_footprint`]), allowed for a Warp In by the placement
     /// check ([`Sim::warp_in_check`]: else [`Reject::Unplaceable`] with its first problem, a tile out of the player's
-    /// sight included, design change 0119).
+    /// sight included).
     pub(super) fn check_warp_in(
         &self,
         player: PlayerId,
@@ -86,9 +86,9 @@ impl Sim {
     }
 
     /// Beacon `beacon` of `player`'s, checked by the gate, warps in `kind` at `placement`
-    /// (`factions/colonists/economy.md > Warp In Command`: "The Beacon is consumed and begins transforming in place
-    /// into the selected building"): the bank pays the cost (`factions/colonists/economy.md > Constructs List`), and
-    /// the Beacon becomes the building from this frame on (plan decision T15, [`Sim::change_kind`]), on its footprint,
+    /// (`factions/colonists/economy.md > Warp In Command`: The Beacon is consumed and begins transforming in place
+    /// into the selected building): the bank pays the cost (`factions/colonists/economy.md > Constructs List`), and
+    /// the Beacon becomes the building from this frame on ([`Sim::change_kind`]), on its footprint,
     /// with its functions held back ([`hold_back`]) and its HP and Shields as they were: at no frame done, their maxima
     /// are still the Beacon's (`factions/colonists/economy.md > HP/Shields Interpolation`).
     pub(super) fn start_warp_in(&mut self, player: PlayerId, beacon: ObjectId, kind: ObjectKind, placement: Placement) {
@@ -116,13 +116,13 @@ impl Sim {
         o.transform = Some(Transform::new(from, from_placement, recipe));
     }
 
-    /// Object `id` gives up its transformation (`factions/colonists/economy.md > Cancel Warp In`: "Cancelling refunds
+    /// Object `id` gives up its transformation (`factions/colonists/economy.md > Cancel Warp In`: Cancelling refunds
     /// 75% of the building's resource cost (rounded down), and the structure reverts to being a normal,
-    /// fully-functional Beacon (no HP/Shields loss)"): its owner gets back [`Refund::Ready`] of what it paid, with a
+    /// fully-functional Beacon (no HP/Shields loss)): its owner gets back [`Refund::Ready`] of what it paid, with a
     /// `SimEvent::TransformCancelled`; it turns back into what it was where it stood ([`Sim::change_kind`]: its old
-    /// footprint, design change 0109, or for a unit where it is), its capabilities as that kind's; and it keeps the
-    /// fraction of its HP it had, at least 1 ([`keep_fraction`], `Construction::min_hp_after_cancel`, design change
-    /// 0111), and the fraction of its Shields, with no minimum ("Shields by the same fraction (no minimum needed)").
+    /// footprint, or for a unit where it is), its capabilities as that kind's; and it keeps the
+    /// fraction of its HP it had, at least 1 ([`keep_fraction`], `Construction::min_hp_after_cancel`), and the
+    /// fraction of its Shields, with no minimum (Shields by the same fraction (no minimum needed)).
     /// Nothing for an object that isn't an owned one transforming.
     pub(super) fn cancel_transform(&mut self, id: ObjectId) {
         let Some(o) = self.objects.get(&id) else {
@@ -139,7 +139,7 @@ impl Sim {
             }
             _ => restored,
         };
-        // 0111: "Shields by the same fraction (no minimum needed)" (`crate::shields`).
+        // Shields by the same fraction (no minimum needed) (`crate::shields`).
         let restored = t.from.def().max_shields;
         let shields = match (o.shields, o.max_shields(), restored) {
             (Some(shields), Some(max), Some(restored)) => Some(keep_fraction(shields, max, restored)),
@@ -155,19 +155,19 @@ impl Sim {
             o.transform = None;
             o.hp = hp;
             o.shields = shields;
-            // A deployment's Drone "returns still carrying" its load (design change 0114, `crate::deploy`).
+            // A deployment's Drone returns still carrying its load (`crate::deploy`).
             if let Some(worker) = &mut o.worker {
                 worker.load = t.load;
             }
         }
     }
 
-    /// The transformations' part of the economy phase (`crate::transform`; plan decision T5's position, after
+    /// The transformations' part of the economy phase (`crate::transform`;'s position, after
     /// construction), for the objects from before this tick (`first_new`) in id order: each transformation, one
-    /// that a command of this tick started included (its first frame), advances a frame (plan decision T21: the
+    /// that a command of this tick started included (its first frame), advances a frame (the
     /// Colonists have no power). Its maxima follow ([`Object::max_hp`], [`Object::max_shields`]), and its HP and its
-    /// Shields rise by what their maxima rise ([`follow_max`], design change 0110: "current += (newMax − oldMax) each
-    /// frame"; `crate::shields`). One whose frames are all done completes ([`Sim::complete_transform`]).
+    /// Shields rise by what their maxima rise ([`follow_max`]: current += (newMax − oldMax) each
+    /// frame; `crate::shields`). One whose frames are all done completes ([`Sim::complete_transform`]).
     pub(super) fn step_transforms(&mut self, first_new: ObjectId) {
         let mut completed = Vec::new();
         for o in self.objects.range_mut(..first_new).map(|(_, o)| o) {
@@ -193,7 +193,7 @@ impl Sim {
     }
 
     /// Object `id`'s transformation is complete (`factions/colonists/economy.md > Warp In`;
-    /// `factions/colonists/economy.md > Beacon Deployment > Completion`: "the transformation is final and one-way"): it
+    /// `factions/colonists/economy.md > Beacon Deployment > Completion`: the transformation is final and one-way): it
     /// no longer transforms, and its functions start, as a new object of its kind has them ([`Capabilities::fresh`]): a
     /// portal accepts Train from the next tick. With a `SimEvent::TransformCompleted`.
     fn complete_transform(&mut self, id: ObjectId) {
@@ -207,8 +207,8 @@ impl Sim {
 
     /// What [`hold_back`] held back of object `id` starts: its production, its construction and its mining, as a new
     /// object of its kind has them ([`Capabilities::fresh`]). A transformation's at its completion, and a Tunnel's
-    /// expansion's (slice M4-F, `sim/expansions.rs`). The rally point it was given meanwhile stays (design
-    /// change 0396: "The rally point is kept when the building completes"; `sim/producers.rs`).
+    /// expansion's (`sim/expansions.rs`). The rally point it was given meanwhile stays  (The rally point is kept when
+    /// the building completes; `sim/producers.rs`).
     pub(super) fn start_functions(&mut self, id: ObjectId) {
         let Some(o) = self.objects.get(&id) else {
             return;
@@ -223,11 +223,11 @@ impl Sim {
     }
 }
 
-/// What a transforming object holds back until it completes (design change 0116: "Production, drop-off, research
-/// and abilities start at completion"): the capabilities a structure works with, its production (so it takes no
+/// What a transforming object holds back until it completes (Production, drop-off, research
+/// and abilities start at completion): the capabilities a structure works with, its production (so it takes no
 /// Train), its construction and its mining, which completion gives it as a new object of its kind has them
-/// ([`Sim::start_functions`]). Not its rally point, which it takes meanwhile (design change 0396, over 0116's
-/// "no Set Rally Point"; `sim/producers.rs`): one it has already, a vehicle building's site's from its
+/// ([`Sim::start_functions`]). Not its rally point, which it takes meanwhile (over the
+/// no Set Rally Point; `sim/producers.rs`): one it has already, a vehicle building's site's from its
 /// placement (`production::default_rally`), stays, in a production that holds it alone, as one set meanwhile is
 /// (`sim/producers.rs`'s `set_rally`). What its kind does by itself, such as an Egress Node taking drop-offs
 /// (`sim/workers.rs`), checks [`Object::is_transforming`]. A Tunnel's expansion holds them back while it is built

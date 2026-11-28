@@ -114,7 +114,7 @@ fn radius(kind: ObjectKind, source: Elevation, target: Elevation) -> f32 {
 }
 
 /// The radius, part by part: the Guard's sight part (5 − 1 grid units, over 3 + 18 su); the Militant's weapon part
-/// (4 grid units + 12 su, over 5 − 1); the Gunner's "R + 12 su" (design change 0491: Range = Sight = R, 24 su wide);
+/// (4 grid units + 12 su, over 5 − 1); the Gunner's R + 12 su (Range = Sight = R, 24 su wide);
 /// the deployed Artillery Rig's 12 grid units + 24 su, half its width (48 su), not half its length (64). The
 /// ElevationModifier (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition reach):
 /// from high ground the Guard's sight part is 6 − 1 grid units, from low ground
@@ -164,7 +164,7 @@ fn a_lone_guard_takes_a_target_from_its_sight_less_1_gu_off_the_targets_edge() {
     );
 }
 
-/// Design change 0490, Verification 4: a Militant (SightRange 5, Range 4, 24 su wide) notices an enemy that nothing
+/// A Militant (SightRange 5, Range 4, 24 su wide) notices an enemy that nothing
 /// else sees once its edge is within its weapon part, 4 grid units + 12 su, farther than 5 − 1.
 #[test]
 fn a_militant_notices_an_enemy_nothing_else_sees_from_its_weapon_part() {
@@ -182,7 +182,7 @@ fn a_militant_notices_an_enemy_nothing_else_sees_from_its_weapon_part() {
     );
 }
 
-/// Design change 0491, Verification: a Gunner (24 su wide, Range = Sight = 5) acquires a spotted enemy whose edge is
+/// A Gunner (24 su wide, Range = Sight = 5) acquires a spotted enemy whose edge is
 /// 5 grid units + 12 su from its centre, beyond its own sight, and not one just beyond.
 #[test]
 fn a_gunner_acquires_a_spotted_enemy_at_its_range_plus_its_half_width() {
@@ -200,7 +200,7 @@ fn a_gunner_acquires_a_spotted_enemy_at_its_range_plus_its_half_width() {
     );
 }
 
-/// Design change 0491, Verification ("Long vehicle"): the deployed Artillery Rig, 64 su long and 48 wide, facing east,
+/// The deployed Artillery Rig, 64 su long and 48 wide, facing east,
 /// takes a spotted enemy dead ahead from 12 grid units + 24 su off its edge, half its width, and no farther; from
 /// there it hits it without moving (12 grid units + 24 su less its half length is within its Range).
 #[test]
@@ -253,7 +253,7 @@ fn high_ground_grows_the_sight_part() {
     );
 }
 
-/// Design change 0490, Verification 2: a Gunner just behind a line of Peacekeepers on Hold fires on an enemy of the
+/// A Gunner just behind a line of Peacekeepers on Hold fires on an enemy of the
 /// second row, out of the line's Range, spotted by the line, within the Gunner's Range (edge to edge) but beyond its
 /// SightRange less 1 grid unit and its own sight.
 #[test]
@@ -280,7 +280,7 @@ fn a_gunner_behind_a_firing_line_fires_on_the_second_row() {
     );
 }
 
-/// Design change 0490, Verification 3: an idle deployed Artillery Rig (SightRange 6, Range 12) acquires and fires on
+/// An idle deployed Artillery Rig (SightRange 6, Range 12) acquires and fires on
 /// an enemy 12 grid units off, beyond its own sight, that a Shadebringer spots.
 #[test]
 fn an_idle_artillery_rig_fires_on_an_enemy_another_spots_within_its_range() {

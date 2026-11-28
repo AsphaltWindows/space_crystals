@@ -4,15 +4,14 @@
 //!
 //! - **The start** (`super::run::start`) begins the lock, in place of any under way, for a unit whose type has a
 //!   Target Lock (`UnitDef::target_lock`), and stops the unit, as every order's but a Move to a point does. Every other
-//!   order's start ends the lock ("the Rocketman is given **any** order [...] **without Shift**"; one queued behind the
+//!  order's start ends the lock (the Rocketman is given **any** order **without Shift**; one queued behind the
 //!   lock starts once it has ended).
 //! - **It stands**: nothing gives it a goal while the lock lasts, and with an order it never yields
-//!   (`movement::yielding::can_yield`: "no active command"). It engages only its target, once locked, and doesn't
+//!  (`movement::yielding::can_yield`: no active command). It engages only its target, once locked, and doesn't
 //!   auto-target (`super::engage::idle` runs only without an order).
 //! - **It completes** in the first tick the lock is gone: broken in the last phase 5e (the target left LockRange or its
 //!   owner's sight), or forgotten with its target (the removal path, which also ends the order itself). The orders
-//!   queued behind it start then ("a Shift-queued order waits behind the lock and runs when it ends", design change
-//!   0438, answering Q0171).
+//!  queued behind it start then (a Shift-queued order waits behind the lock and runs when it ends).
 
 use super::world::Unit;
 use crate::ids::ObjectId;

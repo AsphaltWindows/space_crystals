@@ -1,7 +1,7 @@
 //! What the workers' scans read of the snapshot (`orders::gather`; `factions/colonists/units/drone.md > Patch
 //! Occupancy (one Drone per patch)`): the patches and the drop-offs, who mines and who waits where, whether a
-//! worker can reach a patch, and the patches and the fixed objects as a worker's owner knows them (design change
-//! 0139: [`World::known_patch`], [`World::known_fixed`]). And the Supply Delivery Stations: the Supplies
+//! worker can reach a patch, and the patches and the fixed objects as a worker's owner knows them (
+//! [`World::known_patch`], [`World::known_fixed`]). And the Supply Delivery Stations: the Supplies
 //! no pick-up has claimed ([`World::unclaimed_supplies`]), and a station as a worker's owner knows it
 //! ([`World::known_station`]).
 
@@ -26,7 +26,7 @@ use crate::vision::LastKnown;
 
 use super::{Known, Unit, View, World};
 
-/// A Space Crystals patch as a worker's owner knows it (design changes 0131, 0137 and 0139, `crate::targets`):
+/// A Space Crystals patch as a worker's owner knows it (`crate::targets`):
 /// as it is while the owner sees it, and as the owner remembers it while it doesn't, standing or not.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub(crate) struct KnownPatch {
@@ -37,12 +37,11 @@ pub(crate) struct KnownPatch {
     /// The owner sees it now. Otherwise it remembers it out of its sight (`core/vision.md > Explored`), or knows it
     /// from the start of the game.
     pub seen: bool,
-    /// A mining structure stands on it as far as the owner knows: the patch counts as gone for workers (design
-    /// change 0137).
+    /// A mining structure stands on it as far as the owner knows: the patch counts as gone for workers.
     pub covered: bool,
 }
 
-/// A Supply Delivery Station as a worker's owner knows it (design change 0139, `crate::targets`; slice M4-I): where
+/// A Supply Delivery Station as a worker's owner knows it (`crate::targets`): where
 /// it stands while the owner sees it, and where the owner remembers it while it doesn't. What it holds counts only
 /// while the owner sees it ([`World::unclaimed_supplies`]): a worker picks up within reach of it, where it sees it.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -77,21 +76,21 @@ pub(super) struct Gathering {
     /// looks round among are its owner's records, [`World::known_patches_near`].)
     drop_offs: Vec<(u32, Points)>,
     /// The Supply Delivery Stations, in id order, each with the Supplies it holds that no pick-up under way has
-    /// claimed as the phase began (`factions/syndicate/units/agent.md > Gathering > Supplies`, design change 0256
-    /// point 2: "A pick-up starts only if a Supply remains that no running pick-up has claimed"). Derived from the
+    /// claimed as the phase began (`factions/syndicate/units/agent.md > Gathering > Supplies`,
+    /// point 2: A pick-up starts only if a Supply remains that no running pick-up has claimed). Derived from the
     /// workers' orders, as a patch's occupancy is.
     stations: Vec<(ObjectId, u32)>,
-    /// The hatches a worker was unloading at as the phase began, as `(drop-off, side)`, sorted: "Only one Agent may
-    /// drop off resources at a side at a time" (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`).
+    /// The hatches a worker was unloading at as the phase began, as `(drop-off, side)`, sorted: Only one Agent may
+    /// drop off resources at a side at a time (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`).
     /// Derived from the workers' orders, as a patch's occupancy is, so that it can't outlive the order that holds it
-    /// (plan decision T34).
+    ///.
     unloading: Vec<(ObjectId, SideLetter)>,
     /// The workers waiting at a hatch within their DropOffReach of it, as `(drop-off, side, since, worker)`, sorted:
-    /// the line, in the order they arrived, ties by id (design change 0255: "the first to arrive delivers next").
+    /// the line, in the order they arrived, ties by id (the first to arrive delivers next).
     in_line: Vec<(ObjectId, SideLetter, Tick, ObjectId)>,
     /// `> Patch Occupancy`: the patches a worker was mining as the phase began, sorted.
     mined: Vec<ObjectId>,
-    /// The patches under a mining structure (a GDO plate, design change 0137), each with the structure's owner,
+    /// The patches under a mining structure (a GDO plate), each with the structure's owner,
     /// sorted.
     covered: Vec<(ObjectId, Option<PlayerId>)>,
     /// The workers waiting at a patch within their MiningReach of it, as `(patch, worker)`, sorted: the patch is
@@ -105,8 +104,8 @@ impl Gathering {
         // The station of each pick-up under way.
         let mut picking: Vec<ObjectId> = Vec::new();
         for (index, o) in objects.values().enumerate() {
-            // An Egress Node being warped in takes nothing until it is complete (design change 0116,
-            // `crate::transform`), nor does a Tunnel under construction (design change 0234: "no drop-offs",
+            // An Egress Node being warped in takes nothing until it is complete (`crate::transform`), nor does a
+            // Tunnel under construction (no drop-offs,
             // `Object::is_operational`).
             if o.is_operational()
                 && let Some(crystals) = drop_point_of(o, Resource::Crystals)
@@ -182,8 +181,8 @@ impl Gathering {
 }
 
 /// The patch and the phase of the Gather that `o` carries out, if it is a worker with one whose type takes part in
-/// the patches' occupancy: not one that shares patches (`WorkerDef::shares_patches`, the Agent: "no occupancy
-/// rule", design change 0255), which neither occupies a patch nor holds one by waiting at it.
+/// the patches' occupancy: not one that shares patches (`WorkerDef::shares_patches`, the Agent: no occupancy
+/// rule), which neither occupies a patch nor holds one by waiting at it.
 fn job(o: &Object) -> Option<(ObjectId, GatherPhase)> {
     o.worker.as_ref()?;
     let active = o.orders.as_ref()?.current.as_ref()?;
@@ -198,7 +197,7 @@ fn job(o: &Object) -> Option<(ObjectId, GatherPhase)> {
 
 /// The station at which `o` picks up a Supply, if it is a worker of a type that gathers them, picking one up there
 /// now (`GatherPhase::Mining` on a Gather at a station): its pick-up claims one of the station's Supplies until it
-/// ends (design change 0256 point 2). Only the types that gather Supplies are looked at. A Supply Chopper's
+/// ends. Only the types that gather Supplies are looked at. A Supply Chopper's
 /// pick-up takes the Supplies these claims leave (`economy::supply_run`).
 pub(crate) fn pick_up(objects: &BTreeMap<ObjectId, Object>, o: &Object) -> Option<ObjectId> {
     o.worker.as_ref()?;
@@ -236,8 +235,8 @@ impl World<'_> {
         found.ok().map(|i| drop_offs[i].1.of(resource))
     }
 
-    /// The Supplies station `station` holds that no pick-up under way claimed as the phase began (design change 0256
-    /// point 2): a pick-up may start there while this is more than the claims of the tick (`orders::gather`). 0 for
+    /// The Supplies station `station` holds that no pick-up under way claimed as the phase began (point 2): a pick-up
+    /// may start there while this is more than the claims of the tick (`orders::gather`). 0 for
     /// anything but a station.
     pub(crate) fn unclaimed_supplies(&self, station: ObjectId) -> u32 {
         let stations = &self.gathering.stations;
@@ -273,7 +272,7 @@ impl World<'_> {
         self.gathering.unloading.binary_search(&(node, side)).is_ok()
     }
 
-    /// Design change 0255 (`factions/syndicate/units/agent.md > Gathering rules > Waiting at the hatch`): the
+    /// (`factions/syndicate/units/agent.md > Gathering rules > Waiting at the hatch`): the
     /// worker that unloads next at the hatch on `side` of `node`, of those that waited within reach of it as the
     /// phase began: the first to arrive, the lowest id of those that arrived in one tick.
     pub(crate) fn first_in_line(&self, node: ObjectId, side: SideLetter) -> Option<ObjectId> {
@@ -289,7 +288,7 @@ impl World<'_> {
         self.gathering.mined.binary_search(&patch).is_ok()
     }
 
-    /// Whether a mining structure stands on `patch` (design change 0137: the patch counts as gone for workers).
+    /// Whether a mining structure stands on `patch` (the patch counts as gone for workers).
     pub(crate) fn patch_covered(&self, patch: ObjectId) -> bool {
         self.covers(patch).next().is_some()
     }
@@ -303,7 +302,7 @@ impl World<'_> {
             .map(|&(_, owner)| owner)
     }
 
-    /// Patch `id` as `owner` knows it (design change 0139, [`World::known`]): the patch itself while the owner sees
+    /// Patch `id` as `owner` knows it ([`World::known`]): the patch itself while the owner sees
     /// it; while it doesn't, the patch as the owner's record has it, covered if the owner knows of a mining structure
     /// on it (`targets::remembered_gatherable`). `None` if the owner knows of no patch by that id: none it sees or
     /// remembers, or no patch.
@@ -377,7 +376,7 @@ impl World<'_> {
         known
     }
 
-    /// Design change 0133 (`> Patch Occupancy > Waiting and re-checking`, item 4, and the Director's choice):
+    /// (`> Patch Occupancy > Waiting and re-checking`, item 4, and the Director's choice):
     /// whether a worker other than `me` waits at `patch` within its MiningReach. Such a worker mines the patch as
     /// soon as it frees, so the patch is occupied for every other worker.
     pub(crate) fn waited_at(&self, patch: ObjectId, me: ObjectId) -> bool {
@@ -388,7 +387,7 @@ impl World<'_> {
             .any(|&(_, worker)| worker != me)
     }
 
-    /// Design change 0141 (`> Patch Occupancy > A patch it can't reach`): whether `unit` can get to the edge of
+    /// (`> Patch Occupancy > A patch it can't reach`): whether `unit` can get to the edge of
     /// `target`, a footprint, as far as its owner knows the map: a tile next to the footprint, where the unit can
     /// stand against it, is in the unit's component of the grid it plans on (`paths::NavState::planning`; the
     /// tiles diagonal to it count, a slight overestimate). Cheap: a ring of tiles, no search.

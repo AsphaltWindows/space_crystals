@@ -1,5 +1,5 @@
-//! The Launch order's behaviour (`OrderKind::Launch`, plan decision T91), `factions/gdo/units/drone_operator.md
-//! > Launching and piloting`: "The Drone Operator launches a drone from its stock".
+//! The Launch order's behaviour (`OrderKind::Launch`), `factions/gdo/units/drone_operator.md
+//! > Launching and piloting`: The Drone Operator launches a drone from its stock.
 //!
 //! - **It stops**: the order's start stops the unit, as every order's but a Move to a point does (`super::run::start`).
 //! - **The launch** is the step right after phase 5a's (`Sim::step_launches`, `crate::tether`), since behaviours bring

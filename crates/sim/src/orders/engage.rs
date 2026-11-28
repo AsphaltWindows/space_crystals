@@ -3,14 +3,14 @@
 //!
 //! [`close_in`] is the core of AttackingObject (steps 1 to 4): approach the target until the attack reaches it,
 //! stand while it does, and go after it again when it leaves range. The Attack order ([`attack`]) adds the order's
-//! ends (the target destroyed, lost from vision: design change 0200, or out of reach for good), its walk to a
-//! target its owner only remembers and its wait behind a raised Riot Shield (design change
-//! 0150); idle units ([`idle`]) and AttackMove (`travel`) run it on the enemies they acquire themselves; Hold
+//! ends (the target destroyed, lost from vision, or out of reach for good), its walk to a
+//! target its owner only remembers and its wait behind a raised Riot Shield;
+//! idle units ([`idle`]) and AttackMove (`travel`) run it on the enemies they acquire themselves; Hold
 //! Position ([`hold`]) never moves.
 //!
 //! A unit with a turret (`combat::turret`) fights from it: its base engages the target as any unit's does,
-//! and sets its turret's LockedTarget where the design says to (its TurretCommandState is "Set by the base
-//! behavior"), which is what its attack sequence fires at; its turret looks after itself the rest of the time
+//! and sets its turret's LockedTarget (its TurretCommandState is set by the base
+//! behavior), which is what its attack sequence fires at; its turret looks after itself the rest of the time
 //! (`orders::turret`).
 //!
 //! A Glider never stands in range: its [`close_in`] is a strafing run ([`strafe`]), and so every behaviour
@@ -47,25 +47,23 @@ pub(super) enum Closing {
 
 /// `> AttackingObject`, steps 1 to 4, one tick, against `target`, which the unit's owner sees.
 /// - **In range** (`combat::reaches`: within Range and beyond MinRange, edge to edge), and for a unit with a
-///   turret within its arc (`combat::turret::in_arc`; step 2: "within turret arc (turret units)"): Locomotion =
+///   turret within its arc (`combat::turret::in_arc`): Locomotion =
 ///   Stopping. The unit stops its move; phase 5e aims and fires (`combat::phases`). A unit with a turret locks it on
-///   the target (step 3: "set TurretCommandState.LockedTarget = TargetObject (turret units)"). Out of its arc, it
-///   goes on as out of range (step 4: "If target moves out of range or arc: resume MovingToObject"), its move turning
+///   the target. Out of its arc, it
+///   goes on as out of range, its move turning
 ///   it toward the target. Not a unit that aims with its hull as well (`combat::turret::aims_by_hull`: the
 ///   Hand of Heaven, a TrackedVehicle, whose launcher turns 20° in all): in range, it stops and locks the target
-///   wherever the target is (`Unit::takes_aim`), and asks phase 5d to turn its hull toward it (`Unit::aim_hull`: "the
-///   vehicle must **stop and turn its hull** to face them", `factions/cults/units/hand_of_heaven.md >
+///   wherever the target is (`Unit::takes_aim`), and asks phase 5d to turn its hull toward it (`Unit::aim_hull`:
+///   `factions/cults/units/hand_of_heaven.md >
 ///   TurretAttributes`). A move would head where its path does, which at a building's corner can keep the target's
 ///   centre out of so narrow an arc all the way in (design finding, reported; the literal step 4 kept for every other
 ///   turret unit). A unit that can't turn in place, with a turret whose arc is less than a full turn (the
 ///   Assault Bike), stops only once the target will still be in its arc where it comes to rest ([`rests_in_arc`]):
-///   until then it drives on toward the target, turning, as out of its arc. (Step 4 says so since design change 0454,
-///   answering Q0179: "**Units that aim with their hull** ... instead **stop once the target is in range and beyond
-///   MinRange**, wherever the arc is, and **turn the hull** to bring the target into the arc".)
+///   until then it drives on toward the target, turning, as out of its arc.
 /// - **Out of range**: MovingToObject towards the target (`MoveGoal::Object`; phase 5c re-aims the path as the
 ///   target moves). The approach starts only while the attack sequence leaves the base free (`combat::may_move`):
 ///   infantry finishes Firing and Cooldown first.
-/// - **In range, it can't bring its weapon to bear from where it stands** (design change 0454, `> Can't aim
+/// - **In range, it can't bring its weapon to bear from where it stands** (`> Can't aim
 ///   from where it stands`; [`aim::stuck`]): a unit that aims with its hull whose turn the tiles cut, or a wheeled one
 ///   whose target lies inside the circles it turns on. It moves to a spot from which it can ([`aim::spot`]), within
 ///   `leash` (an auto-acquired target's leash rules: [`Leash`]), and closes in from there; on its way it stops as soon
@@ -73,7 +71,7 @@ pub(super) enum Closing {
 ///   pass inside MinRange, since the spot lies beyond it ([`attack`]'s back-off waits). A wheeled one whose approach
 ///   ends as near as it gets, in range but out of its arc, does the same, where it gave the target up before. With no
 ///   spot within a leash it gives the target up (the leash's disengaging). On an order's own target, with no spot
-///   near, it looks farther, its way there however long ("it doesn't wait in place"); hemmed in, with none there
+///   near, it looks farther, its way there however long; hemmed in, with none there
 ///   either, it does as before (**Placeholder (not in the design: a unit with no spot it can aim from within the
 ///   search)**): one that aims with its hull stands and turns as far as it can, a wheeled one goes on toward the
 ///   target and gives it up as near as it gets. A move to its spot that fails gives the target up, as any approach
@@ -110,8 +108,8 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
         }
     }
     if in_range && unit.takes_aim(target.pos) && rests_in_arc(unit, target.pos) {
-        // A unit that aims with its hull, the target out of its arc and its turn cut where it stands, moves (design
-        // change 0454), but for one that has just stopped its approach: it tries the turn first.
+        // A unit that aims with its hull, the target out of its arc and its turn cut where it stands, moves,
+        // but for one that has just stopped its approach: it tries the turn first.
         let aims = unit.in_arc(target.pos) || *state.chasing || !unit.may_move();
         if !(aims || !aim::stuck(unit, attrs, target.pos, world)) {
             if let Some(closing) = reposition(unit, attrs, &mut state, target, leash, world) {
@@ -173,7 +171,7 @@ pub(super) struct Closer<'a> {
     /// The unit's current move is the approach to the target.
     pub chasing: &'a mut bool,
     /// The unit's current move takes it to this spot, from which it can bring its weapon to bear on the
-    /// target (design change 0454, [`aim::spot`]).
+    /// target ([`aim::spot`]).
     pub repositioning: &'a mut Option<Vec2>,
 }
 
@@ -222,8 +220,8 @@ fn set_off(unit: &mut Unit, state: &mut Closer, spot: Vec2, world: &World) -> Cl
 
 /// Step 2's "Locomotion = Stopping" for a unit that can't turn in place (FixedTurnRadiusMovement,
 /// `movement::wheeled`) and fights from a turret whose arc is less than a full turn: the Assault Bike and the
-/// Raptor. Stopping, it brakes straight along its facing by Deceleration ("Stopping + Turning: invalid",
-/// `systems/combat.md > LocomotionOrientationConstraints[FixedTurnRadiusMovement]`; `Wheeled::coast`), so a target
+/// Raptor. Stopping, it brakes straight along its facing by Deceleration (`systems/combat.md >
+/// LocomotionOrientationConstraints[FixedTurnRadiusMovement]`; `Wheeled::coast`), so a target
 /// that has just come into its arc as it turns toward it slips out again as it coasts on, and step 4 sends it after
 /// the target, round and round, until its move ends as near as it gets and it gives up without firing. So it stops only
 /// where the target will still be in its arc at rest: `at` from the point it comes to rest at if it brakes now, at its
@@ -255,10 +253,8 @@ pub(super) fn brakes_into_arc(def: &UnitDef) -> Option<(f32, TurretAttrs)> {
     (!turret::full_turn(&attrs)).then(|| (deceleration.unwrap_or(f32::INFINITY), attrs))
 }
 
-/// `> AttackingObject`, GliderMovement exception: "Gliders cannot stop. Instead of stopping when in range, the
-/// Glider performs strafing runs: 1. Fly toward TargetObject 2. When in range and turret arc: fire while passing
-/// through 3. Continue past the target 4. Loop around for another pass 5. Repeat until target is destroyed or a new
-/// command is issued". One tick of a Glider's [`close_in`] on the object `id`, which stands at `elevation`, attacking
+/// `> AttackingObject`, GliderMovement exception: a Glider strafes in passes instead of stopping when in range.
+/// One tick of a Glider's [`close_in`] on the object `id`, which stands at `elevation`, attacking
 /// with `attrs`: its turret, if it has one, locks the target for the whole run, so that it turns toward it (and
 /// phase 5e fires while the target is within Range and the turret's arc, `combat::turret`), and its move is a
 /// strafing run at the target (`Mover::strafe`, `movement::glider`) out to its attack's Range: through the target, on
@@ -288,26 +284,26 @@ fn strafe(
 /// ([`World::known`]). Returns whether the behaviour is complete.
 /// - Step 5: the target is destroyed (the removal path completes the order, `Sim::remove_objects`), or the unit
 ///   can't attack it at all (phase 5e dropped it, or the unit has no attack).
-/// - Step 6, **target lost from vision** (design change 0200, answering question Q0051; it replaces design change
-///   0034's walk to the last seen position): once the owner has seen the target while the order ran
+/// - Step 6, **target lost from vision**:
+///   once the owner has seen the target while the order ran
 ///   ([`AttackOrder::seen`]), the target no longer visible to it (`World::sees`: the fog delay of the tiles that
-///   just left sight counts as seen) ends the order at once, "exactly as when the target is destroyed": the unit
-///   engages nothing and "stops where it is", and is idle, its idle auto-targeting taking over, or goes on to its
+///   just left sight counts as seen) ends the order at once, exactly as when the target is destroyed: the unit
+///   engages nothing and stops where it is, and is idle, its idle auto-targeting taking over, or goes on to its
 ///   next queued order in the same tick (`orders::update`). It never walks after the target into the fog. That holds
 ///   for a structure that the fog closes over too, which the owner remembers then: the walk to a remembered target
 ///   below is for one not seen since the order began. A Firing or a Cooldown under way runs its course
 ///   (`systems/combat.md > Firing`). A unit the owner doesn't see as the order begins (a queued Attack whose target
 ///   left sight before its turn: units aren't remembered) is no longer visible either, and the order completes at
 ///   once.
-/// - **A remembered target** (design change 0139, `core/vision.md > Explored > Targeting remembered objects`): the
-///   owner doesn't see it, but remembers it (a structure), and hasn't seen it since the order began. "The order goes
-///   to the object's last-known position" ([`walk_to_remembered`]), with nothing engaged, so that phase 5e reads
+/// - **A remembered target** (`core/vision.md > Explored > Targeting remembered objects`): the
+///   owner doesn't see it, but remembers it (a structure), and hasn't seen it since the order began. The order goes
+///   to the object's last-known position ([`walk_to_remembered`]), with nothing engaged, so that phase 5e reads
 ///   nothing of it: the walk is the same whether or not the target still stands. Once the owner sees it, the unit
-///   engages it again and attacks; once the owner sees its place without it, the order ends where the unit is ("the
-///   unit stops there and takes its next queued order or idles": `Sim::follow_targets`). A walk that ends without
+///   engages it again and attacks; once the owner sees its place without it, the order ends where the unit is (the
+/// unit stops there and takes its next queued order or idles: `Sim::follow_targets`). A walk that ends without
 ///   the owner seeing it (no way there) ends the order.
-/// - **The Riot Shield** (design change 0150: "Explicit Attack → follows the target while shielded, resumes
-///   attacking when lowered"): while the unit may not attack, the order is on hold. The unit follows the target as a
+/// - **The Riot Shield**:
+///   while the unit may not attack, the order is on hold. The unit follows the target as a
 ///   Move to it would ([`approach`]: it follows a unit, and goes up to anything else and waits there), and the
 ///   order never completes for it; once the shield is down the unit engages the target again. Leaving sight ends it
 ///   as above.
@@ -316,9 +312,9 @@ fn strafe(
 /// - **A target it can't bring its weapon to bear on from where it stands**: it
 ///   repositions, with no leash ([`close_in`]).
 /// - `> Failure`: the approach gave up ([`Closing::GaveUp`]), and the order completes. **The
-///   target it gave up waits for the idle unit too** (`auto`; design change 0181, `> BaseAutoTargeting > Unreachable
-///   auto-targets`: "gives up by the give-up rule, and retries after 32 ticks"; question Q0057: the idle unit "takes
-///   the target again by itself after 32 ticks"): idle from this tick on, the unit doesn't acquire that target for
+///   target it gave up waits for the idle unit too** (`auto`; `> BaseAutoTargeting > Unreachable
+///   auto-targets`):
+///   idle from this tick on, the unit doesn't acquire that target for
 ///   `Orders::give_up_retry_ticks`, as if its own auto-targeting had given it up, instead of setting off for it again
 ///   in the tick its Attack ends. A queued order that starts instead resets it (`orders::update`).
 pub(super) fn attack(unit: &mut Unit, id: ObjectId, state: &mut AttackOrder, auto: &mut Auto, world: &World) -> bool {
@@ -387,7 +383,7 @@ pub(super) fn attack(unit: &mut Unit, id: ObjectId, state: &mut AttackOrder, aut
 }
 
 /// The parts of an order's state that [`too_close`] works on: an Attack's ([`AttackOrder::back_off`]), or an Attack
-/// Ground's ([`AttackGround::back_off`], slice M5-O3).
+/// Ground's ([`AttackGround::back_off`]).
 pub(super) struct BackOff<'a> {
     /// The unit's current move is the order's approach to its target: an Attack's chase ([`close_in`]), an Attack
     /// Ground's walk into range.
@@ -447,28 +443,26 @@ impl TooNear {
 
 /// `> AttackingObject > Target inside MinRange`: one tick of an Attack order ([`attack`]) whose
 /// target, `from`, is inside the unit's MinRange, too close to hit, or which is backing off from it; and of an Attack
-/// Ground's, alike (`orders::attack_ground`, slice M5-O3: `> AttackingLocation` is "Same as AttackingObject", with the
+/// Ground's, alike (`orders::attack_ground`: `> AttackingLocation` is the same as AttackingObject, with the
 /// location for the target). `state` is the order's ([`BackOff`]). Returns `None` when the rule has nothing to do this
 /// tick: the target is beyond MinRange and no back-off goes on, and the order attacks as ever, its target engaged.
 /// Else, whether the order is complete.
-/// - **A unit that can move backs off** "until the target is outside MinRange, then attacks": it walks straight away
-///   from the target ([`back_off_spot`]) once its attack sequence lets it move (`combat::may_move`), "to **MinRange +
-///   1 grid unit** (never beyond Range), every unit. A target that keeps stepping closer may make it back off again;
-///   accepted" (design change 0454, answering Q0179, which replaced Q0054's "middle of the band": that took the Hand of
-///   Heaven, 9 grid units, beyond its own 7 of sight, so alone it lost the target and never fired). The back-off goes
+/// - **A unit that can move backs off** until the target is outside MinRange, then attacks: it walks straight away
+///   from the target ([`back_off_spot`]) once its attack sequence lets it move (`combat::may_move`), to MinRange +
+///   1 grid unit (never beyond Range), every unit. A target that keeps stepping closer may make it back off again.
 ///   on while the target is within Range, until the move ends, there or where the unit is blocked; then the unit
-///   attacks from where it stands. (Slice M5-O3: slice M5-A's stopped as soon as the target was past MinRange.)
+///   attacks from where it stands.
 ///   **Meanwhile it engages nothing**, so that
 ///   phase 5e doesn't aim at the target the moment it is in the band, holding the unit there; it engages it again as
 ///   the back-off ends, or as the target leaves its Range (it walked off: the order goes after it, [`close_in`]).
 /// - A back-off that ended with the target still inside starts again from where the unit stands if the target moved
 ///   meanwhile (it follows the unit); if it didn't, the unit is as far as it gets from it: backed against a cliff,
-///   say (and a location never moves). **A unit that can't back off** ("cornered, or blocked behind": design change
-///   0204 point 3) "gives up the order with the same "Target too close" feedback, like an immobile unit": it fails as
-///   below (slice M5-A; it gave the order up without the feedback before).
+///   say (and a location never moves). **A unit that can't back off** (cornered, or blocked behind)
+///   gives up the order with the same `Target too close` feedback as an immobile unit: it fails as
+///   below (it gave the order up without the feedback before).
 /// - **A unit that can't move** (`Mover::can_move`: a deployed Artillery Rig, when there is one; a unit converting
-///   its weapon too, while it does, though none has a MinRange) "can't carry it out: the order fails with feedback
-///   ("Target too close"; same channel as other refusals)". Behaviours don't report: it marks the order
+///   its weapon too, while it does, though none has a MinRange) can't carry it out: the order fails with feedback
+///   (`Target too close`; same channel as other refusals). Behaviours don't report: it marks the order
 ///   ([`BackOff::too_close`]), and the step right after this phase ends it with a `SimEvent::TargetTooClose`, or a
 ///   `SimEvent::LocationTooClose` for a location (`Sim::step_too_close`).
 pub(super) fn too_close(
@@ -484,7 +478,7 @@ pub(super) fn too_close(
         }
         let within = from.gap <= max_range(attrs, world.elevation(unit), from.elevation);
         if within && unit.mover.status == MoveStatus::Moving {
-            // Design change 0454: on to MinRange + 1 grid unit.
+            // On to MinRange + 1 grid unit.
             return Some(false);
         }
         *state.backing_off = None;
@@ -508,7 +502,7 @@ pub(super) fn too_close(
             return Some(false);
         }
         if from.pos == stood {
-            // It can't back off (design change 0204 point 3): it fails as a unit that can't move does.
+            // It can't back off: it fails as a unit that can't move does.
             *state.backing_off = None;
             unit.engage(None);
             unit.halt();
@@ -528,7 +522,7 @@ pub(super) fn too_close(
 /// Where a unit backs off to from a target at `from` inside its MinRange, `gap` space units from it ([`too_close`],
 /// for an object or a location): straight away from it (straight back from one right on top of it), as far as to
 /// bring the gap between them to MinRange + `Orders::back_off_gu` (1 grid unit), never beyond Range (against a target
-/// at `elevation`; design change 0454, which replaced question Q0054's middle of the band), where the unit attacks
+/// at `elevation`), where the unit attacks
 /// once its back-off ends. Within the map; the path ends as near as the unit gets (`> MovingToLocation > Unreachable
 /// target location`).
 fn back_off_spot(unit: &Unit, attrs: &AttackAttrs, from: Vec2, gap: f32, elevation: Elevation, world: &World) -> Vec2 {
@@ -547,8 +541,8 @@ fn back_off_spot(unit: &Unit, attrs: &AttackAttrs, from: Vec2, gap: f32, elevati
 /// once when that target leaves range (or is no longer valid). A non-turret unit that can't turn in place engages
 /// only what it already faces. A unit that can't attack now (its Riot Shield is up) holds without a target.
 ///
-/// **A unit with a turret** engages nothing from its base: "For turret units: TurretCommandState is unchanged
-/// — turret continues autonomous scanning and engaging targets within range and arc" (`> HoldingPosition` 2), which
+/// **A unit with a turret** engages nothing from its base: its turret continues scanning autonomously and engaging
+/// targets within range and arc (`> HoldingPosition` 2), which
 /// its turret's own behaviour does (`orders::turret`).
 pub(super) fn hold(unit: &mut Unit, target: &mut Option<ObjectId>, world: &World) {
     if unit.turret().is_some() {
@@ -573,7 +567,7 @@ pub(super) fn hold(unit: &mut Unit, target: &mut Option<ObjectId>, world: &World
         }
     }
     if target.is_none() {
-        // Design change 0154: a unit has a turret by its own TurretAttributes, not by its base's CanHaveTurret.
+        // A unit has a turret by its own TurretAttributes, not by its base's CanHaveTurret.
         let facing_only = unit
             .unit_def()
             .is_some_and(|def| !def.has_turret() && !def.base_def().can_turn_in_place);
@@ -588,12 +582,12 @@ pub(super) fn hold(unit: &mut Unit, target: &mut Option<ObjectId>, world: &World
 /// - **Watching**: it scans for ValidTarget enemies within its acquisition reach and acquires the best
 ///   ([`World::pick`]); where it stands then is its IdleOrigin. A move or a target left over from an order that
 ///   ended (its target died, say) ends here too. A unit with a turret locks it on the enemy it acquires
-///   (`> BaseAutoTargeting`: "For turret units, the base sets TurretCommandState.LockedTarget").
+///   (`> BaseAutoTargeting`).
 /// - **Engaging**: AttackingObject on the acquired enemy ([`close_in`]). Farther than IdleLeashDistance from the
 ///   IdleOrigin, it disengages and returns there (MovingToLocation). A spot it repositions to, unable to aim
-///   from where it stands, lies within that leash (design change 0454: "under the **normal leash rules**"). If the
+///   from where it stands, lies within that leash. If the
 ///   target is destroyed or leaves the reach (or is no longer a ValidTarget, or comes inside the unit's MinRange:
-///   design change 0182, `Scan::Sight`), the unit is idle again where it stands, with a new IdleOrigin next time. A
+///   `Scan::Sight`), the unit is idle again where it stands, with a new IdleOrigin next time. A
 ///   target it can't get to is left alone for `Orders::give_up_retry_ticks`, so the unit doesn't
 ///   set off for it tick after tick.
 /// - **Returning**: no scanning (`> Not active during`: Move); idle again once the move ends.
@@ -700,7 +694,7 @@ mod tests {
 
     /// The types whose units stop only where the target will still be in their turret's arc at rest
     /// ([`brakes_into_arc`]): the wheeled ones with a turret narrower than a full turn, the Assault Bike (40°) and the
-    /// Raptor (60°, slice M6-GK's, which the Factory trains since slice M6-GF). Not the Seeker or the Twister, whose
+    /// Raptor (60°). Not the Seeker or the Twister, whose
     /// turrets turn all the way round, nor a unit that turns in place (the Hand of Heaven keeps its hull aim) or flies
     /// (a Glider strafes): every other turret unit keeps step 4 as it was.
     #[test]

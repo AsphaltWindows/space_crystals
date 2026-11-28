@@ -16,16 +16,16 @@ impl Sim {
     /// The gate for a chopper's order of `kind` (one of the three; any other passes as it is): the Supply Choppers
     /// among `units` take it, the others ignore it, else [`Reject::LacksAbility`].
     /// - **Pick Up Supplies** (`factions/gdo/units/supply_chopper.md > AwaitingTarget[PickUpSupplies] resolution`:
-    ///   "Left-click SupplyDeliveryStation"): on a station the player knows ([`Sim::check_target_known`]), as it knows
+    ///  Left-click SupplyDeliveryStation): on a station the player knows ([`Sim::check_target_known`]), as it knows
     ///   it, else [`Reject::NotAStation`].
     /// - **Drop Off Supplies** and **Attach to Tower** (`factions/gdo/units/supply_chopper.md >
     ///   AwaitingTarget[DropOffSupplies] resolution`, `factions/gdo/units/supply_chopper.md >
-    ///   AwaitingTarget[AttachToTower] resolution`: "Left-click own SupplyTower with no attached chopper"): on a Supply
+    ///  AwaitingTarget[AttachToTower] resolution`: Left-click own SupplyTower with no attached chopper): on a Supply
     ///   Tower of the player's in operation ([`supply_run::is_tower`]), else [`Reject::NotASupplyTower`], that has no
     ///   chopper attached but one of `units` ([`Reject::TowerTaken`]: the one attached is given the order, which
     ///   breaks its attachment, `Sim::apply_command`). A chopper with units aboard takes none of the three
     ///   ([`Reject::CarriesUnits`]). A Drop Off goes to the choppers that carry Supplies, else
-    ///   [`Reject::NothingToDeliver`] ("Drop Off Supplies [...] Only available if chopper is carrying supplies").
+    ///  [`Reject::NothingToDeliver`] (Drop Off Supplies Only available if chopper is carrying supplies).
     pub(super) fn check_supply_run(
         &self,
         player: PlayerId,
@@ -38,7 +38,7 @@ impl Sim {
         if choppers.is_empty() {
             return Err(Reject::LacksAbility);
         }
-        // `factions/gdo/units/supply_chopper.md > Cargo` ("One kind at a time"): a chopper with units aboard takes no
+        // `factions/gdo/units/supply_chopper.md > Cargo` (One kind at a time): a chopper with units aboard takes no
         // supply command.
         let choppers: Vec<ObjectId> = (choppers.into_iter())
             .filter(|&id| self.passengers(id).is_empty())
@@ -66,9 +66,9 @@ impl Sim {
     }
 
     /// The gate for a Schedule Deliveries of `towers` from `station` (`factions/gdo/economy.md > SupplyTower >
-    /// ObjectInterfaceState[SupplyTower]`: "**S: Schedule Deliveries** [...] Only available if tower has an attached
+    /// ObjectInterfaceState[SupplyTower]`: **S: Schedule Deliveries** Only available if tower has an attached
     /// chopper"; `factions/gdo/economy.md > SupplyTower > AwaitingTarget[ScheduleDeliveries] resolution`: "Left-click
-    /// SupplyDeliveryStation: sets ScheduledSDS to the clicked station"): the player's Supply Towers in operation
+    /// SupplyDeliveryStation: sets ScheduledSDS to the clicked station): the player's Supply Towers in operation
     /// among `towers` that have a chopper attached take it, the others ignore it ([`Reject::NoChopperAttached`] if
     /// none is left), on a station the player knows, as it knows it ([`Reject::NotAStation`]).
     pub(super) fn check_schedule(

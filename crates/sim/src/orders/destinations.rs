@@ -1,10 +1,10 @@
 //! Group destinations by StarCraft's **magic box** — `systems/controls/commands.md > Group Destinations (Magic
-//! Box)` (design change 0021, the answer to part 1 of question Q0007), `docs/movement.md > 6.4`.
+//! Box)`, `docs/movement.md > 6.4`.
 //!
 //! When one location-targeted order (Move to a point, AttackMove, Patrol) goes to several units, each unit's own
 //! destination is decided here, once, as the command applies (phase 4), for a Shift-queued order too, and stored in
 //! the unit's order (`Order::slot`). A unit carries it out alone whenever the order's turn comes, and nothing
-//! recomputes it then (design change 0030: destinations are resolved when the order is given), so the group's shape
+//! recomputes it then (destinations are resolved when the order is given), so the group's shape
 //! appears at each destination although its units start their legs at different times.
 //! - The **box** is the bounding rectangle of the units' full Silhouettes, their collision
 //!   boxes, so a straight line of units has a real box. The group's centre is the box's centre.
@@ -13,12 +13,12 @@
 //! - A click **outside** the box **keeps the arrangement**: the group moves by the vector from its centre to the
 //!   click, so each unit goes to its position plus that vector and the group arrives in the shape it had.
 //! - A **Shift-queued** order takes each unit's position, for the box and for its offset, where the unit will be
-//!   when the order starts: at its **planned end** (design change 0029, [`planned_end`]). So "to X, then back"
+//!   when the order starts: at its **planned end** ([`planned_end`]). So `to X, then back`
 //!   brings a line back as the line, and after a queued converge the group moves on as the blob it will be.
 //! - There is no formation movement: each unit travels to its destination at its own speed.
 //!
-//! An offset destination the unit can't reach becomes the reachable point nearest to it (design change 0025,
-//! `systems/controls/command_behaviors.md > MovingToLocation > Unreachable target location`): the map's edge clamps it
+//! An offset destination the unit can't reach becomes the reachable point nearest to it
+//! (`systems/controls/command_behaviors.md > MovingToLocation > Unreachable target location`): the map's edge clamps it
 //! inside the map, and a destination off the unit's ground moves to the nearest point the unit can stand on
 //! ([`reachable`]).
 
@@ -51,7 +51,7 @@ pub(crate) fn assign(
     if members.len() < 2 || members.len() != units.len() {
         return everyone_to_the_click;
     }
-    // 0029: a queued order starts where each unit's earlier orders leave it; anything else, where it stands.
+    // A queued order starts where each unit's earlier orders leave it; anything else, where it stands.
     let starts: Vec<Vec2> = members
         .iter()
         .map(|o| match (queued, &o.orders) {
@@ -59,7 +59,7 @@ pub(crate) fn assign(
             _ => o.pos,
         })
         .collect();
-    // 0028: the box bounds the units' full Silhouettes, not their centres; 0029: each one at the unit's start.
+    // The box bounds the units' full Silhouettes, not their centres; each one at the unit's start.
     let (lo, hi) = members
         .iter()
         .zip(&starts)
@@ -67,12 +67,12 @@ pub(crate) fn assign(
             let half = o.def().half_extents().unwrap_or(Vec2::ZERO);
             (lo.min(at - half), hi.max(at + half))
         });
-    // 0021: a click inside the box converges. The edges count as inside. A group standing in a line has a box as
+    // A click inside the box converges. The edges count as inside. A group standing in a line has a box as
     // high as its units, so a click on or between them converges it.
     if click.cmpge(lo).all() && click.cmple(hi).all() {
         return everyone_to_the_click;
     }
-    // 0021: outside it, the whole group moves by one vector, from the box's centre to the click.
+    // Outside it, the whole group moves by one vector, from the box's centre to the click.
     let shift = click - (lo + hi) / 2.0;
     let map_size = Vec2::new(map.width() as f32, map.height() as f32) * SU_PER_GU;
     members
@@ -82,12 +82,12 @@ pub(crate) fn assign(
         .collect()
 }
 
-/// Design change 0029 (`systems/controls/commands.md > Group Destinations (Magic Box)`, queued orders): where an order
+/// (`systems/controls/commands.md > Group Destinations (Magic Box)`, queued orders): where an order
 /// appended to `orders` finds its unit, if that is known: the destination of the unit's last order that moves it, the
 /// current one included, when that order ends at a known location (a Move to a point, an AttackMove or a
 /// Reverse: the unit's own
 /// spot, or the click it converges on). Stop and Hold move nobody, so the order before them decides. `None`, for which
-/// the unit's current position stands in (0029's fallback), when no order moves the unit, or when the last one ends
+/// the unit's current position stands in, when no order moves the unit, or when the last one ends
 /// somewhere unknown: it targets an object (Attack, Move to an object), or it is a Patrol, which never completes.
 ///
 /// It assumes the unit reaches each spot: one that falls short still heads for its own spot on the next leg.
@@ -132,10 +132,10 @@ fn planned_end(orders: &Orders) -> Option<Vec2> {
     None
 }
 
-/// Where unit `o` goes for its offset destination `dest` (design change 0025: the reachable point nearest to it):
+/// Where unit `o` goes for its offset destination `dest` (the reachable point nearest to it):
 /// - **The map's edge** clamps the destination so that the unit's box lies inside the map.
 /// - A destination the unit **can't reach** (ground its grid blocks: cliff, water, mountain, a footprint; or
-///   another component) moves to the nearest point the unit can stand on ([`nav::reachable_point`]): Q0008's
+///   another component) moves to the nearest point the unit can stand on ([`nav::reachable_point`]): the
 ///   default for unreachable targets (gap G5), which single units get from the path service
 ///   (`docs/movement.md > 5.3`). The point, not the tile's centre, so that a group meeting a cliff lines up along
 ///   its edge instead of piling onto one tile.
@@ -230,7 +230,7 @@ mod tests {
     /// box's centre is kept.
     #[test]
     fn outside_the_box_the_group_moves_by_one_vector() {
-        // 0028: the box bounds the silhouettes: x 88..198 (the Guard reaches 18 su east), y 82..132, its centre
+        // The box bounds the silhouettes: x 88..198 (the Guard reaches 18 su east), y 82..132, its centre
         // (143, 107); the click lies east of it.
         let units = [(PK, v(100.0, 100.0)), (GUARD, v(180.0, 100.0)), (PK, v(130.0, 120.0))];
         let shift = v(400.0, 250.0) - v(143.0, 107.0);
@@ -258,7 +258,7 @@ mod tests {
         for click in [v(193.0, 130.0), v(140.0, 87.0)] {
             assert!(destinations(OPEN, &units, click).iter().all(Option::is_some), "{click}");
         }
-        // 0028: a straight line of units has a real box, as high as the units: x 88..192, y 188..212. A click on a
+        // A straight line of units has a real box, as high as the units: x 88..192, y 188..212. A click on a
         // unit or between two of them is inside; one just above or below the line is outside.
         let line = [(PK, v(100.0, 200.0)), (PK, v(140.0, 200.0)), (PK, v(180.0, 200.0))];
         for click in [v(150.0, 200.0), v(120.0, 209.0), v(160.0, 190.0), v(140.0, 212.0)] {
@@ -270,13 +270,13 @@ mod tests {
         );
     }
 
-    /// A single unit goes to the clicked point itself, as before slice M.
+    /// A single unit goes to the clicked point itself.
     #[test]
     fn a_single_unit_goes_to_the_click() {
         assert_eq!(destinations(OPEN, &[(PK, v(100.0, 100.0))], v(400.0, 300.0)), [None]);
     }
 
-    /// Question Q0008 (default): the map's edge clamps a destination inside the map, the unit's box included.
+    /// The map's edge clamps a destination inside the map, the unit's box included.
     #[test]
     fn the_maps_edge_clamps_a_destination() {
         // A line 160 su long, its centre (180, 300). Clicked 16 su from the east edge, its east half would leave the
@@ -289,7 +289,7 @@ mod tests {
         assert_eq!(ends, [Some(v(12.0, 20.0)), Some(v(20.0, 20.0)), Some(v(100.0, 20.0))]);
     }
 
-    /// Question Q0008 (default): a destination on ground the unit can't stand on, or cut off from it, moves to the
+    /// A destination on ground the unit can't stand on, or cut off from it, moves to the
     /// nearest point it can stand on: not a tile's centre, but the edge of the obstacle.
     #[test]
     fn an_unreachable_destination_moves_to_the_nearest_point_the_unit_can_reach() {
@@ -314,7 +314,7 @@ mod tests {
         assert_eq!(ends[2], Some(v(224.0, 160.0)));
     }
 
-    /// Design change 0029: the planned end is the destination of the unit's last order that moves it, the current
+    /// The planned end is the destination of the unit's last order that moves it, the current
     /// one included, if that order ends at a known location; Stop and Hold leave the unit where the order before
     /// them did; an object's position or a Patrol leaves it unknown, and so does having no order.
     #[test]
@@ -354,7 +354,7 @@ mod tests {
         }
     }
 
-    /// Design change 0029: a Shift-queued order builds the box around the silhouettes at the units' planned ends;
+    /// A Shift-queued order builds the box around the silhouettes at the units' planned ends;
     /// one given without Shift, around the units where they stand. A unit whose end is unknown counts where it
     /// stands.
     #[test]

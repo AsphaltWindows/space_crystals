@@ -1,4 +1,4 @@
-//! The Drone Operator's drones in a game (`crate::stock`, `crate::tether`; plan decisions T89 and T91): a
+//! The Drone Operator's drones in a game (`crate::stock`, `crate::tether`): a
 //! Buy's purchase, paid at the press ([`Sim::buy`]), its frames in the economy phase ([`Sim::step_stocks`]), the launch
 //! right after phase 5a ([`Sim::step_launches`]), and the tether's step right after phase 5d ([`Sim::step_tethers`]).
 
@@ -27,8 +27,8 @@ pub(super) fn died(o: &Object) -> SimEvent {
 impl Sim {
     /// A Buy for unit `id` (`Sim::use_ability`; the gate checked the first unit of the command): if it may start a
     /// purchase now (`stock::refusal`), its type's price is paid from its owner's bank at the press, through the bank's
-    /// checked spend (plan decision T89, T7), and its purchase starts (`stock::start_buying`). Returns whether the
-    /// Buy goes on to the units after it: not once the bank can't pay for one (design change 0083's rule for queuing).
+    /// checked spend, and its purchase starts (`stock::start_buying`). Returns whether the
+    /// Buy goes on to the units after it: not once the bank can't pay for one (the rule for queuing).
     pub(super) fn buy(&mut self, id: ObjectId) -> bool {
         let Some(o) = self.objects.get(&id) else {
             return true;
@@ -76,7 +76,7 @@ impl Sim {
     }
 
     /// `operator` launches a drone (`crate::tether`): if its stock holds one and none is out, a unit of its stock's
-    /// kind comes into the game over it ("The drone appears over the operator", plan decision T91), with a tether
+    /// kind comes into the game over it (The drone appears over the operator), with a tether
     /// naming it whose battery runs out its type's battery from now (`Tether::battery_until`), and its stock holds one
     /// less: a `SimEvent::DroneLaunched` after the drone's `SimEvent::Spawned`. The drone is the tick's new object: it
     /// moves and attacks from the next tick on.
@@ -113,7 +113,7 @@ impl Sim {
 
     /// The removal path (`Sim::remove_objects`), for the objects `ids` about to leave the game: the drones their
     /// operators take along, those not among `ids`, in the order of their operators in `ids`. Each falls without
-    /// exploding (`crate::tether`: "Its **operator dies**: Drone falls, no explosion"), with a `SimEvent::DroneFell`
+    /// exploding (`crate::tether`: Its **operator dies**: Drone falls, no explosion), with a `SimEvent::DroneFell`
     /// and a `SimEvent::Died`.
     pub(super) fn drones_of(&mut self, ids: &[ObjectId]) -> Vec<ObjectId> {
         let taken: Vec<(ObjectId, ObjectId)> = (ids.iter())

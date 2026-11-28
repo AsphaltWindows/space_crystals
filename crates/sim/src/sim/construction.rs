@@ -1,7 +1,7 @@
-//! The construction commands in a game (`crate::construction`, slice M2-D1): their rules in the command gate, what
+//! The construction commands in a game (`crate::construction`): their rules in the command gate, what
 //! applying them does, the refusal a Place reports, and the refunds of the constructors that leave the game. The
 //! Warp In and its cancel are construction commands too, whose rules and effects are the transformations'
-//! (`sim/transform.rs`, slice M3-E).
+//! (`sim/transform.rs`).
 
 use glam::Vec2;
 
@@ -55,13 +55,13 @@ impl Sim {
     /// objects that construct nothing; anyone else's object rejects it, [`Reject::NotOwned`]; none left is
     /// [`Reject::NoConstructor`]), then the command's own:
     /// - **Construct**: each constructor, in id order, that has the building on its list, whose player owns what its
-    ///   entry and the building require (slice M4-K, `crate::tech`: `core/tech_and_research.md > Tech Prerequisites >
-    ///   Check Timing`, "checked only at the moment construction is started"), is idle and can pay for it from what
+    ///   entry and the building require (`crate::tech`: `core/tech_and_research.md > Tech Prerequisites >
+    ///  Check Timing`, checked only at the moment construction is started), is idle and can pay for it from what
     ///   the bank holds once the constructors before it paid; if none can, the first one's reason
     ///   ([`Reject::CannotConstruct`], [`Reject::Requires`], [`Reject::ConstructorBusy`],
     ///   [`Reject::InsufficientCrystals`]);
     /// - **Cancel Construction**: each one constructing, and each of the player's sites among `objects` (`sim/sites.rs`,
-    ///   slice M4-E; design change 0234: a site's "only command is X Cancel Construction"); with no site, as without
+    ///  a site's only command is X Cancel Construction); with no site, as without
     ///   them: [`Reject::NotConstructing`] if no constructor is constructing;
     /// - **Cancel Ready Building**: each one holding a building ready, else [`Reject::NothingReady`];
     /// - **Place**: one constructor ([`Reject::SeveralConstructors`]) holding a building ready
@@ -141,7 +141,7 @@ impl Sim {
         }
     }
 
-    /// Construct `kind` (plan decision T7: the bank is checked as the command applies, per constructor in id order).
+    /// Construct `kind` (the bank is checked as the command applies, per constructor in id order).
     fn check_construct(&self, player: PlayerId, objects: &[ObjectId], kind: ObjectKind) -> Result<Resolved, Reject> {
         let mut left = self.player(player).map_or(0, |p| p.crystals);
         let mut constructors = Vec::new();
@@ -150,7 +150,7 @@ impl Sim {
             let Some(o) = self.objects.get(&id) else {
                 continue;
             };
-            // What its entry and the building require (slice M4-K, `crate::tech`), after whether it builds it at all.
+            // What its entry and the building require (`crate::tech`), after whether it builds it at all.
             let requires = construction::recipe(o.kind, kind)
                 .into_iter()
                 .flat_map(tech::recipe_requires);
@@ -172,7 +172,7 @@ impl Sim {
     }
 
     /// The constructor of a Place among `objects`, and the building it holds ready: exactly one constructor
-    /// ([`Reject::SeveralConstructors`]; design change 0071: placement never moves on to another builder), which holds
+    /// ([`Reject::SeveralConstructors`]: placement never moves on to another builder), which holds
     /// a building ready ([`Reject::NothingReady`]).
     fn placer(&self, player: PlayerId, objects: &[ObjectId]) -> Result<(ObjectId, ObjectKind), Reject> {
         let constructors = self.own_constructors(player, objects)?;
@@ -186,7 +186,7 @@ impl Sim {
     /// Place the ready building with the top-left tile of its footprint at `origin`, turned by `orientation`
     /// (`factions/gdo/structures/deployment_center.md > AwaitingPlacement`, `factions/gdo/economy.md >
     /// ExtractionFacility > AwaitingPlacement`): where the placement check in Command mode finds no problem now, as
-    /// the command applies (plan decision T4), with the state the earlier commands of the tick left.
+    /// the command applies, with the state the earlier commands of the tick left.
     fn check_place(
         &self,
         player: PlayerId,
@@ -274,13 +274,13 @@ impl Sim {
         }
     }
 
-    /// Plan decision T4: a Place that the placement check refuses as it applies changes nothing (the building stays
+    /// A Place that the placement check refuses as it applies changes nothing (the building stays
     /// ready to place), and the sim reports it, with every problem the check finds there
     /// (`SimEvent::PlacementRefused`), so that the client can tell the player. A Warp In refused so
     /// is reported the same way, with its Beacon as the constructor ([`Sim::warp_in_check`]). Every other
     /// rejection is silent.
     pub(super) fn report_refusal(&mut self, cmd: &PlayerCommand, reject: Reject) {
-        // A Tunnel's Expand (slice M4-F, `sim/expansions.rs`).
+        // A Tunnel's Expand (`sim/expansions.rs`).
         if let Command::Tunnel { tunnel, command } = &cmd.command {
             return self.report_tunnel_refusal(*tunnel, *command, reject);
         }
@@ -315,8 +315,8 @@ impl Sim {
         }
     }
 
-    /// Design change 0084 (`factions/gdo/structures/deployment_center.md > Cancellation`: "Destroyed while
-    /// constructing or holding a ready building: refunded as if cancelled"): each constructor among the objects
+    /// (`factions/gdo/structures/deployment_center.md > Cancellation`: Destroyed while
+    /// constructing or holding a ready building: refunded as if cancelled): each constructor among the objects
     /// `gone`, which are leaving the game, gives its owner back what cancelling would ([`construction::refund`]).
     /// For destructions and debug removals alike: the removal path is the one way out of the game.
     pub(super) fn refund_constructors(&mut self, gone: &[ObjectId]) {

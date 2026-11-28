@@ -1,7 +1,7 @@
 //! A unit's turret's behaviour in phase 5a (`super`), and what the base's behaviours set of it, on the test
 //! turret units (`combat::turret::testing`): plan U1's acceptance of the scan (`systems/controls/behaviors.md >
 //! TurretAutonomousScanning`), its order, MinRange skip and facing; the retention rule
-//! (`systems/controls/commands.md > TurretCommandState`), and when a lock ends (design change 0376, answering Q0137:
+//! (`systems/controls/commands.md > TurretCommandState`), and when a lock ends (answering:
 //! `systems/controls/commands.md > TurretCommandState > When a lock ends`); a Move's scan, which never stops the base;
 //! an Attack, a Hold and a Stop.
 
@@ -63,11 +63,11 @@ fn first_lock(attrs: TurretAttrs, enemies: &[Enemy]) -> Option<u32> {
 }
 
 /// Plan U1's acceptance: the scan's order (`systems/controls/behaviors.md > TurretAutonomousScanning > Target
-/// Selection Priority`), its design's example among them: "an enemy at max range straight ahead and an adjacent
-/// enemy 5° to the side are in the same step, so the adjacent one is chosen". Threatening targets first (a
+/// Selection Priority`), its design's example among them: an enemy at max range straight ahead and an adjacent
+/// enemy 5° to the side are in the same step, so the adjacent one is chosen. Threatening targets first (a
 /// Peacekeeper's attack targets the ground, the turret unit's domain; a Drone has none), then the least rotation in
-/// 45° steps, a step up to its upper bound, then the closest, then the lowest id; only within Range ("turret remains
-/// inactive") and within the arc (Algorithm 1: "within Range and within TurnAngle arc"). The test gun reaches 192 su.
+/// 45° steps, a step up to its upper bound, then the closest, then the lowest id; only within Range (turret remains
+/// inactive) and within the arc (Algorithm 1: within Range and within TurnAngle arc). The test gun reaches 192 su.
 #[test]
 fn a_turret_s_scan_takes_the_threatening_then_the_least_rotation_then_the_closest() {
     let (drone, peacekeeper) = (ObjectKind::Drone, ObjectKind::Peacekeeper);
@@ -136,8 +136,8 @@ fn a_turret_s_scan_takes_the_threatening_then_the_least_rotation_then_the_closes
     }
 }
 
-/// `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 2: "the least turret
-/// rotation from the turret's current facing", not the base's. A 360° turret holding position locks a Drone due
+/// `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 2: the least turret
+/// rotation from the turret's current facing, not the base's. A 360° turret holding position locks a Drone due
 /// south and turns to it; two more come, one straight ahead of the base (nearer) and one 10° from the turret (far).
 /// Once the first is gone, the turret takes the one 10° from it: from the base's facing, the other would need less.
 #[test]
@@ -160,7 +160,7 @@ fn a_turret_s_scan_measures_the_rotation_from_the_turret() {
 }
 
 /// `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`: the
-/// turret's scan "skips enemies inside the weapon's MinRange and picks one it can hit; with none, it does nothing"
+/// turret's scan skips enemies inside the weapon's MinRange and picks one it can hit; with none, it does nothing
 /// (`combat::inside_min_range`, through `combat::within_range`). With a MinRange of 1.5 grid units, a turret holding
 /// position locks the enemy beyond it, which needs more rotation and is farther, never the one inside it; once that
 /// one is gone, it locks nothing and fires no more.
@@ -202,14 +202,14 @@ fn a_and_b() -> (TestSim, ObjectId, ObjectId) {
     (field(32, at, &enemies), ObjectId(2), ObjectId(3))
 }
 
-/// Plan U1's acceptance, the retention rule (`systems/controls/commands.md > TurretCommandState`): "When the base
+/// Plan U1's acceptance, the retention rule (`systems/controls/commands.md > TurretCommandState`): When the base
 /// behavior does not specify a target, the turret retains its previous TurretCommandState. If the turret has no
-/// assigned target, it falls back to autonomous target scanning." The turret, locked on A by an Attack
+/// assigned target, it falls back to autonomous target scanning. The turret, locked on A by an Attack
 /// (`systems/controls/command_behaviors.md > AttackingObject` 3), keeps A through a Move that specifies no target,
 /// though its scan would take B (as it does holding position, unlocked), and fires at A all the while A is within its
 /// reach. Once A is out of range, it lets go and falls back to its scan, which takes B
-/// (`systems/controls/commands.md > TurretCommandState > When a lock ends`, design change 0376: "When neither holds, it
-/// drops the lock and scans for a new target in the same tick"). The unit drives on all the while.
+/// (`systems/controls/commands.md > TurretCommandState > When a lock ends`: When neither holds, it
+/// drops the lock and scans for a new target in the same tick). The unit drives on all the while.
 #[test]
 fn a_turret_keeps_its_target_through_an_order_without_one_and_then_scans() {
     let _def = turret_unit(turret(360.0, 12.0), GUN);
@@ -255,10 +255,10 @@ fn a_turret_keeps_its_target_through_an_order_without_one_and_then_scans() {
     );
 }
 
-/// Plan U1's acceptance: "A Move's scan never stops the base." The same Move east, with Drones beside the road that
+/// Plan U1's acceptance: A Move's scan never stops the base. The same Move east, with Drones beside the road that
 /// the turret fires at and without them: the unit is where it would have been, every tick, and its base engages
-/// nothing (`systems/controls/behaviors.md > BaseAutoTargeting > Not active during`: "Move — pure movement, no base
-/// engagement").
+/// nothing (`systems/controls/behaviors.md > BaseAutoTargeting > Not active during`: Move — pure movement, no base
+/// engagement).
 #[test]
 fn a_move_s_scan_never_stops_the_base() {
     let _def = turret_unit(turret(360.0, 12.0), GUN);
@@ -286,8 +286,8 @@ fn a_move_s_scan_never_stops_the_base() {
     assert_eq!(passing, alone);
 }
 
-/// `systems/controls/command_behaviors.md > AttackingObject` 3: "set TurretCommandState.LockedTarget = TargetObject
-/// (turret units)". A turret holding position has locked the enemy straight ahead of it, the nearest, and fires at
+/// `systems/controls/command_behaviors.md > AttackingObject` 3: set TurretCommandState.LockedTarget = TargetObject
+/// (turret units). A turret holding position has locked the enemy straight ahead of it, the nearest, and fires at
 /// it; ordered to attack another, due south, it locks that one at once (in range and arc) and fires at it alone from
 /// then, after the turn.
 #[test]
@@ -316,8 +316,8 @@ fn an_attack_locks_the_turret_on_its_target() {
     assert_eq!(locked(&t, UNIT), Some(south));
 }
 
-/// `systems/controls/command_behaviors.md > HoldingPosition` 2: "For turret units: TurretCommandState is unchanged —
-/// turret continues autonomous scanning and engaging targets within range and arc." Holding position, the unit's
+/// `systems/controls/command_behaviors.md > HoldingPosition` 2: For turret units: TurretCommandState is unchanged —
+/// turret continues autonomous scanning and engaging targets within range and arc. Holding position, the unit's
 /// turret fires at an enemy 60° off, in range, and leaves one beyond its range alone; the base engages nothing and
 /// neither moves nor turns.
 #[test]
@@ -345,9 +345,9 @@ fn a_turret_holding_position_scans_and_fires_while_its_base_stands() {
     assert!(gap(&t, UNIT, far) > gu(GUN.range));
 }
 
-/// `systems/controls/command_behaviors.md > StoppingBehavior` 2: "Clear TurretCommandState.LockedTarget (turret falls
-/// back to autonomous scanning)"; `systems/controls/commands.md > TurretCommandState > When a lock ends` (design change
-/// 0376): "**Stop clears the lock**". The turret, locked by an Attack on one of its owner's own Drones (an Attack's
+/// `systems/controls/command_behaviors.md > StoppingBehavior` 2: Clear TurretCommandState.LockedTarget (turret falls
+/// back to autonomous scanning); `systems/controls/commands.md > TurretCommandState > When a lock ends`: **Stop clears
+/// the lock**. The turret, locked by an Attack on one of its owner's own Drones (an Attack's
 /// target may be anything destructible), keeps it through a Move a few steps on (the retention rule) and fires at it
 /// all the while; a Stop lets it go, and its scan, and its idle base's, take enemies only, of which there are none: it
 /// fires no more.
@@ -375,14 +375,14 @@ fn a_stop_clears_the_turret_s_target() {
     assert_eq!(then(OrderKind::Stop), (None, 0));
 }
 
-/// Design change 0376's Verification (`systems/controls/commands.md > TurretCommandState > When a lock ends`, answering
-/// Q0137), on the test turret unit (no Raptor yet): "Force-Attack a friendly unit [...], then Move nearby: the turret
-/// keeps firing at it. Press Stop: the turret drops it and scans for enemies." Locked by an Attack on one of its
-/// owner's own Drones, the turret keeps it through a Move east ("**Commands that set no target leave the lock
-/// alone**") and fires at it alone on the move, though an enemy Drone is within its reach all the while; a Stop
-/// pressed on the way ("**Stop clears the lock**") lets it go, and in that very tick it is locked on the enemy, which
-/// the scan of its base, idle by then, took (`systems/controls/behaviors.md > BaseAutoTargeting`: "For turret units,
-/// the base sets TurretCommandState.LockedTarget"). It fires at the enemy alone from then on, the unit standing. (That
+/// The rule's checks (`systems/controls/commands.md > TurretCommandState > When a lock ends`),
+/// on the test turret unit (no Raptor yet): Force-Attack a friendly unit, then Move nearby: the turret
+/// keeps firing at it. Press Stop: the turret drops it and scans for enemies. Locked by an Attack on one of its
+/// owner's own Drones, the turret keeps it through a Move east (**Commands that set no target leave the lock
+/// alone**) and fires at it alone on the move, though an enemy Drone is within its reach all the while; a Stop
+/// pressed on the way (**Stop clears the lock**) lets it go, and in that very tick it is locked on the enemy, which
+/// the scan of its base, idle by then, took (`systems/controls/behaviors.md > BaseAutoTargeting`: For turret units,
+/// the base sets TurretCommandState.LockedTarget). It fires at the enemy alone from then on, the unit standing. (That
 /// base's scan would lock the enemy even over a lock the Stop kept: [`a_stop_clears_the_turret_s_target`], with no
 /// enemy about, shows the drop.)
 #[test]
