@@ -588,9 +588,10 @@ impl Sim {
         if let Ability::SetDropOff(node) = ability {
             self.check_drop_off(player, node)?;
         }
+        // A falling unit "can't act" (`crate::paradrop`): it has no ability until it lands.
         let units: Vec<ObjectId> = own
             .into_iter()
-            .filter(|id| self.objects.get(id).is_some_and(has))
+            .filter(|id| (self.objects.get(id)).is_some_and(|o| has(o) && !crate::paradrop::falling(o)))
             .collect();
         if units.is_empty() {
             return Err(Reject::LacksAbility);

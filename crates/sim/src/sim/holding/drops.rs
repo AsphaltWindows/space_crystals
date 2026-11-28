@@ -13,6 +13,7 @@ use crate::math;
 use crate::orders::{Behaviour, OrderKind};
 use crate::paradrop::Fall;
 use crate::sim::{Reject, Sim};
+use crate::units::SU_PER_GU;
 
 impl Sim {
     /// The gate's rule for a Drop (`OrderKind::Drop`): the carriers with a Paradrop (`CarrierDef::paradrop`) take it,
@@ -88,17 +89,18 @@ impl Sim {
         }
     }
 
-    /// Passenger `unit` of type `kind` jumps out of `carrier` (`crate::paradrop`): onto the first spot of a Field
-    /// landing's search round the carrier's point on the map where it fits facing as the carrier does
-    /// (`Sim::check_unit_fits_facing`), falling there for `frames` frames, with a `SimEvent::Unloaded`. Whether it
-    /// found one: without, it stays aboard.
+    /// Passenger `unit` of type `kind` jumps out of `carrier` (`crate::paradrop`): onto the nearest spot to the
+    /// carrier's point on the map where it fits facing as the carrier does (`Sim::check_unit_fits_facing`,
+    /// [`nearest_spot`]), falling there for `frames` frames, with a `SimEvent::Unloaded`. Whether it found one:
+    /// without, nowhere on the map, it stays aboard.
     fn jump(&mut self, carrier: ObjectId, unit: ObjectId, kind: ObjectKind, frames: u32) -> bool {
         let Some(o) = self.objects.get(&carrier) else {
             return false;
         };
         let (from, facing) = (self.map.clamp_point(o.pos), o.facing);
         let fits = |p: Vec2| self.map.contains_point(p) && self.check_unit_fits_facing(kind, p, facing, None).is_ok();
-        let Some(spot) = landing::field_points(from).find(|&p| fits(p)) else {
+        let tiles = self.map.width().max(self.map.height());
+        let Some(spot) = nearest_spot(from, tiles, fits) else {
             return false;
         };
         if !self.put_on_map(unit, spot, math::facing_vector(facing)) {
@@ -111,5 +113,36 @@ impl Sim {
         }
         self.events.push(SimEvent::Unloaded { unit, carrier });
         true
+    }
+}
+
+/// "below where it jumped; if that ground isn't walkable for it, the nearest walkable spot" (`systems/mechanics/
+/// carrying.md > Paradrop (an addition to an aircraft carrier)`): the nearest point to `from` where `fits`, wherever
+/// it is on a map at most `tiles` tiles across.
+/// - **Near**: a Field landing's search (`landing::field_points`: points 16 su apart, out to 2 grid units), which
+///   finds it below the jump or beside it.
+/// - **Over wider ground no one stands on** (a lake, a mountain range): squares of points a grid unit apart, each
+///   twice as wide as the last, nearest first. A fit within a square's inner circle is the nearest of its grid; the
+///   square that covers the map takes any fit.
+fn nearest_spot(from: Vec2, tiles: u32, fits: impl Fn(Vec2) -> bool) -> Option<Vec2> {
+    if let Some(spot) = landing::field_points(from).find(|&p| fits(p)) {
+        return Some(spot);
+    }
+    let whole = tiles.max(1) as i32;
+    let mut rings = 4.min(whole);
+    loop {
+        let covers = rings >= whole;
+        let mut offsets: Vec<(i32, i32)> = (-rings..=rings)
+            .flat_map(|y| (-rings..=rings).map(move |x| (x, y)))
+            .collect();
+        offsets.sort_by_key(|&(x, y)| (x * x + y * y, y, x));
+        let found = (offsets.into_iter())
+            .take_while(|&(x, y)| covers || x * x + y * y <= rings * rings)
+            .map(|(x, y)| from + Vec2::new(x as f32, y as f32) * SU_PER_GU)
+            .find(|&p| fits(p));
+        if found.is_some() || covers {
+            return found;
+        }
+        rings = (rings * 2).min(whole);
     }
 }

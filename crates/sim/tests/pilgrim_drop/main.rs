@@ -7,8 +7,8 @@
 use sc_sim::defs::Domain;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
-    Command, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, SimEvent, SpawnAt,
-    Target, Vec2,
+    Ability, Command, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, SimEvent,
+    SpawnAt, Target, Vec2,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -20,6 +20,11 @@ const PILGRIM: ObjectId = ObjectId(3);
 /// Player 1 (the Cults) has the Airstrip (1), a Storage (2) and a Pilgrim (3) in the air, then `count` Recruits (4
 /// on) north-east of the Airstrip, on `map`; player 2 plays the Syndicate. Auto-targeting off, tick 1 run.
 fn game(map: &str, count: u32) -> TestSim {
+    game_of(map, &vec![ObjectKind::Recruit; count as usize])
+}
+
+/// [`game`], with units of `kinds` (4 on) in the Recruits' place.
+fn game_of(map: &str, kinds: &[ObjectKind]) -> TestSim {
     let mut scenario = ScenarioBuilder::new(map)
         .faction(P1, Faction::Cults)
         .faction(P2, Faction::Syndicate)
@@ -30,9 +35,9 @@ fn game(map: &str, count: u32) -> TestSim {
         )
         .spawn(ObjectKind::Storage, Some(P1), SpawnAt::Tile(sc_sim::TilePos::new(2, 2)))
         .spawn(ObjectKind::Pilgrim, Some(P1), SpawnAt::Point(Vec2::new(1400.0, 300.0)));
-    for i in 0..count {
+    for (i, &kind) in kinds.iter().enumerate() {
         let at = Vec2::new(1100.0 + 40.0 * (i % 6) as f32, 420.0 + 40.0 * (i / 6) as f32);
-        scenario = scenario.spawn(ObjectKind::Recruit, Some(P1), SpawnAt::Point(at));
+        scenario = scenario.spawn(kind, Some(P1), SpawnAt::Point(at));
     }
     let mut t = scenario.start();
     t.without_auto_targeting();
@@ -43,7 +48,7 @@ fn game(map: &str, count: u32) -> TestSim {
 /// A flat map 30 wide, 30 tall, with `blocked` rows (`y0..y1`) blocked over columns 2 to 9, west of the runway.
 fn map(blocked: Option<(usize, usize)>) -> String {
     let row = |y: usize| match blocked {
-        Some((y0, y1)) if (y0..y1).contains(&y) => format!("..{}{}", "#".repeat(8), ".".repeat(20)),
+        Some((y0, y1)) if (y0..y1).contains(&y) => format!("..{}{}", "M".repeat(8), ".".repeat(20)),
         _ => ".".repeat(30),
     };
     (0..30).map(row).collect::<Vec<_>>().join("\n")
@@ -51,7 +56,13 @@ fn map(blocked: Option<(usize, usize)>) -> String {
 
 /// [`game`], with the Pilgrim docked on the Airstrip and the `count` Recruits aboard.
 fn loaded(map: &str, count: u32) -> TestSim {
-    let mut t = game(map, count);
+    loaded_of(map, &vec![ObjectKind::Recruit; count as usize])
+}
+
+/// [`loaded`], with units of `kinds` aboard.
+fn loaded_of(map: &str, kinds: &[ObjectKind]) -> TestSim {
+    let mut t = game_of(map, kinds);
+    let count = kinds.len() as u32;
     command(&mut t, order(&[PILGRIM], OrderKind::Land(A1)));
     step_until(&mut t, 3000, "it docks", |t| {
         let o = object(t, PILGRIM);
@@ -187,7 +198,6 @@ fn sixteen_jump_one_per_two_frames_fall_48_frames_as_air_targets_and_land_below(
 /// "if that ground isn't walkable for it, the nearest walkable spot": a jump over the blocked rows 10 to 12 (y 640 to
 /// 832) lands off them.
 #[test]
-#[ignore = "its map: Map::from_ascii takes no #, the blocked tile character to find"]
 fn a_jump_over_unwalkable_ground_lands_at_the_nearest_walkable_spot() {
     let mut t = loaded(&map(Some((10, 13))), 1);
     command(&mut t, order(&[PILGRIM], OrderKind::Drop(Vec2::new(300.0, 720.0))));
@@ -216,23 +226,49 @@ fn a_drop_with_no_one_aboard_flies_to_the_spot_and_circles_there() {
     circles_at(&mut t, SOUTH);
 }
 
-/// "Drop Shift-queues like any command": over the blocked rows 8 to 14 no one has a spot and all stay aboard; the
-/// second Drop goes on with those left; a third, with none left, just flies.
+/// "the nearest walkable spot", wherever it is: over the middle of the blocked rows 8 to 14 and columns 2 to 9 (x 128
+/// to 640, y 512 to 960), more than 2 grid units from walkable ground, each of the 4 still lands off them, near.
+/// "Drop Shift-queues like any command": the queued second, with no one left, just flies.
 #[test]
-#[ignore = "its map: Map::from_ascii takes no #, the blocked tile character to find"]
-fn queued_drops_go_on_with_those_left_and_with_none_just_fly() {
+fn over_wide_unwalkable_ground_all_land_off_it_and_a_queued_drop_with_none_left_just_flies() {
     let mut t = loaded(&map(Some((8, 15))), 4);
-    let (west, east) = (Vec2::new(300.0, 720.0), Vec2::new(1600.0, 1600.0));
-    command(&mut t, order(&[PILGRIM], OrderKind::Drop(west)));
-    t.at(t.sim().tick() + 1, P1, queued(&[PILGRIM], OrderKind::Drop(SOUTH)));
+    let (middle, east) = (Vec2::new(384.0, 736.0), Vec2::new(1600.0, 1600.0));
+    command(&mut t, order(&[PILGRIM], OrderKind::Drop(middle)));
     t.at(t.sim().tick() + 1, P1, queued(&[PILGRIM], OrderKind::Drop(east)));
     let all = drop_all(&mut t, 4, 3000);
-    assert!(
-        all.iter().all(|jump| jump.3.distance(SOUTH) < 4.0 * 64.0),
-        "all at the second: {all:?}"
-    );
-    step_until(&mut t, 1500, "it flies to the third", |t| idle(t, PILGRIM));
+    let blocked = |p: Vec2| (128.0..640.0).contains(&p.x) && (512.0..960.0).contains(&p.y);
+    for &(_, unit, from, at) in &all {
+        assert!(blocked(from), "{unit:?} jumped over them: {from}");
+        assert!(!blocked(at), "{unit:?} lands off them: {at}");
+        assert!(
+            at.distance(from) <= 5.0 * 64.0,
+            "{unit:?} lands near: {at}, from {from}"
+        );
+    }
+    step_until(&mut t, 1500, "it flies to the second", |t| idle(t, PILGRIM));
+    assert_eq!(aboard(&t), 0, "none left");
     assert!(object(&t, PILGRIM).pos.distance(east) < 3.0 * 64.0);
+}
+
+/// "While falling it ... **can't act**": a falling Disciple's Mirage, an instant spell and not an order, is refused;
+/// once it lands it casts.
+#[test]
+fn a_falling_disciple_casts_no_mirage_until_it_lands() {
+    let mut t = loaded_of(&map(None), &[ObjectKind::Disciple]);
+    command(&mut t, order(&[PILGRIM], OrderKind::Drop(SOUTH)));
+    let (_, unit, _, _) = drop_all(&mut t, 1, 1500)[0];
+    let mirage = |t: &TestSim| {
+        let units = vec![unit];
+        let command = Command::Ability {
+            units,
+            ability: Ability::Mirage,
+        };
+        t.sim().validate(&PlayerCommand { player: P1, command })
+    };
+    assert!(sc_sim::paradrop::falling(object(&t, unit)), "it falls");
+    assert_eq!(mirage(&t).err(), Some(Reject::LacksAbility), "refused while it falls");
+    step_until(&mut t, 100, "it lands", |t| !sc_sim::paradrop::falling(object(t, unit)));
+    assert!(mirage(&t).is_ok(), "landed, it casts: {:?}", mirage(&t).err());
 }
 
 /// "**any order** (a Move, a Drop, etc.) makes it **take off along the runway**": no one jumps during the run.
