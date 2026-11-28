@@ -3,7 +3,7 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only. Its rules on reading, tests, comments, budget and handoff apply. **Your budget is 90 tool calls, a hard limit.** Each call carries everything read so far, so find lines with `grep -n` and read only those.
 
 ## Start
-Your worktree is on a branch from master. First merge `{BRANCH}` into it: `git merge -F <message file> {BRANCH}`. Write the message with the Write tool, ending with the two attribution lines. The branch holds AQ's work and AQb's{AND_AQC}, and the merge has no conflicts.
+Your worktree is on a branch from master. First merge `worktree-agent-a2a3498b20db2e6fb` into it: `git merge -F <message file> worktree-agent-a2a3498b20db2e6fb`. Write the message with the Write tool, ending with the two attribution lines. The branch holds AQ's work and AQb's, and the merge has no conflicts.
 
 ## Where things stand
 - **AQ** built the acquisition reach (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, the **Acquisition reach** paragraph).
@@ -17,7 +17,7 @@ Your worktree is on a branch from master. First merge `{BRANCH}` into it: `git m
   - `attack_move_reach::a_firing_position_just_before_a_step_down…`: AQb found that it needs a unit that acquires out of Range and whose Range + 1 + corner exceeds its sight, and no unit has those stats.
   - **6 in `attack_behind_friends`** (two Peacekeeper columns, and the no_room layouts): the rear units notice the building only inside Range.
 - **The perf scenes:** AQb measured `behaviours_perf`'s "battle" at 0.30 ms (master: 1.19 ms) and "winners going on" at 0.000 ms (master: 0.085 ms). Its battle likely no longer happens.
-- **Another phase, AQc, owns the goldens** (`crates/sim/tests/golden/`).{AQC_STATE}
+- **Another phase, AQc, owns the goldens** (`crates/sim/tests/golden/`). AQc runs beside you on its own branch, and the Director merges the two.
 
 ## Goal
 1. **A shared reach helper for tests** in `sc_sim::testing` (`crates/sim/src/testing.rs`, or a module under `testing/`). It gives a unit's acquisition reach against a target from the sim's own `Acquisition`, so that no test copies the rule. Add a placement helper too, if the tests need one: a point just inside, or just outside, a unit's reach.
@@ -45,7 +45,7 @@ Your worktree is on a branch from master. First merge `{BRANCH}` into it: `git m
   - `cargo test --workspace --no-fail-fast` to the end;
   - the seed sweep.
   
-  {GATE_NOTE}
+  Only the ten goldens AQc is fixing may fail, in `cargo test -p sc_sim --test golden` and the client's `--test replay`.
 
 ## Don't
 - Don't change the reach's rule. A question about it goes in your report.

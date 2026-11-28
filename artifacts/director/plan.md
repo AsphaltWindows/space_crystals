@@ -2898,6 +2898,23 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
   - **A click on the Prism itself** while Thrust awaits its target is sent as a Thrust at the ground point under it (`thrust_aim` in `command_ui/resolution.rs`, the Director's decision), so the gate refuses it with its own text (0493's Verification 3). The pointer still shows Inactive over the unit.
   - **Tests:** four sim tests in `crates/sim/tests/prism/thrust.rs` (0492's and 0493's Verifications, the placeholder), two client tests in `interface/tests/prism.rs`, and 0489's in `recruit_gathering/rules.rs` (a loaded Recruit assisting an unfinished Storage keeps its 2 crystals, which count once it completes).
   - **The Director's integration:** both handed back before their full test runs finished. The Director fixed two stale doc comments and a broken doc continuation from his own comment wrapper (clippy's `doc_lazy_continuation`; the wrapper now keeps a line's indent), and gated both (3338, then 3341).
+- **R3a The runway landing, the Pilgrim's def, and a held-orders predicate** (Opus, 101 API calls of 110 and 18.1M input tokens, mean context 180k, max 315k; merged as `d4fc8be1`). No golden moved.
+  - **The runway spot:** `Spot::Runway(ObjectId)`, sub-tag 2 in the landing's hash. A runway's ends and occupancy come from `ExitRule::Runway { occupancy }` (the Airstrip: 1); `landing::runway(o)`.
+  - **The landing order:** `OrderKind::Land(id)` (tag 44), from a right-click rule (`Rule::Land`) on an own Airstrip. The gate refuses with `NotAccepted` or `LacksAbility`.
+    - The aircraft lines up 4 GU before the runway's B end, then touches down toward C in its 32 frames (`Mover::touchdown`, tag 18). The approach and the slowing are placeholders.
+    - One sent to an occupied runway circles over it until a place frees (`factions/cults/units/pilgrim.md > On the runway`).
+  - **Taking off:** any order lifts it off along the runway (`landing::run_off`, into the existing take-off run).
+  - **Production:**
+    - it waits at 100% while the runway is full (`Sim::take_off`);
+    - an aircraft whose `LandingDef::runway` is set appears landed, with no rally order (`Sim::appears_landed`).
+    
+    The Sparrow is unchanged.
+  - **The held-orders predicate:**
+    - `Object::holds_orders()` (a deploy, a launch or a take-off run), with `Mover::holds_orders()`, read by the glider's run;
+    - `Orders::give` still reads `deploying()`, and `orders/run.rs` `launching()`. One predicate in all three places would move goldens: a Sparrow's rally Move starts during its run, and a deploy's own order must keep running.
+    - The tests are in `sim/tests/held.rs`.
+  - **The Pilgrim's def** (`defs/cults/units/pilgrim.rs`) is at the end of the registry, with no recipe yet, and a placeholder client kind ("PG").
+  - **The Director's integration:** he fixed two client tests the new kind broke (the palette's Cults list, and the controls doc, regenerated). He also made the occupied-runway comment cite the design instead of a placeholder mark.
 ## In progress
 - **A token-efficient way of working is adopted** (`artifacts/director/token-efficiency.md`; the user, 2026-11-28: "just implement whatever proposal you write up"). New agents were paused until then. GS1 and SP were asked to wrap up at a green, committed point and hand off what is left, and X4 was stopped as it started.
   - **Agents resume:** X3 runs alone once GS1 and SP have handed back, with the read-only X4 audit beside it.
@@ -2919,21 +2936,20 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - **AttackMove's keep rule stays on SightRange.** It is the reach rule's path check (`command_behaviors.md > AttackMovingToLocation` 2, Q0058), which 0490 doesn't change.
     - **Left:** 8 scenario tests whose scenes need a unit that acquires out of Range, and 10 goldens failing on scene checks. `behaviours_perf`'s battle also seems no longer fought (1.19 → 0.30 ms).
   - **AQc, the ten goldens** (Opus, budget 100 calls, watched at 60 and 80; brief `scratchpad/briefs/aqc-acquisition-reach-goldens.md`), beside R3a.
-  - **AQd, next** (Opus, budget 90; brief `scratchpad/briefs/aqd-acquisition-reach-tests-helper-perf-docs.md`; its branch and AQc's state are filled in at launch). It covers:
+  - **AQd, beside AQc** (Opus, budget 90 calls, watched at 54 and 72; brief `scratchpad/briefs/aqd-acquisition-reach-tests-helper-perf-docs.md`), from AQb's branch. It covers:
     - the 8 tests;
     - a shared reach helper in `sc_sim::testing`, so that no test writes the reach by hand;
     - the perf scenes, with a check that their battle is fought;
     - the docs.
     
     Then the Director runs the gate, the perf A/B and the AI games, and merges the chain.
-  - **R3a, the runway landing, one held-orders predicate, and the Pilgrim's def** (Opus, a mechanic, budget 110 calls, watched at 88; brief `scratchpad/briefs/r3a-runway-landing.md`), on master after `e2dc4d7d`, beside AQb.
 - **M6-SP is split in phases.** Phase 1 merged as `971ba38a` (Built). Phase 2 is now three: **SP2a** the thrust charges (Built, `a112ace7`), **SP2b** the one-way rule (Built, `ae6ac1c6`), and **SP2c** the Prism's panel, drawing, docs and QA (Built, `24e20ab7`; briefs `scratchpad/briefs/sp2a-thrust.md`, `sp2b-one-way.md` and `sp2c-prism-panel-qa.md`).
 - **M6's plan is adopted** as `artifacts/director/m6-plan.md`, with Q0153–Q0169 filed (Queued > M6). M6-P found that no M5 slice builds tracked movement or crushing, which N10's Hand of Heaven needs, so **M5-V3** (tracked movement, after V2) and **M5-V4** (crushing, after V3) join M5. N10 now comes after N6 and V3.
 - **Next:** one phase at a time, each refactor just before the first slice that builds on it. The refactors' shapes and sizes are in `artifacts/director/x4-mechanics-audit.md` §5.
   1. The design answers: **A1**, **A2–A2c** and **A3** are built. Once SRa has merged, three more: **AQ** (Opus, brief `scratchpad/briefs/aq-acquisition-reach.md`, written; 0490 and 0491: the acquisition reach as one radius per unit type, which moves goldens and the AI games, so it reports their before and after), and **A4** (built, with A4b: `44183c9a`, `e2dc4d7d`; 0492 and 0493: queued thrusts claim the Prism's charges, and a thrust aimed at its own position is refused; with a test of 0489's Verification 1 and 2), and **A5** (Opus, small; 0494: the Laser Battery's surge as one normal attack cycle, which moves its goldens; before SRb, whose beams follow it). AQ and A4 can run side by side; AQ and A5 both move goldens, so they run one after the other. A5 also takes SRa's leftovers: the golden `syndicate_relay`, the docs and the perf check (brief `scratchpad/briefs/a5-battery-cycle-and-relay-golden.md`; A4's is `scratchpad/briefs/a4-thrust-claims.md`). After AQc and AQd, **AQe** (Opus, small; 0497: the reach's weapon part uses the current effective Range, with range bonuses such as a Garrison occupant's +1 GU; check how occupants acquire, `combat/occupants.rs`). Then **A6** (Opus, small; 0495: a field-landed aircraft blocks ground units, and 0496: Enter interrupts a busy Landing carrier; brief `scratchpad/briefs/a6-landed-aircraft-block.md`, written), apart from R3a, since both touch landing.
   2. **SP2a**, **SP2b** and **SP2c** are built: M6-SP is done.
   3. **R1a** is built (`1013d5d6`): one landing state and one landing part in the aircraft's def, with one take-off. **R1b** is built (`9ac5b9ef`): one landing step for any spot, the landed rules for any unit, and Field landing at a point. Then **R2** (built, `53a9105c`), the carrier archetypes (Ground, Landing, Docked; Paradrop; an Unload All with a point). Then **GS2** (built, `cd549b89`, and QA'd: **M6-GS is done**), the Chopper's passengers, now an entity phase (Sonnet; brief `scratchpad/briefs/gs2-chopper-transport.md`, written, with R2's handoff to fill in at launch): the refusals between Supplies and units, the panel's F, the right-click Load, the pips, the golden `gdo_airlift` and QA.
-  4. **R3**, CP's mechanics, split in two: **R3a**, the runway landing, the Pilgrim's def as data, and one predicate for orders held during a process (brief `scratchpad/briefs/r3a-runway-landing.md`, written); then **R3b**, the Docked carrier and Paradrop. Then **CP**, the Pilgrim as an entity phase, and its QA pass.
+  4. **R3**, CP's mechanics, split in two: **R3a** (built, `d4fc8be1`), the runway landing, the Pilgrim's def as data, and one predicate for orders held during a process; then **R3b**, the Docked carrier and Paradrop. Then **CP**, the Pilgrim as an entity phase, and its QA pass.
   5. **SL**, in three phases, then **SR**. The Deploy is already data, but SL's old brief bundled new mechanics with the unit, so it is split:
      - **SLa** is built (`d5e7231e`): a mechanic. An attack whose surges spend from the unit's energy pool (`energy.rs`, the battery), with damage = constant × used^(2/3), and Amplify.
      - **SLb** is built (`511f1cb6`): a small mechanic. The deploy model's queued-switch bug from M6-GA: judge a Shift-queued order against the type the unit will be when it runs.
