@@ -81,6 +81,10 @@ impl Sim {
         let Some(structure) = self.objects.get(&at) else {
             return;
         };
+        if let Some((runway, occupancy)) = landing::runway(structure) {
+            self.fly_to_runway(at, runway, occupancy, users);
+            return;
+        }
         let Some(pads) = landing::pads(structure) else {
             return;
         };
@@ -328,6 +332,8 @@ fn glide_home(mover: &mut Mover, slot: Option<Vec2>, centre: Vec2, tick: Tick) {
         }
     }
 }
+
+mod runway;
 
 #[cfg(test)]
 mod tests;

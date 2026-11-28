@@ -746,6 +746,17 @@ No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT)
 | F | Suppr. | Suppress |  |
 | X | Stop | Stop | Shift queues |
 
+#### Pilgrim (PG)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
+| E | Hold | Hold Position | Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
+| X | Stop | Stop | Shift queues |
+
 ### Buildings
 
 #### Recruitment Hall (RH)

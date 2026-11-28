@@ -47,6 +47,15 @@ impl Sim {
         let (Some(runway), Some(production)) = (Runway::of(o), o.production.as_ref()) else {
             return;
         };
+        // `systems/mechanics/aircraft_landing.md > Runway` ("Occupancy"): while its runway holds as many landed
+        // aircraft
+        // as it may, the finished one waits inside at 100%, as behind a blocked exit (`core/entities.md > Exit
+        // Doorway`).
+        if crate::landing::runway(o)
+            .is_some_and(|(_, most)| crate::landing::on_runway(self.objects.values(), building) >= most)
+        {
+            return;
+        }
         let rally = production.rally;
         let Some(QueueEntry::Unit(kind)) = production.current() else {
             return;
@@ -62,6 +71,15 @@ impl Sim {
             .and_then(Production::release);
         if let Some((entry, reserved)) = released {
             self.complete(unit, entry, reserved.get(1..).unwrap_or_default());
+        }
+        // `factions/cults/units/pilgrim.md > On the runway`: one whose type lands on runways appears landed on it, and
+        // stays there until it is given an order (`sim/landing/runway.rs`).
+        if self.appears_landed(building, unit, runway) {
+            self.events.push(SimEvent::UnitProduced {
+                producer: building,
+                unit,
+            });
+            return;
         }
         let orbit = rally.is_none().then(|| self.map.clamp_point(runway.circle_point()));
         let research = Research::new(&self.players);

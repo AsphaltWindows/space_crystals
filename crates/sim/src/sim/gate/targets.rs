@@ -78,6 +78,7 @@ impl Sim {
                     repair: (o.owner == Some(player) && repair::damage(o, self.research()).is_some()).then_some(o.kind),
                     // (M6-GH1) An own Airfield in operation, which the aircraft are assigned to (`crate::aircraft`).
                     airfield: o.owner == Some(player) && aircraft::is_airfield(o),
+                    runway: o.owner == Some(player) && crate::landing::runway(o).is_some(),
                     // (M6-CM) Such a building that refuses illusions (`crate::mirage`: the Altar).
                     refuses_illusions: !accepts.is_empty() && crate::mirage::refuses_illusions(o.kind),
                     carrier,
@@ -104,6 +105,7 @@ impl Sim {
                     site: None,
                     repair: None,
                     airfield: false,
+                    runway: false,
                     refuses_illusions: false,
                     carrier: None,
                     supply_tower: None,

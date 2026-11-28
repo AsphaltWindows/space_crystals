@@ -5,6 +5,7 @@ pub(crate) mod disciple;
 pub(crate) mod gunner;
 pub(crate) mod hand_of_heaven;
 pub(crate) mod militant;
+pub(crate) mod pilgrim;
 pub(crate) mod prayer_mobile;
 pub(crate) mod recruit;
 pub(crate) mod seeker;

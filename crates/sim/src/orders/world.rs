@@ -166,7 +166,11 @@ impl<'a> Unit<'a> {
     /// off.
     pub fn take_off(&mut self, kind: OrderKind) -> bool {
         let base = self.base();
-        landing::take_off(kind, self.kind, base, &mut self.landing, &mut self.mover.rise)
+        let took_off = landing::take_off(kind, self.kind, base, &mut self.landing, &mut self.mover.rise);
+        if took_off {
+            landing::run_off(self.mover);
+        }
+        took_off
     }
 
     pub fn shape(&self) -> Shape {

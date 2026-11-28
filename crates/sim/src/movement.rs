@@ -227,6 +227,8 @@ pub(crate) fn step(
         // (M6-GL) A Glider on an Airfield's slot, landing or down, holds still there (`approach::holds`), and so does
         // one over the point of its landing approach while the order that sent it there runs (`approach::stale`).
         let on_slot = crate::landing::of(o).is_some();
+        // Its landing's frames, for one landing along a runway or down on one (`approach::touch_down`).
+        let descent = crate::landing::of(o).map(|landing| landing.descent);
         let ordered = o.orders.as_ref().is_some_and(|orders| orders.current.is_some());
         let mover = o.mover.as_mut().expect("units have movers");
         let base = unit.base_def();
@@ -270,7 +272,10 @@ pub(crate) fn step(
             if approach::stale(mover, ordered) {
                 mover.stop();
             }
-            if approach::holds(mover, on_slot, rising) {
+            if let (Some(_), Some(descent)) = (mover.touchdown, descent) {
+                // Its landing along a runway, and its stand on it once down (`approach::touch_down`).
+                approach::touch_down(&mut o.pos, &mut turned, mover, descent);
+            } else if approach::holds(mover, on_slot, rising) {
                 // (M6-GL) Its landing holds it still in the air: over its slot, on it, and rising off it (`approach`).
                 approach::hold(mover, &mut turned);
             } else if let (Some(Approach::Flying), MoveGoal::Point(spot)) = (mover.approach, mover.goal) {

@@ -57,6 +57,19 @@ pub(super) fn stale(mover: &Mover, ordered: bool) -> bool {
     mover.is_over() && !ordered
 }
 
+/// One tick of a Glider's landing along a runway (`Mover::touchdown`), its landing's frames `descent`: it holds as on
+/// any
+/// spot ([`hold`]), where its touch-down has it, slowing from where its landing began to its spot as from IdleSpeed to
+/// rest at an even rate (the distance left as the square of the share of its frames left), and on its spot once it is
+/// down. **Placeholder (not in the design: how it slows along the runway)**.
+pub(super) fn touch_down(pos: &mut Vec2, turned: &mut f32, mover: &mut Mover, descent: crate::progress::Progress) {
+    if let Some(touchdown) = mover.touchdown {
+        let left = 1.0 - descent.ratio();
+        *pos = touchdown.to + (touchdown.from - touchdown.to) * (left * left);
+    }
+    hold(mover, turned);
+}
+
 /// One tick of a Glider's hold (module docs): it stands, its speed spent, keeping its goal.
 pub(super) fn hold(mover: &mut Mover, turned: &mut f32) {
     super::stand(mover);

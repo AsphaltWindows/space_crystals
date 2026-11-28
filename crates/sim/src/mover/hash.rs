@@ -110,6 +110,7 @@ impl StateHash for Mover {
             orbit,
             strafe,
             takeoff,
+            touchdown,
             reverses,
             rise,
             unfold,
@@ -215,6 +216,15 @@ impl StateHash for Mover {
         if let Some(approach) = approach {
             h.tag(13);
             approach.hash(h);
+        }
+        // Likewise only while a Glider lands along a runway or is down on one: games without one hash as before the
+        // field existed.
+        if let Some(super::Touchdown { from, to, run }) = touchdown {
+            h.tag(18);
+            from.hash(h);
+            to.hash(h);
+            run.end.hash(h);
+            run.along.hash(h);
         }
     }
 }

@@ -216,6 +216,10 @@ pub struct Aimed {
     /// (M6-GH1) It is an Airfield of the unit's owner's in operation (`crate::aircraft::is_airfield`), which the
     /// aircraft that rearm at one are assigned to. `false` for anything else.
     pub airfield: bool,
+    /// It is a runway of the unit's owner's that aircraft land on (`landing::runway`: an Airstrip in operation), which
+    /// an
+    /// aircraft that lands on runways lands on ([`Rule::Land`]). `false` for anything else.
+    pub runway: bool,
     /// (M6-CM) It is such a building ([`Aimed::accepts`]) that doesn't take illusions in (`mirage::refuses_illusions`:
     /// one that augments the units inside, the Altar). `false` for anything else.
     pub refuses_illusions: bool,
@@ -272,6 +276,9 @@ pub enum Rule {
     Repair,
     /// (M6-GH1) An own Airfield, for an aircraft that rearms at one: Return to Base on its own, Rebase on another.
     Rebase,
+    /// An own runway, for an aircraft that lands on runways: Land (`factions/cults/units/pilgrim.md > On the runway`:
+    /// "Right-click: an own Airstrip → land on it").
+    Land,
     /// A Supply Delivery Station, for a Supply Chopper: Pick Up Supplies; an own Supply Tower with no other
     /// chopper attached: Drop Off Supplies while it carries Supplies, Attach to Tower while it doesn't.
     SupplyRun,
@@ -300,6 +307,7 @@ pub const RULES: &[Rule] = &[
     Rule::Assist,
     Rule::Repair,
     Rule::Rebase,
+    Rule::Land,
     Rule::SupplyRun,
     Rule::Load,
     Rule::Attack,
@@ -336,6 +344,7 @@ impl Rule {
                 Some(_) if target.airfield => Some(OrderKind::Rebase(id)),
                 _ => None,
             },
+            Rule::Land => (crate::landing::lands_on_runways(unit.kind) && target.runway).then_some(OrderKind::Land(id)),
             Rule::SupplyRun => {
                 let chopper = unit.chopper?;
                 if target.station {

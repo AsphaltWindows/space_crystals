@@ -290,6 +290,7 @@ pub fn every_command() -> Vec<Command> {
                 | OrderKind::TargetLock(_)
                 | OrderKind::Launch
                 | OrderKind::Rebase(_)
+                | OrderKind::Land(_)
                 | OrderKind::ReturnToBase
                 | OrderKind::VehicleDeploy { .. }
                 | OrderKind::UnloadAll

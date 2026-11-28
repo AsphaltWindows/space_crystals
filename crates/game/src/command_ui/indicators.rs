@@ -169,7 +169,7 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
         OrderKind::Enter(_) | OrderKind::Assist(_) | OrderKind::Repair(_) => Some(MOVE_COLOR),
         // (M6-GH1) No row for a Rebase either, an aircraft's flight to the Airfield it is assigned to: the same
         // placeholder.
-        OrderKind::Rebase(_) => Some(MOVE_COLOR),
+        OrderKind::Rebase(_) | OrderKind::Land(_) => Some(MOVE_COLOR),
         // Design change 0201: the gathering markers' own colours. No row for a Supply Chopper's Pick Up
         // Supplies and Drop Off Supplies: placeholders, a Gather's and a Drop Off's, an Agent's on a station and at its
         // Tunnel; nor for its Attach to Tower: an Enter's.
@@ -215,9 +215,11 @@ pub fn indicator(sim: &Sim, sight: &Sight, kind: OrderKind) -> Option<Indicator>
             known(id).then_some(Indicator::Object { id, color })
         }
         OrderKind::UnloadAllAt(at) => Some(Indicator::Location { at, color }),
-        OrderKind::TargetLock(id) | OrderKind::Rebase(id) | OrderKind::AttachToTower(id) | OrderKind::Load(id) => {
-            known(id).then_some(Indicator::Object { id, color })
-        }
+        OrderKind::TargetLock(id)
+        | OrderKind::Rebase(id)
+        | OrderKind::Land(id)
+        | OrderKind::AttachToTower(id)
+        | OrderKind::Load(id) => known(id).then_some(Indicator::Object { id, color }),
         OrderKind::Gather(id) | OrderKind::PickUpSupplies(id) => known(id).then_some(Indicator::Gathering {
             id,
             marker: GatheringMarker::Gather,

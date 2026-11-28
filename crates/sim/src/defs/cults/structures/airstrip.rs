@@ -47,9 +47,12 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
         // the end the Recruits walk in at, toward C (`ExitRule::Runway`). Of the Recruits inside (`sim/producers/pool.rs`),
         // so it recruits nothing; its queue is bounded by its capacity ("so at most 10 orders queued").
         production: Some(ProductionDef {
+            // `> Production`: "One Pilgrim on a runway at a time" (`systems/mechanics/aircraft_landing.md > Runway`,
+            // "Occupancy").
             exits: ExitRule::Runway {
                 from: SideLetter::B,
                 toward: SideLetter::C,
+                occupancy: 1,
             },
             recipes: &[
                 // "**Sparrow**: 1 Recruit, 75 Space Crystals, 320 frames (20 seconds)", the one aircraft it builds so
@@ -136,7 +139,8 @@ mod tests {
             production.exits,
             ExitRule::Runway {
                 from: SideLetter::B,
-                toward: SideLetter::C
+                toward: SideLetter::C,
+                occupancy: 1,
             }
         );
         assert_eq!(

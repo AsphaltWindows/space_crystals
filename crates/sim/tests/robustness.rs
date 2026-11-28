@@ -715,7 +715,8 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::SubterraneanTransportBurrowed
                 | ObjectKind::Phantom
                 | ObjectKind::Specter
-                | ObjectKind::Prism => None,
+                | ObjectKind::Prism
+                | ObjectKind::Pilgrim => None,
             });
             let mut spawn = Spawn::new(kind, None, SpawnAt::Tile(TilePos::new(i * 6, 0)));
             spawn.settings = settings;

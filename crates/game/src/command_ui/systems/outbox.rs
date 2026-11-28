@@ -331,7 +331,11 @@ fn finite(kind: OrderKind) -> bool {
         OrderKind::Move(Target::Object(_)) | OrderKind::Attack(_) | OrderKind::Hold | OrderKind::Stop => true,
         OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } | OrderKind::Enter(_) => true,
         OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) | OrderKind::Shroud => true,
-        OrderKind::TargetLock(_) | OrderKind::Launch | OrderKind::Rebase(_) | OrderKind::ReturnToBase => true,
+        OrderKind::TargetLock(_)
+        | OrderKind::Launch
+        | OrderKind::Rebase(_)
+        | OrderKind::ReturnToBase
+        | OrderKind::Land(_) => true,
         OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => true,
         OrderKind::UnloadAllAt(p) => p.is_finite(),
         OrderKind::Load(_) => true,

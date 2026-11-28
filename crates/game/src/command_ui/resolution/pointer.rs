@@ -80,7 +80,9 @@ impl PointerDisplay {
             // A relay to a Prism (`sc_sim::relay`): Placeholder (not in the design: `systems/controls/hud.md > Types`
             // has no row for it), Move.
             OrderKind::Relay { .. } => PointerDisplay::Move,
-            OrderKind::Enter(_) | OrderKind::Rebase(_) | OrderKind::ReturnToBase => PointerDisplay::Enter,
+            OrderKind::Enter(_) | OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => {
+                PointerDisplay::Enter
+            }
             OrderKind::AttachToTower(_) => PointerDisplay::Enter,
             OrderKind::Assist(_) => PointerDisplay::Assist,
             OrderKind::Repair(_) => PointerDisplay::Repair,

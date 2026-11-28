@@ -74,6 +74,12 @@ impl Mover {
         self.unfold.is_some()
     }
 
+    /// Its part of `Object::holds_orders`: it launches ([`Mover::launching`]), or it is on a take-off run
+    /// ([`Mover::takeoff`]).
+    pub fn holds_orders(&self) -> bool {
+        self.launching() || self.takeoff.is_some()
+    }
+
     /// (M6-GL) A Glider's leg to `spot` that ends stopped over it, in the air, as the Dragonfly's landing does
     /// ([`Approach`]): a new leg to the point ([`Mover::go_to`]), flown as a landing approach (`movement::approach`).
     /// Its landing at an Airfield's slot (`Sim::step_landings`).
@@ -138,4 +144,19 @@ impl Takeoff {
     pub fn is_over(&self, pos: Vec2) -> bool {
         (pos - self.end).dot(self.along) >= 0.0
     }
+}
+
+/// A Glider's landing along a runway (`landing::Spot::Runway`, `sim/landing/runway.rs`;
+/// `systems/mechanics/aircraft_landing.md > Runway`: "it lines up with the runway and touches down along it"): in its
+/// landing's frames it slows along the runway
+/// from where its landing began to its spot (`movement::approach::touch_down`), and stands there once down, until its
+/// take-off, its run along the runway toward the far end.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Touchdown {
+    /// Where its landing began, over the runway's threshold (`production::Runway::threshold`), space units.
+    pub from: Vec2,
+    /// Its spot on the runway, where a new aircraft appears (`production::Runway::start`).
+    pub to: Vec2,
+    /// Its take-off run from the runway (`production::Runway::takeoff`).
+    pub run: Takeoff,
 }

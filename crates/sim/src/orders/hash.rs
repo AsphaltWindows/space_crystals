@@ -153,6 +153,11 @@ impl StateHash for OrderKind {
                 h.tag(40);
                 prism.hash(h);
             }
+            // A new tag, hashed only while a unit carries the order.
+            OrderKind::Land(runway) => {
+                h.tag(44);
+                runway.hash(h);
+            }
         }
     }
 }

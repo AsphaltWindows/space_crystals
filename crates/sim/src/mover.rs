@@ -36,7 +36,7 @@ use crate::units::{Tick, TilePos};
 
 /// A tunable of `tuning::movement`, re-exported here for the client, whose tests read it by this path.
 pub use aside::StepAside;
-pub use flight::{Approach, Pass, Strafe, Takeoff};
+pub use flight::{Approach, Pass, Strafe, Takeoff, Touchdown};
 pub use sidestep::Sidestep;
 
 /// `docs/movement.md > 3`: at most this many `avoid_tiles` (a technical cap).
@@ -250,6 +250,12 @@ pub struct Mover {
     /// `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub takeoff: Option<Takeoff>,
+    /// A Glider's landing along a runway and its stand on it ([`Touchdown`], `landing::Spot::Runway`): from its
+    /// landing's
+    /// first frame to its take-off, which turns it into its take-off run (`landing::lift_off`). Neither a new leg nor a
+    /// stop ends it. Left out of files and of the hash while `None` (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub touchdown: Option<Touchdown>,
     /// (M5-V2) `systems/controls/command_behaviors.md > ReversingToLocation`: "Identical to MovingToLocation except the
     /// plan uses Reversing locomotion instead of Moving": this leg is driven backwards, on the Reverse order
     /// (`orders::OrderKind::Reverse`; `movement::wheeled`). A property of one leg, as `presses_on` is: the behaviour
@@ -344,6 +350,7 @@ impl Default for Mover {
             orbit: None,
             strafe: None,
             takeoff: None,
+            touchdown: None,
             reverses: false,
             rise: None,
             unfold: None,

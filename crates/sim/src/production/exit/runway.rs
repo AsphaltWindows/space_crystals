@@ -47,7 +47,7 @@ impl Runway {
     pub fn of(building: &Object) -> Option<Runway> {
         let placement = building.placement.as_ref()?;
         let production = building.def().structure.as_ref()?.production.as_ref()?;
-        let ExitRule::Runway { from, toward } = production.exits else {
+        let ExitRule::Runway { from, toward, .. } = production.exits else {
             return None;
         };
         let letters = sides(building.kind, placement.orientation())?;
@@ -60,6 +60,11 @@ impl Runway {
     /// over the runway and against that end, centred across it.
     pub fn start(&self, half: Vec2) -> Vec2 {
         self.from + self.along * self.along.abs().dot(half)
+    }
+
+    /// The middle of its `from` end: where an aircraft landing along it touches down (`sim/landing/runway.rs`).
+    pub fn threshold(&self) -> Vec2 {
+        self.from
     }
 
     /// The unit vector along the runway, toward its `toward` end: the way an aircraft faces as it appears.

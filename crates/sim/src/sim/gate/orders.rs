@@ -154,6 +154,9 @@ impl Sim {
             // (M6-GH1) `systems/mechanics/aircraft_landing.md > Assigned base` (`crate::aircraft`): the aircraft that
             // the Airfield has room for take it, the others ignore it.
             OrderKind::Rebase(airfield) => ordered = self.check_rebase(player, ordered, airfield)?,
+            // `factions/cults/units/pilgrim.md > On the runway`: the aircraft that land on runways take it, the others
+            // ignore it.
+            OrderKind::Land(runway) => ordered = self.check_land(player, ordered, runway)?,
             // (M6-GH1) `systems/mechanics/aircraft_landing.md > Assigned base`: the aircraft with a base take it.
             OrderKind::ReturnToBase => ordered = self.check_return(ordered)?,
             // (M6-GA) `factions/gdo/units/artillery_rig.md > Modes` (`crate::vehicle_deploy`): the units whose type
@@ -625,5 +628,24 @@ impl Sim {
             true => Err(Reject::TankEmpty),
             false => Ok(units),
         }
+    }
+}
+
+impl Sim {
+    /// `OrderKind::Land` (`factions/cults/units/pilgrim.md > On the runway`: "right-click an own Airstrip"): `runway`
+    /// must be a runway of the player's that aircraft land on (`landing::runway`), else [`Reject::NotAccepted`]; the
+    /// units whose type lands on runways (`landing::lands_on_runways`) take it, the others ignore it
+    /// ([`Reject::LacksAbility`] if none does).
+    fn check_land(&self, player: PlayerId, units: Vec<ObjectId>, runway: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        let target = self.referenced(runway, None)?;
+        if target.owner != Some(player) || crate::landing::runway(target).is_none() {
+            return Err(Reject::NotAccepted(runway));
+        }
+        let lands = |id: &ObjectId| (self.objects.get(id)).is_some_and(|o| crate::landing::lands_on_runways(o.kind));
+        let taking: Vec<ObjectId> = units.into_iter().filter(lands).collect();
+        if taking.is_empty() {
+            return Err(Reject::LacksAbility);
+        }
+        Ok(taking)
     }
 }

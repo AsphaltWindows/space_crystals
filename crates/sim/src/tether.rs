@@ -95,7 +95,7 @@ pub fn allows(kind: OrderKind) -> bool {
         OrderKind::AttackGround(_) | OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) => false,
         OrderKind::Reverse(_) => false,
         // (M6-GH1) An aircraft's flight to its Airfield (no operator is one).
-        OrderKind::Rebase(_) | OrderKind::ReturnToBase => false,
+        OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => false,
         OrderKind::VehicleDeploy { .. } => true,
         // (M6-ST1) A carrier's unload, which stands too (no operator carries).
         OrderKind::UnloadAll => true,

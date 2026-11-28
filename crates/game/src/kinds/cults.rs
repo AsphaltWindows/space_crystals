@@ -27,6 +27,7 @@ pub mod gunworks;
 pub mod hand_of_heaven;
 pub mod machine_shop;
 pub mod militant;
+pub mod pilgrim;
 pub mod prayer_mobile;
 pub mod recruit;
 pub mod recruitment_hall;

@@ -159,9 +159,11 @@ impl Glider {
         if mover.takeoff.is_some_and(|run| run.is_over(*pos)) {
             mover.takeoff = None;
         }
-        let aim = match mover.takeoff {
-            Some(_) => Aim::Straight,
-            None => self.aim(*pos, heading, half, mover, chased, map),
+        // A take-off run holds its orders (`Object::holds_orders`): it flies straight on, whatever its goal.
+        let aim = if mover.holds_orders() {
+            Aim::Straight
+        } else {
+            self.aim(*pos, heading, half, mover, chased, map)
         };
         let speed = if mover.momentum == Vec2::ZERO {
             self.idle_speed

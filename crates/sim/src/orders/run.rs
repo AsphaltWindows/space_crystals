@@ -225,6 +225,8 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => {}
         // (M6-GH1) An aircraft flies to the centre of its Airfield (`super::air_base`); one without a base stands, and
         // (M6-GH2) so does one on a slot of it already.
+        // The landing step flies it to the runway and lands it (`sim/landing/runway.rs`).
+        OrderKind::Land(_) => {}
         OrderKind::Rebase(_) | OrderKind::ReturnToBase => {
             if let Some(at) = air_base::destination(unit, world) {
                 unit.mover.go_to(MoveGoal::Point(at), Some(path_group(order, at)), tick);
@@ -293,7 +295,7 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => Behaviour::Plain,
         // (M6-GH1) An aircraft with no base to fly to ends at once (`super::air_base`); (M6-GH2) one on a slot of its
         // base ends once it is down.
-        OrderKind::Rebase(_) | OrderKind::ReturnToBase => Behaviour::Plain,
+        OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => Behaviour::Plain,
         // (M6-GA) Its frames, none done (`super::vehicle_deploy`).
         OrderKind::VehicleDeploy { .. } => vehicle_deploy::begin(unit),
         // (M6-ST1) Nothing to keep: the step right after this phase unloads the carrier at rest (`super::unload`).
@@ -378,6 +380,8 @@ fn run(
         // (M6-GH1) The flight to its Airfield, until (M6-GH2) it is down on its slot, or at once without a base
         // (`super::air_base`). Its state, the plain one, is any.
         (OrderKind::Rebase(_) | OrderKind::ReturnToBase, _) => air_base::run(unit),
+        // Its flight to the runway, until it is down on it (`sim/landing/runway.rs`). Its state, the plain one, is any.
+        (OrderKind::Land(_), _) => unit.landing().is_some_and(|landing| landing.descent.done()),
         // (M6-GA) Standing while it deploys, which the step right before this phase completes, ending the order
         // (`super::vehicle_deploy`).
         (OrderKind::VehicleDeploy { .. }, Behaviour::VehicleDeploy(_)) => vehicle_deploy::run(unit),

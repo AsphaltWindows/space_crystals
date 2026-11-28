@@ -115,7 +115,7 @@ fn planned_end(orders: &Orders) -> Option<Vec2> {
             // led it.
             OrderKind::Assist(_) | OrderKind::Repair(_) => return None,
             // (M6-GH1) An aircraft's flight to its Airfield ends over it, wherever the Airfield's pads are.
-            OrderKind::Rebase(_) | OrderKind::ReturnToBase => return None,
+            OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => return None,
             // (M6-GA) A vehicle deploy leaves the unit where the orders before it did, as a Hold, and (M6-ST1) so does
             // an unload.
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => {}

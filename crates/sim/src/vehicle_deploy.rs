@@ -116,7 +116,7 @@ pub fn moves(kind: OrderKind) -> bool {
         OrderKind::Move(_) | OrderKind::AttackMove(_) | OrderKind::Patrol(_) | OrderKind::Reverse(_) => true,
         OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } | OrderKind::Enter(_) => true,
         OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) => true,
-        OrderKind::Rebase(_) | OrderKind::ReturnToBase => true,
+        OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => true,
         // A chopper's flight to a spot.
         OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => true,
         OrderKind::Attack(_) | OrderKind::AttackGround(_) | OrderKind::Hold | OrderKind::Stop => false,

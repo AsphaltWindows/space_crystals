@@ -52,6 +52,7 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
         landing: Some(LandingDef {
             landing_ticks: 16,
             takeoff_ticks: 16,
+            runway: false,
         }),
         // `> Cargo`: "Up to 4 infantry units", "A single vehicle"; "each infantry unit (Light or Heavy) takes one of
         // the 4 places; any one vehicle fits": 4 places, a vehicle of any base (`Transit::Vehicles`) taking all 4.
@@ -146,6 +147,7 @@ mod tests {
         let lands = LandingDef {
             landing_ticks: 16,
             takeoff_ticks: 16,
+            runway: false,
         };
         assert_eq!(unit.landing, Some(lands));
     }

@@ -334,7 +334,7 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
             // (M5-N7) Off a runway, from one end to the other: two sides its SymmetryType letters once each, opposite
             // each other (`production::Runway`), at a building that trains its aircraft of the units it holds
             // (`holds_are_consistent`).
-            ExitRule::Runway { from, toward } => {
+            ExitRule::Runway { from, toward, .. } => {
                 assert_eq!(
                     (count(from), count(toward)),
                     (1, 1),

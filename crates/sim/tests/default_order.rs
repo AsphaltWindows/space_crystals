@@ -209,6 +209,7 @@ fn the_rule_on_abilities_and_targets() {
         site: None,
         repair: None,
         airfield: false,
+        runway: false,
         refuses_illusions: false,
         carrier: None,
         supply_tower: None,

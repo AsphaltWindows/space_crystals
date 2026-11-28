@@ -42,6 +42,7 @@ fn on(target: CursorTarget, destructible: bool, domain: Domain) -> MapTarget {
             site: None,
             repair: None,
             airfield: false,
+            runway: false,
             refuses_illusions: false,
             carrier: None,
             supply_tower: None,

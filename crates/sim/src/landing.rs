@@ -105,6 +105,10 @@ pub enum Spot {
     /// A point on open ground (`systems/mechanics/aircraft_landing.md > Field landing`): the free one nearest the
     /// point its order asked for (`Mover::land_at`, `Sim::field_spot`), where it came to rest to land.
     Field(Vec2),
+    /// A structure's runway (`systems/mechanics/aircraft_landing.md > Runway`), between the ends its def names
+    /// (`ExitRule::Runway`, [`runway`]): an aircraft that lands on runways touches down along it, toward its far end,
+    /// and takes off on its take-off run (`Mover::touchdown`, `sim/landing/runway.rs`).
+    Runway(ObjectId),
 }
 
 impl Spot {
@@ -112,7 +116,7 @@ impl Spot {
     /// (`Sim::landed_on`; `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`).
     pub fn structure(self) -> Option<ObjectId> {
         match self {
-            Spot::Structure(id) => Some(id),
+            Spot::Structure(id) | Spot::Runway(id) => Some(id),
             Spot::Field(_) => None,
         }
     }
@@ -121,7 +125,7 @@ impl Spot {
     pub fn field(self) -> Option<Vec2> {
         match self {
             Spot::Field(point) => Some(point),
-            Spot::Structure(_) => None,
+            Spot::Structure(_) | Spot::Runway(_) => None,
         }
     }
 }
@@ -227,6 +231,7 @@ pub fn flies_to(o: &Object) -> Option<ObjectId> {
     let kind = o.orders.as_ref()?.current.as_ref()?.order.kind;
     match kind {
         OrderKind::Rebase(_) | OrderKind::ReturnToBase => aircraft::base_of(o),
+        OrderKind::Land(runway) => Some(runway),
         _ => supply_run::lands_for(kind),
     }
 }
@@ -507,6 +512,7 @@ pub(crate) fn take_off(
 pub fn lands_on(kind: OrderKind, base: Option<ObjectId>) -> Option<ObjectId> {
     match kind {
         OrderKind::Rebase(airfield) => Some(airfield),
+        OrderKind::Land(runway) => Some(runway),
         OrderKind::ReturnToBase => base,
         _ => supply_run::lands_for(kind),
     }
@@ -522,6 +528,42 @@ pub(crate) fn lift_off(kind: ObjectKind, landing: &mut Option<Landing>, rise: &m
     }
 }
 
+/// An aircraft that an order has just taken off a runway ([`take_off`]) takes off on its take-off run along it instead
+/// of rising (`Mover::touchdown`; `systems/mechanics/aircraft_landing.md > Runway`: "it speeds up along the runway
+/// toward the far end and lifts off"), from where it is.
+pub(crate) fn run_off(mover: &mut crate::mover::Mover) {
+    if let Some(touchdown) = mover.touchdown.take() {
+        mover.rise = None;
+        mover.takeoff = Some(touchdown.run);
+    }
+}
+
+/// The runway structure `o` gives the aircraft that land on runways ([`Spot::Runway`]): its runway
+/// (`production::Runway`, between the ends its def names, `ExitRule::Runway`) and how many aircraft may be landed on it
+/// at a time (its occupancy: `systems/mechanics/aircraft_landing.md > Runway`, "Occupancy"), for one in operation whose
+/// runway takes any. `None` for any other object.
+pub fn runway(o: &Object) -> Option<(crate::production::Runway, u32)> {
+    let production = o.def().structure.as_ref()?.production.as_ref()?;
+    let crate::defs::ExitRule::Runway { occupancy, .. } = production.exits else {
+        return None;
+    };
+    if occupancy == 0 || !o.is_operational() {
+        return None;
+    }
+    Some((crate::production::Runway::of(o)?, occupancy))
+}
+
+/// How many of `objects` are landed on structure `id`'s runway, landing or down ([`Spot::Runway`]).
+pub fn on_runway<'a>(objects: impl IntoIterator<Item = &'a Object>, id: ObjectId) -> u32 {
+    let landed = (objects.into_iter()).filter(|o| o.landing.is_some_and(|landing| landing.at == Spot::Runway(id)));
+    u32::try_from(landed.count()).unwrap_or(u32::MAX)
+}
+
+/// Whether `kind`'s type lands on runways ([`Spot::Runway`], `LandingDef::runway`).
+pub fn lands_on_runways(kind: ObjectKind) -> bool {
+    def_of(kind).is_some_and(|def| def.runway)
+}
+
 impl StateHash for Spot {
     fn hash(&self, h: &mut StateHasher) {
         // A spot on a structure hashes as the structure's id alone; a point on open ground under a sub-tag of its own.
@@ -530,6 +572,11 @@ impl StateHash for Spot {
             Spot::Field(point) => {
                 h.tag(1);
                 point.hash(h);
+            }
+            // A runway under a sub-tag of its own, only while an aircraft lands on one or is down on it.
+            Spot::Runway(id) => {
+                h.tag(2);
+                id.hash(h);
             }
         }
     }

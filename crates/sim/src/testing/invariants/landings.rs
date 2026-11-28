@@ -50,6 +50,28 @@ pub(super) fn landings(sim: &Sim) -> Result<(), Violation> {
                 }
                 continue;
             }
+            // A runway landing: on a runway, no more on it than it holds, rising no more and rearming nothing; once
+            // down, on its spot (`Mover::touchdown`).
+            Spot::Runway(structure) => {
+                let at = structure.0;
+                let Some((_, most)) = sim.object(structure).and_then(landing::runway) else {
+                    return fail(format!("is on #{at}'s runway, no runway in the game"));
+                };
+                let count = on.entry(structure).or_default();
+                *count += 1;
+                if *count > usize::try_from(most).unwrap_or(usize::MAX) {
+                    return fail(format!("is one of more than {most} on #{at}'s runway"));
+                }
+                let mover = o.mover.as_ref();
+                if mover.is_some_and(|mover| mover.rise.is_some()) || landing.rearm.is_some() {
+                    return fail(format!("rises or rearms, on #{at}'s runway"));
+                }
+                let spot = mover.and_then(|mover| mover.touchdown).map(|touchdown| touchdown.to);
+                if landing.descent.done() && spot != Some(o.pos) {
+                    return fail(format!("is down on #{at}'s runway, off its spot"));
+                }
+                continue;
+            }
         };
         let at = structure.0;
         if o.chopper.is_some() {

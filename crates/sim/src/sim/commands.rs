@@ -122,7 +122,7 @@ impl Sim {
             // over itself.
             OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => vec![None; units.len()],
             // (M6-GH1) Each flies to its Airfield (`orders::air_base`).
-            OrderKind::Rebase(_) | OrderKind::ReturnToBase => vec![None; units.len()],
+            OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => vec![None; units.len()],
             // (M6-GA) Each deploys where it stands (`crate::vehicle_deploy`); (M6-ST1) each unloads round itself
             // (`crate::carry`).
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => vec![None; units.len()],

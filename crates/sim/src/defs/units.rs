@@ -235,6 +235,12 @@ pub struct LandingDef {
     /// The frames it takes to take off from a spot, rising (`Mover::rise`, `landing::rise_from`). Positive, and short
     /// enough for its progress to fit (`Ruleset::check`).
     pub takeoff_ticks: u32,
+    /// It lands on runways (`landing::Spot::Runway`; `systems/mechanics/aircraft_landing.md > Runway`): on an own
+    /// runway
+    /// it is ordered onto (`OrderKind::Land`), touching down along it in its landing time, and, made at one, it appears
+    /// landed on it (`factions/cults/units/pilgrim.md > On the runway`: "A new Pilgrim appears landed on the runway").
+    /// It takes off from one on its take-off run, never straight up.
+    pub runway: bool,
 }
 
 /// A unit's thrusts (`crate::thrust`; `factions/syndicate/units/prism.md > Placeholder stats`).

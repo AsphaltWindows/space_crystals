@@ -297,6 +297,8 @@ kind_registry! {
     Specter => syndicate::units::specter::SPECTER,
     /// `factions/syndicate/units/prism.md`
     Prism => syndicate::units::prism::PRISM,
+    /// `factions/cults/units/pilgrim.md`
+    Pilgrim => cults::units::pilgrim::PILGRIM,
 }
 
 /// The factions' own rules (plan decision T66), each faction's from its root module (`defs/<faction>.rs`): the

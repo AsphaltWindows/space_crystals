@@ -121,7 +121,14 @@ pub enum ExitRule {
     /// (`factions/cults/structures/airstrip.md > Placeholder stats`: "a finished aircraft is placed **directly on the
     /// runway** and takes off along it toward C"). Only for a building that holds units, whose own exit lets its
     /// ejected and released units out on the ground, at the `toward` end (`defs_are_consistent`).
-    Runway { from: SideLetter, toward: SideLetter },
+    Runway {
+        from: SideLetter,
+        toward: SideLetter,
+        /// How many aircraft may be landed on it at a time (`systems/mechanics/aircraft_landing.md > Runway`:
+        /// "Occupancy"; `landing::Spot::Runway`): while that many are, a finished aircraft waits inside at 100%, as
+        /// behind a blocked exit (`Sim::take_off`). 0 for a runway that no aircraft lands on.
+        occupancy: u32,
+    },
     /// (M6-GH1) An Airfield's landing slots (plan decision T88; `crate::landing`): its aircraft use no doorway
     /// (`core/entities.md > Structure Type > Exit Doorway`: "Aircraft [...] are not covered by this rule"). (M6-GH2)
     /// Each appears landed on a free slot, facing its building's rally point if it has one, and takes off with the

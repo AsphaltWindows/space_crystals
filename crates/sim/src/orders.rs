@@ -269,6 +269,12 @@ pub enum OrderKind {
     /// unit is locked in: it attacks nothing of its own, and the relay step ends the order when its chain breaks
     /// ([`relay`]). Only a unit whose type relays takes it, if `prism` is reachable from every one of them (the gate).
     Relay { prism: ObjectId },
+    /// `factions/cults/units/pilgrim.md > On the runway`: "**right-click an own Airstrip** with the Pilgrim selected:
+    /// it
+    /// flies to **that** Airstrip and lands on its runway": the landing step flies it there and lands it
+    /// (`landing::Spot::Runway`, `sim/landing/runway.rs`); the order ends once it is down. Only a unit whose type lands
+    /// on runways takes it, on a runway of its owner's (the gate).
+    Land(ObjectId),
 }
 
 impl OrderKind {
@@ -285,6 +291,7 @@ impl OrderKind {
             | OrderKind::Repair(id)
             | OrderKind::TargetLock(id)
             | OrderKind::Rebase(id)
+            | OrderKind::Land(id)
             | OrderKind::PickUpSupplies(id)
             | OrderKind::DropOffSupplies(id)
             | OrderKind::AttachToTower(id)
@@ -332,7 +339,7 @@ impl Order {
             // (M5-N4b) A channel holds the unit where it stands; (M5-K) so does a Target Lock, and (M6-GD) a Launch.
             OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => None,
             // (M6-GH1) The aircraft goes to its Airfield (`air_base`).
-            OrderKind::Rebase(_) | OrderKind::ReturnToBase => None,
+            OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => None,
             // (M6-GA) The unit deploys where it stands (`vehicle_deploy`), and (M6-ST1) a carrier unloads (`unload`).
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
             // A carrier lands at the free spot nearest its point, or beside its unit (`unload`).
@@ -456,3 +463,16 @@ impl Orders {
 
 #[cfg(test)]
 mod tests;
+
+impl crate::object::Object {
+    /// Whether a process under way holds the unit's orders: an order given meanwhile waits for the process's end, then
+    /// carries on (`systems/mechanics/aircraft_landing.md > Runway`: "The run always finishes"; `factions/gdo/units/
+    /// artillery_rig.md > Modes`: "Not cancellable"; `factions/syndicate/units/prism.md > Placeholder stats`). The
+    /// processes: a vehicle deploy, its current order ([`Orders::deploying`]: an order given goes behind it,
+    /// [`Orders::give`]); a launch out of an air door (`Mover::launching`: its orders don't run, `orders::run`); and a
+    /// take-off run along a runway (`Mover::takeoff`: its orders run, but it flies straight on, `movement::glider`).
+    pub fn holds_orders(&self) -> bool {
+        let deploys = self.orders.as_ref().is_some_and(Orders::deploying);
+        deploys || self.mover.as_ref().is_some_and(crate::mover::Mover::holds_orders)
+    }
+}
