@@ -22,6 +22,9 @@
 - TargetDomain: Ground (mobile); Air (deployed, below)
 - TargetType: SingleTarget (assumed)
 - Range: fairly long
+- **Each surge is one attack of the normal cycle** (user, 2026-11-28; Q0201; systems/combat.md > Aiming): **Aim + Firing + Cooldown + Reload = the surge interval**. The Battery **aims before every surge**, the aim being **part of the delay between surges**, not added to it; the aim is kept **very short**. The beam stays drawn between surges while the target is held.
+- **A new target is aimed at** like any other attack (Q0201): its first surge comes one normal cycle after the last surge at the old target (the aim is inside that cycle), plus any turret turn needed.
+- **Starts full** (user, 2026-11-28; Q0201): a newly produced Laser Battery's battery is at capacity.
 - Surge interval, charge per surge, damage constant, range, aiming time: placeholders below.
 
 ## Amplify (ability)
@@ -85,7 +88,7 @@ Ranges (placeholders below):
 - Turret: mobile TurnAngle **30°** total; deployed 360°; TurnRate 6°/frame.
 - **Battery**: capacity **100**; charge rate **5 per second** (it charges in every mode, including while switching, as assumed); surge interval **16 frames** (1 s); a normal surge uses **10** (twice one interval's charge).
 - **Damage per surge = 4 × charge^(2/3)**: a normal surge deals about 18.6; an empty-battery surge (5) about 11.7; Amplify from full (100) about 86.
-- Range **8 grid units**; AimDuration 8 frames.
+- Range **8 grid units**; **attack cycle = surge interval, 16 frames**: AimDuration **2 frames** (very short, user Q0201), Firing 2, Cooldown 2, Reload 10 (designer placeholder phase split).
 - **Deploy and undeploy: 48 frames** each.
 - **Relay**: Battery-to-Prism range 8 grid units; Prism-to-Prism link range 8 grid units; an armed Prism's attack Range 6 grid units.
 - **Amplify** (hotkey **F**): pressing it **marks the next attack**: the next surge uses the entire battery (user, 2026-11-27). Usable mobile and deployed; not queueable.

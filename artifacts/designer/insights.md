@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- Q0201: Laser Battery aim between surges, on retarget; starting charge. Non-blocking.
 - Q0202: field-landed aircraft block ground units? Non-blocking.
 - Q0203: Enter a busy Landing carrier. Non-blocking.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
