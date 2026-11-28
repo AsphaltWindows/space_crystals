@@ -32,12 +32,18 @@ PLACEHOLDER = re.compile(r"Placeholder \(Q\d{4}[^)]*\)")
 
 FLAGS = [
     re.compile(r"\bM\d+-[A-Za-z0-9]+"),  # a slice: M5-T
+    re.compile(r"\b[Ss]lices? [A-Z]{1,2}\d?\b"),  # a slice by its letter: slice Q, slices A1
+    re.compile(r"\*\*\([A-Z]\)\*\*"),  # a slice's change mark: **(D)**
     re.compile(r"\b[Pp]hases? (?:[A-Z]{1,2}[a-z]?\d+[a-z]?\d?|[A-Z]{2}\d?)\b"),  # a phase: A5, R3c, AQe2, CP (not 5d)
     re.compile(r"\b0\d{3}\b"),  # a design change number
     re.compile(r"\bQ\d{4}\b"),  # a question number (outside a Placeholder mark)
-    re.compile(r"\bplan decisions?\b"),
-    re.compile(r'"[^"]*\b\w+\W+\w+\W+\w+[^"]*"'),  # a quoted passage of three words or more
+    re.compile(r"\b[Pp]lan decisions?\b"),
+    re.compile(r"\b[DT]\d{2}\b|\b[Rr]isk R\d+\b|\bthe M\d+ plan\b"),  # a plan decision or risk by its id: T78, D39, risk R11
+    re.compile(r"\b[Pp]lan(?:'s)? (?:acceptance|§|risk)|\b[Tt]he plan's\b|artifacts/director/"),  # the Director's plan
 ]
+OPENS = re.compile(r">|(?:[-*+]|\d+[.)]|#+)(?:\s|$)")
+QUOTED = re.compile(r'"[^"]*"')  # quote marks pair in order: a closing mark never opens the next quote
+THREE = re.compile(r"\b\w+\W+\w+\W+\w+")  # a quoted passage of three words or more
 
 
 def files(paths):
@@ -62,7 +68,20 @@ def text_of(path, line):
 
 def flagged(text):
     t = PLACEHOLDER.sub("", re.sub(r"`[^`]*`", "", text))
-    return any(f.search(t) for f in FLAGS) or t.count('"') % 2 == 1
+    if any(f.search(t) for f in FLAGS) or t.count('"') % 2 == 1:
+        return True
+    return any(THREE.search(m.group(0)) for m in QUOTED.finditer(t))
+
+
+def fenced(path, lines):
+    """For each line, whether it is in a fenced code block (fences included), in a .md file or a doc comment."""
+    out, inside = [], False
+    for line in lines:
+        t = text_of(path, line)
+        fence = t is not None and t.strip().startswith("```")
+        out.append(inside or fence)
+        inside ^= fence
+    return out
 
 
 def read(path):
@@ -108,8 +127,10 @@ def scan(paths):
     nb = nl = 0
     for path in files(paths):
         lines = read(path)
+        code = fenced(path, lines)
         for i, j in blocks(path, lines):
-            if not any(flagged(text_of(path, lines[k])) for k in range(i, j + 1)):
+            # The block is read as one text, so a quote or a code span wrapped across lines pairs up.
+            if not flagged(" ".join(text_of(path, lines[k]).strip() for k in range(i, j + 1) if not code[k])):
                 continue
             nb += 1
             nl += j - i + 1
@@ -173,6 +194,9 @@ def wrap(line, md):
     out, cur = [], line
     while len(cur) > WIDTH:
         cut = cur.rfind(" ", len(cont) + 1, WIDTH + 1)
+        # Never cut before a `>`, a list marker or a heading: the new line would open a block quote, a list or a heading.
+        while cut > len(cont) and OPENS.match(cur[cut + 1:]):
+            cut = cur.rfind(" ", len(cont) + 1, cut)
         if cut <= len(cont):
             break
         out.append(cur[:cut].rstrip())
@@ -186,7 +210,7 @@ def apply(specs):
     for spec in specs:
         cur = None
         for raw in read(spec):
-            m = re.match(r"^@@ (\S+):(\d+)-(\d+) #([0-9a-f]{6})\s*$", raw)
+            m = re.match(r"^@@ (\S+):(\d+)-(\d+) #([0-9a-f]{6})(?:\s+\(.*\)|\s+=.*)?\s*$", raw)
             if m:
                 cur = [m.group(1), int(m.group(2)), int(m.group(3)), m.group(4), []]
                 sections.append(cur)

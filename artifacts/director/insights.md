@@ -159,6 +159,21 @@
 - **Before M6 resumes, tell the user** (the user, 2026-11-28): the round in flight, the build measurements, the comment cleanup, the `sim` test split and the refactor (order registry, panels from capabilities) come first; then notify and wait. See `plan.md > In progress`.
 - **Builds, measured on a quiet machine** (2026-11-28): an edit rebuilds the `sim` test program in 8.6 s and runs its 1,587 tests in 21 s; the rest of the workspace rebuilds in 18 s, the client in 3-5 s. So Bevy's `dynamic_linking` isn't worth it. **Always build with `--workspace`** and pick the program with `--test` or `--lib`: `-p sc_sim` builds the sim again with other dependency features (Bevy unifies `glam` and `serde`'s), which cost a full sim compile per new worktree and ~12 s per switch. The cargo setting that would fix it, `resolver.feature-unification`, is still unstable. Test executables live under `target/<profile>/build/<pkg>/<hash>/out/`.
 - **Size a judgement task for hand work, or the agent scripts it** (the comment cleanup, 2026-11-28): shares of 500 to 900 comment blocks against 60 calls made most CL agents rewrite by regex, and about a quarter of the rewrites came out broken. A scan of the blocks was 350 to 830 KB a share. Measure the reading first (`comments.py scan | wc -c`), give an agent at most about 150 KB of it, and say that no script may write the text.
+- **A comment scanner must read each comment block whole** (the cleanup's finish, 2026-11-28): matching one line at a time missed quotes
+  and code spans wrapped across two lines, and 190 blocks survived three passes. Join the block's lines, pair quote marks in order
+  (a closing mark never opens the next quote), and skip fenced code (`tools/comments.py scan`, `tools/mdhits.py` for the docs).
+- **Told to remove a design quote, an agent may only take its marks off, or move it into backticks**: both keep the design's words,
+  and backticks hide them from the scanner. Check each phase with `tools/review.py --risky`'s "quote kept as prose", and list the
+  backticked quotes of three words or more.
+- **A wrap that cuts before `>` opens a block quote** in rustdoc: the citation's code span breaks and clippy's `doc_lazy_continuation`
+  fires. Never cut before `>`, a list marker or a heading (`comments.py`'s `wrap`, `tools/reflow.py`).
+- **Prove a whitespace pass**: compare each changed file with its whitespace and comment markers taken out, and count the lines that
+  open a list, a heading or a quote before and after. Fix a long line by re-wrapping its paragraph, never by splitting it alone
+  (`wrap_long.py` left orphans).
+- **A doc wrap keeps each list item's indent, and never starts a line with `1.` or `1)`**, which opens an ordered list
+  mid-paragraph (a bullet does too; `3.` doesn't). Clippy stops at the first crate that fails, so its count of
+  `doc_lazy_continuation` errors is a floor: `tools/lazy_items.py` lists them all, across crates and tests.
+- **`pkill -f` matches its own shell's command line**: write the pattern so that it can't match itself (`'watch_budget[.]sh <id> '`).
 - **Effort** (measured 2026-11-28, `token-efficiency.md > Measurements since adoption`): launch Opus phases with `effort: "high"`. It cuts about 10% of a phase's cost against `max` with the same code; `medium` saves no more and slipped on the design. Use `max` only for a phase that has failed once.
 - **This machine has 8 cores** (2026-11-28): six whole-workspace builds at once (two gates, two agents, two replays) put the load at 54 and made each about six times slower. Keep at most two or three builds running at once; run the Director's gates one at a time. A reflinked `cp -r` of `target/` into a new worktree rebuilt all its dependencies (new timestamps, out of order); try `cp -a --reflink=always` on a quiet machine before relying on it.
 - **Comment cleanup tool**: `$S/tools/comments.py` (`count`, `scan`, `strip`, `apply`). It edits only whole comment lines of `.rs` files, so code can't change; `apply` refuses a block whose lines changed since the scan. The strip alone clears 5.4k lines; 17.2k flagged lines in 1.5k files remain for agents.
