@@ -1,11 +1,23 @@
 # Task GS2: The Supply Chopper carries units: its refusals, panel, drawing, golden and QA (the entity phase)
 
-Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only. Its rules on phases, reading, tests, comments, budget and handoff apply. **This is an entity phase, and your budget is 120 tool calls, a hard limit.** The mechanics are built: you assemble the Chopper's transport from them.
+Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only. Its rules on phases, reading, tests, comments, budget and handoff apply. **This is an entity phase, and your budget is 120 tool calls, a hard limit.** The mechanics are built: you assemble the Chopper's transport from them. Keep to the brief: anything it doesn't ask for goes in your report, not in your branch.
 
 ## Where things stand
 - **GS1** built the Chopper's supply loop: its cargo is Supplies, an enum with one kind at a time, shaped so that units can be added as a second kind.
 - **R1a and R1b** made landing one capability, with Field landing at a point (`crates/sim/src/landing.rs`, `Sim::step_landings`). Q0202 (open) asks whether ground units pass under a field-landed aircraft; as built, they do.
-- **R2** built the carrier archetypes, with the Chopper as the first Landing carrier, in the sim. Its handoff: FILLED IN AT LAUNCH.
+- **R2** (`53a9105c`) built the carrier archetypes, with the Chopper as the first Landing carrier, in the sim. From its handoff:
+  - **The def:** `CarrierDef { capacity, places, archetype }`, with `CarrierArchetype::{Ground { loading_state }, Landing { load }}` (`defs/units.rs`). The Chopper is `Landing { load: true }`: 4 places, an infantry unit 1, any vehicle 4.
+  - **The orders:**
+    - `Enter(chopper)`, a unit's right-click; the sim's right-click resolution (`gate/targets.rs`) already offers it on a hovering Chopper;
+    - `Load(unit)`, the Chopper's right-click on an own unit;
+    - `UnloadAllAt(point)`, F then a click. The Transport keeps the untargeted `UnloadAll`.
+    
+    Each lands the Chopper, and it takes off by itself when done.
+  - **Helpers** in `carry.rs`: `loads`, `enterable`, `lands`, `loads_by_order`, `unloads_at_a_point`, `boarding`, `in_the_field`.
+  - **Never both:** a carrier with Supplies aboard takes no unit (`carry::admits`). The other side is yours: the supply commands refused while units are aboard.
+  - **The client:** the new orders' match arms are stubs (`indicators.rs`, `pointer.rs`); replace them. The Chopper's right-click on an own unit isn't Load yet.
+  - **Its tests** (`crates/sim/tests/chopper_transport/main.rs`) cover Enter and the landing, the fifth unit left outside, Load, a targeted Unload All, a blocked point, a crowded unload, one vehicle, and a Chopper shot down loaded. Don't repeat them.
+  - **Placeholder (Q0203, open):** units told to enter a Chopper busy with its own order follow it, and it lands for them once idle.
 
 ## The design
 - `factions/gdo/units/supply_chopper.md`: `> Cargo`, `> Unit Transport` and `> ObjectInterfaceState[SupplyChopper]` (its panel).
@@ -32,12 +44,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 5. **Docs:**
    - regenerate the controls doc: `UPDATE_DOCS=1 cargo test -p space_crystals --test game playtest_docs::controls`;
    - add the Chopper's transport to the docs that list transports (`grep -rln 'Subterranean Transport' docs`).
-6. **QA screenshots** into `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/m6gs2/`. Look at each yourself:
-   - the Chopper landed, with Peacekeepers walking in;
-   - the F targeting;
-   - the passengers coming out around it, across the map.
-   
-   The QA mode: `grep -n 'QA mode' ARCHITECTURE.md docs/architecture/*.md`, then read that section only. `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/m6sp/cmds2.json` is a worked example of a QA recipe. Check that `cargo run` starts.
+6. **QA screenshots are not yours:** a QA pass takes them after you, from your golden. Just check that `cargo run` starts.
 
 ## Tests
 - **0442's Verification,** on the real Chopper, where R2's tests don't already cover a point (R2's handoff lists its tests):
@@ -55,4 +62,6 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - Don't edit anything under `artifacts/`.
 
 ## Report
-At most 10 lines, then **Handoff** for R3 (the Docked carrier and Paradrop) and CP (the Pilgrim), at most 4 lines: what the panel and the client's targeting give a carrier, and what a new carrier needs to show its pips.
+At most 10 lines, then **Handoff**, at most 5 lines:
+- for the QA pass: the ticks of `gdo_airlift` where the Chopper lands, loads, flies and unloads;
+- for R3 (the Docked carrier and Paradrop) and CP (the Pilgrim): what the panel and the client's targeting give a carrier, and what a new carrier needs to show its pips.

@@ -7,7 +7,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
   - Its deployed type, `LaserBatteryDeployed`, is immobile, with a 360° turret and Air targets only.
   - The battery is its `EnergyDef`. The surge is `SurgeDef` on `AttackAttrs::surge`, with `crate::surge` (`used`, `damage`, `spend`).
   - Amplify is `Command::Ability(Ability::Amplify)`, and its mark is `Object::amplified`.
-  - SLc's handoff: FILLED IN AT LAUNCH.
+  - **SLc** (`f88d976b`) made it live. The Battery picks its target and fires in `combat/phases.rs` (`Shooter::beam_on` and `end()`), and its charge is spent in `combat/step.rs` (`surge::spend`). The deployed def is `LASER_BATTERY_DEPLOYED` (`defs/syndicate/units/laser_battery.rs`).
 - **The Prism** (SP): a unit launched from a Tunnel's air door, with Thrust and the one-way rule. It has no attack yet.
 - **Structures that attack** pick their targets in `combat/structures.rs` (plan decision T49). The armed Prism picks as they do.
 
