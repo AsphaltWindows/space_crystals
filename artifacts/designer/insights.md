@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- Q0198: Prism queued thrusts beyond charges. Non-blocking.
 - Q0200: Prism burst vs orders; thrust at own position. Non-blocking.
 - Q0201: Laser Battery aim between surges, on retarget; starting charge. Non-blocking.
 - Q0202: field-landed aircraft block ground units? Non-blocking.
