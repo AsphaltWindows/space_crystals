@@ -180,7 +180,7 @@ impl PanelCommand {
             PanelCommand::Toggle { lays, on: true } => format!("{} On", toggle_name(lays)),
             PanelCommand::Toggle { lays, on: false } => format!("{} Off", toggle_name(lays)),
             PanelCommand::UnloadAll | PanelCommand::UnloadAllAt => "Unload All".into(),
-            PanelCommand::Drop => "Drop".into(),
+            PanelCommand::Drop => "Paradrop".into(),
             PanelCommand::PickUpSupplies => "Pick Up Supplies".into(),
             PanelCommand::DropOffSupplies => "Drop Off Supplies".into(),
             PanelCommand::AttachToTower => "Attach to Tower".into(),

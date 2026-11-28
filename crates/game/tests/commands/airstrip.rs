@@ -23,6 +23,7 @@ const P1: PlayerId = PlayerId(1);
 const AIRSTRIP_KIND: ObjectKind = ObjectKind::Airstrip;
 const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const SPARROW: ObjectKind = ObjectKind::Sparrow;
+const PILGRIM: ObjectKind = ObjectKind::Pilgrim;
 
 /// The objects of [`airstrip_game`], by id, and where they are drawn (the map is flat). The Airstrip, unturned (4 × 2,
 /// "Size 2x4 (a runway)" in the default orientation), has its entrance, side B, to the east and the end its Sparrows
@@ -116,6 +117,7 @@ fn q_q_builds_a_sparrow_that_takes_off_along_the_runway() {
         buttons(&mut app),
         [
             (slot(0, 0), c(TrainFrom(SPARROW, Plain)), Common, None),
+            (slot(0, 1), c(TrainFrom(PILGRIM, Plain)), Disabled, None),
             (slot(1, 0), c(Release(Plain)), Common, None),
             (CommandSlot::BACK, PanelButton::Back, Back, None),
         ]

@@ -10,6 +10,7 @@ use super::*;
 
 const AIRSTRIP: ObjectKind = ObjectKind::Airstrip;
 const SPARROW: ObjectKind = ObjectKind::Sparrow;
+const PILGRIM: ObjectKind = ObjectKind::Pilgrim;
 
 /// The Airstrip's DefaultState is a pool building's: the four kinds with their counts of free Recruits inside, A Eject
 /// All, X Cancel Production and C Set Rally Point. KindMenu\[kind\] holds its one recipe's training, "**Q: Build
@@ -51,6 +52,7 @@ fn the_airstrip_builds_sparrows_from_its_kind_menus() {
         shown(&shown_menu),
         [
             (slot(0, 0), command(TrainFrom(SPARROW, Constitution)), Common),
+            (slot(0, 1), command(TrainFrom(PILGRIM, Constitution)), Common),
             (slot(1, 0), command(Release(Constitution)), Common),
             (CommandSlot::BACK, PanelButton::Back, Back),
         ]

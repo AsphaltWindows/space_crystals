@@ -751,10 +751,9 @@ No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT)
 | Keys | Button | Command | Notes |
 |---|---|---|---|
 | Q | Move | Move | click a target; Shift queues |
-| W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
 | E | Hold | Hold Position | Shift queues |
-| S | Patrol | Patrol | click a target; Shift queues |
-| D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
+| R | Drop | Paradrop | click a target; Shift queues |
+| F | Unload | Unload All | Shift queues |
 | X | Stop | Stop | Shift queues |
 
 ### Buildings
@@ -822,6 +821,7 @@ No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT)
 |---|---|---|---|
 | Q | Plain | Plain Recruits | opens a menu |
 | Q → Q | SW | Build Sparrow |  |
+| Q → W | PG | Build Pilgrim | Requires a Scrap Hangar |
 | Q → A | Rel. | Release |  |
 | W | Const. | Constitution Recruits | opens a menu, the same as Q's |
 | E | Metab. | Metabolism Recruits | opens a menu, the same as Q's |

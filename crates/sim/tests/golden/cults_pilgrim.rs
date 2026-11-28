@@ -8,17 +8,19 @@ use sc_sim::{DebugCommand, RecruitKind, SimConfig};
 use super::*;
 
 const AIRSTRIP: ObjectId = ObjectId(1);
-/// Player 1's Recruits (2, 3), which go in and come out as the Pilgrim (6, built last).
+/// Player 1's Recruits (3, 4), which go in the Airstrip; the Pilgrim built from them takes the id 4.
 const RECRUITS: [u32; 2] = [3, 4];
 /// Player 1's three Militants, east of the Airstrip, which board the Pilgrim.
 const MILITANTS: [u32; 3] = [5, 6, 7];
-const PILGRIM: ObjectId = ObjectId(9);
+const PILGRIM: ObjectId = ObjectId(4);
 /// The Pilgrim is queued in this tick, and finished 960 frames on.
 const TRAIN: Tick = 48;
 /// The Militants are sent aboard, the Drop given over the spot, and the Land.
 const BOARD: Tick = TRAIN + 1000;
 const DROP: Tick = BOARD + 200;
 const LAND: Tick = DROP + 500;
+/// The Guard is ordered onto a passenger while they fall (48 frames, from about 1476).
+const SHOOT: Tick = DROP + 280;
 const END: Tick = LAND + 700;
 
 /// Player 1 plays the Cults, player 2 the Syndicate (debug commands on: a debug command gives player 1 the Pilgrim's 300
@@ -37,7 +39,7 @@ pub(crate) fn cults_pilgrim() -> Game {
     for y in [7, 8, 9] {
         builder = builder.spawn(ObjectKind::Militant, Some(P1), at(37, y));
     }
-    builder = builder.spawn(GUARD, Some(P2), at(8, 13));
+    builder = builder.spawn(GUARD, Some(P2), at(9, 10));
     let production = |command| PlayerCommand {
         player: P1,
         command: Command::Production {
@@ -66,6 +68,7 @@ pub(crate) fn cults_pilgrim() -> Game {
         (TRAIN, production(train)),
         (BOARD, order(P1, MILITANTS, OrderKind::Enter(PILGRIM))),
         (DROP, order(P1, [PILGRIM.0], OrderKind::Drop(point(8, 9)))),
+        (SHOOT, order(PlayerId(2), [8], OrderKind::Attack(ObjectId(5)))),
         (LAND, order(P1, [PILGRIM.0], OrderKind::Land(AIRSTRIP))),
     ];
     let mut scenario = builder.config(SimConfig::DEBUG).build();
@@ -78,6 +81,10 @@ pub(crate) fn cults_pilgrim() -> Game {
         end: END,
         during: |_, _| {},
         expect: |sim| {
+            assert!(
+                sim.object(ObjectId(5)).is_none_or(|o| o.hp < Some(40.0)),
+                "a falling Militant was shot"
+            );
             let pilgrim = sim.object(PILGRIM).expect("the Pilgrim lives");
             assert!(sc_sim::landing::down(pilgrim), "it landed on the Airstrip again");
             assert_eq!(sc_sim::landing::at(pilgrim), Some(AIRSTRIP));

@@ -31,6 +31,15 @@ fn field(hangar: bool) -> TestSim {
     }
     let mut t = scenario.start();
     t.without_auto_targeting();
+    let bank = sc_sim::DebugCommand::SetResources {
+        player: P1,
+        crystals: 1000,
+        supplies: 0,
+        alloys: 0,
+        essence: 0,
+        flux: 0,
+    };
+    t.debug_at(1, bank);
     t.run_until(1);
     t
 }
@@ -78,7 +87,7 @@ fn the_pilgrims_panel_drops_anywhere_and_unloads_only_while_docked() {
     assert_eq!(InterfaceTemplate::of(PILGRIM), Some(InterfaceTemplate::Pilgrim));
     assert_eq!(press(&empty, r), SlotPress::AwaitTarget(Drop));
     assert!(Drop.needs_target() && Drop.queues());
-    assert_eq!(empty.name(r).as_deref(), Some("Drop"));
+    assert_eq!(empty.name(r).as_deref(), Some("Paradrop"));
     // Docked with two Militants aboard: F is live.
     order(&mut t, &[3], OrderKind::Land(id(1)));
     while !t.sim().object(id(3)).is_some_and(sc_sim::landing::down) {
@@ -124,7 +133,6 @@ fn the_airstrips_w_builds_a_pilgrim_once_there_is_a_scrap_hangar() {
         let button = menu.get(w).expect("W");
         assert_eq!(button.look, look, "hangar: {hangar}");
         assert_eq!(menu.name(w).as_deref(), Some("Build Pilgrim"));
-        assert_eq!(menu.get(slot(0, 0)).map(|b| b.look), Some(Common), "Q, the Sparrow");
         assert_eq!(
             button.why.is_some(),
             !hangar,

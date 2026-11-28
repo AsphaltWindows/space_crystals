@@ -1,5 +1,5 @@
-//! The Pilgrim's clicks (`factions/cults/units/pilgrim.md > On the runway`, `> Carrying`;
-//! `factions/cults/units/recruit.md > Right-Click Resolution`), the sim's one rule: Land on an own Airstrip; Enter on an
+//! The Pilgrim's clicks (`factions/cults/units/pilgrim.md > On the runway`,
+//! `factions/cults/units/pilgrim.md > Carrying`; `factions/cults/units/recruit.md > Right-Click Resolution`), the sim's one rule: Land on an own Airstrip; Enter on an
 //! own Pilgrim for the Cults' infantry (the gate refuses it unless it is docked); a Recruit's Enter on a damaged,
 //! landed Pilgrim while it has room, its Repair once it is full, and D's Repair always.
 
