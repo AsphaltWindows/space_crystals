@@ -2935,7 +2935,10 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - **AQb's work:** it updated 22 scenario tests to the reach, and found no regression in the code. A Peacekeeper's reach is its Range + 12 su, so it acquires nothing out of Range; a Guard's (256 su) exceeds its Range, so a Guard still chases. It also settled the Q0204 marks (0497).
     - **AttackMove's keep rule stays on SightRange.** It is the reach rule's path check (`command_behaviors.md > AttackMovingToLocation` 2, Q0058), which 0490 doesn't change.
     - **Left:** 8 scenario tests whose scenes need a unit that acquires out of Range, and 10 goldens failing on scene checks. `behaviours_perf`'s battle also seems no longer fought (1.19 → 0.30 ms).
-  - **AQc, the ten goldens** (Opus, budget 100 calls, watched at 60 and 80; brief `scratchpad/briefs/aqc-acquisition-reach-goldens.md`), beside R3a.
+  - **AQc handed back with 6 of the 10 goldens re-tuned** (Opus, 75 API calls of 100 and 6.9M input tokens, mean 92k; branch `worktree-agent-a6101e486a91808cb`, `57af28da`): `cults_altar`, `cults_air`, `cults_mirage`, `cults_shrine`, `cults_shroud` and `cults_vehicles`, each re-blessed. It found no regression in the code.
+    - **The cause, each time:** a unit no longer reached the enemy the scene meant it to take, or took the one ahead of it.
+    - **The fix, each time:** a move, or an Attack or Move at a named tick.
+  - **AQc2, the last 4 goldens** (Opus, budget 60 calls, watched at 36 and 48; brief `scratchpad/briefs/aqc2-last-four-goldens.md`), from AQc's branch, beside AQd: `riot_shield`, `gdo_dragonflies`, `cults_vs_syndicate` and `syndicate_vs_gdo`.
   - **AQd, beside AQc** (Opus, budget 90 calls, watched at 54 and 72; brief `scratchpad/briefs/aqd-acquisition-reach-tests-helper-perf-docs.md`), from AQb's branch. It covers:
     - the 8 tests;
     - a shared reach helper in `sc_sim::testing`, so that no test writes the reach by hand;

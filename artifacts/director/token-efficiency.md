@@ -75,6 +75,7 @@ The Director proposed this, based on measurements of this session's transcripts.
   - a shared test helper that places units from the rule (AQd's, in `sc_sim::testing`);
   - the finishing work split by file group (AQc the goldens, AQd the tests), so that no context grows much past 150k.
 - **R3a** (Opus, 101 API calls of 110): 18.1M, mean 180k, max 315k. A 47-file mechanic phase: its context grew past 300k. A phase that size should be split in two.
+- **AQc** (Opus, 75 API calls of 100): 6.9M, mean 92k, max 151k, for 6 goldens re-tuned. That's about a million tokens a golden, with a narrow brief and one file group.
 - **The Director's own calls** average about 228k of context (2026-11-28: 501 calls, 114M input tokens); its share of all input tokens is 7%. So a mechanical job of more than about five calls is cheaper as a small Sonnet agent with a precise brief and the sweep tools, at about 50k a call, than done by the Director. The citation sweeps took the Director about 15 calls (about 3.4M); a small agent would have needed about 0.7M.
 - **Hub files.** Of 257 slice commits, about 20 central files were edited by 17–37 slices each: `invariants.rs`, `defs.rs`, the panel templates, `sim.rs`, `phase.rs`, `orders/run.rs`, `resolution.rs`, `events.rs`, `feedback.rs`, `gate/orders.rs`, and others. Each is 300–600 lines of long, comment-heavy lines, and every slice reads them whole.
   - That is how a 300k-line project ends up costing more per mechanic than a 30k-line one: a new mechanic is wired through the same central matches and lists.
