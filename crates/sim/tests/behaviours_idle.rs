@@ -78,17 +78,17 @@ fn teleport(t: &mut TestSim, tick: Tick, n: u32, to: Vec2) {
     t.debug_at(tick, DebugCommand::SetPosition { id: id(n), pos: to });
 }
 
-/// `> Active during Idle`, the brief's "chase and leash return": an idle Peacekeeper acquires an enemy Peacekeeper
-/// in sight but out of range, which walks away as fast as it follows. Where it stood when it acquired the enemy is
+/// `> Active during Idle`, the brief's "chase and leash return": an idle Guard acquires an enemy Guard
+/// in its acquisition reach but out of range, which walks away as fast as it follows. Where it stood when it acquired the enemy is
 /// its IdleOrigin. Once it is farther than IdleLeashDistance (4 grid units) from there it disengages and walks
 /// back, without looking for targets on the way, and stands on the IdleOrigin again.
 #[test]
 fn an_idle_unit_chases_within_its_leash_and_returns() {
     let origin = v(300.0, 500.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
-    // A gap of 270 su: beyond Range (256), within SightRange (320).
-    t.spawn_unit_at(1, PK, P1, origin)
-        .spawn_unit_at(1, PK, P2, origin + v(12.0 + 270.0 + 12.0, 0.0))
+    // A gap of 220 su: beyond Range (192); its edge 238 su from the centre, within the reach (256).
+    t.spawn_unit_at(1, GUARD, P1, origin)
+        .spawn_unit_at(1, GUARD, P2, origin + v(18.0 + 220.0 + 18.0, 0.0))
         .order_at(2, P2, &[id(2)], OrderKind::Move(Target::Point(v(2400.0, 500.0))), false);
     t.run_until(2);
     assert_eq!(target(&t, 1), Some(id(2)), "acquired in its first tick");
@@ -105,27 +105,28 @@ fn an_idle_unit_chases_within_its_leash_and_returns() {
             assert_eq!(target(&t, 1), None, "disengaged");
         }
     }
-    // 4 su a tick: 65 steps take it past 256 su, and the next tick turns it around.
+    // 5 su a tick: 52 steps take it past 256 su, and the next tick turns it around.
     assert_eq!(farthest, gu(IDLE_LEASH_GU) + 4.0);
-    assert_eq!(turned_at, Some(2 + 65));
+    assert_eq!(turned_at, Some(2 + 52));
     assert_eq!(pos(&t, 1), origin, "back on its IdleOrigin");
     // The tick that turns it around is its first step back.
-    assert_eq!(t.sim().tick(), 2 + 65 + 64);
+    assert_eq!(t.sim().tick(), 2 + 52 + 51);
     assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0], "the enemy was never in range");
     t.run(50);
     assert_eq!(pos(&t, 1), origin, "the enemy is out of sight by now");
     assert_eq!(auto(&t, 1), Auto::default());
 }
 
-/// `> Active during Idle`: "If the target is destroyed or leaves SightRange, the unit returns to idle at its current
-/// position (new IdleOrigin)." A Guard outruns the idle Peacekeeper that goes for it: once it is out of sight the
-/// Peacekeeper stops where it is, and doesn't walk back.
+/// `> Active during Idle`: "If the target is destroyed or leaves the acquisition reach ..., the unit returns to idle at
+/// its current position (new IdleOrigin)." An Agent (36 × 36 su, 6 su per tick) outruns the idle Guard that goes for
+/// it: once it is out of the Guard's reach the Guard stops where it is, and doesn't walk back.
 #[test]
 fn a_target_that_leaves_sight_leaves_the_idle_unit_where_it_is() {
     let origin = v(300.0, 500.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
-    t.spawn_unit_at(1, PK, P1, origin)
-        .spawn_unit_at(1, GUARD, P2, origin + v(12.0 + 262.0 + 18.0, 0.0))
+    // A gap of 220 su: beyond Range (192); its edge 238 su from the centre, within the reach (256).
+    t.spawn_unit_at(1, GUARD, P1, origin)
+        .spawn_unit_at(1, ObjectKind::Agent, P2, origin + v(18.0 + 220.0 + 18.0, 0.0))
         .order_at(2, P2, &[id(2)], OrderKind::Move(Target::Point(v(2400.0, 500.0))), false);
     t.run_until(2);
     assert_eq!(target(&t, 1), Some(id(2)));
@@ -190,9 +191,9 @@ fn a_unit_on_hold_attacks_what_it_reaches_and_never_moves() {
 #[test]
 fn an_idle_unit_picks_by_rotation_then_by_distance() {
     let at = v(600.0, 500.0);
-    let scene = |enemies: &[Vec2]| {
+    let scene = |kind: ObjectKind, enemies: &[Vec2]| {
         let mut t = ScenarioBuilder::new(OPEN).start();
-        t.spawn_unit_at(1, PK, P1, at);
+        t.spawn_unit_at(1, kind, P1, at);
         for &offset in enemies {
             t.spawn_unit_at(1, PK, P2, at + offset);
         }
@@ -203,23 +204,23 @@ fn an_idle_unit_picks_by_rotation_then_by_distance() {
         t
     };
     // The unit faces east. One enemy is near, to the north; one is farther, due east: the one ahead.
-    let t = scene(&[v(0.0, -100.0), v(200.0, 0.0)]);
+    let t = scene(PK, &[v(0.0, -100.0), v(200.0, 0.0)]);
     assert_eq!(target(&t, 1), Some(id(3)), "the least rotation");
     // Both due east: the nearer one, whatever their ids.
-    let t = scene(&[v(220.0, 0.0), v(150.0, 0.0)]);
+    let t = scene(PK, &[v(220.0, 0.0), v(150.0, 0.0)]);
     assert_eq!(target(&t, 1), Some(id(3)), "the closest");
-    let t = scene(&[v(150.0, 0.0), v(220.0, 0.0)]);
+    let t = scene(PK, &[v(150.0, 0.0), v(220.0, 0.0)]);
     assert_eq!(target(&t, 1), Some(id(2)));
-    // In sight but out of range counts too: the unit goes for it.
-    let mut t = scene(&[v(294.0, 0.0)]);
+    // In its reach but out of range counts too (a Guard, whose reach is its sight part): the unit goes for it.
+    let mut t = scene(GUARD, &[v(18.0 + 220.0 + 12.0, 0.0)]);
     assert_eq!(target(&t, 1), Some(id(2)));
     t.run(10);
     assert!(pos(&t, 1).x > at.x);
-    // Beyond its SightRange (a gap of 5 grid units), though player 1 sees it through a scout: nothing.
+    // Beyond its reach (its edge 272 su from the centre, the reach 268), though player 1 sees it through a scout: nothing.
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, at)
-        .spawn_unit_at(1, PK, P2, at + v(12.0 + 330.0 + 12.0, 0.0))
-        .spawn_unit_at(1, PK, P1, at + v(354.0, 280.0))
+        .spawn_unit_at(1, PK, P2, at + v(12.0 + 260.0 + 12.0, 0.0))
+        .spawn_unit_at(1, PK, P1, at + v(284.0, 280.0))
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false)
         .order_at(2, P1, &[id(3)], OrderKind::Hold, false);
     t.run_until(30);
@@ -260,7 +261,7 @@ fn own_and_neutral_units_are_never_picked_and_a_move_doesnt_engage() {
     t.spawn_unit_at(1, PK, P1, v(300.0, 500.0))
         .spawn_unit_at(1, GUARD, P2, v(700.0, 715.0))
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false)
-        .order_at(2, P1, &[id(1)], OrderKind::Move(Target::Point(v(900.0, 500.0))), false);
+        .order_at(2, P1, &[id(1)], OrderKind::Move(Target::Point(v(890.0, 500.0))), false);
     t.run_until(2);
     while t.status(1) != MoveStatus::Arrived {
         t.step();
@@ -269,7 +270,7 @@ fn own_and_neutral_units_are_never_picked_and_a_move_doesnt_engage() {
     let arrived = t.sim().tick();
     assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0]);
     assert_eq!(attack_ticks(&t, 2).len(), 2, "the Guard shot at it as it passed");
-    // Arrived and idle, with the Guard in sight and in range: it turns on it by itself.
+    // Arrived and idle, with the Guard in its reach: it turns on it by itself.
     t.run(60);
     assert_eq!(target(&t, 1), Some(id(2)));
     assert!(attack_ticks(&t, 1).first().is_some_and(|&first| first > arrived));
