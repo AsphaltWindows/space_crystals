@@ -126,9 +126,9 @@ impl Sim {
 
     /// (M6-R2) The Landing carriers before `first_new` (`crate::carry`; `systems/mechanics/carrying.md > Landing
     /// carrier`), as the boardings of `entries` (each a unit and the carrier its Enter was onto) leave them, in id
-    /// order: one with no order of its own (`Orders::is_idle`) and a unit of its owner's still on its way to board it
-    /// that it has room for ([`Sim::room`]) lands where it is ("**Enter** makes it land **where it is**"; Field
-    /// landing, `Mover::land_at`), unless it is on a spot or still rising from one; one landed in the field with no
+    /// order: one with a unit of its owner's still on its way to board it that it has room for ([`Sim::room`]) drops
+    /// its orders ([`interrupt`]) and lands where it is ("**Enter** makes it land **where it is**"; Field landing,
+    /// `Mover::land_at`), unless it is on a spot or still rising from one; one landed in the field with no
     /// order, whose last such unit boarded or was turned away in this step, takes off by itself ("**takes off by
     /// itself** once loading or unloading is done", `landing::lift_off`). A unit landed in the field for any other
     /// reason stays down. Here, before the landing step, which takes the call in this tick.
@@ -153,15 +153,22 @@ impl Sim {
             let Some(o) = self.objects.get_mut(&carrier) else {
                 continue;
             };
+            if !carry::def_of(o).is_some_and(carry::lands) {
+                continue;
+            }
+            if wanted.contains(&carrier) {
+                interrupt(o);
+            }
             let idle = o.orders.as_ref().is_some_and(|orders| orders.is_idle());
-            if !idle || !carry::def_of(o).is_some_and(carry::lands) {
+            if !idle {
                 continue;
             }
             let Some(mover) = o.mover.as_mut() else {
                 continue;
             };
             match (wanted.contains(&carrier), o.landing) {
-                (true, None) if mover.rise.is_none() => mover.land_at(o.pos),
+                // Once it has braked off its momentum: a busy one just stopped ([`interrupt`]) lands where it stops.
+                (true, None) if mover.rise.is_none() && mover.momentum == Vec2::ZERO => mover.land_at(o.pos),
                 (false, Some(on)) if on.at.field().is_some() => {
                     crate::landing::lift_off(o.kind, &mut o.landing, &mut mover.rise);
                 }
@@ -337,5 +344,33 @@ impl Sim {
             mover.stop();
         }
         self.events.push(SimEvent::EnterFailed { unit, target, full });
+    }
+}
+
+/// Landing carrier `o`, a unit of its owner's on its way to board it with room for it ([`Sim::land_carriers`]), stops
+/// whatever it was doing (`systems/mechanics/carrying.md > Landing carrier`: Enter "interrupts whatever it was doing"
+/// and "its orders are dropped"): its orders end, current and queued, and its move with them, so that it brakes off
+/// its momentum where it is before it lands ([`Sim::land_carriers`]); a chopper leaves the
+/// tower it is attached to, whose supply loop would give it orders again; and one on a structure's spot, landing or
+/// down, takes off (`landing::lift_off`), to land where it is once risen, as any idle one does. One idle, or down
+/// in the field already, goes on as it is.
+fn interrupt(o: &mut crate::object::Object) {
+    let busy = o.orders.as_ref().is_some_and(|orders| !orders.is_idle());
+    if busy {
+        if let Some(orders) = o.orders.as_mut() {
+            orders.current = None;
+            orders.queue.clear();
+        }
+        if let Some(mover) = o.mover.as_mut() {
+            mover.stop();
+        }
+    }
+    if let Some(chopper) = o.chopper.as_mut() {
+        chopper.attached = None;
+    }
+    if o.landing.is_some_and(|landing| landing.at.structure().is_some())
+        && let Some(mover) = o.mover.as_mut()
+    {
+        crate::landing::lift_off(o.kind, &mut o.landing, &mut mover.rise);
     }
 }

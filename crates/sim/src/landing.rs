@@ -272,6 +272,15 @@ pub fn down(o: &Object) -> bool {
     of(o).is_some_and(|landing| landing.descent.done())
 }
 
+/// Whether `o` is down on open ground (`Spot::Field`), from the end of its landing to the start of its take-off, which
+/// ends its landing ([`lift_off`]): an obstacle to ground units as a ground unit of its Silhouette, a standing one in
+/// the ground layer that never steps aside (`movement::scratch::obstacle_layer`, `movement::yielding::can_yield`;
+/// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`: "Blocks ground units while landed").
+/// Landing, taking off or on a structure's spot, it blocks nothing.
+pub fn blocks_ground(o: &Object) -> bool {
+    down(o) && of(o).is_some_and(|landing| landing.at.field().is_some())
+}
+
 /// How far up `o` is while it is on a slot, from 1, in the air as its landing begins, to 0, down, by the whole frames
 /// of its landing done. `None` for an aircraft that isn't on a slot, in the air as any air unit (its take-off is a
 /// rise: `network::door_lift`). The client draws its height by it (`object_render::flight`).

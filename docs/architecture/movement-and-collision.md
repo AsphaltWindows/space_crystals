@@ -15,7 +15,8 @@ did, **(V1)** where Silhouettes turning with the facing did, **(M5-V4)** where c
 `mover.rs`.
 
 - **One pipeline, sequential commit** (`movement::step`, phase 5d): the step builds one spatial grid per collision
-  layer (ground, underground; air units collide with nothing) from every unit, then moves the units in id order and
+  layer (ground, underground; air units collide with nothing, but an aircraft down on open ground stands in the
+  ground one, never yielding: `scratch::obstacle_layer`, `landing::blocks_ground`) from every unit, then moves the units in id order and
   updates the grid at each commit. A unit sees earlier units where they now are and later ones where they were.
   The grids are scratch, rebuilt every tick and never hashed.
 - **No overlap by construction**: a position is committed only if `World::is_free` holds, the same strict predicates

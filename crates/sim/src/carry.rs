@@ -67,13 +67,14 @@
 //! - **Landing** (`systems/mechanics/carrying.md > Landing carrier`; the Supply Chopper,
 //!   `factions/gdo/units/supply_chopper.md > Unit Transport`): it loads and unloads while landed ([`loads`]: down, on
 //!   any spot), and an Enter onto it is good while it flies ([`enterable`]): an idle one with a unit on its way that it
-//!   has room for lands where it is, by Field landing (`Mover::land_at`), and once landed in the field, idle with no
+//!   has room for lands where it is, by Field landing (`Mover::land_at`), a busy one dropping its orders first, and
+//!   once landed in the field, idle with no
 //!   one on the way, it takes off by itself (`Sim::step_entries`). Its Load (`OrderKind::Load`, [`loads_by_order`])
 //!   flies it to the unit and lands it beside it, and the unit is sent to walk in (`Sim::step_loads`); its Unload All
 //!   is targeted (`OrderKind::UnloadAllAt`): it flies to the point, lands at the free spot nearest it, and lets
 //!   everyone out round it as a Ground carrier does (`Sim::step_unloads`). Either order done, it takes off by itself
-//!   (`landing::lift_off`). **Placeholder (not in the design: an Enter onto a Landing carrier busy with an order of its
-//!   own)**: the units walk after it, and it lands once it is idle.
+//!   (`landing::lift_off`). Down in the field, it is an obstacle to ground units (`landing::blocks_ground`), so the
+//!   units boarding it stop at its edge, and board from there (`Sim::board`, by the gap between their shapes).
 //! - **Docked** (`systems/mechanics/carrying.md > Docked carrier`; the Pilgrim, `factions/cults/units/pilgrim.md >
 //!   Carrying`): it loads and unloads only while it is docked ([`docked`]): down on a structure of its owner's of a
 //!   kind its archetype lists, as its landing says (`landing::at`), with no state of its own. An Enter onto it is the

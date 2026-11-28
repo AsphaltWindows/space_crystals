@@ -82,6 +82,9 @@ fn in_attack_sequence(o: &Object) -> bool {
 ///   stand").
 /// - (M6-GD) It doesn't hold still for its drone (`crate::tether::holds`: "The Drone Operator **cannot move** while it
 ///   has a drone active"): it stands like a unit on Hold Position.
+/// - It isn't on a landing spot (`Object::landing`): an aircraft down on open ground stands in the ground layer as an
+///   obstacle that never moves (`landing::blocks_ground`; `systems/mechanics/aircraft_landing.md > Landed aircraft
+///   (every archetype)`).
 pub(super) fn can_yield(o: &Object, mover: &Mover, movement: &MovementAttrs) -> bool {
     o.def().unit.as_ref().is_some_and(|unit| unit.yields())
         && o.owner.is_some()
@@ -92,6 +95,7 @@ pub(super) fn can_yield(o: &Object, mover: &Mover, movement: &MovementAttrs) -> 
         && !in_attack_sequence(o)
         && mover.can_move(movement.max_speed())
         && !crate::tether::holds(o)
+        && o.landing.is_none()
 }
 
 /// Whether `other` yields to a moving unit of `owner` that moves under the order group `group`.

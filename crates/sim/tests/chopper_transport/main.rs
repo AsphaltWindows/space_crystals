@@ -12,6 +12,7 @@ use sc_sim::{
 };
 
 mod kinds;
+mod landed;
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);

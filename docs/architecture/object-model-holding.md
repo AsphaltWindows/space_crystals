@@ -433,7 +433,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   read by `carry`, never the kind: `Ground { loading_state: Option<Domain> }` (the Transport's `Some(Ground)`, its
   Unload All untargeted, `OrderKind::UnloadAll`) and `Landing { load }` (the Supply Chopper: 4 places, a vehicle 4).
   A Landing carrier loads while down (`carry::loads`); an Enter onto it is good while it flies (`carry::enterable`),
-  the entries' step landing an idle one where it is by Field landing (`Mover::land_at`) while a unit with room is on
+  the entries' step landing one where it is (a busy one dropping its orders first, `entries::interrupt`) by Field landing (`Mover::land_at`) while a unit with room is on
   its way, and lifting off an idle one landed in the field with none (`Sim::land_carriers`); `OrderKind::Load(unit)`
   (tag 36, `Behaviour::Load { called }` tag 22) lands beside the unit, and the economy phase's `Sim::step_loads`
   sends the unit onto it and ends the order; `OrderKind::UnloadAllAt(point)` (tag 37) lands at the free spot nearest

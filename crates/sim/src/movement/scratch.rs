@@ -44,6 +44,16 @@ pub(super) fn layer_of(domain: Domain) -> Option<usize> {
     }
 }
 
+/// The layer unit `o`, of type `unit`, is an obstacle in for the others: its type's Domain's ([`layer_of`]), but the
+/// ground's for an aircraft down on open ground (`landing::blocks_ground`;
+/// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`). Its own moves keep its type's layer.
+pub(super) fn obstacle_layer(o: &Object, unit: &UnitDef) -> Option<usize> {
+    if crate::landing::blocks_ground(o) {
+        return layer_of(Domain::Ground);
+    }
+    layer_of(unit.domain())
+}
+
 /// The object a unit heads for (`MoveGoal::Object`), as phase 5d finds it this tick.
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct Chased {

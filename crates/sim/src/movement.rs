@@ -90,7 +90,7 @@ use glider::Glider;
 use model::Model;
 pub use scratch::MoveCounters;
 pub(crate) use scratch::{Chased, Scratch, Turns};
-use scratch::{body_of, layer_of, oriented_of, unit_of};
+use scratch::{body_of, layer_of, obstacle_layer, oriented_of, unit_of};
 #[cfg(test)]
 use space::Body;
 
@@ -197,7 +197,7 @@ pub(crate) fn step(
         // Only while its box still overlaps the footprint (a teleport may have taken it away).
         let door = mover.exit.and_then(|building| ExitDoor::of(objects.get(&building)?));
         scratch.doors.push(door.filter(|door| door.holds(o.pos, half)));
-        if let Some(layer) = layer_of(unit.domain()) {
+        if let Some(layer) = obstacle_layer(o, unit) {
             let kinds = scratch.bodies[index as usize].kinds();
             scratch.layers[layer].insert(index, o.pos, half, kinds);
         }
