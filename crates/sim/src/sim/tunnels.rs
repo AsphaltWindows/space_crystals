@@ -6,19 +6,19 @@
 //!   Tunnel: combat, a debug removal, a cancelled site). It notes the Tunnels among what goes as they were
 //!   ([`Sim::lost_tunnels`]), and once they are gone ([`Sim::lose_tunnels`]) handles each, in id order:
 //!   - its **unfinished expansions**, the sites it builds ([`built_by`]), are destroyed, with no refund
-//!   (`factions/syndicate/tunnel_menus.md > Expansions under construction`: **Its Tunnel
-//!   destroyed mid-build**: the unfinished expansion is destroyed, no refund);
-//!  - its **completed expansions** become neutral ([`Sim::neutralise`]): when a Tunnel is destroyed, every expansion
-//!   in its Tunnel Area becomes neutral — no longer owned by the Syndicate player. They are its owner's expansion
-//!   buildings (`tunnel::is_expansion`: the underground structures and, since the Laser Turrets:
-//!   **Laser Turrets go neutral too**... a destroyed Tunnel's turrets behave like its other expansions), sites
+//!     (`factions/syndicate/tunnel_menus.md > Expansions under construction`: the unfinished expansion of a Tunnel
+//!     destroyed mid-build is destroyed, no refund);
+//!   - its **completed expansions** become neutral ([`Sim::neutralise`]): every expansion in its Tunnel Area stops
+//!     being owned by the Syndicate player when a Tunnel is destroyed. They are its owner's expansion
+//!     buildings (`tunnel::is_expansion`: the underground structures and the Laser Turrets, which go neutral
+//!     too, behaving like the other expansions of a destroyed Tunnel), sites
 //!     aside, that lie wholly inside its area at its current tier ([`area::of`], [`area::encloses`]): those whose
 //!     parent it was (`tunnel::area::parent`; an owner's Tunnel Areas never overlap). A Tunnel that was still a site
-//!   has none. **In-progress work is destroyed**: the unit in production (`Production::in_production`, begun or
-//!   finished inside) is lost. **Queued work is refunded**: the units not yet begun, their full cost to the owner,
+//!     has none. In-progress work is destroyed: the unit in production (`Production::in_production`, begun or
+//!     finished inside) is lost; queued work is refunded: the units not yet begun, their full cost to the owner,
 //!     each with a `SimEvent::ProductionCancelled` (the lost one's with a refund of 0). The rally point is cleared, and
-//!   the decay starts. A turret is **lowered at once** and its attack dropped: it keeps its **high underground
-//!   armor** (a raised turret retracts at once; it never fires again while neutral)
+//!     the decay starts. A turret is **lowered at once** and its attack dropped: it keeps its high underground
+//!     armor (a raised turret retracts at once and never fires again while neutral)
 //!     (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`; `crate::popup`: an inactive turret
 //!     stays down), and walked over, and the grids follow with the Tunnel's own going (`paths::sync`).
 //!
@@ -26,20 +26,20 @@
 //!   any unit inside the Tunnel Network that can no longer exit through any remaining Tunnel (no remaining Tunnel's
 //!  tier is sufficient for its unit base category) is **destroyed**, by the one rule of the ways out
 //!   (`network::admits`: a Tunnel in operation, `Object::is_operational`, whose tier's Transit lists the unit's base:
-//!  A Tunnel that is still under construction does not count as an exit, and a Tunnel that is mid-upgrade counts at
-//!  its current (pre-upgrade) tier). Each leaves the game with a `SimEvent::Removed` (`Sim::remove_held`). A unit
+//!     a Tunnel still under construction is no exit, and one mid-upgrade counts at
+//!     its current (pre-upgrade) tier). Each leaves the game with a `SimEvent::Removed` (`Sim::remove_held`). A unit
 //!   held at a site (`network::Place::Site`) isn't in the network, and stays.
 //! - **Neutral expansions** are everyone's (`factions/syndicate/tunnels.md > Losing Tunnels`):
-//!  - no longer hidden (visible to everyone, no detection needed). This holds for **every expansion building of the
-//!   destroyed Tunnel**, its lowered pop-up turrets included, which become visible at once: the hidden predicate's
-//!   neutral arm (`vision::hidden`, a lowered turret's as an expansion's), from the tick the
+//!   - no longer hidden: visible to everyone, no detection needed. This holds for every expansion building of the
+//!     destroyed Tunnel, its lowered pop-up turrets included, which become visible at once: the hidden predicate's
+//!     neutral arm (`vision::hidden`, a lowered turret's as an expansion's), from the tick the
 //!     Tunnel falls, so whoever sees their tiles sees them and remembers them (`vision::memory`), their former owner
 //!     included;
-//!  - **Attacking them**: only with an **explicit Attack** order; right-click never attacks a neutral object and
-//!   auto-targeting ignores them (`systems/controls/commands.md > Attack`): the rules of every neutral object
+//!   - **Attacking them**: only with an explicit Attack order; right-click never attacks a neutral object and
+//!     auto-targeting ignores them (`systems/controls/commands.md > Attack`): the rules of every neutral object
 //!     already (the default command, `orders::resolution`; auto-targeting, `combat`);
-//!  - a neutral expansion still **blocks its cells**: nothing can be built there, and they **count as occupied**
-//!   for that Tunnel's Tunnel Space: any structure blocks a placement over it
+//!   - a neutral expansion still blocks its cells: nothing can be built there, and they count as occupied
+//!     for that Tunnel's Tunnel Space: any structure blocks a placement over it
 //!     (`placement`), and Tunnel Space counts neutral expansions (`economy::army`).
 //! - **The decay** ([`Sim::step_decay`], in the economy phase, `Object::decay`): They **slowly lose HP** until
 //!  destroyed. **Decay is a percentage of MaxHP per second**: 1% per second, placeholder (a Hideout lasts 100 s)
@@ -176,7 +176,7 @@ impl Sim {
                 }
             }
         }
-        // destroyed, no refund. Their builder, the Tunnel, is gone already.
+        // Destroyed without refund. Their builder, the Tunnel, is gone already.
         if !unfinished.is_empty() {
             self.remove_objects(&unfinished);
         }
@@ -307,7 +307,7 @@ impl Sim {
         paths::sync(&mut self.nav, &self.objects, &mut self.nav_version);
     }
 
-    /// Reclaiming (module docs): Tunnel `tunnel`, which has just finished (its site, or from an upgrade),
+    /// Reclaiming (module docs): Tunnel `tunnel`, which has just finished (its site, or an upgrade),
     /// takes every neutral expansion wholly inside its Tunnel Area whose Tier Requirement its tier meets: each becomes
     /// its owner's and stops decaying, hidden again, in id order. Nothing for an object that isn't a Tunnel in
     /// operation: a Tunnel under construction reclaims nothing.

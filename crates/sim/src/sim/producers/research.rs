@@ -24,7 +24,7 @@
 //!   (`factions/cults/augmentation.md > Research applies to everyone`). Its speed and its weapon follow by themselves,
 //!   read through the accessors (`augmentation::Research`); its HP follows its MaxHP (`augmentation::follow_max`). In
 //!   the producers' step, so before an Altar's unit that comes out in the same tick is augmented (`Sim::step_holding`,
-//!  `Sim::augment`): the research level in effect at that moment includes research finishing that frame.
+//!   `Sim::augment`): the research level at that moment counts, including research finishing that frame.
 //! - **X and destruction** are every entry's (`Sim::apply_production`, `Sim::refund_production`): the full cost back
 //!   (Shared Rules 6 and 7), the staff evacuated as from any building that holds units (`sim/holding/evacuation.rs`).
 //!   Losing the Temple or the Cathedral later revokes nothing (Shared Rules 8, and `core/tech_and_research.md > Tech
@@ -48,7 +48,7 @@ pub(in crate::sim) fn research_of(o: &Object) -> Option<&'static ResearchDef> {
 
 impl Sim {
     /// How many units staff `building` (module docs): those inside it that aren't on their way out (`Held::leaving`),
-    /// Recruits all, the only kind a Temple takes in (Only Recruits can staff research; `HoldsDef::accepts`). 0 for
+    /// Recruits all, the only kind a Temple takes in (research is staffed by Recruits only; `HoldsDef::accepts`). 0 for
     /// anything but a building that holds units. It allocates nothing.
     pub fn staff(&self, building: ObjectId) -> u32 {
         let inside = (self.held.values())
@@ -67,8 +67,9 @@ impl Sim {
     }
 
     /// The next level of `line` for `player`: the first of its technologies they haven't completed, what the Temple's
-    /// keys offer (`factions/cults/structures/temple.md > Placeholder stats`: **Q** Enhanced Constitution (next
-    /// level), **W** Improved Metabolism (next level)). `None` once both are completed, or for no player of the game.
+    /// keys offer (`factions/cults/structures/temple.md > Placeholder stats`: Q is the next Enhanced Constitution
+    /// level,
+    /// W the next Improved Metabolism level). `None` once both are completed, or for no player of the game.
     pub fn next_tech(&self, player: PlayerId, line: ResearchLine) -> Option<Tech> {
         let p = self.player(player)?;
         line.techs().into_iter().find(|&tech| !p.has(tech))
@@ -123,7 +124,7 @@ impl Sim {
 
     /// `building` completed `tech`, which has left its queue, in the producers' step (module docs): its owner has it
     /// from now on, and each of the owner's units with the Augmentation of `tech`'s line, on the map or held, takes the
-    /// new amounts, its HP following its MaxHP ([`follow_max`]: if MaxHP goes up, HP rises by the same amount; one
+    /// new amounts, its HP following its MaxHP ([`follow_max`]: a rise in MaxHP raises HP by the same amount; one
     /// that goes down only caps it): an Enhanced Constitution Recruit at 40/60 goes to 60/80 with Level 1. A
     /// `SimEvent::ResearchCompleted` says so.
     pub(in crate::sim) fn complete_research(&mut self, building: ObjectId, tech: Tech) {

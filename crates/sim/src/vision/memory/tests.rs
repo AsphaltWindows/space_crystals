@@ -145,7 +145,7 @@ fn records_follow_what_the_player_sees() {
     assert!(p1(&vision).remembered_record(ObjectId(2)).is_none());
 }
 
-/// during the fog delay the tiles are genuinely Visible, so an object that goes then is seen gone and forgotten, as in
+/// During the fog delay the tiles are genuinely Visible, so an object that goes then is seen gone and forgotten, as in
 /// sight; once the delay is over, one that goes stays remembered.
 #[test]
 fn the_fog_delay_sees_what_goes() {
@@ -351,10 +351,10 @@ fn hidden_structures_are_never_recorded_and_a_tunnels_record_keeps_its_tier() {
     assert!(p1(&vision).record(ObjectId(3)).unwrap().tunnel.is_none());
 }
 
-/// the record of a site keeps how far its construction had come when last seen, not its builder, and its MaxHP is the
-/// ConstructionHP Rule's at that progress, as the site's own was (`core/entities.md > ConstructionHP Rule`: 600 × (10%
-/// + 90% × 0.5) = 330 halfway). Its hash covers the progress, and it goes to files and back. Seen finished, the record
-/// is of a finished Tunnel, which saves no progress.
+/// `core/vision.md > Explored`: the record of a site keeps how far its construction had come when last seen, not its
+/// builder, and its MaxHP is the ConstructionHP Rule's at that progress, as the site's own was
+/// (`core/entities.md > ConstructionHP Rule`: 600 × (10% + 90% × 0.5) = 330 halfway). Its hash covers the progress, and
+/// it goes to files and back. Seen finished, the record is of a finished Tunnel, which saves no progress.
 #[test]
 fn a_sites_record_keeps_the_progress_last_seen() {
     use crate::construction::site::{Builder, Construction, site_def};

@@ -308,10 +308,10 @@ pub const FIELD_SITES: [TilePos; 8] = [
 /// on tiles (7, 6) to (8, 7), on the row's long side, centred along it, with 2 grid units of open ground between its
 /// edge and the middle patches' (128 space units); the Robo Portal (id 10) on tiles (6, 11) to (9, 14), 3 tiles south
 /// of the node, out of the Drones' way; and `drones` Drones (ids 11 on) in blocks beside the node, west and east of it
-/// in turn, as `tests/gathering_soak.rs` stands them. With the four of the Starting Conditions
+/// in turn, as `tests/gathering_soak.rs` stands them. With the four Drones of the Starting Conditions
 /// (`factions/colonists/economy.md > Starting Conditions`; 100 Space Crystals, `ScenarioBuilder::faction`) it is the
-/// Colonists' start on the reference field; with more, the field at a number of Drones. Player 2 has nothing.: nothing
-/// in the game assumes it.
+/// Colonists' start on the reference field; with more, the field at a number of Drones. Player 2 has nothing. The
+/// layout is only a benchmark: nothing in the game assumes it.
 pub fn reference_field(drones: u32) -> Scenario {
     let mut builder =
         ScenarioBuilder::new(&vec![".".repeat(16); 17].join("\n")).faction(FIELD_PLAYER, Faction::Colonists);

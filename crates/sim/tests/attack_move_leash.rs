@@ -1,7 +1,7 @@
-//! AttackMove's leash and its PathReference (`systems/controls/command_behaviors.md > AttackMovingToLocation`, design
-//! change), with today's units: the PathReference is the route planned at the start and stays that after fights, and a
+//! AttackMove's leash and its PathReference (`systems/controls/command_behaviors.md > AttackMovingToLocation`),
+//! with today's units: the PathReference is the route planned at the start and stays that after fights, and a
 //! detour around a blocked route takes its place. The unit tests in `orders::tests::leash` give units other Ranges for
-//! the rest of Verification; which enemies a unit takes at all is `attack_move_reach.rs`'s.
+//! the rest of the rule; which enemies a unit takes at all is `attack_move_reach.rs`'s.
 
 use sc_sim::orders::Behaviour;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -57,7 +57,7 @@ fn attack_ticks(t: &TestSim, attacker: u32) -> Vec<Tick> {
         .collect()
 }
 
-/// PathReference: not replaced after fights (the walking path is re-planned, the leash line isn't), so fights can't
+/// A fight doesn't replace the PathReference (the walking path is re-planned, the leash line isn't), so fights can't
 /// drag the unit progressively off course. A Guard attack-moves east along y = 200 and goes after a Peacekeeper that
 /// runs south, until it would have to leave the leash, 6 grid units off the route, to keep after it: it lets go (once
 /// the way to a firing position on the Peacekeeper, judged again for every grid unit it runs, leaves the leash; so up
@@ -147,12 +147,12 @@ const DETOUR: &str = "
     ..............................
 ";
 
-/// Block the route so the unit detours 10 GU sideways: it can still chase enemies near the detour. A Guard attack-moves
-/// east along row 0; another Guard of its owner holds its position in that way, which a Guard fills. Stuck behind it,
-/// the Guard re-routes by the detour along row 10, 10 grid units south (`docs/movement.md > 5.6`), and that is its
-/// PathReference from then on. An unarmed enemy Drone stands south of the detour, 4 grid units off it: out of the
-/// Guard's Range, but it can get into range of it within the leash of the detour, so it goes after the Drone and kills
-/// it, far beyond 6 grid units of the route it first planned.
+/// With the route blocked so that the unit detours 10 grid units sideways, it can still chase enemies near the
+/// detour. A Guard attack-moves east along row 0; another Guard of its owner holds its position in that way, which a
+/// Guard fills. Stuck behind it, the Guard re-routes by the detour along row 10, 10 grid units south
+/// (`docs/movement.md > 5.6`), and that is its PathReference from then on. An unarmed enemy Drone stands south of the
+/// detour, 4 grid units off it: out of the Guard's Range, but it can get into range of it within the leash of the
+/// detour, so it goes after the Drone and kills it, far beyond 6 grid units of the route it first planned.
 #[test]
 fn a_detour_round_a_blocked_route_is_the_new_path_reference() {
     let mut t = ScenarioBuilder::new(DETOUR)

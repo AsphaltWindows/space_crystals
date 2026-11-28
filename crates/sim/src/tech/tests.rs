@@ -144,7 +144,8 @@ fn only_a_complete_one_of_the_players_own_counts() {
     assert!(t.sim().object(ObjectId(3)).is_some_and(|o| o.owner.is_none()));
 }
 
-/// `factions/syndicate/structures/README.md > Tunnel Expansions > Expansion Requirements`, and the check holds back the
+/// `factions/syndicate/structures/README.md > Tunnel Expansions > Expansion Requirements`: an expansion's required
+/// expansions may be in any Tunnel the player owns, and the check holds back the
 /// menu's entry (`Sim::can_expand`) and the Expand alike. A test kind, the Chemical Plant requiring a Hideout (as the
 /// design's Vault does), is refused at Tunnel 1, whose area has no Hideout, while player 1 owns none, has one being
 /// built by its other Tunnel, or sees a neutral one or player 2's; and taken once that site is complete, whatever the

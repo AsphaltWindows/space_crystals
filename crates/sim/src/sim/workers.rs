@@ -51,7 +51,7 @@ impl Sim {
     /// The workers among `units` that take a Gather on `target`, which the gate let through
     /// ([`Sim::check_gather`]): every worker for a patch; for a Supply Delivery Station, as `player` knows it, those of
     /// a type that gathers Supplies (`WorkerDef::supplies`: the Agent; `factions/syndicate/units/agent.md > Unit
-    /// Commands`: Gather — right-click Space Crystals patch or Supply Delivery Station). The others
+    /// Commands`: Gather by right-click on a Space Crystals patch or Supply Delivery Station). The others
     /// ignore it ([`Reject::NoWorkers`] if none is left).
     pub(super) fn gatherers_among(
         &self,
@@ -104,9 +104,9 @@ impl Sim {
         Ok(units)
     }
 
-    /// The workers among `workers` that carry something, which take a Drop Off order (`systems/mechanics/gathering.md
-    /// > Drop Off order > Empty Drones`: Drop Off is only resolved for a Drone that
-    /// is carrying something; there is no empty Drop Off order). The Director's choice for the gate: the empty ones
+    /// The workers among `workers` that carry something, which take a Drop Off order
+    /// (`systems/mechanics/gathering.md > Drop Off order > Empty Drones`: an empty Drone has no Drop Off order). The
+    /// Director's choice for the gate: the empty ones
     /// are left out, and the command is rejected if none is left ([`Reject::NothingToDeliver`]). The client gives an
     /// empty Drone a Move to the node instead.
     pub(super) fn carrying_among(&self, mut workers: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
@@ -121,8 +121,8 @@ impl Sim {
     }
 
     /// `factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`, F: Select Returning
-    /// Drones — all Drones whose AssignedDropOff is this Egress Node and which are currently executing a Gather
-    /// command — whether mining, walking to the patch, carrying resources back, or dropping off, in id order.
+    /// Drones — all those whose AssignedDropOff is this Egress Node and which are executing a Gather
+    /// command, whether mining, walking to the patch, carrying resources back or dropping off, in id order.
     pub fn returning_drones(&self, node: ObjectId) -> Vec<ObjectId> {
         self.objects
             .values()
@@ -135,9 +135,9 @@ impl Sim {
     }
 
     /// The removal path, before the objects `gone` (sorted) leave: the workers carrying out a Gather at a patch among
-    /// them keep it, and keep heading for where the patch was (`orders::state::Gather::spot`).
-    /// (`factions/colonists/units/drone.md > Patch Occupancy > A patch that runs out`): a depleted patch is treated
-    /// like an occupied one. The behaviour looks round for another patch when the worker is there: at once for one
+    /// them keep it, and keep heading for where the patch was (`orders::state::Gather::spot`), since a depleted patch
+    /// counts as an occupied one (`factions/colonists/units/drone.md > Patch Occupancy > A patch that runs out`). The
+    /// behaviour looks round for another patch when the worker is there: at once for one
     /// waiting at it or carrying off its last load, on arrival for one walking to it, after its drop-off for one
     /// carrying a load back (`orders::gather`). The order goes on naming the patch (`orders::Order::outlives_target`).
     pub(super) fn keep_gatherers_on_spots(&mut self, gone: &[ObjectId]) {
@@ -165,10 +165,10 @@ impl Sim {
         }
     }
 
-    /// The removal path, before the objects `gone` (sorted) leave:
+    /// The removal path, before the objects `gone` (sorted) leave
     /// (`factions/colonists/units/drone.md > Assigned Drop-off > Destroyed mid-trip`): if its drop-off is destroyed
     /// while the Drone is already on its way there, it switches at once to the nearest own Egress Node (or idles
-    /// holding its load if there is none)". "How the loss is detected ... is the Director's choice; the user's goal is
+    /// holding its load if there is none). How the loss is detected is the Director's choice; the aim is
     /// to avoid performance cost: the destruction reassigns, once, and the return leg never checks that its drop-off
     /// still stands. Each worker on its way back to a drop-off among `gone` ([`returning_to`]) takes its owner's
     /// nearest to where it is, by the rule of a return trip that starts without one

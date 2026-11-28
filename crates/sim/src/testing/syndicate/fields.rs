@@ -45,8 +45,8 @@ fn patch() -> SpawnSettings {
 /// unturned at tiles (6, 6) to (9, 9), Side A to the north and Side B to the east, so its crystal hatch is tile (9, 8)
 /// (`tunnel::hatch_square`); the patch ([`FIELD_PATCH`], [`FIELD_RESERVE`]) lies east of it in the same row, on tile
 /// (10 + `distance`, 8). The `agents` (ids 3 on) start in a row south-east of the Tunnel, on the centres of tiles (12,
-/// 12), (13, 12) and on, as `tests/agent_gathering/` stands them. Player 1 has the Syndicate's starting banks.: nothing
-/// in the game assumes it.
+/// 12), (13, 12) and on, as `tests/agent_gathering/` stands them. Player 1 has the Syndicate's starting banks. The
+/// layout is only a benchmark: nothing in the game assumes it.
 pub fn reference_field(distance: i32, agents: u32) -> Scenario {
     let mut builder = flat(30, 20)
         .spawn(ObjectKind::Tunnel, Some(FIELD_PLAYER), tile(6, 6))

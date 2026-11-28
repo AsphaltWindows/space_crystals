@@ -29,7 +29,7 @@ tunables! {
     /// `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`: a unit stuck within 3
     /// grid units of its destination, blocked by units that aren't moving, counts as arrived (`docs/movement.md > 6.5`,
     /// rule 1). The one radius of both behaviours: `systems/controls/command_behaviors.md > MovingToObject`'s is the
-    /// same rule. It was 2 until.
+    /// same rule.
     occupied_arrival_gu: f32 = 3.0,
 
     /// `docs/movement.md > 6.3`, rule 4: from this share of its move along the blocker's face on, a unit goes around on
@@ -74,21 +74,24 @@ tunables! {
     lane_tie_su: f32 = 4.0,
 
     /// (G) Lane seeking: of two gaps between lanes, the unit takes the farther one only if it is wider by this share of
-    /// the extra way, so it doesn't hop from gap to gap as the units around it shift. Placeholder (not in the design):
-    /// 's.
+    /// the extra way, so it doesn't hop from gap to gap as the units around it shift. Placeholder (not in the design).
     lane_near: f32 = 0.5,
 
     /// (G) Lane seeking: a unit counts as oncoming when its heading is against the mover's by more than this cosine
     /// (within 60° of straight at it). Placeholder (not in the design).
     lane_oncoming_cos: f32 = -0.5,
 
-    /// Friendly yielding: an idle unit whose centre is within this many space units of the line a mover walks along
-    /// stands of its way, and steps to the side the mover isn't going round on; farther out it steps to the side it is
-    /// already on. Placeholder (not in the design).
+    /// Friendly yielding (`systems/units.md > UnitCollision > Ground Collision > Friendly yielding`; `docs/movement.md
+    /// >
+    /// 6.6`, `mover::sidestep`, `movement::yielding`): an idle unit whose centre is within this many space units of the
+    /// line a mover walks along stands right in its way, and steps to the side the mover isn't going round on; farther
+    /// out it steps to the side it is already on. Placeholder (not in the design).
     yield_centred_su: f32 = 4.0,
 
-    /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: the longest of a yielding unit, in
-    /// widths of its own silhouette. A placeholder, TBD in the design. The unit steps only as far as the mover's lane
+    /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: the longest sidestep of a yielding
+    /// unit,
+    /// in widths of its own silhouette. A placeholder, TBD in the design. The unit steps only as far as the mover's
+    /// lane
     /// needs, up to this.
     yield_sidestep_widths: f32 = 1.0,
 
@@ -121,9 +124,10 @@ tunables! {
     /// movement implementation's, half a second.
     stuck_grace_ticks: Tick = 8,
 
-    /// T78: a blocked turn of a Silhouette that turns with its facing, or a move up to an oriented shape that the
+    /// A blocked turn of a Silhouette that turns with its facing, or a move up to an oriented shape that the
     /// sweep's contact leaves inside it by a rounding, is bisected this many times, so the unit keeps all but at most a
-    /// 32nd of the free part. Placeholder (not in the design: its).
+    /// 32nd of the free part (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`,
+    /// `movement::collide::turn`). Placeholder (not in the design: the exact geometric method is a technical choice).
     step_halvings: u32 = 5,
 
     /// How far the corners of a Silhouette that turns with its facing move at most between two tries of its

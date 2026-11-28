@@ -33,7 +33,7 @@ impl Sim {
     /// drone along, which falls without exploding (`factions/gdo/units/drone_operator.md > Drone limits — how a drone
     /// ends`: "Its **operator dies**"; `Sim::drones_of`), and an operator whose drone goes is free. An
     /// Airfield's aircraft are unassigned as it goes (`crate::aircraft`), and those landed on it, landing or
-    /// down, die with it (**Aircraft landed on it are destroyed with it**;
+    /// down, die with it (an aircraft landed on a destroyed building is destroyed with it;
     /// `Sim::landed_on`, `crate::landing`), one taking off from it escaping, unassigned. A Disciple takes its
     /// illusions along, which vanish with no death, those held in a building too (`factions/cults/units/disciple.md >
     /// Spells > Mirage`: an illusion lasts until it **dies**, its **parent dies**, or the parent **casts Mirage
@@ -42,8 +42,7 @@ impl Sim {
     /// A producer's whole queue is refunded as if cancelled, a finished unit waiting inside for the doorway included
     /// (`Sim::refund_production`); of the army cap it frees what its unit in production
     /// took, the only one of the queue that took any. But a building that trains the units inside
-    /// it lets its finished one out trained, unrefunded (comes out as the trained unit,
-    /// with no refund; `Sim::evacuations`, before the refunds).
+    /// it lets its finished one out trained, unrefunded (`Sim::evacuations`, before the refunds).
     /// A rally point on a removed object resets to None, and a unit in the doorway of a removed building is an
     /// ordinary unit from then on.
     ///
@@ -58,8 +57,8 @@ impl Sim {
     /// the nearest other at once (`Sim::reassign_drop_offs`); any other forgets it
     /// (`Worker::forget`).
     ///
-    /// (`core/vision.md > Explored > Targeting remembered objects`: Nothing about the real state
-    /// leaks): the orders that outlive their targets stay (`orders::Order::outlives_target`): an Attack, a Move to an
+    /// A player knows only what it remembers (`core/vision.md > Explored > Targeting remembered objects`): the orders
+    /// that outlive their targets stay (`orders::Order::outlives_target`): an Attack, a Move to an
     /// object and a Gather, current or queued, on an object their holder's owner remembers out of its sight
     /// (`PlayerVision::remembered_record`, by the vision the last tick left), and a Gather on its way to its spot.
     /// The behaviours go on to the last-known position, and end once the owner sees the place
@@ -130,17 +129,17 @@ impl Sim {
         // What the Tunnels leave behind (`factions/syndicate/tunnels.md > Losing Tunnels`, `sim/tunnels.rs`): their
         // expansions neutral, their unfinished ones destroyed, and the network units stranded.
         self.lose_tunnels(&tunnels);
-        // An illusion inside a Garrison when it ends simply vanishes (`crate::mirage`).
+        // An illusion inside a Garrison vanishes when it ends (`crate::mirage`).
         self.remove_held(&held_illusions);
-        // `factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`: If it is
-        // destroyed, **all infantry inside die** with it (`crate::carry`).
+        // `factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`: all infantry inside die
+        // with it (`crate::carry`).
         self.remove_held(&passengers);
     }
 
     /// The reference cleanup of a removal, without its effects of a death: every object, and
     /// every unit held off the map (`crate::network`), drops its references to the objects `gone` (sorted by id),
     /// which have left the map: removed from the game ([`Sim::remove_objects`]) or taken into a Tunnel Network
-    /// (`Sim::take_off_map`, where orders, attacks and follows on it end, and rallies on it reset, as for a
+    /// (`Sim::take_off_map`, which ends orders, attacks and follows on it and resets rallies on it, as for a
     /// death). The orders that outlive their targets stay ([`forget`]). So do the projectiles aimed at them, which fly
     /// on to where they were locked (`combat::projectiles::forget`).
     pub(super) fn forget_references(&mut self, gone: &[ObjectId]) {
@@ -157,8 +156,8 @@ impl Sim {
     /// The end of the tick, on the vision it leaves (`Sim::step`, after `Vision::remember`): the orders and rally
     /// points that name an object follow what their owner knows of it.
     /// - An object a player remembered, and whose place it now sees without it
-    ///  (`PlayerVision::seen_gone`), is gone to that player: its orders that name it end the way it would for a
-    ///  vanished target (the unit stops there and takes its next queued order or idles: the current one completes
+    ///   (`PlayerVision::seen_gone`), is gone to that player: its orders that name it end as for a
+    ///   vanished target (the unit stops and takes its next queued order or idles: the current one completes
     ///   where the unit is, a queued one is dropped), and its rally points on it reset to None. A current Gather goes
     ///  on to its spot instead, and looks round there (Gather: the redirect rules, `orders::Order::outlives_target`).
     ///   An object that still exists elsewhere (its footprint changed) is left to the view of it (`TargetView`).
@@ -200,9 +199,8 @@ fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bo
         // The enemies its behaviours engaged by themselves (`orders::state`).
         orders.forget(&is_gone);
     }
-    // Slice also stopped a walk to a point here when it ended the order: the walk to where the target
-    // was last seen, which went on there without an order (`behaviours_soak`'s seed 17).
-    // A walk to a remembered target outlives the target, as its order does. A back-off from a
+    // There is no walk to where the target was last seen (it went on there without an order: `behaviours_soak`'s
+    // seed 17); a walk to a remembered target outlives the target, as its order does. A back-off from a
     // target inside the unit's MinRange, the one walk to a point left, ends at the unit's next turn in 5a, as any
     // move left over from an order (`orders::engage::idle`, or the start of its next order).
     if let Some(mover) = &mut o.mover
@@ -242,7 +240,7 @@ fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bo
     }
     // A rally point on an object that is gone resets to None (`factions/gdo/structures/barracks.md > RallyPoint
     // behavior`; for an enemy unit only while its owner saw it, `production::rally::follow`), but for one on a
-    // remembered object (A rally point on an enemy structure stays on it after it leaves sight).
+    // remembered object (a rally point on an enemy structure stays on it after it leaves sight).
     if let Some(production) = &mut o.production {
         production.forget(|id| is_gone(id) && !remembered(id));
     }
@@ -258,15 +256,15 @@ fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bo
                 entry.order = None;
             }
         }
-        // The expansion it was building is gone, cancelled or destroyed: its operation ends (slice,
-        // `sim/expansions.rs`).
+        // The expansion it was building is gone, cancelled or destroyed: its operation ends
+        // (`sim/expansions.rs`).
         if (tunnel.operation).is_some_and(|operation| operation.site().is_some_and(is_gone)) {
             tunnel.operation = None;
         }
     }
     // The building whose doorway a unit stood in: nothing is left to overlap, nor to leave along. `core/entities.md >
-    // Structure Type > Exit Doorway` (point 2: the unit then walks out toward its
-    // RallyPoint (or straight out of the exit side if there is none)) doesn't say what happens when the building
+    // Structure Type > Exit Doorway` says the unit walks out toward its rally point, or straight out of the exit side
+    // with none, but not what happens when the building
     // goes meanwhile. The Director's reading: one walking out without a goal stands where it is, as one
     // that has walked out does (`movement`), and one walking out toward its rally point goes on there.
     if let Some(mover) = &mut o.mover

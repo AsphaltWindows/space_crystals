@@ -8,10 +8,12 @@ tunables! {
     /// The tunables of air (module docs).
     Air;
 
-    /// `factions/cults/units/sparrow.md > Placeholder stats` of centripetal acceleration at the Sparrow's IdleSpeed.
-    /// The Dragonfly's and the Specter's are the same (`factions/gdo/units/dragonfly.md`,
-    /// `factions/syndicate/units/specter.md`). A Glider circles its point on this radius while it is idle, and from its
-    /// arrival: grid units.
+    /// `factions/cults/units/sparrow.md > Placeholder stats`: an idle circle of 1 grid unit (64 su) at IdleSpeed,
+    /// gentler
+    /// than the centripetal limit (that would be 32 su, nearly a spin): IdleSpeed² / 64 = 0.25 su/frame² of centripetal
+    /// acceleration at the Sparrow's IdleSpeed. The Dragonfly's and the Specter's are the same
+    /// (`factions/gdo/units/dragonfly.md`, `factions/syndicate/units/specter.md`). A Glider circles its
+    /// point on this radius while it is idle, and from its arrival: grid units.
     idle_circle_gu: f32 = 1.0,
 
     /// Read as a cap on each unit's whole push in a tick, whatever the number of pairs it is in, so that a unit never

@@ -13,8 +13,8 @@ use crate::orders::state::Behaviour;
 
 impl Sim {
     /// Each unit from before this tick (`first_new`) whose Attack order phase 5a marked as too close
-    /// (`AttackOrder::too_close`), or whose Attack Ground order (`AttackGround::too_close`), in id order: the order
-    /// fails with feedback (`Target too close`; same channel as other refusals). Its current order ends and its
+    /// (`AttackOrder::too_close`), or whose Attack Ground order (`AttackGround::too_close`), in id order: its order
+    /// fails with feedback (`Target too close`, on the channel of other refusals). Its current order ends and its
     /// queued ones go on (the next one starts in the next tick, as after an order that completed:
     /// `systems/controls/commands.md > Unit Command`), with a `SimEvent::TargetTooClose`, or a
     /// `SimEvent::LocationTooClose` for a location. The behaviour has already disengaged the target and stopped the

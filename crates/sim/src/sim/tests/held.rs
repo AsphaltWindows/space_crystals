@@ -44,7 +44,7 @@ fn queued(t: &TestSim) -> usize {
     t.sim().object(UNIT).unwrap().orders.as_ref().unwrap().queue.len()
 }
 
-/// `factions/gdo/units/artillery_rig.md > Modes`: once deploying has started it always runs to completion; the
+/// `factions/gdo/units/artillery_rig.md > Modes`: a deploy always runs to completion once started; the
 /// last order given is held, behind it.
 #[test]
 fn a_vehicle_deploy_holds_the_units_orders_until_it_has_deployed() {
@@ -95,7 +95,7 @@ fn a_launch_holds_the_units_orders_until_it_has_unfolded() {
     assert!(matches!(current(&t), Some(OrderKind::Move(_))), "the Move carries on");
 }
 
-/// `systems/mechanics/aircraft_landing.md > Runway`: **The run always finishes**: an order given during the run waits
+/// `systems/mechanics/aircraft_landing.md > Runway`: a run always finishes, and an order given during it waits
 /// for its end and then carries on.
 #[test]
 fn a_take_off_run_holds_the_units_orders_until_its_end() {

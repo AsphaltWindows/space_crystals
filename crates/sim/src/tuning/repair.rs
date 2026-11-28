@@ -5,10 +5,11 @@ tunables! {
     /// The tunables of repair (module docs).
     Repair;
 
-    /// (`factions/cults/units/recruit.md > Repair`, `factions/syndicate/units/agent.md > Repair`): the share of its
-    /// build time that one repairer takes to restore a target's whole MaxHP. **Placeholder**.
+    /// `factions/cults/units/recruit.md > Repair`, `factions/syndicate/units/agent.md > Repair`: the share of its build
+    /// time that one repairer takes to restore a target's whole MaxHP (half, from 0 to full HP). **Placeholder**.
     repair_time_share: f32 = 0.5,
 
-    /// The same placeholder's: the share of its price that restoring a target's whole MaxHP costs. **Placeholder**.
+    /// The same placeholder's price side: the share of its price, in the resource it was bought with, that restoring a
+    /// target's whole MaxHP costs, paid as HP is restored. **Placeholder**.
     repair_cost_share: f32 = 0.5,
 }

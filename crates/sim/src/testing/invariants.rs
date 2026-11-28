@@ -257,7 +257,8 @@ impl Invariants {
             let shape = Shape::of(o);
             let half = shape.bound_half();
             let before = self.seen.get(&o.id);
-            // I2: a ground box overlaps no blocked tile and stays on the map. The one exception: a unit that a producer
+            // I2: a ground box overlaps no blocked tile and stays on the map. The one exception
+            // (`core/entities.md > Structure Type > Exit Doorway`): a unit that a producer
             // released, while its box still overlaps that building's footprint (`Mover::exit`), overlaps that
             // footprint's tiles and no other blocked tile, nor ground under the footprint that it can't stand on
             // (`ExitDoor::box_clear`, so that it stands on open ground once the building is gone); and from tick to

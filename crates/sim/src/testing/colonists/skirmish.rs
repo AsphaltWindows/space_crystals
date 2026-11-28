@@ -15,8 +15,8 @@
 //!
 //! Nothing here assumes the game goes as the goldens' do: the players stop once the game is over or they are defeated,
 //! a lost Bio Portal stops the Sabres, and a Sabre lost before it converts isn't converted. Played on to 10 minutes,
-//! `versus_gdo`'s two waves of five take the Colonists' base by 3:48's contact step (until then its last Peacekeeper
-//! died at 2:54, after four Rifle Legionnaires). With the Peacekeepers sent one at a time
+//! `versus_gdo`'s two waves of five take the Colonists' base by 3:48, with the contact step (without it the last
+//! Peacekeeper died at 2:54, after four Rifle Legionnaires). With the Peacekeepers sent one at a time
 //! ([`Skirmish::versus_gdo_in_waves`], `tests/skirmish_soak.rs`) the last dies at 2:40, after two Rifle Legionnaires;
 //! then player 1 gathers and deploys on, stopping at its 30th Drone, player 2 has nothing left to do, and neither is
 //! defeated.
@@ -129,8 +129,8 @@ impl Skirmish {
     }
 
     /// [`Skirmish::versus_gdo`] with player 2's Peacekeepers sent `wave` at a time rather than [`WAVE`]:
-    /// `tests/skirmish_soak.rs`'s game, whose Colonists must win the fight and gather on for 10 minutes. Since's
-    /// contact step (`4ae8017a`) the first wave of five meets the Rifle Legionnaires at [`DEFENCE`] one at a time, and
+    /// `tests/skirmish_soak.rs`'s game, whose Colonists must win the fight and gather on for 10 minutes. With the
+    /// contact step the first wave of five meets the Rifle Legionnaires at [`DEFENCE`] one at a time, and
     /// the second takes the Colonists' base; the golden game keeps its waves of five.
     pub fn versus_gdo_in_waves(wave: usize) -> Self {
         Self {

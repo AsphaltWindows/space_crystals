@@ -30,38 +30,42 @@ tunables! {
     /// BaseAutoTargeting > Unreachable auto-targets`. 2 s.
     give_up_retry_ticks: Tick = 32,
 
-    /// an enemy that has moved this far from where it was judged is judged again, space units. A placeholder (the
-    /// Director's): 1 grid unit.
+    /// An enemy that has moved this far from where it was judged (a meaningful distance) is judged again, space units.
+    /// A
+    /// placeholder (the Director's): 1 grid unit.
     rejudge_move_su: f32 = SU_PER_GU,
 
-    /// a rejection by the reach rule is judged again once the unit stands this far from where it judged, space units. A
+    /// A rejection by the reach rule is judged again once the unit stands this far from where it judged, space units. A
     /// placeholder of the design's (`tests/attack_move_perf.rs` measures it): 1 grid unit.
     rejudge_self_su: f32 = SU_PER_GU,
 
-    /// (`systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 2): the rotation a
-    /// target needs is compared in steps of 45° (a placeholder), radians.
+    /// The rotation a target needs is compared in steps of 45° (a placeholder), radians
+    /// (`systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 2).
     rotation_step: f32 = math::PI / 4.0,
 
-    /// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: how far beyond its MinRange a unit backs off from a target inside it, grid
-    /// units (`orders::engage::too_close`).
+    /// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: how far beyond its MinRange
+    /// a
+    /// unit backs off from a target inside it, grid units (`orders::engage::too_close`).
     back_off_gu: f32 = 1.0,
 
-    /// a unit that can't bring its weapon to bear from where it stands looks for a spot it can on rings round it this
-    /// far apart, at points this far apart along each, space units (`orders::aim`). Placeholder (not in the design: how
-    /// finely the unit looks for its spot).
+    /// `systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands`: a unit that can't
+    /// bring
+    /// its weapon to bear from where it stands looks for a spot it can on rings round it this far apart, at points this
+    /// far apart along each, space units (`orders::aim`). Placeholder (not in the design: how finely the unit looks for
+    /// its spot).
     aim_spot_step_su: f32 = 16.0,
 
-    /// how far from the unit it looks for that spot at most, grid units (`orders::aim`). Placeholder (not in the
+    /// How far from the unit it looks for that spot at most, grid units (`orders::aim`). Placeholder (not in the
     /// design: how far the unit looks).
     aim_spot_radius_gu: f32 = 4.0,
 
-    /// a unit that can't turn in place, with a narrow turret (the Assault Bike, the Raptor), can't come round onto a
+    /// A unit that can't turn in place, with a narrow turret (the Assault Bike, the Raptor), can't come round onto a
     /// target that lies inside either of the circles it turns on or less than this beyond their rims, space units
     /// (`orders::aim`, whose margin adds the weapon's MinRange). Placeholder (not in the design: how far out a wheeled
     /// vehicle needs a target to point it into its arc): 1 grid unit.
     aim_turn_margin_su: f32 = SU_PER_GU,
 
-    /// a unit on an order's own target that finds no spot within `aim_spot_radius_gu` looks this far from it at most,
+    /// A unit on an order's own target that finds no spot within `aim_spot_radius_gu` looks this far from it at most,
     /// at the tiles' centres, its way there however long, grid units (`orders::aim`). Placeholder (not in the design:
     /// how far the unit looks once no spot is near).
     aim_spot_far_gu: f32 = 16.0,

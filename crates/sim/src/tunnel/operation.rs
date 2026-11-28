@@ -3,12 +3,13 @@
 //!
 //! - **Expansions** ([`Operation::Building`]): the site the Tunnel builds in its Tunnel Area, whose builder is the
 //!   Tunnel (`construction::site::Builder::Tunnel`). Its progress is the site's, the shared `Progress`
-//!   (`Construction::progress`), never a copy. A Laser Turret a Tunnel builds takes the slot through `Building`
-//!   too.
+//!   (`Construction::progress`), never a copy. A Laser Turret a Tunnel builds takes the slot through `Building` too
+//!   (`factions/syndicate/structures/laser_turret.md > Construction`).
 //! - **Upgrades** ([`Operation::Upgrading`], `sim/upgrades.rs`): the Tunnel upgrades to the tier above its own, and the
 //!   operation keeps the upgrade's progress, a `Progress` of the tier's upgrade frames (`defs::UpgradeDef::frames`).
+//!   While it upgrades the Tunnel can't construct expansions
 //!   (`factions/syndicate/tunnels.md > Construction and Upgrade Rules`): the slot is taken.
-//! - **Eject** is none.
+//! - **Eject** is none: it isn't an operation (`factions/syndicate/tunnel_menus.md > Expansions under construction`).
 //!
 //! The slot ends with what it does: completed, cancelled, or its site gone from the game (`Sim::remove_objects`, the
 //! reference cleanup); an upgrade goes with its Tunnel. Hashed only while set, and left out of files while `None`.

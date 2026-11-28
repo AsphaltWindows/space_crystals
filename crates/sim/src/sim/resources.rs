@@ -26,8 +26,8 @@ impl Sim {
     /// the cells it loses are structures, all on the map, and so are the Halls.
     pub fn army_cap(&self, player: PlayerId) -> Option<ArmyCap> {
         let faction = self.player(player)?.faction;
-        // The units held off the map count as those on it (a unit takes its cost for as long as
-        // the unit lives, inside the Tunnel Network too).
+        // The units held off the map count as those on it (a unit costs its price for as long as it lives, inside the
+        // Tunnel Network too).
         let held = self.held.values().map(|held| &held.object);
         Some(economy::army::cap(
             self.objects.values().chain(held),

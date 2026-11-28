@@ -25,8 +25,8 @@ impl Sim {
         }
     }
 
-    /// Unit `id`'s deploy is done (`factions/gdo/units/artillery_rig.md > Modes`: The unit becomes Artillery Rig
-    /// (Deployed) (type and SelectionGroup) when deploying finishes): its deploy order ends, and it becomes a unit of
+    /// Unit `id`'s deploy is done (`factions/gdo/units/artillery_rig.md > Modes`): it becomes an Artillery Rig
+    /// (Deployed) (type and SelectionGroup) when deploying finishes: its deploy order ends, and it becomes a unit of
     /// type `into` (`Sim::change_kind`, with its `SimEvent::KindChanged`: the same object, its orders and its move kept,
     /// its attack the new type's). Then each order is checked against the deployed unit: one it can't carry out (e.g.
     /// **Move**, since a deployed unit can't move) is **dropped** with the usual unavailable-command feedback [...], and

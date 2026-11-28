@@ -8,12 +8,12 @@
 //!   ([`STORAGE_SITE`]) as soon as it can; then a second Recruitment Hall ([`HALL_SITE`]), an Armory
 //!   ([`ARMORY_SITE`]) and [`OPENING_MILITANTS`] Militants, rallied at [`STAGING`]. Player 2 does nothing.
 //! - [`Skirmish::versus_syndicate`]: player 1's Recruits are dealt to [`NEAR`] only, the Armory comes first, then a
-//!   Gunworks ([`GUNWORKS_SITE`], 's first step), and every Recruit without a seat goes into the Armory to become one
+//!   Gunworks ([`GUNWORKS_SITE`]), and every Recruit without a seat goes into the Armory to become one
 //!   of [`MILITANTS`] Militants or [`GUNNERS`] Gunners, the Gunners trained first once the Gunworks stands. Once
 //!   [`WAVE`] of them wait at [`STAGING`] they attack-move to player 2's Tunnel, fighting what they meet on the way;
 //!   one trained later goes on its own. Player 2's Agents gather [`PATCH`], 3 grid units from its crystal hatch, and
 //!   its Hideout, rallied on the patch, trains [`AGENTS`] more; its Tunnel expands an Optics Lab ([`OPTICS_LAB_SITE`])
-//!   and then a Laser Turret ([`TURRET_SITE`]), ordered from its ExpandMenu as made it, and the Hideout trains
+//!   and then a Laser Turret ([`TURRET_SITE`]), ordered from its ExpandMenu, and the Hideout trains
 //!   [`GUARDS`] Guards once the Optics Lab stands, which come out to the patch. The script knows where player 2's
 //!   Tunnel is, as a player who scouted would.
 //!
@@ -48,7 +48,8 @@ pub const SYNDICATE: PlayerId = PlayerId(2);
 /// Seats on slot 1's field (`dev_skirmish`'s first spawns, in its order) a tile from the starting Storage on (5, 4) to
 /// (7, 5), edge to edge: the northern row's (4, 2) to (7, 2), patches 5 to 8, two each on patches 6 and 7 and one on
 /// patch 8, the three straight above the Storage's long north side, and one on patch 5 at its corner; and (3, 3), patch
-/// 4. Seven seats, as set them for the 2x2 Storage of the time; kept with the 3x2, whose 3-tile side holds.
+/// 4. Seven seats, as for a 2x2 Storage (4 to 5 Recruits to a 2-tile face, for its north face and its corner), kept
+/// with the 3x2, whose 3-tile side holds about 2 Recruits per tile of face length.
 pub const NEAR: [(ObjectId, u32); 5] = [
     (ObjectId(6), 2),
     (ObjectId(7), 2),

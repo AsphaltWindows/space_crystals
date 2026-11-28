@@ -15,8 +15,8 @@
 //!   away, and its tiles that no other source sees linger for the fog delay (`super::linger`), then turn Explored.
 //! - **Cost**: a scan is stamped once, as it starts, and taken away once, as it ends, each from a queue in the order
 //!   the scans end ([`Scans::active`]), never a look at the map or at every scan in a tick.
-//! - **Smoke**behind" smoke". A scan's tiles are stamped in [`Vision::step_scans`], where smoke would leave out the
-//!   tiles under it.
+//! - **Smoke** blocks a Scan for what is inside the smoke; a Scan has no viewpoint, so it isn't blocked behind smoke. A
+//!   scan's tiles are stamped in [`Vision::step_scans`], where smoke would leave out the tiles under it.
 
 use std::collections::VecDeque;
 

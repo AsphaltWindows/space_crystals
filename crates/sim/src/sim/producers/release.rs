@@ -25,8 +25,8 @@ fn producer_def(o: &Object) -> Option<&'static ProductionDef> {
 }
 
 /// The half extents of the box of a unit of `kind` as it comes out of `door`, facing out of it
-/// (`Sim::put_on_map`): its Silhouette's bounding box turned to the door's outward direction (slice,
-/// `Shape::bound_half`), the box the unit has where it appears. A Seeker out of a side facing north or south is 40 su
+/// (`Sim::put_on_map`): its Silhouette's bounding box turned to the door's outward direction
+/// (`Shape::bound_half`), the box the unit has where it appears. A Seeker out of a side facing north or south is 40 su
 /// wide across the door and 56 su long out of it; a square Silhouette's is its own.
 pub(in crate::sim) fn exit_half(kind: ObjectKind, door: &Door) -> Vec2 {
     Shape::silhouette(kind, Vec2::ZERO, math::vector_angle(door.outward())).bound_half()
@@ -45,8 +45,8 @@ impl Sim {
     /// draws from the sim's Rng only with no rally point and two or more ways out to choose from). A building with
     /// several exit sides releases it through the first door in its order whose doorway is free and has a spot for it
     /// (`production::Doorway::order`), and holds it while none has. A Recruitment
-    /// Hall's Recruit is of its lineage (`Object::lineage`: Each Recruit tracks which Recruitment
-    /// Hall produced it, `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
+    /// Hall's Recruit is of its lineage (`Object::lineage`: each Recruit is tracked to the Recruitment
+    /// Hall that produced it, `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
     pub(super) fn release_unit(&mut self, producer: ObjectId) {
         let Some(building) = self.objects.get(&producer) else {
             return;
@@ -134,7 +134,8 @@ impl Sim {
     }
 
     /// Where a unit of `kind` with half extents `half` (its box as it faces out of the door: [`exit_half`]) appears in
-    /// `door`: half inside the building, at the middle of the exit side, or as far out as there is room when another
+    /// `door`: the spot at the middle of the exit side, half inside the building, or as far out as there is room when
+    /// another
     /// unit or a blocked tile is right in front of the doorway (fully inside, against the exit side, at most: see
     /// `production::exit` for this reading of the design). Its box overlaps no unit of its layer and no blocked tile
     /// but the building's own, nor ground under those that the unit can't stand on (`production::ExitDoor::box_clear`). `None` if there is no such spot: the unit waits inside, as behind an occupied doorway. The tiles

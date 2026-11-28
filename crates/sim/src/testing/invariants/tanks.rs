@@ -163,8 +163,8 @@ mod tests {
     }
 
     /// The negative test: a state edited so that a Shadebringer's toggle is on with an empty tank, or with its trail's
-    /// newest patch not on the ground, off with a trail, its Cover's tank used before a Guard with tanks, or a patch of
-    /// smoke, which no type lays before breaks N1, which a toggle on and its patch keep, and a toggle off and the patch
+    /// newest patch not on the ground, off with a trail, its Cover's tank used, a Guard with tanks, or a patch of
+    /// smoke, which no type lays yet, breaks N1, which a toggle on and its patch keep, and a toggle off and the patch
     /// it left. (A state with a patch whose time is over doesn't load.)
     #[test]
     fn a_toggle_on_with_nothing_left_or_no_patch_a_stray_tank_or_smoke_breaks_l1() {

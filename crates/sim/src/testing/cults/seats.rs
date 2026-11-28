@@ -1,9 +1,10 @@
 //! The seats of a [`Cults`] line (`testing::cults`'s module docs, 1 and 2): its groups, the room at its Storages, and
 //! the Storages it builds as they're needed.
 //!
-//! **Room** is the design's: a group that faces a Storage ([`Seats::facing`]) seats as many Recruits as the line deals
-//! it, two to a patch on the reference field, and its seats are room while its Storage stands. **When a Storage is
-//! needed** (not in the design; 's literal reading, reported): whenever the player's Recruits outnumber the room at the
+//! **Room** is the design's full efficiency at about 2 Recruits per tile of face length: a group that faces a
+//! Storage ([`Seats::facing`]) seats as many Recruits as the line deals it, two to a patch on the reference field, and
+//! its seats are room while its Storage stands. **When a Storage is needed** (not in the design; the literal
+//! reading of the economy check): whenever the player's Recruits outnumber the room at the
 //! Storages standing, a site counting as soon as the line orders it (else it would order the same Storage again in
 //! every tick until the site began), the line orders the next Storage its groups face, in their order, once nothing
 //! else of its is being built ([`Cults::build`]'s one building at a time) and the bank covers it. Its crew is
@@ -22,7 +23,7 @@ use crate::sim::Sim;
 use super::{Build, Cults};
 
 /// One of a line's groups of seats (`testing::cults`'s module docs, 1): each patch with how many Recruits it seats,
-/// and, on the reference field of the Storage they face and the way a Recruit is sent to them.
+/// and, on the reference field, the Storage they face and the way a Recruit is sent to them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Seats {
     pub(super) seats: Vec<(ObjectId, u32)>,

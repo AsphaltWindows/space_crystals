@@ -8,12 +8,12 @@
 //!  Tunnel is lost is nobody's), or no longer complete. One whose object left the game ended in
 //!   the removal path (`Sim::forget_references`).
 //! - **The HP**: `n` repairers at work restore `n` × MaxHP / the repair's frames (`repair::Terms::frames`) in the tick,
-//!  up to the MaxHP: several repairers on one target repair **faster, scaling linearly** (2 repairers = twice the
-//!  rate), as construction does (`factions/cults/units/recruit.md > Repair`). Those that repair it for free first,
+//!   up to the MaxHP: several repairers on one target repair faster, scaling linearly (2 repairers = twice the
+//!   rate), as construction does (`factions/cults/units/recruit.md > Repair`). Those that repair it for free first,
 //!   then those that pay (**Placeholder (not in the design: free and paying repairers on one object)**, which no
 //!   faction has yet: the Agent's free Tunnel is no one else's to repair).
 //! - **The price** (`repair::step_of`): the HP the paying repairers restore costs the crystals of the steps of the
-//!  repair's price it enters, taken from the owner's bank as it is restored (paid gradually as HP is restored). A
+//!   repair's price it enters, taken from the owner's bank as it is restored (paid as HP is restored, not at once). A
 //!   bank short of them pays what it holds, the HP going no further than the top of the last step paid for
 //!   (`repair::top_of_step`): the bank never goes below 0.
 //! - **The end** (`factions/cults/units/recruit.md > Repair`: repairers **stop once the target is

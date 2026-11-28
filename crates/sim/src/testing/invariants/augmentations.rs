@@ -1,5 +1,7 @@
-//! The augmentation invariant A1: an object, on the map or held off it (`Sim::held`), has an
-//! Augmentation only if its kind can be augmented. A unit loses its Augmentations as it changes into a kind that can't
+//! The augmentation invariant A1: only augmentable kinds carry an augmentation. An
+//! object, on the map or held off it (`Sim::held`), has an Augmentation only if its kind can be augmented
+//! (`UnitDef::augmentable`, `augmentation::is_augmentable`; `factions/cults/augmentation.md > Eligibility`).
+//! A unit loses its Augmentations as it changes into a kind that can't
 //! have them (`Sim::change_kind`, `Sim::train`, `factions/cults/augmentation.md > Persistence`), and gets them only
 //! through `augmentation::set`, which gives none to such a kind: the Altar's orders as the unit comes out
 //! (`Sim::augment`), and `DebugCommand::SetAugmentation`, which refuses such a kind (`Reject::NotAugmentable`). And

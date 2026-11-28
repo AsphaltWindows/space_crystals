@@ -1,9 +1,9 @@
 //! The producers' step of the economy phase (`docs/architecture/tick-pipeline.md > Tick pipeline`), with the start
-//! check of (`factions/gdo/overview.md > GDOResources > Unit Control`, Reserved when production
-//! starts"; `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`): "When the unit
-//! reaches the front of the queue and production is about to start, it needs free [capacity] (available minus used)
-//! at least equal to its [cost] [...]. If there isn't enough, the building **waits** with the unit at the front (0%
-//! progress) and starts automatically once there is room.
+//! check of unit capacity (`factions/gdo/overview.md > GDOResources > Unit Control`;
+//! `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`): when a unit
+//! reaches the front of the queue and production is about to start, it needs free capacity (available minus used)
+//! at least its cost; short of that the building **waits** with the unit at the front (0%
+//! progress) and starts by itself once there is room.
 //!
 //! - **Which units**: a unit at 0% at the front of its queue, whether it has just reached the front or waits there.
 //!  A unit in production (`Production::in_production`) is never checked again: it always finishes
@@ -15,11 +15,10 @@
 //!   worked out once a step for each player who has a unit to start, and the units that start are added as they do
 //!   ([`Room`]), so that one room is given once.
 //! - **Who is served first** when several producers wait for the same room: id order, the order of the step, lowest
-//!  id first (`factions/gdo/overview.md > Unit Control`: Several buildings waiting are
-//!  served in a fixed internal order (e.g. lowest id, effectively oldest building first), for every faction's
-//!  cap). The least work queued first is the rule of a group `Train` at queue time
-//!  (`Sim::plan_training`), where the crystals decide.
-//! - **The notification** (A blocked queue raises a notification (not yet designed)): placeholder, a
+//!   id first (`factions/gdo/overview.md > Unit Control`: waiting buildings are served in a fixed internal order,
+//!   the oldest building first, for every faction's cap). A group `Train` picks the producer with the least work
+//!   queued at queue time (`Sim::plan_training`), where the crystals decide.
+//! - **The notification** (a blocked queue raises one, not yet designed): placeholder, a
 //!   `SimEvent::ProductionWaiting` in the tick a wait begins, once until the unit starts or leaves the queue, and
 //!   `Production::blocked` meanwhile, which the interface shows.
 //! - **At a power ratio of 0** (a GDO consumer with nothing generated) the check passes or fails
@@ -39,8 +38,8 @@ use crate::sim::Sim;
 
 /// The army caps of the players whose producers have a unit to start in this step (`None` for one that reserves
 /// nothing, the Cults' Unit Control): worked out the first time one is needed, then kept up to date with the units that
-/// start, so that the producers after them in the step see them (it then counts as used for its
-/// production and life). Nothing else in the producers' step changes what is used: a release turns a unit in
+/// start, so that the producers after them in the step see them (a unit counts as used from its start of
+/// production through its life). Nothing else in the producers' step changes what is used: a release turns a unit in
 /// production into a unit, counted either way; the dead of the tick left before the economy phase (5e), and a Beacon
 /// that completed in this tick provides already (`Sim::step_transforms` comes first).
 #[derive(Default)]
@@ -126,8 +125,9 @@ impl Sim {
 
     /// Start check of producer `id`, before the step advances it: whether the unit at its front
     /// may get on. One in production always may; one at 0% while there is room for it under its owner's army cap, or
-    /// always under a cap that reserves nothing, the Cults' Unit Control (`ArmyResource::reserves`:
-    /// Global total is for display only; a Recruitment Hall's Recruit starts by the Hall's own rule,
+    /// always under a cap that reserves nothing, the Cults' Unit Control (`ArmyResource::reserves`: its global total
+    /// only
+    /// displays; a Recruitment Hall's Recruit starts by the Hall's own rule,
     /// `sim/recruitment.rs`). Without room the producer waits (`Production::blocked`), and in the tick its wait begins
     /// it raises a `SimEvent::ProductionWaiting`, once (module docs).
     fn may_start(&mut self, id: ObjectId, room: &mut Room) -> bool {

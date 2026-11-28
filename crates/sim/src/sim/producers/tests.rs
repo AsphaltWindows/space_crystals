@@ -1,7 +1,7 @@
 //! The release of a producer's finished unit where a test needs a type no game has (`defs::test_defs`): a
 //! vehicle of the Artillery Rig's 64 × 48 su out of the Factory's side B (GDO vehicles leave by
 //! the Barracks' `ExitRule::Side`, their spot fitting the oriented box, facing out. GF tests it with the 64x48 Rig's
-//! box), the Rig's entry held until.
+//! box).
 
 use glam::Vec2;
 

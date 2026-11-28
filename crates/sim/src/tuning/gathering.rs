@@ -21,11 +21,16 @@ tunables! {
     recheck_ticks: Tick = 16,
 
     /// A worker whose leg back to its drop-off ended short of it stands for this many ticks before it tries again
-    /// (`orders::gather`'s module docs), and it never gives up: settles that for Agents and, by its implementation
-    /// note, for Drones. The interval is a placeholder the design doesn't name: 2 seconds.
+    /// (`orders::gather`'s module docs), and it never gives up: the design says so for Agents (waiting at the hatch,
+    /// forever) and, by its implementation note, for Drones. The interval is a placeholder the design doesn't name: 2
+    /// seconds.
     ///
-    /// **Not the wait of an Agent short of its hatch**: that leg doesn't end behind standing units, and begins again at
-    /// once when the mover gives it up. For an Agent the interval is left only for a hatch it has no way to
-    /// (`orders::gather::legs::return_leg`).
+    /// **Not the wait of an Agent short of its hatch** (`factions/syndicate/units/agent.md > Gathering > Gathering
+    /// rules`,
+    /// Waiting at the hatch: out of reach it keeps moving toward the hatch): that leg doesn't end behind standing
+    /// units,
+    /// and begins again at once when the mover gives it up. For an Agent the interval is left only for a hatch it has
+    /// no
+    /// way to (`orders::gather::legs::return_leg`).
     leg_retry_ticks: Tick = 32,
 }

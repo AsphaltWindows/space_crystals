@@ -78,18 +78,20 @@ pub struct LastKnown {
     pub resource: Option<ResourceState>,
     /// The tick at whose end the player last saw it.
     pub seen: Tick,
-    /// A Tunnel's tier when last seen, which its look, its MaxHP and on, the area a ghost judges by follow. `None` for
-    /// every other type. Optional in files and left out of them while `None`, so that the records saved before it
-    /// existed still load.
+    /// A Tunnel's tier when last seen (`Object::tunnel`): its look, its MaxHP and the area a ghost judges by follow it.
+    /// `None` for every other type. Optional in files and left out of them while `None`, so that the records saved
+    /// before
+    /// it existed still load.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tunnel: Option<TunnelState>,
     /// Whether it was a site, a structure under construction, when last seen, and how far its construction had come
     /// then (`Object::construction`'s progress, `crate::construction::site`): a site in the fog is remembered as one,
     /// as last seen, though it may have been finished since (`core/vision.md > Explored`), and its look and its MaxHP
     /// follow. Not who builds it (`Construction::builder`): an Agent inside is unseen
-    /// (`factions/syndicate/units/agent.md > While the Tunnel is under construction`: enemies see), and a Tunnel's
-    /// operation is its owner's business. `None` for a finished structure and a resource. Optional in files and left
-    /// out of them while `None`, as `tunnel`.
+    /// (`factions/syndicate/units/agent.md > While the Tunnel is under construction`: enemies see the site as any
+    /// surface
+    /// structure, not the Agent inside it), and a Tunnel's operation is its owner's business. `None` for a finished
+    /// structure and a resource. Optional in files and left out of them while `None`, as `tunnel`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub site: Option<Progress>,
 }

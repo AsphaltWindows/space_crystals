@@ -86,8 +86,8 @@ impl Sim {
     }
 
     /// Beacon `beacon` of `player`'s, checked by the gate, warps in `kind` at `placement`
-    /// (`factions/colonists/economy.md > Warp In Command`: The Beacon is consumed and begins transforming in place
-    /// into the selected building): the bank pays the cost (`factions/colonists/economy.md > Constructs List`), and
+    /// (`factions/colonists/economy.md > Warp In Command`): the Beacon transforms in place into the selected building,
+    /// the bank pays the cost (`factions/colonists/economy.md > Constructs List`), and
     /// the Beacon becomes the building from this frame on ([`Sim::change_kind`]), on its footprint,
     /// with its functions held back ([`hold_back`]) and its HP and Shields as they were: at no frame done, their maxima
     /// are still the Beacon's (`factions/colonists/economy.md > HP/Shields Interpolation`).
@@ -122,7 +122,7 @@ impl Sim {
     /// `SimEvent::TransformCancelled`; it turns back into what it was where it stood ([`Sim::change_kind`]: its old
     /// footprint, or for a unit where it is), its capabilities as that kind's; and it keeps the
     /// fraction of its HP it had, at least 1 ([`keep_fraction`], `Construction::min_hp_after_cancel`), and the
-    /// fraction of its Shields, with no minimum (Shields by the same fraction (no minimum needed)).
+    /// same fraction of its Shields, with no minimum.
     /// Nothing for an object that isn't an owned one transforming.
     pub(super) fn cancel_transform(&mut self, id: ObjectId) {
         let Some(o) = self.objects.get(&id) else {
@@ -139,7 +139,7 @@ impl Sim {
             }
             _ => restored,
         };
-        // Shields by the same fraction (no minimum needed) (`crate::shields`).
+        // Shields keep the same fraction, with no minimum needed (`crate::shields`).
         let restored = t.from.def().max_shields;
         let shields = match (o.shields, o.max_shields(), restored) {
             (Some(shields), Some(max), Some(restored)) => Some(keep_fraction(shields, max, restored)),
@@ -193,7 +193,7 @@ impl Sim {
     }
 
     /// Object `id`'s transformation is complete (`factions/colonists/economy.md > Warp In`;
-    /// `factions/colonists/economy.md > Beacon Deployment > Completion`: the transformation is final and one-way): it
+    /// `factions/colonists/economy.md > Beacon Deployment > Completion`: final and one-way): it
     /// no longer transforms, and its functions start, as a new object of its kind has them ([`Capabilities::fresh`]): a
     /// portal accepts Train from the next tick. With a `SimEvent::TransformCompleted`.
     fn complete_transform(&mut self, id: ObjectId) {
@@ -223,11 +223,11 @@ impl Sim {
     }
 }
 
-/// What a transforming object holds back until it completes (Production, drop-off, research
-/// and abilities start at completion): the capabilities a structure works with, its production (so it takes no
+/// What a transforming object holds back until it completes (its production, drop-off, research
+/// and abilities start only then): the capabilities a structure works with, its production (so it takes no
 /// Train), its construction and its mining, which completion gives it as a new object of its kind has them
-/// ([`Sim::start_functions`]). Not its rally point, which it takes meanwhile (over the
-/// no Set Rally Point; `sim/producers.rs`): one it has already, a vehicle building's site's from its
+/// ([`Sim::start_functions`]). Not its rally point, which it takes meanwhile (a Set Rally Point works
+/// before completion; `sim/producers.rs`): one it has already, a vehicle building's site's from its
 /// placement (`production::default_rally`), stays, in a production that holds it alone, as one set meanwhile is
 /// (`sim/producers.rs`'s `set_rally`). What its kind does by itself, such as an Egress Node taking drop-offs
 /// (`sim/workers.rs`), checks [`Object::is_transforming`]. A Tunnel's expansion holds them back while it is built

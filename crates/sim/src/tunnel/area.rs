@@ -55,9 +55,10 @@ pub fn reserved(o: &Object) -> Option<TileRect> {
 }
 
 /// The parent Tunnel of `expansion`, an expansion building (`super::is_expansion`: an underground structure or a Laser
-/// Turret;: derived, never stored) ([`of`], [`encloses`]), the first by id of `tunnels` (an owner's Tunnel Areas never
-/// overlap, so there is at most one). `None` for an expansion without an owner or a footprint, or outside the area of
-/// every one of its owner's Tunnels in operation (`crate::network::is_exit`).
+/// Turret): the owner's Tunnel whose current area fully contains it ([`of`], [`encloses`]), derived and never stored,
+/// the first by id of `tunnels` (an owner's Tunnel Areas never overlap, so there is at most one). `None` for an
+/// expansion without an owner or a footprint, or outside the area of every one of its owner's Tunnels in operation
+/// (`crate::network::is_exit`).
 pub fn parent<'a>(expansion: &Object, tunnels: impl IntoIterator<Item = &'a Object>) -> Option<ObjectId> {
     let owner = expansion.owner?;
     let p = expansion.placement?;
@@ -119,7 +120,7 @@ pub fn region(footprint: TileRect, radius: u32) -> impl Iterator<Item = TilePos>
     cells(area(footprint, radius)).filter(move |&cell| !contains(footprint, cell))
 }
 
-/// How a cell of a Tunnel Area breaks's rule.
+/// How a cell of a Tunnel Area breaks the rule that every cell is on the map and Drillable.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Breach {
     /// It lies past the map's edge.
@@ -128,8 +129,9 @@ pub enum Breach {
     NotDrillable,
 }
 
-/// The cells of `area` that break's rule, each with how, row by row from the north-west. A Tier 1 Tunnel whose
-/// footprint lies 2 tiles from the map's edge has an area that just reaches the edge, and breaks nothing.
+/// The cells of `area` that break the rule that every cell of a Tunnel Area is on the map and Drillable, each with how,
+/// row by row from the north-west. A Tier 1 Tunnel whose footprint lies 2 tiles from the map's edge has an area that
+/// just reaches the edge, and breaks nothing.
 pub fn breaches(map: &Map, area: TileRect) -> impl Iterator<Item = (TilePos, Breach)> + '_ {
     cells(area).filter_map(move |cell| match map.tile_preset(cell) {
         _ if !map.in_bounds(cell) => Some((cell, Breach::OffMap)),
@@ -215,7 +217,7 @@ mod tests {
         assert_eq!(parents(&tunnels), [Some(ObjectId(1)), Some(ObjectId(1)), None, None]);
     }
 
-    /// the cells off the map and those whose preset isn't Drillable breach, whatever their look; Rugged and Cliff are
+    /// The cells off the map and those whose preset isn't Drillable breach, whatever their look; Rugged and Cliff are
     /// Drillable (`core/map.md > DefaultTilePresets`).
     #[test]
     fn off_map_and_undrillable_cells_breach() {

@@ -22,10 +22,13 @@ tunables! {
     /// `docs/movement.md > 5.3`: cost of a diagonal step (√2 × [`Paths::step_cost`], in whole numbers).
     diagonal_cost: u32 = 14,
 
-    /// Whether map resources (crystal patches, supply stations) block ground units. Placeholder (Q0011 gap G10): the default is yes.
+    /// Whether map resources (crystal patches, supply stations) block ground units. Placeholder: the default is yes
+    /// until
+    /// the design settles it.
     resources_block: bool = true,
 
-    /// Whether a Rugged tile is impassable for a base with RuggedTerrain = false. Placeholder (Q0011 gap G11): the default is yes.
+    /// Whether a Rugged tile is impassable for a base with RuggedTerrain = false. Placeholder: the default is yes until
+    /// the design settles it.
     rugged_impassable: bool = true,
 
     /// `docs/movement.md > 5.6`: a path to an object is planned again once the object is farther than this from where

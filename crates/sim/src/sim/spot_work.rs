@@ -175,7 +175,7 @@ impl Sim {
     }
 
     /// The first spot of `rows` round the footprint `at` where unit `id` fits now, that no other unit's claim among
-    /// `claims` keeps it from (`spot_work::Claim::keeps`, its [`room`] against theirs):'s search
+    /// `claims` keeps it from (`spot_work::Claim::keeps`, its [`room`] against theirs): the search
     /// (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`: each Recruit walks to the
     /// **part of the footprint closest to it**; if that part is taken (blocked), it **wall-hugs** along the footprint
     /// until it reaches a part where it can work), along each row's wall in turn (`placement::Wall::hug`): row 0 the
@@ -189,8 +189,7 @@ impl Sim {
     /// A unit claims its spot as it gets the order, not on arrival (**Placeholder (not in the design: when a builder
     /// claims its part of the wall)**), so that the units of a group, those
     /// nearest the footprint first, spread along the wall as they set off, each from its own nearest part, and none
-    /// walks to a part another is walking to. The search replaced's fixed order of spots for them
-    /// (The fixed order of spots goes).
+    /// walks to a part another is walking to, with no fixed order of spots for them.
     fn free_spot(
         &self,
         id: ObjectId,
@@ -215,8 +214,8 @@ impl Sim {
 
     /// Unit `id` takes `spot` beside the footprint `at` for its work, and walks there, round the footprint and the
     /// others' spots among `claims` ([`Sim::leg`]). Each leg presses on (`Mover::press_on`): **Placeholder (not in the
-    /// design: a builder's walk to its spot)**, as's walk to a hatch (`factions/syndicate/units/
-    /// agent.md > Gathering > Gathering rules`, Waiting at the hatch), since a unit short of its spot builds nothing:
+    /// design: a builder's walk to its spot)**, as an Agent's walk to a hatch (`factions/syndicate/units/
+    /// agent.md > Gathering > Gathering rules`, waiting at the hatch), since a unit short of its spot builds nothing:
     /// blocked near it by units that won't move, the builders already at theirs, it doesn't count as arrived
     /// (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`) but steers round them,
     /// looks for other routes, and ends its walk when none is left, as any stuck unit does.
@@ -234,8 +233,8 @@ impl Sim {
         }
     }
 
-    /// Where unit `id` heads for now on its way to `spot` beside the footprint `at` (it wall-hugs
-    /// along the footprint), never over the footprint, since the site waits for a Recruit of the order standing on it
+    /// Where unit `id` heads for now on its way to `spot` beside the footprint `at` (it hugs the wall along the
+    /// footprint), never over the footprint, since the site waits for a Recruit of the order standing on it
     /// (`sim/builds/shared.rs`), nor through the builders at the wall: straight to its
     /// spot while that way keeps its box off the footprint and off the rooms of the others' spots among `claims`
     /// (`placement::crosses`); else round them, along the wall a row further out than its spot's

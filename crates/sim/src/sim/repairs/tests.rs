@@ -88,8 +88,8 @@ fn gap(sim: &Sim, id: ObjectId) -> f32 {
     Shape::of(&sim.objects[&id]).gap(&Shape::of(&sim.objects[&VEHICLE]))
 }
 
-/// `factions/cults/units/recruit.md > Repair`: Recruits can **repair** own **buildings and vehicles** verification:
-/// Two Recruits repair a vehicle and follow it when it drives off. A Seeker at a quarter of its
+/// `factions/cults/units/recruit.md > Repair`: Recruits repair their own buildings and vehicles, and two of them
+/// repair a vehicle and follow it when it drives off. A Seeker at a quarter of its
 /// 120 HP: the two walk to it and repair it, 0.75 HP a tick each (its 120 HP in half its recipe's 320 frames); it
 /// drives 800 su east, and they follow it, their Repairs on all the way; once it stops they catch up, within reach of
 /// it, and repair it to full, and stop. Its price is half the recipe's 75 Space Crystals, a crystal every 3.2 HP: 28
@@ -162,7 +162,7 @@ fn two_recruits_repair_a_vehicle_and_follow_it_when_it_drives_off() {
     assert_eq!(paid, 28);
 }
 
-/// **Gliders can't be repaired** (they can't stop; user, 2026-11-26): told by the movement (`repair::is_vehicle`),
+/// Gliders can't be repaired, as they can't stop: told by the movement (`repair::is_vehicle`),
 /// not by the name nor by what builds it. A damaged Sparrow, a glider, with its recipe (the Airstrip's: 75 Space
 /// Crystals and 320 frames, as the Seeker's at the Chop Shop) is refused by the gate; so is the Seeker once it glides
 /// (a test def with the Sparrow's movement), and a driving Seeker is taken.

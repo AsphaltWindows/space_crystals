@@ -76,7 +76,8 @@ fn a_drone_ends_with_its_battery_or_its_operator() {
     );
 }
 
-/// It takes only the orders that leave it where it stands.
+/// While it has a drone active the Drone Operator can't move: it takes only the orders that leave it where it
+/// stands.
 #[test]
 fn an_operator_with_its_drone_out_takes_only_orders_that_dont_move_it() {
     let point = Vec2::new(10.0, 10.0);

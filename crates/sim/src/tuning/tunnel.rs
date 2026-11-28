@@ -23,12 +23,14 @@ tunables! {
     /// `factions/syndicate/tunnel_menus.md > EjectMenu`.
     walk_out_su: f32 = SU_PER_GU,
 
-    /// `factions/syndicate/tunnels.md > Losing Tunnels`: a neutral expansion. Whole percents of its MaxHP per second
-    /// (`sim/tunnels.rs`, which counts it out exactly per tick). **Placeholder**.
+    /// `factions/syndicate/tunnels.md > Losing Tunnels`: a neutral expansion slowly loses HP until destroyed: whole
+    /// percents of its MaxHP per second (`sim/tunnels.rs`, which counts it out exactly per tick). **Placeholder**.
     decay_percent_per_second: u32 = 1,
 
-    /// `factions/syndicate/structures/README.md > Tunnel Expansions`: expansions are. The share of its MaxHP regained a
-    /// second (`sim/expansions.rs`, `crate::regeneration`). **Placeholder**.
+    /// `factions/syndicate/structures/README.md > Tunnel Expansions`: expansions are not repaired but regenerate
+    /// gradually
+    /// while their Tunnel is alive, in combat too: the share of its MaxHP regained a second (`sim/expansions.rs`,
+    /// `crate::regeneration`). **Placeholder**.
     expansion_regen_per_second: f32 = 0.01,
 
     /// How far each of a Tunnel's two air doors lies from its centre, space units, on the line across it from Side D to

@@ -23,8 +23,8 @@ fn laser_battery() -> SurgeDef {
     of_kind(ObjectKind::LaserBattery).expect("the Laser Battery's surges")
 }
 
-/// To f32 precision: within an f32 epsilon of the reference in f64 (`libm`, the same bits on every platform, as
-/// `math::cbrt`'s).
+/// Damage per surge = 4 × charge^(2/3), to f32 precision: within an f32 epsilon of the reference in f64 (`libm`, the
+/// same bits on every platform, as `math::cbrt`'s).
 #[test]
 fn a_surge_deals_4_times_the_charge_it_uses_to_the_two_thirds() {
     let def = laser_battery();

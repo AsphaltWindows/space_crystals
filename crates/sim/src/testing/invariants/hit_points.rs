@@ -1,6 +1,6 @@
 //! The hit-point invariant H1: every object, on the map or held off it (`Sim::held`), has HP exactly when it has a
-//! MaxHP, and its HP is above 0 and at most its MaxHP with its Augmentations (`Object::max_hp_with`):
-//! For every way HP rises or MaxHP falls. That is a repair (`sim/repairs.rs`), a regeneration
+//! MaxHP, and its HP is above 0 and at most its MaxHP with its Augmentations (`Object::max_hp_with`), for every way
+//! HP rises or MaxHP falls. That is a repair (`sim/repairs.rs`), a regeneration
 //! (`crate::regeneration`: the Tunnel Network's and the expansions'), a change of a unit's Augmentations
 //! (`augmentation::follow_max`, `factions/cults/augmentation.md > Increments`), of its kind (`Sim::change_kind`: a
 //! trained unit keeps its damage), of a Tunnel's tier, or a transformation's or a site's maximum. Its Shields, where

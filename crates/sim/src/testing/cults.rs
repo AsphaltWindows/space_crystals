@@ -11,12 +11,13 @@
 //!    patch: in the first group with a free seat, the patch with the fewest Recruits, the earlier one among equals. A
 //!    Recruit's seat is the group's patch the line dealt it to, until it is idle again: a builder keeps its seat, and
 //!    so does a Recruit the game sends on to another patch, so that the seats bound how many Recruits the line has
-//!    gathering (until then a seat went with the Recruit's Gather, and a Recruit sent on left a seat free behind it).
+//!    gathering (a seat is the Recruit's, not its Gather's, so a Recruit sent on leaves no seat free behind it).
 //!    With no seat free the Recruit stays where it is, spare. The seats are the line's to choose; the economy check's
-//!    are the design's. Nothing is dealt while the player has no completed Storage to deliver to. On the reference
-//!    field of (`seats.rs`) a group faces the Storage it is the room of ([`Seats::facing`]), may wait until that is
-//!    complete ([`Seats::waiting`]), and sends its Recruits by the lane in front of their patch, the far side's round
-//!    the line's end ([`Seats::by`]).
+//!    are the design's, about 2 Recruits per tile of face length (`factions/cults/units/recruit.md > Gathering`; the
+//!    player's answer is more Storages). Nothing is dealt while the player has no completed Storage to deliver to
+//!    (`factions/cults/units/recruit.md > Gathering`). On the reference field (`seats.rs`) a group faces the Storage it
+//!    is the room of ([`Seats::facing`]), may wait until that is complete ([`Seats::waiting`]), and sends its Recruits
+//!    by the lane in front of their patch, the far side's round the line's end ([`Seats::by`]).
 //! 2. **Building** ([`Cults::build`]): the line's buildings, one at a time, each once the one before it is complete,
 //!    the bank covers its price (`Sim::build_price`) and the gate takes the Build from its crew ([`Crew`]): one order
 //!    to the whole crew, a group's Build, paid once (`factions/cults/economy.md > Cults Building Mechanics > Group
@@ -68,8 +69,9 @@ pub use seats::Seats;
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Crew {
     /// Every Recruit of the player's that mines at a loss or not at all: seated in a group whose Storage is not
-    /// complete yet ([`Seats::facing`]: its seats have no room), or spare.'s, and the second Hall and (`seats.rs`). The
-    /// Build waits until there is one.
+    /// complete yet ([`Seats::facing`]: its seats have no room), or spare. The second Hall is built by the non-optimal
+    /// Recruits, those on the patches farthest from the starting Storage, and each Storage by Recruits taken off
+    /// mining (`seats.rs`). The Build waits until there is one.
     Far,
     /// The `n` Recruits gathering nearest to the site's centre (fewer if there are fewer), ties by id.
     Nearest(usize),

@@ -19,9 +19,9 @@
 //!    takes orders from the next (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`).
 //!
 //! An order waits for the orders before it in its track; the tracks don't wait for each other, but the earlier ones get
-//! the money first. A track's orders may go to different builders: a line of one track is the design's. Every order a
-//! build order issues is one the gate takes: it pays from a bank that nothing else in the tick draws on, as mining and
-//! deliveries pay only after the commands.
+//! the money first. A track's orders may go to different builders: a line of one track is a Plate, two Generators and
+//! a Barracks, say. Every order a build order issues is one the gate takes: it pays from a bank that nothing else in
+//! the tick draws on, as mining and deliveries pay only after the commands.
 //!
 //! [`Books`] keep a player's accounts for a step: the bank's change must be what the plates mined (read off the patches
 //! under them, not off the bank) and what the workers delivered (the step's `SimEvent::ResourcesDelivered` of Space

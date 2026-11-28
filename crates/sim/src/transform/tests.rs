@@ -147,8 +147,8 @@ fn the_maxima_interpolate_by_the_formulas() {
     }
 }
 
-/// each frame. Undamaged, it stays exactly at the maximum; damaged, it keeps the damage; a maximum that falls takes it
-/// down by as much, but doesn't kill.
+/// Each frame the current HP gains what the maximum gains. Undamaged, it stays exactly at the maximum;
+/// damaged, it keeps the damage; a maximum that falls takes it down by as much, but doesn't kill.
 #[test]
 fn the_current_value_follows_its_maximum() {
     assert_eq!(follow_max(120.0, 120.0, 120.75), 120.75);
@@ -180,8 +180,10 @@ fn follow(t: &mut Transform, (from, to): (f32, f32), mut hp: f32, frames: u32) -
     hp
 }
 
-/// To the HP (a deployment of 48 frames, `factions/colonists/economy.md > Beacon Deployment`: 3
-/// seconds): a Beacon 40 short of its 120 is 40 short of each building's MaxHP once warped in, exactly.
+/// A Drone at 10/20 HP deploys undisturbed and completes at 110/120; a deploying Beacon hit for 30 at 50% shows 40/70
+/// and completes at 90/120 (a deployment of 48 frames, `factions/colonists/economy.md > Beacon Deployment`: 3
+/// seconds). The same arithmetic holds for a Warp In: a Beacon 40 short of its 120 is 40 short of each building's
+/// MaxHP once warped in, exactly.
 #[test]
 fn damage_is_carried_through_unchanged() {
     let deploying = || Transform {
@@ -204,7 +206,8 @@ fn damage_is_carried_through_unchanged() {
     }
 }
 
-/// A cancel restores the old maxima. The minimum of 1 HP ([`MIN_HP_AFTER_CANCEL`]) is the
+/// A cancel restores the old maxima with the same fraction of HP and Shields (a deploy cancelled at 90/120 leaves a
+/// Drone at 15/20, a Warp In at 50% HP a Beacon at 60/120). The minimum of 1 HP ([`MIN_HP_AFTER_CANCEL`]) is the
 /// cancel's (`tests/warp_in/`).
 #[test]
 fn a_cancel_keeps_the_fraction() {
@@ -227,11 +230,11 @@ fn a_cancel_keeps_the_fraction() {
     );
 }
 
-/// ([`warp_in_footprint`]): on a 2 × 2 Beacon at (8, 6), in every one of the 16 orientations, an Egress Node covers the
-/// Beacon's own tiles and a Robo Portal one tile beyond them all round; a Bio Portal covers the Beacon and one extra
-/// column and row, at the bottom-right unturned, moved by the flips and turns as the building's sides are (flipped
-/// first, then turned clockwise). Each footprint carries its orientation, and has its size turned. A unit has none, and
-/// a Beacon at the edge of the tile coordinates gives one without overflowing.
+/// What [`warp_in_footprint`] gives: on a 2 × 2 Beacon at (8, 6), in every one of the 16 orientations, an Egress Node
+/// covers the Beacon's own tiles and a Robo Portal one tile beyond them all round; a Bio Portal covers the Beacon and
+/// one extra column and row, at the bottom-right unturned, moved by the flips and turns as the building's sides are
+/// (flipped first, then turned clockwise). Each footprint carries its orientation, and has its size turned. A unit has
+/// none, and a Beacon at the edge of the tile coordinates gives one without overflowing.
 #[test]
 fn the_warp_in_footprint_follows_the_beacon_and_the_orientation() {
     use crate::object::Rotation::{R0, R90, R180, R270};
