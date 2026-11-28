@@ -1,21 +1,20 @@
-//! The Tunnel's tier — plan decision T39 (`factions/syndicate/tunnels.md > Tunnel > Tiers`): one Tunnel type, whose
+//! The Tunnel's tier (`factions/syndicate/tunnels.md > Tunnel > Tiers`): one Tunnel type, whose
 //! objects carry their tier ([`TunnelState`], `Object::tunnel`), rather than a type per tier, so that counts,
 //! selections and records see the same object through its upgrades. The tier table is the type's
 //! (`StructureDef::tunnel`, a `TunnelDef`).
 //!
 //! - **State**: every object of a type with a tier table has a [`TunnelState`], and no other object; a new one is at
-//!   Tier 1 ([`fresh`]: `factions/syndicate/tunnels.md > Starting Conditions`, "One pre-built **Tier 1 Tunnel**", and a
-//!   Tunnel an Agent builds starts at the base tier too). Hashed only while set, so that the states of games without a
-//!   Tunnel hash as they did before the field existed, and serialized.
+//!   Tier 1 ([`fresh`]: `factions/syndicate/tunnels.md > Starting Conditions`, and a Tunnel an Agent builds starts at
+//!   the base tier too). Hashed only while set, and serialized.
 //! - **MaxHP** is the tier's (`Object::max_hp`, [`tier_def`]): 600, 800 and 1000.
-//! - **A change of tier** ([`set_tier`]) is the one place a tier changes: an upgrade's completion (slice M4-G,
-//!   `sim/upgrades.rs`) and the debug command (`DebugCommand::SetTier`). The HP follows the MaxHP (design change 0231
-//!   point 4: "on completion, current HP rises with max HP (damage stays)").
-//! - **The reserved tier** ([`TunnelState::reserved_tier`], slice M4-G): during an upgrade the Tunnel is at its tier
+//! - **A change of tier** ([`set_tier`]) is the one place a tier changes: an upgrade's completion
+//!   (`sim/upgrades.rs`) and the debug command (`DebugCommand::SetTier`). The HP follows the MaxHP: on completion,
+//!   current HP rises with max HP and damage stays.
+//! - **The reserved tier** ([`TunnelState::reserved_tier`]): during an upgrade the Tunnel is at its tier
 //!   for everything but the Tunnel Area it holds against the others, which is the target tier's
-//!   (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "**The future area is reserved**").
+//!   (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the future area is reserved).
 //!
-//! The Tunnel Area's radius and the transit by tier are in the table for the slices that use them.
+//! The Tunnel Area's radius and the transit by tier are in the table for the systems that use them.
 
 pub mod area;
 mod operation;
@@ -25,8 +24,8 @@ pub use operation::Operation;
 use serde::{Deserialize, Serialize};
 
 use crate::defs::{ObjectKind, TierDef, TunnelDef};
-/// A Tunnel's hatch squares, read off its sides as placed (slice M4-D, `economy::drop_off`): Space Crystals at Side B,
-/// Supplies at Side D (design changes 0248 and 0255 point 6).
+/// A Tunnel's hatch squares, read off its sides as placed (`economy::drop_off`): Space Crystals at Side B,
+/// Supplies at Side D.
 pub use crate::economy::drop_off::{Resource, hatch_square};
 use crate::hash::{StateHash, StateHasher};
 use crate::network::Eject;
@@ -37,7 +36,7 @@ use crate::units::Tick;
 /// The tier a Tunnel starts at: Tier 1, the base (`factions/syndicate/tunnels.md > Tunnel > Tiers`).
 pub const BASE_TIER: u8 = 1;
 
-/// A Tunnel's state (plan decision T39): its tier, from 1 to the number of its table's tiers (3), its eject queue,
+/// A Tunnel's state: its tier, from 1 to the number of its table's tiers (3), its eject queue,
 /// its one operation and when an aircraft last passed each of its air doors.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TunnelState {
@@ -45,23 +44,22 @@ pub struct TunnelState {
     /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the units waiting to come
     /// out of this Tunnel's exit path, first come, first served: those a player's Eject reserved and those a surface
     /// rally point sends out by themselves, each held in its owner's network (`crate::network`). It goes with the
-    /// Tunnel: "if the Tunnel is destroyed with a queue, the queued units stay in the network". Left out of files and
-    /// of the hash while empty, so that the states without a queue are as they were.
+    /// Tunnel: if the Tunnel is destroyed with a queue, the queued units stay in the network. Left out of files and
+    /// of the hash while empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub eject: Vec<Eject>,
-    /// The operation the Tunnel performs, if any ([`Operation`], slice M4-F): "A Tunnel can only perform one operation
-    /// at a time" (`factions/syndicate/tunnels.md > Construction and Upgrade Rules`). Left out of files and of the
-    /// hash while `None`, so that the states without one are as they were.
+    /// The operation the Tunnel performs, if any ([`Operation`]): a Tunnel can only perform one operation
+    /// at a time (`factions/syndicate/tunnels.md > Construction and Upgrade Rules`). Left out of files and of the
+    /// hash while `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub operation: Option<Operation>,
-    /// The tick the last aircraft came out of the Tunnel's air exit door (`crate::network`; design change
-    /// 0251: "the door has its own **exit rate: one aircraft per 8 frames**"): the next comes out
-    /// `Tunnel::air_door_interval_ticks` after it at the soonest. Left out of files and of the hash while `None`, so
-    /// that the states of games in which no aircraft passes a door are as they were.
+    /// The tick the last aircraft came out of the Tunnel's air exit door (`crate::network`): the door has its own exit
+    /// rate, one aircraft per 8 frames: the next comes out
+    /// `Tunnel::air_door_interval_ticks` after it at the soonest. Left out of files and of the hash while `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub air_out: Option<Tick>,
-    /// The tick the last aircraft began its descent into the Tunnel's air entry door ("the same rate for the
-    /// air entry door"): the next begins `Tunnel::air_door_interval_ticks` after it at the soonest. Left out of files
+    /// The tick the last aircraft began its descent into the Tunnel's air entry door (the same rate as the exit door):
+    /// the next begins `Tunnel::air_door_interval_ticks` after it at the soonest. Left out of files
     /// and of the hash while `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub air_in: Option<Tick>,
@@ -88,11 +86,11 @@ impl TunnelState {
     }
 
     /// The tier whose Tunnel Area the Tunnel holds against the others: its tier, but during an upgrade the
-    /// target tier's, "from the start of the upgrade, the larger Tunnel Area of the target tier counts against other
+    /// target tier's: from the start of the upgrade, the larger Tunnel Area of the target tier counts against other
     /// placements (Tunnel Area Non-Overlap Rule), so nothing placed during the upgrade can make the finished area
-    /// overlap" (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`). Transit, the exits, Tunnel Space and
-    /// reclaiming read the tier itself (design change 0249: "until the upgrade has fully finished, a Tunnel only
-    /// accepts, and only lets out, units supported by the tier it had **before** the upgrade began").
+    /// overlap (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`). Transit, the exits, Tunnel Space and
+    /// reclaiming read the tier itself: until the upgrade has fully finished, a Tunnel only
+    /// accepts, and only lets out, units supported by the tier it had before the upgrade began.
     pub fn reserved_tier(&self) -> u8 {
         let to = self.operation.and_then(Operation::upgrade_to);
         to.map_or(self.tier, |to| to.max(self.tier))
@@ -106,11 +104,11 @@ pub fn def_of(kind: ObjectKind) -> Option<&'static TunnelDef> {
 
 /// Whether objects of `kind` are a Tunnel's expansion buildings (`factions/syndicate/tunnels.md > Losing Tunnels`):
 /// what a lost Tunnel leaves neutral and a new one takes back (`sim/tunnels.rs`), and what occupies tunnel-region
-/// (`economy::army`). The underground structures (`StructureDef::underground`, plan decision T32: the Hideout, the
-/// Optics Lab, the Chemical Plant), and the pop-up Laser Turret (`StructureDef::popup`), "a Tunnel expansion in all
-/// but name" that "**behaves exactly like the Tunnel's other expansions**" when its Tunnel is lost (design change 0360,
-/// `factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`) and "Occupies 1 grid unit of that
-/// Tunnel's tunnel-region, like an expansion" (`factions/syndicate/structures/laser_turret.md > Pop-up turret`).
+/// (`economy::army`). The underground structures (`StructureDef::underground`: the Hideout, the
+/// Optics Lab, the Chemical Plant), and the pop-up Laser Turret (`StructureDef::popup`), a Tunnel expansion in all
+/// but name that behaves exactly like the Tunnel's other expansions when its Tunnel is lost
+/// (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`) and occupies 1 grid unit of that
+/// Tunnel's tunnel-region, like an expansion (`factions/syndicate/structures/laser_turret.md > Pop-up turret`).
 pub fn is_expansion(kind: ObjectKind) -> bool {
     (kind.def().structure.as_ref()).is_some_and(|structure| structure.underground || structure.popup.is_some())
 }
@@ -127,7 +125,7 @@ pub fn tier_def(o: &Object) -> Option<&'static TierDef> {
 }
 
 /// Object `o`, a Tunnel, goes to tier `tier`: its MaxHP becomes that tier's, and its HP rises or falls by as much,
-/// so that the damage it has taken stays (design change 0231 point 4, by the rule of a changing maximum:
+/// so that the damage it has taken stays (by the rule of a changing maximum:
 /// `transform::follow_max`, which never kills a Tunnel lowered by the debug command). Returns whether it did: not for
 /// an object that isn't a Tunnel, nor for a tier its table hasn't.
 pub(crate) fn set_tier(o: &mut Object, tier: u8) -> bool {
@@ -253,8 +251,8 @@ mod tests {
         );
     }
 
-    /// `factions/syndicate/tunnels.md > Tiers` (HP 600 / 800 / 1000) and design change 0231 point 4: "A Tunnel at
-    /// 500/600 HP upgraded to Tier 2 ends at 700/800".
+    /// `factions/syndicate/tunnels.md > Tiers` (HP 600 / 800 / 1000): a Tunnel at 500/600 HP upgraded to Tier 2 ends at
+    /// 700/800.
     #[test]
     fn a_change_of_tier_keeps_the_damage() {
         let mut t = tunnel(500.0);
@@ -351,8 +349,8 @@ mod tests {
         assert_ne!(hash(out), hash(later));
     }
 
-    /// Design change 0251: "one aircraft per 8 frames (0.5 s), placeholder (the same rate for the air entry
-    /// door)": a door an aircraft passed in tick 40 lets the next through from tick 48; one none has passed, at once.
+    /// One aircraft per 8 frames (0.5 s), the same rate for the air entry door: a door an aircraft passed in tick 40
+    /// lets the next through from tick 48; one none has passed, at once.
     #[test]
     fn an_air_door_lets_one_aircraft_through_every_8_frames() {
         assert!(TunnelState::door_free(None, 0));
@@ -379,8 +377,8 @@ mod tests {
         assert_eq!((state.tier, state.reserved_tier()), (2, 3));
     }
 
-    /// Saves: a Tunnel's operation is in its file while it has one, and a file without one loads with none (slice
-    /// M4-F), as the earlier test's file shows.
+    /// Saves: a Tunnel's operation is in its file while it has one, and a file without one loads with none, as the
+    /// earlier test's file shows.
     #[test]
     fn a_tunnels_operation_is_saved() {
         let mut t = tunnel(600.0);

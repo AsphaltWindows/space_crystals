@@ -4,10 +4,10 @@
 //!
 //! - **A chopper's state** ([`ChopperState`], `Object::chopper`): what it carries ([`Cargo`]: one kind at a time,
 //!   `factions/gdo/units/supply_chopper.md > Cargo`, of which Supplies alone are in the game), the tower it is
-//!   attached to (`factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`: "AttachedTower") and its landing
+//!   attached to (`factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`) and its landing
 //!   on a spot ([`Landing`], `crate::landing`, whose `at` names the tower or the station).
 //! - **The spots** ([`spot`]): a tower has one, its def's (`SupplyTowerDef::spot_offset_su`; `factions/gdo/economy.md >
-//!   SupplyTower > SupplyTowerInstanceState`: "LandedChopper: ObjectInstance | None"), and so has a station, its centre
+//!   SupplyTower > SupplyTowerInstanceState`), and so has a station, its centre
 //!   (**Placeholder (not in the design: where on a Supply Delivery Station a chopper lands, and how many at once)**:
 //!   one at a time, at its centre). Who lands on one is derived each tick, as an Airfield's slots are
 //!   (`Sim::step_supply_runs`).
@@ -36,7 +36,7 @@ use crate::orders::OrderKind;
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Cargo {
     /// Supplies, at least one: all a station held when the chopper landed on it, unclaimed
-    /// (`factions/gdo/units/supply_chopper.md > Supply Pickup`: "it automatically picks up all CurrentSupplies").
+    /// (`factions/gdo/units/supply_chopper.md > Supply Pickup`): it picks up all CurrentSupplies automatically.
     Supplies(u32),
 }
 

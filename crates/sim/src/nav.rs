@@ -76,20 +76,18 @@ pub enum BlockerKind {
     Structure,
     /// A map resource (`core/map.md > SpaceCrystalsPatch`, `core/map.md > SupplyDeliveryStation`).
     Resource,
-    /// An underground expansion (`StructureDef::underground`, plan decision T32): surface units walk over it
-    /// (`factions/syndicate/structures/README.md > Tunnel Expansions`: "can be walked over by surface units"; design
-    /// change 0240: "Units still walk freely over expansions"). It blocks no movement and no path; where buildings may
-    /// stand is the placement's question (0240: a surface building and an expansion never share a tile, slices M4-E and
-    /// M4-F).
+    /// An underground expansion (`StructureDef::underground`): surface units walk over it
+    /// (`factions/syndicate/structures/README.md > Tunnel Expansions`). It blocks no movement and no path; where
+    /// buildings may stand is the placement's question: a surface building and an expansion never share a tile.
     UndergroundExpansion,
 }
 
-/// The switches for the open terrain questions. [`NavRules::default`] holds the defaults of Q0011.
+/// The switches for the open terrain questions. [`NavRules::default`] holds the defaults.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct NavRules {
-    /// `Paths::resources_block` (Q0011, G10).
+    /// `Paths::resources_block`.
     pub resources_block: bool,
-    /// `Paths::rugged_impassable` (Q0011, G11).
+    /// `Paths::rugged_impassable`.
     pub rugged_impassable: bool,
 }
 
@@ -166,7 +164,7 @@ impl Nav {
 
     /// Adds `grid`, built with this `Nav`'s rules, as the grid of its `(class, size class)`, in key order; one this
     /// `Nav` has of that key is replaced. For a caller that builds the grids of its keys as it comes to need them
-    /// (`paths::NavState::cover`, slice M5-Z2): stamped with the footprints of the grids beside it, it is what
+    /// (`paths::NavState::cover`): stamped with the footprints of the grids beside it, it is what
     /// [`Nav::build`] would have made with that key among the others.
     pub fn insert(&mut self, grid: NavGrid) {
         let key = (grid.class(), grid.size());

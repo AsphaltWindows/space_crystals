@@ -1,48 +1,42 @@
-//! Patches on the ground, and the tanks that lay them (plan decision T93): the Shadebringer's Sludge
+//! Patches on the ground, and the tanks that lay them: the Shadebringer's Sludge
 //! (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`), and beside it its Cover's smoke.
 //!
-//! - **The tanks** ([`Tanks`], `Object::tanks`): "Sludge and Cover each have their **own, separate charge**", "**Each
-//!   charge is a tank** that **drains while its toggle is on**" (`> Charges and recharging`). A unit whose type has
-//!   tanks (`UnitDef::tanks`) has them from the start, full: **Placeholder (not in the design: a new Shadebringer's
-//!   charges)**. In fixed point, [`RATIO_ONE`] to a unit of charge, so that they drain and fill exactly: a tank of 100
-//!   holds 6 553 600, drains 40 960 a tick ("drain **10 per second** while on (10 s of use from full)", 160 ticks) and
-//!   fills 20 480 a tick ("refill **5 per second** inside the network with a Vault", 320 ticks from empty;
-//!   `network::services`).
-//! - **The toggles** ([`switch`]; `Ability::Sludge`, and `Ability::Cover`, which slice M6-SC makes live: one rule for
-//!   both). "A toggle can be switched on with **any charge** left in its tank", and is refused
-//!   with none (`Reject::TankEmpty`). "Toggles follow the mode-switch rule (keep orders, not queueable)": a press
-//!   applies in the commands phase of its tick (`Sim::use_ability`) and leaves the unit's orders be. On, a tank drains
-//!   every tick, whether its unit moves or not, and "an empty tank switches its toggle off" (design change 0425: "it
-//!   never stays "on" with nothing left"). "Entering the Tunnel Network switches both toggles off: it comes out with
-//!   both off" (design change 0425; [`Tanks::switch_off`], `Sim::take_off_map`).
-//! - **The trail** ([`Patches`], `Sim::patches`; [`lay`], after phase 5d): "While on, the Shadebringer leaves a **trail
-//!   of sludge** on the ground in its wake. Each patch of sludge lasts **X seconds** and then disappears." A chain of
-//!   discs ([`Patch`]), each as wide as the trail (`TankDef::width`: "trail width 48 su"), laid at the point behind
-//!   the unit's motion where the tick's move left it: its rear edge, or its front while it backs up ([`trail_point`]:
-//!   D44's placeholder, which design change 0425 keeps; "the sludge is spread **behind** it, so laying the trail
-//!   doesn't slow it"); a new disc each time that point has moved the patches' spacing from the last one
-//!   (`tuning::patches::Patches::spacing`). Until then the last disc is laid again, its life starting over, as is the
-//!   disc where it stands when switched on again: "a Shadebringer with a toggle on that isn't moving keeps laying its
-//!   effect **where it stands** (and keeps draining)", so that a parked one holds its spot until
-//!   its tank is empty, and its last patch lasts its life after that. A patch lasts its tank's `TankDef::life` ("each patch lasts **X = 10 s**"): laid in a tick, it is
-//!   on the ground at the end of that tick and of the 159 after it, and gone in the next one's step.
-//! - **The slow** ([`slow`], in phase 5d before the units move): "**Infantry and non-hover vehicles** that step into
-//!   sludge are **slowed by Y%** for **Z seconds**", Mechs and Drill Units on the surface too, "**Affects
-//!   everyone**". A unit of a base sludge slows (`SlowDef::bases`), on the ground by its type's Domain
-//!   (`UnitDef::domain()`: a Drill Unit's base is underground, and the Subterranean Transport above ground has
-//!   its own, Ground, its burrowed type its base's: "**Drill Units** are slowed while on the surface", "unaffected
-//!   while underground"), whose centre is in a sludge patch where the last
-//!   tick left it (design change 0425: "a unit is in sludge [...] when its **centre** is inside the trail"; on its
-//!   edge too, as the Shrine's area: **Placeholder (not in the design)**), holds the sludge's slow
-//!   (`BuffKind::Sludge`) for the slow's time after (`SlowDef::after`: "slowed by **Y = 40%** for **Z = 2 s** after
-//!   leaving it, and the slow **refreshes while they stay in it**"). While it holds it, its top speeds are 0.6 of what
-//!   they would be ([`speed_factor`], `Object::movement`), from the tick it stepped in to the 32nd after it left. The
-//!   Shadebringer is no exception ("if it drives back over sludge (its own or another Shadebringer's), it is slowed
-//!   like any other vehicle").
-//! - **The store**: `Sim::patches`, history, hashed and saved only while there is a patch (Sim tag 4), so that the
-//!   states without one are as they were before the Shadebringer. The patches are kept by the cell of the coarse grid
-//!   their centres lie in (T93: "indexed in a coarse grid (2 GU cells) for lookups", [`CELL`]), so that a lookup at a
-//!   point reads the cells round it alone.
+//! - **The tanks** ([`Tanks`], `Object::tanks`): Sludge and Cover each have their own, separate charge, a tank that
+//!   drains while its toggle is on (`factions/syndicate/units/shadebringer.md > Charges and recharging`). A unit
+//!   whose type has tanks (`UnitDef::tanks`) has them from the start, full: **Placeholder (not in the design: a new
+//!   Shadebringer's charges)**. In fixed point, [`RATIO_ONE`] to a unit of charge, so that they drain and fill
+//!   exactly: a tank of 100 holds 6 553 600, drains 40 960 a tick (10 per second, 160 ticks from full) and fills
+//!   20 480 a tick (5 per second inside the network with a Vault, 320 ticks from empty; `network::services`).
+//! - **The toggles** ([`switch`]; `Ability::Sludge` and `Ability::Cover`: one rule for both). A toggle can be switched
+//!   on with any charge left in its tank, and is refused with none (`Reject::TankEmpty`). A toggle keeps orders and
+//!   isn't queueable: a press applies in the commands phase of its tick (`Sim::use_ability`) and leaves the unit's
+//!   orders be. On, a tank drains every tick, whether its unit moves or not, and an empty tank switches its toggle
+//!   off. Entering the Tunnel Network switches both toggles off: the unit comes out with both off
+//!   ([`Tanks::switch_off`], `Sim::take_off_map`).
+//! - **The trail** ([`Patches`], `Sim::patches`; [`lay`], after phase 5d): while on, the Shadebringer leaves a trail
+//!   of sludge on the ground in its wake, each patch lasting a while and then disappearing. A chain of
+//!   discs ([`Patch`]), each as wide as the trail (`TankDef::width`), laid at the point behind
+//!   the unit's motion where the tick's move left it: its rear edge, or its front while it backs up ([`trail_point`]),
+//!   so that laying the trail doesn't slow it; a new disc each time that point has moved the patches' spacing from
+//!   the last one (`tuning::patches::Patches::spacing`). Until then the last disc is laid again, its life starting
+//!   over, as is the disc where it stands when switched on again: a Shadebringer with a toggle on that isn't moving
+//!   keeps laying its effect where it stands (and keeps draining), so that a parked one holds its spot until
+//!   its tank is empty, and its last patch lasts its life after that. A patch lasts its tank's `TankDef::life`: laid
+//!   in a tick, it is on the ground at the end of that tick and of the 159 after it, and gone in the next one's step.
+//! - **The slow** ([`slow`], in phase 5d before the units move): infantry and non-hover vehicles that step into
+//!   sludge are slowed for a time, Mechs and Drill Units on the surface too, and it affects everyone. A unit of a
+//!   base sludge slows (`SlowDef::bases`), on the ground by its type's Domain (`UnitDef::domain()`: a Drill Unit's
+//!   base is underground, and the Subterranean Transport above ground has its own, Ground, its burrowed type its
+//!   base's; Drill Units are slowed while on the surface and unaffected underground), whose centre is in a sludge
+//!   patch where the last tick left it (on its edge too, as the Shrine's area: **Placeholder (not in the design)**),
+//!   holds the sludge's slow (`BuffKind::Sludge`) for the slow's time after (`SlowDef::after`; the slow refreshes
+//!   while the unit stays in it). While it holds it, its top speeds are 0.6 of what they would be
+//!   ([`speed_factor`], `Object::movement`), from the tick it stepped in to the 32nd after it left. The Shadebringer
+//!   is no exception: driving back over sludge, its own or another Shadebringer's, it is slowed like any other
+//!   vehicle.
+//! - **The store**: `Sim::patches`, history, hashed and saved only while there is a patch (Sim tag 4). The patches
+//!   are kept by the cell of the coarse grid their centres lie in ([`CELL`]), so that a lookup at a point reads the
+//!   cells round it alone.
 
 #[cfg(test)]
 mod tests;
@@ -62,7 +56,7 @@ use crate::object::Object;
 use crate::ruleset::rules;
 use crate::units::{TICKS_PER_SECOND, Tick, seconds};
 
-/// The side of a cell of the patches' grid, space units: 2 grid units (plan decision T93). A technical number: it
+/// The side of a cell of the patches' grid, space units: 2 grid units. A technical number: it
 /// changes how many patches a lookup reads, never what it finds.
 pub const CELL: f32 = 128.0;
 
@@ -200,7 +194,7 @@ pub fn tank_def(of: ObjectKind, kind: PatchKind) -> Option<&'static TankDef> {
 /// The tank def that lays `kind`'s patches, in the current rules: the Shadebringer's, the one type with tanks, which
 /// structure keeps so (`Ruleset::structural_diff`: `UnitDef::tanks`). A patch's slow is read from it ([`slow`]), as
 /// the Null Chamber's service is from the one type with one (`network::services`). `None` for a kind no type lays:
-/// smoke until slice M6-SC.
+/// smoke, for now.
 pub fn def_of(kind: PatchKind) -> Option<&'static TankDef> {
     tank_def(ObjectKind::Shadebringer, kind)
 }
@@ -211,28 +205,27 @@ fn fixed(amount: f32) -> u32 {
     ((amount * RATIO_ONE as f32).round() as u32).max(1)
 }
 
-/// A tank's capacity, of tank def `def`, in fixed point: "**Tanks**: 100 each", 6 553 600.
+/// A tank's capacity, of tank def `def`, in fixed point: 100 units, 6 553 600.
 pub fn capacity(def: &TankDef) -> u32 {
     fixed(def.capacity)
 }
 
-/// What a tank of `def` drains a tick while its toggle is on, in fixed point: "drain **10 per second**", 40 960.
+/// What a tank of `def` drains a tick while its toggle is on, in fixed point: 10 per second, 40 960.
 pub fn drain(def: &TankDef) -> u32 {
     fixed(def.drain / TICKS_PER_SECOND as f32)
 }
 
-/// What a Vault refills a tank of `def` a tick, in fixed point: "refill **5 per second**", 20 480.
+/// What a Vault refills a tank of `def` a tick, in fixed point: 5 per second, 20 480.
 pub fn refill(def: &TankDef) -> u32 {
     fixed(def.refill / TICKS_PER_SECOND as f32)
 }
 
-/// How many ticks a patch of `def` lasts: "each patch lasts **X = 10 s**", 160, at least 1.
+/// How many ticks a patch of `def` lasts: 10 s, 160, at least 1.
 pub fn life(def: &TankDef) -> Tick {
     seconds(def.life).max(1)
 }
 
-/// How many ticks the slow `slow` holds a unit after the last tick its centre was in a patch: "for **Z = 2 s** after
-/// leaving it", 32.
+/// How many ticks the slow `slow` holds a unit after the last tick its centre was in a patch: 2 s, 32.
 pub fn slow_after(slow: &SlowDef) -> Tick {
     seconds(slow.after)
 }
@@ -254,7 +247,7 @@ pub fn slows(kind: ObjectKind) -> bool {
 }
 
 /// Whether the slow `slow` slows a unit of `kind` (module docs): one of a base it slows (`SlowDef::bases`), on the
-/// ground by its type's Domain (`UnitDef::domain()`, M6-ST1: a Drill Unit on the surface).
+/// ground by its type's Domain (`UnitDef::domain()`: a Drill Unit on the surface).
 fn slowed_by(slow: &SlowDef, kind: ObjectKind) -> bool {
     let Some(unit) = kind.def().unit.as_ref() else {
         return false;
@@ -267,7 +260,7 @@ pub fn slowed(o: &Object) -> bool {
     !o.buffs.is_empty() && (o.buffs.iter()).any(|buff| buff.ability == BuffKind::Sludge)
 }
 
-/// What `o`'s top speeds are multiplied by (module docs): 1 − the sludge's slow ("slowed by **Y = 40%**", 0.6) while
+/// What `o`'s top speeds are multiplied by (module docs): 1 − the sludge's slow (0.6 left) while
 /// it holds it ([`slowed`]), else 1.
 pub fn speed_factor(o: &Object) -> f32 {
     if !slowed(o) {

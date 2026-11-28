@@ -3,9 +3,9 @@
 //!
 //! Units move one after another in id order. Each steers at its path's steering waypoint, sweeps its box against
 //! the tiles and the other units of its layer, and commits a position that overlaps nothing that blocks it
-//! ([`space::blocks`]: every unit but the two exceptions of design change 0106 and,, a crusher's crushable
+//! ([`space::blocks`]: every unit but the exceptions, and a crusher's crushable
 //! enemies, which it kills); the spatial grid is updated at each commit, so later units see earlier ones where they
-//! now are. "No overlap" therefore holds by construction, and the id order makes it deterministic
+//! now are. No overlap therefore holds by construction, and the id order makes it deterministic
 //! (`docs/movement.md > 4`).
 //!
 //! - [`space`]: the spatial grids (one per collision layer), the box sweep, and [`space::blocks`], the single
@@ -19,7 +19,7 @@
 //!   pass (oncoming ones, and idle groups that make way), then the rules after the sweep.
 //! - [`stuck`]: progress, stuck detection and recovery (`docs/movement.md > 6.5`).
 //! - [`yielding`]: an idle unit's sidestep for a blocked unit of its owner (`docs/movement.md > 6.6`).
-//! - [`model`]: the models of the units with momentum, [`drag`] (DragMovement, slice M3-G), [`wheeled`]
+//! - [`model`]: the models of the units with momentum, [`drag`] (DragMovement), [`wheeled`]
 //!   (FixedTurnRadiusMovement: the turn by speed on a fixed radius, braking, backing up on the Reverse order, the
 //!   forward loop) and [`tracked`] (SpeedTurnRadiusMovement: the tread law, the spin, the speed each turn is
 //!   taken at); [`follow`]: one unit's tick along its path, shared by every model.
@@ -39,7 +39,7 @@
 //! end of its path when the object hasn't moved since it was planned (the nearest point it can reach); the
 //! chase's progress, the occupied-target rule and queueing behind attackers are in [`stuck`].
 //!
-//! Hooks for later slices: other movement models replace the "desired direction → facing and velocity" part of a
+//! Other movement models replace the "desired direction → facing and velocity" part of a
 //! unit's tick, as [`drag`], [`wheeled`] and [`tracked`] do in [`follow`]; crushing is an exception in
 //! [`space::blocks`] and a kill at the crusher's commit ([`crush`]).
 
@@ -97,10 +97,11 @@ use space::Body;
 /// The most a unit turns in one tick, radians: its TurnRate (`systems/combat.md >
 /// LocomotionOrientationConstraints[TurnRateMovement]`). None for a Glider: its flight alone turns it, by its
 /// speed (`glider`), so nothing is left of a tick's turn for an aim of its base in phase 5e. None for a
-/// FixedTurnRadiusMovement unit either (`systems/combat.md > LocomotionOrientationConstraints[FixedTurnRadiusMovement]`:
-/// "Stationary + Turning: invalid", and Moving its turn is `currentSpeed / MinimumTurnRadius`, made by its drive in
+/// FixedTurnRadiusMovement unit either (`systems/combat.md >
+/// LocomotionOrientationConstraints[FixedTurnRadiusMovement]`:
+/// it can't turn stationary, and moving its turn is `currentSpeed / MinimumTurnRadius`, made by its drive in
 /// phase 5d, `wheeled`). A SpeedTurnRadiusMovement unit's SpinRate, the most its treads turn it in a tick,
-/// stopped (`systems/units.md > SpeedTurnRadiusMovement > The turning law`, design change 0417): a stopped one aims by
+/// stopped (`systems/units.md > SpeedTurnRadiusMovement > The turning law`): a stopped one aims by
 /// spinning its hull. Moving it turns less (`tracked`), and phase 5d notes what its speed took of the budget with
 /// what it turned ([`tracked_turn_noted`]).
 pub(crate) fn turn_rate(movement: &MovementAttrs) -> f32 {
@@ -389,11 +390,11 @@ pub(crate) fn step(
                 tick,
             )
         };
-        // A HoverCraft stays on the map (`systems/units.md > Air Collision > Map edge`: "HoverCraft stay inside
-        // the map"; design change 0045: "Movement bounds: clamp HoverCraft to the map"): its own move is held where its
+        // A HoverCraft stays on the map (`systems/units.md > Air Collision > Map edge`): its own move is held where its
         // box lies on the map (`Map::clamp_box`), as the push of the soft separation is ([`air`]). The edge stops it as
         // an obstacle does: the blocked part of the move is dropped, and no momentum is left. Its
-        // path ends where its box lies on the map (`paths::serve`), so it lands there and arrives. A Glider may fly past
+        // path ends where its box lies on the map (`paths::serve`), so it lands there and arrives. A Glider may fly
+        // past
         // the edge (`glider`).
         if domain == Domain::Air && !unit.glides() {
             let on_map = map.clamp_box(o.pos, half);
@@ -421,7 +422,7 @@ pub(crate) fn step(
         // A turn its tick made outside `World::turn` (DragMovement's, a portal's doorway) is tried where the
         // unit now stands, and cut at contact as every turn of a Silhouette that turns is: it never ends up
         // overlapping, and a cut turn loses the unit its speed (`systems/units.md > UnitCollision > Collision
-        // Response (Un-sticking)`, design change 0035).
+        // Response (Un-sticking)`).
         if let Some(lies) = world.body().oriented
             && lies.facing != o.facing
         {
@@ -448,8 +449,9 @@ pub(crate) fn step(
         if noted > 0.0 && turn_rate(movement) > 0.0 {
             scratch.turns.0.push((o.id, noted));
         }
-        // Out of the doorway: from now on the building blocks the unit like everything else, for good (design
-        // change 0080). One that walked out without a goal stands there.
+        // Out of the doorway: from now on the building blocks the unit like everything else, for good. One that walked
+        // out
+        // without a goal stands there.
         let bound = oriented_of(o, half).map_or(half, |lies| lies.bound_half());
         let mover = o.mover.as_mut().expect("units have movers");
         if door.is_some_and(|door| !door.holds(o.pos, bound)) {
@@ -503,7 +505,7 @@ pub(crate) fn step(
 }
 
 /// A unit at rest without a goal that its behaviour asked to turn toward `toward` (`Mover::turn_to`: the hull
-/// aim of `combat::turret::aims_by_hull`, "the vehicle must **stop and turn its hull** to face them",
+/// aim of `combat::turret::aims_by_hull`: the vehicle must stop and turn its hull to face them,
 /// `factions/cults/units/hand_of_heaven.md > TurretAttributes`) turns toward it in place and does nothing else this
 /// tick: as its model spins at rest (`Tracked::spin`, the SpinRate of a TrackedVehicle, backing off or creeping out
 /// of a contact as its spin toward its way does), or by its TurnRate for another model ([`turn_rate`]), as far as its

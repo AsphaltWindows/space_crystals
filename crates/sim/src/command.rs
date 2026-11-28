@@ -31,7 +31,7 @@ pub enum Command {
     },
     /// The player's `units` use `ability` at once (`factions/gdo/units/peacekeeper.md > Riot Shield (toggled
     /// ability)`). An ability is not an order: it doesn't enter or replace a unit's command queue, Shift means nothing
-    /// to it, and the unit goes on with its orders meanwhile (design change 0023: a mode isn't a task). Ids that no
+    /// to it, and the unit goes on with its orders meanwhile (a mode isn't a task). Ids that no
     /// longer exist, repeated ids and units without the ability are dropped; the command is rejected if no unit
     /// remains or one belongs to someone else.
     Ability { units: Vec<ObjectId>, ability: Ability },
@@ -58,7 +58,7 @@ pub enum Command {
     /// else, isn't a Tunnel in operation, or can't carry the command out.
     Tunnel { tunnel: ObjectId, command: TunnelCommand },
     /// The player's buildings that hold units among `objects` take `command` (`crate::holding`;
-    /// `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "A: Eject All"). Every one of the
+    /// `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). Every one of the
     /// selection receives it (`systems/controls/selection.md > SelectionGroup > No smart-casting`). Ids that no
     /// longer exist, repeated ids and the player's objects that hold no units are dropped; the command is rejected if
     /// none of the rest can carry it out, or one of the objects belongs to someone else.
@@ -66,20 +66,18 @@ pub enum Command {
         objects: Vec<ObjectId>,
         command: HoldCommand,
     },
-    /// One of the player's `casters` casts the area ability `ability` at `at`, space units (plan decision T76:
-    /// a command, not an order, as a structure has no order queue; `factions/cults/structures/shrine.md > Abilities`:
-    /// "Both abilities are cast on an area anywhere the player currently has vision, and spend Shrine energy";
-    /// `crate::buffs`). The first of them in id order that casts it now does (`Sim::can_cast`): "each press casts from
-    /// one Shrine". Ids that no longer exist and repeated ids are dropped; the command is rejected if none of
+    /// One of the player's `casters` casts the area ability `ability` at `at`, space units (a
+    /// command, not an order, as a structure has no order queue; `factions/cults/structures/shrine.md > Abilities`;
+    /// `crate::buffs`). The first of them in id order that casts it now does (`Sim::can_cast`): each press casts from
+    /// one Shrine. Ids that no longer exist and repeated ids are dropped; the command is rejected if none of
     /// the rest can cast it, one of them belongs to someone else, or the player doesn't see `at` now.
     Cast {
         casters: Vec<ObjectId>,
         ability: AreaAbility,
         at: Vec2,
     },
-    /// `factions/gdo/economy.md > SupplyTower > AwaitingTarget[ScheduleDeliveries] resolution`: "Left-click
-    /// SupplyDeliveryStation: sets ScheduledSDS to the clicked station, attached chopper begins automated delivery
-    /// loop": the player's Supply Towers among `towers` that have a chopper attached schedule their deliveries from
+    /// `factions/gdo/economy.md > SupplyTower > AwaitingTarget[ScheduleDeliveries] resolution`: the player's Supply
+    /// Towers among `towers` that have a chopper attached schedule their deliveries from
     /// `station` (`Object::schedule`, `Sim::step_schedules`). Every one of the selection receives it, as a production
     /// command does. Ids that no longer exist, repeated ids and the player's objects that are no such tower are
     /// dropped; the command is rejected if none remains, one belongs to someone else, or the player knows no station
@@ -89,50 +87,47 @@ pub enum Command {
     Debug(DebugCommand),
 }
 
-/// A command to a Tunnel ([`Command::Tunnel`], plan decision T36).
+/// A command to a Tunnel ([`Command::Tunnel`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TunnelCommand {
-    /// `factions/syndicate/tunnel_menus.md > EjectMenu`: "ejects one unit of that type from this Tunnel's Side A", the
-    /// one of `kind` "that has been inside the network longest" among those free to leave (design changes 0245 and
-    /// 0251). The click reserves that unit on the Tunnel's eject queue, and it comes out of the exit path once the
+    /// `factions/syndicate/tunnel_menus.md > EjectMenu`: ejects one unit of `kind` from this Tunnel's Side A, the
+    /// one that has been inside the network longest among those free to leave.
+    /// The click reserves that unit on the Tunnel's eject queue, and it comes out of the exit path once the
     /// units queued before it are out and the exit spot is clear.
     Eject { kind: ObjectKind },
-    /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: "Left-click valid location:
-    /// places expansion, begins construction": the Tunnel builds an expansion of `kind` with the top-left tile of its
-    /// footprint at `origin`, turned by `orientation`, in its Tunnel Area, as its one operation, paid at once (design
-    /// change 0254: "Paid when the ghost is placed"; `sim/expansions.rs`).
+    /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: the Tunnel builds an expansion of `kind`
+    /// with the top-left tile of its
+    /// footprint at `origin`, turned by `orientation`, in its Tunnel Area, as its one operation, paid at once
+    /// (`sim/expansions.rs`).
     Expand {
         kind: ObjectKind,
         origin: TilePos,
         orientation: BuildingOrientation,
     },
-    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**Q** Upgrade Tunnel",
-    /// "upgrades to next tier (CommandIssuingTransition). Costs Supplies per upgrade cost formula. Unavailable if
-    /// already Tier 3 or if currently performing an operation": the Tunnel upgrades to the tier above its own as its
-    /// one operation, paid at once (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "**Paid when the
-    /// upgrade is ordered**"), if its larger area is clear by the truth (`sim/upgrades.rs`).
+    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: the Tunnel
+    /// upgrades to the tier above its own as its
+    /// one operation, paid at once (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`),
+    /// if its larger area is clear by the truth (`sim/upgrades.rs`).
     Upgrade,
-    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**X** Cancel (upgrade, construction or the
-    /// current operation)" (design change 0254: "The Tunnel's X cancels whatever operation it is running"): an
+    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: cancels whatever operation the Tunnel is
+    /// running: an
     /// expansion under construction is cancelled as by its own Cancel Construction, an upgrade refunded at
-    /// the current top price (slice M4-G, design changes 0232 and 0284: "Cancel Upgrade refunds the current top
-    /// price").
+    /// the current top price.
     Cancel,
 }
 
-/// A command to buildings that hold units ([`Command::Holding`], slice M5-F1).
+/// A command to buildings that hold units ([`Command::Holding`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HoldCommand {
-    /// `factions/cults/structures/armory.md > Eject All`: "Immediate command that ejects all stored Recruits from the
-    /// exit side in a rapid stream, one after another. Ejected Recruits are unchanged — they return to the field as
-    /// normal Recruits. This only affects StoredRecruits (the unreserved pool)": every unit of each building's pool
-    /// comes out through its exit doorway, one at a time (`sim/holding.rs`). "Only available if StoredRecruits is not
-    /// empty" (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`).
+    /// `factions/cults/structures/armory.md > Eject All`: every unit of each building's pool
+    /// comes out through its exit doorway, one at a time (`sim/holding.rs`), unchanged. It only affects the unreserved
+    /// pool, and is only available if that is not empty (`factions/cults/structures/armory.md >
+    /// ObjectInterfaceState[Armory]`).
     EjectAll,
-    /// A tech building's **A/S/D/F** (`factions/cults/structures/README.md > Choosing Recruits, Release and
-    /// Eject All`: "**Tech buildings** (Temple, Gunworks, Machine Shop, Shrine): DefaultState has **one button per
-    /// kind** [...]: pressing one sends **one** Recruit of that kind out of the exit at once (no queue)"): the unit of
-    /// this kind that entered first leaves through the exit doorway, as an ejected one does (`sim/holding.rs`). A
+    /// A tech building's A/S/D/F (`factions/cults/structures/README.md > Choosing Recruits, Release and
+    /// Eject All`): the unit of
+    /// this kind that entered first leaves through the exit doorway at once, as an ejected one does (`sim/holding.rs`).
+    /// A
     /// pool building releases by its queue instead (`ProductionCommand::Release`).
     ReleaseOne(RecruitKind),
 }
@@ -147,40 +142,36 @@ pub enum Ability {
     /// the Peacekeeper (Shielded)'s Lower Shield.
     RiotShield { raise: bool },
     /// `factions/colonists/units/drone.md > Assigned Drop-off > Set Drop-off Location command`: the workers'
-    /// AssignedDropOff becomes this drop-off of their owner's, an Egress Node. It "does not interrupt the Drone's
-    /// current action": a return trip under way turns to it (`crate::orders::gather`).
+    /// AssignedDropOff becomes this drop-off of their owner's, an Egress Node. It doesn't interrupt the Drone's
+    /// current action: a return trip under way turns to it (`crate::orders::gather`).
     SetDropOff(ObjectId),
     /// `factions/colonists/units/weapon_conversion.md > Convert Command`: each unit's target form flips, a Sabre
     /// Legionnaire's to the Rifle Legionnaire and the other way round, and the unit converts in place to it over 4
-    /// frames (`crate::conversion`, plan decision T26; design change 0198: "Pressing R **flips the unit's target
-    /// form**"). Its orders stay (`factions/colonists/units/weapon_conversion.md > Orders are kept`, design change
-    /// 0150).
+    /// frames (`crate::conversion`). Its orders stay (`factions/colonists/units/weapon_conversion.md > Orders are
+    /// kept`).
     Convert,
-    /// `factions/gdo/units/drone_operator.md > Drone Stock`: "**Build Drone** is one of the Drone Operator's
-    /// abilities: once its drone has been used, it purchases/builds a replacement" (plan decision T89): each unit buys
-    /// one item more for its stock (`crate::stock`), paid at the press, over its type's frames. Its orders stay. Refused
+    /// `factions/gdo/units/drone_operator.md > Drone Stock`: each unit buys
+    /// one item more for its stock (`crate::stock`), paid at the press, over its type's frames. Its orders stay.
+    /// Refused
     /// while its stock is full, while it buys one, and while its drone is out.
     Buy,
-    /// `factions/cults/units/disciple.md > Spells > Mirage`: "An **instant** spell: the Disciple creates **4
-    /// illusions** of itself" (`crate::mirage`): each unit pays its cost, ends its Shroud channel ("Casting it cancels
-    /// Shroud") and makes its new illusions, its old ones vanishing. Its other orders stay. Refused for a unit that
-    /// can't pay ("**50 energy**") and for an illusion ("**No spells**: illusions can't cast").
+    /// `factions/cults/units/disciple.md > Spells > Mirage`: an instant spell (`crate::mirage`): each unit pays its
+    /// cost, ends its Shroud channel and makes its new illusions, its old ones vanishing. Its other orders stay.
+    /// Refused for a unit that can't pay and for an illusion, which can't cast.
     Mirage,
     /// `factions/syndicate/units/shadebringer.md > Sludge (toggle)`: switch the Sludge on (`on`) or off
     /// (`crate::patches`): on, each unit lays its trail of sludge and drains its tank, until it is switched off or its
     /// tank is empty. The command says which, as the Riot Shield's does, so that it means the same to every unit of a
-    /// group: the panel sends on unless every unit it goes to has it on already. "Toggles follow the mode-switch rule
-    /// (keep orders, not queueable)". Switching on is refused for a unit whose tank is empty ("a toggle can be switched
-    /// on with **any charge** left in its tank", design change 0369).
+    /// group: the panel sends on unless every unit it goes to has it on already. A toggle keeps orders and isn't
+    /// queueable. Switching on is refused for a unit whose tank is empty; any charge left in the tank is enough.
     Sludge { on: bool },
     /// `factions/syndicate/units/shadebringer.md > Cover (toggle)`: switch the Cover on or off, by the
-    /// Sludge's rule (`crate::patches`), with its own tank. Slice M6-SC gives the Shadebringer that tank and the smoke
-    /// it lays: until then no unit has it, and the gate refuses the press (`Reject::LacksAbility`).
+    /// Sludge's rule (`crate::patches`), with its own tank. No unit has that tank yet, and the gate refuses the press
+    /// (`Reject::LacksAbility`).
     Cover { on: bool },
     /// `factions/syndicate/units/laser_battery.md > Amplify (ability)`: each unit's next surge uses its whole energy
-    /// pool (`crate::surge`; design change 0369: "pressing it makes the next surge use the whole battery. It does not
-    /// fire at once"). "Usable mobile and deployed; not queueable" (`factions/syndicate/units/laser_battery.md >
-    /// Placeholder stats`): its orders stay.
+    /// pool (`crate::surge`); it does not fire at once. Usable mobile and deployed, not queueable
+    /// (`factions/syndicate/units/laser_battery.md > Placeholder stats`): its orders stay.
     Amplify,
 }
 
@@ -215,7 +206,7 @@ pub enum DebugCommand {
     /// Spawn an object for any owner, bypassing costs and placement rules. A unit's box must be clear of blocked
     /// tiles and of the other units of its layer; a blocking footprint must not cover a unit; a footprint must not
     /// overlap another, except a plate's its patch's (`ObjectKind::may_overlap`); a structure needs flat ground,
-    /// but for an underground expansion (`ObjectDef::needs_flat_ground`, design change 0005).
+    /// but for an underground expansion (`ObjectDef::needs_flat_ground`).
     Spawn {
         kind: ObjectKind,
         owner: Option<PlayerId>,
@@ -237,7 +228,7 @@ pub enum DebugCommand {
     /// different players without the fight that would follow.
     SetAutoTargeting { on: bool },
     /// Set `player`'s banks: Space Crystals and Supplies (`factions/gdo/overview.md > GDOResources`), and Alloys,
-    /// Essence and Flux (`factions/colonists/overview.md > ColonistResources`, plan decision T21), whoever issues it.
+    /// Essence and Flux (`factions/colonists/overview.md > ColonistResources`), whoever issues it.
     /// For tests and QA runs of the economy; a game's starting banks come from the Starting Conditions.
     SetResources {
         player: PlayerId,
@@ -266,7 +257,7 @@ pub enum DebugCommand {
     /// stays as MaxHP goes up, HP drops to a lower MaxHP only if above it). Rejected for an object that isn't a unit,
     /// and for Augmentations to a unit that can't have them (`Reject::NotAugmentable`).
     SetAugmentation { id: ObjectId, augmentation: Augmentation },
-    /// Play on with `rules` from the next tick on (plan decision T66, `crate::ruleset`): their numbers apply
+    /// Play on with `rules` from the next tick on (`crate::ruleset`): their numbers apply
     /// as the tick of the command ends, every object keeping its state, its HP and Shields following their new maxima
     /// with the damage kept (`transform::follow_max`) and its energy at most its new MaxEnergy; what is under way goes
     /// on by the new numbers (a refund, for one, at the new price), and what is fixed as it starts (a shot in flight, a

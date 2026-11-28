@@ -49,10 +49,9 @@ pub struct Object {
     pub prev_facing: f32,
     /// Current HP of destructible objects. Fractional (`systems/combat.md > MinimumDamage`).
     pub hp: Option<f32>,
-    /// Current Shields (`systems/combat.md > Shields`; plan decision T18; `shields`): `Some` for an object whose
+    /// Current Shields (`systems/combat.md > Shields`; `shields`): `Some` for an object whose
     /// kind has MaxShields, the Colonists' units and buildings, from 0 to its maximum now (`Object::max_shields`);
-    /// `None` for everything else. Fractional, as HP. Optional in files: an object saved before it existed loads with
-    /// full Shields (`sim/load.rs`).
+    /// `None` for everything else. Fractional, as HP. Optional in files (full Shields when absent: `sim/load.rs`).
     #[serde(default)]
     pub shields: Option<f32>,
     /// Footprint of tile-based objects (structures, resources).
@@ -66,7 +65,7 @@ pub struct Object {
     /// Units that can attack: the attack sequence (`systems/combat.md`; `combat`).
     pub attack: Option<AttackState>,
     /// Units that carry a Riot Shield: how far up it is, the way it goes being the unit's type
-    /// (`factions/gdo/units/peacekeeper.md > Riot Shield`, design change 0173; `riot_shield`).
+    /// (`factions/gdo/units/peacekeeper.md > Riot Shield`; `riot_shield`).
     pub riot_shield: Option<RiotShield>,
     /// A structure that mines, standing on a Space Crystals patch: the patch and its mining cycle
     /// (`factions/gdo/economy.md > ExtractionPlate`; `economy::mining`). `None` for everything else, a plate on bare
@@ -90,57 +89,47 @@ pub struct Object {
     #[serde(default)]
     pub worker: Option<Worker>,
     /// An object transforming into its kind, a building being warped in from a Beacon: what it was, its progress
-    /// and what it paid (`factions/colonists/economy.md > Warp In`, plan decision T15; `transform`, which also gives
-    /// its interpolated maxima, `Object::max_hp`). `None` for everything else. Optional in files, so that states
-    /// saved before it existed still load.
+    /// and what it paid (`factions/colonists/economy.md > Warp In`; `transform`, which also gives
+    /// its interpolated maxima, `Object::max_hp`). `None` for everything else. Optional in files.
     #[serde(default)]
     pub transform: Option<Transform>,
     /// A Legionnaire whose form isn't its type yet: the form it has, and the frames left of its conversion under way
-    /// (`factions/colonists/units/weapon_conversion.md`, plan decision T26, design change 0198; `conversion`).
-    /// `None` for everything else. Optional in files, so that states saved before it existed still load, and so do
-    /// those saved before design change 0198 (`conversion::saved`).
+    /// (`factions/colonists/units/weapon_conversion.md`; `conversion`).
+    /// `None` for everything else. Optional in files (`conversion::saved`).
     #[serde(default, deserialize_with = "crate::conversion::saved")]
     pub conversion: Option<Conversion>,
-    /// A Tunnel: its tier (`factions/syndicate/tunnels.md > Tunnel > Tiers`, plan decision T39; `tunnel`), which its
+    /// A Tunnel: its tier (`factions/syndicate/tunnels.md > Tunnel > Tiers`; `tunnel`), which its
     /// MaxHP follows (`Object::max_hp`). `None` for everything else. Optional in files, and left out of them while
-    /// `None`, so that states saved before it existed still load.
+    /// `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tunnel: Option<TunnelState>,
     /// A site, a structure under construction on its site: its progress and the unit that builds it
-    /// (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`, plan decision T31, slice M4-E;
+    /// (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`;
     /// `construction::site`, which also gives its maximum HP by the ConstructionHP Rule, `Object::max_hp`). `None` for
-    /// everything else. Optional in files, and left out of them while `None`, so that states saved before it existed
-    /// still load and those without a site are as they were.
+    /// everything else. Optional in files, and left out of them while `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub construction: Option<Construction>,
-    /// A neutral expansion's decay (`factions/syndicate/tunnels.md > Losing Tunnels`: "They **slowly lose HP** until
-    /// destroyed", slice M4-H, `sim/tunnels.rs`): how much of its MaxHP it has lost to it, counted out exactly per tick
+    /// A neutral expansion's decay (`factions/syndicate/tunnels.md > Losing Tunnels`; `sim/tunnels.rs`): how much of
+    /// its MaxHP it has lost to it, counted out exactly per tick
     /// from the tick its Tunnel fell until it is reclaimed or destroyed. `None` for everything else. Optional in files,
-    /// and left out of them while `None`, so that states saved before it existed still load and those without one are
-    /// as they were.
+    /// and left out of them while `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decay: Option<Progress>,
     /// A turret with a pop-up form: where it is between underground and the surface
-    /// (`factions/syndicate/structures/laser_turret.md > Pop-up turret`, plan decision T50, slices M4-S2 and M5-Y;
-    /// `popup`), set from its first tick, lowered. `None` for everything else. Optional in files, and left out of them
-    /// while `None`, so that states saved before it existed still load and those without a turret are as they were.
+    /// (`factions/syndicate/structures/laser_turret.md > Pop-up turret`; `popup`), set from its first tick, lowered.
+    /// `None` for everything else. Optional in files, and left out of them while `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub popup: Option<PopUp>,
-    /// A Cults unit's lineage (plan decision T56, slice M5-A), one entry per Recruit the unit embodies (the Director's
-    /// amendment to T56 for design change 0319, slice M5-C): the Recruitment Hall that produced each
-    /// (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: "Each Recruit tracks which Recruitment
-    /// Hall produced it. This lineage persists when a Recruit is trained into another unit. A trained unit's Unit
-    /// Control cost equals the number of Recruits consumed to produce it, with each point of cost attributed to the
-    /// originating hall of the respective Recruit"). A Recruit has one entry, the Hall that made it
-    /// (`Sim::release_unit`, slice M5-C; the starting Hall's for the starting Recruits, slice M5-B); a unit trained
-    /// from several Recruits, a Seeker from two, has one per Recruit consumed, the same Hall perhaps twice (slice M5-F2
-    /// joins the consumed Recruits' entries, `Sim::train`). Each entry is a point of Unit Control used at its Hall
+    /// A Cults unit's lineage, one entry per Recruit the unit embodies: the Recruitment Hall that produced each
+    /// (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`). A Recruit has one entry, the Hall
+    /// that
+    /// made it (`Sim::release_unit`; the starting Hall's for the starting Recruits); a unit trained
+    /// from several Recruits, a Seeker from two, has one per Recruit consumed, the same Hall perhaps twice
+    /// (`Sim::train` joins the consumed Recruits' entries). Each entry is a point of Unit Control used at its Hall
     /// (`crate::recruitment::Lineages`); an entry whose Hall is gone stays, and is an orphaned point, which counts
     /// toward the global usage only (`factions/cults/structures/recruitment_hall.md > On Destruction`). Empty for
     /// everything else, and for a Cults unit that no Hall produced (a map's or a debug spawn's), whose whole cost is
-    /// orphaned (design change 0344: "Recruits no Hall produced [...] are orphans from the start"). A kind change keeps
-    /// it (`Sim::change_kind`). Optional in files, and left out of them while empty, so that states saved before it
-    /// existed still load and those without one are as they were.
+    /// orphaned. A kind change keeps it (`Sim::change_kind`). Optional in files, and left out of them while empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lineage: Vec<ObjectId>,
     /// A Cults infantry unit's Augmentations (`factions/cults/augmentation.md > AugmentationState (per unit
@@ -153,75 +142,70 @@ pub struct Object {
     /// it existed load and those without one hash as they did.
     #[serde(default, skip_serializing_if = "Augmentation::is_none")]
     pub augmentation: Augmentation,
-    /// The energy of an object whose type has an energy pool (`ObjectDef::energy`, plan decision T75;
+    /// The energy of an object whose type has an energy pool (`ObjectDef::energy`;
     /// `crate::energy`), the Disciple's: a whole number of [`crate::energy::ONE`]s, a point each, from 0 to its type's
     /// maximum. It comes with the type's start, as the object comes into the game or becomes of the type
-    /// (`Sim::change_kind`), and regenerates every tick (`crate::energy::step`). `None` for every other object. Optional
-    /// in files and left out of them while `None`, and hashed only while set, so that states saved before it existed
-    /// load (`sim/load.rs`: an object of such a type at its start) and those without one hash as they did.
+    /// (`Sim::change_kind`), and regenerates every tick (`crate::energy::step`). `None` for every other object.
+    /// Optional
+    /// in files and left out of them while `None`, and hashed only while set (`sim/load.rs`: an object of such a type
+    /// at
+    /// its start when absent).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub energy: Option<u32>,
-    /// The defeated player whose research a neutral unit keeps (design change 0379, `core/game_rules.md > On
-    /// Defeat`: "the defeated player's completed research is **frozen** at the moment of defeat and keeps applying to
-    /// their former units"): its owner, set as it turns neutral (`economy::defeat`) if its stats follow research, as a
+    /// The defeated player whose research a neutral unit keeps (`core/game_rules.md > On Defeat`): its owner, set as
+    /// it turns neutral (`economy::defeat`) if its stats follow research, as a
     /// unit with an Augmentation's do (the only research so far). Their research is frozen with no copy of it: a
-    /// defeated player owns no structure (plan decision T8), so completes no research again
+    /// defeated player owns no structure, so completes no research again
     /// (`Sim::complete_research`). Only research reads it (`augmentation::Research::levels_of`): for everything else
     /// the unit is no one's. `None` for every other object. Optional in files and left out of them while `None`, and
-    /// hashed only while set, so that states saved before it existed load and those without one hash as they did.
+    /// hashed only while set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kept_research: Option<PlayerId>,
-    /// The buffs a unit holds (plan decision T75, `crate::buffs`): each an area ability's effect until its
-    /// end (`factions/cults/structures/shrine.md > Abilities`: "qualifying units inside the area when the ability is
-    /// cast receive the buff for its duration and keep it even if they leave the area"), at most one of each ability
-    /// ("effects of the same ability **don't stack**"), in the abilities' order. It stays with the unit inside a
+    /// The buffs a unit holds (`crate::buffs`): each an area ability's effect until its
+    /// end (`factions/cults/structures/shrine.md > Abilities`), at most one of each ability, in the abilities' order.
+    /// It stays with the unit inside a
     /// building, and through a change of kind while the ability affects the new kind (`Sim::change_kind`). Empty for
-    /// every other object. Optional in files and left out of them while empty, and hashed only then, so that states
-    /// saved before it existed load and those without one hash as they did.
+    /// every other object. Optional in files and left out of them while empty, and hashed only then.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub buffs: Vec<Buff>,
-    /// A unit's stock (plan decision T89, `crate::stock`): the items its type carries (`UnitDef::stock`), the
+    /// A unit's stock (`crate::stock`): the items its type carries (`UnitDef::stock`), the
     /// Drone Operator's drones, and the purchase under way. `None` for every other object. Optional in files and left
-    /// out of them while `None`, and hashed only while set, so that states saved before it existed load and those
-    /// without one hash as they did.
+    /// out of them while `None`, and hashed only while set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stock: Option<Stock>,
-    /// A launched drone's leash (plan decision T91, `crate::tether`): the operator that launched it, whose
+    /// A launched drone's leash (`crate::tether`): the operator that launched it, whose
     /// [`Object::drone`] it is, and the tick its battery runs out in. `None` for every other object, a drone a debug
     /// command spawned among them. Optional in files, left out of them and hashed only while set, as [`Object::stock`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tether: Option<Tether>,
-    /// The drone an operator has out (plan decision T91, `crate::tether`), whose [`Object::tether`] names it:
-    /// "Only **one drone can be active at a time** per operator", and "The Drone Operator **cannot move** while it has
-    /// a drone active" (`combat::may_move`). `None` while it has none out, and for every other object. Optional in
+    /// The drone an operator has out (`crate::tether`), whose [`Object::tether`] names it: only one drone can be
+    /// active at a time per operator, and the operator can't move while it has
+    /// a drone active (`combat::may_move`). `None` while it has none out, and for every other object. Optional in
     /// files, left out of them and hashed only while set, as [`Object::stock`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drone: Option<ObjectId>,
-    /// The wait after a cast of an ability with a cooldown (`AbilityDef::cooldown`, plan decision T92), under
-    /// way: the Radar Station's Scan's, "**cooldown 60 seconds** (960 frames) [...] Each Radar Station has its own
-    /// cooldown" (`factions/gdo/structures/radar_station.md > Placeholder stats`). It casts again once the wait is
+    /// The wait after a cast of an ability with a cooldown (`AbilityDef::cooldown`), under
+    /// way: the Radar Station's Scan's (`factions/gdo/structures/radar_station.md > Placeholder stats`), each Radar
+    /// Station having its own cooldown. It casts again once the wait is
     /// over. Set by the cast, from the tick of the cast on; each tick's economy phase takes it on by its owner's Power
-    /// ratio, a consumer's slowed at negative Power (design change 0423, `crate::cooldown`), and drops it once done.
-    /// `None` for every other object, and once the wait is over. In place of the plan's `cooldown_until`, a tick, which
-    /// the Power ratio can't slow. Optional in files and left out of them while `None`, and hashed only while set, so
-    /// that states saved before it existed load and those without one hash as they did.
+    /// ratio, a consumer's slowed at negative Power (`crate::cooldown`), and drops it once done.
+    /// `None` for every other object, and once the wait is over. It is counted down rather than stored as a tick
+    /// (`cooldown_until`), which the Power ratio can't slow. Optional in files and left out of them while `None`, and
+    /// hashed only while set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cooldown: Option<Progress>,
-    /// An aircraft's ammo and base (plan decision T88, `crate::aircraft`): the rounds it has left and the
+    /// An aircraft's ammo and base (`crate::aircraft`): the rounds it has left and the
     /// Airfield it is assigned to (`factions/gdo/structures/airfield.md > Aircraft Support`), for a unit whose type
     /// has ammo (`UnitDef::ammo`, the Hornet). `None` for every other object. Optional in files and left out of them
-    /// while `None`, and hashed only while set, so that states saved before it existed load (an aircraft's with full
-    /// ammo, unassigned: `sim/load.rs`) and those without one hash as they did.
+    /// while `None`, and hashed only while set (`sim/load.rs`: full ammo, unassigned when absent).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aircraft: Option<AircraftState>,
     /// An illusion's parent (`crate::mirage`; `factions/cults/units/disciple.md > Spells > Mirage`): the
-    /// Disciple whose Mirage made it, of its kind, which it vanishes with ("an illusion lasts until it **dies**, its
-    /// **parent dies**, or the parent **casts Mirage again**"). The illusion is an object of its parent's kind, so that
-    /// every enemy sees a Disciple ("exactly like a Disciple, on the map and when selected; enemies can't tell them
-    /// apart"): what this link makes of it (double damage, no Unit Control, no energy and no spell of its own, its
+    /// Disciple whose Mirage made it, of its kind, which it vanishes with. The illusion is an object of its parent's
+    /// kind, so that every enemy sees a Disciple:
+    /// what this link makes of it (double damage, no Unit Control, no energy and no spell of its own, its
     /// parent's energy shown, its parent's channel mirrored) is read from it, and only its owner's client shows it.
-    /// `None` for every other object. Optional in files and left out of them while `None`, and hashed only while set,
-    /// so that states saved before it existed load and those without one hash as they did.
+    /// `None` for every other object. Optional in files and left out of them while `None`, and hashed only while set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub illusion_of: Option<ObjectId>,
     /// `systems/controls/behaviors.md > BaseAutoTargeting > Responding to attack while idle`: the enemy whose hit last
@@ -231,11 +215,10 @@ pub struct Object {
     /// states saved before it existed load and those without one hash as they did.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attacked_by: Option<ObjectId>,
-    /// A unit's tanks and their toggles (plan decision T93, `crate::patches`): how much of each charge it has
+    /// A unit's tanks and their toggles (`crate::patches`): how much of each charge it has
     /// used, whether its toggle is on, and where it laid its trail's last patch, for a unit whose type has tanks
     /// (`UnitDef::tanks`, the Shadebringer). `None` for every other object. Optional in files and left out of them
-    /// while `None`, and hashed only while set, so that states saved before it existed load (a Shadebringer's full and
-    /// off: `sim/load.rs`) and those without one hash as they did.
+    /// while `None`, and hashed only while set (`sim/load.rs`: full and off when absent).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tanks: Option<Tanks>,
     /// A unit's thrusts (`crate::thrust`; `factions/syndicate/units/prism.md > Movement`): the charges it has spent and
@@ -284,11 +267,9 @@ impl Object {
     }
 
     /// Where the object counts as being for vision, targeting, the grids and selection: its position, which
-    /// only a Glider's leaves the map (`systems/units.md > Air Collision`: "Gliders may unavoidably travel a little
-    /// outside the map edge while turning or circling"), clamped onto the map, to the nearest point of the nearest edge
-    /// tile (`Map::clamp_point`): "A Glider outside the map edge **stays visible and attackable as if it were at the
-    /// nearest edge tile**" (design change 0047: "For vision and targeting, clamp an out-of-map Glider's position to
-    /// the nearest edge tile"; plan decision T81). Only the movement and the client's drawing read the true position.
+    /// only a Glider's leaves the map (`systems/units.md > Air Collision`), clamped onto the map, to the nearest point
+    /// of the nearest edge tile (`Map::clamp_point`): a Glider outside the map edge stays visible and attackable as if
+    /// it were at the nearest edge tile. Only the movement and the client's drawing read the true position.
     pub fn map_pos(&self, map: &Map) -> Vec2 {
         map.clamp_point(self.pos)
     }

@@ -5,44 +5,42 @@
 //! - **The capability** ([`Constructor`], `Object::constructor`): the design's instance state
 //!   (`factions/gdo/structures/deployment_center.md > DeploymentCenterInstanceState`, `factions/gdo/economy.md >
 //!   ExtractionFacilityInstanceState`: CurrentConstruction, ConstructionProgress, ReadyToPlace) as one of three states:
-//!   idle, constructing, or holding a building ready to place. The design's menus allow no other ("Other build options
-//!   unavailable" while it constructs or holds a ready building), so a constructor never does both, and holds one ready
-//!   building at most (design change 0071: "GDO builders have only one ready building at a time"). A structure type
+//!   idle, constructing, or holding a building ready to place. The design's menus allow no other, so a constructor
+//!   never does both, and holds one ready building at most. A structure type
 //!   with a `Constructs` list (`StructureDef::constructs`, its [`Recipe`]s) is a constructor.
 //! - **Commands** ([`ConstructionCommand`], in `Command::Construction`): Construct, Cancel Construction, Cancel
 //!   Ready Building and Place (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`,
 //!   `factions/gdo/economy.md > ObjectInterfaceState[ExtractionFacility]`), for the player's own constructors. The
 //!   command gate (`Sim::validate`) checks them, and applying them goes through the same check (`sim/construction.rs`).
-//!   A command goes to every constructor it names that can carry it out, in id order (no smart-casting, design change
-//!   0071), except Place: one building is placed by one constructor. The Colonists' Warp In and its cancel are
-//!   construction commands too (plan decision T22), for their Beacons and the buildings being warped in:
-//!   `crate::transform`.
-//! - **Costs and refunds** (plan decision T7): Construct pays the building's cost when it applies, from the bank as
+//!   A command goes to every constructor it names that can carry it out, in id order (no smart-casting), except
+//!   Place: one building is placed by one constructor. The Colonists' Warp In and its cancel are
+//!   construction commands too, for their Beacons and the buildings being warped in: `crate::transform`.
+//! - **Costs and refunds**: Construct pays the building's cost when it applies, from the bank as
 //!   the earlier commands of the tick and the earlier constructors of the command left it, and is refused when the
-//!   bank is short ("Only available if player has sufficient Space Crystals"). Cancelling refunds through
-//!   [`Refund`]: in full while constructing, 75% rounded down once ready
+//!   bank is short. Cancelling refunds through [`Refund`]: in full while constructing, 75% rounded down once ready
 //!   (`factions/gdo/structures/deployment_center.md > Cancellation`, `factions/gdo/economy.md > ExtractionFacility >
 //!   Cancellation`). A constructor that leaves the game refunds the same way, as if cancelled,
 //!   through the removal path (`Sim::remove_objects`). Each refund says what went back
 //!   (`SimEvent::ConstructionCancelled`).
-//! - **Progress** ([`step`], in the economy phase; plan decisions T5 and T6): a construction advances each tick by
+//! - **Progress** ([`step`], in the economy phase): a construction advances each tick by
 //!   its constructor's speed (`PowerSummary::speed`), in [`RATIO_ONE`]s of a frame at full speed, and is ready once
 //!   it reaches its recipe's frames. The Deployment Center, a power producer, builds at full speed whatever the
-//!   power; the Extraction Facility, a consumer, at the power ratio (design change 0089, `factions/gdo/overview.md >
-//!   GDOResources > Power`). The ratio is rounded up, so a plate at 30/51 takes exactly 400 × 51/30 = 680 ticks.
+//!   power; the Extraction Facility, a consumer, at the power ratio (`factions/gdo/overview.md > GDOResources >
+//!   Power`). The ratio is rounded up, so a plate at 30/51 takes exactly 400 × 51/30 = 680 ticks.
 //!   The first frame is the tick of the command that starts the construction, which applies before the economy
-//!   phase (`docs/architecture/economy.md > Economy > Recipe timing`): ordered in tick `t`, a Generator (240 frames) is ready at
-//!   the end of tick `t + 239`, and a Place can put it on the map from tick `t + 240`.
+//!   phase (`docs/architecture/economy.md > Economy > Recipe timing`): ordered in tick `t`, a Generator (240 frames) is
+//!   ready at the end of tick `t + 239`, and a Place can put it on the map from tick `t + 240`.
 //! - **Placing** (`factions/gdo/structures/deployment_center.md > AwaitingPlacement`, `factions/gdo/economy.md >
 //!   ExtractionFacility > AwaitingPlacement`): Place puts the ready building on the map in its own tick, where the
-//!   placement check in Command mode (`crate::placement`) allows it when the command applies (plan decision T4): the
+//!   placement check in Command mode (`crate::placement`) allows it when the command applies: the
 //!   footprint's tiles flat, Buildable, Visible and free, at least one in the build area, a plate onto an uncovered
 //!   patch. A Place the check refuses at that moment leaves the building ready, and the sim reports why
 //!   (`SimEvent::PlacementRefused`). The new structure counts for its owner's power and build area at once, blocks
 //!   ground units from the same tick's movement on (phase 5b), joins its owner's planning grids at the end of the tick
-//!   (`paths::sync_known`), and works from the next tick on (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`).
-//! - **Not built** (`artifacts/director/m2-plan.md` 1.2): tech prerequisites, as none of the buildings with a cost and
-//!   a time has one; ConstructionHP, as GDO buildings are placed whole.
+//!   (`paths::sync_known`), and works from the next tick on (`docs/architecture/tick-pipeline.md > Tick pipeline >
+//!   Spawn tick`).
+//! - **Not built**: tech prerequisites, as none of the buildings with a cost and a time has one; ConstructionHP, as
+//!   GDO buildings are placed whole.
 //!
 //! The on-site construction of worker-built structures, which has ConstructionHP, is [`site`].
 
@@ -68,7 +66,7 @@ pub enum Constructor {
     /// No CurrentConstruction and no ReadyToPlace: its BuildMenu offers its buildings.
     #[default]
     Idle,
-    /// CurrentConstruction: `kind`. `progress` is its ConstructionProgress in fixed point (plan decision T6):
+    /// CurrentConstruction: `kind`. `progress` is its ConstructionProgress in fixed point:
     /// [`RATIO_ONE`] for each frame done at full speed; it is ready at its recipe's `frames × RATIO_ONE`.
     Constructing { kind: ObjectKind, progress: u32 },
     /// ReadyToPlace: `kind`, built and waiting to be placed.
@@ -134,13 +132,13 @@ pub enum ConstructionCommand {
     /// the building's cost and "sets CurrentConstruction". Only for a building on the constructor's `Constructs`
     /// list, by an idle constructor, while the bank covers the cost.
     Construct(ObjectKind),
-    /// `X: Cancel Construction`: "refunds full cost, clears CurrentConstruction".
+    /// `X: Cancel Construction`: refunds the full cost, clears CurrentConstruction.
     CancelConstruction,
-    /// `X: Cancel Ready Building` (the Extraction Facility's `X: Cancel Ready Plate`): "refunds 75% cost (rounded
-    /// down), clears ReadyToPlace".
+    /// `X: Cancel Ready Building` (the Extraction Facility's `X: Cancel Ready Plate`): refunds 75% of the cost (rounded
+    /// down), clears ReadyToPlace.
     CancelReady,
-    /// `AwaitingPlacement > Left-click`: "places building at the ghost's position and rotation, clears
-    /// ReadyToPlace": the ready building, with the top-left tile of its footprint at `origin`, turned by
+    /// `AwaitingPlacement > Left-click`: places the building at the ghost's position and rotation, clears
+    /// ReadyToPlace: the ready building, with the top-left tile of its footprint at `origin`, turned by
     /// `orientation` (`core/entities.md > Structure Type`; optional in files, unturned by default). Only where the
     /// placement check allows it when the command applies; one constructor places one building.
     Place {
@@ -148,11 +146,11 @@ pub enum ConstructionCommand {
         #[serde(default, skip_serializing_if = "BuildingOrientation::is_default")]
         orientation: BuildingOrientation,
     },
-    /// `factions/colonists/economy.md > Warp In > Warp In Command` (plan decision T22, `crate::transform`): "Left-click
-    /// confirms the footprint and begins the transformation. The Beacon is consumed and begins transforming in place
-    /// into the selected building": a `kind` from the Beacon's Constructs List, turned by `orientation` (optional in
+    /// `factions/colonists/economy.md > Warp In > Warp In Command` (`crate::transform`): left-click
+    /// confirms the footprint and begins the transformation; the Beacon is consumed and begins transforming in place
+    /// into the selected building: a `kind` from the Beacon's Constructs List, turned by `orientation` (optional in
     /// files, unturned by default). No position: the footprint follows from the Beacon and the orientation
-    /// (`crate::transform::warp_in_footprint`, design change 0121). One Beacon, not transforming, while the bank
+    /// (`crate::transform::warp_in_footprint`). One Beacon, not transforming, while the bank
     /// covers the cost, which it pays at once, and where the placement check allows the Warp In when the command
     /// applies (`crate::placement::Method::WarpIn`: every tile Visible, every tile but the Beacon's own clear).
     WarpIn {
@@ -160,8 +158,9 @@ pub enum ConstructionCommand {
         #[serde(default, skip_serializing_if = "BuildingOrientation::is_default")]
         orientation: BuildingOrientation,
     },
-    /// `factions/colonists/economy.md > Warp In > Cancel Warp In` (and slice M3-F's Cancel Deployment, both on X; plan
-    /// decision T22): every transforming object named turns back into what it was, and its owner gets back 75% of what
+    /// `factions/colonists/economy.md > Warp In > Cancel Warp In` (and Cancel Deployment, both on X;
+    /// `crate::transform`):
+    /// every transforming object named turns back into what it was, and its owner gets back 75% of what
     /// it paid, rounded down.
     CancelTransform,
 }
@@ -183,7 +182,7 @@ pub(crate) fn constructor_for(kind: ObjectKind) -> Option<Constructor> {
 
 /// Why `o` can't start constructing `kind` while its owner's bank holds `crystals`, if it can't; else the recipe it
 /// would follow. In this order: `kind` isn't on its `Constructs` list ([`Reject::CannotConstruct`]), it constructs
-/// or holds a building ready ([`Reject::ConstructorBusy`]: "Other build options unavailable"), the bank doesn't
+/// or holds a building ready ([`Reject::ConstructorBusy`]), the bank doesn't
 /// cover the cost ([`Reject::InsufficientCrystals`]).
 pub(crate) fn can_start(o: &Object, kind: ObjectKind, crystals: u32) -> Result<&'static Recipe, Reject> {
     let recipe = recipe(o.kind, kind).ok_or(Reject::CannotConstruct(kind))?;
@@ -227,7 +226,7 @@ pub(crate) fn step(
         let Some(recipe) = recipe(o.kind, kind) else {
             continue;
         };
-        // Design change 0089: the Deployment Center at full speed, the Extraction Facility at the power ratio.
+        // The Deployment Center at full speed, the Extraction Facility at the power ratio.
         let speed = power.get(&owner).copied().unwrap_or_default().speed(o.kind);
         if advance(progress, speed, recipe) {
             o.constructor = Some(Constructor::Ready { kind });

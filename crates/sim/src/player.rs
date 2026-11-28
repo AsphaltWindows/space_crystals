@@ -36,45 +36,45 @@ pub struct Player {
     pub name: String,
     pub faction: Faction,
     /// `factions/gdo/overview.md > Space Crystals` (every faction's): the bank. A game starts it at the player's
-    /// faction's Starting Conditions (slice M2-F1; `factions/gdo/economy.md > Starting Conditions`: 100,
-    /// `crate::StartingConditions`); `DebugCommand::SetResources` sets it. Optional in files, so that states saved
-    /// before it existed still load.
+    /// faction's Starting Conditions (`factions/gdo/economy.md > Starting Conditions`, `crate::StartingConditions`);
+    /// `DebugCommand::SetResources` sets it. Optional in files.
     #[serde(default)]
     pub crystals: u32,
     /// `factions/gdo/overview.md > Supplies`, `factions/syndicate/overview.md > Supplies`: the bank. A game starts it
     /// at the player's faction's Starting Conditions (`crate::StartingConditions`: the Syndicate's 1 Supply,
-    /// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`, slice M4-B; 0 for the GDO, whose supply loop is
-    /// deferred, design change 0077, and for the Colonists); each Supplies delivery of an Agent adds to it
-    /// (`economy::gathering`, slice M4-I), an Agent's Build order pays its price from it and a refund goes back to it
-    /// (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`, slice M4-E), and
-    /// `DebugCommand::SetResources` sets it. Optional in files, so that states saved before it existed still load.
+    /// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`; 0 for the GDO, whose supply loop is
+    /// deferred, and for the Colonists); each Supplies delivery of an Agent adds to it
+    /// (`economy::gathering`), an Agent's Build order pays its price from it and a refund goes back to it
+    /// (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`), and
+    /// `DebugCommand::SetResources` sets it. Optional in files.
     #[serde(default)]
     pub supplies: u32,
     /// The Colonists' refined resources (`factions/colonists/overview.md > ColonistResources > Alloys`,
-    /// `factions/colonists/overview.md > Essence`, `factions/colonists/overview.md > Flux`; plan decision T21):
-    /// counters only, at 0 from the start (`factions/colonists/economy.md > Starting Conditions`: "Starting Alloys,
-    /// Essence and Flux: 0"), until refining exists (question Q0043 point 1); only `DebugCommand::SetResources` changes
-    /// them. Every player has them, as every player has Supplies. Optional in files, so that states saved before they
-    /// existed still load.
+    /// `factions/colonists/overview.md > Essence`, `factions/colonists/overview.md > Flux`):
+    /// counters only, at 0 from the start (`factions/colonists/economy.md > Starting Conditions`),
+    /// until refining exists; only `DebugCommand::SetResources` changes
+    /// them. Every player has them, as every player has Supplies. Optional in files.
     #[serde(default)]
     pub alloys: u32,
     #[serde(default)]
     pub essence: u32,
     #[serde(default)]
     pub flux: u32,
-    /// The tick in which the player was defeated (`core/game_rules.md > Defeat Condition`, plan decision T8:
+    /// The tick in which the player was defeated (`core/game_rules.md > Defeat Condition`:
     /// their owned-structure count dropped to 0, `economy::defeat`); `None` while they are in the game. Final: a
-    /// defeated player stays defeated (`core/game_rules.md > On Defeat`). Optional in files, so that states saved
-    /// before it existed still load.
+    /// defeated player stays defeated (`core/game_rules.md > On Defeat`). Optional in files.
     #[serde(default)]
     pub defeated_at: Option<Tick>,
-    /// The technologies the player has completed (`core/tech_and_research.md > Research > Shared Rules` 1: "a
-    /// technology is researched once [...] and on completion applies to all of that player's eligible objects"; plan
-    /// decision T74): the Temple's (`crate::defs::Tech`), whose levels the amounts of the Augmentations follow
-    /// (`augmentation::Levels::of`). Empty as a game starts; a research that completes adds its technology
-    /// (`Sim::complete_research`) and nothing takes one away (Shared Rules 8: "completed research is permanent.
-    /// Losing the structure afterward does not revoke it"). Optional in files and left out of them while empty, so that
-    /// states saved before it existed still load, and hashed only while not empty (`crate::hash`).
+    /// The technologies the player has completed (`core/tech_and_research.md > Research > Shared Rules`: on completion
+    /// a
+    /// technology applies to all of that player's eligible objects): the Temple's (`crate::defs::Tech`), whose levels
+    /// the
+    /// amounts of the Augmentations follow (`augmentation::Levels::of`). Empty as a game starts; a research that
+    /// completes
+    /// adds its technology (`Sim::complete_research`) and nothing takes one away: completed research is permanent, and
+    /// losing the structure afterward does not revoke it. Optional in files and left out of them while empty, and
+    /// hashed
+    /// only while not empty (`crate::hash`).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub techs: BTreeSet<Tech>,
 }
@@ -93,8 +93,7 @@ impl Player {
     /// A player of `faction` as a game starts them: in the game, their Space Crystals and Supplies at the faction's
     /// Starting Conditions (`factions/gdo/economy.md > Starting Conditions`, `factions/colonists/economy.md >
     /// Starting Conditions`: 100 Space Crystals each; `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`:
-    /// 100 and 1 Supply, slice M4-B; `factions/cults/economy.md > Starting Conditions`: 0, slice M5-B), and the
-    /// refined resources at 0 (T21).
+    /// 100 and 1 Supply; `factions/cults/economy.md > Starting Conditions`: 0), and the refined resources at 0.
     pub fn starting(id: PlayerId, name: String, faction: Faction) -> Self {
         let start = StartingConditions::of(faction);
         Self {
@@ -146,16 +145,16 @@ impl Player {
     }
 
     /// Pays `amount` Space Crystals into the bank (mining, refunds). A bank already near the top saturates instead
-    /// of overflowing: only a debug command fills one that far (`docs/architecture/commands-events-replays.md > Commands, events and replays`:
-    /// numbers that come from input never panic the sim). So, unlike plan decision T7's sketch, no `debug_assert`
-    /// guards the saturation: `DebugCommand::SetResources` may set a bank to `u32::MAX`, and the plates then pay
-    /// into it.
+    /// of overflowing: only a debug command fills one that far (`docs/architecture/commands-events-replays.md >
+    /// Commands,
+    /// events and replays`: numbers that come from input never panic the sim). So no `debug_assert` guards the
+    /// saturation: `DebugCommand::SetResources` may set a bank to `u32::MAX`, and the plates then pay into it.
     pub fn credit_crystals(&mut self, amount: u32) {
         self.crystals = self.crystals.saturating_add(amount);
     }
 
     /// Takes `cost` Space Crystals from the bank if it holds that many, and says whether it did; a bank that is
-    /// short is left as it was (plan decision T7: a spend is refused, never taken below 0).
+    /// short is left as it was (a spend is refused, never taken below 0).
     #[must_use]
     pub fn spend_crystals(&mut self, cost: u32) -> bool {
         match self.crystals.checked_sub(cost) {
@@ -227,10 +226,10 @@ mod tests {
         assert_eq!(p.banks(), Banks::default());
     }
 
-    /// A game starts each player at their faction's Starting Conditions, the refined resources at 0 (plan decision
-    /// T21): the Syndicate with 100 Space Crystals and 1 Supply, and the GDO alike
+    /// A game starts each player at their faction's Starting Conditions, the refined resources at 0: the
+    /// Syndicate with 100 Space Crystals and 1 Supply, and the GDO alike
     /// (`factions/gdo/economy.md > Starting Conditions`); the Cults
-    /// with nothing, "**0 Space Crystals**" (`factions/cults/economy.md > Starting Conditions`, slice M5-B).
+    /// with nothing (`factions/cults/economy.md > Starting Conditions`).
     /// `set_banks` sets all five.
     #[test]
     fn players_start_with_their_factions_banks() {

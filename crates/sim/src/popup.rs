@@ -1,41 +1,40 @@
-//! The pop-up turret (plan decision T50, slice M4-S2; slice M5-Y, design changes 0358 to 0360): the Laser Turret —
-//! `factions/syndicate/structures/laser_turret.md`: "it is always a hidden **pop-up turret**, and is **only active
-//! inside its Tunnel's area** ... There is no upright form any more".
+//! The pop-up turret: the Laser Turret — `factions/syndicate/structures/laser_turret.md`. It is always a hidden
+//! pop-up turret, and is only active inside its Tunnel's area; there is no upright form.
 //!
 //! - **Every turret is a pop-up**: an object of a type with a pop-up form (`StructureDef::popup`) has a [`PopUp`]
 //!   state (`Object::popup`) from its first tick, lowered (`Sim::new_object`): its site too, which only a Tunnel builds
-//!   (`> Construction`: "The **site is hidden** like an expansion under construction"), and so it completes lowered.
-//!   The state is hashed and saved only while set, so the games without a turret are as they were.
+//!   (`factions/syndicate/structures/laser_turret.md > Construction`: the site is hidden like an expansion under
+//!   construction), and so it completes lowered. The state is hashed and saved only while set.
 //! - **Active only inside its Tunnel's area** ([`is_active`]): a turret in operation is active while it has a parent
 //!   Tunnel (`tunnel::area::parent`, the expansions' rule: an own Tunnel in operation whose current Tunnel Area fully
-//!   contains it). **A reading**: "in operation", as for reclaiming: an upgrading Tunnel's area is
-//!   its current tier's until the upgrade completes. An inactive turret is **lowered at once** and
-//!   stays down whatever it sees ([`step`]), so it never fires: a neutral one (`> When its Tunnel is lost`: "keeps its
-//!   **high underground armor** (a raised turret retracts at once; it never fires again while neutral)",
-//!   `sim/tunnels.rs`), and one that a map or a debug spawn stands outside every own Tunnel Area. **A reading** of
-//!   "retracts at once": down in the tick, with no retract frames, so that its armour is the underground one from that
-//!   tick (the high armour it "keeps"). A turret a Tunnel takes back is active again from the next step.
+//!   contains it). **A reading**: in operation, as for reclaiming: an upgrading Tunnel's area is
+//!   its current tier's until the upgrade completes. An inactive turret is lowered at once and
+//!   stays down whatever it sees ([`step`]), so it never fires: a neutral one
+//!   (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`; `sim/tunnels.rs`), which keeps its
+//!   high underground armour, and one that a map or a debug spawn stands outside every own Tunnel Area. **A reading**
+//!   of "retracts at once": down in the tick, with no retract frames, so that its armour is the underground one from
+//!   that tick. A turret a Tunnel takes back is active again from the next step.
 //! - **The cycle** ([`step`], once a tick, right after phase 5e: `Sim::step_popups`): [`PopUp::Lowered`] while it has
 //!   no target; with one, [`PopUp::Rising`] for the def's rise frames, then [`PopUp::Raised`], where it fires; after
-//!   the def's idle frames with no target, [`PopUp::Retracting`] for its retract frames, then lowered again ("rises
-//!   in 8 frames (already facing its target); retracts after 32 frames with no target, taking 8 frames. It can't fire
-//!   while rising or retracting"). A phase that starts in tick `t` does its first frame in `t + 1`, as a site does:
+//!   the def's idle frames with no target, [`PopUp::Retracting`] for its retract frames, then lowered again: it rises
+//!   in 8 frames (already facing its target), retracts after 32 frames with no target, taking 8 frames, and can't
+//!   fire while rising or retracting. A phase that starts in tick `t` does its first frame in `t + 1`, as a site does:
 //!   a turret that picks a target in tick `t` is raised at the end of `t + 8` and aims from `t + 9`. Each phase runs
-//!   its full length (design change 0358 point 2: "**a new target during retracting doesn't interrupt it**: it
-//!   finishes retracting, then rises"): it rises again in the tick it is down.
-//! - **Rising needs a clear footprint** (design change 0296 point 3, `> Pop-up rules`: "it can't rise while any unit
-//!   stands over it"): a lowered turret that wants up while a ground unit's box overlaps its footprint stays down,
-//!   keeping its target, and notes it ([`PopUp::Lowered::blocked`]); the movement step then asks its owner's idle
-//!   units on the footprint to step off (`movement::yielding::make_way`: "The **owner's own idle units** over it are
-//!   pushed off by the idle push"), and "any other unit over it (an enemy, or an own unit with an order) keeps it
-//!   **underground** until the spot is clear".
+//!   its full length: a new target during retracting doesn't interrupt it, the turret finishes retracting, then
+//!   rises: it rises again in the tick it is down.
+//! - **Rising needs a clear footprint** (`factions/syndicate/structures/laser_turret.md > Pop-up rules`): it can't
+//!   rise while any unit stands over it: a lowered turret that wants up while a ground unit's box overlaps its
+//!   footprint stays down, keeping its target, and notes it ([`PopUp::Lowered::blocked`]); the movement step then asks
+//!   its owner's idle units on the footprint to step off (`movement::yielding::make_way`: the owner's own idle units
+//!   over it are pushed off by the idle push), and any other unit over it (an enemy, or an own unit with an order)
+//!   keeps it underground until the spot is clear.
 //! - **What reads the state**, each through one function here: hiding and the underground armour only while fully
-//!   lowered ([`is_lowered`], `vision::hidden`, [`Object::armor`]; design change 0296 point 1: "While rising, raised
-//!   and retracting it is visible and has its raised armor"); blocking ([`blocks`]); firing ([`may_fire`]).
-//! - **Blocking, a reading of 0296 point 3** (`> Pop-up rules`: "a **raised** turret blocks movement like any
-//!   building. A lowered one never blocks"): the footprint blocks from the tick the turret starts to rise until it is
-//!   fully lowered again, so rising and retracting count as raised. Otherwise a unit could step onto the footprint
-//!   during the rise, and the raised turret would stand under it.
+//!   lowered ([`is_lowered`], `vision::hidden`, [`Object::armor`]; while rising, raised and retracting it is visible
+//!   and has its raised armor); blocking ([`blocks`]); firing ([`may_fire`]).
+//! - **Blocking** (`factions/syndicate/structures/laser_turret.md > Pop-up rules`): a raised turret blocks movement
+//!   like any building, a lowered one never does. A reading: the footprint blocks from the tick the turret starts to
+//!   rise until it is fully lowered again, so rising and retracting count as raised. Otherwise a unit could step onto
+//!   the footprint during the rise, and the raised turret would stand under it.
 
 use serde::{Deserialize, Serialize};
 
@@ -92,8 +91,8 @@ pub fn def_of(kind: ObjectKind) -> Option<&'static PopUpDef> {
     kind.def().structure.as_ref()?.popup.as_ref()
 }
 
-/// Whether `o` is fully lowered, underground: hidden from the other players and at its underground armour (design
-/// change 0296 point 1: "**Hidden only while fully lowered**").
+/// Whether `o` is fully lowered, underground: hidden from the other players and at its underground armour (hidden
+/// only while fully lowered).
 pub fn is_lowered(o: &Object) -> bool {
     matches!(o.popup, Some(PopUp::Lowered { .. }))
 }
@@ -106,14 +105,14 @@ pub fn remembered_lowered(kind: ObjectKind, owner: Option<PlayerId>) -> bool {
     owner.is_none() && def_of(kind).is_some()
 }
 
-/// Whether `o`'s footprint blocks movement as far as its pop-up state goes (module docs, the reading of 0296 point
-/// 3): always, but while it is fully lowered.
+/// Whether `o`'s footprint blocks movement as far as its pop-up state goes (module docs): always, but while it is
+/// fully lowered.
 pub fn blocks(o: &Object) -> bool {
     !is_lowered(o)
 }
 
-/// Whether `o` may run its attack sequence: an object without a pop-up state (a unit), and a turret while raised ("It
-/// can't fire while rising or retracting"; lowered, it is underground).
+/// Whether `o` may run its attack sequence: an object without a pop-up state (a unit), and a turret while raised (it
+/// can't fire while rising or retracting; lowered, it is underground).
 pub fn may_fire(o: &Object) -> bool {
     matches!(o.popup, None | Some(PopUp::Raised { .. }))
 }
@@ -144,8 +143,8 @@ pub(crate) fn active_in(o: &Object, areas: &[(PlayerId, TileRect)]) -> bool {
 
 impl Object {
     /// Its armour now: its type's (`ObjectDef::armor`), or its pop-up form's underground armour while it is fully
-    /// lowered (`PopUpDef::lowered_armor`; `factions/syndicate/structures/laser_turret.md`: "raised PointArmor 1,
-    /// FullArmor 1; underground (pop-up) PointArmor 6, FullArmor 6"). What every hit meets (`combat::targeting`).
+    /// lowered (`PopUpDef::lowered_armor`; `factions/syndicate/structures/laser_turret.md`). What every hit meets
+    /// (`combat::targeting`).
     pub fn armor(&self) -> Armor {
         match def_of(self.kind) {
             Some(def) if is_lowered(self) => def.lowered_armor,
@@ -178,8 +177,7 @@ pub(crate) fn step(state: PopUp, def: &PopUpDef, active: bool, target: bool, cle
             true => PopUp::Retracting(Progress::new(def.retract_frames)),
             false => PopUp::Raised { idle },
         },
-        // Design change 0358 point 2: "a new target during retracting doesn't interrupt it: it finishes retracting,
-        // then rises".
+        // A new target during retracting doesn't interrupt it: it finishes retracting, then rises.
         PopUp::Retracting(mut progress) => match progress.step(RATIO_ONE) {
             // Down; one with a target rises at once: nothing came onto its footprint, which blocked until now.
             true if target => rise(true),
@@ -225,8 +223,8 @@ mod tests {
         step(state, def(), true, target, || true)
     }
 
-    /// `factions/syndicate/structures/laser_turret.md`: "rises in 8 frames ...; retracts after 32 frames with no
-    /// target, taking 8 frames". A lowered pop-up that gets a target in tick 0 is raised at the end of tick 8; its
+    /// `factions/syndicate/structures/laser_turret.md`: rises in 8 frames, retracts after 32 frames with no target,
+    /// taking 8 frames. A lowered pop-up that gets a target in tick 0 is raised at the end of tick 8; its
     /// last target in tick `t`, it starts to retract in `t + 32` and is down at the end of `t + 40`.
     #[test]
     fn a_popup_rises_in_8_frames_and_retracts_32_frames_after_its_last_target_in_8() {
@@ -255,7 +253,7 @@ mod tests {
         assert_eq!(tick(state, false), PopUp::LOWERED);
     }
 
-    /// A target seen again resets the idle count; design change 0358 point 2: one seen while the turret retracts
+    /// A target seen again resets the idle count; one seen while the turret retracts
     /// doesn't interrupt it: it goes down, and rises again in the tick it is down, its footprint never open in between.
     #[test]
     fn a_target_resets_the_idle_count_and_a_retracting_turret_goes_down_first() {
@@ -278,7 +276,7 @@ mod tests {
         assert_eq!(risen, PopUp::Rising(Progress::new(8)));
     }
 
-    /// Design change 0296 point 3: "it can't rise while any unit stands over it": it stays lowered, noting it, and
+    /// A turret can't rise while any unit stands over it: it stays lowered, noting it, and
     /// rises in the tick the footprint is clear; with no target it forgets the note.
     #[test]
     fn a_unit_over_it_keeps_it_down() {
@@ -289,7 +287,7 @@ mod tests {
         assert_eq!(tick(blocked, true), PopUp::Rising(Progress::new(8)));
     }
 
-    /// Design change 0360 (module docs): an inactive turret is down at once from every state, whatever it sees, and
+    /// An inactive turret (module docs) is down at once from every state, whatever it sees, and
     /// stays down, asking nothing of its footprint; active again, it follows its cycle from there.
     #[test]
     fn an_inactive_turret_is_down_at_once_and_stays_down() {

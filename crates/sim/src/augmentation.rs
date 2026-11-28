@@ -1,25 +1,25 @@
 //! A Cults infantry unit's Augmentations (`factions/cults/augmentation.md > AugmentationState (per unit instance)`:
-//! "EnhancedConstitution: boolean", "ImprovedMetabolism: boolean"), the four kinds of units that the buildings
-//! holding them choose by them (design change 0337, `factions/cults/structures/README.md > Choosing Recruits, Release
-//! and Eject All`: "The four **kinds** are: **Plain** (unaugmented), **Constitution** (Enhanced Constitution only),
-//! **Metabolism** (Improved Metabolism only) and **Both**"), and what they do.
+//! EnhancedConstitution and ImprovedMetabolism), the four kinds of units that the buildings
+//! holding them choose by them (`factions/cults/structures/README.md > Choosing Recruits, Release
+//! and Eject All`: Plain (unaugmented), Constitution (Enhanced Constitution only), Metabolism (Improved Metabolism
+//! only) and Both), and what they do.
 //!
 //! - **The state**: which Augmentations a unit has ([`Augmentation`]), and its kind
 //!   ([`Augmentation::kind`]). A unit keeps it inside a building and through a change to another augmentable kind,
-//!   such as its training into infantry (`factions/cults/augmentation.md > Persistence`: "a trained unit inherits its
-//!   Recruit's AugmentationState unchanged"), and loses it through a change to any other ("if augmented Recruits are
-//!   consumed to produce a vehicle, their Augmentations are lost"; `Sim::change_kind`).
+//!   such as its training into infantry (`factions/cults/augmentation.md > Persistence`: a trained unit inherits its
+//!   Recruit's AugmentationState unchanged), and loses it through a change to any other (if augmented Recruits are
+//!   consumed to produce a vehicle, their Augmentations are lost; `Sim::change_kind`).
 //! - **The amounts**: from its owner's current research levels, read whenever a
 //!   stat is ([`Research`], [`Levels`]; `levels.rs`). No research yet: every amount is the table's "No research"
 //!   column until the Temple.
-//! - **The effects** (slice M5-N1a, plan decision T73; `stats.rs`): a unit's MaxHP, speed and weapon are read through
+//! - **The effects** (`stats.rs`): a unit's MaxHP, speed and weapon are read through
 //!   accessors that apply its net increments ([`Increments`]): `Object::max_hp_with`, `Object::movement`,
 //!   `Object::max_speed` and `combat::weapon`. Its HP follows its MaxHP when its Augmentations change ([`follow_max`]):
-//!   the Altar sets them as its orders complete (slice M5-N1b, `Sim::augment`), and `DebugCommand::SetAugmentation`
+//!   the Altar sets them as its orders complete (`Sim::augment`), and `DebugCommand::SetAugmentation`
 //!   for tests and QA runs.
 //!   `tests/augmentation/raw_reads.rs` keeps the stats' raw reads out of the code outside the accessors
 //!   (`docs/architecture/object-model-state.md > Object model > Augmented stats`).
-//! - **The Altar's orders** (slice M5-N1b, `orders.rs`): Enhanced Constitution, Improved Metabolism or Both
+//! - **The Altar's orders** (`orders.rs`): Enhanced Constitution, Improved Metabolism or Both
 //!   ([`AugmentOrder`]), each for a unit missing every Augmentation it applies.
 
 mod levels;
@@ -38,7 +38,7 @@ pub use stats::{Increments, follow_max, is_augmentable};
 pub(crate) use stats::{augmented, max_hp_of, set};
 
 /// `factions/cults/augmentation.md > AugmentationState (per unit instance)`: which of the two Augmentations a unit has
-/// ("A unit may have neither, either, or both Augmentations"). The default, neither, is every unit's but a Cults
+/// (neither, either, or both). The default, neither, is every unit's but a Cults
 /// infantry unit's that the Altar augmented.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Augmentation {
@@ -103,8 +103,8 @@ impl StateHash for Augmentation {
     }
 }
 
-/// The kind of a unit in a building that holds units, by its Augmentations (design change 0337,
-/// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): what a pool building's
+/// The kind of a unit in a building that holds units, by its Augmentations
+/// (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): what a pool building's
 /// DefaultState chooses first (Q, W, E, R), and its orders then use units of (`ProductionCommand::TrainFrom`,
 /// `ProductionCommand::Release`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -120,7 +120,7 @@ pub enum RecruitKind {
 }
 
 impl RecruitKind {
-    /// The four, in the order of their buttons: "**Q** Plain, **W** Constitution, **E** Metabolism, **R** Both".
+    /// The four, in the order of their buttons: Q Plain, W Constitution, E Metabolism, R Both.
     pub const ALL: [RecruitKind; 4] = [
         RecruitKind::Plain,
         RecruitKind::Constitution,

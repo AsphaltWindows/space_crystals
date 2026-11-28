@@ -77,25 +77,21 @@ pub struct Sim {
     /// list in that order.
     #[serde(serialize_with = "serialize_objects")]
     objects: BTreeMap<ObjectId, Object>,
-    /// The units off the map (plan decision T30, `crate::network`): those inside a Tunnel Network, each with its id,
+    /// The units off the map (`crate::network`): those inside a Tunnel Network, each with its id,
     /// which no object has. Not among `objects`, so nothing that walks the map sees, moves or hits them. Hashed and
-    /// serialized, as a list in id order; left out of the hash and of files while empty, so that the states without a
-    /// held unit are as they were before the store existed.
+    /// serialized, as a list in id order; left out of the hash and of files while empty.
     #[serde(serialize_with = "serialize_held", skip_serializing_if = "BTreeMap::is_empty")]
     held: BTreeMap<ObjectId, Held>,
-    /// The projectiles in flight, in launch order (plan decision T45, `combat::projectiles`): not objects.
-    /// Hashed and serialized; left out of the hash and of files while empty, so that the states without one are as
-    /// they were before the store existed.
+    /// The projectiles in flight, in launch order (`combat::projectiles`): not objects.
+    /// Hashed and serialized; left out of the hash and of files while empty.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     projectiles: Vec<Projectile>,
-    /// Shroud's clouds and their buffers (`crate::shroud`, plan decision T77): history, hashed and serialized;
-    /// left out of the hash and of files while there is no cloud and no buffer waiting for its release, so that the
-    /// states without one are as they were before Shroud.
+    /// Shroud's clouds and their buffers (`crate::shroud`): history, hashed and serialized;
+    /// left out of the hash and of files while there is no cloud and no buffer waiting for its release.
     #[serde(skip_serializing_if = "Clouds::is_empty")]
     clouds: Clouds,
-    /// The patches on the ground (`crate::patches`, plan decision T93): the Shadebringers' trails. History,
-    /// hashed and serialized; left out of the hash and of files while there is none, so that the states without one
-    /// are as they were before the Shadebringer.
+    /// The patches on the ground (`crate::patches`): the Shadebringers' trails. History,
+    /// hashed and serialized; left out of the hash and of files while there is none.
     #[serde(skip_serializing_if = "Patches::is_empty")]
     patches: Patches,
     next_id: u32,
@@ -122,10 +118,9 @@ pub struct Sim {
     /// serialized or compared, and rebuilt on load.
     #[serde(skip_serializing)]
     nav: NavState,
-    /// The rules the game plays by (plan decision T66, `sim/rules.rs`): its generation, made the current one
+    /// The rules the game plays by (`sim/rules.rs`): its generation, made the current one
     /// as each tick starts. Not part of [`Sim::state_hash`], so that a golden fails only when behaviour does.
-    /// Serialized as the rules themselves while they aren't the built-in ones, and left out of files while they are,
-    /// so that the states of games on the built-in rules are as they were before rules could change.
+    /// Serialized as the rules themselves while they aren't the built-in ones, and left out of files while they are.
     #[serde(serialize_with = "serialize_rules", skip_serializing_if = "Generation::is_builtin")]
     rules: Generation,
     /// The rules of the last tick's `DebugCommand::SetRules`, which the next tick starts on (`sim/rules.rs`).
@@ -148,7 +143,7 @@ impl Sim {
     /// wrong with either ([`Scenario::validate`]). The map's pre-placed objects come first, those of slots that no
     /// player takes left out, then each player's Starting Layout for their faction at their slot; objects a slot
     /// owns belong to the player who takes it, and the banks start at their faction's Starting Conditions
-    /// ([`Player::starting`]). A layout's Cults units belong to its Recruitment Hall (`Object::lineage`, slice M5-B).
+    /// ([`Player::starting`]). A layout's Cults units belong to its Recruitment Hall (`Object::lineage`).
     /// Never panics.
     pub fn try_new(scenario: &Scenario) -> Result<Self, Vec<ScenarioProblem>> {
         let objects = scenario.start_objects()?;
@@ -237,9 +232,8 @@ impl Sim {
         self.outcome.as_ref()
     }
 
-    /// The other players on `player`'s side (design change 0102: a defeated player watches with their allies'
-    /// vision), in id order. None: the sim has no team or alliance data, so every player is their own side
-    /// ([`defeat::allied`]).
+    /// The other players on `player`'s side (a defeated player watches with their allies' vision), in id order. None:
+    /// the sim has no team or alliance data, so every player is their own side ([`defeat::allied`]).
     pub fn allies(&self, player: PlayerId) -> Vec<PlayerId> {
         self.players
             .iter()
@@ -330,7 +324,7 @@ impl Sim {
             vision,
             path_knowledge,
             nav: _,
-            // The rules aren't the state (plan decision T66): a golden on the built-in rules fails only when
+            // The rules aren't the state: a golden on the built-in rules fails only when
             // behaviour changes, and a tuned game's state hashes by what the rules did to it.
             rules: _,
             next_rules: _,
@@ -407,8 +401,8 @@ impl Sim {
 
     /// A new object `id` of `kind` with its type's initial state, not yet in the game: what [`Sim::insert_object`]
     /// inserts, and what a producer releases into the Tunnel Network (`sim/network.rs`). A vehicle building
-    /// starts with its rally point out of its exit side (`production::default_rally`, design change 0446: "it is set at
-    /// placement, so it exists during construction"): a site keeps it while its production waits
+    /// starts with its rally point out of its exit side (`production::default_rally`: it is set at placement, so it
+    /// exists during construction): a site keeps it while its production waits
     /// (`transform::hold_back`), and its completion keeps it (`Sim::start_functions`).
     fn new_object(
         &self,
@@ -458,7 +452,7 @@ impl Sim {
             tunnel,
             construction: None,
             decay: None,
-            // A turret is a pop-up from its first tick, lowered (`crate::popup`, design change 0360).
+            // A turret is a pop-up from its first tick, lowered (`crate::popup`).
             popup: crate::popup::def_of(kind).map(|_| crate::popup::PopUp::LOWERED),
             lineage: Vec::new(),
             augmentation: Default::default(),

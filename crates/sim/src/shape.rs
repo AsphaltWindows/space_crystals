@@ -1,18 +1,17 @@
-//! The shapes distances are measured between — `systems/combat.md > AttackAttributes > Range Measurement` (design
-//! change 0031), `systems/controls/command_behaviors.md > MovingToObject > Proximity` — and,
+//! The shapes distances are measured between — `systems/combat.md > AttackAttributes > Range Measurement`,
+//! `systems/controls/command_behaviors.md > MovingToObject > Proximity` — and,
 //! the shape a unit whose Silhouette turns collides with.
 //!
 //! Range, MinRange and proximity are measured **edge to edge**: the shortest distance between two objects' shapes,
 //! the gap between them. A unit's shape is its Silhouette (`systems/units.md > Unit > Silhouette`), a structure's
 //! or map resource's its footprint.
 //!
-//! **Oriented Silhouettes** (slice M5-V1, plan decision T78; design change 0033,
-//! `systems/units.md > UnitCollision > Silhouette Rotation`: "A unit's Silhouette **rotates with its facing** [...]
-//! Collision, crushing, range measurement and proximity all use the rotated shape"). A Silhouette that isn't square
-//! (`ObjectDef::silhouette_turns`: the Cults' vehicles) turns with its unit's facing: its length (`w`) lies along
-//! the facing, its width (`h`) across it, so "facing east it is wide and flat". A square one stays an axis-aligned
-//! rectangle, as it always was: turned, it would differ by at most a few space units, while every golden and every
-//! measured crowd would move (T78; the approximation is `docs/movement.md` gap G6). Footprints are whole tiles, and
+//! **Oriented Silhouettes** (`systems/units.md > UnitCollision > Silhouette Rotation`: a unit's Silhouette rotates
+//! with its facing; collision, crushing, range measurement and proximity all use the rotated shape). A Silhouette that
+//! isn't square (`ObjectDef::silhouette_turns`: the Cults' vehicles) turns with its unit's facing: its length (`w`)
+//! lies along the facing, its width (`h`) across it, so facing east it is wide and flat. A square one stays an
+//! axis-aligned rectangle: turned, it would differ by at most a few space units, while every golden and every
+//! measured crowd would move (the approximation is `docs/movement.md` gap G6). Footprints are whole tiles, and
 //! axis-aligned. The geometry, with only + − × ÷ and square roots (the facing's sine and cosine come from
 //! `crate::math`, so it is the same on every machine):
 //! - **Overlap**: the separating-axis test on the four edge directions of the two rectangles ([`Shape::overlaps`]),
@@ -28,12 +27,11 @@
 //!   move, for collision (`movement::space`).
 //!
 //! Two axis-aligned rectangles take the arithmetic they always did, so nothing square moves by a rounding. Everything
-//! that measures goes through [`Shape`]'s constructors and methods, and [`Shape::silhouette`] takes the facing. So the
-//! promise of the axis-aligned days, "oriented boxes change this module only", held for measurement: range,
-//! proximity and the occupied target changed here alone. It doesn't hold for collision, which tested boxes of its
-//! own: the movement step (`movement::space`), the invariants (`testing::invariants`), the debug teleport and the
-//! spots units are put on or kept off (`sim::gate`, `placement`, `sim::popups`, `sim::producers`) now ask a unit's
-//! [`Shape`] too (`docs/movement.md > 3`).
+//! that measures goes through [`Shape`]'s constructors and methods, and [`Shape::silhouette`] takes the facing, so
+//! oriented boxes change this module only, for measurement: range, proximity and the occupied target. It doesn't hold
+//! for collision, which tests boxes of its own: the movement step (`movement::space`), the invariants
+//! (`testing::invariants`), the debug teleport and the spots units are put on or kept off (`sim::gate`, `placement`,
+//! `sim::popups`, `sim::producers`) ask a unit's [`Shape`] too (`docs/movement.md > 3`).
 
 use glam::Vec2;
 
@@ -104,7 +102,7 @@ impl Shape {
 
     /// `o`'s shape where it counts as being on `map` (`Object::map_pos`): [`Shape::of`], but for a Glider past
     /// the map's edge its Silhouette at the point of the map nearest to it, which is where vision, targeting and the
-    /// ranges take it to be ("as if it were at the nearest edge tile", `systems/units.md > Air Collision`).
+    /// ranges take it to be (`systems/units.md > Air Collision`).
     pub fn on_map(o: &Object, map: &Map) -> Self {
         match &o.placement {
             Some(placement) => Self::footprint(placement),

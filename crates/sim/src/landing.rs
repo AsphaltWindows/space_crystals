@@ -8,62 +8,57 @@
 //! is a ground target once down ([`down`], `combat::object_domain`), it is out of the air separation
 //! (`movement::air`), and one on a structure dies with it (`Sim::landed_on`).
 //!
-//! Landing and rearming at an Airfield — plan decision T88; `factions/gdo/structures/airfield.md > Aircraft
-//! Support`, `systems/mechanics/aircraft_landing.md > Vertical` and `systems/mechanics/aircraft_landing.md > Assigned
-//! base`; design changes 0428 (answering Q0162) and 0423 (answering Q0157). An aircraft that rearms at an Airfield
+//! Landing and rearming at an Airfield (`factions/gdo/structures/airfield.md > Aircraft Support`,
+//! `systems/mechanics/aircraft_landing.md > Vertical` and `systems/mechanics/aircraft_landing.md > Assigned
+//! base`): an aircraft that rearms at an Airfield
 //! (`crate::aircraft`) flies home on a Return to Base or a Rebase (`orders::air_base`), lands on one of its Airfield's
 //! slots, rearms there, and stays landed until an order lifts it off.
 //!
-//! - **The slots** ([`slots`]): "An Airfield has **4 landing slots**, one per possible assignment, so all of its
-//!   aircraft can be landed at the same time": as many as its capacity (`AirfieldDef::capacity`), at the centres of
-//!   its footprint's quarters (`AirfieldDef::slot_offset_su`; **Placeholder (Q0189 point 4)**, the designer's:
-//!   `factions/gdo/structures/airfield.md > Aircraft Support`, "a 2x2 grid, one slot near each corner of the
-//!   footprint"). Who is on which is derived each tick, never stored ([`claims`]; T88: "A landing aircraft claims the
-//!   lowest free pad, derived each tick as E's spot claims are"): the aircraft on the Airfield, landing or down, and
+//! - **The slots** ([`slots`]): an Airfield has 4 landing slots, one per possible assignment, so all of its
+//!   aircraft can be landed at the same time: as many as its capacity (`AirfieldDef::capacity`), at the centres of
+//!   its footprint's quarters (`AirfieldDef::slot_offset_su`; **Placeholder (Q0189 point 4)**:
+//!   `factions/gdo/structures/airfield.md > Aircraft Support`). Who is on which is derived each tick, never stored
+//!   ([`claims`]): the aircraft on the Airfield, landing or down, and
 //!   those taking off over it, each keep the free slot nearest it, in id order; then those flying home to it, in id
 //!   order, each take the lowest free one.
 //! - **The landing** (`Sim::step_landings`, right after phase 5a): an aircraft flying home flies on to its slot (over
-//!   the Airfield's centre while none is free), and once it has come to rest over it (T88: "a HoverCraft brakes to a
-//!   stop over its pad"; `tuning::air::Air::landing_reach_su`) it lands there, in its Airfield's
-//!   `AirfieldDef::landing_ticks` ("Landing and take-off: **16 frames (1 s)** each (placeholder)"), and is down. Its
+//!   the Airfield's centre while none is free), and once it has come to rest over it
+//!   (`tuning::air::Air::landing_reach_su`) it lands there, in its Airfield's
+//!   `AirfieldDef::landing_ticks`, and is down. Its
 //!   [`Landing`] is its state (`Object::landing`), from the first frame of its landing to its take-off. It holds
 //!   still meanwhile, its move over, and is out of the air units' separation, neither pushed nor pushing
-//!   (`movement::air`; `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`: "flying aircraft
-//!   don't push landed ones, nor the reverse"), so that it stays on its slot while others fly in beside it or over
-//!   it.
-//! - **Its domain** (`combat::object_domain`): "**Landed aircraft are ground targets** [...] Air-only weapons
-//!   (TargetDomain Air) can't hit it"; "**During landing and take-off** [...] it is an **air target**: anti-air can hit
-//!   it until it has fully landed, and again from the moment it starts to take off" (design change 0428 point 1): a
+//!   (`movement::air`; `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`), so that it
+//!   stays on its slot while others fly in beside it or over it.
+//! - **Its domain** (`combat::object_domain`): a landed aircraft is a ground target, so air-only weapons
+//!   (TargetDomain Air) can't hit it; during landing and take-off it is an air target, so anti-air can hit it until
+//!   it has fully landed, and again from the moment it starts to take off: a
 //!   ground target only while it is down ([`down`]), for every reader of its domain (the scans, ValidTarget, the
 //!   blasts, the gate's `Reject::CannotHit`, the right-click).
-//! - **Rearming** ([`rearm`], in the economy phase): "Rearming an aircraft takes RearmTimePerAmmo × missing ammo"
-//!   (`systems/mechanics/aircraft_landing.md > Assigned base`): a round every
-//!   `AmmoDef::rearm_ticks_per_ammo` ("**RearmTimePerAmmo 32 frames** (5 missiles in 10 s)",
-//!   `factions/gdo/units/hornet.md`), from the frame it comes down, at the speed of its Airfield's owner's Power
-//!   (design change 0423: "Each frame, these timers advance by the speed ratio (generated ÷ consumed, capped at 100%),
-//!   as production does"; `economy::PowerSummary::speed`), as Scan's cooldown does (`crate::cooldown`), whatever its
-//!   order: its flight home is over once it is down (`orders::air_base`). "**After rearming it stays landed**"
-//!   (`systems/mechanics/aircraft_landing.md > Assigned base`).
+//! - **Rearming** ([`rearm`], in the economy phase): a round every
+//!   `AmmoDef::rearm_ticks_per_ammo` (`factions/gdo/units/hornet.md`; rearming takes RearmTimePerAmmo × missing
+//!   ammo, `systems/mechanics/aircraft_landing.md > Assigned base`), from the frame it comes down, at the speed of
+//!   its Airfield's owner's Power (`economy::PowerSummary::speed`: generated over consumed, capped at 100%, as
+//!   production does), as Scan's cooldown does (`crate::cooldown`), whatever its
+//!   order: its flight home is over once it is down (`orders::air_base`). After rearming it stays landed.
 //! - **The take-off** ([`take_off`], as an order starts in phase 5a: `orders::world::Unit::take_off`): any order lifts
-//!   it off but its flight home to the Airfield it is on (plan §GH2: "Any order lifts it off, in 16 frames"), and the
+//!   it off but its flight home to the Airfield it is on, and the
 //!   order runs: its landing ends, and it rises for as many frames as it landed in (the rise of an aircraft out of an
-//!   air door, `Mover::rise`, slice M6-SD's, which holds it still and lets it move in its last frame), an air target
-//!   meanwhile. "**An order during rearming**: the aircraft takes off at once **with the ammo rearmed so far**" (design
-//!   change 0428 point 4): the round under way is lost. So does an order queued behind its flight home, which starts
-//!   in the tick after it is down (`systems/mechanics/aircraft_landing.md > Assigned base`: "**Shift-queued orders run
-//!   as soon as it has landed**", "taking off with the ammo rearmed so far"). **Placeholder (not in the design: an
-//!   order given while an aircraft lands)**: it rises again from as low as it has come ([`rise_from`]).
-//! - **New aircraft** (`Sim::release_onto_slot`, `ExitRule::Pad`): "appear **landed on a free slot**; they take off for
-//!   the Airfield's rally point, and with no rally point they stay landed" (design change 0428 point 2): the first
+//!   air door, `Mover::rise`, which holds it still and lets it move in its last frame), an air target
+//!   meanwhile. An order during rearming makes the aircraft take off at once with the ammo rearmed so far: the round
+//!   under way is lost. So does an order queued behind its flight home, which starts
+//!   in the tick after it is down (`systems/mechanics/aircraft_landing.md > Assigned base`).
+//!   **Placeholder (not in the design: an order given while an aircraft lands)**: it rises again from as low as it
+//!   has come ([`rise_from`]).
+//! - **New aircraft** (`Sim::release_onto_slot`, `ExitRule::Pad`): they appear landed on a free slot; they take off
+//!   for the Airfield's rally point, and with no rally point they stay landed: the first
 //!   slot that no aircraft takes ([`claims`]), down, its rally point's order lifting it off in its first tick. With
-//!   none free it waits inside, finished (`systems/mechanics/aircraft_landing.md > Assigned base`: "No free spot: the
-//!   finished aircraft waits inside").
-//! - **A destroyed Airfield** (`Sim::remove_objects`): "**Aircraft landed on it are destroyed with it**: they don't
-//!   take off by themselves. Designer's reading: an aircraft still **landing** (not yet down) counts as landed and is
-//!   destroyed; one already **taking off** escapes" (design change 0428 point 3), unassigned as every other of its
+//!   none free it waits inside, finished (`systems/mechanics/aircraft_landing.md > Assigned base`).
+//! - **A destroyed Airfield** (`Sim::remove_objects`): aircraft landed on it are destroyed with it, and don't
+//!   take off by themselves. An aircraft still landing (not yet down) counts as landed and is
+//!   destroyed; one already taking off escapes. They are unassigned as every other of its
 //!   aircraft (`crate::aircraft`).
 //! - **On a slot it holds fire** (`aircraft::may_fire`; `systems/mechanics/aircraft_landing.md > Landed aircraft
-//!   (every archetype)`: "**Landed aircraft hold fire**: they fire only in the air"): landing or down, it attacks
+//!   (every archetype)`): landing or down, it attacks
 //!   nothing and threatens no one's scans (`combat::threat`); it fights again once it lifts off.
 
 use std::collections::BTreeMap;
@@ -138,10 +133,10 @@ const FIELD_RINGS: i32 = 8;
 /// How far from the point asked for a Field landing's spot may be ([`field_points`]), space units.
 pub(crate) const FIELD_SEARCH_SU: f32 = FIELD_STEP_SU * FIELD_RINGS as f32;
 
-/// The points a Field landing asked at `point` tries (`systems/mechanics/aircraft_landing.md > Field landing`: "a
-/// blocked spot means the nearest free spot"), nearest first, a bounded search as a builder's for its spot is
-/// (`Sim::free_spot`): `point` itself, then a square grid round it [`FIELD_STEP_SU`] apart, [`FIELD_RINGS`] rings out,
-/// of two as near the northern one first, then the western one (`y` grows southward).
+/// The points a Field landing asked at `point` tries (`systems/mechanics/aircraft_landing.md > Field landing`),
+/// nearest first, a bounded search as a builder's for its spot
+/// is (`Sim::free_spot`): `point` itself, then a square grid round it [`FIELD_STEP_SU`] apart, [`FIELD_RINGS`] rings
+/// out, of two as near the northern one first, then the western one (`y` grows southward).
 pub fn field_points(point: Vec2) -> impl Iterator<Item = Vec2> {
     let mut offsets: Vec<(i32, i32)> = (-FIELD_RINGS..=FIELD_RINGS)
         .flat_map(|y| (-FIELD_RINGS..=FIELD_RINGS).map(move |x| (x, y)))
@@ -162,8 +157,8 @@ pub(crate) enum Queue {
     One,
 }
 
-/// The landing spots structure `id` gives (`systems/mechanics/aircraft_landing.md > Vertical`: "a slot or door on a
-/// structure"), from its def ([`pads`]).
+/// The landing spots structure `id` gives (`systems/mechanics/aircraft_landing.md > Vertical`),
+/// from its def ([`pads`]).
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Pads {
     pub id: ObjectId,
@@ -255,7 +250,7 @@ pub struct Landing {
 
 /// `o`'s landing, if it is an aircraft landing on an Airfield or down on one, or a Supply Chopper landing on
 /// a Supply Tower's or a Supply Delivery Station's spot or down on it (`crate::supply_run`): its landing and its
-/// domain follow the same rules (`factions/gdo/units/supply_chopper.md > Unit Transport`: "as at the Airfield").
+/// domain follow the same rules (`factions/gdo/units/supply_chopper.md > Unit Transport`).
 pub fn of(o: &Object) -> Option<Landing> {
     o.landing
 }
@@ -275,7 +270,7 @@ pub fn down(o: &Object) -> bool {
 /// Whether `o` is down on open ground (`Spot::Field`), from the end of its landing to the start of its take-off, which
 /// ends its landing ([`lift_off`]): an obstacle to ground units as a ground unit of its Silhouette, a standing one in
 /// the ground layer that never steps aside (`movement::scratch::obstacle_layer`, `movement::yielding::can_yield`;
-/// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`: "Blocks ground units while landed").
+/// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`).
 /// Landing, taking off or on a structure's spot, it blocks nothing.
 pub fn blocks_ground(o: &Object) -> bool {
     down(o) && of(o).is_some_and(|landing| landing.at.field().is_some())
@@ -317,7 +312,7 @@ pub fn rise_from(descent: Progress, takeoff_ticks: u32) -> Option<Progress> {
 
 /// The frames of the take-off of an aircraft of `kind` from `landing` ([`rise_from`]): its own take-off time
 /// (`LandingDef::takeoff_ticks`), or, for one with none, which lands where its base gives the times (an Airfield's
-/// slots: "Landing and take-off: 16 frames (1 s) each", `AirfieldDef::landing_ticks`), as many as its landing's.
+/// slots: `AirfieldDef::landing_ticks`), as many as its landing's.
 fn takeoff_ticks(kind: ObjectKind, landing: Landing) -> u32 {
     def_of(kind).map_or(landing.descent.total, |def| def.takeoff_ticks)
 }
@@ -512,7 +507,7 @@ pub(crate) fn take_off(
         return false;
     }
     // Nor a Docked carrier's Unload All, which it takes docked (`crate::carry`;
-    // `systems/mechanics/carrying.md > Docked carrier`: "any order makes it take off", but that one).
+    // `systems/mechanics/carrying.md > Docked carrier`): any other order makes it take off, but that one.
     if kind == OrderKind::UnloadAll && crate::carry::def_of_kind(unit).is_some_and(crate::carry::docks) {
         return false;
     }
@@ -543,8 +538,7 @@ pub(crate) fn lift_off(kind: ObjectKind, landing: &mut Option<Landing>, rise: &m
 }
 
 /// An aircraft that an order has just taken off a runway ([`take_off`]) takes off on its take-off run along it instead
-/// of rising (`Mover::touchdown`; `systems/mechanics/aircraft_landing.md > Runway`: "it speeds up along the runway
-/// toward the far end and lifts off"), from where it is.
+/// of rising (`Mover::touchdown`; `systems/mechanics/aircraft_landing.md > Runway`), from where it is.
 pub(crate) fn run_off(mover: &mut crate::mover::Mover) {
     if let Some(touchdown) = mover.touchdown.take() {
         mover.rise = None;

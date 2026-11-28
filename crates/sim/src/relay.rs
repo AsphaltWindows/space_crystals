@@ -6,17 +6,17 @@
 //! - **The order** (`OrderKind::Relay`, `orders::relay`): the gate gives it to the units with the relaying part
 //!   ([`check`]) if its target is reachable from every one of them ([`reachable`]): from a Prism within the unit's
 //!   reach, then from Prism to Prism, each link within link range (a breadth-first search). Otherwise it is
-//!   [`Reject::RelayUnreachable`]. A unit with no Prism within its reach reaches none ("If any doesn't, **no relay
-//!   targets are highlighted**").
+//!   [`Reject::RelayUnreachable`]. A unit with no Prism within its reach reaches none, and no relay targets are
+//!   highlighted.
 //! - **The chain** ([`step`], each tick right before phase 5e, from the positions 5d left): each relaying unit locks
 //!   onto its nearest Prism that the target can be reached from, and its beam follows the search's shortest path from
 //!   there to the target ([`Relay::Lock`]). The chain is found again each tick. When none is left (a Prism on it
-//!   destroyed, or a link out of range, "**Chain breaks**"), the order ends and the unit goes back to its deployed
+//!   destroyed, or a link out of range: the chain breaks), the order ends and the unit goes back to its deployed
 //!   behaviour. A reading: the beam may take another path while one is left.
 //! - **The armed Prism** ([`Relay::Armed`]): the target of at least one chain. It attacks with its relay part's attack
 //!   ([`armed_weapon`], through `combat::weapon`), anything its owner sees within its Range, ground or air. It picks
 //!   its targets as a structure does (`combat::structures::pick`), except while an Attack order directs it
-//!   ([`picks_own`]: "give it a specific target"). Each of its surges deals the sum of its relaying units' own
+//!   ([`picks_own`]: a specific target given to it). Each of its surges deals the sum of its relaying units' own
 //!   surges, each worked out from that unit's own charge, Amplify's mark included ([`Feed`], `crate::surge::next`).
 //!   Each unit's share is spent from its own pool (`crate::surge::spend`, `combat::step`).
 //! - **Locked in** ([`locked_in`]): a relaying unit makes no attack of its own (its weapon is held, `orders::run`,
@@ -103,7 +103,7 @@ pub(crate) fn armed_weapon(o: &Object) -> Option<&'static AttackAttrs> {
 }
 
 /// Whether a relaying unit takes an order of `kind`: a Stop, which ends the relay, or another Relay
-/// (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: "Stop Relaying", "Relay").
+/// (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`).
 pub fn allows(kind: OrderKind) -> bool {
     matches!(kind, OrderKind::Stop | OrderKind::Relay { .. })
 }
@@ -219,7 +219,7 @@ pub(crate) fn check(
 }
 
 /// The gate's Amplify (`Sim::check_ability`): of `units`, which have it, a relaying unit takes it only while the Prism
-/// it relays to has an active target ("available while relaying **if the target Prism has an active target**"); the
+/// it relays to has an active target (available while relaying if the target Prism has an active target); the
 /// others always. [`Reject::NoRelayTarget`] if none takes it.
 pub(crate) fn check_amplify(
     objects: &BTreeMap<ObjectId, Object>,

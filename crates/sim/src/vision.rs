@@ -6,19 +6,19 @@
 //!   Visible and never cleared, so it is hashed and serialized with the rest of the state. A tile is Visible while at
 //!   least one of the player's sight sources sees it, which is a count per tile, kept up to date incrementally, never
 //!   hashed and rebuilt from the objects when a save is loaded; and for the fog delay after the last one stops seeing
-//!   it ([`linger`], `core/vision.md > Visible > Fog delay`, design change 0178), which is history again. Each player's
+//!   it ([`linger`], `core/vision.md > Visible > Fog delay`), which is history again. Each player's
 //!   are a [`PlayerVision`] (`player`).
-//! - **Reveals** ([`reveal`], `core/vision.md > Attacks from outside vision`, design change 0177): an attacker that
+//! - **Reveals** ([`reveal`], `core/vision.md > Attacks from outside vision`): an attacker that
 //!   shoots one of a player's objects from outside the player's vision is Visible to that player for a while, it alone,
 //!   not its tiles. History, like the delay.
-//! - **Scans** ([`scans`], slice M6-GR, plan decision T92): a Radar Station's Scan sees a disc of tiles for its owner
+//! - **Scans** ([`scans`]): a Radar Station's Scan sees a disc of tiles for its owner
 //!   for a while, as a source with no object. History, like the delay.
 //! - **Sources** (`core/entities.md > Object Type > SightRange`: vision goes to the owner): every owned object whose
 //!   type has a SightRange above 0. Neutral objects and resources (`core/map.md > Resource`: no vision) see nothing.
 //! - **Sight** ([`sight`]): a disc around the object's centre. A tile is seen when its centre lies within the
 //!   SightRange, the boundary included, with the ElevationModifier between the object and the ground at the tile's
 //!   centre (`core/vision.md > ElevationModifier`): one grid unit more towards lower tiles, one less towards higher
-//!   ones; air units take none. No terrain blocks sight: the design has no line of sight.
+//!   ones; air units take none. No terrain blocks sight: there is no line of sight.
 //! - **Update** (incremental stamps): each source keeps the tiles it stamped and its [`Eye`], everything the stamp
 //!   depends on (owner, centre, SightRange, elevation). Phase 5f walks the objects in id order along with the
 //!   sources. A source whose eye is unchanged costs nothing; one that moved stamps its disc again, and only the
@@ -34,7 +34,7 @@
 //! - **Objects** ([`PlayerVision::object_state`], [`PlayerVision::object_box_state`]): an object counts as seen while
 //!   it is revealed, or when any tile it covers is Visible; it covers the tiles its silhouette box (a unit) or
 //!   footprint (a structure or resource) overlaps. Every question whether a player sees an object comes there.
-//!   An object hidden from the player ([`hidden`], plan decision T32: an owned underground structure, for every
+//!   An object hidden from the player ([`hidden`]: an owned underground structure, for every
 //!   player but its owner) is never seen, whatever its tiles.
 //! - **Memory** ([`memory`], `core/vision.md > Explored`: structures and resources show in their last-known state):
 //!   each player's records of the structures and resources it has seen ([`LastKnown`], [`PlayerVision::records`]),
@@ -267,11 +267,11 @@ impl Vision {
         }
     }
 
-    /// Design change 0159 (`systems/controls/behaviors.md > PathKnowledge`: "Every neutral object placed by the map
-    /// maker is known from the start (pathing and memory), like terrain"): at the start of the game, before its first
+    /// `systems/controls/behaviors.md > PathKnowledge`: every neutral object placed by the map maker is known from the
+    /// start (pathing and memory), like terrain: at the start of the game, before its first
     /// look, every player gets a record of each of `objects` that has a footprint, as it is at the end of `tick`.
     /// `objects` are the neutral ones the game starts with (`Sim::settle_start`); the players' starting layouts aren't
-    /// among them, since they "are never pre-known" (`vision::memory`).
+    /// among them, since they are never pre-known (`vision::memory`).
     pub(crate) fn seed<'a>(&mut self, objects: impl Iterator<Item = &'a Object> + Clone, tick: Tick) {
         for player in &mut self.players {
             // Neutral objects are hidden from nobody (`hidden`); the rule holds here too, whatever the caller passes.
@@ -281,8 +281,8 @@ impl Vision {
         }
     }
 
-    /// `core/vision.md > Starting exploration`: "every tile starts **Explored** for
-    /// every player instead of Unexplored". The sim calls it at the start of a game that starts explored
+    /// `core/vision.md > Starting exploration`: every tile starts Explored for
+    /// every player instead of Unexplored. The sim calls it at the start of a game that starts explored
     /// (`SimConfig::start_explored`, `Sim::settle_start`), before [`Vision::seed`] gives every player its records of
     /// the neutral objects and the first look: Explored is history, so it is hashed and saved as any explored tile is.
     pub(crate) fn explore_all(&mut self) {
@@ -301,9 +301,10 @@ impl Vision {
         }
     }
 
-    /// Object `id` became `player`'s (slice M4-H: a neutral expansion reclaimed, `sim/tunnels.rs`): the player drops
-    /// its record of it, if it has one, since a player never remembers its own objects (`vision::memory`: "Own
-    /// objects are never recorded"), whether or not it sees the object now.
+    /// Object `id` became `player`'s (a neutral expansion reclaimed, `sim/tunnels.rs`): the player drops
+    /// its record of it, if it has one, since a player never remembers its own objects (`vision::memory`), whether or
+    /// not
+    /// it sees the object now.
     pub(crate) fn forget_own(&mut self, player: PlayerId, id: ObjectId) {
         if let Some(sight) = self.players.iter_mut().find(|p| p.id == player) {
             sight.forget_own(id);

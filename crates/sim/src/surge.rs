@@ -5,18 +5,18 @@
 //!
 //! - **A surge** is the attack's hit at the end of its Firing (`combat::phases`, a FullyConnected one, which can't
 //!   miss). It uses the def's draw if the pool holds it, else whatever is left, or the whole pool once Amplify marked
-//!   it ([`used`]), and deals `constant × used^(2/3)` ([`damage`]: "Damage per surge is proportional to the charge
-//!   used^(2/3)"). Its charge is spent with the tick's hits (`combat::step`), before the energy step regenerates the
+//!   it ([`used`]), and deals `constant × used^(2/3)` ([`damage`]: the damage per surge is proportional to the charge
+//!   used^(2/3)). Its charge is spent with the tick's hits (`combat::step`), before the energy step regenerates the
 //!   pool, so the pool charges every tick, attacking or not.
-//! - **The surge interval** is the attack's cycle (`> Attack: constant beam with surges`: "**Each surge is one attack
-//!   of the normal cycle**"): Aim + Firing + Cooldown + Reload, each surge aiming again (`combat::phases`), its Aiming
+//! - **The surge interval** is the attack's cycle (`> Attack: constant beam with surges`: each surge is one attack of
+//!   the normal cycle): Aim + Firing + Cooldown + Reload, each surge aiming again (`combat::phases`), its Aiming
 //!   interruptible as every weapon's. A new target is aimed at as any attack's is, so its first surge comes one cycle
 //!   after the last at the old one, plus any turn. So an empty pool fires just as often, each surge using what
-//!   regenerated since the last (`> Battery`: "**Empty battery**").
-//! - **Amplify** (`Ability::Amplify`): marks the unit's next surge to use the whole pool (`Object::amplified`; design
-//!   change 0369: "pressing it makes the next surge use the whole battery. It does not fire at once"). An ability, so
-//!   not queueable, its orders kept; the gate gives it to the units whose attack has surges ([`has`]), in either mode.
-//!   A change of kind keeps the mark while the new type's attack has surges (`Sim::change_kind`).
+//!   regenerated since the last (`> Battery`).
+//! - **Amplify** (`Ability::Amplify`): marks the unit's next surge to use the whole pool (`Object::amplified`); it
+//!   does not fire at once. An ability, so not queueable, its orders kept; the gate gives it to the units whose attack
+//!   has surges ([`has`]), in either mode. A change of kind keeps the mark while the new type's attack has surges
+//!   (`Sim::change_kind`).
 
 use crate::defs::{ObjectKind, SurgeDef};
 use crate::object::Object;
@@ -33,8 +33,7 @@ pub fn has(o: &Object) -> bool {
 }
 
 /// What a surge of `def` uses of `energy` (`Object::energy`'s units): its draw if the pool holds it, else whatever is
-/// left ("a surge uses the normal surge charge if the battery holds it, otherwise whatever is left"); the whole pool if
-/// Amplify marked it (`amplified`).
+/// left; the whole pool if Amplify marked it (`amplified`).
 pub fn used(def: &SurgeDef, energy: u32, amplified: bool) -> u32 {
     if amplified {
         energy
@@ -68,7 +67,7 @@ pub(crate) fn next(o: &Object, def: &SurgeDef) -> Surge {
 }
 
 /// `o` fired a surge that used `used`: it is spent from its pool (`energy::spend`; never more than the pool holds,
-/// [`used`]) and its mark is cleared ("the next surge" only).
+/// [`used`]) and its mark is cleared (only the next surge is marked).
 pub(crate) fn spend(o: &mut Object, used: u32) {
     if let Some(energy) = &mut o.energy {
         energy::spend(energy, used.min(*energy));

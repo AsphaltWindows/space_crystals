@@ -14,10 +14,10 @@
 //!   end ([`sync_known`]), and each change bumps that player's `PlayerKnowledge::version`. Built lazily: only for
 //!   a player with a unit that walks on a grid.
 //!
-//! A unit without an owner (neutral; a defeated player's units, design change 0101) has nobody's knowledge to plan
+//! A unit without an owner (neutral; a defeated player's units) has nobody's knowledge to plan
 //! on and sees nothing, so it plans on the true grids, with `nav_version` as its version.
 //!
-//! **Which grids** (slice M5-Z2, [`grids`]): a set holds a grid for each `(class, size class)` that a unit in the game
+//! **Which grids** ([`grids`]): a set holds a grid for each `(class, size class)` that a unit in the game
 //! walks on, or one about to come into it ([`walking_keys`]: on the map, held off it, or queued at a producer). A
 //! grid is built with the first such unit ([`NavState::cover`]) and never dropped: `Sim::cover_grids` in phase 5b and
 //! at the end of the tick, a debug spawn (`Sim::apply_command`), a change of kind (`Sim::change_kind`), and
@@ -91,7 +91,7 @@ pub(crate) struct NavState {
     rebuilds: u32,
     /// The scratch of phase 5d (`movement::step`): spatial grids, rebuilt every tick.
     moves: movement::Scratch,
-    /// The scratch and the counters of AttackMove's reach rule in phase 5a (`orders::reach`, design change 0230).
+    /// The scratch and the counters of AttackMove's reach rule in phase 5a (`orders::reach`).
     reach: Reach,
 }
 
@@ -355,8 +355,8 @@ fn canonical(listed: &[TileRect]) -> Vec<TileRect> {
 }
 
 /// The footprint of an object of `kind` placed at `placement`, if it blocks surface units
-/// (`docs/movement.md > 5.2`; design change 0038: map resources block). An underground structure's never does
-/// (`BlockerKind::UndergroundExpansion`, plan decision T32): the one test, so that the true grids, what each player
+/// (`docs/movement.md > 5.2`; map resources block). An underground structure's never does
+/// (`BlockerKind::UndergroundExpansion`): the one test, so that the true grids, what each player
 /// knows of the obstacles (`knowledge`), the unit-start rule (`misplaced`) and the debug spawns all let units walk
 /// over it.
 pub(crate) fn blocking_footprint(kind: ObjectKind, placement: &Placement, rules: NavRules) -> Option<TileRect> {
@@ -381,8 +381,8 @@ fn blockers(objects: &BTreeMap<ObjectId, Object>, rules: NavRules) -> impl Itera
 }
 
 /// The footprint of the object `o` if it blocks surface units now: [`blocking_footprint`] by its kind, but for a
-/// pop-up turret while it is fully lowered (slice M4-S2, `popup::blocks`; `factions/syndicate/structures/laser_turret.md
-/// > Pop-up rules`: "A lowered one never blocks (units walk over it like an expansion)"). The one test of a live
+/// pop-up turret while it is fully lowered (`popup::blocks`; `factions/syndicate/structures/laser_turret.md
+/// > Pop-up rules`: a lowered one never blocks). The one test of a live
 /// object's footprint: the true grids, what its owner knows to block (`knowledge::own_blockers`) and the gate's spawn
 /// and teleport checks ask it. A record's is [`remembered_blocking`].
 pub(crate) fn blocking(o: &Object, rules: NavRules) -> Option<TileRect> {
@@ -391,7 +391,7 @@ pub(crate) fn blocking(o: &Object, rules: NavRules) -> Option<TileRect> {
 
 /// The footprint of a record of an object of `kind`, `owner`'s when last seen, at `placement`, if it blocks surface
 /// units by what the player who remembers it knows: [`blocking_footprint`] by its kind, but for a neutral turret's,
-/// which is always lowered (design change 0360; `popup::remembered_lowered`). A record of an owned turret is of one
+/// which is always lowered (`popup::remembered_lowered`). A record of an owned turret is of one
 /// seen, so not lowered, and blocks by its kind.
 pub(crate) fn remembered_blocking(
     kind: ObjectKind,

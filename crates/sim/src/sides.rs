@@ -66,7 +66,7 @@ mod tests {
         }
     }
 
-    /// Design change 0079: the Barracks' B, its exit, is its right short side unturned, and its bottom end turned
+    /// The Barracks' B, its exit, is its right short side unturned, and its bottom end turned
     /// 90° clockwise; every orientation carries the letters with it.
     #[test]
     fn the_barracks_sides_in_all_eight_orientations() {
@@ -107,7 +107,7 @@ mod tests {
         }
     }
 
-    /// Design change 0079 for the Bio Portal (AABB, `factions/colonists/structures/bio_portal.md`): unturned, A on
+    /// The Bio Portal (AABB, `factions/colonists/structures/bio_portal.md`): unturned, A on
     /// top and on the right, B at the bottom and on the left. Its two A sides, its exits
     /// (`factions/colonists/structures/bio_portal.md > Exit Behavior`), stay side by side in every orientation, and a
     /// flip gives what a turn would.

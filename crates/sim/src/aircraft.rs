@@ -1,6 +1,7 @@
-//! Aircraft that rearm at an Airfield — plan decision T88, `factions/gdo/structures/airfield.md > Aircraft
-//! Support`: "GDO aircraft carry limited ammo and **rearm at an Airfield**". A unit whose type has ammo
-//! (`UnitDef::ammo`, the Hornet) holds an [`AircraftState`]: the rounds it has left, and the Airfield it is assigned to,
+//! Aircraft that rearm at an Airfield — `factions/gdo/structures/airfield.md > Aircraft Support`: GDO aircraft carry
+//! limited ammo and rearm at an Airfield. A unit whose type has ammo
+//! (`UnitDef::ammo`, the Hornet) holds an [`AircraftState`]: the rounds it has left, and the Airfield it is assigned
+//! to,
 //! its base.
 //!
 //! - **Ammo**: full as it comes into the game ([`fresh`], `Sim::new_object`). Each shot spends a round as it is fired
@@ -8,23 +9,20 @@
 //!   it holds: its behaviours give up their attacks and it acquires no target (phase 5a's and 5e's `may_attack`, as
 //!   behind a raised Riot Shield), it is no threat to the others' scans (`combat::threat`), its right-click attacks
 //!   nothing (`orders::resolution::Abilities::may_attack`), and the gate refuses it an Attack or an Attack Ground
-//!   (`Reject::OutOfAmmo`). A sequence under way runs on to its end, firing nothing more. It "stays out of ammo until
-//!   it returns" (`systems/mechanics/aircraft_landing.md > Assigned base`): slice M6-GH2 rearms it.
-//! - **Assignment** (`systems/mechanics/aircraft_landing.md > Assigned base`): "An aircraft is assigned to the Airfield
-//!   that built it" (`Sim::release_unit`). "An Airfield holds at most **4 assignments**" (`AirfieldDef::capacity`), the
+//!   (`Reject::OutOfAmmo`). A sequence under way runs on to its end, firing nothing more. It stays out of ammo until
+//!   it returns (`systems/mechanics/aircraft_landing.md > Assigned base`).
+//! - **Assignment** (`systems/mechanics/aircraft_landing.md > Assigned base`): an aircraft is assigned to the Airfield
+//!   that built it (`Sim::release_unit`). An Airfield holds at most 4 assignments (`AirfieldDef::capacity`), the
 //!   aircraft in its production queue counting: its counts are derived from the game, never stored ([`taken`],
-//!   [`room`]). The production gate refuses an aircraft that would pass them (`Reject::AirfieldFull`: "An Airfield
-//!   **can't queue another aircraft** if its assignments plus the aircraft already in its production queue would exceed
-//!   4"), and so does a reassignment, a Rebase (`OrderKind::Rebase`), applied as it is given: the aircraft then flies
-//!   to its new base (`orders::air_base`). "**No manual unassigning**". When an Airfield goes, the removal path
-//!   unassigns its aircraft ("its aircraft become **unassigned** [...] **There is no automatic reassignment**";
-//!   `Sim::remove_objects`).
-//! - **The return** (`systems/mechanics/aircraft_landing.md > Assigned base`): "when an aircraft runs out of ammo, it
-//!   automatically flies back to its assigned Airfield": its last round gone, it gets a Return to Base
+//!   [`room`]). The production gate refuses an aircraft that would pass them (`Reject::AirfieldFull`), and so does a
+//!   reassignment, a Rebase (`OrderKind::Rebase`), applied as it is given: the aircraft then flies
+//!   to its new base (`orders::air_base`). There is no manual unassigning. When an Airfield goes, the removal path
+//!   unassigns its aircraft, with no automatic reassignment (`Sim::remove_objects`).
+//! - **The return** (`systems/mechanics/aircraft_landing.md > Assigned base`): when an aircraft runs out of ammo, it
+//!   automatically flies back to its assigned Airfield: its last round gone, it gets a Return to Base
 //!   (`OrderKind::ReturnToBase`) once phase 5e's dead are removed, which replaces its orders and which any order
-//!   replaces in turn ("The automatic return **can be interrupted** by giving the aircraft any other order";
-//!   `Sim::send_home`), the orders queued behind the one it ran out in dropped. "An unassigned
-//!   aircraft has no base: it doesn't return automatically, and Return to Base is unavailable until it is reassigned."
+//!   replaces in turn (`Sim::send_home`), the orders queued behind the one it ran out in dropped. An unassigned
+//!   aircraft has no base: it doesn't return automatically, and Return to Base is unavailable until it is reassigned.
 //! - **The landing**: its flight home ends as it is down on a landing slot of its base, where it rearms and
 //!   stays ([`AircraftState::landing`], `crate::landing`) unless an order queued behind the flight lifts it off,
 //!   holding fire until an order does ([`may_fire`]).
@@ -75,8 +73,8 @@ pub fn armed(o: &Object) -> bool {
 
 /// Whether `o` may fire for its ammo and where it is: it is [`armed`], and it isn't on a spot, such as an
 /// Airfield's slot,
-/// landing or down (`crate::landing`; `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`:
-/// "**Landed aircraft hold fire**: they fire only in the air"): on a slot it holds fire, as out of ammo, until an
+/// landing or down (`crate::landing`; `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`):
+/// on a slot it holds fire, as out of ammo, until an
 /// order lifts it off: phase 5e's `may_attack`, the threat it is to the others' scans (`combat::threat`) and its
 /// behaviours' attacks (`orders::world::Unit::attrs`) ask it. Which orders it takes doesn't change ([`armed`]): an
 /// Attack lifts it off, and it attacks.
@@ -113,9 +111,9 @@ pub fn spend(o: &mut Object) -> bool {
     aircraft.ammo == 0
 }
 
-/// The places taken at `airfield` (`factions/gdo/structures/airfield.md > Aircraft Support`: "its assignments plus the
-/// aircraft already in its production queue"): the aircraft among `objects` whose base it is, and the entries of its
-/// production queue that train one, the one in production included. Derived, never stored (plan decision T88).
+/// The places taken at `airfield` (`factions/gdo/structures/airfield.md > Aircraft Support`): the aircraft among
+/// `objects` whose base it is, and the entries of its
+/// production queue that train one, the one in production included. Derived, never stored.
 pub fn taken(objects: &BTreeMap<ObjectId, Object>, airfield: ObjectId) -> u32 {
     let assigned = (objects.values()).filter(|o| base_of(o) == Some(airfield)).count();
     let queued = (objects.get(&airfield).and_then(|o| o.production.as_ref())).map_or(0, |production| {
@@ -124,9 +122,8 @@ pub fn taken(objects: &BTreeMap<ObjectId, Object>, airfield: ObjectId) -> u32 {
     u32::try_from(assigned + queued).unwrap_or(u32::MAX)
 }
 
-/// The places left at `airfield` (`systems/mechanics/aircraft_landing.md > Assigned base`: "its assignments plus the
-/// aircraft in its production queue must be **fewer than 4**"): its capacity less those [`taken`], none below. None for
-/// an object that is no Airfield.
+/// The places left at `airfield` (`systems/mechanics/aircraft_landing.md > Assigned base`): its capacity less those
+/// [`taken`], none below. None for an object that is no Airfield.
 pub fn room(objects: &BTreeMap<ObjectId, Object>, airfield: ObjectId) -> u32 {
     let capacity = (objects.get(&airfield))
         .and_then(airfield_def)

@@ -1,4 +1,4 @@
-//! Placement validation (slice M2-C; `core/entities.md > Placement Validation`): whether a structure may go
+//! Placement validation (`core/entities.md > Placement Validation`): whether a structure may go
 //! somewhere, and the GDO build area it must reach.
 //!
 //! **One pure check.** [`check`] holds every placement rule, so the command gate (the `Place` command), the client's
@@ -10,64 +10,59 @@
 //! the ghost shows tile by tile, and the rules the footprint breaks as a whole
 //! ([`WholeProblem`]). Its output depends on its inputs only, in a fixed order.
 //!
-//! **Methods** (plan decision T16): the [`Site`] also says how the structure comes to stand ([`Method`]), and the
+//! **Methods**: the [`Site`] also says how the structure comes to stand ([`Method`]), and the
 //! one check applies that method's rules. [`Method::Direct`] is the GDO's Direct Placement, as below. A Warp In
-//! ([`Method::WarpIn`], slice M3-E; `core/entities.md > Placement Validation > Warp In`) has the same tile rules,
+//! ([`Method::WarpIn`]; `core/entities.md > Placement Validation > Warp In`) has the same tile rules,
 //! sight included, none but sight on the tiles of the Beacon it consumes, and no build area;
-//! its footprint is derived from the Beacon (`crate::transform::warp_in_footprint`, design change 0121), and a game
-//! asks [`Sim::warp_in_check`]. A worker-built structure ([`Method::WorkerBuilt`]: a Drone deploying a Beacon, slice
-//! M3-F, `crate::deploy`; an Agent building a Tunnel, slice M4-E, `crate::construction::site`; `core/entities.md >
+//! its footprint is derived from the Beacon (`crate::transform::warp_in_footprint`), and a game
+//! asks [`Sim::warp_in_check`]. A worker-built structure ([`Method::WorkerBuilt`]: a Drone deploying a Beacon,
+//! `crate::deploy`; an Agent building a Tunnel, `crate::construction::site`; `core/entities.md >
 //! Worker-Built Structures`) has the same tile rules and no build area; its order and its ghost are checked on what
-//! the player knows ([`Mode::Known`], design change 0120: never-explored tiles pass, units hidden in the fog don't
+//! the player knows ([`Mode::Known`]: never-explored tiles pass, units hidden in the fog don't
 //! count, and the structures out of sight are as last seen), a game asking [`Sim::deploy_check`] or
 //! [`Sim::build_check`], and the worker checks its site again on arrival, on the truth ([`Mode::Arrival`]). An
-//! underground expansion ([`Method::Expansion`], slice M4-F; `factions/syndicate/tunnel_menus.md > AwaitingPlacement
+//! underground expansion ([`Method::Expansion`]; `factions/syndicate/tunnel_menus.md > AwaitingPlacement
 //! (Expansion)`) is placed by its Tunnel inside the Tunnel's current area, on Drillable ground
 //! with no flatness and no sight; any structure blocks it, the Tunnel's own and any player's surface building
-//! included, as do resources; ground units don't, and no lingering ghost can be in its way (design change
-//! 0290). Its ghost judges by what the owner knows ([`Sim::expansion_check`], [`Mode::Known`]), and the command by the
-//! truth (0240: "judged by the truth; the placement is refused"). A direct placement or a Warp In over a hidden
-//! expansion is judged by the truth too, red at once ([`Mode::Command`]; 0240: "this is accepted"; a Warp In "is
-//! judged the same way: red at once", 0290); only a worker-built structure's ghost judges by what the player knows.
+//! included, as do resources; ground units don't, and no lingering ghost can be in its way. Its ghost judges by
+//! what the owner knows ([`Sim::expansion_check`], [`Mode::Known`]), and the command by the
+//! truth. A direct placement or a Warp In over a hidden expansion is judged by the truth too, red at once
+//! ([`Mode::Command`]); only a worker-built structure's ghost judges by what the player knows.
 //!
-//! **Reservations** (`core/entities.md > Lingering build ghosts`, design change 0125): a player's pending worker builds
+//! **Reservations** (`core/entities.md > Lingering build ghosts`): a player's pending worker builds
 //! ([`Sim::pending_builds`]) reserve their sites against that player's further placements, a Deploy's, a Build's and
 //! a Warp In's ([`check_reserving`], [`TileProblem::Reserved`]); a Tunnel's whole Tier 1 area too, against a further
-//! Tunnel's (design change 0289 point 2, [`WholeProblem::TunnelAreaOverlap`]). Another player's never matter, and
-//! units walk over them.
+//! Tunnel's ([`WholeProblem::TunnelAreaOverlap`]). Another player's never matter, and units walk over them.
 //!
 //! **The rules**, in the order the problems are listed:
 //! - each footprint tile: on the map; Buildable (`core/map.md > TilePreset`); flat (`core/map.md > Elevation >
 //!   Structures only on flat terrain`, for the kinds with `ObjectDef::needs_flat_ground`, every structure so far);
-//!   Visible to the placing player, in a game only (`core/entities.md > Direct Placement`; Extraction Plates too,
-//!   design change 0095; a Warp In's too, 0119), and if it isn't, that is the tile's only problem, so the check tells
+//!   Visible to the placing player, in a game only (`core/entities.md > Direct Placement`; Extraction Plates and
+//!   Warp Ins too), and if it isn't, that is the tile's only problem, so the check tells
 //!   nothing the fog hides; covered by
-//!   no other footprint, a structure's (`core/entities.md > Direct Placement`: "no existing structure overlap") or a
-//!   map resource's (`core/entities.md > All placement methods: no buildings on resources`, design change 0096), but
+//!   no other footprint, a structure's (`core/entities.md > Direct Placement`) or a
+//!   map resource's (`core/entities.md > All placement methods`), but
 //!   for a plate on a patch: [`ObjectKind::may_overlap`], the one rule of shared tiles, which map validation and debug
-//!   spawns apply too; overlapped by no ground unit's box, whoever owns it (design change 0094: units are never pushed
-//!   aside, and air and underground units don't count), but for an expansion's (design change 0290: "ground units
-//!   **don't** block a Syndicate expansion's placement");
+//!   spawns apply too; overlapped by no ground unit's box, whoever owns it (units are never pushed
+//!   aside, and air and underground units don't count), but for an expansion's;
 //! - the footprint: a structure's; for a GDO building, at least one tile in the build area
 //!   (`factions/gdo/structures/README.md > GDOBuildArea`), except for the Deployment Center, which seeds the area
 //!   ([`seeds_build_area`]); for an Extraction Plate, exactly onto a Space Crystals Patch
 //!   (`factions/gdo/economy.md > ExtractionFacility > AwaitingPlacement`), which must have no plate yet: a covered
 //!   patch is a tile under a structure. That rule is [`Onto`], which map validation also applies to the map's
 //!   pre-placed objects, the one placement rule they follow besides the shared tiles; for a Tunnel (any kind with a
-//!   tier table), its whole Tier 1 Tunnel Area on the map and Drillable (slice M4-B;
-//!   `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area`, design change 0242:
+//!   tier table), its whole Tier 1 Tunnel Area on the map and Drillable
+//!   (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area`:
 //!   [`WholeProblem::TunnelAreaOffMap`], [`WholeProblem::TunnelAreaNotDrillable`]), in every mode, [`Mode::Known`]
 //!   counting only the undrillable ground the player explored (`placement/tunnel_area.rs`); and that area overlapping
-//!   no other Tunnel's area at its tier, whoever owns it, a site included (slice M4-E;
-//!   `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`, design change 0237:
+//!   no other Tunnel's area at its tier, whoever owns it, a site included
+//!   (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`:
 //!   [`WholeProblem::TunnelAreaOverlap`], `placement/tunnel_overlap.rs`), [`Mode::Known`] judging other players'
 //!   Tunnels by what the player knows of them. Map and debug spawns don't take the check, so they are exempt.
 //!
-//! **A Recruitment Hall's area has no rule** (slice M5-S4; design change 0387, which replaced slice M5-J1's rule, 0341
-//! point 1's "The whole 10x10 area must lie on the map"; `factions/cults/structures/recruitment_hall.md >
-//! RecruitmentArea`: "a Hall can be placed anywhere its 4x4 footprint fits on the map, including right at the edge"):
-//! its footprint's rules alone, in every mode. "The part of its area that lies **off the map yields no Recruitable
-//! tiles**" (`crate::recruitment`); "(Tunnel Areas keep their own on-map rule, 0242.)"
+//! **A Recruitment Hall's area has no rule** (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`):
+//! its footprint's rules alone, in every mode. The part of its area that lies off the map yields no Recruitable
+//! tiles (`crate::recruitment`); Tunnel Areas keep their own on-map rule.
 //!
 //! **The files**: [`Site`], [`Mode`], [`Method`] and [`Occupant`] in `site.rs`; the problems in `problems.rs`; the
 //! check in `check.rs`, its footprint's tiles in `footprint.rs`; the Tunnel Area's rules in `tunnel_area.rs` and
@@ -80,12 +75,12 @@
 //! every loss at once and can't go stale. It is the area only, apart from the per-tile validity.
 //! A Starting Layout's area is its Deployment Center's ([`BuildArea::of_layout`]).
 //!
-//! **Starting Layouts** (`core/map_editor.md > Starting Layouts > Layout validation`, design change 0097) follow the
+//! **Starting Layouts** (`core/map_editor.md > Starting Layouts > Layout validation`) follow the
 //! same rules in [`Mode::Layout`]: no visibility, and the area of the layout's own Deployment Center. A layout object
 //! is checked against the map's objects and the rest of its layout. A layout's underground structure, the Syndicate's
-//! Hideout, follows the expansion method, wholly inside the Tier 1 Tunnel Area of a Tunnel of its layout (slices M4-B
-//! and M4-F, [`WholeProblem::OutsideTunnelArea`], [`check_layout`]). The rule for starting units ("can't stand on
-//! structures or impassable tiles") is not a placement rule: it is the unit-start rule of `paths::misplaced`, which
+//! Hideout, follows the expansion method, wholly inside the Tier 1 Tunnel Area of a Tunnel of its layout
+//! ([`WholeProblem::OutsideTunnelArea`], [`check_layout`]). The rule for starting units (they can't stand on
+//! structures or impassable tiles) is not a placement rule: it is the unit-start rule of `paths::misplaced`, which
 //! scenario validation applies to the units a game starts with; the mirror rule, no footprint over a ground unit, is
 //! the check's [`TileProblem::Unit`] in both modes.
 
@@ -148,15 +143,15 @@ impl Sim {
 
     /// `core/entities.md > Placement Validation > Warp In`: everything that keeps Beacon `beacon` from warping in a
     /// structure of `kind` now, turned by `orientation`, on the footprint that follows from them
-    /// ([`crate::transform::warp_in_footprint`], design change 0121), by [`check`] with [`Method::WarpIn`] in
+    /// ([`crate::transform::warp_in_footprint`]), by [`check`] with [`Method::WarpIn`] in
     /// [`Mode::Command`]: every object as it is now but the Beacon, whose tiles the building takes over, a
-    /// hidden enemy expansion included, as for a direct placement (design change 0290: "a Colonists **Warp In** is
-    /// judged the same way: red at once"),
-    /// and the sight of the Beacon's owner as the latest tick left it (design change 0119: "every footprint tile must
-    /// be Visible to the player"), with no build area. The sites of the owner's pending Deploys are reserved
-    /// ([`check_reserving`], design change 0125), as are those of its pending Builds. The command gate asks it when a
+    /// hidden enemy expansion included, as for a direct placement,
+    /// and the sight of the Beacon's owner as the latest tick left it, with no build area. The sites of the owner's
+    /// pending Deploys are reserved
+    /// ([`check_reserving`]), as are those of its pending Builds. The command gate asks it when a
     /// `ConstructionCommand::WarpIn` applies, and the Warp In ghost can ask it every frame. Whether the
-    /// Beacon may warp in a `kind` at all (its Constructs List, the bank) is the gate's. `None` if `beacon` is no object
+    /// Beacon may warp in a `kind` at all (its Constructs List, the bank) is the gate's. `None` if `beacon` is no
+    /// object
     /// of a player's with a footprint.
     pub fn warp_in_check(
         &self,
@@ -183,7 +178,7 @@ impl Sim {
         Some(check_reserving(&site, others, &reserved, kind, origin, orientation))
     }
 
-    /// `core/entities.md > Placement Validation > Worker-Built Structures` for a Deploy (slice M3-F, `crate::deploy`):
+    /// `core/entities.md > Placement Validation > Worker-Built Structures` for a Deploy (`crate::deploy`):
     /// everything that keeps the Drone `drone` from being ordered to deploy into a Beacon whose footprint's top-left
     /// tile is `origin`, as far as its owner knows ([`Sim::worker_check`]). The command gate asks it when the order
     /// applies, and the Deploy ghost can ask it every frame. `None` if `drone` is no unit of a player's
@@ -194,14 +189,13 @@ impl Sim {
         self.worker_check(o, beacon, origin, BuildingOrientation::default(), queued)
     }
 
-    /// `core/entities.md > Placement Validation > Worker-Built Structures` for a Build (slice M4-E, plan decision T51):
+    /// `core/entities.md > Placement Validation > Worker-Built Structures` for a Build:
     /// everything that keeps `worker` from being ordered to build a structure of `kind` with the top-left tile of its
     /// footprint at `origin`, turned by `orientation`, as far as its owner knows ([`Sim::worker_check`]): for a
     /// Tunnel, its Tier 1 area on the map and Drillable where the owner explored, clear of every
-    /// Tunnel's area as the owner knows it, at its tier as last seen (0237: "The ghost judges enemy Tunnels by what the
-    /// player knows"), and clear of the areas of the owner's other lingering Tunnel ghosts (design change 0289 point
-    /// 2). The command gate asks it when the order applies, and the ghost can ask it every frame. `None` if `worker` is
-    /// no unit of a player's that builds `kind` ([`builds`]).
+    /// Tunnel's area as the owner knows it, at its tier as last seen, and clear of the areas of the owner's other
+    /// lingering Tunnel ghosts. The command gate asks it when the order applies, and the ghost can ask it every frame.
+    /// `None` if `worker` is no unit of a player's that builds `kind` ([`builds`]).
     pub fn build_check(
         &self,
         worker: ObjectId,
@@ -214,14 +208,13 @@ impl Sim {
         self.worker_check(o, kind, origin, orientation, queued)
     }
 
-    /// [`Sim::build_check`] for a group's Build (plan decision T59, `sim/builds/shared.rs`): everything that
+    /// [`Sim::build_check`] for a group's Build (`sim/builds/shared.rs`): everything that
     /// keeps `workers`, workers of one player's that build `kind` together, from being ordered to build it with the
     /// top-left tile of its footprint at `origin`, turned by `orientation`, as far as their owner knows. Every one of
-    /// them is left out of the occupants, as one worker is (design change 0118: "the building worker itself ...
-    /// doesn't count"): they build from outside, off the footprint by the first arrival, when one of them on it fails
-    /// the order (design change 0339, `sim/builds/shared.rs`). Without Shift (`queued`), the ghosts their orders alone
-    /// hold reserve nothing: the new order replaces them. `None` if `workers` is empty, or holds an object that is no
-    /// unit of that player's that builds `kind`.
+    /// them is left out of the occupants, as one worker is: they build from outside, off the footprint by the first
+    /// arrival, when one of them on it fails the order (`sim/builds/shared.rs`). Without Shift (`queued`), the ghosts
+    /// their orders alone hold reserve nothing: the new order replaces them. `None` if `workers` is empty, or holds an
+    /// object that is no unit of that player's that builds `kind`.
     pub fn group_build_check(
         &self,
         workers: &[ObjectId],
@@ -242,8 +235,8 @@ impl Sim {
     }
 
     /// The check of a worker build's order, worker `o` building a `kind` at `origin` turned by `orientation`, as far as
-    /// its owner knows ([`check_reserving`] with [`Method::WorkerBuilt`] in [`Mode::Known`]; design change 0120: "it
-    /// is green if, as far as the player knows, nothing blocks the footprint"). The occupants are the owner's
+    /// its owner knows ([`check_reserving`] with [`Method::WorkerBuilt`] in [`Mode::Known`]): it
+    /// is green if, as far as the player knows, nothing blocks the footprint. The occupants are the owner's
     /// objects, the others it sees, and its records of the structures and resources out of its sight
     /// (`Sim::known_occupants`), the worker left out, on the owner's sight as the latest tick
     /// left it. The sites of the owner's pending worker builds are reserved, those of `o`'s own
@@ -294,10 +287,9 @@ impl Sim {
     /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: everything that keeps Tunnel
     /// `tunnel` from placing an expansion of `kind` with the top-left tile of its footprint at `origin`, turned by
     /// `orientation`, as far as its owner knows: the ghost's check ([`check`] by [`Method::Expansion`] in the Tunnel's
-    /// current area, in [`Mode::Known`]: "The ghost judges by what the player knows", design change 0120), on the
+    /// current area, in [`Mode::Known`]), on the
     /// objects its owner knows of (`Sim::known_occupants`), none of its owner's pending worker builds reserved: none
-    /// can be in the way (design change 0290: "Lingering Tunnel ghosts can't be in the way", "No ghost check is
-    /// needed"). The command places it by the truth ([`Sim::expansion_truth`]): a building the
+    /// can be in the way. The command places it by the truth ([`Sim::expansion_truth`]): a building the
     /// owner doesn't know of leaves the ghost green and refuses the placement. Whether the Tunnel
     /// may build a `kind` now at all (its operation, the tier, the bank) is the gate's (`Sim::can_expand`). `None` if
     /// `tunnel` is no placed Tunnel of a player's.
@@ -311,8 +303,8 @@ impl Sim {
         self.expansion_site_check(self.object(tunnel)?, kind, origin, orientation, true)
     }
 
-    /// [`Sim::expansion_check`] by the truth, the command's (design change 0240: "judged by the truth; the placement is
-    /// refused"): every object as it is now, in [`Mode::Command`], whose sight rule the expansion method doesn't have.
+    /// [`Sim::expansion_check`] by the truth, the command's: every object as it is now, in [`Mode::Command`], whose
+    /// sight rule the expansion method doesn't have.
     pub(crate) fn expansion_truth(
         &self,
         tunnel: &Object,
@@ -345,9 +337,9 @@ impl Sim {
             method: Method::Expansion { area },
         };
         // The owner's pending worker builds reserve their sites, here as in every other
-        // placement of the player's. Design change 0290 found "No ghost check is needed", since no Tunnel ghost lies
-        // inside another Tunnel's area, and an Agent builds nothing else since design change 0359 (slice M4-S1's
-        // Agent-built Laser Turret, whose ghost could, is gone): the one rule stays, for every placement.
+        // placement of the player's. No Tunnel ghost lies inside another Tunnel's area, so no ghost check is needed for
+        // an
+        // expansion; the one rule stays, for every placement.
         let reserved = self.reserved_sites(player, &[]);
         Some(match known {
             true => check_reserving(
@@ -369,11 +361,13 @@ impl Sim {
         })
     }
 
-    /// What `player` knows to stand on the map ([`Mode::Known`], design change 0120), each with the id of its object:
-    /// its own objects and the others it sees now (a tile they cover is Visible), as they are, its own Tunnels' upgrades
-    /// with the areas they reserve, the others' Tunnels at their tier (`Occupant::as_seen`, slice M4-G); and its records
-    /// of the structures and resources out of its sight, as it last saw them (`core/vision.md > Explored`). The units of
-    /// others out of its sight are left out ("units hidden in fog are ignored").
+    /// What `player` knows to stand on the map ([`Mode::Known`]), each with the id of its object:
+    /// its own objects and the others it sees now (a tile they cover is Visible), as they are, its own Tunnels'
+    /// upgrades
+    /// with the areas they reserve, the others' Tunnels at their tier (`Occupant::as_seen`); and its records
+    /// of the structures and resources out of its sight, as it last saw them (`core/vision.md > Explored`). The units
+    /// of
+    /// others out of its sight are left out.
     fn known_occupants(&self, player: PlayerId) -> impl Iterator<Item = (Option<ObjectId>, Occupant)> + '_ {
         let vision = self.vision();
         let seen = self
@@ -399,7 +393,7 @@ impl Sim {
         seen.chain(remembered)
     }
 
-    /// The sites `player`'s pending worker builds reserve ([`Sim::pending_builds`], design change 0125), but those
+    /// The sites `player`'s pending worker builds reserve ([`Sim::pending_builds`]), but those
     /// that only the orders of the units `except` hold, which are about to go (`Sim::pending_without`): each the
     /// structure it will be, on its footprint, a Tunnel at the tier it starts at ([`check_reserving`]).
     fn reserved_sites(&self, player: PlayerId, except: &[ObjectId]) -> Vec<Occupant> {

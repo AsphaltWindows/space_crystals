@@ -1,7 +1,6 @@
-//! Progress (plan decision T54, a mechanic implemented once): ticks done of a total, in the fixed point of plan
-//! decision T6, so that a tick at part speed counts its share of a tick (a GDO building's power ratio,
-//! `economy::PowerSummary::ratio`). [`Progress::step`] takes it one tick on, [`Progress::done`] tells whether every
-//! tick is done.
+//! Progress, a mechanic implemented once: ticks done of a total, in fixed point, so that a tick at part speed counts
+//! its share of a tick (a GDO building's power ratio, `economy::PowerSummary::ratio`). [`Progress::step`] takes it
+//! one tick on, [`Progress::done`] tells whether every tick is done.
 //!
 //! A transformation counts its frames with one (`crate::transform`: a Warp In, a Beacon Deployment). The other timers
 //! of the sim keep their own state, because a `Progress` would change their hashed bytes: the producer's and the

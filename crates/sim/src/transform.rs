@@ -1,51 +1,46 @@
-//! Transformations (plan decision T15, slice M3-E): an object that turns into another kind over time, in place, and
-//! stays the same object. A Beacon warping in a building is one (`factions/colonists/economy.md > Warp In`: "The
-//! Beacon transforms in place into the target structure"); a Drone deploying into a Beacon
-//! (`factions/colonists/economy.md > Beacon Deployment`, slice M3-F) is the other.
+//! Transformations: an object that turns into another kind over time, in place, and
+//! stays the same object. A Beacon warping in a building is one (`factions/colonists/economy.md > Warp In`); a Drone
+//! deploying into a Beacon (`factions/colonists/economy.md > Beacon Deployment`) is the other.
 //!
 //! - **The state** ([`Transform`], `Object::transform`): what the object was and where it stood, which a cancel
 //!   restores; how far it has come, of how many frames; and what it paid, which a cancel partly refunds. The object
-//!   is the target kind from the first frame (`Sim::change_kind`; design change 0109: "the object is the target
-//!   building under Warp In from the first frame, with its full footprint claimed at once"), so no unit can walk onto
-//!   a building in the making, and it counts as a structure for defeat (`core/game_rules.md > Defeat Condition`,
-//!   design change 0113), auto-targeting, Beacon Capacity (`factions/colonists/economy.md > Beacon
-//!   Capacity Retention`: "A building being warped in keeps providing 5", design change 0112; `economy::army`) and the
-//!   fog's records. Its functions wait for completion (design change 0116: "Production, drop-off, research and
-//!   abilities start at completion"): it holds back what it would produce, construct or mine (`Sim::step_transforms`),
+//!   is the target kind from the first frame (`Sim::change_kind`), with its full footprint claimed at once, so no
+//!   unit can walk onto a building in the making, and it counts as a structure for defeat
+//!   (`core/game_rules.md > Defeat Condition`), auto-targeting, Beacon Capacity (`factions/colonists/economy.md >
+//!   Beacon Capacity Retention`; `economy::army`) and the fog's records. Its functions wait for completion:
+//!   it holds back what it would produce, construct or mine (`Sim::step_transforms`),
 //!   and what a kind does by itself checks [`Object::is_transforming`] (a drop-off at an Egress Node, `sim/workers.rs`;
-//!   a building counts for tech only once complete, `core/tech_and_research.md`). Its only command is the cancel (0116:
-//!   "only Cancel").
+//!   a building counts for tech only once complete, `core/tech_and_research.md`). Its only command is the cancel.
 //! - **The maxima** ([`Object::max_hp`], [`Object::max_shields`]): `factions/colonists/economy.md > Warp In >
-//!   HP/Shields Interpolation`: "HP = Beacon MaxHP + (Building MaxHP - Beacon MaxHP) x progress", and the same for
-//!   Shields, "where progress is frames elapsed / WarpInTime" ([`Transform::interpolate`]). The formulas set the
-//!   maxima, and each frame the current HP rises by what its maximum rises ([`follow_max`], design change 0110: "damage
-//!   is carried through unchanged (not scaled)", the damage taken before the transformation started included). The
-//!   current Shields (`crate::shields`, slice M3-B) follow their maximum the same way, and regenerate up to it
-//!   ("Shields regenerate normally up to the current maximum").
-//! - **The step** (`Sim::step_transforms`, in the economy phase after construction, plan decision T5's position;
-//!   `docs/architecture/tick-pipeline.md > Tick pipeline`): each transformation advances one frame a tick ([`Transform::advance`] by
-//!   `RATIO_ONE`: the Colonists have no power, plan decision T21), its first in the tick of its command, as a
-//!   construction's (`docs/architecture/economy.md > Economy > Recipe timing`): ordered in tick `t`, a WarpInTime of `N` frames is
-//!   complete at the end of tick `t + N - 1`, and the building works from tick `t + N`. Completion clears
-//!   `Object::transform` and turns its functions on, with a `SimEvent::TransformCompleted`.
-//! - **The commands** (plan decision T22): `ConstructionCommand::WarpIn` names one Beacon, a building and its
-//!   orientation, no position: the footprint is derived from the Beacon ([`warp_in_footprint`], design change 0121:
+//!   HP/Shields Interpolation`: HP = Beacon MaxHP + (Building MaxHP - Beacon MaxHP) x progress, and the same for
+//!   Shields, with progress the frames elapsed over WarpInTime ([`Transform::interpolate`]). The formulas set the
+//!   maxima, and each frame the current HP rises by what its maximum rises ([`follow_max`]: damage
+//!   is carried through unchanged, not scaled, the damage taken before the transformation started included). The
+//!   current Shields (`crate::shields`) follow their maximum the same way, and regenerate up to it.
+//! - **The step** (`Sim::step_transforms`, in the economy phase after construction;
+//!   `docs/architecture/tick-pipeline.md > Tick pipeline`): each transformation advances one frame a tick
+//!   ([`Transform::advance`] by `RATIO_ONE`: the Colonists have no power), its first in the tick of its command, as a
+//!   construction's (`docs/architecture/economy.md > Economy > Recipe timing`): ordered in tick `t`, a WarpInTime of
+//!   `N` frames is complete at the end of tick `t + N - 1`, and the building works from tick `t + N`. Completion
+//!   clears `Object::transform` and turns its functions on, with a `SimEvent::TransformCompleted`.
+//! - **The commands**: `ConstructionCommand::WarpIn` names one Beacon, a building and its
+//!   orientation, no position: the footprint is derived from the Beacon ([`warp_in_footprint`]:
 //!   centred on it, an odd-sized building's extras at the bottom-right, turned and flipped about its centre). The
 //!   Beacon pays the building's cost at once (`factions/colonists/economy.md > Constructs List`) and becomes the
 //!   building on that footprint, where the placement check allows the Warp In method
-//!   (`crate::placement::Method::WarpIn`, plan decision T16: every tile Visible, design change 0119; the Beacon's own
-//!   tiles consumed, the others clear of ground units of any player, 0118); `ConstructionCommand::CancelTransform` goes
-//!   to every transforming object it names (`factions/colonists/economy.md > Cancel Warp In`): "refunds 75% of the
-//!   building's resource cost (rounded down), and the structure reverts to being a normal, fully-functional Beacon" on
-//!   its old tiles, keeping the fraction of its HP it had, at least 1 ([`keep_fraction`], design
-//!   change 0111), with a `SimEvent::TransformCancelled`. Both apply in the commands phase, before phase 5b brings the
+//!   (`crate::placement::Method::WarpIn`: every tile Visible; the Beacon's own
+//!   tiles consumed, the others clear of ground units of any player); `ConstructionCommand::CancelTransform` goes
+//!   to every transforming object it names (`factions/colonists/economy.md > Cancel Warp In`): it refunds 75% of the
+//!   building's resource cost (rounded down), and the structure reverts to a normal, fully-functional Beacon on
+//!   its old tiles, keeping the fraction of its HP it had, at least 1 ([`keep_fraction`]),
+//!   with a `SimEvent::TransformCancelled`. Both apply in the commands phase, before phase 5b brings the
 //!   grids up to date with the footprint.
-//! - **Destroyed** (`factions/colonists/economy.md > Vulnerability`: "If destroyed mid-Warp-In, the Beacon is destroyed
-//!   along with it"): the normal removal path, with no refund (design change 0115: "Beacon and cost are both lost").
-//!   Nothing it holds back is paid for, so the refunds of a destroyed producer or constructor (design changes
-//!   0084, 0085) find nothing to give back, a portal's included.
+//! - **Destroyed** (`factions/colonists/economy.md > Vulnerability`): the normal removal path, with no refund: the
+//!   Beacon and the cost are both lost.
+//!   Nothing it holds back is paid for, so the refunds of a destroyed producer or constructor find nothing to give
+//!   back, a portal's included.
 //!
-//! **Beacon Deployment** (slice M3-F, `crate::deploy`) uses the same state: the Drone is `from`, with no
+//! **Beacon Deployment** (`crate::deploy`) uses the same state: the Drone is `from`, with no
 //! `from_placement`, and its load is kept in [`Transform::load`] for a cancel.
 
 use serde::{Deserialize, Serialize};
@@ -75,9 +70,8 @@ pub struct Transform {
     /// Cancel Warp In`).
     pub paid: u32,
     /// The load the Drone of a deployment carried as it began (`factions/colonists/economy.md > Beacon Deployment >
-    /// Deploying with a load`, design change 0114: "The load stays with the deploying object and is lost when
-    /// deployment completes; on cancel the Drone returns still carrying it"; slice M3-F, `crate::deploy`); 0 for a Warp
-    /// In. Optional in files.
+    /// Deploying with a load`; `crate::deploy`): it stays with the deploying object and is lost when deployment
+    /// completes; on cancel the Drone returns still carrying it. 0 for a Warp In. Optional in files.
     #[serde(default)]
     pub load: u32,
 }
@@ -105,7 +99,7 @@ impl Transform {
         self.progress.done()
     }
 
-    /// The design's progress, "frames elapsed / WarpInTime", from 0 to 1 (1 for a transformation of no frames).
+    /// The progress, the frames elapsed over WarpInTime, from 0 to 1 (1 for a transformation of no frames).
     pub fn ratio(&self) -> f32 {
         self.progress.ratio()
     }
@@ -116,9 +110,8 @@ impl Transform {
     }
 
     /// `factions/colonists/economy.md > HP/Shields Interpolation`: a value going from `from` (the old kind's) to `to`
-    /// (the new kind's) as the transformation progresses, "Beacon MaxHP + (Building MaxHP - Beacon MaxHP) x progress",
-    /// with progress "frames elapsed / WarpInTime". Multiplied before it is divided: exactly `from` at 0 and `to` at
-    /// the end, and, for the design's whole-number maxima, exact whenever the step per frame is (a Robo Portal's 0.75
+    /// (the new kind's) as the transformation progresses. Multiplied before it is divided: exactly `from` at 0 and `to`
+    /// at the end, and, for whole-number maxima, exact whenever the step per frame is (a Robo Portal's 0.75
     /// HP, an Egress Node's 0.25), so that a damaged object's HP stays a whole number short of its maximum
     /// ([`follow_max`]).
     pub fn interpolate(&self, from: f32, to: f32) -> f32 {
@@ -166,11 +159,11 @@ impl Object {
         self.transform.is_some()
     }
 
-    /// Its MaxHP now: its kind's, a Tunnel's its tier's (`crate::tunnel`, plan decision T39: 600, 800 or 1000), or
+    /// Its MaxHP now: its kind's, a Tunnel's its tier's (`crate::tunnel`: 600, 800 or 1000), or
     /// while it transforms the one interpolated from the kind it was (`factions/colonists/economy.md > HP/Shields
     /// Interpolation`: a Robo Portal warped in halfway from a Beacon has 120 + (600 - 120) × 0.5 = 360), or while it
-    /// is a site the ConstructionHP Rule's (`construction::site`, slice M4-E: a Tunnel site halfway has 600 × (10% + 90%
-    /// × 0.5) = 330; slice M4-F: a Hideout a Tunnel builds the same, from 40 of 400). `None` for an indestructible
+    /// is a site the ConstructionHP Rule's (`construction::site`: a Tunnel site halfway has 600 × (10% + 90%
+    /// × 0.5) = 330; a Hideout a Tunnel builds the same, from 40 of 400). `None` for an indestructible
     /// object.
     pub fn max_hp(&self) -> Option<f32> {
         let to = crate::tunnel::tier_def(self).map_or(self.def().max_hp, |tier| Some(tier.max_hp));
@@ -196,22 +189,22 @@ impl Object {
     }
 }
 
-/// The current value of a maximum going from `before` to `after` in one frame (design change 0110: "current +=
-/// (newMax − oldMax) each frame; never a fraction-of-max rescale"): damage taken stays taken, whenever it was taken,
+/// The current value of a maximum going from `before` to `after` in one frame: current += (newMax − oldMax) each
+/// frame, never a fraction-of-max rescale: damage taken stays taken, whenever it was taken,
 /// and an undamaged object stays exactly at its maximum. It never ends above the maximum. A maximum that falls (no
-/// transformation of the design's has one) takes it down by as much, but never kills: what would reach 0 stays as it
+/// transformation has one) takes it down by as much, but never kills: what would reach 0 stays as it
 /// was, within the maximum.
 pub fn follow_max(current: f32, before: f32, after: f32) -> f32 {
     let followed = (current + (after - before)).min(after);
     if followed > 0.0 { followed } else { current.min(after) }
 }
 
-/// The current value that a cancel leaves of `current` out of `max`, on the restored maximum `restored` (design
-/// change 0111: "the same fraction of HP and Shields the transforming object had at cancel time", "original_max ×
-/// current_before ÷ max_before"), at most `restored`: an undamaged object is exactly at its old maximum again, a
+/// The current value that a cancel leaves of `current` out of `max`, on the restored maximum `restored`: the same
+/// fraction of HP and Shields the transforming object had at cancel time, original_max × current_before ÷ max_before,
+/// at most `restored`: an undamaged object is exactly at its old maximum again, a
 /// damaged one keeps the damage in proportion. HP keeps at least 1 more
-/// (`tuning::construction::Construction::min_hp_after_cancel`); the Shields take the fraction as it is ("no minimum
-/// needed", `crate::shields`).
+/// (`tuning::construction::Construction::min_hp_after_cancel`); the Shields take the fraction as it is
+/// (`crate::shields`).
 pub fn keep_fraction(current: f32, max: f32, restored: f32) -> f32 {
     if max > 0.0 {
         (restored * current / max).min(restored)
@@ -235,8 +228,8 @@ pub fn warp_in_recipe(beacon: ObjectKind, kind: ObjectKind) -> Option<&'static R
 /// `factions/colonists/economy.md > Warp In > Warp In Command`: the footprint of a `kind`
 /// building warped in on the Beacon standing at `beacon`, turned by `orientation`. It is derived, never chosen: the
 /// command carries no position, and there is no snapping to the cursor. In the default orientation the footprint is
-/// "centered on the Beacon's location"; an odd-sized building, which can't be (the 3 × 3 Bio Portal on the 2 × 2
-/// Beacon), "starts with its extra row and column at the bottom-right". Turning and flipping the building turn and
+/// centred on the Beacon's location; an odd-sized building, which can't be (the 3 × 3 Bio Portal on the 2 × 2
+/// Beacon), starts with its extra row and column at the bottom-right. Turning and flipping the building turn and
 /// flip that footprint about the Beacon's centre, as they turn its sides (`Orientation::of_building`,
 /// `crate::sides`), so that the extras move with the sides: a horizontal flip takes the extra column to the left, a
 /// vertical flip the extra row to the top, each quarter turn the extras to the next corner clockwise. An

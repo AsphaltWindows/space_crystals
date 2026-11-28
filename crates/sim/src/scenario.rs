@@ -6,14 +6,14 @@
 //! [`Map`]), its symmetry, its player slots ([`Slot`]: a start position, an optional camera start, and one Starting
 //! Layout per faction) and its pre-placed objects ([`Spawn`]s, neutral or owned by a slot). Who plays is not part of
 //! it: a [`GameSetup`] lists the players, each with a name, a faction and the slot it takes, and holds the RNG seed.
-//! A [`Scenario`] is the pair, everything [`crate::Sim::try_new`] needs: "a map and its players", as it was before
-//! the two were split, so replays, the client and tests still start games from a `Scenario`.
+//! A [`Scenario`] is the pair, everything [`crate::Sim::try_new`] needs: a map and its players, so replays, the client
+//! and tests start games from a `Scenario`.
 //!
 //! # Starting Conditions and Starting Layouts
 //!
 //! A game starts each player with their faction's Starting Conditions ([`StartingConditions`]: the banks, and the
 //! objects their faction's Starting Layout at their slot places). Validation holds every layout to its faction's
-//! placement rules, and on a Skirmish Default map to its Starting Conditions, complete; "outdated" layouts are
+//! placement rules, and on a Skirmish Default map to its Starting Conditions, complete; outdated layouts are
 //! derived (see `starting.rs`).
 //!
 //! # Map files

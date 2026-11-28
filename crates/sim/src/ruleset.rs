@@ -1,13 +1,13 @@
-//! The ruleset (plan decision T66, slice M5-X1): every number the sim reads, in one value: the object types' defs,
+//! The ruleset: every number the sim reads, in one value: the object types' defs,
 //! the unit bases, the factions' own rules and the systems' tunables. The design's numbers are the built-in ruleset
 //! ([`Ruleset::BUILTIN`]), made from the def modules' defs and the tuning modules' `BUILTIN`s, with their citations;
-//! a game may replace it, between two ticks, by `DebugCommand::SetRules` (slice M5-X1b, `sim/rules.rs`; the data
-//! files' tuning layer sends it, slice M5-X2), but not its structure ([`Ruleset::structural_diff`]).
+//! a game may replace it, between two ticks, by `DebugCommand::SetRules` (`sim/rules.rs`; the data
+//! files' tuning layer sends it), but not its structure ([`Ruleset::structural_diff`]).
 //!
 //! - **Reading.** `kind.def()`, `base.def()`, `tech.def()` and `ability.def()` read the current rules, and a tunable is
 //!   `rules().tuning.<system>.<field>`. A hot loop reads its tunables once, before the loop, and hands its helpers
 //!   what they need (`elevation::sight_range_by`): each read of [`rules`] is an atomic load and a branch, and a number
-//!   the compiler can't see costs what a constant didn't (slice M5-X1: 2 to 5 % of the perf tests' ticks before the
+//!   the compiler can't see costs what a constant didn't (2 to 5 % of the perf tests' ticks, without the
 //!   hoisting; the ElevationModifier read for every tile of the sight stamp, most of `movement_perf`'s).
 //! - **Generations.** A ruleset in use is a generation of the process, numbered: the built-in rules are generation 0,
 //!   a `static` ([`Ruleset::BUILTIN`]), and every other is leaked, so that every `&'static` def handed out stays valid

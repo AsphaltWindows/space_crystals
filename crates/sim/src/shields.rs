@@ -1,30 +1,30 @@
-//! Shields — `systems/combat.md > Shields` (plan decision T18, slice M3-B): "A Colonists-only stat. Every Colonists
-//! unit and building has a MaxShields value in addition to MaxHP" (`ObjectDef::max_shields`).
+//! Shields — `systems/combat.md > Shields`: a Colonists-only stat. Every Colonists unit and building has a MaxShields
+//! value in addition to MaxHP (`ObjectDef::max_shields`).
 //!
 //! - **State**: `Object::shields`, the current Shields, beside `Object::hp`: `Some` for an object whose kind has
 //!   MaxShields, `None` for every other. An object enters the game with full Shields (`Sim::insert_object`, as with
 //!   its HP) and keeps them through a change of kind, at most the new maximum (`Sim::change_kind`): a Weapon
-//!   Conversion's two forms have equal maxima, so "current HP/Shields values carry over unchanged"
+//!   Conversion's two forms have equal maxima, so the current values carry over unchanged
 //!   (`factions/colonists/units/weapon_conversion.md > HP/Shields`). While an object transforms, its maximum is the
-//!   interpolated one ([`Object::max_shields`]): each frame its Shields rise by what that maximum rises (design
-//!   change 0110: "current += (newMax − oldMax) each frame", `transform::follow_max`), and a cancel leaves them the
-//!   fraction of the maximum they had (design change 0111: "Shields by the same fraction (no minimum needed)",
-//!   `transform::keep_fraction`; `sim/transform.rs`). Hashed and saved like all state.
+//!   interpolated one ([`Object::max_shields`]): each frame its Shields rise by what that maximum rises
+//!   (`transform::follow_max`), and a cancel leaves them the fraction of the maximum they had, with no minimum
+//!   (`transform::keep_fraction`; `sim/transform.rs`). Hashed and saved like all state.
 //! - **Damage** (`systems/combat.md > Shield Damage Resolution`; `combat::damage`): a hit takes the Shields first, at
 //!   full value, and only the overflow goes on to the HP through the usual modifiers, its minimum capped at the
-//!   overflow. Hits are resolved as the tick's list is applied (plan decision T18), so the second hit of a tick meets
+//!   overflow. Hits are resolved as the tick's list is applied, so the second hit of a tick meets
 //!   the Shields the first one left.
 //! - **Regeneration** ([`step`]): `systems/combat.md > ShieldRegenRate`, 0.25 per frame
-//!   (`Shields::shield_regen_per_tick`), "continuously (not gated by a delay after taking damage)", up to the maximum
-//!   now ([`Object::max_shields`]): while the object transforms, the interpolated one (design changes 0110: "Shields
-//!   regenerate normally up to the current maximum", and 0146). It runs right after phase 5e's dead have left the game
-//!   and before the economy (`docs/architecture/tick-pipeline.md > Tick pipeline`), so the dead never regenerate and a unit hit in a tick
-//!   already regenerates in it. Whoever owns the object: a defeated player's objects, which have become neutral
-//!   (`core/game_rules.md > On Defeat`), regenerate as well (`systems/combat.md > ShieldRegenRate`: "Regeneration
-//!   applies to every object with Shields, including neutral ones", design change 0146).
+//!   (`Shields::shield_regen_per_tick`), continuously (not gated by a delay after taking damage), up to the maximum
+//!   now ([`Object::max_shields`]): while the object transforms, the interpolated one, so Shields regenerate normally
+//!   up
+//!   to the current maximum. It runs right after phase 5e's dead have left the game
+//!   and before the economy (`docs/architecture/tick-pipeline.md > Tick pipeline`), so the dead never regenerate and a
+//!   unit hit in a tick already regenerates in it. Whoever owns the object: a defeated player's objects, which have
+//!   become neutral (`core/game_rules.md > On Defeat`), regenerate as well (`systems/combat.md > ShieldRegenRate`:
+//!   regeneration applies to every object with Shields, neutral ones included).
 //!
-//! TODO(Fusion Core): the Fusion Core's shield upgrades raise the rate (`systems/combat.md > ShieldRegenRate`: "each
-//! level increasing the rate; per-level values TBD", `factions/colonists/structures/fusion_core.md > Research`).
+//! TODO(Fusion Core): the Fusion Core's shield upgrades raise the rate (`systems/combat.md > ShieldRegenRate`,
+//! `factions/colonists/structures/fusion_core.md > Research`; per-level values are still to be decided).
 
 use std::collections::BTreeMap;
 

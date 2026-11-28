@@ -1,38 +1,38 @@
-//! The operator's drone on its leash — plan decision T91, `factions/gdo/units/drone_operator.md > Launching and
-//! piloting`: "The drone is a separate flying unit **controlled directly by the player**"; "Only **one drone can be
-//! active at a time** per operator"; "The Drone Operator **cannot move** while it has a drone active".
+//! The operator's drone on its leash — `factions/gdo/units/drone_operator.md > Launching and piloting`: the drone is
+//! a separate flying unit controlled directly by the player; only one drone can be active at a time per operator; the
+//! Drone Operator can't move while it has a drone active.
 //!
 //! - **The launch** (`OrderKind::Launch`, `orders::launch`): the step right after phase 5a takes a drone out of the
-//!   operator's stock (`crate::stock`) and spawns it over the operator (design change 0421: "launching doesn't change
-//!   the selection"), a unit of the stock's kind, with a [`Tether`] naming its operator, whose `Object::drone` names
+//!   operator's stock (`crate::stock`) and spawns it over the operator (launching doesn't change the selection), a unit
+//!   of the stock's kind, with a [`Tether`] naming its operator, whose `Object::drone` names
 //!   it (`SimEvent::DroneLaunched`). It is a new object: it moves and attacks from the next tick on.
 //! - **The operator holds still** while its drone is out ([`holds`]): it doesn't move (`combat::may_move`), and the
 //!   gate refuses it every order that would move it (`Reject::DroneOut`, [`allows`]), with feedback.
 //! - **How a drone ends** (`factions/gdo/units/drone_operator.md > Drone limits — how a drone ends`), the tether's
 //!   step ([`ends`]), right after phase 5d, for the drones before the tick's new objects, in id order, the first that
 //!   applies:
-//!   1. **Its operator dies** ([`Fall::Operator`]): "Drone falls, no explosion". The removal path takes the drone with
-//!      its operator, in the same call (`Sim::remove_objects`); the step catches an operator that has left the map
-//!      some other way.
+//!   1. **Its operator dies** ([`Fall::Operator`]): the drone falls, with no explosion. The removal path takes the
+//!      drone with its operator, in the same call (`Sim::remove_objects`); the step catches an operator that has left
+//!      the map some other way.
 //!   2. **The leash** ([`Fall::Leash`]): its Silhouette more than its type's leash from its operator's, edge to edge
-//!      like every range (design change 0421: "measured **edge to edge** like ranges (`systems/combat.md > Range
-//!      Measurement`)"), as phase 5d left them: "falls and explodes". Its explosion, its attack's blast
+//!      like every range (`systems/combat.md > Range Measurement`), as phase 5d left them: it falls and explodes. Its
+//!      explosion, its attack's blast
 //!      (`combat::Projectile::dropped`), lands where it fell, in this tick's phase 5e, at the leash's edge, give or
 //!      take a tick's flight: on the ground units there, whoever owns them (`systems/combat.md > AoEDamage`, friendly
-//!      fire), never on air units ("Explosion targets ground units only").
-//!   3. **The battery** ([`Fall::Battery`]): its type's frames after the launch ("battery 20 s (320 frames)"), it falls
+//!      fire), never on air units (the explosion targets ground units only).
+//!   3. **The battery** ([`Fall::Battery`]): its type's frames after the launch (20 s, 320 frames), it falls
 //!      without exploding, in the tick [`Tether::battery_until`].
 //!
-//!   Falling is instant (plan decision T91, D33's placeholder): the drone leaves the game in the tick its end comes,
+//!   Falling is instant: the drone leaves the game in the tick its end comes,
 //!   with a `SimEvent::DroneFell` saying why and a `SimEvent::Died`, before phase 5e, so it attacks nothing then.
 //!   Placeholder (not in the design: which end comes first when two come in one tick): the order above.
-//! - **Its explosion on enemies** is its attack, "a melee-range attack that it can use only once" (`combat`: a
+//! - **Its explosion on enemies** is its attack, a melee-range attack that it can use only once (`combat`: a
 //!   FullyConnected area attack bursts round its attacker, and a tethered unit's spends it, `UnitDef::tether`): the
 //!   drone leaves with phase 5e's dead, with a `SimEvent::Died`.
 //!
 //! Every end frees the operator: the removal path clears its `Object::drone` (`Sim::forget_references`), and its
-//! Build Drone may start (`crate::stock`: "only once the operator's drone has **ended**"). There is no recall: "once
-//! launched, a drone is spent".
+//! Build Drone may start only once the operator's drone has ended (`crate::stock`). There is no recall: once
+//! launched, a drone is spent.
 
 use std::collections::BTreeMap;
 
@@ -67,7 +67,7 @@ pub enum Fall {
 }
 
 impl Fall {
-    /// Whether the drone explodes as it falls: only past its leash ("falls and explodes").
+    /// Whether the drone explodes as it falls: only past its leash.
     pub fn explodes(self) -> bool {
         self == Fall::Leash
     }

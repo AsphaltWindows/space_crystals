@@ -181,8 +181,9 @@ pub fn dev_skirmish_map() -> MapDef {
     ));
     // Starts in opposite corners. The first slot's GDO Starting Layout (`factions/gdo/
     // economy.md > Starting Conditions`; the second slot's is its image): the Deployment Center on (5, 5) to (8, 8),
-    // inside the field's arc, so that its sight of 6 grid units covers every patch of the field (design change 0095:
-    // their centres lie 4.5 to 5.2 grid units from its centre, all at level 0) and its build area holds all eight
+    // inside the field's arc, so that its sight of 6 grid units covers every patch of the field (their centres lie 4.5
+    // to
+    // 5.2 grid units from its centre, all at level 0) and its build area holds all eight
     // (`factions/gdo/economy.md > Opening Economy Baseline > Reference starting base`); the Extraction Facility on
     // (9, 1) to (11, 3), past the east end of the field's northern row; the two plates on that row's eastern patches,
     // (6, 2) and (7, 2). No camera start: the camera starts on the Deployment Center (`core/camera.md > Starting
@@ -200,8 +201,8 @@ pub fn dev_skirmish_map() -> MapDef {
         laid(ObjectKind::ExtractionPlate, 6, 2),
         laid(ObjectKind::ExtractionPlate, 7, 2),
     ];
-    // The first slot's Colonists Starting Layout (`factions/colonists/economy.md > Starting Conditions`; slice M3-C,
-    // the second slot's is its image): the Egress Node on (4, 4) to (5, 5), inside the field's arc, its centre 2.1 to
+    // The first slot's Colonists Starting Layout (`factions/colonists/economy.md > Starting Conditions`; the second
+    // slot's is its image): the Egress Node on (4, 4) to (5, 5), inside the field's arc, its centre 2.1 to
     // 3.5 grid units from those of the eight patches; the Robo Portal on (6, 6) to (9, 9), south-east of the node; the
     // four Drones south-west of the node, centred 1 grid unit apart around (4, 9.5) grid units, clear of the node's
     // sides (2.7 grid units below its south side) and of every side of the portal, the doors it will exit by (1.2
@@ -222,18 +223,18 @@ pub fn dev_skirmish_map() -> MapDef {
         drone(4.5, 10.0),
     ];
     // The first slot's Syndicate Starting Layout (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`;
-    // The second slot's is its image). The Tunnel on (6, 6) to (9, 9), turned 180° so that its sides
-    // (design change 0248: "A: entrance/exit; B: crystal hatch; C: back wall (no function); D: Supplies hatch") face A
+    // the second slot's is its image). The Tunnel on (6, 6) to (9, 9), turned 180° so that its sides
+    // (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`) face A
     // south, toward the open map, B west, C north and D east, toward the middle of the map and its station. The crystal
-    // hatch, (6, 7) (`tunnel::hatch_square`, slice M4-D; design change 0295: "of the side's two middle squares, the one
-    // farther from Side A"), faces the patches (2, 6) and (2, 7) across the empty columns x = 3 to 5, 3 grid units edge
-    // to edge, and every other patch of the field lies farther (design change 0294: "The reference layouts and
-    // `dev_skirmish` put the patch 3 GU from the hatch", where 3 Agents saturate the Tunnel; closer, Agents can get in
-    // each other's way). Its Tier 1 Tunnel Area, (4, 4) to (11, 11), is all on the map and flat Plane (design change
-    // 0242: on the map and Drillable). The Hideout on (10, 10) to (11, 11), in that area, off the Tunnel and the
+    // hatch, (6, 7) (`tunnel::hatch_square`: the one of the side's two middle squares farther from Side A), faces the
+    // patches (2, 6) and (2, 7) across the empty columns x = 3 to 5, 3 grid units edge
+    // to edge, and every other patch of the field lies farther (the reference layouts and
+    // `dev_skirmish` put the patch 3 GU from the hatch, where 3 Agents saturate the Tunnel; closer, Agents can get in
+    // each other's way). Its Tier 1 Tunnel Area, (4, 4) to (11, 11), is all on the map and flat Plane (on the map and
+    // Drillable). The Hideout on (10, 10) to (11, 11), in that area, off the Tunnel and the
     // patches; the Agent 1.5 grid units south of Side A's middle, at (8, 11.5) grid units, clear of the doorway the
     // Tunnel's units use. No camera start: the camera starts on the Tunnel (`core/camera.md > Starting
-    // Position`: "Syndicate: starting Tunnel").
+    // Position`).
     let turned = BuildingOrientation {
         rotation: Rotation::R180,
         ..BuildingOrientation::default()
@@ -250,19 +251,20 @@ pub fn dev_skirmish_map() -> MapDef {
             orientation: BuildingOrientation::default(),
         },
     ];
-    // The first slot's Cults Starting Layout (`factions/cults/economy.md > Starting Conditions`; slice M5-B, the second
-    // slot's is its image). The Storage unturned on (5, 4) to (7, 5) (design change 0380: 3x2, its long sides north
+    // The first slot's Cults Starting Layout (`factions/cults/economy.md > Starting Conditions`; the second
+    // slot's is its image). The Storage unturned on (5, 4) to (7, 5) (3x2, its long sides north
     // and south), a 1-tile gap from five of the field's patches, (3, 3) and the northern row, its long north side
-    // facing (5, 2) to (7, 2) (`factions/cults/structures/storage.md`: "The best layout leaves a 1-tile gap between
-    // patch and Storage"), and 2 tiles from the western column. The Recruitment Hall on (8, 8) to (11, 11), from the
+    // facing (5, 2) to (7, 2) (`factions/cults/structures/storage.md`), and 2 tiles from the western column. The
+    // Recruitment Hall on (8, 8) to (11, 11), from the
     // slot's start, off the Storage and the field: its Recruitment Area, (5, 5) to (14, 14), is all on the map, Plane
-    // (Recruitable, `factions/cults/structures/recruitment_hall.md > Effectiveness`: "balancing starts from the
-    // assumption that the whole map is Recruitable") and far from the other slot's, so the Hall starts at 100%
-    // effectiveness. The six Recruits beside the Storage, south of it, in two rows of three 1 grid unit apart around
+    // (Recruitable, `factions/cults/structures/recruitment_hall.md > Effectiveness`) and far from the other slot's, so
+    // the Hall starts at 100% effectiveness. The six Recruits beside the Storage, south of it, in two rows of three 1
+    // grid
+    // unit apart around
     // (6, 7.5) grid units, clear of the Hall and of the door in the middle of its side B, the west side, which its
-    // Recruits come out of (design change 0342: "the exit on B"), with open ground in front of it as far as the
+    // Recruits come out of, with open ground in front of it as far as the
     // field's western column. They stand on the unit-start rule's open ground (`docs/movement.md > 3`). No camera
-    // start: the camera starts on the Hall (`core/camera.md > Starting Position`: "Cults: starting Recruitment Hall").
+    // start: the camera starts on the Hall (`core/camera.md > Starting Position`).
     let recruit = |x: f32, y: f32| LayoutObject {
         kind: ObjectKind::Recruit,
         at: SpawnAt::Point(glam::Vec2::new(x, y) * SU_PER_GU),

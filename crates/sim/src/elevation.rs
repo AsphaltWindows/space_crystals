@@ -28,7 +28,7 @@ pub enum Elevation {
 impl Elevation {
     /// An object of `kind` at `pos`: exempt if it is an air unit, else at the elevation level there. For a surface
     /// structure that is the level of its flat footprint (`core/vision.md > Elevation used`); for an underground one,
-    /// which may stand on slopes, the terrain under its centre (plan decision T32).
+    /// which may stand on slopes, the terrain under its centre.
     pub fn of(map: &Map, kind: ObjectKind, pos: Vec2) -> Elevation {
         let air = kind
             .def()

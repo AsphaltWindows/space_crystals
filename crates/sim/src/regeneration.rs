@@ -1,7 +1,7 @@
 //! HP regained over time, as a share of the MaxHP a second: one rule for every such regeneration. A unit inside the
-//! Tunnel Network (`factions/syndicate/tunnels.md > Regeneration inside`, design change 0249: `network::Held::regenerate`)
-//! and a completed Tunnel expansion while its Tunnel lives (slice M5-N8; `factions/syndicate/structures/README.md >
-//! Tunnel Expansions`, design changes 0329 and 0330: `sim/expansions.rs`), each at 1% a second for now. The decay of a
+//! Tunnel Network (`factions/syndicate/tunnels.md > Regeneration inside`: `network::Held::regenerate`)
+//! and a completed Tunnel expansion while its Tunnel lives (`factions/syndicate/structures/README.md >
+//! Tunnel Expansions`: `sim/expansions.rs`), each at 1% a second for now. The decay of a
 //! neutral expansion is the same share the other way, counted out exactly so that its last tick is known
 //! (`sim/tunnels.rs`); the Shields regenerate a fixed amount a tick (`crate::shields`).
 

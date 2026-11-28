@@ -1,26 +1,24 @@
-//! A unit's thrusts (`factions/syndicate/units/prism.md > Movement`): a few charges, "each giving a quick burst of
-//! displacement in a chosen direction", which never come back. A unit whose type has thrusts (`UnitDef::thrust`, a
+//! A unit's thrusts (`factions/syndicate/units/prism.md > Movement`): a few charges, each giving a quick burst of
+//! displacement in a chosen direction, which never come back. A unit whose type has thrusts (`UnitDef::thrust`, a
 //! `ThrustDef`) has them from the start, none spent ([`Thrust`], `Object::thrust`).
 //!
-//! - **The order** (`OrderKind::Thrust`, [`run`]; `factions/syndicate/units/prism.md > Placeholder stats`, design change
-//!   0434): a point clicked, toward which the unit thrusts "the full 3 grid units whatever the distance". It queues
+//! - **The order** (`OrderKind::Thrust`, [`run`]; `factions/syndicate/units/prism.md > Placeholder stats`): a point
+//!   clicked, toward which the unit thrusts the full 3 grid units whatever the distance. It queues
 //!   with Shift, and each thrust spends its charge as it starts; each given or queued claims one of the charges left
-//!   till then (`factions/syndicate/units/prism.md > Placeholder stats`), its orders' Thrusts that haven't spent theirs
+//!   till then, its orders' Thrusts that haven't spent theirs
 //!   ([`claimed`]), so that one its orders drop releases its claim. The gate refuses it, queued or not, to a unit
 //!   without thrusts (`Reject::LacksAbility`), to one with every charge spent (`Reject::NoCharges`, [`charges_left`])
 //!   or claimed (`Reject::ChargesClaimed`, [`unclaimed`]), and at a point the unit stands on, which gives it no
 //!   direction (`Reject::ThrustAtSelf`, [`stands_on`]): no charge is spent or claimed. A queued thrust whose point
 //!   the unit stands on as it starts ends at once, its charge unspent: **Placeholder (not in the design: a queued
 //!   thrust at the point the unit stands on as it starts)**. A thrust that starts while the burst of another is under
-//!   way waits for it to end before spending its charge, and the burst itself runs its course whatever the orders
-//!   (`factions/syndicate/units/prism.md > Placeholder stats`).
+//!   way waits for it to end before spending its charge, and the burst itself runs its course whatever the orders.
 //! - **The burst** ([`Burst`], [`burst_step`]): the def's distance spread evenly over its frames, toward the point from
 //!   where the unit stands as its thrust starts. The movement step adds it after the unit's own move, apart from it:
 //!   the
 //!   unit's velocity and momentum stay its own move's, so that the drift after a burst is its movement's alone
 //!   (`Mover::velocity`). On the map and against what blocks it as its own move is (`movement::step`).
-//! - **The store**: `Object::thrust`, hashed and saved only while present (Object tag 17), so that a game without a
-//!   unit that thrusts hashes as it did before them.
+//! - **The store**: `Object::thrust`, hashed and saved only while present (Object tag 17).
 
 #[cfg(test)]
 mod tests;

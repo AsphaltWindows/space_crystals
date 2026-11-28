@@ -1,27 +1,28 @@
-//! Energy (plan decision T75, slice M5-N4a): the pool an object's spells spend (`factions/cults/units/disciple.md >
-//! Energy`: "The Disciple has its own energy pool, which it spends on its spells. It regenerates naturally over time").
+//! Energy: the pool an object's spells spend (`factions/cults/units/disciple.md > Energy`: the Disciple has its own
+//! energy pool, which it spends on its spells, and which regenerates naturally over time).
 //!
 //! - **The def**: `ObjectDef::energy`, an [`EnergyDef`] in points, as the design gives them: the maximum, the start and
-//!   how it regenerates ([`EnergyRegen`]), so many points a second (the Disciple's "Energy - MaxEnergy 200; starts at
-//!   50; regenerates 0.5 per second", `factions/cults/units/disciple.md > Placeholder stats`) or so many a second for
-//!   each unit inside the structure (the Shrine's, slice M5-N5). One field for units and structures, as
+//!   how it regenerates ([`EnergyRegen`]), so many points a second (the Disciple's MaxEnergy 200, start 50 and 0.5 per
+//!   second, `factions/cults/units/disciple.md > Placeholder stats`) or so many a second for
+//!   each unit inside the structure (the Shrine's). One field for units and structures, as
 //!   `max_shields`; nothing else in the sim names a type that has one.
 //! - **The state**: `Object::energy`, a whole number of [`ONE`]s a point (`economy::RATIO_ONE`s: `ARCHITECTURE.md >
-//!   Determinism`, "Money and progress are integers"), so that every rate of the design adds up exactly and a
+//!   Determinism`), so that every rate of the design adds up exactly and a
 //!   threshold compares exactly: 0.5 a second is 2048 a tick ([`per_tick`]), and 50 to 200 takes 4800 ticks, 300 s, to
 //!   the tick. An object comes into the game with its type's start ([`start`]; `Sim::new_object`), and so does one
 //!   that becomes of the type (`Sim::change_kind`: the Recruit a Cathedral trains into a Disciple, `Sim::train`); one
 //!   that changes from a type with a pool into another keeps its energy, at most the new maximum, and into a type
 //!   without one has none. Hashed and saved only while set.
-//! - **Regeneration** (`step`): every tick, right after the Shields' (`docs/architecture/tick-pipeline.md > Tick pipeline`): after 5e's
-//!   dead have left the game, so that they never regenerate, and before the economy, whose new units start at their
-//!   start in their first tick. Up to the maximum, whoever owns the object, as the Shields. Wherever the unit is: a
-//!   unit inside a building (a Disciple in a Garrison) regenerates too. Placeholder (not in the design: "It
-//!   regenerates naturally over time" names no exception). An object that comes into the game in a tick regenerates
+//! - **Regeneration** (`step`): every tick, right after the Shields' (`docs/architecture/tick-pipeline.md > Tick
+//!   pipeline`): after 5e's dead have left the game, so that they never regenerate, and before the economy, whose new
+//!   units start at their start in their first tick. Up to the maximum, whoever owns the object, as the Shields.
+//!   Wherever the unit is: a unit inside a building (a Disciple in a Garrison) regenerates too. Placeholder (not in the
+//!   design: the natural regeneration names no exception). An object that comes into the game in a tick regenerates
 //!   from the next, wherever in the tick it came; one that gets its pool by a change of kind regenerates from the next
 //!   energy step: the tick after for a unit the economy trains, that tick for a unit trained as its building is
-//!   destroyed (the evacuation, in 5e's deaths or a debug removal), which ends it a tick's regeneration above its start.
-//! - **Spending** is the spells' (Shroud's drain, slice M5-N4b; the Shrine's casts, slice M5-N5), each from its own
+//!   destroyed (the evacuation, in 5e's deaths or a debug removal), which ends it a tick's regeneration above its
+//!   start.
+//! - **Spending** is the spells' (Shroud's drain, the Shrine's casts), each from its own
 //!   order or command, through [`spend`]: all of a cost or nothing, never below 0. What a spell needs to start, [`has`]
 //!   tells (`defs::SpellDef::needs`).
 
@@ -48,8 +49,8 @@ pub fn points(units: u32) -> f32 {
     units as f32 / ONE as f32
 }
 
-/// What `per_second` points a second come to in a tick, in `Object::energy`'s units (plan decision T75: "per second ×
-/// `RATIO_ONE` / 16"): 0.5 a second is 2048, 0.25 is 1024.
+/// What `per_second` points a second come to in a tick, in `Object::energy`'s units (per second ×
+/// `RATIO_ONE` / 16): 0.5 a second is 2048, 0.25 is 1024.
 pub fn per_tick(per_second: f32) -> u32 {
     units(per_second / TICKS_PER_SECOND as f32)
 }
@@ -120,7 +121,7 @@ fn inside(held: &BTreeMap<ObjectId, Held>) -> BTreeMap<ObjectId, u32> {
 
 /// One tick of `o`'s regeneration, if it has energy: its type's rate, by the units inside it for a pool that
 /// regenerates by them (`inside`, asked only then), and its buffs' (`crate::buffs::energy_bonus`: a Disciple's
-/// Energy regeneration, "+1 per second for 20 seconds", `factions/cults/structures/shrine.md > Placeholder stats`).
+/// Energy regeneration, +1 per second for 20 seconds, `factions/cults/structures/shrine.md > Placeholder stats`).
 fn regenerate_object(o: &mut Object, inside: impl FnOnce(ObjectId) -> u32) {
     let (Some(energy), Some(EnergyDef { max, regen, .. })) = (o.energy, o.def().energy) else {
         return;
