@@ -20,14 +20,16 @@ stop and tell the Director. Don't pick one of them on your own.
   paragraphs; an ignored test reports the ones that aren't headings:
   `cargo test -p sc_sim --test sim design_citations -- --ignored --nocapture`.
 - **Comments**:
-  - Cite the design section a piece of code implements by its full path.
+  - **Never quote the design.** Where a reader needs it, give the section's location only, `path/file.md > Section`,
+    once, where the code implements it (usually the module's or the item's doc), not at every use.
   - Mark a number or rule the design doesn't give `Placeholder (QNNNN point N)`, or
     `Placeholder (not in the design: why)`. A number the design doesn't give is a **named const** (or a tunable, see
     *Tunables*), so that the answer later changes one line. A purely presentational placeholder (colours, sizes and
     fonts of placeholder art and HUD) is yours to choose: say so in the comment and list it in your report.
-  - Don't quote the design beyond a few words, and only where its exact wording matters.
-  - Don't record history (which slice, design change or plan decision did what): git and the Director's plan hold it.
-  - Say briefly what the code does and why.
+  - **Don't record history**: no slice or phase names (`M5-T`), design change numbers or plan decisions, and nothing
+    on what the code did before. Git and the Director's plan hold it. A question number belongs only in a
+    `Placeholder (QNNNN point N)` mark.
+  - Say briefly what the code does and why, where the code doesn't say it itself.
 - Never invent design silently. Report any gap that no open question covers, and any unclear or contradictory rule
   (see *Working as an implementing agent*).
 
