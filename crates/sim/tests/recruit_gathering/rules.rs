@@ -316,8 +316,8 @@ fn a_right_click_on_an_own_storage_resolves_by_the_recruits_load() {
             "loaded, #{target}"
         );
     }
-    // Placeholder (Q0199): an unfinished Storage takes no delivery, as the drop-off gate has it for every drop-off
-    // (design changes 0116 and 0234), so a loaded Recruit assists it. 0487's Verification 4 says it delivers.
+    // An unfinished Storage takes no delivery, as no unfinished drop-off does (design change 0489, answering Q0199,
+    // as 0116 and 0234 rule for the Egress Node and the Tunnel), so a loaded Recruit assists it.
     assert_eq!(resolve(2, 5), Some(OrderKind::Assist(id(5))), "loaded, unfinished");
 }
 
