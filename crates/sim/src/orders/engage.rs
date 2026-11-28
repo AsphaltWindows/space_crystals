@@ -634,7 +634,7 @@ pub(super) fn idle(unit: &mut Unit, auto: &mut Auto, world: &World) {
                 origin,
                 answering,
             } => {
-                // `> Responding to attack while idle`: "It engages as any auto-acquired target", within its leash; so
+                // `> Responding to attack while idle`: it engages as for any auto-acquired target, within its leash; so
                 // the attacker it answers stays its target beyond the reach, while alive, seen and a ValidTarget.
                 let target = unit.attrs().and_then(|attrs| {
                     world.get(pursuit.target).filter(|t| match answering {

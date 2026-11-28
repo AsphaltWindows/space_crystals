@@ -131,6 +131,21 @@ fn the_radius_is_the_larger_part_from_the_units_centre() {
     assert_eq!(radius(ObjectKind::Gunner, HIGH, LOW), gu(6.0) + 12.0);
 }
 
+/// The weapon part reads the Range of the attrs it is given, the attack's current effective Range
+/// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition reach), so a range bonus
+/// moves it: a Militant 2 grid units more reaches 2 farther; a Guard 1 more, its weapon part past its sight part.
+#[test]
+fn a_range_bonus_moves_the_weapon_part() {
+    let gu = |n: f32| n * SU_PER_GU;
+    let raised = |kind: ObjectKind, bonus: f32| {
+        let mut attrs = *weapon_of(kind).unwrap();
+        attrs.range += bonus;
+        Acquisition::of(kind, &attrs).radius(LOW, LOW)
+    };
+    assert_eq!(raised(ObjectKind::Militant, 2.0), gu(6.0) + 12.0);
+    assert_eq!(raised(ObjectKind::Guard, 1.0), gu(4.0) + 18.0);
+}
+
 /// A lone Guard (36 su wide; SightRange 5, Range 3) and a Peacekeeper whose west edge runs through the sight point of
 /// tile (11, 3), which the Guard's own eye sees from 5 grid units: taken from 4 grid units off its edge, and no
 /// farther.

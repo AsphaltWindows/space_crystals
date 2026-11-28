@@ -376,7 +376,7 @@ fn an_idle_guard_shot_from_beyond_its_reach_charges_within_its_leash_and_returns
     assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0], "never in range");
 }
 
-/// `> Responding to attack while idle`: "If it already has an auto-acquired target, it keeps it." An idle Guard
+/// `> Responding to attack while idle`: a unit with an auto-acquired target keeps it. An idle Guard
 /// fighting an enemy Guard in its reach keeps it when a Peacekeeper hits it from beyond its reach.
 #[test]
 fn an_engaged_unit_keeps_its_target_when_another_enemy_hits_it() {
@@ -396,7 +396,6 @@ fn an_engaged_unit_keeps_its_target_when_another_enemy_hits_it() {
 /// `> Responding to attack while idle` is idle's only: a Guard on Hold Position and one on an AttackMove, which a
 /// Peacekeeper hits from beyond their reach, don't answer it; the first doesn't move, the second goes on its way.
 #[test]
-#[ignore = "its AttackMove scene fails its hit or arrival check: to fix (AQe handoff)"]
 fn units_on_hold_or_attack_moving_dont_answer_a_hit() {
     let origin = v(300.0, 500.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -417,16 +416,20 @@ fn units_on_hold_or_attack_moving_dont_answer_a_hit() {
         .spawn_unit_at(1, PK, P2, v(2300.0 - 18.0 - 245.0 - 12.0, 500.0))
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(goal), false)
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false);
-    while t
-        .sim()
-        .object(id(1))
-        .unwrap()
-        .orders
-        .as_ref()
-        .unwrap()
-        .current
-        .is_some()
-    {
+    // From the tick after its order: the Guard is spawned in tick 1 and ordered in tick 2.
+    t.run_until(3);
+    let moving = |t: &TestSim| {
+        t.sim()
+            .object(id(1))
+            .unwrap()
+            .orders
+            .as_ref()
+            .unwrap()
+            .current
+            .is_some()
+    };
+    assert!(moving(&t), "on its way");
+    while moving(&t) {
         assert!(t.sim().tick() < 400, "never arrived\n{}", t.ascii(None));
         t.step();
         assert_eq!((target(&t, 1), record(&t, 1)), (None, None), "tick {}", t.sim().tick());

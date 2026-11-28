@@ -5,8 +5,10 @@
 //!   out of it once it is built and gathers Supplies; the first Tunnel expands an Optics Lab.
 //! - [`versus_gdo`]: the same, with six Guards behind the Optics Lab: four come out at the second Tunnel and hold the
 //!   top of the plateau's west ramp, two wait in the Tunnel Network. Player 2's GDO sends its Peacekeepers in waves:
-//!   they kill the Guards and lose some of theirs, destroy the second Tunnel, then the first, which leaves the
-//!   Hideout and the Optics Lab neutral and the Guards in the network stranded, and defeats player 1.
+//!   the Guards, out of reach, answer their fire (`systems/controls/behaviors.md > BaseAutoTargeting > Responding
+//!   to attack while idle`); the Peacekeepers kill them and lose one of theirs, destroy the second Tunnel, then the
+//!   first, which leaves the Hideout and the Optics Lab neutral and the Guards in the network stranded, and
+//!   defeats player 1.
 //!
 //! Both players' books balance every step: their Space Crystals, the Agents' deliveries included
 //! (`sc_sim::testing::build_order::Books`), and player 1's Supplies (`sc_sim::testing::syndicate::SupplyBooks`). Every
@@ -21,26 +23,22 @@ use sc_sim::testing::syndicate::skirmish::{
 use sc_sim::testing::syndicate::{Done, SupplyBooks};
 use sc_sim::tunnel::Resource;
 use sc_sim::{
-    Command, ConstructionCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, Scenario, Sim,
-    SimEvent, Tick, TilePos, Vec2,
+    Command, ConstructionCommand, ObjectId, ObjectKind, PlayerCommand, PlayerId, Reject, Scenario, Sim, SimEvent, Tick,
+    TilePos,
 };
 
 use super::harness::{Game, Script};
-use super::{order, units_of};
+use super::units_of;
 
 use ObjectKind::{Agent, Guard, Hideout, OpticsLab, Peacekeeper, Tunnel};
 
 /// [`opening`]'s last tick, 2:15: the builder of the second Tunnel has delivered its second Supply.
 const OPENING_END: Tick = 2160;
-/// [`versus_gdo`]'s last tick, 3:28.50: the game's end, as player 1's last Tunnel falls and it is defeated. A replay
+/// [`versus_gdo`]'s last tick, 3:04.25: the game's end, as player 1's last Tunnel falls and it is defeated. A replay
 /// plays back in the client to where its game ended (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`, "Playback"), so the
 /// golden game ends there too, with its last checkpoint. A change that moves the end fails [`versus_gdo`]'s `expect`:
 /// set this to the tick it names.
-const VERSUS_END: Tick = 3336;
-/// [`versus_gdo`]: the four Guards out at the second Tunnel (ids 40, 42, 45 and 47) stand where the Peacekeepers' Range
-/// outreaches their acquisition reach (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`), and
-/// are sent at them (AttackMove) as the first Peacekeeper fires.
-const CHARGE: Tick = 1990;
+const VERSUS_END: Tick = 2948;
 /// [`opening`]'s camera starts over this tile: player 1's base and its second Tunnel.
 const OPENING_CAMERA: TilePos = TilePos::new(13, 11);
 /// [`versus_gdo`]'s: player 1's two Tunnels and the plateau's west ramp, where the Guards fight.
@@ -87,14 +85,7 @@ pub(crate) fn opening() -> Game {
 pub(crate) fn versus_gdo() -> Game {
     Game {
         scenario: scenario(VERSUS_CAMERA),
-        commands: vec![(
-            CHARGE,
-            order(
-                SYNDICATE,
-                [40, 42, 45, 47],
-                OrderKind::AttackMove(Vec2::new(2112.0, 1648.0)),
-            ),
-        )],
+        commands: Vec::new(),
         script: Some(Box::new(Players::new(Skirmish::versus_gdo()))),
         end: VERSUS_END,
         during: |_, sim| {

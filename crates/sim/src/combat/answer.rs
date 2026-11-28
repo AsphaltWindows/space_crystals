@@ -33,7 +33,7 @@ pub(super) fn record(objects: &mut BTreeMap<ObjectId, Object>, held: &BTreeMap<O
 }
 
 /// Whether `o` answers a hit: an armed unit with no order, scanning (`Auto::Watching`), not one engaging a target of
-/// its own, which keeps it ("If it already has an auto-acquired target, it keeps it"), nor one walking back to its
+/// its own, which keeps it, nor one walking back to its
 /// IdleOrigin, which doesn't scan.
 fn answers(o: &Object) -> bool {
     super::weapon_in_hand(o).is_some()
