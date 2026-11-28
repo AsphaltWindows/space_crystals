@@ -11,8 +11,8 @@ use crate::sides::SideLetter;
 /// where Recruits are turned into aircraft". Its numbers, its site and its pool (slice M5-G2, plan decision T69), and
 /// (M5-N7) its production: the Sparrow, trained of a pooled Recruit as at the Armory, which "**takes off from the
 /// Airstrip**" along its runway (plan decision T71's `ExitRule::Runway`). Its numbers are the design's "Placeholder
-/// stats". The Advanced aircraft (`> Production`: "a large paratrooper plane and an airship/zeppelin [...] require the
-/// player to own a Scrap Hangar") are TBD, and so not here.
+/// stats". The Pilgrim, an Advanced aircraft (`> Production`: "require the player to own a Scrap Hangar"), is the
+/// second recipe; the airship/zeppelin is TBD, and so not here.
 pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
     kind: ObjectKind::Airstrip,
     name: "Airstrip",
@@ -64,6 +64,16 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
                     cost: 75,
                     frames: 320,
                     requires: &[],
+                    supplies: 0,
+                },
+                // `factions/cults/units/pilgrim.md > Produced at`, `> Placeholder stats`: "**2 Recruits** [...] **300
+                // Space Crystals, 960 frames (60 s)**", behind a Scrap Hangar ("**W**"). The pool's count is its Unit
+                // Control cost, 2, one per Recruit (`QueueEntry::units_reserved`).
+                Recipe {
+                    kind: ObjectKind::Pilgrim,
+                    cost: 300,
+                    frames: 960,
+                    requires: &[ObjectKind::ScrapHangar],
                     supplies: 0,
                 },
             ],
@@ -145,13 +155,22 @@ mod tests {
         );
         assert_eq!(
             production.recipes,
-            [Recipe {
-                kind: ObjectKind::Sparrow,
-                cost: 75,
-                frames: 320,
-                requires: &[],
-                supplies: 0,
-            }]
+            [
+                Recipe {
+                    kind: ObjectKind::Sparrow,
+                    cost: 75,
+                    frames: 320,
+                    requires: &[],
+                    supplies: 0,
+                },
+                Recipe {
+                    kind: ObjectKind::Pilgrim,
+                    cost: 300,
+                    frames: 960,
+                    requires: &[ObjectKind::ScrapHangar],
+                    supplies: 0,
+                },
+            ]
         );
         assert_eq!((production.recruitment, production.augment), (None, &[][..]));
         assert_eq!(
@@ -162,6 +181,15 @@ mod tests {
                 .and_then(|u| u.unit_control_cost),
             Some(1),
             "1 Recruit"
+        );
+        assert_eq!(
+            ObjectKind::Pilgrim
+                .def()
+                .unit
+                .as_ref()
+                .and_then(|u| u.unit_control_cost),
+            Some(2),
+            "2 Recruits"
         );
         let holds = structure.holds.expect("its pool");
         assert_eq!(

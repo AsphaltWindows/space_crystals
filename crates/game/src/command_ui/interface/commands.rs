@@ -347,6 +347,11 @@ pub enum PanelCommand {
     /// (`sc_sim::OrderKind::UnloadAllAt`): it flies there, lands and lets everyone out round it. Shift queues it.
     /// Greyed while none carries a unit (`sc_sim::Reject::NothingInside`).
     UnloadAllAt,
+    /// (M6-CP) The Pilgrim's R (`factions/cults/units/pilgrim.md > Carrying`: "**Drop**: targeted, anywhere on the
+    /// map"; `sc_sim::paradrop`): awaits a point, where a left-click gives every carrier of the ActiveGroup a Drop
+    /// there (`sc_sim::OrderKind::Drop`). Shift queues it. Greyed only for a unit with no Paradrop
+    /// (`sc_sim::Reject::LacksAbility`): an empty Pilgrim may Drop.
+    Drop,
     /// A Supply Chopper's Pick Up Supplies (`factions/gdo/units/supply_chopper.md >
     /// ObjectInterfaceState[SupplyChopper]`): awaits a Supply Delivery Station, where a left-click gives the recipients
     /// a Pick Up Supplies order (`sc_sim::OrderKind::PickUpSupplies`; `factions/gdo/units/supply_chopper.md >

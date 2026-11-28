@@ -29,7 +29,7 @@
 
 use bevy::prelude::*;
 use sc_sim::defs::Domain;
-use sc_sim::{Map, Object, ObjectId, ObjectKind, landing, network};
+use sc_sim::{Map, Object, ObjectId, ObjectKind, landing, network, paradrop};
 
 use super::{ObjectVisual, object_height};
 use crate::coords::{DrawLayer, lift};
@@ -63,8 +63,13 @@ pub fn flight_lift(kind: ObjectKind, look: &LookTuning) -> f32 {
 /// ([`flight_lift`]); on its takeoff run, none until `LookTuning::lift_off_su` before the run's end, then rising
 /// evenly to all of it at the end (module docs); (M6-SD) at an air door, the share of its rise or of what is left of
 /// its descent (`network::door_lift`), and so (M6-GH2) taking off from an Airfield's slot; landing on one, the share of
-/// its landing left (`landing::lift`), none down on it; nothing for anything else.
+/// its landing left (`landing::lift`), none down on it; (M6-CP) a falling passenger's, its fall's share left; nothing for
+/// anything else.
 pub fn object_lift(o: &Object, pos: Vec2, look: &LookTuning) -> f32 {
+    // (M6-CP) A passenger falling from a Pilgrim's Drop, by the sim's whole ticks of its fall (`sc_sim::paradrop`).
+    if let Some(share) = paradrop::height(o) {
+        return look.flight_lift_levels * share;
+    }
     let flight = flight_lift(o.kind, look);
     if let Some(share) = network::door_lift(o).or_else(|| landing::lift(o))
         && flight > 0.0

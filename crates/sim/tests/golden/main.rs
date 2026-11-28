@@ -55,6 +55,7 @@ mod anti_air;
 mod artillery;
 mod colonists;
 mod cults;
+mod cults_pilgrim;
 mod defense;
 mod dragonflies;
 mod drones;
@@ -283,6 +284,11 @@ fn golden_cults_shroud() {
 #[test]
 fn golden_cults_shrine() {
     golden("cults_shrine", shrine::cults_shrine);
+}
+
+#[test]
+fn golden_cults_pilgrim() {
+    golden("cults_pilgrim", cults_pilgrim::cults_pilgrim);
 }
 
 #[test]

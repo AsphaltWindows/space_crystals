@@ -7,6 +7,7 @@
 //! ([`temple`], slice M5-N3); the Shrine's, its two casts, its releases of one Recruit and its Eject All ([`shrine`],
 //! slice M5-N5); the Airstrip's, the pool buildings' with its Sparrow's Q named "Build Sparrow" ([`airstrip`], slice
 //! M5-N7); the Chop Shop's, the pool buildings' with its Seeker's Q named "Build Seeker" ([`chop_shop`], slice M5-N6).
+//! (M6-CP) The Pilgrim's, a glider's with Drop and Unload All ([`pilgrim`]).
 //! The Recruitment Hall's is the Production template (slice M5-C).
 
 pub mod airstrip;
@@ -16,6 +17,7 @@ pub mod chop_shop;
 pub mod construct_menu;
 pub mod disciple;
 pub mod garrison;
+pub mod pilgrim;
 pub mod recruit;
 pub mod shrine;
 pub mod temple;

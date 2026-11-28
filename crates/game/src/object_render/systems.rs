@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use super::{
     FacingTick, FlightShadow, LoadMarker, Look, MeshKey, ObjectVisual, ObjectVisualAssets, ObjectVisuals,
     RiotShieldVisual, SiteProgress, TurretBarrel, body_height, body_turns, drawn_kind, flies, flight, has_tick, load,
-    object_transform, site, structures, turret, units, visual_mesh,
+    object_transform, parachute, site, structures, turret, units, visual_mesh,
 };
 use crate::coords::{facing_to_rotation, lerp_facing};
 use crate::kinds::object_label;
@@ -110,6 +110,20 @@ pub(super) fn sync_object_visuals(
         }
         if units::tagged(drawn) {
             commands.spawn((units::tag(object.id, drawn), ChildOf(entity)));
+        }
+        if parachute::drops(drawn) {
+            let canopy = assets
+                .parachute
+                .get_or_insert_with(|| meshes.add(parachute::mesh()))
+                .clone();
+            commands.spawn((
+                Name::new("Parachute"),
+                parachute::Parachute(object.id),
+                Mesh2d(canopy),
+                MeshMaterial2d(material.clone()),
+                Visibility::Hidden,
+                ChildOf(entity),
+            ));
         }
         if flies(drawn) {
             let shadow = assets

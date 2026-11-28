@@ -149,6 +149,9 @@ pub enum InterfaceTemplate {
     /// and its supply run's three commands, Pick Up Supplies, Drop Off Supplies and Attach to Tower
     /// ([`gdo::supply_chopper`]). Its right-click is the sim's one rule, as every unit's.
     SupplyChopper,
+    /// (M6-CP) `factions/cults/units/pilgrim.md > Carrying`: a glider's Move, Hold Position and Stop, **R: Drop** and
+    /// **F: Unload All** ([`cults::pilgrim`]). Its right-click is the sim's one rule, as every unit's.
+    Pilgrim,
 }
 
 /// The Deployment Center's build menus (`factions/gdo/structures/deployment_center.md >
@@ -321,6 +324,7 @@ impl InterfaceTemplate {
             InterfaceTemplate::DefenseSystem => gdo::defense_system::GRID,
             InterfaceTemplate::Transport => syndicate::transport::grid(kind),
             InterfaceTemplate::SupplyChopper => gdo::supply_chopper::GRID,
+            InterfaceTemplate::Pilgrim => cults::pilgrim::GRID,
         }
     }
 }

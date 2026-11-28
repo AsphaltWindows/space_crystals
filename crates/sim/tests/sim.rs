@@ -157,6 +157,8 @@ mod path_knowledge;
 mod pilgrim_docked;
 #[path = "pilgrim_drop/main.rs"]
 mod pilgrim_drop;
+#[path = "pilgrim_entity/main.rs"]
+mod pilgrim_entity;
 mod placement;
 mod playtest_map;
 #[path = "popup/main.rs"]

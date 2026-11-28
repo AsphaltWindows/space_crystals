@@ -45,6 +45,7 @@ mod flight;
 mod load;
 mod look;
 mod pads;
+mod parachute;
 mod remembered;
 mod resources;
 mod runway;
@@ -193,6 +194,8 @@ pub struct ObjectVisualAssets {
     barrel: Option<Handle<Mesh>>,
     /// (M5-H1) An air unit's shadow ([`flight`]).
     shadows: BTreeMap<ObjectKind, Handle<Mesh>>,
+    /// (M6-CP) A falling passenger's canopy ([`parachute`]).
+    parachute: Option<Handle<Mesh>>,
 }
 
 /// The visual entity of each object.
@@ -219,6 +222,7 @@ impl Plugin for ObjectRenderPlugin {
                 (
                     (place_object_visuals, (units::upright_tags, flight::place_shadows)).chain(),
                     place_riot_shields,
+                    parachute::place_parachutes,
                     load::place_load_markers,
                     site::place_site_progress,
                     turret::place_barrels,

@@ -155,6 +155,9 @@ pub const NO_RECRUIT_TEXT: &str = "No free unit of that kind";
 /// `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "Only available if StoredRecruits is not
 /// empty"), of any building that holds units. Placeholder wording.
 pub const NOTHING_INSIDE_TEXT: &str = "No free unit inside";
+
+/// The message of an Enter or an Unload All on a Pilgrim that isn't docked on an own Airstrip (`Reject::NotDocked`).
+pub const NOT_DOCKED_TEXT: &str = "Not docked";
 /// (M5-N1b) The message of an Altar's order for units that have an Augmentation it applies (`Reject::AlreadyAugmented`;
 /// `factions/cults/augmentation.md > Altar > Augmentation Orders`: "An order can only target a unit that is missing
 /// every Augmentation the order applies"), which the panel never shows. Placeholder wording.
@@ -449,6 +452,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::UpgradeBlocked(_) => UPGRADE_BLOCKED_TEXT,
         Reject::NoRecruit(_) => NO_RECRUIT_TEXT,
         Reject::NothingInside => NOTHING_INSIDE_TEXT,
+        Reject::NotDocked => NOT_DOCKED_TEXT,
         Reject::AlreadyAugmented(_) => ALREADY_AUGMENTED_TEXT,
         Reject::ResearchUnderWay(_) => IN_PROGRESS_TEXT,
         Reject::Researched(_) => RESEARCHED_TEXT,

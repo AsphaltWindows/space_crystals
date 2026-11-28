@@ -1,6 +1,7 @@
 mod airfield;
 mod garrison;
 mod gathering;
+mod pilgrim;
 mod radar_station;
 mod recruit;
 mod repair;

@@ -12,11 +12,26 @@ use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate};
 
 /// The Airstrip's panel template: the pool buildings', with "Build Sparrow" for its KindMenus' Q, of every kind.
 pub const TEMPLATE: PanelTemplate = PanelTemplate {
-    names: &[build(Plain), build(Constitution), build(Metabolism), build(Both)],
+    names: &[
+        build(Plain),
+        build(Constitution),
+        build(Metabolism),
+        build(Both),
+        pilgrim(Plain),
+        pilgrim(Constitution),
+        pilgrim(Metabolism),
+        pilgrim(Both),
+    ],
     ..PanelTemplate::of(InterfaceTemplate::PoolProducer)
 };
 
 /// "**Q: Build Sparrow**", in KindMenu\[`from`\].
 const fn build(from: RecruitKind) -> (PanelCommand, &'static str) {
     (PanelCommand::TrainFrom(ObjectKind::Sparrow, from), "Build Sparrow")
+}
+
+/// "**W: Build Pilgrim**", in KindMenu\[`from`\] (`factions/cults/units/pilgrim.md > Placeholder stats`), greyed without
+/// a Scrap Hangar (`sc_sim::Reject::Requires`).
+const fn pilgrim(from: RecruitKind) -> (PanelCommand, &'static str) {
+    (PanelCommand::TrainFrom(ObjectKind::Pilgrim, from), "Build Pilgrim")
 }

@@ -9,7 +9,7 @@ use crate::player::Faction;
 /// `factions/cults/units/pilgrim.md`: "The Cults' **paratrooper plane**: a big, unarmed **glider**". It flies as the
 /// Sparrow does (`movement::glider`) and lands on an own Airstrip's runway (`> On the runway`,
 /// `landing::Spot::Runway`).
-/// Its numbers are the design's "Placeholder stats". Its carrier part and its recipe at the Airstrip are not here yet.
+/// Its numbers are the design's "Placeholder stats". The Airstrip builds it (`defs/cults/structures/airstrip.rs`).
 pub(crate) const PILGRIM: ObjectDef = ObjectDef {
     kind: ObjectKind::Pilgrim,
     name: "Pilgrim",

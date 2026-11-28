@@ -116,7 +116,8 @@ fn is_building(kind: ObjectKind) -> bool {
 pub fn payment(repairer: ObjectKind, target: ObjectKind) -> Option<RepairPayment> {
     let payment = match repairer.def().unit.as_ref()?.repairs?.targets {
         RepairTargets::OwnBuildingsAndVehicles => {
-            (is_building(target) || is_vehicle(target)).then_some(RepairPayment::Paid)?
+            (is_building(target) || is_vehicle(target) || crate::landing::lands_on_runways(target))
+                .then_some(RepairPayment::Paid)?
         }
         RepairTargets::Kinds(kinds) => kinds.iter().find(|(kind, _)| *kind == target)?.1,
     };
@@ -143,13 +144,23 @@ pub fn damage(o: &Object, research: Research) -> Option<(f32, f32)> {
 }
 
 /// Whether `unit` can repair `target` now (module docs): another object of its owner's, damaged and complete
-/// ([`damage`], at the owners' levels in `research`), that its type repairs ([`payment`]).
+/// ([`damage`], at the owners' levels in `research`), that its type repairs ([`payment`]). A glider that lands on
+/// runways (the Pilgrim) is repaired only while it is down on one: `factions/cults/units/pilgrim.md > Landed`:
+/// "Recruits can repair it while it is landed".
 pub fn can_repair(unit: &Object, target: &Object, research: Research) -> bool {
     unit.owner.is_some()
         && target.owner == unit.owner
         && unit.id != target.id
         && damage(target, research).is_some()
         && repairs(unit.kind, target.kind)
+        && reachable(target)
+}
+
+/// Whether `target` is where a repair can reach it: a glider that lands on runways (the Pilgrim) only while it is down
+/// on one, anything else always (`factions/cults/units/pilgrim.md > Landed`: "Recruits can repair it while it is
+/// landed").
+pub fn reachable(target: &Object) -> bool {
+    !crate::landing::lands_on_runways(target.kind) || crate::landing::down(target)
 }
 
 /// The step of a repair's price that HP `hp` out of `max` is in (module docs): the crystals of `price` that the HP from

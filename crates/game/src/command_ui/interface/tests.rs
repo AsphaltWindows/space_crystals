@@ -12,6 +12,7 @@ mod drone_operator;
 mod expansions;
 mod gathering;
 mod laser_battery;
+mod pilgrim;
 mod place_buttons;
 mod prayer_mobile;
 mod prism;

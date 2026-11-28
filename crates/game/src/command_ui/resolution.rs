@@ -310,7 +310,8 @@ pub fn object_right_click(object: UnitCapabilities, target: &MapTarget) -> Optio
             | InterfaceTemplate::FieldEngineer
             | InterfaceTemplate::OperatorDrone
             | InterfaceTemplate::Transport
-            | InterfaceTemplate::SupplyChopper,
+            | InterfaceTemplate::SupplyChopper
+            | InterfaceTemplate::Pilgrim,
         )
         | None => unit_right_click(object, target).map(Resolved::Order),
     }
@@ -471,6 +472,7 @@ pub fn target_order(pending: PanelCommand, target: &MapTarget) -> Option<OrderKi
         (PanelCommand::DropOffSupplies, _) => tower_target(target).map(OrderKind::DropOffSupplies),
         (PanelCommand::AttachToTower, _) => tower_target(target).map(OrderKind::AttachToTower),
         (PanelCommand::UnloadAllAt, Ground(point)) => Some(OrderKind::UnloadAllAt(point)),
+        (PanelCommand::Drop, Ground(point)) => Some(OrderKind::Drop(point)),
         _ => None,
     }
 }
