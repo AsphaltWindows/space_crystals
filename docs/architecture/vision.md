@@ -4,7 +4,7 @@ Read this when you touch sight, the Shroud's visibility rules or what a player c
 
 ## Vision
 
-Slices V and F (`vision.rs`, `vision/`; `core/vision.md`). Every tile is `VisibilityState::Unexplored`, `Explored`
+Vision (`vision.rs`, `vision/`; `core/vision.md`). Every tile is `VisibilityState::Unexplored`, `Explored`
 or `Visible` for each player, and each player remembers the structures and resources it has seen.
 
 - **Sources**: every object with an owner and a SightRange above 0 (units and structures; an Extraction Plate has

@@ -136,7 +136,7 @@ Full saturation took 24 Drones dealt out, as the design estimated (`factions/gdo
 
 **The targets then:**
 
-- **Target 1 failed, at 2 Drones per patch only.** It read "Early on, the Colonists' economy grows faster — until they reach about 2 Drones per patch". The Colonists were ahead at 0:40 (11.43 against 10.00) and at 1:00 (13.33 against 12.86). Their income grew faster than the GDO's up to 1:40 (+11.7 against +11.0). By 2:20 it had grown less (+15.9 against +16.7), because it starts higher: 6.93 against the GDO's 6.67.
+- **Target 1 failed, at 2 Drones per patch only.** It said that early on the Colonists' economy grows faster, until they reach about 2 Drones per patch. The Colonists were ahead at 0:40 (11.43 against 10.00) and at 1:00 (13.33 against 12.86). Their income grew faster than the GDO's up to 1:40 (+11.7 against +11.0). By 2:20 it had grown less (+15.9 against +16.7), because it starts higher: 6.93 against the GDO's 6.67.
 - **Target 2 held.** Before 2:20 each working Drone added brought 1.33 SC/s; after 2:20, 0.62.
 - **Target 3 held.** The GDO earned 26.67 for 600; the Colonists earned 22.86 at 2:20 for 900.
 - **Target 4 held.** At 24 working Drones the Colonists earned 27.81 on the line and 32.00 on the curve, against the GDO's 26.67.
@@ -274,14 +274,14 @@ The Cults' economy check (`factions/cults/economy.md > Economy check`) is measur
 whole tiles, at ±15%. It is played on 8 patches in a row, mined from both long sides, in two scenarios: One Hall and Two
 Halls. These replace ideal mining and the realistic opening. The figures from before are at the end of this section.
 Where the design is silent, the field and the lines take the most literal reading. The code marks each one as a reading
-where the design is silent. The field's are under "The reference field", and the lines' under "How the lines play".
+where the design is silent. The field's are under *The reference field*, and the lines' under *How the lines play*.
 
 ### The reference field
 
 `sc_sim::testing::cults::line_field`: the 8 patches on tiles (16, 12) to (23, 12) of a flat 32 × 28 map. The near side is the south, where the Cults start. The far side is the north.
 
-- **Storage sites** (`SITES`): three a side, side by side along the row, each a 1-tile gap from it, and none past the row's ends ("Storages stand along both long sides only: none at the ends"). W, unturned, faces patches 1–3 with its long side, and M faces 4–6. E is turned a quarter and faces 7–8 with its short side. Together they cover the row's 8 tiles exactly.
-- **Room**: two Recruits a patch on each side, the design's "about 2 Recruits per tile of face length". That is 6 at W and M and 4 at E, 16 a side and 32 in all.
+- **Storage sites** (`SITES`): three a side, side by side along the row, each a 1-tile gap from it, and none past the row's ends (the design has Storages along both long sides only, none at the ends). W, unturned, faces patches 1–3 with its long side, and M faces 4–6. E is turned a quarter and faces 7–8 with its short side. Together they cover the row's 8 tiles exactly.
+- **Room**: two Recruits a patch on each side, about 2 Recruits per tile of face length, as the design has it. That is 6 at W and M and 4 at E, 16 a side and 32 in all.
 - **The start** (`factions/cults/economy.md > Starting Conditions`): the starting Storage on near M, the Recruitment Hall centred under the row two free rows south of the near Storages, turned so that its exit faces the row, six Recruits of the Hall's, and 0 SC.
 - **The second Hall's site** (`SECOND_HALL`): west of the row across four free columns, by the patches farthest from the starting Storage, turned so that its exit faces east. Its whole Recruitment Area is on the map and its own, so its Effectiveness is 100%.
 
@@ -292,7 +292,7 @@ where the design is silent. The field's are under "The reference field", and the
 | SC/s | 21.81 | 32.26 | 36.59 | 36.31 | 39.31 | 37.88 | 35.19 | 35.25 | 27.59 |
 | Efficiency | 1.02 | 1.01 | 0.98 | 0.91 | 0.92 | 0.84 | 0.73 | 0.66 | 0.43 |
 
-- **About 32 seats.** The field takes in the most with 16 a side, 32 Recruits, at 0.92 of their rate alone: the design's "about 32 Recruits at full efficiency", within the tolerance. Up to 28 it is at full efficiency. Past 32 the income falls.
+- **About 32 seats.** The field takes in the most with 16 a side, 32 Recruits, at 0.92 of their rate alone: the design's figure of about 32 Recruits at full efficiency, within the tolerance. Up to 28 it is at full efficiency. Past 32 the income falls.
 - **Jams decide the last tenth.** With 14 Recruits on the near side and none on the far, the near side takes in 16.39
   SC/s (0.88). With 14 on the far side as well, it takes in 18.51 (0.99). In the first run and in the 16-a-side one, the
   same five near-side Recruits on patches 1 to 3 stand head-on and lose a fifth to a third of their loads. In the second
@@ -304,13 +304,13 @@ where the design is silent. The field's are under "The reference field", and the
 `sc_sim::testing::cults::Cults` plays both scenarios through the gate (`seats.rs` has what is new). Every point below is
 a reading where the design is silent:
 
-- **Seats.** Each idle Recruit gets the next free seat, the near side's first: near M (the starting Storage's), then near W, then near E. The far side's follow: M, W, E. Within a site, the patches nearest the starting Storage come first. Every Recruit is sent to its seat by a Move to the lane in front of its patch, and then a Gather. That sends the far side's round the row's end, as a player would ("Recruits on the far side are sent there by the scenario's orders").
+- **Seats.** Each idle Recruit gets the next free seat, the near side's first: near M (the starting Storage's), then near W, then near E. The far side's follow: M, W, E. Within a site, the patches nearest the starting Storage come first. Every Recruit is sent to its seat by a Move to the lane in front of its patch, and then a Gather. That sends the far side's round the row's end, as a player would, by the scenario's orders.
 - **Mining at a loss.** A Recruit on a near seat whose Storage doesn't stand yet mines anyway, taking its loads to the Storage nearest to itself. The far side's seats are dealt only once their own Storage is complete. Before then, a far-side Recruit's loads would go round the row to the near side, and its leg back would take it to the near face.
 - **When a Storage is needed.** A Storage is needed whenever the player's Recruits outnumber the room at the Storages
   standing, a site counting from its order. Then the line orders the next site's Storage, once nothing else is being
   built and the bank covers it. All the Recruits count, also those with no seat yet. Counting only those mining, One
   Hall would stop at 16 mining, and the design's Verification has it level off at 20.
-- **Who builds.** The Recruits that mine at a loss (on a seat with no room yet) and those with no seat build. For the second Hall these are the Recruits on near W's patches, the farthest from the starting Storage ("built by the Recruits on the patches farthest from the starting Storage"). Each builder goes back to its seat after.
+- **Who builds.** The Recruits that mine at a loss (on a seat with no room yet) and those with no seat build. For the second Hall these are the Recruits on near W's patches, the farthest from the starting Storage, as the design has it. Each builder goes back to its seat after.
 - **One Hall** builds only Storages. **Two Halls** orders its second Hall the moment the bank holds 300 SC, with no Storage before it, then Storages as needed. A Recruit with no seat is left idle: Two Halls' last 8.
 
 ### The targets
@@ -344,7 +344,7 @@ a reading where the design is silent:
   on near W's patches, mining at a loss, and it is complete at 1:21.12. Before the two-sided field, ideal mining had
   every Storage from the start: it ordered the Hall at 0:40.31, built it with the 4 Recruits nearest its site, and had
   it complete at 1:09.62.
-- **One Hall replaces ideal mining** in the comparison with the GDO and the Colonists. It is 0.88 of the GDO's and 0.83 of the Colonists' by 1:30 (ideal mining's: 0.94 and 0.89), and 0.87 and 0.84 by 2:48 (0.88 and 0.86). It starts with one Storage, and the Recruits beyond its room build the next one or mine at a loss until it stands. These are the figures the design leaves open: "whether ~0.9 of the GDO and the Colonists by 2:48 is acceptable, to be decided on the new figures". By 0:30, 1:00, 1:30, 2:00, 2:30 and 2:48:
+- **One Hall replaces ideal mining** in the comparison with the GDO and the Colonists. It is 0.88 of the GDO's and 0.83 of the Colonists' by 1:30 (ideal mining's: 0.94 and 0.89), and 0.87 and 0.84 by 2:48 (0.88 and 0.86). It starts with one Storage, and the Recruits beyond its room build the next one or mine at a loss until it stands. These are the figures the design leaves open: whether about 0.9 of the GDO and the Colonists by 2:48 is acceptable, to be decided on these figures. By 0:30, 1:00, 1:30, 2:00, 2:30 and 2:48:
 
 | Gathered since 0:00 | 0:30 | 1:00 | 1:30 | 2:00 | 2:30 | 2:48 |
 |---|---|---|---|---|---|---|

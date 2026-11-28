@@ -129,7 +129,7 @@ ticks spent in it. Hashed and serialized like all state.
   which the economy phase advances by the owner's Power ratio, the cast's tick the first, and drops once done
   (`cooldown::step`): a station that scans in tick `t` at full Power is refused through `t + 959`
   (`Reject::CoolingDown`) and scans again in `t + 960`; at 30/51 its cooldown takes 1632 ticks, 102 s (`"Everything a
-  consumer does is slowed"`). It replaces the plan's `cooldown_until`, a tick that the ratio couldn't slow. Hashed
+  consumer does is slowed"`). It is not kept as a fixed tick, which the ratio couldn't slow. Hashed
   (tag 10) and saved only while set. Each station has its own: Ungroupable, each press goes to one. Tests:
   `crates/sim/tests/radar/` (`building.rs`, `scans.rs`, `cooldown.rs`, `power.rs`, `saves.rs`), `vision/scans.rs`'s unit
   test and the golden `gdo_defense`.

@@ -165,7 +165,7 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
       after every tick (*Sim scenarios and tests*);
     - a scripted walkthrough of the first playable (`--factions` with `--input-script`, see *QA mode*; the Cults',
       `qa/walkthrough/m5/run.sh`), and its playtest notes in `docs/playtest/`, listed in `docs/playtest/README.md`.
-20. **A computer player** (slices A1, A2): its module in `crates/ai/src/factions/<faction>.rs` and its `HOOK`
+20. **A computer player** : its module in `crates/ai/src/factions/<faction>.rs` and its `HOOK`
     (*Computer players > The crate*). `--ai` then takes its players, and `ai_games` plays it against every faction
     that has one.
 21. **What a unit lays on the ground**: a `PatchKind` and its `TankDef` in the unit's

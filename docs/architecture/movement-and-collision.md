@@ -4,13 +4,7 @@ Read this when you touch unit movement, steering, collision, jams or aircraft fl
 
 ## Movement and collision
 
-The design is `docs/movement.md > 6` (binding; its **(D)** marks are where slice D changed it, **(M)** where the magic
-box did, **(Y)** where friendly yielding and the design's answers did, **(Q)** where queued group orders did, **(G)**
-where the hardening of crowds and nav performance did, **(H2)** where gathering Drones passing through each other did,
- where DragMovement and idle units moving apart did, where a queueing unit going round
-the row in its way did, where one with no way round giving up did, **(H1)** where Gliders and the soft
-separation of air units did, where a Glider's Move completing on arrival and Gliders pushing apart slowly
-did, **(V1)** where Silhouettes turning with the facing did, where crushing did), and the code is
+The design is `docs/movement.md > 6` (binding), and the code is
 `crates/sim/src/movement.rs` and `movement/`, with the unit's state in
 `mover.rs`.
 

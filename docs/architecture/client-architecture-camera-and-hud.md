@@ -46,8 +46,8 @@ click, because headless tests have no UI picking (and `CommandGrid` the command 
 CommandPanel (`hud/command_panel.rs`) its commands (see Commands UI); a section with nothing to show shows its name
 (`SectionLabel`). A selected object the player doesn't see shows its record's last-known state and a `"Last seen … ago"`
 line (a placeholder wording), except that a GDO player's remembered Supply Delivery Station shows the live station's
-NextDeliveryTime (`core/map.md > SupplyDeliveryStation > InfoPanel`), "No delivery scheduled" while it isn't empty, and
-never CurrentSupplies. An object with Shields shows "Shields a / b" after its HP, and one with an energy pool `"Energy a
+NextDeliveryTime (`core/map.md > SupplyDeliveryStation > InfoPanel`), `No delivery scheduled` while it isn't empty, and
+never CurrentSupplies. An object with Shields shows `Shields a / b` after its HP, and one with an energy pool `"Energy a
 / b"` after those, rounded down (to every player who sees it, placeholders). A structure's panel follows the design: the
 local player's own shows its HP and, in the activity area under it (`InfoText::Activity`, hidden while empty), what it
 is doing; another player's (or a neutral one) its owner and HP only. The activity's lines come from
@@ -71,7 +71,7 @@ Seeker, Seeker (4 / 10)`), and a Release under way is `Releasing Recruit: 50%`, 
 (Enhanced Constitution): 45%`, its queue line naming its orders, a Temple's research `Researching Enhanced Constitution
 Level 1: 45%`, its queue line naming the technologies, of its research queue, `Queue: Enhanced Constitution Level 1 (1 /
 5)`, and no rally point. A transforming structure's (`activity::transformation`; first) is the building it becomes and
-its progress, "Warping in: Robo Portal 45%" ("Deploying" from a unit), and its HP is out of its interpolated MaxHP
+its progress, `Warping in: Robo Portal 45%` (`Deploying` from a unit), and its HP is out of its interpolated MaxHP
 (`Object::max_hp`), as its HP bar is. A plate adds the remaining crystals of the patch under it for its owner only:
 another player's plate is another player's structure, its owner and HP; an uncovered patch shows its count to everyone.
 A worker of the local player's adds what it carries, `"Carrying 8 Space Crystals"`, and its AssignedDropOff, `"Drop-off:

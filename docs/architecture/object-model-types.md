@@ -85,7 +85,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   Center's `Constructs` (requires a Barracks; Power −20, BuildRadiusExtension 2), which only counts so far (its research
   is to come), the Rocketman one of the Barracks' recipes (`Recipe::requires` an Arsenal), LightInfantry with the
   Peacekeeper's movement at MaxSpeed 3, a DoublyDisjointed Universal missile (Range 6, MinRange 2) and Target Lock
-  (`UnitDef::target_lock`, *Combat > HeadDisjointed and Target Lock*). **Every other GDO kind** (plan §B > GK) follows
+  (`UnitDef::target_lock`, *Combat > HeadDisjointed and Target Lock*). **Every other GDO kind** follows
   the Rocketman, before the Syndicate kinds: the twelve buildings (the Factory to the Supply Tower), the ten units (the
   Raptor to the Supply Chopper, the deployed Artillery Rig, `ArtilleryRigDeployed`, and the Drone Operator's drone,
   `OperatorDrone`, named "Drone", among them) and the `Mine`, of a category of its own, `Category::Mine` (a silhouette,
@@ -147,8 +147,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
 - **The Cults** (`defs/cults/`; `factions/cults/`): the Recruit, the Militant and the Gunner, the Recruitment Hall, the
   Storage and the Armory, after the Syndicate's kinds, with their numbers and their client kinds, and none of the
   faction's systems: **each system's slice adds its own field** to their defs (the Recruit's `worker`, the Storage's
-  `drop_off`, every structure's `site`, the Hall's and the Armory's `production`, the Armory's holding; plan §3.2, `"one
-  field per slice"`), and `attack` and `popup` stay `None` on every Cults structure. The Armory's `requires: [Storage]`
+  `drop_off`, every structure's `site`, the Hall's and the Armory's `production`, the Armory's holding), and `attack` and `popup` stay `None` on every Cults structure. The Armory's `requires: [Storage]`
   is data until Recruits build. **A Cults unit's Unit Control cost** is the Recruits it takes
   (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`), kept in the GDO's
   `UnitDef::unit_control_cost`, 1 for each infantry unit (`defs/cults/tests.rs` checks every Cults unit's), and counted

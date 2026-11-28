@@ -157,8 +157,8 @@ Read this when you work on units off the map (the held store), sites, buildings 
     (no rally point), passing through each other (*Movement and collision > Collision exceptions*: units that already
     overlap), and part once clear, as idle units that overlap do (four Militants are clear of the footprint in 3 ticks
     and apart 29 later, `tests/garrison/eject.rs`); a unit of another's still blocks them, so they wait in the doorway
-    behind it. While the doorway holds units it let out, the next Eject All waits, as a door does (spots, which plan
-    §N2's `ExitRule::AnySide` would have used, are not brought back: the design). **Its destruction** evacuates everyone
+    behind it. While the doorway holds units it let out, the next Eject All waits, as a door does (spots, which
+    `ExitRule::AnySide` would have used, are not used: the design). **Its destruction** evacuates everyone
     alive inside its former footprint, `Sim::evacuate` unchanged (*Out by destruction* above). **Its occupants fire**
     (`StructureDef::occupants_fire`, *Combat > Units that fire from inside a building*); held off the map, they can't be
     targeted or hit, a blast over the Garrison included (`"protection by construction"`), see with the Garrison's

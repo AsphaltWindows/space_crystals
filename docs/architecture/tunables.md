@@ -70,7 +70,7 @@ belongs to one object goes in its def instead (*Adding a unit or structure*).
   (`TopBarNote::Tuned`) and the feedback line a refusal (`command_ui::DataRefused`). The sim never reads a file, and
   neither do the goldens; tests: `data/tests.rs` (the patch, the layout, the refusals, the poll) and the test
   program `tests/tuning.rs` (games on tuned rules, holding a lock as `crates/sim/tests/rules.rs` does).
-- **The computer players'** (`crates/ai/src/tuning.rs`, slice A1): `army` (the staging point, the waves, the
+- **The computer players'** (`crates/ai/src/tuning.rs`): `army` (the staging point, the waves, the
   defense), `build` (where a building goes) and one module per faction with a computer player (`gdo`: the opening,
   the Barracks, the queues; `syndicate`: the Agents, the Tunnels and where they add income, the runners, the
   expansions, the waves; `cults`: the field's seats, the sites and crews of its buildings, the Halls, the Gunners, the

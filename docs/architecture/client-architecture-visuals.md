@@ -67,16 +67,16 @@ these.
   overlays, above everything. So are the units' tags, just above the command indicators and still y-sorted by their
   units (`units::tag_z`), so that no marker on a unit hides its label; a structure's tag stays with its
   structure, under the units that cross it.
-- **Air units fly** (`object_render/flight.rs`: "air units are drawn raised; with a ground shadow; at their true
-  position; even past the edge"; placeholders, an open design question): an air unit's body is in the air layer, drawn
+- **Air units fly** (`object_render/flight.rs`: an air unit is drawn raised, with a ground shadow, at its true
+  position even past the map's edge; placeholders, an open design question): an air unit's body is in the air layer, drawn
   `look.flight_lift_levels` (3, 48 su) above the ground under it, and its `FlightShadow` child, a dark ellipse, lies on
   that ground in the unit decals' band, its transform undoing the body's turn. Both are at the sim's `pos`, past the
   map's edge too, where the sim counts the unit as at the edge (`Object::map_pos`). **Whatever is drawn on a unit asks
   `object_render::body_height`**, the ground's height plus the flight's: its picking box and selection ring
   (`Selectable::of`, so a click picks the raised body, in front of a ground unit there, and not the shadow), its HP bar,
   an order's marker on it (`indicators::targets::object_box`) and its shots' ends (`Tracer::lift`). **On its takeoff
-  run** (`Mover::takeoff`, a Sparrow out of the Airstrip: "it appears on the runway's B end and rolls into the air
-  toward C") its lift is `object_lift`'s: none until `look.lift_off_su` (128 su, a placeholder) before the run's end,
+  run** (`Mover::takeoff`, a Sparrow out of the Airstrip: it appears at the runway's B end and rolls into the air
+  toward C) its lift is `object_lift`'s: none until `look.lift_off_su` (128 su, a placeholder) before the run's end,
   then rising evenly to the whole flight at the end, the shadow following (`place_shadows`); its shots' ends and a burst
   on it stay at the flight's height (`flight_lift`, a placeholder). **Landing on an Airfield's slot**
   (`sc_sim::landing::lift`) it sinks evenly by the sim's ticks to the ground, its shadow under it; **down**, it is drawn
@@ -212,9 +212,9 @@ these.
   one's, of radius 0, a small puff at the height it struck (none of the game's types fires one now). One alpha-blended
   mesh in the overlays layer, rebuilt every frame while anything shows; effects age by the sim's tick and the render
   alpha, so screenshots stay deterministic.
-- **Shroud's clouds** (`shroud_view.rs`; `factions/cults/units/disciple.md > Spells > Shroud`: "the
-  cloud is shown to **every player**; over the tiles that are Visible to them; so its edge can be seen even when the
-  Disciple can't"): a pale haze over each cloud's circles, one haze where they overlap, and a release's flash
+- **Shroud's clouds** (`shroud_view.rs`; `factions/cults/units/disciple.md > Spells > Shroud`: the
+  cloud is shown to every player, over the tiles that are Visible to them, so its edge can be seen even when the
+  Disciple can't): a pale haze over each cloud's circles, one haze where they overlap, and a release's flash
   (`SimEvent::ShroudReleased`) over the circles it went over for `look.release_ticks`, fading; both only over the local
   player's Visible tiles (`shroud_view::texels`), so an enemy who sees a cloud's edge sees that edge. One mesh over the
   box of tiles the clouds and the flashes cover (`shroud_view::Area`), on the terrain's surface as the fog layer's

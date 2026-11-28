@@ -27,8 +27,8 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      waits for the unit's shot begins in the first Modes step after its Cooldown. After the commands, so that a toggle
      or a Convert counts from its own tick; before 5a, so that the behaviours, the movement and the combat of the tick
      all see the form it leaves.
-   - Vehicle deploys, `Sim::step_vehicle_deploys` (`sim/vehicle_deploy.rs`; `vehicle_deploy.rs`: "Progress and
-     completion in a Sim step right after `step_modes`; before 5a"): for the units before the tick's first new id, each
+   - Vehicle deploys, `Sim::step_vehicle_deploys` (`sim/vehicle_deploy.rs`; `vehicle_deploy.rs`: progress and
+     completion run in a Sim step right after `step_modes`, before 5a): for the units before the tick's first new id, each
      whose current order is a vehicle deploy under way takes one frame of it; one whose frames are done becomes its
      pair's other type (`Sim::change_kind`, a `SimEvent::KindChanged`), its deploy order ends, and each order of its
      queue its new type can't carry out is dropped (`vehicle_deploy::can_take`, the gate's rule;

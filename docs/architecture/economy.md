@@ -108,10 +108,10 @@ section of its own.
   20 and 24 Drones dealt out over the patches give 6.9, 12.7, 18.8, 25.3, 26.1 and 31.4 per second (before the design's
   numbers: 6.3, 11.7, 17.2, 23.1, 24.5, 26.2; with the earlier rules: 17.9 for 12, 25.6 for 20, 27.3 for 24; the
   stand-in: 8.3, 15.1, 22.0, 26.8, 32.0, 32.0; the design: 6.9 for 4, about 25 for 16, about 26 for 20, 32 for 24).
-  Three findings for the economy oracle (slices K1 and K3): 24 Drones dealt out nearly saturate 8 patches (before the
+  Three findings for the economy oracle: 24 Drones dealt out nearly saturate 8 patches (before the
   design they didn't: the end patches' trips were longer than three Drones' mining covered); a Drone sent on from an
   occupied patch to the nearest free one often finds that taken too when it gets there (dealt out, the longest one of 24
-  went between two deliveries is 393 ticks, within the plan's 480, 30 s; 357 to 578 across earlier builds); and the
+  went between two deliveries is 393 ticks, within 480, 30 s); and the
   waiting Drones' re-check costs up to 0.6 per second below 16 Drones and up to 1.3 over 16 (measured): the patch a
   waiting Drone leaves for is usually one whose own Drone is on its way back to it. The 24-Drone soak costs 25.4 µs a
   tick in release (24.4 before the rules and 13 on the stand-in, each measured side by side: a Drone's tick is the
