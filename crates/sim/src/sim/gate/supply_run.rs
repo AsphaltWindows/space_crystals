@@ -26,7 +26,7 @@ impl Sim {
     ///   breaks its attachment, `Sim::apply_command`). A chopper with units aboard takes none of the three
     ///   ([`Reject::CarriesUnits`]). A Drop Off goes to the choppers that carry Supplies, else
     ///   [`Reject::NothingToDeliver`] (Drop Off Supplies Only available if chopper is carrying supplies).
-    pub(super) fn check_supply_run(
+    pub(crate) fn check_supply_run(
         &self,
         player: PlayerId,
         units: Vec<ObjectId>,

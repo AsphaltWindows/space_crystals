@@ -4,23 +4,14 @@
 
 use std::collections::BTreeMap;
 
-use glam::Vec2;
-
 use super::reach::Reach;
-use super::shroud as channel;
-use super::state::{Approach, AttackGround, AttackOrder, Auto, Behaviour, Leg, Patrol};
+use super::state::{Auto, Behaviour};
+use super::steps::Run;
 use super::world::{Unit, World};
-use super::{
-    ActiveOrder, Order, OrderGroup, OrderKind, Orders, Target, air_base, assist, attack_ground, build, engage, enter,
-    gather, launch, relay, repair, supply_run, target_lock, travel, turret, unload, vehicle_deploy,
-};
-use crate::deploy;
+use super::{ActiveOrder, Order, OrderGroup, OrderKind, Orders, engage, gather, target_lock, turret};
 use crate::ids::ObjectId;
-use crate::mover::{MoveGoal, MoveStatus};
-use crate::nav::PathGroup;
 use crate::object::Object;
 use crate::shroud::{self, Member};
-use crate::units::Tick;
 use crate::{aircraft, combat, conversion, riot_shield, tether};
 
 /// Phase 5a (`docs/movement.md > 4`): for every unit before `first_new`, in id order, complete the current order
@@ -157,18 +148,8 @@ pub(super) fn update_unit(
     }
 }
 
-/// The path group of `order`: its order group, anchored on the clicked point `click`, which the group's
-/// destinations surround (`docs/movement.md > 5.5`).
-fn path_group(order: &Order, click: Vec2) -> PathGroup {
-    PathGroup {
-        id: order.group.0,
-        anchor: click,
-    }
-}
-
 /// A behaviour begins (`systems/controls/behaviors.md`): its state as it starts. [`run`] follows in the same tick.
 pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour {
-    let tick: Tick = world.tick;
     // An aircraft on an Airfield's slot takes off for any order but its flight home to that Airfield (
     // any order lifts it off, in 16 frames:`crate::landing::take_off`): it is an air target from here on, and
     // the order runs from here too, its rise holding it still meanwhile (`Mover::rise`).
@@ -201,127 +182,7 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         OrderKind::TargetLock(target) => target_lock::start(unit, target),
         _ => unit.end_target_lock(),
     }
-    match order.kind {
-        // `systems/controls/command_behaviors.md > MovingToLocation`: the unit goes to its own destination (the magic
-        // box); the group's path field is anchored on the clicked point.
-        OrderKind::Move(Target::Point(click)) => {
-            let goal = MoveGoal::Point(order.slot.unwrap_or(click));
-            unit.mover.go_to(goal, Some(path_group(order, click)), tick);
-            return Behaviour::Plain;
-        }
-        // `systems/controls/command_behaviors.md > ReversingToLocation`: the same as MovingToLocation, except that the
-        // plan uses Reversing(path) instead of Moving(path): the same move, its leg driven backwards
-        // (`Mover::reverses`).
-        OrderKind::Reverse(click) => {
-            let goal = MoveGoal::Point(order.slot.unwrap_or(click));
-            unit.mover.go_to(goal, Some(path_group(order, click)), tick);
-            unit.mover.reverse();
-            return Behaviour::Plain;
-        }
-        // `systems/controls/command_behaviors.md > StoppingBehavior`, `systems/controls/command_behaviors.md >
-        // HoldingPosition`: no goal. Infinite deceleration stops the unit at once.
-        OrderKind::Stop | OrderKind::Hold => {}
-        // The others set off in their first tick ([`run`]), from a standstill.
-        OrderKind::Attack(_) | OrderKind::Move(Target::Object(_)) | OrderKind::AttackMove(_) | OrderKind::Patrol(_) => {
-        }
-        OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } | OrderKind::Enter(_) => {}
-        OrderKind::AttackGround(_) => {}
-        OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) => {}
-        // A channel holds the unit where it stands (`super::shroud`); so does a lock, and a
-        // launch (`super::launch`).
-        OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => {}
-        // An aircraft flies to the centre of its Airfield (`super::air_base`); one without a base stands, and
-        // so does one on a slot of it already.
-        // The landing step flies it to the runway and lands it (`sim/landing/runway.rs`).
-        OrderKind::Land(_) => {}
-        OrderKind::Rebase(_) | OrderKind::ReturnToBase => {
-            if let Some(at) = air_base::destination(unit, world) {
-                unit.mover.go_to(MoveGoal::Point(at), Some(path_group(order, at)), tick);
-                return Behaviour::Plain;
-            }
-        }
-        // A vehicle deploys where it stands (`super::vehicle_deploy`), and a carrier unloads round
-        // where it comes to rest (`super::unload`).
-        OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => {}
-        // A Landing carrier's flight to land, which its behaviour asks for tick by tick (`super::unload`).
-        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => {}
-        // A chopper flies to its target's spot (`super::supply_run`); one on that spot already stays there.
-        OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => {
-            if let Some(at) = supply_run::destination(order.kind, unit, world) {
-                unit.mover.go_to(MoveGoal::Point(at), Some(path_group(order, at)), tick);
-                return Behaviour::Plain;
-            }
-        }
-        // A thrust's burst is on top of the unit's drift, its own move none (`crate::thrust`).
-        OrderKind::Thrust(_) => {}
-        // A relaying unit stands, locked in (`super::relay`).
-        OrderKind::Relay { .. } => {}
-    }
-    unit.mover.stop();
-    match order.kind {
-        OrderKind::Move(Target::Point(_)) | OrderKind::Reverse(_) | OrderKind::Stop => Behaviour::Plain,
-        OrderKind::Hold => Behaviour::Hold { target: None },
-        OrderKind::Attack(_) => Behaviour::Attack(AttackOrder::default()),
-        OrderKind::Move(Target::Object(_)) => Behaviour::Approach(Approach::default()),
-        // `systems/controls/command_behaviors.md > AttackMovingToLocation`: to this unit's own destination.
-        OrderKind::AttackMove(click) => Behaviour::AttackMove(Leg::new(unit.pos, order.slot.unwrap_or(click))),
-        // `systems/controls/command_behaviors.md > Patrolling` 1: the origin is where the unit is
-        // now, as the Patrol starts executing; for a queued Patrol, where the order before it ended.
-        OrderKind::Patrol(click) => {
-            let destination = order.slot.unwrap_or(click);
-            Behaviour::Patrol(Patrol {
-                origin: unit.pos,
-                destination,
-                outbound: true,
-                failed_legs: 0,
-                leg: Leg::new(unit.pos, destination),
-            })
-        }
-        // `factions/colonists/units/drone.md > Gathering`: the worker's job.
-        OrderKind::Gather(_) | OrderKind::DropOff(_) => Behaviour::Gather(gather::begin(order.kind, unit, world)),
-        // `factions/colonists/economy.md > Beacon Deployment > Deploy Command`: to the footprint's centre.
-        OrderKind::Deploy { origin } => Behaviour::Deploy(build::begin(&deploy::site(origin), unit, tick)),
-        // `core/entities.md > Worker-Built Structures`: to the footprint's centre too. A kind
-        // without a footprint (only a save edited by hand has one) has no walk: the order ends in its first tick.
-        OrderKind::Build { .. } => match build::build_site(order.kind) {
-            Some((_, site)) => Behaviour::Build(build::begin(&site, unit, tick)),
-            None => Behaviour::Plain,
-        },
-        // `systems/controls/commands.md > Enter`: to the entry path of the structure being entered.
-        OrderKind::Enter(target) => Behaviour::Enter(enter::begin(target, unit, world)),
-        // `systems/controls/command_behaviors.md > AttackingLocation`: from a standstill, as an Attack.
-        OrderKind::AttackGround(_) => Behaviour::AttackGround(AttackGround::default()),
-        // `factions/cults/economy.md > Assist Construction Command`: to its own spot beside the site, which the
-        // spots' step gives it (`crate::spot_work`).
-        OrderKind::Assist(_) => Behaviour::Assist(assist::begin()),
-        // `factions/cults/units/recruit.md > Repair`: to its own spot beside a building, or after a vehicle.
-        OrderKind::Repair(target) => Behaviour::Repair(repair::begin(target, world)),
-        // `factions/cults/units/disciple.md > Spells > Shroud`: nothing to keep from tick to tick but the
-        // order's start (`ActiveOrder::since`). A Target Lock's state is the attack's
-        // (`crate::combat::AttackState::target_lock`). A Launch lasts its first tick (`super::launch`).
-        OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => Behaviour::Plain,
-        // An aircraft with no base to fly to ends at once (`super::air_base`); one on a slot of its
-        // base ends once it is down.
-        OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => Behaviour::Plain,
-        // Its frames, none done (`super::vehicle_deploy`).
-        OrderKind::VehicleDeploy { .. } => vehicle_deploy::begin(unit),
-        // Nothing to keep: the step right after this phase unloads the carrier at rest (`super::unload`).
-        OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) => Behaviour::Plain,
-        // Its flight not sent, not there yet, no one skipped (`super::unload`).
-        OrderKind::Drop(_) => Behaviour::Drop {
-            sent: false,
-            next: None,
-            skipped: 0,
-        },
-        // Its unit not sent yet (`super::unload`).
-        OrderKind::Load(_) => Behaviour::Load { called: false },
-        // A chopper on its target's spot already (`super::supply_run`).
-        OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => Behaviour::Plain,
-        // Its charge not yet spent: it spends it in its first tick (`crate::thrust::run`).
-        OrderKind::Thrust(_) => Behaviour::Thrust { fired: false },
-        // Nothing to keep: the relay step follows its chain (`super::relay`).
-        OrderKind::Relay { .. } => Behaviour::Plain,
-    }
+    order.start_kind(unit, world)
 }
 
 /// One tick of the current order's behaviour. Returns whether it is complete, so that the next order may start.
@@ -335,97 +196,13 @@ fn run(
     claims: &mut gather::Claims,
     reach: &mut Reach,
 ) -> bool {
-    let first = active.since == world.tick;
-    let order = &mut active.order;
-    match (order.kind, &mut active.state) {
-        // `systems/controls/command_behaviors.md > MovingToLocation`: complete when stopped at the target, or after
-        // failing to make progress (`systems/controls/command_behaviors.md > Failure`). A Glider's completes as it
-        // arrives, within the idle circle's radius of the point, where it circles the point from then on
-        // (`movement::glider`): the GliderMovement exception: the behavior completes when the glider first reaches
-        // TargetLocation** [...]: the next queued order then starts; with nothing queued it keeps circling there, as
-        // when idle. `systems/controls/command_behaviors.md > ReversingToLocation`: the same as MovingToLocation.
-        (OrderKind::Move(Target::Point(_)) | OrderKind::Reverse(_), _) => unit.mover.status != MoveStatus::Moving,
-        // `systems/controls/command_behaviors.md > StoppingBehavior`: complete when stopped, at once with infinite
-        // deceleration.
-        (OrderKind::Stop, _) => true,
-        // `systems/controls/command_behaviors.md > HoldingPosition`: never completes; only a new command ends it.
-        (OrderKind::Hold, Behaviour::Hold { target }) => {
-            engage::hold(unit, target, world);
-            false
-        }
-        (OrderKind::Attack(id), Behaviour::Attack(state)) => engage::attack(unit, id, state, auto, world),
-        (OrderKind::Move(Target::Object(id)), Behaviour::Approach(state)) => travel::approach(unit, id, state, world),
-        (OrderKind::AttackMove(click), Behaviour::AttackMove(leg)) => {
-            travel::march(unit, leg, Some(path_group(order, click)), world, reach) != travel::LegStatus::Running
-        }
-        (OrderKind::Patrol(click), Behaviour::Patrol(state)) => {
-            travel::patrol(unit, state, path_group(order, click), world, reach)
-        }
-        // A worker's job; the behaviour moves the order on to another patch as it must. Orders queued behind a
-        // Gather wait until it ends on its own (`gather`).
-        (OrderKind::Gather(_) | OrderKind::DropOff(_), Behaviour::Gather(state)) => {
-            gather::run(&mut order.kind, state, unit, world, claims)
-        }
-        // The walk to the site; the step right after this phase ends the order (`Sim::step_deployments`).
-        (OrderKind::Deploy { origin }, Behaviour::Deploy(state)) => build::run(&deploy::site(origin), state, unit),
-        (OrderKind::Build { .. }, Behaviour::Build(state)) => match build::build_site(order.kind) {
-            Some((_, site)) => build::run(&site, state, unit),
-            None => true,
-        },
-        // The walk into the entry path, or an air unit's flight to the air entry door; the step right after
-        // this phase takes the unit into the network or ends the order (`Sim::step_entries`).
-        (OrderKind::Enter(target), Behaviour::Enter(state)) => enter::run(target, state, unit, world),
-        // The walk into range and the shots, until another order.
-        (OrderKind::AttackGround(at), Behaviour::AttackGround(state)) => attack_ground::run(unit, at, state, world),
-        // Building from its spot; the site's completion or removal ends the order (`assist`).
-        (OrderKind::Assist(_), Behaviour::Assist(state)) => assist::run(state),
-        // Repairing from its spot, or following its vehicle; the repairs' step ends the order (`repair`).
-        (OrderKind::Repair(target), Behaviour::Repair(state)) => repair::run(unit, target, state, world),
-        // Channelling where it stands, its energy drained, until another order or its energy can't pay a
-        // tick's drain (`super::shroud`). Its state, the plain one, is any.
-        (OrderKind::Shroud, _) => channel::run(unit, first),
-        // Standing, locking and firing, until the lock breaks (`target_lock`). Its state, the plain one, is any.
-        (OrderKind::TargetLock(_), _) => target_lock::run(unit),
-        // Standing for the launch, which the step right after this phase makes, ending the order
-        // (`super::launch`). Its state, the plain one, is any.
-        (OrderKind::Launch, _) => launch::run(first),
-        // The flight to its Airfield, until it is down on its slot, or at once without a base
-        // (`super::air_base`). Its state, the plain one, is any.
-        (OrderKind::Rebase(_) | OrderKind::ReturnToBase, _) => air_base::run(unit),
-        // Its flight to the runway, until it is down on it (`sim/landing/runway.rs`). Its state, the plain one, is any.
-        (OrderKind::Land(_), _) => unit.landing().is_some_and(|landing| landing.descent.done()),
-        // Standing while it deploys, which the step right before this phase completes, ending the order
-        // (`super::vehicle_deploy`).
-        (OrderKind::VehicleDeploy { .. }, Behaviour::VehicleDeploy(_)) => vehicle_deploy::run(unit),
-        // Standing for the unload, which the step right after this phase makes once the carrier is at rest,
-        // ending the order (`super::unload`). Its state, the plain one, is any.
-        (OrderKind::UnloadAll, _) => unload::run(),
-        // A Landing carrier's flight to land, at the point or beside the unit; the economy phase's step ends
-        // the order (`super::unload`). Its state is any.
-        (OrderKind::UnloadAllAt(at), _) => unload::run_at(at, unit),
-        // The flight to its point; there, the economy phase's step lets its passengers out and ends it
-        // (`super::unload`, `crate::paradrop`).
-        (OrderKind::Drop(at), Behaviour::Drop { sent, next, .. }) => unload::run_drop(at, sent, next, unit, world),
-        (OrderKind::Load(target), _) => unload::run_load(target, unit, world),
-        // The flight to its target's spot, and its wait there; the step right after this phase lands it, and
-        // the economy phase ends a pick-up or a drop-off (`super::supply_run`). Its state, the plain one, is any.
-        (OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_), _) => {
-            supply_run::run(order.kind, unit, world)
-        }
-        // `factions/syndicate/units/prism.md > Movement`: its charge spent as it starts, and its burst waited out, or
-        // at once at a point it stands on (`crate::thrust::run`).
-        (OrderKind::Thrust(at), Behaviour::Thrust { fired }) => {
-            crate::thrust::run(unit.thrust.as_deref_mut(), unit.kind, unit.pos, unit.facing, at, fired)
-        }
-        // `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: locked in until its chain
-        // breaks
-        // or another order replaces it (`super::relay`). Its state, the plain one, is any.
-        (OrderKind::Relay { .. }, _) => relay::run(unit),
-        // A state that isn't its order's (a save edited by hand): the order ends.
-        (OrderKind::Hold | OrderKind::Attack(_) | OrderKind::AttackMove(_) | OrderKind::Patrol(_), _)
-        | (OrderKind::Move(Target::Object(_)) | OrderKind::Gather(_) | OrderKind::DropOff(_), _)
-        | (OrderKind::Deploy { .. } | OrderKind::Enter(_) | OrderKind::AttackGround(_), _)
-        | (OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_), _)
-        | (OrderKind::VehicleDeploy { .. } | OrderKind::Thrust(_) | OrderKind::Drop(_), _) => true,
-    }
+    let mut cx = Run {
+        auto,
+        unit,
+        world,
+        claims,
+        reach,
+        first: active.since == world.tick,
+    };
+    active.order.run_kind(&mut active.state, &mut cx)
 }

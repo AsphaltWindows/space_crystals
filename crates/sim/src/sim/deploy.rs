@@ -24,7 +24,7 @@ impl Sim {
     /// allowed as far as the player knows, the sites of its pending Deploys reserved ([`Sim::deploy_check`]): else
     /// [`Reject::Unplaceable`] with the first problem. Not reported by an event: the client
     /// checks the same before it sends the order.
-    pub(super) fn check_deploy(
+    pub(crate) fn check_deploy(
         &self,
         units: Vec<ObjectId>,
         origin: TilePos,

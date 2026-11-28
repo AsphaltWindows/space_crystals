@@ -20,10 +20,15 @@ use crate::placement::footprint_size;
 use crate::scenario::BuildingOrientation;
 use crate::units::{Tick, TilePos};
 
+use super::state::Behaviour;
 use super::state::SiteWalk;
+use super::steps::{OrderGate, Run, Steps};
 use super::world::Unit;
+use super::world::World;
+use super::{Order, kinds};
 use super::{OrderGroup, OrderKind};
 use crate::ruleset::rules;
+use crate::sim::Reject;
 
 /// A lingering build ghost (`core/entities.md > Placement Validation > Lingering build ghosts`): a worker's order to
 /// build, current or queued, until the construction starts or the order goes. A group's Build is one ghost, however
@@ -108,4 +113,68 @@ pub(super) fn run(site: &Placement, state: &mut SiteWalk, unit: &mut Unit) -> bo
         state.arrived = true;
     }
     false
+}
+
+/// `factions/colonists/economy.md > Beacon Deployment > Deploy Command` (`sim/deploy.rs`): one Drone takes it, and
+/// walks to the footprint's centre; the step right after phase 5a ends the order (`Sim::step_deployments`).
+impl Steps for kinds::Deploy {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, origin: TilePos) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_deploy(units, origin, gate.queue)
+    }
+
+    fn start(&self, _order: &Order, origin: TilePos, unit: &mut Unit, world: &World) -> Behaviour {
+        unit.mover.stop();
+        Behaviour::Deploy(begin(&deploy::site(origin), unit, world.tick))
+    }
+
+    fn run(&self, _order: &mut Order, origin: TilePos, state: &mut Behaviour, cx: &mut Run) -> bool {
+        let Behaviour::Deploy(state) = state else {
+            return true;
+        };
+        run(&deploy::site(origin), state, cx.unit)
+    }
+}
+
+/// `core/entities.md > Worker-Built Structures` (`sim/builds.rs`): one worker takes it, and pays for it, and walks to
+/// the footprint's centre. A kind without a footprint (only a save edited by hand has one) has no walk: the order ends
+/// in its first tick.
+impl Steps for kinds::Build {
+    fn check(
+        &self,
+        gate: &OrderGate,
+        units: Vec<ObjectId>,
+        site: (ObjectKind, TilePos, BuildingOrientation),
+    ) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_build(units, site, gate.queue)
+    }
+
+    fn start(
+        &self,
+        order: &Order,
+        _: (ObjectKind, TilePos, BuildingOrientation),
+        unit: &mut Unit,
+        world: &World,
+    ) -> Behaviour {
+        unit.mover.stop();
+        match build_site(order.kind) {
+            Some((_, site)) => Behaviour::Build(begin(&site, unit, world.tick)),
+            None => Behaviour::Plain,
+        }
+    }
+
+    fn run(
+        &self,
+        order: &mut Order,
+        _: (ObjectKind, TilePos, BuildingOrientation),
+        state: &mut Behaviour,
+        cx: &mut Run,
+    ) -> bool {
+        let Behaviour::Build(state) = state else {
+            return true;
+        };
+        match build_site(order.kind) {
+            Some((_, site)) => run(&site, state, cx.unit),
+            None => true,
+        }
+    }
 }

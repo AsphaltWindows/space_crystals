@@ -44,7 +44,7 @@ fn returning_to(o: &Object) -> Option<ObjectId> {
 impl Sim {
     /// The gate for `OrderKind::Gather(target)`: a patch `player` sees or remembers, and takes to be gatherable, as
     /// it knows it (`Sim::check_gather_target`), or a Supply Delivery Station.
-    pub(super) fn check_gather(&self, player: PlayerId, target: ObjectId) -> Result<(), Reject> {
+    pub(crate) fn check_gather(&self, player: PlayerId, target: ObjectId) -> Result<(), Reject> {
         self.check_gather_target(player, target)
     }
 
@@ -53,7 +53,7 @@ impl Sim {
     /// a type that gathers Supplies (`WorkerDef::supplies`: the Agent; `factions/syndicate/units/agent.md > Unit
     /// Commands`: Gather by right-click on a Space Crystals patch or Supply Delivery Station). The others
     /// ignore it ([`Reject::NoWorkers`] if none is left).
-    pub(super) fn gatherers_among(
+    pub(crate) fn gatherers_among(
         &self,
         player: PlayerId,
         units: Vec<ObjectId>,
@@ -79,7 +79,7 @@ impl Sim {
     /// in takes nothing yet (a Drone can't deliver to an Egress Node under Warp In,
     /// `crate::transform`), nor a Tunnel under construction (no drop-offs;
     /// `Object::is_operational`) ([`Reject::NotDropOff`]). A player always sees its own structures.
-    pub(super) fn check_drop_off(&self, player: PlayerId, node: ObjectId) -> Result<(), Reject> {
+    pub(crate) fn check_drop_off(&self, player: PlayerId, node: ObjectId) -> Result<(), Reject> {
         let target = self.referenced(node, None)?;
         if target.owner != Some(player) || !is_drop_off(target.kind) || !target.is_operational() {
             return Err(Reject::NotDropOff(node));
@@ -96,7 +96,7 @@ impl Sim {
 
     /// The workers among `units`, which take a Gather or a Drop Off order; the others ignore it
     /// ([`Reject::NoWorkers`] if none is one).
-    pub(super) fn workers_among(&self, mut units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+    pub(crate) fn workers_among(&self, mut units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
         units.retain(|id| self.objects.get(id).is_some_and(|o| o.worker.is_some()));
         if units.is_empty() {
             return Err(Reject::NoWorkers);
@@ -109,7 +109,7 @@ impl Sim {
     /// Director's choice for the gate: the empty ones
     /// are left out, and the command is rejected if none is left ([`Reject::NothingToDeliver`]). The client gives an
     /// empty Drone a Move to the node instead.
-    pub(super) fn carrying_among(&self, mut workers: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+    pub(crate) fn carrying_among(&self, mut workers: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
         workers.retain(|id| {
             let worker = self.objects.get(id).and_then(|o| o.worker);
             worker.is_some_and(|worker| worker.load > 0)

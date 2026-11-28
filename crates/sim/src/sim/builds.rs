@@ -215,7 +215,7 @@ impl Sim {
     /// Not reported by an event, as a Deploy isn't: the client checks the same before it sends the order.
     ///
     /// Builders that share builds (the Recruits) take it together ([`Sim::check_shared_build`]).
-    pub(super) fn check_build(
+    pub(crate) fn check_build(
         &self,
         units: Vec<ObjectId>,
         (kind, origin, orientation): (ObjectKind, TilePos, BuildingOrientation),

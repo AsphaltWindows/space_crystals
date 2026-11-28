@@ -37,8 +37,12 @@ use crate::ruleset::rules;
 use crate::shape::Shape;
 use crate::{carry, network};
 
+use super::state::Behaviour;
 use super::state::Enter;
+use super::steps::{OrderGate, Run, Steps};
 use super::world::{Unit, World};
+use super::{Order, kinds};
+use crate::sim::Reject;
 
 /// An Enter order on `target` starts (`orders::start`): `unit` heads for the entry path's spot, where its box stands
 /// against the wall. With no such Tunnel or building it stands, and its walk is over at once. Its box is the
@@ -107,4 +111,25 @@ fn air_door(target: ObjectId, unit: &Unit, world: &World) -> Option<Vec2> {
     let door = world.entry_path(target)?.air_door?;
     let half = unit.kind.def().half_extents().unwrap_or(Vec2::ZERO);
     network::uses_air_doors(unit.kind).then(|| network::door_spot(world.map, door, half))
+}
+
+/// `systems/controls/commands.md > Enter` (`sim/network.rs`): the units the structure lets in take it (a Tunnel's tier,
+/// a building's kinds), the others ignore it. The walk into the entry path, or an air unit's flight to the air entry
+/// door; the step right after phase 5a takes the unit in or ends the order (`Sim::step_entries`).
+impl Steps for kinds::Enter {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, target: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_enter(gate.player, units, target)
+    }
+
+    fn start(&self, _order: &Order, target: ObjectId, unit: &mut Unit, world: &World) -> Behaviour {
+        unit.mover.stop();
+        Behaviour::Enter(begin(target, unit, world))
+    }
+
+    fn run(&self, _order: &mut Order, target: ObjectId, state: &mut Behaviour, cx: &mut Run) -> bool {
+        let Behaviour::Enter(state) = state else {
+            return true;
+        };
+        run(target, state, cx.unit, cx.world)
+    }
 }

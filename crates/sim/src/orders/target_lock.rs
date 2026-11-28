@@ -13,8 +13,12 @@
 //!   owner's sight), or forgotten with its target (the removal path, which also ends the order itself). The orders
 //!   queued behind it start then (an order queued with Shift waits behind the lock and runs once it ends).
 
+use super::state::Behaviour;
+use super::steps::{OrderGate, Run, Steps};
 use super::world::Unit;
+use super::{Order, kinds};
 use crate::ids::ObjectId;
+use crate::sim::Reject;
 
 /// The start of a Target Lock onto `target` (module docs): the lock begins, for a unit whose type has one.
 pub(super) fn start(unit: &mut Unit, target: ObjectId) {
@@ -29,4 +33,17 @@ pub(super) fn start(unit: &mut Unit, target: ObjectId) {
 /// Target Lock (only a save edited by hand gives it the order) completes it at once, having begun none.
 pub(super) fn run(unit: &Unit) -> bool {
     !(unit.attack.as_deref()).is_some_and(|attack| attack.target_lock.is_some())
+}
+
+/// `factions/gdo/units/rocketman.md > Target Lock` (`crate::combat::target_lock`): the units whose type has a Target
+/// Lock take it, the others ignore it. Its start begins the lock (`run::start`); the unit stands, in the plain state,
+/// the lock's state being the attack's (`crate::combat::AttackState::target_lock`).
+impl Steps for kinds::TargetLock {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, target: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_target_lock(gate.player, units, target)
+    }
+
+    fn run(&self, _order: &mut Order, _target: ObjectId, _state: &mut Behaviour, cx: &mut Run) -> bool {
+        run(cx.unit)
+    }
 }

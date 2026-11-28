@@ -201,7 +201,7 @@ impl Sim {
     /// `id` or remembers it ([`Sim::target_view`]). An object the player knows nothing of is
     /// [`Reject::UnknownObject`] if there is no such object and [`Reject::NotVisible`] if there is, as before the
     /// answer.
-    pub(in crate::sim) fn check_target_known(&self, player: PlayerId, id: ObjectId) -> Result<TargetView, Reject> {
+    pub(crate) fn check_target_known(&self, player: PlayerId, id: ObjectId) -> Result<TargetView, Reject> {
         let view = self.target_view(player, id);
         if view.is_known() {
             return Ok(view);

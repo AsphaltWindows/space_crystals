@@ -49,7 +49,7 @@ impl Sim {
     /// building's is. A unit whose type is one way ignores it at a Tunnel (`network::one_way`;
     /// `factions/syndicate/units/prism.md > One way only`), and an order whose units are all one way is
     /// [`Reject::OneWay`] there.
-    pub(in crate::sim) fn check_enter(
+    pub(crate) fn check_enter(
         &self,
         player: PlayerId,
         units: Vec<ObjectId>,

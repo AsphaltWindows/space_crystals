@@ -12,9 +12,12 @@ use crate::nav::PathGroup;
 use super::aim::Leash;
 use super::engage::{Closing, close_in};
 use super::reach::{self, Reach, Verdict};
-use super::state::{Approach, Judged, Leg, Patrol, Pursuit};
+use super::state::{Approach, Behaviour, Judged, Leg, Patrol, Pursuit};
+use super::steps::{OrderGate, Run, Steps, path_group};
 use super::world::{Candidate, Known, Scan, Unit, View, World};
+use super::{Order, Target, kinds};
 use crate::ruleset::rules;
+use crate::sim::Reject;
 
 /// One tick of a unit's walk to `spot` (`core/vision.md > Explored > Targeting remembered objects`), the last-known
 /// position of an object its owner remembers but doesn't see. `walking` says whether the unit's current move is this
@@ -416,4 +419,99 @@ pub(super) fn patrol(unit: &mut Unit, state: &mut Patrol, group: PathGroup, worl
         state.leg = Leg::new(unit.pos, to);
     }
     false
+}
+
+/// `systems/controls/command_behaviors.md > MovingToLocation`, to a point; to an object, [`approach`].
+impl Steps for kinds::Move {
+    /// An object the player sees or remembers (`Sim::check_target_known`); a point is on the map already.
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, target: Target) -> Result<Vec<ObjectId>, Reject> {
+        if let Target::Object(id) = target {
+            gate.sim.check_target_known(gate.player, id)?;
+        }
+        Ok(units)
+    }
+
+    /// To a point, the unit goes to its own destination (the magic box), the group's path field anchored on the
+    /// clicked point; to an object, it sets off in its first tick, from a standstill.
+    fn start(&self, order: &Order, target: Target, unit: &mut Unit, world: &World) -> Behaviour {
+        match target {
+            Target::Point(click) => {
+                let goal = MoveGoal::Point(order.slot.unwrap_or(click));
+                unit.mover.go_to(goal, Some(path_group(order, click)), world.tick);
+                Behaviour::Plain
+            }
+            Target::Object(_) => {
+                unit.mover.stop();
+                Behaviour::Approach(Approach::default())
+            }
+        }
+    }
+
+    /// To a point: complete when stopped at the target, or after failing to make progress
+    /// (`systems/controls/command_behaviors.md > Failure`). A Glider's completes as it first reaches the point, within
+    /// the idle circle's radius, and circles it from then on (`movement::glider`).
+    fn run(&self, _order: &mut Order, target: Target, state: &mut Behaviour, cx: &mut Run) -> bool {
+        match (target, state) {
+            (Target::Point(_), _) => cx.unit.mover.status != MoveStatus::Moving,
+            (Target::Object(id), Behaviour::Approach(state)) => approach(cx.unit, id, state, cx.world),
+            (Target::Object(_), _) => true,
+        }
+    }
+}
+
+/// `systems/controls/command_behaviors.md > ReversingToLocation`: a Move to the point whose leg is driven backwards
+/// (`Mover::reverses`).
+impl Steps for kinds::Reverse {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _at: Vec2) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_reverse(units, gate.queue)
+    }
+
+    fn start(&self, order: &Order, click: Vec2, unit: &mut Unit, world: &World) -> Behaviour {
+        let goal = MoveGoal::Point(order.slot.unwrap_or(click));
+        unit.mover.go_to(goal, Some(path_group(order, click)), world.tick);
+        unit.mover.reverse();
+        Behaviour::Plain
+    }
+
+    fn run(&self, _order: &mut Order, _at: Vec2, _state: &mut Behaviour, cx: &mut Run) -> bool {
+        cx.unit.mover.status != MoveStatus::Moving
+    }
+}
+
+/// `systems/controls/command_behaviors.md > AttackMovingToLocation`: to this unit's own destination.
+impl Steps for kinds::AttackMove {
+    fn start(&self, order: &Order, click: Vec2, unit: &mut Unit, _world: &World) -> Behaviour {
+        unit.mover.stop();
+        Behaviour::AttackMove(Leg::new(unit.pos, order.slot.unwrap_or(click)))
+    }
+
+    fn run(&self, order: &mut Order, click: Vec2, state: &mut Behaviour, cx: &mut Run) -> bool {
+        let Behaviour::AttackMove(leg) = state else {
+            return true;
+        };
+        march(cx.unit, leg, Some(path_group(order, click)), cx.world, cx.reach) != LegStatus::Running
+    }
+}
+
+/// `systems/controls/command_behaviors.md > Patrolling` 1: the origin is where the unit is as the Patrol starts
+/// executing; for a queued Patrol, where the order before it ended.
+impl Steps for kinds::Patrol {
+    fn start(&self, order: &Order, click: Vec2, unit: &mut Unit, _world: &World) -> Behaviour {
+        unit.mover.stop();
+        let destination = order.slot.unwrap_or(click);
+        Behaviour::Patrol(Patrol {
+            origin: unit.pos,
+            destination,
+            outbound: true,
+            failed_legs: 0,
+            leg: Leg::new(unit.pos, destination),
+        })
+    }
+
+    fn run(&self, order: &mut Order, click: Vec2, state: &mut Behaviour, cx: &mut Run) -> bool {
+        let Behaviour::Patrol(state) = state else {
+            return true;
+        };
+        patrol(cx.unit, state, path_group(order, click), cx.world, cx.reach)
+    }
 }

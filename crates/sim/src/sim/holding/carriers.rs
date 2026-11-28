@@ -120,7 +120,7 @@ impl Sim {
     /// (`carry::unloads_at_a_point`: a Landing carrier's is targeted, a Ground carrier's not). A Docked
     /// carrier takes it only while it is docked ([`Sim::loads_now`]): of them, unless the order is queued, those that
     /// are, else [`Reject::NotDocked`]; a queued one is judged as it starts (`Sim::step_unloads`).
-    pub(in crate::sim) fn check_unload(
+    pub(crate) fn check_unload(
         &self,
         units: Vec<ObjectId>,
         at: Option<Vec2>,
@@ -155,7 +155,7 @@ impl Sim {
     /// (`network::lets_in`: their hold takes its base, with no Supplies aboard), else [`Reject::NotAccepted`]. Their
     /// room is judged as the unit gets there, as an Enter's is. A carrier with Supplies aboard takes none
     /// ([`Reject::CarriesSupplies`]).
-    pub(in crate::sim) fn check_load(
+    pub(crate) fn check_load(
         &self,
         player: PlayerId,
         units: Vec<ObjectId>,

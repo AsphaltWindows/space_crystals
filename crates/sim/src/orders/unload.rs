@@ -24,10 +24,14 @@
 use glam::Vec2;
 
 use super::OrderKind;
+use super::state::Behaviour;
+use super::steps::{OrderGate, Run, Steps};
 use super::world::{Unit, World};
+use super::{Order, kinds};
 use crate::ids::ObjectId;
 use crate::mover::{MoveGoal, MoveStatus};
 use crate::object::Object;
+use crate::sim::Reject;
 use crate::units::Tick;
 
 /// One tick of an Unload All (module docs): never complete, the economy phase's step ending it.
@@ -79,4 +83,72 @@ pub(super) fn run_drop(at: Vec2, sent: &mut bool, next: &mut Option<Tick>, unit:
         *next = Some(world.tick);
     }
     false
+}
+
+/// `factions/syndicate/units/subterranean_transport.md > Placeholder stats` (`crate::carry`): the carriers with a
+/// passenger aboard take it, the others ignore it. It stands for the unload, which the step right after phase 5a makes
+/// once the carrier is at rest, ending the order.
+impl Steps for kinds::UnloadAll {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _: ()) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_unload(units, None, gate.queue)
+    }
+
+    fn run(&self, _order: &mut Order, _: (), _state: &mut Behaviour, _cx: &mut Run) -> bool {
+        run()
+    }
+}
+
+/// `systems/mechanics/carrying.md > Landing carrier`: the carriers whose Unload All is targeted, with a passenger
+/// aboard, take it. Its flight to land at the point, which its run asks for tick by tick; the economy phase's step ends
+/// the order.
+impl Steps for kinds::UnloadAllAt {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, at: Vec2) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_unload(units, Some(at), gate.queue)
+    }
+
+    fn run(&self, _order: &mut Order, at: Vec2, _state: &mut Behaviour, cx: &mut Run) -> bool {
+        run_at(at, cx.unit)
+    }
+}
+
+/// `systems/mechanics/carrying.md > Landing carrier`: the carriers that take a Load, on an own unit their hold takes,
+/// take it. Its flight to land beside the unit, its unit not sent yet.
+impl Steps for kinds::Load {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, unit: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_load(gate.player, units, unit)
+    }
+
+    fn start(&self, _order: &Order, _unit: ObjectId, unit: &mut Unit, _world: &World) -> Behaviour {
+        unit.mover.stop();
+        Behaviour::Load { called: false }
+    }
+
+    fn run(&self, _order: &mut Order, target: ObjectId, _state: &mut Behaviour, cx: &mut Run) -> bool {
+        run_load(target, cx.unit, cx.world)
+    }
+}
+
+/// `systems/mechanics/carrying.md > Paradrop (an addition to an aircraft carrier)` (`crate::paradrop`): the carriers
+/// with a Paradrop take it, with passengers or without. The flight to its point, not sent, not there yet, no one
+/// skipped; there, the economy phase's step lets its passengers out and ends it.
+impl Steps for kinds::Drop {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _at: Vec2) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_drop(units)
+    }
+
+    fn start(&self, _order: &Order, _at: Vec2, unit: &mut Unit, _world: &World) -> Behaviour {
+        unit.mover.stop();
+        Behaviour::Drop {
+            sent: false,
+            next: None,
+            skipped: 0,
+        }
+    }
+
+    fn run(&self, _order: &mut Order, at: Vec2, state: &mut Behaviour, cx: &mut Run) -> bool {
+        let Behaviour::Drop { sent, next, .. } = state else {
+            return true;
+        };
+        run_drop(at, sent, next, cx.unit, cx.world)
+    }
 }

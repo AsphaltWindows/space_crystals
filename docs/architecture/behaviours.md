@@ -305,8 +305,15 @@ Every order kind is one row of the order registry (`crates/sim/src/orders/regist
   owner knows of a target out of sight (`by_knowledge`), whether a unit holding still for its drone takes it
   (`tethered_ok`) and whether it takes its unit somewhere (`moves`). A payload field of a new type implements
   `orders::Payload`.
-- **The order's module** under `crates/sim/src/orders/`: its gate (`Sim::check_order`, `sim/gate/orders.rs`), its
-  start and its run (`orders/run.rs`).
+- **The order's module** under `crates/sim/src/orders/`: its kind's `impl Steps for kinds::Kind` (`orders/steps.rs`),
+  with its check at the gate, its start and its run, each given the row's payload (its one field, its fields as a
+  tuple, or `()`). The registry makes the type `kinds::Kind` and dispatches each step to it (`OrderKind::check`,
+  `Order::start_kind`, `Order::run_kind`); a step the impl leaves out is the default: no check beyond the shared ones,
+  a start that stands the unit in `Behaviour::Plain`, a run that ends the order. The shared parts stay where they are:
+  the gate's filters round the check (the takers, the tether, `onto_map`: `Sim::check_order`), the engagement and
+  Target Lock rules every start applies (`run::start`), and the completion and the queue (`run::update_unit`). A run
+  unpacks its own `Behaviour` variant and ends the order on any other. A check that reads the sim's state calls a
+  `pub(crate)` check of `Sim`'s.
 - **The client's arms** in `crates/game/src/command_ui/`: its indicator, its pointer, its outbox check and, with a
   button, its `PanelCommand`.
 

@@ -112,7 +112,11 @@ use crate::object::Object;
 
 use super::OrderKind;
 use super::state::{Behaviour, Gather, GatherPhase};
+use super::steps::{OrderGate, Run, Steps};
 use super::world::{Unit, World};
+use super::{Order, kinds};
+use crate::ids::ObjectId;
+use crate::sim::Reject;
 pub(crate) use claims::Claims;
 use deliver::{delivered, nearest_drop_off, to_drop_off};
 use patch::{mine, to_patch, wait};
@@ -232,6 +236,55 @@ fn returning(state: &Gather) -> bool {
         state.phase,
         GatherPhase::ToDropOff | GatherPhase::AtHatch { .. } | GatherPhase::DroppingOff { .. } | GatherPhase::Delivered
     )
+}
+
+/// `factions/colonists/units/drone.md > Gathering`: the worker's job. The workers among the units take it, the others
+/// ignore it; on a Supply Delivery Station, those that gather Supplies (`sim/workers.rs`).
+impl Steps for kinds::Gather {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, patch: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_gather(gate.player, patch)?;
+        gate.sim.gatherers_among(gate.player, units, patch)
+    }
+
+    fn start(&self, order: &Order, _patch: ObjectId, unit: &mut Unit, world: &World) -> Behaviour {
+        start_job(order, unit, world)
+    }
+
+    fn run(&self, order: &mut Order, _patch: ObjectId, state: &mut Behaviour, cx: &mut Run) -> bool {
+        run_job(order, state, cx)
+    }
+}
+
+/// `factions/colonists/units/drone.md > Unit Commands > Drop Off Resources`: only the workers that carry something take
+/// it.
+impl Steps for kinds::DropOff {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, node: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_drop_off(gate.player, node)?;
+        gate.sim.carrying_among(gate.sim.workers_among(units)?)
+    }
+
+    fn start(&self, order: &Order, _node: ObjectId, unit: &mut Unit, world: &World) -> Behaviour {
+        start_job(order, unit, world)
+    }
+
+    fn run(&self, order: &mut Order, _node: ObjectId, state: &mut Behaviour, cx: &mut Run) -> bool {
+        run_job(order, state, cx)
+    }
+}
+
+/// A Gather's or a Drop Off's start: from a standstill.
+fn start_job(order: &Order, unit: &mut Unit, world: &World) -> Behaviour {
+    unit.mover.stop();
+    Behaviour::Gather(begin(order.kind, unit, world))
+}
+
+/// A Gather's or a Drop Off's run, which moves the order on to another patch as it must. Orders queued behind a
+/// Gather wait until it ends on its own.
+fn run_job(order: &mut Order, state: &mut Behaviour, cx: &mut Run) -> bool {
+    let Behaviour::Gather(state) = state else {
+        return true;
+    };
+    run(&mut order.kind, state, cx.unit, cx.world, cx.claims)
 }
 
 #[cfg(test)]

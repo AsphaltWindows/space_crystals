@@ -1,7 +1,8 @@
 //! The order registry: every order kind, one row each, with its payload, its hash tag and its facts ([`OrderSpec`]).
 //! From the rows, [`order_registry!`] makes [`OrderKind`], [`OrderKind::spec`], [`OrderKind::SPECS`], the payload
-//! accessors ([`OrderKind::target`], [`OrderKind::point`]) and the kind's state hash, so that a new order kind is a row
-//! here and its own module (`docs/architecture/behaviours.md > Adding an order kind`).
+//! accessors ([`OrderKind::target`], [`OrderKind::point`]), the kind's state hash, and its type in [`kinds`], whose
+//! [`Steps`] the kind's check, start and run dispatch to ([`OrderKind::check`], `Order::start_kind`,
+//! `Order::run_kind`), so that a new order kind is a row here and its own module (`docs/architecture/behaviours.md > Adding an order kind`).
 //!
 //! A row is `Kind(binding: Payload)`, `Kind { field: Type, .. }` or `Kind`, then `=> tag N { fact: value, .. }`: the
 //! facts it leaves out are [`OrderSpec::BASE`]'s. The enum's variants are the rows' in their order, with the same serde
@@ -10,10 +11,14 @@
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
-use super::Target;
+use super::state::Behaviour;
+use super::steps::{Kind, OrderGate, Run, Steps};
+use super::world::{Unit, World};
+use super::{Order, Target};
 use crate::defs::ObjectKind;
 use crate::ids::ObjectId;
 use crate::scenario::BuildingOrientation;
+use crate::sim::Reject;
 use crate::units::TilePos;
 
 /// Where the orders before a Shift-queued location order leave its unit, as this kind ends (`destinations`).
@@ -203,7 +208,54 @@ macro_rules! order_registry {
                 }
             }
         }
+
+        /// One type per order kind, named as its variant: its steps are its [`Steps`] impl, in the kind's module.
+        pub(crate) mod kinds {
+            $(
+                #[doc = concat!("[`", stringify!($kind), "`](super::OrderKind::", stringify!($kind), ")'s steps.")]
+                pub(crate) struct $kind;
+            )+
+        }
+
+        $(impl Kind for kinds::$kind {
+            type Payload = order_registry!(@payload $($payload)? $($($fty),+)?);
+        })+
+
+        impl OrderKind {
+            /// The kind's check at the gate ([`Steps::check`]): the units of `units` that take it, or why none does.
+            pub(crate) fn check(self, gate: &OrderGate, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+                match self {
+                    $(OrderKind::$kind $(($bind))? $({ $($field),+ })? =>
+                        kinds::$kind.check(gate, units, order_registry!(@bind $($bind)? $($($field),+)?)),)+
+                }
+            }
+        }
+
+        impl Order {
+            /// Its kind's start ([`Steps::start`]): its goal and its first state.
+            pub(super) fn start_kind(&self, unit: &mut Unit, world: &World) -> Behaviour {
+                match self.kind {
+                    $(OrderKind::$kind $(($bind))? $({ $($field),+ })? =>
+                        kinds::$kind.start(self, order_registry!(@bind $($bind)? $($($field),+)?), unit, world),)+
+                }
+            }
+
+            /// One tick of its kind's run ([`Steps::run`]): whether it is complete.
+            pub(super) fn run_kind(&mut self, state: &mut Behaviour, cx: &mut Run) -> bool {
+                let kind = self.kind;
+                match kind {
+                    $(OrderKind::$kind $(($bind))? $({ $($field),+ })? =>
+                        kinds::$kind.run(self, order_registry!(@bind $($bind)? $($($field),+)?), state, cx),)+
+                }
+            }
+        }
     };
+    (@payload) => { () };
+    (@payload $t:ty) => { $t };
+    (@payload $($t:ty),+) => { ($($t),+) };
+    (@bind) => { () };
+    (@bind $b:ident) => { $b };
+    (@bind $($b:ident),+) => { ($($b),+) };
     (@spec $kind:ident $tag:literal [$($fields:expr),*] $($fact:ident : $value:expr),*) => {
         OrderSpec {
             name: stringify!($kind),
@@ -376,13 +428,13 @@ order_registry! {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use std::collections::BTreeSet;
 
     use super::*;
 
     /// One order of each kind.
-    fn one_of_each() -> Vec<OrderKind> {
+    pub(crate) fn one_of_each() -> Vec<OrderKind> {
         let point = Vec2::new(48.5, 80.25);
         vec![
             OrderKind::Move(Target::Point(point)),

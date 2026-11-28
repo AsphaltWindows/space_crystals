@@ -20,7 +20,13 @@
 //!   Cults Building Mechanics > Group construction refunds`).
 //!   Never complete by itself.
 
+use super::state::Behaviour;
 use super::state::SpotWork;
+use super::steps::{OrderGate, Run, Steps};
+use super::world::{Unit, World};
+use super::{Order, kinds};
+use crate::ids::ObjectId;
+use crate::sim::Reject;
 
 /// An Assist starts (`orders::start`): the worker stands until the spots' step sends it to its spot (module docs).
 pub(super) fn begin() -> SpotWork {
@@ -30,4 +36,25 @@ pub(super) fn begin() -> SpotWork {
 /// One tick of an Assist: nothing for the behaviour to do (module docs). Never complete.
 pub(super) fn run(_state: &mut SpotWork) -> bool {
     false
+}
+
+/// `factions/cults/economy.md > Assist Construction Command` (`crate::spot_work`): the workers that assist the site
+/// take it, the others ignore it. To its own spot beside the site, which the spots' step gives it; the site's
+/// completion or removal ends the order.
+impl Steps for kinds::Assist {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, site: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_assist(gate.player, units, site)
+    }
+
+    fn start(&self, _order: &Order, _site: ObjectId, unit: &mut Unit, _world: &World) -> Behaviour {
+        unit.mover.stop();
+        Behaviour::Assist(begin())
+    }
+
+    fn run(&self, _order: &mut Order, _site: ObjectId, state: &mut Behaviour, _cx: &mut Run) -> bool {
+        let Behaviour::Assist(state) = state else {
+            return true;
+        };
+        run(state)
+    }
 }

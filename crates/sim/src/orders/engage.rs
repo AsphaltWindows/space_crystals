@@ -28,10 +28,13 @@ use crate::mover::{MoveGoal, MoveStatus};
 use crate::units::{SU_PER_GU, gu};
 
 use super::aim::{self, Leash, Mark};
-use super::state::{AttackGround, AttackOrder, Auto, Pursuit};
+use super::state::{AttackGround, AttackOrder, Auto, Behaviour, Pursuit};
+use super::steps::{OrderGate, Run, Steps};
 use super::travel::{approach, walk_to_remembered};
 use super::world::{Known, Scan, Unit, View, World};
+use super::{Order, kinds};
 use crate::ruleset::rules;
+use crate::sim::Reject;
 
 /// How an approach stands after [`close_in`].
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -676,6 +679,45 @@ pub(super) fn idle(unit: &mut Unit, auto: &mut Auto, world: &World) {
 fn answers(unit: &Unit, attrs: &AttackAttrs, view: &View, world: &World) -> bool {
     world.valid_target(unit, attrs, view) && !inside_min_range(attrs, unit.shape().gap(&view.shape))
 }
+
+/// `systems/controls/command_behaviors.md > AttackingObject`: its start engages the target (`run::start`).
+impl Steps for kinds::Attack {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, id: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_attack(gate.player, units, id, gate.queue)
+    }
+
+    fn start(&self, _order: &Order, _id: ObjectId, unit: &mut Unit, _world: &World) -> Behaviour {
+        unit.mover.stop();
+        Behaviour::Attack(AttackOrder::default())
+    }
+
+    fn run(&self, _order: &mut Order, id: ObjectId, state: &mut Behaviour, cx: &mut Run) -> bool {
+        let Behaviour::Attack(state) = state else {
+            return true;
+        };
+        attack(cx.unit, id, state, cx.auto, cx.world)
+    }
+}
+
+/// `systems/controls/command_behaviors.md > HoldingPosition`: no goal; it never completes, only a new command ends it.
+impl Steps for kinds::Hold {
+    fn start(&self, _order: &Order, _: (), unit: &mut Unit, _world: &World) -> Behaviour {
+        unit.mover.stop();
+        Behaviour::Hold { target: None }
+    }
+
+    fn run(&self, _order: &mut Order, _: (), state: &mut Behaviour, cx: &mut Run) -> bool {
+        let Behaviour::Hold { target } = state else {
+            return true;
+        };
+        hold(cx.unit, target, cx.world);
+        false
+    }
+}
+
+/// `systems/controls/command_behaviors.md > StoppingBehavior`: no goal, infinite deceleration stopping the unit at once,
+/// and complete when stopped: the defaults. Its start also clears the turret's LockedTarget (`run::start`).
+impl Steps for kinds::Stop {}
 
 #[cfg(test)]
 mod tests {

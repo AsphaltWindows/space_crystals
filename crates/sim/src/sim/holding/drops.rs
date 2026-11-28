@@ -18,7 +18,7 @@ use crate::units::SU_PER_GU;
 impl Sim {
     /// The gate's rule for a Drop (`OrderKind::Drop`): the carriers with a Paradrop (`CarrierDef::paradrop`) take it,
     /// the others ignore it; with none, [`Reject::LacksAbility`]. One with nothing aboard takes it too: it flies there.
-    pub(in crate::sim) fn check_drop(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+    pub(crate) fn check_drop(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
         let takes = |id: &ObjectId| {
             (self.objects.get(id)).is_some_and(|o| carry::def_of(o).is_some_and(|def| def.paradrop.is_some()))
         };

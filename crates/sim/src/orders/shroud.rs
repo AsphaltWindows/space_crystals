@@ -27,9 +27,15 @@
 //!   parent channels no more, and before that, as a channel does, by Stop or another order (each illusion's animation
 //!   can be **cancelled individually**, as the channel can).
 
+use super::state::Behaviour;
+use super::steps::{OrderGate, Run, Steps};
 use super::world::Unit;
+use super::{Order, kinds};
+use crate::defs::SpellDef;
 use crate::defs::UnitDef;
 use crate::energy;
+use crate::ids::ObjectId;
+use crate::sim::Reject;
 
 /// One tick of a Shroud order (module docs), `first` in the tick it started: whether it is complete. A unit whose type
 /// casts no Shroud or has no energy pool (only a save edited by hand gives it the order) completes it at once.
@@ -48,4 +54,18 @@ pub(super) fn run(unit: &mut Unit, first: bool) -> bool {
         return true;
     }
     !energy::spend(energy, energy::per_tick(shroud.drain))
+}
+
+/// `factions/cults/units/disciple.md > Spells > Shroud`: the units whose type casts it, with the energy it needs to
+/// start, take it; the others ignore it. It stands, in the plain state: nothing to keep from tick to tick but the
+/// order's start (`ActiveOrder::since`).
+impl Steps for kinds::Shroud {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _: ()) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim
+            .check_spell(units, |spell| matches!(spell, SpellDef::Shroud(_)))
+    }
+
+    fn run(&self, _order: &mut Order, _: (), _state: &mut Behaviour, cx: &mut Run) -> bool {
+        run(cx.unit, cx.first)
+    }
 }

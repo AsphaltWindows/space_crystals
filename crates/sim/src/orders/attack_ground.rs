@@ -49,12 +49,16 @@ use glam::Vec2;
 
 use super::aim::{self, Leash, Mark};
 use super::engage::{TooNear, rests_in_arc, too_close};
-use super::state::AttackGround;
+use super::state::{AttackGround, Behaviour};
+use super::steps::{OrderGate, Run, Steps};
 use super::world::{Unit, World};
+use super::{Order, kinds};
 use crate::combat::{max_range, reaches_point};
 use crate::defs::AttackAttrs;
 use crate::elevation::Elevation;
+use crate::ids::ObjectId;
 use crate::mover::{MoveGoal, MoveStatus};
+use crate::sim::Reject;
 
 /// One tick of an Attack Ground at `at` (module docs). Returns whether the behaviour is complete.
 pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &World) -> bool {
@@ -163,6 +167,26 @@ fn set_off(unit: &mut Unit, state: &mut AttackGround, spot: Vec2, world: &World)
     state.repositioning = Some(spot);
     state.moving = false;
     false
+}
+
+/// `systems/controls/command_behaviors.md > AttackingLocation`: from a standstill, as an Attack, the walk into range and
+/// the shots, until another order. Its start engages the point (`run::start`).
+impl Steps for kinds::AttackGround {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _at: Vec2) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_attack_ground(units, gate.queue)
+    }
+
+    fn start(&self, _order: &Order, _at: Vec2, unit: &mut Unit, _world: &World) -> Behaviour {
+        unit.mover.stop();
+        Behaviour::AttackGround(AttackGround::default())
+    }
+
+    fn run(&self, _order: &mut Order, at: Vec2, state: &mut Behaviour, cx: &mut Run) -> bool {
+        let Behaviour::AttackGround(state) = state else {
+            return true;
+        };
+        run(cx.unit, at, state, cx.world)
+    }
 }
 
 #[cfg(test)]

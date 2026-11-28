@@ -14,8 +14,13 @@
 use glam::Vec2;
 
 use super::OrderKind;
+use super::state::Behaviour;
+use super::steps::{OrderGate, Run, Steps, head_for};
 use super::world::{Known, Unit, World};
+use super::{Order, kinds};
+use crate::ids::ObjectId;
 use crate::landing::Spot;
+use crate::sim::Reject;
 use crate::supply_run;
 
 /// Where the flight goes (module docs): the spot of the object the order lands the chopper on, as its owner knows it.
@@ -51,5 +56,52 @@ pub(super) fn run(kind: OrderKind, unit: &mut Unit, world: &World) -> bool {
         OrderKind::AttachToTower(_) => down_on,
         OrderKind::DropOffSupplies(_) => empty,
         _ => false,
+    }
+}
+
+/// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]` (`sim/gate/supply_run.rs`): the Supply Choppers take it, the others ignore it. A chopper flies to its target's
+/// spot, and waits there; one on that spot already stays there. The step right after phase 5a lands it, and the
+/// economy phase ends the order.
+impl Steps for kinds::PickUpSupplies {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _station: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_supply_run(gate.player, units, gate.kind)
+    }
+
+    fn start(&self, order: &Order, _station: ObjectId, unit: &mut Unit, world: &World) -> Behaviour {
+        head_for(order, destination(order.kind, unit, world), unit, world)
+    }
+
+    fn run(&self, order: &mut Order, _station: ObjectId, _state: &mut Behaviour, cx: &mut Run) -> bool {
+        run(order.kind, cx.unit, cx.world)
+    }
+}
+
+/// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]` (`sim/gate/supply_run.rs`): a Supply Chopper's drop-off, as a pick-up runs.
+impl Steps for kinds::DropOffSupplies {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _tower: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_supply_run(gate.player, units, gate.kind)
+    }
+
+    fn start(&self, order: &Order, _tower: ObjectId, unit: &mut Unit, world: &World) -> Behaviour {
+        head_for(order, destination(order.kind, unit, world), unit, world)
+    }
+
+    fn run(&self, order: &mut Order, _tower: ObjectId, _state: &mut Behaviour, cx: &mut Run) -> bool {
+        run(order.kind, cx.unit, cx.world)
+    }
+}
+
+/// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]` (`sim/gate/supply_run.rs`): a Supply Chopper's attachment, as a pick-up runs.
+impl Steps for kinds::AttachToTower {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _tower: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_supply_run(gate.player, units, gate.kind)
+    }
+
+    fn start(&self, order: &Order, _tower: ObjectId, unit: &mut Unit, world: &World) -> Behaviour {
+        head_for(order, destination(order.kind, unit, world), unit, world)
+    }
+
+    fn run(&self, order: &mut Order, _tower: ObjectId, _state: &mut Behaviour, cx: &mut Run) -> bool {
+        run(order.kind, cx.unit, cx.world)
     }
 }

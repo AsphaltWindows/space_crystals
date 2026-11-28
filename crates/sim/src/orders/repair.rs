@@ -24,10 +24,13 @@
 //!   unit repairs (`crate::repair::can_repair`); the removal path when the target leaves the game. Its queued orders go
 //!   on from the next tick. Never complete by itself.
 
-use super::state::{Approach, RepairWork, SpotWork};
+use super::state::{Approach, Behaviour, RepairWork, SpotWork};
+use super::steps::{OrderGate, Run, Steps};
 use super::travel;
 use super::world::{Unit, World};
+use super::{Order, kinds};
 use crate::ids::ObjectId;
+use crate::sim::Reject;
 
 // A repairer that a vehicle's Follow stops within proximity of stands within reach of it, and is at work.
 const _: () =
@@ -48,5 +51,25 @@ pub(super) fn run(unit: &mut Unit, target: ObjectId, state: &mut RepairWork, wor
     match state {
         RepairWork::Spot(_) => false,
         RepairWork::Follow(approach) => travel::approach(unit, target, approach, world),
+    }
+}
+
+/// `factions/cults/units/recruit.md > Repair` (`crate::repair`): the units that can repair the object take it, the
+/// others ignore it. To its own spot beside a building, or after a vehicle; the repairs' step ends the order.
+impl Steps for kinds::Repair {
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, target: ObjectId) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_repair(gate.player, units, target)
+    }
+
+    fn start(&self, _order: &Order, target: ObjectId, unit: &mut Unit, world: &World) -> Behaviour {
+        unit.mover.stop();
+        Behaviour::Repair(begin(target, world))
+    }
+
+    fn run(&self, _order: &mut Order, target: ObjectId, state: &mut Behaviour, cx: &mut Run) -> bool {
+        let Behaviour::Repair(state) = state else {
+            return true;
+        };
+        run(cx.unit, target, state, cx.world)
     }
 }

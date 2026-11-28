@@ -12,7 +12,11 @@
 //!   phase 5e starts no attack sequence for it. With an order it has no idle auto-targeting, and never yields.
 
 use super::state::Behaviour;
+use super::steps::{Run, Steps};
 use super::world::Unit;
+use super::world::World;
+use super::{Order, kinds};
+use crate::defs::ObjectKind;
 
 /// A deploy begins (module docs): none of its type's frames done yet (`crate::vehicle_deploy::begin`). The unit can't
 /// attack from its first tick on.
@@ -25,4 +29,21 @@ pub(super) fn begin(unit: &mut Unit) -> Behaviour {
 pub(super) fn run(unit: &mut Unit) -> bool {
     unit.may_attack = false;
     false
+}
+
+/// `factions/gdo/units/artillery_rig.md > Modes`: the units whose type deploys into the type it names take it, the
+/// others ignore it (`Sim::takers`). It stands while it deploys, its frames none done; the step right before phase 5a
+/// completes it, ending the order.
+impl Steps for kinds::VehicleDeploy {
+    fn start(&self, _order: &Order, _into: ObjectKind, unit: &mut Unit, _world: &World) -> Behaviour {
+        unit.mover.stop();
+        begin(unit)
+    }
+
+    fn run(&self, _order: &mut Order, _into: ObjectKind, state: &mut Behaviour, cx: &mut Run) -> bool {
+        let Behaviour::VehicleDeploy(_) = state else {
+            return true;
+        };
+        run(cx.unit)
+    }
 }

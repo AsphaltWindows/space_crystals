@@ -61,8 +61,10 @@ pub mod resolution;
 mod run;
 pub(crate) mod shroud;
 pub mod state;
+mod steps;
 mod supply_run;
 mod target_lock;
+mod thrust;
 mod travel;
 mod turret;
 pub(crate) mod unload;
@@ -78,9 +80,11 @@ use crate::ids::ObjectId;
 use crate::units::Tick;
 
 pub use reach::{JUDGE_PATHS_PER_TICK, MAX_REJECTED, ReachCounters};
+pub(crate) use registry::kinds;
 pub use registry::{EndsAt, OrderKind, OrderSpec, Payload};
 pub(crate) use run::update;
 pub use state::{Auto, Behaviour};
+pub(crate) use steps::OrderGate;
 
 /// `docs/movement.md > 2`, G13: orders waiting in one unit's queue, besides the current one. A technical cap: an
 /// order queued beyond it is dropped for that unit.

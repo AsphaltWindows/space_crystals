@@ -300,3 +300,107 @@ fn a_units_own_destination_overrides_the_clicked_point() {
     assert_eq!(order(OrderKind::Hold).destination(), None);
     assert_eq!(order(OrderKind::Attack(ObjectId(1))).destination(), None);
 }
+
+/// Every kind's start reaches its own steps or the default (`steps::Steps`): on a lone unit in an empty world, its
+/// first state is its kind's.
+#[test]
+fn every_kind_starts_by_its_own_steps() {
+    let map = Map::from_ascii("....\n....").unwrap();
+    let vision = Vision::new(&map, [PlayerId(1)]);
+    let nav = NavState::unbuilt(&map);
+    let world = World::new(&map, &vision, &nav, &BTreeMap::new(), 1, true);
+    for kind in registry::tests::one_of_each() {
+        let mut mover = Mover::default();
+        let state = start(&order(kind), &mut unit(&mut mover, None), &world);
+        let own = match kind {
+            OrderKind::Move(Target::Object(_)) => matches!(state, Behaviour::Approach(_)),
+            OrderKind::Attack(_) => matches!(state, Behaviour::Attack(_)),
+            OrderKind::AttackMove(_) => matches!(state, Behaviour::AttackMove(_)),
+            OrderKind::Patrol(_) => matches!(state, Behaviour::Patrol(_)),
+            OrderKind::Hold => matches!(state, Behaviour::Hold { .. }),
+            OrderKind::Gather(_) | OrderKind::DropOff(_) => matches!(state, Behaviour::Gather(_)),
+            OrderKind::Deploy { .. } => matches!(state, Behaviour::Deploy(_)),
+            OrderKind::Build { .. } => matches!(state, Behaviour::Build(_)),
+            OrderKind::Enter(_) => matches!(state, Behaviour::Enter(_)),
+            OrderKind::AttackGround(_) => matches!(state, Behaviour::AttackGround(_)),
+            OrderKind::Assist(_) => matches!(state, Behaviour::Assist(_)),
+            OrderKind::Repair(_) => matches!(state, Behaviour::Repair(_)),
+            OrderKind::VehicleDeploy { .. } => matches!(state, Behaviour::VehicleDeploy(_)),
+            OrderKind::Drop(_) => matches!(state, Behaviour::Drop { .. }),
+            OrderKind::Load(_) => matches!(state, Behaviour::Load { .. }),
+            OrderKind::Thrust(_) => matches!(state, Behaviour::Thrust { .. }),
+            _ => matches!(state, Behaviour::Plain),
+        };
+        assert!(own, "{kind:?} starts {state:?}");
+    }
+}
+
+/// Every kind's check at the gate reaches its own steps or the default: for one Peacekeeper, each kind's answer.
+#[test]
+fn every_kind_checks_by_its_own_steps() {
+    use crate::scenario::SpawnAt;
+    use crate::sim::Sim;
+    use crate::testing::ScenarioBuilder;
+
+    let builder = ScenarioBuilder::new("........\n........\n........\n........");
+    let builder = builder.spawn(
+        ObjectKind::Peacekeeper,
+        Some(PlayerId(1)),
+        SpawnAt::Point(Vec2::new(40.0, 40.0)),
+    );
+    let sim = Sim::new(&builder.build());
+    let units: Vec<ObjectId> = sim.objects().map(|o| o.id).collect();
+    let answers: Vec<String> = (registry::tests::one_of_each().into_iter())
+        .map(|kind| {
+            let gate = OrderGate {
+                sim: &sim,
+                player: PlayerId(1),
+                kind,
+                queue: false,
+            };
+            format!(
+                "{} {:?}",
+                kind.spec().name,
+                kind.check(&gate, units.clone()).map(|units| units.len())
+            )
+        })
+        .collect();
+    // The kinds without a check of their own pass the Peacekeeper; each other kind answers by its own: an object
+    // it doesn't know, a filter of its own, or no unit able. VehicleDeploy's is the takers' (`Sim::takers`).
+    let expected = [
+        "Move Ok(1)",
+        "Move Err(UnknownObject(ObjectId(3)))",
+        "Attack Err(UnknownObject(ObjectId(3)))",
+        "AttackMove Ok(1)",
+        "Patrol Ok(1)",
+        "Hold Ok(1)",
+        "Stop Ok(1)",
+        "Gather Err(UnknownObject(ObjectId(4)))",
+        "DropOff Err(UnknownObject(ObjectId(5)))",
+        "Deploy Err(NoWorkers)",
+        "Enter Err(UnknownObject(ObjectId(6)))",
+        "AttackGround Err(CannotTargetGround)",
+        "Build Err(NoWorkers)",
+        "Build Err(NoWorkers)",
+        "Assist Err(UnknownObject(ObjectId(7)))",
+        "Repair Err(UnknownObject(ObjectId(8)))",
+        "Shroud Err(LacksAbility)",
+        "Reverse Err(CannotReverse)",
+        "TargetLock Err(UnknownObject(ObjectId(9)))",
+        "Launch Err(LacksAbility)",
+        "Rebase Err(UnknownObject(ObjectId(10)))",
+        "ReturnToBase Err(LacksAbility)",
+        "VehicleDeploy Ok(1)",
+        "UnloadAll Err(LacksAbility)",
+        "UnloadAllAt Err(LacksAbility)",
+        "Load Err(LacksAbility)",
+        "Drop Err(LacksAbility)",
+        "PickUpSupplies Err(LacksAbility)",
+        "DropOffSupplies Err(LacksAbility)",
+        "AttachToTower Err(LacksAbility)",
+        "Thrust Err(LacksAbility)",
+        "Relay Err(LacksAbility)",
+        "Land Err(UnknownObject(ObjectId(15)))",
+    ];
+    assert_eq!(answers, expected, "{answers:#?}");
+}
