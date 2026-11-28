@@ -321,7 +321,9 @@ fn the_debug_switch_turns_auto_targeting_off_and_on() {
 
 /// How many of `attacker`'s hits landed on `target`.
 fn hits_by(t: &TestSim, attacker: u32, target: u32) -> usize {
-    let hit = |e: &SimEvent| matches!(e, SimEvent::Hit { attacker: a, target: b, .. } if *a == id(attacker) && *b == id(target));
+    let (attacker, target) = (id(attacker), id(target));
+    let hit =
+        |e: &SimEvent| matches!(e, SimEvent::Hit { attacker: a, target: b, .. } if *a == attacker && *b == target);
     t.events().iter().filter(|(_, e)| hit(e)).count()
 }
 
