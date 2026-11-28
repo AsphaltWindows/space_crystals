@@ -28,8 +28,6 @@
 
 ## Open Director Questions
 
-- Q0196: scans from centre vs tile vision (buff edge case; weapon-range band). Non-blocking.
-- Q0197: Hold Position scan reach: weapon range or SightRange. Non-blocking.
 - Q0198: Prism queued thrusts beyond charges. Non-blocking.
 - Q0200: Prism burst vs orders; thrust at own position. Non-blocking.
 - Q0201: Laser Battery aim between surges, on retarget; starting charge. Non-blocking.

@@ -43,7 +43,7 @@ An instant cast is **Shift-queueable** as an order step when its doc says so (e.
 - **Applied at the moment of casting** (Shrine rule, user, 2026-11-26): units in the area when it is cast receive it for its duration and **keep it** even if they leave; units entering afterward don't get it.
 - **Recasting restarts the duration**; an effect **doesn't stack with itself** (Q0118).
 - **Different sources combine**: percentage speed effects follow systems/combat.md > AttackSpeed (augmentations add, then buffs multiply).
-- **A buff never changes how a unit behaves** (user, 2026-11-27; Q0187/Q0190): e.g. extra sight widens vision only, not target scans (which measure from the centre, as vision).
+- **A buff never changes how a unit behaves** (user, 2026-11-27; Q0187/Q0190): e.g. extra sight widens vision only, not target scans (which use the unbuffed acquisition reach: systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle).
 - **Buff marks** (user, 2026-11-27; Q0145): a buffed unit shows a small mark beside its HP bar to **every player who sees it**, enemies included.
 - **Copies** (Q0188): a copy of a unit (e.g. a Disciple's illusion) gets the original's timed effects for the time each has left.
 - **Debuffs** take the same rules (e.g. Suppress: affected units can't make **weapon attacks** or use **abilities that use a weapon** for its duration; other abilities unaffected).

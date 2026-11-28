@@ -2461,3 +2461,4 @@ Answered Q0069–Q0071 (0258–0267): losing-Tunnel edges, Syndicate economy che
 ## Session end (2026-11-28)
 Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally parking; Metabolism/Inspire %; mines; Hornet AoE; Bike MinRange; reposition-to-aim; Pilgrim; Bastion (+ Machine Shop); Shadebringer single tank; Tech Gates; mechanics migration (systems/mechanics/, 10 docs, 0471–0483); Q0176–Q0195 answered (0449–0488). Purifier shelved. Next: Colonists units.
 - Q0196–Q0203 received; Q0199 answered from docs (0489).
+- Q0196/Q0197: acquisition reach = max(unbuffed sight − 1 GU from centre, weapon range) (0490).

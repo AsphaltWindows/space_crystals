@@ -41,7 +41,17 @@ When the unit has no active behavior (idle) or is executing HoldingPosition, the
 Same as TurretAutonomousScanning: threatening targets first, then least rotation (unit facing for infantry, turret angle for turret units), then closest distance.
 
 ### Active during Idle:
-When a unit has no active command (command queue empty), it scans for ValidTarget enemies within SightRange. **Target scans measure SightRange from the unit's centre** (user, 2026-11-28; Q0190), as vision does (core/vision.md), not from its edge as weapon range is: so a unit's scan and its own eyesight always agree, and a sight buff never changes when a unit engages (factions/syndicate/structures/null_chamber.md). This applies to every target scan (idle, HoldPosition, AttackMove, Patrol). On acquiring a target, the unit switches to an AttackingObject sub-behavior targeting the acquired enemy. The unit's position at the time of acquisition is recorded as the IdleOrigin. If the unit's distance from IdleOrigin exceeds IdleLeashDistance, the unit disengages and returns to IdleOrigin via MovingToLocation. If the target is destroyed or leaves SightRange, the unit returns to idle at its current position (new IdleOrigin).
+When a unit has no active command (command queue empty), it scans for ValidTarget enemies (seen by its player) within its **acquisition reach**.
+
+**Acquisition reach** (user, 2026-11-28; Q0196, Q0197; replaces 0467's "SightRange from the centre"): a target is in reach when it is **either**
+- within the unit's **default (unbuffed) SightRange − 1 grid unit**, measured from the unit's **centre** to the target's edge; **or**
+- within the unit's **weapon Range** (edge to edge, systems/combat.md > Range Measurement);
+
+whichever reaches further. Rationale:
+- **Buffs never change when a unit engages**: the reach uses the unbuffed SightRange, and 1 GU in from the edge of its own sight a target always stands on a tile the unit's own eye sees (half a tile's diagonal is about 45 su, under 1 GU), so the unit never waits on its eyesight.
+- **A unit never sits idle with a visible enemy it can hit**: weapon range counts too. So units whose Range exceeds their sight (artillery) auto-engage enemies that **another** of the player's objects spots within their Range.
+
+This applies to every target scan: **idle, AttackMove and Patrol** (HoldPosition never moves, so it engages only within weapon range: Active during HoldPosition). On acquiring a target, the unit switches to an AttackingObject sub-behavior targeting the acquired enemy. The unit's position at the time of acquisition is recorded as the IdleOrigin. If the unit's distance from IdleOrigin exceeds IdleLeashDistance, the unit disengages and returns to IdleOrigin via MovingToLocation. If the target is destroyed or leaves the acquisition reach (or is no longer seen), the unit returns to idle at its current position (new IdleOrigin).
 
 ### Global Constant: IdleLeashDistance - 4 grid units
 
@@ -52,7 +62,7 @@ When a unit has no active command (command queue empty), it scans for ValidTarge
 (user, 2026-11-24; for now) An auto-acquired target the unit can't reach (e.g. on a cliff with no ramp, in sight but out of weapon range) is handled by the normal rules: the unit tries to approach, gives up by the give-up rule, and **retries after 32 ticks (2 s)**. Skipping unreachable targets in favour of the next one was considered and not adopted for now.
 
 ### Active during HoldPosition:
-Same target scanning as idle, but Locomotion is locked to Stationary. The unit never chases. For turret units, the turret engages within range and arc. For non-turret units with CanTurnInPlace, Orientation = Turning(enemy position) and engage via BaseAttackChannel. For non-turret units without CanTurnInPlace, can only engage targets already in the unit's current facing and weapon range. If the target leaves range, disengage immediately.
+Same target choice as idle (ValidTarget, priorities), but **only within weapon range** (user, 2026-11-28; Q0197: HoldingPosition step 3), since Locomotion is locked to Stationary; a target another object spots counts. The unit never chases. For turret units, the turret engages within range and arc. For non-turret units with CanTurnInPlace, Orientation = Turning(enemy position) and engage via BaseAttackChannel. For non-turret units without CanTurnInPlace, can only engage targets already in the unit's current facing and weapon range. If the target leaves range, disengage immediately.
 
 ### Not active during:
 - Move — pure movement, no base engagement. Turret units' TurretAutonomousScanning still operates independently via TurretBehavior, but the base does not acquire targets or set TurretCommandState.LockedTarget.
