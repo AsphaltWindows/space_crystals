@@ -254,7 +254,7 @@ fn a_crowded_unload_all_leaves_the_rest_aboard() {
         .collect();
     assert!(!out.is_empty(), "some come out");
     assert_eq!(out.len() + aboard(&t).len(), 16, "the others stay aboard");
-    assert!(aboard(&t).len() >= 1, "crowded");
+    assert!(!aboard(&t).is_empty(), "crowded");
     assert!(out.iter().all(|&r| object(&t, r).pos.y > 768.0), "along the side");
 }
 

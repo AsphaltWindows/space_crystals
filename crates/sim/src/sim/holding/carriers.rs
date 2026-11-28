@@ -190,8 +190,9 @@ impl Sim {
     /// The unloads (`orders::unload`), in the economy phase (module docs): each carrier before `first_new` whose
     /// current order is an Unload All, in id order, once it is at rest (`Mover::momentum`: it brakes off its speed from
     /// the order's start, which stopped it), ends it and unloads ([`Sim::unload`]); one that doesn't load now
-    /// (`carry::loads`: a hand-edited save's) ends it with no unload. (M6-R2) A Landing carrier on a targeted one waits
-    /// until it is down in the field (`landing::Spot::Field`), then ends it, unloads and takes off by itself
+    /// (`carry::loads`: a hand-edited save's, (M6-R3b) or a Docked carrier not docked as a queued one starts) ends it
+    /// with no unload. (M6-R2) A Landing carrier on a targeted one waits until it is down in the field
+    /// (`landing::Spot::Field`), then ends it, unloads and takes off by itself
     /// (`systems/mechanics/carrying.md > Landing carrier`: "then **takes off by itself** once loading or unloading is
     /// done"; `landing::lift_off`).
     pub(in crate::sim) fn step_unloads(&mut self, first_new: ObjectId) {
