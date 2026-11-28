@@ -8,9 +8,9 @@ use super::super::{BuildMenu, InterfaceTemplate, PanelCommand, PanelTemplate};
 /// The Deployment Center's panel template.
 pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::DeploymentCenter);
 
-/// `> ObjectInterfaceState[DeploymentCenter] > DefaultState commands` and W: Advanced Construction, which open the
-/// build menus. Its E, Place ([`PLACE_SLOT`]), and its X, Cancel Construction or Cancel Ready Building, show only while
-/// it constructs or holds a building ready (`super::super::state_grid`).
+/// `> ObjectInterfaceState[DeploymentCenter] > DefaultState commands`: Q Basic Construction and W Advanced
+/// Construction, which open the build menus. Its E, Place ([`PLACE_SLOT`]), and its X, Cancel Construction or Cancel
+/// Ready Building, show only while it constructs or holds a building ready (`super::super::state_grid`).
 #[rustfmt::skip]
 pub const GRID: [Option<PanelCommand>; 12] = {
     use PanelCommand::BuildMenu as Menu;

@@ -76,9 +76,10 @@ pub fn menu_of(kind: ObjectKind, building: ObjectKind) -> Option<BuildMenu> {
 ///   (`factions/gdo/structures/deployment_center.md > BuildMenu (instance constructing)`: [`super::Conditions`]
 ///   disables them), but the Extraction Facility's DefaultState lists only Q Place Plate and X while it constructs its
 ///   plate or holds it ready (`factions/gdo/economy.md > ExtractionFacility >
-///   ObjectInterfaceState[ExtractionFacility]`;), so a building to construct in a DefaultState grid shows only while
-///   the constructor is idle, and the one it constructs or holds ready as its Place (`PanelCommand::PlaceReady`, greyed
-///   by [`super::Conditions`] until it is ready);
+///   ObjectInterfaceState[ExtractionFacility]`), which shows Q Place Plate greyed out with a progress bar while the
+///   plate is under construction, so a building to construct in a DefaultState grid shows only while the constructor is
+///   idle, and the one it constructs or holds ready as its Place (`PanelCommand::PlaceReady`, greyed by
+///   [`super::Conditions`] until it is ready);
 /// - The DefaultState of a constructor whose buildings are in its build menus, the Deployment Center, shows the
 ///   building it constructs or holds ready in its Place slot ([`place_slot`], `PanelCommand::Place`), and the build
 ///   menus keep their slot of it.

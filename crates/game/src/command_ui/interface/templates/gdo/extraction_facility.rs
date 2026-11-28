@@ -12,9 +12,9 @@ pub const TEMPLATE: PanelTemplate = PanelTemplate {
     ..PanelTemplate::of(InterfaceTemplate::ExtractionFacility)
 };
 
-/// `> ObjectInterfaceState[ExtractionFacility] > DefaultState`, which becomes Q: Place Plate once the plate is ready;
-/// its X, Cancel Construction or Cancel Ready Plate, shows only while it constructs or holds the plate ready
-/// (`super::super::state_grid`).
+/// `> ObjectInterfaceState[ExtractionFacility] > DefaultState`: Q Build Extraction Plate, which becomes Q Place Plate
+/// once the plate is ready; its X, Cancel Construction or Cancel Ready Plate, shows only while it constructs or holds
+/// the plate ready (`super::super::state_grid`).
 #[rustfmt::skip]
 pub const GRID: [Option<PanelCommand>; 12] = [
     Some(PanelCommand::Construct(ObjectKind::ExtractionPlate)), None, None, None,

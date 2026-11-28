@@ -1,4 +1,4 @@
-//! The Temple's panel (`factions/cults/structures/temple.md > Placeholder stats`)
+//! The Temple's panel (`factions/cults/structures/temple.md > Placeholder stats`):
 //! - Q and W research their line's next level (`PanelCommand::Research`), at once, paid as it is queued: the grid holds
 //!   each line's Level 1, which the panel shows as the line's next level, and as `In progress` while that level is
 //!   queued or in progress at any of the player's structures (`PanelCommand::Researching`,

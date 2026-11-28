@@ -1,8 +1,11 @@
 //! The Armory's panel (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`), the pool buildings',
 //! built from the building's `ProductionDef` as the Production template is, so that the next pool building's is its
 //! data:
-//! - DefaultState ([`GRID`]);
-//! - KindMenu\[kind\] ([`kind_menu`]) The Armory's are its two recipes', Q Train Militant and W Train Gunner, the
+//! - DefaultState ([`GRID`]): the four Recruit kinds on Q, W, E and R, each entering KindMenu\[kind\]; A Eject All; C
+//!   Set Rally Point; X Cancel Production;
+//! - KindMenu\[kind\] ([`kind_menu`]): the building's production options, using Recruits of that kind, plus A Release;
+//!   Z back. Clicks stay in the menu so they can be repeated. The Armory's are its two recipes', Q Train Militant and W
+//!   Train Gunner, the
 //!   Gunner's greyed while its owner has no Gunworks, as the gate refuses it (`sc_sim::Reject::Requires`); the
 //!   Cathedral's its one, Q Train Disciple. A unit not in the game would hold its slot ([`PanelTemplate::planned`]), as
 //!   the Gunner's did.

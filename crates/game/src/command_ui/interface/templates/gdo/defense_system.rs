@@ -19,9 +19,10 @@ pub const TEMPLATE: PanelTemplate = PanelTemplate {
     ..PanelTemplate::of(InterfaceTemplate::DefenseSystem)
 };
 
-/// `factions/gdo/structures/defense_system.md > Placeholder stats`, which becomes while it constructs, and enters
-/// AwaitingPlacement once the turret is ready; its X, or, shows only while it constructs or holds the turret ready
-/// (`super::super::state_grid`).
+/// `factions/gdo/structures/defense_system.md > Placeholder stats`: Q Build Missile Turret (100 Space Crystals) starts
+/// construction and, while it constructs, becomes Q Place Missile Turret, greyed out with a running progress bar, and
+/// enters AwaitingPlacement once the turret is ready; its X, Cancel Construction (full refund) or Cancel Ready Turret
+/// (75% refund, rounded down), shows only while it constructs or holds the turret ready (`super::super::state_grid`).
 #[rustfmt::skip]
 pub const GRID: [Option<PanelCommand>; 12] = [
     Some(PanelCommand::Construct(ObjectKind::MissileTurret)), None, None, None,

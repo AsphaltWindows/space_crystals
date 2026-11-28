@@ -42,15 +42,15 @@ pub enum Planned {
     /// The Factory's E (`factions/gdo/structures/factory.md > Placeholder stats`). Its type is in the game, so its
     /// label is its type's ([`Planned::label`]).
     Prospector,
-    /// The Twister's R and F, its mines' commands (`factions/gdo/units/twister.md > Placeholder stats`)'s
+    /// The Twister's R and F, its mines' commands, in `factions/gdo/units/twister.md > Placeholder stats`
     /// (`crate::kinds::gdo::twister`).
     LayMine,
     BuyMine,
-    /// The Shadebringer's F, its Cover (`factions/syndicate/units/shadebringer.md > Placeholder stats`)'s, which gives
+    /// The Shadebringer's F, its Cover (`factions/syndicate/units/shadebringer.md > Placeholder stats`), which gives
     /// the Shadebringer its smoke tank (`super::syndicate::shadebringer`).
     Cover,
     /// The Subterranean Transport's R (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`):
-    /// Burrow on its surfaced type, Surface on its burrowed one's (`super::syndicate::transport`).
+    /// Burrow on its surfaced type, Surface on its burrowed one (`super::syndicate::transport`).
     Burrow,
     Surface,
 }

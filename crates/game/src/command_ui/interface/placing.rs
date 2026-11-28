@@ -52,7 +52,7 @@ pub enum Builder {
     /// The Syndicate's Agent of the ActiveGroup (Ungroupable: the one Tabbed to), which walks to the site and builds
     /// the building there (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState > W: Build Tunnel`;
     /// `core/entities.md > Worker-Built Structures`): the ghost under the cursor, `Sim::build_check`,
-    /// `OrderKind::Build`. each Agent takes exactly one placement: a click, Shift held or not, sends the Build and ends
+    /// `OrderKind::Build`. Each Agent takes exactly one placement: a click, Shift held or not, sends the Build and ends
     /// placement, which never moves on to another Agent (`systems/controls/interface.md > AwaitingTarget > Shift while
     /// placing`).
     Agent(ObjectId),
@@ -206,7 +206,7 @@ impl Placing {
 
     /// The top-left tile of the ghost's footprint in `sim`, the cursor on the ground point `ground` if it is over the
     /// map: under the cursor ([`Placing::origin_under`]), an expansion's held within its Tunnel's area as it is now
-    /// ([`within`]: it follows the cursor within the Tunnel Area, read as never leaving it: the cursor outside the area
+    /// ([`within`]: the ghost stays within the Tunnel Area, read as never leaving it: the cursor outside the area
     /// leaves the ghost at the nearest spot inside), or for a Warp In the footprint derived from the Beacon as it
     /// stands (`sc_sim::transform::warp_in_footprint`), wherever the cursor is. `None` without a footprint: no cursor
     /// over the map, a Beacon or a Tunnel gone.
@@ -255,7 +255,7 @@ pub fn within(origin: TilePos, (w, h): (u32, u32), area: TileRect) -> TilePos {
 }
 
 /// The Drone of the ActiveGroup that a Deploy goes to (`systems/controls/selection.md > SelectionGroup > Groupable
-/// workers used up by a build`): the first in selection order that can still take it: for a plain click the first one,
+/// workers used up by a build`): the first in selection order able to take it: for a plain click the first one,
 /// whose orders the Deploy replaces; for a Shift-click (`queue`) the first Drone that has no Deploy in its queue yet,
 /// one not among `deploying` ([`deploying`]). None when the ActiveGroup is no Drones, or no Drone of it can take a
 /// Shift-click's.

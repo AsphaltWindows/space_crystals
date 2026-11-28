@@ -1,6 +1,6 @@
 //! The Chop Shop's panel as plain data: the pool buildings', as the Airstrip's is
-//! (`factions/cults/structures/chop_shop.md > Placeholder stats`Requires a Temple; W, the Hand of Heaven's; E, the
-//! Prayer-mobile's). In a game: `crates/game/tests/commands/chop_shop.rs`.
+//! (`factions/cults/structures/chop_shop.md > Placeholder stats`): Q, the Seeker's; W, the Hand of Heaven's; E, the
+//! Prayer-mobile's, greyed until a Temple stands). In a game: `crates/game/tests/commands/chop_shop.rs`.
 
 use sc_sim::RecruitKind;
 
@@ -94,11 +94,11 @@ fn the_chop_shop_builds_seekers_from_its_kind_menus() {
     );
 }
 
-/// (`factions/cults/structures/chop_shop.md > Production`) With three Plain Recruits free inside and no Temple,
-/// KindMenu\[kind\]'s Q is the Seeker's training and W the Hand of Heaven's, both lit, and E the Prayer-mobile's, named
-/// `Build Prayer-mobile` in every kind's menu and labelled with its `PM`, greyed as the gate refuses it
-/// (`Reject::Requires`), saying `Requires a Temple` and pressing nothing; Q builds a Seeker meanwhile. Once a Temple
-/// stands, E is lit and builds a Prayer-mobile of a Recruit of the kind at once.
+/// The Prayer-mobile's gate (`factions/cults/structures/chop_shop.md > Production`): with three Plain Recruits free
+/// inside and no Temple, KindMenu\[kind\]'s Q is the Seeker's training and W the Hand of Heaven's, both lit, and E the
+/// Prayer-mobile's, named `Build Prayer-mobile` in every kind's menu and labelled with its `PM`, greyed as the gate
+/// refuses it (`Reject::Requires`), saying `Requires a Temple` and pressing nothing; Q builds a Seeker meanwhile. Once
+/// a Temple stands, E is lit and builds a Prayer-mobile of a Recruit of the kind at once.
 #[test]
 fn e_builds_a_prayer_mobile_once_a_temple_stands() {
     use ButtonLook::{Common, Disabled};

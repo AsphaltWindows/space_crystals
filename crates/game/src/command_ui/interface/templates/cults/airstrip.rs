@@ -22,13 +22,13 @@ pub const TEMPLATE: PanelTemplate = PanelTemplate {
     ..PanelTemplate::of(InterfaceTemplate::PoolProducer)
 };
 
-/// , in KindMenu\[`from`\].
+/// Q: Build Sparrow, in KindMenu\[`from`\].
 const fn build(from: RecruitKind) -> (PanelCommand, &'static str) {
     (PanelCommand::TrainFrom(ObjectKind::Sparrow, from), "Build Sparrow")
 }
 
-/// , in KindMenu\[`from`\] (`factions/cults/units/pilgrim.md > Placeholder stats`), greyed without a Scrap Hangar
-/// (`sc_sim::Reject::Requires`).
+/// W: Build Pilgrim, in KindMenu\[`from`\] (`factions/cults/units/pilgrim.md > Placeholder stats`), greyed without a
+/// Scrap Hangar (`sc_sim::Reject::Requires`).
 const fn pilgrim(from: RecruitKind) -> (PanelCommand, &'static str) {
     (PanelCommand::TrainFrom(ObjectKind::Pilgrim, from), "Build Pilgrim")
 }

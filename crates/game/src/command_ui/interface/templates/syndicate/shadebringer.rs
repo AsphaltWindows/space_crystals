@@ -1,8 +1,8 @@
 //! The Shadebringer's panel (`factions/syndicate/units/shadebringer.md > ObjectInterfaceState`; `> Placeholder stats`):
 //! the BasicCombatUnit template without its attack commands, the Prayer-mobile's and the Drone Operator's (the
-//! Shadebringer has), its A the selection's ([`super::super::attack_slot`]), and a toggle for each of its tanks, which
-//! the grid adds for a unit with tanks (`sc_sim::defs::UnitDef::tanks`; [`super::super::grid`]), as it adds the units'
-//! other abilities:
+//! Shadebringer has no attack and no turret), its A the selection's ([`super::super::attack_slot`]), and a toggle for
+//! each of its tanks, which the grid adds for a unit with tanks (`sc_sim::defs::UnitDef::tanks`;
+//! [`super::super::grid`]), as it adds the units' other abilities:
 //! - **R, Sludge** (`super::super::PanelCommand::Toggle`, [`slot`]): switches the Sludge on, or off while every one of
 //!   its recipients has it on (`crate::command_ui::interface::Conditions::key`), at once, to every Shadebringer of the
 //!   ActiveGroup, or of the selection while it is all Shadebringers (the Shadebringer is Groupable), each keeping its

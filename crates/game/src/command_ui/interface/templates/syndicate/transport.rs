@@ -6,7 +6,8 @@
 //! - **F, Unload All** (`super::super::PanelCommand::UnloadAll`): an Unload All order to every Transport of the
 //!   ActiveGroup, which comes to rest and puts its passengers round it (`sc_sim::carry`). Greyed while the gate would
 //!   refuse it: no one aboard, or underground.
-//! - **R, Burrow /Surface**: held, not available ([`Planned::Burrow`] on the surfaced type, [`Planned::Surface`] on the
+//! - **R, Burrow / Surface**: held, not available ([`Planned::Burrow`] on the surfaced type, [`Planned::Surface`] on
+//!   the
 //!   burrowed one), until it becomes the types' vehicle deploy, which the panel's grid then puts in R as it does every
 //!   deploy's (`super::super::grid`, `super::super::gdo::artillery_rig::DEPLOY_SLOT`).
 //!

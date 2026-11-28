@@ -57,7 +57,7 @@ pub enum InterfaceTemplate {
     /// (`factions/colonists/structures/robo_portal.md > Robo Portal ObjectInterfaceState`,
     /// `factions/colonists/structures/bio_portal.md > Bio Portal ObjectInterfaceState`), the Hideout's and the
     /// Recruitment Hall's, whose C is its whole panel (`factions/cults/structures/recruitment_hall.md >
-    /// ObjectInterfaceState[RecruitmentHall]`; removed its X). Its right-click sets the rally point
+    /// ObjectInterfaceState[RecruitmentHall]`; it has no X). Its right-click sets the rally point
     /// (`systems/controls/interface.md > CommandPanel > Production Building Default Right-Click`; the Hall's own).
     Production,
     /// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`: its DefaultState
@@ -110,7 +110,7 @@ pub enum InterfaceTemplate {
     /// `factions/cults/structures/temple.md > Placeholder stats` ([`cults::temple`]), its keys showing their line's
     /// next level (`super::Conditions::key`). No right-click: it has no rally point.
     Temple,
-    /// `factions/cults/structures/shrine.md > Placeholder stats`,; ([`cults::shrine`]). No right-click: it has no rally
+    /// `factions/cults/structures/shrine.md > Placeholder stats` ([`cults::shrine`]). No right-click: it has no rally
     /// point.
     Shrine,
     /// The Drone Operator's drone. Its right-click is the sim's one rule, as every unit's.
@@ -181,8 +181,8 @@ pub struct PanelTemplate {
     /// The commands the design names after the object whose panel shows them, with their names
     /// (`PanelCommand::name_on`).
     pub names: &'static [(PanelCommand, &'static str)],
-    /// Whether its design leaves its template's attack commands out: the Prayer-mobile's, the
-    /// BasicCombatUnitInterfaceState without attack commands (`factions/cults/units/prayer_mobile.md > Placeholder
+    /// Whether its design leaves its template's attack commands out: the Prayer-mobile's, which is the
+    /// BasicCombatUnitInterfaceState minus its attack commands (`factions/cults/units/prayer_mobile.md > Placeholder
     /// stats`), which shows no D Attack Ground, not even unavailable as the Disciple's is ([`basic_combat_unit_grid`]).
     /// Its A is the selection's, as every unit's ([`attack_slot`]): not shown while no selected unit can attack, and
     /// beside one that can, the whole selection's Attack, which sends it along as a move (**reading**: every unit of
@@ -234,11 +234,12 @@ const ATTACK_SLOT: usize = 4;
 /// attack commands leaves empty ([`PanelTemplate::without_attacks`]).
 const ATTACK_GROUND_SLOT: usize = 6;
 
-/// `factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState`, and the Rifle Legionnaire's R: Convert to
-/// Sabre Legionnaire.
+/// `factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState`: R Convert to Rifle Legionnaire on the
+/// Sabre's panel, and R Convert to Sabre Legionnaire on the Rifle Legionnaire's.
 const CONVERT_SLOT: usize = 3;
 
-/// `factions/cults/units/disciple.md > Placeholder stats`.
+/// `factions/cults/units/disciple.md > Placeholder stats`: R, as the other units that add an ability to the combat
+/// panel.
 const SHROUD_SLOT: usize = 3;
 
 /// `factions/gdo/units/rocketman.md > Placeholder stats`.

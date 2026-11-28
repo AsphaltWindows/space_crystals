@@ -19,8 +19,8 @@ pub const TEMPLATE: PanelTemplate = PanelTemplate {
     ..PanelTemplate::of(InterfaceTemplate::Beacon)
 };
 
-/// `> Beacon ObjectInterfaceState > DefaultState`, W: Warp In (Advanced), the two menus like the Deployment Center's
-/// two build menus (`PanelCommand::BuildMenu`, opened in `InterfaceState::BuildMenu`).
+/// `> Beacon ObjectInterfaceState > DefaultState`: Q Warp In (Basic) and W Warp In (Advanced), the two menus like the
+/// Deployment Center's two build menus (`PanelCommand::BuildMenu`, opened in `InterfaceState::BuildMenu`).
 #[rustfmt::skip]
 pub const GRID: [Option<PanelCommand>; 12] = {
     use PanelCommand::BuildMenu as Menu;
@@ -46,8 +46,8 @@ const WARP_IN_BASIC: [Option<PanelCommand>; 12] = {
     ]
 };
 
-/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`, tech and defense (each defense next to the building it
-/// requires): Q Exophysics Engine, W Skylance, E Fusion Core, R Plasma Turret, A Relay Array, S Navigation Spire, D
+/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`, the tech buildings, each defense next to the building it
+/// requires: Q Exophysics Engine, W Skylance, E Fusion Core, R Plasma Turret, A Relay Array, S Navigation Spire, D
 /// Psionic Amplifier, F Structural Analyzer, none of which is in the game yet; Z is Back.
 #[rustfmt::skip]
 const WARP_IN_ADVANCED: [Option<PanelCommand>; 12] = {
