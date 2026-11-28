@@ -39,6 +39,7 @@ pub mod nav;
 pub mod network;
 pub mod object;
 pub mod orders;
+pub mod paradrop;
 pub mod patches;
 mod paths;
 pub mod placement;

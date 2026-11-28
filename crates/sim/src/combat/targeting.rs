@@ -35,6 +35,11 @@ pub fn object_domain(o: &Object) -> Domain {
     if crate::landing::down(o) {
         return Domain::Ground;
     }
+    // (`crate::paradrop`) A falling unit: "While falling it is an **air target**" (`systems/mechanics/carrying.md >
+    // Paradrop (an addition to an aircraft carrier)`).
+    if crate::paradrop::falling(o) {
+        return Domain::Air;
+    }
     kind_domain(o.kind)
 }
 

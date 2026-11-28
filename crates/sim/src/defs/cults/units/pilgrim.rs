@@ -1,7 +1,7 @@
 //! The Pilgrim — `factions/cults/units/pilgrim.md`.
 
 use crate::defs::units::{
-    CarrierArchetype, CarrierDef, DockSide, LandingDef, MovementAttrs, Places, UnitBase, UnitDef,
+    CarrierArchetype, CarrierDef, DockSide, LandingDef, MovementAttrs, ParadropDef, Places, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
@@ -70,6 +70,9 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
                 on: &[ObjectKind::Airstrip],
                 side: DockSide::Left,
             },
+            // `> Carrying`: "**Drop**": "one passenger every **2 frames** (placeholder [...])", "each falls for **3 s**
+            // (48 frames, placeholder)".
+            paradrop: Some(ParadropDef { interval: 2, fall: 48 }),
         }),
         ..UnitDef::NONE
     }),

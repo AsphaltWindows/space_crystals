@@ -170,6 +170,9 @@ impl Sim {
             // take that; the others ignore them.
             OrderKind::UnloadAllAt(at) => ordered = self.check_unload(ordered, Some(at), queue)?,
             OrderKind::Load(unit) => ordered = self.check_load(player, ordered, unit)?,
+            // `systems/mechanics/carrying.md > Paradrop (an addition to an aircraft carrier)` (`crate::paradrop`): the
+            // carriers with a Paradrop take it, with passengers or without; the others ignore it.
+            OrderKind::Drop(_) => ordered = self.check_drop(ordered)?,
             // `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`
             // (`gate/supply_run.rs`): the Supply Choppers take them, the others ignore them.
             OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => {
@@ -223,6 +226,7 @@ impl Sim {
             OrderKind::Reverse(p) => OrderKind::Reverse(onto(p)?),
             OrderKind::Thrust(p) => OrderKind::Thrust(onto(p)?),
             OrderKind::UnloadAllAt(p) => OrderKind::UnloadAllAt(onto(p)?),
+            OrderKind::Drop(p) => OrderKind::Drop(onto(p)?),
             other => other,
         })
     }

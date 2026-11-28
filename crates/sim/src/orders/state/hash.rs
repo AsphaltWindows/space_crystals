@@ -336,6 +336,13 @@ impl StateHash for Behaviour {
                 h.tag(22);
                 called.hash(h);
             }
+            // A new tag, 32, the Director's, hashed only while a carrier is on a Drop.
+            Behaviour::Drop { sent, next, skipped } => {
+                h.tag(32);
+                sent.hash(h);
+                next.hash(h);
+                skipped.hash(h);
+            }
         }
     }
 }

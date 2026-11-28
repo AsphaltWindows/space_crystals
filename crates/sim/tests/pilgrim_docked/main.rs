@@ -1,7 +1,7 @@
 //! The Pilgrim, a Docked carrier (`systems/mechanics/carrying.md > Docked carrier`, `factions/cults/units/pilgrim.md >
 //! Carrying`): docked while it is down on an own Airstrip's runway; Enter boards 16 Cults infantry, a 17th staying out;
-//! an Enter onto it in flight is refused (**Placeholder (Q0206 point 1)**), and units on their way stop, idle, when it
-//! takes off (**Placeholder (Q0206 point 2)**); Unload All lets everyone out along the runway's left side, the crowded
+//! an Enter onto it in flight is refused (`systems/mechanics/carrying.md > Docked carrier`), and units on their way stop, idle, when it
+//! takes off (`systems/mechanics/carrying.md > Docked carrier`); Unload All lets everyone out along the runway's left side, the crowded
 //! ones staying aboard; and its passengers die with it when the Airstrip goes.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -178,7 +178,7 @@ fn every_cults_infantry_type_boards_and_vehicles_and_other_factions_units_dont()
     board(&mut t, &ids(4, 4));
 }
 
-/// **Placeholder (Q0206 point 1)**: an Enter onto a Pilgrim in flight is refused, "Not docked"; so is an Unload All.
+/// `systems/mechanics/carrying.md > Docked carrier`: an Enter onto a Pilgrim in flight is refused, "Not docked"; so is an Unload All.
 #[test]
 fn an_enter_or_an_unload_all_on_a_pilgrim_in_flight_is_refused() {
     let t = game(22, &block(RECRUIT, 1));
@@ -193,7 +193,7 @@ fn an_enter_or_an_unload_all_on_a_pilgrim_in_flight_is_refused() {
     );
 }
 
-/// **Placeholder (Q0206 point 2)**: the Pilgrim takes off (any order, `factions/cults/units/pilgrim.md > On the
+/// `systems/mechanics/carrying.md > Docked carrier`: the Pilgrim takes off (any order, `factions/cults/units/pilgrim.md > On the
 /// runway`) while Recruits walk to it: they stop where they are, idle.
 #[test]
 fn units_on_their_way_stop_idle_when_it_takes_off() {

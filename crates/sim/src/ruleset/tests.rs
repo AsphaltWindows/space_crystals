@@ -621,6 +621,7 @@ fn a_hold_and_a_domain_are_structure_and_the_hold_s_numbers_live() {
         archetype: CarrierArchetype::Ground {
             loading_state: Some(Domain::Ground),
         },
+        ..CarrierDef::NONE
     };
     assert_eq!(changed(&|r| transport(r).carries.as_mut().unwrap().capacity = 6), None);
     let heavy = |places| hold(4, UnitBase::HeavyInfantry, places);

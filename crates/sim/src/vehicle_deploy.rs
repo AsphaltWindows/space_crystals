@@ -124,7 +124,7 @@ pub fn moves(kind: OrderKind) -> bool {
         // (M6-ST1) A carrier unloads where it comes to rest.
         OrderKind::UnloadAll => false,
         // A Landing carrier's flight to land (`crate::carry`).
-        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => true,
+        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => true,
         // A thrust's burst (`crate::thrust`).
         OrderKind::Thrust(_) => true,
         // A relaying unit stands (`crate::relay`).

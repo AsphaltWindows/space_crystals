@@ -60,6 +60,7 @@ fn unit(kind: ObjectKind, up: u32) -> Object {
         schedule: None,
         amplified: false,
         relay: None,
+        fall: None,
     }
 }
 

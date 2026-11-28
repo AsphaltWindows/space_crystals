@@ -177,7 +177,7 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
         OrderKind::DropOff(_) | OrderKind::DropOffSupplies(_) => Some(RETURN_COLOR),
         OrderKind::AttachToTower(_) => Some(MOVE_COLOR),
         // (M6-GS2) No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's.
-        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => Some(MOVE_COLOR),
+        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => Some(MOVE_COLOR),
         // `> Indicator assignments`: "AttackGround | Location | Red" (slice M4-O). (M5-K) No row for a Target Lock:
         // placeholder, the Attack's.
         OrderKind::Attack(_) | OrderKind::AttackGround(_) | OrderKind::TargetLock(_) => Some(ATTACK_COLOR),
@@ -214,7 +214,7 @@ pub fn indicator(sim: &Sim, sight: &Sight, kind: OrderKind) -> Option<Indicator>
         OrderKind::Attack(id) | OrderKind::Enter(id) | OrderKind::Assist(id) | OrderKind::Repair(id) => {
             known(id).then_some(Indicator::Object { id, color })
         }
-        OrderKind::UnloadAllAt(at) => Some(Indicator::Location { at, color }),
+        OrderKind::UnloadAllAt(at) | OrderKind::Drop(at) => Some(Indicator::Location { at, color }),
         OrderKind::TargetLock(id)
         | OrderKind::Rebase(id)
         | OrderKind::Land(id)

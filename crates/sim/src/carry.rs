@@ -77,8 +77,8 @@
 //! - **Docked** (`systems/mechanics/carrying.md > Docked carrier`; the Pilgrim, `factions/cults/units/pilgrim.md >
 //!   Carrying`): it loads and unloads only while it is docked ([`docked`]): down on a structure of its owner's of a
 //!   kind its archetype lists, as its landing says (`landing::at`), with no state of its own. An Enter onto it is the
-//!   gate's to refuse while it isn't (`Reject::NotDocked`; **Placeholder (Q0206 point 1)**), and a unit on its way to
-//!   it stops where it is, idle, once it isn't (`Sim::board`: it took off; **Placeholder (Q0206 point 2)**). Its Unload
+//!   gate's to refuse while it isn't (`Reject::NotDocked`; `systems/mechanics/carrying.md > Docked carrier`), and a unit on its way to
+//!   it stops where it is, idle, once it isn't (`Sim::board`: it took off; `systems/mechanics/carrying.md > Docked carrier`). Its Unload
 //!   All is untargeted and taken only while it is docked (`Sim::check_unload`); it doesn't take it off, as any other
 //!   order does (`landing::take_off`), and everyone comes out on the nearest free spots of the rows along the
 //!   structure's side its archetype names ([`side_spots`], `DockSide`); a passenger with none stays aboard.

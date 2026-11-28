@@ -393,6 +393,13 @@ pub enum Behaviour {
     Load {
         called: bool,
     },
+    /// A carrier's Drop (`crate::paradrop`, `super::unload`): whether its flight to the point was sent; once it got
+    /// there, the tick its next passenger jumps at (`Sim::step_drops`); how many stayed aboard, with no spot to land on.
+    Drop {
+        sent: bool,
+        next: Option<crate::units::Tick>,
+        skipped: u32,
+    },
 }
 
 impl Leg {
@@ -431,7 +438,7 @@ impl Behaviour {
             Behaviour::Gather(gather) => gather.node.iter().copied().collect(),
             Behaviour::Deploy(_) | Behaviour::Enter(_) | Behaviour::Build(_) | Behaviour::AttackGround(_) => Vec::new(),
             Behaviour::Assist(_) | Behaviour::Repair(_) | Behaviour::VehicleDeploy(_) => Vec::new(),
-            Behaviour::Thrust { .. } | Behaviour::Load { .. } => Vec::new(),
+            Behaviour::Thrust { .. } | Behaviour::Load { .. } | Behaviour::Drop { .. } => Vec::new(),
         }
     }
 
@@ -441,7 +448,11 @@ impl Behaviour {
         match self {
             Behaviour::Plain | Behaviour::Attack(_) | Behaviour::Approach(_) | Behaviour::Deploy(_) => {}
             Behaviour::Enter(_) | Behaviour::Build(_) | Behaviour::AttackGround(_) | Behaviour::Assist(_) => {}
-            Behaviour::Repair(_) | Behaviour::VehicleDeploy(_) | Behaviour::Thrust { .. } | Behaviour::Load { .. } => {}
+            Behaviour::Repair(_)
+            | Behaviour::VehicleDeploy(_)
+            | Behaviour::Thrust { .. }
+            | Behaviour::Load { .. }
+            | Behaviour::Drop { .. } => {}
             Behaviour::AttackMove(leg) => leg.forget(is_gone),
             Behaviour::Patrol(patrol) => patrol.leg.forget(is_gone),
             Behaviour::Hold { target } => {

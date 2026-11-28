@@ -234,6 +234,7 @@ mod tests {
             schedule: None,
             amplified: false,
             relay: None,
+            fall: None,
         }
     }
 

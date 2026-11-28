@@ -566,7 +566,7 @@ fn floats_finite(o: &Object) -> bool {
                     | OrderKind::ReturnToBase
                     | OrderKind::Land(_)
                     | OrderKind::VehicleDeploy { .. } => true,
-                    OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => true,
+                    OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => true,
                     OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => true,
                 }
         })

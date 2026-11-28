@@ -350,6 +350,7 @@ impl StateHash for Object {
             landing,
             amplified,
             relay,
+            fall,
         } = self;
         id.hash(h);
         kind.hash(h);
@@ -490,6 +491,11 @@ impl StateHash for Object {
         if let Some(relay) = relay {
             h.tag(32);
             relay.hash(h);
+        }
+        // Its fall (`crate::paradrop`), under tag 35: only while it falls.
+        if let Some(fall) = fall {
+            h.tag(35);
+            fall.hash(h);
         }
     }
 }

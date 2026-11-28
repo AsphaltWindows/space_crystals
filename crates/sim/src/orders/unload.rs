@@ -26,7 +26,9 @@ use glam::Vec2;
 use super::OrderKind;
 use super::world::{Unit, World};
 use crate::ids::ObjectId;
+use crate::mover::{MoveGoal, MoveStatus};
 use crate::object::Object;
+use crate::units::Tick;
 
 /// One tick of an Unload All (module docs): never complete, the economy phase's step ending it.
 pub(super) fn run() -> bool {
@@ -60,4 +62,21 @@ pub(crate) fn unloading(o: &Object) -> bool {
     (o.orders.as_ref())
         .and_then(|orders| orders.current.as_ref())
         .is_some_and(|active| matches!(active.order.kind, OrderKind::UnloadAll | OrderKind::UnloadAllAt(_)))
+}
+
+/// One tick of a Drop at `at` (`crate::paradrop`): once the carrier is off any spot and not on a take-off run
+/// (`Mover::holds_orders`: no one jumps during it), its flight to the point, `sent` once; there (its glide arrived), the
+/// drop is due from this tick (`next`), for the economy phase's step, which ends the order (`Sim::step_drops`). Never
+/// complete.
+pub(super) fn run_drop(at: Vec2, sent: &mut bool, next: &mut Option<Tick>, unit: &mut Unit, world: &World) -> bool {
+    if next.is_some() || unit.mover.holds_orders() || unit.landing().is_some() {
+        return false;
+    }
+    if !*sent {
+        unit.mover.go_to(MoveGoal::Point(at), None, world.tick);
+        *sent = true;
+    } else if unit.mover.status != MoveStatus::Moving {
+        *next = Some(world.tick);
+    }
+    false
 }

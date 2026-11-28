@@ -113,6 +113,7 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
         archetype: CarrierArchetype::Ground {
             loading_state: Some(Domain::Ground),
         },
+        ..CarrierDef::NONE
     }),
     ..UnitDef::NONE
 };

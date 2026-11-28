@@ -158,6 +158,11 @@ impl StateHash for OrderKind {
                 h.tag(44);
                 runway.hash(h);
             }
+            // A new tag, hashed only while a unit carries the order.
+            OrderKind::Drop(at) => {
+                h.tag(43);
+                at.hash(h);
+            }
         }
     }
 }

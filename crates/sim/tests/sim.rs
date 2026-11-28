@@ -155,6 +155,8 @@ mod pairings;
 mod path_knowledge;
 #[path = "pilgrim_docked/main.rs"]
 mod pilgrim_docked;
+#[path = "pilgrim_drop/main.rs"]
+mod pilgrim_drop;
 mod placement;
 mod playtest_map;
 #[path = "popup/main.rs"]

@@ -66,7 +66,7 @@ impl Sim {
         if (carrier && !carry::enterable(object)) || (!building && !carrier && !network::is_exit(object)) {
             return Err(Reject::NotATunnel(target));
         }
-        // (M6-R3b) A Docked carrier only while it is docked (`carry::docked`): **Placeholder (Q0206 point 1)**.
+        // (M6-R3b) A Docked carrier only while it is docked (`carry::docked`): `systems/mechanics/carrying.md > Docked carrier`.
         if carry::def_of(object).is_some_and(carry::docks) && !self.loads_now(object) {
             return Err(Reject::NotDocked(target));
         }
@@ -295,7 +295,7 @@ impl Sim {
     /// - Otherwise it walks on, after the carrier.
     ///
     /// (M6-R3b) A Docked carrier suits it only while it is docked (`carry::docked`): one that took off before the unit
-    /// got to it leaves it where it is, idle (**Placeholder (Q0206 point 2)**).
+    /// got to it leaves it where it is, idle (`systems/mechanics/carrying.md > Docked carrier`).
     pub(in crate::sim) fn board(&mut self, unit: ObjectId, carrier: ObjectId, walked: bool) {
         let (Some(o), Some(c)) = (self.objects.get(&unit), self.objects.get(&carrier)) else {
             return;

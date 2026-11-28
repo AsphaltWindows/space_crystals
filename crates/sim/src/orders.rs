@@ -238,6 +238,11 @@ pub enum OrderKind {
     /// no longer on its way, and it takes off by itself ([`unload`]). Only a carrier that takes the Load
     /// (`carry::loads_by_order`) takes it, on an own unit its hold takes (the gate).
     Load(ObjectId),
+    /// `systems/mechanics/carrying.md > Paradrop (an addition to an aircraft carrier)`: "**Drop (targeted)**: left-click
+    /// a spot anywhere" (`crate::paradrop`). The carrier flies there; there, the economy phase's step lets its
+    /// passengers out one per interval as it flies on and ends the order ([`unload`]). Queueable. Only a carrier with a
+    /// Paradrop takes it, with passengers or without (the gate).
+    Drop(Vec2),
     /// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`: "Right-click
     /// SupplyDeliveryStation: issues PickUpSupplies command (fly to SDS, land, pick up all available supplies)"
     /// (`crate::supply_run`). The chopper flies to the station's spot and lands on it once Supplies are there or due by
@@ -304,7 +309,7 @@ impl OrderKind {
             // (M6-GA) It names a type, not an object.
             OrderKind::VehicleDeploy { .. } => None,
             // (M6-ST1) Its passengers are the carrier's (`crate::carry`).
-            OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) => None,
+            OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) | OrderKind::Drop(_) => None,
             // Its point is a direction's.
             OrderKind::Thrust(_) => None,
         }
@@ -343,7 +348,7 @@ impl Order {
             // (M6-GA) The unit deploys where it stands (`vehicle_deploy`), and (M6-ST1) a carrier unloads (`unload`).
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
             // A carrier lands at the free spot nearest its point, or beside its unit (`unload`).
-            OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => None,
+            OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => None,
             // The chopper goes to its target's spot (`supply_run`).
             OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => None,
             // A thrust moves the unit its distance toward the point, wherever the point is (`crate::thrust`).
@@ -471,8 +476,9 @@ impl crate::object::Object {
     /// processes: a vehicle deploy, its current order ([`Orders::deploying`]: an order given goes behind it,
     /// [`Orders::give`]); a launch out of an air door (`Mover::launching`: its orders don't run, `orders::run`); and a
     /// take-off run along a runway (`Mover::takeoff`: its orders run, but it flies straight on, `movement::glider`).
+    /// And a fall (`crate::paradrop`): its orders don't run (`orders::run`) until it lands.
     pub fn holds_orders(&self) -> bool {
         let deploys = self.orders.as_ref().is_some_and(Orders::deploying);
-        deploys || self.mover.as_ref().is_some_and(crate::mover::Mover::holds_orders)
+        deploys || crate::paradrop::falling(self) || self.mover.as_ref().is_some_and(crate::mover::Mover::holds_orders)
     }
 }

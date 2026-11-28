@@ -64,6 +64,8 @@ pub(crate) fn update(
         // (M5-H1) Where it counts as being, as the snapshot has the others (`World::new`): a Glider past the map's edge
         // at the nearest edge tile. Its flight reads its true position (`movement::glider`).
         let pos = o.map_pos(world.map);
+        // A falling unit holds its orders until it lands (`crate::paradrop`), as a launching one does (below).
+        let falling = crate::paradrop::falling(o);
         // (M6-CM) Its parent's channel, for an illusion: the parent's turn came first.
         let parent_channel = o
             .illusion_of
@@ -82,7 +84,7 @@ pub(crate) fn update(
         // A launching unit holds its orders until it has unfolded (`Mover::launching`;
         // `factions/syndicate/units/prism.md > Placeholder stats`): its queue holds them, an order without Shift
         // replacing what it holds (`Orders::give`), and the first starts in the tick after the unfold's last.
-        if mover.launching() {
+        if mover.launching() || falling {
             continue;
         }
         let mut unit = Unit {
@@ -237,7 +239,7 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         // where it comes to rest (`super::unload`).
         OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => {}
         // (M6-R2) A Landing carrier's flight to land, which its behaviour asks for tick by tick (`super::unload`).
-        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => {}
+        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => {}
         // A chopper flies to its target's spot (`super::supply_run`); one on that spot already stays there.
         OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => {
             if let Some(at) = supply_run::destination(order.kind, unit, world) {
@@ -300,6 +302,12 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         OrderKind::VehicleDeploy { .. } => vehicle_deploy::begin(unit),
         // (M6-ST1) Nothing to keep: the step right after this phase unloads the carrier at rest (`super::unload`).
         OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) => Behaviour::Plain,
+        // Its flight not sent, not there yet, no one skipped (`super::unload`).
+        OrderKind::Drop(_) => Behaviour::Drop {
+            sent: false,
+            next: None,
+            skipped: 0,
+        },
         // (M6-R2) Its unit not sent yet (`super::unload`).
         OrderKind::Load(_) => Behaviour::Load { called: false },
         // A chopper on its target's spot already (`super::supply_run`).
@@ -391,6 +399,9 @@ fn run(
         // (M6-R2) A Landing carrier's flight to land, at the point or beside the unit; the economy phase's step ends
         // the order (`super::unload`). Its state is any.
         (OrderKind::UnloadAllAt(at), _) => unload::run_at(at, unit),
+        // The flight to its point; there, the economy phase's step lets its passengers out and ends it
+        // (`super::unload`, `crate::paradrop`).
+        (OrderKind::Drop(at), Behaviour::Drop { sent, next, .. }) => unload::run_drop(at, sent, next, unit, world),
         (OrderKind::Load(target), _) => unload::run_load(target, unit, world),
         // The flight to its target's spot, and its wait there; the step right after this phase lands it, and
         // the economy phase ends a pick-up or a drop-off (`super::supply_run`). Its state, the plain one, is any.
@@ -411,6 +422,6 @@ fn run(
         | (OrderKind::Move(Target::Object(_)) | OrderKind::Gather(_) | OrderKind::DropOff(_), _)
         | (OrderKind::Deploy { .. } | OrderKind::Enter(_) | OrderKind::AttackGround(_), _)
         | (OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_), _)
-        | (OrderKind::VehicleDeploy { .. } | OrderKind::Thrust(_), _) => true,
+        | (OrderKind::VehicleDeploy { .. } | OrderKind::Thrust(_) | OrderKind::Drop(_), _) => true,
     }
 }

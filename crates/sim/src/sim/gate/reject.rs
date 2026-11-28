@@ -129,7 +129,7 @@ pub enum Reject {
     NotATunnel(ObjectId),
     /// (M6-R3b) The target of an Enter, or a carrier an Unload All names, is a Docked carrier that isn't docked
     /// (`crate::carry::docked`; `systems/mechanics/carrying.md > Docked carrier`: it "loads and unloads **only while
-    /// landed on a given own structure**"): a Pilgrim in flight. **Placeholder (Q0206 point 1)**: refused.
+    /// landed on a given own structure**"): a Pilgrim in flight. `systems/mechanics/carrying.md > Docked carrier`: refused.
     NotDocked(ObjectId),
     /// The Tunnel's tier lets none of the units an Enter names into the network, or not a unit of the kind an Eject
     /// names out of it (`factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`): (M6-SD) an air

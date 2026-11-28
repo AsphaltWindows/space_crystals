@@ -265,6 +265,10 @@ pub struct Object {
     /// object. Optional in files and left out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub relay: Option<crate::relay::Relay>,
+    /// Its fall after a Drop's jump (`crate::paradrop`). `None` for every other object, and once it has landed.
+    /// Optional in files and left out of them while `None`, and hashed only while set, under a tag of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fall: Option<crate::paradrop::Fall>,
 }
 
 impl Object {

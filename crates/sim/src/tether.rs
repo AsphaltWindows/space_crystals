@@ -100,7 +100,7 @@ pub fn allows(kind: OrderKind) -> bool {
         // (M6-ST1) A carrier's unload, which stands too (no operator carries).
         OrderKind::UnloadAll => true,
         // A Landing carrier's flight to land (no operator carries).
-        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => false,
+        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => false,
         // A chopper's flight to a spot (no operator is one).
         OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => false,
         // A thrust's burst (no operator thrusts).

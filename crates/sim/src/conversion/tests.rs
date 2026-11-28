@@ -59,6 +59,7 @@ fn unit(kind: ObjectKind, phase: Option<AttackPhase>) -> Object {
         schedule: None,
         amplified: false,
         relay: None,
+        fall: None,
     }
 }
 

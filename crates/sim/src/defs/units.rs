@@ -269,6 +269,10 @@ pub struct CarrierDef {
     pub places: &'static [Places],
     /// How it takes units in and lets them out (`systems/mechanics/carrying.md > Archetypes`, `crate::carry`).
     pub archetype: CarrierArchetype,
+    /// `systems/mechanics/carrying.md > Paradrop (an addition to an aircraft carrier)`: its Drop's numbers, if it has
+    /// one (`OrderKind::Drop`, `crate::paradrop`). `None` for every other carrier. Optional in files.
+    #[serde(default)]
+    pub paradrop: Option<ParadropDef>,
 }
 
 /// A carrier's archetype (`systems/mechanics/carrying.md > Archetypes`), with its own parameters: what the carrier
@@ -307,6 +311,16 @@ pub enum DockSide {
     Right,
 }
 
+/// A carrier's Paradrop (`systems/mechanics/carrying.md > Paradrop (an addition to an aircraft carrier)`,
+/// `crate::paradrop`): its Drop's parameters.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ParadropDef {
+    /// "frames between passengers": a passenger jumps every `interval` frames.
+    pub interval: u32,
+    /// The frames each passenger falls for before it lands.
+    pub fall: u32,
+}
+
 /// (M6-ST1) The places a unit of `base` takes aboard a carrier ([`CarrierDef::places`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Places {
@@ -315,6 +329,14 @@ pub struct Places {
 }
 
 impl CarrierDef {
+    /// The defaults a carrier's def is written over: no places, a Ground carrier's archetype, no Paradrop.
+    pub const NONE: CarrierDef = CarrierDef {
+        capacity: 0,
+        places: &[],
+        archetype: CarrierArchetype::Ground { loading_state: None },
+        paradrop: None,
+    };
+
     /// The places a unit of base `base` takes aboard, if it boards at all.
     pub fn places_of(&self, base: UnitBase) -> Option<u32> {
         (self.places.iter()).find_map(|places| (places.base == base).then_some(places.places))

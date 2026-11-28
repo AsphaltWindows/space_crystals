@@ -247,6 +247,7 @@ impl Sim {
             landing: _,
             amplified,
             relay,
+            fall: _,
         } = o;
         *object_kind = kind;
         if let Some(placement) = &placement {

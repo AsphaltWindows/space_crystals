@@ -90,6 +90,7 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
                 },
             ],
             archetype: CarrierArchetype::Landing { load: true },
+            ..CarrierDef::NONE
         }),
         supply_chopper: Some(SupplyChopperDef {}),
         ..UnitDef::NONE

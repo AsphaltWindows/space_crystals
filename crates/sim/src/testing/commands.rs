@@ -295,6 +295,7 @@ pub fn every_command() -> Vec<Command> {
                 | OrderKind::VehicleDeploy { .. }
                 | OrderKind::UnloadAll
                 | OrderKind::UnloadAllAt(_)
+                | OrderKind::Drop(_)
                 | OrderKind::Load(_)
                 | OrderKind::PickUpSupplies(_)
                 | OrderKind::DropOffSupplies(_)

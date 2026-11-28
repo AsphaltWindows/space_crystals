@@ -486,6 +486,7 @@ impl Sim {
             landing: None,
             amplified: false,
             relay: None,
+            fall: None,
         };
         if let Some(rally) = crate::production::default_rally(&self.map, &object)
             && let Some(production) = &mut object.production
