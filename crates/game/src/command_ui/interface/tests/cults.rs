@@ -60,10 +60,11 @@ fn the_hall_has_c_alone_and_no_x() {
     assert_eq!(InterfaceTemplate::of(HALL), Some(InterfaceTemplate::Production));
 }
 
-/// `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]` and (`factions/cults/structures/README.md >
-/// Choosing Recruits, Release and Eject All`). Each kind's button shows its count of free Recruits inside, greyed if
-/// there are none, saying so; a kind with some opens its KindMenu, A ejects at once, X cancels at once and C awaits the
-/// rally point.
+/// `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]` and `factions/cults/structures/README.md >
+/// Choosing Recruits, Release and Eject All`: DefaultState has the four kinds in Q, W, E and R (each enters its
+/// KindMenu), A Eject All, C Set Rally Point and X Cancel Production. Each kind's button shows its count of free
+/// Recruits inside, greyed if there are none, saying so; a kind with some opens its KindMenu, A ejects at once, X
+/// cancels at once and C awaits the rally point.
 #[test]
 fn the_armory_picks_a_kind_of_recruit_first() {
     use ButtonLook::{Common, Disabled};
@@ -108,10 +109,11 @@ fn the_armory_picks_a_kind_of_recruit_first() {
     assert_eq!(InterfaceTemplate::of(ARMORY), Some(InterfaceTemplate::PoolProducer));
 }
 
-/// KindMenu[kind] has Q trains a Militant of a Recruit of the kind and A releases one, both at once; W trains a Gunner,
-/// greyed while the gate refuses it for want of a Gunworks (`factions/cults/structures/armory.md >
-/// ObjectInterfaceState[Armory]`: `Reject::Requires`), saying so. The menu stays open while no Recruit of its kind is
-/// left (its entries greyed by the gate then), and Z goes back to DefaultState.
+/// KindMenu[kind] has the building's production options, using Recruits of that kind, plus A Release and Z back. Q
+/// trains a Militant of a Recruit of the kind and A releases one, both at once; W trains a Gunner, greyed while the
+/// gate refuses it for want of a Gunworks (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`:
+/// `Reject::Requires`), saying so. The menu stays open while no Recruit of its kind is left (its entries greyed by the
+/// gate then), and Z goes back to DefaultState.
 #[test]
 fn a_kind_menu_trains_and_releases_recruits_of_its_kind() {
     use ButtonLook::{Back, Common, Disabled};

@@ -3,8 +3,7 @@
 //! the title, and under it what the panel shows of it ([`InfoContent`]):
 //! - **a unit**: its owner and HP; one of the local player's own workers also what it carries and where it delivers it
 //!   ([`worker_lines`]); one of the local player's own units that deploys its deploy's progress ([`deploy_line`]);
-//! - **a structure** (`core/entities.md > Default InfoPanel for structures`): one of the local player's own shows its
-//!   HP
+//! - **a structure** (`core/entities.md > Default InfoPanel for structures`): one of the local player's own shows its HP
 //!   and, in the activity area under it, what it is doing ([`activity`]); another player's, or a neutral one, shows its
 //!   owner (`Neutral`) and HP only, never what it is doing. An object that has Shields (the Colonists',
 //!   `systems/combat.md > Shields > Display`) shows them on the line after its HP, `Shields a / b`; one that has an

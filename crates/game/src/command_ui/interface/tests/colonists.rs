@@ -16,7 +16,7 @@ const ROBO_PORTAL: ObjectKind = ObjectKind::RoboPortal;
 const X: CommandSlot = CommandSlot::CANCEL_PRODUCTION;
 
 /// `factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`: DefaultState opens Warp In (Basic) in Q and
-/// Warp In (Advanced) in W, like the Deployment Center's two build menus; Basic has the three buildings in the game in
+/// Warp In (Advanced) in W, a second build menu beside Basic's; Basic has the three buildings in the game in
 /// Q, W and E and the three refineries unavailable in A, S and D; Advanced eight buildings unavailable; each menu has
 /// Back in Z. A building enters its placement on the Beacon, which goes back to its menu; an unavailable one does
 /// nothing and says it isn't in the game yet.
@@ -164,7 +164,8 @@ fn a_deploy_goes_to_one_drone_in_portrait_order() {
     );
 }
 
-/// The panel of the group of a type's unfinished buildings. Their menus, placements and targets don't apply, and a
+/// An unfinished building shows only the Cancel command, X, issued at once: so does the panel of the group of a type's
+/// unfinished buildings. Their menus, placements and targets don't apply, and a
 /// right-click resolves nothing for them. But a portal under Warp In, which will produce units, adds C: Set Rally Point
 /// next to Cancel: C awaits its target, which still holds while it warps in, and its right-click sets its rally point.
 /// The Beacon deploying and the Egress Node, which produce nothing, show Cancel alone.

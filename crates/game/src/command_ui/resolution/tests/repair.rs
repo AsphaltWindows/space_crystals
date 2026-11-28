@@ -46,10 +46,12 @@ fn tunnel() -> MapTarget {
     })
 }
 
-/// (the Recruit's); the Agent's: Enter over an own Tunnel when not carrying resources (also when damaged: Enter wins
-/// over Repair), Repair over a damaged own Laser Turret. A Recruit with a load drops it off at a damaged Storage. Each
-/// unit resolves its own: an Agent repairs no Storage and moves to it, a Militant repairs nothing, so either beside a
-/// Recruit is Mixed.
+/// A damaged own building or vehicle (completed) gives Repair, unless the selection can enter the building: then Enter
+/// wins (the Recruit's); the Agent's: Enter over an own Tunnel when not carrying resources (also when damaged: Enter
+/// wins over Repair), Repair over a damaged own Laser Turret. A Recruit with a load drops it off at a damaged Storage.
+/// Each unit resolves its own: an Agent repairs no Storage and moves to it, a Militant repairs nothing, so either
+/// beside
+/// a Recruit is Mixed.
 #[test]
 fn the_right_click_repairs_a_damaged_own_object_unless_it_enters() {
     use PointerDisplay as D;

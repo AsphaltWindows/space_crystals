@@ -167,8 +167,9 @@ impl MapTarget {
 pub struct UnitCapabilities {
     /// Its type's ObjectInterfaceState template; none for a type without commands and for an object that transforms. A
     /// producing structure's right-click sets its rally point (`systems/controls/interface.md > Production Building
-    /// Default Right-Click`): **placeholder reading** is read as the buildings without a right-click of their own, so a
-    /// Barracks selected with units sets its rally point as the units take their orders. A constructor's does nothing.
+    /// Default Right-Click`): **placeholder reading**, the buildings in a selection are taken to be those without a
+    /// right-click of their own, so a Barracks selected with units sets its rally point as the units take their orders.
+    /// A constructor's does nothing.
     pub template: Option<InterfaceTemplate>,
     /// What a unit can do, as its default command reads it (`sc_sim::orders::resolution::Abilities`); none for an
     /// object that isn't a unit.
@@ -333,8 +334,9 @@ pub fn move_to(target: &MapTarget) -> OrderKind {
 }
 
 /// The order one of a targeting click's recipients takes, when the click gives `kind` ([`target_order`]):
-/// `systems/controls/interface.md > CommandPanel` A unit whose type takes no Attack (a unit without a weapon, as the
-/// gate judges it, `sc_sim::combat::takes_attack_orders`; a Peacekeeper (Shielded)) gets a Move to the object of an
+/// `systems/controls/interface.md > CommandPanel`: an Attack (A) goes to every selected unit, even when some can't
+/// attack. A unit whose type takes no Attack (a unit without a weapon, as the gate judges it,
+/// `sc_sim::combat::takes_attack_orders`; a Peacekeeper (Shielded)) gets a Move to the object of an
 /// explicit Attack, which follows a unit (`systems/controls/command_behaviors.md > MovingToObject`); the units that
 /// take the Attack carry it out, a Peacekeeper whose shield is on its way down once it is down. Every other order goes
 /// to every recipient as it is, an AttackMove too, so that the group's units go to the spot as one group. **Reading**:
@@ -495,11 +497,12 @@ pub fn assist_target(target: &MapTarget) -> Option<ObjectId> {
     target.aimed.filter(|aimed| aimed.site.is_some()).map(|aimed| aimed.id)
 }
 
-/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands` (the Agent's): the object
-/// under a click while Repair awaits its target, if it is one of the player's own that a repair may restore
-/// (`sc_sim::orders::resolution::Aimed::repair`, the right-click's Repair: complete and below its MaxHP). Which
-/// recipients repair its kind, the gate decides (`Reject::CantRepair`), and the pointer previews ([`repaired_by`]).
-/// Anything else is an invalid target.
+/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands` (and the Agent's, a damaged
+/// own Tunnel or Laser Turret): the object under a click while Repair awaits its target, if it is one of the player's
+/// own that a repair may restore (`sc_sim::orders::resolution::Aimed::repair`, the right-click's Repair: complete and
+/// below its MaxHP). Which recipients repair its kind, the gate decides (`Reject::CantRepair`), and the pointer
+/// previews
+/// ([`repaired_by`]). Anything else is an invalid target.
 pub fn repair_target(target: &MapTarget) -> Option<ObjectId> {
     target
         .aimed

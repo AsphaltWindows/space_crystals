@@ -50,7 +50,7 @@ fn a_cast_takes_a_point_in_vision() {
     );
 }
 
-/// `factions/cults/structures/shrine.md > Ritual Participation` A Recruit's right-click on an own Shrine enters it,
+/// `factions/cults/structures/shrine.md > Ritual Participation`: a Recruit's right-click on an own Shrine enters it,
 /// under the Enter pointer; a Militant's moves to it, and beside a Recruit shows Mixed. The Shrine itself resolves no
 /// right-click: it has no rally point (its panel has no C; **Placeholder (not in the design)**).
 #[test]

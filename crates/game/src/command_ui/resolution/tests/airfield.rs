@@ -1,7 +1,6 @@
-//! An aircraft's right-click on an own Airfield (`systems/mechanics/aircraft_landing.md > Assigned base`;
-//! `systems/mechanics/aircraft_landing.md > Assigned base`): a Rebase onto another, a Return to Base onto its own,
-//! under the Enter pointer (a placeholder, `PointerDisplay::of_order`); a unit that isn't an aircraft moves there. Out
-//! of ammo, a Hornet attacks nothing.
+//! An aircraft's right-click on an own Airfield (`systems/mechanics/aircraft_landing.md > Assigned base`): a Rebase
+//! onto another, a Return to Base onto its own, under the Enter pointer (a placeholder, `PointerDisplay::of_order`); a
+//! unit that isn't an aircraft moves there. Out of ammo, a Hornet attacks nothing.
 
 use super::*;
 

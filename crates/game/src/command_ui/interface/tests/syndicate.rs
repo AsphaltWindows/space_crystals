@@ -309,8 +309,8 @@ fn the_hideout_has_q_w_e_x_and_c() {
 }
 
 /// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`. Q, W, E and R are its recipes, which train
-/// a Bike, a Shadebringer, a Laser Battery and a Transport, W greyed while the gate refuses it for want of its Vault (:
-/// `Reject::Requires`), E for want of an Optics Lab and R for want of its Forge
+/// a Bike, a Shadebringer, a Laser Battery and a Transport, W greyed while the gate refuses it for want of its Vault
+/// (`Reject::Requires`), E for want of an Optics Lab and R for want of its Forge
 /// (`factions/syndicate/units/subterranean_transport.md > TechPrerequisite`); C awaits the rally point's target, and
 /// the panel's right-click sets it.
 #[test]
@@ -394,7 +394,7 @@ fn the_vehicle_assembly_has_q_w_e_r_x_and_c() {
 }
 
 /// `factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`. Q is its recipe, which trains a Phantom,
-/// greyed while the gate refuses it for want of its prerequisite (: `Reject::Requires`), and E the Prism's, greyed
+/// greyed while the gate refuses it for want of its prerequisite (`Reject::Requires`), and E the Prism's, greyed
 /// alike without an Orbital Command; W holds the unit it doesn't train yet, not available, labelled and named by its
 /// type; C awaits the rally point's target. The Forge has no panel (`factions/syndicate/structures/forge.md`).
 #[test]
