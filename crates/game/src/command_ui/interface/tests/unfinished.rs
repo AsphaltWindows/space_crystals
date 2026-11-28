@@ -7,13 +7,11 @@ use crate::selection::GroupType;
 const X: CommandSlot = CommandSlot::CANCEL_PRODUCTION;
 const C: CommandSlot = CommandSlot::RALLY_POINT;
 
-/// Design change 0396: "Its unfinished panel adds **C: Set Rally Point**, next to Cancel." An Armory's site, which its
-/// Recruits build, shows X Cancel Construction and C, which awaits its target as on the finished Armory; so do the
-/// sites of the other buildings that will produce or release units, a Recruitment Hall's, an Altar's, a Cathedral's,
-/// an Airstrip's (slice M5-N7, its ProductionDef giving it its rally point, `sc_sim::production::takes_rally`), a Chop
-/// Shop's (slice M5-N6, alike) and a Hideout's (an expansion). A site of one that produces nothing shows X alone: a Storage's, a Garrison's (it
-/// "has no rally point", `factions/cults/structures/garrison.md > Placeholder stats > Panel`) and a Temple's, which
-/// researches.
+/// An Armory's site, which its Recruits build, shows X Cancel Construction and C, which awaits its target as on the
+/// finished Armory; so do the sites of the other buildings that will produce or release units, a Recruitment Hall's, an
+/// Altar's, a Cathedral's, an Airstrip's, a Chop Shop's and a Hideout's (an expansion). A site of one that produces
+/// nothing shows X alone: a Storage's, a Garrison's (it has no rally point, `factions/cults/structures/garrison.md >
+/// Placeholder stats > Panel`) and a Temple's, which researches.
 #[test]
 fn an_unfinished_producer_shows_its_rally_point_next_to_cancel() {
     use ButtonLook::Common;
@@ -55,10 +53,9 @@ fn an_unfinished_producer_shows_its_rally_point_next_to_cancel() {
     }
 }
 
-/// A pool building takes a command one building at a time (design change 0348 point 5: "a command goes to one
-/// building"), and an unfinished one its C alike ("as on the finished building", design change 0396), as it takes its
-/// Cancel: of two Armory sites selected, each a group of its own, C goes to the one Tabbed to. Two Recruitment Hall
-/// sites, which aren't pool buildings, both take it, a common command.
+/// A pool building takes a command one building at a time, and an unfinished one its C alike, as it takes its Cancel:
+/// of two Armory sites selected, each a group of its own, C goes to the one Tabbed to. Two Recruitment Hall sites,
+/// which aren't pool buildings, both take it, a common command.
 #[test]
 fn an_unfinished_armory_takes_its_rally_point_alone() {
     use PanelCommand::{CancelConstruction, SetRallyPoint};

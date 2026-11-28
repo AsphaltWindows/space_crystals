@@ -8,10 +8,10 @@ use super::*;
 
 const SCAN: PanelCommand = PanelCommand::Cast(AreaAbility::Scan);
 
-/// `factions/gdo/structures/radar_station.md > Placeholder stats`: "**Scan** (hotkey **Q**, targeted: left-click any
-/// point on the map)". A click on a point the player sees scans there, and so does one on a point they don't (the
-/// Shrine's casts take only the first, `super::shrine`), on the ground or over an object; the pointer shows Cast. Off
-/// the map, nothing (an invalid target), under the Inactive pointer. A selected station resolves no right-click.
+/// `factions/gdo/structures/radar_station.md > Placeholder stats`. A click on a point the player sees scans there, and
+/// so does one on a point they don't (the Shrine's casts take only the first, `super::shrine`), on the ground or over
+/// an object; the pointer shows Cast. Off the map, nothing (an invalid target), under the Inactive pointer. A selected
+/// station resolves no right-click.
 #[test]
 fn a_scan_takes_any_point_on_the_map() {
     use PointerDisplay as D;

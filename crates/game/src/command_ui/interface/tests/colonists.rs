@@ -1,6 +1,5 @@
-//! The Colonists' panels as plain data: the Beacon's and its Warp In menus, the
-//! Drone's and which Drone a Deploy goes to, the Cancel of whatever transforms, and why a greyed-out button is (design
-//! change 0162). The gathering commands are `gathering`'s.
+//! The Colonists' panels as plain data: the Beacon's and its Warp In menus, the Drone's and which Drone a Deploy goes
+//! to, the Cancel of whatever transforms, and why a greyed-out button is. The gathering commands are `gathering`'s.
 
 use std::collections::BTreeSet;
 
@@ -17,9 +16,9 @@ const ROBO_PORTAL: ObjectKind = ObjectKind::RoboPortal;
 const X: CommandSlot = CommandSlot::CANCEL_PRODUCTION;
 
 /// `factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`: DefaultState opens Warp In (Basic) in Q and
-/// Warp In (Advanced) in W, "like the Deployment Center's two build menus"; Basic has the three buildings in the game
-/// in Q, W and E and the three refineries unavailable in A, S and D; Advanced eight buildings unavailable; each menu
-/// has Back in Z. A building enters its placement on the Beacon, which goes back to its menu; an unavailable one does
+/// Warp In (Advanced) in W, like the Deployment Center's two build menus; Basic has the three buildings in the game in
+/// Q, W and E and the three refineries unavailable in A, S and D; Advanced eight buildings unavailable; each menu has
+/// Back in Z. A building enters its placement on the Beacon, which goes back to its menu; an unavailable one does
 /// nothing and says it isn't in the game yet.
 #[test]
 fn the_beacon_opens_two_warp_in_menus() {
@@ -104,10 +103,10 @@ fn a_warp_in_the_bank_cannot_pay_for_says_why() {
     );
 }
 
-/// `factions/colonists/units/drone.md > Drone ObjectInterfaceState`: Q Move, W
-/// Deploy, S Set Drop-off (`gathering`), X Stop, and no A, the Drones alone (no selected unit can attack: design change
-/// 0399). W enters AwaitingPlacement for a Beacon (a StateOnlyTransition), the Deploy marked and Back in Z, which
-/// returns to DefaultState; the placement holds while the ActiveGroup is Drones. The Beacon doesn't turn.
+/// `factions/colonists/units/drone.md > Drone ObjectInterfaceState`: Q Move, W Deploy, S Set Drop-off (`gathering`), X
+/// Stop, and no A, the Drones alone (no selected unit can attack). W enters AwaitingPlacement for a Beacon (a
+/// StateOnlyTransition), the Deploy marked and Back in Z, which returns to DefaultState; the placement holds while the
+/// ActiveGroup is Drones. The Beacon doesn't turn.
 #[test]
 fn the_drone_deploys_with_w() {
     use ButtonLook::Common;
@@ -142,10 +141,9 @@ fn the_drone_deploys_with_w() {
     assert_eq!(Placing::deploy().size(), Some((2, 2)));
 }
 
-/// Design change 0125: a Deploy goes to one Drone of the ActiveGroup, "the first in selection order (the
-/// SelectionGroup's portrait order in the SelectionPanel)": a plain click's to the first one, whatever it has; a
-/// Shift-click's to "the first Drone that has no Deploy in its queue yet", none once they all have one. Never to a
-/// Drone outside the ActiveGroup.
+/// A Deploy goes to one Drone of the ActiveGroup, the first in selection order: a plain click's to the first one,
+/// whatever it has; a Shift-click's to the first Drone that has no Deploy in its queue yet, none once they all have
+/// one. Never to a Drone outside the ActiveGroup.
 #[test]
 fn a_deploy_goes_to_one_drone_in_portrait_order() {
     let mut selection = Selection::new([(id(7), DRONE), (id(3), DRONE), (id(5), DRONE), (id(9), BEACON)]);
@@ -166,14 +164,10 @@ fn a_deploy_goes_to_one_drone_in_portrait_order() {
     );
 }
 
-/// Design change 0116: "A Beacon under deployment and a building under Warp In show only the Cancel command in their
-/// CommandPanel (no rally point, no other commands)", "Cancel's hotkey: X", issued at once: the panel of the group of
-/// a type's unfinished buildings. Their menus, placements and targets no longer hold, and a
-/// right-click resolves nothing for them. But a portal under Warp In, which will produce units, adds C: Set
-/// Rally Point next to Cancel (design change 0396: "Its unfinished panel adds **C: Set Rally Point**, next to Cancel.
-/// Right-clicking ground or an object sets it, as on the finished building"): C awaits its target, which still holds
-/// while it warps in, and its right-click sets its rally point. The Beacon deploying and the Egress Node, which
-/// produce nothing, show Cancel alone.
+/// The panel of the group of a type's unfinished buildings. Their menus, placements and targets don't apply, and a
+/// right-click resolves nothing for them. But a portal under Warp In, which will produce units, adds C: Set Rally Point
+/// next to Cancel: C awaits its target, which still holds while it warps in, and its right-click sets its rally point.
+/// The Beacon deploying and the Egress Node, which produce nothing, show Cancel alone.
 #[test]
 fn whatever_transforms_shows_cancel_and_a_portal_its_rally_point() {
     let transforming = Conditions::default();
@@ -244,11 +238,10 @@ fn whatever_transforms_shows_cancel_and_a_portal_its_rally_point() {
     );
 }
 
-/// Design change 0185: 2 finished Bio Portals and 1 warping in are two groups, each with its panel. The finished
-/// group's commands go to the finished portals only, group commands (the unfinished one doesn't offer them), beside
-/// the units not in the game yet; Tab to the other group shows X Cancel, which goes
-/// to the portal warping in. C, which every portal offers now, is a common command in
-/// either group: it goes to all three.
+/// 2 finished Bio Portals and 1 warping in are two groups, each with its panel. The finished group's commands go to the
+/// finished portals only, group commands (the unfinished one doesn't offer them), beside the units not in the game yet;
+/// Tab to the other group shows X Cancel, which goes to the portal warping in. C, which every portal offers now, is a
+/// common command in either group: it goes to all three.
 #[test]
 fn finished_and_unfinished_portals_have_their_own_panels() {
     use PanelCommand::{CancelProduction, CancelTransform, Planned as P, SetRallyPoint, Train};
@@ -289,12 +282,11 @@ fn finished_and_unfinished_portals_have_their_own_panels() {
     assert_eq!(press(&unfinished, slot(0, 0)), SlotPress::Nothing);
 }
 
-/// Every command a Colonists type may show, in any state (`commands`), which the panel's conditions ask the gate
-/// about: the Beacon's menus and its three Warp Ins; a portal's production; the Drone's four, no Cancel (it never
-/// transforms itself, its Beacon does); the Egress Node's F. An unfinished Beacon, portal or node, in a group of its
-/// own, shows its Cancel (an unfinished type has both Cancels, the panel shows the one it is: a
-/// site's, slice M4-J1), and a portal its C besides. They go to the ActiveGroup only
-/// (`PanelCommand::instance_only`), but the Drone's.
+/// Every command a Colonists type may show, in any state (`commands`), which the panel's conditions ask the gate about:
+/// the Beacon's menus and its three Warp Ins; a portal's production; the Drone's four, no Cancel (it never transforms
+/// itself, its Beacon does); the Egress Node's F. An unfinished Beacon, portal or node, in a group of its own, shows
+/// its Cancel (an unfinished type has both Cancels, the panel shows the one it is: a site's), and a portal its C
+/// besides. They go to the ActiveGroup only (`PanelCommand::instance_only`), but the Drone's.
 #[test]
 fn the_colonists_commands() {
     use PanelCommand::{

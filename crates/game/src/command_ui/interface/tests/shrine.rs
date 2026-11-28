@@ -1,6 +1,4 @@
-//! The Shrine's panel as plain data (`factions/cults/structures/shrine.md > Placeholder stats`: "**Health
-//! regeneration** (hotkey Q)", "**Energy regeneration** (hotkey W)"; "No cooldowns. Targeting: AwaitingTarget,
-//! left-click a point in vision. **A/S/D/F** release one Recruit of a kind, **V: Eject All**"): its grid, its casts
+//! The Shrine's panel as plain data (`factions/cults/structures/shrine.md > Placeholder stats`): its grid, its casts
 //! greyed by the gate's answer, its releases' counts, and who its commands go to. Its clicks are
 //! `crate::command_ui::resolution`'s tests; in a game: `crates/game/tests/commands/shrine.rs`.
 
@@ -16,9 +14,9 @@ const BOOST: PanelCommand = PanelCommand::Cast(AreaAbility::EnergyRegeneration);
 
 /// The Shrine's DefaultState: Q and W its two casts, labelled with their names' first words and named after the
 /// abilities, each awaiting its point (AwaitingTarget), Q greyed here as the gate refuses it for want of energy (N5's
-/// acceptance: "too little energy greys the command"), saying so when pressed and pressing nothing; A, S, D and F the
-/// releases of one participant of each kind, in the kind buttons' order, with its count, greyed where there are none;
-/// V Eject All. No C, no X and no Z: no rally point, no queue.
+/// acceptance), saying so when pressed and pressing nothing; A, S, D and F the releases of one participant of each
+/// kind, in the kind buttons' order, with its count, greyed where there are none; V Eject All. No C, no X and no Z: no
+/// rally point, no queue.
 #[test]
 fn the_shrines_panel_casts_releases_and_ejects() {
     use ButtonLook::{Common, Disabled};
@@ -86,10 +84,8 @@ fn the_shrines_panel_casts_releases_and_ejects() {
     assert_eq!(press(&shown, q), SlotPress::AwaitTarget(HEAL), "with the energy");
 }
 
-/// "Targeting: AwaitingTarget, left-click a point in vision": a cast awaits its point and is no order: Shift doesn't
-/// queue it (`PanelCommand::queues`: a structure has no order queue, plan decision T76; **Placeholder**). "Groupable
-/// **false** (user, 2026-11-26; Q0118: each press casts from one Shrine)": two Shrines are two groups, and a cast, a
-/// release and an Eject All go to the one Tabbed to, never to both. The Shrine offers no rally point.
+/// The Shrine is Ungroupable: two Shrines are two groups, and a cast, a release and an Eject All go to the one Tabbed
+/// to, never to both. The Shrine offers no rally point.
 #[test]
 fn a_cast_awaits_its_point_and_goes_to_the_one_shrine_tabbed_to() {
     use PanelCommand::{EjectAll, ReleaseOne};

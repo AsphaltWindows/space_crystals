@@ -4,8 +4,7 @@
 
 use super::*;
 
-/// The kinds a Garrison takes in (`factions/cults/structures/garrison.md > Garrisoning > Who can enter`: "Recruits,
-/// Militants, Gunners, and Disciples").
+/// The kinds a Garrison takes in (`factions/cults/structures/garrison.md > Garrisoning > Who can enter`).
 const TAKES: [ObjectKind; 4] = [
     ObjectKind::Recruit,
     ObjectKind::Militant,
@@ -40,13 +39,11 @@ fn garrison_site() -> MapTarget {
     site
 }
 
-/// `systems/controls/interface.md > RightClickResolution` (`factions/cults/units/recruit.md > Right-Click Resolution`:
-/// "Own Garrison → Enter Garrison"; `factions/cults/structures/garrison.md > Garrisoning > Who can enter`: "right-click
-/// own Garrison with eligible infantry selected"): each of the four, and the four together, enter it, under the Enter
-/// pointer. Over its site the Recruit assists and the others move to it (design change 0347 point 4: "a building
-/// under construction can't be entered"), which together is Mixed. A Peacekeeper enters no Garrison: beside them,
-/// Mixed. The Garrison itself resolves no right-click (`factions/cults/structures/garrison.md > Placeholder stats >
-/// Panel`: "Right-click resolution: none (it has no rally point)").
+/// `systems/controls/interface.md > RightClickResolution` (`factions/cults/units/recruit.md > Right-Click Resolution`;
+/// `factions/cults/structures/garrison.md > Garrisoning > Who can enter`): each of the four, and the four together,
+/// enter it, under the Enter pointer. Over its site the Recruit assists and the others move to it, which together is
+/// Mixed. A Peacekeeper enters no Garrison: beside them, Mixed. The Garrison itself resolves no right-click
+/// (`factions/cults/structures/garrison.md > Placeholder stats > Panel`).
 #[test]
 fn the_four_kinds_enter_an_own_garrison_under_the_enter_pointer() {
     use PointerDisplay as D;
@@ -71,12 +68,10 @@ fn the_four_kinds_enter_an_own_garrison_under_the_enter_pointer() {
     }
 }
 
-/// Design change 0378, answering Q0140 (`factions/cults/units/recruit.md > Right-Click Resolution`: "a damaged
-/// enterable building that is **full at the moment of the click** resolves to **Repair** (the pointer shows
-/// Repair)"): over an own Garrison that the sim aims full and damaged (`Aimed::full`, `Aimed::repair`), the Recruit's
-/// right-click is a Repair, under the Repair pointer; the other three kinds, whose types repair nothing, enter it, so
-/// the four together are Mixed. With a free slot the same right-click enters (design change 0325: "**Enter** wins"),
-/// and so it does on a full Garrison with nothing to repair.
+/// `factions/cults/units/recruit.md > Right-Click Resolution`: over an own Garrison that the sim aims full and damaged
+/// (`Aimed::full`, `Aimed::repair`), the Recruit's right-click is a Repair, under the Repair pointer; the other three
+/// kinds, whose types repair nothing, enter it, so the four together are Mixed. With a free slot the same right-click
+/// enters, and so it does on a full Garrison with nothing to repair.
 #[test]
 fn a_full_damaged_garrison_is_the_recruits_to_repair() {
     use PointerDisplay as D;

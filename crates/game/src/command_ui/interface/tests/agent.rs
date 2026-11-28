@@ -21,15 +21,10 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
     panel.get(slot)?.why.map(unavailable_text)
 }
 
-/// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState`: "**Q** Move,
-/// **W** Build Tunnel (moved from A, 2026-11-27 [...]), **A** Attack (user, 2026-11-27: A is Attack on every unit
-/// [...]) (an enemy, or Attack Move on ground), **S** Drop Off Resources, **D** Repair (2026-11-26, matching the
-/// Recruit's panel), **X** Stop. No Hold Position or Patrol buttons." A awaits the target of an Attack. D, Repair,
-/// awaits its target ("Left-click a damaged own Tunnel or Laser Turret to repair it"), with no price. W
-/// enters the Tunnel's placement for the one Agent of the ActiveGroup, its price in Supplies shown, and no other button
-/// has a price. Design change 0359's verification, "The Agent panel shows A: Build Tunnel with no turret option" (W
-/// since 0398): the Agent offers no Build of a Laser Turret, in any state (the Tunnel's ExpandMenu does,
-/// `super::expansions`).
+/// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState` A awaits the target of an Attack. D, Repair, awaits
+/// its target, with no price. W enters the Tunnel's placement for the one Agent of the ActiveGroup, its price in
+/// Supplies shown, and no other button has a price. The Agent offers no Build of a Laser Turret, in any state (the
+/// Tunnel's ExpandMenu does, `super::expansions`).
 #[test]
 fn the_agent_has_q_move_w_build_tunnel_a_attack_s_drop_off_d_repair_and_x_stop() {
     use ButtonLook::{Common, Disabled};
@@ -77,9 +72,8 @@ fn the_agent_has_q_move_w_build_tunnel_a_attack_s_drop_off_d_repair_and_x_stop()
     assert_eq!(recipients(&agent, BUILD), [id(1)]);
 }
 
-/// Design change 0233: "a Build order that can't be paid is refused": W is greyed while the gate would refuse the
-/// Build for want of Supplies, and pressing it says so and starts no placement, its price still
-/// shown. The site's check isn't the button's: the ghost judges each spot.
+/// W is greyed while the gate would refuse the Build for want of Supplies, and pressing it says so and starts no
+/// placement, its price still shown. The site's check isn't the button's: the ghost judges each spot.
 #[test]
 fn build_tunnel_is_greyed_while_the_bank_cant_pay() {
     let agent = Selection::new([(id(1), AGENT)]);
@@ -94,10 +88,10 @@ fn build_tunnel_is_greyed_while_the_bank_cant_pay() {
     assert_eq!(press(&shown_panel, slot(0, 1)), SlotPress::Nothing);
 }
 
-/// `factions/syndicate/units/agent.md > DefaultState commands`: Drop Off is "Always visible, greyed out when Agent is
-/// not carrying resources": it awaits its Tunnel while one of its recipients carries a load (`Modes::carries`), and
-/// goes to every selected Agent, the gate leaving out those that carry nothing; the Build goes to the Agent Tabbed to
-/// alone (Agents are Ungroupable, "each Agent takes exactly one placement").
+/// `factions/syndicate/units/agent.md > DefaultState commands`: Drop Off is always visible, greyed out when the Agent
+/// carries nothing: it awaits its Tunnel while one of its recipients carries a load (`Modes::carries`), and goes to
+/// every selected Agent, the gate leaving out those that carry nothing; the Build goes to the Agent Tabbed to alone
+/// (Agents are Ungroupable).
 #[test]
 fn drop_off_awaits_its_tunnel_while_an_agent_carries_a_load() {
     let agents = Selection::new([(id(1), AGENT), (id(2), AGENT)]);
@@ -113,10 +107,8 @@ fn drop_off_awaits_its_tunnel_while_an_agent_carries_a_load() {
     assert_eq!(recipients(&agents, BUILD), [id(1)]);
 }
 
-/// Design change 0237 (`factions/syndicate/units/agent.md > While the Tunnel is under construction`): "It does
-/// nothing but Cancel: [...] the only command is X Cancel Construction (as for a Colonists building being
-/// transformed)". A site of any type has that panel, its Cancel going to the site as a construction command; it is
-/// not a transformation's Cancel.
+/// `factions/syndicate/units/agent.md > While the Tunnel is under construction`: a site of any type has that panel, its
+/// Cancel going to the site as a construction command; it is not a transformation's Cancel.
 #[test]
 fn a_site_shows_x_cancel_construction_alone() {
     let site = Selection::new([(id(1), GroupType::unfinished(TUNNEL))]);

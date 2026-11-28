@@ -1,8 +1,7 @@
-//! The Prism's panel (`factions/syndicate/units/prism.md > Panel`, designer placeholder, Q0168: "Q Move, R Thrust, X
-//! Stop"): its own grid ([`GRID`]), without an Attack, which comes with the Prism's weapon (the design: "A Attack only
-//! while armed"). Its right-click is the sim's one rule, as every unit's
-//! (`crate::command_ui::resolution::unit_right_click`): a Prism's on an own Tunnel moves to it, being one way only
-//! (`sc_sim::network::one_way`).
+//! The Prism's panel (`factions/syndicate/units/prism.md > Panel`, a designer placeholder): its own grid ([`GRID`]),
+//! without an Attack, which comes with the Prism's weapon (the design). Its right-click is the sim's one rule, as every
+//! unit's (`crate::command_ui::resolution::unit_right_click`): a Prism's on an own Tunnel moves to it, being one way
+//! only (`sc_sim::network::one_way`).
 //! - **R, Thrust** (`super::super::PanelCommand::Thrust`): targeted, a left-click on a point, and queueable. Greyed
 //!   while every Prism of the ActiveGroup has spent its charges, or claimed each one left with a thrust given
 //!   (`sc_sim::Reject::NoCharges`, `sc_sim::Reject::ChargesClaimed`,

@@ -1,19 +1,14 @@
-//! The pointer's look (`systems/controls/hud.md > PointerDisplayType`), placeholders until the art
-//! .
+//! The pointer's look (`systems/controls/hud.md > PointerDisplayType`), placeholders until the art.
 //!
 //! [`PointerLook`] is what the pointer shows this frame: the PointerDisplayType over the map, whether a target is
-//! awaited, and how the object under the cursor relates to the local player. Its image is drawn in code and cached
-//! per look ([`CursorImages`]): an arrow in DefaultState and a crosshair while a target is awaited, coloured by the
+//! awaited, and how the object under the cursor relates to the local player. Its image is drawn in code and cached per
+//! look ([`CursorImages`]): an arrow in DefaultState and a crosshair while a target is awaited, coloured by the
 //! PointerDisplayType (`> Types`: Inactive muted grey; Move green, Attack red, Patrol orange as their indicators;
-//! AttackGround crimson; GatherResources the cyan of the crystals, ReturnResources gold, slice M3-J2; Enter violet,
-//! slice M4-J1; Assist blue and Repair tan, slice M5-J1 (design change 0322: placeholder looks; Repair's shows from
-//! slice M5-N8 on); a Shrine's Cast pink, a placeholder; Mixed, "a generic hybrid cursor" whose visual is TBD,
-//! striped in the Attack red and the Move green),
-//! with a dot in the
-//! relation's colour (own green, enemy red, neutral yellow, as the selection markers) while
-//! it points at an object. With nothing to preview (Inactive, no object, no target awaited) and over the UI, a window
-//! shows the system's arrow. While a building is placed there is no pointer over the map (`> Resolution Rules >
-//! AwaitingPlacement`: "No pointer display type — the building ghost preview serves as the cursor";
+//! AttackGround crimson; GatherResources the cyan of the crystals, ReturnResources gold; Enter violet; Assist blue and
+//! Repair tan; a Shrine's Cast pink, a placeholder; Mixed, striped in the Attack red and the Move green), with a dot in
+//! the relation's colour (own green, enemy red, neutral yellow, as the selection markers) while it points at an object.
+//! With nothing to preview (Inactive, no object, no target awaited) and over the UI, a window shows the system's arrow.
+//! While a building is placed there is no pointer over the map (`> Resolution Rules > AwaitingPlacement`;
 //! `crate::placement`): a window hides its cursor there.
 //!
 //! A window takes the image as its cursor (`CursorIcon`, Bevy's custom cursors). QA runs ignore the real mouse and
@@ -49,17 +44,15 @@ const INACTIVE_COLOR: Color = Color::srgb(0.80, 0.82, 0.86);
 const ATTACK_GROUND_COLOR: Color = Color::srgb(0.90, 0.20, 0.50);
 /// Enter's, a placeholder: the violet of nothing else on the map.
 pub const ENTER_COLOR: Color = Color::srgb(0.62, 0.42, 0.98);
-/// Assist's (slice M5-J1, design change 0322: "Two new pointer types (placeholder looks)"), a placeholder: a
-/// chartreuse of nothing else on the map (player 1's blue would have hidden it).
+/// Assist's, a placeholder: a chartreuse of nothing else on the map (player 1's blue would have hidden it).
 pub const ASSIST_COLOR: Color = Color::srgb(0.78, 1.00, 0.20);
-/// Repair's (slice M5-J1, design change 0322; shown from slice M5-N8's Repair on), a placeholder: a tan of nothing
-/// else on the map.
+/// Repair's, a placeholder: a tan of nothing else on the map.
 pub const REPAIR_COLOR: Color = Color::srgb(0.80, 0.62, 0.40);
 /// A Shrine's Cast, a placeholder: a pink of nothing else on the map, which the ring of the cast's circle
 /// shares (`super::indicators::cast`).
 pub const CAST_COLOR: Color = Color::srgb(1.00, 0.55, 0.88);
-/// The Mixed look (`> Mixed Right-Click Preview`, design change 0063: visual TBD), a placeholder: diagonal stripes
-/// of these two colours, each this many pixels wide.
+/// The Mixed look (`> Mixed Right-Click Preview`: visual TBD), a placeholder: diagonal stripes of these two colours,
+/// each this many pixels wide.
 const MIXED_COLORS: [Color; 2] = [ATTACK_COLOR, MOVE_COLOR];
 const MIXED_STRIPE_PX: f32 = 4.0;
 const OUTLINE: [u8; 4] = [16, 16, 20, 255];
@@ -129,11 +122,10 @@ impl Plugin for CursorPlugin {
     }
 }
 
-/// `> PointerDisplayType > Resolution Rules`: from the local player's ControlState and what is under the cursor,
-/// among the objects it may select and the records of those it remembers, which it may target:
-/// the fog of war hides the others (`crate::fog`). In DefaultState each selected unit resolves the right-click for
-/// itself, with its mode (the Riot Shield), and the pointer shows the one thing they would all do, or Mixed (design
-/// change 0063).
+/// `> PointerDisplayType > Resolution Rules`: from the local player's ControlState and what is under the cursor, among
+/// the objects it may select and the records of those it remembers, which it may target: the fog of war hides the
+/// others (`crate::fog`). In DefaultState each selected unit resolves the right-click for itself, with its mode (the
+/// Riot Shield), and the pointer shows the one thing they would all do, or Mixed.
 fn update_pointer_look(
     mode: Res<ClientMode>,
     actions: Res<ActionState>,
@@ -437,8 +429,7 @@ mod tests {
         assert!(!mixed.is_plain());
     }
 
-    /// Slice M5-J1 (design change 0322: "Two new pointer types (placeholder looks)"): Assist and Repair are arrows of
-    /// their own colours, and so is a Shrine's Cast.
+    /// Assist and Repair are arrows of their own colours, and so is a Shrine's Cast.
     #[test]
     fn assist_and_repair_have_their_own_colours() {
         let looks = [

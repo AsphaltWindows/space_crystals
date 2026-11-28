@@ -1,7 +1,6 @@
 //! The Airfield's panel and the Hornet's as plain data, read from a game (`factions/gdo/structures/airfield.md >
-//! Placeholder stats`: "Panel: **Q** Hornet, **W** Dragonfly (greyed without Propulsion Labs), **X** Cancel Production,
-//! **C** Set Rally Point"; `factions/gdo/units/hornet.md > Placeholder stats`: "Panel: BasicCombatUnitInterfaceState
-//! plus **F: Return to Base**", and `factions/gdo/units/dragonfly.md`'s alike): what the gate says greys them.
+//! Placeholder stats`; `factions/gdo/units/hornet.md > Placeholder stats`, and `factions/gdo/units/dragonfly.md`'s
+//! alike): what the gate says greys them.
 
 use bevy::math::Vec2;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -89,13 +88,11 @@ fn look(panel: &Panel, slot: CommandSlot) -> Option<ButtonLook> {
     panel.get(slot).map(|shown| shown.look)
 }
 
-/// The Airfield's DefaultState: Q trains a Hornet, "HT", at once; W a Dragonfly, "DY", greyed while the player
-/// owns no Propulsion Labs ("Requires a Propulsion Labs"; it held its slot, not available, until slice M6-GL); X
-/// Cancel Production (greyed with nothing queued) and C Set Rally Point, as on every producer. With 1 Supply Q is
-/// greyed, "Not enough Supplies" (the Hornet's 2, design change 0435); with three Hornets assigned and one queued,
-/// "Airfield full" (`factions/gdo/structures/airfield.md > Aircraft Support`: "3 assigned + 1 queued = full"). With
-/// Propulsion Labs W trains a Dragonfly at once, with its 4 Supplies, and is greyed with 3, "Not
-/// enough Supplies".
+/// The Airfield's DefaultState: Q trains a Hornet, `HT`, at once; W a Dragonfly, `DY`, greyed while the player owns no
+/// Propulsion Labs (`Requires a Propulsion Labs`); X Cancel Production (greyed with nothing queued) and C Set Rally
+/// Point, as on every producer. With 1 Supply Q is greyed, `Not enough Supplies` (the Hornet's 2); with three Hornets
+/// assigned and one queued, `Airfield full` (`factions/gdo/structures/airfield.md > Aircraft Support`). With Propulsion
+/// Labs W trains a Dragonfly at once, with its 4 Supplies, and is greyed with 3, `Not enough Supplies`.
 #[test]
 fn the_airfields_q_trains_a_hornet_and_w_a_dragonfly() {
     use ButtonLook::{Common, Disabled};
@@ -165,10 +162,9 @@ fn the_airfields_q_trains_a_hornet_and_w_a_dragonfly() {
     );
 }
 
-/// The Hornet's DefaultState is the BasicCombatUnit's with F Return to Base, "Base", an order at once that Shift
-/// queues, to every Hornet of the ActiveGroup, the Hornet being Groupable ("Groupable true"). Unassigned, its Airfield
-/// gone, F is greyed: "No Airfield assigned" (`systems/mechanics/aircraft_landing.md > Assigned base`: "Return to
-/// Base is unavailable until it is reassigned").
+/// The Hornet's DefaultState is the BasicCombatUnit's with F Return to Base, `Base`, an order at once that Shift
+/// queues, to every Hornet of the ActiveGroup, the Hornet being Groupable. Unassigned, its Airfield gone, F is greyed
+/// (`systems/mechanics/aircraft_landing.md > Assigned base`).
 #[test]
 fn the_hornets_f_returns_it_to_base_unless_it_has_none() {
     use ButtonLook::{Common, Disabled};
@@ -207,11 +203,9 @@ fn the_hornets_f_returns_it_to_base_unless_it_has_none() {
     assert_eq!(press(&unassigned, f), SlotPress::Nothing, "greyed");
 }
 
-/// "Ammo: **5 missiles**, then it must reload at its assigned Airfield": a Hornet with none left can't attack, so its
-/// panel shows no A alone (design change 0399, `systems/controls/interface.md > Standard Slot Assignments`: "Only when
-/// **no** selected unit can attack is A not shown") and greys
-/// its D, "Out of ammo", as the gate refuses both (`Reject::OutOfAmmo`). Beside a Peacekeeper A is the selection's
-/// again; with missiles left both are there.
+/// A Hornet with none left can't attack, so its panel shows no A alone and greys its D, `Out of ammo`, as the gate
+/// refuses both (`Reject::OutOfAmmo`). Beside a Peacekeeper A is the selection's again; with missiles left both are
+/// there.
 #[test]
 fn a_hornet_out_of_ammo_has_no_attack() {
     use ButtonLook::{Common, Disabled};

@@ -25,14 +25,13 @@ fn busy(kind: ObjectKind, constructor: Constructor) -> Conditions {
         })
 }
 
-/// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`:
-/// DefaultState opens BuildMenu[Basic] (Q) and BuildMenu[Advanced] (W); the idle Basic menu constructs a Generator
-/// (Q), a Barracks (W), an Extraction Facility (E), an Arsenal (S, slice M5-K) or a Career Campus (D, slice M5-N9),
-/// and a Radar Station (A) or a Defense System (F), and a Supply Tower (R), greyed while the gate
-/// refuses it for want of a Radar Station ("Requires a Radar Station"); Z is Back; X shows only while something is
-/// constructed or ready. The Advanced menu constructs the Factory (Q), Advanced Mechanics (W) and the
-/// Industrial Powerplant (A), and the Airfield (E), greyed while the gate refuses it for want of an
-/// Advanced Mechanics ("Requires an Advanced Mechanics"), and holds the slot of Propulsion Labs (R), greyed.
+/// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`: DefaultState opens
+/// BuildMenu[Basic] (Q) and BuildMenu[Advanced] (W); the idle Basic menu constructs a Generator (Q), a Barracks (W), an
+/// Extraction Facility (E), an Arsenal (S) or a Career Campus (D), and a Radar Station (A) or a Defense System (F), and
+/// a Supply Tower (R), greyed while the gate refuses it for want of a Radar Station; Z is Back; X shows only while
+/// something is constructed or ready. The Advanced menu constructs the Factory (Q), Advanced Mechanics (W) and the
+/// Industrial Powerplant (A), and the Airfield (E), greyed while the gate refuses it for want of an Advanced Mechanics,
+/// and holds the slot of Propulsion Labs (R), greyed.
 #[test]
 fn the_deployment_center_opens_its_build_menus() {
     use ButtonLook::{Back, Common, Disabled, Group};
@@ -95,7 +94,6 @@ fn the_deployment_center_opens_its_build_menus() {
     );
     assert_eq!(press(&menu, CommandSlot::BACK), SlotPress::Back);
     assert_eq!(basic.back(&dc), InterfaceState::DefaultState);
-    // "Only available if player has sufficient Space Crystals".
     let poor = idle.clone().refusing(Construct(BARRACKS), Reject::InsufficientCrystals);
     let menu = panel(&dc, basic, &poor);
     assert_eq!(menu.get(w).map(|s| s.look), Some(Disabled));
@@ -154,9 +152,9 @@ fn the_deployment_center_opens_its_build_menus() {
 
 /// `factions/gdo/structures/deployment_center.md > BuildMenu (instance constructing)`: X cancels with a full refund and
 /// the other options are unavailable; `factions/gdo/structures/deployment_center.md > BuildMenu (building ready)`: the
-/// ready building's slot becomes "Select completed building", which enters AwaitingPlacement, and
-/// X cancels the ready building; the DefaultState shows X too. AwaitingPlacement marks the building, the rest waits,
-/// and Back returns to the build menu.
+/// ready building's slot becomes Select completed building, which enters AwaitingPlacement, and X cancels the ready
+/// building; the DefaultState shows X too. AwaitingPlacement marks the building, the rest waits, and Back returns to
+/// the build menu.
 #[test]
 fn a_constructing_or_ready_deployment_center_cancels_in_x_and_places_its_building() {
     use ButtonLook::{Back, Common, Disabled, Group, Pending};
@@ -241,9 +239,8 @@ fn a_constructing_or_ready_deployment_center_cancels_in_x_and_places_its_buildin
 }
 
 /// `factions/gdo/economy.md > ExtractionFacility > ObjectInterfaceState[ExtractionFacility]`: DefaultState builds the
-/// plate (Q); while it is constructed Q is Place Plate, greyed (design change 0392; its bar is
-/// `super::place_buttons`'), and X cancels it; once it is ready Q places it and X cancels it. Placement goes back to
-/// DefaultState.
+/// plate (Q); while it is constructed Q is Place Plate, greyed, and X cancels it; once it is ready Q places it and X
+/// cancels it. Placement goes back to DefaultState.
 #[test]
 fn the_extraction_facility_builds_then_places_its_plate() {
     use ButtonLook::{Common, Disabled};
@@ -290,12 +287,10 @@ fn the_extraction_facility_builds_then_places_its_plate() {
     assert_eq!(awaiting.get(CommandSlot::BACK).map(|s| s.look), Some(ButtonLook::Back));
 }
 
-/// One rule for every faction (plan decision T37; `core/tech_and_research.md > Tech Prerequisites`:
-/// "Options whose TechPrerequisite is not met are unavailable in the build menu", and a unit's "on the production
-/// building's panel"): a GDO entry the gate refuses for want of a prerequisite (`Reject::Requires`), here a test
-/// recipe's, the Deployment Center's Barracks or the Barracks' Peacekeeper requiring a Generator (no GDO type in the
-/// game has one yet; `factions/gdo/structures/deployment_center.md > Constructs` gives the later ones theirs), is
-/// greyed and says what it requires, "Requires a Generator", and pressing it does nothing.
+/// One rule for every faction: a GDO entry the gate refuses for want of a prerequisite (`Reject::Requires`), here a
+/// test recipe's, the Deployment Center's Barracks or the Barracks' Peacekeeper requiring a Generator (no GDO type in
+/// the game has one yet; `factions/gdo/structures/deployment_center.md > Constructs` gives the later ones theirs), is
+/// greyed and says what it requires, `Requires a Generator`, and pressing it does nothing.
 #[test]
 fn a_gdo_entry_whose_prerequisite_is_missing_says_so() {
     use PanelCommand::{Construct, Train};
@@ -325,9 +320,9 @@ fn a_gdo_entry_whose_prerequisite_is_missing_says_so() {
     assert_eq!(press(&shown, q), SlotPress::Nothing);
 }
 
-/// No smart-casting (`systems/controls/selection.md > SelectionGroup > No smart-casting`, design change 0071):
-/// Deployment Centers and Extraction Facilities are Ungroupable, each its own SelectionGroup, and a constructor's
-/// command goes to the one whose state the panel shows, never to the other selected ones.
+/// No smart-casting (`systems/controls/selection.md > SelectionGroup > No smart-casting`): Deployment Centers and
+/// Extraction Facilities are Ungroupable, each its own SelectionGroup, and a constructor's command goes to the one
+/// whose state the panel shows, never to the other selected ones.
 #[test]
 fn a_constructors_commands_go_to_the_active_instance_only() {
     use PanelCommand::{CancelConstruction, Construct, PlaceReady};

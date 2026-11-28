@@ -55,10 +55,10 @@ fn state(panel: &Panel, slot: CommandSlot) -> (Option<ButtonLook>, Option<&'stat
     )
 }
 
-/// The Tower's DefaultState: Q trains a Supply Chopper, "SCR", at once; S Schedule Deliveries, "Sched.", which awaits
-/// its station, greyed "No chopper attached" until a chopper is attached to the Tower; X Cancel Production (greyed
-/// with nothing queued) and C Set Rally Point, as on every producer. S goes to every Tower of the ActiveGroup (the
-/// Tower is Groupable), and Shift doesn't queue it.
+/// The Tower's DefaultState: Q trains a Supply Chopper, `SCR`, at once; S Schedule Deliveries, `Sched.`, which awaits
+/// its station, greyed `No chopper attached` until a chopper is attached to the Tower; X Cancel Production (greyed with
+/// nothing queued) and C Set Rally Point, as on every producer. S goes to every Tower of the ActiveGroup (the Tower is
+/// Groupable), and Shift doesn't queue it.
 #[test]
 fn the_supply_towers_s_schedules_deliveries_once_a_chopper_is_attached() {
     use ButtonLook::{Common, Disabled};
@@ -102,11 +102,10 @@ fn the_supply_towers_s_schedules_deliveries_once_a_chopper_is_attached() {
 }
 
 /// The Supply Chopper's DefaultState (`systems/controls/interface.md > CommandPanel > Standard Slot Assignments`'s
-/// letters, placeholders): Q Move, E Hold Position, R Pick Up Supplies, S Drop Off Supplies, D Attach to Tower, X
-/// Stop, F free (no Unload All: the chopper carries Supplies alone); the chopper is unarmed, so A shows only beside a
-/// unit that can attack.
-/// R, S and D await their targets, orders that Shift queues, to every chopper of the ActiveGroup. S is greyed while
-/// none of them carries Supplies, "Not carrying resources".
+/// letters, placeholders): Q Move, E Hold Position, R Pick Up Supplies, S Drop Off Supplies, D Attach to Tower, X Stop,
+/// F free (no Unload All: the chopper carries Supplies alone); the chopper is unarmed, so A shows only beside a unit
+/// that can attack. R, S and D await their targets, orders that Shift queues, to every chopper of the ActiveGroup. S is
+/// greyed while none of them carries Supplies, `Not carrying resources`.
 #[test]
 fn the_supply_choppers_panel_picks_up_drops_off_and_attaches() {
     use ButtonLook::{Common, Disabled};

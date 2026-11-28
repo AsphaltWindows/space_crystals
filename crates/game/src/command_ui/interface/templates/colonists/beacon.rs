@@ -1,17 +1,15 @@
-//! The Beacon's panel (`factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`, design change 0124):
-//! its DefaultState opens the two Warp In menus, whose entries enter the Warp In's placement on the Beacon. No
-//! right-click.
+//! The Beacon's panel (`factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`): its DefaultState opens
+//! the two Warp In menus, whose entries enter the Warp In's placement on the Beacon. No right-click.
 
 use sc_sim::ObjectKind;
 
 use super::super::{BuildMenu, InterfaceTemplate, PanelCommand, PanelTemplate};
 use super::Planned;
 
-/// The Beacon's panel template, with the commands the design names after it (`PanelCommand::name_on`): its menus,
-/// "Q: Warp In (Basic)" and "W: Warp In (Advanced)", the Deployment Center's being "Basic Construction" and
-/// "Advanced Construction"; and the Cancel of a Beacon under deployment (`factions/colonists/economy.md > Beacon
-/// Deployment > While transforming: only Cancel`: "Cancel Deployment / Cancel Warp In"), which is a Beacon from the
-/// first frame (`sc_sim::transform`).
+/// The Beacon's panel template, with the commands the design names after it (`PanelCommand::name_on`): its menus, Q:
+/// Warp In (Basic) and W: Warp In (Advanced), the Deployment Center's being Basic Construction and Advanced
+/// Construction; and the Cancel of a Beacon under deployment (`factions/colonists/economy.md > Beacon Deployment >
+/// While transforming: only Cancel`), which is a Beacon from the first frame (`sc_sim::transform`).
 pub const TEMPLATE: PanelTemplate = PanelTemplate {
     names: &[
         (PanelCommand::BuildMenu(BuildMenu::Basic), "Warp In (Basic)"),
@@ -21,8 +19,8 @@ pub const TEMPLATE: PanelTemplate = PanelTemplate {
     ..PanelTemplate::of(InterfaceTemplate::Beacon)
 };
 
-/// `> Beacon ObjectInterfaceState > DefaultState`: "Q: Warp In (Basic)", "W: Warp In (Advanced)", the two menus
-/// "like the Deployment Center's two build menus" (`PanelCommand::BuildMenu`, opened in `InterfaceState::BuildMenu`).
+/// `> Beacon ObjectInterfaceState > DefaultState`, W: Warp In (Advanced), the two menus like the Deployment Center's
+/// two build menus (`PanelCommand::BuildMenu`, opened in `InterfaceState::BuildMenu`).
 #[rustfmt::skip]
 pub const GRID: [Option<PanelCommand>; 12] = {
     use PanelCommand::BuildMenu as Menu;
@@ -33,7 +31,7 @@ pub const GRID: [Option<PanelCommand>; 12] = {
     ]
 };
 
-/// `> Beacon ObjectInterfaceState > Warp In (Basic)`, "economy and production": Q Egress Node, W Robo Portal, E Bio
+/// `> Beacon ObjectInterfaceState > Warp In (Basic)`, economy and production: Q Egress Node, W Robo Portal, E Bio
 /// Portal, the buildings in the game, and A Alloy Furnace, S Essence Refinery, D Flux Reactor, which aren't yet; Z is
 /// Back (`crate::command_ui::interface::panel`).
 #[rustfmt::skip]
@@ -48,8 +46,8 @@ const WARP_IN_BASIC: [Option<PanelCommand>; 12] = {
     ]
 };
 
-/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`, "tech and defense (each defense next to the building it
-/// requires)": Q Exophysics Engine, W Skylance, E Fusion Core, R Plasma Turret, A Relay Array, S Navigation Spire, D
+/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`, tech and defense (each defense next to the building it
+/// requires): Q Exophysics Engine, W Skylance, E Fusion Core, R Plasma Turret, A Relay Array, S Navigation Spire, D
 /// Psionic Amplifier, F Structural Analyzer, none of which is in the game yet; Z is Back.
 #[rustfmt::skip]
 const WARP_IN_ADVANCED: [Option<PanelCommand>; 12] = {

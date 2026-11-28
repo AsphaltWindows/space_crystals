@@ -26,14 +26,11 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
     panel.get(slot)?.why.map(unavailable_text)
 }
 
-/// Design change 0291's verification, "The ExpandMenu shows nine expansion slots and then the turret": the Tech Tree's
-/// expansions in its order take Q, W, E, R, A, S, D, F and X (design change 0257: "entries take the grid slots in order
-/// (Q, W, E, R, A, S, …)", Z being Back), the Hideout in Q, the Optics Lab in W and the Chemical Plant in E (slice
-/// M4-K), the Vault in R, the Vehicle Assembly in A, the Forge in S and the Aerospace
-/// Assembly in F, the Null Chamber in D, the Orbital Command in X, and the Laser Turret the
-/// tenth, C, greyed by its gate with its prerequisite while the player owns no Optics Lab. Each says
-/// what it builds and, greyed, why; Q, W, E, R, A, S, D, F and X enter their placements, and Z goes back to
-/// DefaultState.
+/// The Tech Tree's expansions in its order take Q, W, E, R, A, S, D, F and X (Z being Back), the Hideout in Q, the
+/// Optics Lab in W and the Chemical Plant in E, the Vault in R, the Vehicle Assembly in A, the Forge in S and the
+/// Aerospace Assembly in F, the Null Chamber in D, the Orbital Command in X, and the Laser Turret the tenth, C, greyed
+/// by its gate with its prerequisite while the player owns no Optics Lab. Each says what it builds and, greyed, why; Q,
+/// W, E, R, A, S, D, F and X enter their placements, and Z goes back to DefaultState.
 #[test]
 fn the_expand_menu_shows_nine_expansion_slots_and_then_the_turret() {
     use ButtonLook::{Back, Common};
@@ -101,11 +98,9 @@ fn the_expand_menu_shows_nine_expansion_slots_and_then_the_turret() {
     );
     assert_eq!(why_text(&without_a_lab, slot(2, 2)), Some("Requires an Optics Lab"));
     assert_eq!(press(&without_a_lab, slot(2, 2)), SlotPress::Nothing);
-    // The Vehicle Assembly's gate greys it the same way: a Tier 1 Tunnel ("Tier Requirement - 2"), and no
-    // Chemical Plant owned ("TechPrerequisite - player owns at least one Chemical Plant"); and the Forge's
-    // and the Aerospace Assembly's theirs: a Tunnel below Tier 2 or 3, and no Vehicle Assembly or Forge owned;
-    // and the Null Chamber's: a Tunnel below Tier 2, and no Hideout owned; and the Vault's: no Hideout owned
-    // ("Tier Requirement - 1").
+    // The Vehicle Assembly's gate greys it the same way: a Tier 1 Tunnel, and no Chemical Plant owned; and the Forge's
+    // and the Aerospace Assembly's theirs: a Tunnel below Tier 2 or 3, and no Vehicle Assembly or Forge owned; and the
+    // Null Chamber's: a Tunnel below Tier 2, and no Hideout owned; and the Vault's: no Hideout owned.
     let tier = |kind, tier| (Reject::TierRequirement { kind, tier }, "This Tunnel's tier is too low");
     let gates = [
         (slot(0, 3), VAULT, (Reject::Requires(HIDEOUT), "Requires a Hideout")),
@@ -171,11 +166,9 @@ fn the_expand_menu_is_the_sims_list() {
 }
 
 /// `factions/syndicate/tunnel_menus.md > ExpandMenu`: an expansion is greyed while this Tunnel can't build it, with the
-/// gate's reason (`Sim::can_expand`; design change 0162): an operation under way ("begins construction if the Tunnel
-/// is not already performing an operation"), a Tier Requirement above this Tunnel's tier ("Expansion types whose Tier
-/// Requirement exceeds this Tunnel's tier are visible but greyed out"), a TechPrerequisite not met ("its
-/// TechPrerequisite (if any) is satisfied anywhere in the Tunnel Network", slice M4-K: the design's Vault requires a
-/// Hideout), or a bank that can't pay. A greyed entry does nothing when pressed.
+/// gate's reason (`Sim::can_expand`): an operation under way, a Tier Requirement above this Tunnel's tier, a
+/// TechPrerequisite not met (satisfied anywhere in the Tunnel Network: the Vault requires a Hideout), or a bank that
+/// can't pay. A greyed entry does nothing when pressed.
 #[test]
 fn an_expansion_is_greyed_with_the_gates_reason() {
     let tunnel = Selection::new([(id(1), TUNNEL)]);
@@ -197,9 +190,9 @@ fn an_expansion_is_greyed_with_the_gates_reason() {
     }
 }
 
-/// The ExpandMenu and its entries are the Tunnel's own ("**this** Tunnel's tier"): with two Tunnels selected
-/// (Ungroupable), they go to the one Tabbed to; the menu holds while a Tunnel is the ActiveGroup, and only then.
-/// Only a Tunnel offers an expansion, and only one in the game.
+/// The ExpandMenu and its entries are the Tunnel's own: with two Tunnels selected (Ungroupable), they go to the one
+/// Tabbed to; the menu holds while a Tunnel is the ActiveGroup, and only then. Only a Tunnel offers an expansion, and
+/// only one in the game.
 #[test]
 fn the_expand_menu_belongs_to_the_active_tunnel() {
     let conditions = Conditions::default();
@@ -225,10 +218,9 @@ fn the_expand_menu_belongs_to_the_active_tunnel() {
     assert_eq!(PanelCommand::Expand(HIDEOUT).tunnel(), None, "it waits for its click");
 }
 
-/// `factions/syndicate/tunnel_menus.md > ExpandMenu`: "Click an expansion type: [...] enters AwaitingPlacement for that
-/// expansion"; `factions/syndicate/tunnel_menus.md > Expansions under construction`: "**Z**: returns to ExpandMenu".
-/// While it is placed, the menu stays on the panel with the expansion marked and the others waiting, and the placement
-/// holds while its Tunnel is the ActiveGroup.
+/// `factions/syndicate/tunnel_menus.md > ExpandMenu`; `factions/syndicate/tunnel_menus.md > Expansions under
+/// construction`. While it is placed, the menu stays on the panel with the expansion marked and the others waiting, and
+/// the placement holds while its Tunnel is the ActiveGroup.
 #[test]
 fn an_expansion_is_placed_from_the_menu_and_z_goes_back_to_it() {
     let tunnel = Selection::new([(id(1), TUNNEL)]);
@@ -258,9 +250,8 @@ fn an_expansion_is_placed_from_the_menu_and_z_goes_back_to_it() {
     assert_eq!(look(CommandSlot::BACK), Some(ButtonLook::Back));
 }
 
-/// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: "A ghost preview of the expansion follows the
-/// cursor within the Tunnel Area": the footprint nearest the cursor's that lies wholly within the area, the cursor's
-/// own while it does.
+/// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: the footprint nearest the cursor's that lies
+/// wholly within the area, the cursor's own while it does.
 #[test]
 fn the_ghost_stays_within_the_tunnel_area() {
     let area = TileRect::new(TilePos::new(14, 13), 8, 8);

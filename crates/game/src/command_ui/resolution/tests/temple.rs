@@ -13,11 +13,9 @@ fn temple() -> MapTarget {
     temple
 }
 
-/// `factions/cults/structures/temple.md > Recruit Staffing`: "Recruits enter the Temple to staff its research
-/// (right-click own Temple with Recruits selected → Enter Temple). Only Recruits can staff research." A Recruit's
-/// right-click on an own Temple enters it, under the Enter pointer; a Militant's moves to it, and beside a Recruit
-/// shows Mixed. The Temple itself resolves no right-click: it has no rally point (its panel has no C; **Placeholder
-/// (not in the design)**).
+/// `factions/cults/structures/temple.md > Recruit Staffing` A Recruit's right-click on an own Temple enters it, under
+/// the Enter pointer; a Militant's moves to it, and beside a Recruit shows Mixed. The Temple itself resolves no
+/// right-click: it has no rally point (its panel has no C; **Placeholder (not in the design)**).
 #[test]
 fn recruits_enter_an_own_temple_which_has_no_right_click() {
     use PointerDisplay as D;

@@ -1,7 +1,6 @@
-//! The Artillery Rig's two panels as plain data, read from a game (`factions/gdo/units/artillery_rig.md >
-//! Placeholder stats`: "Panel: BasicCombatUnitInterfaceState plus **R: Deploy** (mobile) / **R: Undeploy** (deployed);
-//! the mobile Rig has no attack commands"; `> Modes`): what a deploy under way and the deployed Rig's standstill grey,
-//! R's bar, and the type a deploying Rig is judged as. In a game: `crates/game/tests/commands/artillery_rig_ui.rs`.
+//! The Artillery Rig's two panels as plain data, read from a game (`factions/gdo/units/artillery_rig.md > Placeholder
+//! stats`; `> Modes`): what a deploy under way and the deployed Rig's standstill grey, R's bar, and the type a
+//! deploying Rig is judged as. In a game: `crates/game/tests/commands/artillery_rig_ui.rs`.
 
 use bevy::math::Vec2;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -53,10 +52,10 @@ fn why(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
 }
 
 /// The mobile Rig's DefaultState is the BasicCombatUnit's without its attack commands (no A while no selected unit can
-/// attack, no D), its W Reverse (a TrackedVehicle), with R Deploy, "Deploy": a vehicle deploy into the deployed type,
+/// attack, no D), its W Reverse (a TrackedVehicle), with R Deploy, `Deploy`: a vehicle deploy into the deployed type,
 /// at once, an order that Shift queues, to every Rig of the ActiveGroup, the Rig being Groupable. The deployed Rig's is
-/// the BasicCombatUnit's with its A and its D, Attack Ground, and R Undeploy, "Undep.", into the mobile type; its Move,
-/// Reverse and Patrol are greyed, "Cannot move while deployed", as the gate would refuse them, its Hold Position and
+/// the BasicCombatUnit's with its A and its D, Attack Ground, and R Undeploy, `Undep.`, into the mobile type; its Move,
+/// Reverse and Patrol are greyed, `Cannot move while deployed`, as the gate would refuse them, its Hold Position and
 /// Stop not. Beside a Peacekeeper, Move goes on: the Peacekeeper takes it.
 #[test]
 fn the_mobile_rigs_r_deploys_it_and_the_deployed_ones_undeploys_it() {
@@ -115,11 +114,11 @@ fn the_mobile_rigs_r_deploys_it_and_the_deployed_ones_undeploys_it() {
     assert_eq!(look(&panel_of(&t, &with_pk), q), Some(Common), "the Peacekeeper moves");
 }
 
-/// While the mobile Rig deploys, its R is greyed ("**Undeploy is only available once deployment is complete**"), "Still
-/// switching modes", with the deploy's progress on its bar, the sim's; its Move stays (the order is held), and it is
-/// judged as the type it becomes: its panel shows A, Attack, and it may attack. Once deployed, its type's panel is the
-/// deployed one's, R Undeploy lit, no bar. Undeploying, the deployed Rig's R is greyed in turn, its Move lit (held for
-/// the mobile type), and no A shows: the mobile Rig has no attack.
+/// While the mobile Rig deploys, its R is greyed, `Still switching modes`, with the deploy's progress on its bar, the
+/// sim's; its Move stays (the order is held), and it is judged as the type it becomes: its panel shows A, Attack, and
+/// it may attack. Once deployed, its type's panel is the deployed one's, R Undeploy lit, no bar. Undeploying, the
+/// deployed Rig's R is greyed in turn, its Move lit (held for the mobile type), and no A shows: the mobile Rig has no
+/// attack.
 #[test]
 fn while_it_deploys_its_r_is_greyed_with_the_progress_on_its_bar_and_it_is_judged_as_its_new_type() {
     use ButtonLook::{Common, Disabled};

@@ -1,5 +1,4 @@
-//! The indicators' colours (`systems/controls/hud.md > Color language`; design change 0201's gathering
-//! markers).
+//! The indicators' colours (`systems/controls/hud.md > Color language`;'s gathering markers).
 
 use super::*;
 
@@ -21,9 +20,8 @@ fn indicator_colours_follow_the_colour_language() {
     assert_eq!(order_color(OrderKind::DropOff(ObjectId(3))), Some(RETURN_COLOR));
 }
 
-/// Design change 0201: each gathering marker has a colour none of the others has, the colour language's
-/// (`systems/controls/hud.md > Color language`) included; their shapes are the drawing's own
-/// (`gathering::draw`).
+/// Each gathering marker has a colour none of the others has, the colour language's (`systems/controls/hud.md > Color
+/// language`) included; their shapes are the drawing's own (`gathering::draw`).
 #[test]
 fn the_gathering_markers_have_colours_of_their_own() {
     let mut colors: Vec<[u8; 4]> = GatheringMarker::ALL

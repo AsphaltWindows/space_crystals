@@ -8,7 +8,7 @@ use super::{BuildMenu, PanelCommand, can_target_ground, constructs, cults, grid,
 use crate::selection::GroupType;
 
 /// The commands of an unfinished building, the Cancels of its two panels ([`TRANSFORMING_GRID`], [`SITE_GRID`]), and
-/// the C of one that will produce or release units ([`super::unfinished_grid`], design change 0396), in order.
+/// the C of one that will produce or release units ([`super::unfinished_grid`]), in order.
 const UNFINISHED: [PanelCommand; 3] = [
     PanelCommand::SetRallyPoint,
     PanelCommand::CancelConstruction,
@@ -21,17 +21,15 @@ fn unfinished_offers(kind: sc_sim::ObjectKind, command: PanelCommand) -> bool {
     UNFINISHED.contains(&command) && (command != PanelCommand::SetRallyPoint || takes_rally(kind))
 }
 
-/// Every command objects of type `ty` (a kind: a finished one) may show, in any state ([`state_grid`]): an
-/// unfinished building's Cancel, the Cancel of a transformation ([`TRANSFORMING_GRID`], design change 0185) or of a
-/// site's construction ([`SITE_GRID`], design change 0237), whichever it is, and the C of one that will produce
-/// or release units; a finished type's DefaultState grid, and a constructor's buildings to
-/// construct and to place (from its Place slot too, the Deployment Center's E: design change 0388), and its two
-/// Cancels; a Beacon's buildings to warp
-/// in; a Tunnel's EjectMenu tiles and the expansions of its ExpandMenu; a pool building's KindMenus' entries, every
-/// kind's; an Altar's AugmentMenus' tiles and entries, every type's and state's; a Recruit's buildings
-/// of its Construct menus (slice M5-J1: [`menu_builds`]); a research structure's keys, each of its technologies' and
-/// the same in progress (slice M5-N3, `PanelCommand::Researching`); each of a unit's toggles both ways, as
-/// its key shows it (`PanelCommand::Toggle`). In order, each once.
+/// Every command objects of type `ty` (a kind: a finished one) may show, in any state ([`state_grid`]): an unfinished
+/// building's Cancel, the Cancel of a transformation ([`TRANSFORMING_GRID`]) or of a site's construction
+/// ([`SITE_GRID`]), whichever it is, and the C of one that will produce or release units; a finished type's
+/// DefaultState grid, and a constructor's buildings to construct and to place (from its Place slot too, the Deployment
+/// Center's E), and its two Cancels; a Beacon's buildings to warp in; a Tunnel's EjectMenu tiles and the expansions of
+/// its ExpandMenu; a pool building's KindMenus' entries, every kind's; an Altar's AugmentMenus' tiles and entries,
+/// every type's and state's; a Recruit's buildings of its Construct menus; a research structure's keys, each of its
+/// technologies' and the same in progress; each of a unit's toggles both ways, as its key shows it
+/// (`PanelCommand::Toggle`). In order, each once.
 pub fn commands(ty: impl Into<GroupType>) -> Vec<PanelCommand> {
     let GroupType { kind, unfinished } = ty.into();
     if unfinished {
@@ -88,26 +86,23 @@ pub fn commands(ty: impl Into<GroupType>) -> Vec<PanelCommand> {
 }
 
 /// Whether objects of type `ty` (a kind: a finished one) offer `command`. An unfinished building, in a group of its
-/// own "as if it were another type", offers its Cancel (`factions/colonists/economy.md > Beacon
-/// Deployment > While transforming: only Cancel`, [`TRANSFORMING_GRID`]; a site, design change 0237, its Cancel
-/// Construction, [`SITE_GRID`]: the type doesn't say which, the panel shows the one it is), and nothing else
-/// but its C if it will produce or release units (design change 0396: [`unfinished_offers`]). A finished one offers
-/// what its grid has ([`grid`]), and a conditional command only when the type can (`> BasicCombatUnitInterfaceState`:
-/// Reverse with the UnitBase's CanReverse, AttackGround with the AttackType's CanTargetGround). A constructor offers
-/// its own buildings (its `Constructs` list), from its Place slot too if it has one (the Deployment Center's E:
-/// `super::place_slot`), and its Cancels, a Beacon the buildings of its Constructs List; a
-/// building or a unit that isn't in the game is offered by no one (design change 0124: "shown but unavailable"). A
-/// build menu is offered while it shows something: the Deployment Center's W, Advanced Construction, opens on its
-/// greyed buildings, none of which it constructs yet, as the Beacon's Warp In (Advanced) opens, on its
-/// unavailable buildings. A type whose DefaultState opens the EjectMenu, the
-/// Tunnel, offers its tiles, and one that opens the ExpandMenu, the Tunnel, the expansions in the game
-/// (`sc_sim::defs::EXPAND_MENU`), each a type a Tunnel builds (`StructureDef::expansion`). A pool building offers its
-/// KindMenus' trainings and Releases, an Altar its AugmentMenus' tiles, orders and Releases (slice
-/// M5-N1b). A worker offers the Build its grid has (the Agent's) and those of the build menus it opens (the Recruit's
-/// Construct menus, slice M5-J1: [`menu_builds`]). A research structure offers the Research of each technology it
-/// researches (`StructureDef::research`), its keys showing their line's next level, and the same in progress (slice
-/// M5-N3). A unit with tanks offers each tank's toggle both ways, its key showing the way a press switches it
-/// (`PanelCommand::Toggle`).
+/// own, offers its Cancel (`factions/colonists/economy.md > Beacon Deployment > While transforming: only Cancel`,
+/// [`TRANSFORMING_GRID`]; a site, its Cancel Construction, [`SITE_GRID`]: the type doesn't say which, the panel shows
+/// the one it is), and nothing else but its C if it will produce or release units. A finished one offers what its grid
+/// has ([`grid`]), and a conditional command only when the type can (`> BasicCombatUnitInterfaceState`: Reverse with
+/// the UnitBase's CanReverse, AttackGround with the AttackType's CanTargetGround). A constructor offers its own
+/// buildings (its `Constructs` list), from its Place slot too if it has one (the Deployment Center's E:
+/// `super::place_slot`), and its Cancels, a Beacon the buildings of its Constructs List; a building or a unit that
+/// isn't in the game is offered by no one. A build menu is offered while it shows something: the Deployment Center's W,
+/// Advanced Construction, opens on its greyed buildings, none of which it constructs yet, as the Beacon's Warp In
+/// (Advanced) opens, on its unavailable buildings. A type whose DefaultState opens the EjectMenu, the Tunnel, offers
+/// its tiles, and one that opens the ExpandMenu, the Tunnel, the expansions in the game (`sc_sim::defs::EXPAND_MENU`),
+/// each a type a Tunnel builds (`StructureDef::expansion`). A pool building offers its KindMenus' trainings and
+/// Releases, an Altar its AugmentMenus' tiles, orders and Releases. A worker offers the Build its grid has (the
+/// Agent's) and those of the build menus it opens (the Recruit's Construct menus: [`menu_builds`]). A research
+/// structure offers the Research of each technology it researches (`StructureDef::research`), its keys showing their
+/// line's next level, and the same in progress. A unit with tanks offers each tank's toggle both ways, its key showing
+/// the way a press switches it (`PanelCommand::Toggle`).
 pub fn offers(ty: impl Into<GroupType>, command: PanelCommand) -> bool {
     let GroupType { kind, unfinished } = ty.into();
     if unfinished {
@@ -161,8 +156,7 @@ pub fn offers(ty: impl Into<GroupType>, command: PanelCommand) -> bool {
 }
 
 /// The Builds of the build menus objects of `kind` open, in their slots' order: a Recruit's Construct menus' buildings
-/// in the game (slice M5-J1, `super::cults::construct_menu`). None for another type: the Deployment Center's menus
-/// construct, a Beacon's warp in.
+/// in the game. None for another type: the Deployment Center's menus construct, a Beacon's warp in.
 fn menu_builds(kind: sc_sim::ObjectKind) -> impl Iterator<Item = PanelCommand> {
     let opens = grid(kind);
     BuildMenu::ALL

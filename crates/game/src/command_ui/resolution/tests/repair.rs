@@ -1,7 +1,5 @@
-//! The Repair's clicks and pointers: the right-click's Repair, which an Enter beats (design change 0325;
-//! `factions/cults/units/recruit.md > Right-Click Resolution`, `factions/syndicate/units/agent.md > Right-Click
-//! Resolution`), the sim's one rule, previewed by the pointer; and D Repair's target, whose pointer judges it for the
-//! selected units' types.
+//! The Repair's clicks and pointers: the right-click's Repair, which an Enter beats, the sim's one rule, previewed by
+//! the pointer; and D Repair's target, whose pointer judges it for the selected units' types.
 
 use super::*;
 
@@ -48,11 +46,10 @@ fn tunnel() -> MapTarget {
     })
 }
 
-/// "Damaged own building or vehicle (completed) → Repair, **unless the building can be entered** by the selection:
-/// then **Enter** wins" (the Recruit's); "Own Tunnel (not carrying resources) → Enter (also when damaged: Enter wins
-/// over Repair)", "Damaged own Laser Turret → Repair" (the Agent's). A Recruit with a load drops it off at a damaged
-/// Storage, the rule before. Each unit resolves its own: an Agent repairs no Storage and moves to it, a Militant
-/// repairs nothing, so either beside a Recruit is Mixed.
+/// (the Recruit's); the Agent's: Enter over an own Tunnel when not carrying resources (also when damaged: Enter wins
+/// over Repair), Repair over a damaged own Laser Turret. A Recruit with a load drops it off at a damaged Storage. Each
+/// unit resolves its own: an Agent repairs no Storage and moves to it, a Militant repairs nothing, so either beside a
+/// Recruit is Mixed.
 #[test]
 fn the_right_click_repairs_a_damaged_own_object_unless_it_enters() {
     use PointerDisplay as D;
@@ -76,13 +73,12 @@ fn the_right_click_repairs_a_damaged_own_object_unless_it_enters() {
     assert_eq!(PointerDisplay::of_order(OrderKind::Repair(id(4))), D::Repair);
 }
 
-/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: "**D: Repair** — [...]
-/// Left-click a damaged own building or vehicle to repair it"; the Agent's "a damaged own Tunnel or Laser Turret". A
-/// click on a damaged own object gives a Repair, one the selection may enter too
-/// (`factions/cults/units/recruit.md > Right-Click Resolution`: "Repair those with **D: Repair**"), under the Repair pointer while one of the selected units repairs its kind
-/// (`sc_sim::repair::repairs`), Inactive while none does: the gate would refuse it (`Reject::CantRepair`). Anything
-/// else is an invalid target: an own object at full HP or under construction, an enemy, a patch,
-/// the ground.
+/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`; the Agent's, a damaged own
+/// Tunnel or Laser Turret. A click on a damaged own object gives a Repair, one the selection may enter too
+/// (`factions/cults/units/recruit.md > Right-Click Resolution`), under the Repair pointer while one of the selected
+/// units repairs its kind (`sc_sim::repair::repairs`), Inactive while none does: the gate would refuse it
+/// (`Reject::CantRepair`). Anything else is an invalid target: an own object at full HP or under construction, an
+/// enemy, a patch, the ground.
 #[test]
 fn d_repair_takes_a_damaged_own_object_that_its_units_repair() {
     use PointerDisplay as D;

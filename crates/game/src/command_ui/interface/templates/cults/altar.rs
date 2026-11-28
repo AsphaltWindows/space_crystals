@@ -1,23 +1,14 @@
-//! The Altar's panel (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`, slice M5-N1b):
-//! "Augmenting is a three-stage selection: **unit type → current AugmentationState → Augmentation to apply**. Each click
-//! in the third stage queues one more order; there is no separate confirm step. Z returns to the previous stage at
-//! every stage." Built from the Altar's `ProductionDef::augment`, as a pool building's KindMenus are from its recipes
-//! (`super::armory`):
-//! - DefaultState ([`GRID`]): the unit type tiles, "**Q: Recruit**", "**W: Militant**", "**E: Gunner**", "**R:
-//!   Disciple**", each with its count; "**A: Eject All**", "**X: Cancel Production**" and "**C: Set Rally Point**";
-//! - AugmentMenu\[UnitType\] ([`type_menu`]): "**Q: Unaugmented**", "**W: Enhanced Constitution only**", "**E: Improved
-//!   Metabolism only**", "**R: Fully augmented** — enabled when there are any (only Release is possible)", each with its
-//!   count; Z back to DefaultState;
-//! - AugmentMenu\[UnitType, State\] ([`state_menu`]): "Shows only the Augmentations the selected group is missing", each
-//!   in its slot ("From Unaugmented: **Q: Enhanced Constitution**, **W: Improved Metabolism**, **E: Both**"; "From
-//!   Enhanced Constitution only: **W: Improved Metabolism**"; "From Improved Metabolism only: **Q: Enhanced
-//!   Constitution**"), and "In every state: **A: Release**"; Z back to AugmentMenu\[UnitType\].
-//!   "Each click queues one order (CommandIssuingTransition) and stays in this menu so further clicks queue more."
+//! The Altar's panel (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`). Built from the Altar's
+//! `ProductionDef::augment`, as a pool building's KindMenus are from its recipes (`super::armory`):
+//! - DefaultState ([`GRID`]): the unit type tiles, each with its count, and Eject All, Cancel Production and Set Rally
+//!   Point;
+//! - AugmentMenu\[UnitType\] ([`type_menu`]): the state tiles, each with its count; Z back to DefaultState;
+//! - AugmentMenu\[UnitType, State\] ([`state_menu`]): the Augmentations the selected group is missing, each in its
+//!   slot, and Release; Z back to AugmentMenu\[UnitType\]. Each click queues one order and stays in the menu so further
+//!   clicks queue more.
 //!
-//! Its right-click sets the rally point (`> Right-click resolution`: "Right-click Ground: issues SetRallyPoint command to
-//! that location; Right-click Object: issues SetRallyPoint command to that object"), as a producing structure's. It is
-//! Ungroupable (design change 0348 point 5), so each command goes to the one Tabbed to
-//! (`super::super::super::is_common`), as at the Armory.
+//! Its right-click sets the rally point (`> Right-click resolution`), as a producing structure's. It is Ungroupable, so
+//! each command goes to the one Tabbed to (`super::super::super::is_common`), as at the Armory.
 
 use sc_sim::{AugmentOrder, ObjectKind, RecruitKind};
 
@@ -63,7 +54,7 @@ pub fn type_menu(unit: ObjectKind) -> [Option<PanelCommand>; 12] {
 }
 
 /// The slot of `order` in an AugmentMenu\[UnitType, State\]: the same in every state, Q Enhanced Constitution, W
-/// Improved Metabolism and E Both ("From Enhanced Constitution only: **W: Improved Metabolism**").
+/// Improved Metabolism and E Both.
 fn order_slot(order: AugmentOrder) -> usize {
     match order {
         AugmentOrder::EnhancedConstitution => 0,
@@ -73,9 +64,8 @@ fn order_slot(order: AugmentOrder) -> usize {
 }
 
 /// AugmentMenu\[`unit`, `state`\] of a `kind` Altar, slot by slot (`CommandSlot::all` order): each order of its
-/// `ProductionDef::augment` that a unit in `state` may take (`AugmentOrder::fits`: "An order can only target a unit that
-/// is missing every Augmentation the order applies"), in its slot; none from Fully augmented; A: Release. Z is Back, to
-/// AugmentMenu\[`unit`\] (`super::super::super::InterfaceState::back`).
+/// `ProductionDef::augment` that a unit in `state` may take (`AugmentOrder::fits`), in its slot; none from Fully
+/// augmented; A: Release. Z is Back, to AugmentMenu\[`unit`\] (`super::super::super::InterfaceState::back`).
 pub fn state_menu(kind: ObjectKind, unit: ObjectKind, state: RecruitKind) -> [Option<PanelCommand>; 12] {
     let mut grid = [None; 12];
     let production = kind.def().structure.as_ref().and_then(|s| s.production.as_ref());

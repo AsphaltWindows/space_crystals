@@ -1,19 +1,17 @@
 //! The Supply Chopper's panel (`factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`). The
-//! design gives no letters but F's:
-//! **Placeholder (the letters, not in the design)**, from `systems/controls/interface.md > CommandPanel > Standard Slot
-//! Assignments` and the other units' panels: Q Move, E Hold Position and X Stop, their BasicCombatUnitInterfaceState
-//! slots; R Pick Up Supplies, the slot the units' own commands take; S Drop Off Supplies, the Agent's Drop Off's; D
-//! Attach to Tower, and F, Unload All, which the design names. The chopper has no Load button
-//! (`factions/gdo/units/supply_chopper.md > Unit Transport`). The chopper is unarmed: its A is the selection's
-//! ([`super::super::attack_slot`]),
-//! shown only beside a unit that can attack.
+//! design gives no letters but F's: **Placeholder (the letters, not in the design)**, from
+//! `systems/controls/interface.md > CommandPanel > Standard Slot Assignments` and the other units' panels: Q Move, E
+//! Hold Position and X Stop, their BasicCombatUnitInterfaceState slots; R Pick Up Supplies, the slot the units' own
+//! commands take; S Drop Off Supplies, the Agent's Drop Off's; D Attach to Tower, and F, Unload All, which the design
+//! names. The chopper has no Load button (`factions/gdo/units/supply_chopper.md > Unit Transport`). The chopper is
+//! unarmed: its A is the selection's ([`super::super::attack_slot`]), shown only beside a unit that can attack.
 //! - **R, Pick Up Supplies** ([`PanelCommand::PickUpSupplies`]) awaits a Supply Delivery Station.
 //! - **S, Drop Off Supplies** ([`PanelCommand::DropOffSupplies`]) awaits an own Supply Tower, greyed while none of its
 //!   choppers carries Supplies (`sc_sim::Reject::NothingToDeliver`).
 //! - **D, Attach to Tower** ([`PanelCommand::AttachToTower`]) awaits an own Supply Tower.
 //! - **F, Unload All** ([`PanelCommand::UnloadAllAt`]) awaits a point, queueable, greyed while no chopper carries a
 //!   unit (`sc_sim::Reject::NothingInside`); R, S and D are greyed while every chopper carries units
-//!   (`sc_sim::Reject::CarriesUnits`; "One kind at a time", `factions/gdo/units/supply_chopper.md > Cargo`).
+//!   (`sc_sim::Reject::CarriesUnits`; `factions/gdo/units/supply_chopper.md > Cargo`).
 //!
 //! Its right-click on an own unit its hold takes, with no Supplies aboard and the places free, is Load
 //! (`sc_sim::orders::resolution::Rule::Load`); a unit's on the chopper is Enter (`Rule::Enter`). The passengers show as

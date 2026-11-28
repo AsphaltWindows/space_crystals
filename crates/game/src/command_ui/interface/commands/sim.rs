@@ -24,10 +24,10 @@ impl PanelCommand {
     }
 
     /// The ability of an ability command issued at once (`sc_sim::Command::Ability`): Raise Shield's raises, Lower
-    /// Shield's lowers (each type's panel has the one that turns its shields the other way, design change 0173),
-    /// Convert's flips the target form, a Drone Operator's Build Drone buys one, a Disciple's
-    /// Mirage casts it, and a tank's toggle switches it the way its key says. Set Drop-off's waits for
-    /// its target, the drop-off (`crate::command_ui::resolution::target_resolution`).
+    /// Shield's lowers (each type's panel has the one that turns its shields the other way), Convert's flips the target
+    /// form, a Drone Operator's Build Drone buys one, a Disciple's Mirage casts it, and a tank's toggle switches it the
+    /// way its key says. Set Drop-off's waits for its target, the drop-off
+    /// (`crate::command_ui::resolution::target_resolution`).
     pub fn ability(self) -> Option<Ability> {
         match self {
             PanelCommand::RaiseShield => Some(Ability::RiotShield { raise: true }),
@@ -94,17 +94,16 @@ impl PanelCommand {
         }
     }
 
-    /// Whether the sim has a command for it yet: a building or a unit that isn't in the game has none at all (Reverse
-    /// has had an order since slice M5-V2, AttackGround since slice M4-O). A StateOnlyTransition needs
-    /// none (a build menu, the Egress Node's F). A Temple's key in progress has its line's Research, which the gate
-    /// refuses meanwhile (`PanelCommand::Researching`).
+    /// Whether the sim has a command for it yet: a building or a unit that isn't in the game has none at all. A
+    /// StateOnlyTransition needs none (a build menu, the Egress Node's F). A Temple's key in progress has its line's
+    /// Research, which the gate refuses meanwhile (`PanelCommand::Researching`).
     pub fn has_sim_command(self) -> bool {
         !matches!(self, PanelCommand::Planned(_))
     }
 
     /// The building it constructs, places, warps in or builds: a build menu's entry, a ready building's slot, the
-    /// Deployment Center's E: Place, an ExpandMenu entry, a worker's Build (an Agent's, a
-    /// Recruit's Construct menu entry: slice M5-J1).
+    /// Deployment Center's E: Place, an ExpandMenu entry, a worker's Build (an Agent's, a Recruit's Construct menu
+    /// entry).
     pub fn building(self) -> Option<ObjectKind> {
         match self {
             PanelCommand::Construct(kind)

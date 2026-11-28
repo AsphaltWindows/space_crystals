@@ -1,8 +1,6 @@
-//! The Temple's panel as plain data (`factions/cults/structures/temple.md > Placeholder stats`: "Panel:
-//! **Q** Enhanced Constitution (next level), **W** Improved Metabolism (next level), **A/S/D/F** release one Recruit of
-//! a kind (README > Choosing Recruits, Release and Eject All), **V: Eject All** (staff leave), **X: Cancel** (last
-//! research)"): its grid, its keys following the gate's answers, its releases' counts, and who its commands go to. In
-//! a game: `crates/game/tests/commands/temple.rs`.
+//! The Temple's panel as plain data (`factions/cults/structures/temple.md > Placeholder stats`): its grid, its keys
+//! following the gate's answers, its releases' counts, and who its commands go to. In a game:
+//! `crates/game/tests/commands/temple.rs`.
 
 use sc_sim::{HoldCommand, RecruitKind, Tech};
 
@@ -21,11 +19,11 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
     panel.get(slot)?.why.map(unavailable_text)
 }
 
-/// The Temple's DefaultState with no research done: Q and W each line's Level 1, labelled with its line's initials
-/// and its level and named after the technology; A, S, D and F the releases of one Recruit of each kind, in the kind
+/// The Temple's DefaultState with no research done: Q and W each line's Level 1, labelled with its line's initials and
+/// its level and named after the technology; A, S, D and F the releases of one Recruit of each kind, in the kind
 /// buttons' order, with the count of its staff of the kind, greyed where the gate refuses them for want of one
-/// (`Reject::NoRecruit`: "it is greyed if there are none"); X Cancel Production, the last research; V Eject All. Each
-/// is issued at once: Q its Research, A its release of one Recruit, V the Eject All. No C and no Z: no rally point.
+/// (`Reject::NoRecruit`); X Cancel Production, the last research; V Eject All. Each is issued at once: Q its Research,
+/// A its release of one Recruit, V the Eject All. No C and no Z: no rally point.
 #[test]
 fn the_temples_panel_researches_releases_and_ejects() {
     use ButtonLook::{Common, Disabled};
@@ -92,13 +90,11 @@ fn the_temples_panel_researches_releases_and_ejects() {
     }
 }
 
-/// `factions/cults/structures/temple.md > Placeholder stats`: "a Level 2 can't be queued until its Level 1 has
-/// **completed** (its key shows "In progress" meanwhile)". A key shows its line's next level as the gate has it: Level
-/// 1 "In progress" while the gate refuses it as under way (queued or in progress at any of the player's structures),
-/// greyed, saying so when pressed and pressing nothing; Level 2 once Level 1 is completed, greyed "Requires a
-/// Cathedral" while the gate wants one, and in progress in its turn; nothing once both are completed
-/// (`core/tech_and_research.md > Research > Shared Rules` 4: "Once completed, it no longer appears in any research
-/// menu"). Each line's key follows its own line.
+/// `factions/cults/structures/temple.md > Placeholder stats`. A key shows its line's next level as the gate has it:
+/// Level 1 `In progress` while the gate refuses it as under way (queued or in progress at any of the player's
+/// structures), greyed, saying so when pressed and pressing nothing; Level 2 once Level 1 is completed, greyed
+/// `Requires a Cathedral` while the gate wants one, and in progress in its turn; nothing once both are completed
+/// (`core/tech_and_research.md > Research > Shared Rules`). Each line's key follows its own line.
 #[test]
 fn a_key_shows_its_lines_next_level_and_in_progress() {
     use ButtonLook::{Common, Disabled};
@@ -156,11 +152,11 @@ fn a_key_shows_its_lines_next_level_and_in_progress() {
     }
 }
 
-/// The Temple is Groupable (`factions/cults/structures/temple.md > Placeholder stats`: "Groupable true"): two
-/// Temples are one group, a Research goes to both, of which the sim takes one (`sc_sim::ProductionCommand::Research`,
-/// design change 0083), and so do a release of one Recruit and an Eject All, each Temple letting its own out. With a
-/// Barracks beside them, X is common, as a Barracks' X is with another producer's. It has no rally point: its panel
-/// has no Set Rally Point (its right-click: `crate::command_ui::resolution`'s tests).
+/// The Temple is Groupable (`factions/cults/structures/temple.md > Placeholder stats`): two Temples are one group, a
+/// Research goes to both, of which the sim takes one (`sc_sim::ProductionCommand::Research`), and so do a release of
+/// one Recruit and an Eject All, each Temple letting its own out. With a Barracks beside them, X is common, as a
+/// Barracks' X is with another producer's. It has no rally point: its panel has no Set Rally Point (its right-click:
+/// `crate::command_ui::resolution`'s tests).
 #[test]
 fn temples_group_and_have_no_rally_point() {
     use PanelCommand::{CancelProduction, EjectAll, ReleaseOne, Research};

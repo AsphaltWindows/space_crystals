@@ -1,18 +1,16 @@
 //! The Deployment Center's panel (`factions/gdo/structures/deployment_center.md >
-//! ObjectInterfaceState[DeploymentCenter]`): its DefaultState opens the build menus ([`BuildMenu`], design change
-//! 0104), whose entries construct; once a building is ready, its entry enters AwaitingPlacement
-//! (`super::super::state_grid`), and so does its DefaultState's E: Place ([`PLACE_SLOT`], design change 0388). It
-//! produces no units and has no right-click.
+//! ObjectInterfaceState[DeploymentCenter]`): its DefaultState opens the build menus ([`BuildMenu`]), whose entries
+//! construct; once a building is ready, its entry enters AwaitingPlacement (`super::super::state_grid`), and so does
+//! its DefaultState's E: Place ([`PLACE_SLOT`]). It produces no units and has no right-click.
 
 use super::super::{BuildMenu, InterfaceTemplate, PanelCommand, PanelTemplate};
 
 /// The Deployment Center's panel template.
 pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::DeploymentCenter);
 
-/// `> ObjectInterfaceState[DeploymentCenter] > DefaultState commands`: "Q: Basic Construction"
-/// and "W: Advanced Construction", which open the build menus. Its E, Place ([`PLACE_SLOT`]), and its X, Cancel
-/// Construction or Cancel Ready Building, show only while it constructs or holds a building ready
-/// (`super::super::state_grid`).
+/// `> ObjectInterfaceState[DeploymentCenter] > DefaultState commands` and W: Advanced Construction, which open the
+/// build menus. Its E, Place ([`PLACE_SLOT`]), and its X, Cancel Construction or Cancel Ready Building, show only while
+/// it constructs or holds a building ready (`super::super::state_grid`).
 #[rustfmt::skip]
 pub const GRID: [Option<PanelCommand>; 12] = {
     use PanelCommand::BuildMenu as Menu;
@@ -23,20 +21,16 @@ pub const GRID: [Option<PanelCommand>; 12] = {
     ]
 };
 
-/// `> ObjectInterfaceState[DeploymentCenter] > DefaultState commands`: "**E: Place** (user,
-/// 2026-11-27; letter: designer placeholder) [...] Shown whenever CurrentConstruction or ReadyToPlace is set, with the
-/// building's icon" (`PanelCommand::Place`), the index of its slot in [`GRID`].
+/// `> ObjectInterfaceState[DeploymentCenter] > DefaultState commands` (`PanelCommand::Place`), the index of its slot in
+/// [`GRID`].
 pub const PLACE_SLOT: usize = 2;
 
-/// `> BuildMenu[Basic]`, slot by slot: "[Q] Generator [W] Barracks [E] Extraction Facility [R] Supply Tower / [A]
-/// Radar Station [S] Arsenal [D] Career Campus [F] Defense System". The Generator, the Barracks and the Extraction
-/// Facility, the Arsenal and the Career Campus (slice M5-N9,
-/// design change 0328) it constructs, the last two greyed while the player owns no Barracks (their TechPrerequisite:
-/// the gate's `Reject::Requires`, "Requires a Barracks"), and the Radar Station, greyed while the player owns
-/// no Generator, and the Defense System, greyed while they own no Radar Station or no Arsenal ("Requires a Radar
-/// Station", "Requires an Arsenal"), and the Supply Tower, greyed while they own no Radar Station ("Requires a
-/// Radar Station"; `factions/gdo/economy.md > SupplyTower > TechPrerequisite`). Z is Back and X the constructor's
-/// Cancel (`super::super::state_grid`).
+/// `> BuildMenu[Basic]`, slot by slot. The Generator, the Barracks and the Extraction Facility, the Arsenal and the
+/// Career Campus it constructs, the last two greyed while the player owns no Barracks (their TechPrerequisite: the
+/// gate's `Reject::Requires`), and the Radar Station, greyed while the player owns no Generator, and the Defense
+/// System, greyed while they own no Radar Station or no Arsenal, and the Supply Tower, greyed while they own no Radar
+/// Station (`factions/gdo/economy.md > SupplyTower > TechPrerequisite`). Z is Back and X the constructor's Cancel
+/// (`super::super::state_grid`).
 #[rustfmt::skip]
 const BASIC_MENU: [Option<PanelCommand>; 12] = {
     use sc_sim::ObjectKind::{
@@ -50,13 +44,10 @@ const BASIC_MENU: [Option<PanelCommand>; 12] = {
     ]
 };
 
-/// `> BuildMenu[Advanced]` ("the Factory and everything that follows it"), slot by slot: "[Q] Factory [W] Advanced
-/// Mechanics [E] Airfield [R] Propulsion Labs / [A] Industrial Powerplant". The Factory, Advanced Mechanics and
-/// the Industrial Powerplant it constructs, each greyed while the player owns none of the one before it (their
-/// TechPrerequisites: the gate's `Reject::Requires`, "Requires a Barracks", "Requires a Factory", "Requires an
-/// Advanced Mechanics"), the Airfield, greyed while they own no Advanced Mechanics ("Requires an Advanced
-/// Mechanics"), and Propulsion Labs, greyed while they own no Airfield ("Requires an Airfield"); it held its
-/// slot, greyed, from slice M6-GK until slice M6-GL. The menu opens on them (`super::super::offers`).
+/// `> BuildMenu[Advanced]`, slot by slot. The Factory, Advanced Mechanics and the Industrial Powerplant it constructs,
+/// each greyed while the player owns none of the one before it (their TechPrerequisites: the gate's
+/// `Reject::Requires`), the Airfield, greyed while they own no Advanced Mechanics, and Propulsion Labs, greyed while
+/// they own no Airfield. The menu opens on them (`super::super::offers`).
 #[rustfmt::skip]
 const ADVANCED_MENU: [Option<PanelCommand>; 12] = {
     use sc_sim::ObjectKind::{AdvancedMechanics, Airfield, Factory, IndustrialPowerplant, PropulsionLabs};

@@ -1,8 +1,7 @@
-//! The Cults' panels as plain data: the Recruitment Hall's, read from a game, which has no X (design change
-//! 0342); the Armory's: a kind of Recruit first, then its KindMenu, each command to
-//! the one Armory Tabbed to (design change 0348 point 5); the Gunworks', the Machine Shop's and the Scrap Hangar's,
-//! empty; and the Garrison's, its Eject All. The Armory's panel in a game, its counts and
-//! its presses, is `crates/game/tests/commands/armory.rs`'s.
+//! The Cults' panels as plain data: the Recruitment Hall's, read from a game, which has no X; the Armory's: a kind of
+//! Recruit first, then its KindMenu, each command to the one Armory Tabbed to; the Gunworks', the Machine Shop's and
+//! the Scrap Hangar's, empty; and the Garrison's, its Eject All. The Armory's panel in a game, its counts and its
+//! presses, is `crates/game/tests/commands/armory.rs`'s.
 
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{Faction, HoldCommand, PlayerId, RecruitKind, SpawnAt, TilePos};
@@ -26,9 +25,8 @@ pub(super) fn counted(panel: &Panel) -> Vec<(CommandSlot, PanelButton, ButtonLoo
 
 /// `factions/cults/structures/recruitment_hall.md > ObjectInterfaceState[RecruitmentHall]`: C Set Rally Point alone,
 /// with no Train, as the Hall recruits by itself (`factions/cults/structures/recruitment_hall.md > Production
-/// Behavior`), and no X (design change 0342: "Recruits can't be cancelled. The X button is removed"), before its first
-/// step or with a Recruit in production: X's slot is empty and its key does nothing. C awaits its target, and the
-/// Hall's right-click sets the rally point (its Production template).
+/// Behavior`), and no X, before its first step or with a Recruit in production: X's slot is empty and its key does
+/// nothing. C awaits its target, and the Hall's right-click sets the rally point (its Production template).
 #[test]
 fn the_hall_has_c_alone_and_no_x() {
     use ButtonLook::Common;
@@ -62,11 +60,10 @@ fn the_hall_has_c_alone_and_no_x() {
     assert_eq!(InterfaceTemplate::of(HALL), Some(InterfaceTemplate::Production));
 }
 
-/// `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]` and design change 0337
-/// (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): "DefaultState: **Q** Plain, **W**
-/// Constitution, **E** Metabolism, **R** Both (each enters KindMenu[kind]); **A** Eject All; **C** Set Rally Point;
-/// **X** Cancel Production". Each kind's button shows its count of free Recruits inside, "greyed if there are none",
-/// saying so; a kind with some opens its KindMenu, A ejects at once, X cancels at once and C awaits the rally point.
+/// `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]` and (`factions/cults/structures/README.md >
+/// Choosing Recruits, Release and Eject All`). Each kind's button shows its count of free Recruits inside, greyed if
+/// there are none, saying so; a kind with some opens its KindMenu, A ejects at once, X cancels at once and C awaits the
+/// rally point.
 #[test]
 fn the_armory_picks_a_kind_of_recruit_first() {
     use ButtonLook::{Common, Disabled};
@@ -111,14 +108,10 @@ fn the_armory_picks_a_kind_of_recruit_first() {
     assert_eq!(InterfaceTemplate::of(ARMORY), Some(InterfaceTemplate::PoolProducer));
 }
 
-/// Design change 0337: KindMenu[kind] has "the building's production options, using Recruits of that kind (e.g.
-/// Armory: **Q** Train Militant, **W** Train Gunner [...]), plus **A: Release**; **Z** back. Clicks stay in the menu so
-/// they can be repeated." Q trains a Militant of a Recruit of the kind and A releases one, both at once; W trains a
-/// Gunner, greyed while the gate refuses it for want of a Gunworks
-/// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "**W: Train Gunner** [...] and the player
-/// owns at least one Gunworks (TechPrerequisite)": `Reject::Requires`), saying so: "Requires a Gunworks". The menu
-/// stays open while no Recruit of its kind is left (its entries greyed by the gate then), and Z goes back to
-/// DefaultState.
+/// KindMenu[kind] has Q trains a Militant of a Recruit of the kind and A releases one, both at once; W trains a Gunner,
+/// greyed while the gate refuses it for want of a Gunworks (`factions/cults/structures/armory.md >
+/// ObjectInterfaceState[Armory]`: `Reject::Requires`), saying so. The menu stays open while no Recruit of its kind is
+/// left (its entries greyed by the gate then), and Z goes back to DefaultState.
 #[test]
 fn a_kind_menu_trains_and_releases_recruits_of_its_kind() {
     use ButtonLook::{Back, Common, Disabled};
@@ -197,11 +190,9 @@ fn a_kind_menu_trains_and_releases_recruits_of_its_kind() {
     assert!(!still_valid(menu, &armory, false, &conditions), "not commandable");
 }
 
-/// Design change 0348 point 5 (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: "Cults
-/// production buildings (Armory, Altar, Cathedral, Chop Shop, Airstrip) are Ungroupable: a command goes to one
-/// building"): two selected Armories are two SelectionGroups, and every command of the panel, X and C too, which a
-/// Barracks shares with the other Barracks of the selection (`production_commands_go_to_every_selected_barracks`),
-/// goes to the one Tabbed to, a group command.
+/// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: two selected Armories are two
+/// SelectionGroups, and every command of the panel, X and C too, which a Barracks shares with the other Barracks of the
+/// selection (`production_commands_go_to_every_selected_barracks`), goes to the one Tabbed to, a group command.
 #[test]
 fn each_command_goes_to_the_armory_tabbed_to() {
     use PanelCommand::{CancelProduction, EjectAll, KindMenu, Release, SetRallyPoint, TrainFrom};
@@ -234,10 +225,10 @@ fn each_command_goes_to_the_armory_tabbed_to() {
     assert!(is_common(&one, CancelProduction), "the ActiveGroup is all of it");
 }
 
-/// The Gunworks and the Machine Shop "Until its research is designed ... [have] no panel commands"
-/// (`factions/cults/structures/gunworks.md`, `factions/cults/structures/machine_shop.md`), and the Scrap Hangar "No
-/// panel commands (it only unlocks)" (`factions/cults/structures/scrap_hangar.md`): one of each, complete and selected,
-/// shows an empty panel, alone or together.
+/// The Gunworks and the Machine Shop have no panel commands (`factions/cults/structures/gunworks.md`,
+/// `factions/cults/structures/machine_shop.md`), nor does the Scrap Hangar
+/// (`factions/cults/structures/scrap_hangar.md`): one of each, complete and selected, shows an empty panel, alone or
+/// together.
 #[test]
 fn the_tech_buildings_have_no_commands() {
     let player = PlayerId(1);
@@ -267,11 +258,10 @@ fn the_tech_buildings_have_no_commands() {
     assert!(shown.is_empty());
 }
 
-/// `factions/cults/structures/garrison.md > Placeholder stats > Panel`: "**A: Eject All** (everyone
-/// inside leaves); **X: Cancel construction** while being built". A Garrison shows A alone, which lets everyone out at
-/// once, greyed by the gate's refusal while it is empty (`Reject::NothingInside`); it is Groupable (its placeholder
-/// stats: "Groupable true"), so two Garrisons both take it, a common command, unlike a pool building's. Its site shows
-/// X Cancel Construction alone, as every site does.
+/// `factions/cults/structures/garrison.md > Placeholder stats > Panel`. A Garrison shows A alone, which lets everyone
+/// out at once, greyed by the gate's refusal while it is empty (`Reject::NothingInside`); it is Groupable (its
+/// placeholder stats), so two Garrisons both take it, a common command, unlike a pool building's. Its site shows X
+/// Cancel Construction alone, as every site does.
 #[test]
 fn the_garrison_shows_eject_all_and_its_site_its_cancel() {
     use ButtonLook::{Common, Disabled};

@@ -1,12 +1,9 @@
-//! The circle of a cast that awaits its point (plan §N5: "the AwaitingTarget cursor, with a 4 GU ring";
-//! `factions/cults/structures/shrine.md > Placeholder stats`: "circle of radius 4 grid units"): while a Shrine's Q or W
-//! awaits its point, a ring on the ground around the point under the pointer, of the ability's radius, following the
-//! terrain's height, with a faint fill, so that the player sees which units the cast would reach ("a unit is affected
-//! when its **centre** is inside"). In the Cast pointer's pink over a point the player sees now
+//! The circle of a cast that awaits its point: while a Shrine's Q or W awaits its point, a ring on the ground around
+//! the point under the pointer, of the ability's radius, following the terrain's height, with a faint fill, so that the
+//! player sees which units the cast would reach. In the Cast pointer's pink over a point the player sees now
 //! (`crate::command_ui::cursor::CAST_COLOR`; `sc_sim::Sim::sees_point`), else in a muted grey: a click there would be
-//! an invalid target. A Radar Station's Scan shows the circle it reveals, "a circle of radius **6 grid
-//! units**" (`factions/gdo/structures/radar_station.md > Placeholder stats`), pink anywhere on the map, seen or not
-//! ("left-click any point on the map"), grey off it ([`takes_point`]). Placeholder look.
+//! an invalid target. A Radar Station's Scan shows the circle it reveals, (`factions/gdo/structures/radar_station.md >
+//! Placeholder stats`), pink anywhere on the map, seen or not, grey off it ([`takes_point`]). Placeholder look.
 
 use std::f32::consts::TAU;
 

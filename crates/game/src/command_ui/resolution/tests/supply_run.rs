@@ -137,10 +137,10 @@ fn the_supply_runs_commands_take_a_station_or_an_own_tower() {
     assert_eq!(pointer_display(awaiting, &towers, &ground), D::Inactive);
 }
 
-/// The Chopper's right-click on an own unit its hold takes is Load, "only if the chopper is not carrying
-/// Supplies and has room" (`sc_sim::orders::resolution::Rule::Load`): not with Supplies aboard, nor with no room left
-/// for the unit; a Peacekeeper's on the Chopper is Enter. Its F awaits a point, which gives an Unload All there under
-/// the Move pointer, and nothing else does.
+/// The Chopper's right-click on an own unit its hold takes is Load, only if the chopper carries no Supplies and has
+/// room (`sc_sim::orders::resolution::Rule::Load`): not with Supplies aboard, nor with no room left for the unit; a
+/// Peacekeeper's on the Chopper is Enter. Its F awaits a point, which gives an Unload All there under the Move pointer,
+/// and nothing else does.
 #[test]
 fn a_choppers_right_click_loads_an_own_unit_and_its_f_unloads_at_a_point() {
     use PointerDisplay as D;

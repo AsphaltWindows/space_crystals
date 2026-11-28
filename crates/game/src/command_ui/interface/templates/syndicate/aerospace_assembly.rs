@@ -1,10 +1,8 @@
-//! The Aerospace Assembly's panel (`factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`: "Panel:
-//! **Q** Phantom, **W** Specter, **E** Prism, **X** Cancel Production, **C** Set Rally Point"; slice M6-SD): the
-//! Production template (plan decision T23, `super::super::production_grid`), as the Hideout's ([`super::hideout`]); its
-//! right-click sets the rally point. Q is its recipe, the Phantom's, trained into the Tunnel Network behind an Optics
-//! Lab (plan decision T96; "**Phantom** (requires an Optics Lab)"), which the gate greys it for; E trains the Prism,
-//! greyed by the gate without an Orbital Command; W holds the unit it doesn't train yet, not available ([`Planned`])
-//! until its slice: M6-SA's Specter, whose recipe takes its slot.
+//! The Aerospace Assembly's panel (`factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`): the
+//! Production template, as the Hideout's ([`super::hideout`]); its right-click sets the rally point. Q is its recipe,
+//! the Phantom's, trained into the Tunnel Network behind an Optics Lab, which the gate greys it for; E trains the
+//! Prism, greyed by the gate without an Orbital Command; W holds the unit it doesn't train yet, not available
+//! ([`Planned`]): the Specter, whose recipe takes its slot when it goes in.
 
 use sc_sim::ObjectKind;
 

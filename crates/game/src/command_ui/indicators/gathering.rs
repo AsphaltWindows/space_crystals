@@ -1,25 +1,20 @@
-//! The gathering markers (`systems/controls/hud.md > CommandIndicators > Gathering markers`; design
-//! change 0201 point 4, answering Q0052): "Gather, Drop Off and Set Drop-off each have their **own distinct marker**
-//! on the target object, not the Move marker", and "Like all indicators, they are shown only to the owner while the
-//! unit is selected". Their looks are TBD ("an art choice"): placeholders until the art, each with a shape and
-//! a colour of its own ([`GatheringMarker`]), around the target as the player knows it (`super::targets`, slice
-//! M3-K2a: a patch remembered in the fog keeps its marker on its record).
+//! The gathering markers (`systems/controls/hud.md > CommandIndicators > Gathering markers`), shown only to the owner
+//! while the unit is selected. Their looks are TBD: placeholders until the art, each with a shape and a colour of its
+//! own ([`GatheringMarker`]), around the target as the player knows it (`super::targets`: a patch remembered in the fog
+//! keeps its marker on its record).
 //!
-//! - The **Gather marker** (`systems/controls/hud.md > Indicator assignments`: "Gather (sets the source:
-//!   crystal patch, refinery's output) | Object | Gather marker"): four corner brackets round the source, in the
-//!   GatherResources pointer's cyan, on a worker's current Gather, and on its queued ones while Shift is held. The
-//!   order follows the worker from patch to patch, and the marker with it. No refinery is in the
-//!   game yet.
-//! - The **Return Resources marker** ("Drop Off (return resources to an Egress Node or refinery) | Object | Return
-//!   Resources marker"): a ring with four arrowheads pointing in, in the ReturnResources pointer's gold, on a Drop
-//!   Off's drop-off.
-//! - The **Set Drop-off marker** ("Set Drop-off | Object | Set Drop-off marker"): a dashed ring in a violet of its own,
-//!   wider than the other rings so that it shows round a Drop Off's on the same node, on the AssignedDropOff of each
-//!   selected worker ([`drop_off_indicators`]). Set Drop-off Location applies at once and leaves the AssignedDropOff it
-//!   sets (`sc_sim::Ability::SetDropOff`: it "only updates AssignedDropOff"), as Set Rally Point leaves a rally point;
-//!   so the marker shows as a rally point's does, while the worker is selected, on the drop-off it
-//!   has now. That is also one its first Gather assigned (`factions/colonists/units/drone.md > Assigned Drop-off >
-//!   Auto-assignment`), the one its InfoPanel names. A reading: the design gives the marker, not when it shows.
+//! - The **Gather marker** (`systems/controls/hud.md > Indicator assignments`): four corner brackets round the source,
+//!   in the GatherResources pointer's cyan, on a worker's current Gather, and on its queued ones while Shift is held.
+//!   The order follows the worker from patch to patch, and the marker with it. No refinery is in the game yet.
+//! - The **Return Resources marker**: a ring with four arrowheads pointing in, in the ReturnResources pointer's gold,
+//!   on a Drop Off's drop-off.
+//! - The **Set Drop-off marker**: a dashed ring in a violet of its own, wider than the other rings so that it shows
+//!   round a Drop Off's on the same node, on the AssignedDropOff of each selected worker ([`drop_off_indicators`]). Set
+//!   Drop-off Location applies at once and leaves the AssignedDropOff it sets (`sc_sim::Ability::SetDropOff`: it only
+//!   updates AssignedDropOff), as Set Rally Point leaves a rally point; so the marker shows as a rally point's does,
+//!   while the worker is selected, on the drop-off it has now. That is also one its first Gather assigned
+//!   (`factions/colonists/units/drone.md > Assigned Drop-off > Auto-assignment`), the one its InfoPanel names. A
+//!   reading: the design gives the marker, not when it shows.
 //!
 //! An order's marker flashes as the order is given (`super::Flash`), a Gather's and a Drop Off's too. Set Drop-off
 //! isn't an order and gives no flash, as a rally point gives none.
@@ -57,9 +52,9 @@ const DASH_SEGMENTS: usize = 48;
 pub enum GatheringMarker {
     /// "Gather marker": on a Gather's source.
     Gather,
-    /// "Return Resources marker": on a Drop Off's drop-off.
+    /// The Return Resources marker: on a Drop Off's drop-off.
     ReturnResources,
-    /// "Set Drop-off marker": on a worker's AssignedDropOff, the one Set Drop-off sets.
+    /// The Set Drop-off marker: on a worker's AssignedDropOff, the one Set Drop-off sets.
     SetDropOff,
 }
 

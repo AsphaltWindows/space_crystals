@@ -1,6 +1,5 @@
 //! The Robo Portal's panel (`factions/colonists/structures/robo_portal.md > Robo Portal ObjectInterfaceState`): the
-//! Production template (design change 0124: "Standard production panel, same conventions as GDO's Barracks"), "Q
-//! Drone, W Scout, X, C".
+//! Production template, with Q Drone, W Scout, X and C.
 
 use super::super::{InterfaceTemplate, PanelTemplate};
 use super::Planned;

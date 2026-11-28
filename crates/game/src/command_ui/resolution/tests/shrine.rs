@@ -19,12 +19,10 @@ fn shrine() -> MapTarget {
     shrine
 }
 
-/// `factions/cults/structures/shrine.md > Placeholder stats`: "Targeting: AwaitingTarget, left-click a point in
-/// vision"; `factions/cults/structures/shrine.md > Abilities`: "cast on an area anywhere the player currently has
-/// vision". A click on a point the player sees casts there: on the ground, and on the ground under an object, own or
-/// enemy, which the cast doesn't aim at (**Placeholder**: "a point"); the pointer shows Cast. On a point the player doesn't see now, nothing (an invalid
-/// target: plan §N5's "a click outside vision gives "invalid target" feedback"), under the Inactive pointer. Each of the
-/// two casts its own ability.
+/// `factions/cults/structures/shrine.md > Placeholder stats`; `factions/cults/structures/shrine.md > Abilities`. A
+/// click on a point the player sees casts there: on the ground, and on the ground under an object, own or enemy, which
+/// the cast doesn't aim at (**Placeholder**: a point); the pointer shows Cast. On a point the player doesn't see now,
+/// nothing (an invalid target), under the Inactive pointer. Each of the two casts its own ability.
 #[test]
 fn a_cast_takes_a_point_in_vision() {
     use PointerDisplay as D;
@@ -52,11 +50,9 @@ fn a_cast_takes_a_point_in_vision() {
     );
 }
 
-/// `factions/cults/structures/shrine.md > Ritual Participation`: "Recruits enter the Shrine to take part in the ritual
-/// (right-click own Shrine with Recruits selected → Enter Shrine). Only Recruits can participate." A Recruit's
-/// right-click on an own Shrine enters it, under the Enter pointer; a Militant's moves to it, and beside a Recruit shows
-/// Mixed. The Shrine itself resolves no right-click: it has no rally point (its panel has no C; **Placeholder (not in
-/// the design)**).
+/// `factions/cults/structures/shrine.md > Ritual Participation` A Recruit's right-click on an own Shrine enters it,
+/// under the Enter pointer; a Militant's moves to it, and beside a Recruit shows Mixed. The Shrine itself resolves no
+/// right-click: it has no rally point (its panel has no C; **Placeholder (not in the design)**).
 #[test]
 fn recruits_enter_an_own_shrine_which_has_no_right_click() {
     use PointerDisplay as D;

@@ -1,6 +1,5 @@
-//! The Recruit's clicks and pointers: `factions/cults/units/recruit.md > Right-Click Resolution`, the
-//! sim's one rule, previewed by the pointer (design change 0322's Assist pointer, 0347 point 4's site that no one
-//! enters), and S Assist Construction's target.
+//! The Recruit's clicks and pointers: `factions/cults/units/recruit.md > Right-Click Resolution`, the sim's one rule,
+//! previewed by the pointer, and S Assist Construction's target.
 
 use super::*;
 
@@ -49,11 +48,9 @@ fn storage() -> MapTarget {
     })
 }
 
-/// `> Right-Click Resolution`: "In-progress own building → Assist Construction", whatever it will be: over an Armory
-/// under construction too, which no one enters (design change 0347 point 4: "a building under construction can't be
-/// entered"); "Own Armory → Enter Armory" once it stands; "Space Crystal patch → Gather"; "Own Storage (carrying Space
-/// Crystals) → Drop off resources", and a Move to it without a load; "Enemy unit/building → Attack (melee)". The
-/// pointer previews each (design change 0322: "Assist, over an own building under construction"). A Militant builds
+/// `> Right-Click Resolution`, whatever it will be: over an Armory under construction too, which no one enters; Enter
+/// once it stands; Gather over a Space Crystal patch; Drop Off over an own Storage when carrying Space Crystals, and a
+/// Move to it without a load; Attack (melee) on an enemy unit or building. The pointer previews each. A Militant builds
 /// nothing and enters no Armory: beside a Recruit, Mixed.
 #[test]
 fn a_recruit_assists_a_site_enters_an_armory_and_gathers() {
@@ -78,11 +75,9 @@ fn a_recruit_assists_a_site_enters_an_armory_and_gathers() {
     assert_eq!(PointerDisplay::of_order(OrderKind::Assist(id(4))), D::Assist);
 }
 
-/// `> Recruit ObjectInterfaceState > DefaultState commands`: "**S: Assist Construction** — targeted command
-/// (StateOnlyTransition). Left-click an in-progress own building to join construction": a click on an own site gives
-/// the recipients an Assist, under the Assist pointer; anything else is an invalid target, and
-/// the pointer is Inactive there. No right-click here is a Repair: nothing is damaged (the Repair's are
-/// `super::repair`'s, slice M5-N8).
+/// `> Recruit ObjectInterfaceState > DefaultState commands`: a click on an own site gives the recipients an Assist,
+/// under the Assist pointer; anything else is an invalid target, and the pointer is Inactive there. No right-click here
+/// is a Repair: nothing is damaged (the Repair's are `super::repair`'s).
 #[test]
 fn assist_construction_takes_an_own_site() {
     use PointerDisplay as D;

@@ -7,10 +7,10 @@ use sc_sim::Ability;
 
 use super::*;
 
-/// "Cursor over resource (resource gatherer selected): GatherResources"; "Cursor over drop-off point (resource
-/// gatherer carrying resources): ReturnResources". An empty Drone moves to its node: Move. Each
-/// unit resolves its own right-click, so Drones with a combat unit, or loaded with empty ones over the node, would do
-/// different things: Mixed (`systems/controls/hud.md > PointerDisplayType > Mixed Right-Click Preview`).
+/// A gatherer over a resource shows GatherResources, and one carrying resources over a drop-off point ReturnResources.
+/// An empty Drone moves to its node: Move. Each unit resolves its own right-click, so Drones with a combat unit, or
+/// loaded with empty ones over the node, would do different things: Mixed (`systems/controls/hud.md >
+/// PointerDisplayType > Mixed Right-Click Preview`).
 #[test]
 fn a_gatherer_previews_gathering_and_returning() {
     use PointerDisplay as D;
@@ -31,10 +31,9 @@ fn a_gatherer_previews_gathering_and_returning() {
     assert_eq!(PointerDisplay::of_order(OrderKind::DropOff(id(3))), D::ReturnResources);
 }
 
-/// `factions/colonists/units/drone.md > S: Set Drop-off Location`: "Left-click an Egress Node or own refinery sets it
-/// as the selected Drone(s)' AssignedDropOff": a click on the player's own node gives the ability, anything else
-/// nothing (an invalid target, design change 0065). The pointer shows ReturnResources over the node (placeholder: no
-/// rule for AwaitingTarget\[SetDropOffLocation\]), Inactive elsewhere. A node under Warp In is no drop-off yet
+/// `factions/colonists/units/drone.md > S: Set Drop-off Location`: a click on the player's own node gives the ability,
+/// anything else nothing (an invalid target). The pointer shows ReturnResources over the node (placeholder: no rule for
+/// AwaitingTarget\[SetDropOffLocation\]), Inactive elsewhere. A node under Warp In is no drop-off yet
 /// (`Aimed::drop_off` is false, as the gate has it).
 #[test]
 fn set_drop_off_takes_an_own_node() {

@@ -1,5 +1,5 @@
-//! The Egress Node's panel (`factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`, slice
-//! M3-J2): "F: Select Returning Drones" (design change 0124: "Egress Node: F"), its one command. No right-click.
+//! The Egress Node's panel (`factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`), its one
+//! command. No right-click.
 
 use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate};
 

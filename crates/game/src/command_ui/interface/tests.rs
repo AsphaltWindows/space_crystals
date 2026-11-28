@@ -127,11 +127,10 @@ fn a_resource_has_no_commands() {
     assert_eq!(InterfaceTemplate::of(ObjectKind::CrystalPatch), None);
 }
 
-/// `systems/controls/interface.md > CommandPanel`: a common command goes to the whole selection; a command only
-/// the ActiveGroup's type offers goes to the ActiveGroup. A resource stands in for a type that lacks Hold Position; the
-/// Riot Shield, which Guards lack, is `the_riot_shield_toggles_in_slot_r`'s. Attack is common whatever the types,
-/// going to every selected unit, which the resource isn't. A right-click leaves an object without
-/// commands alone (design change 0062: buildings aren't affected).
+/// `systems/controls/interface.md > CommandPanel`: a common command goes to the whole selection; a command only the
+/// ActiveGroup's type offers goes to the ActiveGroup. A resource stands in for a type that lacks Hold Position; the
+/// Riot Shield, which Guards lack, is `the_riot_shield_toggles_in_slot_r`'s. Attack is common whatever the types, going
+/// to every selected unit, which the resource isn't. A right-click leaves an object without commands alone.
 #[test]
 fn common_commands_go_to_the_selection_and_group_commands_to_the_active_group() {
     use crate::command_ui::resolution::{MapTarget, capabilities, unit_right_click};
@@ -184,11 +183,9 @@ fn awaiting_a_target_holds_while_the_active_group_offers_its_command() {
     ));
 }
 
-/// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: "The Peacekeeper's panel
-/// shows **Raise Shield**; Peacekeeper (Shielded)'s shows **Lower Shield** and no Attack", both in R (design change
-/// 0174), labelled short enough for their button ("Raise", "Lower") and named in full ([`PanelSlot::name`]). Each is
-/// its type's own: in a selection of both types, it goes to the ActiveGroup ("the shield command goes to the
-/// ActiveGroup"), which shows it as a group command. Guards have no R.
+/// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`, both in R, labelled short enough for their
+/// button (`Raise`, `Lower`) and named in full ([`PanelSlot::name`]). Each is its type's own: in a selection of both
+/// types, it goes to the ActiveGroup, which shows it as a group command. Guards have no R.
 #[test]
 fn each_peacekeeper_type_has_its_shield_command_in_slot_r() {
     let (r, a) = (slot(0, 3), slot(1, 0));
@@ -256,15 +253,12 @@ fn each_peacekeeper_type_has_its_shield_command_in_slot_r() {
     }
 }
 
-/// `factions/gdo/units/peacekeeper.md > Riot Shield > During the toggle`: "which orders a unit
-/// accepts follows its new type from the press". Peacekeepers whose shields are on their way down take an Attack,
-/// which the sim holds until their shields are down: "The panel shows Attack, and pressing it must not silently skip
-/// the unit"; it awaits its target, and a pending Attack goes on. A Peacekeeper (Shielded), its shield up, on its way
-/// up or waiting for its shot to go up, takes none ("the player must lower the shield before ordering an attack"):
-/// its panel alone shows no Attack, but with other units Attack goes to it too, a common
-/// command: an Attack on an object then sends it to the object, and an AttackMove takes it along.
-/// Attack isn't shown, and a pending one ends, only while no selected unit can attack (design change 0399:
-/// "Only when **no** selected unit can attack is A not shown").
+/// `factions/gdo/units/peacekeeper.md > Riot Shield > During the toggle`. Peacekeepers whose shields are on their way
+/// down take an Attack, which the sim holds until their shields are down; it awaits its target, and a pending Attack
+/// goes on. A Peacekeeper (Shielded), its shield up, on its way up or waiting for its shot to go up, takes none: its
+/// panel alone shows no Attack, but with other units Attack goes to it too, a common command: an Attack on an object
+/// then sends it to the object, and an AttackMove takes it along. Attack isn't shown, and a pending one ends, only
+/// while no selected unit can attack.
 #[test]
 fn attack_waits_for_a_recipient_that_can_attack() {
     let a = slot(1, 0);
@@ -326,10 +320,9 @@ fn only_tail_and_doubly_disjointed_attacks_target_the_ground() {
 }
 
 /// `factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]` with `systems/controls/interface.md >
-/// Standard Slot Assignments`: Q trains a Peacekeeper, W a Rocketman ("**W: Build Rocketman** (hotkey tentative)",
-/// slice M5-K), E a Field Engineer ("**E: Build Field Engineer** (placeholder letter)", slice M5-N9), R a Drone
-/// Operator ("trained at the Barracks on **R**", slice M6-GD), and X cancels the last unit queued, all at once;
-/// C awaits the rally point's target, with Z Back and the other commands waiting meanwhile.
+/// Standard Slot Assignments`: Q trains a Peacekeeper, W a Rocketman, E a Field Engineer, R a Drone Operator, and X
+/// cancels the last unit queued, all at once; C awaits the rally point's target, with Z Back and the other commands
+/// waiting meanwhile.
 #[test]
 fn a_barracks_trains_in_q_cancels_in_x_and_rallies_in_c() {
     use ButtonLook::{Back, Common, Disabled, Pending};
@@ -411,16 +404,14 @@ fn a_barracks_trains_in_q_cancels_in_x_and_rallies_in_c() {
     assert!(still_valid(rally, &barracks, true, &full));
 }
 
-/// Plan decision T23: every type that produces units has the Production template, its grid built from its
-/// `ProductionDef`: its units in Q, W and on, X Cancel Production and C Set Rally Point; but a pool building, which
-/// trains the units it holds, has the PoolProducer template (slice M5-F2, `cults`), one that augments them, the
-/// Altar, the Altar template (slice M5-N1b, `altar`), and one whose queue researches, the Temple, the Temple template
-/// (slice M5-N3, `temple`). The Barracks' is the grid of
-/// `factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`, the Rocketman in W and the Field Engineer in
-/// E, the slots the design gives them (slices M5-K and M5-N9, `PanelTemplate::trains`); the Robo Portal trains the
-/// Drone in Q, the Bio Portal the Sabre Legionnaire, and their units not in the game yet hold their slots (design
-/// change 0124: the Robo Portal's W Scout, the Bio Portal's W Lancer and E psionic unit; `gathering` has their panel);
-/// the Aerospace Assembly trains the Phantom in Q, the Specter and the Prism holding W and E (`syndicate`).
+/// Every type that produces units has the Production template, its grid built from its `ProductionDef`: its units in Q,
+/// W and on, X Cancel Production and C Set Rally Point; but a pool building, which trains the units it holds, has the
+/// PoolProducer template, one that augments them, the Altar, the Altar template, and one whose queue researches, the
+/// Temple, the Temple template. The Barracks' is the grid of `factions/gdo/structures/barracks.md >
+/// ObjectInterfaceState[Barracks]`, the Rocketman in W and the Field Engineer in E, the slots the design gives them;
+/// the Robo Portal trains the Drone in Q, the Bio Portal the Sabre Legionnaire, and their units not in the game yet
+/// hold their slots; the Aerospace Assembly trains the Phantom in Q, the Specter and the Prism holding W and E
+/// (`syndicate`).
 #[test]
 fn every_producer_gets_the_production_panel_of_its_recipes() {
     use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train};
@@ -472,10 +463,8 @@ fn every_producer_gets_the_production_panel_of_its_recipes() {
     assert_eq!(labels, ["PK", "DR", "SL"]);
 }
 
-/// Design changes 0081 and 0143 (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`: "Only
-/// available if BuildQueue has fewer than 20 entries and player has sufficient Space Crystals (Unit Control is checked
-/// when production starts)"; "Only available if BuildQueue is not empty"): a production command the command gate would
-/// refuse is disabled, and pressing it does nothing; the others stay available.
+/// The Barracks (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`): a production command the
+/// command gate would refuse is disabled, and pressing it does nothing; the others stay available.
 #[test]
 fn a_production_command_the_gate_would_refuse_is_disabled() {
     use PanelCommand::{CancelProduction, SetRallyPoint, Train};
@@ -498,10 +487,10 @@ fn a_production_command_the_gate_would_refuse_is_disabled() {
     assert_eq!(look(&shown, q), Some(ButtonLook::Common));
 }
 
-/// No smart-casting (`systems/controls/selection.md > SelectionGroup > No smart-casting`, design changes 0071
-/// and 0075): three Barracks are one SelectionGroup (Groupable), and each production command goes to all of them, the
-/// sim ordering their payments. Beside Peacekeepers, the Barracks' commands are group commands: they go to the
-/// Barracks while those are the ActiveGroup, and the panel shows the Peacekeepers' while those are.
+/// No smart-casting (`systems/controls/selection.md > SelectionGroup > No smart-casting`): three Barracks are one
+/// SelectionGroup (Groupable), and each production command goes to all of them, the sim ordering their payments. Beside
+/// Peacekeepers, the Barracks' commands are group commands: they go to the Barracks while those are the ActiveGroup,
+/// and the panel shows the Peacekeepers' while those are.
 #[test]
 fn production_commands_go_to_every_selected_barracks() {
     use PanelCommand::{CancelProduction, Move, SetRallyPoint, Train};

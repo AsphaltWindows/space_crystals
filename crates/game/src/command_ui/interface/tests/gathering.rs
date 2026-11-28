@@ -10,9 +10,8 @@ const SABRE: ObjectKind = ObjectKind::SabreLegionnaire;
 const S: (u8, u8) = (1, 1);
 const F: (u8, u8) = (1, 3);
 
-/// `factions/colonists/units/drone.md > Drone ObjectInterfaceState > S: Set Drop-off Location`: "enters
-/// AwaitingTarget\[SetDropOffLocation\] (StateOnlyTransition)", where S is marked, the other commands wait and Z is
-/// Back. It goes to every selected Drone (question Q0040 point 9): a group command beside the Sabres, which don't
+/// `factions/colonists/units/drone.md > Drone ObjectInterfaceState > S: Set Drop-off Location`, where S is marked, the
+/// other commands wait and Z is Back. It goes to every selected Drone: a group command beside the Sabres, which don't
 /// have it, and the targeting holds while the ActiveGroup is Drones, not once it is the Sabres.
 #[test]
 fn the_drones_s_awaits_a_drop_off() {
@@ -47,9 +46,9 @@ fn the_drones_s_awaits_a_drop_off() {
     assert!(!still_valid(awaiting, &sabres, true, &conditions));
 }
 
-/// `factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState > F: Select Returning Drones`:
-/// F, its one command, "Only available if at least one such Drone exists": hidden without, and shown, pressable, with
-/// them. Pressing it is a StateOnlyTransition that selects them.
+/// `factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState > F: Select Returning Drones`: F,
+/// its one command: hidden without, and shown, pressable, with them. Pressing it is a StateOnlyTransition that selects
+/// them.
 #[test]
 fn the_egress_nodes_f_shows_only_with_drones_to_select() {
     let f = slot(F.0, F.1);
@@ -76,9 +75,8 @@ fn the_egress_nodes_f_shows_only_with_drones_to_select() {
     assert_eq!(grid(NODE)[slot_index(f)], Some(PanelCommand::SelectReturningDrones));
 }
 
-/// Design change 0124: "Robo Portal: Q Drone, W Scout, X, C. Bio Portal: Q Sabre, W Lancer, E psionic unit, X, C";
-/// "Buildings and units whose costs are TBD show in their slot, unavailable": pressing one does nothing and says it
-/// isn't in the game yet.
+/// Buildings and units whose costs are TBD show in their slot, unavailable: pressing one does nothing and says it isn't
+/// in the game yet.
 #[test]
 fn the_portals_show_their_units_not_in_the_game_yet() {
     use PanelCommand::Planned as P;

@@ -1,7 +1,6 @@
 //! The Shadebringer's panel as plain data, read from a game (`factions/syndicate/units/shadebringer.md >
-//! ObjectInterfaceState`: "Move-type commands like a combat unit without an attack, plus the two toggles"; `>
-//! Placeholder stats`: "Toggles follow the mode-switch rule (keep orders, not queueable). Hotkeys: **R** Sludge, **F**
-//! Cover"): what its key shows, and what the gate says greys it. In a game: `crates/game/tests/commands/sludge.rs`.
+//! ObjectInterfaceState`; `> Placeholder stats`): what its key shows, and what the gate says greys it. In a game:
+//! `crates/game/tests/commands/sludge.rs`.
 
 use bevy::math::Vec2;
 use sc_sim::defs::PatchKind;
@@ -47,11 +46,10 @@ fn why(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
 }
 
 /// The Shadebringer's DefaultState is the BasicCombatUnit's without its attack commands (no A while no selected unit
-/// can attack, no D), W Reverse its own (a WheeledVehicle reverses), with R its Sludge's toggle, "Sludge", and F
-/// Cover's slot, greyed until slice M6-SC, "Not available yet". R switches the Sludge on at once, an ability that
-/// keeps the orders and that Shift changes nothing for, to every Shadebringer of the ActiveGroup, the Shadebringer
-/// being Groupable; beside a Guard, the Guard's A shows on the Shadebringers' panel too, and R is theirs alone, the
-/// Guard's panel showing none.
+/// can attack, no D), W Reverse its own (a WheeledVehicle reverses), with R its Sludge's toggle, `Sludge`, and F
+/// Cover's slot, greyed, `Not available yet`. R switches the Sludge on at once, an ability that keeps the orders and
+/// that Shift changes nothing for, to every Shadebringer of the ActiveGroup, the Shadebringer being Groupable; beside a
+/// Guard, the Guard's A shows on the Shadebringers' panel too, and R is theirs alone, the Guard's panel showing none.
 #[test]
 fn the_shadebringers_r_switches_its_sludge_on_and_f_holds_its_covers_slot() {
     use ButtonLook::{Common, Group, Unavailable};
@@ -111,11 +109,10 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_holds_its_covers_slot() {
     );
 }
 
-/// R's key shows the way a press switches the Sludge: on while one of its recipients has it off ("the panel sends on
-/// unless every unit it goes to has it on already", `sc_sim::Ability::Sludge`), and off, "Sl.Off", "Sludge Off", once
-/// every one has it on, never greyed. Once the tank of the one switched on is empty, 10 s on, its toggle is off by
-/// itself, and its R is greyed, "Tank empty" (`sc_sim::Reject::TankEmpty`: "a toggle can be switched on with **any
-/// charge** left in its tank"); beside the other one, whose tank is full, R switches on, the other taking it.
+/// R's key shows the way a press switches the Sludge: on while one of its recipients has it off
+/// (`sc_sim::Ability::Sludge`), and off, `Sl.Off`, `Sludge Off`, once every one has it on, never greyed. Once the tank
+/// of the one switched on is empty, 10 s on, its toggle is off by itself, and its R is greyed, `Tank empty`
+/// (`sc_sim::Reject::TankEmpty`); beside the other one, whose tank is full, R switches on, the other taking it.
 #[test]
 fn r_switches_off_once_every_shadebringer_has_its_sludge_on_and_is_greyed_with_the_tank_empty() {
     use ButtonLook::{Common, Disabled};

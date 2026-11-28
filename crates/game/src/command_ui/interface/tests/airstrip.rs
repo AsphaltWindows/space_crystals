@@ -1,7 +1,5 @@
-//! The Airstrip's panel as plain data: the pool buildings' (`factions/cults/structures/airstrip.md >
-//! Placeholder stats`: "Panel like the Armory's (choose a kind with Q/W/E/R first, then; README > Choosing Recruits,
-//! Release and Eject All): **Q: Build Sparrow**, **A: Release** in the kind menu; **A: Eject All**, **C: Set Rally
-//! Point**, **X: Cancel Production**"). In a game: `crates/game/tests/commands/airstrip.rs`.
+//! The Airstrip's panel as plain data: the pool buildings' (`factions/cults/structures/airstrip.md > Placeholder
+//! stats`). In a game: `crates/game/tests/commands/airstrip.rs`.
 
 use sc_sim::RecruitKind;
 
@@ -13,10 +11,9 @@ const SPARROW: ObjectKind = ObjectKind::Sparrow;
 const PILGRIM: ObjectKind = ObjectKind::Pilgrim;
 
 /// The Airstrip's DefaultState is a pool building's: the four kinds with their counts of free Recruits inside, A Eject
-/// All, X Cancel Production and C Set Rally Point. KindMenu\[kind\] holds its one recipe's training, "**Q: Build
-/// Sparrow**" (so named on its panel, `PanelCommand::name_on`, a Train elsewhere), labelled with the Sparrow's "SW",
-/// and "**A: Release**", each issued at once; Z goes back. Ungroupable (design change 0348 point 5), a command goes to
-/// the one Airstrip Tabbed to.
+/// All, X Cancel Production and C Set Rally Point. KindMenu\[kind\] holds its one recipe's training, so named on its
+/// panel (`PanelCommand::name_on`; a Train elsewhere) and labelled with the Sparrow's `SW`, issued at once; Z goes
+/// back. Ungroupable, a command goes to the one Airstrip Tabbed to.
 #[test]
 fn the_airstrip_builds_sparrows_from_its_kind_menus() {
     use ButtonLook::{Back, Common, Disabled};

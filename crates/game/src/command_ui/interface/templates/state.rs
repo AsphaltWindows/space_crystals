@@ -20,12 +20,10 @@ pub(super) fn constructs(kind: ObjectKind) -> bool {
     !construction::recipes(kind).is_empty()
 }
 
-/// The entries of a `kind` object's build menu `menu`, slot by slot (`CommandSlot::all` order): a Beacon's Warp In
-/// menu (`factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`: every building of the design's
-/// menu, those not in the game unavailable), a Recruit's Construct menu (slice M5-J1, the same:
-/// `cults::construct_menu`), a Field Engineer's (slice M5-N9, its buildings not in the game yet:
-/// `gdo::field_engineer::menu`), else the Deployment Center's menu, its buildings to construct and the
-/// ones it will, greyed (`gdo::deployment_center::menu`).
+/// The entries of a `kind` object's build menu `menu`, slot by slot (`CommandSlot::all` order): a Beacon's Warp In menu
+/// (`factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`: every building of the design's menu, those
+/// not in the game unavailable), a Recruit's Construct menu, a Field Engineer's, else the Deployment Center's menu, its
+/// buildings to construct and the ones it will, greyed (`gdo::deployment_center::menu`).
 pub fn menu_grid(kind: ObjectKind, menu: BuildMenu) -> [Option<PanelCommand>; 12] {
     if colonists::warps_in(kind) {
         colonists::beacon::warp_in_menu(menu)
@@ -39,8 +37,8 @@ pub fn menu_grid(kind: ObjectKind, menu: BuildMenu) -> [Option<PanelCommand>; 12
 }
 
 /// The slot of a `kind` constructor's DefaultState Place button, if its type has one: the Deployment Center's E
-/// (`gdo::deployment_center::PLACE_SLOT`, design change 0388), whose buildings are in its build menus. The Extraction
-/// Facility's Place Plate takes its plate's slot, Q, instead ([`state_grid`]).
+/// (`gdo::deployment_center::PLACE_SLOT`), whose buildings are in its build menus. The Extraction Facility's Place
+/// Plate takes its plate's slot, Q, instead ([`state_grid`]).
 pub(super) fn place_slot(kind: ObjectKind) -> Option<usize> {
     (InterfaceTemplate::of(kind) == Some(InterfaceTemplate::DeploymentCenter))
         .then_some(gdo::deployment_center::PLACE_SLOT)
@@ -60,35 +58,30 @@ pub fn menu_of(kind: ObjectKind, building: ObjectKind) -> Option<BuildMenu> {
 
 /// The commands a `kind` ActiveGroup shows in `interface`, slot by slot (`CommandSlot::all` order), while its
 /// constructor, if it is one, is `constructor` (the ActiveGroup is then a single instance: constructors are
-/// Ungroupable, `systems/controls/selection.md > SelectionGroup`, so the panel "can reliably read that
-/// instance's specific game state"):
-/// - DefaultState and AwaitingTarget: its DefaultState grid ([`grid`]), its A the selection's ([`attack_slot`]:
-///   Attack while one of the selected units can attack, `attackers`, whichever group is in focus);
-/// - a build menu: the menu's entries ([`menu_grid`]); AwaitingPlacement: those of the state it goes back to
+/// Ungroupable, `systems/controls/selection.md > SelectionGroup`, so the panel reads that instance's own game state):
+/// - DefaultState and AwaitingTarget: its DefaultState grid ([`grid`]), its A the selection's ([`attack_slot`]: Attack
+///   while one of the selected units can attack, `attackers`, whichever group is in focus);
+/// - A build menu: the menu's entries ([`menu_grid`]); AwaitingPlacement: those of the state it goes back to
 ///   (`InterfaceState::back`): the Deployment Center's menu of the building (its DefaultState for a placement entered
 ///   with E: Place, `super::Placing::shortcut`), a Beacon's Warp In menu of it, the Extraction Facility's and the
 ///   Drone's DefaultState;
-/// - the EjectMenu: its tiles (`syndicate::eject_menu`), on a type whose DefaultState opens it, the Tunnel; the
-///   ExpandMenu alike, its entries (`syndicate::expand_menu`), and in an expansion's AwaitingPlacement, which goes
-///   back to it; a KindMenu its entries (`cults::armory::kind_menu`), on a pool building; an AugmentMenu its tiles or
-///   its entries (`cults::altar::type_menu`, `cults::altar::state_menu`), on an Altar with a tile for its type;
-/// - a constructor's building ready to place takes its entry's slot, as "Select completed building" (design change
-///   0104; the Extraction Facility's "Q: Place Plate"), and its X is Cancel Construction while it constructs and Cancel
-///   Ready Building while it holds a building ready, and empty while it is idle
-///   (`factions/gdo/structures/deployment_center.md > DefaultState commands`: "Only visible when CurrentConstruction is
-///   set", "Only visible when ReadyToPlace is set");
-/// - a build menu shows its other entries while the constructor is busy, unavailable
-///   (`factions/gdo/structures/deployment_center.md > BuildMenu (instance constructing)`: "Other build options
-///   unavailable": [`super::Conditions`] disables them), but the Extraction Facility's DefaultState lists only Q Place
-///   Plate and X while it constructs its plate or holds it ready (`factions/gdo/economy.md > ExtractionFacility >
-///   ObjectInterfaceState[ExtractionFacility]`; design change 0392: "while a plate is under construction, **Q: Place
-///   Plate** is shown greyed out, with a running progress bar"), so a building to construct in a DefaultState grid
-///   shows only while the constructor is idle, and the one it constructs or holds ready as its Place
-///   (`PanelCommand::PlaceReady`, greyed by [`super::Conditions`] until it is ready);
-/// - the DefaultState of a constructor whose buildings are in its build menus, the Deployment Center, shows the
-///   building it constructs or holds ready in its Place slot ([`place_slot`], `PanelCommand::Place`; design change
-///   0388: "Shown whenever CurrentConstruction or ReadyToPlace is set", "Hidden when the Deployment Center is idle"),
-///   and the build menus keep their slot of it.
+/// - The EjectMenu: its tiles (`syndicate::eject_menu`), on a type whose DefaultState opens it, the Tunnel; the
+///   ExpandMenu alike, its entries (`syndicate::expand_menu`), and in an expansion's AwaitingPlacement, which goes back
+///   to it; a KindMenu its entries (`cults::armory::kind_menu`), on a pool building; an AugmentMenu its tiles or its
+///   entries (`cults::altar::type_menu`, `cults::altar::state_menu`), on an Altar with a tile for its type;
+/// - A constructor's building ready to place takes its entry's slot, as Select completed building, and its X is Cancel
+///   Construction while it constructs and Cancel Ready Building while it holds a building ready, and empty while it is
+///   idle (`factions/gdo/structures/deployment_center.md > DefaultState commands`);
+/// - A build menu shows its other entries while the constructor is busy, unavailable
+///   (`factions/gdo/structures/deployment_center.md > BuildMenu (instance constructing)`: [`super::Conditions`]
+///   disables them), but the Extraction Facility's DefaultState lists only Q Place Plate and X while it constructs its
+///   plate or holds it ready (`factions/gdo/economy.md > ExtractionFacility >
+///   ObjectInterfaceState[ExtractionFacility]`;), so a building to construct in a DefaultState grid shows only while
+///   the constructor is idle, and the one it constructs or holds ready as its Place (`PanelCommand::PlaceReady`, greyed
+///   by [`super::Conditions`] until it is ready);
+/// - The DefaultState of a constructor whose buildings are in its build menus, the Deployment Center, shows the
+///   building it constructs or holds ready in its Place slot ([`place_slot`], `PanelCommand::Place`), and the build
+///   menus keep their slot of it.
 pub fn state_grid(
     kind: ObjectKind,
     interface: InterfaceState,

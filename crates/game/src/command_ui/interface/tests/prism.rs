@@ -1,5 +1,5 @@
-//! The Prism's panel as plain data, read from a game (`factions/syndicate/units/prism.md > Panel`, Q0168: "Q Move, R
-//! Thrust, X Stop"): its commands, R's targeting and its greying once every charge is spent.
+//! The Prism's panel as plain data, read from a game (`factions/syndicate/units/prism.md > Panel`): its commands, R's
+//! targeting and its greying once every charge is spent.
 
 use bevy::math::Vec2;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -66,7 +66,7 @@ fn a_left_click_on_a_point_gives_the_thrust_order() {
     );
 }
 
-/// Once every charge is spent R is greyed, "Every charge is spent" (`sc_sim::Reject::NoCharges`), and its press does
+/// Once every charge is spent R is greyed, `Every charge is spent` (`sc_sim::Reject::NoCharges`), and its press does
 /// nothing.
 #[test]
 fn r_is_greyed_once_every_charge_is_spent() {

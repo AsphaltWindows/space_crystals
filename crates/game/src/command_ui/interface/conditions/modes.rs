@@ -13,30 +13,27 @@ use sc_sim::{
 use crate::selection::Selection;
 
 /// What the selected units' modes let them do now: which of them take no Attack (`factions/gdo/units/peacekeeper.md >
-/// Riot Shield > During the toggle`, design change 0202: "which orders a unit accepts follows its new type from the
-/// press": a Peacekeeper (Shielded), whose shield is up, on its way up or waiting for its shot to go up, but not a
-/// Peacekeeper whose shield is on its way down, which takes an Attack and holds it until its shield is down;
-/// and a unit without a weapon, a Disciple), by the type it groups as in the selection (the type from the press,
-/// `crate::selection::ControlState::toggle`) and the sim's own query (`sc_sim::combat::takes_attack_orders`, so that
-/// the panel and the right-click never judge a type otherwise than the gate), which of the workers carry a load, which
-/// a right-click on a drop-off reads (`factions/colonists/units/drone.md > Right-Click Resolution`: "Own Egress Node
-/// (carrying resources)") and the Agent's Drop Off, and which of the selected objects aren't in operation yet
-/// (`sc_sim::Object::is_operational`: one that transforms, or a site under construction), and which of the
-/// units hold still for their drones (`sc_sim::tether::holds`: "The Drone Operator **cannot move** while it has a drone
-/// active"), and which are aircraft, with their bases (`sc_sim::aircraft`), and which of these have no ammo
-/// left, taking no Attack then (`sc_sim::aircraft::armed`, the gate's `sc_sim::Reject::OutOfAmmo`). Which way a shield
-/// goes is its unit's type, whose panel offers the command that turns it. Which of the
-/// units deploy, and into which type (`sc_sim::vehicle_deploy::under_way`): one takes the orders the type it becomes
-/// will carry out (`factions/gdo/units/artillery_rig.md > Modes`: "the **last order given** [...] is **held**, and it
-/// is the first thing the unit tries once deployment finishes"), the gate's rule (`sc_sim::vehicle_deploy`), so it is
-/// judged as that type ([`Modes::becomes`]); and which of the others can't move (`sc_sim::vehicle_deploy::immobile`: a
-/// deployed Rig, "**cannot move**"), the gate refusing them every order that would move them (`sc_sim::Reject::
-/// CannotMove`). Which are Supply Choppers, whether each carries Supplies and the Supply Tower it is attached
-/// to (`sc_sim::orders::resolution::Chopper`, which their right-click reads, and their Drop Off Supplies:
-/// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`, "Only available if chopper is carrying
-/// supplies"), and which of the selected Supply Towers have a chopper attached (`sc_sim::supply_run::attached_chopper`:
-/// `factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`, "Only available if tower has an
-/// attached chopper"), the gate's own tests (`sc_sim::Reject::NothingToDeliver`, `sc_sim::Reject::NoChopperAttached`).
+/// Riot Shield > During the toggle`: a Peacekeeper (Shielded), whose shield is up, on its way up or waiting for its
+/// shot to go up, but not a Peacekeeper whose shield is on its way down, which takes an Attack and holds it until its
+/// shield is down; and a unit without a weapon, a Disciple), by the type it groups as in the selection (the type from
+/// the press, `crate::selection::ControlState::toggle`) and the sim's own query (`sc_sim::combat::takes_attack_orders`,
+/// so that the panel and the right-click never judge a type otherwise than the gate), which of the workers carry a
+/// load, which a right-click on a drop-off reads (`factions/colonists/units/drone.md > Right-Click Resolution`) and the
+/// Agent's Drop Off, and which of the selected objects aren't in operation yet (`sc_sim::Object::is_operational`: one
+/// that transforms, or a site under construction), and which of the units hold still for their drones
+/// (`sc_sim::tether::holds`), and which are aircraft, with their bases (`sc_sim::aircraft`), and which of these have no
+/// ammo left, taking no Attack then (`sc_sim::aircraft::armed`, the gate's `sc_sim::Reject::OutOfAmmo`). Which way a
+/// shield goes is its unit's type, whose panel offers the command that turns it. Which of the units deploy, and into
+/// which type (`sc_sim::vehicle_deploy::under_way`): one takes the orders the type it becomes will carry out
+/// (`factions/gdo/units/artillery_rig.md > Modes`), the gate's rule (`sc_sim::vehicle_deploy`), so it is judged as that
+/// type ([`Modes::becomes`]); and which of the others can't move (`sc_sim::vehicle_deploy::immobile`: a deployed Rig),
+/// the gate refusing them every order that would move them (`sc_sim::Reject::CannotMove`). Which are Supply Choppers,
+/// whether each carries Supplies and the Supply Tower it is attached to (`sc_sim::orders::resolution::Chopper`, which
+/// their right-click reads, and their Drop Off Supplies: `factions/gdo/units/supply_chopper.md >
+/// ObjectInterfaceState[SupplyChopper]`), and which of the selected Supply Towers have a chopper attached
+/// (`sc_sim::supply_run::attached_chopper`: `factions/gdo/economy.md > SupplyTower >
+/// ObjectInterfaceState[SupplyTower]`), the gate's own tests (`sc_sim::Reject::NothingToDeliver`,
+/// `sc_sim::Reject::NoChopperAttached`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Modes {
     /// The units whose type takes no Attack: a Peacekeeper (Shielded), or a unit without a weapon; and the
@@ -292,9 +289,9 @@ impl Modes {
     }
 
     /// Whether `id` isn't in operation yet: a Beacon under deployment, a building under Warp In
-    /// (`factions/colonists/economy.md > Beacon Deployment > While transforming: only Cancel`, design change 0116:
-    /// "no rally point, no other commands"), a site under construction (`factions/syndicate/units/agent.md > While the
-    /// Tunnel is under construction`: "It does nothing but Cancel"); none of its functions work yet.
+    /// (`factions/colonists/economy.md > Beacon Deployment > While transforming: only Cancel`), a site under
+    /// construction (`factions/syndicate/units/agent.md > While the Tunnel is under construction`); none of its
+    /// functions work yet.
     pub fn transforming(&self, id: ObjectId) -> bool {
         self.transforming.contains(&id)
     }
@@ -313,7 +310,7 @@ impl Modes {
 
 /// The modes of units whose Riot Shields do these, for the unit tests: a shield down or on its way down is a
 /// Peacekeeper's, which takes an Attack; one up, on its way up or waiting for its shot to go up is a Peacekeeper
-/// (Shielded)'s, which takes none (design change 0202, `sc_sim::riot_shield::takes_attack_orders`).
+/// (Shielded)'s, which takes none.
 impl FromIterator<(ObjectId, ShieldMode)> for Modes {
     fn from_iter<I: IntoIterator<Item = (ObjectId, ShieldMode)>>(shields: I) -> Self {
         let held: BTreeSet<ObjectId> = (shields.into_iter())

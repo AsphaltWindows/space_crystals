@@ -203,10 +203,9 @@ fn clicks_resolve_by_what_is_under_the_cursor() {
     assert_eq!(left(PanelCommand::AttackGround, own()), None);
 }
 
-/// The Riot Shield's two rules. A right-click that would attack sends a shielded unit after the target instead:
-/// it follows a unit and moves to a structure. An explicit Attack, on any object, own ones too
-/// (force-attack), sends it to the object, a Move to it, as every unit that can't attack (design change 0398: "on a
-/// target they move to it (as a Move on that object)"); every other order of a targeting click, an AttackMove
+/// The Riot Shield's two rules. A right-click that would attack sends a shielded unit after the target instead: it
+/// follows a unit and moves to a structure. An explicit Attack, on any object, own ones too (force-attack), sends it to
+/// the object, a Move to it, as every unit that can't attack; every other order of a targeting click, an AttackMove
 /// included, goes to it as to the others.
 #[test]
 fn a_raised_shield_follows_on_a_right_click_and_moves_to_the_target_of_an_explicit_attack() {
@@ -235,15 +234,12 @@ fn a_raised_shield_follows_on_a_right_click_and_moves_to_the_target_of_an_explic
     }
 }
 
-/// Design change 0461 (answering Q0186; `systems/controls/interface.md > CommandPanel`, "Attack goes to everyone"): "a
-/// unit whose weapon can't hit the clicked target's domain [...] is treated like a unit that can't attack: it **moves
-/// to the target (follows it) with the group**. If **no** selected unit can attack the target, the click is an
-/// **invalid target**". Its Verification 1: Twisters (TargetDomain Air) with Raptors (Universal) A-clicked on an enemy
-/// tank, on the ground: the Raptors attack it, the Twisters follow it. 2: Twisters alone: no order, an invalid target.
-/// 3: Peacekeepers (Ground) with Rocketmen (Universal) A-clicked on a Sparrow, in the air: the Rocketmen attack it, the
-/// Peacekeepers follow it. A deployed Artillery Rig (Ground), which can't move, follows nothing: beside Twisters on a
-/// Sparrow it gets no order, and alone on one the click is invalid; nor does a mobile Rig deploying into one, judged as
-/// the type it becomes. Every other order goes to every unit as it is.
+/// `systems/controls/interface.md > CommandPanel`: 1: Twisters (TargetDomain Air) with Raptors (Universal) A-clicked on
+/// an enemy tank, on the ground: the Raptors attack it, the Twisters follow it. 2: Twisters alone: no order, an invalid
+/// target. 3: Peacekeepers (Ground) with Rocketmen (Universal) A-clicked on a Sparrow, in the air: the Rocketmen attack
+/// it, the Peacekeepers follow it. A deployed Artillery Rig (Ground), which can't move, follows nothing: beside
+/// Twisters on a Sparrow it gets no order, and alone on one the click is invalid; nor does a mobile Rig deploying into
+/// one, judged as the type it becomes. Every other order goes to every unit as it is.
 #[test]
 fn an_attack_sends_the_units_that_cant_hit_its_target_after_it_and_one_none_can_carry_out_is_invalid() {
     let modes = Modes::default().with_deploying([id(6)], ObjectKind::ArtilleryRigDeployed);
@@ -290,10 +286,10 @@ fn an_attack_sends_the_units_that_cant_hit_its_target_after_it_and_one_none_can_
     );
 }
 
-/// Design changes 0062, 0063 and 0074: every unit resolves a right-click for itself. On an enemy, a unit that
-/// can attack it attacks; one that can't (no attack, or not in the target's domain) follows it, and so does one
-/// whose shield is up: it follows an enemy unit, and moves to an enemy structure. The ground, own and neutral
-/// objects give everyone a Move. An object without commands does nothing.
+/// Every unit resolves a right-click for itself. On an enemy, a unit that can attack it attacks; one that can't (no
+/// attack, or not in the target's domain) follows it, and so does one whose shield is up: it follows an enemy unit, and
+/// moves to an enemy structure. The ground, own and neutral objects give everyone a Move. An object without commands
+/// does nothing.
 #[test]
 fn each_unit_resolves_a_right_click_for_itself() {
     let attack = OrderKind::Attack(id(6));
@@ -305,7 +301,7 @@ fn each_unit_resolves_a_right_click_for_itself() {
     assert_eq!(resolved(ARMED, enemy_structure()), Some(OrderKind::Attack(id(5))));
     assert_eq!(resolved(SHIELDED, enemy_structure()), Some(object(5)), "moves to it");
     assert_eq!(resolved(BUILDING, enemy()), None);
-    // 0062: "ground-only Peacekeepers when the target is an aircraft" follow it.
+    // Ground-only Peacekeepers follow an aircraft.
     assert_eq!(resolved(ARMED, aircraft()), Some(object(7)));
     assert_eq!(resolved(UNIVERSAL, aircraft()), Some(OrderKind::Attack(id(7))));
     // A shielded unit that couldn't attack the target anyway follows it, like the others that can't.
@@ -353,10 +349,10 @@ fn a_drone_resolves_a_right_click_by_its_own_table() {
     assert_eq!(right_click_display(&[DRONE], &patch()), PointerDisplay::GatherResources);
 }
 
-/// Slice M3-J1's objects without a right-click: the Beacon, and an object that transforms (a Beacon deploying, an
-/// Egress Node under Warp In: design change 0116), which gets neither a template nor abilities. But an
-/// unfinished building that will produce or release units, under Warp In or under construction, sets its rally point
-/// on what was right-clicked, "as on the finished building": every type that has one.
+/// Objects without a right-click: the Beacon, and an object that transforms (a Beacon deploying, an Egress Node under
+/// Warp In), which gets neither a template nor abilities. But an unfinished building that will produce or release
+/// units, under Warp In or under construction, sets its rally point on what was right-clicked, as on the finished
+/// building: every type that has one.
 #[test]
 fn the_beacon_and_a_transforming_object_resolve_nothing() {
     let modes = Modes::default().with_transforming([id(2)]);
@@ -430,7 +426,7 @@ fn the_pointer_previews_what_a_click_would_do() {
         pointer_display(awaiting(PanelCommand::Attack), &unit, &enemy()),
         D::Attack
     );
-    // 0064: force-attack on own and neutral destructible objects; an indestructible one is no target.
+    // Force-attack on own and neutral destructible objects; an indestructible one is no target.
     assert_eq!(
         pointer_display(awaiting(PanelCommand::Attack), &unit, &own()),
         D::Attack
@@ -466,10 +462,9 @@ fn the_pointer_previews_what_a_click_would_do() {
     );
 }
 
-/// Design change 0400: in a menu where the next step is choosing an option a right-click does its normal right-click,
-/// so the pointer previews it as in DefaultState (**reading**: `systems/controls/hud.md > PointerDisplayType >
-/// Resolution Rules` lists no menu): an attack, Mixed, a producer's rally point. In AwaitingPlacement the ghost is the
-/// cursor: Inactive here.
+/// In a menu where the next step is choosing an option a right-click does its normal right-click, so the pointer
+/// previews it as in DefaultState (**reading**: `systems/controls/hud.md > PointerDisplayType > Resolution Rules` lists
+/// no menu): an attack, Mixed, a producer's rally point. In AwaitingPlacement the ghost is the cursor: Inactive here.
 #[test]
 fn a_menu_previews_the_right_click_as_default_state_does() {
     use crate::command_ui::{BuildMenu, Placing};
@@ -518,12 +513,11 @@ fn units_that_would_do_different_things_show_the_mixed_pointer() {
     assert_eq!(preview(&[], enemy()), D::Inactive);
 }
 
-/// `systems/controls/interface.md > Production Building Default Right-Click` and
-/// `factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`: a producer's right-click, and a left-click
-/// while Set Rally Point awaits its target, set its rally point on what is under the cursor: the ground or any object
-/// (the producer itself too, which the sim takes as clearing it). It gives no order. The pointer shows Move
-/// (`systems/controls/hud.md > Resolution Rules`: "Selection is a production building: Move (rally
-/// point)"; "AwaitingTarget[SetRallyPoint] over ground or object: Move"), and Mixed beside units that would attack.
+/// `systems/controls/interface.md > Production Building Default Right-Click` and `factions/gdo/structures/barracks.md >
+/// ObjectInterfaceState[Barracks]`: a producer's right-click, and a left-click while Set Rally Point awaits its target,
+/// set its rally point on what is under the cursor: the ground or any object (the producer itself too, which the sim
+/// takes as clearing it). It gives no order. The pointer shows Move (`systems/controls/hud.md > Resolution Rules`), and
+/// Mixed beside units that would attack.
 #[test]
 fn a_producer_rallies_on_whatever_is_clicked() {
     use PointerDisplay as D;

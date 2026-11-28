@@ -1,37 +1,34 @@
-//! Command indicators (`systems/controls/hud.md > CommandIndicators`), placeholders until the art
-//! :
+//! Command indicators (`systems/controls/hud.md > CommandIndicators`), placeholders until the art:
 //!
-//! - **Markers** at the targets of the current orders of the local player's selected units (`> Indicator
-//!   assignments`): a ring with a dot on the ground for a Location indicator (Move, AttackMove, Patrol, AttackGround;
-//!   a Move to an object marks where the object is), a ring around the target for an Object indicator (Attack). They
-//!   go when the unit is deselected or the order completes (an Attack Ground's when another order replaces it: it
-//!   keeps firing until then, design change 0293). Patrol's origin isn't marked: the sim keeps no origin yet.
-//! - **Gathering markers** ([`gathering`], design change 0201): a Gather's on its source, a Drop Off's on its
-//!   drop-off, and the Set Drop-off marker on each selected worker's AssignedDropOff, each with a look of its own.
-//! - **Flashes** where an order was just given ([`OrderIssued`]): a ring closing in on the target while it fades,
-//!   for `FeedbackTuning::flash_ticks`. They show for every order given, even one that completes at once.
-//! - **Waypoints**: while the Queue modifier (Shift) is held, each selected unit's route from where it is drawn
-//!   through the targets of its current and queued orders, as dashed lines, each leg in its order's colour, with
-//!   the queued orders' markers.
-//! - **Rally points** ([`rally`], design change 0087): each selected producer's rally point, a marker with a line
-//!   from the building to it; none while it has no rally point.
-//! - **A cast's circle** ([`cast`], slice M5-N5): while a Shrine's Q or W awaits its point, the circle the cast would
-//!   reach around the point under the pointer, at the back of the mesh.
-//! - **The leash rings** ([`leash`], slice M6-GD): round the operator of each selected drone, and of each selected
-//!   operator whose drone is out, the edge of the ground its drone may fly over, at the back of the mesh too.
+//! - **Markers** at the targets of the current orders of the local player's selected units (`> Indicator assignments`):
+//!   a ring with a dot on the ground for a Location indicator (Move, AttackMove, Patrol, AttackGround; a Move to an
+//!   object marks where the object is), a ring around the target for an Object indicator (Attack). They go when the
+//!   unit is deselected or the order completes (an Attack Ground's when another order replaces it: it keeps firing
+//!   until then). Patrol's origin isn't marked: the sim keeps no origin yet.
+//! - **Gathering markers** ([`gathering`]): a Gather's on its source, a Drop Off's on its drop-off, and the Set
+//!   Drop-off marker on each selected worker's AssignedDropOff, each with a look of its own.
+//! - **Flashes** where an order was just given ([`OrderIssued`]): a ring closing in on the target while it fades, for
+//!   `FeedbackTuning::flash_ticks`. They show for every order given, even one that completes at once.
+//! - **Waypoints**: while the Queue modifier (Shift) is held, each selected unit's route from where it is drawn through
+//!   the targets of its current and queued orders, as dashed lines, each leg in its order's colour, with the queued
+//!   orders' markers.
+//! - **Rally points** ([`rally`]): each selected producer's rally point, a marker with a line from the building to it;
+//!   none while it has no rally point.
+//! - **A cast's circle** ([`cast`]): while a Shrine's Q or W awaits its point, the circle the cast would reach around
+//!   the point under the pointer, at the back of the mesh.
+//! - **The leash rings** ([`leash`]): round the operator of each selected drone, and of each selected operator whose
+//!   drone is out, the edge of the ground its drone may fly over, at the back of the mesh too.
 //! - **Schedules** ([`schedule`]): each selected Supply Tower's scheduled station, the Gather marker on it with a line
 //!   from the Tower, as a rally point shows: **Placeholder (not in the design: whether and how a schedule shows)**.
 //!
 //! Colours follow `> Color language`: green for Move, red for Attack and AttackGround, orange for AttackMove and
-//! Patrol; the gathering
-//! markers have colours of their own (`gathering::GATHER_COLOR`, the pointers'). A target
-//! object is marked, and ends a route leg, where the local player knows it ([`targets`], design change 0139): where
-//! it is drawn while the player sees it, where its record is drawn while the player remembers it (a structure or a
-//! resource on Explored tiles), wherever the object really is; and not at all while the fog of war hides it otherwise
-//! (a unit out of sight): the indicators would give away where it is. Everything is one alpha-blended mesh in the
-//! overlays layer, between the path overlay and the combat effects, rebuilt every frame while anything shows.
-//! Flashes age by the sim's ticks and the render alpha, so a QA screenshot of a tick (alpha 1) always shows them
-//! alike.
+//! Patrol; the gathering markers have colours of their own (`gathering::GATHER_COLOR`, the pointers'). A target object
+//! is marked, and ends a route leg, where the local player knows it ([`targets`]): where it is drawn while the player
+//! sees it, where its record is drawn while the player remembers it (a structure or a resource on Explored tiles),
+//! wherever the object really is; and not at all while the fog of war hides it otherwise (a unit out of sight): the
+//! indicators would give away where it is. Everything is one alpha-blended mesh in the overlays layer, between the path
+//! overlay and the combat effects, rebuilt every frame while anything shows. Flashes age by the sim's ticks and the
+//! render alpha, so a QA screenshot of a tick (alpha 1) always shows them alike.
 
 pub mod cast;
 mod draw;
@@ -155,7 +152,7 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
         // `> Indicator assignments` has no row for a Deploy: placeholder, it shows as a Move to its site's centre
         // beside its ghost; a Build too.
         OrderKind::Move(_) | OrderKind::Deploy { .. } | OrderKind::Build { .. } => Some(MOVE_COLOR),
-        // `> Indicator assignments`: "Reverse | Location | Green".
+        // `> Indicator assignments`.
         OrderKind::Reverse(_) => Some(MOVE_COLOR),
         // A Prism's thrust (`sc_sim::thrust`): **Placeholder (not in the design: `> Indicator assignments` has no row
         // for it)**, a Location, the Move's.
@@ -163,23 +160,21 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
         // A relay (`sc_sim::relay`): no indicator until the client draws the relay (Placeholder (not in the design:
         // `> Indicator assignments` has no row for it)).
         OrderKind::Relay { .. } => None,
-        // `> Indicator assignments`: "Enter | Object | Green", the Move's green (slice M4-C; its look is M4-J1's).
-        // No row for an Assist either: placeholder, the Enter's (its look is slice M5-J1's). Nor for a
-        // Repair: the same placeholder.
+        // `> Indicator assignments`, the Move's green. No row for an Assist either: placeholder, the Enter's (its look
+        // is's). Nor for a Repair: the same placeholder.
         OrderKind::Enter(_) | OrderKind::Assist(_) | OrderKind::Repair(_) => Some(MOVE_COLOR),
         // No row for a Rebase either, an aircraft's flight to the Airfield it is assigned to: the same
         // placeholder.
         OrderKind::Rebase(_) | OrderKind::Land(_) => Some(MOVE_COLOR),
-        // Design change 0201: the gathering markers' own colours. No row for a Supply Chopper's Pick Up
-        // Supplies and Drop Off Supplies: placeholders, a Gather's and a Drop Off's, an Agent's on a station and at its
-        // Tunnel; nor for its Attach to Tower: an Enter's.
+        // The gathering markers' own colours. No row for a Supply Chopper's Pick Up Supplies and Drop Off Supplies:
+        // placeholders, a Gather's and a Drop Off's, an Agent's on a station and at its Tunnel; nor for its Attach to
+        // Tower: an Enter's.
         OrderKind::Gather(_) | OrderKind::PickUpSupplies(_) => Some(GATHER_COLOR),
         OrderKind::DropOff(_) | OrderKind::DropOffSupplies(_) => Some(RETURN_COLOR),
         OrderKind::AttachToTower(_) => Some(MOVE_COLOR),
         // No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's.
         OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => Some(MOVE_COLOR),
-        // `> Indicator assignments`: "AttackGround | Location | Red". No row for a Target Lock:
-        // placeholder, the Attack's.
+        // `> Indicator assignments`. No row for a Target Lock: placeholder, the Attack's.
         OrderKind::Attack(_) | OrderKind::AttackGround(_) | OrderKind::TargetLock(_) => Some(ATTACK_COLOR),
         OrderKind::AttackMove(_) | OrderKind::Patrol(_) => Some(AGGRESSIVE_COLOR),
         // A Shroud is channelled where the Disciple stands: no target; a Launch puts the drone over
@@ -191,11 +186,10 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
 }
 
 /// The indicator of an order (`> Indicator assignments`): a Location for Move, AttackMove, Patrol and AttackGround (a
-/// Move to an object at the object as the player knows it, [`targets`]), an Object for Attack, around the object as the player
-/// knows it, and the Gather marker and the Return Resources marker for Gather and Drop Off, around theirs (design
-/// change 0201: "replacing the Move marker"), and a Supply Chopper's Pick Up Supplies and Drop Off Supplies
-/// alike, its Attach to Tower an Object marker (placeholders: [`order_color`]); none for orders without a target, or
-/// whose target the player knows nothing of.
+/// Move to an object at the object as the player knows it, [`targets`]), an Object for Attack, around the object as the
+/// player knows it, and the Gather marker and the Return Resources marker for Gather and Drop Off, around theirs, and a
+/// Supply Chopper's Pick Up Supplies and Drop Off Supplies alike, its Attach to Tower an Object marker (placeholders:
+/// [`order_color`]); none for orders without a target, or whose target the player knows nothing of.
 pub fn indicator(sim: &Sim, sight: &Sight, kind: OrderKind) -> Option<Indicator> {
     let color = order_color(kind)?;
     let known = |id| sight.target_view(sim, id).is_known();

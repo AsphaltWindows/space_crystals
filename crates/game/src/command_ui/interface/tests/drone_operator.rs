@@ -1,8 +1,5 @@
-//! The Drone Operator's panel and its drone's as plain data, read from a game (`factions/gdo/units/
-//! drone_operator.md > Placeholder stats`: "**Build Drone** (hotkey **F**): 50 Space Crystals, 160 frames (10 s)",
-//! "**Launch Drone** (hotkey **R**)"; plan §GD: "the operator's panel: R Launch, and F Build Drone with a progress bar;
-//! the drone's panel: Move, Attack, Stop"): what the gate says greys them. In a game:
-//! `crates/game/tests/commands/drone_operator_ui.rs`.
+//! The Drone Operator's panel and its drone's as plain data, read from a game (`factions/gdo/units/drone_operator.md >
+//! Placeholder stats`): what the gate says greys them. In a game: `crates/game/tests/commands/drone_operator_ui.rs`.
 
 use bevy::math::Vec2;
 use sc_sim::construction::site::BuildPrice;
@@ -68,7 +65,7 @@ fn why(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
 }
 
 /// The operator's DefaultState is the BasicCombatUnit's without its attack commands (no A while no selected unit can
-/// attack, no D), its W unavailable (infantry), with R Launch Drone, "Launch", and F Build Drone, "DRN", the drone it
+/// attack, no D), its W unavailable (infantry), with R Launch Drone, `Launch`, and F Build Drone, `DRN`, the drone it
 /// makes, priced at its 50 Space Crystals. R launches at once, an order that Shift queues; F buys at once, an ability
 /// that keeps the orders and that Shift changes nothing for; both go to every operator of the ActiveGroup, the operator
 /// being Groupable. With its one drone in stock, F is greyed: the stock is full.
@@ -119,12 +116,12 @@ fn the_operators_r_launches_its_drone_and_f_builds_the_next() {
     );
 }
 
-/// With its drone out the operator holds still: its Move and Patrol are greyed, "The drone is out", as the gate would
-/// refuse them, and so are R (one drone at a time) and F ("Not while a drone is out"); Hold Position and Stop are not.
-/// Beside a Peacekeeper, Move goes on: the Peacekeeper takes it. The drone's own panel is Q Move, A Attack and X Stop.
-/// Once the drone has ended, F buys one: greyed while it is bought, "Already building a drone", with the purchase's
-/// progress on its bar, R greyed meanwhile with none in stock; 160 ticks on the drone is in stock, F greyed again for
-/// the full stock, its bar gone, and R launches.
+/// With its drone out the operator holds still: its Move and Patrol are greyed, `The drone is out`, as the gate would
+/// refuse them, and so are R (one drone at a time) and F; Hold Position and Stop are not. Beside a Peacekeeper, Move
+/// goes on: the Peacekeeper takes it. The drone's own panel is Q Move, A Attack and X Stop. Once the drone has ended, F
+/// buys one: greyed while it is bought, `Already building a drone`, with the purchase's progress on its bar, R greyed
+/// meanwhile with none in stock; 160 ticks on the drone is in stock, F greyed again for the full stock, its bar gone,
+/// and R launches.
 #[test]
 fn while_its_drone_is_out_the_operator_holds_still_and_f_waits_for_its_end() {
     use ButtonLook::{Common, Disabled};

@@ -32,21 +32,20 @@ pub enum ButtonLook {
     /// `> AwaitingTarget`: the PendingCommand, which the panel indicates; in AwaitingPlacement, the building being
     /// placed.
     Pending,
-    /// Offered, but not now ([`Conditions::allows`]): the other commands while one awaits its target (`>
-    /// AwaitingTarget > Other commands while targeting`, design change 0066: unavailable until the player cancels) or
-    /// while a building is placed, a production or construction command
-    /// the command gate would refuse (Train with the BuildQueue full, or too few Space Crystals, the army cap being
-    /// checked when production starts, design change 0143; Cancel Production with nothing queued:
-    /// `factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`, "Only available if"; a building to
-    /// construct while the bank can't pay for it, or while the constructor constructs or holds a building ready:
-    /// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`, "Other build options
-    /// unavailable"; a Convert none of whose recipients may convert, all of them converting or waiting to:
-    /// `factions/colonists/units/weapon_conversion.md > Eligibility`, design change 0153; a Warp In while the Beacon
-    /// deploys or the bank can't pay for it), and a command the sim has no order for yet.
+    /// Offered, but not now ([`Conditions::allows`]): the other commands while one awaits its target (`> AwaitingTarget
+    /// > Other commands while targeting`: unavailable until the player cancels) or while a building is placed, a
+    /// production or construction command the command gate would refuse (Train with the BuildQueue full, or too few
+    /// Space Crystals, the army cap being checked when production starts; Cancel Production with nothing queued:
+    /// `factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`; a building to construct while the bank
+    /// can't pay for it, or while the constructor constructs or holds a building ready:
+    /// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`; a Convert none of whose
+    /// recipients may convert, all of them converting or waiting to: `factions/colonists/units/weapon_conversion.md >
+    /// Eligibility`; a Warp In while the Beacon deploys or the bank can't pay for it), and a command the sim has no
+    /// order for yet.
     Disabled,
     /// In the template, but this type can't (`> BasicCombatUnitInterfaceState`: the conditional Reverse and
-    /// AttackGround; a build menu none of whose buildings is in the game yet; a building of the Beacon's Warp In
-    /// menus or a unit of a portal's panel that isn't in the game yet, design change 0124).
+    /// AttackGround; a build menu none of whose buildings is in the game yet; a building of the Beacon's Warp In menus
+    /// or a unit of a portal's panel that isn't in the game yet).
     Unavailable,
     /// The Back button.
     Back,
@@ -60,21 +59,17 @@ pub struct PanelSlot {
     /// Why a disabled or unavailable button is greyed out, which pressing it says; none for
     /// the others.
     pub why: Option<WhyUnavailable>,
-    /// An EjectMenu tile's count (`factions/syndicate/tunnel_menus.md > EjectMenu`: "Each tile shows the unit type icon
-    /// and a count of how many of that type are in the network"): those not reserved on an eject queue
-    /// ([`Conditions::network_count`]); a pool building's kind button's (design change 0337: "the count inside
-    /// (unreserved)", [`Conditions::pool_count`]); an Altar's type and state tiles' (slice M5-N1b,
-    /// [`Conditions::stored_count`]); none on the other buttons.
+    /// An EjectMenu tile's count (`factions/syndicate/tunnel_menus.md > EjectMenu`): those not reserved on an eject
+    /// queue ([`Conditions::network_count`]); a pool building's kind button's ([`Conditions::pool_count`]); an Altar's
+    /// type and state tiles'; none on the other buttons.
     pub count: Option<u32>,
-    /// What a Build costs now, in its resource ([`Conditions::price`], design change 0233: "the price shown on the
-    /// Build button is the next Tunnel's"; a Cults building's Space Crystals, slice M5-J1), and a Tunnel's Upgrade,
-    /// in Supplies, and a pool building's training, in Space Crystals, which the InfoPanel's hint
-    /// for the button shows (`crate::hud::info_panel::hint`); none on the other buttons.
+    /// What a Build costs now, in its resource ([`Conditions::price`]: a Tunnel's is the next one's; a Cults building's
+    /// Space Crystals), and a Tunnel's Upgrade, in Supplies, and a pool building's training, in Space Crystals, which
+    /// the InfoPanel's hint for the button shows (`crate::hud::info_panel::hint`); none on the other buttons.
     pub price: Option<BuildPrice>,
-    /// The progress a Place button shows on its bar while its building is constructed ([`progress`]; design changes
-    /// 0388 and 0392: "a running progress bar on the button showing the construction's progress"), and a Build
-    /// Drone while its drone is bought (plan §GD: "F Build Drone with a progress bar"), the sim's; none on the other
-    /// buttons, on a Place button once its building is ready, and on a Build Drone while nothing is bought.
+    /// The progress a Place button shows on its bar while its building is constructed ([`progress`]), and a Build Drone
+    /// while its drone is bought, the sim's; none on the other buttons, on a Place button once its building is ready,
+    /// and on a Build Drone while nothing is bought.
     pub progress: Option<Progress>,
 }
 
@@ -148,9 +143,9 @@ impl Panel {
     }
 }
 
-/// `> CommandPanel`: whether commands can be given to `selection`: something is selected, and all of it is
-/// `player`'s. Otherwise no panel is displayed, no right-click resolves and no transition starts. Never once the game
-/// is over (`core/game_rules.md > End of Game`, design change 0101); a defeated player owns nothing to command.
+/// `> CommandPanel`: whether commands can be given to `selection`: something is selected, and all of it is `player`'s.
+/// Otherwise no panel is displayed, no right-click resolves and no transition starts. Never once the game is over
+/// (`core/game_rules.md > End of Game`); a defeated player owns nothing to command.
 pub fn commandable(sim: &Sim, player: PlayerId, selection: &Selection) -> bool {
     sim.outcome().is_none()
         && !selection.is_empty()
@@ -159,29 +154,25 @@ pub fn commandable(sim: &Sim, player: PlayerId, selection: &Selection) -> bool {
             .all(|id| sim.object(id).is_some_and(|o| o.owner == Some(player)))
 }
 
-/// `> CommandPanel`: the commands of the ActiveGroup's ObjectInterfaceState in their slots, for a commandable
-/// selection ([`commandable`]): those of its state ([`state_grid`]: a constructor's follow what it constructs and
-/// the menu that is open), or only X Cancel for the group of a type's unfinished buildings
-/// (`super::TRANSFORMING_GRID`, design changes 0116 and 0185: under construction or transformation, they form a group
-/// of their own, "with its own panel"), and C Set Rally Point beside it on those that will produce or release units
-/// (slice M5-S6, design change 0396: [`unfinished_grid`]). A common command ([`is_common`]) and a group command look
-/// different; in AwaitingTarget the
+/// `> CommandPanel`: the commands of the ActiveGroup's ObjectInterfaceState in their slots, for a commandable selection
+/// ([`commandable`]): those of its state ([`state_grid`]: a constructor's follow what it constructs and the menu that
+/// is open), or only X Cancel for the group of a type's unfinished buildings (`super::TRANSFORMING_GRID`: under
+/// construction or transformation, they form a group of their own), and C Set Rally Point beside it on those that will
+/// produce or release units. A common command ([`is_common`]) and a group command look different; in AwaitingTarget the
 /// PendingCommand is marked and the others wait, in AwaitingPlacement the building being placed is marked
 /// (`super::Placing::command`) and the others wait, and in every state but DefaultState Z is Back (`> Standard Slot
-/// Assignments`). A is Attack while one of the selected units can attack, whichever group is in focus, and empty
-/// while none can (design changes 0397 and 0399: [`attack_slot`], [`Conditions::attacks`]); it goes to every selected
-/// unit, a common command ([`recipients`]). What the game allows now ([`Conditions`]) disables a command it doesn't let
-/// go to its recipients (a Train, a Cancel Production, a constructor's command, a Warp In or a Convert the gate would
-/// refuse). Each greyed-out button says why ([`PanelSlot::why`]). The
-/// Egress Node's F shows only while it has Drones to select ([`Conditions::shows`]). The Tunnel's EjectMenu works as a
-/// build menu does, its tiles greyed while the gate would refuse their Eject, each with its count, and so does its
-/// ExpandMenu, its entries greyed while the gate would refuse their Expand (`sc_sim::Sim::can_expand`). A site under
-/// construction shows X Cancel Construction (`super::SITE_GRID`, design change 0237), whatever its type (an
-/// expansion's too), with its C if it has one, and an Agent's Build its price ([`PanelSlot::price`]). A pool
-/// building's kind buttons show their counts, greyed at 0, and its KindMenu works as a build menu does;
-/// an Altar's type and state tiles
-/// alike, and its AugmentMenus. A Temple's keys show their line's next level, or that it is in progress
-/// ([`Conditions::key`]), and its releases their counts, greyed at 0.
+/// Assignments`). A is Attack while one of the selected units can attack, whichever group is in focus, and empty while
+/// none can; it goes to every selected unit, a common command ([`recipients`]). What the game allows now
+/// ([`Conditions`]) disables a command it doesn't let go to its recipients (a Train, a Cancel Production, a
+/// constructor's command, a Warp In or a Convert the gate would refuse). Each greyed-out button says why
+/// ([`PanelSlot::why`]). The Egress Node's F shows only while it has Drones to select ([`Conditions::shows`]). The
+/// Tunnel's EjectMenu works as a build menu does, its tiles greyed while the gate would refuse their Eject, each with
+/// its count, and so does its ExpandMenu, its entries greyed while the gate would refuse their Expand
+/// (`sc_sim::Sim::can_expand`). A site under construction shows X Cancel Construction (`super::SITE_GRID`), whatever
+/// its type (an expansion's too), with its C if it has one, and an Agent's Build its price ([`PanelSlot::price`]). A
+/// pool building's kind buttons show their counts, greyed at 0, and its KindMenu works as a build menu does; an Altar's
+/// type and state tiles alike, and its AugmentMenus. A Temple's keys show their line's next level, or that it is in
+/// progress ([`Conditions::key`]), and its releases their counts, greyed at 0.
 pub fn panel(selection: &Selection, interface: InterfaceState, conditions: &Conditions) -> Panel {
     let mut panel = Panel::default();
     let Some(active) = selection.active() else {
@@ -302,7 +293,7 @@ fn progress(kind: ObjectKind, command: PanelCommand, conditions: &Conditions) ->
 /// Why a command the ActiveGroup's type doesn't offer is unavailable ([`offers`]): Reverse and AttackGround are the
 /// type's conditional commands; anything else isn't in the game yet (a building of the Beacon's menus, a build menu
 /// with none of its buildings), and a placeholder entry says why it is greyed ([`Conditions::planned`]: the Laser
-/// Turret "Requires an Optics Lab" while the player owns none).
+/// Turret `Requires an Optics Lab` while the player owns none).
 fn not_offered(command: PanelCommand, conditions: &Conditions) -> WhyUnavailable {
     match command {
         PanelCommand::Reverse | PanelCommand::AttackGround => WhyUnavailable::NotForThisType,
@@ -321,7 +312,7 @@ pub enum SlotPress {
     /// A CommandIssuingTransition: the command's ability, at once (`sc_sim::Command::Ability`).
     UseAbility(PanelCommand, Ability),
     /// A CommandIssuingTransition: a cast round its caster or ahead of it, at once (`sc_sim::Command::Cast`): a
-    /// Prayer-mobile's R and F, "instant, no target" (`factions/cults/units/prayer_mobile.md > Placeholder stats`).
+    /// Prayer-mobile's R and F, instant with no target (`factions/cults/units/prayer_mobile.md > Placeholder stats`).
     Cast(PanelCommand, AreaAbility),
     /// A CommandIssuingTransition: the command's production command, at once (`sc_sim::Command::Production`).
     Produce(PanelCommand, ProductionCommand),
@@ -340,8 +331,7 @@ pub enum SlotPress {
     /// A StateOnlyTransition to AwaitingPlacement of the Beacon one of the active Drones deploys into.
     AwaitDeploy,
     /// A StateOnlyTransition to AwaitingPlacement of a `kind` that the active Agent builds
-    /// (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`: "W: Build Tunnel — enters AwaitingPlacement
-    /// for a Tunnel (StateOnlyTransition)").
+    /// (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`).
     AwaitBuild(ObjectKind),
     /// A StateOnlyTransition to the Tunnel's EjectMenu (`InterfaceState::EjectMenu`).
     OpenEjectMenu,
@@ -355,9 +345,9 @@ pub enum SlotPress {
     /// The Egress Node's F, a StateOnlyTransition: the selection becomes its returning Drones
     /// (`super::Conditions::returning`).
     SelectReturningDrones,
-    /// A StateOnlyTransition to a pool building's KindMenu\[kind\] (`InterfaceState::KindMenu`, slice M5-F2).
+    /// A StateOnlyTransition to a pool building's KindMenu\[kind\] (`InterfaceState::KindMenu`).
     OpenKindMenu(RecruitKind),
-    /// A StateOnlyTransition to an Altar's AugmentMenu\[UnitType\] (`InterfaceState::AugmentMenu`, slice M5-N1b).
+    /// A StateOnlyTransition to an Altar's AugmentMenu\[UnitType\] (`InterfaceState::AugmentMenu`).
     OpenAugmentMenu(ObjectKind),
     /// A StateOnlyTransition to an Altar's AugmentMenu\[UnitType, State\] (`InterfaceState::AugmentStateMenu`).
     OpenAugmentStateMenu(ObjectKind, RecruitKind),
@@ -371,13 +361,12 @@ pub enum SlotPress {
     Nothing,
 }
 
-/// `> DefaultState`: "Command hotkeys or button clicks initiate transitions to AwaitingTarget or issue immediate
-/// commands"; a constructor's enter its build menus and AwaitingPlacement or issue construction commands, a
-/// Beacon's its Warp In menus and a Warp In's placement, a Drone's Deploy its placement, an Egress Node's F selects
-/// its Drones, a Tunnel's E its EjectMenu, whose tiles eject, its W its ExpandMenu, whose entries enter their
-/// placement, and its X cancels its operation, a pool building's Q, W, E and R its KindMenus, whose entries train and
-/// release, and its A ejects, an Altar's tiles its AugmentMenus, whose entries augment and release;
-/// `> Standard Slot Assignments > Z`: Back.
+/// `> DefaultState`; a constructor's enter its build menus and AwaitingPlacement or issue construction commands, a
+/// Beacon's its Warp In menus and a Warp In's placement, a Drone's Deploy its placement, an Egress Node's F selects its
+/// Drones, a Tunnel's E its EjectMenu, whose tiles eject, its W its ExpandMenu, whose entries enter their placement,
+/// and its X cancels its operation, a pool building's Q, W, E and R its KindMenus, whose entries train and release, and
+/// its A ejects, an Altar's tiles its AugmentMenus, whose entries augment and release; `> Standard Slot Assignments >
+/// Z`: Back.
 pub fn press(panel: &Panel, slot: CommandSlot) -> SlotPress {
     match panel.get(slot) {
         Some(PanelSlot {
@@ -439,14 +428,11 @@ pub fn press(panel: &Panel, slot: CommandSlot) -> SlotPress {
     }
 }
 
-/// `> CommandPanel`: whether `command` is a common command of `selection`, "available to every object in Selection"
-/// and issued to all of them: every selected object offers it (an unfinished building only its Cancel, design change
-/// 0185, and its C, design change 0396), and it isn't one instance's own (`PanelCommand::instance_only`), unless the
-/// ActiveGroup is all there is to it. Otherwise it is a group command. A pool building takes no common command but as
-/// the ActiveGroup (design change 0348 point 5, `factions/cults/structures/README.md > Choosing Recruits, Release and
-/// Eject All`: "Cults production buildings (Armory, Altar, Cathedral, Chop Shop, Airstrip) are Ungroupable: a command
-/// goes to one building"), its X and C, which a Barracks shares with the others of its selection,
-/// too. Attack is always common: it goes to every selected unit ([`to_every_unit`]).
+/// `> CommandPanel`: whether `command` is a common command of `selection` and issued to all of them: every selected
+/// object offers it (an unfinished building only its Cancel, and its C), and it isn't one instance's own
+/// (`PanelCommand::instance_only`), unless the ActiveGroup is all there is to it. Otherwise it is a group command. A
+/// pool building takes no common command but as the ActiveGroup, its X and C, which a Barracks shares with the others
+/// of its selection, too. Attack is always common: it goes to every selected unit ([`to_every_unit`]).
 pub fn is_common(selection: &Selection, command: PanelCommand) -> bool {
     if to_every_unit(command) {
         return true;
@@ -457,28 +443,23 @@ pub fn is_common(selection: &Selection, command: PanelCommand) -> bool {
     })
 }
 
-/// Whether objects of type `ty` take a command one at a time (design change 0348 point 5): the pool buildings
-/// (`sc_sim::holding::trains`), and an unfinished one too, its C as the finished one's (design change 0396: "as
-/// on the finished building"); its Cancel is the ActiveGroup's anyway (`PanelCommand::instance_only`).
+/// Whether objects of type `ty` take a command one at a time: the pool buildings (`sc_sim::holding::trains`), and an
+/// unfinished one too, its C as the finished one's; its Cancel is the ActiveGroup's anyway
+/// (`PanelCommand::instance_only`).
 fn one_building(ty: GroupType) -> bool {
     holding::trains(ty.kind)
 }
 
-/// `> CommandPanel`: who a panel command goes to: "Clicking a common command issues it to all selected objects.
-/// Clicking a group-specific command issues it only to objects in the ActiveGroup." `> SelectionGroup > No
-/// smart-casting`: every one of them, the whole Selection or the whole ActiveGroup,
-/// never a single member picked out. An Attack goes to every selected unit, whichever group is in focus
-/// ([`to_every_unit`], design change 0397: "An Attack is issued to **every selected unit**"), each unit that can't
-/// attack moving instead (`super::super::resolution::unit_target_order`, design change 0398).
-/// Raise Shield and Lower Shield are each one type's, and so is each form's Convert, so in a selection of both types
-/// they go to the ActiveGroup (`factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: "the shield
-/// command goes to the ActiveGroup"; design change 0198: "Only the ActiveGroup receives the press"). Every panel
-/// command, by hotkey
-/// or button, goes to these objects: a Train to every Barracks of the ActiveGroup, which the sim serves least work
-/// first as far as the player can pay, but never to an unfinished one, which is in a group of
-/// its own and offers its Cancel, and its C alone besides. A constructor's
-/// command goes to the ActiveGroup, the one
-/// Deployment Center or Extraction Facility whose state the panel shows ([`is_common`]).
+/// `> CommandPanel`: who a panel command goes to `> SelectionGroup > No smart-casting`: every one of them, the whole
+/// Selection or the whole ActiveGroup, never a single member picked out. An Attack goes to every selected unit,
+/// whichever group is in focus ([`to_every_unit`]), each unit that can't attack moving instead
+/// (`super::super::resolution::unit_target_order`). Raise Shield and Lower Shield are each one type's, and so is each
+/// form's Convert, so in a selection of both types they go to the ActiveGroup (`factions/gdo/units/peacekeeper.md >
+/// Riot Shield > Two unit types`). Every panel command, by hotkey or button, goes to these objects: a Train to every
+/// Barracks of the ActiveGroup, which the sim serves least work first as far as the player can pay, but never to an
+/// unfinished one, which is in a group of its own and offers its Cancel, and its C alone besides. A constructor's
+/// command goes to the ActiveGroup, the one Deployment Center or Extraction Facility whose state the panel shows
+/// ([`is_common`]).
 pub fn recipients(selection: &Selection, command: PanelCommand) -> Vec<ObjectId> {
     if to_every_unit(command) {
         return (selection.member_types())
@@ -495,9 +476,8 @@ pub fn recipients(selection: &Selection, command: PanelCommand) -> Vec<ObjectId>
 }
 
 /// Whether `command` goes to every selected unit, whatever their types and whichever group is in focus: Attack
-/// (`systems/controls/interface.md > CommandPanel`, design change 0397: "**Attack goes to everyone** (user,
-/// 2026-11-27): an Attack (A) is issued to **every selected unit**, even when some can't attack"), which the panel
-/// shows in A while one of them can attack ([`attack_slot`], design change 0399).
+/// (`systems/controls/interface.md > CommandPanel`), which the panel shows in A while one of them can attack
+/// ([`attack_slot`]).
 fn to_every_unit(command: PanelCommand) -> bool {
     command == PanelCommand::Attack
 }

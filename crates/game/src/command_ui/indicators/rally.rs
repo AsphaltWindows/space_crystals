@@ -1,20 +1,16 @@
-//! The rally points of the selected producers (`systems/controls/hud.md > CommandIndicators >
-//! Indicator assignments`, design change 0087): "shown while the producing building is selected, with a line from the
-//! building to the rally point so distant or off-screen rally points are easy to follow. A cleared rally point (None)
-//! shows nothing."
+//! The rally points of the selected producers (`systems/controls/hud.md > CommandIndicators > Indicator assignments`)
 //!
-//! - a ground rally point: a green Location marker;
-//! - an own or neutral object: a green Object marker around it;
-//! - an enemy: a red Object marker around it. The sim turns it into a ground rally point at the enemy's last-seen
-//!   position as soon as an enemy unit leaves the owner's sight, so the marker turns into a
-//!   green Location marker there, and never follows an enemy the player doesn't see.
-//! - an object the player remembers out of sight (a structure or a resource: design change 0139, "any rally marker
-//!   treat[s] the remembered object as present until the player sees otherwise"): the Object marker around its
-//!   record, where the record is drawn, wherever the object really is and whether or not it still exists
-//!   (`super::targets`, slice M3-K2a), red for an enemy's.
+//! - A ground rally point: a green Location marker;
+//! - An own or neutral object: a green Object marker around it;
+//! - An enemy: a red Object marker around it. The sim turns it into a ground rally point at the enemy's last-seen
+//!   position as soon as an enemy unit leaves the owner's sight, so the marker turns into a green Location marker
+//!   there, and never follows an enemy the player doesn't see.
+//! - An object the player remembers out of sight (a structure or a resource): the Object marker around its record,
+//!   where the record is drawn, wherever the object really is and whether or not it still exists (`super::targets`),
+//!   red for an enemy's.
 //!
 //! The line runs from the edge of the building's footprint to the marker's ring, solid, in the marker's colour
-//! (placeholders, like the markers: Q0001).
+//! (placeholders, like the markers).
 
 use bevy::prelude::*;
 use sc_sim::{Object, ObjectId, Rally, SU_PER_GU, Sim, TargetView};
@@ -56,9 +52,9 @@ pub fn rally_indicators(sim: &Sim, sight: &Sight, states: &ControlStates) -> Vec
 }
 
 /// `> Indicator assignments`: the marker of a rally point. An object rally point marks its object as the player knows
-/// it (`sight.target_view`): the object while the player sees it, its record while the player remembers it (a
-/// structure or a resource: its own and neutral ones stay rally points out of sight, design change 0088, and an
-/// enemy's too, design change 0139), coloured by the owner it knows; nothing marks an object hidden from `sight`.
+/// it (`sight.target_view`): the object while the player sees it, its record while the player remembers it (a structure
+/// or a resource: its own and neutral ones stay rally points out of sight, and an enemy's too), coloured by the owner
+/// it knows; nothing marks an object hidden from `sight`.
 fn rally_marker(sim: &Sim, sight: &Sight, rally: Rally) -> Option<Indicator> {
     match rally {
         Rally::Point(at) => Some(Indicator::Location { at, color: MOVE_COLOR }),

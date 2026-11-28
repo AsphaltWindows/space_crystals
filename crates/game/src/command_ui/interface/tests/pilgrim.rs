@@ -115,7 +115,7 @@ fn the_pilgrims_panel_drops_anywhere_and_unloads_only_while_docked() {
     assert_eq!(flying.get(r).map(|b| b.look), Some(Common));
 }
 
-/// The Airstrip's KindMenu: W is "Build Pilgrim" (Q the Sparrow's), greyed "Requires a Scrap Hangar" without one and
+/// The Airstrip's KindMenu: W is `Build Pilgrim` (Q the Sparrow's), greyed `Requires a Scrap Hangar` without one and
 /// live with one, two Recruits being in its pool.
 #[test]
 fn the_airstrips_w_builds_a_pilgrim_once_there_is_a_scrap_hangar() {

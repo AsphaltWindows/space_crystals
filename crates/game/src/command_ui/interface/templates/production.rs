@@ -1,5 +1,5 @@
-//! The Production template's grid (plan decision T23): a producing structure's panel, built from its `ProductionDef`,
-//! with the bottom row of `systems/controls/interface.md > CommandPanel > Standard Slot Assignments`.
+//! The Production template's grid: a producing structure's panel, built from its `ProductionDef`, with the bottom row
+//! of `systems/controls/interface.md > CommandPanel > Standard Slot Assignments`.
 
 use sc_sim::ObjectKind;
 
@@ -11,24 +11,21 @@ use crate::kinds;
 /// `> Standard Slot Assignments`' (Z Back, X Cancel Production, C Set Rally Point).
 const TRAIN_SLOTS: usize = 8;
 
-/// A producing structure's DefaultState commands (plan decision T23): Train each of the units of its `ProductionDef`,
-/// in the design's order, from Q on (Q, W, E, R, then A, S, D, F), but for a unit the design puts in a slot of its own,
-/// which takes that slot first ([`PanelTemplate::trains`], slice M5-N9); X Cancel Production and C Set Rally Point
-/// (`> Standard Slot Assignments`); Z is Back while a target is awaited.
+/// A producing structure's DefaultState commands: Train each of the units of its `ProductionDef`, in the design's
+/// order, from Q on (Q, W, E, R, then A, S, D, F), but for a unit the design puts in a slot of its own, which takes
+/// that slot first ([`PanelTemplate::trains`]); X Cancel Production and C Set Rally Point (`> Standard Slot
+/// Assignments`); Z is Back while a target is awaited.
 ///
 /// - The Barracks: Q Build Peacekeeper, W Build Rocketman, E Build Field Engineer, X, C
-///   (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`: "**W: Build Rocketman** (hotkey
-///   tentative)", "**E: Build Field Engineer** (placeholder letter)").
+///   (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`).
 /// - The Robo Portal: Q Drone, W Scout, X, C; the Bio Portal: Q Sabre Legionnaire, W Lancer, E psionic unit, X, C
 ///   (`factions/colonists/structures/robo_portal.md > Robo Portal ObjectInterfaceState`,
-///   `factions/colonists/structures/bio_portal.md > Bio Portal ObjectInterfaceState`, design change 0124). The Scout,
-///   the Lancer and the psionic unit aren't in the game (their stats, cost and time are TBD), so they aren't among the
-///   recipes: 0124 has them show in their slot, unavailable ([`PanelCommand::Planned`], [`PanelTemplate::planned`];
-///   slice M3-J2).
+///   `factions/colonists/structures/bio_portal.md > Bio Portal ObjectInterfaceState`). The Scout, the Lancer and the
+///   psionic unit aren't in the game (their stats, cost and time are TBD), so they aren't among the recipes: they show
+///   in their slot, unavailable ([`PanelCommand::Planned`], [`PanelTemplate::planned`]).
 /// - The Recruitment Hall: C alone (`factions/cults/structures/recruitment_hall.md >
-///   ObjectInterfaceState[RecruitmentHall]`, slice M5-C). It recruits by itself (`ProductionDef::recruitment`), so its
-///   recipe, the Recruit, has no Train, and it has no X (design change 0342: "Recruits can't be cancelled. The X button
-///   is removed").
+///   ObjectInterfaceState[RecruitmentHall]`). It recruits by itself (`ProductionDef::recruitment`), so its recipe, the
+///   Recruit, has no Train, and it has no X.
 pub(super) fn production_grid(kind: ObjectKind) -> [Option<PanelCommand>; 12] {
     let mut grid = [None; 12];
     let production = kind.def().structure.as_ref().and_then(|s| s.production.as_ref());

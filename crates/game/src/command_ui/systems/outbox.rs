@@ -24,12 +24,11 @@ pub(in crate::command_ui) struct OrderOutbox<'w> {
 }
 
 impl OrderOutbox<'_> {
-    /// Gives `kind` to `player`'s units among `units` (`systems/controls/interface.md > CommandPanel`:
-    /// "Commands can only be issued to objects owned by the player"; only units take orders). Nothing when none of them
-    /// is left, or when the sim would reject the order (`Sim::validate`: e.g. a point off the map, or an indestructible
-    /// target to attack). An Attack that the gate refuses only because none of the units takes one yet goes all the
-    /// same when a Lower Shield sent for the same tick makes one of them a Peacekeeper first
-    /// ([`Self::attack_once_toggled`]).
+    /// Gives `kind` to `player`'s units among `units` (`systems/controls/interface.md > CommandPanel`; only units take
+    /// orders). Nothing when none of them is left, or when the sim would reject the order (`Sim::validate`: e.g. a
+    /// point off the map, or an indestructible target to attack). An Attack that the gate refuses only because none of
+    /// the units takes one yet goes all the same when a Lower Shield sent for the same tick makes one of them a
+    /// Peacekeeper first ([`Self::attack_once_toggled`]).
     pub(super) fn give(&mut self, player: PlayerId, units: Vec<ObjectId>, kind: OrderKind, queue: bool) -> bool {
         self.try_give(player, units, kind, queue).is_ok()
     }
@@ -119,12 +118,12 @@ impl OrderOutbox<'_> {
         true
     }
 
-    /// `player`'s producers among `objects` carry out `command` (`Command::Production`), one command for all of
-    /// them, at once: production isn't queued. Nothing when none of them is the player's producer, or when the sim
-    /// would reject it (`Sim::validate`, the predicates the panel greys its buttons out by: e.g. a full queue, too
-    /// few Space Crystals, nothing to cancel, a rally point off the map, which a non-finite point is too). An
-    /// unfinished building that will produce or release units is a producer too, for its rally point (design change
-    /// 0396, `sc_sim::production::takes_rally`), whose production waits for its completion.
+    /// `player`'s producers among `objects` carry out `command` (`Command::Production`), one command for all of them,
+    /// at once: production isn't queued. Nothing when none of them is the player's producer, or when the sim would
+    /// reject it (`Sim::validate`, the predicates the panel greys its buttons out by: e.g. a full queue, too few Space
+    /// Crystals, nothing to cancel, a rally point off the map, which a non-finite point is too). An unfinished building
+    /// that will produce or release units is a producer too, for its rally point, whose production waits for its
+    /// completion.
     pub(super) fn produce(&mut self, player: PlayerId, objects: Vec<ObjectId>, command: ProductionCommand) -> bool {
         let producer = |o: &sc_sim::Object| o.production.is_some() || sc_sim::production::takes_rally(o.kind);
         let objects: Vec<ObjectId> = objects
@@ -198,9 +197,9 @@ impl OrderOutbox<'_> {
         self.try_tunnel(player, tunnel, command).is_ok()
     }
 
-    /// `player`'s Tunnel `tunnel` carries out `command`, saying why nothing was sent: the gate's refusal (an
-    /// expansion placed, slice M4-F: its Tunnel busy with an operation, or too few Space Crystals since its entry was
-    /// pressed, design change 0162; a placement the truth refuses, `Reject::Unplaceable`).
+    /// `player`'s Tunnel `tunnel` carries out `command`, saying why nothing was sent: the gate's refusal (an expansion
+    /// placed: its Tunnel busy with an operation, or too few Space Crystals since its entry was pressed; a placement
+    /// the truth refuses, `Reject::Unplaceable`).
     pub(super) fn try_tunnel(
         &mut self,
         player: PlayerId,
@@ -241,11 +240,11 @@ impl OrderOutbox<'_> {
         true
     }
 
-    /// `player`'s Shrine among `casters` casts `ability` at `at` (`Command::Cast`), at once: the one Shrine of
-    /// the ActiveGroup (the Shrine is Ungroupable: "each press casts from one Shrine"); or the one
-    /// Prayer-mobile, Ungroupable too, round it or ahead of it, `at` where it stands. Nothing when none of them is the
-    /// player's, for a point that isn't finite (`docs/architecture/commands-events-replays.md > Commands, events and replays`), or when the sim
-    /// would reject it (`Sim::validate`: a point out of vision, too little energy).
+    /// `player`'s Shrine among `casters` casts `ability` at `at` (`Command::Cast`), at once: the one Shrine of the
+    /// ActiveGroup (the Shrine is Ungroupable); or the one Prayer-mobile, Ungroupable too, round it or ahead of it,
+    /// `at` where it stands. Nothing when none of them is the player's, for a point that isn't finite
+    /// (`docs/architecture/commands-events-replays.md > Commands, events and replays`), or when the sim would reject it
+    /// (`Sim::validate`: a point out of vision, too little energy).
     pub(super) fn cast(&mut self, player: PlayerId, casters: Vec<ObjectId>, ability: AreaAbility, at: Vec2) -> bool {
         let casters: Vec<ObjectId> = (casters.into_iter())
             .filter(|&id| self.sim.object(id).is_some_and(|o| o.owner == Some(player)))
@@ -294,11 +293,9 @@ impl OrderOutbox<'_> {
     }
 
     /// Whether one of `units` takes an Attack once the mode toggles already sent for the next tick are applied, which
-    /// the sim does before the orders sent after them (design change 0202: "which orders a unit accepts follows its
-    /// new type from the press"; 0198: the press switches it): an Attack, by the panel or a right-click, right after
-    /// a Lower Shield the sim hasn't applied yet, which the selection already shows as Peacekeepers
-    /// (`PendingCommands::kind_of`). The gate takes it in that tick, and the units attack once their shields are
-    /// down.
+    /// the sim does before the orders sent after them: an Attack, by the panel or a right-click, right after a Lower
+    /// Shield the sim hasn't applied yet, which the selection already shows as Peacekeepers
+    /// (`PendingCommands::kind_of`). The gate takes it in that tick, and the units attack once their shields are down.
     fn attack_once_toggled(&self, player: PlayerId, units: &[ObjectId]) -> bool {
         units.iter().any(|&id| {
             (self.pending.kind_of(&self.sim, player, id)).is_some_and(sc_sim::riot_shield::takes_attack_orders)

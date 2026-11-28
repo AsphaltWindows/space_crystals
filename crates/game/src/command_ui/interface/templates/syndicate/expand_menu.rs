@@ -1,17 +1,12 @@
-//! The Tunnel's ExpandMenu (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > ExpandMenu`, slice
-//! M4-F): "Displays available underground expansion types for this Tunnel's current tier". Its entries take the grid's
-//! slots in the order of the sim's list, the one table of its slots (design change 0257: "entries take the grid slots
-//! in order (Q, W, E, R, A, S, …): expansions in the Tech Tree table's order (Hideout, Optics Lab, Chemical Plant,
-//! Vault, …)"; `sc_sim::defs::EXPAND_MENU`), every slot but Z's, which is Back, as the EjectMenu's tiles do
+//! The Tunnel's ExpandMenu (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > ExpandMenu`). Its
+//! entries take the grid's slots in the order of the sim's list, the one table of its slots
+//! (`sc_sim::defs::EXPAND_MENU`), every slot but Z's, which is Back, as the EjectMenu's tiles do
 //! (`super::eject_menu::tile_slots`). Every expansion of the Tech Tree holds its slot, those not in the game yet too,
-//! greyed (design change 0291, answering Q0081: "every expansion is listed in table order. Unavailable ones are
-//! greyed, including ones not in the build yet"), so that no letter moves as they come: a type in the game is its
-//! [`PanelCommand::Expand`], greyed while this Tunnel can't build it now (its operation, its tier, the bank: the gate's
-//! reasons, `sc_sim::Sim::can_expand`), and one not in the game yet its [`Planned`] entry. The Laser Turret takes the
-//! slot after them, the tenth (0291: "The Laser Turret is always the tenth slot"): its Expand too, since slice M4-S2
-//! (`factions/syndicate/structures/laser_turret.md > Construction`: "**By a Tunnel**: from the Tunnel's ExpandMenu"),
-//! greyed by the same gate: "Requires an Optics Lab" until the player owns one, and the Tunnel's one operation slot,
-//! which its turret takes like an expansion.
+//! greyed, so that no letter moves as they come: a type in the game is its [`PanelCommand::Expand`], greyed while this
+//! Tunnel can't build it now (its operation, its tier, the bank: the gate's reasons, `sc_sim::Sim::can_expand`), and
+//! one not in the game yet its [`Planned`] entry. The Laser Turret takes the slot after them, the tenth: its Expand too
+//! (`factions/syndicate/structures/laser_turret.md > Construction`), greyed by the same gate until the player owns one,
+//! and the Tunnel's one operation slot, which its turret takes like an expansion.
 
 use sc_sim::defs::{EXPAND_MENU, ExpandEntry};
 

@@ -4,8 +4,7 @@
 
 use super::*;
 
-/// `factions/gdo/units/rocketman.md > Placeholder stats`: "Panel: BasicCombatUnitInterfaceState, plus **R: Target
-/// Lock** (targeted: left-click an enemy unit or structure)". A click on an enemy unit, an enemy aircraft or an enemy
+/// `factions/gdo/units/rocketman.md > Placeholder stats`. A click on an enemy unit, an enemy aircraft or an enemy
 /// structure that the player sees gives a Target Lock on it, under the Attack pointer (placeholder: the design's
 /// PointerDisplayTypes have none of its own). The ground, an own or a neutral object, an enemy object that can't be
 /// destroyed, and an enemy structure the player only remembers (**reading**: its lock would break at once, as the

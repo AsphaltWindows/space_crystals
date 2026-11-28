@@ -1,16 +1,15 @@
-//! The Rocketman's panel as plain data (`factions/gdo/units/rocketman.md > Placeholder stats`: "Panel:
-//! BasicCombatUnitInterfaceState, plus **R: Target Lock** (targeted: left-click an enemy unit or structure)"). In a
-//! game: `crates/game/tests/commands/rocketman_ui.rs`.
+//! The Rocketman's panel as plain data (`factions/gdo/units/rocketman.md > Placeholder stats`). In a game:
+//! `crates/game/tests/commands/rocketman_ui.rs`.
 
 use super::*;
 
 const RN: ObjectKind = ObjectKind::Rocketman;
 
-/// The Rocketman's DefaultState is the BasicCombatUnit's, with Target Lock in R, labelled "Lock" and named "Target
-/// Lock": W Reverse is unavailable, as an infantry's is, and D Attack Ground available, its DoublyDisjointed missile
-/// "can also be fired at the ground". R awaits its target, and Shift queues it. The Rocketman being Groupable
-/// ("Groupable true"), two are one group, and R goes to both. With Peacekeepers, R is the ActiveGroup's, a group
-/// command: Target Lock to the Rocketmen while they are in focus, Raise Shield to the Peacekeepers while theirs is.
+/// The Rocketman's DefaultState is the BasicCombatUnit's, with Target Lock in R, labelled `Lock` and named `Target
+/// Lock`: W Reverse is unavailable, as an infantry's is, and D Attack Ground available, its DoublyDisjointed missile
+/// being fireable at the ground. R awaits its target, and Shift queues it. The Rocketman being Groupable, two are one
+/// group, and R goes to both. With Peacekeepers, R is the ActiveGroup's, a group command: Target Lock to the Rocketmen
+/// while they are in focus, Raise Shield to the Peacekeepers while theirs is.
 #[test]
 fn the_rocketmans_r_is_target_lock() {
     use ButtonLook::{Common, Group, Unavailable};

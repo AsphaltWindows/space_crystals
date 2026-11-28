@@ -1,8 +1,6 @@
-//! The Prayer-mobile's panel as plain data (`factions/cults/units/prayer_mobile.md > Placeholder stats`:
-//! "ObjectInterfaceState: BasicCombatUnitInterfaceState without attack commands, plus **R: Inspire** and **F:
-//! Suppress**"; "**Inspire** (hotkey **R**, instant, no target): 75 energy", "**Suppress** (hotkey **F**, instant, no
-//! target): 100 energy"; "Energy: MaxEnergy 200; starts at 50"): its grid, its casts greyed by the gate's answer until
-//! it has their energy, and who they go to. In a game: `crates/game/tests/commands/prayer_mobile.rs`.
+//! The Prayer-mobile's panel as plain data (`factions/cults/units/prayer_mobile.md > Placeholder stats`): its grid, its
+//! casts greyed by the gate's answer until it has their energy, and who they go to. In a game:
+//! `crates/game/tests/commands/prayer_mobile.rs`.
 
 use bevy::math::Vec2;
 use sc_sim::testing::ScenarioBuilder;
@@ -16,12 +14,11 @@ const INSPIRE: PanelCommand = PanelCommand::Cast(AreaAbility::Inspire);
 const SUPPRESS: PanelCommand = PanelCommand::Cast(AreaAbility::Suppress);
 
 /// Read from a game with two Prayer-mobiles. Q Move, W Reverse (it CanReverse, as the Seeker it drives as), E Hold
-/// Position, S Patrol and X Stop; no A, as no selected unit can attack (design change 0399; "AttackAttributes - None"),
-/// and no D, not even unavailable as the Disciple's is ("without attack commands": `PanelTemplate::without_attacks`).
-/// R is Inspire and F Suppress, labelled "Insp." and "Suppr." and named after the abilities, each cast at once (no
-/// target: `SlotPress::Cast`, from where the vehicle stands). With the 50 energy it starts with both are greyed, "Not
-/// enough energy", and press nothing; 50 s in (75 energy) R casts and F is still greyed; 100 s in (100 energy) F casts
-/// too.
+/// Position, S Patrol and X Stop; no A, as no selected unit can attack, and no D, not even unavailable as the
+/// Disciple's is (`PanelTemplate::without_attacks`). R is Inspire and F Suppress, labelled `Insp.` and `Suppr.` and
+/// named after the abilities, each cast at once (no target: `SlotPress::Cast`, from where the vehicle stands). With the
+/// 50 energy it starts with both are greyed, `Not enough energy`, and press nothing; 50 s in (75 energy) R casts and F
+/// is still greyed; 100 s in (100 energy) F casts too.
 #[test]
 fn its_panel_has_no_attack_commands_and_casts_inspire_with_r_and_suppress_with_f() {
     use ButtonLook::{Common, Disabled};
@@ -86,9 +83,8 @@ fn its_panel_has_no_attack_commands_and_casts_inspire_with_r_and_suppress_with_f
     assert_eq!(press(&both, f), SlotPress::Cast(SUPPRESS, AreaAbility::Suppress));
 }
 
-/// "instant, no target": a cast is issued at once, and is no order: Shift doesn't queue it (`PanelCommand::queues`, as
-/// the Shrine's: **Placeholder**). "**Groupable false** (one cast spends one vehicle's energy, as for the Disciple)":
-/// two Prayer-mobiles are two groups, and a cast goes to the one Tabbed to, never to both; a Move goes to both.
+/// The Prayer-mobile is Ungroupable (one cast spends one vehicle's energy, as for the Disciple): two Prayer-mobiles are
+/// two groups, and a cast goes to the one Tabbed to, never to both; a Move goes to both.
 #[test]
 fn a_cast_is_issued_at_once_from_the_one_prayer_mobile_tabbed_to() {
     for cast in [INSPIRE, SUPPRESS] {

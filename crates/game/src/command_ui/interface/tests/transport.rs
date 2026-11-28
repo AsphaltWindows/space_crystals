@@ -1,6 +1,5 @@
 //! The Subterranean Transport's panel as plain data, read from a game
-//! (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "Panel: Q Move, X Stop, **R: Burrow /
-//! Surface**, **F: Unload All**"): what the gate says greys its F.
+//! (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`): what the gate says greys its F.
 
 use bevy::math::Vec2;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -37,11 +36,11 @@ fn why(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
     panel.get(slot).and_then(|shown| shown.why).map(unavailable_text)
 }
 
-/// The Transport's DefaultState: Q Move, R Burrow (not available yet: slice M6-ST2's), F Unload All, "Unload", and X
-/// Stop; no A while no selected unit can attack (the Transport is unarmed). Empty, its F is greyed, as the gate would
-/// refuse it (`Reject::NothingInside`); with a Guard aboard, F unloads at once, an order that Shift queues, to every
-/// Transport of the ActiveGroup, the Transport being Groupable. The burrowed type's R is Surface, and its F is greyed,
-/// empty as it is (a loaded one's for being underground, "above ground only": `Reject::LacksAbility`).
+/// The Transport's DefaultState: Q Move, R Burrow (not available yet), F Unload All, `Unload`, and X Stop; no A while
+/// no selected unit can attack (the Transport is unarmed). Empty, its F is greyed, as the gate would refuse it
+/// (`Reject::NothingInside`); with a Guard aboard, F unloads at once, an order that Shift queues, to every Transport of
+/// the ActiveGroup, the Transport being Groupable. The burrowed type's R is Surface, and its F is greyed, empty as it
+/// is (a loaded one's for being underground: `Reject::LacksAbility`).
 #[test]
 fn the_transports_f_unloads_and_its_r_waits_for_burrowing() {
     use ButtonLook::{Common, Disabled, Unavailable};

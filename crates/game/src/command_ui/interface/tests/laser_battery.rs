@@ -1,7 +1,5 @@
-//! The Laser Battery's two panels as plain data (`factions/syndicate/units/laser_battery.md > Amplify
-//! (ability)`: "**Amplify** (hotkey **F**)"; its modes work like the Artillery Rig's, whose panel is
-//! "BasicCombatUnitInterfaceState plus **R: Deploy** (mobile) / **R: Undeploy** (deployed)",
-//! `factions/gdo/units/artillery_rig.md > Placeholder stats`).
+//! The Laser Battery's two panels as plain data (`factions/syndicate/units/laser_battery.md > Amplify (ability)`; its
+//! modes work like the Artillery Rig's, whose panel is, `factions/gdo/units/artillery_rig.md > Placeholder stats`).
 
 use sc_sim::Ability;
 

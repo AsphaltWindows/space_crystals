@@ -1,13 +1,11 @@
-//! Where the indicators show a target object: `core/vision.md > Explored > Targeting remembered
-//! objects`: "Nothing about the real state leaks: the cursor, the command and any rally marker
-//! treat the remembered object as present until the player sees otherwise." Every marker and route leg that names an
-//! object goes by what the local player knows of it (`crate::fog::Sight::target_view`):
+//! Where the indicators show a target object: `core/vision.md > Explored > Targeting remembered objects` Every marker
+//! and route leg that names an object goes by what the local player knows of it (`crate::fog::Sight::target_view`):
 //!
-//! - while the player sees the object, where the object is drawn;
-//! - while the player remembers it, where its record is drawn: its last-known position and footprint, wherever the
-//!   object really is (a Beacon whose deployment was cancelled in the fog walks away as a Drone) and whether or not
-//!   it still exists;
-//! - nowhere while the player knows of nothing there: a unit out of sight, or an object seen gone.
+//! - While the player sees the object, where the object is drawn;
+//! - While the player remembers it, where its record is drawn: its last-known position and footprint, wherever the
+//!   object really is (a Beacon whose deployment was cancelled in the fog walks away as a Drone) and whether or not it
+//!   still exists;
+//! - Nowhere while the player knows of nothing there: a unit out of sight, or an object seen gone.
 
 use bevy::prelude::*;
 use sc_sim::{ObjectId, Placement, SU_PER_GU, Sim, TargetView};

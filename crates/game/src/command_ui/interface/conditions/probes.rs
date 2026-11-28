@@ -1,7 +1,6 @@
-//! What the gate says of each command the ActiveGroup's panel may send (`super::Conditions::of`; plan decision T10:
-//! "button availability uses the same `sc_sim` predicates as the gate"): the command each button would send, to the
-//! objects it would go to ([`refusal`]), and the Build order that stands for a placement not yet made
-//! ([`build_probe`]).
+//! What the gate says of each command the ActiveGroup's panel may send (`super::Conditions::of`): the command each
+//! button would send, to the objects it would go to ([`refusal`]), and the Build order that stands for a placement not
+//! yet made ([`build_probe`]).
 
 use sc_sim::{
     BuildingOrientation, Command, ConstructionCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,

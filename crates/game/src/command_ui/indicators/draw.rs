@@ -1,6 +1,6 @@
-//! The indicators' mesh: one alpha-blended mesh in the overlays layer, rebuilt every frame while anything shows,
-//! with a cast's circle, the leash rings, the routes and the rally lines at the back, then
-//! the markers, then the flashes (placeholders until the art, Q0001).
+//! The indicators' mesh: one alpha-blended mesh in the overlays layer, rebuilt every frame while anything shows, with a
+//! cast's circle, the leash rings, the routes and the rally lines at the back, then the markers, then the flashes
+//! (placeholders until the art).
 
 use std::f32::consts::TAU;
 
@@ -213,9 +213,9 @@ fn marker(mesh: &mut ColorMesh, indicator: Indicator, at: MarkerRing, grow: f32,
 
 /// Where `indicator`'s marker is drawn at rest, at the render `alpha`, as the player whose `sight` this is knows its
 /// target: a Location at its point on the ground; an Object or a gathering marker around the object's box, where the
-/// object is drawn while the player sees it, around its record's footprint while the player remembers it, wherever
-/// the object really is ([`targets`], design change 0139), an aircraft as high as `tuning` lifts it; none while the
-/// player knows of nothing there.
+/// object is drawn while the player sees it, around its record's footprint while the player remembers it, wherever the
+/// object really is ([`targets`]), an aircraft as high as `tuning` lifts it; none while the player knows of nothing
+/// there.
 pub fn marker_ring(
     sim: &Sim,
     sight: &Sight,
