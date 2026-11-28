@@ -1,43 +1,40 @@
 //! The Syndicate's computer player (`factions/syndicate/overview.md`; `core/game_rules.md > Computer players (playtest
-//! tool)`: its behavior "is the Director's placeholder"). From the Syndicate's Starting Conditions
-//! (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: "One pre-built Tier 1 Tunnel containing one pre-built
-//! Hideout", "One Agent", "1 Supply (enough for the 2nd Tunnel, which costs 1 Supply)"), each tick:
+//! tool)`). From the Syndicate's Starting Conditions (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: a
+//! Tier 1 Tunnel with a Hideout in it, one Agent, and 1 Supply, enough for the 2nd Tunnel), each tick:
 //!
 //! 1. **The Agents** ([`agents`]): every Agent free in the Tunnel Network comes out, and every Agent idle on the map
-//!    gets a job: Space Crystals at the patch of a field, [`AGENTS_PER_HATCH`] for each Tunnel on a field (design
-//!    change 0294: "3 Agents saturate out to about 3 GU"), the field with the fewest first, or Supplies at a Supply
-//!    Delivery Station, the runners' job, [`RUNNERS`] for each Tunnel on a field (slice A2d). An Agent the Hideout
-//!    trains goes to its job by the Hideout's rally point, and one of a field with more than [`AGENTS_PER_HATCH`] moves
-//!    to a field with fewer (slice A2d).
+//!    gets a job: Space Crystals at the patch of a field, [`AGENTS_PER_HATCH`] for each Tunnel on a field (3 Agents
+//!    saturate out to about 3 GU), the field with the fewest first, or Supplies at a Supply Delivery Station, the
+//!    runners' job, [`RUNNERS`] for each Tunnel on a field. An Agent the Hideout trains goes to its job by the
+//!    Hideout's rally point, and one of a field with more than [`AGENTS_PER_HATCH`] moves to a field with fewer.
 //! 2. **A Tunnel** ([`tunnels`]), paid in Supplies: once the Supplies cover the next one, a runner builds it, up to
-//!    [`TUNNELS`]. First where it adds crystal income (slice A2d; `factions/syndicate/tunnel_area_and_space.md > Tunnel
-//!    Area Non-Overlap Rule > Crystal intake and stacked Tunnels`: the Syndicate "grows by adding Tunnels (paid in
-//!    Supplies) rather than by saturating one field"): a crystal hatch nearer than any other hatch to patches on its
-//!    side of the map, of its own field or another, where every hatch keeps crystals to take in. Then toward the
-//!    staging point, for the Tunnel Space it adds (`factions/syndicate/overview.md > TheSyndicate`: "Army size is
-//!    limited by Tunnel Space [...] building more Tunnels/upgrades grows it").
+//!    [`TUNNELS`]. First where it adds crystal income (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area
+//!    Non-Overlap Rule > Crystal intake and stacked Tunnels`: the Syndicate grows by adding Tunnels, paid in Supplies,
+//!    rather than by saturating one field): a crystal hatch nearer than any other hatch to patches on its side of the
+//!    map, of its own field or another, where every hatch keeps crystals to take in. Then toward the staging point, for
+//!    the Tunnel Space it adds (`factions/syndicate/overview.md > TheSyndicate`).
 //!
 //! Then, in this order of priority for the bank:
 //!
 //! 3. **Agents**: the first Hideout trains one while the player has fewer than it wants.
-//! 4. **The expansions** of [`EXPANSIONS`]: a Hideout for each Tunnel on a field (slice A2d), and an Optics Lab, built
-//!    by the first Tunnel that may (`factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`), the Optics
-//!    Lab being the Guard's prerequisite (`factions/syndicate/structures/hideout.md > Produces`).
+//! 4. **The expansions** of [`EXPANSIONS`]: a Hideout for each Tunnel on a field, and an Optics Lab, built by the first
+//!    Tunnel that may (`factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`), the Optics Lab being the
+//!    Guard's prerequisite (`factions/syndicate/structures/hideout.md > Produces`).
 //! 5. **Guards** (`factions/syndicate/units/guard.md`): each Hideout trains them without pause, [`TRAIN_QUEUE`] queued,
 //!    while Tunnel Space has room for them (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space > Production
 //!    and Tunnel Space`).
 //!
 //! A step that its bank can't pay for yet holds the bank: the steps after it wait. **Released units**: a Hideout makes
 //! both the workers and the army, and has one rally point (`factions/syndicate/structures/README.md > Tunnel
-//! Expansions > Rally Point Behavior`: "Rally point set on the surface: Unit auto-ejects from the parent Tunnel (Side
-//! A) and moves to the rally point"). So the rally point follows the unit at the front of its queue, the one finished
-//! next: an Agent's job's patch or station while an Agent is at the front ([`agents`]), the army's staging point while a
-//! Guard is ([`FactionAi::rallies`]). The army layer (`crate::army`) leads the Guards, in waves of its own size,
-//! [`WAVE_SIZE`] ([`FactionAi::waves`]).
+//! Expansions > Rally Point Behavior`: a unit released to a rally point on the surface comes out of the parent Tunnel
+//! and moves to it). So the rally point follows the unit at the front of its queue, the one finished next: an Agent's
+//! job's patch or station while an Agent is at the front ([`agents`]), the army's staging point while a Guard is
+//! ([`FactionAi::rallies`]). The army layer (`crate::army`) leads the Guards, in waves of its own size, [`WAVE_SIZE`]
+//! ([`FactionAi::waves`]).
 //!
-//! **The rush** (`Profile::Rush`, slice A2d; Q0147 point 2: "a small early army and an early first attack"): Guards
-//! before the second Tunnel. Until it has ordered its first wave's [`RUSH_WAVE`] Guards it wants no runner and builds no
-//! Tunnel, so that its bank goes to the first hatch's Agents, the Optics Lab and the Guards; its first wave is those
+//! **The rush** (`Profile::Rush`; Q0147 point 2): Guards before the second Tunnel, a small early army and an early
+//! first attack. Until it has ordered its first wave's [`RUSH_WAVE`] Guards it wants no runner and builds no Tunnel, so
+//! that its bank goes to the first hatch's Agents, the Optics Lab and the Guards; its first wave is those
 //! [`RUSH_WAVE`]. Then it plays, and reinforces, as standard does.
 //!
 //! Every rule and number is a placeholder (Q0147 points 2 and 3, `crate::tuning::syndicate`). Costs, times and Tunnel

@@ -474,10 +474,10 @@ pub fn requires_tech_text(tech: Tech) -> &'static str {
 
 /// The message of an order of `unit`'s that its vehicle deploy dropped as it ended (`SimEvent::OrderDropped`): the
 /// gate's refusal of that order, unqueued, to the unit as it is now ([`reject_text`]), as the order's greyed button or
-/// a refused click says it (`factions/gdo/units/artillery_rig.md > Modes`) for a Move. An Attack or an Attack Ground
-/// the unit's type can't carry out (`Reject::CannotAttack`, `Reject::CannotTargetGround`: a Rig undeployed) is
-/// [`NOT_FOR_TYPE_TEXT`], as a greyed Attack Ground says it, not a Riot Shield's [`SHIELDS_UP_TEXT`]; so is an order
-/// the gate would take now, or one of a unit that is gone.
+/// a refused click says it (`factions/gdo/units/artillery_rig.md > Modes`): `Cannot move while deployed` for a Move.
+/// An Attack or an Attack Ground the unit's type can't carry out (`Reject::CannotAttack`, `Reject::CannotTargetGround`:
+/// a Rig undeployed) is [`NOT_FOR_TYPE_TEXT`], as a greyed Attack Ground says it, not a Riot Shield's
+/// [`SHIELDS_UP_TEXT`]; so is an order the gate would take now, or one of a unit that is gone.
 pub fn dropped_text(sim: &Sim, unit: ObjectId, order: OrderKind) -> &'static str {
     let Some(player) = sim.object(unit).and_then(|o| o.owner) else {
         return NOT_FOR_TYPE_TEXT;

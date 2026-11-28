@@ -480,7 +480,7 @@ impl Conditions {
     /// Whether one of `selection`'s units can attack now (`systems/controls/interface.md > CommandPanel > Standard Slot
     /// Assignments`): its type takes an Attack (`sc_sim::combat::takes_attack_orders`, the gate's rule: a weapon, and
     /// no Riot Shield up, `factions/gdo/units/peacekeeper.md > Riot Shield`; a Disciple has no weapon) and its mode
-    /// lets it ([`Modes::can_attack`]:, a Peacekeeper whose shield is on its way down takes one); a unit that deploys,
+    /// lets it ([`Modes::can_attack`]: a Peacekeeper whose shield is on its way down takes one); a unit that deploys,
     /// as the type it becomes ([`Modes::becomes`]: the mobile Rig, which deploys, holds an Attack it carries out
     /// deployed).
     pub fn attacks(&self, selection: &Selection) -> bool {

@@ -66,8 +66,8 @@ pub enum PanelCommand {
     /// `> Standard Slot Assignments > C`, C: Set Rally Point: awaits the rally point's target (`>
     /// AwaitingTarget[SetRallyPoint]`).
     SetRallyPoint,
-    /// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter] > DefaultState` and W:
-    /// Advanced Construction: open that build menu (a StateOnlyTransition).
+    /// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter] > DefaultState`: Q: Basic
+    /// Construction and W: Advanced Construction open that build menu (a StateOnlyTransition).
     BuildMenu(BuildMenu),
     /// A build menu's entry of an idle constructor (`factions/gdo/structures/deployment_center.md > BuildMenu[Basic]`),
     /// or the Extraction Facility's Q: Build Extraction Plate: pays for the building and starts constructing it, at
@@ -103,8 +103,9 @@ pub enum PanelCommand {
     /// (`sc_sim::ConstructionCommand::CancelTransform`; `factions/colonists/economy.md > Beacon Deployment > Cancel
     /// Deployment`, `factions/colonists/economy.md > Warp In > Cancel Warp In`).
     CancelTransform,
-    /// `factions/colonists/units/drone.md > Drone ObjectInterfaceState > S: Set Drop-off Location`, where a left-click
-    /// on the player's own Egress Node (or refinery, none in the game yet) sets it as the selected Drones'
+    /// `factions/colonists/units/drone.md > Drone ObjectInterfaceState > S: Set Drop-off Location`: awaits its target,
+    /// where
+    /// a left-click on the player's own Egress Node (or refinery, none in the game yet) sets it as the selected Drones'
     /// AssignedDropOff and returns to DefaultState (`sc_sim::Ability::SetDropOff`): every selected Drone's
     /// (`factions/colonists/units/drone.md > Right-Click Resolution`). It doesn't interrupt mining or movement: their
     /// orders go on.
@@ -143,8 +144,10 @@ pub enum PanelCommand {
     /// (`sc_sim::TunnelCommand::Upgrade`), greyed with the gate's reason (`sc_sim::Sim::can_upgrade`) and priced in its
     /// hint (`sc_sim::Sim::upgrade_price`).
     UpgradeTunnel,
-    /// A pool building's DefaultState (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject
-    /// All`): a StateOnlyTransition to `super::InterfaceState::KindMenu`. (`super::PanelSlot::count`,
+    /// A pool building's DefaultState Q Plain, W Constitution, E Metabolism and R Both
+    /// (`factions/cults/structures/README.md
+    /// > Choosing Recruits, Release and Eject All`): a StateOnlyTransition to `super::InterfaceState::KindMenu`. Each
+    /// kind's button shows the unit with the count inside and is greyed if there are none (`super::PanelSlot::count`,
     /// `super::Conditions::pool_count`).
     KindMenu(RecruitKind),
     /// A KindMenu\[kind\]'s production option (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`),
@@ -181,7 +184,7 @@ pub enum PanelCommand {
     /// > AugmentMenu[UnitType, State]`), for a unit of the type and the state, at once
     /// (`sc_sim::ProductionCommand::Augment`).
     Augment(ObjectKind, RecruitKind, AugmentOrder),
-    /// An AugmentMenu\[UnitType, State\]'s, of a unit of the type and the state, at once
+    /// An AugmentMenu\[UnitType, State\]'s A: Release, of a unit of the type and the state, at once
     /// (`sc_sim::ProductionCommand::ReleaseOf`); the menu stays open, as for an order.
     ReleaseOf(ObjectKind, RecruitKind),
     /// A Temple's (`factions/cults/structures/temple.md > Placeholder stats`): pays for the technology and adds it to
@@ -219,13 +222,13 @@ pub enum PanelCommand {
     /// Shift queues it, as any unit order. Greyed while the gate would refuse it: its drone out
     /// (`sc_sim::Reject::DroneOut`), or none in stock (`sc_sim::Reject::StockEmpty`).
     Launch,
-    /// The Drone Operator's F,: the purchase of one more of its stock's item, this kind
+    /// The Drone Operator's F, Build Drone: the purchase of one more of its stock's item, this kind
     /// (`sc_sim::defs::StockDef::item`, the drone), at once (`sc_sim::Ability::Buy`), which keeps the operator's
     /// orders, as a Riot Shield does, so Shift changes nothing; to every operator of the ActiveGroup, each that may buy
-    /// one paying at the press while the bank allows. Greyed while the gate would refuse it, the stock full
-    /// (`sc_sim::Reject::StockFull`), a purchase under way (`sc_sim::Reject::PurchaseUnderWay`), too few Space
-    /// Crystals; with the purchase's progress on its bar while it runs (`super::PanelSlot::progress`), and its price in
-    /// its hint (`super::Conditions::price`).
+    /// one paying at the press while the bank allows. Greyed while the gate would refuse it: a drone out
+    /// (`sc_sim::Reject::DroneOut`), the stock full (`sc_sim::Reject::StockFull`), a purchase under way
+    /// (`sc_sim::Reject::PurchaseUnderWay`), too few Space Crystals; with the purchase's progress on its bar while it
+    /// runs (`super::PanelSlot::progress`), and its price in its hint (`super::Conditions::price`).
     Buy(ObjectKind),
     /// An aircraft's F (`factions/gdo/units/hornet.md > AttackAttributes`; `systems/mechanics/aircraft_landing.md >
     /// Assigned base`): a Return to Base order, at once (`sc_sim::OrderKind::ReturnToBase`), to every aircraft of the

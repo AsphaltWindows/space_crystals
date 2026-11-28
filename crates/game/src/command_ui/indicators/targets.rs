@@ -1,4 +1,4 @@
-//! Where the indicators show a target object: `core/vision.md > Explored > Targeting remembered objects` Every marker
+//! Where the indicators show a target object (`core/vision.md > Explored > Targeting remembered objects`): every marker
 //! and route leg that names an object goes by what the local player knows of it (`crate::fog::Sight::target_view`):
 //!
 //! - While the player sees the object, where the object is drawn;

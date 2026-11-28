@@ -215,7 +215,7 @@ impl PanelCommand {
 }
 
 /// The name of the toggle of a tank that lays `lays`' patches (`PanelCommand::Toggle`), the design's:
-/// `factions/syndicate/units/shadebringer.md`,.
+/// `factions/syndicate/units/shadebringer.md`: its two toggleable abilities, Sludge and Cover.
 fn toggle_name(lays: PatchKind) -> &'static str {
     match lays {
         PatchKind::Sludge => "Sludge",

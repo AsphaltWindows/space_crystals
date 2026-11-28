@@ -19,8 +19,8 @@
 //!   go back to staging [`DEFENSE_TICKS`] after the last damage. No wave forms meanwhile.
 //!
 //! Every target is a building the player knows of, a start location, a patch of the map, a point of the ground around
-//! a start (all four known by the rules of fair knowledge), or a point of its own: an AI doesn't attack a building it
-//! has never seen or scouted, apart from the known start locations.
+//! a start (all four known by the rules of fair knowledge), or a point of its own: an AI attacks only buildings it has
+//! seen or scouted, apart from the known start locations.
 
 mod waves;
 

@@ -1,6 +1,6 @@
 //! The computer players' numbers, in one place (`core/game_rules.md > Computer players (playtest tool)`).
-//! Every one is a placeholder for a point the Director's question raised (2: how it plays; 3: build
-//! orders) for a detail of the computer player's own.
+//! Every one is a placeholder: `Placeholder (Q0147 point N)` for a point the Director's question raised (2: how it
+//! plays; 3: build orders), `Placeholder (not in the design: why)` for a detail of the computer player's own.
 
 /// The army layer (`crate::army`): the staging point, the waves and the defense.
 pub mod army {
@@ -254,8 +254,9 @@ pub mod syndicate {
     /// passive player's larger army held out for 20 minutes against standard's in the mirror on
     /// `dev_skirmish`, from slot 1.
     pub const RUNNERS: usize = 1;
-    /// Placeholder (not in the design: the Tunnels it owns at most; `factions/syndicate/overview.md >
-    /// TheSyndicate` Tunnel Space, its army cap).
+    /// Placeholder (not in the design: the Tunnels it owns at most; `factions/syndicate/overview.md > TheSyndicate`:
+    /// more
+    /// Tunnels grow Tunnel Space, its army cap).
     pub const TUNNELS: usize = 6;
     /// Placeholder (Q0147 point 3): the expansions it keeps, one of each, in order
     /// (`factions/syndicate/structures/hideout.md

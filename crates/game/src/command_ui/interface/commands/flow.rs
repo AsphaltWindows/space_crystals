@@ -174,13 +174,15 @@ impl PanelCommand {
     /// > Modes`). A Disciple's Mirage is an ability (`sc_sim::Ability::Mirage`), cast at once: Shift changes nothing
     /// (**Placeholder (not in the design: Shift's meaning for an instant spell)**).
     ///
-    /// A tank's toggle is an ability (`sc_sim::Ability::Sludge`) (`factions/syndicate/units/shadebringer.md >
-    /// Placeholder stats`). A Supply Chopper's three supply commands are orders (`sc_sim::OrderKind::PickUpSupplies`
-    /// and the next two), which Shift queues (`factions/gdo/units/supply_chopper.md > Unit Transport`); a Supply
-    /// Tower's Schedule Deliveries is a command of a structure, which has no order queue (`sc_sim::Command::Schedule`):
-    /// a Shift-click sets it and ends the targeting like a plain click, as a rally point's (**Placeholder (not in the
-    /// design: Shift's meaning for a schedule)**). A carrier's Unload All is an order (`sc_sim::OrderKind::UnloadAll`,
-    /// untargeted and queueable, as the Launch): Shift-F after a Move unloads where the move ends.
+    /// A tank's toggle is an ability (`sc_sim::Ability::Sludge`; `factions/syndicate/units/shadebringer.md >
+    /// Placeholder
+    /// stats`). A Supply Chopper's three supply commands are orders (`sc_sim::OrderKind::PickUpSupplies` and the next
+    /// two), which Shift queues (`factions/gdo/units/supply_chopper.md > Unit Transport`); a Supply Tower's Schedule
+    /// Deliveries is a command of a structure, which has no order queue (`sc_sim::Command::Schedule`): a Shift-click
+    /// sets
+    /// it and ends the targeting like a plain click, as a rally point's (**Placeholder (not in the design: Shift's
+    /// meaning for a schedule)**). A carrier's Unload All is an order (`sc_sim::OrderKind::UnloadAll`, untargeted and
+    /// queueable, as the Launch): Shift-F after a Move unloads where the move ends.
     pub fn queues(self) -> bool {
         match self {
             PanelCommand::Move

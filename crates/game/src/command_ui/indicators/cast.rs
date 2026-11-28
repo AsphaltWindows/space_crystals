@@ -2,7 +2,7 @@
 //! the point under the pointer, of the ability's radius, following the terrain's height, with a faint fill, so that the
 //! player sees which units the cast would reach. In the Cast pointer's pink over a point the player sees now
 //! (`crate::command_ui::cursor::CAST_COLOR`; `sc_sim::Sim::sees_point`), else in a muted grey: a click there would be
-//! an invalid target. A Radar Station's Scan shows the circle it reveals, (`factions/gdo/structures/radar_station.md >
+//! an invalid target. A Radar Station's Scan shows the circle it reveals (`factions/gdo/structures/radar_station.md >
 //! Placeholder stats`), pink anywhere on the map, seen or not, grey off it ([`takes_point`]). Placeholder look.
 
 use std::f32::consts::TAU;

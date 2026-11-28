@@ -101,7 +101,9 @@ pub struct Tracer {
 pub enum ShotStyle {
     /// A pale tracer inside a glow in the shooter's colour: every shot but a Syndicate laser's (placeholder).
     Tracer,
-    /// A red laser: (`factions/syndicate/units/README.md`), whoever owns it.
+    /// A red laser, for every Syndicate laser-shooting unit and structure (`factions/syndicate/units/README.md`),
+    /// whoever
+    /// owns it.
     RedLaser,
     /// A grenade (`factions/syndicate/units/grenadier.md`): no laser, and no shot either: a projectile, drawn
     /// in flight as a lobbed grenade, its fuse lit ([`projectiles`]), that takes effect by its blast, never

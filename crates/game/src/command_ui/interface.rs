@@ -176,15 +176,17 @@ pub enum InterfaceState {
     AwaitingPlacement(Placing),
     /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the Tunnel's EjectMenu is open (E): a tile per unit type of
     /// the player's Tunnel Network, which ejects one from this Tunnel and leaves the menu open
-    /// (`PanelCommand::Eject`;:, so repeated clicks eject more);. Like a build menu, it leaves the map's clicks to the
+    /// (`PanelCommand::Eject`, so repeated clicks eject more). Like a build menu, it leaves the map's clicks to the
     /// selection.
     EjectMenu,
     /// `factions/syndicate/tunnel_menus.md > ExpandMenu`: the Tunnel's ExpandMenu is open (W): the expansions it may
-    /// build, each entering its placement in the Tunnel Area (`PanelCommand::Expand`);. Like a build menu, it leaves
+    /// build, each entering its placement in the Tunnel Area (`PanelCommand::Expand`). Like a build menu, it leaves
     /// the map's clicks to the selection.
     ExpandMenu,
     /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a pool building's
-    /// KindMenu\[kind\] is open Like a build menu, it leaves the map's clicks to the selection.
+    /// KindMenu\[kind\] is open: the building's production options, using Recruits of that kind, plus Release. Like a
+    /// build
+    /// menu, it leaves the map's clicks to the selection.
     KindMenu(RecruitKind),
     /// `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType]`: an Altar's
     /// AugmentationState tiles for the unit type chosen in its DefaultState. Like a build menu, it leaves the map's

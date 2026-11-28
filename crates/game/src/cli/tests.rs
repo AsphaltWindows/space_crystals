@@ -25,9 +25,9 @@ fn no_flags_start_the_default_game_in_a_window() {
     assert_eq!(config.scenario.setup, expected);
 }
 
-/// Design (`core/camera.md > Window Mode`), on the monitor it opens on; `--windowed` opens a window of
-/// `--window-size`, and a QA run one of its fixed size and scale factor, so that screenshots keep their
-/// size (in a window with `--windowed`, else offscreen with no window).
+/// The game starts in borderless full screen by default (`core/camera.md > Window Mode`), on the monitor it opens on;
+/// `--windowed` opens a window of `--window-size`, and a QA run one of its fixed size and scale factor, so that
+/// screenshots keep their size (in a window with `--windowed`, else offscreen with no window).
 #[test]
 fn a_game_starts_in_borderless_full_screen_and_windowed_and_qa_runs_in_a_window() {
     use bevy::window::{MonitorSelection, WindowMode};
@@ -54,10 +54,9 @@ fn a_game_starts_in_borderless_full_screen_and_windowed_and_qa_runs_in_a_window(
     assert!(editor.fullscreen, "the map editor's window too");
 }
 
-/// Design: `--unexplored` starts the game with the map unexplored, as before the change; without it the
-/// map starts explored, in a game and in the editor's play-tests alike (their options are the command
-/// line's). A replay keeps its recorded options, so the flag can't go with `--replay`
-/// (`a_replay_plays_back_with_its_own_scenario _and_options`).
+/// `--unexplored` starts the game with the map unexplored; without it the map starts explored, in a game and in the
+/// editor's play-tests alike (their options are the command line's). A replay keeps its recorded options, so the flag
+/// can't go with `--replay` (`a_replay_plays_back_with_its_own_scenario_and_options`).
 #[test]
 fn unexplored_starts_the_map_unexplored() {
     let config = |flags: &str| into_config(parse(&args(flags)).unwrap()).unwrap().scenario.setup.config;
