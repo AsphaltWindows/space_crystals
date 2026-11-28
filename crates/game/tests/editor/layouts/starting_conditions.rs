@@ -4,8 +4,8 @@
 
 use super::*;
 
-/// 0009 and 0012: on a Skirmish Default map the palette offers only the Starting Conditions with how many are left,
-/// and the layout takes no more than they hold.
+/// on a Skirmish Default map the palette offers only the Starting Conditions with how many are left, and the layout
+/// takes no more than they hold.
 #[test]
 fn skirmish_layouts_take_only_the_starting_conditions() {
     let map = with_patches(skirmish(32, 24, 2, Symmetry::Rotate180), &[(3, 3), (4, 3), (5, 3)]);
@@ -60,10 +60,10 @@ fn skirmish_layouts_take_only_the_starting_conditions() {
     }
 }
 
-/// 0012 and the slice's acceptance: a new Skirmish Default map says what each layout lacks, in the Problems list and
-/// when a play-test is refused, until it is complete; then it saves, opens and play-tests with every player's base.
-/// The images of slot 1's layout in slot 2 follow it, turned half around. (The other factions' layouts are given
-/// here; `syndicate.rs`, `cults.rs` and `colonists.rs` place them.)
+/// and the slice's acceptance: a new Skirmish Default map says what each layout lacks, in the Problems list and when a
+/// play-test is refused, until it is complete; then it saves, opens and play-tests with every player's base. The images
+/// of slot 1's layout in slot 2 follow it, turned half around. (The other factions' layouts are given here;
+/// `syndicate.rs`, `cults.rs` and `colonists.rs` place them.)
 #[test]
 fn a_new_skirmish_map_lists_what_its_layouts_lack_until_it_plays() {
     let dir = temp_maps("layout_complete");

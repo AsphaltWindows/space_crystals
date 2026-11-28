@@ -1,10 +1,9 @@
-//! Right-clicks on what the player remembers and rally points by the units' own default commands:
-//! remembered structures and objects "can be targeted by right-click and by targeted commands (Attack, Gather, Move to
-//! object, rally points), but are still not selectable", and the order goes to their last-known position (design
-//! change 0139, `core/vision.md > Explored > Targeting remembered objects`); a rally point gives a new unit its own
-//! default right-click command on the rally target (design change 0136, `systems/controls/interface.md > What
-//! a rally point makes a new unit do`); and a unit right-clicked among the selected ones stops while the others follow
-//! it (design change 0168, `systems/controls/commands.md > Move`: "Following itself = Stop").
+//! Right-clicks on what the player remembers and rally points by the units' own default commands: remembered structures
+//! and objects can be targeted by right-click and by targeted commands (Attack, Gather, Move to object, rally points),
+//! but are still not selectable, and the order goes to their last-known position (`core/vision.md > Explored >
+//! Targeting remembered objects`); a rally point gives a new unit its own default right-click command on the rally
+//! target (`systems/controls/interface.md > What a rally point makes a new unit do`); and a unit right-clicked among
+//! the selected ones stops while the others follow it (`systems/controls/commands.md > Move`).
 //!
 //! The fields of the remembered targets play with the fog of war on: player 1's scout sees them in the first tick and
 //! is removed, so that player 1 remembers them, greyed, out of its sight.
@@ -61,9 +60,9 @@ fn flat() -> String {
     vec![".".repeat(64); 48].join("\n")
 }
 
-/// A headless game of `scenario` as player 1, as [`game_of`] sets it up but with the fog of war on; then the `scout`
-/// is removed, which saw the far field in the first tick, and the game runs on through the fog delay (design change
-/// 0178), until player 1 remembers the field out of its sight.
+/// A headless game of `scenario` as player 1, as [`game_of`] sets it up but with the fog of war on; then the `scout` is
+/// removed, which saw the far field in the first tick, and the game runs on through the fog delay, until player 1
+/// remembers the field out of its sight.
 fn fog_game(scenario: Scenario, scout: u32) -> App {
     let mut config = AppConfig::new(scenario);
     config.display = space_crystals::platform::DisplayMode::Headless;
@@ -183,9 +182,8 @@ fn rally_of(app: &App, producer: u32) -> Option<Rally> {
     production_of(app, producer).rally
 }
 
-/// The acceptance of slice M3-R for 0139: with Peacekeepers selected, the pointer over a building player 1 remembers
-/// shows Attack, and a right-click gives them an Attack on it, which they carry out by walking to its last-known
-/// position; where it stands, they attack it.
+/// With Peacekeepers selected, the pointer over a building player 1 remembers shows Attack, and a right-click gives
+/// them an Attack on it, which they carry out by walking to its last-known position; where it stands, they attack it.
 #[test]
 fn peacekeepers_right_clicked_on_a_remembered_building_attack_it() {
     let mut app = gdo_field();
@@ -204,8 +202,8 @@ fn peacekeepers_right_clicked_on_a_remembered_building_attack_it() {
     assert_eq!(current(&app, 1), Some(OrderKind::Attack(id(GENERATOR))));
 }
 
-/// Design change 0139: Peacekeepers sent at a remembered building that was destroyed out of their owner's sight walk
-/// to its last-known position and stop where they see its place empty, "the way it would for a vanished target".
+/// Peacekeepers sent at a remembered building that was destroyed out of their owner's sight walk to its last-known
+/// position and stop where they see its place empty, the way it would for a vanished target.
 #[test]
 fn peacekeepers_sent_at_a_remembered_building_destroyed_unseen_stop_where_they_see_its_place() {
     let mut app = gdo_field();
@@ -229,8 +227,8 @@ fn peacekeepers_sent_at_a_remembered_building_destroyed_unseen_stop_where_they_s
     }
 }
 
-/// The acceptance for 0136 and 0139: a Barracks right-clicked onto a building player 1 remembers keeps its rally
-/// point on it, out of sight (`Rally::Object`), and its new Peacekeeper gets its own default command there: an Attack.
+/// A Barracks right-clicked onto a building player 1 remembers keeps its rally point on it, out of sight
+/// (`Rally::Object`), and its new Peacekeeper gets its own default command there: an Attack.
 #[test]
 fn a_barracks_rallied_on_a_remembered_building_sends_its_units_to_attack_it() {
     let mut app = gdo_field();
@@ -251,8 +249,8 @@ fn a_barracks_rallied_on_a_remembered_building_sends_its_units_to_attack_it() {
     assert!(matches!(rally_of(&app, GDO_BARRACKS), Some(Rally::Object { id, .. }) if id == ObjectId(GENERATOR)));
 }
 
-/// The acceptance for 0136: a Barracks right-clicked onto an enemy unit in sight rallies on it, and its new
-/// Peacekeeper gets its own default command on it: an Attack.
+/// A Barracks right-clicked onto an enemy unit in sight rallies on it, and its new Peacekeeper gets its own default
+/// command on it: an Attack.
 #[test]
 fn a_barracks_rallied_on_an_enemy_sends_its_peacekeepers_to_attack_it() {
     let mut app = gdo_field();
@@ -273,11 +271,9 @@ fn a_barracks_rallied_on_an_enemy_sends_its_peacekeepers_to_attack_it() {
     assert_eq!(current(&app, unit), Some(OrderKind::Attack(id(enemy))));
 }
 
-/// The acceptance of slice M3-R for 0139: "scout a field and leave, then right-click a greyed patch with Drones: they
-/// walk there and mine". Both get a Gather on the patch, which the pointer previews as GatherResources (slice M3-J2,
-/// `systems/controls/hud.md > PointerDisplayType > Resolution Rules`: "Cursor over resource (resource
-/// gatherer selected)"); the first there mines it, the other finds it taken and goes on to the next patch of the field
-/// .
+/// scout a field and leave, then right-click a greyed patch with Drones: they walk there and mine. Both get a Gather on
+/// the patch, which the pointer previews as GatherResources (`systems/controls/hud.md > PointerDisplayType > Resolution
+/// Rules`); the first there mines it, the other finds it taken and goes on to the next patch of the field.
 #[test]
 fn drones_right_clicked_on_a_greyed_patch_walk_there_and_mine() {
     let mut app = colonists_field();
@@ -297,8 +293,8 @@ fn drones_right_clicked_on_a_greyed_patch_walk_there_and_mine() {
     });
 }
 
-/// The acceptance for 0136: a Robo Portal right-clicked onto a patch rallies there, and its new Drone gets its own
-/// default command on it, a Gather, and mines it.
+/// A Robo Portal right-clicked onto a patch rallies there, and its new Drone gets its own default command on it, a
+/// Gather, and mines it.
 #[test]
 fn a_robo_portal_rallied_on_a_patch_sends_its_drones_to_mine() {
     let mut app = colonists_field();
@@ -319,11 +315,10 @@ fn a_robo_portal_rallied_on_a_patch_sends_its_drones_to_mine() {
     until(&mut app, 1500, "it mines the patch", |app| mines(app, drone, PATCH_A));
 }
 
-/// The acceptance for 0136: a Robo Portal right-clicked onto an enemy unit in sight rallies on it, and its new Drone,
-/// unarmed, follows it ("Enemy or other object → Move to it: Follow if it is a unit",
-/// `factions/colonists/units/drone.md > Right-Click Resolution`), and waits by it, out of the portal. Once the enemy is
-/// out of sight, the Drone's Follow ends and it stays where it is, and the rally point is a ground
-/// rally where the enemy was last seen.
+/// A Robo Portal right-clicked onto an enemy unit in sight rallies on it, and its new Drone, unarmed, follows it (Enemy
+/// or other object → Move to it: Follow if it is a unit, `factions/colonists/units/drone.md > Right-Click Resolution`),
+/// and waits by it, out of the portal. Once the enemy is out of sight, the Drone's Follow ends and it stays where it
+/// is, and the rally point is a ground rally where the enemy was last seen.
 #[test]
 fn a_robo_portal_rallied_on_an_enemy_unit_sends_its_drones_after_it() {
     let mut app = colonists_field();
@@ -341,8 +336,8 @@ fn a_robo_portal_rallied_on_an_enemy_unit_sends_its_drones_after_it() {
     updates(&mut app, 2);
     let drone = new_units(&app, before)[0];
     assert_eq!(current(&app, drone), Some(OrderKind::Move(Target::Object(id(enemy)))));
-    // Out through the portal's east side (x 1280), it waits by the enemy, at rest (a Drone brakes off its momentum
-    // when it stops, slice M3-G).
+    // Out through the portal's east side (x 1280), it waits by the enemy, at rest (a Drone brakes off its momentum when
+    // it stops).
     until(&mut app, 200, "the Drone waits by the enemy", |app| {
         let unit = app.world().resource::<SimRes>().object(id(drone)).unwrap();
         let mover = unit.mover.as_ref().unwrap();
@@ -367,9 +362,9 @@ fn a_robo_portal_rallied_on_an_enemy_unit_sends_its_drones_after_it() {
     assert_eq!(rally_of(&app, PORTAL), Some(Rally::Point(last_seen)));
 }
 
-/// Design change 0168's Verification: "Select 6 Peacekeepers (one walking), right-click the walking one: it stops;
-/// the other 5 follow it." The right-click gives all six one Move to the walking one; it ends at once for that one,
-/// as if it had arrived, and the others follow it.
+/// Select 6 Peacekeepers (one walking), right-click the walking one: it stops; the other 5 follow it. The right-click
+/// gives all six one Move to the walking one; it ends at once for that one, as if it had arrived, and the others follow
+/// it.
 #[test]
 fn a_right_click_on_a_selected_unit_stops_it_and_the_others_follow_it() {
     let mut app = game();

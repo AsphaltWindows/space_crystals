@@ -1,6 +1,5 @@
-//! Selecting on the map: `systems/controls/selection.md > MapClickSelection` (design changes 0011, 0048 and
-//! 0052), `systems/controls/selection.md > BoxSelection` and
-//! `systems/controls/selection.md > Selection > Constraints`.
+//! Selecting on the map: `systems/controls/selection.md > MapClickSelection`, `systems/controls/selection.md >
+//! BoxSelection` and `systems/controls/selection.md > Selection > Constraints`.
 
 use std::collections::BTreeMap;
 
@@ -55,7 +54,7 @@ fn ctrl_and_double_clicks_select_the_own_units_of_that_type_on_screen() {
     app.update();
     click(&mut app, at(FAR_PK), &[ControlLeft]);
     assert_eq!(selected(&app), [FAR_PK]);
-    // Ctrl + Shift adds them instead (design change 0052; Ctrl used to win): the far one stays selected.
+    // Ctrl + Shift adds them instead (Ctrl used to win): the far one stays selected.
     app.world_mut().resource_mut::<CameraView>().center = VIEW_CENTER;
     app.update();
     click(&mut app, at(5), &[ControlLeft, ShiftLeft]);
@@ -111,9 +110,9 @@ fn other_players_objects_and_resources_are_selected_alone() {
     assert_eq!(selected(&app), [STATION]);
 }
 
-/// `systems/controls/selection.md > BoxSelection > Shift + box (add) > Adding to a non-owned selection` (design
-/// change 0053): while an enemy or a neutral object is selected, Shift + box, Shift-click and Ctrl+Shift-click on own
-/// units do nothing. A plain box or click replaces it as usual.
+/// `systems/controls/selection.md > BoxSelection > Shift + box (add) > Adding to a non-owned selection`: while an enemy
+/// or a neutral object is selected, Shift + box, Shift-click and Ctrl+Shift-click on own units do nothing. A plain box
+/// or click replaces it as usual.
 #[test]
 fn add_inputs_do_nothing_while_another_players_or_a_neutral_object_is_selected() {
     let mut app = game();

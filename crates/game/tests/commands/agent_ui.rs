@@ -53,10 +53,10 @@ fn centre(origin: TilePos) -> Vec2 {
     (Vec2::new(origin.x as f32, origin.y as f32) + 2.0) * SU_PER_GU
 }
 
-/// A game of player 1, the Syndicate, on a flat 64 × 48 map, as [`game`] sets it up (no fog): their Tunnel, two
-/// Agents in the west of the world view, a Guard, a stocked Supply Delivery Station by the Agents (tiles (12, 15) to
-/// (13, 16)), and player 2's Tunnel far off, unseen. Player 1 has 10 Supplies: the next Tunnel costs 1 (design change
-/// 0233: one per Tunnel owned).
+/// A game of player 1, the Syndicate, on a flat 64 × 48 map, as [`game`] sets it up (no fog): their Tunnel, two Agents
+/// in the west of the world view, a Guard, a stocked Supply Delivery Station by the Agents (tiles (12, 15) to (13,
+/// 16)), and player 2's Tunnel far off, unseen. Player 1 has 10 Supplies: the next Tunnel costs 1, one per Tunnel
+/// owned.
 fn agent_game() -> App {
     let tile = |x, y| SpawnAt::Tile(TilePos::new(x, y));
     let stocked = SpawnSettings::SupplyDeliveryStation {
@@ -198,12 +198,12 @@ fn click_on(app: &mut App, id: u32) {
     assert_eq!(selected(app), [id]);
 }
 
-/// Design changes 0257, 0359 and 0398 (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`): Q Move, W
-/// Build Tunnel, A Attack, S Drop Off Resources, D Repair, X Stop, and no Hold or Patrol. S, greyed, says why when
-/// pressed, that the Agent carries nothing, and does nothing. D awaits its target:
-/// "Left-click a damaged own Tunnel or Laser Turret to repair it" (`factions/syndicate/units/agent.md > Agent
-/// ObjectInterfaceState > DefaultState commands`), and so does A, an Attack's. W's hint names the Tunnel's price as the
-/// sim would charge it (design change 0233: 1 Supply with one Tunnel owned), A's and D's their names alone.
+/// The Agent's commands (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`): Q Move, W Build Tunnel, A
+/// Attack, S Drop Off Resources, D Repair, X Stop, and no Hold or Patrol. S, greyed, says why when pressed, that the
+/// Agent carries nothing, and does nothing. D awaits its target, a damaged own Tunnel or Laser Turret to repair
+/// (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState > DefaultState commands`), and so does A, an
+/// Attack's. W's hint names the Tunnel's price as the sim would charge it (1 Supply with one Tunnel owned), A's and D's
+/// their names alone.
 #[test]
 fn the_agents_panel_has_its_letters_s_greyed_with_its_reason() {
     use ButtonLook::{Common, Disabled};
@@ -239,11 +239,11 @@ fn the_agents_panel_has_its_letters_s_greyed_with_its_reason() {
 /// Tunnel's area by the Tunnel.
 const LAB_AT: TilePos = TilePos::new(14, 13);
 
-/// Design change 0359's verification: "The Agent panel shows A: Build Tunnel with no turret option. Turrets can be
-/// ordered only from a Tunnel's ExpandMenu." (Build Tunnel is on W since design change 0398.) Player 1 owns an Optics
-/// Lab and has the turret's 100 Space Crystals, all a Laser Turret requires: the Agent's panel is its letters still,
-/// with no Build of a turret in any slot. The Tunnel's W opens its ExpandMenu, where C, the Laser Turret, is lit, and
-/// enters its placement, the Tunnel's (`factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`).
+/// The Agent panel has Build Tunnel on W with no turret option: turrets can be ordered only from a Tunnel's ExpandMenu.
+/// Player 1 owns an Optics Lab and has the turret's 100 Space Crystals, all a Laser Turret requires: the Agent's panel
+/// is its letters still, with no Build of a turret in any slot. The Tunnel's W opens its ExpandMenu, where C, the Laser
+/// Turret, is lit, and enters its placement, the Tunnel's (`factions/syndicate/tunnel_menus.md > AwaitingPlacement
+/// (Expansion)`).
 #[test]
 fn a_turret_is_the_tunnels_expand_menus_and_never_the_agents() {
     use PanelCommand::{Attack, DropOff, Expand, Move, Stop};
@@ -290,10 +290,9 @@ fn a_turret_is_the_tunnels_expand_menus_and_never_the_agents() {
     );
 }
 
-/// Design change 0233: "a Build order that can't be paid is refused" (0162: with the unavailable-command feedback).
-/// With 0 Supplies, W is greyed: pressing it says so, shows no ghost, and a click on the map then sends no Build. With
-/// 1 Supply, W shows the ghost; a click once the bank no longer pays (the Supplies spent meanwhile) says so too, sends
-/// nothing, and placement goes on.
+/// A Build order that can't be paid is refused, with the unavailable-command feedback. With 0 Supplies, W is greyed:
+/// pressing it says so, shows no ghost, and a click on the map then sends no Build. With 1 Supply, W shows the ghost; a
+/// click once the bank no longer pays (the Supplies spent meanwhile) says so too, sends nothing, and placement goes on.
 #[test]
 fn a_build_the_bank_cant_pay_says_so_and_sends_nothing() {
     let mut app = agent_game();
@@ -322,13 +321,12 @@ fn a_build_the_bank_cant_pay_says_so_and_sends_nothing() {
     assert!(matches!(interface(&app), InterfaceState::AwaitingPlacement(_)));
 }
 
-/// `systems/controls/interface.md > AwaitingTarget > Shift while placing`: "each Agent takes exactly one
-/// placement", and placement ends at a Shift-click as at a plain one; to place with the next Agent, the player presses
-/// Tab, then W. Two Shift-clicks with two Agents leave two lingering ghosts with their Tier 1 areas, each paid as it
-/// was given (1, then 2: the first ghost counts, design change 0233). The second Agent's ghost is red where its area
-/// would overlap the first ghost's, and a Shift-click there says why and sends nothing, placement going on (design
-/// change 0289: "Shift-queue two Tunnels whose areas overlap: the second ghost is red"). A third Shift-click with the
-/// first Agent again, on a valid site, is refused by the gate's one placement per Agent and sends nothing.
+/// Each Agent takes exactly one placement (`systems/controls/interface.md > AwaitingTarget > Shift while placing`), and
+/// placement ends at a Shift-click as at a plain one; to place with the next Agent, the player presses Tab, then W. Two
+/// Shift-clicks with two Agents leave two lingering ghosts with their Tier 1 areas, each paid as it was given (1, then
+/// 2: the first ghost counts). The second Agent's ghost is red where its area would overlap the first ghost's, and a
+/// Shift-click there says why and sends nothing, placement going on (the second ghost is red). A third Shift-click with
+/// the first Agent again, on a valid site, is refused by the gate's one placement per Agent and sends nothing.
 #[test]
 fn shift_places_several_ghosts_one_agent_each() {
     use sc_sim::{PlacementProblem, WholeProblem::TunnelAreaOverlap};
@@ -373,9 +371,9 @@ fn shift_places_several_ghosts_one_agent_each() {
     assert_eq!(builds(&app).len(), 2);
 }
 
-/// Design change 0237: a Tunnel site "does nothing but Cancel: [...] the only command is X Cancel Construction". The
-/// site an Agent starts is selected alone, shows X alone and its progress, has no right-click of its own, and X
-/// cancels it: the Agent comes out, and the Supply it cost comes back (the current top price, design change 0233).
+/// A Tunnel site does nothing but Cancel: the only command is X Cancel Construction. The site an Agent starts is
+/// selected alone, shows X alone and its progress, has no right-click of its own, and X cancels it: the Agent comes
+/// out, and the Supply it cost comes back (the current top price).
 #[test]
 fn a_site_offers_x_cancel_construction_only() {
     let mut app = agent_game();
@@ -445,9 +443,10 @@ fn construction_commands(app: &App) -> Vec<(Vec<u32>, ConstructionCommand)> {
     commands.filter_map(construction).collect()
 }
 
-/// `core/entities.md > Placement Validation > Lingering build ghosts`: "Visible to its owner.
-/// Enemies never see it." Player 1's pending Build shows its ghost with its Tier 1 area to player 1; switched to player
-/// 2 (F2, the debug player switch: the per-player view the client draws), none shows; back to player 1, it does again.
+/// A lingering build ghost is visible to its owner and never to enemies (`core/entities.md > Placement Validation >
+/// Lingering build ghosts`). Player 1's pending Build shows its ghost with its Tier 1 area to player 1; switched to
+/// player 2 (F2, the debug player switch: the per-player view the client draws), none shows; back to player 1, it does
+/// again.
 #[test]
 fn the_owner_sees_the_lingering_ghost_and_the_enemy_doesnt() {
     let mut app = agent_game();
@@ -469,11 +468,11 @@ fn the_owner_sees_the_lingering_ghost_and_the_enemy_doesnt() {
     assert_eq!(lingering(&mut app), ((1, 1), true));
 }
 
-/// `systems/controls/hud.md > PointerDisplayType`: "Cursor over own Tunnel (Syndicate unit, tier
-/// sufficient): **Enter**", for an Agent that carries nothing and for a Guard; an Agent that carries a Supply shows
-/// ReturnResources there instead (`factions/syndicate/units/agent.md > Right-Click Resolution`: "Own Tunnel (carrying
-/// resources) → Drop off resources"), with the Supply's crate on its body and no crystal shard, and its S, no longer
-/// greyed, sends a Drop Off to the Tunnel clicked. Over a site, neither pointer shows: Move.
+/// The pointer over an own Tunnel is Enter (`systems/controls/hud.md > PointerDisplayType`), for an Agent that carries
+/// nothing and for a Guard; an Agent that carries a Supply shows ReturnResources there instead
+/// (`factions/syndicate/units/agent.md > Right-Click Resolution`), with the Supply's crate on its body and no crystal
+/// shard, and its S, no longer greyed, sends a Drop Off to the Tunnel clicked. Over a site, neither pointer shows:
+/// Move.
 #[test]
 fn the_enter_and_drop_off_pointers_and_the_carried_supply() {
     let mut app = agent_game();
@@ -483,7 +482,7 @@ fn the_enter_and_drop_off_pointers_and_the_carried_supply() {
     assert_eq!(pointer_over(&mut app, TUNNEL_AT), Some(PointerDisplay::Enter));
 
     // Agent 2 starts a site; Agent 3 picks up a Supply at the station, and stops there with it (other orders keep the
-    // load, design change 0129).
+    // load).
     let carrier = AGENTS[1];
     order_build(&mut app, AGENTS[0], NEAR_SITE);
     let gather = Command::Order {

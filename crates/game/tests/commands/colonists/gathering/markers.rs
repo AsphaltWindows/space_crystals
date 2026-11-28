@@ -1,7 +1,6 @@
-//! The gathering markers (design change 0201 point 4, answering Q0052; `systems/controls/hud.md >
-//! CommandIndicators > Gathering markers`): "Gather, Drop Off and Set Drop-off each have their own distinct marker on
-//! the target object, not the Move marker", shown while the unit is selected. Placeholder looks, each with a colour of
-//! its own (`command_ui::indicators::gathering`), found here in the indicators' mesh by their colours.
+//! The gathering markers: Gather, Drop Off and Set Drop-off each have their own distinct marker on the target object,
+//! not the Move marker, shown while the unit is selected. Placeholder looks, each with a colour of its own
+//! (`command_ui::indicators::gathering`), found here in the indicators' mesh by their colours.
 
 use bevy::mesh::VertexAttributeValues;
 use space_crystals::command_ui::indicators::{
@@ -59,13 +58,10 @@ fn drawn_on(app: &mut App, color: Color, id: u32) -> bool {
     drawn_at(app, color).is_some_and(|at| at.distance(home(id)) < 0.5)
 }
 
-/// `> Indicator assignments`: "Gather (sets the source: crystal patch, refinery's output) | Object | Gather marker
-/// (distinct look, TBD)", "Drop Off (return resources to an Egress Node or refinery) | Object | Return Resources
-/// marker (distinct look, TBD)". A Drone right-clicked onto a patch marks the patch with the Gather marker, not the
-/// green Move marker (0201's verification: "Gather: a distinct marker appears on the patch, not the green Move
-/// marker"), and its drop-off, the node its Gather assigned, with the Set Drop-off marker. With a load, right-clicked
-/// onto the node, it marks the node with the Return Resources marker ("Drop Off: its own marker appears on the Node").
-/// Deselected, it marks nothing.
+/// `> Indicator assignments`, Drop Off (return resources to an Egress Node or refinery) | Object | Return Resources
+/// marker (distinct look, TBD). A Drone right-clicked onto a patch marks the patch with the Gather marker, not the
+/// green Move marker, and its drop-off, the node its Gather assigned, with the Set Drop-off marker. With a load,
+/// right-clicked onto the node, it marks the node with the Return Resources marker. Deselected, it marks nothing.
 #[test]
 fn a_gather_and_a_drop_off_mark_their_targets_with_markers_of_their_own() {
     let mut app = gathering_game();
@@ -95,10 +91,10 @@ fn a_gather_and_a_drop_off_mark_their_targets_with_markers_of_their_own() {
     assert_eq!(drawn_at(&mut app, SET_DROP_OFF_COLOR), None);
 }
 
-/// `> Indicator assignments`: "Set Drop-off | Object | Set Drop-off marker (distinct look, TBD)"; 0201's verification:
-/// "Set Drop-off: a third distinct marker appears, and the ReturnResources pointer shows while choosing the drop-off".
-/// Drones A and B gathering patch 3 for node 1: S, the ReturnResources pointer over node 2, and the click there moves
-/// their Set Drop-off marker from node 1 to node 2, one marker for both; their Gather marker stays on the patch.
+/// `> Indicator assignments`; Set Drop-off: a third distinct marker appears, and the ReturnResources pointer shows
+/// while choosing the drop-off. Drones A and B gathering patch 3 for node 1: S, the ReturnResources pointer over node
+/// 2, and the click there moves their Set Drop-off marker from node 1 to node 2, one marker for both; their Gather
+/// marker stays on the patch.
 #[test]
 fn set_drop_off_marks_the_new_drop_off_with_a_marker_of_its_own() {
     let mut app = gathering_game();

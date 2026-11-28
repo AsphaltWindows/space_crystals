@@ -31,7 +31,7 @@ const OWN: &str = "crates/game/tests/playtest_docs";
 const DESIGN: &str = "artifacts/designer/design";
 
 /// The list's test: the scan finds marks in each crate, each with its text and its group; and the doc is rewritten
-/// only while updating, however stale it is (slice M5-Mb regenerates it).
+/// only while updating, however stale it is.
 #[test]
 fn the_placeholders_list() {
     let root = root();

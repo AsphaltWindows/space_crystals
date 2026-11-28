@@ -5,12 +5,10 @@
 use super::*;
 use KeyCode::{Escape, KeyE};
 
-/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`:
-/// "**Q** Move, **W** Basic Construct, **E** Advanced Construct, **A** Attack, **S** Assist, **D** Repair, **X** Stop",
-/// each hint naming it in full. 0398's Verification: "Recruits: W opens Basic Construct, E opens Advanced Construct, A
-/// attacks": W and E open the two menus, and A, "as BasicCombatUnitInterfaceState's Attack", awaits its target, a click
-/// on an enemy Peacekeeper giving all four an Attack on it. D awaits its target, and gives no order until
-/// it has one.
+/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, each hint naming it in
+/// full. Recruits: W opens Basic Construct, E opens Advanced Construct, A attacks: W and E open the two menus, and A,
+/// as BasicCombatUnitInterfaceState's Attack, awaits its target, a click on an enemy Peacekeeper giving all four an
+/// Attack on it. D awaits its target, and gives no order until it has one.
 #[test]
 fn the_recruits_panel_shows_every_letter() {
     use ButtonLook::Common;
@@ -59,17 +57,14 @@ fn the_recruits_panel_shows_every_letter() {
     assert_eq!(orders(&app), [given(&RECRUITS, attack, false)]);
 }
 
-/// Design change 0327 (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`,
-/// BuildMenu[Basic] and BuildMenu[Advanced]: "Fixed slots: every building keeps its key and is greyed until its
-/// TechPrerequisite is met, so no hotkey ever moves"; "**Z** returns to DefaultState"). With 250 Space Crystals: W
-/// opens the Basic menu, Q Recruitment Hall greyed for the bank, W Storage, A Armory (a Storage
-/// stands), S Gunworks (an Armory stands; slice M5-G2), D Garrison (an Armory stands; slice M5-N2) and X Altar (a
-/// Storage stands; slice M5-N1b), whose placement X enters and Z leaves for the menu; each Build's hint names its
-/// price. Z goes back; E opens the Advanced menu: A Chop Shop, which an Armory allows and whose placement
-/// A enters (0327's Verification: "W then A places a Chop Shop (greyed without an Armory)", E then A since 0398) and Z
-/// leaves for the menu; S Machine Shop and F Scrap Hangar, D Airstrip, X Temple (slice
-/// M5-N3), C Cathedral and V Shrine greyed by the gate for their TechPrerequisites, a Chop
-/// Shop, an Airstrip, an Altar and a Temple, which they name when pressed.
+/// (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, BuildMenu[Basic] and
+/// BuildMenu[Advanced]; Z returns to DefaultState). With 250 Space Crystals: W opens the Basic menu, Q Recruitment Hall
+/// greyed for the bank, W Storage, A Armory (a Storage stands), S Gunworks (an Armory stands), D Garrison (an Armory
+/// stands) and X Altar (a Storage stands), whose placement X enters and Z leaves for the menu; each Build's hint names
+/// its price. Z goes back; E opens the Advanced menu: A Chop Shop, which an Armory allows and whose placement A enters
+/// (W then A places a Chop Shop (greyed without an Armory), E then A since) and Z leaves for the menu; S Machine Shop
+/// and F Scrap Hangar, D Airstrip, X Temple, C Cathedral and V Shrine greyed by the gate for their TechPrerequisites, a
+/// Chop Shop, an Airstrip, an Altar and a Temple, which they name when pressed.
 #[test]
 fn the_construct_menus_keep_their_slots_greying_what_cant_be_built() {
     use ButtonLook::{Back, Common, Disabled};

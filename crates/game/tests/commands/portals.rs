@@ -1,8 +1,7 @@
-//! The Colonists' portals from the command panel (slice M3-D, plan decision T23): a selected Robo Portal or Bio
-//! Portal shows the production panel built from its `ProductionDef`, as the Barracks does (`production`, `rally`):
-//! Q trains its unit (the Drone, the Sabre Legionnaire), X cancels the last one queued, and C or a right-click sets
-//! its rally point. At the Beacon Capacity a Train stays available and queues, and the portal waits for room and
-//! starts by itself once there is.
+//! The Colonists' portals from the command panel: a selected Robo Portal or Bio Portal shows the production panel built
+//! from its `ProductionDef`, as the Barracks does (`production`, `rally`): Q trains its unit (the Drone, the Sabre
+//! Legionnaire), X cancels the last one queued, and C or a right-click sets its rally point. At the Beacon Capacity a
+//! Train stays available and queues, and the portal waits for room and starts by itself once there is.
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -52,12 +51,11 @@ fn buttons(app: &mut App) -> Vec<(CommandSlot, PanelButton, ButtonLook, &'static
     shown
 }
 
-/// `factions/colonists/structures/robo_portal.md > Produces` ("Drone: 50 Space Crystals") and
-/// `factions/colonists/structures/bio_portal.md > Produces` ("Sabre Legionnaire: 100 Space Crystals"), in the
-/// production panel (plan decision T23: Train in Q, X Cancel, C Rally), with the units not in the game yet unavailable
-/// in their slots (design change 0124: the Robo Portal's W Scout, the Bio Portal's W Lancer and E psionic unit; slice
-/// M3-J2): Q queues the unit and pays, X takes it off the queue and refunds it, C then a click sets the rally point,
-/// and so does a right-click (`systems/controls/interface.md > Production Building Default Right-Click`).
+/// `factions/colonists/structures/robo_portal.md > Produces` and `factions/colonists/structures/bio_portal.md >
+/// Produces`, in the production panel, with the units not in the game yet unavailable in their slots (the Robo Portal's
+/// W Scout, the Bio Portal's W Lancer and E psionic unit): Q queues the unit and pays, X takes it off the queue and
+/// refunds it, C then a click sets the rally point, and so does a right-click (`systems/controls/interface.md >
+/// Production Building Default Right-Click`).
 #[test]
 fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
     use ButtonLook::{Common, Disabled, Unavailable};
@@ -122,9 +120,9 @@ fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
     }
 }
 
-/// Design change 0112 as 0143 amends it: at its Beacon Capacity (two portals: 10, and ten Drones), a portal's Train
-/// stays available, the capacity being checked when production starts, not when a unit is queued: Q queues the
-/// Drone, paid, and it waits at 0%. Once a Drone is gone there is room, and the portal starts it by itself.
+/// As amends it: at its Beacon Capacity (two portals: 10, and ten Drones), a portal's Train stays available, the
+/// capacity being checked when production starts, not when a unit is queued: Q queues the Drone, paid, and it waits at
+/// 0%. Once a Drone is gone there is room, and the portal starts it by itself.
 #[test]
 fn a_portal_at_its_beacon_capacity_queues_and_starts_once_there_is_room() {
     let mut app = portal_game(10, 1000);

@@ -1,11 +1,11 @@
-//! The Armory's panel in the client (slice M5-F2; `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`,
+//! The Armory's panel in the client (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`,
 //! `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): a kind of Recruit first, with the
 //! count of its free Recruits inside, then KindMenu\[kind\], whose Q trains a Militant and A releases a Recruit, the
-//! menu staying open (design change 0337's verification); A ejects every free Recruit; a right-click sets the rally
-//! point; and two Armories selected show one panel at a time, each command going to the one Tabbed to (design change
-//! 0348's verification). Its W, Train Gunner, live once a Gunworks stands, is [`gunner`]'s. The panel as
+//! menu staying open; A ejects every free Recruit; a right-click sets the rally
+//! point; and two Armories selected show one panel at a time, each command going to the one Tabbed to. Its W, Train
+//! Gunner, live once a Gunworks stands, is [`gunner`]'s. The panel as
 //! plain data is the unit tests' (`command_ui/interface/tests/cults.rs`), the training itself the sim's
-//! (`crates/sim/tests/armory`).
+//! (`armory`).
 
 mod gunner;
 
@@ -43,8 +43,8 @@ const OTHER_PLAIN: u32 = 6;
 const RALLY_AT: Vec2 = Vec2::new(820.0, 700.0);
 
 /// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does, with 1000 Space Crystals: two
-/// Armories, the first with two Plain Recruits and one with Enhanced Constitution inside (a debug command stands for the
-/// Augmentation Center, slice M5-G's), the second with one Plain Recruit; returned once they are all inside.
+/// Armories, the first with two Plain Recruits and one with Enhanced Constitution inside (a debug command stands for
+/// the Augmentation Center), the second with one Plain Recruit; returned once they are all inside.
 fn armory_game() -> App {
     let tile = |x, y| SpawnAt::Tile(TilePos::new(x, y));
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
@@ -176,15 +176,14 @@ pub(super) fn tick(app: &App) -> Tick {
     app.world().resource::<SimRes>().tick()
 }
 
-/// Design change 0337's verification: "An Armory with 2 Plain and 1 Constitution Recruit: W shows 1. Pressing W, A, A
-/// queues one Release; the second press is greyed. The Constitution Recruit walks out after ¼ s." The DefaultState
-/// shows each kind with its count (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: "it
-/// is greyed if there are none"), E and R greyed, saying why; X is greyed with nothing to cancel. W opens
-/// KindMenu\[Constitution\]: Q Train Militant, W Train Gunner, greyed with no Gunworks ("Requires a Gunworks", the
-/// gate's refusal), A Release, Z Back. The
-/// first A sends one Release, free, the menu staying open; the second finds no Constitution Recruit left and says so,
-/// sending nothing. The Recruit comes out in the fourth tick of its Release (4 frames, ¼ s at 16 a second), unchanged,
-/// and walks to the rally point C set; Z goes back.
+/// An Armory with 2 Plain and 1 Constitution Recruit: W shows 1. Pressing W, A, A queues one Release; the second press
+/// is greyed. The Constitution Recruit walks out after ¼ s. The DefaultState shows each kind with its count
+/// (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`), E and R greyed, saying why; X is
+/// greyed with nothing to cancel. W opens KindMenu\[Constitution\]: Q Train Militant, W Train Gunner, greyed with no
+/// Gunworks (the gate's refusal, `Requires a Gunworks`), A Release, Z Back. The first A sends one Release, free, the
+/// menu staying open; the second finds no Constitution Recruit left and says so, sending nothing. The Recruit comes out
+/// in the fourth tick of its Release (4 frames, ¼ s at 16 a second), unchanged, and walks to the rally point C set; Z
+/// goes back.
 #[test]
 fn w_shows_one_and_a_releases_the_constitution_recruit_after_a_quarter_second() {
     use ButtonLook::{Back, Common, Disabled};
@@ -308,12 +307,11 @@ fn w_shows_one_and_a_releases_the_constitution_recruit_after_a_quarter_second() 
 }
 
 /// KindMenu\[Plain\]'s Q trains a Militant of the Plain Recruit that went in first, paying 20 Space Crystals, the menu
-/// staying open so that Q can be pressed again ("Clicks stay in the menu so they can be repeated"); the kind button's
+/// staying open so that Q can be pressed again (clicks stay in the menu so they can be repeated); the kind button's
 /// count drops by the Recruits reserved. X cancels the last entry, its Recruit free again and its Space Crystals back.
 /// The Armory's A, Eject All, sends every free Recruit out (the sim's `crates/sim/tests/armory/eject.rs` keeps the
-/// reserved ones inside), greyed once none is left
-/// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "Only available if StoredRecruits is not
-/// empty"); and a right-click on the ground sets the rally point
+/// reserved ones inside), greyed once none is left (`factions/cults/structures/armory.md >
+/// ObjectInterfaceState[Armory]`); and a right-click on the ground sets the rally point
 /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory] > Right-click resolution`).
 #[test]
 fn q_trains_a_militant_x_cancels_and_a_ejects_the_free_recruits() {
@@ -383,11 +381,11 @@ fn q_trains_a_militant_x_cancels_and_a_ejects_the_free_recruits() {
     assert_eq!(trained(&app), Some(MILITANT));
 }
 
-/// Design change 0348's verification: "Box-selecting two Armories gives one panel at a time (Tab between them)". A box
-/// selects one building (`systems/controls/selection.md > BoxSelection > Priority tiers`), so the second
-/// Armory is added with Shift + box. Each Armory is a SelectionGroup of its own (point 5: "Cults production buildings
-/// aren't groupable"): the panel shows the counts of the one Tabbed to, and its commands, Q, W and on, X and C, go to
-/// that one alone; Tab shows the other's, and goes back to DefaultState.
+/// Box-selecting two Armories gives one panel at a time, with Tab between them. A box selects one building
+/// (`systems/controls/selection.md > BoxSelection > Priority tiers`), so the second Armory is added with Shift + box.
+/// Each Armory is a SelectionGroup of its own (Cults production buildings aren't groupable): the panel shows the counts
+/// of the one Tabbed to, and its commands, Q, W and on, X and C, go to that one alone; Tab shows the other's, and goes
+/// back to DefaultState.
 #[test]
 fn two_armories_show_one_panel_at_a_time() {
     use ButtonLook::{Disabled, Group};

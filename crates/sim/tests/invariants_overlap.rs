@@ -1,11 +1,11 @@
-//! Invariant I1 and its two exceptions (slice M3-H2; design change 0106, `testing::invariants`): **negative tests**.
-//! The movement step never brings two units to overlap unless both are gathering Drones, so no game can show the
-//! checker failing. These tests put a unit where it must not be, by editing a saved state, and ask the checker:
-//! an overlap that neither exception covers is still caught, and each exception covers no more than it says.
+//! Invariant I1 and its two exceptions (`testing::invariants`): **negative tests**. The movement step never brings two
+//! units to overlap unless both are gathering Drones, so no game can show the checker failing. These tests put a unit
+//! where it must not be, by editing a saved state, and ask the checker: an overlap that neither exception covers is
+//! still caught, and each exception covers no more than it says.
 //!
-//! The edit is passed to the checker as a teleport (`DebugCommand::SetPosition` in the tick's inputs), which is how
-//! it tells a unit that was put somewhere from one that moved without a goal (I5). The gate itself refuses a
-//! teleport onto another unit, so only an edited state gets a unit there.
+//! The edit is passed to the checker as a teleport (`DebugCommand::SetPosition` in the tick's inputs), which is how it
+//! tells a unit that was put somewhere from one that moved without a goal (I5). The gate itself refuses a teleport onto
+//! another unit, so only an edited state gets a unit there.
 
 use sc_sim::orders::state::{Behaviour, GatherPhase};
 use sc_sim::testing::invariants::Invariants;
@@ -63,9 +63,9 @@ fn is_mining(sim: &Sim, n: u32) -> bool {
     matches!(state, Some(Behaviour::Gather(gather)) if matches!(gather.phase, GatherPhase::Mining { .. }))
 }
 
-/// A patch at tile (6, 2) and an Egress Node of player 1 south of it. Drone 3 of player 1 mines the patch and Drone
-/// 4 of player 2 waits for it, inside Drone 3; Drone 5 of player 1 and Peacekeeper 6 stand idle to the east. The
-/// state after 36 ticks: the two Drones have come to rest (they brake, slice M3-G), and Drone 3 mines on.
+/// A patch at tile (6, 2) and an Egress Node of player 1 south of it. Drone 3 of player 1 mines the patch and Drone 4
+/// of player 2 waits for it, inside Drone 3; Drone 5 of player 1 and Peacekeeper 6 stand idle to the east. The state
+/// after 36 ticks: the two Drones have come to rest (they brake), and Drone 3 mines on.
 fn field() -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(14); 10].join("\n"))
         .spawn(ObjectKind::CrystalPatch, None, SpawnAt::Tile(TilePos::new(6, 2)))
@@ -160,7 +160,7 @@ fn a_drone_that_left_its_job_for_another_order_breaks_i1_by_a_new_overlap() {
 
 /// Exception 2 is for a pair **that already overlapped**, and only until it has separated. Drone 4 is put on Hold
 /// Position inside the mining Drone 3: no gathering Drone any more, it may stay there and move about in it (a
-/// stopped one would be idle and move off by itself, design change 0126). Once the two have been apart for a tick,
+/// stopped one would be idle and move off by itself). Once the two have been apart for a tick,
 /// a new overlap between them breaks I1.
 #[test]
 fn a_pair_that_overlapped_is_excused_only_until_it_has_separated() {

@@ -1,4 +1,4 @@
-//! The map explored from the start (design change 0416, `core/vision.md > Starting exploration`), as the
+//! The map explored from the start (`core/vision.md > Starting exploration`), as the
 //! client shows it at 0:00: the fog dims every tile out of the local player's sight instead of hiding it in black, and
 //! there the neutral objects show as remembered, at their starting state, while no other player's object shows,
 //! neither live nor remembered (bases must still be scouted); the live objects show only where Visible. Without it,
@@ -51,8 +51,7 @@ fn byte(alpha: f32) -> u8 {
     (alpha * 255.0).round() as u8
 }
 
-/// Design change 0416's Verification, the client's half: "Start a game: the map shows dimmed terrain and crystal
-/// patches; the enemy base isn't shown."
+/// The client's half: Start a game: the map shows dimmed terrain and crystal patches; the enemy base isn't shown.
 #[test]
 fn at_0_00_the_map_shows_explored_with_its_neutral_objects_and_no_enemy_base() {
     let mut app = explored_world(true);

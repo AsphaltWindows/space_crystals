@@ -1,8 +1,7 @@
-//! Restart (design change 0414's Verification: "the same map, factions and computer opponents start again from 0:00,
-//! starting bases as at launch"): a restarted game plays out as a fresh launch of it does, the computer players and
-//! every input started over, with the launch's game options (the map explored at the start, design change 0416); each
-//! game keeps its own replay (the Director's call); and nothing of the old game stays in the client: its selections,
-//! control groups, camera, local player, visuals, fog and minimap are a fresh launch's.
+//! Restart: a restarted game plays out as a fresh launch of it does, the computer players and every input started over,
+//! with the launch's game options (the map explored at the start); each game keeps its own replay (the Director's
+//! call); and nothing of the old game stays in the client: its selections, control groups, camera, local player,
+//! visuals, fog and minimap are a fresh launch's.
 
 use std::path::{Path, PathBuf};
 

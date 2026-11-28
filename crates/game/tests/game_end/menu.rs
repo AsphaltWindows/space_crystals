@@ -1,6 +1,6 @@
-//! The playtest menu at the game's end (design change 0414, `core/game_rules.md > Playtest menu
-//! (temporary)`: it "opens when the game ends (Victory, Defeat or Draw, shown with it)", and "the game-end menu appears
-//! over the stopped game"): under the outcome banner, Restart and Quit, and no Resume; F10 doesn't close it.
+//! The playtest menu at the game's end (`core/game_rules.md > Playtest menu (temporary)`: it opens when the game ends
+//! (Victory, Defeat or Draw, shown with it), and the game-end menu appears over the stopped game): under the outcome
+//! banner, Restart and Quit, and no Resume; F10 doesn't close it.
 
 use bevy::ecs::message::Messages;
 use space_crystals::platform::SurfaceSize;
@@ -34,9 +34,8 @@ fn click(app: &mut App, button: MenuButton) {
     app.update();
 }
 
-/// Design change 0414's Verification: "Win or lose a game: the menu appears with the result, offering Restart and
-/// Quit." Player 1 wins: the banner says VICTORY, the menu shows under it, Restart and Quit; F10 leaves it open; Quit
-/// closes the game.
+/// Win or lose a game: the menu appears with the result, offering Restart and Quit. Player 1 wins: the banner says
+/// VICTORY, the menu shows under it, Restart and Quit; F10 leaves it open; Quit closes the game.
 #[test]
 fn at_the_game_end_the_menu_shows_with_the_result() {
     let mut app = game_as(AppConfig::new(duel()), P1);

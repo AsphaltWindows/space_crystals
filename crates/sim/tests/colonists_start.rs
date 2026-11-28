@@ -1,12 +1,10 @@
-//! A Colonists player's start (slice M3-C; `factions/colonists/economy.md > Starting Conditions`): the banks, the
-//! objects of the Starting Layout on `dev_skirmish` in either slot (plan decision T24), and Beacon Capacity
-//! (`factions/colonists/overview.md > ColonistResources > Beacon Capacity`, `factions/colonists/economy.md > Warp In >
-//! Beacon Capacity Retention`; plan decision T20): taken when a unit's production starts, not when it is queued, so
-//! that group production leaves it out (design change 0143, answering Q0041 points 1 and 2, slice M3-P; design change
-//! 0083), and kept by the units and the unit in production when the capacity falls. Also the
-//! refined banks that `SetResources` sets (T21). The Starting Conditions table is unit-tested in
-//! `scenario/starting.rs`, the caps in `economy/army.rs`, the bar and the camera in the client; the waits at production
-//! start in `tests/production/capacity.rs`.
+//! A Colonists player's start (`factions/colonists/economy.md > Starting Conditions`): the banks, the objects of the
+//! Starting Layout on `dev_skirmish` in either slot, and Beacon Capacity (`factions/colonists/overview.md >
+//! ColonistResources > Beacon Capacity`, `factions/colonists/economy.md > Warp In > Beacon Capacity Retention`): taken
+//! when a unit's production starts, not when it is queued, so that group production leaves it out, and kept by the
+//! units and the unit in production when the capacity falls. Also the refined banks that `SetResources` sets (T21). The
+//! Starting Conditions table is unit-tested in `scenario/starting.rs`, the caps in `economy/army.rs`, the bar and the
+//! camera in the client; the waits at production start in `tests/production/capacity.rs`.
 
 use sc_sim::scenario::DEFAULT_SEED;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -150,9 +148,9 @@ fn a_colonists_player_starts_with_their_starting_conditions() {
     assert_eq!(scenario.primary_structure(P2), Some(point(56.0, 40.0)));
 }
 
-/// The M3-C brief: `dev_skirmish`'s starting Drones don't block the Egress Node's sides, where the gatherers will
-/// drop off, nor any side of the Robo Portal, the doors its Drones will come out of (question Q0041 point 3): each
-/// Drone stays at least 1 grid unit clear of both buildings, in both slots.
+/// `dev_skirmish`'s starting Drones don't block the Egress Node's sides, where the gatherers will drop off, nor any
+/// side of the Robo Portal, the doors its Drones will come out of: each Drone stays at least 1 grid unit clear of both
+/// buildings, in both slots.
 #[test]
 fn the_starting_drones_keep_clear_of_the_node_and_the_portal() {
     let sim = Sim::new(&dev_skirmish_as([COLONISTS, COLONISTS]));
@@ -180,7 +178,7 @@ fn the_starting_drones_keep_clear_of_the_node_and_the_portal() {
     }
 }
 
-/// Plan acceptance, validation (plan decision T24): `dev_skirmish` validates with the GDO and the Colonists in any
+/// Plan acceptance, validation: `dev_skirmish` validates with the GDO and the Colonists in any
 /// slot combination, no layout is outdated, and its file is the built-in map. An incomplete Colonists layout lacks
 /// its kinds (`ScenarioProblem::LayoutMissing`): no game starts on the map, a GDO one included, and the layout is
 /// flagged as outdated (it holds objects but not the Starting Conditions).
@@ -216,10 +214,9 @@ fn dev_skirmish_validates_with_either_faction_in_either_slot() {
     assert_eq!(Sim::try_new(&Scenario::new(map)).err(), Some(expected.to_vec()));
 }
 
-/// Plan acceptance, capacity, as design change 0143 has it ("Queuing a unit needs only its cost in resources (paid
-/// when queued) and a free queue slot; it does **not** check or reserve Beacon Capacity"): with 10 available and 4
-/// used, 7 Drones queue at the Robo Portal, all paid; each takes its 1 as its production starts, one at a time, so
-/// that six come out and the 7th waits at 0% once they fill the 10.
+/// Plan acceptance, capacity, as has it: with 10 available and 4 used, 7 Drones queue at the Robo Portal, all paid;
+/// each takes its 1 as its production starts, one at a time, so that six come out and the 7th waits at 0% once they
+/// fill the 10.
 #[test]
 fn seven_drones_queue_at_the_robo_portal_and_the_seventh_waits_for_room() {
     let mut t = TestSim::new(dev_skirmish_as([COLONISTS, GDO]));
@@ -251,10 +248,10 @@ fn seven_drones_queue_at_the_robo_portal_and_the_seventh_waits_for_room() {
     );
 }
 
-/// Design change 0083 as 0143 has it ("0083 (group production with limited resources) no longer considers Unit
-/// Control", nor the Beacon Capacity): with room for one more Drone, a Train to two Robo Portals queues at both, the
-/// idlest first, and none is refused; the idle one starts in the room, and the other's second Drone waits behind
-/// its first. Two portals provide 10; eight Drones and one in production take 9.
+/// As has it ((group production with limited resources) no longer considers Unit Control, nor the Beacon Capacity):
+/// with room for one more Drone, a Train to two Robo Portals queues at both, the idlest first, and none is refused; the
+/// idle one starts in the room, and the other's second Drone waits behind its first. Two portals provide 10; eight
+/// Drones and one in production take 9.
 #[test]
 fn group_production_queues_past_the_capacity() {
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(24); 16].join("\n"))
@@ -296,9 +293,9 @@ fn group_production_queues_past_the_capacity() {
     );
 }
 
-/// `factions/colonists/overview.md > Beacon Capacity > Over capacity` (design change 0112, as 0143 amends it): when
-/// buildings are lost and the capacity falls below what is used, the units stay, "units already in production
-/// finish", and "no new unit starts production until there is room again": the Drones queued behind wait at 0%.
+/// `factions/colonists/overview.md > Beacon Capacity > Over capacity` (as amends it): when buildings are lost and the
+/// capacity falls below what is used, the units stay, units already in production finish, and no new unit starts
+/// production until there is room again: the Drones queued behind wait at 0%.
 #[test]
 fn units_and_the_drone_in_production_outlast_a_fall_in_capacity() {
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(24); 16].join("\n"))

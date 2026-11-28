@@ -1,7 +1,6 @@
-//! Design change 0038's verification (`systems/units.md > UnitCollision > Ground Collision`): crystal patches and
-//! Supply Delivery Stations are solid for ground units. Units path around a crystal field, can't walk across a
-//! station, and walk through the tile of a patch once it is gone (a debug removal stands in for depletion until
-//! mining exists).
+//! (`systems/units.md > UnitCollision > Ground Collision`): crystal patches and Supply Delivery Stations are solid for
+//! ground units. Units path around a crystal field, can't walk across a station, and walk through the tile of a patch
+//! once it is gone (a debug removal stands in for depletion until mining exists).
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{

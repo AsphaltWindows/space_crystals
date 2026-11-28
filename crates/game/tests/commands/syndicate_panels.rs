@@ -1,8 +1,7 @@
-//! The Syndicate's panels in the client: the Tunnel's letters and its EjectMenu, with the network's
-//! counts (design change 0257, `factions/syndicate/tunnel_menus.md > EjectMenu`); the Hideout's letters (design change
-//! 0260), its E training Grenadiers behind a Chemical Plant, and its rallies on a Hideout and on a Tunnel;
-//! a control group whose units are all in the network; and the Tunnel Area overlay while a
-//! Tunnel is selected.
+//! The Syndicate's panels in the client: the Tunnel's letters and its EjectMenu, with the network's counts
+//! (`factions/syndicate/tunnel_menus.md > EjectMenu`); the Hideout's letters, its E training Grenadiers behind a
+//! Chemical Plant, and its rallies on a Hideout and on a Tunnel; a control group whose units are all in the network;
+//! and the Tunnel Area overlay while a Tunnel is selected.
 
 use bevy::prelude::*;
 use sc_sim::defs::TRANSIT_DELAY_TICKS;
@@ -65,8 +64,8 @@ fn buttons(app: &mut App) -> Vec<(CommandSlot, PanelButton, ButtonLook, Option<u
     shown
 }
 
-/// Slice M6-SK's seven units' EjectMenu tiles, in their slots, R to C (`sc_sim::defs::EJECT_MENU_ORDER`): none of
-/// them is ever inside until its slice (plan decision T84), and [`TUNNEL`], at Tier 1, lets none of them out.
+/// Seven units' EjectMenu tiles, in their slots, R to C (`sc_sim::defs::EJECT_MENU_ORDER`): none of them is ever inside
+/// until its slice, and [`TUNNEL`], at Tier 1, lets none of them out.
 fn m6sk_tiles() -> [(CommandSlot, ObjectKind); 7] {
     [
         (slot(0, 3), ObjectKind::AssaultBike),
@@ -176,16 +175,12 @@ fn rally_markers(app: &App) -> Vec<RallyIndicator> {
     rally_indicators(sim, &Sight::new(sim, local_player(app), false), states)
 }
 
-/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: Q Upgrade Tunnel, greyed
-/// while the bank can't pay it (slice M4-G: `tunnel_upgrade`), W Expand Tunnel, which opens the ExpandMenu (slice M4-F:
-/// `expansions`), E Eject, X Cancel, greyed while there is no operation to cancel. A greyed button says why. E opens
-/// the EjectMenu, the Agent's, the Guard's and the Grenadier's tiles in that order (design change 0285, answering
-/// Q0086 point 1: "0257's parenthetical (Agent, Guard, Grenadier, …) is the intended order"), each there with a count
-/// of 0 and greyed while the network has none of its type, saying so (design change 0299, answering Q0086 point 2:
-/// "every Syndicate unit type keeps its EjectMenu tile; types with none inside show 0, greyed"); Z goes back, as
-/// Escape does, and a right-click, the Tunnel's, does nothing and leaves the menu open. While the
-/// Tunnel is selected its area shows, and it hides with the selection (design change 0299: "selecting one of your
-/// Tunnels shows its area").
+/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: Q Upgrade Tunnel, greyed while the bank can't
+/// pay it (`tunnel_upgrade`), W Expand Tunnel, which opens the ExpandMenu (`expansions`), E Eject, X Cancel, greyed
+/// while there is no operation to cancel. A greyed button says why. E opens the EjectMenu, the Agent's, the Guard's and
+/// the Grenadier's tiles in that order), each there with a count of 0 and greyed while the network has none of its
+/// type, saying so; Z goes back, as Escape does, and a right-click, the Tunnel's, does nothing and leaves the menu
+/// open. While the Tunnel is selected its area shows, and it hides with the selection.
 #[test]
 fn the_tunnel_has_its_letters_and_e_opens_the_eject_menu() {
     use ButtonLook::{Common, Disabled};
@@ -258,12 +253,11 @@ fn the_tunnel_has_its_letters_and_e_opens_the_eject_menu() {
 }
 
 /// `factions/syndicate/tunnel_menus.md > EjectMenu`: each tile counts the units of its type in the network, the Agents
-/// in Q, the Guards in W and the Grenadiers in E; a type whose every unit only just walked in is
-/// greyed for the transit delay, and its press refused (design change 0288's Verification: "Eject a Guard right after
-/// it entered: its tile is grey for 2 s"; point 1: "its tile is greyed and the click is refused; nothing is queued");
-/// Q ejects the Agent inside the longest, the count dropping at the press, and the menu stays open (plan M4-J2: "Q
-/// ejects the oldest Agent"; design change 0300, answering Q0086 point 3: "After an eject click the panel **stays in
-/// the EjectMenu**", as built).
+/// in Q, the Guards in W and the Grenadiers in E; a type whose every unit only just walked in is greyed for the transit
+/// delay, and its press refused (Eject a Guard right after it entered: its tile is grey for 2 s; point 1: its tile is
+/// greyed and the click is refused; nothing is queued); Q ejects the Agent inside the longest, the count dropping at
+/// the press, and the menu stays open (Q ejects the oldest Agent; After an eject click the panel stays in the
+/// EjectMenu, as built).
 #[test]
 fn the_eject_menu_counts_the_network_and_q_ejects_the_oldest_agent() {
     use ButtonLook::{Common, Disabled};
@@ -325,10 +319,10 @@ fn the_eject_menu_counts_the_network_and_q_ejects_the_oldest_agent() {
 }
 
 /// `factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`: Q Build Agent, W Build Guard (greyed
-/// "Requires an Optics Lab" by the gate while the player owns none, slice M4-K), E Build Grenadier (greyed "Requires a
-/// Chemical Plant" by the gate while the player owns none, slice M4-U), X Cancel Production and C Set Rally Point. Design change 0252's verification: "Rally a Hideout on another Hideout. The
-/// produced Guard comes out of the parent Tunnel and stands over the other Hideout" (an Agent here: the Guard needs an
-/// Optics Lab), the rally marker over the other Hideout; "Rally on a Tunnel: the Guard stays inside".
+/// Requires an Optics Lab by the gate while the player owns none), E Build Grenadier (greyed Requires a Chemical Plant
+/// by the gate while the player owns none), X Cancel Production and C Set Rally Point. Rally a Hideout on another
+/// Hideout. The produced Guard comes out of the parent Tunnel and stands over the other Hideout (an Agent here: the
+/// Guard needs an Optics Lab), the rally marker over the other Hideout; Rally on a Tunnel: the Guard stays inside.
 #[test]
 fn the_hideout_has_its_letters_and_rallies_on_a_hideout_or_a_tunnel() {
     use ButtonLook::{Common, Disabled};
@@ -387,12 +381,10 @@ fn the_hideout_has_its_letters_and_rallies_on_a_hideout_or_a_tunnel() {
     assert!(!on_map(&app, agent + 1));
 }
 
-/// Held units stay in their control groups (design change 0249: "a recall selects only the members on the map").
-/// A group whose every unit is inside recalls as an empty group does (`ControlState::recall_group`;
-/// `factions/syndicate/tunnels.md > Tunnel Network > On entering`, design change 0299, answering Q0086 point 5:
-/// "recalling a group whose members are **all** inside does **nothing**: selection, panel and camera unchanged, like
-/// recalling an empty group"): nothing changes, the selection, its ObjectInterfaceState and, on a double tap, the
-/// camera. Ejected, a unit is recalled again.
+/// Held units stay in their control groups. A group whose every unit is inside recalls as an empty group does
+/// (`ControlState::recall_group`; `factions/syndicate/tunnels.md > Tunnel Network > On entering`, point 5): nothing
+/// changes, the selection, its ObjectInterfaceState and, on a double tap, the camera. Ejected, a unit is recalled
+/// again.
 #[test]
 fn a_group_all_inside_the_network_recalls_nothing() {
     let mut app = syndicate_game();

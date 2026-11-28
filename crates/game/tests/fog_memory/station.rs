@@ -41,7 +41,7 @@ fn info(app: &mut App) -> Option<(String, String)> {
 /// `core/vision.md > Explored Selectability`: a GDO player may select the station on Explored tiles, by its record,
 /// and keeps it selected when it leaves; a click there picks it. Its InfoPanel shows the station as last seen,
 /// without CurrentSupplies, and when that was, but with the live station's delivery countdown, not the one last seen
-/// (`core/map.md > SupplyDeliveryStation > InfoPanel > Explored`, design change 0057).
+/// (`core/map.md > SupplyDeliveryStation > InfoPanel > Explored`).
 #[test]
 fn gdo_players_select_a_remembered_station() {
     let mut app = world(Faction::Gdo);
@@ -156,11 +156,10 @@ fn empty_station(app: &mut App) {
     select(app, STATION);
 }
 
-/// Design change 0057's verification (`core/map.md > SupplyDeliveryStation > InfoPanel > Explored`): a GDO player
-/// sees a stocked station, which runs no countdown, and leaves. Out of sight, someone empties it: the panel switches
-/// from no delivery scheduled to the live countdown, which runs down to the actual delivery; then no delivery is
-/// scheduled again. CurrentSupplies stays hidden all along. (Other factions can't select it there:
-/// `other_factions_cannot_select_a_remembered_station`.)
+/// (`core/map.md > SupplyDeliveryStation > InfoPanel > Explored`): a GDO player sees a stocked station, which runs no
+/// countdown, and leaves. Out of sight, someone empties it: the panel switches from no delivery scheduled to the live
+/// countdown, which runs down to the actual delivery; then no delivery is scheduled again. CurrentSupplies stays hidden
+/// all along. (Other factions can't select it there: `other_factions_cannot_select_a_remembered_station`.)
 #[test]
 fn a_gdo_player_sees_a_remembered_stations_real_delivery_timer() {
     const INTERVAL: u32 = 64;
@@ -238,8 +237,8 @@ fn other_factions_cannot_select_a_remembered_station() {
 }
 
 /// `core/vision.md > Explored`: the removal of a station that a GDO player remembers out of sight tells them nothing
-/// (the filter of events gives no player the removal of what they remember out of sight, slice M4-V): it stays
-/// selected, by its record, which still shows where it was. Back in sight, the record goes, and the selection with it.
+/// (the filter of events gives no player the removal of what they remember out of sight): it stays selected, by its
+/// record, which still shows where it was. Back in sight, the record goes, and the selection with it.
 #[test]
 fn a_remembered_station_removed_out_of_sight_stays_selected_until_its_tiles_are_seen() {
     let mut app = world(Faction::Gdo);

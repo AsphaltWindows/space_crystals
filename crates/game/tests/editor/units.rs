@@ -28,16 +28,14 @@ fn mode(app: &App) -> ClientMode {
     *app.world().resource::<ClientMode>()
 }
 
-/// Both Peacekeeper types, like the Legionnaires' two forms: a map may place a Peacekeeper
-/// (Shielded), its shield up from the start; the Field Engineer and the Rocketman after
-/// them, in the order of the kinds, then slice M6-GK's ten, which a map may place though no building makes them yet,
-/// the Artillery Rig's two types and the Drone Operator's drone among them. (The GDO's mine is in a group of its own,
-/// "GDO mines".)
-/// The Syndicate's Agent follows its Guard, and its Grenadier the Agent, in the order of the
-/// kinds, then slice M6-SK's nine, which a map may place though no building makes them yet, each unit's second type
-/// after its first. The Cults' come between the Syndicate's and the Colonists', in `Faction::ALL`'s order: slice M5-A's three,
-/// then slice M5-G2's five, which a map may place, the Hand of Heaven and the Prayer-mobile though no building makes
-/// them yet (every type is in the palette: `the_palette_lists_every_object_type_once`).
+/// Both Peacekeeper types, like the Legionnaires' two forms: a map may place a Peacekeeper (Shielded), its shield up
+/// from the start; the Field Engineer and the Rocketman after them, in the order of the kinds, then ten, which a map
+/// may place though no building makes them yet, the Artillery Rig's two types and the Drone Operator's drone among
+/// them. (The GDO's mine is in a group of its own, "GDO mines".) The Syndicate's Agent follows its Guard, and its
+/// Grenadier the Agent, in the order of the kinds, then nine, which a map may place though no building makes them yet,
+/// each unit's second type after its first. The Cults' come between the Syndicate's and the Colonists', in
+/// `Faction::ALL`'s order: Three, then five, which a map may place, the Hand of Heaven and the Prayer-mobile though no
+/// building makes them yet (every type is in the palette: `the_palette_lists_every_object_type_once`).
 #[test]
 fn the_palette_lists_the_units_of_each_faction() {
     let units: Vec<(String, Vec<ObjectKind>)> = palette_groups()

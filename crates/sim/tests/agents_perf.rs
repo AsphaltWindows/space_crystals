@@ -1,7 +1,6 @@
-//! Timings of whole ticks with a Syndicate economy at work and its Tunnel Network busy (slice M4-M,
-//! `artifacts/director/m4-plan.md > M: M4 QA`): 4 Tunnels on 2 shared fields, 4 Agents gathering for each, and 60
-//! Guards cycling through Enter and Eject at one Tunnel; then the same with 40 Grenadiers shelling a Tunnel field.
-//! Ignored by default:
+//! Timings of whole ticks with a Syndicate economy at work and its Tunnel Network busy (`artifacts/director/m4-plan.md
+//! > M: M4 QA`): 4 Tunnels on 2 shared fields, 4 Agents gathering for each, and 60 Guards cycling through Enter and
+//! Eject at one Tunnel; then the same with 40 Grenadiers shelling a Tunnel field. Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf agents_perf -- --ignored --nocapture --test-threads=1
@@ -9,23 +8,23 @@
 //!
 //! On a flat 60 × 32 map player 1 has two fields side by side, each the stacked layout of the Syndicate economy check
 //! (`factions/syndicate/units/agent.md > Gathering > Space Crystals > Syndicate economy check`,
-//! `testing::syndicate::stacked_field`): two patches between two Tier 1 Tunnels whose crystal hatches face them, 3
-//! grid units away, and 4 Agents for each Tunnel, sent to its patch in tick 1. The 60 Guards stand
-//! north of the second field's western Tunnel and go in by its Side A in tick 1 (`systems/controls/commands.md >
-//! Enter`). Each tick that a Guard inside is free to leave, the Tunnel ejects one, the network's longest inside
+//! `testing::syndicate::stacked_field`): two patches between two Tier 1 Tunnels whose crystal hatches face them, 3 grid
+//! units away, and 4 Agents for each Tunnel, sent to its patch in tick 1. The 60 Guards stand north of the second
+//! field's western Tunnel and go in by its Side A in tick 1 (`systems/controls/commands.md > Enter`). Each tick that a
+//! Guard inside is free to leave, the Tunnel ejects one, the network's longest inside
 //! (`factions/syndicate/tunnel_menus.md > EjectMenu`). A Guard that came out walks off at once, as a player would clear
 //! the exit, round to the entry's side and in again (16 ticks after a walk in failed, it tries again). So the Guards go
 //! round all along: the line at the entry path, the transit delay inside, the eject queue, the exit spot.
 //!
 //! The first part times that alone. Then 40 of player 2's Grenadiers appear south of the first field, each already in
 //! Range of its point on the middle line of a lane between a hatch and its patch, where the Agents walk, and attack the
-//! ground there (`systems/controls/commands.md > AttackGround`; they keep firing, design change 0293): a grenade about
-//! every tick, each blast weighed against every object (`sc_sim::combat::area`). The points lie a grid unit or more
-//! from the Tunnels, so that the blasts never reach them; an Agent the blasts kill is replaced by a debug spawn north
-//! of the field and sent to its patch, so that the field keeps its 8 Agents at work. The second part times that.
+//! ground there (`systems/controls/commands.md > AttackGround`; they keep firing): a grenade about every tick, each
+//! blast weighed against every object (`sc_sim::combat::area`). The points lie a grid unit or more from the Tunnels, so
+//! that the blasts never reach them; an Agent the blasts kill is replaced by a debug spawn north of the field and sent
+//! to its patch, so that the field keeps its 8 Agents at work. The second part times that.
 //!
 //! It prints, for each part, the mean, the 99th percentile and the worst whole tick, with what went on in it. Timings
-//! are printed, never asserted. New in M4-M, so its figures are absolute ones: compare them by A/B runs.
+//! are printed, never asserted. Its figures are absolute ones: compare them by A/B runs.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;

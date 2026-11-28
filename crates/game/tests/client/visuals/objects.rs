@@ -1,5 +1,5 @@
 //! Object visuals: one for every object until it is removed, southern objects drawn in front, and a new visual
-//! for an object that changes its kind in place (plan decision T15).
+//! for an object that changes its kind in place.
 
 use super::*;
 
@@ -70,7 +70,7 @@ fn mesh_colors(app: &App, entity: Entity) -> Vec<[f32; 4]> {
     colors.clone()
 }
 
-/// Plan decision T15 (`SimEvent::KindChanged`, slice M3-E): an object that changes its kind in place gets a new
+/// An object that changes its kind in place (`SimEvent::KindChanged`) gets a new
 /// visual, under the same id, with its new kind's mesh, size and tag. While it transforms its colours are tinted
 /// (`object_render::transforming_color`, a placeholder); complete, it is drawn as any other of its kind. Player 1's
 /// Beacon 1 warps in a Robo Portal (4 × 4), which is cancelled: the Beacon is drawn as before, with the very same

@@ -1,12 +1,12 @@
-//! Shift-queued group orders and the magic box (`systems/controls/commands.md > Group Destinations (Magic Box)`,
-//! design changes 0029 and 0030; `docs/movement.md > 6.4`), the checks of both entries' Verification:
-//! - 0030: every unit's destination is resolved once, at the click, and kept in its own order. Units that start a
-//!   queued leg at different times, or that lose a member on the way, still arrive in the group's shape.
-//! - 0029: a queued order builds the box where the units' earlier orders leave them. "Far north, then back"
-//!   brings a line back as the line, and a queued converge followed by a far click moves the blob on as a blob.
+//! Shift-queued group orders and the magic box (`systems/controls/commands.md > Group Destinations (Magic Box)`, and;
+//! `docs/movement.md > 6.4`), the checks of both entries' Verification:
+//! - every unit's destination is resolved once, at the click, and kept in its own order. Units that start a queued leg
+//!   at different times, or that lose a member on the way, still arrive in the group's shape.
+//! - a queued order builds the box where the units' earlier orders leave them. Far north, then back brings a line back
+//!   as the line, and a queued converge followed by a far click moves the blob on as a blob.
 //!
-//! Every `TestSim` checks the invariants I1–I7 after each tick (`docs/movement.md > 8`), and every run replays to
-//! the same state.
+//! Every `TestSim` checks the invariants I1–I7 after each tick (`docs/movement.md > 8`), and every run replays to the
+//! same state.
 
 use sc_sim::orders::Order;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
@@ -112,8 +112,8 @@ fn assert_nobody_failed(t: &TestSim) {
     assert!(failed.is_empty(), "{failed:?}\n{}", t.ascii(None));
 }
 
-/// 0029, Verification: "Line up 4 units horizontally. Shift-right-click far north, then Shift-right-click back at
-/// the starting spot: the line goes north and returns as the same line, not a blob."
+/// Line up 4 units horizontally. Shift-right-click far north, then Shift-right-click back at the starting spot: the
+/// line goes north and returns as the same line, not a blob.
 #[test]
 fn a_line_queued_far_north_and_back_returns_as_the_same_line() {
     // The box is x 88..352, y 638..662, its centre (220, 650).
@@ -152,8 +152,7 @@ fn a_line_queued_far_north_and_back_returns_as_the_same_line() {
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
 }
 
-/// 0029, Verification: "Shift-right-click inside the box (converge), then Shift-right-click far away: the blob
-/// moves there as a blob."
+/// Shift-right-click inside the box (converge), then Shift-right-click far away: the blob moves there as a blob.
 #[test]
 fn a_queued_converge_then_a_far_queued_click_moves_the_blob_as_a_blob() {
     let line = line(false);
@@ -181,10 +180,9 @@ fn a_queued_converge_then_a_far_queued_click_moves_the_blob_as_a_blob() {
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
 }
 
-/// 0030, Verification: "Line of 4 mixed-speed units. Shift-queue far north, then back to the start: units turn
-/// around at different times but end in the original line at the start." Each unit starts its leg back alone,
-/// when its own leg north ends, and heads for the spot resolved at the click: nothing recomputes it then (as a
-/// group of one, it would converge on the click).
+/// Line of 4 mixed-speed units. Shift-queue far north, then back to the start: units turn around at different times but
+/// end in the original line at the start. Each unit starts its leg back alone, when its own leg north ends, and heads
+/// for the spot resolved at the click: nothing recomputes it then (as a group of one, it would converge on the click).
 #[test]
 fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_line() {
     // Peacekeepers (4 su per tick) and Guards (5): the box is x 88..358 (the second Guard reaches 18 su east of
@@ -230,9 +228,9 @@ fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_l
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
 }
 
-/// 0030, Verification: "Kill one unit mid-route: the others still end in their spots." The unit at the line's west
-/// end is removed on the way north, as a death removes it (`Sim::remove_objects`): the box of the three left would
-/// be 80 su narrower, but their spots were resolved at the click and stay where they were.
+/// Kill one unit mid-route: the others still end in their spots. The unit at the line's west end is removed on the way
+/// north, as a death removes it (`Sim::remove_objects`): the box of the three left would be 80 su narrower, but their
+/// spots were resolved at the click and stay where they were.
 #[test]
 fn a_unit_killed_mid_route_leaves_the_others_spots_unchanged() {
     let line = line(false);

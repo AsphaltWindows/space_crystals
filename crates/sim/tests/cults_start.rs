@@ -1,15 +1,15 @@
-//! A Cults player's start (slice M5-B; `factions/cults/economy.md > Starting Conditions`): the banks, the objects of the
-//! Starting Layout on `dev_skirmish` in either slot, the six Recruits belonging to the starting Recruitment Hall, so
-//! that Unit Control starts at 6/20 and the Hall at once starts its seventh, and the camera's start on the Hall
-//! (`core/camera.md > Starting Position`). `dev_skirmish`'s layout follows the design: the Hall's Recruitment Area on
-//! the map, Recruitable and its own (`factions/cults/structures/recruitment_hall.md > Effectiveness`), the Storage a
-//! 1-tile gap from the field (`factions/cults/structures/storage.md`). The map validates in each of the 16 pairings,
-//! and an incomplete Cults layout lists what it lacks (`core/map_editor.md > Starting Layouts > Skirmish Default
-//! restriction`; design change 0012: "Leave the Cults layout incomplete: the editor lists the missing Recruits, and
-//! the map can't be started"), and a layout's Hall flush against the map's edge is valid, its area's tiles off the map
-//! counting as non-Recruitable. The lineage of a layout's units wherever its Hall stands, on a
-//! Custom map, and without one. The Starting Conditions table is unit-tested in `scenario/starting.rs`, the Halls in
-//! `tests/recruitment/`, the bar, the camera and the editor in the client.
+//! A Cults player's start (`factions/cults/economy.md > Starting Conditions`): the banks, the objects of the Starting
+//! Layout on `dev_skirmish` in either slot, the six Recruits belonging to the starting Recruitment Hall, so that Unit
+//! Control starts at 6/20 and the Hall at once starts its seventh, and the camera's start on the Hall (`core/camera.md
+//! > Starting Position`). `dev_skirmish`'s layout follows the design: the Hall's Recruitment Area on the map,
+//! Recruitable and its own (`factions/cults/structures/recruitment_hall.md > Effectiveness`), the Storage a 1-tile gap
+//! from the field (`factions/cults/structures/storage.md`). The map validates in each of the 16 pairings, and an
+//! incomplete Cults layout lists what it lacks (`core/map_editor.md > Starting Layouts > Skirmish Default restriction`;
+//! Leave the Cults layout incomplete: the editor lists the missing Recruits, and the map can't be started), and a
+//! layout's Hall flush against the map's edge is valid, its area's tiles off the map counting as non-Recruitable. The
+//! lineage of a layout's units wherever its Hall stands, on a Custom map, and without one. The Starting Conditions
+//! table is unit-tested in `scenario/starting.rs`, the Halls in `tests/recruitment/`, the bar, the camera and the
+//! editor in the client.
 
 use sc_sim::recruitment;
 use sc_sim::scenario::DEFAULT_SEED;
@@ -82,22 +82,20 @@ fn layout_object(kind: ObjectKind, at: SpawnAt) -> LayoutObject {
     }
 }
 
-/// Plan acceptance: "`cargo run -- --factions cults,gdo` starts with the objects and 0 SC, the camera on the Hall".
-/// A Cults player starts with nothing in the bank (`factions/cults/economy.md > Starting Conditions`: "**0 Space
-/// Crystals**"), with the Recruitment Hall, the Storage and the six Recruits where `dev_skirmish`'s layout puts them,
-/// in either slot (the second slot's layout is the first's 180° image), each Recruit of the Hall's lineage ("all
-/// belonging to the starting Recruitment Hall"). At tick 0 the Hall claims its whole area: 100% effectiveness, its
-/// usage 6 of its 20, and the HUD's Unit Control 6/20 (`factions/cults/structures/recruitment_hall.md > Cults Unit
-/// Control HUD Display`). The camera starts on the Hall (`core/camera.md > Starting Position`: "Cults: starting
-/// Recruitment Hall"). The GDO beside them starts as ever, and with its 1 Supply (`factions/gdo/economy.md > Starting
-/// Conditions`).
+/// `cargo run -- --factions cults,gdo` starts with the objects and 0 SC, the camera on the Hall. A Cults player starts
+/// with nothing in the bank (`factions/cults/economy.md > Starting Conditions`), with the Recruitment Hall, the Storage
+/// and the six Recruits where `dev_skirmish`'s layout puts them, in either slot (the second slot's layout is the
+/// first's 180° image), each Recruit of the Hall's lineage. At tick 0 the Hall claims its whole area: 100%
+/// effectiveness, its usage 6 of its 20, and the HUD's Unit Control 6/20
+/// (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`). The camera starts on the Hall
+/// (`core/camera.md > Starting Position`). The GDO beside them starts as ever, and with its 1 Supply
+/// (`factions/gdo/economy.md > Starting Conditions`).
 #[test]
 fn a_cults_player_starts_with_their_starting_conditions() {
     let scenario = dev_skirmish_as([CULTS, GDO]);
     let sim = Sim::new(&scenario);
     assert_eq!(sim.player(P1).unwrap().banks(), Banks::default());
-    // Slot 1: the Hall on (8, 8) to (11, 11), the Storage on (5, 4) to (7, 5) (design change 0380: 3x2), the Recruits
-    // south of the Storage.
+    // Slot 1: the Hall on (8, 8) to (11, 11), the Storage on (5, 4) to (7, 5) (3x2), the Recruits south of the Storage.
     let slot_1 = [
         (HALL, point(10.0, 10.0)),
         (STORAGE, point(6.5, 5.0)),
@@ -139,14 +137,12 @@ fn a_cults_player_starts_with_their_starting_conditions() {
     assert_eq!(scenario.primary_structure(P2), Some(point(54.0, 38.0)));
 }
 
-/// The Hall starts its seventh Recruit at once (`factions/cults/structures/recruitment_hall.md > Production Behavior`:
-/// "automatically and continuously produces Recruits at no resource cost until LocalUnitControlUsage reaches
-/// LocalUnitControlCapacity"): in production from the first tick, it counts from then on (design change 0342: "the
-/// Recruit in production counts toward LocalUnitControlUsage from the start of its production"), so the HUD shows 7/20,
-/// and comes out 192 ticks later (`factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12
-/// seconds (192 frames) per Recruit`), out of side B, the Hall's one exit (0342: "the exit on B"), the west side in the
-/// first slot and the east in its image, the starting Recruits in its way in neither. The eighth is in production at
-/// once: 8/20. Nothing in the bank moves: Recruits cost nothing.
+/// The Hall starts its seventh Recruit at once (`factions/cults/structures/recruitment_hall.md > Production Behavior`):
+/// in production from the first tick, it counts from then on, so the HUD shows 7/20, and comes out 192 ticks later
+/// (`factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`),
+/// out of side B, the Hall's one exit (: the exit on B), the west side in the first slot and the east in its image, the
+/// starting Recruits in its way in neither. The eighth is in production at once: 8/20. Nothing in the bank moves:
+/// Recruits cost nothing.
 #[test]
 fn the_starting_hall_starts_its_seventh_recruit_at_once() {
     let mut t = TestSim::new(dev_skirmish_as([CULTS, CULTS]));
@@ -197,13 +193,12 @@ fn gap(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> i32 {
 
 /// `dev_skirmish`'s Cults layout follows the design, in either slot:
 /// - the Hall's Recruitment Area is all on the map and Recruitable, and no other Hall's
-///   (`factions/cults/structures/recruitment_hall.md > Effectiveness`, map design guideline: "balancing starts from the
-///   assumption that the whole map is Recruitable"; "A hall on fully Recruitable terrain with no competing halls
-///   therefore reaches 100% effectiveness"), with the Cults in both slots;
-/// - the Storage stands a 1-tile gap from the nearest patches of its field (`factions/cults/structures/storage.md`:
-///   "The best layout leaves a 1-tile gap between patch and Storage"), five of the eight, and touches none;
+///   (`factions/cults/structures/recruitment_hall.md > Effectiveness`, map design guideline; A hall on fully
+///   Recruitable terrain with no competing halls therefore reaches 100% effectiveness), with the Cults in both slots;
+/// - the Storage stands a 1-tile gap from the nearest patches of its field (`factions/cults/structures/storage.md`),
+///   five of the eight, and touches none;
 /// - the Recruits stand beside the Storage, within 2 grid units of its footprint, and at least 2 grid units from the
-///   middle of the Hall's side B, the one door its Recruits come out of (design change 0342: "the exit on B").
+///   middle of the Hall's side B, the one door its Recruits come out of.
 #[test]
 fn dev_skirmish_cults_layout_follows_the_design() {
     let sim = Sim::new(&dev_skirmish_as([CULTS, CULTS]));
@@ -251,10 +246,10 @@ fn dev_skirmish_cults_layout_follows_the_design() {
     }
 }
 
-/// Plan acceptance: "Every Skirmish Default map validates" and every pairing starts. `dev_skirmish` validates with
-/// each of the four factions in either slot, 16 pairings, and a game starts on it with each player's Starting
-/// Conditions (`StartingConditions::of`): their banks and their objects' kinds; no layout is outdated, and its file
-/// is the built-in map.
+/// Plan acceptance: Every Skirmish Default map validates and every pairing starts. `dev_skirmish` validates with each
+/// of the four factions in either slot, 16 pairings, and a game starts on it with each player's Starting Conditions
+/// (`StartingConditions::of`): their banks and their objects' kinds; no layout is outdated, and its file is the
+/// built-in map.
 #[test]
 fn dev_skirmish_validates_in_every_pairing() {
     let mut pairings = 0;
@@ -286,11 +281,10 @@ fn dev_skirmish_validates_in_every_pairing() {
     );
 }
 
-/// Plan acceptance: "An incomplete Cults layout lists what it lacks" (design change 0012: "Leave the Cults layout
-/// incomplete: the editor lists the missing Recruits, and the map can't be started"). Two Recruits short in the
-/// first slot, and so in its image, the map lacks them in both slots (`ScenarioProblem::LayoutMissing`), flags the
-/// layouts as outdated, and no game starts on it, a GDO one included; without its Hall it lacks that too, and a
-/// Recruit too many is beyond the Starting Conditions (`ScenarioProblem::LayoutExtra`).
+/// Plan acceptance: An incomplete Cults layout lists what it lacks. Two Recruits short in the first slot, and so in its
+/// image, the map lacks them in both slots (`ScenarioProblem::LayoutMissing`), flags the layouts as outdated, and no
+/// game starts on it, a GDO one included; without its Hall it lacks that too, and a Recruit too many is beyond the
+/// Starting Conditions (`ScenarioProblem::LayoutExtra`).
 #[test]
 fn an_incomplete_cults_layout_lists_what_it_lacks() {
     let mut map = scenarios::dev_skirmish_map();
@@ -341,15 +335,13 @@ fn an_incomplete_cults_layout_lists_what_it_lacks() {
     );
 }
 
-/// Design change 0387 (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`: "a Hall can be placed anywhere
-/// its 4x4 footprint fits on the map, including right at the edge") in the map's validation (`core/map_editor.md >
-/// Starting Layouts > Layout validation`), where slice M5-J1 refused a Hall whose area left the map (0341 point 1):
-/// `dev_skirmish`'s starting Hall moved to (12, 0), flush against the north edge, and so its image flush against the
-/// south edge, validate, and a game of the Cults in both slots starts with them. "The part of its area that lies **off
-/// the map yields no Recruitable tiles**", and "Effectiveness still divides by the full 100 tiles": each Hall claims
-/// the 70 tiles of its area on the map, 70% (0387: "a Hall against the edge has 3 of its 10 rows off the map, so at
-/// most 70%"), and provides 14 Unit Control (20 × 70%), its six Recruits using 6; its seventh Recruit gains 70 tiles a
-/// frame.
+/// (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`) in the map's validation (`core/map_editor.md >
+/// Starting Layouts > Layout validation`), where refused a Hall whose area left the map (point 1): `dev_skirmish`'s
+/// starting Hall moved to (12, 0), flush against the north edge, and so its image flush against the south edge,
+/// validate, and a game of the Cults in both slots starts with them. The part of its area that lies off the map yields
+/// no Recruitable tiles, and Effectiveness still divides by the full 100 tiles: each Hall claims the 70 tiles of its
+/// area on the map, 70% (: a Hall against the edge has 3 of its 10 rows off the map, so at most 70%), and provides 14
+/// Unit Control (20 × 70%), its six Recruits using 6; its seventh Recruit gains 70 tiles a frame.
 #[test]
 fn a_layout_hall_flush_against_the_map_edge_is_valid() {
     let mut map = scenarios::dev_skirmish_map();
@@ -380,11 +372,10 @@ fn a_layout_hall_flush_against_the_map_edge_is_valid() {
 }
 
 /// The lineage of a layout's units (`Scenario::start_objects`, `Object::lineage`): each Cults unit embodies a Recruit
-/// of the first Recruitment Hall of its layout, wherever the layout lists it, before its units or after them; a
-/// second Hall gets none. A unit of another faction has no lineage. A Custom map's layout without a Hall (which a
-/// Custom map allows, `core/map_editor.md > Map Types > Custom`) gives its Recruits none: no Hall made them, and their
-/// cost is orphaned (design change 0344: "Recruits no Hall produced (custom maps, debug) are orphans from the start"),
-/// used Unit Control with none available.
+/// of the first Recruitment Hall of its layout, wherever the layout lists it, before its units or after them; a second
+/// Hall gets none. A unit of another faction has no lineage. A Custom map's layout without a Hall (which a Custom map
+/// allows, `core/map_editor.md > Map Types > Custom`) gives its Recruits none: no Hall made them, and their cost is
+/// orphaned, used Unit Control with none available.
 #[test]
 fn a_layouts_units_belong_to_its_first_hall() {
     let flat = vec![".".repeat(40); 24].join("\n");

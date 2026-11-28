@@ -1,10 +1,10 @@
 //! The Colonists' gathering UI on a field of its own ([`gathering_game`]): a Drone's right-click
 //! (`factions/colonists/units/drone.md > Right-Click Resolution`), each selected unit resolving its own, with the
-//! pointer it shows (`systems/controls/hud.md > PointerDisplayType > Resolution Rules`); a load carried,
-//! on the map and in the InfoPanel; a portal's rally point on a patch; the portals' units not in the game yet (design
-//! change 0124). A Drone's S, Set Drop-off: `drop_off`; the Egress Node's F, Select Returning Drones: `returning`; the
-//! gathering markers: `markers`. A right-click on a patch remembered in the fog (design change
-//! 0139) is `remembered`'s (`drones_right_clicked_on_a_greyed_patch_walk_there_and_mine`).
+//! pointer it shows (`systems/controls/hud.md > PointerDisplayType > Resolution Rules`); a load carried, on the map and
+//! in the InfoPanel; a portal's rally point on a patch; the portals' units not in the game yet. A Drone's S, Set
+//! Drop-off: `drop_off`; the Egress Node's F, Select Returning Drones: `returning`; the gathering markers: `markers`. A
+//! right-click on a patch remembered in the fog is `remembered`'s
+//! (`drones_right_clicked_on_a_greyed_patch_walk_there_and_mine`).
 
 mod drop_off;
 mod markers;
@@ -173,16 +173,15 @@ fn says(app: &mut App, press: impl FnOnce(&mut App)) -> Option<&'static str> {
         .map(|_| feedback.text)
 }
 
-/// A Move to object `id`: "Move to that object's location", or Follow for a unit.
+/// A Move to object `id`: Move to that object's location, or Follow for a unit.
 fn to(id: u32) -> OrderKind {
     OrderKind::Move(Target::Object(ObjectId(id)))
 }
 
-/// `factions/colonists/units/drone.md > Right-Click Resolution`, "issued to all selected Drones": a patch gives a
-/// Gather, under the GatherResources pointer (`systems/controls/hud.md > PointerDisplayType > Resolution
-/// Rules`: "Cursor over resource (resource gatherer selected)"); an own node to empty Drones (design change 0140: there
-/// is no empty Drop Off), an enemy structure and an enemy unit "Move to that object's location", the unit followed; the
-/// ground a Move. The last four under the Move pointer.
+/// `factions/colonists/units/drone.md > Right-Click Resolution`, issued to all selected Drones: a patch gives a Gather,
+/// under the GatherResources pointer (`systems/controls/hud.md > PointerDisplayType > Resolution Rules`); an own node
+/// to empty Drones (there is no empty Drop Off), an enemy structure and an enemy unit Move to that object's location,
+/// the unit followed; the ground a Move. The last four under the Move pointer.
 #[test]
 fn drones_right_clicked_gather_move_or_follow() {
     use PointerDisplay::{GatherResources, Move};
@@ -213,7 +212,7 @@ fn drones_right_clicked_gather_move_or_follow() {
 }
 
 /// Each selected unit resolves the right-click for itself (`factions/colonists/units/drone.md > Right-Click
-/// Resolution`, design changes 0062 and 0063, as for the M2 units): with two Drones and a Sabre Legionnaire selected,
+/// Resolution`, as for the M2 units): with two Drones and a Sabre Legionnaire selected,
 /// on a patch the Drones gather and the Sabre moves there; on an enemy unit or structure the Sabre attacks it and the
 /// Drones follow the unit or go to the structure; on an own node (the Drones empty) and on the ground all three move.
 /// The pointer shows Mixed where they differ (`systems/controls/hud.md > Mixed Right-Click Preview`).
@@ -250,11 +249,10 @@ fn drones_and_a_sabre_each_resolve_their_own_right_click() {
     );
 }
 
-/// `factions/colonists/units/drone.md > Right-Click Resolution`: "Own Egress Node while carrying → Drop Off", and an
-/// empty Drone "gets a Move there". With a Drone carrying its load back and an empty one selected,
-/// the pointer over the node is Mixed (ReturnResources for the one, "Cursor over drop-off point (resource gatherer
-/// carrying resources)", Move for the other), and one right-click gives each its own. Once the load is in the bank, a
-/// right-click there moves both, under the Move pointer.
+/// `factions/colonists/units/drone.md > Right-Click Resolution`, and an empty Drone gets a Move there. With a Drone
+/// carrying its load back and an empty one selected, the pointer over the node is Mixed (ReturnResources for the one,
+/// Cursor over drop-off point (resource gatherer carrying resources), Move for the other), and one right-click gives
+/// each its own. Once the load is in the bank, a right-click there moves both, under the Move pointer.
 #[test]
 fn a_right_click_on_an_own_node_drops_a_load_off_and_moves_an_empty_drone() {
     let mut app = gathering_game();
@@ -287,11 +285,10 @@ fn a_right_click_on_an_own_node_drops_a_load_off_and_moves_an_empty_drone() {
     assert_eq!(orders(&app)[from..], [given(&[A, B], to(NODE), false)]);
 }
 
-/// A load carried (slice M3-J2's placeholders): a Drone that carries one shows a crystal shard on its body
-/// ([`LoadMarker`]), and its InfoPanel, which its owner sees, says what it carries and where it takes it
-/// (`factions/colonists/units/drone.md > Assigned Drop-off`): "Carrying 8 Space Crystals", "Drop-off: Egress Node".
-/// Neither shows while it is empty: before its first load, its drop-off not assigned yet, and once the load is
-/// delivered.
+/// A load carried (placeholders): a Drone that carries one shows a crystal shard on its body ([`LoadMarker`]), and its
+/// InfoPanel, which its owner sees, says what it carries and where it takes it (`factions/colonists/units/drone.md >
+/// Assigned Drop-off`): Carrying 8 Space Crystals, Drop-off: Egress Node. Neither shows while it is empty: before its
+/// first load, its drop-off not assigned yet, and once the load is delivered.
 #[test]
 fn a_drone_shows_the_load_it_carries() {
     let mut app = gathering_game();
@@ -317,10 +314,9 @@ fn a_drone_shows_the_load_it_carries() {
     assert_eq!(info_lines(&mut app), Some(format!("{idle}\nDrop-off: Egress Node")));
 }
 
-/// `systems/controls/hud.md > CommandIndicators > Indicator assignments`: "Rally point (own or neutral
-/// object) | Object | Green". A Robo Portal right-clicked onto a patch rallies there, under the Move pointer
-/// ("Selection is a production building: Move (rally point)"), and while it is selected a green ring marks the patch,
-/// with its line from the portal. Its Drones gather there: `remembered`.
+/// `systems/controls/hud.md > CommandIndicators > Indicator assignments`. A Robo Portal right-clicked onto a patch
+/// rallies there, under the Move pointer, and while it is selected a green ring marks the patch, with its line from the
+/// portal. Its Drones gather there: `remembered`.
 #[test]
 fn a_portal_rallied_on_a_patch_marks_the_patch() {
     let mut app = gathering_game();
@@ -345,9 +341,8 @@ fn a_portal_rallied_on_a_patch_marks_the_patch() {
     assert!(drawn_vertices(&mut app) > 0);
 }
 
-/// Design change 0124: "Buildings and units whose costs are TBD show in their slot, unavailable": the Robo Portal's W
-/// Scout, the Bio Portal's W Lancer and E psionic unit. Pressing one, by its hotkey or on the panel,
-/// trains nothing and says why (design change 0162: "Not available yet").
+/// Buildings and units whose costs are TBD show in their slot, unavailable: the Robo Portal's W Scout, the Bio Portal's
+/// W Lancer and E psionic unit. Pressing one, by its hotkey or on the panel, trains nothing and says why.
 #[test]
 fn a_portals_units_not_in_the_game_yet_are_unavailable() {
     use KeyCode::{KeyE, KeyW};

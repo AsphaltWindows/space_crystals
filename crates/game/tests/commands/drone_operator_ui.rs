@@ -1,8 +1,8 @@
-//! The Drone Operator's UI in the client (slice M6-GD; `factions/gdo/units/drone_operator.md`, design changes 0421 and
-//! 0441): the Barracks' R, greyed for want of a Supply with a feedback line that names Supplies, and paid in both
-//! resources when pressed; the operator's R, which launches its drone over it, the selection staying as it is; its F,
-//! greyed while the drone is out; and a right-click that would move it while its drone is out, refused with feedback.
-//! The panels as plain data are `command_ui::interface::tests::drone_operator`'s.
+//! The Drone Operator's UI in the client (`factions/gdo/units/drone_operator.md`): the Barracks' R, greyed for want of
+//! a Supply with a feedback line that names Supplies, and paid in both resources when pressed; the operator's R, which
+//! launches its drone over it, the selection staying as it is; its F, greyed while the drone is out; and a right-click
+//! that would move it while its drone is out, refused with feedback. The panels as plain data are
+//! `command_ui::interface::tests::drone_operator`'s.
 
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{Ability, Faction};
@@ -76,11 +76,11 @@ fn said(app: &App) -> Option<(&'static str, sc_sim::Tick)> {
     feedback.since.map(|since| (feedback.text, since))
 }
 
-/// `factions/gdo/units/drone_operator.md > Placeholder stats`: "trained at the Barracks on **R** [...] Cost:
-/// Barracks, 100 Space Crystals **+ 1 Supply**"; design change 0441: "greyed without it, with a feedback line that
-/// names Supplies". With a Career Campus and 1000 Space Crystals but no Supply, the Barracks' R is greyed, says "Not
-/// enough Supplies" when pressed and sends nothing. Given a Supply it trains: R sends the Train, which takes 100 Space
-/// Crystals and the Supply, and R is greyed again; X cancels it, refunding both.
+/// The operator is trained at the Barracks on R for 100 Space Crystals and 1 Supply, greyed without it
+/// (`factions/gdo/units/drone_operator.md > Placeholder stats`). With a Career Campus and 1000 Space Crystals but no
+/// Supply, the Barracks' R is greyed, says `Not enough Supplies` when pressed and sends nothing. Given a Supply it
+/// trains: R sends the Train, which takes 100 Space Crystals and the Supply, and R is greyed again; X cancels it,
+/// refunding both.
 #[test]
 fn the_barracks_r_trains_a_drone_operator_for_a_supply() {
     use ButtonLook::{Common, Disabled};
@@ -112,9 +112,9 @@ fn the_barracks_r_trains_a_drone_operator_for_a_supply() {
 }
 
 /// The operator's R, "Launch", gives it a Launch order, unqueued; its drone comes out over it, and the selection stays
-/// the operator ("Launching doesn't change the selection"). While the drone is out, a right-click on the ground gives no
-/// order and says "The drone is out" ("The operator refuses Move, with feedback, until the drone is gone"), and F is
-/// greyed and says so too. The drone gone, the right-click moves the operator, and F buys the next drone.
+/// the operator (launching doesn't change the selection). While the drone is out, a right-click on the ground gives no
+/// order and says `The drone is out`, and F is greyed and says so too. The drone gone, the right-click moves the
+/// operator, and F buys the next drone.
 #[test]
 fn r_launches_the_drone_and_the_operator_refuses_to_move_until_it_is_gone() {
     use ButtonLook::{Common, Disabled};

@@ -1,13 +1,12 @@
 //! A ready building (`factions/gdo/structures/deployment_center.md > BuildMenu (building ready)`,
 //! `factions/gdo/structures/deployment_center.md > AwaitingPlacement`): placed with a left-click where the ghost is
-//! green, once with Shift, refused by the sim when the game no longer allows it (plan decision
-//! T4), and placement left with Esc or Back for the build menu, with a right-click for DefaultState (design change
-//! 0400).
+//! green, once with Shift, refused by the sim when the game no longer allows it, and placement left with Esc or Back
+//! for the build menu, with a right-click for DefaultState.
 
 use super::*;
 
 /// `factions/gdo/structures/deployment_center.md > BuildMenu (building ready)`: once the Generator is ready its slot
-/// becomes "Select completed building", and X Cancel Ready Building. It enters AwaitingPlacement: the ghost follows the
+/// becomes Select completed building, and X Cancel Ready Building. It enters AwaitingPlacement: the ghost follows the
 /// cursor in place of the pointer, green where it may go, the build area overlay shows the area, and R and F become the
 /// placement keys. A left-click there places it at the ghost's tiles and orientation (one Place to the Deployment
 /// Center) and returns to DefaultState; the Generator stands there from the next tick, and the ghost and the overlay
@@ -70,11 +69,9 @@ fn a_ready_generator_is_placed_where_the_ghost_is_green() {
     assert_eq!(activity(&mut app), None);
 }
 
-/// `factions/gdo/structures/deployment_center.md > AwaitingPlacement`: "Escape: returns to BuildMenu
-/// (StateOnlyTransition); right-click: returns to DefaultState (user, 2026-11-27). The building remains ready to place
-/// either way.", and Back (Z) as Escape (design change 0400: "Escape and Z still go back one step"); the ghost, the
-/// overlay and the placement keys go with the placement. From the build menu, X Cancel Ready Building refunds 75% of
-/// the cost, rounded down (`factions/gdo/structures/deployment_center.md > BuildMenu (building ready)`), and returns to
+/// `factions/gdo/structures/deployment_center.md > AwaitingPlacement`, and Back (Z) as Escape; the ghost, the overlay
+/// and the placement keys go with the placement. From the build menu, X Cancel Ready Building refunds 75% of the cost,
+/// rounded down (`factions/gdo/structures/deployment_center.md > BuildMenu (building ready)`), and returns to
 /// DefaultState. Then R is a command slot again: the Peacekeeper's Riot Shield.
 #[test]
 fn escape_and_back_leave_placement_for_the_build_menu_and_a_right_click_for_default_state() {

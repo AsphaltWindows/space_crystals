@@ -1,16 +1,15 @@
-//! Timings of AttackMove's reach rule (`orders::reach`, design change 0230: "Performance is a priority here (large
-//! armies attack-moving past many unreachable targets)"): 100 Guards attack-move along a river 3 tiles wide with
-//! enemies standing on the far bank, in their sight and out of their Range: 100 unarmed Drones, or 30 Generators
-//! (slice M3-L5: design change 0243 has each rejection judged again for every grid unit the unit walks with it in its
-//! sight, "to be revisited if too expensive"). Ignored by default:
+//! Timings of AttackMove's reach rule (`orders::reach`, Performance is a priority here (large armies attack-moving past
+//! many unreachable targets)): 100 Guards attack-move along a river 3 tiles wide with enemies standing on the far bank,
+//! in their sight and out of their Range: 100 unarmed Drones, or 30 Generators (has each rejection judged again for
+//! every grid unit the unit walks with it in its sight, to be revisited if too expensive). Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf attack_move_perf -- --ignored --nocapture --test-threads=1
 //! ```
 //!
-//! Two maps: the river from edge to edge (the far bank is another component: every judged path ends on the near
-//! bank), and the river with a crossing at the map's north edge, some 200 tiles away (every judged path is a long
-//! search round it: the worst case). Timings and counts are printed, never asserted.
+//! Two maps: the river from edge to edge (the far bank is another component: every judged path ends on the near bank),
+//! and the river with a crossing at the map's north edge, some 200 tiles away (every judged path is a long search round
+//! it: the worst case). Timings and counts are printed, never asserted.
 
 use std::time::Duration;
 
@@ -177,8 +176,7 @@ fn perf_100_guards_attack_moving_past_100_unreachable_drones() {
     );
 }
 
-/// The standing targets of design change 0243: a rejected building is judged again for each grid unit a Guard walks
-/// with it in its sight.
+/// The standing targets of a rejected building is judged again for each grid unit a Guard walks with it in its sight.
 #[test]
 #[ignore = "prints timings; run in release with --ignored --nocapture"]
 fn perf_100_guards_attack_moving_past_30_unreachable_structures() {

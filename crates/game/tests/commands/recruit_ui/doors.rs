@@ -1,6 +1,6 @@
-//! The door arrows (`core/entities.md > Entrance and exit (production and research buildings)`, design changes 0390
-//! and 0394) in the client: on the Recruits' ghost of an Armory, turning and flipping with it, and on the selected
-//! Armory. Which doorways each type has, and their look, are the unit tests' (`door_arrows/tests.rs`).
+//! The door arrows (`core/entities.md > Entrance and exit (production and research buildings)`, and) in the client: on
+//! the Recruits' ghost of an Armory, turning and flipping with it, and on the selected Armory. Which doorways each type
+//! has, and their look, are the unit tests' (`door_arrows/tests.rs`).
 
 use space_crystals::door_arrows::{DoorArrow, Way, door_arrows};
 use space_crystals::selection::doors::{SelectedDoors, SelectedDoorsMesh};
@@ -16,12 +16,11 @@ fn ways(arrows: &[DoorArrow]) -> Vec<(Way, Vec2, Vec2)> {
         .collect()
 }
 
-/// Design change 0390's Verification: "Place a Cults Armory: an inward arrow shows on side B and an outward arrow on
-/// side C. Rotating the ghost turns the arrows with it." The Recruits' W then A puts an Armory's
-/// ghost under the cursor, unturned (3 × 2, ABAC: B east, C west): an arrow in at the middle of its east side, its
-/// entrance, and one out at the middle of its west side, its exit. F flips it as seen on the map (B west, C east), and
-/// R then turns it a quarter clockwise (2 × 3: B north, C south), the arrows with it, each at the middle of its side;
-/// the ghost's mesh is built again each time.
+/// Place a Cults Armory: an inward arrow shows on side B and an outward arrow on side C. Rotating the ghost turns the
+/// arrows with it. The Recruits' W then A puts an Armory's ghost under the cursor, unturned (3 × 2, ABAC: B east, C
+/// west): an arrow in at the middle of its east side, its entrance, and one out at the middle of its west side, its
+/// exit. F flips it as seen on the map (B west, C east), and R then turns it a quarter clockwise (2 × 3: B north, C
+/// south), the arrows with it, each at the middle of its side; the ghost's mesh is built again each time.
 #[test]
 fn the_armory_ghosts_arrows_turn_and_flip_with_it() {
     let mut app = recruit_game(300);
@@ -64,10 +63,10 @@ fn the_armory_ghosts_arrows_turn_and_flip_with_it() {
     assert!(builds(&app) > before, "the mesh is built again");
 }
 
-/// Design change 0394's Verification: "Select an Armory: an inward arrow shows on its entrance and an outward arrow on
-/// its exit." Player 1's Armory, unturned on tiles (30, 9) to (32, 10), is entered at side B, the east, and left at
-/// side C, the west: a click selects it and its arrows show there; a click on bare ground clears the selection and
-/// hides them. The Recruits selected have no doorway: no arrows.
+/// Select an Armory: an inward arrow shows on its entrance and an outward arrow on its exit. Player 1's Armory,
+/// unturned on tiles (30, 9) to (32, 10), is entered at side B, the east, and left at side C, the west: a click selects
+/// it and its arrows show there; a click on bare ground clears the selection and hides them. The Recruits selected have
+/// no doorway: no arrows.
 #[test]
 fn a_selected_armory_shows_its_entrance_and_exit_arrows() {
     let mut app = recruit_game(0);

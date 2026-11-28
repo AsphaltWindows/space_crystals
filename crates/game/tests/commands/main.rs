@@ -1,90 +1,86 @@
-//! Headless tests of the command flow (`systems/controls/interface.md > CommandPanel`,
-//! `systems/controls/interface.md > DefaultState`, `systems/controls/interface.md >
-//! RightClickResolution`, `systems/controls/interface.md > AwaitingTarget`,
-//! `systems/controls/hud.md > PointerDisplayType`, `systems/controls/hud.md >
-//! CommandIndicators`; `systems/controls/commands.md > Unit Command`). Every input arrives through `InjectedInput`, the
-//! virtual keyboard and mouse, and goes through the input layer's bindings like a player's would; each `App::update` is
-//! one tick and 1/16 s of real time (`docs/architecture/client-architecture-placement-and-tests.md > Client architecture > Client tests`). The orders given are read
-//! back from the recorded inputs, as the sim received them. The fog of war is off (`--no-fog`), so that everything is
-//! drawn and can be clicked; what the fog hides from the command flow is tested in `fog.rs`. The sim takes an order on
-//! an object only while the player sees it, so player 1 has scouts off screen, in sight of every target; and
-//! auto-targeting is off (a debug command), so that nobody fights while the orders are given.
+//! Headless tests of the command flow (`systems/controls/interface.md > CommandPanel`, `systems/controls/interface.md >
+//! DefaultState`, `systems/controls/interface.md > RightClickResolution`, `systems/controls/interface.md >
+//! AwaitingTarget`, `systems/controls/hud.md > PointerDisplayType`, `systems/controls/hud.md > CommandIndicators`;
+//! `systems/controls/commands.md > Unit Command`). Every input arrives through `InjectedInput`, the virtual keyboard
+//! and mouse, and goes through the input layer's bindings like a player's would; each `App::update` is one tick and
+//! 1/16 s of real time (`docs/architecture/client-architecture-placement-and-tests.md > Client architecture > Client
+//! tests`). The orders given are read back from the recorded inputs, as the sim received them. The fog of war is off
+//! (`--no-fog`), so that everything is drawn and can be clicked; what the fog hides from the command flow is tested in
+//! `fog.rs`. The sim takes an order on an object only while the player sees it, so player 1 has scouts off screen, in
+//! sight of every target; and auto-targeting is off (a debug command), so that nobody fights while the orders are
+//! given.
 //!
-//! The production UI of slice M2-H1 (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`,
-//! `systems/controls/interface.md > Production Building Default Right-Click`) plays on the same field with
-//! player 1's Barracks added ([`production_scenario`]): `production` for Train and Cancel Production, `rally` for the
-//! rally points and their indicators.
+//! The production UI (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`,
+//! `systems/controls/interface.md > Production Building Default Right-Click`) plays on the same field with player 1's
+//! Barracks added ([`production_scenario`]): `production` for Train and Cancel Production, `rally` for the rally points
+//! and their indicators.
 //!
-//! The Colonists' portals show the same production panel, built from their recipes: `portals`, on a
-//! Colonists field of their own. The Legionnaires' Weapon Conversion, R: `convert`, on another.
+//! The Colonists' portals show the same production panel, built from their recipes: `portals`, on a Colonists field of
+//! their own. The Legionnaires' Weapon Conversion, R: `convert`, on another.
 //!
 //! Remembered targets with the fog of war on, rally points by the units' own default commands and a right-click on a
 //! selected unit: `remembered`.
 //!
-//! The construction UI of slice M2-H2 (the Deployment Center's build menu, the Extraction Facility's plate, and
-//! AwaitingPlacement with its ghost and the build area overlay) plays on a base of its own: `construction`.
+//! The construction UI (the Deployment Center's build menu, the Extraction Facility's plate, and AwaitingPlacement with
+//! its ghost and the build area overlay) plays on a base of its own: `construction`.
 //!
-//! The Colonists' Deploy and Warp In (slice M3-J1: the Drone's and the Beacon's panels, their ghosts, the lingering
-//! ghosts, whatever transforms showing only Cancel, and what a greyed-out button says): `colonists`, on a Colonists
-//! field.
+//! The Colonists' Deploy and Warp In (the Drone's and the Beacon's panels, their ghosts, the lingering ghosts, whatever
+//! transforms showing only Cancel, and what a greyed-out button says): `colonists`, on a Colonists field.
 //!
-//! The Agent's UI (slice M4-J1: its panel, Build Tunnel's price and ghost, Shift placing, sites, lingering Tunnel
-//! ghosts, the Enter and Drop Off pointers, a carried Supply): `agent_ui`, on a Syndicate field. A Tunnel's
-//! expansions (slice M4-F: its ExpandMenu, the ghost held within its area, the operation and its Cancel):
-//! `expansions`, on another. Its Upgrade (slice M4-G: Q with its price and its reasons, the progress, X's refund, the
-//! larger area): `tunnel_upgrade`. The Tunnel Area display (slice M4-J3: a selected Tunnel's area, never an enemy's,
-//! and a Tunnel ghost's Tier 2 and Tier 3 rings with their red cells): `tunnel_areas`.
+//! The Agent's UI (its panel, Build Tunnel's price and ghost, Shift placing, sites, lingering Tunnel ghosts, the Enter
+//! and Drop Off pointers, a carried Supply): `agent_ui`, on a Syndicate field. A Tunnel's expansions (its ExpandMenu,
+//! the ghost held within its area, the operation and its Cancel): `expansions`, on another. Its Upgrade (Q with its
+//! price and its reasons, the progress, X's refund, the larger area): `tunnel_upgrade`. The Tunnel Area display (a
+//! selected Tunnel's area, never an enemy's, and a Tunnel ghost's Tier 2 and Tier 3 rings with their red cells):
+//! `tunnel_areas`.
 //!
-//! The Cults' Armory (slice M5-F2: its kinds of Recruit with their counts, its KindMenus' training and Release, Eject
-//! All, the rally point, and one panel at a time for two Armories): `armory`, on a Cults field. The Altar (slice
-//! M5-N1b: units right-clicked in, its three stages of menus with their counts, an order by keys and the InfoPanel's
-//! queue, a fully augmented unit's Release, X's refund and Eject All): `altar`, on another. The Cathedral (slice M5-N4a:
-//! Recruits right-clicked in, its kinds and its KindMenu's Train Disciple, then the Disciple's panel, its InfoPanel's
-//! energy and its right-click on an enemy, a move): `cathedral`, on another. The Temple (slice M5-N3: Recruits
-//! right-clicked in, Q's research "In progress" then Level 2, an Enhanced Constitution unit's MaxHP rising, A/S/D/F's
-//! releases of one Recruit, Eject All and X's refund): `temple`, on another. The Shrine (slice M5-N5: Recruits
-//! right-clicked in charging its energy, the InfoPanel's energy and participants, Q and W greyed below their costs,
-//! the cast's point in vision under the Cast pointer, an invalid target out of vision, the buffs and their marks, A's
-//! release of one participant and Eject All): `shrine`, on another. The Airstrip (slice M5-N7: Recruits right-clicked
-//! in, its door arrows along the runway, its KindMenu's Build Sparrow, and the Sparrow taking off): `airstrip`, on
-//! another. The Chop Shop (slice M5-N6: Recruits right-clicked in, its door arrows, its KindMenu's Build Seeker, greyed
-//! with one Recruit free, the Seeker driving out of side C, and its W, Reverse; slice M5-N11: its E, Build Prayer-mobile,
-//! greyed until a Temple stands): `chop_shop`, on another. The Prayer-mobile (slice M5-N11: R's Inspire and F's
+//! The Cults' Armory (its kinds of Recruit with their counts, its KindMenus' training and Release, Eject All, the rally
+//! point, and one panel at a time for two Armories): `armory`, on a Cults field. The Altar (units right-clicked in, its
+//! three stages of menus with their counts, an order by keys and the InfoPanel's queue, a fully augmented unit's
+//! Release, X's refund and Eject All): `altar`, on another. The Cathedral (Recruits right-clicked in, its kinds and its
+//! KindMenu's Train Disciple, then the Disciple's panel, its InfoPanel's energy and its right-click on an enemy, a
+//! move): `cathedral`, on another. The Temple (Recruits right-clicked in, Q's research `In progress` then Level 2, an
+//! Enhanced Constitution unit's MaxHP rising, A/S/D/F's releases of one Recruit, Eject All and X's refund): `temple`,
+//! on another. The Shrine (Recruits right-clicked in charging its energy, the InfoPanel's energy and participants, Q
+//! and W greyed below their costs, the cast's point in vision under the Cast pointer, an invalid target out of vision,
+//! the buffs and their marks, A's release of one participant and Eject All): `shrine`, on another. The Airstrip
+//! (Recruits right-clicked in, its door arrows along the runway, its KindMenu's Build Sparrow, and the Sparrow taking
+//! off): `airstrip`, on another. The Chop Shop (Recruits right-clicked in, its door arrows, its KindMenu's Build
+//! Seeker, greyed with one Recruit free, the Seeker driving out of side C, and its W, Reverse; its E, Build
+//! Prayer-mobile, greyed until a Temple stands): `chop_shop`, on another. The Prayer-mobile (R's Inspire and F's
 //! Suppress cast at once, the buffs' marks, the cast's ring and wedge, and the keys greyed without the energy):
-//! `prayer_mobile`, on another. The Disciple's Mirage (slice M6-CM: F casting it, the illusions as their owner sees
-//! them, washed out and named "Disciple (illusion)", with their parent's energy and their spells greyed, and as the
-//! other player sees them after F2, Disciples): `mirage`, on another. The Shadebringer's Sludge (slice M6-SB: R
-//! switching it on and off, its Move kept, its trail drawn and its tank's bar): `sludge`, on a Syndicate field.
+//! `prayer_mobile`, on another. The Disciple's Mirage (F casting it, the illusions as their owner sees them, washed out
+//! and named `Disciple (illusion)`, with their parent's energy and their spells greyed, and as the other player sees
+//! them after F2, Disciples): `mirage`, on another. The Shadebringer's Sludge (R switching it on and off, its Move
+//! kept, its trail drawn and its tank's bar): `sludge`, on a Syndicate field.
 //!
-//! The Recruit's UI (slice M5-J1: its panel and its two Construct menus, the Assist, Enter and gathering pointers, Tab
-//! over Recruits and Militants, the group's placement with its Shift chain, and, slice M5-S4, a Hall placed flush
-//! against the map's edge; slice M5-N8: the Repair pointer, D Repair and the right-click on a damaged building):
-//! `recruit_ui`, on a Cults field. The Recruitment Area display (slice M5-J2: a Hall's preview among the Halls the
-//! player knows of, its Effectiveness, and a selected Hall's claims; slice M5-S4: the preview of a Hall at the map's
-//! edge): `recruitment_areas`, with the fog of war on.
+//! The Recruit's UI (its panel and its two Construct menus, the Assist, Enter and gathering pointers, Tab over Recruits
+//! and Militants, the group's placement with its Shift chain, and a Hall placed flush against the map's edge; the
+//! Repair pointer, D Repair and the right-click on a damaged building): `recruit_ui`, on a Cults field. The Recruitment
+//! Area display (a Hall's preview among the Halls the player knows of, its Effectiveness, and a selected Hall's claims;
+//! the preview of a Hall at the map's edge): `recruitment_areas`, with the fog of war on.
 //!
-//! The GDO's Field Engineer (slice M5-N9: its panel and its Construct menu, greyed, the Repair pointer and the
-//! right-click on a damaged Barracks): `field_engineer_ui`, on a GDO field. The Barracks' E, the Field Engineer, is
-//! `production`'s, and the Deployment Center's D, the Career Campus, `construction`'s. The GDO's Rocketman (slice
-//! M5-K: R Target Lock on the enemy clicked, its pointer, an invalid target on the ground, and Shift+R after a Move,
-//! a lock on a structure queued behind it): `rocketman_ui`. A Barracks in focus with units, whose A sends them to
-//! attack, is in `panel::attack`. The Drone Operator (slice M6-GD: the Barracks' R greyed for want
-//! of a Supply, then paid in both resources and refunded; the operator's R launching its drone, the selection kept, and
-//! its refusal to move, with feedback, until the drone is gone): `drone_operator_ui`. The Radar Station (slice M6-GR:
-//! two stations two SelectionGroups, Q's Scan at any point under the Cast pointer and its circle, the station cooling
-//! down, greyed, and Tab to the other): `radar_station`; the Defense System's Missile Turrets are `construction`'s.
-//! The Factory (slice M6-GF: its panel, Q and W training, W greyed for want of a Supply, E and R not available yet; its
-//! default rally point out of side B, cleared by a right-click on it; the Advanced menu's Q once a Barracks stands;
-//! a Twister's Attack on a Peacekeeper, an invalid target; its R and F, its mines, not available yet): `factory`. The
-//! Artillery Rig (slice M6-GA: the Factory's R for its 5 Supplies, paid and refunded; the Rig's R Deploy, greyed with
-//! its progress while it deploys, the group it joins active with R Undeploy; an Attack held and a Shift-Move dropped
-//! with feedback; the deployed Rig's refusal to move until it undeploys): `artillery_rig_ui`.
+//! The GDO's Field Engineer (its panel and its Construct menu, greyed, the Repair pointer and the right-click on a
+//! damaged Barracks): `field_engineer_ui`, on a GDO field. The Barracks' E, the Field Engineer, is `production`'s, and
+//! the Deployment Center's D, the Career Campus, `construction`'s. The GDO's Rocketman (R Target Lock on the enemy
+//! clicked, its pointer, an invalid target on the ground, and Shift+R after a Move, a lock on a structure queued behind
+//! it): `rocketman_ui`. A Barracks in focus with units, whose A sends them to attack, is in `panel::attack`. The Drone
+//! Operator (the Barracks' R greyed for want of a Supply, then paid in both resources and refunded; the operator's R
+//! launching its drone, the selection kept, and its refusal to move, with feedback, until the drone is gone):
+//! `drone_operator_ui`. The Radar Station (two stations two SelectionGroups, Q's Scan at any point under the Cast
+//! pointer and its circle, the station cooling down, greyed, and Tab to the other): `radar_station`; the Defense
+//! System's Missile Turrets are `construction`'s. The Factory (its panel, Q and W training, W greyed for want of a
+//! Supply, E and R not available yet; its default rally point out of side B, cleared by a right-click on it; the
+//! Advanced menu's Q once a Barracks stands; a Twister's Attack on a Peacekeeper, an invalid target; its R and F, its
+//! mines, not available yet): `factory`. The Artillery Rig (the Factory's R for its 5 Supplies, paid and refunded; the
+//! Rig's R Deploy, greyed with its progress while it deploys, the group it joins active with R Undeploy; an Attack held
+//! and a Shift-Move dropped with feedback; the deployed Rig's refusal to move until it undeploys): `artillery_rig_ui`.
 //!
-//! A computer player's player (slice A1, `--ai`: no command from the client's input while it is the local player, the
-//! top bar's "(AI)", F2 to a human player): `computer`.
+//! A computer player's player (`--ai`: no command from the client's input while it is the local player, the top bar's
+//! `(AI)`, F2 to a human player): `computer`.
 //!
-//! The Minimap's clicks (slice M5-MM: a click or a drag centring the camera, a right-click and a targeting click on
-//! the ground point there, no placement and no change of the selection from it) and its panel: `minimap`.
+//! The Minimap's clicks (a click or a drag centring the camera, a right-click and a targeting click on the ground point
+//! there, no placement and no change of the selection from it) and its panel: `minimap`.
 
 mod agent_ui;
 mod airstrip;
@@ -384,9 +380,8 @@ fn pos(app: &App, id: u32) -> Vec2 {
         .pos
 }
 
-/// Sets object `id`'s HP to `hp`, as damage would (slice M5-N8: something to repair): the sim is replaced by an
-/// edited state dump of itself, since no command sets HP. Its next tick runs. A replaced sim starts the selection
-/// over: select after this.
+/// Sets object `id`'s HP to `hp`, as damage would (something to repair): the sim is replaced by an edited state dump of
+/// itself, since no command sets HP. Its next tick runs. A replaced sim starts the selection over: select after this.
 fn set_hp(app: &mut App, id: u32, hp: f32) {
     let mut state = serde_json::to_value(app.world().resource::<SimRes>().sim()).unwrap();
     let objects = state["objects"].as_array_mut().unwrap();

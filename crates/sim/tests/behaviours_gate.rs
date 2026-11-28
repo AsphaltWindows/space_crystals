@@ -1,8 +1,8 @@
-//! The command gate's rule for object targets (`core/vision.md > Explored > Targeting remembered objects`, design
-//! change 0139, which answers question Q0017 point 2): an Attack or a Move on an object is taken while the issuing
-//! player sees the object, or remembers it: a structure or a resource it has seen, by its last-known record, on
-//! Explored ground. Units aren't remembered, so one out of sight is no target; nor is anything the player never saw.
-//! (What the orders on a remembered object do, and that nothing about the real state leaks: `remembered_targets.rs`.)
+//! The command gate's rule for object targets (`core/vision.md > Explored > Targeting remembered objects`): an Attack
+//! or a Move on an object is taken while the issuing player sees the object, or remembers it: a structure or a resource
+//! it has seen, by its last-known record, on Explored ground. Units aren't remembered, so one out of sight is no
+//! target; nor is anything the player never saw. (What the orders on a remembered object do, and that nothing about the
+//! real state leaks: `remembered_targets.rs`.)
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 const FOG_DELAY_TICKS: sc_sim::Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;
@@ -66,7 +66,7 @@ fn state(t: &TestSim, player: PlayerId, n: u32) -> VisibilityState {
     t.sim().vision().object_state(player, t.sim().object(id(n)).unwrap())
 }
 
-/// The brief's "the gate rejecting unseen targets": an enemy out of sight can't be attacked or followed, plainly or
+/// The brief's the gate rejecting unseen targets: an enemy out of sight can't be attacked or followed, plainly or
 /// queued; one in sight can; the player's own units always can.
 #[test]
 fn orders_on_units_out_of_sight_are_rejected() {
@@ -125,10 +125,10 @@ fn a_unit_seen_before_is_no_target_once_it_is_out_of_sight() {
     apply(&mut t, order(P1, 1, move_on(2), true), Err(Reject::NotVisible(id(2))));
 }
 
-/// Design change 0139: a Supply Delivery Station and a crystal patch on Explored ground, both seen before, can be
-/// targeted by anyone who remembers them, the GDO player and the Syndicate one alike (the GDO exception of `>
-/// Explored Selectability` is about selecting it); neither on Unexplored ground. In sight, anyone may move to either.
-/// The units walk back to what they remember, and their orders complete there.
+/// A Supply Delivery Station and a crystal patch on Explored ground, both seen before, can be targeted by anyone who
+/// remembers them, the GDO player and the Syndicate one alike (the GDO exception of `> Explored Selectability` is about
+/// selecting it); neither on Unexplored ground. In sight, anyone may move to either. The units walk back to what they
+/// remember, and their orders complete there.
 #[test]
 fn remembered_objects_on_explored_ground_are_targets() {
     let mut scenario = ScenarioBuilder::new(&open()).build();
@@ -198,10 +198,9 @@ fn remembered_objects_on_explored_ground_are_targets() {
     }
 }
 
-/// Design change 0139 goes by what the player knows, its last-known record of the station, not by the live station's
-/// tiles. A station debug-spawned on tiles the player explored earlier lies on Explored ground, but the player never
-/// saw it: it has no record, so it is no target until the player sees it. Once seen, it stays a target out of
-/// sight.
+/// Goes by what the player knows, its last-known record of the station, not by the live station's tiles. A station
+/// debug-spawned on tiles the player explored earlier lies on Explored ground, but the player never saw it: it has no
+/// record, so it is no target until the player sees it. Once seen, it stays a target out of sight.
 #[test]
 fn a_station_the_gdo_player_never_saw_is_no_target_on_explored_ground() {
     let mut t = ScenarioBuilder::new(&open()).start();

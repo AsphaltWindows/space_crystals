@@ -1,17 +1,17 @@
-//! Construction from the command panel (slice M2-H2, plan decision T10): the Deployment Center's build menu
-//! (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`, design change 0104) and
+//! Construction from the command panel: the Deployment Center's build menu
+//! (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`) and
 //! the Extraction Facility's plate (`factions/gdo/economy.md > ExtractionFacility >
 //! ObjectInterfaceState[ExtractionFacility]`): Construct, Cancel Construction and Cancel Ready Building, then
 //! AwaitingPlacement, whose ghost follows the cursor green or red tile by tile with the letters
-//! of its sides, turns with R and F (risk R11), places with a left-click (once with Shift, 0071) and goes back
+//! of its sides, turns with R and F, places with a left-click (once with Shift) and goes back
 //! with Esc, a right-click or Back, while the overlay shows the build area as it is. Nothing of it once the game is
 //! over. It plays on a field of its own ([`construction_scenario`]).
 //!
 //! By topic: the build menu, Construct and Cancel Construction (`build_menu`); the ghost, its tiles, its letters
 //! turned by R and F, and the overlay (`ghost_and_overlay`); a ready building placed, or not, and placement left
 //! (`ready_building`); the Extraction Facility's plate (`extraction_facility`); the Place buttons with their progress
-//! bars, the Deployment Center's E and the Extraction Facility's Q (`place_button`, design changes 0388 and 0392); the
-//! Defense System's Missile Turrets (`defense_system`, slice M6-GR); and nothing once the game is over or the player
+//! bars, the Deployment Center's E and the Extraction Facility's Q (`place_button`); the
+//! Defense System's Missile Turrets (`defense_system`); and nothing once the game is over or the player
 //! defeated (`game_over`).
 
 mod build_menu;
@@ -171,7 +171,7 @@ fn run_until_ready(app: &mut App, id: u32) {
 }
 
 /// The Deployment Center, selected and its group active, constructs a `kind` with its build menu's `key` (Q, then
-/// `key`), and once it is ready enters its placement (Q, then `key` again: "Select completed building").
+/// `key`), and once it is ready enters its placement (Q, then `key` again).
 fn construct_and_place(app: &mut App, key: KeyCode, kind: ObjectKind) {
     tap(app, &[], KeyQ);
     tap(app, &[], key);
@@ -354,10 +354,10 @@ fn f() -> CommandSlot {
     slot(1, 3)
 }
 
-/// Three of the Basic menu's buildings, greyed in their slots in these games whatever the Deployment Center is doing:
-/// R the Supply Tower, and A the Radar Station and F the Defense System, which it constructs once
-/// their TechPrerequisites stand: these games have no Generator of player 1's ("Requires a Generator") and no Radar
-/// Station ("Requires a Radar Station").
+/// Three of the Basic menu's buildings, greyed in their slots in these games whatever the Deployment Center is doing: R
+/// the Supply Tower, and A the Radar Station and F the Defense System, which it constructs once their TechPrerequisites
+/// stand: these games have no Generator of player 1's and no Radar Station, which the gate says as `Requires a
+/// Generator` and `Requires a Radar Station`.
 fn greyed_basic() -> [(CommandSlot, PanelButton, ButtonLook, &'static str); 3] {
     let construct = |kind| PanelButton::Command(PanelCommand::Construct(kind));
     [

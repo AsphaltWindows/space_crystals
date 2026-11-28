@@ -104,11 +104,10 @@ fn marker_size(app: &mut App, id: u32) -> Vec2 {
     hi - lo
 }
 
-/// Plan decision T15 (`SimEvent::KindChanged`, slice M3-E): a selected object that changes its kind in place stays
-/// selected, with its id, as its new kind, and the panels show its new type. Player 1's Beacon 12 (2 × 2 tiles, a
-/// debug spawn), selected, warps in a Robo Portal (4 × 4): the InfoPanel names the Robo Portal and shows the Warp In
-/// in its activity area, and the marker's frame takes the new footprint (inset 4 space units all round). Cancelled,
-/// it is a selected Beacon again.
+/// (`SimEvent::KindChanged`): a selected object that changes its kind in place stays selected, with its id, as its new
+/// kind, and the panels show its new type. Player 1's Beacon 12 (2 × 2 tiles, a debug spawn), selected, warps in a Robo
+/// Portal (4 × 4): the InfoPanel names the Robo Portal and shows the Warp In in its activity area, and the marker's
+/// frame takes the new footprint (inset 4 space units all round). Cancelled, it is a selected Beacon again.
 #[test]
 fn a_selected_beacon_stays_selected_through_its_warp_in() {
     let mut app = game();
@@ -201,7 +200,7 @@ fn the_info_panel_shows_the_selected_object() {
         lines.starts_with("Neutral\nSupplies: 0\nDelivery size: 4\nDelivery interval: 60 s\nNext delivery in "),
         "{lines}"
     );
-    // Two or more: the ActiveGroup's type (the placeholder kept by design change 0054).
+    // Two or more: the ActiveGroup's type (the placeholder kept by design change).
     click(&mut app, at(1), &[ControlLeft]);
     assert_eq!(
         info(&mut app),

@@ -1,8 +1,8 @@
-//! The Syndicate's Starting Layouts in the map editor (slice M4-B; `core/map_editor.md > Starting Layouts`,
-//! `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): on a Skirmish Default map the Layout tool's
-//! palette is their Tunnel, Hideout and Agent; a starting Tunnel goes only where its whole Tier 1 Tunnel Area is on
-//! the map and Drillable, and the Hideout only wholly inside that area, the ghost red and the
-//! status line saying the rule elsewhere; and the map plays once their layout is complete too.
+//! The Syndicate's Starting Layouts in the map editor (`core/map_editor.md > Starting Layouts`,
+//! `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): on a Skirmish Default map the Layout tool's palette
+//! is their Tunnel, Hideout and Agent; a starting Tunnel goes only where its whole Tier 1 Tunnel Area is on the map and
+//! Drillable, and the Hideout only wholly inside that area, the ghost red and the status line saying the rule
+//! elsewhere; and the map plays once their layout is complete too.
 
 use bevy::prelude::App;
 use sc_sim::{
@@ -100,13 +100,12 @@ fn ghost_at(app: &mut App, pos: Vec2) -> (bool, String) {
     }
 }
 
-/// Slice M4-B's acceptance in the editor: "The editor's Syndicate palette offers the Tunnel, the Hideout and the
-/// Agent", and "A starting Tunnel whose area breaches shows a red ghost with that text". On a map with every other
-/// layout done, the Problems list says what the Syndicate's lacks; a Tunnel whose Tier 1 area takes in the lake, or
-/// lies 1 tile from the map's edge, shows a red ghost and is refused with the rule's text; 2 tiles from the edge
-/// is fine (design change 0283: "a footprint 2 tiles from the edge is valid, and 1 tile is red"). A Hideout outside the
-/// Tunnel's area is refused too. Placed where they may go, the layout is complete, slot 2's is the image, and the map
-/// plays: slot 2's Syndicate player starts with it, at Tunnel Space 1/11.
+/// Acceptance in the editor: The editor's Syndicate palette offers the Tunnel, the Hideout and the Agent, and A
+/// starting Tunnel whose area breaches shows a red ghost with that text. On a map with every other layout done, the
+/// Problems list says what the Syndicate's lacks; a Tunnel whose Tier 1 area takes in the lake, or lies 1 tile from the
+/// map's edge, shows a red ghost and is refused with the rule's text; 2 tiles from the edge is fine. A Hideout outside
+/// the Tunnel's area is refused too. Placed where they may go, the layout is complete, slot 2's is the image, and the
+/// map plays: slot 2's Syndicate player starts with it, at Tunnel Space 1/11.
 #[test]
 fn the_syndicate_layout_is_placed_from_their_starting_conditions() {
     let dir = temp_maps("syndicate_layout");

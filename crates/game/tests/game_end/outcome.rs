@@ -1,12 +1,11 @@
-//! The banners: the winner sees Victory and the loser Defeat, and the game stops at its last tick, with
-//! nobody giving orders any more; when the last sides fall in the same tick, everyone sees Draw (design
-//! change 0163).
+//! The banners: the winner sees Victory and the loser Defeat, and the game stops at its last tick, with nobody giving
+//! orders any more; when the last sides fall in the same tick, everyone sees Draw.
 
 use super::*;
 
-/// Design change 0101's verification 3, the client's half: when player 2 loses their last building, player 1 sees
-/// Victory and player 2 Defeat (the debug player switch shows each player's banner), the game stops at that tick, and
-/// from then on the command panel gives no orders.
+/// The client's half: when player 2 loses their last building, player 1 sees Victory and player 2 Defeat (the debug
+/// player switch shows each player's banner), the game stops at that tick, and from then on the command panel gives no
+/// orders.
 #[test]
 fn the_winner_sees_victory_the_loser_defeat_and_the_game_stops() {
     let mut app = game_as(AppConfig::new(duel()), P1);
@@ -34,8 +33,8 @@ fn the_winner_sees_victory_the_loser_defeat_and_the_game_stops() {
     app.world_mut().resource_mut::<LocalPlayer>().0 = P2;
     app.update();
     assert_eq!(banner(&mut app), shown("DEFEAT", "The game is over"));
-    // The loser owns nothing: what still shows Visible to them is the fog delay of the tiles they saw last (design
-    // change 0178), in which the game stopped.
+    // The loser owns nothing: what still shows Visible to them is the fog delay of the tiles they saw last, in which
+    // the game stopped.
     let sim = app.world().resource::<SimRes>();
     assert!(sim.objects().all(|o| o.owner != Some(P2)));
     let vision = sim.vision().player(P2).unwrap();
@@ -47,8 +46,8 @@ fn the_winner_sees_victory_the_loser_defeat_and_the_game_stops() {
     assert_eq!(Banner::of(sim, PlayerId(9)), None, "not in the game");
 }
 
-/// Design change 0163's Verification: "Two players destroy each other's last building in the same tick: both see
-/// 'Draw'; replay saved." The game stops at that tick, and nobody gives orders any more.
+/// Two players destroy each other's last building in the same tick: both see 'Draw'; replay saved. The game stops at
+/// that tick, and nobody gives orders any more.
 #[test]
 fn players_defeated_in_the_same_tick_both_see_a_draw() {
     let path = std::env::temp_dir()

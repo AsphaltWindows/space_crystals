@@ -1,8 +1,8 @@
-//! The GDO structures in sight and in mind: they are sight sources with the ElevationModifier
-//! (`core/vision.md`), enemies remember them in the fog (`core/vision.md > Explored`), a plate shares its tile with the
-//! patch it is placed onto (`factions/gdo/economy.md > ExtractionPlate`) and nothing else overlaps (design change
-//! 0096), and units attack enemy structures on their own, after the targets that shoot back.
-//! `TestSim` checks the invariants after every tick, the vision invariant V1 included.
+//! The GDO structures in sight and in mind: they are sight sources with the ElevationModifier (`core/vision.md`),
+//! enemies remember them in the fog (`core/vision.md > Explored`), a plate shares its tile with the patch it is placed
+//! onto (`factions/gdo/economy.md > ExtractionPlate`) and nothing else overlaps, and units attack enemy structures on
+//! their own, after the targets that shoot back. `TestSim` checks the invariants after every tick, the vision invariant
+//! V1 included.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 const FOG_DELAY_TICKS: sc_sim::Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;
@@ -202,10 +202,10 @@ fn a_plate_on_a_patch() {
     assert_eq!(records(&t), (vec![1, 2], true), "both remembered");
 }
 
-/// Design change 0096 (`core/entities.md > Placement Validation > All placement methods: no buildings on
-/// resources`): a structure over a patch or a station makes a map invalid, and so does one in a Starting Layout; a
-/// plate on an uncovered patch is valid, also from a layout, and one on no patch isn't (`factions/gdo/economy.md >
-/// ExtractionPlate`, slice M2-J2). The debug spawn's side is in `structures.rs`.
+/// (`core/entities.md > Placement Validation > All placement methods: no buildings on resources`): a structure over a
+/// patch or a station makes a map invalid, and so does one in a Starting Layout; a plate on an uncovered patch is
+/// valid, also from a layout, and one on no patch isn't (`factions/gdo/economy.md > ExtractionPlate`). The debug
+/// spawn's side is in `structures.rs`.
 #[test]
 fn only_a_plate_may_cover_a_resource() {
     let gdo = |kind, x, y| Spawn::new(kind, Some(SlotId(1)), tile(x, y));
@@ -235,7 +235,7 @@ fn only_a_plate_may_cover_a_resource() {
     );
 
     // From a Starting Layout: a plate on the map's patch is fine, a Generator over the station is not (the rules of a
-    // layout, design change 0097: the plate and the Generator in the area of the layout's own Deployment Center).
+    // layout, the plate and the Generator in the area of the layout's own Deployment Center).
     s.map.spawns.truncate(2);
     let layout = |kind, x, y| LayoutObject {
         kind,
@@ -279,10 +279,9 @@ fn only_a_plate_may_cover_a_resource() {
     );
 }
 
-/// `systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`: an idle unit takes the enemy
-/// that can shoot back first, though an enemy Generator lies closer and straight ahead; then it attacks the
-/// Generator on its own (design change 0103: enemy structures are ValidTargets, non-threatening while they can't
-/// attack; its verification 2).
+/// `systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`: an idle unit takes the enemy that
+/// can shoot back first, though an enemy Generator lies closer and straight ahead; then it attacks the Generator on its
+/// own (enemy structures are ValidTargets, non-threatening while they can't attack; its verification 2).
 #[test]
 fn targets_that_shoot_back_come_first() {
     let mut t = ScenarioBuilder::new(&flat(16, 12))
@@ -296,8 +295,8 @@ fn targets_that_shoot_back_come_first() {
     assert_eq!(target(&t, 1), Some(ObjectId(2)));
 }
 
-/// Design change 0103's verification 1: Peacekeepers on an AttackMove into an enemy base defended by a Peacekeeper
-/// shoot the defender first, then the buildings, and go on to their destination.
+/// Peacekeepers on an AttackMove into an enemy base defended by a Peacekeeper shoot the defender first, then the
+/// buildings, and go on to their destination.
 #[test]
 fn an_attack_move_takes_the_defender_first_then_the_buildings() {
     let mut t = ScenarioBuilder::new(&flat(24, 12))

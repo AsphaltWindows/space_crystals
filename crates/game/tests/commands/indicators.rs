@@ -104,7 +104,7 @@ fn an_attack_marks_its_target() {
 
 /// `systems/controls/hud.md > PointerDisplayType > Resolution Rules`: the pointer previews the
 /// right-click from DefaultState, and the pending command's resolution while a target is awaited; over an object it
-/// also shows the object's relation. Attack takes an own destructible unit (force-attack, design change 0064), never
+/// also shows the object's relation. Attack takes an own destructible unit (force-attack), never
 /// the indestructible patch.
 #[test]
 fn the_pointer_previews_what_a_click_would_do() {

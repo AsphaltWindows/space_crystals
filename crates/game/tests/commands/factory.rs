@@ -1,15 +1,13 @@
-//! The Factory in the client (slice M6-GF; `factions/gdo/structures/factory.md > Placeholder stats`: "Production as
-//! the Barracks (queue 20, refunds, rally). Panel: **Q** Raptor, **W** Twister, **E** Prospector, **R** Artillery Rig
-//! (greyed without Advanced Mechanics), **X** Cancel Production, **C** Set Rally Point"): its panel, Q and W training,
+//! The Factory in the client (`factions/gdo/structures/factory.md > Placeholder stats`): its panel, Q and W training,
 //! W greyed for want of a Supply, E not available yet, R greyed without
 //! Advanced Mechanics (the Artillery Rig's training is `artillery_rig_ui`'s); its default
 //! rally point out of side B, which a right-click on it clears; the Deployment Center's
 //! Advanced menu constructing it once a Barracks stands, and the Airfield once an Advanced Mechanics stands;
-//! and a Twister's Attack on a Peacekeeper, an invalid target ("An Attack on a Peacekeeper is refused, with feedback":
-//! its machine gun hits air only), but beside a Raptor a Move on it, and so on a Hornet down on
+//! and a Twister's Attack on a Peacekeeper, an invalid target that is refused with feedback
+//! (its machine gun hits air only), but beside a Raptor a Move on it, and so on a Hornet down on
 //! its Airfield, a ground target, which it attacks taking off; and its R and F, its mines, not available yet.
 //! The panel as plain data is the unit tests' (`command_ui::interface::tests`), the training, the exit
-//! and the parking the sim's (`crates/sim/tests/factory`).
+//! and the parking the sim's (`factory`).
 
 use sc_sim::landing;
 use sc_sim::testing::ScenarioBuilder;
@@ -126,11 +124,11 @@ fn constructions(app: &App) -> Vec<(PlayerId, Vec<u32>, ConstructionCommand)> {
 }
 
 /// Selected, the Factory shows the Production template of its recipes: Q Train Raptor, W Train Twister, E Train
-/// Prospector, not available yet ("Not available yet" when pressed, nothing sent), R Train Artillery Rig, greyed
-/// without Advanced Mechanics ("Requires an Advanced Mechanics" when pressed, nothing sent; slice M6-GA), X Cancel
-/// Production, greyed with nothing to cancel, and C Set Rally Point. With no Supply W is greyed and says "Not enough
-/// Supplies" when pressed, sending nothing; Q trains a Raptor for 100 Space Crystals. Given a
-/// Supply, W trains a Twister for 125 Space Crystals and the Supply, and is greyed again.
+/// Prospector, not available yet (`Not available yet` when pressed, nothing sent), R Train Artillery Rig, greyed
+/// without Advanced Mechanics (`Requires an Advanced Mechanics` when pressed, nothing sent), X Cancel Production,
+/// greyed with nothing to cancel, and C Set Rally Point. With no Supply W is greyed and says `Not enough Supplies` when
+/// pressed, sending nothing; Q trains a Raptor for 100 Space Crystals. Given a Supply, W trains a Twister for 125 Space
+/// Crystals and the Supply, and is greyed again.
 #[test]
 fn the_factory_trains_the_raptor_and_the_twister_its_e_not_available_yet_and_r_behind_advanced_mechanics() {
     use ButtonLook::{Common, Disabled, Unavailable};
@@ -182,10 +180,9 @@ fn the_factory_trains_the_raptor_and_the_twister_its_e_not_available_yet_and_r_b
     assert_eq!(shown_in(&mut app, slot(0, 1)), Some((c(Train(TWISTER)), Disabled)));
 }
 
-/// Design change 0446's Verification, the Factory's part: "a new Factory shows its rally point 3 GU out of side B",
-/// as any rally point shows while its building is selected: a green marker on the ground 3 grid
-/// units east of the middle of side B, with its line from the building. 0447's: a right-click on the Factory itself
-/// clears it, and nothing shows.
+/// A new Factory shows its rally point 3 GU out of side B, as any rally point shows while its building is selected: a
+/// green marker on the ground 3 grid units east of the middle of side B, with its line from the building. A right-click
+/// on the Factory itself clears it, and nothing shows.
 #[test]
 fn a_new_factory_shows_its_rally_point_out_of_side_b_and_a_right_click_on_it_clears_it() {
     let mut app = factory_game(1000, 0);
@@ -207,9 +204,9 @@ fn a_new_factory_shows_its_rally_point_out_of_side_b_and_a_right_click_on_it_cle
     assert_eq!((shown(&app), drawn_vertices(&mut app)), (vec![], 0), "nothing shows");
 }
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Factory: 250 Space Crystals, 480 frames (30 seconds)
-/// (placeholder). Requires: player owns at least one Barracks". With a Factory standing but no Barracks, the
-/// Deployment Center's Advanced menu has Q greyed ("Requires a Barracks") and W live, Advanced Mechanics needing a
+/// The Factory costs 250 Space Crystals and 480 frames, and requires a Barracks
+/// (`factions/gdo/structures/deployment_center.md > Constructs`). With a Factory standing but no Barracks, the
+/// Deployment Center's Advanced menu has Q greyed (`Requires a Barracks`) and W live, Advanced Mechanics needing a
 /// Factory; with a Barracks (a debug spawn) Q constructs a Factory for 250 Space Crystals, and the menu closes.
 #[test]
 fn the_advanced_menus_q_constructs_a_factory_once_a_barracks_stands() {
@@ -254,10 +251,10 @@ fn the_advanced_menus_q_constructs_a_factory_once_a_barracks_stands() {
     assert_eq!(resources(&app), (750, 0), "the Factory's 250");
 }
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Airfield: 250 Space Crystals, 480 frames (30
-/// seconds) (placeholder). Requires: player owns at least one Advanced Mechanics". With a Factory standing but no
-/// Advanced Mechanics, the Advanced menu's E is greyed ("Requires an Advanced Mechanics") and sends nothing; with one
-/// (a debug spawn) E constructs an Airfield for 250 Space Crystals, and the menu closes.
+/// The Airfield costs 250 Space Crystals and 480 frames, and requires an Advanced Mechanics
+/// (`factions/gdo/structures/deployment_center.md > Constructs`). With a Factory standing but no Advanced Mechanics,
+/// the Advanced menu's E is greyed (`Requires an Advanced Mechanics`) and sends nothing; with one (a debug spawn) E
+/// constructs an Airfield for 250 Space Crystals, and the menu closes.
 #[test]
 fn the_advanced_menus_e_constructs_an_airfield_once_an_advanced_mechanics_stands() {
     use ButtonLook::{Common, Disabled};
@@ -288,11 +285,10 @@ fn the_advanced_menus_e_constructs_an_airfield_once_an_advanced_mechanics_stands
     assert_eq!(resources(&app), (750, 0), "the Airfield's 250");
 }
 
-/// The plan's acceptance: "An Attack on a Peacekeeper is refused, with feedback". The Twister's A awaits its target;
-/// a click on player 2's Peacekeeper, which its machine gun can't hit (`TargetDomain: Air`; the gate's
-/// `Reject::CannotHit`), is an invalid target: "Invalid target", no order, the target still awaited (design change
-/// 0461's Verification 2: "If **no** selected unit can attack the target, the click is an **invalid target**"). Its
-/// right-click on the Peacekeeper, a unit's on a target it can't attack, follows it.
+/// An Attack on a Peacekeeper is refused, with feedback. The Twister's A awaits its target; a click on player 2's
+/// Peacekeeper, which its machine gun can't hit (`TargetDomain: Air`; the gate's `Reject::CannotHit`), is an invalid
+/// target: "Invalid target", no order, the target still awaited (if no selected unit can attack the target, the click
+/// is an invalid target). Its right-click on the Peacekeeper, a unit's on a target it can't attack, follows it.
 #[test]
 fn a_twisters_attack_on_a_peacekeeper_is_an_invalid_target() {
     let mut app = factory_game(1000, 0);
@@ -313,11 +309,10 @@ fn a_twisters_attack_on_a_peacekeeper_is_an_invalid_target() {
     assert_eq!(orders(&app), [given(&[TWISTER_ID], follow, false)]);
 }
 
-/// Design change 0461's Verification 1 (answering Q0186; `systems/controls/interface.md > CommandPanel`, "Attack goes
-/// to everyone": "a unit whose weapon can't hit the clicked target's domain [...] is treated like a unit that can't
-/// attack: it **moves to the target (follows it) with the group**"): the Twister and a Raptor, whose missile hits the
-/// ground too, A-clicked on player 2's Peacekeeper: the Raptor's order is the Attack, the Twister's a Move on the
-/// Peacekeeper, and the Attack is done. The sim's half, the Twister keeping with its target: the sim's
+/// A unit whose weapon can't hit the clicked target's domain is treated like a unit that can't attack: it moves to the
+/// target (follows it) with the group (`systems/controls/interface.md > CommandPanel`). The Twister and a Raptor, whose
+/// missile hits the ground too, A-clicked on player 2's Peacekeeper: the Raptor's order is the Attack, the Twister's a
+/// Move on the Peacekeeper, and the Attack is done. The sim's half, the Twister keeping with its target: the sim's
 /// `factory::twister` tests.
 #[test]
 fn beside_a_raptor_a_twisters_attack_on_a_peacekeeper_follows_it() {
@@ -374,12 +369,10 @@ fn body_at(app: &App, id: u32) -> Vec2 {
     drawn_at_height(o.pos, body_height(sim.map(), o, o.pos, &look))
 }
 
-/// Design change 0461 by the domain the target is in now, not its type's (slice M6-GH2; design change 0428 point 1,
-/// `systems/mechanics/aircraft_landing.md > Assigned base`: "**Landed aircraft are ground targets** [...]
-/// Air-only weapons (TargetDomain Air) can't hit it. Once it takes off it is an air target again"): player 2's Hornet,
-/// rebased onto its Airfield, lands on a slot. Down, it is an invalid target for the Twister alone, and beside the
-/// Raptor, which attacks it, the Twister follows it. Flown off again, it is the Twister's to attack. The gate's half:
-/// the sim's `landing::domains`.
+/// By the domain the target is in now, not its type's (`systems/mechanics/aircraft_landing.md > Assigned base`): player
+/// 2's Hornet, rebased onto its Airfield, lands on a slot. Down, it is an invalid target for the Twister alone, and
+/// beside the Raptor, which attacks it, the Twister follows it. Flown off again, it is the Twister's to attack. The
+/// gate's half: the sim's `landing::domains`.
 #[test]
 fn a_twister_follows_a_hornet_down_on_its_airfield_and_attacks_it_in_the_air() {
     let mut app = airfield_game();
@@ -450,9 +443,8 @@ fn a_twister_follows_a_hornet_down_on_its_airfield_and_attacks_it_in_the_air() {
     assert_eq!(orders(&app)[given_before..], [attack]);
 }
 
-/// The Twister's panel (`factions/gdo/units/twister.md > Placeholder stats`: "Panel: BasicCombatUnitInterfaceState plus
-/// **R: Lay Mine** (targeted) and **F: Buy Mine**"): its mines come with slice M6-GM, so R and F hold their slots,
-/// greyed ("Lay" and "Buy"), and say "Not available yet" when pressed, sending nothing.
+/// The Twister's panel (`factions/gdo/units/twister.md > Placeholder stats`): its mines aren't in the game yet, so R
+/// and F hold their slots, greyed (`Lay` and `Buy`), and say `Not available yet` when pressed, sending nothing.
 #[test]
 fn a_twisters_r_and_f_its_mines_are_not_available_yet() {
     use ButtonLook::Unavailable;

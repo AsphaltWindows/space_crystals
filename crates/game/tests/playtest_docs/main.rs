@@ -1,14 +1,14 @@
-//! The playtest kit's generated docs (slice M5-Ma; `docs/playtest/README.md`): the controls of every faction's panels
-//! and the game's keys, which the panel templates and the bindings table give (`controls`, `docs/playtest/controls.md`),
-//! and the placeholders the code marks (`placeholders`, `docs/playtest/placeholders.md`). Each doc has its generated
-//! part between two markers that name it ([`markers`]); the text around them is the doc's own, written by hand.
+//! The playtest kit's generated docs (`docs/playtest/README.md`): the controls of every faction's panels and the game's
+//! keys, which the panel templates and the bindings table give (`controls`, `docs/playtest/controls.md`), and the
+//! placeholders the code marks (`placeholders`, `docs/playtest/placeholders.md`). Each doc has its generated part
+//! between two markers that name it ([`markers`]); the text around them is the doc's own, written by hand.
 //!
-//! - **Regenerating**: `UPDATE_DOCS=1 cargo test -p space_crystals --test game playtest_docs::` rewrites the
-//!   generated parts of both docs, `playtest_docs::controls` or `playtest_docs::placeholders` the one.
+//! - **Regenerating**: `UPDATE_DOCS=1 cargo test -p space_crystals --test game playtest_docs::` rewrites the generated
+//!   parts of both docs, `playtest_docs::controls` or `playtest_docs::placeholders` the one.
 //! - **The controls doc can't drift**: its test fails when the doc isn't what the templates and the bindings give,
 //!   naming the line that differs and the command that regenerates it ([`keep_current`]).
-//! - **The placeholders list may**: slice M5-X1 moves the constants and their docs, so the list is regenerated at the
-//!   milestone's end, and its test only checks that the scan works ([`rewrite_if_updating`]).
+//! - **The placeholders list may**: Moves the constants and their docs, so the list is regenerated at the milestone's
+//!   end, and its test only checks that the scan works ([`rewrite_if_updating`]).
 //!
 //! The tests read the variable, as the goldens read `SC_BLESS`, and set nothing: the tests share one process.
 

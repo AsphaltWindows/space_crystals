@@ -1,11 +1,8 @@
-//! The Temple's panel in the client (slice M5-N3; `factions/cults/structures/temple.md > Placeholder stats`: "Panel:
-//! **Q** Enhanced Constitution (next level), **W** Improved Metabolism (next level), **A/S/D/F** release one Recruit of
-//! a kind (README > Choosing Recruits, Release and Eject All), **V: Eject All** (staff leave), **X: Cancel** (last
-//! research). Recruits enter by right-click."): Recruits right-clicked into it staff it, Q researches Enhanced
-//! Constitution Level 1, its key "In progress" until it completes and Level 2 after, greyed without a Cathedral; an
-//! Enhanced Constitution Militant's MaxHP rises at once; A/S/D/F let one Recruit of their kind out, V the others, X
-//! takes the last research back. The panel as plain data is the unit tests' (`command_ui/interface/tests/temple.rs`),
-//! the research itself the sim's (`crates/sim/tests/research`).
+//! The Temple's panel in the client (`factions/cults/structures/temple.md > Placeholder stats`): Recruits right-clicked
+//! into it staff it, Q researches Enhanced Constitution Level 1, its key "In progress" until it completes and Level 2
+//! after, greyed without a Cathedral; an Enhanced Constitution Militant's MaxHP rises at once; A/S/D/F let one Recruit
+//! of their kind out, V the others, X takes the last research back. The panel as plain data is the unit tests'
+//! (`command_ui/interface/tests/temple.rs`), the research itself the sim's (`crates/sim/tests/research`).
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -32,7 +29,7 @@ const IM1: Tech = Tech::ImprovedMetabolismL1;
 
 /// The objects of [`temple_game`], by id, and where they are drawn (the map is flat). The Temple, unturned, has its
 /// entrance, side B, to the east and its exit, side C, to the west (`factions/cults/structures/temple.md > Placeholder
-/// stats`: "SymmetryType ABAC, **EntranceSide B, ExitSide C** (like the Armory)").
+/// stats`).
 const TEMPLE: u32 = 1;
 const TEMPLE_AT: Vec2 = Vec2::new(1120.0, 864.0); // tiles (16, 12) to (18, 14): x 1024 to 1216
 /// Its staff: two Plain Recruits and one with Enhanced Constitution.
@@ -44,9 +41,8 @@ const MILITANT_AT: Vec2 = Vec2::new(1400.0, 1100.0);
 
 /// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does, with 1000 Space Crystals: a Temple,
 /// three Recruits, Recruit 3 with Enhanced Constitution (a debug command stands for the Altar), which a box selects and
-/// a right-click on the Temple sends in (`factions/cults/structures/temple.md > Recruit Staffing`: "right-click own
-/// Temple with Recruits selected → Enter Temple"; the Enter pointer over it), and a Militant with Enhanced
-/// Constitution; returned once the three are inside.
+/// a right-click on the Temple sends in (`factions/cults/structures/temple.md > Recruit Staffing`; the Enter pointer
+/// over it), and a Militant with Enhanced Constitution; returned once the three are inside.
 fn temple_game() -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
@@ -124,14 +120,13 @@ fn hp_of(app: &App, id: u32) -> (f32, f32) {
     (o.hp.expect("HP"), o.max_hp_with(research).expect("MaxHP"))
 }
 
-/// `factions/cults/structures/temple.md > Placeholder stats`: "Research (BaseResearchTime = with 1 Recruit):
-/// Enhanced Constitution L1 [...]: **100 SC, 960 frames (60 s)**"; `core/tech_and_research.md > Research > Faction
-/// Exceptions > Cults — research is staffed by Recruits`: "3 reduce it to a third". The Temple's DefaultState shows Q
-/// and W each line's Level 1, A/S/D/F its staff of each kind, greyed where it has none, X greyed with nothing to cancel
-/// and V Eject All; the InfoPanel its staff. Q queues Enhanced Constitution Level 1 for 100 Space Crystals; its key
-/// shows "In progress", greyed, and says so when pressed, while W stays; the InfoPanel shows the research. 320 frames
-/// later it completes: the Militant with Enhanced Constitution goes from 60 to 80 MaxHP at once, its HP with it,
-/// and so does the Recruit inside; Q shows Level 2, greyed "Requires a Cathedral".
+/// `factions/cults/structures/temple.md > Placeholder stats`; `core/tech_and_research.md > Research > Faction
+/// Exceptions > Cults — research is staffed by Recruits`. The Temple's DefaultState shows Q and W each line's Level 1,
+/// A/S/D/F its staff of each kind, greyed where it has none, X greyed with nothing to cancel and V Eject All; the
+/// InfoPanel its staff. Q queues Enhanced Constitution Level 1 for 100 Space Crystals; its key shows "In progress",
+/// greyed, and says so when pressed, while W stays; the InfoPanel shows the research. 320 frames later it completes:
+/// the Militant with Enhanced Constitution goes from 60 to 80 MaxHP at once, its HP with it, and so does the Recruit
+/// inside; Q shows Level 2, greyed Requires a Cathedral.
 #[test]
 fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     use ButtonLook::{Common, Disabled};
@@ -219,12 +214,10 @@ fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     );
 }
 
-/// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: "pressing one sends **one**
-/// Recruit of that kind out of the exit at once (no queue)"; "it is greyed if there are none"; `factions/cults/
-/// structures/temple.md > Placeholder stats`: "**V: Eject All** (staff leave), **X: Cancel** (last research)". S lets
-/// the Constitution Recruit out of side C, its button then greyed at 0, saying so when pressed; A lets the Plain
-/// Recruit that went in first out, the count dropping to 1; V lets the last one out. W queues Improved Metabolism
-/// Level 1 and X takes it back, refunded in full.
+/// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`; it is greyed if there are none;
+/// `factions/cults/ structures/temple.md > Placeholder stats`. S lets the Constitution Recruit out of side C, its
+/// button then greyed at 0, saying so when pressed; A lets the Plain Recruit that went in first out, the count dropping
+/// to 1; V lets the last one out. W queues Improved Metabolism Level 1 and X takes it back, refunded in full.
 #[test]
 fn asdf_release_one_recruit_of_a_kind_v_ejects_and_x_cancels() {
     use ButtonLook::Disabled;

@@ -45,14 +45,12 @@ fn marked_at(app: &App, id: u32, at: Vec2) -> bool {
         if producer == ObjectId(id) && near(shown, at) && color == MOVE_COLOR)
 }
 
-/// Design change 0396's Verification: "Start an Armory, select it while it's being built, and right-click ground: a
-/// rally marker appears. After completion, trained units go there." The four Recruits build an Armory (their Build, as
-/// their Construct menu gives it: [`super::placing`]'s), and a click on its site selects it: its panel shows X Cancel
-/// Construction and, next to it, C Set Rally Point ("Its unfinished panel adds **C: Set Rally Point**, next to
-/// Cancel"). The pointer shows Move over the ground, and a right-click there sets the rally point ("as on the finished
-/// building"), whose green marker shows, with its line; C then a left-click moves it. Complete, the Armory keeps it
-/// ("The rally point is kept when the building completes"), and the Militant it trains of a Recruit that went in walks
-/// there.
+/// Start an Armory, select it while it's being built, and right-click ground: a rally marker appears. After completion,
+/// trained units go there. The four Recruits build an Armory (their Build, as their Construct menu gives it:
+/// [`super::placing`]'s), and a click on its site selects it: its panel shows X Cancel Construction and, next to it, C
+/// Set Rally Point. The pointer shows Move over the ground, and a right-click there sets the rally point, whose green
+/// marker shows, with its line; C then a left-click moves it. Complete, the Armory keeps it, and the Militant it trains
+/// of a Recruit that went in walks there.
 #[test]
 fn an_armory_being_built_takes_a_rally_point_its_militants_go_to() {
     use PanelCommand::{CancelConstruction, SetRallyPoint};

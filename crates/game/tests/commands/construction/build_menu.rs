@@ -1,25 +1,20 @@
 //! The Deployment Center's build menu (`factions/gdo/structures/deployment_center.md >
-//! ObjectInterfaceState[DeploymentCenter]`, design change 0104): Q Basic Construction and W Advanced Construction,
+//! ObjectInterfaceState[DeploymentCenter]`): Q Basic Construction and W Advanced Construction,
 //! Construct paid on the spot, and Cancel Construction with a full refund.
 
 use super::*;
 
-/// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`: a
-/// selected Deployment Center shows Q Basic Construction and W Advanced Construction. W opens BuildMenu[Advanced]: Q
-/// Factory, W Advanced Mechanics and A Industrial Powerplant, greyed without a Barracks, a Factory and an
-/// Advanced Mechanics (Q says "Requires a Barracks" and sends nothing), E Airfield, greyed without an
-/// Advanced Mechanics (it says "Requires an Advanced Mechanics" and sends nothing), and R Propulsion Labs (slice
-/// M6-GL), greyed without an Airfield (it says "Requires an Airfield" and sends nothing).
-/// Q, or a click on its button, opens BuildMenu[Basic]: Q Generator, W Barracks, E Extraction Facility, S Arsenal
-/// and D Career Campus (slice M5-N9; both greyed: "Requires a Barracks"), A Radar Station and F Defense
-/// System (slice M6-GR; greyed: "Requires a Generator", "Requires a Radar Station"), R Supply Tower greyed as not
-/// constructed yet, and Z Back. Back
-/// and Esc return to DefaultState (`factions/gdo/structures/deployment_center.md > BuildMenu (instance idle)`:
-/// "Escape: returns to DefaultState (StateOnlyTransition). Right-click does its normal right-click and the menu stays
-/// open", design change 0400): a right-click on the ground does the Deployment Center's, nothing, and the menu stays
-/// open. A left-click on the map selects as ever. Beside an
-/// Extraction Facility, recalled together from a control group (design change 0048's verification: "Select two own
-/// Ungroupable buildings (e.g. via control group): Tab switches the command panel between them"), Tab makes that the
+/// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`: a selected Deployment
+/// Center shows Q Basic Construction and W Advanced Construction. W opens BuildMenu[Advanced]: Q Factory, W Advanced
+/// Mechanics and A Industrial Powerplant, greyed without a Barracks, a Factory and an Advanced Mechanics (Q says
+/// Requires a Barracks and sends nothing), E Airfield, greyed without an Advanced Mechanics (it says Requires an
+/// Advanced Mechanics and sends nothing), and R Propulsion Labs, greyed without an Airfield (it says Requires an
+/// Airfield and sends nothing). Q, or a click on its button, opens BuildMenu[Basic]: Q Generator, W Barracks, E
+/// Extraction Facility, S Arsenal and D Career Campus (both greyed: Requires a Barracks), A Radar Station and F Defense
+/// System (greyed: Requires a Generator, Requires a Radar Station), R Supply Tower greyed as not constructed yet, and Z
+/// Back. Back and Esc return to DefaultState (`factions/gdo/structures/deployment_center.md > BuildMenu (instance
+/// idle)`): a right-click on the ground does the Deployment Center's, nothing, and the menu stays open. A left-click on
+/// the map selects as ever. Beside an Extraction Facility, recalled together from a control group, Tab makes that the
 /// active group: the menu closes, and Q builds a plate there, at the Extraction Facility only.
 #[test]
 fn the_deployment_center_opens_its_basic_build_menu() {
@@ -125,12 +120,11 @@ fn the_deployment_center_opens_its_basic_build_menu() {
 }
 
 /// `factions/gdo/structures/deployment_center.md > BuildMenu (instance idle)`: Q pays 100 Space Crystals for a
-/// Generator and returns to DefaultState, which then shows E, Place, greyed (design change 0388: the `place_button`
-/// tests), and X, Cancel Construction ("Only visible when CurrentConstruction is set"). In the build menu the entries
-/// are unavailable while it is constructed (`factions/gdo/structures/deployment_center.md > BuildMenu (instance
-/// constructing)`), and X cancels from there too, by hotkey or by button: a full refund
-/// (`factions/gdo/structures/deployment_center.md > Cancellation`), and back to DefaultState. The InfoPanel shows the
-/// construction and its progress.
+/// Generator and returns to DefaultState, which then shows E, Place, greyed (the `place_button` tests), and X, Cancel
+/// Construction. In the build menu the entries are unavailable while it is constructed
+/// (`factions/gdo/structures/deployment_center.md > BuildMenu (instance constructing)`), and X cancels from there too,
+/// by hotkey or by button: a full refund (`factions/gdo/structures/deployment_center.md > Cancellation`), and back to
+/// DefaultState. The InfoPanel shows the construction and its progress.
 #[test]
 fn a_construction_is_cancelled_with_a_full_refund() {
     use ButtonLook::{Back, Common, Disabled};
@@ -193,12 +187,10 @@ fn a_construction_is_cancelled_with_a_full_refund() {
     assert_eq!((bank(&app), constructor(&app, DC)), (1000, Constructor::Idle));
 }
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Career Campus: 150 Space Crystals, 320 frames (20
-/// seconds) (placeholder). Requires: player owns at least one Barracks", BuildMenu[Basic]'s D (design change 0328;
-/// slice M5-N9), and "Arsenal: 150 Space Crystals, 320 frames (20 seconds) (placeholder). Requires: player
-/// owns at least one Barracks", its S. Without a Barracks, each is greyed, says "Requires a
-/// Barracks" when pressed and sends nothing; with one (a debug spawn), each constructs its building for 150 Space
-/// Crystals, and the menu closes.
+/// `factions/gdo/structures/deployment_center.md > Constructs`, BuildMenu[Basic]'s D, and Arsenal: 150 Space Crystals,
+/// 320 frames (20 seconds) (placeholder). Requires: player owns at least one Barracks, its S. Without a Barracks, each
+/// is greyed, says Requires a Barracks when pressed and sends nothing; with one (a debug spawn), each constructs its
+/// building for 150 Space Crystals, and the menu closes.
 #[test]
 fn d_and_s_construct_a_career_campus_and_an_arsenal_once_a_barracks_stands() {
     for (key, at, kind, label) in [(KeyD, d(), CAREER_CAMPUS, "CC"), (KeyS, s(), ARSENAL, "AL")] {
@@ -242,13 +234,11 @@ fn constructs_once_a_barracks_stands(key: KeyCode, at: CommandSlot, kind: Object
     assert_eq!(constructor(&app, DC).current(), Some(kind));
 }
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Radar Station: 150 Space Crystals, 320 frames
-/// (20 seconds) (placeholder). Requires: player owns at least one Generator", BuildMenu[Basic]'s A, and "Defense System:
-/// 150 Space Crystals, 320 frames (20 seconds) (placeholder). Requires: player owns at least one Radar Station and at
-/// least one Arsenal", its F. Without a Generator, A is greyed, says "Requires a Generator" when pressed and sends
-/// nothing; F says "Requires a Radar Station". With a Generator (a debug spawn), A is live; with a Radar Station
-/// besides, F says "Requires an Arsenal", and with an Arsenal too, it constructs a Defense System for 150 Space
-/// Crystals, and the menu closes.
+/// `factions/gdo/structures/deployment_center.md > Constructs`, BuildMenu[Basic]'s A, and Defense System: 150 Space
+/// Crystals, 320 frames (20 seconds) (placeholder). Requires: player owns at least one Radar Station and at least one
+/// Arsenal, its F. Without a Generator, A is greyed, says Requires a Generator when pressed and sends nothing; F says
+/// Requires a Radar Station. With a Generator (a debug spawn), A is live; with a Radar Station besides, F says Requires
+/// an Arsenal, and with an Arsenal too, it constructs a Defense System for 150 Space Crystals, and the menu closes.
 #[test]
 fn a_and_f_construct_a_radar_station_and_a_defense_system_once_their_requirements_stand() {
     use ButtonLook::{Common, Disabled};

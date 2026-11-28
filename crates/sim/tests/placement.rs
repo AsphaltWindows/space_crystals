@@ -1,8 +1,7 @@
-//! Placement validation in games (slice M2-C; `core/entities.md > Placement Validation`): `Sim::placement_check` and
+//! Placement validation in games (`core/entities.md > Placement Validation`): `Sim::placement_check` and
 //! `Sim::build_area` on scenarios whose objects debug commands add, move and remove, and Starting Layouts checked by
-//! `placement::check_layout`. One test per design change and its verification points (0004, 0091 to 0097); the
-//! rules one by one, on the pure check, are in `src/placement/tests/`. `TestSim` checks the invariants after every
-//! tick.
+//! `placement::check_layout`. One test per design change and its verification points (, to); the rules one by one, on
+//! the pure check, are in `src/placement/tests/`. `TestSim` checks the invariants after every tick.
 
 use sc_sim::placement::{Occupant, check_layout};
 use sc_sim::scenario::LayoutObject;
@@ -71,8 +70,8 @@ fn area_of(sim: &Sim, buildings: &[(ObjectKind, i32, i32)]) -> BuildArea {
     BuildArea::of(sim.map(), placed.iter().map(|(kind, p)| (*kind, p)))
 }
 
-/// Design change 0091: the area is square, so the starting Deployment Center's is exactly 28 × 28 tiles centred on
-/// it, its corners included.
+/// The area is square, so the starting Deployment Center's is exactly 28 × 28 tiles centred on it, its corners
+/// included.
 #[test]
 fn the_starting_deployment_center_s_area_is_28_by_28_tiles_around_it() {
     let t = base().start();
@@ -94,8 +93,8 @@ fn the_starting_deployment_center_s_area_is_28_by_28_tiles_around_it() {
     assert_eq!(check(sim, P2, Generator, 24, 24).whole, [OutsideBuildArea]);
 }
 
-/// Design change 0092, verification point 1: a building at the edge of the area extends it; once it is lost, the
-/// area shrinks back, and the buildings in the part that was lost stay.
+/// Verification point 1: a building at the edge of the area extends it; once it is lost, the area shrinks back, and the
+/// buildings in the part that was lost stay.
 #[test]
 fn a_building_at_the_edge_extends_the_area_until_it_is_lost() {
     let mut t = base().start();
@@ -122,8 +121,8 @@ fn a_building_at_the_edge_extends_the_area_until_it_is_lost() {
     assert_eq!(t.sim().build_area(P1), dc_area);
 }
 
-/// Design change 0092, verification point 2: once the Deployment Center is lost, the other buildings' areas still
-/// count. The Extraction Facility can place plates inside its own area and inside another building's.
+/// Verification point 2: once the Deployment Center is lost, the other buildings' areas still count. The Extraction
+/// Facility can place plates inside its own area and inside another building's.
 #[test]
 fn without_a_deployment_center_the_other_buildings_areas_still_count() {
     let mut t = base()
@@ -151,9 +150,8 @@ fn without_a_deployment_center_the_other_buildings_areas_still_count() {
     assert_eq!(check(sim, P1, ExtractionPlate, 26, 12).whole, [OutsideBuildArea]);
 }
 
-/// Design change 0094: a ground unit of any player on a footprint tile makes that tile invalid; units are never
-/// pushed aside, so the placement waits until they move away. (Air units never block: `placement::check` counts
-/// ground units only.)
+/// A ground unit of any player on a footprint tile makes that tile invalid; units are never pushed aside, so the
+/// placement waits until they move away. (Air units never block: `placement::check` counts ground units only.)
 #[test]
 fn ground_units_of_any_player_block_until_they_move_away() {
     let mut t = base().start();
@@ -171,8 +169,8 @@ fn ground_units_of_any_player_block_until_they_move_away() {
     assert!(check(t.sim(), P1, Generator, 16, 20).is_valid());
 }
 
-/// Design change 0095, verification point 2: a patch inside the build area but out of sight can't take a plate:
-/// its tile isn't Visible. (Point 1, the test map's patches in sight at the start, belongs to its Starting Layout.)
+/// Verification point 2: a patch inside the build area but out of sight can't take a plate: its tile isn't Visible.
+/// (Point 1, the test map's patches in sight at the start, belongs to its Starting Layout.)
 #[test]
 fn a_plate_needs_its_patch_in_sight() {
     let t = base()
@@ -186,7 +184,7 @@ fn a_plate_needs_its_patch_in_sight() {
     assert!(check(sim, P1, ExtractionPlate, 26, 22).is_valid(), "4.5 tiles away");
 }
 
-/// Design change 0096: no building on a resource, except a plate on a patch.
+/// No building on a resource, except a plate on a patch.
 #[test]
 fn no_building_goes_on_a_resource_but_a_plate_on_a_patch() {
     let t = base()
@@ -208,9 +206,9 @@ fn no_building_goes_on_a_resource_but_a_plate_on_a_patch() {
     assert!(check(sim, P1, ExtractionPlate, 25, 21).is_valid());
 }
 
-/// Design change 0004: a building with one column of its footprint on a slope is refused there; on a flat plateau
-/// it isn't. A 40 × 40 map: a plateau at level 1 up to x = 24, a plain at level 0 from x = 26, the column x = 25
-/// sloped between them; player 1's Deployment Center on the plateau at (18, 14), seeing 6 tiles around (20, 16).
+/// A building with one column of its footprint on a slope is refused there; on a flat plateau it isn't. A 40 × 40 map:
+/// a plateau at level 1 up to x = 24, a plain at level 0 from x = 26, the column x = 25 sloped between them; player 1's
+/// Deployment Center on the plateau at (18, 14), seeing 6 tiles around (20, 16).
 #[test]
 fn structures_need_flat_ground() {
     let tiles = flat(40, 40);
@@ -303,9 +301,8 @@ fn unit_at(kind: ObjectKind, pos: Vec2) -> Occupant {
     }
 }
 
-/// Design change 0097: a Starting Layout follows the normal placement rules, minus sight. Its Extraction Facility
-/// and plates must reach the build area of its own Deployment Center; nothing needs to be seen; a starting unit
-/// can't stand on impassable tiles.
+/// A Starting Layout follows the normal placement rules, minus sight. Its Extraction Facility and plates must reach the
+/// build area of its own Deployment Center; nothing needs to be seen; a starting unit can't stand on impassable tiles.
 #[test]
 fn starting_layouts_follow_the_rules_without_sight() {
     let map = Map::new(64, 64);

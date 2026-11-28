@@ -13,10 +13,10 @@ fn overlay_builds(app: &App) -> u32 {
     app.world().resource::<BuildAreaOverlay>().builds
 }
 
-/// Design change 0093: the overlay shows the build area only, and the ghost shows each of its tiles green or red as
-/// the placement check has it now: water (not Buildable), a slope, a unit, a structure, a resource, a tile nobody
-/// sees, each red where it is and the other tiles green; a footprint with no tile in the build area is red
-/// throughout. A click on a red ghost places nothing and says why; placement goes on.
+/// The overlay shows the build area only, and the ghost shows each of its tiles green or red as the placement check has
+/// it now: water (not Buildable), a slope, a unit, a structure, a resource, a tile nobody sees, each red where it is
+/// and the other tiles green; a footprint with no tile in the build area is red throughout. A click on a red ghost
+/// places nothing and says why; placement goes on.
 #[test]
 fn the_ghost_is_green_or_red_tile_by_tile_by_the_placement_rules() {
     use TileProblem::{NotBuildable, NotFlat, NotVisible, Resource, Structure, Unit};
@@ -67,12 +67,9 @@ fn the_ghost_is_green_or_red_tile_by_tile_by_the_placement_rules() {
     assert_eq!(selected(&app), [DC], "the click on the Peacekeeper selected nothing");
 }
 
-/// `factions/gdo/structures/deployment_center.md > AwaitingPlacement`: "R rotates the ghost 90 degrees clockwise,
-/// Shift+R rotates 90 degrees counter-clockwise. Non-square buildings swap footprint dimensions when rotated to 90
-/// or 270. F flips the ghost horizontally, Shift+F flips vertically. Side labels (A/B/C/D per SymmetryType) are
-/// displayed on the ghost and update with rotation/flipping": the Barracks, ABAC (top A, right B,
-/// bottom A, left C). R and F are the placement keys here, not command slots, and Shift with them turns the other way:
-/// it doesn't queue anything (risk R11). The Barracks goes on the map as the ghost was turned.
+/// `factions/gdo/structures/deployment_center.md > AwaitingPlacement`: the Barracks, ABAC (top A, right B, bottom A,
+/// left C). R and F are the placement keys here, not command slots, and Shift with them turns the other way: it doesn't
+/// queue anything (risk R11). The Barracks goes on the map as the ghost was turned.
 #[test]
 fn r_and_f_turn_the_barracks_ghost_and_its_side_letters() {
     use SideLetter::{A, B, C};
@@ -127,10 +124,9 @@ fn r_and_f_turn_the_barracks_ghost_and_its_side_letters() {
     assert!(!placement_keys(&app));
 }
 
-/// `factions/gdo/structures/README.md > GDOBuildArea`: "After placement, the build area expands outward from the placed
-/// building by that building's BuildRadiusExtension", and "it shrinks when a building is destroyed". The overlay shows
+/// `factions/gdo/structures/README.md > GDOBuildArea`, and it shrinks when a building is destroyed. The overlay shows
 /// the area as it is each time a building is placed, and follows it while placement goes on; its mesh is built only
-/// when the area changed (design change 0093: "one clean shape, which doesn't flicker").
+/// when the area changed.
 #[test]
 fn the_overlay_follows_the_build_area_as_generators_come_and_go() {
     let mut app = construction_game(1000);
@@ -177,9 +173,8 @@ fn overlay_vertices(app: &mut App) -> usize {
     meshes.get(&mesh.0).unwrap().count_vertices()
 }
 
-/// Slice M3-J3 (M3-K2's walkthrough: "the build-area tint turns unexplored ground lake-blue"): with the fog on (F3:
-/// debug commands are on), the overlay leaves out the tiles of the area player 1 hasn't explored, which stay black
-/// (`core/vision.md > Unexplored`: "fully black"), tiles (30, 8) to (31, 9) among them, in nobody's sight; it tints
+/// with the fog on (F3: debug commands are on), the overlay leaves out the tiles of the area player 1 hasn't explored,
+/// which stay black (`core/vision.md > Unexplored`), tiles (30, 8) to (31, 9) among them, in nobody's sight; it tints
 /// them once their Peacekeeper has been there to look, and every tile with the fog off.
 #[test]
 fn the_overlay_leaves_out_the_tiles_the_player_hasnt_explored() {

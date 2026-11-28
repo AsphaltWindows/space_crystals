@@ -32,11 +32,10 @@ fn generator_done(app: &App) -> f32 {
     constructor(app, DC).frames_done().expect("constructing") as f32 / 240.0
 }
 
-/// 0388's Verification: "Order a Generator and stay in DefaultState: E shows a greyed Generator with a filling bar.
-/// When it completes, E lights up. Press E, then click to place it, without opening Basic Construction." The bar shows
-/// the sim's progress, moving on in place, and E pressed early says why it is greyed. Escape and a right-click from
-/// the placement return to DefaultState, the Generator still ready ("Escape/right-click from there returns to
-/// DefaultState"); once it is placed E is gone.
+/// Order a Generator and stay in DefaultState: E shows a greyed Generator with a filling bar. When it completes, E
+/// lights up. Press E, then click to place it, without opening Basic Construction. The bar shows the sim's progress,
+/// moving on in place, and E pressed early says why it is greyed. Escape and a right-click from the placement return to
+/// DefaultState, the Generator still ready; once it is placed E is gone.
 #[test]
 fn e_places_the_generator_without_opening_basic_construction() {
     use ButtonLook::{Common, Disabled, Pending};
@@ -92,7 +91,7 @@ fn e_places_the_generator_without_opening_basic_construction() {
     assert_eq!(button(&mut app, e()), None, "hidden while idle");
 }
 
-/// 0392's Verification: "Order a plate and stay in the panel: Q shows a filling bar, then lights up."
+/// Order a plate and stay in the panel: Q shows a filling bar, then lights up.
 #[test]
 fn the_extraction_facilitys_q_fills_then_lights_up() {
     use ButtonLook::{Common, Disabled};

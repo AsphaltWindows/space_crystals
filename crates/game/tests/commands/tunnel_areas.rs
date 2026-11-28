@@ -1,7 +1,6 @@
-//! The Tunnel Area display in the client (slice M4-J3; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area
-//! display`, design changes 0299 and 0300, answering Q0086 point 4): selecting an own Tunnel shows its area, an enemy's
-//! never; placing a Tunnel shows the rings of its ghost's later tiers, red where they would block an upgrade, and
-//! rebuilds them only as the ghost moves to another tile.
+//! The Tunnel Area display in the client (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`, point
+//! 4): selecting an own Tunnel shows its area, an enemy's never; placing a Tunnel shows the rings of its ghost's later
+//! tiers, red where they would block an upgrade, and rebuilds them only as the ghost moves to another tile.
 
 use sc_sim::nav::TileRect;
 use sc_sim::testing::ScenarioBuilder;
@@ -108,9 +107,8 @@ fn place_a_tunnel(app: &mut App) {
     assert!(matches!(interface(app), InterfaceState::AwaitingPlacement(_)));
 }
 
-/// Design change 0299: "Selecting one of your Tunnels shows its Tunnel Area on the map", at its tier now, and "Select
-/// an enemy Tunnel: no area is drawn" (its Verification), though player 1 sees it. The area hides as the selection
-/// changes.
+/// Selecting one of your Tunnels shows its Tunnel Area on the map. at its tier now, and Select an enemy Tunnel: no area
+/// is drawn (its Verification), though player 1 sees it. The area hides as the selection changes.
 #[test]
 fn selecting_an_own_tunnel_shows_its_area_and_an_enemys_none() {
     let mut app = areas_game();
@@ -130,11 +128,11 @@ fn selecting_an_own_tunnel_shows_its_area_and_an_enemys_none() {
     assert!(overlay.selected.is_empty() && overlay.rings.is_empty());
 }
 
-/// Design change 0299's Verification: "Place a Tunnel near Water: the T3 ring shows red over the Water". While the
-/// Agent places a Tunnel, the display shows its ghost's Tier 2 and Tier 3 rings, and no Tunnel's area. With the Water
-/// player 1 has seen in the Tier 3 ring, that ring is red over it, and only there: the Water no one of theirs has seen
-/// passes, as on the ghost ("never-explored tiles pass on the ghost", `factions/syndicate/tunnel_area_and_space.md >
-/// Tunnel Area Non-Overlap Rule > Drillable area`), and the Tier 2 ring is clear.
+/// Place a Tunnel near Water: the T3 ring shows red over the Water. While the Agent places a Tunnel, the display shows
+/// its ghost's Tier 2 and Tier 3 rings, and no Tunnel's area. With the Water player 1 has seen in the Tier 3 ring, that
+/// ring is red over it, and only there: the Water no one of theirs has seen passes, as on the ghost (never-explored
+/// tiles pass on the ghost, `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable
+/// area`), and the Tier 2 ring is clear.
 #[test]
 fn placing_a_tunnel_near_water_shows_the_tier_3_ring_red_over_it() {
     let mut app = areas_game();
@@ -152,10 +150,10 @@ fn placing_a_tunnel_near_water_shows_the_tier_3_ring_red_over_it() {
     );
 }
 
-/// Design change 0300's Verification: "Place a Tunnel next to your own: the future T2/T3 rings show red where they
-/// would overlap it". The ghost's Tier 1 area touches player 1's Tunnel's on the west: the Tier 2 ring's west column
-/// is red along it, and the Tier 3 ring's. It touches player 2's on the east, which player 1 sees: "Enemy areas stay
-/// hidden", so the rings are never red over it, though an enemy Tunnel blocks an upgrade too.
+/// Place a Tunnel next to your own: the future T2/T3 rings show red where they would overlap it. The ghost's Tier 1
+/// area touches player 1's Tunnel's on the west: the Tier 2 ring's west column is red along it, and the Tier 3 ring's.
+/// It touches player 2's on the east, which player 1 sees: Enemy areas stay hidden, so the rings are never red over it,
+/// though an enemy Tunnel blocks an upgrade too.
 #[test]
 fn placing_a_tunnel_next_to_your_own_shows_the_overlap_red() {
     let mut app = areas_game();
@@ -173,9 +171,9 @@ fn placing_a_tunnel_next_to_your_own_shows_the_overlap_red() {
     assert_eq!(display(&app), None, "placement over, the rings go");
 }
 
-/// The rings follow the ghost tile by tile (slice M4-J3: rebuilt "when the ghost moves to another tile", never every
-/// frame): the cursor moving within the ghost's tile and frames passing leave the mesh as it is; a tile further east,
-/// it is rebuilt once.
+/// The rings follow the ghost tile by tile (rebuilt when the ghost moves to another tile, never every frame): the
+/// cursor moving within the ghost's tile and frames passing leave the mesh as it is; a tile further east, it is rebuilt
+/// once.
 #[test]
 fn the_rings_are_rebuilt_only_as_the_ghost_moves_to_another_tile() {
     let mut app = areas_game();

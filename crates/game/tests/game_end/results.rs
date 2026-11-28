@@ -3,11 +3,11 @@
 
 use super::*;
 
-/// Design change 0164's Verification: "3-player FFA: the first defeated player is moved to a results screen; the
-/// other two keep playing." Player 3 has no allies (no teams), so their defeat takes them to the results screen at
-/// once: DEFEATED, their name and faction, when it happened, and that the game goes on. It covers the world view and
-/// the HUD Bar, below the top bar, so they see nothing of the world, and no banner says Spectating. The game goes
-/// on, and players 1 and 2 play as before: no screen, no banner, their commands given.
+/// 3-player FFA: the first defeated player is moved to a results screen; the other two keep playing. Player 3 has no
+/// allies (no teams), so their defeat takes them to the results screen at once: DEFEATED, their name and faction, when
+/// it happened, and that the game goes on. It covers the world view and the HUD Bar, below the top bar, so they see
+/// nothing of the world, and no banner says Spectating. The game goes on, and players 1 and 2 play as before: no
+/// screen, no banner, their commands given.
 #[test]
 fn a_player_defeated_with_no_ally_left_leaves_for_the_results_screen() {
     let mut app = game_as(AppConfig::new(three_way()), P3);
@@ -75,9 +75,9 @@ fn a_player_defeated_with_no_ally_left_leaves_for_the_results_screen() {
     assert!(results_screen(&mut app).is_some());
 }
 
-/// Design change 0163 with a player defeated before the end: player 3 leaves for the results screen; then players
-/// 1 and 2 lose their last buildings in the same tick. The game is a draw, and all three see Draw: players 1 and 2
-/// over the world, player 3 over their results screen, which now says the game is over.
+/// With a player defeated before the end: player 3 leaves for the results screen; then players 1 and 2 lose their last
+/// buildings in the same tick. The game is a draw, and all three see Draw: players 1 and 2 over the world, player 3
+/// over their results screen, which now says the game is over.
 #[test]
 fn a_player_defeated_earlier_sees_the_draw_on_the_results_screen() {
     let mut app = game_as(AppConfig::new(three_way()), P3);
@@ -107,8 +107,8 @@ fn a_player_defeated_earlier_sees_the_draw_on_the_results_screen() {
     }
 }
 
-/// Design change 0164 in a replay: played back as player 3, the playback shows their results screen from their
-/// defeat on, as the game did; the debug player switch shows the others' views, the game going on in them.
+/// In a replay: played back as player 3, the playback shows their results screen from their defeat on, as the game did;
+/// the debug player switch shows the others' views, the game going on in them.
 #[test]
 fn a_replay_shows_the_results_screen_of_a_player_who_left() {
     let mut scenario = three_way();
@@ -146,9 +146,8 @@ fn a_replay_shows_the_results_screen_of_a_player_who_left() {
     assert_eq!((results_screen(&mut app), banner(&mut app)), (None, None));
 }
 
-/// Design change 0102's mechanism, through `Sight::watching` (the sim has no teams to make player 2 an ally of player
-/// 3): the union of player 3's vision and player 2's shows what player 2 sees, live, and what either remembers; the
-/// rest stays hidden.
+/// Mechanism, through `Sight::watching` (the sim has no teams to make player 2 an ally of player 3): the union of
+/// player 3's vision and player 2's shows what player 2 sees, live, and what either remembers; the rest stays hidden.
 #[test]
 fn a_spectator_watches_through_the_union_of_the_visions() {
     let mut app = game_as(AppConfig::new(three_way()), P3);

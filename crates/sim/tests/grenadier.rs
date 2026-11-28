@@ -1,8 +1,7 @@
-//! The Grenadier in play (slice M4-U; `factions/syndicate/units/grenadier.md`, design changes 0187 and 0260), with its
-//! own numbers, through the gate (the mechanics, with a test thrower of fixed numbers, are `sc_sim::combat`'s tests,
-//! slice M4-O): design change 0260's verification, "A Grenadier's grenade visibly arcs about 2 s to a target 4 GU
-//! away; a target that keeps walking escapes"; its rate of fire; design change 0264's note, "A Grenadier blast (100)
-//! over a hidden 2x2 expansion with n = 6 deals about 93", and what its thrower's owner learns of the expansion:
+//! The Grenadier in play (`factions/syndicate/units/grenadier.md`), with its own numbers, through the gate (the
+//! mechanics, with a test thrower of fixed numbers, are `sc_sim::combat`'s tests): A Grenadier's grenade visibly arcs
+//! about 2 s to a target 4 GU away; a target that keeps walking escapes; its rate of fire; note, A Grenadier blast
+//! (100) over a hidden 2x2 expansion with n = 6 deals about 93, and what its thrower's owner learns of the expansion:
 //! nothing; and the Tunnel Network, which it walks into and is ejected from as infantry. Its training at the Hideout,
 //! behind a Chemical Plant, is in `tests/prerequisites/`.
 //!
@@ -22,9 +21,9 @@ use sc_sim::{
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const GRENADIER: ObjectKind = ObjectKind::Grenadier;
-/// `> AttackAttributes`: "AoE radius: 40 space units (0.625 grid units)".
+/// `> AttackAttributes`.
 const RADIUS: f32 = 40.0;
-/// `> AttackAttributes`: "one grenade per 40 frames".
+/// `> AttackAttributes`.
 const CYCLE: Tick = 40;
 
 /// 16 × 10 open tiles.
@@ -86,14 +85,12 @@ fn until_launched(t: &mut TestSim) -> Tick {
     t.sim().tick()
 }
 
-/// Design change 0260's verification, "A Grenadier's grenade visibly arcs about 2 s to a target 4 GU away; a target
-/// that keeps walking escapes" (`> AttackAttributes`: "ProjectileSpeed: 8 space units/frame (a 4 GU throw takes 2 s,
-/// so moving units can step out of the blast)"), with the real kind on both sides: player 1's Grenadier attacks player
-/// 2's, 4 grid units east. The grenade leaves at the end of the thrower's Firing for where the target stood at the end
-/// of its Aiming, and lands 32 ticks, 2 seconds, later. A target that stands takes its share of the blast less its
-/// FullArmor of 1, the whole of it inside the 40 su circle ("a 36x36 infantry fully inside takes about 26 before
-/// armor"); one that walks off at its 5 su per tick from the launch on is clear of the circle when it lands, and takes
-/// nothing.
+/// A Grenadier's grenade visibly arcs about 2 s to a target 4 GU away; a target that keeps walking escapes. (`>
+/// AttackAttributes`), with the real kind on both sides: player 1's Grenadier attacks player 2's, 4 grid units east.
+/// The grenade leaves at the end of the thrower's Firing for where the target stood at the end of its Aiming, and lands
+/// 32 ticks, 2 seconds, later. A target that stands takes its share of the blast less its FullArmor of 1, the whole of
+/// it inside the 40 su circle; one that walks off at its 5 su per tick from the launch on is clear of the circle when
+/// it lands, and takes nothing.
 #[test]
 fn a_grenade_takes_two_seconds_over_four_grid_units_and_a_walker_escapes() {
     for walks in [false, true] {
@@ -133,9 +130,8 @@ fn a_grenade_takes_two_seconds_over_four_grid_units_and_a_walker_escapes() {
     }
 }
 
-/// `> AttackAttributes`: "AimDuration: 6 frames; FiringDuration: 2 frames; CooldownDuration: 4 frames; ReloadDuration:
-/// 28 frames (one grenade per 40 frames, 2.5 s)". At a Peacekeeper of player 2's that stands 3 grid units off, player
-/// 1's Grenadier throws a grenade every 40 ticks, each landing on it 24 ticks after it leaves (192 su at 8 su a tick).
+/// `> AttackAttributes`. At a Peacekeeper of player 2's that stands 3 grid units off, player 1's Grenadier throws a
+/// grenade every 40 ticks, each landing on it 24 ticks after it leaves (192 su at 8 su a tick).
 #[test]
 fn it_throws_a_grenade_every_40_ticks_at_a_target_that_stands() {
     let from = Vec2::new(200.0, 320.0);
@@ -160,14 +156,13 @@ fn it_throws_a_grenade_every_40_ticks_at_a_target_that_stands() {
     );
 }
 
-/// Design change 0264's note, "A Grenadier blast (100) over a hidden 2x2 expansion with n = 6 deals about 93"
-/// (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: a 2x2 expansion's
-/// FullArmor is 24), and hidden information (plan decision T32; `factions/syndicate/structures/README.md > Tunnel
-/// Expansions`: "Expansions are invisible to enemies without detection"). Player 2's Grenadier throws at the ground
-/// over player 1's Hideout, which player 2 can't see; it may (`systems/combat.md > AttackType > CanTargetGround`). The
-/// blast, its whole circle inside the Hideout, does 100 less 24 × 5026.5 / 16384, about 92.6, and reveals the thrower
-/// to player 1 when it lands. Player 2 learns nothing of the Hideout: before the throw, after the
-/// blast and through the next grenade, player 2 neither sees nor remembers it, nor can name it in an order.
+/// Note, A Grenadier blast (100) over a hidden 2x2 expansion with n = 6 deals about 93
+/// (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: a 2x2 expansion's FullArmor
+/// is 24), and hidden information (`factions/syndicate/structures/README.md > Tunnel Expansions`). Player 2's Grenadier
+/// throws at the ground over player 1's Hideout, which player 2 can't see; it may (`systems/combat.md > AttackType >
+/// CanTargetGround`). The blast, its whole circle inside the Hideout, does 100 less 24 × 5026.5 / 16384, about 92.6,
+/// and reveals the thrower to player 1 when it lands. Player 2 learns nothing of the Hideout: before the throw, after
+/// the blast and through the next grenade, player 2 neither sees nor remembers it, nor can name it in an order.
 #[test]
 fn a_blast_over_a_hidden_hideout_does_about_93_and_tells_its_thrower_nothing() {
     let mut t = ScenarioBuilder::new(&open())
@@ -214,13 +209,11 @@ fn a_blast_over_a_hidden_hideout_does_about_93_and_tells_its_thrower_nothing() {
     unknown(&t);
 }
 
-/// `factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`: "Tier 1+: Infantry", which the
-/// Grenadier is ("UnitBase - HeavyInfantry (assumed, like all Syndicate infantry)"). On a 30 × 22 map, player 1's Tier
-/// 1 Tunnel on tiles (12, 10) to (15, 13), unturned, its Side A north (y = 640), its entry path's spot at (866, 640),
-/// its exit path's at (926, 640). The Grenadier, just north of Side A, takes an Enter, walks in and is held in the
-/// Tunnel Network, off the map; an Eject is refused for the transit delay (design change 0245, `Reject::InTransit`),
-/// and then brings it out on the exit path's spot, its box against the wall, from where it walks
-/// 1 grid unit straight out.
+/// `factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`, which the Grenadier is. On a 30 × 22
+/// map, player 1's Tier 1 Tunnel on tiles (12, 10) to (15, 13), unturned, its Side A north (y = 640), its entry path's
+/// spot at (866, 640), its exit path's at (926, 640). The Grenadier, just north of Side A, takes an Enter, walks in and
+/// is held in the Tunnel Network, off the map; an Eject is refused for the transit delay (`Reject::InTransit`), and
+/// then brings it out on the exit path's spot, its box against the wall, from where it walks 1 grid unit straight out.
 #[test]
 fn it_walks_into_a_tier_1_tunnel_and_is_ejected_as_infantry() {
     let map = vec![".".repeat(30); 22].join("\n");

@@ -1,11 +1,10 @@
 //! A Drone's Deploy from the command panel (`factions/colonists/units/drone.md > Drone ObjectInterfaceState > W:
-//! Deploy`, design changes 0120, 0125 and 0398): W enters AwaitingPlacement of a Beacon, whose ghost follows the cursor
-//! snapped to the grid, green or red as far as the player knows (`Sim::deploy_check`, Reserved over a lingering ghost
-//! included); a click sends one Drone of the group to deploy there, a plain one the first, a Shift-click the first with
-//! no Deploy yet, placement chaining through the group while Shift is held; every Deploy ordered lingers as a ghost of
-//! its own player's until the deployment starts, or the order is gone (`core/entities.md > Placement Validation >
-//! Lingering build ghosts`). A Drone that deploys stays selected as its Beacon, which shows only X Cancel (design
-//! change 0116).
+//! Deploy`): W enters AwaitingPlacement of a Beacon, whose ghost follows the cursor snapped to the grid, green or red
+//! as far as the player knows (`Sim::deploy_check`, Reserved over a lingering ghost included); a click sends one Drone
+//! of the group to deploy there, a plain one the first, a Shift-click the first with no Deploy yet, placement chaining
+//! through the group while Shift is held; every Deploy ordered lingers as a ghost of its own player's until the
+//! deployment starts, or the order is gone (`core/entities.md > Placement Validation > Lingering build ghosts`). A
+//! Drone that deploys stays selected as its Beacon, which shows only X Cancel.
 
 use sc_sim::{TileProblem, deploy};
 use space_crystals::command_ui::{Builder, PanelCommand};
@@ -65,11 +64,10 @@ fn queued() -> Placing {
 }
 
 /// `factions/colonists/units/drone.md > Drone ObjectInterfaceState > DefaultState commands`: Q Move, W Deploy, S Set
-/// Drop-off (slice M3-J2's `gathering`), X Stop. W enters AwaitingPlacement for a Beacon, the placement keys on and no
-/// pointer over the map: the ghost,
-/// 2 × 2, follows the cursor snapped to the grid, the footprint whose centre is nearest it, and shows nothing over the
-/// HUD. A click sends the Drone a Deploy there ("Left-click on a valid location issues the Deploy order"), and back to
-/// DefaultState; its site lingers as a ghost.
+/// Drop-off (`gathering`), X Stop. W enters AwaitingPlacement for a Beacon, the placement keys on and no pointer over
+/// the map: the ghost, 2 × 2, follows the cursor snapped to the grid, the footprint whose centre is nearest it, and
+/// shows nothing over the HUD. A click sends the Drone a Deploy there, and back to DefaultState; its site lingers as a
+/// ghost.
 #[test]
 fn a_drone_deploys_where_its_ghost_snaps_under_the_cursor() {
     use ButtonLook::{Back, Common, Disabled, Pending};
@@ -125,8 +123,8 @@ fn a_drone_deploys_where_its_ghost_snaps_under_the_cursor() {
     assert!(!placement_keys(&app));
 }
 
-/// `systems/controls/interface.md > AwaitingTarget`: "Escape or right-click cancels"; and Back (Z): the Drones'
-/// placement goes back to their DefaultState (W is pressed there), and nothing is ordered.
+/// `systems/controls/interface.md > AwaitingTarget`; and Back (Z): the Drones' placement goes back to their
+/// DefaultState (W is pressed there), and nothing is ordered.
 #[test]
 fn esc_a_right_click_and_back_end_the_placement() {
     let mut app = drone_game();
@@ -145,10 +143,10 @@ fn esc_a_right_click_and_back_end_the_placement() {
     assert_eq!(selected(&app), [3, 4]);
 }
 
-/// Design change 0120: the ghost "is green if, as far as the player knows, nothing blocks the footprint": red over
-/// the player's Egress Node; and design change 0125: red where it overlaps a lingering ghost, the site of a Deploy
-/// ordered (`TileProblem::Reserved`), tile by tile. The Drone whose own site it is may take it again with a plain
-/// click, which replaces its Deploy: green; with Shift held, which would queue a second one, red.
+/// The ghost is green if, as far as the player knows, nothing blocks the footprint: red over the player's Egress Node;
+/// and red where it overlaps a lingering ghost, the site of a Deploy ordered (`TileProblem::Reserved`), tile by tile.
+/// The Drone whose own site it is may take it again with a plain click, which replaces its Deploy: green; with Shift
+/// held, which would queue a second one, red.
 #[test]
 fn the_deploy_ghost_is_red_where_the_player_knows_of_a_blocker() {
     let mut app = drone_game();
@@ -202,10 +200,9 @@ fn the_deploy_ghost_is_red_where_the_player_knows_of_a_blocker() {
     assert_eq!(placing(&app), Some(Placing::deploy()), "placement goes on");
 }
 
-/// Design change 0125 (`systems/controls/interface.md > AwaitingTarget > Shift while placing > Exception,
-/// Drones`): "4 Drones selected, hold Shift, click 4 sites → 4 lingering ghosts, one Drone each. Once every Drone in
-/// the group has a Deploy, placement ends": each Shift-click queues a Deploy to the next Drone in portrait order (id
-/// order) that has none yet.
+/// (`systems/controls/interface.md > AwaitingTarget > Shift while placing > Exception, Drones`): 4 Drones selected,
+/// hold Shift, click 4 sites → 4 lingering ghosts, one Drone each. Once every Drone in the group has a Deploy,
+/// placement ends: each Shift-click queues a Deploy to the next Drone in portrait order (id order) that has none yet.
 #[test]
 fn shift_placement_chains_through_the_group_until_every_drone_has_a_deploy() {
     let mut app = drone_game();
@@ -230,8 +227,8 @@ fn shift_placement_chains_through_the_group_until_every_drone_has_a_deploy() {
     assert_eq!(selected(&app), [3, 4, 5, 6]);
 }
 
-/// `systems/controls/interface.md > Shift while placing`: "releasing Shift ends placement", after a Shift-click
-/// has sent a Deploy; and "With a single Drone, a Shift-click sends it and ends placement as before".
+/// `systems/controls/interface.md > Shift while placing`, after a Shift-click has sent a Deploy; and With a single
+/// Drone, a Shift-click sends it and ends placement as before.
 #[test]
 fn letting_go_of_shift_or_a_single_drone_ends_the_placement() {
     let mut app = drone_game();
@@ -255,9 +252,9 @@ fn letting_go_of_shift_or_a_single_drone_ends_the_placement() {
     assert_eq!(orders(&app)[1], given(&[6], deploy_to(SITES[2]), true));
 }
 
-/// Design change 0125: "A Deploy order given to a group of Drones goes to one Drone only: the first in selection
-/// order [...]: a plain click goes to the first Drone in the group (replacing its orders [...]). The other Drones are
-/// untouched": six mining Drones, W and one click, and one of them goes to deploy while five keep mining.
+/// A Deploy order given to a group of Drones goes to one Drone only: the first in selection order [...]: a plain click
+/// goes to the first Drone in the group (replacing its orders [...]). The other Drones are untouched: six mining
+/// Drones, W and one click, and one of them goes to deploy while five keep mining.
 #[test]
 fn a_deploy_to_mining_drones_takes_the_first_of_them_only() {
     let drones = [3, 4, 5, 6, 7, 8];
@@ -311,10 +308,10 @@ fn a_deploy_to_mining_drones_takes_the_first_of_them_only() {
     assert_eq!(selected(&app), drones);
 }
 
-/// `core/entities.md > Placement Validation > Lingering build ghosts`: "Visible to its owner. Enemies never see it":
-/// player 2's Deploy shows no ghost to player 1. Player 1's shows until "construction starts (the real structure
-/// replaces it)": once the Drone begins deploying, it is gone. Units walk over a ghost (`pending_sites_block_no_one`
-/// in `crates/sim/tests/deploy_gate/`: the sim's rule, which the client only draws).
+/// `core/entities.md > Placement Validation > Lingering build ghosts`: player 2's Deploy shows no ghost to player 1.
+/// Player 1's shows until construction starts (the real structure replaces it): once the Drone begins deploying, it is
+/// gone. Units walk over a ghost (`pending_sites_block_no_one` in `crates/sim/tests/deploy_gate/`: the sim's rule,
+/// which the client only draws).
 #[test]
 fn a_lingering_ghost_is_its_owners_until_the_deployment_starts() {
     let mut app = drone_game();
@@ -345,8 +342,8 @@ fn a_lingering_ghost_is_its_owners_until_the_deployment_starts() {
     assert_eq!(lingering(&mut app), [], "the Beacon replaces it");
 }
 
-/// `core/entities.md > Lingering build ghosts`: a ghost "Disappears [...] when the order is cancelled, replaced by a
-/// new order, or fails": Stop (X) replaces Drone 3's Deploy; a unit standing on Drone 5's site when it arrives fails it
+/// `core/entities.md > Lingering build ghosts`: a ghost Disappears [...] when the order is cancelled, replaced by a new
+/// order, or fails: Stop (X) replaces Drone 3's Deploy; a unit standing on Drone 5's site when it arrives fails it
 /// (`core/entities.md > Placement Validation > Worker-Built Structures`).
 #[test]
 fn a_lingering_ghost_goes_with_a_cancelled_or_failed_deploy() {

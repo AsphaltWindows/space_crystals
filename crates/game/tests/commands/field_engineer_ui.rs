@@ -1,10 +1,9 @@
-//! The Field Engineer's UI in the client (slice M5-N9; design changes 0328 and 0398,
-//! `factions/gdo/units/field_engineer.md`): its panel, Q Move, W Construct, D Repair and X Stop, each hint naming it;
-//! W's menu, a build menu of its own whose button reads "Constr" (the Recruit's still read "Basic" and "Adv."), with Q
-//! Bunker and W First Aid Tent greyed as not in the game yet, and Z back; and the Repair pointer over a damaged own
-//! Barracks, whose right-click repairs it
-//! for Space Crystals until it is full. The Barracks' E, which trains it once a Career Campus stands, is
-//! `production`'s; the Deployment Center's D, the Career Campus, `construction`'s.
+//! The Field Engineer's UI in the client (`factions/gdo/units/field_engineer.md`): its panel, Q Move, W Construct, D
+//! Repair and X Stop, each hint naming it; W's menu, a build menu of its own whose button reads "Constr" (the Recruit's
+//! still read `Basic` and `Adv.`), with Q Bunker and W First Aid Tent greyed as not in the game yet, and Z back; and
+//! the Repair pointer over a damaged own Barracks, whose right-click repairs it for Space Crystals until it is full.
+//! The Barracks' E, which trains it once a Career Campus stands, is `production`'s; the Deployment Center's D, the
+//! Career Campus, `construction`'s.
 
 use sc_sim::testing::ScenarioBuilder;
 use space_crystals::command_ui::feedback::{NOT_YET_TEXT, TargetFeedback};
@@ -105,13 +104,10 @@ fn z() -> CommandSlot {
     CommandSlot::BACK
 }
 
-/// `factions/gdo/units/field_engineer.md > Placeholder stats`: "Panel (rearranged 2026-11-27 [...]): **Q** Move; **W**
-/// Construct (a menu: **Q** Bunker, **W** First Aid Tent, both greyed until designed; **Z** back); **D** Repair [...];
-/// **X** Stop". The selected Field Engineers show those four and no A, carrying no weapon (design
-/// change 0399: "Only when **no** selected unit can attack is A not shown"); W is labelled "Constr", its hint naming it
-/// Construct; W opens the menu, whose Q Build Bunker and W Set up First Aid Tent are greyed as not in the game yet and
-/// say so when pressed, the menu staying open, and Z goes back. D awaits its target and gives no order until it has
-/// one.
+/// The panel (`factions/gdo/units/field_engineer.md > Placeholder stats`): the selected Field Engineers show Q Move, W
+/// Construct, D Repair and X Stop, and no A, carrying no weapon; W is labelled "Constr", its hint naming it Construct;
+/// W opens the menu, whose Q Build Bunker and W Set up First Aid Tent are greyed as not in the game yet and say so when
+/// pressed, the menu staying open, and Z goes back. D awaits its target and gives no order until it has one.
 #[test]
 fn the_field_engineers_panel_and_its_construct_menu() {
     use ButtonLook::{Back, Common, Unavailable};
@@ -178,9 +174,9 @@ fn the_field_engineers_panel_and_its_construct_menu() {
 }
 
 /// The Field Engineer's W opens a build menu of its own (`BuildMenu::Construct`), which no other type has: its button
-/// reads "Constr", the six letters a label keeps its size with, and its hint "W: Construct". A Recruit
-/// of player 1's (a debug spawn) still shows "Basic" in W and "Adv." in E, its two Construct menus (design change
-/// 0398), and the Deployment Center the same in Q and W, its two build menus.
+/// reads `Constr`, the six letters a label keeps its size with, and its hint `W: Construct`. A Recruit of player 1's (a
+/// debug spawn) still shows `Basic` in W and `Adv.` in E, its two Construct menus, and the Deployment Center the same
+/// in Q and W, its two build menus.
 #[test]
 fn the_field_engineers_w_reads_constr_and_the_recruits_basic() {
     let mut app = field_engineer_game();
@@ -199,12 +195,12 @@ fn the_field_engineers_w_reads_constr_and_the_recruits_basic() {
     assert_eq!(shown(&mut app, w()), Some((menu(BuildMenu::Advanced), "Adv.")));
 }
 
-/// `factions/gdo/units/field_engineer.md > Placeholder stats`: "Right-click a damaged own building or vehicle: Repair".
-/// Over player 1's Barracks at its full 300 HP the Field Engineers' pointer is Move; at half its
-/// HP it is Repair, and a right-click gives the two a Repair of it. They walk to it and restore it, paid for as it is
-/// restored (`> Abilities`: "costs **half its price** [...] paid gradually as HP is restored"): half the Barracks' 200
-/// Space Crystals from 0 to full, so 50 for its last 150 HP. They stop once it is full ("repairers **stop once the
-/// target is at full HP**"), and the pointer over it is Move again.
+/// A right-click on a damaged own building or vehicle is a Repair (`factions/gdo/units/field_engineer.md > Placeholder
+/// stats`). Over player 1's Barracks at its full 300 HP the Field Engineers' pointer is Move; at half its HP it is
+/// Repair, and a right-click gives the two a Repair of it. They walk to it and restore it, paid for as it is restored
+/// (`> Abilities`: it costs half the building's price, paid gradually as HP is restored): half the Barracks' 200 Space
+/// Crystals from 0 to full, so 50 for its last 150 HP. They stop once it is full (repairers stop once the target is at
+/// full HP), and the pointer over it is Move again.
 #[test]
 fn a_right_click_on_a_damaged_barracks_repairs_it() {
     let mut app = field_engineer_game();

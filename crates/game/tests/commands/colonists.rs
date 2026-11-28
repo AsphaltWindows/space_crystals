@@ -1,9 +1,8 @@
-//! The Colonists' panels and placements, on a Colonists field of their own
-//! ([`colonists_game`]): a Drone's Deploy, its ghost and the lingering ghosts of the Deploys ordered (`deploy`); a
-//! Beacon's Warp In menus and its ghost on the Beacon, the Cancel of whatever transforms, and what pressing a
-//! greyed-out button says (`warp_in`); the group of a type's unfinished buildings, apart from its finished ones
-//! (design change 0185, `unfinished`). The gathering UI of slice M3-J2, the Drones' right-click, Set Drop-off, the
-//! Egress Node's F and a load carried: `gathering`, on a field of its own.
+//! The Colonists' panels and placements, on a Colonists field of their own ([`colonists_game`]): a Drone's Deploy, its
+//! ghost and the lingering ghosts of the Deploys ordered (`deploy`); a Beacon's Warp In menus and its ghost on the
+//! Beacon, the Cancel of whatever transforms, and what pressing a greyed-out button says (`warp_in`); the group of a
+//! type's unfinished buildings, apart from its finished ones (`unfinished`). The gathering UI of the Drones'
+//! right-click, Set Drop-off, the Egress Node's F and a load carried: `gathering`, on a field of its own.
 
 mod deploy;
 mod gathering;

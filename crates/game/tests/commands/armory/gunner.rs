@@ -1,9 +1,8 @@
-//! The Armory's W in the client (slice M5-G2; `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`:
-//! "**W: Train Gunner** [...] and the player owns at least one Gunworks (TechPrerequisite)"): greyed while player 1
-//! owns no Gunworks, saying so when pressed; once one stands, W trains a Gunner of a Recruit of the kind for 40 Space
-//! Crystals, the menu staying open; and once the last one is lost, W is greyed again while the Gunner queued is still
-//! trained (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`: "units already queued or in
-//! production continue and complete normally"). The training itself is the sim's (`crates/sim/tests/armory/gunner.rs`).
+//! The Armory's W in the client (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`): greyed while
+//! player 1 owns no Gunworks, saying so when pressed; once one stands, W trains a Gunner of a Recruit of the kind for
+//! 40 Space Crystals, the menu staying open; and once the last one is lost, W is greyed again while the Gunner queued
+//! is still trained (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`). The training itself is the
+//! sim's (`crates/sim/tests/armory/gunner.rs`).
 
 use super::*;
 
@@ -33,11 +32,10 @@ fn w(app: &mut App) -> (PanelButton, ButtonLook, Option<u32>) {
     (button, look, count)
 }
 
-/// The plan's acceptance (addendum G2): "W stays greyed, "Requires a Gunworks", until one is complete. Then a Gunner
-/// costs 40 SC and 32 frames"; "When the last Gunworks is lost, queued Gunners complete and no new one can be queued."
-/// KindMenu\[Plain\]'s W is greyed and sends nothing; with a Gunworks it sends one TrainFrom, the Plain Recruit that
-/// went in first reserved and 40 Space Crystals paid; the Gunworks gone, W is greyed again, and the Recruit comes out a
-/// Gunner.
+/// W stays greyed, `Requires a Gunworks`, until one is complete. Then a Gunner costs 40 SC and 32 frames; when the last
+/// Gunworks is lost, queued Gunners complete and no new one can be queued. KindMenu\[Plain\]'s W is greyed and sends
+/// nothing; with a Gunworks it sends one TrainFrom, the Plain Recruit that went in first reserved and 40 Space Crystals
+/// paid; the Gunworks gone, W is greyed again, and the Recruit comes out a Gunner.
 #[test]
 fn w_trains_a_gunner_once_a_gunworks_stands_and_greys_again_once_it_is_lost() {
     use ButtonLook::{Common, Disabled};

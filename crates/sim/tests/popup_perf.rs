@@ -1,20 +1,19 @@
-//! Timings of 12 pop-up Laser Turrets cycling under traffic on a 256 × 256 map: what a raised pop-up
-//! costs as a dynamic obstacle. Ignored by default:
+//! Timings of 12 pop-up Laser Turrets cycling under traffic on a 256 × 256 map: what a raised pop-up costs as a dynamic
+//! obstacle. Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf popup_perf -- --ignored --nocapture --test-threads=1
 //! ```
 //!
 //! Three Tunnels of player 1 in a row, each with four turrets inside its area, and 200 Guards of player 1 walking
-//! across the row in two groups, to and fro, their paths over the turrets' tiles. Every 64 ticks an enemy Guard
-//! appears north and south of each Tunnel, in the Range of its two turrets there, and is removed 12 ticks later, before
-//! a pop-up's shot lands: each turret rises (8 frames), stands its 32 idle frames and retracts (8), so every turret's
-//! footprint starts and stops blocking once in each 64 ticks, and each change rebuilds the true grids, then its
-//! owner's known ones, and sends the walkers' staggered checks along their paths. Timings are printed, never
-//! asserted.
+//! across the row in two groups, to and fro, their paths over the turrets' tiles. Every 64 ticks an enemy Guard appears
+//! north and south of each Tunnel, in the Range of its two turrets there, and is removed 12 ticks later, before a
+//! pop-up's shot lands: each turret rises (8 frames), stands its 32 idle frames and retracts (8), so every turret's
+//! footprint starts and stops blocking once in each 64 ticks, and each change rebuilds the true grids, then its owner's
+//! known ones, and sends the walkers' staggered checks along their paths. Timings are printed, never asserted.
 //!
-//! It uses nothing of the pop-up's own API, so that the same file runs against a build without pop-ups (before slice
-//! M4-S2, where the turrets stood upright all along and no grid changed): the baseline of an A/B run.
+//! It uses nothing of the pop-up's own API, so that the same file runs against a build without pop-ups (before where
+//! the turrets stood upright all along and no grid changed): the baseline of an A/B run.
 
 use std::time::Duration;
 

@@ -4,9 +4,9 @@
 
 use super::*;
 
-/// 0097: each layout follows its faction's placement rules, minus sight. The Extraction Facility and the plates go
-/// within the build area of the layout's own Deployment Center, a plate onto an uncovered patch, a starting unit
-/// not onto impassable ground; a Deployment Center that sees no patch is fine, and nothing warns about sight.
+/// each layout follows its faction's placement rules, minus sight. The Extraction Facility and the plates go within the
+/// build area of the layout's own Deployment Center, a plate onto an uncovered patch, a starting unit not onto
+/// impassable ground; a Deployment Center that sees no patch is fine, and nothing warns about sight.
 #[test]
 fn layouts_follow_the_placement_rules_minus_sight() {
     // The patches lie far from where the Deployment Center goes, 10 tiles and more.
@@ -95,7 +95,7 @@ fn the_place_tool_puts_plates_onto_uncovered_patches() {
     );
     assert_eq!(doc(&app).spawns, [patch(5, 5), plate], "no other building on a patch");
     // A plate on bare ground goes in, but the map lists it in the sim's words (`factions/gdo/economy.md >
-    // ExtractionPlate`, slice M2-J2: the rule of a layout's plate and a game's placement), and doesn't play.
+    // ExtractionPlate`, the rule of a layout's plate and a game's placement), and doesn't play.
     act(&mut app, [A::SetKind(PLATE), A::Press(at(9, 5)), A::Release]);
     assert_eq!(doc(&app).spawns.len(), 3);
     let line = "spawn 2 (ExtractionPlate): an Extraction Plate goes onto a Space Crystals patch";
@@ -107,11 +107,11 @@ fn the_place_tool_puts_plates_onto_uncovered_patches() {
     );
 }
 
-/// Slice M2-J2 (M2-I's finding): the layouts of two slots in each other's way are listed under Problems as soon as
-/// they are, like every other problem, not only when F5 is refused: the list says what keeps the play-test's game
-/// from starting (`Scenario::validate`, with the play-test's setup). Each layout is valid on its own
-/// (`core/map_editor.md > Overlay editing`), so the Layout tool takes the object. With slot 2 playing a faction whose
-/// layout there is empty, nothing is in the way any more.
+/// The layouts of two slots in each other's way are listed under Problems as soon as they are, like every other
+/// problem, not only when F5 is refused: the list says what keeps the play-test's game from starting
+/// (`Scenario::validate`, with the play-test's setup). Each layout is valid on its own (`core/map_editor.md > Overlay
+/// editing`), so the Layout tool takes the object. With slot 2 playing a faction whose layout there is empty, nothing
+/// is in the way any more.
 #[test]
 fn layouts_in_each_others_way_are_listed_at_once() {
     let mut app = editor(scenarios::empty_map(32, 24), &temp_maps("layout_overlap"));

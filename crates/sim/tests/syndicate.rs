@@ -1,10 +1,9 @@
-//! The Syndicate's first kinds (slice M4-A, `factions/syndicate/`), through the gate: the Agent, the Tunnel and the
-//! Hideout spawn for either owner; the Tunnel blocks the ground, sees 5 grid units and has its tier's MaxHP (plan
-//! decision T39), which a debug tier changes as an upgrade will, keeping the damage (design change 0231 point 4);
-//! the Hideout, an underground expansion (plan decision T32), is walked over, may stand on a slope, and is hidden from
-//! every player but its owner, unless it is neutral (`factions/syndicate/tunnels.md > Losing Tunnels`); the Agent's
-//! pistol shoots every 20 frames at up to 2 grid units. `TestSim` checks the invariants after every tick, the vision's
-//! V1 included.
+//! The Syndicate's first kinds (`factions/syndicate/`), through the gate: the Agent, the Tunnel and the Hideout spawn
+//! for either owner; the Tunnel blocks the ground, sees 5 grid units and has its tier's MaxHP, which a debug tier
+//! changes as an upgrade will, keeping the damage; the Hideout, an underground expansion, is walked over, may stand on
+//! a slope, and is hidden from every player but its owner, unless it is neutral (`factions/syndicate/tunnels.md >
+//! Losing Tunnels`); the Agent's pistol shoots every 20 frames at up to 2 grid units. `TestSim` checks the invariants
+//! after every tick, the vision's V1 included.
 
 use sc_sim::elevation::Elevation;
 use sc_sim::nav::NavClass;
@@ -86,8 +85,8 @@ fn set_tier(id: u32, tier: u8) -> DebugCommand {
 }
 
 /// Whether tile `(x, y)` is blocked in every ground grid (`NavClass::Ground` and `GroundRugged`, of size class 1, every
-/// unit type's), or in none: the game's, or those its first unit of the class would build (slice M5-Z2: a game builds
-/// the grids of the units in it).
+/// unit type's), or in none: the game's, or those its first unit of the class would build (a game builds the grids of
+/// the units in it).
 fn ground_blocked(t: &TestSim, x: i32, y: i32) -> Option<bool> {
     let ground = [NavClass::Ground, NavClass::GroundRugged].map(|class| t.sim().true_grid(class, 1));
     let blocked = ground.map(|grid| grid.is_blocked(TilePos::new(x, y)));
@@ -167,9 +166,8 @@ fn the_tunnel_blocks_the_ground_and_sees_5() {
     assert_eq!(seen, expected);
 }
 
-/// Plan decision T32 and design change 0240: units walk over an underground expansion. A Hideout adds no blocker to
-/// the ground grids, true or known, whoever owns it; a unit may start on one, and both players' Agents walk straight
-/// across one, its owner's and an enemy's.
+/// And units walk over an underground expansion. A Hideout adds no blocker to the ground grids, true or known, whoever
+/// owns it; a unit may start on one, and both players' Agents walk straight across one, its owner's and an enemy's.
 #[test]
 fn units_walk_across_a_hideout() {
     let scenario = syndicate(&flat(20, 8))
@@ -335,9 +333,9 @@ fn a_neutral_hideout_is_visible() {
     );
 }
 
-/// `factions/syndicate/units/agent.md > Attack`: the pistol, "one shot every 20 frames", Range 2 grid units,
-/// edge to edge. On Hold Position, an Agent's first hit on an enemy Peacekeeper lands after its
-/// Aim of 3 frames, in tick 5, and then every 20 ticks, at a gap of 128 su; 1 su further, never.
+/// `factions/syndicate/units/agent.md > Attack`: the pistol, one shot every 20 frames, Range 2 grid units, edge to
+/// edge. On Hold Position, an Agent's first hit on an enemy Peacekeeper lands after its Aim of 3 frames, in tick 5, and
+/// then every 20 ticks, at a gap of 128 su; 1 su further, never.
 #[test]
 fn an_agent_shoots_an_enemy_peacekeeper_every_20_ticks_up_to_2_gu() {
     let run = |gap: f32| {
@@ -356,10 +354,9 @@ fn an_agent_shoots_an_enemy_peacekeeper_every_20_ticks_up_to_2_gu() {
     assert_eq!(attacks(&run(gu(2.0) + 1.0), 1), [] as [Tick; 0]);
 }
 
-/// Plan decision T39 (`factions/syndicate/tunnels.md > Tiers`): a Tunnel has its tier's MaxHP, 600 at Tier 1; set to
-/// Tier 2 (by the debug command here; upgrades come with slice M4-H) it has 800, and keeps its damage (design change
-/// 0231 point 4). There is no tier 4, and nothing but a Tunnel has a tier. A player who sees the Tunnel records the
-/// tier it sees, and keeps it once out of sight.
+/// (`factions/syndicate/tunnels.md > Tiers`): a Tunnel has its tier's MaxHP, 600 at Tier 1; set to Tier 2 (by the debug
+/// command here; upgrades come with) it has 800, and keeps its damage (point 4). There is no tier 4, and nothing but a
+/// Tunnel has a tier. A player who sees the Tunnel records the tier it sees, and keeps it once out of sight.
 #[test]
 fn a_tunnels_tier_sets_its_max_hp() {
     let mut t = syndicate(&flat(28, 10))
@@ -419,7 +416,7 @@ fn a_tunnels_tier_sets_its_max_hp() {
 
 /// `core/map.md > Elevation`: an underground expansion may stand on sloped tiles, a surface
 /// structure such as the Tunnel may not. For the ElevationModifier the Hideout stands at the level of the terrain
-/// under its centre (plan decision T32), here 1 on a footprint rising from 0 to 2.
+/// under its centre, here 1 on a footprint rising from 0 to 2.
 #[test]
 fn a_hideout_may_stand_on_a_slope() {
     // 8 × 4 tiles: level 0 in the west, tiles 2 to 4 rising one level each, level 3 in the east.

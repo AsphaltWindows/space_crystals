@@ -1,9 +1,9 @@
-//! Gathering Drones pass through each other (slice M3-H2; design change 0106, `factions/colonists/units/drone.md >
-//! Gathering Drones pass through each other`, `systems/units.md > UnitCollision > Ground Collision > Exception,
-//! gathering Drones` and `systems/units.md > Units that already overlap`): 0106's Verification, point by point. What
-//! becomes of a Drone stopped inside another (design change 0126: idle, it moves off) is `movement_separate.rs`. The
-//! saturated row is `gathering_soak.rs`. "Recruits mining a patch still bump into each other" has no test: the Cults
-//! aren't built, and the Drone is the only worker (`WorkerDef::pass_through` is the switch a Recruit won't have).
+//! Gathering Drones pass through each other (`factions/colonists/units/drone.md > Gathering Drones pass through each
+//! other`, `systems/units.md > UnitCollision > Ground Collision > Exception, gathering Drones` and `systems/units.md >
+//! Units that already overlap`): Point by point. What becomes of a Drone stopped inside another (idle, it moves off) is
+//! `movement_separate.rs`. The saturated row is `gathering_soak.rs`. Recruits mining a patch still bump into each other
+//! has no test: the Cults aren't built, and the Drone is the only worker (`WorkerDef::pass_through` is the switch a
+//! Recruit won't have).
 //!
 //! `TestSim` checks invariant I1 after every tick: only two gathering Drones, or two units that already overlapped a
 //! tick earlier, may overlap. So every test here also shows that nothing else ever does.
@@ -72,11 +72,11 @@ fn deliveries(t: &TestSim, drones: &[u32]) -> Vec<u32> {
     drones.iter().map(|&n| count(n)).collect()
 }
 
-/// 0106's Verification: "Two players' Drones mining the same row pass through each other." Two patches with an
-/// Egress Node of each player south of them, and three Drones of each player on the two patches: six Drones for two
-/// patches, so they wait at them together and cross on every trip. Drones of the two players stand inside each
-/// other, the row is mined without a break (occupancy is shared: 8 Space Crystals per second for both together),
-/// and every Drone of both players keeps delivering.
+/// Two players' Drones mining the same row pass through each other. Two patches with an Egress Node of each player
+/// south of them, and three Drones of each player on the two patches: six Drones for two patches, so they wait at them
+/// together and cross on every trip. Drones of the two players stand inside each other, the row is mined without a
+/// break (occupancy is shared: 8 Space Crystals per second for both together), and every Drone of both players keeps
+/// delivering.
 #[test]
 fn two_players_drones_mining_the_same_row_pass_through_each_other() {
     // Ids: patches 1 and 2, the nodes 3 (player 1) and 4 (player 2), Drones 5 to 7 (player 1) and 8 to 10.
@@ -132,10 +132,10 @@ fn strip_with_a_parked_drone(owner: PlayerId, parked: Vec2) -> TestSim {
         .start()
 }
 
-/// 0106's Verification: "An idle Drone parked in the strip: gathering Drones path around it / bump into it." An
-/// enemy's idle Drone never yields, so it stands where it is for good, half across the gatherer's way. The gatherer
-/// never enters its box (the test looks itself, and so does I1 after every tick), goes round it on every trip, and
-/// keeps delivering: 11 loads a minute, where the free strip gives 12 (DragMovement, slice M3-G).
+/// An idle Drone parked in the strip: gathering Drones path around it / bump into it. An enemy's idle Drone never
+/// yields, so it stands where it is for good, half across the gatherer's way. The gatherer never enters its box (the
+/// test looks itself, and so does I1 after every tick), goes round it on every trip, and keeps delivering: 11 loads a
+/// minute, where the free strip gives 12 (DragMovement).
 #[test]
 fn gathering_drones_go_around_an_idle_drone_parked_in_the_strip() {
     let parked = Vec2::new(336.0, 256.0);
@@ -156,13 +156,12 @@ fn gathering_drones_go_around_an_idle_drone_parked_in_the_strip() {
     assert!(loads[0] >= 10, "it keeps delivering on the longer way: {loads:?}");
 }
 
-/// The same with the enemy's Drone parked dead on the gatherer's line, or nearly: "bump into it". The gatherer
-/// never enters its box, keeps its job, and **gets round it on every trip** (slice M3-G; on the stand-in mover
-/// slice M3-H2 found it stepping to and fro in front of the Drone and delivering one load a minute at best). Its
-/// target is so close behind the parked Drone that each step aside turns its lean back the other way
-/// (`docs/movement.md > 6.3`, rule 4); a unit with momentum goes round a standing unit on the side of its middle
-/// it is on, and stays on that side. 9 loads a minute or more wherever the Drone is parked, where the free strip
-/// gives 12: each bump takes all its speed.
+/// The same with the enemy's Drone parked dead on the gatherer's line, or nearly: bump into it. The gatherer never
+/// enters its box, keeps its job, and **gets round it on every trip** (on the stand-in mover found it stepping to and
+/// fro in front of the Drone and delivering one load a minute at best). Its target is so close behind the parked Drone
+/// that each step aside turns its lean back the other way (`docs/movement.md > 6.3`, rule 4); a unit with momentum goes
+/// round a standing unit on the side of its middle it is on, and stays on that side. 9 loads a minute or more wherever
+/// the Drone is parked, where the free strip gives 12: each bump takes all its speed.
 #[test]
 fn a_gathering_drone_bumps_into_an_idle_drone_parked_dead_in_its_way() {
     for offset in [0.0, 1.0, -1.0, 4.0, -4.0, 8.0, -8.0, 16.0] {
@@ -196,8 +195,8 @@ fn a_gathering_drone_bumps_into_an_idle_drone_parked_dead_in_its_way() {
 }
 
 /// The same with an idle Drone of the gatherer's own player, which does yield (`systems/units.md > UnitCollision >
-/// Ground Collision > Friendly yielding`; 0106: "Yielding rules unchanged"): the gatherer bumps into it, it steps
-/// aside, and the two never overlap. A Drone without a Gather job is solid for one that has one.
+/// Ground Collision > Friendly yielding`;: Yielding rules unchanged): the gatherer bumps into it, it steps aside, and
+/// the two never overlap. A Drone without a Gather job is solid for one that has one.
 #[test]
 fn an_idle_drone_of_the_gatherers_owner_steps_aside_and_is_never_entered() {
     let parked = Vec2::new(352.0, 256.0);
@@ -241,15 +240,15 @@ fn one_inside_the_other() -> (TestSim, Tick) {
     (t, tick)
 }
 
-/// 0106's Verification: "Select a Drone overlapping another mining Drone and order Move: it drives out without
-/// being blocked or shoving the other; once apart, they collide normally" (`systems/units.md > UnitCollision >
-/// Units that already overlap`). Two Drones on one patch: the first mines, the second waits inside it.
+/// Select a Drone overlapping another mining Drone and order Move: it drives out without being blocked or shoving the
+/// other; once apart, they collide normally. (`systems/units.md > UnitCollision > Units that already overlap`). Two
+/// Drones on one patch: the first mines, the second waits inside it.
 /// - Ordered to Move, the waiting Drone is no gathering Drone any more and overlaps one: the two ignore each other
-///   until they have separated. It sets off east at once and gains speed in every tick until it is out (nothing
-///   takes its velocity, as a unit in its way would), and the mining Drone neither moves nor stops mining.
-/// - Apart, they collide: stopped east of the patch and sent back west the next time Drone 3 mines, through where
-///   it stands, it goes round it and never enters its box again (I1 would fail too: the pair didn't overlap the
-///   tick before).
+///   until they have separated. It sets off east at once and gains speed in every tick until it is out (nothing takes
+///   its velocity, as a unit in its way would), and the mining Drone neither moves nor stops mining.
+/// - Apart, they collide: stopped east of the patch and sent back west the next time Drone 3 mines, through where it
+///   stands, it goes round it and never enters its box again (I1 would fail too: the pair didn't overlap the tick
+///   before).
 #[test]
 fn a_drone_ordered_out_of_a_mining_drone_drives_out_and_collides_once_apart() {
     let (mut t, now) = one_inside_the_other();

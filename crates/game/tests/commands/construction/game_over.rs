@@ -3,9 +3,9 @@
 
 use super::*;
 
-/// Design change 0101 (`core/game_rules.md > End of Game`): once the game is over nobody gives commands. Player 2
-/// loses their last structure while player 1 places a Generator: the placement ends with its ghost, its overlay and
-/// its keys, the command panel goes, and neither the keys nor clicks construct or place anything.
+/// (`core/game_rules.md > End of Game`): once the game is over nobody gives commands. Player 2 loses their last
+/// structure while player 1 places a Generator: the placement ends with its ghost, its overlay and its keys, the
+/// command panel goes, and neither the keys nor clicks construct or place anything.
 #[test]
 fn once_the_game_is_over_nothing_is_constructed_or_placed() {
     let mut app = construction_game(1000);
@@ -39,10 +39,10 @@ fn once_the_game_is_over_nothing_is_constructed_or_placed() {
     assert_eq!(structure_at(&app, GENERATOR, OPEN), None);
 }
 
-/// Design change 0101 (`core/game_rules.md > On Defeat`): a player defeated while the game goes on gives no commands
-/// either (slice M2-J2's check of the placement keys, which the game reports outside the command input). Player 1
-/// loses their structures while placing a Generator, with players 2 and 3 still in the game: the placement ends with
-/// its ghost, its overlay, its keys and its pointer, and R, F and the build menu's keys do nothing.
+/// (`core/game_rules.md > On Defeat`): a player defeated while the game goes on gives no commands either (check of the
+/// placement keys, which the game reports outside the command input). Player 1 loses their structures while placing a
+/// Generator, with players 2 and 3 still in the game: the placement ends with its ghost, its overlay, its keys and its
+/// pointer, and R, F and the build menu's keys do nothing.
 #[test]
 fn a_player_defeated_while_placing_places_nothing() {
     let mut scenario = construction_scenario();

@@ -1,4 +1,4 @@
-//! A soak of the Syndicate against the GDO (slice M4-M, `artifacts/director/m4-plan.md > M: M4 QA`): the golden game
+//! A soak of the Syndicate against the GDO (`artifacts/director/m4-plan.md > M: M4 QA`): the golden game
 //! `syndicate_vs_gdo`'s players (`sc_sim::testing::syndicate::skirmish`'s module docs) played for [`MINUTES`] minutes
 //! of `dev_skirmish` from its real start, each through the gate with their own commands, as players would. The golden
 //! game ends at 3:07, player 1's two Tunnels lost, so the soak's players do more, and fight over a front all game:
@@ -6,8 +6,8 @@
 //!   the [`BUILDER`]th, who then gathers Supplies, and the first Tunnel's Optics Lab); then two pop-up Laser Turrets in
 //!   the forward Tunnel's area ([`POPUPS`]) and a Chemical Plant in the first's ([`CHEMICAL_PLANT_SITE`]), the first
 //!   Tunnel's upgrade to Tier 2, and [`GUARDS`] Guards, [`GRENADIERS`] Grenadiers and [`RESERVES`] more Guards behind
-//!   their prerequisites. (Slice M4-S1's upright Laser Turret, which an Agent built at the front, outside every Tunnel
-//!   Area, went with design changes 0359 and 0360: only a Tunnel builds a turret, inside its area.)
+//!   their prerequisites. (upright Laser Turret, which an Agent built at the front, outside every Tunnel Area, went
+//!   with only a Tunnel builds a turret, inside its area.)
 //! - **The front** is the foot of the plateau's west ramp, below the forward Tunnel. Its units go in and out by the
 //!   forward Tunnel while it is in operation, else by the first. The first [`GUARDS_OUT`] Guards out hold
 //!   [`GUARD_POST`]; one below half its MaxHP walks back in, heals in the network (`network::Held::regenerate`), and
@@ -20,14 +20,13 @@
 //!   forward Tunnel falls, and player 1's first Tunnel is never a target, so the game goes on.
 //!
 //! It checks, after every tick:
-//! - `TestSim`'s invariants: the movement invariants, V1, K1, O1, and P1, "every projectile lands within its flight
-//!   time" (`testing::invariants`, the brief's acceptance);
-//! - the network's ([`check_network`]): no held unit on the map, nor named there, and every held unit idle; each
-//!   unit held at a site builds it and each site's builder is held there; each eject queue holds its owner's units in
-//!   the network; no two Tunnel Areas overlap (the reserved ones: an upgrade's future area included); each owned
-//!   expansion, a Laser Turret among them, lies in one of its owner's Tunnel Areas, and only a neutral expansion decays;
-//!   every Laser Turret has its pop-up state, lowered while it isn't active (`Sim::is_active_turret`, design change
-//!   0360);
+//! - `TestSim`'s invariants: the movement invariants, V1, K1, O1, and P1, every projectile lands within its flight time
+//!   (`testing::invariants`, the brief's acceptance);
+//! - the network's ([`check_network`]): no held unit on the map, nor named there, and every held unit idle; each unit
+//!   held at a site builds it and each site's builder is held there; each eject queue holds its owner's units in the
+//!   network; no two Tunnel Areas overlap (the reserved ones: an upgrade's future area included); each owned expansion,
+//!   a Laser Turret among them, lies in one of its owner's Tunnel Areas, and only a neutral expansion decays; every
+//!   Laser Turret has its pop-up state, lowered while it isn't active (`Sim::is_active_turret`, design change);
 //! - that nothing names a removed object (`testing::dangling_references`);
 //! - that the gate takes every command the players give, and that the books balance: both players' Space Crystals
 //!   (`testing::build_order::Books`; the GDO's only while no patch under its plates could run out in the step) and
@@ -41,8 +40,8 @@
 //! whole game, that it is deterministic: a second run gives the same hash at every checkpoint, and the first run's
 //! replay gives its last hash.
 //!
-//! Ignored: two games of 9 600 ticks.
-//! `cargo test -p sc_sim --release --test sim syndicate_soak -- --ignored --nocapture`.
+//! Ignored: two games of 9 600 ticks. `cargo test -p sc_sim --release --test sim syndicate_soak -- --ignored
+//! --nocapture`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::{Discriminant, discriminant};
@@ -81,8 +80,8 @@ const CHECKPOINT: Tick = 64;
 /// fights on the way.
 const ORDER_TICKS: Tick = 2 * (64 + 48) * 64 / 4;
 /// The longest an Agent may take over one step of a Gather but waiting: a leg to a patch, the station or a hatch, its
-/// MiningDuration or DropOffDuration (64 frames each), or its wait at the crystal hatch behind the others (design
-/// change 0255: "the first to arrive delivers next"), two Agents at most ahead of it.
+/// MiningDuration or DropOffDuration (64 frames each), or its wait at the crystal hatch behind the others, two Agents
+/// at most ahead of it.
 const STEP_TICKS: Tick = 30 * TICKS_PER_SECOND;
 /// A waiting Agent looks round again every 16 ticks (`tuning::gathering::Gathering::recheck_ticks`).
 const RECHECK_TICKS: Tick = 16;
@@ -859,13 +858,13 @@ fn first_tunnel_income(run: &Run) -> (f32, Tick) {
     (amount as f32 * TICKS_PER_SECOND as f32 / (END - minute) as f32, longest)
 }
 
-/// Design change 0324's Verification: "The `dev_skirmish` soak, with 4 and 6 Agents: no Tunnel stops for good." The
-/// game with 4 Agents on crystals (as played), 5 and 6 (one and two more trained): the first Tunnel never goes a
-/// minute without a delivery. It prints the soak's rows of `docs/playtest/m4.md > Known issues`. With more Agents than
-/// played, the soak's own stuck checks are off: six Agents at one hatch wait longer for their turn than they allow.
+/// The `dev_skirmish` soak, with 4 and 6 Agents: no Tunnel stops for good. The game with 4 Agents on crystals (as
+/// played), 5 and 6 (one and two more trained): the first Tunnel never goes a minute without a delivery. It prints the
+/// soak's rows of `docs/playtest/m4.md > Known issues`. With more Agents than played, the soak's own stuck checks are
+/// off: six Agents at one hatch wait longer for their turn than they allow.
 ///
-/// Ignored: three games of 9 600 ticks.
-/// `cargo test -p sc_sim --release --test sim syndicate_soak -- --ignored --nocapture`.
+/// Ignored: three games of 9 600 ticks. `cargo test -p sc_sim --release --test sim syndicate_soak -- --ignored
+/// --nocapture`.
 #[test]
 #[ignore = "a soak of three 10-minute games: run it in release"]
 fn more_crystal_agents_never_stop_the_first_tunnel() {

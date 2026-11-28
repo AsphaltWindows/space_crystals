@@ -1,16 +1,16 @@
 //! The controls doc, `docs/playtest/controls.md`, from the code, so that it can't drift from it:
 //!
-//! - **The keys** of the game ([`keys`]): the bindings table's (`Bindings::default`), each with what it does, by
-//!   group, the command panel's grid (`systems/controls/interface.md > CommandPanel > Grid Layout`), and the cursor's
-//!   two modes, aiming and placing, with the pointer's looks (`systems/controls/hud.md > PointerDisplayType`).
+//! - **The keys** of the game ([`keys`]): the bindings table's (`Bindings::default`), each with what it does, by group,
+//!   the command panel's grid (`systems/controls/interface.md > CommandPanel > Grid Layout`), and the cursor's two
+//!   modes, aiming and placing, with the pointer's looks (`systems/controls/hud.md > PointerDisplayType`).
 //! - **Every faction's panels** ([`faction`]): for each type, the panel of one selected object of it, as the game
 //!   builds it (`space_crystals::command_ui::interface::panel`, from the type's template:
 //!   `space_crystals::command_ui::interface::templates`), every button with its key, its label, its full name (the
 //!   hint's, `space_crystals::hud::info_panel::hint`) and notes: how it is used, why it is greyed, and what the player
-//!   must own first (the sim's prerequisites, `sc_sim::tech`, in the game's words, "Requires a Temple"). Every menu a
-//!   button opens follows it, its keys after the button's ("Q → W"), and a menu that is the same as one before it
-//!   says so. Then a building's right-click, a constructor's panel while it builds, and the panel of a building not
-//!   finished yet.
+//!   must own first (the sim's prerequisites, `sc_sim::tech`, in the game's words, Requires a Temple). Every menu a
+//!   button opens follows it, its keys after the button's (Q → W), and a menu that is the same as one before it says
+//!   so. Then a building's right-click, a constructor's panel while it builds, and the panel of a building not finished
+//!   yet.
 //!
 //! The panels are those of [`reference`] conditions: everything the panel counts is there (free units, a load,
 //! returning Drones), so that a button is greyed only for good, by its type or as not in the game yet.
@@ -137,7 +137,7 @@ fn faction_name(faction: Faction) -> &'static str {
     }
 }
 
-/// A type's name and its label, as its heading says them: "Chop Shop (CS)".
+/// A type's name and its label, as its heading says them: Chop Shop (CS).
 fn titled(kind: ObjectKind) -> String {
     format!("{} ({})", kind.def().name, kinds::short_label(kind))
 }
@@ -519,8 +519,7 @@ fn keys(bindings: &Bindings, hotkeys: &[String]) -> String {
     out
 }
 
-/// Keys that do the same, in a row's cell: all of them, or the first and the last of a long run ("Ctrl+1 …
-/// Ctrl+0").
+/// Keys that do the same, in a row's cell: all of them, or the first and the last of a long run.
 fn key_list(keys: &[String]) -> String {
     match keys {
         [first, .., last] if keys.len() > 4 => format!("{first} … {last}"),
@@ -638,7 +637,7 @@ fn describe(action: InputAction) -> (Group, String) {
     (group, does.to_owned())
 }
 
-/// A binding as the doc says it: "Ctrl+1", "1 twice", "Shift (held)".
+/// A binding as the doc says it: `Ctrl+1`, `1 twice`, `Shift (held)`.
 fn binding_label(binding: Binding) -> String {
     match binding {
         Binding::Press(chord) => chord_label(chord),
@@ -670,7 +669,7 @@ fn modifiers_label(modifiers: Modifiers) -> String {
     held.iter().filter(|(on, _)| *on).map(|(_, label)| *label).collect()
 }
 
-/// A key's name: as the panel's hotkeys say it, without "Key" or "Digit" ("Q", "1"), and the others' as on the
+/// A key's name: as the panel's hotkeys say it, without `Key` or `Digit` (`Q`, `1`), and the others' as on the
 /// keyboard.
 fn key_label(key: KeyCode) -> String {
     let named = match key {

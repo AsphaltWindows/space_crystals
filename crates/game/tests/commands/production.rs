@@ -1,9 +1,8 @@
-//! Production from the command panel (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`, slice
-//! M2-H1): Q trains a Peacekeeper and X cancels the last unit queued, by hotkey and by button, as one
-//! `Command::Production` to every selected Barracks (no smart-casting, design changes 0071 and 0075: the sim orders
-//! the payments, 0083, and the player hears when crystals fell short). A Train or a Cancel Production that the
-//! command gate would refuse shows disabled and does nothing; Unit Control never does: it is checked when
-//! production starts, and the player hears when a Barracks waits for it.
+//! Production from the command panel (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`): Q trains
+//! a Peacekeeper and X cancels the last unit queued, by hotkey and by button, as one `Command::Production` to every
+//! selected Barracks (no smart-casting, the sim orders the payments,, and the player hears when crystals fell short). A
+//! Train or a Cancel Production that the command gate would refuse shows disabled and does nothing; Unit Control never
+//! does: it is checked when production starts, and the player hears when a Barracks waits for it.
 
 use bevy::prelude::*;
 use sc_sim::{ArmyResource, Command, ObjectKind, PlayerId, ProductionCommand};
@@ -52,12 +51,12 @@ fn given_since(app: &App, from: usize) -> Vec<(PlayerId, Vec<u32>, ProductionCom
     productions(app)[from..].to_vec()
 }
 
-/// `> ObjectInterfaceState[Barracks]` and `systems/controls/interface.md > CommandPanel > Standard Slot
-/// Assignments`: a selected Barracks shows Train Peacekeeper in Q, Train Rocketman in W (slice M5-K; greyed: its owner
-/// has no Arsenal), Train Field Engineer in E (slice M5-N9; greyed: its owner has no Career Campus), Train Drone
-/// Operator in R (slice M6-GD; greyed: no Career Campus either), Cancel Production in X and Set Rally Point in C. Q pays 50 Space Crystals and queues a Peacekeeper, by hotkey
-/// or by button; X takes the last one off the queue and refunds it; Shift queues neither. Cancel Production is disabled
-/// while nothing is queued.
+/// `> ObjectInterfaceState[Barracks]` and `systems/controls/interface.md > CommandPanel > Standard Slot Assignments`: a
+/// selected Barracks shows Train Peacekeeper in Q, Train Rocketman in W (greyed: its owner has no Arsenal), Train Field
+/// Engineer in E (greyed: its owner has no Career Campus), Train Drone Operator in R (greyed: no Career Campus either),
+/// Cancel Production in X and Set Rally Point in C. Q pays 50 Space Crystals and queues a Peacekeeper, by hotkey or by
+/// button; X takes the last one off the queue and refunds it; Shift queues neither. Cancel Production is disabled while
+/// nothing is queued.
 #[test]
 fn q_trains_and_x_cancels_by_hotkey_and_by_button() {
     use ButtonLook::{Common, Disabled};
@@ -108,10 +107,10 @@ fn feedback(app: &App) -> Option<&'static str> {
     feedback.since.map(|_| feedback.text)
 }
 
-/// No smart-casting: with three Barracks selected, Q and X each go to all of them as
-/// one command, by hotkey and by button. With Space Crystals for two Peacekeepers only, Q still goes to all three,
-/// the sim queues the unit at the two with the least work queued, ties by id, and the player is told the crystals
-/// fell short (0083's first verification and its feedback).
+/// No smart-casting: with three Barracks selected, Q and X each go to all of them as one command, by hotkey and by
+/// button. With Space Crystals for two Peacekeepers only, Q still goes to all three, the sim queues the unit at the two
+/// with the least work queued, ties by id, and the player is told the crystals fell short (first verification and its
+/// feedback).
 #[test]
 fn q_and_x_go_to_every_selected_barracks() {
     let mut app = production_game(0, 1000);
@@ -138,10 +137,9 @@ fn q_and_x_go_to_every_selected_barracks() {
     assert_eq!((queues(&app), bank(&app)), ([2, 2, 1], 150));
 }
 
-/// `> ObjectInterfaceState[Barracks]`: "Only available if BuildQueue has fewer than 20 entries and player has
-/// sufficient Space Crystals" (design change 0081: the 20 include the unit in production); "X: [...] Only available
-/// if BuildQueue is not empty". A disabled Q or X sends nothing, by hotkey or by button. The plan's acceptance: "Q is
-/// greyed out below 50 SC".
+/// `> ObjectInterfaceState[Barracks]` (the 20 include the unit in production); X: [...] Only available if BuildQueue is
+/// not empty. A disabled Q or X sends nothing, by hotkey or by button. The plan's acceptance: Q is greyed out below 50
+/// SC.
 #[test]
 fn q_is_disabled_without_the_crystals_or_with_the_queue_full() {
     use ButtonLook::{Common, Disabled};
@@ -188,14 +186,13 @@ fn q_is_disabled_without_the_crystals_or_with_the_queue_full() {
     assert_eq!(look(&mut app, q()), Some(Common));
 }
 
-/// Design change 0143 through the panel (`> ObjectInterfaceState[Barracks]`: Q is "Only available if BuildQueue has
-/// fewer than 20 entries and player has sufficient Space Crystals (Unit Control is checked when production
-/// starts)"): at the Unit Control cap (200 of 200) Q stays available, and each press queues and pays. A Barracks
-/// whose Peacekeeper at the front has no room waits at 0%, and the player is told, by placeholders for 0143's
-/// notification: the band names the cap as the wait begins, and the Barracks' InfoPanel says what it waits for. With
-/// two Barracks selected, Q queues at both (0083 no longer considers Unit Control), and the second waits as well.
-/// (The Barracks here have no power, which makes no difference to a unit without room: the HUD's figure with a unit
-/// in production is the sim's, `tests/production/capacity.rs`.)
+/// Through the panel (`> ObjectInterfaceState[Barracks]`: Q is Only available if BuildQueue has fewer than 20 entries
+/// and player has sufficient Space Crystals (Unit Control is checked when production starts)): at the Unit Control cap
+/// (200 of 200) Q stays available, and each press queues and pays. A Barracks whose Peacekeeper at the front has no
+/// room waits at 0%, and the player is told, by placeholders for notification: the band names the cap as the wait
+/// begins, and the Barracks' InfoPanel says what it waits for. With two Barracks selected, Q queues at both (no longer
+/// considers Unit Control), and the second waits as well. (The Barracks here have no power, which makes no difference
+/// to a unit without room: the HUD's figure with a unit in production is the sim's, `tests/production/capacity.rs`.)
 #[test]
 fn q_stays_available_at_the_unit_control_cap() {
     let mut app = production_game(193, 1000);
@@ -226,13 +223,12 @@ fn q_stays_available_at_the_unit_control_cap() {
     assert_eq!(unit_control(&app), UNIT_CONTROL_CAP);
 }
 
-/// `> ObjectInterfaceState[Barracks]`: "E: Build Field Engineer [...] Only available if the player owns at least one
-/// Career Campus". Without one, E is greyed, says "Requires a Career Campus" when
-/// pressed and sends nothing; with a Career Campus (a debug spawn) it queues a Field Engineer for 75 Space Crystals and
-/// its Supply, 1 (`factions/gdo/units/field_engineer.md > Placeholder stats`), which the bank holds. The Career Campus
-/// lost, E is greyed again, and the Field Engineer stays queued (`core/tech_and_research.md > Tech Prerequisites > Unit
-/// Prerequisites`: "units already queued or in production continue and complete normally"; these Barracks have no
-/// power, so it never comes out here: the sim's `field_engineer` tests have it come out).
+/// `> ObjectInterfaceState[Barracks]`. Without one, E is greyed, says Requires a Career Campus when pressed and sends
+/// nothing; with a Career Campus (a debug spawn) it queues a Field Engineer for 75 Space Crystals and its Supply, 1
+/// (`factions/gdo/units/field_engineer.md > Placeholder stats`), which the bank holds. The Career Campus lost, E is
+/// greyed again, and the Field Engineer stays queued (`core/tech_and_research.md > Tech Prerequisites > Unit
+/// Prerequisites`; these Barracks have no power, so it never comes out here: the sim's `field_engineer` tests have it
+/// come out).
 #[test]
 fn e_trains_a_field_engineer_once_a_career_campus_stands() {
     use ButtonLook::{Common, Disabled};
@@ -281,12 +277,11 @@ fn e_trains_a_field_engineer_once_a_career_campus_stands() {
     assert_eq!((queued(&app, 15), bank(&app)), (1, 925), "still queued, not refunded");
 }
 
-/// The feedback line belongs to the player who caused it (slice M5-Mb; found by slice M5-Ma: "after F2 switches player,
-/// player 1's refusal message still shows to player 2"). Player 1's greyed E ("Requires a Career Campus", a press) and a
-/// Train that a Barracks didn't queue for want of Space Crystals ("Not enough Space Crystals", the sim's
-/// `ProductionRefused`, design change 0083) each show to player 1, and go as the debug player switch (F2) makes player
-/// 2 the local player, not to come back as F2 returns to player 1. Player 2's own greyed E, at a Barracks of theirs,
-/// shows to player 2, and goes as F2 returns to player 1.
+/// The feedback line belongs to the player who caused it (found by after F2 switches player, player 1's refusal message
+/// still shows to player 2). Player 1's greyed E (Requires a Career Campus, a press) and a Train that a Barracks didn't
+/// queue for want of Space Crystals (Not enough Space Crystals, the sim's `ProductionRefused`) each show to player 1,
+/// and go as the debug player switch (F2) makes player 2 the local player, not to come back as F2 returns to player 1.
+/// Player 2's own greyed E, at a Barracks of theirs, shows to player 2, and goes as F2 returns to player 1.
 #[test]
 fn the_feedback_line_shows_only_to_the_player_who_caused_it() {
     let p2 = PlayerId(2);

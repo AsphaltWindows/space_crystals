@@ -1,14 +1,12 @@
-//! The GDO's kinds of design change 0366 before the slices that make them live (plan decision T84, after T69's
-//! rule): no player makes one. The Deployment Center constructs none of the new buildings and the Barracks trains none
-//! of the new units but the Drone Operator; a Field Engineer builds no Bunker and no First Aid Tent; the new
-//! buildings produce and construct nothing; and no game start spawns one. The Radar Station, the Defense System
-//! and the Missile Turret are live since slice M6-GR, and the Factory, Advanced Mechanics, the Industrial
-//! Powerplant, the Raptor and the Twister since slice M6-GF, the Airfield in the Deployment Center since
-//! Propulsion Labs and the Dragonfly since slice M6-GL, and the Supply Tower and the Supply
-//! Chopper ([`LIVE`]; their tests are `tests/radar/`, `tests/defense_system/`, `tests/factory/`, `tests/airfield/`,
-//! `tests/landing/`, `tests/dragonfly/` and `tests/supply_tower/`). The debug spawn, the map editor's, places every
-//! one, the new units take orders and move, and a deployed Artillery Rig given a Move stays where it is (plan
-//! decision T87).
+//! The GDO's kinds of before the slices that make them live (after T69's rule): no player makes one. The Deployment
+//! Center constructs none of the new buildings and the Barracks trains none of the new units but the Drone Operator; a
+//! Field Engineer builds no Bunker and no First Aid Tent; the new buildings produce and construct nothing; and no game
+//! start spawns one. The Radar Station, the Defense System and the Missile Turret are live since and the Factory,
+//! Advanced Mechanics, the Industrial Powerplant, the Raptor and the Twister since the Airfield in the Deployment
+//! Center since Propulsion Labs and the Dragonfly since and the Supply Tower and the Supply Chopper ([`LIVE`]; their
+//! tests are `tests/radar/`, `tests/defense_system/`, `tests/factory/`, `tests/airfield/`, `tests/landing/`,
+//! `tests/dragonfly/` and `tests/supply_tower/`). The debug spawn, the map editor's, places every one, the new units
+//! take orders and move, and a deployed Artillery Rig given a Move stays where it is.
 
 use sc_sim::defs::PLANNED_RECIPES;
 use sc_sim::scenario::DEFAULT_SEED;
@@ -26,11 +24,10 @@ const DC: u32 = 1;
 const BARRACKS: u32 = 2;
 const FIELD_ENGINEER: u32 = 3;
 
-/// Slice M6-GK's kinds that are live: the Deployment Center constructs the Radar Station and the Defense
-/// System, the Defense System the Missile Turret; the Deployment Center the Factory, Advanced Mechanics and the
-/// Industrial Powerplant, the Factory the Raptor and the Twister; the Deployment Center the Airfield;
-/// the Deployment Center Propulsion Labs, the Airfield the Dragonfly; the Deployment Center the Supply Tower, the
-/// Supply Tower the Supply Chopper.
+/// Kinds that are live: the Deployment Center constructs the Radar Station and the Defense System, the Defense System
+/// the Missile Turret; the Deployment Center the Factory, Advanced Mechanics and the Industrial Powerplant, the Factory
+/// the Raptor and the Twister; the Deployment Center the Airfield; the Deployment Center Propulsion Labs, the Airfield
+/// the Dragonfly; the Deployment Center the Supply Tower, the Supply Tower the Supply Chopper.
 const LIVE: [ObjectKind; 13] = [
     ObjectKind::RadarStation,
     ObjectKind::DefenseSystem,
@@ -47,7 +44,7 @@ const LIVE: [ObjectKind; 13] = [
     ObjectKind::SupplyChopper,
 ];
 
-/// Slice M6-GK's kinds, in the registry's order: the Factory to the mine.
+/// Kinds, in the registry's order: the Factory to the mine.
 fn new_kinds() -> &'static [ObjectKind] {
     &ObjectKind::ALL[ObjectKind::Factory as usize..=ObjectKind::Mine as usize]
 }

@@ -1,10 +1,9 @@
-//! Unfinished buildings form their own SelectionGroup (`systems/controls/selection.md > SelectionGroup >
-//! Unfinished buildings form their own group`, design change 0185): a Bio Portal being warped in is a group apart
-//! from the finished Bio Portals selected with it, "as if it were another type", with its own panel, X Cancel
-//! (`factions/colonists/economy.md > Beacon Deployment > While transforming: only Cancel`) and C Set Rally
-//! Point; the finished group trains
-//! as ever. When the Warp In completes, the portal joins the finished group. Control groups, portrait clicks and
-//! double-clicks keep working with the group key, (type, finished?).
+//! Unfinished buildings form their own SelectionGroup (`systems/controls/selection.md > SelectionGroup > Unfinished
+//! buildings form their own group`): a Bio Portal being warped in is a group apart from the finished Bio Portals
+//! selected with it, as if it were another type, with its own panel, X Cancel (`factions/colonists/economy.md > Beacon
+//! Deployment > While transforming: only Cancel`) and C Set Rally Point; the finished group trains as ever. When the
+//! Warp In completes, the portal joins the finished group. Control groups, portrait clicks and double-clicks keep
+//! working with the group key, (type, finished?).
 
 use space_crystals::command_ui::PanelCommand;
 use space_crystals::hud::layout::PortraitGrid;
@@ -105,13 +104,12 @@ fn click_portrait(app: &mut App, index: usize, modifiers: &[KeyCode]) {
     click_with(app, MouseButton::Left, point, modifiers);
 }
 
-/// The 0185 Verification: "Select 2 finished Bio Portals and 1 warping in: two groups; the finished group trains
-/// normally; Tab to the other shows only Cancel." The finished group, active first (its group comes first), shows the
-/// portal's panel, whose Train goes to both finished portals, a group command (the one warping in doesn't offer it);
-/// the other group, its portrait marked, shows X Cancel and C, Set Rally Point, which every portal offers now
-/// (design change 0396: "Its unfinished panel adds **C: Set Rally Point**, next to Cancel"), a common command: Q does
-/// nothing, C awaits its target, and X cancels its Warp In. A Beacon again, it is a group of its own (Ungroupable),
-/// which stays active.
+/// The Select 2 finished Bio Portals and 1 warping in: two groups; the finished group trains normally; Tab to the other
+/// shows only Cancel. The finished group, active first (its group comes first), shows the portal's panel, whose Train
+/// goes to both finished portals, a group command (the one warping in doesn't offer it); the other group, its portrait
+/// marked, shows X Cancel and C, Set Rally Point, which every portal offers now, a common command: Q does nothing, C
+/// awaits its target, and X cancels its Warp In. A Beacon again, it is a group of its own (Ungroupable), which stays
+/// active.
 #[test]
 fn two_finished_bio_portals_and_one_warping_in_are_two_groups() {
     let mut app = portals_game();
@@ -179,11 +177,10 @@ fn two_finished_bio_portals_and_one_warping_in_are_two_groups() {
     );
 }
 
-/// Design change 0185: "When it completes, it joins the finished group." The finished group is the ActiveGroup,
-/// awaiting the target of its rally point (C), when the Warp In completes: it stays active, now with the new portal,
-/// and so does its ObjectInterfaceState (`systems/controls/interface.md > ObjectInterfaceState`: a change the
-/// player didn't make keeps it "unless the ActiveGroup becomes empty"), so the rally point the click sets goes to all
-/// three.
+/// When it completes, it joins the finished group. The finished group is the ActiveGroup, awaiting the target of its
+/// rally point (C), when the Warp In completes: it stays active, now with the new portal, and so does its
+/// ObjectInterfaceState (`systems/controls/interface.md > ObjectInterfaceState`: a change the player didn't make keeps
+/// it unless the ActiveGroup becomes empty), so the rally point the click sets goes to all three.
 #[test]
 fn a_portal_whose_warp_in_completes_joins_the_finished_group() {
     let mut app = portals_game();
@@ -204,11 +201,10 @@ fn a_portal_whose_warp_in_completes_joins_the_finished_group() {
     assert_eq!(rallies, [all]);
 }
 
-/// Design change 0185, with the unfinished group active: two portals warp in, Tabbed to. The first to complete joins
-/// the finished group, and the unfinished group, which still has the other, stays active (keeping the ActiveGroup
-/// while it exists, `crate::selection::Selection::set_type`), with its Cancel and its C.
-/// When the last completes, its group is gone, and the group it joined, now all four portals, is the ActiveGroup, with
-/// the portal's panel.
+/// With the unfinished group active: two portals warp in, Tabbed to. The first to complete joins the finished group,
+/// and the unfinished group, which still has the other, stays active (keeping the ActiveGroup while it exists,
+/// `crate::selection::Selection::set_type`), with its Cancel and its C. When the last completes, its group is gone, and
+/// the group it joined, now all four portals, is the ActiveGroup, with the portal's panel.
 #[test]
 fn the_unfinished_group_stays_active_until_its_last_portal_completes() {
     let mut app = portals_game();
@@ -303,12 +299,12 @@ fn control_groups_and_type_selection_keep_the_unfinished_group_apart() {
     assert_eq!(selected(&app), DRONES, "a Ctrl-click");
 }
 
-/// Design change 0199's Verification (`systems/controls/selection.md > Selection > ActiveGroup > When the
-/// ActiveGroup disappears`): "Select a Barracks under construction (active) and a finished one. When the first
-/// completes, the merged Barracks group is active." A GDO building is placed finished, so a Bio Portal warping in
-/// stands in for the Barracks under construction, the one way a building is unfinished in the game. Tabbed to, its
-/// group is active, with only Cancel; when the Warp In completes, its members "changed type and joined another group:
-/// the group they joined becomes active", and its panel, the portal's, is in its DefaultState.
+/// (`systems/controls/selection.md > Selection > ActiveGroup > When the ActiveGroup disappears`): Select a Barracks
+/// under construction (active) and a finished one. When the first completes, the merged Barracks group is active. A GDO
+/// building is placed finished, so a Bio Portal warping in stands in for the Barracks under construction, the one way a
+/// building is unfinished in the game. Tabbed to, its group is active, with only Cancel; when the Warp In completes,
+/// its members changed type and joined another group: the group they joined becomes active, and its panel, the
+/// portal's, is in its DefaultState.
 #[test]
 fn a_building_under_construction_active_completes_and_the_merged_group_is_active() {
     let mut app = portals_game();

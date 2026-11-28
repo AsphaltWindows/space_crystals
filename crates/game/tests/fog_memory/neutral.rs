@@ -1,7 +1,6 @@
-//! A neutral expansion (`factions/syndicate/tunnels.md > Losing Tunnels`: "Neutral expansions are **no longer
-//! hidden** (visible to everyone, no detection needed)"; "They **slowly lose HP** until destroyed"): a Hideout whose
-//! Tunnel fell is drawn for every player who sees its tiles, in the neutral colour, with an HP bar that falls as it
-//! decays; out of sight, its record shows on the Explored tiles, as any structure's. A Laser Turret alike,
+//! A neutral expansion (`factions/syndicate/tunnels.md > Losing Tunnels`; They slowly lose HP until destroyed): a
+//! Hideout whose Tunnel fell is drawn for every player who sees its tiles, in the neutral colour, with an HP bar that
+//! falls as it decays; out of sight, its record shows on the Explored tiles, as any structure's. A Laser Turret alike,
 //! drawn lowered, as is its record.
 
 use sc_sim::testing::ScenarioBuilder;
@@ -120,13 +119,11 @@ fn barrels(app: &mut App) -> usize {
     barrels.iter(app.world()).count()
 }
 
-/// Design change 0360 (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`: "it becomes
-/// **neutral**, **visible to everyone**, keeps its **high underground armor** ..., and **slowly decays** (1% of MaxHP
-/// per second, placeholder)"): [`lost_world_with`] player 2's Laser Turret on (9, 5), in the Tunnel's area, lowered
-/// (auto-targeting is off: it picks no target) and hidden from player 1, whose scout sees its tile. The Tunnel
-/// removed, player 1 sees the turret, an underground outline in the neutral colour with no barrel, and an HP bar that
-/// falls by 0.1875 HP a tick (3 a second, of 300). The scout gone, its record shows, drawn as the live turret was,
-/// lowered: the same mesh (`sc_sim::popup::remembered_lowered`).
+/// (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`): [`lost_world_with`] player 2's Laser
+/// Turret on (9, 5), in the Tunnel's area, lowered (auto-targeting is off: it picks no target) and hidden from player
+/// 1, whose scout sees its tile. The Tunnel removed, player 1 sees the turret, an underground outline in the neutral
+/// colour with no barrel, and an HP bar that falls by 0.1875 HP a tick (3 a second, of 300). The scout gone, its record
+/// shows, drawn as the live turret was, lowered: the same mesh (`sc_sim::popup::remembered_lowered`).
 #[test]
 fn a_neutral_turret_shows_to_everyone_lowered_and_is_remembered_so() {
     let mut app = lost_world_with(ObjectKind::LaserTurret, TilePos::new(9, 5));

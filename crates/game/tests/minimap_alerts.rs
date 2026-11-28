@@ -1,4 +1,4 @@
-//! The minimap's alerts (slice M5-MM2, design change 0443, `systems/controls/hud.md > Minimap > Alerts`), in a
+//! The minimap's alerts (`systems/controls/hud.md > Minimap > Alerts`), in a
 //! headless game, one tick an update, as player 1: a hit on one of their buildings off screen pings at its spot and
 //! one on screen doesn't; a fight goes on pinging once every 10 s, and two fights far apart ping each; the ring shrinks
 //! and fades and is gone after 2 s; Space centres the camera on the latest alert, and does nothing before the first;
@@ -170,8 +170,8 @@ fn next_ping(app: &mut App) -> Ping {
     *alerts(app).pings().last().unwrap()
 }
 
-/// Change 0443: "takes damage while it is off screen (outside the camera's view)" pings "on the minimap at that
-/// spot": the Generator's first hit, with the camera on the map's middle, pings at its spot in the tick of the hit,
+/// An object that takes damage while it is off screen (outside the camera's view) pings on the minimap at that
+/// spot: the Generator's first hit, with the camera on the map's middle, pings at its spot in the tick of the hit,
 /// and its ring shows there on the minimap. With the camera on the Generator, the same fight pings never.
 #[test]
 fn a_hit_off_screen_pings_there_and_one_on_screen_doesnt() {
@@ -207,7 +207,7 @@ fn a_hit_off_screen_pings_there_and_one_on_screen_doesnt() {
     assert!(rings(&mut app).is_empty());
 }
 
-/// "At most one ping per area every 10 s": the Generator, hit about once a second for 26 s off screen, pings at its
+/// At most one ping per area every 10 s: the Generator, hit about once a second for 26 s off screen, pings at its
 /// first hit, then at the first hit 10 s on, and so on; never sooner. The other Generator, 50 grid units away, hit
 /// meanwhile, pings too, within those 10 s.
 #[test]
@@ -251,7 +251,7 @@ fn a_fight_pings_once_every_ten_seconds_and_two_fights_far_apart_each_ping() {
     );
 }
 
-/// "A ring that shrinks and fades over about 2 s": from the frame of its hit, the ring is smaller or as large, and
+/// A ring that shrinks and fades over about 2 s: from the frame of its hit, the ring is smaller or as large, and
 /// clearer, every frame, then gone, `FeedbackTuning::ping_ticks` ticks on (a frame later as the frames are drawn here:
 /// between the tick before and the tick, `RenderAlpha` 0).
 #[test]
@@ -290,7 +290,8 @@ fn the_ring_shrinks_and_fades_and_is_gone_after_two_seconds() {
     assert!(alerts(&app).pings().contains(&ping), "kept for its 10 s");
 }
 
-/// "Jump to the latest alert: Space ... centres the camera on the latest alert's spot (snap, as Centering)": nothing
+/// Jump to the latest alert (`systems/controls/hud.md > Minimap > Alerts`): Space centres the camera on the latest
+/// alert's spot (snap, as Centering): nothing
 /// before the first ping; then the camera on the latest ping's spot, the other Generator's, hit later, as near as the
 /// camera goes (on the map's edge); and again once panned away.
 #[test]
@@ -342,8 +343,8 @@ fn a_restart_leaves_no_alerts() {
     assert_eq!(camera(&app), view, "no alert to jump to");
 }
 
-/// Design change 0453 (answering Q0178; `systems/controls/hud.md > Minimap > Alerts`: "**A crush gives no alert**: a
-/// unit crushed off screen pings nothing (a crush is not damage)"): player 2's Hand of Heaven, sent east through player
+/// A crush gives no alert (`systems/controls/hud.md > Minimap > Alerts`): player 2's Hand of Heaven, sent east through
+/// player
 /// 1's Peacekeeper in the north-east, off screen, crushes it, and player 1 gets no ping, then or after.
 #[test]
 fn a_crush_off_screen_pings_nothing() {

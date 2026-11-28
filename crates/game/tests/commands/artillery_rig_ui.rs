@@ -1,10 +1,9 @@
-//! The Artillery Rig's UI in the client (slice M6-GA; `factions/gdo/units/artillery_rig.md`, plan decisions T44 and
-//! T87, the vehicle deploy model): the Factory's R, greyed for want of its 5 Supplies, then paid in both resources and
-//! refunded; the mobile Rig's R, Deploy, greyed while it deploys with the progress on its bar and
-//! in the InfoPanel, and the Rig, deployed 48 frames on, in its new SelectionGroup, which is active, with R Undeploy;
-//! an Attack right-clicked while it deploys, held, and a Shift-Move dropped as it ends, with feedback; and the deployed
-//! Rig's refusal to move, with feedback, until it undeploys. The panels as plain data are
-//! `command_ui::interface::tests::artillery_rig`'s.
+//! The Artillery Rig's UI in the client (`factions/gdo/units/artillery_rig.md`, the vehicle deploy model): the
+//! Factory's R, greyed for want of its 5 Supplies, then paid in both resources and refunded; the mobile Rig's R,
+//! Deploy, greyed while it deploys with the progress on its bar and in the InfoPanel, and the Rig, deployed 48 frames
+//! on, in its new SelectionGroup, which is active, with R Undeploy; an Attack right-clicked while it deploys, held, and
+//! a Shift-Move dropped as it ends, with feedback; and the deployed Rig's refusal to move, with feedback, until it
+//! undeploys. The panels as plain data are `command_ui::interface::tests::artillery_rig`'s.
 
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{Faction, Tick, TickInputs};
@@ -21,7 +20,6 @@ const MOBILE: ObjectKind = ObjectKind::ArtilleryRig;
 const DEPLOYED: ObjectKind = ObjectKind::ArtilleryRigDeployed;
 const DEPLOY: PanelCommand = PanelCommand::VehicleDeploy(DEPLOYED);
 const UNDEPLOY: PanelCommand = PanelCommand::VehicleDeploy(MOBILE);
-/// "Deploy 48 frames (3 s), Undeploy 48 frames."
 const FRAMES: Tick = 48;
 
 // The objects of [`rig_game`], by id.
@@ -149,12 +147,10 @@ fn lines(app: &mut App) -> Vec<String> {
         .collect()
 }
 
-/// `factions/gdo/units/artillery_rig.md > Modes`, the group switch ("**Two unit types** [...], with separate
-/// SelectionGroups"; "When the switch makes a group disappear, the group the units joined becomes active"): with the Rig
-/// and a Peacekeeper selected and the Rig's group active, its R, "Deploy", a group command, gives it a vehicle deploy
-/// order, unqueued. It stays a mobile Rig for the deploy's 48 frames and is the deployed one from the 48th tick after
-/// the one that applied the order; its group gone, the group it joined is active, not the Peacekeeper's, and R is
-/// Undeploy, "Undep.".
+/// The group switch (`factions/gdo/units/artillery_rig.md > Modes`): with the Rig and a Peacekeeper selected and the
+/// Rig's group active, its R, "Deploy", a group command, gives it a vehicle deploy order, unqueued. It stays a mobile
+/// Rig for the deploy's 48 frames and is the deployed one from the 48th tick after the one that applied the order; its
+/// group gone, the group it joined is active, not the Peacekeeper's, and R is Undeploy, "Undep.".
 #[test]
 fn r_deploys_the_rig_and_the_group_it_joins_becomes_active_with_r_undeploy() {
     let mut app = rig_game();
@@ -181,9 +177,9 @@ fn r_deploys_the_rig_and_the_group_it_joins_becomes_active_with_r_undeploy() {
     assert_eq!(command(&mut app, r()), Some((UNDEPLOY, ButtonLook::Group, "Undep.")));
 }
 
-/// While the Rig deploys its R is greyed, its bar showing the deploy's progress, and the InfoPanel says it,
-/// "Deploying: 50%" halfway (placeholder lines); R pressed meanwhile says "Still switching modes" and sends nothing
-/// ("**Undeploy is only available once deployment is complete**"). Deployed, the line is gone and R Undeploy is lit.
+/// While the Rig deploys its R is greyed, its bar showing the deploy's progress, and the InfoPanel says it, `Deploying:
+/// 50%` halfway (placeholder lines); R pressed meanwhile says `Still switching modes` and sends nothing (Undeploy is
+/// only available once deployment is complete). Deployed, the line is gone and R Undeploy is lit.
 #[test]
 fn while_the_rig_deploys_r_is_greyed_and_the_info_panel_shows_the_progress() {
     let mut app = rig_game();
@@ -213,12 +209,12 @@ fn while_the_rig_deploys_r_is_greyed_and_the_info_panel_shows_the_progress() {
     assert_eq!(command(&mut app, r()), Some((UNDEPLOY, ButtonLook::Common, "Undep.")));
 }
 
-/// `> Modes`, "Orders given while deploying": "the **last order given** [...] is **held** [...]. Shift-queued orders
-/// line up behind it as usual. At that point each order is checked against the deployed unit: one it can't carry out
-/// (e.g. **Move**, since a deployed unit can't move) is **dropped** with the usual unavailable-command feedback". While
-/// the Rig deploys, a right-click on the enemy gives it an Attack (it is judged as the type it becomes, which attacks),
-/// and a Shift right-click on the ground a Move queued behind it. As it deploys, the Move is dropped, "Cannot move while
-/// deployed" said in that tick, and the Attack runs.
+/// Orders given while deploying (`factions/gdo/units/artillery_rig.md > Modes`): the last order given is held, and
+/// Shift-queued orders line up behind it. At that point each order is checked against the deployed unit, and one it
+/// can't carry out (a Move) is dropped with the usual unavailable-command feedback. While the Rig deploys, a
+/// right-click on the enemy gives it an Attack (it is judged as the type it becomes, which attacks), and a Shift
+/// right-click on the ground a Move queued behind it. As it deploys, the Move is dropped, `Cannot move while deployed`
+/// said in that tick, and the Attack runs.
 #[test]
 fn an_attack_right_clicked_while_it_deploys_is_held_and_a_shift_move_dropped_with_feedback() {
     let mut app = rig_game();
@@ -247,9 +243,10 @@ fn an_attack_right_clicked_while_it_deploys_is_held_and_a_shift_move_dropped_wit
     assert!(held.queue.is_empty(), "the Move dropped");
 }
 
-/// `> Modes`: "**Deployed:** cannot move". Selected, the deployed Rig's Move is greyed, "Cannot move while deployed" when
-/// pressed, and a right-click on the ground gives no order and says so. Its R, "Undep.", undeploys it: meanwhile a
-/// right-click on the ground gives a Move, held, which the Rig carries out once it is mobile again, 48 frames on.
+/// A deployed Rig cannot move (`factions/gdo/units/artillery_rig.md > Modes`). Selected, the deployed Rig's Move is
+/// greyed, `Cannot move while deployed` when pressed, and a right-click on the ground gives no order and says so. Its
+/// R, "Undep.", undeploys it: meanwhile a right-click on the ground gives a Move, held, which the Rig carries out once
+/// it is mobile again, 48 frames on.
 #[test]
 fn the_deployed_rig_refuses_to_move_with_feedback_until_it_undeploys() {
     let mut app = rig_game();
@@ -334,11 +331,10 @@ fn resources(app: &App) -> (u32, u32) {
     (player.crystals, player.supplies)
 }
 
-/// Design change 0435's Verification in the client (`factions/gdo/units/artillery_rig.md > Placeholder stats`: "Cost:
-/// Factory, 250 Space Crystals **+ 5 Supplies**"; "with fewer than 5 Supplies, R is greyed"): with Advanced Mechanics
-/// and 4 Supplies, the Factory's R, "ARG", is greyed, says "Not enough Supplies" when pressed and sends nothing. With 5
-/// it trains: R sends the Train, which takes 250 Space Crystals and the 5 Supplies, and R is greyed again; X cancels it,
-/// refunding both.
+/// The Factory's cost is 250 Space Crystals and 5 Supplies, and R is greyed with fewer than 5 Supplies
+/// (`factions/gdo/units/artillery_rig.md > Placeholder stats`): with Advanced Mechanics and 4 Supplies, the Factory's
+/// R, `ARG`, is greyed, says `Not enough Supplies` when pressed and sends nothing. With 5 it trains: R sends the Train,
+/// which takes 250 Space Crystals and the 5 Supplies, and R is greyed again; X cancels it, refunding both.
 #[test]
 fn the_factorys_r_trains_an_artillery_rig_for_250_crystals_and_5_supplies() {
     use ButtonLook::{Common, Disabled};

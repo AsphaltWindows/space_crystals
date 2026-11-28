@@ -1,6 +1,6 @@
-//! Travelling behaviours (`systems/controls/behaviors.md`): `> MovingToObject` with Follow (design changes 0032 and
-//! 0033) and `> AttackMovingToLocation`; and a fight under AttackMove replayed, and saved and loaded in its middle.
-//! Patrols are in `behaviours_patrol.rs`.
+//! Travelling behaviours (`systems/controls/behaviors.md`): `> MovingToObject` with Follow (and) and `>
+//! AttackMovingToLocation`; and a fight under AttackMove replayed, and saved and loaded in its middle. Patrols are in
+//! `behaviours_patrol.rs`.
 
 use sc_sim::orders::Behaviour;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -107,8 +107,8 @@ fn spawn_tiles(t: &mut TestSim, tick: Tick, kind: ObjectKind, x: i32, y: i32) {
     );
 }
 
-/// Design change 0032's Verification: "Right-click own Peacekeeper B with A selected: A walks to B and waits within
-/// ⅛ tile. Move B: A follows and keeps following until given another order." And the follow ends when B dies.
+/// Right-click own Peacekeeper B with A selected: A walks to B and waits within ⅛ tile. Move B: A follows and keeps
+/// following until given another order. And the follow ends when B dies.
 #[test]
 fn a_move_to_a_unit_follows_it() {
     let mut t = ScenarioBuilder::new(&open()).start();
@@ -183,9 +183,8 @@ fn a_new_order_ends_a_follow() {
     assert_eq!(pos(&t, 1), stopped);
 }
 
-/// Design change 0032's Verification: "Right-click a crystal patch: the unit walks to it and its order completes
-/// there": within proximity, a gap of 8 su to the patch's tile. The same for a Supply Delivery Station, whose own
-/// tiles block the way to its centre.
+/// Right-click a crystal patch: the unit walks to it and its order completes there: within proximity, a gap of 8 su to
+/// the patch's tile. The same for a Supply Delivery Station, whose own tiles block the way to its centre.
 #[test]
 fn a_move_to_a_static_object_completes_within_proximity() {
     let mut t = ScenarioBuilder::new(&open()).start();
@@ -209,9 +208,8 @@ fn a_move_to_a_static_object_completes_within_proximity() {
     assert_eq!((pos(&t, 3), pos(&t, 4)), stands);
 }
 
-/// Design change 0033's Verification: "Right-click a crystal patch surrounded by idle enemy units: the unit stops
-/// within 2 tiles and its order completes immediately", with no re-route. (Auto-targeting is off: this is about the
-/// move.)
+/// Right-click a crystal patch surrounded by idle enemy units: the unit stops within 2 tiles and its order completes
+/// immediately. with no re-route. (Auto-targeting is off: this is about the move.)
 #[test]
 fn a_static_object_behind_a_crowd_counts_as_reached_within_two_grid_units() {
     let mut t = ScenarioBuilder::new(&open()).start();
@@ -249,9 +247,9 @@ fn a_static_object_behind_a_crowd_counts_as_reached_within_two_grid_units() {
     }
 }
 
-/// Design change 0032, "Blocked near a followed unit": stuck within `OCCUPIED_ARRIVAL_GU` (3 grid units, design
-/// change 0169) behind units that aren't moving counts as having reached it: the follower waits there, with no
-/// re-route, and follows again when the target moves on.
+/// Blocked near a followed unit: stuck within `OCCUPIED_ARRIVAL_GU` (3 grid units, design change) behind units that
+/// aren't moving counts as having reached it: the follower waits there, with no re-route, and follows again when the
+/// target moves on.
 #[test]
 fn a_follower_blocked_near_its_target_waits_without_re_routing() {
     let mut t = ScenarioBuilder::new(CORRIDOR).start();
@@ -278,9 +276,9 @@ fn a_follower_blocked_near_its_target_waits_without_re_routing() {
     assert_eq!(t.status(1), MoveStatus::Moving);
 }
 
-/// Design change 0200 (it replaces 0034's walk to the last seen position): following an enemy (a Move on it) that
-/// "goes out of the owner's vision", "the behavior completes, and the unit stops where it is", in the next tick
-/// (behaviours read the vision of the tick before). A Move never engages.
+/// (it replaces walk to the last seen position): following an enemy (a Move on it) that goes out of the owner's vision,
+/// the behavior completes, and the unit stops where it is, in the next tick (behaviours read the vision of the tick
+/// before). A Move never engages.
 #[test]
 fn a_followed_enemy_lost_in_the_fog_ends_the_follow_where_the_unit_stands() {
     let mut t = ScenarioBuilder::new(&open()).start();
@@ -307,10 +305,10 @@ fn a_followed_enemy_lost_in_the_fog_ends_the_follow_where_the_unit_stands() {
     assert!(pos(&t, 2).x > pos(&t, 1).x + gu(5.0));
 }
 
-/// The brief's "an AttackMove group engaging and resuming" (`> AttackMovingToLocation`): six Peacekeepers abreast
-/// attack-move east. Three Guards hold their position on the way. The group stops for them as they come into its
-/// reach, closes in to its own Range (beyond the Guards'), destroys them, and then goes on to its destinations:
-/// each unit's own, by the magic box, so the group arrives in the shape it had.
+/// The brief's an AttackMove group engaging and resuming (`> AttackMovingToLocation`): six Peacekeepers abreast
+/// attack-move east. Three Guards hold their position on the way. The group stops for them as they come into its reach,
+/// closes in to its own Range (beyond the Guards'), destroys them, and then goes on to its destinations: each unit's
+/// own, by the magic box, so the group arrives in the shape it had.
 #[test]
 fn an_attack_move_group_engages_on_the_way_and_resumes() {
     let mut t = ScenarioBuilder::new(&open()).start();
@@ -389,14 +387,11 @@ fn an_attack_move_group_engages_on_the_way_and_resumes() {
     assert!(exact >= 4, "{exact} of 6 stand on their own place");
 }
 
-/// `> AttackMovingToLocation` 3: "The unit does not move to chase a target if that would take it
-/// beyond AttackMoveLeashDistance (perpendicular distance from PathReference). If the target is out of weapon range
-/// and can only be reached by going beyond the leash: disengage … resume MovingToLocation". A Guard attack-moves
-/// east; a Peacekeeper it acquires on the way runs south, a little slower than the Guard follows. The Guard goes
-/// after it up to its leash, 6 grid units off its route (a step past it at most; and, since design change 0230, up
-/// to a grid unit short of it: it lets go once the way to a firing position on the Peacekeeper leaves the leash,
-/// which it judges again for every grid unit the Peacekeeper runs), lets go there and walks on to its destination.
-/// (`tests/attack_move_leash.rs` has the rest of 0180, `tests/attack_move_reach.rs` 0230.)
+/// `> AttackMovingToLocation` 3. A Guard attack-moves east; a Peacekeeper it acquires on the way runs south, a little
+/// slower than the Guard follows. The Guard goes after it up to its leash, 6 grid units off its route (a step past it
+/// at most; and, since up to a grid unit short of it: it lets go once the way to a firing position on the Peacekeeper
+/// leaves the leash, which it judges again for every grid unit the Peacekeeper runs), lets go there and walks on to its
+/// destination. (`tests/attack_move_leash.rs` has the rest of, `tests/attack_move_reach.rs`.)
 #[test]
 fn an_attack_move_breaks_off_at_its_leash_and_goes_on() {
     let mut t = ScenarioBuilder::new(&open()).start();
@@ -441,9 +436,9 @@ fn skirmish() -> TestSim {
     t
 }
 
-/// The brief's "replay hash plus save/load in the middle of an AttackMove fight": the fight is the same every
-/// time, a replay of it reproduces it, and a save taken while shots are in the air (attacks aiming, firing and
-/// cooling down, units chasing) continues exactly as the game it was taken from. The invariants hold throughout.
+/// The brief's replay hash plus save/load in the middle of an AttackMove fight: the fight is the same every time, a
+/// replay of it reproduces it, and a save taken while shots are in the air (attacks aiming, firing and cooling down,
+/// units chasing) continues exactly as the game it was taken from. The invariants hold throughout.
 #[test]
 fn an_attack_move_fight_replays_and_survives_a_save_in_its_middle() {
     let mut t = skirmish();

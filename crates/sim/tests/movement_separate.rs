@@ -1,8 +1,6 @@
-//! Idle units that overlap move apart (design change 0126, answering question Q0045 point 1;
-//! `systems/units.md > UnitCollision > Units that already overlap > Idle units push apart`; `movement::separate`):
-//! 0126's Verification, the units that are never moved, and stacks of idle units on one point. `TestSim` and the
-//! bare sims here check the invariants after every tick: I1 excuses a pair only while it has overlapped since the
-//! tick before, and I5/I7 let a unit without a goal move only while it is idle and overlapped another.
+//! Idle units that overlap move apart: The units that are never moved, and stacks of idle units on one point. `TestSim`
+//! and the bare sims here check the invariants after every tick: I1 excuses a pair only while it has overlapped since
+//! the tick before, and I5/I7 let a unit without a goal move only while it is idle and overlapped another.
 
 use sc_sim::orders::state::{Behaviour, GatherPhase};
 use sc_sim::testing::invariants::Invariants;
@@ -48,9 +46,9 @@ fn one_inside_the_other() -> TestSim {
     t
 }
 
-/// 0126's Verification: "Stop a gathering Drone while it's inside another Drone; if both are idle they drift apart
-/// until both are clickable separately." Both are stopped: both move, away from each other, until their boxes no
-/// longer overlap, and no farther. Then they stand for good.
+/// Stop a gathering Drone while it's inside another Drone; if both are idle they drift apart until both are clickable
+/// separately. Both are stopped: both move, away from each other, until their boxes no longer overlap, and no farther.
+/// Then they stand for good.
 #[test]
 fn two_idle_drones_inside_each_other_drift_apart() {
     let mut t = one_inside_the_other();
@@ -83,8 +81,8 @@ fn two_idle_drones_inside_each_other_drift_apart() {
     }
 }
 
-/// 0126's Verification: "Stop it inside a still-mining Drone: only the stopped (idle) one moves off." The mining
-/// Drone has a command: it neither moves nor stops mining, and takes its load to the node afterwards.
+/// Stop it inside a still-mining Drone: only the stopped (idle) one moves off. The mining Drone has a command: it
+/// neither moves nor stops mining, and takes its load to the node afterwards.
 #[test]
 fn a_drone_stopped_inside_a_mining_drone_moves_off_alone() {
     let mut t = one_inside_the_other();
@@ -120,9 +118,9 @@ fn a_drone_stopped_inside_a_mining_drone_moves_off_alone() {
     );
 }
 
-/// "Units with an active command (incl. Hold Position, mining) are not moved": a Drone on Hold Position inside a
-/// mining Drone stays where it is, and so does the miner, for as long as the mining lasts (0106's rule for units
-/// with orders: nothing is pushed apart).
+/// Units with an active command (incl. Hold Position, mining) are not moved: a Drone on Hold Position inside a mining
+/// Drone stays where it is, and so does the miner, for as long as the mining lasts (rule for units with orders: nothing
+/// is pushed apart).
 #[test]
 fn a_unit_with_a_command_is_never_moved_off() {
     let mut t = one_inside_the_other();
@@ -178,9 +176,9 @@ fn separates_within(sim: &mut Sim, half: f32, limit: Tick) -> Tick {
     panic!("still stacked after {limit} ticks");
 }
 
-/// "Units never stay stacked indefinitely": 2, 3, 5 and 8 idle Drones on one point come apart within the
-/// documented bound of `movement::separate`, 18 ticks for each unit but the first (36 su at 2 su a tick), without
-/// ever entering a unit they didn't overlap (I1), and then stand. Peacekeepers too, 24 su wide: 12 ticks each.
+/// Units never stay stacked indefinitely: 2, 3, 5 and 8 idle Drones on one point come apart within the documented bound
+/// of `movement::separate`, 18 ticks for each unit but the first (36 su at 2 su a tick), without ever entering a unit
+/// they didn't overlap (I1), and then stand. Peacekeepers too, 24 su wide: 12 ticks each.
 #[test]
 fn a_stack_of_idle_units_on_one_point_separates_within_the_bound() {
     for (kind, half, each) in [(DRONE, HALF, 18), (ObjectKind::Peacekeeper, 12.0, 12)] {

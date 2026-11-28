@@ -1,6 +1,6 @@
 //! Supplies in the client: an Agent's right-click on a Supply Delivery Station is Gather
-//! (`factions/syndicate/units/agent.md > Right-Click Resolution`: "Supply Delivery Station → Gather supplies"), and
-//! the placeholder notice of an empty station (design change 0256 point 3, `space_crystals::hud::notices`).
+//! (`factions/syndicate/units/agent.md > Right-Click Resolution`), and the placeholder notice of an empty station
+//! (`space_crystals::hud::notices`).
 
 use space_crystals::hud::notices::{StationNotice, StationNoticeView};
 use space_crystals::sim_driver::SimEventMessage;
@@ -46,8 +46,8 @@ fn station_empty(app: &mut App, owner: PlayerId) -> u32 {
     tick
 }
 
-/// Design change 0256 point 3: "the owner gets a notification", placeholder: the local player sees the notice of
-/// their own empty station, for `FeedbackTuning::notice_ticks` from the tick it emptied; not another player's.
+/// The owner gets a notification. placeholder: the local player sees the notice of their own empty station, for
+/// `FeedbackTuning::notice_ticks` from the tick it emptied; not another player's.
 #[test]
 fn the_empty_station_notice_shows_for_its_owner_for_a_while() {
     let mut app = game();

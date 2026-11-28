@@ -1,9 +1,8 @@
 //! A Drone's S, Set Drop-off (`factions/colonists/units/drone.md > Set Drop-off Location`, `> Drone
-//! ObjectInterfaceState`; design change 0124: "Drone: Q Move, A Deploy, S Set Drop-off, X Stop", W Deploy since
-//! design change 0398): S enters
+//! ObjectInterfaceState`; Drone: Q Move, A Deploy, S Set Drop-off, X Stop, W Deploy since design change): S enters
 //! AwaitingTarget\[SetDropOffLocation\], and a left-click on an own Egress Node makes it the AssignedDropOff of the
-//! selected Drones (`sc_sim::Ability::SetDropOff`, to every selected Drone: question Q0040 point 9), back in
-//! DefaultState. "Does not interrupt current mining/movement — only updates AssignedDropOff."
+//! selected Drones (`sc_sim::Ability::SetDropOff`, to every selected Drone:, back in DefaultState. Does not interrupt
+//! current mining/movement — only updates AssignedDropOff.
 
 use sc_sim::Ability;
 
@@ -92,10 +91,10 @@ fn a_drone_on_its_way_back_takes_its_load_to_the_new_drop_off() {
     assert_eq!(orders(&app).len(), 1, "no order but the Gather");
 }
 
-/// `systems/controls/interface.md > AwaitingTarget[CommandType]` with Set Drop-off pending, its S lit up: a
-/// click on anything but an own Egress Node (the patch, the ground, an own portal, an enemy structure), under the
-/// Inactive pointer, is ignored, the target still awaited, and the feedback line says so. Escape
-/// cancels, and so does a right-click, which orders nothing ("Escape or right-click cancels").
+/// `systems/controls/interface.md > AwaitingTarget[CommandType]` with Set Drop-off pending, its S lit up: a click on
+/// anything but an own Egress Node (the patch, the ground, an own portal, an enemy structure), under the Inactive
+/// pointer, is ignored, the target still awaited, and the feedback line says so. Escape cancels, and so does a
+/// right-click, which orders nothing.
 #[test]
 fn set_drop_off_ignores_an_invalid_target_and_escape_or_a_right_click_cancels_it() {
     let mut app = gathering_game();

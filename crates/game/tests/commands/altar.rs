@@ -1,9 +1,9 @@
-//! The Altar's panel in the client (slice M5-N1b; `factions/cults/augmentation.md > Altar >
-//! ObjectInterfaceState[Altar]`): units right-clicked into it, then "a three-stage selection: **unit type → current
-//! AugmentationState → Augmentation to apply**", each stage with its counts, its orders queued one per press, the menu
+//! The Altar's panel in the client (`factions/cults/augmentation.md > Altar >
+//! ObjectInterfaceState[Altar]`): units right-clicked into it, then a three-stage selection (unit type, current
+//! AugmentationState, Augmentation to apply), each stage with its counts, its orders queued one per press, the menu
 //! staying open, and the InfoPanel showing the AugmentationQueue (`> Altar > AltarInstanceState`); a fully augmented
 //! unit's Release, X's refund, A's Eject All and the rally point. The panel as plain data is the unit tests'
-//! (`command_ui/interface/tests/altar.rs`), the augmenting itself the sim's (`crates/sim/tests/altar`).
+//! (`command_ui/interface/tests/altar.rs`), the augmenting itself the sim's (`altar`).
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -38,9 +38,8 @@ const FULLY_AUGMENTED: u32 = 5;
 const RALLY_AT: Vec2 = Vec2::new(820.0, 700.0);
 
 /// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does, with 1000 Space Crystals: an Altar,
-/// three Militants and a fully augmented Disciple, which a box selects and a right-click on the Altar sends in
-/// (`> Altar > Entry`: "Any Cults infantry (Recruit, Militant, Gunner, Disciple) can enter the Altar"; the Enter
-/// pointer over it); returned once they are all inside.
+/// three Militants and a fully augmented Disciple, which a box selects and a right-click on the Altar sends in (any
+/// Cults infantry can enter, `> Altar > Entry`; the Enter pointer over it); returned once they are all inside.
 fn altar_game() -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
@@ -72,11 +71,10 @@ fn altar_game() -> App {
     app
 }
 
-/// Design change 0391's Verification: "Queue Enhanced Constitution on a Recruit in the Altar: it exits augmented about
-/// 3 s later." A Recruit right-clicked into the Altar; with the Altar selected, Q, Q, Q (AugmentMenu\[Recruit\], its
-/// Unaugmented tile, Enhanced Constitution) queues the order for 25 Space Crystals, and the Recruit comes out 48 frames
-/// later, 3 s at 16 a second, with Enhanced Constitution, at 60 MaxHP and full (`factions/cults/augmentation.md >
-/// Constitution and Metabolism`).
+/// Enhanced Constitution queued on a Recruit in the Altar: it exits augmented about 3 s later. A Recruit right-clicked
+/// into the Altar; with the Altar selected, Q, Q, Q (AugmentMenu\[Recruit\], its Unaugmented tile, Enhanced
+/// Constitution) queues the order for 25 Space Crystals, and the Recruit comes out 48 frames later, 3 s at 16 a second,
+/// with Enhanced Constitution, at 60 MaxHP and full (`factions/cults/augmentation.md > Constitution and Metabolism`).
 #[test]
 fn q_q_q_gives_a_recruit_enhanced_constitution_3_s_later() {
     const RECRUIT_ID: u32 = 2;
@@ -107,11 +105,10 @@ fn q_q_q_gives_a_recruit_enhanced_constitution_3_s_later() {
     assert_eq!(out(&app, RECRUIT_ID), (RECRUIT, augmented, Some(60.0), Some(60.0)));
 }
 
-/// Design change 0400 (`systems/controls/interface.md > CommandPanel > Standard Slot Assignments > Right-click in
-/// multi-stage menus`): in a menu a right-click "does its **normal right-click** for the selection (e.g. [...] sets a
-/// building's rally point), and the menu **stays open**". In AugmentMenu\[Militant, Unaugmented\] the pointer previews
-/// the Altar's rally point, Move, and a right-click on the ground sets it there; the menu is still open, and Escape
-/// goes back one stage.
+/// In a menu a right-click does its normal right-click for the selection (such as setting a building's rally point),
+/// and the menu stays open (`systems/controls/interface.md > CommandPanel > Standard Slot Assignments > Right-click in
+/// multi-stage menus`). In AugmentMenu\[Militant, Unaugmented\] the pointer previews the Altar's rally point, Move, and
+/// a right-click on the ground sets it there; the menu is still open, and Escape goes back one stage.
 #[test]
 fn a_right_click_in_the_augment_menu_sets_the_rally_point_and_keeps_the_menu_open() {
     let mut app = altar_game();
@@ -142,15 +139,14 @@ fn out(app: &App, id: u32) -> (ObjectKind, Augmentation, Option<f32>, Option<f32
     (o.kind, o.augmentation, o.hp, o.max_hp_with(sim.research()))
 }
 
-/// The acceptance's one augmentation (`> Altar > Augmentation Orders`: "Cost and time per order type (placeholder,
-/// designer 2026-11-26): **Enhanced Constitution** and **Improved Metabolism**: 25 Space Crystals, **48 frames (3 s)**
-/// each", design change 0391), by keys: the DefaultState shows each type with its count, the Recruit's and the Gunner's
-/// greyed, saying so, and X greyed with nothing to cancel; W opens AugmentMenu\[Militant\], its Unaugmented tile 3 and
-/// the others 0; Q opens AugmentMenu\[Militant, Unaugmented\]: Q Enhanced Constitution, W Improved Metabolism, E Both,
-/// A Release, Z Back. Q queues one order for 25 Space Crystals, the menu staying open, and the InfoPanel shows it under
-/// way and the queue; the Militant that went in first comes out of side C 48 frames later with Enhanced Constitution,
-/// MaxHP 60 (`factions/cults/augmentation.md > Constitution and Metabolism`), and walks to the rally point the
-/// right-click set. Z goes back a stage at a time, the counts following.
+/// One augmentation (`> Altar > Augmentation Orders`: 25 Space Crystals, 48 frames, a placeholder), by keys: the
+/// DefaultState shows each type with its count, the Recruit's and the Gunner's greyed, saying so, and X greyed with
+/// nothing to cancel; W opens AugmentMenu\[Militant\], its Unaugmented tile 3 and the others 0; Q opens
+/// AugmentMenu\[Militant, Unaugmented\]: Q Enhanced Constitution, W Improved Metabolism, E Both, A Release, Z Back. Q
+/// queues one order for 25 Space Crystals, the menu staying open, and the InfoPanel shows it under way and the queue;
+/// the Militant that went in first comes out of side C 48 frames later with Enhanced Constitution, MaxHP 60
+/// (`factions/cults/augmentation.md > Constitution and Metabolism`), and walks to the rally point the right-click set.
+/// Z goes back a stage at a time, the counts following.
 #[test]
 fn w_q_q_augments_a_militant_which_walks_to_the_rally_point() {
     use ButtonLook::{Back, Common, Disabled};
@@ -295,13 +291,12 @@ fn w_q_q_augments_a_militant_which_walks_to_the_rally_point() {
     assert_eq!(buttons(&mut app)[1].3, Some(2));
 }
 
-/// Design change 0337 (`> ObjectInterfaceState[Altar] > AugmentMenu[UnitType]`: "**R: Fully augmented** — enabled when
-/// there are any (only Release is possible)"): R, R shows A Release alone, which brings the Disciple out unchanged,
-/// free, in the fourth tick of its Release (4 frames). E and Q in AugmentMenu\[Militant, Unaugmented\] queue Both and
-/// Enhanced Constitution, 75 Space Crystals, two Militants reserved; X, in DefaultState, takes back the last, refunding
-/// its 25 (`> Augmentation Orders`: "Cancel Production (X) removes the last queued order and refunds it"), its Militant
-/// free again; and A, Eject All, sends every free unit out, the one under Both staying inside, greyed once none is
-/// left.
+/// R: Fully augmented, enabled when there are any, only Release possible (`> ObjectInterfaceState[Altar] >
+/// AugmentMenu[UnitType]`): R, R shows A Release alone, which brings the Disciple out unchanged, free, in the fourth
+/// tick of its Release (4 frames). E and Q in AugmentMenu\[Militant, Unaugmented\] queue Both and Enhanced
+/// Constitution, 75 Space Crystals, two Militants reserved; X, in DefaultState, takes back the last, refunding its 25
+/// (`> Augmentation Orders`), its Militant free again; and A, Eject All, sends every free unit out, the one under Both
+/// staying inside, greyed once none is left.
 #[test]
 fn r_releases_the_fully_augmented_x_refunds_and_a_ejects_the_free_units() {
     use ButtonLook::{Back, Common, Disabled};

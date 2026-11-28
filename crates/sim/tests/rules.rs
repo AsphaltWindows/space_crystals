@@ -1,4 +1,4 @@
-//! Games on other rules than the built-in ones (`DebugCommand::SetRules`, plan decision T66, `sim/rules.rs`),
+//! Games on other rules than the built-in ones (`DebugCommand::SetRules`, `sim/rules.rs`),
 //! in a test program of their own: the rules a game reads are the process's (`sc_sim::ruleset`, the current
 //! generation), and the `sim` program's tests all play at once on the built-in ones. Each test here holds
 //! [`one_at_a_time`] for all of its games, so that no two games on different rules step at once.
@@ -347,16 +347,15 @@ fn rules_that_change_more_than_numbers_are_refused() {
     assert_eq!(check(&off, &numbers), Err(Reject::DebugDisabled));
 }
 
-/// A Tunnel's air doors tuned past the map's edge (the brief: "A Tunnel by the map's edge may put its exit
-/// door's Phantom partly off the map [...] it never ends up placed off it"; `systems/units.md > Air Collision > Map
-/// edge`: "HoverCraft stay inside the map"): with `Tunnel::air_door_offset_su` at 200 su, from 52, a door lies 72 su
-/// beyond its Tunnel's footprint, and an aircraft goes in and comes out at the nearest point at which its box lies on
-/// the map (`network::door_spot`). Player 1's two Tier 3 Tunnels on a 40 × 24 map, unturned: one against the east edge,
-/// its air exit door (towards Side B) at x = 2632, past the edge at 2560, and one against the west edge, its air entry
-/// door (towards Side D) at x = -72. A Phantom right-clicks the west one: it flies to the entry door's spot, its half
-/// of 22 su from the edge, descends there for its 16 frames and goes in; ejected at the east one once its transit is
-/// over, it comes out at the exit door's spot, 22 su from the east edge, and rises there. Its box is on the map in
-/// every tick.
+/// A Tunnel's air doors tuned past the map's edge (the brief: A Tunnel by the map's edge may put its exit door's
+/// Phantom partly off the map [...] it never ends up placed off it; `systems/units.md > Air Collision > Map edge`):
+/// with `Tunnel::air_door_offset_su` at 200 su, from 52, a door lies 72 su beyond its Tunnel's footprint, and an
+/// aircraft goes in and comes out at the nearest point at which its box lies on the map (`network::door_spot`). Player
+/// 1's two Tier 3 Tunnels on a 40 × 24 map, unturned: one against the east edge, its air exit door (towards Side B) at
+/// x = 2632, past the edge at 2560, and one against the west edge, its air entry door (towards Side D) at x = -72. A
+/// Phantom right-clicks the west one: it flies to the entry door's spot, its half of 22 su from the edge, descends
+/// there for its 16 frames and goes in; ejected at the east one once its transit is over, it comes out at the exit
+/// door's spot, 22 su from the east edge, and rises there. Its box is on the map in every tick.
 #[test]
 fn air_doors_tuned_past_the_map_s_edge_keep_the_aircraft_on_the_map() {
     let _one = one_at_a_time();

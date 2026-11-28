@@ -1,11 +1,10 @@
-//! Orders on remembered objects (`core/vision.md > Explored > Targeting remembered objects`, design change 0139,
-//! which answers question Q0017 point 2): a structure the player saw, out of its sight now, is a target of a
-//! right-click (its default order, `Sim::default_order`) and of Attack and Move. "The order goes to the object's
-//! **last-known position**." Once the units see the place, the order carries on if the object stands, and ends "the
-//! way it would for a vanished target" if it doesn't: "the unit stops there and takes its next queued order or
-//! idles". "Nothing about the real state leaks": until the place is seen, the units walk the same, tick by tick,
-//! whether or not the object still stands, and the gate takes the same orders. (Rally points on remembered
-//! structures: `production/rally.rs`; the gate's rule for each kind of target: `behaviours_gate.rs`.)
+//! Orders on remembered objects (`core/vision.md > Explored > Targeting remembered objects`): a structure the player
+//! saw, out of its sight now, is a target of a right-click (its default order, `Sim::default_order`) and of Attack and
+//! Move. The order goes to the object's last-known position. Once the units see the place, the order carries on if the
+//! object stands, and ends the way it would for a vanished target if it doesn't: the unit stops there and takes its
+//! next queued order or idles. Nothing about the real state leaks: until the place is seen, the units walk the same,
+//! tick by tick, whether or not the object still stands, and the gate takes the same orders. (Rally points on
+//! remembered structures: `production/rally.rs`; the gate's rule for each kind of target: `behaviours_gate.rs`.)
 //!
 //! Every `TestSim` checks the invariants I1–I7 and V1 after each tick.
 
@@ -126,10 +125,10 @@ fn remembers(t: &TestSim) -> bool {
     t.sim().vision().player(P1).unwrap().record(GENERATOR).is_some()
 }
 
-/// Design change 0139: Peacekeepers right-clicked onto a remembered enemy building attack it. They walk to its
-/// last-known position, a move to the point, engaging nothing on the way (so nothing reads the building); the unit
-/// sent to it with a Move walks there the same way. Once they see the Generator standing, the attackers engage it and
-/// shoot it, and the mover goes on to it and stops within proximity.
+/// Peacekeepers right-clicked onto a remembered enemy building attack it. They walk to its last-known position, a move
+/// to the point, engaging nothing on the way (so nothing reads the building); the unit sent to it with a Move walks
+/// there the same way. Once they see the Generator standing, the attackers engage it and shoot it, and the mover goes
+/// on to it and stops within proximity.
 #[test]
 fn peacekeepers_walk_to_a_remembered_building_and_attack_it_if_it_stands() {
     let mut t = remembered();
@@ -170,13 +169,13 @@ fn peacekeepers_walk_to_a_remembered_building_and_attack_it_if_it_stands() {
     assert!(gap <= sc_sim::tuning::orders::BUILTIN.proximity_su, "{gap}");
 }
 
-/// Design change 0139, "Nothing about the real state leaks", and its Verification: "Right-click a remembered enemy
-/// building with Peacekeepers: they walk there and attack if it still stands, or stop on arrival if it was destroyed
-/// unseen." Two games: in the second the Generator is destroyed in the fog in the tick after the orders. Until the
-/// units see its place, they walk the same in both, tick by tick (position, move and orders), with the Generator
-/// Remembered to player 1 in both, the same default order on it, and the gate taking the same orders on it. In the
-/// game where it is gone, seeing its place ends the orders on it there: the attacker without a queue and the mover
-/// stop and idle, and unit 1 takes its queued Move.
+/// Nothing about the real state leaks, and its Verification: Right-click a remembered enemy building with Peacekeepers:
+/// they walk there and attack if it still stands, or stop on arrival if it was destroyed unseen. Two games: in the
+/// second the Generator is destroyed in the fog in the tick after the orders. Until the units see its place, they walk
+/// the same in both, tick by tick (position, move and orders), with the Generator Remembered to player 1 in both, the
+/// same default order on it, and the gate taking the same orders on it. In the game where it is gone, seeing its place
+/// ends the orders on it there: the attacker without a queue and the mover stop and idle, and unit 1 takes its queued
+/// Move.
 #[test]
 fn the_walk_to_a_remembered_building_is_the_same_whether_or_not_it_stands() {
     let mut games: Vec<TestSim> = (0..2).map(|_| remembered()).collect();
@@ -264,10 +263,10 @@ fn the_walk_to_a_remembered_building_is_the_same_whether_or_not_it_stands() {
     );
 }
 
-/// The gate judges a remembered object by its record (design change 0139: no leak of the real state): an Attack on
-/// a remembered patch is `NotAttackable` whether or not the patch still exists, and a Move to it is taken; an object
-/// the player never saw stays out of reach (`NotVisible`, or `UnknownObject` for an id that names nothing): player
-/// 2's Generator, of its starting layout, never pre-known.
+/// The gate judges a remembered object by its record (no leak of the real state): an Attack on a remembered patch is
+/// `NotAttackable` whether or not the patch still exists, and a Move to it is taken; an object the player never saw
+/// stays out of reach (`NotVisible`, or `UnknownObject` for an id that names nothing): player 2's Generator, of its
+/// starting layout, never pre-known.
 #[test]
 fn the_gate_takes_remembered_objects_by_their_records() {
     let scenario = ScenarioBuilder::new(&format!("{}\n", ".".repeat(40)).repeat(12))

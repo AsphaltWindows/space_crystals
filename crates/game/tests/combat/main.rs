@@ -108,7 +108,7 @@ fn effects_visible(app: &mut App) -> bool {
 }
 
 /// A Peacekeeper and a Guard, 160 su apart, attack each other: the Peacekeeper's first shot lands 2 ticks after the
-/// orders (Aim 2, Firing 1), the Guard's 4 (Aim 4, its laser rifle: design change 0186), and each leaves a tracer for
+/// orders (Aim 2, Firing 1), the Guard's 4 (Aim 4, its laser rifle), and each leaves a tracer for
 /// `FeedbackTuning::tracer_ticks`; the hits leave HP bars; the Guard's third hit of 17 kills the Peacekeeper, which
 /// leaves a marker for `FeedbackTuning::death_marker_ticks`. A selected unit shows its HP bar even at full HP. A second
 /// Peacekeeper of player 1 stands by, so that player 1 still sees the Guard once the first is dead; with auto-targeting
@@ -192,13 +192,13 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
     assert!(effects_visible(&mut app), "the Guard's HP bar stays");
 }
 
-/// Slice M3-B (`systems/combat.md > Shields > Display`, design change 0148: "a shield bar sits directly above the HP
-/// bar of every object with Shields"): an object that has Shields gets a shield bar with its HP bar, filled with the
+/// A shield bar sits directly above the HP bar of every object with Shields (`systems/combat.md > Shields > Display`):
+/// an object that has Shields gets a shield bar with its HP bar, filled with the
 /// share of its MaxShields it has left, and shows them while its Shields alone are short; one without Shields has no
 /// shield bar. Player 2's Peacekeeper shoots player 1's Sabre Legionnaire, 160 su off: its 10 take the Sabre's 10
 /// Shields and no HP, so the Sabre's bars show with its HP full, and 0.25 of the Shields back by the end of the tick
 /// (`systems/combat.md > ShieldRegenRate`). Once the Peacekeeper stops, the Shields regenerate to full and the bars go;
-/// player 2's Guard, which stands by, selected, shows its HP bar alone. (A Guard's 18, design change 0186, would take
+/// player 2's Guard, which stands by, selected, shows its HP bar alone. (A Guard's 18, would take
 /// HP too.)
 #[test]
 fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
@@ -235,8 +235,8 @@ fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
     assert_eq!(shown, [(1.0, None)]);
 }
 
-/// Slice M5-N4a (`factions/cults/units/disciple.md > Placeholder stats`: "Energy - MaxEnergy 200; starts at 50;
-/// regenerates 0.5 per second"): a unit with an energy pool gets an energy bar with its HP bar, under it, filled with
+/// A unit with an energy pool (`factions/cults/units/disciple.md > Placeholder stats`) gets an energy bar with its HP
+/// bar, under it, filled with
 /// the share of its MaxEnergy it has: a Disciple's 50 of 200 as it comes into the game, 50.5 a second later. Its bars
 /// show as the HP bar does, while it is selected or damaged: energy short of its maximum isn't damage (Placeholder, not
 /// in the design). A unit without an energy pool, a Peacekeeper beside it, selected too, has no energy bar.
@@ -259,9 +259,9 @@ fn a_disciple_shows_an_energy_bar_under_its_hp_bar() {
     assert_eq!(shown(&app), [(1.0, Some(50.5 / 200.0)), (1.0, None)]);
 }
 
-/// An aircraft's ammo shows as pips under its HP bar (plan §GH1: "the Hornet's ammo pips"; Placeholder, not
-/// in the design's art): a Hornet's missiles left of its 5 (`factions/gdo/units/hornet.md > AttackAttributes`: "Ammo: **5
-/// missiles**"), 2 once it has fired three at a Prospector. Its bars show as the HP bar does, while it is selected or
+/// An aircraft's ammo shows as pips under its HP bar (Placeholder, not
+/// in the design's art): a Hornet's missiles left of its 5 (`factions/gdo/units/hornet.md > AttackAttributes`), 2 once
+/// it has fired three at a Prospector. Its bars show as the HP bar does, while it is selected or
 /// damaged; a Peacekeeper beside it, selected too, has no pips.
 #[test]
 fn a_hornet_shows_its_missiles_left_as_pips_under_its_hp_bar() {
@@ -295,13 +295,12 @@ fn a_hornet_shows_its_missiles_left_as_pips_under_its_hp_bar() {
     assert_eq!(pips(&app), [Some((2, 5)), None, None], "and the Prospector, damaged");
 }
 
-/// A carrier's passengers show as pips over its HP bar, to its owner (plan §ST1: "the passenger pips";
-/// Placeholder, not in the design's art): a Subterranean Transport's places taken of its 4
-/// (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "**Capacity 4** infantry"), none and then
+/// A carrier's passengers show as pips over its HP bar, to its owner (Placeholder, not in the design's art): a
+/// Subterranean Transport's places taken of its 4
+/// (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`), none and then
 /// 2 once two Guards have boarded it. Its bars show as the HP bar does, while it is selected or damaged; player 2's
 /// Transport, which player 1 sees and selects, shows player 1 no pips, nor does a Guard
-/// (`systems/mechanics/carrying.md > Passengers`: "**to its owner only**"; design change 0469's Verification 2, "An
-/// opponent selecting the Transport sees no pips").
+/// (`systems/mechanics/carrying.md > Passengers`).
 #[test]
 fn a_transport_shows_its_passengers_as_pips_over_its_hp_bar_to_its_owner() {
     const TRANSPORT: ObjectId = ObjectId(1);
@@ -341,8 +340,8 @@ fn a_transport_shows_its_passengers_as_pips_over_its_hp_bar_to_its_owner() {
     assert_eq!(pips(&app), [Some((2, 4)), None], "the boarded Guard off the map");
 }
 
-/// A structure's bars lie along the top edge of its footprint, as wide as it (placeholder look; slice M3-K2's
-/// walkthrough found them unit-sized, inside the building). Player 1's Barracks, 3 × 2 tiles, selected, shows its HP
+/// A structure's bars lie along the top edge of its footprint, as wide as it (placeholder look). Player 1's Barracks, 3
+/// × 2 tiles, selected, shows its HP
 /// bar 192 su wide, centred over it, just above its top edge, clear of its selection frame, which lies inside it.
 #[test]
 fn a_structure_shows_its_bar_along_the_top_of_its_footprint() {
@@ -379,7 +378,7 @@ fn a_structure_shows_its_bar_along_the_top_of_its_footprint() {
     );
 }
 
-/// Design change 0207: every Syndicate laser is drawn red, whoever fires it, and other shots as tracers in their
+/// Every Syndicate laser is drawn red, whoever fires it, and other shots as tracers in their
 /// shooter's colour. Player 1 (blue) has a Guard and an Agent; both attack player 2's Peacekeeper. The Guard's laser
 /// rifle is a red laser, drawn red; the Agent's pistol, its first shot 4 ticks after the order (Aim 3, Fire 1), is a
 /// tracer like the Peacekeeper's. The Laser Turret's laser is red too.
@@ -436,13 +435,13 @@ fn a_guards_laser_is_drawn_red() {
     assert_eq!(ShotStyle::of(Some(ObjectKind::LaserTurret)), ShotStyle::RedLaser);
 }
 
-/// The Grenadier's grenade is no laser (design change 0207 makes the Syndicate's lasers red) and no shot:
-/// a projectile in its thrower's style ([`ShotStyle::Grenade`], plan decision T52: "The styles come from each kind's
-/// client module"), drawn from its launch to where it lands, and then a blast there. Player 1's Grenadier attacks
+/// The Grenadier's grenade is no laser and no shot:
+/// a projectile in its thrower's style ([`ShotStyle::Grenade`]; the styles come from each kind's
+/// client module), drawn from its launch to where it lands, and then a blast there. Player 1's Grenadier attacks
 /// player 2's Peacekeeper, 160 su east: its grenade leaves at the end of its Firing (Aim 6, Firing 2) and lands 20
 /// ticks later (160 su at 8 su per tick); it leaves no tracer, and the projectile shows to player 1, who sees it fly.
-/// Where it lands a blast shows, of the grenade's radius (`factions/syndicate/units/grenadier.md`: "AoE radius: 40
-/// space units"), and the Peacekeeper takes its hit.
+/// Where it lands a blast shows, of the grenade's radius (`factions/syndicate/units/grenadier.md`), and the
+/// Peacekeeper takes its hit.
 #[test]
 fn a_grenadiers_grenade_flies_as_a_grenade_and_blasts_where_it_lands() {
     let (thrower, target) = (ObjectId(1), ObjectId(2));
@@ -509,8 +508,8 @@ fn drawn_in(app: &mut App, color: Color) -> bool {
     (colors.iter()).any(|c| c[3] > 0.0 && (0..3).all(|i| (c[i] - rgb[i]).abs() < 1e-4))
 }
 
-/// Design change 0445: the Rocketman's missiles burst as area damage (`factions/gdo/units/rocketman.md`: "an
-/// AoERadius of **32 su**"), each burst the grenade's blast at that radius, its ring in its shooter's colour. Player
+/// The Rocketman's missiles burst as area damage (`factions/gdo/units/rocketman.md`), each burst the grenade's blast at
+/// that radius, its ring in its shooter's colour. Player
 /// 1's Rocketman attacks player 2's Peacekeeper, 256 su east: its missile flies 16 ticks (16 su a tick) and bursts
 /// there, on the ground, a ring in player 1's blue. Then it locks onto player 2's Sparrow, circling far off: its locked
 /// missile, whose flight the client keeps none of (it homes), bursts on the Sparrow, in the air at its flight, in the
@@ -592,9 +591,9 @@ fn sim_event(app: &mut App, event: SimEvent) {
         .write(SimEventMessage { tick, event });
 }
 
-/// Design change 0182 (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`): an Attack
-/// its unit can't carry out, the target inside the unit's MinRange and the unit unable to move (a deployed Artillery
-/// Rig), fails "with feedback ("Target too close"; same channel as other refusals)": the feedback band shows it, for
+/// An Attack its unit can't carry out, the target inside the unit's MinRange and the unit unable to move (a deployed
+/// Artillery Rig), fails with feedback (`systems/controls/command_behaviors.md > AttackingObject > Target inside
+/// MinRange`): the feedback band shows it, for
 /// `FeedbackTuning::feedback_ticks`, when it is the local player's unit, and not for another player's. No type has a
 /// MinRange yet, so the sim's event is handed to the client as the sim driver would.
 #[test]

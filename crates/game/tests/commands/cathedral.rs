@@ -1,12 +1,13 @@
-//! The Cathedral's panel in the client (slice M5-N4a; `factions/cults/structures/cathedral.md > Placeholder stats`:
-//! "Panel like the Armory's (choose a kind with Q/W/E/R first, then; README > Choosing Recruits, Release and Eject
-//! All): **Q: Train Disciple**, **A: Release** in the kind menu"): Recruits right-clicked into it, a kind of Recruit
-//! first, with the count of its free Recruits inside, then KindMenu\[kind\], whose Q trains a Disciple, the menu staying
-//! open; and the Disciple that comes out: its panel (`factions/cults/units/disciple.md > Placeholder stats`:
-//! "BasicCombatUnitInterfaceState, plus **R: Shroud** and **F: Mirage**"; its Mirage is `mirage`'s, slice M6-CM),
+//! The Cathedral's panel in the client (`factions/cults/structures/cathedral.md > Placeholder stats`): Recruits
+//! right-clicked into it, a kind of Recruit
+//! first, with the count of its free Recruits inside, then KindMenu\[kind\], whose Q trains a Disciple, the menu
+//! staying
+//! open; and the Disciple that comes out: its panel (`factions/cults/units/disciple.md > Placeholder stats`; its Mirage
+//! is `mirage`'s),
 //! whose R gives it a Shroud order, its
-//! InfoPanel's energy, and its right-click on an enemy, a move, as it has no weapon. The panels as plain data are the unit tests' (`command_ui/interface/tests/cathedral.rs`),
-//! the training itself the sim's (`crates/sim/tests/cathedral`), the energy bar `combat`'s.
+//! InfoPanel's energy, and its right-click on an enemy, a move, as it has no weapon. The panels as plain data are the
+//! unit tests' (`command_ui/interface/tests/cathedral.rs`),
+//! the training itself the sim's (`cathedral`), the energy bar `combat`'s.
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -29,15 +30,15 @@ const DISCIPLE: ObjectKind = ObjectKind::Disciple;
 
 /// The objects of [`cathedral_game`], by id, and where they are drawn (the map is flat). The Cathedral, unturned, has
 /// its entrance, side B, to the east and its exit, side C, to the west, as the Armory's
-/// (`factions/cults/structures/cathedral.md > Placeholder stats`: "EntranceSide B, ExitSide C (like the Armory)").
+/// (`factions/cults/structures/cathedral.md > Placeholder stats`).
 const CATHEDRAL: u32 = 1;
 const CATHEDRAL_AT: Vec2 = Vec2::new(1120.0, 832.0); // tiles (16, 12) to (18, 13): x 1024 to 1216
 const RECRUITS: [u32; 2] = [2, 3];
 
-/// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does, with 1000 Space Crystals: a
-/// Cathedral and two Recruits, which a box selects and a right-click on the Cathedral sends in
-/// (`factions/cults/structures/cathedral.md > Training`: "Recruits enter the Cathedral and join an internal pool"; the
-/// Enter pointer over it); returned once they are both inside. Player 2, an enemy, has nothing yet.
+/// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does, with 1000 Space Crystals: a Cathedral
+/// and two Recruits, which a box selects and a right-click on the Cathedral sends in
+/// (`factions/cults/structures/cathedral.md > Training`; the Enter pointer over it); returned once they are both
+/// inside. Player 2, an enemy, has nothing yet.
 fn cathedral_game() -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
@@ -71,12 +72,12 @@ fn info_lines(app: &mut App) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// `factions/cults/structures/cathedral.md > Training`: "**Disciple**: 1 Recruit, 75 Space Crystals, 320 frames (20
-/// seconds)". The Cathedral's DefaultState shows each kind with its count of free Recruits inside, the kinds it has none
-/// of greyed, and X greyed with nothing to cancel; Q opens KindMenu\[Plain\]: Q Train Disciple, A Release, Z Back. Q
-/// queues one Disciple for 75 Space Crystals, the menu staying open; the Recruit that went in first comes out of side C
-/// 320 frames later a Disciple, with its 50 energy of 200 (`factions/cults/units/disciple.md > Placeholder stats`:
-/// "Energy - MaxEnergy 200; starts at 50"), and its panel and its InfoPanel show it.
+/// Training a Disciple takes 1 Recruit, 75 Space Crystals and 320 frames (`factions/cults/structures/cathedral.md >
+/// Training`). The Cathedral's DefaultState shows each kind with its count of free Recruits inside, the kinds it has
+/// none of greyed, and X greyed with nothing to cancel; Q opens KindMenu\[Plain\]: Q Train Disciple, A Release, Z Back.
+/// Q queues one Disciple for 75 Space Crystals, the menu staying open; the Recruit that went in first comes out of side
+/// C 320 frames later a Disciple, with its 50 energy of 200 (`factions/cults/units/disciple.md > Placeholder stats`),
+/// and its panel and its InfoPanel show it.
 #[test]
 fn q_q_trains_a_disciple_that_comes_out_with_its_energy() {
     use ButtonLook::{Back, Common, Disabled, Unavailable};
@@ -128,7 +129,7 @@ fn q_q_trains_a_disciple_that_comes_out_with_its_energy() {
     assert_eq!(inside(&app, CATHEDRAL).len(), 1, "the other Recruit stays");
 
     // The Disciple: BasicCombatUnitInterfaceState, R its Shroud, F its Mirage, and no A: it has no weapon, and no
-    // selected unit can attack (design change 0399: "Only when **no** selected unit can attack is A not shown").
+    // selected unit can attack (A is shown only when some selected unit can attack).
     select_units(&mut app, &[first_in]);
     assert_eq!(
         buttons(&mut app),
@@ -169,9 +170,9 @@ fn q_q_trains_a_disciple_that_comes_out_with_its_energy() {
     );
 }
 
-/// `factions/cults/units/disciple.md > Placeholder stats`: "AttackAttributes - None". A Disciple never attacks: over an
-/// enemy its pointer is Move, and its right-click there moves it to the enemy (design change 0062: "what a unit does on a
-/// target it can't act on: it moves"), as the sim's right-click resolution has it (`crates/sim/tests/cathedral`).
+/// A Disciple never attacks (`factions/cults/units/disciple.md > Placeholder stats`): over an enemy its pointer is
+/// Move, and its right-click there moves it to the enemy (a unit moves to a target it can't act on), as the sim's
+/// right-click resolution has it (`crates/sim/tests/cathedral`).
 #[test]
 fn a_disciple_s_right_click_on_an_enemy_moves_it() {
     let mut app = cathedral_game();

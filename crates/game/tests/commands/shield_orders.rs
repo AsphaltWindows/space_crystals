@@ -1,10 +1,9 @@
 //! What a raised Riot Shield does to the orders a Peacekeeper takes (`factions/gdo/units/peacekeeper.md > Riot
-//! Shield`): a right-click on an enemy has it follow a unit or move to a structure instead of attacking (design
-//! change 0074) while the others of the selection attack; so does an explicit Attack on an object, which goes to every
-//! selected unit (design changes 0397 and 0398: those that can't attack "move to it (as a Move on that object)"; 0075
-//! left it out, on its orders); an AttackMove takes it along, walking on without firing. A Peacekeeper with its
-//! shield up is a Peacekeeper (Shielded), whose panel shows no A when no selected unit can attack.
-//! Guards stand in for the design's Rocketmen and tanks, which M1 doesn't have.
+//! Shield`): a right-click on an enemy has it follow a unit or move to a structure instead of attacking while the
+//! others of the selection attack; so does an explicit Attack on an object, which goes to every selected unit (those
+//! that can't attack move to it (as a Move on that object); left it out, on its orders); an AttackMove takes it along,
+//! walking on without firing. A Peacekeeper with its shield up is a Peacekeeper (Shielded), whose panel shows no A when
+//! no selected unit can attack. Guards stand in for the design's Rocketmen and tanks, which M1 doesn't have.
 
 use bevy::prelude::*;
 use sc_sim::defs::RIOT_SHIELD_TOGGLE_TICKS;
@@ -96,10 +95,10 @@ fn attack_button(app: &mut App) -> Option<ButtonLook> {
         .map(|b| b.shown.look)
 }
 
-/// 0074 Verification 1: four shielded Peacekeepers and four Guards; an enemy Peacekeeper, its own shield up (slow
-/// and hard to kill, like the design's tank), walks away. A right-click on it (the Mixed pointer: they would do
-/// different things) has the Guards attack it and the Peacekeepers follow it; they catch up once it stops and stay
-/// by it, while the Guards, from farther away, come up and fire at it.
+/// Four shielded Peacekeepers and four Guards; an enemy Peacekeeper, its own shield up (slow and hard to kill, like the
+/// design's tank), walks away. A right-click on it (the Mixed pointer: they would do different things) has the Guards
+/// attack it and the Peacekeepers follow it; they catch up once it stops and stay by it, while the Guards, from farther
+/// away, come up and fire at it.
 #[test]
 fn shielded_peacekeepers_follow_an_enemy_that_the_guards_attack() {
     let enemy = [(ObjectKind::Peacekeeper, Vec2::new(1650.0, 840.0))];
@@ -156,9 +155,9 @@ fn shielded_peacekeepers_follow_an_enemy_that_the_guards_attack() {
     assert!(fired(&events, &PKS).is_empty());
 }
 
-/// 0074 Verification 2, against the neutral Supply Delivery Station: M1 has no enemy structure (none can be
-/// destroyed or owned yet), so the rule's enemy structure is unit-tested (`resolution.rs`). Shielded Peacekeepers
-/// right-clicked onto it move to it and stop nearby, without attacking.
+/// Against the neutral Supply Delivery Station: M1 has no enemy structure (none can be destroyed or owned yet), so the
+/// rule's enemy structure is unit-tested (`resolution.rs`). Shielded Peacekeepers right-clicked onto it move to it and
+/// stop nearby, without attacking.
 #[test]
 fn shielded_peacekeepers_move_to_a_structure_and_stop_by_it() {
     let mut app = game();
@@ -185,15 +184,15 @@ fn shielded_peacekeepers_move_to_a_structure_and_stop_by_it() {
     for id in units {
         assert_eq!(object_orders(&app, id).current, None, "{id} arrived");
         // Within 3 grid units of the 2 × 2 station, edge to edge (`systems/controls/command_behaviors.md >
-        // MovingToObject`, design change 0169; 2 before it).
+        // MovingToObject`, design change; 2 before it).
         let distance = pos(&app, id).distance(at(STATION));
         assert!(distance < 64.0 + 192.0 + 24.0, "{id} by the station: {distance}");
     }
     assert!(fired(&events, &units).is_empty());
 }
 
-/// 0074 Verification 3: with their shields lowered again, the Peacekeepers attack an enemy they are right-clicked
-/// onto, as before: the Attack pointer, the Attack order, and their shots.
+/// With their shields lowered again, the Peacekeepers attack an enemy they are right-clicked onto, as before: the
+/// Attack pointer, the Attack order, and their shots.
 #[test]
 fn lowered_shields_attack_on_a_right_click_again() {
     let mut app = game();
@@ -208,12 +207,12 @@ fn lowered_shields_attack_on_a_right_click_again() {
     assert!(!fired(&events, &[1, 2]).is_empty(), "they attack");
 }
 
-/// 0075 Verification 1, as design changes 0397 and 0398 have it since: four shielded Peacekeepers and four Guards walk
-/// somewhere; Attack (A) and a click on an enemy send the Guards to attack it, and the Peacekeepers, who can't, to it
-/// ("Attack goes to everyone": units that can't attack, "on a target they move to it (as a Move on that object)", where
-/// 0075 left them out, on their move; `factions/gdo/units/peacekeeper.md > Riot Shield`'s "left out" cites the
-/// CommandPanel rule 0397 replaced). They follow it, half a tile closer at least, where the Guards' crowd may stop them
-/// (`systems/controls/command_behaviors.md > MovingToObject > Blocked near the target`), and never fire; the Guards do.
+/// As have it since: four shielded Peacekeepers and four Guards walk somewhere; Attack (A) and a click on an enemy send
+/// the Guards to attack it, and the Peacekeepers, who can't, to it (Attack goes to everyone: units that can't attack,
+/// on a target they move to it (as a Move on that object), where left them out, on their move;
+/// `factions/gdo/units/peacekeeper.md > Riot Shield`'s "left out" cites the CommandPanel rule replaced). They follow
+/// it, half a tile closer at least, where the Guards' crowd may stop them (`systems/controls/command_behaviors.md >
+/// MovingToObject > Blocked near the target`), and never fire; the Guards do.
 #[test]
 fn an_attack_sends_shielded_peacekeepers_to_the_target() {
     let enemy = [(ObjectKind::Peacekeeper, Vec2::new(1250.0, 680.0))];
@@ -257,10 +256,10 @@ fn an_attack_sends_shielded_peacekeepers_to_the_target() {
     assert!(fired(&events, &PKS).is_empty(), "the Peacekeepers never fire");
 }
 
-/// 0075 Verifications 2 and 3, as design changes 0397 and 0399 have them since: of four Peacekeepers, two shielded,
-/// Attack (A) and a click on an enemy send only the other two to attack it, the shielded two to it, a Move on it. With
-/// only shielded Peacekeepers selected, Attack is unavailable: no selected unit can attack, so the panel shows no A
-/// (0399: "It is hidden only when no selected unit can attack"; design change 0173), and its hotkey does nothing.
+/// And 3, as have them since: of four Peacekeepers, two shielded, Attack (A) and a click on an enemy send only the
+/// other two to attack it, the shielded two to it, a Move on it. With only shielded Peacekeepers selected, Attack is
+/// unavailable: no selected unit can attack, so the panel shows no A (: It is hidden only when no selected unit can
+/// attack; design change), and its hotkey does nothing.
 #[test]
 fn only_the_unshielded_peacekeepers_carry_out_an_attack() {
     let mut app = game();
@@ -291,9 +290,9 @@ fn only_the_unshielded_peacekeepers_carry_out_an_attack() {
     assert_eq!(orders(&app).len(), 2);
 }
 
-/// 0076 Verification 1: four shielded Peacekeepers and four Guards, auto-targeting on; Attack (A) and a click on the
-/// ground beyond two enemy Guards give the AttackMove to all eight. The Guards stop and fight; the Peacekeepers,
-/// which can't attack, walk on to where it sends them and never fire.
+/// Four shielded Peacekeepers and four Guards, auto-targeting on; Attack (A) and a click on the ground beyond two enemy
+/// Guards give the AttackMove to all eight. The Guards stop and fight; the Peacekeepers, which can't attack, walk on to
+/// where it sends them and never fire.
 #[test]
 fn an_attack_move_takes_shielded_peacekeepers_past_the_enemies() {
     let enemies = [
@@ -327,9 +326,9 @@ fn an_attack_move_takes_shielded_peacekeepers_past_the_enemies() {
     let events = run_collecting(&mut app, 450);
     assert!(!fired(&events, &GUARDS).is_empty(), "the Guards fight");
     assert!(fired(&events, &PKS).is_empty(), "the Peacekeepers never fire");
-    // The last one in may find the others of its order standing in its way, and has then arrived where they
-    // stopped it, within the 3 grid units of design change 0183. (Since slice M3-G2 the Guards go round each other
-    // in their fight, and the fourth Peacekeeper comes in behind the third: it stands 76 su from its place.)
+    // The last one in may find the others of its order standing in its way, and has then arrived where they stopped it,
+    // within the 3 grid units of design change. (Since the Guards go round each other in their fight, and the fourth
+    // Peacekeeper comes in behind the third: it stands 76 su from its place.)
     let radius = sc_sim::gu(sc_sim::tuning::movement::BUILTIN.occupied_arrival_gu);
     for (id, destination) in PKS.iter().zip(destinations) {
         assert_eq!(object_orders(&app, *id).current, None, "{id} arrived");

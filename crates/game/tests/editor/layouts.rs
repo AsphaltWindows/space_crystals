@@ -1,8 +1,7 @@
-//! Starting Layouts in the map editor (slice M2-I; `core/map_editor.md > Starting Layouts`, design changes 0008,
-//! 0009, 0012 and 0097): the Layout tool (T) edits the layout of the chosen faction at the chosen slot, turned as R,
-//! Shift+R, F and Shift+F turn it; a Skirmish Default layout takes only its faction's Starting Conditions and says
-//! what it lacks; every layout follows its faction's placement rules minus sight; symmetric images follow, turned
-//! to match; a completed map saves, opens and play-tests.
+//! Starting Layouts in the map editor (`core/map_editor.md > Starting Layouts`,,): the Layout tool (T) edits the layout
+//! of the chosen faction at the chosen slot, turned as R, Shift+R, F and Shift+F turn it; a Skirmish Default layout
+//! takes only its faction's Starting Conditions and says what it lacks; every layout follows its faction's placement
+//! rules minus sight; symmetric images follow, turned to match; a completed map saves, opens and play-tests.
 //!
 //! By topic: the Layout tool, its slot and faction, the objects it places, turns, moves and removes, and their
 //! symmetric images (`tool`); the layouts and their faction's Starting Conditions, on a Skirmish Default map and

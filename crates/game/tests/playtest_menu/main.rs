@@ -1,9 +1,9 @@
-//! The playtest menu (slice M5-S7; design change 0414, `core/game_rules.md > Playtest menu (temporary)`), headless,
-//! one tick per update (`docs/architecture/client-architecture-placement-and-tests.md > Client architecture > Client tests`), its buttons clicked through the
-//! virtual mouse where the menu's layout puts them (`MenuLayout`): F10 opens it and pauses the game, F10 again or
-//! Resume continues, and Quit exits (here); Restart starts the game over as it was launched, as a fresh launch of it
-//! would, with every piece of the client's state, and the new game records to a file of its own (`restart`). The menu
-//! at the game's end is `game_end::menu`'s, and the input it holds `selection::menu`'s.
+//! The playtest menu (`core/game_rules.md > Playtest menu (temporary)`), headless, one tick per update
+//! (`docs/architecture/client-architecture-placement-and-tests.md > Client architecture > Client tests`), its buttons
+//! clicked through the virtual mouse where the menu's layout puts them (`MenuLayout`): F10 opens it and pauses the
+//! game, F10 again or Resume continues, and Quit exits (here); Restart starts the game over as it was launched, as a
+//! fresh launch of it would, with every piece of the client's state, and the new game records to a file of its own
+//! (`restart`). The menu at the game's end is `game_end::menu`'s, and the input it holds `selection::menu`'s.
 
 mod restart;
 
@@ -131,9 +131,9 @@ fn exits(app: &App) -> Vec<AppExit> {
     messages.iter_current_update_messages().cloned().collect()
 }
 
-/// Design change 0414's Verification: "Press F10 mid-game: the menu appears and the game is paused (units frozen); F10
-/// or Resume: play continues." While it is open the tick doesn't advance over 60 frames and the moving Peacekeeper
-/// stays where it is, drawn there; the menu holds the input (`Modal`). F10 closes it, and Resume does too.
+/// Press F10 mid-game: the menu appears and the game is paused (units frozen); F10 or Resume: play continues. While it
+/// is open the tick doesn't advance over 60 frames and the moving Peacekeeper stays where it is, drawn there; the menu
+/// holds the input (`Modal`). F10 closes it, and Resume does too.
 #[test]
 fn f10_pauses_the_game_until_f10_again_or_resume() {
     let mut app = headless(duel());
@@ -178,8 +178,7 @@ fn f10_pauses_the_game_until_f10_again_or_resume() {
     assert!(tick(&app) > paused_at, "play continues");
 }
 
-/// Design change 0414's Verification: "Quit: the game closes": the click sends `AppExit::Success`, as closing the
-/// window does.
+/// Quit: the game closes: the click sends `AppExit::Success`, as closing the window does.
 #[test]
 fn quit_closes_the_game() {
     let mut app = headless(duel());

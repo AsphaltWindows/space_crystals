@@ -78,11 +78,10 @@ fn teleport(t: &mut TestSim, tick: Tick, n: u32, to: Vec2) {
     t.debug_at(tick, DebugCommand::SetPosition { id: id(n), pos: to });
 }
 
-/// `> Active during Idle`, the brief's "chase and leash return": an idle Guard acquires an enemy Guard
-/// in its acquisition reach but out of range, which walks away as fast as it follows. Where it stood when it acquired
-/// the enemy is
-/// its IdleOrigin. Once it is farther than IdleLeashDistance (4 grid units) from there it disengages and walks
-/// back, without looking for targets on the way, and stands on the IdleOrigin again.
+/// `> Active during Idle`, the brief's chase and leash return: an idle Guard acquires an enemy Guard in its acquisition
+/// reach but out of range, which walks away as fast as it follows. Where it stood when it acquired the enemy is its
+/// IdleOrigin. Once it is farther than IdleLeashDistance (4 grid units) from there it disengages and walks back,
+/// without looking for targets on the way, and stands on the IdleOrigin again.
 #[test]
 fn an_idle_unit_chases_within_its_leash_and_returns() {
     let origin = v(300.0, 500.0);
@@ -118,9 +117,8 @@ fn an_idle_unit_chases_within_its_leash_and_returns() {
     assert_eq!(auto(&t, 1), Auto::default());
 }
 
-/// `> Active during Idle`: "If the target is destroyed or leaves the acquisition reach ..., the unit returns to idle at
-/// its current position (new IdleOrigin)." An Agent (36 × 36 su, 6 su per tick) outruns the idle Guard that goes for
-/// it: once it is out of the Guard's reach the Guard stops where it is, and doesn't walk back.
+/// `> Active during Idle`: An Agent (36 × 36 su, 6 su per tick) outruns the idle Guard that goes for it: once it is out
+/// of the Guard's reach the Guard stops where it is, and doesn't walk back.
 #[test]
 fn a_target_that_leaves_sight_leaves_the_idle_unit_where_it_is() {
     let origin = v(300.0, 500.0);
@@ -230,9 +228,9 @@ fn an_idle_unit_picks_by_rotation_then_by_distance() {
     assert_eq!((target(&t, 1), pos(&t, 1)), (None, at));
 }
 
-/// `systems/combat.md > ValidTarget`, question Q0014 point 1: automatic target picking never chooses the unit's own
-/// side or nobody's objects, and a Move is pure movement (`> Not active during`: Move): the unit passes an enemy
-/// without a shot and engages it once it has arrived and is idle.
+/// `systems/combat.md > ValidTarget`, question automatic target picking never chooses the unit's own side or nobody's
+/// objects, and a Move is pure movement (`> Not active during`: Move): the unit passes an enemy without a shot and
+/// engages it once it has arrived and is idle.
 #[test]
 fn own_and_neutral_units_are_never_picked_and_a_move_doesnt_engage() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -258,7 +256,7 @@ fn own_and_neutral_units_are_never_picked_and_a_move_doesnt_engage() {
     );
 
     // An enemy Guard holds 215 su off the Peacekeeper's way; the Peacekeeper walks past it and on. (Far enough for the
-    // Guard's hits of 17, design change 0186, to land twice only: a third would kill the Peacekeeper.)
+    // Guard's hits of 17, to land twice only: a third would kill the Peacekeeper.)
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, v(300.0, 500.0))
         .spawn_unit_at(1, GUARD, P2, v(700.0, 715.0))
@@ -341,11 +339,11 @@ fn first_hit(t: &mut TestSim, attacker: u32, target: u32) -> Tick {
     t.sim().tick()
 }
 
-/// `> Responding to attack while idle` (design change 0499's verification 1 and 2): a Peacekeeper on Hold Position
-/// hits an idle Guard from a gap of 250 su, within its Range (256 su) but beyond the Guard's acquisition reach (its
-/// edge 268 su from the Guard's centre, the reach 256). The hit is recorded until the Guard's next turn, whose scan
-/// acquires the Peacekeeper. The Guard charges, the Peacekeeper kept 250 su ahead of it, out of its Range, and it
-/// chases to IdleLeashDistance from where it stood, then walks back there.
+/// `> Responding to attack while idle` (and 2): a Peacekeeper on Hold Position hits an idle Guard from a gap of 250 su,
+/// within its Range (256 su) but beyond the Guard's acquisition reach (its edge 268 su from the Guard's centre, the
+/// reach 256). The hit is recorded until the Guard's next turn, whose scan acquires the Peacekeeper. The Guard charges,
+/// the Peacekeeper kept 250 su ahead of it, out of its Range, and it chases to IdleLeashDistance from where it stood,
+/// then walks back there.
 #[test]
 fn an_idle_guard_shot_from_beyond_its_reach_charges_within_its_leash_and_returns() {
     let origin = v(300.0, 500.0);
@@ -440,8 +438,8 @@ fn units_on_hold_or_attack_moving_dont_answer_a_hit() {
     assert!(pos(&t, 1).distance(goal) < 40.0, "it went its way: {}", pos(&t, 1));
 }
 
-/// Design change 0499's verification 3: idle ground-only infantry (a Peacekeeper, TargetDomain Ground) bombed by a
-/// Hornet don't move: an attacker it can't hit gets no response.
+/// Idle ground-only infantry (a Peacekeeper, TargetDomain Ground) bombed by a Hornet don't move: an attacker it can't
+/// hit gets no response.
 #[test]
 fn idle_ground_only_infantry_bombed_from_the_air_dont_move() {
     let origin = v(600.0, 500.0);

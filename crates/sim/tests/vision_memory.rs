@@ -1,10 +1,9 @@
-//! Last-known records (`core/vision.md > Explored`: structures and resources show in their last-known state, which
-//! may be out of date): made and refreshed while the player sees the object, kept while it doesn't, dropped once it
-//! sees the place empty; made from the start of the map's neutral objects (design change 0159: "known from the start
-//! (pathing and memory), like terrain"), and never of an object placed out of sight later; each player's own;
-//! hashed, saved and replayed.
-//! No owned structure exists yet, so the patches and stations of the map stand in for structures. `TestSim` checks
-//! V1 after every tick, which compares the records with those a fresh build keeps.
+//! Last-known records (`core/vision.md > Explored`: structures and resources show in their last-known state, which may
+//! be out of date): made and refreshed while the player sees the object, kept while it doesn't, dropped once it sees
+//! the place empty; made from the start of the map's neutral objects, and never of an object placed out of sight later;
+//! each player's own; hashed, saved and replayed. No owned structure exists yet, so the patches and stations of the map
+//! stand in for structures. `TestSim` checks V1 after every tick, which compares the records with those a fresh build
+//! keeps.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 const FOG_DELAY_TICKS: sc_sim::Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;

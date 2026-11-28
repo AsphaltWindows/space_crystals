@@ -1,7 +1,7 @@
-//! Plate mining (slice M2-B; `factions/gdo/economy.md > ExtractionPlate`): plates pay their owner in lumps at the end
-//! of each 48-tick cycle, slowed by the power ratio with the remainder carried over; they take
-//! 10, then what is left, then the residual 1; and the removal path takes a depleted patch away with its plate,
-//! opening its tile (`> On destruction`, 0038). `TestSim` checks the invariants after every tick.
+//! Plate mining (`factions/gdo/economy.md > ExtractionPlate`): plates pay their owner in lumps at the end of each
+//! 48-tick cycle, slowed by the power ratio with the remainder carried over; they take 10, then what is left, then the
+//! residual 1; and the removal path takes a depleted patch away with its plate, opening its tile (`> On destruction`,).
+//! `TestSim` checks the invariants after every tick.
 
 use sc_sim::economy::RATIO_ONE;
 use sc_sim::nav::NavClass;
@@ -78,8 +78,8 @@ fn payouts(t: &mut TestSim, player: PlayerId, end: Tick) -> Vec<(Tick, u32)> {
     list
 }
 
-/// Whether the Peacekeepers' grid blocks tile `(x, y)`: the game's, or the one its first Peacekeeper would build
-/// (slice M5-Z2: a game builds the grids of the units in it).
+/// Whether the Peacekeepers' grid blocks tile `(x, y)`: the game's, or the one its first Peacekeeper would build (a
+/// game builds the grids of the units in it).
 fn blocked(t: &TestSim, x: i32, y: i32) -> bool {
     let grid = t.sim().true_grid(NavClass::GroundRugged, 1);
     grid.is_blocked(TilePos::new(x, y))
@@ -94,8 +94,7 @@ fn ticks_of(t: &TestSim, matches: impl Fn(&SimEvent) -> bool) -> Vec<Tick> {
         .collect()
 }
 
-/// The plan's acceptance and design change 0098's verification 1: at full power two plates pay +20 at ticks 48, 96,
-/// … in lumps, never in between, each taking 10 from its patch.
+/// At full power two plates pay +20 at ticks 48, 96, … in lumps, never in between, each taking 10 from its patch.
 #[test]
 fn plates_pay_in_lumps_every_48_ticks() {
     let mut t = base().start();
@@ -113,8 +112,7 @@ fn plates_pay_in_lumps_every_48_ticks() {
     assert_eq!(bank(&t, P2), START, "nothing for the other player");
 }
 
-/// `> Paid in lumps`: "A new plate's first payment comes 48 frames after it is placed": a plate placed in tick 10
-/// pays first in tick 58.
+/// `> Paid in lumps`: a plate placed in tick 10 pays first in tick 58.
 #[test]
 fn a_new_plate_pays_first_48_ticks_after_it_is_placed() {
     let mut t = base().start();
@@ -127,9 +125,8 @@ fn a_new_plate_pays_first_48_ticks_after_it_is_placed() {
     );
 }
 
-/// The plan's acceptance under the penalty, design changes 0089 and 0098: at the all-in Barracks' power (30
-/// generated, 51 consumed) the cycles advance at 30/51 with the remainder carried over, so the k-th load comes in
-/// tick ⌈k × 48 × 51 / 30⌉, every 81 or 82 ticks (0098's verification 2: "every ≈81 frames"), five in exactly 408
+/// Under the penalty, at the all-in Barracks' power (30 generated, 51 consumed) the cycles advance at 30/51 with the
+/// remainder carried over, so the k-th load comes in tick ⌈k × 48 × 51 / 30⌉, every 81 or 82 ticks, five in exactly 408
 /// ticks, and the long-run rate is 10 × 30/51 per 48 ticks. The loads keep their size.
 #[test]
 fn under_the_power_penalty_the_cycles_slow_down() {
@@ -148,10 +145,9 @@ fn under_the_power_penalty_the_cycles_slow_down() {
     assert!(pays.windows(2).all(|w| (81..=82).contains(&(w[1].0 - w[0].0))));
 }
 
-/// "The cycle timer advances by the power ratio each frame": when the ratio changes during a
-/// cycle, the progress made so far counts. 50 ticks at 30/51 (38 551 a tick in 1/65 536 of a tick) leave 1 218 178
-/// of the cycle's 3 145 728: 19 ticks at full power once the Barracks is gone, so the load comes in tick 69, and the
-/// next ones 48 ticks apart.
+/// The cycle timer advances by the power ratio each frame: when the ratio changes during a cycle, the progress made so
+/// far counts. 50 ticks at 30/51 (38 551 a tick in 1/65 536 of a tick) leave 1 218 178 of the cycle's 3 145 728: 19
+/// ticks at full power once the Barracks is gone, so the load comes in tick 69, and the next ones 48 ticks apart.
 #[test]
 fn a_ratio_change_keeps_the_cycle_s_progress() {
     let mut t = base()
@@ -163,9 +159,9 @@ fn a_ratio_change_keeps_the_cycle_s_progress() {
     assert_eq!(t.sim().power(P1).ratio(), RATIO_ONE);
 }
 
-/// Design change 0099's verification 1 and the plan's depletion acceptance: the loads are 10 while the patch holds
-/// 10, then what is left, then the residual 1 forever; the patch stays under its plate with 0 left, and
-/// `PatchDepleted` comes once, with the load that emptied it.
+/// And the plan's depletion acceptance: the loads are 10 while the patch holds 10, then what is left, then the residual
+/// 1 forever; the patch stays under its plate with 0 left, and `PatchDepleted` comes once, with the load that emptied
+/// it.
 #[test]
 fn a_patch_pays_ten_then_the_rest_then_the_residual() {
     // The patch's starting amount, the six loads it pays, and the cycle whose load empties it.
@@ -203,8 +199,7 @@ fn a_patch_pays_ten_then_the_rest_then_the_residual() {
     }
 }
 
-/// `> On destruction`: "If the underlying Space Crystal Patch still has resources: the patch becomes uncovered and
-/// accessible": it stays with what it has left and blocks, and a new plate placed on it mines it.
+/// `> On destruction`: it stays with what it has left and blocks, and a new plate placed on it mines it.
 #[test]
 fn a_plate_gone_from_a_patch_with_crystals_uncovers_it() {
     let mut t = base().start();
@@ -221,10 +216,9 @@ fn a_plate_gone_from_a_patch_with_crystals_uncovers_it() {
     assert_eq!(removed, [50], "the plate only");
 }
 
-/// The plan's acceptance for a plate destroyed on a depleted patch, and design change 0038's verification ("Mine a
-/// patch out: units can now walk through its tile"): a patch of 10 in the one gap of a mountain wall is mined out by
-/// player 2's plate in tick 48 and stays under it; player 1's Peacekeepers destroy the plate, and the patch leaves
-/// the game in the same tick, its tile open at once (the grids rebuilt); a third Peacekeeper then walks through it.
+/// A plate destroyed on a depleted patch, and: a patch of 10 in the one gap of a mountain wall is mined out by player
+/// 2's plate in tick 48 and stays under it; player 1's Peacekeepers destroy the plate, and the patch leaves the game in
+/// the same tick, its tile open at once (the grids rebuilt); a third Peacekeeper then walks through it.
 #[test]
 fn a_plate_destroyed_on_a_depleted_patch_takes_it_along() {
     let wall = ".........M..........\n";
@@ -292,11 +286,11 @@ fn a_plate_destroyed_on_a_depleted_patch_takes_it_along() {
     assert!(t.pos(6).distance(beyond) < 1.0, "{}", t.pos(6));
 }
 
-/// Design change 0042's second verification with the mining itself ("A patch mined out in the fog is still routed
-/// around until a unit sees its tile"; `path_knowledge/` has it with a debug removal): player 2's plate mines out a
-/// map patch of 10 in tick 48 and is removed in tick 50, taking the patch along, which opens the true grid at once.
-/// Player 1, who never saw either, still knows the patch there by its record from the start,
-/// its planning grid blocked, until its Peacekeeper comes in sight of the tile.
+/// With the mining itself (A patch mined out in the fog is still routed around until a unit sees its tile;
+/// `path_knowledge/` has it with a debug removal): player 2's plate mines out a map patch of 10 in tick 48 and is
+/// removed in tick 50, taking the patch along, which opens the true grid at once. Player 1, who never saw either, still
+/// knows the patch there by its record from the start, its planning grid blocked, until its Peacekeeper comes in sight
+/// of the tile.
 #[test]
 fn a_patch_mined_out_in_the_fog_is_known_until_its_tile_is_seen() {
     let mut t = ScenarioBuilder::new(&flat(40, 10))
@@ -385,9 +379,8 @@ fn a_patch_removed_from_under_its_plate_stops_the_plate() {
 
 /// The link between a plate and its patch comes when both are in the game, in whatever order (module docs of
 /// `economy::mining`): a map that lists the plate first, a Starting Layout's plate on a map patch (listed before the
-/// layout's Deployment Center, whose build area it needs: design change 0097), a patch spawned under a plate that
-/// stood on bare ground (which mined nothing), and its first load 48 ticks after. A plate without an owner mines for
-/// nobody.
+/// layout's Deployment Center, whose build area it needs: design change), a patch spawned under a plate that stood on
+/// bare ground (which mined nothing), and its first load 48 ticks after. A plate without an owner mines for nobody.
 #[test]
 fn plates_link_to_their_patch_in_any_order() {
     let mut scenario = ScenarioBuilder::new(&flat(12, 8))

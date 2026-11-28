@@ -1,7 +1,7 @@
-//! The Shroud clouds in the client (`shroud_view`; `factions/cults/units/disciple.md > Spells > Shroud`: "the
-//! cloud is shown to **every player**, over the tiles that are Visible to them, so its edge can be seen even when the
-//! Disciple can't"), and the flash of a release; a box of another size is a new texture that the layer shows (slice
-//! M5-Z3). The texels themselves are the unit tests' (`shroud_view/tests.rs`).
+//! The Shroud clouds in the client (`shroud_view`; `factions/cults/units/disciple.md > Spells > Shroud`): the
+//! cloud is shown to every player, over the tiles that are Visible to them, so its edge can be seen even when the
+//! Disciple can't; and the flash of a release; a box of another size is a new texture that the layer shows.
+//! The texels themselves are the unit tests' (`shroud_view/tests.rs`).
 
 use std::collections::BTreeMap;
 
@@ -24,10 +24,10 @@ fn layer_visible(app: &mut App) -> bool {
     *query.single(app.world()).unwrap() != Visibility::Hidden
 }
 
-/// The size of the image the layer's material shows, which must be the texture the layer writes and never have
-/// changed size (`sizes`: each image's first size). Bevy 0.20 keeps the GPU texture a 2D material was prepared with,
-/// so an image resized under its handle stays on screen at its old size (`ARCHITECTURE.md > Bevy 0.20: verify, don't
-/// recall`; slice M5-Z3).
+/// The size of the image the layer's material shows, which must be the texture the layer writes and never have changed
+/// size (`sizes`: each image's first size). Bevy 0.20 keeps the GPU texture a 2D material was prepared with, so an
+/// image resized under its handle stays on screen at its old size (`ARCHITECTURE.md > Bevy 0.20: verify, don't
+/// recall`).
 fn shown_size(app: &mut App, sizes: &mut BTreeMap<AssetId<Image>, UVec2>) -> UVec2 {
     let mut layer = app
         .world_mut()
@@ -68,9 +68,9 @@ fn sight_of(app: &App, player: PlayerId) -> Vec<TilePos> {
 /// stands 7 grid units east, its sight of 5 reaching the cloud's east edge. Player 1 sees the whole cloud; player 2,
 /// shown the game as the local player, sees its edge alone, over the tiles Visible to it. Another Militant of player
 /// 2's, 3.6 grid units east of the Disciple, shoots it from outside the cloud, which releases 8 ticks after its first
-/// hit (`sc_sim::shroud`) and flashes for `LookTuning::release_ticks`. With the channel stopped, the circle
-/// lingers where it was, shown as it was, for `Spells::linger` ticks (design change 0448: "the cloud **stays for 1.5 s
-/// (24 frames, placeholder)**"), then vanishes; its flash faded, the layer hides.
+/// hit (`sc_sim::shroud`) and flashes for `LookTuning::release_ticks`. With the channel stopped, the circle lingers
+/// where it was, shown as it was, for `Spells::linger` ticks (a placeholder of 24 frames), then vanishes; its flash
+/// faded, the layer hides.
 #[test]
 fn a_cloud_shows_over_each_player_s_visible_tiles_and_a_release_flashes() {
     let mut app = headless_app();

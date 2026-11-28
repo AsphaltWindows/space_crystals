@@ -214,8 +214,8 @@ fn firing_and_cooldown_run_on_through_a_new_order() {
     assert_eq!(mover.goal, MoveGoal::Point(Vec2::new(900.0, 450.0)), "the move waits");
     t.run_until(7);
     assert!(pos(&t).x > start.x, "it leaves once it reloads: {}", pos(&t));
-    // Three periods: no sequence followed. (Not much longer: the Guard on Hold, which it walks past, shoots it with
-    // its hits of 17, design change 0186.)
+    // Three periods: no sequence followed. (Not much longer: the Guard on Hold, which it walks past, shoots it with its
+    // hits of 17, design change.)
     t.run_until(53);
     assert_eq!(attack_ticks(&t, ATTACKER), [4], "disengaged");
     assert_eq!(t.sim().object(ATTACKER).unwrap().attack.as_ref().unwrap().target, None);

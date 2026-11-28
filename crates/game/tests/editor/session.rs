@@ -103,10 +103,10 @@ fn in_top_bar(app: &mut App, note: TopBarNote) -> bool {
     false
 }
 
-/// The play-test's game setup is no part of the map: each slot's faction, the slot you play and the seed are chosen
-/// in the editor, and play-tests run with debug commands on. The game's top bar says it is a play-test,
-/// "Play-test (F5)", a note in its own row (`TopBarNote::PlayTest`) where the editor laid a banner over the bar's
-/// figures (found by slice M5-Z3); the note goes with the play-test.
+/// The play-test's game setup is no part of the map: each slot's faction, the slot you play and the seed are chosen in
+/// the editor, and play-tests run with debug commands on. The game's top bar says it is a play-test, `Play-test (F5)`,
+/// a note in its own row (`TopBarNote::PlayTest`) where the editor laid a banner over the bar's figures; the note goes
+/// with the play-test.
 #[test]
 fn play_testing_runs_the_map_with_its_setup_and_returns_to_the_editor() {
     let mut map = scenarios::empty_map(32, 24);
@@ -321,8 +321,8 @@ fn zoom_reaches_the_whole_map_and_stays_in_range() {
     assert!(app.world().resource::<CameraZoom>().0.is_finite());
 }
 
-/// Every map in `maps/` validates and starts, and the editor saves it unchanged, byte for byte (slice M5-P3: the
-/// playtest map is made with the editor's own tools, and a map edited in the editor shows only its edits in a diff).
+/// Every map in `maps/` validates and starts, and the editor saves it unchanged, byte for byte (the playtest map is
+/// made with the editor's own tools, and a map edited in the editor shows only its edits in a diff).
 #[test]
 fn the_maps_in_the_repository_are_playable() {
     let maps = files::list_maps(&files::default_maps_dir());

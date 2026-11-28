@@ -1,8 +1,8 @@
-//! What is drawn in front where objects overlap, and so what a click there picks (`docs/architecture/client-architecture-visuals.md > Client
-//! architecture > Visuals > Draw order`): a unit is drawn above every structure, also while it crosses one's
-//! footprint, as a unit walking out of a portal's energy doorway does, and its
-//! selection ring between the two; a click on it picks the unit, not the portal under it, also once it is stuck there
-//! half out (design change 0145, point 4: "a normal unit there"; slice M3-K2a).
+//! What is drawn in front where objects overlap, and so what a click there picks
+//! (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals > Draw order`): a unit is drawn
+//! above every structure, also while it crosses one's footprint, as a unit walking out of a portal's energy doorway
+//! does, and its selection ring between the two; a click on it picks the unit, not the portal under it, also once it is
+//! stuck there half out (point 4: a normal unit there).
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -60,10 +60,10 @@ fn drawn_z(app: &App, id: ObjectId) -> (f32, Option<f32>) {
     (z(visual), marker.map(z))
 }
 
-/// The unit visibility the M3-U brief asks for: a Drone walking out of a Robo Portal is drawn above it all the way
-/// across its footprint, though it lies north of the portal's anchor, where sorting by depth alone would put it
-/// under the portal; a click on it there selects it, and its ring is drawn under it and over the portal. The portal's
-/// parts lie within 0.01 of its visual's z (`object_render::structures`: its tag the highest, at 0.005).
+/// A Drone walking out of a Robo Portal is drawn above it all the way across its footprint, though it lies north of the
+/// portal's anchor, where sorting by depth alone would put it under the portal; a click on it there selects it, and its
+/// ring is drawn under it and over the portal. The portal's parts lie within 0.01 of its visual's z
+/// (`object_render::structures`: its tag the highest, at 0.005).
 #[test]
 fn a_unit_walking_out_of_a_portal_is_drawn_and_picked_above_it() {
     let mut app = game_of(portal_scenario(), true);
@@ -159,10 +159,9 @@ fn walled_in_bio_portal() -> Scenario {
 /// Where the Sabre of [`walled_in_bio_portal`] stops, half out.
 const HALF_OUT: Vec2 = Vec2::new(1664.0, 864.0);
 
-/// Design change 0145, point 4: a unit that can't get out of a portal stays "half out at the edge of
-/// the footprint. It is a normal unit there (selectable, attackable, able to attack)". A click on the half of the
-/// Sabre still over the portal picks it, drawn above the portal, though it stands in its doorway (its attacks:
-/// `sc_sim`'s `production::half_out`).
+/// Point 4: a unit that can't get out of a portal stays half out at the edge of the footprint. It is a normal unit
+/// there (selectable, attackable, able to attack). A click on the half of the Sabre still over the portal picks it,
+/// drawn above the portal, though it stands in its doorway (its attacks: `sc_sim`'s `production::half_out`).
 #[test]
 fn a_unit_stuck_half_out_of_a_portal_is_picked_by_a_click() {
     let mut app = game_of(walled_in_bio_portal(), true);

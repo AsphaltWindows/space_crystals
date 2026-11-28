@@ -1,8 +1,8 @@
-//! Attacks from outside vision (`core/vision.md > Attacks from outside vision`, design change 0177, answering question
-//! Q0017 point 1): an attacker its victim's owner doesn't see is revealed to that player for [`REVEAL_TICKS`] after
-//! each shot, so one that keeps firing stays Visible. Only the attacker is revealed, not its tiles; while revealed it
-//! is a normal visible object: it can be ordered as a target, and auto-targeting picks it. The reveals are hashed,
-//! saved and replayed. `TestSim` checks V1 after every tick.
+//! Attacks from outside vision (`core/vision.md > Attacks from outside vision`): an attacker its victim's owner doesn't
+//! see is revealed to that player for [`REVEAL_TICKS`] after each shot, so one that keeps firing stays Visible. Only
+//! the attacker is revealed, not its tiles; while revealed it is a normal visible object: it can be ordered as a
+//! target, and auto-targeting picks it. The reveals are hashed, saved and replayed. `TestSim` checks V1 after every
+//! tick.
 
 use sc_sim::orders::{Auto, Behaviour};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -90,12 +90,12 @@ fn shot(t: &TestSim) -> bool {
     })
 }
 
-/// The acceptance's "an enemy on unseen high ground shoots your unit, and is visible to you for 24 ticks after each
-/// shot; continuous fire keeps it visible; it disappears 24 ticks after the last shot". Player 2's Peacekeeper fires
-/// at player 1's Guard from the fog, every few ticks; after its fourth shot it stops. Tick by tick, player 1 sees it
-/// exactly while a shot landed within the last `REVEAL_TICKS` ticks, the shot's own included: all through the
-/// firing, as the shots come closer together than that, and until `REVEAL_TICKS` after the last. Its tile stays
-/// unseen, and an Attack on it is taken exactly while it is seen. Auto-targeting is off: the Guard doesn't react.
+/// The acceptance's an enemy on unseen high ground shoots your unit, and is visible to you for 24 ticks after each
+/// shot; continuous fire keeps it visible; it disappears 24 ticks after the last shot. Player 2's Peacekeeper fires at
+/// player 1's Guard from the fog, every few ticks; after its fourth shot it stops. Tick by tick, player 1 sees it
+/// exactly while a shot landed within the last `REVEAL_TICKS` ticks, the shot's own included: all through the firing,
+/// as the shots come closer together than that, and until `REVEAL_TICKS` after the last. Its tile stays unseen, and an
+/// Attack on it is taken exactly while it is seen. Auto-targeting is off: the Guard doesn't react.
 #[test]
 fn an_attacker_on_unseen_high_ground_is_revealed_after_each_shot() {
     let mut t = step(ObjectKind::Guard, centre(9, 2), false);
@@ -146,9 +146,8 @@ fn an_attacker_on_unseen_high_ground_is_revealed_after_each_shot() {
     assert!(t.sim().object(ObjectId(VICTIM)).is_some(), "the Guard took it");
 }
 
-/// `> Attacks from outside vision`: "While revealed it is a normal visible object for you: it can be seen, selected
-/// and targeted". Right after the first shot, player 1 orders the Guard to attack the sniper: the gate takes it, and
-/// the Guard sets off up the ramp after it.
+/// `> Attacks from outside vision`. Right after the first shot, player 1 orders the Guard to attack the sniper: the
+/// gate takes it, and the Guard sets off up the ramp after it.
 #[test]
 fn a_revealed_attacker_can_be_ordered_as_a_target() {
     let mut t = step(ObjectKind::Guard, centre(9, 2), false);
@@ -166,11 +165,10 @@ fn a_revealed_attacker_can_be_ordered_as_a_target() {
     assert!(t.sim().object(ObjectId(VICTIM)).unwrap().pos.x > from.x, "up the ramp");
 }
 
-/// The acceptance's "your units' auto-targeting can pick it while revealed" (design change 0177: "Auto-targeting /
-/// acquisition can use the revealed attacker like any visible unit"). Player 1's idle Gunner (24 × 24 su, Range and
-/// SightRange 5) stands with the sniper's edge 256 su from its centre, within its acquisition reach (its Range, 4 grid
-/// units up to level 1, plus 12 su) but with the sniper's tile, 268 su off, beyond its sight there (4 grid units). It
-/// doesn't acquire the sniper until the sniper, which acquired it, fires: then it does, in the next tick.
+/// The acceptance's your units' auto-targeting can pick it while revealed. Player 1's idle Gunner (24 × 24 su, Range
+/// and SightRange 5) stands with the sniper's edge 256 su from its centre, within its acquisition reach (its Range, 4
+/// grid units up to level 1, plus 12 su) but with the sniper's tile, 268 su off, beyond its sight there (4 grid units).
+/// It doesn't acquire the sniper until the sniper, which acquired it, fires: then it does, in the next tick.
 #[test]
 fn auto_targeting_picks_a_revealed_attacker() {
     let mut t = step(ObjectKind::Gunner, Vec2::new(660.0, centre(9, 2).y), true);

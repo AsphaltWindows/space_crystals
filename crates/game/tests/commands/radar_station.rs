@@ -1,11 +1,8 @@
-//! The Radar Station in the client (slice M6-GR; `factions/gdo/structures/radar_station.md > Placeholder stats`:
-//! "**Scan** (hotkey **Q**, targeted: left-click any point on the map): reveals a circle of radius **6 grid units**
-//! for **8 seconds** (128 frames); **cooldown 60 seconds** (960 frames); free. Each Radar Station has its own
-//! cooldown"): Q awaits any point on the map under the Cast pointer and the circle of the scan, out of sight too, and
-//! scans there from the ActiveGroup's one station, which then cools down, greyed and saying so; two stations are two
-//! SelectionGroups, Tab moving from one to the other. The panel and the clicks as plain data are
-//! the unit tests' (`command_ui/resolution/tests/radar_station.rs`), the scans themselves the sim's
-//! (`crates/sim/tests/radar`).
+//! The Radar Station in the client (`factions/gdo/structures/radar_station.md > Placeholder stats`): Q awaits any point
+//! on the map under the Cast pointer and the circle of the scan, out of sight too, and scans there from the
+//! ActiveGroup's one station, which then cools down, greyed and saying so; two stations are two SelectionGroups, Tab
+//! moving from one to the other. The panel and the clicks as plain data are the unit tests'
+//! (`command_ui/resolution/tests/radar_station.rs`), the scans themselves the sim's (`crates/sim/tests/radar`).
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -71,12 +68,12 @@ fn sees(app: &App, at: Vec2) -> bool {
     app.world().resource::<SimRes>().sees_point(P1, at)
 }
 
-/// Design change 0422's Verification: "Select two Radar Stations: two groups. Q, click: one scans and cools down. Tab,
-/// Q, click: the second scans." Two stations selected (Shift-click adds a building) are two SelectionGroups, the
-/// first active. Q awaits a point, the scan's 6 grid units round the pointer (the cursor's circle): over a point that
-/// no one of player 1's sees, the Cast pointer, and a click there scans from the first station alone, which reveals the
-/// point; its Q is greyed then, pressed says "Cooling down", and awaits nothing. Tab moves to the second, whose Q scans
-/// another point; Tab back, the first is still cooling down.
+/// Select two Radar Stations: two groups. Q, click: one scans and cools down. Tab, Q, click: the second scans. Two
+/// stations selected (Shift-click adds a building) are two SelectionGroups, the first active. Q awaits a point, the
+/// scan's 6 grid units round the pointer (the cursor's circle): over a point that no one of player 1's sees, the Cast
+/// pointer, and a click there scans from the first station alone, which reveals the point; its Q is greyed then,
+/// pressed says "Cooling down", and awaits nothing. Tab moves to the second, whose Q scans another point; Tab back, the
+/// first is still cooling down.
 #[test]
 fn two_stations_are_two_groups_and_q_tab_q_scans_two_places() {
     use ButtonLook::{Disabled, Group};

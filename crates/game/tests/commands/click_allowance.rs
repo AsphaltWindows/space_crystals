@@ -1,8 +1,7 @@
-//! The targeting click allowance (`systems/controls/interface.md > AwaitingTarget > Dragging while targeting`, design
-//! change 0073): while a target is awaited, a press and release that moved at most
-//! `InputTuning::targeting_click_allowance_px` is a targeting click, at the press point; one that moved further is a
-//! drag, which does nothing. Elsewhere the normal drag threshold, `InputTuning::drag_threshold_px`, is
-//! unchanged.
+//! The targeting click allowance (`systems/controls/interface.md > AwaitingTarget > Dragging while targeting`): while a
+//! target is awaited, a press and release that moved at most `InputTuning::targeting_click_allowance_px` is a targeting
+//! click, at the press point; one that moved further is a drag, which does nothing. Elsewhere the normal drag
+//! threshold, `InputTuning::drag_threshold_px`, is unchanged.
 
 use bevy::prelude::*;
 use sc_sim::{ObjectId, OrderKind};
@@ -33,9 +32,8 @@ fn press_moving(app: &mut App, view: Vec2, moves: &[Vec2]) -> bool {
     drawn
 }
 
-/// 0073 Verification 1: Attack (A), then the button goes down on an enemy, the mouse moves about 10 pixels (more
-/// than the normal drag threshold) and the button comes up: Attack on that enemy. So it is up to the allowance,
-/// and no further.
+/// Attack (A), then the button goes down on an enemy, the mouse moves about 10 pixels (more than the normal drag
+/// threshold) and the button comes up: Attack on that enemy. So it is up to the allowance, and no further.
 #[test]
 fn a_targeting_click_may_move_up_to_the_allowance() {
     const {
@@ -75,9 +73,9 @@ fn a_targeting_click_may_move_up_to_the_allowance() {
     assert_eq!(orders(&app).len(), 2);
 }
 
-/// 0073 Verification 2: Attack (A), then the button goes down on an enemy and drags about 40 pixels: nothing is
-/// given, no box is drawn, and the target is still awaited. A drag that comes back to the press point before the
-/// button comes up is a drag too: the allowance is how far the pointer went, as for the normal threshold.
+/// Attack (A), then the button goes down on an enemy and drags about 40 pixels: nothing is given, no box is drawn, and
+/// the target is still awaited. A drag that comes back to the press point before the button comes up is a drag too: the
+/// allowance is how far the pointer went, as for the normal threshold.
 #[test]
 fn a_drag_beyond_the_allowance_does_nothing() {
     let mut app = game();
@@ -95,9 +93,9 @@ fn a_drag_beyond_the_allowance_does_nothing() {
     assert_eq!(orders(&app), []);
 }
 
-/// 0073 Verification 3: without targeting, a 10 pixel drag is a drag as before, beyond the normal threshold: from
-/// the ground just west of a Guard, where a click picks nothing, it draws the selection box and selects the Guard
-/// by it. A move within the threshold draws none: a click.
+/// Without targeting, a 10 pixel drag is a drag as before, beyond the normal threshold: from the ground just west of a
+/// Guard, where a click picks nothing, it draws the selection box and selects the Guard by it. A move within the
+/// threshold draws none: a click.
 #[test]
 fn without_targeting_the_normal_threshold_holds() {
     let mut app = game();

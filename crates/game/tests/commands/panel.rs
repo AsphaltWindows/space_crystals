@@ -1,5 +1,5 @@
 //! The CommandPanel (`systems/controls/interface.md > CommandPanel`): its layout for the M1 units, its hotkeys
-//! and buttons, who receives its commands (no smart-casting: all of them, design change 0071), and that only the local
+//! and buttons, who receives its commands (no smart-casting: all of them), and that only the local
 //! player's units do. A: Attack, shown while one of the selected units can attack and given to the whole selection,
 //! is [`attack`]'s.
 
@@ -90,11 +90,10 @@ fn a_mixed_selection_shows_the_basic_combat_unit_grid() {
     assert_ne!(background(ButtonLook::Disabled), background(ButtonLook::Unavailable));
 }
 
-/// `factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState`: "BasicCombatUnitInterfaceState, plus" R,
-/// Convert (slice M3-B, `convert`): both Legionnaires show the Guard's grid with their Convert in R, "R: Convert to
-/// Rifle Legionnaire" on the Sabre's, "R: Convert to Sabre Legionnaire" on the Rifle's (each form's own, design change
-/// 0198). The portals show the production panel (slice M3-D, `portals`), the Beacon and the Drone their own (slice
-/// M3-J1, `warp_in`, `deploy`); the Egress Node its F (slice M3-J2, `colonists::gathering`).
+/// `factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState` R, Convert (`convert`): both Legionnaires
+/// show the Guard's grid with their Convert in R, R: Convert to Rifle Legionnaire on the Sabre's, R: Convert to Sabre
+/// Legionnaire on the Rifle's (each form's own, design change). The portals show the production panel (`portals`), the
+/// Beacon and the Drone their own (`warp_in`, `deploy`); the Egress Node its F (`colonists::gathering`).
 #[test]
 fn the_legionnaires_show_the_basic_combat_unit_grid() {
     use ObjectKind::{RifleLegionnaire, SabreLegionnaire};
@@ -249,8 +248,8 @@ fn every_panel_command_reaches_all_its_recipients() {
     assert_eq!(used, [pks.as_slice(), guards.as_slice()].concat());
 }
 
-/// 0071 Verification 3: four Peacekeepers selected and the Riot Shield key (R): all four raise their shields, and
-/// are Peacekeepers (Shielded) from the toggle's start.
+/// Four Peacekeepers selected and the Riot Shield key (R): all four raise their shields, and are Peacekeepers
+/// (Shielded) from the toggle's start.
 #[test]
 fn the_riot_shield_key_raises_every_selected_peacekeeper() {
     let mut app = game();
@@ -275,9 +274,8 @@ fn the_riot_shield_key_raises_every_selected_peacekeeper() {
     assert_eq!(shields, [shielded; 4]);
 }
 
-/// `systems/controls/interface.md > CommandPanel`: "Commands can only be issued to objects owned by the
-/// player." Another player's selected unit takes no command, by hotkey or right-click; after the debug switch (F2) the
-/// same unit is the local player's and does, in that player's name.
+/// `systems/controls/interface.md > CommandPanel`: Another player's selected unit takes no command, by hotkey or
+/// right-click; after the debug switch (F2) the same unit is the local player's and does, in that player's name.
 #[test]
 fn only_the_local_players_units_take_commands() {
     let mut app = game();

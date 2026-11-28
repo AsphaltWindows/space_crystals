@@ -1,7 +1,6 @@
-//! Design change 0159 (`systems/controls/behaviors.md > PathKnowledge`, map-placed objects; answering question Q0033
-//! point 3): every neutral object the map maker placed is known to every player from the start, "pathing and
-//! memory", like terrain: each player has a record of it from the start, as of the start. The players' starting
-//! layouts are never pre-known ("would leak start position and faction"), nor is anything placed after the start.
+//! (`systems/controls/behaviors.md > PathKnowledge`, map-placed objects): every neutral object the map maker placed is
+//! known to every player from the start, pathing and memory, like terrain: each player has a record of it from the
+//! start, as of the start. The players' starting layouts are never pre-known, nor is anything placed after the start.
 //! Elsewhere: a Gather on a map patch never seen, and a patch placed later (`gathering_rules/remembered.rs`); the
 //! Drones' search (`gathering_rules/knowledge.rs`); a never-seen crystal field routed around
 //! (`path_knowledge/plans.rs`); the records themselves (`vision_memory.rs`).
@@ -51,12 +50,11 @@ fn first_plan(t: &mut TestSim) -> Vec<Vec2> {
     t.mover(2).path.clone()
 }
 
-/// 0159's Verification: "A neutral pre-placed obstacle is routed around before ever being seen; an enemy's starting
-/// DC isn't." The map's Supply Delivery Station is in both players' records from the start, never seen (its tiles
-/// Unexplored, its record as of tick 0), and blocks player 1's plans: the first plan goes around it. Player 2's
-/// Deployment Center, of its starting layout, is in no record of player 1's, a target player 1 doesn't know, and
-/// open ground for its plans: the first plan goes straight through (collision still keeps the unit out of it,
-/// `path_knowledge/collision.rs`).
+/// A neutral pre-placed obstacle is routed around before ever being seen; an enemy's starting DC isn't. The map's
+/// Supply Delivery Station is in both players' records from the start, never seen (its tiles Unexplored, its record as
+/// of tick 0), and blocks player 1's plans: the first plan goes around it. Player 2's Deployment Center, of its
+/// starting layout, is in no record of player 1's, a target player 1 doesn't know, and open ground for its plans: the
+/// first plan goes straight through (collision still keeps the unit out of it, `path_knowledge/collision.rs`).
 #[test]
 fn a_neutral_map_object_is_routed_around_before_it_is_ever_seen_and_an_enemy_dc_is_not() {
     let mut t = scene(ObjectKind::SupplyDeliveryStation, None);

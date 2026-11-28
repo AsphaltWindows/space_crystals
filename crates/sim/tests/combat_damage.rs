@@ -74,11 +74,11 @@ fn died(t: &TestSim) -> Vec<(Tick, ObjectId)> {
 }
 
 /// `systems/combat.md > SingleTargetDamage`: (Damage × pre-armor multipliers − PointArmor) × directional multiplier, at
-/// least 0.5. A Peacekeeper (Damage 10) takes 9 from a Guard's 80 HP (PointArmor 1); a Guard (Damage 18, design
-/// change 0186) takes 17 from a Peacekeeper's 50, and on Rugged ground the Peacekeeper's RuggedTerrainDefenseBonus
-/// halves the damage before the armor: 18 × 0.5 − 1 = 8. The Guard, heavy infantry, has no such bonus. (Guard 5, with
-/// no order, fights back at the Peacekeeper on the Rugged ground too. The Peacekeepers' hits land in tick 4, after
-/// their Aim of 2 ticks; the Guards' in tick 6, after their 4.)
+/// least 0.5. A Peacekeeper (Damage 10) takes 9 from a Guard's 80 HP (PointArmor 1); a Guard (Damage 18, design change)
+/// takes 17 from a Peacekeeper's 50, and on Rugged ground the Peacekeeper's RuggedTerrainDefenseBonus halves the damage
+/// before the armor: 18 × 0.5 − 1 = 8. The Guard, heavy infantry, has no such bonus. (Guard 5, with no order, fights
+/// back at the Peacekeeper on the Rugged ground too. The Peacekeepers' hits land in tick 4, after their Aim of 2 ticks;
+/// the Guards' in tick 6, after their 4.)
 #[test]
 fn armor_and_the_rugged_terrain_bonus() {
     let mut t = spawned(&[
@@ -132,7 +132,7 @@ fn minimum_damage_and_directional_armor() {
 }
 
 /// A Guard's hit (17) and seven of a Peacekeeper's (9 each) bring a Guard's 80 HP to exactly 0, the last in tick
-/// 106: that is death. (Since the Guard's laser rifle, design change 0186, no one unit's hits add up to the MaxHP of
+/// 106: that is death. (Since the Guard's laser rifle, no one unit's hits add up to the MaxHP of
 /// a Peacekeeper or a Guard: the Guard attacker stops after its first hit. With auto-targeting off, the target
 /// doesn't fight back.)
 #[test]

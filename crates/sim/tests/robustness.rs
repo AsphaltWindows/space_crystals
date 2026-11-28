@@ -42,7 +42,7 @@ const MAP: &str = "
 ";
 
 /// The players' bases, a Generator each in a corner of [`MAP`] ([`scenario`]): the stream never removes them, so that
-/// a player isn't defeated (plan decision T8) as soon as a debug removal takes the last structure the stream gave
+/// a player isn't defeated as soon as a debug removal takes the last structure the stream gave
 /// them, and a game lasts. Only a fight can take a base ([`SEED`]).
 const BASES: [ObjectId; 2] = [ObjectId(2), ObjectId(3)];
 
@@ -240,17 +240,15 @@ fn random_command(rng: &mut Rng, sim: &Sim) -> PlayerCommand {
     }
 }
 
-/// Every object stays where the sim's rules allow it. Units (`docs/movement.md > 8`): I2, a ground unit's box
-/// overlaps no blocked tile and stays inside the map, and a HoverCraft's stays inside the map too
-/// (`systems/units.md > Air Collision > Map edge`: "HoverCraft stay inside the map"; design change 0045); I3, no unit
-/// moves more than its top speed in a tick, an
-/// air unit that keeps apart from others more than that and the push of their soft separation (`SEPARATION_PUSH_SU`,
-/// its base's share of it, `UnitBaseDef::separation_strength`).
-/// A Glider may fly past the map's edge, and counts as being at the nearest edge tile (`Object::map_pos`): that is on
-/// the map. And the invariants of the game's rules hold, whatever the input (`Invariants::check_rules`: P1, O1,
-/// R1, and H1, B1 and A1, the HP, the banks and the Augmentations, E1, the energy, and G1, the
-/// Gliders' flight), `rules` having seen the tick before the step that applied `inputs`.
-/// Each message begins with what broke and the tick, so that [`seed_sweep`]'s list reads at a glance.
+/// Every object stays where the sim's rules allow it. Units (`docs/movement.md > 8`): I2, a ground unit's box overlaps
+/// no blocked tile and stays inside the map, and a HoverCraft's stays inside the map too (`systems/units.md > Air
+/// Collision > Map edge`; design change); I3, no unit moves more than its top speed in a tick, an air unit that keeps
+/// apart from others more than that and the push of their soft separation (`SEPARATION_PUSH_SU`, its base's share of
+/// it, `UnitBaseDef::separation_strength`). A Glider may fly past the map's edge, and counts as being at the nearest
+/// edge tile (`Object::map_pos`): that is on the map. And the invariants of the game's rules hold, whatever the input
+/// (`Invariants::check_rules`: P1, O1, R1, and H1, B1 and A1, the HP, the banks and the Augmentations, E1, the energy,
+/// and G1, the Gliders' flight), `rules` having seen the tick before the step that applied `inputs`. Each message
+/// begins with what broke and the tick, so that [`seed_sweep`]'s list reads at a glance.
 fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants) {
     let (map, tick) = (sim.map(), sim.tick());
     if let Err(violation) = rules.check_rules(sim, inputs) {
@@ -476,21 +474,19 @@ fn fuzz_run(seed: u64) -> Run {
     }
 }
 
-/// The stream's seed: any seed does. A stream can end a game: its Grenadiers (slice M4-U: four grenades of 98.8
-/// against the Generator's 350 HP) and Laser Turrets (M4-S1; one in its owner's Tunnel Area, since M5-Y) can destroy a
-/// base. 9 of the first 256 seeds' streams do within [`TICKS`] ([`seed_sweep`]'s, slice M5-Z1; 8 at slice M4-M), but
-/// this one no longer does: its one game lasts the whole stream (it ended in tick 1367 at slice M4-M, before later
-/// kinds reshuffled the streams), so of this file's tests only the ignored sweep now reaches a game's end and
-/// [`check_refused`].
+/// The stream's seed: any seed does. A stream can end a game: its Grenadiers (four grenades of 98.8 against the
+/// Generator's 350 HP) and Laser Turrets (one in its owner's Tunnel Area) can destroy a base. 9 of the first 256 seeds'
+/// streams do within [`TICKS`] ([`seed_sweep`]'s, 8 at), but this one no longer does: its one game lasts the whole
+/// stream (it ended in tick 1367 at before later kinds reshuffled the streams), so of this file's tests only the
+/// ignored sweep now reaches a game's end and [`check_refused`].
 ///
 /// The fuzz accepts that end rather than preventing it. Keeping the bases out of the fight would take a rule the sim
 /// hasn't (a structure no damage reaches), or a stream that knows every way a unit gets within reach of a base (each
 /// weapon's Range, area damage, paths, chases), which each new kind would change. And a seed whose stream happens to
 /// keep both bases holds only until the next kind reshuffles the streams. So a game's end is one more thing the stream
-/// does: [`check_refused`] checks the tick after it, and the stream goes on in a new game, so that every seed plays
-/// all of its commands. The counts the test asserts lie well under those of any of the 256 streams (spawned 62 to
-/// 116, removed 59 to 103, unit steps 571 to 4239, commands 6684 to 7273; slice M5-Z1), so that a reshuffle keeps
-/// them too.
+/// does: [`check_refused`] checks the tick after it, and the stream goes on in a new game, so that every seed plays all
+/// of its commands. The counts the test asserts lie well under those of any of the 256 streams (spawned 62 to 116,
+/// removed 59 to 103, unit steps 571 to 4239, commands 6684 to 7273), so that a reshuffle keeps them too.
 const SEED: u64 = 0x5eed;
 
 #[test]
@@ -534,10 +530,9 @@ fn random_debug_commands_never_panic_and_stay_deterministic() {
 const SWEEP_SEEDS: u64 = 256;
 
 /// [`fuzz_run`] from each of the first [`SWEEP_SEEDS`] seeds, every one that panics listed with its message. [`SEED`]
-/// is one stream, which the next kind or rule reshuffles (slice M5-Z1: seed 155 broke I2 for a Recruit while the
-/// fixed seed passed), so a slice that changes the sim runs this before it reports, in release (4.1 to 4.6 s at load
-/// 4 to 9, slice M5-Z1):
-/// `cargo test -p sc_sim --release --test sim robustness::seed_sweep -- --ignored --nocapture`.
+/// is one stream, which the next kind or rule reshuffles (seed 155 broke I2 for a Recruit while the fixed seed passed),
+/// so a slice that changes the sim runs this before it reports, in release (4.1 to 4.6 s at load 4 to 9): `cargo test
+/// -p sc_sim --release --test sim robustness::seed_sweep -- --ignored --nocapture`.
 #[test]
 #[ignore]
 fn seed_sweep() {

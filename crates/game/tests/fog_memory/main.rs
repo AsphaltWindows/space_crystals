@@ -1,17 +1,16 @@
 //! What the client shows of the structures and resources the local player remembers (`core/vision.md > Explored`):
 //! Explored tiles show their records, as last seen, never the live objects there; only a GDO player may select a
 //! remembered SupplyDeliveryStation (`> Explored Selectability`), whose InfoPanel shows it as last seen but with the
-//! station's real delivery timer; and a shot from the fog shows from the fog edge, a shooter's it
-//! revealed too (design changes 0177 and 0293; 0293 replaced 0206 and 0244, which drew those at the player's own
-//! objects whole); and the markers on a remembered target stay on its record. Headless, one tick
-//! per update, as in `fog.rs`.
+//! station's real delivery timer; and a shot from the fog shows from the fog edge, a shooter's it revealed too
+//! (replaced, which drew those at the player's own objects whole); and the markers on a remembered target stay on its
+//! record. Headless, one tick per update, as in `fog.rs`.
 //!
 //! One test binary: `records` (the records drawn on Explored tiles, an enemy structure's as placed, a Tunnel's at the
-//! tier last seen, a site's at the progress last seen), `station` (the remembered SupplyDeliveryStation: who may select it, its frame and its InfoPanel),
-//! `shots` (a shot from the fog), `markers` (the markers on a remembered target), `area_attacks` (slice M4-O:
-//! projectiles and blasts in the fog, and a hidden victim) and `neutral` (slice M4-H: a neutral expansion, seen by
-//! everyone; slice M5-Y: a neutral Laser Turret, drawn lowered, and its record too) and `explored_start` (slice M5-S7:
-//! the map explored from the start, design change 0416).
+//! tier last seen, a site's at the progress last seen), `station` (the remembered SupplyDeliveryStation: who may select
+//! it, its frame and its InfoPanel), `shots` (a shot from the fog), `markers` (the markers on a remembered target),
+//! `area_attacks` (projectiles and blasts in the fog, and a hidden victim) and `neutral` (a neutral expansion, seen by
+//! everyone; a neutral Laser Turret, drawn lowered, and its record too) and `explored_start` (the map explored from the
+//! start).
 
 mod area_attacks;
 mod explored_start;

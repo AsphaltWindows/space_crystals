@@ -1,7 +1,7 @@
-//! Whose progress a waiting unit shares (`docs/movement.md > 6.5`; slice M3-H2, `movement::stuck::leads`): a unit
-//! blocked by one that is on its way takes over that unit's progress clock, so a queue isn't stuck while its head
-//! moves. A new leg sets a unit's own clock, and **that is no progress**: a blocked unit whose legs begin again and
-//! again must not keep the units behind it from ever looking for a way round.
+//! Whose progress a waiting unit shares (`docs/movement.md > 6.5`; `movement::stuck::leads`): a unit blocked by one
+//! that is on its way takes over that unit's progress clock, so a queue isn't stuck while its head moves. A new leg
+//! sets a unit's own clock, and **that is no progress**: a blocked unit whose legs begin again and again must not keep
+//! the units behind it from ever looking for a way round.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 const MAX_REPATHS: u8 = sc_sim::tuning::movement::BUILTIN.max_repaths;

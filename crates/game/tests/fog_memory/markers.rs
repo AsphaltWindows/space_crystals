@@ -1,7 +1,5 @@
 //! The markers on a target the player remembers (`core/vision.md > Explored > Targeting remembered objects`, design
-//! change 0139: "Nothing about the real state leaks: the cursor, the command and any rally marker treat the remembered
-//! object as present until the player sees otherwise"; slice M3-K2a): around the record, where it is drawn, never
-//! where the object really is.
+//! change): around the record, where it is drawn, never where the object really is.
 
 use sc_sim::{ConstructionCommand, OrderKind, ProductionCommand, SU_PER_GU, SlotId, Target, deploy};
 use space_crystals::command_ui::indicators::{
@@ -80,12 +78,12 @@ fn markers(app: &App) -> Vec<(Indicator, Option<MarkerRing>)> {
         .collect()
 }
 
-/// Design change 0139: the markers on a Beacon player 1 remembers stay on the Beacon's record while the object walks
-/// away in the fog. Player 2's Drone deploys on the site, in player 1's sight; player 1 rallies its Barracks on the
-/// Beacon, its Peacekeeper leaves, and the Beacon is remembered; the Peacekeeper is ordered to attack it. Then player
-/// 2 cancels the deployment, which turns the Beacon back into the Drone, the same object (`sc_sim::deploy`), and walks
-/// it away unseen: the attack's ring and the rally point's (and so the rally line, which ends at it) stay around the
-/// record's footprint, and the Barracks' InfoPanel still names the Beacon, while the Drone moves away.
+/// The markers on a Beacon player 1 remembers stay on the Beacon's record while the object walks away in the fog.
+/// Player 2's Drone deploys on the site, in player 1's sight; player 1 rallies its Barracks on the Beacon, its
+/// Peacekeeper leaves, and the Beacon is remembered; the Peacekeeper is ordered to attack it. Then player 2 cancels the
+/// deployment, which turns the Beacon back into the Drone, the same object (`sc_sim::deploy`), and walks it away
+/// unseen: the attack's ring and the rally point's (and so the rally line, which ends at it) stay around the record's
+/// footprint, and the Barracks' InfoPanel still names the Beacon, while the Drone moves away.
 #[test]
 fn markers_on_a_remembered_enemy_stay_put_while_it_moves_in_the_fog() {
     let mut app = beacon_world();

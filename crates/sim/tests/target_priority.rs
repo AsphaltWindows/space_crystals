@@ -1,6 +1,6 @@
-//! Design change 0179 (`systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority`, which
-//! BaseAutoTargeting uses too): the rotation a target needs counts in steps of 45°; within the lowest step the closest
-//! target wins, then the fixed order of ids. The steps themselves: `orders::tests::priority`.
+//! (`systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority`, which BaseAutoTargeting
+//! uses too): the rotation a target needs counts in steps of 45°; within the lowest step the closest target wins, then
+//! the fixed order of ids. The steps themselves: `orders::tests::priority`.
 
 use sc_sim::math;
 use sc_sim::testing::ScenarioBuilder;
@@ -44,8 +44,8 @@ fn at_max_range() -> Vec2 {
     Vec2::new(gu(4.0) + 24.0, 0.0)
 }
 
-/// Design change 0179's Verification: "Enemy A at max range dead ahead, enemy B adjacent at 5°: the unit shoots B
-/// first. Enemy C adjacent at 60° vs A ahead: A first."
+/// Enemy A at max range dead ahead, enemy B adjacent at 5°: the unit shoots B first. Enemy C adjacent at 60° vs A
+/// ahead: A first.
 #[test]
 fn the_closest_target_within_the_least_step_of_rotation_comes_first() {
     let (a, b, c) = (at_max_range(), off(5.0, 40.0), off(60.0, 40.0));
@@ -69,8 +69,8 @@ fn an_enemy_exactly_45_degrees_off_is_in_the_first_step() {
     assert_eq!(pick(&[at_max_range(), off(46.0, 40.0)]), Some(ObjectId(2)));
 }
 
-/// "Then a fixed deterministic order": two enemies alike, as far off and as many degrees to either side, go by
-/// their ids; the lower first.
+/// Then a fixed deterministic order: two enemies alike, as far off and as many degrees to either side, go by their ids;
+/// the lower first.
 #[test]
 fn equal_targets_go_by_their_ids() {
     let (left, right) = (off(-20.0, 60.0), off(20.0, 60.0));

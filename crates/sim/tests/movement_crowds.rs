@@ -1,6 +1,6 @@
-//! (G) Crowds (`docs/movement.md > 6.3`, `> 6.6`, `> 8`): blocks of units that meet head-on, the layout of design
-//! change 0022's Verification among them, a group that walks through an idle block, and dense blocks of any shape
-//! and of Guards. Every `TestSim` checks the invariants I1–I7 after each tick, so collision stays hard throughout.
+//! (G) Crowds (`docs/movement.md > 6.3`, `> 6.6`, `> 8`): blocks of units that meet head-on, the layout of among them,
+//! a group that walks through an idle block, and dense blocks of any shape and of Guards. Every `TestSim` checks the
+//! invariants I1–I7 after each tick, so collision stays hard throughout.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, Target, Vec2};
@@ -71,7 +71,7 @@ fn spawn_block(
     }
 }
 
-/// The blocks of 0022's Verification: 18 Peacekeepers in three columns of six.
+/// The blocks of 18 Peacekeepers in three columns of six.
 const EIGHTEEN: (u32, u32) = (3, 6);
 
 /// How the moves of units `1..=n` ended: (arrived, failed, the tick the last one ended).
@@ -81,14 +81,14 @@ fn outcome(t: &mut TestSim, n: u32) -> (u32, u32, u32) {
     (count(MoveStatus::Arrived), count(MoveStatus::Failed), done)
 }
 
-/// 0022, Verification: "Re-run the 18-vs-18 head-on": two blocks of 18 Peacekeepers, each ordered onto the other's
-/// place, the second block player 1's or player 2's. Every move ends.
+/// Re-run the 18-vs-18 head-on: two blocks of 18 Peacekeepers, each ordered onto the other's place, the second block
+/// player 1's or player 2's. Every move ends.
 ///
 /// (G) Both blocks are moving, so nobody yields: the units seek lanes (`docs/movement.md > 6.3`). 56 su apart the
-/// blocks pass through each other's gaps and every unit arrives. 40 su apart the gaps (16 su) are narrower than
-/// a unit: the blocks mesh, spread from the outside in, and pass. Before lane seeking 14 of the 36 units gave up
-/// there (18 with two owners); now none does, and the bound leaves room for tuning. The counts are printed for
-/// the record (`--nocapture`).
+/// blocks pass through each other's gaps and every unit arrives. 40 su apart the gaps (16 su) are narrower than a unit:
+/// the blocks mesh, spread from the outside in, and pass. Before lane seeking 14 of the 36 units gave up there (18 with
+/// two owners); now none does, and the bound leaves room for tuning. The counts are printed for the record
+/// (`--nocapture`).
 #[test]
 fn eighteen_meet_eighteen_head_on() {
     for spacing in [40.0, 56.0] {
@@ -181,14 +181,13 @@ fn eighteen_walk_through_eighteen_idle() {
     );
 }
 
-/// (G) `docs/movement.md > 6.3`, lane seeking: two dense blocks ordered onto each other's place in open ground
-/// pass through each other, whatever their shape. The gaps between the units are narrower than a unit, so the
-/// blocks have to mesh and spread; both are moving, so nobody yields, and collision stays
-/// hard (the invariants run every tick). [`eighteen_meet_eighteen_head_on`] has the layout of 0022's Verification,
-/// 18 against 18 Peacekeepers.
+/// (G) `docs/movement.md > 6.3`, lane seeking: two dense blocks ordered onto each other's place in open ground pass
+/// through each other, whatever their shape. The gaps between the units are narrower than a unit, so the blocks have to
+/// mesh and spread; both are moving, so nobody yields, and collision stays hard (the invariants run every tick).
+/// [`eighteen_meet_eighteen_head_on`] has the layout of 18 against 18 Peacekeepers.
 ///
-/// Before lane seeking about a fifth of the units of such layouts gave up in the jam, and up to four fifths of
-/// them; now at most a few do (none to two of these). The bound is a fifth, loose enough to survive tuning.
+/// Before lane seeking about a fifth of the units of such layouts gave up in the jam, and up to four fifths of them;
+/// now at most a few do (none to two of these). The bound is a fifth, loose enough to survive tuning.
 #[test]
 fn dense_blocks_of_any_shape_pass_through_each_other_head_on() {
     // Kind, the gap between two units, columns and rows, how far the second block is off the first one's line,
@@ -241,17 +240,16 @@ const WIDE: &str = "
     ........................
 ";
 
-/// The crowd sweep of slice M1-G3, kept for design change 0169's Verification ("Rerun the M1-G3 crowd sweep:
-/// failures drop as in the experiment"): two blocks ordered onto each other's place in open ground, 900 su apart,
-/// over 48 layouts for each pair of kinds (Peacekeepers, Guards, Peacekeepers against Guards): gaps of 8 to 24 su
-/// between the units, blocks of 3 × 6, 5 × 5 and 2 × 9, the second block 0 to 37 su off the first one's line; with
-/// one owner, then two. A unit fails if its move failed or it is still moving in tick 2000. Prints the failures
-/// for each pair of kinds and owner count. A measurement, ignored: run it in release, with
-/// `cargo test --release -p sc_sim --test sim movement_crowds::crowd_sweep -- --ignored --nocapture`.
+/// The crowd sweep of kept for: two blocks ordered onto each other's place in open ground, 900 su apart, over 48
+/// layouts for each pair of kinds (Peacekeepers, Guards, Peacekeepers against Guards): gaps of 8 to 24 su between the
+/// units, blocks of 3 × 6, 5 × 5 and 2 × 9, the second block 0 to 37 su off the first one's line; with one owner, then
+/// two. A unit fails if its move failed or it is still moving in tick 2000. Prints the failures for each pair of kinds
+/// and owner count. A measurement, ignored: run it in release, with `cargo test --release -p sc_sim --test sim
+/// movement_crowds::crowd_sweep -- --ignored --nocapture`.
 ///
-/// Slice M3-V measured it for 0169 (`OCCUPIED_ARRIVAL_GU` 2 → 3 grid units), of 5856 units for each owner count:
-/// Peacekeepers 8 → 0 failed, Guards 20 → 4, Peacekeepers against Guards 15 → 3; 43 → 7 in all. One owner or two
-/// makes no difference: the blocks meet only while both move, and nobody yields then.
+/// Measured it for (`OCCUPIED_ARRIVAL_GU` 2 → 3 grid units), of 5856 units for each owner count: Peacekeepers 8 → 0
+/// failed, Guards 20 → 4, Peacekeepers against Guards 15 → 3; 43 → 7 in all. One owner or two makes no difference: the
+/// blocks meet only while both move, and nobody yields then.
 #[test]
 #[ignore = "a measurement; run in release with --ignored --nocapture"]
 fn crowd_sweep() {

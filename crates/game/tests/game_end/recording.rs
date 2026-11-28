@@ -3,8 +3,8 @@
 
 use super::*;
 
-/// `core/game_rules.md > End of Game`: "the replay is saved". The recording is written at the last tick, complete,
-/// and plays back to the same end.
+/// `core/game_rules.md > End of Game`. The recording is written at the last tick, complete, and plays back to the same
+/// end.
 #[test]
 fn the_replay_is_saved_when_the_game_ends() {
     let path = std::env::temp_dir()

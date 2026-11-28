@@ -1,9 +1,9 @@
 //! Targeting (`systems/controls/interface.md > AwaitingTarget`, `systems/controls/interface.md >
 //! BasicCombatUnitInterfaceState > AwaitingTarget[..] resolution`): a target command's hotkey or button awaits a
 //! left-click on the map, which issues the command and returns to DefaultState; Esc, a right-click and Back (Z) cancel.
-//! The rules of design changes 0064 to 0069: force-attack on own and neutral destructible objects, invalid target
-//! clicks, no other commands and no box while targeting, the press point, and which selection changes cancel. Shift
-//! while targeting is `shift_targeting.rs`, the click allowance `click_allowance.rs`.
+//! The rules of to: force-attack on own and neutral destructible objects, invalid target clicks, no other commands and
+//! no box while targeting, the press point, and which selection changes cancel. Shift while targeting is
+//! `shift_targeting.rs`, the click allowance `click_allowance.rs`.
 
 use bevy::prelude::*;
 use sc_sim::{Command, ObjectId, OrderKind, Target};
@@ -69,7 +69,7 @@ fn over_object(app: &mut App, screen: Vec2) -> bool {
 }
 
 /// Attack (A): a click on the ground gives AttackMove there, a click on an enemy Attack on it; the left-click
-/// selects nothing. A click on an own unit attacks it too (force-attack, design change 0064). A click on the crystal
+/// selects nothing. A click on an own unit attacks it too (force-attack). A click on the crystal
 /// patch, which can't be destroyed, is no valid target: nothing happens and the target is still awaited.
 #[test]
 fn attack_awaits_a_target_and_resolves_by_it() {
@@ -108,9 +108,9 @@ fn attack_awaits_a_target_and_resolves_by_it() {
     assert_eq!(selected(&app), OWN_PKS);
 }
 
-/// Design change 0064 (force-attack, 0059): while Attack awaits its target, an own or a neutral destructible object
-/// is one: the pointer shows Attack over it, the click gives Attack on it, and the sim takes it. The crystal patch,
-/// indestructible, stays Inactive. A right-click never attacks them: it moves to them.
+/// (force-attack,): while Attack awaits its target, an own or a neutral destructible object is one: the pointer shows
+/// Attack over it, the click gives Attack on it, and the sim takes it. The crystal patch, indestructible, stays
+/// Inactive. A right-click never attacks them: it moves to them.
 #[test]
 fn attack_targeting_takes_own_and_neutral_destructible_objects() {
     let mut app = game();
@@ -165,8 +165,8 @@ fn attack_targeting_takes_own_and_neutral_destructible_objects() {
     );
 }
 
-/// Design change 0065: Patrol, then a click on an enemy unit, which Patrol can't use (the pointer shows Inactive):
-/// the click is ignored and Patrol still awaits its target, with short feedback, the "invalid target" message, for
+/// Patrol, then a click on an enemy unit, which Patrol can't use (the pointer shows Inactive): the click is ignored and
+/// Patrol still awaits its target, with short feedback, the "invalid target" message, for
 /// `FeedbackTuning::feedback_ticks`. A click on the ground then gives the patrol.
 #[test]
 fn an_invalid_target_click_is_ignored_with_feedback() {
@@ -196,8 +196,8 @@ fn an_invalid_target_click_is_ignored_with_feedback() {
     assert!(!feedback_shown(&mut app), "faded");
 }
 
-/// Design change 0066: while Attack awaits its target the other commands are unavailable: their hotkeys and
-/// buttons do nothing, and the panel shows them disabled. After Esc, Patrol's hotkey starts Patrol targeting.
+/// While Attack awaits its target the other commands are unavailable: their hotkeys and buttons do nothing, and the
+/// panel shows them disabled. After Esc, Patrol's hotkey starts Patrol targeting.
 #[test]
 fn other_commands_are_unavailable_while_targeting() {
     let mut app = game();
@@ -224,8 +224,8 @@ fn other_commands_are_unavailable_while_targeting() {
     assert_eq!(interface(&app), AWAIT_PATROL);
 }
 
-/// Design change 0067: a drag across own units while Attack awaits its target draws no box, selects nothing,
-/// orders nothing, and the target is still awaited. The same drag in DefaultState draws its box and selects them.
+/// A drag across own units while Attack awaits its target draws no box, selects nothing, orders nothing, and the target
+/// is still awaited. The same drag in DefaultState draws its box and selects them.
 #[test]
 fn a_drag_while_targeting_does_nothing() {
     let mut app = game();
@@ -242,10 +242,10 @@ fn a_drag_while_targeting_does_nothing() {
     assert_eq!(selected(&app), [1, 2, 3, 4]);
 }
 
-/// Design change 0068: a targeting click counts at the press point. The button goes down on the enemy, at its edge, and
-/// comes up 3 pixels further, over the ground (a click, not a drag: `InputTuning::targeting_click_allowance_px`):
-/// Attack on the enemy, not AttackMove. And the button goes down on a walking enemy and comes up once it has walked
-/// away from under the cursor: Attack on it, as the press found it.
+/// A targeting click counts at the press point. The button goes down on the enemy, at its edge, and comes up 3 pixels
+/// further, over the ground (a click, not a drag: `InputTuning::targeting_click_allowance_px`): Attack on the enemy,
+/// not AttackMove. And the button goes down on a walking enemy and comes up once it has walked away from under the
+/// cursor: Attack on it, as the press found it.
 #[test]
 fn a_targeting_click_counts_at_the_press_point() {
     let mut app = game();
@@ -351,7 +351,7 @@ fn esc_right_click_and_back_cancel_targeting() {
 }
 
 /// `systems/controls/commands.md > Unit Command`: Shift queues a targeted command too. A Shift-click keeps the target
-/// awaited while Shift is held (design change 0070, which replaced the return to DefaultState after every issuing
+/// awaited while Shift is held (which replaced the return to DefaultState after every issuing
 /// click); the click helper lets go of Shift after the click, which ends targeting. Shift pressed for the hotkey and
 /// held through the click is the same.
 #[test]
@@ -380,10 +380,10 @@ fn a_shift_click_queues_the_targeted_order() {
     assert_eq!(selected(&app), [1], "Shift-clicks while targeting toggle no selection");
 }
 
-/// `systems/controls/interface.md > ObjectInterfaceState[ObjectEnum]`: the player's change of the Selection or
-/// of its ActiveGroup resets the state (design change 0069: Tab, a control group's recall), and so does every control
-/// group recall, also one that recalls exactly the current selection (0078; its Verification 1): the panel shows the
-/// default commands again. Tab, with nothing to cycle to, changes nothing and leaves the target awaited.
+/// `systems/controls/interface.md > ObjectInterfaceState[ObjectEnum]`: the player's change of the Selection or of its
+/// ActiveGroup resets the state (Tab, a control group's recall), and so does every control group recall, also one that
+/// recalls exactly the current selection (; its Verification 1): the panel shows the default commands again. Tab, with
+/// nothing to cycle to, changes nothing and leaves the target awaited.
 #[test]
 fn a_new_selection_or_active_group_ends_targeting() {
     let mut app = game();
@@ -416,10 +416,10 @@ fn a_new_selection_or_active_group_ends_targeting() {
     );
 }
 
-/// Design change 0069: a selected unit that dies (removed here, as a death removes it) leaves the selection, but
-/// targeting stays and the click gives the order to the others. A recall of control group 2 cancels it and selects
-/// the group. Targeting ends with the whole ActiveGroup: the single unit selected, or the Peacekeepers of a mixed
-/// selection, whose Guards are left.
+/// A selected unit that dies (removed here, as a death removes it) leaves the selection, but targeting stays and the
+/// click gives the order to the others. A recall of control group 2 cancels it and selects the group. Targeting ends
+/// with the whole ActiveGroup: the single unit selected, or the Peacekeepers of a mixed selection, whose Guards are
+/// left.
 #[test]
 fn deaths_end_targeting_only_with_the_whole_active_group() {
     let mut app = game();

@@ -1,11 +1,11 @@
-//! The Shrine in the client (slice M5-N5; `factions/cults/structures/shrine.md > Placeholder stats`: "**Health
-//! regeneration** (hotkey Q)", "**Energy regeneration** (hotkey W)"; "Targeting: AwaitingTarget, left-click a point in
-//! vision. **A/S/D/F** release one Recruit of a kind, **V: Eject All**"): Recruits right-clicked into it take part in
-//! its ritual and charge its energy, which its InfoPanel shows with its participants; Q, greyed while it hasn't 75
-//! energy, awaits a point in vision under the Cast pointer and the circle of the cast, refuses a point out of vision
-//! ("Invalid target") and casts on one in vision, healing the wounded Militant there, which then shows its buff's mark;
-//! W boosts the Disciple's energy; A lets one participant out, V the others. The panel as plain data is the unit
-//! tests' (`command_ui/interface/tests/shrine.rs`), the casts themselves the sim's (`crates/sim/tests/shrine`).
+//! The Shrine in the client (`factions/cults/structures/shrine.md > Placeholder stats`, Energy regeneration (hotkey W);
+//! Targeting: AwaitingTarget, left-click a point in vision. A/S/D/F release one Recruit of a kind, V: Eject All):
+//! Recruits right-clicked into it take part in its ritual and charge its energy, which its InfoPanel shows with its
+//! participants; Q, greyed while it hasn't 75 energy, awaits a point in vision under the Cast pointer and the circle of
+//! the cast, refuses a point out of vision and casts on one in vision, healing the wounded Militant there, which then
+//! shows its buff's mark; W boosts the Disciple's energy; A lets one participant out, V the others. The panel as plain
+//! data is the unit tests' (`command_ui/interface/tests/shrine.rs`), the casts themselves the sim's
+//! (`crates/sim/tests/shrine`).
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -31,7 +31,7 @@ pub(super) const ONE: u32 = 65_536;
 
 /// The objects of [`shrine_game`], by id, and where they are drawn (the map is flat). The Shrine, unturned, has its
 /// entrance, side B, to the east and its exit, side C, to the west (`factions/cults/structures/shrine.md > Placeholder
-/// stats`: "SymmetryType ABAC, **EntranceSide B, ExitSide C**").
+/// stats`).
 const SHRINE: u32 = 1;
 const SHRINE_AT: Vec2 = Vec2::new(1088.0, 832.0); // tiles (16, 12) to (17, 13): x 1024 to 1152
 /// Its participants, east of it.
@@ -44,11 +44,10 @@ const DISCIPLE_AT: Vec2 = Vec2::new(1460.0, 1100.0);
 /// A point on screen that none of player 1's units sees.
 const FAR: Vec2 = Vec2::new(2400.0, 600.0);
 
-/// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does: a Shrine, eight Recruits, which a
-/// box selects and a right-click on the Shrine sends in (`factions/cults/structures/shrine.md > Ritual Participation`:
-/// "right-click own Shrine with Recruits selected → Enter Shrine"; the Enter pointer over it), a Militant and a
-/// Disciple; returned once the eight are inside, its energy set to `energy` points and the Militant's HP to `hp` (a
-/// replaced state, as [`set_hp`] makes: nothing is selected then).
+/// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does: a Shrine, eight Recruits, which a box
+/// selects and a right-click on the Shrine sends in (`factions/cults/structures/shrine.md > Ritual Participation`; the
+/// Enter pointer over it), a Militant and a Disciple; returned once the eight are inside, its energy set to `energy`
+/// points and the Militant's HP to `hp` (a replaced state, as [`set_hp`] makes: nothing is selected then).
 fn shrine_game(energy: u32, hp: f32) -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
@@ -136,14 +135,14 @@ fn keys(app: &mut App) -> Vec<(PanelButton, ButtonLook)> {
     buttons(app)[..2].iter().map(|b| (b.1, b.2)).collect()
 }
 
-/// N5's acceptance: "With 8 Recruits inside, 2 energy a second"; "too little energy greys the command"; "Q heals each
-/// own Cults infantry unit inside the circle"; "a click outside vision gives "invalid target" feedback"; "the cast
-/// cursor with its ring, the InfoPanel's energy, and a buffed unit". At 40 energy, the Shrine's InfoPanel shows its
-/// energy and its eight participants, and its energy rises by a quarter point a second for each; Q and W are greyed
-/// below their costs, saying so; at 75 Q is offered and awaits its point: the Cast pointer over a point in vision, the
-/// Inactive one over a point out of vision, where a click is an invalid target that keeps the target awaited. A click
-/// on the wounded Militant casts there, ending the targeting; it pays 75 and the Militant and the Disciple beside it
-/// get the buff, marked beside them, the Militant healing 2 HP a second.
+/// N5's acceptance: With 8 Recruits inside, 2 energy a second; too little energy greys the command; Q heals each own
+/// Cults infantry unit inside the circle; a click outside vision gives invalid target" feedback"; the cast cursor with
+/// its ring, the InfoPanel's energy, and a buffed unit. At 40 energy, the Shrine's InfoPanel shows its energy and its
+/// eight participants, and its energy rises by a quarter point a second for each; Q and W are greyed below their costs,
+/// saying so; at 75 Q is offered and awaits its point: the Cast pointer over a point in vision, the Inactive one over a
+/// point out of vision, where a click is an invalid target that keeps the target awaited. A click on the wounded
+/// Militant casts there, ending the targeting; it pays 75 and the Militant and the Disciple beside it get the buff,
+/// marked beside them, the Militant healing 2 HP a second.
 #[test]
 fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
     use ButtonLook::{Common, Disabled};
@@ -227,11 +226,10 @@ fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
     );
 }
 
-/// `factions/cults/structures/shrine.md > Placeholder stats`: "**Energy regeneration** (hotkey W): 50 energy [...]
-/// affected Disciples' energy regeneration is **+1 per second for 20 seconds**"; "**A/S/D/F** release one Recruit of a
-/// kind, **V: Eject All** (participants leave)". At 60 energy, W awaits its point and a click on the Disciple casts
-/// there: the Disciple's energy rises by 1.5 a second, its own half and the buff's one, and the Militant beside it gets
-/// nothing (not a Disciple); Q is greyed with 10 left. A lets one Plain participant out of side C, V the others.
+/// `factions/cults/structures/shrine.md > Placeholder stats`; A/S/D/F release one Recruit of a kind, V: Eject All
+/// (participants leave). At 60 energy, W awaits its point and a click on the Disciple casts there: the Disciple's
+/// energy rises by 1.5 a second, its own half and the buff's one, and the Militant beside it gets nothing (not a
+/// Disciple); Q is greyed with 10 left. A lets one Plain participant out of side C, V the others.
 #[test]
 fn w_boosts_the_disciples_energy_and_a_and_v_let_the_participants_out() {
     use ButtonLook::Disabled;

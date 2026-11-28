@@ -1,8 +1,7 @@
-//! A Syndicate player's start (slice M4-B; `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): the banks,
-//! the objects of the Starting Layout on `dev_skirmish` in either slot, and Tunnel Space
-//! (`factions/syndicate/overview.md > SyndicateResources > Tunnel Space`,
-//! `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`), derived from the Tunnel and the Hideout;
-//! `dev_skirmish` with every faction in either slot; and the layout's Tunnel Area rules as the
+//! A Syndicate player's start (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): the banks, the objects
+//! of the Starting Layout on `dev_skirmish` in either slot, and Tunnel Space (`factions/syndicate/overview.md >
+//! SyndicateResources > Tunnel Space`, `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`), derived from the
+//! Tunnel and the Hideout; `dev_skirmish` with every faction in either slot; and the layout's Tunnel Area rules as the
 //! map's validation applies them. The Starting Conditions table is unit-tested in `scenario/starting.rs`, the
 //! derivation of Tunnel Space in `economy/army/tunnel_space.rs`, the placement rules in
 //! `placement/tests/tunnel_area.rs`, the bar and the camera in the client.
@@ -63,13 +62,11 @@ fn tunnel_space(used: u32, available: u32) -> Option<ArmyCap> {
     })
 }
 
-/// The acceptance of slice M4-B, start (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: "One pre-built
-/// **Tier 1 Tunnel** containing one pre-built **Hideout**", "One **Agent**", "**1 Supply**", "Starting Space Crystals:
-/// **100**"): in either slot of `dev_skirmish`, a Syndicate player starts with the Tier 1 Tunnel, the Hideout inside its
-/// Tunnel Area and the Agent where the layout puts them (slot 2's being slot 1's 180° image); 100 Space Crystals and
-/// 1 Supply; Tunnel Space 1/11 (48 tunnel-region cells less the Hideout's 4 is 44, over 4 is 11; the Agent's
-/// TunnelSpaceCost is 1); and the camera starts on the Tunnel (`core/camera.md > Starting Position`: "Syndicate:
-/// starting Tunnel"). The GDO beside them starts as ever.
+/// Start (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): in either slot of `dev_skirmish`, a
+/// Syndicate player starts with the Tier 1 Tunnel, the Hideout inside its Tunnel Area and the Agent where the layout
+/// puts them (slot 2's being slot 1's 180° image); 100 Space Crystals and 1 Supply; Tunnel Space 1/11 (48 tunnel-region
+/// cells less the Hideout's 4 is 44, over 4 is 11; the Agent's TunnelSpaceCost is 1); and the camera starts on the
+/// Tunnel (`core/camera.md > Starting Position`). The GDO beside them starts as ever.
 #[test]
 fn a_syndicate_player_starts_with_their_starting_conditions() {
     let banks = Banks {
@@ -106,12 +103,10 @@ fn a_syndicate_player_starts_with_their_starting_conditions() {
     }
 }
 
-/// The layout's geometry: in either slot, the Tunnel's Side A (the
-/// entrance) faces the open map, south in slot 1, and its Side D (the Supplies hatch) the middle of the map, east in
-/// slot 1; its crystal hatch, on Side B (`tunnel::hatch_square`, slice M4-D; design change 0295: "of the side's two
-/// middle squares, the one farther from Side A"), lies 3 grid units edge to edge from the field's nearest patches,
-/// straight across three free columns (design change 0294: "The reference layouts and `dev_skirmish` put the patch
-/// 3 GU from the hatch"), and no patch is closer.
+/// The layout's geometry: in either slot, the Tunnel's Side A (the entrance) faces the open map, south in slot 1, and
+/// its Side D (the Supplies hatch) the middle of the map, east in slot 1; its crystal hatch, on Side B
+/// (`tunnel::hatch_square`, of the side's two middle squares, the one farther from Side A), lies 3 grid units edge to
+/// edge from the field's nearest patches, straight across three free columns, and no patch is closer.
 #[test]
 fn the_crystal_hatch_faces_the_field_three_grid_units_away() {
     let sim = Sim::new(&dev_skirmish_as([SYNDICATE, SYNDICATE]));
@@ -149,10 +144,10 @@ fn the_crystal_hatch_faces_the_field_three_grid_units_away() {
     }
 }
 
-/// The acceptance of slice M4-B, validation: `dev_skirmish` validates with the GDO, the Colonists and the Syndicate
-/// in each of the nine slot combinations, and a game starts on it; no layout is outdated, and its file is the
-/// built-in map. An incomplete Syndicate layout lacks its kinds (`ScenarioProblem::LayoutMissing`) in both slots, and
-/// no game starts on the map, a GDO one included (the M3 Colonists test, `colonists_start.rs`, for the Syndicate).
+/// Validation: `dev_skirmish` validates with the GDO, the Colonists and the Syndicate in each of the nine slot
+/// combinations, and a game starts on it; no layout is outdated, and its file is the built-in map. An incomplete
+/// Syndicate layout lacks its kinds (`ScenarioProblem::LayoutMissing`) in both slots, and no game starts on the map, a
+/// GDO one included (the M3 Colonists test, `colonists_start.rs`, for the Syndicate).
 #[test]
 fn dev_skirmish_validates_with_every_faction_in_either_slot() {
     let factions = [Faction::Gdo, Faction::Colonists, SYNDICATE];
@@ -186,10 +181,9 @@ fn dev_skirmish_validates_with_every_faction_in_either_slot() {
     assert_eq!(Sim::try_new(&Scenario::new(map)).err(), Some(expected.to_vec()));
 }
 
-/// Design change 0242 ("Starting Layouts must respect this"): `dev_skirmish`'s starting Tunnel moved to the lake's
-/// shore, (18, 6) to (21, 9), its area taking in the Water from x = 22, or to (12, 1), 1 tile from the north edge,
-/// is refused as a whole by the map's validation, in slot 1 and in its image, and no game starts. 2 tiles from the
-/// edge it is valid, the Hideout following it into the area.
+/// `dev_skirmish`'s starting Tunnel moved to the lake's shore, (18, 6) to (21, 9), its area taking in the Water from x
+/// = 22, or to (12, 1), 1 tile from the north edge, is refused as a whole by the map's validation, in slot 1 and in its
+/// image, and no game starts. 2 tiles from the edge it is valid, the Hideout following it into the area.
 #[test]
 fn a_layout_tunnel_by_the_lake_or_the_edge_is_refused() {
     let moved = |tunnel: (i32, i32), hideout: (i32, i32)| {
@@ -226,11 +220,9 @@ fn a_layout_tunnel_by_the_lake_or_the_edge_is_refused() {
     assert_eq!(moved((10, 2), (14, 6)).validate(), []);
 }
 
-/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: "If placing a new expansion ... drops total Tunnel
-/// Space below the Syndicate player's currently-committed Tunnel Space usage, existing units are unaffected — usage is
-/// simply displayed over capacity (e.g. 12/10)". At 11/11 (the starting Agent and 10 more), a second Hideout spawned
-/// into the Tunnel Area takes 4 cells: 11/10, and every Agent stays. Used counts the units on the map, whatever they
-/// do.
+/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`. At 11/11 (the starting Agent and 10 more), a second
+/// Hideout spawned into the Tunnel Area takes 4 cells: 11/10, and every Agent stays. Used counts the units on the map,
+/// whatever they do.
 #[test]
 fn an_expansion_over_full_tunnel_space_removes_nothing() {
     let mut t = TestSim::new(dev_skirmish_as([SYNDICATE, Faction::Gdo]));

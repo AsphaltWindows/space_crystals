@@ -1,11 +1,9 @@
-//! The Rocketman's UI in the client (slice M5-K, design change 0356; `factions/gdo/units/rocketman.md > Placeholder
-//! stats`: "Panel: BasicCombatUnitInterfaceState, plus **R: Target Lock** (targeted: left-click an enemy unit or
-//! structure)"): R awaits an enemy unit or structure, under the Attack pointer over one, and gives every selected
-//! Rocketman a Target Lock on it; anything else is an invalid target. Shift+R after a Move queues the lock
-//! (`systems/controls/commands.md > Unit Command`: a Shift-queued command is appended to the queue; plan decision T76,
-//! design change 0438), which starts once the Rocketmen have arrived and fires its homing missiles into an enemy
-//! structure. A Shift+right-click on the ground queues a Move behind a lock on a building, which goes on until the
-//! building dies (design change 0438's Verification). The panel as plain data is
+//! The Rocketman's UI in the client (design change; `factions/gdo/units/rocketman.md > Placeholder stats`): R awaits an
+//! enemy unit or structure, under the Attack pointer over one, and gives every selected Rocketman a Target Lock on it;
+//! anything else is an invalid target. Shift+R after a Move queues the lock (`systems/controls/commands.md > Unit
+//! Command`: a Shift-queued command is appended to the queue; design change), which starts once the Rocketmen have
+//! arrived and fires its homing missiles into an enemy structure. A Shift+right-click on the ground queues a Move
+//! behind a lock on a building, which goes on until the building dies (Verification). The panel as plain data is
 //! `command_ui::interface::tests::rocketman`'s.
 
 use sc_sim::Faction;
@@ -109,8 +107,8 @@ fn r_locks_every_selected_rocketman_on_the_enemy_clicked() {
 }
 
 /// A right-click on the ground moves the Rocketmen there; Shift+R and a Shift-click on player 2's Generator queue a
-/// Target Lock on it behind the Move (a structure: "Target Lock can target structures (user, 2026-11-26)"). The
-/// Rocketmen walk there first, then lock, and their homing missiles hit the Generator.
+/// Target Lock on it behind the Move (a structure: Target Lock can target structures (user, 2026-11-26)). The Rocketmen
+/// walk there first, then lock, and their homing missiles hit the Generator.
 #[test]
 fn shift_r_after_a_move_queues_a_lock_on_a_structure() {
     let mut app = rocketman_game();
@@ -148,12 +146,11 @@ fn shift_r_after_a_move_queues_a_lock_on_a_structure() {
     }
 }
 
-/// Design change 0438's Verification (answering Q0171): "A Rocketman locking a building, Shift+right-click ground: the
-/// lock continues; when the building dies, it moves there." Player 2's Generator has 40 HP left, a few locked
-/// missiles' worth, and player 2 a second Generator far off, which keeps it in the game (losing its last structure
-/// would defeat it and end this one). Rocketman 1 locks onto the Generator, and a Shift+right-click on the ground
-/// queues a Move behind the lock, which goes on: the Rocketman stands, locks and hits until the Generator dies, and
-/// then walks to the point clicked.
+/// A Rocketman locking a building, Shift+right-click ground: the lock continues; when the building dies, it moves
+/// there. Player 2's Generator has 40 HP left, a few locked missiles' worth, and player 2 a second Generator far off,
+/// which keeps it in the game (losing its last structure would defeat it and end this one). Rocketman 1 locks onto the
+/// Generator, and a Shift+right-click on the ground queues a Move behind the lock, which goes on: the Rocketman stands,
+/// locks and hits until the Generator dies, and then walks to the point clicked.
 #[test]
 fn a_shift_right_click_on_the_ground_waits_behind_a_lock_on_a_building() {
     let far = SpawnAt::Tile(TilePos::new(56, 40));

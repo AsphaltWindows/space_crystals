@@ -1,20 +1,19 @@
-//! Timings of whole ticks with forty Sparrows in the air (slice M5-H1; plan §C's `air_perf`: "a new `air_perf` with 40
-//! gliders, recorded"), phase by phase (`Sim::step_observed`). Ignored by default:
+//! Timings of whole ticks with forty Sparrows in the air, phase by phase (`Sim::step_observed`). Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf air_perf -- --ignored --nocapture --test-threads=1
 //! ```
 //!
 //! On a flat 64 × 40 map player 1's twenty Sparrows strafe player 2's four Hands of Heaven, five to each (Attack
-//! orders: each a strafing run, `movement::glider`), the targets kept in sight by a Militant of player 1's beside
-//! each; player 2's twenty Sparrows, each sent on its own to one point, crowd it and circle it, so that the soft
-//! separation (`movement::air`) has pairs to part every tick. Auto-targeting is off: only the orders fight, and the
-//! Hands of Heaven (MaxHP 200, PointArmor 2: a hit of the machine gun's 3 takes 1, times the side it lands on) outlast
-//! the run, 640 ticks, 40 s (the first falls at about 51 s).
+//! orders: each a strafing run, `movement::glider`), the targets kept in sight by a Militant of player 1's beside each;
+//! player 2's twenty Sparrows, each sent on its own to one point, crowd it and circle it, so that the soft separation
+//! (`movement::air`) has pairs to part every tick. Auto-targeting is off: only the orders fight, and the Hands of
+//! Heaven (MaxHP 200, PointArmor 2: a hit of the machine gun's 3 takes 1, times the side it lands on) outlast the run,
+//! 640 ticks, 40 s (the first falls at about 51 s).
 //!
 //! It prints, for the whole tick and for the movement phase (5d), the mean, the 99th percentile and the worst tick,
-//! flagging a worst tick over 10 ms (slice M2-J2's target for a whole tick). The assertions are on the game, never on
-//! wall time. New in M5-H1, so its figures are absolute ones: compare them by A/B runs.
+//! flagging a worst tick over 10 ms (target for a whole tick). The assertions are on the game, never on wall time. Its
+//! figures are absolute ones: compare them by A/B runs.
 
 use std::time::Duration;
 
@@ -27,7 +26,7 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-/// Slice M2-J2's target for a whole tick, at worst.
+/// Target for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;

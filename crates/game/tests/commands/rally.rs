@@ -1,11 +1,10 @@
 //! Rally points from the command flow: a right-click with a Barracks selected sets its rally point
-//! (`systems/controls/interface.md > CommandPanel > Production Building Default Right-Click`), and so does C,
-//! Set Rally Point, then a left-click (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`); on the
-//! Barracks itself either clears it. In a mixed selection each object does its own (design changes
-//! 0062 and 0063). While the Barracks is selected its rally point shows: a marker and a line from the building (design
-//! change 0087), red on an enemy until the sim turns it into a ground rally point where the enemy was last seen (design
-//! change 0088). Two Recruitment Halls selected together are one group, which C gives one rally point (design change
-//! 0395): [`halls`].
+//! (`systems/controls/interface.md > CommandPanel > Production Building Default Right-Click`), and so does C, Set Rally
+//! Point, then a left-click (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`); on the Barracks
+//! itself either clears it. In a mixed selection each object does its own (and). While the Barracks is selected its
+//! rally point shows: a marker and a line from the building, red on an enemy until the sim turns it into a ground rally
+//! point where the enemy was last seen. Two Recruitment Halls selected together are one group, which C gives one rally
+//! point: [`halls`].
 
 mod halls;
 
@@ -56,11 +55,10 @@ pub(super) fn shown(app: &App) -> Vec<RallyIndicator> {
     rally_indicators(sim, &Sight::new(sim, local_player(app), false), states)
 }
 
-/// `systems/controls/interface.md > CommandPanel > Production Building Default Right-Click` (design change
-/// 0086): with a Barracks selected, a right-click on the ground, on an own unit, on an enemy or on a neutral object
-/// sets its rally point there, and a right-click on the Barracks itself clears it. The pointer shows Move over all of
-/// them ("Selection is a production building: Move (rally point)"). A rally point is set at once, Shift or not, and no
-/// unit gets an order.
+/// `systems/controls/interface.md > CommandPanel > Production Building Default Right-Click`: with a Barracks selected,
+/// a right-click on the ground, on an own unit, on an enemy or on a neutral object sets its rally point there, and a
+/// right-click on the Barracks itself clears it. The pointer shows Move over all of them. A rally point is set at once,
+/// Shift or not, and no unit gets an order.
 #[test]
 fn a_right_click_sets_the_rally_point_and_on_the_barracks_clears_it() {
     let mut app = production_game(0, 0);
@@ -91,11 +89,11 @@ fn a_right_click_sets_the_rally_point_and_on_the_barracks_clears_it() {
     assert_eq!(interface(&app), InterfaceState::DefaultState);
 }
 
-/// `systems/controls/interface.md > CommandPanel > Standard Slot Assignments > C`: Set Rally Point awaits its
-/// target, which the panel marks; a left-click on the ground or on an object sets the rally point there and returns to
-/// DefaultState, and one on the Barracks itself clears it. The pointer shows Move ("AwaitingTarget[SetRallyPoint] over
-/// ground or object: Move"). A Shift-click sets it and ends the targeting too (a placeholder reading: a rally point
-/// isn't queued). Esc, a right-click and Back cancel, and set nothing.
+/// `systems/controls/interface.md > CommandPanel > Standard Slot Assignments > C`: Set Rally Point awaits its target,
+/// which the panel marks; a left-click on the ground or on an object sets the rally point there and returns to
+/// DefaultState, and one on the Barracks itself clears it. The pointer shows Move. A Shift-click sets it and ends the
+/// targeting too (a placeholder reading: a rally point isn't queued). Esc, a right-click and Back cancel, and set
+/// nothing.
 #[test]
 fn c_then_a_click_sets_the_rally_point() {
     let mut app = production_game(0, 0);
@@ -137,9 +135,9 @@ fn c_then_a_click_sets_the_rally_point() {
     assert!(matches!(rally(&app, 15), Some(Rally::Object { .. })));
 }
 
-/// Design change 0087's verifications: while the Barracks is selected, its rally point shows a green marker on the
-/// ground, a red one around an enemy and a green one around an own unit or a neutral object, with the line from the
-/// building; deselected, nothing shows, and a cleared rally point shows nothing either.
+/// While the Barracks is selected, its rally point shows a green marker on the ground, a red one around an enemy and a
+/// green one around an own unit or a neutral object, with the line from the building; deselected, nothing shows, and a
+/// cleared rally point shows nothing either.
 #[test]
 fn the_rally_point_shows_while_the_barracks_is_selected() {
     let mut app = production_game(0, 0);
@@ -176,9 +174,8 @@ fn the_rally_point_shows_while_the_barracks_is_selected() {
     assert_eq!((shown(&app), drawn_vertices(&mut app)), (vec![], 0), "cleared");
 }
 
-/// Design change 0088's second verification: a rally point on an enemy shows red around it while player 1 sees it;
-/// once the enemy is out of sight the sim makes it a ground rally point where the enemy was last seen, and the
-/// marker turns green there.
+/// A rally point on an enemy shows red around it while player 1 sees it; once the enemy is out of sight the sim makes
+/// it a ground rally point where the enemy was last seen, and the marker turns green there.
 #[test]
 fn an_enemy_rally_point_turns_green_where_the_enemy_was_last_seen() {
     let mut app = production_game(0, 0);
@@ -208,9 +205,9 @@ fn an_enemy_rally_point_turns_green_where_the_enemy_was_last_seen() {
     );
 }
 
-/// Design changes 0062 and 0063 with a Barracks: Peacekeepers and a Barracks selected, a right-click on the ground
-/// moves the units and sets the Barracks' rally point (the plan's acceptance), and Shift queues the units' order
-/// only. Over an enemy the units would attack and the Barracks rally, so the pointer is Mixed.
+/// With a Barracks: Peacekeepers and a Barracks selected, a right-click on the ground moves the units and sets the
+/// Barracks' rally point (the plan's acceptance), and Shift queues the units' order only. Over an enemy the units would
+/// attack and the Barracks rally, so the pointer is Mixed.
 #[test]
 fn units_move_and_the_barracks_rallies_on_one_right_click() {
     let mut app = production_game(0, 0);
@@ -234,9 +231,9 @@ fn units_move_and_the_barracks_rallies_on_one_right_click() {
     assert_eq!(rallies_since(&app, 1), [(vec![15], Target::Object(ObjectId(ENEMY_PK)))]);
 }
 
-/// No smart-casting with rally points: three Barracks selected, a right-click and C with a click each set all of
-/// their rally points with one command. On one of them it clears that one's, and the others rally on it (the sim's
-/// reading of design change 0086 for a group).
+/// No smart-casting with rally points: three Barracks selected, a right-click and C with a click each set all of their
+/// rally points with one command. On one of them it clears that one's, and the others rally on it (the sim's reading of
+/// for a group).
 #[test]
 fn every_selected_barracks_takes_the_rally_point() {
     let mut app = production_game(0, 0);

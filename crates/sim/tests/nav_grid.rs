@@ -181,7 +181,7 @@ fn grids_follow_the_class_the_footprints_and_the_switches() {
     let build = |class, rules| NavGrid::build(&map, class, 1, &[], rules);
     let blocked =
         |grid: &NavGrid| -> Vec<TilePos> { (0..18).map(|i| grid.tile(i)).filter(|&p| grid.is_blocked(p)).collect() };
-    // Q0011 (G11): Rugged is impassable for a base without RuggedTerrain.
+    // (G11): Rugged is impassable for a base without RuggedTerrain.
     assert_eq!(
         blocked(&build(NavClass::Ground, rules)),
         vec![t(2, 0), t(4, 0), t(2, 1), t(4, 1), t(5, 1)]
@@ -222,7 +222,7 @@ fn grids_follow_the_class_the_footprints_and_the_switches() {
     assert!(with(NavClass::Ground).is_blocked(t(1, 2)) && with(NavClass::Ground).is_blocked(t(5, 2)));
     assert!(with(NavClass::GroundRugged).is_blocked(t(0, 1)));
     assert_eq!(with(NavClass::Underground), build(NavClass::Underground, rules));
-    // Q0011 (G10): resources block; structures always do; underground expansions never.
+    // (G10): resources block; structures always do; underground expansions never.
     assert!(rules.footprint_blocks(BlockerKind::Structure));
     assert!(rules.footprint_blocks(BlockerKind::Resource));
     assert!(!rules.footprint_blocks(BlockerKind::UndergroundExpansion));

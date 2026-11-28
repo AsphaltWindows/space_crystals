@@ -1,5 +1,5 @@
-//! Timings of whole ticks with ten full Garrisons firing (slice M5-N2, `sc_sim::combat::occupants`: "a perf run with
-//! ten full Garrisons"), phase by phase (`Sim::step_observed`). Ignored by default:
+//! Timings of whole ticks with ten full Garrisons firing (`sc_sim::combat::occupants`: a perf run with ten full
+//! Garrisons), phase by phase (`Sim::step_observed`). Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf garrisons_perf -- --ignored --nocapture --test-threads=1
@@ -12,9 +12,9 @@
 //! the game at its west end. The units inside pick their targets as a structure does and shoot from the footprints.
 //!
 //! It prints, for the whole tick and for the combat phase (5e), the mean, the 99th percentile and the worst tick,
-//! flagging a worst tick over 10 ms (slice M2-J2's target for a whole tick): while the forty go in, while they wait
-//! with nothing in range, and under the waves. The assertions are on the game, never on wall time. New in M5-N2, so
-//! its figures are absolute ones: compare them by A/B runs.
+//! flagging a worst tick over 10 ms (target for a whole tick): while the forty go in, while they wait with nothing in
+//! range, and under the waves. The assertions are on the game, never on wall time. Its figures are absolute ones:
+//! compare them by A/B runs.
 
 use std::time::Duration;
 
@@ -28,7 +28,7 @@ const WIDTH: usize = 64;
 const HEIGHT: usize = 40;
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-/// Slice M2-J2's target for a whole tick, at worst.
+/// Target for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;

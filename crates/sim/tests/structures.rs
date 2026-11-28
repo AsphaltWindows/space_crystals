@@ -1,7 +1,7 @@
-//! The GDO structures (slice M2-A; `factions/gdo/structures/README.md`, `factions/gdo/economy.md`): they come from
-//! scenarios and debug spawns with their stat blocks, turned in any of the 8 orientations; they block ground units,
-//! take hits minus their PointArmor, and leave the map at 0 HP. Their sight, memory, the plate on a patch and
-//! targeting are in `structures_vision.rs`. `TestSim` checks the invariants after every tick.
+//! The GDO structures (`factions/gdo/structures/README.md`, `factions/gdo/economy.md`): they come from scenarios and
+//! debug spawns with their stat blocks, turned in any of the 8 orientations; they block ground units, take hits minus
+//! their PointArmor, and leave the map at 0 HP. Their sight, memory, the plate on a patch and targeting are in
+//! `structures_vision.rs`. `TestSim` checks the invariants after every tick.
 
 use sc_sim::nav::NavClass;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -50,8 +50,8 @@ fn debug(command: DebugCommand) -> sc_sim::PlayerCommand {
     }
 }
 
-/// Whether the Peacekeepers' grid (`(GroundRugged, 1)`, the light infantry's) blocks tile `(x, y)`: the game's, or
-/// the one its first Peacekeeper would build (slice M5-Z2: a game builds the grids of the units in it).
+/// Whether the Peacekeepers' grid (`(GroundRugged, 1)`, the light infantry's) blocks tile `(x, y)`: the game's, or the
+/// one its first Peacekeeper would build (a game builds the grids of the units in it).
 fn blocked(t: &TestSim, x: i32, y: i32) -> bool {
     let grid = t.sim().true_grid(NavClass::GroundRugged, 1);
     grid.is_blocked(TilePos::new(x, y))
@@ -102,9 +102,9 @@ fn each_structure_spawns_with_its_stat_block() {
     }
 }
 
-/// `core/entities.md > Structure Type`: a Barracks (3 wide, 2 tall unturned) placed in each of the 16 ways to
-/// rotate and flip it covers 3 × 2 tiles or, turned a quarter, 2 × 3; flips keep the size. Its sides go with it
-/// (design change 0079's verification: unturned, B is the right end; turned 90° clockwise, the bottom end).
+/// `core/entities.md > Structure Type`: a Barracks (3 wide, 2 tall unturned) placed in each of the 16 ways to rotate
+/// and flip it covers 3 × 2 tiles or, turned a quarter, 2 × 3; flips keep the size. Its sides go with it (unturned, B
+/// is the right end; turned 90° clockwise, the bottom end).
 #[test]
 fn the_barracks_footprint_in_every_orientation() {
     let mut t = ScenarioBuilder::new(&flat(32, 32)).start();
@@ -253,9 +253,9 @@ fn hits_take_the_point_armor_off_and_a_destroyed_generator_frees_its_tiles() {
     assert!(blocked(&t, 6, 6), "and blocks");
 }
 
-/// `core/entities.md > Placement Validation`: structures keep apart from every other footprint (design change
-/// 0096: no buildings on resources); only a plate shares its tile, with the uncovered patch it goes onto. The
-/// debug spawn refuses the rest (`Reject::Overlaps`), as scenario validation does (`structures_vision.rs`).
+/// `core/entities.md > Placement Validation`: structures keep apart from every other footprint (no buildings on
+/// resources); only a plate shares its tile, with the uncovered patch it goes onto. The debug spawn refuses the rest
+/// (`Reject::Overlaps`), as scenario validation does (`structures_vision.rs`).
 #[test]
 fn a_debug_spawn_keeps_footprints_apart_but_for_a_plate_on_its_patch() {
     let t = ScenarioBuilder::new(&flat(12, 8))

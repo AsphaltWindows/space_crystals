@@ -77,9 +77,9 @@ fn failed_moves(t: &TestSim, unit: u32) -> Vec<Tick> {
         .collect()
 }
 
-/// The brief's "Patrol cycling and engaging" (`> Patrolling`): the unit walks to and fro between where it stood and
-/// the target location, and never completes. An enemy that comes into sight is engaged, as on an AttackMove, and
-/// the patrol goes on when it is destroyed.
+/// The brief's Patrol cycling and engaging (`> Patrolling`): the unit walks to and fro between where it stood and the
+/// target location, and never completes. An enemy that comes into sight is engaged, as on an AttackMove, and the patrol
+/// goes on when it is destroyed.
 #[test]
 fn a_patrol_cycles_and_engages() {
     let (a, b) = (v(300.0, 300.0), v(700.0, 300.0));
@@ -130,8 +130,8 @@ fn a_patrol_cycles_and_engages() {
     }
 }
 
-/// Design change 0036's Verification: "Shift-queue Move to X, then Patrol to Y: after reaching X the unit patrols
-/// between X and Y, never returning to its original spot."
+/// Shift-queue Move to X, then Patrol to Y: after reaching X the unit patrols between X and Y, never returning to its
+/// original spot.
 #[test]
 fn a_queued_patrol_starts_from_where_the_order_before_it_ended() {
     let (start, x, y) = (v(200.0, 200.0), v(600.0, 200.0), v(600.0, 600.0));
@@ -158,8 +158,8 @@ fn a_queued_patrol_starts_from_where_the_order_before_it_ended() {
     assert!(matches!(behaviour(&t, 1), Some(Behaviour::Patrol(p)) if p.origin == x && p.destination == y));
 }
 
-/// Design change 0037's Verification: "Block one end of a patrol with Hold Position units: the unit gives up that
-/// leg, turns around, and keeps patrolling the reachable part."
+/// Block one end of a patrol with Hold Position units: the unit gives up that leg, turns around, and keeps patrolling
+/// the reachable part.
 #[test]
 fn a_failed_patrol_leg_counts_as_arrived_and_the_unit_turns_around() {
     let (origin, far) = (v(100.0, 96.0), v(1400.0, 96.0));
@@ -186,8 +186,7 @@ fn a_failed_patrol_leg_counts_as_arrived_and_the_unit_turns_around() {
     assert_eq!(pos(&t, 2), v(700.0, 96.0), "the Guard on Hold never moved");
 }
 
-/// Design change 0037's Verification: "Box the unit in on both sides: after two failed legs it stops patrolling and
-/// is idle."
+/// Box the unit in on both sides: after two failed legs it stops patrolling and is idle.
 #[test]
 fn two_failed_patrol_legs_in_a_row_end_the_patrol() {
     let (origin, far) = (v(100.0, 96.0), v(1500.0, 96.0));

@@ -4,10 +4,9 @@
 use super::*;
 
 /// `factions/gdo/economy.md > ObjectInterfaceState[ExtractionFacility]`: Q builds the plate (75 Space Crystals); while
-/// it is built Q is Place Plate, greyed with the plate's progress (design change 0392: the `place_button` tests), and X
-/// cancels it; once it is ready Q places it and X cancels it. Its ghost is green
-/// only on a patch in the build area without a plate; Esc and a right-click return to DefaultState, the plate still
-/// ready; a click on the free patch places it there.
+/// it is built Q is Place Plate, greyed with the plate's progress (the `place_button` tests), and X cancels it; once it
+/// is ready Q places it and X cancels it. Its ghost is green only on a patch in the build area without a plate; Esc and
+/// a right-click return to DefaultState, the plate still ready; a click on the free patch places it there.
 #[test]
 fn the_extraction_facility_places_its_plate_on_a_free_patch() {
     use ButtonLook::{Common, Disabled};

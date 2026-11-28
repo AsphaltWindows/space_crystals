@@ -1,20 +1,20 @@
-//! Timings of whole ticks with 40 Recruits repairing 10 buildings (slice M5-N8: "a perf run with 40 repairers on 10
-//! targets"), phase by phase (`Sim::step_observed`). Ignored by default:
+//! Timings of whole ticks with 40 Recruits repairing 10 buildings, phase by phase (`Sim::step_observed`). Ignored by
+//! default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf repairs_perf -- --ignored --nocapture --test-threads=1
 //! ```
 //!
 //! On a flat 64 × 40 map player 1 has ten Armories in two rows of five, 3 tiles apart, and 40 Recruits in two blocks,
-//! north and south of the rows, four dealt to each Armory: those of the north row from the north block, the others
-//! from the south. Every Armory starts at 1 HP; each time all ten are back to full, the game is saved with them at 1
-//! HP again and loaded (damage, which no command deals on demand), and the Recruits are ordered to repair them again:
+//! north and south of the rows, four dealt to each Armory: those of the north row from the north block, the others from
+//! the south. Every Armory starts at 1 HP; each time all ten are back to full, the game is saved with them at 1 HP
+//! again and loaded (damage, which no command deals on demand), and the Recruits are ordered to repair them again:
 //! [`ROUNDS`] rounds, the first with the walk there. The Recruits pay as they go (`sc_sim::repair`), from a bank that
 //! never runs out. The ticks are timed, never the saves.
 //!
-//! It prints, for the whole tick and for each phase, the mean, the 99th percentile and the worst tick, flagging a
-//! worst tick over 10 ms (slice M2-J2's target for a whole tick). The assertions are on the game, never on wall time.
-//! New in M5-N8, so its figures are absolute ones: compare them by A/B runs.
+//! It prints, for the whole tick and for each phase, the mean, the 99th percentile and the worst tick, flagging a worst
+//! tick over 10 ms (target for a whole tick). The assertions are on the game, never on wall time. Its figures are
+//! absolute ones: compare them by A/B runs.
 
 use std::time::Duration;
 
@@ -27,7 +27,7 @@ use sc_sim::{
 const WIDTH: usize = 64;
 const HEIGHT: usize = 40;
 const P1: PlayerId = PlayerId(1);
-/// Slice M2-J2's target for a whole tick, at worst.
+/// Target for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;

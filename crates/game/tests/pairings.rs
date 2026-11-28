@@ -1,5 +1,5 @@
-//! Playtest pairings in the client (slice M5-R, `artifacts/director/m5-plan.md > R: Playtest pairings`): every ordered
-//! pair of the four factions (16 a map: every faction has its Starting Conditions since slice M5-B, plan decision T63)
+//! Playtest pairings in the client: every ordered
+//! pair of the four factions (16 a map: every faction has its Starting Conditions)
 //! starts from the start options on every Skirmish Default map, as `cargo run -- --factions a,b --headless
 //! --exit-at-tick 64` starts it, with `--scenario <name>` for a built-in map and `--map <file>` for one of `maps/`
 //! (`docs/playtest/README.md`).
@@ -9,7 +9,7 @@
 //! Then the game is at tick 64, each player plays the faction named for them and owns their Starting Conditions'
 //! objects, nobody is defeated, and debug commands are on, so that F2 switches between the players (the hot-seat).
 //! Each pairing runs on a thread named after it, so that a failure names it. The sim's test of the pairings, which
-//! plays them on, is `crates/sim/tests/pairings/`.
+//! plays them on, is `pairings/`.
 
 use std::any::Any;
 use std::fs;

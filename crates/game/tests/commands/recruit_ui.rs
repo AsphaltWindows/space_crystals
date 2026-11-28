@@ -1,12 +1,11 @@
-//! The Recruit's UI in the client (slice M5-J1; design changes 0322, 0327, 0347, 0387 and 0398, and 0072's
-//! Verifications): the Assist pointer over a site, which no one enters, and S Assist Construction; the Enter pointer
-//! over an Armory, the gathering pointers and a load carried; and Tab, which stops once on the Recruits. Its panel's
-//! letters and its two Construct menus, each building in its fixed slot and greyed until it can be built, are
-//! [`menus`]'s; a Construct menu's placement for the whole group, the Shift chain and a Hall placed flush against the
-//! map's edge [`placing`]'s; the Repair pointer, D Repair and the right-click on a damaged building
-//! [`repairing`]'s; the door arrows on the Armory's ghost and on the selected Armory [`doors`]' (design
-//! changes 0390 and 0394); the rally point of an Armory being built [`unfinished_rally`]'s; a
-//! right-click in the Construct menu and in its placement [`right_click`]'s.
+//! The Recruit's UI in the client (and Verifications): the Assist pointer over a site, which no one enters, and S
+//! Assist Construction; the Enter pointer over an Armory, the gathering pointers and a load carried; and Tab, which
+//! stops once on the Recruits. Its panel's letters and its two Construct menus, each building in its fixed slot and
+//! greyed until it can be built, are [`menus`]'s; a Construct menu's placement for the whole group, the Shift chain and
+//! a Hall placed flush against the map's edge [`placing`]'s; the Repair pointer, D Repair and the right-click on a
+//! damaged building [`repairing`]'s; the door arrows on the Armory's ghost and on the selected Armory [`doors`]' (and);
+//! the rally point of an Armory being built [`unfinished_rally`]'s; a right-click in the Construct menu and in its
+//! placement [`right_click`]'s.
 
 mod doors;
 mod menus;
@@ -245,12 +244,11 @@ fn z() -> CommandSlot {
 /// (16, 12) to (18, 13), by the Recruits, off their spots.
 const NEAR_SITE: TilePos = TilePos::new(16, 12);
 
-/// Design change 0322's Verification: "Hover over a site under construction: the Assist pointer shows", here an
-/// Armory's, which no one enters until it stands (design change 0347 point 4: "a building under construction can't
-/// be entered", and a Recruit's right-click on an own site Assists). Recruit 3 alone starts the site; the three
-/// others, selected, show Assist over it, and their right-click there gives them an Assist. S awaits the site
-/// ("Left-click an in-progress own building to join construction"): Assist over it, Inactive over the Storage, and a
-/// click on the site sends the Assist and ends the targeting. The Militants build nothing: a Move.
+/// Hover over a site under construction: the Assist pointer shows. here an Armory's, which no one enters until it
+/// stands (a building under construction can't be entered, and a Recruit's right-click on an own site Assists). Recruit
+/// 3 alone starts the site; the three others, selected, show Assist over it, and their right-click there gives them an
+/// Assist. S awaits the site: Assist over it, Inactive over the Storage, and a click on the site sends the Assist and
+/// ends the targeting. The Militants build nothing: a Move.
 #[test]
 fn the_assist_pointer_shows_over_a_site_which_no_one_enters() {
     let mut app = recruit_game(200);
@@ -296,12 +294,11 @@ fn object_kind(app: &App, id: u32) -> ObjectKind {
     sim.object(ObjectId(id)).expect("in the game").kind
 }
 
-/// `factions/cults/units/recruit.md > Right-Click Resolution` under the pointer
-/// (`systems/controls/hud.md > PointerDisplayType`): "Space Crystal patch → Gather" shows
-/// GatherResources; "Own Storage (carrying Space Crystals) → Drop off resources" shows ReturnResources for Recruit 3
-/// with its load (which shows on its body, the crystal shard), whose right-click sends it there, and a Move to it for
-/// the others, so Mixed for all four;
-/// "Own Armory → Enter Armory" shows Enter, and the right-click sends the four in.
+/// `factions/cults/units/recruit.md > Right-Click Resolution` under the pointer (`systems/controls/hud.md >
+/// PointerDisplayType`): Space Crystal patch → Gather shows GatherResources; Own Storage (carrying Space Crystals) →
+/// Drop off resources shows ReturnResources for Recruit 3 with its load (which shows on its body, the crystal shard),
+/// whose right-click sends it there, and a Move to it for the others, so Mixed for all four; Own Armory → Enter Armory
+/// shows Enter, and the right-click sends the four in.
 #[test]
 fn the_enter_gather_and_return_pointers() {
     let mut app = recruit_game(0);
@@ -355,10 +352,9 @@ fn the_enter_gather_and_return_pointers() {
     assert_eq!(orders(&app).last(), Some(&given(&RECRUITS, enter, false)));
 }
 
-/// Design change 0072's Verification 4: "Pressing Tab with Recruits and Soldiers selected stops once on the Recruits as
-/// a group". Four Recruits and two Militants are two SelectionGroups: Tab goes from one to the other and back, and the
-/// panel follows, the Recruits' Construct menus a group command, their A Attack a common one, the whole selection's
-/// .
+/// Pressing Tab with Recruits and Soldiers selected stops once on the Recruits as a group. Four Recruits and two
+/// Militants are two SelectionGroups: Tab goes from one to the other and back, and the panel follows, the Recruits'
+/// Construct menus a group command, their A Attack a common one, the whole selection's.
 #[test]
 fn tab_stops_once_on_the_recruits() {
     let mut app = recruit_game(0);
@@ -387,9 +383,9 @@ fn tab_stops_once_on_the_recruits() {
 }
 
 /// `systems/mechanics/gathering.md > Job rules` (Who sees the load): the model's load marker shows to anyone who sees
-/// the unit, while the amount, the InfoPanel's "Carrying" line, is the owner's alone. A Recruit with a load stands by
-/// a Militant of the other player. Its owner, selecting it, sees "Carrying 2 Space Crystals"; the opponent, who sees
-/// it and selects it alone (an enemy), sees the marker and no "Carrying" line.
+/// the unit, while the amount, the InfoPanel's `Carrying` line, is the owner's alone. A Recruit with a load stands by a
+/// Militant of the other player. Its owner, selecting it, sees Carrying 2 Space Crystals; the opponent, who sees it and
+/// selects it alone (an enemy), sees the marker and no `Carrying` line.
 #[test]
 fn an_opponent_sees_a_recruits_load_marker_but_not_the_amount() {
     for (owner, other) in [(P1, P2), (P2, P1)] {

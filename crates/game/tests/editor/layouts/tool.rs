@@ -3,8 +3,8 @@
 
 use super::*;
 
-/// 0008 (a layout per start position and faction) and T63 (every faction has its Starting Conditions): the picker
-/// chooses the slot and the faction, and lists the editable slots with the generated ones that follow them.
+/// (a layout per start position and faction) and T63 (every faction has its Starting Conditions): the picker chooses
+/// the slot and the faction, and lists the editable slots with the generated ones that follow them.
 #[test]
 fn the_layout_tool_edits_the_chosen_slot_and_faction() {
     let mut app = editor(skirmish(48, 32, 4, Symmetry::Rotate180), &temp_maps("layout_pick"));
@@ -34,8 +34,8 @@ fn the_layout_tool_edits_the_chosen_slot_and_faction() {
         "generated slots aren't edited: {panel:?}"
     );
 
-    // Every faction can be chosen, each with its Starting Conditions to place (plan decision T63: the Cults' since
-    // slice M5-B). The click places into the chosen slot's layout, and the slot generated from it follows.
+    // Every faction can be chosen, each with its Starting Conditions to place. The click places into the chosen slot's
+    // layout, and the slot generated from it follows.
     act(&mut app, [A::SetLayoutFaction(Faction::Cults)]);
     assert_eq!(tools(&app).faction, Faction::Cults);
     assert_eq!(
@@ -73,8 +73,8 @@ fn the_layout_tool_edits_the_chosen_slot_and_faction() {
     );
 }
 
-/// 0009 #3: a Custom map's layouts take any player object, a Barracks too. A structure goes in turned as R turned
-/// it; the Layout tool drags an object of the layout, and Delete removes the selected one.
+/// #3: a Custom map's layouts take any player object, a Barracks too. A structure goes in turned as R turned it; the
+/// Layout tool drags an object of the layout, and Delete removes the selected one.
 #[test]
 fn layout_objects_are_placed_turned_moved_and_removed() {
     let mut app = editor(scenarios::empty_map(32, 24), &temp_maps("layout_edit"));
@@ -147,9 +147,8 @@ fn layout_objects_are_placed_turned_moved_and_removed() {
     );
 }
 
-/// `core/map_editor.md > Symmetry > Editing a symmetric map`: "start positions with all their faction Starting Layouts"
-/// are mirrored, and "building orientations are rotated or flipped to match". The overlay's ghost shows where the
-/// images go.
+/// `core/map_editor.md > Symmetry > Editing a symmetric map` are mirrored, and building orientations are rotated or
+/// flipped to match. The overlay's ghost shows where the images go.
 #[test]
 fn layout_images_follow_turned_and_flipped_to_match() {
     // 32 × 24 tiles mirrored across x = 16: slot 2 is slot 1's mirror image.
@@ -183,8 +182,8 @@ fn layout_images_follow_turned_and_flipped_to_match() {
     assert_eq!(gdo(&app, S1).len(), 2);
 }
 
-/// R, Shift+R, F and Shift+F turn the structure the Layout tool places (as the game's placement ghost does, slice
-/// M2-H2); without a structure to place, F is still the Fill tool.
+/// R, Shift+R, F and Shift+F turn the structure the Layout tool places (as the game's placement ghost does); without a
+/// structure to place, F is still the Fill tool.
 #[test]
 fn keys_turn_the_structure_being_placed() {
     let mut app = editor(scenarios::empty_map(32, 24), &temp_maps("layout_keys"));

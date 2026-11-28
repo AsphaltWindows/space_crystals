@@ -1,7 +1,7 @@
-//! `sc_sim::testing::syndicate`'s line beyond what its golden games play, through the gate, with both of
-//! the player's banks balanced every tick: an upgrade (`Syndicate::upgrade`, `TunnelCommand::Upgrade`, slice M4-G)
-//! paid by the Supplies its Agent gathers, on `dev_skirmish` from its real start; and its builders' eject
-//! (`Syndicate::eject_builders`) by the Tunnel they finish.
+//! `sc_sim::testing::syndicate`'s line beyond what its golden games play, through the gate, with both of the player's
+//! banks balanced every tick: an upgrade (`Syndicate::upgrade`, `TunnelCommand::Upgrade`) paid by the Supplies its
+//! Agent gathers, on `dev_skirmish` from its real start; and its builders' eject (`Syndicate::eject_builders`) by the
+//! Tunnel they finish.
 
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::testing::build_order::{Books, BuildOrder, Order};
@@ -13,14 +13,13 @@ use sc_sim::{
     TilePos,
 };
 
-/// An upgrade's frames (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "**480 frames (30
-/// seconds)**", design change 0229).
+/// An upgrade's frames (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`).
 const FRAMES: Tick = 480;
 
 /// The skirmish's opening line without the Optics Lab, its starting Tunnel upgrading once the Supplies cover it: the
-/// starting Supply builds the second Tunnel, and its builder's first two Supplies pay for the upgrade, "2 + 2 x
-/// (number of T2+ Tunnels owned)" = 2 (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`). The starting
-/// Tunnel's Tier 2 area, (3, 3) to (12, 12), lies on the map, on Plane, clear of the second's.
+/// starting Supply builds the second Tunnel, and its builder's first two Supplies pay for the upgrade, 2 + 2 x (number
+/// of T2+ Tunnels owned) = 2 (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`). The starting Tunnel's
+/// Tier 2 area, (3, 3) to (12, 12), lies on the map, on Plane, clear of the second's.
 #[test]
 fn the_line_upgrades_its_starting_tunnel_with_the_supplies_its_agent_gathers() {
     let line = BuildOrder::new(SYNDICATE).track(vec![Order::new(ObjectKind::Hideout, ObjectKind::Agent); AGENTS]);
@@ -98,9 +97,9 @@ fn the_line_upgrades_its_starting_tunnel_with_the_supplies_its_agent_gathers() {
 
 /// `Syndicate::eject_builders`: an Agent that finishes a Tunnel goes into the network, and the line ejects it by that
 /// Tunnel and gives it its job (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`; an Agent
-/// builds nothing else since design change 0359). On a flat 40 × 20 map, player 1's Tunnel (1) on tiles (4, 8) to
-/// (7, 11), an Agent (2) south-east of it and a crystal patch (3) north of it, with the Syndicate's starting Supply:
-/// the line's Agent builds a Tunnel east of the first, for the Supply, and gathers the patch once ejected.
+/// builds nothing else since design change). On a flat 40 × 20 map, player 1's Tunnel (1) on tiles (4, 8) to (7, 11),
+/// an Agent (2) south-east of it and a crystal patch (3) north of it, with the Syndicate's starting Supply: the line's
+/// Agent builds a Tunnel east of the first, for the Supply, and gathers the patch once ejected.
 #[test]
 fn the_line_ejects_a_tunnels_builder() {
     const P1: PlayerId = PlayerId(1);

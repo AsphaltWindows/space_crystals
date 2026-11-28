@@ -1,13 +1,12 @@
-//! `maps/playtest.json`, the map to playtest on (slice M5-P3, `docs/playtest/README.md > Starting a pairing`):
-//! `dev_skirmish`'s terrain, with each base beside the reference crystal field of the Cults' economy check
-//! (`factions/cults/economy.md > Economy check`, `sc_sim::testing::cults::line_field`): eight patches of 1500 Space
-//! Crystals in a line, and three Storage sites a 1-tile gap from it on each long side, the third turned
-//! (`factions/cults/structures/storage.md`: "The best layout leaves a 1-tile gap between patch and Storage"). Slot
-//! 1's field is the reference field moved by [`SHIFT`], slot 2's its image. The map is its editable part's
-//! (`core/map_editor.md > Symmetry > Editing a symmetric map`) and starts in every pairing; in either slot each
-//! Storage site but the starting Storage's is free for a Recruit's Build, and the Starting Layouts face the field.
-//! The pairings play it (`tests/pairings/`, its ignored run), and the editor saves it unchanged (the client's
-//! `editor::session` tests).
+//! `maps/playtest.json`, the map to playtest on (`docs/playtest/README.md > Starting a pairing`): `dev_skirmish`'s
+//! terrain, with each base beside the reference crystal field of the Cults' economy check (`factions/cults/economy.md >
+//! Economy check`, `sc_sim::testing::cults::line_field`): eight patches of 1500 Space Crystals in a line, and three
+//! Storage sites a 1-tile gap from it on each long side, the third turned (`factions/cults/structures/storage.md`).
+//! Slot 1's field is the reference field moved by [`SHIFT`], slot 2's its image. The map is its editable part's
+//! (`core/map_editor.md > Symmetry > Editing a symmetric map`) and starts in every pairing; in either slot each Storage
+//! site but the starting Storage's is free for a Recruit's Build, and the Starting Layouts face the field. The pairings
+//! play it (`tests/pairings/`, its ignored run), and the editor saves it unchanged (the client's `editor::session`
+//! tests).
 
 use sc_sim::scenario::DEFAULT_SEED;
 use sc_sim::testing::cults::{SITES, START_SITE};
@@ -149,13 +148,12 @@ fn each_slot_has_the_reference_field_and_its_storage_sites() {
 
 /// The other factions' Starting Layouts face the field too, in either slot:
 /// - the GDO's Deployment Center sees every patch by its own sight, and its build area holds them all, so a plate can
-///   go onto each uncovered one at once (design change 0095; `factions/gdo/economy.md > Opening Economy Baseline >
-///   Reference starting base`), two of them already plated;
-/// - the Syndicate's crystal hatch lies 3 grid units edge to edge from the field's nearest patch, straight across
-///   three free rows (design change 0294: "The reference layouts and `dev_skirmish` put the patch 3 GU from the
-///   hatch");
+///   go onto each uncovered one at once (`factions/gdo/economy.md > Opening Economy Baseline > Reference starting
+///   base`), two of them already plated;
+/// - the Syndicate's crystal hatch lies 3 grid units edge to edge from the field's nearest patch, straight across three
+///   free rows;
 /// - the Colonists' starting Drones stay at least 1 grid unit clear of the Egress Node, where the gatherers drop off,
-///   and of the Robo Portal, whose doors its Drones come out of (question Q0041 point 3).
+///   and of the Robo Portal, whose doors its Drones come out of.
 #[test]
 fn the_starting_layouts_face_the_field() {
     let scenario = playtest_as([Faction::Gdo, Faction::Gdo]);

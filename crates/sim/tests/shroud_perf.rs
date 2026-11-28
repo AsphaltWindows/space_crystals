@@ -1,6 +1,5 @@
-//! Timings of whole ticks with eight Disciples channelling Shroud over sixty units under fire (slice M5-N4b; plan
-//! §C's `shroud_perf`: "8 Disciples, 60 units under fire", mean and p99), phase by phase (`Sim::step_observed`).
-//! Ignored by default:
+//! Timings of whole ticks with eight Disciples channelling Shroud over sixty units under fire (plan §C's `shroud_perf`:
+//! 8 Disciples, 60 units under fire, mean and p99), phase by phase (`Sim::step_observed`). Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf shroud_perf -- --ignored --nocapture --test-threads=1
@@ -13,9 +12,9 @@
 //! channel for the whole run, 711 ticks; every shot goes into a buffer, and each cloud releases over its units.
 //!
 //! It prints, for the whole tick and for the combat phase (5e), the mean, the 99th percentile and the worst tick,
-//! flagging a worst tick over 10 ms (slice M2-J2's target for a whole tick), with the clouds and, for comparison, the
-//! same game without them (the Disciples idle, every shot landing). The assertions are on the game, never on wall
-//! time. New in M5-N4b, so its figures are absolute ones: compare them by A/B runs.
+//! flagging a worst tick over 10 ms (target for a whole tick), with the clouds and, for comparison, the same game
+//! without them (the Disciples idle, every shot landing). The assertions are on the game, never on wall time. Its
+//! figures are absolute ones: compare them by A/B runs.
 
 use std::time::Duration;
 
@@ -28,7 +27,7 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-/// Slice M2-J2's target for a whole tick, at worst.
+/// Target for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;

@@ -130,8 +130,7 @@ fn soak(seed: u64) -> TestSim {
 
 #[test]
 fn two_hundred_units_under_random_orders_keep_the_invariants() {
-    // A stuck unit ends its move within this many ticks of its last progress (`docs/movement.md > 6.5`, design
-    // change 0024).
+    // A stuck unit ends its move within this many ticks of its last progress (`docs/movement.md > 6.5`, design change).
     let give_up = GIVE_UP_TICKS + STUCK_GRACE_TICKS;
     let (mut all_arrived, mut all_failed) = (0, 0);
     for seed in [1, 2, 3] {

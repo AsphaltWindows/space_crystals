@@ -97,11 +97,10 @@ fn shift_right_clicks_queue_and_plain_ones_replace() {
     assert!(!orders(&app)[4].queue);
 }
 
-/// Design changes 0062 and 0063: each selected unit resolves a right-click for itself, whichever group is active,
-/// and the orders go out grouped, one per distinct order. With the Peacekeepers' Riot Shields up, a right-click on
-/// an enemy sends the Guards to attack it and the Peacekeepers, which can't attack now, to follow it (0062's
-/// `move_to`, design change 0074: it replaced the Move to the clicked spot of question Q0020 point 1), with either
-/// group active. The pointer previews it: Attack while all of them would attack, Mixed once they would do
+/// Each selected unit resolves a right-click for itself, whichever group is active, and the orders go out grouped, one
+/// per distinct order. With the Peacekeepers' Riot Shields up, a right-click on an enemy sends the Guards to attack it
+/// and the Peacekeepers, which can't attack now, to follow it (`move_to`, it replaced the Move to the clicked spot of,
+/// with either group active. The pointer previews it: Attack while all of them would attack, Mixed once they would do
 /// different things, Move over the ground. A right-click on the ground is one order for all four: one group for the
 /// magic box.
 #[test]

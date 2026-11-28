@@ -291,7 +291,7 @@ fn a_recorded_game_plays_back_as_it_was_played() {
     assert_eq!(top_bar(&mut app), "Replay x1, end");
 }
 
-/// The playback keys (placeholders): K pauses and resumes (Space until slice M5-MM2, whose alerts took it), the period
+/// The playback keys (placeholders): K pauses and resumes, the period
 /// plays one tick, minus and equals step through the speeds (x0.5 to as fast as possible, which stops at the end too).
 /// The top bar shows them.
 #[test]

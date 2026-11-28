@@ -1,6 +1,5 @@
-//! Timings of whole ticks with four GDO bases of 40 structures each and 400 units fighting through them (slice
-//! M2-J2), phase by phase (`Sim::step_observed`), against the target of a whole tick within 10 ms at worst.
-//! Ignored by default:
+//! Timings of whole ticks with four GDO bases of 40 structures each and 400 units fighting through them, phase by phase
+//! (`Sim::step_observed`), against the target of a whole tick within 10 ms at worst. Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf structures_perf -- --ignored --nocapture
@@ -9,14 +8,14 @@
 //! Two battles on a flat 256 × 256 map: in the north player 1's 130 Peacekeepers against player 2's 70, in the south
 //! player 3's 130 against player 4's 70, each army sweeping the other's base row by row with attack-moves. The units
 //! fight each other, then the structures: the true grids are rebuilt as structures fall, each player's planning grids
-//! as it sees them stand or fall, and the defeat check walks the objects twice every tick. The economy runs all
-//! along: each base mines with 10 plates and trains Peacekeepers in its 10 Barracks.
+//! as it sees them stand or fall, and the defeat check walks the objects twice every tick. The economy runs all along:
+//! each base mines with 10 plates and trains Peacekeepers in its 10 Barracks.
 //!
 //! It prints, for the whole tick and for each phase, the mean, the 99th percentile (which a busy machine's preemption
-//! inflates less than the worst) and the worst tick, flagging a worst tick over 10 ms, and how many grids were
-//! rebuilt per tick. Tick 1, in which the four players give their 20 group orders at once, is a section of its own:
-//! each group order is pathed in its tick (`docs/movement.md > 5.8`), so it is the worst tick by far. The assertions
-//! are on the game, never on wall time.
+//! inflates less than the worst) and the worst tick, flagging a worst tick over 10 ms, and how many grids were rebuilt
+//! per tick. Tick 1, in which the four players give their 20 group orders at once, is a section of its own: each group
+//! order is pathed in its tick (`docs/movement.md > 5.8`), so it is the worst tick by far. The assertions are on the
+//! game, never on wall time.
 
 use std::time::Duration;
 
@@ -27,7 +26,7 @@ use sc_sim::{
 };
 
 const SIDE: usize = 256;
-/// The target of slice M2-J2 for a whole tick, at worst.
+/// The target of for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;

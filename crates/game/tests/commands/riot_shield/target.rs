@@ -1,7 +1,7 @@
-//! A press of R sets the Peacekeepers' target state (design change 0198, `factions/gdo/units/peacekeeper.md > Riot
+//! A press of R sets the Peacekeepers' target state (`factions/gdo/units/peacekeeper.md > Riot
 //! Shield > Two unit types`): their type switches at the press, and a second press reaches them all, so however fast
 //! R is pressed they end in the same state. Which orders a unit takes follows its type from the press, and the sim
-//! carries them out once the shield is done (design change 0202, `> During the toggle > Orders given during the
+//! carries them out once the shield is done (`> During the toggle > Orders given during the
 //! toggle`): a Peacekeeper whose shield is on its way down takes an Attack, by the panel or a right-click, and attacks
 //! once its shield is down; one whose shield is on its way up takes none, and a right-click has it follow.
 
@@ -69,11 +69,10 @@ fn shielded_pair() -> (App, u32) {
     (app, enemy)
 }
 
-/// 0198's Verification: "Peacekeepers mid-shot: press R. The panel shows Lower Shield at once. Press R again before
-/// the shot ends: none raise." Peacekeepers 1 and 2 attack player 2's Peacekeeper (Shielded) together; R pressed as
-/// their shots land, in their Cooldown, makes them Peacekeepers (Shielded) at the press, their panel Lower Shield's,
-/// their raise waiting for the end of their shot; R again the next frame lowers them all (`> Two unit types`: "Lower
-/// pressed while a raise is still deferred [...] the shield never starts rising"). Their shields never leave the
+/// Peacekeepers mid-shot: press R. The panel shows Lower Shield at once. Press R again before the shot ends: none
+/// raise. Peacekeepers 1 and 2 attack player 2's Peacekeeper (Shielded) together; R pressed as their shots land, in
+/// their Cooldown, makes them Peacekeepers (Shielded) at the press, their panel Lower Shield's, their raise waiting for
+/// the end of their shot; R again the next frame lowers them all (`> Two unit types`). Their shields never leave the
 /// ground, and they fight on, Peacekeepers, with their Attack.
 #[test]
 fn peacekeepers_mid_shot_r_shows_lower_shield_at_once_and_r_again_before_the_shot_ends_none_raise() {
@@ -128,11 +127,10 @@ fn peacekeepers_mid_shot_r_shows_lower_shield_at_once_and_r_again_before_the_sho
     }
 }
 
-/// Design change 0202's Verification: "Press R on shielded Peacekeepers, then right-click an enemy at once. They
-/// finish lowering (6 frames) and then attack, with no second click needed." At the press they are Peacekeepers, whose
-/// panel shows Attack, and the pointer over the enemy previews an attack: the right-click a frame on gives both an
-/// Attack ("an explicit Attack or a right-click on an enemy is accepted and held"). They attack once their shields are
-/// down. So they do when the right-click comes before the sim's next tick too (the sim held meanwhile): the gate,
+/// Press R on shielded Peacekeepers, then right-click an enemy at once. They finish lowering (6 frames) and then
+/// attack, with no second click needed. At the press they are Peacekeepers, whose panel shows Attack, and the pointer
+/// over the enemy previews an attack: the right-click a frame on gives both an Attack. They attack once their shields
+/// are down. So they do when the right-click comes before the sim's next tick too (the sim held meanwhile): the gate,
 /// which takes the Lower first, takes the Attack after it.
 #[test]
 fn r_on_shielded_peacekeepers_then_a_right_click_on_an_enemy_they_attack_once_lowered() {
@@ -175,9 +173,9 @@ fn r_on_shielded_peacekeepers_then_a_right_click_on_an_enemy_they_attack_once_lo
     }
 }
 
-/// Design change 0202: "The panel shows Attack, and pressing it must not silently skip the unit." Lowered, the two are
-/// Peacekeepers whose shields are on their way down: their A awaits its target, and the click on the enemy gives both
-/// the Attack, which they carry out once their shields are down.
+/// The panel shows Attack, and pressing it must not silently skip the unit. Lowered, the two are Peacekeepers whose
+/// shields are on their way down: their A awaits its target, and the click on the enemy gives both the Attack, which
+/// they carry out once their shields are down.
 #[test]
 fn the_attack_button_while_lowering_goes_to_every_peacekeeper() {
     let (mut app, enemy) = shielded_pair();
@@ -203,9 +201,9 @@ fn the_attack_button_while_lowering_goes_to_every_peacekeeper() {
     }
 }
 
-/// Design change 0202: "While raising (already Shielded): no Attack; a right-click follows, as with the shield up."
-/// Raised, the two are Peacekeepers (Shielded) whose shields are on their way up: their panel has no Attack and A does
-/// nothing, the pointer over the enemy previews a Move, and the right-click has them follow it. They never fire.
+/// While raising (already Shielded): no Attack; a right-click follows, as with the shield up. Raised, the two are
+/// Peacekeepers (Shielded) whose shields are on their way up: their panel has no Attack and A does nothing, the pointer
+/// over the enemy previews a Move, and the right-click has them follow it. They never fire.
 #[test]
 fn while_raising_there_is_no_attack_and_a_right_click_follows() {
     let mut app = game();

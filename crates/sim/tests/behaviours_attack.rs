@@ -1,6 +1,6 @@
 //! The Attack order (`systems/controls/command_behaviors.md > AttackingObject`): the approach until the target is in
-//! range (measured edge to edge, design change 0031), the chase when it moves, the stop where the unit stands when the
-//! target goes into the fog (design change 0200; more in `target_lost.rs`), and giving up a target out of reach.
+//! range (measured edge to edge), the chase when it moves, the stop where the unit stands when the
+//! target goes into the fog (more in `target_lost.rs`), and giving up a target out of reach.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 const GIVE_UP_TICKS: sc_sim::Tick = sc_sim::tuning::movement::BUILTIN.give_up_ticks();
@@ -79,11 +79,11 @@ fn approach(attacker: ObjectKind) -> TestSim {
     t
 }
 
-/// Design change 0031's Verification, with today's units: an attacker walks up until the **gap between the edges**
-/// is its Range and stops there, not when its centre is that far from the target's centre or its edge; and a wider
-/// attacker's own body doesn't eat into its range. The Peacekeeper (Range 4) stops with a gap of 4 grid units to
-/// the Guard, the Guard (Range 3) with a gap of 3 to its target. (Two Guards in range of each other trade hits of 17
-/// until both fall, shortly before tick 200: tick 150 sees them fighting.)
+/// With today's units: an attacker walks up until the **gap between the edges** is its Range and stops there, not when
+/// its centre is that far from the target's centre or its edge; and a wider attacker's own body doesn't eat into its
+/// range. The Peacekeeper (Range 4) stops with a gap of 4 grid units to the Guard, the Guard (Range 3) with a gap of 3
+/// to its target. (Two Guards in range of each other trade hits of 17 until both fall, shortly before tick 200: tick
+/// 150 sees them fighting.)
 #[test]
 fn an_attacker_stops_when_the_gap_between_the_edges_is_its_range() {
     for (attacker, range, step) in [(PK, 4.0, 4.0), (GUARD, 3.0, 5.0)] {
@@ -150,15 +150,14 @@ fn an_attacker_chases_a_moving_target_until_it_is_destroyed() {
     assert_eq!(attack_ticks(&t, 1).len(), 3, "{:?}", attack_ticks(&t, 1));
 }
 
-/// Design change 0200's Verification (answering question Q0051; it replaces design change 0034's walk to the last
-/// seen position): "A Peacekeeper attacks a fleeing enemy that walks out of sight. It stops right there, with no walk
-/// into the fog." The Guard runs east, faster than the Peacekeeper, which goes after it. In the tick after the Guard
-/// leaves player 1's sight (behaviours read the vision of the tick before), the order completes, "exactly as when the
-/// target is destroyed": the Peacekeeper stands where it was as the Guard vanished, idle, engaging nothing.
+/// : A Peacekeeper attacks a fleeing enemy that walks out of sight. It stops right there, with no walk into the fog.
+/// The Guard runs east, faster than the Peacekeeper, which goes after it. In the tick after the Guard leaves player 1's
+/// sight (behaviours read the vision of the tick before), the order completes, exactly as when the target is destroyed:
+/// the Peacekeeper stands where it was as the Guard vanished, idle, engaging nothing.
 ///
-/// Slice M3-G2's case, folded in (`behaviours_soak`'s seed 17): the Guard then leaves the game, and the Peacekeeper
-/// stands on. Under 0034 it was on its walk to the last seen position then, which the removal path left running:
-/// it went on there without an order.
+/// Case, folded in (`behaviours_soak`'s seed 17): the Guard then leaves the game, and the Peacekeeper stands on. Under
+/// it was on its walk to the last seen position then, which the removal path left running: it went on there without an
+/// order.
 #[test]
 fn a_target_lost_in_the_fog_ends_the_attack_where_the_unit_stands() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -194,11 +193,9 @@ fn a_target_lost_in_the_fog_ends_the_attack_where_the_unit_stands() {
     assert_eq!((pos(&t, 1), t.status(1)), (there, MoveStatus::Idle), "it stands on");
 }
 
-/// Design change 0200's Verification: "When the enemy steps back into view near the idle Peacekeeper, it is engaged"
-/// ("Once idle, normal idle auto-targeting (Idle behavior, with IdleLeashDistance) applies if the enemy is visible
-/// again"). The Guard runs out of sight, and the Peacekeeper's Attack ends where it stands. The Guard stops beyond
-/// its sight, and the Peacekeeper doesn't go looking for it; once the Guard walks back into its sight, the idle
-/// Peacekeeper engages it on its own, and fires.
+/// When the enemy steps back into view near the idle Peacekeeper, it is engaged.. The Guard runs out of sight, and the
+/// Peacekeeper's Attack ends where it stands. The Guard stops beyond its sight, and the Peacekeeper doesn't go looking
+/// for it; once the Guard walks back into its sight, the idle Peacekeeper engages it on its own, and fires.
 #[test]
 fn an_enemy_back_in_view_is_engaged_by_the_idle_unit() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -293,7 +290,7 @@ fn a_target_out_of_reach_ends_the_order_at_the_nearest_point() {
 }
 
 /// A queued Attack whose target, a unit, is out of its owner's sight when its turn comes completes at once, as one
-/// lost from vision does (design change 0200; a placeholder reading, since the target left sight before the order
+/// lost from vision does (a placeholder reading, since the target left sight before the order
 /// began, which the design doesn't cover). The gate took it while the target was in sight.
 #[test]
 fn a_queued_attack_on_a_target_that_left_sight_before_its_turn_completes_at_once() {
@@ -319,12 +316,12 @@ const CORRIDOR: &str = "
     ~~~~~~~~~~~~~~~~~~~~~~~~~~
 ";
 
-/// `docs/movement.md > 6.5`, rule 2 (queueing; slice M3-G3, design change 0223): a unit chasing the target of its
-/// attack, blocked by a unit of its owner that stands attacking the same target, looks for a way round the unit
-/// ahead, and a corridor has none. Those attempts are the leg's three, and then it gives up as any stuck unit does
-/// (`systems/controls/command_behaviors.md > AttackingObject > Blocked by its own side`, `> MovingToLocation >
-/// Failure`): its move fails about 7 s after it was blocked, and its Attack completes. Until 0223 it waited for as long
-/// as the fight lasted. (`tests/attack_behind_friends` has the cases with room, and more without.)
+/// `docs/movement.md > 6.5`, rule 2 (queueing): a unit chasing the target of its attack, blocked by a unit of its owner
+/// that stands attacking the same target, looks for a way round the unit ahead, and a corridor has none. Those attempts
+/// are the leg's three, and then it gives up as any stuck unit does (`systems/controls/command_behaviors.md >
+/// AttackingObject > Blocked by its own side`, `> MovingToLocation > Failure`): its move fails about 7 s after it was
+/// blocked, and its Attack completes. Until it waited for as long as the fight lasted. (`tests/attack_behind_friends`
+/// has the cases with room, and more without.)
 ///
 /// Two Guards attack a Peacekeeper down a corridor; the second can't get into range past the first, which fights for
 /// longer than the 104 ticks after which a stuck move gives up (on Rugged ground the Peacekeeper takes 8 a hit, 18 ×

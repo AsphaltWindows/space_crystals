@@ -1,14 +1,12 @@
 //! The Peacekeeper's Riot Shield in the command flow (`factions/gdo/units/peacekeeper.md > Riot Shield (toggled
-//! ability)`): shield down and shield up are two unit types, the Peacekeeper and the Peacekeeper (Shielded) (design
-//! change 0173), which form separate SelectionGroups. The Peacekeeper's button in R raises the shields, the Peacekeeper
-//! (Shielded)'s lowers them (design change 0174: R, a placeholder), each going to the ActiveGroup; the units switch
-//! type at the press, and their group with it. The Peacekeeper (Shielded)'s panel shows no
-//! Attack unless another selected group can attack; a right-click on an enemy has the shielded
-//! units follow it, and so does an Attack on it (design change 0397, where 0075 left them out),
-//! while the other units of the selection attack it. A shield that isn't down is drawn in front of its
-//! unit. The buttons' labels are short; the InfoPanel names the command under the pointer in full. The two types in a
-//! selection, and the groups the units change at the press: `groups`; a press as a target state, and the orders a
-//! unit takes while its shield turns: `target`.
+//! ability)`): shield down and shield up are two unit types, the Peacekeeper and the Peacekeeper (Shielded), which form
+//! separate SelectionGroups. The Peacekeeper's button in R raises the shields, the Peacekeeper (Shielded)'s lowers them
+//! (R, a placeholder), each going to the ActiveGroup; the units switch type at the press, and their group with it. The
+//! Peacekeeper (Shielded)'s panel shows no Attack unless another selected group can attack; a right-click on an enemy
+//! has the shielded units follow it, and so does an Attack on it (where left them out), while the other units of the
+//! selection attack it. A shield that isn't down is drawn in front of its unit. The buttons' labels are short; the
+//! InfoPanel names the command under the pointer in full. The two types in a selection, and the groups the units change
+//! at the press: `groups`; a press as a target state, and the orders a unit takes while its shield turns: `target`.
 
 mod groups;
 mod target;
@@ -30,7 +28,7 @@ const LOWER: Ability = Ability::RiotShield { raise: false };
 const PEACEKEEPER: ObjectKind = ObjectKind::Peacekeeper;
 const SHIELDED: ObjectKind = ObjectKind::PeacekeeperShielded;
 
-/// The Riot Shield's slot, R (design change 0174, a placeholder).
+/// The Riot Shield's slot, R (a placeholder).
 fn r() -> CommandSlot {
     slot(0, 3)
 }
@@ -140,13 +138,11 @@ fn shield_visual(app: &mut App, id: u32) -> Option<(Visibility, f32, Entity)> {
         .map(|(_, visibility, transform, parent)| (*visibility, transform.scale.x, parent.parent()))
 }
 
-/// The 0174 Verification (`> Riot Shield > Hotkey`): "R on Peacekeepers raises shields in 6 ticks. R on Peacekeeper
-/// (Shielded) lowers them." The Peacekeepers' R is Raise Shield, labelled "Raise", next to their Attack; it turns
-/// them into Peacekeepers (Shielded) at the press, their group with them (design change 0198: "The type, and so the
-/// SelectionGroup, switches at the press"), the sim in the toggle's first tick, and the shield is all the way up in
-/// its sixth. Their panel has
-/// Lower Shield, "Lower", in R and no Attack, and its R turns them back the same way. By hotkey or by button: an
-/// ability, not an order, so no order is given and Shift queues nothing.
+/// R on Peacekeepers raises shields in 6 ticks, and R on Peacekeeper (Shielded) lowers them (`> Riot Shield > Hotkey`).
+/// The Peacekeepers' R is Raise Shield, labelled `Raise`, next to their Attack; it turns them into Peacekeepers
+/// (Shielded) at the press, their group with them, the sim in the toggle's first tick, and the shield is all the way up
+/// in its sixth. Their panel has Lower Shield, `Lower`, in R and no Attack, and its R turns them back the same way. By
+/// hotkey or by button: an ability, not an order, so no order is given and Shift queues nothing.
 #[test]
 fn r_raises_the_shields_in_six_ticks_and_lowers_them() {
     let mut app = game();
@@ -220,9 +216,9 @@ fn r_raises_the_shields_in_six_ticks_and_lowers_them() {
     assert_eq!(interface(&app), InterfaceState::DefaultState);
 }
 
-/// "Right-click on an enemy unit while the shield is up: the Peacekeeper follows that unit" (design change 0074,
-/// which replaced the Move to the clicked location), and "the player must lower the shield before ordering an
-/// attack": the pointer previews a Move over an enemy, and the Peacekeeper (Shielded)'s panel has no Attack.
+/// Right-click on an enemy unit while the shield is up: the Peacekeeper follows that unit. (which replaced the Move to
+/// the clicked location), and the player must lower the shield before ordering an attack: the pointer previews a Move
+/// over an enemy, and the Peacekeeper (Shielded)'s panel has no Attack.
 #[test]
 fn with_their_shields_up_peacekeepers_follow_the_enemy_they_are_sent_at() {
     let mut app = game();
@@ -247,9 +243,9 @@ fn with_their_shields_up_peacekeepers_follow_the_enemy_they_are_sent_at() {
     assert_eq!(current, follow);
 }
 
-/// Design change 0150 (`factions/gdo/units/peacekeeper.md > Riot Shield > Orders are kept`): the toggle is a mode
-/// switch. With Peacekeepers walking a Shift-queued route, R and Shift + R raise and lower their shields and give no
-/// order: each keeps its current order and its queue ("Shift has no effect"), whichever its type.
+/// (`factions/gdo/units/peacekeeper.md > Riot Shield > Orders are kept`): the toggle is a mode switch. With
+/// Peacekeepers walking a Shift-queued route, R and Shift + R raise and lower their shields and give no order: each
+/// keeps its current order and its queue, whichever its type.
 #[test]
 fn toggling_the_shield_keeps_the_orders_shift_or_not() {
     let mut app = game();
@@ -284,14 +280,12 @@ fn toggling_the_shield_keeps_the_orders_shift_or_not() {
     );
 }
 
-/// In a selection whose Guards can attack, A shows whichever group is in focus (design change 0399: "A: Attack is
-/// **shown** on the panel whenever at least one selected group can attack, whichever group is in focus"): the shielded
-/// Peacekeepers' group, active once they raised their shields, shows it, and so does the Guards' (Tab). Pressed with
-/// the shielded Peacekeepers in focus, a click on an enemy in AwaitingTarget[Attack] sends the Guards to attack it and
-/// the Peacekeepers to it, a Move on it (design changes 0397 and 0398: units that can't attack, "on a target they move
-/// to it (as a Move on that object)", where 0075 left them out); a right-click on one sends the Guards to attack it
-/// and has the Peacekeepers follow it. Each click gives one order per distinct order, in the order of the
-/// units' ids: the Peacekeepers' Follow first.
+/// In a selection whose Guards can attack, A shows whichever group is in focus: the shielded Peacekeepers' group,
+/// active once they raised their shields, shows it, and so does the Guards' (Tab). Pressed with the shielded
+/// Peacekeepers in focus, a click on an enemy in AwaitingTarget[Attack] sends the Guards to attack it and the
+/// Peacekeepers to it, a Move on it (units that can't attack, on a target they move to it (as a Move on that object),
+/// where left them out); a right-click on one sends the Guards to attack it and has the Peacekeepers follow it. Each
+/// click gives one order per distinct order, in the order of the units' ids: the Peacekeepers' Follow first.
 #[test]
 fn a_mixed_selection_attacks_with_the_units_that_can() {
     let mut app = game();
@@ -376,10 +370,9 @@ fn hint(app: &mut App) -> Option<String> {
     (node.display != Display::None).then(|| text.0.clone())
 }
 
-/// The shield buttons' labels are short enough for their buttons at 720p ("Raise", "Lower"); the InfoPanel names
-/// the command of the button under the pointer in full, with its hotkey: "R: Raise Shield" on the Peacekeeper's
-/// panel, "R: Lower Shield" on the Peacekeeper (Shielded)'s, nothing over its empty A, nor once the pointer is off
-/// the panel.
+/// The shield buttons' labels are short enough for their buttons at 720p ("Raise", "Lower"); the InfoPanel names the
+/// command of the button under the pointer in full, with its hotkey: R: Raise Shield on the Peacekeeper's panel, R:
+/// Lower Shield on the Peacekeeper (Shielded)'s, nothing over its empty A, nor once the pointer is off the panel.
 #[test]
 fn the_info_panel_names_the_command_under_the_pointer() {
     let mut app = game();

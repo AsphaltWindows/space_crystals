@@ -1,15 +1,13 @@
-//! Slice M6-SK's kinds through the gate (plan decision T84, design change 0367): the Syndicate's six other expansions
-//! and its seven other units, with the Laser Battery's and the Subterranean Transport's second types, are in the game,
-//! and no player makes one, each kept out until its slice by T69's rule, but the Vehicle Assembly and the Assault Bike,
-//! live since slice M6-SV (`tests/vehicle_assembly`), the Forge, the Aerospace Assembly and the Phantom, live since
-//! slice M6-SD (`tests/air_doors`), the Null Chamber, live since slice M6-SN (`tests/null_chamber`), the Vault and the
-//! Shadebringer, live since slice M6-SB (`tests/sludge`), and the Subterranean Transport above ground, live since slice
-//! M6-ST1 (`tests/transport`), and the Orbital Command and the Prism. No building trains one of the other units, the
-//! Vehicle Assembly training the Assault Bike, the Shadebringer and the Transport alone and the Aerospace Assembly the
-//! Phantom and the Prism alone; no Tunnel ejects one, none being inside; and
-//! only the debug spawn, with debug commands on, makes one, each then an object of its kind that works, a unit moving
-//! when ordered to. A deployed Laser Battery, immobile by its def (plan decision T87), stays where it is when ordered
-//! to move, and its move ends.
+//! Kinds through the gate: the Syndicate's six other expansions and its seven other units, with the Laser Battery's and
+//! the Subterranean Transport's second types, are in the game, and no player makes one, each kept out until its slice
+//! by T69's rule, but the Vehicle Assembly and the Assault Bike, live since (`tests/vehicle_assembly`), the Forge, the
+//! Aerospace Assembly and the Phantom, live since (`tests/air_doors`), the Null Chamber, live since
+//! (`tests/null_chamber`), the Vault and the Shadebringer, live since (`tests/sludge`), and the Subterranean Transport
+//! above ground, live since (`tests/transport`), and the Orbital Command and the Prism. No building trains one of the
+//! other units, the Vehicle Assembly training the Assault Bike, the Shadebringer and the Transport alone and the
+//! Aerospace Assembly the Phantom and the Prism alone; no Tunnel ejects one, none being inside; and only the debug
+//! spawn, with debug commands on, makes one, each then an object of its kind that works, a unit moving when ordered to.
+//! A deployed Laser Battery, immobile by its def, stays where it is when ordered to move, and its move ends.
 //!
 //! Every test runs under the invariants of `TestSim`.
 
@@ -103,13 +101,12 @@ fn full_base() -> TestSim {
 }
 
 /// Producing (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): no building trains one of the
-/// four. Sent to the Hideout with the Vehicle Assembly and the Aerospace Assembly, with every recipe's prerequisite
-/// and 10 000 Space Crystals, a Train of each is refused as no producer's recipe ([`Reject::CannotProduce`]), where
-/// the Hideout takes the Guard's, the Vehicle Assembly the Assault Bike's, the Shadebringer's (slice
-/// M6-SB) and the Subterranean Transport's, and the Aerospace Assembly the Phantom's and
-/// the Prism's, behind the Orbital Command; sent to the Vehicle Assembly alone, as not its recipe, the Laser Battery's
-/// waiting for its slice and the burrowed Transport's, a type no one trains; sent to the Aerospace Assembly alone, as
-/// not its recipe either, the Specter's waiting for slice M6-SA.
+/// four. Sent to the Hideout with the Vehicle Assembly and the Aerospace Assembly, with every recipe's prerequisite and
+/// 10 000 Space Crystals, a Train of each is refused as no producer's recipe ([`Reject::CannotProduce`]), where the
+/// Hideout takes the Guard's, the Vehicle Assembly the Assault Bike's, the Shadebringer's and the Subterranean
+/// Transport's, and the Aerospace Assembly the Phantom's and the Prism's, behind the Orbital Command; sent to the
+/// Vehicle Assembly alone, as not its recipe, the Laser Battery's waiting for its slice and the burrowed Transport's, a
+/// type no one trains; sent to the Aerospace Assembly alone, as not its recipe either, the Specter's waiting for.
 #[test]
 fn no_building_trains_one_of_the_new_units() {
     let t = full_base();
@@ -237,12 +234,11 @@ fn only_the_debug_spawn_makes_one() {
     }
 }
 
-/// Plan decision T87's "immobile by its def" (`factions/syndicate/units/laser_battery.md > Deploy (ability)`:
-/// "**Deployed**: **cannot move**"): a deployed Laser Battery, the debug spawn's, ordered to move 4 grid units east,
-/// stays where it is, every frame, and its move ends, failed or idle, its Move order done, with no panic and the
-/// invariants holding throughout. The gate refuses the Move, an order the type can't carry out
-/// (`sc_sim::vehicle_deploy::can_take`; `factions/gdo/units/artillery_rig.md > Modes`: "one it can't carry out (e.g.
-/// **Move**, since a deployed unit can't move)"), so the order played is ignored.
+/// Plan decision T87's immobile by its def (`factions/syndicate/units/laser_battery.md > Deploy (ability)`): a deployed
+/// Laser Battery, the debug spawn's, ordered to move 4 grid units east, stays where it is, every frame, and its move
+/// ends, failed or idle, its Move order done, with no panic and the invariants holding throughout. The gate refuses the
+/// Move, an order the type can't carry out (`sc_sim::vehicle_deploy::can_take`; `factions/gdo/units/artillery_rig.md >
+/// Modes`), so the order played is ignored.
 #[test]
 fn a_deployed_laser_battery_ordered_to_move_stays_where_it_is() {
     let start = TilePos::new(6, 8).center();

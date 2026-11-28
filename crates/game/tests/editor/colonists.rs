@@ -1,7 +1,7 @@
-//! The Colonists' Starting Layouts in the map editor (slice M3-C; `core/map_editor.md > Starting Layouts`,
-//! `factions/colonists/economy.md > Starting Conditions`, plan decision T24): on a Skirmish Default map the Layout
-//! tool's palette is their Starting Conditions, the Drones go where they are clicked, as units, and the map plays
-//! once their layout is complete too.
+//! The Colonists' Starting Layouts in the map editor (`core/map_editor.md > Starting Layouts`,
+//! `factions/colonists/economy.md > Starting Conditions`): on a Skirmish Default map the Layout tool's palette is their
+//! Starting Conditions, the Drones go where they are clicked, as units, and the map plays once their layout is complete
+//! too.
 
 use bevy::prelude::App;
 use sc_sim::{
@@ -55,7 +55,7 @@ fn colonists_base() -> Vec<LayoutObject> {
 }
 
 /// `map` with [`colonists_base`] at slot 1 and its images: for the tests of other layouts on a Skirmish Default map,
-/// which can't be played without it (plan decision T24).
+/// which can't be played without it.
 pub(super) fn with_colonists(mut map: MapDef) -> MapDef {
     *map.slot_mut(S1).unwrap().layouts.get_mut(Faction::Colonists) = colonists_base();
     map.regenerate();
@@ -66,12 +66,12 @@ fn colonists(app: &App, slot: SlotId) -> Vec<LayoutObject> {
     doc(app).slot(slot).unwrap().layouts.get(Faction::Colonists).to_vec()
 }
 
-/// The plan's slice M3-C: "The Colonists layout palette comes from the table, and Drones are placed as units." On a
-/// new Skirmish Default map (here with the GDO's, the Syndicate's and the Cults' layouts done) the Problems list says
-/// what the Colonists' layout lacks; the palette offers the Egress Node, the Robo Portal and four Drones, and moves on
-/// to the next kind as each is done; a Drone goes exactly where it is clicked, a point, not a tile. Slot 2's layout is
-/// the image, and with the layout complete the map plays: slot 2's Colonists player starts with it, at Beacon
-/// Capacity 4/10.
+/// The plan's The Colonists layout palette comes from the table, and Drones are placed as units. On a new Skirmish
+/// Default map (here with the GDO's, the Syndicate's and the Cults' layouts done) the Problems list says what the
+/// Colonists' layout lacks; the palette offers the Egress Node, the Robo Portal and four Drones, and moves on to the
+/// next kind as each is done; a Drone goes exactly where it is clicked, a point, not a tile. Slot 2's layout is the
+/// image, and with the layout complete the map plays: slot 2's Colonists player starts with it, at Beacon Capacity
+/// 4/10.
 #[test]
 fn the_colonists_layout_is_placed_from_their_starting_conditions() {
     let dir = temp_maps("colonists_layout");

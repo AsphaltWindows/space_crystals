@@ -1,14 +1,13 @@
-//! A: Attack on every unit panel, issued to the whole selection (`systems/controls/interface.md > CommandPanel`,
-//! "Attack goes to everyone", and `systems/controls/interface.md > CommandPanel > Standard Slot Assignments`, "A:
-//! Attack, on every unit"; design changes 0397 and 0399): A shows whenever one of the selected units can attack,
-//! whichever group is in focus, and none when none can. Its click on an enemy has the units that can attack attack it
-//! and the others move to it, a Move on it; its click on the ground gives the whole selection one AttackMove, which
-//! the units that can't attack play as a move (`systems/controls/commands.md > AttackMove > Units that can't attack`):
-//! "on ground they move to the spot (with the group, as for Attack Move)". On a Colonists field (Drones and Sabre
-//! Legionnaires, design change 0399's Verification with the Legionnaires for its Militants, of another faction), a
-//! Cults one (Militants, a Prayer-mobile and a Sparrow, 0397's Verification) and a GDO one (Field Engineers and
-//! Peacekeepers); and with a Barracks in focus, selected with Peacekeepers and Rocketmen (design change
-//! 0407's Verification).
+//! A: Attack on every unit panel, issued to the whole selection (`systems/controls/interface.md > CommandPanel`, Attack
+//! goes to everyone, and `systems/controls/interface.md > CommandPanel > Standard Slot Assignments`, A: Attack, on
+//! every unit; and): A shows whenever one of the selected units can attack, whichever group is in focus, and none when
+//! none can. Its click on an enemy has the units that can attack attack it and the others move to it, a Move on it; its
+//! click on the ground gives the whole selection one AttackMove, which the units that can't attack play as a move
+//! (`systems/controls/commands.md > AttackMove > Units that can't attack`): on ground they move to the spot (with the
+//! group, as for Attack Move). On a Colonists field (Drones and Sabre Legionnaires, with the Legionnaires for its
+//! Militants, of another faction), a Cults one (Militants, a Prayer-mobile and a Sparrow, Verification) and a GDO one
+//! (Field Engineers and Peacekeepers); and with a Barracks in focus, selected with Peacekeepers and Rocketmen
+//! (Verification).
 
 use sc_sim::Faction;
 use sc_sim::testing::ScenarioBuilder;
@@ -76,7 +75,7 @@ fn current(app: &App, id: u32) -> Option<OrderKind> {
 }
 
 /// Whether unit `id` has done its orders where the ground point `to` is, within the 3 grid units of a crowd's
-/// arrival (design change 0183, `sc_sim::tuning::movement::BUILTIN.occupied_arrival_gu`).
+/// arrival (`sc_sim::tuning::movement::BUILTIN.occupied_arrival_gu`).
 fn arrived(app: &App, id: u32, to: Vec2) -> bool {
     current(app, id).is_none()
         && pos(app, id).distance(to) < sc_sim::gu(sc_sim::tuning::movement::BUILTIN.occupied_arrival_gu)
@@ -106,13 +105,11 @@ fn colonists_game() -> App {
     game_of(builder.build())
 }
 
-/// Design change 0399's Verification: "Select Drones and Militants with the Drones in focus: A is shown. Pressing it
-/// makes the Militants attack and the Drones move. Select Drones alone: there is no A." With Sabre Legionnaires for the
-/// Militants: the Drones in focus show A, Attack, common to the whole selection, as the Legionnaires' group does. A
-/// and a click on the enemy have the Legionnaires attack it and the Drones move to it, a Move on it (design change
-/// 0398: "on a target they move to it (as a Move on that object)"), each its order at once; A and a click on the
-/// ground give the four one AttackMove, which brings the Drones there. The Drones alone show no A, and its key does
-/// nothing.
+/// Select Drones and Militants with the Drones in focus: A is shown. Pressing it makes the Militants attack and the
+/// Drones move. Select Drones alone: there is no A. With Sabre Legionnaires for the Militants: the Drones in focus show
+/// A, Attack, common to the whole selection, as the Legionnaires' group does. A and a click on the enemy have the
+/// Legionnaires attack it and the Drones move to it, a Move on it, each its order at once; A and a click on the ground
+/// give the four one AttackMove, which brings the Drones there. The Drones alone show no A, and its key does nothing.
 #[test]
 fn drones_in_focus_show_a_which_has_the_legionnaires_attack_and_the_drones_move() {
     let mut app = colonists_game();
@@ -162,8 +159,8 @@ const MILITANTS: [u32; 2] = [1, 2];
 const PRAYER_MOBILE: u32 = 3;
 const SPARROW: u32 = 4;
 
-/// Player 1, the Cults, with two Militants, a Prayer-mobile (no weapon: "a pure caster") and a Sparrow (its machine
-/// gun), circling in the air between them, in the west of the world view; player 2 has nothing.
+/// Player 1, the Cults, with two Militants, a Prayer-mobile (no weapon: a pure caster) and a Sparrow (its machine gun),
+/// circling in the air between them, in the west of the world view; player 2 has nothing.
 fn cults_game() -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let builder = ScenarioBuilder::new(&flat())
@@ -176,13 +173,12 @@ fn cults_game() -> App {
     game_of(builder.build())
 }
 
-/// Design change 0397's Verification: "Select Militants and a Prayer-mobile, press A and click ground: the Militants
-/// Attack Move, and the Prayer-mobile moves with them", here with the Sparrow too (slice M5-H1; its panel is
-/// BasicCombatUnitInterfaceState's, its A Attack). With the Prayer-mobile in focus, whose panel is the BasicCombatUnit's
-/// without its attack commands, A is Attack, common, and so it is with the Militants' group and the
-/// Sparrow's. A
-/// and a click on the ground give the four one AttackMove: the Militants and the Sparrow carry it out, and the
-/// Prayer-mobile moves there with them. The Prayer-mobile alone shows no A; the Sparrow alone does.
+/// Select Militants and a Prayer-mobile, press A and click ground: the Militants Attack Move, and the Prayer-mobile
+/// moves with them. here with the Sparrow too (its panel is BasicCombatUnitInterfaceState's, its A Attack). With the
+/// Prayer-mobile in focus, whose panel is the BasicCombatUnit's without its attack commands, A is Attack, common, and
+/// so it is with the Militants' group and the Sparrow's. A and a click on the ground give the four one AttackMove: the
+/// Militants and the Sparrow carry it out, and the Prayer-mobile moves there with them. The Prayer-mobile alone shows
+/// no A; the Sparrow alone does.
 #[test]
 fn militants_attack_move_and_the_prayer_mobile_moves_with_them() {
     let mut app = cults_game();
@@ -291,12 +287,10 @@ fn barracks_game() -> App {
     game_of(builder.build())
 }
 
-/// Design change 0407's Verification (slice M5-S5's rule, folded into slice M5-K): "Select a Barracks plus some units,
-/// Tab to the Barracks: A: Attack is shown, and A + click sends the units to attack." A click selects the Barracks and
-/// a Shift + box adds the Peacekeepers and the Rocketmen; with the Barracks in focus, whose own panel has no A, A is
-/// Attack, common, as one of the selected units can attack. A and a click on the Guard give the
-/// four units one Attack on it, which they carry out, and the Barracks nothing (design change 0397: "an Attack (A) is
-/// issued to **every selected unit**").
+/// (rule, folded into): Select a Barracks plus some units, Tab to the Barracks: A: Attack is shown, and A + click sends
+/// the units to attack. A click selects the Barracks and a Shift + box adds the Peacekeepers and the Rocketmen; with
+/// the Barracks in focus, whose own panel has no A, A is Attack, common, as one of the selected units can attack. A and
+/// a click on the Guard give the four units one Attack on it, which they carry out, and the Barracks nothing.
 #[test]
 fn a_barracks_in_focus_shows_a_which_sends_the_units_to_attack() {
     let mut app = barracks_game();

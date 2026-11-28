@@ -115,10 +115,10 @@ fn a_guards_square_stays_axis_aligned_and_only_its_tick_turns() {
     assert!(front(&transform).distance(facing(&app, guard)) < 1e-3, "its tick turns");
 }
 
-/// A Laser Turret, a structure that attacks (plan decision T49), is drawn as a structure is, its 1 × 1
+/// A Laser Turret, a structure that attacks, is drawn as a structure is, its 1 × 1
 /// footprint unturned with its tag ("LT"), with a head on its roof and a barrel of its own (`TurretBarrel`,
-/// `object_render::turret`; placeholders until Q0001) that turns with the turret's facing, which the sim turns at once
-/// to what it fires at (design change 0298 point 8: it picks its own target). Player 1's turret stands in its Tunnel's
+/// `object_render::turret`; placeholders) that turns with the turret's facing, which the sim turns at once
+/// to what it fires at: it picks its own target. Player 1's turret stands in its Tunnel's
 /// area, where alone it is active; player 2's Peacekeeper, holding south-east of it within its
 /// Range, draws its fire: the turret rises, and the barrel points at it.
 #[test]
@@ -190,8 +190,8 @@ fn a_laser_turrets_barrel_turns_to_its_target() {
 }
 
 /// A pop-up Laser Turret (`factions/syndicate/structures/laser_turret.md > Pop-up turret`,
-/// `object_render::turret`; placeholders until Q0001), always one (design change 0360: "There is no upright form any
-/// more"). Inside its owner's Tunnel Area with no target it is underground from its first tick: its visual is an
+/// `object_render::turret`; placeholders), always one: there is no upright form. Inside its owner's Tunnel Area with no
+/// target it is underground from its first tick: its visual is an
 /// outline with its tag and no barrel. When player 2's Peacekeeper appears in its Range it rises: a visual made anew,
 /// the raised body, from its first rising frame, with a barrel that already points at the target and grows to its
 /// whole length over the rise.
@@ -278,7 +278,7 @@ fn a_popup_turret_is_an_outline_while_lowered_and_its_barrel_comes_out_as_it_ris
 /// A unit with a turret (the Seeker's: all the way round, 12° a frame; `object_render::turret`) carries a
 /// barrel on its body, turned to its turret's facing, which turns on the base's: idle, the Seeker engages a Drone of
 /// player 2's due south of it, in range, and its turret turns to it while its base goes on facing east. Its body, which
-/// turns with its facing as its Silhouette does (slice M5-V1: 56 × 40), faces east, its facing tick drawn on it (no
+/// turns with its facing as its Silhouette does (56 × 40), faces east, its facing tick drawn on it (no
 /// `FacingTick` of its own); its barrel points south.
 #[test]
 fn a_units_turret_barrel_turns_on_its_base() {
@@ -435,10 +435,10 @@ fn the_colonists_kinds_are_drawn_with_tags() {
     assert_eq!(ticks, BTreeSet::from(units.map(|id| (id, visuals[&id]))));
 }
 
-/// Slice M3-J3 (M3-K2's walkthrough): the Peacekeeper's two types carry tags of their own, "PK" and "PS" (M3-T draws
-/// a unit by its form, and the two share their round body, design change 0173), which stay upright while the body
+/// The Peacekeeper's two types carry tags of their own, `PK` and `PS` (a unit is drawn
+/// by its form, and the two share their round body), which stay upright while the body
 /// turns with its facing. And a unit's tag draws above the command indicators, so that no marker on the unit hides
-/// it (in the walkthrough, the Bio Portal's rally marker on a Rifle Legionnaire), and in its unit's y order.
+/// it (such as the Bio Portal's rally marker on a Rifle Legionnaire), and in its unit's y order.
 #[test]
 fn the_peacekeepers_tags_stay_upright_above_the_indicators() {
     let mut app = headless_app(small_scenario());

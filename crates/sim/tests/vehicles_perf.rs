@@ -1,6 +1,5 @@
-//! Timings of whole ticks with thirty vehicles whose Silhouettes turn with their facing (slice M5-V1, plan decision
-//! T78: "a new `vehicles_perf` (30 oriented units in a crowd)"), phase by phase (`Sim::step_observed`). Ignored by
-//! default:
+//! Timings of whole ticks with thirty vehicles whose Silhouettes turn with their facing, phase by phase
+//! (`Sim::step_observed`). Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf vehicles_perf -- --ignored --nocapture --test-threads=1
@@ -9,20 +8,19 @@
 //! On a flat 48 × 32 map player 1's fifteen Seekers (56 × 40 su) and player 2's fifteen Hands of Heaven (64 × 40 su),
 //! each group in a block, are sent through each other: each group to the other's side, one group order each, so that
 //! the two crowds meet head-on in the middle and every vehicle turns, and is turned back, as it goes round the others
-//! (`movement::collide::turn`, the separating-axis tests of `shape`). Auto-targeting is off. The run is 600 ticks,
-//! 37.5 s; every invariant is checked after each tick, outside the timing.
+//! (`movement::collide::turn`, the separating-axis tests of `shape`). Auto-targeting is off. The run is 600 ticks, 37.5
+//! s; every invariant is checked after each tick, outside the timing.
 //!
-//! The Hands of Heaven drive by the tread law (SpeedTurnRadiusMovement) since slice M5-V3. A second run adds
-//! thirty more of them, fifteen a player, crossing the same way north of the first two groups
-//! (`perf_30_vehicles_and_30_more_tracked`).
+//! The Hands of Heaven drive by the tread law (SpeedTurnRadiusMovement) since. A second run adds thirty more of them,
+//! fifteen a player, crossing the same way north of the first two groups (`perf_30_vehicles_and_30_more_tracked`).
 //!
-//! A third run has player 1 play the GDO, its fifteen Seekers replaced by fifteen Raptors (48 × 32 su; the
-//! same FixedTurnRadiusMovement, an 80 su turn radius, 10 su a frame), each with its 60° turret
+//! A third run has player 1 play the GDO, its fifteen Seekers replaced by fifteen Raptors (48 × 32 su; the same
+//! FixedTurnRadiusMovement, an 80 su turn radius, 10 su a frame), each with its 60° turret
 //! (`perf_30_vehicles_with_raptors`).
 //!
 //! It prints, for the whole tick and for the movement phase (5d), the mean, the 99th percentile and the worst tick,
-//! flagging a worst tick over 10 ms (slice M2-J2's target for a whole tick). The assertions are on the game, never on
-//! wall time. New in M5-V1, so its figures are absolute ones: compare them by A/B runs.
+//! flagging a worst tick over 10 ms (target for a whole tick). The assertions are on the game, never on wall time. Its
+//! figures are absolute ones: compare them by A/B runs.
 
 use std::time::Duration;
 
@@ -35,7 +33,7 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-/// Slice M2-J2's target for a whole tick, at worst.
+/// Target for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;

@@ -1,7 +1,7 @@
 //! What an attack reaches (`systems/combat.md > AttackAttributes`, `systems/combat.md > ValidTarget`): Range measured
 //! edge to edge, the gap between the attacker's shape and the target's (`systems/combat.md > Range Measurement`, design
-//! change 0031), MinRange, TargetDomain, and the ElevationModifier (`core/vision.md > ElevationModifier`) at the exact
-//! edge of a level.
+//! change), MinRange, TargetDomain, and the ElevationModifier (`core/vision.md > ElevationModifier`) at the exact edge
+//! of a level.
 //!
 //! Both units stand on Hold Position, so neither moves: the attacker engages what its weapon reaches from where it
 //! stands (`systems/controls/command_behaviors.md > HoldingPosition`), which is the range check alone.
@@ -60,8 +60,8 @@ fn can_attack_now(t: &TestSim) -> bool {
     )
 }
 
-/// Design change 0031: Range is the gap between the two shapes. A Peacekeeper (Range 4 grid units, 256 su; 24 su
-/// wide) reaches a Guard (36 su wide) when the gap between their edges is exactly 256 su, and not 1 su further.
+/// Range is the gap between the two shapes. A Peacekeeper (Range 4 grid units, 256 su; 24 su wide) reaches a Guard (36
+/// su wide) when the gap between their edges is exactly 256 su, and not 1 su further.
 #[test]
 fn range_is_the_gap_between_the_edges() {
     let flat = RAMP.split("\n\n").next().unwrap();
@@ -82,10 +82,9 @@ fn range_is_the_gap_between_the_edges() {
     assert!((shape(pk).gap(&shape(diagonal)) - 256.0).abs() < 1e-3);
 }
 
-/// Design change 0031's Verification, as far as today's units go: an attacker's own body doesn't eat into its
-/// range. The wide Guard (Range 3, 36 su) and the narrow Peacekeeper (Range 4, 24 su) each start firing when the
-/// gap between the edges reaches their Range, whatever their own width. (The Guard aims for 4 ticks, design change
-/// 0186: its first hit lands in tick 6.)
+/// As far as today's units go: an attacker's own body doesn't eat into its range. The wide Guard (Range 3, 36 su) and
+/// the narrow Peacekeeper (Range 4, 24 su) each start firing when the gap between the edges reaches their Range,
+/// whatever their own width. (The Guard aims for 4 ticks, its first hit lands in tick 6.)
 #[test]
 fn an_attackers_own_size_doesnt_change_its_range() {
     let flat = RAMP.split("\n\n").next().unwrap();

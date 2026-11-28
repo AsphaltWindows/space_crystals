@@ -1,8 +1,7 @@
-//! The defeat notice (slice M5-S1; `core/game_rules.md > On Defeat`: "**Everyone learns of it** (user, 2026-11-26;
-//! Q0090): when a player is defeated while the game goes on, **all players** are told", design change 0357;
-//! `space_crystals::hud::notices`): every other player sees it, each in their own view (the debug player switch, F2),
-//! for `FeedbackTuning::notice_ticks`, a line for each defeat; the defeated player sees their results screen; and the
-//! defeat that ends the game is told by the banner alone.
+//! The defeat notice (`core/game_rules.md > On Defeat`, design change; `space_crystals::hud::notices`): every other
+//! player sees it, each in their own view (the debug player switch, F2), for `FeedbackTuning::notice_ticks`, a line for
+//! each defeat; the defeated player sees their results screen; and the defeat that ends the game is told by the banner
+//! alone.
 
 use space_crystals::hud::notices::{DefeatNoticeText, DefeatNoticeView, defeat_text};
 
@@ -48,7 +47,7 @@ fn switch_player(app: &mut App) -> PlayerId {
     app.world().resource::<LocalPlayer>().0
 }
 
-/// The plan's acceptance (addendum S1, design change 0357): in the three-player game, player 3 loses their Generator,
+/// The plan's acceptance (addendum S1): in the three-player game, player 3 loses their Generator,
 /// their only structure, and is defeated while the game goes on. Player 1 is told from that tick; F2 shows player 2
 /// told alike, then player 3 their results screen and no notice, and player 1 again. The notice goes for both after
 /// `FeedbackTuning::notice_ticks`.
@@ -86,9 +85,9 @@ fn every_other_player_is_told_of_a_defeat() {
     assert_eq!(notice(&mut app), None);
 }
 
-/// Two defeats while the game goes on, players 3 and 4 a few ticks apart: player 1 is told of both, a line each in
-/// the order they fell, and so is player 2. Then player 2's defeat ends the game, player 1 winning: the banner tells it
-/// (`core/game_rules.md > End of Game`: "Every player sees Victory or Defeat"), and no notice shows any more.
+/// Two defeats while the game goes on, players 3 and 4 a few ticks apart: player 1 is told of both, a line each in the
+/// order they fell, and so is player 2. Then player 2's defeat ends the game, player 1 winning: the banner tells it
+/// (`core/game_rules.md > End of Game`), and no notice shows any more.
 #[test]
 fn each_defeat_is_a_line_and_the_last_one_the_banners() {
     let mut app = game_as(AppConfig::new(four_way()), P1);

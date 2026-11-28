@@ -1,7 +1,7 @@
-//! Shields in the game (slice M3-B; `systems/combat.md > Shields`, plan decision T18): the design's cases on
-//! Colonists targets, two hits in one tick, the regeneration, the objects of no one, saves and the state hash, and the
-//! Shields of a building being warped in. The resolution itself, case by case, is
-//! `combat/damage.rs`'s unit tests. `TestSim` checks the movement invariants after every tick.
+//! Shields in the game (`systems/combat.md > Shields`): the design's cases on Colonists targets, two hits in one tick,
+//! the regeneration, the objects of no one, saves and the state hash, and the Shields of a building being warped in.
+//! The resolution itself, case by case, is `combat/damage.rs`'s unit tests. `TestSim` checks the movement invariants
+//! after every tick.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 const SHIELD_REGEN_PER_TICK: f32 = sc_sim::tuning::shields::BUILTIN.shield_regen_per_tick;
@@ -27,7 +27,7 @@ fn object(sim: &Sim, n: u32) -> &Object {
     sim.object(id(n)).expect("the object exists")
 }
 
-/// `builder` with both players playing the Colonists (plan decision T27).
+/// `builder` with both players playing the Colonists.
 fn colonists(builder: ScenarioBuilder) -> ScenarioBuilder {
     builder.faction(P1, Faction::Colonists).faction(P2, Faction::Colonists)
 }
@@ -68,8 +68,8 @@ fn hits_on(t: &TestSim, n: u32) -> Vec<(Tick, ObjectId, f32, f32)> {
 
 /// The plan's acceptance, the design's first case in a game (`> Shield Damage Resolution`): a Sabre Legionnaire's
 /// strike of 15 on a Legionnaire's 10 Shields (armour 0) takes them all and 5 HP. Regeneration isn't gated by damage
-/// (`> ShieldRegenRate`: "continuously (not gated by a delay after taking damage)"): the tick of the strike ends with
-/// 0.25 of them back. Every later strike takes what Shields have come back, and its overflow from the HP.
+/// (`> ShieldRegenRate`): the tick of the strike ends with 0.25 of them back. Every later strike takes what Shields
+/// have come back, and its overflow from the HP.
 #[test]
 fn a_sabre_strike_takes_a_legionnaires_shields_and_five_hp() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 6)))
@@ -156,11 +156,11 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(60.0)));
 }
 
-/// Design change 0147's Verification: "Hit a shielded Drone from behind for less than its Shields: Shields lose exactly
-/// the damage. Hit it for more: only the overflow gets the rear × 1.25 (after armor)". Player 2's Peacekeeper shoots
-/// player 1's Drone from behind (× 1.25): its first 10 take the Drone's 10 Shields and nothing else, where 12.5 would
-/// have broken through. The second, 17 ticks later (the Peacekeeper's AimDuration 2, FiringDuration 1, CooldownDuration
-/// 2 and ReloadDuration 12), meets the 4.25 Shields that came back, and its overflow of 5.75 takes 5.75 × 1.25 HP.
+/// Hit a shielded Drone from behind for less than its Shields: Shields lose exactly the damage. Hit it for more: only
+/// the overflow gets the rear × 1.25 (after armor). Player 2's Peacekeeper shoots player 1's Drone from behind (×
+/// 1.25): its first 10 take the Drone's 10 Shields and nothing else, where 12.5 would have broken through. The second,
+/// 17 ticks later (the Peacekeeper's AimDuration 2, FiringDuration 1, CooldownDuration 2 and ReloadDuration 12), meets
+/// the 4.25 Shields that came back, and its overflow of 5.75 takes 5.75 × 1.25 HP.
 #[test]
 fn directional_armour_touches_the_overflow_only() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
@@ -184,9 +184,9 @@ fn directional_armour_touches_the_overflow_only() {
     assert_eq!(object(t.sim(), 1).hp, Some(20.0 - 7.1875));
 }
 
-/// `> ShieldRegenRate`, the plan's acceptance "Regen": 0.25 a tick, so 0 to 10 in 40 ticks, and never above the
-/// maximum. A neutral object's Shields regenerate too (design change 0146: "including neutral ones"; a defeated
-/// player's objects become no one's, `core/game_rules.md > On Defeat`).
+/// `> ShieldRegenRate`, "Regen": 0.25 a tick, so 0 to 10 in 40 ticks, and never above the maximum. A neutral object's
+/// Shields regenerate too (including neutral ones; a defeated player's objects become no one's, `core/game_rules.md >
+/// On Defeat`).
 #[test]
 fn shields_regenerate_from_nothing_to_full_in_40_ticks() {
     let t = colonists(ScenarioBuilder::new(&flat(12, 6)))
@@ -205,9 +205,8 @@ fn shields_regenerate_from_nothing_to_full_in_40_ticks() {
     assert_eq!(object(&sim, 1).shields, Some(10.0), "and no more");
 }
 
-/// The plan's acceptance "Dead objects don't regenerate": the regeneration runs after phase 5e's dead have left the
-/// game, so a unit killed in a tick ends it gone, its Shields with it. Player 2's two Peacekeepers kill player 1's
-/// Drone (20 HP, 10 Shields).
+/// Dead objects don't regenerate: the regeneration runs after phase 5e's dead have left the game, so a unit killed in a
+/// tick ends it gone, its Shields with it. Player 2's two Peacekeepers kill player 1's Drone (20 HP, 10 Shields).
 #[test]
 fn the_dead_are_gone_before_the_shields_regenerate() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
@@ -300,12 +299,11 @@ fn warping_portal() -> TestSim {
     t
 }
 
-/// The brief's acceptance "During a transformation" (design change 0110: "Shields regenerate normally up to the current
-/// maximum"; "current += (newMax − oldMax) each frame"; design change 0146): undamaged, the portal's Shields are its
-/// interpolated maximum all the way, 15 at 50%, 20 at the end. Emptied at 50%, each tick they regenerate 0.25, up to
-/// the maximum then, and follow its rise of 1/64 a frame, so they gain 17/64 a tick until they meet it, 60 ticks on,
-/// and from then on stay exactly at it, never above. Every value is a whole number of 64ths, so the arithmetic is
-/// exact.
+/// The brief's acceptance During a transformation (Shields regenerate normally up to the current maximum; current +=
+/// (newMax − oldMax) each frame; design change): undamaged, the portal's Shields are its interpolated maximum all the
+/// way, 15 at 50%, 20 at the end. Emptied at 50%, each tick they regenerate 0.25, up to the maximum then, and follow
+/// its rise of 1/64 a frame, so they gain 17/64 a tick until they meet it, 60 ticks on, and from then on stay exactly
+/// at it, never above. Every value is a whole number of 64ths, so the arithmetic is exact.
 #[test]
 fn shields_follow_their_maximum_through_a_warp_in_and_regenerate_up_to_it() {
     let mut t = warping_portal();
@@ -333,10 +331,10 @@ fn shields_follow_their_maximum_through_a_warp_in_and_regenerate_up_to_it() {
     assert_eq!(o.shields, Some(20.0));
 }
 
-/// The brief's acceptance "Cancel", with design change 0111's Verification and Shields added ("Cancel a Warp In at
-/// 50% HP → Beacon 60/120"; "Shields by the same fraction (no minimum needed)"): the Robo Portal half warped in has
-/// 360 HP and 15 Shields at most. With 180 HP and 7.5 Shields it goes back to a Beacon of 60 HP and 5 Shields; with
-/// 0.75 Shields, to 0.5, below the 1 HP keeps; with none, to none. The tick of the cancel then regenerates 0.25.
+/// The brief's acceptance "Cancel", with and Shields added (Cancel a Warp In at 50% HP → Beacon 60/120; Shields by the
+/// same fraction (no minimum needed)): the Robo Portal half warped in has 360 HP and 15 Shields at most. With 180 HP
+/// and 7.5 Shields it goes back to a Beacon of 60 HP and 5 Shields; with 0.75 Shields, to 0.5, below the 1 HP keeps;
+/// with none, to none. The tick of the cancel then regenerates 0.25.
 #[test]
 fn a_cancel_keeps_the_fraction_of_the_shields() {
     let mut t = warping_portal();

@@ -1,9 +1,8 @@
-//! The Colonists' kinds in the game (slice M3-A; `factions/colonists/units/README.md`,
-//! `factions/colonists/economy.md`): they spawn for any player with their stat blocks, their structures block the
-//! ground and see with their SightRange, the Legionnaires fight (the Sabre at contact, without the ElevationModifier;
-//! the Rifle at 4 grid units, with it), and the Drone moves on the stand-in (plan decision T25). Their stat blocks
-//! against the design are `defs/colonists/tests.rs`; `Sim::change_kind` is `sim/kinds/tests.rs`. `TestSim` checks the
-//! invariants after every tick.
+//! The Colonists' kinds in the game (`factions/colonists/units/README.md`, `factions/colonists/economy.md`): they spawn
+//! for any player with their stat blocks, their structures block the ground and see with their SightRange, the
+//! Legionnaires fight (the Sabre at contact, without the ElevationModifier; the Rifle at 4 grid units, with it), and
+//! the Drone moves on the stand-in. Their stat blocks against the design are `defs/colonists/tests.rs`;
+//! `Sim::change_kind` is `sim/kinds/tests.rs`. `TestSim` checks the invariants after every tick.
 
 use sc_sim::combat;
 use sc_sim::defs::MELEE_CONTACT_GU;
@@ -65,13 +64,13 @@ fn seen(t: &TestSim, player: PlayerId) -> Vec<TilePos> {
 }
 
 /// Each of the seven kinds spawns for player 1 from the scenario and for player 2 by a debug spawn, turned a quarter
-/// clockwise: its owner, its MaxHP, a structure's footprint at its centre and its sides, and the capabilities its
-/// kind has. A unit takes orders and moves; a Legionnaire has its weapon, the Drone none; a portal produces. Every
-/// structure blocks its tiles on every ground grid. There is one: the Drone, a HoverVehicle, crosses Rugged terrain
-/// and so shares `(GroundRugged, 1)` with the infantry, as in M2 (slice M3-G; on the stand-in
-/// it had a grid of its own, `(Ground, 1)`, which doubled every set of grids); the Cults' wheeled and tracked vehicles,
-/// which don't cross it (`systems/units.md > WheeledVehicle`, `systems/units.md > TrackedVehicle`), walk
-/// on `(Ground, 1)`, which a game builds only once one of them is in it (slice M5-Z2, `paths.rs`).
+/// clockwise: its owner, its MaxHP, a structure's footprint at its centre and its sides, and the capabilities its kind
+/// has. A unit takes orders and moves; a Legionnaire has its weapon, the Drone none; a portal produces. Every structure
+/// blocks its tiles on every ground grid. There is one: the Drone, a HoverVehicle, crosses Rugged terrain and so shares
+/// `(GroundRugged, 1)` with the infantry, as in M2 (on the stand-in it had a grid of its own, `(Ground, 1)`, which
+/// doubled every set of grids); the Cults' wheeled and tracked vehicles, which don't cross it (`systems/units.md >
+/// WheeledVehicle`, `systems/units.md > TrackedVehicle`), walk on `(Ground, 1)`, which a game builds only once one of
+/// them is in it (`paths.rs`).
 #[test]
 fn each_kind_spawns_for_two_owners() {
     let mut builder = ScenarioBuilder::new(&flat(44, 14));
@@ -295,10 +294,10 @@ fn a_rifle_legionnaire_fires_at_four_grid_units_with_the_elevation_modifier() {
     );
 }
 
-/// `factions/colonists/units/drone.md`: it moves by DragMovement (slice M3-G; `tests/movement_drag/` has the
-/// model's own tests). From rest it gains 1.2 space units/frame in its first frame and approaches the equilibrium
-/// `(ForwardAcceleration + OmniDirectionalAcceleration) / DragRatio` = (0.9 + 0.3) / 0.15 = 8 space units/frame
-/// without ever passing it; a Peacekeeper moves 4 from its first frame.
+/// `factions/colonists/units/drone.md`: it moves by DragMovement (`tests/movement_drag/` has the model's own tests).
+/// From rest it gains 1.2 space units/frame in its first frame and approaches the equilibrium `(ForwardAcceleration +
+/// OmniDirectionalAcceleration) / DragRatio` = (0.9 + 0.3) / 0.15 = 8 space units/frame without ever passing it; a
+/// Peacekeeper moves 4 from its first frame.
 #[test]
 fn a_drone_accelerates_to_eight_space_units_a_frame() {
     let mut t = ScenarioBuilder::new(&flat(24, 5))

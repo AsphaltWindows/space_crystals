@@ -1,30 +1,27 @@
-//! Timings of whole ticks with the Cults' whole economy at work (slice M5-Mb, `artifacts/director/m5-plan.md > Perf`:
-//! "`cults_perf` (M): three Halls, 80 Recruits, four sites, two Armories training, one evacuation"), phase by phase
-//! (`Sim::step_observed`). Ignored by default:
+//! Timings of whole ticks with the Cults' whole economy at work (`artifacts/director/m5-plan.md > Perf`), phase by
+//! phase (`Sim::step_observed`). Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf cults_perf -- --ignored --nocapture --test-threads=1
 //! ```
 //!
-//! On a flat 64 × 48 map player 1 has `recruits_perf`'s field (22 patches in two rows of 11, four Storages between
-//! the rows), three Recruitment Halls whose areas are all on the map and apart, two Armories, and 80 Recruits,
-//! ordered in tick 1:
+//! On a flat 64 × 48 map player 1 has `recruits_perf`'s field (22 patches in two rows of 11, four Storages between the
+//! rows), three Recruitment Halls whose areas are all on the map and apart, two Armories, and 80 Recruits, ordered in
+//! tick 1:
 //! - 40 gather, dealt to the patches from blocks north and south of the field;
-//! - 20 build four sites in groups of five (a Recruitment Hall, a Chop Shop, an Altar and a Garrison), each group
-//!   from a row north of its site (`factions/cults/economy.md > Cults Building Mechanics`: the group's Build, plan
-//!   decision T59);
+//! - 20 build four sites in groups of five (a Recruitment Hall, a Chop Shop, an Altar and a Garrison), each group from
+//!   a row north of its site (`factions/cults/economy.md > Cults Building Mechanics`: the group's Build);
 //! - 20 enter the two Armories, ten each, from blocks east of their entrances, and each Armory trains Militants from
 //!   them once all ten are in: the first ten, the second five;
 //! - at 1:30 the second Armory queues [`MORE_TRAINED`] more, and [`IN_TRAINING`] ticks later it is destroyed (the
 //!   removal path of a destruction, `DebugCommand::Remove`): the five Recruits still inside come out alive on its
-//!   footprint, the one in training as a Recruit, and the three entries are refunded (design change 0349,
-//!   `factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`).
+//!   footprint, the one in training as a Recruit, and the three entries are refunded (`factions/cults/economy.md >
+//!   Cults Building Mechanics > Evacuation on Destruction`).
 //!
-//! Meanwhile the Halls produce Recruits, as slice M5-C makes them, and the fourth Hall too once it is built. It
-//! prints, for the whole tick and for each phase, the mean, the 99th percentile and the worst tick, flagging a worst
-//! tick over 10 ms (slice M2-J2's target for a whole tick); tick 1, with its orders, and the destruction's tick are
-//! sections of their own. The assertions are on the game, never on wall time. New in M5-Mb, so its figures are
-//! absolute ones: compare them by A/B runs.
+//! Meanwhile the Halls produce Recruits, and the fourth Hall too once it is built. It prints, for the whole tick and
+//! for each phase, the mean, the 99th percentile and the worst tick, flagging a worst tick over 10 ms (target for a
+//! whole tick); tick 1, with its orders, and the destruction's tick are sections of their own. The assertions are on
+//! the game, never on wall time. Its figures are absolute ones: compare them by A/B runs.
 
 use std::time::Duration;
 
@@ -37,7 +34,7 @@ use sc_sim::{
 const WIDTH: usize = 64;
 const HEIGHT: usize = 48;
 const P1: PlayerId = PlayerId(1);
-/// Slice M2-J2's target for a whole tick, at worst.
+/// Target for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;
@@ -117,7 +114,7 @@ fn on_tile(x: i32, y: i32) -> SpawnAt {
     SpawnAt::Point(TilePos::new(x, y).corner() + Vec2::splat(32.0))
 }
 
-/// "Q: Train Militant" in the Armory's KindMenu of its plain Recruits.
+/// Q: Train Militant. in the Armory's KindMenu of its plain Recruits.
 fn train(armory: ObjectId) -> Command {
     Command::Production {
         objects: vec![armory],

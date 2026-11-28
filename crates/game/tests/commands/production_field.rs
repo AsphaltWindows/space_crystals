@@ -1,6 +1,6 @@
-//! The production field of these tests (slice M1-P on): player 1's three Barracks beside the mixed field of
-//! [`scenario`], and what reads and drives their production. `main.rs` takes all of it in, so every module of the
-//! tests has it as it has the rest.
+//! The production field of these tests (on): player 1's three Barracks beside the mixed field of [`scenario`], and what
+//! reads and drives their production. `main.rs` takes all of it in, so every module of the tests has it as it has the
+//! rest.
 
 use super::*;
 

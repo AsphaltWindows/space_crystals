@@ -1,27 +1,25 @@
-//! Timings of whole ticks with two Colonists economies of 40 gathering Drones each and 20 Legionnaires fighting
-//! between them (slice M3-K2, `artifacts/director/m3-plan.md > K2: M3 QA`, and the plan's risk 9: "Perf with many
-//! Drones: path requests, crowd collision, the per-tick claims"), phase by phase (`Sim::step_observed`). Ignored by
-//! default:
+//! Timings of whole ticks with two Colonists economies of 40 gathering Drones each and 20 Legionnaires fighting between
+//! them (`artifacts/director/m3-plan.md > K2: M3 QA`, and the plan's risk 9), phase by phase (`Sim::step_observed`).
+//! Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf drones_perf -- --ignored --nocapture
 //! ```
 //!
-//! On a flat 128 × 48 map each player has a field at its end: 16 patches in two rows of 8, with the Egress Node
-//! between them, 2 grid units of open ground from either row (the reference geometry of `factions/gdo/economy.md >
-//! Economy Targets (GDO vs Colonists) > Reference geometry`, twice, back to back), and 40 Drones, two and a half to a
-//! patch, short of the three that saturate one (`tests/gathering_soak.rs`). The Drones are dealt out to the patches
-//! in tick 1, from blocks north and south of the field, and gather all along: they claim, mine, deliver, wait and
-//! re-check, and are sent on from patch to patch as their patches are taken. Between the fields each player's five
-//! Sabre and five Rifle Legionnaires attack-move at the other's and fight in the middle, Shields and all, out of
-//! sight of the Drones.
+//! On a flat 128 × 48 map each player has a field at its end: 16 patches in two rows of 8, with the Egress Node between
+//! them, 2 grid units of open ground from either row (the reference geometry of `factions/gdo/economy.md > Economy
+//! Targets (GDO vs Colonists) > Reference geometry`, twice, back to back), and 40 Drones, two and a half to a patch,
+//! short of the three that saturate one (`tests/gathering_soak.rs`). The Drones are dealt out to the patches in tick 1,
+//! from blocks north and south of the field, and gather all along: they claim, mine, deliver, wait and re-check, and
+//! are sent on from patch to patch as their patches are taken. Between the fields each player's five Sabre and five
+//! Rifle Legionnaires attack-move at the other's and fight in the middle, Shields and all, out of sight of the Drones.
 //!
 //! It prints, for the whole tick and for each phase, the mean, the 99th percentile (which a busy machine's preemption
-//! inflates less than the worst) and the worst tick, flagging a worst tick over 10 ms (slice M2-J2's target for a whole
-//! tick); and the whole tick in the waiting Drones' re-check ticks apart from the others, since every waiting Drone
-//! looks round in the same ticks (`factions/colonists/units/drone.md > Patch Occupancy > Waiting and re-checking`).
-//! Tick 1, with the 32 Gathers of 80 Drones and the two group orders, is a section of its own. The assertions are on
-//! the game, never on wall time.
+//! inflates less than the worst) and the worst tick, flagging a worst tick over 10 ms (target for a whole tick); and
+//! the whole tick in the waiting Drones' re-check ticks apart from the others, since every waiting Drone looks round in
+//! the same ticks (`factions/colonists/units/drone.md > Patch Occupancy > Waiting and re-checking`). Tick 1, with the
+//! 32 Gathers of 80 Drones and the two group orders, is a section of its own. The assertions are on the game, never on
+//! wall time.
 
 use std::time::Duration;
 
@@ -30,7 +28,7 @@ use sc_sim::{Faction, ObjectId, ObjectKind, OrderKind, Phase, PlayerId, SimEvent
 
 const WIDTH: usize = 128;
 const HEIGHT: usize = 48;
-/// Slice M2-J2's target for a whole tick, at worst.
+/// Target for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;

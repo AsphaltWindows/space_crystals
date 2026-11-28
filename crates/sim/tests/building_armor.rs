@@ -1,18 +1,16 @@
-//! Every faction's buildings against the building armor rule (slice M4-B; design change 0264; `core/entities.md >
-//! Structure Type > Building armor rule`): "A building's armor should generally be **PointArmor n, FullArmor n x (its
-//! size in grid squares)**, for some n chosen per building ... There may be exceptions." And the Syndicate's
-//! expansions' placeholder (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`,
-//! design changes 0262 and 0264): "**Placeholder for every expansion: n = 6, i.e. PointArmor 6, FullArmor 6 x size in
-//! grid squares** (a 2x2 expansion: 6 / 24)". It reads the defs only (`ObjectKind::ALL`, `ObjectKind::def`), so a new
-//! building is held to the rule as it is added; a map resource (`Category::Resource`) is no building.
+//! Every faction's buildings against the building armor rule (design change; `core/entities.md > Structure Type >
+//! Building armor rule`): A building's armor should generally be PointArmor n, FullArmor n x (its size in grid
+//! squares), for some n chosen per building... There may be exceptions. And the Syndicate's expansions' placeholder
+//! (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`, and). It reads the defs
+//! only (`ObjectKind::ALL`, `ObjectKind::def`), so a new building is held to the rule as it is added; a map resource
+//! (`Category::Resource`) is no building.
 
 use sc_sim::{Category, Footprint, ObjectKind};
 
-/// The buildings that break the rule on purpose, each with the design's reason ("There may be exceptions"); a building
-/// listed here that follows the rule fails the test, so that the list never goes stale. None today: the Cults' Storage,
-/// the one there was (slice M5-A, 1 / 6 on its 2x2), followed the rule at 1 / 4 from slice M5-G2, and since design
-/// change 0380 is a 3x2 at the rule's 1 / 6 (`factions/cults/structures/storage.md`: "FullArmor - 6 (building armor
-/// rule, n × size = 1 × 6)").
+/// The buildings that break the rule on purpose, each with the design's reason; a building listed here that follows the
+/// rule fails the test, so that the list never goes stale. None today: the Cults' Storage, the one there was (1 / 6 on
+/// its 2x2), followed the rule at 1 / 4 from and since is a 3x2 at the rule's 1 / 6
+/// (`factions/cults/structures/storage.md`).
 const EXCEPTIONS: &[(ObjectKind, &str)] = &[];
 
 /// The PointArmor n that expansions have, the placeholder of `factions/syndicate/structures/README.md > High armor
@@ -43,12 +41,11 @@ fn follows_the_rule(kind: ObjectKind, squares: u32) -> bool {
     armor.full == armor.point * squares as f32
 }
 
-/// 0264: every building follows the rule but the listed exceptions, and no listed exception follows it. Today all 47
-/// do: the GDO's nineteen ([`the_gdo_buildings_follow_the_rule`]); the Colonists' Beacon 0/0, Egress Node 0/0, Robo
-/// Portal 1/16 and Bio Portal 1/9; the Syndicate's Tunnel 1/16, Hideout 6/24, Optics Lab 6/24 and Chemical Plant 6/24,
-/// its Laser Turret, raised, 1/1 (slice M4-S1; `factions/syndicate/structures/laser_turret.md`:
-/// "building armor rule, 1x1"), and its six other expansions (slice M6-SK, [`every_expansion_has_point_armor_six`]);
-/// the Cults' thirteen ([`the_cults_buildings_follow_the_rule`]).
+/// every building follows the rule but the listed exceptions, and no listed exception follows it. Today all 47 do: the
+/// GDO's nineteen ([`the_gdo_buildings_follow_the_rule`]); the Colonists' Beacon 0/0, Egress Node 0/0, Robo Portal 1/16
+/// and Bio Portal 1/9; the Syndicate's Tunnel 1/16, Hideout 6/24, Optics Lab 6/24 and Chemical Plant 6/24, its Laser
+/// Turret, raised, 1/1 (`factions/syndicate/structures/laser_turret.md`), and its six other expansions
+/// ([`every_expansion_has_point_armor_six`]); the Cults' thirteen ([`the_cults_buildings_follow_the_rule`]).
 #[test]
 fn every_building_has_full_armor_n_times_its_size() {
     let all = buildings();
@@ -124,15 +121,14 @@ fn every_building_has_full_armor_n_times_its_size() {
     assert_eq!(kinds, expected, "the 47 buildings of today");
 }
 
-/// Slice M6-GK's acceptance, "The armour rule holds for the 12 GDO buildings" of design change 0366, and the GDO's
-/// seven before them: each of the faction's nineteen at its design's PointArmor and FullArmor, in the registry's order.
-/// The Deployment Center 1/16, the Generator 1/4, the Barracks 1/6 on its 2x3, the Extraction Facility 1/9, the
-/// Extraction Plate 2/2 (`factions/gdo/economy.md`), the Career Campus 1/4 and the Arsenal 1/4 (slice
-/// M5-K); then the Factory 1/9, the Airfield 1/9, Advanced Mechanics 1/4, Propulsion Labs 1/4, the Industrial
-/// Powerplant 1/9, the Radar Station 1/4, the Defense System 1/4, the Missile Turret 2/2 on its 1x1
-/// (`factions/gdo/structures/missile_turret.md`: "PointArmor 2, FullArmor 2"), the Outpost 1/9, the Bunker 2/8 on its
-/// 2x2 (`factions/gdo/structures/bunker.md`: "PointArmor 2, FullArmor 8"), both at n = 2, the First Aid Tent 1/4 and
-/// the Supply Tower 1/9 (`factions/gdo/economy.md > SupplyTower`).
+/// Acceptance, The armour rule holds for the 12 GDO buildings of and the GDO's seven before them: each of the faction's
+/// nineteen at its design's PointArmor and FullArmor, in the registry's order. The Deployment Center 1/16, the
+/// Generator 1/4, the Barracks 1/6 on its 2x3, the Extraction Facility 1/9, the Extraction Plate 2/2
+/// (`factions/gdo/economy.md`), the Career Campus 1/4 and the Arsenal 1/4; then the Factory 1/9, the Airfield 1/9,
+/// Advanced Mechanics 1/4, Propulsion Labs 1/4, the Industrial Powerplant 1/9, the Radar Station 1/4, the Defense
+/// System 1/4, the Missile Turret 2/2 on its 1x1 (`factions/gdo/structures/missile_turret.md`), the Outpost 1/9, the
+/// Bunker 2/8 on its 2x2 (`factions/gdo/structures/bunker.md`), both at n = 2, the First Aid Tent 1/4 and the Supply
+/// Tower 1/9 (`factions/gdo/economy.md > SupplyTower`).
 #[test]
 fn the_gdo_buildings_follow_the_rule() {
     let rows = [
@@ -169,12 +165,12 @@ fn the_gdo_buildings_follow_the_rule() {
     }
 }
 
-/// The plan addendum's G2 acceptance: "Every Cults building follows the rule (n = 2 for the Garrison) with no exception
-/// left". Each of the faction's thirteen at its design file's PointArmor and FullArmor: the Recruitment Hall 1/16 on its
-/// 4x4, the Storage 1/6 on its 3x2, the Armory 1/6 on its 2x3; the Gunworks 1/4, the Garrison 2/8
-/// ("building armor rule, n = 2: sturdier as a defense", `factions/cults/structures/garrison.md`), the Chop Shop 1/9,
-/// the Machine Shop 1/4, the Airstrip 1/8 on its runway's 2x4 and the Scrap Hangar 1/9; the Altar 1/6
-/// (`factions/cults/augmentation.md > Altar`), the Temple 1/9, the Cathedral 1/6 and the Shrine 1/4.
+/// The plan addendum's G2 acceptance: Every Cults building follows the rule (n = 2 for the Garrison) with no exception
+/// left. Each of the faction's thirteen at its design file's PointArmor and FullArmor: the Recruitment Hall 1/16 on its
+/// 4x4, the Storage 1/6 on its 3x2, the Armory 1/6 on its 2x3; the Gunworks 1/4, the Garrison 2/8 (building armor rule,
+/// n = 2: sturdier as a defense, `factions/cults/structures/garrison.md`), the Chop Shop 1/9, the Machine Shop 1/4, the
+/// Airstrip 1/8 on its runway's 2x4 and the Scrap Hangar 1/9; the Altar 1/6 (`factions/cults/augmentation.md > Altar`),
+/// the Temple 1/9, the Cathedral 1/6 and the Shrine 1/4.
 #[test]
 fn the_cults_buildings_follow_the_rule() {
     let rows = [
@@ -205,10 +201,9 @@ fn the_cults_buildings_follow_the_rule() {
     }
 }
 
-/// Plan §3.3 S2's acceptance, "B's armour test gains the turret's two forms": a structure with a pop-up form has two
-/// armours, and each follows the rule on its size (`factions/syndicate/structures/laser_turret.md`: "Armor (building
-/// armor rule, 1x1): raised PointArmor 1, FullArmor 1; underground (pop-up) PointArmor 6, FullArmor 6"), the
-/// underground one at the expansions' n. Today the Laser Turret alone.
+/// Plan §3.3 S2's acceptance, B's armour test gains the turret's two forms: a structure with a pop-up form has two
+/// armours, and each follows the rule on its size (`factions/syndicate/structures/laser_turret.md`), the underground
+/// one at the expansions' n. Today the Laser Turret alone.
 #[test]
 fn a_popup_follows_the_rule_in_both_forms() {
     let popups: Vec<(ObjectKind, u32, sc_sim::defs::Armor)> = (buildings().into_iter())
@@ -225,10 +220,10 @@ fn a_popup_follows_the_rule_in_both_forms() {
 }
 
 /// `factions/syndicate/structures/README.md > High armor underground`: every underground expansion has the
-/// placeholder's PointArmor 6 (and so, by the rule, FullArmor 6 × its size): today the Hideout, the Optics Lab and
-/// the Chemical Plant, each 6 / 24 on its 2 × 2; and slice M6-SK's six, in the Tech Tree's order (design
-/// change 0367: "Expansions follow n = 6"), the Vault, the Forge, the Null Chamber and the Orbital Command 6 / 24 on
-/// their 2 × 2, the Vehicle Assembly and the Aerospace Assembly 6 / 54 on their 3 × 3.
+/// placeholder's PointArmor 6 (and so, by the rule, FullArmor 6 × its size): today the Hideout, the Optics Lab and the
+/// Chemical Plant, each 6 / 24 on its 2 × 2; and six, in the Tech Tree's order, the Vault, the Forge, the Null Chamber
+/// and the Orbital Command 6 / 24 on their 2 × 2, the Vehicle Assembly and the Aerospace Assembly 6 / 54 on their 3 ×
+/// 3.
 #[test]
 fn every_expansion_has_point_armor_six() {
     let expansions: Vec<(ObjectKind, f32, f32)> = (buildings().into_iter())

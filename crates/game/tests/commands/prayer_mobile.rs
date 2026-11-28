@@ -1,11 +1,10 @@
-//! The Prayer-mobile in the client (slice M5-N11; `factions/cults/units/prayer_mobile.md > Placeholder stats`:
-//! "**Inspire** (hotkey **R**, instant, no target): 75 energy; every own infantry unit within **4 grid units** of the
-//! vehicle [...]", "**Suppress** (hotkey **F**, instant, no target): 100 energy; an arc of **90° total** in front of
-//! the vehicle's current facing, **5 grid units** long"): R casts Inspire at once, from where the vehicle stands, and
-//! the Recruits round it show Inspire's mark and the cast its ring; F casts Suppress ahead of it, the units in its arc,
-//! the enemy's and its own alike, show Suppress's mark and the cast its wedge; with too little energy left, each is
-//! greyed and says so. The panel as plain data is the unit tests' (`command_ui/interface/tests/prayer_mobile.rs`), the
-//! casts themselves the sim's (`crates/sim/tests/prayer_mobile`).
+//! The Prayer-mobile in the client (`factions/cults/units/prayer_mobile.md > Placeholder stats`, Suppress (hotkey F,
+//! instant, no target): 100 energy; an arc of 90° total in front of the vehicle's current facing, 5 grid units long): R
+//! casts Inspire at once, from where the vehicle stands, and the Recruits round it show Inspire's mark and the cast its
+//! ring; F casts Suppress ahead of it, the units in its arc, the enemy's and its own alike, show Suppress's mark and
+//! the cast its wedge; with too little energy left, each is greyed and says so. The panel as plain data is the unit
+//! tests' (`command_ui/interface/tests/prayer_mobile.rs`), the casts themselves the sim's
+//! (`crates/sim/tests/prayer_mobile`).
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -84,14 +83,14 @@ fn r_and_f(app: &mut App) -> [(PanelButton, ButtonLook); 2] {
     })
 }
 
-/// The plan's acceptance: "Inspire: a ring of 4 GU at the cast, and a mark on the units inspired;
-/// Suppress: a 90° wedge of 5 GU at the cast, and a mark on the units suppressed". At 200 energy, selected, the
-/// Prayer-mobile's R and F are lit. R sends one cast of Inspire from the one vehicle, at its own point, at once: it
-/// pays 75, and its two Recruits within 4 grid units get the buff, each marked beside it, and the cast's ring shows
-/// where it stood for a second; the Recruit 350 su off gets nothing. F sends Suppress the same way: it pays 100, and
-/// the three Militants in its arc, the enemy's two and player 1's one, are suppressed and marked, the one at its side
-/// isn't, nor are the Recruits behind it; its wedge shows facing east. With 25 energy left both keys are greyed and
-/// say "Not enough energy", sending nothing.
+/// The plan's acceptance: Inspire: a ring of 4 GU at the cast, and a mark on the units inspired; Suppress: a 90° wedge
+/// of 5 GU at the cast, and a mark on the units suppressed. At 200 energy, selected, the Prayer-mobile's R and F are
+/// lit. R sends one cast of Inspire from the one vehicle, at its own point, at once: it pays 75, and its two Recruits
+/// within 4 grid units get the buff, each marked beside it, and the cast's ring shows where it stood for a second; the
+/// Recruit 350 su off gets nothing. F sends Suppress the same way: it pays 100, and the three Militants in its arc, the
+/// enemy's two and player 1's one, are suppressed and marked, the one at its side isn't, nor are the Recruits behind
+/// it; its wedge shows facing east. With 25 energy left both keys are greyed and say Not enough energy, sending
+/// nothing.
 #[test]
 fn r_inspires_the_recruits_round_it_and_f_suppresses_the_units_ahead_of_it() {
     use ButtonLook::{Common, Disabled};

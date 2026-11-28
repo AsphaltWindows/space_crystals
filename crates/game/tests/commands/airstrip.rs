@@ -1,10 +1,9 @@
-//! The Airstrip in the client (slice M5-N7; `factions/cults/structures/airstrip.md > Placeholder stats`: "Panel like
-//! the Armory's (choose a kind with Q/W/E/R first, then; README > Choosing Recruits, Release and Eject All): **Q: Build
-//! Sparrow**, **A: Release** in the kind menu"): Recruits right-clicked into it, the selected Airstrip's door arrows
+//! The Airstrip in the client (`factions/cults/structures/airstrip.md > Placeholder stats`): Recruits right-clicked
+//! into
+//! it, the selected Airstrip's door arrows
 //! along its runway, a kind of Recruit first, then KindMenu\[kind\], whose Q builds a Sparrow, which takes off along
-//! the
-//! runway and flies, its panel the BasicCombatUnit's. The panel as plain data is the unit tests'
-//! (`command_ui/interface/tests/airstrip.rs`), the training and the takeoff the sim's (`crates/sim/tests/airstrip`),
+//! the runway and flies, its panel the BasicCombatUnit's. The panel as plain data is the unit tests'
+//! (`command_ui/interface/tests/airstrip.rs`), the training and the takeoff the sim's (`airstrip`),
 //! the arrows' and the runway's look theirs (`door_arrows/tests.rs`, `object_render/runway.rs`).
 
 use bevy::prelude::*;
@@ -27,16 +26,15 @@ const SPARROW: ObjectKind = ObjectKind::Sparrow;
 const PILGRIM: ObjectKind = ObjectKind::Pilgrim;
 
 /// The objects of [`airstrip_game`], by id, and where they are drawn (the map is flat). The Airstrip, unturned (4 × 2,
-/// "Size 2x4 (a runway)" in the default orientation), has its entrance, side B, to the east and the end its Sparrows
-/// take off toward, side C, to the west.
+/// a runway in the default orientation), has its entrance, side B, to the east and the end its Sparrows take off
+/// toward, side C, to the west.
 const AIRSTRIP: u32 = 1;
 const AIRSTRIP_AT: Vec2 = Vec2::new(1152.0, 832.0); // tiles (16, 12) to (19, 13): x 1024 to 1280, y 768 to 896
 const RECRUITS: [u32; 2] = [2, 3];
 
-/// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does, with 1000 Space Crystals: an
-/// Airstrip and two Recruits, which a box selects and a right-click on the Airstrip sends in (the Enter pointer over
-/// it: `factions/cults/units/recruit.md > Right-Click Resolution`, "an own structure that can hold units"); returned
-/// once they are both inside.
+/// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does, with 1000 Space Crystals: an Airstrip
+/// and two Recruits, which a box selects and a right-click on the Airstrip sends in (the Enter pointer over it;
+/// `factions/cults/units/recruit.md > Right-Click Resolution`); returned once they are both inside.
 fn airstrip_game() -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
@@ -71,12 +69,13 @@ fn object(app: &App, id: u32) -> Option<sc_sim::Object> {
     app.world().resource::<SimRes>().object(ObjectId(id)).cloned()
 }
 
-/// `factions/cults/structures/airstrip.md > Placeholder stats`: "**Sparrow**: 1 Recruit, 75 Space Crystals, 320 frames
-/// (20 seconds)". Selected, the Airstrip shows its door arrows, in at the middle of B and out at the middle of C, along
+/// Training a Sparrow (`factions/cults/structures/airstrip.md > Placeholder stats`): 1 Recruit, 75 Space Crystals, 320
+/// frames
+/// (20 seconds). Selected, the Airstrip shows its door arrows, in at the middle of B and out at the middle of C, along
 /// its runway, and the pool buildings' DefaultState: each kind with its count of free Recruits
 /// inside, the kinds it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q Build
-/// Sparrow,
-/// whose hint names it and its price, A Release, Z Back. Q queues one Sparrow for 75 Space Crystals, the menu staying
+/// Sparrow, whose hint names it and its price, A Release, Z Back. Q queues one Sparrow for 75 Space Crystals, the menu
+/// staying
 /// open; the Recruit that went in first comes out 320 frames later a Sparrow over the runway's B end, flying toward C,
 /// and its panel is the BasicCombatUnit's.
 #[test]

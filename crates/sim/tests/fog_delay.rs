@@ -1,8 +1,8 @@
-//! The fog delay (`core/vision.md > Visible > Fog delay`, design change 0178, answering question Q0018 point 1): a
-//! tile that leaves the sight of all of a player's units and structures stays Visible for [`FOG_DELAY_TICKS`]
-//! before it turns Explored. What stands on it stays seen for as long: drawn, selectable and targetable. Attack and
-//! Follow have no grace period of their own: their target lost from vision ends them at once,
-//! once it is no longer Visible. `TestSim` checks V1 after every tick, the tiles that linger included.
+//! The fog delay (`core/vision.md > Visible > Fog delay`): a tile that leaves the sight of all of a player's units and
+//! structures stays Visible for [`FOG_DELAY_TICKS`] before it turns Explored. What stands on it stays seen for as long:
+//! drawn, selectable and targetable. Attack and Follow have no grace period of their own: their target lost from vision
+//! ends them at once, once it is no longer Visible. `TestSim` checks V1 after every tick, the tiles that linger
+//! included.
 
 use sc_sim::mover::MoveGoal;
 use sc_sim::orders::Behaviour;
@@ -60,8 +60,8 @@ fn attack(player: PlayerId, unit: u32, target: u32) -> PlayerCommand {
     }
 }
 
-/// Whether unit `n`'s Attack or Follow lost its target: it ended, and the unit stands where it was, idle (design
-/// change 0200: "the behavior completes at once"; the unit has no other order).
+/// Whether unit `n`'s Attack or Follow lost its target: it ended, and the unit stands where it was, idle (the behavior
+/// completes at once; the unit has no other order).
 fn lost(t: &TestSim, n: u32) -> bool {
     let orders = t.sim().object(ObjectId(n)).unwrap().orders.as_ref().unwrap();
     match orders.current.as_ref().map(|active| &active.state) {
@@ -75,9 +75,9 @@ fn lost(t: &TestSim, n: u32) -> bool {
     }
 }
 
-/// The acceptance's "a scout walks past hidden enemies, and they stay visible (selectable, targetable) for 8 ticks
-/// after its sight leaves them, then not". Player 1's Peacekeeper walks east along row 5; player 2's units stand
-/// 4 rows off its way, in the fog. Each is Visible from the first tick the scout's sight reaches its tile to the
+/// The acceptance's a scout walks past hidden enemies, and they stay visible (selectable, targetable) for 8 ticks after
+/// its sight leaves them, then not. Player 1's Peacekeeper walks east along row 5; player 2's units stand 4 rows off
+/// its way, in the fog. Each is Visible from the first tick the scout's sight reaches its tile to the
 /// `FOG_DELAY_TICKS`-th after it left, and only then: `Sim::is_visible`, which the client's selection asks, and the
 /// gate's verdict on an Attack on it agree tick by tick. Auto-targeting is off: nobody shoots.
 #[test]
@@ -168,14 +168,13 @@ fn handover(distance: f32, order: OrderKind) -> Handover {
     handover
 }
 
-/// Design change 0178 (the acceptance's "chasing an enemy at the edge of sight no longer drops to the last-seen
-/// position on a one-tick gap"): "Attack/Follow don't drop to last-seen position on one-tick gaps"; and design
-/// change 0200: "the fog delay ... still keeps a target on tiles that just left sight visible for its 0.5 s". Across
-/// the distances [`handover`] tries, the gap between the scout's sight leaving the Guard's tile and the chaser's own
-/// reaching it runs from none to more than the delay. While it lasts at most `FOG_DELAY_TICKS`, the Guard stays
-/// Visible all through it, and neither an Attack nor a Follow loses it: with no delay, each of those gaps would have
-/// ended the order. A longer gap keeps the Guard the target for the delay's 8 ticks, and loses it in the tick after:
-/// the order ends there, and the chaser stops where it is.
+/// (the acceptance's chasing an enemy at the edge of sight no longer drops to the last-seen position on a one-tick
+/// gap): Attack/Follow don't drop to last-seen position on one-tick gaps; and the fog delay... still keeps a target on
+/// tiles that just left sight visible for its 0.5 s. Across the distances [`handover`] tries, the gap between the
+/// scout's sight leaving the Guard's tile and the chaser's own reaching it runs from none to more than the delay. While
+/// it lasts at most `FOG_DELAY_TICKS`, the Guard stays Visible all through it, and neither an Attack nor a Follow loses
+/// it: with no delay, each of those gaps would have ended the order. A longer gap keeps the Guard the target for the
+/// delay's 8 ticks, and loses it in the tick after: the order ends there, and the chaser stops where it is.
 #[test]
 fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
     let (mut shortest, mut longest) = (Tick::MAX, 0);
@@ -216,11 +215,11 @@ fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
     assert!(longest > FOG_DELAY_TICKS, "and one longer than the delay");
 }
 
-/// The fog delay keeps only tiles that were in sight, so it leaks nothing (`> Fog delay`: "during the delay the tile
-/// is genuinely Visible"). Player 1's Peacekeeper attacks player 2's, 4.8 grid units ahead at the edge of its sight,
-/// which runs east as fast as it: the target steps onto a tile ahead that no source of player 1's has seen yet, so it
-/// is out of sight at once, and the attack ends in the next tick, the Peacekeeper standing where it is (design change
-/// 0200). The delay smooths what leaves sight, not a target running ahead of it.
+/// The fog delay keeps only tiles that were in sight, so it leaks nothing (`> Fog delay`). Player 1's Peacekeeper
+/// attacks player 2's, 4.8 grid units ahead at the edge of its sight, which runs east as fast as it: the target steps
+/// onto a tile ahead that no source of player 1's has seen yet, so it is out of sight at once, and the attack ends in
+/// the next tick, the Peacekeeper standing where it is. The delay smooths what leaves sight, not a target running ahead
+/// of it.
 #[test]
 fn a_target_stepping_onto_a_tile_never_seen_is_lost_at_once() {
     let mut t = ScenarioBuilder::new(&open(48, 12)).start();

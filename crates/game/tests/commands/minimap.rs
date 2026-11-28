@@ -1,9 +1,9 @@
-//! The Minimap's clicks (slice M5-MM, design change 0415, `systems/controls/hud.md > Minimap > Using it`), through the
-//! virtual mouse at the points the minimap shows ([`MinimapFrame`]): a left-click or a drag centres the camera, kept on
-//! the map as ever; a right-click is the map's right-click on that ground point, and while a target is awaited a
-//! left-click is the map's targeting click there, Shift too; in AwaitingPlacement a left-click centres the camera and
-//! places nothing (the Director's reading); and no press on it ever changes the selection. Also the panel itself, with
-//! the fog turned on in a paused game: the image drawn at once and the camera's outline following the camera.
+//! The Minimap's clicks (`systems/controls/hud.md > Minimap > Using it`), through the virtual mouse at the points the
+//! minimap shows ([`MinimapFrame`]): a left-click or a drag centres the camera, kept on the map as ever; a right-click
+//! is the map's right-click on that ground point, and while a target is awaited a left-click is the map's targeting
+//! click there, Shift too; in AwaitingPlacement a left-click centres the camera and places nothing (the Director's
+//! reading); and no press on it ever changes the selection. Also the panel itself, with the fog turned on in a paused
+//! game: the image drawn at once and the camera's outline following the camera.
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -74,10 +74,9 @@ fn same_orders(a: &[Given], b: &[Given]) -> bool {
             .all(|(a, b)| (a.player, &a.units, a.queue) == (b.player, &b.units, b.queue) && same_kind(a.kind, b.kind))
 }
 
-/// Change 0415's Verification: "clicking the minimap moves the camera there". A left-click centres the camera on the
-/// ground point the minimap shows there (`core/camera.md > Window Mode > Centering`: it snaps), in the map's middle
-/// exactly, and near its corners as near as the camera goes, kept on the map as ever; the camera's outline goes
-/// with it. The selection stays.
+/// Change clicking the minimap moves the camera there. A left-click centres the camera on the ground point the minimap
+/// shows there (`core/camera.md > Window Mode > Centering`: it snaps), in the map's middle exactly, and near its
+/// corners as near as the camera goes, kept on the map as ever; the camera's outline goes with it. The selection stays.
 #[test]
 fn a_left_click_on_the_minimap_centres_the_camera_there() {
     let mut app = game();
@@ -105,9 +104,9 @@ fn a_left_click_on_the_minimap_centres_the_camera_there() {
     assert_eq!(selected(&app), [1, 2, 3, 4]);
 }
 
-/// "dragging pans continuously": the camera follows the cursor frame by frame while the button is held, over the
-/// world view too, where the point is the map's edge nearest the cursor; no selection box is drawn; once the button
-/// is up the cursor moves nothing.
+/// Dragging pans continuously: the camera follows the cursor frame by frame while the button is held, over the world
+/// view too, where the point is the map's edge nearest the cursor; no selection box is drawn; once the button is up the
+/// cursor moves nothing.
 #[test]
 fn a_left_drag_on_the_minimap_pans_continuously() {
     let mut app = game();
@@ -148,9 +147,9 @@ fn a_left_drag_on_the_minimap_pans_continuously() {
     assert_eq!(selected(&app), [1, 2, 3, 4]);
 }
 
-/// "Select units, right-click the minimap: they move to that spot": a right-click on the minimap gives the same
-/// commands as a right-click on that ground point in the world view, a Move of the four units there, queued with
-/// Shift; it moves no camera.
+/// Select units, right-click the minimap: they move to that spot: a right-click on the minimap gives the same commands
+/// as a right-click on that ground point in the world view, a Move of the four units there, queued with Shift; it moves
+/// no camera.
 #[test]
 fn a_right_click_on_the_minimap_is_the_map_s_right_click_on_that_ground() {
     for modifiers in [&[][..], &[ShiftLeft]] {
@@ -169,10 +168,10 @@ fn a_right_click_on_the_minimap_is_the_map_s_right_click_on_that_ground() {
     }
 }
 
-/// "Press A, left-click the minimap: they Attack Move there": the same AttackMove as a click on that ground point in
-/// the world view, and back to DefaultState; a Shift-click queues it and keeps the target awaited until Shift is let
-/// go, as on the map. The targeting click moves no camera, and a press that moves beyond the
-/// click allowance gives nothing, the target still awaited.
+/// Press A, left-click the minimap: they Attack Move there: the same AttackMove as a click on that ground point in the
+/// world view, and back to DefaultState; a Shift-click queues it and keeps the target awaited until Shift is let go, as
+/// on the map. The targeting click moves no camera, and a press that moves beyond the click allowance gives nothing,
+/// the target still awaited.
 #[test]
 fn a_targeting_click_on_the_minimap_is_the_map_s_click_on_that_ground() {
     for modifiers in [&[][..], &[ShiftLeft]] {
@@ -233,9 +232,9 @@ fn seeker_orders_after(act: impl FnOnce(&mut App)) -> Vec<Given> {
     orders(&app)
 }
 
-/// W: Reverse awaits a ground point (`systems/controls/interface.md > AwaitingTarget[Reverse] resolution`:
-/// "Left-click Ground: issues Reverse command to that location"), so a left-click on the minimap gives the Seeker the
-/// same Reverse as a click on that ground point in the world view, and moves no camera.
+/// W: Reverse awaits a ground point (`systems/controls/interface.md > AwaitingTarget[Reverse] resolution`), so a
+/// left-click on the minimap gives the Seeker the same Reverse as a click on that ground point in the world view, and
+/// moves no camera.
 #[test]
 fn a_reverse_s_click_on_the_minimap_is_the_map_s_click_on_that_ground() {
     let mut point = Vec2::ZERO;
@@ -257,9 +256,9 @@ fn a_reverse_s_click_on_the_minimap_is_the_map_s_click_on_that_ground() {
     );
 }
 
-/// "A press on the minimap belongs to the minimap": with nothing selected a click there selects nothing, and with
-/// units selected no click there changes the selection, whatever the modifiers (Shift and Ctrl add and select by type
-/// on the map), nor a double-click, nor a right-click.
+/// A press on the minimap belongs to the minimap: with nothing selected a click there selects nothing, and with units
+/// selected no click there changes the selection, whatever the modifiers (Shift and Ctrl add and select by type on the
+/// map), nor a double-click, nor a right-click.
 #[test]
 fn a_press_on_the_minimap_never_changes_the_selection() {
     let mut app = game();
@@ -303,8 +302,8 @@ fn drone_game() -> App {
     game_of(scenario)
 }
 
-/// "Building placement (AwaitingPlacement) is not possible from the minimap"; the Director's reading: a left-click on
-/// it centres the camera and never places. A Drone's Deploy (W) awaits its Beacon's placement: a click on the minimap
+/// Building placement (AwaitingPlacement) is not possible from the minimap; the Director's reading: a left-click on it
+/// centres the camera and never places. A Drone's Deploy (W) awaits its Beacon's placement: a click on the minimap
 /// moves the camera, gives no Deploy and keeps the placement; a right-click there leaves it, as anywhere.
 #[test]
 fn in_awaiting_placement_a_minimap_click_centres_the_camera_and_places_nothing() {
@@ -327,7 +326,7 @@ fn in_awaiting_placement_a_minimap_click_centres_the_camera_and_places_nothing()
 
 /// The panel in the game: the image node shows the minimap's image at the frame, in place of the section's name, and
 /// with the sim paused, turning the fog on redraws it at once: the far corner, which no unit of player 1's has seen,
-/// turns black. The camera's outline follows the camera as it pans ("The rectangle follows the camera as you pan").
+/// turns black. The camera's outline follows the camera as it pans.
 #[test]
 fn the_minimap_shows_the_fog_and_the_camera_s_outline() {
     let mut app = game();

@@ -1,7 +1,6 @@
-//! The Defense System's panel (`factions/gdo/structures/defense_system.md > Placeholder stats`, design change
-//! 0392: "**Works like the Extraction Facility** [...] one slot, Q, no build menu"): Q builds a Missile Turret, greyed
-//! with its progress bar while it is constructed, X cancels it with a full refund, and once it is ready Q enters its
-//! placement in the GDO build area. Defense Systems are Groupable ("Groupable true"): two selected are one
+//! The Defense System's panel (`factions/gdo/structures/defense_system.md > Placeholder stats`, design change): Q
+//! builds a Missile Turret, greyed with its progress bar while it is constructed, X cancels it with a full refund, and
+//! once it is ready Q enters its placement in the GDO build area. Defense Systems are Groupable: two selected are one
 //! SelectionGroup, whose Q builds at both and places the first one's turret.
 
 use super::place_button::{bar, button};
@@ -49,12 +48,11 @@ fn defense_game(count: usize) -> App {
     app
 }
 
-/// 0392's Verification, "the same for a Missile Turret at the Defense System", and its flow: idle, "**Q: Build
-/// Missile Turret** (100 Space Crystals, starts construction)"; constructing, "**Q: Place Missile Turret**, greyed
-/// out, with a **running progress bar** on the button; **X: Cancel Construction** (full refund)"; ready, "**Q: Place
-/// Missile Turret** enters AwaitingPlacement (ghost within the GDO build area [...])". Pressed early, Q says why it is
-/// greyed; a click outside the build area places nothing; one inside places the turret there, and the Defense System
-/// is idle again.
+/// The same for a Missile Turret at the Defense System, and its flow: idle, Q: Build Missile Turret (100 Space
+/// Crystals, starts construction); constructing, Q: Place Missile Turret, greyed out, with a running progress bar on
+/// the button; X: Cancel Construction (full refund); ready, Q: Place Missile Turret enters AwaitingPlacement (ghost
+/// within the GDO build area [...]). Pressed early, Q says why it is greyed; a click outside the build area places
+/// nothing; one inside places the turret there, and the Defense System is idle again.
 #[test]
 fn the_defense_systems_q_builds_then_places_a_missile_turret() {
     use ButtonLook::{Common, Disabled, Pending};

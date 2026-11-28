@@ -1,10 +1,9 @@
-//! AttackMove's reach rule (`systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm` 2, design
-//! change 0230, answering question Q0058): "an attack-moving unit fights what it can reach without leaving its route or
-//! losing sight of it." An enemy within weapon range is always taken; one out of range only if the path to a firing
-//! position stays within the leash of the PathReference and keeps the target within the unit's SightRange. There is
-//! no memory of the enemies passed over: a rejection only saves judging again while nothing it depends on has
-//! changed (`orders::reach`), the unit's own movement included (design change 0243: its tests are
-//! `attack_move_own_movement.rs`'s). The leash itself is `attack_move_leash.rs`'s.
+//! AttackMove's reach rule (`systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm` 2): an
+//! attack-moving unit fights what it can reach without leaving its route or losing sight of it. An enemy within weapon
+//! range is always taken; one out of range only if the path to a firing position stays within the leash of the
+//! PathReference and keeps the target within the unit's SightRange. There is no memory of the enemies passed over: a
+//! rejection only saves judging again while nothing it depends on has changed (`orders::reach`), the unit's own
+//! movement included (its tests are `attack_move_own_movement.rs`'s). The leash itself is `attack_move_leash.rs`'s.
 
 mod scene;
 
@@ -37,12 +36,11 @@ fn past_the_drone() -> (TestSim, Vec2) {
     (t, to)
 }
 
-/// Design change 0230's Verification, and question Q0058's loop: "A Guard attack-moves past an unarmed Drone behind
-/// a wall. If the only way to the Drone leaves the leash or loses sight of it, the Guard walks on without turning
-/// back, and arrives." The way to the Drone leads back west round the wall, out of the Guard's sight of it at once.
-/// Taken whenever seen (question Q0058: 78 times in 1500 ticks), the Guard would never arrive. It never takes it,
-/// judges it by one path, again by one for each grid unit it walks with the Drone in its sight,
-/// and walks on.
+/// A Guard attack-moves past an unarmed Drone behind a wall. If the only way to the Drone leaves the leash or loses
+/// sight of it, the Guard walks on without turning back, and arrives. The way to the Drone leads back west round the
+/// wall, out of the Guard's sight of it at once. Taken whenever seen (question 78 times in 1500 ticks), the Guard would
+/// never arrive. It never takes it, judges it by one path, again by one for each grid unit it walks with the Drone in
+/// its sight, and walks on.
 #[test]
 fn a_guard_walks_on_past_a_drone_it_would_lose_sight_of_on_the_way() {
     let (mut t, to) = past_the_drone();
@@ -58,7 +56,7 @@ fn a_guard_walks_on_past_a_drone_it_would_lose_sight_of_on_the_way() {
     assert_eq!(pos(&t, 1), to, "arrived");
     assert_eq!((seen.times_taken(2), rest.times_taken(2)), (0, 0), "never taken");
     assert!(seen.never_back && rest.never_back, "without turning back");
-    // "Otherwise a rejected enemy costs nothing more": while the Drone stood still and the obstacles stayed the same,
+    // Otherwise a rejected enemy costs nothing more: while the Drone stood still and the obstacles stayed the same,
     // paths were planned for it only for the Guard's own movement.
     assert!(rest.again > 0 && rest.paths == rest.again, "{rest:?}");
     assert!(pos(&t, 2) == centre(15, 5) && attack_ticks(&t, 1).is_empty());
@@ -103,10 +101,10 @@ fn two_drones_across_two_walls_are_judged_and_passed() {
     assert!(seen.never_back && attack_ticks(&t, 1).is_empty());
 }
 
-/// "An enemy within weapon range is always taken", a rejected one too. The Drone of
+/// An enemy within weapon range is always taken. a rejected one too. The Drone of
 /// [`a_guard_walks_on_past_a_drone_it_would_lose_sight_of_on_the_way`], rejected, steps up to the wall as the Guard
-/// passes it: 40 su, less than the distance that has it judged again, so the rejection stands. Now within the
-/// Guard's Range across the wall, it is taken at once and shot.
+/// passes it: 40 su, less than the distance that has it judged again, so the rejection stands. Now within the Guard's
+/// Range across the wall, it is taken at once and shot.
 #[test]
 fn a_rejected_enemy_that_comes_within_weapon_range_is_taken() {
     let (mut t, to) = past_the_drone();
@@ -130,10 +128,10 @@ fn a_rejected_enemy_that_comes_within_weapon_range_is_taken() {
     assert_eq!(pos(&t, 1), to, "and it went on");
 }
 
-/// "There is no memory of dropped targets (the same enemy, or an identical one swapped in unseen, must get the same
-/// response)." The Drone the Guard passed over is taken out of the game and an identical one put in its place: the
-/// Guard judges the new one as it judged the first, by a path of its own, and passes it too. Then the same in the
-/// open: a Drone the Guard can reach is taken, and so is the identical one that takes its place.
+/// There is no memory of dropped targets (the same enemy, or an identical one swapped in unseen, must get the same
+/// response). The Drone the Guard passed over is taken out of the game and an identical one put in its place: the Guard
+/// judges the new one as it judged the first, by a path of its own, and passes it too. Then the same in the open: a
+/// Drone the Guard can reach is taken, and so is the identical one that takes its place.
 #[test]
 fn an_identical_enemy_swapped_in_gets_the_same_response() {
     let (mut t, to) = past_the_drone();
@@ -173,10 +171,10 @@ fn an_identical_enemy_swapped_in_gets_the_same_response() {
     assert_eq!(pos(&t, 1), centre(29, 1));
 }
 
-/// "Re-checking a rejected enemy: only when something relevant changes, i.e. the enemy moves a meaningful distance".
-/// The rejected Drone moves 30 su along the wall: nothing is planned for it. It moves on, to 100 su from where it was
-/// judged: it is judged again, by one path, and rejected where it stands now. Then design change 0230's
-/// Verification: "If the Drone then moves into the open within reach, the Guard engages it."
+/// Re-checking a rejected enemy: only when something relevant changes, i.e. the enemy moves a meaningful distance. The
+/// rejected Drone moves 30 su along the wall: nothing is planned for it. It moves on, to 100 su from where it was
+/// judged: it is judged again, by one path, and rejected where it stands now. Then If the Drone then moves into the
+/// open within reach, the Guard engages it.
 #[test]
 fn an_enemy_is_judged_again_once_it_has_moved_a_grid_unit() {
     let (mut t, _) = past_the_drone();
@@ -212,10 +210,10 @@ const GAP: &str = "
     ..............................
 ";
 
-/// "…or the obstacle knowledge the path used changes (PathKnowledge)." A Generator of the Guard's own side fills the
-/// gap in the wall, so the way to the Drone across it leads round the wall's west end, out of sight: rejected. The
-/// Generator leaves the game: its owner's path knowledge changes, the Drone is judged again in the next tick, and
-/// the way through the gap is one the Guard can finish: it takes the Drone and destroys it.
+/// …or the obstacle knowledge the path used changes (PathKnowledge). A Generator of the Guard's own side fills the gap
+/// in the wall, so the way to the Drone across it leads round the wall's west end, out of sight: rejected. The
+/// Generator leaves the game: its owner's path knowledge changes, the Drone is judged again in the next tick, and the
+/// way through the gap is one the Guard can finish: it takes the Drone and destroys it.
 #[test]
 fn an_enemy_is_judged_again_when_the_known_obstacles_change() {
     let mut t = ScenarioBuilder::new(GAP)
@@ -246,10 +244,10 @@ fn an_enemy_is_judged_again_when_the_known_obstacles_change() {
     assert!(!attack_ticks(&t, 1).is_empty());
 }
 
-/// The cost bound: "plan at most a fixed number of judgement paths per unit per tick; judge later candidates on later
-/// ticks". Six Drones across the wall, all in the Guard's reach as its AttackMove begins: it judges
-/// [`JUDGE_PATHS_PER_TICK`] of them per tick ([`walk`] checks every tick), each once, takes none and walks on,
-/// judging them again only for its own movement, within the bound still.
+/// The cost bound: plan at most a fixed number of judgement paths per unit per tick; judge later candidates on later
+/// ticks. Six Drones across the wall, all in the Guard's reach as its AttackMove begins: it judges
+/// [`JUDGE_PATHS_PER_TICK`] of them per tick ([`walk`] checks every tick), each once, takes none and walks on, judging
+/// them again only for its own movement, within the bound still.
 #[test]
 fn a_unit_judges_a_bounded_number_of_enemies_per_tick() {
     let mut builder = ScenarioBuilder::new(WALL).spawn(GUARD, Some(P1), SpawnAt::Point(centre(15, 1))); // 1

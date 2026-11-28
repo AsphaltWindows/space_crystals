@@ -1,6 +1,6 @@
-//! Timings of whole ticks with buildings that hold units at work (slice M5-F1, `crate::holding` of `sc_sim`): eight
-//! Armories, ten Recruits each, going in and coming out by Eject All again and again, then all eight destroyed in one
-//! tick with everyone inside. Ignored by default:
+//! Timings of whole ticks with buildings that hold units at work (`crate::holding` of `sc_sim`): eight Armories, ten
+//! Recruits each, going in and coming out by Eject All again and again, then all eight destroyed in one tick with
+//! everyone inside. Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf holding_perf -- --ignored --nocapture --test-threads=1
@@ -9,10 +9,10 @@
 //! On a flat 48 × 40 map player 1 has two rows of four Armories, ten tiles apart, a block of ten Recruits east of each
 //! one's entrance, and a Storage that keeps the player in the game when the Armories go. The Recruits are ordered in
 //! every 200 ticks and ejected 100 ticks after, so that the entries, the streams out of the doorways and the walks
-//! round the Armories overlap. It prints, for the whole tick and for the economy phase (`Sim::step_holding`), the
-//! mean, the 99th percentile and the worst tick, flagging a worst tick over 10 ms (slice M2-J2's target for a whole
-//! tick), and the tick of the evacuation (the command phase: the removals). The assertions are on the game, never on
-//! wall time. New in M5-F1, so its figures are absolute ones: compare them by A/B runs.
+//! round the Armories overlap. It prints, for the whole tick and for the economy phase (`Sim::step_holding`), the mean,
+//! the 99th percentile and the worst tick, flagging a worst tick over 10 ms (target for a whole tick), and the tick of
+//! the evacuation (the command phase: the removals). The assertions are on the game, never on wall time. Its figures
+//! are absolute ones: compare them by A/B runs.
 
 use std::time::Duration;
 
@@ -25,7 +25,7 @@ use sc_sim::{
 const WIDTH: usize = 48;
 const HEIGHT: usize = 40;
 const P1: PlayerId = PlayerId(1);
-/// Slice M2-J2's target for a whole tick, at worst.
+/// Target for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;

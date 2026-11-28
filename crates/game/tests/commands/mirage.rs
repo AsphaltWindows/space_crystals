@@ -1,12 +1,9 @@
-//! The Disciple's Mirage in the client (`factions/cults/units/disciple.md > Spells > Mirage`; `> Placeholder
-//! stats`: "ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: Shroud** and **F: Mirage**"): F casts it at
-//! once, and its four illusions appear. Their owner reads each as "Disciple (illusion)", its energy line its parent's,
-//! sees it washed out, its portrait too, and has its R and F greyed, "Illusions can't cast"; the
-//! other player (the debug player switch, F2) sees five Disciples alike, on the map and in the InfoPanel ("**Seen by
-//! enemies**: exactly like a Disciple, on the map and when selected; enemies can't tell them apart"). The panels as
-//! plain data are the
-//! unit tests' (`command_ui/interface/tests/cathedral.rs`), the spell the sim's (`crates/sim/tests/mirage`), the
-//! computer players' View `sc_ai`'s (`view/tests.rs`).
+//! The Disciple's Mirage in the client (`factions/cults/units/disciple.md > Spells > Mirage`; `> Placeholder stats`): F
+//! casts it at once, and its four illusions appear. Their owner reads each as "Disciple (illusion)", its energy line
+//! its parent's, sees it washed out, its portrait too, and has its R and F greyed, Illusions can't cast; the other
+//! player (the debug player switch, F2) sees five Disciples alike, on the map and in the InfoPanel. The panels as plain
+//! data are the unit tests' (`command_ui/interface/tests/cathedral.rs`), the spell the sim's
+//! (`crates/sim/tests/mirage`), the computer players' View `sc_ai`'s (`view/tests.rs`).
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;

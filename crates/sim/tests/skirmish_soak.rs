@@ -1,11 +1,11 @@
-//! A soak of the Colonists against the GDO (slice M3-K2, `artifacts/director/m3-plan.md > K2: M3 QA`): the golden
-//! game `colonists_vs_gdo`'s players (`sc_sim::testing::colonists::skirmish`, `Skirmish::versus_gdo`) played on for
-//! [`MINUTES`] minutes of `dev_skirmish` from its real start, each through the gate with their own commands, as
-//! players would. Player 1's Colonists gather, train 30 Drones, deploy Beacons as their Beacon Capacity needs them,
-//! warp in a Bio Portal and train eight Sabre Legionnaires, each converted to a Rifle Legionnaire; player 2's GDO
-//! plays the fastest clean Barracks and sends each of its ten Peacekeepers to the Colonists' field by AttackMove as it
-//! is trained ([`WAVE`]). After the fight the Colonists gather on until their field runs out, at about 8½ minutes with
-//! the Drone's numbers of design change 0205 (its last patch at 8:53).
+//! A soak of the Colonists against the GDO (`artifacts/director/m3-plan.md > K2: M3 QA`): the golden game
+//! `colonists_vs_gdo`'s players (`sc_sim::testing::colonists::skirmish`, `Skirmish::versus_gdo`) played on for
+//! [`MINUTES`] minutes of `dev_skirmish` from its real start, each through the gate with their own commands, as players
+//! would. Player 1's Colonists gather, train 30 Drones, deploy Beacons as their Beacon Capacity needs them, warp in a
+//! Bio Portal and train eight Sabre Legionnaires, each converted to a Rifle Legionnaire; player 2's GDO plays the
+//! fastest clean Barracks and sends each of its ten Peacekeepers to the Colonists' field by AttackMove as it is trained
+//! ([`WAVE`]). After the fight the Colonists gather on until their field runs out, at about 8½ minutes with the Drone's
+//! numbers of (its last patch at 8:53).
 //!
 //! It checks, after every tick:
 //! - the invariants: `TestSim`'s (the movement invariants and K1), and that nothing names a removed object
@@ -14,22 +14,22 @@
 //!   (`testing::build_order::Books`, the Drones' deliveries included; the GDO's only while no patch under its plates
 //!   could run out in the step, which the books can't follow);
 //! - that nothing is stuck ([`Watch`]): every order that ends by itself ends within [`ORDER_TICKS`]; a Drone on a
-//!   Gather goes from one step of its job to the next, or on to another patch, within [`STEP_TICKS`], bar waiting
-//!   for a patch; a Drone waits only at a patch another Drone mines, or for at most [`RECHECK_TICKS`] (it mines its
-//!   patch as soon as it frees, and one that waits short of a patch tries again at its next look); and while the
-//!   field lasts, its Drones deliver at least every [`QUIET_TICKS`];
+//!   Gather goes from one step of its job to the next, or on to another patch, within [`STEP_TICKS`], bar waiting for a
+//!   patch; a Drone waits only at a patch another Drone mines, or for at most [`RECHECK_TICKS`] (it mines its patch as
+//!   soon as it frees, and one that waits short of a patch tries again at its next look); and while the field lasts,
+//!   its Drones deliver at least every [`QUIET_TICKS`];
 //!
-//! at the end, that both players' lines ran to their end, that the field ran out with every crystal of it
-//! delivered, and that every Gather ended with it; and over the whole game, that it is deterministic: a second run
-//! gives the same hash at every checkpoint, and the first run's replay gives its last hash.
+//! at the end, that both players' lines ran to their end, that the field ran out with every crystal of it delivered,
+//! and that every Gather ended with it; and over the whole game, that it is deterministic: a second run gives the same
+//! hash at every checkpoint, and the first run's replay gives its last hash.
 //!
 //! A Drone may wait its turn long: of the Drones waiting at a patch the lowest id mines next (`orders::gather`; the
-//! design leaves the rule to the implementation), and the line's 30 Drones oversaturate the field's eight patches.
-//! So how long a Drone went without delivering is printed, not checked, with the longest each order and each step of
-//! a Gather lasted.
+//! design leaves the rule to the implementation), and the line's 30 Drones oversaturate the field's eight patches. So
+//! how long a Drone went without delivering is printed, not checked, with the longest each order and each step of a
+//! Gather lasted.
 //!
-//! Ignored: two games of 9 600 ticks.
-//! `cargo test -p sc_sim --release --test sim skirmish_soak -- --ignored --nocapture`.
+//! Ignored: two games of 9 600 ticks. `cargo test -p sc_sim --release --test sim skirmish_soak -- --ignored
+//! --nocapture`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::mem::{Discriminant, discriminant};
@@ -46,13 +46,12 @@ use sc_sim::{
 
 /// How long the game runs.
 const MINUTES: u32 = 10;
-/// How many Peacekeepers player 2 sends at a time (`Skirmish::versus_gdo_in_waves`): one, as each is trained (slice
-/// M5-Mb). In the golden game's two waves of five the Peacekeepers have won the fight since design change 0323's
-/// contact step (slice M4-W3, `4ae8017a`, found by `git bisect`): the first wave meets the Rifle Legionnaires 27
-/// ticks sooner and one at a time, they fire 25 shots in its fight rather than 60, and the second wave takes the
-/// Colonists' base by 3:48, so their line never runs to its end. In waves of four or three the Colonists still lose
-/// their base, in waves of two seven of their eight Rifle Legionnaires; one at a time, the last Peacekeeper dies at
-/// 2:40, after two Rifle Legionnaires.
+/// How many Peacekeepers player 2 sends at a time (`Skirmish::versus_gdo_in_waves`): one, as each is trained. In the
+/// golden game's two waves of five the Peacekeepers have won the fight since contact step (`4ae8017a`, found by `git
+/// bisect`): the first wave meets the Rifle Legionnaires 27 ticks sooner and one at a time, they fire 25 shots in its
+/// fight rather than 60, and the second wave takes the Colonists' base by 3:48, so their line never runs to its end. In
+/// waves of four or three the Colonists still lose their base, in waves of two seven of their eight Rifle Legionnaires;
+/// one at a time, the last Peacekeeper dies at 2:40, after two Rifle Legionnaires.
 const WAVE: usize = 1;
 const END: Tick = MINUTES * 60 * TICKS_PER_SECOND;
 /// A hash is noted at every multiple of this tick.

@@ -1,8 +1,7 @@
-//! The Recruits' Repair in the client (slice M5-N8; `factions/cults/units/recruit.md > Repair`, design changes 0322,
-//! 0325 and 0329): the Repair pointer over a damaged own building and the right-click that repairs it, the Recruits at
-//! work on it until it is full; a damaged Armory, which a right-click enters and D repairs; a full damaged
-//! Garrison, which a right-click repairs, and one with a free slot, which it enters; and D over a
-//! building at full HP, Inactive, where a click is an invalid target.
+//! The Recruits' Repair in the client (`factions/cults/units/recruit.md > Repair`,): the Repair pointer over a damaged
+//! own building and the right-click that repairs it, the Recruits at work on it until it is full; a damaged Armory,
+//! which a right-click enters and D repairs; a full damaged Garrison, which a right-click repairs, and one with a free
+//! slot, which it enters; and D over a building at full HP, Inactive, where a click is an invalid target.
 
 use space_crystals::command_ui::feedback::INVALID_TARGET_TEXT;
 
@@ -17,12 +16,10 @@ fn armory_at() -> Vec2 {
 }
 const GROUND: Vec2 = Vec2::new(1800.0, 800.0);
 
-/// `factions/cults/units/recruit.md > Right-Click Resolution`: "Damaged own building or vehicle (completed) → Repair".
-/// Over player 1's Storage at half its 250 HP, the four Recruits' pointer is Repair, and a
-/// right-click gives them a Repair of it. They walk to it and restore it, paid for as it is restored (`> Repair`:
-/// "costs **half its price** [...] paid gradually as HP is restored"): half the Storage's 100 Space Crystals from 0 to
-/// full, so 25 for its last 125 HP. They stop once it is full (design change 0329: "repairers **stop once the target is
-/// at full HP**"), and the pointer over it is Move again: nothing to repair.
+/// `factions/cults/units/recruit.md > Right-Click Resolution`. Over player 1's Storage at half its 250 HP, the four
+/// Recruits' pointer is Repair, and a right-click gives them a Repair of it. They walk to it and restore it, paid for
+/// as it is restored (`> Repair`): half the Storage's 100 Space Crystals from 0 to full, so 25 for its last 125 HP.
+/// They stop once it is full, and the pointer over it is Move again: nothing to repair.
 #[test]
 fn a_right_click_on_a_damaged_storage_repairs_it() {
     let mut app = recruit_game(100);
@@ -47,10 +44,10 @@ fn a_right_click_on_a_damaged_storage_repairs_it() {
 }
 
 /// `factions/cults/units/recruit.md > Right-Click Resolution`: a damaged own building that the selection may enter is
-/// entered: "Repair, **unless the building can be entered** by the selection: then **Enter** wins [...]. Repair those
-/// with **D: Repair**". Over player 1's Armory at half its 300 HP, the Recruits' pointer is Enter,
-/// and a right-click sends them in; D awaits a target, the pointer is Repair over the Armory, and a click on it gives
-/// the four a Repair of it, the panel back in DefaultState.
+/// entered: Repair, unless the building can be entered by the selection: then Enter wins [...]. Repair those with D:
+/// Repair. Over player 1's Armory at half its 300 HP, the Recruits' pointer is Enter, and a right-click sends them in;
+/// D awaits a target, the pointer is Repair over the Armory, and a click on it gives the four a Repair of it, the panel
+/// back in DefaultState.
 #[test]
 fn a_right_click_enters_a_damaged_armory_and_d_repairs_it() {
     let mut app = recruit_game(100);
@@ -112,13 +109,11 @@ fn garrison_with(app: &mut App, militants: usize) -> u32 {
     garrison.0
 }
 
-/// Design change 0378's Verification through the pointer (`factions/cults/units/recruit.md > Right-Click
-/// Resolution`: "a damaged enterable building that is **full at the moment of the click** resolves to **Repair** (the
-/// pointer shows Repair)"): "Fill a Garrison (4 inside) and damage it. Right-click it with Recruits: the Repair pointer
-/// shows, and they repair it." Four Militants in player 1's Garrison, at half its 400 HP: the four Recruits' pointer
-/// over it is Repair, and a right-click gives them a Repair of it, which they carry out until it is full; then, with
-/// nothing to repair, the pointer is Enter. "With a free slot, the same right-click enters": three inside, the pointer
-/// is Enter and the right-click sends the Recruits in.
+/// Through the pointer (`factions/cults/units/recruit.md > Right-Click Resolution`): Fill a Garrison (4 inside) and
+/// damage it. Right-click it with Recruits: the Repair pointer shows, and they repair it. Four Militants in player 1's
+/// Garrison, at half its 400 HP: the four Recruits' pointer over it is Repair, and a right-click gives them a Repair of
+/// it, which they carry out until it is full; then, with nothing to repair, the pointer is Enter. With a free slot, the
+/// same right-click enters: three inside, the pointer is Enter and the right-click sends the Recruits in.
 #[test]
 fn a_right_click_repairs_a_full_damaged_garrison_and_enters_one_with_a_free_slot() {
     let at = middle(GARRISON_AT, (2, 2));

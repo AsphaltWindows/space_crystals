@@ -1,7 +1,7 @@
-//! Banks, power and Unit Control (slice M2-B; `factions/gdo/overview.md > GDOResources`): the banks start at the
-//! Starting Conditions and `DebugCommand::SetResources` sets them; power and Unit Control follow the objects, counting a building from the
-//! tick it is placed until the tick it is destroyed; and a game with mining is deterministic:
-//! hashed, serialized and replayed.
+//! Banks, power and Unit Control (`factions/gdo/overview.md > GDOResources`): the banks start at the Starting
+//! Conditions and `DebugCommand::SetResources` sets them; power and Unit Control follow the objects, counting a
+//! building from the tick it is placed until the tick it is destroyed; and a game with mining is deterministic: hashed,
+//! serialized and replayed.
 
 use sc_sim::economy::RATIO_ONE;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -107,10 +107,10 @@ fn set_resources_needs_a_player_and_debug_commands() {
     assert_eq!(sim.validate(&command(P2)), Err(Reject::DebugDisabled));
 }
 
-/// Design changes 0089 and 0090, and the plan's power acceptance: the starting base is +9, 21 consumed out of 30
-/// generated (DC +30; EF −15 and two plates −3 each), at full speed; an all-in Barracks makes it −21, 51 out of 30, at
-/// the ratio 30/51 (≈ 59%); a Generator adds 20. A building counts at the end of the tick it is placed in, and no
-/// longer at the end of the tick it leaves. A player without structures has nothing, at full speed.
+/// And the plan's power acceptance: the starting base is +9, 21 consumed out of 30 generated (DC +30; EF −15 and two
+/// plates −3 each), at full speed; an all-in Barracks makes it −21, 51 out of 30, at the ratio 30/51 (≈ 59%); a
+/// Generator adds 20. A building counts at the end of the tick it is placed in, and no longer at the end of the tick it
+/// leaves. A player without structures has nothing, at full speed.
 #[test]
 fn power_follows_the_structures() {
     let mut t = base().start();
@@ -133,9 +133,9 @@ fn power_follows_the_structures() {
     assert_eq!(t.sim().power(PlayerId(9)), Default::default());
 }
 
-/// Design change 0089, point 4, in the plates' speed: two plates with no generator mine nothing; a Generator placed
-/// in tick 10 counts in tick 10, so the first load comes 48 ticks of progress later, in tick 57; removed in tick 105,
-/// it no longer counts in tick 105, so the cycle that would end in it never ends.
+/// Point 4, in the plates' speed: two plates with no generator mine nothing; a Generator placed in tick 10 counts in
+/// tick 10, so the first load comes 48 ticks of progress later, in tick 57; removed in tick 105, it no longer counts in
+/// tick 105, so the cycle that would end in it never ends.
 #[test]
 fn a_building_powers_the_plates_from_the_tick_it_is_placed_until_the_tick_it_goes() {
     let mut t = ScenarioBuilder::new(&flat(12, 8))
@@ -151,8 +151,8 @@ fn a_building_powers_the_plates_from_the_tick_it_is_placed_until_the_tick_it_goe
 }
 
 /// `> Unit Control`: the units' UnitControlCost (Peacekeeper 1), counted while they are in the game, so a unit that
-/// dies gives it back ("for as long as the unit lives", design change 0143; 0082 before it); structures and the
-/// units of factions without Unit Control take none. The cap is 200.
+/// dies gives it back (for as long as the unit lives, design change; before it); structures and the units of factions
+/// without Unit Control take none. The cap is 200.
 #[test]
 fn unit_control_counts_the_units_in_the_game() {
     let mut t = base().start();

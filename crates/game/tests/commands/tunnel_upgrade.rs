@@ -1,4 +1,4 @@
-//! A Tunnel's Upgrade in the client (slice M4-G; `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`,
+//! A Tunnel's Upgrade in the client (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`,
 //! `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`): Q names its price and sends the Upgrade, greyed
 //! with the gate's reason, never what blocks it; the Tunnel's InfoPanel shows the upgrade's progress and its X cancels
 //! it, refunding the price; once complete, the larger area in the overlay.
@@ -141,12 +141,11 @@ fn overlay(app: &App) -> Option<Vec<(u32, u8, TileRect)>> {
     overlay.visible.then(|| shown.collect())
 }
 
-/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: "**Q** Upgrade Tunnel", its
-/// hint naming the price (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: 2 Supplies to Tier 2 for a
-/// player with no other Tunnel at Tier 2 or above). Q sends the Upgrade and the Supplies go; meanwhile the Tunnel's
-/// InfoPanel shows "Upgrading to Tier 2" and the progress (placeholder wording), Q is greyed ("A Tunnel can only
-/// perform one operation at a time") and X is not. X cancels the upgrade, refunding the price in full (design change
-/// 0284: the current top price), and Q is back.
+/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`, its hint naming the price
+/// (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: 2 Supplies to Tier 2 for a player with no other
+/// Tunnel at Tier 2 or above). Q sends the Upgrade and the Supplies go; meanwhile the Tunnel's InfoPanel shows
+/// Upgrading to Tier 2 and the progress (placeholder wording), Q is greyed and X is not. X cancels the upgrade,
+/// refunding the price in full (the current top price), and Q is back.
 #[test]
 fn q_upgrades_the_tunnel_and_x_cancels_it_with_a_refund() {
     let mut app = upgrade_game(false);
@@ -192,9 +191,9 @@ fn q_upgrades_the_tunnel_and_x_cancels_it_with_a_refund() {
     );
 }
 
-/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "**480 frames (30 seconds)**". The Tunnel's area
-/// shows at Tier 1 while it upgrades (it "keeps the old tier" until complete), at Tier 2 once complete; Q then prices
-/// the Tier 3 upgrade (3 Supplies), and at Tier 3 it is greyed: "Unavailable if already Tier 3".
+/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`. The Tunnel's area shows at Tier 1 while it upgrades
+/// (it keeps the old tier until complete), at Tier 2 once complete; Q then prices the Tier 3 upgrade (3 Supplies), and
+/// at Tier 3 it is greyed: Unavailable if already Tier 3.
 #[test]
 fn the_upgrade_completes_and_the_area_grows() {
     let mut app = upgrade_game(false);
@@ -233,10 +232,9 @@ fn the_upgrade_completes_and_the_area_grows() {
     assert_eq!(said(&app), Some(TOP_TIER_TEXT));
 }
 
-/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`: "the upgrade check uses the truth; the
-/// upgrading Tunnel's owner learns that something blocks it". Player 2's Tunnel takes the column player 1's Tier 2 area
-/// needs: Q is greyed and says only that something blocks the upgrade (placeholder wording); with the other Tunnel gone
-/// it is back. Without the Supplies it is greyed for them.
+/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`. Player 2's Tunnel takes the column
+/// player 1's Tier 2 area needs: Q is greyed and says only that something blocks the upgrade (placeholder wording);
+/// with the other Tunnel gone it is back. Without the Supplies it is greyed for them.
 #[test]
 fn something_blocks_the_upgrade_and_the_owner_learns_only_that() {
     let mut app = upgrade_game(true);

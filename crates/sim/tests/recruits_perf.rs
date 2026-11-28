@@ -1,24 +1,21 @@
-//! Timings of whole ticks with a Cults economy at work (slice M5-D, `artifacts/director/m5-plan.md > D: Recruit
-//! gathering`: "60 Recruits on a field with four Storages, and three Halls producing"), phase by phase
-//! (`Sim::step_observed`). Ignored by default:
+//! Timings of whole ticks with a Cults economy at work (`artifacts/director/m5-plan.md > D: Recruit gathering`), phase
+//! by phase (`Sim::step_observed`). Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf recruits_perf -- --ignored --nocapture --test-threads=1
 //! ```
 //!
 //! On a flat 48 × 40 map player 1 has a field of 22 patches in two rows of 11, 4 tiles apart, with four Storages
-//! between the rows, a tile from either (`factions/cults/structures/storage.md`: "The best layout leaves a 1-tile gap
-//! between patch and Storage"), so that each Storage takes loads at two faces; 60 Recruits, dealt to the patches in
-//! tick 1 from blocks north and south of the field; and three Recruitment Halls south of it, which produce what their
-//! slice makes them produce. The Recruits keep their collision while they gather: 60 on
-//! 22 patches are more than the faces hold (`tests/recruit_gathering/jam.rs`), so the field is a crowd all along:
-//! legs that end short and begin again, Recruits waiting at patches they can't get to, and the steering of all of
-//! them in lanes a Recruit wide. That is the load this test times, not an economy to measure.
+//! between the rows, a tile from either (`factions/cults/structures/storage.md`), so that each Storage takes loads at
+//! two faces; 60 Recruits, dealt to the patches in tick 1 from blocks north and south of the field; and three
+//! Recruitment Halls south of it, which produce what their slice makes them produce. The Recruits keep their collision
+//! while they gather: 60 on 22 patches are more than the faces hold (`tests/recruit_gathering/jam.rs`), so the field is
+//! a crowd all along: legs that end short and begin again, Recruits waiting at patches they can't get to, and the
+//! steering of all of them in lanes a Recruit wide. That is the load this test times, not an economy to measure.
 //!
-//! It prints, for the whole tick and for each phase, the mean, the 99th percentile and the worst tick, flagging a
-//! worst tick over 10 ms (slice M2-J2's target for a whole tick). Tick 1, with its 22 Gathers, is a section of its
-//! own. The assertions are on the game, never on wall time. New in M5-D, so its figures are absolute ones: compare
-//! them by A/B runs.
+//! It prints, for the whole tick and for each phase, the mean, the 99th percentile and the worst tick, flagging a worst
+//! tick over 10 ms (target for a whole tick). Tick 1, with its 22 Gathers, is a section of its own. The assertions are
+//! on the game, never on wall time. Its figures are absolute ones: compare them by A/B runs.
 
 use std::time::Duration;
 
@@ -28,7 +25,7 @@ use sc_sim::{Faction, ObjectId, ObjectKind, OrderKind, Phase, PlayerId, SimEvent
 const WIDTH: usize = 48;
 const HEIGHT: usize = 40;
 const P1: PlayerId = PlayerId(1);
-/// Slice M2-J2's target for a whole tick, at worst.
+/// Target for a whole tick, at worst.
 const BUDGET: Duration = Duration::from_millis(10);
 /// The phases that take time ([`Phase::End`] only marks the end).
 const PHASES: usize = Phase::ALL.len() - 1;

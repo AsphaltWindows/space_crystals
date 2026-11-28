@@ -50,7 +50,7 @@ fn duel() -> TestSim {
 }
 
 /// The Guard wins: it takes the Peacekeeper's 50 HP in three hits of 17, one every 24 ticks (the last in tick 54;
-/// its laser rifle, design change 0186), while the Peacekeeper lands three hits of 9 in that time, one every 17
+/// its laser rifle), while the Peacekeeper lands three hits of 9 in that time, one every 17
 /// ticks. Two runs agree tick by tick, and the replay ends in the same state.
 #[test]
 fn peacekeeper_against_guard_ends_the_same_way_every_time() {

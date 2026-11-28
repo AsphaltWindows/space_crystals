@@ -141,9 +141,8 @@ fn a_remembered_enemy_structure_shows_as_placed_with_its_tag() {
     );
 }
 
-/// Design changes 0258 ("Enemies see a Tunnel's tier") and 0237 (the tier last seen): an enemy Tunnel at Tier 2 is
-/// tagged "T2" and drawn as one; raised to Tier 3 out of sight (a debug command), its record still shows Tier 2, its
-/// look and its tag, until the player sees it again.
+/// and (the tier last seen): an enemy Tunnel at Tier 2 is tagged "T2" and drawn as one; raised to Tier 3 out of sight
+/// (a debug command), its record still shows Tier 2, its look and its tag, until the player sees it again.
 #[test]
 fn a_remembered_tunnel_keeps_the_tier_it_was_seen_at() {
     let mut scenario = scenarios::empty(24, 16);
@@ -189,10 +188,10 @@ fn a_remembered_tunnel_keeps_the_tier_it_was_seen_at() {
     assert_eq!(label(&app, live(&app)).as_deref(), Some("T3"), "seen again");
 }
 
-/// Slice M4-I2 (`core/vision.md > Explored`: "shown in their last-known state"): player 2's Agent builds a Tunnel in
-/// sight of player 1's scout, which leaves while the site grows. The site is remembered as a site, drawn as the live one
-/// was, its progress bar at the share done when last seen, and stays so while the site grows on and is finished out of
-/// sight. Seen again, it is a finished Tunnel; out of sight once more, it is remembered as one, with no bar.
+/// (`core/vision.md > Explored`): player 2's Agent builds a Tunnel in sight of player 1's scout, which leaves while the
+/// site grows. The site is remembered as a site, drawn as the live one was, its progress bar at the share done when
+/// last seen, and stays so while the site grows on and is finished out of sight. Seen again, it is a finished Tunnel;
+/// out of sight once more, it is remembered as one, with no bar.
 #[test]
 fn a_remembered_site_shows_as_a_site_at_the_progress_last_seen() {
     let mut scenario = scenarios::empty(24, 16);

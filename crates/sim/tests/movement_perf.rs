@@ -177,9 +177,9 @@ fn measure(t: &mut TestSim, mut before: impl FnMut(&mut TestSim)) {
     t.step();
     assert_eq!(t.sim().objects().count(), UNITS as usize);
 
-    // The two group orders: one field each (`docs/movement.md > 5.5`). (G) A field reaches only as far as its
-    // group stands, so both may fit into the budget of one tick; a field that is more than the budget leaves the
-    // second group to the next tick ("budget plus one field" is the worst tick of 5.8).
+    // The two group orders: one field each (`docs/movement.md > 5.5`). (G) A field reaches only as far as its group
+    // stands, so both may fit into the budget of one tick; a field that is more than the budget leaves the second group
+    // to the next tick (budget plus one field is the worst tick of 5.8).
     let mut fields = 0;
     while fields < 2 {
         before(t);

@@ -33,7 +33,7 @@ fn the_camera_starts_at_the_players_camera_start() {
 
 /// `core/camera.md > Starting Position`: without a camera start, the camera starts on the player's primary starting
 /// structure, the GDO's Deployment Center, where their Starting Layout puts it. A camera start comes first. A Cults
-/// player's is their Recruitment Hall ("Cults: starting Recruitment Hall", slice M5-B), and one whose layout holds none
+/// player's is their Recruitment Hall, and one whose layout holds none
 /// (a Custom map's may) starts at their slot's start position.
 #[test]
 fn the_camera_starts_on_the_players_deployment_center() {
@@ -166,10 +166,9 @@ fn grab_by(app: &mut App, by: Vec2) {
     app.update();
 }
 
-/// The debug player switch (F2, a debug key; slice M3-J3: M3-K2's walkthrough found it kept the camera, so the other
-/// side saw black): each player has a camera of their own, which starts at their start (`core/camera.md > Starting
-/// Position`: player 2's camera start here, player 1's start position) and which the camera comes back to, where
-/// they left it, when the switch comes back to them.
+/// The debug player switch (F2, a debug key): each player has a camera of their own, which starts at their start
+/// (`core/camera.md > Starting Position`: player 2's camera start here, player 1's start position) and which the
+/// camera comes back to, where they left it, when the switch comes back to them.
 #[test]
 fn the_player_switch_gives_each_player_their_own_camera() {
     let mut scenario = scenarios::empty(64, 48);

@@ -1,5 +1,6 @@
-//! The HUD of slice M2-G, headless (`docs/architecture/client-architecture-placement-and-tests.md > Client architecture > Client tests`): the resource bar in the
-//! top bar (`factions/gdo/overview.md > DisplayHud`; design changes 0077, 0090 and 0143), its note while the fog of
+//! The HUD, headless (`docs/architecture/client-architecture-placement-and-tests.md > Client architecture > Client
+//! tests`): the resource bar in the
+//! top bar (`factions/gdo/overview.md > DisplayHud`), its note while the fog of
 //! war is off and the structures' InfoPanels, with the fog of war
 //! on. Each `App::update` is one tick; clicks and keys come through the virtual mouse and keyboard (`InjectedInput`).
 
@@ -197,9 +198,9 @@ fn selected(app: &App) -> Vec<u32> {
     states.selection(player).ids().map(|id| id.0).collect()
 }
 
-/// `factions/gdo/overview.md > DisplayHud` at the start of a game (design change 0090's first verification: "Power
-/// 21/30"; Supplies 1, `factions/gdo/economy.md > Starting Conditions`), and the crystals
-/// after the plates' first payout, at tick 48 (the M2 plan's acceptance for slice G), starting from the Starting
+/// `factions/gdo/overview.md > DisplayHud` at the start of a game (Power 21/30; Supplies 1,
+/// `factions/gdo/economy.md > Starting Conditions`), and the crystals
+/// after the plates' first payout, at tick 48, starting from the Starting
 /// Conditions' 100 Space Crystals.
 #[test]
 fn the_bar_shows_the_gdo_resources_and_the_first_payout() {
@@ -218,7 +219,7 @@ fn the_bar_shows_the_gdo_resources_and_the_first_payout() {
     );
 }
 
-/// Design change 0090's second verification: a Barracks before any Generator makes it 51/30, in red. One Generator
+/// A Barracks before any Generator makes the power 51/30, in red. One Generator
 /// isn't enough (51/50), two take it out of the red, and losing one puts it back.
 #[test]
 fn power_is_consumed_over_generated_and_red_while_short() {
@@ -240,8 +241,8 @@ fn power_is_consumed_over_generated_and_red_while_short() {
     assert_eq!(bar(&mut app)[2], "Power 51/50!");
 }
 
-/// `> Unit Control: current used / 200`, through the sim's one accessor (which counts the units in production too,
-/// design change 0143; the HUD's waiting Barracks: `tests/commands/production.rs`): the player's units, and a unit
+/// `> Unit Control: current used / 200`, through the sim's one accessor (which counts the units in production too;
+/// the HUD's waiting Barracks: `tests/commands/production.rs`): the player's units, and a unit
 /// gone gives its Unit Control back.
 #[test]
 fn unit_control_counts_the_players_units() {
@@ -287,8 +288,8 @@ fn the_bar_follows_the_local_player() {
     assert!(bar(&mut nobody).is_empty());
 }
 
-/// Design change 0105: the local player's own structure shows its name and HP, and no activity while it has none to
-/// show (the Deployment Center's construction lines come with slice M2-H2); another player's its name, owner and HP.
+/// The local player's own structure shows its name and HP, and no activity while it has none to
+/// show; another player's shows its name, owner and HP.
 /// Ids by clicks, as a player picks them.
 #[test]
 fn own_and_other_players_structures_have_their_info_panels() {
@@ -308,10 +309,10 @@ fn own_and_other_players_structures_have_their_info_panels() {
     assert_eq!(info(&mut app), panel("Generator", "HP 350 / 350"));
 }
 
-/// Design change 0105's verifications through the panel, with the fog of war: player 1's Barracks, selected by a click
+/// Through the panel, with the fog of war: player 1's Barracks, selected by a click
 /// while it produces, shows its unit in production with the progress, the queue length and the rally point in the
-/// activity area; to player 2, who sees it from its Generator, it shows its owner and HP only ("no production or
-/// queue information"). The lines themselves are `activity`'s unit test.
+/// activity area; to player 2, who sees it from its Generator, it shows its owner and HP only, with no production or
+/// queue information. The lines themselves are `activity`'s unit test.
 #[test]
 fn an_own_producing_barracks_shows_its_activity_to_its_owner_only() {
     use sc_sim::{ObjectId, ProductionCommand, Target};
@@ -365,7 +366,7 @@ fn an_own_producing_barracks_shows_its_activity_to_its_owner_only() {
     assert_eq!(info(&mut app), panel("Barracks", "Player 1\nHP 300 / 300"));
 }
 
-/// Design change 0099's third verification, as 0155 limits it: a click on a plate's tile selects the
+/// A click on a plate's tile selects the
 /// plate, and its panel shows its owner the crystals left in the patch under it, which go down with every load
 /// (`factions/gdo/economy.md > ExtractionPlate > InfoPanel`); another player's plate shows its name, owner and HP
 /// only, the reduced panel of another player's structure. Player 2 (F2) sees its own plate's crystals and
@@ -404,7 +405,7 @@ fn only_its_owner_sees_the_crystals_left_under_a_plate() {
     assert_eq!(info(&mut app), panel("Extraction Plate", "Player 1\nHP 85 / 85"));
 }
 
-/// While the fog of war is off, the top bar says so, "Fog off (F3)", after the player's name: F3, the debug
+/// While the fog of war is off, the top bar says so, `Fog off (F3)`, after the player's name: F3, the debug
 /// key next to F2's player switch, turns it off and the note shows; F3 again turns it on and the note goes. A game
 /// started with `--no-fog` shows it from the start. (A replay's playback too: `replay.rs`.)
 #[test]

@@ -1,7 +1,7 @@
-//! Shift while targeting (`systems/controls/interface.md > AwaitingTarget > Shift while targeting`, design
-//! change 0070): a Shift-click on a valid target queues the PendingCommand and the target is still awaited while Shift
-//! is held; letting go of Shift after a queued click ends targeting. A click without Shift issues and ends it at once.
-//! Shift is pressed and let go explicitly, apart from the clicks.
+//! Shift while targeting (`systems/controls/interface.md > AwaitingTarget > Shift while targeting`, design change): a
+//! Shift-click on a valid target queues the PendingCommand and the target is still awaited while Shift is held; letting
+//! go of Shift after a queued click ends targeting. A click without Shift issues and ends it at once. Shift is pressed
+//! and let go explicitly, apart from the clicks.
 
 use bevy::prelude::*;
 use sc_sim::{ObjectId, OrderKind, SimEvent};
@@ -38,9 +38,9 @@ fn bare_click(app: &mut App, view: Vec2) {
     app.update();
 }
 
-/// 0070 Verification 1, with enemy units for the buildings, which M1 doesn't have: Attack (A), then Shift held
-/// over three clicks on enemies. Each click queues one Attack for both Peacekeepers and the target is still
-/// awaited; it ends as Shift is let go. The units attack the three in the order of the clicks.
+/// With enemy units for the buildings, which M1 doesn't have: Attack (A), then Shift held over three clicks on enemies.
+/// Each click queues one Attack for both Peacekeepers and the target is still awaited; it ends as Shift is let go. The
+/// units attack the three in the order of the clicks.
 #[test]
 fn shift_clicks_queue_attacks_until_shift_is_let_go() {
     let mut app = game();
@@ -85,9 +85,8 @@ fn shift_clicks_queue_attacks_until_shift_is_let_go() {
     assert_eq!(first_shots, targets);
 }
 
-/// 0070 Verification 2: Move (Q), then Shift held over three clicks on the ground: three waypoints, each one Move
-/// queued for both units (one group, its magic box built from where the group's earlier orders leave it). The
-/// units walk them in order.
+/// Move (Q), then Shift held over three clicks on the ground: three waypoints, each one Move queued for both units (one
+/// group, its magic box built from where the group's earlier orders leave it). The units walk them in order.
 #[test]
 fn shift_clicks_queue_move_waypoints() {
     let mut app = game();
@@ -142,8 +141,8 @@ fn shift_clicks_queue_move_waypoints() {
     }
 }
 
-/// 0070 Verification 3: Attack (A) and a click on an enemy without Shift: the Attack is given, not queued, and
-/// targeting ends in the frame of the click.
+/// Attack (A) and a click on an enemy without Shift: the Attack is given, not queued, and targeting ends in the frame
+/// of the click.
 #[test]
 fn a_click_without_shift_issues_and_ends_targeting() {
     let mut app = game();
@@ -154,9 +153,9 @@ fn a_click_without_shift_issues_and_ends_targeting() {
     assert_eq!(orders(&app), [given(&[1], attack(ENEMY_PK), false)]);
 }
 
-/// 0070 Verification 4: with Shift held, a click on a target the command can't use (the crystal patch, which
-/// can't be destroyed: the Inactive pointer) is ignored with feedback, and the target is still awaited, before a
-/// queued click and after one; Shift let go after the queued click ends targeting.
+/// With Shift held, a click on a target the command can't use (the crystal patch, which can't be destroyed: the
+/// Inactive pointer) is ignored with feedback, and the target is still awaited, before a queued click and after one;
+/// Shift let go after the queued click ends targeting.
 #[test]
 fn an_invalid_target_with_shift_held_keeps_targeting() {
     let mut app = game();

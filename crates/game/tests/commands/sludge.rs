@@ -1,8 +1,7 @@
 //! The Shadebringer's Sludge in the client (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`; `>
-//! Placeholder stats`: "Hotkeys: **R** Sludge, **F** Cover"): R switches it on, and once the sim has it on, R switches
-//! it off, the unit's Move kept ("Toggles follow the mode-switch rule (keep orders, not queueable)"); its trail shows
-//! on the ground under the units, and its tank's bar under its HP bar, lighter while it lays. The panels as plain
-//! data are the unit tests' (`command_ui/interface/tests/shadebringer.rs`), the trail's discs
+//! Placeholder stats`): R switches it on, and once the sim has it on, R switches it off, the unit's Move kept; its
+//! trail shows on the ground under the units, and its tank's bar under its HP bar, lighter while it lays. The panels as
+//! plain data are the unit tests' (`command_ui/interface/tests/shadebringer.rs`), the trail's discs
 //! `patches_view/tests.rs`', the toggle and the trail the sim's (`crates/sim/tests/sludge`).
 
 use bevy::prelude::*;
