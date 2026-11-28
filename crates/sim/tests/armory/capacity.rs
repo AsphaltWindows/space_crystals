@@ -70,9 +70,9 @@ fn an_armory_with_ten_inside_and_ten_queued_refuses_an_eleventh_recruit() {
 /// A right-click on a full building that is also damaged resolves, for Recruits, to Repair instead of Enter
 /// (`factions/cults/structures/README.md > Entering pool buildings`); fullness, counting reserved units, is checked at
 /// click time, for every building that holds units: player 2's Militant damages the Armory, ten Recruits inside, and
-/// ten Militants queued
-/// reserve them all. Nothing is left in its pool, yet it is full: an eleventh Recruit's right-click on it is a Repair.
-/// Once the first Militant is out there is room for one, and the right-click enters (Enter wins over Repair).
+/// ten Militants queued reserve them all. Nothing is left in its pool, yet it is full: an eleventh Recruit's
+/// right-click on it is a Repair. Once the first Militant is out there is room for one, and the right-click enters
+/// (Enter wins over Repair).
 #[test]
 fn a_full_damaged_armory_is_repaired_on_a_right_click_its_reserved_recruits_counted() {
     let (mut t, _) = filled(10);

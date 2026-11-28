@@ -1,7 +1,6 @@
 //! Firing at a building 12 tiles away: it aims for 3 s, launches, and can drive off at once; the missile lands about 6
-//! s
-//! later; a unit inside 4 tiles can't be targeted. And a lone Hand of Heaven ordered to attack an enemy 2 GU away backs
-//! off to about 5 GU, keeps the target in sight, and fires.
+//! s later; a unit inside 4 tiles can't be targeted. And a lone Hand of Heaven ordered to attack an enemy 2 GU away
+//! backs off to about 5 GU, keeps the target in sight, and fires.
 
 use sc_sim::gu;
 

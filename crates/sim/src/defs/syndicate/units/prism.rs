@@ -38,8 +38,7 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         // UnitBase - HoverCraft (Air domain; `factions/syndicate/structures/aerospace_assembly.md`)
         base: UnitBase::HoverCraft,
         // A very slow drift (DragMovement, designer placeholder). The thrust charges below are separate bursts, not
-        // part of
-        // this.
+        // part of this.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.05,
             omni_directional_acceleration: 0.05,
@@ -51,10 +50,8 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         attack: None,                       // its "function, **for now, is only laser relay**"
         tunnel_space_cost: Some(2),         // TunnelSpaceCost 2
         // `systems/units.md > Air Collision`: the SeparationRadius must be larger than the unit's Silhouette, and the
-        // Prism's
-        // isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is (the
-        // Sparrow's and
-        // the Dragonfly's 48 for 40, the Specter's 64 for 56).
+        // Prism's isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is (the
+        // Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
         separation_radius: Some(48.0),
         // `factions/syndicate/units/prism.md > Placeholder stats`: its launch is its rise out of the air exit door
         // (`Mover::rise`), its transform the unfold after it (`Mover::unfold`).

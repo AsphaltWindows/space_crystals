@@ -13,8 +13,8 @@ tunables! {
 
     /// How far Side A's paths lie from the middle of the side, space units: the exit path towards Side B, the entry
     /// path towards Side D. The middles of the two paths the client draws (`object_render::tunnel`, which reads this),
-    /// 60 su apart, so that a unit up to 60 su wide on one never touches one on the other. **Placeholder (Q0063 point 2)**: the design
-    /// gives the halves, not where in them.
+    /// 60 su apart, so that a unit up to 60 su wide on one never touches one on the other. **Placeholder (Q0063 point
+    /// 2)**: the design gives the halves, not where in them.
     path_offset_su: f32 = 30.0,
 
     /// **Placeholder (Q0063 point 2)**: the reach within which a unit enters the Tunnel.
@@ -28,9 +28,8 @@ tunables! {
     decay_percent_per_second: u32 = 1,
 
     /// `factions/syndicate/structures/README.md > Tunnel Expansions`: expansions are not repaired but regenerate
-    /// gradually
-    /// while their Tunnel is alive, in combat too: the share of its MaxHP regained a second (`sim/expansions.rs`,
-    /// `crate::regeneration`). **Placeholder**.
+    /// gradually while their Tunnel is alive, in combat too: the share of its MaxHP regained a second
+    /// (`sim/expansions.rs`, `crate::regeneration`). **Placeholder**.
     expansion_regen_per_second: f32 = 0.01,
 
     /// How far each of a Tunnel's two air doors lies from its centre, space units, on the line across it from Side D to

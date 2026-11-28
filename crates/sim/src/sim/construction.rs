@@ -316,10 +316,9 @@ impl Sim {
     }
 
     /// (`factions/gdo/structures/deployment_center.md > Cancellation`: a Deployment Center destroyed while constructing
-    /// or
-    /// holding a ready building is refunded as if cancelled): each constructor among the objects
-    /// `gone`, which are leaving the game, gives its owner back what cancelling would ([`construction::refund`]).
-    /// For destructions and debug removals alike: the removal path is the one way out of the game.
+    /// or holding a ready building is refunded as if cancelled): each constructor among the objects `gone`, which are
+    /// leaving the game, gives its owner back what cancelling would ([`construction::refund`]). For destructions and
+    /// debug removals alike: the removal path is the one way out of the game.
     pub(super) fn refund_constructors(&mut self, gone: &[ObjectId]) {
         for &id in gone {
             self.cancel_construction(id);

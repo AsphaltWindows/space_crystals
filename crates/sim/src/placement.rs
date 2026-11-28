@@ -143,16 +143,13 @@ impl Sim {
 
     /// `core/entities.md > Placement Validation > Warp In`: everything that keeps Beacon `beacon` from warping in a
     /// structure of `kind` now, turned by `orientation`, on the footprint that follows from them
-    /// ([`crate::transform::warp_in_footprint`]), by [`check`] with [`Method::WarpIn`] in
-    /// [`Mode::Command`]: every object as it is now but the Beacon, whose tiles the building takes over, a
-    /// hidden enemy expansion included, as for a direct placement,
-    /// and the sight of the Beacon's owner as the latest tick left it, with no build area. The sites of the owner's
-    /// pending Deploys are reserved
-    /// ([`check_reserving`]), as are those of its pending Builds. The command gate asks it when a
-    /// `ConstructionCommand::WarpIn` applies, and the Warp In ghost can ask it every frame. Whether the
-    /// Beacon may warp in a `kind` at all (its Constructs List, the bank) is the gate's. `None` if `beacon` is no
-    /// object
-    /// of a player's with a footprint.
+    /// ([`crate::transform::warp_in_footprint`]), by [`check`] with [`Method::WarpIn`] in [`Mode::Command`]: every
+    /// object as it is now but the Beacon, whose tiles the building takes over, a hidden enemy expansion included, as
+    /// for a direct placement, and the sight of the Beacon's owner as the latest tick left it, with no build area. The
+    /// sites of the owner's pending Deploys are reserved ([`check_reserving`]), as are those of its pending Builds. The
+    /// command gate asks it when a `ConstructionCommand::WarpIn` applies, and the Warp In ghost can ask it every frame.
+    /// Whether the Beacon may warp in a `kind` at all (its Constructs List, the bank) is the gate's. `None` if `beacon`
+    /// is no object of a player's with a footprint.
     pub fn warp_in_check(
         &self,
         beacon: ObjectId,
@@ -284,14 +281,13 @@ impl Sim {
         ))
     }
 
-    /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: everything that keeps Tunnel
-    /// `tunnel` from placing an expansion of `kind` with the top-left tile of its footprint at `origin`, turned by
-    /// `orientation`, as far as its owner knows: the ghost's check ([`check`] by [`Method::Expansion`] in the Tunnel's
-    /// current area, in [`Mode::Known`]), on the
-    /// objects its owner knows of (`Sim::known_occupants`), none of its owner's pending worker builds reserved: none
-    /// can be in the way. The command places it by the truth ([`Sim::expansion_truth`]): a building the
-    /// owner doesn't know of leaves the ghost green and refuses the placement. Whether the Tunnel
-    /// may build a `kind` now at all (its operation, the tier, the bank) is the gate's (`Sim::can_expand`). `None` if
+    /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: everything that keeps Tunnel `tunnel` from
+    /// placing an expansion of `kind` with the top-left tile of its footprint at `origin`, turned by `orientation`, as
+    /// far as its owner knows: the ghost's check ([`check`] by [`Method::Expansion`] in the Tunnel's current area, in
+    /// [`Mode::Known`]), on the objects its owner knows of (`Sim::known_occupants`), none of its owner's pending worker
+    /// builds reserved: none can be in the way. The command places it by the truth ([`Sim::expansion_truth`]): a
+    /// building the owner doesn't know of leaves the ghost green and refuses the placement. Whether the Tunnel may
+    /// build a `kind` now at all (its operation, the tier, the bank) is the gate's (`Sim::can_expand`). `None` if
     /// `tunnel` is no placed Tunnel of a player's.
     pub fn expansion_check(
         &self,
@@ -336,10 +332,9 @@ impl Sim {
             },
             method: Method::Expansion { area },
         };
-        // The owner's pending worker builds reserve their sites, here as in every other
-        // placement of the player's. No Tunnel ghost lies inside another Tunnel's area, so no ghost check is needed for
-        // an
-        // expansion; the one rule stays, for every placement.
+        // The owner's pending worker builds reserve their sites, here as in every other placement of the player's. No
+        // Tunnel ghost lies inside another Tunnel's area, so no ghost check is needed for an expansion; the one rule
+        // stays, for every placement.
         let reserved = self.reserved_sites(player, &[]);
         Some(match known {
             true => check_reserving(
@@ -361,13 +356,11 @@ impl Sim {
         })
     }
 
-    /// What `player` knows to stand on the map ([`Mode::Known`]), each with the id of its object:
-    /// its own objects and the others it sees now (a tile they cover is Visible), as they are, its own Tunnels'
-    /// upgrades
-    /// with the areas they reserve, the others' Tunnels at their tier (`Occupant::as_seen`); and its records
-    /// of the structures and resources out of its sight, as it last saw them (`core/vision.md > Explored`). The units
-    /// of
-    /// others out of its sight are left out.
+    /// What `player` knows to stand on the map ([`Mode::Known`]), each with the id of its object: its own objects and
+    /// the others it sees now (a tile they cover is Visible), as they are, its own Tunnels' upgrades with the areas
+    /// they reserve, the others' Tunnels at their tier (`Occupant::as_seen`); and its records of the structures and
+    /// resources out of its sight, as it last saw them (`core/vision.md > Explored`). The units of others out of its
+    /// sight are left out.
     fn known_occupants(&self, player: PlayerId) -> impl Iterator<Item = (Option<ObjectId>, Occupant)> + '_ {
         let vision = self.vision();
         let seen = self

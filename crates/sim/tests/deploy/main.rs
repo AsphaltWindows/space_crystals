@@ -1,11 +1,10 @@
-//! Beacon Deployment (`factions/colonists/economy.md > Beacon Deployment`, `sc_sim::deploy`): a Drone walks
-//! to a site and transforms in place into a Beacon over 48 frames. One test per acceptance point and per Verification
-//! point that concerns a deployment: the walk and the start on arrival, the timing, the HP, the Shields and the Beacon
-//! Capacity, the cancel
-//! and its fractions, the load, defeat, a destruction, the footprint claimed, Shift, saves and replays. The gate (what
-//! the player knows, the reservations, the commands a deploying Beacon refuses) and the failures
-//! on arrival are `tests/deploy_gate/`'. The walks are measured by their outcomes, never by their ticks: the Drone's
-//! DragMovement sets their pace. `TestSim` checks the movement invariants after every tick.
+//! Beacon Deployment (`factions/colonists/economy.md > Beacon Deployment`, `sc_sim::deploy`): a Drone walks to a site
+//! and transforms in place into a Beacon over 48 frames. One test per acceptance point and per Verification point that
+//! concerns a deployment: the walk and the start on arrival, the timing, the HP, the Shields and the Beacon Capacity,
+//! the cancel and its fractions, the load, defeat, a destruction, the footprint claimed, Shift, saves and replays. The
+//! gate (what the player knows, the reservations, the commands a deploying Beacon refuses) and the failures on arrival
+//! are `tests/deploy_gate/`'. The walks are measured by their outcomes, never by their ticks: the Drone's DragMovement
+//! sets their pace. `TestSim` checks the movement invariants after every tick.
 //!
 //! One test binary:
 //! - `arrival`: the walk to the site and the deployment begun on arrival (the Beacon, its timing, its HP and the

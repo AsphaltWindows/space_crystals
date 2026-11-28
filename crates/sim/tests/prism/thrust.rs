@@ -196,8 +196,7 @@ fn a_stop_or_a_new_order_releases_the_claims_and_the_burst_runs_its_course() {
 
 /// Thrust again mid-burst: the second thrust starts when the first ends (`factions/syndicate/units/prism.md >
 /// Placeholder stats`). Given without Shift, it replaces the first's order but not its burst, claims a charge, and
-/// waits
-/// for the burst to end before it spends it, so that each carries the Prism its full 3 GU.
+/// waits for the burst to end before it spends it, so that each carries the Prism its full 3 GU.
 #[test]
 fn a_thrust_given_mid_burst_starts_when_the_burst_ends() {
     let mut t = started(field().spawn(PRISM, Some(P1), point(640.0, 640.0)));

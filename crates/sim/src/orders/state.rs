@@ -154,9 +154,10 @@ pub struct Leg {
     /// The leg's own move was given again after a fight, and its path is yet to come: it will be `walking`.
     #[serde(default, skip_serializing_if = "is_false")]
     pub resumed: bool,
-    /// The reach rule (`orders::reach`): the enemies judged out of the unit's reach on this leg,
-    /// by ascending id, at most `orders::reach::MAX_REJECTED`. Not a memory of them: each stands only while nothing
-    /// its judgement depends on has changed (for a rejection by the reach rule, where the unit stands included), and saves judging the enemy again meanwhile.
+    /// The reach rule (`orders::reach`): the enemies judged out of the unit's reach on this leg, by ascending id, at
+    /// most `orders::reach::MAX_REJECTED`. Not a memory of them: each stands only while nothing its judgement depends
+    /// on has changed (for a rejection by the reach rule, where the unit stands included), and saves judging the enemy
+    /// again meanwhile.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rejected: Vec<Judged>,
     /// The judgement by which the unit goes after `engaged`, out of its weapon range: it is judged again once it
@@ -217,10 +218,9 @@ pub enum GatherPhase {
     /// Carrying its load to the drop-off.
     ToDropOff,
     /// Within DropOffReach of the hatch of [`Gather::node`] since tick `since`, waiting for its turn there
-    /// (`factions/syndicate/units/agent.md > Gathering rules > Waiting at the hatch`): the
-    /// first to arrive delivers next, and a waiting worker waits as long as it takes and never gives up. Only at a
-    /// drop-off with
-    /// hatches (`defs::DropOff::Hatches`), which takes one worker at a time.
+    /// (`factions/syndicate/units/agent.md > Gathering rules > Waiting at the hatch`): the first to arrive delivers
+    /// next, and a waiting worker waits as long as it takes and never gives up. Only at a drop-off with hatches
+    /// (`defs::DropOff::Hatches`), which takes one worker at a time.
     AtHatch { since: Tick },
     /// Unloading at [`Gather::node`]: `done` of DropOffDuration frames (`economy::gathering::step` counts them and
     /// credits the bank).

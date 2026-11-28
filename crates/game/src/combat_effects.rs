@@ -102,8 +102,7 @@ pub enum ShotStyle {
     /// A pale tracer inside a glow in the shooter's colour: every shot but a Syndicate laser's (placeholder).
     Tracer,
     /// A red laser, for every Syndicate laser-shooting unit and structure (`factions/syndicate/units/README.md`),
-    /// whoever
-    /// owns it.
+    /// whoever owns it.
     RedLaser,
     /// A grenade (`factions/syndicate/units/grenadier.md`): no laser, and no shot either: a projectile, drawn
     /// in flight as a lobbed grenade, its fuse lit ([`projectiles`]), that takes effect by its blast, never
@@ -173,26 +172,21 @@ pub struct HpBar {
     pub energy: Option<f32>,
     /// An aircraft's ammo, the rounds it has left and the most it carries (`sc_sim::aircraft`): a Hornet's missiles
     /// (`factions/gdo/units/hornet.md > AttackAttributes`), shown as pips under its bars, one a round. Placeholder (not
-    /// in
-    /// the design: the art direction).
+    /// in the design: the art direction).
     pub ammo: Option<(u32, u32)>,
     /// A unit's tanks (`sc_sim::patches`), in `PatchKind::ALL`'s order, each its type has with the share of its
-    /// capacity
-    /// left and whether its toggle is on (`factions/syndicate/units/shadebringer.md > Charges and recharging`): a
-    /// Shadebringer's Sludge, and its Cover. Shown as bars under the others, each in its kind's colour, brighter while
-    /// on.
-    /// Placeholder (not in the design: the art direction).
+    /// capacity left and whether its toggle is on (`factions/syndicate/units/shadebringer.md > Charges and
+    /// recharging`): a Shadebringer's Sludge, and its Cover. Shown as bars under the others, each in its kind's colour,
+    /// brighter while on. Placeholder (not in the design: the art direction).
     pub tanks: [Option<(f32, bool)>; 2],
     /// The Supplies a Supply Chopper carries, if any (`sc_sim::supply_run::carried`;
     /// `factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`), shown as pips under its bars,
     /// one a Supply, at most [`SUPPLY_PIPS`]. Placeholder (not in the design: the art direction).
     pub supplies: Option<u32>,
     /// A carrier's places taken and its capacity (`sc_sim::carry`, `Sim::room`): the Subterranean Transport's
-    /// passengers of
-    /// its 4 (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`), shown to its owner as pips
-    /// over
-    /// its bars, one a place (`systems/mechanics/carrying.md > Passengers`). Placeholder (not in the design: the art
-    /// direction).
+    /// passengers of its 4 (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`), shown to its
+    /// owner as pips over its bars, one a place (`systems/mechanics/carrying.md > Passengers`). Placeholder (not in the
+    /// design: the art direction).
     pub passengers: Option<(u32, u32)>,
 }
 

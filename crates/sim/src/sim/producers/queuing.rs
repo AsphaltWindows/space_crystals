@@ -35,23 +35,20 @@ impl Sim {
     /// someone else's), at work: not a site nor a building that transforms (`Object::is_operational`), whose
     /// production waits for its completion (`super::super::transform::hold_back`); none is [`Reject::NoProducers`].
     /// Then:
-    /// - **Train**: at least one producer queues the unit, else why not: [`Reject::CannotProduce`] (no producer
-    ///   has the recipe, or only a Recruitment Hall, which trains nothing on command: `sim/recruitment.rs`),
-    ///  [`Reject::Requires`] (the player owns none of a type its entry requires:
-    ///   `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`, `crate::tech`; a unit already queued
-    ///   goes on whatever is lost later), [`Reject::InsufficientCrystals`], [`Reject::InsufficientSupplies`],
-    ///   [`Reject::QueueFull`] or [`Reject::AirfieldFull`], an aircraft at an Airfield without room for it
-    ///   (`crate::aircraft`), passed over as a full queue. Queuing needs only its Space Crystals (paid when queued) and
-    ///   a
-    ///   free queue slot; it does not check or reserve Unit Control (`factions/gdo/overview.md > GDOResources >
-    ///   Unit Control > Reserved when production starts`; the Colonists' Beacon Capacity alike): the army cap is
-    ///   checked when production starts (`producers/step.rs`). A recipe with Supplies (`Recipe::supplies`)
-    ///   needs them too, paid with its crystals (a recipe's Supplies and its Space Crystals are both required).
-    ///   The producers are served by the work they have queued, least first, ties by id, each check counting what the
-    ///   ones
-    ///   before it in this command took, until the crystal check fails (the army cap is no longer considered); a full
-    ///   queue
-    ///   is passed over. A pool producer (`producers/pool.rs`) takes no `Train`: its units are of a kind.
+    /// - **Train**: at least one producer queues the unit, else why not: [`Reject::CannotProduce`] (no producer has the
+    ///   recipe, or only a Recruitment Hall, which trains nothing on command: `sim/recruitment.rs`),
+    ///   [`Reject::Requires`] (the player owns none of a type its entry requires: `core/tech_and_research.md > Tech
+    ///   Prerequisites > Unit Prerequisites`, `crate::tech`; a unit already queued goes on whatever is lost later),
+    ///   [`Reject::InsufficientCrystals`], [`Reject::InsufficientSupplies`], [`Reject::QueueFull`] or
+    ///   [`Reject::AirfieldFull`], an aircraft at an Airfield without room for it (`crate::aircraft`), passed over as a
+    ///   full queue. Queuing needs only its Space Crystals (paid when queued) and a free queue slot; it does not check
+    ///   or reserve Unit Control (`factions/gdo/overview.md > GDOResources > Unit Control > Reserved when production
+    ///   starts`; the Colonists' Beacon Capacity alike): the army cap is checked when production starts
+    ///   (`producers/step.rs`). A recipe with Supplies (`Recipe::supplies`) needs them too, paid with its crystals (a
+    ///   recipe's Supplies and its Space Crystals are both required). The producers are served by the work they have
+    ///   queued, least first, ties by id, each check counting what the ones before it in this command took, until the
+    ///   crystal check fails (the army cap is no longer considered); a full queue is passed over. A pool producer
+    ///   (`producers/pool.rs`) takes no `Train`: its units are of a kind.
     /// - **TrainFrom**: the same, at pool producers alone, each needing the free units of the kind that
     ///   the unit is made of ([`Reject::NoRecruit`]; passed over like a full queue) but no free queue slot: its
     ///   capacity bounds its queue.
@@ -71,8 +68,8 @@ impl Sim {
     ///   walking straight out of its exit side and stopping there (`core/entities.md > Structure Type > Exit Doorway`
     ///   2): **Placeholder (not in the design: where a Temple's staff go)**. Its producers are the player's
     ///   buildings of a type that has a RallyPoint ([`takes_rally`]), finished or not: an unfinished one takes it too
-    ///  (A building that will produce or release units can have its RallyPoint set while it is
-    ///  still under construction or transformation, for every faction); [`Reject::NoProducers`] if there is none.
+    ///   (A building that will produce or release units can have its RallyPoint set while it is
+    ///   still under construction or transformation, for every faction); [`Reject::NoProducers`] if there is none.
     ///
     ///  **Placeholder** (Rallying on a remembered (fogged) enemy structure: TBD with
     ///  Director): an object out of sight that the player remembers becomes a ground

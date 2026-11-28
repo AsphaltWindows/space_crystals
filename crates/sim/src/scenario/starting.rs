@@ -74,9 +74,8 @@ static COLONISTS: StartingConditions = StartingConditions {
 
 /// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: one Agent besides the Tunnel and its Hideout. The
 /// Tunnel is at Tier 1 as every new one is (`crate::tunnel::BASE_TIER`); the layout puts the Hideout inside its Tunnel
-/// Area (`crate::placement::
-/// check_layout`). Tunnel Space follows from the objects (`crate::economy::army`): 48 tunnel-region cells less the
-/// Hideout's 4, so 11, of which the Agent uses 1.
+/// Area (`crate::placement:: check_layout`). Tunnel Space follows from the objects (`crate::economy::army`): 48
+/// tunnel-region cells less the Hideout's 4, so 11, of which the Agent uses 1.
 static SYNDICATE: StartingConditions = StartingConditions {
     objects: &[
         (ObjectKind::Tunnel, 1),
@@ -319,8 +318,7 @@ mod tests {
     }
 
     /// A layout made for today's GDO conditions is outdated under conditions with one more starting unit, and an empty
-    /// one
-    /// never is.
+    /// one never is.
     #[test]
     fn a_layout_made_for_other_conditions_is_outdated() {
         use ObjectKind::{DeploymentCenter, ExtractionFacility, ExtractionPlate, Peacekeeper};

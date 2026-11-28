@@ -26,13 +26,11 @@ fn tiles(origin: TilePos, w: i32, h: i32) -> Vec<TilePos> {
         .collect()
 }
 
-/// A Tunnel's Tier 1
-/// area may not overlap the area of a Tunnel of its owner's, at its current tier; it may touch it
+/// A Tunnel's Tier 1 area may not overlap the area of a Tunnel of its owner's, at its current tier; it may touch it
 /// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`). The ghost shows it as a whole
-/// problem (`WholeProblem::TunnelAreaOverlap`),
-/// and the gate refuses the order with it. On arrival the check is the truth: Tunnel 1, upgraded since the order (a
-/// debug tier here), fails it, refunded. A site's area counts as any Tunnel's: it counts with its whole area for every
-/// player from the moment it appears.
+/// problem (`WholeProblem::TunnelAreaOverlap`), and the gate refuses the order with it. On arrival the check is the
+/// truth: Tunnel 1, upgraded since the order (a debug tier here), fails it, refunded. A site's area counts as any
+/// Tunnel's: it counts with its whole area for every player from the moment it appears.
 #[test]
 fn an_area_may_not_overlap_an_own_tunnels() {
     let mut t = base()

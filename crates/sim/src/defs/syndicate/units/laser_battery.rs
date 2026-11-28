@@ -19,8 +19,7 @@ use crate::player::Faction;
 pub(crate) const LASER_BATTERY: ObjectDef = LASER_BATTERY_DEF;
 
 /// `> Deploy (ability)`: the deployed type cannot move, its turret gets 360° rotation, and it can only target air
-/// units;
-/// the mobile type's in all else. Immobile by its def: its MaxSpeed and ReverseMaxSpeed are 0, so it can't move
+/// units; the mobile type's in all else. Immobile by its def: its MaxSpeed and ReverseMaxSpeed are 0, so it can't move
 /// (`Mover::can_move`), turns nothing (its SpinRate, 2 × MaxSpeed ÷ TrackWidth, is 0) and never yields. The mobile
 /// type's Deploy leads into it, and its Undeploy back (the vehicle deploy model).
 pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
@@ -90,10 +89,8 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
     min_range: 0.0,         // Not listed: none
     projectile_speed: None, // FullyConnected: no projectile
     // The attack cycle is the surge interval, 16 frames, with a designer placeholder phase split: each surge is one
-    // attack
-    // of the normal cycle, its aim inside the interval (`> Attack: constant beam with surges`). The armed Prism's
-    // attack
-    // takes the same four (`super::prism`).
+    // attack of the normal cycle, its aim inside the interval (`> Attack: constant beam with surges`). The armed
+    // Prism's attack takes the same four (`super::prism`).
     aim_ticks: 2,
     firing_ticks: 2,
     cooldown_ticks: 2,
@@ -139,8 +136,7 @@ const LASER_BATTERY_UNIT: UnitDef = UnitDef {
     },
     rugged_terrain_defense_bonus: None, // only LightInfantry has it
     // Turret: a mobile TurnAngle of 30° total, deployed 360°: it can only aim within a cone ahead of the hull, so the
-    // tank
-    // must roughly face its target (like the Assault Bike).
+    // tank must roughly face its target (like the Assault Bike).
     turret: Some(TurretAttrs {
         turn_angle: 30.0 * PI / 180.0,
         turn_rate: 6.0 * PI / 180.0,
@@ -163,12 +159,9 @@ mod tests {
     use crate::defs::syndicate::tests::timings;
 
     /// A 64×44 TrackedVehicle, MaxHP 220, PointArmor 3, FullArmor 3, SightRange 7, Groupable (assumed), TunnelSpaceCost
-    /// 3;
-    /// SpeedTurnRadiusMovement at 4.5 su a frame on a 33 su track, spinning about 15.6° a frame; a 30° turret turning
-    /// 6° a
-    /// frame; a red laser that can't miss, at the ground, up to 8 grid units, aiming 8 frames, a normal surge's 4 ×
-    /// 10^(2/3)
-    /// damage, about 18.6, every 16 frames once engaged.
+    /// 3; SpeedTurnRadiusMovement at 4.5 su a frame on a 33 su track, spinning about 15.6° a frame; a 30° turret
+    /// turning 6° a frame; a red laser that can't miss, at the ground, up to 8 grid units, aiming 8 frames, a normal
+    /// surge's 4 × 10^(2/3) damage, about 18.6, every 16 frames once engaged.
     #[test]
     fn the_laser_battery_follows_the_design() {
         let def = ObjectKind::LaserBattery.def();
@@ -248,9 +241,8 @@ mod tests {
     }
 
     /// `> Deploy (ability)`: the deployed type is the mobile one's, but it cannot move (a MaxSpeed and a
-    /// ReverseMaxSpeed of
-    /// 0, so no spin either: the immobile def), its turret turns all the way round, and its laser targets only air
-    /// units.
+    /// ReverseMaxSpeed of 0, so no spin either: the immobile def), its turret turns all the way round, and its laser
+    /// targets only air units.
     #[test]
     fn deployed_it_cannot_move_turns_its_turret_round_and_targets_air() {
         let (mobile, deployed) = (ObjectKind::LaserBattery.def(), ObjectKind::LaserBatteryDeployed.def());

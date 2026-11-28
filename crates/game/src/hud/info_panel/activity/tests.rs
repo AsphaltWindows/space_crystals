@@ -37,11 +37,9 @@ fn shown(sim: &Sim) -> Vec<String> {
 }
 
 /// `core/entities.md > Object Type > InfoPanel`: a selected own Barracks that is producing shows its name, HP,
-/// progress,
-/// queue length and rally point. Player 1's
-/// Deployment Center (1) and Barracks (2, at full power) with a Generator (3) flush against its exit side, so the
-/// first Peacekeeper stays in the doorway and the second waits inside at 100%; player 2's
-/// Peacekeeper (4) in sight.
+/// progress, queue length and rally point. Player 1's Deployment Center (1) and Barracks (2, at full power) with a
+/// Generator (3) flush against its exit side, so the first Peacekeeper stays in the doorway and the second waits inside
+/// at 100%; player 2's Peacekeeper (4) in sight.
 #[test]
 fn a_barracks_shows_its_unit_queue_and_rally_point() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(30); 16].join("\n"))

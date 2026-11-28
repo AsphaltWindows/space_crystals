@@ -49,12 +49,13 @@ Read this when you touch the map editor.
   have no restrictions. A new Skirmish Default map lists its empty GDO, Syndicate and Colonists layouts as problems
   (`LayoutMissing`), so it can't be play-tested until they are placed with the Layout tool (see Starting Layouts
   below).
-- **Starting Layouts** (`editor/layouts.rs` and `layouts/`; `core/map_editor.md > Starting Layouts`): the Layout tool (T) edits the layout of `EditorTools::faction` at
-  `EditorTools::slot`, an editable slot (the generated ones follow it, turned to match). A click places
-  `EditorTools::layout_kind` turned as `EditorTools::orientation` says, or grabs an object of the layout to drag it;
-  Delete removes the selected one (`Selection::LayoutObject`); each is one undo step. The palette's Starting layouts
-  section (`ui/starting.rs`) picks the slot, the faction and the kind, says what the layout lacks or that it is
-  complete, and flags outdated layouts (`layouts::outdated_text`); choosing the tool scrolls the palette to it.
+- **Starting Layouts** (`editor/layouts.rs` and `layouts/`; `core/map_editor.md > Starting Layouts`): the Layout tool
+  (T) edits the layout of `EditorTools::faction` at `EditorTools::slot`, an editable slot (the generated ones follow it,
+  turned to match). A click places `EditorTools::layout_kind` turned as `EditorTools::orientation` says, or grabs an
+  object of the layout to drag it; Delete removes the selected one (`Selection::LayoutObject`); each is one undo step.
+  The palette's Starting layouts section (`ui/starting.rs`) picks the slot, the faction and the kind, says what the
+  layout lacks or that it is complete, and flags outdated layouts (`layouts::outdated_text`); choosing the tool scrolls
+  the palette to it.
   - **What it offers** (`layouts::palette`): on a Skirmish Default map the faction's Starting Conditions with how many
     the layout may still take (a placed kind moves the tool on to the next one missing); on a Custom map every kind a
     player may own. Every faction has Starting Conditions, so every faction has a palette.

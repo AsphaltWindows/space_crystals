@@ -14,7 +14,7 @@
 //!   ([`Sim::refund_builds`]), which is the current construction price, not counting itself
 //!   (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`): the price once it has gone. So the Supplies
 //!   paid for what the player still has always equal the formula's total, so the order of starting and cancelling
-//!  can't gain or lose Supplies (the same).
+//!   can't gain or lose Supplies (the same).
 //! - **A price in Space Crystals** (`SitePrice::Crystals`): a Cults building's, by the same rules with no
 //!   scaling, its current top price being its price. Every price is in its def's resource ([`BuildPrice`]), and so
 //!   is every refund of it; an order that replaces Builds counts only the refunds in its own resource toward its price.
@@ -199,13 +199,12 @@ impl Sim {
     ///   (`systems/controls/interface.md > AwaitingTarget > Shift while placing`), as it goes inside the
     ///   structure it builds: a Build `queued` with Shift to one with a Build already, current or queued, is
     ///   [`Reject::ConstructorBusy`] (without Shift, the new one replaces it).
-    /// - **Its TechPrerequisite** (`crate::tech`): the player owns what `kind` requires
-    ///   (`StructureDef::requires`; none for a Tunnel, a Storage for an Armory), else [`Reject::Requires`]. Checked as
-    ///   the order is given, which is when it is paid, as a constructor's Construct is, and only
-    ///   then: `core/tech_and_research.md > Tech Prerequisites > Check Timing`: checked only when construction is
-    ///   started,
-    ///   the moment the order is paid, so the worker's
-    ///   arrival doesn't check it again (`Sim::arrive_to_build`), and a prerequisite lost on the way stops nothing.
+    /// - **Its TechPrerequisite** (`crate::tech`): the player owns what `kind` requires (`StructureDef::requires`; none
+    ///   for a Tunnel, a Storage for an Armory), else [`Reject::Requires`]. Checked as the order is given, which is
+    ///   when it is paid, as a constructor's Construct is, and only then: `core/tech_and_research.md > Tech
+    ///   Prerequisites > Check Timing`: checked only when construction is started, the moment the order is paid, so the
+    ///   worker's arrival doesn't check it again (`Sim::arrive_to_build`), and a prerequisite lost on the way stops
+    ///   nothing.
     /// - **The price**: the order is refused, with feedback, if the player can't pay
     ///   ([`Reject::InsufficientSupplies`], or [`Reject::InsufficientCrystals`] for a price in Space Crystals): the
     ///   price once the Build orders it replaces have gone ([`Sim::build_price`]), out of the bank and their refunds
@@ -287,9 +286,7 @@ impl Sim {
 
     /// `player` pays `price` for a Build order it has just given (an Agent's build order pays its Supplies when it is
     /// given, a Cults building's Space Crystals alike: `factions/cults/economy.md > Build Command`). The gate made sure
-    /// the
-    /// bank holds them
-    /// ([`Sim::check_build`]).
+    /// the bank holds them ([`Sim::check_build`]).
     pub(super) fn pay_build(&mut self, player: PlayerId, price: BuildPrice) {
         if let Some(bank) = self.players.iter_mut().find(|p| p.id == player) {
             let paid = price.pay(bank);
@@ -317,15 +314,13 @@ impl Sim {
     }
 
     /// The Build orders `dropped`, which have just gone before their sites started, in order, are refunded at the
-    /// current
-    /// top price, each the price once it has gone ([`Sim::build_price`]), with a
-    /// `SimEvent::BuildRefunded`. They went one at a time in order, so each of those after one still counted when it
-    /// went. A price in Space Crystals comes back whole, having no scaling.
+    /// current top price, each the price once it has gone ([`Sim::build_price`]), with a `SimEvent::BuildRefunded`.
+    /// They went one at a time in order, so each of those after one still counted when it went. A price in Space
+    /// Crystals comes back whole, having no scaling.
     ///
     /// A group's Build once, by the first of its holders among `dropped`, and only once none holds it any more
     /// ([`Sim::refundable`], `factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`): the
-    /// cost
-    /// is refunded only once no Recruit of the group still holds the order.
+    /// cost is refunded only once no Recruit of the group still holds the order.
     pub(super) fn refund_builds(&mut self, dropped: &[Dropped]) {
         let dropped = self.refundable(dropped, &[]);
         for (i, d) in dropped.iter().enumerate() {
@@ -393,13 +388,11 @@ impl Sim {
 
     /// Worker `worker` is at the end of its walk to build a `kind` at `origin`, turned by `orientation`
     /// (`core/entities.md > Placement Validation > Worker-Built Structures`): the worker validates the site on arrival.
-    /// If
-    /// it overlaps the footprint ([`on_site`]) and the site is valid on the truth
-    /// ([`Sim::arrival_check`]), its site starts there (`Sim::start_site`). Otherwise the order fails: it ends, the
-    /// worker stops and idles, and its queued orders go on from the next tick (as for a Drone, `Sim::arrive`), with a
-    /// `SimEvent::BuildFailed` whose problems are the arrival check's, none if it stopped short of the footprint; and
-    /// the order is refunded (If the order fails before construction starts, it is refunded
-    /// at the current top price).
+    /// If it overlaps the footprint ([`on_site`]) and the site is valid on the truth ([`Sim::arrival_check`]), its site
+    /// starts there (`Sim::start_site`). Otherwise the order fails: it ends, the worker stops and idles, and its queued
+    /// orders go on from the next tick (as for a Drone, `Sim::arrive`), with a `SimEvent::BuildFailed` whose problems
+    /// are the arrival check's, none if it stopped short of the footprint; and the order is refunded (If the order
+    /// fails before construction starts, it is refunded at the current top price).
     fn arrive_to_build(
         &mut self,
         worker: ObjectId,

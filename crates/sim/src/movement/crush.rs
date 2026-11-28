@@ -5,8 +5,7 @@
 //! - **Whose move crushes** ([`drives`]): a crusher's Silhouette overlapping a crushable enemy while the crusher has
 //!   any speed (Locomotion = Moving, Reversing or Stopping: a braking or coasting crusher still crushes), and a crusher
 //!   turning in place. It is decided as the unit's turn of phase 5d begins, before its move, which every part of it
-//!   asks
-//!   the collision exceptions (`space::blocks`): the probe, the lanes, the turn's every part. Every move a crusher
+//!   asks the collision exceptions (`space::blocks`): the probe, the lanes, the turn's every part. Every move a crusher
 //!   makes in its turn is one of those: it sets Moving, Reversing or Stopping (braking to rest with no way to steer,
 //!   `super::model::Model::coast`, after a Stop or as it comes to its goal; braking against its leg before it sets off
 //!   the other way, `super::tracked`), or spins it in place. So a crusher's move always crushes, but for one at rest

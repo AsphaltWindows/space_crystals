@@ -33,8 +33,7 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
         // BuildRadiusExtension.
         seeds_build_area: true,
         // Constructs: the buildings in the game, each with its cost and time, in the design's order, each behind its
-        // own
-        // TechPrerequisite (`StructureDef::requires`) where it has one.
+        // own TechPrerequisite (`StructureDef::requires`) where it has one.
         constructs: &[
             Recipe {
                 kind: ObjectKind::Generator,

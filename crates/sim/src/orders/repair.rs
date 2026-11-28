@@ -19,7 +19,7 @@
 //! - **The repair** is the repairs' step's (`Sim::step_repairs`), in the economy phase: each repairer at work, within
 //!   reach of its target's edge with its walk over, restores its share of the HP.
 //! - **The end** (`factions/cults/units/recruit.md > Repair`: repairers **stop once the target is
-//!  at full HP**; if the player **runs out of Space Crystals** mid-repair, the order **ends**): the repairs' step
+//!   at full HP**; if the player **runs out of Space Crystals** mid-repair, the order **ends**): the repairs' step
 //!   ends the order at full HP, when a crystal it would pay can't be paid, or when the target is no longer one the
 //!   unit repairs (`crate::repair::can_repair`); the removal path when the target leaves the game. Its queued orders go
 //!   on from the next tick. Never complete by itself.

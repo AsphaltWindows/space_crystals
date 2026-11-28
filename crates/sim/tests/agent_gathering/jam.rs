@@ -2,10 +2,10 @@
 //! Tunnel's wall, and in many layouts could stop delivering for good.
 //!
 //! **The contact step ends it** (`docs/movement.md > 6.3`): a blocked Agent leaves its lane by a whole width (90°, one
-//! body width) instead of shuffling a step along the Agent in its way, and the pocket below it opens. In none of the
-//! 30 layouts does the income stop any more
-//! ([`the_income_never_stops_and_no_agent_goes_a_minute_without_delivering`]). In six an Agent still goes a minute
-//! without a load ([`WAITS`]): none of those is a lock-up. An oversaturated hatch is the player's job:
+//! body width) instead of shuffling a step along the Agent in its way, and the pocket below it opens. In none of the 30
+//! layouts does the income stop any more ([`the_income_never_stops_and_no_agent_goes_a_minute_without_delivering`]). In
+//! six an Agent still goes a minute without a load ([`WAITS`]): none of those is a lock-up. An oversaturated hatch is
+//! the player's job:
 //! - **facing the hatch at 1 grid unit** (4, 5 and 6 Agents): two Agents mine and unload from one place each,
 //!   between the patch and the hatch square, and keep the hatch at 10.7 to 12.5 Space Crystals per second; the others
 //!   stand loaded behind them, 40 to 70 su from the hatch and out of its reach, so they aren't in its line and

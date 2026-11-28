@@ -124,12 +124,11 @@ fn a_guard_2_s_inside_with_a_chamber_leaves_seeing_farther_and_taking_less_befor
 /// A buffed unit on Attack Move reveals 2 GU more of the map but engages at the same distance as an unbuffed one
 /// (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`: vision only, target scans keep the
 /// unbuffed SightRange). With auto-targeting on, the buffed Guard and one that never went in AttackMove east in the
-/// same
-/// tick, each from the same spot of a lane of its own, 1024 su apart (so that the same tiles lie round each): past a
-/// Shadebringer of player 2's (no weapon, so that nothing fires first) 6 grid units to the side, which the buffed one's
-/// owner sees and the other's not, and which neither turns on, beyond the scan's 5; then on to another straight ahead,
-/// which both engage in the same tick, at the same gap, where the scan first reaches it: its centre 5 grid units from
-/// the Shadebringer's edge. Scans measure SightRange from the unit's centre, to the target's edge
+/// same tick, each from the same spot of a lane of its own, 1024 su apart (so that the same tiles lie round each): past
+/// a Shadebringer of player 2's (no weapon, so that nothing fires first) 6 grid units to the side, which the buffed
+/// one's owner sees and the other's not, and which neither turns on, beyond the scan's 5; then on to another straight
+/// ahead, which both engage in the same tick, at the same gap, where the scan first reaches it: its centre 5 grid units
+/// from the Shadebringer's edge. Scans measure SightRange from the unit's centre, to the target's edge
 /// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`), so a lone Guard engages at the same
 /// distance buffed and unbuffed: the same with a Shadebringer of player 1's beyond each target, spotting it for both,
 /// and without. The one ahead lies where the unbuffed eye sees it before the scan reaches it: the sight point of the
@@ -254,8 +253,7 @@ fn the_buff_ends_at_once_20_s_after_the_unit_came_out() {
 /// Refresh: exiting the Tunnel Network again instantly resets the buff to full duration. The buffed Guard goes back in,
 /// keeping its buff inside, takes its turn again from the tick it goes in and comes out with the buff restarted, 20 s
 /// from then: one buff, not two. Then in again with no chamber left: no new turn, and it comes out with the buff it
-/// had,
-/// which ends at its own end.
+/// had, which ends at its own end.
 #[test]
 fn leaving_again_restarts_the_buff_and_leaving_without_a_new_turn_keeps_the_old_one() {
     let (mut t, guard, out) = buffed_guard();

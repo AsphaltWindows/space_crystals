@@ -22,9 +22,8 @@
 //!   queue can never exceed the capacity); with none, the unit's Enter ends and it idles beside the building (the
 //!   normal Failure rule).
 //! - **Eject All** (`factions/cults/structures/armory.md > Eject All`): the pool comes out through the building's exit
-//!   doorway, one at a time
-//!   (`core/entities.md > Structure Type > Exit Doorway`, `production::Doorway`), each once the one before it is
-//!   out of the doorway, and walks to the building's rally point, straight out of it without one
+//!   doorway, one at a time (`core/entities.md > Structure Type > Exit Doorway`, `production::Doorway`), each once the
+//!   one before it is out of the doorway, and walks to the building's rally point, straight out of it without one
 //!   (`sim/holding.rs`).
 //! - **Evacuation** (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`): the
 //!   evacuated units all appear at the same time inside its former footprint, unharmed, spread over it: as the
@@ -67,10 +66,9 @@ pub fn staffed(kind: ObjectKind) -> bool {
 }
 
 /// Whether `building` takes a unit of `kind` in (`systems/controls/commands.md > Enter`): it is a building that holds
-/// units, placed, with an owner, in operation (`Object::is_operational`;
-/// `factions/cults/structures/README.md > Entering pool buildings`), and its type accepts the kind
-/// (`HoldsDef::accepts`). Whose units may go in,
-/// and whether its pool has room, are the sim's (`Sim::step_entries`).
+/// units, placed, with an owner, in operation (`Object::is_operational`; `factions/cults/structures/README.md >
+/// Entering pool buildings`), and its type accepts the kind (`HoldsDef::accepts`). Whose units may go in, and whether
+/// its pool has room, are the sim's (`Sim::step_entries`).
 pub fn admits(building: &Object, kind: ObjectKind) -> Result<(), NoTransit> {
     let holds = holds(building).ok_or(NoTransit::NotATunnel)?;
     if building.placement.is_none() || building.owner.is_none() || !building.is_operational() {

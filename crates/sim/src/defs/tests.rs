@@ -190,8 +190,7 @@ fn defs_are_consistent() {
         }
         if def.category == Category::Mine {
             // `factions/gdo/units/twister.md > Mines`: a Twister's mine, which enemies can attack and kill, and its
-            // owner can
-            // select, like a unit.
+            // owner can select, like a unit.
             assert_eq!(def.faction, Some(Faction::Gdo), "{name}: the GDO's mine");
             assert!(def.destructible && def.selectable, "{name}: a mine");
         }
@@ -309,9 +308,8 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
     // `Produces`: units of the producer's own faction, each listed once, each taking time, out of sides its
     // SymmetryType has: a `Side` rule's letter names exactly one side (the Barracks' B), a `Sides` rule's several (the
     // Recruitment Hall's four A sides), each open letter of a `Centre` rule at least one (the portals' energy doorway),
-    // a
-    // `Runway`'s two ends one each. A producer that recruits by itself has one recipe, what it recruits, and an area at
-    // least as large as its footprint.
+    // a `Runway`'s two ends one each. A producer that recruits by itself has one recipe, what it recruits, and an area
+    // at least as large as its footprint.
     if let Some(production) = &structure.production {
         let letters = structure.symmetry.letters();
         let count = |letter| letters.iter().filter(|&&l| l == letter).count();
@@ -374,8 +372,7 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
         }
         // A default rally point lies out of the middle of the exit side (`production::default_rally`,
         // `core/entities.md > Entrance and exit > Exit Doorway`): a type with one has one exit side, and makes the
-        // units it
-        // is for, wheeled or tracked vehicles.
+        // units it is for, wheeled or tracked vehicles.
         if let Some(out) = production.default_rally {
             assert!(
                 matches!(production.exits, ExitRule::Side(_)) && out > 0,

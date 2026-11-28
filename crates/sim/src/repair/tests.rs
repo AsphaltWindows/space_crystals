@@ -18,8 +18,7 @@ fn a_repair_takes_half_the_build_time_and_costs_half_the_price() {
     assert_eq!(of(ObjectKind::Storage), Some((160.0, Some(50.0))));
     assert_eq!(of(ObjectKind::RecruitmentHall), Some((720.0, Some(150.0))));
     // A Tunnel's rate uses its construction time, 480 frames, at every Tier; its price is in Supplies, so no repairer
-    // that
-    // pays repairs it.
+    // that pays repairs it.
     assert_eq!(of(ObjectKind::Tunnel), Some((240.0, None)));
     // The Laser Turret by its Tunnel's build of it: 320 frames, 100 Space Crystals.
     assert_eq!(of(ObjectKind::LaserTurret), Some((160.0, Some(50.0))));

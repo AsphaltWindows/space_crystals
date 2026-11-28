@@ -5,8 +5,7 @@
 //! - `cycle`: lowered from its first tick, 8 frames up at an enemy in range, firing only while raised, 32 frames after
 //!   its last target 8 frames down, and a target seen while it retracts;
 //! - `blocking`: a raised turret blocks a walker and a lowered one doesn't; a unit over it keeps it down, an enemy or
-//!   an
-//!   own unit with an order; its owner's idle unit is pushed off, and it rises;
+//!   an own unit with an order; its owner's idle unit is pushed off, and it rises;
 //! - `hidden`: what the other player sees of it lowered, nothing, and its two armours;
 //! - `building`: the Tunnel's build of it, from the ExpandMenu: the Optics Lab, the price, the operation slot,
 //!   the hidden site, the 75% cancel, Tunnel Space by quarters from the site's first frame; and no Agent's build of

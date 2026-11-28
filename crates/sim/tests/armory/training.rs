@@ -128,10 +128,10 @@ fn x_gives_back_the_recruit_and_the_20_space_crystals() {
     assert!((t.sim().held_in(A1).iter()).all(|held| held.object.kind == RECRUIT && held.leaving.is_none()));
 }
 
-/// The gate: KindMenu\[kind\]'s Q
-/// is refused at an Armory without a free Recruit of the kind, an empty one, one whose Recruits are all reserved, or
-/// one with Recruits of another kind; for want of Space Crystals; at another player's Armory. The Armory takes no
-/// plain Train, which is the other producers' (Barracks: Q: Build Peacekeeper), nor the Hall a TrainFrom.
+/// The gate: KindMenu\[kind\]'s Q is refused at an Armory without a free Recruit of the kind, an empty one, one whose
+/// Recruits are all reserved, or one with Recruits of another kind; for want of Space Crystals; at another player's
+/// Armory. The Armory takes no plain Train, which is the other producers' (Barracks: Q: Build Peacekeeper), nor the
+/// Hall a TrainFrom.
 #[test]
 fn the_gate_refuses_training_without_a_free_recruit_of_the_kind() {
     let mut t = base()

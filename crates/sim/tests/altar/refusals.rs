@@ -45,8 +45,7 @@ fn an_order_for_a_unit_with_an_augmentation_it_applies_is_refused() {
 
 /// An order is available only if the group still has an unreserved unit: an order for a type and a state of which no
 /// unit is free inside is refused ([`Reject::NoRecruit`], of the state): no Gunner at all, a Recruit of another state,
-/// a
-/// Militant reserved by the order before. A Release of the reserved Militant alike.
+/// a Militant reserved by the order before. A Release of the reserved Militant alike.
 #[test]
 fn an_order_without_a_free_unit_of_the_type_and_state_is_refused() {
     let (mut t, _) = filled(&[MILITANT, RECRUIT], &[(1, RecruitKind::Constitution)]);

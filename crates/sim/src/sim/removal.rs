@@ -49,8 +49,8 @@ impl Sim {
     /// A constructor refunds its construction or its ready building to its owner as if cancelled
     /// (`Sim::refund_constructors`).
     ///
-    /// A worker's pending Build orders are refunded at the current top price once it has gone (`sim/builds.rs`), and a site's worker comes out at the centre of its footprint, the Supplies paid for
-    /// it lost (`sim/sites.rs`).
+    /// A worker's pending Build orders are refunded at the current top price once it has gone (`sim/builds.rs`), and a
+    /// site's worker comes out at the centre of its footprint, the Supplies paid for it lost (`sim/sites.rs`).
     ///
     /// A worker gathering at a patch that goes keeps its Gather, and heads for where the patch was
     /// (`Sim::keep_gatherers_on_spots`). A worker on its way back to a drop-off that goes takes
@@ -159,7 +159,7 @@ impl Sim {
     ///   (`PlayerVision::seen_gone`), is gone to that player: its orders that name it end as for a
     ///   vanished target (the unit stops and takes its next queued order or idles: the current one completes
     ///   where the unit is, a queued one is dropped), and its rally points on it reset to None. A current Gather goes
-    ///  on to its spot instead, and looks round there (Gather: the redirect rules, `orders::Order::outlives_target`).
+    ///   on to its spot instead, and looks round there (Gather: the redirect rules, `orders::Order::outlives_target`).
     ///   An object that still exists elsewhere (its footprint changed) is left to the view of it (`TargetView`).
     /// - A rally point on an enemy unit turns into a ground rally point once the unit leaves its
     ///   owner's sight (`production::rally::follow`).

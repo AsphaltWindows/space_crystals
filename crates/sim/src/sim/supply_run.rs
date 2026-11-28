@@ -73,10 +73,9 @@ impl Sim {
     }
 
     /// `factions/gdo/economy.md > SupplyTower > AwaitingTarget[ScheduleDeliveries] resolution`: the clicked station
-    /// becomes
-    /// ScheduledSDS of each of `towers` (the gate's: the player's, each with a chopper attached). A tower
-    /// keeps it when its chopper's attachment breaks, its deliveries waiting for an attached chopper again:
-    /// **Placeholder (not in the design: a schedule whose tower has no chopper attached any more)**.
+    /// becomes ScheduledSDS of each of `towers` (the gate's: the player's, each with a chopper attached). A tower keeps
+    /// it when its chopper's attachment breaks, its deliveries waiting for an attached chopper again: **Placeholder
+    /// (not in the design: a schedule whose tower has no chopper attached any more)**.
     pub(super) fn schedule(&mut self, towers: &[ObjectId], station: ObjectId) {
         for id in towers {
             if let Some(o) = self.objects.get_mut(id) {
@@ -92,15 +91,13 @@ impl Sim {
     ///   other)**, they don't).
     /// - **Priority goes to the closest tower with a chopper ready to depart**: of the choppers ready (idle, down on
     ///   their own tower), the one whose tower is nearest the station, centre to centre (the lower id of two as near).
-    /// - The attached chopper departs automatically, timed to arrive at the SDS with the next expected supply
-    ///   delivery: it leaves once the station's Supplies are due ([`supply_run::due_in`]) no
-    ///   later than its lead: its take-off, its flight by the drag model's estimate along the straight line
-    ///   (`movement::flight_ticks`, **from a distance-and-drag estimate**, not by simulating ahead) and its landing,
-    ///   with [`SCHEDULE_MARGIN_TICKS`]; it waits over the station for what the margin leaves, and so is down on it
-    ///   as the delivery comes (`Sim::step_supply_runs`). When the trip is too long or deliveries at the SDS too
-    ///   frequent,
-    ///   the chopper departs at once after dropping off supplies: its lead is past the
-    ///   delivery as it is ready.
+    /// - The attached chopper departs automatically, timed to arrive at the SDS with the next expected supply delivery:
+    ///   it leaves once the station's Supplies are due ([`supply_run::due_in`]) no later than its lead: its take-off,
+    ///   its flight by the drag model's estimate along the straight line (`movement::flight_ticks`, **from a
+    ///   distance-and-drag estimate**, not by simulating ahead) and its landing, with [`SCHEDULE_MARGIN_TICKS`]; it
+    ///   waits over the station for what the margin leaves, and so is down on it as the delivery comes
+    ///   (`Sim::step_supply_runs`). When the trip is too long or deliveries at the SDS too frequent, the chopper
+    ///   departs at once after dropping off supplies: its lead is past the delivery as it is ready.
     /// - The chopper returns to the tower after picking up supplies, drops them off, and waits for the next
     ///   departure: it gets a Pick Up Supplies there and a Drop Off Supplies at its tower behind it, as the schedule's
     ///   own orders, which keep its attachment.

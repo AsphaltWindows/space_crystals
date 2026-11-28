@@ -19,14 +19,12 @@ pub(crate) const STORAGE: ObjectDef = ObjectDef {
     sight_range: 3.0,                           // SightRange - 3 grid units
     max_hp: Some(250.0),                        // MaxHP - 250
     // PointArmor 1, FullArmor 6: the building armour rule's 1 / 6 for a 3x2 at n = 1 (`core/entities.md > Structure
-    // Type >
-    // Building armor rule`).
+    // Type > Building armor rule`).
     armor: Armor { point: 1.0, full: 6.0 },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
         // SymmetryType ABAB (long sides alike, short sides alike): two orientations, its long sides north and south or
-        // east
-        // and west.
+        // east and west.
         symmetry: SymmetryType::ABAB,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,

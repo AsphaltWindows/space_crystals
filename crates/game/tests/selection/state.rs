@@ -89,12 +89,12 @@ fn a_replaced_sim_starts_the_selections_over() {
 
 /// When the ActiveGroup disappears (`systems/controls/selection.md > Selection > ActiveGroup > When the ActiveGroup
 /// disappears`): with Peacekeepers (active) and Rocketmen selected, all the Peacekeepers dying makes the Rocketmen
-/// group
-/// active. Player 1's Guards, the shared scenario's second group, stand in for the Rocketmen. Peacekeepers 1 and 2 and
-/// Guards 3 and 4 selected, the Peacekeepers' group, the first, active and awaiting an Attack's target: a Guard dying
-/// and one Peacekeeper dying (`systems/controls/interface.md > AwaitingTarget > Selection changes while targeting`:
-/// automatic removals do not cancel targeting) change neither; the last Peacekeeper gone (removed as a death removes
-/// it, `SimEvent::Removed`), the next group in Tab order becomes active, the Guards', and the targeting is over.
+/// group active. Player 1's Guards, the shared scenario's second group, stand in for the Rocketmen. Peacekeepers 1 and
+/// 2 and Guards 3 and 4 selected, the Peacekeepers' group, the first, active and awaiting an Attack's target: a Guard
+/// dying and one Peacekeeper dying (`systems/controls/interface.md > AwaitingTarget > Selection changes while
+/// targeting`: automatic removals do not cancel targeting) change neither; the last Peacekeeper gone (removed as a
+/// death removes it, `SimEvent::Removed`), the next group in Tab order becomes active, the Guards', and the targeting
+/// is over.
 #[test]
 fn when_the_active_groups_last_member_dies_the_next_group_in_tab_order_is_active() {
     use space_crystals::command_ui::{InterfaceState, PanelCommand};

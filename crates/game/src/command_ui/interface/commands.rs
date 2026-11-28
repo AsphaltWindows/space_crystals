@@ -104,9 +104,8 @@ pub enum PanelCommand {
     /// Deployment`, `factions/colonists/economy.md > Warp In > Cancel Warp In`).
     CancelTransform,
     /// `factions/colonists/units/drone.md > Drone ObjectInterfaceState > S: Set Drop-off Location`: awaits its target,
-    /// where
-    /// a left-click on the player's own Egress Node (or refinery, none in the game yet) sets it as the selected Drones'
-    /// AssignedDropOff and returns to DefaultState (`sc_sim::Ability::SetDropOff`): every selected Drone's
+    /// where a left-click on the player's own Egress Node (or refinery, none in the game yet) sets it as the selected
+    /// Drones' AssignedDropOff and returns to DefaultState (`sc_sim::Ability::SetDropOff`): every selected Drone's
     /// (`factions/colonists/units/drone.md > Right-Click Resolution`). It doesn't interrupt mining or movement: their
     /// orders go on.
     SetDropOff,

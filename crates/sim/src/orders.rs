@@ -170,12 +170,11 @@ pub enum OrderKind {
     /// whose leg drives backwards ([`run`], `Mover::reverses`). A location-targeted movement order, so a group's takes
     /// the magic box as a Move's does ([`Order::slot`]).
     Reverse(Vec2),
-    /// `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`: the player orders Target Lock on one
-    /// enemy unit or structure. It is an order, so that any order given without Shift breaks it, and a Shift-queued
-    /// order waits behind the lock and runs when it ends. The unit stands and locks onto this object, then fires its
-    /// homing missiles at it,
-    /// until the lock breaks (`crate::combat::target_lock`), which ends the order ([`target_lock`]). Only a unit whose
-    /// type has a Target Lock takes it (`UnitDef::target_lock`, the gate).
+    /// `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`: the player orders Target Lock on one enemy
+    /// unit or structure. It is an order, so that any order given without Shift breaks it, and a Shift-queued order
+    /// waits behind the lock and runs when it ends. The unit stands and locks onto this object, then fires its homing
+    /// missiles at it, until the lock breaks (`crate::combat::target_lock`), which ends the order ([`target_lock`]).
+    /// Only a unit whose type has a Target Lock takes it (`UnitDef::target_lock`, the gate).
     TargetLock(ObjectId),
     /// `factions/gdo/units/drone_operator.md > Launching and piloting`: the operator's R launches a drone from its
     /// stock; an order, untargeted and queueable, so that it waits behind
@@ -206,25 +205,21 @@ pub enum OrderKind {
     /// pressed twice doesn't undeploy, and the panel's Deploy and Undeploy are two commands.
     VehicleDeploy { into: ObjectKind },
     /// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: Unload All, above ground only
-    /// (`crate::carry`): an order, untargeted
-    /// and queueable, as the Launch is, so that it waits behind a Move. The carrier stops, and the
-    /// economy phase's step puts its passengers on the map round it once it is at rest, ending the order
-    /// ([`unload`]). Only a carrier that loads now takes it (`carry::loads`: the Transport above ground), with a
-    /// passenger aboard (the gate).
+    /// (`crate::carry`): an order, untargeted and queueable, as the Launch is, so that it waits behind a Move. The
+    /// carrier stops, and the economy phase's step puts its passengers on the map round it once it is at rest, ending
+    /// the order ([`unload`]). Only a carrier that loads now takes it (`carry::loads`: the Transport above ground),
+    /// with a passenger aboard (the gate).
     UnloadAll,
     /// `systems/mechanics/carrying.md > Landing carrier`: Unload All is targeted (`crate::carry`). It flies to the free
-    /// spot nearest the point
-    /// and lands there by Field landing (`Mover::land_at`); down, the economy phase's step lets its passengers out as
-    /// an Unload All's and ends the order, and it takes off by itself ([`unload`]). Queueable. Only a carrier whose
-    /// Unload All is targeted takes it (`carry::unloads_at_a_point`, a Landing carrier), with a passenger aboard (the
-    /// gate).
+    /// spot nearest the point and lands there by Field landing (`Mover::land_at`); down, the economy phase's step lets
+    /// its passengers out as an Unload All's and ends the order, and it takes off by itself ([`unload`]). Queueable.
+    /// Only a carrier whose Unload All is targeted takes it (`carry::unloads_at_a_point`, a Landing carrier), with a
+    /// passenger aboard (the gate).
     UnloadAllAt(Vec2),
     /// `systems/mechanics/carrying.md > Landing carrier`: Load, an optional input (`crate::carry`). It lands at the
-    /// free
-    /// spot nearest the unit by Field landing;
-    /// down, the economy phase's step sends the unit onto it (an Enter), and ends the order once the unit is aboard or
-    /// no longer on its way, and it takes off by itself ([`unload`]). Only a carrier that takes the Load
-    /// (`carry::loads_by_order`) takes it, on an own unit its hold takes (the gate).
+    /// free spot nearest the unit by Field landing; down, the economy phase's step sends the unit onto it (an Enter),
+    /// and ends the order once the unit is aboard or no longer on its way, and it takes off by itself ([`unload`]).
+    /// Only a carrier that takes the Load (`carry::loads_by_order`) takes it, on an own unit its hold takes (the gate).
     Load(ObjectId),
     /// `systems/mechanics/carrying.md > Paradrop (an addition to an aircraft carrier)`: Drop, targeted
     /// (`crate::paradrop`). The carrier flies there; there, the economy phase's step lets its
@@ -244,11 +239,10 @@ pub enum OrderKind {
     /// Supplies takes it, on an own Supply Tower in operation with no other chopper attached (the gate).
     DropOffSupplies(ObjectId),
     /// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`: AttachToTower, on an own
-    /// SupplyTower. The
-    /// chopper is attached as the order starts, evicting any other chopper down on the tower
-    /// (`factions/gdo/economy.md > SupplyTower > Landing and Attachment`;
-    /// `Sim::step_supply_runs`), flies there and lands; the order ends once it is down. Only a Supply Chopper takes it,
-    /// on an own Supply Tower in operation with no other chopper attached (the gate).
+    /// SupplyTower. The chopper is attached as the order starts, evicting any other chopper down on the tower
+    /// (`factions/gdo/economy.md > SupplyTower > Landing and Attachment`; `Sim::step_supply_runs`), flies there and
+    /// lands; the order ends once it is down. Only a Supply Chopper takes it, on an own Supply Tower in operation with
+    /// no other chopper attached (the gate).
     AttachToTower(ObjectId),
     /// `factions/syndicate/units/prism.md > Movement`: directional thrust, the Prism's R, always the full distance
     /// toward the clicked point: the unit spends a charge as the order starts, and its burst
@@ -307,8 +301,8 @@ impl OrderKind {
 pub struct Order {
     pub kind: OrderKind,
     pub group: OrderGroup,
-    /// For a location order (Move to a point, AttackMove, Patrol, Reverse) given to a group: this unit's own destination,
-    /// its place in the group's shape (`systems/controls/commands.md > Group Destinations (Magic Box)`,
+    /// For a location order (Move to a point, AttackMove, Patrol, Reverse) given to a group: this unit's own
+    /// destination, its place in the group's shape (`systems/controls/commands.md > Group Destinations (Magic Box)`,
     /// [`destinations`]). `None` means the clicked point itself: a single unit, or a click inside the group's box.
     pub slot: Option<Vec2>,
 }

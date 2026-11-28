@@ -127,9 +127,8 @@ fn an_order_during_the_descent_ends_it() {
 }
 
 /// `factions/syndicate/tunnels.md > Tunnel Network > Walking in > Target Tunnel gone or unsuitable`: a Phantom
-/// descending when its
-/// Tunnel is destroyed (player 1 lives on by a second Tunnel, far east) stays on the map, idle, at the height of any
-/// air unit, and never goes in.
+/// descending when its Tunnel is destroyed (player 1 lives on by a second Tunnel, far east) stays on the map, idle, at
+/// the height of any air unit, and never goes in.
 #[test]
 fn a_phantom_descending_into_a_lost_tunnel_idles_on_the_map() {
     let mut t = started(hangar_scenario().spawn(TUNNEL, Some(P1), tile(30, 10)), 3);

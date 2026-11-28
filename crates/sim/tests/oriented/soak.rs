@@ -56,8 +56,7 @@ fn random_point(rng: &mut Rng) -> Vec2 {
 }
 
 /// One seed's game: spawns in tick 1, a Seeker, a Guard, a Peacekeeper and a Hand of Heaven in turn, a mix of 72 with
-/// 24
-/// tracked units added (those the gate refuses are dropped), then an order every few ticks: moves of groups and of
+/// 24 tracked units added (those the gate refuses are dropped), then an order every few ticks: moves of groups and of
 /// single units, queued moves, Stop and Hold. Every unit stops near the end. Returns the Seekers and the Hands of
 /// Heaven.
 fn soak(seed: u64) -> (TestSim, [Vec<ObjectId>; 2]) {
@@ -179,15 +178,12 @@ fn seeker_outcomes_over_eight_seeds() {
 ///
 /// Wheeled, a Seeker jams for good where its turn is cut and nothing makes way: it can't turn in place, it backs up
 /// only on a Reverse, and neither an enemy nor an idle vehicle steps aside. With the scattered single tiles and 72
-/// units
-/// on 32 × 32 tiles, many of its moves end that way, more of them failed than arrived: the bound asks only that they
-/// get
-/// somewhere.
+/// units on 32 × 32 tiles, many of its moves end that way, more of them failed than arrived: the bound asks only that
+/// they get somewhere.
 ///
 /// With 24 Hands of Heaven added, 96 units. Tracked, a Hand of Heaven spins where a Seeker's turn is cut, and it
 /// doesn't yield when idle either; it jams where its spin is cut and backing off by one tick's acceleration doesn't
-/// free
-/// it. Slower than a Seeker (5 su a tick to its 8), fewer of its moves end before the next order replaces them.
+/// free it. Slower than a Seeker (5 su a tick to its 8), fewer of its moves end before the next order replaces them.
 ///
 /// The Hands of Heaven crush the other player's Peacekeepers (`tests/crushing/`), which sends the games another way.
 #[test]

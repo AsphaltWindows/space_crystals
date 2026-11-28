@@ -242,9 +242,8 @@ fn a_release_and_eject_all_let_recruits_out_of_side_c_unchanged() {
 }
 
 /// `factions/cults/units/recruit.md > Right-Click Resolution` (`systems/controls/commands.md > Enter`): a right-click
-/// on
-/// the Chop Shop is a Recruit's Enter, and the Seeker's is a Move
-/// there: the Chop Shop takes Recruits only (`HoldsDef::accepts`), and refuses a Seeker's Enter.
+/// on the Chop Shop is a Recruit's Enter, and the Seeker's is a Move there: the Chop Shop takes Recruits only
+/// (`HoldsDef::accepts`), and refuses a Seeker's Enter.
 #[test]
 fn a_right_click_on_it_is_a_recruit_s_enter_and_a_seeker_s_move() {
     let (mut t, order) = filled(2);

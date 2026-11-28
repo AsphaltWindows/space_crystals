@@ -44,8 +44,7 @@ pub enum DropOffChoice {
     /// The own drop-off that takes loads nearest to the worker where it finished mining, chosen anew as each return
     /// starts, the earlier id among equals; no Set Drop-off command. [`Nearest`] is how "nearest" is measured.
     /// - The Recruit, edge to edge (`factions/cults/units/recruit.md > Gathering`): at every return the Recruit takes
-    ///   its
-    ///   load to the own completed Storage nearest to the Recruit itself when it finishes mining.
+    ///   its load to the own completed Storage nearest to the Recruit itself when it finishes mining.
     /// - The Agent, in a straight line (`factions/syndicate/units/agent.md > Gathering rules`, Which Tunnel): the own
     ///   operational Tunnel whose crystal hatch is nearest to the Agent itself when it finishes mining, chosen at every
     ///   return, like the Recruit's Storage.
@@ -73,18 +72,14 @@ pub struct WorkerDef {
     /// them: the Agent. Such a worker takes a Gather on a Supply Delivery Station (`orders::gather`).
     pub supplies: Option<LoadDef>,
     /// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing` and `> Gathering rules`: any
-    /// number
-    /// of Agents may mine the same Space Crystals patch at the same time (unlike Drones). Workers of such a type
-    /// neither
-    /// occupy a patch nor take one for occupied (`orders::gather`).
+    /// number of Agents may mine the same Space Crystals patch at the same time (unlike Drones). Workers of such a type
+    /// neither occupy a patch nor take one for occupied (`orders::gather`).
     pub shares_patches: bool,
     /// Which drop-off a return trip heads for ([`DropOffChoice`]).
     pub drop_off: DropOffChoice,
     /// `factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch) > Search radius` (the design hasn't
-    /// named
-    /// the stat yet), grid units: a worker looks for another patch only within this distance of itself, centre to
-    /// centre
-    /// (`orders::gather`).
+    /// named the stat yet), grid units: a worker looks for another patch only within this distance of itself, centre to
+    /// centre (`orders::gather`).
     pub search_radius: f32,
     /// `factions/colonists/units/drone.md > Gathering Drones pass through each other`:
     /// workers of this type that are on a Gather job don't collide with each other, whoever owns them
@@ -94,17 +89,14 @@ pub struct WorkerDef {
     /// The structures it builds on their sites with a Build order (`core/entities.md > Placement Validation >
     /// Worker-Built Structures`; `OrderKind::Build`, `crate::construction::site`), each of a type with a
     /// `StructureDef::site`: the Agent's Tunnel (`factions/syndicate/units/agent.md > Building`). Empty for a worker
-    /// that
-    /// builds nothing so: the Drone deploys instead (`UnitDef::deploy`).
+    /// that builds nothing so: the Drone deploys instead (`UnitDef::deploy`).
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub builds: &'static [ObjectKind],
     /// Workers of this type share a build. A Build order given to several of them is one order, paid once, and they
-    /// build
-    /// its one site together from outside it, each from its own spot beside the footprint (`factions/cults/economy.md >
-    /// Build Command`; `factions/cults/units/recruit.md > Building`; `crate::spot_work`): the Recruit. A worker of
-    /// another
-    /// type builds alone, one to a Build, from inside its site (the Agent: `Reject::SeveralConstructors`). Optional in
-    /// files: false.
+    /// build its one site together from outside it, each from its own spot beside the footprint
+    /// (`factions/cults/economy.md > Build Command`; `factions/cults/units/recruit.md > Building`; `crate::spot_work`):
+    /// the Recruit. A worker of another type builds alone, one to a Build, from inside its site (the Agent:
+    /// `Reject::SeveralConstructors`). Optional in files: false.
     #[serde(default)]
     pub shares_builds: bool,
 }

@@ -14,8 +14,7 @@ use crate::units::Tick;
 pub const TRANSIT_DELAY_TICKS: Tick = TUNNEL_DEF.transit_delay;
 
 /// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the upgrade duration (a placeholder) to Tier 2 and
-/// to
-/// Tier 3, the same as construction.
+/// to Tier 3, the same as construction.
 const UPGRADE_FRAMES: u32 = 480;
 
 /// `factions/syndicate/tunnels.md > Tunnel > Tiers`, its table column by column, each tier with its upgrade
@@ -30,8 +29,7 @@ pub(crate) const TUNNEL_DEF: TunnelDef = TunnelDef {
             upgrade: None,
         },
         // Tier 2: Tunnel Area Radius 3 (10x10), Transit Infantry + Vehicles; the upgrade price counts the Tunnels at
-        // Tier 2
-        // and above, in Supplies.
+        // Tier 2 and above, in Supplies.
         TierDef {
             max_hp: 800.0,
             area_radius: 3,
@@ -43,8 +41,7 @@ pub(crate) const TUNNEL_DEF: TunnelDef = TunnelDef {
             }),
         },
         // Tier 3: Tunnel Area Radius 4 (12x12), Transit Infantry + Vehicles + Air; the upgrade price counts the Tunnels
-        // at
-        // Tier 3, in Supplies.
+        // at Tier 3, in Supplies.
         TierDef {
             max_hp: 1000.0,
             area_radius: 4,
@@ -60,16 +57,14 @@ pub(crate) const TUNNEL_DEF: TunnelDef = TunnelDef {
     // exit. Flat, not by distance.
     transit_delay: 32,
     // `> Tunnel Network > Regeneration inside`: every unit inside the Tunnel Network slowly regenerates HP, a share of
-    // its
-    // MaxHP per second (a placeholder).
+    // its MaxHP per second (a placeholder).
     regen_per_second: 0.01,
 };
 
 /// The Tunnel's construction on its site by an Agent (`StructureDef::site`; `> Constructed by - Agent`).
 pub(crate) const TUNNEL_SITE: SiteDef = SiteDef {
     // `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`: the cost is the current Tunnels owned (all
-    // tiers
-    // count), in Supplies; lingering Tunnel ghosts count as Tunnels owned, likewise a Tunnel under construction.
+    // tiers count), in Supplies; lingering Tunnel ghosts count as Tunnels owned, likewise a Tunnel under construction.
     price: SitePrice::SuppliesPerOwned,
     // `factions/syndicate/tunnels.md > Cost Scaling > Construction Time`.
     frames: 480,
@@ -105,16 +100,13 @@ pub(crate) const TUNNEL: ObjectDef = ObjectDef {
     needs_flat_ground: true,
     structure: Some(StructureDef {
         // SymmetryType ABCD, clockwise from the top: A the entrance and exit, B the crystal hatch, C the back wall
-        // (opposite A,
-        // no function), D the Supplies hatch. Of Side A's two paths, the exit is the half nearer B and the entry the
-        // half
-        // nearer D.
+        // (opposite A, no function), D the Supplies hatch. Of Side A's two paths, the exit is the half nearer B and the
+        // entry the half nearer D.
         symmetry: SymmetryType::ABCD,
         build_radius_extension: 0,
         power: 0,
         // Agents deliver to its hatches, crystals at Side B and Supplies at Side D, each a grid square near the middle
-        // of the
-        // side (`economy::drop_off`), one Agent at a time (the side rule is in its def).
+        // of the side (`economy::drop_off`), one Agent at a time (the side rule is in its def).
         drop_off: Some(DropOff::Hatches {
             crystals: SideLetter::B,
             supplies: SideLetter::D,
@@ -212,8 +204,7 @@ mod tests {
     }
 
     /// `factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`: infantry from Tier 1, vehicles
-    /// from
-    /// Tier 2, air units from Tier 3.
+    /// from Tier 2, air units from Tier 3.
     #[test]
     fn each_tier_admits_its_unit_bases() {
         use Transit::{Air, Infantry, Vehicles};
@@ -239,8 +230,7 @@ mod tests {
     }
 
     /// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the upgrade prices to Tier 2 and Tier 3, each in
-    /// the
-    /// same time; no upgrade reaches the base tier.
+    /// the same time; no upgrade reaches the base tier.
     #[test]
     fn each_upgrade_takes_480_frames_and_its_price_rule() {
         let upgrades: Vec<Option<(u32, u32, u32)>> = (TUNNEL_DEF.tiers.iter())

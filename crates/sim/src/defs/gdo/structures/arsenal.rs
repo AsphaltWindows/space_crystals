@@ -28,8 +28,7 @@ pub(crate) const ARSENAL: ObjectDef = ObjectDef {
         build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
         power: -20,                   // Power −20
         // TechPrerequisite - player owns at least one Barracks (`factions/gdo/structures/deployment_center.md >
-        // Constructs`),
-        // wherever it is constructed (`crate::tech`).
+        // Constructs`), wherever it is constructed (`crate::tech`).
         requires: &[ObjectKind::Barracks],
         // Attack and weapon upgrade research: none is designed yet.
         research: None,

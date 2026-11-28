@@ -252,8 +252,7 @@ fn over_wide_unwalkable_ground_all_land_off_it_and_a_queued_drop_with_none_left_
 }
 
 /// While falling a passenger can't act: a falling Disciple's Mirage, an instant spell and not an order, is refused;
-/// once
-/// it lands it casts.
+/// once it lands it casts.
 #[test]
 fn a_falling_disciple_casts_no_mirage_until_it_lands() {
     let mut t = loaded_of(&map(None), &[ObjectKind::Disciple]);

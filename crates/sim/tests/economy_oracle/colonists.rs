@@ -1,8 +1,7 @@
 //! The Colonists' economy against `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`: each figure of its
 //! table ([`TABLE`]), the Colonists' and the GDO's, within ±15%, and its targets 1 to 4, against the GDO's reference
-//! line
-//! (`played::plates_first`) measured the same way. The table is this measurement, rounded. Nothing here is tuned to the
-//! table: a figure out of the tolerance, or a target that fails, goes to the Designer with the measured table.
+//! line (`played::plates_first`) measured the same way. The table is this measurement, rounded. Nothing here is tuned
+//! to the table: a figure out of the tolerance, or a target that fails, goes to the Designer with the measured table.
 //!
 //! **The line** (`sc_sim::testing::colonists`): player 1 on the reference field (`colonists::reference_field`) from the
 //! Colonists' Starting Conditions, one Robo Portal and four Drones with 100 Space Crystals. The
@@ -13,13 +12,11 @@
 //! Capacity ever holds the portal up: the k-th Drone comes out at 10·k seconds, exactly.
 //!
 //! **Income** at a time is what the Drones delivered over the 21 seconds centred on it ([`WINDOW`], 7 of a plate's
-//! cycles and about 4 of a Drone's trips), the GDO's what its plates paid over the same window: an average that
-//! neither lags a growing income nor runs ahead of it. At 0:00, which the design gives as the starting economy's
-//! rate (two plates, about 6.7 Space Crystals per second, roughly match the Colonists' four starting Drones, about 6
-//! per
-//! second at typical distances), the GDO's is its first window and the Colonists' is the four starting Drones'
-//! own, from each one's first delivery over its next [`TRIPS`] trips: their walk out and first load are a start-up,
-//! not their rate.
+//! cycles and about 4 of a Drone's trips), the GDO's what its plates paid over the same window: an average that neither
+//! lags a growing income nor runs ahead of it. At 0:00, which the design gives as the starting economy's rate (two
+//! plates, about 6.7 Space Crystals per second, roughly match the Colonists' four starting Drones, about 6 per second
+//! at typical distances), the GDO's is its first window and the Colonists' is the four starting Drones' own, from each
+//! one's first delivery over its next [`TRIPS`] trips: their walk out and first load are a start-up, not their rate.
 //!
 //! **Measured** (`--nocapture` prints the table), against the table, with the line's working Drones and Beacons:
 //!
@@ -44,15 +41,14 @@
 //! 24 Drones dealt out in `curve.rs`, against the GDO's 26.7). The line passes the GDO's ceiling between 3:40 and
 //! 4:00, with 23 to 24 working Drones, as the design has it.
 //!
-//! **What shapes the line**: a Drone's trip is 73
-//! ticks at the middle patches and 75, 83 and 95 from there out (1.75 down to 1.35 per second and Drone), so three
-//! Drones' mining, 96 ticks, covers even an end patch's trip and 8 patches are mined without a break with 24
-//! Drones. A new Drone delivers first 139 to 154 ticks (about 9 s) after it comes out, a few more where it is sent
-//! on from patch to patch: its walk from the portal is long, at top speed either way, and only its starts and stops
-//! are shorter. So, with a Drone every 10 seconds, one is always on its first trip, about 1.5 per second.
-//! Dealing every Drone to the patch with the fewest instead
-//! ([`Colonists::deal`], printed by the ignored `measure_the_colonists_lines`) gives a little more at 1:00 (13.71)
-//! and a little less from 2:40 (24.76; 27.43 at 4:00).
+//! **What shapes the line**: a Drone's trip is 73 ticks at the middle patches and 75, 83 and 95 from there out (1.75
+//! down to 1.35 per second and Drone), so three Drones' mining, 96 ticks, covers even an end patch's trip and 8 patches
+//! are mined without a break with 24 Drones. A new Drone delivers first 139 to 154 ticks (about 9 s) after it comes
+//! out, a few more where it is sent on from patch to patch: its walk from the portal is long, at top speed either way,
+//! and only its starts and stops are shorter. So, with a Drone every 10 seconds, one is always on its first trip, about
+//! 1.5 per second. Dealing every Drone to the patch with the fewest instead ([`Colonists::deal`], printed by the
+//! ignored `measure_the_colonists_lines`) gives a little more at 1:00 (13.71) and a little less from 2:40 (24.76; 27.43
+//! at 4:00).
 
 use sc_sim::testing::TestSim;
 use sc_sim::testing::build_order::{Books, BuildOrder, Entry, Order};
@@ -69,8 +65,7 @@ const EARLY: Tick = at(1, 40);
 /// The table's row for 2 Drones per patch.
 const TWO_PER_PATCH: Tick = at(2, 20);
 /// The table's last row, 24 working Drones (`factions/gdo/economy.md > Reference check`: fully saturated is 32 per
-/// second
-/// with 24 working Drones).
+/// second with 24 working Drones).
 const LAST: Tick = at(4, 0);
 /// The line's working Drones and Beacons at the table's times: the design's counts where it gives them, 16 and 2 at
 /// 2 Drones per patch and 24 working at 4:00.
@@ -373,9 +368,8 @@ fn the_colonists_reference_line_against_the_targets() {
     }
 
     // Target 3: the GDO's full saturation yields more Space Crystals per second, and costs less, than the Colonists at
-    // 2
-    // Drones per patch: the GDO's fully plated income above the Colonists' at 2:20, and its 8 plates cheaper than
-    // the Colonists' Drones then, the Beacons' included (the design's 900 Space Crystals, including 2 Beacons).
+    // 2 Drones per patch: the GDO's fully plated income above the Colonists' at 2:20, and its 8 plates cheaper than the
+    // Colonists' Drones then, the Beacons' included (the design's 900 Space Crystals, including 2 Beacons).
     let at_two = line.counts[TWO_PER_PATCH as usize];
     let (gdo_cost, colonists_cost) = (8 * PLATE_COST, (at_two.drones + at_two.beacons) * DRONE_COST);
     println!(

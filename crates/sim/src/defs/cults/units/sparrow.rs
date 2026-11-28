@@ -24,8 +24,7 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
     destructible: true,
     groupable: true, // Groupable true
     // SightRange 8 grid units: its full-speed loop carries it up to about 500 su from its target, so 8 GU = 512 su
-    // keeps
-    // the target in sight through every pass and a lone Sparrow keeps strafing on an Attack.
+    // keeps the target in sight through every pass and a lone Sparrow keeps strafing on an Attack.
     sight_range: 8.0,
     max_hp: Some(50.0), // MaxHP 50
     armor: Armor {
@@ -68,8 +67,7 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
         // `> Produced at - Airstrip`: its 1 Recruit is its Unit Control cost.
         unit_control_cost: Some(1),
         // SeparationRadius 48 su: it must exceed the 40 su Silhouette. Gliders push apart slowly (`systems/units.md >
-        // Air
-        // Collision`); how slowly is its Glider base's (`UnitBaseDef::separation_strength`).
+        // Air Collision`); how slowly is its Glider base's (`UnitBaseDef::separation_strength`).
         separation_radius: Some(48.0),
         ..UnitDef::NONE
     }),
@@ -85,12 +83,9 @@ mod tests {
     use crate::defs::cults::tests::timings;
 
     /// A 40×40 Glider, in the air, MaxHP 50, no armour, SightRange 8, Groupable; GliderMovement from an idle 4 su a
-    /// frame
-    /// to 10, with a MaxCentripetalAcceleration of 0.5; a turret of a 45° cone turning 8° a frame; a machine gun that
-    /// can't
-    /// miss, at air and ground, 3 damage up to 3 grid units, a shot every 4 frames; Unit Control 1, the Recruit it is
-    /// made
-    /// of; a SeparationRadius of 48 su, more than its Silhouette.
+    /// frame to 10, with a MaxCentripetalAcceleration of 0.5; a turret of a 45° cone turning 8° a frame; a machine gun
+    /// that can't miss, at air and ground, 3 damage up to 3 grid units, a shot every 4 frames; Unit Control 1, the
+    /// Recruit it is made of; a SeparationRadius of 48 su, more than its Silhouette.
     #[test]
     fn the_sparrow_follows_the_design() {
         let def = ObjectKind::Sparrow.def();

@@ -50,11 +50,9 @@ fn storage() -> MapTarget {
 
 /// `> Right-Click Resolution`: an in-progress own building gives Assist Construction, whatever it will be: over an
 /// Armory under construction too, which no one enters; Enter once it stands; Gather over a Space Crystal patch; Drop
-/// Off
-/// over an own Storage when carrying Space Crystals, and a Move to it without a load; Attack (melee) on an enemy unit
-/// or
-/// building. The pointer previews each. A Militant builds
-/// nothing and enters no Armory: beside a Recruit, Mixed.
+/// Off over an own Storage when carrying Space Crystals, and a Move to it without a load; Attack (melee) on an enemy
+/// unit or building. The pointer previews each. A Militant builds nothing and enters no Armory: beside a Recruit,
+/// Mixed.
 #[test]
 fn a_recruit_assists_a_site_enters_an_armory_and_gathers() {
     use PointerDisplay as D;

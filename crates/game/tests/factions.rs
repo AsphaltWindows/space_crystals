@@ -39,8 +39,7 @@ const COLONISTS_BAR: [&str; 5] = [
 /// The GDO's bar at the start (`factions/gdo/economy.md > Starting Conditions`).
 const GDO_BAR: [&str; 4] = ["Space Crystals 100", "Supplies 1", "Power 21/30", "Unit Control 0/200"];
 /// The Cults' bar from the first tick on: the six starting Recruits, and the Hall's seventh, in production from then
-/// and
-/// counted, as a unit in production counts toward the Unit Control used.
+/// and counted, as a unit in production counts toward the Unit Control used.
 const CULTS_BAR: [&str; 2] = ["Space Crystals 0", "Unit Control 7/20"];
 
 fn headless(mut config: AppConfig) -> App {

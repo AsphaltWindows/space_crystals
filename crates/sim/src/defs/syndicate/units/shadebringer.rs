@@ -65,9 +65,8 @@ pub(crate) const SLUDGE_TANK: TankDef = TankDef {
         by: 0.4,    // "slowed by Y = 40%"
         after: 2.0, // "for Z = 2 s after leaving it"
         // `> Sludge (toggle)`: infantry and non-hover vehicles that step into sludge are slowed, Mechs like vehicles,
-        // Drill
-        // Units while on the surface (while on the ground: `patches::slows`). Not affected: hover units (HoverVehicle,
-        // HoverCraft) and air units.
+        // Drill Units while on the surface (while on the ground: `patches::slows`). Not affected: hover units
+        // (HoverVehicle, HoverCraft) and air units.
         bases: &[
             UnitBase::LightInfantry,
             UnitBase::HeavyInfantry,

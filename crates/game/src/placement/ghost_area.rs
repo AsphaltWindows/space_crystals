@@ -8,8 +8,7 @@
 //! areas it must keep clear of: enemy Tunnel Areas are never shown.
 //!
 //! The look, placeholders until the art: the Tunnel Area overlay's (`super::overlay::tint_area`) in the ghost's green
-//! or
-//! red, fainter than the ghost's own tiles; not on the tiles the player hasn't explored, which stay black
+//! or red, fainter than the ghost's own tiles; not on the tiles the player hasn't explored, which stay black
 //! (`core/vision.md > Unexplored`), nor off the map. One mesh, under one handle, rebuilt in place only when the area,
 //! its verdict, the unexplored tiles among it or the map changed.
 

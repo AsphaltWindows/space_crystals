@@ -69,10 +69,9 @@ fn recruits_build_a_cathedral_only_while_their_player_owns_a_temple() {
     assert_eq!(bank(&t, P1), BANK - 250 - PRICE);
 }
 
-/// Losing the Temple never cancels a Disciple already queued. Two Disciples queued,
-/// the Temple goes 10 ticks into the first: both come out in their time, and the Cathedral, finished, is not disabled
-/// by it either: a third is taken, paid and
-/// trained. Only a new Cathedral is refused.
+/// Losing the Temple never cancels a Disciple already queued. Two Disciples queued, the Temple goes 10 ticks into the
+/// first: both come out in their time, and the Cathedral, finished, is not disabled by it either: a third is taken,
+/// paid and trained. Only a new Cathedral is refused.
 #[test]
 fn losing_the_temple_cancels_no_disciple() {
     let (mut t, order) = filled(3);

@@ -2,8 +2,7 @@
 //! > Shroud numbers`), played through the gate, one test binary:
 //! - `absorption`: what a cloud absorbs and what its release does: a lone Militant shot once for 4 from outside takes
 //!   the area minimum, 0.5, 8 frames later; fire from under the same cloud hits in full; a grenade is judged by where
-//!   it
-//!   was thrown from; a release has no direction; a lowered pop-up turret is protected and takes its share;
+//!   it was thrown from; a release has no direction; a lowered pop-up turret is protected and takes its share;
 //! - `clouds`: which circles are one cloud and when the buffers go: 5 grid units apart one buffer, 8 apart two; a
 //!   Disciple channelling between two clouds makes both release at once, and then they buffer together; a Stop on one
 //!   of a joined pair releases the shared buffer at once over both circles, as its lingering circle vanishes;

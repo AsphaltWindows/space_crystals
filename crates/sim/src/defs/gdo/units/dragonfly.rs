@@ -75,9 +75,8 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/airfield.md > Produces (so far)` and `factions/gdo/units/dragonfly.md > Placeholder
-/// stats`: the Dragonfly behind Propulsion Labs, its Unit Prerequisite, with its Supplies. In the Airfield's
-/// production.
+/// `factions/gdo/structures/airfield.md > Produces (so far)` and `factions/gdo/units/dragonfly.md > Placeholder stats`:
+/// the Dragonfly behind Propulsion Labs, its Unit Prerequisite, with its Supplies. In the Airfield's production.
 /// (`super::super::structures::airfield`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Dragonfly,

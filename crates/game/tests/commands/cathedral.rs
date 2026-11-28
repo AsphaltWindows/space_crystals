@@ -1,11 +1,10 @@
 //! The Cathedral's panel in the client (`factions/cults/structures/cathedral.md > Placeholder stats`): Recruits
 //! right-clicked into it, a kind of Recruit first, with the count of its free Recruits inside, then KindMenu\[kind\],
 //! whose Q trains a Disciple, the menu staying open; and the Disciple that comes out: its panel
-//! (`factions/cults/units/disciple.md > Placeholder stats`; its Mirage is `mirage`'s),
-//! whose R gives it a Shroud order, its
-//! InfoPanel's energy, and its right-click on an enemy, a move, as it has no weapon. The panels as plain data are the
-//! unit tests' (`command_ui/interface/tests/cathedral.rs`),
-//! the training itself the sim's (`cathedral`), the energy bar `combat`'s.
+//! (`factions/cults/units/disciple.md > Placeholder stats`; its Mirage is `mirage`'s), whose R gives it a Shroud order,
+//! its InfoPanel's energy, and its right-click on an enemy, a move, as it has no weapon. The panels as plain data are
+//! the unit tests' (`command_ui/interface/tests/cathedral.rs`), the training itself the sim's (`cathedral`), the energy
+//! bar `combat`'s.
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;

@@ -34,12 +34,10 @@ fn hurt_and_inside(t: &mut TestSim, unit: ObjectId, attacker: ObjectId, kind: Re
 }
 
 /// A vehicle or aircraft comes out at full HP, whatever damage its Recruits had
-/// (`factions/cults/structures/airstrip.md`),
-/// and if augmented Recruits are consumed to produce one, their Augmentations are lost
-/// (`factions/cults/augmentation.md > Persistence`). A Recruit
-/// with both Augmentations (MaxHP 50 at no research) hit once, 47 HP, is trained in KindMenu\[Both\]: the Sparrow is
-/// the
-/// same object, at its full MaxHP of 50, with no augmentation, and its own speeds and weapon.
+/// (`factions/cults/structures/airstrip.md`), and if augmented Recruits are consumed to produce one, their
+/// Augmentations are lost (`factions/cults/augmentation.md > Persistence`). A Recruit with both Augmentations (MaxHP 50
+/// at no research) hit once, 47 HP, is trained in KindMenu\[Both\]: the Sparrow is the same object, at its full MaxHP
+/// of 50, with no augmentation, and its own speeds and weapon.
 #[test]
 fn a_damaged_augmented_recruit_comes_out_a_sparrow_at_full_hp_its_augmentations_lost() {
     let mut t = base().start();
@@ -66,10 +64,9 @@ fn a_damaged_augmented_recruit_comes_out_a_sparrow_at_full_hp_its_augmentations_
 }
 
 /// First in, first trained (`factions/cults/structures/armory.md > Training`), and the queue: three Sparrows queued on
-/// four Recruits pay
-/// 75 Space Crystals each and reserve the three inside the longest, in order; they take off one after the other, 320
-/// ticks apart, the first Recruit in first. X takes the last entry back before it starts: its 75 Space Crystals, and
-/// its Recruit to the pool.
+/// four Recruits pay 75 Space Crystals each and reserve the three inside the longest, in order; they take off one after
+/// the other, 320 ticks apart, the first Recruit in first. X takes the last entry back before it starts: its 75 Space
+/// Crystals, and its Recruit to the pool.
 #[test]
 fn sparrows_are_trained_of_the_recruits_inside_the_longest_first() {
     let (mut t, order) = filled(4);
@@ -133,10 +130,8 @@ fn eject_all_lets_the_recruits_out_of_side_c_on_the_ground() {
 }
 
 /// `factions/cults/units/recruit.md > Right-Click Resolution` (`systems/controls/commands.md > Enter`): a right-click
-/// on
-/// the Airstrip is a Recruit's Enter; the Airstrip takes Recruits
-/// only, so a Sparrow's right-click on it moves it there, and an Enter of it is refused: it never lands
-/// (`factions/cults/units/sparrow.md`).
+/// on the Airstrip is a Recruit's Enter; the Airstrip takes Recruits only, so a Sparrow's right-click on it moves it
+/// there, and an Enter of it is refused: it never lands (`factions/cults/units/sparrow.md`).
 #[test]
 fn a_right_click_on_it_is_a_recruit_s_enter_and_a_sparrow_never_lands() {
     let (mut t, order) = filled(1);

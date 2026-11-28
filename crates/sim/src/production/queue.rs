@@ -24,8 +24,7 @@ pub enum QueueEntry {
     /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`.
     Release,
     /// `factions/cults/augmentation.md > Altar > Augmentation Orders`: queuing reserves a unit of the selected type,
-    /// which
-    /// exits when the order finishes: `order`, for the one unit the entry reserved.
+    /// which exits when the order finishes: `order`, for the one unit the entry reserved.
     Augment { order: AugmentOrder },
     /// `core/tech_and_research.md > Research > Shared Rules`: a research structure researches one technology at a time,
     /// the others queued behind it: `tech`, which reserves no unit (its staff are not consumed).

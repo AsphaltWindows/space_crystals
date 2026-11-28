@@ -218,8 +218,7 @@ fn r_raises_the_shields_in_six_ticks_and_lowers_them() {
 
 /// A right-click on an enemy unit while the shield is up makes the Peacekeeper follow that unit, not move to the
 /// clicked location, and the player must lower the shield before ordering an attack: the pointer previews a Move over
-/// an
-/// enemy, and the Peacekeeper (Shielded)'s panel has no Attack.
+/// an enemy, and the Peacekeeper (Shielded)'s panel has no Attack.
 #[test]
 fn with_their_shields_up_peacekeepers_follow_the_enemy_they_are_sent_at() {
     let mut app = game();

@@ -236,9 +236,8 @@ pub enum SimEvent {
         full: bool,
     },
     /// `unit` walked into `building`'s entry path and went inside, into its pool (`crate::holding`;
-    /// `systems/controls/commands.md > Enter`). It
-    /// keeps its id, and is held off the map (`network::Place::Building`), as in a Tunnel Network: no `Removed`
-    /// follows.
+    /// `systems/controls/commands.md > Enter`). It keeps its id, and is held off the map (`network::Place::Building`),
+    /// as in a Tunnel Network: no `Removed` follows.
     EnteredBuilding {
         unit: ObjectId,
         building: ObjectId,
@@ -290,8 +289,7 @@ pub enum SimEvent {
     },
     /// `worker` got to its site and went inside `site`, which came into the game under construction
     /// (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`; `sim/sites.rs`). The worker keeps
-    /// its id and is held off the map
-    /// (`network::Place::Site`): no `Removed` follows. A `Spawned` comes with the site.
+    /// its id and is held off the map (`network::Place::Site`): no `Removed` follows. A `Spawned` comes with the site.
     ///
     /// Or `site`, a Cults building, came into the game under construction as a group's Build began there, which
     /// its Recruits build from outside, staying on the map (`factions/cults/economy.md > Cults Building Mechanics`;
@@ -322,8 +320,8 @@ pub enum SimEvent {
         refund: u32,
     },
     /// `worker` came out of `site`, which left the game while under construction (cancelled or destroyed), at the
-    /// centre of its footprint, and is among
-    /// the sim's objects again, with the id it had, idle. No `Spawned` comes with it.
+    /// centre of its footprint, and is among the sim's objects again, with the id it had, idle. No `Spawned` comes with
+    /// it.
     LeftSite {
         worker: ObjectId,
         site: ObjectId,

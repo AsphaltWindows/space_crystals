@@ -5,11 +5,9 @@
 //!   queued and refunded with a cancel, refused with fewer than 5 Supplies; it comes out of the
 //!   Factory 480 frames on;
 //! - `shell`: the deployed Rig's TailDisjointed shell, 300 over a circle of 1 grid unit: an enemy inside its MinRange
-//!   of
-//!   3 (Target too close for an Attack; auto-targeting never picks one), one at its Range of 12 and one at 11 seen by
-//!   a spotter, a target that leaves the locked spot during the 16 frames of Firing missed, own units in the blast
-//!   hurt,
-//!   Attack Ground, and an Attack on an aircraft refused (`Reject::CannotHit`);
+//!   of 3 (Target too close for an Attack; auto-targeting never picks one), one at its Range of 12 and one at 11 seen
+//!   by a spotter, a target that leaves the locked spot during the 16 frames of Firing missed, own units in the blast
+//!   hurt, Attack Ground, and an Attack on an aircraft refused (`Reject::CannotHit`);
 //! - `mobile`: the mobile Rig never fires, whatever is near, and takes no Attack.
 //!
 //! Auto-targeting is off but where a test turns it on, so that only orders fight.

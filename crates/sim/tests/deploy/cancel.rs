@@ -73,12 +73,11 @@ fn a_cancel_turns_it_back_into_the_drone_with_the_fraction_of_its_hp() {
 
 /// The Shields of a deployment (`crate::shields`; `factions/colonists/economy.md > HP/Shields Interpolation`: Shields
 /// stay at 10, the Drone's MaxShields and the Beacon's). Drone 2, its Shields set to 0 a tile from its site's centre
-/// (edited into a
-/// save, as no command deals an exact amount), begins deploying with what it had, not the Beacon's full 10, and they go
-/// on regenerating, 0.25 a frame up to the maximum now (`systems/combat.md > Shields > ShieldRegenRate`). Shields
-/// scale by the same fraction (no minimum needed): cancelled halfway with 4 of
-/// its 10, it is a Drone with 4 of its 10, and with none, a Drone with none, unlike the HP's 1. Each is 0.25 more at
-/// the end of the cancel's tick, as Shields regenerate after the commands.
+/// (edited into a save, as no command deals an exact amount), begins deploying with what it had, not the Beacon's full
+/// 10, and they go on regenerating, 0.25 a frame up to the maximum now (`systems/combat.md > Shields >
+/// ShieldRegenRate`). Shields scale by the same fraction (no minimum needed): cancelled halfway with 4 of its 10, it is
+/// a Drone with 4 of its 10, and with none, a Drone with none, unlike the HP's 1. Each is 0.25 more at the end of the
+/// cancel's tick, as Shields regenerate after the commands.
 #[test]
 fn a_deployment_keeps_the_shields_and_a_cancel_their_fraction() {
     let shields = |sim: &Sim| sim.object(id(2)).unwrap().shields.unwrap();

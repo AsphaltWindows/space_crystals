@@ -9,8 +9,7 @@
 //! the relation's colour (own green, enemy red, neutral yellow, as the selection markers) while it points at an object.
 //! With nothing to preview (Inactive, no object, no target awaited) and over the UI, a window shows the system's arrow.
 //! While a building is placed there is no pointer over the map (`> Resolution Rules > AwaitingPlacement`: the building
-//! ghost serves as the cursor);
-//! `crate::placement`): a window hides its cursor there.
+//! ghost serves as the cursor); `crate::placement`): a window hides its cursor there.
 //!
 //! A window takes the image as its cursor (`CursorIcon`, Bevy's custom cursors). QA runs ignore the real mouse and
 //! render offscreen, where no system cursor is drawn: there the image is a UI node at the injected cursor

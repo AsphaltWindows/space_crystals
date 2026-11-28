@@ -73,8 +73,7 @@ fn with_no_patch_free_drones_wait_and_the_lowest_id_mines_next() {
 }
 
 /// `factions/colonists/units/drone.md > Patch Occupancy`: occupancy is from any player, so an enemy Drone mining a
-/// patch
-/// blocks your Drones too. A Drone whose owner has no Egress Node idles holding its load
+/// patch blocks your Drones too. A Drone whose owner has no Egress Node idles holding its load
 /// (`factions/colonists/units/drone.md > Assigned Drop-off > Drop-off gone`).
 #[test]
 fn an_enemy_drone_mining_a_patch_blocks_it() {

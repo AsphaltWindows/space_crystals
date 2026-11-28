@@ -150,8 +150,7 @@ fn shift_r_after_a_move_queues_a_lock_on_a_structure() {
 /// dies it moves there. Player 2's Generator has 40 HP left, a few locked missiles' worth, and player 2 a second
 /// Generator far off, which keeps it in the game (losing its last structure would defeat it and end this one).
 /// Rocketman 1 locks onto the Generator, and a Shift+right-click on the ground queues a Move behind the lock, which
-/// goes
-/// on: the Rocketman stands, locks and hits until the Generator dies, and then walks to the point clicked.
+/// goes on: the Rocketman stands, locks and hits until the Generator dies, and then walks to the point clicked.
 #[test]
 fn a_shift_right_click_on_the_ground_waits_behind_a_lock_on_a_building() {
     let far = SpawnAt::Tile(TilePos::new(56, 40));

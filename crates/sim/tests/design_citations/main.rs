@@ -13,14 +13,12 @@
 //!   `docs/` path in the repository's `docs/`); a file for a path that ends in `.md`, a folder for one that ends in
 //!   `/`. Any other path (a module's `systems/panel.rs`) cites nothing.
 //! - **Architecture references are a gate**: an `ARCHITECTURE.md` with a section or `docs/architecture/<file>.md >
-//!   Section`
-//!   reference must name a heading of that file ([`architecture_references_name_headings`]; a heading may carry a
-//!   suffix after ` — `, as the title of a file that holds one part of a section does).
+//!   Section` reference must name a heading of that file ([`architecture_references_name_headings`]; a heading may
+//!   carry a suffix after ` — `, as the title of a file that holds one part of a section does).
 //! - **The other sections** after a path (`core/map.md > Elevation > Map resources only on flat terrain`) are not
-//!   checked:
-//!   the design names many of them by bold paragraphs, not headings. The ignored
-//!   `report_cited_sections_that_are_not_headings` lists the ones that aren't headings of the file they cite:
-//!   `cargo test -p sc_sim --test sim design_citations -- --ignored --nocapture`.
+//!   checked: the design names many of them by bold paragraphs, not headings. The ignored
+//!   `report_cited_sections_that_are_not_headings` lists the ones that aren't headings of the file they cite: `cargo
+//!   test -p sc_sim --test sim design_citations -- --ignored --nocapture`.
 //!
 //! It runs in the sim crate, in the fast `cargo test -p sc_sim` loop, without Bevy.
 

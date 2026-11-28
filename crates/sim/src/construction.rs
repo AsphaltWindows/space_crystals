@@ -159,9 +159,8 @@ pub enum ConstructionCommand {
         orientation: BuildingOrientation,
     },
     /// `factions/colonists/economy.md > Warp In > Cancel Warp In` (and Cancel Deployment, both on X;
-    /// `crate::transform`):
-    /// every transforming object named turns back into what it was, and its owner gets back 75% of what
-    /// it paid, rounded down.
+    /// `crate::transform`): every transforming object named turns back into what it was, and its owner gets back 75% of
+    /// what it paid, rounded down.
     CancelTransform,
 }
 

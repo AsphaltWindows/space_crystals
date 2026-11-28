@@ -45,8 +45,8 @@ impl Occupant {
     /// [`Occupant::of`], but a Tunnel at its tier, whatever it upgrades to. The design shows no one else a Tunnel's
     /// upgrade (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`; the InfoPanel shows
     /// another player's structure without production or queue information, `core/entities.md > Object Type >
-    /// InfoPanel`):
-    /// so the other player's ghost ignores the reserved area, and the build fails on arrival, judged by the truth.
+    /// InfoPanel`): so the other player's ghost ignores the reserved area, and the build fails on arrival, judged by
+    /// the truth.
     pub fn as_seen(o: &Object) -> Self {
         Self::at_tier(o, |tunnel| tunnel.tier)
     }
@@ -84,9 +84,8 @@ pub enum Mode<'a> {
     /// Lingering build ghosts`): the truth, with no sight rule.
     Arrival,
     /// An object of a Starting Layout (`core/map_editor.md > Starting Layouts > Layout validation`): the faction's
-    /// normal
-    /// in-game placement rules, minus visibility, as nothing is visible in the editor. The build area to reach is
-    /// the layout's own ([`BuildArea::of_layout`]).
+    /// normal in-game placement rules, minus visibility, as nothing is visible in the editor. The build area to reach
+    /// is the layout's own ([`BuildArea::of_layout`]).
     Layout,
 }
 

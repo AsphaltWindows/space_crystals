@@ -37,7 +37,8 @@ It lives in `crates/ai`, `sc_ai`, which depends on the sim and never on Bevy.
 
 ### The View
 
-`View` is the crate's only way to read the game: the `Sim` is private to it. It gives fair knowledge (`"Its knowledge must go through the same vision and fog layer a player's client uses"`):
+`View` is the crate's only way to read the game: the `Sim` is private to it. It gives fair knowledge (`"Its knowledge
+must go through the same vision and fog layer a player's client uses"`):
 - the player's own objects, banks, Power, army cap and build area, as they are;
 - other players' objects only while the player sees them (`PlayerVision::sees`, as the client draws them). A
   structure out of sight shows as the player remembers it (`vision::LastKnown`), and a unit out of sight never shows
@@ -80,10 +81,9 @@ It never panics, whatever the game's state: an assumption that fails skips the a
   one): `crates/ai/tests/seam.rs`.
 - **AI against AI, headless**: `crates/ai/tests/games.rs`, on `games/harness.rs`. After every step the harness checks
   the invariants, that the gate takes every command, and the design's Verification (an AI attacks no building it has
-  never
-  seen or scouted, apart from the known start locations): each Attack and Attack Move must aim
-  at a building the player knew of, a start, a patch, a point of the ground a wave searches around a start
-  (`army::search_points`) or a point of its own. The tests:
+  never seen or scouted, apart from the known start locations): each Attack and Attack Move must aim at a building the
+  player knew of, a start, a patch, a point of the ground a wave searches around a start (`army::search_points`) or a
+  point of its own. The tests:
   - the default run: standard against passive of each faction with a computer player, on `dev_skirmish` for 6
     minutes, every invariant checked; and each faction's rush against its passive the same way, whose
     first wave must leave before standard's would;

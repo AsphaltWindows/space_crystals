@@ -45,19 +45,17 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
         // SeparationRadius: the Silhouette side plus 8.
         separation_radius: Some(104.0),
         // `> On the runway`: it lands on an own Airstrip's runway (placeholder time), and a new Pilgrim appears landed
-        // on the
-        // runway (`LandingDef::runway`). It takes off on its run along the runway: **Placeholder (not in the design: a
-        // take-off straight up, which it never makes)**, as long as its landing.
+        // on the runway (`LandingDef::runway`). It takes off on its run along the runway: **Placeholder (not in the
+        // design: a take-off straight up, which it never makes)**, as long as its landing.
         landing: Some(LandingDef {
             landing_ticks: 32,
             takeoff_ticks: 32,
             runway: true,
         }),
         // `> Carrying`: capacity, the kinds it takes (every Cults infantry type and Disciples' illusions, all
-        // LightInfantry; an
-        // illusion is a Disciple, `crate::mirage`), one place each; docked on an own Airstrip; Unload All (while
-        // landed) along
-        // the side of the runway, the design's placeholder: the long side to the left of the takeoff direction.
+        // LightInfantry; an illusion is a Disciple, `crate::mirage`), one place each; docked on an own Airstrip; Unload
+        // All (while landed) along the side of the runway, the design's placeholder: the long side to the left of the
+        // takeoff direction.
         carries: Some(CarrierDef {
             capacity: 16,
             places: &[Places {

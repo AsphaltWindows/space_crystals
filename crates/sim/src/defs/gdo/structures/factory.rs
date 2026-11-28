@@ -34,22 +34,19 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
         build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
         power: -30,                   // Power -30
         // Production as the Barracks: the Barracks' queue, refunds and rally point (`crate::production`), out of the
-        // doorway in
-        // the middle of side B, a vehicle's box turned to face out of it (`sim/producers/release.rs`'s `exit_half`).
+        // doorway in the middle of side B, a vehicle's box turned to face out of it (`sim/producers/release.rs`'s
+        // `exit_half`).
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::B), // "exit side B, like the Barracks"
             // `factions/gdo/structures/factory.md > Produces`, in its order: the Raptor and the Twister, each with its
-            // Supply, each
-            // its def module's; the Artillery Rig, behind Advanced Mechanics, with its Supplies. The Prospector's,
-            // behind Advanced
-            // Mechanics too, is held (`crate::defs::PLANNED_RECIPES`).
+            // Supply, each its def module's; the Artillery Rig, behind Advanced Mechanics, with its Supplies. The
+            // Prospector's, behind Advanced Mechanics too, is held (`crate::defs::PLANNED_RECIPES`).
             recipes: &[raptor::RECIPE, twister::RECIPE, artillery_rig::RECIPE],
             recruitment: None,
             augment: &[],
             // `core/entities.md > Entrance and exit > Exit Doorway` point 7: a building that releases wheeled or
-            // tracked vehicles
-            // through an exit side starts with a RallyPoint straight out from the middle of its exit side (placeholder
-            // distance).
+            // tracked vehicles through an exit side starts with a RallyPoint straight out from the middle of its exit
+            // side (placeholder distance).
             default_rally: Some(3),
         }),
         // TechPrerequisite - player owns at least one Barracks, wherever it is constructed (`crate::tech`).

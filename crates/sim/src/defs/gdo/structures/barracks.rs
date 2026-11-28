@@ -31,8 +31,7 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::B), // "Units exit from one of the short sides (B side ...)"
             // Produces: the Peacekeeper, the Rocketman, the Drone Operator (its def module's recipe, with its Supply)
-            // and the
-            // Field Engineer, in the design's order.
+            // and the Field Engineer, in the design's order.
             recipes: &[
                 Recipe {
                     kind: ObjectKind::Peacekeeper, // "Peacekeeper: 50 Space Crystals, 80 frames (5 seconds)"

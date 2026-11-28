@@ -1,12 +1,10 @@
 //! The Chop Shop in the client (`factions/cults/structures/chop_shop.md > Placeholder stats`): Recruits right-clicked
-//! into it, the selected Chop Shop's door arrows, in at
-//! B and out at C, a kind of Recruit first, then KindMenu\[kind\], whose Q builds a Seeker of two Recruits and is
-//! greyed while fewer are free; the Seeker driving out of side C, its panel the BasicCombatUnit's, whose W awaits a
-//! Reverse's ground point. Its W builds a Hand of Heaven of three Recruits, priced in its hint and greyed while the
-//! bank can't pay or fewer are free; the Hand of Heaven's
-//! D awaits an Attack Ground's point. Its E is greyed until a Temple stands, then builds a Prayer-mobile. The panel as
-//! plain data is the unit tests'
-//! (`command_ui/interface/tests/chop_shop.rs`), the training and the exit the sim's (`chop_shop`,
+//! into it, the selected Chop Shop's door arrows, in at B and out at C, a kind of Recruit first, then KindMenu\[kind\],
+//! whose Q builds a Seeker of two Recruits and is greyed while fewer are free; the Seeker driving out of side C, its
+//! panel the BasicCombatUnit's, whose W awaits a Reverse's ground point. Its W builds a Hand of Heaven of three
+//! Recruits, priced in its hint and greyed while the bank can't pay or fewer are free; the Hand of Heaven's D awaits an
+//! Attack Ground's point. Its E is greyed until a Temple stands, then builds a Prayer-mobile. The panel as plain data
+//! is the unit tests' (`command_ui/interface/tests/chop_shop.rs`), the training and the exit the sim's (`chop_shop`,
 //! `hand_of_heaven`, `crates/sim/tests/prayer_mobile/production.rs`).
 
 use bevy::prelude::*;

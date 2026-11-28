@@ -1,11 +1,9 @@
-//! The start of a game: each player gets their faction's Starting Conditions (`factions/gdo/economy.md >
-//! Starting Conditions`), the banks and the objects of their faction's Starting Layout at their slot, exactly where
-//! the map puts them. The rules of the layouts (`core/map_editor.md > Starting Layouts`): each
-//! one valid on its own with its faction's placement rules minus sight; on a Skirmish Default map exactly the
-//! Starting Conditions, complete at every start, for every faction; derived "outdated" flags. And `dev_skirmish`'s GDO
-//! bases. The Starting
-//! Conditions table is unit-tested in `scenario/starting.rs`, a Cults player's start in `cults_start.rs`, the camera's
-//! start in the client.
+//! The start of a game: each player gets their faction's Starting Conditions (`factions/gdo/economy.md > Starting
+//! Conditions`), the banks and the objects of their faction's Starting Layout at their slot, exactly where the map puts
+//! them. The rules of the layouts (`core/map_editor.md > Starting Layouts`): each one valid on its own with its
+//! faction's placement rules minus sight; on a Skirmish Default map exactly the Starting Conditions, complete at every
+//! start, for every faction; derived "outdated" flags. And `dev_skirmish`'s GDO bases. The Starting Conditions table is
+//! unit-tested in `scenario/starting.rs`, a Cults player's start in `cults_start.rs`, the camera's start in the client.
 //!
 //! One test binary:
 //! - `start`: each player's Starting Conditions at the start of a game, and `dev_skirmish`'s GDO bases;

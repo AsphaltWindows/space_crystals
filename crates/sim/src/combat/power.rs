@@ -1,7 +1,6 @@
 //! A consumer's weapon at low Power (`factions/gdo/overview.md > GDOResources > Power`). A structure of negative Power
-//! that attacks runs its attack sequence
-//! (`super::phases`) at its owner's speed, the Power ratio as production reads it (`economy::PowerSummary::speed`); a
-//! unit's, and a producer's (none attacks), always at full speed.
+//! that attacks runs its attack sequence (`super::phases`) at its owner's speed, the Power ratio as production reads it
+//! (`economy::PowerSummary::speed`); a unit's, and a producer's (none attacks), always at full speed.
 //!
 //! - **The share**: each tick gives the sequence `speed` [`RATIO_ONE`]s of a tick, which it banks
 //!   (`AttackState::power_carry`) until they make a whole tick: a tick of its phase, which the phases count in whole

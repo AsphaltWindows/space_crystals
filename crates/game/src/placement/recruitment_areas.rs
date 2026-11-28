@@ -2,9 +2,8 @@
 //! Tunnel Area display (`super::tunnel_areas`), whose mechanics it shares (`super::area_overlay`).
 //!
 //! - **The preview of a Hall being placed** ([`ghost_preview`]): placing a Hall shows its 10x10 area: the tiles it
-//!   would
-//!   claim, the tiles already claimed by your own Halls, the non-Recruitable tiles, and its Effectiveness in %, by the
-//!   sim's rule of claiming (`sc_sim::recruitment::preview`), among the Halls the local player knows of
+//!   would claim, the tiles already claimed by your own Halls, the non-Recruitable tiles, and its Effectiveness in %,
+//!   by the sim's rule of claiming (`sc_sim::recruitment::preview`), among the Halls the local player knows of
 //!   ([`known_claimants`]), the Effectiveness as a label by the ghost:
 //!   - their own completed Halls, as they claim now;
 //!   - the other players' completed Halls they see, as they are, or remember, as last seen: a remembered Hall counts

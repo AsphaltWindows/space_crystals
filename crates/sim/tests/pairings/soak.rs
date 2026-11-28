@@ -1,6 +1,5 @@
 //! The soak sweep: every pairing on every Skirmish Default map ([`super::maps`]), each with every seed of [`SEEDS`]
-//! (the
-//! game's, `GameSetup::seed`, and the script's choices, [`STREAM`]), in three parts:
+//! (the game's, `GameSetup::seed`, and the script's choices, [`STREAM`]), in three parts:
 //! 1. **The openings** ([`OPENINGS_TIME`]), as [`super::Pairing::play`] plays them, with its checks, but for the Cults,
 //!    whose line trains [`MILITANTS`] Militants (`super::openings::cults_training`): gathering, the Armory's group
 //!    Build, the Recruits' entry and their training. At a moment the seed picks while it holds units, each Cults

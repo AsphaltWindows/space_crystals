@@ -63,10 +63,9 @@ fn ringed(n: usize) -> TestSim {
 
 /// Portal surrounded by units: the first unit stops half out; the next reaches 100% and waits; it appears after the
 /// first moves away. The first Drone, rallied east, finds no free way out and leaves along the rally's direction all
-/// the
-/// same: it stops against the ring with its centre on the east side, its order failing in time, and stays there, in the
-/// doorway. The second is finished at tick 320 and waits. Two Peacekeepers taken away: the first walks on out, and the
-/// second appears at once.
+/// the same: it stops against the ring with its centre on the east side, its order failing in time, and stays there, in
+/// the doorway. The second is finished at tick 320 and waits. Two Peacekeepers taken away: the first walks on out, and
+/// the second appears at once.
 #[test]
 fn a_portal_surrounded_by_units_holds_its_next_unit_until_the_first_is_out() {
     let mut t = ringed(2);
@@ -112,10 +111,8 @@ fn a_portal_surrounded_by_units_holds_its_next_unit_until_the_first_is_out() {
 
 /// A waiting unit is refunded if the portal is destroyed, like any producer's: the ringed portal holds its second Drone
 /// at 100%, the third queued behind it. Destroyed, it refunds both, and frees the Beacon Capacity the waiting Drone
-/// took
-/// when its production started; the 5 the portal provided go with it. The Drone half out of it is an ordinary unit
-/// where
-/// it stood.
+/// took when its production started; the 5 the portal provided go with it. The Drone half out of it is an ordinary unit
+/// where it stood.
 #[test]
 fn a_destroyed_portal_refunds_the_unit_waiting_at_100_percent() {
     let mut t = ringed(3);
@@ -182,10 +179,9 @@ fn breaks_i1_or_i2(before: &Sim, after: &Sim, inputs: &TickInputs) -> bool {
 }
 
 /// I1 (no two units of a layer overlap, but for the exceptions of `invariants::may_overlap`): the energy doorway adds
-/// no
-/// way for two units to overlap (a unit appears at the centre only where its box is clear of every unit, and walks out
-/// only up to contact), so `may_overlap` takes no exception for it, and a unit in the doorway that overlaps one outside
-/// breaks I1: its exception is against its own portal's tiles only.
+/// no way for two units to overlap (a unit appears at the centre only where its box is clear of every unit, and walks
+/// out only up to contact), so `may_overlap` takes no exception for it, and a unit in the doorway that overlaps one
+/// outside breaks I1: its exception is against its own portal's tiles only.
 #[test]
 fn a_unit_in_an_energy_doorway_that_overlaps_another_unit_breaks_i1() {
     let mut t = ringed(1);

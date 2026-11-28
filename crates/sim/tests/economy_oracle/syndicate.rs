@@ -1,12 +1,10 @@
 //! The Syndicate: the economy check of `factions/syndicate/units/agent.md > Gathering > Space Crystals >
 //! Syndicate economy check` on the reference layouts of `sc_sim::testing::syndicate`,
 //! played through the gate, with `TestSim`'s invariants after every tick:
-//! - **The table** ([`DESIGN`]), for 4 seconds of mining: one Agent's trip, its income, its
-//!   payback and the Agents that saturate a Tunnel, from its steady trip; the income of 2, 3 and 4 Agents. The
-//!   tolerance is ±15% on every figure ([`TOLERANCE`]), checked from 3 GU outward; the rows 0 to 2 are theoretical
-//!   (with
-//!   collision, Agents may need the player's help there), measured for the record only (the ignored
-//!   [`syndicate_table`]).
+//! - **The table** ([`DESIGN`]), for 4 seconds of mining: one Agent's trip, its income, its payback and the Agents that
+//!   saturate a Tunnel, from its steady trip; the income of 2, 3 and 4 Agents. The tolerance is ±15% on every figure
+//!   ([`TOLERANCE`]), checked from 3 GU outward; the rows 0 to 2 are theoretical (with collision, Agents may need the
+//!   player's help there), measured for the record only (the ignored [`syndicate_table`]).
 //! - **The ceiling**: the 12.5 Space Crystals per second ceiling per Tunnel must hold exactly (a hard rule: one
 //!   drop-off per 4 s): in every game measured, no two deliveries at a Tunnel come less than DropOffDuration apart.
 //! - **The opening**: 3 Agents saturate a Tunnel around 0:40, i.e. 0:34 to 0:46, with the patch 3 GU from the hatch,

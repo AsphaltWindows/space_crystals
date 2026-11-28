@@ -6,15 +6,15 @@
 //! - **The ticket** ([`Ticket`]): a Build given to several such workers at once is one order, which each of them holds,
 //!   current or queued: the same owner, kind, origin and orientation. Derived from the orders, never stored. It is one
 //!   lingering ghost (`Sim::pending_builds`), one structure for the price of the next (`Sim::owned_for_price`), and is
-//!  paid once, as it is given ([`Sim::give_shared_build`]; `factions/cults/economy.md > Build Command`: the
+//!   paid once, as it is given ([`Sim::give_shared_build`]; `factions/cults/economy.md > Build Command`: the
 //!   building's Space Crystals cost is deducted as soon as the build order is given (the order requires enough Space
-//!  Crystals at that moment)).
+//!   Crystals at that moment)).
 //! - **The gate** ([`Sim::check_shared_build`]): every builder among the units takes it, so no
 //!   `Reject::SeveralConstructors`; and a Build queued with Shift is a further building, built after the earlier ones,
-//!  so no `Reject::ConstructorBusy` (Shift chains). Its TechPrerequisite, its price and its site
+//!   so no `Reject::ConstructorBusy` (Shift chains). Its TechPrerequisite, its price and its site
 //!   are checked as for one worker's, its site with the whole group left out ([`Sim::group_build_check`]).
 //! - **The refunds** (`Sim::refund_builds`): in full, once, when its last holder drops it before its site starts:
-//!  re-ordered, killed, gone into a building, or failed together (`factions/cults/economy.md > Build Command`: if
+//!   re-ordered, killed, gone into a building, or failed together (`factions/cults/economy.md > Build Command`: if
 //!   the build order is cancelled before the building is placed (the Recruits are given another order before arriving,
 //!   or placement fails validation on arrival), the full Space Crystals cost is refunded) and, in a group
 //!   (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`), the cost is refunded only
@@ -22,7 +22,7 @@
 //!   full; and each queued building is refunded in full when its last holder drops it before its construction
 //!   starts.
 //! - **The walk**: each holder walks to its own spot beside the footprint, round it (`crate::spot_work` wall-hug), the
-//!  spots' step's, not to the footprint's centre (`orders::build`).
+//!   spots' step's, not to the footprint's centre (`orders::build`).
 //! - **The start** ([`Sim::arrive_together`], from the arrivals' step right after phase 5a): at the first holder that
 //!   ends its walk within reach of the footprint, by the check on arrival on the truth (`core/entities.md > Placement
 //!   Validation > Worker-Built Structures`: validated on arrival);
@@ -45,8 +45,8 @@
 //!   Assist of the site (`OrderKind::Assist`, `orders::assist`), the current ones keeping their spots and walks. A
 //!   `SimEvent::SiteStarted` names the first arrival.
 //! - **The failure**: a check on arrival that fails with the holders left out (another unit on the footprint, of any
-//!  player, or else its ground), or every holder's walk over and none within reach, fails the whole order (the
-//!  whole order fails (refunded once in full...), nothing retries): it goes from every holder, current and queued,
+//!   player, or else its ground), or every holder's walk over and none within reach, fails the whole order (the
+//!   whole order fails (refunded once in full...), nothing retries): it goes from every holder, current and queued,
 //!   the current ones stop, a `SimEvent::BuildFailed` names the first arrival (or the holder with the lowest id) with
 //!   the problems of that check, and the ticket is refunded once.
 

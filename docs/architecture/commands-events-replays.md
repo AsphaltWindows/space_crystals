@@ -10,28 +10,28 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   map), and it **ignores invalid ones**. It must never panic on player input, so use checked or saturating arithmetic
   on numbers that come from input. Panics are only for programmer errors, such as an invalid scenario passed to
   `Sim::new` or an out-of-bounds `Map::set_tile`.
-- **The command gate** (`sim/gate.rs`, with each command family's checks in its own file: orders
-  and abilities in `sim/gate/orders.rs`, debug commands in `sim/gate/debug.rs`, production in `sim/producers.rs`,
-  construction in `sim/construction.rs`): `Sim::validate(&PlayerCommand) -> Result<(), Reject>` checks a command
-  against the current state without changing it, and `step` applies a command (`Sim::apply_command`, `sim/commands.rs`)
-  only through the same check (`Sim::check`, which hands the application the objects and positions it resolved), so the
-  two can't disagree. In order: the player is in the game (`Reject::UnknownPlayer`), the game isn't over (`GameOver`)
-  and the player isn't defeated (`Defeated`, see *Economy > Defeat and the end of the game*), a debug command needs
-  debug commands on (`DebugDisabled`), then the command's own rules: every id it names exists (`UnknownObject`) and, for
-  a player's orders to objects, belongs to that player (`NotOwned`, through `Sim::referenced(id, Some(player))`; debug
-  commands and targets may name anyone's objects), positions are finite and on the map (`OffMap`; an order's
-  finite point is clamped onto the map instead, `Map::clamp_point`, so that a click past the edge sends the units to
-  the edge), an order's target
-  object is one the issuing player sees or remembers (`NotVisible`, below), spawns fit (`Spawn(SpawnProblem)`) and keep apart
-  from other footprints (`Overlaps(id)`, see Object model). A rejected command changes nothing, neither the state
-  nor the events, and never panics.
-  The one rejection the sim reports is a Place or a Warp In the placement check refuses: the
-  client checked it before sending it, so the game changed in between, and `SimEvent::PlacementRefused` (output,
-  outside the state hash) says why (`Sim::report_refusal`). Add another such event only when the UI needs it.
+- **The command gate** (`sim/gate.rs`, with each command family's checks in its own file: orders and abilities in
+  `sim/gate/orders.rs`, debug commands in `sim/gate/debug.rs`, production in `sim/producers.rs`, construction in
+  `sim/construction.rs`): `Sim::validate(&PlayerCommand) -> Result<(), Reject>` checks a command against the current
+  state without changing it, and `step` applies a command (`Sim::apply_command`, `sim/commands.rs`) only through the
+  same check (`Sim::check`, which hands the application the objects and positions it resolved), so the two can't
+  disagree. In order: the player is in the game (`Reject::UnknownPlayer`), the game isn't over (`GameOver`) and the
+  player isn't defeated (`Defeated`, see *Economy > Defeat and the end of the game*), a debug command needs debug
+  commands on (`DebugDisabled`), then the command's own rules: every id it names exists (`UnknownObject`) and, for a
+  player's orders to objects, belongs to that player (`NotOwned`, through `Sim::referenced(id, Some(player))`; debug
+  commands and targets may name anyone's objects), positions are finite and on the map (`OffMap`; an order's finite
+  point is clamped onto the map instead, `Map::clamp_point`, so that a click past the edge sends the units to the edge),
+  an order's target object is one the issuing player sees or remembers (`NotVisible`, below), spawns fit
+  (`Spawn(SpawnProblem)`) and keep apart from other footprints (`Overlaps(id)`, see Object model). A rejected command
+  changes nothing, neither the state nor the events, and never panics. The one rejection the sim reports is a Place or a
+  Warp In the placement check refuses: the client checked it before sending it, so the game changed in between, and
+  `SimEvent::PlacementRefused` (output, outside the state hash) says why (`Sim::report_refusal`). Add another such event
+  only when the UI needs it.
 - **`Command::Order { units, kind, queue }`** (`systems/controls/commands.md > Unit Command`, `docs/movement.md > 3`):
   `OrderKind` is `Move(Target)` (a point or an object), `Attack(id)`, `AttackMove(point)`, `Patrol(point)`, `Hold`,
-  `Stop`, `AttackGround(point)` (for the units that can target the ground: `CannotTargetGround` if none
-  can; see *Combat > Attack Ground*), `Shroud` (the Disciple's channel: the units whose type casts it; `LacksAbility` if none, and of them those with the energy it needs to start; `NotEnoughEnergy` if none; see *Combat
+  `Stop`, `AttackGround(point)` (for the units that can target the ground: `CannotTargetGround` if none can; see
+  *Combat > Attack Ground*), `Shroud` (the Disciple's channel: the units whose type casts it; `LacksAbility` if none,
+  and of them those with the energy it needs to start; `NotEnoughEnergy` if none; see *Combat
   > Shroud*), (*Production > The Airfield*) for aircraft `Rebase(airfield)` (to an Airfield of the
   player's own in operation, `NotAnAirfield` if not; the aircraft among the units take it, `LacksAbility` if none:
   those assigned to it, and of the others, in the command's order, as many as it has room for, `AirfieldFull` if
@@ -47,41 +47,39 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   finite and on the map, target objects must exist (`UnknownObject`) and an attack's target be destructible
   (`NotAttackable`); an Attack goes to the units whose weapon can hit the target's domain (`systems/combat.md
   > ValidTarget` 3), and none is `CannotHit(target)`: Twisters alone on a Peacekeeper. By the client's
-  own check (`combat::can_hit`, the target's domain as the player knows it, `Sim::known_domain`, as `Sim::aimed` has
-  it: a landed aircraft's is `combat::object_domain`'s to say), so that the two can't disagree: the client sends those
-  units after the target instead, and finds an Attack none can carry out an invalid target. A
-  Gather's target is a Space Crystals patch the player sees or remembers, with no plate on it
-  that the player knows of (`NotGatherable`; a remembered one judged by its record), a Drop Off's a drop-off of the
-  player's own (`NotDropOff`), and only the workers among the units
-  take either (`NoWorkers` if there is none; `sim/workers.rs`), a Drop Off only those that carry a load
-  (`NothingToDeliver` if none does). `Deploy { origin }` (see *Economy >
-  Beacon Deployment*) goes to the one Drone among the units (`NoWorkers` if none, `SeveralConstructors` if more: the
-  client picks one), with a site allowed as far as the player knows, its pending sites reserved
-  (`Unplaceable(PlacementProblem)`, not reported: `Sim::deploy_check`). `Enter(target)` (`systems/controls/commands.md > Enter`, `Sim::check_enter`) names the structure being entered,
-  the player's own (`NotOwned`): a Tunnel in operation, and goes to the units its tier lets in (`network::lets_in`: never to a unit whose type is one way, `OneWay` if all
-  are; `NoTransit` if none), or a building that holds units, not a site (`UnderConstruction`), and goes to
-  the units of the kinds it takes in (`NotAccepted` if none); anything else is `NotATunnel`. Any unit of the target's
-  owner may enter, whatever its type's faction. `Build { kind, origin, orientation }` (`Sim::check_build`) goes to the one unit among them that builds `kind` (`NoWorkers`, `SeveralConstructors`),
-  Shift-queued only to a unit with no Build yet (`ConstructorBusy`: each Agent takes one placement), and is paid for as
-  it is given (`InsufficientSupplies`), its site allowed as far as the player knows (`Unplaceable`, not reported:
-  `Sim::build_check`). Without `queue` the order replaces the unit's
-  queue and current order; with it, the order is
-  appended (a full queue drops it). Each order command is one group (`Sim::next_group`); a location order gives
-  each unit of a group its own destination (the magic box, see *Navigation*). What each order does is in
-  *Behaviours*.
-- **`Command::Ability { units, ability }`**: the units use an ability at once, beside their orders: no queue, no
-  Shift, no group, and their orders go on. `Ability::RiotShield { raise }` says which way rather than "toggle", so a
-  group and a replay mean the same whatever each unit's mode. `Ability::SetDropOff(node)` sets the workers'
-  AssignedDropOff to a drop-off of the player's own (`NotDropOff`), and does not interrupt the Drone's current action
-  (`factions/colonists/units/drone.md > Assigned Drop-off`). `Ability::Convert` flips the Legionnaires'
-  target form (see *Combat > Weapon Conversion*). `Ability::Amplify` (`factions/syndicate/units/laser_battery.md >
-  Amplify
-  (ability)`) marks each unit's next surge to use its whole battery (`Object::amplified`, cleared by that surge): at once, no
-  Shift, and it is no order, so the unit's orders go on and it fires nothing itself; the gate refuses it to a unit whose
-  attack has no surges (`Reject::LacksAbility`). A toggle switches its units' type at the press (*Object model >
-  Type and form*), so a second one reaches them whatever their state. The gate tolerates stale
-  selections as for orders (`TooManyUnits`, repeats, gone ids, `NotOwned`, `NoUnits`) and drops the units without
-  the ability (`Reject::LacksAbility` when none is left); it refuses no toggle for the state its units are in.
+  own check (`combat::can_hit`, the target's domain as the player knows it, `Sim::known_domain`, as `Sim::aimed` has it:
+  a landed aircraft's is `combat::object_domain`'s to say), so that the two can't disagree: the client sends those units
+  after the target instead, and finds an Attack none can carry out an invalid target. A Gather's target is a Space
+  Crystals patch the player sees or remembers, with no plate on it that the player knows of (`NotGatherable`; a
+  remembered one judged by its record), a Drop Off's a drop-off of the player's own (`NotDropOff`), and only the workers
+  among the units take either (`NoWorkers` if there is none; `sim/workers.rs`), a Drop Off only those that carry a load
+  (`NothingToDeliver` if none does). `Deploy { origin }` (see *Economy > Beacon Deployment*) goes to the one Drone among
+  the units (`NoWorkers` if none, `SeveralConstructors` if more: the client picks one), with a site allowed as far as
+  the player knows, its pending sites reserved (`Unplaceable(PlacementProblem)`, not reported: `Sim::deploy_check`).
+  `Enter(target)` (`systems/controls/commands.md > Enter`, `Sim::check_enter`) names the structure being entered, the
+  player's own (`NotOwned`): a Tunnel in operation, and goes to the units its tier lets in (`network::lets_in`: never to
+  a unit whose type is one way, `OneWay` if all are; `NoTransit` if none), or a building that holds units, not a site
+  (`UnderConstruction`), and goes to the units of the kinds it takes in (`NotAccepted` if none); anything else is
+  `NotATunnel`. Any unit of the target's owner may enter, whatever its type's faction. `Build { kind, origin,
+  orientation }` (`Sim::check_build`) goes to the one unit among them that builds `kind` (`NoWorkers`,
+  `SeveralConstructors`), Shift-queued only to a unit with no Build yet (`ConstructorBusy`: each Agent takes one
+  placement), and is paid for as it is given (`InsufficientSupplies`), its site allowed as far as the player knows
+  (`Unplaceable`, not reported: `Sim::build_check`). Without `queue` the order replaces the unit's queue and current
+  order; with it, the order is appended (a full queue drops it). Each order command is one group (`Sim::next_group`); a
+  location order gives each unit of a group its own destination (the magic box, see *Navigation*). What each order does
+  is in *Behaviours*.
+- **`Command::Ability { units, ability }`**: the units use an ability at once, beside their orders: no queue, no Shift,
+  no group, and their orders go on. `Ability::RiotShield { raise }` says which way rather than "toggle", so a group and
+  a replay mean the same whatever each unit's mode. `Ability::SetDropOff(node)` sets the workers' AssignedDropOff to a
+  drop-off of the player's own (`NotDropOff`), and does not interrupt the Drone's current action
+  (`factions/colonists/units/drone.md > Assigned Drop-off`). `Ability::Convert` flips the Legionnaires' target form (see
+  *Combat > Weapon Conversion*). `Ability::Amplify` (`factions/syndicate/units/laser_battery.md > Amplify (ability)`)
+  marks each unit's next surge to use its whole battery (`Object::amplified`, cleared by that surge): at once, no Shift,
+  and it is no order, so the unit's orders go on and it fires nothing itself; the gate refuses it to a unit whose attack
+  has no surges (`Reject::LacksAbility`). A toggle switches its units' type at the press (*Object model > Type and
+  form*), so a second one reaches them whatever their state. The gate tolerates stale selections as for orders
+  (`TooManyUnits`, repeats, gone ids, `NotOwned`, `NoUnits`) and drops the units without the ability
+  (`Reject::LacksAbility` when none is left); it refuses no toggle for the state its units are in.
 - **`Command::Production { objects, command }`** (`factions/gdo/structures/barracks.md >
   ObjectInterfaceState[Barracks]`, see *Production*): the producers are the player's objects among `objects` that
   produce units, found as an order's units are (stale and repeated ids dropped, `NotOwned`); none is
@@ -101,44 +99,42 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   player sees or remembers, as for an order's target (`UnknownObject`, `NotVisible`; the producer itself
   always). `Sim::validate` gives the interface the same answers for its buttons.
 - **`Command::Construction { objects, command }`** (`construction.rs`, `sim/construction.rs`): the player's constructors
-  carry out a `ConstructionCommand`: `Construct(kind)`, `CancelConstruction`, `CancelReady` or
-  `Place { origin, orientation }` (the top-left tile of the turned footprint; the orientation optional in files, as for
-  a debug spawn). The gate tolerates stale selections as for orders (`TooManyUnits`, repeats, gone ids, the player's
-  objects that construct nothing; `NotOwned` for anyone else's, `NoConstructor` when none is left), then goes through
-  them in id order: a Construct starts at each one that has the building on its list, is idle and can pay from what the
-  ones before it left, and is rejected with the first one's reason if none can (`CannotConstruct(kind)`,
-  `ConstructorBusy(id)`, `InsufficientCrystals`); a cancel goes to each one with something to cancel (`NotConstructing`,
-  `NothingReady`) and refunds it (`ConstructionCancelled`). A Place names one constructor (`SeveralConstructors`) holding a ready building (`NothingReady`), and is rejected with the placement check's first problem
-  (`Unplaceable(PlacementProblem)`), which is reported (above). Each object of a command is one constructor; the client
-  sends a command to the group the design says (no smart-casting). `WarpIn { kind, orientation }`
-  (see *Economy > Warp In*) names one Beacon of the player's (`NoConstructor`, `SeveralConstructors`),
-  not transforming itself (`ConstructorBusy`), a building of its list (`CannotConstruct`) and the bank to pay it
-  (`InsufficientCrystals`), and no position: its footprint is derived, and refused like a Place's (`Unplaceable`,
-  reported). `CancelTransform` goes to every transforming object of the player's named, in id order
-  (`NotTransforming` when none is).
-- **Targets must be known** (`core/vision.md > Explored >
-  Targeting remembered objects`): an order (Attack, Move to an object, Gather) or a rally point may name an object
-  the issuing player sees or remembers, else `Reject::NotVisible`. `Sim::target_view(player, id)` (`targets.rs`) is
-  the one view of it: `Visible`, `Remembered { position, footprint }` (a record out of the player's sight: the order
-  goes to the last-known position) or `Gone`. Whether the player sees an object is the one visibility query of the
-  object's holder (`Vision::sees` through `Sim::is_visible`; `World::sees` for the behaviours' snapshot, the one
-  ValidTarget goes by; `targets::Live::seen`), so that whatever else a player comes to see (the fog's
-  delay; an attacker revealed) reaches the targets too. It reads only the player's sight and records, so a remembered
-  object
-  destroyed in the fog is taken exactly as one that stands, and the gate's verdict leaks nothing. Remembered objects
-  stay unselectable (the GDO player's Supply Delivery Station excepted, `core/vision.md > Explored Selectability`).
-  The check is on the sim's vision, whatever the client draws (`--no-fog` is display only). A queued order passed
-  the gate when it was given; what its behaviour does if the target is out of sight when its turn comes is in
-  *Behaviours*.
-- **`Command::Tunnel { tunnel, command }`** (`TunnelCommand`; to which Expand; Upgrade and the cancels come to): the player's own Tunnel in operation (`NotOwned`,
-  `NotATunnel`). **`Eject { kind }`** (`factions/syndicate/tunnel_menus.md > EjectMenu`): the tier lets the kind out
-  (`NoTransit`), and a unit of the kind in the player's network is free to leave: not reserved on a queue already
-  (`NotInNetwork`) and past its transit delay (`InTransit`: **a reading**, the design's 2 s during which it can't be
-  ejected anywhere refuses the click rather than queueing the unit). The gate picks the one inside longest
-  (`Sim::next_out`, ties by id) and the command reserves it at the end of the Tunnel's queue.
-  The queue can't be cancelled, and goes with its Tunnel, its units staying in the network. **`Upgrade`**:
-  `Sim::can_upgrade` (*Tunnel upgrades*); **`Cancel`** ends the Tunnel's operation, an expansion or an
-  upgrade (`NoOperation`).
+  carry out a `ConstructionCommand`: `Construct(kind)`, `CancelConstruction`, `CancelReady` or `Place { origin,
+  orientation }` (the top-left tile of the turned footprint; the orientation optional in files, as for a debug spawn).
+  The gate tolerates stale selections as for orders (`TooManyUnits`, repeats, gone ids, the player's objects that
+  construct nothing; `NotOwned` for anyone else's, `NoConstructor` when none is left), then goes through them in id
+  order: a Construct starts at each one that has the building on its list, is idle and can pay from what the ones before
+  it left, and is rejected with the first one's reason if none can (`CannotConstruct(kind)`, `ConstructorBusy(id)`,
+  `InsufficientCrystals`); a cancel goes to each one with something to cancel (`NotConstructing`, `NothingReady`) and
+  refunds it (`ConstructionCancelled`). A Place names one constructor (`SeveralConstructors`) holding a ready building
+  (`NothingReady`), and is rejected with the placement check's first problem (`Unplaceable(PlacementProblem)`), which is
+  reported (above). Each object of a command is one constructor; the client sends a command to the group the design says
+  (no smart-casting). `WarpIn { kind, orientation }` (see *Economy > Warp In*) names one Beacon of the player's
+  (`NoConstructor`, `SeveralConstructors`), not transforming itself (`ConstructorBusy`), a building of its list
+  (`CannotConstruct`) and the bank to pay it (`InsufficientCrystals`), and no position: its footprint is derived, and
+  refused like a Place's (`Unplaceable`, reported). `CancelTransform` goes to every transforming object of the player's
+  named, in id order (`NotTransforming` when none is).
+- **Targets must be known** (`core/vision.md > Explored > Targeting remembered objects`): an order (Attack, Move to an
+  object, Gather) or a rally point may name an object the issuing player sees or remembers, else `Reject::NotVisible`.
+  `Sim::target_view(player, id)` (`targets.rs`) is the one view of it: `Visible`, `Remembered { position, footprint }`
+  (a record out of the player's sight: the order goes to the last-known position) or `Gone`. Whether the player sees an
+  object is the one visibility query of the object's holder (`Vision::sees` through `Sim::is_visible`; `World::sees` for
+  the behaviours' snapshot, the one ValidTarget goes by; `targets::Live::seen`), so that whatever else a player comes to
+  see (the fog's delay; an attacker revealed) reaches the targets too. It reads only the player's sight and records, so
+  a remembered object destroyed in the fog is taken exactly as one that stands, and the gate's verdict leaks nothing.
+  Remembered objects stay unselectable (the GDO player's Supply Delivery Station excepted, `core/vision.md > Explored
+  Selectability`). The check is on the sim's vision, whatever the client draws (`--no-fog` is display only). A queued
+  order passed the gate when it was given; what its behaviour does if the target is out of sight when its turn comes is
+  in *Behaviours*.
+- **`Command::Tunnel { tunnel, command }`** (`TunnelCommand`; to which Expand; Upgrade and the cancels come to): the
+  player's own Tunnel in operation (`NotOwned`, `NotATunnel`). **`Eject { kind }`**
+  (`factions/syndicate/tunnel_menus.md > EjectMenu`): the tier lets the kind out (`NoTransit`), and a unit of the kind
+  in the player's network is free to leave: not reserved on a queue already (`NotInNetwork`) and past its transit delay
+  (`InTransit`: **a reading**, the design's 2 s during which it can't be ejected anywhere refuses the click rather than
+  queueing the unit). The gate picks the one inside longest (`Sim::next_out`, ties by id) and the command reserves it at
+  the end of the Tunnel's queue. The queue can't be cancelled, and goes with its Tunnel, its units staying in the
+  network. **`Upgrade`**: `Sim::can_upgrade` (*Tunnel upgrades*); **`Cancel`** ends the Tunnel's operation, an expansion
+  or an upgrade (`NoOperation`).
 - **`Command::Holding { objects, command }`** (`HoldCommand`; *Object model > Buildings that hold
   units*): the player's buildings among `objects` that hold units take it, the player's other objects are ignored
   (`NotOwned` for another's, `NoHolders` if none is left). **`EjectAll`** (`factions/cults/structures/armory.md >
@@ -159,24 +155,24 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   with a cooldown casts only once it is over: the first in id order with the energy and no cooldown casts, and
   `CoolingDown` if every one with the energy waits; a Scan's point needs only be on the map (`AbilityArea::AnyPoint`,
   `OffMap` else, a point that isn't finite among them).
-- **Default orders** (`orders/resolution.rs`; `systems/controls/interface.md > RightClickResolution`): `resolve(Abilities, Aim)` is the one rule for what a unit does against a target
-  by default: the ground gives Move; a worker on a patch it can gather Gather, on its owner's drop-off Drop Off while
-  it carries a load (else a Move there); an own Tunnel whose tier lets the unit through Enter (`Abilities::transit` against `Aimed::transit`, `network::passes`), and so does an own building in operation that
-  takes the unit's kind in (`Aimed::accepts`, `Abilities::kind`); an enemy it can attack (its attack's
-  TargetDomain, the target
-  destructible, its mode letting it attack) Attack; anything else a Move to the object, which follows a unit (an
-  unarmed Drone follows an enemy, a shielded Peacekeeper too). `Sim::aimed(player, id)` is the target as the player
-  knows it (`Aimed`: enemy, destructible, domain, gatherable, drop-off, and `repair`, the kind of a
-  damaged own object; a remembered one by its record) and `Sim::default_order(unit, target)` the sim's answer; the rally
-  points use it (*Production > Rally points*), and the client's right-click calls `resolve` itself on what it shows
-  (*Client architecture > Command UI*).
-  `tests/default_order.rs` has the table of unit kinds against targets. The rules on an object are data:
-  `RULES`, a list of `Rule`s tried in order (Gather, GatherSupplies, DropOff, Enter, Assist, Repair, Attack), the
-  first that applies (`Rule::order`) giving the order; a new default order is a `Rule` in its place in the list
-  (Repair is after Enter and Assist: a damaged own building that the unit
-  can enter is entered; `Aimed::repair` against `repair::repairs`, *Economy > Repair*). **Unless it is
-  full**: the Enter row lets a building that holds units through to the Repair row while it has no room at the moment
-  of the click (`Aimed::full`: `Sim::room` is 0; everyone inside counted; reserved units included: `"a damaged enterable building that is **full at the moment of the click** resolves to`
+- **Default orders** (`orders/resolution.rs`; `systems/controls/interface.md > RightClickResolution`):
+  `resolve(Abilities, Aim)` is the one rule for what a unit does against a target by default: the ground gives Move; a
+  worker on a patch it can gather Gather, on its owner's drop-off Drop Off while it carries a load (else a Move there);
+  an own Tunnel whose tier lets the unit through Enter (`Abilities::transit` against `Aimed::transit`,
+  `network::passes`), and so does an own building in operation that takes the unit's kind in (`Aimed::accepts`,
+  `Abilities::kind`); an enemy it can attack (its attack's TargetDomain, the target destructible, its mode letting it
+  attack) Attack; anything else a Move to the object, which follows a unit (an unarmed Drone follows an enemy, a
+  shielded Peacekeeper too). `Sim::aimed(player, id)` is the target as the player knows it (`Aimed`: enemy,
+  destructible, domain, gatherable, drop-off, and `repair`, the kind of a damaged own object; a remembered one by its
+  record) and `Sim::default_order(unit, target)` the sim's answer; the rally points use it (*Production > Rally
+  points*), and the client's right-click calls `resolve` itself on what it shows (*Client architecture > Command UI*).
+  `tests/default_order.rs` has the table of unit kinds against targets. The rules on an object are data: `RULES`, a list
+  of `Rule`s tried in order (Gather, GatherSupplies, DropOff, Enter, Assist, Repair, Attack), the first that applies
+  (`Rule::order`) giving the order; a new default order is a `Rule` in its place in the list (Repair is after Enter and
+  Assist: a damaged own building that the unit can enter is entered; `Aimed::repair` against `repair::repairs`,
+  *Economy > Repair*). **Unless it is full**: the Enter row lets a building that holds units through to the Repair row
+  while it has no room at the moment of the click (`Aimed::full`: `Sim::room` is 0; everyone inside counted; reserved
+  units included: `"a damaged enterable building that is **full at the moment of the click** resolves to`
   `**Repair**"`). A unit whose type repairs nothing keeps the Enter, which ends at the door if the building is still
   full (the normal Full-building rule), as does an Enter given while it had room.
 - **Debug spawns and teleports of units** keep the unit invariants: a box on blocked ground or across the map's edge
@@ -186,27 +182,24 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   and change nothing.
 - **Game options** (`SimConfig`) are part of the game setup (`GameSetup::config`, see Sim scenarios and tests): the
   `Sim` keeps and hashes them, and the `Replay` records them with the setup; map files don't hold them. `debug` turns
-  debug commands on. `SimConfig::default()` has it off, as a real match will. The client turns it on
-  (`AppConfig::new`; off with `--no-debug`), editor play-tests run with it on, and so does `TestSim::new`
-  (`TestSim::with_config` or `ScenarioBuilder::config` for other options). `start_explored` (*Vision*) starts the map explored: off in `SimConfig::default()` and `SimConfig::DEBUG`, so the sim's
-  tests, the goldens and the client's test harness (`AppConfig::new`) start unexplored as before, and in a replay
-  recorded before it existed (`#[serde(default)]`, hashed only while on); the command line turns it on for every game
-  and play-test it launches (`cli::into_config`), `--unexplored` off.
-- `Command::Debug(DebugCommand::…)` covers `Spawn`, `Remove`, `SetPosition`, `SetAutoTargeting` (see
-  *Behaviours*), `SetResources` (any player's banks, see *Economy*; the gate checks that the player it names is in
-  the game, `UnknownPlayer`) and `SetTier` (a Tunnel's tier, `NoSuchTier` for a tier it has no row for or an object
-  without tiers; *Object model > The Syndicate*), and `SetAugmentation { id, augmentation }` (a unit's on
-  the map; as the Altar gives them; *Object model > The Cults* its HP follows its
-  MaxHP; and
-  `NotAugmentable` refuses Augmentations to a unit that can't have them; *Object model > Augmented stats*), and
-  `SetRules(rules)` (the game's rules from the next tick on, *Tunables > Generations*; `RulesStructural` for
-  rules of another structure, `RulesNotFinite` for a NaN or an infinity, `RulesFull` when no generation is left), for
-  development and QA. `Spawn`
-  places a tile-based object in an
-  `orientation`
-  (`BuildingOrientation`), which files may leave out: unturned is the default and isn't written, so replays from
-  before it load unchanged. It bypasses costs and rules, only works while `SimConfig::debug` is on, and
-  is never offered in a real match. A teleport sets `prev_pos = pos`, so nothing interpolates across the map.
+  debug commands on. `SimConfig::default()` has it off, as a real match will. The client turns it on (`AppConfig::new`;
+  off with `--no-debug`), editor play-tests run with it on, and so does `TestSim::new` (`TestSim::with_config` or
+  `ScenarioBuilder::config` for other options). `start_explored` (*Vision*) starts the map explored: off in
+  `SimConfig::default()` and `SimConfig::DEBUG`, so the sim's tests, the goldens and the client's test harness
+  (`AppConfig::new`) start unexplored as before, and in a replay recorded before it existed (`#[serde(default)]`, hashed
+  only while on); the command line turns it on for every game and play-test it launches (`cli::into_config`),
+  `--unexplored` off.
+- `Command::Debug(DebugCommand::…)` covers `Spawn`, `Remove`, `SetPosition`, `SetAutoTargeting` (see *Behaviours*),
+  `SetResources` (any player's banks, see *Economy*; the gate checks that the player it names is in the game,
+  `UnknownPlayer`) and `SetTier` (a Tunnel's tier, `NoSuchTier` for a tier it has no row for or an object without tiers;
+  *Object model > The Syndicate*), and `SetAugmentation { id, augmentation }` (a unit's on the map; as the Altar gives
+  them; *Object model > The Cults* its HP follows its MaxHP; and `NotAugmentable` refuses Augmentations to a unit that
+  can't have them; *Object model > Augmented stats*), and `SetRules(rules)` (the game's rules from the next tick on,
+  *Tunables > Generations*; `RulesStructural` for rules of another structure, `RulesNotFinite` for a NaN or an infinity,
+  `RulesFull` when no generation is left), for development and QA. `Spawn` places a tile-based object in an
+  `orientation` (`BuildingOrientation`), which files may leave out: unturned is the default and isn't written, so
+  replays from before it load unchanged. It bypasses costs and rules, only works while `SimConfig::debug` is on, and is
+  never offered in a real match. A teleport sets `prev_pos = pos`, so nothing interpolates across the map.
 - **Replay** = the `Scenario` (the map and the game setup, game options included) plus the `TickInputs` of every
   tick, empty ticks included, and state-hash checkpoints: `sc_sim::Replay` (serde) with `start`/`record`/`step`/`run`,
   and `record_checked`/`verify`/`run_checked` for the checkpoints (see Replays and golden hashes, which also covers
@@ -218,50 +211,43 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   ±∞, so the replay file would fail to load. Validate at the input layer.
 - **Events**: `SimEvent`s (`Spawned`, `Removed`, `SuppliesDelivered`, `MoveFailed`, `Attacked`, `Hit`, `Died`,
   `PatchDepleted`, `ProductionQueued`, `ProductionRefused`, `ProductionCancelled`, `ProductionWaiting`, `UnitProduced`,
-  `ConstructionCompleted`, `ConstructionCancelled`, `StructurePlaced`, `PlacementRefused`, `PlayerDefeated`,
-  `GameOver`, `KindChanged`, `TransformCompleted`, `TransformCancelled`, `ResourcesDelivered`, `DeployFailed`,
-  `TargetTooClose`, `SupplyStationEmpty`, `ProjectileLaunched`, `Blast`, `Missed`, `LocationTooClose`,
-  `ShroudStarted`, `ShroudEnded`, `ShroudReleased`, `Crushed`, …) are output
-  only, for effects,
-  sounds and
-  UI. The sim never reads them, and tells each to every player; the client shows a player only what they may
-  perceive of it (*Client architecture > Viewer events*). `ProjectileLaunched { shooter, target, from, to, lands_at }`
-  and `Blast { at, radius }` are a projectile leaving and landing; a blast's damage follows as a `Hit`
-  for each object it took, which the client draws nothing of, and `Died` (see *Client architecture > Visuals*,
-  Combat effects). A TailDisjointed shot is an `Attacked` on what it struck, its `to` the spot it
-  locked, or a `Missed { attacker, target, from, to }` when nothing was there: `target` is what it was aimed at, none
-  for the ground. `DeployFailed { drone, origin, problems }` is a Deploy that failed on arrival; the
-  client's feedback line says why (`command_ui/feedback.rs`). `TargetTooClose { unit, target }` is an Attack order that failed because its target is inside the MinRange of a unit that can't move,
-  or can't back off further; the feedback line says `"Target too close"`. So does it for
-  `LocationTooClose { unit, at }`, the same failure of an Attack Ground at the location `at`.
-  `SupplyStationEmpty { station, owner }` is a station whose last Supply was
-  picked up, for each player gathering there; the client's notice says so (`hud/notices.rs`).
-  `EnteredNetwork { unit, tunnel }` and `LeftNetwork { unit, tunnel }` are a unit leaving the map
-  for a Tunnel Network and coming back with its id: no `Removed` and no `Spawned` go with them. `EnterFailed { unit,
-  target, full }` is an Enter that ended without the unit going in, `full` when a building that holds units had no
-  room for it (the feedback line says `"No room inside"`). `EnteredBuilding { unit, building }`, `LeftBuilding { unit,
-  building }` and `Evacuated { unit, building }` are the same for a building that holds units: in, out
-  of its doorway by Eject All or a Release, and out inside its former footprint as it is destroyed, after its
-  `Removed` (and after the `KindChanged` of a unit whose training was finished).
-  `ReleaseQueued { producer, unit }` and `ReleaseCancelled { producer, unit }` are a pool building's
-  Release, queued and taken back by X or a refund; its trained unit is a `UnitProduced`. `AugmentQueued { producer,
-  unit, order }` and `AugmentCancelled { producer, unit, order, refund }` are an Altar's order, queued
-  and taken back; its unit out augmented is a `UnitProduced`. `BuildFailed {
-  worker, kind, origin, orientation, problems }`, `BuildRefunded { worker, kind, refund }`, `SiteStarted { worker,
-  site }`, `SiteCompleted { site, worker }`, `SiteCancelled { site, kind, refund }` and `LeftSite { worker, site }`
-  are a Build that failed on arrival, a Build refunded, and a site's life; `LeftSite` is its worker back
-  on the map with its id. `SiteBuilt { site }` is a site built from outside complete: no worker comes
-  out, its builders were never in.
-  `UpgradeStarted { tunnel, to, price }`, `UpgradeCompleted { tunnel, tier }` and `UpgradeCancelled { tunnel, to,
-  refund }` are a Tunnel upgrade's life; one destroyed mid-upgrade has no event of its own.
-  `ProductionWaiting { producer, reason }` is a producer whose unit at the front
-  began to wait for room under the army cap `reason`, raised once per wait: the placeholder of the design's notification.
-  `Sim::events()` holds only the latest step's events, and `Sim::new` discards the events from the scenario's
-  initial spawns. `Hit { attacker, target, damage, shield_damage }` says what a hit took of the target's HP and of
-  its Shields (see *Combat > Shields*). `KindChanged { id, from, to }` (`Sim::change_kind`) says that an object
-  changed its kind in place (a toggled unit's type at the press).
-  The client's response reads the objects themselves, so a replay's jump or a loaded game gets it too:
-  the object's visual is made anew with the new kind's mesh, size and tag (*Client architecture > Visuals*), it
+  `ConstructionCompleted`, `ConstructionCancelled`, `StructurePlaced`, `PlacementRefused`, `PlayerDefeated`, `GameOver`,
+  `KindChanged`, `TransformCompleted`, `TransformCancelled`, `ResourcesDelivered`, `DeployFailed`, `TargetTooClose`,
+  `SupplyStationEmpty`, `ProjectileLaunched`, `Blast`, `Missed`, `LocationTooClose`, `ShroudStarted`, `ShroudEnded`,
+  `ShroudReleased`, `Crushed`, …) are output only, for effects, sounds and UI. The sim never reads them, and tells each
+  to every player; the client shows a player only what they may perceive of it (*Client architecture > Viewer events*).
+  `ProjectileLaunched { shooter, target, from, to, lands_at }` and `Blast { at, radius }` are a projectile leaving and
+  landing; a blast's damage follows as a `Hit` for each object it took, which the client draws nothing of, and `Died`
+  (see *Client architecture > Visuals*, Combat effects). A TailDisjointed shot is an `Attacked` on what it struck, its
+  `to` the spot it locked, or a `Missed { attacker, target, from, to }` when nothing was there: `target` is what it was
+  aimed at, none for the ground. `DeployFailed { drone, origin, problems }` is a Deploy that failed on arrival; the
+  client's feedback line says why (`command_ui/feedback.rs`). `TargetTooClose { unit, target }` is an Attack order that
+  failed because its target is inside the MinRange of a unit that can't move, or can't back off further; the feedback
+  line says `"Target too close"`. So does it for `LocationTooClose { unit, at }`, the same failure of an Attack Ground
+  at the location `at`. `SupplyStationEmpty { station, owner }` is a station whose last Supply was picked up, for each
+  player gathering there; the client's notice says so (`hud/notices.rs`). `EnteredNetwork { unit, tunnel }` and
+  `LeftNetwork { unit, tunnel }` are a unit leaving the map for a Tunnel Network and coming back with its id: no
+  `Removed` and no `Spawned` go with them. `EnterFailed { unit, target, full }` is an Enter that ended without the unit
+  going in, `full` when a building that holds units had no room for it (the feedback line says `"No room inside"`).
+  `EnteredBuilding { unit, building }`, `LeftBuilding { unit, building }` and `Evacuated { unit, building }` are the
+  same for a building that holds units: in, out of its doorway by Eject All or a Release, and out inside its former
+  footprint as it is destroyed, after its `Removed` (and after the `KindChanged` of a unit whose training was finished).
+  `ReleaseQueued { producer, unit }` and `ReleaseCancelled { producer, unit }` are a pool building's Release, queued and
+  taken back by X or a refund; its trained unit is a `UnitProduced`. `AugmentQueued { producer, unit, order }` and
+  `AugmentCancelled { producer, unit, order, refund }` are an Altar's order, queued and taken back; its unit out
+  augmented is a `UnitProduced`. `BuildFailed { worker, kind, origin, orientation, problems }`, `BuildRefunded { worker,
+  kind, refund }`, `SiteStarted { worker, site }`, `SiteCompleted { site, worker }`, `SiteCancelled { site, kind, refund
+  }` and `LeftSite { worker, site }` are a Build that failed on arrival, a Build refunded, and a site's life; `LeftSite`
+  is its worker back on the map with its id. `SiteBuilt { site }` is a site built from outside complete: no worker comes
+  out, its builders were never in. `UpgradeStarted { tunnel, to, price }`, `UpgradeCompleted { tunnel, tier }` and
+  `UpgradeCancelled { tunnel, to, refund }` are a Tunnel upgrade's life; one destroyed mid-upgrade has no event of its
+  own. `ProductionWaiting { producer, reason }` is a producer whose unit at the front began to wait for room under the
+  army cap `reason`, raised once per wait: the placeholder of the design's notification. `Sim::events()` holds only the
+  latest step's events, and `Sim::new` discards the events from the scenario's initial spawns. `Hit { attacker, target,
+  damage, shield_damage }` says what a hit took of the target's HP and of its Shields (see *Combat > Shields*).
+  `KindChanged { id, from, to }` (`Sim::change_kind`) says that an object changed its kind in place (a toggled unit's
+  type at the press). The client's response reads the objects themselves, so a replay's jump or a loaded game gets it
+  too: the object's visual is made anew with the new kind's mesh, size and tag (*Client architecture > Visuals*), it
   stays selected with the same id as its new kind and its marker takes its new shape (*Selection*), and the panels
   re-resolve its type. The Warp In's own interface (its ghost, Cancel on its panel) is the client's; a converted
   Legionnaire gets the same response and nothing else.

@@ -17,8 +17,7 @@ tunables! {
     /// (`carry::ring_spots`), space units: the gap between a ring of spots round the carrier and its shape, between one
     /// ring and the next, and between two spots of a ring, at the least. Placeholder (not in the design:
     /// `factions/syndicate/units/subterranean_transport.md > Placeholder stats` says only that they come out around
-    /// it):
-    /// half the Proximity (`Orders::proximity_su`, 8 su), within which a unit boards.
+    /// it): half the Proximity (`Orders::proximity_su`, 8 su), within which a unit boards.
     unload_gap_su: f32 = 8.0 / 2.0,
     /// How many rings of spots round its carrier a passenger an Unload All puts on the map is tried at, the nearest
     /// first (`carry::ring_spots`): one for whom none has a free spot stays aboard (`systems/mechanics/carrying.md >

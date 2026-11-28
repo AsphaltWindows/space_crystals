@@ -100,8 +100,7 @@ fn six_guards_ejected_at_3_s_four_leave_buffed_and_two_unbuffed() {
 }
 
 /// First come first served by the tick each came in, not by id: five Guards, each a few ticks behind the one before,
-/// the
-/// lowest id the last in. The first four in take the four slots, each from its own tick; the last waits, its id the
+/// the lowest id the last in. The first four in take the four slots, each from its own tick; the last waits, its id the
 /// lowest, until the first in is done, and takes its slot in the tick after.
 #[test]
 fn the_first_in_take_the_slots_whatever_their_ids() {
@@ -217,8 +216,7 @@ fn a_unit_trained_into_the_network_queues_from_the_tick_it_is_finished() {
 }
 
 /// Each chamber adds its four slots to the network's: with two, nine Guards in together, eight take their turns at
-/// once,
-/// and the ninth begins once they are done.
+/// once, and the ninth begins once they are done.
 #[test]
 fn two_chambers_take_eight_at_a_time() {
     let mut t = started(rows(9, 2), 1);

@@ -82,11 +82,10 @@ fn train() -> Command {
 /// and places it at [`PLACE`], the Barracks refusing W until then (it requires an Arsenal); at [`TRAIN`] the Barracks
 /// queues three Rocketmen, all the bank, with a rally point east of it. At [`MOVE`] the three walk east, within their
 /// Range of both Sparrows and in sight of them, and fire normal missiles, which the circling Sparrows dodge (all but
-/// one: that one's burst of 32 su,
-/// in the air, grazed a Sparrow's corner for 0.34 HP), while the Sparrows' guns hit them when they circle within
-/// range. At [`LOCK`] they lock onto Sparrow 4 and, Shift-queued, onto Sparrow 5 (a queued order waits behind the
-/// lock): after LockOnDuration each fires locked missiles, which can't miss, and Sparrow 4 falls to
-/// three of them, each bursting on its centre ([`LOCKED_BURST`]); the locks on Sparrow 5 start at once, and it falls
+/// one: that one's burst of 32 su, in the air, grazed a Sparrow's corner for 0.34 HP), while the Sparrows' guns hit
+/// them when they circle within range. At [`LOCK`] they lock onto Sparrow 4 and, Shift-queued, onto Sparrow 5 (a queued
+/// order waits behind the lock): after LockOnDuration each fires locked missiles, which can't miss, and Sparrow 4 falls
+/// to three of them, each bursting on its centre ([`LOCKED_BURST`]); the locks on Sparrow 5 start at once, and it falls
 /// to three more. Every burst is in the air, fired at an aircraft, and none hits the Rocketmen under it. The Rocketmen
 /// all stand.
 pub(crate) fn gdo_anti_air() -> Game {

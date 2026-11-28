@@ -3,8 +3,7 @@
 //!   complete: it scans from its first tick;
 //! - `scans`: a Scan at an unexplored point shows the disc of 6 grid units round it for exactly 128 ticks, which then
 //!   turns Explored after the fog delay; at any point of the map, seen or not, and nowhere off it; the enemy's units
-//!   and
-//!   buildings in it are seen, an underground expansion stays hidden; two scans overlap;
+//!   and buildings in it are seen, an underground expansion stays hidden; two scans overlap;
 //! - `cooldown`: the station's next Scan is refused for 960 ticks, while another station scans (each press names the
 //!   ActiveGroup's one station);
 //! - `power`: at 30 generated for 51 consumed the cooldown takes 1632 ticks, about 102 s, and Generators that bring the

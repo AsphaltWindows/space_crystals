@@ -1,8 +1,8 @@
 //! The pool's shared paths, re-run on the Cathedral (`factions/cults/structures/cathedral.md > Placeholder stats`: the
 //! panel is like the Armory's, with InternalRecruitCapacity 10 counting reserved Recruits, so at most 10 orders
-//! queued): Release, Eject All and the reserved
-//! units, the capacity, the evacuation on destruction (`factions/cults/economy.md > Cults
-//! Building Mechanics > Evacuation on Destruction`), and the right-click that sends Recruits in.
+//! queued): Release, Eject All and the reserved units, the capacity, the evacuation on destruction
+//! (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`), and the right-click that sends
+//! Recruits in.
 
 use super::*;
 
@@ -11,9 +11,8 @@ const FOOTPRINT: (Vec2, Vec2) = (Vec2::new(768.0, 640.0), Vec2::new(960.0, 768.0
 
 /// A Release (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a no-op order, free,
 /// very fast, queued like any order; when it completes the reserved unit walks out of the exit unchanged): the
-/// Constitution Recruit of three
-/// comes out of side C a Recruit with its augmentation, 4 ticks after it is queued, the command's counting; a second
-/// Release finds none of its kind left. The Plain ones stay inside.
+/// Constitution Recruit of three comes out of side C a Recruit with its augmentation, 4 ticks after it is queued, the
+/// command's counting; a second Release finds none of its kind left. The Plain ones stay inside.
 #[test]
 fn a_release_lets_a_recruit_out_unchanged_after_4_ticks() {
     let mut t = base().start();
@@ -123,13 +122,13 @@ fn ten_queued_fill_the_cathedral_and_an_eleventh_recruit_is_refused() {
 }
 
 /// The evacuation on destruction (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`):
-/// everyone inside is evacuated alive, a Recruit
-/// mid-training comes out as a Recruit; a unit that had finished training and was waiting for the doorway comes
-/// out as the trained unit, with no refund; orders are cancelled with a full refund. The Cathedral's exit is
-/// walled off by Mountain, so a first Release's Recruit stays in its doorway: a Disciple trained then waits inside for
-/// it, a second Disciple is queued behind it, and a free Recruit waits. Destroyed, it lets the three out at once on its
-/// footprint: the waiting Disciple a Disciple, with its start's energy (and the tick's regeneration), unrefunded; the
-/// second's Recruit a Recruit, its 75 Space Crystals back; the free one as it was.
+/// everyone inside is evacuated alive, a Recruit mid-training comes out as a Recruit; a unit that had finished training
+/// and was waiting for the doorway comes out as the trained unit, with no refund; orders are cancelled with a full
+/// refund. The Cathedral's exit is walled off by Mountain, so a first Release's Recruit stays in its doorway: a
+/// Disciple trained then waits inside for it, a second Disciple is queued behind it, and a free Recruit waits.
+/// Destroyed, it lets the three out at once on its footprint: the waiting Disciple a Disciple, with its start's energy
+/// (and the tick's regeneration), unrefunded; the second's Recruit a Recruit, its 75 Space Crystals back; the free one
+/// as it was.
 #[test]
 fn a_cathedral_destroyed_lets_everyone_out_a_trained_disciple_a_disciple() {
     let mut rows: Vec<Vec<u8>> = (0..22).map(|_| vec![b'.'; 30]).collect();

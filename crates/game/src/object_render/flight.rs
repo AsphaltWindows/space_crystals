@@ -188,9 +188,8 @@ mod tests {
 
     /// A Sparrow that finishes at the Airstrip appears on the runway's B end and rolls into the air toward C. On its
     /// takeoff run (here toward the west, its run ending at x 100) a Sparrow is drawn on the ground until 128 su before
-    /// the
-    /// run's end, at half its flight's height 64 su before it, and at all of it at the end and past it; with no takeoff
-    /// run, at its flight; a Militant on the ground whatever.
+    /// the run's end, at half its flight's height 64 su before it, and at all of it at the end and past it; with no
+    /// takeoff run, at its flight; a Militant on the ground whatever.
     #[test]
     fn a_sparrow_on_its_takeoff_run_rolls_on_the_runway_then_rises_to_its_flight() {
         use sc_sim::mover::Takeoff;

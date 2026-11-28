@@ -1,10 +1,8 @@
 //! The Airstrip in the client (`factions/cults/structures/airstrip.md > Placeholder stats`): Recruits right-clicked
-//! into
-//! it, the selected Airstrip's door arrows
-//! along its runway, a kind of Recruit first, then KindMenu\[kind\], whose Q builds a Sparrow, which takes off along
-//! the runway and flies, its panel the BasicCombatUnit's. The panel as plain data is the unit tests'
-//! (`command_ui/interface/tests/airstrip.rs`), the training and the takeoff the sim's (`airstrip`),
-//! the arrows' and the runway's look theirs (`door_arrows/tests.rs`, `object_render/runway.rs`).
+//! into it, the selected Airstrip's door arrows along its runway, a kind of Recruit first, then KindMenu\[kind\], whose
+//! Q builds a Sparrow, which takes off along the runway and flies, its panel the BasicCombatUnit's. The panel as plain
+//! data is the unit tests' (`command_ui/interface/tests/airstrip.rs`), the training and the takeoff the sim's
+//! (`airstrip`), the arrows' and the runway's look theirs (`door_arrows/tests.rs`, `object_render/runway.rs`).
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -70,14 +68,12 @@ fn object(app: &App, id: u32) -> Option<sc_sim::Object> {
 }
 
 /// Training a Sparrow (`factions/cults/structures/airstrip.md > Placeholder stats`): 1 Recruit, 75 Space Crystals, 320
-/// frames
-/// (20 seconds). Selected, the Airstrip shows its door arrows, in at the middle of B and out at the middle of C, along
-/// its runway, and the pool buildings' DefaultState: each kind with its count of free Recruits
-/// inside, the kinds it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q Build
-/// Sparrow, whose hint names it and its price, A Release, Z Back. Q queues one Sparrow for 75 Space Crystals, the menu
-/// staying
-/// open; the Recruit that went in first comes out 320 frames later a Sparrow over the runway's B end, flying toward C,
-/// and its panel is the BasicCombatUnit's.
+/// frames (20 seconds). Selected, the Airstrip shows its door arrows, in at the middle of B and out at the middle of C,
+/// along its runway, and the pool buildings' DefaultState: each kind with its count of free Recruits inside, the kinds
+/// it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q Build Sparrow, whose hint names
+/// it and its price, A Release, Z Back. Q queues one Sparrow for 75 Space Crystals, the menu staying open; the Recruit
+/// that went in first comes out 320 frames later a Sparrow over the runway's B end, flying toward C, and its panel is
+/// the BasicCombatUnit's.
 #[test]
 fn q_q_builds_a_sparrow_that_takes_off_along_the_runway() {
     use ButtonLook::{Back, Common, Disabled};

@@ -24,12 +24,11 @@ fn current(sim: &Sim, n: u32) -> Option<OrderKind> {
 }
 
 /// The example of `factions/colonists/units/weapon_conversion.md > A toggle sets a target form`: 4 Sabres (active) and
-/// 6 Rifles selected; R makes 10 Rifles in one
-/// active group; R again at once makes all 10 target Sabre, including the original 6. The first R goes to the Sabres
-/// (the ActiveGroup, the client's choice), and all ten are of the Rifle's type at once; the second, to all ten in the
-/// next tick, makes all ten target the Sabre: the six Rifles convert, and the four, a frame into their conversion,
-/// finish it and convert back (8 frames). All ten end as Sabres. Pressed twice in one tick, the four never convert at
-/// all.
+/// 6 Rifles selected; R makes 10 Rifles in one active group; R again at once makes all 10 target Sabre, including the
+/// original 6. The first R goes to the Sabres (the ActiveGroup, the client's choice), and all ten are of the Rifle's
+/// type at once; the second, to all ten in the next tick, makes all ten target the Sabre: the six Rifles convert, and
+/// the four, a frame into their conversion, finish it and convert back (8 frames). All ten end as Sabres. Pressed twice
+/// in one tick, the four never convert at all.
 #[test]
 fn four_sabres_and_six_rifles_r_then_r_again_all_end_as_sabres() {
     let sabres = [1, 2, 3, 4];
@@ -74,12 +73,11 @@ fn four_sabres_and_six_rifles_r_then_r_again_all_end_as_sabres() {
 }
 
 /// The three cases of `factions/colonists/units/weapon_conversion.md > A toggle sets a target form`, one press reaching
-/// each: player 1's Rifle 1, which shoots
-/// player 2's Peacekeeper 2, was pressed while Firing and waits (it just takes the new target; if that is its current
-/// weapon again, it doesn't convert at all); Sabre 3 is a frame into its conversion (it finishes the 4 frames, then
-/// converts back); Sabre 4 has its rifle already (it converts back). The Rifle's shot under way lands, with its
-/// rifle (`> Eligibility`: the shot already under way still finishes), and it attacks on; each unit keeps its orders
-/// throughout, and one converting holds still.
+/// each: player 1's Rifle 1, which shoots player 2's Peacekeeper 2, was pressed while Firing and waits (it just takes
+/// the new target; if that is its current weapon again, it doesn't convert at all); Sabre 3 is a frame into its
+/// conversion (it finishes the 4 frames, then converts back); Sabre 4 has its rifle already (it converts back). The
+/// Rifle's shot under way lands, with its rifle (`> Eligibility`: the shot already under way still finishes), and it
+/// attacks on; each unit keeps its orders throughout, and one converting holds still.
 #[test]
 fn a_press_on_a_waiting_a_converting_and_a_converted_unit() {
     let mut t = builder()

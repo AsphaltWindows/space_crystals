@@ -47,8 +47,7 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
         turret: None,                            // TurretAttributes - None
         attack: Some(AttackAttrs {
             // AttackType: TailDisjointed (`systems/combat.md > AttackType`): the shot lands where the target was when
-            // Aiming
-            // ended. CanTargetGround: true (derived, `crate::combat::can_target_ground`).
+            // Aiming ended. CanTargetGround: true (derived, `crate::combat::can_target_ground`).
             attack_type: AttackType::TailDisjointed,
             target_domain: TargetDomain::Ground,   // TargetDomain: Ground
             target_type: TargetType::SingleTarget, // TargetType: SingleTarget
@@ -61,15 +60,14 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
             // FiringDuration: 4 frames, long enough for a walking infantry unit to step off the spot.
             firing_ticks: 4,
             // CooldownDuration: 6 frames, so that the rate of fire is the same as with a shorter FiringDuration
-            // (designer
-            // placeholder).
+            // (designer placeholder).
             cooldown_ticks: 6,
             reload_ticks: 8, // ReloadDuration: 8 frames
             surge: None,
         }),
         // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: its Unit Control cost is the
-        // Recruits it
-        // consumes: one, the Recruit an Armory trains it from (`factions/cults/structures/armory.md > Training`).
+        // Recruits it consumes: one, the Recruit an Armory trains it from (`factions/cults/structures/armory.md >
+        // Training`).
         unit_control_cost: Some(1),
         // `factions/cults/augmentation.md > Increments`: armed infantry (Militant, Gunner).
         augmentable: Some(Augmentable { unarmed: false }),

@@ -53,8 +53,7 @@
 //! same on the circles it backs along. Only the goal is reached so: a waypoint on the way to it that lies inside the
 //! circle is passed, the path going on from there (`super::follow`). A loop that the way ahead blocks presses on
 //! towards the waypoint, its turn's blocked parts dropped, rather than into what blocks it. Predictable, not optimal:
-//! no
-//! reversing by itself, no planned manoeuvres.
+//! no reversing by itself, no planned manoeuvres.
 //!
 //! **Without a goal** ([`Wheeled::coast`]) a unit that still has momentum brakes to rest along its facing, moving
 //! meanwhile (`Locomotion::Stopping`, which doesn't turn): a Stop order, an arrival within reach of an object, a failed

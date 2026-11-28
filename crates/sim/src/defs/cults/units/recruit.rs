@@ -56,12 +56,10 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
         }),
         // Its Unit Control: the one Recruit it is (`factions/cults/overview.md > CultsResources > Unit Control`;
         // `factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime`): every Cults unit (miners,
-        // builders,
-        // staff and army) counts against its originating hall's capacity.
+        // builders, staff and army) counts against its originating hall's capacity.
         unit_control_cost: Some(1),
         // `> Gathering`: Recruits gather Space Crystals and deliver them to Storage. One Gather job runs every worker;
-        // this is
-        // the Recruit's data.
+        // this is the Recruit's data.
         worker: Some(WorkerDef {
             crystals: LoadDef {
                 carry_capacity: 2,   // CarryCapacity: 2 Space Crystals per load
@@ -73,21 +71,17 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             supplies: None,
             shares_patches: true, // Patch sharing: any number of Recruits may mine the same patch
             // `> Gathering`, Which Storage: the own completed Storage nearest to the Recruit itself, edge to edge, when
-            // it
-            // finishes mining, at every return.
+            // it finishes mining, at every return.
             drop_off: DropOffChoice::EachReturn(Nearest::EdgeToEdge),
             // Placeholder (not in the design: the Recruit's sections name no search radius for a patch that runs out;
-            // the Drone's
-            // and the Agent's are 6 grid units, themselves placeholders).
+            // the Drone's and the Agent's are 6 grid units, themselves placeholders).
             search_radius: 6.0,
             // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: Drones only; other
-            // factions'
-            // workers (e.g. Cults Recruits) keep normal collision while mining.
+            // factions' workers (e.g. Cults Recruits) keep normal collision while mining.
             pass_through: false,
             // `> Building`: Recruits construct Cults buildings from outside the site and can assist in-progress
-            // construction;
-            // `> Constructs`, every building the design lists, in the order of their menu. A group shares one build
-            // (`factions/cults/economy.md > Build Command`).
+            // construction; `> Constructs`, every building the design lists, in the order of their menu. A group shares
+            // one build (`factions/cults/economy.md > Build Command`).
             builds: &[
                 ObjectKind::RecruitmentHall,
                 ObjectKind::Storage,
@@ -122,13 +116,10 @@ mod tests {
     use crate::defs::cults::tests::{assert_infantry, timings};
 
     /// The Cults' worker: LightInfantry, 24×24, MaxHP 40, no armour, SightRange 5, Groupable, MaxSpeed 4, with its
-    /// melee
-    /// attack for basic self-defense: FullyConnected Melee, ground only, single target, 3 damage at contact, one blow
-    /// every
-    /// 12 frames (Aim 2, Fire 8, Cooldown 1, Reload 1); Unit Control 1. `> Gathering`: 2 a load, 8 frames of mining and
-    /// 2
-    /// of unloading, reaches of 8 su, shared patches, normal collision, no Supplies; the Storage nearest to it at each
-    /// return. `> Building`: it builds every Cults building, a group sharing one build.
+    /// melee attack for basic self-defense: FullyConnected Melee, ground only, single target, 3 damage at contact, one
+    /// blow every 12 frames (Aim 2, Fire 8, Cooldown 1, Reload 1); Unit Control 1. `> Gathering`: 2 a load, 8 frames of
+    /// mining and 2 of unloading, reaches of 8 su, shared patches, normal collision, no Supplies; the Storage nearest
+    /// to it at each return. `> Building`: it builds every Cults building, a group sharing one build.
     #[test]
     fn the_recruit_follows_the_design() {
         let attack = assert_infantry(ObjectKind::Recruit);

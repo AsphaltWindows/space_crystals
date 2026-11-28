@@ -1,11 +1,10 @@
 //! The GDO's anti-air: the Rocketman (`factions/gdo/units/rocketman.md`) and the Arsenal
 //! (`factions/gdo/structures/arsenal.md`), through the gate. One test binary:
 //! - `anti_air`: Rocketmen can shoot down a Sparrow, and a circling Sparrow can sometimes dodge the normal missile
-//!   while
-//!   a locked one can't, with Sparrows spawned directly: locked Rocketmen shoot down two circling Sparrows, one lock
-//!   after the other; a circling Sparrow dodges the normal missiles and takes every locked one; and a strafing Sparrow,
-//!   which player 1's buildings keep in sight, falls to locks given again whenever none is under way, as a player
-//!   would;
+//!   while a locked one can't, with Sparrows spawned directly: locked Rocketmen shoot down two circling Sparrows, one
+//!   lock after the other; a circling Sparrow dodges the normal missiles and takes every locked one; and a strafing
+//!   Sparrow, which player 1's buildings keep in sight, falls to locks given again whenever none is under way, as a
+//!   player would;
 //! - `bursts`: the missiles' bursts of 32 su: one into a clump of infantry hits several and the shooter's own infantry
 //!   beside the target; one at a Sparrow that flies on bursts harmlessly in the air, over a ground unit it spares; a
 //!   locked one on a Sparrow in a group hits the neighbours too;

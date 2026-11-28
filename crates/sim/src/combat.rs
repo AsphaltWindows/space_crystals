@@ -214,14 +214,12 @@ pub(crate) fn weapon_of(form: ObjectKind) -> Option<&'static AttackAttrs> {
 }
 
 /// The domain `o`'s own attack threatens: its weapon's TargetDomain ([`weapon`]), if it has an attack it can use: a
-/// unit
-/// that attacks, a structure that attacks once complete (`Object::is_operational`: a site does nothing but cancel).
-/// What the auto-targeting scans rank first, threatening targets first
-/// (`systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`): the behaviours'
-/// (`orders::world`), and a structure's own pick ([`structures`]), whose
-/// snapshots add what a building's units inside threaten ([`Threats`]). Not an
-/// aircraft out of ammo (`crate::aircraft::armed`), which attacks nothing, nor one on an Airfield's slot,
-/// which holds fire there (`crate::aircraft::may_fire`).
+/// unit that attacks, a structure that attacks once complete (`Object::is_operational`: a site does nothing but
+/// cancel). What the auto-targeting scans rank first, threatening targets first (`systems/controls/behaviors.md >
+/// BaseAutoTargeting > Target Selection Priority`): the behaviours' (`orders::world`), and a structure's own pick
+/// ([`structures`]), whose snapshots add what a building's units inside threaten ([`Threats`]). Not an aircraft out of
+/// ammo (`crate::aircraft::armed`), which attacks nothing, nor one on an Airfield's slot, which holds fire there
+/// (`crate::aircraft::may_fire`).
 pub(crate) fn threat(o: &Object) -> Option<TargetDomain> {
     weapon_in_hand(o)
         .filter(|_| o.attack.is_some() && o.is_operational() && crate::aircraft::may_fire(o))
@@ -244,11 +242,10 @@ pub struct AttackState {
     /// [`AttackState::target`] is set. Left out of files while unset, and out of the hash.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub location: Option<Vec2>,
-    /// A unit's turret, its facing and its LockedTarget ([`turret`]): for a unit
-    /// with TurretAttributes, from the first time its turret locks or turns. Its attack sequence runs at the
-    /// LockedTarget,
-    /// not at [`AttackState::target`], which stays what its base's behaviour engages. Left out of files while unset,
-    /// and out of the hash, as the location.
+    /// A unit's turret, its facing and its LockedTarget ([`turret`]): for a unit with TurretAttributes, from the first
+    /// time its turret locks or turns. Its attack sequence runs at the LockedTarget, not at [`AttackState::target`],
+    /// which stays what its base's behaviour engages. Left out of files while unset, and out of the hash, as the
+    /// location.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub turret: Option<TurretState>,
     /// The Target Lock under way, locking or locked ([`target_lock`], `factions/gdo/units/rocketman.md > Target

@@ -16,10 +16,9 @@
 //!      the map some other way.
 //!   2. **The leash** ([`Fall::Leash`]): its Silhouette more than its type's leash from its operator's, edge to edge
 //!      like every range (`systems/combat.md > Range Measurement`), as phase 5d left them: it falls and explodes. Its
-//!      explosion, its attack's blast
-//!      (`combat::Projectile::dropped`), lands where it fell, in this tick's phase 5e, at the leash's edge, give or
-//!      take a tick's flight: on the ground units there, whoever owns them (`systems/combat.md > AoEDamage`, friendly
-//!      fire), never on air units (the explosion targets ground units only).
+//!      explosion, its attack's blast (`combat::Projectile::dropped`), lands where it fell, in this tick's phase 5e, at
+//!      the leash's edge, give or take a tick's flight: on the ground units there, whoever owns them
+//!      (`systems/combat.md > AoEDamage`, friendly fire), never on air units (the explosion targets ground units only).
 //!   3. **The battery** ([`Fall::Battery`]): its type's frames after the launch (20 s, 320 frames), it falls
 //!      without exploding, in the tick [`Tether::battery_until`].
 //!

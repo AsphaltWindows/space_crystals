@@ -1,11 +1,10 @@
-//! A worker's walk to the site of what it builds (`core/entities.md > Placement Validation > Worker-Built
-//! Structures`: one walk and one
-//! arrival for every worker build): a Drone's Deploy (`crate::deploy`): the Drone walks
-//! to the centre of the Beacon's footprint and starts deploying when it gets there, and a Build order
-//! (`OrderKind::Build`: an Agent's Tunnel, `crate::construction::site`). The walk is a move to the footprint's centre;
-//! the behaviour only decides when it is over, and never completes the order itself: the step right after phase 5a
-//! does (`Sim::step_deployments`), by starting the deployment or the site, or by failing the order, with the events
-//! and the changes of the game that a behaviour may not make.
+//! A worker's walk to the site of what it builds (`core/entities.md > Placement Validation > Worker-Built Structures`:
+//! one walk and one arrival for every worker build): a Drone's Deploy (`crate::deploy`): the Drone walks to the centre
+//! of the Beacon's footprint and starts deploying when it gets there, and a Build order (`OrderKind::Build`: an Agent's
+//! Tunnel, `crate::construction::site`). The walk is a move to the footprint's centre; the behaviour only decides when
+//! it is over, and never completes the order itself: the step right after phase 5a does (`Sim::step_deployments`), by
+//! starting the deployment or the site, or by failing the order, with the events and the changes of the game that a
+//! behaviour may not make.
 //!
 //! The sites of these orders, current and queued, are the lingering build ghosts (`core/entities.md > Placement
 //! Validation > Lingering build ghosts`; [`PendingBuild`], `Sim::pending_builds`): [`build_site`] says what an order

@@ -7,8 +7,8 @@
 //!   Construction begins with the partially-built Tunnel at the location and the Agent inside it. The Tunnel
 //!   starts at 10% HP (ConstructionHP Rule), and the Agent is untargetable throughout construction. The
 //!   structure comes into the game on its footprint, which phase 5b claims, at the rule's maximum HP; the Agent leaves
-//!  the map for it (`Sim::take_off_map`, `network::Place::Site`), and keeps its load, in the site
-//!  and in the network. The site is a new object, so its first frame is the next tick's
+//!   the map for it (`Sim::take_off_map`, `network::Place::Site`), and keeps its load, in the site
+//!   and in the network. The site is a new object, so its first frame is the next tick's
 //!   (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`): the maximum is 10% at the end of the arrival's tick and the
 //!   whole after the site's frames.
 //! - **The frames** ([`Sim::step_sites`], in the economy phase beside the transformations): one a tick (the Agent must
@@ -21,10 +21,10 @@
 //!   completes a Tunnel can be ejected at once, `factions/syndicate/tunnels.md >
 //!   Tunnel Network`).
 //! - **Cancel** ([`Sim::cancel_site`], `ConstructionCommand::CancelConstruction` on the site: It does nothing but
-//!  Cancel): the site goes, refunded at the current top price (construction and
-//!  upgrade cancels refund the current top price), and the Agent comes out.
+//!   Cancel): the site goes, refunded at the current top price (construction and
+//!   upgrade cancels refund the current top price), and the Agent comes out.
 //! - **Destruction** (`Sim::remove_objects`): The Agent survives and emerges at the location. The Tunnel is lost and
-//!  any Supplies spent are lost.
+//!   any Supplies spent are lost.
 //!
 //! Wherever the site goes, the Agent comes out at the centre of the footprint, now free, and then idles:
 //! the removal path's rule for a unit held at a removed object
@@ -82,8 +82,7 @@ impl Sim {
     /// A site built from outside (`Builder::Recruits`) does a frame for each of its builders within reach of its
     /// footprint in the tick (`spot_work::counts`: the units on an Assist of it there), so that n of them build n times
     /// as fast (`factions/cults/economy.md > BaseConstructionTime Scaling`: 2 Recruits halve it, 3 take a third, and so
-    /// on),
-    /// and none with none: progress stalls at its current value when all Recruits are pulled off, with no decay
+    /// on), and none with none: progress stalls at its current value when all Recruits are pulled off, with no decay
     /// (`factions/cults/economy.md > Cults Building Mechanics`), its HP as it was.
     pub(super) fn step_sites(&mut self, first_new: ObjectId) {
         let builders = match self.objects.values().any(Object::is_built_from_outside) {

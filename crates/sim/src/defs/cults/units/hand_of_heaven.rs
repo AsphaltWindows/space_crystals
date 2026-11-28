@@ -53,8 +53,7 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
         // Turret: a TurnAngle of 20° total, so the launcher barely turns, and to aim at most targets the vehicle must
-        // stop and
-        // turn its hull to face them.
+        // stop and turn its hull to face them.
         turret: Some(TurretAttrs {
             turn_angle: 20.0 * PI / 180.0,
             turn_rate: 4.0 * PI / 180.0,

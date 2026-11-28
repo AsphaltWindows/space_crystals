@@ -2,8 +2,7 @@
 //! building, its ghost shows an arrow at each doorway (in at an entrance, out at an exit, two-way at a single door used
 //! both ways), turning and flipping with the ghost; the same arrows show on a placed building while it is selected. The
 //! placement ghost draws them (`crate::placement::ghost`), and so do the selected buildings
-//! (`crate::selection::doors`),
-//! both from [`door_arrows`].
+//! (`crate::selection::doors`), both from [`door_arrows`].
 //!
 //! The doorways are the ones the sim lets units in and out by, from each type's defs, wherever its sides face as it
 //! is placed (`sc_sim::sides`):

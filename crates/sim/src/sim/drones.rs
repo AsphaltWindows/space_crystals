@@ -114,8 +114,7 @@ impl Sim {
     /// The removal path (`Sim::remove_objects`), for the objects `ids` about to leave the game: the drones their
     /// operators take along, those not among `ids`, in the order of their operators in `ids`. Each falls without
     /// exploding (`crate::tether`: when its operator dies the Drone falls, without an explosion), with a
-    /// `SimEvent::DroneFell`
-    /// and a `SimEvent::Died`.
+    /// `SimEvent::DroneFell` and a `SimEvent::Died`.
     pub(super) fn drones_of(&mut self, ids: &[ObjectId]) -> Vec<ObjectId> {
         let taken: Vec<(ObjectId, ObjectId)> = (ids.iter())
             .filter_map(|&operator| Some((self.objects.get(&operator)?.drone?, operator)))

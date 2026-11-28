@@ -82,9 +82,8 @@ pub struct UnitDef {
     /// `systems/units.md > AttackAttributes`: `None` for units that can't attack.
     pub attack: Option<AttackAttrs>,
     /// `factions/gdo/overview.md > Unit Control`, a unit's `UnitControlCost`: GDO units, and the Cults', whose cost is
-    /// the
-    /// number of Recruits consumed to produce it
-    /// (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`): 1 for each infantry unit.
+    /// the number of Recruits consumed to produce it (`factions/cults/structures/recruitment_hall.md > Unit Control
+    /// Tracking`): 1 for each infantry unit.
     pub unit_control_cost: Option<u32>,
     /// `factions/syndicate/tunnels.md`, a unit's `TunnelSpaceCost`: Syndicate units only.
     pub tunnel_space_cost: Option<u32>,
@@ -108,10 +107,8 @@ pub struct UnitDef {
     pub augmentable: Option<Augmentable>,
     /// What it repairs (`crate::repair`): the Recruit and the Field Engineer their owner's buildings and vehicles, the
     /// Agent its owner's Tunnels and Laser Turrets. `None` for a type that repairs nothing. A unit's, not a worker's:
-    /// the
-    /// Field Engineer repairs but gathers nothing (`factions/gdo/units/field_engineer.md > Abilities`). Optional in
-    /// files:
-    /// none.
+    /// the Field Engineer repairs but gathers nothing (`factions/gdo/units/field_engineer.md > Abilities`). Optional in
+    /// files: none.
     #[serde(default)]
     pub repairs: Option<RepairDef>,
     /// The spells it casts on its energy pool (`ObjectDef::energy`, `crate::energy`), in its panel's order:
@@ -121,8 +118,7 @@ pub struct UnitDef {
     pub spells: &'static [SpellDef],
     /// `systems/units.md > Air Collision > SeparationRadius`: the distance at which air-to-air repulsion activates, per
     /// unit type, circular, space units (`movement::air`). Only air units have one; `None` for every other type.
-    /// Optional
-    /// in files: none.
+    /// Optional in files: none.
     #[serde(default)]
     pub separation_radius: Option<f32>,
     /// Its Target Lock (`factions/gdo/units/rocketman.md > Target Lock`, `combat::target_lock`): the
@@ -132,8 +128,7 @@ pub struct UnitDef {
     /// Its stock (`crate::stock`): the Drone Operator's drones. `None` for every other type.
     pub stock: Option<StockDef>,
     /// Its leash and battery, for a unit its launcher keeps on a leash (`crate::tether`): the operator's drone. `None`
-    /// for
-    /// every other type.
+    /// for every other type.
     pub tether: Option<TetherDef>,
     /// How long the unit takes to rise out of a Tier 3 Tunnel's air exit door, and to descend into its air entry door,
     /// ticks (`Mover::rise`, `orders::state::Enter::descent`): the Phantom's 16
@@ -145,14 +140,12 @@ pub struct UnitDef {
     /// whose weapon never runs out.
     pub ammo: Option<AmmoDef>,
     /// Its deploy into its pair's other type, for a unit of a vehicle deploy pair (`crate::vehicle_deploy`): the
-    /// Artillery
-    /// Rig's two types (`factions/gdo/units/artillery_rig.md > Modes`), one row on each. `None` for every other type.
+    /// Artillery Rig's two types (`factions/gdo/units/artillery_rig.md > Modes`), one row on each. `None` for every
+    /// other type.
     pub vehicle_deploy: Option<VehicleDeploy>,
     /// Its tanks, for a unit that lays patches on the ground while a toggle is on (`crate::patches`): the
-    /// Shadebringer's
-    /// Sludge (`factions/syndicate/units/shadebringer.md > Charges and recharging`), and its Cover's; at most one of
-    /// each
-    /// kind ([`TankDef::lays`]). Empty for every other type.
+    /// Shadebringer's Sludge (`factions/syndicate/units/shadebringer.md > Charges and recharging`), and its Cover's; at
+    /// most one of each kind ([`TankDef::lays`]). Empty for every other type.
     #[serde(deserialize_with = "super::leak::slice")]
     pub tanks: &'static [TankDef],
     /// Its part in the supply loop, for a Supply Chopper (`crate::supply_run`): it carries Supplies, and lands
@@ -160,13 +153,12 @@ pub struct UnitDef {
     pub supply_chopper: Option<SupplyChopperDef>,
     /// Its own Domain, in place of its base's (read through [`UnitDef::domain()`]): the Subterranean Transport's
     /// above-ground type, a DrillUnit (`systems/units.md > DrillUnit`) that drives out of the Tunnel in its
-    /// above-ground
-    /// mode, behaving as a tracked vehicle (`factions/syndicate/units/subterranean_transport.md > Above-ground mode`):
-    /// Ground. `None` for every other type, the Transport's burrowed one among them, which has its base's.
+    /// above-ground mode, behaving as a tracked vehicle (`factions/syndicate/units/subterranean_transport.md >
+    /// Above-ground mode`): Ground. `None` for every other type, the Transport's burrowed one among them, which has its
+    /// base's.
     pub domain: Option<Domain>,
     /// Whether its moves crush, in place of its base's `UnitBaseDef::crushes` (read through [`UnitDef::crushes()`]):
-    /// the
-    /// Transport's above-ground type, which crushes enemy Light Infantry like any tracked vehicle
+    /// the Transport's above-ground type, which crushes enemy Light Infantry like any tracked vehicle
     /// (`factions/syndicate/units/subterranean_transport.md > Above-ground mode`); underground it crushes nothing, its
     /// burrowed type its base's. `None` for every other type.
     pub crushes: Option<bool>,
@@ -175,10 +167,8 @@ pub struct UnitDef {
     /// push-apart nudge. `None` for every other type, the burrowed Transport's among them.
     pub yields: Option<bool>,
     /// Its hold, for a carrier (`crate::carry`): the Subterranean Transport's, both of its types, whose passengers
-    /// travel
-    /// along inside it and stay aboard (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel
-    /// Network
-    /// loaded`). `None` for every other type.
+    /// travel along inside it and stay aboard (`factions/syndicate/units/subterranean_transport.md > Entering the
+    /// Tunnel Network loaded`). `None` for every other type.
     pub carries: Option<CarrierDef>,
     /// Whether it is a satellite: unmanned, so no Null Chamber buff (`network::services::manned`;
     /// `factions/syndicate/units/prism.md > Manned - no (no Null Chamber buff)`), and seeing through smoke
@@ -200,8 +190,7 @@ pub struct UnitDef {
     pub landing: Option<LandingDef>,
     /// Its relaying part, for a unit that relays its attack through its owner's Prisms (`crate::relay`;
     /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`). `None` for every type but the
-    /// Laser
-    /// Battery (Deployed): only a deployed Laser Battery can relay.
+    /// Laser Battery (Deployed): only a deployed Laser Battery can relay.
     pub relaying: Option<RelayingDef>,
     /// Its relay part, for a unit that relays the relaying units' attack and is armed as a relay's target
     /// (`crate::relay`; `factions/syndicate/units/prism.md`). `None` for every type but the Prism.
@@ -238,11 +227,9 @@ pub struct LandingDef {
     /// enough for its progress to fit (`Ruleset::check`).
     pub takeoff_ticks: u32,
     /// It lands on runways (`landing::Spot::Runway`; `systems/mechanics/aircraft_landing.md > Runway`): on an own
-    /// runway
-    /// it is ordered onto (`OrderKind::Land`), touching down along it in its landing time, and, made at one, it appears
-    /// landed on it (`factions/cults/units/pilgrim.md > On the runway`). It takes off from one on its take-off run,
-    /// never
-    /// straight up.
+    /// runway it is ordered onto (`OrderKind::Land`), touching down along it in its landing time, and, made at one, it
+    /// appears landed on it (`factions/cults/units/pilgrim.md > On the runway`). It takes off from one on its take-off
+    /// run, never straight up.
     pub runway: bool,
 }
 
@@ -406,11 +393,9 @@ pub struct VehicleDeploy {
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Augmentable {
     /// Whether the unit is unarmed: infantry whose attack is an unarmed melee attack, currently only the Recruit. It
-    /// gets
-    /// the whole of each increment. The others are armed: they receive only the MaxHP part of Constitution increments
-    /// and
-    /// only the movement-speed part of Metabolism increments (the Militant and the Gunner; the Disciple, which has no
-    /// weapon, counts as armed for Augmentation: `factions/cults/units/disciple.md > AttackAttributes`).
+    /// gets the whole of each increment. The others are armed: they receive only the MaxHP part of Constitution
+    /// increments and only the movement-speed part of Metabolism increments (the Militant and the Gunner; the Disciple,
+    /// which has no weapon, counts as armed for Augmentation: `factions/cults/units/disciple.md > AttackAttributes`).
     pub unarmed: bool,
 }
 
@@ -420,10 +405,9 @@ impl UnitDef {
     }
 
     /// Its Domain (`systems/units.md > UnitBase > Domain`): its own (its field `domain`), else its base's. Every reader
-    /// of
-    /// a type's domain asks this: targeting (`combat::kind_domain`), the collision layers, the grids and the gate's
-    /// spots;
-    /// a landed aircraft is a Ground target by its object (`combat::object_domain`), and stays on its type's air layer.
+    /// of a type's domain asks this: targeting (`combat::kind_domain`), the collision layers, the grids and the gate's
+    /// spots; a landed aircraft is a Ground target by its object (`combat::object_domain`), and stays on its type's air
+    /// layer.
     pub fn domain(&self) -> Domain {
         self.domain.unwrap_or(self.base_def().domain)
     }
@@ -448,8 +432,7 @@ impl UnitDef {
     }
 
     /// Whether the unit has a turret: its TurretAttributes are set (`systems/units.md > CanHaveTurret`). Its attack
-    /// source
-    /// is then the turret, otherwise its base (`systems/combat.md > AttackAttributes`).
+    /// source is then the turret, otherwise its base (`systems/combat.md > AttackAttributes`).
     pub fn has_turret(&self) -> bool {
         self.turret.is_some()
     }

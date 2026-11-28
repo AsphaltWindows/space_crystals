@@ -54,11 +54,10 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// [`ORDERS`] it queues one order of each type, Enhanced Constitution (25 Space Crystals, 48 frames), Improved
 /// Metabolism (25, 48) and Both (50, 96), all its 100 Space Crystals, each of the next Militant in
 /// (`factions/cults/augmentation.md > Altar > Augmentation Orders`: the next eligible unit in StoredUnits is reserved).
-/// They come out in turn, 48, 96 and
-/// 192 frames later, with the Augmentations and the MaxHP of [`AUGMENTED`], at full HP (the unit's MaxHP is
-/// recomputed), and make for the rally point. At [`ATTACK`] two Agents of player 2's (ids 5 and 6)
-/// AttackMove onto it: the Militants outrange them, 4 grid units to 2, and kill both. The Agents go for the Enhanced
-/// Constitution Militant, which comes through at 15 of its 60 HP; the two others are unhurt.
+/// They come out in turn, 48, 96 and 192 frames later, with the Augmentations and the MaxHP of [`AUGMENTED`], at full
+/// HP (the unit's MaxHP is recomputed), and make for the rally point. At [`ATTACK`] two Agents of player 2's (ids 5
+/// and 6) AttackMove onto it: the Militants outrange them, 4 grid units to 2, and kill both. The Agents go for the
+/// Enhanced Constitution Militant, which comes through at 15 of its 60 HP; the two others are unhurt.
 pub(crate) fn cults_altar() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(28, 12)).spawn(ObjectKind::Altar, Some(P1), SpawnAt::Tile(TilePos::new(12, 5)));

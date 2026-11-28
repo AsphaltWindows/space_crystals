@@ -108,7 +108,7 @@ pub(crate) fn rotation_step(rotation: f32) -> u8 {
 impl World<'_> {
     /// Whether `view` is within the reach of `scan` from `unit`:
     /// - [`Scan::Sight`]: within the unit's acquisition reach ([`Acquisition`]), and beyond its MinRange, the gap
-    ///  between their shapes (`systems/combat.md > Range Measurement`).
+    ///   between their shapes (`systems/combat.md > Range Measurement`).
     /// - [`Scan::Weapon`]: within Range and beyond MinRange, the gap between their shapes (`combat::within_range`).
     pub(crate) fn within(&self, unit: &Unit, attrs: &AttackAttrs, scan: Scan, view: &View) -> bool {
         let gap = unit.shape().gap(&view.shape);

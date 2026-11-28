@@ -7,9 +7,8 @@
 //! field, and every Drone keeps delivering. Under hard collision the field gridlocks from 12 Drones on.
 //!
 //! **Asserted here**: the four starting Drones; 24 Drones for 5 minutes with every Drone delivering, the income of the
-//! crowded field, no Space Crystal lost or made
-//! and no dangling reference; the field that was the smallest gridlock; and the movement invariants throughout
-//! (`TestSim`, every tick: I1 lets only gathering Drones overlap).
+//! crowded field, no Space Crystal lost or made and no dangling reference; the field that was the smallest gridlock;
+//! and the movement invariants throughout (`TestSim`, every tick: I1 lets only gathering Drones overlap).
 //!
 //! `saturation_curve` prints the measurements. **With DragMovement** (nothing here
 //! is tuned to the design's table, `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`), with the Drone's

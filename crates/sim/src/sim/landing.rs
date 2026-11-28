@@ -233,18 +233,16 @@ impl Sim {
     }
 
     /// `ExitRule::Pad`: `producer`'s finished aircraft comes into the game landed on the first slot of the Airfield
-    /// that no aircraft takes (`landing::claims`: New aircraft appear **landed on a free
-    /// slot**; they take off for the Airfield's rally point, and with no rally point they stay landed), down and full,
-    /// facing its rally point if it has one (east if not, or if the rally point is on its slot), with the order its
-    /// rally point gives, which lifts it off in its first tick (`landing::take_off`). It uses no doorway
-    /// (`core/entities.md > Structure Type > Exit Doorway`: Aircraft are not covered by this rule). While no
-    /// slot is free (an aircraft rebased elsewhere still on one, or one rising from it: `landing::claims`), it stays
-    /// inside, finished, as a unit behind an occupied doorway does (`Sim::release_unit`;
-    /// `systems/mechanics/aircraft_landing.md > Assigned base`: with no free spot the finished aircraft waits inside).
-    /// It
-    /// is assigned to the Airfield that built it (`systems/mechanics/aircraft_landing.md > Assigned base`). A producer
-    /// with
-    /// no landing slots (no Airfield) lets it out over its centre, in the air.
+    /// that no aircraft takes (`landing::claims`: New aircraft appear **landed on a free slot**; they take off for the
+    /// Airfield's rally point, and with no rally point they stay landed), down and full, facing its rally point if it
+    /// has one (east if not, or if the rally point is on its slot), with the order its rally point gives, which lifts
+    /// it off in its first tick (`landing::take_off`). It uses no doorway (`core/entities.md > Structure Type > Exit
+    /// Doorway`: Aircraft are not covered by this rule). While no slot is free (an aircraft rebased elsewhere still on
+    /// one, or one rising from it: `landing::claims`), it stays inside, finished, as a unit behind an occupied doorway
+    /// does (`Sim::release_unit`; `systems/mechanics/aircraft_landing.md > Assigned base`: with no free spot the
+    /// finished aircraft waits inside). It is assigned to the Airfield that built it
+    /// (`systems/mechanics/aircraft_landing.md > Assigned base`). A producer with no landing slots (no Airfield) lets
+    /// it out over its centre, in the air.
     pub(super) fn release_onto_slot(&mut self, producer: ObjectId) {
         let Some(building) = self.objects.get(&producer) else {
             return;

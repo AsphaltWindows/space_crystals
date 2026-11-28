@@ -17,8 +17,7 @@ crate::tuning::tunables! {
     tunnel_space_cap: u32 = 200,
 
     /// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: the unused tunnel-region cells that make one
-    /// Tunnel
-    /// Space, rounded down to a whole number (`economy::army`).
+    /// Tunnel Space, rounded down to a whole number (`economy::army`).
     cells_per_tunnel_space: u32 = 4,
 }
 

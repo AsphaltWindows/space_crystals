@@ -30,8 +30,7 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
         // SymmetryType ABAC, EntranceSide B, ExitSide C, like the production and research buildings; participants leave
-        // one
-        // at a time: its sides, `holds`'.
+        // one at a time: its sides, `holds`'.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
@@ -39,8 +38,7 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
         site: Some(SHRINE_SITE),
         requires: &[ObjectKind::Temple], // TechPrerequisite - player owns at least one Temple
         // `> Ritual Participation`: only Recruits can participate, and they are not consumed; in at B, out of C one at
-        // a
-        // time.
+        // a time.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
@@ -52,8 +50,7 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
         ..StructureDef::NONE
     }),
     // `> Energy` and `> Placeholder stats`: MaxEnergy, the start, and the regeneration per Recruit inside; with no
-    // Recruits
-    // inside, the Shrine does not regenerate energy.
+    // Recruits inside, the Shrine does not regenerate energy.
     energy: Some(EnergyDef {
         max: 200.0,
         start: 0.0,

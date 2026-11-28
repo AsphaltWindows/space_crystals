@@ -1,8 +1,7 @@
 //! A unit's default command against a target — `systems/controls/interface.md > RightClickResolution`, the one rule
 //! behind both the right-click and the rally point (`systems/controls/interface.md > What a rally point makes a new
-//! unit do`: A unit that spawns with a rally
-//! point set **always** gets its **own default right-click command** resolved against the rally target [...]. No
-//! per-building lists override this).
+//! unit do`: A unit that spawns with a rally point set **always** gets its **own default right-click command** resolved
+//! against the rally target [...]. No per-building lists override this).
 //!
 //! [`resolve`] is the rule, on what the unit can do ([`Abilities`]) and what its owner knows of the target ([`Aim`]):
 //! the sim builds both from the game (`Sim::default_order`, by the owner's [`crate::targets::TargetView`]: a target it
@@ -20,21 +19,18 @@
 //!   Syndicate unit, when the Tunnel's tier is sufficient for the unit's base category;
 //!   `factions/syndicate/units/agent.md > Right-Click Resolution`; `crate::network`), after a worker's Drop Off there
 //!   when it carries resources, but to a unit whose type is one way (`network::one_way`;
-//!   `factions/syndicate/units/prism.md > One way only`), which Moves to it
-//!   as to any other object. So does **an own building that holds units** of the unit's kind, in operation
-//!   (`crate::holding`; `factions/cults/units/recruit.md > Right-Click Resolution`;
-//!   `systems/controls/commands.md > Enter`), whether or not its pool has
-//!   room, which the unit finds out as it gets there (`factions/cults/structures/README.md > Entering pool buildings`:
-//!   a unit arriving when the building is full has its Enter end and idles beside the building; a building that fills
-//!   up later while Recruits are walking over falls under the normal full-building rule), but for one full and damaged
-//!   that the unit's
+//!   `factions/syndicate/units/prism.md > One way only`), which Moves to it as to any other object. So does **an own
+//!   building that holds units** of the unit's kind, in operation (`crate::holding`; `factions/cults/units/recruit.md >
+//!   Right-Click Resolution`; `systems/controls/commands.md > Enter`), whether or not its pool has room, which the unit
+//!   finds out as it gets there (`factions/cults/structures/README.md > Entering pool buildings`: a unit arriving when
+//!   the building is full has its Enter end and idles beside the building; a building that fills up later while
+//!   Recruits are walking over falls under the normal full-building rule), but for one full and damaged that the unit's
 //!   type repairs, which it Repairs (below). Not for an illusion at a building that refuses illusions
-//!  ([`Aimed::refuses_illusions`]: the Altar, `factions/cults/units/disciple.md > Spells > Mirage`: Illusions can't
-//!  be augmented at the Altar themselves, `crate::mirage`), which it follows, an Enter there being certain to fail.
-//!   So does **an own carrier** that loads now and takes the unit's base in ([`Aimed::carrier`],
-//!  `crate::carry`; `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: **Loading**:
-//!  right-click the transport with infantry selected (Enter); it must be above ground), by the same rule as a
-//!   building.
+//!   ([`Aimed::refuses_illusions`]: the Altar, `factions/cults/units/disciple.md > Spells > Mirage`: Illusions can't be
+//!   augmented at the Altar themselves, `crate::mirage`), which it follows, an Enter there being certain to fail. So
+//!   does **an own carrier** that loads now and takes the unit's base in ([`Aimed::carrier`], `crate::carry`;
+//!   `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: **Loading**: right-click the transport
+//!   with infantry selected (Enter); it must be above ground), by the same rule as a building.
 //! - **An own building under construction** that the unit's type builds from outside gives Assist
 //!   (`factions/cults/units/recruit.md > Right-Click Resolution`; `OrderKind::Assist`), after Enter: an Armory under
 //!   construction takes no one in, and a right-click on it Assists.
@@ -43,20 +39,20 @@
 //!   `factions/syndicate/units/agent.md > Right-Click Resolution`: a Tunnel is entered even when damaged, and a damaged
 //!   own Laser Turret is repaired; `OrderKind::Repair`), after Enter and
 //!   Assist. **Unless it is full**: Enter gives way to it on a building that holds units with no room left at
-//!  the moment of the click ([`Aimed::full`], `factions/cults/units/recruit.md >
-//!  Right-Click Resolution`: **Except when it is full**: a damaged enterable building that is **full at the
+//!   the moment of the click ([`Aimed::full`], `factions/cults/units/recruit.md >
+//!   Right-Click Resolution`: **Except when it is full**: a damaged enterable building that is **full at the
 //!   moment of the click** resolves to **Repair** (the pointer shows Repair). This applies to every building that
-//!  holds units).
+//!   holds units).
 //! - **An own Airfield** in operation gives an aircraft that rearms at one (`crate::aircraft`) a Rebase to it
-//!  (`systems/mechanics/aircraft_landing.md > Assigned base`: Input: select the aircraft and **right-click the other
-//!  Airfield**), whether or not it has room, which the gate judges (`Reject::AirfieldFull`); its own Airfield a
-//!  Return to Base (`systems/mechanics/aircraft_landing.md > Assigned base`: Right-clicking its own Airfield
-//!  does the same).
+//!   (`systems/mechanics/aircraft_landing.md > Assigned base`: Input: select the aircraft and **right-click the other
+//!   Airfield**), whether or not it has room, which the gate judges (`Reject::AirfieldFull`); its own Airfield a
+//!   Return to Base (`systems/mechanics/aircraft_landing.md > Assigned base`: Right-clicking its own Airfield
+//!   does the same).
 //! - **A Supply Chopper** (`crate::supply_run`; `factions/gdo/units/supply_chopper.md >
-//!  ObjectInterfaceState[SupplyChopper]`): a Supply Delivery Station gives Pick Up Supplies (Right-click
-//!  SupplyDeliveryStation: issues PickUpSupplies command); an own Supply Tower in operation Drop Off Supplies while
-//!  it carries Supplies, Attach to Tower while it doesn't (Right-click own SupplyTower (when carrying supplies):
-//!  issues DropOffSupplies command, (when not carrying supplies): issues AttachToTower command), but for a tower
+//!   ObjectInterfaceState[SupplyChopper]`): a Supply Delivery Station gives Pick Up Supplies (Right-click
+//!   SupplyDeliveryStation: issues PickUpSupplies command); an own Supply Tower in operation Drop Off Supplies while
+//!   it carries Supplies, Attach to Tower while it doesn't (Right-click own SupplyTower (when carrying supplies):
+//!   issues DropOffSupplies command, (when not carrying supplies): issues AttachToTower command), but for a tower
 //!   another chopper is attached to, which takes none of them (the gate's `Reject::TowerTaken`): a Move to it, as for
 //!   any other friendly or neutral object. An own unit its hold takes, while it carries no Supplies and has the
 //!   places free, gives Load ([`Rule::Load`]).

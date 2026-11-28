@@ -1,9 +1,8 @@
 //! The Deployment Center's three new buildings (`factions/gdo/structures/deployment_center.md > Constructs`): the
 //! Factory (250 Space Crystals, 480 frames, requires a Barracks), Advanced Mechanics (200 Space Crystals, 400 frames,
 //! requires a Factory) and the Industrial Powerplant (250 Space Crystals, 480 frames, requires Advanced Mechanics),
-//! each
-//! the TechPrerequisite of its own page (`core/tech_and_research.md > Tech Prerequisites`); and the Powerplant's Power
-//! +60 (`factions/gdo/structures/industrial_powerplant.md`).
+//! each the TechPrerequisite of its own page (`core/tech_and_research.md > Tech Prerequisites`); and the Powerplant's
+//! Power +60 (`factions/gdo/structures/industrial_powerplant.md`).
 
 use sc_sim::{BuildingOrientation, ConstructionCommand, Constructor, PowerSummary};
 

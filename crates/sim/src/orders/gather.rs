@@ -3,9 +3,8 @@
 //! `systems/mechanics/gathering.md > Interrupted mining`, `systems/mechanics/gathering.md > Other orders keep the
 //! load`, `systems/mechanics/gathering.md > Gather while carrying a load`, `systems/mechanics/gathering.md > Drop Off
 //! order`, `systems/mechanics/gathering.md > When a Gather ends` and `factions/colonists/units/drone.md > Assigned
-//! Drop-off`.
-//! `systems/controls/commands.md` and `systems/controls/behaviors.md` define no Gather or Drop Off, so the Drone's own
-//! sections are the spec.
+//! Drop-off`. `systems/controls/commands.md` and `systems/controls/behaviors.md` define no Gather or Drop Off, so the
+//! Drone's own sections are the spec.
 //!
 //! **One job for every worker type** (`factions/syndicate/units/agent.md >
 //! Gathering > Gathering rules`: the Drone's job rules apply to Agents, with two exceptions:
@@ -26,14 +25,12 @@
 //!   wait: its leg presses on, exempt from the occupied-target rule, and begins again at once when the mover gives
 //!   it up, for ever (`legs::return_leg`).
 //!
-//! **Recruits** (`factions/cults/units/recruit.md > Gathering`,
-//! `factions/cults/structures/storage.md`) are data on the same job: they share patches as Agents do (any number of
-//! Recruits may mine the same Space Crystals patch at the same time), deliver anywhere at a Storage, any number at
-//! once, and keep normal collision.
-//! **Which Storage** (`deliver::nearest_to_worker`): at every return the Recruit takes its load to the own completed
-//! Storage
-//! nearest to the Recruit itself (edge to edge) when it finishes mining, chosen as each return starts, the
-//! earlier id among equals; with none, the Recruit idles holding its load.
+//! **Recruits** (`factions/cults/units/recruit.md > Gathering`, `factions/cults/structures/storage.md`) are data on the
+//! same job: they share patches as Agents do (any number of Recruits may mine the same Space Crystals patch at the same
+//! time), deliver anywhere at a Storage, any number at once, and keep normal collision. **Which Storage**
+//! (`deliver::nearest_to_worker`): at every return the Recruit takes its load to the own completed Storage nearest to
+//! the Recruit itself (edge to edge) when it finishes mining, chosen as each return starts, the earlier id among
+//! equals; with none, the Recruit idles holding its load.
 //!
 //! One behaviour runs both orders: `OrderKind::Gather(patch)` and `OrderKind::DropOff(node)`. Its phases
 //! (`state::GatherPhase`):

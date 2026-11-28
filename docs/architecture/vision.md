@@ -60,15 +60,16 @@ or `Visible` for each player, and each player remembers the structures and resou
   `Vision::seed` gives every player a record of each object without an owner (the crystal patches, the Supply
   Delivery Stations), `seen` 0, before the first sight; the players' Starting Layouts are never pre-known, and an
   object that appears later is unknown until seen.
-- **The map explored from the start** (`core/vision.md > Starting exploration`): a game option, `SimConfig::start_explored`, that starts every tile Explored for every player. With
-  it on, `Sim::settle_start` turns every tile Explored for every player (`Vision::explore_all`) before the first
-  sight, beside the neutral objects' records above; no player's object is recorded, and from there memory works as
-  ever (a patch mined out of a player's sight keeps its starting amount in their record). The rules that read the
-  Explored bits judge from 0:00 as they would later in a game: placement's known terrain (`Mode::Known`: a
-  never-explored tile passes, so with every tile explored every terrain problem counts from the start), the Tunnel
-  Area's and the Recruitment Hall's known ground, the client's fog (dimmed, not black) and its records out of sight,
-  and the areas the overlays leave out as unexplored; path knowledge, targeting remembered objects and the computer
-  players' `View` read the records and the Visible tiles, so they don't change. Tests: `tests/starting_exploration.rs`.
+- **The map explored from the start** (`core/vision.md > Starting exploration`): a game option,
+  `SimConfig::start_explored`, that starts every tile Explored for every player. With it on, `Sim::settle_start` turns
+  every tile Explored for every player (`Vision::explore_all`) before the first sight, beside the neutral objects'
+  records above; no player's object is recorded, and from there memory works as ever (a patch mined out of a player's
+  sight keeps its starting amount in their record). The rules that read the Explored bits judge from 0:00 as they would
+  later in a game: placement's known terrain (`Mode::Known`: a never-explored tile passes, so with every tile explored
+  every terrain problem counts from the start), the Tunnel Area's and the Recruitment Hall's known ground, the client's
+  fog (dimmed, not black) and its records out of sight, and the areas the overlays leave out as unexplored; path
+  knowledge, targeting remembered objects and the computer players' `View` read the records and the Visible tiles, so
+  they don't change. Tests: `tests/starting_exploration.rs`.
 - **Memory updates follow the vision's changes**, never a scan of the map or of every object for every player:
   5f's id-order walk over the objects also merges the footprints of the tile-based objects (`Footprints`), so only
   a footprint that came or went touches the index from tiles to objects; `see` and `unsee` note the tiles whose
@@ -93,24 +94,24 @@ or `Visible` for each player, and each player remembers the structures and resou
   `remembered_record(id)` (those not in sight, which Explored tiles show), `record_tiles` and `is_record_tile` (the
   tiles under any record) and `records_revision` (changes when a record comes, goes or moves; not when only its
   state changes).
-- **Hidden objects** (`vision/hidden.rs`): an owned underground structure (a
-  Syndicate expansion, `StructureDef::underground`) is hidden from every player but its owner; a neutral one isn't
+- **Hidden objects** (`vision/hidden.rs`): an owned underground structure (a Syndicate expansion,
+  `StructureDef::underground`) is hidden from every player but its owner; a neutral one isn't
   (`factions/syndicate/tunnels.md > Losing Tunnels`). One predicate, `vision::hidden_from(object, player)`
   (`Sim::hidden_from` for the client), through `Hiding::of(object)`, which the snapshots carry (combat's
   `TargetView::hiding`, `World`'s views) and `object_box_state` takes: a hidden object's state is capped at Explored,
   however Visible its tiles are and whatever is revealed, so targeting, `World::sees`, the gate and the client's `Sight`
   never see it. The memory never records it (`remember` drops it, `Vision::seed` skips it). A neutral expansion (its
-  Tunnel lost) is seen and remembered by whoever sees its tiles; reclaimed, it is hidden again: the other
-  players' records of it go when they see its tiles, and its new owner's at once (`Vision::forget_own`: a player never
-  remembers its own objects, whether or not it sees them). **Damage never asks**
-  (`systems/combat.md > AoEDamage`): underground objects are hit by any blast over them, seen or not: a hit on the tick's list lands whoever sees its target (`combat/damage.rs`). Hidden units
-  come with the Tunnel network. **A pop-up turret is hidden while fully lowered** (`popup::is_lowered`), by its state, which its kind doesn't tell: seen and remembered
-  like any structure while it rises, stands or retracts, and its record dropped once its tile is seen with it down.
-  A neutral one is lowered for good and hidden from nobody, as a neutral
-  expansion is. **The hook for a new arm of the rule** is `Hiding::of` in `vision/hidden.rs`, alone, where that arm is:
-  vision, targeting, the records and the client's `Sight` ask it of the live objects, a death carries it
-  (`SimEvent::Died::hiding`), and the client's filter of events takes it for a removal (*Client
-  architecture > Viewer events*).
+  Tunnel lost) is seen and remembered by whoever sees its tiles; reclaimed, it is hidden again: the other players'
+  records of it go when they see its tiles, and its new owner's at once (`Vision::forget_own`: a player never remembers
+  its own objects, whether or not it sees them). **Damage never asks** (`systems/combat.md > AoEDamage`): underground
+  objects are hit by any blast over them, seen or not: a hit on the tick's list lands whoever sees its target
+  (`combat/damage.rs`). Hidden units come with the Tunnel network. **A pop-up turret is hidden while fully lowered**
+  (`popup::is_lowered`), by its state, which its kind doesn't tell: seen and remembered like any structure while it
+  rises, stands or retracts, and its record dropped once its tile is seen with it down. A neutral one is lowered for
+  good and hidden from nobody, as a neutral expansion is. **The hook for a new arm of the rule** is `Hiding::of` in
+  `vision/hidden.rs`, alone, where that arm is: vision, targeting, the records and the client's `Sight` ask it of the
+  live objects, a death carries it (`SimEvent::Died::hiding`), and the client's filter of events takes it for a removal
+  (*Client architecture > Viewer events*).
 - **Paths** are planned from what each player knows (*Navigation > Path knowledge*):
   the records' footprints are the other players' structures and the resources it knows of, the map's from the start;
   its own come from the live objects, as they are never recorded.

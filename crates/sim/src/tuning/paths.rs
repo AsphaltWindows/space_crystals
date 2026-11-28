@@ -23,8 +23,7 @@ tunables! {
     diagonal_cost: u32 = 14,
 
     /// Whether map resources (crystal patches, supply stations) block ground units. Placeholder: the default is yes
-    /// until
-    /// the design settles it.
+    /// until the design settles it.
     resources_block: bool = true,
 
     /// Whether a Rugged tile is impassable for a base with RuggedTerrain = false. Placeholder: the default is yes until

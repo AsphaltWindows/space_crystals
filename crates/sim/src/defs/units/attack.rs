@@ -24,8 +24,7 @@ pub enum AttackType {
 pub enum FullyConnectedSubtype {
     Ranged,
     /// `systems/combat.md > Melee`: a fixed short range (adjacent contact): its Range is always [`MELEE_CONTACT_GU`],
-    /// and
-    /// the ElevationModifier never adds to it (`combat::max_range`).
+    /// and the ElevationModifier never adds to it (`combat::max_range`).
     Melee,
 }
 
@@ -59,13 +58,12 @@ pub enum TargetType {
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BlastDomain {
     /// The attack's TargetDomain: `systems/combat.md > AoEDamage`: AoE only affects units whose domain matches the
-    /// attack's
-    /// TargetDomain, a Universal blast every domain. Every area attack's but the Rocketman's.
+    /// attack's TargetDomain, a Universal blast every domain. Every area attack's but the Rocketman's.
     Attack,
     /// The domain of what it was fired at, fixed as it is fired: `factions/gdo/units/rocketman.md > AttackAttributes
     /// (normal attack)`: it keeps the domain of what it was fired at: fired at an air unit it hits only air units;
-    /// fired at
-    /// a ground unit or the ground, only ground (and underground) objects. The Rocketman's rule, not AoEDamage's.
+    /// fired at a ground unit or the ground, only ground (and underground) objects. The Rocketman's rule, not
+    /// AoEDamage's.
     Target,
 }
 
@@ -113,7 +111,6 @@ pub struct TargetLockDef {
     /// LockOnDuration, ticks: the Rocketman aims at the target continuously for it.
     pub lock_on_ticks: u32,
     /// LockRange, grid units, measured as a Range is (`systems/combat.md > Range Measurement`): locking succeeds only
-    /// if the
-    /// target stays within it, and locked missiles can be fired from anywhere within it.
+    /// if the target stays within it, and locked missiles can be fired from anywhere within it.
     pub lock_range: f32,
 }

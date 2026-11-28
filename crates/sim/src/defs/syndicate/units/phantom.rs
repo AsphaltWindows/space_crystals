@@ -36,8 +36,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
         // UnitBase - HoverCraft (enters and exits only through Tier 3 Tunnels' air doors)
         base: UnitBase::HoverCraft,
         // HoverCraft (DragMovement; designer placeholder): relatively manoeuvrable, with more drag and more sideways
-        // thrust
-        // than the Hornet, so it starts, stops and strafes quicker.
+        // thrust than the Hornet, so it starts, stops and strafes quicker.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.78,
             omni_directional_acceleration: 0.3,
@@ -52,8 +51,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
         }),
         attack: Some(AttackAttrs {
             // AttackType: FullyConnected (laser like other Syndicate lasers: instant, cannot miss); its Range of 5 grid
-            // units makes
-            // it the Ranged subtype (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
+            // units makes it the Ranged subtype (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal, // TargetDomain: Universal (ground and air)
             target_type: TargetType::SingleTarget,  // TargetType: SingleTarget (confirmed, Q0071)
@@ -71,12 +69,10 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
         tunnel_space_cost: Some(2), // TunnelSpaceCost 2
         // `systems/units.md > Air Collision`: the SeparationRadius must be larger than the unit's Silhouette, and the
         // Phantom's isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is
-        // (the
-        // Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
+        // (the Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
         separation_radius: Some(52.0),
         // At the air doors (a designer placeholder): it descends into the entry door and rises out of the exit door, as
-        // a
-        // Hornet lands and takes off at the Airfield, and it can be hit during both as an air unit.
+        // a Hornet lands and takes off at the Airfield, and it can be hit during both as an air unit.
         air_door_ticks: 16,
         ..UnitDef::NONE
     }),

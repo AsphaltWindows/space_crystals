@@ -57,9 +57,8 @@ fn field(known: Known) -> TestSim {
 
 /// A patch within 6 GU that the player has never seen is never chosen; a remembered one is; a plated patch is never a
 /// redirect target (`factions/colonists/units/drone.md > Patch Occupancy > Search radius`). The map's patches are known
-/// from the start, so a patch never seen is
-/// one placed later: the Drone mines A out and looks round where it stands; with no patch it may go on to, its Gather
-/// ends.
+/// from the start, so a patch never seen is one placed later: the Drone mines A out and looks round where it stands;
+/// with no patch it may go on to, its Gather ends.
 #[test]
 fn only_a_known_uncovered_patch_is_one_to_go_on_to() {
     for known in [Known::Never, Known::FromTheStart, Known::Remembered, Known::Plated] {

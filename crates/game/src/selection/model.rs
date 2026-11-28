@@ -384,9 +384,8 @@ impl ControlState {
 
     /// [`ControlState::retain`], but that the control groups also keep the objects `off_map`: the player's units inside
     /// a Tunnel Network (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`): a unit that enters stays in
-    /// its
-    /// control groups (a recall selects only the members on the map), but leaves the selection by entering a building,
-    /// transport or tunnel (`> Selection`).
+    /// its control groups (a recall selects only the members on the map), but leaves the selection by entering a
+    /// building, transport or tunnel (`> Selection`).
     pub fn retain_on_map(
         &mut self,
         mut keep: impl FnMut(ObjectId) -> bool,

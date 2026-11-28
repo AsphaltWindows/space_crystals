@@ -123,9 +123,8 @@ pub struct TechDef {
     /// inside.
     pub frames: u32,
     /// The technology it requires, the previous level of its line (`core/tech_and_research.md > Research > Shared
-    /// Rules`),
-    /// which must have completed before it can be queued (`core/tech_and_research.md > Tech Prerequisites > Research
-    /// Prerequisites`). `None` for a Level 1.
+    /// Rules`), which must have completed before it can be queued (`core/tech_and_research.md > Tech Prerequisites >
+    /// Research Prerequisites`). `None` for a Level 1.
     pub requires: Option<Tech>,
     /// The structure types its player must own when it is queued, each at least once (`core/tech_and_research.md > Tech
     /// Prerequisites > Research Prerequisites`: "**checked only when it is queued**"; `crate::tech`'s counting rule).
@@ -187,10 +186,8 @@ mod tests {
     use super::*;
 
     /// `factions/cults/structures/temple.md > Research (first set)` and `> Placeholder stats`: the four technologies,
-    /// each
-    /// line's Level 1 for 100 Space Crystals and 960 frames, and its Level 2, behind its Level 1 and a Cathedral, for
-    /// 150
-    /// and 1440. Each is its line's level, and its line has it at that level.
+    /// each line's Level 1 for 100 Space Crystals and 960 frames, and its Level 2, behind its Level 1 and a Cathedral,
+    /// for 150 and 1440. Each is its line's level, and its line has it at that level.
     #[test]
     fn the_technologies_follow_the_design() {
         let row = |tech: Tech| {

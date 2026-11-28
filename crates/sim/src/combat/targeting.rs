@@ -49,8 +49,9 @@ pub fn kind_domain(kind: ObjectKind) -> Domain {
 
 /// Whether a weapon of TargetDomain `attack` (`None`: no weapon) can hit a target in the domain `target`
 /// ([`domain_allows`]), the target's domain as the attacker's owner knows it: [`object_domain`]'s of an object it sees,
-/// Ground for a structure it remembers (`Sim::known_domain`, `orders::resolution::Aimed::domain`). The one check of a unit whose weapon can't hit the target's domain, which is treated like one that can't
-/// attack (`systems/controls/interface.md > CommandPanel`): the gate's, which leaves such a unit out of an Attack and refuses
+/// Ground for a structure it remembers (`Sim::known_domain`, `orders::resolution::Aimed::domain`). The one check of a
+/// unit whose weapon can't hit the target's domain, which is treated like one that can't attack
+/// (`systems/controls/interface.md > CommandPanel`): the gate's, which leaves such a unit out of an Attack and refuses
 /// one none of its units can carry out (`Reject::CannotHit`), the right-click's (`orders::resolution`), and the
 /// client's targeting click, which sends such a unit after the target instead and finds an Attack none of the selection
 /// can carry out an invalid target. An object targeted in another domain than its base's (a landed aircraft's) is

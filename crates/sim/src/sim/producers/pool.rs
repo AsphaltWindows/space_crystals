@@ -5,15 +5,15 @@
 //!
 //! - **The units an order uses** ([`Sim::free_units`]): those of its kind (`crate::augmentation`:
 //!   Plain, Constitution, Metabolism or Both) in the pool, neither reserved nor on their way out (`Sim::pool`), those
-//!  that entered first (`factions/cults/structures/armory.md > Training`: an order reserves the matching unit(s)
-//!  that **entered the building first** (first in, first trained)); at the Altar, which holds four types, of its type
+//!   that entered first (`factions/cults/structures/armory.md > Training`: an order reserves the matching unit(s)
+//!   that **entered the building first** (first in, first trained)); at the Altar, which holds four types, of its type
 //!   too ([`Sim::free_units_of`]).
 //! - **Queuing** (`ProductionCommand::TrainFrom`, `ProductionCommand::Release`; the gate is `sim/producers.rs`'s): an
 //!   order pays its Space Crystals, a Release nothing, and reserves its units at once (`Production::reserved`): as
 //!   many as the unit's Unit Control cost (`QueueEntry::units_reserved`), one for a Release. Without enough free units
 //!   of its kind it
 //!   is refused (`Refusal::NoRecruit`). The capacity alone bounds the queue, the reserved units being inside  (Queues
-//!  are limited by capacity, not by a separate 20).
+//!   are limited by capacity, not by a separate 20).
 //! - **Training** is serial, the front entry alone advancing, a frame a tick whatever the power (the Cults have none).
 //!   Finished, its first unit is ready to leave from that tick ([`Sim::ready_to_leave`], `Held::leaving`), and the
 //!   entry waits at 100% while units ready before it go first.
@@ -133,10 +133,8 @@ impl Sim {
     ///   damage staying). The MaxHP before and after are the unit's with its Augmentations
     ///   (`Object::max_hp_with`): a Constitution Recruit's 60, a vehicle's own.
     /// - **Augmentations** (`factions/cults/augmentation.md > Persistence`): infantry keep them (a trained unit
-    ///   inherits
-    ///   its Recruit's AugmentationState unchanged), the others lose them (when augmented Recruits are consumed to
-    ///   produce
-    ///   a vehicle).
+    ///   inherits its Recruit's AugmentationState unchanged), the others lose them (when augmented Recruits are
+    ///   consumed to produce a vehicle).
     /// - **A load** goes (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a Recruit
     ///   consumed by training loses it).
     pub(in crate::sim) fn train(&mut self, unit: ObjectId, kind: ObjectKind, consumed: &[ObjectId]) {

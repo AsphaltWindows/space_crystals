@@ -26,7 +26,7 @@
 //!   mid-augmentation does not receive the Augmentation); the unit a finished training was letting out as its new
 //!   type ([`Sim::evacuate`], `Sim::train`), and the one a finished augmentation order was letting out augmented
 //!   (`Sim::augment`): **Placeholder (not in the design: an augmentation finished and waiting for the
-//!  doorway as its building goes)**, read as a training is (its training was complete), unrefunded. Each stands
+//!   doorway as its building goes)**, read as a training is (its training was complete), unrefunded. Each stands
 //!   where it is put, facing as it did, idle, with a `SimEvent::Evacuated`.
 
 use glam::Vec2;

@@ -1,6 +1,5 @@
-//! The three buildings that only unlock, the Gunworks (`factions/cults/structures/gunworks.md`), the Machine
-//! Shop (`factions/cults/structures/machine_shop.md`) and the Scrap Hangar
-//! (`factions/cults/structures/scrap_hangar.md`),
+//! The three buildings that only unlock, the Gunworks (`factions/cults/structures/gunworks.md`), the Machine Shop
+//! (`factions/cults/structures/machine_shop.md`) and the Scrap Hangar (`factions/cults/structures/scrap_hangar.md`),
 //! built by Recruits as every Cults building is (`factions/cults/units/recruit.md > Constructs`): each at its price and
 //! in its time, behind its TechPrerequisite (`Reject::Requires`), and a right-click on one with Recruits a Move
 //! (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState > Right-Click Resolution`: they are not enterable

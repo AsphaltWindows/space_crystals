@@ -108,12 +108,10 @@ fn eject_all_lets_all_four_out_through_the_door_at_once() {
     }
 }
 
-/// Ignoring collision with each other: only with each other. A Militant of player 1's holding position right in
-/// front of the door (Hold: it never steps aside, `systems/units.md > Ground Collision > Who yields`) leaves the four
-/// room to come out only fully inside, against side B (as far
-/// out as there is room, `production/exit.rs`); they come out all the same, at once, and stand in the doorway, up to
-/// the
-/// Militant and no farther, until it goes. Then they walk out.
+/// Ignoring collision with each other: only with each other. A Militant of player 1's holding position right in front
+/// of the door (Hold: it never steps aside, `systems/units.md > Ground Collision > Who yields`) leaves the four room to
+/// come out only fully inside, against side B (as far out as there is room, `production/exit.rs`); they come out all
+/// the same, at once, and stand in the doorway, up to the Militant and no farther, until it goes. Then they walk out.
 #[test]
 fn units_let_out_at_once_still_collide_with_the_others() {
     let mut t = base().start();

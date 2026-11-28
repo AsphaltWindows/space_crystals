@@ -52,11 +52,10 @@ const FROM: Vec2 = Vec2::new(200.0, 200.0);
 const TO: Vec2 = Vec2::new(2400.0, 200.0);
 
 /// Attack-move past an enemy that shoots from 1 tile beyond the leash but within the unit's range: the unit fights
-/// back. A Guard given a Range of 8 grid units and a SightRange of 7.5 attack-moves east along y = 200; a Peacekeeper of
-/// player 2 given the same holds its position 7 grid units south of the route, 1 beyond the leash of 6. The
-/// Guard's scan, from its centre, first reaches the Peacekeeper inside its Range; its hits reveal it, and the
-/// Peacekeeper fires back. The Guard fights from its route, without a step towards the
-/// Peacekeeper, kills it and walks on.
+/// back. A Guard given a Range of 8 grid units and a SightRange of 7.5 attack-moves east along y = 200; a Peacekeeper
+/// of player 2 given the same holds its position 7 grid units south of the route, 1 beyond the leash of 6. The Guard's
+/// scan, from its centre, first reaches the Peacekeeper inside its Range; its hits reveal it, and the Peacekeeper fires
+/// back. The Guard fights from its route, without a step towards the Peacekeeper, kills it and walks on.
 ///
 /// Then the case where beyond the leash a unit must still not disengage from an enemy in weapon
 /// range: a second such Peacekeeper, and the Guard, once it is fighting it, is put 7 grid units off its route

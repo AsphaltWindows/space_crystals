@@ -56,12 +56,11 @@ fn convert_is_taken_in_every_phase_and_waits_in_firing_or_cooldown() {
 
 /// A Convert deferred for one unit (`factions/colonists/units/weapon_conversion.md > Eligibility`: the unit finishes
 /// Firing and Cooldown, then converts immediately instead of starting its Reloading phase; this applies to single units
-/// too). Player 1's Rifle 1 shoots
-/// player 2's Peacekeeper 2 and is sent a Convert while it is Firing: its type is the Sabre's from the press.
-/// It fires on with its rifle, its hit landing at Firing's end, and cools down, its conversion waiting;
-/// the gate takes a second Convert meanwhile, which would flip its target back (`target`), and one to a group with an
-/// idle Sabre 3 in the Cooldown's last tick flips the Rifle back, which then doesn't convert at all (if that is its
-/// current weapon again, it doesn't convert at all), and converts the Sabre. Left alone, in the tick after its
+/// too). Player 1's Rifle 1 shoots player 2's Peacekeeper 2 and is sent a Convert while it is Firing: its type is the
+/// Sabre's from the press. It fires on with its rifle, its hit landing at Firing's end, and cools down, its conversion
+/// waiting; the gate takes a second Convert meanwhile, which would flip its target back (`target`), and one to a group
+/// with an idle Sabre 3 in the Cooldown's last tick flips the Rifle back, which then doesn't convert at all (if that is
+/// its current weapon again, it doesn't convert at all), and converts the Sabre. Left alone, in the tick after its
 /// Cooldown's last it converts, never having reloaded, and 4 ticks later it has its sabre, still attacking the
 /// Peacekeeper.
 #[test]

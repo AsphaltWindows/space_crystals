@@ -20,19 +20,21 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
    Suppress*).
 5. **Systems**, each walking the objects in id order, one function per module (`docs/movement.md > 4`):
    - Modes, `Sim::step_modes` (`sim/modes.rs`, beside `Sim::use_ability`, which applies the ability commands and
-     switches a toggled unit's type at the press): each unit's form goes a step toward its type (*Object model >
-     Type and form*). A Riot Shield on its way up or down goes on one tick (`riot_shield::step`), and a Weapon
-     Conversion one frame, or, its frames done, gives the unit its other form, and converts it back at once if its
-     type changed meanwhile (`conversion::step`; see *Combat > Weapon Conversion*); a raise of the Riot Shield or a
-     conversion that waits for the unit's shot begins in the first Modes step after its Cooldown. After the commands, so that a toggle or a Convert counts from its own tick; before 5a, so that the
-     behaviours, the movement and the combat of the tick all see the form it leaves.
-   - Vehicle deploys, `Sim::step_vehicle_deploys` (`sim/vehicle_deploy.rs`; `vehicle_deploy.rs`: "Progress and completion in a Sim step right after `step_modes`; before 5a"): for the units before
-     the tick's first new id, each whose current order is a vehicle deploy under way takes one frame of it; one whose
-     frames are done becomes its pair's other type (`Sim::change_kind`, a `SimEvent::KindChanged`), its deploy order
-     ends, and each order of its queue its new type can't carry out is dropped (`vehicle_deploy::can_take`, the gate's
-     rule; `SimEvent::OrderDropped`). Before 5a, so that the unit acts as its new type from that tick's first phase,
-     its held order first; a deploy that 5a starts takes its first frame at the next tick's step (*Object model >
-     Vehicle deploy*). It passes over every object each tick, a check of its current order.
+     switches a toggled unit's type at the press): each unit's form goes a step toward its type (*Object model > Type
+     and form*). A Riot Shield on its way up or down goes on one tick (`riot_shield::step`), and a Weapon Conversion one
+     frame, or, its frames done, gives the unit its other form, and converts it back at once if its type changed
+     meanwhile (`conversion::step`; see *Combat > Weapon Conversion*); a raise of the Riot Shield or a conversion that
+     waits for the unit's shot begins in the first Modes step after its Cooldown. After the commands, so that a toggle
+     or a Convert counts from its own tick; before 5a, so that the behaviours, the movement and the combat of the tick
+     all see the form it leaves.
+   - Vehicle deploys, `Sim::step_vehicle_deploys` (`sim/vehicle_deploy.rs`; `vehicle_deploy.rs`: "Progress and
+     completion in a Sim step right after `step_modes`; before 5a"): for the units before the tick's first new id, each
+     whose current order is a vehicle deploy under way takes one frame of it; one whose frames are done becomes its
+     pair's other type (`Sim::change_kind`, a `SimEvent::KindChanged`), its deploy order ends, and each order of its
+     queue its new type can't carry out is dropped (`vehicle_deploy::can_take`, the gate's rule;
+     `SimEvent::OrderDropped`). Before 5a, so that the unit acts as its new type from that tick's first phase, its held
+     order first; a deploy that 5a starts takes its first frame at the next tick's step (*Object model > Vehicle
+     deploy*). It passes over every object each tick, a check of its current order.
    - 5a `orders::update`: a unit's finished order completes and its next one starts, until one is in progress, so
      legs follow each other without an idle tick; then that order's behaviour runs for the tick, or the idle one
      (see *Behaviours*), and a turret's own after it. They write goals (`Mover::go_to`, `stop`), the
@@ -78,11 +80,11 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      chopper landing or down there evicted); each landing under way takes a frame; each chopper flying to a spot flies
      on to it and, come to rest over it, lands, one per spot (the Tower's attached chopper first), a scheduled one once
      the delivery is due by its touch-down.
-   - Attacks on a target too close, `Sim::step_too_close`: part of 5a, right after
-     the deployments, in id order. Each unit that can't move, or can't back off further, whose Attack order 5a found with its target inside its MinRange (`AttackOrder::too_close`) ends the order,
-     and its next queued one starts in the next tick, with `SimEvent::TargetTooClose`; and so does each whose Attack
-     Ground 5a found with its location inside (`AttackGround::too_close`), with
-     `SimEvent::LocationTooClose`.
+   - Attacks on a target too close, `Sim::step_too_close`: part of 5a, right after the deployments, in id order. Each
+     unit that can't move, or can't back off further, whose Attack order 5a found with its target inside its MinRange
+     (`AttackOrder::too_close`) ends the order, and its next queued one starts in the next tick, with
+     `SimEvent::TargetTooClose`; and so does each whose Attack Ground 5a found with its location inside
+     (`AttackGround::too_close`), with `SimEvent::LocationTooClose`.
    - Launches, `Sim::step_launches` (`sim/drones.rs`; *Object model > The Drone Operator*): part of 5a,
      right after the attacks on a target too close, in id order. Each operator whose Launch 5a started takes a drone
      out of its stock and spawns it over itself, tethered (`SimEvent::DroneLaunched`), and the Launch ends. Before
@@ -156,18 +158,17 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      counts, the speed by the movement step and the attack cycle by phase 5e, and Suppress by phase 5e's start of an
      attack (`suppress::holds_fire`), in every tick of the buff, its cast's included (*Combat > Inspire and
      Suppress*); Suppress has no step of its own.
-   - Economy, `economy::step` (see *Economy*): after 5e's removals and their `paths::sync`, so
-     that a building destroyed in the tick counts for nothing in it; before 5f, so that what it brings into the game
-     is seen in its own tick. In order: every player's power (the structures this tick's commands placed included),
-     the constructors (`construction::step`; when a recipe's frames count: *Economy > Recipe timing*),
-     the casters' cooldowns (`cooldown::step`: each by its owner's `PowerSummary::speed`, the cast's tick the first,
-     dropped once done; *Combat > Scan and cooldowns*), the aircraft down on an Airfield's slot, which
-     rearm a round every RearmTimePerAmmo by its owner's `PowerSummary::speed` (`landing::rearm`; the touchdown's tick the first), the plates' mining, the workers' timed work
-     (`gathering::step`: mining takes its load from the patch, a drop-off pays the bank),
-     the Supply Choppers down on a spot (`economy/supply_run.rs`: a pick-up takes all the station holds that no
-     pick-up has claimed, a drop-off pays it in, and a chopper down on its own Tower is repaired free by its owner's
-     `PowerSummary::speed`).
-     `economy::step` returns the patches the workers emptied, and `step` takes them out through
+   - Economy, `economy::step` (see *Economy*): after 5e's removals and their `paths::sync`, so that a building destroyed
+     in the tick counts for nothing in it; before 5f, so that what it brings into the game is seen in its own tick. In
+     order: every player's power (the structures this tick's commands placed included), the constructors
+     (`construction::step`; when a recipe's frames count: *Economy > Recipe timing*), the casters' cooldowns
+     (`cooldown::step`: each by its owner's `PowerSummary::speed`, the cast's tick the first, dropped once done;
+     *Combat > Scan and cooldowns*), the aircraft down on an Airfield's slot, which rearm a round every RearmTimePerAmmo
+     by its owner's `PowerSummary::speed` (`landing::rearm`; the touchdown's tick the first), the plates' mining, the
+     workers' timed work (`gathering::step`: mining takes its load from the patch, a drop-off pays the bank), the Supply
+     Choppers down on a spot (`economy/supply_run.rs`: a pick-up takes all the station holds that no pick-up has
+     claimed, a drop-off pays it in, and a chopper down on its own Tower is repaired free by its owner's
+     `PowerSummary::speed`). `economy::step` returns the patches the workers emptied, and `step` takes them out through
      `Sim::remove_objects` and syncs the grids again, as after 5e's deaths.
    - Expansions' regeneration, `Sim::regenerate_expansions` (`sim/expansions.rs`; *Economy >
      Expansions' regeneration*): part of the economy phase, right after `economy::step` and its removals, before the

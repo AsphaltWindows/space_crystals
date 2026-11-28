@@ -114,24 +114,25 @@ impl Sim {
     /// object. Returns whether it exists; nothing happens to an id that doesn't.
     ///
     /// - **Kept**: its id, owner and facing. Its position, unless it gets a placement: a tile-based object stands at
-    ///   its placement's centre (`Placement::center`), and jumps there, as a teleport does (`prev_pos` too). Its HP,
-    ///   at most the new kind's MaxHP, and its Shields, at most the new kind's MaxShields (`crate::shields`; full
-    ///   for an object that had none, none for a kind without them): a transformation in progress sets its
-    ///   interpolated values itself (`factions/colonists/economy.md > Beacon Deployment > HP/Shields Interpolation`), and a Weapon Conversion's forms have the same maxima (`crate::conversion`). A
-    ///   conversion or a transformation under way is its caller's to end.
+    ///   its placement's centre (`Placement::center`), and jumps there, as a teleport does (`prev_pos` too). Its HP, at
+    ///   most the new kind's MaxHP, and its Shields, at most the new kind's MaxShields (`crate::shields`; full for an
+    ///   object that had none, none for a kind without them): a transformation in progress sets its interpolated values
+    ///   itself (`factions/colonists/economy.md > Beacon Deployment > HP/Shields Interpolation`), and a Weapon
+    ///   Conversion's forms have the same maxima (`crate::conversion`). A conversion or a transformation under way is
+    ///   its caller's to end.
     /// - **Its Augmentations** (`factions/cults/augmentation.md > Persistence`): kept
-    ///  through a change to a kind that can have them (`augmentation::is_augmentable`: a trained unit inherits its
-    ///  Recruit's AugmentationState unchanged), lost through a change to any other (if augmented Recruits are
-    ///  consumed to produce a vehicle, their Augmentations are lost). The new kind's MaxHP that its HP stays within
+    ///   through a change to a kind that can have them (`augmentation::is_augmentable`: a trained unit inherits its
+    ///   Recruit's AugmentationState unchanged), lost through a change to any other (if augmented Recruits are
+    ///   consumed to produce a vehicle, their Augmentations are lost). The new kind's MaxHP that its HP stays within
     ///   is the one with those it keeps (`Object::max_hp_with`).
     /// - **Capabilities**, rebuilt from the new kind's definition ([`Capabilities::fresh`]): one the old kind had with
     ///   the same definition keeps its state, the others start as on a new object, and those the new kind lacks go. So
-    ///  a unit that stays a unit keeps its orders and its move (Orders are kept), and plans its
+    ///   a unit that stays a unit keeps its orders and its move (Orders are kept), and plans its
     ///   path again if it walks on another grid. A unit that keeps an attack keeps what it engages (its order's
     ///   target); with another weapon in hand, its attack sequence starts again, the new weapon ready, and with the
-    ///  same one it goes on as it was, a shot or a reload included. The weapon in hand is the
+    ///   same one it goes on as it was, a shot or a reload included. The weapon in hand is the
     ///   form's (`combat::weapon`), which a pending Weapon Conversion holds (`Object::conversion`): a Legionnaire
-    ///  whose type a press switches keeps its weapon, and its attack, until its conversion ends
+    ///   whose type a press switches keeps its weapon, and its attack, until its conversion ends
     /// (`conversion::hold_form`); the Riot Shield's two types have the same weapon (They share
     ///  everything except what the shield changes). A Riot Shield that the new kind shares keeps how far up it is,
     ///   whose speed its caller settles (`riot_shield`); one that goes takes its slowdown with it.

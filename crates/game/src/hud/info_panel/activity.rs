@@ -103,18 +103,15 @@ pub fn recruitment(sim: &Sim, structure: &Object) -> Vec<String> {
 
 /// A building's lines while it holds units (`factions/cults/structures/armory.md > ArmoryInstanceState`): how many are
 /// inside, the reserved ones included, of its capacity, and a pool building's free ones of each kind
-/// (`Sim::pool_counts`),
-/// every kind's; one that takes in several types, the Altar, its free ones of each type, every type's, as its type
-/// tiles
-/// count them (`Sim::pool_counts_of`: **Placeholder**, `factions/cults/augmentation.md > Altar > AltarInstanceState`
-/// lists its StoredUnits, not how they show). Another's occupants, the Garrison's, each kind it takes
-/// in that is inside, in the order it lists them (`sc_sim::defs::HoldsDef::accepts`), with how many: **Placeholder
-/// (not in the design: the Garrison has no InstanceState)**. A tech building's staff (`holding::staffed`, the
-/// Temple's), those inside that aren't on their way out
-/// (`Sim::staff`), of its capacity, in place of everyone inside, and of each kind, as its A/S/D/F count them:
-/// **Placeholder (not in the design: the Temple has no InstanceState)**. A Shrine's, which casts, are its
-/// participants (`factions/cults/structures/shrine.md > ShrineInstanceState`), counted alike. Nothing for a structure
-/// that holds none.
+/// (`Sim::pool_counts`), every kind's; one that takes in several types, the Altar, its free ones of each type, every
+/// type's, as its type tiles count them (`Sim::pool_counts_of`: **Placeholder**, `factions/cults/augmentation.md >
+/// Altar > AltarInstanceState` lists its StoredUnits, not how they show). Another's occupants, the Garrison's, each
+/// kind it takes in that is inside, in the order it lists them (`sc_sim::defs::HoldsDef::accepts`), with how many:
+/// **Placeholder (not in the design: the Garrison has no InstanceState)**. A tech building's staff (`holding::staffed`,
+/// the Temple's), those inside that aren't on their way out (`Sim::staff`), of its capacity, in place of everyone
+/// inside, and of each kind, as its A/S/D/F count them: **Placeholder (not in the design: the Temple has no
+/// InstanceState)**. A Shrine's, which casts, are its participants (`factions/cults/structures/shrine.md >
+/// ShrineInstanceState`), counted alike. Nothing for a structure that holds none.
 pub fn holding(sim: &Sim, structure: &Object) -> Vec<String> {
     let Some(holds) = holding::holds(structure) else {
         return Vec::new();

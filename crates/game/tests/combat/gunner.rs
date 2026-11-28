@@ -8,12 +8,10 @@ use sc_sim::AttackPhase;
 use super::*;
 
 /// Player 1's Gunner attacks player 2's Peacekeeper, 3 grid units east of its edge. In the first frame of its Firing
-/// the
-/// Peacekeeper is taken two tiles south (a debug teleport, at once, within its 4 frames of Firing; the sim's
-/// `tests/gunner.rs` plays its walk off the spot). The shot misses:
-/// a tracer in the Gunner's style from the Gunner to the spot it locked, where the Peacekeeper stood at the end of
-/// Aiming, not to where it is, naming no object hit. Its next shot hits the Peacekeeper where it stands now: a tracer
-/// to it there.
+/// the Peacekeeper is taken two tiles south (a debug teleport, at once, within its 4 frames of Firing; the sim's
+/// `tests/gunner.rs` plays its walk off the spot). The shot misses: a tracer in the Gunner's style from the Gunner to
+/// the spot it locked, where the Peacekeeper stood at the end of Aiming, not to where it is, naming no object hit. Its
+/// next shot hits the Peacekeeper where it stands now: a tracer to it there.
 #[test]
 fn a_gunners_miss_is_drawn_to_the_spot_it_locked() {
     let (gunner, target) = (ObjectId(1), ObjectId(2));

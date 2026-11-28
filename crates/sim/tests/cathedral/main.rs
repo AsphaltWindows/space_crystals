@@ -3,8 +3,7 @@
 //! one test binary:
 //! - `training`: Q pays 75 Space Crystals and reserves the Recruit that entered first, a Disciple comes out of side C
 //!   320 ticks later with 50 energy, toward the rally point, and reaches 200 energy 300 s after; X gives the Recruit
-//!   and
-//!   the Space Crystals back; group Q; the refusals;
+//!   and the Space Crystals back; group Q; the refusals;
 //! - `pool`: a Release lets a Recruit out unchanged after 4 ticks, Eject All leaves the reserved Recruits inside, the
 //!   capacity counts the reserved ones, and a Cathedral destroyed lets everyone out, refunded, a Disciple trained and
 //!   waiting for the doorway a Disciple; a right-click on it is a Recruit's
@@ -38,8 +37,7 @@ const CATHEDRAL: ObjectKind = ObjectKind::Cathedral;
 const TEMPLE: ObjectKind = ObjectKind::Temple;
 
 /// `factions/cults/structures/cathedral.md > Placeholder stats`: the Disciple's price: 1 Recruit, 75 Space Crystals,
-/// 320
-/// frames (20 seconds).
+/// 320 frames (20 seconds).
 const PRICE: u32 = 75;
 const FRAMES: Tick = 320;
 

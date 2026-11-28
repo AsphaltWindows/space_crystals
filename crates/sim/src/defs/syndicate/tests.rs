@@ -183,11 +183,9 @@ fn no_player_makes_one_of_the_new_kinds() {
 
 /// What every expansion is (`factions/syndicate/structures/README.md > Tunnel Expansions`): `name`, an underground
 /// Syndicate structure of `side` × `side` tiles, MaxHP `max_hp`, the expansions' armour (PointArmor 6, FullArmor 6 ×
-/// its
-/// squares), no sight and Groupable, slopes allowed, SymmetryType AAAA (not given), behind `requires`, as the Tech Tree
-/// Overview's table has it; while it is out of play ([`SK_KINDS`]), no Tunnel builds it and it produces nothing, and
-/// its
-/// own test checks what it makes live.
+/// its squares), no sight and Groupable, slopes allowed, SymmetryType AAAA (not given), behind `requires`, as the Tech
+/// Tree Overview's table has it; while it is out of play ([`SK_KINDS`]), no Tunnel builds it and it produces nothing,
+/// and its own test checks what it makes live.
 pub(super) fn assert_expansion(kind: ObjectKind, name: &str, side: u32, max_hp: f32, requires: &[ObjectKind]) {
     let def = kind.def();
     let structure = def.structure.as_ref().expect("a structure");

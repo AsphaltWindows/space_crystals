@@ -36,8 +36,7 @@ const P2: PlayerId = PlayerId(2);
 const DRAGONFLY: ObjectKind = ObjectKind::Dragonfly;
 
 /// `factions/gdo/units/dragonfly.md > Placeholder stats`: IdleSpeed 6, MaxSpeed 14 su/frame, Acceleration 0.6; Ammo of
-/// 1
-/// missile; RearmTimePerAmmo 64 frames.
+/// 1 missile; RearmTimePerAmmo 64 frames.
 const IDLE: f32 = 6.0;
 const MAX: f32 = 14.0;
 const ACCELERATION: f32 = 0.6;

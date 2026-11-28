@@ -75,9 +75,8 @@ fn the_plates_first_line_earns_the_targets_income() {
 
 /// `factions/gdo/economy.md > How the opening plays out`: from about 1:00 a Generators-only Deployment Center floats
 /// Space Crystals (about 300 banked by 1:30, about 600 by 2:00). The bank lags a trickle's by less than a lump per
-/// plate
-/// (5 plates at 1:30, 6 at 2:00) and by 10 more for the Extraction Facility's wait for money at 0:50, which lands two
-/// plates 1.5 s later than a trickle would; the design's figures are round, to 15 either way.
+/// plate (5 plates at 1:30, 6 at 2:00) and by 10 more for the Extraction Facility's wait for money at 0:50, which lands
+/// two plates 1.5 s later than a trickle would; the design's figures are round, to 15 either way.
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn a_generators_only_deployment_center_floats_crystals() {
@@ -170,9 +169,8 @@ fn the_fastest_clean_barracks_starts_at_about_48_seconds() {
 /// about 15 seconds, but leaves power at −21, so plates and Peacekeeper production run at about 59% speed until
 /// Generators catch up. The line: the Barracks first, nothing bought before it; then a Peacekeeper, a plate and a
 /// Peacekeeper at −21; then two Generators, built at full speed all the same, and a last Peacekeeper at −4, after the
-/// first Generator.
-/// 30 / 51 is 58.8%: a Peacekeeper's 80 frames take 136 ticks, a plate's 400 take 680, and the plates' cycles 81.6
-/// ticks.
+/// first Generator. 30 / 51 is 58.8%: a Peacekeeper's 80 frames take 136 ticks, a plate's 400 take 680, and the plates'
+/// cycles 81.6 ticks.
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn an_all_in_barracks_runs_plates_and_peacekeepers_at_59_percent() {

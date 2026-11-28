@@ -2,8 +2,7 @@
 //! take part in its ritual and charge its energy, which its InfoPanel shows with its participants; Q, greyed while it
 //! hasn't 75 energy, awaits a point in vision under the Cast pointer and the circle of the cast, refuses a point out of
 //! vision and casts on one in vision, healing the wounded Militant there, which then shows its buff's mark; W boosts
-//! the
-//! Disciple's energy; A lets one participant out, V the others. The panel as plain data is the unit tests'
+//! the Disciple's energy; A lets one participant out, V the others. The panel as plain data is the unit tests'
 //! (`command_ui/interface/tests/shrine.rs`), the casts themselves the sim's (`crates/sim/tests/shrine`).
 
 use bevy::prelude::*;

@@ -172,12 +172,11 @@ fn a_moving_legionnaire_may_convert() {
     assert_eq!(check(t.sim(), &[1]), Ok(()));
 }
 
-/// A mixed group converts each unit to its other form
-/// (`factions/colonists/units/weapon_conversion.md > Convert Command`: units may be mixed in selection). Player 1's
-/// Sabre 1, Rifle 2 and Drone 3 are
-/// sent a Convert: the Legionnaires swap forms, their types at once and their weapons 4 ticks later, the Drone, which
-/// has no other form, is left out. A Convert to Drones alone is refused (`Reject::LacksAbility`), and so is one to
-/// another player's Legionnaire.
+/// A mixed group converts each unit to its other form (`factions/colonists/units/weapon_conversion.md > Convert
+/// Command`: units may be mixed in selection). Player 1's Sabre 1, Rifle 2 and Drone 3 are sent a Convert: the
+/// Legionnaires swap forms, their types at once and their weapons 4 ticks later, the Drone, which has no other form, is
+/// left out. A Convert to Drones alone is refused (`Reject::LacksAbility`), and so is one to another player's
+/// Legionnaire.
 #[test]
 fn a_mixed_group_converts_each_unit_to_its_other_form() {
     let mut t = builder()
@@ -322,9 +321,9 @@ fn orders_stay_and_the_unit_carries_on_with_its_other_weapon() {
 
 /// The new weapon starts ready (`factions/colonists/units/weapon_conversion.md > Orders are kept`): a Rifle fires,
 /// converts during Reloading, and the Sabre begins Aiming as soon as conversion ends and a target is in reach. Player
-/// 1's Rifle 1 shoots
-/// player 2's Peacekeeper 2, whose edge is 6 su from its own, within a Sabre's reach too. Converted while Reloading, it
-/// is a Sabre 4 ticks later and Aiming at the Peacekeeper in that very tick: no reload is left to wait for.
+/// 1's Rifle 1 shoots player 2's Peacekeeper 2, whose edge is 6 su from its own, within a Sabre's reach too. Converted
+/// while Reloading, it is a Sabre 4 ticks later and Aiming at the Peacekeeper in that very tick: no reload is left to
+/// wait for.
 #[test]
 fn the_new_weapon_starts_ready() {
     let mut t = builder()

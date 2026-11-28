@@ -12,8 +12,7 @@ use crate::defs::ObjectKind;
 pub struct OccupantFire {
     /// The kinds inside that fire another kind's attack, each with that kind (`factions/cults/structures/garrison.md >
     /// Garrisoning`). It is that kind's attack as its def has it: augmentations don't change the borrowed attack. A
-    /// kind
-    /// without a stand-in or a weapon of its own fires nothing.
+    /// kind without a stand-in or a weapon of its own fires nothing.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub stand_in: &'static [(ObjectKind, ObjectKind)],
     /// The Range bonus, grid units.

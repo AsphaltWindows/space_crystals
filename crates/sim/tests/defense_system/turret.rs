@@ -58,13 +58,12 @@ fn never_missed(t: &TestSim, turret: u32, target: u32, in_flight: usize) -> Vec<
     hits
 }
 
-/// The turret hits a circling Sparrow and never misses: player 2's Sparrow 3, on Hold 320 su east
-/// of the turret's centre, circles there (`factions/cults/units/sparrow.md > Flight rules`: Hold Position circles
-/// there and fires only at what comes into range, its Range 3 grid units, which never reaches the turret),
-/// always within the turret's Range and sight. The turret, complete from the start, aims at it from tick 1 and fires
-/// from tick 6, at the end of its Aim 4 and Firing 2, then every 24 ticks; each missile homes in on the Sparrow and
-/// hits
-/// it for 18 (its armour 0), and the third brings it down (MaxHP 50).
+/// The turret hits a circling Sparrow and never misses: player 2's Sparrow 3, on Hold 320 su east of the turret's
+/// centre, circles there (`factions/cults/units/sparrow.md > Flight rules`: Hold Position circles there and fires only
+/// at what comes into range, its Range 3 grid units, which never reaches the turret), always within the turret's Range
+/// and sight. The turret, complete from the start, aims at it from tick 1 and fires from tick 6, at the end of its Aim
+/// 4 and Firing 2, then every 24 ticks; each missile homes in on the Sparrow and hits it for 18 (its armour 0), and the
+/// third brings it down (MaxHP 50).
 #[test]
 fn every_missile_hits_a_circling_sparrow() {
     let at = Vec2::new(672.0 + 320.0, 672.0);
@@ -91,11 +90,10 @@ fn every_missile_hits_a_circling_sparrow() {
     assert!(hits_by(&t, 3).is_empty(), "the Sparrow never reached the turret");
 }
 
-/// The turret hits a running Peacekeeper and never misses: player 2's Peacekeeper 3 runs east,
-/// 200 su south of the turret's centre, across its Range at its full 4 su a frame, on a Move, which no attack stops.
-/// The
-/// turret fires at it once it sees it in Range, every 24 ticks, and each missile hits it, running, for 17 (its
-/// PointArmor 1): the third brings it down (MaxHP 50).
+/// The turret hits a running Peacekeeper and never misses: player 2's Peacekeeper 3 runs east, 200 su south of the
+/// turret's centre, across its Range at its full 4 su a frame, on a Move, which no attack stops. The turret fires at it
+/// once it sees it in Range, every 24 ticks, and each missile hits it, running, for 17 (its PointArmor 1): the third
+/// brings it down (MaxHP 50).
 #[test]
 fn every_missile_hits_a_running_peacekeeper() {
     let mut t = field()
@@ -168,14 +166,13 @@ fn a_placed_turret_fires_from_its_first_tick() {
     assert_eq!(launches(&t, turret).first(), Some(&(p + 6, Some(7), true)));
 }
 
-/// Run Power to about 59% (e.g. 30 generated, 51 consumed): a Missile Turret fires about
-/// every 41 frames; build a Generator back to positive: all return to full speed at once. The turret of
-/// [`short`] fires at player 2's Deployment Center 9, 4 grid units east of it: at 38 551 of 65 536 a tick its cycle of
-/// 24 ticks takes `⌈24 × 65536 / 38551⌉` = 41, its first missile at the 11th tick of each, `⌈6 × 65536 / 38551⌉`, from
-/// tick 11 on. The Deployment Center places a Generator in tick 242, 50/51, and the cycle takes 25, `⌈24 × 65536 /
-/// 64251⌉`; then a second in tick 482, 70/51, and from that tick every tick is a whole one for the turret, nothing
-/// banked
-/// (`AttackState::power_carry`), so that its missiles come every 24 ticks.
+/// Run Power to about 59% (e.g. 30 generated, 51 consumed): a Missile Turret fires about every 41 frames; build a
+/// Generator back to positive: all return to full speed at once. The turret of [`short`] fires at player 2's Deployment
+/// Center 9, 4 grid units east of it: at 38 551 of 65 536 a tick its cycle of 24 ticks takes `⌈24 × 65536 / 38551⌉` =
+/// 41, its first missile at the 11th tick of each, `⌈6 × 65536 / 38551⌉`, from tick 11 on. The Deployment Center places
+/// a Generator in tick 242, 50/51, and the cycle takes 25, `⌈24 × 65536 / 64251⌉`; then a second in tick 482, 70/51,
+/// and from that tick every tick is a whole one for the turret, nothing banked (`AttackState::power_carry`), so that
+/// its missiles come every 24 ticks.
 #[test]
 fn at_30_generated_for_51_consumed_the_turret_fires_every_41_ticks_and_a_generator_restores_it_at_once() {
     let mut t = started(short().spawn(ObjectKind::DeploymentCenter, Some(P2), tile(15, 1))); // 9

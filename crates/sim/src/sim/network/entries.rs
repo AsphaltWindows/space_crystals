@@ -38,19 +38,18 @@ impl Sim {
     /// The gate for `OrderKind::Enter(target)` (`systems/controls/commands.md > Enter`: an order to enter an own
     /// structure that can hold units), given `units`, the player's units that take orders. The target is the player's
     /// ([`Reject::NotOwned`]), and a Tunnel in operation ([`Reject::NotATunnel`]: only a Syndicate unit whose base
-    /// category the Tunnel's tier allows), or a building that holds units and isn't under
-    /// construction ([`Reject::UnderConstruction`]: it can't be entered while it is). The units it lets in take the
-    /// order
-    /// ([`network::lets_in`]), the others
-    /// ignore it; none is [`Reject::NoTransit`] at a Tunnel and [`Reject::NotAccepted`] at a building. A building's
-    /// room is judged as a unit gets there, not here. Any unit of the target's owner may enter, whatever
-    /// faction its type belongs to: only a debug game has others. An illusion doesn't go into a building that
-    /// augments (`mirage::admitted`: Illusions can't be augmented at the Altar themselves). Or the target is
-    /// a carrier that loads now ([`Reject::NotATunnel`] otherwise: `carry::loads`, the Subterranean Transport above
-    /// ground, it must be above ground), which the units of a base it takes board, the carrier itself ignoring it;
-    /// none is [`Reject::NotAccepted`]. Its room is judged as a unit gets to it, as a building's is. A unit whose type
-    /// is one way ignores it at a Tunnel (`network::one_way`; `factions/syndicate/units/prism.md > One way only`), and
-    /// an order whose units are all one way is [`Reject::OneWay`] there.
+    /// category the Tunnel's tier allows), or a building that holds units and isn't under construction
+    /// ([`Reject::UnderConstruction`]: it can't be entered while it is). The units it lets in take the order
+    /// ([`network::lets_in`]), the others ignore it; none is [`Reject::NoTransit`] at a Tunnel and
+    /// [`Reject::NotAccepted`] at a building. A building's room is judged as a unit gets there, not here. Any unit of
+    /// the target's owner may enter, whatever faction its type belongs to: only a debug game has others. An illusion
+    /// doesn't go into a building that augments (`mirage::admitted`: Illusions can't be augmented at the Altar
+    /// themselves). Or the target is a carrier that loads now ([`Reject::NotATunnel`] otherwise: `carry::loads`, the
+    /// Subterranean Transport above ground, it must be above ground), which the units of a base it takes board, the
+    /// carrier itself ignoring it; none is [`Reject::NotAccepted`]. Its room is judged as a unit gets to it, as a
+    /// building's is. A unit whose type is one way ignores it at a Tunnel (`network::one_way`;
+    /// `factions/syndicate/units/prism.md > One way only`), and an order whose units are all one way is
+    /// [`Reject::OneWay`] there.
     pub(in crate::sim) fn check_enter(
         &self,
         player: PlayerId,
@@ -255,9 +254,9 @@ impl Sim {
     ///   ([`Sim::room`]), on its way or at the end of its walk alike, so a line never pauses. With no room, the order
     ///   ends as below, `full`.
     /// - **The target doesn't suit it** (`factions/syndicate/tunnels.md > Tunnel Network > Walking in > Target Tunnel
-    ///  gone or unsuitable`), **or its walk ended short of the path** (the normal Failure rule;
-    ///  the occupied-target rule's arrival behind standing units is such an end too): the Enter order ends and the
-    ///  unit idles (`SimEvent::EnterFailed`). Its queued orders go on from the next tick, as after any order that
+    ///   gone or unsuitable`), **or its walk ended short of the path** (the normal Failure rule;
+    ///   the occupied-target rule's arrival behind standing units is such an end too): the Enter order ends and the
+    ///   unit idles (`SimEvent::EnterFailed`). Its queued orders go on from the next tick, as after any order that
     ///   ends.
     /// - Otherwise it walks on.
     fn arrive_at_entry(&mut self, unit: ObjectId, target: ObjectId, walked: bool) {
@@ -294,8 +293,8 @@ impl Sim {
     ///   to edge, from any side): it boards (`SimEvent::Boarded`), off the map at the carrier
     ///   (`network::Place::Carrier`), if the carrier has room for it ([`Sim::room`]: as many places free as it takes,
     ///   `carry::places`), on its way or at the end of its walk alike. With no room, the order ends as below, `full`,
-    ///  as at a full building (a unit arriving when the building is full has its Enter
-    ///  **end** and idles beside the building): **Placeholder (not in the design: a unit that gets to a full
+    ///   as at a full building (a unit arriving when the building is full has its Enter
+    ///   **end** and idles beside the building): **Placeholder (not in the design: a unit that gets to a full
     ///   Transport)**.
     /// - **The carrier doesn't suit it, or its walk ended short of it** (the normal Failure rule,
     ///   as at an entry path): the Enter ends and the unit idles (`SimEvent::EnterFailed`).

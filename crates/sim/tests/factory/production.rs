@@ -1,11 +1,9 @@
 //! The Factory's production (`factions/gdo/structures/factory.md > Produces`: production as the Barracks, queue 20,
 //! refunds, rally): the Raptor and the Twister at their cost and time, Unit Control 2 each
-//! (`factions/gdo/units/raptor.md`, `factions/gdo/units/twister.md > Placeholder stats`),
-//! reserved as its production starts, and the
-//! Twister's Supply: the tests give player 1 theirs with
-//! `DebugCommand::SetResources`, over the GDO's starting 1 (`factions/gdo/economy.md > Starting Conditions`). The
-//! Prospector and the Artillery Rig, its E and R, are held back
-//! (`sc_sim::defs::PLANNED_RECIPES`): it trains neither.
+//! (`factions/gdo/units/raptor.md`, `factions/gdo/units/twister.md > Placeholder stats`), reserved as its production
+//! starts, and the Twister's Supply: the tests give player 1 theirs with `DebugCommand::SetResources`, over the GDO's
+//! starting 1 (`factions/gdo/economy.md > Starting Conditions`). The Prospector and the Artillery Rig, its E and R, are
+//! held back (`sc_sim::defs::PLANNED_RECIPES`): it trains neither.
 
 use sc_sim::economy::ArmyResource;
 
@@ -19,12 +17,11 @@ fn unit_control(t: &TestSim) -> u32 {
 }
 
 /// Raptor 100 Space Crystals and 240 frames, Twister 125 Space Crystals and 320 frames and 1 Supply: a Raptor and a
-/// Twister queued in tick 2 take 225 Space Crystals and the Supply at once; the Raptor,
-/// first, is in production at once, its Unit Control 2 reserved from that tick (`Sim::army_cap`), the Twister's not
-/// yet. The Raptor comes out at the end of tick 241, 240 frames with the command's own tick the first
-/// (`docs/architecture/economy.md > Economy > Recipe timing`); the Twister starts in the next tick, its 2 reserved
-/// then,
-/// and comes out 320 frames later. Both are player 1's, each 2 of the 4 then in use.
+/// Twister queued in tick 2 take 225 Space Crystals and the Supply at once; the Raptor, first, is in production at
+/// once, its Unit Control 2 reserved from that tick (`Sim::army_cap`), the Twister's not yet. The Raptor comes out at
+/// the end of tick 241, 240 frames with the command's own tick the first (`docs/architecture/economy.md > Economy >
+/// Recipe timing`); the Twister starts in the next tick, its 2 reserved then, and comes out 320 frames later. Both are
+/// player 1's, each 2 of the 4 then in use.
 #[test]
 fn the_factory_trains_both_vehicles_at_their_cost_and_time_unit_control_reserved_at_the_start() {
     let mut t = works(1);

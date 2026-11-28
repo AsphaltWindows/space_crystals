@@ -71,8 +71,7 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
     // UnitBase DrillUnit: it exits only through Tier 2+ Tunnels like other vehicles.
     base: UnitBase::DrillUnit,
     // Above ground as a TrackedVehicle: it has the Laser Battery's handling, a designer placeholder; it spins about
-    // 14.3° a
-    // frame.
+    // 14.3° a frame.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 36.0,
         acceleration: Some(0.4),
@@ -89,8 +88,7 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
     crushes: Some(true),
     yields: Some(false),
     // It carries infantry only: one place each, Light or Heavy; 4 places, of heavy infantry (Syndicate infantry are
-    // Heavy
-    // Infantry).
+    // Heavy Infantry).
     carries: Some(CarrierDef {
         capacity: 4,
         places: &[

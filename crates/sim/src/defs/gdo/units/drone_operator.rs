@@ -86,10 +86,8 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
             turn_rate: 10.0 * PI / 180.0,
         },
         // `> Launching and piloting`, Detonation: the drone behaves like a combat unit with a melee-range attack that
-        // it can
-        // use only once: the attack is its explosion. It takes normal Attack orders and attacks like any melee unit;
-        // using its
-        // attack destroys it (`crate::combat`: the blast is centred on the drone).
+        // it can use only once: the attack is its explosion. It takes normal Attack orders and attacks like any melee
+        // unit; using its attack destroys it (`crate::combat`: the blast is centred on the drone).
         attack: Some(AttackAttrs {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Melee), // "melee range"
             // The explosion targets ground units only (TargetDomain: Ground): the drone cannot attack air units.
@@ -126,9 +124,8 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
 };
 
 /// `factions/gdo/structures/barracks.md > Produces`, and `> Placeholder stats` of
-/// `factions/gdo/units/drone_operator.md`:
-/// trained at the Barracks, behind its Unit Prerequisite, a Career Campus. The Supply cost is paid with the crystals
-/// when queued (`Recipe::supplies`, `sim/producers/queuing.rs`).
+/// `factions/gdo/units/drone_operator.md`: trained at the Barracks, behind its Unit Prerequisite, a Career Campus. The
+/// Supply cost is paid with the crystals when queued (`Recipe::supplies`, `sim/producers/queuing.rs`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::DroneOperator,
     cost: 100,

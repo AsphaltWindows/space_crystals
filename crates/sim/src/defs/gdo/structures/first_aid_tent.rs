@@ -24,8 +24,7 @@ pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
         full: 4.0,  // FullArmor 4
     },
     // Any Buildable terrain, like the Bunker: a building's, on flat ground (`core/map.md > Elevation > Structures only
-    // on
-    // flat terrain`).
+    // on flat terrain`).
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA, // SymmetryType AAAA

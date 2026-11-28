@@ -151,13 +151,11 @@ pub struct ArmyCap {
 
 impl ArmyCap {
     /// Whether one more unit that costs `cost` fits, `cost == 0 || available − used ≥ cost`: the start check (the unit
-    /// needs free capacity, available minus used, at least equal to its cost,
-    /// `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`; the GDO's Unit Control
-    /// alike),
-    /// where a unit without a cost always fits, even over the cap, for every faction's cap. Today's units all cost
-    /// something in their own faction's resource, so only another faction's unit, in a debug or a Custom game, costs 0
-    /// ([`ArmyResource::cost_of`]). Never asked of the Cults' Unit Control, which no production waits for
-    /// ([`ArmyResource::reserves`]).
+    /// needs free capacity, available minus used, at least equal to its cost, `factions/colonists/overview.md > Beacon
+    /// Capacity > Reserved when production starts`; the GDO's Unit Control alike), where a unit without a cost always
+    /// fits, even over the cap, for every faction's cap. Today's units all cost something in their own faction's
+    /// resource, so only another faction's unit, in a debug or a Custom game, costs 0 ([`ArmyResource::cost_of`]).
+    /// Never asked of the Cults' Unit Control, which no production waits for ([`ArmyResource::reserves`]).
     pub fn fits(&self, cost: u32) -> bool {
         cost == 0 || self.used.saturating_add(cost) <= self.available
     }
@@ -338,10 +336,8 @@ mod tests {
     }
 
     /// `factions/gdo/overview.md > Unit Control`: a unit whose cost is 0 never waits for capacity, even when used is
-    /// over
-    /// available: the check is `cost == 0 || free >= cost`, for every faction's cap. At the cap and over it, a unit of
-    /// cost
-    /// 0 starts and one of cost 1 waits.
+    /// over available: the check is `cost == 0 || free >= cost`, for every faction's cap. At the cap and over it, a
+    /// unit of cost 0 starts and one of cost 1 waits.
     #[test]
     fn a_unit_without_a_cost_fits_even_over_the_cap() {
         for resource in [

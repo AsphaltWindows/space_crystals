@@ -28,8 +28,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
         build_radius_extension: 0,    // none (see `defs/colonists.rs`)
         power: 0,                     // none (plan decision T21)
         // `> Warp In > Constructs List`: the three buildings with a cost and a WarpInTime. The others are not in the
-        // game
-        // yet.
+        // game yet.
         warp_in: &[
             Recipe {
                 kind: ObjectKind::EgressNode,

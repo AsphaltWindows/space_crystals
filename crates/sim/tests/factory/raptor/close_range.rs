@@ -9,13 +9,12 @@ use sc_sim::math;
 use super::*;
 
 /// The first case for the Raptor (as `tests/vehicle_assembly/mortar.rs` pins it for the Bike): player 1's Raptor,
-/// standing and facing east at (640, 1100), attacks player 2's
-/// Peacekeeper 2 grid units off, 120° or 125° north of its facing: in its Range, out of its ±30° arc, inside the circle
-/// it turns on (its radius 80 su), near its rim. It can't aim from where it stands, and repositions (`orders::aim`): it
-/// drives straight on, east, more
-/// than its turning radius before its first missile, until the Peacekeeper lies a grid unit beyond the circles it
-/// turns on, then comes round onto it and kills it with four missiles, the Attack running until the Peacekeeper dies.
-/// Deeper inside the circle, 100 su off at 120°, or 2 grid units off at 90°, it does the same.
+/// standing and facing east at (640, 1100), attacks player 2's Peacekeeper 2 grid units off, 120° or 125° north of its
+/// facing: in its Range, out of its ±30° arc, inside the circle it turns on (its radius 80 su), near its rim. It can't
+/// aim from where it stands, and repositions (`orders::aim`): it drives straight on, east, more than its turning radius
+/// before its first missile, until the Peacekeeper lies a grid unit beyond the circles it turns on, then comes round
+/// onto it and kills it with four missiles, the Attack running until the Peacekeeper dies. Deeper inside the circle,
+/// 100 su off at 120°, or 2 grid units off at 90°, it does the same.
 #[test]
 fn a_raptor_repositions_from_a_target_inside_its_turning_circle_and_kills_it() {
     let from = Vec2::new(640.0, 1100.0);
@@ -53,10 +52,9 @@ fn a_raptor_repositions_from_a_target_inside_its_turning_circle_and_kills_it() {
 }
 
 /// The second case, the Bike's Attack Ground at a spot out of its arc (`tests/vehicle_assembly/mortar.rs`): not the
-/// Raptor's, whose HeadDisjointed
-/// missile can't target the ground (`systems/controls/commands.md > AttackGround`: only available to units whose
-/// AttackType has CanTargetGround; `combat::can_target_ground`). The gate refuses its Attack Ground
-/// (`Reject::CannotTargetGround`), and one given anyway changes nothing.
+/// Raptor's, whose HeadDisjointed missile can't target the ground (`systems/controls/commands.md > AttackGround`: only
+/// available to units whose AttackType has CanTargetGround; `combat::can_target_ground`). The gate refuses its Attack
+/// Ground (`Reject::CannotTargetGround`), and one given anyway changes nothing.
 #[test]
 fn its_attack_ground_is_refused() {
     let from = Vec2::new(640.0, 1100.0);

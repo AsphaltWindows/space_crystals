@@ -129,12 +129,10 @@ pub(super) fn leg_to(state: &mut Gather, unit: &mut Unit, to: Vec2, world: &Worl
 /// or beside it by up to the reach, so that those waiting stand side by side along the wall and the next one is in
 /// reach when the hatch frees.
 ///
-/// **The leg to a hatch presses on** (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, Waiting at
-/// the hatch):
-/// Until it is within reach it is never 'arrived': it keeps actively
-/// moving toward the hatch, steering around whatever is in its way, and is exempt from MovingToLocation's
-/// 'blocked near the target by standing units counts as arrived' rule. It waits as long as it takes; it never
-/// gives up:
+/// **The leg to a hatch presses on** (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, Waiting at the
+/// hatch): Until it is within reach it is never 'arrived': it keeps actively moving toward the hatch, steering around
+/// whatever is in its way, and is exempt from MovingToLocation's 'blocked near the target by standing units counts as
+/// arrived' rule. It waits as long as it takes; it never gives up:
 /// - the leg is exempt from the occupied-target rule (`Mover::press_on`, `movement::stuck`), so behind standing
 ///   Agents it stays a unit on its way: it steers, and looks for other routes on the mover's schedule;
 /// - when the mover gives the leg up, stuck with no attempt left (`systems/controls/command_behaviors.md >

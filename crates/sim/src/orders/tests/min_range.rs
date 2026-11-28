@@ -138,10 +138,9 @@ fn a_back_off_ends_where_the_unit_is_when_the_target_leaves_the_game() {
 }
 
 /// A deployed Artillery Rig gives feedback and the order ends. The Peacekeeper that can't move is ordered to attack a
-/// Guard
-/// that hugs it, with a second Attack queued, on a Guard within its Range. The first order fails in its first tick
-/// with a `SimEvent::TargetTooClose` (the client's `Target too close`); the unit never fires at the near Guard, the
-/// queued order starts in the next tick and the unit fires at the far one.
+/// Guard that hugs it, with a second Attack queued, on a Guard within its Range. The first order fails in its first
+/// tick with a `SimEvent::TargetTooClose` (the client's `Target too close`); the unit never fires at the near Guard,
+/// the queued order starts in the next tick and the unit fires at the far one.
 #[test]
 fn an_immobile_unit_fails_its_attack_on_a_target_too_close() {
     let _rig = min_range_peacekeeper(false);
@@ -206,13 +205,12 @@ fn auto_targeting_skips_enemies_inside_the_min_range() {
     }
 }
 
-/// The Gunner (`factions/cults/units/gunner.md`: Range: 5 grid units, MinRange: 2), the first kind of
-/// the design with a MinRange, its own def but for a MaxSpeed of 0: a Gunner that can't move, as a garrisoned one will
-/// be (`factions/cults/structures/garrison.md > Garrisoning`: a garrisoned Militant or Gunner uses its own
-/// AttackAttributes;
-/// none can be yet). Ordered to attack a Peacekeeper of player 2 that hugs it, it fails the order in its first tick
-/// with a `SimEvent::TargetTooClose`, and never fires at it. One that can move backs off instead, and fails so only
-/// once it can't back off further (`crates/sim/tests/cults_combat.rs`).
+/// The Gunner (`factions/cults/units/gunner.md`: Range: 5 grid units, MinRange: 2), the first kind of the design with a
+/// MinRange, its own def but for a MaxSpeed of 0: a Gunner that can't move, as a garrisoned one will be
+/// (`factions/cults/structures/garrison.md > Garrisoning`: a garrisoned Militant or Gunner uses its own
+/// AttackAttributes; none can be yet). Ordered to attack a Peacekeeper of player 2 that hugs it, it fails the order in
+/// its first tick with a `SimEvent::TargetTooClose`, and never fires at it. One that can move backs off instead, and
+/// fails so only once it can't back off further (`crates/sim/tests/cults_combat.rs`).
 #[test]
 fn a_gunner_that_cant_move_fails_its_attack_on_a_target_too_close() {
     let _rooted = TestDef::unit(ObjectKind::Gunner, |unit| {
@@ -250,12 +248,11 @@ fn a_gunner_that_cant_move_fails_its_attack_on_a_target_too_close() {
     assert_eq!(t.pos(1), at, "it never moved");
 }
 
-/// The same at a location (`systems/controls/command_behaviors.md > AttackingLocation`: the same as
-/// AttackingObject). The Gunner that can't move is ordered to attack the ground 40 su off its edge, inside its
-/// MinRange,
-/// with an Attack Ground 3 grid units off queued after it. The first order fails in its first tick with a
-/// `SimEvent::LocationTooClose` (the client's `Target too close` as well), and the queued one starts in the next tick:
-/// the unit never fires at the near location, and fires at the far one.
+/// The same at a location (`systems/controls/command_behaviors.md > AttackingLocation`: the same as AttackingObject).
+/// The Gunner that can't move is ordered to attack the ground 40 su off its edge, inside its MinRange, with an Attack
+/// Ground 3 grid units off queued after it. The first order fails in its first tick with a `SimEvent::LocationTooClose`
+/// (the client's `Target too close` as well), and the queued one starts in the next tick: the unit never fires at the
+/// near location, and fires at the far one.
 #[test]
 fn a_gunner_that_cant_move_fails_its_attack_ground_on_a_location_too_close() {
     let _rooted = TestDef::unit(ObjectKind::Gunner, |unit| {

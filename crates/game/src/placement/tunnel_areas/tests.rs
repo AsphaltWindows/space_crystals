@@ -113,9 +113,9 @@ fn a_tunnel_ghost_has_a_ring_for_each_later_tier() {
     assert_eq!(rings::rings(&map, ObjectKind::Hideout, footprint(12, 12), all, &[]), []);
 }
 
-/// Water in the
-/// Tier 3 ring is red there only, Mountain in the Tier 2 ring is red in it, and Water in the Tier 1 area is no ring's
-/// (the ghost's own area is red over it: `super::super::ghost_area`). Never-explored ground passes, as on the ghost.
+/// Water in the Tier 3 ring is red there only, Mountain in the Tier 2 ring is red in it, and Water in the Tier 1 area
+/// is no ring's (the ghost's own area is red over it: `super::super::ghost_area`). Never-explored ground passes, as on
+/// the ghost.
 #[test]
 fn undrillable_ground_the_player_knows_is_red_in_its_ring() {
     let mut rows = vec![".".repeat(32); 32];
@@ -152,8 +152,8 @@ fn cells_off_the_map_are_red_and_marked_on_its_edge() {
 }
 
 /// With an own Tunnel's Tier 1 area touching the ghost's on the east, the future Tier 2 and Tier 3 rings show red where
-/// they would overlap it: the Tier 2 ring's east
-/// column and the Tier 3 ring's are red along that area, and nowhere else.
+/// they would overlap it: the Tier 2 ring's east column and the Tier 3 ring's are red along that area, and nowhere
+/// else.
 #[test]
 fn an_own_tunnels_area_is_red_where_the_rings_would_overlap_it() {
     let map = Map::new(40, 32);

@@ -3,17 +3,17 @@
 //! the title, and under it what the panel shows of it ([`InfoContent`]):
 //! - **a unit**: its owner and HP; one of the local player's own workers also what it carries and where it delivers it
 //!   ([`worker_lines`]); one of the local player's own units that deploys its deploy's progress ([`deploy_line`]);
-//! - **a structure** (`core/entities.md > Default InfoPanel for structures`): one of the local player's own shows its HP
-//!   and, in the activity area under it, what it is doing ([`activity`]); another player's, or a neutral one, shows its
-//!   owner (`Neutral`) and HP only, never what it is doing. An object that has Shields (the Colonists',
+//! - **a structure** (`core/entities.md > Default InfoPanel for structures`): one of the local player's own shows its
+//!   HP and, in the activity area under it, what it is doing ([`activity`]); another player's, or a neutral one, shows
+//!   its owner (`Neutral`) and HP only, never what it is doing. An object that has Shields (the Colonists',
 //!   `systems/combat.md > Shields > Display`) shows them on the line after its HP, `Shields a / b`; one that has an
-//!   energy pool (a Disciple, `factions/cults/units/disciple.md > Energy`) its energy on the line after those,
-//!   `Energy a / b`, rounded down, so that a spell's threshold is met when the line says it is (`Battery a / b` for a
-//!   Laser Battery's charge). Placeholder (not in the design: shown as the Shields are, to every player who sees the
-//!   object). An illusion's line is its parent's energy, live (`sc_sim::Sim::energy_shown`), as a Disciple's would be,
-//!   and its owner alone reads its name as `Disciple (illusion)` (`factions/cults/units/disciple.md > Spells >
-//!   Mirage`; everyone else reads `Disciple`: the multi-object panel's group title too, [`info_text`]). A type's own
-//!   section adds to that: the Extraction Plate shows its owner the remaining Space Crystals of the patch under it
+//!   energy pool (a Disciple, `factions/cults/units/disciple.md > Energy`) its energy on the line after those, `Energy
+//!   a / b`, rounded down, so that a spell's threshold is met when the line says it is (`Battery a / b` for a Laser
+//!   Battery's charge). Placeholder (not in the design: shown as the Shields are, to every player who sees the object).
+//!   An illusion's line is its parent's energy, live (`sc_sim::Sim::energy_shown`), as a Disciple's would be, and its
+//!   owner alone reads its name as `Disciple (illusion)` (`factions/cults/units/disciple.md > Spells > Mirage`;
+//!   everyone else reads `Disciple`: the multi-object panel's group title too, [`info_text`]). A type's own section
+//!   adds to that: the Extraction Plate shows its owner the remaining Space Crystals of the patch under it
 //!   (`factions/gdo/economy.md > ExtractionPlate > InfoPanel`), with the line the patch's own panel has, since a
 //!   covered patch can't be selected on its own (`factions/gdo/economy.md > Selecting a covered patch`). Only its
 //!   owner: anyone else gets the reduced panel, name, owner and HP, as for any other player's structure; an uncovered
@@ -157,14 +157,12 @@ impl<'a> Shown<'a> {
     }
 
     /// `record` as the player whose `sight` this is knows it: as last seen, except a station's NextDeliveryTime for a
-    /// GDO
-    /// player, who always knows the real delivery schedule, whatever it sees (`core/map.md > SupplyDeliveryStation >
-    /// InfoPanel > Explored`): the live station's, not frozen at the last sighting and not extrapolated from it. So the
-    /// countdown of a station emptied in the fog starts on the panel when it starts (intended). Anyone else sees the
-    /// last-known value (no one else can select a remembered station, `core/vision.md > Explored Selectability`). A
-    /// station gone from the game (only a debug removal takes one away) keeps its last-known schedule: a placeholder,
-    /// the
-    /// design has no such case.
+    /// GDO player, who always knows the real delivery schedule, whatever it sees (`core/map.md >
+    /// SupplyDeliveryStation > InfoPanel > Explored`): the live station's, not frozen at the last sighting and not
+    /// extrapolated from it. So the countdown of a station emptied in the fog starts on the panel when it starts
+    /// (intended). Anyone else sees the last-known value (no one else can select a remembered station,
+    /// `core/vision.md > Explored Selectability`). A station gone from the game (only a debug removal takes one away)
+    /// keeps its last-known schedule: a placeholder, the design has no such case.
     fn remembered(sim: &Sim, sight: &Sight, record: &LastKnown) -> Self {
         let mut resource = record.resource.clone();
         if let Some(ResourceState::SupplyStation { next_delivery_in, .. }) = &mut resource

@@ -291,9 +291,8 @@ fn the_ring_shrinks_and_fades_and_is_gone_after_two_seconds() {
 }
 
 /// Jump to the latest alert (`systems/controls/hud.md > Minimap > Alerts`): Space centres the camera on the latest
-/// alert's spot (snap, as Centering): nothing
-/// before the first ping; then the camera on the latest ping's spot, the other Generator's, hit later, as near as the
-/// camera goes (on the map's edge); and again once panned away.
+/// alert's spot (snap, as Centering): nothing before the first ping; then the camera on the latest ping's spot, the
+/// other Generator's, hit later, as near as the camera goes (on the map's edge); and again once panned away.
 #[test]
 fn space_centres_the_camera_on_the_latest_alert() {
     let mut app = game();
@@ -344,8 +343,7 @@ fn a_restart_leaves_no_alerts() {
 }
 
 /// A crush gives no alert (`systems/controls/hud.md > Minimap > Alerts`): player 2's Hand of Heaven, sent east through
-/// player
-/// 1's Peacekeeper in the north-east, off screen, crushes it, and player 1 gets no ping, then or after.
+/// player 1's Peacekeeper in the north-east, off screen, crushes it, and player 1 gets no ping, then or after.
 #[test]
 fn a_crush_off_screen_pings_nothing() {
     let point = |x: i32, y: i32| SpawnAt::Point(TilePos::new(x, y).center());

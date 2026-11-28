@@ -15,18 +15,17 @@ use crate::supply_run::{self, attached_chopper, carried, is_tower};
 impl Sim {
     /// The gate for a chopper's order of `kind` (one of the three; any other passes as it is): the Supply Choppers
     /// among `units` take it, the others ignore it, else [`Reject::LacksAbility`].
-    /// - **Pick Up Supplies** (`factions/gdo/units/supply_chopper.md > AwaitingTarget[PickUpSupplies] resolution`:
-    ///   a left-click on a SupplyDeliveryStation): on a station the player knows ([`Sim::check_target_known`]), as it
-    ///   knows
-    ///   it, else [`Reject::NotAStation`].
+    /// - **Pick Up Supplies** (`factions/gdo/units/supply_chopper.md > AwaitingTarget[PickUpSupplies] resolution`: a
+    ///   left-click on a SupplyDeliveryStation): on a station the player knows ([`Sim::check_target_known`]), as it
+    ///   knows it, else [`Reject::NotAStation`].
     /// - **Drop Off Supplies** and **Attach to Tower** (`factions/gdo/units/supply_chopper.md >
     ///   AwaitingTarget[DropOffSupplies] resolution`, `factions/gdo/units/supply_chopper.md >
-    ///  AwaitingTarget[AttachToTower] resolution`: Left-click own SupplyTower with no attached chopper): on a Supply
+    ///   AwaitingTarget[AttachToTower] resolution`: Left-click own SupplyTower with no attached chopper): on a Supply
     ///   Tower of the player's in operation ([`supply_run::is_tower`]), else [`Reject::NotASupplyTower`], that has no
     ///   chopper attached but one of `units` ([`Reject::TowerTaken`]: the one attached is given the order, which
     ///   breaks its attachment, `Sim::apply_command`). A chopper with units aboard takes none of the three
     ///   ([`Reject::CarriesUnits`]). A Drop Off goes to the choppers that carry Supplies, else
-    ///  [`Reject::NothingToDeliver`] (Drop Off Supplies Only available if chopper is carrying supplies).
+    ///   [`Reject::NothingToDeliver`] (Drop Off Supplies Only available if chopper is carrying supplies).
     pub(super) fn check_supply_run(
         &self,
         player: PlayerId,

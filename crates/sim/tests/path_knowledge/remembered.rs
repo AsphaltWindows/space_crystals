@@ -34,8 +34,7 @@ fn remembered_until_seen_gone(in_the_gap: InTheGap) {
     let builder = builder.spawn(PK, Some(P1), SpawnAt::Point(start));
     let builder = match in_the_gap {
         // Player 2 keeps a building far from the wall, never in player 1's sight: losing the one in the gap doesn't
-        // defeat
-        // them, and the game goes on.
+        // defeat them, and the game goes on.
         InTheGap::ScoutedGenerator => builder.spawn(ObjectKind::Generator, Some(P2), tile(0, 0)),
         InTheGap::MapPatches => builder,
     };

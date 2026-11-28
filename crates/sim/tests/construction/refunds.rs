@@ -73,10 +73,9 @@ fn cancelling_refunds_in_full_while_constructing_and_75_percent_once_ready() {
 
 /// A constructor destroyed while constructing or holding a ready building is refunded as if cancelled
 /// (`factions/gdo/structures/deployment_center.md > Cancellation`): a Deployment Center destroyed while it builds a
-/// Generator gives 100 back,
-/// one holding a ready Generator 75; an Extraction Facility 75 and 56 for its plate; an idle one nothing. Each refund
-/// has its `ConstructionCancelled` event, before the constructor's `Removed`. A debug removal stands for a destruction
-/// (`Sim::remove_objects`, the one way out of the game).
+/// Generator gives 100 back, one holding a ready Generator 75; an Extraction Facility 75 and 56 for its plate; an idle
+/// one nothing. Each refund has its `ConstructionCancelled` event, before the constructor's `Removed`. A debug removal
+/// stands for a destruction (`Sim::remove_objects`, the one way out of the game).
 #[test]
 fn a_destroyed_constructor_refunds_as_if_cancelled() {
     let mut t = ScenarioBuilder::new(&flat(32, 12))

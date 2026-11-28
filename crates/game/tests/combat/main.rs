@@ -236,10 +236,10 @@ fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
 }
 
 /// A unit with an energy pool (`factions/cults/units/disciple.md > Placeholder stats`) gets an energy bar with its HP
-/// bar, under it, filled with
-/// the share of its MaxEnergy it has: a Disciple's 50 of 200 as it comes into the game, 50.5 a second later. Its bars
-/// show as the HP bar does, while it is selected or damaged: energy short of its maximum isn't damage (Placeholder, not
-/// in the design). A unit without an energy pool, a Peacekeeper beside it, selected too, has no energy bar.
+/// bar, under it, filled with the share of its MaxEnergy it has: a Disciple's 50 of 200 as it comes into the game, 50.5
+/// a second later. Its bars show as the HP bar does, while it is selected or damaged: energy short of its maximum isn't
+/// damage (Placeholder, not in the design). A unit without an energy pool, a Peacekeeper beside it, selected too, has
+/// no energy bar.
 #[test]
 fn a_disciple_shows_an_energy_bar_under_its_hp_bar() {
     const DISCIPLE: ObjectId = ObjectId(1);
@@ -296,10 +296,9 @@ fn a_hornet_shows_its_missiles_left_as_pips_under_its_hp_bar() {
 }
 
 /// A carrier's passengers show as pips over its HP bar, to its owner (Placeholder, not in the design's art): a
-/// Subterranean Transport's places taken of its 4
-/// (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`), none and then
-/// 2 once two Guards have boarded it. Its bars show as the HP bar does, while it is selected or damaged; player 2's
-/// Transport, which player 1 sees and selects, shows player 1 no pips, nor does a Guard
+/// Subterranean Transport's places taken of its 4 (`factions/syndicate/units/subterranean_transport.md > Placeholder
+/// stats`), none and then 2 once two Guards have boarded it. Its bars show as the HP bar does, while it is selected or
+/// damaged; player 2's Transport, which player 1 sees and selects, shows player 1 no pips, nor does a Guard
 /// (`systems/mechanics/carrying.md > Passengers`).
 #[test]
 fn a_transport_shows_its_passengers_as_pips_over_its_hp_bar_to_its_owner() {
@@ -341,8 +340,8 @@ fn a_transport_shows_its_passengers_as_pips_over_its_hp_bar_to_its_owner() {
 }
 
 /// A structure's bars lie along the top edge of its footprint, as wide as it (placeholder look). Player 1's Barracks, 3
-/// × 2 tiles, selected, shows its HP
-/// bar 192 su wide, centred over it, just above its top edge, clear of its selection frame, which lies inside it.
+/// × 2 tiles, selected, shows its HP bar 192 su wide, centred over it, just above its top edge, clear of its selection
+/// frame, which lies inside it.
 #[test]
 fn a_structure_shows_its_bar_along_the_top_of_its_footprint() {
     const BARRACKS: ObjectId = ObjectId(1);
@@ -593,9 +592,9 @@ fn sim_event(app: &mut App, event: SimEvent) {
 
 /// An Attack its unit can't carry out, the target inside the unit's MinRange and the unit unable to move (a deployed
 /// Artillery Rig), fails with feedback (`systems/controls/command_behaviors.md > AttackingObject > Target inside
-/// MinRange`): the feedback band shows it, for
-/// `FeedbackTuning::feedback_ticks`, when it is the local player's unit, and not for another player's. No type has a
-/// MinRange yet, so the sim's event is handed to the client as the sim driver would.
+/// MinRange`): the feedback band shows it, for `FeedbackTuning::feedback_ticks`, when it is the local player's unit,
+/// and not for another player's. No type has a MinRange yet, so the sim's event is handed to the client as the sim
+/// driver would.
 #[test]
 fn an_attack_on_a_target_too_close_shows_its_feedback() {
     let mut app = headless_app();

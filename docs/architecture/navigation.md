@@ -49,12 +49,14 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
   reports it too). The gate, asked about a spawn of the first unit of a class, checks it on the grid it will have
   (`NavState::fresh_grid`), and `Sim::true_grid` gives tests the ground of a class no unit of which is in the game.
   A new unit type needs nothing: its definition gives its key.
-- **Path knowledge** (`paths/knowledge.rs`; `systems/controls/behaviors.md > PathKnowledge`): paths are planned only from what the unit's owner knows, and units collide with what is there.
-  - **What a player knows** to block the ground, besides the terrain: the footprints it owns, and those of its
-    vision's records (seen and not seen gone, so a structure destroyed in the fog stays a wall at its last-known
-    position, and one never seen is open ground). The map's neutral objects are records from the start (*Vision > Memory*), so a field never seen is routed around like terrain; the players' Starting
-    Layouts are known once seen. (`PlayerKnowledge::assumed`, the resources assumed before the design, stays only so that
-    older saves load: a game starts it empty.)
+- **Path knowledge** (`paths/knowledge.rs`; `systems/controls/behaviors.md > PathKnowledge`): paths are planned only
+  from what the unit's owner knows, and units collide with what is there.
+  - **What a player knows** to block the ground, besides the terrain: the footprints it owns, and those of its vision's
+    records (seen and not seen gone, so a structure destroyed in the fog stays a wall at its last-known position, and
+    one never seen is open ground). The map's neutral objects are records from the start (*Vision > Memory*), so a field
+    never seen is routed around like terrain; the players' Starting Layouts are known once seen.
+    (`PlayerKnowledge::assumed`, the resources assumed before the design, stays only so that older saves load: a game
+    starts it empty.)
   - **State**: `Sim::path_knowledge()` (`PathKnowledge`: per player a `version`, which counts the changes of the
     set of footprints it knows) is history, hashed and serialized; a save's is checked on load. The known grids (`Sim::known_nav(player)`) are derived from it, the objects and the vision.
   - **Plan on knowledge, collide on truth**: `NavState::planning(owner)` and `plan_grid` give the grids a unit

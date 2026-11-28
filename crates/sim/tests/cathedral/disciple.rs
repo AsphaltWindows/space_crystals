@@ -158,10 +158,8 @@ fn a_disciple_never_attacks_and_a_right_click_on_an_enemy_moves_it() {
 
 /// A Disciple takes no Attack order (`combat::takes_attack_orders`): it has nothing to attack with, so it ignores an
 /// explicit Attack as a unit whose attack can't target the ground ignores an Attack Ground. Alone, the gate refuses the
-/// Attack (`Reject::CannotAttack`), which greys the panel's Attack (the client's
-/// `command_ui::interface::conditions`); beside a Militant, the Militant takes it and attacks, and the Disciple keeps
-/// its
-/// own order, a Move.
+/// Attack (`Reject::CannotAttack`), which greys the panel's Attack (the client's `command_ui::interface::conditions`);
+/// beside a Militant, the Militant takes it and attacks, and the Disciple keeps its own order, a Move.
 #[test]
 fn a_disciple_ignores_an_attack_order_a_militant_beside_it_takes() {
     let mut t = cults(&flat(30, 22)).start();

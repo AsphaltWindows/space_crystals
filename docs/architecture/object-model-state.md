@@ -25,30 +25,30 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   5a) and a vehicle deploy's completion (`sim/vehicle_deploy.rs`, the step right after the Modes step, see
   *Vehicle deploy*). `sim/kinds/tests.rs` unit-tests it. The client rebuilds the visuals of
   a changed object and keeps it selected (see *Commands, events and replays > Events*).
-- **Type and form**: a toggle, the Legionnaires' Convert or the Peacekeeper's Riot
-  Shield, sets the state the unit works toward (`"however fast R is pressed, every unit that received the presses`
-  `ends up in the same form"`). Its **type**, `Object::kind`, is that target: the press switches it at once
-  (`Sim::use_ability`, `Ability::switched_kind`, through `Sim::change_kind`, so with a `SimEvent::KindChanged`),
-  whatever the unit is doing, a shot it waits for included. What commands the unit reads the type: the gate, the
-  default command (`orders::resolution`), the client's selection groups, panel and right-click, so a second press
-  goes to the units the first reached, as they are now. Its **form** is what it has in the world now, which the
-  mode's own state holds: a Legionnaire's weapon (`Conversion::form` while a conversion is pending, else its type),
-  a Peacekeeper's shield (`RiotShield::up`, how far up it is). What the unit does in the world reads the form, each
-  through one function: `conversion::form(o)` (what the client draws, `object_render::drawn_kind`) and
-  `combat::weapon(o)` (its AttackAttributes: 5e, the behaviours, the threat it is), and `riot_shield::mode(o)`, with
-  `allows_attack(o)`, `damage_factor(o)` and `speed_factor(o)` from it. The Modes step works the form toward the type
-  (`conversion::step`, `riot_shield::step`): at once, or after a shot under way (Firing and Cooldown,
-  `combat::mid_attack`; *Combat > Changes that wait for an attack*). Pressed again, a unit waiting takes the new
-  target and drops a change that is back to its form (`conversion::retarget`; a deferred raise never starts), a
-  conversion under way finishes and converts back, and a shield turns back from where it is. Which orders a unit
-  takes follows its type from the press, carrying them out waits for its form (`riot_shield::takes_attack_orders(kind)` for the first, `allows_attack(o)` for the second). A Legionnaire's two
-  forms share everything but the weapon, so its shape, sight and speed are its type's and its form's alike.
-- **Augmented stats** (amend it; `augmentation.rs`; `augmentation/stats.rs`; `augmentation/levels.rs`; `factions/cults/augmentation.md > Increments`):
-  a unit's MaxHP, top speed and weapon are read through accessors that apply its Augmentations, and only through them:
-  `Object::max_hp_with(research)`, `Object::movement(research)` and `Object::max_speed(research)` (before the mode's
-  `Mover::speed_factor`), and `combat::weapon(o, research) -> Option<AttackAttrs>`, a copy; by reference,
-  `Object::movement_ref` and `combat::weapon_ref` (below). The kind's numbers
-  (`ObjectDef::max_hp`, `UnitDef::movement`, `UnitDef::attack`) and `Object::max_hp` (a tier's, a site's, a
+- **Type and form**: a toggle, the Legionnaires' Convert or the Peacekeeper's Riot Shield, sets the state the unit works
+  toward (`"however fast R is pressed, every unit that received the presses` `ends up in the same form"`). Its **type**,
+  `Object::kind`, is that target: the press switches it at once (`Sim::use_ability`, `Ability::switched_kind`, through
+  `Sim::change_kind`, so with a `SimEvent::KindChanged`), whatever the unit is doing, a shot it waits for included. What
+  commands the unit reads the type: the gate, the default command (`orders::resolution`), the client's selection groups,
+  panel and right-click, so a second press goes to the units the first reached, as they are now. Its **form** is what it
+  has in the world now, which the mode's own state holds: a Legionnaire's weapon (`Conversion::form` while a conversion
+  is pending, else its type), a Peacekeeper's shield (`RiotShield::up`, how far up it is). What the unit does in the
+  world reads the form, each through one function: `conversion::form(o)` (what the client draws,
+  `object_render::drawn_kind`) and `combat::weapon(o)` (its AttackAttributes: 5e, the behaviours, the threat it is), and
+  `riot_shield::mode(o)`, with `allows_attack(o)`, `damage_factor(o)` and `speed_factor(o)` from it. The Modes step
+  works the form toward the type (`conversion::step`, `riot_shield::step`): at once, or after a shot under way (Firing
+  and Cooldown, `combat::mid_attack`; *Combat > Changes that wait for an attack*). Pressed again, a unit waiting takes
+  the new target and drops a change that is back to its form (`conversion::retarget`; a deferred raise never starts), a
+  conversion under way finishes and converts back, and a shield turns back from where it is. Which orders a unit takes
+  follows its type from the press, carrying them out waits for its form (`riot_shield::takes_attack_orders(kind)` for
+  the first, `allows_attack(o)` for the second). A Legionnaire's two forms share everything but the weapon, so its
+  shape, sight and speed are its type's and its form's alike.
+- **Augmented stats** (amend it; `augmentation.rs`; `augmentation/stats.rs`; `augmentation/levels.rs`;
+  `factions/cults/augmentation.md > Increments`): a unit's MaxHP, top speed and weapon are read through accessors that
+  apply its Augmentations, and only through them: `Object::max_hp_with(research)`, `Object::movement(research)` and
+  `Object::max_speed(research)` (before the mode's `Mover::speed_factor`), and `combat::weapon(o, research) ->
+  Option<AttackAttrs>`, a copy; by reference, `Object::movement_ref` and `combat::weapon_ref` (below). The kind's
+  numbers (`ObjectDef::max_hp`, `UnitDef::movement`, `UnitDef::attack`) and `Object::max_hp` (a tier's, a site's, a
   transformation's) are the values before them. The effects table is data (`defs/cults/augmentation.rs`), and which
   kinds take Augmentations, armed or not, is `UnitDef::augmentable` (the four Cults infantry types, the Recruit alone
   unarmed).
@@ -97,24 +97,24 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
     fails on any its list doesn't allow with a reason (a structure's MaxHP, a turn rate, a kind's weapon). A new read
     goes through the accessor, or joins the list with its reason. A test rather than unreachable fields: the defs are
     public data that their own tests and the client's panels read, and `Object::max_hp` stays the structures' MaxHP.
-- **Vehicle deploy** (`vehicle_deploy.rs`; `orders/vehicle_deploy.rs`; `sim/vehicle_deploy.rs`): a unit of a pair of types becomes the pair's other type in place, by an order that takes
-  its type's frames and can't be cancelled, unlike a toggle (`"**the deploying process is what actually changes the`
-  `unit**: it stays the mobile type until the process completes"`). **Data**: each type of a pair has a row,
-  `UnitDef::vehicle_deploy` (`VehicleDeploy { into, frames }`), so a new pair is a def row on each type (the Artillery
-  Rig's and the Laser Battery's pairs; the Transport's next). **The order**, `OrderKind::VehicleDeploy {
-  into }` (the panel's R, `PanelCommand::VehicleDeploy`), names the type the unit becomes, so a Deploy pressed twice is
-  no Undeploy; it starts in 5a (`Behaviour::VehicleDeploy`, a `Progress`), stops the unit where it is and keeps it
-  from attacking (`Unit::may_attack`), and the step after the Modes step counts its frames and completes it (*Tick
-  pipeline*). **Held orders**: a deploy under way stays the current order whatever is given (`Orders::give`,
-  `Sim::drop_orders`): an order given meanwhile is held behind it, Shift-queued ones after that. **The gate** skips its
-  per-unit capability filters for a deploying unit (its target checks still apply) and refuses it only another deploy
-  (`Reject::Deploying`); every other unit goes through `vehicle_deploy::can_take`, the one rule the gate and the
-  completion share, which adds that a type that can't move (`vehicle_deploy::immobile`: MaxSpeed 0, a deployed Rig)
-  takes no order that would move it (`vehicle_deploy::moves`; `Reject::CannotMove`). **The client** judges a deploying
-  unit as the type it becomes (`Modes::becomes`: its A and its right-click), and says a dropped order as the gate's
-  refusal of it (`feedback::dropped_text`). **A site** (Prospector, not built): the order's start,
-  where a deploy that needs a site would walk to it first, and `Sim::complete_vehicle_deploy`, where the type it
-  becomes would be a structure placed on that site.
+- **Vehicle deploy** (`vehicle_deploy.rs`; `orders/vehicle_deploy.rs`; `sim/vehicle_deploy.rs`): a unit of a pair of
+  types becomes the pair's other type in place, by an order that takes its type's frames and can't be cancelled, unlike
+  a toggle (`"**the deploying process is what actually changes the` `unit**: it stays the mobile type until the process
+  completes"`). **Data**: each type of a pair has a row, `UnitDef::vehicle_deploy` (`VehicleDeploy { into, frames }`),
+  so a new pair is a def row on each type (the Artillery Rig's and the Laser Battery's pairs; the Transport's next).
+  **The order**, `OrderKind::VehicleDeploy { into }` (the panel's R, `PanelCommand::VehicleDeploy`), names the type the
+  unit becomes, so a Deploy pressed twice is no Undeploy; it starts in 5a (`Behaviour::VehicleDeploy`, a `Progress`),
+  stops the unit where it is and keeps it from attacking (`Unit::may_attack`), and the step after the Modes step counts
+  its frames and completes it (*Tick pipeline*). **Held orders**: a deploy under way stays the current order whatever is
+  given (`Orders::give`, `Sim::drop_orders`): an order given meanwhile is held behind it, Shift-queued ones after that.
+  **The gate** skips its per-unit capability filters for a deploying unit (its target checks still apply) and refuses it
+  only another deploy (`Reject::Deploying`); every other unit goes through `vehicle_deploy::can_take`, the one rule the
+  gate and the completion share, which adds that a type that can't move (`vehicle_deploy::immobile`: MaxSpeed 0, a
+  deployed Rig) takes no order that would move it (`vehicle_deploy::moves`; `Reject::CannotMove`). **The client** judges
+  a deploying unit as the type it becomes (`Modes::becomes`: its A and its right-click), and says a dropped order as the
+  gate's refusal of it (`feedback::dropped_text`). **A site** (Prospector, not built): the order's start, where a deploy
+  that needs a site would walk to it first, and `Sim::complete_vehicle_deploy`, where the type it becomes would be a
+  structure placed on that site.
 - **Mechanics implemented once**: `Progress` (`progress.rs`), ticks done of a total
   in the fixed point of the design, so that a tick at part speed counts its share of a tick; a transformation
   counts its frames with one (`Transform`). The toggle rule (`toggle.rs`, see *Type and form*):

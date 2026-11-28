@@ -42,7 +42,7 @@
 //!     for that Tunnel's Tunnel Space: any structure blocks a placement over it
 //!     (`placement`), and Tunnel Space counts neutral expansions (`economy::army`).
 //! - **The decay** ([`Sim::step_decay`], in the economy phase, `Object::decay`): They **slowly lose HP** until
-//!  destroyed. **Decay is a percentage of MaxHP per second**: 1% per second, placeholder (a Hideout lasts 100 s)
+//!   destroyed. **Decay is a percentage of MaxHP per second**: 1% per second, placeholder (a Hideout lasts 100 s)
 //!   (`Tunnel::decay_percent_per_second`). A `Progress` counts it out exactly in fixed point: [`DECAY_TICKS`] ticks of
 //!   decay at 1% a second, a tick taking `Tunnel::decay_percent_per_second` of them. Its HP follows the share of the
 //!   MaxHP the decay has left, falling by as much as it does each tick, and never above it ([`decayed`]), so that an
@@ -54,18 +54,18 @@
 //! - **Reclaiming** ([`Sim::reclaim`]): if a Tunnel is built whose Tunnel Area fully covers a neutral expansion, and
 //!   that Tunnel's tier meets the expansion's Tier Requirement, the expansion becomes owned by that Tunnel's owner —
 //!   the original Syndicate player or an enemy Syndicate player — and stops decaying"; "**Reclaiming happens** the
-//!  moment the covering Tunnel, or its upgrade, **finishes**; a Tunnel under construction reclaims nothing. A site's
+//!   moment the covering Tunnel, or its upgrade, **finishes**; a Tunnel under construction reclaims nothing. A site's
 //!   completion calls it (`Sim::complete_site`), and an upgrade's will. An expansion only partly
 //!   covered, or above the tier, stays neutral and keeps decaying. A reclaimed expansion is hidden again: from the
 //!   other players (`vision::hidden`), whose records of it go once they see its tiles (`vision::memory`), and from
 //!   its new owner's memory at once ([`Vision::forget_own`]: a player never remembers its own objects). No event
 //!   says so: none would be any player's but the new owner's business, and the owner sees it as its own. A Laser
-//!  Turret's Tier Requirement is 1 (Tier 1 suffices), and a turret taken back is active again
+//!   Turret's Tier Requirement is 1 (Tier 1 suffices), and a turret taken back is active again
 //!   (`crate::popup`).
 //! - **Defeat** follows the shared rule (`economy::defeat`, `factions/syndicate/tunnels.md > Losing Tunnels`: Since
 //!   turrets and expansions go neutral with their Tunnel, **losing its last Tunnel defeats the Syndicate** unless it
-//!  owns some other structure): the expansions and turrets a lost Tunnel leaves neutral no longer count, and a
-//!  defeated player's units in the network are destroyed (`core/game_rules.md > On Defeat`, point
+//!   owns some other structure): the expansions and turrets a lost Tunnel leaves neutral no longer count, and a
+//!   defeated player's units in the network are destroyed (`core/game_rules.md > On Defeat`, point
 //!   5: `Sim::clear_defeated_networks`). A player who lives on with no Tunnel rebuilds for nothing
 //!   (`factions/syndicate/tunnels.md > Cost Scaling`: `Sim::build_price`).
 //!

@@ -1,6 +1,5 @@
 //! The Prism's thrusts (`crate::thrust`; `factions/syndicate/units/prism.md > Movement`, its placeholder stats),
-//! through
-//! the gate, one test binary:
+//! through the gate, one test binary:
 //! - `thrust`: a thrust moves it 3 grid units toward its point, whether the point is 10 grid units away or 1, its drift
 //!   after it its movement's own; three spend the three charges, and the gate then refuses one (`Reject::NoCharges`),
 //!   as it refuses a unit without thrusts (`Reject::LacksAbility`); each given or queued claims a charge, the gate

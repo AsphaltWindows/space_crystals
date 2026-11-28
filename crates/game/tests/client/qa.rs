@@ -224,12 +224,11 @@ fn scripted_build(fast: bool, script: impl Fn(&App) -> Vec<InputStep>) -> Vec<(T
         .collect()
 }
 
-/// Under `--fast` an input script acts as in real time, the key and the click right after a menu
-/// key included. A click in tick
-/// 3 selects the Recruit, W in tick 10 opens its Basic Construct menu, A in tick 11 awaits the Armory's placement, and
-/// a click in tick 13 places it, the run going on to tick 40: at both paces the Armory's Build goes in tick 14, the
-/// tick after the click's (`qa::input_script`: the sim waits a frame at a step's tick, in which a tapped click is
-/// read).
+/// Under `--fast` an input script acts as in real time, the key and the click right after a menu key included. A click
+/// in tick 3 selects the Recruit, W in tick 10 opens its Basic Construct menu, A in tick 11 awaits the Armory's
+/// placement, and a click in tick 13 places it, the run going on to tick 40: at both paces the Armory's Build goes in
+/// tick 14, the tick after the click's (`qa::input_script`: the sim waits a frame at a step's tick, in which a tapped
+/// click is read).
 #[test]
 fn under_fast_a_menu_key_and_the_key_and_click_after_it_act_as_in_real_time() {
     let script = |app: &App| {

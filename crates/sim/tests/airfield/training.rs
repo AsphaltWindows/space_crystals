@@ -6,10 +6,9 @@ use sc_sim::math;
 
 use super::*;
 
-/// **Q** Hornet with 1 Supply: the gate refuses it (`Reject::InsufficientSupplies`, the client's greyed button and
-/// its "Not enough Supplies"), and the bank keeps everything. With 2 the Airfield takes them with the 150 Space
-/// Crystals
-/// as it queues the Hornet; a cancel (X) gives both back.
+/// **Q** Hornet with 1 Supply: the gate refuses it (`Reject::InsufficientSupplies`, the client's greyed button and its
+/// "Not enough Supplies"), and the bank keeps everything. With 2 the Airfield takes them with the 150 Space Crystals as
+/// it queues the Hornet; a cancel (X) gives both back.
 #[test]
 fn the_hornet_costs_150_crystals_and_2_supplies() {
     let mut t = field_with(1, |builder| builder);

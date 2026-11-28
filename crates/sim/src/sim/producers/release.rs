@@ -135,13 +135,14 @@ impl Sim {
 
     /// Where a unit of `kind` with half extents `half` (its box as it faces out of the door: [`exit_half`]) appears in
     /// `door`: the spot at the middle of the exit side, half inside the building, or as far out as there is room when
-    /// another
-    /// unit or a blocked tile is right in front of the doorway (fully inside, against the exit side, at most: see
-    /// `production::exit` for this reading of the design). Its box overlaps no unit of its layer and no blocked tile
-    /// but the building's own, nor ground under those that the unit can't stand on (`production::ExitDoor::box_clear`). `None` if there is no such spot: the unit waits inside, as behind an occupied doorway. The tiles
-    /// are those of the grid its type walks on, by its Silhouette as it is (`paths::key_of`): the turned box
-    /// may be a hair longer, a 64 su one 64.000008 su out of a side facing west, which would name the next size class's
-    /// grid, one no unit in the game walks on (the 64 × 48 Rig, `producers/tests.rs`).
+    /// another unit or a blocked tile is right in front of the doorway (fully inside, against the exit side, at most:
+    /// see `production::exit` for this reading of the design). Its box overlaps no unit of its layer and no blocked
+    /// tile but the building's own, nor ground under those that the unit can't stand on
+    /// (`production::ExitDoor::box_clear`). `None` if there is no such spot: the unit waits inside, as behind an
+    /// occupied doorway. The tiles are those of the grid its type walks on, by its Silhouette as it is
+    /// (`paths::key_of`): the turned box may be a hair longer, a 64 su one 64.000008 su out of a side facing west,
+    /// which would name the next size class's grid, one no unit in the game walks on (the 64 × 48 Rig,
+    /// `producers/tests.rs`).
     pub(in crate::sim) fn doorway_spot(&self, door: &Door, kind: ObjectKind, half: Vec2) -> Option<Vec2> {
         let def = kind.def();
         let (unit, silhouette) = (def.unit.as_ref()?, def.silhouette()?);

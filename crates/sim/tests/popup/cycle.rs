@@ -1,6 +1,5 @@
 //! The pop-up's cycle (`factions/syndicate/structures/laser_turret.md`, its placeholder stats and `> Pop-up turret`):
-//! it
-//! rises in 8 frames (already facing its target); retracts after 32 frames with no target, taking 8 frames; a new
+//! it rises in 8 frames (already facing its target); retracts after 32 frames with no target, taking 8 frames; a new
 //! target during retracting doesn't interrupt it: it finishes retracting, then rises; it can't fire while rising or
 //! retracting. While it has no target it stays underground; when an enemy comes into range it rises to the surface
 //! already facing the target and fires; it retracts once it has no target.
@@ -25,9 +24,8 @@ fn it_is_underground_from_the_start_and_stays_there_with_no_target() {
 /// Player 2's Guard appears 4 grid units from the lowered turret in tick 2 (`g`). The turret, which sees 6 grid units
 /// while lowered, picks it in that tick and starts to rise, facing it; it is raised at the end of `g + 8`, aims in the
 /// four ticks from `g + 9` and fires in `g + 13`, then every 24 ticks. The Guard (80 HP) dies of its fourth shot (24 −
-/// 1
-/// each), in `g + 85`: the turret's last tick with a target was the one before. It starts to retract 32 ticks later and
-/// is down after 8 more, `g + 124`, having fired at nothing since.
+/// 1 each), in `g + 85`: the turret's last tick with a target was the one before. It starts to retract 32 ticks later
+/// and is down after 8 more, `g + 124`, having fired at nothing since.
 #[test]
 fn it_rises_in_8_ticks_at_an_enemy_in_range_fires_and_retracts_32_ticks_after_its_last_target() {
     let mut t = lowered(with_turret());

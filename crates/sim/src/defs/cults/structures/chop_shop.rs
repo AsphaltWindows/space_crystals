@@ -40,15 +40,11 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
         build_radius_extension: 0,
         power: 0,
         // `> Production`: it works like the Armory (`factions/cults/structures/armory.md > Training`): Recruits enter
-        // and
-        // join an internal pool; orders are queueable and serial; queuing an order deducts its Space Crystals cost and
-        // reserves the vehicle's number of Recruits from the pool (an order can only be queued if enough unreserved
-        // Recruits
-        // are inside); when it finishes, they are consumed and the vehicle exits to the RallyPoint. Of the Recruits
-        // inside
-        // (`sim/producers/pool.rs`), so it recruits nothing; out of its exit side, C, as its pool's units are; its
-        // queue
-        // bounded by its capacity.
+        // and join an internal pool; orders are queueable and serial; queuing an order deducts its Space Crystals cost
+        // and reserves the vehicle's number of Recruits from the pool (an order can only be queued if enough unreserved
+        // Recruits are inside); when it finishes, they are consumed and the vehicle exits to the RallyPoint. Of the
+        // Recruits inside (`sim/producers/pool.rs`), so it recruits nothing; out of its exit side, C, as its pool's
+        // units are; its queue bounded by its capacity.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[
@@ -71,9 +67,8 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
                     supplies: 0,
                 },
                 // `factions/cults/units/prayer_mobile.md > Placeholder stats`: its 2 Recruits are its Unit Control
-                // cost, its
-                // TechPrerequisite its own: the player owns at least one Temple (`core/tech_and_research.md > Unit
-                // Prerequisites`).
+                // cost, its TechPrerequisite its own: the player owns at least one Temple (`core/tech_and_research.md >
+                // Unit Prerequisites`).
                 Recipe {
                     kind: ObjectKind::PrayerMobile,
                     cost: 125,
@@ -85,10 +80,9 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             // `core/entities.md > Entrance and exit > Exit Doorway` point 7: idle wheeled and tracked vehicles don't
-            // step
-            // aside, so a vehicle stopping just outside the exit would block the next one. Every building that releases
-            // wheeled or tracked vehicles through an exit side therefore starts with a RallyPoint straight out from the
-            // middle of its exit side (placeholder distance).
+            // step aside, so a vehicle stopping just outside the exit would block the next one. Every building that
+            // releases wheeled or tracked vehicles through an exit side therefore starts with a RallyPoint straight out
+            // from the middle of its exit side (placeholder distance).
             default_rally: Some(3),
         }),
         site: Some(CHOP_SHOP_SITE),

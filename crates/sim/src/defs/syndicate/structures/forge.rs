@@ -56,8 +56,7 @@ mod tests {
     use crate::defs::syndicate::tests::assert_expansion;
 
     /// The stat block: an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind a Vehicle Assembly,
-    /// with no
-    /// commands; a Tier 2 Tunnel's for 200 Space Crystals in 480 frames.
+    /// with no commands; a Tier 2 Tunnel's for 200 Space Crystals in 480 frames.
     #[test]
     fn the_forge_follows_the_design() {
         let expansion = ExpansionDef {

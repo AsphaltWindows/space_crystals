@@ -44,8 +44,7 @@ pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
             default_rally: None,
         }),
         // `> Aircraft Support`: the capacity, the landing slots, and the landing and take-off time; the slots' layout
-        // the
-        // designer's placeholder, the quarters' centres.
+        // the designer's placeholder, the quarters' centres.
         airfield: Some(AIRFIELD_SUPPORT),
         ..StructureDef::NONE
     }),

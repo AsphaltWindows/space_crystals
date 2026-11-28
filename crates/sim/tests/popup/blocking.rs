@@ -1,8 +1,7 @@
 //! Blocking (`factions/syndicate/structures/laser_turret.md > Pop-up rules`): a raised turret blocks movement like any
 //! building. A lowered one never blocks (units walk over it like an expansion). Rising needs a clear footprint: it
-//! can't
-//! rise while any unit stands over it. The owner's own idle units over it are pushed off by the idle push; any other
-//! unit over it (an enemy, or an own unit with an order) keeps it underground until the spot is clear.
+//! can't rise while any unit stands over it. The owner's own idle units over it are pushed off by the idle push; any
+//! other unit over it (an enemy, or an own unit with an order) keeps it underground until the spot is clear.
 //!
 //! The reading built (`sc_sim::popup`): the footprint blocks from the tick the turret starts to rise until it is fully
 //! lowered again.

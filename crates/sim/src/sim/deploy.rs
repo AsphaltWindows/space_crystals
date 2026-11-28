@@ -91,13 +91,11 @@ impl Sim {
 
     /// The check on arrival of a worker build's site, a `kind` at `origin` turned by `orientation` (a Deploy's Beacon,
     /// a Build's structure), `core/entities.md > Placement Validation > Worker-Built Structures`: the real check
-    /// happens
-    /// on arrival. That is [`placement::check`] with
-    /// [`Method::WorkerBuilt`] in [`Mode::Arrival`]: every object as it is now, the worker `worker` left out, with no
-    /// sight rule. Pending sites don't count: they
-    /// reserve their sites against placements, and block no one. A Tunnel's area by the truth too: the other Tunnels'
-    /// tiers as they are (the arrival check uses the truth), its cells' terrain as it is.
-    /// A group's Build checks with [`Sim::arrival_check_without`].
+    /// happens on arrival. That is [`placement::check`] with [`Method::WorkerBuilt`] in [`Mode::Arrival`]: every object
+    /// as it is now, the worker `worker` left out, with no sight rule. Pending sites don't count: they reserve their
+    /// sites against placements, and block no one. A Tunnel's area by the truth too: the other Tunnels' tiers as they
+    /// are (the arrival check uses the truth), its cells' terrain as it is. A group's Build checks with
+    /// [`Sim::arrival_check_without`].
     pub(super) fn arrival_check(
         &self,
         worker: Option<ObjectId>,
@@ -108,11 +106,10 @@ impl Sim {
         self.arrival_check_without(worker.as_slice(), kind, origin, orientation)
     }
 
-    /// [`Sim::arrival_check`] with every unit of `left_out` left out of the occupants, and nobody with none. A
-    /// group's Build checks its site twice (`sim/builds/shared.rs`: the site waits for Recruits of the same order on
-    /// the
-    /// footprint to step off, and only other units fail it): with its
-    /// holders left out, whether anything else blocks it, and with nobody left out, whether it can start now.
+    /// [`Sim::arrival_check`] with every unit of `left_out` left out of the occupants, and nobody with none. A group's
+    /// Build checks its site twice (`sim/builds/shared.rs`: the site waits for Recruits of the same order on the
+    /// footprint to step off, and only other units fail it): with its holders left out, whether anything else blocks
+    /// it, and with nobody left out, whether it can start now.
     pub(super) fn arrival_check_without(
         &self,
         left_out: &[ObjectId],

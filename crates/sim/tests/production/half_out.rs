@@ -124,10 +124,8 @@ fn a_unit_half_out_of_a_portal_auto_targets_an_enemy_in_reach_and_hits_it() {
 }
 
 /// Able to attack, ordered: with auto-targeting off, the Sabre takes an explicit Attack on a Drone in its reach,
-/// through
-/// the gate, and hits it without leaving its doorway; the other one it leaves alone. Ordered while its move to the
-/// rally
-/// point still tries, which the Attack replaces, and again once it is idle there.
+/// through the gate, and hits it without leaving its doorway; the other one it leaves alone. Ordered while its move to
+/// the rally point still tries, which the Attack replaces, and again once it is idle there.
 #[test]
 fn a_unit_half_out_of_a_portal_carries_out_an_attack_on_an_enemy_in_reach() {
     let mut t = walled_in(|b| b);

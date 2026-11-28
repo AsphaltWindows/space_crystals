@@ -16,12 +16,10 @@ use crate::stock::{self, Unbuyable};
 use crate::{aircraft, combat, conversion, mirage, patches, tether, thrust, vehicle_deploy};
 
 impl Sim {
-    /// `docs/movement.md > 3`, with the approved gate change: ids that no longer exist are dropped. A unit that
-    /// deploys passes the capability filters (`crate::vehicle_deploy`: an order arriving during deploying is stored,
-    /// not
-    /// executed or rejected), its order's target checked as any; the last filter, the vehicle deploy model's,
-    /// holds the order behind its deploy, and holds every other unit to what its type can carry out
-    /// ([`Sim::takers`]).
+    /// `docs/movement.md > 3`, with the approved gate change: ids that no longer exist are dropped. A unit that deploys
+    /// passes the capability filters (`crate::vehicle_deploy`: an order arriving during deploying is stored, not
+    /// executed or rejected), its order's target checked as any; the last filter, the vehicle deploy model's, holds the
+    /// order behind its deploy, and holds every other unit to what its type can carry out ([`Sim::takers`]).
     pub(super) fn check_order(
         &self,
         player: PlayerId,
@@ -55,13 +53,11 @@ impl Sim {
                 }
                 self.check_target_known(player, id)?;
                 // `factions/gdo/units/peacekeeper.md > Riot Shield`: no attack orders while the shield is up (the
-                // player must lower it
-                // before ordering an attack): those units ignore it.
-                // Which orders a unit takes follows its type from the press: a Peacekeeper
-                // (Shielded), its shield up or on its way up, takes none; a Peacekeeper whose shield is on its way
-                // down takes it, and attacks once its shield is down. A unit without a weapon (the
-                // Disciple's "AttackAttributes - None") ignores it too, as Attack Ground below
-                // (`combat::takes_attack_orders`).
+                // player must lower it before ordering an attack): those units ignore it. Which orders a unit takes
+                // follows its type from the press: a Peacekeeper (Shielded), its shield up or on its way up, takes
+                // none; a Peacekeeper whose shield is on its way down takes it, and attacks once its shield is down. A
+                // unit without a weapon (the Disciple's "AttackAttributes - None") ignores it too, as Attack Ground
+                // below (`combat::takes_attack_orders`).
                 ordered.retain(|id| {
                     (self.objects.get(id))
                         .is_some_and(|o| switching(o) || combat::takes_attack_orders(o.kind) || crate::relay::armed(o))
@@ -107,9 +103,7 @@ impl Sim {
             // in take it (a Tunnel's tier, a building's kinds), the others ignore it.
             OrderKind::Enter(target) => ordered = self.check_enter(player, ordered, target)?,
             // `systems/controls/commands.md > AttackGround`, only for units whose AttackType has CanTargetGround: those
-            // units take
-            // it, the others ignore it. The point is the one
-            // clicked, on the map; no one needs to see it.
+            // units take it, the others ignore it. The point is the one clicked, on the map; no one needs to see it.
             OrderKind::AttackGround(_) => {
                 let research = self.research();
                 let can = |o: &Object| {
@@ -206,13 +200,11 @@ impl Sim {
     }
 
     /// `kind` with its point, if it has one, on the map (`systems/units.md > Air Collision`: orders only target points
-    /// inside the map, so the gate clamps them): a point past
-    /// the map's edge moves to the nearest point of the nearest edge tile (`Map::clamp_point`), so that a click past
-    /// the edge sends the units to the edge: no order goes beyond it. Units that can't stand at the very edge go as
-    /// near as
-    /// they get
-    /// (`systems/controls/command_behaviors.md > MovingToLocation > Unreachable target location`). A point that isn't
-    /// finite is [`Reject::OffMap`]: a replay can't hold it (`docs/architecture/commands-events-replays.md > Commands, events and replays`).
+    /// inside the map, so the gate clamps them): a point past the map's edge moves to the nearest point of the nearest
+    /// edge tile (`Map::clamp_point`), so that a click past the edge sends the units to the edge: no order goes beyond
+    /// it. Units that can't stand at the very edge go as near as they get (`systems/controls/command_behaviors.md >
+    /// MovingToLocation > Unreachable target location`). A point that isn't finite is [`Reject::OffMap`]: a replay
+    /// can't hold it (`docs/architecture/commands-events-replays.md > Commands, events and replays`).
     fn onto_map(&self, kind: OrderKind) -> Result<OrderKind, Reject> {
         let onto = |p: Vec2| {
             if p.is_finite() {
@@ -235,13 +227,12 @@ impl Sim {
     }
 
     /// The gate for an Assist of `site` (`factions/cults/economy.md > Assist Construction Command`: Recruits selected,
-    /// a
-    /// left click on a building in progress): the player knows of it (`Sim::check_target_known`;
-    /// it always sees its own), and it is a site of the player's that its builders build from outside
-    /// (`Object::is_built_from_outside`, `factions/cults/economy.md > Cults Building Mechanics >
-    /// Group construction rules`: an Assist targets only a building already under construction, never a ghost
-    /// whose order hasn't started), else [`Reject::NotASite`]. The units of `units` that assist a site of its kind
-    /// take it (`construction::site::assists`), else [`Reject::NoWorkers`].
+    /// a left click on a building in progress): the player knows of it (`Sim::check_target_known`; it always sees its
+    /// own), and it is a site of the player's that its builders build from outside (`Object::is_built_from_outside`,
+    /// `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`: an Assist targets only a
+    /// building already under construction, never a ghost whose order hasn't started), else [`Reject::NotASite`]. The
+    /// units of `units` that assist a site of its kind take it (`construction::site::assists`), else
+    /// [`Reject::NoWorkers`].
     fn check_assist(&self, player: PlayerId, units: Vec<ObjectId>, site: ObjectId) -> Result<Vec<ObjectId>, Reject> {
         self.check_target_known(player, site)?;
         let target = (self.objects.get(&site))
@@ -257,13 +248,12 @@ impl Sim {
     }
 
     /// The gate for a Repair of `target` (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`: D, a
-    /// targeted
-    /// command: left-click a damaged own building or vehicle; `factions/syndicate/units/agent.md > Agent
-    /// ObjectInterfaceState`: a damaged own Tunnel or Laser Turret): the
-    /// player knows of it (`Sim::check_target_known`; it always sees its own), and the units of `units` that can repair
-    /// it now take it (`Sim::can_repair`: an object of the player's, complete and below its MaxHP, of a kind their type
-    /// repairs), else [`Reject::CantRepair`]: a site, an object at full HP, another player's or nobody's (a Laser
-    /// Turret whose Tunnel is lost), a glider, a Tunnel's expansion.
+    /// targeted command: left-click a damaged own building or vehicle; `factions/syndicate/units/agent.md > Agent
+    /// ObjectInterfaceState`: a damaged own Tunnel or Laser Turret): the player knows of it (`Sim::check_target_known`;
+    /// it always sees its own), and the units of `units` that can repair it now take it (`Sim::can_repair`: an object
+    /// of the player's, complete and below its MaxHP, of a kind their type repairs), else [`Reject::CantRepair`]: a
+    /// site, an object at full HP, another player's or nobody's (a Laser Turret whose Tunnel is lost), a glider, a
+    /// Tunnel's expansion.
     fn check_repair(&self, player: PlayerId, units: Vec<ObjectId>, target: ObjectId) -> Result<Vec<ObjectId>, Reject> {
         self.check_target_known(player, target)?;
         let repairing: Vec<ObjectId> = (units.into_iter()).filter(|&id| self.can_repair(id, target)).collect();
@@ -274,13 +264,12 @@ impl Sim {
     }
 
     /// The gate for a Target Lock on `target` (`factions/gdo/units/rocketman.md > Target Lock`: the player orders it on
-    /// one
-    /// enemy unit; it can target structures (user, 2026-11-26) as well as units):
-    /// the player knows of it (`Sim::check_target_known`, as an Attack's target), and it is destructible
-    /// ([`Reject::NotAttackable`]) and another player's ([`Reject::NotAnEnemy`]), as the player knows it (a remembered
-    /// one by its record, `Sim::aimed`). The units of `units` whose type has a Target Lock (`UnitDef::target_lock`)
-    /// take it, else [`Reject::LacksAbility`]. Nothing asks whether the target is within LockRange: a lock on one
-    /// beyond it breaks at once (`crate::combat::target_lock`).
+    /// one enemy unit; it can target structures (user, 2026-11-26) as well as units): the player knows of it
+    /// (`Sim::check_target_known`, as an Attack's target), and it is destructible ([`Reject::NotAttackable`]) and
+    /// another player's ([`Reject::NotAnEnemy`]), as the player knows it (a remembered one by its record,
+    /// `Sim::aimed`). The units of `units` whose type has a Target Lock (`UnitDef::target_lock`) take it, else
+    /// [`Reject::LacksAbility`]. Nothing asks whether the target is within LockRange: a lock on one beyond it breaks at
+    /// once (`crate::combat::target_lock`).
     fn check_target_lock(
         &self,
         player: PlayerId,

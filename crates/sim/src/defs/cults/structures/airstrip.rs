@@ -63,8 +63,7 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
                     supplies: 0,
                 },
                 // `factions/cults/units/pilgrim.md > Produced at`, `> Placeholder stats`: behind a Scrap Hangar. The
-                // pool's count is
-                // its Unit Control cost, 2, one per Recruit (`QueueEntry::units_reserved`).
+                // pool's count is its Unit Control cost, 2, one per Recruit (`QueueEntry::units_reserved`).
                 Recipe {
                     kind: ObjectKind::Pilgrim,
                     cost: 300,

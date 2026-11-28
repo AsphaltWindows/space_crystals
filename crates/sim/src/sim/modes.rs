@@ -29,11 +29,10 @@ use crate::{conversion, patches, riot_shield, surge};
 
 impl Ability {
     /// The type a unit of type `kind` switches to at the press of this ability, if it does (module docs): a Convert
-    /// flips a
-    /// Legionnaire's (`conversion::converts_to`: R flips the unit's target form), a raise or a lowering of the Riot
-    /// Shield makes a Peacekeeper the type it asks for, if it is the other one (`riot_shield::toggled_kind`). `None`
-    /// for Set Drop-off Location, a Buy, a Mirage and a tank's toggle, and for a unit without
-    /// the ability. What the client shows of a press before the sim has it.
+    /// flips a Legionnaire's (`conversion::converts_to`: R flips the unit's target form), a raise or a lowering of the
+    /// Riot Shield makes a Peacekeeper the type it asks for, if it is the other one (`riot_shield::toggled_kind`).
+    /// `None` for Set Drop-off Location, a Buy, a Mirage and a tank's toggle, and for a unit without the ability. What
+    /// the client shows of a press before the sim has it.
     pub fn switched_kind(self, kind: ObjectKind) -> Option<ObjectKind> {
         match self {
             Ability::RiotShield { raise } => riot_shield::toggled_kind(kind, raise),

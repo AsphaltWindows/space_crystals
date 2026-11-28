@@ -1,9 +1,8 @@
 //! `tests/landing`'s rules, for a Dragonfly (`systems/mechanics/aircraft_landing.md > Landed aircraft (every
 //! archetype)`): landed aircraft are ground targets, and during landing and take-off (16 frames each) the aircraft is
-//! an
-//! air target; (`systems/mechanics/aircraft_landing.md > Assigned base`) aircraft landed on a base are destroyed with
-//! it, an aircraft still landing (not yet down) counts as landed and is destroyed, and one already taking off escapes;
-//! an order during rearming makes the aircraft take off at once with the ammo rearmed so far.
+//! an air target; (`systems/mechanics/aircraft_landing.md > Assigned base`) aircraft landed on a base are destroyed
+//! with it, an aircraft still landing (not yet down) counts as landed and is destroyed, and one already taking off
+//! escapes; an order during rearming makes the aircraft take off at once with the ammo rearmed so far.
 
 use super::*;
 

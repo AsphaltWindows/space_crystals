@@ -7,12 +7,11 @@
 
 use super::*;
 
-/// Release: free, 4 frames; the unit comes out unchanged, to the rally. Of a Militant and a
-/// Gunner with Improved Metabolism and a Plain Militant, AugmentMenu\[Militant, Improved Metabolism only\]'s A reserves
-/// the Metabolism Militant, and costs nothing; a second has no Metabolism Militant left, the Gunner being of another
-/// type. 4 ticks later, the command's counting, the Militant comes out of side C as it went in
-/// (`SimEvent::LeftBuilding`,
-/// nothing augmented) and walks to the rally point.
+/// Release: free, 4 frames; the unit comes out unchanged, to the rally. Of a Militant and a Gunner with Improved
+/// Metabolism and a Plain Militant, AugmentMenu\[Militant, Improved Metabolism only\]'s A reserves the Metabolism
+/// Militant, and costs nothing; a second has no Metabolism Militant left, the Gunner being of another type. 4 ticks
+/// later, the command's counting, the Militant comes out of side C as it went in (`SimEvent::LeftBuilding`, nothing
+/// augmented) and walks to the rally point.
 #[test]
 fn a_release_lets_a_unit_of_the_type_and_state_out_unchanged_4_ticks_later() {
     let metabolism = RecruitKind::Metabolism;
@@ -88,9 +87,8 @@ fn a_fully_augmented_unit_goes_in_and_a_release_or_eject_all_brings_it_out() {
 }
 
 /// Eject All does not eject units reserved by a queued order (`factions/cults/augmentation.md > Altar > Eject All`).
-/// Eject All while a Gunner is augmented: the
-/// Recruit and the Militant come out one after the other, unchanged; the Gunner stays inside, and comes out with its
-/// Augmentation once its order is done.
+/// Eject All while a Gunner is augmented: the Recruit and the Militant come out one after the other, unchanged; the
+/// Gunner stays inside, and comes out with its Augmentation once its order is done.
 #[test]
 fn eject_all_leaves_the_unit_an_order_reserved_inside() {
     let (mut t, order) = filled(&[RECRUIT, MILITANT, GUNNER], &[]);

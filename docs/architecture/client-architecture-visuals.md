@@ -4,9 +4,8 @@ Read this when you touch the client's skeleton: kinds, the sim driver, drawing o
 
 ## Client architecture
 
-M0 builds this skeleton, so follow it. The art direction is 2.5D pixel-art sprites in the style of StarCraft 1 and
-Age of Empires 2, with the details still open in the design. Until that art exists, everything is a placeholder shape
-laid
+M0 builds this skeleton, so follow it. The art direction is 2.5D pixel-art sprites in the style of StarCraft 1 and Age
+of Empires 2, with the details still open in the design. Until that art exists, everything is a placeholder shape laid
 out by the same rules.
 
 **Kinds** (`kinds.rs`): what the client knows of each object kind beside its def, one module per kind
@@ -68,21 +67,21 @@ these.
   overlays, above everything. So are the units' tags, just above the command indicators and still y-sorted by their
   units (`units::tag_z`), so that no marker on a unit hides its label; a structure's tag stays with its
   structure, under the units that cross it.
-- **Air units fly** (`object_render/flight.rs`: "air units are drawn raised; with a
-  ground shadow; at their true position; even past the edge"; placeholders, an open design question): an air unit's body is in the
-  air layer, drawn `look.flight_lift_levels` (3, 48 su) above the ground under it, and its `FlightShadow` child, a dark
-  ellipse, lies on that ground in the unit decals' band, its transform undoing the body's turn. Both are at the sim's
-  `pos`, past the map's edge too, where the sim counts the unit as at the edge (`Object::map_pos`). **Whatever is drawn
-  on a unit asks `object_render::body_height`**, the ground's height plus the flight's: its picking box and selection
-  ring (`Selectable::of`, so a click picks the raised body, in front of a ground unit there, and not the shadow), its
-  HP bar, an order's marker on it (`indicators::targets::object_box`) and its shots' ends (`Tracer::lift`).
-  **On its takeoff run** (`Mover::takeoff`, a Sparrow out of the Airstrip: "it appears on the
-  runway's B end and rolls into the air toward C") its lift is `object_lift`'s: none until `look.lift_off_su` (128 su, a
-  placeholder) before the run's end, then rising evenly to the whole flight at the end, the shadow following
-  (`place_shadows`); its shots' ends and a burst on it stay at the flight's height (`flight_lift`, a placeholder).
-  **Landing on an Airfield's slot** (`sc_sim::landing::lift`) it sinks evenly by the sim's ticks to the
-  ground, its shadow under it; **down**, it is drawn on the ground and its shadow hidden (`flight::shadow_shown`); its
-  take-off is a rise, drawn as one out of an air door is (`network::door_lift`).
+- **Air units fly** (`object_render/flight.rs`: "air units are drawn raised; with a ground shadow; at their true
+  position; even past the edge"; placeholders, an open design question): an air unit's body is in the air layer, drawn
+  `look.flight_lift_levels` (3, 48 su) above the ground under it, and its `FlightShadow` child, a dark ellipse, lies on
+  that ground in the unit decals' band, its transform undoing the body's turn. Both are at the sim's `pos`, past the
+  map's edge too, where the sim counts the unit as at the edge (`Object::map_pos`). **Whatever is drawn on a unit asks
+  `object_render::body_height`**, the ground's height plus the flight's: its picking box and selection ring
+  (`Selectable::of`, so a click picks the raised body, in front of a ground unit there, and not the shadow), its HP bar,
+  an order's marker on it (`indicators::targets::object_box`) and its shots' ends (`Tracer::lift`). **On its takeoff
+  run** (`Mover::takeoff`, a Sparrow out of the Airstrip: "it appears on the runway's B end and rolls into the air
+  toward C") its lift is `object_lift`'s: none until `look.lift_off_su` (128 su, a placeholder) before the run's end,
+  then rising evenly to the whole flight at the end, the shadow following (`place_shadows`); its shots' ends and a burst
+  on it stay at the flight's height (`flight_lift`, a placeholder). **Landing on an Airfield's slot**
+  (`sc_sim::landing::lift`) it sinks evenly by the sim's ticks to the ground, its shadow under it; **down**, it is drawn
+  on the ground and its shadow hidden (`flight::shadow_shown`); its take-off is a rise, drawn as one out of an air door
+  is (`network::door_lift`).
 - **Terrain** (`map_render.rs`): one mesh. A flat tile is a quad, a sloped one four triangles around its center (at
   the corners' mean height), each shaded by Lambert's law towards `LIGHT_TOWARDS` (a placeholder: from the north-west,
   45° up), so flat ground keeps its colour. A non-Traversible tile at least `CLIFF_MIN_SLOPE` levels steep reads as a
@@ -125,95 +124,94 @@ these.
 - **Structures** (`object_render/structures.rs`) are placeholders too: the footprint as placed, in the owner's colour
   inside a dark rim, drawn `INSET_SU` (8) inside its edge so that a selection frame shows around it, and over a map
   resource's placeholder (a plate covers its patch). A `StructureTag` child, a `Text2d` of the type's short label
-  (`kinds::short_label`), names it; the fog hides it with its structure. A remembered structure
-  (`remembered.rs`) looks the same, in its owner's colour, dimmed, its tag too. **Underground structures** (the Hideout; `structures::underground`) are translucent outlines, a rim and a faint fill in the alpha-blended
-  `underground` material, under the units (`artifacts/director/m4-plan.md` §3.3); the sim hides them from other
-  players (*Vision > Hidden objects*), so only their owner and the fog-less views draw them. **The Tunnel's look**
-  (`object_render/tunnel.rs`) follows its tier and its sides as placed
-  (`TunnelLook`, part of the `MeshKey`): Side A's two paths, ragged at Tier 1 and paved from Tier 2, a hatch on Sides
-  B (crystals' cyan) and D (Supplies' amber), none on C, and the Tier 3 air doors over the paths' halves, where the
-  sim has them and its size (`Paths::air_exit`, `Paths::air_entry`, `Tunnel::air_door_radius_su`); its tag
-  names its tier (`kinds::object_label`), to enemies too, a record's the tier last seen.
-  **A site** (`Object::is_site`; `object_render/site.rs`; a placeholder) is drawn by being one, whatever
-  its kind (`MeshKey::site`), on the surface or underground (an expansion's outline): its footprint tinted
-  half way to a pale sand and braced at its corners by a scaffold (clear of its tag) instead of its finished look,
-  with a progress bar near its south edge (lower and thinner on a roof one tile high, a Laser Turret's, clear of its
-  tag), a dark track in its mesh and a `SiteProgress` child stretched to its share done (`place_site_progress`,
-  `Progress::ratio`), to everyone who sees it. A record of one is drawn as a site too (`MeshKey::of_record`), dimmed, its bar fixed at the progress last seen (`LastKnown::site`, `SiteProgress::remembered`, which
-  `place_site_progress` leaves alone): the site may have grown or been finished since. **A runway** (`Look::Runway`; `object_render/runway.rs`; the Airstrip; a placeholder) is a structure's footprint with a dark strip
-  down its longer axis, an end bar at each end and a dashed centre line clear of the tag, drawn alike at both ends
-  (which is B and which C, the door arrows show). **A structure that attacks**
-  (`Look::Turret`; `object_render/turret.rs`; the Laser Turret; a placeholder) is a structure's footprint
-  with a round head on its roof and, once finished, a `TurretBarrel` child turned by the object's facing
-  (`place_barrels`, interpolated as a unit's facing tick), which the sim snaps to what it fires at; a record of one
-  seen raised keeps the head and no barrel. **Always a pop-up** (placeholders): fully lowered (`MeshKey::lowered`, `popup::is_lowered`) it is an underground structure's outline in the
-  blending material, with neither head nor barrel, so its owner sees the ground and the units over it and `Sight`
-  shows an owned one to nobody else; from its first rising frame it is the raised body, its barrel facing its target
-  and growing to its length with `PopUp::height`, and shrinking as it retracts. A neutral one, down for good, shows to
-  everyone as its outline in the neutral colour, and so does its record (`MeshKey::of_record`,
-  `popup::remembered_lowered`), blended as an underground structure's record is (`object_render/remembered.rs`).
-  **A unit with a turret** carries the same `TurretBarrel` on its body, with no head, turned to its
-  turret's facing (`sc_sim::combat::turret_facing`); the sim keeps no turret facing of the tick before, so the
-  barrel's `TurretTrack` remembers the last two ticks it saw and interpolates between them, and on a round body,
-  which turns with the unit, the barrel turns by the turret's facing less the body's.
+  (`kinds::short_label`), names it; the fog hides it with its structure. A remembered structure (`remembered.rs`) looks
+  the same, in its owner's colour, dimmed, its tag too. **Underground structures** (the Hideout;
+  `structures::underground`) are translucent outlines, a rim and a faint fill in the alpha-blended `underground`
+  material, under the units (`artifacts/director/m4-plan.md` §3.3); the sim hides them from other players (*Vision >
+  Hidden objects*), so only their owner and the fog-less views draw them. **The Tunnel's look**
+  (`object_render/tunnel.rs`) follows its tier and its sides as placed (`TunnelLook`, part of the `MeshKey`): Side A's
+  two paths, ragged at Tier 1 and paved from Tier 2, a hatch on Sides B (crystals' cyan) and D (Supplies' amber), none
+  on C, and the Tier 3 air doors over the paths' halves, where the sim has them and its size (`Paths::air_exit`,
+  `Paths::air_entry`, `Tunnel::air_door_radius_su`); its tag names its tier (`kinds::object_label`), to enemies too, a
+  record's the tier last seen. **A site** (`Object::is_site`; `object_render/site.rs`; a placeholder) is drawn by being
+  one, whatever its kind (`MeshKey::site`), on the surface or underground (an expansion's outline): its footprint tinted
+  half way to a pale sand and braced at its corners by a scaffold (clear of its tag) instead of its finished look, with
+  a progress bar near its south edge (lower and thinner on a roof one tile high, a Laser Turret's, clear of its tag), a
+  dark track in its mesh and a `SiteProgress` child stretched to its share done (`place_site_progress`,
+  `Progress::ratio`), to everyone who sees it. A record of one is drawn as a site too (`MeshKey::of_record`), dimmed,
+  its bar fixed at the progress last seen (`LastKnown::site`, `SiteProgress::remembered`, which `place_site_progress`
+  leaves alone): the site may have grown or been finished since. **A runway** (`Look::Runway`;
+  `object_render/runway.rs`; the Airstrip; a placeholder) is a structure's footprint with a dark strip down its longer
+  axis, an end bar at each end and a dashed centre line clear of the tag, drawn alike at both ends (which is B and which
+  C, the door arrows show). **A structure that attacks** (`Look::Turret`; `object_render/turret.rs`; the Laser Turret; a
+  placeholder) is a structure's footprint with a round head on its roof and, once finished, a `TurretBarrel` child
+  turned by the object's facing (`place_barrels`, interpolated as a unit's facing tick), which the sim snaps to what it
+  fires at; a record of one seen raised keeps the head and no barrel. **Always a pop-up** (placeholders): fully lowered
+  (`MeshKey::lowered`, `popup::is_lowered`) it is an underground structure's outline in the blending material, with
+  neither head nor barrel, so its owner sees the ground and the units over it and `Sight` shows an owned one to nobody
+  else; from its first rising frame it is the raised body, its barrel facing its target and growing to its length with
+  `PopUp::height`, and shrinking as it retracts. A neutral one, down for good, shows to everyone as its outline in the
+  neutral colour, and so does its record (`MeshKey::of_record`, `popup::remembered_lowered`), blended as an underground
+  structure's record is (`object_render/remembered.rs`). **A unit with a turret** carries the same `TurretBarrel` on its
+  body, with no head, turned to its turret's facing (`sc_sim::combat::turret_facing`); the sim keeps no turret facing of
+  the tick before, so the barrel's `TurretTrack` remembers the last two ticks it saw and interpolates between them, and
+  on a round body, which turns with the unit, the barrel turns by the turret's facing less the body's.
 - **Path overlay** (`path_overlay.rs`, P or `--show-paths`): each unit's remaining path (`Mover::remaining_path`) as
   a thin line from where the unit is drawn, cut into short pieces lifted by the terrain's height, in the overlays
   layer, and a frame around each unit in the colour of its move's status (`status_color`: green moving, amber held
   up, red failed, blue arrived; placeholder colours). Its one mesh is rebuilt every frame while it is shown.
-- **Combat effects** (`combat_effects.rs`, its mesh in `combat_effects/draw.rs`; placeholders, an open design question): a tracer for
-  each `SimEvent::Attacked` and each `SimEvent::Missed` (`feedback.tracer_ticks`; a TailDisjointed shot's, the Gunner's,
-  to the spot it locked, hit or miss, `Tracer::target` none for a miss), drawn only along the parts of its
+- **Combat effects** (`combat_effects.rs`, its mesh in `combat_effects/draw.rs`; placeholders, an open design question):
+  a tracer for each `SimEvent::Attacked` and each `SimEvent::Missed` (`feedback.tracer_ticks`; a TailDisjointed shot's,
+  the Gunner's, to the spot it locked, hit or miss, `Tracer::target` none for a miss), drawn only along the parts of its
   path over the local player's Visible tiles (`shot_spans`, through `visible_spans`, which cuts it at every tile edge it
-  crosses: a shot from the fog shows from the fog edge, one all in the fog not at all; its attacker
-  is revealed by the sim), **with no exception** (every shot, tracer or projectile, whoever fires it and at whatever, a
-  revealed attacker's at the player's own objects too; the design replaced rules that drew those whole, from the
-  attacker to the target); a
+  crosses: a shot from the fog shows from the fog edge, one all in the fog not at all; its attacker is revealed by the
+  sim), **with no exception** (every shot, tracer or projectile, whoever fires it and at whatever, a revealed attacker's
+  at the player's own objects too; the design replaced rules that drew those whole, from the attacker to the target); a
   tracer's look is its weapon's (`ShotStyle::of` on the form that fired, its kind's `ClientKind::shot`: the Syndicate's
-  lasers, the Guard's and the Laser Turret's, red), HP bars over damaged and selected objects (a
-  unit's clear of its silhouette's corners, a structure's along the top edge of its footprint and as wide as it), with a
-  shield bar right above for an object that has Shields (`systems/combat.md > Shields > Display`; `SHIELD_FILL`; a placeholder colour), shown too while only its Shields are down, and an energy bar
-  right under it for an object that has an energy pool (`HpBar::energy`, from `sc_sim::energy::of`; `ENERGY_FILL`, a
-  placeholder violet), shown with the HP bar alone, energy short of its maximum being no damage (Placeholder),
-  an aircraft's ammo as pips under its bars, one square per round of its type's max, filled amber for
-  each it has left (`HpBar::ammo`, from `sc_sim::aircraft`; `AMMO_FILL`, a placeholder look), shown with the HP bar,
-  a unit's tanks as thin bars under those, as wide as its HP bar, sludge's murky yellow and smoke's grey,
-  filled for what is left, lighter while its toggle is on (`HpBar::tanks`, from `sc_sim::patches`; `TANK_FILLS`, a
-  placeholder look), shown with the HP bar, a Supply Chopper's carried Supplies as teal pips under those,
-  one square per Supply, at most `SUPPLY_PIPS` (8; `HpBar::supplies`, from `sc_sim::supply_run::carried`; `SUPPLY_FILL`,
-  a placeholder look), shown with the HP bar while it carries any, a carrier's places as pips over its
+  lasers, the Guard's and the Laser Turret's, red), HP bars over damaged and selected objects (a unit's clear of its
+  silhouette's corners, a structure's along the top edge of its footprint and as wide as it), with a shield bar right
+  above for an object that has Shields (`systems/combat.md > Shields > Display`; `SHIELD_FILL`; a placeholder colour),
+  shown too while only its Shields are down, and an energy bar right under it for an object that has an energy pool
+  (`HpBar::energy`, from `sc_sim::energy::of`; `ENERGY_FILL`, a placeholder violet), shown with the HP bar alone, energy
+  short of its maximum being no damage (Placeholder), an aircraft's ammo as pips under its bars, one square per round of
+  its type's max, filled amber for each it has left (`HpBar::ammo`, from `sc_sim::aircraft`; `AMMO_FILL`, a placeholder
+  look), shown with the HP bar, a unit's tanks as thin bars under those, as wide as its HP bar, sludge's murky yellow
+  and smoke's grey, filled for what is left, lighter while its toggle is on (`HpBar::tanks`, from `sc_sim::patches`;
+  `TANK_FILLS`, a placeholder look), shown with the HP bar, a Supply Chopper's carried Supplies as teal pips under
+  those, one square per Supply, at most `SUPPLY_PIPS` (8; `HpBar::supplies`, from `sc_sim::supply_run::carried`;
+  `SUPPLY_FILL`, a placeholder look), shown with the HP bar while it carries any, a carrier's places as pips over its
   bars, above its shield bar if any, one square per place of its capacity, filled pale for each its passengers take
   (`HpBar::passengers`, from `sc_sim::carry::def_of` and `Sim::room`; `PASSENGER_FILL`, a placeholder look), shown with
-  the HP bar, to its owner alone with the fog on (Placeholder),
-  a mark of each buff a unit the local player sees has, a cross in a dark rim right of its HP bar's
-  place, whether the bar shows or not, green for Health regeneration and violet for Energy regeneration, in
-  `Object::buffs`' order, their `BuffKind`s' (`combat_effects/buffs.rs`; `buff_marks`; who sees a buff and its look are
-  Placeholders; Inspire's a gold chevron; Suppress's a red X; the Null Chamber exit buff's a
-  pale blue diamond; the Sludge's slow a murky green chevron; downward), where a cast round its
+  the HP bar, to its owner alone with the fog on (Placeholder), a mark of each buff a unit the local player sees has, a
+  cross in a dark rim right of its HP bar's place, whether the bar shows or not, green for Health regeneration and
+  violet for Energy regeneration, in `Object::buffs`' order, their `BuffKind`s' (`combat_effects/buffs.rs`;
+  `buff_marks`; who sees a buff and its look are Placeholders; Inspire's a gold chevron; Suppress's a red X; the Null
+  Chamber exit buff's a pale blue diamond; the Sludge's slow a murky green chevron; downward), where a cast round its
   caster or ahead of it was seen, for `feedback.cast_ticks` (16), Inspire's gold ring of its radius over a faint disc
   and Suppress's red wedge along `SimEvent::Cast::facing`, fading (`combat_effects/casts.rs`, `CastFlash`; a placeholder
   look; under the blasts, as each shows only while its point's tile is Visible), and a fading marker for each
-  `SimEvent::Died` and `SimEvent::Crushed` (`feedback.death_marker_ticks`; a crush has no look of its own:
-  Placeholder (not in the design: no look of its own)), never for an object that was hidden from the local player
-  (`shows_death`, the `Hiding` its death carries: `"nothing is drawn for a hidden victim"`, as a
-  Hideout under a blast; no hit is drawn for any victim). Each effect keeps its event's `Sighting` (*Viewer events*):
-  the drawing code only cuts a path to the Visible tiles. It also draws the projectiles in flight
-  (`combat_effects/projectiles.rs`, `Flight`, from `SimEvent::ProjectileLaunched`): each along the straight path to
-  its locked point at the pace of the ticks, lifted by a cosmetic arc (`ARC`) over its shadow, shown while its point
-  on the ground is over a Visible tile (`shows_flight`; `core/vision.md > Attacks from outside vision`), whoever
-  threw it, in its thrower's style as a tracer is in its shooter's (`Flight::weapon`; `ShotStyle::of`: the Grenadier's `ShotStyle::Grenade`; a grenade with its fuse lit; The Rocketman's `ShotStyle::Missile`; a small body in its owner's colour with a flame and a nose; flying
-  flat from the muzzle to its target's height; an aircraft's in the air; `Flight::lift`), the homing missiles drawn
-  from the sim's store where the sim steers them (`homing_missiles`, while their point on the ground is Visible), the reticle of each Target Lock of the local player's units round its target while they see it
-  (`combat_effects/locks.rs`; `lock_marks`; who sees it and its look are Placeholders): an amber arc that fills
-  clockwise over LockOnDuration outside the order's marker, four ticks closing in and a faint aiming line, a red ring
-  once locked; and the
-  blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`, `feedback.blast_ticks`): a ring the size of the area,
-  shown while the tile under its centre is Visible (`shows_blast`), a missile's burst the same at its
-  radius of 32 su, its ring in its shooter's colour (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from
-  the landed flight or `SimEvent::Blast::attacker`) and in the air over an aircraft it was fired at (`Blast::lift`), and
-  a single-target one's, of radius 0, a small puff at the height it struck (none of the game's types
-  fires one now). One alpha-blended mesh in the overlays layer, rebuilt every
-  frame while
-  anything shows; effects age by the sim's tick and the render alpha, so screenshots stay deterministic.
+  `SimEvent::Died` and `SimEvent::Crushed` (`feedback.death_marker_ticks`; a crush has no look of its own: Placeholder
+  (not in the design: no look of its own)), never for an object that was hidden from the local player (`shows_death`,
+  the `Hiding` its death carries: `"nothing is drawn for a hidden victim"`, as a Hideout under a blast; no hit is drawn
+  for any victim). Each effect keeps its event's `Sighting` (*Viewer events*): the drawing code only cuts a path to the
+  Visible tiles. It also draws the projectiles in flight (`combat_effects/projectiles.rs`, `Flight`, from
+  `SimEvent::ProjectileLaunched`): each along the straight path to its locked point at the pace of the ticks, lifted by
+  a cosmetic arc (`ARC`) over its shadow, shown while its point on the ground is over a Visible tile (`shows_flight`;
+  `core/vision.md > Attacks from outside vision`), whoever threw it, in its thrower's style as a tracer is in its
+  shooter's (`Flight::weapon`; `ShotStyle::of`: the Grenadier's `ShotStyle::Grenade`; a grenade with its fuse lit; The
+  Rocketman's `ShotStyle::Missile`; a small body in its owner's colour with a flame and a nose; flying flat from the
+  muzzle to its target's height; an aircraft's in the air; `Flight::lift`), the homing missiles drawn from the sim's
+  store where the sim steers them (`homing_missiles`, while their point on the ground is Visible), the reticle of each
+  Target Lock of the local player's units round its target while they see it (`combat_effects/locks.rs`; `lock_marks`;
+  who sees it and its look are Placeholders): an amber arc that fills clockwise over LockOnDuration outside the order's
+  marker, four ticks closing in and a faint aiming line, a red ring once locked; and the blasts
+  (`combat_effects/blasts.rs`, from `SimEvent::Blast`, `feedback.blast_ticks`): a ring the size of the area, shown while
+  the tile under its centre is Visible (`shows_blast`), a missile's burst the same at its radius of 32 su, its ring in
+  its shooter's colour (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from the landed flight or
+  `SimEvent::Blast::attacker`) and in the air over an aircraft it was fired at (`Blast::lift`), and a single-target
+  one's, of radius 0, a small puff at the height it struck (none of the game's types fires one now). One alpha-blended
+  mesh in the overlays layer, rebuilt every frame while anything shows; effects age by the sim's tick and the render
+  alpha, so screenshots stay deterministic.
 - **Shroud's clouds** (`shroud_view.rs`; `factions/cults/units/disciple.md > Spells > Shroud`: "the
   cloud is shown to **every player**; over the tiles that are Visible to them; so its edge can be seen even when the
   Disciple can't"): a pale haze over each cloud's circles, one haze where they overlap, and a release's flash

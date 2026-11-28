@@ -1,15 +1,14 @@
-//! The pop-up turrets in a game (`crate::popup`;
-//! `factions/syndicate/structures/laser_turret.md > Pop-up turret`,
-//! `factions/syndicate/structures/laser_turret.md > Pop-up rules`,
-//! `factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`): the step that takes each turret through
-//! its cycle, and whether a turret is active as the game asks it.
+//! The pop-up turrets in a game (`crate::popup`; `factions/syndicate/structures/laser_turret.md > Pop-up turret`,
+//! `factions/syndicate/structures/laser_turret.md > Pop-up rules`, `factions/syndicate/structures/laser_turret.md >
+//! When its Tunnel is lost`): the step that takes each turret through its cycle, and whether a turret is active as the
+//! game asks it.
 //!
 //! [`Sim::step_popups`] runs right after phase 5e and its removals:
 //! - **after 5e**, where a turret picks its target (`combat::structures`), so that a turret starts to rise in the tick
 //!   it finds one, and after the tick's deaths, so that a turret whose Tunnel is lost in the tick is down at its end
 //!   (the removal path lowers a turret it leaves neutral at once: `sim/tunnels.rs`);
 //! - **after 5d**, so that the footprint-clear test (it can't rise while any unit stands
-//!  over it) reads where the units stand as the tick ends: no unit moves again before the footprint blocks;
+//!   over it) reads where the units stand as the tick ends: no unit moves again before the footprint blocks;
 //! - **before 5f**, so that a turret is seen from the tick it starts to rise, and hidden from the tick it is down.
 //!
 //! **Navigation** follows as for any structure that appears or goes (`paths::sync`: the true grids here, each

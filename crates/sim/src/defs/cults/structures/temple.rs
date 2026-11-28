@@ -37,8 +37,7 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
         build_radius_extension: 0,
         power: 0,
         // Its research queue (one queue engine), which produces no unit: `research` says what it takes. Its staff come
-        // out of
-        // the exit side as the units of a building that holds units do (`holds`).
+        // out of the exit side as the units of a building that holds units do (`holds`).
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[],

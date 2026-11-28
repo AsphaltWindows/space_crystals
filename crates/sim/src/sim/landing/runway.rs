@@ -84,8 +84,7 @@ impl Sim {
     }
 
     /// `factions/cults/units/pilgrim.md > On the runway`: a new Pilgrim appears landed on the runway and stays there
-    /// until
-    /// it is given an order. Unit `unit`, which has just come out of `building` over its `runway`
+    /// until it is given an order. Unit `unit`, which has just come out of `building` over its `runway`
     /// (`Sim::take_off`), is down there if its type lands on runways, facing along it, with no run and no rally order.
     /// Returns whether it is.
     pub(in crate::sim) fn appears_landed(&mut self, building: ObjectId, unit: ObjectId, runway: Runway) -> bool {
@@ -236,8 +235,7 @@ mod tests {
     }
 
     /// `factions/cults/units/pilgrim.md > On the runway`: a new Pilgrim appears landed on the runway and stays there
-    /// until
-    /// it is given an order.
+    /// until it is given an order.
     #[test]
     fn a_new_pilgrim_appears_landed_on_the_runway_and_stays_there() {
         let mut t = landed();
@@ -307,8 +305,7 @@ mod tests {
     }
 
     /// An aircraft landed on a structure is destroyed with it when the structure is (e.g. a Pilgrim on an Airstrip,
-    /// with
-    /// its passengers; `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`).
+    /// with its passengers; `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`).
     #[test]
     fn a_pilgrim_landed_on_the_airstrip_dies_with_it() {
         let mut t = landed();

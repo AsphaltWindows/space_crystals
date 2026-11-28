@@ -45,10 +45,8 @@ fn a_drone_crosses_rugged_terrain_at_half_speed() {
     assert!(fastest(&after) > 7.9, "{}", fastest(&after));
     assert!(after[..20].windows(2).all(|pair| pair[1] > pair[0]), "{after:?}");
     // Rugged terrain doubles drag. In its first tick with its centre on the strip the drag takes 2 × 0.15 of its 8 su,
-    // and
-    // its omni-directional thrust brakes 0.3 more, as it wants no more than the strip's 4: 5.3, then 4. Off it, the
-    // drag is
-    // 0.15 again: from 4, 4.6.
+    // and its omni-directional thrust brakes 0.3 more, as it wants no more than the strip's 4: 5.3, then 4. Off it, the
+    // drag is 0.15 again: from 4, 4.6.
     let doubled = TOP * (1.0 - 2.0 * (1.0 - KEEP)) - 0.3;
     assert!((inside[1] - doubled).abs() < 1e-3, "{inside:?}");
     assert!((inside[2] - 4.0).abs() < 1e-3, "{inside:?}");

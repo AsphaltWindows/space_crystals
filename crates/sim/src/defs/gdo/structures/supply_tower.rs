@@ -32,10 +32,8 @@ pub(crate) const SUPPLY_TOWER: ObjectDef = ObjectDef {
         // TechPrerequisite - player owns at least one Radar Station, wherever it is constructed (`crate::tech`).
         requires: &[ObjectKind::RadarStation],
         // `> Produces`: the Supply Chopper. **Placeholder (not in the design: where a new chopper appears)**: in the
-        // air over
-        // the tower's centre (`ExitRule::Pad` with no Airfield's slots, `Sim::release_onto_slot`), its spot being its
-        // attached
-        // chopper's.
+        // air over the tower's centre (`ExitRule::Pad` with no Airfield's slots, `Sim::release_onto_slot`), its spot
+        // being its attached chopper's.
         production: Some(ProductionDef {
             exits: ExitRule::Pad,
             recipes: &[supply_chopper::RECIPE],

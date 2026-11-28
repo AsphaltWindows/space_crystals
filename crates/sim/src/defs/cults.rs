@@ -55,8 +55,7 @@ pub enum ConstructEntry {
     Kind(ObjectKind),
     /// A building of `factions/cults/structures/README.md > Tech Tree Overview` that the Recruits don't build yet, by
     /// its name, its type's. It holds its slot, greyed. The building's entry turns into its `Kind` once the Recruits
-    /// build
-    /// it.
+    /// build it.
     Planned(&'static str),
 }
 

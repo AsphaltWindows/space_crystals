@@ -17,13 +17,12 @@ use super::world::{Candidate, Known, Scan, Unit, View, World};
 use crate::ruleset::rules;
 
 /// One tick of a unit's walk to `spot` (`core/vision.md > Explored > Targeting remembered objects`), the last-known
-/// position of an object its owner
-/// remembers but doesn't see. `walking` says whether the unit's current move is this walk. The walk is a move to
-/// the point (`MoveGoal::Point`): the centre of the remembered footprint, which the owner's path knowledge blocks,
-/// so the path ends at its edge, as near as the unit gets. It never names the object, so
-/// neither the path serving nor the movement reads anything of it, and the walk is the same whether or not the
-/// object still stands. It starts once the unit's attack sequence lets it move. Returns whether it is over without
-/// the owner having seen the object: arrived as near as it gets, or failed; the order then ends.
+/// position of an object its owner remembers but doesn't see. `walking` says whether the unit's current move is this
+/// walk. The walk is a move to the point (`MoveGoal::Point`): the centre of the remembered footprint, which the owner's
+/// path knowledge blocks, so the path ends at its edge, as near as the unit gets. It never names the object, so neither
+/// the path serving nor the movement reads anything of it, and the walk is the same whether or not the object still
+/// stands. It starts once the unit's attack sequence lets it move. Returns whether it is over without the owner having
+/// seen the object: arrived as near as it gets, or failed; the order then ends.
 pub(super) fn walk_to_remembered(unit: &mut Unit, walking: &mut bool, spot: Vec2, world: &World) -> bool {
     if !*walking {
         if unit.may_move() {
@@ -56,11 +55,10 @@ pub(super) fn walk_to_remembered(unit: &mut Unit, walking: &mut bool, spot: Vec2
 ///   building or the Tunnel Network doesn't exist yet. **The hook**: such an object will be gone from
 ///   `World::get`, or carry a flag this function reads where it looks the target up;
 /// - the move fails (`> Failure`);
-/// - the target **goes out of the owner's vision** (the same as
-///   AttackingObject > Target lost from vision):
-///   the order completes at once and the unit stops where it is, or goes on to its next queued order. The fog
-///   delay of the tiles that just left sight counts as seen (`World::sees`). A unit out of sight as the order
-///   begins (queued behind others) ends it at once the same way. The player's own units are always seen.
+/// - the target **goes out of the owner's vision** (the same as AttackingObject > Target lost from vision): the order
+///   completes at once and the unit stops where it is, or goes on to its next queued order. The fog delay of the tiles
+///   that just left sight counts as seen (`World::sees`). A unit out of sight as the order begins (queued behind
+///   others) ends it at once the same way. The player's own units are always seen.
 ///
 /// **Itself** (`systems/controls/commands.md > Move`: Following itself = Stop): a unit whose
 /// Move names itself, one of the units a right-click on it ordered, stops: its order ends at once, as if it had
@@ -208,10 +206,10 @@ impl Leg {
 ///    is always fought. Out of range, the unit goes after it only within AttackMoveLeashDistance of the
 ///    PathReference ([`Leg::reference`], [`Leg::follow_path`]); a target it could only reach beyond the leash is
 ///    let go. Let go, destroyed or no longer a ValidTarget (out of sight: its AttackingObject completes): the unit
-///  disengages and resumes MovingToLocation from where it is, with a new walking path; the
+///    disengages and resumes MovingToLocation from where it is, with a new walking path; the
 ///    PathReference stays.
-///  **There is no memory of the targets it let go**: each is judged again like any other enemy by the
-///  reach rule in step 2, so it is not re-taken while the chase still can't be finished.
+///    **There is no memory of the targets it let go**: each is judged again like any other enemy by the
+///    reach rule in step 2, so it is not re-taken while the chase still can't be finished.
 /// 4. Arrived: the leg is over. `> Failure`: as MovingToLocation.
 ///
 /// Further:
@@ -279,7 +277,7 @@ pub(super) fn march(
 /// - Any other out of range is judged by a path ([`reach::judge`]), and rejected if the unit can't finish the chase:
 ///   a rejection its own movement re-checks too, from where it stands ([`Judged::by_reach`]).
 /// - Once the unit's paths for the tick are spent ([`Verdict::Later`]), the candidates not yet judged wait for the
-///  next tick, and the best within weapon range is taken now (an enemy within weapon range is always taken).
+///   next tick, and the best within weapon range is taken now (an enemy within weapon range is always taken).
 fn acquire<'w>(
     unit: &Unit,
     attrs: &AttackAttrs,
@@ -334,14 +332,13 @@ fn reject(unit: &Unit, attrs: &AttackAttrs, leg: &mut Leg, judged: Judged, world
 ///   target moved on, the owner's knowledge of the obstacles changed, or the unit had only fought it within range).
 ///   A chase it can't finish is a rejection, as in step 2, and so is one that took the unit beyond the leash: both
 ///   by the reach rule, so its own movement re-checks them. One it gives up ([`march`]) is a
-///  rejection on the design's triggers alone (Failure-rule and fog rejections keep the reach rule's
-///  triggers).
-/// - A target that is no longer a ValidTarget (out of the owner's sight) is let go. If the unit
-///   was going after it, that chase was one it couldn't finish without losing sight of the target, whatever its
-///   judgement had made of the path (the judgement measures sight as the scan does, edge to edge, which is a little
-///   farther than the unit's eyes see tiles): the judgement becomes a rejection, where the target stood when it was
-///  judged (never where it is now, out of sight), on the design's triggers alone. Seen again, it is judged like any other
-///   enemy once it has moved.
+///   rejection on the design's triggers alone (Failure-rule and fog rejections keep the reach rule's
+///   triggers).
+/// - A target that is no longer a ValidTarget (out of the owner's sight) is let go. If the unit was going after it,
+///   that chase was one it couldn't finish without losing sight of the target, whatever its judgement had made of the
+///   path (the judgement measures sight as the scan does, edge to edge, which is a little farther than the unit's eyes
+///   see tiles): the judgement becomes a rejection, where the target stood when it was judged (never where it is now,
+///   out of sight), on the design's triggers alone. Seen again, it is judged like any other enemy once it has moved.
 fn pursue(unit: &mut Unit, leg: &mut Leg, pursuit: &mut Pursuit, world: &World, reach: &mut Reach) -> bool {
     let id = pursuit.target;
     // Its Riot Shield is up (it can't attack now), or the target is destroyed.

@@ -83,8 +83,7 @@ fn the_battery_runs_out_320_ticks_after_the_launch() {
 }
 
 /// Its operator dies: the drone falls, no explosion: player 2's three Peacekeepers (2 to 4) shoot the operator; the
-/// drone
-/// (6), hovering over player 2's fourth (5), falls in the tick its operator dies (`Fall::Operator`), and nothing
+/// drone (6), hovering over player 2's fourth (5), falls in the tick its operator dies (`Fall::Operator`), and nothing
 /// explodes. An operator removed from the game takes its drone along in the same way.
 #[test]
 fn the_drone_falls_with_its_operator() {

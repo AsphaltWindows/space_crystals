@@ -170,12 +170,11 @@ mod tests {
         hint(&panel(&selection, state, &conditions), &hotkeys, slot).expect("a button")
     }
 
-    /// The hint names every button of every panel in full, after its hotkey: every command each type
-    /// may show, in every state, greyed out or not, and Back. A label that is its command's name in full (`Move`,
-    /// `Back`, the Disciple's `Shroud` and `Mirage`, the Radar Station's `Scan`, the Shadebringer's `Cover`
-    /// placeholder,
-    /// the Subterranean Transport's `Burrow` placeholder) is the only one the hint repeats; a button that makes
-    /// something names it in full (`PK`: `Train Peacekeeper`).
+    /// The hint names every button of every panel in full, after its hotkey: every command each type may show, in every
+    /// state, greyed out or not, and Back. A label that is its command's name in full (`Move`, `Back`, the Disciple's
+    /// `Shroud` and `Mirage`, the Radar Station's `Scan`, the Shadebringer's `Cover` placeholder, the Subterranean
+    /// Transport's `Burrow` placeholder) is the only one the hint repeats; a button that makes something names it in
+    /// full (`PK`: `Train Peacekeeper`).
     #[test]
     fn the_hint_names_every_button_in_full() {
         let bindings = Bindings::default();
@@ -227,8 +226,7 @@ mod tests {
                 }
             }
             // All of them; but the A of a type that can't attack, alone, shows no Attack: A is not shown only when no
-            // selected
-            // unit can attack. That is the Peacekeeper (Shielded)'s and the Disciple's.
+            // selected unit can attack. That is the Peacekeeper (Shielded)'s and the Disciple's.
             let hidden = (!sc_sim::combat::takes_attack_orders(ty.kind)).then_some(PanelCommand::Attack);
             for command in commands(ty).into_iter().filter(|&c| Some(c) != hidden) {
                 assert!(seen.contains(&command), "{ty:?}'s {command:?} is shown");

@@ -108,8 +108,7 @@ fn place_a_tunnel(app: &mut App) {
 }
 
 /// A selected Tunnel of your own shows its Tunnel Area on the map, at its tier now, and a selected enemy Tunnel shows
-/// no
-/// area, though player 1 sees it. The area hides as the selection changes.
+/// no area, though player 1 sees it. The area hides as the selection changes.
 #[test]
 fn selecting_an_own_tunnel_shows_its_area_and_an_enemys_none() {
     let mut app = areas_game();

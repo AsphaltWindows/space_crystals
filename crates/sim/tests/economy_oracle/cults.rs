@@ -10,14 +10,12 @@
 //!
 //! **Two scenarios**, both starting with only the one starting Storage and adding Storages as they're needed, whenever
 //! the mining Recruits outnumber the room at the existing Storages; each Storage is paid for and built by Recruits
-//! taken
-//! off mining:
+//! taken off mining:
 //! 1. **One Hall** ([`one_hall`]): the starting Hall only; every Recruit mines once it has room.
 //! 2. **Two Halls** ([`two_halls`]): save for a second Recruitment Hall as early as affordable, built by the Recruits
-//!    on
-//!    the patches farthest from the starting Storage; then Storages as needed. With 40 Recruits against about 32 seats,
-//!    the second Hall's Recruits fill the field. Its target: Two Halls may fall behind early, but it should overtake
-//!    One Hall by about 4:00, checked with the four lines' table in `compared.rs`.
+//!    on the patches farthest from the starting Storage; then Storages as needed. With 40 Recruits against about 32
+//!    seats, the second Hall's Recruits fill the field. Its target: Two Halls may fall behind early, but it should
+//!    overtake One Hall by about 4:00, checked with the four lines' table in `compared.rs`.
 //!
 //! **How the lines play** them (`sc_sim::testing::cults`'s module docs and `seats.rs`; where the design is silent, a
 //! literal reading, reported):
@@ -51,8 +49,7 @@
 //!   [`full_line`], every Storage standing, two to a patch, their income over 0:20 to 5:00 against 32 Recruits' alone.
 //! - **Moving a Storage closer** (`factions/cults/structures/storage.md`: moving a Storage one tile closer, from a
 //!   2-tile gap to a 1-tile gap, gains about 0.86 SC/s per Recruit and about +4 SC/s per face, paying back the 100 SC
-//!   in
-//!   about 25 s plus build time): one Recruit's incomes at a 1- and a 2-tile gap; the 6 Recruits of a long side, the
+//!   in about 25 s plus build time): one Recruit's incomes at a 1- and a 2-tile gap; the 6 Recruits of a long side, the
 //!   face a 3x2 Storage is laid out to serve, at both gaps; and the Storage's price over that face's gain. (A short
 //!   side's 4 are printed.)
 //! - **The Hall's fill** (a starting Hall fills from 6 to 20 in 168 s): the 14th Recruit One Hall's Hall makes.
@@ -62,10 +59,9 @@
 //!   end to 15% over its high end.
 //! - **Level with, then ahead of, the GDO and the Colonists** (roughly level with the GDO and the Colonists until about
 //!   1:30 and slightly ahead by 2:48; still open in the design: whether about 0.9 of the GDO and the Colonists by 2:48
-//!   is
-//!   acceptable): what One Hall's Recruits delivered by 1:30 and by 2:48 over what the GDO's
-//!   reference line mined (`played::plates_first`) and the Colonists' delivered (`colonists::Line`), each on its own
-//!   reference field. Level is a ratio of 1, within the tolerance; slightly ahead, above 1 by at most 15%.
+//!   is acceptable): what One Hall's Recruits delivered by 1:30 and by 2:48 over what the GDO's reference line mined
+//!   (`played::plates_first`) and the Colonists' delivered (`colonists::Line`), each on its own reference field. Level
+//!   is a ratio of 1, within the tolerance; slightly ahead, above 1 by at most 15%.
 //!
 //! `cargo test -p sc_sim --release --test sim economy_oracle::cults -- --ignored --nocapture` prints the
 //! measurements behind `docs/economy_oracle.md > The Cults`.
@@ -418,8 +414,7 @@ fn cults_the_line_seats_32() {
 }
 
 /// One Hall (module docs): its Hall's fill, the Storages it builds, its Recruits all mining by 4:00 (One Hall levels
-/// off
-/// at 20 Recruits mining, below the field's about 32 seats), and its crystals against the GDO's and the Colonists'.
+/// off at 20 Recruits mining, below the field's about 32 seats), and its crystals against the GDO's and the Colonists'.
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn cults_one_hall() {

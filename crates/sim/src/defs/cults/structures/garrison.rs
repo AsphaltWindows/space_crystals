@@ -19,8 +19,7 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
     footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`), and when the Garrison
-    // is
-    // destroyed, everyone inside comes out alive (`> Garrisoning`).
+    // is destroyed, everyone inside comes out alive (`> Garrisoning`).
     destructible: true,
     groupable: true,     // Groupable true
     sight_range: 6.0,    // SightRange 6 grid units
@@ -32,8 +31,7 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
         // SymmetryType AAAB, the door on side B (one door, entrance and exit; side placeholder): A on top, right and
-        // bottom,
-        // B on the left in the default orientation.
+        // bottom, B on the left in the default orientation.
         symmetry: SymmetryType::AAAB,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
@@ -47,13 +45,11 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
             // (`core/entities.md > Entrance and exit (production and research buildings)`, `holding::entry_path`).
             entrance: SideLetter::B,
             // Units leave through the door; on Eject All they all come out at once, ignoring collision with each other
-            // until
-            // they are clear of the footprint.
+            // until they are clear of the footprint.
             exit: ExitRule::AtOnce(SideLetter::B),
             capacity: 4, // GarrisonCapacity - 4 units
             // `> Garrisoning > Who can enter`: Recruits, Militants, Gunners, Disciples, and Disciples' illusions, which
-            // are
-            // Disciples (`crate::mirage`).
+            // are Disciples (`crate::mirage`).
             accepts: &[
                 ObjectKind::Recruit,
                 ObjectKind::Militant,
@@ -63,10 +59,8 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
         }),
         occupants_fire: Some(OccupantFire {
             // `> Garrisoning > Weapons`: a Recruit inside attacks with the Militant's AttackAttributes; a Disciple or
-            // illusion
-            // inside doesn't attack; Militants and Gunners use their own AttackAttributes: the Disciple, which has no
-            // weapon of
-            // its own, has no stand-in either.
+            // illusion inside doesn't attack; Militants and Gunners use their own AttackAttributes: the Disciple, which
+            // has no weapon of its own, has no stand-in either.
             stand_in: &[(ObjectKind::Recruit, ObjectKind::Militant)],
             // `> Garrisoning > Range bonus`: Militants and Gunners inside get a range bonus on their attack.
             range_bonus_gu: 1.0,

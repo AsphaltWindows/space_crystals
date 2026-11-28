@@ -33,15 +33,13 @@ pub enum AreaAbility {
     /// Energy regeneration (the design's name is TBD).
     EnergyRegeneration,
     /// `factions/cults/units/prayer_mobile.md > Abilities`: buffs nearby own infantry with increased movement speed,
-    /// and
-    /// Recruits also with increased attack speed.
+    /// and Recruits also with increased attack speed.
     Inspire,
     /// `factions/cults/units/prayer_mobile.md > Abilities`: a screech in an arc in front of the vehicle; affected units
     /// temporarily can't attack (`crate::suppress`).
     Suppress,
     /// `factions/gdo/structures/radar_station.md > Placeholder stats`: a targeted ability that reveals a circle of the
-    /// map
-    /// for a time, on a cooldown of each Radar Station's own, for no energy (`crate::vision::scans`).
+    /// map for a time, on a cooldown of each Radar Station's own, for no energy (`crate::vision::scans`).
     Scan,
 }
 

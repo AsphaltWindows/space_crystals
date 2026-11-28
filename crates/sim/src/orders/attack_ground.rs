@@ -33,18 +33,17 @@
 //!   (`AttackGround::too_close`, then `Sim::step_too_close`'s `SimEvent::LocationTooClose`).
 //! - **It keeps firing**: the order repeats its attack cycle at the location until the player gives another order (or
 //!   Stop), so queued orders after it never start on their own. Its sequences follow one another at the location
-//!   (`combat::phases`), and the order never
-//!   completes by itself, but by the Failure rules above, or once the unit can't attack the location any more: no
-//!   attack in hand (a Riot Shield up), or a weapon that can't target the ground, whose location phase 5e lets go
-//!   of. A projectile already launched lands whatever becomes of the order (`combat::projectiles`). (A Specter's
-//!   Attack Ground follows its ammo rules, `factions/syndicate/units/specter.md`.)
+//!   (`combat::phases`), and the order never completes by itself, but by the Failure rules above, or once the unit
+//!   can't attack the location any more: no attack in hand (a Riot Shield up), or a weapon that can't target the
+//!   ground, whose location phase 5e lets go of. A projectile already launched lands whatever becomes of the order
+//!   (`combat::projectiles`). (A Specter's Attack Ground follows its ammo rules,
+//!   `factions/syndicate/units/specter.md`.)
 //! - The point is the one clicked, with no snapping and no group destinations: every unit given
 //!   the order fires at it.
-//! - **A Glider strafes it** (`systems/controls/command_behaviors.md > AttackingLocation`, GliderMovement
-//!   exception): its move is a strafing
-//!   run at the point (`Mover::strafe`, `movement::glider`) out to its attack's Range, and phase 5e fires while the
-//!   point is within Range and its turret's arc. It never stops, backs off nor gives up: only another order ends it,
-//!   or its weapon letting go of the location.
+//! - **A Glider strafes it** (`systems/controls/command_behaviors.md > AttackingLocation`, GliderMovement exception):
+//!   its move is a strafing run at the point (`Mover::strafe`, `movement::glider`) out to its attack's Range, and phase
+//!   5e fires while the point is within Range and its turret's arc. It never stops, backs off nor gives up: only
+//!   another order ends it, or its weapon letting go of the location.
 
 use glam::Vec2;
 

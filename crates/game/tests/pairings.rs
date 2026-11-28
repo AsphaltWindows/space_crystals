@@ -1,6 +1,5 @@
-//! Playtest pairings in the client: every ordered
-//! pair of the four factions (16 a map: every faction has its Starting Conditions)
-//! starts from the start options on every Skirmish Default map, as `cargo run -- --factions a,b --headless
+//! Playtest pairings in the client: every ordered pair of the four factions (16 a map: every faction has its Starting
+//! Conditions) starts from the start options on every Skirmish Default map, as `cargo run -- --factions a,b --headless
 //! --exit-at-tick 64` starts it, with `--scenario <name>` for a built-in map and `--map <file>` for one of `maps/`
 //! (`docs/playtest/README.md`).
 //!

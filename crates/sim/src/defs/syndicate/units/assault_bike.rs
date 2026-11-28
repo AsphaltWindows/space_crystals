@@ -63,8 +63,7 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             damage: 120.0, // "Damage 120 total over the circle"
             range: 5.0,    // Range **5 grid units** (Grenadier: 4)
             // MinRange 1 grid unit, so that it never fires close enough for its own blast to hit it (the value is a
-            // placeholder,
-            // just beyond the blast).
+            // placeholder, just beyond the blast).
             min_range: 1.0,
             projectile_speed: Some(8.0), // ProjectileSpeed 8 su/frame
             aim_ticks: 8,                // Aim 8

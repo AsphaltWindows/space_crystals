@@ -26,11 +26,8 @@ tunables! {
     /// seconds.
     ///
     /// **Not the wait of an Agent short of its hatch** (`factions/syndicate/units/agent.md > Gathering > Gathering
-    /// rules`,
-    /// Waiting at the hatch: out of reach it keeps moving toward the hatch): that leg doesn't end behind standing
-    /// units,
-    /// and begins again at once when the mover gives it up. For an Agent the interval is left only for a hatch it has
-    /// no
-    /// way to (`orders::gather::legs::return_leg`).
+    /// rules`, Waiting at the hatch: out of reach it keeps moving toward the hatch): that leg doesn't end behind
+    /// standing units, and begins again at once when the mover gives it up. For an Agent the interval is left only for
+    /// a hatch it has no way to (`orders::gather::legs::return_leg`).
     leg_retry_ticks: Tick = 32,
 }

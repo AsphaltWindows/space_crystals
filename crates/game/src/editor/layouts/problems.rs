@@ -166,8 +166,7 @@ mod tests {
     }
 
     /// A new Skirmish Default map: one line per edited layout of each faction, saying exactly what to add, with its
-    /// images
-    /// folded in.
+    /// images folded in.
     #[test]
     fn a_new_map_says_what_to_add_where() {
         let map = new_map(2, Symmetry::Rotate180);

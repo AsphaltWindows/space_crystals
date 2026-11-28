@@ -1,8 +1,7 @@
-//! The Agent's UI in the client: its panel's
-//! letters, S greyed with its reason; no turret of the Agent's, the Tunnel's ExpandMenu's alone;
-//! Build Tunnel's price and its refusal while the bank can't pay; Shift placing one ghost per Agent; a site's X Cancel
-//! Construction alone; the lingering Tunnel ghosts, which only their owner sees; the Enter and Drop Off pointers; and
-//! the Supply an Agent carries. The Tunnel ghost's verdicts are [`ghost`]'s, the Agents' Repair
+//! The Agent's UI in the client: its panel's letters, S greyed with its reason; no turret of the Agent's, the Tunnel's
+//! ExpandMenu's alone; Build Tunnel's price and its refusal while the bank can't pay; Shift placing one ghost per
+//! Agent; a site's X Cancel Construction alone; the lingering Tunnel ghosts, which only their owner sees; the Enter and
+//! Drop Off pointers; and the Supply an Agent carries. The Tunnel ghost's verdicts are [`ghost`]'s, the Agents' Repair
 //! [`repairing`]'s.
 
 mod ghost;

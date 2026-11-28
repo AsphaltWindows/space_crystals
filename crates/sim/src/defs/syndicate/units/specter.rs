@@ -46,17 +46,15 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
         // Turret: a TurnAngle of 20° total, on a turret with very low range: it must be nearly over its target. Its
-        // TurnRate
-        // isn't given: **Placeholder (not in the design: the Specter's TurnRate)**, 8°/frame, as the Phantom's and the
-        // Sparrow's.
+        // TurnRate isn't given: **Placeholder (not in the design: the Specter's TurnRate)**, 8°/frame, as the Phantom's
+        // and the Sparrow's.
         turret: Some(TurretAttrs {
             turn_angle: 20.0 * PI / 180.0,
             turn_rate: 8.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
             // Can miss: the bomb falls to a locked location, so targets can dodge (DoublyDisjointed, assumed). Like
-            // every attack
-            // that can miss, it can Attack Ground (`crate::combat::can_target_ground`).
+            // every attack that can miss, it can Attack Ground (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
             target_domain: TargetDomain::Ground, // TargetDomain: **Ground only** (user, 2026-11-25)
             // AoE damage, its blast its TargetDomain's (`systems/combat.md > AoEDamage`).
@@ -68,19 +66,15 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             range: 1.0,    // Range 1 grid unit
             min_range: 0.0,
             // A fixed 24-frame fall (the dodge window), not built yet (`UnitDef::bomb_fall`); until then its bomb flies
-            // as every
-            // projectile does, at a speed: **Placeholder (not in the design: a speed for the bomb)**, 64 su in 24
-            // frames, so that a
-            // drop at its full Range of 1 grid unit falls for the design's 24 frames.
+            // as every projectile does, at a speed: **Placeholder (not in the design: a speed for the bomb)**, 64 su in
+            // 24 frames, so that a drop at its full Range of 1 grid unit falls for the design's 24 frames.
             projectile_speed: Some(SU_PER_GU / 24.0),
             aim_ticks: 4,      // Aim 4
             firing_ticks: 2,   // Firing 2
             cooldown_ticks: 4, // Cooldown 4
             // Not given: a single payload, one bomb per sortie, re-armed inside the network (`> Placeholder stats`),
-            // which isn't
-            // built yet. Until then: **Placeholder (not in the design: a Reload for a single payload)**, a bomb every
-            // 160 frames,
-            // its re-arming time, Aim, Firing and Cooldown included.
+            // which isn't built yet. Until then: **Placeholder (not in the design: a Reload for a single payload)**, a
+            // bomb every 160 frames, its re-arming time, Aim, Firing and Cooldown included.
             reload_ticks: 150,
             surge: None,
         }),
@@ -104,9 +98,8 @@ mod tests {
     /// A 56×56 Glider, in the air, MaxHP 140, PointArmor 1, FullArmor 1, SightRange 6, Groupable (not listed: a unit
     /// used all together), TunnelSpaceCost 3; GliderMovement from an idle 6 su a frame to 11; a 20° turret; a bomb,
     /// DoublyDisjointed at the ground, 400 damage over 80 su within a grid unit, which falls 24 frames at that Range
-    /// and
-    /// can Attack Ground; Aim 4, Firing 2, Cooldown 4, and a bomb every 160 frames, its re-arming time, until it has a
-    /// single payload; a SeparationRadius of 64 su, more than its Silhouette.
+    /// and can Attack Ground; Aim 4, Firing 2, Cooldown 4, and a bomb every 160 frames, its re-arming time, until it
+    /// has a single payload; a SeparationRadius of 64 su, more than its Silhouette.
     #[test]
     fn the_specter_follows_the_design() {
         let def = ObjectKind::Specter.def();

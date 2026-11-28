@@ -59,13 +59,12 @@ fn emptied() -> TestSim {
     t
 }
 
-/// Five shots: five missiles, one every 30 frames, each bursting on the
-/// spot its target stood on, 32 su across, and
+/// Five shots: five missiles, one every 30 frames, each bursting on the spot its target stood on, 32 su across, and
 /// hitting it for its share of the 45 less its share of the target's armour (`systems/combat.md > AoEDamage`). Then the
 /// attack is unavailable (`Reject::OutOfAmmo`, for an Attack and an Attack Ground alike; its right-click on an enemy no
-/// longer attacks), and the aircraft automatically flies back to its assigned Airfield, lands
-/// and rearms: on the Airfield's first slot, its flight home over as it is down, where it rearms and stays,
-/// full. There, with auto-targeting on, it fires at nothing: on a slot it holds fire (`aircraft::may_fire`;
+/// longer attacks), and the aircraft automatically flies back to its assigned Airfield, lands and rearms: on the
+/// Airfield's first slot, its flight home over as it is down, where it rearms and stays, full. There, with
+/// auto-targeting on, it fires at nothing: on a slot it holds fire (`aircraft::may_fire`;
 /// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`).
 #[test]
 fn five_missiles_then_it_flies_home_lands_and_rearms() {

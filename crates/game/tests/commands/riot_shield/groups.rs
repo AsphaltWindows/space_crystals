@@ -125,10 +125,9 @@ fn in_a_mixed_selection_r_goes_to_the_active_group() {
 /// raise its shield, some a few frames after the others. Four Peacekeepers attack an enemy Peacekeeper (Shielded),
 /// which never fires back, each a tick after the one before; R is pressed as the first fires. All four are Peacekeepers
 /// (Shielded) at the press, before the sim's tick, one group, the ActiveGroup, whose panel shows Lower Shield: the
-/// type,
-/// and so the SelectionGroup, switches at the press, even when the raise is deferred behind a shot. Those in Firing or
-/// Cooldown finish their shot first, their shields still down and drawn so meanwhile. Nobody fires once its shield is
-/// on its way up.
+/// type, and so the SelectionGroup, switches at the press, even when the raise is deferred behind a shot. Those in
+/// Firing or Cooldown finish their shot first, their shields still down and drawn so meanwhile. Nobody fires once its
+/// shield is on its way up.
 #[test]
 fn fighting_peacekeepers_all_raise_some_a_few_frames_later() {
     const FOUR: [u32; 4] = [1, 2, 3, 4];

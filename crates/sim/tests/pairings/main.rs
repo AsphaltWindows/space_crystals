@@ -1,8 +1,7 @@
 //! Playtest pairings: every ordered pair of the four factions (`Faction::ALL`: 4 × 4 = 16, every faction having its
 //! Starting Conditions), on every Skirmish Default map ([`maps`], `core/map_editor.md > Map Types > Skirmish Default`:
 //! the built-in scenarios of that type and the maps of `maps/`). Each starts as the client's `--factions a,b` starts
-//! it,
-//! player 1 playing `a` and player 2 `b`, and is named by that command line in the output and in every failure
+//! it, player 1 playing `a` and player 2 `b`, and is named by that command line in the output and in every failure
 //! ([`Pairing::name`]: `--factions gdo,syndicate --scenario dev_skirmish`).
 //!
 //! A pairing goes in two parts:

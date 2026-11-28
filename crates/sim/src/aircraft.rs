@@ -1,8 +1,6 @@
 //! Aircraft that rearm at an Airfield — `factions/gdo/structures/airfield.md > Aircraft Support`: GDO aircraft carry
-//! limited ammo and rearm at an Airfield. A unit whose type has ammo
-//! (`UnitDef::ammo`, the Hornet) holds an [`AircraftState`]: the rounds it has left, and the Airfield it is assigned
-//! to,
-//! its base.
+//! limited ammo and rearm at an Airfield. A unit whose type has ammo (`UnitDef::ammo`, the Hornet) holds an
+//! [`AircraftState`]: the rounds it has left, and the Airfield it is assigned to, its base.
 //!
 //! - **Ammo**: full as it comes into the game ([`fresh`], `Sim::new_object`). Each shot spends a round as it is fired
 //!   or launched (`combat::phases`, phase 5e), and with none left the unit can't attack ([`armed`]), whatever weapon

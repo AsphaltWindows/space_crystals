@@ -25,8 +25,7 @@ pub enum TopBarNote {
     Computer,
     /// `Fog off (F3)`, on the left after the player's name, while the fog of war is off ([`FogOfWar`]: `--no-fog`, or
     /// F3, the debug key next to F2's player switch), in games and replays alike, so that the revealed map isn't taken
-    /// for
-    /// a bug.
+    /// for a bug.
     FogOff,
     /// `Play-test (F5)`, on the right before the tick, where a replay's note is (a play-test is never a replay), in the
     /// map editor's play-test (`ClientMode::PlayTest`), which F5 started and ends, as the editor's `Play-test (F5)`

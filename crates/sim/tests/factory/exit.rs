@@ -48,11 +48,11 @@ fn a_factory_starts_with_its_rally_point_three_grid_units_out_of_side_b() {
 }
 
 /// Five Raptors queued with no orders leave without stalling the door, by B, facing out, with no overlap. Queued at
-/// once in tick 2, they come out one
-/// every 240 frames, never held back by the doorway (the Factory never waits, `ProductionStatus::waiting`), each half
-/// inside the middle of side B, facing out of it, its box turned with it (48 su out of the side, 32 su along it); no
-/// two Raptors' boxes ever overlap (checked every tick); and each drives off to the rally point, all five out of the
-/// doorway at the end, stopped, idle, round the point, the first on it (their parking is `parking.rs`').
+/// once in tick 2, they come out one every 240 frames, never held back by the doorway (the Factory never waits,
+/// `ProductionStatus::waiting`), each half inside the middle of side B, facing out of it, its box turned with it (48 su
+/// out of the side, 32 su along it); no two Raptors' boxes ever overlap (checked every tick); and each drives off to
+/// the rally point, all five out of the doorway at the end, stopped, idle, round the point, the first on it (their
+/// parking is `parking.rs`').
 #[test]
 fn five_raptors_come_out_of_side_b_facing_out_and_never_stall_it() {
     let mut t = works(0);

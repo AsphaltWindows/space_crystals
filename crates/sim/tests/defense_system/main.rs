@@ -3,13 +3,11 @@
 //! - `building`: the Deployment Center constructs a Defense System only for a player with a Radar Station and an
 //!   Arsenal;
 //! - `flow`: the Defense System builds one Missile Turret at a time, by the Extraction Facility's flow: build, cancel
-//!   in
-//!   full, ready, cancel the ready one for 75% rounded down, and place it inside the GDO build
-//!   area only; at low Power its construction slows by the ratio;
+//!   in full, ready, cancel the ready one for 75% rounded down, and place it inside the GDO build area only; at low
+//!   Power its construction slows by the ratio;
 //! - `turret`: the Missile Turret's homing missiles never miss, a circling Sparrow and a running Peacekeeper; placed,
-//!   it
-//!   fires from its first tick; at 30 generated for 51 consumed its cycle takes 41 ticks, and Generators that bring the
-//!   Power back to positive give it full speed at once.
+//!   it fires from its first tick; at 30 generated for 51 consumed its cycle takes 41 ticks, and Generators that bring
+//!   the Power back to positive give it full speed at once.
 //!
 //! Every test runs under the invariants of `TestSim`.
 

@@ -31,8 +31,7 @@ tunables! {
     give_up_retry_ticks: Tick = 32,
 
     /// An enemy that has moved this far from where it was judged (a meaningful distance) is judged again, space units.
-    /// A
-    /// placeholder (the Director's): 1 grid unit.
+    /// A placeholder (the Director's): 1 grid unit.
     rejudge_move_su: f32 = SU_PER_GU,
 
     /// A rejection by the reach rule is judged again once the unit stands this far from where it judged, space units. A
@@ -44,15 +43,13 @@ tunables! {
     rotation_step: f32 = math::PI / 4.0,
 
     /// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: how far beyond its MinRange
-    /// a
-    /// unit backs off from a target inside it, grid units (`orders::engage::too_close`).
+    /// a unit backs off from a target inside it, grid units (`orders::engage::too_close`).
     back_off_gu: f32 = 1.0,
 
     /// `systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands`: a unit that can't
-    /// bring
-    /// its weapon to bear from where it stands looks for a spot it can on rings round it this far apart, at points this
-    /// far apart along each, space units (`orders::aim`). Placeholder (not in the design: how finely the unit looks for
-    /// its spot).
+    /// bring its weapon to bear from where it stands looks for a spot it can on rings round it this far apart, at
+    /// points this far apart along each, space units (`orders::aim`). Placeholder (not in the design: how finely the
+    /// unit looks for its spot).
     aim_spot_step_su: f32 = 16.0,
 
     /// How far from the unit it looks for that spot at most, grid units (`orders::aim`). Placeholder (not in the

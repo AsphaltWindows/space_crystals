@@ -145,8 +145,7 @@ pub fn syndicate(sim: &Sim, player: PlayerId) -> Box<dyn Opening> {
 }
 
 /// [`syndicate`]'s line, and the Hideout's rally point cleared as the first Guard is ordered (the producer itself as
-/// the
-/// target clears it), so that the Guards stay in the Tunnel Network rather than join the Agents at their patch, as
+/// the target clears it), so that the Guards stay in the Tunnel Network rather than join the Agents at their patch, as
 /// `testing::syndicate::skirmish` keeps its Guards.
 struct SyndicateOpening {
     player: PlayerId,
@@ -185,9 +184,8 @@ impl Opening for SyndicateOpening {
 /// The Cults (`testing::cults`): player 1's line in the golden game `cults_opening` (`testing::cults::skirmish`), cut
 /// down to what any map gives: the Recruits dealt to the [`SEATED`] patches nearest the starting Storage, edge to edge,
 /// [`PER_PATCH`] to a patch (within the design's 4–5 Recruits a 2-tile face); an Armory at [`armory_site`], built by
-/// the
-/// [`BUILDERS`] Recruits nearest it, which go back to their patches after; and [`MILITANTS`] Militants of the Recruits
-/// without a seat, which stay by the Armory (no rally point).
+/// the [`BUILDERS`] Recruits nearest it, which go back to their patches after; and [`MILITANTS`] Militants of the
+/// Recruits without a seat, which stay by the Armory (no rally point).
 pub fn cults(sim: &Sim, player: PlayerId) -> Box<dyn Opening> {
     cults_training(sim, player, MILITANTS)
 }

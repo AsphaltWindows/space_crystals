@@ -392,10 +392,9 @@ pub(crate) fn step(
         };
         // A HoverCraft stays on the map (`systems/units.md > Air Collision > Map edge`): its own move is held where its
         // box lies on the map (`Map::clamp_box`), as the push of the soft separation is ([`air`]). The edge stops it as
-        // an obstacle does: the blocked part of the move is dropped, and no momentum is left. Its
-        // path ends where its box lies on the map (`paths::serve`), so it lands there and arrives. A Glider may fly
-        // past
-        // the edge (`glider`).
+        // an obstacle does: the blocked part of the move is dropped, and no momentum is left. Its path ends where its
+        // box lies on the map (`paths::serve`), so it lands there and arrives. A Glider may fly past the edge
+        // (`glider`).
         if domain == Domain::Air && !unit.glides() {
             let on_map = map.clamp_box(o.pos, half);
             if on_map != o.pos {
@@ -450,8 +449,7 @@ pub(crate) fn step(
             scratch.turns.0.push((o.id, noted));
         }
         // Out of the doorway: from now on the building blocks the unit like everything else, for good. One that walked
-        // out
-        // without a goal stands there.
+        // out without a goal stands there.
         let bound = oriented_of(o, half).map_or(half, |lies| lies.bound_half());
         let mover = o.mover.as_mut().expect("units have movers");
         if door.is_some_and(|door| !door.holds(o.pos, bound)) {

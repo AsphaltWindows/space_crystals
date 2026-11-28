@@ -39,19 +39,15 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
         build_radius_extension: 0,
         power: 0,
         // `> Training`: it works like the Armory's: Recruits enter the Cathedral and join an internal pool; training
-        // orders
-        // are queueable and serial; queuing an order deducts its Space Crystals cost and reserves one Recruit; when the
-        // order
-        // finishes, the Recruit is consumed and the trained unit exits to the RallyPoint, out of its exit side, as the
-        // units
-        // it holds do (`holds`). Of the Recruits inside (`sim/producers/pool.rs`), so it recruits nothing; its queue is
-        // bounded by its capacity.
+        // orders are queueable and serial; queuing an order deducts its Space Crystals cost and reserves one Recruit;
+        // when the order finishes, the Recruit is consumed and the trained unit exits to the RallyPoint, out of its
+        // exit side, as the units it holds do (`holds`). Of the Recruits inside (`sim/producers/pool.rs`), so it
+        // recruits nothing; its queue is bounded by its capacity.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[
                 // The Disciple, the one unit it trains. The Disciple has no TechPrerequisite of its own: the
-                // Cathedral's
-                // Temple is required to build it, not to train in it.
+                // Cathedral's Temple is required to build it, not to train in it.
                 Recipe {
                     kind: ObjectKind::Disciple,
                     cost: 75,

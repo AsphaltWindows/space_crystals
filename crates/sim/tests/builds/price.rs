@@ -74,14 +74,12 @@ fn an_order_the_player_cannot_pay_for_is_refused() {
     assert_eq!(refunds(&t), [(id(2), 1)]);
 }
 
-/// If the order is cancelled, replaced, or fails before construction starts, it is refunded at the
-/// current top price: replaced by a Move (a Move Shift-queued after it leaves it be); gone with its Agent's orders as
-/// the Agent walks into Tunnel 1 (an Enter before it); and its Agent gone before the start (an Agent killed before
-/// construction starts has its order refunded at the current top price; removed here,
-/// the removal path every death takes, and killed in
+/// If the order is cancelled, replaced, or fails before construction starts, it is refunded at the current top price:
+/// replaced by a Move (a Move Shift-queued after it leaves it be); gone with its Agent's orders as the Agent walks into
+/// Tunnel 1 (an Enter before it); and its Agent gone before the start (an Agent killed before construction starts has
+/// its order refunded at the current top price; removed here, the removal path every death takes, and killed in
 /// [`an_agent_killed_walking_to_build_gets_its_supplies_back`]). Each gives back 1, the price of a Tunnel for the
-/// player
-/// who has Tunnel 1 only. Failing on arrival is `rules`'.
+/// player who has Tunnel 1 only. Failing on arrival is `rules`'.
 #[test]
 fn orders_gone_before_their_site_starts_refund_the_top_price() {
     let mut t = base()

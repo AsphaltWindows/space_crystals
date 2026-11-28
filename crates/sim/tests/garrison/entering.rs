@@ -102,10 +102,9 @@ fn units_inside_still_count_toward_unit_control() {
 
 /// `systems/controls/interface.md > RightClickResolution` (`factions/cults/units/recruit.md > Right-Click Resolution`;
 /// `factions/cults/structures/garrison.md > Garrisoning`): the right-click of each of the four kinds on its own
-/// Garrison is an Enter, by the
-/// sim's one rule (`RULES`'s Enter: an own building in operation that takes the kind in). Another kind (a GDO
-/// Peacekeeper, in this debug game) moves to it. On an enemy's Garrison the Recruit, the Militant and the Gunner attack
-/// it, and the Disciple, which has no attack, moves to it.
+/// Garrison is an Enter, by the sim's one rule (`RULES`'s Enter: an own building in operation that takes the kind in).
+/// Another kind (a GDO Peacekeeper, in this debug game) moves to it. On an enemy's Garrison the Recruit, the Militant
+/// and the Gunner attack it, and the Disciple, which has no attack, moves to it.
 #[test]
 fn a_right_click_on_an_own_garrison_enters_it() {
     let mut t = base().spawn(GARRISON, Some(P2), tile(20, 10)).start(); // 2
@@ -200,12 +199,11 @@ fn a_garrison_site_cant_be_entered_and_a_right_click_on_it_assists() {
 /// A damaged enterable building that is full at the moment of the click resolves to Repair
 /// (`factions/cults/units/recruit.md > Right-Click Resolution`); otherwise Enter wins. Fill a Garrison (4 inside) and
 /// damage it; right-click it with Recruits and they repair it, and with a free slot the same right-click enters. Player
-/// 2's Militant damages
-/// player 1's Garrison, three Militants inside: with its free slot, the right-click of each kind it takes in is an
-/// Enter, the Recruits' too. A fourth Militant fills it: the Recruits' right-click is now a
-/// Repair, and they restore it to its MaxHP; the Gunner and the Disciple, whose types repair nothing, still get the
-/// Enter (it would end at the door: the normal Full-building rule). Repaired, the full Garrison is the Recruits' to
-/// enter again, with nothing to repair.
+/// 2's Militant damages player 1's Garrison, three Militants inside: with its free slot, the right-click of each kind
+/// it takes in is an Enter, the Recruits' too. A fourth Militant fills it: the Recruits' right-click is now a Repair,
+/// and they restore it to its MaxHP; the Gunner and the Disciple, whose types repair nothing, still get the Enter (it
+/// would end at the door: the normal Full-building rule). Repaired, the full Garrison is the Recruits' to enter again,
+/// with nothing to repair.
 #[test]
 fn a_full_damaged_garrison_is_repaired_on_a_right_click_and_one_with_room_entered() {
     let mut t = base().start();

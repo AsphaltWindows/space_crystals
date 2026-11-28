@@ -71,10 +71,9 @@ fn shielded_pair() -> (App, u32) {
 
 /// Peacekeepers mid-shot take R: the panel shows Lower Shield at once, and R pressed again before the shot ends means
 /// none raise. Peacekeepers 1 and 2 attack player 2's Peacekeeper (Shielded) together; R pressed as their shots land,
-/// in
-/// their Cooldown, makes them Peacekeepers (Shielded) at the press, their panel Lower Shield's, their raise waiting for
-/// the end of their shot; R again the next frame lowers them all (`> Two unit types`). Their shields never leave the
-/// ground, and they fight on, Peacekeepers, with their Attack.
+/// in their Cooldown, makes them Peacekeepers (Shielded) at the press, their panel Lower Shield's, their raise waiting
+/// for the end of their shot; R again the next frame lowers them all (`> Two unit types`). Their shields never leave
+/// the ground, and they fight on, Peacekeepers, with their Attack.
 #[test]
 fn peacekeepers_mid_shot_r_shows_lower_shield_at_once_and_r_again_before_the_shot_ends_none_raise() {
     let mut app = game();

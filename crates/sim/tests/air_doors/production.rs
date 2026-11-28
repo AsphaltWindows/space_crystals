@@ -57,13 +57,12 @@ fn the_aerospace_assembly_trains_a_phantom_into_the_network() {
     assert_eq!(tunnel_space(&t, P1), (2, available), "and on the map");
 }
 
-/// A produced Phantom goes into the network and auto-ejects by the air exit door to its rally
-/// point (`factions/syndicate/structures/README.md > Rally Point Behavior`): with a rally point 8 grid units north of
-/// the Tunnel, the finished Phantom
-/// comes out over the air exit door in the tick it is finished, never by Side A's exit path, its Move to the point
-/// given at once; it holds still there through its rise, rising tick by tick, and in the 16th tick after it came out
-/// it moves, flying to the point, where it arrives and stops, its order done. The Assembly's next Phantom, rallied to
-/// the Tunnel (the unit stays inside the network), stays inside.
+/// A produced Phantom goes into the network and auto-ejects by the air exit door to its rally point
+/// (`factions/syndicate/structures/README.md > Rally Point Behavior`): with a rally point 8 grid units north of the
+/// Tunnel, the finished Phantom comes out over the air exit door in the tick it is finished, never by Side A's exit
+/// path, its Move to the point given at once; it holds still there through its rise, rising tick by tick, and in the
+/// 16th tick after it came out it moves, flying to the point, where it arrives and stops, its order done. The
+/// Assembly's next Phantom, rallied to the Tunnel (the unit stays inside the network), stays inside.
 #[test]
 fn a_phantom_rallied_to_the_surface_comes_out_of_the_air_exit_door_and_flies_there_once_risen() {
     let mut t = hangar();

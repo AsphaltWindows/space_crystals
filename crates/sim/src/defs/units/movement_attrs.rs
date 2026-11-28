@@ -101,11 +101,9 @@ impl MovementAttrs {
     }
 
     /// How the unit backs up on the Reverse order (`systems/controls/command_behaviors.md > ReversingToLocation`), for
-    /// the
-    /// models that reverse: a FixedTurnRadiusMovement unit by its ReverseMaxSpeed and ReverseAcceleration, a
+    /// the models that reverse: a FixedTurnRadiusMovement unit by its ReverseMaxSpeed and ReverseAcceleration, a
     /// SpeedTurnRadiusMovement unit by its ReverseMaxSpeed and its one Acceleration (reverse is capped at
-    /// ReverseMaxSpeed).
-    /// `None` for the others.
+    /// ReverseMaxSpeed). `None` for the others.
     pub fn reverse_speed(&self) -> Option<ReverseSpeed> {
         match *self {
             MovementAttrs::FixedTurnRadius {

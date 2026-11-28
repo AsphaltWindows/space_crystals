@@ -41,8 +41,7 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
         unit_control_cost: Some(1), // UnitControlCost 1
         worker: None,               // It gathers nothing.
         // `factions/gdo/units/field_engineer.md > Abilities`: Repair repairs buildings and vehicles, and costs Space
-        // Crystals
-        // (not free).
+        // Crystals (not free).
         repairs: Some(RepairDef {
             targets: RepairTargets::OwnBuildingsAndVehicles,
         }),

@@ -10,10 +10,9 @@ use crate::player::Faction;
 
 /// `factions/cults/units/seeker.md`: the Cults' light vehicle, a wheeled ATV/buggy built at the Chop Shop, with a
 /// machine-gun turret that fires low damage at a high rate, cannot miss, and rotates 360°. Its Silhouette turns with
-/// its
-/// facing, it drives by its FixedTurnRadiusMovement and backs up on a Reverse (`movement::wheeled`), and it fires from
-/// its turret. The Chop Shop trains it of two Recruits, and it drives out of the exit doorway on side C at full HP, the
-/// Recruits' augmentations lost (`factions/cults/augmentation.md > Persistence`). Its numbers are the design's
+/// its facing, it drives by its FixedTurnRadiusMovement and backs up on a Reverse (`movement::wheeled`), and it fires
+/// from its turret. The Chop Shop trains it of two Recruits, and it drives out of the exit doorway on side C at full
+/// HP, the Recruits' augmentations lost (`factions/cults/augmentation.md > Persistence`). Its numbers are the design's
 /// "Placeholder stats".
 pub(crate) const SEEKER: ObjectDef = ObjectDef {
     kind: ObjectKind::Seeker,
@@ -69,8 +68,7 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             surge: None,
         }),
         // `> Produced at - Chop Shop`, and `factions/cults/structures/README.md > Cults Vehicles`: a vehicle's Unit
-        // Control
-        // cost is the Recruits it consumes.
+        // Control cost is the Recruits it consumes.
         unit_control_cost: Some(2),
         ..UnitDef::NONE
     }),
@@ -85,12 +83,9 @@ mod tests {
     use crate::defs::cults::tests::timings;
 
     /// A 56×40 WheeledVehicle, MaxHP 120, PointArmor 1, FullArmor 1, SightRange 6, Groupable; FixedTurnRadiusMovement
-    /// (a
-    /// turning radius of a grid unit, 8 su a frame forward and 3 in reverse); a turret that turns all the way round,
-    /// 12° a
-    /// frame; a machine gun that can't miss, at ground and air, 3 damage up to 4 grid units, a shot every 4 frames;
-    /// Unit
-    /// Control 2, the Recruits it is made of.
+    /// (a turning radius of a grid unit, 8 su a frame forward and 3 in reverse); a turret that turns all the way round,
+    /// 12° a frame; a machine gun that can't miss, at ground and air, 3 damage up to 4 grid units, a shot every 4
+    /// frames; Unit Control 2, the Recruits it is made of.
     #[test]
     fn the_seeker_follows_the_design() {
         let def = ObjectKind::Seeker.def();

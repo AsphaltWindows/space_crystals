@@ -34,8 +34,7 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
         build_radius_extension: 0,
         power: 0,
         // `> RecruitmentHall > Production Behavior`: it automatically and continuously produces Recruits at no resource
-        // cost
-        // until LocalUnitControlUsage reaches LocalUnitControlCapacity.
+        // cost until LocalUnitControlUsage reaches LocalUnitControlCapacity.
         production: Some(ProductionDef {
             // Produced Recruits come out of the exit side (B) one at a time through the Exit Doorway and move to its
             // rally point.
@@ -80,12 +79,9 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 4×4, AAAB, MaxHP 1000, PointArmor 1, FullArmor 16 (the building armour rule's n = 1), SightRange 6, Groupable,
-    /// no
-    /// TechPrerequisite. It recruits Recruits for free, 192 frames each at 100% effectiveness, out of its one exit
-    /// side, B,
-    /// with a 10x10 Recruitment Area and a capacity of 20. Recruits build it from outside for 300 Space Crystals in
-    /// 1440
-    /// frames with one of them, from 10% HP.
+    /// no TechPrerequisite. It recruits Recruits for free, 192 frames each at 100% effectiveness, out of its one exit
+    /// side, B, with a 10x10 Recruitment Area and a capacity of 20. Recruits build it from outside for 300 Space
+    /// Crystals in 1440 frames with one of them, from 10% HP.
     #[test]
     fn the_recruitment_hall_follows_the_design() {
         let structure = assert_structure(

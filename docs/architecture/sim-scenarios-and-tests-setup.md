@@ -18,8 +18,9 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   - `Sim::try_new` creates the map's objects first, in list order (so their ids ascend in it), leaving out those of
     slots no player takes, then each player's Starting Layout for its faction at its slot (`Scenario::start_objects`,
     `scenario/validate/start.rs`). A slot's objects belong to the player who takes it. A layout's Cults units start in
-    the lineage of its first Recruitment Hall, an entry for each point of their Unit Control cost (`factions/cults/economy.md > Starting Conditions`): `StartObject::lineage` holds the Hall's index among the start objects, which `try_new` turns into its id.
-    A layout without a Hall (a Custom map's may) leaves them orphaned.
+    the lineage of its first Recruitment Hall, an entry for each point of their Unit Control cost
+    (`factions/cults/economy.md > Starting Conditions`): `StartObject::lineage` holds the Hall's index among the start
+    objects, which `try_new` turns into its id. A layout without a Hall (a Custom map's may) leaves them orphaned.
 - `MapDef::validate()` and `Scenario::validate()` list every problem (`ScenarioProblem`) and never panic.
   `Sim::try_new` returns the problems as an error and `Sim::new` panics with them, so load files and editor maps with
   `try_new`. Units start on open ground and apart (`paths::misplaced`, in list order): a unit's box must not overlap
@@ -34,20 +35,21 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   (`InvalidLayoutObject`), and nothing else. Layouts of different factions may overlap. `Scenario::validate`
   (`scenario/validate/start.rs`) adds the layouts of the players of one game in each other's way, once the map has no
   problems of its own.
-- **Starting Conditions** (`scenario/starting.rs`): `StartingConditions::of(faction)`
-  is a faction's table (`factions/gdo/economy.md > Starting Conditions`; the Colonists',
-  `factions/colonists/economy.md > Starting Conditions`: an Egress Node, a Robo Portal and four Drones; the
-  Syndicate's, `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: a Tier 1 Tunnel, a
-  Hideout inside its Tunnel Area and an Agent, 100 Space Crystals and 1 Supply, the camera on the Tunnel; the Cults', `factions/cults/economy.md > Starting Conditions`: a Recruitment Hall, a Storage and six Recruits
-  of the Hall's lineage, 0 Space Crystals, the camera on the Hall): its starting objects with their counts, its
-  starting banks, and its primary structure, which the camera starts on. Every faction has one, so `of` is total: no faction is "not implemented", and a test that needs a faction without something uses
-  `test_defs`. A game starts each player's banks from it (`Player::starting`). On a Skirmish Default map
-  (`core/map_editor.md > Skirmish Default restriction`) a layout holds only its faction's
-  Starting Conditions objects, no more of a kind than they do (`LayoutExtra`), and every faction's layout is complete
-  at every start (`LayoutMissing`), so a new Skirmish Default map isn't playable until its layouts are placed. "Outdated" layouts (`MapDef::outdated_layouts`: holding
-  objects, but not exactly the current Starting Conditions) are derived, never stored, so the map format stays at 3.
-  When a faction gets its table, every Skirmish Default map in `maps/` needs its layouts
-  (`the_maps_in_the_repository_are_playable` says which).
+- **Starting Conditions** (`scenario/starting.rs`): `StartingConditions::of(faction)` is a faction's table
+  (`factions/gdo/economy.md > Starting Conditions`; the Colonists', `factions/colonists/economy.md > Starting
+  Conditions`: an Egress Node, a Robo Portal and four Drones; the Syndicate's, `factions/syndicate/tunnels.md > Tunnel >
+  Starting Conditions`: a Tier 1 Tunnel, a Hideout inside its Tunnel Area and an Agent, 100 Space Crystals and 1 Supply,
+  the camera on the Tunnel; the Cults', `factions/cults/economy.md > Starting Conditions`: a Recruitment Hall, a Storage
+  and six Recruits of the Hall's lineage, 0 Space Crystals, the camera on the Hall): its starting objects with their
+  counts, its starting banks, and its primary structure, which the camera starts on. Every faction has one, so `of` is
+  total: no faction is "not implemented", and a test that needs a faction without something uses `test_defs`. A game
+  starts each player's banks from it (`Player::starting`). On a Skirmish Default map (`core/map_editor.md > Skirmish
+  Default restriction`) a layout holds only its faction's Starting Conditions objects, no more of a kind than they do
+  (`LayoutExtra`), and every faction's layout is complete at every start (`LayoutMissing`), so a new Skirmish Default
+  map isn't playable until its layouts are placed. "Outdated" layouts (`MapDef::outdated_layouts`: holding objects, but
+  not exactly the current Starting Conditions) are derived, never stored, so the map format stays at 3. When a faction
+  gets its table, every Skirmish Default map in `maps/` needs its layouts (`the_maps_in_the_repository_are_playable`
+  says which).
 - **Map files** are a `MapDef`'s serde form, written with `serde_json::to_string_pretty`. A `version` field
   (`MAP_FORMAT_VERSION`, now 3) comes first; bump it on any incompatible change. The terrain is stored as rows of
   strings in the ASCII format below: `tiles` (H rows of W symbols) and `heights` (H + 1 rows of W + 1 corner digits),
@@ -69,18 +71,17 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   own image is invalid; slots come in whole sets of images (slot `k·n + 1` is edited, slot `k·n + 1 + j` is its image
   `j`), and a slot's objects follow it. `first_asymmetry` finds where a map (a file edited by hand) differs from what
   its editable part generates; validation flags it (`ScenarioProblem::NotSymmetric`).
-- Built-in scenarios live in `scenarios.rs`, behind `by_name(name)` and `NAMES`, each with its default setup. Keep
-  the two in sync, because the client's `--scenario` flag uses them. Currently there are `dev_skirmish`, a 64×48
-  Skirmish Default development map with 180° symmetry: starts in opposite corners, each with a GDO Starting
-  Layout whose Deployment Center sees and reaches its 8-patch field and two plates on it, and a
-  Colonists one (the Egress Node on tile (4, 4) within the field's arc, the Robo
-  Portal on (6, 6), the Drones at points clear of the node's sides and the portal's), and a Syndicate one (the Tunnel on (6, 6) turned 180°, Side A south to the open map, Side D east to the middle, its crystal hatch
-  (6, 7) 3 grid units from the nearest patches, (2, 6) and (2, 7); the
-  Hideout on (10, 10) in its Tier 1 area; the Agent at (8, 11.5) grid units), gentle hills of slopes only,
-  and a central plateau ringed by cliffs with a ramp up through a gap in the west and in the east
-  (`maps/dev_skirmish.json` is the same map, which a test checks);
-  `dev_structures`, a flat 30×12 Custom QA map with one of each GDO structure for each of two players (a plate on a
-  patch in each base, slot 2's Barracks turned 90°); and `empty`, a flat 32×24 Custom map without symmetry.
+- Built-in scenarios live in `scenarios.rs`, behind `by_name(name)` and `NAMES`, each with its default setup. Keep the
+  two in sync, because the client's `--scenario` flag uses them. Currently there are `dev_skirmish`, a 64×48 Skirmish
+  Default development map with 180° symmetry: starts in opposite corners, each with a GDO Starting Layout whose
+  Deployment Center sees and reaches its 8-patch field and two plates on it, and a Colonists one (the Egress Node on
+  tile (4, 4) within the field's arc, the Robo Portal on (6, 6), the Drones at points clear of the node's sides and the
+  portal's), and a Syndicate one (the Tunnel on (6, 6) turned 180°, Side A south to the open map, Side D east to the
+  middle, its crystal hatch (6, 7) 3 grid units from the nearest patches, (2, 6) and (2, 7); the Hideout on (10, 10) in
+  its Tier 1 area; the Agent at (8, 11.5) grid units), gentle hills of slopes only, and a central plateau ringed by
+  cliffs with a ramp up through a gap in the west and in the east (`maps/dev_skirmish.json` is the same map, which a
+  test checks); `dev_structures`, a flat 30×12 Custom QA map with one of each GDO structure for each of two players (a
+  plate on a patch in each base, slot 2's Barracks turned 90°); and `empty`, a flat 32×24 Custom map without symmetry.
   `scenarios::empty(w, h)` builds an empty scenario of any size, `empty_map(w, h)` its map.
 - Unit tests sit in their module (`#[cfg(test)] mod tests`). Scenario and integration tests go in `crates/sim/tests/`
   (the client's in `crates/game/tests/`) and use only the public API.
@@ -112,51 +113,47 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   per **corner** (`0`–`9`, then `a`–`g` for 10–16). Without it, every corner is at height 0. Lines are trimmed, so
   maps can be indented string literals.
 - **Test helpers** live in the public `sc_sim::testing` module, so client tests can use them too.
-  `ScenarioBuilder::new(ascii)` (`testing/builder.rs`) makes a scenario with the two slots of `scenarios::empty` and
-  its default setup (players 1 and 2, GDO, in slots 1 and 2) and seed 1; `.faction(player, faction)` picks another
-  faction for a player. Add spawns with `.spawn(..)` (an owner takes the slot with its
-  number), then call `.build()` or `.start()`. A `TestSim` runs with debug commands on
-  (`TestSim::with_config` for other options). It schedules commands with `at(tick, player, cmd)` or
-  `debug_at(tick, cmd)`, and each one applies in the step that reaches that tick; `spawn_unit_at(tick, kind, owner,
-  pos)` and `order_at(tick, player, units, kind, queue)` are the shortcuts for units. It advances with `step`,
-  `run(n)` and `run_until(tick)`, keeps every event with its tick, and records a `Replay` of the run. After every
-  tick it checks the movement invariants (see Movement and collision); `pos(id)`, `mover(id)` and `status(id)` read
-  a unit, and `ascii(focus)` draws the map. Units of different players fight when they see each other: a test
-  about anything else calls `without_auto_targeting()` first, or keeps them apart or on Hold out of range.
-  `testing::build_order` plays a player's opening by script, with the player's own commands through
-  the gate: a `BuildOrder` is tracks of `Order`s (a building for one of the player's constructors, a unit for a
-  producer) in priority order, and `commands(&sim)` gives the commands for the next tick: each ready building placed
-  at the first origin, row by row, that the placement check takes (`first_spot`), then each track's next order once
-  the bank covers it and its builder is free. `Books::open` before a step and `close` after it check a player's bank:
-  it changed by what the plates mined (read off their patches) and the workers delivered (the step's
-  `ResourcesDelivered`), less what the step's orders paid, plus the refunds its events report.
-  An `Order` whose builder is a Beacon is a Warp In, issued once `Sim::warp_in_check` takes it; a
-  builder that transforms is never free. `testing::colonists` plays a Colonists player the same way:
-  a `Colonists` line sends the Drones to gather (one command, or each to a patch of its own), sets the portals'
-  rally points, sends a Drone a portal releases to deploy at the next of its sites when the room under Beacon
+  `ScenarioBuilder::new(ascii)` (`testing/builder.rs`) makes a scenario with the two slots of `scenarios::empty` and its
+  default setup (players 1 and 2, GDO, in slots 1 and 2) and seed 1; `.faction(player, faction)` picks another faction
+  for a player. Add spawns with `.spawn(..)` (an owner takes the slot with its number), then call `.build()` or
+  `.start()`. A `TestSim` runs with debug commands on (`TestSim::with_config` for other options). It schedules commands
+  with `at(tick, player, cmd)` or `debug_at(tick, cmd)`, and each one applies in the step that reaches that tick;
+  `spawn_unit_at(tick, kind, owner, pos)` and `order_at(tick, player, units, kind, queue)` are the shortcuts for units.
+  It advances with `step`, `run(n)` and `run_until(tick)`, keeps every event with its tick, and records a `Replay` of
+  the run. After every tick it checks the movement invariants (see Movement and collision); `pos(id)`, `mover(id)` and
+  `status(id)` read a unit, and `ascii(focus)` draws the map. Units of different players fight when they see each other:
+  a test about anything else calls `without_auto_targeting()` first, or keeps them apart or on Hold out of range.
+  `testing::build_order` plays a player's opening by script, with the player's own commands through the gate: a
+  `BuildOrder` is tracks of `Order`s (a building for one of the player's constructors, a unit for a producer) in
+  priority order, and `commands(&sim)` gives the commands for the next tick: each ready building placed at the first
+  origin, row by row, that the placement check takes (`first_spot`), then each track's next order once the bank covers
+  it and its builder is free. `Books::open` before a step and `close` after it check a player's bank: it changed by what
+  the plates mined (read off their patches) and the workers delivered (the step's `ResourcesDelivered`), less what the
+  step's orders paid, plus the refunds its events report. An `Order` whose builder is a Beacon is a Warp In, issued once
+  `Sim::warp_in_check` takes it; a builder that transforms is never free. `testing::colonists` plays a Colonists player
+  the same way: a `Colonists` line sends the Drones to gather (one command, or each to a patch of its own), sets the
+  portals' rally points, sends a Drone a portal releases to deploy at the next of its sites when the room under Beacon
   Capacity falls to 1 (the 5th Drone made and every 6th after it), and pays for the rest through a `BuildOrder`.
-  `reference_field(drones)` is the reference geometry of the design, and `colonists::skirmish` plays
-  `dev_skirmish` with a Colonists line against the GDO's (the Colonists' golden games, and longer runs of them).
-  `testing::syndicate` plays a Syndicate player the same way: a `Syndicate` line sends the Agents to
-  gather (one command), sets the Hideouts' rally points, gives the player's `n`th Agent a job (Supplies at a station,
-  or a Tunnel to build once the Supplies cover `Sim::build_price` and the build check takes its site), ejects an Agent
-  that finished a Tunnel by it, has the `n`th Tunnel build the line's expansions once `Sim::can_expand` allows them
-  and the bank covers them, and its upgrades once `Sim::can_upgrade` does and the Supplies cover them (`tests/syndicate_line.rs`), trains units behind a prerequisite (the Guards behind an Optics Lab) only while the
-  player owns it, and pays for its Agents through a `BuildOrder`; `SupplyBooks` balance the Supplies as `Books` do the
-  crystals. `reference_field(distance, agents)`, `opening_field(distance)` and `stacked_field(distance, agents)` are
-  the Syndicate economy check's reference layouts, and `syndicate::skirmish` plays
-  `dev_skirmish` with a Syndicate line, alone or against the GDO's (the Syndicate's golden games).
-  `testing::cults` plays a Cults player the same way: a `Cults` line deals each idle Recruit to a seat
-  (a patch, in groups, near what the design says a face holds about 2 Recruits a tile of
-  face length) once the player has a completed Storage, and keeps the seat it dealt until the Recruit is idle again.
-  A group (`Seats`, `seats.rs`) may face the Storage it is the room of, which the line
-  builds once the player's Recruits outnumber the room standing, wait for it to be complete, and send its Recruits
-  by a Move to the lane in front of their patch before the Gather. The line orders its buildings in turn, one at a
-  time, each as one group Build from its crew (the Recruits whose seat has no room yet and those without one, or the
-  `n` nearest the site) with each builder's way back to its seat queued after it, then the Storages its groups face
-  as they're needed; sends idle Recruits into its first Armory and trains Militants of them
-  (`ProductionCommand::TrainFrom`), and records what it pays by tick for `Books`. `line_field()`, `full_line(near,
-  far)` and `face_field(side, gap, recruits)` are the Cults economy check's layouts (8 patches in
-  a row mined from both long sides, three Storage sites a side, `SITES`; one face of a lone 3x2 Storage), and
-  `cults::skirmish` plays `dev_skirmish` with a Cults line, alone or against a Syndicate one (the Cults' golden
-  games).
+  `reference_field(drones)` is the reference geometry of the design, and `colonists::skirmish` plays `dev_skirmish` with
+  a Colonists line against the GDO's (the Colonists' golden games, and longer runs of them). `testing::syndicate` plays
+  a Syndicate player the same way: a `Syndicate` line sends the Agents to gather (one command), sets the Hideouts' rally
+  points, gives the player's `n`th Agent a job (Supplies at a station, or a Tunnel to build once the Supplies cover
+  `Sim::build_price` and the build check takes its site), ejects an Agent that finished a Tunnel by it, has the `n`th
+  Tunnel build the line's expansions once `Sim::can_expand` allows them and the bank covers them, and its upgrades once
+  `Sim::can_upgrade` does and the Supplies cover them (`tests/syndicate_line.rs`), trains units behind a prerequisite
+  (the Guards behind an Optics Lab) only while the player owns it, and pays for its Agents through a `BuildOrder`;
+  `SupplyBooks` balance the Supplies as `Books` do the crystals. `reference_field(distance, agents)`,
+  `opening_field(distance)` and `stacked_field(distance, agents)` are the Syndicate economy check's reference layouts,
+  and `syndicate::skirmish` plays `dev_skirmish` with a Syndicate line, alone or against the GDO's (the Syndicate's
+  golden games). `testing::cults` plays a Cults player the same way: a `Cults` line deals each idle Recruit to a seat (a
+  patch, in groups, near what the design says a face holds about 2 Recruits a tile of face length) once the player has a
+  completed Storage, and keeps the seat it dealt until the Recruit is idle again. A group (`Seats`, `seats.rs`) may face
+  the Storage it is the room of, which the line builds once the player's Recruits outnumber the room standing, wait for
+  it to be complete, and send its Recruits by a Move to the lane in front of their patch before the Gather. The line
+  orders its buildings in turn, one at a time, each as one group Build from its crew (the Recruits whose seat has no
+  room yet and those without one, or the `n` nearest the site) with each builder's way back to its seat queued after it,
+  then the Storages its groups face as they're needed; sends idle Recruits into its first Armory and trains Militants of
+  them (`ProductionCommand::TrainFrom`), and records what it pays by tick for `Books`. `line_field()`, `full_line(near,
+  far)` and `face_field(side, gap, recruits)` are the Cults economy check's layouts (8 patches in a row mined from both
+  long sides, three Storage sites a side, `SITES`; one face of a lone 3x2 Storage), and `cults::skirmish` plays
+  `dev_skirmish` with a Cults line, alone or against a Syndicate one (the Cults' golden games).

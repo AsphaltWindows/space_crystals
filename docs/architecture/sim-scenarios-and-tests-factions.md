@@ -2,21 +2,19 @@
 
 Read this when you write or find a sim test of a Cults, Syndicate or GDO feature, upgrades, game end or determinism.
 
-- **Cults construction tests** are `crates/sim/tests/cults_construction/` (`flow.rs`: four Recruits in
-  80 frames paid once, five from one side spread along the wall, two at twice the rate, one alone, a Shift
-  chain, builders pulled off and back by Assist, the right-click; `refunds.rs`: two of three re-ordered and then the
-  third, killed, after the start, a queued building its last holder drops, X, the queued building after
-  X; `footprint.rs`: nine Recruits under a Hall walk off and it starts, a
-  site waiting for one walking off its middle, an enemy and an own Recruit not on the order each failing it, refunded
-  once, a Recruit holding it queued holding it back until it walks off, and the design's Verification, a Hall Shift-placed
-  over a builder's spot at a Storage; `gate.rs`: the Armory's Storage, Shift-clicks each
-  paid, Assist's refusals, a Hall flush against the edge and in a corner taken; `crowds.rs`:
-  twenty-four on a Storage; `hall.rs`: a built Hall's lineage, Halls built flush against the edge (70%: 14 Recruits,
-  275 ticks each) and in a corner (49%: 9, 392 ticks), gatherers taken off and back), each tick checking a frame per
-  builder at work. `sim/spot_work/tests.rs` (test defs): the wall full
-  and those waiting further out moving in, oblong ABAC footprints, 2 × 3 and 2 × 4, at four rotations, and a walk
-  ended on the footprint looking again; `placement/wall/tests.rs` the wall, its search and the way round;
-  `spot_work/tests.rs` the claim and the reach.
+- **Cults construction tests** are `crates/sim/tests/cults_construction/` (`flow.rs`: four Recruits in 80 frames paid
+  once, five from one side spread along the wall, two at twice the rate, one alone, a Shift chain, builders pulled off
+  and back by Assist, the right-click; `refunds.rs`: two of three re-ordered and then the third, killed, after the
+  start, a queued building its last holder drops, X, the queued building after X; `footprint.rs`: nine Recruits under a
+  Hall walk off and it starts, a site waiting for one walking off its middle, an enemy and an own Recruit not on the
+  order each failing it, refunded once, a Recruit holding it queued holding it back until it walks off, and the design's
+  Verification, a Hall Shift-placed over a builder's spot at a Storage; `gate.rs`: the Armory's Storage, Shift-clicks
+  each paid, Assist's refusals, a Hall flush against the edge and in a corner taken; `crowds.rs`: twenty-four on a
+  Storage; `hall.rs`: a built Hall's lineage, Halls built flush against the edge (70%: 14 Recruits, 275 ticks each) and
+  in a corner (49%: 9, 392 ticks), gatherers taken off and back), each tick checking a frame per builder at work.
+  `sim/spot_work/tests.rs` (test defs): the wall full and those waiting further out moving in, oblong ABAC footprints, 2
+  × 3 and 2 × 4, at four rotations, and a walk ended on the footprint looking again; `placement/wall/tests.rs` the wall,
+  its search and the way round; `spot_work/tests.rs` the claim and the reach.
 - **Repair tests** are `crates/sim/tests/repair/` (`rates`: one to four Recruits on an Armory, linear, a
   crystal every 3 HP, each object by its own terms; `bank`: the bank running out, the queued orders going on, a Repair
   given with no crystals; `agents`: a Tunnel for free at Tiers 1 and 2, a Laser Turret lowered and raised, one left
@@ -60,26 +58,25 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   stage, the replay, the decay hashed and saved only while set). Unit tests: `sim/tunnels.rs`'s
   (the decay's arithmetic). In the client, `crates/game/tests/fog_memory/neutral.rs` (the neutral colour, the falling
   HP bar, the record out of sight).
-- **Expansion tests** are `crates/sim/tests/expansions/`, under O1 after every tick: `placing` (the
-  expansion method by knowledge and by truth, the design's units), `building` (paid at the click, Tunnel Space, 400 ticks
-  with the damage kept, the second Hideout training, one operation, Eject meanwhile), `cancelling` (150 of 200 by
-  either X, the site gone otherwise) and `hidden` (the enemy sees nothing; a Warp In over it red at once). The test
-  kinds of another cost or Tier Requirement are `sim/expansions/tests.rs` (only a unit test can change a def), the
-  ExpandMenu's list `defs/syndicate/tests.rs` (against the Tech Tree table). In the client,
-  `command_ui/interface/tests/expansions.rs` (the menu's letters and greying, the placement, the clamp) and
-  `crates/game/tests/commands/expansions.rs` (W, the ghost, the click, the bank, the operation and both X's).
-- **Vehicle Assembly tests** are `crates/sim/tests/vehicle_assembly/`, under the invariants and the
-  held store's checks after every tick: `building` (refused at Tier 1 and without a Chemical Plant, 250 and 480
-  frames from 10% of its HP, its armour's share of a blast and its 1% a second), `production` (the Bike into the
-  network for 125 in 240 frames, Tunnel Space 2 at the start, held at 0% for it, and the rallies of the design), `exit` (out
-  of Side A facing out in the four orientations, refused at Tier 1, five out one by one by a rally and sent on, five
-  ejected with no order stalling after two, a reading for the Director, and back in through the entry path),
-  `mortar` (the area rule over a group, a dodge, Attack Ground and ground only, the 40° turret and the hull, a target
-  in range far out of the arc fired at once it will stay in the arc at rest, from beside it within its own blast at
-  60° and 90°, and one inside the turning circle met out of the arc and given up, readings, and no crushing) and
-  `saves`. The 72 × 48 box of the design
-  is `sim/network/tests.rs`'s (a test def). In the client, `command_ui/interface/tests/syndicate.rs` (the VA's Q, W,
-  E, R, X and C) and the ExpandMenu's tests above (its A, greyed by tier and by the Chemical Plant).
+- **Expansion tests** are `crates/sim/tests/expansions/`, under O1 after every tick: `placing` (the expansion method by
+  knowledge and by truth, the design's units), `building` (paid at the click, Tunnel Space, 400 ticks with the damage
+  kept, the second Hideout training, one operation, Eject meanwhile), `cancelling` (150 of 200 by either X, the site
+  gone otherwise) and `hidden` (the enemy sees nothing; a Warp In over it red at once). The test kinds of another cost
+  or Tier Requirement are `sim/expansions/tests.rs` (only a unit test can change a def), the ExpandMenu's list
+  `defs/syndicate/tests.rs` (against the Tech Tree table). In the client, `command_ui/interface/tests/expansions.rs`
+  (the menu's letters and greying, the placement, the clamp) and `crates/game/tests/commands/expansions.rs` (W, the
+  ghost, the click, the bank, the operation and both X's).
+- **Vehicle Assembly tests** are `crates/sim/tests/vehicle_assembly/`, under the invariants and the held store's checks
+  after every tick: `building` (refused at Tier 1 and without a Chemical Plant, 250 and 480 frames from 10% of its HP,
+  its armour's share of a blast and its 1% a second), `production` (the Bike into the network for 125 in 240 frames,
+  Tunnel Space 2 at the start, held at 0% for it, and the rallies of the design), `exit` (out of Side A facing out in
+  the four orientations, refused at Tier 1, five out one by one by a rally and sent on, five ejected with no order
+  stalling after two, a reading for the Director, and back in through the entry path), `mortar` (the area rule over a
+  group, a dodge, Attack Ground and ground only, the 40° turret and the hull, a target in range far out of the arc fired
+  at once it will stay in the arc at rest, from beside it within its own blast at 60° and 90°, and one inside the
+  turning circle met out of the arc and given up, readings, and no crushing) and `saves`. The 72 × 48 box of the design
+  is `sim/network/tests.rs`'s (a test def). In the client, `command_ui/interface/tests/syndicate.rs` (the VA's Q, W, E,
+  R, X and C) and the ExpandMenu's tests above (its A, greyed by tier and by the Chemical Plant).
 - **Factory tests** are `crates/sim/tests/factory/`, under the invariants: `buildings` (each of the
   three refused without the one before it, its frames, the Industrial Powerplant's +60 in the Power summary),
   `production` (both vehicles at their cost and time, Unit Control reserved at the start, the Twister's Supply, no
@@ -201,18 +198,17 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   `movement/drag/tests.rs` (the drift and the approach plan), `aircraft/tests.rs` and, in the client,
   `command_ui/interface/tests/airfield.rs`, `command_ui/resolution/tests/airfield.rs` and `tests/combat/` (the ammo
   pips).
-- **Upgrade tests** are `crates/sim/tests/upgrades/`, under O1 after every tick: `costs` (2 then 4, 3
-  then 6, a Tier 3 Tunnel in the Tier 2 price, two started together, the design's refunds in either order, and the books
-  over random starts and cancels), `blocked` (an own neighbour, an enemy's site and Tunnel by the truth, Mountain and
-  Water, every map edge at 3 and 4 tiles, the gate's order, and an own lingering ghost that doesn't block and fails on
-  arrival), `during` (the reserved area against the owner's ghost and an enemy's, the design's vehicle, the X, the Tunnel
-  destroyed) and `completion` (480 frames, the HP, Tunnel Space, a reclaim, saves and the replay); the design's 500/600 is
-  `sim/upgrades.rs`'s unit test. In the client, `command_ui/interface/tests/syndicate.rs` (Q and its reasons),
-  `hud/info_panel/hint.rs`'s (the price), `hud/info_panel/activity.rs`'s (the line),
-  `placement/tunnel_areas/tests.rs` (the reserved area among the own areas the rings count),
-  `crates/game/tests/commands/tunnel_upgrade.rs` (Q, the progress, X's refund, the larger area, what blocks it) and
-  `crates/game/tests/commands/agent_ui/ghost.rs` (the ghost red over the reserved area, the rings red over it, the
-  current area while selected).
+- **Upgrade tests** are `crates/sim/tests/upgrades/`, under O1 after every tick: `costs` (2 then 4, 3 then 6, a Tier 3
+  Tunnel in the Tier 2 price, two started together, the design's refunds in either order, and the books over random
+  starts and cancels), `blocked` (an own neighbour, an enemy's site and Tunnel by the truth, Mountain and Water, every
+  map edge at 3 and 4 tiles, the gate's order, and an own lingering ghost that doesn't block and fails on arrival),
+  `during` (the reserved area against the owner's ghost and an enemy's, the design's vehicle, the X, the Tunnel
+  destroyed) and `completion` (480 frames, the HP, Tunnel Space, a reclaim, saves and the replay); the design's 500/600
+  is `sim/upgrades.rs`'s unit test. In the client, `command_ui/interface/tests/syndicate.rs` (Q and its reasons),
+  `hud/info_panel/hint.rs`'s (the price), `hud/info_panel/activity.rs`'s (the line), `placement/tunnel_areas/tests.rs`
+  (the reserved area among the own areas the rings count), `crates/game/tests/commands/tunnel_upgrade.rs` (Q, the
+  progress, X's refund, the larger area, what blocks it) and `crates/game/tests/commands/agent_ui/ghost.rs` (the ghost
+  red over the reserved area, the rings red over it, the current area while selected).
 - **Game end tests** are `crates/sim/tests/game_end/` (defeat by a removal and in combat, plates counting; no
   defeat without a structure ever owned; the units made neutral and idle; every command of a defeated player
   refused; a 1v1, three players defeated one after the other, and the draws of the design: two players defeated in one

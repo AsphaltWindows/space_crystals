@@ -25,15 +25,13 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
         // SymmetryType - AABB: A on top and on the right, B at the bottom and on the left, unturned, so the two A sides
-        // are
-        // adjacent.
+        // are adjacent.
         symmetry: SymmetryType::AABB,
         build_radius_extension: 0, // none (see `defs/colonists.rs`)
         power: 0,                  // none (plan decision T21)
         production: Some(ProductionDef {
             // `> Exit Behavior`: the two open sides are its A sides, and units leave in any direction through them (the
-            // energy
-            // doorway at the centre): a half-circle of directions.
+            // energy doorway at the centre): a half-circle of directions.
             exits: ExitRule::Centre(&[SideLetter::A]),
             recipes: &[Recipe {
                 kind: ObjectKind::SabreLegionnaire, // Produces: "Sabre Legionnaire: 100 Space Crystals, 160 frames"
@@ -58,8 +56,7 @@ mod tests {
     use super::*;
 
     /// It produces Sabre Legionnaires, which leave its energy doorway through its two A sides (`> Exit Behavior`),
-    /// never
-    /// Rifle Legionnaires.
+    /// never Rifle Legionnaires.
     #[test]
     fn the_bio_portal_follows_the_design() {
         let structure = crate::defs::colonists::tests::assert_structure(

@@ -38,10 +38,8 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
         build_radius_extension: 0,
         power: 0,
         // `> Altar > Augmentation Orders`: orders are queueable and serial, and the unit automatically exits from the
-        // exit
-        // side and moves to the RallyPoint, as the units it holds do (`holds`). It trains no unit and recruits none:
-        // its
-        // entries are its orders (and Releases), each of one unit inside.
+        // exit side and moves to the RallyPoint, as the units it holds do (`holds`). It trains no unit and recruits
+        // none: its entries are its orders (and Releases), each of one unit inside.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[],
@@ -104,13 +102,10 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 2 tall and 3 wide, ABAC, MaxHP 300, PointArmor 1, FullArmor 6 (the building armour rule's n = 1), SightRange 4,
-    /// not Groupable, behind a Storage. The four Cults infantry types walk in at its short side B
-    /// and come out of the opposite one, C, and it holds 10 of them. Its orders come out of C too: Enhanced
-    /// Constitution and Improved Metabolism, 25 Space Crystals and 48 frames each, and Both, 50 and 96; it trains no
-    /// unit
-    /// and recruits none. Recruits build it from outside for 150 Space Crystals in 480 frames with one of them, from
-    /// 10%
-    /// HP.
+    /// not Groupable, behind a Storage. The four Cults infantry types walk in at its short side B and come out of the
+    /// opposite one, C, and it holds 10 of them. Its orders come out of C too: Enhanced Constitution and Improved
+    /// Metabolism, 25 Space Crystals and 48 frames each, and Both, 50 and 96; it trains no unit and recruits none.
+    /// Recruits build it from outside for 150 Space Crystals in 480 frames with one of them, from 10% HP.
     #[test]
     fn the_altar_follows_the_design() {
         let structure = assert_structure(

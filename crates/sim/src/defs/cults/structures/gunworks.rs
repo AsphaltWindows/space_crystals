@@ -29,8 +29,7 @@ pub(crate) const GUNWORKS: ObjectDef = ObjectDef {
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
         // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: its sides, for the staffing that comes with
-        // its
-        // research.
+        // its research.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,

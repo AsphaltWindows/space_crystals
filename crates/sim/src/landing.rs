@@ -9,10 +9,10 @@
 //! (`movement::air`), and one on a structure dies with it (`Sim::landed_on`).
 //!
 //! Landing and rearming at an Airfield (`factions/gdo/structures/airfield.md > Aircraft Support`,
-//! `systems/mechanics/aircraft_landing.md > Vertical` and `systems/mechanics/aircraft_landing.md > Assigned
-//! base`): an aircraft that rearms at an Airfield
-//! (`crate::aircraft`) flies home on a Return to Base or a Rebase (`orders::air_base`), lands on one of its Airfield's
-//! slots, rearms there, and stays landed until an order lifts it off.
+//! `systems/mechanics/aircraft_landing.md > Vertical` and `systems/mechanics/aircraft_landing.md > Assigned base`): an
+//! aircraft that rearms at an Airfield (`crate::aircraft`) flies home on a Return to Base or a Rebase
+//! (`orders::air_base`), lands on one of its Airfield's slots, rearms there, and stays landed until an order lifts it
+//! off.
 //!
 //! - **The slots** ([`slots`]): an Airfield has 4 landing slots, one per possible assignment, so all of its
 //!   aircraft can be landed at the same time: as many as its capacity (`AirfieldDef::capacity`), at the centres of

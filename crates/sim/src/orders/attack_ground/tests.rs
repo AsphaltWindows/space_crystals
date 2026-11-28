@@ -1,7 +1,5 @@
-//! Attack Ground: the order walks into range, and is refused for a FullyConnected
-//! unit, and keeps shelling until Stop.
-//! With the test grenade
-//! (`combat::testing`).
+//! Attack Ground: the order walks into range, and is refused for a FullyConnected unit, and keeps shelling until Stop.
+//! With the test grenade (`combat::testing`).
 
 use glam::Vec2;
 
@@ -61,10 +59,9 @@ fn reach(t: &TestSim, at: Vec2) -> f32 {
 /// A thrower 600 su from the point clicked walks towards it (MovingToLocation), stops in range (4 grid units from its
 /// edge) and fires at the point itself. An Attack Ground keeps shelling until Stop
 /// (`systems/controls/command_behaviors.md > AttackingLocation`): it throws again every cycle (Aim 6, Firing 2,
-/// Cooldown 4
-/// and Reload 28 ticks) at the same point, long after its first blast, its order current all along and the Move
-/// Shift-queued behind it still waiting (queued orders after an Attack Ground never start on their own).
-/// The Stop ends it: no grenade leaves after it, the one in the air lands, and the queued Move never starts.
+/// Cooldown 4 and Reload 28 ticks) at the same point, long after its first blast, its order current all along and the
+/// Move Shift-queued behind it still waiting (queued orders after an Attack Ground never start on their own). The Stop
+/// ends it: no grenade leaves after it, the one in the air lands, and the queued Move never starts.
 #[test]
 fn it_walks_into_range_and_keeps_shelling_until_stop() {
     let _grenadier = grenadier(GRENADE);
@@ -114,11 +111,10 @@ fn it_walks_into_range_and_keeps_shelling_until_stop() {
     assert_eq!(t.pos(1), from, "where it stood");
 }
 
-/// `systems/controls/commands.md > AttackGround`: it is only available to units whose AttackType has CanTargetGround. The
-/// gate refuses the order for a Peacekeeper (FullyConnected) with `Reject::CannotTargetGround`, and nothing changes;
-/// a group with a thrower in it gives the order to the thrower alone. A point off the map is taken onto it,
-/// to the nearest point of the nearest edge tile (`Sim::check_order`); one that isn't finite is
-/// refused.
+/// `systems/controls/commands.md > AttackGround`: it is only available to units whose AttackType has CanTargetGround.
+/// The gate refuses the order for a Peacekeeper (FullyConnected) with `Reject::CannotTargetGround`, and nothing
+/// changes; a group with a thrower in it gives the order to the thrower alone. A point off the map is taken onto it, to
+/// the nearest point of the nearest edge tile (`Sim::check_order`); one that isn't finite is refused.
 #[test]
 fn it_is_refused_for_units_that_cant_target_the_ground() {
     let _grenadier = grenadier(GRENADE);

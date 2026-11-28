@@ -5,7 +5,7 @@
 //! - **Who is at work** (`spot_work::at_work`, as a site's builders are counted): each unit whose current order is a
 //!   Repair of an object it can repair now (`repair::can_repair`), standing within reach of its edge, its walk over.
 //!   A Repair of an object it can't repair any more ends: one at full HP, no longer its owner's (a Laser Turret whose
-//!  Tunnel is lost is nobody's), or no longer complete. One whose object left the game ended in
+//!   Tunnel is lost is nobody's), or no longer complete. One whose object left the game ended in
 //!   the removal path (`Sim::forget_references`).
 //! - **The HP**: `n` repairers at work restore `n` × MaxHP / the repair's frames (`repair::Terms::frames`) in the tick,
 //!   up to the MaxHP: several repairers on one target repair faster, scaling linearly (2 repairers = twice the
@@ -18,7 +18,7 @@
 //!   (`repair::top_of_step`): the bank never goes below 0.
 //! - **The end** (`factions/cults/units/recruit.md > Repair`: repairers **stop once the target is
 //!   at full HP**; if the player **runs out of Space Crystals** mid-repair, the order **ends** (they stop; a free
-//!  Tunnel repair never runs out)): at full HP, the current Repair of every unit on the object ends; when its
+//!   Tunnel repair never runs out)): at full HP, the current Repair of every unit on the object ends; when its
 //!   owner's bank can't pay for the next step, that of every unit that pays for it does, those still on their way
 //!   included (**Placeholder (not in the design: whether the repairers on their way stop too)**: the order ends for
 //!   all who pay). Their queued orders go on from the next tick (`orders::update`). A Repair given while the bank is

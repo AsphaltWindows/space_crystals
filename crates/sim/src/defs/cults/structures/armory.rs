@@ -68,8 +68,7 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
         // TechPrerequisite - player owns at least one Storage
         requires: &[ObjectKind::Storage],
         // `> EntranceSide - one short side (B)`, `> ExitSide - opposite short side (C)`, `> InternalRecruitCapacity -
-        // 10`, and
-        // `systems/controls/commands.md > Enter`: Recruits only, to be trained.
+        // 10`, and `systems/controls/commands.md > Enter`: Recruits only, to be trained.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),

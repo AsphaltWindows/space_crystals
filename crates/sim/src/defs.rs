@@ -359,8 +359,7 @@ pub struct ObjectDef {
     /// `None` for indestructible types.
     pub max_hp: Option<f32>,
     /// `systems/combat.md > Shields > MaxShields`: defined per entity alongside MaxHP, for Colonists units and
-    /// buildings
-    /// only, so `Some` for exactly the Colonists types. The current Shields, within it, are `Object::shields`
+    /// buildings only, so `Some` for exactly the Colonists types. The current Shields, within it, are `Object::shields`
     /// (`crate::shields`).
     pub max_shields: Option<f32>,
     /// PointArmor and FullArmor, which units and structures have alike; none for map resources.
@@ -377,9 +376,8 @@ pub struct ObjectDef {
     /// without such values.
     pub default_settings: Option<SpawnSettings>,
     /// Its energy pool, which its spells spend: the Disciple's (`factions/cults/units/disciple.md > Energy`); `None`
-    /// for the
-    /// types without one. A unit's or a structure's alike, as `max_shields`. The current energy is `Object::energy`
-    /// (`crate::energy`). Optional in files.
+    /// for the types without one. A unit's or a structure's alike, as `max_shields`. The current energy is
+    /// `Object::energy` (`crate::energy`). Optional in files.
     #[serde(default)]
     pub energy: Option<EnergyDef>,
 }
@@ -440,10 +438,8 @@ impl ObjectDef {
     }
 
     /// Whether its Silhouette turns with its unit's facing (`systems/units.md > UnitCollision > Silhouette Rotation`):
-    /// a
-    /// Silhouette that isn't square, its length along the facing. A square one stays axis-aligned (`docs/movement.md`
-    /// gap
-    /// G6).
+    /// a Silhouette that isn't square, its length along the facing. A square one stays axis-aligned (`docs/movement.md`
+    /// gap G6).
     pub fn silhouette_turns(&self) -> bool {
         matches!(self.footprint, Footprint::Silhouette { w, h } if w != h)
     }
@@ -459,19 +455,13 @@ impl ObjectDef {
 
 impl ObjectKind {
     /// Whether the footprints of objects of `self` and `other` may cover the same tiles. Only an Extraction Plate and
-    /// the
-    /// Space Crystals Patch it stands on may (`factions/gdo/economy.md > ExtractionPlate`); every other pair of
-    /// tile-based
-    /// objects is kept apart (`core/entities.md > Placement Validation > Direct Placement`), structures and map
-    /// resources
-    /// included (`core/entities.md > All placement methods`), and an underground structure and a surface one too: a
-    /// surface structure and an underground expansion (any player's, including neutral ones) can never share a tile;
-    /// the
-    /// placement methods follow it in both layers, the expansions' own in theirs. As two plates may not overlap, nor
-    /// two
-    /// patches, a patch holds one plate at most: a plate goes only onto an uncovered patch. Units have no footprint:
-    /// this
-    /// is about tile-based objects only. The pairs are those of `StructureDef::onto`, either way.
+    /// the Space Crystals Patch it stands on may (`factions/gdo/economy.md > ExtractionPlate`); every other pair of
+    /// tile-based objects is kept apart (`core/entities.md > Placement Validation > Direct Placement`), structures and
+    /// map resources included (`core/entities.md > All placement methods`), and an underground structure and a surface
+    /// one too: a surface structure and an underground expansion (any player's, including neutral ones) can never share
+    /// a tile; the placement methods follow it in both layers, the expansions' own in theirs. As two plates may not
+    /// overlap, nor two patches, a patch holds one plate at most: a plate goes only onto an uncovered patch. Units have
+    /// no footprint: this is about tile-based objects only. The pairs are those of `StructureDef::onto`, either way.
     pub fn may_overlap(self, other: ObjectKind) -> bool {
         let onto = |kind: ObjectKind| kind.def().structure.as_ref().and_then(|s| s.onto);
         onto(self) == Some(other) || onto(other) == Some(self)

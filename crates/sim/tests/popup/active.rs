@@ -4,8 +4,7 @@
 //! armor (a raised turret retracts at once; it never fires again while neutral), and slowly decays. A new Tunnel whose
 //! area covers it reclaims it like an expansion (Tier 1 suffices), and it is active again. Active is derived, never
 //! stored (`Sim::is_active_turret`): a turret with a parent Tunnel, the expansions' rule (`tunnel::area::parent`: an
-//! own
-//! Tunnel in operation whose current area fully contains it).
+//! own Tunnel in operation whose current area fully contains it).
 
 use sc_sim::defs::Armor;
 
@@ -192,10 +191,9 @@ fn an_area_that_comes_to_cover_it_makes_it_active() {
 /// Kill a Tunnel while an enemy tank sits on its lowered turret: the turret appears to all, takes little damage, and
 /// rises once the tank leaves; a turret that lost its Tunnel no longer rises, upright: it stays down, neutral. Player
 /// 2's Guard holds over player 1's lowered turret, which picks it and can't rise, hidden from player 2. [`T1`]
-/// destroyed
-/// (player 1's second Tunnel, far east, keeps it in the game), the turret is seen by both players in that tick; the
-/// Guard's explicit Attack takes 12 HP of it a hit, its 18 less the underground PointArmor 6 (raised, its PointArmor 1:
-/// 17); and once the Guard walks off, the turret, neutral, stays down and never fires at it.
+/// destroyed (player 1's second Tunnel, far east, keeps it in the game), the turret is seen by both players in that
+/// tick; the Guard's explicit Attack takes 12 HP of it a hit, its 18 less the underground PointArmor 6 (raised, its
+/// PointArmor 1: 17); and once the Guard walks off, the turret, neutral, stays down and never fires at it.
 #[test]
 fn its_tunnel_lost_under_an_enemy_it_shows_takes_little_damage_and_stays_down_once_clear() {
     let mut t = lowered(with_turret().spawn(TUNNEL, Some(P1), tile(30, 8))); // 4

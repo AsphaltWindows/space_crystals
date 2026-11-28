@@ -1,7 +1,6 @@
 //! What the other player sees of an expansion (`factions/syndicate/structures/README.md > Tunnel Expansions`):
-//! expansions
-//! are invisible to enemies without detection (`vision::hidden_from`): nothing, from
-//! the click on; but a Warp In over it is red at once, as a direct placement is.
+//! expansions are invisible to enemies without detection (`vision::hidden_from`): nothing, from the click on; but a
+//! Warp In over it is red at once, as a direct placement is.
 
 use sc_sim::vision::VisibilityState;
 use sc_sim::{OrderKind, Target};

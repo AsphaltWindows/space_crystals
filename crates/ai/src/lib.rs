@@ -8,10 +8,9 @@
 //! knows only what the player's fog of war shows ([`View`]).
 //!
 //! - **Layers**: [`view`] (what the player knows), [`turn`] (one tick's commands, each checked by the gate, and what
-//!   the
-//!   bank still pays), [`build`] (where a building goes), [`army`] (the staging point, the waves and the defense), and
-//!   each faction's own module behind [`FactionAi`] ([`factions`]), which says what to build and train and which units
-//!   fight. The numbers are all in [`tuning`].
+//!   the bank still pays), [`build`] (where a building goes), [`army`] (the staging point, the waves and the defense),
+//!   and each faction's own module behind [`FactionAi`] ([`factions`]), which says what to build and train and which
+//!   units fight. The numbers are all in [`tuning`].
 //! - **Deterministic**, like the sim: the same game gives the same commands on every machine. No hash containers, no
 //!   clock, no randomness of its own, ties broken by `ObjectId`, floats compared with `total_cmp` (`clippy.toml`).
 //! - **Never panics**, whatever the game's state: an assumption that fails skips the action.

@@ -6,8 +6,7 @@ use crate::player::Faction;
 
 /// `factions/syndicate/structures/orbital_command.md`: the Syndicate facility allowing for control and coordination of
 /// orbital forces, an underground expansion behind an Aerospace Assembly, and a prerequisite only: the Prism's. A Tier
-/// 3
-/// Tunnel builds it ([`ORBITAL_COMMAND_EXPANSION`]). Its numbers are the design's "Placeholder stats".
+/// 3 Tunnel builds it ([`ORBITAL_COMMAND_EXPANSION`]). Its numbers are the design's "Placeholder stats".
 pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
     kind: ObjectKind::OrbitalCommand,
     name: "Orbital Command",

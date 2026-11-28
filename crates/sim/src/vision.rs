@@ -301,10 +301,9 @@ impl Vision {
         }
     }
 
-    /// Object `id` became `player`'s (a neutral expansion reclaimed, `sim/tunnels.rs`): the player drops
-    /// its record of it, if it has one, since a player never remembers its own objects (`vision::memory`), whether or
-    /// not
-    /// it sees the object now.
+    /// Object `id` became `player`'s (a neutral expansion reclaimed, `sim/tunnels.rs`): the player drops its record of
+    /// it, if it has one, since a player never remembers its own objects (`vision::memory`), whether or not it sees the
+    /// object now.
     pub(crate) fn forget_own(&mut self, player: PlayerId, id: ObjectId) {
         if let Some(sight) = self.players.iter_mut().find(|p| p.id == player) {
             sight.forget_own(id);

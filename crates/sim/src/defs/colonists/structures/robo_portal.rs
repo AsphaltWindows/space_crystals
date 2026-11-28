@@ -29,10 +29,8 @@ pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
         power: 0,                     // none (plan decision T21)
         production: Some(ProductionDef {
             // The energy doorway at the centre (`factions/colonists/structures/README.md > Portals > Portal Exits
-            // (energy
-            // doorway)`): the Robo Portal is fully symmetric (AAAA), so units may leave in any direction: its four A
-            // sides are
-            // open, 360°.
+            // (energy doorway)`): the Robo Portal is fully symmetric (AAAA), so units may leave in any direction: its
+            // four A sides are open, 360°.
             exits: ExitRule::Centre(&[SideLetter::A]),
             recipes: &[Recipe {
                 kind: ObjectKind::Drone, // Produces: "Drone: 50 Space Crystals, 160 frames (10 seconds)"

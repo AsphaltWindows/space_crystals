@@ -122,10 +122,9 @@ pub struct Object {
     pub popup: Option<PopUp>,
     /// A Cults unit's lineage, one entry per Recruit the unit embodies: the Recruitment Hall that produced each
     /// (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`). A Recruit has one entry, the Hall
-    /// that
-    /// made it (`Sim::release_unit`; the starting Hall's for the starting Recruits); a unit trained
-    /// from several Recruits, a Seeker from two, has one per Recruit consumed, the same Hall perhaps twice
-    /// (`Sim::train` joins the consumed Recruits' entries). Each entry is a point of Unit Control used at its Hall
+    /// that made it (`Sim::release_unit`; the starting Hall's for the starting Recruits); a unit trained from several
+    /// Recruits, a Seeker from two, has one per Recruit consumed, the same Hall perhaps twice (`Sim::train` joins the
+    /// consumed Recruits' entries). Each entry is a point of Unit Control used at its Hall
     /// (`crate::recruitment::Lineages`); an entry whose Hall is gone stays, and is an orphaned point, which counts
     /// toward the global usage only (`factions/cults/structures/recruitment_hall.md > On Destruction`). Empty for
     /// everything else, and for a Cults unit that no Hall produced (a map's or a debug spawn's), whose whole cost is
@@ -142,14 +141,11 @@ pub struct Object {
     /// it existed load and those without one hash as they did.
     #[serde(default, skip_serializing_if = "Augmentation::is_none")]
     pub augmentation: Augmentation,
-    /// The energy of an object whose type has an energy pool (`ObjectDef::energy`;
-    /// `crate::energy`), the Disciple's: a whole number of [`crate::energy::ONE`]s, a point each, from 0 to its type's
-    /// maximum. It comes with the type's start, as the object comes into the game or becomes of the type
-    /// (`Sim::change_kind`), and regenerates every tick (`crate::energy::step`). `None` for every other object.
-    /// Optional
-    /// in files and left out of them while `None`, and hashed only while set (`sim/load.rs`: an object of such a type
-    /// at
-    /// its start when absent).
+    /// The energy of an object whose type has an energy pool (`ObjectDef::energy`; `crate::energy`), the Disciple's: a
+    /// whole number of [`crate::energy::ONE`]s, a point each, from 0 to its type's maximum. It comes with the type's
+    /// start, as the object comes into the game or becomes of the type (`Sim::change_kind`), and regenerates every tick
+    /// (`crate::energy::step`). `None` for every other object. Optional in files and left out of them while `None`, and
+    /// hashed only while set (`sim/load.rs`: an object of such a type at its start when absent).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub energy: Option<u32>,
     /// The defeated player whose research a neutral unit keeps (`core/game_rules.md > On Defeat`): its owner, set as
@@ -161,11 +157,11 @@ pub struct Object {
     /// hashed only while set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kept_research: Option<PlayerId>,
-    /// The buffs a unit holds (`crate::buffs`): each an area ability's effect until its
-    /// end (`factions/cults/structures/shrine.md > Abilities`), at most one of each ability, in the abilities' order.
-    /// It stays with the unit inside a
-    /// building, and through a change of kind while the ability affects the new kind (`Sim::change_kind`). Empty for
-    /// every other object. Optional in files and left out of them while empty, and hashed only then.
+    /// The buffs a unit holds (`crate::buffs`): each an area ability's effect until its end
+    /// (`factions/cults/structures/shrine.md > Abilities`), at most one of each ability, in the abilities' order. It
+    /// stays with the unit inside a building, and through a change of kind while the ability affects the new kind
+    /// (`Sim::change_kind`). Empty for every other object. Optional in files and left out of them while empty, and
+    /// hashed only then.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub buffs: Vec<Buff>,
     /// A unit's stock (`crate::stock`): the items its type carries (`UnitDef::stock`), the
@@ -200,12 +196,12 @@ pub struct Object {
     /// while `None`, and hashed only while set (`sim/load.rs`: full ammo, unassigned when absent).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aircraft: Option<AircraftState>,
-    /// An illusion's parent (`crate::mirage`; `factions/cults/units/disciple.md > Spells > Mirage`): the
-    /// Disciple whose Mirage made it, of its kind, which it vanishes with. The illusion is an object of its parent's
-    /// kind, so that every enemy sees a Disciple:
-    /// what this link makes of it (double damage, no Unit Control, no energy and no spell of its own, its
-    /// parent's energy shown, its parent's channel mirrored) is read from it, and only its owner's client shows it.
-    /// `None` for every other object. Optional in files and left out of them while `None`, and hashed only while set.
+    /// An illusion's parent (`crate::mirage`; `factions/cults/units/disciple.md > Spells > Mirage`): the Disciple whose
+    /// Mirage made it, of its kind, which it vanishes with. The illusion is an object of its parent's kind, so that
+    /// every enemy sees a Disciple: what this link makes of it (double damage, no Unit Control, no energy and no spell
+    /// of its own, its parent's energy shown, its parent's channel mirrored) is read from it, and only its owner's
+    /// client shows it. `None` for every other object. Optional in files and left out of them while `None`, and hashed
+    /// only while set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub illusion_of: Option<ObjectId>,
     /// `systems/controls/behaviors.md > BaseAutoTargeting > Responding to attack while idle`: the enemy whose hit last

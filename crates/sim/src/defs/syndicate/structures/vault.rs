@@ -6,10 +6,9 @@ use crate::player::Faction;
 
 /// `factions/syndicate/structures/vault.md`: the Syndicate's equipment storage warehouse for re-arming Syndicate
 /// forces, an underground expansion, the Shadebringer's prerequisite and, with a Chemical Plant, the Specter's. A Tier
-/// 1
-/// Tunnel builds it ([`VAULT_EXPANSION`], its ExpandMenu entry a `Kind`), and it refills the tanks of the units in its
-/// owner's network, two units at a time ([`VAULT_SERVICE`], `network::services`): a Vault re-arms and recharges units
-/// anywhere in the Tunnel Network. Its numbers are the design's "Placeholder stats".
+/// 1 Tunnel builds it ([`VAULT_EXPANSION`], its ExpandMenu entry a `Kind`), and it refills the tanks of the units in
+/// its owner's network, two units at a time ([`VAULT_SERVICE`], `network::services`): a Vault re-arms and recharges
+/// units anywhere in the Tunnel Network. Its numbers are the design's "Placeholder stats".
 pub(crate) const VAULT: ObjectDef = ObjectDef {
     kind: ObjectKind::Vault,
     name: "Vault",

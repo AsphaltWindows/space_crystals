@@ -33,10 +33,9 @@ fn hurt(t: &mut TestSim, tick: Tick, unit: ObjectId, attacker: ObjectId) {
 
 /// A vehicle comes out at full HP, whatever damage its Recruits had (`factions/cults/structures/chop_shop.md`), and if
 /// augmented Recruits are consumed to produce one, their Augmentations are lost (`factions/cults/augmentation.md >
-/// Persistence`). Two Recruits with both Augmentations
-/// (MaxHP 50 at no research), each hit once, 47 HP, are trained in KindMenu\[Both\]: the Seeker is the first of them,
-/// at
-/// its full MaxHP of 120, with no augmentation, and its own ForwardMaxSpeed and machine gun.
+/// Persistence`). Two Recruits with both Augmentations (MaxHP 50 at no research), each hit once, 47 HP, are trained in
+/// KindMenu\[Both\]: the Seeker is the first of them, at its full MaxHP of 120, with no augmentation, and its own
+/// ForwardMaxSpeed and machine gun.
 #[test]
 fn two_damaged_augmented_recruits_make_a_seeker_at_full_hp_with_no_augmentation() {
     let mut t = base().start();

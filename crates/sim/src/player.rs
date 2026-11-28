@@ -66,15 +66,11 @@ pub struct Player {
     #[serde(default)]
     pub defeated_at: Option<Tick>,
     /// The technologies the player has completed (`core/tech_and_research.md > Research > Shared Rules`: on completion
-    /// a
-    /// technology applies to all of that player's eligible objects): the Temple's (`crate::defs::Tech`), whose levels
-    /// the
-    /// amounts of the Augmentations follow (`augmentation::Levels::of`). Empty as a game starts; a research that
-    /// completes
-    /// adds its technology (`Sim::complete_research`) and nothing takes one away: completed research is permanent, and
-    /// losing the structure afterward does not revoke it. Optional in files and left out of them while empty, and
-    /// hashed
-    /// only while not empty (`crate::hash`).
+    /// a technology applies to all of that player's eligible objects): the Temple's (`crate::defs::Tech`), whose levels
+    /// the amounts of the Augmentations follow (`augmentation::Levels::of`). Empty as a game starts; a research that
+    /// completes adds its technology (`Sim::complete_research`) and nothing takes one away: completed research is
+    /// permanent, and losing the structure afterward does not revoke it. Optional in files and left out of them while
+    /// empty, and hashed only while not empty (`crate::hash`).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub techs: BTreeSet<Tech>,
 }
@@ -144,9 +140,8 @@ impl Player {
         self.defeated_at.is_some()
     }
 
-    /// Pays `amount` Space Crystals into the bank (mining, refunds). A bank already near the top saturates instead
-    /// of overflowing: only a debug command fills one that far (`docs/architecture/commands-events-replays.md >
-    /// Commands,
+    /// Pays `amount` Space Crystals into the bank (mining, refunds). A bank already near the top saturates instead of
+    /// overflowing: only a debug command fills one that far (`docs/architecture/commands-events-replays.md > Commands,
     /// events and replays`: numbers that come from input never panic the sim). So no `debug_assert` guards the
     /// saturation: `DebugCommand::SetResources` may set a bank to `u32::MAX`, and the plates then pay into it.
     pub fn credit_crystals(&mut self, amount: u32) {

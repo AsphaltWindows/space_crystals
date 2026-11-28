@@ -20,9 +20,8 @@ use sc_sim::{
 const P1: PlayerId = PlayerId(1);
 
 /// The two unit types still out of play, each unit's second type after its first
-/// (`factions/syndicate/units/README.md`): the nine but the Laser Battery and its deployed type, the
-/// Assault Bike, the Phantom, the
-/// Shadebringer, the Subterranean Transport above ground and the Prism.
+/// (`factions/syndicate/units/README.md`): the nine but the Laser Battery and its deployed type, the Assault Bike, the
+/// Phantom, the Shadebringer, the Subterranean Transport above ground and the Prism.
 const UNITS: [ObjectKind; 2] = [ObjectKind::SubterraneanTransportBurrowed, ObjectKind::Specter];
 
 /// Player 1's Tunnel in [`full_base`], on tiles (4, 8) to (7, 11), at Tier 3: its area is (0, 4) to (11, 15).

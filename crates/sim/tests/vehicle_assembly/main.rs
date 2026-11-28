@@ -9,8 +9,7 @@
 //!   expansion it goes to the spot above;
 //! - `exit`: the Bike leaves only through a Tier 2+ Tunnel (Tier 2+ takes vehicles), out of Side A's exit path, its box
 //!   turned to face out (a 72 × 48 one too), whichever way the Tunnel faces; five come out one by one; five ejected
-//!   with
-//!   no order (an idle vehicle never makes way) stall the exit path, a reading for the Director; it walks back in
+//!   with no order (an idle vehicle never makes way) stall the exit path, a reading for the Director; it walks back in
 //!   through the entry path;
 //! - `mortar`: its round, launched at the end of its Firing for where the target stood at the end of its Aiming, hits
 //!   a group by the area rule, a target that drives off escapes it, it can Attack Ground, and its blast hits ground

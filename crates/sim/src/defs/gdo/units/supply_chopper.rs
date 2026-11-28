@@ -52,10 +52,8 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
             runway: false,
         }),
         // `> Cargo`: each infantry unit (Light or Heavy) takes one of the 4 places; any one vehicle fits: 4 places, a
-        // vehicle
-        // of any base (`Transit::Vehicles`) taking all 4. `> Unit Transport`: Carrying, Landing carrier, with Load
-        // among its
-        // inputs.
+        // vehicle of any base (`Transit::Vehicles`) taking all 4. `> Unit Transport`: Carrying, Landing carrier, with
+        // Load among its inputs.
         carries: Some(CarrierDef {
             capacity: 4,
             places: &[

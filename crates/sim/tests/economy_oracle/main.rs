@@ -71,9 +71,8 @@ const TABLE: [(Tick, f64, f64); 9] = [
     (at(4, 0), 27.8, 26.7),
 ];
 /// `factions/gdo/economy.md > Economy Targets (GDO vs Colonists) > Matching the table in a simulated check`: each
-/// income
-/// figure must be within ±15% of the table. A larger gap is brought back to the designer with the measured table; game
-/// numbers are not adjusted to force a match.
+/// income figure must be within ±15% of the table. A larger gap is brought back to the designer with the measured
+/// table; game numbers are not adjusted to force a match.
 const TOLERANCE: f64 = 0.15;
 
 /// The tick at `m` minutes and `s` seconds of the game.

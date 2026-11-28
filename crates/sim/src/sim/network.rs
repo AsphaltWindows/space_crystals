@@ -51,10 +51,8 @@ impl Sim {
     }
 
     /// The units reserved on a Tunnel's eject queue (`factions/syndicate/tunnel_menus.md > EjectMenu`: a click reserves
-    /// one
-    /// specific unit and the tile's count drops; auto-ejected units stay out of the EjectMenu while they wait), sorted
-    /// by
-    /// id.
+    /// one specific unit and the tile's count drops; auto-ejected units stay out of the EjectMenu while they wait),
+    /// sorted by id.
     pub fn reserved(&self) -> Vec<ObjectId> {
         let queues = self.objects.values().filter_map(|o| o.tunnel.as_ref());
         let mut reserved: Vec<ObjectId> = queues.flat_map(|t| t.eject.iter().map(|entry| entry.unit)).collect();

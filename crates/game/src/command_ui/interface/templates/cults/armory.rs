@@ -5,10 +5,9 @@
 //!   Set Rally Point; X Cancel Production;
 //! - KindMenu\[kind\] ([`kind_menu`]): the building's production options, using Recruits of that kind, plus A Release;
 //!   Z back. Clicks stay in the menu so they can be repeated. The Armory's are its two recipes', Q Train Militant and W
-//!   Train Gunner, the
-//!   Gunner's greyed while its owner has no Gunworks, as the gate refuses it (`sc_sim::Reject::Requires`); the
-//!   Cathedral's its one, Q Train Disciple. A unit not in the game would hold its slot ([`PanelTemplate::planned`]), as
-//!   the Gunner's did.
+//!   Train Gunner, the Gunner's greyed while its owner has no Gunworks, as the gate refuses it
+//!   (`sc_sim::Reject::Requires`); the Cathedral's its one, Q Train Disciple. A unit not in the game would hold its
+//!   slot ([`PanelTemplate::planned`]), as the Gunner's did.
 //!
 //! Its right-click sets the rally point (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory] >
 //! Right-click resolution`), as a producing structure's. A pool building is Ungroupable, so each command goes to the

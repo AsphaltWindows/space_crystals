@@ -105,11 +105,10 @@ fn the_gate_judges_a_site_by_what_the_player_knows() {
     assert_eq!(gate(&t, P1, deploy(&[2], at(36, 2), true)), Ok(()));
 }
 
-/// Only cancel is available on a Beacon under deployment
-/// (`factions/colonists/economy.md > Beacon Deployment > Cancel Deployment`). Each command of `every_command` but the
-/// debug ones, given to it, is
-/// refused: the orders (it is a unit no more), the abilities, production and rallies, construction and Warp In; and
-/// Cancel Deployment is taken. Cancelled, it is a Drone again and takes orders.
+/// Only cancel is available on a Beacon under deployment (`factions/colonists/economy.md > Beacon Deployment > Cancel
+/// Deployment`). Each command of `every_command` but the debug ones, given to it, is refused: the orders (it is a unit
+/// no more), the abilities, production and rallies, construction and Warp In; and Cancel Deployment is taken.
+/// Cancelled, it is a Drone again and takes orders.
 #[test]
 fn a_beacon_under_deployment_takes_only_cancel() {
     let mut t = base().start();

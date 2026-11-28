@@ -148,8 +148,7 @@ fn area_of(origin: TilePos) -> Vec<TilePos> {
 /// `factions/cults/structures/recruitment_hall.md > Recruitment Area display`: the preview next to an enemy Hall in
 /// sight shows its claimed tiles as unavailable, and the Effectiveness drops accordingly, that by the ghost. Beside the
 /// own Hall, the 4 columns their areas share are the own Hall's: 60%; beside player 2's Hall in sight, the 4 columns
-/// its
-/// area shares are its: 60%; beside player 2's Hall never seen, nothing is taken, since unseen enemy Halls aren't
+/// its area shares are its: 60%; beside player 2's Hall never seen, nothing is taken, since unseen enemy Halls aren't
 /// counted: 100%, though that Hall claims the same 4 columns in the game. Only the ghost's own area is drawn, never an
 /// enemy Hall's.
 #[test]

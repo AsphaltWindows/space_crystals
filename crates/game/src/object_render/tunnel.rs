@@ -3,9 +3,8 @@
 //! (`sc_sim::sides`). Clockwise from the top in the default orientation, A is the entrance and exit, B the crystal
 //! hatch, C the back wall and D the Supplies hatch:
 //! - **Side A**: two paths, one for entering, one for exiting: two strips from the edge in, narrow and shaggy-looking
-//!   at
-//!   Tier 1 (ragged dirt), wider and well paved at Tiers 2 and 3. They lie on the half nearer B, the exit, and the half
-//!   nearer D, the entry, drawn alike, where the sim lets units out and in (`sc_sim::network::Paths`).
+//!   at Tier 1 (ragged dirt), wider and well paved at Tiers 2 and 3. They lie on the half nearer B, the exit, and the
+//!   half nearer D, the entry, drawn alike, where the sim lets units out and in (`sc_sim::network::Paths`).
 //! - **Sides B and D**, each a hatch: a framed square at the edge, B's in the crystals' cyan, D's in the Supplies'
 //!   amber (the map resources' colours, `super::resources`). Side C, the back wall, has no mark. Each is drawn on its
 //!   hatch square, 1 grid square near the middle of the side: the sim's (`sc_sim::economy::drop_off::hatch_offset`),
@@ -209,10 +208,8 @@ mod tests {
     }
 
     /// Unturned, with A on top, the hatches are on Sides B (east) and D (west), and Side C, the back wall at the
-    /// bottom,
-    /// has no mark; Side A's paths lie on its halves towards B and D, and the air doors over the same halves, across
-    /// the
-    /// middle, clear of the paths and the hatches.
+    /// bottom, has no mark; Side A's paths lie on its halves towards B and D, and the air doors over the same halves,
+    /// across the middle, clear of the paths and the hatches.
     #[test]
     fn the_hatches_are_on_sides_b_and_d() {
         let drawn = |tier| drawn(tier, Rotation::R0);

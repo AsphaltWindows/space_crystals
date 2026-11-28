@@ -138,12 +138,11 @@ fn rear_hits_do_more_than_frontal_ones() {
     assert!(front < side && side < rear);
 }
 
-/// It can't enter Rugged tiles. `systems/units.md > WheeledVehicle`: RuggedTerrain false, so
-/// its ground is `NavClass::Ground`, whose Rugged tiles are blocked (`tests/vehicles/walls.rs` drives one round a band
-/// of
-/// them). A band of Rugged tiles two wide runs the height of the map between the Chop Shop's exit and its rally point:
-/// the Seeker drives up to it and stays east of it, never with any part of its box on it, while a Recruit released
-/// after it, LightInfantry (RuggedTerrain true), walks over it to the rally point.
+/// It can't enter Rugged tiles. `systems/units.md > WheeledVehicle`: RuggedTerrain false, so its ground is
+/// `NavClass::Ground`, whose Rugged tiles are blocked (`tests/vehicles/walls.rs` drives one round a band of them). A
+/// band of Rugged tiles two wide runs the height of the map between the Chop Shop's exit and its rally point: the
+/// Seeker drives up to it and stays east of it, never with any part of its box on it, while a Recruit released after
+/// it, LightInfantry (RuggedTerrain true), walks over it to the rally point.
 #[test]
 fn it_never_drives_onto_rugged_tiles_where_a_recruit_walks() {
     let map: Vec<String> = (0..22)

@@ -5,9 +5,8 @@
 //!   Unit Control;
 //! - `eject`: Eject All lets everyone out through the door at once, passing through each other until they are clear of
 //!   the footprint, idle; the empty Garrison refuses it;
-//! - `fire`: the occupants fire from the footprint: Range +1, the stand-in's attack, the Gunner's MinRange,
-//!   the Disciples' none,
-//!   no attack while empty, each picks its own target;
+//! - `fire`: the occupants fire from the footprint: Range +1, the stand-in's attack, the Gunner's MinRange, the
+//!   Disciples' none, no attack while empty, each picks its own target;
 //! - `protection`: units inside can't be targeted, nor hit by a blast over the Garrison, and come out alive when it is
 //!   destroyed.
 //!

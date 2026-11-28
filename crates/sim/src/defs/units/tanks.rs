@@ -61,8 +61,7 @@ pub struct SlowDef {
     /// How long it stays slowed after it leaves the patch, seconds.
     pub after: f32,
     /// The bases it slows, while on the ground: infantry and non-hover vehicles, Mechs like vehicles, Drill Units while
-    /// on
-    /// the surface and unaffected while underground; not hover units (HoverVehicle, HoverCraft) and air units.
+    /// on the surface and unaffected while underground; not hover units (HoverVehicle, HoverCraft) and air units.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub bases: &'static [UnitBase],
 }

@@ -153,10 +153,8 @@ fn above(x0: f32, x1: f32, y: f32, r: f32) -> f32 {
 ///   `super::resolve`);
 /// - its **effective armor**: `FullArmor × a / A`, in place of the PointArmor of a single-target hit;
 /// - its **directional zone**, from the angle from the unit's centre to the blast's centre (`> DirectionalArmor`, for
-///   an
-///   object with DirectionalArmor; a blast right on its centre counts as from the front, as a single-target shot from
-///   on
-///   top of it does: `super::directional_multiplier`);
+///   an object with DirectionalArmor; a blast right on its centre counts as from the front, as a single-target shot
+///   from on top of it does: `super::directional_multiplier`);
 /// - its **minimum**: `MinimumDamage × a / A` (`> MinimumDamage > AoE`).
 pub(super) fn strike(blast: &Blast, targets: &Targets, hits: &mut Vec<Hit>) {
     let circle = PI * blast.radius * blast.radius;

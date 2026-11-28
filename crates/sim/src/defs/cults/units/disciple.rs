@@ -59,8 +59,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
                 needs: 10.0,
             }),
             // `> Spells > Mirage`: the Disciple creates illusions of itself, which take double damage from all sources,
-            // at an
-            // energy cost, appearing a grid unit from the Disciple's centre (designer placeholders).
+            // at an energy cost, appearing a grid unit from the Disciple's centre (designer placeholders).
             SpellDef::Mirage(MirageDef {
                 cost: 50.0,
                 illusions: 4,
@@ -87,10 +86,8 @@ mod tests {
 
     /// The Cults' infantry body (LightInfantry, 24×24, MaxHP 40, no armour, MaxSpeed 4, RuggedTerrainDefenseBonus 50%),
     /// with SightRange 6, not Groupable, and no weapon nor turret; Unit Control 1, the one Recruit it is trained from;
-    /// its
-    /// energy pool (MaxEnergy, its start and its regeneration), its Shroud (radius, drain and the energy needed to
-    /// start)
-    /// and its Mirage (energy, illusions, offset and the damage they take).
+    /// its energy pool (MaxEnergy, its start and its regeneration), its Shroud (radius, drain and the energy needed to
+    /// start) and its Mirage (energy, illusions, offset and the damage they take).
     #[test]
     fn the_disciple_follows_the_design() {
         let def = ObjectKind::Disciple.def();

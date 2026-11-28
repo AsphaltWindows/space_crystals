@@ -1,7 +1,6 @@
 //! The playtest menu's look, a placeholder: a column of buttons in a panel centred across the surface, in the colours
-//! of
-//! the HUD's bars and sections. F10's is in the middle of the world view, under its title, PAUSED; the game end's under
-//! the outcome banner (`crate::hud::outcome`), which tells the result. The button under the cursor lights up.
+//! of the HUD's bars and sections. F10's is in the middle of the world view, under its title, PAUSED; the game end's
+//! under the outcome banner (`crate::hud::outcome`), which tells the result. The button under the cursor lights up.
 //!
 //! [`MenuLayout`] places the nodes, and finds the button under a click, so both agree without UI picking (headless
 //! tests have none), as `crate::hud::layout` does for the HUD.

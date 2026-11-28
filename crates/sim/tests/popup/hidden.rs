@@ -1,7 +1,6 @@
 //! What the other player sees of a pop-up turret, and its armour (`factions/syndicate/structures/laser_turret.md >
 //! Pop-up rules`): it is hidden only while fully lowered, which is when it is invisible to enemies without detection
-//! and
-//! has its underground armor; while rising, raised and retracting it is visible and has its raised armor.
+//! and has its underground armor; while rising, raised and retracting it is visible and has its raised armor.
 
 use sc_sim::defs::Armor;
 use sc_sim::vision::VisibilityState;

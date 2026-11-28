@@ -6,9 +6,9 @@
 //! - **The pool** ([`Sim::pool`]): the units inside that no entry of the building's queue reserves and that aren't on
 //!   their way out; **the room** ([`Sim::room`]) counts every unit inside.
 //! - **Eject All** (`factions/cults/structures/armory.md > Eject All`: Immediate command that ejects all stored
-//!  Recruits from the exit side in a rapid stream, one after another): the command marks every unit of the pool
-//!  ready to leave (`Held::leaving`); Recruits already reserved by a queued training order are not ejected and
-//!  remain committed to that order. A unit that enters meanwhile stays: it wasn't stored when the
+//!   Recruits from the exit side in a rapid stream, one after another): the command marks every unit of the pool
+//!   ready to leave (`Held::leaving`); Recruits already reserved by a queued training order are not ejected and
+//!   remain committed to that order. A unit that enters meanwhile stays: it wasn't stored when the
 //!   command came.
 //! - **Release one** (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: at
 //!   a tech building, pressing one sends one Recruit of that kind out of the exit at once, with no queue,
@@ -19,12 +19,12 @@
 //!   lets its units ready to leave out through its exit doorway, one at a time, each only once the doorway is free
 //!   (`core/entities.md > Structure Type > Exit Doorway` 3), so a stream is as fast as each walks clear of the
 //!   doorway. Ejected and released units come out as they went in, "unchanged", a trained one as its new type
-//!  (`Sim::train`), and each goes to the building's RallyPoint (ejected and released units walk **to the
-//!  RallyPoint**, like trained units), or straight out of the exit side without one (`core/entities.md > Structure
+//!   (`Sim::train`), and each goes to the building's RallyPoint (ejected and released units walk **to the
+//!   RallyPoint**, like trained units), or straight out of the exit side without one (`core/entities.md > Structure
 //!   Type > Exit Doorway` 2).
 //! - **At once** (`factions/cults/structures/garrison.md > Placeholder stats > Leaving`: units leave
 //!   **through the door**; on **Eject All** they all come out **at once**, ignoring collision with each other until
-//!  they are clear of the footprint): a building with one door (`ExitRule::AtOnce`, the Garrison's) lets every unit
+//!   they are clear of the footprint): a building with one door (`ExitRule::AtOnce`, the Garrison's) lets every unit
 //!   ready to leave out together, once its doorway is free ([`Sim::let_all_out`]).
 //! - **Takeoff** (`holding/takeoff.rs`): an aircraft a runway's building trains (`ExitRule::Runway`, the
 //!   Airstrip's) takes off the moment it is ready, whatever waits at the doorway: aircraft are not covered by the exit
@@ -80,12 +80,10 @@ impl Sim {
     }
 
     /// How many more units `building` takes in now: its capacity (`HoldsDef::capacity`; the Armory holds up to 10
-    /// Recruits
-    /// in its internal pool, `factions/cults/structures/armory.md > InternalRecruitCapacity - 10`)
-    /// less every unit inside, those its orders reserved and the one in training included (the queue can never exceed
-    /// the capacity). For a carrier on the
-    /// map, its places free (`crate::carry`; `holding/carriers.rs`): its capacity less the places its passengers take.
-    /// 0 for anything else.
+    /// Recruits in its internal pool, `factions/cults/structures/armory.md > InternalRecruitCapacity - 10`) less every
+    /// unit inside, those its orders reserved and the one in training included (the queue can never exceed the
+    /// capacity). For a carrier on the map, its places free (`crate::carry`; `holding/carriers.rs`): its capacity less
+    /// the places its passengers take. 0 for anything else.
     pub fn room(&self, building: ObjectId) -> u32 {
         if let Some(def) = self.objects.get(&building).and_then(carry::def_of) {
             return def.capacity.saturating_sub(self.places_taken(building, def));
@@ -205,18 +203,17 @@ impl Sim {
         }
     }
 
-    /// Every unit ready to leave `building`, a building with one door (`ExitRule::AtOnce`, the Garrison's),
-    /// comes out at once (module docs), as it is, each with a `SimEvent::LeftBuilding`, in the order of the pool
+    /// Every unit ready to leave `building`, a building with one door (`ExitRule::AtOnce`, the Garrison's), comes out
+    /// at once (module docs), as it is, each with a `SimEvent::LeftBuilding`, in the order of the pool
     /// (`Sim::held_in`): once the doorway is free, each at the spot the doorway has for it, as one unit let out alone
-    /// would be ([`Sim::release_held`]), all spots found before any of them appears, so that they don't see each
-    /// other. They stand there together, overlapping, and pass through each other as they walk straight out of the
-    /// door (`systems/units.md > UnitCollision > Units that already overlap`: they ignore each other until
-    /// separated; `core/entities.md > Structure Type > Exit Doorway` 2, with no rally point: the Garrison has none),
-    /// idle; out of the footprint, they part as idle units that overlap do (`movement::separate`). A unit the doorway
-    /// has no spot for stays inside, ready, until the doorway is free again. **Reading of the design**: the door is the
-    /// one
-    /// spot an exit doorway puts a unit at, half inside the building, at the middle of the exit side
-    /// (`core/entities.md > Structure Type > Exit Doorway` 1), for all of them.
+    /// would be ([`Sim::release_held`]), all spots found before any of them appears, so that they don't see each other.
+    /// They stand there together, overlapping, and pass through each other as they walk straight out of the door
+    /// (`systems/units.md > UnitCollision > Units that already overlap`: they ignore each other until separated;
+    /// `core/entities.md > Structure Type > Exit Doorway` 2, with no rally point: the Garrison has none), idle; out of
+    /// the footprint, they part as idle units that overlap do (`movement::separate`). A unit the doorway has no spot
+    /// for stays inside, ready, until the doorway is free again. **Reading of the design**: the door is the one spot an
+    /// exit doorway puts a unit at, half inside the building, at the middle of the exit side (`core/entities.md >
+    /// Structure Type > Exit Doorway` 1), for all of them.
     fn let_all_out(&mut self, building: ObjectId) {
         let ready: Vec<ObjectId> = (self.held_in(building).into_iter())
             .filter(|held| held.leaving.is_some())
@@ -236,7 +233,7 @@ impl Sim {
     /// leaves for:
     /// - the first unit the front entry of the building's queue reserved, that entry finished (`sim/producers/pool.rs`):
     ///   a training's comes out as the unit it trains (`Sim::train`, a `SimEvent::UnitProduced`), an augmentation
-    ///  order's augmented (`Sim::augment`; a `SimEvent::UnitProduced` too), a Release's as it is
+    ///   order's augmented (`Sim::augment`; a `SimEvent::UnitProduced` too), a Release's as it is
     ///   (`SimEvent::LeftBuilding`), and the entry leaves the queue (`Production::release`);
     /// - any other, ejected: as it is (`SimEvent::LeftBuilding`).
     ///
@@ -281,18 +278,14 @@ impl Sim {
         }
     }
 
-    /// Unit `unit`, held in `building`, comes out into the building's exit doorway
-    /// (`core/entities.md > Structure Type > Exit Doorway` 1: half inside the building, at the middle of the exit
-    /// side),
-    /// facing out, as a producer's finished unit does (`Sim::release_unit`): only once the doorway is free
-    /// (3; a unit the building let out, `Mover::exit`,
-    /// still stands in it), at the spot the doorway has room for (`Sim::doorway_spot`), a spot for a unit of kind
-    /// `becomes` if it comes out as one (a trained unit), else for its own. Of several exit sides, the
+    /// Unit `unit`, held in `building`, comes out into the building's exit doorway (`core/entities.md > Structure
+    /// Type > Exit Doorway` 1: half inside the building, at the middle of the exit side), facing out, as a producer's
+    /// finished unit does (`Sim::release_unit`): only once the doorway is free (3; a unit the building let out,
+    /// `Mover::exit`, still stands in it), at the spot the doorway has room for (`Sim::doorway_spot`), a spot for a
+    /// unit of kind `becomes` if it comes out as one (a trained unit), else for its own. Of several exit sides, the
     /// first door in their order toward `rally` that is free and has a spot (`production::Doorway::order`). It is the
     /// object it was, with no order: the caller gives it the rally's ([`Sim::let_out`]), and without one it walks
-    /// straight
-    /// out of the exit side (2). Returns whether
-    /// it came out.
+    /// straight out of the exit side (2). Returns whether it came out.
     pub(in crate::sim) fn release_held(
         &mut self,
         building: ObjectId,

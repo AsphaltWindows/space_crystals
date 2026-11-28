@@ -23,27 +23,27 @@ Layout validation can't disagree. **Never test a placement rule anywhere else: a
   nothing the fog hides.
 - **The rules** are listed with their design sections in the module docs. Footprints share tiles only as
   `ObjectKind::may_overlap` allows. A ground unit of any player blocks the tiles its box overlaps, and is never pushed
-  aside; air and underground units never block, and no unit blocks an underground expansion.
-  A plate goes exactly onto a patch
-  (`placement::Onto`), the one rule of the check that map validation applies to pre-placed objects too
+  aside; air and underground units never block, and no unit blocks an underground expansion. A plate goes exactly onto a
+  patch (`placement::Onto`), the one rule of the check that map validation applies to pre-placed objects too
   (`SpawnProblem::NotOnPatch`).
-- **The Tunnel Area rules** (`placement/tunnel_area.rs`): a kind with a tier table, the Tunnel, has its
-  whole Tier 1 Tunnel Area (`tunnel::area`) on the map and Drillable (`WholeProblem::TunnelAreaOffMap`, `TunnelAreaNotDrillable`; Drillable is the preset's flag, never its look), in
-  every mode and method; `Mode::Known` counts only the undrillable ground the player has explored, the map's edge
-  always. A Tunnel 2 tiles from the edge is valid (as written). `check_layout` adds the
-  layout rule for expansions: an underground structure is checked by the expansion method in the Tier 1 area of a
-  Tunnel of its own layout (`OutsideTunnelArea` outside every one), as a layout's plates lie in its own Deployment
-  Center's area. Map and debug spawns don't take the check: a spawned Tunnel by Water or the edge stays valid.
-- **The overlap rule** (`placement/tunnel_overlap.rs`; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`): a kind with a tier table has its Tier 1
-  area overlap no area of a Tunnel among the occupants, any player's, sites included, each
-  at its tier as the check knows it (`Occupant::tier`: an object's tier now, a record's as last seen); touching is
-  allowed. It is `WholeProblem::TunnelAreaOverlap`, in every mode: `Mode::Known` judges by what the player knows (the remembered position and tier as last seen), `Mode::Arrival` by the truth, so a Tunnel upgraded unseen fails a
-  build on arrival.
-- **No Recruitment Area rule** (`factions/cults/structures/recruitment_hall.md >
-  RecruitmentArea`):
-  a Recruitment Hall takes its footprint's rules alone, in every mode, right up to the map's edge and into its
-  corners. The rule that its whole area be on the map (`WholeProblem::RecruitmentAreaOffMap`) is gone. The tiles of its area off the map count among its 100 and are
-  never Recruitable (*Production > The Recruitment Halls*). Tunnel Areas keep their own edge rule.
+- **The Tunnel Area rules** (`placement/tunnel_area.rs`): a kind with a tier table, the Tunnel, has its whole Tier 1
+  Tunnel Area (`tunnel::area`) on the map and Drillable (`WholeProblem::TunnelAreaOffMap`, `TunnelAreaNotDrillable`;
+  Drillable is the preset's flag, never its look), in every mode and method; `Mode::Known` counts only the undrillable
+  ground the player has explored, the map's edge always. A Tunnel 2 tiles from the edge is valid (as written).
+  `check_layout` adds the layout rule for expansions: an underground structure is checked by the expansion method in the
+  Tier 1 area of a Tunnel of its own layout (`OutsideTunnelArea` outside every one), as a layout's plates lie in its own
+  Deployment Center's area. Map and debug spawns don't take the check: a spawned Tunnel by Water or the edge stays
+  valid.
+- **The overlap rule** (`placement/tunnel_overlap.rs`; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area
+  Non-Overlap Rule`): a kind with a tier table has its Tier 1 area overlap no area of a Tunnel among the occupants, any
+  player's, sites included, each at its tier as the check knows it (`Occupant::tier`: an object's tier now, a record's
+  as last seen); touching is allowed. It is `WholeProblem::TunnelAreaOverlap`, in every mode: `Mode::Known` judges by
+  what the player knows (the remembered position and tier as last seen), `Mode::Arrival` by the truth, so a Tunnel
+  upgraded unseen fails a build on arrival.
+- **No Recruitment Area rule** (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`): a Recruitment Hall
+  takes its footprint's rules alone, in every mode, right up to the map's edge and into its corners. The rule that its
+  whole area be on the map (`WholeProblem::RecruitmentAreaOffMap`) is gone. The tiles of its area off the map count
+  among its 100 and are never Recruitable (*Production > The Recruitment Halls*). Tunnel Areas keep their own edge rule.
 - **The files** (`placement/`): `site.rs` (`Site`, `Mode`, `Method`, `Occupant`), `problems.rs` (the problems,
   `PlacementCheck`, their texts), `check.rs` (the check), `footprint.rs` (its tiles), `tunnel_area.rs`,
   `tunnel_overlap.rs`, `build_area.rs` and `onto.rs`. The geometry of Tunnel Areas, their regions and an expansion's
@@ -93,24 +93,24 @@ Layout validation can't disagree. **Never test a placement rule anywhere else: a
 - **Not placement rules**: debug spawns bypass them (they keep the map's rules and apart from other footprints, see
   *Commands, events and replays*), and starting units follow the unit-start rule (`paths::misplaced`, see *Sim
   scenarios and tests*).
-- **Spots for units that work at a footprint** (`crate::spot_work`; `Sim::free_spot` in
-  `sim/spot_work.rs`; *Economy > Cults construction*): the design's wall-hug, `placement::Wall`
-  (`placement/wall.rs`, geometry alone): the loop round the footprint where a unit's box stands `Construction::build_standoff_su` off
-  it, searched from its point nearest the unit (`Wall::hug`), then both ways along it, `Construction::hug_step_su` at a time, of two
-  as far the clockwise one first; `Wall::out` is a row further out, `Wall::next_corner` where the way along it turns.
-  (The spots around a footprint, one search for a unit put on the map beside a building, `placement::Spots` and `Sim::spot_around`, went once nothing used them: the units of a destroyed building that holds
-  units appear inside its former footprint, `Sim::evacuate`, and the Laser
-  Turret's Agent, which came out beside the turret it finished, no longer does. The
+- **Spots for units that work at a footprint** (`crate::spot_work`; `Sim::free_spot` in `sim/spot_work.rs`; *Economy >
+  Cults construction*): the design's wall-hug, `placement::Wall` (`placement/wall.rs`, geometry alone): the loop round
+  the footprint where a unit's box stands `Construction::build_standoff_su` off it, searched from its point nearest the
+  unit (`Wall::hug`), then both ways along it, `Construction::hug_step_su` at a time, of two as far the clockwise one
+  first; `Wall::out` is a row further out, `Wall::next_corner` where the way along it turns. (The spots around a
+  footprint, one search for a unit put on the map beside a building, `placement::Spots` and `Sim::spot_around`, went
+  once nothing used them: the units of a destroyed building that holds units appear inside its former footprint,
+  `Sim::evacuate`, and the Laser Turret's Agent, which came out beside the turret it finished, no longer does. The
   Garrison's units leave through its door, all at once, and its destruction is the evacuation's: *Object model >
   Buildings that hold units > The Garrison*)
-- **Tests**: `src/placement/tests/` (each rule on the pure check), `placement/build_area.rs`'s (the 28 × 28 area,
-  each kind's extension, the runs), `tests/placement.rs` (the verification points of the design in games and layouts, determinism, a save), `tests/warp_in/` (the Warp In method, see *Economy > Warp In*),
-  `tests/deploy_gate/` (the worker-built method, its modes and the reservations), `tests/builds/` (the Build's: the
-  overlap rule by knowledge and by truth, the Drillable area, hidden expansions), `tests/expansions/placing.rs` (the
-  expansion method in games; by knowledge and by truth) and the ignored
-  `tests/placement_perf.rs`. Measured (release; 769 objects; 101 buildings of the player's; on a quiet
-  machine): 4 µs a check, 2 µs a build area. The tiers and overlap rule, A/B against the master before it
-  (four alternating runs at load 1.1): 4.5 µs a check before, 4.9 µs after; the rule gathers Tunnel Areas only for a
-  kind with a tier table (`tunnel_overlap::Overlap`) and reads only a placed object's tier (`Occupant::of`). An
+- **Tests**: `src/placement/tests/` (each rule on the pure check), `placement/build_area.rs`'s (the 28 × 28 area, each
+  kind's extension, the runs), `tests/placement.rs` (the verification points of the design in games and layouts,
+  determinism, a save), `tests/warp_in/` (the Warp In method, see *Economy > Warp In*), `tests/deploy_gate/` (the
+  worker-built method, its modes and the reservations), `tests/builds/` (the Build's: the overlap rule by knowledge and
+  by truth, the Drillable area, hidden expansions), `tests/expansions/placing.rs` (the expansion method in games; by
+  knowledge and by truth) and the ignored `tests/placement_perf.rs`. Measured (release; 769 objects; 101 buildings of
+  the player's; on a quiet machine): 4 µs a check, 2 µs a build area. The tiers and overlap rule, A/B against the master
+  before it (four alternating runs at load 1.1): 4.5 µs a check before, 4.9 µs after; the rule gathers Tunnel Areas only
+  for a kind with a tier table (`tunnel_overlap::Overlap`) and reads only a placed object's tier (`Occupant::of`). An
   upgrading Tunnel's is the tier it upgrades to for the truth and its owner, the tier it has for the others
   (`Occupant::as_seen`).

@@ -4,8 +4,7 @@
 //! **The hatch square** ([`hatch_offset`]): the tile of the side's row nearest its middle, and of the two middle tiles
 //! of a side with an even number of them (the Tunnel's 4) the one farther from Side A, the entrance and exit. It turns
 //! and flips with the Tunnel, since it is read off the sides as placed (`crate::sides`); the client draws the hatches
-//! on
-//! the same squares (`object_render/tunnel.rs`).
+//! on the same squares (`object_render/tunnel.rs`).
 //!
 //! DropOffReach is measured to that square. Each resource has its point ([`drop_point`]): a load of Supplies is taken
 //! at the Supplies hatch on Side D.

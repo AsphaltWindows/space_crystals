@@ -15,12 +15,11 @@
 //! - **Research** (`sim/producers/research.rs`): a Temple researches on its
 //!   queue ([`QueueEntry::Research`]), paid at queue and refunded as any entry is, its progress gaining a
 //!   [`RATIO_ONE`] a frame for each Recruit staffing it, none without one.
-//! - **Costs**: a unit's Space Crystals are paid when it is queued, and only they and room in the
-//!   queue are checked then. Its army cost (the GDO's Unit Control, the Colonists' Beacon Capacity: `economy::army`)
-//!   is taken when production starts: the unit at the front starts only while its owner's army cap has room for
-//!   it, and counts from then
-//!   on ([`Production::in_production`]); without room the producer waits with it at 0% ([`Production::blocked`]) and
-//!   starts by itself once there is. A cancelled unit is refunded in full (`economy::Refund::Full`), and so is
+//! - **Costs**: a unit's Space Crystals are paid when it is queued, and only they and room in the queue are checked
+//!   then. Its army cost (the GDO's Unit Control, the Colonists' Beacon Capacity: `economy::army`) is taken when
+//!   production starts: the unit at the front starts only while its owner's army cap has room for it, and counts from
+//!   then on ([`Production::in_production`]); without room the producer waits with it at 0% ([`Production::blocked`])
+//!   and starts by itself once there is. A cancelled unit is refunded in full (`economy::Refund::Full`), and so is
 //!   everything a producer holds when it leaves the game (`Sim::remove_objects`).
 //! - **Recruiting** (`crate::recruitment`, `sim/recruitment.rs`): a Recruitment Hall
 //!   trains nothing on command. It queues its Recruit by itself, for free, while its lineage uses less Unit Control
@@ -145,11 +144,11 @@ pub struct Production {
     #[serde(default, skip_serializing_if = "is_false")]
     pub blocked: bool,
     /// The tick its building was completed, by which a Recruitment Hall claims the tiles it contests with another
-    /// before it or after it (`factions/cults/structures/recruitment_hall.md > TileClaiming`; `crate::recruitment`):
-    /// 0 for a Hall in the game from the
-    /// start, and for every producer that recruits nothing, which has no use for it. A Hall that comes into the game
-    /// later has the tick it comes in, complete (a debug spawn's), or the tick its functions start, held back until
-    /// its completion (`Sim::start_functions`). Optional in files and left out of them while 0; hashed only while set.
+    /// before it or after it (`factions/cults/structures/recruitment_hall.md > TileClaiming`; `crate::recruitment`): 0
+    /// for a Hall in the game from the start, and for every producer that recruits nothing, which has no use for it. A
+    /// Hall that comes into the game later has the tick it comes in, complete (a debug spawn's), or the tick its
+    /// functions start, held back until its completion (`Sim::start_functions`). Optional in files and left out of them
+    /// while 0; hashed only while set.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub completed_at: Tick,
     /// A pool producer's reservations, one list per entry of its queue, in the same order: the units inside

@@ -13,71 +13,68 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   does: `Watching`, `Engaging`, `Returning`). Hashed and serialized like all state; every order that starts resets
   `auto`. A state names objects only by id, and the removal path clears them (`Orders::forget`).
 - **The snapshot** (`orders/world.rs`): `World` holds a `View` of every object (position, shape, owner, domain,
-  elevation) as the last tick left it, the vision of its phase 5f, and a coarse grid of the objects a scan may
-  pick. Every unit decides on the same world, whatever its id. `World::pick` is the scan of
-  `systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`: among the ValidTargets in reach
-  (enemies only: another player's destructible objects that the unit's owner sees and its attack can target),
-  threatening ones first, then the least rotation from the unit's facing **in steps of 45°** (`world::rotation_step`, a placeholder step: each step reaches up to its upper bound, so a target exactly 45° off is in
-  the first), then the smallest gap, then the lowest id. A scan of SightRange measures from the unit's centre, as vision does
-  (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`): a target is in reach when the nearest
-  point of its shape lies within the unit's SightRange of the unit's centre (its type's, with the ElevationModifier; a
-  sight buff widens vision only; `World::in_sight_range`); MinRange and Range stay edge to edge. It skips enemies
-  inside the unit's MinRange
-  and picks one it can hit; the caller may leave out more (`pick`'s `admit`: the AttackMove's
-  leash). Enemy structures are ValidTargets too, so units attack enemy bases on their own; the
-  structures that can't attack come after the targets that shoot back (a Garrison is one that can while a unit inside
-  could attack the scanner's domain, `World::with_occupants`). The grid holds candidates by their
-  centres, so a scan looks as far as the unit's longest range with the modifier, plus its own half size and the largest
-  candidate's
-  (`World::candidate_half`): a footprint in reach is found however far its centre lies.
+  elevation) as the last tick left it, the vision of its phase 5f, and a coarse grid of the objects a scan may pick.
+  Every unit decides on the same world, whatever its id. `World::pick` is the scan of `systems/controls/behaviors.md >
+  BaseAutoTargeting > Target Selection Priority`: among the ValidTargets in reach (enemies only: another player's
+  destructible objects that the unit's owner sees and its attack can target), threatening ones first, then the least
+  rotation from the unit's facing **in steps of 45°** (`world::rotation_step`, a placeholder step: each step reaches up
+  to its upper bound, so a target exactly 45° off is in the first), then the smallest gap, then the lowest id. A scan of
+  SightRange measures from the unit's centre, as vision does (`systems/controls/behaviors.md > BaseAutoTargeting >
+  Active during Idle`): a target is in reach when the nearest point of its shape lies within the unit's SightRange of
+  the unit's centre (its type's, with the ElevationModifier; a sight buff widens vision only; `World::in_sight_range`);
+  MinRange and Range stay edge to edge. It skips enemies inside the unit's MinRange and picks one it can hit; the caller
+  may leave out more (`pick`'s `admit`: the AttackMove's leash). Enemy structures are ValidTargets too, so units attack
+  enemy bases on their own; the structures that can't attack come after the targets that shoot back (a Garrison is one
+  that can while a unit inside could attack the scanner's domain, `World::with_occupants`). The grid holds candidates by
+  their centres, so a scan looks as far as the unit's longest range with the modifier, plus its own half size and the
+  largest candidate's (`World::candidate_half`): a footprint in reach is found however far its centre lies.
 - **AttackingObject** (`orders/engage.rs`): `close_in` is its core, shared by all fighting. In range (`combat::
-  reaches`) the unit stops and phase 5e attacks; out of range it heads for the target with `MoveGoal::Object`,
-  starting only while `combat::may_move` holds. An **Attack order** adds its ends: the target destroyed (the removal
-  path completes the order); the target **lost from its owner's vision** (which replaced the design's
-  walk to the last seen position): once its owner has seen it while the order ran (`AttackOrder::seen`), the order
-  completes at once, as for a destroyed target, and the unit stops where it is (or the next queued order starts);
-  the approach failed, or ended as near as the unit gets to a target that hasn't moved.
-  **A remembered target** (the snapshot's `World::known`; the owner's `TargetView`) not seen
-  since the order began: the unit walks to its last-known position, engaging nothing (`AttackOrder::remembered`),
-  attacks it once its owner sees it standing, and stops where its owner sees its place empty, as it would for a vanished
-  target (the next queued order starts). Once seen, it is lost as above when the fog covers it again.
-  The removal path leaves such an order alone (*Combat > Removal path*).
-  **A target inside MinRange** (`engage::too_close`): a unit that can move backs straight away from
-  it, to where the gap would be MinRange + `Orders::back_off_gu` (1 grid unit), never beyond Range
-  (`AttackOrder::backing_off`: it replaced middle of the
-  band; which took a lone Hand of Heaven out of its own sight; so that it never fired), and attacks once the back-off
-  ends: it goes on while the target is within Range, until the move ends there or where the unit is blocked (fixed back-off, which stopped as soon as the target was out of MinRange). The unit engages nothing meanwhile,
-  so that 5e doesn't aim from just past MinRange and hold it there, and engages the target again as the back-off ends,
-  or as the target leaves its Range. One that can't move (`Mover::can_move`) fails the order (`AttackOrder::too_close`,
-  `Sim::step_too_close`, `SimEvent::TargetTooClose`; the client's feedback line says `"Target too close"`), and so does
-  one whose back-off ended with the target still inside and where it was: it can't back off (`"cornered; or blocked`
-  `behind"`; which gave it the feedback). An Attack Ground's location takes the
-  same rule through the same code (`TooNear` is what the unit backs off from, `BackOff` the order's parts
-  the rule works on), and fails with `SimEvent::LocationTooClose`.
-  **Can't aim from where it stands** (`orders/aim.rs`; its numbers
-  `Orders::aim_*`; placeholders): a unit in range that can't bring its weapon to bear moves to a spot it can
-  (`Pursuit::repositioning`, `AttackOrder::repositioning`, `AttackGround::repositioning`, each hashed only while set),
-  and closes in from there; on its way it stops as soon as it can fire, and goes on though its way pass inside MinRange,
-  since the spot lies beyond it. An Attack Ground's location takes the same rules (`aim::Mark::point`). Two kinds can't (`aim::stuck`, by the owner's tiles, `World::plan_grid`; units move and yield): a
-  hull that aims too whose turn toward the target the tiles cut where it stands and along its spin's creep (a turn the
-  creep frees, beside a wall, is left to the spin), and a narrow turret on a base that can't turn in place whose target
-  lies inside a circle it turns on or less than the margin beyond its rim (`aim::margin`: `Orders::aim_turn_margin_su`,
-  and its weapon's MinRange, since coming round at speed it brakes straight on). The spot (`aim::spot`, within
-  `Orders::aim_spot_radius_gu`, by steps of `Orders::aim_spot_step_su`): for the hull, the nearest on rings round the
-  unit with room to turn (no solid tile within its half diagonal), in range and beyond MinRange facing the target, its
-  straight way there clear (`nav::los`); for the wheeled base, the nearest straight ahead (never back: a vehicle backs
-  up only on the Reverse order, `systems/units.md > UnitCollision`), from which the target lies beyond both circles by
-  the margin, on to `Orders::aim_spot_far_gu` for an order's own target, which stays in its sight all along the line.
-  The wheeled base's approach that ends as near as it gets, in range and out of its arc, repositions too, where it gave
-  up before. An auto-acquired target's spot lies within its leash (`aim::Leash`: the IdleOrigin's, the leg's
-  PathReference's), and with none there the unit disengages as at its leash. An order's own target with no spot near
-  (`"it doesn't wait in place"`) takes the nearest tile's centre within `Orders::aim_spot_far_gu` (16) with room to turn,
-  its way there however long (`aim::far`): for the hull, in range and beyond MinRange facing the target; for the wheeled
-  base, twice its MinimumTurnRadius and the margin from it, beyond both circles whatever way it faces there, and outside
-  the circles it turns on where it stands (its way there no loop, which took the target out of its sight). One hemmed in
-  with none there either does as before, the hull turning as far as it can, the wheeled base closing in (a placeholder).
-  The way round may take it out of its own sight of the target, which ends the Attack (`"it`
-  `still ends for the usual reasons"`). A move to the spot that fails gives the target up (the Failure rule).
+  reaches`) the unit stops and phase 5e attacks; out of range it heads for the target with `MoveGoal::Object`, starting
+  only while `combat::may_move` holds. An **Attack order** adds its ends: the target destroyed (the removal path
+  completes the order); the target **lost from its owner's vision** (which replaced the design's walk to the last seen
+  position): once its owner has seen it while the order ran (`AttackOrder::seen`), the order completes at once, as for a
+  destroyed target, and the unit stops where it is (or the next queued order starts); the approach failed, or ended as
+  near as the unit gets to a target that hasn't moved. **A remembered target** (the snapshot's `World::known`; the
+  owner's `TargetView`) not seen since the order began: the unit walks to its last-known position, engaging nothing
+  (`AttackOrder::remembered`), attacks it once its owner sees it standing, and stops where its owner sees its place
+  empty, as it would for a vanished target (the next queued order starts). Once seen, it is lost as above when the fog
+  covers it again. The removal path leaves such an order alone (*Combat > Removal path*). **A target inside MinRange**
+  (`engage::too_close`): a unit that can move backs straight away from it, to where the gap would be MinRange +
+  `Orders::back_off_gu` (1 grid unit), never beyond Range (`AttackOrder::backing_off`: it replaced middle of the band;
+  which took a lone Hand of Heaven out of its own sight; so that it never fired), and attacks once the back-off ends: it
+  goes on while the target is within Range, until the move ends there or where the unit is blocked (fixed back-off,
+  which stopped as soon as the target was out of MinRange). The unit engages nothing meanwhile, so that 5e doesn't aim
+  from just past MinRange and hold it there, and engages the target again as the back-off ends, or as the target leaves
+  its Range. One that can't move (`Mover::can_move`) fails the order (`AttackOrder::too_close`, `Sim::step_too_close`,
+  `SimEvent::TargetTooClose`; the client's feedback line says `"Target too close"`), and so does one whose back-off
+  ended with the target still inside and where it was: it can't back off (`"cornered; or blocked` `behind"`; which gave
+  it the feedback). An Attack Ground's location takes the same rule through the same code (`TooNear` is what the unit
+  backs off from, `BackOff` the order's parts the rule works on), and fails with `SimEvent::LocationTooClose`. **Can't
+  aim from where it stands** (`orders/aim.rs`; its numbers `Orders::aim_*`; placeholders): a unit in range that can't
+  bring its weapon to bear moves to a spot it can (`Pursuit::repositioning`, `AttackOrder::repositioning`,
+  `AttackGround::repositioning`, each hashed only while set), and closes in from there; on its way it stops as soon as
+  it can fire, and goes on though its way pass inside MinRange, since the spot lies beyond it. An Attack Ground's
+  location takes the same rules (`aim::Mark::point`). Two kinds can't (`aim::stuck`, by the owner's tiles,
+  `World::plan_grid`; units move and yield): a hull that aims too whose turn toward the target the tiles cut where it
+  stands and along its spin's creep (a turn the creep frees, beside a wall, is left to the spin), and a narrow turret on
+  a base that can't turn in place whose target lies inside a circle it turns on or less than the margin beyond its rim
+  (`aim::margin`: `Orders::aim_turn_margin_su`, and its weapon's MinRange, since coming round at speed it brakes
+  straight on). The spot (`aim::spot`, within `Orders::aim_spot_radius_gu`, by steps of `Orders::aim_spot_step_su`): for
+  the hull, the nearest on rings round the unit with room to turn (no solid tile within its half diagonal), in range and
+  beyond MinRange facing the target, its straight way there clear (`nav::los`); for the wheeled base, the nearest
+  straight ahead (never back: a vehicle backs up only on the Reverse order, `systems/units.md > UnitCollision`), from
+  which the target lies beyond both circles by the margin, on to `Orders::aim_spot_far_gu` for an order's own target,
+  which stays in its sight all along the line. The wheeled base's approach that ends as near as it gets, in range and
+  out of its arc, repositions too, where it gave up before. An auto-acquired target's spot lies within its leash
+  (`aim::Leash`: the IdleOrigin's, the leg's PathReference's), and with none there the unit disengages as at its leash.
+  An order's own target with no spot near (`"it doesn't wait in place"`) takes the nearest tile's centre within
+  `Orders::aim_spot_far_gu` (16) with room to turn, its way there however long (`aim::far`): for the hull, in range and
+  beyond MinRange facing the target; for the wheeled base, twice its MinimumTurnRadius and the margin from it, beyond
+  both circles whatever way it faces there, and outside the circles it turns on where it stands (its way there no loop,
+  which took the target out of its sight). One hemmed in with none there either does as before, the hull turning as far
+  as it can, the wheeled base closing in (a placeholder). The way round may take it out of its own sight of the target,
+  which ends the Attack (`"it` `still ends for the usual reasons"`). A move to the spot that fails gives the target up
+  (the Failure rule).
 - **The acquisition reach** (`orders::world::Acquisition`; `systems/controls/behaviors.md > BaseAutoTargeting >
   Active during Idle`, Acquisition reach): how far the idle, AttackMove and Patrol scans take an enemy, from the
   unit's centre to the target's edge. One radius per unit type on level ground: the larger of the type's unbuffed
@@ -109,30 +106,30 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   Attack's. **A Move or Follow whose target is the unit itself is a Stop**: it halts, and the
   order ends at once, as if arrived; a Shift-queued one completes in the tick it starts; the other units of the
   order follow it as usual (a right-click on one of the selected units).
-- **AttackMove** (`travel::march`): one `Leg` to the unit's own destination (the magic box). While moving it scans
-  its acquisition reach and engages with `close_in`, by **the reach rule** (`orders/reach.rs`, `travel::acquire`): an enemy within weapon range is always taken; one out of range only if the path to a firing
-  position (the path phase 5c would serve the chase, `World::chase_path`, walked in quarter-tile steps,
-  `reach::judge`) stays within `Orders::attack_move_leash_gu` (6) of its **PathReference** and keeps the target within the
-  unit's SightRange, measured as the scan measures it. **The leash limits chasing only**: a
-  target in weapon range is always fought, wherever the unit stands (`travel::pursue`); a chase goes on while the
-  unit stands within the leash and its judgement stands (`Leg::chase`), and is judged again otherwise. The
-  PathReference (`Leg::reference`, `Leg::follow_path`) is the first path the leg's move gets; it is kept after fights
-  (the move's path then, the walking path, is `Leg::walking`) and replaced by a new path the unit gets while it walks
-  its leg: a re-route round a blockage. The unit lets go, and resumes the move with a new walking path, when the
-  target is destroyed, rejected or no longer valid (out of sight: its attack completes).
-  - **No memory of targets let go**. A rejection (`Leg::rejected`, `state::Judged`) only saves judging an
-    enemy again, and stands only while nothing the judgement depends on has changed: the enemy within
-    `Orders::rejudge_move_su` (1 GU, a placeholder) of where it was judged, the owner's `PlayerKnowledge::version` the same,
-    the PathReference the same (`Leg::set_reference` clears them). A rejection by the reach rule (a chase the unit
-    can't finish, or one that ended beyond the leash) also records where the unit stood (`Judged::from`), and stands
-    only while it stands within `Orders::rejudge_self_su` (1 GU, the design's placeholder) of there, so that the same
-    situation always gets the same response (a unit that rounds a wall judges the
-    building it passed over again, as a fresh unit there would). A chase that ends without the target reached is a
-    rejection too: given up by the Failure rule or as near as the unit gets, beyond the leash, or out of the
-    owner's sight (then where the target was judged, never where it went); the Failure rule's and the fog's keep
-    the design's triggers alone (`from` unset), so the units behind their own side in a corridor don't take the target up
-    again as they shuffle. Any state that makes a unit pass over an enemy must follow this pattern: a cache of a
-    judgement with its inputs, never a list of ids.
+- **AttackMove** (`travel::march`): one `Leg` to the unit's own destination (the magic box). While moving it scans its
+  acquisition reach and engages with `close_in`, by **the reach rule** (`orders/reach.rs`, `travel::acquire`): an enemy
+  within weapon range is always taken; one out of range only if the path to a firing position (the path phase 5c would
+  serve the chase, `World::chase_path`, walked in quarter-tile steps, `reach::judge`) stays within
+  `Orders::attack_move_leash_gu` (6) of its **PathReference** and keeps the target within the unit's SightRange,
+  measured as the scan measures it. **The leash limits chasing only**: a target in weapon range is always fought,
+  wherever the unit stands (`travel::pursue`); a chase goes on while the unit stands within the leash and its judgement
+  stands (`Leg::chase`), and is judged again otherwise. The PathReference (`Leg::reference`, `Leg::follow_path`) is the
+  first path the leg's move gets; it is kept after fights (the move's path then, the walking path, is `Leg::walking`)
+  and replaced by a new path the unit gets while it walks its leg: a re-route round a blockage. The unit lets go, and
+  resumes the move with a new walking path, when the target is destroyed, rejected or no longer valid (out of sight: its
+  attack completes).
+  - **No memory of targets let go**. A rejection (`Leg::rejected`, `state::Judged`) only saves judging an enemy again,
+    and stands only while nothing the judgement depends on has changed: the enemy within `Orders::rejudge_move_su` (1
+    GU, a placeholder) of where it was judged, the owner's `PlayerKnowledge::version` the same, the PathReference the
+    same (`Leg::set_reference` clears them). A rejection by the reach rule (a chase the unit can't finish, or one that
+    ended beyond the leash) also records where the unit stood (`Judged::from`), and stands only while it stands within
+    `Orders::rejudge_self_su` (1 GU, the design's placeholder) of there, so that the same situation always gets the same
+    response (a unit that rounds a wall judges the building it passed over again, as a fresh unit there would). A chase
+    that ends without the target reached is a rejection too: given up by the Failure rule or as near as the unit gets,
+    beyond the leash, or out of the owner's sight (then where the target was judged, never where it went); the Failure
+    rule's and the fog's keep the design's triggers alone (`from` unset), so the units behind their own side in a
+    corridor don't take the target up again as they shuffle. Any state that makes a unit pass over an enemy must follow
+    this pattern: a cache of a judgement with its inputs, never a list of ids.
   - **The cost bound**: a unit plans at most `JUDGE_PATHS_PER_TICK` (2) judgement paths per tick, its candidates in
     target-priority order, the rest in later ticks (an enemy within weapon range is still taken at once); an enemy
     farther from the PathReference than any firing position could be costs none (`reach::near_route`); and a
@@ -142,7 +139,8 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     judgement are hashed and serialized only while set, and so is a judgement's `from`. The own-movement trigger
     costs a path for each grid unit a unit walks with a rejected enemy in its sight, within the same bound
     (`attack_move_perf.rs` measures it).
-- **Patrol** (`travel::patrol`): legs to and fro between the position where the Patrol started executing and the destination. A failed leg counts as arrived; `Orders::patrol_failed_legs` (2) in a row end it.
+- **Patrol** (`travel::patrol`): legs to and fro between the position where the Patrol started executing and the
+  destination. A failed leg counts as arrived; `Orders::patrol_failed_legs` (2) in a row end it.
 - **Gathering** (`orders/gather.rs` with `gather/patch.rs` (the job at its patch), `gather/station.rs` and
   `gather/station/spot.rs` (the job at a Supply Delivery Station), `gather/deliver.rs` (the way back and the line at
   a hatch), `gather/claims.rs`, `gather/search.rs`, `gather/legs.rs` and `gather/site.rs` (the patch or the station as
@@ -163,58 +161,60 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     whatever the load (`economy::drop_off::nearest`, the one rule of the
     Drone's and the Agent's return leg and of the removal path): a Tunnel's crystal hatch (point 2:
     `"the same measure as for crystals"`), an Egress Node's own centre.
-  - **Recruits** (`factions/cults/units/recruit.md > Gathering`; `factions/cults/structures/storage.md`): data again. `shares_patches`, no `pass_through` (Recruits collide while they gather), the Storage's `DropOff::Anywhere`, and
-    `DropOffChoice::EachReturn`: as each return starts
-    (`state::Gather::node` is `None`) the Recruit takes the own completed Storage nearest to itself, **edge to edge**,
-    where it finished mining (`deliver::nearest_to_worker` replaces the design's `"edge to edge from its patch"`), the
-    earlier id among equals, and with none it idles holding its load. One lost on the way is replaced by the removal
-    path as any worker's is. Where two Storages stand side by side under a row of patches, a Recruit whose Silhouette
-    reaches over both is as near to both and takes the earlier, whichever face its patch is on (the literal reading,
-    reported; `docs/economy_oracle.md > The Cults` measures the reference field of the design, whose Storages stand so on both sides of its row).
-    Within what the design says a face holds (4 to 5 Recruits a 2-tile face)
-    nothing jams; with more Recruits than lanes they stand head-on and starve one another, by turns since the design's contact step, though one that presses on a face's busy lanes from beside it can stand for minutes.
-    The design accepts it (no give-way rule, more Storages are the player's
-    answer); `tests/recruit_gathering/jam.rs` pins it.
-    **Measured** (`tests/recruit_gathering/`): one Recruit at gaps of 1, 2 and 3 tiles makes a trip in 24, 56 and 88
-    ticks (1.33, 0.57 and 0.36 Space Crystals per second; the design's formula gives 1.45, 0.59 and 0.37); 10 on an
-    8-patch field with three Storages, 12.9. `tests/recruits_perf.rs` (ignored, release): 60 Recruits on 22 patches
-    with four Storages, a mean of 0.062 ms and a p99 of 0.089 ms a whole sim tick (load average 2.7).
-  - **Supplies** (`factions/syndicate/units/agent.md > Gathering > Supplies`): a Gather on a
-    Supply Delivery Station (`Site::Station`, the station as the owner knows it) runs the same phases, for a worker type
-    with `WorkerDef::supplies` (the Agent; the gate's `Sim::gatherers_among`, `resolve`'s station rule). `Mining` at a
+  - **Recruits** (`factions/cults/units/recruit.md > Gathering`; `factions/cults/structures/storage.md`): data again.
+    `shares_patches`, no `pass_through` (Recruits collide while they gather), the Storage's `DropOff::Anywhere`, and
+    `DropOffChoice::EachReturn`: as each return starts (`state::Gather::node` is `None`) the Recruit takes the own
+    completed Storage nearest to itself, **edge to edge**, where it finished mining (`deliver::nearest_to_worker`
+    replaces the design's `"edge to edge from its patch"`), the earlier id among equals, and with none it idles holding
+    its load. One lost on the way is replaced by the removal path as any worker's is. Where two Storages stand side by
+    side under a row of patches, a Recruit whose Silhouette reaches over both is as near to both and takes the earlier,
+    whichever face its patch is on (the literal reading, reported; `docs/economy_oracle.md > The Cults` measures the
+    reference field of the design, whose Storages stand so on both sides of its row). Within what the design says a face
+    holds (4 to 5 Recruits a 2-tile face) nothing jams; with more Recruits than lanes they stand head-on and starve one
+    another, by turns since the design's contact step, though one that presses on a face's busy lanes from beside it can
+    stand for minutes. The design accepts it (no give-way rule, more Storages are the player's answer);
+    `tests/recruit_gathering/jam.rs` pins it. **Measured** (`tests/recruit_gathering/`): one Recruit at gaps of 1, 2 and
+    3 tiles makes a trip in 24, 56 and 88 ticks (1.33, 0.57 and 0.36 Space Crystals per second; the design's formula
+    gives 1.45, 0.59 and 0.37); 10 on an 8-patch field with three Storages, 12.9. `tests/recruits_perf.rs` (ignored,
+    release): 60 Recruits on 22 patches with four Storages, a mean of 0.062 ms and a p99 of 0.089 ms a whole sim tick
+    (load average 2.7).
+  - **Supplies** (`factions/syndicate/units/agent.md > Gathering > Supplies`): a Gather on a Supply Delivery Station
+    (`Site::Station`, the station as the owner knows it) runs the same phases, for a worker type with
+    `WorkerDef::supplies` (the Agent; the gate's `Sim::gatherers_among`, `resolve`'s station rule). `Mining` at a
     station is the pick-up, PickUpDuration long; `economy::gathering::step` tells a station from a patch by the target
     (`economy::stations`). **No occupancy** (point 1): each worker heads for a free spot of its own round the station
-    (`station::spot`: the nearest point against a face, or beside a face's end within reach, clear of known
-    structures, of the units its owner sees there and of the spots claimed in this tick, `Claims::take_spot`), since
-    Agents collide. **Claims on the Supplies** (point 2): a pick-up begins only while the station's Supplies outnumber
-    the pick-ups running as 5a began (`World::unclaimed_supplies`) plus those begun in this tick
-    (`Claims::take_supply`); the Supply leaves the station as the pick-up ends (`stations::take`), never before, and
-    a pick-up stopped earlier takes nothing. **An empty station** (point 3): the worker waits beside it
-    (`Waiting`), keeping its Gather, for ever, and picks up as soon as a Supply is free; one that can't get within
-    reach sets off again every `Gathering::recheck_ticks`, for a spot free by then (rule). The pick-up that takes the last
-    Supply emits `SimEvent::SupplyStationEmpty { station, owner }` once for each player whose workers' Gather names
-    the station (the notification, a placeholder reading of "the owner"). **Switching resources** (point 4): `Worker::resource` says what the load is; a worker with crystals sent to a station (or
-    with a Supply to a patch) goes straight there, and loses its load as the new pick-up or mining ends, with the new
-    load in hand; one stopped before then keeps it. A worker with a Supply sent to a station turns round there and
-    delivers it. **The return** goes to the hatch of the load's resource: Side D for Supplies, with its own one-at-a-time line, so a Tunnel takes a crystal and a Supply delivery in the same ticks; the
-    nearest Tunnel is measured to its crystal hatch all the same, and both reaches are 8 su.
-  - **A hatch takes one worker at a time** (`defs::DropOff::Hatches`, the Tunnel; `deliver::at_hatch`). DropOffReach
-    is measured to the hatch square. A worker within reach is `AtHatch { since }`: it unloads if nobody did as phase
-    5a began (`World::hatch_busy`) or has begun since (`Claims::take_hatch`), and it is the first of the line
+    (`station::spot`: the nearest point against a face, or beside a face's end within reach, clear of known structures,
+    of the units its owner sees there and of the spots claimed in this tick, `Claims::take_spot`), since Agents collide.
+    **Claims on the Supplies** (point 2): a pick-up begins only while the station's Supplies outnumber the pick-ups
+    running as 5a began (`World::unclaimed_supplies`) plus those begun in this tick (`Claims::take_supply`); the Supply
+    leaves the station as the pick-up ends (`stations::take`), never before, and a pick-up stopped earlier takes
+    nothing. **An empty station** (point 3): the worker waits beside it (`Waiting`), keeping its Gather, for ever, and
+    picks up as soon as a Supply is free; one that can't get within reach sets off again every
+    `Gathering::recheck_ticks`, for a spot free by then (rule). The pick-up that takes the last Supply emits
+    `SimEvent::SupplyStationEmpty { station, owner }` once for each player whose workers' Gather names the station (the
+    notification, a placeholder reading of "the owner"). **Switching resources** (point 4): `Worker::resource` says what
+    the load is; a worker with crystals sent to a station (or with a Supply to a patch) goes straight there, and loses
+    its load as the new pick-up or mining ends, with the new load in hand; one stopped before then keeps it. A worker
+    with a Supply sent to a station turns round there and delivers it. **The return** goes to the hatch of the load's
+    resource: Side D for Supplies, with its own one-at-a-time line, so a Tunnel takes a crystal and a Supply delivery in
+    the same ticks; the nearest Tunnel is measured to its crystal hatch all the same, and both reaches are 8 su.
+  - **A hatch takes one worker at a time** (`defs::DropOff::Hatches`, the Tunnel; `deliver::at_hatch`). DropOffReach is
+    measured to the hatch square. A worker within reach is `AtHatch { since }`: it unloads if nobody did as phase 5a
+    began (`World::hatch_busy`) or has begun since (`Claims::take_hatch`), and it is the first of the line
     (`World::first_in_line`: those within reach as the phase began, by arrival tick, then id). The line and the busy
-    hatch are **derived from the workers' orders in the snapshot**, like a patch's occupancy, so they can't outlive
-    an order. A hatch that frees at the end of tick `t` is taken in `t + 1`: a saturated Tunnel takes a load every 64
-    ticks exactly, 12.5 Space Crystals per second. The leg back heads for the nearest point against the hatch's
-    wall within reach of the square (`legs::approach_point` with `beside`), so waiting workers stand side by side
-    (three or four fit). **One that isn't within reach doesn't wait: its leg presses on** (`"Until it is within reach it is never 'arrived': it keeps actively moving toward the hatch"`). The
-    leg is exempt from the occupied-target rule (`Mover::presses_on`, set by `legs::return_leg` on the leg to a
-    hatch only; `docs/movement.md > 6.5`, rule 1), so behind standing Agents it stays a unit on its way, and when
-    the mover gives it up (stuck with no attempt left, 104 ticks) the next leg begins in the next tick, for ever
-    (`"It waits as long as it takes; it never gives up"`). `Gathering::leg_retry_ticks` (32) is left for a leg that ends out of
-    reach with nothing in its way (the end of its path, or no path), and for the Drones' and Recruits' legs back. A
-    worker pushed out of reach loses its place. **The design's rule doesn't end the jam of four or more Agents that come
-    to the
-    hatch along the wall** (`docs/playtest/m4.md > Known issues`, `tests/agent_gathering/jam.rs`).
+    hatch are **derived from the workers' orders in the snapshot**, like a patch's occupancy, so they can't outlive an
+    order. A hatch that frees at the end of tick `t` is taken in `t + 1`: a saturated Tunnel takes a load every 64 ticks
+    exactly, 12.5 Space Crystals per second. The leg back heads for the nearest point against the hatch's wall within
+    reach of the square (`legs::approach_point` with `beside`), so waiting workers stand side by side (three or four
+    fit). **One that isn't within reach doesn't wait: its leg presses on** (`"Until it is within reach it is never
+    'arrived': it keeps actively moving toward the hatch"`). The leg is exempt from the occupied-target rule
+    (`Mover::presses_on`, set by `legs::return_leg` on the leg to a hatch only; `docs/movement.md > 6.5`, rule 1), so
+    behind standing Agents it stays a unit on its way, and when the mover gives it up (stuck with no attempt left, 104
+    ticks) the next leg begins in the next tick, for ever (`"It waits as long as it takes; it never gives up"`).
+    `Gathering::leg_retry_ticks` (32) is left for a leg that ends out of reach with nothing in its way (the end of its
+    path, or no path), and for the Drones' and Recruits' legs back. A worker pushed out of reach loses its place. **The
+    design's rule doesn't end the jam of four or more Agents that come to the hatch along the wall**
+    (`docs/playtest/m4.md > Known issues`, `tests/agent_gathering/jam.rs`).
   - **Hard collision at the hatch** (Agents don't pass through each other: "Drones only"): from 2 GU between
     hatch and patch on, Agents walk round each other and every one delivers (`tests/agent_gathering/`). At 0 and 1
     GU the strip is narrower than two Agents, each works in a lane of its own, and an Agent behind another in its
@@ -277,15 +277,13 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   get to for `Orders::give_up_retry_ticks` (32). On an AttackMove or a Patrol such a target is rejected by the reach rule
   instead. A target an explicit Attack gave up (`engage::attack`, the Failure rule) waits the same 32 ticks
   before the idle unit takes it again: the Attack leaves it in `Orders::auto` as the target given up.
-- **Placeholders** (the design is silent; each is a comment or a named const in `orders/`):
-  a 45° step reaches up to its upper bound; a unit backing off
-  from a target inside its MinRange went to the middle of the band from MinRange to Range (now MinRange + 1 grid
-  unit), and gives the order up when a back-off ends with the target inside and where it was (both written into the
-  design since, the second with the `Target too close` feedback); how a unit that can't aim from where it stands finds
-  its spot, and what one with none does (the design leaves it to the Director; `orders/aim.rs`); a queued Attack or
-  Follow
-  whose target, a unit, is out of its owner's sight when its turn comes completes at once, as one lost from vision
-  .
+- **Placeholders** (the design is silent; each is a comment or a named const in `orders/`): a 45° step reaches up to its
+  upper bound; a unit backing off from a target inside its MinRange went to the middle of the band from MinRange to
+  Range (now MinRange + 1 grid unit), and gives the order up when a back-off ends with the target inside and where it
+  was (both written into the design since, the second with the `Target too close` feedback); how a unit that can't aim
+  from where it stands finds its spot, and what one with none does (the design leaves it to the Director;
+  `orders/aim.rs`); a queued Attack or Follow whose target, a unit, is out of its owner's sight when its turn comes
+  completes at once, as one lost from vision .
 - **Auto-targeting switch**: `DebugCommand::SetAutoTargeting { on }` (`Sim::auto_targeting`, hashed state) turns
   every scan off or on, for tests and QA runs about movement between hostile units; `TestSim::without_auto_
   targeting()` schedules it for tick 1. Attack orders work either way.

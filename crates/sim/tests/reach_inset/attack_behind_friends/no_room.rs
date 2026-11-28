@@ -10,9 +10,8 @@
 //!
 //! An idle unit then takes the target again by itself after 32 ticks (`systems/controls/behaviors.md >
 //! BaseAutoTargeting > Unreachable auto-targets`), and fires once it is in range. An AttackMove treats the chase it
-//! gave
-//! up as one it can't finish: it walks on along its leg, and takes the target again only within weapon range, or once
-//! it has moved or the known obstacles have changed (`orders::reach`).
+//! gave up as one it can't finish: it walks on along its leg, and takes the target again only within weapon range, or
+//! once it has moved or the known obstacles have changed (`orders::reach`).
 
 use super::*;
 const GIVE_UP_TICKS: sc_sim::Tick = sc_sim::tuning::movement::BUILTIN.give_up_ticks();

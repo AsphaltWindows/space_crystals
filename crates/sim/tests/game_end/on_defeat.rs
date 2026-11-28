@@ -38,8 +38,7 @@ fn a_defeated_players_units_become_neutral_and_idle() {
         stood.push(unit.pos);
     }
     // Nobody's eyes: no source of player 2's sees a tile, so their tiles are Visible only for the fog delay, and they
-    // keep
-    // no planning grid (no unit of theirs walks).
+    // keep no planning grid (no unit of theirs walks).
     let vision = t.sim().vision().player(P2).unwrap();
     let map = t.sim().map();
     let tiles = (0..map.height() as i32).flat_map(|y| (0..map.width() as i32).map(move |x| TilePos::new(x, y)));

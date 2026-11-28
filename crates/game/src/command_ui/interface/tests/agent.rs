@@ -22,8 +22,7 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
 }
 
 /// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState`: A awaits the target of an Attack. D, Repair,
-/// awaits
-/// its target, with no price. W enters the Tunnel's placement for the one Agent of the ActiveGroup, its price in
+/// awaits its target, with no price. W enters the Tunnel's placement for the one Agent of the ActiveGroup, its price in
 /// Supplies shown, and no other button has a price. The Agent offers no Build of a Laser Turret, in any state (the
 /// Tunnel's ExpandMenu does, `super::expansions`).
 #[test]

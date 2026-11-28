@@ -103,10 +103,9 @@ fn the_drone_attacks_no_air_unit() {
     assert_eq!(object(t.sim(), drone).hp, Some(30.0), "still out");
 }
 
-/// The drone can be shot down, but only by attacks that can hit air: player 2's Peacekeeper (2), whose rifle
-/// hits the ground only, ordered to Attack the hovering drone, never hits it; three Rocketmen (3 to 5), Universal,
-/// shoot
-/// it down. It dies of its wounds (`SimEvent::Died`, no fall and no explosion), and its operator is free.
+/// The drone can be shot down, but only by attacks that can hit air: player 2's Peacekeeper (2), whose rifle hits the
+/// ground only, ordered to Attack the hovering drone, never hits it; three Rocketmen (3 to 5), Universal, shoot it
+/// down. It dies of its wounds (`SimEvent::Died`, no fall and no explosion), and its operator is free.
 #[test]
 fn rocketmen_shoot_the_drone_down_and_peacekeepers_cant() {
     let mut t = field(|mut builder| {

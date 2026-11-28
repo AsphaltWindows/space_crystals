@@ -1,16 +1,14 @@
 //! Crushing in a game (`systems/units.md > UnitCollision > Crushing`, `docs/movement.md > 6.13`), played through the
-//! gate with the Hand of Heaven
-//! (`factions/cults/units/hand_of_heaven.md`: a TrackedVehicle, 64 × 40 su, MaxSpeed 5, ReverseMaxSpeed 2.5) among
-//! Light Infantry (the Peacekeeper and the Recruit, 24 × 24 su, Crushable) and the Guard (Heavy Infantry, 36 × 36 su,
-//! cannot be crushed). Auto-targeting is off: nothing here dies of damage. `TestSim` checks the invariants after
-//! every tick, the no-overlap invariant I1 among them: a crushed unit is out of the game by the end of the tick it
-//! was crushed in, so no exception is needed.
+//! gate with the Hand of Heaven (`factions/cults/units/hand_of_heaven.md`: a TrackedVehicle, 64 × 40 su, MaxSpeed 5,
+//! ReverseMaxSpeed 2.5) among Light Infantry (the Peacekeeper and the Recruit, 24 × 24 su, Crushable) and the Guard
+//! (Heavy Infantry, 36 × 36 su, cannot be crushed). Auto-targeting is off: nothing here dies of damage. `TestSim`
+//! checks the invariants after every tick, the no-overlap invariant I1 among them: a crushed unit is out of the game by
+//! the end of the tick it was crushed in, so no exception is needed.
 //!
 //! One test binary:
-//! - `braking`: a tank sent onto a spot covered by enemy Peacekeepers crushes those it overlaps
-//!   and then blocks the others; one given Stop just before enemy infantry coasts into it and crushes it; one braking
-//!   to
-//!   set off the other way crushes what it brakes into;
+//! - `braking`: a tank sent onto a spot covered by enemy Peacekeepers crushes those it overlaps and then blocks the
+//!   others; one given Stop just before enemy infantry coasts into it and crushes it; one braking to set off the other
+//!   way crushes what it brakes into;
 //! - `spin`: an enemy Light Infantry against a stopped tank's side dies as the
 //!   tank turns to face it; an own Recruit there stops the turn at contact, and nobody dies; a tank that stands and
 //!   doesn't turn lets no enemy infantry walk into it;

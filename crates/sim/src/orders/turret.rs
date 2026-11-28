@@ -1,9 +1,8 @@
 //! A unit's turret's behaviour in phase 5a — `systems/controls/behaviors.md > TurretBehavior`: a turret with a locked
-//! target engages it; one with none autonomously scans for and engages the best available target within range and
-//! turn angle. It runs for every
-//! unit with a turret (`combat::turret`), right after its base's behaviour ([`run`]), whatever that is: during a Move
-//! too (`systems/controls/behaviors.md > BaseAutoTargeting > Not active during`): a turret unit's autonomous scanning
-//! still operates independently via TurretBehavior. It never moves the unit or stops it.
+//! target engages it; one with none autonomously scans for and engages the best available target within range and turn
+//! angle. It runs for every unit with a turret (`combat::turret`), right after its base's behaviour ([`run`]), whatever
+//! that is: during a Move too (`systems/controls/behaviors.md > BaseAutoTargeting > Not active during`): a turret
+//! unit's autonomous scanning still operates independently via TurretBehavior. It never moves the unit or stops it.
 
 use super::world::{Scan, Unit, View, World};
 use crate::combat::{domain_allows, turret};
@@ -16,17 +15,17 @@ use crate::defs::{AttackAttrs, TurretAttrs};
 /// - **When a lock ends** (`systems/controls/commands.md > TurretCommandState > When a lock ends`): a turret keeps
 ///   a lock **while its base is engaging that target**, or otherwise **while it can
 ///   fire at it**: in range, in its arc, and seen by its owner. When neither holds, it drops the lock and scans for a
-///  new target in the same tick. Its base engages that very object (`AttackState::target`: its Attack's,
+///   new target in the same tick. Its base engages that very object (`AttackState::target`: its Attack's,
 ///   AttackMove's CurrentTarget, the enemy its idle auto-targeting acquired) until the engagement's own rules end it
 ///   (out of sight, beyond the leash, destroyed); any other LockedTarget, one its scan locked or one an order before
-///  left it, it keeps while it can fire at it ([`fireable`]): a Move keeps a lock set by an earlier Attack, friendly
-///  or enemy, for as long as the turret can fire at it (firing on the move). A Stop clears it, and the turret scans
-///  in that tick (`orders::run::start`: **Stop clears the lock**).
+///   left it, it keeps while it can fire at it ([`fireable`]): a Move keeps a lock set by an earlier Attack, friendly
+///   or enemy, for as long as the turret can fire at it (firing on the move). A Stop clears it, and the turret scans
+///   in that tick (`orders::run::start`: **Stop clears the lock**).
 /// - **With nothing locked it scans** (`systems/controls/behaviors.md > TurretAutonomousScanning`, [`World::turret_pick`])
 ///   and locks what it finds (step 4: the selected target becomes the lock); nothing found,
 ///   it stays inactive (step 5). Nothing while auto-targeting is off (`DebugCommand::SetAutoTargeting`).
 /// - **While an Attack Ground engages a location**, nothing: `systems/controls/command_behaviors.md >
-///  AttackingLocation`: TurretCommandState.LockedTarget is not set (turret fires at location, not a unit).
+///   AttackingLocation`: TurretCommandState.LockedTarget is not set (turret fires at location, not a unit).
 /// - **A unit that can't attack now** (its Riot Shield up, `Unit::attrs`) locks nothing.
 pub(super) fn run(unit: &mut Unit, world: &World) {
     let Some(turret) = unit.turret() else {

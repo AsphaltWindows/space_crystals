@@ -31,13 +31,11 @@ fn gaps(ticks: &[Tick], from: Tick, to: Tick) -> Vec<Tick> {
 }
 
 /// Inspire next to Recruits: they move and punch faster for 10 s. Player 1's Prayer-mobile (1) has two Recruits beside
-/// it
-/// (2, 3) and a third (4) punching player 2's Storage (5) west of it, every 12 ticks
-/// (`factions/cults/units/recruit.md`:
-/// Aim 2, Firing 8, Cooldown 1, Reload 1). With its 75, at the end of tick 800, it casts Inspire in tick 801, and the
-/// two beside it walk east from then on: all three get the buff, until tick 961, the vehicle none. Each walker covers
-/// 5.5 su a tick, 4 + 1.5, to the end of tick 960, and 4 from tick 961; the third punches every 9 ticks, 12 × 0.75,
-/// while the buff lasts, and every 12 again once it is over.
+/// it (2, 3) and a third (4) punching player 2's Storage (5) west of it, every 12 ticks
+/// (`factions/cults/units/recruit.md`: Aim 2, Firing 8, Cooldown 1, Reload 1). With its 75, at the end of tick 800, it
+/// casts Inspire in tick 801, and the two beside it walk east from then on: all three get the buff, until tick 961, the
+/// vehicle none. Each walker covers 5.5 su a tick, 4 + 1.5, to the end of tick 960, and 4 from tick 961; the third
+/// punches every 9 ticks, 12 × 0.75, while the buff lasts, and every 12 again once it is over.
 #[test]
 fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
     let mut t = versus(Faction::Cults, 40, 20)
@@ -102,8 +100,7 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
 ///   attack speed;
 /// - the Plain Recruit moves at 5.5 and fires in 5 frames, its cycle 9;
 /// - the Improved Metabolism one moves at 6.5, its own 5 and the buff's 1.5 (different sources add up), and its cycle
-///   of
-///   10 becomes 8, 7.5 rounded up (`factions/cults/augmentation.md`);
+///   of 10 becomes 8, 7.5 rounded up (`factions/cults/augmentation.md`);
 /// - player 2's Recruit, the Seeker, the vehicle itself and the Recruit outside the circle get nothing.
 ///
 /// A recast 80 ticks later, with the 77.5 left, restarts each buff for 10 s from it, one buff each, the speeds as

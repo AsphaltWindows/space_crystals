@@ -89,10 +89,8 @@ tunables! {
     yield_centred_su: f32 = 4.0,
 
     /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: the longest sidestep of a yielding
-    /// unit,
-    /// in widths of its own silhouette. A placeholder, TBD in the design. The unit steps only as far as the mover's
-    /// lane
-    /// needs, up to this.
+    /// unit, in widths of its own silhouette. A placeholder, TBD in the design. The unit steps only as far as the
+    /// mover's lane needs, up to this.
     yield_sidestep_widths: f32 = 1.0,
 
     /// Friendly yielding: the shortest sidestep, space units. Placeholder (not in the design): one, so that a

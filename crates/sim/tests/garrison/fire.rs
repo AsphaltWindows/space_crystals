@@ -257,9 +257,9 @@ fn disciples_inside_dont_fire_and_a_recruit_with_them_does() {
 /// `factions/cults/structures/garrison.md > Garrisoning > Targets`: each unit inside picks its own target by the normal
 /// targeting rules (as the Laser Turret: factions/syndicate/structures/laser_turret.md > Targeting), and keeps its
 /// target while the target stays valid and in range. A Militant and a Recruit inside, and a target 4.5 grid units off
-/// the footprint, which only the
-/// Militant reaches (5 to the Recruit's 4): the Militant fires at it, the Recruit at nothing. A second target 3.5 off
-/// it comes: the Recruit takes it, and the Militant keeps its own, though the new one is closer.
+/// the footprint, which only the Militant reaches (5 to the Recruit's 4): the Militant fires at it, the Recruit at
+/// nothing. A second target 3.5 off it comes: the Recruit takes it, and the Militant keeps its own, though the new one
+/// is closer.
 #[test]
 fn each_unit_inside_picks_its_own_target() {
     let mut t = base().start();

@@ -55,8 +55,7 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
         }),
         tunnel_space_cost: Some(1), // TunnelSpaceCost - 1
         // `> Gathering`: the Drone's job rules apply to Agents, with two exceptions: Agents share patches (no occupancy
-        // rule),
-        // and there is no Set Drop-off command.
+        // rule), and there is no Set Drop-off command.
         worker: Some(WorkerDef {
             // `> Gathering > Space Crystals`
             crystals: LoadDef {
@@ -91,13 +90,11 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             // Construction`: only Tunnels build turrets).
             builds: &[ObjectKind::Tunnel],
             // `> Tunnel Construction Flow`: one Agent builds a site, from inside it: the partially-built Tunnel appears
-            // at the
-            // location with the Agent inside it.
+            // at the location with the Agent inside it.
             shares_builds: false,
         }),
         // `> Repair`: Agents can repair own Tunnels and Laser Turrets, but not expansions; Laser Turrets cost Space
-        // Crystals to
-        // repair, Tunnels are repaired for free.
+        // Crystals to repair, Tunnels are repaired for free.
         repairs: Some(RepairDef {
             targets: RepairTargets::Kinds(&[
                 (ObjectKind::Tunnel, RepairPayment::Free),
@@ -120,8 +117,7 @@ mod tests {
 
     /// A 36×36 HeavyInfantry unit, MaxHP 75, PointArmor 1, FullArmor 1, SightRange 5, TunnelSpaceCost 1, Groupable
     /// false, MaxSpeed 6, no turret, with its pistol (the numbers are placeholders): FullyConnected Ranged, ground
-    /// only,
-    /// single target, 5 damage at up to 2 grid units, one shot every 20 frames.
+    /// only, single target, 5 damage at up to 2 grid units, one shot every 20 frames.
     #[test]
     fn the_agent_follows_the_design() {
         let agent = ObjectKind::Agent.def();

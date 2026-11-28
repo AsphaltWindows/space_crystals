@@ -25,14 +25,13 @@
 //!   `factions/cults/structures/recruitment_hall.md > BaseUnitControlCapacity - 20`): the claimed tiles over the
 //!   area's, and BaseUnitControlCapacity times that, rounded down everywhere (33 claimed tiles of 100 gives 6.6, so
 //!   6): a Hall produces while its usage is below the rounded figure.
-//! - **Usage** ([`Lineages`], `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`):
-//!   each entry of a unit's lineage is a point of Unit Control at the Hall it names, a Hall's
-//!   LocalUnitControlUsage being the entries that name it over every unit, those held off the map included, and its
-//!   Recruit in production. An entry whose Hall is gone is an orphaned point
-//!   (`factions/cults/structures/recruitment_hall.md > On Destruction`), and so is every point of the cost of a Cults
-//!   unit without a lineage, a map's or a debug spawn's. A player's used Unit Control is their Halls' usage plus
-//!   their orphaned points
-//!   (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`, `economy::army`).
+//! - **Usage** ([`Lineages`], `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`): each entry of a
+//!   unit's lineage is a point of Unit Control at the Hall it names, a Hall's LocalUnitControlUsage being the entries
+//!   that name it over every unit, those held off the map included, and its Recruit in production. An entry whose Hall
+//!   is gone is an orphaned point (`factions/cults/structures/recruitment_hall.md > On Destruction`), and so is every
+//!   point of the cost of a Cults unit without a lineage, a map's or a debug spawn's. A player's used Unit Control is
+//!   their Halls' usage plus their orphaned points (`factions/cults/structures/recruitment_hall.md > Cults Unit Control
+//!   HUD Display`, `economy::army`).
 //! - **The placement preview** ([`preview`]; `factions/cults/structures/recruitment_hall.md > Recruitment
 //!   Area display`): the tiles of a Hall being placed as the Halls its player knows of would leave them, and the
 //!   Effectiveness it would have.

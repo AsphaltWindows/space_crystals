@@ -10,16 +10,13 @@ tunables! {
     queue_limit: usize = 20,
 
     /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a Release is very fast, 4
-    /// frames
-    /// (placeholder).
+    /// frames (placeholder).
     release_frames: u32 = 4,
 
     /// **Placeholder (not in the design: how finely a released vehicle looks round its taken rally point)**, space
     /// units: the search for the free spot nearest the point where it fits (`core/entities.md > Entrance and exit >
-    /// Exit
-    /// Doorway` point 7, `sim/producers/park.rs`) tries the rings round the point this far apart, and the points of
-    /// each
-    /// ring this far apart along it.
+    /// Exit Doorway` point 7, `sim/producers/park.rs`) tries the rings round the point this far apart, and the points
+    /// of each ring this far apart along it.
     parking_step_su: f32 = 8.0,
 
     /// **Placeholder (not in the design: how far from its taken rally point a released vehicle may park)**, grid units:

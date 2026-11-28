@@ -25,8 +25,7 @@ fn base_flags_follow_the_design() {
     let crushable: Vec<UnitBase> = UnitBase::ALL.into_iter().filter(|b| b.def().crushable).collect();
     assert_eq!(crushable, [UnitBase::LightInfantry]);
     // `systems/units.md > UnitCollision > Crushing`: TrackedVehicle, Mech, and a DrillUnit in its above-ground mode;
-    // the
-    // DrillUnit has no such mode yet, and underground it never crushes.
+    // the DrillUnit has no such mode yet, and underground it never crushes.
     let crushers: Vec<UnitBase> = UnitBase::ALL.into_iter().filter(|b| b.def().crushes).collect();
     assert_eq!(crushers, [UnitBase::TrackedVehicle, UnitBase::Mech]);
     let air: Vec<UnitBase> = UnitBase::ALL

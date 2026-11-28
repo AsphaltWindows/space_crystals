@@ -147,10 +147,9 @@ impl Tracked {
     /// rest is. One that backing off doesn't free stops at contact and creeps one tick's acceleration toward `dir`, as
     /// far as its Silhouette lies free where the spin stopped (`World::clear`, `World::shuffle`): as a spin at rest cut
     /// on a path takes the rules' step along its way (module docs), since blocked units creep and turn out of the
-    /// contact
-    /// rather than freeze. A hull 64 × 40 centred on a tile beside a wall
-    /// turns only some 26° either way before a corner meets it. Returns where it stands then, and the unit that stopped
-    /// a spin that backing off didn't free, if a unit did rather than the tiles; `touched` is scratch.
+    /// contact rather than freeze. A hull 64 × 40 centred on a tile beside a wall turns only some 26° either way before
+    /// a corner meets it. Returns where it stands then, and the unit that stopped a spin that backing off didn't free,
+    /// if a unit did rather than the tiles; `touched` is scratch.
     pub(super) fn spin(
         &self,
         from: Vec2,

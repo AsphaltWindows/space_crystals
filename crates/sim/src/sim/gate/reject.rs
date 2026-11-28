@@ -126,8 +126,7 @@ pub enum Reject {
     NotATunnel(ObjectId),
     /// The target of an Enter, or a carrier an Unload All names, is a Docked carrier that isn't docked
     /// (`crate::carry::docked`; `systems/mechanics/carrying.md > Docked carrier`: it loads and unloads only while
-    /// landed
-    /// on one of its own structures): a Pilgrim in flight.
+    /// landed on one of its own structures): a Pilgrim in flight.
     NotDocked(ObjectId),
     /// The Tunnel's tier lets none of the units an Enter names into the network, or not a unit of the kind an Eject
     /// names out of it (`factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`): an air
@@ -144,11 +143,10 @@ pub enum Reject {
     /// (`systems/controls/commands.md > AttackGround`: needs an AttackType with CanTargetGround;
     /// `combat::can_target_ground`).
     CannotTargetGround,
-    /// None of the units an Attack names has a weapon that can hit its target, an object of a domain no
-    /// weapon of theirs targets (`systems/combat.md > ValidTarget` 3: Ground attacks hit Ground and surfaced
-    /// Underground
-    /// units, Air attacks Air units, Universal attacks any unit;
-    /// `combat::domain_allows`): a Twister's anti-air machine gun at a Peacekeeper.
+    /// None of the units an Attack names has a weapon that can hit its target, an object of a domain no weapon of
+    /// theirs targets (`systems/combat.md > ValidTarget` 3: Ground attacks hit Ground and surfaced Underground units,
+    /// Air attacks Air units, Universal attacks any unit; `combat::domain_allows`): a Twister's anti-air machine gun at
+    /// a Peacekeeper.
     CannotHit(ObjectId),
     /// The Tunnel performs an operation already (`factions/syndicate/tunnels.md > Construction and Upgrade
     /// Rules`: "A Tunnel can only perform one operation at a time"; `tunnel::Operation`).
@@ -175,25 +173,22 @@ pub enum Reject {
     /// > Entering pool buildings`: it can't be entered, and a right-click on it Assists).
     UnderConstruction(ObjectId),
     /// The building takes none of the units an Enter names (`systems/controls/commands.md > Enter`: the Cults Armory
-    /// and
-    /// Cathedral take Recruits only; `HoldsDef::accepts`). Or the carrier (`crate::carry`): the
-    /// Subterranean Transport carries infantry only.
+    /// and Cathedral take Recruits only; `HoldsDef::accepts`). Or the carrier (`crate::carry`): the Subterranean
+    /// Transport carries infantry only.
     NotAccepted(ObjectId),
     /// None of the objects a holding command, or a Release, names holds units (or exists any
     /// more): `crate::holding`. Or none of those that do takes it: a Release at buildings none of which trains
     /// the units inside (`holding::trains`), a `HoldCommand::ReleaseOne` at buildings none of which is a tech building
     /// (`holding::staffed`).
     NoHolders,
-    /// An Eject All to buildings none of which has a unit in its pool
-    /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: available only while StoredRecruits is
-    /// not
-    /// empty). Or an Unload All to carriers none of which has a passenger aboard (`crate::carry`).
+    /// An Eject All to buildings none of which has a unit in its pool (`factions/cults/structures/armory.md >
+    /// ObjectInterfaceState[Armory]`: available only while StoredRecruits is not empty). Or an Unload All to carriers
+    /// none of which has a passenger aboard (`crate::carry`).
     NothingInside,
     /// The target of an Assist is no site of the player's that its builders build from outside
     /// (`factions/cults/economy.md > Assist Construction Command`; `factions/cults/economy.md > Cults Building
-    /// Mechanics >
-    /// Group construction rules`: an Assist targets only a building already under construction, not a ghost whose order
-    /// hasn't started).
+    /// Mechanics > Group construction rules`: an Assist targets only a building already under construction, not a ghost
+    /// whose order hasn't started).
     NotASite(ObjectId),
     /// None of the buildings a TrainFrom or a Release names has enough free units of this kind inside: the
     /// unit's Unit Control cost of them, one for a Release (`Refusal::NoRecruit`; `factions/cults/structures/README.md
@@ -265,10 +260,9 @@ pub enum Reject {
     /// Every unit of a Buy that has a stock is buying one already (refused while a purchase
     /// runs).
     PurchaseUnderWay,
-    /// Every unit of the command has its drone out (`crate::tether`; `factions/gdo/units/drone_operator.md`):
-    /// a Buy (Build Drone starts only once the operator's drone has ended), a Launch (one drone at a time per
-    /// operator),
-    /// and an order that would move it (the operator can't move while it has a drone active).
+    /// Every unit of the command has its drone out (`crate::tether`; `factions/gdo/units/drone_operator.md`): a Buy
+    /// (Build Drone starts only once the operator's drone has ended), a Launch (one drone at a time per operator), and
+    /// an order that would move it (the operator can't move while it has a drone active).
     DroneOut,
     /// None of the units of a Launch has an item in its stock to launch (`crate::stock`).
     StockEmpty,
@@ -276,8 +270,7 @@ pub enum Reject {
     /// (`factions/gdo/structures/airfield.md > Aircraft Support`: an Airfield can't queue another aircraft if its
     /// assignments plus the aircraft already in its production queue would exceed 4), or for any of the aircraft a
     /// Rebase names that it doesn't hold yet (`systems/mechanics/aircraft_landing.md > Assigned base`: the Airfield
-    /// must
-    /// have room, its assignments plus its production queue fewer than 4).
+    /// must have room, its assignments plus its production queue fewer than 4).
     AirfieldFull,
     /// A Rebase's target isn't an Airfield of the player's in operation (`crate::aircraft::is_airfield`).
     NotAnAirfield(ObjectId),
@@ -303,9 +296,8 @@ pub enum Reject {
     IllusionsCantCast,
     /// Every unit a toggle would switch on has an empty tank (`crate::patches`;
     /// `factions/syndicate/units/shadebringer.md > Charges and recharging`: an ability whose tank runs empty switches
-    /// off
-    /// and stays off until the tank has some charge again): what greys a Shadebringer's
-    /// R once its Sludge's tank is empty.
+    /// off and stays off until the tank has some charge again): what greys a Shadebringer's R once its Sludge's tank is
+    /// empty.
     TankEmpty,
     /// The target of a Pick Up Supplies or of a Schedule Deliveries is no Supply Delivery Station, as the
     /// player knows it (`crate::supply_run`; `factions/gdo/units/supply_chopper.md > AwaitingTarget[PickUpSupplies]
@@ -353,8 +345,7 @@ pub enum Reject {
     Relaying,
     /// Every unit of an Amplify relays to a Prism with no active target (`crate::relay`;
     /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: Amplify needs a target Prism with
-    /// an
-    /// active target).
+    /// an active target).
     NoRelayTarget,
 }
 

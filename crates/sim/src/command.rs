@@ -96,22 +96,19 @@ pub enum TunnelCommand {
     /// units queued before it are out and the exit spot is clear.
     Eject { kind: ObjectKind },
     /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: the Tunnel builds an expansion of `kind`
-    /// with the top-left tile of its
-    /// footprint at `origin`, turned by `orientation`, in its Tunnel Area, as its one operation, paid at once
-    /// (`sim/expansions.rs`).
+    /// with the top-left tile of its footprint at `origin`, turned by `orientation`, in its Tunnel Area, as its one
+    /// operation, paid at once (`sim/expansions.rs`).
     Expand {
         kind: ObjectKind,
         origin: TilePos,
         orientation: BuildingOrientation,
     },
-    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: the Tunnel
-    /// upgrades to the tier above its own as its
-    /// one operation, paid at once (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`),
-    /// if its larger area is clear by the truth (`sim/upgrades.rs`).
+    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: the Tunnel upgrades to the tier above its
+    /// own as its one operation, paid at once (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`), if its
+    /// larger area is clear by the truth (`sim/upgrades.rs`).
     Upgrade,
     /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: cancels whatever operation the Tunnel is
-    /// running: an
-    /// expansion under construction is cancelled as by its own Cancel Construction, an upgrade refunded at
+    /// running: an expansion under construction is cancelled as by its own Cancel Construction, an upgrade refunded at
     /// the current top price.
     Cancel,
 }
@@ -124,11 +121,9 @@ pub enum HoldCommand {
     /// pool, and is only available if that is not empty (`factions/cults/structures/armory.md >
     /// ObjectInterfaceState[Armory]`).
     EjectAll,
-    /// A tech building's A/S/D/F (`factions/cults/structures/README.md > Choosing Recruits, Release and
-    /// Eject All`): the unit of
-    /// this kind that entered first leaves through the exit doorway at once, as an ejected one does (`sim/holding.rs`).
-    /// A
-    /// pool building releases by its queue instead (`ProductionCommand::Release`).
+    /// A tech building's A/S/D/F (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`):
+    /// the unit of this kind that entered first leaves through the exit doorway at once, as an ejected one does
+    /// (`sim/holding.rs`). A pool building releases by its queue instead (`ProductionCommand::Release`).
     ReleaseOne(RecruitKind),
 }
 
@@ -150,10 +145,9 @@ pub enum Ability {
     /// frames (`crate::conversion`). Its orders stay (`factions/colonists/units/weapon_conversion.md > Orders are
     /// kept`).
     Convert,
-    /// `factions/gdo/units/drone_operator.md > Drone Stock`: each unit buys
-    /// one item more for its stock (`crate::stock`), paid at the press, over its type's frames. Its orders stay.
-    /// Refused
-    /// while its stock is full, while it buys one, and while its drone is out.
+    /// `factions/gdo/units/drone_operator.md > Drone Stock`: each unit buys one item more for its stock
+    /// (`crate::stock`), paid at the press, over its type's frames. Its orders stay. Refused while its stock is full,
+    /// while it buys one, and while its drone is out.
     Buy,
     /// `factions/cults/units/disciple.md > Spells > Mirage`: an instant spell (`crate::mirage`): each unit pays its
     /// cost, ends its Shroud channel and makes its new illusions, its old ones vanishing. Its other orders stay.

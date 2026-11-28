@@ -180,8 +180,7 @@ fn rally_markers(app: &App) -> Vec<RallyIndicator> {
 /// while there is no operation to cancel. A greyed button says why. E opens the EjectMenu, the Agent's, the Guard's and
 /// the Grenadier's tiles in that order, each there with a count of 0 and greyed while the network has none of its type,
 /// saying so; Z goes back, as Escape does, and a right-click, the Tunnel's, does nothing and leaves the menu open.
-/// While
-/// the Tunnel is selected its area shows, and it hides with the selection.
+/// While the Tunnel is selected its area shows, and it hides with the selection.
 #[test]
 fn the_tunnel_has_its_letters_and_e_opens_the_eject_menu() {
     use ButtonLook::{Common, Disabled};
@@ -323,8 +322,7 @@ fn the_eject_menu_counts_the_network_and_q_ejects_the_oldest_agent() {
 /// `Requires an Optics Lab` by the gate while the player owns none), E Build Grenadier (greyed `Requires a Chemical
 /// Plant` by the gate while the player owns none), X Cancel Production and C Set Rally Point. A Hideout rallied on
 /// another Hideout has its produced Guard come out of the parent Tunnel and stand over the other Hideout (an Agent
-/// here:
-/// the Guard needs an Optics Lab), the rally marker over the other Hideout; rallied on a Tunnel, the Guard stays
+/// here: the Guard needs an Optics Lab), the rally marker over the other Hideout; rallied on a Tunnel, the Guard stays
 /// inside.
 #[test]
 fn the_hideout_has_its_letters_and_rallies_on_a_hideout_or_a_tunnel() {

@@ -45,8 +45,7 @@ pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
             .unwrap_or_else(|| panic!("{name}: its occupants fire, none inside"));
         assert!(structure.attack.is_none(), "{name}: fires itself and its occupants");
         // A kind inside fires its stand-in's attack, or its own, or nothing (Disciples and illusions don't fire from
-        // inside:
-        // they are only sheltered): every stand-in has an attack, and some kind inside fires.
+        // inside: they are only sheltered): every stand-in has an attack, and some kind inside fires.
         for &(kind, stand_in) in fire.stand_in {
             let weapon = combat::weapon_of(stand_in);
             assert!(

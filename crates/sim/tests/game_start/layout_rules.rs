@@ -4,12 +4,11 @@
 
 use super::*;
 
-/// A layout follows its faction's placement rules minus sight, on any map
-/// (`core/map_editor.md > Starting Layouts > Layout validation`). The GDO's Extraction Facility and plates need a tile
-/// in the build area
-/// of the Deployment Center in the same layout, not of one pre-placed for the slot; a structure can't cover a unit;
-/// starting units can't stand on impassable ground; and there is no other check: a Deployment Center that sees none
-/// of its plates' patches is fine. Layouts of different factions may overlap.
+/// A layout follows its faction's placement rules minus sight, on any map (`core/map_editor.md > Starting Layouts >
+/// Layout validation`). The GDO's Extraction Facility and plates need a tile in the build area of the Deployment Center
+/// in the same layout, not of one pre-placed for the slot; a structure can't cover a unit; starting units can't stand
+/// on impassable ground; and there is no other check: a Deployment Center that sees none of its plates' patches is
+/// fine. Layouts of different factions may overlap.
 #[test]
 fn each_layout_follows_its_factions_placement_rules_without_sight() {
     // 40 × 12, a cliff at (30, 9).

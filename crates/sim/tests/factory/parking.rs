@@ -75,13 +75,12 @@ fn five_raptors_and_five_twisters_park_round_the_default_rally_point() {
     );
 }
 
-/// With the point cleared, the stall stays the player's (`core/entities.md > Entrance and exit > Exit Doorway` point
-/// 7: a cleared vehicle building leaves the stall to the player): the new Factory's rally point cleared by Set Rally
-/// Point on itself, as a right-click on it
-/// does, and three Raptors queued, the first drives straight out of side B and parks just clear of it; the second
-/// comes out behind it, fully inside the doorway, touching it, and stands there; the third waits inside, the Factory
-/// waiting, for as long as the player leaves them. Moved off by the player, the first makes way, and the third comes
-/// out.
+/// With the point cleared, the stall stays the player's (`core/entities.md > Entrance and exit > Exit Doorway` point 7:
+/// a cleared vehicle building leaves the stall to the player): the new Factory's rally point cleared by Set Rally Point
+/// on itself, as a right-click on it does, and three Raptors queued, the first drives straight out of side B and parks
+/// just clear of it; the second comes out behind it, fully inside the doorway, touching it, and stands there; the third
+/// waits inside, the Factory waiting, for as long as the player leaves them. Moved off by the player, the first makes
+/// way, and the third comes out.
 #[test]
 fn with_the_rally_point_cleared_the_stall_stays_the_players() {
     let mut t = works(0);

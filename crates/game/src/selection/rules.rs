@@ -78,8 +78,7 @@ impl ControlState {
     }
 
     /// `> MapClickSelection`: a click at the view point `at` on the map, `double` for the second click of a
-    /// double-click;
-    /// `visible` is the world view (view space). On an own object, a unit or a building:
+    /// double-click; `visible` is the world view (view space). On an own object, a unit or a building:
     /// - a plain click selects that object alone;
     /// - Shift toggles it: out of the selection if it is in, else in, by [`ControlState::add_to_selection`];
     /// - Ctrl, or a double-click (the same as a Ctrl-click), selects all own objects of its type on screen, of that
@@ -89,12 +88,10 @@ impl ControlState {
     ///   double-click counts as a Ctrl-click (placeholder reading: the design doesn't give that combination).
     ///
     /// Units and buildings may mix, as own objects may (`> Selection > Constraints`). Any click on another object
-    /// selects
-    /// that object alone, so an enemy or a neutral object is always alone, also when the click is modified.
+    /// selects that object alone, so an enemy or a neutral object is always alone, also when the click is modified.
     ///
     /// On empty ground (`> BoxSelection > Empty clicks and boxes`): a plain click clears the selection; a Shift-, Ctrl-
-    /// or
-    /// Ctrl+Shift-click changes nothing. Says whether the selection changed.
+    /// or Ctrl+Shift-click changes nothing. Says whether the selection changed.
     pub fn click(&mut self, objects: &Selectables, at: Vec2, roles: ClickRoles, double: bool, visible: Rect) -> bool {
         let Some(target) = objects.at(at) else {
             return !roles.toggle && !roles.same_type && self.select(Selection::EMPTY);
@@ -122,13 +119,10 @@ impl ControlState {
     }
 
     /// `> BoxSelection`: the box (view space) selects what its highest tier holds ([`Selectables::in_box`]). A plain
-    /// box
-    /// replaces the selection with that, and one that holds nothing clears it (`> Empty clicks and boxes`). A Shift +
-    /// box
-    /// adds it instead (`> Shift + box (add)`), by [`ControlState::add_to_selection`], so one that holds nothing
-    /// changes
-    /// nothing. Ctrl doesn't change what a box does (placeholder: the design gives boxes no Ctrl). Says whether the
-    /// selection changed.
+    /// box replaces the selection with that, and one that holds nothing clears it (`> Empty clicks and boxes`). A
+    /// Shift + box adds it instead (`> Shift + box (add)`), by [`ControlState::add_to_selection`], so one that holds
+    /// nothing changes nothing. Ctrl doesn't change what a box does (placeholder: the design gives boxes no Ctrl). Says
+    /// whether the selection changed.
     pub fn select_box(&mut self, objects: &Selectables, rect: Rect, roles: ClickRoles) -> bool {
         let boxed = objects.in_box(rect);
         if roles.toggle {
@@ -148,14 +142,11 @@ impl ControlState {
     }
 
     /// The add inputs (`> BoxSelection > Shift + box (add)`, `> MapClickSelection`): adds the objects `ids` that the
-    /// player
-    /// may select to the selection, which keeps everything it holds and its ActiveGroup. Under the Constraints nothing
-    /// is
-    /// added when that would put a non-owned object together with others: neither another player's or a neutral object
-    /// into
-    /// a selection of own objects, nor anything into the selection of one non-owned object, which stays selected (`>
-    /// Adding to a non-owned selection`). A full selection ([`super::MAX_SELECTED`]) takes no more. Says whether the
-    /// selection changed.
+    /// player may select to the selection, which keeps everything it holds and its ActiveGroup. Under the Constraints
+    /// nothing is added when that would put a non-owned object together with others: neither another player's or a
+    /// neutral object into a selection of own objects, nor anything into the selection of one non-owned object, which
+    /// stays selected (`> Adding to a non-owned selection`). A full selection ([`super::MAX_SELECTED`]) takes no more.
+    /// Says whether the selection changed.
     pub fn add_to_selection(&mut self, ids: impl IntoIterator<Item = ObjectId>, objects: &Selectables) -> bool {
         let mut added: Vec<&Selectable> = ids
             .into_iter()
@@ -240,15 +231,14 @@ impl ControlState {
 
     /// `> Operations > Recall`: the group's objects replace the selection, its first group active. Destroyed objects
     /// have left the group already (`super::systems::sync_control_states`). A group holds own objects only, so its
-    /// recall
-    /// keeps the Constraints; one that wouldn't is refused all the same. A recall resets the ObjectInterfaceState to
-    /// DefaultState, also one that recalls exactly the current selection (`> ObjectInterfaceState`). The units inside a
-    /// Tunnel Network stay in their groups, and a recall selects only the members on the map
-    /// (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`). Recalling an empty group changes nothing, the
-    /// ObjectInterfaceState included (a placeholder rule: the design is silent), and nor does recalling a group none of
-    /// whose members is on the map, all inside the network, on a double tap the camera included
-    /// (`factions/syndicate/tunnels.md > Tunnel Network > On entering`): selection, panel and camera unchanged, like
-    /// recalling an empty group. Says whether the group had objects to recall.
+    /// recall keeps the Constraints; one that wouldn't is refused all the same. A recall resets the
+    /// ObjectInterfaceState to DefaultState, also one that recalls exactly the current selection (`>
+    /// ObjectInterfaceState`). The units inside a Tunnel Network stay in their groups, and a recall selects only the
+    /// members on the map (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`). Recalling an empty group
+    /// changes nothing, the ObjectInterfaceState included (a placeholder rule: the design is silent), and nor does
+    /// recalling a group none of whose members is on the map, all inside the network, on a double tap the camera
+    /// included (`factions/syndicate/tunnels.md > Tunnel Network > On entering`): selection, panel and camera
+    /// unchanged, like recalling an empty group. Says whether the group had objects to recall.
     pub fn recall_group(&mut self, group: ControlGroup, objects: &Selectables) -> bool {
         let ids: Vec<ObjectId> = self
             .groups

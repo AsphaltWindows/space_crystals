@@ -18,11 +18,9 @@ pub struct Strafe {
     /// The range a pass flies on to, space units: past its goal, the Glider holds its course until the distance from
     /// its Silhouette's edge to the goal's centre (`Shape::distance_to`) is more than this. The attack's Range, which
     /// its fire measures edge to edge (`systems/combat.md > Range Measurement`), as every other check of it does. The
-    /// pass
-    /// ends when the target's centre is out of weapon range, measured from the glider's edge
+    /// pass ends when the target's centre is out of weapon range, measured from the glider's edge
     /// (`systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception, step 3), so that the loop
-    /// is
-    /// the same size whatever the target.
+    /// is the same size whatever the target.
     pub range: f32,
     /// Where the run is.
     pub pass: Pass,

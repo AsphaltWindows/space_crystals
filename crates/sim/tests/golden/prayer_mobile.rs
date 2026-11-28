@@ -72,13 +72,12 @@ fn buffs(sim: &Sim, id: ObjectId) -> Vec<Buff> {
 ///
 /// At [`INSPIRE`] [`NORTH`] casts Inspire (`factions/cults/units/prayer_mobile.md > Placeholder stats`: every own
 /// infantry unit within 4 grid units of the vehicle gets +1.5 su/frame MaxSpeed for 10 s; Recruits also attack 25%
-/// faster): the four Recruits
-/// get it, and walk to the Temple at 5.5 su a tick and punch it every 9 ticks, until it ends. At [`CHARGE`] player 2's
-/// Recruits AttackMove onto the Militants, which shoot at them as they come; at [`SUPPRESS`], as they fight hand to
-/// hand, [`SOUTH`] casts Suppress (an arc of 90° total in front of the vehicle's current facing, 5 grid units long;
-/// units whose centre is inside can't attack for 4 s): every unit of the fight is in it, of both players
-/// (enemies and own alike), and none of them hits anything until it is over (but with a blow begun before it, which
-/// lands within a Recruit's FiringDuration, [`BLOW`]), when the fight goes on.
+/// faster): the four Recruits get it, and walk to the Temple at 5.5 su a tick and punch it every 9 ticks, until it
+/// ends. At [`CHARGE`] player 2's Recruits AttackMove onto the Militants, which shoot at them as they come; at
+/// [`SUPPRESS`], as they fight hand to hand, [`SOUTH`] casts Suppress (an arc of 90° total in front of the vehicle's
+/// current facing, 5 grid units long; units whose centre is inside can't attack for 4 s): every unit of the fight is in
+/// it, of both players (enemies and own alike), and none of them hits anything until it is over (but with a blow begun
+/// before it, which lands within a Recruit's FiringDuration, [`BLOW`]), when the fight goes on.
 pub(crate) fn cults_prayer_mobile() -> Game {
     let mut builder = (ScenarioBuilder::new(&open(30, 16)))
         .faction(P1, Faction::Cults)

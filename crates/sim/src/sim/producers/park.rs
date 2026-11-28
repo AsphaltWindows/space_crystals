@@ -9,8 +9,8 @@
 //!   point (`Sim::rally_order`): today the Factory's Raptor and Twister (`Sim::release_unit`) and the Chop Shop's
 //!   Seeker and Hand of Heaven, which its pool trains out of the Recruits it holds (`Sim::let_out`, [`Sim::park_out_of`]).
 //!   Not infantry, which yields; not a unit ejected or released unchanged; not a unit out of a portal's energy doorway,
-//!  nor one released into a Tunnel Network or onto a runway (Aircraft and units released underground (e.g.
-//!  Syndicate Tunnels) are not covered by this rule).
+//!   nor one released into a Tunnel Network or onto a runway (Aircraft and units released underground (e.g.
+//!   Syndicate Tunnels) are not covered by this rule).
 //! - **Its end**: the move stays the Move to the rally point that every released unit gets, its own destination
 //!   (`orders::Order::slot`, as the magic box gives each unit of a group its own) the spot it parks on. It travels
 //!   and arrives as any Move does (`systems/controls/command_behaviors.md > MovingToLocation`), and a player's Move,

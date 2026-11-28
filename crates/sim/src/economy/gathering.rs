@@ -19,10 +19,9 @@
 //!   counts its frames and, at DropOffDuration, credits the owner's bank (`SimEvent::ResourcesDelivered`). All bank
 //!   changes stay in the economy phase.
 //! - **Timing**, by the Director's convention for recipes (`docs/architecture/economy.md > Economy > Recipe timing`):
-//!   the frame
-//!   in which the behaviour starts the work counts. A worker that reaches its patch in phase 5a of tick `t` holds
-//!   its load at the end of tick `t + 31` and sets off in `t + 32`, when the patch is free again; one that reaches
-//!   its drop-off in tick `t` is paid at the end of `t + 1` and sets off in `t + 2`.
+//!   the frame in which the behaviour starts the work counts. A worker that reaches its patch in phase 5a of tick `t`
+//!   holds its load at the end of tick `t + 31` and sets off in `t + 32`, when the patch is free again; one that
+//!   reaches its drop-off in tick `t` is paid at the end of `t + 1` and sets off in `t + 2`.
 //! - **Depletion**: [`step`] returns the patches its loads emptied, and `Sim::step` takes them out through the removal
 //!   path, which opens their tiles and leaves the workers that gathered them heading for where they were. A patch under
 //!   a GDO plate stays (`factions/gdo/economy.md > ExtractionPlate`); for workers it is gone already.

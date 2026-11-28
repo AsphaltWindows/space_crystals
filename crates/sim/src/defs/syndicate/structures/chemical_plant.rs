@@ -27,8 +27,7 @@ pub(crate) const CHEMICAL_PLANT: ObjectDef = ObjectDef {
     // Expansions > High armor underground`).
     armor: Armor { point: 6.0, full: 24.0 },
     // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles;
-    // the
-    // flatness rule doesn't apply to them.
+    // the flatness rule doesn't apply to them.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -59,10 +58,8 @@ mod tests {
     use super::*;
 
     /// The stat block: the Optics Lab's placeholders, an underground structure, 2×2, HP 400, Groupable, no commands and
-    /// no
-    /// TechPrerequisite; built by a Tier 1 Tunnel for 150 Space Crystals in 400 frames, from 10% of its HP. An
-    /// expansion's
-    /// high armor, 6 / 24, no sight, and slopes allowed. Not given, so a placeholder: SymmetryType AAAA.
+    /// no TechPrerequisite; built by a Tier 1 Tunnel for 150 Space Crystals in 400 frames, from 10% of its HP. An
+    /// expansion's high armor, 6 / 24, no sight, and slopes allowed. Not given, so a placeholder: SymmetryType AAAA.
     #[test]
     fn the_chemical_plant_follows_the_design() {
         let def = ObjectKind::ChemicalPlant.def();

@@ -29,9 +29,8 @@ pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
     // n = 1 for a 1x1 structure). The underground armour is the pop-up's (`LASER_TURRET_POPUP`).
     armor: Armor { point: 1.0, full: 1.0 },
     // `> Pop-up turret`: it needs ground that is Buildable, flat and Drillable, to be able to rise: a surface
-    // structure's
-    // flat ground (`core/map.md > Elevation > Structures only on flat terrain`), and an expansion's Drillable
-    // (`placement::check`).
+    // structure's flat ground (`core/map.md > Elevation > Structures only on flat terrain`), and an expansion's
+    // Drillable (`placement::check`).
     needs_flat_ground: true,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -105,11 +104,9 @@ mod tests {
 
     /// The placeholder stats: a 1x1 structure of 300 HP on flat ground that sees 6 grid units, at the building armour
     /// rule's 1 / 1 raised, requiring an Optics Lab; its red laser hits ground and air for 24 at 5 grid units, one shot
-    /// in
-    /// 24 frames. A Tunnel builds it in 320 frames for 100 Space Crystals, from 10% of its HP, at any tier, and no
-    /// worker
-    /// does. It rises in 8 frames, retracts after 32 with no target, in 8, and has 6 / 6 underground. Not given, so
-    /// placeholders: Groupable, SymmetryType AAAA.
+    /// in 24 frames. A Tunnel builds it in 320 frames for 100 Space Crystals, from 10% of its HP, at any tier, and no
+    /// worker does. It rises in 8 frames, retracts after 32 with no target, in 8, and has 6 / 6 underground. Not given,
+    /// so placeholders: Groupable, SymmetryType AAAA.
     #[test]
     fn the_laser_turret_follows_the_design() {
         let def = ObjectKind::LaserTurret.def();

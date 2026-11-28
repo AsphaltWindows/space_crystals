@@ -4,11 +4,10 @@
 
 use super::*;
 
-/// A Chop Shop whose exit is walled off: the three tiles in front of side C are cliffs, so a Recruit released comes
-/// out fully inside its doorway and stands there for good (`core/entities.md > Structure Type > Exit Doorway`: if the
-/// way is blocked, it stops in the doorway), the doorway occupied. Six Recruits inside: a Release, then two Seekers.
-/// The first Seeker, trained, waits for the doorway, the second is in training, when the Chop Shop is destroyed (a
-/// debug
+/// A Chop Shop whose exit is walled off: the three tiles in front of side C are cliffs, so a Recruit released comes out
+/// fully inside its doorway and stands there for good (`core/entities.md > Structure Type > Exit Doorway`: if the way
+/// is blocked, it stops in the doorway), the doorway occupied. Six Recruits inside: a Release, then two Seekers. The
+/// first Seeker, trained, waits for the doorway, the second is in training, when the Chop Shop is destroyed (a debug
 /// removal): the first comes out a Seeker, of its two Recruits, inside the former footprint with its whole box, the
 /// second's Recruits and the free one as Recruits, all in the same tick; the second's 75 Space Crystals come back, the
 /// first's don't.

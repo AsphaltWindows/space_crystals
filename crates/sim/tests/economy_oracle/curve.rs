@@ -2,12 +2,10 @@
 //! curve is the measurement: `factions/colonists/units/drone.md > Patch Occupancy` (8 patches in a row with the Egress
 //! Node 2 grid units from the row saturate at about 24 working Drones, 3 per patch, 32 Space Crystals per second; 2 per
 //! patch, 16 Drones, about 25 per second, is the efficient point; Drones 17 to 20 add almost nothing, about 26 at 20,
-//! and
-//! 21 to 24 add the rest, because third Drones mostly wait their turn until every patch has one; one patch yields at
-//! most 8 crystals per 32 frames, 4 Space Crystals per second); and `factions/gdo/economy.md > Economy Targets (GDO vs
-//! Colonists)`: 6.9 per second for the four starting Drones (the table's 0:00) and fully saturated 32 per second with
-//! 24
-//! working Drones.
+//! and 21 to 24 add the rest, because third Drones mostly wait their turn until every patch has one; one patch yields
+//! at most 8 crystals per 32 frames, 4 Space Crystals per second); and `factions/gdo/economy.md > Economy Targets (GDO
+//! vs Colonists)`: 6.9 per second for the four starting Drones (the table's 0:00) and fully saturated 32 per second
+//! with 24 working Drones.
 //!
 //! The Drones stand beside the node and are dealt out over the patches as `tests/gathering_soak.rs` deals them, and the
 //! income is what they deliver from 50 seconds on, once the field has settled. **Measured** over the soak's 4 minutes

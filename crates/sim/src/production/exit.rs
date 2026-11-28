@@ -31,10 +31,10 @@
 //!   With several exit sides, a door is occupied while such a unit is in it, and the building waits only while every
 //!   door is; at most one unit is in each door.
 //!
-//! **Reading of the design, to confirm** (reported to the Director): point 1 says the unit appears half inside
-//! the building, and the verification has a unit appear although an enemy unit, or another building, stands flush
-//! against the exit side. Half inside, it would overlap that unit or building. So the unit appears as far out as there is room, at
-//! most half: with something right in front of the doorway it stands fully inside, against the exit side
+//! **Reading of the design, to confirm** (reported to the Director): point 1 says the unit appears half inside the
+//! building, and the verification has a unit appear although an enemy unit, or another building, stands flush against
+//! the exit side. Half inside, it would overlap that unit or building. So the unit appears as far out as there is room,
+//! at most half: with something right in front of the doorway it stands fully inside, against the exit side
 //! ([`Door::spot`] with a negative `out`).
 
 mod energy;
@@ -89,12 +89,10 @@ impl Frame {
     /// solid tile **other than the footprint's**, and a tile of the footprint whose ground the unit can't stand on,
     /// whatever stands on it (`NavGrid::is_terrain_solid`; off the map, every tile). The building lets the unit overlap
     /// it, not the ground under it (`core/entities.md > Structure Type > Exit Doorway`, point 1), so the unit never
-    /// stands
-    /// where it couldn't once the building is gone: the ground a holder's evacuation puts its units on too
+    /// stands where it couldn't once the building is gone: the ground a holder's evacuation puts its units on too
     /// (`nav::box_on_terrain`). A fuzz seed (155) left a Recruit on a Cliff that a debug-spawned Hall had covered; a
-    /// map's
-    /// custom presets can make Buildable ground that isn't Traversible (`core/map.md > Tile`). A leaving unit is never
-    /// released onto ground under its building that it couldn't stand on: such a building holds its finished unit
+    /// map's custom presets can make Buildable ground that isn't Traversible (`core/map.md > Tile`). A leaving unit is
+    /// never released onto ground under its building that it couldn't stand on: such a building holds its finished unit
     /// indefinitely, as an occupied doorway, and placement doesn't prevent it (point 6 of the same section).
     fn blocks(&self, grid: &NavGrid, t: TilePos) -> bool {
         if self.covers(t) {
@@ -234,11 +232,11 @@ impl Doorway {
     }
 
     /// The doors in the order a unit tries them (`Sim::release_unit`), the first free one taking it: the one facing
-    /// `toward`, the direction from the building's centre to its rally point, then the next ones clockwise (the rule for
-    /// the Hall's four sides before **Placeholder (not in the design: no building has several exit sides now)**). With
-    /// no direction (no rally point, or one right at the centre) the first is the one facing south, the bottom side.
-    /// The door facing `toward` is the one at the smallest angle from it, and of two at the same angle, a rally point
-    /// exactly on a diagonal, the clockwise one. With one exit side, its door alone.
+    /// `toward`, the direction from the building's centre to its rally point, then the next ones clockwise (the rule
+    /// for the Hall's four sides before **Placeholder (not in the design: no building has several exit sides now)**).
+    /// With no direction (no rally point, or one right at the centre) the first is the one facing south, the bottom
+    /// side. The door facing `toward` is the one at the smallest angle from it, and of two at the same angle, a rally
+    /// point exactly on a diagonal, the clockwise one. With one exit side, its door alone.
     pub fn order(&self, toward: Option<Vec2>) -> impl Iterator<Item = Door> + '_ {
         let toward = toward.filter(|t| *t != Vec2::ZERO).unwrap_or(Vec2::Y);
         // The doors by the direction they face, the first being the one facing `toward`: the greatest cosine, then the

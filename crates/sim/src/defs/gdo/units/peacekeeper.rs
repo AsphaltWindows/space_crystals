@@ -18,8 +18,7 @@ const PEACEKEEPER_RIOT_SHIELD: RiotShieldDef = RiotShieldDef {
     raised: ObjectKind::PeacekeeperShielded,
     damage_factor: 0.5, // Incoming damage is halved, a 50% pre-armor reduction
     // `> Toggle time`: raising and lowering the shield takes a short time, so it cannot be flicked on and off between
-    // enemy
-    // shots (placeholder).
+    // enemy shots (placeholder).
     toggle_ticks: 6,
 };
 
@@ -139,12 +138,9 @@ mod tests {
     }
 
     /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the Peacekeeper (Shielded) is the
-    /// Peacekeeper
-    /// but for its name and what the shield changes: its MaxSpeed is halved. Its weapon is the same, which its shield
-    /// keeps
-    /// it from using (`riot_shield::allows_attack`); its Unit Control is the same, and so is its shield, which names
-    /// both
-    /// types. The Barracks produces the Peacekeeper only.
+    /// Peacekeeper but for its name and what the shield changes: its MaxSpeed is halved. Its weapon is the same, which
+    /// its shield keeps it from using (`riot_shield::allows_attack`); its Unit Control is the same, and so is its
+    /// shield, which names both types. The Barracks produces the Peacekeeper only.
     #[test]
     fn the_shielded_peacekeeper_is_the_peacekeeper_at_half_speed() {
         use ObjectKind as K;

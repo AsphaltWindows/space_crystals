@@ -1,22 +1,21 @@
 //! The job at a Supply Delivery Station (`factions/syndicate/units/agent.md > Gathering > Supplies`):
 //! the way there, the wait and the start of the pick-up. The Drone's
 //! job rules hold here as at a patch (the module docs of `orders::gather`), with the station's own:
-//! - **No limit on pick-ups, as at patches**: there is no occupancy, and each worker heads for
-//!   a spot of its own round the station ([`spot`]). **A pick-up starts only if a Supply is still unclaimed**: a
-//!   worker within its PickUpReach of the station
-//!   begins a pick-up if the station's Supplies that no pick-up under way claimed as the phase began
+//! - **No limit on pick-ups, as at patches**: there is no occupancy, and each worker heads for a spot of its own round
+//!   the station ([`spot`]). **A pick-up starts only if a Supply is still unclaimed**: a worker within its PickUpReach
+//!   of the station begins a pick-up if the station's Supplies that no pick-up under way claimed as the phase began
 //!   (`World::unclaimed_supplies`) outnumber those claimed in this tick ([`Claims`]), and claims one. The behaviours
 //!   run in id order, so the lowest ids get the last Supplies.
 //! - **An empty station** (point 3: every Agent picking up there stands next to it indefinitely, keeping its job,
-//!  waiting for the next supply delivery): with every Supply claimed or none left, the worker waits beside the
+//!   waiting for the next supply delivery): with every Supply claimed or none left, the worker waits beside the
 //!   station (`GatherPhase::Waiting`), and begins its pick-up as soon as a Supply is free for it. It never looks round
-//!  for another station. One whose leg ended short of the station (the rule for a patch it can't
+//!   for another station. One whose leg ended short of the station (the rule for a patch it can't
 //!   reach) waits as close as it got, and sets off again, for a spot free by then, every `Gathering::recheck_ticks`
 //!   while its owner's grids show a way.
 //! - **Gather while carrying a load** (one of the Drone's rules): a worker that carries a Supply
 //!   goes to the station all the same, and on arrival turns round to deliver it, without picking up. One that carries
-//!  Space Crystals picks up as any other, and its crystals are lost when its pick-up ends (
-//!  `economy::gathering`).
+//!   Space Crystals picks up as any other, and its crystals are lost when its pick-up ends (
+//!   `economy::gathering`).
 //! - **The pick-up** (`GatherPhase::Mining` at a station) is timed work that the economy phase counts, PickUpDuration;
 //!   the Supply leaves the station as it ends (point 2, `economy::stations::take`). One that stops before then takes
 //!   nothing, and the Supply it claimed is free again in the next tick's snapshot.

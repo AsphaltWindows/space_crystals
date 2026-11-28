@@ -210,8 +210,8 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
             return Behaviour::Plain;
         }
         // `systems/controls/command_behaviors.md > ReversingToLocation`: the same as MovingToLocation, except that the
-        // plan
-        // uses Reversing(path) instead of Moving(path): the same move, its leg driven backwards (`Mover::reverses`).
+        // plan uses Reversing(path) instead of Moving(path): the same move, its leg driven backwards
+        // (`Mover::reverses`).
         OrderKind::Reverse(click) => {
             let goal = MoveGoal::Point(order.slot.unwrap_or(click));
             unit.mover.go_to(goal, Some(path_group(order, click)), tick);
@@ -339,12 +339,11 @@ fn run(
     let order = &mut active.order;
     match (order.kind, &mut active.state) {
         // `systems/controls/command_behaviors.md > MovingToLocation`: complete when stopped at the target, or after
-        // failing to make progress (`systems/controls/command_behaviors.md > Failure`). A Glider's completes
-        // as it arrives, within the idle circle's radius of the point, where it circles the point from then on
-        // (`movement::glider`): the GliderMovement exception: the behavior completes when the
-        // glider first reaches TargetLocation** [...]: the next queued order then starts; with nothing queued it keeps
-        // circling there, as when idle.
-        // `systems/controls/command_behaviors.md > ReversingToLocation`: the same as MovingToLocation.
+        // failing to make progress (`systems/controls/command_behaviors.md > Failure`). A Glider's completes as it
+        // arrives, within the idle circle's radius of the point, where it circles the point from then on
+        // (`movement::glider`): the GliderMovement exception: the behavior completes when the glider first reaches
+        // TargetLocation** [...]: the next queued order then starts; with nothing queued it keeps circling there, as
+        // when idle. `systems/controls/command_behaviors.md > ReversingToLocation`: the same as MovingToLocation.
         (OrderKind::Move(Target::Point(_)) | OrderKind::Reverse(_), _) => unit.mover.status != MoveStatus::Moving,
         // `systems/controls/command_behaviors.md > StoppingBehavior`: complete when stopped, at once with infinite
         // deceleration.

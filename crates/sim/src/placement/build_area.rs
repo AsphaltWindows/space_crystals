@@ -14,8 +14,7 @@ use crate::units::TilePos;
 /// The area is the union of what the buildings standing now add: it shrinks when one is destroyed, unless another
 /// covers the same tiles, and it needs no Deployment Center. A building with a BuildRadiusExtension of 0 (the
 /// Extraction Plate) adds nothing, its own footprint included: such buildings never extend it (`> GDOBuildArea`, of the
-/// Field
-/// Engineer's), and nothing else can be placed on that footprint anyway.
+/// Field Engineer's), and nothing else can be placed on that footprint anyway.
 ///
 /// It is the area only, never what is valid on it right now: slopes, fog and units show on the placement ghost, tile
 /// by tile, and make no holes in it. It is derived from the buildings and never stored or hashed:

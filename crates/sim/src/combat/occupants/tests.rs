@@ -47,8 +47,7 @@ fn objects() -> crate::testing::TestSim {
 
 /// `> Garrisoning > Weapons` and `> Range bonus`: a Recruit inside attacks with the Militant's AttackAttributes, a
 /// Disciple or illusion inside doesn't attack, and Militants and Gunners inside get +1 grid unit of Range (Recruits,
-/// who
-/// fire the Militant's attack, don't): Range 4, 5 and 6, and no attack for the Disciple; the Gunner's MinRange of 2
+/// who fire the Militant's attack, don't): Range 4, 5 and 6, and no attack for the Disciple; the Gunner's MinRange of 2
 /// stays, measured from the footprint.
 #[test]
 fn each_kind_fires_its_own_or_the_militants_attack_with_its_bonus() {

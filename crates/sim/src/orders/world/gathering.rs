@@ -81,9 +81,8 @@ pub(super) struct Gathering {
     /// workers' orders, as a patch's occupancy is.
     stations: Vec<(ObjectId, u32)>,
     /// The hatches a worker was unloading at as the phase began, as `(drop-off, side)`, sorted: a side takes one
-    /// Agent's
-    /// drop-off at a time (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`).
-    /// Derived from the workers' orders, as a patch's occupancy is, so that it can't outlive the order that holds it
+    /// Agent's drop-off at a time (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`). Derived from the
+    /// workers' orders, as a patch's occupancy is, so that it can't outlive the order that holds it
     unloading: Vec<(ObjectId, SideLetter)>,
     /// The workers waiting at a hatch within their DropOffReach of it, as `(drop-off, side, since, worker)`, sorted:
     /// the line, in the order they arrived, ties by id (the first to arrive delivers next).
@@ -104,9 +103,8 @@ impl Gathering {
         // The station of each pick-up under way.
         let mut picking: Vec<ObjectId> = Vec::new();
         for (index, o) in objects.values().enumerate() {
-            // An Egress Node being warped in takes nothing until it is complete (`crate::transform`), nor does a
-            // Tunnel under construction (no drop-offs,
-            // `Object::is_operational`).
+            // An Egress Node being warped in takes nothing until it is complete (`crate::transform`), nor does a Tunnel
+            // under construction (no drop-offs, `Object::is_operational`).
             if o.is_operational()
                 && let Some(crystals) = drop_point_of(o, Resource::Crystals)
                 && let Some(supplies) = drop_point_of(o, Resource::Supplies)

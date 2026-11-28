@@ -194,13 +194,11 @@ impl Invariants {
         result
     }
 
-    /// Of [`Invariants::check`]'s invariants, those of the game's rules alone: P1, O1, R1, H1, B1, A1, E1,
-    /// T1, C1, F1, G1, D1, M1,
-    /// L1 and N1,
-    /// which hold whatever the input and cost little. Not the movement invariants, whose I6 bounds how far a scenario
-    /// may fall behind, nor V1 and K1, which rebuild every player's vision and planning grids and make most of a
-    /// check's cost. For a harness of many games of random input: `tests/robustness.rs`, whose seed sweep V1 and K1
-    /// would take from 5 s to 26 s.
+    /// Of [`Invariants::check`]'s invariants, those of the game's rules alone: P1, O1, R1, H1, B1, A1, E1, T1, C1, F1,
+    /// G1, D1, M1, L1 and N1, which hold whatever the input and cost little. Not the movement invariants, whose I6
+    /// bounds how far a scenario may fall behind, nor V1 and K1, which rebuild every player's vision and planning grids
+    /// and make most of a check's cost. For a harness of many games of random input: `tests/robustness.rs`, whose seed
+    /// sweep V1 and K1 would take from 5 s to 26 s.
     pub fn check_rules(&mut self, sim: &Sim, inputs: &TickInputs) -> Result<(), Violation> {
         let result = self.rules(sim, inputs);
         *self = Self::new(sim);

@@ -399,8 +399,7 @@ impl StateHash for Object {
             popup.hash(h);
         }
         // The same for a Cults unit's lineage, the Hall that produced each Recruit it embodies, under a tag of its own:
-        // only
-        // while it has an entry.
+        // only while it has an entry.
         if !lineage.is_empty() {
             h.tag(5);
             lineage.hash(h);

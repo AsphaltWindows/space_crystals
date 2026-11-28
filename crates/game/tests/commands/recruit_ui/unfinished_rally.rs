@@ -49,9 +49,8 @@ fn marked_at(app: &App, id: u32, at: Vec2) -> bool {
 /// trained units go there once it is complete. The four Recruits build an Armory (their Build, as their Construct menu
 /// gives it: [`super::placing`]'s), and a click on its site selects it: its panel shows X Cancel Construction and, next
 /// to it, C Set Rally Point. The pointer shows Move over the ground, and a right-click there sets the rally point,
-/// whose
-/// green marker shows, with its line; C then a left-click moves it. Complete, the Armory keeps it, and the Militant it
-/// trains of a Recruit that went in walks there.
+/// whose green marker shows, with its line; C then a left-click moves it. Complete, the Armory keeps it, and the
+/// Militant it trains of a Recruit that went in walks there.
 #[test]
 fn an_armory_being_built_takes_a_rally_point_its_militants_go_to() {
     use PanelCommand::{CancelConstruction, SetRallyPoint};

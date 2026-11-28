@@ -19,8 +19,7 @@
 //!
 //! It shows in the game modes only. **The look**, placeholders until the art: the GDO build area's (`super::overlay`),
 //! each area's tiles tinted on the terrain's surface with a brighter line along its edge, a selected Tunnel's in
-//! violet,
-//! the rings in theirs ([`rings::RING_COLORS`]); not on the tiles the player hasn't explored, which stay black
+//! violet, the rings in theirs ([`rings::RING_COLORS`]); not on the tiles the player hasn't explored, which stay black
 //! (`core/vision.md > Unexplored`), nor off the map. One mesh, under one handle, rebuilt in place only when what it
 //! shows, the unexplored tiles among it or the map changed: while a Tunnel is placed, when the ghost moves to another
 //! tile or a ring's red cells change, never every frame (`super::area_overlay`, shared with the Recruitment Area

@@ -35,8 +35,7 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
         power: 0,
         // `> Placeholder stats`: the panel as the Hideout's: the Hideout's production, into the Tunnel Network
         // (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`), its recipes the
-        // consts below,
-        // in the panel's order.
+        // consts below, in the panel's order.
         production: Some(ProductionDef {
             exits: ExitRule::Network,
             recipes: &[

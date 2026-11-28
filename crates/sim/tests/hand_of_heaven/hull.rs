@@ -415,10 +415,9 @@ fn crushes(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
 }
 
 /// Its hull's spin crushes (`systems/units.md > UnitCollision > Crushing`: Silhouette overlap while Moving, Reversing
-/// or
-/// Stationary + Turning): the turn that aims it is a turn in place.
-/// Player 2's Militant (5), idle against its south side, dies in its first tick of turning toward the Chop Shop and
-/// doesn't stop it: it aims from tick 5, as in the open.
+/// or Stationary + Turning): the turn that aims it is a turn in place. Player 2's Militant (5), idle against its south
+/// side, dies in its first tick of turning toward the Chop Shop and doesn't stop it: it aims from tick 5, as in the
+/// open.
 #[test]
 fn turning_its_hull_to_aim_it_crushes_an_enemy_infantryman_its_hull_swings_into() {
     let mut t = beside(ObjectKind::Militant, P2);
@@ -479,8 +478,7 @@ fn idle_it_turns_its_hull_to_an_enemy_its_auto_targeting_acquires_and_fires() {
 /// Its hull aims only at what its base engages, standing (`orders::engage`): on Hold, a turret unit's base engages
 /// nothing (`systems/controls/command_behaviors.md > HoldingPosition` 2: for turret units, TurretCommandState is
 /// unchanged, the turret continuing autonomous scanning and engaging targets within range and arc). Attacking player
-/// 2's
-/// Militant (2) 6 tiles due east, the Hand of Heaven is put on Hold, and the Militant walks off north: its launcher
+/// 2's Militant (2) 6 tiles due east, the Hand of Heaven is put on Hold, and the Militant walks off north: its launcher
 /// keeps the lock while it can fire (`systems/controls/commands.md > TurretCommandState > When a lock ends`) and
 /// follows the Militant to the edge of its arc, then drops it there, and the hull never turns.
 #[test]

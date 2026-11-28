@@ -185,8 +185,7 @@ pub enum InterfaceState {
     ExpandMenu,
     /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a pool building's
     /// KindMenu\[kind\] is open: the building's production options, using Recruits of that kind, plus Release. Like a
-    /// build
-    /// menu, it leaves the map's clicks to the selection.
+    /// build menu, it leaves the map's clicks to the selection.
     KindMenu(RecruitKind),
     /// `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType]`: an Altar's
     /// AugmentationState tiles for the unit type chosen in its DefaultState. Like a build menu, it leaves the map's

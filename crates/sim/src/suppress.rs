@@ -12,23 +12,20 @@
 //!   suppressed has it restarted by a recast: **Placeholder (not in the design)**, as Inspire's recast restarts the
 //!   duration. The vehicle isn't in its own arc, and has no weapon anyway.
 //! - **The arc** ([`in_arc`]): from the vehicle's centre along its facing, as the last tick left them, 45° to each
-//!   side,
-//!   bounds included, out to 5 grid units from its centre, the edge included: **Placeholder (not in the design: the
-//!   bounds)**, as a turret's arc (`combat::turret`) and the Shrine's circle (`crate::buffs`). A unit is in it by its
-//!   centre, air units by where they count as being (`Object::pos`).
-//! - **What it stops** (weapon attacks and abilities that use a weapon): a unit that holds fire
-//!   ([`holds_fire`]) starts no attack sequence (`combat::phases::run`), on the map or firing from inside a building
-//!   (`combat::occupants`: one suppressed outside that goes in stays so there), so it fires nothing, shot, projectile
-//!   or strike. A Rocketman's Target Lock can be maintained, but no missile can be fired while suppressed: its
-//!   lock goes on counting, and holds or breaks as it would (`combat::target_lock`); locked, it engages its target, and
-//!   its first missile's sequence starts once the status is over. It keeps the target its behaviour engages, its orders
-//!   and its auto-targeting: it stands in range, or goes on chasing, and attacks once the status is over (the
-//!   behaviours
-//!   don't read the status: the attack waits, as a raised pop-up's would).
+//!   side, bounds included, out to 5 grid units from its centre, the edge included: **Placeholder (not in the design:
+//!   the bounds)**, as a turret's arc (`combat::turret`) and the Shrine's circle (`crate::buffs`). A unit is in it by
+//!   its centre, air units by where they count as being (`Object::pos`).
+//! - **What it stops** (weapon attacks and abilities that use a weapon): a unit that holds fire ([`holds_fire`]) starts
+//!   no attack sequence (`combat::phases::run`), on the map or firing from inside a building (`combat::occupants`: one
+//!   suppressed outside that goes in stays so there), so it fires nothing, shot, projectile or strike. A Rocketman's
+//!   Target Lock can be maintained, but no missile can be fired while suppressed: its lock goes on counting, and holds
+//!   or breaks as it would (`combat::target_lock`); locked, it engages its target, and its first missile's sequence
+//!   starts once the status is over. It keeps the target its behaviour engages, its orders and its auto-targeting: it
+//!   stands in range, or goes on chasing, and attacks once the status is over (the behaviours don't read the status:
+//!   the attack waits, as a raised pop-up's would).
 //! - **An attack under way** as it is suppressed: **Placeholder (not in the design: an Aiming cancelled or paused, and
 //!   a Firing that has begun)**: an aim is cancelled, as a new command cancels one (`systems/combat.md > Aiming`), and
-//!   a
-//!   shot being fired, a Cooldown and a reload under way run on to their ends (Firing and Cooldown are not
+//!   a shot being fired, a Cooldown and a reload under way run on to their ends (Firing and Cooldown are not
 //!   interruptible, `systems/combat.md > AttackPhase`; a reload keeps counting): the hit of a Firing under way lands. A
 //!   pop-up turret that retracts does the same (`crate::popup`). The sequence's next aim waits for the status's end.
 //! - **What it doesn't stop**: other abilities (e.g. a Disciple's Shroud) are unaffected: the unit moves, takes and

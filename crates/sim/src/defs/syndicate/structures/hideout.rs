@@ -22,12 +22,10 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
     sight_range: 0.0,
     max_hp: Some(400.0), // HP - 400
     // `factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: PointArmor 6, FullArmor 6
-    // ×
-    // size in grid squares (a 2x2 expansion: 6 / 24), a placeholder for every expansion.
+    // × size in grid squares (a 2x2 expansion: 6 / 24), a placeholder for every expansion.
     armor: Armor { point: 6.0, full: 24.0 },
     // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles;
-    // the
-    // flatness rule doesn't apply to them.
+    // the flatness rule doesn't apply to them.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -35,9 +33,8 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
         build_radius_extension: 0,
         power: 0,
         // `> Produces`, into the Tunnel Network (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally
-        // Point
-        // Behavior`), in the order of `> ObjectInterfaceState[Hideout]`'s Q, W and E: the Agent, the Guard behind its
-        // prerequisite, the Optics Lab, and the Grenadier behind the Chemical Plant.
+        // Point Behavior`), in the order of `> ObjectInterfaceState[Hideout]`'s Q, W and E: the Agent, the Guard behind
+        // its prerequisite, the Optics Lab, and the Grenadier behind the Chemical Plant.
         production: Some(ProductionDef {
             exits: ExitRule::Network,
             recipes: &[
@@ -96,8 +93,7 @@ mod tests {
     /// An underground structure, 2×2, HP 400, which may stand on slopes and has no tiers; an expansion's high armor,
     /// PointArmor 6 and FullArmor 24 (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor
     /// underground`); no sight and Groupable (`factions/syndicate/tunnel_menus.md > Expansions under construction`).
-    /// Not
-    /// given, so a placeholder: SymmetryType AAAA.
+    /// Not given, so a placeholder: SymmetryType AAAA.
     #[test]
     fn the_hideout_follows_the_design() {
         let def = ObjectKind::Hideout.def();
@@ -125,8 +121,7 @@ mod tests {
             (true, None, false)
         );
         // `> Produces`, into the Tunnel Network: the Agent, the Guard (behind an Optics Lab) and the Grenadier (behind
-        // a
-        // Chemical Plant), in the panel's order, Q, W and E. No TechPrerequisite of its own.
+        // a Chemical Plant), in the panel's order, Q, W and E. No TechPrerequisite of its own.
         let production = structure.production.expect("the Hideout produces");
         assert_eq!(production.exits, ExitRule::Network);
         let recipes: Vec<(ObjectKind, u32, u32, &[ObjectKind])> = (production.recipes.iter())

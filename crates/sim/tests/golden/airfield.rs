@@ -1,9 +1,8 @@
 //! The GDO's air golden game (`factions/gdo/structures/airfield.md`, `factions/gdo/units/hornet.md`): an Airfield's
-//! four Hornets, three rebased onto it and
-//! one it trains, which appears landed on the last free slot, raid a block of Recruits, which can't hit back: their
-//! missiles' bursts hit several Recruits at once. Out of ammo, each flies home by itself, lands on a free slot and
-//! rearms, then stays landed until the second raid lifts them off and kills the rest; sent home (F), the four land
-//! once more and rearm what they fired.
+//! four Hornets, three rebased onto it and one it trains, which appears landed on the last free slot, raid a block of
+//! Recruits, which can't hit back: their missiles' bursts hit several Recruits at once. Out of ammo, each flies home by
+//! itself, lands on a free slot and rearms, then stays landed until the second raid lifts them off and kills the rest;
+//! sent home (F), the four land once more and rearm what they fired.
 
 use std::cell::RefCell;
 

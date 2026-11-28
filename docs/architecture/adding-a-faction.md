@@ -24,23 +24,25 @@ as it went (items 1, 4, 5, 7, 8, 11, 16 and 19).
 3. **Starting Conditions** (`scenario/starting.rs`): a `static StartingConditions` table and its arm in
    `StartingConditions::of`. A game then starts the player's banks from it (`Player::starting`), and the camera on
    its primary structure (`Scenario::primary_structure`).
-4. **Layouts**: from then on every Skirmish Default map needs the faction's layout at every start: `scenarios::dev_skirmish_map` (slot 1's; `MapDef::regenerate` makes the images), every Skirmish
-   Default file in `maps/` (place them with the editor's Layout tool and save;
-   `the_maps_in_the_repository_are_playable` says which), and the tests that build a Skirmish Default map and expect
-   it playable (the editor's use `tests/editor/colonists.rs::with_colonists`,
-   `tests/editor/syndicate.rs::with_syndicate` and `tests/editor/cults.rs::with_cults`). Check each layout with
-   `MapDef::validate` (its structures by `placement::check_layout`, its units by the unit-start rule), and keep the
-   starting units clear of the structures' sides and exits. The goldens on `dev_skirmish` embed its map, layouts and
-   all, so they are re-blessed for the new layouts, every checkpoint the same (*Replays
-   and golden hashes*). Every faction has Starting Conditions: a test that needs
-   a faction without something uses `test_defs`. A faction's own layout rule goes into `check_layout` (the
+4. **Layouts**: from then on every Skirmish Default map needs the faction's layout at every start:
+   `scenarios::dev_skirmish_map` (slot 1's; `MapDef::regenerate` makes the images), every Skirmish Default file in
+   `maps/` (place them with the editor's Layout tool and save; `the_maps_in_the_repository_are_playable` says which),
+   and the tests that build a Skirmish Default map and expect it playable (the editor's use
+   `tests/editor/colonists.rs::with_colonists`, `tests/editor/syndicate.rs::with_syndicate` and
+   `tests/editor/cults.rs::with_cults`). Check each layout with `MapDef::validate` (its structures by
+   `placement::check_layout`, its units by the unit-start rule), and keep the starting units clear of the structures'
+   sides and exits. The goldens on `dev_skirmish` embed its map, layouts and all, so they are re-blessed for the new
+   layouts, every checkpoint the same (*Replays and golden hashes*). Every faction has Starting Conditions: a test that
+   needs a faction without something uses `test_defs`. A faction's own layout rule goes into `check_layout` (the
    Syndicate's expansions inside their Tunnel's area), and its text into the editor's `rule_text` and the client's
    `placement_text`.
-5. **Army cap** (`economy/army.rs`): the faction's `ArmyResource` (`ArmyResource::of`, `name`, `cost_of`, and what
-   is available in `cap`), or none. A cap may be derived rather than built (the Syndicate's Tunnel Space: its Tunnels' areas less their expansions' cells), and then counts the units off the map too
-   (item 15). The start check at production start is the one for every faction (`sim/producers/step.rs`), and so is its `SimEvent::ProductionWaiting`; the client's `army_cap_text` and the
-   InfoPanel's waiting line name the faction's resource. A resource that only shows (the Cults' Unit Control) says so in `ArmyResource::reserves`, and nothing waits for it. A unit costs only in its own faction's
-   resource (`ArmyResource::cost_of`).
+5. **Army cap** (`economy/army.rs`): the faction's `ArmyResource` (`ArmyResource::of`, `name`, `cost_of`, and what is
+   available in `cap`), or none. A cap may be derived rather than built (the Syndicate's Tunnel Space: its Tunnels'
+   areas less their expansions' cells), and then counts the units off the map too (item 15). The start check at
+   production start is the one for every faction (`sim/producers/step.rs`), and so is its `SimEvent::ProductionWaiting`;
+   the client's `army_cap_text` and the InfoPanel's waiting line name the faction's resource. A resource that only shows
+   (the Cults' Unit Control) says so in `ArmyResource::reserves`, and nothing waits for it. A unit costs only in its own
+   faction's resource (`ArmyResource::cost_of`).
 6. **HUD figures** (`hud/resources.rs`): the faction's `ResourceFigure`s in its DisplayHud order (`ResourceFigure::of`)
    and each new figure's reading in `resource_bar`, in ASCII.
 7. **Templates** (`command_ui/interface/templates.rs`, an object's own panel in `templates/<faction>/<object>.rs`): each
@@ -52,21 +54,17 @@ as it went (items 1, 4, 5, 7, 8, 11, 16 and 19).
    which check colours it, what a click sends; the Colonists have a constructor's, the Drones' and the Beacon's), and a
    building not in the game yet holds its menu slot as a `PanelCommand::Planned`. A type that transforms shows only its
    Cancel while it does (`TRANSFORMING_GRID`; `colonists::becomes` lists the types that may).
-8. **Producers' exits** (`ProductionDef::exits`): `ExitRule::Side` for a side doorway
-   (the unit appears half inside that side), `ExitRule::Sides` for a door on every side of that letter, the first
-   free one in `Doorway::order` taking the unit, `ExitRule::Centre` for an energy doorway open through the
-   sides with the letters given (the unit appears at the centre and walks out through them; its arc comes from the
-   sides, so a new portal needs no code; see *Production*). `defs_are_consistent` checks that the letters name the
-   type's sides.
-   A doorway with a rally point gives the new unit its own right-click order at release (`orders::resolution`).
-   `ExitRule::Network` is a producer with no doorway (the Hideout; the Vehicle Assembly; the
-   Aerospace Assembly): its
-   units go into the held store
-   (item 15), and a rally point brings them out of a Tunnel. `ExitRule::Runway` is a holder's that trains aircraft
-   (the Airstrip): they take off along the runway between its two sides, its ground units leaving by
-   the holder's exit; the client draws it as `Look::Runway`. `ExitRule::Pad` is an Airfield's: its
-   aircraft appear landed on a free slot, assigned to it, and need no doorway
-   (`Sim::release_onto_slot`); the client draws its slots as `Look::Pads`.
+8. **Producers' exits** (`ProductionDef::exits`): `ExitRule::Side` for a side doorway (the unit appears half inside that
+   side), `ExitRule::Sides` for a door on every side of that letter, the first free one in `Doorway::order` taking the
+   unit, `ExitRule::Centre` for an energy doorway open through the sides with the letters given (the unit appears at the
+   centre and walks out through them; its arc comes from the sides, so a new portal needs no code; see *Production*).
+   `defs_are_consistent` checks that the letters name the type's sides. A doorway with a rally point gives the new unit
+   its own right-click order at release (`orders::resolution`). `ExitRule::Network` is a producer with no doorway (the
+   Hideout; the Vehicle Assembly; the Aerospace Assembly): its units go into the held store (item 15), and a rally point
+   brings them out of a Tunnel. `ExitRule::Runway` is a holder's that trains aircraft (the Airstrip): they take off
+   along the runway between its two sides, its ground units leaving by the holder's exit; the client draws it as
+   `Look::Runway`. `ExitRule::Pad` is an Airfield's: its aircraft appear landed on a free slot, assigned to it, and need
+   no doorway (`Sim::release_onto_slot`); the client draws its slots as `Look::Pads`.
 
 The faction's own mechanics come next, each only if it has them (M3's and M4's in brackets):
 

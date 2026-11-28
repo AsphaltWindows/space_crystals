@@ -8,29 +8,23 @@
 //! 1. A patch's 64 su face holds two lanes of 24 su Recruits, and the gap of one tile is one Recruit's walk long
 //!    (`factions/cults/units/recruit.md > Gathering`). Every leg heads for the point of the patch nearest to the
 //!    Recruit (`orders::gather::legs`), so a Recruit shuttles straight up and down its own lane: two work a patch at
-//!    the
-//!    rate of two alone, three at 87% of it, and none of them goes 10 seconds without a delivery.
+//!    the rate of two alone, three at 87% of it, and none of them goes 10 seconds without a delivery.
 //! 2. With a fourth, two Recruits end up in one lane head-on, one with its load wanting the Storage behind the other,
 //!    the other wanting the patch behind the first. Nobody yields: all four hold an order
 //!    (`systems/units.md > UnitCollision > Ground Collision > Who yields`: only units with no active command yield).
 //! 3. The contact step (`docs/movement.md > 6.3`) ends the stand: a blocked Recruit steps sideways by its own width,
-//!    out
-//!    of the lane, and gets round. So the four starve one another by turns. Each delivers 135 to 146 loads in the 5
+//!    out of the lane, and gets round. So the four starve one another by turns. Each delivers 135 to 146 loads in the 5
 //!    minutes, but Recruit 6 goes 224 ticks (14 seconds) without one, standing head-on on its way to the patch and
-//!    again
-//!    on its way back, past the jam check's 10 seconds. The four bring 3.90 Space Crystals per second, the fourth
-//!    adding
-//!    a third of what a Recruit alone brings; more bring less, eight 2.82.
+//!    again on its way back, past the jam check's 10 seconds. The four bring 3.90 Space Crystals per second, the fourth
+//!    adding a third of what a Recruit alone brings; more bring less, eight 2.82.
 //! 4. A Recruit that presses on a face's two busy lanes from beside it can stand for good. In the 8-patch field with
 //!    12 Recruits a tile from its three Storages, Recruit 12 delivers at Storage 9 in tick 2459 and heads for the end
 //!    of patch 2's face nearest to it, where another Recruit shuttles in its lane. Its leg never ends, so it never
 //!    looks for another patch, and it delivers nothing to the end of the run, 2,341 ticks, while the others work.
 //!
 //! It is the Agents' jam at a hatch (`tests/agent_gathering/jam.rs`) without the hatch: there every return heads for
-//! one
-//! point; here the Storage takes loads anywhere, so it needs more Recruits than lanes. No existing rule resolves it,
-//! and
-//! the design adds none: Recruits keep collision, and there is no give-way rule.
+//! one point; here the Storage takes loads anywhere, so it needs more Recruits than lanes. No existing rule resolves
+//! it, and the design adds none: Recruits keep collision, and there is no give-way rule.
 //!
 //! **Measured** (5 minutes, from the 10th second: Space Crystals per second / the longest any Recruit went without a
 //! delivery, ticks; a gap of 1 tile; [`face`]'s Storage turned so that its 2-tile short side faces the patches):

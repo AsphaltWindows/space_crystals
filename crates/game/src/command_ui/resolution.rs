@@ -501,8 +501,7 @@ pub fn assist_target(target: &MapTarget) -> Option<ObjectId> {
 /// own Tunnel or Laser Turret): the object under a click while Repair awaits its target, if it is one of the player's
 /// own that a repair may restore (`sc_sim::orders::resolution::Aimed::repair`, the right-click's Repair: complete and
 /// below its MaxHP). Which recipients repair its kind, the gate decides (`Reject::CantRepair`), and the pointer
-/// previews
-/// ([`repaired_by`]). Anything else is an invalid target.
+/// previews ([`repaired_by`]). Anything else is an invalid target.
 pub fn repair_target(target: &MapTarget) -> Option<ObjectId> {
     target
         .aimed

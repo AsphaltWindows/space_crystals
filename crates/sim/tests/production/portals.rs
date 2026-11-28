@@ -407,8 +407,7 @@ fn a_sabre_takes_160_frames_at_the_bio_portal_and_walks_straight_out() {
 /// Each new unit gets its own default right-click command on the rally target (`systems/controls/interface.md > What a
 /// rally point makes a new unit do`): the Drone, unarmed, a Move to the enemy structure
 /// (`factions/colonists/units/drone.md > Right-Click Resolution`), the Bio Portal's Sabre an Attack; both head for
-/// where
-/// the enemy was seen. The enemy is a GDO Generator east of the portal, which a Drone of player 1 keeps in sight.
+/// where the enemy was seen. The enemy is a GDO Generator east of the portal, which a Drone of player 1 keeps in sight.
 #[test]
 fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
     // The Generator on tiles (18, 7) to (19, 8): its centre (1216, 512). The Drone south of it.
@@ -447,8 +446,7 @@ fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
 }
 
 /// A portal destroyed with Drones queued refunds them in full, and the Beacon Capacity its Drone in production held,
-/// the
-/// only one that took any, is free again (the 5 the portal provided goes with it). A debug removal stands for the
+/// the only one that took any, is free again (the 5 the portal provided goes with it). A debug removal stands for the
 /// destruction, as for the Barracks.
 #[test]
 fn a_destroyed_portal_refunds_its_queue_and_frees_its_capacity() {

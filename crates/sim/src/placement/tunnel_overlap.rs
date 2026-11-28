@@ -58,9 +58,8 @@ impl Overlap {
     }
 
     /// The rule for the structure whose footprint is `footprint`: [`WholeProblem::TunnelAreaOverlap`] if its Tier 1
-    /// Tunnel
-    /// Area overlaps one of the areas seen, the other Tunnels' and the reserved ones (module docs). Nothing for a kind
-    /// without a tier table.
+    /// Tunnel Area overlaps one of the areas seen, the other Tunnels' and the reserved ones (module docs). Nothing for
+    /// a kind without a tier table.
     pub(super) fn rule(&self, footprint: TileRect) -> Option<WholeProblem> {
         let area = tunnel::area::area(footprint, self.radius?);
         (self.areas.iter().any(|&other| tunnel::area::overlaps(area, other))).then_some(WholeProblem::TunnelAreaOverlap)

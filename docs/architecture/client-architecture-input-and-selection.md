@@ -104,48 +104,50 @@ ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the 
   group in Tab order becomes active, wrapping around (`Selection::fix_active`); no group left,
   the selection is empty. At most `MAX_SELECTED`
   objects (a placeholder: the order limit).
-- **Picking** (`selection/pick.rs`): `Selectables` is what the local player may select this frame (`selectable_by`:
-  its own objects, others on Visible tiles; on Explored ones only a remembered Supply Delivery Station, at its
-  record, and only for a GDO player, `remembered_selectable_by`, `core/vision.md > Explored Selectability`; with
-  the fog off, everything), each object's box as it is drawn: interpolated, lifted by the height it stands at, in
-  view space. A click picks the frontmost box under it (grown by `input.pick_slop_su`): a unit before a tile-based
-  object, which it is drawn above (see Draw order), then the southernmost, and of boxes drawn at one depth anything
-  before a map resource, so a click on a covered patch's tile picks its plate; a box
-  (the input layer's `SelectionBox`) applies the priority tiers. `Relation::of` says own, enemy or neutral (no teams
-  yet, so no allies); allies would count with enemies in the tiers. `Selectables::target_at` picks a target the same
-  way among the selectables and the records the player remembers but may not select (targetable, not selectable), for a right-click, a targeting click and the pointer; with the fog off there are no
-  records to add.
-- **Rules** (`selection/rules.rs`, pure and unit tested): map clicks, boxes, portrait clicks, control group keys and
-  Tab on a `ControlState`, under the Constraints: another player's object or a resource is only ever selected alone,
-  and any click on one selects it alone. On an own object, a unit or a building, a click selects it, Shift toggles it, Ctrl or a double-click selects its type on screen, and Ctrl
+- **Picking** (`selection/pick.rs`): `Selectables` is what the local player may select this frame (`selectable_by`: its
+  own objects, others on Visible tiles; on Explored ones only a remembered Supply Delivery Station, at its record, and
+  only for a GDO player, `remembered_selectable_by`, `core/vision.md > Explored Selectability`; with the fog off,
+  everything), each object's box as it is drawn: interpolated, lifted by the height it stands at, in view space. A click
+  picks the frontmost box under it (grown by `input.pick_slop_su`): a unit before a tile-based object, which it is drawn
+  above (see Draw order), then the southernmost, and of boxes drawn at one depth anything before a map resource, so a
+  click on a covered patch's tile picks its plate; a box (the input layer's `SelectionBox`) applies the priority tiers.
+  `Relation::of` says own, enemy or neutral (no teams yet, so no allies); allies would count with enemies in the tiers.
+  `Selectables::target_at` picks a target the same way among the selectables and the records the player remembers but
+  may not select (targetable, not selectable), for a right-click, a targeting click and the pointer; with the fog off
+  there are no records to add.
+- **Rules** (`selection/rules.rs`, pure and unit tested): map clicks, boxes, portrait clicks, control group keys and Tab
+  on a `ControlState`, under the Constraints: another player's object or a resource is only ever selected alone, and any
+  click on one selects it alone. On an own object, a unit or a building, a click selects it, Shift toggles it, Ctrl or a
+  double-click selects its type on screen, and Ctrl
   + Shift adds that type; "its type" is its SelectionGroup's (`Selectables::own_on_screen` by `GroupType`), so
-  an unfinished building takes only the unfinished ones of its kind, and units and buildings may mix. A box selects
-  what its tiers give, one own building at most, even of a groupable type (several Halls are
-  selected with a double-click, a Ctrl- or Shift-click, or Shift + box), and Shift + box adds that. The add inputs all go through `ControlState::add_to_selection`: they
-  remove nothing and add nothing the Constraints forbid, so they do nothing while another player's or a neutral
-  object is selected. A plain click on empty ground or an empty box clears the selection; a modified click
-  there or an empty Shift + box changes nothing. Control groups take only own objects: Assign and Add with
-  another player's or a neutral object selected change nothing. What the modifiers of a click or a box mean
-  comes from the bindings (`ClickRoles`; Shift is `ToggleSelection`, the add inputs' modifier). Every rule the design
-  leaves open is marked as a placeholder where it is made.
+  an unfinished building takes only the unfinished ones of its kind, and units and buildings may mix. A box selects what
+  its tiers give, one own building at most, even of a groupable type (several Halls are selected with a double-click, a
+  Ctrl- or Shift-click, or Shift + box), and Shift + box adds that. The add inputs all go through
+  `ControlState::add_to_selection`: they remove nothing and add nothing the Constraints forbid, so they do nothing while
+  another player's or a neutral object is selected. A plain click on empty ground or an empty box clears the selection;
+  a modified click there or an empty Shift + box changes nothing. Control groups take only own objects: Assign and Add
+  with another player's or a neutral object selected change nothing. What the modifiers of a click or a box mean comes
+  from the bindings (`ClickRoles`; Shift is `ToggleSelection`, the add inputs' modifier). Every rule the design leaves
+  open is marked as a placeholder where it is made.
 - **Systems** (`SelectionSystems`): `Sync` (in `SyncSim`) removes objects that left the sim from every selection and
   group in the frame of their tick (`SimEvent::Removed`, deaths included, and anything else gone; a station the player
-  still selects by its record stays), and those their player may no longer select (an enemy that walked into the fog;
-  a placeholder, the design is silent). A selected object the player sees whose `GroupType` changed in place, a new
-  kind (`SimEvent::KindChanged`) or a building that completes or starts transforming, stays selected as its new type
+  still selects by its record stays), and those their player may no longer select (an enemy that walked into the fog; a
+  placeholder, the design is silent). A selected object the player sees whose `GroupType` changed in place, a new kind
+  (`SimEvent::KindChanged`) or a building that completes or starts transforming, stays selected as its new type
   (`ControlState::set_type`). The ActiveGroup stays while it exists (`systems/controls/interface.md >
-  ObjectInterfaceState`: a change the player didn't make keeps the state unless the ActiveGroup becomes empty: changes in a group that isn't active never change it); one whose members changed type gives way to the
-  group they joined, and the ObjectInterfaceState resets with the ActiveGroup. A unit's type there is the sim's
-  with the toggles already sent for its next tick applied (`PendingCommands::kind_of`), so the group a press switched
-  (`ControlState::toggle`, below) stays switched in the frame before the sim's tick.
-  `Sync` also starts every state over when the sim is replaced (`SimRes::generation`). `Input` (in `Actions`) applies
-  map clicks, boxes, the control group keys (Recall and Center snaps the camera to the drawn centroid), Tab, and the
-  debug player switch (F2, only while `SimConfig::debug`: the client acts as the next player, so "own" and the state
-  in use change; a replay's playback switches without debug commands too). The HUD's portrait clicks run after it.
-  Systems change a state only through `LocalControl::update`, which marks `ControlStates` changed only on a real
-  change, and puts the ObjectInterfaceState back to DefaultState when the Selection or its ActiveGroup changes; a
-  control group's recall puts it back even when the selection stays the same (`ControlState::recall_group`). While a target is awaited, map clicks and boxes select nothing (the drag box isn't drawn): the
-  left-click is the target's.
+  ObjectInterfaceState`: a change the player didn't make keeps the state unless the ActiveGroup becomes empty: changes
+  in a group that isn't active never change it); one whose members changed type gives way to the group they joined, and
+  the ObjectInterfaceState resets with the ActiveGroup. A unit's type there is the sim's with the toggles already sent
+  for its next tick applied (`PendingCommands::kind_of`), so the group a press switched (`ControlState::toggle`, below)
+  stays switched in the frame before the sim's tick. `Sync` also starts every state over when the sim is replaced
+  (`SimRes::generation`). `Input` (in `Actions`) applies map clicks, boxes, the control group keys (Recall and Center
+  snaps the camera to the drawn centroid), Tab, and the debug player switch (F2, only while `SimConfig::debug`: the
+  client acts as the next player, so "own" and the state in use change; a replay's playback switches without debug
+  commands too). The HUD's portrait clicks run after it. Systems change a state only through `LocalControl::update`,
+  which marks `ControlStates` changed only on a real change, and puts the ObjectInterfaceState back to DefaultState when
+  the Selection or its ActiveGroup changes; a control group's recall puts it back even when the selection stays the same
+  (`ControlState::recall_group`). While a target is awaited, map clicks and boxes select nothing (the drag box isn't
+  drawn): the left-click is the target's.
 - **Visuals** (`selection/markers.rs`): one marker entity per selected object: a ring around a unit, in the unit-decal
   layer under it (over the structures), or a frame inside a footprint, which the object's visual would hide there, so
   it is drawn just in front of the object (`FRAME_Z`: half a su of ground y, under the objects south of it); coloured

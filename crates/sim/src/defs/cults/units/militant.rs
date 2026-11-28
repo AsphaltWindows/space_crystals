@@ -54,8 +54,8 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
             surge: None,
         }),
         // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: its Unit Control cost is the
-        // Recruits it
-        // consumes: one, the Recruit an Armory trains it from (`factions/cults/structures/armory.md > Training`).
+        // Recruits it consumes: one, the Recruit an Armory trains it from (`factions/cults/structures/armory.md >
+        // Training`).
         unit_control_cost: Some(1),
         // `factions/cults/augmentation.md > Increments`: armed infantry (Militant, Gunner).
         augmentable: Some(Augmentable { unarmed: false }),

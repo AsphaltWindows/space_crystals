@@ -57,8 +57,7 @@ const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
     turret: None,               // "TurnAngle (Deployed): 360° (full rotation)": the deployed kind's
     unit_control_cost: Some(3), // UnitControlCost 3
     // `> Modes`, `> Placeholder stats`: the unit becomes Artillery Rig (Deployed) (type and SelectionGroup) when
-    // deploying
-    // finishes.
+    // deploying finishes.
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::ArtilleryRigDeployed,
         frames: 48,
@@ -73,8 +72,7 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
     name: "Artillery Rig (Deployed)",
     unit: Some(UnitDef {
         // Cannot move: the mobile kind's movement at a standstill, MaxSpeed and ReverseMaxSpeed 0 (so its SpinRate is 0
-        // too:
-        // its hull doesn't turn).
+        // too: its hull doesn't turn).
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
             acceleration: Some(0.4),
@@ -89,20 +87,17 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
         }),
         attack: Some(AttackAttrs {
             // TailDisjointed: the target location is locked at the end of Aiming and the blast lands there at the end
-            // of Firing
-            // (no tracking projectile). It can also be fired at a ground location.
+            // of Firing (no tracking projectile). It can also be fired at a ground location.
             attack_type: AttackType::TailDisjointed,
             target_domain: TargetDomain::Ground, // "TargetDomain: Ground"
             // TargetType: AoE with friendly fire: the blast damages friendly units too, in its TargetDomain's domain,
-            // Ground
-            // (`systems/combat.md > AoEDamage`), as the Hand of Heaven's.
+            // Ground (`systems/combat.md > AoEDamage`), as the Hand of Heaven's.
             target_type: TargetType::AoE {
                 radius: 64.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
             // Deployed attack: the damage is a total over the circle (AoEDamage); FiringDuration is the shell's flight,
-            // the gap in
-            // which targets can leave the locked area.
+            // the gap in which targets can leave the locked area.
             damage: 300.0,
             range: 12.0,
             min_range: 3.0,
@@ -114,8 +109,7 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
             surge: None,
         }),
         // `> Modes`, `> Placeholder stats`: undeploying likewise always completes, and Deploy is available again only
-        // once it
-        // has.
+        // once it has.
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::ArtilleryRig,
             frames: 48,

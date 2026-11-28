@@ -174,8 +174,7 @@ mod tests {
     }
 
     /// A neutral expansion partly inside an own Tunnel Area takes only its cells inside: a neutral Hideout with 2 of
-    /// its 4
-    /// cells in the area (x 2 to 9) takes 2. With 1 cell in, 47 are left: rounded down, 11
+    /// its 4 cells in the area (x 2 to 9) takes 2. With 1 cell in, 47 are left: rounded down, 11
     /// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`).
     #[test]
     fn a_neutral_expansion_takes_its_cells_inside_the_area() {

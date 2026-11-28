@@ -49,8 +49,7 @@ pub struct StructureDef {
     /// The Beacon's `Constructs List` (`factions/colonists/economy.md > Warp In > Constructs List`): the buildings a
     /// Beacon transforms into in place, with their costs and WarpInTimes; empty for every other type. Not
     /// [`StructureDef::constructs`], which makes its type a GDO-style constructor: a Warp In turns the Beacon itself
-    /// into
-    /// the building (`crate::transform`).
+    /// into the building (`crate::transform`).
     #[serde(deserialize_with = "super::leak::slice")]
     pub warp_in: &'static [Recipe],
     /// Whether workers deliver their loads to the type, and where at it: `None` for a type that takes no loads
@@ -58,9 +57,8 @@ pub struct StructureDef {
     /// `factions/syndicate/tunnels.md`; `crate::economy::gathering`, `crate::economy::drop_off`).
     pub drop_off: Option<DropOff>,
     /// Whether the type is an underground structure (`factions/syndicate/structures/README.md > Tunnel Expansions`):
-    /// its
-    /// footprint blocks no movement (`nav::BlockerKind::UndergroundExpansion`), and while it has an owner it is hidden
-    /// from the other players (`vision::hidden_from`). The Syndicate's expansions: the Hideout so far.
+    /// its footprint blocks no movement (`nav::BlockerKind::UndergroundExpansion`), and while it has an owner it is
+    /// hidden from the other players (`vision::hidden_from`). The Syndicate's expansions: the Hideout so far.
     pub underground: bool,
     /// The Tunnel's tier table and its network's rules (`factions/syndicate/tunnels.md > Tunnel > Tiers`,
     /// `factions/syndicate/tunnels.md > Tunnel Network`): an object of a type with one carries its tier
@@ -68,10 +66,10 @@ pub struct StructureDef {
     pub tunnel: Option<TunnelDef>,
     /// How a worker builds the type on its site (`core/entities.md > Placement Validation > Worker-Built Structures`,
     /// `core/entities.md > ConstructionHP Rule`; `crate::construction::site`): what an order to build one costs, how
-    /// long
-    /// its construction takes, the HP it starts at, and where its builder goes as it completes. The units that build it
-    /// list it in their worker's def (`WorkerDef::builds`). `None` for a type no worker builds; the Drone's Beacon is a
-    /// deployment instead (`UnitDef::deploy`). The Tunnel's (an Agent's) and the Cults' buildings (the Recruits').
+    /// long its construction takes, the HP it starts at, and where its builder goes as it completes. The units that
+    /// build it list it in their worker's def (`WorkerDef::builds`). `None` for a type no worker builds; the Drone's
+    /// Beacon is a deployment instead (`UnitDef::deploy`). The Tunnel's (an Agent's) and the Cults' buildings (the
+    /// Recruits').
     pub site: Option<SiteDef>,
     /// How a Tunnel builds the type in its Tunnel Area, as its one operation
     /// (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > ExpandMenu`,
@@ -86,25 +84,19 @@ pub struct StructureDef {
     pub requires: &'static [ObjectKind],
     /// The type's attack, for a structure that attacks (`systems/combat.md > AttackAttributes`): the Laser Turret's
     /// (`factions/syndicate/structures/laser_turret.md`). It fires through the phases and the damage every attack
-    /// shares
-    /// (`crate::combat`), with no turn rate (it fires in any direction), no orders, and a target pick of its own
+    /// shares (`crate::combat`), with no turn rate (it fires in any direction), no orders, and a target pick of its own
     /// (`combat::structures`). `None` for every other structure. Optional in files.
     #[serde(default)]
     pub attack: Option<AttackAttrs>,
     /// The type's pop-up form (`factions/syndicate/structures/laser_turret.md > Pop-up turret`): how long it takes to
-    /// rise
-    /// and to retract, how long it stays up with no target, and its armour while underground. Every object of a type
-    /// with
-    /// one is a pop-up, active only inside its Tunnel's area (`crate::popup`). `None` for every other structure.
-    /// Optional
-    /// in files.
+    /// rise and to retract, how long it stays up with no target, and its armour while underground. Every object of a
+    /// type with one is a pop-up, active only inside its Tunnel's area (`crate::popup`). `None` for every other
+    /// structure. Optional in files.
     #[serde(default)]
     pub popup: Option<PopUpDef>,
     /// The units the type holds inside (`systems/controls/commands.md > Enter`; `crate::holding`): the side they walk
-    /// in
-    /// at, the side they come out of, how many its pool holds, and the kinds it takes. `None` for a type that holds
-    /// none.
-    /// Optional in files.
+    /// in at, the side they come out of, how many its pool holds, and the kinds it takes. `None` for a type that holds
+    /// none. Optional in files.
     #[serde(default)]
     pub holds: Option<HoldsDef>,
     /// How the units it holds fire from it, for a structure whose occupants fire (`combat::occupants`): the Garrison's
@@ -125,12 +117,10 @@ pub struct StructureDef {
     /// Support`): a landing and reloading zone for the aircraft assigned to it. `None` for every other structure.
     pub airfield: Option<AirfieldDef>,
     /// Its service of its owner's Tunnel Network, for a Null Chamber (`network::services`): the units it buffs at a
-    /// time,
-    /// each one's turn, and the buff they leave the network with. `None` for every other structure.
+    /// time, each one's turn, and the buff they leave the network with. `None` for every other structure.
     pub chamber: Option<ChamberDef>,
     /// Its service of its owner's Tunnel Network, for a Vault (`network::services`): the units it re-arms or recharges
-    /// at
-    /// a time. `None` for every other structure.
+    /// at a time. `None` for every other structure.
     pub vault: Option<VaultDef>,
     /// Its part in the supply loop, for a Supply Tower (`crate::supply_run`): the chopper it comes with and
     /// the spot choppers land on. `None` for every other structure.
@@ -159,8 +149,7 @@ pub struct ChamberDef {
     /// What the buff adds to the unit's SightRange, grid units.
     pub sight: f32,
     /// The share of the damage the buff takes off the hits on the unit before armour: damage taken = Attack Damage × (1
-    /// −
-    /// reduction) − armor.
+    /// − reduction) − armor.
     pub reduction: f32,
 }
 
@@ -168,12 +157,11 @@ pub struct ChamberDef {
 /// (`crate::landing`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AirfieldDef {
-    /// The most aircraft assigned to it, those in its production queue counting
-    /// (`factions/gdo/structures/airfield.md > Aircraft Support`; `systems/mechanics/aircraft_landing.md > Assigned
-    /// base`): it can't queue another aircraft if its assignments plus the aircraft already in its production queue
-    /// would
-    /// exceed it. It has as many landing slots (`crate::landing::slots`), one per possible assignment, so all of its
-    /// aircraft can be landed at the same time, at most the placeholder layout's 4 (`Ruleset::check`).
+    /// The most aircraft assigned to it, those in its production queue counting (`factions/gdo/structures/airfield.md >
+    /// Aircraft Support`; `systems/mechanics/aircraft_landing.md > Assigned base`): it can't queue another aircraft if
+    /// its assignments plus the aircraft already in its production queue would exceed it. It has as many landing slots
+    /// (`crate::landing::slots`), one per possible assignment, so all of its aircraft can be landed at the same time,
+    /// at most the placeholder layout's 4 (`Ruleset::check`).
     pub capacity: u32,
     /// The frames an aircraft takes to land on one of its slots, and to take off from it
     /// (`systems/mechanics/aircraft_landing.md > Assigned base`; `crate::landing`).
@@ -181,8 +169,7 @@ pub struct AirfieldDef {
     /// **Placeholder (Q0189 point 4)**, the designer's (`factions/gdo/structures/airfield.md > Aircraft Support`): the
     /// slots are the centres of the footprint's quarters, each this far from its centre along both axes, space units
     /// (`crate::landing::slots`). 48 su on the 3×3 footprint: a Hornet's 48 × 48 Silhouette inside it on each, 48 su
-    /// apart
-    /// from the next.
+    /// apart from the next.
     pub slot_offset_su: f32,
 }
 
@@ -199,13 +186,10 @@ pub struct HoldsDef {
     pub entrance: SideLetter,
     /// How the units come out (`ExitSide`): the exit rule of a producing structure, the one vocabulary for how a
     /// structure releases units. An exit side (`defs_are_consistent`): the units come out one at a time through the
-    /// exit
-    /// doorway in its middle (`factions/cults/structures/armory.md > ExitSide - opposite short side (C)`;
+    /// exit doorway in its middle (`factions/cults/structures/armory.md > ExitSide - opposite short side (C)`;
     /// `core/entities.md > Structure Type > Exit Doorway`; `production::Doorway`). A type that also produces releases
-    /// by
-    /// the same rule (`ProductionDef::exits`). The Garrison's one door (entrance and exit), which everyone inside
-    /// leaves
-    /// by at once on Eject All (`factions/cults/structures/garrison.md`; `core/entities.md > Entrance and exit
+    /// by the same rule (`ProductionDef::exits`). The Garrison's one door (entrance and exit), which everyone inside
+    /// leaves by at once on Eject All (`factions/cults/structures/garrison.md`; `core/entities.md > Entrance and exit
     /// (production and research buildings)`), is a rule of its own (`ExitRule::AtOnce`), on its entrance side.
     pub exit: ExitRule,
     /// How many units it holds (`factions/cults/structures/armory.md > InternalRecruitCapacity - 10`), those a queued
@@ -274,10 +258,8 @@ pub enum SitePrice {
     SuppliesPerOwned,
     /// A fixed price in Space Crystals: the Cults' buildings' (`factions/cults/economy.md > Cults Building Mechanics`),
     /// the Storage's 100 for one. Paid as the order is given, as an Agent's Tunnel is: an order that goes before its
-    /// site
-    /// starts gives back the current top price, all of it, the price having no scaling. A cancelled site gives back 75%
-    /// of
-    /// the building's Space Crystals cost, rounded down (`factions/cults/economy.md > Cancel Construction`;
+    /// site starts gives back the current top price, all of it, the price having no scaling. A cancelled site gives
+    /// back 75% of the building's Space Crystals cost, rounded down (`factions/cults/economy.md > Cancel Construction`;
     /// `construction::site::BuildPrice::cancelled`).
     Crystals(u32),
 }
@@ -288,10 +270,9 @@ pub enum BuilderGoes {
     /// Into its owner's Tunnel Network: the Tunnel's Agent (`factions/syndicate/units/agent.md > Building > Tunnel
     /// Construction Flow`), available for redeployment from any Tunnel.
     Network,
-    /// Nowhere: its builders build it from outside and stay on the field
-    /// (`factions/cults/economy.md > Cults Building Mechanics`): on completion, all Recruits that participated remain
-    /// as
-    /// ordinary Recruits, free to be issued new orders. Its site's builder is `construction::site::Builder::Recruits`.
+    /// Nowhere: its builders build it from outside and stay on the field (`factions/cults/economy.md > Cults Building
+    /// Mechanics`): on completion, all Recruits that participated remain as ordinary Recruits, free to be issued new
+    /// orders. Its site's builder is `construction::site::Builder::Recruits`.
     Outside,
 }
 
@@ -304,8 +285,7 @@ pub enum DropOff {
     Anywhere,
     /// At a hatch on one of its sides, one for each resource (`factions/syndicate/tunnels.md > Tunnel > SymmetryType -
     /// ABCD`): each resource is delivered to its own hatch, one grid square long near the middle of its side, and only
-    /// one
-    /// Agent may drop off at a side at a time. `crate::economy::drop_off` has the square.
+    /// one Agent may drop off at a side at a time. `crate::economy::drop_off` has the square.
     Hatches {
         /// The side of the Space Crystals' hatch.
         crystals: SideLetter,
@@ -334,8 +314,7 @@ pub struct TunnelDef {
     #[serde(deserialize_with = "super::leak::slice")]
     pub tiers: &'static [TierDef],
     /// `factions/syndicate/tunnels.md > Tunnel Network > Transit delay`: how long after it walks into the network a
-    /// unit
-    /// can first exit, ticks, from any Tunnel; none for a unit produced inside (`network::Held::may_exit`).
+    /// unit can first exit, ticks, from any Tunnel; none for a unit produced inside (`network::Held::may_exit`).
     pub transit_delay: Tick,
     /// `factions/syndicate/tunnels.md > Tunnel Network > Regeneration inside`: the fraction of its
     /// MaxHP that a unit inside the network regenerates a second (`network::Held::regenerate`).

@@ -235,8 +235,7 @@ fn an_optics_lab_takes_400_ticks_then_the_hideout_trains_guards() {
 }
 
 /// `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`: units already queued or in production
-/// continue
-/// and complete normally when a prerequisite is lost; new ones cannot be queued until the player again owns a
+/// continue and complete normally when a prerequisite is lost; new ones cannot be queued until the player again owns a
 /// qualifying prerequisite structure; it is checked only when the unit is queued. Two Guards queued at the Hideout, the
 /// first in production, and then the only Optics Lab destroyed. The Hideout refuses a third Guard, and both queued ones
 /// are trained. A new Optics Lab, once complete, lets it take Guards again.
@@ -290,14 +289,11 @@ fn a_lab_left_neutral_by_its_fallen_tunnel_no_longer_counts() {
 }
 
 /// The Chemical Plant (`factions/syndicate/structures/chemical_plant.md`), the ExpandMenu's E: it is built as the
-/// Optics
-/// Lab is, 150 Space Crystals and no Supply at the click, complete at the end of tick 402 at 400 HP, and from then on
-/// it
-/// counts (for the Grenadier it enables: [`the_hideout_trains_grenadiers_once_a_chemical_plant_stands`]). Each
-/// expansion takes a Tunnel Space for good (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: building an
-/// expansion permanently converts part of a Tunnel's unused tunnel-region into occupied space), from the click: from
-/// the
-/// start's 1/11, 1/10 with the Chemical Plant, and 1/9 with an Optics Lab beside it.
+/// Optics Lab is, 150 Space Crystals and no Supply at the click, complete at the end of tick 402 at 400 HP, and from
+/// then on it counts (for the Grenadier it enables: [`the_hideout_trains_grenadiers_once_a_chemical_plant_stands`]).
+/// Each expansion takes a Tunnel Space for good (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: building
+/// an expansion permanently converts part of a Tunnel's unused tunnel-region into occupied space), from the click: from
+/// the start's 1/11, 1/10 with the Chemical Plant, and 1/9 with an Optics Lab beside it.
 #[test]
 fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
     let mut t = started(base(), 1000);
@@ -406,8 +402,7 @@ fn the_prerequisite_comes_before_the_bank() {
 
 /// `core/tech_and_research.md > Tech Prerequisites > Counting Rule` and `factions/syndicate/structures/README.md >
 /// Tunnel Expansions > Expansion Requirements` (a requirement satisfied by a fully constructed structure anywhere in
-/// the
-/// Tunnel Network, the player's own): player 2's complete Optics Lab, in its Tunnel's area, lets player 2's Hideout
+/// the Tunnel Network, the player's own): player 2's complete Optics Lab, in its Tunnel's area, lets player 2's Hideout
 /// train Guards and not player 1's; nor does a neutral one, an expansion whose Tunnel fell, on the map's edge.
 #[test]
 fn an_enemys_or_a_neutral_lab_does_not_count() {

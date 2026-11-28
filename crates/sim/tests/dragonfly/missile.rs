@@ -26,10 +26,9 @@ fn sparrow_and_dragonfly() -> TestSim {
 /// One missile shoots down a Sparrow. Then the Dragonfly flies home, lands in 16 ticks and rearms in 64: it slows to
 /// IdleSpeed over its slot, descends, rearms, lifts straight up. The Attack lifts it off; it flies at the Sparrow and
 /// fires its one missile as its heading faces it, which kills it. Out of ammo, it flies home by itself
-/// (`OrderKind::ReturnToBase`), never
-/// stopping in the air: it flies the last of its approach at IdleSpeed, stops over its slot, lands in 16 ticks and
-/// rearms its missile in 64, from the tick it is down; its flight home over, it stays landed, still, until a Move lifts
-/// it straight up.
+/// (`OrderKind::ReturnToBase`), never stopping in the air: it flies the last of its approach at IdleSpeed, stops over
+/// its slot, lands in 16 ticks and rearms its missile in 64, from the tick it is down; its flight home over, it stays
+/// landed, still, until a Move lifts it straight up.
 #[test]
 fn one_missile_shoots_down_a_sparrow_then_it_flies_home_lands_in_16_and_rearms_in_64() {
     let mut t = sparrow_and_dragonfly();
@@ -92,12 +91,10 @@ fn it_hits_air_alone_and_with_its_missile_spent_nothing() {
 }
 
 /// Limited-ammo aircraft fire from their base, with no turret, so they never spend their payload on enemies they pass
-/// on
-/// a Move (base engagement isn't active on Move; `factions/gdo/units/hornet.md > Placeholder stats`,
+/// on a Move (base engagement isn't active on Move; `factions/gdo/units/hornet.md > Placeholder stats`,
 /// `factions/gdo/units/dragonfly.md > Placeholder stats`): with auto-targeting on, two Hornets and two Dragonflies fly
-/// a Move east straight over two of player 2's
-/// Prospectors, which the Hornets can hit, and past its Sparrow circling just off their line, which the Dragonflies
-/// can, and launch nothing; flown back on an Attack Move, both kinds engage.
+/// a Move east straight over two of player 2's Prospectors, which the Hornets can hit, and past its Sparrow circling
+/// just off their line, which the Dragonflies can, and launch nothing; flown back on an Attack Move, both kinds engage.
 #[test]
 fn on_a_move_hornets_and_dragonflies_fire_nothing_and_on_an_attack_move_they_engage() {
     const LINE: f32 = 1450.0;

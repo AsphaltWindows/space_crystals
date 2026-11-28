@@ -78,12 +78,11 @@ fn cults(app: &App, slot: SlotId) -> Vec<LayoutObject> {
     doc(app).slot(slot).unwrap().layouts.get(Faction::Cults).to_vec()
 }
 
-/// An incomplete Cults layout lists what it lacks, in the editor and in validation. On a new Skirmish
-/// Default map (here with the GDO's, the Syndicate's and the Colonists' layouts done) the Problems list says what the
-/// Cults' layout lacks; the palette offers the Recruitment Hall, the Storage and six Recruits, and moves on to the next
-/// kind as each is done; a Hall's ghost flush against the map's edge is valid and accepted; a Recruit goes exactly
-/// where
-/// it is clicked, a point. Two Recruits short, the Layout panel and the Problems list name them, and the map can't be
+/// An incomplete Cults layout lists what it lacks, in the editor and in validation. On a new Skirmish Default map (here
+/// with the GDO's, the Syndicate's and the Colonists' layouts done) the Problems list says what the Cults' layout
+/// lacks; the palette offers the Recruitment Hall, the Storage and six Recruits, and moves on to the next kind as each
+/// is done; a Hall's ghost flush against the map's edge is valid and accepted; a Recruit goes exactly where it is
+/// clicked, a point. Two Recruits short, the Layout panel and the Problems list name them, and the map can't be
 /// play-tested. Complete, slot 2's layout is the image, and the map plays: slot 2's Cults player starts with it, each
 /// Recruit of its Hall's lineage, at Unit Control 6/20.
 #[test]

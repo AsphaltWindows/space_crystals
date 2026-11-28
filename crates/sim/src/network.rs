@@ -84,8 +84,7 @@ pub enum Place {
     /// All), and dies with it (`factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`). The
     /// carrier is on the map, or held itself in its owner's Tunnel Network
     /// (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network loaded`), where its
-    /// passengers
-    /// still aren't in the network: only the Transport regenerates and takes a Null Chamber turn.
+    /// passengers still aren't in the network: only the Transport regenerates and takes a Null Chamber turn.
     Carrier(ObjectId),
 }
 
@@ -100,9 +99,8 @@ pub struct Held {
     /// the network longest comes out first; in a building, the pool's order
     /// (`Sim::held_in`).
     pub since: Tick,
-    /// Whether it walked in, so that the transit
-    /// delay applies from `since`; `false` for a unit produced inside, rallied into the network
-    /// included, and for the Agent that finished a Tunnel (it can be ejected at once).
+    /// Whether it walked in, so that the transit delay applies from `since`; `false` for a unit produced inside,
+    /// rallied into the network included, and for the Agent that finished a Tunnel (it can be ejected at once).
     pub entered: bool,
     /// The tick from which it is ready to leave the building it is in through the building's exit
     /// doorway: ejected (`factions/cults/structures/armory.md > Eject All`), or reserved by the entry at the front of

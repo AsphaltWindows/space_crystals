@@ -9,9 +9,8 @@
 //!
 //! - **Data, not code**: each type of a pair has a row, `UnitDef::vehicle_deploy` ([`VehicleDeploy`]: the type it
 //!   becomes, `into`, and its frames). Nothing here names a type: the Artillery Rig's two rows make it deploy (48
-//!   frames
-//!   into the Artillery Rig (Deployed)) and undeploy (48 frames back); the Laser Battery and the Transport are a row on
-//!   each of their types.
+//!   frames into the Artillery Rig (Deployed)) and undeploy (48 frames back); the Laser Battery and the Transport are a
+//!   row on each of their types.
 //! - **The order** (`OrderKind::VehicleDeploy`, the panel's R, Deploy when mobile and Undeploy when deployed): it is
 //!   queueable: Shift-Deploy waits until the earlier orders are done (e.g. move here, then deploy). Without Shift
 //!   it replaces the current orders and starts at once. It names the type the unit becomes, so that only the units
@@ -100,12 +99,11 @@ pub fn immobile(kind: ObjectKind) -> bool {
 
 /// Whether an order of `kind` takes its unit somewhere, its point being where the unit goes: a unit that can't move
 /// can't carry one out ([`immobile`]; `factions/gdo/units/artillery_rig.md > Modes`). A Move, to a point or to an
-/// object, an Attack Move, a Patrol and a
-/// Reverse; a worker's jobs, an Enter, and an aircraft's flight to its Airfield. Not an Attack nor an Attack
-/// Ground, which a unit in range carries out where it stands (an immobile unit's with its target inside its MinRange
-/// fails: `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), nor a
-/// Hold or a Stop, nor the orders carried out where the unit stands. **Reading**: the design names the Move alone; an
-/// Attack Move and a Patrol are moves too, whose attacks are on the way.
+/// object, an Attack Move, a Patrol and a Reverse; a worker's jobs, an Enter, and an aircraft's flight to its Airfield.
+/// Not an Attack nor an Attack Ground, which a unit in range carries out where it stands (an immobile unit's with its
+/// target inside its MinRange fails: `systems/controls/command_behaviors.md > AttackingObject > Target inside
+/// MinRange`), nor a Hold or a Stop, nor the orders carried out where the unit stands. **Reading**: the design names
+/// the Move alone; an Attack Move and a Patrol are moves too, whose attacks are on the way.
 pub fn moves(kind: OrderKind) -> bool {
     match kind {
         OrderKind::Move(_) | OrderKind::AttackMove(_) | OrderKind::Patrol(_) | OrderKind::Reverse(_) => true,
@@ -134,8 +132,7 @@ pub fn moves(kind: OrderKind) -> bool {
 /// (`Sim::step_vehicle_deploys`), so that both judge an order by the same rules: those of the unit on its own that a
 /// change of type can break, each the gate's.
 /// - **A vehicle deploy**: its type deploys into the type the order names, else [`Reject::LacksAbility`]; and it
-///   doesn't
-///   deploy now, else [`Reject::Deploying`].
+///   doesn't deploy now, else [`Reject::Deploying`].
 /// - **An Attack**: its type takes Attack orders (`combat::takes_attack_orders`, the mobile Rig's doesn't: it has no
 ///   attack), else [`Reject::CannotAttack`]; its weapon targets the target's domain (`systems/combat.md > ValidTarget`
 ///   3, the deployed Rig's shell has TargetDomain Ground), else [`Reject::CannotHit`]; and an aircraft has ammo

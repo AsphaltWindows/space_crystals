@@ -44,9 +44,9 @@ fn units_inside_cant_be_targeted() {
 }
 
 /// Units inside take no damage while the Garrison stands, area damage included: player 2's Grenadier
-/// (`factions/syndicate/units/grenadier.md`, a
-/// blast of 0.625 grid units) throws its grenades at the Garrison, with four Militants inside (auto-targeting off, so
-/// that they don't shoot it first): every blast lands on the footprint and hits the Garrison, and nothing inside.
+/// (`factions/syndicate/units/grenadier.md`, a blast of 0.625 grid units) throws its grenades at the Garrison, with
+/// four Militants inside (auto-targeting off, so that they don't shoot it first): every blast lands on the footprint
+/// and hits the Garrison, and nothing inside.
 #[test]
 fn a_blast_over_the_garrison_hurts_no_one_inside() {
     let mut t = base().start();

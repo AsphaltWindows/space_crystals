@@ -79,9 +79,8 @@ fn after_the_start_nothing_comes_back() {
 
 /// Each queued building is refunded in full when its last holder drops it before its construction starts
 /// (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`). A Shift chain of two, the
-/// group re-ordered once the first site
-/// stands: the second building, still queued, comes back in full, once, as the last of them drops it; the first,
-/// started, stays paid.
+/// group re-ordered once the first site stands: the second building, still queued, comes back in full, once, as the
+/// last of them drops it; the first, started, stays paid.
 #[test]
 fn a_queued_building_dropped_by_its_last_holder_is_refunded_in_full() {
     let mut t = world(3);

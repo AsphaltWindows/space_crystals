@@ -1,7 +1,6 @@
 //! The Defense System from the Deployment Center (`factions/gdo/structures/deployment_center.md > Constructs`): it
-//! costs
-//! 150 Space Crystals and 320 frames (a placeholder), and requires the player to own at least one Radar Station and at
-//! least one Arsenal.
+//! costs 150 Space Crystals and 320 frames (a placeholder), and requires the player to own at least one Radar Station
+//! and at least one Arsenal.
 
 use super::*;
 

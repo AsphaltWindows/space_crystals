@@ -1,11 +1,10 @@
 //! AttackMove's reach rule — `systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm` 2: a unit
-//! keeps
-//! no memory of the targets it dropped, and an
-//! attack-moving unit fights what it can reach without leaving its route or losing sight of it.
+//! keeps no memory of the targets it dropped, and an attack-moving unit fights what it can reach without leaving its
+//! route or losing sight of it.
 //!
 //! - **The judgement** ([`judge`]). An enemy out of weapon range is taken only if the path to a firing position
 //!   (the path the unit plans when it takes a target anyway) stays within AttackMoveLeashDistance of PathReference
-//!  and keeps the target within the unit's SightRange. The path is the one phase 5c would serve the chase
+//!   and keeps the target within the unit's SightRange. The path is the one phase 5c would serve the chase
 //!   (`World::chase_path`: on what the unit's owner knows, to the point nearest the target that the unit can stand
 //!   on); it is walked in steps of [`SAMPLE_SU`] up to the first point the unit's attack reaches the target from,
 //!   the firing position. Every point up to there, the unit's own included, must lie within the leash of the
@@ -22,16 +21,14 @@
 //!   obstacles (`PlayerKnowledge::version`), and the PathReference is the same route (`Leg::rejected` is cleared when a
 //!   detour replaces it, [`Leg::set_reference`]).
 //! - **The unit's own movement** (the unit itself has moved a
-//!  meaningful distance since it judged that enemy … so the same situation always gets the same response): a
+//!   meaningful distance since it judged that enemy … so the same situation always gets the same response): a
 //!   rejection by the reach rule stands only while the unit stands within `Orders::rejudge_self_su` of where it judged
 //!   ([`Judged::from`]). That covers the chases that end beyond the leash, which is part of the rule. So a unit that
 //!   rounds a wall into the open judges the enemy it passed over again, as a fresh unit there would judge it.
-//! - **A chase that ends without the target reached is a rejection too** (a chase given up by
-//!   the Failure rule puts the enemy in the reach rule's rejected set; `travel::pursue`), on the design's triggers
-//!   only,
-//!   and so is a chase that lost its target to the fog: both keep those triggers,
-//!   so the units behind their own side in a corridor don't take the target again each time
-//!   they shuffle along.
+//! - **A chase that ends without the target reached is a rejection too** (a chase given up by the Failure rule puts the
+//!   enemy in the reach rule's rejected set; `travel::pursue`), on the design's triggers only, and so is a chase that
+//!   lost its target to the fog: both keep those triggers, so the units behind their own side in a corridor don't take
+//!   the target again each time they shuffle along.
 //! - **The cost bound**. A unit judges at most [`JUDGE_PATHS_PER_TICK`] paths per tick ([`Reach`]), its candidates
 //!   in target-priority order (`travel::march`); the rest wait for later ticks. An enemy the PathReference rules out
 //!   by itself ([`near_route`]) costs no path at all.
@@ -128,9 +125,9 @@ pub(super) enum Verdict {
 }
 
 impl Judged {
-    /// The judgement of `target` as the unit's owner knows the obstacles now (`version`), on the design's triggers alone:
-    /// the judgement a chase goes by (`Leg::chase`), and the rejection of a chase given up by the Failure rule or lost
-    /// to the fog, which keep those triggers.
+    /// The judgement of `target` as the unit's owner knows the obstacles now (`version`), on the design's triggers
+    /// alone: the judgement a chase goes by (`Leg::chase`), and the rejection of a chase given up by the Failure rule
+    /// or lost to the fog, which keep those triggers.
     pub(super) fn of(target: &View, version: u32) -> Self {
         Self {
             target: target.id,

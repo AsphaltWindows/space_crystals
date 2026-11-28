@@ -7,7 +7,7 @@
 //!   off while another takes the spot (`Sim::step_supply_runs`); the economy phase picks up and drops off
 //!   (`economy::supply_run`), which ends a Pick Up Supplies and a Drop Off Supplies.
 //! - **Its end** ([`run`]): an Attach to Tower once the chopper is down on its tower (`> ObjectInterfaceState
-//!  [SupplyChopper]`: fly to tower, land, attach); a Drop Off Supplies once it carries nothing; any of the three at
+//!   [SupplyChopper]`: fly to tower, land, attach); a Drop Off Supplies once it carries nothing; any of the three at
 //!   once for a unit that is no chopper, and once its owner knows nothing of the order's object any more (a tower
 //!   destroyed, `Known::Gone`).
 

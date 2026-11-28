@@ -1,8 +1,7 @@
 //! A rally on an enemy unit (`systems/controls/interface.md > What a rally point makes a new unit do`): a Robo Portal
 //! rallied on a visible enemy unit has new Drones follow it, and if it leaves sight, they go to its last-seen spot. A
 //! Drone following the enemy as it leaves sight stops where it is; the rally point has turned into a ground rally at
-//! the
-//! last-seen spot, and the next Drone goes there. (On a patch: `gathering/games.rs`,
+//! the last-seen spot, and the next Drone goes there. (On a patch: `gathering/games.rs`,
 //! `a_drone_rallied_on_a_patch_gathers_it`; on an enemy structure: `portals.rs`.)
 
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
@@ -14,8 +13,7 @@ use super::queue::{crystals, produced, rally_of};
 use super::{P1, P2, PK, at, flat, production, tile};
 
 /// The Drone rallied on the enemy follows it (it is unarmed: an enemy or other object is a Move to it, Follow if it is
-/// a
-/// unit, `factions/colonists/units/drone.md > Right-Click Resolution`), and waits by it, out of the portal. The enemy
+/// a unit, `factions/colonists/units/drone.md > Right-Click Resolution`), and waits by it, out of the portal. The enemy
 /// leaves sight at once, set far off: the Drone's Follow ends in the next tick, and it stays where it is. The rally
 /// point is a ground rally where the enemy was last seen by then, so the next Drone, trained after the enemy was lost,
 /// walks there.
@@ -54,8 +52,7 @@ fn drones_rallied_on_an_enemy_unit_follow_it_then_the_next_goes_where_it_was_las
         "it follows"
     );
     // Out through the portal's east side (x 1024), it waits by the enemy, at rest (a Drone brakes off its momentum when
-    // it
-    // stops).
+    // it stops).
     let waits = |t: &TestSim| {
         let mover = t.mover(drone.0);
         mover.status != MoveStatus::Moving && mover.momentum == Vec2::ZERO && t.pos(drone.0).x > 1024.0 + 18.0

@@ -5,9 +5,8 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 /// A contact step under way (`docs/movement.md > 6.3`, rule 4): the unit steps straight sideways by its own width,
-/// which
-/// takes it several ticks. For a box the step runs along one axis, the blocker's face, to a coordinate fixed when it
-/// began; for a Silhouette that turns with its facing, straight along the face it met, whatever its direction, to a
+/// which takes it several ticks. For a box the step runs along one axis, the blocker's face, to a coordinate fixed when
+/// it began; for a Silhouette that turns with its facing, straight along the face it met, whatever its direction, to a
 /// point fixed when it began ([`StepAside::end`]).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct StepAside {

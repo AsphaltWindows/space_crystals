@@ -3,23 +3,23 @@
 //! Recruits inside it (`factions/cults/structures/temple.md > Recruit Staffing`).
 //!
 //! - **Queuing** ([`Sim::plan_research`], the gate of `ProductionCommand::Research`), checked in this order: no
-//!  duplicate (`core/tech_and_research.md > Research > Shared Rules` 4: a technology cannot be queued or in progress
-//!  at more than one structure at the same time. Once completed, it no longer appears in any research menu;
+//!   duplicate (`core/tech_and_research.md > Research > Shared Rules` 4: a technology cannot be queued or in progress
+//!   at more than one structure at the same time. Once completed, it no longer appears in any research menu;
 //!   [`Reject::Researched`], [`Reject::ResearchUnderWay`]); the previous level completed (`core/tech_and_research.md >
-//!  Tech Prerequisites > Research Prerequisites`: A next level can only be queued once the previous level has
-//!  **completed**; [`Reject::RequiresTech`]); the structures it requires, at queue only (**checked only when it is
-//!  queued**; [`Reject::Requires`], `crate::tech`); then room in a queue and the cost, deducted when the technology
-//!  is queued (Shared Rules 2). One structure takes it: of several, the one with the least work queued, ties by id
-//!  (the order, `Sim::serve`'s).
+//!   Tech Prerequisites > Research Prerequisites`: A next level can only be queued once the previous level has
+//!   **completed**; [`Reject::RequiresTech`]); the structures it requires, at queue only (**checked only when it is
+//!   queued**; [`Reject::Requires`], `crate::tech`); then room in a queue and the cost, deducted when the technology
+//!   is queued (Shared Rules 2). One structure takes it: of several, the one with the least work queued, ties by id
+//!   (the order, `Sim::serve`'s).
 //! - **Progress** (`Sim::step_production`): a staffed building's research gains one `RATIO_ONE` a frame for each unit
 //!   staffing it ([`Sim::staff`]), none without one (`core/tech_and_research.md > Research > Faction Exceptions > Cults
-//!  — research is staffed by Recruits`: **Linear scaling**: effective research time scales down linearly with the
+//!   — research is staffed by Recruits`: **Linear scaling**: effective research time scales down linearly with the
 //!   number of Recruits inside — 2 Recruits halve it, 3 reduce it to a third"; "**Pauses when empty**: if no Recruits
 //!   are inside, the in-progress technology pauses at its current progress (no decay) until Recruits return. Queued
-//!  research waits likewise). Exact in integers: Enhanced Constitution Level 1's 960 frames take 320 with three
+//!   research waits likewise). Exact in integers: Enhanced Constitution Level 1's 960 frames take 320 with three
 //!   Recruits.
 //! - **Completion** ([`Sim::complete_research`]): the technology joins its owner's (`Player::techs`) as it leaves the
-//!  queue, the next one starting in the next tick (Shared Rules 3: processed in queue order), and every unit of
+//!   queue, the next one starting in the next tick (Shared Rules 3: processed in queue order), and every unit of
 //!   the owner's with the line's Augmentation, on the map or held, takes the new amounts at once
 //!   (`factions/cults/augmentation.md > Research applies to everyone`). Its speed and its weapon follow by themselves,
 //!   read through the accessors (`augmentation::Research`); its HP follows its MaxHP (`augmentation::follow_max`). In
@@ -28,8 +28,8 @@
 //! - **X and destruction** are every entry's (`Sim::apply_production`, `Sim::refund_production`): the full cost back
 //!   (Shared Rules 6 and 7), the staff evacuated as from any building that holds units (`sim/holding/evacuation.rs`).
 //!   Losing the Temple or the Cathedral later revokes nothing (Shared Rules 8, and `core/tech_and_research.md > Tech
-//!  Prerequisites > Research Prerequisites`: losing a prerequisite never cancels or disables anything already started
-//!  or finished).
+//!   Prerequisites > Research Prerequisites`: losing a prerequisite never cancels or disables anything already started
+//!   or finished).
 
 use super::{ProductionPlan, producer};
 use crate::augmentation::{Levels, Research, follow_max};
@@ -68,8 +68,7 @@ impl Sim {
 
     /// The next level of `line` for `player`: the first of its technologies they haven't completed, what the Temple's
     /// keys offer (`factions/cults/structures/temple.md > Placeholder stats`: Q is the next Enhanced Constitution
-    /// level,
-    /// W the next Improved Metabolism level). `None` once both are completed, or for no player of the game.
+    /// level, W the next Improved Metabolism level). `None` once both are completed, or for no player of the game.
     pub fn next_tech(&self, player: PlayerId, line: ResearchLine) -> Option<Tech> {
         let p = self.player(player)?;
         line.techs().into_iter().find(|&tech| !p.has(tech))

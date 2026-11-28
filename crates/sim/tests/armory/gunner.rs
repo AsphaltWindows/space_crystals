@@ -1,10 +1,8 @@
 //! Training a Gunner: `factions/cults/structures/armory.md > Training` (a Gunner needs the player to own at least one
 //! Gunworks), KindMenu\[kind\]'s W: Train Gunner (`factions/cults/structures/armory.md >
-//! ObjectInterfaceState[Armory]`).
-//! The gate refuses it while its
-//! player owns no Gunworks (`Reject::Requires`), and once one stands it is paid, reserved and trained as a Militant is;
-//! the Gunworks lost, the Gunners queued and in training complete, and a new one is refused
-//! (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`).
+//! ObjectInterfaceState[Armory]`). The gate refuses it while its player owns no Gunworks (`Reject::Requires`), and once
+//! one stands it is paid, reserved and trained as a Militant is; the Gunworks lost, the Gunners queued and in training
+//! complete, and a new one is refused (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`).
 
 use super::*;
 

@@ -12,9 +12,8 @@ pub enum Profile {
     #[default]
     Standard,
     /// Its faction's opening cut short toward an early army, and an early, small first wave; then it plays and
-    /// reinforces
-    /// as standard does. Each faction's module plays its rush opening ([`Profile::rushes`]) and sizes its first wave
-    /// (`FactionAi::waves`).
+    /// reinforces as standard does. Each faction's module plays its rush opening ([`Profile::rushes`]) and sizes its
+    /// first wave (`FactionAi::waves`).
     Rush,
     /// The same economy and army, but it never attacks: its army waits at its staging point and defends, for racing
     /// economies.
