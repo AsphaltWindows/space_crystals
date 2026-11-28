@@ -24,8 +24,8 @@ the Rust struct's order, so it reads like its module.
 | `defs/<faction>/<object>.json` | a def that is neither a unit nor a building: the GDO's Mine | `crates/sim/src/defs/<faction>/<object>.rs` |
 | `defs/map/<object>.json` | a def of no faction: the Crystal Patch, the Supply Delivery Station | `crates/sim/src/defs/map/<object>.rs` |
 | `defs/<faction>.json` | a faction's own rules: the caps; the Cults' augmentations, techs and abilities | `crates/sim/src/defs/<faction>.rs` |
-| `defs/bases/<base>.json` | a unit base: `light_infantry`, `mech`, `glider`, ... | `crates/sim/src/defs/units/bases.rs` |
-| `tuning/<system>.json` | a system's tunables: `combat`, `movement`, `production`, ... | `crates/sim/src/tuning/<system>.rs` |
+| `defs/bases/<base>.json` | a unit base: `light_infantry`, `mech`, `glider`,... | `crates/sim/src/defs/units/bases.rs` |
+| `tuning/<system>.json` | a system's tunables: `combat`, `movement`, `production`,... | `crates/sim/src/tuning/<system>.rs` |
 | `client/<module>.json` | the client's feel: `camera`, `feedback`, `input`, `look` | `crates/game/src/tuning/<module>.rs` |
 
 File names are the kinds in snake case: the Peacekeeper's def is `defs/gdo/units/peacekeeper.json`. A form that a
@@ -67,7 +67,7 @@ cargo run -- --factions gdo,cults --map maps/playtest.json --tuning tuning
 - **Objects keep their state.** HP and Shields follow their new maxima but keep the damage taken, and energy stays
   within its MaxEnergy. Work under way reads the new numbers as it goes: a production's remaining time, a refund at
   the new price. What was fixed when it started stays: a projectile's damage, a planned path.
-- **The top bar** says "Tuned: N files" while N files change something. A file that matches the built-in data isn't
+- **The top bar** says `"Tuned: N files"` while N files change something. A file that matches the built-in data isn't
   counted.
 - **F10's Restart** starts the game over on the last data that passed. **F8** restarts the same way, but reads the
   directory again first; it also works while the playtest menu is open, at the game's end too, and closes it. The new
@@ -91,7 +91,7 @@ file and the member, and so does the log. Fix the file and save it again.
 | Message | Meaning |
 |---|---|
 | `defs/gdo/units/peacekeepr.json: unknown file` | no part of the data has that path: compare it with the export |
-| `defs/...: can't be read: ...`, `not JSON: ...`, `expected an object` | the file itself |
+| `defs/...: can't be read:...`, `not JSON:...`, `expected an object` | the file itself |
 | `defs/gdo/units/peacekeeper.json: unit.attack.damag: unknown field` | no such member at that place |
 | `tuning/combat.json: minimum_damage: expected a number` | the wrong kind of value; also `a text`, `true or false`, `a list`, `an object`, `a whole number` |
 | `...: unit.movement.TurnRate.max_speed: must be positive` | a number keeps the sign of its built-in value (below) |

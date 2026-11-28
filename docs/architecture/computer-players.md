@@ -6,7 +6,7 @@ Read this when you touch `sc_ai`, the computer players or their tests.
 
 A computer player plays one player's slot (slice A1; `core/game_rules.md > Computer players (playtest tool)`): a
 playtest tool, started from the command line (`--ai`, see *QA mode*), whose behaviour is the Director's placeholder
-(design change 0402, answering Q0147). It lives in `crates/ai`, `sc_ai`, which depends on the sim and never on Bevy.
+. It lives in `crates/ai`, `sc_ai`, which depends on the sim and never on Bevy.
 
 ### The crate
 
@@ -37,8 +37,7 @@ playtest tool, started from the command line (`--ai`, see *QA mode*), whose beha
 
 ### The View
 
-`View` is the crate's only way to read the game: the `Sim` is private to it. It gives fair knowledge (design change
-0402: "Its knowledge must go through the same vision and fog layer a player's client uses"):
+`View` is the crate's only way to read the game: the `Sim` is private to it. It gives fair knowledge (`"Its knowledge must go through the same vision and fog layer a player's client uses"`):
 - the player's own objects, banks, Power, army cap and build area, as they are;
 - other players' objects only while the player sees them (`PlayerVision::sees`, as the client draws them). A
   structure out of sight shows as the player remembers it (`vision::LastKnown`), and a unit out of sight never shows
@@ -80,15 +79,15 @@ It never panics, whatever the game's state: an assumption that fails skips the a
 - **The View's fog rule**: `crates/ai/src/view/tests.rs`. **The seam** (a computer player only for a faction that has
   one): `crates/ai/tests/seam.rs`.
 - **AI against AI, headless**: `crates/ai/tests/games.rs`, on `games/harness.rs`. After every step the harness checks
-  the invariants, that the gate takes every command, and design change 0402's Verification ("an AI doesn't attack a
-  building it has never seen or scouted, apart from the known start locations"): each Attack and Attack Move must aim
+  the invariants, that the gate takes every command, and the design's Verification (`"an AI doesn't attack a`
+  `building it has never seen or scouted, apart from the known start locations"`): each Attack and Attack Move must aim
   at a building the player knew of, a start, a patch, a point of the ground a wave searches around a start
   (`army::search_points`) or a point of its own. The tests:
   - the default run: standard against passive of each faction with a computer player, on `dev_skirmish` for 6
     minutes, every invariant checked; and each faction's rush against its passive the same way (slice A2d), whose
     first wave must leave before standard's would;
   - the Syndicate's growth (slice A2d): on `maps/playtest.json`, explored or not, two crystal hatches staffed by 5:00;
-  - 0402's check on a game to a defeat, and on a planted target;
+  - the design's check on a game to a defeat, and on a planted target;
   - determinism: the same game twice gives the same hash, for each faction with a computer player, and with every
     faction's rush;
   - the ignored `ai_games`, `cargo test -p sc_ai --release --test ai games::ai_games -- --ignored --nocapture`. It

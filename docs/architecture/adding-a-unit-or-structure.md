@@ -4,7 +4,7 @@ Read this when you add a unit or structure and need the long checklist; the core
 
 ## Adding a unit or structure
 
-One kind (plan decision T54, slices M4-R1 and M4-R2): its own files, and one line in each registry.
+One kind: its own files, and one line in each registry.
 
 1. **Its def module**, `crates/sim/src/defs/<faction>/{units,structures}/<object>.rs`, named as the design's file of
    the object (`factions/<faction>/{units,structures}/<object>.md`; an economy building's is
@@ -19,20 +19,20 @@ One kind (plan decision T54, slices M4-R1 and M4-R2): its own files, and one lin
    its capabilities, and *Adding a capability* for anything new it does. What M4's kinds put in their defs, as
    examples: how a structure is built, `StructureDef::site` (a `SiteDef`: a worker builds it, the Tunnel) or
    `StructureDef::expansion` (an `ExpansionDef`: a Tunnel builds it in its area, the Hideout, the Optics Lab, the
-   Chemical Plant and the Laser Turret, the turret's one way since design change 0359), with `StructureDef::underground`
+   Chemical Plant and the Laser Turret, the turret's one way), with `StructureDef::underground`
    for an expansion; what must stand first, `StructureDef::requires` for a structure and `Recipe::requires` in its
-   producer's `ProductionDef` for a unit (the Guard and the Grenadier, slice M4-K); a structure's weapon,
-   `StructureDef::attack`, and its pop-up form, `StructureDef::popup` (the Laser Turret, slices M4-S1 and M4-S2; every
-   object of such a type a pop-up since slice M5-Y). A new expansion also turns its `ExpandEntry::Planned` into its
+   producer's `ProductionDef` for a unit (the Guard and the Grenadier); a structure's weapon,
+   `StructureDef::attack`, and its pop-up form, `StructureDef::popup` (the Laser Turret; every
+   object of such a type a pop-up). A new expansion also turns its `ExpandEntry::Planned` into its
    `Kind` in `defs::syndicate::EXPAND_MENU`, and a new Syndicate unit joins `EJECT_MENU_ORDER` there. A unit's second
-   type (the Peacekeeper (Shielded); slice M6-GK's Artillery Rig (Deployed); slice M6-SK's Laser Battery (Deployed) and
+   type (the Peacekeeper (Shielded); Artillery Rig (Deployed); Laser Battery (Deployed) and
    Subterranean Transport (Burrowed)) is a kind of its own in its first type's module (and client module), its literal
-   made from the first's; a deployed type is immobile by its def, MaxSpeed and ReverseMaxSpeed 0 (plan decision T87),
+   made from the first's; a deployed type is immobile by its def, MaxSpeed and ReverseMaxSpeed 0,
    named in `IMMOBILE` (`defs/tests.rs`), and a type that never enters the Tunnel Network stays out of
    `EJECT_MENU_ORDER` (`NEVER_INSIDE`, `defs/syndicate/tests.rs`). A kind registered before its slice makes it (the
-   GDO's, slice M6-GK) keeps its `Recipe` in its def module, held in `defs::PLANNED_RECIPES` with its producer; its
+   GDO's) keeps its `Recipe` in its def module, held in `defs::PLANNED_RECIPES` with its producer; its
    slice moves it into the producer's `constructs`, `production` or `builds` (and its `Planned` menu entry, if it has
-   one, becomes its command). An aircraft that rearms at an Airfield (the Hornet and, slice M6-GL, the
+   one, becomes its command). An aircraft that rearms at an Airfield (the Hornet and, the
    Dragonfly) has its ammo in `UnitDef::ammo` (an `AmmoDef`), which alone gives it `Object::aircraft`, its assignment,
    the gate's ammo checks, its F Return to Base and its pips (*Production > The Airfield*), and, a Glider, its landing
    approach (`movement/approach.rs`); an Airfield's limit is its `StructureDef::airfield` (an `AirfieldDef`).
@@ -41,12 +41,12 @@ One kind (plan decision T54, slices M4-R1 and M4-R2): its own files, and one lin
    - its label, two letters of its own (`kinds::tests::every_label_is_its_own` checks them against every other
      label, the planned buttons' too);
    - its look (`object_render::Look`): a unit's body shape and whether it carries its label, a structure, a
-     structure that attacks (`Look::Turret`), or one whose aircraft take off along it (`Look::Runway`, slice M5-N7). A
+     structure that attacks (`Look::Turret`), or one whose aircraft take off along it (`Look::Runway`). A
      new shape adds a `Look` or `UnitShape` variant and its drawing, in `object_render/`;
    - its shots' style (`combat_effects::ShotStyle`) if it has a weapon, none if not
      (`kinds::tests::every_kind_module_fits_its_def` checks both against its def);
    - its panel template. A shared one: `PanelTemplate::of(InterfaceTemplate::BasicCombatUnit)`, or `Production` for a
-     producer, whose grid comes from its `ProductionDef`, or `PoolProducer` for a pool building's (slice M5-F2, the
+     producer, whose grid comes from its `ProductionDef`, or `PoolProducer` for a pool building's (the
      Armory's `templates/cults/armory.rs`, its KindMenus from its `ProductionDef`). `PanelTemplate::NONE` until its
      slice builds its panel.
 
@@ -70,6 +70,6 @@ One kind (plan decision T54, slices M4-R1 and M4-R2): its own files, and one lin
    - the client's feel numbers in `crates/game/src/tuning/`;
    - colours and drawing sizes with the drawing code (`object_render/`, `combat_effects/`, `command_ui/indicators/`).
 
-   Each has a design citation, or "Placeholder (not in the design)".
+   Each has a design citation, or `"Placeholder (not in the design)"`.
 5. **Tests**: its def's in its module; a scenario test of what it does in `crates/sim/tests/`; the client's, if it
    has a panel, beside the other panels' (`crates/game/tests/commands/`).

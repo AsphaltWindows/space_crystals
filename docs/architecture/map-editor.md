@@ -49,8 +49,7 @@ Read this when you touch the map editor.
   have no restrictions. A new Skirmish Default map lists its empty GDO, Syndicate and Colonists layouts as problems
   (`LayoutMissing`), so it can't be play-tested until they are placed with the Layout tool (see Starting Layouts
   below).
-- **Starting Layouts** (`editor/layouts.rs` and `layouts/`, slice M2-I; `core/map_editor.md > Starting Layouts`,
-  design changes 0008, 0009, 0012 and 0097): the Layout tool (T) edits the layout of `EditorTools::faction` at
+- **Starting Layouts** (`editor/layouts.rs` and `layouts/`; `core/map_editor.md > Starting Layouts`): the Layout tool (T) edits the layout of `EditorTools::faction` at
   `EditorTools::slot`, an editable slot (the generated ones follow it, turned to match). A click places
   `EditorTools::layout_kind` turned as `EditorTools::orientation` says, or grabs an object of the layout to drag it;
   Delete removes the selected one (`Selection::LayoutObject`); each is one undo step. The palette's Starting layouts
@@ -58,13 +57,13 @@ Read this when you touch the map editor.
   complete, and flags outdated layouts (`layouts::outdated_text`); choosing the tool scrolls the palette to it.
   - **What it offers** (`layouts::palette`): on a Skirmish Default map the faction's Starting Conditions with how many
     the layout may still take (a placed kind moves the tool on to the next one missing); on a Custom map every kind a
-    player may own. Every faction has Starting Conditions (plan decision T63), so every faction has a palette.
+    player may own. Every faction has Starting Conditions, so every faction has a palette.
     Structures snap to tiles and units, such as the Colonists' Drones, go at the point clicked (`objects::snap_spawn`;
     `tests/editor/colonists.rs`). The Syndicate's palette is its Tunnel, Hideout and Agent; a Tunnel
     whose Tier 1 Tunnel Area reaches off the map or onto undrillable ground, or a Hideout outside that area, shows a
     red ghost and is refused with the rule's text (`rule_text`; `tests/editor/syndicate.rs`). The Cults' is their
     Recruitment Hall, Storage and six Recruits, and an incomplete Cults layout lists the Recruits it
-    lacks and keeps the map from play-testing (0012; `tests/editor/cults.rs`).
+    lacks and keeps the map from play-testing (`tests/editor/cults.rs`).
   - **Checks** (`layouts/check.rs::check_object`): the editor's own rules first (the Starting Conditions' kinds and
     counts on a Skirmish Default map, the editable part, no overlap with the object's own image), then the sim's:
     `MapDef::validate` of the map with the object in place, keeping only that object's problems. The sim is the
@@ -79,12 +78,12 @@ Read this when you touch the map editor.
     from starting (`PlayTestSetup::problems`: `Scenario::validate` of the map with the play-test setup, listed again
     whenever the document or the setup changes, `sync_problems`), so two slots' layouts in each other's way
     (`LayoutOverlap`) show as soon as the map has no problems of its own, not only when F5 is refused.
-    It gives each layout that lacks objects one line that names them all and the tool ("S1 GDO layout: add Deployment
-    Center, Extraction Facility, Extraction Plate x2 (Layout tool, T); S2 follows"), folding the generated slots'
+    It gives each layout that lacks objects one line that names them all and the tool (`"S1 GDO layout: add Deployment`
+    `Center, Extraction Facility, Extraction Plate x2 (Layout tool, T); S2 follows"`), folding the generated slots'
     identical lines into their editable slot's. A click on a line chooses the slot, the faction and the first missing
     kind, or selects the broken object. A refused play-test (F5) shows the first line.
-  - **Outdated layouts** are derived (T11): a non-empty layout that isn't its faction's current Starting Conditions
-    is flagged, so one still being placed is too ("Outdated or unfinished"); on a Custom map the line only says that
+  - **Outdated layouts** are derived: a non-empty layout that isn't its faction's current Starting Conditions
+    is flagged, so one still being placed is too (`"Outdated or unfinished"`); on a Custom map the line only says that
     the layout differs. Nothing is fixed automatically.
 - **Symmetry**: the editor edits only the editable part (`MapDef::region`); the locked part is dimmed
   (`overlay/tints.rs`), and the generated slots' markers are drawn faded. Every edit of the locked part is
@@ -103,7 +102,7 @@ Read this when you touch the map editor.
   takes the game's bindings in a play-test, the editor's in the editor) look at it. F5 starts a play-test of the
   document with the play-test setup (`PlayTestSetup`, the Play-test panel): each slot's faction, which slot you play,
   the seed, and debug commands on. It is not part of the map. `Sim::try_new` must accept the map; the game runs at
-  the game's zoom, and its top bar says "Play-test (F5)" (`hud::TopBarNote::PlayTest`, slice M5-S6). Only F5 returns
+  the game's zoom, and its top bar says `"Play-test (F5)"` (`hud::TopBarNote::PlayTest`). Only F5 returns
   (Esc is the game's Cancel), to the editor with the document, its history and the view unchanged. A play-test has no
   playtest menu (F10; *Client architecture > Playtest menu*), and starts with the map explored as a game does, unless
   `--unexplored` (`cli::into_config` sets the scenario's game options, which the play-test setup keeps).
@@ -156,6 +155,6 @@ cargo run -- --editor maps/dev_skirmish.json --editor-script /path/to/edits.json
 - **UI**: bevy_ui with Bevy's `bevy_ui_widgets` feature (headless `Button`, `TextInput`, `ScrollArea` and
   `Scrollbar`) and `ui_picking`. Both side panels scroll with the wheel and with a scrollbar along their inner edge
   (`ui/layout.rs::spawn_side_panel`); the right one lists the problems before the play-test's slots, which run long
-  on maps with many slots. Its font has ASCII glyphs only, so UI texts stay ASCII ("Rotate 90", not "90°"). The
+  on maps with many slots. Its font has ASCII glyphs only, so UI texts stay ASCII (`"Rotate 90", not "90°"`). The
   player slot colours, the overlay, locked-part, slope tint, dimmed-layout and build-area colours, the scrollbar's,
   UI sizes, `NEW_MAP_SIZE`, `MAX_DESCRIPTION_CHARS` and the sim's creation limits are placeholders.

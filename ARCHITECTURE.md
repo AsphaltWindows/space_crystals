@@ -216,7 +216,7 @@ the size and write `image.data` in place.
   report the need instead of making the change.
 - Don't invent design. If a **rule or behaviour** is unclear or contradictory, implement the unambiguous part and
   report the question; the Director files design questions. If a **gameplay number** is missing, use a named
-  placeholder whose comment cites the open question (or says "not in the design"), and list it in your report.
+  placeholder whose comment cites the open question (or says `"not in the design"`), and list it in your report.
 - In an isolated git worktree, first make sure it contains the latest local `master` (`git merge --ff-only master`),
   and seed the build cache if the Director's brief says to (a cold Bevy build takes about 7 minutes).
 - When you are done, commit on your worktree branch with explicit pathspecs (`git commit -- <paths>`). Never push,
@@ -226,7 +226,7 @@ the size and write `image.data` in place.
 
 ## System docs
 
-The per-system rules are in `docs/architecture/`. Each file starts with a "Read this when" line. Read only the ones
+The per-system rules are in `docs/architecture/`. Each file starts with a `"Read this when"` line. Read only the ones
 your task touches. Cite a section as `docs/architecture/<file>.md > Section`.
 
 | File | Covers; read it when |

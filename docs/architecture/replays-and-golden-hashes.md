@@ -22,7 +22,7 @@ unchecked.
   `core/game_rules.md > End of Game`) and when the app exits (window closed, Ctrl+C, a QA run's end), atomically
   (`files::write_atomically`), so a crash loses a few seconds at most. QA runs record only with `--record`;
   `--no-record` turns recording off. Should the sim be replaced (`SimRes::generation`), the recording ends there.
-  Each game keeps its own replay (slice M5-S7, the Director's call): a Restart from the playtest menu writes the
+  Each game keeps its own replay (the Director's call): a Restart from the playtest menu writes the
   recording complete to its last tick (`Recorder::close`) and records the new game to a file of its own
   (`RecordingNames`): `replays/<UTC date>_<time>_<map>.json` of its start, or with `--record <stem>.json`
   `<stem>.restart1.json`, `<stem>.restart2.json`, … beside it.
@@ -35,8 +35,8 @@ unchecked.
   Controls (Game context, placeholder keys): K pauses and resumes, `.` plays one tick and pauses, `-` and `=`
   step through the speeds ×0.5, ×1, ×2, ×4 and max (`playback::SPEEDS`; `--fast` starts at max), F2 switches the
   player and F3 the fog, also when the recorded game had no debug commands (the selection's and the fog's own
-  systems allow them while a `Playback` runs). The top bar shows "Replay x2", ", paused"
-  or ", end", and "Tick n / end". Screenshots, `--exit-at-tick`, `--dump-state`, `--input-script` (to press the
+  systems allow them while a `Playback` runs). The top bar shows `"Replay x2", ", paused"`
+  or `", end", and "Tick n / end"`. Screenshots, `--exit-at-tick`, `--dump-state`, `--input-script` (to press the
   playback keys), `--windowed` and `--headless` work with it; a windowless playback ends at the replay's end unless
   told otherwise. To check a replay quickly: `cargo run -- --replay <file> --headless --fast`.
 - **Golden hashes** (`crates/sim/tests/golden/`: the games in `units.rs`, `gdo.rs`, `colonists.rs`, `syndicate.rs`,
@@ -48,20 +48,13 @@ unchecked.
   a 40-unit
   AttackMove battle, a 12-unit group move through a choke, a patrol that meets an enemy, a chase lost in the fog, three
   Peacekeepers that raise their Riot Shields (`Command::Ability`; one turns back half-way), walk up to a Guard under
-  fire and lower them to kill it, and `gdo_opening` (slice M2-J1: `dev_skirmish` from its real start, to 2:45; player 1
+  fire and lower them to kill it, and `gdo_opening` (`dev_skirmish` from its real start, to 2:45; player 1
   plays the fastest clean Barracks and rallies ten Peacekeepers to player 2's crystal field, where they destroy four
   plates, while player 2 plates its field and builds Generators), the Colonists' `colonists_opening` and
-  `colonists_vs_gdo` (slice M3-K1, below), the Syndicate's `syndicate_opening` and `syndicate_vs_gdo` (slice
-  M4-L, below), the Cults' `cults_opening` and `cults_vs_syndicate` (slice M5-L, below), `cults_garrison` (slice
-  M5-N2, below), `cults_altar` (slice M5-N1b, below), `cults_temple` (slice M5-N3, below), `cults_shroud` (slice
-  M5-N4b, below), `cults_shrine` (slice M5-N5, below), `cults_air` (slice M5-N7, below), `gdo_anti_air` (slice
-  M5-K, below), `cults_vehicles` (slice M5-N6, below), `hand_of_heaven` (slice M5-N10, below),
-  `cults_prayer_mobile` (slice M5-N11, below), `syndicate_vehicles` (slice M6-SV, below), `gdo_drones` (slice
-  M6-GD, below), `gdo_defense` (slice M6-GR, below), `gdo_vehicles` (slice M6-GF, below), `syndicate_air` (slice
-  M6-SD, below), `gdo_artillery` (slice M6-GA, below), `syndicate_null_chamber` (slice M6-SN, below),
-  `cults_mirage` (slice M6-CM, below), `gdo_air` (slice M6-GH2, below), `syndicate_sludge` (slice M6-SB, below),
-  `syndicate_transport` (slice M6-ST1, below), `gdo_dragonflies` (slice M6-GL, below) and `gdo_supplies` (slice
-  M6-GS1, below), are blessed as replays
+  `colonists_vs_gdo` (below), the Syndicate's `syndicate_opening` and `syndicate_vs_gdo` (below), the Cults' `cults_opening` and `cults_vs_syndicate` (below), `cults_garrison` (below), `cults_altar` (below), `cults_temple` (below), `cults_shroud` (below), `cults_shrine` (below), `cults_air` (below), `gdo_anti_air` (below), `cults_vehicles` (below), `hand_of_heaven` (below),
+  `cults_prayer_mobile` (below), `syndicate_vehicles` (below), `gdo_drones` (below), `gdo_defense` (below), `gdo_vehicles` (below), `syndicate_air` (below), `gdo_artillery` (below), `syndicate_null_chamber` (below),
+  `cults_mirage` (below), `gdo_air` (below), `syndicate_sludge` (below),
+  `syndicate_transport` (below), `gdo_dragonflies` (below) and `gdo_supplies` (below), are blessed as replays
   with a checkpoint every 32 ticks and at the end, in `crates/sim/tests/golden/<name>.json`. Another, `area_attacks`, is a unit test
   (`combat/projectiles/golden.rs`), as it plays test throwers (`combat::testing`): grenades in flight, blasts over a
   hidden Hideout and a group, an Attack Ground. Its file is `tests/golden/test_defs/area_attacks.json`, out of the
@@ -95,7 +88,7 @@ unchecked.
   with player 1 as the Cults, by `testing::cults::skirmish`: in `cults_opening` (to 2:45) its Recruits are dealt to
   the field, and the line builds a second Storage, a second Hall east of the hill (100% Effectiveness) and an Armory,
   and trains four Militants; in `cults_vs_syndicate` (to 2:55, where it ends) it builds the Armory first, then a
-  Gunworks, and trains eight Militants and three Gunners (slice M5-N1a's first step) of the Recruits it has no seat
+  Gunworks, and trains eight Militants and three Gunners (first step) of the Recruits it has no seat
   for, which attack-move in a wave to player 2's Tunnel, while player 2 plays the Syndicate: two Agents, an Optics Lab,
   a Laser Turret from the Tunnel's ExpandMenu and four Guards at its patch. Three Militants die
   before the turret is destroyed, and then the Tunnel falls, which defeats player 2. Both players' books balance
@@ -113,13 +106,13 @@ unchecked.
   0:21, on a test map) six Militants hold under three Disciples' circles, and three Guards and a Grenadier attack-move
   onto them: the outer two Disciples, 8 grid units apart, channel Shroud from tick 1; the middle one channels at tick
   67, which joins the two clouds and releases both buffers at once, each over its own circle, stops at 112, its
-  circle lingering until 136 (slice M6-CM's linger, which moved this golden and no other), which splits the cloud and
+  circle lingering until 136 (linger, which moved this golden and no other), which splits the cloud and
   releases the joint buffer over its three circles, and joins them again at 148; the outer two run dry at 178, their
   circles gone at 202, the middle one at 292, gone at 316. While a
   unit is under a cloud every hit on it is a release, and at each of those ticks every buffer goes at once
   (`during`). Two Guards fall while the clouds are up, and no unit of player 1's; in the open two of the three
   Militants in front fall (all three before the linger), and the rest kill the last Guard and the Grenadier. In
-  `cults_mirage` (slice M6-CM, to 1:50.6, on a test map) a Disciple casts Mirage in tick 1 and sends its north and
+  `cults_mirage` (to 1:50.6, on a test map) a Disciple casts Mirage in tick 1 and sends its north and
   east illusions into two Syndicate Guards' fire, which kills them at ticks 113 and 137, each hit on an illusion twice a
   Guard's (`during`); back to 50 energy, the Disciple casts again at 1610, which removes the two left (no death) and
   makes four more, walks into the Guards' fire and dies at 1753, its new illusions removed with it. In
@@ -139,14 +132,14 @@ unchecked.
   constructs an Arsenal and places it as it is ready, the Barracks refusing W until then, and the Barracks trains three
   Rocketmen, each out in its tick (`during`); at tick 820 they walk within range of two Sparrows of player 2's, spawned
   on Hold, circling, and fire normal missiles, which the Sparrows dodge, all but one, whose burst in the air grazes a
-  Sparrow's corner for 0.34 HP (re-blessed in slice M5-S8 for design change 0445's bursts of 40 over 32 su); at tick
+  Sparrow's corner for 0.34 HP (re-blessed for the design's bursts of 40 over 32 su); at tick
   1000 the three lock onto one Sparrow and, Shift-queued, onto the other, and each falls to three locked missiles,
   each a whole burst of 19.9 on its centre; every missile of the game is a Rocketman's at a Sparrow, normal before the
   locks and locked after, and no burst, all in the air, hits the Rocketmen under them. In `cults_vehicles` (to 1:15, on
   a test map, debug commands on for the two Seekers' 150 Space Crystals) four Recruits go into a Chop Shop, which queues
   two Seekers, each of the two Recruits inside the longest of those left: each comes out in its tick half inside the
   middle of side C, facing west, the first of its Recruits, the second gone (`during`), and drives to the rally point
-  (re-blessed in slice M5-S8: the Chop Shop starts with its default rally point, 3 grid units out of side C, until
+  (re-blessed: the Chop Shop starts with its default rally point, 3 grid units out of side C, until
   the game sets its own in tick 64, so the checkpoints of ticks 0 and 32 alone moved); at tick 760 the two
   attack-move onto two Militants and two Guards behind them (player 2's, the Syndicate), firing their turrets on the
   move: they kill the Militants, a Guard kills one Seeker, and the other kills both Guards; every hit of the game is a
@@ -184,7 +177,7 @@ unchecked.
   2 Supplies) a Factory trains two Raptors and two Twisters, which drive out of side B and park round its default
   rally point, the first on it and each other at the free spot nearest it, then attack-move onto
   four Recruits and two Sparrows: the Raptors' missiles kill the Recruits, the Twisters' machine guns, which hit air
-  alone, the Sparrows, all six down by 1:34 (by 1:33 before design change 0454, whose repositioning backs a Raptor up
+  alone, the Sparrows, all six down by 1:34 (by 1:33 before the design, whose repositioning backs a Raptor up
   from a Recruit inside the circles it turns on). In `syndicate_air` (to 1:33.75, on an open test map, debug commands on
   for player 1's Tier 3 and its 725 Space Crystals) a Tunnel expands a Forge behind its Vehicle Assembly while its
   Aerospace Assembly, behind an Optics Lab, trains three Phantoms into the Tunnel Network: the first two, with no rally
@@ -206,36 +199,35 @@ unchecked.
   five, ejected at 562, come out buffed in the order they went in, each until its exit's tick plus 320. Three of the
   GDO's Peacekeepers on Hold attack a sixth Guard, which stayed out, and two buffed ones, and the six kill them: a hit
   takes 7 HP of a buffed Guard and 9 of the other (`during`: 8 and 6 of them), and each buff ends in the 319th tick
-  after its Guard's exit. In `gdo_air` (slice M6-GH2, to 1:40, on an open test map, debug commands on for player 1's
+  after its Guard's exit. In `gdo_air` (to 1:40, on an open test map, debug commands on for player 1's
   150 Space Crystals and 2 Supplies) three Hornets are rebased onto an Airfield and land on its first three slots, and
   the Airfield trains a fourth, which appears landed on the last and stays there, with no rally point (`during`: on its
   slot, down). The four lift off together and AttackMove onto twelve of the Cults' Recruits on Hold, which can't hit
   air, and their missiles' bursts hit up to six at once; out of ammo, each flies home by itself, lands on the first
   slot free in id order, rearms its five missiles in 160 ticks and stays landed (`during`: all four home, full and
   idle, the tick before each raid). The second raid kills the rest; sent home (F), all four end landed and rearmed,
-  every landing and take-off counted (`expect`). In `syndicate_sludge` (slice M6-SB, to 0:45, on an open test map, a
+  every landing and take-off counted (`expect`). In `syndicate_sludge` (to 0:45, on an open test map, a
   debug command on for player 1's Tier 2, auto-targeting off) two Shadebringers lay their trails east side by side, B
   switching its Sludge off in tick 70 and A's tank empty in tick 161; four of the GDO's Peacekeepers walking south
   across them are slowed, each 2.4 su a tick at most while it holds the slow, and arrive after a fifth that crosses
   none; A backs up over its own trail, slowed; B drives into the Tunnel laying, its Sludge switched off as it goes
   in, and A after it, slowed by B's trail; the Vault refills both tanks at once, 5 a second, until both are full
-  (`during`: every new patch at its layer's trail point, none on the ground past 10 s). In `syndicate_transport` (slice
-  M6-ST1, to 1:34, on an open test map, debug commands for player 1's Tier 2 and its 200 Space Crystals, auto-targeting
+  (`during`: every new patch at its layer's trail point, none on the ground past 10 s). In `syndicate_transport` (to 1:34, on an open test map, debug commands for player 1's Tier 2 and its 200 Space Crystals, auto-targeting
   off) a finished Vehicle Assembly trains a Subterranean Transport behind a finished Forge, inside the network in tick
   401; ejected, it takes four Guards aboard one by one, drives through a line of three of the GDO's Peacekeepers on
   Hold, crushing each, and its Unload All, queued after the move, puts the four out round it in one tick; two board it
   again, it drives into the Tunnel with them (`during`: the EjectMenu lists it alone) and is ejected again, loaded, once
   its transit delay is over; six Peacekeepers kill it in tick 1338, and its two passengers die with it, in its tick,
   where it was (`expect`: player 1's Tunnel Space in use 4, then 7 from the Train on, then 2, the two Guards left). In
-  `gdo_airlift` (slice M6-GS2, to 1:23, on an open test map, auto-targeting off) four of the GDO's Peacekeepers sent onto a hovering Supply Chopper make it land where it hovers (tick 18), board in ticks 19 and 20 and see it take off by itself in tick 20; an Unload All at a point across the map (tick 400) flies it there, and in tick 625 it lands, puts all four out round it and takes off in the same tick (`expect`). In
-  `gdo_dragonflies` (slice M6-GL, to 1:46, on an open test map, debug commands on for player 1's 375 Space Crystals and
+  `gdo_airlift` (to 1:23, on an open test map, auto-targeting off) four of the GDO's Peacekeepers sent onto a hovering Supply Chopper make it land where it hovers (tick 18), board in ticks 19 and 20 and see it take off by itself in tick 20; an Unload All at a point across the map (tick 400) flies it there, and in tick 625 it lands, puts all four out round it and takes off in the same tick (`expect`). In
+  `gdo_dragonflies` (to 1:46, on an open test map, debug commands on for player 1's 375 Space Crystals and
   4 Supplies) the Deployment Center constructs Propulsion Labs and places it at tick 401, and the Airfield, its W
   refused until then, trains a Dragonfly, which appears landed on the last slot (`during`: down, there); three
   Dragonflies rebased onto it land on the others by their landing approach. The four lift off straight up and AttackMove
   head on at four of the Cults' Sparrows, which hit back: a missile each, three Sparrows down; out of ammo, each flies
   home by itself, lands and rearms in 64 frames (`during`: all four home, full and idle, before each lift-off). A sortie
   lifts them off to circle a point in the north-west; sent home (F), they land from there, every landing and take-off
-  counted (`expect`). In `gdo_supplies` (slice M6-GS1, to 2:20, on an open test map, debug commands on for player 1's
+  counted (`expect`). In `gdo_supplies` (to 2:20, on an open test map, debug commands on for player 1's
   3000 Space Crystals, their starting Supply kept) the GDO's starting Supply trains a Field Engineer; the Deployment
   Center constructs a Supply Tower, placed with its free chopper down on it (`during`), scheduled on a far station: the
   chopper waits, touches down there in the tick after each of its two deliveries and drops the 4 off at home. The

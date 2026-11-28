@@ -23,21 +23,20 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
   built only as far as the members stand (`Search::field_to`: towards their tiles' bounding rectangle, until each
   is expanded), and the members share the smoothing of the chains they share (`smooth_shared`, same waypoints as
   `smooth`). The budget's rule is unchanged: a job starts while budget remains and always finishes.
-  `serve_on(navs, on, ..)` is the same for requests that plan on different sets of grids (the sim's: one per
+  `serve_on(navs, on,..)` is the same for requests that plan on different sets of grids (the sim's: one per
   player), in the one order and budget; a field serves members of one set only.
 - **`NavGrid::open_around(p)`**: the tile of `p` and its eight neighbours are free of solid tiles. The movement
   step asks it before `box_clear` and `los`, which hold there for a small box and a short move. A `Path` is unit
   state (serde, `PartialEq`, `StateHash`); `NavCounters` are output only.
-- **Switches** of Q0011's answers: `Paths::resources_block` and `Paths::rugged_impassable`.
+- **Switches** of answers: `Paths::resources_block` and `Paths::rugged_impassable`.
 - **In the sim** (`paths.rs`, `paths/`): `NavState` holds the **true grids**, the `Nav` of the `(class, size class)`
   of each unit in the game (*Which grids*, below) under every blocking footprint (structures and map resources; an
-  underground expansion's, `BlockerKind::UndergroundExpansion`, blocks none: units walk over it, plan decision T32
-  and design change 0240; nor does a pop-up turret's while it is fully lowered, `paths::blocking`, slice M4-S2, nor a
-  neutral turret's record, `paths::remembered_blocking`, slice M5-Y), and each player's **known grids** (below). It
+  underground expansion's; `BlockerKind::UndergroundExpansion`; blocks none: units walk over it; nor does a pop-up turret's while it is fully lowered; `paths::blocking`; nor a
+  neutral turret's record; `paths::remembered_blocking`), and each player's **known grids** (below). It
   is derived, like the `Nav`: not hashed, compared or serialized, built when a `Sim` is created or loaded. The true
   grids are rebuilt in phase 5b; `Sim::nav()` (the true grids), `nav_version()`, `nav_counters()` and
   `nav_rebuilds()` (sets of grids the latest step rebuilt) expose it to tests and overlays.
-- **Which grids** (slice M5-Z2, `paths/grids.rs`): every set of grids, the true ones and each player's, holds one for
+- **Which grids** (`paths/grids.rs`): every set of grids, the true ones and each player's, holds one for
   each `(class, size class)` that a unit in the game walks on, or one about to come into it (`paths::walking_keys`:
   on the map, held off it, or queued at a producer, a Recruitment Hall's Recruit from the start). A grid is built
   with the first such unit and never dropped (`NavState::cover`): the true one of the true footprints, each player's
@@ -49,13 +48,11 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
   reports it too). The gate, asked about a spawn of the first unit of a class, checks it on the grid it will have
   (`NavState::fresh_grid`), and `Sim::true_grid` gives tests the ground of a class no unit of which is in the game.
   A new unit type needs nothing: its definition gives its key.
-- **Path knowledge** (`paths/knowledge.rs`; `systems/controls/behaviors.md > PathKnowledge`, design changes 0040
-  to 0042): paths are planned only from what the unit's owner knows, and units collide with what is there.
+- **Path knowledge** (`paths/knowledge.rs`; `systems/controls/behaviors.md > PathKnowledge`): paths are planned only from what the unit's owner knows, and units collide with what is there.
   - **What a player knows** to block the ground, besides the terrain: the footprints it owns, and those of its
     vision's records (seen and not seen gone, so a structure destroyed in the fog stays a wall at its last-known
-    position, and one never seen is open ground). The map's neutral objects are records from the start (design
-    change 0159, *Vision > Memory*), so a field never seen is routed around like terrain; the players' Starting
-    Layouts are known once seen. (`PlayerKnowledge::assumed`, the resources assumed before 0159, stays only so that
+    position, and one never seen is open ground). The map's neutral objects are records from the start (*Vision > Memory*), so a field never seen is routed around like terrain; the players' Starting
+    Layouts are known once seen. (`PlayerKnowledge::assumed`, the resources assumed before the design, stays only so that
     older saves load: a game starts it empty.)
   - **State**: `Sim::path_knowledge()` (`PathKnowledge`: per player a `version`, which counts the changes of the
     set of footprints it knows) is history, hashed and serialized; a save's is checked on load. The known grids (`Sim::known_nav(player)`) are derived from it, the objects and the vision.
@@ -74,16 +71,15 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
     game's.
   - **Lazy**: a player's grids exist only while it has a unit that walks on a grid, of the classes the true ones
     have (*Which grids*); `ensure_known` builds them for an order in the tick of its first unit's spawn.
-  - **No owner**: a neutral unit (and a defeated player's, design change 0101) plans on the true grids by
+  - **No owner**: a neutral unit (and a defeated player's) plans on the true grids by
     `nav_version`: it has nobody's knowledge and sees nothing. Code that changes a unit's owner should call
     `Mover::repath`, since the unit's path was planned on other grids.
   - Measured (`tests/nav_perf/`, ignored, release; 4 players, 412 units and 160 patches on 256 × 256): the tick
     in which ten Generators go in sight of all four players rebuilds 5 sets of grids and takes 1.0 ms; the worst
     tick after it, with the units' path checks, 1.3 ms. Its sets hold one grid, `(GroundRugged, 1)`, the
-    Peacekeepers', which is also every other infantry's and the Drone's (a HoverVehicle crosses Rugged terrain,
-    design change 0039; on its stand-in mover it had a grid of its own, which doubled every set). The Cults' wheeled
-    and tracked vehicles don't cross it and walk on `(Ground, 1)`, which slice M5-G2 put in every set,
-    whether or not a vehicle was in the game; slice M5-Z2 builds it with the first one (*Which grids*). A/B against
+    Peacekeepers', which is also every other infantry's and the Drone's (a HoverVehicle crosses Rugged terrain; on its stand-in mover it had a grid of its own; which doubled every set). The Cults' wheeled
+    and tracked vehicles don't cross it and walk on `(Ground, 1)`, which put in every set,
+    whether or not a vehicle was in the game builds it with the first one (*Which grids*). A/B against
     master, interleaved, 8 rounds (medians, load average 2.3 to 2.7): the rebuild tick from 1.64 to 1.02 ms, the
     ticks around it unchanged (0.32 and 0.35 ms); with a vehicle in the game (`knowledge_rebuilds_256_with_a_vehicle`,
     two grids a set) 1.59 ms, master's cost. `structures_perf` (no vehicle): the whole tick 0.358 ms on both sides,
@@ -93,10 +89,10 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
   A click inside it sends every unit to the click; outside, each unit goes to the click plus
   its offset from the box's centre. The order keeps the unit's own destination (`Order::slot`; `None` is the click),
   resolved once, at the click. A Shift-queued order takes each unit where its earlier orders
-  leave it (`planned_end`, design change 0029).
+  leave it (`planned_end`).
   A destination is clamped inside the map, and one the unit can't stand on or reach moves to the nearest point it
-  can (`nav::reachable_point`, which never searches; design change 0025).
-- **A path out of a doorway** (`paths/serve.rs::doorway_start`, design change 0080): a unit still in the exit
+  can (`nav::reachable_point`; which never searches).
+- **A path out of a doorway** (`paths/serve.rs::doorway_start`): a unit still in the exit
   doorway of the building that released it stands on that building's tiles, which no search starts from. Its
   request starts at the first of the doorway's ways out where its box is clear on the grid it plans on
   (`Doorway::ways_out`: straight out, then in front of each tile of the exit side), and the unit heads for that

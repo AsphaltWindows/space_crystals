@@ -28,7 +28,7 @@ elsewhere.
   is being placed, and then win over the press's other bindings, which they override (`Bindings::resolve_placing`):
   F flips then, and chooses the Fill tool otherwise. Whoever places reports `Placing` (the editor's
   `editor::input::report_placing`, in the editor only); a frame's input follows the report of the frame before. The
-  game's AwaitingPlacement shares them (slice M2-H2, risk R11): the four belong to no context, so in a game they turn
+  game's AwaitingPlacement shares them (risk R11): the four belong to no context, so in a game they turn
   the ghost over the command slots R and F (the editor's `Turn`), and the game reports `Placing` from the local
   ControlState (`command_ui` `report_placing`, in the game modes, outside the command input set, so the keys end with
   the placement whatever stops the input: `Validate` ends a placement in the frame its selection stops being
@@ -42,15 +42,15 @@ elsewhere.
   portraits, and F2 for the debug player switch, the fog of war F3 for its debug toggle (placeholders: the design
   has no debug keys), and the replay playback keys of the game's context: K pauses and resumes, `.` plays one
   tick, `-` and `=` change the speed (`ReplayPause`, `ReplayStep`, `ReplaySlower`, `ReplayFaster`; placeholders).
-  Slice M5-S7 adds F11 and Alt + Enter, in both contexts, for `ToggleFullscreen` (*Window*), and F10 in the game's
-  for `PlaytestMenu` (design changes 0413 and 0414; placeholder keys). Slice M5-MM2 adds Space in the game's for
-  `JumpToAlert` (design change 0443, the design's key), which `ReplayPause` had until then: the pause moved to K.
-  Slice M5-X2 adds F8 in the game's for `DebugRestartWithData` (a placeholder, like the other debug keys): with
+  F11 and Alt + Enter, in both contexts, are `ToggleFullscreen` (*Window*), and F10 in the game's
+  is `PlaytestMenu` (placeholder keys). Space in the game's is
+  `JumpToAlert` (the design's key); `ReplayPause` is on K.
+  F8 in the game's is `DebugRestartWithData` (a placeholder, like the other debug keys): with
   `--tuning`, the game restarts with its data directory read again (*Tunables*).
-- **Modal** (`input::Modal`, slice M5-S7): while a menu holds the input (the playtest menu), the frame's presses go to
+- **Modal** (`input::Modal`): while a menu holds the input (the playtest menu), the frame's presses go to
   `ActionState::modal_pressed` for the menu, and the rest of the client sees only the actions that pass a menu
   (`InputAction::passes_modal`: the window's toggle, F10, and the debug player switch and fog toggle, so hot-seat
-  players can still look at their own banners, and slice M5-X2's F8, the menu's Restart with the data directory read
+  players can still look at their own banners, and F8, the menu's Restart with the data directory read
   again): no held action (the camera keys, the screen edge), no wheel, the
   pointer over the UI and no map press, so no selection, command or pan starts, and one under way ends without a click
   or a box. What is still held when it lets go comes back held, never pressed, so the click that closes it does
@@ -89,19 +89,19 @@ state. `ControlStates` holds every player's `ControlState`, a `Selection`, 10 co
 ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the local player's (`LocalPlayer`).
 - **Model** (`selection/model.rs`): a selection is a set of object ids with the types they group as, a `GroupType`:
   the kind, and whether the object is unfinished, not in operation (`!Object::is_operational`): a site under
-  construction (`Object::is_site`, slice M4-J1) or a transformation (`Object::is_transforming`: a Beacon a Drone
+  construction (`Object::is_site`) or a transformation (`Object::is_transforming`: a Beacon a Drone
   deploys into, a building warped in). Its SelectionGroups are derived:
-  one per `GroupType`, each by id, and one per instance of an ungroupable type (the map resources, which are never
-  selected with other objects, design change 0048; the Colonists' Egress Node and Beacon, 0122; the Drone is
-  Groupable, 0125). So a type's unfinished buildings are a group of their own, "as if it were another type", with
-  their own panel (only Cancel), and one that completes joins the finished group (0185: the group key is "(type,
+  one per `GroupType`, each by id, and one per instance of an ungroupable type (the map resources; which are never
+  selected with other objects; the Colonists' Egress Node and Beacon; the Drone is
+  Groupable). So a type's unfinished buildings are a group of their own, `"as if it were another type"`, with
+  their own panel (only Cancel), and one that completes joins the finished group (the group key is "(type,
   finished?)"). A new dimension of the key goes into `GroupType`, which the rules, the panel (`offers`, `commands`)
-  and the HUD read; a new kind needs nothing (0173's Peacekeeper (Shielded) is one). The groups come in one stable
+  and the HUD read; a new kind needs nothing (Peacekeeper (Shielded) is one). The groups come in one stable
   order, by the `GroupKey`: `ObjectKind`, the finished before the unfinished, then the instance (`Selection::groups`),
-  which is the order of the SelectionPanel's portraits and of Tab and Shift + Tab (the placeholder of 0055). The
+  which is the order of the SelectionPanel's portraits and of Tab and Shift + Tab (the placeholder of the design). The
   ActiveGroup is one SelectionGroup, named by its `GroupKey`: Tab and Shift + Tab cycle it with wrap-around,
   adding objects keeps it, and when its last member leaves the selection (dead, or no longer selectable) the next
-  group in Tab order becomes active, wrapping around (design change 0199, `Selection::fix_active`); no group left,
+  group in Tab order becomes active, wrapping around (`Selection::fix_active`); no group left,
   the selection is empty. At most `MAX_SELECTED`
   objects (a placeholder: the order limit).
 - **Picking** (`selection/pick.rs`): `Selectables` is what the local player may select this frame (`selectable_by`:
@@ -113,16 +113,14 @@ ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the 
   before a map resource, so a click on a covered patch's tile picks its plate; a box
   (the input layer's `SelectionBox`) applies the priority tiers. `Relation::of` says own, enemy or neutral (no teams
   yet, so no allies); allies would count with enemies in the tiers. `Selectables::target_at` picks a target the same
-  way among the selectables and the records the player remembers but may not select (design change 0139:
-  targetable, not selectable), for a right-click, a targeting click and the pointer; with the fog off there are no
+  way among the selectables and the records the player remembers but may not select (targetable, not selectable), for a right-click, a targeting click and the pointer; with the fog off there are no
   records to add.
 - **Rules** (`selection/rules.rs`, pure and unit tested): map clicks, boxes, portrait clicks, control group keys and
   Tab on a `ControlState`, under the Constraints: another player's object or a resource is only ever selected alone,
-  and any click on one selects it alone. On an own object, a unit or (slice M5-N7, design change
-  0410) a building, a click selects it, Shift toggles it, Ctrl or a double-click selects its type on screen, and Ctrl
+  and any click on one selects it alone. On an own object, a unit or a building, a click selects it, Shift toggles it, Ctrl or a double-click selects its type on screen, and Ctrl
   + Shift adds that type; "its type" is its SelectionGroup's (`Selectables::own_on_screen` by `GroupType`), so
   an unfinished building takes only the unfinished ones of its kind, and units and buildings may mix. A box selects
-  what its tiers give, one own building at most, even of a groupable type (design change 0411: several Halls are
+  what its tiers give, one own building at most, even of a groupable type (several Halls are
   selected with a double-click, a Ctrl- or Shift-click, or Shift + box), and Shift + box adds that. The add inputs all go through `ControlState::add_to_selection`: they
   remove nothing and add nothing the Constraints forbid, so they do nothing while another player's or a neutral
   object is selected. A plain click on empty ground or an empty box clears the selection; a modified click
@@ -136,8 +134,7 @@ ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the 
   a placeholder, the design is silent). A selected object the player sees whose `GroupType` changed in place, a new
   kind (`SimEvent::KindChanged`) or a building that completes or starts transforming, stays selected as its new type
   (`ControlState::set_type`). The ActiveGroup stays while it exists (`systems/controls/interface.md >
-  ObjectInterfaceState`: a change the player didn't make keeps the state unless the ActiveGroup becomes empty; design
-  change 0199: changes in a group that isn't active never change it); one whose members changed type gives way to the
+  ObjectInterfaceState`: a change the player didn't make keeps the state unless the ActiveGroup becomes empty: changes in a group that isn't active never change it); one whose members changed type gives way to the
   group they joined, and the ObjectInterfaceState resets with the ActiveGroup. A unit's type there is the sim's
   with the toggles already sent for its next tick applied (`PendingCommands::kind_of`), so the group a press switched
   (`ControlState::toggle`, below) stays switched in the frame before the sim's tick.
@@ -147,8 +144,7 @@ ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the 
   in use change; a replay's playback switches without debug commands too). The HUD's portrait clicks run after it.
   Systems change a state only through `LocalControl::update`, which marks `ControlStates` changed only on a real
   change, and puts the ObjectInterfaceState back to DefaultState when the Selection or its ActiveGroup changes; a
-  control group's recall puts it back even when the selection stays the same (`ControlState::recall_group`, design
-  change 0078). While a target is awaited, map clicks and boxes select nothing (the drag box isn't drawn): the
+  control group's recall puts it back even when the selection stays the same (`ControlState::recall_group`). While a target is awaited, map clicks and boxes select nothing (the drag box isn't drawn): the
   left-click is the target's.
 - **Visuals** (`selection/markers.rs`): one marker entity per selected object: a ring around a unit, in the unit-decal
   layer under it (over the structures), or a frame inside a footprint, which the object's visual would hide there, so
@@ -156,5 +152,5 @@ ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the 
   by relation, the ActiveGroup's solid and the others' dashed; meshes cached per shape, relation and activity, and a
   marker whose object changed its shape (a kind changed in place) takes its new shape's mesh. The drag box is four
   edges of one shared mesh in the overlay layer, shown while `Pointer::drag_box` is set. The selected buildings' door
-  arrows (design change 0394, `selection/doors.rs`: `SelectedDoors`, from `door_arrows`, as the placement ghost has
+  arrows (`selection/doors.rs`: `SelectedDoors`, from `door_arrows`, as the placement ghost has
   them) are one mesh in the overlay layer under the ghost, rebuilt only when the buildings shown or the sim change.
