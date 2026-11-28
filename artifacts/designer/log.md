@@ -2465,3 +2465,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Acquisition reach as one radius (0491); Q0198 Prism thrusts claim charges (0492).
 - Q0200: burst unstoppable; thrust at own position refused (0493).
 - Q0201: Laser Battery aims each surge inside 16 f cycle (Aim 2), starts full (0494).
+- Q0202: landed aircraft block ground units (0495). Q0204, Q0205 received.

@@ -8,6 +8,7 @@ Two parts: **how an aircraft lands and takes off** (three landing archetypes), a
 - **Air target while landing and taking off**, **ground target while landed** (user, 2026-11-23/26; Q0162): landed, it can be hit only by anti-ground weapons (TargetDomain Ground or Universal); from the moment it starts to take off it is an air target again.
 - **Landed aircraft hold fire** (user, 2026-11-28; Q0189): they fire only in the air.
 - **Out of the air separation** while landed (designer, Q0189): flying aircraft don't push landed ones, nor the reverse.
+- **Blocks ground units while landed** (user, 2026-11-28; Q0202): from the end of its landing to the start of its take-off, a landed aircraft is an obstacle to ground units, as a ground unit of its Silhouette: they path around it (so a landed aircraft in a narrow pass blocks it) and units boarding it walk to its **edge**. It never lands on a unit (the landing spot is kept clear). While landing or taking off, ground units pass under it as under any aircraft.
 - **Landed on a structure that is destroyed** (user, 2026-11-26, Q0162; **for every structure**, user, 2026-11-28): aircraft landed on a structure when it is destroyed are **destroyed with it** (e.g. a Pilgrim on an Airstrip, with its passengers); one still **landing** counts as landed, one already **taking off** escapes.
 
 ## Landing archetypes
