@@ -21,22 +21,26 @@ use sc_sim::testing::syndicate::skirmish::{
 use sc_sim::testing::syndicate::{Done, SupplyBooks};
 use sc_sim::tunnel::Resource;
 use sc_sim::{
-    Command, ConstructionCommand, ObjectId, ObjectKind, PlayerCommand, PlayerId, Reject, Scenario, Sim, SimEvent, Tick,
-    TilePos,
+    Command, ConstructionCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, Scenario, Sim,
+    SimEvent, Tick, TilePos, Vec2,
 };
 
 use super::harness::{Game, Script};
-use super::units_of;
+use super::{order, units_of};
 
 use ObjectKind::{Agent, Guard, Hideout, OpticsLab, Peacekeeper, Tunnel};
 
 /// [`opening`]'s last tick, 2:15: the builder of the second Tunnel has delivered its second Supply.
 const OPENING_END: Tick = 2160;
-/// [`versus_gdo`]'s last tick, 3:12.50: the game's end, as player 1's last Tunnel falls and it is defeated. A replay
+/// [`versus_gdo`]'s last tick, 3:28.50: the game's end, as player 1's last Tunnel falls and it is defeated. A replay
 /// plays back in the client to where its game ended (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`, "Playback"), so the
 /// golden game ends there too, with its last checkpoint. A change that moves the end fails [`versus_gdo`]'s `expect`:
 /// set this to the tick it names.
-const VERSUS_END: Tick = 3080;
+const VERSUS_END: Tick = 3336;
+/// [`versus_gdo`]: the four Guards out at the second Tunnel (ids 40, 42, 45 and 47) stand where the Peacekeepers' Range
+/// outreaches their acquisition reach (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`), and
+/// are sent at them (AttackMove) as the first Peacekeeper fires.
+const CHARGE: Tick = 1990;
 /// [`opening`]'s camera starts over this tile: player 1's base and its second Tunnel.
 const OPENING_CAMERA: TilePos = TilePos::new(13, 11);
 /// [`versus_gdo`]'s: player 1's two Tunnels and the plateau's west ramp, where the Guards fight.
@@ -83,7 +87,14 @@ pub(crate) fn opening() -> Game {
 pub(crate) fn versus_gdo() -> Game {
     Game {
         scenario: scenario(VERSUS_CAMERA),
-        commands: Vec::new(),
+        commands: vec![(
+            CHARGE,
+            order(
+                SYNDICATE,
+                [40, 42, 45, 47],
+                OrderKind::AttackMove(Vec2::new(2112.0, 1648.0)),
+            ),
+        )],
         script: Some(Box::new(Players::new(Skirmish::versus_gdo()))),
         end: VERSUS_END,
         during: |_, sim| {

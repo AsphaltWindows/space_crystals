@@ -47,7 +47,7 @@ const LABS: ObjectId = ObjectId(12);
 const PLACED: Tick = 401;
 const OUT: Tick = PLACED + 320;
 /// The raid, an AttackMove of the four onto a point past the Sparrows.
-const RAID: Tick = 760;
+const RAID: Tick = 772;
 const ONTO: Vec2 = Vec2::new(1856.0, 544.0);
 /// The sortie, a Move of the four onto a point north-west, away from the Sparrows left.
 const SORTIE: Tick = 1300;
@@ -253,7 +253,7 @@ pub(crate) fn gdo_dragonflies() -> Game {
             assert!(sim.object(ObjectId(4)).is_some(), "player 2's Storage stands");
             SEEN.with_borrow(|seen| {
                 // The raid: a missile each, four Sparrows down, and the Sparrows' guns hitting back (on two
-                // Dragonflies, 13 and 9, as the game played when it was made), the hit ones' HP short of their MaxHP.
+                // Dragonflies, 13 and 11, as the game played when it was made), the hit ones' HP short of their MaxHP.
                 let mut fired: Vec<u32> = seen.launches.iter().map(|&(_, n)| n).collect();
                 fired.sort();
                 assert_eq!(fired, DRAGONFLIES, "{:?}", seen.launches);
