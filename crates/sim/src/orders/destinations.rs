@@ -26,7 +26,7 @@ use std::collections::BTreeMap;
 
 use glam::Vec2;
 
-use super::{OrderKind, Orders, Target};
+use super::{EndsAt, Orders};
 use crate::ids::ObjectId;
 use crate::map::Map;
 use crate::nav::{self, Nav};
@@ -98,35 +98,10 @@ fn planned_end(orders: &Orders) -> Option<Vec2> {
         .rev()
         .chain(orders.current.as_ref().map(|active| &active.order));
     for order in latest_first {
-        match order.kind {
-            OrderKind::Move(Target::Point(_)) | OrderKind::AttackMove(_) | OrderKind::Reverse(_) => {
-                return order.destination();
-            }
-            // A channel, as a Hold, leaves the unit where the orders before it did; a Target Lock too,
-            // and a Launch.
-            OrderKind::Stop | OrderKind::Hold | OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => {}
-            OrderKind::Move(Target::Object(_)) | OrderKind::Attack(_) | OrderKind::Patrol(_) => return None,
-            // A worker's job ends wherever its drop-off is by then; a Deploy leaves no unit to go on.
-            OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } => return None,
-            // An Enter leaves no unit on the map to go on, nor a Build (the worker goes into its site); an Attack Ground
-            // ends wherever the unit got in range.
-            OrderKind::Enter(_) | OrderKind::Build { .. } | OrderKind::AttackGround(_) => return None,
-            // An Assist ends wherever its spot beside the site was; a Repair too, or wherever its vehicle
-            // led it.
-            OrderKind::Assist(_) | OrderKind::Repair(_) => return None,
-            // An aircraft's flight to its Airfield ends over it, wherever the Airfield's pads are.
-            OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => return None,
-            // A vehicle deploy leaves the unit where the orders before it did, as a Hold, and so does
-            // an unload.
-            OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => {}
-            // A carrier's flight to land ends at the free spot nearest its point, or beside its unit.
-            OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => return None,
-            // A chopper's flight ends on its target's spot, wherever that is.
-            OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => return None,
-            // A thrust's burst ends its distance from wherever the unit was as it started (`crate::thrust`).
-            OrderKind::Thrust(_) => return None,
-            // A relaying unit stands where it is (`crate::relay`).
-            OrderKind::Relay { .. } => {}
+        match order.kind.spec().ends_at {
+            EndsAt::Destination => return order.destination(),
+            EndsAt::Stands => {}
+            EndsAt::Unknown => return None,
         }
     }
     None
@@ -160,7 +135,7 @@ mod tests {
     use super::*;
     use crate::defs::ObjectKind;
     use crate::ids::PlayerId;
-    use crate::orders::{ActiveOrder, Order, OrderGroup};
+    use crate::orders::{ActiveOrder, Order, OrderGroup, OrderKind, Target};
     use crate::scenario::SpawnAt;
     use crate::sim::Sim;
     use crate::testing::ScenarioBuilder;

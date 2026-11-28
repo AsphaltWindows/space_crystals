@@ -58,7 +58,7 @@ use crate::ids::ObjectId;
 use crate::mover::{Locomotion, MoveGoal, MoveStatus, Mover, Orientation, PathState};
 use crate::nav;
 use crate::object::Object;
-use crate::orders::{OrderKind, Target, gather};
+use crate::orders::gather;
 use crate::production::ExitDoor;
 use crate::ruleset::rules;
 use crate::shape::Shape;
@@ -538,30 +538,9 @@ fn floats_finite(o: &Object) -> bool {
     });
     let orders = o.orders.as_ref().is_none_or(|orders| {
         let current = orders.current.iter().map(|active| &active.order);
-        current.chain(&orders.queue).all(|order| {
-            order.slot.is_none_or(Vec2::is_finite)
-                && match order.kind {
-                    OrderKind::Move(Target::Point(p))
-                    | OrderKind::AttackMove(p)
-                    | OrderKind::Patrol(p)
-                    | OrderKind::AttackGround(p)
-                    | OrderKind::Reverse(p)
-                    | OrderKind::Thrust(p) => p.is_finite(),
-                    OrderKind::Relay { .. } => true,
-                    OrderKind::Move(Target::Object(_)) | OrderKind::Attack(_) | OrderKind::Hold | OrderKind::Stop => {
-                        true
-                    }
-                    OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } => true,
-                    OrderKind::Enter(_) | OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) => true,
-                    OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => true,
-                    OrderKind::Rebase(_)
-                    | OrderKind::ReturnToBase
-                    | OrderKind::Land(_)
-                    | OrderKind::VehicleDeploy { .. } => true,
-                    OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => true,
-                    OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => true,
-                }
-        })
+        current
+            .chain(&orders.queue)
+            .all(|order| order.slot.is_none_or(Vec2::is_finite) && order.kind.point().is_none_or(Vec2::is_finite))
     });
     let rally = o
         .production

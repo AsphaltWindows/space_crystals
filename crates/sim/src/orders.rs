@@ -54,6 +54,7 @@ pub(crate) mod gather;
 mod hash;
 pub(crate) mod launch;
 pub(crate) mod reach;
+mod registry;
 mod relay;
 mod repair;
 pub mod resolution;
@@ -73,12 +74,11 @@ use std::collections::VecDeque;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
-use crate::defs::ObjectKind;
 use crate::ids::ObjectId;
-use crate::scenario::BuildingOrientation;
-use crate::units::{Tick, TilePos};
+use crate::units::Tick;
 
 pub use reach::{JUDGE_PATHS_PER_TICK, MAX_REJECTED, ReachCounters};
+pub use registry::{EndsAt, OrderKind, OrderSpec, Payload};
 pub(crate) use run::update;
 pub use state::{Auto, Behaviour};
 
@@ -102,200 +102,6 @@ pub enum Target {
     Object(ObjectId),
 }
 
-/// The orders of `systems/controls/commands.md` that units have so far (`docs/movement.md > 3`).
-#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub enum OrderKind {
-    /// `systems/controls/commands.md > Move`.
-    Move(Target),
-    /// `systems/controls/commands.md > Attack`: a destructible object.
-    Attack(ObjectId),
-    /// `systems/controls/commands.md > AttackMove`: a point.
-    AttackMove(Vec2),
-    /// `systems/controls/commands.md > Patrol`: the far end of the patrol, a point.
-    Patrol(Vec2),
-    /// `systems/controls/commands.md > HoldPosition`.
-    Hold,
-    /// `systems/controls/commands.md > Stop`.
-    Stop,
-    /// `factions/colonists/units/drone.md > Unit Commands > Gather`: a worker gathers from a Space Crystals patch
-    /// and delivers to its AssignedDropOff, again and again ([`gather`]). The patch is the one the worker heads for
-    /// now: the order follows it to another when its patch is occupied, out of reach or gone. A patch that is gone
-    /// stays named while the worker heads for where it was (`state::Gather::spot`).
-    Gather(ObjectId),
-    /// `factions/colonists/units/drone.md > Unit Commands > Drop Off Resources`: a worker delivers the load it carries
-    /// to this drop-off of its owner's, an Egress Node ([`gather`]).
-    DropOff(ObjectId),
-    /// `factions/colonists/economy.md > Beacon Deployment > Deploy Command`: a Drone walks to the site of a Beacon
-    /// whose footprint's top-left tile is `origin` and deploys into it there (`crate::deploy`, [`build`]).
-    Deploy { origin: TilePos },
-    /// `systems/controls/commands.md > Enter`: the unit enters this structure of its owner's, through its
-    /// entry path ([`enter`]). A Tunnel takes the unit into the network (`factions/syndicate/tunnels.md > Tunnel
-    /// Network > Walking in`; `crate::network`), a building that holds units into its pool (`crate::holding`).
-    Enter(ObjectId),
-    /// `systems/controls/commands.md > AttackGround`: the point clicked, space units, with no snapping. Only units
-    /// whose attack can target the ground take it (`combat::can_target_ground`, the gate); [`attack_ground`] runs it.
-    AttackGround(Vec2),
-    /// `core/entities.md > Placement Validation > Worker-Built Structures`: a worker
-    /// walks to the site of a structure of `kind` whose footprint's top-left tile is `origin`, turned by `orientation`,
-    /// and builds it there (`crate::construction::site`, [`build`]): an Agent's Tunnel
-    /// (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`). Its price is paid when it is given
-    /// (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`).
-    Build {
-        kind: ObjectKind,
-        origin: TilePos,
-        #[serde(default, skip_serializing_if = "BuildingOrientation::is_default")]
-        orientation: BuildingOrientation,
-    },
-    /// `factions/cults/economy.md > Assist Construction Command`: the unit walks to its own spot beside this site's
-    /// footprint and builds it while it stands within reach of the
-    /// footprint's edge ([`assist`], `crate::spot_work`), until the site is complete or gone. Each Build of a group's
-    /// becomes one as its site starts (`sim/builds/shared.rs`).
-    Assist(ObjectId),
-    /// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: a targeted command
-    /// on a damaged own building or vehicle (the Agent's: a damaged own Tunnel or Laser Turret).
-    /// The unit repairs this object (`crate::repair`): from its own spot
-    /// beside a building's footprint, as an Assist, or within reach of a vehicle, which it follows ([`repair`]), until
-    /// the object is at full HP, gone or no longer its owner's, or its owner runs out of Space Crystals for it.
-    Repair(ObjectId),
-    /// `factions/cults/units/disciple.md > Spells > Shroud`: a channeling spell: while the Disciple
-    /// channels it, its energy drains gradually, and it creates a cloud. It is an order, so that a cancel command (Stop
-    /// or any other order) ends it, and Shift-queued orders wait behind it. The unit
-    /// stands and pays its drain each tick until another order
-    /// replaces it or its energy can't pay a tick's drain ([`shroud`]); its cloud is `crate::shroud`'s. Only a unit
-    /// whose type casts Shroud takes it (`UnitDef::spells`), with the energy it needs to start (the gate).
-    Shroud,
-    /// `systems/controls/commands.md > Reverse`: the unit reverses to a target location, a point.
-    /// Only units that can back up take it (`UnitDef::can_reverse`,
-    /// the gate). Its behaviour is `systems/controls/command_behaviors.md > ReversingToLocation`: a Move to the point
-    /// whose leg drives backwards ([`run`], `Mover::reverses`). A location-targeted movement order, so a group's takes
-    /// the magic box as a Move's does ([`Order::slot`]).
-    Reverse(Vec2),
-    /// `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`: the player orders Target Lock on one enemy
-    /// unit or structure. It is an order, so that any order given without Shift breaks it, and a Shift-queued order
-    /// waits behind the lock and runs when it ends. The unit stands and locks onto this object, then fires its homing
-    /// missiles at it, until the lock breaks (`crate::combat::target_lock`), which ends the order ([`target_lock`]).
-    /// Only a unit whose type has a Target Lock takes it (`UnitDef::target_lock`, the gate).
-    TargetLock(ObjectId),
-    /// `factions/gdo/units/drone_operator.md > Launching and piloting`: the operator's R launches a drone from its
-    /// stock; an order, untargeted and queueable, so that it waits behind
-    /// a Move. The unit stops, and the step right after phase 5a launches its drone over it, ending the order
-    /// ([`launch`], `crate::tether`). Only a unit whose stock holds drones takes it, with one in stock and none out
-    /// (the gate).
-    Launch,
-    /// `systems/mechanics/aircraft_landing.md > Assigned base`: the player moves an
-    /// aircraft's assignment to another Airfield, by right-clicking it.
-    /// Applied as it is given (`Sim::give_order`): this Airfield is the aircraft's base from then on
-    /// (`crate::aircraft`), and the order flies it there ([`air_base`]). Only an aircraft that rearms at an Airfield
-    /// takes it, to an own Airfield in operation that has room for it (the gate).
-    Rebase(ObjectId),
-    /// `systems/mechanics/aircraft_landing.md > Assigned base`: sends the aircraft to its assigned Airfield to land and
-    /// rearm; right-clicking its own Airfield does the same. It is also pushed by itself as the aircraft's ammo reaches
-    /// 0, an order that any new order replaces (`crate::aircraft`). The aircraft
-    /// flies to its base ([`air_base`]), and lands there and rearms (`crate::landing`). Only an aircraft with
-    /// a base takes it (the gate): an unassigned aircraft has none.
-    ReturnToBase,
-    /// `factions/gdo/units/artillery_rig.md > Modes`: Deploy is an order, not a mode switch: the
-    /// deploying process is what actually changes the unit, which stays the mobile type until the process completes
-    /// (`crate::vehicle_deploy`): the unit stands for its type's frames
-    /// (`UnitDef::vehicle_deploy`), then becomes a unit of type `into`, its pair's other type: the Artillery Rig's
-    /// Deploy into the Artillery Rig (Deployed), whose Undeploy is this order into the Artillery Rig. Queueable:
-    /// Shift queues it behind the unit's orders; not cancellable: once it has started, the orders given meanwhile are
-    /// held behind it (`Orders::give`), and checked against the new type as it completes. Only a unit whose type
-    /// deploys into `into` takes it, and not one deploying already (the gate). `into` names the type, so that a Deploy
-    /// pressed twice doesn't undeploy, and the panel's Deploy and Undeploy are two commands.
-    VehicleDeploy { into: ObjectKind },
-    /// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: Unload All, above ground only
-    /// (`crate::carry`): an order, untargeted and queueable, as the Launch is, so that it waits behind a Move. The
-    /// carrier stops, and the economy phase's step puts its passengers on the map round it once it is at rest, ending
-    /// the order ([`unload`]). Only a carrier that loads now takes it (`carry::loads`: the Transport above ground),
-    /// with a passenger aboard (the gate).
-    UnloadAll,
-    /// `systems/mechanics/carrying.md > Landing carrier`: Unload All is targeted (`crate::carry`). It flies to the free
-    /// spot nearest the point and lands there by Field landing (`Mover::land_at`); down, the economy phase's step lets
-    /// its passengers out as an Unload All's and ends the order, and it takes off by itself ([`unload`]). Queueable.
-    /// Only a carrier whose Unload All is targeted takes it (`carry::unloads_at_a_point`, a Landing carrier), with a
-    /// passenger aboard (the gate).
-    UnloadAllAt(Vec2),
-    /// `systems/mechanics/carrying.md > Landing carrier`: Load, an optional input (`crate::carry`). It lands at the
-    /// free spot nearest the unit by Field landing; down, the economy phase's step sends the unit onto it (an Enter),
-    /// and ends the order once the unit is aboard or no longer on its way, and it takes off by itself ([`unload`]).
-    /// Only a carrier that takes the Load (`carry::loads_by_order`) takes it, on an own unit its hold takes (the gate).
-    Load(ObjectId),
-    /// `systems/mechanics/carrying.md > Paradrop (an addition to an aircraft carrier)`: Drop, targeted
-    /// (`crate::paradrop`). The carrier flies there; there, the economy phase's step lets its
-    /// passengers out one per interval as it flies on and ends the order ([`unload`]). Queueable. Only a carrier with a
-    /// Paradrop takes it, with passengers or without (the gate).
-    Drop(Vec2),
-    /// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`: PickUpSupplies, on a
-    /// SupplyDeliveryStation (`crate::supply_run`).
-    /// The chopper flies to the station's spot and lands on it once Supplies are there or due by
-    /// the time it is down; down, it takes all the Supplies no worker's pick-up has claimed, and lifts off
-    /// ([`supply_run`], `economy::supply_run`). Only a Supply Chopper takes it, on a station its owner knows (the
-    /// gate).
-    PickUpSupplies(ObjectId),
-    /// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`: DropOffSupplies, on an own
-    /// SupplyTower: the chopper flies to the tower, lands, drops off all carried supplies and lifts off at once, unless
-    /// this is its attached tower. Only a chopper that carries
-    /// Supplies takes it, on an own Supply Tower in operation with no other chopper attached (the gate).
-    DropOffSupplies(ObjectId),
-    /// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`: AttachToTower, on an own
-    /// SupplyTower. The chopper is attached as the order starts, evicting any other chopper down on the tower
-    /// (`factions/gdo/economy.md > SupplyTower > Landing and Attachment`; `Sim::step_supply_runs`), flies there and
-    /// lands; the order ends once it is down. Only a Supply Chopper takes it, on an own Supply Tower in operation with
-    /// no other chopper attached (the gate).
-    AttachToTower(ObjectId),
-    /// `factions/syndicate/units/prism.md > Movement`: directional thrust, the Prism's R, always the full distance
-    /// toward the clicked point: the unit spends a charge as the order starts, and its burst
-    /// moves it its type's distance toward this point, space units, whatever the point's distance (`crate::thrust`,
-    /// [`run`]); the order ends with the burst. Queueable, each queued thrust spending its charge as it starts. Only a
-    /// unit whose type has thrusts takes it (`UnitDef::thrust`), with a charge left (the gate).
-    Thrust(Vec2),
-    /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: the unit relays its attack
-    /// through its owner's Prisms to the Prism `prism`, which is armed while a chain leads there (`crate::relay`). The
-    /// unit is locked in: it attacks nothing of its own, and the relay step ends the order when its chain breaks
-    /// ([`relay`]). Only a unit whose type relays takes it, if `prism` is reachable from every one of them (the gate).
-    Relay { prism: ObjectId },
-    /// `factions/cults/units/pilgrim.md > On the runway`: the Pilgrim, with an own Airstrip right-clicked, flies to
-    /// that Airstrip and lands on its runway: the landing step flies it there and lands it
-    /// (`landing::Spot::Runway`, `sim/landing/runway.rs`); the order ends once it is down. Only a unit whose type lands
-    /// on runways takes it, on a runway of its owner's (the gate).
-    Land(ObjectId),
-}
-
-impl OrderKind {
-    /// The object the order names, if any.
-    pub fn target(self) -> Option<ObjectId> {
-        match self {
-            OrderKind::Move(Target::Object(id))
-            | OrderKind::Attack(id)
-            | OrderKind::Gather(id)
-            | OrderKind::Load(id)
-            | OrderKind::DropOff(id)
-            | OrderKind::Enter(id)
-            | OrderKind::Assist(id)
-            | OrderKind::Repair(id)
-            | OrderKind::TargetLock(id)
-            | OrderKind::Rebase(id)
-            | OrderKind::Land(id)
-            | OrderKind::PickUpSupplies(id)
-            | OrderKind::DropOffSupplies(id)
-            | OrderKind::AttachToTower(id)
-            | OrderKind::Relay { prism: id } => Some(id),
-            OrderKind::Move(Target::Point(_)) | OrderKind::AttackMove(_) | OrderKind::Patrol(_) => None,
-            OrderKind::Hold | OrderKind::Stop | OrderKind::Deploy { .. } | OrderKind::Build { .. } => None,
-            OrderKind::AttackGround(_) | OrderKind::Shroud | OrderKind::Reverse(_) | OrderKind::Launch => None,
-            // Its base is the aircraft's (`crate::aircraft`), not the order's.
-            OrderKind::ReturnToBase => None,
-            // It names a type, not an object.
-            OrderKind::VehicleDeploy { .. } => None,
-            // Its passengers are the carrier's (`crate::carry`).
-            OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) | OrderKind::Drop(_) => None,
-            // Its point is a direction's.
-            OrderKind::Thrust(_) => None,
-        }
-    }
-}
-
 /// One unit's order.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Order {
@@ -310,31 +116,7 @@ pub struct Order {
 impl Order {
     /// The point a location order sends this unit to: its own destination, else the clicked point.
     pub fn destination(&self) -> Option<Vec2> {
-        match self.kind {
-            OrderKind::Move(Target::Point(click))
-            | OrderKind::AttackMove(click)
-            | OrderKind::Patrol(click)
-            | OrderKind::Reverse(click) => Some(self.slot.unwrap_or(click)),
-            OrderKind::Move(Target::Object(_)) | OrderKind::Attack(_) | OrderKind::Hold | OrderKind::Stop => None,
-            OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } => None,
-            // Its spot is the spots' step's (`crate::spot_work`), not the order's; a vehicle's repairer follows it.
-            OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) => None,
-            // The unit goes only as near the location as its attack needs (`attack_ground`).
-            OrderKind::Enter(_) | OrderKind::AttackGround(_) => None,
-            // A channel holds the unit where it stands; so does a Target Lock, and a Launch.
-            OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => None,
-            // The aircraft goes to its Airfield (`air_base`).
-            OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => None,
-            // The unit deploys where it stands (`vehicle_deploy`), and a carrier unloads (`unload`).
-            OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
-            // A carrier lands at the free spot nearest its point, or beside its unit (`unload`).
-            OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => None,
-            // The chopper goes to its target's spot (`supply_run`).
-            OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => None,
-            // A thrust moves the unit its distance toward the point, wherever the point is (`crate::thrust`).
-            OrderKind::Thrust(_) => None,
-            OrderKind::Relay { .. } => None,
-        }
+        (self.kind.point().filter(|_| self.kind.spec().to_point)).map(|click| self.slot.unwrap_or(click))
     }
 
     /// The object the order names, if any.
@@ -357,10 +139,7 @@ impl Order {
     ///   target, a patch that ran out or one seen gone.
     pub fn outlives_target(&self, state: Option<&Behaviour>, remembered: bool) -> bool {
         let to_spot = matches!(state, Some(Behaviour::Gather(gather)) if gather.spot.is_some());
-        let by_knowledge = matches!(
-            self.kind,
-            OrderKind::Attack(_) | OrderKind::Move(Target::Object(_)) | OrderKind::Gather(_)
-        );
+        let by_knowledge = self.kind.spec().by_knowledge && self.target().is_some();
         to_spot || (remembered && by_knowledge)
     }
 }

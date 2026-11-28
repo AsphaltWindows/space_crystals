@@ -1,6 +1,6 @@
 //! The state hash of the orders (`crate::hash`): each type's fields in a fixed encoding, destructured without `..`.
 
-use super::{ActiveOrder, Order, OrderGroup, OrderKind, Orders, Target};
+use super::{ActiveOrder, Order, OrderGroup, Orders, Target};
 use crate::hash::{StateHash, StateHasher};
 use crate::scenario::BuildingOrientation;
 
@@ -25,145 +25,17 @@ impl StateHash for Target {
     }
 }
 
-impl StateHash for OrderKind {
+/// Part of a Build's order (`OrderKind::Build`).
+impl StateHash for BuildingOrientation {
     fn hash(&self, h: &mut StateHasher) {
-        match self {
-            OrderKind::Move(target) => {
-                h.tag(0);
-                target.hash(h);
-            }
-            OrderKind::Attack(id) => {
-                h.tag(1);
-                id.hash(h);
-            }
-            OrderKind::AttackMove(p) => {
-                h.tag(2);
-                p.hash(h);
-            }
-            OrderKind::Patrol(p) => {
-                h.tag(3);
-                p.hash(h);
-            }
-            OrderKind::Hold => h.tag(4),
-            OrderKind::Stop => h.tag(5),
-            OrderKind::Gather(id) => {
-                h.tag(6);
-                id.hash(h);
-            }
-            OrderKind::DropOff(id) => {
-                h.tag(7);
-                id.hash(h);
-            }
-            OrderKind::Deploy { origin } => {
-                h.tag(8);
-                origin.hash(h);
-            }
-            OrderKind::Enter(id) => {
-                h.tag(9);
-                id.hash(h);
-            }
-            OrderKind::AttackGround(at) => {
-                h.tag(10);
-                at.hash(h);
-            }
-            OrderKind::Build {
-                kind,
-                origin,
-                orientation,
-            } => {
-                h.tag(11);
-                kind.hash(h);
-                origin.hash(h);
-                let BuildingOrientation {
-                    rotation,
-                    flip_h,
-                    flip_v,
-                } = orientation;
-                rotation.hash(h);
-                flip_h.hash(h);
-                flip_v.hash(h);
-            }
-            // A new tag, hashed only while a unit carries the order.
-            OrderKind::Assist(site) => {
-                h.tag(12);
-                site.hash(h);
-            }
-            // A new tag, hashed only while a unit carries the order.
-            OrderKind::Repair(target) => {
-                h.tag(13);
-                target.hash(h);
-            }
-            // A new tag, hashed only while a unit carries the order.
-            OrderKind::Shroud => h.tag(14),
-            // A new tag, hashed only while a unit carries the order.
-            OrderKind::Reverse(p) => {
-                h.tag(15);
-                p.hash(h);
-            }
-            // A new tag, hashed only while a unit carries the order.
-            OrderKind::TargetLock(target) => {
-                h.tag(16);
-                target.hash(h);
-            }
-            // A new tag, hashed only while a unit carries the order.
-            OrderKind::Launch => h.tag(17),
-            // New tags, hashed only while a unit carries the order.
-            OrderKind::Rebase(airfield) => {
-                h.tag(18);
-                airfield.hash(h);
-            }
-            OrderKind::ReturnToBase => h.tag(19),
-            // A new tag, hashed only while a unit carries the order: 21, the Director's.
-            // Tag 20 is unused.
-            OrderKind::VehicleDeploy { into } => {
-                h.tag(21);
-                into.hash(h);
-            }
-            // A new tag, hashed only while a unit carries the order: 25, the Director's.
-            OrderKind::UnloadAll => h.tag(25),
-            // New tags, hashed only while a unit carries the order: 36 and 37, the Director's.
-            OrderKind::Load(unit) => {
-                h.tag(36);
-                unit.hash(h);
-            }
-            OrderKind::UnloadAllAt(at) => {
-                h.tag(37);
-                at.hash(h);
-            }
-            // New tags, hashed only while a unit carries the order.
-            OrderKind::PickUpSupplies(station) => {
-                h.tag(33);
-                station.hash(h);
-            }
-            OrderKind::DropOffSupplies(tower) => {
-                h.tag(34);
-                tower.hash(h);
-            }
-            OrderKind::AttachToTower(tower) => {
-                h.tag(35);
-                tower.hash(h);
-            }
-            // A new tag, hashed only while a unit carries the order.
-            OrderKind::Thrust(at) => {
-                h.tag(24);
-                at.hash(h);
-            }
-            // A new tag, hashed only while a unit carries the order.
-            OrderKind::Relay { prism } => {
-                h.tag(40);
-                prism.hash(h);
-            }
-            // A new tag, hashed only while a unit carries the order.
-            OrderKind::Land(runway) => {
-                h.tag(44);
-                runway.hash(h);
-            }
-            // A new tag, hashed only while a unit carries the order.
-            OrderKind::Drop(at) => {
-                h.tag(43);
-                at.hash(h);
-            }
-        }
+        let BuildingOrientation {
+            rotation,
+            flip_h,
+            flip_v,
+        } = self;
+        rotation.hash(h);
+        flip_h.hash(h);
+        flip_v.hash(h);
     }
 }
 

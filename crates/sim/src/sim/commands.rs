@@ -7,7 +7,7 @@ use super::gate::Checked;
 use crate::augmentation::{self, Research};
 use crate::command::{Command, DebugCommand, PlayerCommand};
 use crate::ids::ObjectId;
-use crate::orders::{Order, OrderGroup, OrderKind, Target, destinations};
+use crate::orders::{Order, OrderGroup, OrderKind, destinations};
 
 impl Sim {
     /// `docs/architecture/commands-events-replays.md > Commands, events and replays`: every command passes the gate ([`Sim::validate`]) first.
@@ -95,12 +95,8 @@ impl Sim {
     pub(super) fn give_order(&mut self, units: &[ObjectId], kind: OrderKind, queue: bool) {
         let group = OrderGroup(self.next_group);
         self.next_group = self.next_group.wrapping_add(1);
-        let slots = match kind {
-            // A Reverse is a location-targeted movement order too (`OrderKind::Reverse`).
-            OrderKind::Move(Target::Point(click))
-            | OrderKind::AttackMove(click)
-            | OrderKind::Patrol(click)
-            | OrderKind::Reverse(click) => {
+        let slots = match kind.point().filter(|_| kind.spec().to_point) {
+            Some(click) => {
                 // One player's units (the gate), sent by what that player knows of the ground.
                 let owner = units.first().and_then(|id| self.objects.get(id)).and_then(|o| o.owner);
                 if let Some(player) = owner {
@@ -108,33 +104,8 @@ impl Sim {
                 }
                 destinations::assign(self.nav.planning(owner), &self.map, &self.objects, units, click, queue)
             }
-            OrderKind::Move(Target::Object(_)) | OrderKind::Attack(_) | OrderKind::Hold | OrderKind::Stop => {
-                vec![None; units.len()]
-            }
-            OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } => vec![None; units.len()],
-            OrderKind::Enter(_) | OrderKind::Build { .. } => vec![None; units.len()],
-            // Each unit fires at the point clicked (no magic box).
-            OrderKind::AttackGround(_) => vec![None; units.len()],
-            // Each walks to its own spot beside the site (`crate::spot_work`); a Repair's beside its
-            // building, or after its vehicle.
-            OrderKind::Assist(_) | OrderKind::Repair(_) => vec![None; units.len()],
-            // Each channels where it stands; each locks from where it stands; each launches
-            // over itself.
-            OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => vec![None; units.len()],
-            // Each flies to its Airfield (`orders::air_base`).
-            OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => vec![None; units.len()],
-            // Each deploys where it stands (`crate::vehicle_deploy`); each unloads round itself
-            // (`crate::carry`).
-            OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => vec![None; units.len()],
-            // Each carrier lands at the free spot nearest the point, or beside the unit (`crate::carry`).
-            OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => vec![None; units.len()],
-            // Each chopper flies to its target's spot (`orders::supply_run`).
-            OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => {
-                vec![None; units.len()]
-            }
-            // Each thrusts toward the point clicked (`crate::thrust`).
-            OrderKind::Thrust(_) => vec![None; units.len()],
-            OrderKind::Relay { .. } => vec![None; units.len()],
+            // Each unit goes by the order itself (no magic box).
+            None => vec![None; units.len()],
         };
         if self.gives_shared_build(units, kind) {
             return self.give_shared_build(units, kind, queue, group);

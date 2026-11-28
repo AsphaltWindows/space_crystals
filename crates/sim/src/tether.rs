@@ -87,26 +87,7 @@ pub fn holds(o: &Object) -> bool {
 /// is; a Launch has its own refusal while the drone is out (`Reject::DroneOut`); and a vehicle deploy, which
 /// stands too (no operator deploys). Every other order moves the unit, to a point, an object or within range.
 pub fn allows(kind: OrderKind) -> bool {
-    match kind {
-        OrderKind::Stop | OrderKind::Hold | OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => true,
-        OrderKind::Move(_) | OrderKind::Attack(_) | OrderKind::AttackMove(_) | OrderKind::Patrol(_) => false,
-        OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } | OrderKind::Enter(_) => false,
-        OrderKind::AttackGround(_) | OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) => false,
-        OrderKind::Reverse(_) => false,
-        // An aircraft's flight to its Airfield (no operator is one).
-        OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => false,
-        OrderKind::VehicleDeploy { .. } => true,
-        // A carrier's unload, which stands too (no operator carries).
-        OrderKind::UnloadAll => true,
-        // A Landing carrier's flight to land (no operator carries).
-        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => false,
-        // A chopper's flight to a spot (no operator is one).
-        OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => false,
-        // A thrust's burst (no operator thrusts).
-        OrderKind::Thrust(_) => false,
-        // A relay, which stands (no operator relays).
-        OrderKind::Relay { .. } => true,
-    }
+    kind.spec().tethered_ok
 }
 
 /// The tether's step (module docs): the drones before `first_new` whose end comes in `tick`, in id order, each with its

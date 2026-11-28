@@ -270,39 +270,7 @@ pub fn every_command() -> Vec<Command> {
     });
     for command in &commands {
         match command {
-            Command::Order { kind, .. } => match kind {
-                OrderKind::Move(Target::Point(_) | Target::Object(_))
-                | OrderKind::Attack(_)
-                | OrderKind::AttackMove(_)
-                | OrderKind::Patrol(_)
-                | OrderKind::Hold
-                | OrderKind::Stop
-                | OrderKind::Gather(_)
-                | OrderKind::DropOff(_)
-                | OrderKind::Deploy { .. }
-                | OrderKind::Enter(_)
-                | OrderKind::AttackGround(_)
-                | OrderKind::Build { .. }
-                | OrderKind::Assist(_)
-                | OrderKind::Repair(_)
-                | OrderKind::Shroud
-                | OrderKind::Reverse(_)
-                | OrderKind::TargetLock(_)
-                | OrderKind::Launch
-                | OrderKind::Rebase(_)
-                | OrderKind::Land(_)
-                | OrderKind::ReturnToBase
-                | OrderKind::VehicleDeploy { .. }
-                | OrderKind::UnloadAll
-                | OrderKind::UnloadAllAt(_)
-                | OrderKind::Drop(_)
-                | OrderKind::Load(_)
-                | OrderKind::PickUpSupplies(_)
-                | OrderKind::DropOffSupplies(_)
-                | OrderKind::AttachToTower(_)
-                | OrderKind::Thrust(_)
-                | OrderKind::Relay { .. } => {}
-            },
+            Command::Order { .. } => {}
             Command::Ability {
                 ability:
                     Ability::RiotShield { .. }

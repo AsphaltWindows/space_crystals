@@ -292,3 +292,23 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   own unit. A behaviour that sends the unit somewhere must remember that it did (`chasing`, `marching`, `moving`):
   `Mover::status` is the outcome of the unit's latest move, whoever asked for it. Never call `Mover::go_to` tick
   after tick: each call is a path request and a fresh set of repaths.
+
+## Adding an order kind
+
+Every order kind is one row of the order registry (`crates/sim/src/orders/registry.rs`). The row makes its
+`OrderKind` variant, its facts (`OrderKind::spec`, an `OrderSpec`), its payload accessors (`target`, `point`,
+`point_mut`) and its state hash, so a new kind edits three places:
+
+- **The row**, last in the registry: its doc, its payload (`Kind(binding: Type)`, `Kind { field: Type }` or nothing),
+  its hash tag and the facts that differ from `OrderSpec::BASE`: whether it is a location order with a magic box
+  (`to_point`), where it leaves its unit for the orders queued behind it (`ends_at`), whether it goes by what its
+  owner knows of a target out of sight (`by_knowledge`), whether a unit holding still for its drone takes it
+  (`tethered_ok`) and whether it takes its unit somewhere (`moves`). A payload field of a new type implements
+  `orders::Payload`.
+- **The order's module** under `crates/sim/src/orders/`: its gate (`Sim::check_order`, `sim/gate/orders.rs`), its
+  start and its run (`orders/run.rs`).
+- **The client's arms** in `crates/game/src/command_ui/`: its indicator, its pointer, its outbox check and, with a
+  button, its `PanelCommand`.
+
+**The hash tag** is always the next free number, one above the highest tag in the registry, and never reused: a
+removed kind's tag stays unused, so that no state hash of an old replay can match a new kind's.

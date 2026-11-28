@@ -213,17 +213,11 @@ impl Sim {
                 Err(Reject::OffMap)
             }
         };
-        Ok(match kind {
-            OrderKind::Move(Target::Point(p)) => OrderKind::Move(Target::Point(onto(p)?)),
-            OrderKind::AttackMove(p) => OrderKind::AttackMove(onto(p)?),
-            OrderKind::Patrol(p) => OrderKind::Patrol(onto(p)?),
-            OrderKind::AttackGround(p) => OrderKind::AttackGround(onto(p)?),
-            OrderKind::Reverse(p) => OrderKind::Reverse(onto(p)?),
-            OrderKind::Thrust(p) => OrderKind::Thrust(onto(p)?),
-            OrderKind::UnloadAllAt(p) => OrderKind::UnloadAllAt(onto(p)?),
-            OrderKind::Drop(p) => OrderKind::Drop(onto(p)?),
-            other => other,
-        })
+        let mut kind = kind;
+        if let Some(p) = kind.point_mut() {
+            *p = onto(*p)?;
+        }
+        Ok(kind)
     }
 
     /// The gate for an Assist of `site` (`factions/cults/economy.md > Assist Construction Command`: Recruits selected,

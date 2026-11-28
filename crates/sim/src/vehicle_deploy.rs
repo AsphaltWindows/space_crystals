@@ -105,24 +105,7 @@ pub fn immobile(kind: ObjectKind) -> bool {
 /// MinRange`), nor a Hold or a Stop, nor the orders carried out where the unit stands. **Reading**: the design names
 /// the Move alone; an Attack Move and a Patrol are moves too, whose attacks are on the way.
 pub fn moves(kind: OrderKind) -> bool {
-    match kind {
-        OrderKind::Move(_) | OrderKind::AttackMove(_) | OrderKind::Patrol(_) | OrderKind::Reverse(_) => true,
-        OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } | OrderKind::Enter(_) => true,
-        OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) => true,
-        OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => true,
-        // A chopper's flight to a spot.
-        OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => true,
-        OrderKind::Attack(_) | OrderKind::AttackGround(_) | OrderKind::Hold | OrderKind::Stop => false,
-        OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch | OrderKind::VehicleDeploy { .. } => false,
-        // A carrier unloads where it comes to rest.
-        OrderKind::UnloadAll => false,
-        // A Landing carrier's flight to land (`crate::carry`).
-        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => true,
-        // A thrust's burst (`crate::thrust`).
-        OrderKind::Thrust(_) => true,
-        // A relaying unit stands (`crate::relay`).
-        OrderKind::Relay { .. } => false,
-    }
+    kind.spec().moves
 }
 
 /// The one `can_take(object, order)`: why `o`, as it is now, can't carry out an order of `kind`, if it can't; `target`
