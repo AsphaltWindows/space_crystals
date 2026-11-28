@@ -38,6 +38,10 @@ const DRY_2: Tick = 292;
 /// Militants 6, 7 and 9 AttackMove onto the Grenadier in this tick, which has stood out of their range, shooting
 /// Disciple 2.
 const FINISH: Tick = 310;
+/// The third Guard, 5 dead, walks in this tick to where 4 is in its acquisition reach and Disciple 2 isn't, and the
+/// Grenadier attacks Disciple 2: neither is in its reach from where it stands (`systems/controls/behaviors.md >
+/// BaseAutoTargeting > Active during Idle`).
+const TURN: Tick = 241;
 /// 2's circle vanishes in this tick, its buffer holding fire.
 const DRY_2_GONE: Tick = DRY_2 + LINGER;
 /// The game's last tick: the Grenadier fell at 0:20.1 (tick 321; at 0:20.5, tick 328, before the linger).
@@ -84,9 +88,9 @@ fn phase(tick: Tick) -> (Vec<Vec<u32>>, Vec<u32>) {
 /// and its circle vanishes at [`DRY_2_GONE`]. While a unit is under a cloud, every hit on it is a release; at each of
 /// the ticks a cloud changes every buffer goes at once, over its cloud as it was. Two of the Guards fall while the
 /// clouds are up, and no unit of player 1's; in the open, the third Guard and the Grenadier kill two of the three
-/// Militants in front, 5 and 4 (all three before the linger, which kept them under the clouds 24 ticks longer), and
-/// the Guard falls; the Grenadier, the last, has stood out of the holding Militants' range, and falls once 6, 7 and 9
-/// AttackMove onto it at [`FINISH`].
+/// Militants in front, 5 and 4 (all three before the linger, which kept them under the clouds 24 ticks longer): the
+/// Guard walks to 4 at [`TURN`], and falls; the Grenadier, the last, has stood out of the holding Militants' range,
+/// shooting Disciple 2 from [`TURN`], and falls once 6, 7 and 9 AttackMove onto it at [`FINISH`].
 pub(crate) fn cults_shroud() -> Game {
     let mut builder = (ScenarioBuilder::new(&open(24, 15)))
         .faction(P1, Faction::Cults)
@@ -111,6 +115,8 @@ pub(crate) fn cults_shroud() -> Game {
         (JOIN, shroud(vec![2])),
         (SPLIT, order(P1, [2], OrderKind::Stop)),
         (REJOIN, shroud(vec![2])),
+        (TURN, order(P2, [11], OrderKind::Move(Target::Point(point(8, 9))))),
+        (TURN, order(P2, [13], OrderKind::Attack(ObjectId(2)))),
         (FINISH, order(P1, [6, 7, 9], OrderKind::AttackMove(point(12, 11)))),
     ];
     Game {

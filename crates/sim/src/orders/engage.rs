@@ -585,14 +585,14 @@ pub(super) fn hold(unit: &mut Unit, target: &mut Option<ObjectId>, world: &World
 }
 
 /// `> BaseAutoTargeting > Active during Idle`: one tick of a unit with no order at all.
-/// - **Watching**: it scans for ValidTarget enemies within SightRange and acquires the best
+/// - **Watching**: it scans for ValidTarget enemies within its acquisition reach and acquires the best
 ///   ([`World::pick`]); where it stands then is its IdleOrigin. A move or a target left over from an order that
 ///   ended (its target died, say) ends here too. (M5-U1) A unit with a turret locks it on the enemy it acquires
 ///   (`> BaseAutoTargeting`: "For turret units, the base sets TurretCommandState.LockedTarget").
 /// - **Engaging**: AttackingObject on the acquired enemy ([`close_in`]). Farther than IdleLeashDistance from the
 ///   IdleOrigin, it disengages and returns there (MovingToLocation). (M6-S6a) A spot it repositions to, unable to aim
 ///   from where it stands, lies within that leash (design change 0454: "under the **normal leash rules**"). If the
-///   target is destroyed or leaves SightRange (or is no longer a ValidTarget, or comes inside the unit's MinRange:
+///   target is destroyed or leaves the reach (or is no longer a ValidTarget, or comes inside the unit's MinRange:
 ///   design change 0182, `Scan::Sight`), the unit is idle again where it stands, with a new IdleOrigin next time. A
 ///   target it can't get to is left alone for `Orders::give_up_retry_ticks` (design change 0181), so the unit doesn't
 ///   set off for it tick after tick.

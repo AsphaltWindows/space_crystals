@@ -73,4 +73,9 @@ tunables! {
     /// `aim_spot_radius_gu` looks this far from it at most, at the tiles' centres, its way there however long, grid
     /// units (`orders::aim`). Placeholder (not in the design: how far the unit looks once no spot is near).
     aim_spot_far_gu: f32 = 16.0,
+
+    /// `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle` (Acquisition reach): the sight part of
+    /// a unit's acquisition reach is its unbuffed SightRange less this, grid units: 1, more than half a tile's
+    /// diagonal, so a target within it stands on a tile the unit's own eye sees (`orders::world::scan::Acquisition`).
+    acquisition_sight_inset_gu: f32 = 1.0,
 }

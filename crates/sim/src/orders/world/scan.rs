@@ -6,7 +6,7 @@
 use glam::Vec2;
 
 use super::{Unit, View, World};
-use crate::combat::{domain_allows, inside_min_range, turret, within_range};
+use crate::combat::{domain_allows, inside_min_range, max_range, turret, within_range};
 use crate::defs::{AttackAttrs, ObjectKind, TurretAttrs};
 use crate::elevation::{self, Elevation};
 use crate::ids::ObjectId;
@@ -20,8 +20,8 @@ use crate::units::gu;
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scan {
     /// `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`,
-    /// `systems/controls/command_behaviors.md > AttackMovingToLocation` 2: ValidTargets within the unit's SightRange,
-    /// beyond its MinRange.
+    /// `systems/controls/command_behaviors.md > AttackMovingToLocation` 2: ValidTargets within the unit's acquisition
+    /// reach ([`Acquisition`]), beyond its MinRange.
     Sight,
     /// `systems/controls/command_behaviors.md > HoldingPosition` 3: ValidTargets within weapon range (Range, beyond
     /// MinRange).
@@ -34,6 +34,60 @@ pub(crate) struct Candidate<'v> {
     /// The unit's attack reaches it from where the unit stands: within Range, beyond MinRange
     /// (`combat::within_range`).
     pub in_range: bool,
+}
+
+/// `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle` (Acquisition reach): how far a
+/// [`Scan::Sight`] reaches, one radius per unit type, from the unit's centre to the target's edge (the nearest point of
+/// its shape, `Shape::distance_to`, the boundary included). The radius is the larger of:
+/// - the type's SightRange less `tuning::orders::Orders::acquisition_sight_inset_gu`;
+/// - its weapon's Range plus half its Silhouette's shorter side: the hull reaches that far from its centre every way,
+///   so a target within it is within Range edge to edge (`systems/combat.md > Range Measurement`).
+///
+/// Never with a buff: the type's SightRange (a sight buff widens vision only,
+/// `factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`), and the Range of the weapon in hand,
+/// which no Augmentation nor buff changes (`combat::weapon`). No research changes either. **The ElevationModifier**
+/// (`core/vision.md > ElevationModifier`): the sight part takes it, and the weapon part as an attack does, ranged
+/// attacks only (`combat::max_range`; `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`,
+/// Acquisition reach).
+#[derive(Copy, Clone, Debug)]
+pub(crate) struct Acquisition<'a> {
+    attrs: &'a AttackAttrs,
+    /// The type's SightRange, grid units.
+    sight: f32,
+    /// Half its Silhouette's shorter side, space units.
+    half_width: f32,
+    /// `acquisition_sight_inset_gu`, space units.
+    inset: f32,
+}
+
+impl<'a> Acquisition<'a> {
+    /// The reach of a unit of `kind` armed with `attrs` (`orders::world::Unit::attrs`).
+    pub(crate) fn of(kind: ObjectKind, attrs: &'a AttackAttrs) -> Self {
+        let def = kind.def();
+        Self {
+            attrs,
+            sight: def.sight_range,
+            half_width: def.half_extents().unwrap_or(Vec2::ZERO).min_element(),
+            inset: gu(rules().tuning.orders.acquisition_sight_inset_gu),
+        }
+    }
+
+    /// The radius from `source` against a target on `target`, space units.
+    pub(crate) fn radius(&self, source: Elevation, target: Elevation) -> f32 {
+        let sight = gu(elevation::sight_range(self.sight, source, target)) - self.inset;
+        sight.max(max_range(self.attrs, source, target) + self.half_width)
+    }
+
+    /// The radius at its widest, with the ElevationModifier added to both parts: what bounds [`World::pick`]'s query.
+    fn widest(&self) -> f32 {
+        let modifier = rules().tuning.vision.elevation_modifier;
+        (gu(self.sight + modifier) - self.inset).max(gu(self.attrs.range + modifier) + self.half_width)
+    }
+
+    /// Whether the edge of `view` lies within the radius of a unit whose centre is at `at`, on `source`.
+    pub(crate) fn reaches(&self, at: Vec2, source: Elevation, view: &View) -> bool {
+        view.shape.distance_to(at) <= self.radius(source, view.elevation)
+    }
 }
 
 /// The 45° step (`Orders::rotation_step`) of a rotation of `rotation` radians, 0 to π (either direction): 0 for 0° to
@@ -52,26 +106,27 @@ pub(crate) fn rotation_step(rotation: f32) -> u8 {
 
 impl World<'_> {
     /// Whether `view` is within the reach of `scan` from `unit`:
-    /// - [`Scan::Sight`]: within the unit's SightRange as a scan measures it ([`World::in_sight_range`]), and beyond
-    ///   its MinRange (design change 0182), the gap between their shapes (`systems/combat.md > Range Measurement`).
+    /// - [`Scan::Sight`]: within the unit's acquisition reach ([`Acquisition`]), and beyond its MinRange (design change
+    ///   0182), the gap between their shapes (`systems/combat.md > Range Measurement`).
     /// - [`Scan::Weapon`]: within Range and beyond MinRange, the gap between their shapes (`combat::within_range`).
     pub(crate) fn within(&self, unit: &Unit, attrs: &AttackAttrs, scan: Scan, view: &View) -> bool {
         let gap = unit.shape().gap(&view.shape);
-        Self::gap_within(unit, attrs, scan, gap, self.elevation(unit), view)
+        let reach = Acquisition::of(unit.kind, attrs);
+        Self::gap_within(unit, &reach, scan, gap, self.elevation(unit), view)
     }
 
-    /// [`World::within`] for `unit` on `source`, `gap` away from `view`.
-    fn gap_within(unit: &Unit, attrs: &AttackAttrs, scan: Scan, gap: f32, source: Elevation, view: &View) -> bool {
+    /// [`World::within`] for `unit` on `source`, its acquisition reach `reach`, `gap` away from `view`.
+    fn gap_within(unit: &Unit, reach: &Acquisition, scan: Scan, gap: f32, source: Elevation, view: &View) -> bool {
         match scan {
-            Scan::Sight => !inside_min_range(attrs, gap) && Self::in_sight_range(unit.kind, unit.pos, source, view),
-            Scan::Weapon => within_range(attrs, gap, source, view.elevation),
+            Scan::Sight => !inside_min_range(reach.attrs, gap) && reach.reaches(unit.pos, source, view),
+            Scan::Weapon => within_range(reach.attrs, gap, source, view.elevation),
         }
     }
 
-    /// `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`: whether `view` is within the
-    /// SightRange of a unit of `kind` whose centre is at `at`, on `source`, as every target scan measures it: from the
-    /// unit's centre, as vision does (`core/vision.md > Vision`), to the nearest point of `view`'s shape
-    /// (`Shape::distance_to`), the boundary included, with the ElevationModifier (`core/vision.md >
+    /// `systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm` 2 (`orders::reach`): whether
+    /// `view` is within the SightRange of a unit of `kind` whose centre is at `at`, on `source`, as the reach rule
+    /// measures it: from the unit's centre, as vision does (`core/vision.md > Vision`), to the nearest point of
+    /// `view`'s shape (`Shape::distance_to`), the boundary included, with the ElevationModifier (`core/vision.md >
     /// ElevationModifier`). The type's SightRange alone: a sight buff widens vision only
     /// (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`).
     pub(crate) fn in_sight_range(kind: ObjectKind, at: Vec2, source: Elevation, view: &View) -> bool {
@@ -127,12 +182,13 @@ impl World<'_> {
         let attrs = unit.attrs().filter(|_| self.auto_targeting)?;
         unit.owner?;
         let my_domain = unit.unit_def()?.domain();
-        // Everything a scan can reach lies within its reach, plus the modifier, of what it measures from: SightRange
-        // from the unit's centre, Range from the unit's shape. Its centre lies within that, the candidate's half shape
-        // and, for Range, the unit's half shape along each axis, in the cells this box touches.
+        // Everything a scan can reach lies within its reach, plus the modifier, of what it measures from: the
+        // acquisition reach from the unit's centre, Range from the unit's shape. Its centre lies within that, the
+        // candidate's half shape and, for Range, the unit's half shape along each axis, in the cells this box touches.
         let modifier = rules().tuning.vision.elevation_modifier;
+        let acquisition = Acquisition::of(unit.kind, attrs);
         let reach = match scan {
-            Scan::Sight => gu(unit.kind.def().sight_range + modifier),
+            Scan::Sight => acquisition.widest(),
             Scan::Weapon => {
                 gu(attrs.range + modifier) + unit.kind.def().half_extents().unwrap_or(Vec2::ZERO).max_element()
             }
@@ -159,7 +215,8 @@ impl World<'_> {
                         continue;
                     }
                     let gap = shape.gap(&view.shape);
-                    if !Self::gap_within(unit, attrs, scan, gap, source, view) || !self.valid_target(unit, attrs, view)
+                    if !Self::gap_within(unit, &acquisition, scan, gap, source, view)
+                        || !self.valid_target(unit, attrs, view)
                     {
                         continue;
                     }

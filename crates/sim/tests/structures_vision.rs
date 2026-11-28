@@ -356,17 +356,18 @@ fn ledge() -> String {
 }
 
 /// A scan finds a structure whose nearest tile is in reach, however far its centre lies: a Peacekeeper on high ground
-/// (SightRange 5, 6 over lower ground) takes an enemy Deployment Center the centre of whose nearest tile lies exactly
-/// 6 grid units from its own centre (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`: from
-/// the unit's centre, as vision does, the boundary included), the Deployment Center's centre 7.5 grid units away
-/// (`World::pick`'s cells hold candidates by their centres). Its own eye shows it the Deployment Center.
+/// (its acquisition reach there its Range, 5 over lower ground, plus half its width: 332 su) takes an enemy Deployment
+/// Center the centre of whose nearest tile lies exactly that far from its own centre (`systems/controls/behaviors.md >
+/// BaseAutoTargeting > Active during Idle`: from the unit's centre to the target's edge, the boundary included), the
+/// Deployment Center's centre 6.7 grid units away (`World::pick`'s cells hold candidates by their centres). Its own eye
+/// shows it the Deployment Center.
 #[test]
 fn a_scan_reaches_a_large_structure_by_its_nearest_tile() {
     let mut t = ScenarioBuilder::new(&ledge())
-        .spawn(PK, Some(P1), SpawnAt::Point(Vec2::new(480.0, 288.0))) // 1: on tile (7, 4), level 1
-        .spawn(ObjectKind::DeploymentCenter, Some(P2), tile(13, 3)) // 2: (13, 3) to (16, 6), from x 832
+        .spawn(PK, Some(P1), SpawnAt::Point(Vec2::new(468.0, 288.0))) // 1: on tile (7, 4), level 1
+        .spawn(ObjectKind::DeploymentCenter, Some(P2), tile(12, 3)) // 2: (12, 3) to (15, 6), from x 768
         .start();
-    assert_eq!(centre(13, 4).distance(object(&t, 1).pos), gu(6.0));
+    assert_eq!(centre(12, 4).distance(object(&t, 1).pos), gu(5.0) + 12.0);
     // The first scan. (Chasing it down the ramp, the Peacekeeper loses the modifier, and with it the target.)
     t.run_until(1);
     assert!(is_visible(&t, P1, 2));

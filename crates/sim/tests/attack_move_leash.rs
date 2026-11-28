@@ -64,7 +64,7 @@ fn attack_ticks(t: &TestSim, attacker: u32) -> Vec<Tick> {
 /// keep after it: it lets go (design change 0230: once the way to a firing position on the Peacekeeper, judged
 /// again for every grid unit it runs, leaves the leash; so up to a grid unit short of the leash) and walks on from
 /// where it stands, by a new path back towards the route. An unarmed enemy Drone stands a little farther south, in
-/// the Guard's sight there but out of its Range, and it could get into range of it within 6 grid units of that new
+/// the Guard's reach there but out of its Range, and it could get into range of it within 6 grid units of that new
 /// path, though not of the route: it leaves the Drone alone. The Peacekeeper, still in its sight as it walks back,
 /// isn't taken again: the bait at the leash is taken once.
 #[test]
@@ -73,11 +73,11 @@ fn after_a_fight_the_leash_still_measures_from_the_route_planned_at_the_start() 
     let mut t = ScenarioBuilder::new(&open).start();
     let (from, to) = (v(200.0, 200.0), v(1800.0, 200.0));
     t.spawn_unit_at(1, GUARD, P1, from)
-        .spawn_unit_at(1, PK, P2, v(700.0, 480.0))
+        .spawn_unit_at(1, PK, P2, v(700.0, 430.0))
         .spawn_unit_at(1, DRONE, P2, v(800.0, 820.0))
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
         .order_at(
-            70,
+            80,
             P2,
             &[id(2)],
             OrderKind::Move(Target::Point(v(700.0, 1500.0))),
@@ -113,9 +113,11 @@ fn after_a_fight_the_leash_still_measures_from_the_route_planned_at_the_start() 
         at.y - from.y > leash - REJUDGE_MOVE_SU - 5.0 && at.y - from.y <= leash + 5.0,
         "at the leash: {at}"
     );
+    // The Drone stands still: its edge lay within the Guard's acquisition reach (SightRange 5 less 1) from there.
+    let drone_edge = Shape::of(t.sim().object(id(3)).expect("alive")).distance_to(at);
     assert!(
-        drone_gap > gu(3.0) && drone_gap <= gu(5.0),
-        "the Drone in sight and out of range there: {drone_gap}"
+        drone_gap > gu(3.0) && drone_edge <= gu(4.0),
+        "the Drone in reach and out of range there: {drone_gap}, its edge {drone_edge} from the Guard's centre"
     );
     assert_eq!(pos(&t, 1), to, "and went on to its destination");
     assert!(t.sim().object(id(2)).is_some(), "the Peacekeeper got away");
