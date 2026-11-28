@@ -2947,6 +2947,14 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - R (Drop) greys only on `Reject::LacksAbility`; F (Unload All) on `Reject::NotDocked` and on an empty carrier;
     - the recipe (Airstrip, hotkey W) goes in `defs/cults/units/pilgrim.rs`.
 ## In progress
+
+- **Paused by the user (2026-11-28, 13:40).** Nothing runs. Where each piece stands:
+  - **A5** (`worktree-agent-af34a4d2f8d063fb1`, rebased on master): the sim side passes; still to do are its full gate and the perf check (`movement_perf` against `target/perf/cd549b89`), then the merge. Its re-blessed `syndicate_lasers` is sound: the faster first surge destroyed player 2's only structure before the Deploy. SRb's handoff is in its report.
+  - **A6** (`worktree-agent-a30fc5b0c3a6442cb`, rebased): clippy, fmt, its 15 tests and the 38 goldens pass; still to do are the workspace tests and the seed sweep, then the merge. Known gap: a Hold Position unit caught under an aircraft at touchdown can stay overlapped (invariant I1 picks layers by the def's Domain).
+  - **AQe** (`worktree-agent-a231bbe9e68a494fc`, rebased): not green. A follow-up phase, **AQe2**, runs the gate, fixes the ignored AttackMove test, and runs the goldens, removing `syndicate_vs_gdo`'s `CHARGE` if the Guards now charge by themselves and re-blessing what moves.
+  - **CP** (`worktree-agent-ac2b6d08ad718da1d`, rebased, with the Director's fix of its one compile error): never built in full, behind its own stacked builds. A follow-up phase, **CP2**, builds and gates it, blesses and tunes the golden `cults_pilgrim`, regenerates the controls doc, and tests the falling height.
+  - **The effort experiment** (the user, 2026-11-28: "You can experiment with the effort level of phase actors"): two replays of R3b's brief from `b3e60e97`, at `high` and at `medium`, stopped at about 60% of their budget. They can be resumed with their context, or re-run.
+  - **Proposed:** a capabilities audit (read-only), sizing an order registry and panels built from capabilities ahead of M6's seven remaining unit slices.
 - **A token-efficient way of working is adopted** (`artifacts/director/token-efficiency.md`; the user, 2026-11-28: "just implement whatever proposal you write up"). New agents were paused until then. GS1 and SP were asked to wrap up at a green, committed point and hand off what is left, and X4 was stopped as it started.
   - **Agents resume:** X3 runs alone once GS1 and SP have handed back, with the read-only X4 audit beside it.
   - **Models:** Opus for mechanic phases, refactors, audits and tricky sweeps; Sonnet for entity assembly, doc-only tasks and QA passes.
