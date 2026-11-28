@@ -31,11 +31,13 @@ An aircraft that **lands to load and to unload**, then **takes off by itself** o
 An aircraft that loads and unloads **only while landed on a given own structure** (parameter: which structure type, e.g. a runway), going there when ordered.
 - **Unload All**, while docked: everyone comes out **along a given side** of the structure (parameter).
 - It doesn't take off by itself; any order makes it take off.
+- **Enter only while docked** (user, 2026-11-28; Q0206): right-clicking infantry onto it while it isn't docked (in flight, landing, taking off) is **refused** with the unavailable-command feedback ("Not docked"); they stay where they are.
+- **It leaves before they reach it** (Q0206): units walking to it stop where they are, idle.
 - How it lands on and leaves the structure is the structure's (or the aircraft's) own landing rules.
 
 ### Paradrop (an addition to an aircraft carrier)
 **Drop (targeted)**: left-click a spot anywhere; the carrier flies there and, on reaching it, **lets every passenger out in quick succession** while flying on (parameter: frames between passengers), so they come down in a short line along its path.
-- **Falling**: each passenger falls for a set time (parameter) before landing. While falling it is an **air target** with its normal HP and armor, and **can't act**.
+- **Falling**: each passenger falls for a set time (parameter) before landing. While falling it is an **air target** with its normal HP and armor, and **can't act**. **Orders given while it falls are held** (user, 2026-11-28; Q0206) and carried out the moment it lands (as an order given during a take-off run waits for its end).
 - **Landing spot**: below where it jumped; if that ground isn't walkable for it, the nearest walkable spot.
 - A Drop with no passengers just flies to the spot. Drop Shift-queues like any command.
 

@@ -1,6 +1,8 @@
 //! The Pilgrim — `factions/cults/units/pilgrim.md`.
 
-use crate::defs::units::{LandingDef, MovementAttrs, UnitBase, UnitDef};
+use crate::defs::units::{
+    CarrierArchetype, CarrierDef, DockSide, LandingDef, MovementAttrs, Places, UnitBase, UnitDef,
+};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
@@ -53,6 +55,21 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
             landing_ticks: 32,
             takeoff_ticks: 32,
             runway: true,
+        }),
+        // `> Carrying`: "**Capacity: 16 infantry**"; "every Cults infantry type (Recruits, Militants, Gunners,
+        // Disciples) and **Disciples' illusions**" (all LightInfantry; an illusion is a Disciple, `crate::mirage`),
+        // "Each takes one place"; "**Docked on**: an own **Airstrip**"; "**Unload All** (while landed): along the
+        // **side of the runway**", the design's placeholder: "the long side to the left of the takeoff direction".
+        carries: Some(CarrierDef {
+            capacity: 16,
+            places: &[Places {
+                base: UnitBase::LightInfantry,
+                places: 1,
+            }],
+            archetype: CarrierArchetype::Docked {
+                on: &[ObjectKind::Airstrip],
+                side: DockSide::Left,
+            },
         }),
         ..UnitDef::NONE
     }),

@@ -153,6 +153,8 @@ mod oriented;
 mod pairings;
 #[path = "path_knowledge/main.rs"]
 mod path_knowledge;
+#[path = "pilgrim_docked/main.rs"]
+mod pilgrim_docked;
 mod placement;
 mod playtest_map;
 #[path = "popup/main.rs"]

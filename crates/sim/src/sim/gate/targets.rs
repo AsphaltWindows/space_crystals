@@ -54,7 +54,8 @@ impl Sim {
                 let accepts = holding::holds(o)
                     .filter(|_| o.owner == Some(player) && o.placement.is_some() && o.is_operational())
                     .map_or(&[][..], |holds| holds.accepts);
-                // (M6-ST1) An own carrier that loads now (`crate::carry`).
+                // (M6-ST1) An own carrier that loads now (`crate::carry`), (M6-R3b) a Docked carrier docked or not: the
+                // gate refuses an Enter onto one that isn't (`Reject::NotDocked`).
                 let carrier = carry::def_of(o).filter(|_| o.owner == Some(player) && carry::enterable(o));
                 Some(Aimed {
                     id,

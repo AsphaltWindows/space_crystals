@@ -53,6 +53,9 @@ When a unit has no active command (command queue empty), it scans for ValidTarge
 
 This applies to every target scan: **idle, AttackMove and Patrol** (HoldPosition never moves, so it engages only within weapon range: Active during HoldPosition). On acquiring a target, the unit switches to an AttackingObject sub-behavior targeting the acquired enemy. The unit's position at the time of acquisition is recorded as the IdleOrigin. If the unit's distance from IdleOrigin exceeds IdleLeashDistance, the unit disengages and returns to IdleOrigin via MovingToLocation. If the target is destroyed or leaves the acquisition reach (or is no longer seen), the unit returns to idle at its current position (new IdleOrigin).
 
+### Responding to attack while idle
+(user, 2026-11-28; Q0207) An **idle** unit that **takes damage from an enemy** its player sees (an attacker firing from the fog is revealed when it hits: core/vision.md > Attacks from outside vision) **acquires that attacker** if it is a ValidTarget for the unit (it can hit its domain), **wherever the attacker stands**, even beyond the acquisition reach. It engages as any auto-acquired target: it chases within **IdleLeashDistance** of its IdleOrigin, then returns. If it already has an auto-acquired target, it keeps it. An attacker it can't hit (e.g. an aircraft for a ground-only weapon) gets no response.
+
 ### Global Constant: IdleLeashDistance - 4 grid units
 
 ### Targets inside MinRange

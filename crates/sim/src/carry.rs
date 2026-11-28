@@ -74,6 +74,14 @@
 //!   everyone out round it as a Ground carrier does (`Sim::step_unloads`). Either order done, it takes off by itself
 //!   (`landing::lift_off`). **Placeholder (not in the design: an Enter onto a Landing carrier busy with an order of its
 //!   own)**: the units walk after it, and it lands once it is idle.
+//! - **Docked** (`systems/mechanics/carrying.md > Docked carrier`; the Pilgrim, `factions/cults/units/pilgrim.md >
+//!   Carrying`): it loads and unloads only while it is docked ([`docked`]): down on a structure of its owner's of a
+//!   kind its archetype lists, as its landing says (`landing::at`), with no state of its own. An Enter onto it is the
+//!   gate's to refuse while it isn't (`Reject::NotDocked`; **Placeholder (Q0206 point 1)**), and a unit on its way to
+//!   it stops where it is, idle, once it isn't (`Sim::board`: it took off; **Placeholder (Q0206 point 2)**). Its Unload
+//!   All is untargeted and taken only while it is docked (`Sim::check_unload`); it doesn't take it off, as any other
+//!   order does (`landing::take_off`), and everyone comes out on the nearest free spots of the rows along the
+//!   structure's side its archetype names ([`side_spots`], `DockSide`); a passenger with none stays aboard.
 //! - **Who boards** is the def's ([`CarrierDef::places`]), by base. No carrier takes a one-way unit
 //!   (`network::one_way`, the Prism, a HoverCraft), so none rides into the Tunnel Network (a test keeps it so).
 //! - **One kind of cargo** (`factions/gdo/units/supply_chopper.md > Cargo`: "One kind at a time"): a carrier with
@@ -82,7 +90,7 @@
 use glam::Vec2;
 
 use crate::combat;
-use crate::defs::{CarrierArchetype, CarrierDef, ObjectKind};
+use crate::defs::{CarrierArchetype, CarrierDef, DockSide, ObjectKind};
 use crate::ids::ObjectId;
 use crate::landing;
 use crate::math;
@@ -90,6 +98,7 @@ use crate::network::NoTransit;
 use crate::object::Object;
 use crate::orders::OrderKind;
 use crate::ruleset::rules;
+use crate::shape::Shape;
 
 /// The hold of a `kind` unit's type ([`CarrierDef`]): `None` for anything but a carrier.
 pub fn def_of_kind(kind: ObjectKind) -> Option<&'static CarrierDef> {
@@ -103,23 +112,47 @@ pub fn def_of(o: &Object) -> Option<&'static CarrierDef> {
 
 /// Whether carrier `o` takes units in and lets them out now (module docs), by its archetype: a Ground carrier in its
 /// loading state (`combat::object_domain`: the Transport above ground, by its type's Domain, `UnitDef::domain`), a
-/// Landing carrier down on a spot (`landing::down`). `false` for anything else.
-pub fn loads(o: &Object) -> bool {
+/// Landing carrier down on a spot (`landing::down`), (M6-R3b) a Docked carrier docked on `dock`, the structure it is
+/// landed on, if any (`landing::at`, [`docked`]). `false` for anything else.
+pub fn loads(o: &Object, dock: Option<&Object>) -> bool {
     match def_of(o).map(|def| def.archetype) {
         Some(CarrierArchetype::Ground { loading_state }) => {
             loading_state.is_none_or(|domain| combat::object_domain(o) == domain)
         }
         Some(CarrierArchetype::Landing { .. }) => landing::down(o),
+        Some(CarrierArchetype::Docked { .. }) => docked(o, dock),
         None => false,
     }
 }
 
+/// (M6-R3b) Whether Docked carrier `o` is docked (module docs): down (`landing::down`) on a spot of `dock`, the
+/// structure it is landed on (`landing::at`), which is its owner's and of a kind its archetype lists. `false` for any
+/// other carrier, and for anything else.
+pub fn docked(o: &Object, dock: Option<&Object>) -> bool {
+    let Some(CarrierArchetype::Docked { on, .. }) = def_of(o).map(|def| def.archetype) else {
+        return false;
+    };
+    dock.is_some_and(|dock| {
+        landing::down(o)
+            && landing::at(o) == Some(dock.id)
+            && dock.owner.is_some()
+            && dock.owner == o.owner
+            && on.contains(&dock.kind)
+    })
+}
+
+/// (M6-R3b) Whether a carrier whose hold is `def` is a Docked carrier.
+pub fn docks(def: &CarrierDef) -> bool {
+    matches!(def.archetype, CarrierArchetype::Docked { .. })
+}
+
 /// Whether an Enter onto carrier `o` is good now (module docs): a Ground carrier's while it loads ([`loads`]), a
-/// Landing carrier's always, since the Enter lands it. `false` for anything else.
+/// Landing carrier's always, since the Enter lands it. (M6-R3b) A Docked carrier's always too: whether it is docked,
+/// which needs its structure, is the sim's to judge (`Sim::check_enter`, `Sim::board`). `false` for anything else.
 pub fn enterable(o: &Object) -> bool {
     match def_of(o).map(|def| def.archetype) {
-        Some(CarrierArchetype::Ground { .. }) => loads(o),
-        Some(CarrierArchetype::Landing { .. }) => true,
+        Some(CarrierArchetype::Ground { .. }) => loads(o, None),
+        Some(CarrierArchetype::Landing { .. } | CarrierArchetype::Docked { .. }) => true,
         None => false,
     }
 }
@@ -229,6 +262,53 @@ pub fn ring_spots(carrier: &Object, radius: f32, ring: u32) -> Vec<Vec2> {
         .into_iter()
         .map(|p| carrier.pos + ahead * p.x + across * p.y)
         .collect()
+}
+
+/// (M6-R3b) The spots of row `row` (0 the nearest) along the side of `dock` that Docked carrier `carrier`, docked on
+/// it, lets its passengers out along (module docs; [`DockSide`]), for passengers that each fit in a circle of radius
+/// `radius` round their centre: a line parallel to that side of its footprint, `Holding::unload_gap_su` clear of it
+/// and of the row inside it, with spots along the side's length, centred on its middle, at least two radii and that
+/// gap apart, so that no two passengers on one row, nor on two, overlap. The side is the footprint's that faces
+/// nearest the way `DockSide` names, from the runway's take-off direction (`production::Runway::along`), or from the
+/// carrier's facing on a structure without a runway. In their order of distance from the carrier, nearest first.
+/// Empty for anything but a Docked carrier, or a radius and a gap of nothing.
+pub fn side_spots(carrier: &Object, dock: &Object, radius: f32, row: u32) -> Vec<Vec2> {
+    let Some(CarrierArchetype::Docked { side, .. }) = def_of(carrier).map(|def| def.archetype) else {
+        return Vec::new();
+    };
+    let gap = rules().tuning.holding.unload_gap_su.max(0.0);
+    let pitch = 2.0 * radius + gap;
+    if pitch <= 0.0 {
+        return Vec::new();
+    }
+    let ahead =
+        crate::production::Runway::of(dock).map_or(math::facing_vector(carrier.facing), |runway| runway.along());
+    // To the left of the way ahead as the map is shown (+x east, +y south).
+    let left = Vec2::new(ahead.y, -ahead.x);
+    let way = match side {
+        DockSide::Left => left,
+        DockSide::Right => -left,
+    };
+    let normal = if way.x.abs() >= way.y.abs() {
+        Vec2::new(way.x.signum(), 0.0)
+    } else {
+        Vec2::new(0.0, way.y.signum())
+    };
+    let along = Vec2::new(normal.y.abs(), normal.x.abs());
+    let shape = Shape::of(dock);
+    let half = shape.bound_half();
+    let middle = shape.centre() + normal * (half.dot(normal.abs()) + radius + gap + row as f32 * pitch);
+    let reach = (half.dot(along) - radius).max(0.0);
+    let steps = (2.0 * reach / pitch) as u32 + 1;
+    let first = -((steps - 1) as f32) * pitch / 2.0;
+    let mut spots: Vec<Vec2> = (0..steps)
+        .map(|step| middle + along * (first + step as f32 * pitch))
+        .collect();
+    spots.sort_by(|a, b| {
+        a.distance_squared(carrier.pos)
+            .total_cmp(&b.distance_squared(carrier.pos))
+    });
+    spots
 }
 
 #[cfg(test)]

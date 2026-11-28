@@ -284,6 +284,27 @@ pub enum CarrierArchetype {
     /// its Unload All is targeted (`OrderKind::UnloadAllAt`). `load`: whether it takes the Load input
     /// (`OrderKind::Load`).
     Landing { load: bool },
+    /// `systems/mechanics/carrying.md > Docked carrier`: an aircraft that loads and unloads only while it is docked:
+    /// down, by its own landing rules, on a structure of its owner's of a kind `on` lists (`carry::docked`). The gate
+    /// refuses an Enter onto it, and its Unload All, while it isn't (`Reject::NotDocked`), and a unit on its way to it
+    /// stops once it isn't (`Sim::board`). Its Unload All is untargeted (`OrderKind::UnloadAll`), and the one order
+    /// that doesn't take it off (`landing::take_off`): everyone comes out along the structure's side `side`
+    /// (`carry::side_spots`).
+    Docked {
+        #[serde(deserialize_with = "super::leak::slice")]
+        on: &'static [ObjectKind],
+        side: DockSide,
+    },
+}
+
+/// The side of a Docked carrier's structure that its passengers come out along ([`CarrierArchetype::Docked`];
+/// `systems/mechanics/carrying.md > Docked carrier`: "along a given side of the structure"), by the way the carrier
+/// takes off from it: to the left or to the right of its runway's take-off direction (`production::Runway::along`),
+/// or of the carrier's facing on a structure without a runway. The footprint's side facing nearest that way.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DockSide {
+    Left,
+    Right,
 }
 
 /// (M6-ST1) The places a unit of `base` takes aboard a carrier ([`CarrierDef::places`]).

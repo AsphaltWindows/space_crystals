@@ -502,6 +502,11 @@ pub(crate) fn take_off(
     if on.at.structure().is_some_and(|at| lands_on(kind, base) == Some(at)) {
         return false;
     }
+    // (M6-R3b) Nor a Docked carrier's Unload All, which it takes docked (`crate::carry`;
+    // `systems/mechanics/carrying.md > Docked carrier`: "any order makes it take off", but that one).
+    if kind == OrderKind::UnloadAll && crate::carry::def_of_kind(unit).is_some_and(crate::carry::docks) {
+        return false;
+    }
     lift_off(unit, landing, rise);
     true
 }

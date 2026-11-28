@@ -66,6 +66,10 @@ impl Sim {
         if (carrier && !carry::enterable(object)) || (!building && !carrier && !network::is_exit(object)) {
             return Err(Reject::NotATunnel(target));
         }
+        // (M6-R3b) A Docked carrier only while it is docked (`carry::docked`): **Placeholder (Q0206 point 1)**.
+        if carry::def_of(object).is_some_and(carry::docks) && !self.loads_now(object) {
+            return Err(Reject::NotDocked(target));
+        }
         let lets_in = |id: &ObjectId| {
             (self.objects.get(id)).is_some_and(|o| {
                 o.id != target && network::lets_in(object, o.kind).is_ok() && mirage::admitted(object, o)
@@ -289,18 +293,26 @@ impl Sim {
     /// - **The carrier doesn't suit it, or its walk ended short of it** (the normal Failure rule, design change 0247,
     ///   as at an entry path): the Enter ends and the unit idles (`SimEvent::EnterFailed`).
     /// - Otherwise it walks on, after the carrier.
+    ///
+    /// (M6-R3b) A Docked carrier suits it only while it is docked (`carry::docked`): one that took off before the unit
+    /// got to it leaves it where it is, idle (**Placeholder (Q0206 point 2)**).
     pub(in crate::sim) fn board(&mut self, unit: ObjectId, carrier: ObjectId, walked: bool) {
         let (Some(o), Some(c)) = (self.objects.get(&unit), self.objects.get(&carrier)) else {
             return;
         };
-        let suits =
-            c.owner.is_some() && c.owner == o.owner && network::lets_in(c, o.kind).is_ok() && mirage::admitted(c, o);
+        let loads = self.loads_now(c);
+        let undocked = carry::def_of(c).is_some_and(carry::docks) && !loads;
+        let suits = !undocked
+            && c.owner.is_some()
+            && c.owner == o.owner
+            && network::lets_in(c, o.kind).is_ok()
+            && mirage::admitted(c, o);
         let places = carry::def_of(c).and_then(|def| carry::places(def, o.kind));
         let near = Shape::of(o).gap(&Shape::of(c)) <= rules().tuning.orders.proximity_su;
         let room = places.is_some_and(|places| places <= self.room(carrier));
         match (suits, near) {
             // (M6-R2) A Landing carrier not down yet, which lands for it (`carry::enterable`): it waits beside it.
-            (true, true) if room && !carry::loads(c) => {}
+            (true, true) if room && !loads => {}
             (true, true) if room => {
                 if self.take_off_map(unit, Place::Carrier(carrier), true) {
                     self.events.push(SimEvent::Boarded { unit, carrier });

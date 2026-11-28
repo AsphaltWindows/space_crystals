@@ -41,7 +41,7 @@ fn the_transport_carries_four_infantry_above_ground() {
     assert!(def_of_kind(ObjectKind::Guard).is_none());
 
     let surfaced = object(ObjectKind::SubterraneanTransport, 0.0);
-    assert!(loads(&surfaced));
+    assert!(loads(&surfaced, None));
     assert_eq!(admits(&surfaced, ObjectKind::Guard), Ok(()));
     assert_eq!(admits(&surfaced, ObjectKind::AssaultBike), Err(NoTransit::NotAccepted));
     assert_eq!(admits(&surfaced, ObjectKind::Tunnel), Err(NoTransit::NotAUnit));
@@ -51,10 +51,10 @@ fn the_transport_carries_four_infantry_above_ground() {
 
     let mut burrowed = surfaced.clone();
     burrowed.kind = ObjectKind::SubterraneanTransportBurrowed;
-    assert!(!loads(&burrowed));
+    assert!(!loads(&burrowed, None));
     assert_eq!(admits(&burrowed, ObjectKind::Guard), Err(NoTransit::NotATunnel));
     let guard = object(ObjectKind::Guard, 0.0);
-    assert!(!loads(&guard));
+    assert!(!loads(&guard, None));
     assert_eq!(admits(&guard, ObjectKind::Guard), Err(NoTransit::NotATunnel));
 }
 
