@@ -29,7 +29,7 @@ Adding a capability to objects today edits about ten places in eight files: `art
 ## Tests
 - **Count first:** before you change anything, count the tests that pass. The same tests pass after, and no test changes beyond a renamed function.
 - **In `capabilities.rs`:** the list's tags are unique, and in the order the hash writes them.
-- **The goldens** pass unchanged: `cargo test --workspace --test sim -- golden`. If the sim tests have been split into several programs by then, run the program that holds `golden/`.
+- **The goldens** pass unchanged: `cargo test --workspace --test sim_golden`.
 - **The full gate,** green.
 
 ## Don't

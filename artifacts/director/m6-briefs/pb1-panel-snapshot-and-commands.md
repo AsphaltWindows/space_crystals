@@ -16,13 +16,13 @@ The next phase (PB2) builds each kind's panel from its def's parts instead of a 
 ## Goal
 1. **The snapshot test**, written first, against the code as it is:
    - **What it records:** for each kind in the client's registry, a lone complete object of that kind owned by player 1 in a bare game: its DefaultState grid, slot by slot, with the command, the name shown and whether it is available; then the grid of each menu that one of its commands opens, one level deep.
-   - **Where:** a text file under `crates/game/tests/` that the test compares; `SC_BLESS=1` writes it, as the goldens do (`crates/game/tests/replay.rs`). Readable, so that a reviewer sees a change in the diff.
+   - **Where:** a test beside the panel tests (`interface/tests/`) or under `crates/game/tests/`, whichever reaches the panel code without widening its visibility much; the text file it compares beside it. `SC_BLESS=1` writes the file, as for the goldens (`crates/game/tests/replay.rs`). Make it readable, so that a reviewer sees a change in the diff.
    - Commit it, green, before step 2.
 2. **The commands' facts in one table:** one row per `PanelCommand`, holding the facts that the matches hold today (its names, its flow, and any other you find). The matches go, replaced by lookups. A variant with a field keeps one row.
 3. **The doc:** in `docs/architecture/client-architecture-command-ui.md`, a short section "Adding a panel command": the row, and the snapshot to bless.
 
 ## Tests
-- **Count first:** before you change anything, count the client's tests that pass (`cargo test -p space_crystals`). The same tests pass after, unchanged, beside the new snapshot test.
+- **Count first:** before you change anything, run `cargo test --workspace --no-fail-fast` and keep the counts of passed and ignored tests. The same tests pass after, unchanged, beside the new snapshot test.
 - **The snapshot** is unchanged by step 2.
 - **The full gate,** green.
 

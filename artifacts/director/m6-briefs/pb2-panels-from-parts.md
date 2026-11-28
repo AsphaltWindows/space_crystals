@@ -33,7 +33,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 5. **The doc:** in `docs/architecture/client-architecture-command-ui.md`, extend "Adding a panel command" with what a new unit edits: its kind module's row and its exceptions. Also say what a new part edits: its declaration. Update `docs/architecture/adding-a-unit-or-structure.md` where it names the templates.
 
 ## Tests
-- **Count first:** before you change anything, count the client's tests that pass (`cargo test -p space_crystals`). The same tests pass after, unchanged except a renamed function.
+- **Count first:** before you change anything, run `cargo test --workspace --no-fail-fast` and keep the counts of passed and ignored tests. The same tests pass after, unchanged except a renamed function.
 - **The snapshot** (PB1's) is unchanged, without a bless.
 - **The panel tests** (`command_ui/interface/tests/`) and the game tests (`crates/game/tests/commands/`) pass unchanged.
 - **QA shots:** take shots of five panels before and after (`docs/architecture/qa-mode.md`): a combat unit, the Pilgrim, the Drone, the Tunnel and the Altar. They must be byte-identical.
