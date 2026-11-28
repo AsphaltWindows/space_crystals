@@ -1,4 +1,4 @@
-# Task A5: The Laser Battery's surge as one normal attack cycle (0494); the Relay's golden, docs and perf (SRa's leftovers)
+# Task A5: The Laser Battery's surge as one normal attack cycle (0494); the Relay's golden, docs and perf (SRa's leftovers); the Relay's marks (0498)
 
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only. Its rules on phases, reading, tests, comments, budget and handoff apply. **This is a mechanic phase, mostly in `crates/sim`, with one client rule. Your budget is 100 tool calls, a hard limit.** SRb, after you, builds the Relay's client.
 
@@ -18,6 +18,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - `factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`, and its Placeholder stats' attack line.
 - The change entry `artifacts/designer/changes/0494-laser-battery-aims-every-surge.md`, with its Verification section.
 - For the golden: `laser_battery.md > Relay (ability, deployed only)`.
+- `artifacts/designer/changes/0498-relay-ranges-and-prism-choice.md`, with its Verification section.
 
 ## Goal
 1. **One normal attack cycle per surge (0494):**
@@ -32,6 +33,8 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
    - **Docs:** the tick pipeline's line for `relay::step`, and the Relay's paragraphs in the combat and behaviour docs under `docs/architecture/` (find them with `grep -rln`).
    - **Perf:** the relay step passes once over every object each tick, and phases 5a and 5e each add a field check per unit. Measure `movement_perf` against the perf binary of master before the Relay, `/home/iv/dev/space_crystals/target/perf/cd549b89`. If a game with no relay running pays for it measurably, skip the step while no player has a relay.
 
+6. **The Relay's marks (0498, answering Q0205, as built):** the link ranges are measured centre to centre, and each Battery locks onto the nearest Prism that leads to the target. Replace SRa's placeholder marks with citations of `laser_battery.md > Relay (ability, deployed only) > The relay`.
+
 ## Tests
 - **0494's Verification:**
   - held on one target, a surge every 16 frames;
@@ -40,6 +43,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - **Aiming is interruptible:** a Stop during the aim fires no surge and spends no charge.
 - **The armed Prism** surges every 16 frames too. Update SRa's relay tests if they assumed the old timings.
 - **The client:** the beam is drawn through an aim phase at the same target.
+- **0498's Verification:** a Prism whose centre is 8 GU from a Battery's centre can be relayed to, and one at 8.1 GU can't. With a nearer, unconnected Prism and a farther one on the chain, the Battery locks onto the farther one.
 
 ## Don't
 - No Relay client: the panel, the highlights, the relay beams and the four placeholder match arms in `crates/game` are SRb's.
