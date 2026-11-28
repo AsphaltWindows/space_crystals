@@ -127,6 +127,10 @@ pub enum Reject {
     /// `crate::holding::holds`), or the target of a Tunnel command isn't a Tunnel in operation. (M6-ST1) Or the target
     /// of an Enter is a carrier that doesn't load now (`crate::carry::loads`: the Subterranean Transport underground).
     NotATunnel(ObjectId),
+    /// (M6-R3b) The target of an Enter, or a carrier an Unload All names, is a Docked carrier that isn't docked
+    /// (`crate::carry::docked`; `systems/mechanics/carrying.md > Docked carrier`: it "loads and unloads **only while
+    /// landed on a given own structure**"): a Pilgrim in flight. **Placeholder (Q0206 point 1)**: refused.
+    NotDocked(ObjectId),
     /// The Tunnel's tier lets none of the units an Enter names into the network, or not a unit of the kind an Eject
     /// names out of it (`factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`): (M6-SD) an air
     /// unit below Tier 3, whose air doors it goes through.
@@ -394,6 +398,7 @@ impl fmt::Display for Reject {
             Reject::NothingToDeliver => write!(f, "none of the workers carries anything"),
             Reject::NoSuchTier { id, tier } => write!(f, "object {} has no tier {tier}", id.0),
             Reject::NotATunnel(id) => write!(f, "object {} is no Tunnel in operation", id.0),
+            Reject::NotDocked(id) => write!(f, "carrier {} isn't docked", id.0),
             Reject::NoTransit { tunnel, kind: None } => {
                 write!(f, "Tunnel {}'s tier lets none of the units in", tunnel.0)
             }

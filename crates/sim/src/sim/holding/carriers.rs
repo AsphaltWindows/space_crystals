@@ -117,14 +117,28 @@ impl Sim {
     /// empty"). Whether one unloads now, above ground (`carry::loads`), is its type's rule, checked last
     /// (`vehicle_deploy::can_take`). A queued Unload All is judged as it is given: one that starts with no one aboard
     /// ends at once. (M6-R2) `at` is its point, for a targeted one: each carrier takes the form its archetype gives
-    /// (`carry::unloads_at_a_point`: a Landing carrier's is targeted, a Ground carrier's not).
-    pub(in crate::sim) fn check_unload(&self, units: Vec<ObjectId>, at: Option<Vec2>) -> Result<Vec<ObjectId>, Reject> {
+    /// (`carry::unloads_at_a_point`: a Landing carrier's is targeted, a Ground carrier's not). (M6-R3b) A Docked
+    /// carrier takes it only while it is docked ([`Sim::loads_now`]): of them, unless the order is queued, those that
+    /// are, else [`Reject::NotDocked`]; a queued one is judged as it starts (`Sim::step_unloads`).
+    pub(in crate::sim) fn check_unload(
+        &self,
+        units: Vec<ObjectId>,
+        at: Option<Vec2>,
+        queue: bool,
+    ) -> Result<Vec<ObjectId>, Reject> {
         let takes = |o: &Object| carry::def_of(o).is_some_and(|def| carry::unloads_at_a_point(def) == at.is_some());
         let carriers: Vec<ObjectId> = (units.into_iter())
             .filter(|id| self.objects.get(id).is_some_and(takes))
             .collect();
-        if carriers.is_empty() {
+        let Some(&first) = carriers.first() else {
             return Err(Reject::LacksAbility);
+        };
+        let docked = |o: &Object| queue || !carry::def_of(o).is_some_and(carry::docks) || self.loads_now(o);
+        let carriers: Vec<ObjectId> = (carriers.into_iter())
+            .filter(|id| self.objects.get(id).is_some_and(docked))
+            .collect();
+        if carriers.is_empty() {
+            return Err(Reject::NotDocked(first));
         }
         let loaded: Vec<ObjectId> = (carriers.into_iter())
             .filter(|&id| self.held.values().any(|held| held.place == Place::Carrier(id)))
@@ -186,10 +200,10 @@ impl Sim {
             .map(|(&id, _)| id)
             .collect();
         for carrier in unloading {
+            let loads = self.objects.get(&carrier).is_some_and(|o| self.loads_now(o));
             let Some(o) = self.objects.get_mut(&carrier) else {
                 continue;
             };
-            let loads = carry::loads(o);
             let targeted = (o.orders.as_ref().and_then(|orders| orders.current.as_ref()))
                 .is_some_and(|active| matches!(active.order.kind, OrderKind::UnloadAllAt(_)));
             if targeted && carry::def_of(o).is_some_and(carry::lands) {
@@ -234,7 +248,7 @@ impl Sim {
             let Some(c) = self.objects.get(&carrier) else {
                 continue;
             };
-            let down = carry::loads(c) && carry::in_the_field(c);
+            let down = self.loads_now(c) && carry::in_the_field(c);
             let done = match self.objects.get(&unit) {
                 None => true,
                 Some(_) if !down => false,
@@ -263,6 +277,18 @@ impl Sim {
                 active.state = Behaviour::Load { called: true };
             }
         }
+    }
+
+    /// (M6-R3b) The structure `o` is landed on, landing or down (`landing::at`): a Docked carrier's dock, if it is
+    /// docked (`carry::docked`).
+    pub(in crate::sim) fn dock_of(&self, o: &Object) -> Option<&Object> {
+        landing::at(o).and_then(|id| self.objects.get(&id))
+    }
+
+    /// Whether carrier `o` takes units in and lets them out now (`carry::loads`), (M6-R3b) a Docked carrier by the
+    /// structure it is landed on ([`Sim::dock_of`]).
+    pub(in crate::sim) fn loads_now(&self, o: &Object) -> bool {
+        carry::loads(o, self.dock_of(o))
     }
 
     /// `carrier`'s current order ends, its queued ones going on from the next tick.
@@ -305,16 +331,23 @@ impl Sim {
             .filter_map(|&(_, kind)| Some((kind.def().silhouette()? / 2.0).length()))
             .fold(0.0, f32::max);
         let facing = o.facing;
+        // (M6-R3b) A Docked carrier's along its structure's side, each passenger at the nearest free spot of the rows.
+        let dock = self.dock_of(o).filter(|&dock| carry::docked(o, Some(dock)));
         let rings: Vec<Vec<Vec2>> = (0..rules().tuning.holding.unload_rings)
-            .map(|ring| carry::ring_spots(o, radius, ring))
+            .map(|ring| match dock {
+                Some(dock) => carry::side_spots(o, dock, radius, ring),
+                None => carry::ring_spots(o, radius, ring),
+            })
             .collect();
+        let docked = dock.is_some();
         let count = passengers.len();
         for (i, &(unit, kind)) in passengers.iter().enumerate() {
             let fits =
                 |p: Vec2| self.map.contains_point(p) && self.check_unit_fits_facing(kind, p, facing, None).is_ok();
             let spot = rings.iter().find_map(|spots| {
                 let n = spots.len();
-                (0..n).map(|k| spots[(i * n / count + k) % n]).find(|&p| fits(p))
+                let start = if docked { 0 } else { i * n / count };
+                (0..n).map(|k| spots[(start + k) % n]).find(|&p| fits(p))
             });
             let Some(pos) = spot else {
                 continue;

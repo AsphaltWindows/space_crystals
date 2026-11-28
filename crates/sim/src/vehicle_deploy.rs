@@ -191,7 +191,10 @@ pub fn can_take(o: &Object, kind: OrderKind, target: Option<Domain>, research: R
         OrderKind::Reverse(_) if !o.def().unit.as_ref().is_some_and(|unit| unit.can_reverse()) => {
             return Err(Reject::CannotReverse);
         }
-        OrderKind::UnloadAll if !carry::loads(o) => return Err(Reject::LacksAbility),
+        // (M6-R3b) A Docked carrier's is the sim's to judge, by its structure (`Sim::check_unload`).
+        OrderKind::UnloadAll if !carry::def_of(o).is_some_and(carry::docks) && !carry::loads(o, None) => {
+            return Err(Reject::LacksAbility);
+        }
         _ => {}
     }
     // A relaying unit is locked in (`crate::relay`): it takes only a Stop or another Relay.
