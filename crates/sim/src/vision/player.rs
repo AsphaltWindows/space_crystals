@@ -200,9 +200,8 @@ impl PlayerVision {
         self.object_box_state(object.id, lo, hi, Hiding::of(object))
     }
 
-    /// The box of `object` (`combat::object_box`) where it counts as being (`Object::map_pos`): a Glider past
-    /// the map's edge "stays visible [...] as if it were at the nearest edge tile" (`systems/units.md > Air
-    /// Collision`), its box moved with its centre to the point of the map nearest to it.
+    /// The box of `object` (`combat::object_box`) where it counts as being (`Object::map_pos`): a Glider past the map's
+    /// edge (`systems/units.md > Air Collision`), its box moved with its centre to the point of the map nearest to it.
     pub(super) fn map_box(&self, object: &Object) -> (Vec2, Vec2) {
         let (lo, hi) = object_box(object);
         let shift = clamp_to_map(object.pos, self.width, self.height) - object.pos;
@@ -210,8 +209,7 @@ impl PlayerVision {
     }
 
     /// How the player sees the object `id` whose box is `lo..hi` (space units, `combat::object_box`), hidden from the
-    /// players `hiding` says (its [`Hiding`]). Never Visible while it is hidden from the player (plan decision T32,
-    /// [`super::hidden`]: an owned underground structure, for every player but its owner), whatever its tiles: at
+    /// players `hiding` says (its [`Hiding`]). Never Visible while it is hidden from the player, whatever its tiles: at
     /// most Explored then, the state of the place. Otherwise Visible while it is revealed to the player
     /// (`core/vision.md > Attacks from outside vision`, [`super::reveal`]), else the best state among the tiles the box
     /// overlaps ([`PlayerVision::box_state`]), the fog delay included. The one question whether the player sees an

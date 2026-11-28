@@ -1,37 +1,31 @@
-//! FixedTurnRadiusMovement — `systems/units.md > FixedTurnRadiusMovement` ("Unit cannot turn in place. Turns at a
-//! fixed minimum radius regardless of speed. Can stop and reverse. Models a simple wheeled vehicle with no drift or
-//! slippage."), `systems/units.md > WheeledVehicle` (slice M5-V2, plan decision T79). Like DragMovement
-//! (`super::drag`) the model keeps the unit's velocity from tick to tick ([`Mover::momentum`]) and replaces only the
-//! "desired direction → velocity and facing" part of a unit's tick: path following, lane seeking, the rules after the
-//! sweep, yielding and stuck detection are shared with every model (`super::follow`).
+//! FixedTurnRadiusMovement — `systems/units.md > FixedTurnRadiusMovement`, `systems/units.md > WheeledVehicle`. Like
+//! DragMovement (`super::drag`) the model keeps the unit's velocity from tick to tick ([`Mover::momentum`]) and
+//! replaces only the part of a unit's tick: path following, lane seeking, the rules after the sweep, yielding and stuck
+//! detection are shared with every model (`super::follow`).
 //!
 //! **A signed speed** (T79): forward along the facing, or backwards against it on a leg of the Reverse order
 //! (`Mover::reverses`, `systems/controls/command_behaviors.md > ReversingToLocation`). `Mover::momentum` carries it
 //! from tick to tick as the unit's latest displacement: its length is the speed, the side of the facing it points to
 //! the sign ([`speed_of`]). Each tick, in the order of `systems/units.md > UnitCollision > Collision Response
-//! (Un-sticking)` ("1. Velocity … 2. Displacement … 3. Blocked"):
+//! (Un-sticking)`:
 //! 1. **Speed**: towards the speed the unit wants (below), by at most ForwardAcceleration (ReverseAcceleration
 //!    backing up) a tick up and Deceleration down, and never above ForwardMaxSpeed (ReverseMaxSpeed), each top speed
 //!    times the mover's `speed_factor`. A unit moving the other way from the one its leg drives brakes to rest first,
 //!    by Deceleration, and only then sets off.
-//! 2. **Turn** (`systems/combat.md > LocomotionOrientationConstraints[FixedTurnRadiusMovement]`): "Moving + Turning:
-//!    maxTurnRate = currentSpeed / MinimumTurnRadius", and the same Reversing; "Stationary + Turning: invalid",
-//!    "Stopping + Turning: invalid". The speed is this tick's, after step 1, as the design orders the steps ("add this
-//!    frame's acceleration ... and compute this frame's turn"), so a unit setting off from rest turns as far as it
-//!    moves. A Silhouette turns as far as it stays free (`World::turn`, slice M5-V1), and a turn cut short is a blocked
-//!    move (step 4).
+//! 2. **Turn** (`systems/combat.md > LocomotionOrientationConstraints[FixedTurnRadiusMovement]`), and the same
+//!    Reversing. The speed is this tick's, after step 1, as the design orders the steps, so a unit setting off from
+//!    rest turns as far as it moves. A Silhouette turns as far as it stays free (`World::turn`), and a turn cut short
+//!    is a blocked move (step 4).
 //! 3. **Displacement**: the speed along the heading halfway through the tick's turn, so that the positions of a turn
 //!    at full lock lie on a circle of MinimumTurnRadius: each tick is the chord of its arc, as long as the arc (on the
 //!    Seeker's 64 su at 8 su a tick, a circle 0.04 su wider). As far as tiles and units allow, the two axes one after
 //!    the other where the whole move isn't free (`World::shuffle`).
-//! 4. **Blocked**: if the move or the turn met a tile or a unit, "the blocked portion of the
-//!    movement is dropped ... and its velocity is set to 0": the unit starts again from rest in its next tick. Pressed
-//!    against an obstacle it moves one tick's acceleration a tick (the Seeker 1 su) and turns as far as that takes it,
-//!    so it creeps and turns out of the contact ("It creeps, but it keeps making its turn"). A turn cut where a corner
-//!    meets what it is pressed against is made all the same, its blocked part dropped: the unit backs off the way it
-//!    came by the least that frees it, at most what its corners sweep in (`World::back_off`), so that nose first
-//!    against a wall it pivots about the corner that touches it. Only a turn that backing off doesn't free stays cut
-//!    (a unit beside it).
+//! 4. **Blocked**: if the move or the turn met a tile or a unit: the unit starts again from rest in its next tick.
+//!    Pressed against an obstacle it moves one tick's acceleration a tick (the Seeker 1 su) and turns as far as that
+//!    takes it, so it creeps and turns out of the contact. A turn cut where a corner meets what it is pressed against
+//!    is made all the same, its blocked part dropped: the unit backs off the way it came by the least that frees it, at
+//!    most what its corners sweep in (`World::back_off`), so that nose first against a wall it pivots about the corner
+//!    that touches it. Only a turn that backing off doesn't free stays cut (a unit beside it).
 //!
 //! The integration is the design's order, the speed before the move by it (semi-implicit, as DragMovement's): from
 //! rest the Seeker covers 1, 2, 3 … su in its first ticks and is at full speed, 8 su, in its 8th; braking from it, it
@@ -39,12 +33,12 @@
 //!
 //! **What the unit wants** is the step the shared rules gave a unit without momentum (the probe, as for DragMovement):
 //! the way to its steering waypoint, a lane past oncoming units, the way round a blocker, along a wall. It turns to
-//! head along that step (its back along it, backing up), and wants the step's length as its speed, which is at most
-//! the **approach speed** ([`Wheeled::approach`]). Where it can make that step exactly this tick, it is its move as
-//! the rules gave it (they found it free, and an arrival lands exactly on the goal). Where the rules' step is a slide
-//! along tiles or nothing, the unit heads along the step it asked of them instead, into what blocks it: "running into
-//! the wall every frame", as DragMovement's creep (`docs/movement.md > 6.7`), so that it keeps turning towards its
-//! way as it scrapes, where a slide's step would turn it into the wall.
+//! head along that step (its back along it, backing up), and wants the step's length as its speed, which is at most the
+//! **approach speed** ([`Wheeled::approach`]). Where it can make that step exactly this tick, it is its move as the
+//! rules gave it (they found it free, and an arrival lands exactly on the goal). Where the rules' step is a slide along
+//! tiles or nothing, the unit heads along the step it asked of them instead, into what blocks it, as DragMovement's
+//! creep (`docs/movement.md > 6.7`), so that it keeps turning towards its way as it scrapes, where a slide's step would
+//! turn it into the wall.
 //!
 //! **Braking and arrival**: the approach speed is the highest from which braking by Deceleration still stops the unit
 //! within the path that remains (`drag::approach_speed`, without drag): the steps back from the goal are 1, 2, 3 …
@@ -53,14 +47,13 @@
 //! of at most 1 su, lands exactly on the goal. The radius doesn't depend on the speed, so it doesn't slow for a
 //! corner (T79).
 //!
-//! **The forward loop** (design change 0353, answering Q0119 point 3: "a point inside its turning circle (e.g. just
-//! behind it) is reached by a **forward loop**"): a waypoint inside the circle the unit turns on towards it can't be
-//! reached by turning, so the unit drives straight on until it lies outside it, then turns towards it at full lock,
-//! round and onto it ([`Wheeled::steer`]). A point straight behind it is outside both its circles: it turns round on
-//! one. Backing up, the same on the circles it backs along. Only the goal is reached so: a waypoint on the way to it
-//! that lies inside the circle is passed, the path going on from there (`super::follow`). A loop that the way ahead
-//! blocks presses on towards the waypoint, its turn's blocked parts dropped, rather than into what blocks it. "Predictable, not optimal" (T79): no reversing by itself
-//! (0353 point 2: "never by itself, e.g. no automatic three-point turns"), no planned manoeuvres.
+//! **The forward loop**: a waypoint inside the circle the unit turns on towards it can't be reached by turning, so the
+//! unit drives straight on until it lies outside it, then turns towards it at full lock, round and onto it
+//! ([`Wheeled::steer`]). A point straight behind it is outside both its circles: it turns round on one. Backing up, the
+//! same on the circles it backs along. Only the goal is reached so: a waypoint on the way to it that lies inside the
+//! circle is passed, the path going on from there (`super::follow`). A loop that the way ahead blocks presses on
+//! towards the waypoint, its turn's blocked parts dropped, rather than into what blocks it. (T79): no reversing by
+//! itself, no planned manoeuvres.
 //!
 //! **Without a goal** ([`Wheeled::coast`]) a unit that still has momentum brakes to rest along its facing, moving
 //! meanwhile (`Locomotion::Stopping`, which doesn't turn): a Stop order, an arrival within reach of an object, a failed
@@ -166,9 +159,8 @@ impl Wheeled {
         side != 0.0 && (to - centre).length_squared() < self.radius * self.radius
     }
 
-    /// The forward loop (module docs; design change 0353 point 3): where a unit facing `facing` steers for its
-    /// steering waypoint `to` away. At it, unless it lies inside its turning circle ([`Wheeled::inside`]): then
-    /// straight on, as far as it is, and `true`.
+    /// The forward loop: where a unit facing `facing` steers for its steering waypoint `to` away. At it, unless it lies
+    /// inside its turning circle ([`Wheeled::inside`]): then straight on, as far as it is, and `true`.
     pub(super) fn steer(&self, facing: f32, to: Vec2) -> (Vec2, bool) {
         if self.inside(facing, to) {
             (self.travel(facing) * to.length(), true)
@@ -202,10 +194,9 @@ impl Wheeled {
     /// one that lands it on its goal is made also from a little faster, the rounding of the braking
     /// ([`Wheeled::approach`]), and leaves it at rest. Otherwise it moves by its speed along its heading, as far as
     /// tiles and units allow ([`World::shuffle`]). A move that met something, or a turn cut short, leaves it no
-    /// momentum. Where the rules' step is a slide along tiles, or none (blocked), the unit heads
-    /// for the step it asked for, as `super::drag` does: "running into the wall every frame", it creeps and turns
-    /// towards its way at single-tick acceleration, its turns' blocked parts dropped, until it is free. `touched` is
-    /// scratch.
+    /// momentum. Where the rules' step is a slide along tiles, or none (blocked), the unit heads for the step it asked
+    /// for, as `super::drag` does, it creeps and turns towards its way at single-tick acceleration, its turns' blocked
+    /// parts dropped, until it is free. `touched` is scratch.
     #[expect(
         clippy::too_many_arguments,
         reason = "the unit's state, split into the borrows the step holds"
@@ -237,9 +228,9 @@ impl Wheeled {
             Some(math::turn_toward(facing, wanted, speed.abs() / self.radius))
         };
         let turned = world.turn(from, start, *facing);
-        // Design change 0035: a turn cut by what the unit is pressed against is made all the same, its blocked part
-        // dropped: the unit backs off the way it came by what its corners would sweep in (`World::back_off`). Only a
-        // turn that can't be freed so stays cut.
+        // a turn cut by what the unit is pressed against is made all the same, its blocked part dropped: the unit backs
+        // off the way it came by what its corners would sweep in (`World::back_off`). Only a turn that can't be freed
+        // so stays cut.
         let mut set_off = from;
         if turned.cut {
             let back = math::facing_vector(start) * -speed.signum();
@@ -316,9 +307,8 @@ impl Wheeled {
     }
 
     /// Steps 1, 3 and 4 for a unit that isn't steering this tick (no goal, no path yet, held by its attack) and still
-    /// has momentum: it brakes by Deceleration along its facing, which stays as it is ("Stopping + Turning: invalid"),
-    /// and moves by what is left, as far as tiles and units allow. It stands once at rest, or when it meets a tile or a
-    /// unit (design change 0035: no velocity is left).
+    /// has momentum: it brakes by Deceleration along its facing, which stays as it is, and moves by what is left, as
+    /// far as tiles and units allow. It stands once at rest, or when it meets a tile or a unit.
     pub(super) fn coast(
         &self,
         pos: &mut Vec2,

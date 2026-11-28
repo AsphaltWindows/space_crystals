@@ -38,8 +38,8 @@ impl ScenarioBuilder {
         self
     }
 
-    /// Makes `player` (1 or 2) play `faction` (plan decision T27): their banks start at its Starting Conditions, and
-    /// their army cap is its own (`crate::economy::army`). Panics for another player.
+    /// Makes `player` (1 or 2) play `faction`: their banks start at its Starting Conditions, and their army cap is its
+    /// own (`crate::economy::army`). Panics for another player.
     pub fn faction(mut self, player: PlayerId, faction: Faction) -> Self {
         let setup = player
             .index()

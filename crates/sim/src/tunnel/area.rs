@@ -1,23 +1,17 @@
-//! The Tunnel Area (slice M4-B; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area`): "a square underground
-//! build zone centered on the Tunnel. The radius extends outward from the Tunnel's 4x4 footprint in each direction,
-//! forming a square of (radius + 4 + radius) per side", the radius being the tier's (`factions/syndicate/tunnels.md >
-//! Tiers`: 2, 3 and 4 grid units). This module is the one place that works a Tunnel Area out: Tunnel Space
-//! (`crate::economy::army`, plan decision T33 as design change 0242 revised it), the placement rule of 0242
-//! (`crate::placement`), an expansion's parent Tunnel (`Sim::parent_tunnel`, slice M4-C), and the slices that will
-//! place Tunnels and expansions, keep Tunnel Areas apart and upgrade Tunnels all ask it.
+//! The Tunnel Area (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area`), the radius being the tier's
+//! (`factions/syndicate/tunnels.md > Tiers`: 2, 3 and 4 grid units). This module is the one place that works a Tunnel
+//! Area out: Tunnel Space, the placement rule (`crate::placement`), an expansion's parent Tunnel
+//! (`Sim::parent_tunnel`), and the code that places Tunnels and expansions, keeps Tunnel Areas apart and upgrades
+//! Tunnels asks it.
 //!
 //! - **The area** ([`area`], [`of`]): the footprint grown by the radius on all four sides, a rectangle of cells that
 //!   may reach past the map's edge, as a footprint may. It is never clamped to the map.
-//! - **The parent Tunnel** ([`parent`], plan decision T32): an expansion's owner's Tunnel in operation whose current
-//!   area fully contains it, derived and never stored.
-//! - **The region** ([`region`]): `factions/syndicate/tunnel_area_and_space.md > Tunnel Space > Tunnel-region`, "a
-//!   Tunnel's Tunnel Area, excluding the 4x4 grid units occupied by the Tunnel's own footprint": 48, 84 and 128 cells
-//!   at Tiers 1, 2 and 3. It counts every cell, on the map or off it, Drillable or not (0242: "So every tunnel-region
-//!   cell is usable"; the earlier off-map and non-Drillable cases of design changes 0238 and 0241 are void).
+//! - **The parent Tunnel** ([`parent`]): an expansion's owner's Tunnel in operation whose current area fully contains
+//!   it, derived and never stored.
+//! - **The region** ([`region`]): `factions/syndicate/tunnel_area_and_space.md > Tunnel Space > Tunnel-region`: 48, 84
+//!   and 128 cells at Tiers 1, 2 and 3. It counts every cell, on the map or off it, Drillable or not.
 //! - **The breaches** ([`breaches`]): `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule >
-//!   Drillable area`, "a Tunnel can only be placed if every cell of its Tunnel Area is on the map and Drillable
-//!   (no Water or Mountain ...)": the cells that aren't. Drillable is the cell's preset's flag (`core/map.md > Tile`:
-//!   "Any combination of properties is valid"), never its look.
+//!   Drillable area`: the cells that aren't. Drillable is the cell's preset's flag, never its look.
 
 use crate::defs::ObjectKind;
 use crate::ids::ObjectId;
@@ -61,10 +55,9 @@ pub fn reserved(o: &Object) -> Option<TileRect> {
 }
 
 /// The parent Tunnel of `expansion`, an expansion building (`super::is_expansion`: an underground structure or a Laser
-/// Turret; plan decision T32: derived, never stored): "the owner's Tunnel whose current area fully contains it"
-/// ([`of`], [`encloses`]), the first by id of `tunnels` (an owner's Tunnel Areas never overlap, so there is at most
-/// one). `None` for an expansion without an owner or a footprint, or outside the area of every one of its owner's
-/// Tunnels in operation (`crate::network::is_exit`).
+/// Turret;: derived, never stored) ([`of`], [`encloses`]), the first by id of `tunnels` (an owner's Tunnel Areas never
+/// overlap, so there is at most one). `None` for an expansion without an owner or a footprint, or outside the area of
+/// every one of its owner's Tunnels in operation (`crate::network::is_exit`).
 pub fn parent<'a>(expansion: &Object, tunnels: impl IntoIterator<Item = &'a Object>) -> Option<ObjectId> {
     let owner = expansion.owner?;
     let p = expansion.placement?;
@@ -126,19 +119,17 @@ pub fn region(footprint: TileRect, radius: u32) -> impl Iterator<Item = TilePos>
     cells(area(footprint, radius)).filter(move |&cell| !contains(footprint, cell))
 }
 
-/// How a cell of a Tunnel Area breaks design change 0242's rule.
+/// How a cell of a Tunnel Area breaks's rule.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Breach {
-    /// It lies past the map's edge: "no Tunnel near the map edge (closer than its area reaches)".
+    /// It lies past the map's edge.
     OffMap,
     /// Its preset isn't Drillable: of the default presets, Water and Mountain (`core/map.md > DefaultTilePresets`).
     NotDrillable,
 }
 
-/// The cells of `area` that break design change 0242's rule ("every cell of its Tunnel Area is on the map and
-/// Drillable"), each with how, row by row from the north-west. A Tier 1 Tunnel whose footprint lies 2 tiles from the
-/// map's edge has an area that just reaches the edge, and breaks nothing (design change 0283: "a Tunnel needs as many
-/// tiles to the edge as its area's radius"; 0242's Verification line "was a slip").
+/// The cells of `area` that break's rule, each with how, row by row from the north-west. A Tier 1 Tunnel whose
+/// footprint lies 2 tiles from the map's edge has an area that just reaches the edge, and breaks nothing.
 pub fn breaches(map: &Map, area: TileRect) -> impl Iterator<Item = (TilePos, Breach)> + '_ {
     cells(area).filter_map(move |cell| match map.tile_preset(cell) {
         _ if !map.in_bounds(cell) => Some((cell, Breach::OffMap)),
@@ -162,8 +153,7 @@ mod tests {
     }
 
     /// `factions/syndicate/tunnels.md > Tiers` (radius 2, 3, 4) and `factions/syndicate/tunnel_area_and_space.md >
-    /// Tunnel Space > Tunnel-region`: "a Tier 1 Tunnel has an 8x8 = 64 grid unit Tunnel Area, minus its own 16 grid
-    /// unit footprint = 48 grid units of tunnel-region"; 10x10 less 16 is 84, 12x12 less 16 is 128.
+    /// Tunnel Space > Tunnel-region`; 10x10 less 16 is 84, 12x12 less 16 is 128.
     #[test]
     fn each_tier_has_its_area_and_region() {
         let tiers = def_of(TUNNEL).unwrap().tiers;
@@ -225,8 +215,8 @@ mod tests {
         assert_eq!(parents(&tunnels), [Some(ObjectId(1)), Some(ObjectId(1)), None, None]);
     }
 
-    /// Design change 0242: the cells off the map and those whose preset isn't Drillable breach, whatever their look;
-    /// Rugged and Cliff are Drillable (`core/map.md > DefaultTilePresets`).
+    /// the cells off the map and those whose preset isn't Drillable breach, whatever their look; Rugged and Cliff are
+    /// Drillable (`core/map.md > DefaultTilePresets`).
     #[test]
     fn off_map_and_undrillable_cells_breach() {
         // Plane, but for a column each of Water (x = 3), Mountain (x = 4), Rugged (x = 5) and Cliff (x = 6).

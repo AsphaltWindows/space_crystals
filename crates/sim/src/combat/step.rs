@@ -20,28 +20,26 @@ use crate::shroud::Clouds;
 use crate::units::Tick;
 use crate::vision::{Hiding, Vision};
 
-/// Phase 5e of `tick` (`docs/movement.md > 4`): every unit before `first_new`, in id order, runs one tick of its
-/// attack sequence against a snapshot of the targets taken before any of them acts, and so does every complete
-/// structure that attacks, having picked its target first ([`structures`]; none while `auto_targeting` is off, as no
-/// unit auto-targets then: `DebugCommand::SetAutoTargeting`), and the projectiles they launch
-/// join `projectiles`, the store (`Sim::projectiles`), once its homing projectiles have flown on (slice M5-K,
-/// `projectiles::steer`); then the projectiles due land, in launch order (slice M4-O,
-/// plan decision T45), their blasts' hits ahead of the tick's new hits on the list; then the tick's hits are applied
-/// together, and each reveals its attacker to the owner of the object hit if that player didn't see it
-/// (`vision::reveal`; a blast's attacker as its damage lands, if it is still alive: design change 0293). Returns the
+/// Phase 5e of `tick` (`docs/movement.md > 4`): every unit before `first_new`, in id order, runs one tick of its attack
+/// sequence against a snapshot of the targets taken before any of them acts, and so does every complete structure that
+/// attacks, having picked its target first ([`structures`]; none while `auto_targeting` is off, as no unit auto-targets
+/// then: `DebugCommand::SetAutoTargeting`), and the projectiles they launch join `projectiles`, the store
+/// (`Sim::projectiles`), once its homing projectiles have flown on (`projectiles::steer`); then the projectiles due
+/// land, in launch order, their blasts' hits ahead of the tick's new hits on the list; then the tick's hits are applied
+/// together, and each reveals its attacker to the owner of the object hit if that player didn't see it. Returns the
 /// objects destroyed, in id order, for the removal path (`Sim::remove_objects`). A death that removes a blocking
 /// footprint must re-sync the grids (`paths::sync`), as phase 5b does. `vision` is the last tick's: what each owner
 /// sees, all through the phase (the reveals don't change what it sees of tiles). `turns` holds the angle phase 5d of
-/// this tick turned each unit: the aim turns a unit only by what is left of its TurnRate (one budget per tick).
-/// Each attacks with its weapon as its Augmentations make it, at its owner's levels in `research`
-/// ([`super::weapon`]). While there is a cloud (`Sim::clouds`), the hits on objects under one from outside it go
-/// into its buffer before the list is applied (`damage::absorb`), each still revealing its attacker as a hit does, and
-/// the buffers due follow the tick's hits on the list (`damage::release`), revealing no one. A unit whose type
-/// has a Target Lock runs its sequence through the lock's tick (`target_lock::step`), with its locked missiles too.
-/// A unit its attack spent (`phases::Volley::spent`, the operator's drone) is among the objects destroyed.
-/// An aircraft spends a round of its ammo with each shot (`crate::aircraft`), and attacks nothing with none
-/// left, its sequence under way running on to its end; those whose last round went in the tick join `emptied`, in the
-/// order they fired, for their return (`Sim::send_home`).
+/// this tick turned each unit: the aim turns a unit only by what is left of its TurnRate (one budget per tick). Each
+/// attacks with its weapon as its Augmentations make it, at its owner's levels in `research` ([`super::weapon`]). While
+/// there is a cloud (`Sim::clouds`), the hits on objects under one from outside it go into its buffer before the list
+/// is applied (`damage::absorb`), each still revealing its attacker as a hit does, and the buffers due follow the
+/// tick's hits on the list (`damage::release`), revealing no one. A unit whose type has a Target Lock runs its sequence
+/// through the lock's tick (`target_lock::step`), with its locked missiles too. A unit its attack spent
+/// (`phases::Volley::spent`, the operator's drone) is among the objects destroyed. An aircraft spends a round of its
+/// ammo with each shot (`crate::aircraft`), and attacks nothing with none left, its sequence under way running on to
+/// its end; those whose last round went in the tick join `emptied`, in the order they fired, for their return
+/// (`Sim::send_home`).
 #[expect(
     clippy::too_many_arguments,
     reason = "phase 5e's state, in the parts of the sim it reads and writes"
@@ -101,9 +99,9 @@ pub(crate) fn step(
         // Not an aircraft out of ammo (`aircraft::armed`), as behind a raised Riot Shield, nor one on
         // an Airfield's slot, which holds fire there (`aircraft::may_fire`).
         let may_attack = riot_shield::allows_attack(o) && aircraft::may_fire(o) && !crate::relay::locked_in(o);
-        // The weapon in hand: the form's, which a Legionnaire whose conversion waits still fights with (design change
-        // 0198); its shape and its turn rate are its type's, the same in either form. A structure's is its type's.
-        // With its Augmentations' effects.
+        // The weapon in hand: the form's, which a Legionnaire whose conversion waits still fights with; its shape and
+        // its turn rate are its type's, the same in either form. A structure's is its type's. With its Augmentations'
+        // effects.
         let mut augmented = None;
         let Some(attrs) = weapon_ref(o, research, &mut augmented) else {
             continue;
@@ -111,14 +109,12 @@ pub(crate) fn step(
         if o.attack.is_none() {
             continue;
         }
-        // A structure that attacks (plan decision T49): only once complete (design change 0234: a site "does nothing
-        // but Cancel"); it picks its own targets.
+        // A structure that attacks: only once complete; it picks its own targets.
         let structure = o.def().unit.is_none();
         if structure && !o.is_operational() {
             continue;
         }
-        // A pop-up turret fires only while raised (`popup::may_fire`: "It can't fire while rising or
-        // retracting"; lowered, it is underground).
+        // A pop-up turret fires only while raised (`popup::may_fire`; lowered, it is underground).
         let may_fire = popup::may_fire(o);
         let sight = o.owner.and_then(|owner| vision.player(owner));
         let mut shooter = phases::Shooter::new(map, o, attrs, sight, turns.angle(o.id));
@@ -204,7 +200,7 @@ pub(crate) fn step(
             crate::surge::spend(o, used);
         }
     }
-    // The blasts first: due projectiles land before this tick's new hits are applied (plan decision T45).
+    // The blasts first: due projectiles land before this tick's new hits are applied.
     let mut hits = Vec::new();
     let mut origins = damage::Origins::new(shrouded);
     projectiles::land(projectiles, tick, &targets, &mut hits, &mut origins, events);
@@ -240,16 +236,14 @@ pub(crate) fn step(
         dead.push(id);
     }
     dead.sort_unstable();
-    // Design change 0293 (answering Q0083 point 2; `core/vision.md > Attacks from outside vision`): a blast reveals its
-    // attacker as a shot does, here, when its damage lands, not at the throw; only to the owners of the objects it
-    // damaged (every hit takes something, its minimum at least, so a blast that hits nothing, a dodged grenade,
-    // reveals nobody); and only if the attacker is still alive: one that died during the flight is out of the game
-    // (plan decision T45). One killed in this tick, by its own blast too, leaves with the tick's dead, unseen. A
-    // unit firing from inside a building reveals the building (`occupants::building_of`). Design change 0386
-    // (answering Q0143; `factions/cults/units/disciple.md > Spells > Shroud`, Reveals): "An absorbed hit, whether a
-    // direct shot, a projectile or an area hit, counts as landing on the object it was aimed at. It reveals the attacker
-    // to that object's owner for the usual 1.5 s. The cloud's later release reveals nobody": the hits a cloud absorbed
-    // (`damage::absorb`) reveal as the tick's own do, and a release's (`hits[own..]`, `damage::release`) none.
+    // (`core/vision.md > Attacks from outside vision`): a blast reveals its attacker as a shot
+    // does, here, when its damage lands, not at the throw; only to the owners of the objects it damaged (every hit
+    // takes something, its minimum at least, so a blast that hits nothing, a dodged grenade, reveals nobody); and only
+    // if the attacker is still alive: one that died during the flight is out of the game. One killed in this tick, by
+    // its own blast too, leaves with the tick's dead, unseen. A unit firing from inside a building reveals the building
+    // (`occupants::building_of`). (`factions/cults/units/disciple.md > Spells > Shroud`, Reveals): the
+    // hits a cloud absorbed (`damage::absorb`) reveal as the tick's own do, and a release's (`hits[own..]`,
+    // `damage::release`) none.
     for hit in hits[..own].iter().chain(&absorbed) {
         let victim = objects.get(&hit.target).and_then(|o| o.owner);
         let attacker = (objects.get(&hit.attacker)).or_else(|| occupants::building_of(objects, held, hit.attacker));

@@ -1,38 +1,26 @@
-//! Occupants that fire — plan decision T72, slice M5-N2: the units a structure holds fire from it
-//! (`StructureDef::occupants_fire`), the Garrison's (`factions/cults/structures/garrison.md`: "Infantry enter the
-//! Garrison and fire from inside it [...]. Without units inside, the Garrison does not attack"). They stay held, off the
-//! map (`crate::network::Held`), so nothing can target or hit them ("**Protection**: units inside cannot be targeted
-//! and take no damage while the Garrison stands"), and the building has no attack of its own.
+//! Occupants that fire —, the units a structure holds fire from it (`StructureDef::occupants_fire`), the Garrison's.
+//! They stay held, off the map (`crate::network::Held`), so nothing can target or hit them, and the building has no
+//! attack of its own.
 //!
 //! - **When** ([`step`]): in phase 5e, right after the units' and the structures' own attacks: each operational
 //!   building whose occupants fire, in id order, its units in the pool's order (`Sim::held_in`: longest inside first).
-//! - **Their sequence**: each runs its own `AttackState`, which it keeps while inside and loses as it leaves
-//!   (`Sim::put_on_map`: one whose type has no attack has one only while inside, none so far, a Disciple firing
-//!   nothing since design change 0450), through the phases every attack shares (`super::phases`), from the building:
-//!   its footprint,
-//!   its elevation, its owner and its owner's vision (`super::phases::Shooter::occupant`), firing in any direction, as a
-//!   structure does. Range and MinRange are measured from the footprint's edge ("**Range** is measured **from the
-//!   Garrison's edge** (its footprint), including a Gunner's MinRange"), and the shots leave from the footprint's edge
-//!   nearest their target (`super::phases::Shooter::muzzle`).
-//! - **Targets** ("each unit inside **picks its own target** by the normal targeting rules (as the Laser Turret:
-//!   factions/syndicate/structures/laser_turret.md > Targeting)"): the structures' own pick (`super::structures::pick`,
-//!   plan decision T49): it keeps its target while valid and in range, else the threatening first, then the closest,
-//!   then the lowest id. Among "enemies the player sees within their (bonus) range": its owner's vision, which the
-//!   building's SightRange is part of, and to which the units inside add nothing, being off the map ("Units inside see
-//!   with the Garrison's SightRange").
+//! - **Their sequence**: each runs its own `AttackState`, which it keeps while inside and loses as it leaves, through
+//!   the phases every attack shares (`super::phases`), from the building: its footprint, its elevation, its owner and
+//!   its owner's vision (`super::phases::Shooter::occupant`), firing in any direction, as a structure does. Range and
+//!   MinRange are measured from the footprint's edge, and the shots leave from the footprint's edge nearest their
+//!   target (`super::phases::Shooter::muzzle`).
+//! - **Targets**: the structures' own pick (`super::structures::pick`): it keeps its target while valid and in range,
+//!   else the threatening first, then the closest, then the lowest id. Among: its owner's vision, which the building's
+//!   SightRange is part of, and to which the units inside add nothing, being off the map.
 //! - **Weapons** ([`weapon`]): a stand-in's attack for the kinds that fire another kind's, as the stand-in type's def
-//!   has it ("a Recruit inside attacks with the Militant's AttackAttributes"; "**Augmentations don't change the
-//!   borrowed attack**"), else the unit's own weapon (`super::weapon`, with its Augmentations', which leave an
-//!   armed unit's as it is), with the Range bonus of its kind ("**Militants and Gunners** inside get **+1 grid unit of
-//!   Range**"). "**No spells from inside**": an attack is all they use. "a **Disciple or illusion inside
-//!   doesn't attack**" (design change 0450, replacing "Disciples fire as Militants"): with no stand-in and no weapon
-//!   of its own, it has none to fire, so it fires nothing and threatens nothing ([`Threats`]): a Garrison holding only
-//!   Disciples and illusions is no threat.
+//!   has it, else the unit's own weapon (`super::weapon`, with its Augmentations', which leave an armed unit's as it
+//!   is), with the Range bonus of its kind.: an attack is all they use.: with no stand-in and no weapon of its own, it
+//!   has none to fire, so it fires nothing and threatens nothing ([`Threats`]): a Garrison holding only Disciples and
+//!   illusions is no threat.
 //! - **Revealed** (`core/vision.md > Attacks from outside vision`): a unit inside that hits an object of a player who
 //!   doesn't see it reveals the building it fires from ([`building_of`]), where its shots come from.
-//! - **Seen as a threat** ([`Threats`]; slice M5-S2b, design change 0377, answering Q0139): "enemies' target scans treat
-//!   the Garrison as a threatening target while any occupant could attack the scanner's domain", so the building
-//!   threatens what its occupants' attacks, as fired from inside, could attack, and nothing while none is inside.
+//! - **Seen as a threat**, so the building threatens what its occupants' attacks, as fired from inside, could attack,
+//!   and nothing while none is inside.
 
 use std::collections::BTreeMap;
 
@@ -98,15 +86,10 @@ fn domain_inside(fire: &OccupantFire, o: &Object) -> Option<TargetDomain> {
     weapon(fire, o, Research::NONE).map(|attrs| attrs.target_domain)
 }
 
-/// What the units inside threaten, building by building, as the target scans rank their targets
-/// (`systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 1, design change 0377,
-/// answering Q0139: "**Buildings that fire through their occupants** (e.g. the Cults Garrison [...]) count as
-/// threatening while **any occupant's weapon** (as fired from inside, e.g. a Recruit's Militant stand-in) could attack
-/// this unit's domain"; `factions/cults/structures/garrison.md > Garrisoning`: "**Seen as a threat**"): for each
-/// building whose occupants fire ([`fire_of`]: in operation) with a unit inside that has an attack there
-/// ([`domain_inside`]), the TargetDomain all their attacks cover ([`covering`]), in id order. An empty building isn't
-/// among them, nor one whose units inside have no attack there: it threatens nobody (0377: "An empty Garrison, or one
-/// with no weapon that can reach the scanner's domain, is not a threat").
+/// What the units inside threaten, building by building, as the target scans rank their targets: for each building
+/// whose occupants fire ([`fire_of`]: in operation) with a unit inside that has an attack there ([`domain_inside`]),
+/// the TargetDomain all their attacks cover ([`covering`]), in id order. An empty building isn't among them, nor one
+/// whose units inside have no attack there: it threatens nobody.
 ///
 /// Both target snapshots, the behaviours' in phase 5a and phase 5e's, add it to the threat each object's own attack
 /// makes (`super::threat`; [`Threats::add_to`]: `orders::world::World::with_occupants`,

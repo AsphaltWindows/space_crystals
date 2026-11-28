@@ -1,28 +1,24 @@
-//! On-site construction (plan decision T31, slice M4-E): a structure that a worker builds where it stands, from its
-//! first frame the object it will be — the Tunnel an Agent builds (`factions/syndicate/units/agent.md > Building >
-//! Tunnel Construction Flow`: "the partially-built Tunnel appears at the location with the Agent inside it"). A Tunnel
-//! builds its expansions so too (slice M4-F, `sim/expansions.rs`): the Hideout it places in its Tunnel Area.
+//! On-site construction: a structure that a worker builds where it stands, from its first frame the object it will be —
+//! the Tunnel an Agent builds. A Tunnel builds its expansions so too (`sim/expansions.rs`): the Hideout it places in
+//! its Tunnel Area.
 //!
 //! - **The state** ([`Construction`], `Object::construction`): its progress, the shared [`Progress`] over its def's
-//!   frames (`SiteDef::frames`, a Tunnel's expansion `ExpansionDef::frames`), and its [`Builder`]: the unit held
-//!   inside it (`network::Place::Site`), the Tunnel whose operation it is (`tunnel::Operation::Building`), or the
-//!   group that builds it from outside, of which nothing is stored (`Builder::Recruits`, plan decision T59, slice
-//!   M5-E: the Cults' buildings, `factions/cults/economy.md > Cults Building Mechanics`; a frame for each builder
-//!   within reach in each tick, `sim/sites.rs`). Hashed only while set, and left out of files while `None`, so that
-//!   the states of games without a site are as they were.
-//! - **HP** (`core/entities.md > ConstructionHP Rule`, design changes 0234 and 0254): the rule gives the **maximum**,
-//!   [`Construction::max_hp`]: "MaxHP x (10% + 90% x construction_progress)", the share it starts at being its
-//!   builder's def's (`SiteDef::start_hp`, `ExpansionDef::start_hp`: [`Construction::max_hp_of`]). The current HP
-//!   follows the maximum as it rises, so the damage taken stays (`transform::follow_max`, the Warp In's rule).
-//! - **Seen** by the other players as the structure it will be (an owned underground expansion not at all,
-//!   `vision::hidden`; `factions/syndicate/units/agent.md > While the Tunnel is under construction`: "What enemies see:
-//!   the site, like any surface structure, but not the Agent inside it"), and remembered in the fog as last seen
-//!   (`core/vision.md > Explored`): a site at the progress it had then, without who builds it
-//!   (`vision::LastKnown::site`, [`max_hp_seen`]).
-//! - **Operational** ([`Object::is_operational`]): a site does nothing but cancel (design change 0234: "no Tunnel
-//!   Space, no drop-offs, no Enter, no Expand, no Eject"), and neither does a building still transforming. One
-//!   predicate, for every function that waits for completion: the exits and the Enter target (`network::is_exit`),
-//!   the drop-offs (`orders::world`, `Sim::nearest_drop_off`, the gate) and Tunnel Space (`economy::army`).
+//!   frames (`SiteDef::frames`, a Tunnel's expansion `ExpansionDef::frames`), and its [`Builder`]: the unit held inside
+//!   it (`network::Place::Site`), the Tunnel whose operation it is (`tunnel::Operation::Building`), or the group that
+//!   builds it from outside, of which nothing is stored (`Builder::Recruits`, the Cults' buildings,
+//!   `factions/cults/economy.md > Cults Building Mechanics`; a frame for each builder within reach in each tick,
+//!   `sim/sites.rs`). Hashed only while set, and left out of files while `None`, so that the states of games without a
+//!   site are as they were.
+//! - **HP**: the rule gives the **maximum**, [`Construction::max_hp`], the share it starts at being its builder's def's
+//!   (`SiteDef::start_hp`, `ExpansionDef::start_hp`: [`Construction::max_hp_of`]). The current HP follows the maximum
+//!   as it rises, so the damage taken stays (`transform::follow_max`, the Warp In's rule).
+//! - **Seen** by the other players as the structure it will be, and remembered in the fog as last seen (`core/vision.md
+//!   > Explored`): a site at the progress it had then, without who builds it (`vision::LastKnown::site`,
+//!   [`max_hp_seen`]).
+//! - **Operational** ([`Object::is_operational`]): a site does nothing but cancel, and neither does a building still
+//!   transforming. One predicate, for every function that waits for completion: the exits and the Enter target
+//!   (`network::is_exit`), the drop-offs (`orders::world`, `Sim::nearest_drop_off`, the gate) and Tunnel Space
+//!   (`economy::army`).
 //! - **The order, the price and the steps** are the game's: `sim/builds.rs` and `sim/sites.rs`. A price is in its
 //!   def's resource ([`BuildPrice`]): Supplies for a Tunnel, Space Crystals for a Cults building.
 
@@ -38,8 +34,7 @@ use crate::progress::Progress;
 
 /// What a worker's Build of a type costs now (`SiteDef::price`, `Sim::build_price`): an amount of one resource,
 /// Supplies for a Tunnel (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`), Space Crystals for a
-/// Cults building (`factions/cults/economy.md > Build Command`: "the building's Space Crystals cost is deducted as soon
-/// as the build order is given"). Paid as the order is given, and given back in the same resource.
+/// Cults building. Paid as the order is given, and given back in the same resource.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct BuildPrice {
     pub resource: Resource,
@@ -63,8 +58,7 @@ impl BuildPrice {
         }
     }
 
-    /// The price by the rule `price`, `owned` being how many structures of the type the player has for it
-    /// (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`: "Cost = current Tunnels owned").
+    /// The price by the rule `price`, `owned` being how many structures of the type the player has for it.
     pub fn of(price: SitePrice, owned: u32) -> Self {
         match price {
             SitePrice::SuppliesPerOwned => Self::supplies(owned),
@@ -99,10 +93,8 @@ impl BuildPrice {
     }
 
     /// What cancelling a site gives back, `self` being the price of the next one once the site has gone
-    /// (`Sim::build_price`) and `rule` its type's (`SiteDef::price`): a Tunnel's all of it, "the current top price";
-    /// a Cults building's 75%, rounded down (`factions/cults/economy.md > Cancel
-    /// Construction`: "refunds 75% of the building's Space Crystals cost (rounded down)"; `Refund::Expansion`, an
-    /// expansion's share).
+    /// (`Sim::build_price`) and `rule` its type's (`SiteDef::price`): a Tunnel's all of it; a Cults building's 75%,
+    /// rounded down (`factions/cults/economy.md > Cancel Construction`; `Refund::Expansion`, an expansion's share).
     pub fn cancelled(self, rule: SitePrice) -> Self {
         let amount = match rule {
             SitePrice::SuppliesPerOwned => self.amount,
@@ -122,22 +114,18 @@ pub struct Construction {
     pub builder: Builder,
 }
 
-/// Who builds a site (plan decision T31).
+/// Who builds a site.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Builder {
-    /// A unit held inside the site, off the map (`network::Place::Site`, plan decision T30): the Agent of a Tunnel
-    /// (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: "The Agent is untargetable for the
-    /// duration of construction").
+    /// A unit held inside the site, off the map (`network::Place::Site`): the Agent of a Tunnel.
     Held(ObjectId),
-    /// The Tunnel building the site, an expansion in its Tunnel Area, as its one operation (slice M4-F,
-    /// `tunnel::Operation::Building`; `factions/syndicate/tunnel_menus.md > Expansions under construction`). It stays
-    /// on the map, and its Eject still works ("it isn't an operation").
+    /// The Tunnel building the site, an expansion in its Tunnel Area, as its one operation
+    /// (`tunnel::Operation::Building`; `factions/syndicate/tunnel_menus.md > Expansions under construction`). It stays
+    /// on the map, and its Eject still works.
     Tunnel(ObjectId),
-    /// The workers that build it from outside, a group sharing its build (plan decision T59, slice M5-E;
-    /// `factions/cults/economy.md > Cults Building Mechanics`: "Cults buildings are constructed on-site by Recruits
-    /// working from outside the structure"; `BuilderGoes::Outside`). Nothing of them is stored: they are the units on
-    /// an Assist of it within reach of its footprint's edge, their walk over, derived each tick (`crate::spot_work`),
-    /// and none of them leaves the map.
+    /// The workers that build it from outside, a group sharing its build. Nothing of them is stored: they are the units
+    /// on an Assist of it within reach of its footprint's edge, their walk over, derived each tick
+    /// (`crate::spot_work`), and none of them leaves the map.
     Recruits,
 }
 
@@ -177,15 +165,13 @@ impl Construction {
     }
 
     /// `core/entities.md > ConstructionHP Rule`: the maximum HP of a site of `def`'s whose structure has `full` MaxHP
-    /// once built: "MaxHP x (10% + 90% x construction_progress)", the progress in whole frames done
-    /// ([`Progress::ratio`]).
+    /// once built, the progress in whole frames done ([`Progress::ratio`]).
     pub fn max_hp(&self, def: &SiteDef, full: f32) -> f32 {
         self.max_hp_from(def.start_hp, full)
     }
 
-    /// The same for a site of `kind`'s, by its builder's def: a worker's [`SiteDef`], a Tunnel's [`ExpansionDef`]
-    /// (design change 0254: "the ConstructionHP Rule applies to every expansion (starts at 10%, grows with
-    /// progress)"). `None` for a kind its builder doesn't build.
+    /// The same for a site of `kind`'s, by its builder's def: a worker's [`SiteDef`], a Tunnel's [`ExpansionDef`].
+    /// `None` for a kind its builder doesn't build.
     pub fn max_hp_of(&self, kind: ObjectKind, full: f32) -> Option<f32> {
         let start_hp = match self.builder {
             Builder::Held(_) | Builder::Recruits => site_def(kind)?.start_hp,
@@ -213,7 +199,7 @@ pub fn max_hp_seen(kind: ObjectKind, progress: &Progress, full: f32) -> Option<f
     Some(rule_max_hp(start_hp, progress, full))
 }
 
-/// "MaxHP x (10% + 90% x construction_progress)", from the share `start_hp` of `full` at `progress`.
+/// From the share `start_hp` of `full` at `progress`.
 fn rule_max_hp(start_hp: f32, progress: &Progress, full: f32) -> f32 {
     full * (start_hp + (1.0 - start_hp) * progress.ratio())
 }
@@ -223,8 +209,8 @@ pub fn site_def(kind: ObjectKind) -> Option<&'static SiteDef> {
     kind.def().structure.as_ref()?.site.as_ref()
 }
 
-/// How a Tunnel builds an expansion of `kind` (`StructureDef::expansion`, slice M4-F): its Tier Requirement, cost and
-/// build time. `None` for a kind no Tunnel builds.
+/// How a Tunnel builds an expansion of `kind` (`StructureDef::expansion`): its Tier Requirement, cost and build time.
+/// `None` for a kind no Tunnel builds.
 pub fn expansion_def(kind: ObjectKind) -> Option<&'static ExpansionDef> {
     kind.def().structure.as_ref()?.expansion.as_ref()
 }
@@ -242,7 +228,7 @@ pub fn builds_any(builder: ObjectKind) -> bool {
     worker.is_some_and(|worker| worker.builds.iter().any(|&kind| site_def(kind).is_some()))
 }
 
-/// Whether workers of `kind` share a build (`WorkerDef::shares_builds`, plan decision T59): the Recruit.
+/// Whether workers of `kind` share a build (`WorkerDef::shares_builds`): the Recruit.
 pub fn shares_builds(kind: ObjectKind) -> bool {
     let worker = kind.def().unit.as_ref().and_then(|unit| unit.worker);
     worker.is_some_and(|worker| worker.shares_builds)
@@ -261,15 +247,15 @@ impl Object {
         self.construction.is_some()
     }
 
-    /// Whether it is a site its builders build from outside (`Builder::Recruits`, slice M5-E): the one target of an
-    /// Assist (`OrderKind::Assist`).
+    /// Whether it is a site its builders build from outside (`Builder::Recruits`): the one target of an Assist
+    /// (`OrderKind::Assist`).
     pub fn is_built_from_outside(&self) -> bool {
         self.construction.is_some_and(|site| site.builder == Builder::Recruits)
     }
 
-    /// Whether it does what its type does (module docs): it is neither a site (design change 0234: "It does nothing
-    /// but Cancel") nor transforming into its kind (`crate::transform`: a building warped in, a Beacon being deployed,
-    /// whose functions wait for completion). Every function that waits for completion asks this.
+    /// Whether it does what its type does (module docs): it is neither a site nor transforming into its kind
+    /// (`crate::transform`: a building warped in, a Beacon being deployed, whose functions wait for completion). Every
+    /// function that waits for completion asks this.
     pub fn is_operational(&self) -> bool {
         !self.is_site() && !self.is_transforming()
     }
@@ -317,9 +303,9 @@ mod tests {
         assert_eq!(site.max_hp(def, 600.0), 600.0);
     }
 
-    /// `factions/syndicate/structures/hideout.md` ("HP - 400", "Build Time - 400 frames") and design change 0254: a
-    /// Hideout a Tunnel builds has a maximum of 40 as it starts, 220 halfway and 400 once its 400 frames are done.
-    /// The builder picks the def: as a worker's site the Hideout has none.
+    /// `factions/syndicate/structures/hideout.md` ("HP - 400") and a Hideout a Tunnel builds has a maximum of 40 as it
+    /// starts, 220 halfway and 400 once its 400 frames are done. The builder picks the def: as a worker's site the
+    /// Hideout has none.
     #[test]
     fn an_expansion_grows_from_a_tenth_too() {
         let def = expansion_def(ObjectKind::Hideout).unwrap();
@@ -341,7 +327,7 @@ mod tests {
     }
 
     /// The three builders hash apart, by their tags. A site built from outside starts at its def's share, as a held
-    /// builder's does (slice M5-E: a Storage's 25 of 250).
+    /// builder's does (a Storage's 25 of 250).
     #[test]
     fn the_builders_hash_apart() {
         let hash = |builder: Builder| {
@@ -364,10 +350,9 @@ mod tests {
         assert_eq!((Builder::Recruits.unit(), Builder::Recruits.tunnel()), (None, None));
     }
 
-    /// A record of a site keeps its progress, not who builds it: its maximum takes the share it started
-    /// at by its kind, as its builder's def gave it, a Tunnel site's halfway 330 of 600 and a Hideout's 220 of 400.
-    /// No kind is built both ways (since design change 0359, which took the Laser Turret from the Agents), so its kind
-    /// tells its builder; none for a kind never built so.
+    /// A record of a site keeps its progress, not who builds it: its maximum takes the share it started at by its kind,
+    /// as its builder's def gave it, a Tunnel site's halfway 330 of 600 and a Hideout's 220 of 400. No kind is built
+    /// both ways, so its kind tells its builder; none for a kind never built so.
     #[test]
     fn a_record_takes_the_rule_by_its_kind() {
         let halfway = |frames: u32| Progress {
@@ -402,11 +387,10 @@ mod tests {
         }
     }
 
-    /// The Agent builds the Tunnel, alone (the Laser Turret no more: design change 0359); the Recruit the Recruitment
-    /// Hall, the Storage and the Armory, the Gunworks, the Machine Shop and the Scrap Hangar (slice
-    /// M5-G2), the Garrison, the Altar, the Temple, the Cathedral (slice
-    /// M5-N4a), the Shrine, the Airstrip and the Chop Shop, every Cults
-    /// building, a group sharing the build, and assists them; nothing else builds anything (the Drone deploys).
+    /// The Agent builds the Tunnel, alone; the Recruit the Recruitment Hall, the Storage and the Armory, the Gunworks,
+    /// the Machine Shop and the Scrap Hangar, the Garrison, the Altar, the Temple, the Cathedral, the Shrine, the
+    /// Airstrip and the Chop Shop, every Cults building, a group sharing the build, and assists them; nothing else
+    /// builds anything (the Drone deploys).
     #[test]
     fn the_agent_and_the_recruit_build_their_own() {
         let cults = [
@@ -442,8 +426,8 @@ mod tests {
     }
 
     /// A price in its def's resource (`SiteDef::price`): a Tunnel's one Supply for each owned, a Storage's 100 Space
-    /// Crystals however many stand. A cancelled site gives back a Tunnel's whole "current top price" (design changes
-    /// 0233 and 0284), a Cults building's 75%, rounded down (`factions/cults/economy.md > Cancel Construction`).
+    /// Crystals however many stand. A cancelled site gives back a Tunnel's whole, a Cults building's 75%, rounded down
+    /// (`factions/cults/economy.md > Cancel Construction`).
     #[test]
     fn a_cancelled_crystals_site_gives_back_three_quarters() {
         let (supplies, crystals) = (BuildPrice::supplies, BuildPrice::crystals);

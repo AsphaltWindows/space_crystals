@@ -21,8 +21,8 @@ fn ids(cloud: &Cloud) -> Vec<u32> {
 /// The built-in linger: 24 frames (`Spells::linger`).
 const LINGER: Tick = 24;
 
-/// "Clouds are connected when their circles **touch or overlap**": 5 GU apart (320 su) one cloud, touching (384 su) one
-/// cloud, a hair beyond apart; and the components in id order, whatever the order along the map.
+/// 5 GU apart (320 su) one cloud, touching (384 su) one cloud, a hair beyond apart; and the components in id order,
+/// whatever the order along the map.
 #[test]
 fn circles_that_touch_or_overlap_are_one_cloud() {
     let mut clouds = Clouds::default();
@@ -73,10 +73,8 @@ fn a_cloud_releases_8_frames_after_its_first_absorbed_hit() {
     assert_eq!(clouds.list()[0].release_at, Some(38));
 }
 
-/// Design change 0334: "when clouds join ... each joining cloud releases its buffer **immediately** over its own area.
-/// The joined cloud then starts a **fresh joint buffer**"; a split, or a channel's end, releases the buffer at once
-/// over the cloud as it was; a cloud that ends with nothing in its buffer releases nothing. So it is with no
-/// linger, the clouds as they were before it (`Clouds::follow` with 0).
+/// a split, or a channel's end, releases the buffer at once over the cloud as it was; a cloud that ends with nothing in
+/// its buffer releases nothing. So it is with no linger, the clouds as they were before it (`Clouds::follow` with 0).
 #[test]
 fn with_no_linger_joins_splits_and_ends_release_the_buffers_as_the_clouds_were() {
     let mut clouds = Clouds::default();
@@ -144,10 +142,8 @@ fn with_no_linger_joins_splits_and_ends_release_the_buffers_as_the_clouds_were()
     );
 }
 
-/// Design change 0448: "when the channel ends, by the Disciple's death or for any other reason, the cloud
-/// **stays for 1.5 s (24 frames, placeholder)** and keeps absorbing as usual. [...] When it vanishes, its buffer is
-/// released": the cloud goes on, its buffer and its timer with it, absorbing and releasing on its timer, until the
-/// update 24 ticks after the end, which drops it, its buffer released over its circle as it was.
+/// the cloud goes on, its buffer and its timer with it, absorbing and releasing on its timer, until the update 24 ticks
+/// after the end, which drops it, its buffer released over its circle as it was.
 #[test]
 fn a_cloud_lingers_24_frames_after_its_channel_ends_absorbing_as_usual() {
     let mut clouds = Clouds::default();
@@ -204,10 +200,9 @@ fn a_channel_that_ends_with_its_unit_lingers_from_the_end_of_its_tick() {
     assert!(clouds.is_empty(), "nothing in its buffer, nothing to release");
 }
 
-/// "for connect/join/split/timers it's an ordinary cloud": a new channel next to a lingering cloud joins it
-/// (each releases its buffer, the joined cloud starts fresh); its circle vanishing later is the loss of a member, which
-/// releases the joint buffer over all its circles as they were; and a Disciple that channels again where its circle
-/// lingers has both, its new channel's a new member.
+/// A new channel next to a lingering cloud joins it (each releases its buffer, the joined cloud starts fresh); its
+/// circle vanishing later is the loss of a member, which releases the joint buffer over all its circles as they were;
+/// and a Disciple that channels again where its circle lingers has both, its new channel's a new member.
 #[test]
 fn a_lingering_cloud_joins_and_splits_as_any_other() {
     let mut clouds = Clouds::default();

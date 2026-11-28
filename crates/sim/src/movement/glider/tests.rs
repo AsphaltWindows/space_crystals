@@ -10,14 +10,14 @@ use crate::mover::Takeoff;
 /// The Sparrow's half extents: 40 × 40.
 const HALF: Vec2 = Vec2::splat(20.0);
 
-/// The Sparrow's GliderMovement (`factions/cults/units/sparrow.md`, design change 0355): IdleSpeed 4, MaxSpeed 10,
-/// Acceleration and Deceleration 0.5, MaxCentripetalAcceleration 0.5.
+/// The Sparrow's GliderMovement: IdleSpeed 4, MaxSpeed 10, Acceleration and Deceleration 0.5,
+/// MaxCentripetalAcceleration 0.5.
 fn sparrow() -> Glider {
     let unit = ObjectKind::Sparrow.def().unit.as_ref().expect("a unit");
     Glider::of(&unit.movement).expect("a Glider")
 }
 
-/// A test glider: the Sparrow with the MaxCentripetalAcceleration of 1 su a frame² it had before design change 0355.
+/// A test glider: the Sparrow with the MaxCentripetalAcceleration of 1 su a frame² it had before.
 fn test_glider() -> Glider {
     Glider {
         max_centripetal_acceleration: 1.0,
@@ -117,9 +117,9 @@ fn near(a: f32, b: f32, tolerance: f32) -> bool {
     (a - b).abs() <= tolerance
 }
 
-/// `systems/units.md > GliderMovement`: "When given orders, the unit accelerates to max speed". A Sparrow that hasn't
-/// flown yet starts at IdleSpeed (the module's Placeholder), gains its Acceleration of 0.5 su a tick, every tick, and
-/// flies at its MaxSpeed of 10 from the 12th tick on; it flies along its facing, its own move, every tick.
+/// `systems/units.md > GliderMovement`. A Sparrow that hasn't flown yet starts at IdleSpeed (the module's Placeholder),
+/// gains its Acceleration of 0.5 su a tick, every tick, and flies at its MaxSpeed of 10 from the 12th tick on; it flies
+/// along its facing, its own move, every tick.
 #[test]
 fn it_speeds_up_by_its_acceleration_to_max_speed_and_keeps_it() {
     let mut flight =
@@ -140,10 +140,9 @@ fn it_speeds_up_by_its_acceleration_to_max_speed_and_keeps_it() {
     assert!(near(speeds[11], 10.0, 1e-4) && speeds[10] < 10.0, "{speeds:?}");
 }
 
-/// `systems/units.md > GliderMovement`: "Turn radius is governed by centripetal acceleration (r = v²/a)". At its
-/// MaxSpeed of 10 su a tick, turning round for a point behind it, the test glider (a = 1) makes its 180° turn on a
-/// radius of 100 su, and the Sparrow (a = 0.5, design change 0355) on one of 200: it comes about 2 r to the side. A
-/// tick's turn is a / v radians, on both.
+/// `systems/units.md > GliderMovement`. At its MaxSpeed of 10 su a tick, turning round for a point behind it, the test
+/// glider (a = 1) makes its 180° turn on a radius of 100 su, and the Sparrow on one of 200: it comes about 2 r to the
+/// side. A tick's turn is a / v radians, on both.
 #[test]
 fn its_full_speed_turn_has_a_radius_of_its_speed_squared_over_its_centripetal_acceleration() {
     for (glider, radius) in [(test_glider(), 100.0), (sparrow(), 200.0)] {
@@ -166,9 +165,8 @@ fn its_full_speed_turn_has_a_radius_of_its_speed_squared_over_its_centripetal_ac
     }
 }
 
-/// `systems/units.md > GliderMovement`: "When idle, the unit circles at a low speed in tight loops"; design change
-/// 0354 point 5: on a fixed radius of 1 grid unit. A Sparrow on its orbit circles it clockwise at IdleSpeed, 64 su
-/// from it, lap after lap, and never stops; its flight never turns it more than a / v.
+/// `systems/units.md > GliderMovement` point 5: on a fixed radius of 1 grid unit. A Sparrow on its orbit circles it
+/// clockwise at IdleSpeed, 64 su from it, lap after lap, and never stops; its flight never turns it more than a / v.
 #[test]
 fn idle_it_circles_its_orbit_at_idle_speed_on_a_radius_of_one_grid_unit() {
     let centre = Vec2::new(1000.0, 1000.0);
@@ -201,9 +199,9 @@ fn idle_it_circles_its_orbit_at_idle_speed_on_a_radius_of_one_grid_unit() {
     assert_eq!(flight.mover.goal, MoveGoal::None);
 }
 
-/// `factions/cults/units/sparrow.md > Flight rules`: "Stop: it circles where it is". Stopped, its orbit unset, a
-/// Sparrow flying at full speed takes the point of the map where it is for its orbit, slows by its Deceleration to
-/// IdleSpeed, and is on its idle circle round that point within 20 s.
+/// `factions/cults/units/sparrow.md > Flight rules`. Stopped, its orbit unset, a Sparrow flying at full speed takes the
+/// point of the map where it is for its orbit, slows by its Deceleration to IdleSpeed, and is on its idle circle round
+/// that point within 20 s.
 #[test]
 fn stopped_it_slows_down_and_circles_where_it_was() {
     let start = Vec2::new(2000.0, 2000.0);
@@ -226,9 +224,9 @@ fn stopped_it_slows_down_and_circles_where_it_was() {
     }
 }
 
-/// `systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception: "Final step is Locomotion =
-/// Moving(idle circle over TargetLocation)". A Sparrow sent to a point arrives once within the idle circle's radius
-/// of it, has no goal from then on, and circles the point: the point is its orbit.
+/// `systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception. A Sparrow sent to a point
+/// arrives once within the idle circle's radius of it, has no goal from then on, and circles the point: the point is
+/// its orbit.
 #[test]
 fn at_its_goal_it_arrives_and_circles_the_point() {
     let goal = Vec2::new(1500.0, 1000.0);
@@ -275,11 +273,10 @@ fn a_point_inside_its_turn_it_slows_down_for() {
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception, and
-/// `factions/cults/units/sparrow.md > Flight rules`: "Strafing: after a pass it flies on until the target's **centre**
-/// is out of range, then loops back at full speed". On a run at an object 1000 su east of it, out
-/// to its Range of 192 su, a Sparrow passes over it again and again, each pass a fly-past within a few su of it; past
-/// it, it holds its course until the target's centre is more than 192 su from its edge; it never slows below MaxSpeed
-/// once at it, and never arrives.
+/// `factions/cults/units/sparrow.md > Flight rules`. On a run at an object 1000 su east of it, out to its Range of 192
+/// su, a Sparrow passes over it again and again, each pass a fly-past within a few su of it; past it, it holds its
+/// course until the target's centre is more than 192 su from its edge; it never slows below MaxSpeed once at it, and
+/// never arrives.
 #[test]
 fn on_a_strafing_run_it_passes_over_its_target_flies_on_out_of_range_and_loops_back() {
     let target = Vec2::new(2000.0, 2000.0);
@@ -317,10 +314,10 @@ fn on_a_strafing_run_it_passes_over_its_target_flies_on_out_of_range_and_loops_b
     assert!(past.iter().all(|&closest| closest < 40.0), "{past:?}");
 }
 
-/// Design change 0408's point: "The loop is the same size whatever the target". The same run as above at a Sparrow's
-/// 40 × 40 and at a building's 3 × 2 tiles (192 × 128 su, its long side across the run): from its second pass on, each
-/// loop takes the Sparrow as far from the target's centre, within a few su; edge to edge, as before the change, the
-/// building's loop would reach some 44 su farther, its half width along the run less the Sparrow-sized target's.
+/// The point. The same run as above at a Sparrow's 40 × 40 and at a building's 3 × 2 tiles (192 × 128 su, its long side
+/// across the run): from its second pass on, each loop takes the Sparrow as far from the target's centre, within a few
+/// su; edge to edge, as before the change, the building's loop would reach some 44 su farther, its half width along the
+/// run less the Sparrow-sized target's.
 #[test]
 fn a_strafing_run_s_loop_is_the_same_size_whatever_the_target() {
     let target = Vec2::new(2000.0, 2000.0);
@@ -348,9 +345,8 @@ fn a_strafing_run_s_loop_is_the_same_size_whatever_the_target() {
     assert!((400.0..600.0).contains(&small), "{small}");
 }
 
-/// `factions/cults/units/sparrow.md > Flight rules`: "**Takeoff**: it appears over the runway's B end facing C
-/// at IdleSpeed and speeds up along the runway". A Sparrow on its takeoff run west along a runway whose end is 236 su
-/// ahead, ordered to a point behind it, flies straight on, speeding up by its Acceleration from IdleSpeed, until its
+/// `factions/cults/units/sparrow.md > Flight rules`. A Sparrow on its takeoff run west along a runway whose end is 236
+/// su ahead, ordered to a point behind it, flies straight on, speeding up by its Acceleration from IdleSpeed, until its
 /// centre is past the end, and only then turns for its goal; its run is over there.
 #[test]
 fn on_its_takeoff_run_it_flies_straight_along_the_runway_then_turns_for_its_goal() {
@@ -382,10 +378,8 @@ fn on_its_takeoff_run_it_flies_straight_along_the_runway_then_turns_for_its_goal
     }
 }
 
-/// `systems/units.md > Air Collision`: "Gliders may unavoidably travel a little outside the map edge while turning or
-/// circling"; `factions/cults/units/sparrow.md > Flight rules`: "Map edge: it may overshoot the edge as far as its
-/// turn needs". A Sparrow circling an orbit 32 su from the map's corner flies past both edges, as far as its idle
-/// circle takes it, and back.
+/// `systems/units.md > Air Collision`; `factions/cults/units/sparrow.md > Flight rules`. A Sparrow circling an orbit 32
+/// su from the map's corner flies past both edges, as far as its idle circle takes it, and back.
 #[test]
 fn circling_by_the_edge_it_flies_past_it_and_back() {
     let centre = Vec2::new(32.0, 32.0);

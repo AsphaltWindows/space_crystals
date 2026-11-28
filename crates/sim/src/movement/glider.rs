@@ -1,62 +1,48 @@
-//! GliderMovement — `systems/units.md > GliderMovement` (plan decision T81): "Unit must always maintain
-//! movement to stay airborne. When idle, the unit circles at a low speed in tight loops. When given orders, the unit
-//! accelerates to max speed. Turn radius is governed by centripetal acceleration (r = v²/a), so higher speeds produce
-//! wider turns and lower speeds allow tighter circles."
+//! GliderMovement — `systems/units.md > GliderMovement`
 //!
 //! A Glider's tick ([`Glider::fly`]) takes the place of a unit's tick along its path. It collides with nothing
-//! (`systems/units.md > Air Collision`: "Air units ignore terrain", they "do not collide with ground units or
-//! structures"; its soft separation from other air units comes after every unit has moved, `super::air`), it flies
-//! straight at what it heads for (its path is the straight line, `paths::serve`), and it never stands, waits, yields or
-//! is held by its attack: its base is free while its turret fires (`combat::base_is_free`), and one without a turret
-//! couldn't stop either.
+//! (`systems/units.md > Air Collision`, they; its soft separation from other air units comes after every unit has
+//! moved, `super::air`), it flies straight at what it heads for (its path is the straight line, `paths::serve`), and it
+//! never stands, waits, yields or is held by its attack: its base is free while its turret fires
+//! (`combat::base_is_free`), and one without a turret couldn't stop either.
 //!
 //! - **Its speed** is the length of its momentum (`Mover::momentum`), which it carries from tick to tick as a
 //!   DragMovement unit does, along its facing. It stays between IdleSpeed and MaxSpeed and changes by at most its
 //!   Acceleration or Deceleration in a tick (`None`: at once, as for the other models). It wants MaxSpeed while it has
-//!   a goal ("When given orders, the unit accelerates to max speed") and IdleSpeed while it circles. One that hasn't
-//!   flown yet starts at IdleSpeed: **Placeholder (not in the design: a Glider that comes into the game in the air, as
-//!   a debug spawn does, is flying at IdleSpeed)**. Out of a runway it appears flying at IdleSpeed too
-//!   (`factions/cults/units/sparrow.md > Flight rules`: "Takeoff: it appears over the runway's B end facing C at
-//!   IdleSpeed and speeds up along the runway"; `production::Runway`).
+//!   a goal and IdleSpeed while it circles. One that hasn't flown yet starts at IdleSpeed: **Placeholder (not in the
+//!   design: a Glider that comes into the game in the air, as a debug spawn does, is flying at IdleSpeed)**. Out of a
+//!   runway it appears flying at IdleSpeed too (`factions/cults/units/sparrow.md > Flight rules`;
+//!   `production::Runway`).
 //! - **Its turn** in a tick is at most MaxCentripetalAcceleration / v radians at the speed v it flies in that tick
-//!   (`systems/combat.md > LocomotionOrientationConstraints[GliderMovement]`: "Moving + Turning: maxTurnRate =
-//!   f(currentSpeed, MaxCentripetalAcceleration)", "Moving + Maintaining: valid"), so its tightest circle at v has a
-//!   radius of v² / a. It turns, then flies its speed along its new facing: its Locomotion is always Moving.
+//!   (`systems/combat.md > LocomotionOrientationConstraints[GliderMovement]`), so its tightest circle at v has a radius
+//!   of v² / a. It turns, then flies its speed along its new facing: its Locomotion is always Moving.
 //! - **Circling** ([`Aim::Circle`]): without a goal it circles its orbit (`Mover::orbit`) at IdleSpeed, on the idle
-//!   circle's radius of `Air::idle_circle_gu` (design change 0354: a fixed radius of 1 grid unit), clockwise:
-//!   **Placeholder (not in the design: which way a Glider circles)**. Its heading blends the circle's tangent with the
-//!   way to the circle, by how far off the circle it is (`Air::circle_pull`), plus half a tick's turn along the circle,
-//!   so that from the circle it flies the chord to the circle's next point. A Glider whose orbit isn't set yet (its
-//!   goal ended, or it was stopped) circles the point of the map nearest to where it is, which becomes its orbit.
+//!   circle's radius of `Air::idle_circle_gu`, clockwise: **Placeholder (not in the design: which way a Glider
+//!   circles)**. Its heading blends the circle's tangent with the way to the circle, by how far off the circle it is
+//!   (`Air::circle_pull`), plus half a tick's turn along the circle, so that from the circle it flies the chord to the
+//!   circle's next point. A Glider whose orbit isn't set yet (its goal ended, or it was stopped) circles the point of
+//!   the map nearest to where it is, which becomes its orbit.
 //! - **A goal** (a point, or an object as this phase finds it, `super::Chased`): it flies at it at MaxSpeed. It has
 //!   arrived (`MoveStatus::Arrived`) once within the idle circle's radius of a point, or within the goal's reach of an
-//!   object (its gap, edge to edge, as the other models measure it), and circles the goal's point from then on
-//!   (`systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception: "Final step is Locomotion
-//!   = Moving(idle circle over TargetLocation), Orientation = Turning(circle path)"). That arrival is where a
-//!   Move "first reaches TargetLocation" and completes (design change 0404, `orders::run`): the next queued order
-//!   starts in the next tick's phase 5a, and with none the Glider circles the point, idle. An object that is gone ends
-//!   the goal as `TargetLost`. A point inside its turn at the speed it has, which it would circle without ever
-//!   reaching, it slows down for, to IdleSpeed, until it can turn onto it: **Placeholder (not in the design: how a
-//!   Glider reaches a point just beside it)**.
-//! - **A strafing run** (`Mover::strafe`, [`Pass`]): it flies at its goal at MaxSpeed and never arrives. Once the
-//!   goal is behind it (more than 90° off its heading) it has passed it, and holds its course until the goal's centre
-//!   is farther than the run's range from its Silhouette's edge (design change 0408: "the pass ends when the
-//!   **target's centre** is out of weapon range, measured from the glider's edge to the target's centre"; a ground
-//!   location is a point anyway); then it turns back toward the goal at MaxSpeed, its tightest turn at that speed,
-//!   and the next pass begins once the goal is ahead of it again (`factions/cults/units/sparrow.md > Flight rules`:
-//!   "Strafing: after a pass it flies on until the target's **centre** is out of range [...], then loops back at full
-//!   speed"). The loop is the same size whatever the target. Only this check measures to the centre: its fire, and
-//!   every other range check, measure edge to edge (`systems/combat.md > Range Measurement`). A run begins as a turn
-//!   toward the goal, wherever the goal is ("1. Fly toward TargetObject").
+//!   object (its gap, edge to edge, as the other models measure it), and circles the goal's point from then on. That
+//!   arrival is where a Move and completes: the next queued order starts in the next tick's phase 5a, and with none the
+//!   Glider circles the point, idle. An object that is gone ends the goal as `TargetLost`. A point inside its turn at
+//!   the speed it has, which it would circle without ever reaching, it slows down for, to IdleSpeed, until it can turn
+//!   onto it: **Placeholder (not in the design: how a Glider reaches a point just beside it)**.
+//! - **A strafing run** (`Mover::strafe`, [`Pass`]): it flies at its goal at MaxSpeed and never arrives. Once the goal
+//!   is behind it (more than 90° off its heading) it has passed it, and holds its course until the goal's centre is
+//!   farther than the run's range from its Silhouette's edge; then it turns back toward the goal at MaxSpeed, its
+//!   tightest turn at that speed, and the next pass begins once the goal is ahead of it again. The loop is the same
+//!   size whatever the target. Only this check measures to the centre: its fire, and every other range check, measure
+//!   edge to edge (`systems/combat.md > Range Measurement`). A run begins as a turn toward the goal, wherever the goal
+//!   is.
 //! - **A takeoff run** (`Mover::takeoff`): out of a runway, it flies straight on at MaxSpeed, speeding up from
 //!   IdleSpeed, until its centre is past the runway's end, whatever its goal; then its goal, or its orbit past the
 //!   runway's end, takes it on (`production::Runway`).
-//! - **The map's edge**: nothing keeps it on the map (`systems/units.md > Air Collision`: "Gliders may unavoidably
-//!   travel a little outside the map edge while turning or circling"; `factions/cults/units/sparrow.md > Flight
-//!   rules`: "Map edge: it may overshoot the edge as far as its turn needs (no extra cap)"). Its goals and orbits are
-//!   on the map (the gate clamps orders' points onto it, `Sim::check_order`; an orbit is a point of the map), so its
-//!   turns always bring it back (design change 0045: "Their turning logic should still steer back in"). Off the map
-//!   it counts as at the nearest edge tile for everything else (`Object::map_pos`).
+//! - **The map's edge**: nothing keeps it on the map (`systems/units.md > Air Collision`;
+//!   `factions/cults/units/sparrow.md > Flight rules`). Its goals and orbits are on the map (the gate clamps orders'
+//!   points onto it, `Sim::check_order`; an orbit is a point of the map), so its turns always bring it back. Off the
+//!   map it counts as at the nearest edge tile for everything else (`Object::map_pos`).
 
 use glam::Vec2;
 
@@ -224,7 +210,7 @@ impl Glider {
             return Aim::Circle(at);
         };
         let ahead = (at - pos).dot(heading) > 0.0;
-        // Design change 0408: from its edge to the goal's centre, an object's or a point's.
+        // from its edge to the goal's centre, an object's or a point's.
         let out_of_range = shape.distance_to(at) > strafe.range;
         strafe.pass = match strafe.pass {
             Pass::Toward if ahead => Pass::Run,

@@ -28,9 +28,9 @@ fn the_gap_runs_between_the_nearest_edges() {
     assert_eq!(pk.gap(&unit(ObjectKind::Guard, 10.0, 3.0)), 0.0);
 }
 
-/// Design change 0031's Verification: a unit attacking a 4x4 structure stops 5 tiles from its wall, not from
-/// its centre, and a big attacker's own body doesn't eat into its range. No structure can be attacked yet, so
-/// this checks the measure on a 4x4 footprint.
+/// A unit attacking a 4x4 structure stops 5 tiles from its wall, not from its centre, and a big
+/// attacker's own body doesn't eat into its range. No structure can be attacked yet, so this checks the measure on a
+/// 4x4 footprint.
 #[test]
 fn a_footprint_is_measured_from_its_wall() {
     let big = Shape::footprint(&Placement::new(TilePos::new(10, 10), Footprint::Tiles { w: 4, h: 4 }));
@@ -94,8 +94,8 @@ fn near(a: f32, b: f32) -> bool {
     (a - b).abs() < 1e-3
 }
 
-/// Plan decision T78, design change 0033 (`systems/units.md > UnitCollision > Silhouette Rotation`): only a Silhouette
-/// that isn't square turns with the facing, its length along it. A square one is the same box whatever its facing.
+/// (`systems/units.md > UnitCollision > Silhouette Rotation`): only a Silhouette that isn't square turns with the
+/// facing, its length along it. A square one is the same box whatever its facing.
 #[test]
 fn only_a_silhouette_that_isnt_square_turns_with_the_facing() {
     let at = Vec2::new(500.0, 500.0);

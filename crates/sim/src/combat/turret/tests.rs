@@ -1,5 +1,5 @@
 //! A unit's turret in phase 5e (`super`): its arc and its turn (`systems/units.md > TurretAttributes`), and
-//! plan U1's acceptance of them, on the test turret units (`super::testing`): the time a turn takes before the first
+//! their checks, on the test turret units (`super::testing`): the time a turn takes before the first
 //! shot, a cone that holds its fire until the base turns, and a turret that fires on the move. What locks its targets
 //! is tested with its behaviour (`orders::turret`).
 
@@ -41,9 +41,8 @@ fn turned(state: &mut TurretState, attrs: &crate::defs::TurretAttrs, facing: f32
     state.facing.to_degrees()
 }
 
-/// `systems/units.md > TurretAttributes`: "The turret is centered on the unit's facing direction, with TurnAngle split
-/// equally clockwise and counter-clockwise from center": a 90° arc reaches 45° either side of the base's facing, its
-/// bounds included, whichever way the base faces; a full turn reaches everywhere, and a point on the base is in it.
+/// `systems/units.md > TurretAttributes`: a 90° arc reaches 45° either side of the base's facing, its bounds included,
+/// whichever way the base faces; a full turn reaches everywhere, and a point on the base is in it.
 #[test]
 fn the_arc_is_split_equally_either_side_of_the_base_s_facing() {
     let ninety = turret(90.0, 10.0);
@@ -74,8 +73,8 @@ fn the_arc_is_split_equally_either_side_of_the_base_s_facing() {
     assert!(in_arc(&ninety, 0.0, Vec2::ZERO, Vec2::ZERO), "on the base");
 }
 
-/// The real turrets' arcs (slice M5-G2's data): the Hand of Heaven's 20° refuse a target 30° off its facing and take
-/// one 9° off, the Sparrow's 45° take 20° and refuse 25°, and the Seeker's turn all the way round.
+/// The real turrets' arcs (data): the Hand of Heaven's 20° refuse a target 30° off its facing and take one 9° off,
+/// the Sparrow's 45° take 20° and refuse 25°, and the Seeker's turn all the way round.
 #[test]
 fn the_real_turrets_arcs_are_their_turn_angles() {
     let attrs = |kind: ObjectKind| kind.def().unit.as_ref().unwrap().turret.expect("a turret");
@@ -92,10 +91,9 @@ fn the_real_turrets_arcs_are_their_turn_angles() {
     assert!(in_arc(&seeker, 0.0, Vec2::ZERO, at(-150.0)));
 }
 
-/// `systems/controls/action_channels.md > TurretTurning`: "applies the turret's turn rate each tick, constrained by
-/// TurnAngle". At most its TurnRate a tick, landing exactly on the direction; within its arc, a turret turns the
-/// only way the arc allows (through its centre, never round behind) and stops at the edge toward a point outside;
-/// a full turn goes the shorter way round, across the back.
+/// `systems/controls/action_channels.md > TurretTurning`. At most its TurnRate a tick, landing exactly on the
+/// direction; within its arc, a turret turns the only way the arc allows (through its centre, never round behind) and
+/// stops at the edge toward a point outside; a full turn goes the shorter way round, across the back.
 #[test]
 fn a_turret_turns_at_its_rate_and_never_out_of_its_arc() {
     let ninety = turret(90.0, 10.0);
@@ -157,10 +155,10 @@ fn holding(at: Vec2, enemy: Vec2) -> TestSim {
     t
 }
 
-/// Plan U1's acceptance: "Turn rate: 90° at 12°/tick takes 8 ticks before the first shot." A 360° turret turning 12°
-/// a tick, its gun with no Aim and one frame of Firing, holds position with an enemy due south. It locks the enemy in
-/// tick 2 and turns 12° a tick from then (`systems/combat.md > AttackPhase`: Aiming's TurretSourceAction is Turning);
-/// the eighth tick's turn lands on 90°, and the shot lands at the end of that tick. The base never turns.
+/// A 360° turret turning 12° a tick, its gun with no Aim and one frame of Firing, holds position
+/// with an enemy due south. It locks the enemy in tick 2 and turns 12° a tick from then (`systems/combat.md >
+/// AttackPhase`: Aiming's TurretSourceAction is Turning); the eighth tick's turn lands on 90°, and the shot lands at
+/// the end of that tick. The base never turns.
 #[test]
 fn turning_ninety_degrees_at_twelve_a_tick_takes_eight_ticks_before_the_first_shot() {
     let _def = turret_unit(turret(360.0, 12.0), GUN);
@@ -184,9 +182,8 @@ fn turning_ninety_degrees_at_twelve_a_tick_takes_eight_ticks_before_the_first_sh
     assert_eq!(shots(&t, UNIT), vec![(9, ENEMY)], "the 8th tick of the turn");
 }
 
-/// The addendum's test unit, "a turret unit on TurnRate movement (a 90° arc at 10° a tick)", holding position: an enemy
-/// 40° to its left, it locks at once, turns to in 4 ticks and hits at the end of the 4th; one 50° to its left, outside
-/// its arc, it never locks nor fires at.
+/// The addendum's test unit, holding position: an enemy 40° to its left, it locks at once, turns to in 4 ticks and hits
+/// at the end of the 4th; one 50° to its left, outside its arc, it never locks nor fires at.
 #[test]
 fn a_90_degree_turret_at_10_a_tick_turns_to_what_its_arc_takes() {
     let _def = ninety_at_ten();
@@ -201,12 +198,9 @@ fn a_90_degree_turret_at_10_a_tick_turns_to_what_its_arc_takes() {
     assert_eq!((shots(&t, UNIT), locked(&t, UNIT)), (vec![], None));
 }
 
-/// Plan U1's acceptance: "Arc: a 45° cone doesn't fire at a target 30° off until the base turns." A test turret unit
-/// with a 45° arc holds position with an enemy 30° to its right, in range: its turret never locks it, nor turns, nor
-/// fires (`systems/controls/behaviors.md > TurretAutonomousScanning`: "within Range and within TurnAngle arc"). Ordered
-/// to attack it, its base turns toward it (`systems/controls/command_behaviors.md > AttackingObject` 4: "If target
-/// moves out of range or arc: resume MovingToObject"), 5° a tick; once the enemy is within 22.5° of its facing the
-/// base stops, the turret locks it, and the shots follow.
+/// A test turret unit with a 45° arc holds position with an enemy 30° to its right, in range: its
+/// turret never locks it, nor turns, nor fires. Ordered to attack it, its base turns toward it, 5° a tick; once the
+/// enemy is within 22.5° of its facing the base stops, the turret locks it, and the shots follow.
 #[test]
 fn a_45_degree_cone_holds_its_fire_at_a_target_30_degrees_off_until_the_base_turns() {
     let _def = turret_unit(turret(45.0, 10.0), GUN);
@@ -235,13 +229,10 @@ fn a_45_degree_cone_holds_its_fire_at_a_target_30_degrees_off_until_the_base_tur
     assert_eq!(locked(&t, UNIT), Some(ENEMY));
 }
 
-/// Plan U1's acceptance: "Firing on the move: driving east with a 360° turret, it fires at an enemy to its north and
-/// never stops" (`systems/combat.md > TurretSource`: "the unit base is free to move and turn during all attack
-/// phases"). On a Move, the turret scans by itself (`systems/controls/behaviors.md > BaseAutoTargeting > Not active
-/// during`: "Turret units' TurretAutonomousScanning still operates independently"), and fires as the unit passes a
-/// Drone 140 su north of its road; the unit drives on at full speed every tick, straight, until it arrives. In
-/// Firing and Cooldown the turret holds its facing (their TurretSourceActions are None), though its target moves
-/// round it; in the other ticks it tracks it.
+/// On a Move, the turret scans by itself, and fires as the unit passes a Drone 140 su north of
+/// its road; the unit drives on at full speed every tick, straight, until it arrives. In Firing and Cooldown the turret
+/// holds its facing (their TurretSourceActions are None), though its target moves round it; in the other ticks it
+/// tracks it.
 #[test]
 fn a_turret_fires_on_the_move_at_an_enemy_beside_the_road() {
     let _def = turret_unit(turret(360.0, 12.0), GUN);

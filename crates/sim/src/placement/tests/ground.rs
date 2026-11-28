@@ -94,8 +94,7 @@ fn tiles_that_are_not_buildable() {
     );
 }
 
-/// Rule 3 (design change 0004's verification): a footprint with one tile on a slope has that tile sloped; on a
-/// flat plateau it is valid.
+/// Rule 3: a footprint with one tile on a slope has that tile sloped; on a flat plateau it is valid.
 #[test]
 fn sloped_tiles() {
     // A plateau at level 2 in the east half, a slope of one level down to level 1 in the west.

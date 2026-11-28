@@ -16,7 +16,7 @@ use crate::sim::Sim;
 /// The units that came onto the map in this tick overlapping others, as the tick's events tell (I1's exceptions 3
 /// and 4, [`may_overlap`]).
 pub(super) struct Arrivals<'a> {
-    /// The units evacuated (`SimEvent::Evacuated`, design change 0349).
+    /// The units evacuated.
     evacuated: &'a [ObjectId],
     /// The units a building let out, each with the building (`SimEvent::LeftBuilding`): those let out of one
     /// door together came out overlapping (`ExitRule::AtOnce`, the Garrison's).
@@ -48,23 +48,18 @@ impl<'a> Arrivals<'a> {
 /// overlap as the tick ends, may. `before` is what the checker saw of the units a tick earlier, `arrivals` the units
 /// that came onto the map in this tick.
 ///
-/// 1. **Gathering Drones** (`factions/colonists/units/drone.md > Gathering Drones pass through each other`):
-///    both are Drones on a Gather job. The movement step saw a unit so if it is on one now, or was a tick earlier
-///    and has no order now: an order ends after the movement only by leaving the unit idle (a Drop Off whose
-///    drop-off was destroyed in phase 5e), while an order given in this tick began before the movement and is the
-///    unit's current one. (A job that ended in the behaviours of this tick, by a Stop, for want of a drop-off or
-///    with no patch left, design change 0123, reads the same for that one tick: the check can't see the phases.)
+/// 1. **Gathering Drones** (`factions/colonists/units/drone.md > Gathering Drones pass through each other`): both are
+///    Drones on a Gather job. The movement step saw a unit so if it is on one now, or was a tick earlier and has no
+///    order now: an order ends after the movement only by leaving the unit idle (a Drop Off whose drop-off was
+///    destroyed in phase 5e), while an order given in this tick began before the movement and is the unit's current
+///    one.
 /// 2. **Units that already overlap** (`systems/units.md > UnitCollision > Units that already overlap`): the two
 ///    overlapped a tick earlier too. They ignore each other until they have separated, so the pair may move in
 ///    any way meanwhile; once apart it is held to I1 again, like every pair that never overlapped.
-/// 3. **Evacuated units** (slice M5-F3; `factions/cults/economy.md > Cults Building Mechanics > Evacuation on
-///    Destruction`, design change 0349: "evacuated units **all appear at the same time inside its former footprint**
-///    [...]. Units that overlap ignore each other until separated"): one of the two came out of a destroyed building
-///    in this tick (`SimEvent::Evacuated`), overlapping another that came out with it, or a unit still in the
-///    building's doorway. From the next tick on the pair is exception 2's.
-/// 4. **Units let out together** (slice M5-N2; `factions/cults/structures/garrison.md > Placeholder stats >
-///    Leaving`: "on **Eject All** they all come out **at once**, ignoring collision with each other until they are
-///    clear of the footprint"): the two came out of one building's door in this tick (`SimEvent::LeftBuilding`, the
+/// 3. **Evacuated units**: one of the two came out of a destroyed building in this tick (`SimEvent::Evacuated`),
+///    overlapping another that came out with it, or a unit still in the building's doorway. From the next tick on the
+///    pair is exception 2's.
+/// 4. **Units let out together**: the two came out of one building's door in this tick (`SimEvent::LeftBuilding`, the
 ///    Garrison's `ExitRule::AtOnce`), at its one spot. From the next tick on the pair is exception 2's.
 ///
 /// Everything else fails: two units that come to overlap, unless both are gathering Drones. A portal's
@@ -162,11 +157,10 @@ fn died(sim: &Sim, before: &BTreeMap<ObjectId, Seen>, domain: Domain) -> Vec<(f3
         .collect()
 }
 
-/// The units that a unit evacuated in this tick (`evacuated`, design change 0349) came out on: their shapes as
-/// the checker saw them a tick earlier overlap the evacuee's where it was put (its `Object::prev_pos` and
-/// `Object::prev_facing`: the spot it came out at, before this tick's movement), in its layer. A unit still in the
-/// doorway of the building that went is one (I1's exception 3, [`may_overlap`]): idle, it may be moving off the evacuee
-/// now ("Units that overlap ignore each other until separated, and idle ones push apart"), as the evacuee may.
+/// The units that a unit evacuated in this tick came out on: their shapes as the checker saw them a tick earlier
+/// overlap the evacuee's where it was put (its `Object::prev_pos` and `Object::prev_facing`: the spot it came out at,
+/// before this tick's movement), in its layer. A unit still in the doorway of the building that went is one (I1's
+/// exception 3, [`may_overlap`]): idle, it may be moving off the evacuee now, as the evacuee may.
 pub(super) fn landed_on(sim: &Sim, before: &BTreeMap<ObjectId, Seen>, evacuated: &[ObjectId]) -> Vec<ObjectId> {
     let layer = |o: &Object| Some(o.def().unit.as_ref()?.domain());
     let put: Vec<(Domain, Shape)> = (evacuated.iter())

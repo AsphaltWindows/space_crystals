@@ -1,15 +1,12 @@
-//! Scripted Syndicate lines: a sibling of `testing::build_order` and `testing::colonists` that plays a
-//! Syndicate player through the gate (Train, Eject, Gather, Gather Supplies, Build Tunnel, Expand) with books for both
-//! of its banks, and the reference layouts that the Syndicate's economy targets are measured on
-//! (`factions/syndicate/units/agent.md > Gathering > Space Crystals > Syndicate economy check`, design changes 0259
-//! and 0294).
+//! Scripted Syndicate lines: a sibling of `testing::build_order` and `testing::colonists` that plays a Syndicate player
+//! through the gate (Train, Eject, Gather, Gather Supplies, Build Tunnel, Expand) with books for both of its banks, and
+//! the reference layouts that the Syndicate's economy targets are measured on.
 //!
 //! A [`Syndicate`] line plays a Syndicate player the way a player would, with their own commands through the gate,
 //! never with debug commands. Before each step, [`Syndicate::commands`] looks at the game as the last tick left it and
 //! gives the player's commands for the next tick:
 //! 1. **Gathering** ([`Syndicate::gather`]): at the start, the player's Agents are sent to one patch with one command,
-//!    as one right-click sends a selection. They share it (`factions/syndicate/units/agent.md > Gathering > Space
-//!    Crystals`: "any number of Agents may mine the same Space Crystals patch at the same time").
+//!    as one right-click sends a selection. They share it.
 //! 2. **Rally points** ([`Syndicate::rally`]): each Hideout gets the line's rally point once it can produce, the
 //!    starting one at the start and an expanded one once it is complete. A unit it makes leaves the network by its
 //!    parent Tunnel and does what a right-click on the target would (`factions/syndicate/structures/README.md >
@@ -30,13 +27,12 @@
 //!    each of the player's `n`th Tunnel once the gate would take it (`Sim::can_upgrade`: in operation, below its top
 //!    tier, with no operation under way, its larger area clear by the truth) and the Supplies left after the tick's
 //!    Builds cover its price (`Sim::upgrade_price`, `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`), as
-//!    the Tunnel's one operation of the tick (`TunnelCommand::Upgrade`, slice M4-G).
+//!    the Tunnel's one operation of the tick (`TunnelCommand::Upgrade`).
 //! 6. **What the player trains** goes through a [`BuildOrder`]: Agents at the first Hideout. Units behind a
 //!    prerequisite ([`Syndicate::after`]) are trained by the line itself, in order, each while the player owns a
 //!    complete structure of that kind, as the Hideout's panel offers the unit only then, and once the bank covers it
-//!    and its producer (the player's first of its kind, by id) has nothing queued: the Guards behind an Optics Lab
-//!    (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`: "Only available if the player owns
-//!    at least one Optics Lab"). A prerequisite lost stops them, as the gate would refuse them.
+//!    and its producer (the player's first of its kind, by id) has nothing queued: the Guards behind an Optics Lab. A
+//!    prerequisite lost stops them, as the gate would refuse them.
 //!
 //! The build order gets the Space Crystals first, then the units behind prerequisites, then the expansions; the Builds
 //! get the Supplies first, then the upgrades. [`Books`](super::build_order::Books) balance the player's Space
@@ -422,7 +418,7 @@ impl Syndicate {
             Job::Crystals(patch) => OrderKind::Gather(patch),
             Job::Tunnel(origin, orientation) => {
                 let tunnel = ObjectKind::Tunnel;
-                // A Tunnel's price is in Supplies (`SitePrice::SuppliesPerOwned`; slice M4-S1's `BuildPrice`).
+                // A Tunnel's price is in Supplies (`SitePrice::SuppliesPerOwned`; 's `BuildPrice`).
                 let price = sim.build_price(self.player(), tunnel)?.amount;
                 let check = sim.build_check(agent, tunnel, origin, orientation, false)?;
                 if price > *supplies || !check.is_valid() {

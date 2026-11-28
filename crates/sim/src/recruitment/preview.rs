@@ -1,22 +1,14 @@
-//! The placement preview of a Recruitment Hall (slice M5-J2; `factions/cults/structures/recruitment_hall.md >
-//! Recruitment Area display`, design changes 0350, 0351 and 0352, answering Q0107): "**Placing a Hall** shows its 10x10
-//! area: the tiles it would claim, the tiles already claimed by your own Halls, the non-Recruitable tiles, and its
-//! Effectiveness in %". A pure function of the Halls it is given ([`Preview::of`]), by the game's rule of claiming
-//! (`super::winners`), so that the two can't drift apart. Display only: a Hall claims nothing until it is complete
-//! (design change 0351: "a Hall still claims nothing until it is complete"), and the game's claims are
-//! [`super::Claims`]'s.
+//! The placement preview of a Recruitment Hall. A pure function of the Halls it is given ([`Preview::of`]), by the
+//! game's rule of claiming (`super::winners`), so that the two can't drift apart. Display only: a Hall claims nothing
+//! until it is complete, and the game's claims are [`super::Claims`]'s.
 //!
-//! - **The claimants** ([`Claimant`]), in the order they claim ([`Rank`]): the completed Halls first, as they claim
-//!   now (`factions/cults/structures/recruitment_hall.md > TileClaiming`: completed first, a tie to the nearer centre,
-//!   then the lower id), then the player's own Halls not completed yet, their sites and their placed ghosts, in their
-//!   order of placement (design change 0351: "The preview treats own pending Halls as claimants, in their order of
-//!   placement"), then the Hall being placed. Who they are is the caller's: what the player knows (the client's
-//!   `placement::recruitment_areas`): their own Halls, and the other players' Halls they see or remember, as last seen
-//!   (design changes 0350 and 0352: "The preview reads the player's memory of enemy Halls, not the true state").
-//! - **Its tiles** ([`PreviewTile`]): each tile of the area claimable, taken by another Hall (and whose:
-//!   [`Claimer`]), or not Recruitable, as far as the player knows the ground (`known`; a tile off the map is none, and
-//!   counts among the area's tiles all the same, as in the game's claims: design change 0387, "The preview's
-//!   Effectiveness counts off-map tiles as 0").
+//! - **The claimants** ([`Claimant`]), in the order they claim ([`Rank`]): the completed Halls first, as they claim now
+//!   (`factions/cults/structures/recruitment_hall.md > TileClaiming`: completed first, a tie to the nearer centre, then
+//!   the lower id), then the player's own Halls not completed yet, their sites and their placed ghosts, in their order
+//!   of placement, then the Hall being placed. Who they are is the caller's: what the player knows (the client's
+//!   `placement::recruitment_areas`): their own Halls, and the other players' Halls they see or remember, as last seen.
+//! - **Its tiles** ([`PreviewTile`]): each tile of the area claimable, taken by another Hall (and whose: [`Claimer`]),
+//!   or not Recruitable, as far as the player knows the ground.
 //! - **The Effectiveness** ([`Preview::effectiveness_percent`]): the claimable tiles over the area's, rounded down
 //!   (`super::effectiveness_percent`, as the Hall's own InfoPanel shows it).
 
@@ -30,19 +22,19 @@ use crate::units::{Tick, TilePos};
 /// Whose a Hall of the preview is, to the player it previews for.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Claimer {
-    /// One of their completed Halls: "the tiles already claimed by your own Halls".
+    /// One of their completed Halls.
     Own,
-    /// One of their Halls not completed yet, a site or a placed ghost (design change 0351: "marked as taken by them").
+    /// One of their Halls not completed yet, a site or a placed ghost.
     OwnPending,
-    /// Another player's Hall, as far as they know it (design changes 0350 and 0352: "shown as unclaimable").
+    /// Another player's Hall, as far as they know it.
     Other,
 }
 
 /// When a Hall of the preview claims, the least first ([`Claimant::rank`]); the Hall being placed comes after them all.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Rank {
-    /// A completed Hall, completed in that tick: it claims as it does in the game ("Priority goes to the Hall completed
-    /// first", ties to the nearer centre, then the lower id).
+    /// A completed Hall, completed in that tick: it claims as it does in the game (ties to the nearer centre, then
+    /// the lower id).
     Completed(Tick),
     /// A Hall of the player's not completed yet, the n-th in their order of placement.
     Pending(u32),
@@ -64,7 +56,7 @@ pub struct Claimant {
 /// What the preview finds on a tile of the area of the Hall placed.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum PreviewTile {
-    /// The Hall would claim it: "the tiles it would claim".
+    /// The Hall would claim it.
     Claimable,
     /// A Hall that claims before it does has it.
     Taken {
@@ -73,7 +65,7 @@ pub enum PreviewTile {
         /// Which of the claimants given it is, by its index among them.
         by: usize,
     },
-    /// No Hall claims it: "the non-Recruitable tiles" (Water), and those off the map.
+    /// No Hall claims it (Water), and those off the map.
     NotRecruitable,
 }
 
@@ -87,8 +79,7 @@ pub struct Preview {
 impl Preview {
     /// The preview of a Hall of `kind` at `placement` on `map`, among `claimants` (module docs): `known` says where the
     /// player knows the ground. A tile whose ground they don't know (one they never explored) is taken to be
-    /// Recruitable, as the placement checks let such ground pass (`crate::placement::Mode::Known`; design change 0120:
-    /// "Never-explored tiles pass"). `None` if `kind` has no Recruitment Area.
+    /// Recruitable, as the placement checks let such ground pass. `None` if `kind` has no Recruitment Area.
     pub fn of(
         kind: ObjectKind,
         placement: Placement,

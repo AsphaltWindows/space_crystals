@@ -63,7 +63,7 @@ enum Direct {
     NoGoal,
     /// The goal object no longer exists.
     TargetLost,
-    /// Air units fly straight (question Q0011, gap G14).
+    /// Air units fly straight.
     Straight { path: Vec<Vec2>, goal: Vec2 },
 }
 
@@ -173,8 +173,8 @@ pub(crate) fn serve(
         };
         let class = unit.nav_class();
         let size = nav::size_class(silhouette);
-        // A unit still in the exit doorway of the building that released it stands on that building's tiles,
-        // which no path starts from: its path starts where it comes out (`doorway_start`, design change 0080).
+        // A unit still in the exit doorway of the building that released it stands on that building's tiles, which no
+        // path starts from: its path starts where it comes out.
         let start = class
             .and_then(|class| doorway_start(state, objects, o, class, size, silhouette / 2.0))
             .unwrap_or(o.pos);
@@ -218,10 +218,9 @@ pub(crate) fn serve(
                 // Without a grid of its class the request fails on any set (`PathFail::NoGrid`).
                 on.push(plan.map_or(0, |(index, _)| index));
             }
-            // A HoverCraft's path ends at the nearest point at which its box lies on the map (`Map::clamp_box`),
-            // as a ground unit's ends at the nearest point it can reach: its own move is held there
-            // (`movement::step`; `systems/units.md > Air Collision > Map edge`: "HoverCraft stay inside the map"), so it
-            // lands on that end and arrives. A Glider may fly past the edge.
+            // A HoverCraft's path ends at the nearest point at which its box lies on the map (`Map::clamp_box`), as a
+            // ground unit's ends at the nearest point it can reach: its own move is held there, so it lands on that end
+            // and arrives. A Glider may fly past the edge.
             None => {
                 let end = match unit.glides() {
                     true => goal,

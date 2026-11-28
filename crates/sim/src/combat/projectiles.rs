@@ -1,30 +1,23 @@
-//! Projectiles — `systems/combat.md > DoublyDisjointed` (plan decision T45): "The Firing phase is short and spawns a
-//! projectile which travels to the location the target was at at the end of the Aiming phase. The unit is free after
-//! the projectile spawns. The effect applies to whatever units are at the target location when the projectile
-//! arrives. Targets can dodge by moving out of the locked location."
+//! Projectiles — `systems/combat.md > DoublyDisjointed`
 //!
 //! - **The store**: `Sim::projectiles`, every projectile in flight in launch order. A projectile is not an object: it
 //!   can't be seen, selected or targeted, and it is hashed and serialized only while the store holds any
 //!   (`Sim::state_hash`), so that the states of games without one are as they were before it existed.
-//! - **A launch** ([`Projectile::launch`]), at the end of a DoublyDisjointed attack's Firing (`super::phases`): from the
-//!   shooter's centre to the locked point, with its attack's parameters copied, so that a projectile whose shooter has
-//!   died lands with them all the same, and its arrival tick ([`flight_ticks`]). There is no path and no collision in
-//!   flight: the design has none. The TargetDomain its blast hits is fixed then too: the attack's, or for the
-//!   Rocketman's missiles the domain of what they were fired at (`area::blast_domain`; design change 0445: "domain
-//!   fixed at fire time").
+//! - **A launch** ([`Projectile::launch`]), at the end of a DoublyDisjointed attack's Firing (`super::phases`): from
+//!   the shooter's centre to the locked point, with its attack's parameters copied, so that a projectile whose shooter
+//!   has died lands with them all the same, and its arrival tick ([`flight_ticks`]). There is no path and no collision
+//!   in flight: the design has none. The TargetDomain its blast hits is fixed then too: the attack's, or for the
+//!   Rocketman's missiles the domain of what they were fired at.
 //! - **A landing** ([`land`]), in phase 5e of its arrival tick, in launch order: an area attack's blast where it lands
-//!   (`super::area`), whose hits go on the tick's list ahead of the tick's new hits: the Grenadier's grenade's, and
-//!   the Rocketman's missiles' bursts, normal and locked (`factions/gdo/units/rocketman.md > AttackAttributes
-//!   (normal attack)`, design change 0445: "the missile bursts at the spot it flies to"). A single-target
-//!   projectile (no type of the game fires one since 0445; the sim's tests' dart, `super::testing::DART`) hits the
-//!   object at the spot where it lands (`Targets::at_the_spot`), or nothing: "The effect applies to whatever units are
-//!   at the target location when the projectile arrives". Placeholder (not in the design: which object, of those at
-//!   the spot, a single-target projectile hits, and whether a structure counts): TailDisjointed's rule
-//!   (`systems/combat.md > TailDisjointed`, Q0126: "whatever object (unit or structure) covers the locked point is
-//!   hit; if several do, the one the shot was aimed at"), whose words for the spot are DoublyDisjointed's.
-//! - **HeadDisjointed projectiles** track their target, and land on it wherever it is ([`homing`]): the
-//!   projectiles of the store with a flight of their own ([`Projectile::homing`]). A TailDisjointed attack has no
-//!   projectile: it strikes the spot it locked at the end of its Firing (`super::phases`, slice M5-O3).
+//!   (`super::area`), whose hits go on the tick's list ahead of the tick's new hits: the Grenadier's grenade's, and the
+//!   Rocketman's missiles' bursts, normal and locked. A single-target projectile (no type of the game fires one;
+//!   the sim's tests' dart, `super::testing::DART`) hits the object at the spot where it lands
+//!   (`Targets::at_the_spot`), or nothing. Placeholder (not in the design: which object, of those at the spot, a
+//!   single-target projectile hits, and whether a structure counts): TailDisjointed's rule, whose words for the spot
+//!   are DoublyDisjointed's.
+//! - **HeadDisjointed projectiles** track their target, and land on it wherever it is ([`homing`]): the projectiles of
+//!   the store with a flight of their own ([`Projectile::homing`]). A TailDisjointed attack has no projectile: it
+//!   strikes the spot it locked at the end of its Firing (`super::phases`).
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
@@ -78,9 +71,9 @@ pub struct Projectile {
 }
 
 /// `systems/combat.md > DoublyDisjointed`: the ticks a projectile flies from `from` to `to` at `speed` space units per
-/// tick: the straight distance over the speed, rounded up to whole ticks (plan decision T45). 0 for a point right at
-/// `from`, and for an attack without a ProjectileSpeed (`systems/combat.md > DoublyDisjointed >
-/// RequiresProjectileSpeed - true`: the defs give every one of them a speed).
+/// tick: the straight distance over the speed, rounded up to whole ticks. 0 for a point right at `from`, and for an
+/// attack without a ProjectileSpeed (`systems/combat.md > DoublyDisjointed > RequiresProjectileSpeed - true`: the defs
+/// give every one of them a speed).
 pub fn flight_ticks(from: Vec2, to: Vec2, speed: Option<f32>) -> Tick {
     match speed {
         Some(speed) if speed > 0.0 => (from.distance(to) / speed).ceil() as Tick,
@@ -90,10 +83,9 @@ pub fn flight_ticks(from: Vec2, to: Vec2, speed: Option<f32>) -> Tick {
 
 impl Projectile {
     /// The projectile `shooter` (of `owner`) launches in tick `tick` from `from` to `to` with its attack `attrs`, aimed
-    /// at `target`, if at an object (module docs); a HeadDisjointed attack's homes in on `target` ([`homing`]),
-    /// `to` its centre as it leaves. The TargetDomain its blast hits is fixed now, from the domain of what it
-    /// is fired at for the Rocketman's missiles (`area::blast_domain`; design change 0445: "domain fixed at fire
-    /// time").
+    /// at `target`, if at an object (module docs); a HeadDisjointed attack's homes in on `target` ([`homing`]), `to`
+    /// its centre as it leaves. The TargetDomain its blast hits is fixed now, from the domain of what it is fired at
+    /// for the Rocketman's missiles.
     pub(super) fn launch(
         shooter: ObjectId,
         owner: Option<PlayerId>,
@@ -155,9 +147,9 @@ impl Projectile {
 
 /// Phase 5e of `tick`: every projectile of `store` due by then lands, in launch order, and leaves the store. Each is a
 /// blast where it lands (`SimEvent::Blast`), whose hits on `targets`, the phase's snapshot, go on `hits`
-/// ([`area::strike`]); a single-target one's, of radius 0, the one hit of [`struck`], if any. Whom a blast
-/// reveals is phase 5e's to say, from the hits (`super::step`). Its hits leave from where it was launched,
-/// `origins` (`super::damage::Origins`: "judged by its position at launch", plan decision T77).
+/// ([`area::strike`]); a single-target one's, of radius 0, the one hit of [`struck`], if any. Whom a blast reveals is
+/// phase 5e's to say, from the hits (`super::step`). Its hits leave from where it was launched, `origins`
+/// (`super::damage::Origins`).
 pub(super) fn land(
     store: &mut Vec<Projectile>,
     tick: Tick,
@@ -192,9 +184,9 @@ pub(super) fn land(
     });
 }
 
-/// What single-target projectile `p` hits as it lands (module docs), of what its TargetDomain allows, other than
-/// its shooter: the object at the spot it lands on ([`Targets::at_the_spot`]); a homing one, its target, which it has
-/// reached ("The projectile cannot miss"), or nothing if its target left the game ([`homing`]).
+/// What single-target projectile `p` hits as it lands (module docs), of what its TargetDomain allows, other than its
+/// shooter: the object at the spot it lands on ([`Targets::at_the_spot`]); a homing one, its target, which it has
+/// reached, or nothing if its target left the game ([`homing`]).
 fn struck<'t>(p: &Projectile, targets: &'t Targets) -> Option<&'t TargetView> {
     let hits = |t: &TargetView| t.id != p.shooter && domain_allows(p.domain, t.domain);
     if p.homing.is_some() {
@@ -203,9 +195,8 @@ fn struck<'t>(p: &Projectile, targets: &'t Targets) -> Option<&'t TargetView> {
     targets.at_the_spot(p.to, p.target, hits)
 }
 
-/// `p`'s single-target hit on `t` (`systems/combat.md > SingleTargetDamage`): its Damage against `t`'s
-/// PointArmor, from the side it was launched from (`systems/units.md > UnitBase > DirectionalArmor`; plan decision
-/// T77: a projectile's hits are "judged by its position at launch").
+/// `p`'s single-target hit on `t` (`systems/combat.md > SingleTargetDamage`): its Damage against `t`'s PointArmor, from
+/// the side it was launched from (`systems/units.md > UnitBase > DirectionalArmor`;: a projectile's hits are).
 fn single_hit(p: &Projectile, t: &TargetView) -> Hit {
     let directional = if t.directional_armor {
         directional_multiplier(t.facing, p.from - t.pos)

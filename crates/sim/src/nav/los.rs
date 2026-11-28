@@ -183,7 +183,7 @@ pub(super) fn clamp_to_clear(grid: &NavGrid, half: Vec2, tile: TilePos, p: Vec2)
     grid.center(tile)
 }
 
-/// `docs/movement.md > 6.4`, question Q0008 (gap G5, default): the point nearest to `goal` that a unit of
+/// `docs/movement.md > 6.4`: the point nearest to `goal` that a unit of
 /// `component` with half extents `half` can stand on. That is `goal` itself where the unit fits on a tile of the
 /// component; else, in rings of tiles outward from `goal`'s tile, the point nearest to `goal` on a tile of the
 /// component where the box is clear ([`clamp_to_clear`]), ties by tile index. The rings stop once no tile further
@@ -243,10 +243,10 @@ pub fn reachable_point(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2) -
 /// one is a later candidate with line of sight. The result starts with `start`, ends with `goal`, and has at
 /// least two points.
 ///
-/// "Farthest with line of sight" is found by bisection, not by testing every candidate: the last candidate if
-/// it is visible, else a visible one whose successor is not. That keeps a long path at `O(log n)` tests per
-/// waypoint. The next candidate is always taken as visible: it is, for a box up to one tile wide that starts
-/// clear, because neighbouring tile centres see each other and every clear point of a tile sees its centre.
+/// Is found by bisection, not by testing every candidate: the last candidate if it is visible, else a visible one whose
+/// successor is not. That keeps a long path at `O(log n)` tests per waypoint. The next candidate is always taken as
+/// visible: it is, for a box up to one tile wide that starts clear, because neighbouring tile centres see each other
+/// and every clear point of a tile sees its centre.
 pub fn smooth(grid: &NavGrid, half: Vec2, start: Vec2, tiles: &[TilePos], goal: Vec2) -> Vec<Vec2> {
     smooth_avoiding(grid, half, start, tiles, goal, &[])
 }

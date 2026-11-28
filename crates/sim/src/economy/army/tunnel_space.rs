@@ -1,29 +1,18 @@
-//! The Syndicate's Tunnel Space available (slice M4-B; plan decision T33 as design changes 0242 and 0258 revised it;
-//! `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`, `factions/syndicate/overview.md > SyndicateResources >
-//! Tunnel Space`): "Tunnel Space = floor((sum of unused tunnel-region grid units across all owned Tunnels) / 4) —
-//! rounded down to a whole number — capped at a hard maximum of 200".
+//! The Syndicate's Tunnel Space available.
 //!
 //! - **Which Tunnels count** ([`gives_tunnel_space`]): every Tunnel of the player's, at its current tier
-//!   (`crate::tunnel::tier_def`; during an upgrade the tier is still the old one, slice M4-G). Slice M4-E adds "not a
-//!   site" (`factions/syndicate/units/agent.md > Building > While the Tunnel is under construction`: "no Tunnel
-//!   Space"). Another player's Tunnel never counts.
-//! - **The region** of each: its Tunnel Area less its footprint (`crate::tunnel::area::region`), every cell counted,
-//!   on the map or off it, Drillable or not: 0242, "So every tunnel-region cell is usable" (the off-map and
-//!   non-Drillable cases of design changes 0238 and 0241 are void). Only a map or debug spawn can stand a Tunnel by
-//!   Water or the edge, and its region counts whole all the same.
+//!   (`crate::tunnel::tier_def`; during an upgrade the tier is still the old one). adds. Another player's Tunnel never
+//!   counts.
+//! - **The region** of each: its Tunnel Area less its footprint (`crate::tunnel::area::region`), every cell counted, on
+//!   the map or off it, Drillable or not. Only a map or debug spawn can stand a Tunnel by Water or the edge, and
+//!   its region counts whole all the same.
 //! - **Unused** is a region cell under no structure that occupies tunnel-region ([`occupies_tunnel_region`]): an
-//!   expansion building of the player's or a neutral one (`tunnel::is_expansion`; design change 0258 point 4: "A
-//!   neutral expansion partly inside an own Tunnel Area still blocks its cells and counts as occupied for Tunnel
-//!   Space"), counted cell by cell, so that one partly inside takes only its cells inside. The Laser Turret is one
-//!   (slice M4-S2; `factions/syndicate/structures/laser_turret.md > Pop-up turret`: it "Occupies 1 grid unit of that
-//!   Tunnel's tunnel-region, like an expansion"). Another player's expansion is never counted: areas never overlap
-//!   and expansions lie in their own Tunnel's area, and counting it would leak a hidden structure
-//!   through the HUD. An expansion takes its cells from its first frame, construction starting at once (design changes
-//!   0254 point 4 and 0255), a turret too (design change 0358 point 5: "**A turret site takes its Tunnel Space from the
-//!   start of construction**").
-//! - **Over capacity** (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: "existing units are unaffected —
-//!   usage is simply displayed over capacity (e.g. 12/10) and no further units can be produced until usage drops back
-//!   within capacity"): being derived, the figure needs no rule of its own, as for Beacon Capacity (`super`).
+//!   expansion building of the player's or a neutral one, counted cell by cell, so that one partly inside takes only
+//!   its cells inside. The Laser Turret is one (`factions/syndicate/structures/laser_turret.md > Pop-up turret`: it).
+//!   Another player's expansion is never counted: areas never overlap and expansions lie in their own Tunnel's area,
+//!   and counting it would leak a hidden structure through the HUD. An expansion takes its cells from its first frame,
+//!   construction starting at once, a turret too.
+//! - **Over capacity**: being derived, the figure needs no rule of its own, as for Beacon Capacity (`super`).
 //!
 //! The cells are counted per Tunnel and summed, as the formula reads: two Tunnels whose areas overlap, which only
 //! spawns can make, would count their shared cells twice.
@@ -33,17 +22,15 @@ use crate::nav::TileRect;
 use crate::object::Object;
 use crate::tunnel;
 
-/// Whether `o` gives its owner Tunnel Space: every Tunnel in operation (module docs; `Object::is_operational`: a
-/// Tunnel under construction gives none, design change 0234, slice M4-E).
+/// Whether `o` gives its owner Tunnel Space: every Tunnel in operation.
 pub(crate) fn gives_tunnel_space(o: &Object) -> bool {
     tunnel::def_of(o.kind).is_some() && o.is_operational()
 }
 
 /// Whether `o` occupies tunnel-region for the Tunnels of `player`: an expansion building (`tunnel::is_expansion`: an
-/// underground structure, plan decision T32, or a Laser Turret, "¼ Tunnel Space, subject to the rounding rule in
-/// Tunnel Space", `factions/syndicate/structures/laser_turret.md > Pop-up turret`) of theirs, or a neutral one (design
-/// change 0258 point 4), its site from its first frame (design change 0358 point 5). The one predicate of what makes a
-/// region cell used (module docs).
+/// underground structure, or a Laser Turret, `factions/syndicate/structures/laser_turret.md > Pop-up turret`) of
+/// theirs, or a neutral one, its site from its first frame. The one predicate of what makes a region cell used (module
+/// docs).
 pub(crate) fn occupies_tunnel_region(o: &Object, player: PlayerId) -> bool {
     tunnel::is_expansion(o.kind) && (o.owner == Some(player) || o.owner.is_none())
 }
@@ -129,8 +116,7 @@ mod tests {
             .faction(P2, Faction::Syndicate)
     }
 
-    /// The objects the map of `builder` starts with, by spawns: exempt from the placement rules, design change 0242's
-    /// included.
+    /// The objects the map of `builder` starts with, by spawns: exempt from the placement rules's included.
     fn objects(builder: ScenarioBuilder) -> Vec<Object> {
         Sim::new(&builder.build()).objects().cloned().collect()
     }
@@ -168,11 +154,9 @@ mod tests {
         );
     }
 
-    /// An own Hideout inside the area takes its 4 cells (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`:
-    /// "Building an expansion permanently converts part of a Tunnel's unused tunnel-region into occupied space"): 44
-    /// cells, 11 Tunnel Space, as the Starting Conditions have it. Another player's expansion is never counted (slice
-    /// M4-B: it can't lie in an own area, and would leak through the HUD), and nor is an own structure that isn't
-    /// underground.
+    /// An own Hideout inside the area takes its 4 cells: 44 cells, 11 Tunnel Space, as the Starting Conditions have it.
+    /// Another player's expansion is never counted (it can't lie in an own area, and would leak through the HUD), and
+    /// nor is an own structure that isn't underground.
     #[test]
     fn an_own_expansion_takes_its_cells_and_another_players_none() {
         let base = || syndicate(16, 16).spawn(TUNNEL, Some(P1), tile(4, 4));
@@ -184,10 +168,8 @@ mod tests {
         assert_eq!(unused(&surface, P1), 48);
     }
 
-    /// Design change 0258 point 4: "A neutral expansion partly inside an own Tunnel Area still blocks its cells and
-    /// counts as occupied for Tunnel Space": a neutral Hideout with 2 of its 4 cells in the area (x 2 to 9) takes 2.
-    /// With 1 cell in, 47 are left: rounded down, 11 (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`:
-    /// "rounded down to a whole number").
+    /// point 4: a neutral Hideout with 2 of its 4 cells in the area (x 2 to 9) takes 2. With 1 cell in, 47 are left:
+    /// rounded down, 11.
     #[test]
     fn a_neutral_expansion_takes_its_cells_inside_the_area() {
         let base = || syndicate(16, 16).spawn(TUNNEL, Some(P1), tile(4, 4));
@@ -199,8 +181,8 @@ mod tests {
         assert_eq!(unused(&out, P1), 48);
     }
 
-    /// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: "sum of unused tunnel-region grid units across all
-    /// owned Tunnels": two Tunnels give 96 cells, 24 Tunnel Space; another player's Tunnel gives nothing.
+    /// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: two Tunnels give 96 cells, 24 Tunnel Space;
+    /// another player's Tunnel gives nothing.
     #[test]
     fn the_owners_tunnels_add_up() {
         let two = objects(
@@ -213,7 +195,7 @@ mod tests {
         assert_eq!(tunnel_space(&two, P2).available, 12);
     }
 
-    /// "Capped at a hard maximum of 200": 16 Tier 1 Tunnels give 768 cells, 192; 17 give 816, past 800, and 200.
+    /// 16 Tier 1 Tunnels give 768 cells, 192; 17 give 816, past 800, and 200.
     #[test]
     fn tunnel_space_caps_at_200() {
         let tunnels = |n: i32| {
@@ -232,8 +214,7 @@ mod tests {
         );
     }
 
-    /// Design change 0242: "So every tunnel-region cell is usable": a Tunnel that only a spawn can stand by the map's
-    /// edge or by Water counts its whole region, 48 cells.
+    /// a Tunnel that only a spawn can stand by the map's edge or by Water counts its whole region, 48 cells.
     #[test]
     fn a_spawned_tunnel_by_the_edge_or_water_counts_its_whole_region() {
         let edge = objects(syndicate(16, 16).spawn(TUNNEL, Some(P1), tile(0, 0)));
@@ -245,11 +226,9 @@ mod tests {
         assert_eq!((unused(&lake, P1), tunnel_space(&lake, P1).available), (48, 12));
     }
 
-    /// Used (`factions/syndicate/tunnel_area_and_space.md > Production and Tunnel Space`: "the unit's Tunnel Space
-    /// counts as used from that moment — through production and for as long as the unit lives"): the player's units by
-    /// their TunnelSpaceCost, and their producers' units in production, not those only queued; a
-    /// unit of another faction costs none. No Syndicate building produces yet, so a Barracks of the
-    /// player's stands in for one.
+    /// Used: the player's units by their TunnelSpaceCost, and their producers' units in production, not those only
+    /// queued; a unit of another faction costs none. No Syndicate building produces yet, so a Barracks of the player's
+    /// stands in for one.
     #[test]
     fn used_counts_the_units_and_the_units_in_production() {
         let mut objects = objects(

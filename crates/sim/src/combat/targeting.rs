@@ -1,6 +1,5 @@
 //! What an attack can target, and from how far — `systems/combat.md > ValidTarget`, `systems/combat.md >
-//! AttackAttributes` (Range, MinRange, TargetDomain; `systems/combat.md > Range Measurement`: edge to edge, design
-//! change 0031, measured by `shape`) and `core/vision.md > ElevationModifier`.
+//! AttackAttributes` and `core/vision.md > ElevationModifier`.
 
 use std::collections::BTreeMap;
 
@@ -23,30 +22,27 @@ pub fn object_box(o: &Object) -> (Vec2, Vec2) {
     Shape::of(o).bounds()
 }
 
-/// The domain an object is targeted in: its type's ([`kind_domain`]), but Ground for an aircraft down on an
-/// Airfield's slot (`crate::landing::down`; `systems/mechanics/aircraft_landing.md > Assigned base`: "**Landed
-/// aircraft are ground targets** [...] Air-only weapons (TargetDomain Air) can't hit it. Once it takes off it is an air
-/// target again. **During landing and take-off** [...] it is an **air target**", design change 0428 point 1). Every
-/// reader of an object's domain asks it: the scans and ValidTarget ([`can_attack_now`], `orders::world`), the blasts
-/// and the projectiles (`super::Targets`), the gate's `Reject::CannotHit` (`Sim::known_domain`) and the right-click
-/// (`orders::resolution`). Collision and separation go by the type's domain (`UnitDef::domain`, M6-ST1): a landed
+/// The domain an object is targeted in: its type's ([`kind_domain`]), but Ground for an aircraft down on an Airfield's
+/// slot. Every reader of an object's domain asks it: the scans and ValidTarget ([`can_attack_now`], `orders::world`),
+/// the blasts and the projectiles (`super::Targets`), the gate's `Reject::CannotHit` (`Sim::known_domain`) and the
+/// right-click (`orders::resolution`). Collision and separation go by the type's domain (`UnitDef::domain`): a landed
 /// aircraft stays on the air layer (`movement::air`).
 pub fn object_domain(o: &Object) -> Domain {
     if crate::landing::down(o) {
         return Domain::Ground;
     }
-    // (`crate::paradrop`) A falling unit: "While falling it is an **air target**" (`systems/mechanics/carrying.md >
-    // Paradrop (an addition to an aircraft carrier)`).
+    // (`crate::paradrop`) A falling unit (`systems/mechanics/carrying.md > Paradrop (an addition to an aircraft
+    // carrier)`).
     if crate::paradrop::falling(o) {
         return Domain::Air;
     }
     kind_domain(o.kind)
 }
 
-/// The domain an object of type `kind` is targeted in, as its type has it: a unit's domain
-/// (`systems/units.md > UnitBase > Domain`), its type's own over its base's (`UnitDef::domain`, plan decision
-/// T94: the Subterranean Transport's above-ground type, a DrillUnit, is Ground); structures stand on the ground. An
-/// object's own is [`object_domain`]; a remembered one's is its recorded type's (`Sim::known_domain`).
+/// The domain an object of type `kind` is targeted in, as its type has it: a unit's domain (`systems/units.md >
+/// UnitBase > Domain`), its type's own over its base's (`UnitDef::domain`,: the Subterranean Transport's above-ground
+/// type, a DrillUnit, is Ground); structures stand on the ground. An object's own is [`object_domain`]; a remembered
+/// one's is its recorded type's (`Sim::known_domain`).
 pub fn kind_domain(kind: ObjectKind) -> Domain {
     kind.def().unit.as_ref().map_or(Domain::Ground, |unit| unit.domain())
 }
@@ -54,12 +50,11 @@ pub fn kind_domain(kind: ObjectKind) -> Domain {
 /// Whether a weapon of TargetDomain `attack` (`None`: no weapon) can hit a target in the domain `target`
 /// ([`domain_allows`]), the target's domain as the attacker's owner knows it: [`object_domain`]'s of an object it sees,
 /// Ground for a structure it remembers (`Sim::known_domain`, `orders::resolution::Aimed::domain`). The one check of
-/// design change 0461 (`systems/controls/interface.md > CommandPanel`, "Attack goes to everyone": "a unit whose weapon
-/// can't hit the clicked target's domain [...] is treated like a unit that can't attack"): the gate's, which leaves
-/// such a unit out of an Attack and refuses one none of its units can carry out (`Reject::CannotHit`), the
-/// right-click's (`orders::resolution`), and the client's targeting click, which sends such a unit after the target
-/// instead and finds an Attack none of the selection can carry out an invalid target. An object targeted in another
-/// domain than its base's (a landed aircraft's) is [`object_domain`]'s to say.
+/// (`systems/controls/interface.md > CommandPanel`): the gate's, which leaves such a unit out of an Attack and refuses
+/// one none of its units can carry out (`Reject::CannotHit`), the right-click's (`orders::resolution`), and the
+/// client's targeting click, which sends such a unit after the target instead and finds an Attack none of the selection
+/// can carry out an invalid target. An object targeted in another domain than its base's (a landed aircraft's) is
+/// [`object_domain`]'s to say.
 pub fn can_hit(attack: Option<TargetDomain>, target: Domain) -> bool {
     attack.is_some_and(|attack| domain_allows(attack, target))
 }
@@ -71,17 +66,16 @@ pub fn domain_allows(attack: TargetDomain, target: Domain) -> bool {
         (TargetDomain::Universal, _) | (TargetDomain::Ground, Domain::Ground) | (TargetDomain::Air, Domain::Air) => {
             true
         }
-        // A surfaced Underground unit (`systems/units.md > DrillUnit`, its above-ground mode) is a Ground
-        // target by its type's own Domain (`UnitDef::domain`, plan decision T94: the surfaced Subterranean Transport),
-        // so an Underground one is underground, and no single-target attack targets it.
+        // A surfaced Underground unit (`systems/units.md > DrillUnit`, its above-ground mode) is a Ground target by its
+        // type's own Domain (`UnitDef::domain`,: the surfaced Subterranean Transport), so an Underground one is
+        // underground, and no single-target attack targets it.
         (TargetDomain::Ground, Domain::Underground) => false,
         (TargetDomain::Ground, Domain::Air) | (TargetDomain::Air, Domain::Ground | Domain::Underground) => false,
     }
 }
 
-/// `systems/combat.md > AttackType > CanTargetGround`, "derived directly from the AttackType": true for TailDisjointed
-/// and DoublyDisjointed attacks, which may target a location (`systems/combat.md > AttackTarget`,
-/// `systems/combat.md > LocationTarget`). Only units whose
+/// `systems/combat.md > AttackType > CanTargetGround`: true for TailDisjointed and DoublyDisjointed attacks, which may
+/// target a location (`systems/combat.md > AttackTarget`, `systems/combat.md > LocationTarget`). Only units whose
 /// attack can are given an Attack Ground (`systems/controls/commands.md > AttackGround`; the gate, and the client's
 /// panel).
 pub fn can_target_ground(attack_type: AttackType) -> bool {
@@ -93,11 +87,10 @@ pub fn can_target_ground(attack_type: AttackType) -> bool {
 
 /// Whether a unit of type `kind` takes Attack orders (`systems/controls/commands.md > Attack`): a unit with a weapon to
 /// attack with (`UnitDef::attack`, which no Augmentation adds), unless its Riot Shield is up
-/// (`riot_shield::takes_attack_orders`, design change 0202: the Peacekeeper (Shielded)). A unit without a
-/// weapon, the Disciple ("AttackAttributes - None (placeholder: no weapon [...])", `factions/cults/units/disciple.md >
-/// Placeholder stats`), ignores an Attack as a unit whose attack can't target the ground ignores an Attack Ground
-/// ([`can_target_ground`]). The gate (`Sim::validate`), the default command (`orders::resolution::Abilities`) and the
-/// client's panel and right-click ask it.
+/// (`riot_shield::takes_attack_orders` the Peacekeeper (Shielded)). A unit without a weapon, the Disciple (
+/// `factions/cults/units/disciple.md > Placeholder stats`), ignores an Attack as a unit whose attack can't target the
+/// ground ignores an Attack Ground ([`can_target_ground`]). The gate (`Sim::validate`), the default command
+/// (`orders::resolution::Abilities`) and the client's panel and right-click ask it.
 pub fn takes_attack_orders(kind: ObjectKind) -> bool {
     let armed = kind.def().unit.as_ref().is_some_and(|unit| unit.attack.is_some());
     armed && riot_shield::takes_attack_orders(kind)
@@ -124,9 +117,8 @@ pub fn within_range(attrs: &AttackAttrs, distance: f32, source: Elevation, targe
     !inside_min_range(attrs, distance) && distance <= max_range(attrs, source, target)
 }
 
-/// Whether a target `distance` space units away (the gap between the two shapes) is inside the attack's MinRange,
-/// too close to hit (`systems/combat.md > AttackAttributes`; design change 0182 says what the behaviours do about
-/// it). A target exactly at MinRange isn't: [`within_range`] takes both bounds.
+/// Whether a target `distance` space units away (the gap between the two shapes) is inside the attack's MinRange, too
+/// close to hit. A target exactly at MinRange isn't: [`within_range`] takes both bounds.
 pub fn inside_min_range(attrs: &AttackAttrs, distance: f32) -> bool {
     distance < gu(attrs.min_range)
 }
@@ -146,9 +138,8 @@ pub fn reaches(
 }
 
 /// `systems/combat.md > Range Measurement`, ground-location targets: whether the attack reaches from the shape
-/// `attacker` to `point`, measured from the attacker's edge ("Ground-location targets (Attack Ground, TailDisjointed
-/// artillery): measured from the attacker's shape to the target point"), with the ElevationModifier between `source`
-/// and the ground there.
+/// `attacker` to `point`, measured from the attacker's edge, with the ElevationModifier between `source` and the ground
+/// there.
 pub fn reaches_point(attrs: &AttackAttrs, attacker: &Shape, source: Elevation, point: Vec2, ground: Elevation) -> bool {
     within_range(attrs, attacker.distance_to(point), source, ground)
 }
@@ -156,12 +147,11 @@ pub fn reaches_point(attrs: &AttackAttrs, attacker: &Shape, source: Elevation, p
 /// Whether `attacker` could attack `target` where both stand now: it has an attack and may use it (its Riot Shield
 /// isn't up, `riot_shield::allows_attack`; a structure is complete, `Object::is_operational`), `target` is destructible
 /// and not `attacker` itself, the attacker's owner sees it in `vision` (`systems/combat.md > ValidTarget` 2; a unit
-/// without an owner sees nothing), the attack's TargetDomain allows it, and it is within Range and beyond MinRange.
-/// The attack is the weapon in hand (`super::weapon`: a Legionnaire's form's, design change 0198), whose domain and
-/// ranges its Augmentations leave as they are (`super::weapon_in_hand`).
-/// Facing is not required: Aiming turns the unit (`systems/combat.md > Aiming`). The behaviours ask the same of
-/// their snapshot, part by part (`orders::engage::close_in`: a unit stops its approach once this holds); this is
-/// the check on the objects themselves, for tests and tools.
+/// without an owner sees nothing), the attack's TargetDomain allows it, and it is within Range and beyond MinRange. The
+/// attack is the weapon in hand, whose domain and ranges its Augmentations leave as they are (`super::weapon_in_hand`).
+/// Facing is not required: Aiming turns the unit (`systems/combat.md > Aiming`). The behaviours ask the same of their
+/// snapshot, part by part (`orders::engage::close_in`: a unit stops its approach once this holds); this is the check on
+/// the objects themselves, for tests and tools.
 pub fn can_attack_now(map: &Map, vision: &Vision, attacker: &Object, target: &Object) -> bool {
     let Some(attrs) = super::weapon_in_hand(attacker) else {
         return false;
@@ -205,9 +195,8 @@ pub(super) struct TargetView {
     pub full_armor: f32,
     /// `systems/units.md > UnitBase > DirectionalArmor`.
     pub directional_armor: bool,
-    /// Whom it is hidden from (`vision::hidden`, plan decision T32): no attacker whose owner it is hidden from sees
-    /// it, so none targets it (`systems/combat.md > ValidTarget` 2). The hits on the list land all the same
-    /// (`damage::apply` doesn't ask: design changes 0218 and 0262).
+    /// Whom it is hidden from (`vision::hidden`): no attacker whose owner it is hidden from sees it, so none targets
+    /// it (`systems/combat.md > ValidTarget` 2). The hits on the list land all the same.
     pub hiding: Hiding,
 }
 
@@ -226,15 +215,14 @@ impl Targets {
                     id: o.id,
                     owner: o.owner,
                     threat: super::threat(o),
-                    // Where it counts as being: a Glider past the map's edge "stays [...] attackable as if
-                    // it were at the nearest edge tile" (`Object::map_pos`).
+                    // Where it counts as being: a Glider past the map's edge (`Object::map_pos`).
                     pos: o.map_pos(map),
                     facing: o.facing,
                     shape: Shape::on_map(o, map),
                     domain: object_domain(o),
                     elevation: Elevation::of_object(map, o),
                     pre_armor: pre_armor_multiplier(map, o),
-                    // Its armour now: a lowered pop-up turret's is its underground one (`Object::armor`, slice M4-S2).
+                    // Its armour now: a lowered pop-up turret's is its underground one (`Object::armor`).
                     point_armor: o.armor().point,
                     full_armor: o.armor().full,
                     directional_armor: unit.is_some_and(|u| u.base_def().directional_armor),
@@ -245,9 +233,9 @@ impl Targets {
         Self(views)
     }
 
-    /// The snapshot with what the units inside the buildings threaten (`super::Threats`, design change 0377,
-    /// answering Q0139): a building that fires through its occupants is a threatening target to a structure's own
-    /// pick, its occupants' among them, while one of them could attack the ground (`super::structures::pick`).
+    /// The snapshot with what the units inside the buildings threaten: a building that fires through its occupants is a
+    /// threatening target to a structure's own pick, its occupants' among them, while one of them could attack the
+    /// ground (`super::structures::pick`).
     pub(super) fn with_occupants(mut self, inside: &super::Threats) -> Self {
         inside.add_to(&mut self.0, |t| t.id, |t| &mut t.threat);
         self
@@ -263,16 +251,12 @@ impl Targets {
         &self.0
     }
 
-    /// What a single-target shot whose effect lands at the spot `at` hits: an object whose shape covers
-    /// the point (`Shape::distance_to` is 0 inside it and on its edge), a unit's Silhouette or a structure's footprint,
-    /// that the attack may hit (`hits`: its TargetDomain allows it, and it isn't the shooter), whoever owns it. None:
-    /// it misses. A TailDisjointed strike's (`super::phases`; `systems/combat.md > TailDisjointed`: "**Structures
-    /// count too**: whatever object (unit or structure) covers the locked point is hit; if several do, the
-    /// one the shot was aimed at, if it still covers the point, otherwise any one of them (Director's choice)"), and a
-    /// single-target DoublyDisjointed projectile's as it lands (`super::projectiles`; `systems/combat.md >
-    /// DoublyDisjointed`: "The effect applies to whatever units are at the target location when the projectile
-    /// arrives", in the same words). Of several, the one it was aimed at, `aimed`, while it covers the spot, so that a
-    /// target that stands still is always hit; else the first in id order.
+    /// What a single-target shot whose effect lands at the spot `at` hits: an object whose shape covers the point
+    /// (`Shape::distance_to` is 0 inside it and on its edge), a unit's Silhouette or a structure's footprint, that the
+    /// attack may hit (`hits`: its TargetDomain allows it, and it isn't the shooter), whoever owns it. None: it misses.
+    /// A TailDisjointed strike's, and a single-target DoublyDisjointed projectile's as it lands (`super::projectiles`;
+    /// `systems/combat.md > DoublyDisjointed`, in the same words). Of several, the one it was aimed at, `aimed`, while
+    /// it covers the spot, so that a target that stands still is always hit; else the first in id order.
     pub(super) fn at_the_spot(
         &self,
         at: Vec2,
@@ -289,7 +273,7 @@ impl Targets {
 mod tests {
     use super::*;
 
-    /// Design change 0031: Range and MinRange are gaps between edges, on both sides.
+    /// Range and MinRange are gaps between edges, on both sides.
     #[test]
     fn range_is_the_gap_between_the_edges() {
         use crate::defs::ObjectKind;
@@ -321,8 +305,7 @@ mod tests {
         assert!(reaches(&ranged, &pk, level, &guard(gu(1.0)), level));
     }
 
-    /// `systems/combat.md > AttackType`: "CanTargetGround - derived (false for FullyConnected/HeadDisjointed, true
-    /// for TailDisjointed/DoublyDisjointed)".
+    /// `systems/combat.md > AttackType`.
     #[test]
     fn only_the_attacks_that_can_miss_can_target_the_ground() {
         assert!(!can_target_ground(AttackType::FullyConnected(

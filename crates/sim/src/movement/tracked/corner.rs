@@ -1,19 +1,16 @@
-//! The corner choice of SpeedTurnRadiusMovement (`super`; slice M5-V3, T85 with design change 0417, the slice's rule:
-//! "choose the speed to take it at, from full speed down to a stop and spin. Take the fastest whose arc fits the free
-//! space on the nav grid, counting the time to brake to it"): analytic, from the law, with no tables
-//! ([`Tracked::corner_speed`]). For a turn of θ it compares `Movement::corner_speeds` + 1 speeds `v` from a stop to its
-//! top speed by the time each takes, counted together: changing speed to `v` from the speed it has, turning θ at the
-//! law's rate at `v`, getting back to its top speed, less the way it makes meanwhile towards where the turn leads (its
-//! braking along its old heading, `cos θ` of it; the arc's `r × sin θ`; the acceleration after). It takes the soonest
-//! of them whose arc, the tightest at `v` from where it starts until it heads the new way, tested every
-//! `Movement::arc_test_rad` in its own Silhouette, is clear of the nav grid's blocked tiles ([`Tracked::arc_fits`]); a
-//! stop and spin when none is. So it depends only on the angle, the speed it has and the room the arc needs, never on
-//! an estimate of a path: predictable. For the Hand of Heaven from full speed: a gentle 15° at 4.5
-//! su a tick, 45° at 3.9, a right angle at 2.8 (on the law's 19 su radius, nearly pivoting about its inner tread), a
-//! turn about at 0.9 (`super::tests`). From rest, going forward, every turn is a spin first: from rest turning in place
-//! is the quickest turn there is. Backing up, its top speed is ReverseMaxSpeed, the Hand of Heaven's half its MaxSpeed,
-//! at which the law still turns it at half SpinRate: from rest it backs at that speed as it turns, up to about 60°,
-//! slower up to about 105°, and spins first beyond.
+//! The corner choice of SpeedTurnRadiusMovement: analytic, from the law, with no tables ([`Tracked::corner_speed`]).
+//! For a turn of θ it compares `Movement::corner_speeds` + 1 speeds `v` from a stop to its top speed by the time each
+//! takes, counted together: changing speed to `v` from the speed it has, turning θ at the law's rate at `v`, getting
+//! back to its top speed, less the way it makes meanwhile towards where the turn leads (its braking along its old
+//! heading, `cos θ` of it; the arc's `r × sin θ`; the acceleration after). It takes the soonest of them whose arc, the
+//! tightest at `v` from where it starts until it heads the new way, tested every `Movement::arc_test_rad` in its own
+//! Silhouette, is clear of the nav grid's blocked tiles ([`Tracked::arc_fits`]); a stop and spin when none is. So it
+//! depends only on the angle, the speed it has and the room the arc needs, never on an estimate of a path: predictable.
+//! For the Hand of Heaven from full speed: a gentle 15° at 4.5 su a tick, 45° at 3.9, a right angle at 2.8 (on the
+//! law's 19 su radius, nearly pivoting about its inner tread), a turn about at 0.9 (`super::tests`). From rest, going
+//! forward, every turn is a spin first: from rest turning in place is the quickest turn there is. Backing up, its top
+//! speed is ReverseMaxSpeed, the Hand of Heaven's half its MaxSpeed, at which the law still turns it at half SpinRate:
+//! from rest it backs at that speed as it turns, up to about 60°, slower up to about 105°, and spins first beyond.
 //! - **The turn now**: each tick, for the turn from its heading onto the step it takes ([`Tracked::drive`]): its speed
 //!   is at most the choice's. A heading that misses the steering waypoint by less than `Movement::tracked_miss_su` is
 //!   held as it is: at full speed the law turns it by nothing.

@@ -1,7 +1,6 @@
-//! The Rocketman's missiles' bursts (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`,
-//! design change 0445, answering Q0173) through the whole sim, with its own def: the domain each keeps, of what it was
+//! The Rocketman's missiles' bursts through the whole sim, with its own def: the domain each keeps, of what it was
 //! fired at (`area::blast_domain`), fixed as it leaves; and a locked one's whose target left the game in flight (the
-//! placeholder of `super::super::homing`). The design change's Verification is played in
+//! placeholder of `super::super::homing`). It is played in
 //! `crates/sim/tests/rocketman/bursts.rs`.
 
 use glam::Vec2;
@@ -45,11 +44,10 @@ fn launched(order: OrderKind, more: &[Vec2]) -> TestSim {
     t
 }
 
-/// "**Domain of the burst** (user, 2026-11-26): it keeps the domain of what it was fired at: fired at an **air** unit it
-/// hits only air units; fired at a **ground** unit or the ground, only ground (and underground) objects". Each of the
-/// Rocketman's missiles bursts over both of player 2's units: fired at the Peacekeeper, a Ground burst, which hits it
-/// and not the aircraft over it; at the aircraft, an Air burst, which hits it and not the Peacekeeper under it; at the
-/// ground there (an Attack Ground), a Ground burst again. Each projectile holds its domain from its launch on.
+/// Each of the Rocketman's missiles bursts over both of player 2's units: fired at the Peacekeeper, a Ground burst,
+/// which hits it and not the aircraft over it; at the aircraft, an Air burst, which hits it and not the Peacekeeper
+/// under it; at the ground there (an Attack Ground), a Ground burst again. Each projectile holds its domain from its
+/// launch on.
 #[test]
 fn a_rocketmans_missile_bursts_in_the_domain_of_what_it_was_fired_at() {
     let _flyer = TestDef::unit(ObjectKind::Militant, |unit| unit.base = UnitBase::HoverCraft);
@@ -72,11 +70,11 @@ fn a_rocketmans_missile_bursts_in_the_domain_of_what_it_was_fired_at() {
     }
 }
 
-/// The placeholder of `super::super::homing` (M5-K's, as design change 0445 left it): a locked missile whose target
-/// leaves the game in flight flies on to where it was and bursts there, in the target's domain, fixed as it left;
-/// harmlessly or not, by the same rule. The Rocketman locks onto the aircraft over the Peacekeeper, with a second of
-/// player 2's aircraft (#4) 26 su beside it; the first is removed as the locked missile flies, and the burst where it
-/// was hits the second, in the air, and not the Peacekeeper under it.
+/// The placeholder of `super::super::homing`: a locked missile whose target leaves the game in flight flies on to where
+/// it was and bursts there, in the target's domain, fixed as it left; harmlessly or not, by the same rule. The
+/// Rocketman locks onto the aircraft over the Peacekeeper, with a second of player 2's aircraft (#4) 26 su beside it;
+/// the first is removed as the locked missile flies, and the burst where it was hits the second, in the air, and not
+/// the Peacekeeper under it.
 #[test]
 fn a_locked_missile_whose_target_left_bursts_where_it_was_in_its_domain() {
     let _flyer = TestDef::unit(ObjectKind::Militant, |unit| unit.base = UnitBase::HoverCraft);

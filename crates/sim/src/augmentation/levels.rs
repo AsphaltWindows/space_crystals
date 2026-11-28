@@ -1,29 +1,23 @@
-//! Where a unit's amounts come from (slice M5-N1a; design change 0336, `factions/cults/augmentation.md > Research
-//! applies to everyone`): "every unit that has that Augmentation gets the new amounts at once, along with units
-//! augmented later". A unit holds no level of its own, only which Augmentations it has (`super::Augmentation`): its
-//! amounts are read from its owner's current research levels ([`Levels`]) whenever its stats are, through
-//! [`Research`], so nothing on the unit goes stale when a level completes. The levels come from the technologies its
-//! owner completed at a Temple (slice M5-N3, [`Levels::of`]); a completed level takes the HP of every unit it changes
-//! along with its MaxHP (`Sim::complete_research`). A defeated player's units keep their research as they turn neutral,
-//! frozen at the defeat (design change 0379, `core/game_rules.md > On Defeat`; `Object::kept_research`), so nothing on
-//! them changes ([`Research::levels_of`]).
+//! Where a unit's amounts come from. A unit holds no level of its own, only which Augmentations it has
+//! (`super::Augmentation`): its amounts are read from its owner's current research levels ([`Levels`]) whenever its
+//! stats are, through [`Research`], so nothing on the unit goes stale when a level completes. The levels come from the
+//! technologies its owner completed at a Temple ([`Levels::of`]); a completed level takes the HP of every unit it
+//! changes along with its MaxHP (`Sim::complete_research`). A defeated player's units keep their research as they turn
+//! neutral, frozen at the defeat, so nothing on them changes ([`Research::levels_of`]).
 
 use crate::defs::ResearchLine;
 use crate::ids::PlayerId;
 use crate::object::Object;
 use crate::player::Player;
 
-/// A research level of one Augmentation's line (`factions/cults/structures/temple.md > Research (first set)`: "Each
-/// Augmentation has its own two-level improvement line"): a column of the effects table
-/// (`factions/cults/augmentation.md > Augmentation Effects`, `defs::AugmentationTable`).
+/// A research level of one Augmentation's line: a column of the effects table (`factions/cults/augmentation.md >
+/// Augmentation Effects`, `defs::AugmentationTable`).
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Level {
     /// "No research".
     #[default]
     NoResearch,
-    /// "Level 1 researched".
     L1,
-    /// "Level 2 researched".
     L2,
 }
 
@@ -52,10 +46,10 @@ impl Levels {
         metabolism: Level::NoResearch,
     };
 
-    /// `player`'s current levels (slice M5-N3, plan decision T74): each line's highest level among the technologies
-    /// the player has completed at a Temple (`Player::techs`), "No research" for a line without one. Here, and only
-    /// here, so that every accessor follows (module docs). It allocates nothing, and a player has at most the four
-    /// technologies; one without any is the common case, and costs a branch.
+    /// `player`'s current levels: each line's highest level among the technologies the player has completed at a Temple
+    /// (`Player::techs`), "No research" for a line without one. Here, and only here, so that every accessor follows
+    /// (module docs). It allocates nothing, and a player has at most the four technologies; one without any is the
+    /// common case, and costs a branch.
     pub fn of(player: &Player) -> Levels {
         if player.techs.is_empty() {
             return Levels::NONE;
@@ -124,8 +118,7 @@ impl<'a> Research<'a> {
     }
 
     /// The levels that apply to `o` (module docs): its owner's, or, once it is neutral, those of the defeated player
-    /// whose research it keeps (`Object::kept_research`, design change 0379), frozen at their defeat; none for an object
-    /// that has neither.
+    /// whose research it keeps, frozen at their defeat; none for an object that has neither.
     pub fn levels_of(self, o: &Object) -> Levels {
         self.levels(o.owner.or(o.kept_research))
     }

@@ -1,14 +1,10 @@
-//! The research invariant T1 (`Player::techs`, `QueueEntry::Research`; `core/tech_and_research.md > Research >
-//! Shared Rules`), the M5 plan's "techs come only from completed research":
-//! - a player holds a technology only with the one it requires, its line's previous level (5: "each requiring the
-//!   previous level");
-//! - no technology of a player's is both completed and queued, nor queued at more than one structure, or twice at one
-//!   (4: "a technology cannot be queued or in progress at more than one structure at the same time. Once completed, it
-//!   no longer appears in any research menu");
+//! The research invariant T1 (`Player::techs`, `QueueEntry::Research`; `core/tech_and_research.md > Research > Shared
+//! Rules`):
+//! - a player holds a technology only with the one it requires, its line's previous level;
+//! - no technology of a player's is both completed and queued, nor queued at more than one structure, or twice at one;
 //! - every technology queued is one its structure's type offers (`StructureDef::research`), at a structure with an
 //!   owner, who has completed its previous level (`core/tech_and_research.md > Tech Prerequisites > Research
-//!   Prerequisites`: "A next level can only be queued once the previous level has **completed**", and nothing takes a
-//!   completed one away).
+//!   Prerequisites`, and nothing takes a completed one away).
 
 use std::collections::BTreeSet;
 

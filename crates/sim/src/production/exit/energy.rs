@@ -1,6 +1,4 @@
-//! The portals' energy doorway — design change 0145 (`factions/colonists/structures/README.md > Portals > Portal Exits
-//! (energy doorway)`, which answers question Q0041 points 5 and 6): "At the centre of every portal is an energy doorway
-//! from which units emerge. Portals don't use exit sides".
+//! The portals' energy doorway (`factions/colonists/structures/README.md > Portals > Portal Exits (energy doorway)`).
 //!
 //! 1. **Materializing**: a finished unit appears at the portal's **centre** ([`EnergyDoorway::centre`]) and moves
 //!    straight out along its heading (`Mover::exit_heading`) until its box is clear of the footprint
@@ -8,38 +6,35 @@
 //! 2. **Open directions** ([`EnergyDoorway::is_open`]): a direction is open if the ray from the centre along it leaves
 //!    the footprint through an **open side**, one that the exit rule letters (`ExitRule::Centre`: the A sides),
 //!    wherever that side faces once the portal is placed (`crate::sides::sides`). The Robo Portal (AAAA): every
-//!    direction. The Bio Portal (AABB, top and right unturned): "a half-circle from pointing at the top-left corner
-//!    round to pointing at the bottom-right corner", turning and flipping with the building. Nothing here names a
-//!    portal: the open arc comes from the sides, so the Heavy and Star Portals will take this code with their own
-//!    letters. **The Director's reading**: a direction exactly on an end of the arc, a corner between an open and a
+//!    direction. The Bio Portal (AABB, top and right unturned), turning and flipping with the building. Nothing here
+//!    names a portal: the open arc comes from the sides, so the Heavy and Star Portals will take this code with their
+//!    own letters. **The Director's reading**: a direction exactly on an end of the arc, a corner between an open and a
 //!    closed side, is open ([`EnergyDoorway::arc_ends`]).
 //! 3. **The heading** ([`EnergyDoorway::heading`]), chosen when the unit is released:
 //!    - straight **towards the RallyPoint** (`Rally::point`: where the owner last saw an object) if that direction is
 //!      open and its way out is free;
-//!    - else "the nearest open direction in which it can get out" (**the Director's reading**): of the open
-//!      directions whose way out is free, the one at the smallest angle from the rally's, the clockwise one first
-//!      where two tie. The directions tried are the rally's itself, the ends of the arc and the [`HEADINGS`];
-//!    - with **no RallyPoint** (or one right at the centre): "a random open, unblocked direction (deterministic
-//!      random)": one of the open [`HEADINGS`] whose way out is free, drawn uniformly from the sim's Rng with
-//!      `Rng::below(n)`, and only when there are `n` ≥ 2 of them. **The resolution** is the 32 of [`HEADINGS`],
-//!      11.25° apart (the Director's: "a finite set ... is fine"): the Bio Portal has 17 open ones, its arc's ends
-//!      included, and the Robo Portal all 32.
+//!    - else (**the Director's reading**): of the open directions whose way out is free, the one at the smallest angle
+//!      from the rally's, the clockwise one first where two tie. The directions tried are the rally's itself, the ends
+//!      of the arc and the [`HEADINGS`];
+//!    - with **no RallyPoint** (or one right at the centre): one of the open [`HEADINGS`] whose way out is free, drawn
+//!      uniformly from the sim's Rng with `Rng::below(n)`, and only when there are `n` ≥ 2 of them. **The resolution**
+//!      is the 32 of [`HEADINGS`], 11.25° apart: the Bio Portal has 17 open ones, its arc's ends included, and the Robo
+//!      Portal all 32.
 //!    - **The way out is free** ([`EnergyDoorway::way_out_free`], the Director's reading): the unit's box, swept
 //!      straight from the centre along the direction to where it is clear of the footprint and one unit length (its
 //!      longer side) beyond, enters no solid tile of the true grid but the portal's own (structures, terrain, the
 //!      map's edge) and no unit of its layer.
 //! 4. **Can't get out**: if no open direction is free, the unit still comes out, along the nearest open direction to
-//!    the rally's (with none, a random open one). It walks out as far as there is room and stays there, "half out at
-//!    the edge of the footprint", a normal unit (selectable, attackable, able to attack).
+//!    the rally's (with none, a random open one). It walks out as far as there is room and stays there, a normal unit
+//!    (selectable, attackable, able to attack).
 //! 5. **The next unit** reaches 100% and waits fully inside while a unit the portal released is still in its doorway
-//!    (`Sim::release_unit`, as Exit Doorway rule 3), and is refunded if the portal is destroyed (design changes 0084
-//!    and 0085, `Sim::refund_production`).
+//!    (`Sim::release_unit`, as Exit Doorway rule 3), and is refunded if the portal is destroyed.
 //!
 //! **The exception** ([`EnergyDoorway::allows`], [`EnergyDoorway::box_clear`]): while the unit's box overlaps the
-//! footprint, the portal's own tiles don't block it, but for ground under them that it can't stand on (slice M5-Z1,
-//! `Frame::blocks`), and it never moves closer to the centre; every other blocked tile blocks it, and units block it
-//! and it blocks them, as ever. Its walk keeps it on its heading's ray, which leaves through an open side; invariant
-//! I2 checks that it does (`testing::invariants`).
+//! footprint, the portal's own tiles don't block it, but for ground under them that it can't stand on
+//! (`Frame::blocks`), and it never moves closer to the centre; every other blocked tile blocks it, and units block it
+//! and it blocks them, as ever. Its walk keeps it on its heading's ray, which leaves through an open side; invariant I2
+//! checks that it does (`testing::invariants`).
 
 use std::collections::BTreeMap;
 

@@ -34,8 +34,7 @@ fn the_builtin_rules_are_the_statics() {
     assert!(Generation::BUILTIN.is_builtin() && *Generation::BUILTIN.rules() == builtin);
 }
 
-/// A ruleset reads back as it was written (plan decision T66's data files, X2's export): the defs and the bases as
-/// maps by kind and by base, the rest by field name.
+/// A ruleset reads back as it was written: the defs and the bases as maps by kind and by base, the rest by field name.
 #[test]
 fn a_ruleset_reads_back_as_it_was_written() {
     let builtin = Ruleset::builtin();

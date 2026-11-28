@@ -86,10 +86,9 @@ fn order_lock(t: &mut TestSim, tick: Tick, target: ObjectId) {
     t.order_at(tick, P1, &[ROCKETMAN], OrderKind::TargetLock(target), false);
 }
 
-/// "the Rocketman aims at the target continuously for LockOnDuration": its order starts the lock, which counts a tick
-/// each phase 5e and is locked in the 48th, the Rocketman standing all the while and firing nothing; then "every
-/// missile it fires at that target is **homing**": its first leaves at the end of the first sequence that starts then
-/// (Aim 6, Firing 2), and hits; the next one a cycle (32 ticks) later.
+/// Its order starts the lock, which counts a tick each phase 5e and is locked in the 48th, the Rocketman standing all
+/// the while and firing nothing; then: its first leaves at the end of the first sequence that starts then (Aim 6,
+/// Firing 2), and hits; the next one a cycle (32 ticks) later.
 #[test]
 fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {
     let mut t = scene(320.0, None);
@@ -132,10 +131,8 @@ fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {
     );
 }
 
-/// "**No minimum range when locked** (user, 2026-11-25): locked homing missiles can be fired at **any distance** up to
-/// LockRange, even inside the normal attack's MinRange": a target 1 GU from the Rocketman's edge, inside its MinRange
-/// of 2, is fired at once locked; and (no walk into range) "Locked missiles can be fired from anywhere within
-/// LockRange": one 6.5 GU away, beyond its Range of 6, that player 1 sees, too.
+/// A target 1 GU from the Rocketman's edge, inside its MinRange of 2, is fired at once locked; and (no walk into
+/// range): one 6.5 GU away, beyond its Range of 6, that player 1 sees, too.
 #[test]
 fn locked_missiles_ignore_min_range_and_reach_lock_range() {
     for (east, spotter) in [(24.0 + gu(1.0), None), (24.0 + gu(6.5), Some(Vec2::new(700.0, 448.0)))] {
@@ -149,9 +146,9 @@ fn locked_missiles_ignore_min_range_and_reach_lock_range() {
     }
 }
 
-/// "the target leaves LockRange": the target walks east, seen all the way by player 1's other unit; the lock holds
-/// while its gap to the Rocketman is at most LockRange, 7 GU edge to edge, and breaks in the first phase 5e it is
-/// beyond; the order completes in the next tick's phase 5a and the Rocketman stands idle.
+/// The target walks east, seen all the way by player 1's other unit; the lock holds while its gap to the Rocketman is
+/// at most LockRange, 7 GU edge to edge, and breaks in the first phase 5e it is beyond; the order completes in the next
+/// tick's phase 5a and the Rocketman stands idle.
 #[test]
 fn the_lock_breaks_when_the_target_leaves_lock_range() {
     let mut t = scene(320.0, Some(Vec2::new(800.0, 512.0)));
@@ -177,10 +174,10 @@ fn the_lock_breaks_when_the_target_leaves_lock_range() {
     assert_eq!(t.pos(1), AT);
 }
 
-/// "the Rocketman loses vision of the target": a target 6.5 GU away, within LockRange but beyond the Rocketman's own
-/// sight, which player 1's other unit sees, locked onto; the other unit is taken out of the game, and the lock breaks
-/// in the first tick that player 1 doesn't see the target as it begins (the vision the tick before left, after the fog
-/// delay: `core/vision.md > Visible > Fog delay`), the target still where it stood, within LockRange.
+/// A target 6.5 GU away, within LockRange but beyond the Rocketman's own sight, which player 1's other unit sees,
+/// locked onto; the other unit is taken out of the game, and the lock breaks in the first tick that player 1 doesn't
+/// see the target as it begins (the vision the tick before left, after the fog delay: `core/vision.md > Visible > Fog
+/// delay`), the target still where it stood, within LockRange.
 #[test]
 fn the_lock_breaks_when_its_owner_loses_sight_of_the_target() {
     let east = 24.0 + gu(6.5);
@@ -207,8 +204,8 @@ fn the_lock_breaks_when_its_owner_loses_sight_of_the_target() {
     assert_eq!(current(&t), None);
 }
 
-/// "the Rocketman is given **any** order": a Move without Shift, while it locks, ends the lock in that tick's phase
-/// 5a, and the Rocketman walks; a lock onto another target replaces the one under way, which starts over.
+/// A Move without Shift, while it locks, ends the lock in that tick's phase 5a, and the Rocketman walks; a lock onto
+/// another target replaces the one under way, which starts over.
 #[test]
 fn any_order_breaks_the_lock() {
     let mut t = scene(320.0, None);
@@ -239,9 +236,8 @@ fn any_order_breaks_the_lock() {
     );
 }
 
-/// Design change 0438 (answering Q0171; plan decision T76): "a Shift-queued order waits behind the lock and runs when
-/// it ends": here as "the target dies" (taken out of the game through the removal path, the one of every death), which
-/// ends the lock and its order at once.
+/// A target removed from the game (through the removal path, the one of every death) ends the
+/// lock and its order at once.
 #[test]
 fn a_queued_order_waits_behind_the_lock_until_its_target_dies() {
     let mut t = scene(320.0, None);
@@ -290,8 +286,7 @@ fn a_locked_missile_in_firing_is_launched_homing_though_the_lock_breaks() {
     assert_eq!(launches(&t), [(first, true)]);
 }
 
-/// "**Target Lock can target structures** (user, 2026-11-26) as well as units": player 2's Arsenal, 2 × 2 tiles, its
-/// edge 300 su from the Rocketman's, is locked onto and hit.
+/// Player 2's Arsenal, 2 × 2 tiles, its edge 300 su from the Rocketman's, is locked onto and hit.
 #[test]
 fn a_lock_on_a_structure_hits_it() {
     let mut t = ScenarioBuilder::new(&open())
@@ -306,8 +301,8 @@ fn a_lock_on_a_structure_hits_it() {
     assert!(!hits_on(&t, TARGET).is_empty());
 }
 
-/// The gate: "The player orders Target Lock on one enemy unit" or structure: not on the player's own, nor on an object
-/// that can't be destroyed; only units whose type has a Target Lock take it, the others of a group ignore it.
+/// The gate or structure: not on the player's own, nor on an object that can't be destroyed; only units whose type has
+/// a Target Lock take it, the others of a group ignore it.
 #[test]
 fn only_a_rocketman_locks_and_only_onto_an_enemy() {
     let t = ScenarioBuilder::new(&open())

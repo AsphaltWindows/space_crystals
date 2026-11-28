@@ -1,19 +1,12 @@
-//! Hidden objects (plan decision T32): what an owned underground object keeps from the other players
-//! (`factions/syndicate/structures/README.md > Tunnel Expansions`: "Expansions are invisible to enemies without
-//! detection and can be walked over by surface units").
+//! Hidden objects: what an owned underground object keeps from the other players.
 //!
 //! - **The rule** ([`hidden_from`]): an object of an underground structure type (`StructureDef::underground`, the
 //!   Hideout so far) that has an owner is hidden from every other player. Its owner always knows it, and a neutral one
-//!   is hidden from nobody (`factions/syndicate/tunnels.md > Losing Tunnels`: "Neutral expansions are **no longer
-//!   hidden** (visible to everyone, no detection needed)"). It is a rule over objects, not over structure types: the
-//!   DrillUnits underground (design change 0219: "hidden from other players unless revealed by a detector") will add an
+//!   is hidden from nobody. It is a rule over objects, not over structure types: the DrillUnits underground will add an
 //!   arm for units, and detection a "revealed" term, here.
-//! - **A lowered pop-up turret** (slice M4-S2, `crate::popup`; `factions/syndicate/structures/laser_turret.md > Pop-up
-//!   rules`, design change 0296 point 1: "**Hidden only while fully lowered**: that is when it is invisible to enemies
-//!   without detection"): hidden the same way while it is fully lowered, and seen like any structure while it rises,
-//!   stands raised or retracts; a neutral one, always lowered, is hidden from nobody, as a neutral expansion
-//!   (`factions/syndicate/tunnels.md > Losing Tunnels`: "its lowered pop-up turrets included, which become visible at
-//!   once"). [`Hiding::of`] reads its state; [`Hiding::of_kind`], which has only a kind, never hides a turret.
+//! - **A lowered pop-up turret**: hidden the same way while it is fully lowered, and seen like any structure while it
+//!   rises, stands raised or retracts; a neutral one, always lowered, is hidden from nobody, as a neutral expansion.
+//!   [`Hiding::of`] reads its state; [`Hiding::of_kind`], which has only a kind, never hides a turret.
 //! - **Who asks it**: whether a player sees an object ([`PlayerVision::object_box_state`]: never Visible while hidden
 //!   from the player), which every question of the kind comes to: the targets of the behaviours
 //!   (`orders::world::World::sees`), of combat (`combat::phases`: `systems/combat.md > ValidTarget` 2) and of the
@@ -22,9 +15,8 @@
 //!   object's [`Hiding`] with them, and so does an object's death (`SimEvent::Died::hiding`, [`Hiding::of`] as it
 //!   died), for the client's filter of events (`space_crystals::viewer_events`), which shows no death to a player
 //!   it was hidden from. `Sim::hidden_from` asks it for tools and tests.
-//! - **Who doesn't**: damage resolution (`combat::damage`). Area damage still hits hidden objects
-//!   (`systems/combat.md > AoEDamage`, design change 0262, keeping 0218: "Syndicate expansions ... take their share
-//!   of any blast over them, even unseen"); a hit on the tick's list lands whatever its target's owner sees.
+//! - **Who doesn't**: damage resolution (`combat::damage`). Area damage still hits hidden objects; a hit on the tick's
+//!   list lands whatever its target's owner sees.
 //!
 //! [`PlayerVision::object_box_state`]: super::PlayerVision::object_box_state
 
@@ -51,19 +43,18 @@ impl Hiding {
     /// targeting, the records, the command gate, the deaths (`SimEvent::Died::hiding`) and the client (its `Sight`,
     /// and its filter of the sim's events, which takes each object's `Hiding::of` for its removal).
     pub fn of(object: &Object) -> Self {
-        // A pop-up turret while it is fully lowered, as an expansion (design change 0296 point 1: "Hidden only
-        // while fully lowered"; `popup::is_lowered`): by its state, which its kind doesn't tell.
+        // A pop-up turret while it is fully lowered, as an expansion: by its state, which its kind doesn't tell.
         match popup::is_lowered(object) {
             true => Self { owner: object.owner },
             false => Self::of_kind(object.kind, object.owner),
         }
     }
 
-    /// Whom an object of `kind` that `owner` owns is hidden from, by the same rule, the one [`Hiding::of`]
-    /// applies to a type and an owner. What outlives the object takes [`Hiding::of`] with it instead, as its death does
-    /// (`SimEvent::Died::hiding`, slice M4-V), so that an arm of the rule that asks more of the object than its type,
-    /// as a pop-up turret's while fully lowered does (`factions/syndicate/structures/laser_turret.md > Pop-up rules`),
-    /// holds there too.
+    /// Whom an object of `kind` that `owner` owns is hidden from, by the same rule, the one [`Hiding::of`] applies to a
+    /// type and an owner. What outlives the object takes [`Hiding::of`] with it instead, as its death does
+    /// (`SimEvent::Died::hiding`), so that an arm of the rule that asks more of the object than its type, as a pop-up
+    /// turret's while fully lowered does (`factions/syndicate/structures/laser_turret.md > Pop-up rules`), holds there
+    /// too.
     pub fn of_kind(kind: ObjectKind, owner: Option<PlayerId>) -> Self {
         let underground = (kind.def().structure.as_ref()).is_some_and(|structure| structure.underground);
         Self {

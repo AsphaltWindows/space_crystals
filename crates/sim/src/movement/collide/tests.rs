@@ -61,7 +61,7 @@ fn a_unit_going_round_on_its_lean_side_never_steps_back() {
             layer: Some(&layer),
             bodies: &bodies,
             me: 0,
-            // The lean chooses for a base that steps as before design change 0323; the others go by the near side.
+            // The lean chooses for a base that steps as before the others go by the near side.
             contact: crate::defs::ContactStep::Diagonal,
             door: None,
             lanes: &mut lanes,
@@ -77,10 +77,10 @@ fn a_unit_going_round_on_its_lean_side_never_steps_back() {
     assert!(pos.x < 500.0 && pos.y < 360.0, "{pos}");
 }
 
-/// `systems/units.md > UnitCollision > Units that already overlap`, for a pair that has no
-/// Drone in it: "The overlap rule is general". A Peacekeeper inside a Guard walks out of it at full speed, straight
-/// through, and the Guard isn't moved (nothing writes another unit's position). Once the two are apart the Guard
-/// is solid: sent back, the Peacekeeper goes round it and never enters its box again.
+/// `systems/units.md > UnitCollision > Units that already overlap`, for a pair that has no Drone in it. A Peacekeeper
+/// inside a Guard walks out of it at full speed, straight through, and the Guard isn't moved (nothing writes another
+/// unit's position). Once the two are apart the Guard is solid: sent back, the Peacekeeper goes round it and never
+/// enters its box again.
 #[test]
 fn a_unit_inside_another_walks_out_unhindered_and_is_blocked_once_apart() {
     let body = |id: u32, pos: Vec2, half: f32| Body {

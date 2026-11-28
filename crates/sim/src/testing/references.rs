@@ -59,18 +59,15 @@ pub fn referenced_ids(o: &Object) -> Vec<ObjectId> {
     ids.extend(o.schedule);
     // A relaying unit chain and an armed Prism units (`crate::relay`).
     ids.extend(crate::relay::references(o));
-    // Not a unit's lineage (`Object::lineage`, plan decision T56): its entries name the Halls that produced its
-    // Recruits, and they stay when a Hall is gone, the unit's points then being orphaned
-    // (`factions/cults/structures/recruitment_hall.md > On Destruction`: "Surviving units produced by this hall remain
-    // on the field and continue to count toward the global usage sum"). A lineage naming a Hall that is gone is the
-    // design's own state, not a reference the removal path left behind.
+    // Not a unit's lineage (`Object::lineage`): its entries name the Halls that produced its Recruits, and they stay
+    // when a Hall is gone, the unit's points then being orphaned. A lineage naming a Hall that is gone is the design's
+    // own state, not a reference the removal path left behind.
     ids
 }
 
-/// Every reference to an object that no longer exists, as `(holder, missing)` pairs ([`referenced_ids`]). The
-/// removal path (`Sim::remove_objects`) leaves none behind, but for the orders that outlive their targets
-/// (`orders::Order::outlives_target`, design changes 0134 and 0139) and a rally point on an object the holder's
-/// owner still has a record of: they go on until the owner sees its place.
+/// Every reference to an object that no longer exists, as `(holder, missing)` pairs ([`referenced_ids`]). The removal
+/// path (`Sim::remove_objects`) leaves none behind, but for the orders that outlive their targets and a rally point on
+/// an object the holder's owner still has a record of: they go on until the owner sees its place.
 pub fn dangling_references(sim: &Sim) -> Vec<(ObjectId, ObjectId)> {
     sim.objects()
         .flat_map(|o| {

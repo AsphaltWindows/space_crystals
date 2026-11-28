@@ -4,8 +4,8 @@
 use super::*;
 use crate::defs::ObjectKind;
 
-/// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]`: since design change 0205, thrust and
-/// drag ×1.5 of [`BEFORE_0205`], the same top speed.
+/// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]`, thrust and drag ×1.5 of [`BEFORE_0205`], the
+/// same top speed.
 const DRONE: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.9,
     omni_directional_acceleration: 0.3,
@@ -13,7 +13,7 @@ const DRONE: MovementAttrs = MovementAttrs::Drag {
     turn_rate: core::f32::consts::FRAC_PI_4,
 };
 
-/// The Drone's numbers before design change 0205 (slice M3-G to M3-K2), to measure what 0205 changed against.
+/// The Drone's earlier numbers, as a baseline to measure the current ones against.
 const BEFORE_0205: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.6,
     omni_directional_acceleration: 0.2,
@@ -73,10 +73,9 @@ fn these_are_the_drone_s_numbers() {
     assert_eq!(unit.movement, DRONE);
 }
 
-/// `systems/units.md > DragMovement`: top speed is where thrust and drag balance, `(Omni + Forward) / DragRatio`;
-/// a HoverVehicle's DragRatio is doubled on Rugged terrain, which halves it (design change 0039, unchanged by 0205:
-/// "Rugged terrain still doubles drag"). Only DragMovement units have the model, and a mode that slows the unit
-/// scales its thrust.
+/// `systems/units.md > DragMovement`: top speed is where thrust and drag balance, `(Omni + Forward) / DragRatio`; a
+/// HoverVehicle's DragRatio is doubled on Rugged terrain, which halves it. Only DragMovement units have the model, and
+/// a mode that slows the unit scales its thrust.
 #[test]
 fn top_speed_is_where_thrust_and_drag_balance() {
     let (open, rugged) = (drone(false), drone(true));
@@ -90,7 +89,7 @@ fn top_speed_is_where_thrust_and_drag_balance() {
     );
     let slowed = Drag::of(&DRONE, 0.5, false).unwrap();
     assert!((slowed.top - 4.0).abs() < 1e-4 && (slowed.omni - 0.15).abs() < 1e-6);
-    // Design change 0205 kept the top speed: on either ground it is the one the numbers before it gave.
+    // kept the top speed: on either ground it is the one the numbers before it gave.
     for rugged in [false, true] {
         let before = Drag::of(&BEFORE_0205, 1.0, rugged).unwrap();
         assert!((drone(rugged).top - before.top).abs() < 1e-4);
@@ -127,13 +126,11 @@ fn the_thrust_is_omni_any_way_plus_forward_along_the_facing() {
     }
 }
 
-/// The scheme from rest, facing the way it goes: `v ← v + 1.2 − 0.15 v` gives 1.2, 2.22, 3.087, …, and
-/// `8 × (1 − 0.85ⁿ)` after `n` ticks: within 1 % of 8 after 29 (plan decision T25).
+/// The scheme from rest, facing the way it goes: `v ← v + 1.2 − 0.15 v` gives 1.2, 2.22, 3.087, …, and `8 × (1 −
+/// 0.85ⁿ)` after `n` ticks: within 1 % of 8 after 29.
 ///
-/// Design change 0205: "The Drone gets to about 65% of it after ~7 frames instead of 10, and close to full speed
-/// after ~20 frames instead of ~30." Measured: 67.9 % of its top speed after 7 ticks and 96.1 % after 20 (80.3 %
-/// after 10), where the numbers before 0205 gave 52.2 % and 87.8 % (65.1 % after 10, 95.8 % after 30, within 1 %
-/// after 44).
+/// Measured: 67.9 % of its top speed after 7 ticks and 96.1 % after 20 (80.3 % after 10), where the baseline numbers
+/// gave 52.2 % and 87.8 % (65.1 % after 10, 95.8 % after 30, within 1 % after 44).
 #[test]
 fn from_rest_the_speed_follows_the_scheme_to_its_equilibrium() {
     let model = drone(false);
@@ -149,7 +146,7 @@ fn from_rest_the_speed_follows_the_scheme_to_its_equilibrium() {
     let within_1_percent = speeds.iter().position(|&s| s >= 7.92).expect("it gets there") + 1;
     assert_eq!(within_1_percent, 29);
     assert!(speeds.iter().all(|&s| s <= 8.0));
-    // 0205: about 65 % after 7 ticks, close to full speed after 20.
+    // About 65 % after 7 ticks, close to full speed after 20.
     let share = |speeds: &[f32], tick: usize| speeds[tick - 1] / 8.0;
     assert!((0.65..=0.70).contains(&share(&speeds, 7)), "{}", share(&speeds, 7));
     assert!(share(&speeds, 20) >= 0.96, "{}", share(&speeds, 20));
@@ -171,9 +168,8 @@ fn from_rest_the_speed_follows_the_scheme_to_its_equilibrium() {
 /// On its way to a goal it plans with [`PLANNED_BRAKE`] of that thrust, 27 su and 10 ticks, and begins to brake
 /// a step before: 35 su from its goal.
 ///
-/// Design change 0205's Verification, "It stops with less drift than before": measured, 25.5 su in 9 ticks
-/// stopped, where the numbers before it gave 41.5 su in 15 ticks (the bound was 42 su and 16 ticks, 51 su before
-/// the goal, and 13 su and 8 ticks on Rugged terrain).
+/// Measured, 25.5 su in 9 ticks stopped, where the numbers before it gave 41.5 su in 15 ticks (the
+/// bound was 42 su and 16 ticks, 51 su before the goal, and 13 su and 8 ticks on Rugged terrain).
 #[test]
 fn the_stopping_distance_from_top_speed_is_within_the_documented_bound() {
     let model = drone(false);
@@ -274,8 +270,7 @@ fn degenerate_numbers_give_finite_speeds() {
     assert_eq!(approach_speed(0.0, 0.9, 0.2, 8.0), 0.0);
 }
 
-/// `factions/gdo/units/hornet.md > Placeholder stats`: "ForwardAcceleration 0.8; OmniDirectionalAcceleration
-/// 0.1; DragRatio 0.1 (top speed 9 su/frame); TurnRate 8°/frame", an air HoverCraft's.
+/// `factions/gdo/units/hornet.md > Placeholder stats`, an air HoverCraft's.
 const HORNET: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.8,
     omni_directional_acceleration: 0.1,
@@ -358,11 +353,10 @@ fn these_are_the_hornet_s_numbers_and_its_base_brakes_by_drag() {
     assert!((hornet(true).top - 9.0).abs() < 1e-4);
 }
 
-/// `systems/units.md > DragMovement`: "Air units [...] relying on drag alone to stop". From top speed a
-/// Hornet without a goal drifts to rest by its drag alone, `v ← 0.9 v`, about as far as its DragRatio gives (`v ×
-/// keep / (1 − keep)`, 81 su): 80 su in 42 ticks, until a tick's thrust holds it still. Braking with its thrust, as a
-/// ground hover unit does (`v ← 0.9 v − 0.1`), it would stop within 60 su in 21 ticks; and the Drone still does,
-/// within 26 su in 9 ticks.
+/// `systems/units.md > DragMovement`. From top speed a Hornet without a goal drifts to rest by its drag alone, `v ← 0.9
+/// v`, about as far as its DragRatio gives (`v × keep / (1 − keep)`, 81 su): 80 su in 42 ticks, until a tick's thrust
+/// holds it still. Braking with its thrust, as a ground hover unit does (`v ← 0.9 v − 0.1`), it would stop within 60 su
+/// in 21 ticks; and the Drone still does, within 26 su in 9 ticks.
 #[test]
 fn an_air_hovercraft_drifts_to_rest_by_drag_alone() {
     let model = hornet(true);

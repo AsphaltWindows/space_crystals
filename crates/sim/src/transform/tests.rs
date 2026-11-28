@@ -120,9 +120,9 @@ fn progress_counts_whole_frames_up_to_the_warp_in_time() {
     assert!(t.advance(RATIO_ONE) && t.progress.elapsed == u32::MAX && t.frames_done() == 320);
 }
 
-/// `factions/colonists/economy.md > HP/Shields Interpolation`: "HP = Beacon MaxHP + (Building MaxHP - Beacon MaxHP) x
-/// progress", the same for Shields, at 0, 25, 50 and 100% of each WarpInTime: a Robo Portal at 50% has 360 HP and 15
-/// Shields (the plan's example). Once complete, the maxima are the building's own.
+/// `factions/colonists/economy.md > HP/Shields Interpolation`, the same for Shields, at 0, 25, 50 and 100% of each
+/// WarpInTime: a Robo Portal at 50% has 360 HP and 15 Shields. Once complete, the maxima are the
+/// building's own.
 #[test]
 fn the_maxima_interpolate_by_the_formulas() {
     let cases = [
@@ -147,8 +147,8 @@ fn the_maxima_interpolate_by_the_formulas() {
     }
 }
 
-/// Design change 0110: each frame, "current += (newMax − oldMax)". Undamaged, it stays exactly at the maximum;
-/// damaged, it keeps the damage; a maximum that falls takes it down by as much, but doesn't kill.
+/// each frame. Undamaged, it stays exactly at the maximum; damaged, it keeps the damage; a maximum that falls takes it
+/// down by as much, but doesn't kill.
 #[test]
 fn the_current_value_follows_its_maximum() {
     assert_eq!(follow_max(120.0, 120.0, 120.75), 120.75);
@@ -180,10 +180,8 @@ fn follow(t: &mut Transform, (from, to): (f32, f32), mut hp: f32, frames: u32) -
     hp
 }
 
-/// Design change 0110's Verification, to the HP: "Drone at 10/20 HP deploys undisturbed: completes at 110/120"; "Hit
-/// a deploying Beacon for 30 at 50%: shows 40/70, completes at 90/120" (a deployment of 48 frames,
-/// `factions/colonists/economy.md > Beacon Deployment`: 3 seconds); "Same arithmetic for a Warp In (Beacon 120 → target
-/// MaxHP)": a Beacon 40 short of its 120 is 40 short of each building's MaxHP once warped in, exactly.
+/// To the HP (a deployment of 48 frames, `factions/colonists/economy.md > Beacon Deployment`: 3
+/// seconds): a Beacon 40 short of its 120 is 40 short of each building's MaxHP once warped in, exactly.
 #[test]
 fn damage_is_carried_through_unchanged() {
     let deploying = || Transform {
@@ -206,9 +204,8 @@ fn damage_is_carried_through_unchanged() {
     }
 }
 
-/// Design change 0111: a cancel restores the old maxima with "the same fraction of HP and Shields", "original_max ×
-/// current_before ÷ max_before"; its Verification: "Cancel a deploy at 90/120 → Drone 15/20", "Cancel a Warp In at
-/// 50% HP → Beacon 60/120". The minimum of 1 HP ([`MIN_HP_AFTER_CANCEL`]) is the cancel's (`tests/warp_in/`).
+/// A cancel restores the old maxima. The minimum of 1 HP ([`MIN_HP_AFTER_CANCEL`]) is the
+/// cancel's (`tests/warp_in/`).
 #[test]
 fn a_cancel_keeps_the_fraction() {
     assert_eq!(keep_fraction(90.0, 120.0, 20.0), 15.0, "the deployment's example");
@@ -230,11 +227,11 @@ fn a_cancel_keeps_the_fraction() {
     );
 }
 
-/// Design change 0121 ([`warp_in_footprint`]): on a 2 × 2 Beacon at (8, 6), in every one of the 16 orientations, an
-/// Egress Node covers the Beacon's own tiles and a Robo Portal one tile beyond them all round; a Bio Portal covers
-/// the Beacon and one extra column and row, at the bottom-right unturned, moved by the flips and turns as the
-/// building's sides are (flipped first, then turned clockwise). Each footprint carries its orientation, and has its
-/// size turned. A unit has none, and a Beacon at the edge of the tile coordinates gives one without overflowing.
+/// ([`warp_in_footprint`]): on a 2 × 2 Beacon at (8, 6), in every one of the 16 orientations, an Egress Node covers the
+/// Beacon's own tiles and a Robo Portal one tile beyond them all round; a Bio Portal covers the Beacon and one extra
+/// column and row, at the bottom-right unturned, moved by the flips and turns as the building's sides are (flipped
+/// first, then turned clockwise). Each footprint carries its orientation, and has its size turned. A unit has none, and
+/// a Beacon at the edge of the tile coordinates gives one without overflowing.
 #[test]
 fn the_warp_in_footprint_follows_the_beacon_and_the_orientation() {
     use crate::object::Rotation::{R0, R90, R180, R270};
@@ -326,8 +323,8 @@ fn the_hash_covers_every_field() {
     }
 }
 
-/// A transformation keeps its progress as a [`Progress`] (plan decision T54), and its files and its hash are as they
-/// were: the frames done and the total stand among its other fields, in the same order, and a file of before loads.
+/// A transformation keeps its progress as a [`Progress`], and its files and its hash are as they were: the frames done
+/// and the total stand among its other fields, in the same order, and a file of before loads.
 #[test]
 fn its_file_and_its_hash_are_as_before_the_progress() {
     let t = Transform {

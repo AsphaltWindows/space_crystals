@@ -1,11 +1,9 @@
-//! Power — `factions/gdo/overview.md > GDOResources > Power`: "Each GDO building has a static Power value —
-//! positive for generators, negative for consumers. The player's total Power is the sum across all owned
-//! buildings." When it is negative, the consumers work slower, at the speed ratio.
+//! Power — `factions/gdo/overview.md > GDOResources > Power` When it is negative, the consumers work slower, at the
+//! speed ratio.
 //!
-//! Derived from the objects, never stored (plan decision T7): a structure counts from the tick it is placed until
-//! the tick it is destroyed (design change 0089, point 4), simply because it is among the objects in between. The
-//! tick of its placement counts and the tick of its destruction doesn't: the economy phase runs after the tick's
-//! commands and deaths (plan decision T5, which 0089 confirms).
+//! Derived from the objects, never stored: a structure counts from the tick it is placed until the tick it is
+//! destroyed, simply because it is among the objects in between. The tick of its placement counts and the tick of its
+//! destruction doesn't: the economy phase runs after the tick's commands and deaths.
 
 use std::collections::BTreeMap;
 
@@ -13,12 +11,11 @@ use crate::defs::ObjectKind;
 use crate::ids::PlayerId;
 use crate::object::Object;
 
-/// 100% in the fixed point of speed ratios and progress (plan decision T6): a structure working at full speed
-/// advances its progress by `RATIO_ONE` a tick, one at a ratio `r` by `r`.
+/// 100% in the fixed point of speed ratios and progress: a structure working at full speed advances its progress by
+/// `RATIO_ONE` a tick, one at a ratio `r` by `r`.
 pub const RATIO_ONE: u32 = 1 << 16;
 
-/// A player's power: the two totals the HUD shows, consumed / generated (design change 0090: "used / available"),
-/// and the speed ratio that follows from them.
+/// A player's power: the two totals the HUD shows, consumed / generated, and the speed ratio that follows from them.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct PowerSummary {
     /// "available": the Power of the player's structures with a positive Power, added up.
@@ -37,10 +34,9 @@ impl PowerSummary {
         }
     }
 
-    /// `> Power > Speed ratio`: "generated power ÷ consumed power, capped at 100%", in [`RATIO_ONE`]s: `RATIO_ONE`
-    /// without consumers, 0 with nothing generated. Rounded up (plan decision T6), so that a ratio given exactly
-    /// takes the exact number of ticks: a 48-tick cycle at 30/51 ends in tick 82 (48 × 51/30 = 81.6), five of them
-    /// in tick 408.
+    /// `> Power > Speed ratio`, in [`RATIO_ONE`]s: `RATIO_ONE` without consumers, 0 with nothing generated. Rounded up,
+    /// so that a ratio given exactly takes the exact number of ticks: a 48-tick cycle at 30/51 ends in tick 82 (48 ×
+    /// 51/30 = 81.6), five of them in tick 408.
     pub fn ratio(&self) -> u32 {
         if self.consumed == 0 {
             return RATIO_ONE;
@@ -49,17 +45,17 @@ impl PowerSummary {
         ratio.min(u64::from(RATIO_ONE)) as u32
     }
 
-    /// Whether the player uses more than it generates: negative power, which the HUD shows in red (design change
-    /// 0090) and which slows the consumers.
+    /// Whether the player uses more than it generates: negative power, which the HUD shows in red and which slows the
+    /// consumers.
     pub fn is_negative(&self) -> bool {
         self.consumed > self.generated
     }
 
-    /// The speed at which a structure of `kind` works for this player, in [`RATIO_ONE`]s:
-    /// a consumer, a structure of negative Power (the Extraction Facility's plate construction, the Barracks'
-    /// production), at the [`PowerSummary::ratio`]; any other at full speed, "power producers are never slowed"
-    /// (the Deployment Center builds at full speed at negative power). The plates' mining follows its own rule
-    /// (`factions/gdo/economy.md > ExtractionPlate > PowerPenalty`), which is the ratio as well.
+    /// The speed at which a structure of `kind` works for this player, in [`RATIO_ONE`]s: a consumer, a structure of
+    /// negative Power (the Extraction Facility's plate construction, the Barracks' production), at the
+    /// [`PowerSummary::ratio`]; any other at full speed (the Deployment Center builds at full speed at negative power).
+    /// The plates' mining follows its own rule (`factions/gdo/economy.md > ExtractionPlate > PowerPenalty`), which is
+    /// the ratio as well.
     pub fn speed(&self, kind: ObjectKind) -> u32 {
         match kind.def().structure.as_ref() {
             Some(structure) if structure.power < 0 => self.ratio(),
@@ -101,7 +97,7 @@ mod tests {
         PowerSummary { generated, consumed }
     }
 
-    /// `> Power > Speed ratio`: generated ÷ consumed, capped at 100%, rounded up in 1/65536 (plan decision T6).
+    /// `> Power > Speed ratio`: generated ÷ consumed, capped at 100%, rounded up in 1/65536.
     #[test]
     fn the_ratio_is_generated_over_consumed_capped_and_rounded_up() {
         // The opening baseline's all-in Barracks: 30 generated, 51 consumed, ≈ 59%.
@@ -116,8 +112,7 @@ mod tests {
         assert_eq!(power(u32::MAX, 1).ratio(), RATIO_ONE);
     }
 
-    /// Design change 0089: producers are never slowed, consumers are; 0090: negative power is consumption over
-    /// generation.
+    /// producers are never slowed, consumers are; negative power is consumption over generation.
     #[test]
     fn only_consumers_are_slowed() {
         let short = power(30, 51);

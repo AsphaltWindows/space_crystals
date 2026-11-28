@@ -2,10 +2,8 @@
 //! 5.6`.
 //!
 //! The rules are `systems/controls/command_behaviors.md > MovingToLocation`: `systems/controls/command_behaviors.md >
-//! Failure` (design change 0024: stuck after `tuning::movement::Movement::stuck_ticks`, `Movement::max_repaths`
-//! attempts at another route after `REPATH_WAITS`, then give up) and `systems/controls/command_behaviors.md > Occupied
-//! target location` (design change 0026, `tuning::movement::Movement::occupied_arrival_gu`). Two moving units that
-//! block each other for good both end `Failed` (design change 0022: moving units never yield or swap).
+//! Failure` and `systems/controls/command_behaviors.md > Occupied target location`. Two moving units that block each
+//! other for good both end `Failed`.
 
 use glam::Vec2;
 
@@ -57,12 +55,12 @@ fn shared_progress(blocker: &Body) -> Option<Tick> {
 /// engages; the unit's own index and `blocker` index it. (The check is a few comparisons, so it runs in every tick
 /// the unit is blocked.)
 ///
-/// **A queueing unit goes round** (`systems/units.md > UnitCollision > Ground Collision`: "Moving units must
-/// pathfind around occupied space"; `systems/controls/command_behaviors.md > AttackingObject > Blocked by its own
-/// side`, "Farther out"). A unit behind its owner's firing line stood out of range for as long as the target lived,
-/// with open ground on both sides (`docs/playtest/m3.md`: the last of four Peacekeepers on a building). The units ahead
-/// of it won't move on while the target stands, so there is nothing to wait for. It takes a detour round the row
-/// they stand in ([`round::detour`]; a path request would bring back the path it has, the row is in no grid):
+/// **A queueing unit goes round** (`systems/units.md > UnitCollision > Ground Collision`;
+/// `systems/controls/command_behaviors.md > AttackingObject > Blocked by its own side`, "Farther out"). A unit behind
+/// its owner's firing line stood out of range for as long as the target lived, with open ground on both sides
+/// (`docs/playtest/m3.md`: the last of four Peacekeepers on a building). The units ahead of it won't move on while the
+/// target stands, so there is nothing to wait for. It takes a detour round the row they stand in ([`round::detour`]; a
+/// path request would bring back the path it has, the row is in no grid):
 /// - **When**: on the schedule of the re-routes (stuck, and the wait of `Mover::recovery_due` over), or already after
 ///   `Movement::jammed_ticks` without a way forward behind a unit that has no goal of its own (it stands in range and
 ///   will not move on), as the occupied-target rule has it.
@@ -73,12 +71,10 @@ fn shared_progress(blocker: &Body) -> Option<Tick> {
 ///   took the place the unit went for. That says nothing about room, so the next attempt doesn't count, and goes
 ///   by the nearer end, round the newcomer. Each lost race is a unit that found its place, so they are at most as
 ///   many as the units: eight in a column all get into range (`tests/attack_behind_friends/`).
-/// - **No way round, or no attempt left** (design change 0223, answering question Q0057 point 2: "If there isn't,
-///   the normal Failure rule applies ... it does not wait behind the blockers indefinitely"): an attempt that
-///   finds no way round counts all the same, and once none is left the unit gives up as any stuck unit does, still
-///   stuck `STUCK_TICKS` after its last attempt ([`after_move`], rule 5). The behaviour then gives the target up
-///   (`systems/controls/command_behaviors.md > AttackingObject > Failure`). Until 0223 such a unit stood behind the row
-///   for as long as the target lived.
+/// - **No way round, or no attempt left**: an attempt that finds no way round counts all the same, and once none is
+///   left the unit gives up as any stuck unit does, still stuck `STUCK_TICKS` after its last attempt ([`after_move`],
+///   rule 5). The behaviour then gives the target up (`systems/controls/command_behaviors.md > AttackingObject >
+///   Failure`).
 fn queues_behind(chased: Option<&Chased>, engaged: &[Option<ObjectId>], world: &World, blocker: Option<usize>) -> bool {
     let (Some(chased), Some(blocker)) = (chased, blocker) else {
         return false;
@@ -128,28 +124,23 @@ fn avoid_group(pos: Vec2, mover: &mut Mover, bodies: &[Body], group: u32) {
     }
 }
 
-/// `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location` (design changes 0026 and
-/// 0169): whether the unit at `pos` (its shape `shape` there), blocked by `blocker` this tick, counts as arrived. It is
-/// within `Movement::occupied_arrival_gu` (3 grid units) of its destination, and the unit in its way isn't moving and
-/// won't move for it.
-/// - **An object goal** (`systems/controls/command_behaviors.md > MovingToObject > Completion`, "Blocked near the
-///   target"; design changes 0032, 0033 and 0169): the same rule and radius, measured as the gap between the unit's
-///   shape and the object's (`chased`). What reaching it means is the behaviour's: a followed unit is waited for, a
-///   static target completes the order.
+/// `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`: whether the unit at `pos`
+/// (its shape `shape` there), blocked by `blocker` this tick, counts as arrived. It is within
+/// `Movement::occupied_arrival_gu` (3 grid units) of its destination, and the unit in its way isn't moving and won't
+/// move for it.
+/// - **An object goal**: the same rule and radius, measured as the gap between the unit's shape and the object's
+///   (`chased`). What reaching it means is the behaviour's: a followed unit is waited for, a static target completes
+///   the order.
 /// - **Yielding comes first**: a blocker that yields to this unit has been asked to step
 ///   aside, and a unit whose blocker steps aside isn't stuck. So the rule is for blockers that stay: units that
 ///   arrived with its own group order, units on Hold, busy units, enemies, units that can't move, and a
 ///   yielding unit that found no room.
-/// - **Timing** (the design leaves it open; 0026's Verification says "straight away, with no re-route attempts"): when
-///   the unit is stuck (`Mover::is_stuck`, 24 ticks), which is 8 ticks before its first attempt at another route; or
-///   already when it found no way forward for `Movement::jammed_ticks` in a row behind a unit that has no goal of its
-///   own, which will never move on. So it never re-routes here.
-/// - **Not on a leg that presses on** (`Mover::presses_on`; design change 0315,
-///   `factions/syndicate/units/agent.md > Gathering > Gathering rules`, "Waiting at the hatch": until an Agent is
-///   within reach of the hatch "it is never 'arrived' [...] and is exempt from MovingToLocation's 'blocked near the
-///   target by standing units counts as arrived' rule"). Such a unit goes on by rules 2 to 5: it steers, looks for
-///   other routes, and fails when none is left; its behaviour then begins the leg again
-///   (`orders::gather::legs::return_leg`).
+/// - **Timing** (the design leaves it open): when the unit is stuck (`Mover::is_stuck`, 24
+///   ticks), which is 8 ticks before its first attempt at another route; or already when it found no way forward for
+///   `Movement::jammed_ticks` in a row behind a unit that has no goal of its own, which will never move on. So it never
+///   re-routes here.
+/// - **Not on a leg that presses on**. Such a unit goes on by rules 2 to 5: it steers, looks for other routes, and
+///   fails when none is left; its behaviour then begins the leg again (`orders::gather::legs::return_leg`).
 fn target_is_occupied(
     pos: Vec2,
     shape: Shape,
@@ -191,8 +182,8 @@ fn target_is_occupied(
 /// deadlock alive.)
 ///
 /// In order:
-/// 1. **Occupied target** ([`target_is_occupied`], design change 0026): the unit has `Arrived`.
-/// 2. Not **stuck** (`Mover::is_stuck`, design change 0024: `STUCK_TICKS` without getting closer): carry on.
+/// 1. **Occupied target**: the unit has `Arrived`.
+/// 2. Not **stuck**: carry on.
 /// 3. **Queueing** ([`queues_behind`]): a unit chasing its attack's target behind its owner's attackers asks for
 ///    no other route. When an attempt is due it goes round the row they stand in instead
 ///    ([`round::detour`]). With no attempt left it gives up by rule 5, like any unit.
@@ -206,8 +197,7 @@ fn target_is_occupied(
 ///    next to units to conclude that there is no way.
 /// 5. No attempt left, and still stuck `STUCK_TICKS` after the last one: `Failed`. The behaviour stops and completes
 ///    (`systems/controls/command_behaviors.md > Failure`). A unit that never gets on looks for another route 32, 48 and
-///    80 ticks after its last progress and fails at 104 (`tuning::movement::Movement::give_up_ticks`, 6.5 s: 0024's
-///    "about 7 s").
+///    80 ticks after its last progress and fails at 104 (`tuning::movement::Movement::give_up_ticks`, 6.5 s).
 ///
 /// A unit due for 4 or 5 that touches no unit in this tick (it stepped around one) waits up to
 /// `Movement::stuck_grace_ticks` to meet its blocker again, so that rules 1 and 4 can see it.
@@ -333,9 +323,9 @@ mod tests {
         assert!(leads(&mover));
     }
 
-    /// `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`, and design change 0315's
-    /// exemption from it (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, "Waiting at the hatch"):
-    /// stuck behind a standing unit within 3 grid units of its goal, a unit has arrived, unless its leg presses on.
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`, and's exemption from it
+    /// (`factions/syndicate/units/agent.md > Gathering > Gathering rules`): stuck behind a standing unit within 3 grid
+    /// units of its goal, a unit has arrived, unless its leg presses on.
     #[test]
     fn a_leg_that_presses_on_never_arrives_behind_a_standing_unit() {
         let tuning = &rules().tuning.movement;

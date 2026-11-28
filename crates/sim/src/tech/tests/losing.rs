@@ -1,14 +1,10 @@
-//! Losing a prerequisite (design change 0335; `core/tech_and_research.md > Tech Prerequisites > Research
-//! Prerequisites`: "The general principle: **losing a prerequisite never cancels or disables anything already started
-//! or finished**, for structures, units and research alike"; `core/tech_and_research.md > Tech Prerequisites > Losing a
-//! Prerequisite`: "Already-completed structures that required it keep functioning normally. Constructions already
-//! started (including GDO buildings in progress or ReadyToPlace) continue and can be completed/placed normally"), one
-//! table for the four factions. Each case is work behind a prerequisite, under way or done, as player 1 loses their
-//! only structure of the kind it requires (a debug removal stands for a destruction); the work is then done in full,
-//! and nothing is cancelled, refunded nor failed: the gate checks the prerequisite as the work starts, and nothing
-//! checks it again (`crate::tech`). An order given and paid whose work hasn't started, a builder still on its way to
-//! its site or a Build queued behind another order, goes on as work started (the plan's reading, `Sim::check_build`:
-//! a worker's Build is checked as it is ordered, which is when it is paid; its arrival doesn't check again).
+//! Losing a prerequisite, one table for the four factions. Each case is work behind a prerequisite, under way or done,
+//! as player 1 loses their only structure of the kind it requires (a debug removal stands for a destruction); the work
+//! is then done in full, and nothing is cancelled, refunded nor failed: the gate checks the prerequisite as the work
+//! starts, and nothing checks it again (`crate::tech`). An order given and paid whose work hasn't started, a builder
+//! still on its way to its site or a Build queued behind another order, goes on as work started (`Sim::check_build`:
+//! a worker's Build is checked as it is ordered, which is when it is paid; its arrival doesn't
+//! check again).
 //!
 //! The cases tested elsewhere are left out: the GDO's building in progress and units in production ([`super`]), and
 //! the Field Engineers queued as the Career Campus is lost (`crates/sim/tests/field_engineer/prerequisites.rs`); the
@@ -158,8 +154,7 @@ fn build(units: &[u32], kind: ObjectKind, origin: TilePos, queue: bool) -> Comma
     order(units, kind, queue)
 }
 
-/// The GDO's: the Career Campus's Barracks (`factions/gdo/structures/career_campus.md`: "TechPrerequisite - player owns
-/// at least one Barracks"; slice M5-N9).
+/// The GDO's: the Career Campus's Barracks (`factions/gdo/structures/career_campus.md`).
 const GDO: [Case; 1] = [Case {
     name: "GDO: a Career Campus ReadyToPlace at its Deployment Center, placed after the loss",
     game: gdo_construction,
@@ -215,9 +210,8 @@ fn colonists_warp_in() -> Game {
     Game(t, ObjectId(2), defs)
 }
 
-/// The Syndicate's: the Laser Turret's Optics Lab (`factions/syndicate/structures/laser_turret.md`: "TechPrerequisite -
-/// player owns at least one Optics Lab"), and a test one on the Tunnel an Agent builds. The Tunnel's own queues hold
-/// nothing behind a prerequisite (its eject queue; one operation at a time).
+/// The Syndicate's: the Laser Turret's Optics Lab, and a test one on the Tunnel an Agent builds. The Tunnel's own
+/// queues hold nothing behind a prerequisite (its eject queue; one operation at a time).
 const SYNDICATE: [Case; 2] = [
     Case {
         name: "Syndicate: a Laser Turret under construction in its Tunnel's operation slot, complete and active",
@@ -268,9 +262,7 @@ const SITE: TilePos = TilePos::new(20, 14);
 /// The Recruits of [`cults`] round [`SITE`].
 const GROUP: [u32; 4] = [3, 4, 5, 6];
 
-/// The Cults': the Gunworks' Armory (`factions/cults/structures/gunworks.md`: "TechPrerequisite - player owns at least
-/// one Armory") and the Armory's Storage (`factions/cults/structures/armory.md`: "TechPrerequisite - player owns at
-/// least one Storage").
+/// The Cults': the Gunworks' Armory and the Armory's Storage.
 const CULTS: [Case; 4] = [
     Case {
         name: "Cults: a site under construction, its builders stopped and sent back by an Assist after the loss",

@@ -1,24 +1,18 @@
-//! A runway (`ExitRule::Runway`, plan decision T71): the Airstrip's, where its aircraft take off
-//! (`factions/cults/structures/airstrip.md > Production`: "A finished aircraft **takes off from the Airstrip** to its
-//! RallyPoint; Cults aircraft (so far) never land back"). They use no doorway: "Aircraft and units released underground
-//! ... are not covered by this rule" (`core/entities.md > Structure Type > Exit Doorway`), so nothing on the runway
-//! holds the next one back, and the building never pauses (`Sim::step_holding`).
+//! A runway (`ExitRule::Runway`): the Airstrip's, where its aircraft take off. They use no doorway (`core/entities.md
+//! > Structure Type > Exit Doorway`), so nothing on the runway holds the next one back, and the building never pauses
+//! (`Sim::step_holding`).
 //!
 //! - **The runway** ([`Runway::of`]) runs between the middles of its two ends, the sides its rule letters `from` and
 //!   `toward` (the Airstrip's B and C, its short sides), wherever they face once the building is placed
 //!   (`crate::sides::sides`).
-//! - **The start** ([`Runway::start`]): `factions/cults/units/sparrow.md > Flight rules`: "**Takeoff**: it appears
-//!   over the runway's B end facing C at IdleSpeed and speeds up along the runway" (design change 0354 point 3). It
-//!   appears with its silhouette wholly over the runway, against the `from` end, centred across it: **Placeholder (not
-//!   in the design: where over the end it appears)**, read from "a finished aircraft is placed **directly on the
-//!   runway**" (`factions/cults/structures/airstrip.md > Placeholder stats`).
+//! - **The start** ([`Runway::start`]): `factions/cults/units/sparrow.md > Flight rules`. It appears with its
+//!   silhouette wholly over the runway, against the `from` end, centred across it: **Placeholder (not in the design:
+//!   where over the end it appears)**, read from (`factions/cults/structures/airstrip.md > Placeholder stats`).
 //! - **The run** ([`Runway::takeoff`], `Mover::takeoff`): it flies straight along the runway, speeding up toward its
 //!   MaxSpeed, until its centre is past the `toward` end; then it goes where its order sends it, as any Glider
 //!   (`movement::glider`). **Placeholder (not in the design: where the run ends)**.
-//! - **No rally point** ([`Runway::circle_point`]): "it circles 2 grid units past the runway's C end" (design change
-//!   0354 point 4; `tuning::air::Air::runway_circle_past_gu`), the point that far along the runway past the middle of
-//!   the `toward` end, or the point of the map nearest to it (`Map::clamp_point`: a Glider's orbit is a point of the
-//!   map).
+//! - **No rally point** ([`Runway::circle_point`]), the point that far along the runway past the middle of the `toward`
+//!   end, or the point of the map nearest to it (`Map::clamp_point`: a Glider's orbit is a point of the map).
 
 use glam::Vec2;
 

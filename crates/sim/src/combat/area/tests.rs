@@ -13,7 +13,7 @@ const DIRECTIONAL_REAR: f32 = crate::tuning::combat::BUILTIN.directional_rear;
 use crate::units::TilePos;
 const MINIMUM_DAMAGE: f32 = crate::tuning::combat::BUILTIN.minimum_damage;
 
-/// The test grenade's blast (plan §3.3 O's acceptance: damage 100, radius 40 su) at `at`, of `domain`.
+/// The test grenade's blast (damage 100, radius 40 su) at `at`, of `domain`.
 fn grenade(at: Vec2, domain: TargetDomain) -> Blast {
     Blast {
         attacker: ObjectId(99),
@@ -196,9 +196,7 @@ fn the_overlap_is_the_area_inside_both() {
     assert_eq!(cases, 280);
 }
 
-/// `systems/combat.md > AoEDamage`: "Ground AoE hits Ground and surfaced Underground units, Air AoE hits Air units,
-/// Universal AoE hits all units regardless of domain", and "Underground objects are hit by area damage too (...
-/// Ground and Universal AoE)".
+/// `systems/combat.md > AoEDamage`, and.
 #[test]
 fn which_domains_a_blast_hits() {
     use Domain::{Air, Ground, Underground};
@@ -216,7 +214,7 @@ fn which_domains_a_blast_hits() {
     }
 }
 
-/// Plan §3.3 O's acceptance, the numbers: a 36x36 infantry fully inside takes 100 × 1296 / 5026.5 ≈ 25.8 before
+/// The numbers: a 36x36 infantry fully inside takes 100 × 1296 / 5026.5 ≈ 25.8 before
 /// armour, and 24.8 after its FullArmor 1, met whole.
 #[test]
 fn infantry_wholly_inside_takes_its_share_less_its_full_armor() {
@@ -242,11 +240,9 @@ fn infantry_wholly_inside_takes_its_share_less_its_full_armor() {
     assert_eq!((taken.hp * 10.0).round(), 248.0);
 }
 
-/// Plan §3.3 O's acceptance: a blast wholly over a hidden 2x2 Hideout (PointArmor 6, FullArmor 24, design change 0264)
-/// takes 100 − 24 × 5026.5 / 16384 ≈ 92.6 ("about 93"), seen or not: player 1's Hideout is hidden from player 2,
-/// whose grenade it is, and from the Peacekeeper standing on it, which takes its share too. The Hideout dies of
-/// enough of them (design changes 0218 and 0262: "Syndicate expansions ... take their share of any blast over them,
-/// even unseen").
+/// A blast wholly over a hidden 2x2 Hideout takes 100 − 24 × 5026.5 / 16384 ≈ 92.6,
+/// seen or not: player 1's Hideout is hidden from player 2, whose grenade it is, and from the Peacekeeper
+/// standing on it, which takes its share too. The Hideout dies of enough of them.
 #[test]
 fn a_hidden_hideout_under_a_blast_takes_its_share() {
     let hideout = object(2, ObjectKind::Hideout, Some(PlayerId(1)), Vec2::new(256.0, 256.0));
@@ -284,8 +280,8 @@ fn a_hidden_hideout_under_a_blast_takes_its_share() {
     );
 }
 
-/// `systems/combat.md > DamageModifierOrder` 0: "For AoE, the full value is the unit's damage share": the Shields
-/// take the share, not the attack's whole Damage, and the overflow meets the effective armour.
+/// `systems/combat.md > DamageModifierOrder` 0: the Shields take the share, not the attack's whole Damage, and the
+/// overflow meets the effective armour.
 #[test]
 fn shields_take_the_share_at_full_value() {
     let guard = object(1, ObjectKind::Guard, Some(PlayerId(1)), Vec2::new(300.0, 300.0));
@@ -302,9 +298,9 @@ fn shields_take_the_share_at_full_value() {
     assert_eq!(some.hp, hit.damage - 10.0 - hit.armor);
 }
 
-/// `systems/combat.md > AoEDamage > DirectionalArmor`: "the angle from the unit's center to the AoE center" picks the
-/// zone: a test DrillUnit (directional armour) facing east takes the front multiplier from a blast ahead of it, the
-/// rear one from a blast behind it, the same overlap either way.
+/// `systems/combat.md > AoEDamage > DirectionalArmor` picks the zone: a test DrillUnit (directional armour) facing east
+/// takes the front multiplier from a blast ahead of it, the rear one from a blast behind it, the same overlap either
+/// way.
 #[test]
 fn the_directional_zone_is_taken_from_the_blast_centre() {
     let _drill = TestDef::unit(ObjectKind::Guard, |unit| unit.base = UnitBase::DrillUnit);
@@ -321,8 +317,8 @@ fn the_directional_zone_is_taken_from_the_blast_centre() {
     assert_eq!(ahead[0].damage, behind[0].damage);
 }
 
-/// `systems/combat.md > MinimumDamage > AoE`: "0.5 × overlap fraction". A weak blast (Damage 5) whose edge is over a
-/// corner of a Hideout, whose effective FullArmor there outweighs the share, still does the minimum of the part inside.
+/// `systems/combat.md > MinimumDamage > AoE`. A weak blast (Damage 5) whose edge is over a corner of a Hideout, whose
+/// effective FullArmor there outweighs the share, still does the minimum of the part inside.
 #[test]
 fn the_minimum_is_half_the_overlap_fraction() {
     let hideout = object(2, ObjectKind::Hideout, Some(PlayerId(1)), Vec2::new(1024.0, 512.0));
@@ -341,12 +337,10 @@ fn the_minimum_is_half_the_overlap_fraction() {
     assert_eq!(resolve(&hit, None).hp, hit.minimum);
 }
 
-/// Plan §3.3 S2's acceptance: "A test AoE over a lowered pop-up deals the share less 6 × the overlap fraction. Raised,
-/// less 1 × it" (`factions/syndicate/structures/laser_turret.md`: "raised PointArmor 1, FullArmor 1; underground
-/// (pop-up) PointArmor 6, FullArmor 6"; `Object::armor`). The grenade's circle (radius 40) around the middle of the
-/// turret's one tile covers it but for its corners: the same share of the blast either way, less the FullArmor of
-/// its form times the overlap fraction. A lowered turret, hidden, takes it all the same (design change 0267: hidden things "can only be hurt by
-/// area damage over them"); rising and retracting it has its raised armour (design change 0296 point 1).
+/// (`factions/syndicate/structures/laser_turret.md`; `Object::armor`). The grenade's circle
+/// (radius 40) around the middle of the turret's one tile covers it but for its corners: the same share of the blast
+/// either way, less the FullArmor of its form times the overlap fraction. A lowered turret, hidden, takes it all the
+/// same; rising and retracting it has its raised armour.
 #[test]
 fn a_blast_over_a_popup_turret_meets_the_armour_of_its_form() {
     use crate::popup::PopUp;
@@ -387,9 +381,8 @@ fn a_blast_over_a_popup_turret_meets_the_armour_of_its_form() {
     }
 }
 
-/// Plan §3.3 O's acceptance, domains: a Ground blast hits a hidden expansion and a surfaced test DrillUnit, and not an
-/// air unit; a Universal one hits all three. Owners don't matter (design change 0293, answering Q0083 point 1: friendly
-/// fire): the attacker's own objects are hit too.
+/// Domains: a Ground blast hits a hidden expansion and a surfaced test DrillUnit, and not an
+/// air unit; a Universal one hits all three. Owners don't matter: the attacker's own objects are hit too.
 #[test]
 fn a_blast_hits_by_domain_whoever_owns_what() {
     let _drill = TestDef::unit(ObjectKind::Guard, |unit| unit.base = UnitBase::DrillUnit);
@@ -413,11 +406,10 @@ fn a_blast_hits_by_domain_whoever_owns_what() {
     assert_eq!(hit(TargetDomain::Universal), [ObjectId(1), ObjectId(2), ObjectId(3)]);
 }
 
-/// [`blast_domain`], by the attack's def: the Rocketman's missile's burst takes the domain of what it was fired
-/// at (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`, design change 0445), Air for an aircraft
-/// and Ground for anything else, a ground or an underground object or the ground (an Attack Ground); every other area
-/// attack's is its TargetDomain, a Universal one's every domain (`systems/combat.md > AoEDamage`), and a single-target
-/// attack's too.
+/// [`blast_domain`], by the attack's def: the Rocketman's missile's burst takes the domain of what it was fired at, Air
+/// for an aircraft and Ground for anything else, a ground or an underground object or the ground (an Attack Ground);
+/// every other area attack's is its TargetDomain, a Universal one's every domain (`systems/combat.md > AoEDamage`), and
+/// a single-target attack's too.
 #[test]
 fn a_blast_takes_its_domain_by_its_def() {
     let attack = |kind: ObjectKind| kind.def().unit.as_ref().unwrap().attack.unwrap();

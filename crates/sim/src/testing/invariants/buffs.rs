@@ -1,7 +1,7 @@
-//! The buff invariant F1 (`Object::buffs`, `crate::buffs`): no object holds two buffs of the same ability
-//! ("effects of the same ability **don't stack**", `factions/cults/structures/shrine.md > Placeholder stats`), every
-//! buff ends within its ability's duration from now and works one tick more at least (a buff is dropped in the tick of
-//! its last effect), and only a kind the ability affects holds its buff, a unit held off the map as one on it.
+//! The buff invariant F1 (`Object::buffs`, `crate::buffs`): no object holds two buffs of the same ability (
+//! `factions/cults/structures/shrine.md > Placeholder stats`), every buff ends within its ability's duration from now
+//! and works one tick more at least (a buff is dropped in the tick of its last effect), and only a kind the ability
+//! affects holds its buff, a unit held off the map as one on it.
 
 use super::Violation;
 use crate::object::Object;

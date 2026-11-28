@@ -1,5 +1,5 @@
-//! One DragMovement unit's ticks against tiles, without a game: the creep of design change 0035 and the stuck
-//! clock. The scenario tests are `crates/sim/tests/movement_drag/`.
+//! One DragMovement unit's ticks against tiles, without a game: the creep of and the stuck clock. The scenario tests
+//! are `crates/sim/tests/movement_drag/`.
 
 use super::*;
 use crate::map::Map;
@@ -8,8 +8,8 @@ use crate::movement::space::Body;
 use crate::nav::{Nav, NavClass, NavRules};
 const MAX_REPATHS: u8 = crate::tuning::movement::BUILTIN.max_repaths;
 
-/// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]`, since design change 0205
-/// (`movement/drag/tests.rs` checks them against the Drone's def).
+/// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]` (`movement/drag/tests.rs` checks them against
+/// the Drone's def).
 const DRONE: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.9,
     omni_directional_acceleration: 0.3,
@@ -17,14 +17,10 @@ const DRONE: MovementAttrs = MovementAttrs::Drag {
     turn_rate: core::f32::consts::FRAC_PI_4,
 };
 
-/// 0035's Implementation impact: "Make sure creeping along an obstacle still counts as progress where it actually
-/// gets closer, so the stuck/give-up rule doesn't fire on a unit that is successfully scraping free."
-///
-/// A Drone rests against a wall to its south, and its steering target lies far east and a little south, behind
-/// the wall's line: every tick its move runs into the wall, the blocked part is dropped and its velocity is 0, so
-/// it creeps east at single-tick acceleration, 1.2 su a tick (0.8 before design change 0205), where a free Drone
-/// would be at 8. For 400 ticks, four times the give-up time, it is never stuck, asks for no other route and
-/// doesn't fail: it is getting closer all the while.
+/// A Drone rests against a wall to its south, and its steering target lies far east and a little south, behind the
+/// wall's line: every tick its move runs into the wall, the blocked part is dropped and its velocity is 0, so it creeps
+/// east at single-tick acceleration, 1.2 su a tick, where a free Drone would be at 8. For 400 ticks, four times the
+/// give-up time, it is never stuck, asks for no other route and doesn't fail: it is getting closer all the while.
 #[test]
 fn a_drone_creeping_along_a_wall_makes_progress_and_never_gives_up() {
     let rows = [".".repeat(48), ".".repeat(48), "M".repeat(48), "M".repeat(48)];

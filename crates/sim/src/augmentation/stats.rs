@@ -1,9 +1,9 @@
-//! What a unit's Augmentations do to its stats (slice M5-N1a, plan decision T73; `factions/cults/augmentation.md >
-//! Increments`, `> Augmentation Effects`), read through the accessors here: MaxHP ([`Object::max_hp_with`]), top speed
-//! ([`Object::movement`], [`Object::max_speed`]) and the weapon ([`augmented`], which `combat::weapon` applies). The
-//! numbers are data (`defs::CultsRules::augmentation`); a unit's net increments are derived from them and its owner's
-//! levels whenever a stat is read, never stored ([`Increments`]). A unit without an Augmentation reads its kind's stats
-//! unchanged, at the cost of one branch. The same accessors add an Inspire's top speed and faster attack
+//! What a unit's Augmentations do to its stats (`factions/cults/augmentation.md > Increments`, `> Augmentation
+//! Effects`), read through the accessors here: MaxHP ([`Object::max_hp_with`]), top speed ([`Object::movement`],
+//! [`Object::max_speed`]) and the weapon ([`augmented`], which `combat::weapon` applies). The numbers are data
+//! (`defs::CultsRules::augmentation`); a unit's net increments are derived from them and its owner's levels whenever a
+//! stat is read, never stored ([`Increments`]). A unit without an Augmentation reads its kind's stats unchanged, at the
+//! cost of one branch. The same accessors add an Inspire's top speed and faster attack
 //! (`crate::buffs::max_speed_bonus`, `crate::buffs::inspired`), and the sludge's slow lowers the top speeds
 //! (`crate::patches::speed_factor`): a unit without an Augmentation nor a buff reads its kind's.
 
@@ -16,8 +16,7 @@ use crate::ruleset::rules;
 use crate::transform;
 
 /// A unit's net increments of each kind (`factions/cults/augmentation.md > Increments`): Constitution and Metabolism,
-/// either of which can be negative ("Increments can be negative. A negative increment applies the opposite effect").
-/// Also a row of the effects table (`defs::AugmentationTable`).
+/// either of which can be negative. Also a row of the effects table (`defs::AugmentationTable`).
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Increments {
@@ -39,8 +38,7 @@ impl Increments {
 
 impl Augmentation {
     /// Its net increments at `levels` (`factions/cults/augmentation.md > Augmentation Effects`): each Augmentation's
-    /// row at its own line's level, and "A unit with both sums their effects" (both at no research: "+1 Constitution /
-    /// +1 Metabolism").
+    /// row at its own line's level, and.
     pub fn increments(self, levels: Levels) -> Increments {
         let table = &rules().factions.cults.augmentation;
         let rows = [
@@ -64,7 +62,7 @@ fn augmentable(kind: ObjectKind) -> Option<Augmentable> {
 
 /// Whether units of `kind` can be augmented (`factions/cults/augmentation.md > Eligibility`: the four Cults infantry
 /// types): a unit keeps its Augmentations through a change to such a kind, and loses them through a change to any
-/// other (plan decision T73, `Sim::change_kind`).
+/// other.
 pub fn is_augmentable(kind: ObjectKind) -> bool {
     augmentable(kind).is_some()
 }
@@ -98,8 +96,8 @@ impl Object {
         self.movement_ref(research, &mut None).copied()
     }
 
-    /// Its movement numbers ([`Object::movement`]) by reference: its kind's own without an Augmentation (nor,
-    /// M5-N11, a buff), else made in `slot`. What phase 5d moves it by, with nothing copied for a unit without one.
+    /// Its movement numbers ([`Object::movement`]) by reference: its kind's own without an Augmentation (nor, a buff),
+    /// else made in `slot`. What phase 5d moves it by, with nothing copied for a unit without one.
     #[inline]
     pub fn movement_ref<'a>(
         &self,
@@ -123,9 +121,8 @@ impl Object {
 
 /// The movement numbers of `o`, which has an Augmentation or a buff, from its kind's `movement`, made in `slot`
 /// ([`Object::movement_ref`]): its Augmentations' top speed ([`movement_of`]), and its Inspire's on top
-/// (`crate::buffs::max_speed_bonus`: "**Stacks with augmentation** (e.g. Improved Metabolism): different sources add
-/// up", `factions/cults/units/prayer_mobile.md > Abilities`), as [`faster`] raises it; then the sludge's slow
-/// on the whole (`crate::patches::speed_factor`: "slowed by **Y = 40%**"), as [`slower`] lowers it.
+/// (`crate::buffs::max_speed_bonus`, `factions/cults/units/prayer_mobile.md > Abilities`), as [`faster`] raises it;
+/// then the sludge's slow on the whole, as [`slower`] lowers it.
 #[inline(never)]
 fn augmented_movement<'a>(
     o: &Object,
@@ -168,9 +165,9 @@ pub(crate) fn max_hp_of(max: f32, increments: Increments) -> f32 {
     }
 }
 
-/// The movement numbers `movement` of an augmentable unit with net `increments`: "+0.5 space units/frame MaxSpeed"
-/// per Metabolism increment (`factions/cults/augmentation.md > Increments`, armed or not), before its mode's
-/// `Mover::speed_factor` (plan decision T73). `movement` itself with none.
+/// The movement numbers `movement` of an augmentable unit with net `increments` per Metabolism increment
+/// (`factions/cults/augmentation.md > Increments`, armed or not), before its mode's `Mover::speed_factor`. `movement`
+/// itself with none.
 #[inline]
 pub(crate) fn movement_of(movement: MovementAttrs, increments: Increments) -> MovementAttrs {
     match increments.metabolism {
@@ -243,15 +240,11 @@ fn slower(movement: MovementAttrs, factor: f32) -> MovementAttrs {
     movement
 }
 
-/// `attrs`, the weapon that `o` holds (`combat::weapon`), as its Augmentations make it
-/// (`factions/cults/augmentation.md > Increments`): an unarmed unit's (the Recruit's) melee Damage "+1" per net
-/// Constitution increment and its FiringDuration "−1 frame" per net Metabolism increment ("a negative increment adds 1
-/// frame"), "never below 2 frames"; no other floor (design change 0331: "**No floors** on the results", so an Improved
-/// Metabolism Level 2 Recruit's Damage is 0, and each hit does the minimum). An armed unit's is its kind's ("Armed
-/// infantry (Militant, Gunner) receive only the MaxHP part of Constitution increments and only the movement-speed part
-/// of Metabolism increments"), as is that of every unit without an Augmentation. So is a weapon borrowed from another
-/// kind (`factions/cults/structures/garrison.md`: "Augmentations don't change the borrowed attack"; slice M5-N2):
-/// only the unit's own attack, its kind's, takes the effects.
+/// `attrs`, the weapon that `o` holds (`combat::weapon`), as its Augmentations make it (`factions/cults/augmentation.md
+/// > Increments`): an unarmed unit's (the Recruit's) melee Damage "+1" per net Constitution increment and its
+/// FiringDuration "−1 frame" per net Metabolism increment; no other floor. An armed unit's is its kind's, as is that of
+/// every unit without an Augmentation. So is a weapon borrowed from another kind
+/// (`factions/cults/structures/garrison.md`): only the unit's own attack, its kind's, takes the effects.
 pub(crate) fn augmented(o: &Object, attrs: &AttackAttrs, research: Research) -> AttackAttrs {
     if o.augmentation.is_none() || !augmentable(o.kind).is_some_and(|how| how.unarmed) {
         return *attrs;
@@ -278,19 +271,14 @@ pub(super) fn unarmed_weapon(attrs: &AttackAttrs, increments: Increments) -> Att
     }
 }
 
-/// A unit's HP `hp` when its Augmentations take its MaxHP from `before` to `after`
-/// (`factions/cults/augmentation.md > Increments`, "HP when MaxHP changes", design changes 0330 and 0331, which replace
-/// plan decision T73's floor at 1 HP). Every change of a unit's Augmentations or of its owner's levels takes its HP
-/// this way: `DebugCommand::SetAugmentation` now ([`set`]), the Altar and the Temple's research later.
-/// - "**MaxHP goes up**: HP goes up **by the same amount**, so the damage taken stays the same (a full unit stays
-///   full; 25/40 → 45/60)": `transform`'s rule for a rise (`transform::follow_max`, design change 0110: "current +=
-///   (newMax − oldMax)").
-/// - "**MaxHP goes down**: HP is **unchanged**, unless it is now above the new MaxHP, in which case it becomes the new
-///   MaxHP (40/40 → 10/10; 8/40 → 8/10)". Here the two rules part: a transformation's maximum takes the HP down with
-///   it, the damage staying (`transform::follow_max`).
+/// A unit's HP `hp` when its Augmentations take its MaxHP from `before` to `after`. Every change of a unit's
+/// Augmentations or of its owner's levels takes its HP this way: `DebugCommand::SetAugmentation` now ([`set`]), the
+/// Altar and the Temple's research later.
+/// - `transform`'s rule for a rise.
+/// - Here the two rules part: a transformation's maximum takes the HP down with it, the damage staying
+///   (`transform::follow_max`).
 ///
-/// "**No floors** on the results", and "An augmentation therefore never kills": a unit's MaxHP stays above 0
-/// (`augmentation/tests.rs`).
+/// And: a unit's MaxHP stays above 0 (`augmentation/tests.rs`).
 pub fn follow_max(hp: f32, before: f32, after: f32) -> f32 {
     if after >= before {
         transform::follow_max(hp, before, after)
@@ -299,10 +287,10 @@ pub fn follow_max(hp: f32, before: f32, after: f32) -> f32 {
     }
 }
 
-/// `o`'s Augmentations become `augmentation` (`Object::augmentation`), its HP following its MaxHP by the
-/// rule ([`follow_max`]); none for a kind that can't be augmented, which keeps none. The debug command can take one
-/// away, which the game never does: **Placeholder (not in the design: "A unit cannot receive an Augmentation it already
-/// has", and none is lost but with the unit or into a vehicle)**, its MaxHP then going up or down by the same rule.
+/// `o`'s Augmentations become `augmentation` (`Object::augmentation`), its HP following its MaxHP by the rule
+/// ([`follow_max`]); none for a kind that can't be augmented, which keeps none. The debug command can take one away,
+/// which the game never does: **Placeholder (not in the design, and none is lost but with the unit or into a
+/// vehicle)**, its MaxHP then going up or down by the same rule.
 pub(crate) fn set(o: &mut Object, augmentation: Augmentation, research: Research) {
     if !is_augmentable(o.kind) {
         return;

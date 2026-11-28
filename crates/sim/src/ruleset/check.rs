@@ -1,34 +1,32 @@
-//! The numbers of a ruleset within what the game is made for ([`Ruleset::check`]), so that a data file's
-//! tuning (`DebugCommand::SetRules`, plan decision T66) can't stop the game: a number may change, but not to one that
-//! a count, a division or a timer of the sim isn't made for. The gate refuses the rules otherwise
-//! (`Reject::RulesInvalid`). Two rules, for rules of the built-in rules' structure (`Ruleset::structural_diff`, which
-//! the gate checks first):
+//! The numbers of a ruleset within what the game is made for ([`Ruleset::check`]), so that a data file's tuning
+//! (`DebugCommand::SetRules`) can't stop the game: a number may change, but not to one that a count, a division or a
+//! timer of the sim isn't made for. The gate refuses the rules otherwise (`Reject::RulesInvalid`). Two rules, for rules
+//! of the built-in rules' structure (`Ruleset::structural_diff`, which the gate checks first):
 //!
-//! - **Every number keeps its sign**, one rule for every number, those of later slices included: one the built-in
-//!   rules have positive stays positive (a speed, a cost, a time, a radius, a capacity, a MaxHP, a tunable's step or
-//!   count), one they have at 0 may grow but not go negative (an immobile kind's speed of 0, plan decision T87; an
-//!   armour of 0), and one they have negative stays negative. So a zero speed of a unit that moves, a zero time or a
-//!   zero lattice step is refused, as `defs/tests.rs` asserts of the built-in defs ("max speed", the recipes' frames,
-//!   the projectiles' speed, the areas' radii), and so is a negative cost.
+//! - **Every number keeps its sign**, one rule for every number: one the built-in rules
+//!   have positive stays positive (a speed, a cost, a time, a radius, a capacity, a MaxHP, a tunable's step or count),
+//!   one they have at 0 may grow but not go negative (an immobile kind's speed of 0; an armour of 0), and one they have
+//!   negative stays negative. So a zero speed of a unit that moves, a zero time or a zero lattice step is refused, as
+//!   `defs/tests.rs` asserts of the built-in defs ("max speed", the recipes' frames, the projectiles' speed, the areas'
+//!   radii), and so is a negative cost.
 //! - **The bounds `defs/tests.rs` asserts** beyond the sign: a recipe or a technology takes at most [`LONGEST_RECIPE`]
 //!   ticks, its progress counted in fixed point (`crate::construction`); a Recruitment Area covers its building and
 //!   stays within [`WIDEST_RECRUITMENT_AREA`] tiles a side; an air unit's SeparationRadius is longer than its
-//!   Silhouette's longer side (`systems/units.md > Air Collision`: "Must be larger than the unit's Silhouette"); a
-//!   default rally point lies out of its building (`ProductionDef::default_rally`, which isn't structure, so the
-//!   signs don't take it); a stock's purchase takes at most [`LONGEST_RECIPE`] ticks, as a recipe, and a unit
-//!   starts with at most its stock's max (`UnitDef::stock`); so does an aircraft's rise and descent at an air
-//!   door (`UnitDef::air_door_ticks`), counted in fixed point as well (`Mover::rise`, `orders::state::Enter::descent`);
-//!   a Null Chamber turn (`ChamberDef::turn`, in seconds, counted in ticks in fixed point:
-//!   `network::Service::chamber`); and a vehicle deploy (`UnitDef::vehicle_deploy`, `crate::vehicle_deploy`);
-//!   and an aircraft's landing and take-off at an Airfield (`AirfieldDef::landing_ticks`) and its rearm of a
-//!   round (`AmmoDef::rearm_ticks_per_ammo`), counted in fixed point as well (`crate::landing`). An Airfield has a
-//!   landing slot for each of its assignments, so its capacity is at most [`LANDING_SLOTS`], the slots of the
-//!   placeholder layout (`landing::slots`), which lie inside its footprint (`AirfieldDef::slot_offset_su`).
-//!   A tank holds at most [`LARGEST_TANK`] units of charge, counted in fixed point (`crate::patches`), and a
-//!   patch's slow takes less than the whole of a unit's speed (`SlowDef::by`), so that a unit in sludge still moves
-//!   out of it. An aircraft's own landing and take-off on a spot take at most [`LONGEST_RECIPE`] ticks
-//!   (`LandingDef`), counted in fixed point as at an Airfield (`crate::landing`), and a Supply
-//!   Tower's spot lies inside its footprint (`SupplyTowerDef::spot_offset_su`).
+//!   Silhouette's longer side; a default rally point lies out of its building (`ProductionDef::default_rally`, which
+//!   isn't structure, so the signs don't take it); a stock's purchase takes at most [`LONGEST_RECIPE`] ticks, as a
+//!   recipe, and a unit starts with at most its stock's max (`UnitDef::stock`); so does an aircraft's rise and descent
+//!   at an air door (`UnitDef::air_door_ticks`), counted in fixed point as well (`Mover::rise`,
+//!   `orders::state::Enter::descent`); a Null Chamber turn (`ChamberDef::turn`, in seconds, counted in ticks in fixed
+//!   point: `network::Service::chamber`); and a vehicle deploy (`UnitDef::vehicle_deploy`, `crate::vehicle_deploy`);
+//!   and an aircraft's landing and take-off at an Airfield (`AirfieldDef::landing_ticks`) and its rearm of a round
+//!   (`AmmoDef::rearm_ticks_per_ammo`), counted in fixed point as well (`crate::landing`). An Airfield has a landing
+//!   slot for each of its assignments, so its capacity is at most [`LANDING_SLOTS`], the slots of the placeholder
+//!   layout (`landing::slots`), which lie inside its footprint (`AirfieldDef::slot_offset_su`). A tank holds at most
+//!   [`LARGEST_TANK`] units of charge, counted in fixed point (`crate::patches`), and a patch's slow takes less than
+//!   the whole of a unit's speed (`SlowDef::by`), so that a unit in sludge still moves out of it. An aircraft's own
+//!   landing and take-off on a spot take at most [`LONGEST_RECIPE`] ticks (`LandingDef`), counted in fixed point as at
+//!   an Airfield (`crate::landing`), and a Supply Tower's spot lies inside its footprint
+//!   (`SupplyTowerDef::spot_offset_su`).
 
 use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
@@ -37,8 +35,7 @@ use crate::economy::RATIO_ONE;
 use crate::landing::LANDING_SLOTS;
 use crate::units::{SU_PER_GU, seconds};
 
-/// The longest recipe or research, ticks: its progress, `frames × RATIO_ONE` (`crate::construction`), fits a `u32`
-/// (`defs/tests.rs`: "short enough for their progress in fixed point").
+/// The longest recipe or research, ticks: its progress, `frames × RATIO_ONE` (`crate::construction`), fits a `u32`.
 const LONGEST_RECIPE: u32 = u32::MAX / RATIO_ONE;
 
 /// The largest tank, units of charge (`TankDef::capacity`): its charge in fixed point, `capacity × RATIO_ONE`
@@ -54,7 +51,7 @@ const WIDEST_RECRUITMENT_AREA: u32 = 255;
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct Invalid {
     pub field: RuleField,
-    /// What the number must be: "must be positive", "must not be negative", ...
+    /// Why the number is refused: what it must be.
     pub why: &'static str,
 }
 

@@ -1,18 +1,16 @@
-//! The rule of what a structure goes onto (`factions/gdo/economy.md > ExtractionPlate`: "Placed onto a Space Crystal
-//! Patch"), which the placement check (`super::check`) and map validation share.
+//! The rule of what a structure goes onto, which the placement check (`super::check`) and map validation share.
 
 use super::site::Occupant;
 use crate::defs::ObjectKind;
 use crate::nav::TileRect;
 
-/// What a structure goes onto, the one statement of the rule (`factions/gdo/economy.md > ExtractionPlate`: "Placed
-/// onto a Space Crystal Patch"): a structure whose def names a type to go onto (`StructureDef::onto`) goes exactly over
-/// an object of that type, an Extraction Plate over a Space Crystals Patch, and nothing else goes onto anything. Shown
-/// everything else on the map, in any order ([`Onto::see`]), it says whether a footprint keeps the rule
-/// ([`Onto::is_kept`]). Every way a structure comes to stand asks it, so they can't drift apart:
-/// [`check`](super::check()) for a game's placements and the Starting Layouts' ([`super::WholeProblem::NotOnPatch`]),
-/// and map validation for the map's pre-placed objects, which follow no other placement rule
-/// (`SpawnProblem::NotOnPatch`). Whether the patch has a plate already is the rule of shared tiles
+/// What a structure goes onto, the one statement of the rule: a structure whose def names a type to go onto
+/// (`StructureDef::onto`) goes exactly over an object of that type, an Extraction Plate over a Space Crystals Patch,
+/// and nothing else goes onto anything. Shown everything else on the map, in any order ([`Onto::see`]), it says whether
+/// a footprint keeps the rule ([`Onto::is_kept`]). Every way a structure comes to stand asks it, so they can't drift
+/// apart: [`check`](super::check) for a game's placements and the Starting Layouts'
+/// ([`super::WholeProblem::NotOnPatch`]), and map validation for the map's pre-placed objects, which follow no other
+/// placement rule (`SpawnProblem::NotOnPatch`). Whether the patch has a plate already is the rule of shared tiles
 /// ([`ObjectKind::may_overlap`]).
 #[derive(Copy, Clone, Debug)]
 pub struct Onto {

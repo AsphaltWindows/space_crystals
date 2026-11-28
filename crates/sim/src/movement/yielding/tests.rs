@@ -22,7 +22,7 @@ fn yields(o: &Object) -> bool {
     )
 }
 
-/// 0022 and 0023, Who yields: idle units with an owner; not on Hold or under any order, not while moving, not in
+/// Who yields: idle units with an owner; not on Hold or under any order, not while moving, not in
 /// an attack sequence, not if they can't move. A slowing mode (Riot Shield) doesn't matter.
 #[test]
 fn only_idle_units_that_can_move_yield() {
@@ -73,7 +73,7 @@ fn only_idle_units_that_can_move_yield() {
         assert_eq!(yields(&attacking), !busy, "{phase:?}");
     }
 
-    // 0023: modes don't matter, unless the unit can't move in them (the hook for a deployed Artillery Rig).
+    // Modes don't matter, unless the unit can't move in them (the hook for a deployed Artillery Rig).
     let mut shielded = idle.clone();
     shielded.mover.as_mut().unwrap().speed_factor = 0.5;
     assert!(yields(&shielded), "a raised Riot Shield isn't a task");
@@ -86,7 +86,7 @@ fn only_idle_units_that_can_move_yield() {
     assert!(!yields(&stepping), "one sidestep per request");
 }
 
-/// 0022: only to the owner's units. 0027: not to the group it arrived with.
+/// Only to the owner's units, and not to the group it arrived with.
 #[test]
 fn a_unit_yields_to_its_owners_units_but_not_to_the_group_it_arrived_with() {
     let body = |owner, arrived_with| Body {

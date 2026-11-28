@@ -9,14 +9,12 @@
 //!   with the starting Supply, is ejected by it once it is built, and gathers Supplies at the map's station
 //!   ([`STATION`]). The first Tunnel expands an Optics Lab ([`OPTICS_LAB_SITE`]). Player 2 does nothing.
 //! - [`Skirmish::versus_gdo`]: the same, and then [`GUARDS`] Guards, which the Hideout trains only while the player
-//!   owns the Optics Lab (`factions/syndicate/structures/hideout.md > Produces`: "Only available if the player owns
-//!   at least one Optics Lab"). With its rally point cleared, they stay in the Tunnel Network; the first
-//!   [`GUARDS_OUT`] are ejected by the second Tunnel, the forward one, and hold the top of the plateau's west ramp
-//!   above it ([`GUARD_POST`]), and the rest wait in the network. Player 2 plays the Colonists' games' Barracks line
-//!   (the fastest clean Barracks) with [`PEACEKEEPERS`] Peacekeepers, which gather at home ([`GDO_STAGING`]) and
-//!   attack-move in waves of [`WAVE`] to the Syndicate's Tunnel nearest it, fighting what they meet on the way; a
-//!   Peacekeeper whose Tunnel has fallen goes on to the next. The script knows where the Tunnels are, as a player who
-//!   scouted would.
+//!   owns the Optics Lab. With its rally point cleared, they stay in the Tunnel Network; the first [`GUARDS_OUT`] are
+//!   ejected by the second Tunnel, the forward one, and hold the top of the plateau's west ramp above it
+//!   ([`GUARD_POST`]), and the rest wait in the network. Player 2 plays the Colonists' games' Barracks line (the
+//!   fastest clean Barracks) with [`PEACEKEEPERS`] Peacekeepers, which gather at home ([`GDO_STAGING`]) and attack-move
+//!   in waves of [`WAVE`] to the Syndicate's Tunnel nearest it, fighting what they meet on the way; a Peacekeeper whose
+//!   Tunnel has fallen goes on to the next. The script knows where the Tunnels are, as a player who scouted would.
 //!
 //! Nothing here assumes the game goes as the goldens' do: the players stop once the game is over or they are
 //! defeated, a lost Optics Lab stops the Guards (`Syndicate::after`), and the Guards come out only while the forward

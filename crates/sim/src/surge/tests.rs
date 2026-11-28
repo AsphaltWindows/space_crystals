@@ -23,9 +23,8 @@ fn laser_battery() -> SurgeDef {
     of_kind(ObjectKind::LaserBattery).expect("the Laser Battery's surges")
 }
 
-/// "**Damage per surge = 4 × charge^(2/3)**: a normal surge deals about 18.6; an empty-battery surge (5) about 11.7;
-/// Amplify from full (100) about 86", to f32 precision: within an f32 epsilon of the reference in f64 (`libm`, the
-/// same bits on every platform, as `math::cbrt`'s).
+/// To f32 precision: within an f32 epsilon of the reference in f64 (`libm`, the same bits on every platform, as
+/// `math::cbrt`'s).
 #[test]
 fn a_surge_deals_4_times_the_charge_it_uses_to_the_two_thirds() {
     let def = laser_battery();
@@ -47,8 +46,7 @@ fn a_surge_deals_4_times_the_charge_it_uses_to_the_two_thirds() {
     assert_eq!(damage(&def, 0), 0.0, "nothing from nothing");
 }
 
-/// `> Battery`: "a surge uses the normal surge charge if the battery holds it, otherwise whatever is left"; Amplify's,
-/// the whole battery.
+/// `> Battery`; Amplify's, the whole battery.
 #[test]
 fn a_surge_uses_its_draw_what_is_left_or_all_once_amplified() {
     let def = laser_battery();

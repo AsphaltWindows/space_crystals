@@ -1,9 +1,8 @@
-//! The tank invariant N1 (`Object::tanks`, `Sim::patches`, `crate::patches`): an object has tanks exactly when
-//! its type has a tank (`UnitDef::tanks`), and a tank its type doesn't have is full and off; a toggle is on only with a
-//! charge left in its tank ("an empty tank switches its toggle off", design change 0425), its trail's newest patch on
-//! the ground where it says, and off it names none; a unit held off the map has both off ("Entering the Tunnel Network
-//! switches both toggles off"); and every patch on the ground is of a kind a type lays, a disc, and not yet gone (a
-//! loaded state's patches name an id below `next_id`: `sim/load.rs`).
+//! The tank invariant N1 (`Object::tanks`, `Sim::patches`, `crate::patches`): an object has tanks exactly when its type
+//! has a tank (`UnitDef::tanks`), and a tank its type doesn't have is full and off; a toggle is on only with a charge
+//! left in its tank, its trail's newest patch on the ground where it says, and off it names none; a unit held off the
+//! map has both off; and every patch on the ground is of a kind a type lays, a disc, and not yet gone (a loaded state's
+//! patches name an id below `next_id`: `sim/load.rs`).
 
 use super::Violation;
 use crate::defs::PatchKind;
@@ -164,9 +163,9 @@ mod tests {
     }
 
     /// The negative test: a state edited so that a Shadebringer's toggle is on with an empty tank, or with its trail's
-    /// newest patch not on the ground, off with a trail, its Cover's tank used before slice M6-SC, a Guard with tanks,
-    /// or a patch of smoke, which no type lays before slice M6-SC, breaks N1, which a toggle on and its patch keep, and
-    /// a toggle off and the patch it left. (A state with a patch whose time is over doesn't load.)
+    /// newest patch not on the ground, off with a trail, its Cover's tank used before a Guard with tanks, or a patch of
+    /// smoke, which no type lays before breaks N1, which a toggle on and its patch keep, and a toggle off and the patch
+    /// it left. (A state with a patch whose time is over doesn't load.)
     #[test]
     fn a_toggle_on_with_nothing_left_or_no_patch_a_stray_tank_or_smoke_breaks_l1() {
         let trail = json!({ "sludge": { "used": 40960, "on": true, "laid": [72.0, 100.0] } });

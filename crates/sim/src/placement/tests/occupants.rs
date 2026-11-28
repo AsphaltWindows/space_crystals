@@ -78,9 +78,8 @@ fn reserved_beacon(site: Placement) -> Occupant {
     }
 }
 
-/// Design change 0125 (`core/entities.md > Lingering build ghosts`): the tiles of the sites the placing player has
-/// reserved are `Reserved`, in their place among the other problems; a site only touching the footprint reserves none
-/// of it.
+/// (`core/entities.md > Lingering build ghosts`): the tiles of the sites the placing player has reserved are
+/// `Reserved`, in their place among the other problems; a site only touching the footprint reserves none of it.
 #[test]
 fn tiles_under_reserved_sites() {
     let (map, area) = open(16, 16);
@@ -105,9 +104,9 @@ fn tiles_under_reserved_sites() {
     assert!(check_reserving(&site, [], &reserved, ObjectKind::Beacon, t(7, 7), unturned).is_valid());
 }
 
-/// `Mode::Known` (plan decision T16; design change 0120: "The ghost judges by what the player knows"): what stands on
-/// a tile the player never explored, and the ground, pass; its reservations and the map's edge never do. Player 1's
-/// Generator at (4, 4) explored the Mountain at (7, 5), not the one at (20, 4) nor player 2's Barracks at (18, 10).
+/// `Mode::Known`: what stands on a tile the player never explored, and the ground, pass; its reservations and the map's
+/// edge never do. Player 1's Generator at (4, 4) explored the Mountain at (7, 5), not the one at (20, 4) nor player 2's
+/// Barracks at (18, 10).
 #[test]
 fn never_explored_tiles_pass_but_reservations() {
     let mut rows = vec![".".repeat(24); 16];

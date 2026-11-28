@@ -61,8 +61,8 @@ fn the_resource_shows_only_for_supplies() {
     assert_eq!(serde_json::from_str::<Worker>(&json).unwrap(), supply, "{json}");
 }
 
-/// The removal path: a worker forgets the drop-off that is gone, and keeps its load. A worker saved with the
-/// patch slice M3-H kept loads as it was, without it.
+/// The removal path: a worker forgets the drop-off that is gone, and keeps its load. A worker saved with the patch kept
+/// loads as it was, without it.
 #[test]
 fn a_worker_forgets_what_is_gone() {
     let mut worker = Worker {
@@ -82,9 +82,9 @@ fn a_worker_forgets_what_is_gone() {
     assert_eq!(saved, emptied);
 }
 
-/// `factions/colonists/units/drone.md > Gathering`, `factions/syndicate/units/agent.md > Gathering`: the Drone
-/// and the Agent are the workers, the Egress Node and the Tunnel the drop-offs; and the Cults' Recruit and Storage
-/// (slice M5-D; `factions/cults/units/recruit.md > Gathering`, whose numbers the Recruit's def test pins).
+/// `factions/colonists/units/drone.md > Gathering`, `factions/syndicate/units/agent.md > Gathering`: the Drone and the
+/// Agent are the workers, the Egress Node and the Tunnel the drop-offs; and the Cults' Recruit and Storage
+/// (`factions/cults/units/recruit.md > Gathering`, whose numbers the Recruit's def test pins).
 #[test]
 fn the_drone_the_agent_and_the_recruit_are_the_workers() {
     use crate::defs::{DropOffChoice, LoadDef, Nearest};
@@ -108,10 +108,9 @@ fn the_drone_the_agent_and_the_recruit_are_the_workers() {
         "> Patch Occupancy > Search radius (design change 0123)"
     );
     assert!(def.pass_through && def.drop_off == DropOffChoice::Assigned && !def.shares_patches);
-    // `factions/syndicate/units/agent.md > Gathering > Space Crystals`: 50 a load, 64 frames of mining (design
-    // change 0294), 64 of unloading, reaches of 8 su; `factions/syndicate/units/agent.md > Supplies`: 1 a trip, 48 frames each way, the
-    // same reaches (design change 0292 point 1); design change 0255: shared patches, no Set Drop-off; 0106: "Drones
-    // only" pass through each other.
+    // `factions/syndicate/units/agent.md > Gathering > Space Crystals`: 50 a load, 64 frames of mining, 64 of
+    // unloading, reaches of 8 su; `factions/syndicate/units/agent.md > Supplies`: 1 a trip, 48 frames each way, the
+    // same reaches shared patches, no Set Drop-off; Drones pass through each other.
     let def = worker_def(ObjectKind::Agent).expect("a worker");
     let crystals = LoadDef {
         carry_capacity: 50,

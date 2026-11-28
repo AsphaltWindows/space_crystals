@@ -1,12 +1,10 @@
-//! The Glider invariant G1 (`movement::glider`, plan decision T81): a Glider in flight never stops and keeps
-//! within its speeds. Every Glider on the map that was in the game in the tick before (one that came in this tick
-//! hasn't flown yet) flies (Locomotion Moving), at a speed (its momentum's length, `Mover::momentum`) between its
-//! IdleSpeed and its MaxSpeed (`systems/units.md > GliderMovement`: "Unit must always maintain movement to stay
-//! airborne"), its own move in the tick being that flight (`Mover::velocity`: the soft separation of air units
-//! comes on top, `movement::air`), and where it counts as being (`Object::map_pos`) is on the map, wherever it flies
-//! (`systems/units.md > Air Collision`: "stays visible and attackable as if it were at the nearest edge tile"). One
-//! stopped after its flight in the tick (`Mover::stop`: an order that ended in phase 5e, its target gone) shows no
-//! move, Stationary, until its next flight, from which it circles where it is; it keeps its speed.
+//! The Glider invariant G1 (`movement::glider`): a Glider in flight never stops and keeps within its speeds. Every
+//! Glider on the map that was in the game in the tick before (one that came in this tick hasn't flown yet) flies
+//! (Locomotion Moving), at a speed (its momentum's length, `Mover::momentum`) between its IdleSpeed and its MaxSpeed,
+//! its own move in the tick being that flight (`Mover::velocity`: the soft separation of air units comes on top,
+//! `movement::air`), and where it counts as being (`Object::map_pos`) is on the map, wherever it flies. One stopped
+//! after its flight in the tick (`Mover::stop`: an order that ended in phase 5e, its target gone) shows no move,
+//! Stationary, until its next flight, from which it circles where it is; it keeps its speed.
 //!
 //! Its landing is the exception (`movement::approach`): one held still in the air, on an Airfield's slot
 //! (landing or down, `crate::landing`), rising off it (`Mover::rise`), or over the point of its landing approach after
@@ -14,11 +12,9 @@
 //! stopped over that point in this tick's flight, its leg over, is one stopped after its flight: no move, Stationary,
 //! the speed it came in at kept.
 //!
-//! It also holds the exemptions the Gliders and the soft separation need from I3, I5 and I7 (`super::check_units`):
-//! a Glider moves, and has momentum, without a goal, and an air unit is pushed apart from another by at most
-//! `Air::separation_push_su` a tick, beyond its own move (its base's share of it,
-//! `UnitBaseDef::separation_strength`: a Glider's is a third, design change 0412; a quarter from design change
-//! 0405).
+//! It also holds the exemptions the Gliders and the soft separation need from I3, I5 and I7 (`super::check_units`): a
+//! Glider moves, and has momentum, without a goal, and an air unit is pushed apart from another by at most
+//! `Air::separation_push_su` a tick, beyond its own move.
 
 use std::collections::BTreeMap;
 

@@ -51,8 +51,8 @@ fn taken(shields: f32, hp: f32) -> Taken {
     Taken { shields, hp }
 }
 
-/// The plan's acceptance, "The design's cases" (`systems/combat.md > Shields > Shield Damage Resolution`, `>
-/// MinimumDamage > Shield overflow`), exactly.
+/// The case (`systems/combat.md > Shields > Shield Damage Resolution`, `> MinimumDamage > Shield
+/// overflow`), exactly.
 #[test]
 fn shields_take_a_hit_first_and_the_overflow_meets_the_armour() {
     // 15 on 10 Shields, armour 0: the Shields reach 0, the HP drops by 5.
@@ -61,11 +61,11 @@ fn shields_take_a_hit_first_and_the_overflow_meets_the_armour() {
     assert_eq!(resolve(&hit(25.0, 1.0), Some(20.0)), taken(20.0, 4.0));
     // 10.25 on 10 Shields, PointArmor 1: the minimum is capped at the overflow, 0.25.
     assert_eq!(resolve(&hit(10.25, 1.0), Some(10.0)), taken(10.0, 0.25));
-    // 8 on 10 Shields: no HP lost, whatever the armour ("armor is never consulted").
+    // 8 on 10 Shields: no HP lost, whatever the armour.
     for armour in [0.0, 1.0, 100.0] {
         assert_eq!(resolve(&hit(8.0, armour), Some(10.0)), taken(8.0, 0.0));
     }
-    // Exactly the Shields: absorbed ("If damage exceeds current Shields" it overflows).
+    // Exactly the Shields: absorbed (it overflows).
     assert_eq!(resolve(&hit(10.0, 0.0), Some(10.0)), taken(10.0, 0.0));
     // No Shields left: the usual damage, the minimum whole.
     assert_eq!(resolve(&hit(10.0, 1.0), Some(0.0)), taken(0.0, 9.0));
@@ -75,8 +75,7 @@ fn shields_take_a_hit_first_and_the_overflow_meets_the_armour() {
     assert_eq!(resolve(&hit(3.0, 5.0), None), taken(0.0, MINIMUM_DAMAGE));
 }
 
-/// `> DamageModifierOrder`: "no modifier of any step touches Shields"; the pre-armor
-/// multipliers and the DirectionalArmor touch the overflow only.
+/// `> DamageModifierOrder`; the pre-armor multipliers and the DirectionalArmor touch the overflow only.
 #[test]
 fn the_multipliers_touch_the_overflow_only() {
     let rear = Hit {
@@ -178,10 +177,9 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     assert!(matches!(events[1], SimEvent::Died { id: ObjectId(2), .. }));
 }
 
-/// The plan's acceptance, "A 3x3 building wholly under a cloud takes about 32% of the absorbed damage, before
-/// armour": a release of 600 over one 3-GU circle that holds a Scrap Hangar's whole footprint (2,304 of the circle's
-/// 7,232 lattice points here: `crate::shroud::lattice`) puts 31.9% of it on the hangar, with its whole FullArmor, 9, and
-/// the minimum of 0.5, as an area hit (`systems/combat.md > AoEDamage`), and no direction. A game
+/// The case: a release of 600 over one 3-GU circle that holds a Scrap Hangar's whole footprint (2,304 of
+/// the circle's 7,232 lattice points here: `crate::shroud::lattice`) puts 31.9% of it on the hangar, with its whole
+/// FullArmor, 9, and the minimum of 0.5, as an area hit (`systems/combat.md > AoEDamage`), and no direction. A game
 /// can't put a 3x3 building wholly under one circle, whose Disciple would stand inside it: the circle is the cloud's
 /// data alone here. A unit beyond the circle takes nothing.
 #[test]

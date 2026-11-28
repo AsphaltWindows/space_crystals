@@ -1,25 +1,19 @@
-//! The reference layouts of the Cults' economy check (`factions/cults/economy.md > Economy check`, design changes 0346
-//! and 0385; "**Distance** is measured **edge to edge**, patch to Storage, in whole tiles"). "The reference layout is
-//! only a benchmark": nothing in the game assumes them.
+//! The reference layouts of the Cults' economy check.: nothing in the game assumes them.
 //!
-//! **The reference field** (slice M5-S3, design change 0385, answering Q0144 in part): "**8 patches in a contiguous
-//! line**, mined from **both long sides**. It should seat about **32 Recruits** at full efficiency (8 tiles × 2 sides ×
-//! about 2 per tile). Storages stand along both long sides only: **none at the ends**". The patches are on tiles
-//! (16, 12) to (23, 12), objects 1 to 8 from the west ([`LINE`]). Each long side has three Storage sites ([`SITES`]),
-//! side by side, each a 1-tile gap from the line (`factions/cults/structures/storage.md`: "The best layout leaves a
-//! 1-tile gap between patch and Storage"): W, unturned, its long side facing patches 1 to 3; M facing 4 to 6; and E,
-//! turned a quarter, its short side facing 7 and 8 (design change 0380: "two 3-tile long faces and two 2-tile short
-//! faces"). The three cover the line's 8 tiles exactly, so that each tile of each side has a Storage across its gap,
-//! and nothing stands past the line's ends: the literal reading of "8 tiles × 2 sides" and "none at the ends" (the
-//! layout's distances are not in the design: slice M5-S3's choice, reported). The **near side** is the south, where the
-//! Cults start ([`line_field`]): the starting Hall, turned to face the line, and the starting Storage on near M. The
-//! **far side** is the north, which the Recruits reach round the line's ends.
+//! **The reference field**. The patches are on tiles (16, 12) to (23, 12), objects 1 to 8 from the west ([`LINE`]).
+//! Each long side has three Storage sites ([`SITES`]), side by side, each a 1-tile gap from the line: W, unturned, its
+//! long side facing patches 1 to 3; M facing 4 to 6; and E, turned a quarter, its short side facing 7 and 8. The three
+//! cover the line's 8 tiles exactly, so that each tile of each side has a Storage across its gap, and nothing stands
+//! past the line's ends: the literal reading of and (the layout's distances are not in the design: 's choice,
+//! reported). The **near side** is the south, where the Cults start ([`line_field`]): the starting Hall, turned to face
+//! the line, and the starting Storage on near M. The **far side** is the north, which the Recruits reach round the
+//! line's ends.
 //!
 //! [`face_field`] is one face of a Storage, for the check's per-Recruit and per-face figures; [`full_line`] the field
 //! with every Storage standing, for the seats it holds.
 //!
-//! Before design change 0385 (slices M5-L and M5-S2a) the field was mined from one side only, its patches in faces a
-//! free column apart, one Storage per face (`docs/economy_oracle.md > The Cults > Before design change 0385`).
+//! Before the field was mined from one side only, its patches in faces a free column apart, one Storage per face
+//! (`docs/economy_oracle.md > The Cults > Before design change 0385`).
 
 use glam::Vec2;
 
@@ -134,12 +128,10 @@ const HALL_TURNED: BuildingOrientation = BuildingOrientation {
     flip_h: false,
     flip_v: false,
 };
-/// The Two Halls scenario's second Hall (design change 0385: built "by the Recruits on the patches farthest from the
-/// starting Storage"; its site is not in the design: slice M5-S3's choice, reported): on tiles (8, 10) to (11, 13),
-/// across four free columns from the line's west end, by its patches farthest from the starting Storage, turned
-/// half round so that its exit side, B, faces east, toward the line, between its two sides. Its Recruitment Area, (5, 7)
-/// to (14, 16), is all on the map and clear of the starting Hall's, so it claims all 100 tiles: the nearest site west of
-/// the line with the whole area its own.
+/// The Two Halls scenario's second Hall: on tiles (8, 10) to (11, 13), across four free columns from the line's west
+/// end, by its patches farthest from the starting Storage, turned half round so that its exit side, B, faces east,
+/// toward the line, between its two sides. Its Recruitment Area, (5, 7) to (14, 16), is all on the map and clear of the
+/// starting Hall's, so it claims all 100 tiles: the nearest site west of the line with the whole area its own.
 pub const SECOND_HALL: TilePos = TilePos::new(8, 10);
 /// How [`SECOND_HALL`] is turned.
 pub const SECOND_HALL_TURNED: BuildingOrientation = BuildingOrientation {
@@ -174,12 +166,11 @@ fn field() -> ScenarioBuilder {
     builder
 }
 
-/// The Cults' start on the reference field (`factions/cults/economy.md > Starting Conditions`: "One pre-built
-/// **Recruitment Hall**", "One pre-built **Storage**", "Six **Recruits**, all belonging to the starting Recruitment
-/// Hall", "**0 Space Crystals**"), as player 1's Starting Layout, which gives the Recruits their Hall
-/// (`Scenario::start_objects`): the Hall ([`HALL`]), the Storage on near M ([`START_SITE`]), and six Recruits in two
-/// rows of three a grid unit apart, west of the Hall's door between it and near W, at (16.5, 16.5) to (18.5, 17.5) grid
-/// units. The patches are ids 1 to 8, then the Hall (9), its Storage (10) and the Recruits (11 to 16).
+/// The Cults' start on the reference field (`factions/cults/economy.md > Starting Conditions`), as player 1's Starting
+/// Layout, which gives the Recruits their Hall (`Scenario::start_objects`): the Hall ([`HALL`]), the Storage on near M
+/// ([`START_SITE`]), and six Recruits in two rows of three a grid unit apart, west of the Hall's door between it and
+/// near W, at (16.5, 16.5) to (18.5, 17.5) grid units. The patches are ids 1 to 8, then the Hall (9), its Storage (10)
+/// and the Recruits (11 to 16).
 pub fn line_field() -> Scenario {
     let mut scenario = field().build();
     let laid = |kind, at, orientation| LayoutObject { kind, at, orientation };
@@ -218,8 +209,7 @@ pub fn full_line(near: u32, far: u32) -> Scenario {
     scenario
 }
 
-/// Which side of a 3x2 Storage [`face_field`]'s patches face (design change 0380: "two 3-tile long faces and two
-/// 2-tile short faces").
+/// Which side of a 3x2 Storage [`face_field`]'s patches face.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Side {
     /// A long side: three patches.

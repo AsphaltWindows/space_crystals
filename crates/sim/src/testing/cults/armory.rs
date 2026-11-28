@@ -19,9 +19,8 @@ impl Cults {
         self.entered < self.militants + self.gunners
     }
 
-    /// What the Armory trains next: a Gunner while the line has Gunners left and the player owns a complete Gunworks
-    /// (the recipe's TechPrerequisite, `factions/cults/structures/armory.md > Training`: "player owns at least one
-    /// Gunworks"), else a Militant while it has Militants left; nothing once it has trained them all.
+    /// What the Armory trains next: a Gunner while the line has Gunners left and the player owns a complete Gunworks,
+    /// else a Militant while it has Militants left; nothing once it has trained them all.
     fn next_trained(&self, sim: &Sim) -> Option<ObjectKind> {
         if self.gunners_trained < self.gunners && sim.requirement_met(self.player, ObjectKind::Gunworks) {
             return Some(ObjectKind::Gunner);

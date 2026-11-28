@@ -1,7 +1,4 @@
-//! A consumer's weapon at low Power (design change 0423, `factions/gdo/overview.md > GDOResources > Power`):
-//! "**Everything a consumer does is slowed** [...] **weapons** (the Missile Turret's whole attack cycle: aim, firing,
-//! cooldown and reload take longer by the ratio) [...] Durations already running stretch from that moment on (they
-//! progress at the ratio each frame)". A structure of negative Power that attacks runs its attack sequence
+//! A consumer's weapon at low Power. A structure of negative Power that attacks runs its attack sequence
 //! (`super::phases`) at its owner's speed, the Power ratio as production reads it (`economy::PowerSummary::speed`); a
 //! unit's, and a producer's (none attacks), always at full speed.
 //!
@@ -9,14 +6,13 @@
 //!   (`AttackState::power_carry`) until they make a whole tick: a tick of its phase, which the phases count in whole
 //!   ticks as ever. At full speed every tick is one, and nothing is banked, so every game at full Power plays as it
 //!   did.
-//! - **A whole cycle**: the share banked carries from phase to phase of a sequence ("the whole attack cycle"), and is
-//!   dropped when the sequence ends or is cancelled, so a sequence starts with none: the Missile Turret's 24 ticks of
-//!   Aim, Firing, Cooldown and Reload take `⌈24 × 65536 / speed⌉` ticks, 41 at about 59% Power (30 generated, 51
-//!   consumed: 38551), "a turret fires about every 41 frames instead of 24". **Placeholder (not in the design: how a
-//!   share of a tick rounds)**: production's rule, a tick's progress at the ratio (`crate::progress`).
+//! - **A whole cycle**: the share banked carries from phase to phase of a sequence, and is dropped when the sequence
+//!   ends or is cancelled, so a sequence starts with none: the Missile Turret's 24 ticks of Aim, Firing, Cooldown and
+//!   Reload take `⌈24 × 65536 / speed⌉` ticks, 41 at about 59% Power (30 generated, 51 consumed: 38551). **Placeholder
+//!   (not in the design: how a share of a tick rounds)**: production's rule, a tick's progress at the ratio
+//!   (`crate::progress`).
 //! - **When**: the Power as phase 5e finds it, from the structures in the game then (`economy::power::summaries`), so
-//!   that a Generator placed by the tick's commands brings the turrets back to full speed in that tick ("Build a
-//!   Generator back to positive: all return to full speed at once").
+//!   that a Generator placed by the tick's commands brings the turrets back to full speed in that tick.
 
 use std::collections::BTreeMap;
 

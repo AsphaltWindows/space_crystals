@@ -1,24 +1,22 @@
-//! Scans (plan decision T92: a timed sight source): `factions/gdo/structures/radar_station.md > Placeholder
-//! stats`, "**Scan** (hotkey **Q**, targeted: left-click any point on the map): reveals a circle of radius **6 grid
-//! units** for **8 seconds** (128 frames)". A Radar Station's cast (`Command::Cast`, `AreaAbility::Scan`, whose numbers
-//! are its `AbilityDef`'s) gives its owner a [`Scan`]: sight of a disc round the point, for the ability's duration.
+//! Scans: `factions/gdo/structures/radar_station.md > Placeholder stats`. A Radar Station's cast (`Command::Cast`,
+//! `AreaAbility::Scan`, whose numbers are its `AbilityDef`'s) gives its owner a [`Scan`]: sight of a disc round the
+//! point, for the ability's duration.
 //!
 //! - **The state**: each player's scans under way ([`Scans`]), the point, the radius and the tick that ends each.
 //!   Nothing in the objects says when a scan was cast, so they are history, as the fog delay's tiles: hashed and saved,
 //!   each only while the player has one, so that the games without a scan hash and save as they did.
 //! - **Sight**: a scan sees as a sight source does (`super::sight`, the same disc of tiles, each counted in the
-//!   player's per-tile counts), its radius the ability's, with no ElevationModifier, as for air units
-//!   (`core/vision.md > Air exempt`). **Placeholder (not in the design: "high ground doesn't shrink it")**, the plan's
-//!   D39. It is sight, not detection: an object hidden from the player (`super::hidden`, an enemy's underground
-//!   expansion) stays hidden inside its circle, as inside any source's sight (D39's placeholder).
+//!   player's per-tile counts), its radius the ability's, with no ElevationModifier, as for air units (`core/vision.md
+//!   > Air exempt`). **Placeholder**. It is sight, not detection: an object hidden from the player
+//!   (`super::hidden`, an enemy's underground expansion) stays hidden inside its circle, as inside any source's sight
+//!   (D39's placeholder).
 //! - **Ticks**: a scan cast in tick `t` (the commands phase) is stamped in phase 5f of `t`, so its tiles are Visible at
 //!   the end of ticks `t` to `t + duration − 1`, the 128 ticks of "8 seconds". Phase 5f of `t + duration` takes it
 //!   away, and its tiles that no other source sees linger for the fog delay (`super::linger`), then turn Explored.
 //! - **Cost**: a scan is stamped once, as it starts, and taken away once, as it ends, each from a queue in the order
 //!   the scans end ([`Scans::active`]), never a look at the map or at every scan in a tick.
-//! - **Smoke** (design change 0433, slice M6-SC's rule): "smoke **blocks Scan** for what is **inside** the smoke; a
-//!   Scan has no viewpoint, so it isn't blocked "behind" smoke". A scan's tiles are stamped in [`Vision::step_scans`],
-//!   where smoke would leave out the tiles under it.
+//! - **Smoke**behind" smoke". A scan's tiles are stamped in [`Vision::step_scans`], where smoke would leave out the
+//!   tiles under it.
 
 use std::collections::VecDeque;
 

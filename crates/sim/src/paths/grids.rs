@@ -1,6 +1,6 @@
-//! Which grids there are (slice M5-Z2, `docs/movement.md > 5.2`): one for each `(class, size class)` that a unit in
-//! the game walks on, in the true grids and in each player's built set, built as the first such unit comes and never
-//! dropped (`paths` module docs, *Which grids*), and the readers' one way to a unit's grid.
+//! Which grids there are (`docs/movement.md > 5.2`): one for each `(class, size class)` that a unit in the game walks
+//! on, in the true grids and in each player's built set, built as the first such unit comes and never dropped (`paths`
+//! module docs, *Which grids*), and the readers' one way to a unit's grid.
 
 use std::collections::BTreeMap;
 
@@ -17,7 +17,7 @@ use crate::object::Object;
 mod tests;
 
 /// The `(class, size class)` of the grid a unit of `kind` walks on (`docs/movement.md > 5.2`); `None` for a kind that
-/// walks on none: not a unit, or an air unit (question Q0011, gap G14).
+/// walks on none: not a unit, or an air unit.
 pub(crate) fn key_of(kind: ObjectKind) -> Option<(NavClass, u8)> {
     let def = kind.def();
     let class = def.unit.as_ref()?.nav_class()?;
@@ -149,8 +149,8 @@ pub(super) fn walkers(objects: &BTreeMap<ObjectId, Object>) -> Vec<PlayerId> {
     walkers
 }
 
-/// The keys of every unit type in the registry: the grids every game had before slice M5-Z2, for the tests that
-/// compare grids built late with grids built from the start.
+/// The keys of every unit type in the registry: the grids every game had before for the tests that compare grids built
+/// late with grids built from the start.
 #[cfg(test)]
 pub(crate) fn every_key() -> Vec<(NavClass, u8)> {
     ObjectKind::ALL.iter().filter_map(|&kind| key_of(kind)).collect()

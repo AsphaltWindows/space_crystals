@@ -1,5 +1,4 @@
-//! A Recruitment Hall's placement by its footprint alone (slice M5-S4; design change 0387, which replaced slice M5-J1's
-//! rule, 0341 point 1's "The whole 10x10 area must lie on the map"): right up to the map's edge and in its corners, its
+//! A Recruitment Hall's placement by its footprint alone: right up to the map's edge and in its corners, its
 //! Recruitment Area reaching off the map, in every mode.
 
 use super::*;
@@ -20,12 +19,9 @@ fn hall_in(sim: &Sim, mode: Mode<'_>, x: i32, y: i32) -> PlacementCheck {
     check(&site, [], RecruitmentHall, t(x, y), BuildingOrientation::default())
 }
 
-/// Design change 0387's Verification: "Place a Hall flush against the map edge: it is accepted"
-/// (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`: "a Hall can be placed anywhere its 4x4 footprint
-/// fits on the map, including right at the edge"). On a 20 × 16 map, a Hall flush against each edge, 3 rows or columns
-/// of its area off the map, and in each corner, both edges cutting its area, is valid; so is one 2 tiles from an edge,
-/// which slice M5-J1 refused (design change 0371: "one 2 tiles from the edge is refused"). Only its footprint counts: a
-/// Hall a column past the edge has that column's tiles off the map, its one problem.
+/// On a 20 × 16 map, a Hall flush against each edge, 3 rows or columns of its area off the map, and in
+/// each corner, both edges cutting its area, is valid; so is one 2 tiles from an edge, which refused. Only its
+/// footprint counts: a Hall a column past the edge has that column's tiles off the map, its one problem.
 #[test]
 fn a_hall_may_stand_right_up_to_the_map_edge() {
     let map = Map::new(20, 16);
@@ -41,11 +37,10 @@ fn a_hall_may_stand_right_up_to_the_map_edge() {
     assert_eq!(past.tiles, (6..10).map(|y| (t(20, y), OffMap)).collect::<Vec<_>>());
 }
 
-/// Design change 0387: "A Hall can be placed wherever its 4x4 footprint fits on the map", whoever checks it: a Hall
-/// flush against the north edge, in player 1's sight, is valid in every mode, the Recruits' ghost's (`Mode::Known`),
-/// the check on arrival (`Mode::Arrival`), a Starting Layout's (`Mode::Layout`) and a game's direct placement
-/// (`Mode::Command`). Out of sight, a direct placement's one problem is its own tiles' (`TileProblem::NotVisible`),
-/// nothing of the whole.
+/// whoever checks it: a Hall flush against the north edge, in player 1's sight, is valid in every mode, the Recruits'
+/// ghost's (`Mode::Known`), the check on arrival (`Mode::Arrival`), a Starting Layout's (`Mode::Layout`) and a game's
+/// direct placement (`Mode::Command`). Out of sight, a direct placement's one problem is its own tiles'
+/// (`TileProblem::NotVisible`), nothing of the whole.
 #[test]
 fn every_mode_takes_a_hall_at_the_edge() {
     let rows = vec![".".repeat(20); 16].join("\n");

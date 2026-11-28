@@ -3,8 +3,7 @@
 use super::*;
 use crate::units::TilePos;
 
-/// A 2 × 2 footprint, a Storage's before design change 0380, on tiles (4, 4) to (5, 5): x and y 256..384, centred on
-/// (320, 320).
+/// A 2 × 2 footprint, a Storage's before on tiles (4, 4) to (5, 5): x and y 256..384, centred on (320, 320).
 fn storage() -> Placement {
     Placement {
         w: 2,
@@ -74,8 +73,8 @@ fn the_nearest_point_is_the_part_of_the_footprint_closest_to_the_unit() {
     assert_eq!(nearest(320.0, 320.0), Vec2::new(400.0, 320.0), "the centre: east first");
 }
 
-/// The search (0339's wall-hug): the nearest point first, then a step further each way, clockwise first (north, on
-/// the west side), then two steps, and so on up to halfway round, where the two ways meet once.
+/// The search: the nearest point first, then a step further each way, clockwise first (north, on the west side), then
+/// two steps, and so on up to halfway round, where the two ways meet once.
 #[test]
 fn the_search_goes_both_ways_from_the_nearest_point_clockwise_first() {
     let w = wall();

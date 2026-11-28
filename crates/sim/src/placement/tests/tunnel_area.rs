@@ -1,6 +1,6 @@
-//! The Tunnel Area's rules (slice M4-B, `placement/tunnel_area.rs`): a Tunnel's whole Tier 1 area on the map and
-//! Drillable, in every mode, `Mode::Known` judging the ground by what the player explored; and a
-//! Starting Layout's underground structure wholly inside the area of a Tunnel of its layout.
+//! The Tunnel Area's rules (`placement/tunnel_area.rs`): a Tunnel's whole Tier 1 area on the map and Drillable, in
+//! every mode, `Mode::Known` judging the ground by what the player explored; and a Starting Layout's underground
+//! structure wholly inside the area of a Tunnel of its layout.
 
 use super::*;
 use crate::map::TilePresetId;
@@ -35,11 +35,10 @@ fn known(sim: &Sim) -> Mode<'_> {
     }
 }
 
-/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area`:
-/// "a Tunnel can only be placed if every cell of its Tunnel Area is on the map and Drillable (no Water or Mountain
-/// ...)". A Tunnel at (4, 6) has its 8x8 Tier 1 area from x = 2: a column of Water or Mountain there refuses it as a
-/// whole, its own tiles being fine; Rugged ground or a Cliff there doesn't, being Drillable (`core/map.md >
-/// DefaultTilePresets`). A tile farther east, at (5, 6), the area misses the column.
+/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area`. A Tunnel at (4, 6)
+/// has its 8x8 Tier 1 area from x = 2: a column of Water or Mountain there refuses it as a whole, its own tiles being
+/// fine; Rugged ground or a Cliff there doesn't, being Drillable (`core/map.md > DefaultTilePresets`). A tile farther
+/// east, at (5, 6), the area misses the column.
 #[test]
 fn a_tunnels_area_must_be_drillable() {
     let area = BuildArea::default();
@@ -61,8 +60,8 @@ fn a_tunnels_area_must_be_drillable() {
     }
 }
 
-/// `core/map.md > Tile`: "Any combination of properties is valid": Drillable is the preset's flag, not its look. A
-/// Plane-looking preset that isn't Drillable, under one cell of the area, refuses the Tunnel.
+/// `core/map.md > Tile`: Drillable is the preset's flag, not its look. A Plane-looking preset that isn't Drillable,
+/// under one cell of the area, refuses the Tunnel.
 #[test]
 fn a_custom_undrillable_preset_refuses_a_tunnel() {
     let mut map = Map::new(16, 16);
@@ -81,10 +80,8 @@ fn a_custom_undrillable_preset_refuses_a_tunnel() {
     );
 }
 
-/// 0242: "So no Tunnel near the map edge (closer than its area reaches)". 1 tile from an edge, a row or a column of the
-/// area lies off the map; 2 tiles from it, the area just reaches the edge and the Tunnel is valid (design change 0283:
-/// "a footprint 2 tiles from the edge is valid, and 1 tile is red"). With both problems, they come in the order of
-/// `WholeProblem`.
+/// 1 tile from an edge, a row or a column of the area lies off the map; 2 tiles from it, the area just reaches
+///       the edge and the Tunnel is valid. With both problems, they come in the order of `WholeProblem`.
 #[test]
 fn a_tunnels_area_must_be_on_the_map() {
     let map = Map::new(16, 12);
@@ -111,10 +108,9 @@ fn a_tunnels_area_must_be_on_the_map() {
     assert!(!off.tiles.is_empty() && off.tiles.iter().all(|&(_, p)| p == OffMap));
 }
 
-/// 0242's ghost: "terrain is always known to the player as far as explored; never-explored tiles pass on the ghost,
-/// and the real check happens on arrival". In `Mode::Known`, the lake at x = 3 that player 1 never explored passes,
-/// and refuses the Tunnel once a Guard of theirs has seen it; a cell off the map always fails, the map's edge being
-/// known. On arrival (`Mode::Arrival`) and in a command (`Mode::Command`), the truth.
+/// The Tunnel's ghost. In `Mode::Known`, the lake at x = 3 that player 1 never explored passes, and refuses the Tunnel once a
+/// Guard of theirs has seen it; a cell off the map always fails, the map's edge being known. On arrival
+/// (`Mode::Arrival`) and in a command (`Mode::Command`), the truth.
 #[test]
 fn the_ghost_judges_the_area_by_what_the_player_explored() {
     let ascii = vec!["...~....................".to_string(); 16].join("\n");
@@ -138,12 +134,11 @@ fn the_ghost_judges_the_area_by_what_the_player_explored() {
     assert_eq!(tunnel_in(&unexplored, command, 5, 6), [TunnelAreaNotDrillable]);
 }
 
-/// The layout rule for expansions (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: "One pre-built
-/// Tier 1 Tunnel containing one pre-built Hideout"): a layout's Hideout lies wholly inside the Tier 1 Tunnel Area of
-/// a Tunnel of its layout, here (2, 2) to (9, 9). Outside it, or half inside, it is refused as a whole
-/// (`OutsideTunnelArea`); on the Tunnel it is under a structure, and on a patch under a resource, as any building.
-/// Without a Tunnel in the layout it is outside: a map's Tunnel doesn't count. Its tiles follow the expansion method:
-/// Rugged ground is Drillable, though not Buildable.
+/// The layout rule for expansions: a layout's Hideout lies wholly inside the Tier 1 Tunnel Area of a Tunnel of its
+/// layout, here (2, 2) to (9, 9). Outside it, or half inside, it is refused as a whole (`OutsideTunnelArea`); on the
+/// Tunnel it is under a structure, and on a patch under a resource, as any building. Without a Tunnel in the layout it
+/// is outside: a map's Tunnel doesn't count. Its tiles follow the expansion method: Rugged ground is Drillable, though
+/// not Buildable.
 #[test]
 fn a_layout_hideout_lies_inside_its_tunnels_area() {
     let mut rows = vec![".".repeat(16); 16];

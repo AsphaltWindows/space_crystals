@@ -1,5 +1,5 @@
-//! The vision's own invariant, V1 ([`Vision::check`]): the incremental state against a vision built from scratch out
-//! of the objects and the same history. Split off `vision.rs` in slice M6-GR.
+//! The vision's own invariant, V1 ([`Vision::check`]): the incremental state against a vision built from scratch out of
+//! the objects and the same history. Split off `vision.rs`.
 
 use std::collections::BTreeMap;
 

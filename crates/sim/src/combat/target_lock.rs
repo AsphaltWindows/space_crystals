@@ -1,31 +1,21 @@
-//! Target Lock in phase 5e — `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`: "The player
-//! orders Target Lock on one enemy unit. **Locking:** the Rocketman aims at the target continuously for LockOnDuration.
-//! The target may move; the Rocketman turns to keep aiming at it. Locking succeeds only if the target stays within
-//! LockRange and visible for the whole duration. **Locked:** once locked, the Rocketman fires at the locked target from
-//! then on, and every missile it fires at that target is **homing**". Its order is `OrderKind::TargetLock` (the
-//! Director's reading, by plan decision T76's Shroud: `orders::target_lock`), which sets the lock as it starts
-//! ([`AttackState::target_lock`]); this phase does the rest ([`step`]), for every unit whose type has a Target Lock
-//! (`UnitDef::target_lock`).
+//! Target Lock in phase 5e — `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`. Its order is
+//! `OrderKind::TargetLock` (the Director's reading, by 's Shroud: `orders::target_lock`), which sets the lock as it
+//! starts ([`AttackState::target_lock`]); this phase does the rest ([`step`]), for every unit whose type has a Target
+//! Lock (`UnitDef::target_lock`).
 //!
 //! - **Locking**: from the tick the order starts, each tick the lock holds counts toward LockOnDuration
 //!   (`TargetLockDef::lock_on_ticks`), and the unit turns toward its target's centre whenever its base may turn
 //!   (`super::base_is_free`). Its own weapon's sequence under way, if any, runs on to its end meanwhile, and it starts
-//!   none: it engages nothing until it is locked ("fires at the locked target from then on"). Placeholder (the design
-//!   says only "aims at the target continuously"): the count is the order's ticks, not the ticks it faces the target
-//!   (the Rocketman turns 180° a frame: it faces its target from its first tick), and the lock is complete only once
-//!   no shot of its own weapon is being fired.
+//!   none: it engages nothing until it is locked. Placeholder (the design says only): the count is the order's ticks,
+//!   not the ticks it faces the target (the Rocketman turns 180° a frame: it faces its target from its first tick), and
+//!   the lock is complete only once no shot of its own weapon is being fired.
 //! - **Locked**: it engages its target and fires at it with its locked missiles ([`attrs`]): its weapon, homing
-//!   (HeadDisjointed: `super::projectiles::Homing`), "from anywhere within LockRange" and "even inside the normal
-//!   attack's MinRange", with its Damage, ProjectileSpeed and timings ("locked missiles use the same Damage and
-//!   timings, homing").
-//! - **The breaks** ("The lock (or the locking in progress) breaks when"):
-//!   - "the target leaves LockRange": measured as a Range is (`systems/combat.md > Range Measurement`: edge to edge),
-//!     the locked missiles' Range, LockRange;
-//!   - "the Rocketman loses vision of the target": its owner's vision, as every attack's (`systems/combat.md >
-//!     ValidTarget` 2);
-//!   - "the Rocketman is given **any** order": every order's start, in phase 5a (`orders::update`), a new Target Lock's
-//!     too, which begins its own;
-//!   - "or the target dies": the removal path (`AttackState::forget`).
+//!   (HeadDisjointed: `super::projectiles::Homing`) and, with its Damage, ProjectileSpeed and timings.
+//!   - measured as a Range is (`systems/combat.md > Range Measurement`: edge to edge), the locked missiles' Range,
+//!     LockRange;
+//!   - its owner's vision, as every attack's (`systems/combat.md > ValidTarget` 2);
+//!   - every order's start, in phase 5a (`orders::update`), a new Target Lock's too, which begins its own;
+//!   - the removal path (`AttackState::forget`).
 //!
 //!   In each case the unit no longer engages its target (an aim at it is cancelled), and its order completes in the
 //!   next phase 5a, its queued orders going on. A missile whose Firing has begun is launched as it began, homing,
@@ -34,13 +24,10 @@
 //! - **No walk into range** (placeholder: the design gives the lock none): the unit locks from where it stands, so a
 //!   target beyond LockRange or out of sight as the lock begins breaks it at once.
 //! - **While the order runs** the unit stands, never yields (it has an order: `movement::yielding`) and fires only at
-//!   its target: it doesn't auto-target. An order given without Shift breaks the lock, and "a Shift-queued order waits
-//!   behind the lock and runs when it ends" (`factions/gdo/units/rocketman.md > Target Lock`, design change 0438,
-//!   answering Q0171; plan decision T76).
-//! - **Suppressed** (`crate::suppress`; `factions/cults/units/prayer_mobile.md > Abilities`: "A Rocketman's
-//!   **Target Lock can be maintained**, but no missile can be fired while suppressed"): the lock's tick runs as above,
-//!   counting, holding and breaking as it would, and locked it engages its target; but its shooters hold their fire
-//!   (`phases::Shooter`), so no sequence starts, and its first missile's begins once the status is over.
+//!   its target: it doesn't auto-target. An order given without Shift breaks the lock, and.
+//! - **Suppressed**: the lock's tick runs as above, counting, holding and breaking as it would, and locked it engages
+//!   its target; but its shooters hold their fire (`phases::Shooter`), so no sequence starts, and its first missile's
+//!   begins once the status is over.
 
 use serde::{Deserialize, Serialize};
 
@@ -54,8 +41,7 @@ use crate::ids::ObjectId;
 /// A Target Lock under way (module docs), `AttackState::target_lock`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TargetLock {
-    /// The object locked onto: an enemy unit or structure (the gate: `factions/gdo/units/rocketman.md > Target Lock`,
-    /// "can target structures (user, 2026-11-26) as well as units").
+    /// The object locked onto: an enemy unit or structure (the gate: `factions/gdo/units/rocketman.md > Target Lock`).
     pub target: ObjectId,
     /// Ticks spent locking so far, up to LockOnDuration.
     pub elapsed: u32,

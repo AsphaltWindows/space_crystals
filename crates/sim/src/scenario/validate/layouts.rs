@@ -1,9 +1,7 @@
-//! The rules of the Starting Layouts, whoever plays (slice M2-F1; `core/map_editor.md > Starting Layouts`): every
-//! layout of every slot and faction is valid on its own (`> Overlay editing`: "each faction's layout only needs to be
-//! valid on its own"), with "that faction's normal in-game placement rules, minus visibility" (`> Layout validation`,
-//! design change 0097), and on a Skirmish Default map it holds exactly its faction's Starting Conditions (`> Skirmish
-//! Default restriction`, design changes 0009 and 0012). Layouts of different factions may overlap. The layouts of the
-//! players of one game must also keep apart from each other, which `Scenario::start_objects` checks when it starts.
+//! The rules of the Starting Layouts, whoever plays (`core/map_editor.md > Starting Layouts`): every layout of every
+//! slot and faction is valid on its own, with, and on a Skirmish Default map it holds exactly its faction's Starting
+//! Conditions. Layouts of different factions may overlap. The layouts of the players of one game must also keep apart
+//! from each other, which `Scenario::start_objects` checks when it starts.
 
 use glam::Vec2;
 
@@ -22,17 +20,14 @@ impl MapDef {
     /// - on a Skirmish Default map, whether it is beyond its faction's Starting Conditions
     ///   ([`ScenarioProblem::LayoutExtra`]);
     /// - whether it fits the map and its ground ([`ScenarioProblem::InvalidLayoutObject`]: on the map, the right kind
-    ///   of location, flat ground under a structure, not a resource, which a layout's owner would own), and if it
-    ///   does, for a structure, the placement rules in Layout mode (`placement::check_layout`, design change 0097;
-    ///   [`ScenarioProblem::LayoutPlacement`]): among the map's pre-placed objects and the rest of its layout, and
-    ///   within the build area of the layout's own Deployment Center; a Tunnel's whole Tier 1 Tunnel Area on the map
-    ///   and Drillable (design change 0242: "Starting Layouts must respect this"), and an underground structure
-    ///   wholly inside the area of a Tunnel of its layout;
-    /// - for a unit, the unit-start rule (`paths::misplaced`, `docs/movement.md > 3`; design change 0097: "starting
-    ///   units can't stand on structures or impassable tiles"), against the map's pre-placed objects and the layout's
-    ///   units before it ([`ScenarioProblem::InvalidLayoutObject`]). A structure of the layout over a unit is the
-    ///   structure's placement problem ([`crate::TileProblem::Unit`]), whatever their order, and only that: the
-    ///   layout's structures stay out of the unit-start rule, so the unit isn't reported as blocked by it too.
+    ///   of location, flat ground under a structure, not a resource, which a layout's owner would own), and if it does,
+    ///   for a structure, the placement rules in Layout mode: among the map's pre-placed objects and the rest of its
+    ///   layout, and within the build area of the layout's own Deployment Center; a Tunnel's whole Tier 1 Tunnel Area
+    ///   on the map and Drillable, and an underground structure wholly inside the area of a Tunnel of its layout;
+    /// - for a unit, the unit-start rule, against the map's pre-placed objects and the layout's units before it
+    ///   ([`ScenarioProblem::InvalidLayoutObject`]). A structure of the layout over a unit is the structure's placement
+    ///   problem ([`crate::TileProblem::Unit`]), whatever their order, and only that: the layout's structures stay out
+    ///   of the unit-start rule, so the unit isn't reported as blocked by it too.
     ///
     /// Then, on a Skirmish Default map, the kinds the layout lacks ([`ScenarioProblem::LayoutMissing`]). `spots` are
     /// where the map's pre-placed objects stand, `None` for those that can't be placed; all of them count, whoever

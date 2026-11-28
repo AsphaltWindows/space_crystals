@@ -1,43 +1,35 @@
-//! DragMovement — `systems/units.md > DragMovement`, `systems/units.md > HoverVehicle` (slice M3-G, plan decision T25):
-//! the model of the units that keep their velocity from tick to tick ([`Mover::momentum`]). It replaces only the
-//! "desired direction → velocity and facing" part of a unit's tick (`docs/movement.md > 6.3`, `docs/movement.md >
-//! 6.7`): path following, lane seeking, the rules after the sweep, yielding and stuck detection are shared with every
-//! other model (`super::follow`).
+//! DragMovement — `systems/units.md > DragMovement`, `systems/units.md > HoverVehicle`: the model of the units that
+//! keep their velocity from tick to tick ([`Mover::momentum`]). It replaces only the part of a unit's tick
+//! (`docs/movement.md > 6.3`, `docs/movement.md > 6.7`): path following, lane seeking, the rules after the sweep,
+//! yielding and stuck detection are shared with every other model (`super::follow`).
 //!
 //! **The integration scheme**, fixed (T25), once per tick, in this order:
 //! 1. **Turn** towards the step the unit wants to make (below), at most TurnRate (`systems/combat.md >
 //!    LocomotionOrientationConstraints[DragMovement]`: the unit turns at TurnRate whatever it does, and never stands
 //!    to turn). The forward thrust is three quarters of the Drone's, so it faces the way it pushes: along its
 //!    path in the open, along a blocker's face while it goes round it.
-//! 2. **Drag**: `v ← v × (1 − DragRatio)`, DragRatio doubled while the tile under the unit's centre is Rugged
-//!    (`systems/units.md > HoverVehicle > RuggedTerrain`, `systems/units.md > Which tile counts`; design change 0039).
+//! 2. **Drag**: `v ← v × (1 − DragRatio)`, DragRatio doubled while the tile under the unit's centre is Rugged.
 //! 3. **Thrust**: `v ← v + a`, where `a` is the thrust that brings `v` nearest to the velocity the unit wants
 //!    ([`Drag::thrust`]): OmniDirectionalAcceleration any way, plus up to ForwardAcceleration along the facing
 //!    only. Steps 2 and 3 together are `v ← v + a − DragRatio × v`: the drag is taken on the velocity the tick
 //!    began with, so thrust and drag balance at `(Omni + Forward) / DragRatio`, the design's MaxSpeed
 //!    (8 su per tick for the Drone, 4 on Rugged).
-//! 4. **Position**: `pos ← pos + v`, as far as tiles and units allow. If the move runs into an obstacle, "the
-//!    blocked portion of the movement is dropped … and its velocity is set to 0" (`systems/units.md >
-//!    UnitCollision > Collision Response (Un-sticking)`, design change 0035): all of it, not only the part into
-//!    the obstacle. "A unit pressed against an obstacle restarts from 0 every frame, so it moves at
-//!    single-frame-acceleration speed … It gradually scrapes around the obstacle until it is free, then
-//!    accelerates normally." A unit it passes through is no obstacle.
+//! 4. **Position**: `pos ← pos + v`, as far as tiles and units allow. If the move runs into an obstacle: all of it, not
+//!    only the part into the obstacle. A unit it passes through is no obstacle.
 //!
 //! **What the unit wants** is the step a unit without momentum would take ([`Drag::drive`]): the shared rules
 //! turn the way to the steering waypoint into a step of the **approach speed** (lane steps, slides, steps around
 //! a blocker), and the thrust steers the velocity towards that step. So a hover unit goes around what the others
 //! go around, a little wider.
 //!
-//! **Braking and arrival** ([`approach_speed`]): the unit brakes by thrusting against its motion ("ground hover
-//! units … actively thrust in the opposing direction to decelerate"), with the omni-directional thrust alone, as
-//! it faces the way it goes (it doesn't turn its back to its goal to brake with its forward thrust: the design
-//! doesn't say it would). The approach speed is the highest speed from which that braking still stops it
-//! within the path that remains, so **braking begins when the stopping distance reaches the remaining path**, and
-//! the last step lands exactly on the goal at a speed one tick of braking takes away: no overshoot, no
-//! oscillation. It plans with 15/16 of that thrust ([`PLANNED_BRAKE`]). From top speed the Drone, with its numbers
-//! of design change 0205, begins to brake 35 su before its goal (one more step, then 27 su and 10 ticks of
-//! braking), and stops within 26 su and 9 ticks when it is stopped ([`tests`]). Before 0205 it was 51 su (43 su
-//! and 16 ticks), and 42 su and 16 ticks.
+//! **Braking and arrival** ([`approach_speed`]): the unit brakes by thrusting against its motion, with the
+//! omni-directional thrust alone, as it faces the way it goes (it doesn't turn its back to its goal to brake with its
+//! forward thrust: the design doesn't say it would). The approach speed is the highest speed from which that braking
+//! still stops it within the path that remains, so **braking begins when the stopping distance reaches the remaining
+//! path**, and the last step lands exactly on the goal at a speed one tick of braking takes away: no overshoot, no
+//! oscillation. It plans with 15/16 of that thrust ([`PLANNED_BRAKE`]). From top speed the Drone, with its numbers of
+//! begins to brake 35 su before its goal (one more step, then 27 su and 10 ticks of braking), and stops within 26 su
+//! and 9 ticks when it is stopped ([`tests`]).
 //!
 //! **Without a goal** ([`Drag::coast`]) a unit that still has momentum brakes to a stop the same way, moving
 //! meanwhile (`Locomotion::Stopping`): a Stop order, an arrival within reach of an object, a failed move. It is
@@ -45,17 +37,14 @@
 //! (invariants I5 and I7).
 //!
 //! **Braking by drag alone** ([`Terms::drag_only`]): the air HoverCraft (`UnitBaseDef::brakes_by_drag`;
-//! `systems/units.md > DragMovement`: "Air units typically have high drag and high acceleration, relying on drag
-//! alone to stop. Ground hover units have lower drag and actively thrust in the opposing direction to decelerate";
-//! `systems/units.md > HoverCraft`: "Relies on high drag to decelerate passively") never thrust against their motion
-//! to brake. Without a goal such a unit drifts, its velocity kept by the drag alone, `v ← v × (1 − DragRatio)`, and
-//! **Placeholder (not in the design: how a unit braking by drag alone comes to rest)**: it holds still once a tick's
-//! thrust takes all its drag leaves (the HoverCraft "can hover in place"). From top speed the Hornet (9 su a tick,
-//! DragRatio 0.1) drifts 80 su in 42 ticks, about the `v × keep / (1 − keep)` of 81 su its DragRatio gives, where
-//! braking with its thrust would stop it within 60 su in 21 ticks ([`tests`]). Its approach plans the same braking
-//! ([`braking_approach`]: no thrust against its motion, then the tick that holds it still), so it begins to slow
-//! about 89 su before its goal, and lands on it. On its way it still thrusts towards the step it wants: that steers it,
-//! round a corner or back to a goal it has passed.
+//! `systems/units.md > DragMovement`; `systems/units.md > HoverCraft`) never thrust against their motion to brake.
+//! Without a goal such a unit drifts, its velocity kept by the drag alone, `v ← v × (1 − DragRatio)`, and **Placeholder
+//! (not in the design: how a unit braking by drag alone comes to rest)**: it holds still once a tick's thrust takes all
+//! its drag leaves (the HoverCraft). From top speed the Hornet (9 su a tick, DragRatio 0.1) drifts 80 su in 42 ticks,
+//! about the `v × keep / (1 − keep)` of 81 su its DragRatio gives, where braking with its thrust would stop it within
+//! 60 su in 21 ticks ([`tests`]). Its approach plans the same braking ([`braking_approach`]: no thrust against its
+//! motion, then the tick that holds it still), so it begins to slow about 89 su before its goal, and lands on it. On
+//! its way it still thrusts towards the step it wants: that steers it, round a corner or back to a goal it has passed.
 //!
 //! Float rules (`docs/movement.md > 7`): `+ − × ÷` and `sqrt` only, but for the facing's unit vector, which goes
 //! through `sc_sim::math`. Every position is committed through the same predicates as any other move
@@ -170,12 +159,11 @@ impl Drag {
     /// arrival lands exactly); otherwise it moves by the velocity it got, as far as tiles and units allow, the two
     /// axes one after the other where the whole move isn't free ([`World::shuffle`]).
     ///
-    /// **Blocked**: if the move runs into a tile or a unit, what was blocked of it is
-    /// dropped and **the momentum is zero**: the unit starts again from rest in its next tick. Where the rules'
-    /// step is itself a slide along tiles (`Moved::slid`), the unit thrusts towards the step it asked for, into
-    /// the tile, and meets it: "running into the wall every frame", it creeps along the wall at single-tick
-    /// acceleration until its way is free. A unit it passes through (`space::blocks`) is no obstacle and takes
-    /// nothing. `touched` is scratch.
+    /// **Blocked**: if the move runs into a tile or a unit, what was blocked of it is dropped and **the momentum is
+    /// zero**: the unit starts again from rest in its next tick. Where the rules' step is itself a slide along tiles
+    /// (`Moved::slid`), the unit thrusts towards the step it asked for, into the tile, and meets it, it creeps along
+    /// the wall at single-tick acceleration until its way is free. A unit it passes through (`space::blocks`) is no
+    /// obstacle and takes nothing. `touched` is scratch.
     #[expect(
         clippy::too_many_arguments,
         reason = "the unit's state, split into the borrows the step holds"
@@ -220,11 +208,10 @@ impl Drag {
         (moved, turned)
     }
 
-    /// Steps 1 to 3 for a unit held to the line along the unit vector `dir`: one leaving a portal's energy
-    /// doorway (`super::doorway::emerge`, design change 0145). It turns towards `dir`, at most `turn_rate`, and
-    /// thrusts to bring its velocity, from `momentum`, nearest to `want` along the line. What drag and thrust leave
-    /// across the line is dropped, so it never leaves the line. Returns its speed along `dir` for this tick (0 or
-    /// more; `want` when the thrust reaches it) and the angle it turned.
+    /// Steps 1 to 3 for a unit held to the line along the unit vector `dir`: one leaving a portal's energy doorway. It
+    /// turns towards `dir`, at most `turn_rate`, and thrusts to bring its velocity, from `momentum`, nearest to `want`
+    /// along the line. What drag and thrust leave across the line is dropped, so it never leaves the line. Returns its
+    /// speed along `dir` for this tick (0 or more; `want` when the thrust reaches it) and the angle it turned.
     pub(super) fn along(&self, dir: Vec2, want: f32, facing: &mut f32, turn_rate: f32, momentum: Vec2) -> (f32, f32) {
         let turned = math::turn_toward(facing, math::wrap_angle(math::vector_angle(dir)), turn_rate).angle;
         let kept = momentum * self.keep;
@@ -237,10 +224,10 @@ impl Drag {
         (speed, turned)
     }
 
-    /// Steps 2 to 4 for a unit that isn't steering this tick (no goal, no path yet, held by its attack) and still
-    /// has momentum: it brakes, thrusting against its motion, or by its drag alone (module docs), and moves
-    /// by what is left, as far as tiles and units allow. It stands once a tick's thrust takes all that the drag left,
-    /// or when it meets a tile or a unit (design change 0035: no velocity is left). The facing stays as it is.
+    /// Steps 2 to 4 for a unit that isn't steering this tick (no goal, no path yet, held by its attack) and still has
+    /// momentum: it brakes, thrusting against its motion, or by its drag alone (module docs), and moves by what is
+    /// left, as far as tiles and units allow. It stands once a tick's thrust takes all that the drag left, or when it
+    /// meets a tile or a unit. The facing stays as it is.
     pub(super) fn coast(
         &self,
         pos: &mut Vec2,

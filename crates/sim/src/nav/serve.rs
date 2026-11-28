@@ -45,8 +45,7 @@ pub struct PathGroup {
     pub anchor: Vec2,
 }
 
-/// A served path. It is unit state (`docs/movement.md > 3`: "paths are state, not cache"), so it serializes,
-/// compares and hashes.
+/// A served path. It is unit state, so it serializes, compares and hashes.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Path {
     /// The exact start, tile centres, then the final point: at least two points. Consecutive waypoints have

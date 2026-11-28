@@ -1,11 +1,9 @@
-//! A release's areas (plan decision T77): "areas are integer counts on a 4-su lattice (a 3-GU circle is about 7,200
-//! points): deterministic, and within about 1% of exact". The lattice's points are the centres of the cells of a square
-//! grid `Spells::lattice_step` space units on a side, from the map's origin: the point of column `i` and row `j` is at
-//! `((i + ½) × step, (j + ½) × step)`. A cloud's area is the number of points under its circles ([`Union`]: inside one
-//! or on its edge, as for what is under a cloud), an object's the number inside its shape's box, its left and top edges
-//! in and its right and bottom ones out, so that a box whose sides are whole steps holds exactly its area's worth (a 3x3
-//! footprint, 192 su on a side, 2,304 points, wherever it stands), and the part of an object under a cloud the number
-//! of points in both.
+//! A release's areas. The lattice's points are the centres of the cells of a square grid `Spells::lattice_step` space
+//! units on a side, from the map's origin: the point of column `i` and row `j` is at `((i + ½) × step, (j + ½) ×
+//! step)`. A cloud's area is the number of points under its circles ([`Union`]: inside one or on its edge, as for what
+//! is under a cloud), an object's the number inside its shape's box, its left and top edges in and its right and bottom
+//! ones out, so that a box whose sides are whole steps holds exactly its area's worth (a 3x3 footprint, 192 su on a
+//! side, 2,304 points, wherever it stands), and the part of an object under a cloud the number of points in both.
 //!
 //! Only basic arithmetic, `floor`, `ceil` and `crate::math::sqrt` (libm): the same counts on every machine.
 
@@ -136,8 +134,8 @@ mod tests {
         }
     }
 
-    /// A 3-GU circle is "about 7,200 points" (plan decision T77), within 1% of its exact area, wherever it stands; a
-    /// box of whole steps holds its area's worth wherever it stands, a 24x24 Silhouette 36 points.
+    /// A 3-GU circle is, within 1% of its exact area, wherever it stands; a box of whole steps holds its area's worth
+    /// wherever it stands, a 24x24 Silhouette 36 points.
     #[test]
     fn a_cloud_s_area_and_a_box_s_are_counted_on_the_lattice() {
         let exact = PI * 192.0 * 192.0 / (rules().tuning.spells.lattice_step * rules().tuning.spells.lattice_step);

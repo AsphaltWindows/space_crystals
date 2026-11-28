@@ -24,8 +24,7 @@ fn fresh_units() -> (Object, Object) {
     (unit(1), unit(2))
 }
 
-/// "Starts with **1** drone when trained; holds a **maximum of 1**": the operator comes in with its type's start, and a
-/// type without a stock has none.
+/// The operator comes in with its type's start, and a type without a stock has none.
 #[test]
 fn a_unit_starts_with_its_types_stock() {
     let (operator, peacekeeper) = fresh_units();
@@ -53,8 +52,8 @@ fn a_purchase_starts_only_with_room_no_purchase_and_no_drone_out() {
     assert_eq!(refusal(&operator, &stock_of(&operator)), None);
 }
 
-/// "Build Drone (F): 50 Space Crystals, 160 frames": a purchase takes its frames at full speed, one a step, and adds
-/// its item at the last; a stock already at its max (a lowered max's) takes none past it.
+/// A purchase takes its frames at full speed, one a step, and adds its item at the last; a stock already at its max (a
+/// lowered max's) takes none past it.
 #[test]
 fn a_purchase_adds_its_item_after_its_frames_and_never_past_the_max() {
     let (mut operator, _) = fresh_units();

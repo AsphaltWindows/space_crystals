@@ -1,6 +1,6 @@
-//! A value for each key of a fixed list (`Ruleset::defs`, `Ruleset::bases`, the Cults' techs and abilities): an
-//! array in the list's order, indexed by key. In files it is a map by key, every key once, so that a data file names
-//! what it tunes and a JSON merge patch (plan decision T66) changes one entry without restating the others.
+//! A value for each key of a fixed list (`Ruleset::defs`, `Ruleset::bases`, the Cults' techs and abilities): an array
+//! in the list's order, indexed by key. In files it is a map by key, every key once, so that a data file names what it
+//! tunes and a JSON merge patch changes one entry without restating the others.
 
 use std::fmt;
 use std::marker::PhantomData;

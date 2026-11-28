@@ -114,8 +114,8 @@ fn engaging_a_location_lets_go_of_the_target_and_back() {
     );
 }
 
-/// The goldens' guard (m4-common: "Hash a new field only while it is set"): an attack state without a location
-/// hashes as the three fields it had before slice M4-O, and one with a location differs.
+/// The goldens' guard: an attack state without a location hashes as the three fields it had before and one with a
+/// location differs.
 #[test]
 fn an_attack_without_a_location_hashes_as_before_it_existed() {
     let hash = |v: &dyn Fn(&mut StateHasher)| {

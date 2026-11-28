@@ -1,7 +1,6 @@
-//! Attackers revealed — `core/vision.md > Attacks from outside vision` (design change 0177, answering question Q0017
-//! point 1): a unit or structure that attacks one of a player's objects while outside that player's vision becomes
-//! Visible to the player for `Vision::reveal_ticks` after each shot, so one that keeps firing stays Visible. Only the
-//! attacker is revealed, not the area around it.
+//! Attackers revealed — `core/vision.md > Attacks from outside vision`: a unit or structure that attacks one of a
+//! player's objects while outside that player's vision becomes Visible to the player for `Vision::reveal_ticks` after
+//! each shot, so one that keeps firing stays Visible. Only the attacker is revealed, not the area around it.
 //!
 //! - **Outside vision**: as the shot lands in phase 5e of tick `t`, none of the sources of the owner of the object
 //!   it hits sees a tile under the attacker. That uses the vision of the end of tick `t − 1`, which every check of
@@ -13,13 +12,12 @@
 //!   firing.
 //! - **Ticks**: the attacker is Visible at the end of ticks `t` to `t + Vision::reveal_ticks − 1`. Phase 5f of tick `t
 //!   + Vision::reveal_ticks` ends the reveal, unless another shot renews it first.
-//! - **Visible means visible**: while revealed, the attacker counts as seen through the one query every question
-//!   "does the player see this object" asks ([`PlayerVision::object_box_state`]). So it shows and can be selected,
-//!   ordered as a target, and picked by auto-targeting like any Visible unit (`orders::world`, `combat`, the
-//!   command gate, the client's `Sight`). Its tiles keep their state.
-//! - **Whose vision**: the reveal goes to the owner of the object hit. A defeated player who watches with their
-//!   allies' vision (design change 0102, the client's `Sight::watching`) sees what those visions show, the attackers
-//!   revealed to them included. No team shares vision in the sim.
+//! - **Visible means visible**: while revealed, the attacker counts as seen through the one query every question asks
+//!   ([`PlayerVision::object_box_state`]). So it shows and can be selected, ordered as a target, and picked by
+//!   auto-targeting like any Visible unit (`orders::world`, `combat`, the command gate, the client's `Sight`). Its
+//!   tiles keep their state.
+//! - **Whose vision**: the reveal goes to the owner of the object hit. A defeated player who watches with their allies'
+//!   vision sees what those visions show, the attackers revealed to them included. No team shares vision in the sim.
 //! - **State**: per player, each attacker revealed and the tick its reveal ends. History: hashed and serialized.
 //! - **Every attacker**: whatever its range (artillery too, once it exists). Only units attack so far
 //!   (`combat::step`), so no structure is ever revealed, and the memory's records of structures never change

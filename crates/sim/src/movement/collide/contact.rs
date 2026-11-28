@@ -1,12 +1,9 @@
-//! Going around a blocker, and the contact step — `docs/movement.md > 6.3`, rule 4; `systems/units.md >
-//! UnitCollision > Ground Collision`, "Moving units steer around blockers themselves": how a unit goes around the
-//! standing or oncoming unit its sweep ran into ([`World::around`]): which side it takes, and the step to that side.
+//! Going around a blocker, and the contact step — `docs/movement.md > 6.3`, rule 4; `systems/units.md > UnitCollision >
+//! Ground Collision`: how a unit goes around the standing or oncoming unit its sweep ran into ([`World::around`]):
+//! which side it takes, and the step to that side.
 //!
-//! **The contact step**: "for **infantry (LightInfantry, HeavyInfantry), hover vehicles
-//! (HoverVehicle, HoverCraft) and TrackedVehicles**, the step is at **90°** to its heading (straight sideways), and
-//! its length is **the unit's own width** (the size of its Silhouette across its heading), so it clears the lane it
-//! was in." Which step a base takes is data on its def (`defs::ContactStep`, [`World::contact`]). The technical
-//! decisions, each the simplest predictable rule:
+//! **The contact step** Which step a base takes is data on its def (`defs::ContactStep`, [`World::contact`]). The
+//! technical decisions, each the simplest predictable rule:
 //! - **Straight sideways is along the blocker's face.** Boxes are axis-aligned: for a unit that meets a face
 //!   squarely that is 90° to its heading; for one that leans, the quarter turn of its heading leans into the blocker
 //!   on one side and is never free there. The width is the box's extent along that face. Where a Silhouette
@@ -16,9 +13,9 @@
 //!   shape's own extent along it (`StepAside::end`), which is its width where the face lies across its heading. A
 //!   box's stays along the axis of the face, by its extent along it.
 //! - **Over several ticks** (`Mover::step_aside`, `mover::StepAside`): the step is to a coordinate fixed when it
-//!   begins, the unit's own width along the face from where it stands. Each tick the unit moves its speed towards
-//!   it, the last part exactly onto it, and nothing else: no step forward, no lane seeking, even if its way ahead
-//!   comes free meanwhile. It "steps fully sideways by its own width" (0323's Verification).
+//!   begins, the unit's own width along the face from where it stands. Each tick the unit moves its speed towards it,
+//!   the last part exactly onto it, and nothing else: no step forward, no lane seeking, even if its way ahead comes
+//!   free meanwhile. It.
 //! - **It begins only if its first tick's part is wholly free**, as every step of rule 4; else that side is shut,
 //!   and the sides are tried as they were: Right first, the other side once `avoid_until` has passed.
 //! - **Partly blocked, it ends there**: a tick's part that isn't wholly free is taken as far as tiles and units
@@ -31,25 +28,24 @@
 //!   the unit's `avoid_side`, and until `avoid_until` the unit takes its next step to the same side, whatever its lean.
 //!   A step of a whole width can leave the unit just short of clear of a blocker that stands a little to that side,
 //!   leaning back the way it came: by its lean it stepped straight back, to and fro for good (a Guard between two of
-//!   its firing line, `tests/attack_behind_friends/`). So the unit goes round on the side it began on, "to its right
-//!   first, switching sides after 1 s". A step that began is finished whatever `avoid_until` says.
-//! - **At a blocker that stands, the near side**: the side of the blocker's middle the unit is on, `avoid_side`
-//!   (Right at first) dead in the middle; the rule slice M3-G made for the units with momentum, for the reason it
-//!   gave: seen from the blocker's middle the side never changes as the unit steps, where the lean turns back once
-//!   the unit has stepped past its line to the target. At a blocker that moves, the sides are chosen as before:
-//!   the lean, `avoid_side` head-on (Right first, like traffic), the pass behind.
+//!   its firing line, `tests/attack_behind_friends/`). So the unit goes round on the side it began on. A step that
+//!   began is finished whatever `avoid_until` says.
+//! - **At a blocker that stands, the near side**: the side of the blocker's middle the unit is on, `avoid_side` (Right
+//!   at first) dead in the middle; the rule made for the units with momentum, for the reason it gave: seen from the
+//!   blocker's middle the side never changes as the unit steps, where the lean turns back once the unit has stepped
+//!   past its line to the target. At a blocker that moves, the sides are chosen as before: the lean, `avoid_side`
+//!   head-on (Right first, like traffic), the pass behind.
 //! - **A new path ends it** (`Mover::follow`; a detour round a row, `Mover::go_round`), and so does a new leg or a
 //!   stop: the unit has another way to go.
 //!
-//! A base with `ContactStep::Diagonal` steps as before 0323: `d` turned 45°, else one tick's step along the face.
+//! A base with `ContactStep::Diagonal` steps this way: `d` turned 45°, else one tick's step along the face.
 //!
-//! **Turn and graze** (`ContactStep::Graze`; 0323: "**WheeledVehicles** instead **turn and graze** around the
-//! obstacle"): a unit that can't turn in place takes no step aside. Its step is a whole step along the blocker's face,
-//! to the side the rules above choose (the near side at a standing blocker), if that is free; the unit's model turns it
-//! to head along that step and drives on (`super::super::wheeled`): its side scrapes past the blocker, and a move that
-//! meets it is blocked as any, so the unit creeps and keeps turning until it is past. It commits
-//! its side for `Movement::avoid_commit_ticks` from each such step, as a contact step does: a unit that turns by its
-//! speed would not get round a blocker by turning one way and then the other.
+//! **Turn and graze**: a unit that can't turn in place takes no step aside. Its step is a whole step along the
+//! blocker's face, to the side the rules above choose (the near side at a standing blocker), if that is free; the
+//! unit's model turns it to head along that step and drives on (`super::super::wheeled`): its side scrapes past the
+//! blocker, and a move that meets it is blocked as any, so the unit creeps and keeps turning until it is past. It
+//! commits its side for `Movement::avoid_commit_ticks` from each such step, as a contact step does: a unit that turns
+//! by its speed would not get round a blocker by turning one way and then the other.
 
 use core::f32::consts::FRAC_1_SQRT_2;
 
@@ -100,8 +96,7 @@ impl World<'_> {
     /// that leans into the blocker would never be free. `speed` is how far the unit moves in a tick.
     ///
     /// **The sidestep** below is the base's contact step ([`World::sidestep`]): straight sideways by the unit's own
-    /// width, over several ticks (design change 0323, the module docs); for a `ContactStep::Diagonal` base, `d`
-    /// turned 45°, else a whole step along the face.
+    /// width, over several ticks; for a `ContactStep::Diagonal` base, `d` turned 45°, else a whole step along the face.
     ///
     /// The move `d` splits into a part straight at the face and a part along it, its **lean**.
     /// - **Glance** (the lean is at least half of `d`, squared): the unit only clips the blocker and slides along
@@ -194,9 +189,9 @@ impl World<'_> {
         self.sidestep(pos, d, at_face, mover.avoid_side, speed, mover, tick, touched)
     }
 
-    /// Whether the unit is going round on the side it last took a contact step to, whatever its lean (design change
-    /// 0323, the module docs): a contact step commits its side for `Movement::avoid_commit_ticks`, and so does
-    /// a graze. A `ContactStep::Diagonal` base never does: its lean chooses in every tick, as before.
+    /// Whether the unit is going round on the side it last took a contact step to, whatever its lean: a contact step
+    /// commits its side for `Movement::avoid_commit_ticks`, and so does a graze. A `ContactStep::Diagonal` base never
+    /// does: its lean chooses in every tick, as before.
     fn keeps_its_side(&self, mover: &Mover, tick: Tick) -> bool {
         self.contact != ContactStep::Diagonal && tick < mover.avoid_until
     }
@@ -204,9 +199,9 @@ impl World<'_> {
     /// The sidestep to `side` of a unit at `pos` whose move `d` met a blocker's face (`at_face`: straight at the
     /// face, as long as `d`), by its base's rule ([`World::contact`]): where it leads this tick, and whether it
     /// gets the unit on. `None` if it isn't free.
-    /// - `ContactStep::Sideways` (design change 0323, the module docs): the contact step, straight sideways by
-    ///   the unit's own width. This tick's part of it, `speed` long, if that is wholly free; the rest is the
-    ///   mover's from now on (`Mover::step_aside`, [`World::step_aside`]).
+    /// - `ContactStep::Sideways`: the contact step, straight sideways by the unit's own width. This tick's part of it,
+    ///   `speed` long, if that is wholly free; the rest is the mover's from now on (`Mover::step_aside`,
+    ///   [`World::step_aside`]).
     /// - `ContactStep::Diagonal`: `d` turned 45°, which gets the unit on, else a whole step along the face.
     /// - `ContactStep::Graze`: a whole step along the face, its side committed (the module docs).
     #[expect(clippy::too_many_arguments, reason = "one unit's move, and the blocker's face")]
@@ -240,9 +235,8 @@ impl World<'_> {
                 let along_y = along.y.abs() > along.x.abs();
                 let axis = usize::from(along_y);
                 let aside = match self.body().oriented {
-                    // A Silhouette that turns steps straight along the face it met, by its own extent along
-                    // it: its width where the face lies across its heading (0323: "the size of its Silhouette across
-                    // its heading").
+                    // A Silhouette that turns steps straight along the face it met, by its own extent along it: its
+                    // width where the face lies across its heading.
                     Some(oriented) if along != Vec2::ZERO => {
                         let dir = along.normalize();
                         let across = Vec2::new(-oriented.axis.y, oriented.axis.x);
@@ -280,9 +274,8 @@ impl World<'_> {
         self.clear(pos, d, touched) && (pos + d == at || self.is_free(at))
     }
 
-    /// The next part of the contact step the unit at `pos` is taking (`Mover::step_aside`; design change 0323, the
-    /// module docs), instead of the move `d` it would make towards its steering target; `None` if it is taking
-    /// none. `speed` is how far it moves in a tick.
+    /// The next part of the contact step the unit at `pos` is taking, instead of the move `d` it would make towards its
+    /// steering target; `None` if it is taking none. `speed` is how far it moves in a tick.
     /// - This tick's part wholly free: the unit takes it, the last part exactly onto the step's end.
     /// - Not free: it goes as far as tiles and units allow, and the step is over.
     ///

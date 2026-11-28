@@ -1,7 +1,6 @@
-//! Leaving an exit doorway — `core/entities.md > Structure Type > Exit Doorway`, and
-//! a portal's energy doorway (design change 0145, `factions/colonists/structures/README.md > Portals > Portal
-//! Exits (energy doorway)`). The doorways' geometry and their rules are `production::ExitDoor`; the exception itself is
-//! applied where every move is tested, in `collide` (`World::door`).
+//! Leaving an exit doorway — `core/entities.md > Structure Type > Exit Doorway`, and a portal's energy doorway. The
+//! doorways' geometry and their rules are `production::ExitDoor`; the exception itself is applied where every move is
+//! tested, in `collide` (`World::door`).
 
 use glam::Vec2;
 
@@ -20,18 +19,16 @@ use crate::units::Tick;
 /// ([`emerge`]): a sixty-fourth of a space unit, a technical margin against rounding.
 const CLEAR_SU: f32 = 1.0 / 64.0;
 
-/// `core/entities.md > Structure Type > Exit Doorway`, point 2: a unit in a doorway
-/// that has nowhere to go (no rally point, or its order ended there) "walks straight out of the exit side" and
-/// stops as soon as its box is clear of the building. It is the one move a unit makes without a goal besides a
-/// sidestep, and goes through the same predicates as every move ([`World::clear`], [`World::is_free`]). Straight
-/// out only: up to a unit in its way and no step around it, so a unit that can't get out stands in the doorway
-/// instead of pacing along the wall ("If the way is blocked, it stops in the doorway"). It asks the idle units of
-/// its owner in front of the doorway to step aside (`yielding::ask`, point 4) and tries again every tick.
+/// `core/entities.md > Structure Type > Exit Doorway`, point 2: a unit in a doorway that has nowhere to go (no rally
+/// point, or its order ended there) and stops as soon as its box is clear of the building. It is the one move a unit
+/// makes without a goal besides a sidestep, and goes through the same predicates as every move ([`World::clear`],
+/// [`World::is_free`]). Straight out only: up to a unit in its way and no step around it, so a unit that can't get out
+/// stands in the doorway instead of pacing along the wall. It asks the idle units of its owner in front of the doorway
+/// to step aside (`yielding::ask`, point 4) and tries again every tick.
 ///
-/// A unit with momentum walks out by its model (`super::model`): a wheeled one, which can't turn at rest,
-/// drives straight out from where it was released, facing out, speeding up and braking to rest just clear of the
-/// building ("The Jackal appears half inside side C, facing out, and drives straight out", plan slice N6). Its speed
-/// carries from tick to tick, and a move that met something leaves it none.
+/// A unit with momentum walks out by its model (`super::model`): a wheeled one, which can't turn at rest, drives
+/// straight out from where it was released, facing out, speeding up and braking to rest just clear of the building.
+/// Its speed carries from tick to tick, and a move that met something leaves it none.
 #[expect(
     clippy::too_many_arguments,
     reason = "the unit's state, split into the borrows the step holds"
@@ -133,11 +130,11 @@ pub(super) fn leave(
     }
 }
 
-/// The walk out of a portal's energy doorway (design change 0145, points 1 and 4): the unit moves **straight
-/// along its heading** (`Mover::exit_heading`, chosen when it was released: `EnergyDoorway::heading`) until its box
-/// is clear of the footprint, through the footprint's own tiles and nothing else (`World::door`). It is its only
-/// move while it is in the doorway, with or without a goal: no sidestep, no way round, no lane, so it never leaves
-/// the ray, and the ray leaves through an open side. Returns whether its move failed this tick.
+/// The walk out of a portal's energy doorway: the unit moves **straight along its heading** (`Mover::exit_heading`,
+/// chosen when it was released: `EnergyDoorway::heading`) until its box is clear of the footprint, through the
+/// footprint's own tiles and nothing else (`World::door`). It is its only move while it is in the doorway, with or
+/// without a goal: no sidestep, no way round, no lane, so it never leaves the ray, and the ray leaves through an open
+/// side. Returns whether its move failed this tick.
 ///
 /// - **How it moves** is its movement model's: a unit that stops within the tick turns to its heading first and then
 ///   steps its speed; a DragMovement unit (the Drone) turns as it goes and thrusts along the heading, its speed
@@ -147,11 +144,10 @@ pub(super) fn leave(
 ///   braking to rest on it ([`Model::approach`]). Once its path is there it doesn't stop at the edge: it keeps its
 ///   speed out of the footprint, its path starting where the walk comes clear (`paths::serve::doorway_start`), and
 ///   the step after next takes it on like any unit (`super::follow`).
-/// - **In its way**: it goes up to a unit and no farther, and as far as it can towards a blocked tile; it asks the
-///   idle units of its owner to step aside ([`yielding::ask`]) and tries again every tick. Its stuck clock runs
-///   meanwhile if it has a path (`stuck::after_move`), so a move that can't begin fails as a Barracks unit's does; a
-///   unit that can't get out stays where it got to, "half out at the edge of the footprint", as a normal unit
-///   (point 4), until the way is free.
+/// - **In its way**: it goes up to a unit and no farther, and as far as it can towards a blocked tile; it asks the idle
+///   units of its owner to step aside ([`yielding::ask`]) and tries again every tick. Its stuck clock runs meanwhile if
+///   it has a path (`stuck::after_move`), so a move that can't begin fails as a Barracks unit's does; a unit that can't
+///   get out stays where it got to, as a normal unit (point 4), until the way is free.
 /// - **An object goal** ends as in `super::follow`: the object is gone, or the unit is within its reach. The unit
 ///   walks on out.
 #[expect(

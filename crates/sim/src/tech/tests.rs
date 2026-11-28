@@ -2,9 +2,9 @@
 //! the design's types don't have yet (`defs::test_defs`): a GDO unit's (a "Requires" clause on the Barracks'
 //! Peacekeeper) and building's (a TechPrerequisite on the Barracks), a Colonists building's (on the Robo Portal), a
 //! Syndicate expansion's (the Vault's kind, on the Chemical Plant) and a worker-built one's (on the Tunnel). The
-//! design's own, the Optics Lab and the Guard, and the Chemical Plant and the Grenadier (slice M4-U, whose recipe
-//! replaced the stand-in this module had), are played in `crates/sim/tests/prerequisites/`. [`losing`] is the table of
-//! what losing one leaves going, for every faction, with test prerequisites and the design's.
+//! design's own, the Optics Lab and the Guard, and the Chemical Plant and the Grenadier (whose recipe replaced the
+//! stand-in this module had), are played in `crates/sim/tests/prerequisites/`. [`losing`] is the table of what losing
+//! one leaves going, for every faction, with test prerequisites and the design's.
 
 use crate::command::{Command, DebugCommand, PlayerCommand, TunnelCommand};
 use crate::construction::ConstructionCommand;
@@ -119,11 +119,9 @@ fn units(t: &TestSim, kind: ObjectKind) -> usize {
     held + t.sim().objects().filter(|o| o.kind == kind).count()
 }
 
-/// `core/tech_and_research.md > Tech Prerequisites > Counting Rule`: "A structure only counts toward a TechPrerequisite
-/// once it is **fully constructed and present on the map**". Player 1's Optics Lab counts for player 1 once its site is
-/// complete (a Syndicate expansion "must have finished construction"), never while it is a site, and no longer once it
-/// is gone; player 2's counts for player 2 alone, and a neutral one (an expansion whose Tunnel fell, slice M4-H) for
-/// no one.
+/// `core/tech_and_research.md > Tech Prerequisites > Counting Rule`. Player 1's Optics Lab counts for player 1 once its
+/// site is complete (a Syndicate expansion), never while it is a site, and no longer once it is gone; player 2's counts
+/// for player 2 alone, and a neutral one (an expansion whose Tunnel fell) for no one.
 #[test]
 fn only_a_complete_one_of_the_players_own_counts() {
     let scenario = ScenarioBuilder::new(&flat(40, 20))
@@ -146,8 +144,7 @@ fn only_a_complete_one_of_the_players_own_counts() {
     assert!(t.sim().object(ObjectId(3)).is_some_and(|o| o.owner.is_none()));
 }
 
-/// `factions/syndicate/structures/README.md > Tunnel Expansions > Expansion Requirements`: "If an expansion requires
-/// other expansion type(s), those may be located in **any** Tunnel the player owns", and the check holds back the
+/// `factions/syndicate/structures/README.md > Tunnel Expansions > Expansion Requirements`, and the check holds back the
 /// menu's entry (`Sim::can_expand`) and the Expand alike. A test kind, the Chemical Plant requiring a Hideout (as the
 /// design's Vault does), is refused at Tunnel 1, whose area has no Hideout, while player 1 owns none, has one being
 /// built by its other Tunnel, or sees a neutral one or player 2's; and taken once that site is complete, whatever the
@@ -183,13 +180,11 @@ fn an_expansion_requires_one_anywhere_in_the_network() {
     );
 }
 
-/// The GDO's units (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`: "the structure(s) the player
-/// must own before that unit can be queued at its production building"; `factions/gdo/structures/barracks.md >
-/// Produces`, e.g. "Rocketman ... Requires: player owns at least one Arsenal"): a test recipe, the Barracks'
-/// Peacekeeper requiring a Generator. Refused without one, the producers that would take it refusing it all; a
-/// Generator held ready by the Deployment Center doesn't count ("A completed building sitting in a constructor's
-/// ReadyToPlace slot does not count"), one placed does. Losing it: the queued Peacekeepers are trained, and no new one
-/// is queued.
+/// The GDO's units (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`;
+/// `factions/gdo/structures/barracks.md > Produces`, e.g.): a test recipe, the Barracks' Peacekeeper requiring a
+/// Generator. Refused without one, the producers that would take it refusing it all; a Generator held ready by the
+/// Deployment Center doesn't count, one placed does. Losing it: the queued Peacekeepers are trained, and no new one is
+/// queued.
 #[test]
 fn a_gdo_unit_requires_a_placed_building() {
     let mut barracks = ObjectKind::Barracks.def().clone();
@@ -247,12 +242,9 @@ fn a_gdo_unit_requires_a_placed_building() {
     assert_eq!(units(&t, ObjectKind::Peacekeeper), 2, "both queued ones");
 }
 
-/// The GDO's buildings (`factions/gdo/structures/deployment_center.md > Constructs`: "a prerequisite building only
-/// counts once it has been **placed** on the map ... and is checked only when construction is started"): a test
-/// TechPrerequisite, the Barracks requiring a Generator, holds back the Deployment Center's Construct
-/// ([`Reject::Requires`] before the constructor's being busy or the bank), until a Generator stands. Losing it, the
-/// Barracks under construction is completed and placed ("Constructions already started (including GDO buildings in
-/// progress or ReadyToPlace) continue and can be completed/placed normally"), and a new one is refused.
+/// The GDO's buildings: a test TechPrerequisite, the Barracks requiring a Generator, holds back the Deployment Center's
+/// Construct ([`Reject::Requires`] before the constructor's being busy or the bank), until a Generator stands. Losing
+/// it, the Barracks under construction is completed and placed, and a new one is refused.
 #[test]
 fn a_gdo_building_requires_a_placed_building() {
     let _requires = TestDef::structure(ObjectKind::Barracks, |structure| structure.requires = &[GENERATOR]);
@@ -291,11 +283,9 @@ fn a_gdo_building_requires_a_placed_building() {
     assert!(t.sim().objects().any(|o| o.kind == ObjectKind::Barracks), "placed");
 }
 
-/// The Colonists' (`factions/colonists/structures/README.md > Tech Model`: "Defensive structures are an exception to
-/// the no-prerequisites rule: they may have TechPrerequisites"; `core/tech_and_research.md > Tech Prerequisites >
-/// Counting Rule`: "the Warp In transformation must have completed. A Beacon still mid-transformation does not count"):
-/// a test TechPrerequisite, the Robo Portal requiring an Egress Node, holds back a Warp In ("Warp In begun") until an
-/// Egress Node warped in by the other Beacon is complete.
+/// The Colonists' (`factions/colonists/structures/README.md > Tech Model`; `core/tech_and_research.md > Tech
+/// Prerequisites > Counting Rule`): a test TechPrerequisite, the Robo Portal requiring an Egress Node, holds back a
+/// Warp In until an Egress Node warped in by the other Beacon is complete.
 #[test]
 fn a_warp_in_requires_a_complete_building() {
     let _requires = TestDef::structure(ObjectKind::RoboPortal, |structure| {

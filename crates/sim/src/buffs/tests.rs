@@ -37,8 +37,7 @@ fn buffs(objects: &BTreeMap<ObjectId, Object>, id: u32) -> Vec<Buff> {
     objects[&ObjectId(id)].buffs.clone()
 }
 
-/// "a unit is affected when its **centre** is inside": a centre on the circle's edge is in it, a hair beyond
-/// it isn't, whatever the unit's size.
+/// A centre on the circle's edge is in it, a hair beyond it isn't, whatever the unit's size.
 #[test]
 fn a_unit_is_in_the_circle_by_its_centre() {
     assert!(in_circle(HEALTH, AT, AT));
@@ -55,9 +54,7 @@ fn a_unit_is_in_the_circle_by_its_centre() {
     );
 }
 
-/// "Only the caster's own units are affected", of the types the ability affects ("Own Cults infantry", "Own
-/// Disciples"), and only those in the circle; "**Recasting** on units that already have the effect **restarts its
-/// duration**; effects of the same ability **don't stack**".
+/// Of the types the ability affects ("Own Disciples"), and only those in the circle.
 #[test]
 fn a_cast_reaches_its_owner_s_units_of_its_types_in_the_circle_and_a_recast_restarts_it() {
     let mut objects = objects(&[
@@ -161,10 +158,10 @@ fn hash_of(value: &impl StateHash) -> u64 {
     h.finish()
 }
 
-/// Widening `Buff::ability` to a [`BuffKind`] (plan decision T98) left every ability's buff as it was: hashed
-/// as its ability was, so that the states with one hash as they did, and saved by its ability's name, so that the
-/// files written before load; the Null Chamber's hashes as none of them does and saves as `"NullChamber"`. The kinds
-/// keep the abilities' order, the Null Chamber's last.
+/// Widening `Buff::ability` to a [`BuffKind`] left every ability's buff as it was: hashed as its ability was, so that
+/// the states with one hash as they did, and saved by its ability's name, so that the files written before load; the
+/// Null Chamber's hashes as none of them does and saves as `"NullChamber"`. The kinds keep the abilities' order, the
+/// Null Chamber's last.
 #[test]
 fn a_buff_kind_hashes_and_saves_as_its_ability_did() {
     let mut hashes = Vec::new();

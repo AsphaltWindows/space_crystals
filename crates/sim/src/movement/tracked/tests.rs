@@ -48,9 +48,7 @@ fn these_are_the_hand_of_heaven_s_numbers() {
     assert_eq!(Tracked::of(&walker, &Mover::default()), None);
 }
 
-/// Design change 0417's law and its example: "spins at about 19° a frame (90° in about 0.3 s); at half speed about
-/// 9.5° a frame on a 15 su radius; at 4 su/frame about 3.8° a frame on a 60 su radius; at 4.5 about 1.9° on 135 su; at
-/// 5 it can't turn". Backing up, the same with the speed's size.
+/// The law and its example. Backing up, the same with the speed's size.
 #[test]
 fn the_tread_law_turns_it_less_the_faster_it_goes() {
     let model = hand_of_heaven(false);

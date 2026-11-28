@@ -15,7 +15,7 @@ use crate::units::{SU_PER_GU, Tick, gu};
 
 const P2: PlayerId = PlayerId(2);
 const GUNNER: ObjectId = ObjectId(1);
-/// `factions/cults/units/gunner.md > AttackAttributes`: "FiringDuration: 4 frames".
+/// `factions/cults/units/gunner.md > AttackAttributes`.
 const FIRING: Tick = 4;
 
 /// 16 × 10 open tiles.
@@ -46,12 +46,11 @@ fn hits_on(t: &TestSim, id: ObjectId) -> Vec<f32> {
     t.events().iter().filter_map(hit).collect()
 }
 
-/// Design change 0304, "whatever unit stands at the spot then is hit instead (any owner)", and the placeholder for two
-/// at once. Player 2's Peacekeeper (#2) and a neutral Guard (#3) stand side by side, their edges touching along x = 212;
-/// a Militant of player 2 on a Hover Craft base (#4), an air unit, further on. A shot at a point of their shared edge
-/// strikes the one it was aimed at, or the first in id order if it was aimed at neither; one at a point of a single
-/// shape strikes that one, whatever it was aimed at; one at a point of none misses. A Ground attack never strikes the air
-/// unit (`systems/combat.md > ValidTarget` 3), nor the shooter itself.
+/// and the placeholder for two at once. Player 2's Peacekeeper (#2) and a neutral Guard (#3) stand side by side, their
+/// edges touching along x = 212; a Militant of player 2 on a Hover Craft base (#4), an air unit, further on. A shot at
+/// a point of their shared edge strikes the one it was aimed at, or the first in id order if it was aimed at neither;
+/// one at a point of a single shape strikes that one, whatever it was aimed at; one at a point of none misses. A Ground
+/// attack never strikes the air unit (`systems/combat.md > ValidTarget` 3), nor the shooter itself.
 #[test]
 fn a_shot_strikes_what_stands_at_the_spot_the_object_aimed_at_first() {
     let _flyer = TestDef::unit(ObjectKind::Militant, |unit| unit.base = UnitBase::HoverCraft);
@@ -92,11 +91,10 @@ fn a_shot_strikes_what_stands_at_the_spot_the_object_aimed_at_first() {
     assert_eq!(struck(0.0, None), None, "nor the shooter itself");
 }
 
-/// `systems/combat.md > TailDisjointed`: "Targets can dodge by moving out of the locked location". The Gunner, whose
-/// Firing lasts 4 frames (design change 0333: "at 4 a walking infantry unit can step off it"), attacks a Peacekeeper of
-/// player 2 standing 3 grid units off; in the frame after the spot is locked, the Peacekeeper sets off north at 4 su a
-/// frame. Walking all through Firing, it is 16 su off the spot when the shot lands, clear of it (its Silhouette reaches
-/// 12 su from its centre): a miss. Stopped after two frames, 8 su off, it still covers the spot, and is hit.
+/// `systems/combat.md > TailDisjointed`. The Gunner, whose Firing lasts 4 frames, attacks a Peacekeeper of player 2
+/// standing 3 grid units off; in the frame after the spot is locked, the Peacekeeper sets off north at 4 su a frame.
+/// Walking all through Firing, it is 16 su off the spot when the shot lands, clear of it (its Silhouette reaches 12 su
+/// from its centre): a miss. Stopped after two frames, 8 su off, it still covers the spot, and is hit.
 #[test]
 fn a_target_that_walks_off_the_spot_during_firing_dodges() {
     let peacekeeper = ObjectId(2);
@@ -129,11 +127,11 @@ fn a_target_that_walks_off_the_spot_during_firing_dodges() {
     assert_eq!(run(2), (8.0, false, vec![15.0]), "stopped on the spot: hit");
 }
 
-/// `factions/gdo/units/artillery_rig.md > AttackAttributes`, the GDO's Artillery Rig's TailDisjointed area attack:
-/// "the blast lands there at the end of Firing (no tracking projectile)". The Gunner, given an area attack of Damage 100
-/// over 40 su, attacks the ground at the spot where a Peacekeeper of player 2 stands, and one of its own side's
-/// Militants stands across the circle's edge. At the end of Firing a `SimEvent::Blast` there hits both with their
-/// shares (`systems/combat.md > AoEDamage`: friendly fire), and no shot event comes with it.
+/// `factions/gdo/units/artillery_rig.md > AttackAttributes`, the GDO's Artillery Rig's TailDisjointed area attack. The
+/// Gunner, given an area attack of Damage 100 over 40 su, attacks the ground at the spot where a Peacekeeper of player
+/// 2 stands, and one of its own side's Militants stands across the circle's edge. At the end of Firing a
+/// `SimEvent::Blast` there hits both with their shares (`systems/combat.md > AoEDamage`: friendly fire), and no shot
+/// event comes with it.
 #[test]
 fn an_area_attack_blasts_the_spot_at_the_end_of_firing() {
     let _artillery = TestDef::unit(ObjectKind::Gunner, |unit| {

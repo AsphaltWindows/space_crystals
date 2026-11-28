@@ -60,7 +60,7 @@ pub(crate) struct Chased {
     pub id: ObjectId,
     /// Its centre: what paths to it are planned to (`Mover::planned_target`).
     pub pos: Vec2,
-    /// Reach and the occupied-target rule are measured to its edge (`shape`, design changes 0031–0033).
+    /// Reach and the occupied-target rule are measured to its edge.
     pub shape: Shape,
 }
 
@@ -94,7 +94,7 @@ pub(crate) struct Scratch {
     pub(super) bodies: Vec<Body>,
     /// For each of `bodies`: the object it heads for, if its goal is one that exists.
     pub(super) chased: Vec<Option<Chased>>,
-    /// For each of `bodies`: the exit doorway it is still in (`Mover::exit`, design changes 0080 and 0145).
+    /// For each of `bodies`: the exit doorway it is still in.
     pub(super) doors: Vec<Option<ExitDoor>>,
     /// For each of `bodies`: the target its attack engages (`AttackState::target`), for queueing behind attackers
     /// (`stuck`).

@@ -12,7 +12,7 @@
 //! - `expansion`: the expansion method: inside the Tunnel's area, on Drillable ground, with no flatness
 //!   and no sight;
 //! - `recruitment_area`: a Recruitment Hall right up to the map's edge and in its corners, its area reaching off the
-//!   map, in every mode (slice M5-S4, design change 0387, in place of slice M5-J1's whole area on the map).
+//!   map, in every mode.
 
 mod expansion;
 mod footprint;

@@ -66,9 +66,8 @@ fn crushed(bodies: &[Body], from: Vec2, start: f32) -> Vec<usize> {
 }
 
 /// `space::blocks`'s rule 3 (`systems/units.md > UnitCollision > Crushing`): a move that crushes goes through the
-/// crushable units of another player and through nothing else: own infantry ("No friendly crushing"), a neutral one,
-/// a Guard (Heavy Infantry, "cannot be crushed") all block it; a crusher whose move doesn't crush is "a normal hard
-/// obstacle"; and infantry moving into a crusher meet it ("Crushable units avoid crushers").
+/// crushable units of another player and through nothing else: own infantry, a neutral one, a Guard (Heavy Infantry)
+/// all block it; a crusher whose move doesn't crush is; and infantry moving into a crusher meet it.
 #[test]
 fn a_crushing_move_goes_through_crushable_enemies_alone() {
     let at = Vec2::new(500.0, 500.0);
@@ -83,11 +82,10 @@ fn a_crushing_move_goes_through_crushable_enemies_alone() {
     assert!(blocks(&crushing, &guard), "Heavy Infantry");
 }
 
-/// Design change 0418: "a crusher turning in place (Stationary + Turning) crushes the crushable enemies its turning
-/// Silhouette sweeps over". A quarter turn in place from east to south sweeps a Light Infantry standing off the tank's
-/// front right corner, 34 su east and south of its centre (its near corner 31.1 su out along the diagonal, inside the
-/// 32 su of the tank's half length there), which the tank overlaps neither facing east nor facing south. An own
-/// infantry there is no victim, and a turn of 20° the other way doesn't reach it.
+/// A quarter turn in place from east to south sweeps a Light Infantry standing off the tank's front right corner, 34 su
+/// east and south of its centre (its near corner 31.1 su out along the diagonal, inside the 32 su of the tank's half
+/// length there), which the tank overlaps neither facing east nor facing south. An own infantry there is no victim, and
+/// a turn of 20° the other way doesn't reach it.
 #[test]
 fn a_turn_in_place_crushes_the_enemy_its_silhouette_sweeps() {
     let at = Vec2::new(500.0, 500.0);
@@ -125,8 +123,7 @@ fn a_move_crushes_what_it_ends_on_and_what_it_passed_over() {
     assert_eq!(crushed(&bodies, from, 0.0), [1, 2]);
 }
 
-/// "A crusher that is stationary and **not** turning stays a hard obstacle": one that neither moved nor turned crushes
-/// nothing, not even an enemy infantry that overlaps it already (design change 0106's units that already overlap).
+/// One that neither moved nor turned crushes nothing, not even an enemy infantry that overlaps it already.
 #[test]
 fn a_crusher_that_neither_moves_nor_turns_crushes_nothing() {
     let at = Vec2::new(500.0, 500.0);

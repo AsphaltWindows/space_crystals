@@ -21,11 +21,10 @@ pub(super) fn carries(movement: &MovementAttrs) -> bool {
     )
 }
 
-/// I5 and I7: how far a unit with these movement numbers that turned in place toward its aim in a tick,
-/// without a goal (`movement::turn_in_place`, the hull aim), may move in it at `speed_factor`. A
-/// SpeedTurnRadiusMovement unit whose spin a contact cut short backs off it, or creeps toward its aim, by one tick's
-/// Acceleration at most, and no farther than its MaxSpeed (`Tracked::spin`, design change 0035). The other models turn
-/// in place without moving.
+/// I5 and I7: how far a unit with these movement numbers that turned in place toward its aim in a tick, without a goal
+/// (`movement::turn_in_place`, the hull aim), may move in it at `speed_factor`. A SpeedTurnRadiusMovement unit whose
+/// spin a contact cut short backs off it, or creeps toward its aim, by one tick's Acceleration at most, and no farther
+/// than its MaxSpeed. The other models turn in place without moving.
 pub(super) fn spin_creep(movement: &MovementAttrs, speed_factor: f32) -> f32 {
     match *movement {
         MovementAttrs::SpeedTurnRadius {
@@ -46,16 +45,14 @@ pub(super) fn braking(mover: &Mover, before: Option<&Seen>) -> bool {
         && before.is_some_and(|b| mover.velocity.length_squared() < b.momentum.length_squared())
 }
 
-/// W1: a FixedTurnRadiusMovement unit never turns in place (`systems/units.md >
-/// FixedTurnRadiusMovement`: "Unit cannot turn in place"). In a tick it turns by at most its speed in it over its
+/// W1: a FixedTurnRadiusMovement unit never turns in place. In a tick it turns by at most its speed in it over its
 /// MinimumTurnRadius, and that speed is at most the momentum it carried in (`before`) and one tick's acceleration or
-/// braking: a unit pressed against a wall, which carried none in, turns by its single-tick acceleration's (design
-/// change 0035). The violation, if any, and its invariant; units of the models that turn at a fixed rate have none.
+/// braking: a unit pressed against a wall, which carried none in, turns by its single-tick acceleration's. The
+/// violation, if any, and its invariant; units of the models that turn at a fixed rate have none.
 ///
-/// S1: a SpeedTurnRadiusMovement unit turns in a tick by at most the tread law's rate at the slowest speed it
-/// may have had in it, `SpinRate × (1 − s ÷ MaxSpeed)` for `s` the momentum it carried in less one tick's braking or
-/// acceleration, at least 0 (`systems/units.md > SpeedTurnRadiusMovement > The turning law`, design change 0417): at
-/// most SpinRate in place, nothing at MaxSpeed.
+/// S1: a SpeedTurnRadiusMovement unit turns in a tick by at most the tread law's rate at the slowest speed it may have
+/// had in it, `SpinRate × (1 − s ÷ MaxSpeed)` for `s` the momentum it carried in less one tick's braking or
+/// acceleration, at least 0: at most SpinRate in place, nothing at MaxSpeed.
 pub(super) fn turns_by_its_speed(
     movement: &MovementAttrs,
     facing: f32,

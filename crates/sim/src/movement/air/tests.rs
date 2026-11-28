@@ -1,7 +1,7 @@
 //! The soft separation of air units (`movement::air`) in a sim: test air units (a Peacekeeper given a HoverCraft base
-//! and a SeparationRadius of 32 su, the Sparrow's in slice M5-H1: no HoverCraft type of the game has one yet; a
-//! Guard given the Glider base, which stands where it is pushed, unlike a Glider in flight) and Sparrows. The scenario
-//! tests in `crates/sim/tests/air/` cover a crowd of Sparrows and two Sparrows strafing one target.
+//! and a SeparationRadius of 32 su, the Sparrow's: no HoverCraft type of the game has one yet; a Guard given the Glider
+//! base, which stands where it is pushed, unlike a Glider in flight) and Sparrows. The scenario tests in
+//! `crates/sim/tests/air/` cover a crowd of Sparrows and two Sparrows strafing one target.
 
 use glam::Vec2;
 
@@ -46,9 +46,8 @@ fn field_of(units: &[(ObjectKind, Vec2)]) -> TestSim {
     t
 }
 
-/// `systems/units.md > Air Collision`: "a gentle repulsion force that prevents stacking but does not hard-block".
-/// Two idle air units 10 su apart part along the line between them, each by `SEPARATION_PUSH_SU` a tick (T81: "by at
-/// most 2 su a tick each"), the last step by half of what the pair lacks, until they are their SeparationRadius
+/// `systems/units.md > Air Collision`. Two idle air units 10 su apart part along the line between them, each by
+/// `SEPARATION_PUSH_SU` a tick, the last step by half of what the pair lacks, until they are their SeparationRadius
 /// apart; then they stand. Pushed, an idle unit has neither a goal nor a velocity (the checks of every tick pass).
 #[test]
 fn two_idle_air_units_part_by_at_most_2_su_a_tick_each_to_their_separation_radius() {
@@ -71,11 +70,9 @@ fn two_idle_air_units_part_by_at_most_2_su_a_tick_each_to_their_separation_radiu
     assert_eq!(SEPARATION_PUSH_SU, 2.0);
 }
 
-/// Design change 0405: "**Gliders push apart slowly** [...] with a **much weaker** repulsion than other air
-/// units", at "**a third** of the HoverCraft strength [...]; was a quarter". Two idle units
-/// of the Glider base 10 su apart part by a third of what two HoverCraft would: two thirds of a space unit a tick each
-/// while the pair lacks 4 su or more, then a third of half of what it lacks, so that the last few su close by a third
-/// each tick and the pair comes ever nearer its SeparationRadius without a last step onto it.
+/// at. Two idle units of the Glider base 10 su apart part by a third of what two HoverCraft would: two thirds of a
+/// space unit a tick each while the pair lacks 4 su or more, then a third of half of what it lacks, so that the last
+/// few su close by a third each tick and the pair comes ever nearer its SeparationRadius without a last step onto it.
 #[test]
 fn two_idle_units_of_the_glider_base_part_by_a_third_of_the_push() {
     let _glider = glider_based();
@@ -128,9 +125,9 @@ fn air_units_on_one_point_part_west_and_east() {
     assert_eq!((t.pos(1), t.pos(2)), (Vec2::new(498.0, 500.0), Vec2::new(502.0, 500.0)));
 }
 
-/// A HoverCraft stays on the map, pushed or not (design change 0045: "clamp HoverCraft to the map"), its box inside
-/// it; a Glider may be pushed off it, as it may fly there (`movement::glider`). The one at the edge moves no further,
-/// and the other one goes on alone, by half of what the pair lacks.
+/// A HoverCraft stays on the map, pushed or not, its box inside it; a Glider may be pushed off it, as it may fly there
+/// (`movement::glider`). The one at the edge moves no further, and the other one goes on alone, by half of what the
+/// pair lacks.
 #[test]
 fn a_hovercraft_is_pushed_no_further_than_the_map_s_edge() {
     let _air = hovercraft();
@@ -165,8 +162,8 @@ fn only_air_units_within_their_separation_radius_are_pushed() {
     assert_eq!(t.sim().object(ObjectId(4)).map(|o| o.pos), Some(points[3]));
 }
 
-/// Ground units and air units don't push one another: a test air unit over a Guard stays where it is, and so does
-/// the Guard (`systems/units.md > Air Collision`: air units "do not collide with ground units").
+/// Ground units and air units don't push one another: a test air unit over a Guard stays where it is, and so does the
+/// Guard (`systems/units.md > Air Collision`: air units).
 #[test]
 fn a_ground_unit_under_an_air_unit_is_not_pushed() {
     let _air = hovercraft();

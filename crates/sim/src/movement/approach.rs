@@ -1,30 +1,24 @@
-//! A Glider's landing approach and its hold in the air — `systems/mechanics/aircraft_landing.md > Vertical`
-//! (design change 0428 point 5, answering Q0162): "**The Dragonfly** (a Glider) lands and takes off **vertically**, as
-//! the Specter at an air door: it approaches its slot at IdleSpeed, stops over it while it lands (16 frames), and takes
-//! off straight up, leaving at IdleSpeed. Landed, it doesn't move"; plan decision T88: "a glider takes GL's straight
-//! approach at IdleSpeed". GliderMovement keeps moving (`super::glider`: "Unit must always maintain movement to stay
-//! airborne"); its landing overrides that here, in the movement step, in place of its flight:
+//! A Glider's landing approach and its hold in the air — `systems/mechanics/aircraft_landing.md > Vertical`.
+//! GliderMovement keeps moving; its landing overrides that here, in the movement step, in place of its flight:
 //!
 //! - **The approach** ([`fly`]; `Mover::approach_to`, `Approach::Flying`): it flies at its goal's point as a Glider
 //!   flies at any goal, at MaxSpeed while the point is ahead of it (within 90° of its heading), farther than
 //!   `Air::approach_gu` and outside the circle of its widest turn (a point inside it a Glider slows down for,
-//!   `super::glider`); else it slows to IdleSpeed, so that it turns its tightest for a point beside or behind it
-//!   and flies the last of the way at IdleSpeed. It turns toward the point by at most its turn at its speed
+//!   `super::glider`); else it slows to IdleSpeed, so that it turns its tightest for a point beside or behind it and
+//!   flies the last of the way at IdleSpeed. It turns toward the point by at most its turn at its speed
 //!   (MaxCentripetalAcceleration / v), but for a point inside the circle it flies turning its most at that speed
 //!   ([`circles`]), which it would circle for ever, that the tick's turn can't bring ahead of it: it flies straight on
-//!   until it can turn onto it, round again if it overflew it. **Placeholder (Q0192 point 2)**, the designer's
-//!   (`systems/mechanics/aircraft_landing.md > Vertical`: "lines up by flying straight on while the spot is within its
-//!   tightest turn (overflying, it comes round again)"). **Its arrival**: at IdleSpeed, with the point on the line of
-//!   the tick's flight and within its reach ([`ON_LINE_SU`]), it flies onto the point and stops there, its leg over
-//!   (`MoveStatus::Arrived`), Stationary, and is over it (`Approach::Over`); farther, faster or not lined up, it flies
-//!   on. Its momentum stays as it flew until it holds still, so that one whose approach ends there and then
-//!   (`Mover::stop`) flies on at IdleSpeed, as a Glider stopped after its flight keeps its speed. It lands from
-//!   whatever heading it came in on: it faces that way.
+//!   until it can turn onto it, round again if it overflew it. **Placeholder (Q0192 point 2)**, the designer's. **Its
+//!   arrival**: at IdleSpeed, with the point on the line of the tick's flight and within its reach ([`ON_LINE_SU`]), it
+//!   flies onto the point and stops there, its leg over (`MoveStatus::Arrived`), Stationary, and is over it
+//!   (`Approach::Over`); farther, faster or not lined up, it flies on. Its momentum stays as it flew until it holds
+//!   still, so that one whose approach ends there and then (`Mover::stop`) flies on at IdleSpeed, as a Glider stopped
+//!   after its flight keeps its speed. It lands from whatever heading it came in on: it faces that way.
 //! - **The hold** ([`holds`], [`hold`]): a Glider holds still in the air, no move, no momentum, Stationary, keeping its
 //!   goal, while it is over its approach's point and the order that sent it there runs (one whose order ended without
 //!   another, `Sim::remove_objects`'s, flies on: [`stale`]), while it is on an Airfield's slot, landing or down
-//!   (`crate::landing`), and while it rises off one (`Mover::rise`, slice M6-SD's). Its rise's last tick lets it move:
-//!   it flies on from IdleSpeed, as a Glider that hasn't flown yet does (`super::glider`), "leaving at IdleSpeed".
+//!   (`crate::landing`), and while it rises off one (`Mover::rise`, 's). Its rise's last tick lets it move: it flies on
+//!   from IdleSpeed, as a Glider that hasn't flown yet does (`super::glider`).
 //!
 //! The approach flies to any spot ([`fly`]: its goal's point, `Mover::approach_to`): an Airfield's slot, a point on
 //! open ground (`Sim::step_landings`, `crate::landing`); the hold is for any landing (`landing::of`). The speed step

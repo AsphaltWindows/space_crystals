@@ -1,6 +1,5 @@
-//! Footprints that overlap where they may not (`core/entities.md > Placement Validation`): only a plate and the
-//! patch it is placed onto share a tile ([`ObjectKind::may_overlap`]; design change 0096: no buildings on
-//! resources).
+//! Footprints that overlap where they may not (`core/entities.md > Placement Validation`): only a plate and the patch
+//! it is placed onto share a tile.
 
 use std::collections::BTreeMap;
 

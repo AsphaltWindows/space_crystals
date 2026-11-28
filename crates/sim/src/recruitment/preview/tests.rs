@@ -39,9 +39,8 @@ fn found(preview: &Preview, x: i32, y: i32) -> PreviewTile {
     (preview.tiles.iter().find(|(t, _)| *t == tile)).map_or_else(|| panic!("{tile:?} in the area"), |&(_, f)| f)
 }
 
-/// `factions/cults/structures/recruitment_hall.md > Recruitment Area display`: "the tiles it would claim [...] and its
-/// Effectiveness in %": a lone Hall on Plane would claim its whole area, 100 tiles row by row, at 100%; a kind without
-/// an area has no preview.
+/// `factions/cults/structures/recruitment_hall.md > Recruitment Area display`: a lone Hall on Plane would claim its
+/// whole area, 100 tiles row by row, at 100%; a kind without an area has no preview.
 #[test]
 fn a_lone_hall_would_claim_its_whole_area() {
     let map = map(40, 40, &[]);
@@ -59,10 +58,9 @@ fn a_lone_hall_would_claim_its_whole_area() {
     );
 }
 
-/// "The tiles already claimed by your own Halls" and those of the other players' Halls the player knows of (design
-/// changes 0350 and 0352: "the tiles they claim are shown as unclaimable") are taken, and the Effectiveness drops with
-/// them: an own Hall 6 tiles west leaves the 4 columns its area shares with this one taken, an other player's 6 tiles
-/// south the 4 rows, the corner where both reach the own Hall's or the other's by the tie rule.
+/// And those of the other players' Halls the player knows of are taken, and the Effectiveness drops with them: an own
+/// Hall 6 tiles west leaves the 4 columns its area shares with this one taken, an other player's 6 tiles south the 4
+/// rows, the corner where both reach the own Hall's or the other's by the tie rule.
 #[test]
 fn the_tiles_of_the_halls_known_are_taken() {
     let map = map(40, 40, &[]);
@@ -90,9 +88,8 @@ fn the_tiles_of_the_halls_known_are_taken() {
     assert_eq!((preview.claimed(), preview.effectiveness_percent()), (36, 36));
 }
 
-/// Design change 0351: "The preview treats own pending Halls as claimants, in their order of placement", after the
-/// completed Halls, and before the Hall placed ("the overlap shows as taken"): whoever is nearer, a completed Hall
-/// beats a pending one, the one placed first beats a later one, and every one of them the Hall placed.
+/// after the completed Halls, and before the Hall placed: whoever is nearer, a completed Hall beats a pending one, the
+/// one placed first beats a later one, and every one of them the Hall placed.
 #[test]
 fn pending_halls_claim_after_the_completed_in_their_order_of_placement() {
     let map = map(40, 40, &[]);
@@ -160,11 +157,9 @@ fn pending_halls_claim_after_the_completed_in_their_order_of_placement() {
     }
 }
 
-/// `factions/cults/structures/recruitment_hall.md > TileClaiming`, Claiming details: of Halls
-/// completed in the same tick "each contested tile goes to the Hall whose centre is nearer; at exactly equal distance,
-/// to the Hall with the lower object id", as the game's claims split them: two Halls 5 tiles apart are equally far
-/// from the column between them, which goes to the lower id, whoever's it is; with different ticks, the first one
-/// completed has it all.
+/// `factions/cults/structures/recruitment_hall.md > TileClaiming`, Claiming details: of Halls completed in the same
+/// tick, as the game's claims split them: two Halls 5 tiles apart are equally far from the column between them, which
+/// goes to the lower id, whoever's it is; with different ticks, the first one completed has it all.
 #[test]
 fn completed_halls_split_their_tiles_by_the_tie_rule() {
     let map = map(40, 40, &[]);
@@ -220,10 +215,9 @@ fn completed_halls_split_their_tiles_by_the_tie_rule() {
     assert_eq!(game.claims().tiles(ObjectId(1)), 80);
 }
 
-/// The tiles of the area off the map count among its tiles, and can't be claimed (design change 0387: "The preview's
-/// Effectiveness counts off-map tiles as 0"), and 0387's Verification, "The preview shows Effectiveness ≤ 70%": flush
-/// against the east edge, 3 of the area's 10 columns off the map, 70 of 100 ("a Hall against the edge has 3 of its 10
-/// rows off the map, so at most 70%"); in the corner, both edges cutting it, 49 of 100.
+/// The tiles of the area off the map count among its tiles, and can't be claimed: flush
+/// against the east edge, 3 of the area's 10 columns off the map, 70 of 100; in the corner, both edges cutting it, 49
+/// of 100.
 #[test]
 fn off_map_tiles_count_and_cannot_be_claimed() {
     let map = map(20, 20, &[]);
@@ -240,9 +234,8 @@ fn off_map_tiles_count_and_cannot_be_claimed() {
     assert_eq!((preview.claimed(), preview.effectiveness_percent()), (49, 49));
 }
 
-/// "The non-Recruitable tiles" (`TilePreset::recruitable`: Water) as far as the player knows the ground: known Water
-/// can't be claimed; ground they never explored passes, as in the placement checks (design change 0120: "Never-explored
-/// tiles pass"), so the preview may be optimistic there, never pessimistic.
+/// (`TilePreset::recruitable`: Water) as far as the player knows the ground: known Water can't be claimed; ground they
+/// never explored passes, as in the placement checks, so the preview may be optimistic there, never pessimistic.
 #[test]
 fn known_water_is_not_recruitable() {
     let map = map(40, 40, &[8, 30]);
@@ -256,8 +249,7 @@ fn known_water_is_not_recruitable() {
     assert_eq!(unexplored.effectiveness_percent(), 95);
 }
 
-/// The Effectiveness is rounded down (`crate::recruitment::effectiveness_percent`; design change 0341 point 2, as the
-/// capacity), though the Hall's 100 tiles make every count a whole percent.
+/// The Effectiveness is rounded down, though the Hall's 100 tiles make every count a whole percent.
 #[test]
 fn the_effectiveness_is_rounded_down() {
     assert_eq!(effectiveness_percent(2, 3), 66);

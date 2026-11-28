@@ -43,12 +43,10 @@ pub(super) struct World<'a> {
     pub bodies: &'a [Body],
     /// The moving unit's index in `bodies`.
     pub me: usize,
-    /// The contact step of the moving unit's base (`systems/units.md > UnitCollision > Ground Collision`, design
-    /// change 0323; `contact`).
+    /// The contact step of the moving unit's base.
     pub contact: ContactStep,
     /// The exit doorway the moving unit is still in, if it is one a producer released and not yet clear of the
-    /// footprint (`Mover::exit`; `core/entities.md > Structure Type > Exit Doorway`, design change 0080; a portal's
-    /// energy doorway, design change 0145).
+    /// footprint.
     pub door: Option<ExitDoor>,
     /// Scratch of [`World::lane`].
     pub lanes: &'a mut Vec<Lane>,
@@ -80,9 +78,8 @@ pub(super) struct Moved {
     /// unit on (`forward` is false), but it is how the unit gets round. A unit with momentum needs many ticks for
     /// it, and isn't blocked while it makes them (`super::follow`).
     pub aside: bool,
-    /// The step is a slide along tiles: the way to the steering target ran into a blocked tile or the map's
-    /// edge, and the step is what was left of it. A unit with momentum makes the move it asked for itself and
-    /// meets the tile (`super::drag`, design change 0035).
+    /// The step is a slide along tiles: the way to the steering target ran into a blocked tile or the map's edge, and
+    /// the step is what was left of it. A unit with momentum makes the move it asked for itself and meets the tile.
     pub slid: bool,
 }
 

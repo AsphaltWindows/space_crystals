@@ -1,9 +1,8 @@
-//! The operation invariant O1 (`tunnel::Operation`): a Tunnel's operation and its site name each other. A
-//! Tunnel that builds an expansion names a site of the game whose builder is that Tunnel, and an expansion's site
-//! names a Tunnel of the game whose operation it is: one whose Tunnel leaves the game goes with it, in the same removal
-//! (`sim/tunnels.rs`, design change 0254: "Its Tunnel destroyed mid-build: the unfinished expansion is destroyed").
-//! A Tunnel that upgrades is in operation, and upgrades to the tier above its own, which its table has, over that
-//! tier's upgrade frames (`sim/upgrades.rs`).
+//! The operation invariant O1 (`tunnel::Operation`): a Tunnel's operation and its site name each other. A Tunnel that
+//! builds an expansion names a site of the game whose builder is that Tunnel, and an expansion's site names a Tunnel of
+//! the game whose operation it is: one whose Tunnel leaves the game goes with it, in the same removal. A Tunnel that
+//! upgrades is in operation, and upgrades to the tier above its own, which its table has, over that tier's upgrade
+//! frames (`sim/upgrades.rs`).
 
 use super::Violation;
 use crate::construction::site::Builder;

@@ -1,8 +1,5 @@
-//! The threat its units inside make of a building (design change 0377, answering Q0139;
-//! `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 1, which BaseAutoTargeting
-//! shares; `factions/cults/structures/garrison.md > Garrisoning`: "**Seen as a threat**"): what a Garrison threatens by
-//! who is inside, and 0377's Verification through the whole sim, the units' scan. A structure's own pick is
-//! `combat/structures/tests.rs`'s.
+//! The threat its units inside make of a building: what a Garrison threatens by who is inside, through the whole sim:
+//! the units' scan. A structure's own pick is `combat/structures/tests.rs`'s.
 
 use std::collections::BTreeMap;
 
@@ -22,14 +19,11 @@ use crate::units::{TilePos, gu};
 
 const P2: PlayerId = PlayerId(2);
 
-/// Design change 0377: "In target scans, a Garrison is a **threatening** target while any occupant's weapon, as fired
-/// from inside, could attack the scanner's domain. This includes the Militant stand-in for Recruits [...]. An empty
-/// Garrison, or one with no weapon that can reach the scanner's domain, is not a threat." What it threatens: the
-/// Militant's TargetDomain, Universal, with a Militant inside, and with a Recruit, who fires the Militant's attack;
-/// nothing with a Disciple, who fires nothing (design change 0450: "a **Disciple or illusion inside doesn't
-/// attack**"), alone or with another Disciple, and what the others threaten with others; Ground with a Gunner alone (no
-/// threat to an air scanner); Universal with a Gunner and a Recruit; nothing while it is empty. A unit held anywhere
-/// else, in the Tunnel Network, adds nothing, nor does one in a building that isn't in the game.
+/// What it threatens: the Militant's TargetDomain, Universal, with a Militant inside, and with a Recruit, who fires the
+/// Militant's attack; nothing with a Disciple, who fires nothing, alone or with another Disciple, and what the others
+/// threaten with others; Ground with a Gunner alone (no threat to an air scanner); Universal with a Gunner and a
+/// Recruit; nothing while it is empty. A unit held anywhere else, in the Tunnel Network, adds nothing, nor does one in
+/// a building that isn't in the game.
 #[test]
 fn a_garrison_threatens_what_its_units_inside_could_attack() {
     let t = objects();
@@ -68,14 +62,12 @@ fn a_garrison_threatens_what_its_units_inside_could_attack() {
     assert_eq!(gone.get(garrison), None, "no such building");
 }
 
-/// Design change 0377's Verification: "An enemy Peacekeeper sees an armed enemy unit that can't hit it, and a Garrison
-/// with a Militant inside. It targets the Garrison first. Empty the Garrison: it is no longer preferred." Player 1's
-/// Garrison, with a Militant inside, and player 1's Guard, given a weapon that targets the air only
-/// (`defs::test_defs`: no type of the game has one), stand in a row west of player 2's idle Peacekeeper, the Guard
-/// nearer, both within its Range: it engages the Garrison, which threatens it, though the Guard is nearer in the same
-/// rotation step; a Stop makes it look again, and it takes the Garrison again. Eject All empties the Garrison, the
-/// Militant is taken off the map once out (an enemy that threatens it, which would be first), and after another Stop
-/// it engages the Guard: the Garrison is no longer preferred.
+/// Player 1's Garrison, with a Militant inside, and player 1's Guard, given a weapon that targets the
+/// air only (`defs::test_defs`: no type of the game has one), stand in a row west of player 2's idle Peacekeeper, the
+/// Guard nearer, both within its Range: it engages the Garrison, which threatens it, though the Guard is nearer in the
+/// same rotation step; a Stop makes it look again, and it takes the Garrison again. Eject All empties the Garrison, the
+/// Militant is taken off the map once out (an enemy that threatens it, which would be first), and after another Stop it
+/// engages the Guard: the Garrison is no longer preferred.
 #[test]
 fn an_enemy_targets_a_manned_garrison_first_and_no_longer_once_it_is_empty() {
     let _air_only = TestDef::unit(ObjectKind::Guard, |unit| {

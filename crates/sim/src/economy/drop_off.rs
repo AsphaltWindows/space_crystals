@@ -1,26 +1,17 @@
-//! Where a drop-off takes a load (plan decision T34: "the drop-off rule comes from the target's def",
-//! `StructureDef::drop_off`): anywhere at an Egress Node (`factions/colonists/economy.md > Egress Node > Drop Off`),
-//! at the resource's hatch at a Tunnel (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`, design
-//! changes 0248 and 0255; slice M4-D).
+//! Where a drop-off takes a load: anywhere at an Egress Node (`factions/colonists/economy.md > Egress Node > Drop
+//! Off`), at the resource's hatch at a Tunnel.
 //!
-//! **The hatch square** ([`hatch_offset`]). "Each hatch is 1 grid square long, near the middle of its side": "of the
-//! side's two middle squares, the one farther from Side A, keeping Agents off the entry and exit paths" (design change
-//! 0295, confirming the square slice M4-D chose): the tile of the side's row nearest its middle, and of the two middle
-//! tiles of a side with an even number of them (the Tunnel's 4) the one farther from Side A, the entrance and exit.
-//! "It turns and flips with the Tunnel", since it is read off the sides as placed (`crate::sides`); the client draws
-//! the hatches on the same squares (`object_render/tunnel.rs`).
+//! **The hatch square** ([`hatch_offset`]): the tile of the side's row nearest its middle, and of the two middle tiles
+//! of a side with an even number of them (the Tunnel's 4) the one farther from Side A, the entrance and exit., since it
+//! is read off the sides as placed (`crate::sides`); the client draws the hatches on the same squares
+//! (`object_render/tunnel.rs`).
 //!
-//! DropOffReach is measured to that square (`factions/syndicate/units/agent.md > Gathering > Space Crystals`:
-//! "within 8 su of the crystal hatch on Side B"). Each resource has its point ([`drop_point`]): a load of Supplies is
-//! taken at the Supplies hatch on Side D.
+//! DropOffReach is measured to that square. Each resource has its point ([`drop_point`]): a load of Supplies is taken
+//! at the Supplies hatch on Side D.
 //!
 //! **Which drop-off** ([`nearest`]): the nearest is measured to its crystal point, whatever the load: a Tunnel's
-//! crystal hatch (`factions/syndicate/units/agent.md > Gathering rules`, design change 0375: "the own operational
-//! Tunnel whose crystal hatch is **nearest to the Agent itself** (straight line)"), an Egress Node's centre. A worker
-//! carrying Supplies picks its Tunnel by the same measure, and delivers at the Supplies hatch all the same (design
-//! change 0292 point 2: "'nearest Tunnel' for Supplies is measured to the crystal hatch, the same measure as for
-//! crystals"; `factions/syndicate/units/agent.md > Gathering > Supplies`: "even though Supplies are delivered at
-//! Side D").
+//! crystal hatch, an Egress Node's centre. A worker carrying Supplies picks its Tunnel by the same measure, and
+//! delivers at the Supplies hatch all the same.
 
 use glam::Vec2;
 
@@ -48,7 +39,7 @@ pub use crate::defs::Resource;
 
 /// The hatch square of `resource` at the drop-off `o`, a Tunnel as placed: the tile of the map it takes that resource
 /// at (module docs; `tunnel::hatch_square`). `None` for an object that has no hatches. What the economy check measures
-/// to (design change 0259: "from the patch's edge to the Tunnel's crystal hatch") and what the client draws.
+/// to and what the client draws.
 pub fn hatch_square(o: &Object, resource: Resource) -> Option<TilePos> {
     let side = rule(o.kind)?.hatch(resource)?;
     hatch_tile(o.kind, o.placement.as_ref()?, side)
@@ -125,11 +116,9 @@ pub fn crystal_point_of(o: &Object) -> Option<DropPoint> {
     drop_point_of(o, Resource::Crystals)
 }
 
-/// The nearest to `pos` of `drop_offs`, each given with its [`crystal_point`], for a load of either resource (module
-/// docs, design change 0292 point 2): by the straight line to that point's centre, the first among equals, so the
-/// lowest id of drop-offs given in id order. The one rule of the Drone's and the Agent's return leg's choice
-/// (`orders::gather`; the Recruit's is edge to edge, design change 0375) and of the removal path's
-/// (`Sim::reassign_drop_offs`).
+/// The nearest to `pos` of `drop_offs`, each given with its [`crystal_point`], for a load of either resource: by the
+/// straight line to that point's centre, the first among equals, so the lowest id of drop-offs given in id order. The
+/// one rule of the Drone's and the Agent's return leg's choice and of the removal path's (`Sim::reassign_drop_offs`).
 pub fn nearest<T>(pos: Vec2, drop_offs: impl IntoIterator<Item = (T, DropPoint)>) -> Option<T> {
     (drop_offs.into_iter())
         .map(|(drop_off, crystals)| (drop_off, crystals.centre.distance_squared(pos)))
@@ -152,8 +141,8 @@ mod tests {
         }
     }
 
-    /// Design changes 0248 and 0255 point 6: the crystal hatch is one square of Side B, the Supplies hatch one of Side
-    /// D, each the middle square farther from Side A; turned or flipped, the squares go with the sides.
+    /// point 6: the crystal hatch is one square of Side B, the Supplies hatch one of Side D, each the middle square
+    /// farther from Side A; turned or flipped, the squares go with the sides.
     #[test]
     fn the_hatches_are_middle_squares_that_turn_and_flip_with_the_tunnel() {
         let hatch = |rotation, flip_h, side| {

@@ -140,10 +140,10 @@ impl MapDef {
         spots
     }
 
-    /// The pre-placed objects, by index, that don't stand on what they go onto: a plate that isn't exactly on a
-    /// patch among the others that can be placed (`factions/gdo/economy.md > ExtractionPlate`, "Placed onto a Space
-    /// Crystal Patch"). The placement check's rule ([`Onto`]), so that a map, a Starting Layout and a game's
-    /// placement can't disagree; a game would start such a plate on nothing, and it would never mine.
+    /// The pre-placed objects, by index, that don't stand on what they go onto: a plate that isn't exactly on a patch
+    /// among the others that can be placed (`factions/gdo/economy.md > ExtractionPlate`). The placement check's rule
+    /// ([`Onto`]), so that a map, a Starting Layout and a game's placement can't disagree; a game would start such a
+    /// plate on nothing, and it would never mine.
     fn off_patch(&self, spots: &[Option<SpawnSpot>]) -> Vec<usize> {
         let occupant = |(s, spot): (&Spawn, &Option<SpawnSpot>)| {
             let (pos, placement) = spot.as_ref()?;

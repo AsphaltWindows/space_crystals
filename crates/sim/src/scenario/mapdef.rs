@@ -17,7 +17,7 @@ use crate::units::TilePos;
 
 /// Version of the map file format. Bump it on any incompatible change.
 ///
-/// - 1: the first format (M0), with one elevation per tile.
+/// - 1: the first format, with one elevation per tile.
 /// - 2: corner heights (`core/map.md > Elevation`) and per-object spawn settings.
 /// - 3: the map alone, without players or seed (they are the game setup): map type, description, symmetry, slots
 ///   with Starting Layouts, spawns owned by slots, and a look per custom preset.
@@ -89,7 +89,7 @@ pub struct Slot {
     #[serde(default)]
     pub camera_start: Option<Vec2>,
     /// `core/map_editor.md > Starting Layouts`: one per faction. They stay empty until the factions' Starting
-    /// Conditions exist (M2).
+    /// Conditions exist.
     #[serde(default)]
     pub layouts: StartingLayouts,
 }

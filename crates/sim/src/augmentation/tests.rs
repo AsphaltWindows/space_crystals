@@ -1,6 +1,6 @@
 //! The Augmentations' state, amounts and effects (`super`), at explicit levels: the amounts at the levels no research
-//! gives yet (slice M5-N3's) are the table's (`factions/cults/augmentation.md > Augmentation Effects`). The game's own
-//! units, through the gate, are `tests/augmentation/`'s.
+//! gives yet are the table's (`factions/cults/augmentation.md > Augmentation Effects`). The game's own units,
+//! through the gate, are `tests/augmentation/`'s.
 
 use super::stats::{movement_of, unarmed_weapon};
 use super::*;
@@ -15,7 +15,7 @@ fn levels(constitution: Level, metabolism: Level) -> Levels {
     }
 }
 
-/// Design change 0337: the four kinds, from the two Augmentations, both ways.
+/// the four kinds, from the two Augmentations, both ways.
 #[test]
 fn the_four_kinds_come_from_the_two_augmentations() {
     for kind in RecruitKind::ALL {
@@ -38,9 +38,7 @@ fn an_augmentation_saves_only_what_it_has() {
 }
 
 /// `factions/cults/augmentation.md > Augmentation Effects`: each Augmentation's row at its own line's level, both
-/// summed, with the design's two examples ("Both at no research: +1 Constitution / +1 Metabolism"; "Enhanced
-/// Constitution at Level 2 + Improved Metabolism at no research: +5 Constitution / −1 Metabolism"). None for a unit
-/// with neither, whatever the levels.
+/// summed, with the design's two examples. None for a unit with neither, whatever the levels.
 #[test]
 fn the_increments_are_the_table_s_at_each_line_s_level() {
     let [ec, im] = [RecruitKind::Constitution, RecruitKind::Metabolism].map(Augmentation::of);
@@ -70,13 +68,11 @@ fn the_increments_are_the_table_s_at_each_line_s_level() {
     );
 }
 
-/// `factions/cults/augmentation.md > Increments`, at explicit levels: "+10 MaxHP" per Constitution increment for
-/// every augmentable unit, "+1 melee Damage" and "−1 frame of FiringDuration" per increment for an unarmed one
-/// ("never below 2 frames; a negative increment adds 1 frame"), "+0.5 space units/frame MaxSpeed" per Metabolism
-/// increment. The Recruit (MaxHP 40, Damage 3, FiringDuration 8, MaxSpeed 4): Enhanced Constitution at Level 2 is
-/// +6/−3 (MaxHP 100, Damage 9, FiringDuration 11, MaxSpeed 2.5); Improved Metabolism at Level 2 is −3/+6 (MaxHP 10,
-/// Damage 0, FiringDuration 2, MaxSpeed 7; design change 0331: "No floors on the results"); both at no research,
-/// +1/+1 (MaxHP 50, Damage 4, FiringDuration 7, MaxSpeed 4.5).
+/// `factions/cults/augmentation.md > Increments`, at explicit levels: "+10 MaxHP" per Constitution increment for every
+/// augmentable unit and per increment for an unarmed one per Metabolism increment. The Recruit (MaxHP 40, Damage 3,
+/// FiringDuration 8, MaxSpeed 4): Enhanced Constitution at Level 2 is +6/−3 (MaxHP 100, Damage 9, FiringDuration 11,
+/// MaxSpeed 2.5); Improved Metabolism at Level 2 is −3/+6; both at no research, +1/+1 (MaxHP 50, Damage 4,
+/// FiringDuration 7, MaxSpeed 4.5).
 #[test]
 fn a_recruit_s_stats_at_explicit_levels() {
     let recruit = ObjectKind::Recruit.def();
@@ -106,7 +102,7 @@ fn a_recruit_s_stats_at_explicit_levels() {
     assert_eq!(stats(RecruitKind::Metabolism, l1), (20.0, 1.0, 4, 6.0));
 }
 
-/// "FiringDuration never below 2 frames": a weapon of 3 frames, 6 Metabolism increments faster, fires in 2.
+/// A weapon of 3 frames, 6 Metabolism increments faster, fires in 2.
 #[test]
 fn an_unarmed_unit_s_firing_duration_stops_at_two_frames() {
     let attack = ObjectKind::Recruit.def().unit.as_ref().unwrap().attack.unwrap();
@@ -141,10 +137,9 @@ fn every_movement_model_gets_the_metabolism_speed() {
     }
 }
 
-/// `factions/cults/augmentation.md > Eligibility`: "All four Cults infantry types: Recruit, Militant, Gunner, and
-/// Disciple", the Recruit alone unarmed (`> Increments`: "currently only the Recruit"; `factions/cults/units/
-/// disciple.md > AttackAttributes`: the Disciple "for Augmentation it is **armed**"). And at every level, with any
-/// Augmentations, their MaxHP and their top speed stay above 0 ("An augmentation therefore never kills").
+/// `factions/cults/augmentation.md > Eligibility`, the Recruit alone unarmed (`> Increments`; `factions/cults/units/
+/// disciple.md > AttackAttributes`: the Disciple). And at every level, with any Augmentations, their MaxHP and their
+/// top speed stay above 0.
 #[test]
 fn the_four_cults_infantry_types_can_be_augmented() {
     use ObjectKind::{Disciple, Gunner, Militant, Recruit};
@@ -176,10 +171,9 @@ fn the_four_cults_infantry_types_can_be_augmented() {
     }
 }
 
-/// `factions/cults/augmentation.md > Increments`, "HP when MaxHP changes": up, the HP rises as much (25/40 → 45/60, a
-/// full unit stays full); down, it is unchanged unless above the new MaxHP (40/40 → 10/10; 8/40 → 8/10). A
-/// transformation's rule (`transform::follow_max`, design change 0110) is the same going up and keeps the damage going
-/// down, where this one doesn't: 35/40 → 5/10 there, 10/10 here.
+/// `factions/cults/augmentation.md > Increments`: up, the HP rises as much (25/40 → 45/60, a full unit stays full);
+/// down, it is unchanged unless above the new MaxHP (40/40 → 10/10; 8/40 → 8/10). A transformation's rule is the same
+/// going up and keeps the damage going down, where this one doesn't: 35/40 → 5/10 there, 10/10 here.
 #[test]
 fn hp_follows_max_hp_by_the_augmentation_rule() {
     assert_eq!(follow_max(25.0, 40.0, 60.0), 45.0);
@@ -191,7 +185,7 @@ fn hp_follows_max_hp_by_the_augmentation_rule() {
     for (hp, before, after) in [(25.0, 40.0, 60.0), (40.0, 40.0, 40.0), (1.0, 40.0, 60.0)] {
         assert_eq!(follow_max(hp, before, after), transform::follow_max(hp, before, after));
     }
-    // "No floors on the results" and "never kills": a unit with HP keeps some, down to the smallest MaxHP.
+    // And "never kills": a unit with HP keeps some, down to the smallest MaxHP.
     for hp in [0.5, 5.0, 39.0, 40.0] {
         let after = follow_max(hp, 40.0, 10.0);
         assert!(after > 0.0 && after <= 10.0, "{hp}: {after}");
@@ -216,9 +210,8 @@ fn research_reads_each_owner_s_levels() {
     assert_eq!(research.levels(Some(crate::ids::PlayerId(99))), Levels::NONE);
 }
 
-/// Design change 0379: a neutral unit reads the levels of the defeated player whose research it keeps
-/// (`Object::kept_research`), frozen at their defeat; one that keeps none reads "No research"; an owned one reads its
-/// owner's, whatever it might keep.
+/// a neutral unit reads the levels of the defeated player whose research it keeps (`Object::kept_research`), frozen at
+/// their defeat; one that keeps none reads "No research"; an owned one reads its owner's, whatever it might keep.
 #[test]
 fn a_neutral_unit_reads_the_research_it_keeps() {
     use crate::defs::Tech;
@@ -255,8 +248,8 @@ fn recruit(kind: RecruitKind) -> crate::object::Object {
     o
 }
 
-/// `factions/cults/structures/garrison.md`: "Augmentations don't change the borrowed attack": a Recruit with both
-/// Augmentations strikes with its own attack as they make it, and fires a Militant's (slice M5-N2's Garrison) as it is.
+/// `factions/cults/structures/garrison.md`: a Recruit with both Augmentations strikes with its own attack as they make
+/// it, and fires a Militant's (the Garrison's) as it is.
 #[test]
 fn a_borrowed_weapon_is_left_as_it_is() {
     let o = recruit(RecruitKind::Both);
@@ -267,8 +260,8 @@ fn a_borrowed_weapon_is_left_as_it_is() {
 }
 
 /// HP restored goes up to the MaxHP with the Augmentations: a Constitution Recruit at 50 HP, above the kind's 40, is
-/// below its own 60 to a repair (`repair::damage`, slice M5-N8: what it may restore, and the MaxHP of its rate and its
-/// price; no repairer repairs infantry yet) and regenerates up to 60 (`crate::regeneration`, the Tunnel Network's).
+/// below its own 60 to a repair (`repair::damage`, what it may restore, and the MaxHP of its rate and its price; no
+/// repairer repairs infantry yet) and regenerates up to 60 (`crate::regeneration`, the Tunnel Network's).
 #[test]
 fn restored_hp_goes_up_to_the_max_hp_with_the_augmentations() {
     let mut o = recruit(RecruitKind::Constitution);

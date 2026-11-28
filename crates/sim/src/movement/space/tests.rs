@@ -173,9 +173,8 @@ fn body(id: u32, pos: Vec2, half: f32, gathers: bool) -> Body {
     }
 }
 
-/// Design change 0106, `factions/colonists/units/drone.md > Gathering Drones pass through each other`: two Drones
-/// on a Gather job don't block each other; a Drone on one and a unit that isn't (an idle Drone, any other unit) do,
-/// both ways.
+/// `factions/colonists/units/drone.md > Gathering Drones pass through each other`: two Drones on a Gather job don't
+/// block each other; a Drone on one and a unit that isn't (an idle Drone, any other unit) do, both ways.
 #[test]
 fn only_two_gathering_drones_pass_through_each_other() {
     let (a, b) = (v(100.0, 100.0), v(150.0, 100.0));

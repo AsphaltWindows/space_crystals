@@ -1,7 +1,7 @@
-//! The energy invariant E1 (`Object::energy`, `crate::energy`): an object has energy exactly when its type has
-//! an energy pool (`ObjectDef::energy`), and from 0 to the pool's maximum (`energy::max`; never below 0, being a count
-//! of `energy::ONE`s), a unit held off the map as one on it. But for an illusion (`crate::mirage`), which never
-//! has energy: "Illusions have no energy of their own".
+//! The energy invariant E1 (`Object::energy`, `crate::energy`): an object has energy exactly when its type has an
+//! energy pool (`ObjectDef::energy`), and from 0 to the pool's maximum (`energy::max`; never below 0, being a count of
+//! `energy::ONE`s), a unit held off the map as one on it. But for an illusion (`crate::mirage`), which never has
+//! energy.
 
 use super::Violation;
 use crate::object::Object;

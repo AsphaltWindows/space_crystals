@@ -26,8 +26,7 @@ fn guard_radius() -> f32 {
 }
 
 /// The Transport above ground carries 4 infantry, Light or Heavy, a place each, and nothing else; it loads, and its
-/// burrowed type, a carrier still, doesn't (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`:
-/// "it must be above ground").
+/// burrowed type, a carrier still, doesn't.
 #[test]
 fn the_transport_carries_four_infantry_above_ground() {
     let def = def_of_kind(ObjectKind::SubterraneanTransport).expect("a carrier");

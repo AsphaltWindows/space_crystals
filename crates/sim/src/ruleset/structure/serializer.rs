@@ -1,6 +1,5 @@
 //! The skeleton's serializer (`super::Skeleton`): the steps each of serde's data types adds. Split out of
-//! `ruleset/structure.rs` whole (slice M5-X2, plan decision T28), which also keeps each number's value for
-//! `Ruleset::check`.
+//! `ruleset/structure.rs` whole, which also keeps each number's value for `Ruleset::check`.
 
 use std::fmt;
 

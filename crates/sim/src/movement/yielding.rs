@@ -1,19 +1,18 @@
-//! Friendly yielding — `systems/units.md > UnitCollision > Ground Collision > Friendly yielding` (design changes
-//! 0022, 0023 and 0027), `docs/movement.md > 6.6`.
+//! Friendly yielding — `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`, `docs/movement.md >
+//! 6.6`.
 //!
 //! A moving unit blocked by an **idle** unit of its own owner asks it to make way ([`ask`]), and the idle unit takes
 //! **one short sidestep** ([`sidestep`]): a real move through the same collision predicates as every other
 //! ([`World::is_free`]), so collision stays hard. Enemies never yield, and moving units never yield or swap.
 //!
-//! - **Who yields** ([`can_yield`], [`yields_to`]): 0023 and 0027.
+//! - **Who yields** ([`can_yield`], [`yields_to`]).
 //! - **Requests** are collected while the units move, in id order, and applied when all have moved ([`apply`]): the
 //!   first request a unit gets wins, so the lowest id that asked. The sidestep starts in the next tick, in the
 //!   unit's own turn.
 //! - **(G) Walking through a group**: a mover aims between the units of an idle group in its way (`World::lane`),
 //!   and those it is about to walk into are asked a moment before, both sides at once, to step straight across
 //!   its way ([`ask_ahead`]). The group parts instead of being shoved along.
-//! - **A pop-up turret that wants to rise** asks its owner's idle units over its footprint the same way
-//!   ([`make_way`], design change 0296 point 3).
+//! - **A pop-up turret that wants to rise** asks its owner's idle units over its footprint the same way.
 //! - **Dense idle groups**: a sidestep that another idle unit of the owner blocks passes the request on, the same way,
 //!   at most `Movement::yield_chain_depth` units deep. A unit that can't get out of the way stands, and the mover
 //!   treats it as an ordinary blocker (`docs/movement.md > 6.5`).
@@ -45,9 +44,7 @@ pub(crate) struct Request {
 
 /// `systems/combat.md > AttackPhase`: whether `o` is in an attack sequence that keeps it busy: Aiming, Firing or in
 /// Cooldown, a disjointed attack's at a location as well (`AttackPhase::AimingAt`, `AttackPhase::FiringAt`: the
-/// Gunner's TailDisjointed shot at a unit is one, slice M5-O3). While Reloading it is free to do other things. (For a
-/// unit that attacks from its base this is `!combat::may_move`, but for a DoublyDisjointed attack's Cooldown; a turret
-/// unit attacking from where it stands is busy too, design change 0023.)
+/// Gunner's TailDisjointed shot at a unit is one). While Reloading it is free to do other things.
 fn in_attack_sequence(o: &Object) -> bool {
     let phase = o.attack.as_ref().and_then(|attack| attack.phase);
     matches!(
@@ -72,16 +69,11 @@ fn in_attack_sequence(o: &Object) -> bool {
 /// - **Unit modes don't matter**, but it must be able to move in its current mode (`Mover::can_move`, the hook for a
 ///   deployed Artillery Rig) by `movement`, its movement numbers (`Object::movement`).
 /// - It isn't already taking a sidestep: one short sidestep per request.
-/// - It isn't walking out of a portal's energy doorway (`Mover::exit_heading`, design change 0145): that walk
-///   is its only move until it is out (`doorway::emerge`).
-/// - Its base yields (`UnitBaseDef::yields`; design change 0353: "an idle vehicle doesn't yield (it can't
-///   take a sidestep; it stands like a unit on Hold Position)"): not a WheeledVehicle, and not a
-///   TrackedVehicle. Own idle infantry yield to a moving vehicle "as to any unit": who asks
-///   doesn't matter. Its type's own flag over its base's (`UnitDef::yields`): nor the Subterranean
-///   Transport above ground, a DrillUnit that stands as a TrackedVehicle (0440: "a DrillUnit in its above-ground mode
-///   stand").
-/// - It doesn't hold still for its drone (`crate::tether::holds`: "The Drone Operator **cannot move** while it
-///   has a drone active"): it stands like a unit on Hold Position.
+/// - It isn't walking out of a portal's energy doorway: that walk is its only move until it is out (`doorway::emerge`).
+/// - Its base yields: not a WheeledVehicle, and not a TrackedVehicle. Own idle infantry yield to a moving vehicle: who
+///   asks doesn't matter. Its type's own flag over its base's (`UnitDef::yields`): nor the Subterranean Transport above
+///   ground, a DrillUnit that stands as a TrackedVehicle.
+/// - It doesn't hold still for its drone: it stands like a unit on Hold Position.
 /// - It isn't on a landing spot (`Object::landing`): an aircraft down on open ground stands in the ground layer as an
 ///   obstacle that never moves (`landing::blocks_ground`; `systems/mechanics/aircraft_landing.md > Landed aircraft
 ///   (every archetype)`).
@@ -212,14 +204,11 @@ pub(super) fn ask_ahead(world: &World, d: Vec2, shift: f32, mover: &Mover, reque
     }
 }
 
-/// `factions/syndicate/structures/laser_turret.md > Pop-up rules` (design change 0296 point 3): "Rising needs a
-/// clear footprint: it can't rise while any unit stands over it. The **owner's own idle units** over it are pushed off
-/// by the idle push ... Any other unit over it (an enemy, or an own unit with an order) keeps it **underground** until
-/// the spot is clear". A lowered pop-up turret of `owner` that wants to rise, its footprint the box `half` around
-/// `centre`, asks each unit of `ground` (the ground layer) over it that yields to its owner's units ([`can_yield`]:
-/// the idle ones, "the same units that yield") for a sidestep, as a blocked mover asks the idle unit in its way: the
-/// same one short sidestep through the same predicates, passed on through a dense idle group the same way. Nobody
-/// else is asked: an enemy never yields, and a unit with a command isn't idle.
+/// `factions/syndicate/structures/laser_turret.md > Pop-up rules`. A lowered pop-up turret of `owner` that wants to
+/// rise, its footprint the box `half` around `centre`, asks each unit of `ground` (the ground layer) over it that
+/// yields to its owner's units ([`can_yield`]: the idle ones) for a sidestep, as a blocked mover asks the idle unit in
+/// its way: the same one short sidestep through the same predicates, passed on through a dense idle group the same way.
+/// Nobody else is asked: an enemy never yields, and a unit with a command isn't idle.
 /// - **Direction**: off the footprint along the axis on which the unit is out soonest, away from the footprint's
 ///   centre, as an idle unit moves off one it overlaps (`super::separate`; x on a tie, and east or south where the
 ///   centres coincide).
@@ -258,11 +247,9 @@ pub(super) fn make_way(
 }
 
 /// One tick of a yielding unit's sidestep (`systems/units.md > Friendly yielding`): up to its speed along the
-/// sidestep's direction, the whole step if it is free, else each axis as far as tiles and units allow. Its facing stays
-/// (a base that can't step sideways doesn't yield, [`can_yield`]: a WheeledVehicle's and a
-/// TrackedVehicle's, design change 0440). An idle unit of its owner in its way is asked on, the same way
-/// (`Movement::yield_chain_depth`). The sidestep ends when its distance is done or its time is up; the unit stays where
-/// it got to, with no way back (design change 0022: one short sidestep).
+/// sidestep's direction, the whole step if it is free, else each axis as far as tiles and units allow. Its facing
+/// stays. An idle unit of its owner in its way is asked on, the same way (`Movement::yield_chain_depth`). The sidestep
+/// ends when its distance is done or its time is up; the unit stays where it got to, with no way back.
 pub(super) fn sidestep(
     pos: &mut Vec2,
     mover: &mut Mover,

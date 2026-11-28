@@ -1,7 +1,7 @@
-//! Plan §3.3 O's acceptance through the whole sim, with the test grenade (`combat::testing`): the flight, dodging, a
-//! hidden Hideout under a blast and whom it reveals the thrower to, a shot whose thrower died, and the hash; and design
-//! change 0293's verifications of friendly fire and of the reveal (answering Q0083 points 1 and 2): a grenade into its
-//! thrower's own melee, one at its own feet, and one dodged from the fog.
+//! Through the whole sim, with the test grenade (`combat::testing`): the flight, dodging, a
+//! hidden Hideout under a blast and whom it reveals the thrower to, a shot whose thrower died, and the hash; and
+//! verifications of friendly fire and of the reveal: a grenade into its thrower's own
+//! melee, one at its own feet, and one dodged from the fog.
 
 use glam::Vec2;
 
@@ -71,11 +71,10 @@ fn current(t: &TestSim, id: ObjectId) -> Option<OrderKind> {
     orders.current.as_ref().map(|active| active.order.kind)
 }
 
-/// Plan §3.3 O's acceptance, the flight: "A shot at 4 GU lands 32 ticks after launch (256 su at 8 su per tick: 0260's
-/// 'about 2 s over 4 GU')". An Attack Ground 256 su east of the thrower: the projectile leaves from its centre at the
-/// end of Firing, flies 32 ticks, and its blast hits the Peacekeeper of player 2 standing there with its share less its
-/// FullArmor, all of it inside the circle. The store holds the projectile just as long; the order goes on past the
-/// blast, as an Attack Ground keeps firing, and the next grenade leaves a cycle after the first.
+/// The flight. An Attack Ground 256 su east of the thrower: the projectile leaves from its
+/// centre at the end of Firing, flies 32 ticks, and its blast hits the Peacekeeper of player 2 standing there with its
+/// share less its FullArmor, all of it inside the circle. The store holds the projectile just as long; the order goes
+/// on past the blast, as an Attack Ground keeps firing, and the next grenade leaves a cycle after the first.
 #[test]
 fn a_shot_at_four_grid_units_lands_32_ticks_after_it_leaves() {
     let _grenadier = grenadier(GRENADE);
@@ -105,9 +104,8 @@ fn a_shot_at_four_grid_units_lands_32_ticks_after_it_leaves() {
     assert_eq!(launches(&t).len(), 2, "the next grenade");
 }
 
-/// Plan §3.3 O's acceptance, dodging: "A target walking away at 5 su per tick is clear of the 40 su circle when it lands,
-/// and takes nothing" (design change 0260: "a walker escapes"). The thrower's Attack locks where the Peacekeeper stood at
-/// the end of its Aiming; the Peacekeeper walks off as the grenade leaves, and the blast lands behind it.
+/// Dodging. The thrower's Attack locks where the Peacekeeper stood at the end of its Aiming;
+/// the Peacekeeper walks off as the grenade leaves, and the blast lands behind it.
 #[test]
 fn a_target_that_walks_off_is_clear_when_it_lands() {
     let _grenadier = grenadier(GRENADE);
@@ -129,11 +127,10 @@ fn a_target_that_walks_off_is_clear_when_it_lands() {
     assert_eq!(t.sim().object(TARGET).unwrap().hp, ObjectKind::Peacekeeper.def().max_hp);
 }
 
-/// Plan §3.3 O's acceptance, hidden information, in the sim: player 2 throws a grenade at the ground over player 1's
-/// Hideout, which player 2 can't see (plan decision T32). The Hideout takes 100 − 24 × 5026.5 / 16384 ≈ 92.6, and the
-/// thrower, which player 1 doesn't see, is revealed to player 1 at the blast, not before (design change 0293, answering
-/// Q0083 point 2: "the reveal happens when the damage lands, not at the throw, and only to the owners of the objects it
-/// damaged"), for the reveal's 24 ticks. Player 2 still sees nothing of the Hideout.
+/// Hidden information, in the sim: player 2 throws a grenade at the ground over player 1's
+/// Hideout, which player 2 can't see. The Hideout takes 100 − 24 × 5026.5 / 16384 ≈ 92.6, and the thrower, which player
+/// 1 doesn't see, is revealed to player 1 at the blast, not before, for the reveal's 24 ticks. Player 2 still sees
+/// nothing of the Hideout.
 #[test]
 fn a_blast_over_a_hidden_hideout_reveals_the_thrower_to_its_owner() {
     let _grenadier = grenadier(GRENADE);
@@ -164,9 +161,7 @@ fn a_blast_over_a_hidden_hideout_reveals_the_thrower_to_its_owner() {
     assert!(!revealed(&t), "for 24 ticks");
 }
 
-/// Plan decision T45: "a projectile lands even if its shooter died". The thrower is removed as its grenade flies: the
-/// blast still hits the Peacekeeper, and reveals no one (design change 0293, answering Q0083 point 2: "The attacker is
-/// revealed only if it is still alive").
+/// The thrower is removed as its grenade flies: the blast still hits the Peacekeeper, and reveals no one.
 #[test]
 fn a_grenade_lands_after_its_thrower_is_gone() {
     let _grenadier = grenadier(GRENADE);
@@ -197,11 +192,9 @@ fn hits(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
         .collect()
 }
 
-/// Design change 0293's verification, "A Grenadier throwing into its own melee damages its own units" (answering Q0083
-/// point 1; `systems/combat.md > AoEDamage`: "**Friendly fire** ... area damage hits **every** object in the circle
-/// whose domain matches, **whoever owns it**"). Player 1's thrower attacks player 2's Peacekeeper, which stands in a
-/// scrum with one of player 1's own Peacekeepers and a neutral one: the grenade, locked on the enemy, lands on all
-/// three, each a hit of the thrower's, and the thrower's own unit loses HP to it.
+/// Player 1's thrower attacks player 2's Peacekeeper, which stands in a scrum with one of player 1's
+/// own Peacekeepers and a neutral one: the grenade, locked on the enemy, lands on all three, each a hit of the
+/// thrower's, and the thrower's own unit loses HP to it.
 #[test]
 fn a_grenade_into_its_own_melee_damages_its_own_units() {
     let _grenadier = grenadier(GRENADE);
@@ -238,10 +231,9 @@ fn a_grenade_into_its_own_melee_damages_its_own_units() {
     assert!(own_unit.hp < ObjectKind::Peacekeeper.def().max_hp, "{:?}", own_unit.hp);
 }
 
-/// Friendly fire hits the attacker itself (design change 0293: "own units and structures, the attacker itself"): a
-/// thrower that attacks the ground 20 su from its centre, inside its own 36 × 36 silhouette's reach, takes its blast's
-/// share of the overlap, as any object there would, and reveals itself to no one. Keeping on at the spot (an Attack
-/// Ground keeps firing, design change 0293), it kills itself with its fourth grenade.
+/// Friendly fire hits the attacker itself: a thrower that attacks the ground 20 su from its centre, inside its own 36 ×
+/// 36 silhouette's reach, takes its blast's share of the overlap, as any object there would, and reveals itself to no
+/// one. Keeping on at the spot, it kills itself with its fourth grenade.
 #[test]
 fn a_grenade_at_its_own_feet_hits_the_thrower() {
     let _grenadier = grenadier(GRENADE);
@@ -270,13 +262,11 @@ fn a_grenade_at_its_own_feet_hits_the_thrower() {
     assert_eq!(hits_on(&t, SHOOTER).len(), 4, "its fourth grenade");
 }
 
-/// Design change 0293's verification, "A grenade dodged from the fog reveals nothing" (answering Q0083 point 2: the
-/// reveal "happens when the damage lands, not at the throw ... a dodged projectile or a blast that damages nothing
-/// reveals nothing"). Player 2's thrower (a Range of 8 grid units), 7 grid units off, out of player 1's sight, attacks
-/// the ground under player 1's Peacekeeper, which it doesn't see either. In one game the Peacekeeper walks off as the
-/// grenade leaves: the blast damages nothing, and the thrower is never revealed to player 1, nor seen, though it goes
-/// on throwing at the empty spot. In the other it stays: the thrower is revealed at the blast, and not before, at the
-/// throw or in flight.
+/// The reveal: player 2's thrower (a Range of 8 grid units), 7 grid units
+/// off, out of player 1's sight, attacks the ground under player 1's Peacekeeper, which it doesn't see either. In one
+/// game the Peacekeeper walks off as the grenade leaves: the blast damages nothing, and the thrower is never revealed
+/// to player 1, nor seen, though it goes on throwing at the empty spot. In the other it stays: the thrower is revealed
+/// at the blast, and not before, at the throw or in flight.
 #[test]
 fn a_grenade_dodged_from_the_fog_reveals_nothing() {
     let _grenadier = grenadier(crate::defs::AttackAttrs { range: 8.0, ..GRENADE });
@@ -388,10 +378,9 @@ fn the_store_counts_only_while_a_projectile_flies() {
     assert_eq!(loaded.projectiles(), t.sim().projectiles());
 }
 
-/// A single-target projectile, the test dart (`combat::testing::DART`, the Rocketman's missile before design
-/// change 0445 made it burst: Damage 20, 16 su a tick), at a Peacekeeper of player 2 standing 256 su east: it leaves
-/// from the shooter's centre at the end of Firing, flies 16 ticks, and lands where the Peacekeeper stood at the end of
-/// Aiming, a blast of radius 0 there, hitting the Peacekeeper with its Damage less its PointArmor.
+/// A single-target projectile, the test dart, at a Peacekeeper of player 2 standing 256 su east: it leaves from the
+/// shooter's centre at the end of Firing, flies 16 ticks, and lands where the Peacekeeper stood at the end of Aiming, a
+/// blast of radius 0 there, hitting the Peacekeeper with its Damage less its PointArmor.
 #[test]
 fn a_missile_hits_the_unit_at_the_spot() {
     let _dart = grenadier(DART);
@@ -410,8 +399,8 @@ fn a_missile_hits_the_unit_at_the_spot() {
     assert_eq!(hits_on(&t, TARGET), [(launched + 16, 20.0 - peacekeeper.armor.point)]);
 }
 
-/// `systems/combat.md > DoublyDisjointed`: "Targets can dodge by moving out of the locked location". The
-/// Peacekeeper walks off as the dart leaves: it lands behind it, and hits nothing.
+/// `systems/combat.md > DoublyDisjointed`. The Peacekeeper walks off as the dart leaves: it lands behind it, and hits
+/// nothing.
 #[test]
 fn a_target_that_walks_off_dodges_the_missile() {
     let _dart = grenadier(DART);
@@ -431,9 +420,8 @@ fn a_target_that_walks_off_dodges_the_missile() {
     assert_eq!(hits_on(&t, TARGET), []);
 }
 
-/// "The effect applies to whatever units are at the target location when the projectile arrives", whoever owns
-/// them (the module docs' placeholder: TailDisjointed's rule): an Attack Ground on the spot of one of the shooter's own
-/// Peacekeepers hits the Peacekeeper, and never the shooter itself.
+/// Whoever owns them (the module docs' placeholder: TailDisjointed's rule): an Attack Ground on the spot of one of the
+/// shooter's own Peacekeepers hits the Peacekeeper, and never the shooter itself.
 #[test]
 fn a_missile_hits_whatever_stands_at_the_spot_whoever_owns_it() {
     let _dart = grenadier(DART);

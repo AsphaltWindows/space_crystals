@@ -33,8 +33,8 @@ fn game() -> Sim {
     Sim::new(&builder.build())
 }
 
-/// "Ammo: **5 missiles**": a Hornet comes into the game with its type's full ammo, unassigned (a spawn's: no Airfield
-/// built it); a type without ammo has no aircraft state, and its weapon never runs out.
+/// A Hornet comes into the game with its type's full ammo, unassigned (a spawn's: no Airfield built it); a type without
+/// ammo has no aircraft state, and its weapon never runs out.
 #[test]
 fn an_aircraft_starts_full_and_unassigned() {
     let sim = game();
@@ -61,9 +61,8 @@ fn a_round_a_shot_until_none_is_left() {
     assert!(!spend(&mut peacekeeper) && peacekeeper.aircraft.is_none());
 }
 
-/// `factions/gdo/structures/airfield.md > Aircraft Support`: "its assignments plus the aircraft already in its
-/// production queue", against its capacity of 4: the aircraft assigned to it and the aircraft its queue trains count, the others don't; an object that is no
-/// Airfield has no room.
+/// `factions/gdo/structures/airfield.md > Aircraft Support`, against its capacity of 4: the aircraft assigned to it and
+/// the aircraft its queue trains count, the others don't; an object that is no Airfield has no room.
 #[test]
 fn an_airfields_room_counts_its_assignments_and_its_queue() {
     let mut objects: BTreeMap<ObjectId, Object> = game().objects().map(|o| (o.id, o.clone())).collect();

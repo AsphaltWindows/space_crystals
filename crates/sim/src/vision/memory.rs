@@ -1,6 +1,4 @@
-//! Last-known records (`core/vision.md > Explored`: "Structures and resources are shown in their last-known state
-//! (may have been destroyed or changed since)"): what each player remembers of the structures and resources it has
-//! seen.
+//! Last-known records: what each player remembers of the structures and resources it has seen.
 //!
 //! - **Records** ([`LastKnown`]): one per tile-based object (a structure or a resource: an object with a footprint,
 //!   `Object::placement`) the player has seen and doesn't own, with what the views need to draw it and fill its
@@ -11,20 +9,17 @@
 //!   record is written at the end of every tick it is in sight
 //!   ([`Vision::remember`], after every phase that changes objects, supply deliveries included), so it holds the
 //!   state of the last tick the player saw it; out of sight it stays as it was.
-//! - **Gone**: a record whose object is gone, or no longer covers the record's footprint, is dropped once a tile
-//!   under it is Visible: the player sees the place without it. Until then the player remembers the object there,
-//!   destroyed or not (design change 0040: a seen structure in the fog is a wall at its last-known position until
-//!   seen otherwise).
+//! - **Gone**: a record whose object is gone, or no longer covers the record's footprint, is dropped once a tile under
+//!   it is Visible: the player sees the place without it. Until then the player remembers the object there, destroyed
+//!   or not.
 //! - **Never seen**: an object placed or built on Explored tiles has no record, so it stays unknown until seen.
-//! - **Known from the start** (design change 0159, `systems/controls/behaviors.md > PathKnowledge`: "every neutral
-//!   object placed by the map maker" is "known from the start (pathing and memory), like terrain"): every player
-//!   starts with a record of each neutral object the game starts with, as the map placed it
-//!   ([`super::Vision::seed`]), seen or not; from then on it is a record like any other. A player's starting layout
-//!   has an owner, and nothing of it is known until seen ("it would otherwise reveal their start position and
-//!   faction"); a neutral object that comes into the game later isn't either.
+//! - **Known from the start**: every player starts with a record of each neutral object the game starts with, as the
+//!   map placed it ([`super::Vision::seed`]), seen or not; from then on it is a record like any other. A player's
+//!   starting layout has an owner, and nothing of it is known until seen; a neutral object that comes into the game
+//!   later isn't either.
 //! - **Own objects** are never recorded: a player always knows its own objects as they are.
-//! - **Hidden objects** are never recorded either (plan decision T32, `super::hidden`: an owned underground structure,
-//!   for every player but its owner): the player sees their tiles, not them, so it knows nothing of them there.
+//! - **Hidden objects** are never recorded either: the player sees their tiles, not them, so it knows nothing of them
+//!   there.
 //!
 //! **Update**, driven by vision changes, never a scan of the map or of every object for every player:
 //! - Phase 5f's walk over the objects ([`Vision::update`]) merges, in id order, the footprints of the tile-based
@@ -83,19 +78,18 @@ pub struct LastKnown {
     pub resource: Option<ResourceState>,
     /// The tick at whose end the player last saw it.
     pub seen: Tick,
-    /// A Tunnel's tier when last seen (`Object::tunnel`, plan decision T39; design change 0258: "Enemies see a
-    /// Tunnel's tier"), which its look, its MaxHP and, from slice M4-E on, the area a ghost judges by follow (design
-    /// change 0237: "at their remembered position and last-seen tier"). `None` for every other type. Optional in files
-    /// and left out of them while `None`, so that the records saved before it existed still load.
+    /// A Tunnel's tier when last seen, which its look, its MaxHP and on, the area a ghost judges by follow. `None` for
+    /// every other type. Optional in files and left out of them while `None`, so that the records saved before it
+    /// existed still load.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tunnel: Option<TunnelState>,
     /// Whether it was a site, a structure under construction, when last seen, and how far its construction had come
     /// then (`Object::construction`'s progress, `crate::construction::site`): a site in the fog is remembered as one,
     /// as last seen, though it may have been finished since (`core/vision.md > Explored`), and its look and its MaxHP
     /// follow. Not who builds it (`Construction::builder`): an Agent inside is unseen
-    /// (`factions/syndicate/units/agent.md > While the Tunnel is under construction`: enemies see "the site, like any
-    /// surface structure, but not the Agent inside it"), and a Tunnel's operation is its owner's business. `None` for a
-    /// finished structure and a resource. Optional in files and left out of them while `None`, as `tunnel`.
+    /// (`factions/syndicate/units/agent.md > While the Tunnel is under construction`: enemies see), and a Tunnel's
+    /// operation is its owner's business. `None` for a finished structure and a resource. Optional in files and left
+    /// out of them while `None`, as `tunnel`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub site: Option<Progress>,
 }
@@ -267,8 +261,8 @@ impl PlayerVision {
     }
 
     /// Changes whenever one of the player's records comes, goes or moves (a counter, wrapping), not when one is only
-    /// refreshed: a view or a plan built from the records' footprints is stale once it changed (design change 0040:
-    /// paths planned from what the player knows). Output, not state, like [`PlayerVision::revision`].
+    /// refreshed: a view or a plan built from the records' footprints is stale once it changed. Output, not state, like
+    /// [`PlayerVision::revision`].
     pub fn records_revision(&self) -> u32 {
         self.memory.revision
     }
@@ -352,9 +346,9 @@ impl PlayerVision {
         }
     }
 
-    /// The end of the tick ([`super::Vision::remember`]): the records of the objects in the player's sight take
-    /// their state at the end of `tick`; an object the player owns has none, and nor has one hidden from the player
-    /// (plan decision T32, `super::hidden`: the player sees its place, not it). `object` finds an object by id.
+    /// The end of the tick ([`super::Vision::remember`]): the records of the objects in the player's sight take their
+    /// state at the end of `tick`; an object the player owns has none, and nor has one hidden from the player. `object`
+    /// finds an object by id.
     pub(super) fn refresh<'a>(&mut self, tick: Tick, object: &impl Fn(ObjectId) -> Option<&'a Object>) {
         let in_sight = std::mem::take(&mut self.memory.in_sight);
         for &id in &in_sight {

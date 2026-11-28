@@ -1,34 +1,30 @@
-//! Scripted Cults lines: a sibling of `testing::build_order`, `testing::colonists` and
-//! `testing::syndicate` that plays a Cults player through the gate (Gather, a group's Build, Enter, Train Militant,
-//! rally), and the reference layouts that the Cults' economy check is measured on (`factions/cults/economy.md > Economy
-//! check`, design change 0346; `fields.rs`).
+//! Scripted Cults lines: a sibling of `testing::build_order`, `testing::colonists` and `testing::syndicate` that plays
+//! a Cults player through the gate (Gather, a group's Build, Enter, Train Militant, rally), and the reference layouts
+//! that the Cults' economy check is measured on.
 //!
 //! A [`Cults`] line plays a Cults player the way a player would, with their own commands through the gate, never with
 //! debug commands. Before each step, [`Cults::commands`] looks at the game as the last tick left it and gives the
 //! player's commands for the next tick:
 //! 1. **Dealing** ([`Cults::deal`], [`Cults::seats`]): the line's seats, in groups ([`Seats`]), in order: each a patch
 //!    and how many Recruits it seats. Every idle Recruit of the player's (no order at all: the starting ones at the
-//!    start, each one a Hall makes as it comes out, a builder with no seat once its building is up) is sent to gather
-//!    a patch: in the first group with a free seat, the patch with the fewest Recruits, the earlier one among equals. A
+//!    start, each one a Hall makes as it comes out, a builder with no seat once its building is up) is sent to gather a
+//!    patch: in the first group with a free seat, the patch with the fewest Recruits, the earlier one among equals. A
 //!    Recruit's seat is the group's patch the line dealt it to, until it is idle again: a builder keeps its seat, and
-//!    so does a Recruit the game sends on to another patch (design change 0141: a patch it can't get within reach of is
-//!    treated as occupied), so that the seats bound how many Recruits the line has gathering (slice M5-S2a; until then
-//!    a seat went with the Recruit's Gather, and a Recruit sent on left a seat free behind it). With no seat free the
-//!    Recruit stays where it is, spare. The seats are the line's to choose; the economy check's are the design's
-//!    "about 2 Recruits per tile of face length" (design change 0380; `factions/cults/units/recruit.md > Gathering`:
-//!    "The player's answer is more Storages"). Nothing is dealt while the player has no completed Storage to deliver
-//!    to (`factions/cults/units/recruit.md > Gathering`: "With no completed Storage, the Recruit idles holding its
-//!    load"). On the reference field of design change 0385 (slice M5-S3, `seats.rs`) a group faces the Storage it is
-//!    the room of ([`Seats::facing`]), may wait until that is complete ([`Seats::waiting`]), and sends its Recruits by
-//!    the lane in front of their patch, the far side's round the line's end ([`Seats::by`]).
+//!    so does a Recruit the game sends on to another patch, so that the seats bound how many Recruits the line has
+//!    gathering (until then a seat went with the Recruit's Gather, and a Recruit sent on left a seat free behind it).
+//!    With no seat free the Recruit stays where it is, spare. The seats are the line's to choose; the economy check's
+//!    are the design's. Nothing is dealt while the player has no completed Storage to deliver to. On the reference
+//!    field of (`seats.rs`) a group faces the Storage it is the room of ([`Seats::facing`]), may wait until that is
+//!    complete ([`Seats::waiting`]), and sends its Recruits by the lane in front of their patch, the far side's round
+//!    the line's end ([`Seats::by`]).
 //! 2. **Building** ([`Cults::build`]): the line's buildings, one at a time, each once the one before it is complete,
-//!    the bank covers its price (`Sim::build_price`) and the gate takes the Build from its crew ([`Crew`]): one order to
-//!    the whole crew, a group's Build, paid once (`factions/cults/economy.md > Cults Building Mechanics > Group
+//!    the bank covers its price (`Sim::build_price`) and the gate takes the Build from its crew ([`Crew`]): one order
+//!    to the whole crew, a group's Build, paid once (`factions/cults/economy.md > Cults Building Mechanics > Group
 //!    construction rules`), and each builder's way back to its seat queued after it (Shift), which it goes on to once
 //!    the building is complete. A Build that fails before its site starts, or a site lost before it is complete, is
 //!    ordered again (the gate refunds the first in full, `factions/cults/economy.md > Cults Building Mechanics > Group
 //!    construction refunds`). Once the line's own buildings are all ordered, the Storages its groups face follow as
-//!    they're needed (design change 0385, `seats.rs`).
+//!    they're needed.
 //! 3. **Militants and Gunners** ([`Cults::militants`], [`Cults::gunners`]; `armory.rs`): once the player owns a
 //!    complete Armory (their first, by id), idle Recruits go into it rather than to a seat, one for each Militant and
 //!    Gunner the line trains (`factions/cults/units/recruit.md > Armory Entry`), and the Armory trains one of a Recruit
@@ -72,10 +68,8 @@ pub use seats::Seats;
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Crew {
     /// Every Recruit of the player's that mines at a loss or not at all: seated in a group whose Storage is not
-    /// complete yet ([`Seats::facing`]: its seats have no room), or spare. Design change 0346's "Build the second Hall
-    /// with **all the non-optimal Recruits**", and since design change 0385 the second Hall "built by the Recruits on
-    /// the patches farthest from the starting Storage" and "Each Storage is paid for and built by Recruits taken off
-    /// mining" (`seats.rs`). The Build waits until there is one.
+    /// complete yet ([`Seats::facing`]: its seats have no room), or spare.'s, and the second Hall and (`seats.rs`). The
+    /// Build waits until there is one.
     Far,
     /// The `n` Recruits gathering nearest to the site's centre (fewer if there are fewer), ties by id.
     Nearest(usize),

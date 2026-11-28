@@ -1,10 +1,5 @@
 //! Idle units that overlap move apart — `systems/units.md > UnitCollision > Units that already overlap > Idle units
-//! push apart` (design change 0126, answering question Q0045 point 1; it amends 0106's "nothing is pushed apart",
-//! which still holds for every unit with a command).
-//!
-//! "An idle unit (no active command, the same set that yields) overlapping another unit moves off automatically
-//! until they no longer overlap; two idle units both move apart. Units with an active command (incl. Hold
-//! Position, mining) are not moved. Units never stay stacked indefinitely."
+//! push apart`.
 //!
 //! - **Who**: a unit that yields (`yielding::can_yield`: an owner, no order at all, no goal, not in an attack
 //!   sequence, able to move) and is at rest, whose box overlaps another unit's of its layer by I1's own predicate

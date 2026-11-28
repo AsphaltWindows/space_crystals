@@ -1,9 +1,4 @@
-//! Homing projectiles — `systems/combat.md > HeadDisjointed`: "The Firing phase is short and spawns a projectile
-//! which tracks the target independently of the attacking unit's further actions. The unit enters Cooldown and
-//! Reloading while the projectile is in flight. The effect of the attack is delayed until the projectile reaches the
-//! target. The projectile cannot miss." The Rocketman's locked missiles are the first
-//! (`factions/gdo/units/rocketman.md > Target Lock`: "every missile it fires at that target is **homing**
-//! (HeadDisjointed behavior: tracks the target, cannot miss)").
+//! Homing projectiles — `systems/combat.md > HeadDisjointed` The Rocketman's locked missiles are the first.
 //!
 //! - **The launch** (`super::Projectile::launch`), at the end of a HeadDisjointed attack's Firing, from the shooter's
 //!   muzzle at its target (`crate::combat::phases`), the target's centre then its first `Projectile::to`. A homing
@@ -19,16 +14,13 @@
 //!   is now). Placeholder (not in the design: what it flies at, and when it has reached its target): the target's
 //!   centre, where a DoublyDisjointed projectile flies to, and a step at most short of it.
 //! - **Nothing but its target** stops it, and vision plays no part: it follows its target whoever sees it, and its
-//!   shooter may die meanwhile ("independently of the attacking unit's further actions"). A target faster than the
-//!   missile would outrun it for as long as it ran: none is (the Sparrow, the fastest, flies at most 10 su a frame, the
-//!   Rocketman's missile 16).
+//!   shooter may die meanwhile. A target faster than the missile would outrun it for as long as it ran: none is (the
+//!   Sparrow, the fastest, flies at most 10 su a frame, the Rocketman's missile 16).
 //! - **A target that leaves the game in flight**, killed by another attack or taken off the map (`super::forget`).
-//!   Placeholder (not in the design, which says only "The projectile cannot miss"): the missile flies on to where its
-//!   target last stood and lands there, hitting nothing, as a FullyConnected shot at a target destroyed before it lands
-//!   "hits nothing" (`systems/combat.md > FullyConnected > Hit timing and overkill`: "Overkill is intentionally
-//!   wasteful"). The Rocketman's locked missile, area damage since design change 0445 ("bursting on the
-//!   target"), bursts there all the same, in the domain of what it was fired at, fixed as it left: harmlessly, or on
-//!   whatever of that domain is there.
+//!   Placeholder (not in the design, which says only): the missile flies on to where its target last stood and lands
+//!   there, hitting nothing, as a FullyConnected shot at a target destroyed before it lands "hits nothing". The
+//!   Rocketman's locked missile, area damage, bursts there all the same, in the domain of what it was fired at, fixed
+//!   as it left: harmlessly, or on whatever of that domain is there.
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};

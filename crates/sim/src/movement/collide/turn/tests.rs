@@ -187,7 +187,7 @@ fn gap() -> [Body; 2] {
     [guard(2, Vec2::new(500.0, 358.0)), guard(3, Vec2::new(500.0, 442.0))]
 }
 
-/// The acceptance's gap, through [`World::resolve`]: pointed through it the unit goes straight on, 4 su a tick, and
+/// The gap, through [`World::resolve`]: pointed through it the unit goes straight on, 4 su a tick, and
 /// is never slowed; lying across it the unit meets both Guards where its front reaches their faces (x = 462) and
 /// gets no further, whatever it tries, and overlaps neither.
 #[test]
@@ -256,7 +256,7 @@ fn a_blocked_move_keeps_its_free_part() {
     });
 }
 
-// In a game: a 56 × 40 unit on TurnRateMovement, the acceptance's test unit. No type of the design is one yet (the
+// In a game: a 56 × 40 unit on TurnRateMovement, the test unit. No type of the design is one yet (the
 // Seeker's own turning isn't built: `movement::turn_rate`), so it is the Seeker given a TurnRate of 15° a tick.
 
 const P1: PlayerId = PlayerId(1);
@@ -275,13 +275,12 @@ fn turning_seeker() -> TestDef {
     })
 }
 
-/// The acceptance's "turns in place beside a wall and stops at contact" in a game: the unit, its long side 4 su from a
-/// wall, is sent north, a quarter turn to its left. In its first tick it turns 15° in three tries of 5°: the second
-/// is blocked (its rear swings into the wall at 8.69°) and halved five times, so it stops at 8.59°, 0.04 su from the
-/// wall. A turn cut short is a blocked move: the unit doesn't stand and wait, it takes its step
-/// north all the same (`follow::creep_on`), away from the wall, and turns on from there; its turn is cut once more,
-/// at 33.3°, and it creeps again. Clear of the wall, it turns the rest of the way and drives to its point. `TestSim`
-/// checks the invariants after every tick: it never overlaps the wall.
+/// In a game: the unit, its long side 4 su from a wall, is sent north, a quarter turn to its left. In
+/// its first tick it turns 15° in three tries of 5°: the second is blocked (its rear swings into the wall at 8.69°) and
+/// halved five times, so it stops at 8.59°, 0.04 su from the wall. A turn cut short is a blocked move: the unit doesn't
+/// stand and wait, it takes its step north all the same (`follow::creep_on`), away from the wall, and turns on from
+/// there; its turn is cut once more, at 33.3°, and it creeps again. Clear of the wall, it turns the rest of the way and
+/// drives to its point. `TestSim` checks the invariants after every tick: it never overlaps the wall.
 #[test]
 fn in_a_game_a_turn_beside_a_wall_stops_at_contact() {
     let _def = turning_seeker();
@@ -318,7 +317,7 @@ fn in_a_game_a_turn_beside_a_wall_stops_at_contact() {
     assert_eq!(cut, 2);
 }
 
-/// The acceptance's gap in a game: two of player 2's Guards on Hold 48 su apart. Sent east through the gap, the unit
+/// The gap in a game: two of player 2's Guards on Hold 48 su apart. Sent east through the gap, the unit
 /// is pointed through it, 40 su across, and drives through at full speed, never held up. Standing in the gap and sent
 /// north, it can't turn across it: its turn is cut where its long sides meet the Guards' corners, at 11.3°, and it
 /// never lies more across the gap while it is in it. It scrapes out along the Guards and gets there.

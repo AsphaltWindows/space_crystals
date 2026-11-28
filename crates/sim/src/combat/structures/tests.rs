@@ -1,11 +1,8 @@
-//! Slice M4-S1's acceptance for the turret's fire, through the whole sim: 0260's "a turret kills a Guard in 4 shots",
-//! its rate (one shot per 24 ticks, 16 damage a second against armour 0) and its Universal domain against a test air
-//! unit (`defs::test_defs`); and its own pick (design change 0298 point 8,
-//! `factions/syndicate/structures/laser_turret.md > Targeting`): threatening targets first, the one it engages kept,
-//! ties by id, nothing of its own side, neutral or while auto-targeting is off, a manned Garrison as a
-//! threat; and its barrel. The turret stands in
-//! its Tunnel's area, where it is active (design change 0360, `crate::popup`): it rises at its first target, 8 ticks
-//! before it aims.
+//! The turret's fire, through the whole sim: its rate (one shot per 24 ticks, 16 damage a
+//! second against armour 0) and its Universal domain against a test air unit (`defs::test_defs`); and its own pick:
+//! threatening targets first, the one it engages kept, ties by id, nothing of its own side, neutral or while
+//! auto-targeting is off, a manned Garrison as a threat; and its barrel. The turret stands in its Tunnel's area, where
+//! it is active: it rises at its first target, 8 ticks before it aims.
 
 use glam::Vec2;
 
@@ -116,9 +113,8 @@ fn died(t: &TestSim, id: ObjectId) -> Option<Tick> {
         .find_map(|(tick, e)| matches!(e, SimEvent::Died { id: dead, .. } if *dead == id).then_some(*tick))
 }
 
-/// Design change 0260's verification: "a turret kills a Guard in 4 shots", 24 − 1 = 23 a shot against its 80 HP and
-/// PointArmor 1, one shot every 24 ticks (Aim 4, Firing 1, Cooldown 3, Reload 16): each a red laser from the turret's
-/// centre to the Guard's.
+/// 24 − 1 = 23 a shot against its 80 HP and PointArmor 1, one shot every 24 ticks (Aim 4, Firing 1,
+/// Cooldown 3, Reload 16): each a red laser from the turret's centre to the Guard's.
 #[test]
 fn a_turret_kills_a_guard_in_four_shots() {
     let guard = ObjectId(2);
@@ -142,8 +138,8 @@ fn a_turret_kills_a_guard_in_four_shots() {
     assert!(t.sim().object(TURRET).is_some_and(|o| o.hp == o.max_hp()), "untouched");
 }
 
-/// The firing rate: "one shot per 24 frames, 16 damage per second" against armour 0 (a Guard given none, and HP
-/// enough to last): 10 shots of 24 in 240 ticks, 15 seconds at 16 ticks a second.
+/// The firing rate against armour 0 (a Guard given none, and HP enough to last): 10 shots of 24 in 240 ticks, 15
+/// seconds at 16 ticks a second.
 #[test]
 fn it_deals_16_damage_a_second_against_armour_0() {
     let _bare = TestDef::set(ObjectDef {
@@ -176,9 +172,8 @@ fn its_universal_laser_hits_an_air_unit() {
     assert!(hits_on(&t, flyer).iter().any(|&(_, damage)| damage > 0.0));
 }
 
-/// Design change 0298 point 8: "BaseAutoTargeting within Range, then the closest", BaseAutoTargeting's priority being
-/// "threatening targets first". A Drone, which can't attack, stands nearer than a Guard: the turret shoots the Guard,
-/// which can, until it dies, and then the Drone.
+/// point 8, BaseAutoTargeting's priority being. A Drone, which can't attack, stands nearer than a Guard: the turret
+/// shoots the Guard, which can, until it dies, and then the Drone.
 #[test]
 fn it_shoots_what_threatens_it_first() {
     let (drone, guard) = (ObjectId(2), ObjectId(3));
@@ -191,12 +186,11 @@ fn it_shoots_what_threatens_it_first() {
     assert_eq!(targets[..5], [guard, guard, guard, guard, drone]);
 }
 
-/// Design change 0377, answering Q0139 (`factions/cults/structures/garrison.md > Garrisoning`): "enemies'
-/// target scans treat the Garrison as a threatening target while any occupant could attack the scanner's domain", the
-/// turret's own pick among them. Player 2's Garrison stands 1 grid unit south of the turret, and player 2's Drone,
-/// which can't attack, half a grid unit east, auto-targeting off until the Militant of player 2's that may walk in is
-/// inside: the turret first shoots the nearer Drone while the Garrison is empty, and the Garrison with the Militant in
-/// it, which could attack the ground the turret stands on.
+/// (`factions/cults/structures/garrison.md > Garrisoning`), the turret's own pick among them. Player 2's Garrison
+/// stands 1 grid unit south of the turret, and player 2's Drone, which can't attack, half a grid unit east,
+/// auto-targeting off until the Militant of player 2's that may walk in is inside: the turret first shoots the nearer
+/// Drone while the Garrison is empty, and the Garrison with the Militant in it, which could attack the ground the
+/// turret stands on.
 #[test]
 fn it_shoots_a_manned_garrison_before_a_nearer_harmless_unit() {
     let (drone, garrison, militant) = (ObjectId(2), ObjectId(4), ObjectId(5));
@@ -228,10 +222,9 @@ fn it_shoots_a_manned_garrison_before_a_nearer_harmless_unit() {
     }
 }
 
-/// Design change 0298 point 8: "It keeps its target while that target stays valid and in range", whatever comes nearer
-/// meanwhile; of two alike at the same gap, the lower id first ("ties broken deterministically"). Guards 2 and 3 stand
-/// 4 grid units east and south; Guard 5 (after the Tunnel, 4), spawned later half a grid unit north of the turret
-/// (where it shoots back), waits its turn, and then goes before Guard 3.
+/// point 8, whatever comes nearer meanwhile; of two alike at the same gap, the lower id first. Guards 2 and 3 stand 4
+/// grid units east and south; Guard 5 (after the Tunnel, 4), spawned later half a grid unit north of the turret (where
+/// it shoots back), waits its turn, and then goes before Guard 3.
 #[test]
 fn it_keeps_its_target_and_breaks_ties_by_id() {
     let (east_guard, south_guard, late) = (ObjectId(2), ObjectId(3), ObjectId(5));
@@ -267,9 +260,8 @@ fn it_shoots_neither_friends_nor_neutrals_nor_without_auto_targeting() {
     assert_eq!(shots(&t), []);
 }
 
-/// Plan decision T49: "A structure has no turn rate (it fires in any direction)". Its barrel, the facing the client
-/// draws, points at what it fires at: south at a Guard south of it. (It rises from tick 2, aims from tick 11 and fires
-/// in tick 15.)
+/// Its barrel, the facing the client draws, points at what it fires at: south at a Guard south of it. (It rises from
+/// tick 2, aims from tick 11 and fires in tick 15.)
 #[test]
 fn its_barrel_faces_its_target() {
     let mut t = field(&[(ObjectKind::Guard, Some(P2), south(ObjectKind::Guard, 2.0))]);

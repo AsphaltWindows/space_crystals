@@ -1,6 +1,6 @@
-//! Which grids a game has (slice M5-Z2, the module docs of `paths`, *Which grids*): those of the units in it, each
-//! built as the first unit that walks on it comes, and from then on what it would have been from the start, in the
-//! true grids and in each player's; and, the grids being derived, a save loads with those of the units it has.
+//! Which grids a game has (the module docs of `paths`, *Which grids*): those of the units in it, each built as the
+//! first unit that walks on it comes, and from then on what it would have been from the start, in the true grids and in
+//! each player's; and, the grids being derived, a save loads with those of the units it has.
 
 use glam::Vec2;
 
@@ -115,7 +115,7 @@ fn a_game_without_a_vehicle_has_no_grid_of_theirs() {
     }
 }
 
-/// The plan's acceptance for the late grids: a game whose first vehicle comes in tick [`SPAWN`] by a debug spawn,
+/// The late grids: a game whose first vehicle comes in tick [`SPAWN`] by a debug spawn,
 /// against the same game with every grid built from tick 0. The vehicles' grid exists from the vehicle's tick on, in
 /// the true grids and in each player's, and is then the eager game's tile for tile: the true footprints in the true
 /// one, each player's in its own (player 1's without the Generator it has never seen); and the two games play the

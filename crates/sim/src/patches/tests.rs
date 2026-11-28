@@ -17,8 +17,8 @@ fn patch(kind: PatchKind, centre: Vec2, until: Tick) -> Patch {
 }
 
 /// The Shadebringer's tank in fixed point (module docs): 100 is 6 553 600, drained 40 960 a tick, so that a full tank
-/// lasts 160 ticks ("10 s of use from full"), and filled 20 480 a tick, 320 ticks from empty ("refill **5 per
-/// second**"); a patch lasts 160 ticks, and the slow 32 after the last tick in sludge, 33 in all.
+/// lasts 160 ticks, and filled 20 480 a tick, 320 ticks from empty; a patch lasts 160 ticks, and the slow 32 after the
+/// last tick in sludge, 33 in all.
 #[test]
 fn the_tank_s_numbers_in_fixed_point_follow_the_design() {
     let def = sludge();
@@ -39,8 +39,8 @@ fn the_tank_s_numbers_in_fixed_point_follow_the_design() {
     assert_eq!((drain(&tiny), refill(&tiny), life(&tiny)), (1, 1, 1));
 }
 
-/// The Shadebringer is the one type with tanks (`def_of` reads its), Sludge's alone until slice M6-SC: a new one has
-/// them full and off, and no other object has any.
+/// The Shadebringer is the one type with tanks (`def_of` reads its), Sludge's alone until a new one has them full and
+/// off, and no other object has any.
 #[test]
 fn the_shadebringer_is_the_one_type_with_tanks() {
     let with: Vec<ObjectKind> = (ObjectKind::ALL.iter().copied())
@@ -65,11 +65,9 @@ fn the_shadebringer_is_the_one_type_with_tanks() {
     );
 }
 
-/// "**Infantry and non-hover vehicles** that step into sludge are **slowed**", Mechs and Drill Units on the surface
-/// too; "Not affected: hover units (HoverVehicle, HoverCraft) and air units": by base and domain, of the kinds there
-/// are on their bases' Domains. A Drill Unit's base is underground ("unaffected while underground"): the burrowed
-/// Subterranean Transport's; above ground, by its type's own Domain, the Transport is slowed ("**Drill Units**
-/// are slowed while on the surface").
+/// Mechs and Drill Units on the surface too: by base and domain, of the kinds there are on their bases' Domains. A
+/// Drill Unit's base is underground: the burrowed Subterranean Transport's; above ground, by its type's own Domain, the
+/// Transport is slowed.
 #[test]
 fn sludge_slows_the_ground_units_but_hover_units_and_aircraft() {
     let slowed = |base: UnitBase| {
@@ -250,8 +248,7 @@ fn each_toggle_switches_its_own_tank() {
     assert_eq!(Ability::Mirage.toggle(), None);
 }
 
-/// "Entering the Tunnel Network switches both toggles off: it comes out with both off" (design change 0425,
-/// `Sim::take_off_map`): both go off and their trails end, each tank keeping its charge.
+/// Both go off and their trails end, each tank keeping its charge.
 #[test]
 fn entering_the_network_switches_both_toggles_off() {
     let on = |used| Tank {

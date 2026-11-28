@@ -9,23 +9,18 @@ fn of(kind: ObjectKind) -> Option<(f32, Option<f32>)> {
     terms(kind).map(|terms| (terms.frames, terms.price))
 }
 
-/// "**Placeholder rate and cost** (designer, 2026-11-26): repairing from 0 to full HP takes **half the target's build
-/// time** with one repairer, and costs **half its price**" (`factions/cults/units/recruit.md > Repair`), by what built
-/// it: a site, an expansion's build, a recipe.
+/// (`factions/cults/units/recruit.md > Repair`), by what built it: a site, an expansion's build, a recipe.
 #[test]
 fn a_repair_takes_half_the_build_time_and_costs_half_the_price() {
-    // Design change 0321's example: the Armory (480 frames, 200 Space Crystals) from 0 to full in 240 frames for 100.
+    // The example: the Armory (480 frames, 200 Space Crystals) from 0 to full in 240 frames for 100.
     assert_eq!(of(ObjectKind::Armory), Some((240.0, Some(100.0))));
     assert_eq!(of(ObjectKind::Storage), Some((160.0, Some(50.0))));
     assert_eq!(of(ObjectKind::RecruitmentHall), Some((720.0, Some(150.0))));
-    // Design change 0328: "a Tunnel's rate uses its construction time, 480 frames, at every Tier"; its price is in
-    // Supplies, so no repairer that pays repairs it.
+    // its price is in Supplies, so no repairer that pays repairs it.
     assert_eq!(of(ObjectKind::Tunnel), Some((240.0, None)));
     // The Laser Turret by its Tunnel's build of it: 320 frames, 100 Space Crystals.
     assert_eq!(of(ObjectKind::LaserTurret), Some((160.0, Some(50.0))));
-    // A vehicle by its recipe, "its **Space Crystals only**, not the Recruits it consumed": the Seeker by the Chop
-    // Shop's (slice M5-N6; `factions/cults/structures/chop_shop.md > Placeholder stats`: "**Seeker**: 2 Recruits, 75
-    // Space Crystals, 320 frames").
+    // A vehicle by its recipe: the Seeker by the Chop Shop's.
     assert_eq!(of(ObjectKind::Seeker), Some((160.0, Some(37.5))));
 }
 
@@ -61,7 +56,7 @@ fn each_repairer_repairs_what_its_def_says() {
     assert_eq!(payment(agent, ObjectKind::LaserTurret), Some(RepairPayment::Paid));
     // The Recruit pays in Space Crystals, and the Tunnel's price is in Supplies.
     assert_eq!(payment(recruit, ObjectKind::Tunnel), None);
-    // "Not repaired; they regenerate" (`factions/syndicate/structures/README.md > Tunnel Expansions`).
+    // (`factions/syndicate/structures/README.md > Tunnel Expansions`).
     for expansion in [ObjectKind::Hideout, ObjectKind::ChemicalPlant, ObjectKind::OpticsLab] {
         assert!(terms(expansion).is_some(), "{expansion:?} has a build");
         assert_eq!(payment(agent, expansion), None, "{expansion:?}");
@@ -70,7 +65,7 @@ fn each_repairer_repairs_what_its_def_says() {
     assert!(repairs(agent, ObjectKind::Tunnel) && !repairs(drone, ObjectKind::Tunnel));
 }
 
-/// "**Gliders can't be repaired** (they can't stop)": told by the movement, not the name nor the base.
+/// Told by the movement, not the name nor the base.
 #[test]
 fn a_glider_is_no_vehicle_by_its_movement() {
     assert!(is_vehicle(ObjectKind::Seeker) && is_vehicle(ObjectKind::Drone));

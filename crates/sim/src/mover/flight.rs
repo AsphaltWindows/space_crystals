@@ -1,8 +1,8 @@
-//! What a Glider's mover keeps of its flight from tick to tick (plan decision T81): the point it circles
-//! ([`Mover::orbit`]) and its strafing run ([`Strafe`]); its takeoff run along a runway ([`Takeoff`]). The
-//! movement step flies it (`movement::glider`); its speed is its [`Mover::momentum`], as a DragMovement unit's velocity
-//! is. And an aircraft's rise out of a Tunnel's air exit door ([`Mover::rise`], [`Mover::rises`]). And
-//! a Glider's landing approach, which ends stopped over its point ([`Approach`], [`Mover::approach_to`]).
+//! What a Glider's mover keeps of its flight from tick to tick: the point it circles ([`Mover::orbit`]) and its
+//! strafing run ([`Strafe`]); its takeoff run along a runway ([`Takeoff`]). The movement step flies it
+//! (`movement::glider`); its speed is its [`Mover::momentum`], as a DragMovement unit's velocity is. And an aircraft's
+//! rise out of a Tunnel's air exit door ([`Mover::rise`], [`Mover::rises`]). And a Glider's landing approach, which
+//! ends stopped over its point ([`Approach`], [`Mover::approach_to`]).
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
@@ -11,22 +11,15 @@ use super::{MoveGoal, Mover};
 use crate::units::Tick;
 
 /// A Glider's strafing run at its goal: `systems/controls/command_behaviors.md > AttackingObject`, GliderMovement
-/// exception: "Gliders cannot stop. Instead of stopping when in range, the Glider performs strafing runs: 1. Fly toward
-/// TargetObject 2. When in range and turret arc: fire while passing through 3. Continue past the target 4. Loop around
-/// for another pass 5. Repeat until target is destroyed or a new command is issued", and at a location
-/// (`systems/controls/command_behaviors.md > AttackingLocation`: "Same strafing run pattern as AttackingObject,
-/// targeting the ground location"); `factions/cults/units/sparrow.md > Flight rules`: "Strafing: after a pass it flies
-/// on until the target's **centre** is out of range [...], then loops back at full speed". The movement flies it
+/// exception, and at a location; `factions/cults/units/sparrow.md > Flight rules`. The movement flies it
 /// (`movement::glider`): at MaxSpeed through the goal, on past it, and back.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Strafe {
     /// The range a pass flies on to, space units: past its goal, the Glider holds its course until the distance from
     /// its Silhouette's edge to the goal's centre (`Shape::distance_to`) is more than this. The attack's Range, which
-    /// its fire measures edge to edge (`systems/combat.md > Range Measurement`), as every other check of it does: design
-    /// change 0408 (`systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception, step 3): "the
-    /// pass ends when the **target's centre** is out of weapon range, measured from the glider's edge to the target's
-    /// centre", so that "the loop is the same size whatever the target" (it was edge to edge, the loop growing with the
-    /// target's size).
+    /// its fire measures edge to edge (`systems/combat.md > Range Measurement`), as every other check of it does:
+    /// (`systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception, step 3), so that (it was
+    /// edge to edge, the loop growing with the target's size).
     pub range: f32,
     /// Where the run is.
     pub pass: Pass,
@@ -113,10 +106,8 @@ impl Mover {
 }
 
 /// A Glider's landing approach to its goal's point ([`Mover::approach`], [`Mover::approach_to`]):
-/// `systems/mechanics/aircraft_landing.md > Assigned base`: "**The Dragonfly** (a Glider) lands and takes off
-/// **vertically**, as the Specter at an air door (user, 2026-11-26; Q0162): it approaches its slot at IdleSpeed, stops
-/// over it while it lands (16 frames), and takes off straight up, leaving at IdleSpeed. Landed, it doesn't move"
-/// (design change 0428 point 5). The movement step flies it (`movement::approach`); a new leg and a stop end it.
+/// `systems/mechanics/aircraft_landing.md > Assigned base`. The movement step flies it (`movement::approach`); a new
+/// leg and a stop end it.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Approach {
     /// It flies at its goal's point, slowing to IdleSpeed for the last of the way, to stop over it.
@@ -126,11 +117,10 @@ pub enum Approach {
     Over,
 }
 
-/// A Glider's takeoff run along the runway it appeared on (`ExitRule::Runway`, `production::Runway`;
-/// `factions/cults/units/sparrow.md > Flight rules`: "**Takeoff**: it appears over the runway's B end facing C at
-/// IdleSpeed and speeds up along the runway"): it flies straight on, speeding up toward its MaxSpeed, until its centre
-/// is past the runway's end ([`Takeoff::is_over`]), and only then as its goal or its orbit sends it (`movement::glider`).
-/// An order given meanwhile waits for the runway's end: **Placeholder (not in the design: a takeoff run cut short)**.
+/// A Glider's takeoff run along the runway it appeared on: it flies straight on, speeding up toward its MaxSpeed, until
+/// its centre is past the runway's end ([`Takeoff::is_over`]), and only then as its goal or its orbit sends it
+/// (`movement::glider`). An order given meanwhile waits for the runway's end: **Placeholder (not in the design: a
+/// takeoff run cut short)**.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Takeoff {
     /// The middle of the runway's end it takes off toward, space units.
@@ -146,11 +136,9 @@ impl Takeoff {
     }
 }
 
-/// A Glider's landing along a runway (`landing::Spot::Runway`, `sim/landing/runway.rs`;
-/// `systems/mechanics/aircraft_landing.md > Runway`: "it lines up with the runway and touches down along it"): in its
-/// landing's frames it slows along the runway
-/// from where its landing began to its spot (`movement::approach::touch_down`), and stands there once down, until its
-/// take-off, its run along the runway toward the far end.
+/// A Glider's landing along a runway: in its landing's frames it slows along the runway from where its landing began to
+/// its spot (`movement::approach::touch_down`), and stands there once down, until its take-off, its run along the
+/// runway toward the far end.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Touchdown {
     /// Where its landing began, over the runway's threshold (`production::Runway::threshold`), space units.

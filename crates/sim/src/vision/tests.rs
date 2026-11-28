@@ -182,9 +182,9 @@ fn updates_change_only_what_moved() {
     assert_eq!(revision(&vision, P2), 0, "the other player saw nothing change");
 }
 
-/// Design change 0178: a tile that comes back into sight within the delay simply stays Visible, and its delay
-/// starts again the next time it leaves sight. The update touches only the tiles that left sight or whose delay
-/// ends, through a queue in the order the delays end.
+/// a tile that comes back into sight within the delay simply stays Visible, and its delay starts again the next time it
+/// leaves sight. The update touches only the tiles that left sight or whose delay ends, through a queue in the order
+/// the delays end.
 #[test]
 fn a_tile_back_in_sight_stays_visible() {
     let map = Map::new(30, 20);
@@ -397,10 +397,10 @@ fn explored_rows_round_trip() {
     assert!(load(&map, &[P1, P2], odd, 10, [&scout, &foe]).is_err());
 }
 
-/// Design change 0177: an attacker that shoots one of the player's objects from outside its vision is revealed to
-/// the player, it alone and not its tiles, from the tick of the shot through the 23 after; the tick after that
-/// ends it, unless another shot from outside renews it. One the player sees by its tiles (the fog delay
-/// included) is not revealed, nor one the player owns.
+/// an attacker that shoots one of the player's objects from outside its vision is revealed to the player, it alone and
+/// not its tiles, from the tick of the shot through the 23 after; the tick after that ends it, unless another shot from
+/// outside renews it. One the player sees by its tiles (the fog delay included) is not revealed, nor one the player
+/// owns.
 #[test]
 fn a_shot_from_outside_vision_reveals_the_attacker() {
     fn p1(vision: &Vision) -> &PlayerVision {

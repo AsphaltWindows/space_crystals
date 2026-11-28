@@ -112,7 +112,7 @@ fn a_construction_starts_on_the_list_when_idle_and_paid_for() {
         can_start(barracks, GENERATOR, 1000),
         Err(Reject::CannotConstruct(GENERATOR))
     );
-    // "Other build options unavailable" while it constructs or holds a ready building.
+    // While it constructs or holds a ready building.
     for state in [constructing(GENERATOR), Some(Constructor::Ready { kind: GENERATOR })] {
         let busy = objects.get_mut(&ObjectId(1)).unwrap();
         busy.constructor = state;
@@ -176,9 +176,9 @@ fn a_construction_is_ready_after_its_frames() {
     );
 }
 
-/// Design change 0089: at negative power the Extraction Facility builds at the ratio, 400 frames at 30/51 taking
-/// exactly 680 ticks; the Deployment Center at full speed; with nothing generated, the facility stands still. Both
-/// ordered in tick 1: ready at the end of ticks 240 and 680.
+/// at negative power the Extraction Facility builds at the ratio, 400 frames at 30/51 taking exactly 680 ticks; the
+/// Deployment Center at full speed; with nothing generated, the facility stands still. Both ordered in tick 1: ready at
+/// the end of ticks 240 and 680.
 #[test]
 fn the_facility_is_slowed_by_negative_power_and_the_center_is_not() {
     let mut objects = objects();

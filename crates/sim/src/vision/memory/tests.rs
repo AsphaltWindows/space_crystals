@@ -98,9 +98,8 @@ fn p1(vision: &Vision) -> &PlayerVision {
     vision.player(P1).unwrap()
 }
 
-/// A record is made when the player first sees a resource, takes its state every tick it stays in sight, the fog
-/// delay included (design change 0178: the tiles are genuinely Visible), and keeps the last one once it is out of
-/// sight.
+/// A record is made when the player first sees a resource, takes its state every tick it stays in sight, the fog delay
+/// included, and keeps the last one once it is out of sight.
 #[test]
 fn records_follow_what_the_player_sees() {
     let map = Map::new(40, 20);
@@ -146,8 +145,8 @@ fn records_follow_what_the_player_sees() {
     assert!(p1(&vision).remembered_record(ObjectId(2)).is_none());
 }
 
-/// Design change 0178: during the fog delay the tiles are genuinely Visible, so an object that goes then is seen
-/// gone and forgotten, as in sight; once the delay is over, one that goes stays remembered.
+/// during the fog delay the tiles are genuinely Visible, so an object that goes then is seen gone and forgotten, as in
+/// sight; once the delay is over, one that goes stays remembered.
 #[test]
 fn the_fog_delay_sees_what_goes() {
     let map = Map::new(40, 20);
@@ -281,7 +280,7 @@ fn players_remember_apart_and_never_their_own() {
     let b = scout(2, P2, 30, 10);
     let near_a = patch(3, 7, 5, 10);
     let near_b = patch(4, 32, 10, 20);
-    // No M1 structure exists yet; a patch with an owner stands in for one.
+    // A patch with an owner stands in for a structure.
     let mut tower = patch(5, 28, 12, 30);
     tower.owner = Some(P1);
     end_tick(&mut vision, &map, 1, &[&a, &b, &near_a, &near_b, &tower]);
@@ -352,10 +351,10 @@ fn hidden_structures_are_never_recorded_and_a_tunnels_record_keeps_its_tier() {
     assert!(p1(&vision).record(ObjectId(3)).unwrap().tunnel.is_none());
 }
 
-/// Slice M4-I2 (`core/vision.md > Explored`: "last-known state"): the record of a site keeps how far its construction
-/// had come when last seen, not its builder, and its MaxHP is the ConstructionHP Rule's at that progress, as the site's
-/// own was (`core/entities.md > ConstructionHP Rule`: 600 × (10% + 90% × 0.5) = 330 halfway). Its hash covers the
-/// progress, and it goes to files and back. Seen finished, the record is of a finished Tunnel, which saves no progress.
+/// the record of a site keeps how far its construction had come when last seen, not its builder, and its MaxHP is the
+/// ConstructionHP Rule's at that progress, as the site's own was (`core/entities.md > ConstructionHP Rule`: 600 × (10%
+/// + 90% × 0.5) = 330 halfway). Its hash covers the progress, and it goes to files and back. Seen finished, the record
+/// is of a finished Tunnel, which saves no progress.
 #[test]
 fn a_sites_record_keeps_the_progress_last_seen() {
     use crate::construction::site::{Builder, Construction, site_def};

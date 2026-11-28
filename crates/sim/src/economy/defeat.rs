@@ -1,9 +1,9 @@
-//! Defeat and the end of the game: `core/game_rules.md > Defeat Condition`, `> On Defeat` and `> End
-//! of Game`, plan decision T8, design changes 0101, 0102 and 0163 (slice M3-V: the draw).
+//! Defeat and the end of the game: `core/game_rules.md > Defeat Condition`, `> On Defeat` and `> End of Game`, (the
+//! draw).
 //!
 //! - **Defeat** (T8): a player is defeated in the tick their owned-structure count drops to 0. Every structure
 //!   counts, plates included (`> Defeat Condition`). A player who never owned a structure is never defeated, which
-//!   keeps the M1 sandboxes, the tests and the goldens alive. The count is compared between ticks: the players who
+//!   keeps the sandboxes, the tests and the goldens alive. The count is compared between ticks: the players who
 //!   own a structure as a tick starts ([`structure_owners`], before its commands) against those who still own one
 //!   at the end of its economy phase ([`step`], T5 step 5), after the debug removals of the commands and the deaths
 //!   of phase 5e. So a structure that comes and goes within one tick (a debug Spawn and Remove in the same tick)
@@ -12,8 +12,8 @@
 //!   refuses every command from that player from then on (`Reject::Defeated`).
 //! - **On defeat**: the player's units become neutral ([`to_neutral`]).
 //! - **Sides** ([`allied`]): the sim has no team or alliance data, so every player is their own side.
-//! - **End of game**: the defeat that leaves at most one side standing ends the game ([`Outcome`]); when it
-//!   leaves none, the game is a draw (0163, [`Outcome::is_draw`]).
+//! - **End of game**: the defeat that leaves at most one side standing ends the game ([`Outcome`]); when it leaves
+//!   none, the game is a draw.
 
 use std::collections::BTreeMap;
 
@@ -28,16 +28,13 @@ use crate::orders::Orders;
 use crate::player::Player;
 use crate::units::Tick;
 
-/// How the game ended (`core/game_rules.md > End of Game`, design changes 0101 and 0163): recorded in the sim's
-/// hashed state in the tick it ends (`Sim::outcome`), and final. From then on the gate refuses every command
-/// (`Reject::GameOver`), and the client stops the game, shows each player Victory, Defeat or Draw and saves the
-/// replay.
+/// How the game ended: recorded in the sim's hashed state in the tick it ends (`Sim::outcome`), and final. From then on
+/// the gate refuses every command (`Reject::GameOver`), and the client stops the game, shows each player Victory,
+/// Defeat or Draw and saves the replay.
 ///
-/// **The draw** (design change 0163, `> End of Game > Draw`: "if the last remaining players or teams are all defeated
-/// in the same tick [...] the game ends as a draw. Nobody wins, and every player sees 'Draw'") is the outcome without
-/// winners ([`Outcome::is_draw`]): a game ends with no side left standing exactly when its last sides fall in one
-/// tick. Derived, not a field of its own, so the state, its hash and its files are as they were: a game saved or
-/// recorded with that end before 0163 loads as the draw it now is.
+/// **The draw** is the outcome without winners ([`Outcome::is_draw`]): a game ends with no side left standing exactly
+/// when its last sides fall in one tick. Derived, not a field of its own, so the state, its hash and its files are as
+/// they were: a game saved or recorded with that end loads as the draw.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Outcome {
@@ -71,10 +68,9 @@ impl StateHash for Outcome {
     }
 }
 
-/// Whether players `a` and `b` play on one side (`core/game_rules.md > End of Game`: "one player or team"; design
-/// change 0102: "their allies"). The sim has no team or alliance data: fixed teams are deferred with custom maps
-/// (`core/map_editor.md > Map Types > Custom`). So **every player is their own side**, with no allies. This is the
-/// one place to change when teams come; the end of the game ([`step`]), `Sim::allies` and the client's spectator
+/// Whether players `a` and `b` play on one side. The sim has no team or alliance data: fixed teams are deferred with
+/// custom maps (`core/map_editor.md > Map Types > Custom`). So **every player is their own side**, with no allies. This
+/// is the one place to change when teams come; the end of the game ([`step`]), `Sim::allies` and the client's spectator
 /// fog follow it.
 pub fn allied(a: PlayerId, b: PlayerId) -> bool {
     a == b
@@ -108,12 +104,12 @@ fn owners_now(objects: &BTreeMap<ObjectId, Object>) -> Vec<PlayerId> {
     owners
 }
 
-/// The defeat check, the last step of the economy phase (plan decisions T5 and T8): each player of `owned_before`
-/// (who owned a structure as the tick started, [`structure_owners`]) who owns none now is defeated in this tick,
-/// in id order: `Player::defeated_at`, a [`SimEvent::PlayerDefeated`], and their units become neutral
-/// ([`to_neutral`]). Then, if at most one side is left with a player who isn't defeated, the game ends in this tick
-/// ([`Outcome`], with a [`SimEvent::GameOver`] after the defeats). Only a tick with a defeat can end the game, so a
-/// game that starts with a single side (a sandbox with one player) goes on.
+/// The defeat check, the last step of the economy phase: each player of `owned_before` (who owned a structure as the
+/// tick started, [`structure_owners`]) who owns none now is defeated in this tick, in id order: `Player::defeated_at`,
+/// a [`SimEvent::PlayerDefeated`], and their units become neutral ([`to_neutral`]). Then, if at most one side is left
+/// with a player who isn't defeated, the game ends in this tick ([`Outcome`], with a [`SimEvent::GameOver`] after the
+/// defeats). Only a tick with a defeat can end the game, so a game that starts with a single side (a sandbox with one
+/// player) goes on.
 ///
 /// Before phase 5f, so that the transferred units' vision is gone in the tick of the defeat; before the path
 /// knowledge, so that the grids of a player left without walkers go in the same tick (`paths::sync_known`).
@@ -152,23 +148,20 @@ pub(crate) fn step(
     }
 }
 
-/// `core/game_rules.md > On Defeat`: the objects of the `defeated` players stay on the map and
-/// belong to no one from now on. By T8 they are units only: a defeated player owns no structure. So no producer is
-/// ever handed over with its queue (the note from M2-D2 in plan §9: nothing to decide), and a unit leaving the
-/// doorway of its producer was let go when the building was removed.
+/// `core/game_rules.md > On Defeat`: the objects of the `defeated` players stay on the map and belong to no one from
+/// now on. By T8 they are units only: a defeated player owns no structure. So no producer is ever handed over with its
+/// queue, and a unit leaving the doorway of its producer was let go when the
+/// building was removed.
 ///
 /// Each unit:
-/// - loses its orders, current and queued, and whatever it was doing by itself ([`Orders::default`]), and stands
-///   where it is: "their orders are cleared and they stay idle where they are". A raised Riot Shield stays raised
-///   (it is a mode, not an order);
+/// - loses its orders, current and queued, and whatever it was doing by itself ([`Orders::default`]), and stands where
+///   it is. A raised Riot Shield stays raised (it is a mode, not an order);
 /// - disengages: an attack being aimed is cancelled, while one already being fired, and its cooldown, run on
 ///   (`systems/combat.md > AttackPhase`: not interruptible);
-/// - plans its path again (`Mover::repath`; the note from M2-E in plan §9): what it had was planned on its old
-///   owner's knowledge grids, and a neutral unit plans on the true grids. A unit standing still has no goal to plan
-///   for, so today this asks for nothing; it stays for whatever may keep a transferred unit moving;
-/// - keeps its research (design change 0379: "**Research is kept too** [...]: the defeated player's completed
-///   research is **frozen** at the moment of defeat and keeps applying to their former units [...], so nothing changes
-///   on them"): a unit whose stats follow research, one with an Augmentation, keeps its owner's
+/// - plans its path again (`Mover::repath`): what it had was planned on its old owner's knowledge
+///   grids, and a neutral unit plans on the true grids. A unit standing still has no goal to plan for, so today this
+///   asks for nothing; it stays for whatever may keep a transferred unit moving;
+/// - keeps its research: a unit whose stats follow research, one with an Augmentation, keeps its owner's
 ///   (`Object::kept_research`), so its MaxHP, speed and weapon stay as they were: an Enhanced Constitution Militant of
 ///   a player with Level 1 stays at 80 MaxHP.
 ///
@@ -202,9 +195,8 @@ fn to_neutral(objects: &mut BTreeMap<ObjectId, Object>, defeated: &[PlayerId], t
     }
 }
 
-/// `core/game_rules.md > End of Game`: the game ends once at most one side ([`allied`]) has a
-/// player who isn't defeated. The winners are that side's players, all of them; nobody if no side is left, a draw
-/// (`> Draw`, design change 0163).
+/// `core/game_rules.md > End of Game`: the game ends once at most one side ([`allied`]) has a player who isn't
+/// defeated. The winners are that side's players, all of them; nobody if no side is left, a draw.
 fn game_end(players: &[Player], tick: Tick) -> Option<Outcome> {
     // One player of each side still standing.
     let mut standing: Vec<PlayerId> = Vec::new();

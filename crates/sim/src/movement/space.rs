@@ -1,8 +1,7 @@
 //! The spatial grids and the box geometry of the movement step — `docs/movement.md > 6.1`, `docs/movement.md > 3`
-//! (collision shape). What it holds of a unit is [`Body`] (`space/body.rs`: the two types alone, split out by plan
-//! decision T28; their code is here). Keep the grid's code and the geometry's together here: with the grid
-//! split out into a module of its own, the movement step took 8 % longer in `vehicles_perf` (the code as the release
-//! build's codegen units place it).
+//! (collision shape). What it holds of a unit is [`Body`] (`space/body.rs`: the two types alone, split out by; their
+//! code is here). Keep the grid's code and the geometry's together here: with the grid split out into a module of its
+//! own, the movement step took 8 % longer in `vehicles_perf` (the code as the release build's codegen units place it).
 //!
 //! Everything here is **scratch**: rebuilt at the start of every phase 5d from the objects, so nothing carries over
 //! between ticks and nothing is hashed or saved (`docs/movement.md > 3`).
@@ -12,15 +11,13 @@
 //! calls apart is never "already inside" for the sweep. Contact positions are assigned ([`resting`]), not
 //! accumulated.
 //!
-//! **Oriented Silhouettes** (plan decision T78; `systems/units.md > UnitCollision > Silhouette Rotation`): a
-//! body whose Silhouette turns with its facing ([`Body::oriented`]) collides with its turned shape
-//! (`shape::Shape`): [`overlaps`] and [`contact`] take the separating-axis test for any pair with such a body in it,
-//! "a square box against an oriented one" too, and the box test of two boxes as before. Its [`Body::half`] is the
-//! bounding box of its turned shape: what the grids list it under, what the tiles are tested against first (where
-//! that box isn't clear of them, the shape itself: `shape::Shape::clear_on`), and what the heuristics that read a box
-//! (lanes, the contact step, yielding, a way round a row) see. Its contacts are found by
-//! the sweep of the two shapes ([`contact`]); where the sweep's contact rests is the halving of `World::up_to`, not
-//! [`resting`], whose exact values are the boxes'.
+//! **Oriented Silhouettes**: a body whose Silhouette turns with its facing ([`Body::oriented`]) collides with its
+//! turned shape (`shape::Shape`): [`overlaps`] and [`contact`] take the separating-axis test for any pair with such a
+//! body in it too, and the box test of two boxes as before. Its [`Body::half`] is the bounding box of its turned shape:
+//! what the grids list it under, what the tiles are tested against first (where that box isn't clear of them, the shape
+//! itself: `shape::Shape::clear_on`), and what the heuristics that read a box (lanes, the contact step, yielding, a way
+//! round a row) see. Its contacts are found by the sweep of the two shapes ([`contact`]); where the sweep's contact
+//! rests is the halving of `World::up_to`, not [`resting`], whose exact values are the boxes'.
 
 use glam::Vec2;
 
@@ -54,26 +51,18 @@ impl Oriented {
 /// makes this tick from where it stands (`mover.pos`). **The single place for collision exceptions.** Every other
 /// unit of the layer blocks, friend or enemy, except:
 ///
-/// 1. **Gathering Drones** (`systems/units.md > UnitCollision > Ground Collision > Exception, gathering Drones`,
-///    design change 0106): two Drones on a Gather job ([`Body::gathers`]) pass through each other, of any player.
-/// 2. **Units that already overlap** (`systems/units.md > Units that already overlap`, design change 0106): two units
-///    whose boxes overlap as the mover's turn begins "ignore each other until they have separated; from then on, normal
-///    collision applies between them. Nothing is pushed apart." It is read off the two boxes each tick and no pair
-///    is remembered: [`overlaps`] is the predicate of invariant I1, so a pair is ignored exactly while I1 would
-///    name it. Only rule 1 ever lets two boxes come to overlap, so the pairs this rule covers are those rule 1 left
-///    behind (a Drone whose job ended inside another) and they only ever part. While it lasts, either may move
-///    freely through the other, deeper in too. An idle one moves off by itself (design change 0126,
-///    `super::separate`); nothing moves a unit that has a command.
+/// 1. **Gathering Drones**: two Drones on a Gather job ([`Body::gathers`]) pass through each other, of any player.
+/// 2. **Units that already overlap**: two units whose boxes overlap as the mover's turn begins It is read off the two
+///    boxes each tick and no pair is remembered: [`overlaps`] is the predicate of invariant I1, so a pair is ignored
+///    exactly while I1 would name it. Only rule 1 ever lets two boxes come to overlap, so the pairs this rule covers
+///    are those rule 1 left behind (a Drone whose job ended inside another) and they only ever part. While it lasts,
+///    either may move freely through the other, deeper in too. An idle one moves off by itself; nothing moves a unit
+///    that has a command.
 ///
-/// 3. **Crushing** (`systems/units.md > UnitCollision > Crushing`, plan decision T86 with design change
-///    0418): a crusher whose move this tick crushes ([`Body::crushes`]: Moving, Reversing or Stopping, design change
-///    0453, or turning in place)
-///    passes through the crushable units of its enemies ([`Body::crushable`]): "crushers may path and drive through
-///    crushable enemies — those enemies are not obstacles to them", and a spin's crushable enemies "don't block the
-///    spin". Those it overlaps or sweeps die in the same tick (`super::crush`). Every other pair collides as before: a
-///    crusher that stands and doesn't turn ("a normal hard obstacle"), own and allied crushables ("No friendly
-///    crushing"), and a crushable moving into a crusher ("Crushable units avoid crushers"): only the mover's flag
-///    counts.
+/// 3. **Crushing**: a crusher whose move this tick crushes passes through the crushable units of its enemies
+///    ([`Body::crushable`]), and a spin's crushable enemies. Those it overlaps or sweeps die in the same tick
+///    (`super::crush`). Every other pair collides as before: a crusher that stands and doesn't turn, own and allied
+///    crushables, and a crushable moving into a crusher: only the mover's flag counts.
 ///
 /// A unit ignored for a move is ignored for the whole of it: the sweeps, the lanes and [`overlaps`] at the
 /// position it commits all ask here, and so does a turn's every part (`super::collide::World::turn`). So a

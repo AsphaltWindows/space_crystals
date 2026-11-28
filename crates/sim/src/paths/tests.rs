@@ -21,9 +21,9 @@ fn hash_of(knowledge: &PathKnowledge) -> u64 {
     h.finish()
 }
 
-/// A unit plans on its owner's known grids; a unit without an owner (neutral, or a defeated player's: design change
-/// 0101) on the true ones, as nobody's knowledge is its own and it sees nothing to learn from; and a unit standing
-/// on a tile its owner's knowledge blocks on the true ones too, until it has seen where it stands.
+/// A unit plans on its owner's known grids; a unit without an owner on the true ones, as nobody's knowledge is its own
+/// and it sees nothing to learn from; and a unit standing on a tile its owner's knowledge blocks on the true ones too,
+/// until it has seen where it stands.
 #[test]
 fn units_plan_on_their_owners_grids_and_ownerless_ones_on_the_true_grids() {
     let t = ScenarioBuilder::new(&"....................\n".repeat(8))

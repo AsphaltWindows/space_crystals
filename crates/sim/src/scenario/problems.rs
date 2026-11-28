@@ -87,7 +87,7 @@ pub enum ScenarioProblem {
     },
     /// `core/map_editor.md > Skirmish Default restriction`: on a Skirmish Default map, a slot's layout for `faction`
     /// lacks `missing` objects of `kind` of the faction's Starting Conditions, and the map can't be played until it is
-    /// complete. Every faction's layouts are checked (plan decision T63).
+    /// complete. Every faction's layouts are checked.
     LayoutMissing {
         slot: SlotId,
         faction: Faction,
@@ -122,8 +122,8 @@ pub enum SpawnProblem {
     /// `core/map.md > Elevation > Structures only on flat terrain`, `core/map.md > Map resources only on flat terrain`:
     /// this footprint tile is sloped.
     NotFlat(TilePos),
-    /// `factions/gdo/economy.md > ExtractionPlate`, "Placed onto a Space Crystal Patch": the pre-placed Extraction
-    /// Plate isn't exactly on one, by the placement check's rule ([`crate::placement::Onto`]).
+    /// `factions/gdo/economy.md > ExtractionPlate`: the pre-placed Extraction Plate isn't exactly on one, by the
+    /// placement check's rule ([`crate::placement::Onto`]).
     NotOnPatch,
     /// `core/map_editor.md > Per-object Resource Values`: the spawn has no values, but its kind needs them.
     MissingSettings,
@@ -173,8 +173,8 @@ impl fmt::Display for SpawnProblem {
     }
 }
 
-/// What a failed placement check says, short: the footprint's problems, then each tile problem at its first tile
-/// with how many more tiles have it ("not buildable ground at tile (3, 4) and 8 more tiles").
+/// What a failed placement check says, short: the footprint's problems, then each tile problem at its first tile with
+/// how many more tiles have it.
 fn placement_text(check: &PlacementCheck) -> String {
     let mut parts: Vec<String> = check.whole.iter().map(ToString::to_string).collect();
     for problem in TileProblem::ALL {

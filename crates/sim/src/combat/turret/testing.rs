@@ -1,8 +1,8 @@
-//! The test turret units of plan U1's acceptance (`defs::test_defs`): the sim's tests give the Guard a turret
-//! on a Mech's base (`systems/units.md > Mech`: it can carry a turret, turns in place, on TurnRateMovement), and a
-//! gun with fixed numbers, so that they test the turret apart from any real unit's tuning. The real turret units, the
-//! Seeker, the Sparrow and the Hand of Heaven, are slice M5-G2's data, which their slices move (V1, V2, H1). Also what
-//! the turret tests read of a game.
+//! The test turret units (`defs::test_defs`): the sim's tests give the Guard a turret on a
+//! Mech's base (`systems/units.md > Mech`: it can carry a turret, turns in place, on TurnRateMovement), and a gun with
+//! fixed numbers, so that they test the turret apart from any real unit's tuning. The real turret units, the Seeker,
+//! the Sparrow and the Hand of Heaven, are separate data. Also what the turret tests
+//! read of a game.
 
 use glam::Vec2;
 
@@ -52,7 +52,7 @@ pub(crate) fn turret(arc: f32, rate: f32) -> TurretAttrs {
     }
 }
 
-/// The addendum's test unit: "a turret unit on TurnRate movement (a 90° arc at 10° a tick)".
+/// The addendum's test unit.
 pub(crate) fn ninety_at_ten() -> TestDef {
     turret_unit(turret(90.0, 10.0), GUN)
 }

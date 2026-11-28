@@ -1,14 +1,13 @@
-//! The contact step a moving unit is taking — `systems/units.md > UnitCollision > Ground Collision`, "The contact
-//! step", `docs/movement.md > 6.3`, rule 4. The movement step begins and takes it
-//! (`movement::collide::contact`).
+//! The contact step a moving unit is taking — `systems/units.md > UnitCollision > Ground Collision`, `docs/movement.md
+//! > 6.3`, rule 4. The movement step begins and takes it (`movement::collide::contact`).
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
-/// A contact step under way (`docs/movement.md > 6.3`, rule 4): the unit steps "at **90°** to its heading (straight
-/// sideways)" by "the unit's own width", which takes it several ticks. For a box the step runs along one axis, the
-/// blocker's face, to a coordinate fixed when it began; for a Silhouette that turns with its facing, straight
-/// along the face it met, whatever its direction, to a point fixed when it began ([`StepAside::end`]).
+/// A contact step under way (`docs/movement.md > 6.3`, rule 4): the unit steps by, which takes it several ticks. For a
+/// box the step runs along one axis, the blocker's face, to a coordinate fixed when it began; for a Silhouette that
+/// turns with its facing, straight along the face it met, whatever its direction, to a point fixed when it began
+/// ([`StepAside::end`]).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct StepAside {
     /// The axis the unit steps along: y if set, else x.

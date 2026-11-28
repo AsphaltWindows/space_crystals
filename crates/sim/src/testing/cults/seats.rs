@@ -1,17 +1,14 @@
 //! The seats of a [`Cults`] line (`testing::cults`'s module docs, 1 and 2): its groups, the room at its Storages, and
-//! the Storages it builds as they're needed (slice M5-S3, design change 0385, answering Q0144 in part;
-//! `factions/cults/economy.md > Economy check`: "Both **start with only the one starting Storage**, and add Storages
-//! **as they're needed**: whenever the mining Recruits outnumber the room at the existing Storages. Each Storage is paid
-//! for and built by Recruits taken off mining").
+//! the Storages it builds as they're needed.
 //!
-//! **Room** is the design's "full efficiency at about **2 Recruits per tile of face length**": a group that faces a
-//! Storage ([`Seats::facing`]) seats as many Recruits as the line deals it, two to a patch on the reference field, and
-//! its seats are room while its Storage stands. **When a Storage is needed** (not in the design; slice M5-S3's literal
-//! reading, reported): whenever the player's Recruits outnumber the room at the Storages standing, a site counting as
-//! soon as the line orders it (else it would order the same Storage again in every tick until the site began), the line
-//! orders the next Storage its groups face, in their order, once nothing else of its is being built ([`Cults::build`]'s
-//! one building at a time) and the bank covers it. Its crew is [`Crew::Far`](super::Crew::Far): the Recruits whose
-//! seats have no room yet, which mine at a loss, and those without a seat.
+//! **Room** is the design's: a group that faces a Storage ([`Seats::facing`]) seats as many Recruits as the line deals
+//! it, two to a patch on the reference field, and its seats are room while its Storage stands. **When a Storage is
+//! needed** (not in the design; 's literal reading, reported): whenever the player's Recruits outnumber the room at the
+//! Storages standing, a site counting as soon as the line orders it (else it would order the same Storage again in
+//! every tick until the site began), the line orders the next Storage its groups face, in their order, once nothing
+//! else of its is being built ([`Cults::build`]'s one building at a time) and the bank covers it. Its crew is
+//! [`Crew::Far`](super::Crew::Far): the Recruits whose seats have no room yet, which mine at a loss, and those without
+//! a seat.
 
 use std::collections::BTreeMap;
 
@@ -25,7 +22,7 @@ use crate::sim::Sim;
 use super::{Build, Cults};
 
 /// One of a line's groups of seats (`testing::cults`'s module docs, 1): each patch with how many Recruits it seats,
-/// and, on the reference field of design change 0385, the Storage they face and the way a Recruit is sent to them.
+/// and, on the reference field of the Storage they face and the way a Recruit is sent to them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Seats {
     pub(super) seats: Vec<(ObjectId, u32)>,
@@ -62,10 +59,9 @@ impl Seats {
     }
 
     /// A Recruit dealt here is first moved to the point `offset` from its patch's centre, and then gathers the patch
-    /// (Shift): the orders a player gives to send Recruits round the line's end to its far side (design change 0385:
-    /// "Recruits reach the far side through the scenario's orders, as a player would send them (e.g. Move round the
-    /// line, then Gather)"). A Recruit's leg to its patch heads for the face nearest to it (`orders::gather`), so from
-    /// the lane in front of the patch it mines from that side.
+    /// (Shift): the orders a player gives to send Recruits round the line's end to its far side. A Recruit's leg to its
+    /// patch heads for the face nearest to it (`orders::gather`), so from the lane in front of the patch it mines from
+    /// that side.
     pub fn by(mut self, offset: Vec2) -> Self {
         self.lane = Some(offset);
         self

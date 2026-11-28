@@ -1,11 +1,10 @@
-//! The cloud invariant C1 (`crate::shroud`, `Sim::clouds`): every cloud member that channels is a live unit
-//! channelling Shroud, in the channel the member names (its order's start, where it stands, its type's radius:
-//! `shroud::member`); every lingering one vanishes after the end of the tick and within `Spells::linger` ticks
-//! of it, at the tick it said the tick before (its time only runs down: [`Lingering`]); no channel is a member twice
-//! (a unit's lingering circle and its new channel's being two); every unit that channels is in exactly one cloud; a
-//! cloud's members are connected, and two clouds never touch ("a connected cloud is simply one cloud",
-//! `factions/cults/units/disciple.md > Spells > Shroud`); and a buffer is never below 0, its timer running while it
-//! holds anything and never past due.
+//! The cloud invariant C1 (`crate::shroud`, `Sim::clouds`): every cloud member that channels is a live unit channelling
+//! Shroud, in the channel the member names (its order's start, where it stands, its type's radius: `shroud::member`);
+//! every lingering one vanishes after the end of the tick and within `Spells::linger` ticks of it, at the tick it said
+//! the tick before (its time only runs down: [`Lingering`]); no channel is a member twice (a unit's lingering circle
+//! and its new channel's being two); every unit that channels is in exactly one cloud; a cloud's members are connected,
+//! and two clouds never touch (`factions/cults/units/disciple.md > Spells > Shroud`); and a buffer is never below 0,
+//! its timer running while it holds anything and never past due.
 
 use std::collections::BTreeMap;
 

@@ -34,9 +34,9 @@ fn go_to_wants_a_path_and_stop_drops_it() {
     assert!(!mover.counted_repath(9));
 }
 
-/// Design change 0315 (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, "Waiting at the hatch"):
-/// pressing on is a property of one leg, set after it begins and gone with the next one. It is hashed, and written to
-/// files, only while set: states without such a leg are as they were before the field existed.
+/// (`factions/syndicate/units/agent.md > Gathering > Gathering rules`): pressing on is a property of one leg, set after
+/// it begins and gone with the next one. It is hashed, and written to files, only while set: states without such a leg
+/// are as they were before the field existed.
 #[test]
 fn pressing_on_is_a_property_of_one_leg() {
     use crate::hash::{StateHash, StateHasher};
@@ -62,10 +62,9 @@ fn pressing_on_is_a_property_of_one_leg() {
     assert_eq!(hash(&mover), plain);
 }
 
-/// A Glider's flight (`mover::flight`): the point it circles and its strafing run, each hashed, and written to
-/// files, only while set (plan decision T82: "New state is hashed only while set"), so that the states of every other
-/// unit are as they were before the fields existed. A new leg and a stop end both; a strafing run begins as a turn
-/// toward its goal.
+/// A Glider's flight (`mover::flight`): the point it circles and its strafing run, each hashed, and written to files,
+/// only while set, so that the states of every other unit are as they were before the fields existed. A new leg and a
+/// stop end both; a strafing run begins as a turn toward its goal.
 #[test]
 fn a_glider_s_orbit_and_strafing_run_are_kept_only_while_set() {
     use crate::hash::{StateHash, StateHasher};
@@ -112,9 +111,9 @@ fn a_glider_s_orbit_and_strafing_run_are_kept_only_while_set() {
     assert_eq!((mover.orbit, mover.strafe), (None, None));
 }
 
-/// A Glider's takeoff run (`Mover::takeoff`, `sim::holding::takeoff`): hashed, and written to files, only
-/// while set (plan decision T82), its end and its direction each in the hash; neither a new leg nor a stop ends it
-/// (an order given on the run waits for its end, `movement::glider`).
+/// A Glider's takeoff run (`Mover::takeoff`, `sim::holding::takeoff`): hashed, and written to files, only while set,
+/// its end and its direction each in the hash; neither a new leg nor a stop ends it (an order given on the run waits
+/// for its end, `movement::glider`).
 #[test]
 fn a_glider_s_takeoff_run_is_kept_only_while_set_and_outlasts_new_legs() {
     use crate::hash::{StateHash, StateHasher};
@@ -157,7 +156,7 @@ fn a_glider_s_takeoff_run_is_kept_only_while_set_and_outlasts_new_legs() {
     assert_eq!(mover.takeoff, Some(run));
 }
 
-/// Design change 0024, `docs/movement.md > 5.6`: three repaths per leg, after waits of 8, 16 and 32 ticks.
+/// `docs/movement.md > 5.6`: three repaths per leg, after waits of 8, 16 and 32 ticks.
 #[test]
 fn counted_repaths_are_capped_and_wait() {
     let mut mover = Mover::default();
@@ -192,8 +191,8 @@ fn counted_repaths_are_capped_and_wait() {
     assert_eq!(mover.stuck_clock(), 200);
 }
 
-/// Design change 0024: stuck after 24 ticks without getting closer; another route after waits of 8, 16 and 32
-/// ticks; then it gives up, 104 ticks (6.5 s, "about 7 s") after its last progress.
+/// stuck after 24 ticks without getting closer; another route after waits of 8, 16 and 32 ticks; then it gives up, 104
+/// ticks (6.5 s) after its last progress.
 #[test]
 fn a_unit_that_never_gets_on_follows_the_schedule_of_0024() {
     let mut mover = Mover::default();
@@ -216,8 +215,7 @@ fn a_unit_that_never_gets_on_follows_the_schedule_of_0024() {
     assert_eq!(mover.recovery_due(), 150 + 24 + 16);
 }
 
-/// Design change 0023: modes that slow a unit leave it able to move; a unit that can't move is the hook's
-/// `false`.
+/// modes that slow a unit leave it able to move; a unit that can't move is the hook's `false`.
 #[test]
 fn a_unit_can_move_unless_its_mode_stops_it() {
     let mut mover = Mover::default();

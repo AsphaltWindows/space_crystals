@@ -43,9 +43,8 @@ pub fn check(
 }
 
 /// [`check`], with the sites the placing player has `reserved` for its pending worker builds, each the structure it
-/// will be where it will stand: their footprints' tiles ([`TileProblem::Reserved`], design change 0125), against a
-/// Deploy, a Warp In and a Build, and a Tunnel's Tier 1 area against a Tunnel's
-/// ([`WholeProblem::TunnelAreaOverlap`], design change 0289 point 2; `placement/tunnel_overlap.rs`).
+/// will be where it will stand: their footprints' tiles, against a Deploy, a Warp In and a Build, and a Tunnel's Tier 1
+/// area against a Tunnel's.
 pub fn check_reserving(
     site: &Site<'_>,
     occupants: impl IntoIterator<Item = Occupant>,
@@ -66,12 +65,12 @@ pub fn check_reserving(
     // Each footprint tile's problems, as bits, row by row.
     let mut found = vec![0u16; footprint.len()];
     let map = site.map;
-    // An underground expansion's ground (`super::Method::Expansion`, slice M4-F): Drillable in place of Buildable,
-    // and neither flatness nor sight.
+    // An underground expansion's ground (`super::Method::Expansion`): Drillable in place of Buildable, and neither
+    // flatness nor sight.
     let expansion = matches!(site.method, Method::Expansion { .. });
     // A structure a Tunnel builds that comes up to the surface: one with a pop-up form, the Laser Turret.
     let surfaces = popup::def_of(kind).is_some();
-    // `> Direct Placement`: "all footprint tiles must be in the Visible state"; `> Warp In` too.
+    // `> Direct Placement`; `> Warp In` too.
     for (i, tile) in footprint.tiles() {
         if !map.in_bounds(tile) {
             found[i] |= TileProblem::OffMap.bit();
@@ -82,11 +81,10 @@ pub fn check_reserving(
             if !preset.is_some_and(|preset| preset.drillable) {
                 found[i] |= TileProblem::NotDrillable.bit();
             }
-            // A Tunnel's Laser Turret is "placed within that Tunnel's Tunnel Area like an expansion"
-            // (`factions/syndicate/structures/laser_turret.md > Construction`), and is a surface structure once it
-            // rises: design change 0358 point 3 (`factions/syndicate/structures/laser_turret.md > Pop-up turret`), "on
-            // ground that is **Buildable, flat and Drillable** (it must be able to rise)" (`core/map.md > Elevation >
-            // Structures only on flat terrain`). Still no sight, and units over it don't block it: it starts lowered.
+            // A Tunnel's Laser Turret is (`factions/syndicate/structures/laser_turret.md > Construction`), and is a
+            // surface structure once it rises: point 3 (`factions/syndicate/structures/laser_turret.md > Pop-up
+            // turret`) (`core/map.md > Elevation > Structures only on flat terrain`). Still no sight, and units over it
+            // don't block it: it starts lowered.
             if !surfaces {
                 continue;
             }
@@ -132,8 +130,7 @@ pub fn check_reserving(
                 }
             }
             None => {
-                // `core/entities.md > Direct Placement`'s exception: "ground units **don't** block
-                // a Syndicate expansion's placement, since it is underground and units walk over expansions anyway".
+                // `core/entities.md > Direct Placement`'s exception.
                 let Some(half) = ground_half_extents(o.kind).filter(|_| !expansion) else {
                     continue;
                 };
@@ -159,15 +156,13 @@ pub fn check_reserving(
         }
     }
     if let Mode::Known { vision, player } = site.mode {
-        // Design change 0120: "Never-explored tiles pass".
         footprint.keep_only(&mut found, TileProblem::Reserved.bit(), |tile| {
             map.in_bounds(tile) && vision.state(player, tile) == VisibilityState::Unexplored
         });
     }
     let hidden = TileProblem::NotVisible.bit();
     if let Method::WarpIn { beacon } = site.method {
-        // "Except for the Beacon's own footprint, which will be consumed by the transformation": every rule but
-        // sight, which is every tile's.
+        // Every rule but sight, which is every tile's.
         let consumed = TileRect::new(beacon.origin, beacon.w, beacon.h);
         footprint.keep_only(&mut found, hidden, |tile| overlap(consumed, TileRect::new(tile, 1, 1)));
     }
@@ -188,31 +183,28 @@ pub fn check_reserving(
     if !onto.is_kept() {
         whole.push(WholeProblem::NotOnPatch);
     }
-    // Design change 0242: a Tunnel's whole Tier 1 area on the map and Drillable (`super::tunnel_area`).
+    // a Tunnel's whole Tier 1 area on the map and Drillable (`super::tunnel_area`).
     whole.extend(area_rule(site, kind, footprint.rect()));
-    // Design change 0237: and clear of every other Tunnel's area (`super::tunnel_overlap`).
+    // and clear of every other Tunnel's area (`super::tunnel_overlap`).
     whole.extend(tunnel_areas.rule(footprint.rect()));
-    // `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: "The expansion must fit entirely within the
-    // Tunnel Area".
+    // `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`.
     if let Method::Expansion { area } = site.method
         && !tunnel::area::encloses(area, footprint.rect())
     {
         whole.push(WholeProblem::OutsideTunnelArea);
     }
-    // A Recruitment Hall's area has no rule (design change 0387, slice M5-S4, in place of slice M5-J1's whole area on
-    // the map): it stands wherever its footprint fits, and its area's tiles off the map count as non-Recruitable
-    // (`crate::recruitment`).
+    // A Recruitment Hall's area has no rule: it stands wherever its footprint fits, and its area's tiles off the map
+    // count as non-Recruitable (`crate::recruitment`).
     PlacementCheck { tiles, whole }
 }
 
-/// [`Mode::Layout`] for object `index` of a Starting Layout (`core/map_editor.md > Starting Layouts > Layout
-/// validation`, design change 0097). `layout` is the layout's objects where they stand, `others` the map's
-/// pre-placed objects. The object is checked, turned as its placement is, against the map, `others` and the rest of
-/// `layout`, with the area of the layout's own Deployment Center ([`BuildArea::of_layout`]); an underground
-/// structure by the expansion method ([`Method::Expansion`], slice M4-F), in the Tier 1 Tunnel Area of a Tunnel of
-/// `layout` that holds it ([`WholeProblem::OutsideTunnelArea`] if none does, slice M4-B: `super::tunnel_area`).
-/// `None` for an object without a footprint, a unit (the starting units' rule is the unit-start one,
-/// `paths::misplaced`), and for an index past the end.
+/// [`Mode::Layout`] for object `index` of a Starting Layout. `layout` is the layout's objects where they stand,
+/// `others` the map's pre-placed objects. The object is checked, turned as its placement is, against the map, `others`
+/// and the rest of `layout`, with the area of the layout's own Deployment Center ([`BuildArea::of_layout`]); an
+/// underground structure by the expansion method ([`Method::Expansion`]), in the Tier 1 Tunnel Area of a Tunnel of
+/// `layout` that holds it ([`WholeProblem::OutsideTunnelArea`] if none does, `super::tunnel_area`). `None` for an
+/// object without a footprint, a unit (the starting units' rule is the unit-start one, `paths::misplaced`), and for an
+/// index past the end.
 pub fn check_layout(
     map: &Map,
     others: impl IntoIterator<Item = Occupant>,

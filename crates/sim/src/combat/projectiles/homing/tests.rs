@@ -48,9 +48,8 @@ fn phase(t: &TestSim) -> Option<AttackPhase> {
         .and_then(|a| a.phase)
 }
 
-/// "The Firing phase is short and spawns a projectile which tracks the target independently of the attacking unit's
-/// further actions": at a target that stands still, the missile leaves from the shooter's centre at the end of Firing
-/// for the target's, flies 8 su a tick straight at it, and lands on it after the straight flight's 32 ticks
+/// At a target that stands still, the missile leaves from the shooter's centre at the end of Firing for the target's,
+/// flies 8 su a tick straight at it, and lands on it after the straight flight's 32 ticks
 /// (`super::super::flight_ticks`), though its shooter was told to Stop as it left: its blast of radius 0 at the
 /// target's centre, and its hit on the target, its Damage less the target's PointArmor.
 #[test]
@@ -75,11 +74,9 @@ fn a_homing_missile_at_a_target_that_stands_still_flies_straight_at_it() {
     assert_eq!(launches(&t).len(), 1, "stopped");
 }
 
-/// "tracks the target independently of the attacking unit's further actions ... The projectile cannot miss": the
-/// Peacekeeper walks east as the missile leaves, at 4 su a tick to the missile's 8, and the missile follows it and
-/// lands on it, wherever it has got to, later than the straight flight would (the blast at its centre then), though
-/// the target has left its shooter's sight by then, which ended the shooter's Attack. "The unit
-/// enters Cooldown and Reloading while the projectile is in flight".
+/// The Peacekeeper walks east as the missile leaves, at 4 su a tick to the missile's 8, and the missile follows it and
+/// lands on it, wherever it has got to, later than the straight flight would (the blast at its centre then), though the
+/// target has left its shooter's sight by then, which ended the shooter's Attack.
 #[test]
 fn a_homing_missile_follows_a_target_that_walks_off_and_hits_it() {
     let _missile = grenadier(MISSILE);

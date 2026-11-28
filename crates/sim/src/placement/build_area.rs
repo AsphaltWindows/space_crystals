@@ -10,11 +10,10 @@ use crate::player::Faction;
 use crate::units::TilePos;
 
 /// `factions/gdo/structures/README.md > GDOBuildArea`: a player's buildable area. Each GDO building they own adds its
-/// footprint grown by its BuildRadiusExtension on every side, diagonals included, so a square building adds a square
-/// (design change 0091: the starting Deployment Center, 4 × 4 with 12, adds 28 × 28 tiles). The area is the union of
-/// what the buildings standing now add: it shrinks when one is destroyed, unless another covers the same tiles, and it
-/// needs no Deployment Center. A building with a BuildRadiusExtension of 0 (the Extraction
-/// Plate) adds nothing, its own footprint included: such buildings "never extend it" (`> GDOBuildArea`, of the Field
+/// footprint grown by its BuildRadiusExtension on every side, diagonals included, so a square building adds a square.
+/// The area is the union of what the buildings standing now add: it shrinks when one is destroyed, unless another
+/// covers the same tiles, and it needs no Deployment Center. A building with a BuildRadiusExtension of 0 (the
+/// Extraction Plate) adds nothing, its own footprint included: such buildings (`> GDOBuildArea`, of the Field
 /// Engineer's), and nothing else can be placed on that footprint anyway.
 ///
 /// It is the area only, never what is valid on it right now: slopes, fog and units show on the placement ghost, tile
@@ -39,11 +38,9 @@ impl BuildArea {
         Self { parts }
     }
 
-    /// The area of a Starting Layout, which `structures` are (`core/map_editor.md > Starting Layouts > Layout
-    /// validation`, design change 0097): the area its seeds give ([`seeds_build_area`]). Its other buildings must
-    /// reach it, as the design says of the Extraction Facility and the plates: "within the build area of the
-    /// Deployment Center placed in the same layout". So, read literally, they don't extend it for each other, as
-    /// they would in a game.
+    /// The area of a Starting Layout, which `structures` are: the area its seeds give ([`seeds_build_area`]). Its other
+    /// buildings must reach it, as the design says of the Extraction Facility and the plates. So, read literally, they
+    /// don't extend it for each other, as they would in a game.
     pub fn of_layout<'a>(map: &Map, structures: impl IntoIterator<Item = (ObjectKind, &'a Placement)>) -> Self {
         Self::of(map, structures.into_iter().filter(|&(kind, _)| seeds_build_area(kind)))
     }
@@ -63,8 +60,7 @@ impl BuildArea {
         self.parts.iter().any(|part| overlap(*part, TileRect::new(tile, 1, 1)))
     }
 
-    /// Whether any tile of `rect` lies in the area: `> GDOBuildArea`, "at least 1 grid cell of the new building must
-    /// be within the current build area".
+    /// Whether any tile of `rect` lies in the area: `> GDOBuildArea`.
     pub fn reaches(&self, rect: TileRect) -> bool {
         self.parts.iter().any(|part| overlap(*part, rect))
     }
@@ -112,17 +108,14 @@ impl BuildArea {
     }
 }
 
-/// Whether buildings of `kind` seed the build area instead of having to reach it (`factions/gdo/structures/README.md >
-/// GDOBuildArea`: "Seeded by each Deployment Center's and each Outpost's BuildRadiusExtension"), as their def says
+/// Whether buildings of `kind` seed the build area instead of having to reach it, as their def says
 /// (`StructureDef::seeds_build_area`): the Deployment Center. The Outpost, which doesn't exist yet, will be the other:
-/// it "can be deployed outside the current build area".
+/// it.
 pub fn seeds_build_area(kind: ObjectKind) -> bool {
     kind.def().structure.as_ref().is_some_and(|s| s.seeds_build_area)
 }
 
-/// Whether placing a building of `kind` needs a tile in its owner's build area: a GDO building that doesn't seed it
-/// (`> GDOBuildArea`: "When placing a building, at least 1 grid cell of the new building must be within the current
-/// build area").
+/// Whether placing a building of `kind` needs a tile in its owner's build area: a GDO building that doesn't seed it.
 pub(super) fn needs_build_area(kind: ObjectKind) -> bool {
     is_gdo_building(kind) && !seeds_build_area(kind)
 }
@@ -185,8 +178,7 @@ mod tests {
         BuildArea::of(map, buildings.iter().map(|(kind, p)| (*kind, p)))
     }
 
-    /// Design change 0091's verification: on an empty map, a Deployment Center's area is exactly 28 × 28 tiles
-    /// centred on it.
+    /// On an empty map, a Deployment Center's area is exactly 28 × 28 tiles centred on it.
     #[test]
     fn a_deployment_center_adds_a_square_of_28_tiles() {
         let map = Map::new(64, 64);

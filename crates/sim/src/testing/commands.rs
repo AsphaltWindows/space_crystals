@@ -1,5 +1,5 @@
 //! One command of every kind ([`every_command`]), for the tests that a replay file keeps everything a player did. Moved
-//! out of `testing.rs` whole (slice M5-N3, plan decision T28).
+//! out of `testing.rs` whole.
 
 use glam::Vec2;
 

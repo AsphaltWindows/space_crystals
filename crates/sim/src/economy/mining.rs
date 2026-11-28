@@ -1,5 +1,4 @@
-//! Plate mining — `factions/gdo/economy.md > ExtractionPlate`: a plate "Mines Space Crystals from the patch at a
-//! fixed rate. When the patch is depleted, continues mining at a residual rate indefinitely."
+//! Plate mining — `factions/gdo/economy.md > ExtractionPlate`: a plate
 //!
 //! - **The link** ([`Extractor`], `Object::extractor`): a structure that mines (`StructureDef::mining`: the plate)
 //!   and the Space Crystals patch under it are linked as soon as both are in the game, whichever came first
@@ -9,13 +8,12 @@
 //!   may put a plate anywhere) has no extractor and mines nothing, not even the residual rate, and so does a plate
 //!   whose patch a debug command removed (the removal path drops the link, `Sim::remove_objects`) and a plate
 //!   without an owner, which has no bank to pay.
-//! - **Cycles** (design change 0098, `factions/gdo/economy.md > Paid in lumps`): a plate pays its whole load at once at
-//!   the end of each 48-frame cycle. The cycle advances by the owner's power ratio each tick
-//!   (`factions/gdo/economy.md > PowerPenalty`; the ratio in [`crate::economy::RATIO_ONE`]s, plan decision T6), the
-//!   remainder carried over into the next cycle, so the lumps come less often at negative power and stay the same size.
-//!   "A new plate's first payment comes 48 frames after it is placed": like every system, mining starts in the tick
-//!   after the one that made the pair (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`), so a plate placed in tick `t`
-//!   first pays in tick `t + 48`.
+//! - **Cycles**: a plate pays its whole load at once at the end of each 48-frame cycle. The cycle advances by the
+//!   owner's power ratio each tick (`factions/gdo/economy.md > PowerPenalty`; the ratio in
+//!   [`crate::economy::RATIO_ONE`]s), the remainder carried over into the next cycle, so the lumps come less often at
+//!   negative power and stay the same size.: like every system, mining starts in the tick after the one that made the
+//!   pair (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`), so a plate placed in tick `t` first pays
+//!   in tick `t + 48`.
 //! - **Loads**: 10 while the patch holds 10, then what is left (`factions/gdo/economy.md > Last
 //!   partial load`: 5 of a 1505 patch), then the residual 1 forever: the patch stays under its plate with 0 left
 //!   (`factions/gdo/economy.md > Depleted patch under a plate`, GDO's exception to `core/map.md > SpaceCrystalsPatch`),
@@ -112,9 +110,8 @@ pub(crate) fn link_patch(objects: &mut BTreeMap<ObjectId, Object>, patch: Object
     }
 }
 
-/// The patch that leaves the game with `plate` (`factions/gdo/economy.md > On destruction`: "If the underlying Space
-/// Crystal Patch is depleted: the patch is removed from the map"): its patch if that has nothing left, else `None`
-/// ("the patch becomes uncovered and accessible"), as for an object that mines nothing.
+/// The patch that leaves the game with `plate`: its patch if that has nothing left, else `None`, as for an object that
+/// mines nothing.
 pub(crate) fn depleted_patch(objects: &BTreeMap<ObjectId, Object>, plate: ObjectId) -> Option<ObjectId> {
     let patch = objects.get(&plate)?.extractor?.patch;
     let depleted = matches!(
@@ -146,7 +143,7 @@ pub(super) fn step(
         let Some(mining) = mining_of(o.kind) else {
             continue;
         };
-        // `factions/gdo/economy.md > PowerPenalty`: "the same ratio as the global power penalty for buildings".
+        // `factions/gdo/economy.md > PowerPenalty`.
         let speed = power.get(&owner).copied().unwrap_or_default().ratio();
         if extractor.advance(speed, &mining) {
             ended.push((o.id, extractor.patch, owner, mining));
@@ -190,8 +187,7 @@ mod tests {
         cycle_ticks: 48,
     };
 
-    /// Design change 0099's verification 1: a patch of 25 pays +10, +10, +5, then +1 every cycle; 0 never
-    /// underflows.
+    /// A patch of 25 pays +10, +10, +5, then +1 every cycle; 0 never underflows.
     #[test]
     fn loads_take_ten_then_the_rest_then_the_residual() {
         let mut remaining = 25;
@@ -206,7 +202,7 @@ mod tests {
         assert_eq!(load(&mut ten, &PLATE), (1, false));
     }
 
-    /// Design change 0098: a cycle of 48 ticks at full speed; at a ratio, the remainder carries over.
+    /// a cycle of 48 ticks at full speed; at a ratio, the remainder carries over.
     #[test]
     fn a_cycle_advances_at_the_speed_and_carries_the_rest_over() {
         let mut extractor = Extractor::new(ObjectId(1));

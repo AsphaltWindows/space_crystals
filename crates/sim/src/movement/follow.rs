@@ -1,10 +1,9 @@
-//! One unit's tick along its path — `docs/movement.md > 6.2`, `> 6.3`: the steering waypoint, the turn, the step
-//! by the shared rules (`super::collide`), arrival, and the stuck clock (`super::stuck`). Shared by every movement
-//! model; the model decides how fast the unit approaches and what becomes of the step: a unit that stops within
-//! the tick takes it as it is, a DragMovement unit thrusts towards it (`super::drag`, slice M3-G), a
-//! FixedTurnRadiusMovement unit turns to head along it and drives (`super::wheeled`), and a
-//! SpeedTurnRadiusMovement unit does so by the tread law, at the speed its corner choice gives each turn
-//! (`super::tracked`).
+//! One unit's tick along its path — `docs/movement.md > 6.2`, `> 6.3`: the steering waypoint, the turn, the step by the
+//! shared rules (`super::collide`), arrival, and the stuck clock (`super::stuck`). Shared by every movement model; the
+//! model decides how fast the unit approaches and what becomes of the step: a unit that stops within the tick takes it
+//! as it is, a DragMovement unit thrusts towards it (`super::drag`), a FixedTurnRadiusMovement unit turns to head
+//! along it and drives (`super::wheeled`), and a SpeedTurnRadiusMovement unit does so by the tread law, at the speed
+//! its corner choice gives each turn (`super::tracked`).
 
 use glam::Vec2;
 
@@ -109,19 +108,18 @@ pub(super) fn step_unit_on(
 ///   an idle unit (`yielding`); nothing pushes it.
 /// - **Steering target**: the path's waypoint `Mover::next`. A waypoint within one step is passed without being
 ///   touched; the staggered check in phase 5c moves on to the farthest waypoint in sight.
-/// - **Facing** (`systems/combat.md > LocomotionOrientationConstraints[TurnRateMovement]`): the unit turns towards
-///   the steering target, at most TurnRate per tick, and moves only once it faces it. Every M1 unit turns 180°
-///   per tick, so its turn always completes. The facing follows the path, not a sidestep. The angle turned goes to
-///   `turned`: the aim in phase 5e has only the rest of the tick's TurnRate ([`super::Turns`]). A DragMovement
-///   unit (`systems/combat.md > LocomotionOrientationConstraints[DragMovement]`) turns as it moves and never stands to
-///   turn. A Silhouette that turns with the facing turns only as far as it stays free (`World::turn`), and
-///   then moves in its turned shape; a turn cut short is a blocked move, and the unit creeps on ([`creep_on`]).
-///   A FixedTurnRadiusMovement unit turns by its speed as it drives (`super::wheeled`), and steers straight
-///   on while its waypoint lies inside its turning circle: the forward loop (`Wheeled::steer`, design change 0353).
-///   A SpeedTurnRadiusMovement unit turns by the tread law as it drives (`super::tracked`), slowing for each
-///   turn to the speed of its corner choice, and for the turn at its steering waypoint in time (`Tracked::ahead`). A
-///   unit that spins in place stands to turn, as a TurnRate unit does, and the stuck rules see it as they see a
-///   blocked unit.
+/// - **Facing** (`systems/combat.md > LocomotionOrientationConstraints[TurnRateMovement]`): the unit turns towards the
+///   steering target, at most TurnRate per tick, and moves only once it faces it. Every unit turns 180° per tick, so
+///   its turn always completes. The facing follows the path, not a sidestep. The angle turned goes to `turned`: the aim
+///   in phase 5e has only the rest of the tick's TurnRate ([`super::Turns`]). A DragMovement unit (`systems/combat.md >
+///   LocomotionOrientationConstraints[DragMovement]`) turns as it moves and never stands to turn. A Silhouette that
+///   turns with the facing turns only as far as it stays free (`World::turn`), and then moves in its turned shape; a
+///   turn cut short is a blocked move, and the unit creeps on ([`creep_on`]). A FixedTurnRadiusMovement unit turns by
+///   its speed as it drives (`super::wheeled`), and steers straight on while its waypoint lies inside its turning
+///   circle: the forward loop. A SpeedTurnRadiusMovement unit turns by the tread law as it drives (`super::tracked`),
+///   slowing for each turn to the speed of its corner choice, and for the turn at its steering waypoint in time
+///   (`Tracked::ahead`). A unit that spins in place stands to turn, as a TurnRate unit does, and the stuck rules see it
+///   as they see a blocked unit.
 /// - **Arrival**: when the goal is within one step and the way is free, the unit stands exactly on it and stops
 ///   with `status = Arrived`. The arrival radius is one tick of travel, so it never overshoots. A DragMovement
 ///   unit's step is its approach speed ([`Drag::approach`]), which brings it onto the goal at a speed it stops
@@ -129,10 +127,10 @@ pub(super) fn step_unit_on(
 /// - **An object goal** (`chased`; `systems/controls/command_behaviors.md > MovingToObject`): the unit has `Arrived` as
 ///   soon as the gap between its shape and the object's is within the goal's `reach`. Its path leads to where the
 ///   object was when it was planned (phase 5c keeps it up to date, `paths::chase_check`): at its end the unit has
-///   `Arrived` too if the object is still there (it stands on the reachable point nearest to it, design change
-///   0025), and plans again if the object has moved on. An object that is gone ends the move `TargetLost`.
-/// - **A contact step under way** (`Mover::step_aside`, design change 0323) comes before everything below: the
-///   unit takes its next part ([`World::step_aside`]) and nothing else.
+///   `Arrived` too if the object is still there, and plans again if the object has moved on. An object that is gone
+///   ends the move `TargetLost`.
+/// - **A contact step under way** comes before everything below: the unit takes its next part ([`World::step_aside`])
+///   and nothing else.
 /// - Otherwise it moves `step = MaxSpeed × speed_factor` towards the target: a step towards a lane clear of the
 ///   units it has to pass, if there are some ahead ([`World::lane_step`]), else by the rules of
 ///   [`World::resolve`]. It asks the idle units of its owner in its way to step aside ([`yielding::ask`], and
@@ -305,8 +303,8 @@ fn follow(
             if let Some(blocker) = driven.cut {
                 creep_on(from, to, blocker, mover, world, requests, chased);
             }
-            // The unit its own move met, where the step it heads along didn't (it turns round, or loops), is asked
-            // to step aside as well (design change 0353: "Infantry idle in its path step aside").
+            // The unit its own move met, where the step it heads along didn't (it turns round, or loops), is asked to
+            // step aside as well.
             if driven.moved.blocker != moved.blocker {
                 yielding::ask(world, from, driven.velocity, &driven.moved, false, mover, requests);
             }
@@ -388,14 +386,12 @@ fn follow(
     stuck::after_move(*pos, mover, step, &moved, world, chased, engaged, tick)
 }
 
-/// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: the unit at
-/// `pos`, its steering target `to` away, turned towards it, and its Silhouette, which turns with its facing, met an
-/// obstacle on the way (`World::turn`, plan decision T78). A turn cut short is a blocked move: "the blocked portion of
-/// the movement is dropped (the unit stops at contact instead of overlapping) and its velocity is set to 0". The unit
-/// doesn't stand to wait for the turn ("Blocked units don't freeze; they creep and turn out of the contact"): it takes
-/// its step all the same, in the shape it turned to, and turns on from where that leaves it in the next tick, so it
-/// scrapes out of the contact as a unit pressed against a wall creeps along it. The unit that stopped the turn, if one
-/// did (`blocker`), is asked to make way (`yielding::ask`), unless it is the unit it heads for.
+/// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: the unit at `pos`, its steering target `to`
+/// away, turned towards it, and its Silhouette, which turns with its facing, met an obstacle on the way
+/// (`World::turn`). A turn cut short is a blocked move. The unit doesn't stand to wait for the turn: it takes its step
+/// all the same, in the shape it turned to, and turns on from where that leaves it in the next tick, so it scrapes out
+/// of the contact as a unit pressed against a wall creeps along it. The unit that stopped the turn, if one did
+/// (`blocker`), is asked to make way (`yielding::ask`), unless it is the unit it heads for.
 fn creep_on(
     pos: Vec2,
     to: Vec2,

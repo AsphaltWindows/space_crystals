@@ -1,11 +1,11 @@
-//! The hit-point invariant H1: every object, on the map or held off it (`Sim::held`), has HP exactly when it
-//! has a MaxHP, and its HP is above 0 and at most its MaxHP with its Augmentations (`Object::max_hp_with`, slice M5-N1a):
-//! the M5 plan's "repair never lifts HP above its maximum" (slice M), for every way HP rises or MaxHP falls. That is a
-//! repair (`sim/repairs.rs`), a regeneration (`crate::regeneration`: the Tunnel Network's and the expansions'), a change
-//! of a unit's Augmentations (`augmentation::follow_max`: "MaxHP goes down: HP is unchanged, unless it is now above the
-//! new MaxHP", `factions/cults/augmentation.md > Increments`), of its kind (`Sim::change_kind`: a trained unit keeps
-//! its damage), of a Tunnel's tier, or a transformation's or a site's maximum. Its Shields, where its kind has them
-//! (the Colonists'), are within 0 and its MaxShields now (`Object::max_shields`, `systems/combat.md > Shields`).
+//! The hit-point invariant H1: every object, on the map or held off it (`Sim::held`), has HP exactly when it has a
+//! MaxHP, and its HP is above 0 and at most its MaxHP with its Augmentations (`Object::max_hp_with`):
+//! For every way HP rises or MaxHP falls. That is a repair (`sim/repairs.rs`), a regeneration
+//! (`crate::regeneration`: the Tunnel Network's and the expansions'), a change of a unit's Augmentations
+//! (`augmentation::follow_max`, `factions/cults/augmentation.md > Increments`), of its kind (`Sim::change_kind`: a
+//! trained unit keeps its damage), of a Tunnel's tier, or a transformation's or a site's maximum. Its Shields, where
+//! its kind has them (the Colonists'), are within 0 and its MaxShields now (`Object::max_shields`, `systems/combat.md >
+//! Shields`).
 //!
 //! **The dead are out of the game** when it is checked, after the step: an object brought to 0 HP or less dies, and
 //! leaves in the phase that killed it, through `Sim::remove_objects` (phase 5e's hits, `combat::damage::apply`, and

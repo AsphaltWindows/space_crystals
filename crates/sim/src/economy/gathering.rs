@@ -1,58 +1,47 @@
 //! Gathering — `factions/colonists/units/drone.md > Gathering`, `factions/colonists/units/drone.md > Patch Occupancy
 //! (one Drone per patch)`, `factions/colonists/units/drone.md > Assigned Drop-off`; `factions/colonists/economy.md >
-//! Egress Node > Drop Off` (slices M3-H and M3-H3, plan decision T17).
+//! Egress Node > Drop Off`.
 //!
-//! "Every Drone job is pick up at X, deliver to Y": a worker walks to a Space Crystals patch, mines it for
-//! MiningDuration, carries up to CarryCapacity to its AssignedDropOff, unloads for DropOffDuration, and goes again.
-//! "Resources only enter the player's resource pool when delivered to an Egress Node."
+//! A worker walks to a Space Crystals patch, mines it for MiningDuration, carries up to CarryCapacity to its
+//! AssignedDropOff, unloads for DropOffDuration, and goes again.
 //!
 //! - **The capability** ([`Worker`], `Object::worker`): the load and the AssignedDropOff. A unit type with a
 //!   `WorkerDef` (`UnitDef::worker`: the Drone) has one. The patch it gathers is its Gather order's.
 //! - **The job** is an order, `OrderKind::Gather(patch)` or `OrderKind::DropOff(node)`, and its behaviour
-//!   (`orders::gather`, phase 5a) owns the legs, the claims and every decision; its state
-//!   (`orders::state::Gather`) holds the phase and the frames of timed work done. **Deviation from the plan's
-//!   sketch**, which put the timed work into the `Worker`: it is part of the order's state, so that an order that
-//!   ends for any reason takes its unfinished work with it (design change 0130, `systems/mechanics/gathering.md >
-//!   Interrupted mining`: "collects nothing, and the patch is freed immediately") and occupancy can't outlive the order
-//!   that holds it.
-//! - **The load** leaves the worker only at a drop-off, here, or with the worker itself when it deploys (design
-//!   change 0129, `systems/mechanics/gathering.md > Other orders keep the load`; 0114): no order clears it.
-//! - **The timed work** runs here, in the economy phase ([`step`], after the plates' mining, plan decision T5): a
-//!   Mining phase counts its frames and, at MiningDuration, takes `min(CarryCapacity, remaining)` from the patch
-//!   (design change 0138, `systems/mechanics/gathering.md > Last load of a patch`: the full 32 frames, and then
-//!   "what is left"); a DroppingOff phase counts its frames and, at DropOffDuration, credits the owner's bank
-//!   (`SimEvent::ResourcesDelivered`). All bank changes stay in the economy phase.
-//! - **Timing**, by the Director's convention for recipes (`docs/architecture/economy.md > Economy > Recipe timing`): the frame
+//!   (`orders::gather`, phase 5a) owns the legs, the claims and every decision; its state (`orders::state::Gather`)
+//!   holds the phase and the frames of timed work done. The timed work is not in
+//!   the `Worker`: it is part of the order's state, so that an order that ends for any reason takes its unfinished
+//!   work with it and occupancy can't outlive the order that holds it.
+//! - **The load** leaves the worker only at a drop-off, here, or with the worker itself when it deploys: no order
+//!   clears it.
+//! - **The timed work** runs here, in the economy phase ([`step`], after the plates' mining): a Mining phase counts
+//!   its frames and, at MiningDuration, takes `min(CarryCapacity, remaining)` from the patch; a DroppingOff phase
+//!   counts its frames and, at DropOffDuration, credits the owner's bank (`SimEvent::ResourcesDelivered`). All bank
+//!   changes stay in the economy phase.
+//! - **Timing**, by the Director's convention for recipes (`docs/architecture/economy.md > Economy > Recipe timing`):
+//!   the frame
 //!   in which the behaviour starts the work counts. A worker that reaches its patch in phase 5a of tick `t` holds
 //!   its load at the end of tick `t + 31` and sets off in `t + 32`, when the patch is free again; one that reaches
 //!   its drop-off in tick `t` is paid at the end of `t + 1` and sets off in `t + 2`.
-//! - **Depletion** (`core/map.md > SpaceCrystalsPatch`: "When a patch is fully depleted, it disappears from the
-//!   map"): [`step`] returns the patches its loads emptied, and `Sim::step` takes them out through the removal
-//!   path, which opens their tiles and leaves the workers that gathered them heading for where
-//!   they were (`Sim::keep_gatherers_on_spots`, design change 0134). A patch under a GDO plate stays
-//!   (`factions/gdo/economy.md > ExtractionPlate`); for workers it is gone already.
+//! - **Depletion**: [`step`] returns the patches its loads emptied, and `Sim::step` takes them out through the removal
+//!   path, which opens their tiles and leaves the workers that gathered them heading for where they were. A patch under
+//!   a GDO plate stays (`factions/gdo/economy.md > ExtractionPlate`); for workers it is gone already.
 //!
-//! **Trip times with DragMovement** (slice M3-G, plan decision T25; pinned by `tests/gathering/`): with the patch 2
-//! grid units from the Egress Node, edge to edge, one Drone alone delivers a load every
-//! **73 ticks** (4.56 s) with its numbers of design change 0205: 31 of mining after the tick it
-//! begins, 2 of unloading and two legs of 20 ticks each. A leg is about 85 su and not the 128 of the 2 grid units:
-//! the Drone's own 36 su come off, and it begins its work when it comes within reach, 8 su short, while it brakes
-//! off the last of its speed. It never reaches its top speed on a leg (it peaks near 7 su a tick). That is 1.75
+//! **Trip times with DragMovement** (pinned by `tests/gathering/`): with the patch 2 grid units from the Egress Node,
+//! edge to edge, one Drone alone delivers a load every **73 ticks** (4.56 s) with its numbers of 31 of mining after the
+//! tick it begins, 2 of unloading and two legs of 20 ticks each. A leg is about 85 su and not the 128 of the 2 grid
+//! units: the Drone's own 36 su come off, and it begins its work when it comes within reach, 8 su short, while it
+//! brakes off the last of its speed. It never reaches its top speed on a leg (it peaks near 7 su a tick). That is 1.75
 //! Space Crystals per second for one Drone; the design's table has 1.5 for each of the four starting Drones (6.1 in
-//! all). Before 0205 a trip took 81 ticks (legs of 24, peaking near 6 su a tick: 1.58 per second), and on the
-//! stand-in mover the Drone had before (top speed at once) 60 ticks.
+//! all).
 //!
 //! **Crowds**: `tests/gathering_soak.rs`, and the note on collision in `orders::gather`.
 //!
-//! **Supplies** (slice M4-I; `factions/syndicate/units/agent.md > Gathering > Supplies`, design change 0256): a
-//! worker whose type gathers them (`WorkerDef::supplies`: the Agent) picks one up at a Supply Delivery Station
-//! (`super::stations`): its timed work there is a pick-up, PickUpDuration, which takes the Supply from the station as
-//! it ends, and its delivery pays the Supplies bank, DropOffDuration after it began at the Tunnel's Supplies hatch.
-//! What a load is of is the worker's [`Worker::resource`]. **Switching resources** (0256 point 4): "an Agent carrying
-//! Space Crystals that is ordered to gather Supplies goes straight to the station; its crystals are lost when it picks
-//! up the Supply. (Assumed the same the other way: a carried Supply is lost when it mines crystals.)" The old load
-//! goes when the new pick-up or mining ends, with the new load: one interrupted before that keeps it (design change
-//! 0292 point 3: "the old load is lost when the new pick-up or mining ends, both ways").
+//! **Supplies**: a worker whose type gathers them (`WorkerDef::supplies`: the Agent) picks one up at a Supply Delivery
+//! Station (`super::stations`): its timed work there is a pick-up, PickUpDuration, which takes the Supply from the
+//! station as it ends, and its delivery pays the Supplies bank, DropOffDuration after it began at the Tunnel's Supplies
+//! hatch. What a load is of is the worker's [`Worker::resource`]. **Switching resources** The old load goes when the
+//! new pick-up or mining ends, with the new load: one interrupted before that keeps it.
 
 use std::collections::BTreeMap;
 
@@ -70,19 +59,15 @@ use crate::player::Player;
 
 /// A worker's own state (module docs): what it keeps whatever its orders are.
 ///
-/// It no longer keeps the patch it gathers (slice M3-H had it, for question Q0037 point 1's proposal: back to the
-/// patch after a Drop Off order). Design change 0127 dropped that, and the patch a Gather goes back to after a
-/// delivery, "the patch where it last successfully mined", is the one its order names. A save that has
+/// It keeps no patch: the patch a Gather goes back to after a delivery is the one its order names. A save that has
 /// the field still loads: serde passes over it.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Worker {
     /// The Space Crystals it carries, at most its CarryCapacity. It keeps them through other orders and delivers
     /// them at its next drop-off.
     pub load: u32,
-    /// `factions/colonists/units/drone.md > Assigned Drop-off`: "the Egress Node or refinery it delivers its current
-    /// and future loads to". `None` until its first Gather assigns one, and again when that one is gone, but for a
-    /// worker on its way back to it, which takes the nearest other at once (design change 0170,
-    /// `Sim::reassign_drop_offs`).
+    /// `factions/colonists/units/drone.md > Assigned Drop-off`. `None` until its first Gather assigns one, and again
+    /// when that one is gone, but for a worker on its way back to it, which takes the nearest other at once.
     pub drop_off: Option<ObjectId>,
     /// What its load is of: Space Crystals, or Supplies for a worker of a type that gathers them
     /// (module docs). Space Crystals while it carries nothing. Optional in files and left out of them while Space
@@ -134,8 +119,8 @@ pub fn is_drop_off(kind: ObjectKind) -> bool {
     super::drop_off::rule(kind).is_some()
 }
 
-/// Whether `id` is a Space Crystals patch that workers can gather: one with no mining structure on it (question
-/// Q0037 point 11: "Drones can't gather" a patch under a GDO Extraction Plate).
+/// Whether `id` is a Space Crystals patch that workers can gather: one with no mining structure on it
+/// (a patch under a GDO Extraction Plate).
 pub fn gatherable(objects: &BTreeMap<ObjectId, Object>, id: ObjectId) -> bool {
     let is_patch = objects
         .get(&id)
@@ -271,7 +256,7 @@ pub(super) fn step(
         }
     }
     // In id order, as the pass found them: of two workers that take a patch's last Space Crystals in one tick, the
-    // lower id gets them (question Q0037 point 13).
+    // lower id gets them.
     mined.sort_unstable_by_key(|&(id, ..)| id);
     let mut depleted = Vec::new();
     for (id, patch, capacity) in mined {
@@ -279,11 +264,11 @@ pub(super) fn step(
         else {
             continue;
         };
-        // Question Q0037 point 13: the last load of a nearly empty patch is what is left.
+        // The last load of a nearly empty patch is what is left.
         let amount = (*remaining).min(capacity);
         *remaining -= amount;
         let emptied = *remaining == 0;
-        // A Supply it carried is lost as the mining ends (0256 point 4; design change 0292 point 3).
+        // A Supply it carried is lost as the mining ends.
         if let Some(worker) = objects.get_mut(&id).and_then(|o| o.worker.as_mut()) {
             worker.load = amount;
             worker.resource = Resource::Crystals;
@@ -293,9 +278,8 @@ pub(super) fn step(
             depleted.push(patch);
         }
     }
-    // 0256 point 2: "A Supply leaves the station when the pick-up ends"; the Space Crystals the worker carried are
-    // lost as it takes the Supply (point 4; design change 0292 point 3). Point 3: the pick-up that empties a station
-    // notifies the owners of the workers there.
+    // The Space Crystals the worker carried are lost as it takes the Supply. The pick-up that
+    // empties a station notifies the owners of the workers there.
     for (id, station, capacity) in picked {
         let Some((amount, emptied)) = super::stations::take(objects, station, capacity) else {
             continue;

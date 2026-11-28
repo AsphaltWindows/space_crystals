@@ -57,9 +57,8 @@ fn these_are_the_seeker_s_numbers() {
     assert_eq!(Wheeled::of(&walker, &Mover::default()), None);
 }
 
-/// Acceptance (slice M5-V2, Speed): "From a standstill, full speed after 8 frames; a stop takes 8 frames". The speed
-/// comes before the move by it (module docs): 1, 2 … 8 su in the first eight ticks, 36 su in all; braking, 7, 6 … 0,
-/// at rest in the 8th tick, 28 su on.
+/// Acceptance (Speed). The speed comes before the move by it (module docs): 1, 2 … 8 su in the first eight ticks, 36 su
+/// in all; braking, 7, 6 … 0, at rest in the 8th tick, 28 su on.
 #[test]
 fn from_rest_it_is_at_full_speed_in_its_eighth_tick_and_stops_in_eight() {
     let model = seeker(false);
@@ -102,8 +101,8 @@ fn the_approach_speed_brakes_in_time_and_lands_on_the_goal() {
     }
 }
 
-/// Acceptance (Reverse): "W drives it backwards at up to 3 su/frame": the reverse speed goes down by
-/// ReverseAcceleration a tick to -3. A unit still rolling forward when a Reverse begins brakes to rest first.
+/// Acceptance (Reverse): the reverse speed goes down by ReverseAcceleration a tick to -3. A unit still rolling forward
+/// when a Reverse begins brakes to rest first.
 #[test]
 fn backing_up_tops_at_reverse_max_speed_and_first_brakes_off_a_forward_speed() {
     let model = seeker(true);
@@ -124,8 +123,8 @@ fn the_sign_of_the_speed_is_the_side_of_the_facing_the_momentum_points_to() {
     assert_eq!(speed_of(Vec2::ZERO, ahead), 0.0);
 }
 
-/// The forward loop (design change 0353 point 3): a waypoint inside the circle the unit turns on towards it can't be
-/// reached by turning, so it steers straight on; one outside it, straight behind included, it turns towards.
+/// The forward loop: a waypoint inside the circle the unit turns on towards it can't be reached by turning, so it
+/// steers straight on; one outside it, straight behind included, it turns towards.
 #[test]
 fn a_waypoint_inside_the_turning_circle_is_steered_past_straight_on() {
     let model = seeker(false);

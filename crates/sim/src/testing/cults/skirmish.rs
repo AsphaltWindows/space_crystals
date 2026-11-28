@@ -8,14 +8,14 @@
 //!   ([`STORAGE_SITE`]) as soon as it can; then a second Recruitment Hall ([`HALL_SITE`]), an Armory
 //!   ([`ARMORY_SITE`]) and [`OPENING_MILITANTS`] Militants, rallied at [`STAGING`]. Player 2 does nothing.
 //! - [`Skirmish::versus_syndicate`]: player 1's Recruits are dealt to [`NEAR`] only, the Armory comes first, then a
-//!   Gunworks ([`GUNWORKS_SITE`], slice M5-N1a's first step), and every Recruit without a seat goes into the Armory to
-//!   become one of [`MILITANTS`] Militants or [`GUNNERS`] Gunners, the Gunners trained first once the Gunworks stands.
-//!   Once [`WAVE`] of them wait at [`STAGING`] they attack-move to player 2's Tunnel, fighting what they meet on the
-//!   way; one trained later goes on its own. Player 2's Agents gather [`PATCH`], 3 grid units from its crystal hatch,
-//!   and its Hideout, rallied on the patch, trains [`AGENTS`] more; its Tunnel expands an Optics Lab
-//!   ([`OPTICS_LAB_SITE`]) and then a Laser Turret ([`TURRET_SITE`]), ordered from its ExpandMenu as slice M5-Y made
-//!   it, and the Hideout trains [`GUARDS`] Guards once the Optics Lab stands, which come out to the patch. The script
-//!   knows where player 2's Tunnel is, as a player who scouted would.
+//!   Gunworks ([`GUNWORKS_SITE`], 's first step), and every Recruit without a seat goes into the Armory to become one
+//!   of [`MILITANTS`] Militants or [`GUNNERS`] Gunners, the Gunners trained first once the Gunworks stands. Once
+//!   [`WAVE`] of them wait at [`STAGING`] they attack-move to player 2's Tunnel, fighting what they meet on the way;
+//!   one trained later goes on its own. Player 2's Agents gather [`PATCH`], 3 grid units from its crystal hatch, and
+//!   its Hideout, rallied on the patch, trains [`AGENTS`] more; its Tunnel expands an Optics Lab ([`OPTICS_LAB_SITE`])
+//!   and then a Laser Turret ([`TURRET_SITE`]), ordered from its ExpandMenu as made it, and the Hideout trains
+//!   [`GUARDS`] Guards once the Optics Lab stands, which come out to the patch. The script knows where player 2's
+//!   Tunnel is, as a player who scouted would.
 //!
 //! Nothing here assumes the game goes as the goldens' do: the players stop once the game is over or they are
 //! defeated, and a Militant or Gunner whose target has fallen goes on to the next Tunnel.
@@ -45,12 +45,10 @@ use ObjectKind::{
 pub const CULTS: PlayerId = PlayerId(1);
 /// The Syndicate's, in slot 2.
 pub const SYNDICATE: PlayerId = PlayerId(2);
-/// Seats on slot 1's field (`dev_skirmish`'s first spawns, in its order) a tile from the starting Storage on (5, 4)
-/// to (7, 5), edge to edge: the northern row's (4, 2) to (7, 2), patches 5 to 8, two each on patches 6 and 7 and one
-/// on patch 8, the three straight above the Storage's long north side, and one on patch 5 at its corner; and (3, 3),
-/// patch 4. Seven seats, as slice M5-L set them for the 2x2 Storage of the time (design change 0320's 4–5 Recruits a
-/// 2-tile face, for its north face and its corner); kept with the 3x2, whose 3-tile side holds
-/// "about 2 Recruits per tile of face length".
+/// Seats on slot 1's field (`dev_skirmish`'s first spawns, in its order) a tile from the starting Storage on (5, 4) to
+/// (7, 5), edge to edge: the northern row's (4, 2) to (7, 2), patches 5 to 8, two each on patches 6 and 7 and one on
+/// patch 8, the three straight above the Storage's long north side, and one on patch 5 at its corner; and (3, 3), patch
+/// 4. Seven seats, as set them for the 2x2 Storage of the time; kept with the 3x2, whose 3-tile side holds.
 pub const NEAR: [(ObjectId, u32); 5] = [
     (ObjectId(6), 2),
     (ObjectId(7), 2),
@@ -61,9 +59,9 @@ pub const NEAR: [(ObjectId, u32); 5] = [
 /// [`Skirmish::opening`]: seats on the field's western column, (2, 5) to (2, 7), patches 1 to 3, 2 and 3 tiles from
 /// the starting Storage and a tile from the second ([`STORAGE_SITE`]): two each.
 pub const WEST: [(ObjectId, u32); 3] = [(ObjectId(1), 2), (ObjectId(2), 2), (ObjectId(3), 2)];
-/// [`Skirmish::opening`]: the second Storage, unturned on (4, 6) to (6, 7) (design change 0380: 3x2), a 1-tile gap
-/// east of the western column's three patches (its west side facing (2, 6) and (2, 7), its corner (2, 5)), and
-/// south-west of the starting Storage, whose south side it touches along two tiles.
+/// [`Skirmish::opening`]: the second Storage, unturned on (4, 6) to (6, 7), a 1-tile gap east of the western column's
+/// three patches (its west side facing (2, 6) and (2, 7), its corner (2, 5)), and south-west of the starting Storage,
+/// whose south side it touches along two tiles.
 pub const STORAGE_SITE: TilePos = TilePos::new(4, 6);
 /// [`Skirmish::opening`]: the second Recruitment Hall, on (20, 17) to (23, 20), unturned (its exit side, B, west):
 /// on flat Plane east of the hill and west of the plateau. Its Recruitment Area, (17, 14) to (26, 23), is all on the
@@ -84,9 +82,7 @@ pub const OPENING_MILITANTS: usize = 4;
 /// off.
 pub const MILITANTS: usize = 8;
 pub const WAVE: usize = 6;
-/// [`Skirmish::versus_syndicate`]: the Gunners the Armory trains once the Gunworks stands
-/// (`factions/cults/structures/armory.md > Training`: "**Gunner** (SpaceCrystalsCost: 40, TrainingTime: 32 frames).
-/// TechPrerequisite: player owns at least one Gunworks").
+/// [`Skirmish::versus_syndicate`]: the Gunners the Armory trains once the Gunworks stands.
 pub const GUNNERS: usize = 3;
 /// [`Skirmish::versus_syndicate`]: slot 2's patch on tile (61, 40), the image of slot 1's (2, 7), 3 grid units from
 /// slot 2's crystal hatch: the third of slot 2's field, whose spawns follow the station's. Player 2's starting Agent is

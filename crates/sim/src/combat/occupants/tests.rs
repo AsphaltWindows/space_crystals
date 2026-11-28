@@ -1,6 +1,5 @@
-//! The occupants' weapons and where their shots leave from (slice M5-N2, `factions/cults/structures/garrison.md >
-//! Garrisoning`), and the threat they make of their building ([`threat`]). Their fire through the whole sim
-//! is `tests/garrison/`.
+//! The occupants' weapons and where their shots leave from (`factions/cults/structures/garrison.md > Garrisoning`), and
+//! the threat they make of their building ([`threat`]). Their fire through the whole sim is `tests/garrison/`.
 
 use glam::Vec2;
 
@@ -46,12 +45,8 @@ fn objects() -> crate::testing::TestSim {
     builder.start()
 }
 
-/// `> Garrisoning > Weapons` and `> Range bonus`: "a Recruit inside attacks with the Militant's AttackAttributes (see
-/// Militant); a **Disciple or illusion inside doesn't attack** (user, 2026-11-27; replaces "Disciples fire as
-/// Militants"); Militants and Gunners use their own AttackAttributes", and "**Militants and Gunners** inside get **+1
-/// grid unit of Range** on their attack. Recruits (firing with the Militant's attack) do not get the bonus": Range 4, 5
-/// and 6, and no attack for the Disciple; the Gunner's MinRange of 2 stays, measured from
-/// the footprint.
+/// `> Garrisoning > Weapons` and `> Range bonus`Disciples fire as Militants, and: Range 4, 5 and 6, and no attack for
+/// the Disciple; the Gunner's MinRange of 2 stays, measured from the footprint.
 #[test]
 fn each_kind_fires_its_own_or_the_militants_attack_with_its_bonus() {
     let t = objects();
@@ -71,11 +66,8 @@ fn each_kind_fires_its_own_or_the_militants_attack_with_its_bonus() {
     );
 }
 
-/// "**Augmentations don't change the borrowed attack**", nor an armed unit's own
-/// (`factions/cults/augmentation.md > Increments`: "Armed infantry (Militant, Gunner) receive only the MaxHP part of
-/// Constitution increments and only the movement-speed part of Metabolism increments"): each kind with both
-/// Augmentations, at Level 2 of both lines, fires as it does without them, and a Recruit exactly the Militant's attack,
-/// though its own melee strike is harder with them.
+/// Nor an armed unit's own: each kind with both Augmentations, at Level 2 of both lines, fires as it does without them,
+/// and a Recruit exactly the Militant's attack, though its own melee strike is harder with them.
 #[test]
 fn augmentations_leave_each_kinds_attack_from_inside_as_it_is() {
     let t = objects();
@@ -99,9 +91,8 @@ fn augmentations_leave_each_kinds_attack_from_inside_as_it_is() {
     assert!(damage(&both) > damage(recruit), "its own strike");
 }
 
-/// Plan decision T72: "shots start from the footprint's edge nearest the target". The Garrison covers x and y 256 to
-/// 384: a shot east of it leaves from its east edge, level with the target; one off a corner from the corner; a
-/// structure's own shot (the Laser Turret's) from its centre.
+/// The Garrison covers x and y 256 to 384: a shot east of it leaves from its east edge, level with the target; one off
+/// a corner from the corner; a structure's own shot (the Laser Turret's) from its centre.
 #[test]
 fn an_occupants_shots_leave_from_the_footprints_edge_nearest_the_target() {
     let t = objects();

@@ -1,25 +1,18 @@
-//! Crushing — `systems/units.md > UnitCollision > Crushing`, plan decision T86 with design changes 0418 and
-//! 0419 (`docs/movement.md > 6.13`): "Units whose UnitBase can crush (TrackedVehicle, Mech, and a **DrillUnit in its
-//! above-ground mode** [...]; never underground) crush enemy units whose UnitBase has Crushable = true (Light
-//! Infantry)" (`UnitBaseDef::crushes`, `UnitBaseDef::crushable`). "**Effect**: instant death of the crushed unit."
+//! Crushing — `systems/units.md > UnitCollision > Crushing`, with (`docs/movement.md > 6.13`) (`UnitBaseDef::crushes`,
+//! `UnitBaseDef::crushable`).
 //!
-//! - **Whose move crushes** ([`drives`]): "**Trigger**: the crusher's Silhouette overlaps a crushable enemy **while
-//!   the crusher has any speed** (Locomotion = Moving, Reversing or **Stopping**: a braking or coasting crusher still
-//!   crushes)" (design change 0453, answering Q0178), and "**Turning in place crushes**" (design change 0418:
-//!   "Silhouette overlap while Moving, Reversing **or Stationary + Turning**"). It is decided as the unit's turn of
-//!   phase 5d begins, before its move, which every part of asks the collision exceptions (`space::blocks`): the probe,
-//!   the lanes, the turn's every part. Every move a crusher makes in its turn is one of those: it sets Moving,
-//!   Reversing or Stopping (braking to rest with no way to steer, `super::model::Model::coast`, after a Stop or as it
-//!   comes to its goal; braking against its leg before it sets off the other way, `super::tracked`), or spins it in
-//!   place. So a crusher's move always crushes, but for one at rest that its attack holds, which makes none. A
-//!   crusher that brakes rolls over the enemy infantry in its way rather than halt against them, and is a hard
-//!   obstacle only once it stands (Stationary) and doesn't turn: "a crusher with no speed (Stationary and not turning
-//!   [...]) remains a normal hard obstacle" (`systems/units.md > UnitCollision > Crushing`).
-//! - **Collision** (`space::blocks`, rule 3): such a move passes through the crushable enemies of its layer ("those
-//!   enemies are not obstacles to them"; a spin's "don't block the spin"), and nothing else changes: a crusher that
-//!   stands and doesn't turn blocks them ("a normal hard obstacle; crushable units cannot walk into it"), they keep
-//!   avoiding crushers, and own and allied crushables block a crusher ("No friendly crushing"), its spin too, which
-//!   "stops at contact". So a crusher's follower goes round its own infantry and straight through the enemy's.
+//! - **Whose move crushes** ([`drives`]), and. It is decided as the unit's turn of phase 5d begins, before its move,
+//!   which every part of asks the collision exceptions (`space::blocks`): the probe, the lanes, the turn's every part.
+//!   Every move a crusher makes in its turn is one of those: it sets Moving, Reversing or Stopping (braking to rest
+//!   with no way to steer, `super::model::Model::coast`, after a Stop or as it comes to its goal; braking against its
+//!   leg before it sets off the other way, `super::tracked`), or spins it in place. So a crusher's move always crushes,
+//!   but for one at rest that its attack holds, which makes none. A crusher that brakes rolls over the enemy infantry
+//!   in its way rather than halt against them, and is a hard obstacle only once it stands (Stationary) and doesn't turn
+//!   (`systems/units.md > UnitCollision > Crushing`).
+//! - **Collision** (`space::blocks`, rule 3): such a move passes through the crushable enemies of its layer (a
+//!   spin's), and nothing else changes: a crusher that stands and doesn't turn blocks them, they keep avoiding
+//!   crushers, and own and allied crushables block a crusher, its spin too, which. So a crusher's follower goes round
+//!   its own infantry and straight through the enemy's.
 //! - **The kill** ([`victims`]): at its commit, the crushable enemies its Silhouette overlaps where it ends, or
 //!   swept on the way (its turn, then its move: `Shape` and the rotated shape, `systems/units.md > UnitCollision >
 //!   Silhouette Rotation`), found through the movement grid's query, leave the layer at once: the units after it in
@@ -30,9 +23,8 @@
 //!   exception.
 //! - **Enemies** (`economy::defeat::allied`): another player's units. Neutral ones are nobody's enemy, and block.
 //!
-//! Whether a type crushes is its own flag over its base's (`UnitDef::crushes`): the DrillUnit base's is false,
-//! since underground it never crushes, and the Subterranean Transport's above-ground type crushes by its own (design
-//! change 0419: "Above ground it **crushes** enemy Light Infantry like any tracked vehicle").
+//! Whether a type crushes is its own flag over its base's (`UnitDef::crushes`): the DrillUnit base's is false, since
+//! underground it never crushes, and the Subterranean Transport's above-ground type crushes by its own.
 
 use std::collections::BTreeMap;
 
@@ -83,9 +75,8 @@ pub(super) fn drives(crushes: bool, mover: &Mover, held: bool) -> bool {
 /// committed). Each crushable enemy of its layer that its shape overlaps there, or overlapped on the way: along its
 /// turn, which every model makes before its move and where it stands, tried as `World::turn` tries it (in parts along
 /// which its corners move at most `Movement::turn_try_su`), and along its move in the shape it ends in (`Shape::sweep`,
-/// which counts touching as free). None if it neither moved nor turned ("a crusher that is stationary and **not**
-/// turning stays a hard obstacle"). Those crushed earlier in the tick have left the layer. Once each, in the grid's
-/// order.
+/// which counts touching as free). None if it neither moved nor turned. Those crushed earlier in the tick have left the
+/// layer. Once each, in the grid's order.
 pub(super) fn victims(bodies: &[Body], layer: &Layer, me: usize, from: Vec2, start: f32, crushed: &mut Vec<Crush>) {
     let now = bodies[me];
     let turned = match now.oriented {

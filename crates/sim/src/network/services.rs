@@ -1,56 +1,40 @@
-//! The Tunnel Network's services (plan decision T98): what a Syndicate player's structures do for the units
-//! inside their network. The Null Chamber's (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`,
+//! The Tunnel Network's services: what a Syndicate player's structures do for the units inside their network. The Null
+//! Chamber's (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`,
 //! `factions/syndicate/structures/null_chamber.md > Placeholder stats`; its numbers are its def's,
 //! `StructureDef::chamber`), and the Vault's (`factions/syndicate/structures/vault.md`; `StructureDef::vault`).
 //!
-//! - **The turns** ([`step`], in the network's step of the economy phase, before the eject queues): "each Null Chamber
-//!   buffs **4 units at a time**, each buff taking **2 s** inside before the unit can leave buffed". While a player
-//!   owns a Null Chamber in operation (`Object::is_operational`: not one under construction), the manned units in
-//!   their network ([`manned`]) take their turns ([`Service::chamber`]) first come first served, in the order they
-//!   came in (the Vault's "network-wide, first come first served"): by the tick each entered the network, a produced
-//!   unit from its production (`Held::since`, the EjectMenu's order too), ties by id. Every chamber of the player's
-//!   serves the network: the first so many units whose turn isn't done, the chambers' slots together
-//!   ([`ChamberDef::slots`]), each take a tick of it, from the tick they came in; the others wait, keeping what of
-//!   their turn is done. A unit whose turn is done keeps it while it stays inside, however long, and no longer takes a
-//!   slot; and keeps it if its owner loses the last chamber meanwhile (design change 0463, answering Q0187: "a unit
-//!   whose turn is done **leaves buffed** even if no Null Chamber is left when it leaves").
-//! - **Side by side** (design change 0424, answering Q0158: "a unit's Vault turn, Null Chamber turn (and any repair)
-//!   run **at the same time** in separate queues"): each service has its queue and its turn of its own in
-//!   [`Service`], so that a unit's turn at one never waits for its turn at another. The EjectMenu still takes the unit
-//!   inside longest, done or not ("the EjectMenu keeps taking the unit **inside the network longest**"). The Vault's
+//! - **The turns** ([`step`], in the network's step of the economy phase, before the eject queues). While a player owns
+//!   a Null Chamber in operation (`Object::is_operational`: not one under construction), the manned units in their
+//!   network ([`manned`]) take their turns ([`Service::chamber`]) first come first served, in the order they came in
+//!   (the Vault's): by the tick each entered the network, a produced unit from its production (`Held::since`, the
+//!   EjectMenu's order too), ties by id. Every chamber of the player's serves the network: the first so many units
+//!   whose turn isn't done, the chambers' slots together ([`ChamberDef::slots`]), each take a tick of it, from the tick
+//!   they came in; the others wait, keeping what of their turn is done. A unit whose turn is done keeps it while it
+//!   stays inside, however long, and no longer takes a slot; and keeps it if its owner loses the last chamber
+//!   meanwhile.
+//! - **Side by side**: each service has its queue and its turn of its own in [`Service`], so that a unit's turn at one
+//!   never waits for its turn at another. The EjectMenu still takes the unit inside longest, done or not. The Vault's
 //!   queue is a pass of its own ([`vaults`]), before the chamber's.
-//! - **The Vault** ([`vaults`]): "a Vault re-arms and recharges units **anywhere in the Tunnel Network**";
-//!   "each Vault re-arms or recharges **2 units at a time**; others wait their turn (network-wide, first come first
-//!   served) ... Shadebringer tanks refill at 5 per second each" (`factions/syndicate/structures/vault.md > Placeholder
-//!   stats`). While a player owns a Vault in operation, the units in their network with a tank that isn't full
-//!   (`patches::Tanks`) take their turns in the chamber's order, by the tick each came in, ties by id: the first so
-//!   many, the Vaults' slots together ([`VaultDef::slots`]), each have every tank of theirs filled a tick's refill
-//!   (`TankDef::refill`, `patches::refill`), the others wait. A unit's tanks are its turn: it has no other state, its
-//!   turn done once they are full, and over when it leaves, however full (design change 0424: "half-filled if ejected
-//!   early"). Nothing drains a held unit's tank (its toggles went off as it came in), so the units waiting keep their
-//!   order, the first come first served. **Placeholder (not in the design: how a turn shares a slot)**: a slot serves
-//!   a whole unit, both its tanks at once. A Specter's re-arming joins the queue.
-//! - **The buff** ([`leaves_buffed`], [`buff`]): "While the player owns at least one Null Chamber anywhere in the
-//!   Tunnel Network, every **manned** Syndicate unit that exits the Tunnel Network through any Tunnel receives a
-//!   temporary buff": a unit whose turn is done, out of Side A's exit path or a Tier 3 Tunnel's air exit
-//!   door (`Sim::leave_network`), holds `BuffKind::NullChamber` for its duration from the tick it comes out, whatever
-//!   became of its owner's chambers since its turn was done (design change 0463, answering Q0187: "**A finished turn
-//!   always buffs**"; the turn, not the chamber, is what the player owning one gave it), one it held already
-//!   restarted ("exiting the Tunnel Network again instantly
-//!   resets the buff to full duration"). One out before its turn is done leaves without ("a unit that leaves before
-//!   its turn leaves unbuffed"), and keeps a buff it still had from before, which wears off. It "ends abruptly", as
-//!   every buff does (`crate::buffs`): dropped in its last tick, the 319th after the one its unit came out in, after
-//!   that tick's hits and before its vision, so the hits of the 320th meet no reduction.
-//! - **Its effects**, while it lasts, wherever the unit is: "**+2 grid units SightRange**" in the unit's eye
-//!   ([`sight_bonus`], `vision/sight.rs`), from the tick it comes out; "**20%** damage-taken reduction", "applied
-//!   **before armor**: damage taken = Attack Damage × (1 − reduction) − armor" (`systems/combat.md >
-//!   DamageModifierOrder` step 1; [`damage_factor`], in `combat::pre_armor_multiplier`). The other readers of a type's
-//!   SightRange, the auto-targeting scan (`orders::world`) and the AttackMove reach (`orders::reach`), keep the type's
-//!   (design change 0463, answering Q0187: "**vision only**: the unit and its owner see farther, but its target scans
-//!   (idle auto-targeting, AttackMove, Patrol) keep the **unbuffed** SightRange, so a buff never changes how the unit
-//!   behaves").
-//!   **Detection**, the design's first effect, isn't built ("stealth/detection mechanic not yet designed"): detection
-//!   comes after the factions' rosters.
+//! - **The Vault** ([`vaults`]) (`factions/syndicate/structures/vault.md > Placeholder stats`). While a player owns a
+//!   Vault in operation, the units in their network with a tank that isn't full (`patches::Tanks`) take their turns in
+//!   the chamber's order, by the tick each came in, ties by id: the first so many, the Vaults' slots together
+//!   ([`VaultDef::slots`]), each have every tank of theirs filled a tick's refill (`TankDef::refill`,
+//!   `patches::refill`), the others wait. A unit's tanks are its turn: it has no other state, its turn done once they
+//!   are full, and over when it leaves, however full. Nothing drains a held unit's tank (its toggles went off as it
+//!   came in), so the units waiting keep their order, the first come first served. **Placeholder (not in the design:
+//!   how a turn shares a slot)**: a slot serves a whole unit, both its tanks at once. A Specter's re-arming joins the
+//!   queue.
+//! - **The buff** ([`leaves_buffed`], [`buff`]): a unit whose turn is done, out of Side A's exit path or a Tier 3
+//!   Tunnel's air exit door (`Sim::leave_network`), holds `BuffKind::NullChamber` for its duration from the tick it
+//!   comes out, whatever became of its owner's chambers since its turn was done, one it held already restarted. One out
+//!   before its turn is done leaves without, and keeps a buff it still had from before, which wears off. It ends
+//!   abruptly, as every buff does (`crate::buffs`): dropped in its last tick, the 319th after the one its unit came
+//!   out in, after that tick's hits and before its vision, so the hits of the 320th meet no reduction.
+//! - **Its effects**, while it lasts, wherever the unit is in the unit's eye ([`sight_bonus`], `vision/sight.rs`), from
+//!   the tick it comes out (`systems/combat.md > DamageModifierOrder` step 1; [`damage_factor`], in
+//!   `combat::pre_armor_multiplier`). The other readers of a type's SightRange, the auto-targeting scan
+//!   (`orders::world`) and the AttackMove reach (`orders::reach`), keep the type's. **Detection**, the design's first
+//!   effect, isn't built: detection comes after the factions' rosters.
 
 use std::collections::BTreeMap;
 
@@ -72,9 +56,9 @@ use crate::units::{Tick, seconds};
 /// queue of its own, so that one unit is served by several at once.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Service {
-    /// Its Null Chamber turn: the ticks of it done, of the turn's ([`ChamberDef::turn`]), from the tick it began.
-    /// Done, the unit is charged ([`Service::charged`]). `None` before its turn begins. Optional in files, so that a
-    /// unit with only another service's turn (the Vault's, slice M6-SB) saves without it.
+    /// Its Null Chamber turn: the ticks of it done, of the turn's ([`ChamberDef::turn`]), from the tick it began. Done,
+    /// the unit is charged ([`Service::charged`]). `None` before its turn begins. Optional in files, so that a unit
+    /// with only another service's turn (the Vault's) saves without it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chamber: Option<Progress>,
 }
@@ -103,10 +87,8 @@ impl StateHash for Service {
     }
 }
 
-/// Whether a unit of `kind` is manned, so that it takes its turns and holds the buff
-/// (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`: "**Manned units**: all Syndicate units
-/// except satellites (infantry, vehicles, and crewed aircraft)"): a Syndicate unit type's but a satellite's
-/// (`UnitDef::satellite`: the Prism).
+/// Whether a unit of `kind` is manned, so that it takes its turns and holds the buff: a Syndicate unit type's but a
+/// satellite's (`UnitDef::satellite`: the Prism).
 pub fn manned(kind: ObjectKind) -> bool {
     let def = kind.def();
     def.unit.as_ref().is_some_and(|unit| !unit.satellite) && def.faction == Some(Faction::Syndicate)
@@ -124,14 +106,14 @@ fn chamber_of(kind: ObjectKind) -> Option<&'static ChamberDef> {
     kind.def().structure.as_ref()?.chamber.as_ref()
 }
 
-/// How long the Null Chamber exit buff lasts, ticks: "duration **20 s**" (`ChamberDef::duration`), 320.
+/// How long the Null Chamber exit buff lasts, ticks (`ChamberDef::duration`), 320.
 pub(crate) fn duration() -> Tick {
     seconds(chamber().duration)
 }
 
-/// The slots of the chambers in operation among `objects`, by owner ("each Null Chamber buffs **4 units at a
-/// time**", [`ChamberDef::slots`]): together, for the network. A player who owns none has none; a chamber under
-/// construction, and one left neutral by its lost Tunnel, serve no one.
+/// The slots of the chambers in operation among `objects`, by owner ([`ChamberDef::slots`]): together, for the
+/// network. A player who owns none has none; a chamber under construction, and one left neutral by its lost Tunnel,
+/// serve no one.
 fn slots<'a>(objects: impl IntoIterator<Item = &'a Object>) -> Vec<(PlayerId, u32)> {
     let mut slots: Vec<(PlayerId, u32)> = Vec::new();
     for o in objects {
@@ -154,8 +136,7 @@ fn slots<'a>(objects: impl IntoIterator<Item = &'a Object>) -> Vec<(PlayerId, u3
 }
 
 /// Whether `held` waits for its Null Chamber turn, or takes it (module docs): a manned unit in its owner's network
-/// whose turn isn't done; not one aboard a carrier, which is in no network (`crate::carry`, design change
-/// 0432: "no Null Chamber turn").
+/// whose turn isn't done; not one aboard a carrier, which is in no network.
 fn waits(held: &Held) -> bool {
     let inside = match held.place {
         Place::Network => true,
@@ -207,8 +188,8 @@ fn vault_of(kind: ObjectKind) -> Option<&'static VaultDef> {
     kind.def().structure.as_ref()?.vault.as_ref()
 }
 
-/// The slots of the Vaults in operation among `objects`, by owner ("each Vault re-arms or recharges **2 units
-/// at a time**", [`VaultDef::slots`]): together, for the network, as the chambers' ([`slots`]).
+/// The slots of the Vaults in operation among `objects`, by owner ([`VaultDef::slots`]): together, for the network,
+/// as the chambers' ([`slots`]).
 fn vault_slots<'a>(objects: impl IntoIterator<Item = &'a Object>) -> Vec<(PlayerId, u32)> {
     let mut slots: Vec<(PlayerId, u32)> = Vec::new();
     for o in objects {
@@ -276,7 +257,7 @@ fn vaults(objects: &BTreeMap<ObjectId, Object>, held: &mut BTreeMap<ObjectId, He
 }
 
 /// Whether `held`, coming out of its network now, leaves buffed (module docs): its Null Chamber turn is done, with or
-/// without a chamber of its owner's left (design change 0463: "**A finished turn always buffs**").
+/// without a chamber of its owner's left.
 pub(crate) fn leaves_buffed(held: &Held) -> bool {
     held.service.charged()
 }
@@ -292,14 +273,14 @@ pub fn buffed(o: &Object) -> bool {
     !o.buffs.is_empty() && (o.buffs.iter()).any(|buff| buff.ability == BuffKind::NullChamber)
 }
 
-/// What `o`'s Null Chamber exit buff adds to its SightRange, grid units (module docs): "**+2 grid units SightRange**"
-/// ([`ChamberDef::sight`]) while it holds one, else 0.
+/// What `o`'s Null Chamber exit buff adds to its SightRange, grid units (module docs) ([`ChamberDef::sight`]) while it
+/// holds one, else 0.
 pub fn sight_bonus(o: &Object) -> f32 {
     if buffed(o) { chamber().sight } else { 0.0 }
 }
 
-/// The pre-armor multiplier `o`'s Null Chamber exit buff gives the hits against it (module docs): "damage taken =
-/// Attack Damage × (1 − reduction) − armor", 0.8 while it holds one ([`ChamberDef::reduction`]), else 1.
+/// The pre-armor multiplier `o`'s Null Chamber exit buff gives the hits against it (module docs), 0.8 while it holds
+/// one ([`ChamberDef::reduction`]), else 1.
 pub fn damage_factor(o: &Object) -> f32 {
     if buffed(o) { 1.0 - chamber().reduction } else { 1.0 }
 }

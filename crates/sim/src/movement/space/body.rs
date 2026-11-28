@@ -1,6 +1,6 @@
 //! What the movement step holds of a unit: [`Body`], and how its Silhouette lies if it turns with its facing
-//! ([`Oriented`]) — `docs/movement.md > 6.1`, `docs/movement.md > 3`. The two types alone, split out of `super` (plan
-//! decision T28); their code is there, with the grid's and the geometry's.
+//! ([`Oriented`]) — `docs/movement.md > 6.1`, `docs/movement.md > 3`. The two types alone, split out of `super`
+//! ). Their code is in `super`, with the grid's and the geometry's.
 
 use glam::Vec2;
 
@@ -36,11 +36,9 @@ pub(crate) struct Body {
     pub progress: Option<Tick>,
     /// For a unit whose latest move ended `Arrived`: that move's order group (`Mover::group`).
     pub arrived_with: Option<u32>,
-    /// Whether it steps aside for a blocked unit of its owner (`super::yielding::can_yield`, design changes 0022
-    /// and 0023).
+    /// Whether it steps aside for a blocked unit of its owner.
     pub yields: bool,
-    /// Whether it is a Drone on a Gather job (`orders::gather::on_gather_job`, design change 0106): two such
-    /// bodies don't collide ([`blocks`](super::blocks)).
+    /// Whether it is a Drone on a Gather job: two such bodies don't collide ([`blocks`](super::blocks)).
     pub gathers: bool,
     /// Whether those waiting behind it share its `progress` (`super::stuck::leads`): it has got on since
     /// its leg began.

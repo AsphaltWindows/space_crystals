@@ -1,8 +1,8 @@
 //! Scripted build orders, for tests that play an opening the way a player would: with the player's own
-//! `Command::Construction` and `Command::Production`, through the command gate, never with debug commands. The
-//! economy oracle (`tests/economy_oracle/`) checks `factions/gdo/economy.md > Opening Economy Baseline` with them,
-//! and the golden game `gdo_opening` (`tests/golden/gdo.rs`) plays one. A Colonists player's line
-//! ([`super::colonists`], slice M3-K1) pays for its Drones, Sabres and Warp Ins through one.
+//! `Command::Construction` and `Command::Production`, through the command gate, never with debug commands. The economy
+//! oracle (`tests/economy_oracle/`) checks `factions/gdo/economy.md > Opening Economy Baseline` with them, and the
+//! golden game `gdo_opening` (`tests/golden/gdo.rs`) plays one. A Colonists player's line ([`super::colonists`]) pays
+//! for its Drones, Sabres and Warp Ins through one.
 //!
 //! A [`BuildOrder`] is a player's tracks, in priority order; a track is a sequence of [`Order`]s, each a building
 //! for one of the player's constructors to construct, a unit for one of their producers to train, or a building for
@@ -18,17 +18,16 @@
 //!    first object of the order's `by` kind, by id; a constructor or producer that came into the game in a tick
 //!    takes orders from the next (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`).
 //!
-//! An order waits for the orders before it in its track; the tracks don't wait for each other, but the earlier ones
-//! get the money first. A track's orders may go to different builders: a line of one track is the design's "Plate,
-//! Generator, Generator, Barracks". Every order a build order issues is one the gate takes: it pays from a bank that
-//! nothing else in the tick draws on, as mining and deliveries pay only after the commands.
+//! An order waits for the orders before it in its track; the tracks don't wait for each other, but the earlier ones get
+//! the money first. A track's orders may go to different builders: a line of one track is the design's. Every order a
+//! build order issues is one the gate takes: it pays from a bank that nothing else in the tick draws on, as mining and
+//! deliveries pay only after the commands.
 //!
-//! [`Books`] keep a player's accounts for a step: the bank's change must be what the plates mined (read off the
-//! patches under them, not off the bank) and what the workers delivered (the step's `SimEvent::ResourcesDelivered` of
-//! Space Crystals, plan decision T27: "books that count drop-offs"; a delivery of Supplies goes to another bank), less
-//! what the step's orders paid, plus the refunds in Space Crystals the step's events report ([`refund_in`]: those of
-//! a Cults building's Build and site, slice M5-E, and of an expansion, slice M4-F, among them; a Tunnel's are in
-//! Supplies, `syndicate::SupplyBooks`).
+//! [`Books`] keep a player's accounts for a step: the bank's change must be what the plates mined (read off the patches
+//! under them, not off the bank) and what the workers delivered (the step's `SimEvent::ResourcesDelivered` of Space
+//! Crystals; a delivery of Supplies goes to another bank), less what the step's orders paid, plus the refunds in Space
+//! Crystals the step's events report ([`refund_in`]: those of a Cults building's Build and site, and of an expansion,
+//! among them; a Tunnel's are in Supplies, `syndicate::SupplyBooks`).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -304,12 +303,10 @@ pub(crate) fn owned(sim: &Sim, player: PlayerId) -> BTreeSet<ObjectId> {
         .collect()
 }
 
-/// What event `e` gives back in `resource` to the player who owned `own` as the step started ([`owned`]), if it
-/// reports a refund for one of them: a construction's, a production's or a Warp In's (`economy::Refund`), and an
-/// expansion's, by its Tunnel, in Space Crystals; a Build order's that went before its site
-/// started, and a cancelled site's, in the resource of its price (`construction::site::BuildPrice`: a Tunnel's
-/// Supplies, design change 0233; a Cults building's Space Crystals, slice M5-E); an upgrade's, in Supplies (design
-/// change 0232).
+/// What event `e` gives back in `resource` to the player who owned `own` as the step started ([`owned`]), if it reports
+/// a refund for one of them: a construction's, a production's or a Warp In's (`economy::Refund`), and an expansion's,
+/// by its Tunnel, in Space Crystals; a Build order's that went before its site started, and a cancelled site's, in the
+/// resource of its price; an upgrade's, in Supplies.
 pub(crate) fn refund_in(e: &SimEvent, resource: Resource, own: &BTreeSet<ObjectId>) -> Option<u32> {
     let (by, paid_in, refund) = match *e {
         SimEvent::ConstructionCancelled {

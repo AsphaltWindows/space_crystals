@@ -1,9 +1,9 @@
-//! The golden game of slice M4-O (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`; the Director's note on the goldens):
-//! test throwers in a fight (`combat::testing`), so that projectiles, their blasts and an Attack Ground are pinned by
-//! state hash as the units' games are (`tests/golden/`). It is a unit test, not one of those: the test defs exist only
-//! in the sim's own tests (`defs::test_defs`). Its replay is blessed in `tests/golden/test_defs/`, beside the others
-//! and out of the client's way, which plays back every replay of `tests/golden/` with the game's own types. The same
-//! command re-blesses it: `SC_BLESS=1 cargo test -p sc_sim golden`.
+//! The golden game of (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`; the Director's
+//! note on the goldens): test throwers in a fight (`combat::testing`), so that projectiles, their blasts and an Attack
+//! Ground are pinned by state hash as the units' games are (`tests/golden/`). It is a unit test, not one of those: the
+//! test defs exist only in the sim's own tests (`defs::test_defs`). Its replay is blessed in `tests/golden/test_defs/`,
+//! beside the others and out of the client's way, which plays back every replay of `tests/golden/` with the game's own
+//! types. The same command re-blesses it: `SC_BLESS=1 cargo test -p sc_sim golden`.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -53,10 +53,10 @@ fn order(player: PlayerId, units: &[u32], kind: OrderKind) -> PlayerCommand {
 
 /// Player 1's three throwers (1 to 3, the Guard with the test grenade) and a Peacekeeper of theirs ahead of them (4);
 /// player 2's Hideout (5), out of sight in the north-east, and four Peacekeepers (6 to 9) holding a line, three of them
-/// close together. Thrower 1 attacks the ground over the Hideout, which it doesn't see, and keeps shelling it (an
-/// Attack Ground keeps firing, design change 0293): its fifth grenade destroys the Hideout, player 2's last structure,
-/// which defeats player 2, and it shells the empty ground on to the end. The others fight by themselves, their grenades
-/// locked where the Peacekeepers stand, player 1's own Peacekeeper among them when it walks in.
+/// close together. Thrower 1 attacks the ground over the Hideout, which it doesn't see, and keeps shelling it: its
+/// fifth grenade destroys the Hideout, player 2's last structure, which defeats player 2, and it shells the empty
+/// ground on to the end. The others fight by themselves, their grenades locked where the Peacekeepers stand, player 1's
+/// own Peacekeeper among them when it walks in.
 fn record() -> Replay {
     let scenario = ScenarioBuilder::new(&format!("{}\n", ".".repeat(24)).repeat(12))
         .faction(P2, Faction::Syndicate)

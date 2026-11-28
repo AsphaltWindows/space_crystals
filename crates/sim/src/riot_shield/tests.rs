@@ -65,9 +65,8 @@ fn unit(kind: ObjectKind, up: u32) -> Object {
     }
 }
 
-/// Design change 0173: the two types share one shield, which names them; the Peacekeeper starts with it down, the
-/// Peacekeeper (Shielded) with it up. `factions/gdo/units/peacekeeper.md > Toggle time`: 6 frames, a placeholder
-/// that "should stay under half a second".
+/// the two types share one shield, which names them; the Peacekeeper starts with it down, the Peacekeeper (Shielded)
+/// with it up. `factions/gdo/units/peacekeeper.md > Toggle time`: 6 frames, a placeholder that.
 #[test]
 fn both_types_carry_the_one_shield() {
     let def = |kind: ObjectKind| *kind.def().unit.as_ref().unwrap().riot_shield.as_ref().unwrap();
@@ -80,10 +79,9 @@ fn both_types_carry_the_one_shield() {
     assert_eq!(RiotShield::fresh(SHIELDED, &shield), RiotShield { up: T });
 }
 
-/// The state is how far up the shield is; the type says which way it goes (design change 0171: "Shield state =
-/// progress 0..1 with direction"). A save edited by hand past the toggle time reads as all the way up, or as just
-/// starting down. A raise that hasn't begun while the unit is Firing or in Cooldown is deferred (design changes 0172
-/// and 0198), its shield down.
+/// The state is how far up the shield is; the type says which way it goes. A save edited by hand past the toggle time
+/// reads as all the way up, or as just starting down. A raise that hasn't begun while the unit is Firing or in Cooldown
+/// is deferred, its shield down.
 #[test]
 fn the_mode_is_the_type_and_how_far_up_the_shield_is() {
     let modes = |kind| [0, 1, T - 1, T, T + 5].map(|up| mode(&unit(kind, up)).unwrap());
@@ -138,14 +136,13 @@ fn the_mode_is_the_type_and_how_far_up_the_shield_is() {
     assert_eq!(ShieldMode::Raised.progress(0), 1.0);
 }
 
-/// `factions/gdo/units/peacekeeper.md > Riot Shield` and design change 0171 (`factions/gdo/units/peacekeeper.md >
-/// During the toggle`): half speed and no attacking from the start of a raise to the end of a lowering, the damage
-/// reduction only all the way up. The Shielded type moves at its own MaxSpeed, the Peacekeeper's halved; a Peacekeeper
-/// on its way down at the same speed, by its speed factor. Which way the shield goes is the unit's type (design change
-/// 0198: "The type, and so the SelectionGroup, switches **at the press**"): up, or on its way up, on the Peacekeeper
-/// (Shielded) alone ([`mode`]). A Peacekeeper (Shielded) whose raise waits for its shot has its shield down: no damage
-/// reduction, the Peacekeeper's speed (its attack holds it still), and no new attack, the one under way landing
-/// (`combat::step`).
+/// `factions/gdo/units/peacekeeper.md > Riot Shield` and (`factions/gdo/units/peacekeeper.md > During the toggle`):
+/// half speed and no attacking from the start of a raise to the end of a lowering, the damage reduction only all the
+/// way up. The Shielded type moves at its own MaxSpeed, the Peacekeeper's halved; a Peacekeeper on its way down at the
+/// same speed, by its speed factor. Which way the shield goes is the unit's type: up, or on its way up, on the
+/// Peacekeeper (Shielded) alone ([`mode`]). A Peacekeeper (Shielded) whose raise waits for its shot has its shield
+/// down: no damage reduction, the Peacekeeper's speed (its attack holds it still), and no new attack, the one under way
+/// landing (`combat::step`).
 #[test]
 fn the_effects_follow_the_mode() {
     let cases = [(PK, 0), (SHIELDED, 1), (SHIELDED, T), (PK, 1), (PK, T), (SHIELDED, 0)];
@@ -213,9 +210,9 @@ fn a_shield_goes_the_way_its_type_takes_it() {
     assert_eq!(seen[T as usize], [(T, 1.0), (0, 1.0)], "they stay there");
 }
 
-/// Design changes 0172 and 0198: a raise waits while the unit is Firing or in Cooldown, its shield down and its type
-/// switched, and starts in the first Modes step after; the speed follows the shield, the Peacekeeper's while it is
-/// down and the Shielded type's once it is off the ground.
+/// a raise waits while the unit is Firing or in Cooldown, its shield down and its type switched, and starts in the
+/// first Modes step after; the speed follows the shield, the Peacekeeper's while it is down and the Shielded type's
+/// once it is off the ground.
 #[test]
 fn a_deferred_raise_waits_for_the_shot() {
     let mut o = unit(SHIELDED, 0);
@@ -246,8 +243,8 @@ fn a_deferred_raise_waits_for_the_shot() {
     assert_eq!(state(&objects), (ShieldMode::Raising { left: T - 1 }, 1.0));
 }
 
-/// A toggle switches the unit to the type it asks for, and a toggle the way the shield already goes asks for none;
-/// the type alone says (design change 0198: the type is the target). A type without a shield asks for none.
+/// A toggle switches the unit to the type it asks for, and a toggle the way the shield already goes asks for none; the
+/// type alone says. A type without a shield asks for none.
 #[test]
 fn a_toggle_asks_for_the_other_type_or_none() {
     assert_eq!(toggled_kind(PK, true), Some(SHIELDED));

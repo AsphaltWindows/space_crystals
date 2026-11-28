@@ -1,6 +1,5 @@
 //! The entries of a producer's queue (`crate::production`): a unit to train, every producer's, a pool building's
-//! Release (slice M5-F2, design change 0337: "Release is a new queue order type"), an Altar's augmentation order
-//! (slice M5-N1b, plan decision T70: one queue engine), or a Temple's research.
+//! Release, an Altar's augmentation order (: one queue engine), or a Temple's research.
 
 use serde::{Deserialize, Serialize};
 
@@ -12,10 +11,9 @@ use crate::ruleset::rules;
 
 /// An entry of a BuildQueue (`factions/gdo/structures/barracks.md > BarracksInstanceState`), of a pool building's
 /// TrainingQueue (`factions/cults/structures/armory.md > ArmoryInstanceState`) or of an Altar's AugmentationQueue
-/// (`factions/cults/augmentation.md > Altar > AltarInstanceState`), or of a Temple's research queue
-/// (`factions/cults/structures/temple.md > Placeholder stats`: "research queue 5"). In files a unit is its kind alone,
-/// as every entry was before Releases existed, so that the states saved then still load; a Release is `null`, an
-/// augmentation order an object with its order (`{"order": "Both"}`), and a research one with its technology
+/// (`factions/cults/augmentation.md > Altar > AltarInstanceState`), or of a Temple's research queue. In files a unit is
+/// its kind alone, as every entry was before Releases existed, so that the states saved then still load; a Release is
+/// `null`, an augmentation order an object with its order (`{"order": "Both"}`), and a research one with its technology
 /// (`{"tech": "EnhancedConstitutionL1"}`), which no kind's name can be taken for, nor each other.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -23,19 +21,12 @@ pub enum QueueEntry {
     /// A unit of this kind: produced (the Barracks' Peacekeeper, a Recruitment Hall's Recruit), or trained from the
     /// units the entry reserved (`Production::reserved`; the Armory's Militant).
     Unit(ObjectKind),
-    /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: "**Release** (user,
-    /// 2026-11-26): a **no-op order**: **free**, very fast (**4 frames**, placeholder), queued like any order; when it
-    /// completes the reserved unit walks out of the exit **unchanged** and goes to the RallyPoint".
+    /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`.
     Release,
-    /// `factions/cults/augmentation.md > Altar > Augmentation Orders`: "Queuing an order immediately deducts
-    /// its Space Crystals cost and reserves one unit of the selected type and AugmentationState from StoredUnits [...].
-    /// When an order finishes, the unit's AugmentationState is updated [...], and the unit **automatically exits** from
-    /// the exit side and moves to the RallyPoint": `order`, for the one unit the entry reserved.
+    /// `factions/cults/augmentation.md > Altar > Augmentation Orders`: `order`, for the one unit the entry reserved.
     Augment { order: AugmentOrder },
-    /// `core/tech_and_research.md > Research > Shared Rules`: "each technology has a resource cost and a
-    /// research time. The cost is deducted when the technology is queued"; "a research structure researches one
-    /// technology at a time. Additional technologies can be queued behind it and are processed in queue order": `tech`,
-    /// which reserves no unit (its staff are "not consumed").
+    /// `core/tech_and_research.md > Research > Shared Rules`: `tech`, which reserves no unit (its staff are not
+    /// consumed).
     Research { tech: Tech },
 }
 
@@ -80,9 +71,8 @@ impl QueueEntry {
         }
     }
 
-    /// Its Supplies cost at a `def` producer, paid with its Space Crystals when it is queued and refunded with
-    /// them (`Recipe::supplies`; `factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`: "**R: Build
-    /// Drone Operator** [...] deducts 100 Space Crystals and 1 Supply"): a unit's recipe's. Nothing else costs any.
+    /// Its Supplies cost at a `def` producer, paid with its Space Crystals when it is queued and refunded with them: a
+    /// unit's recipe's. Nothing else costs any.
     pub fn supplies(self, def: &ProductionDef) -> u32 {
         match self {
             QueueEntry::Unit(kind) => def.recipe(kind).map_or(0, |recipe| recipe.supplies),
@@ -90,12 +80,10 @@ impl QueueEntry {
         }
     }
 
-    /// How many units it reserves at a building that trains the units inside it (`Production::reserved`, slice M5-F2):
-    /// a unit's Unit Control cost, at least one (`factions/cults/structures/README.md > Cults Vehicles`: "a trained
-    /// unit's Unit Control cost equals the number of Recruits consumed"; plan decision T70; a Seeker 2), and one for a
-    /// Release or an augmentation order ("reserves one unit"). None for a research: its staff are "not
-    /// consumed" (`core/tech_and_research.md > Research > Faction Exceptions > Cults — research is staffed by
-    /// Recruits`).
+    /// How many units it reserves at a building that trains the units inside it (`Production::reserved`): a unit's
+    /// Unit Control cost, at least one (`factions/cults/structures/README.md > Cults Vehicles`; a Seeker 2), and one
+    /// for a Release or an augmentation order. None for a research: its staff are "not consumed"
+    /// (`core/tech_and_research.md > Research > Faction Exceptions > Cults — research is staffed by Recruits`).
     pub fn units_reserved(self) -> usize {
         match self {
             QueueEntry::Unit(kind) => ArmyResource::CultsUnitControl.cost_of(kind).max(1) as usize,

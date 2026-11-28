@@ -16,29 +16,23 @@ pub enum TileProblem {
     /// The tile's preset isn't Buildable (`core/map.md > TilePreset`; of the defaults only Plane is,
     /// `core/map.md > DefaultTilePresets`).
     NotBuildable,
-    /// An underground expansion's tile isn't Drillable ([`super::Method::Expansion`], slice M4-F;
-    /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`, design change 0239: "Every tile under it
-    /// must be Drillable (... Plane, Rugged and Cliff yes; Mountain and Water no ...)"), which it needs in place of
-    /// Buildable. The preset's flag, a custom preset's included (`core/map.md > Tile`).
+    /// An underground expansion's tile isn't Drillable, which it needs in place of Buildable. The preset's flag, a
+    /// custom preset's included (`core/map.md > Tile`).
     NotDrillable,
     /// The tile is sloped (`core/map.md > Elevation > Structures only on flat terrain`).
     NotFlat,
-    /// The tile isn't Visible to the placing player (in a game: a Direct Placement or a Warp In, design change
-    /// 0119). It is then the tile's only problem: what stands on a tile the player doesn't see, and the terrain of one
-    /// they never saw, is hidden from them (`core/vision.md > VisibilityStateEnum`), and the tile is invalid anyway.
+    /// The tile isn't Visible to the placing player. It is then the tile's only problem: what stands on a tile the
+    /// player doesn't see, and the terrain of one they never saw, is hidden from them (`core/vision.md >
+    /// VisibilityStateEnum`), and the tile is invalid anyway.
     NotVisible,
-    /// Another structure's footprint covers the tile ("no existing structure overlap"), whoever owns it: a plate on
-    /// the patch, for another plate.
+    /// Another structure's footprint covers the tile, whoever owns it: a plate on the patch, for another plate.
     Structure,
-    /// A map resource covers the tile, and the footprint isn't a plate going onto a patch (`core/entities.md >
-    /// Placement Validation > All placement methods: no buildings on resources`, design change 0096).
+    /// A map resource covers the tile, and the footprint isn't a plate going onto a patch.
     Resource,
     /// A ground unit's box overlaps the tile, whoever owns it: units are never pushed aside, and air and underground
     /// units don't count.
     Unit,
-    /// One of the placing player's pending worker builds covers the tile (`core/entities.md > Placement Validation >
-    /// Lingering build ghosts`: it "reserves the site against the owner's further placements: a new ghost overlapping
-    /// it is invalid", design change 0125): a Deploy or a Build, current or queued
+    /// One of the placing player's pending worker builds covers the tile: a Deploy or a Build, current or queued
     /// (`crate::Sim::pending_builds`). The tile's only problem on ground the player never explored
     /// ([`super::Mode::Known`]).
     Reserved,
@@ -58,8 +52,7 @@ impl TileProblem {
         TileProblem::Reserved,
     ];
 
-    /// Its bit in a tile's set of problems: a u16, room for 16 (plan decision T53, widened from a u8 that the first
-    /// eight filled).
+    /// Its bit in a tile's set of problems: a u16, room for 16.
     pub(super) const fn bit(self) -> u16 {
         1 << self as u16
     }
@@ -73,39 +66,29 @@ const _: () = assert!(TileProblem::ALL.len() <= u16::BITS as usize);
 pub enum WholeProblem {
     /// Only structures are placed this way, not units or map resources; nothing else is checked.
     NotAStructure,
-    /// No tile of the GDO building is in the build area (`factions/gdo/structures/README.md > GDOBuildArea`: "at least
-    /// 1 grid cell of the new building must be within the current build area"). A Deployment Center seeds the area and
-    /// needs none ([`super::seeds_build_area`]).
+    /// No tile of the GDO building is in the build area. A Deployment Center seeds the area and needs none
+    /// ([`super::seeds_build_area`]).
     OutsideBuildArea,
-    /// The Extraction Plate isn't exactly on a Space Crystals Patch (`factions/gdo/economy.md > ExtractionFacility >
-    /// AwaitingPlacement`: "Left-click Space Crystal Patch within GDO build area that does not already have a plate").
-    /// A patch that has a plate is the [`TileProblem::Structure`] of that plate.
+    /// The Extraction Plate isn't exactly on a Space Crystals Patch. A patch that has a plate is the
+    /// [`TileProblem::Structure`] of that plate.
     NotOnPatch,
-    /// A cell of the Tunnel Area that the Tunnel would have at Tier 1 lies past the map's edge (slice M4-B;
-    /// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area`, design change
-    /// 0242: "a Tunnel can only be placed if every cell of its Tunnel Area is on the map and Drillable ... So no Tunnel
-    /// near the map edge (closer than its area reaches)"). The map's edge is known: this counts on ground never
-    /// explored too ([`super::Mode::Known`]). The rule is in `placement/tunnel_area.rs`.
+    /// A cell of the Tunnel Area that the Tunnel would have at Tier 1 lies past the map's edge. The map's edge is
+    /// known: this counts on ground never explored too ([`super::Mode::Known`]). The rule is in
+    /// `placement/tunnel_area.rs`.
     TunnelAreaOffMap,
-    /// A cell of that area lies on ground that isn't Drillable (0242: "no Water or Mountain"): a preset without the
-    /// flag, a custom one included (`core/map.md > Tile`: "Any combination of properties is valid"). In
-    /// [`super::Mode::Known`] only on ground the player has explored ("never-explored tiles pass on the ghost").
+    /// A cell of that area lies on ground that isn't Drillable: a preset without the flag, a custom one included. In
+    /// [`super::Mode::Known`] only on ground the player has explored.
     TunnelAreaNotDrillable,
     /// The Tunnel Area that the Tunnel would have at Tier 1 overlaps the Tunnel Area of another Tunnel, any player's, a
-    /// site included, at that Tunnel's tier (slice M4-E; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area
-    /// Non-Overlap Rule`, design change 0237: "Every player's Tunnels count"; design change 0289 point 3), or the Tier
-    /// 1 area of one of the placing player's lingering Tunnel ghosts (0289 point 2). In [`super::Mode::Known`] another
-    /// player's Tunnel counts as the player knows it, "their remembered position and their tier as last seen". The
-    /// rule is in `placement/tunnel_overlap.rs`.
+    /// site included, at that Tunnel's tier, or the Tier 1 area of one of the placing player's lingering Tunnel ghosts.
+    /// In [`super::Mode::Known`] another player's Tunnel counts as the player knows it. The rule is in
+    /// `placement/tunnel_overlap.rs`.
     TunnelAreaOverlap,
-    /// An underground expansion doesn't lie wholly inside the Tunnel Area it is placed in
-    /// ([`super::Method::Expansion`], slice M4-F; `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`:
-    /// "The expansion must fit entirely within the Tunnel Area"): that of the Tunnel building it, at its current tier;
-    /// for a Starting Layout's, the Tier 1 Tunnel Area of a Tunnel of the same layout (slice M4-B;
-    /// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: "One pre-built **Tier 1 Tunnel** containing one
-    /// pre-built **Hideout**"; `factions/syndicate/structures/README.md > Tunnel Expansions`: "Underground buildings
-    /// constructed within a Tunnel's Tunnel Area"), as a layout's Extraction Plates must lie in the build area of its
-    /// Deployment Center ([`super::check_layout`]).
+    /// An underground expansion doesn't lie wholly inside the Tunnel Area it is placed in: that of the Tunnel building
+    /// it, at its current tier; for a Starting Layout's, the Tier 1 Tunnel Area of a Tunnel of the same layout
+    /// (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`; `factions/syndicate/structures/README.md >
+    /// Tunnel Expansions`), as a layout's Extraction Plates must lie in the build area of its Deployment Center
+    /// ([`super::check_layout`]).
     OutsideTunnelArea,
 }
 

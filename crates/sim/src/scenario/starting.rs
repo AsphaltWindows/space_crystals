@@ -1,20 +1,16 @@
-//! Starting Conditions (slice M2-F1, plan decision T11): what each faction starts a game with
-//! (`factions/gdo/economy.md > Starting Conditions`, `factions/colonists/economy.md > Starting Conditions`,
-//! `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`), and what that means for a map's Starting Layouts
-//! (`core/map_editor.md > Starting Layouts`).
+//! Starting Conditions: what each faction starts a game with (`factions/gdo/economy.md > Starting Conditions`,
+//! `factions/colonists/economy.md > Starting Conditions`, `factions/syndicate/tunnels.md > Tunnel > Starting
+//! Conditions`), and what that means for a map's Starting Layouts (`core/map_editor.md > Starting Layouts`).
 //!
-//! - **The table** ([`StartingConditions::of`]) lives in the sim, one for every faction (plan decision T63): the
-//!   GDO's, the Colonists', the Syndicate's and the Cults' (slice M5-B, which ended T11's
-//!   staging: no faction is "not implemented yet" any more).
+//! - **The table** ([`StartingConditions::of`]) lives in the sim, one for every faction: the GDO's, the Colonists', the
+//!   Syndicate's and the Cults' (which ended T11's staging: no faction is any more).
 //! - **Game start**: a player's banks start at their faction's Starting Conditions (`crate::Sim::try_new`), and their
 //!   objects are those of their faction's Starting Layout at their slot (`Scenario::start_objects`), the Cults'
 //!   starting units with their layout's Recruitment Hall as their lineage (`factions/cults/economy.md > Starting
 //!   Conditions`).
-//! - **Skirmish Default restriction** (`core/map_editor.md > Starting Layouts > Skirmish Default restriction`, design
-//!   changes 0009 and 0012; checked by `MapDef::validate`): on a Skirmish Default map a layout holds only its
-//!   faction's Starting Conditions objects, at most as many of each kind as they do
-//!   ([`ScenarioProblem::LayoutExtra`]), and every faction's layout is complete at every start
-//!   ([`ScenarioProblem::LayoutMissing`]).
+//! - **Skirmish Default restriction**: on a Skirmish Default map a layout holds only its faction's Starting Conditions
+//!   objects, at most as many of each kind as they do ([`ScenarioProblem::LayoutExtra`]), and every faction's layout is
+//!   complete at every start ([`ScenarioProblem::LayoutMissing`]).
 //! - **Outdated layouts** (`core/map_editor.md > Outdated layouts`) are derived, never stored, so the map format stays
 //!   at version 3 (T11): a layout is outdated when it holds objects but not exactly its faction's current Starting
 //!   Conditions ([`StartingConditions::is_outdated`], [`MapDef::outdated_layouts`]).
@@ -47,9 +43,8 @@ pub struct StartingConditions {
     pub primary: ObjectKind,
 }
 
-/// `factions/gdo/economy.md > Starting Conditions`: "One pre-built Deployment Center", "One pre-built Extraction
-/// Facility", "Two Extraction Plates already placed on Space Crystals patches"; "Starting resources: 100 Space
-/// Crystals", "Starting Supplies: 1". The starting power, +9, follows from the objects (`crate::economy::power`).
+/// `factions/gdo/economy.md > Starting Conditions`. The starting power, +9, follows from the objects
+/// (`crate::economy::power`).
 static GDO: StartingConditions = StartingConditions {
     objects: &[
         (ObjectKind::DeploymentCenter, 1),
@@ -58,15 +53,13 @@ static GDO: StartingConditions = StartingConditions {
     ],
     crystals: 100,
     supplies: 1,
-    // `core/camera.md > Starting Position`: "GDO: Deployment Center".
+    // `core/camera.md > Starting Position`.
     primary: ObjectKind::DeploymentCenter,
 };
 
-/// `factions/colonists/economy.md > Starting Conditions`: "one pre-built Egress Node, one pre-built Robo Portal [...]
-/// and **four Drones**"; "Starting resources: **100 Space Crystals**". The Colonists have no Supplies, so 0; their
-/// "Starting Alloys, Essence and Flux: **0**" are every player's (`crate::Player::starting`, plan decision T21). The
-/// two structures "are already-Warped-In": each provides its 5 Beacon Capacity from the start (`crate::economy::
-/// army`), 10 in all, of which the Drones use 4.
+/// `factions/colonists/economy.md > Starting Conditions`. The Colonists have no Supplies, so 0; their are every
+/// player's (`crate::Player::starting`). The two structures: each provides its 5 Beacon Capacity from the start
+/// (`crate::economy:: army`), 10 in all, of which the Drones use 4.
 static COLONISTS: StartingConditions = StartingConditions {
     objects: &[
         (ObjectKind::EgressNode, 1),
@@ -75,14 +68,12 @@ static COLONISTS: StartingConditions = StartingConditions {
     ],
     crystals: 100,
     supplies: 0,
-    // `core/camera.md > Starting Position`: "Colonists: starting Robo Portal".
+    // `core/camera.md > Starting Position`.
     primary: ObjectKind::RoboPortal,
 };
 
-/// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: "One pre-built **Tier 1 Tunnel**
-/// containing one pre-built **Hideout**", "One **Agent**", "**1 Supply** (enough for the 2nd Tunnel, which costs 1
-/// Supply)", "Starting Space Crystals: **100** (same as GDO and the Colonists)". The Tunnel is at Tier 1 as every new
-/// one is (`crate::tunnel::BASE_TIER`); the layout puts the Hideout inside its Tunnel Area (`crate::placement::
+/// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`, "One **Agent**". The Tunnel is at Tier 1 as every
+/// new one is (`crate::tunnel::BASE_TIER`); the layout puts the Hideout inside its Tunnel Area (`crate::placement::
 /// check_layout`). Tunnel Space follows from the objects (`crate::economy::army`): 48 tunnel-region cells less the
 /// Hideout's 4, so 11, of which the Agent uses 1.
 static SYNDICATE: StartingConditions = StartingConditions {
@@ -93,15 +84,13 @@ static SYNDICATE: StartingConditions = StartingConditions {
     ],
     crystals: 100,
     supplies: 1,
-    // `core/camera.md > Starting Position`: "Syndicate: starting Tunnel".
+    // `core/camera.md > Starting Position`.
     primary: ObjectKind::Tunnel,
 };
 
-/// `factions/cults/economy.md > Starting Conditions`: "One pre-built **Recruitment Hall**", "One
-/// pre-built **Storage**", "Six **Recruits**, all belonging to the starting Recruitment Hall (they count toward its
-/// LocalUnitControlUsage — see RecruitmentHall > Unit Control Tracking)", "**0 Space Crystals**". The Cults have no
-/// Supplies, so 0. The Recruits' lineage is the Hall of their layout (`Scenario::start_objects`), so a Hall whose
-/// area is wholly Recruitable starts at 6 of its 20 and queues its seventh Recruit at once (`crate::recruitment`).
+/// `factions/cults/economy.md > Starting Conditions`. The Cults have no Supplies, so 0. The Recruits' lineage is the
+/// Hall of their layout (`Scenario::start_objects`), so a Hall whose area is wholly Recruitable starts at 6 of its 20
+/// and queues its seventh Recruit at once (`crate::recruitment`).
 static CULTS: StartingConditions = StartingConditions {
     objects: &[
         (ObjectKind::RecruitmentHall, 1),
@@ -110,12 +99,12 @@ static CULTS: StartingConditions = StartingConditions {
     ],
     crystals: 0,
     supplies: 0,
-    // `core/camera.md > Starting Position`: "Cults: starting Recruitment Hall".
+    // `core/camera.md > Starting Position`.
     primary: ObjectKind::RecruitmentHall,
 };
 
 impl StartingConditions {
-    /// `faction`'s Starting Conditions: every faction has them (plan decision T63, slice M5-B).
+    /// `faction`'s Starting Conditions: every faction has them.
     pub fn of(faction: Faction) -> &'static StartingConditions {
         match faction {
             Faction::Gdo => &GDO,
@@ -163,11 +152,11 @@ impl StartingConditions {
         self.missing(layout).is_empty() && self.extra(layout).is_empty()
     }
 
-    /// `core/map_editor.md > Starting Layouts > Outdated layouts`, derived (plan decision T11): whether `layout` holds
-    /// objects but doesn't [`match`](Self::matches) them. An empty layout is not outdated: it was never made for any
-    /// Starting Conditions ("Starting Layouts start empty", design change 0009). Being derived, the flag can't tell
-    /// a layout made for older Starting Conditions from one still being placed, nor, on a Custom map (which may hold
-    /// any objects), from one made different on purpose: T11's alternative, a stored fingerprint, would.
+    /// `core/map_editor.md > Starting Layouts > Outdated layouts`, derived: whether `layout` holds objects but doesn't
+    /// [`match`](Self::matches) them. An empty layout is not outdated: it was never made for any Starting Conditions.
+    /// Being derived, the flag can't tell a layout made for older Starting Conditions from one still being placed, nor,
+    /// on a Custom map (which may hold any objects), from one made different on purpose: T11's alternative, a stored
+    /// fingerprint, would.
     pub fn is_outdated(&self, layout: &[LayoutObject]) -> bool {
         !layout.is_empty() && !self.matches(layout)
     }
@@ -190,9 +179,8 @@ impl MapDef {
     }
 }
 
-/// The Skirmish Default restriction of one layout, `objects` of `faction` at `slot` (`core/map_editor.md > Starting
-/// Layouts > Skirmish Default restriction`, design changes 0009 and 0012): each object beyond the faction's Starting
-/// Conditions, with its index ([`ScenarioProblem::LayoutExtra`]), and each kind that it lacks
+/// The Skirmish Default restriction of one layout, `objects` of `faction` at `slot`: each object beyond the faction's
+/// Starting Conditions, with its index ([`ScenarioProblem::LayoutExtra`]), and each kind that it lacks
 /// ([`ScenarioProblem::LayoutMissing`]).
 pub(super) fn restriction(
     slot: SlotId,
@@ -261,13 +249,12 @@ mod tests {
         }
     }
 
-    /// `factions/gdo/economy.md > Starting Conditions`: a Deployment Center, an Extraction Facility, two plates and
-    /// 100 Space Crystals (Supplies 0, design change 0077); `factions/colonists/economy.md > Starting Conditions`: an
-    /// Egress Node, a Robo Portal, four Drones and 100 Space Crystals, the camera on the Robo Portal
-    /// (`core/camera.md > Starting Position`); `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: a
-    /// Tunnel, a Hideout, an Agent, 100 Space Crystals and 1 Supply, the camera on the Tunnel;
-    /// `factions/cults/economy.md > Starting Conditions` (slice M5-B, plan decision T63): a Recruitment Hall, a
-    /// Storage, six Recruits and 0 Space Crystals, the camera on the Hall.
+    /// `factions/gdo/economy.md > Starting Conditions`: a Deployment Center, an Extraction Facility, two plates and 100
+    /// Space Crystals; `factions/colonists/economy.md > Starting Conditions`: an Egress Node, a Robo Portal, four
+    /// Drones and 100 Space Crystals, the camera on the Robo Portal (`core/camera.md > Starting Position`);
+    /// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: a Tunnel, a Hideout, an Agent, 100 Space
+    /// Crystals and 1 Supply, the camera on the Tunnel; `factions/cults/economy.md > Starting Conditions`: a
+    /// Recruitment Hall, a Storage, six Recruits and 0 Space Crystals, the camera on the Hall.
     #[test]
     fn every_faction_has_starting_conditions() {
         use ObjectKind::{DeploymentCenter, Drone, EgressNode, ExtractionFacility, ExtractionPlate, RoboPortal};
@@ -330,9 +317,8 @@ mod tests {
         assert!(gdo.matches(&full), "in any order");
     }
 
-    /// Design change 0012's "if Starting Conditions change, affected layouts are flagged as outdated": a layout made
-    /// for today's GDO conditions is outdated under conditions with one more starting unit, and an empty one never
-    /// is.
+    /// 's: a layout made for today's GDO conditions is outdated under conditions with one more starting unit, and an
+    /// empty one never is.
     #[test]
     fn a_layout_made_for_other_conditions_is_outdated() {
         use ObjectKind::{DeploymentCenter, ExtractionFacility, ExtractionPlate, Peacekeeper};

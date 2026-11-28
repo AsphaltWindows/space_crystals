@@ -6,8 +6,8 @@
 //!   tethered type.
 //! - **A drone is within its leash**, edge to edge, and its battery's tick is still to come: the tether's step, after
 //!   phase 5d, the last move of the tick, made those whose end came fall.
-//! - **An operator with its drone out stood still in the tick** ("The Drone Operator **cannot move** while it has a
-//!   drone active"; `combat::may_move`), where the checker saw it a tick earlier, unless a debug command teleported it.
+//! - **An operator with its drone out stood still in the tick** (`combat::may_move`), where the checker saw it a tick
+//!   earlier, unless a debug command teleported it.
 
 use std::collections::BTreeMap;
 

@@ -10,10 +10,9 @@ fn airstrip(rotation: Rotation, flip_h: bool) -> Runway {
     Runway::of(&building(ObjectKind::Airstrip, rotation, flip_h)).expect("a runway")
 }
 
-/// `factions/cults/structures/airstrip.md > Placeholder stats`: "Size 2x4 (a runway); SymmetryType ABAC with the short
-/// sides B and C [...] a finished aircraft is placed **directly on the runway** and takes off along it toward C",
-/// wherever its sides face: the aircraft appears wholly over the runway against side B, centred across it, facing C;
-/// its run ends at the middle of side C, and with no rally point it circles 2 grid units past it.
+/// `factions/cults/structures/airstrip.md > Placeholder stats`, wherever its sides face: the aircraft appears wholly
+/// over the runway against side B, centred across it, facing C; its run ends at the middle of side C, and with no rally
+/// point it circles 2 grid units past it.
 #[test]
 fn the_runway_runs_from_side_b_to_side_c_in_all_eight_orientations() {
     // Unturned: 4 wide and 2 tall at tile (2, 1), so x 128..384 and y 64..192; B faces east, C west.

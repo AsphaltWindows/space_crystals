@@ -7,7 +7,7 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 /// The one short sidestep of a yielding unit (`systems/units.md > UnitCollision > Ground Collision > Friendly
-/// yielding`, design changes 0022 and 0023; `docs/movement.md > 6.6`): a real move through the collision step, by
+/// yielding`; `docs/movement.md > 6.6`): a real move through the collision step, by
 /// an idle unit that a blocked unit of its owner asked to make way.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Sidestep {

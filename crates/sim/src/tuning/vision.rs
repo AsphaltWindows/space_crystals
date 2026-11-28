@@ -7,13 +7,12 @@ tunables! {
     /// The tunables of vision (module docs).
     Vision;
 
-    /// `core/vision.md > Visible > Fog delay`: how many ticks a tile that leaves all of a player's
-    /// sight stays Visible before it turns Explored. "0.5 seconds (8 frames), placeholder".
+    /// `core/vision.md > Visible > Fog delay`: how many ticks a tile that leaves all of a player's sight stays Visible
+    /// before it turns Explored.
     fog_delay_ticks: Tick = 8,
 
-    /// `core/vision.md > Attacks from outside vision`: how many ticks an attacker that shot from
-    /// outside its victim's vision stays Visible to the victim's owner after each shot. "1.5 seconds (24 frames),
-    /// placeholder".
+    /// `core/vision.md > Attacks from outside vision`: how many ticks an attacker that shot from outside its victim's
+    /// vision stays Visible to the victim's owner after each shot.
     reveal_ticks: Tick = 24,
 
     /// `core/vision.md > ElevationModifier > Higher ground`, `> Lower ground`: one grid unit more, or less.

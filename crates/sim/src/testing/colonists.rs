@@ -1,29 +1,23 @@
-//! Scripted Colonists lines (slice M3-K1, plan decision T27: "a sibling of `testing::build_order`, `testing::colonists`:
-//! Train, Gather, Deploy and Warp In through the gate, with books that count drop-offs"), and the reference field
-//! that the Colonists' economy targets are measured on.
+//! Scripted Colonists lines, and the reference field that the Colonists' economy targets are measured on.
 //!
 //! A [`Colonists`] line plays a Colonists player the way a player would, with their own commands through the gate,
 //! never with debug commands. Before each step, [`Colonists::commands`] looks at the game as the last tick left it and
 //! gives the player's commands for the next tick:
 //! 1. **Gathering**, either way a player would send Drones:
 //!    - [`Colonists::gather`]: at the start, the player's Drones are sent to one patch with one command, as one
-//!      right-click sends a selection, and the occupancy rule deals them out over the field
-//!      (`factions/colonists/units/drone.md > Patch Occupancy`: "When a Drone arrives at an occupied patch, it goes
-//!      to the nearest unoccupied patch"); new Drones follow the rally point.
+//!      right-click sends a selection, and the occupancy rule deals them out over the field; new Drones follow the
+//!      rally point.
 //!    - [`Colonists::deal`]: each Drone is sent to a patch of its own, the starting ones at the start and each new
 //!      one as it comes out (unless it deploys): to the patch the fewest of the player's Drones gather now, by their
 //!      orders, the earlier of the line's patches first.
 //! 2. **Rally points**: each portal of a kind the line rallies gets its rally point once it can produce, the starting
-//!    ones at the start and a warped-in one once it is complete. A Drone rallied on a patch gathers it (design change
-//!    0136, `systems/controls/interface.md > What a rally point makes a new unit do`).
-//! 3. **Deploying** (`factions/colonists/units/drone.md`: "With 5 BeaconCapacity per Beacon and the Drone's own 1
-//!    freed when it starts deploying, each Beacon is a net +6: beyond the starting 10 BeaconCapacity, roughly every
-//!    6th Drone must deploy as a Beacon to keep Drone production going"): a Drone a portal releases deploys, at the
-//!    first of the line's sites that the deploy check takes, when the room it leaves under the player's Beacon
-//!    Capacity is at most 1 ([`room`]): the next Drone takes that 1 as it starts, and the one after it needs this
-//!    Beacon. The Drone frees its 1 as it starts deploying and its Beacon brings 5 within seconds, so a portal that
-//!    trains Drones without a break never waits for room. From the Colonists' Starting Conditions (10 Beacon
-//!    Capacity, four Drones) that is the 5th Drone made and every 6th after it: the 11th, 17th, 23rd.
+//!    ones at the start and a warped-in one once it is complete. A Drone rallied on a patch gathers it.
+//! 3. **Deploying**: a Drone a portal releases deploys, at the first of the line's sites that the deploy check takes,
+//!    when the room it leaves under the player's Beacon Capacity is at most 1 ([`room`]): the next Drone takes that 1
+//!    as it starts, and the one after it needs this Beacon. The Drone frees its 1 as it starts deploying and its Beacon
+//!    brings 5 within seconds, so a portal that trains Drones without a break never waits for room. From the Colonists'
+//!    Starting Conditions (10 Beacon Capacity, four Drones) that is the 5th Drone made and every 6th after it: the
+//!    11th, 17th, 23rd.
 //! 4. **What the player pays for** goes through a [`BuildOrder`] (`super::build_order`): Drones and Sabres trained
 //!    at the portals, buildings warped in on the Beacons, each as soon as the bank covers it and its builder is free.
 //!
@@ -31,9 +25,9 @@
 //! [`Books`](super::build_order::Books) balance a Colonists player's steps as they do a GDO player's, counting the
 //! Drones' deliveries.
 //!
-//! [`reference_field`] is `factions/gdo/economy.md > Economy Targets (GDO vs Colonists) > Reference geometry` (design
-//! change 0107) with a Colonists start on it. [`skirmish`] plays `dev_skirmish` with a Colonists line against a GDO
-//! one, for the golden games and longer runs.
+//! [`reference_field`] is `factions/gdo/economy.md > Economy Targets (GDO vs Colonists) > Reference geometry` with a
+//! Colonists start on it. [`skirmish`] plays `dev_skirmish` with a Colonists line against a GDO one, for the golden
+//! games and longer runs.
 
 pub mod skirmish;
 
@@ -255,11 +249,9 @@ impl Colonists {
     }
 }
 
-/// The room `player` has under their Beacon Capacity once the Beacons on their way are up: what is available less
-/// what is used ([`Sim::army_cap`]), plus 5 for each Beacon under deployment (`factions/colonists/economy.md > Beacon
-/// Deployment > Beacon Capacity during deployment`, design change 0112: it provides its 5 at completion), and 6 for
-/// each Drone with a Deploy order (its own 1 freed as it starts, and its Beacon's 5). 0 for a player without
-/// Beacon Capacity.
+/// The room `player` has under their Beacon Capacity once the Beacons on their way are up: what is available less what
+/// is used ([`Sim::army_cap`]), plus 5 for each Beacon under deployment, and 6 for each Drone with a Deploy order (its
+/// own 1 freed as it starts, and its Beacon's 5). 0 for a player without Beacon Capacity.
 pub fn room(sim: &Sim, player: PlayerId) -> i64 {
     let Some(cap) = sim.army_cap(player) else {
         return 0;
@@ -311,16 +303,15 @@ pub const FIELD_SITES: [TilePos; 8] = [
     TilePos::new(14, 14),
 ];
 
-/// `factions/gdo/economy.md > Economy Targets (GDO vs Colonists) > Reference geometry` (design change 0107; Q0038
-/// point 2) with player 1 playing the Colonists: 8 adjacent patches in a row at tiles (4, 3) to (11, 3), ids 1 to 8
-/// from the west; the Egress Node (id 9) on tiles (7, 6) to (8, 7), on the row's long side, centred along it, with 2
-/// grid units of open ground between its edge and the middle patches' (128 space units); the Robo Portal (id 10) on
-/// tiles (6, 11) to (9, 14), 3 tiles south of the node, out of the Drones' way; and `drones` Drones (ids 11 on) in
-/// blocks beside the node, west and east of it in turn, as `tests/gathering_soak.rs` stands them. With the four of
-/// the Starting Conditions (`factions/colonists/economy.md > Starting Conditions`: "one pre-built Egress Node, one
-/// pre-built Robo Portal [...] and four Drones"; 100 Space Crystals, `ScenarioBuilder::faction`) it is the Colonists'
-/// start on the reference field; with more, the field at a number of Drones. Player 2 has nothing. "The reference
-/// layout is only a benchmark": nothing in the game assumes it.
+/// `factions/gdo/economy.md > Economy Targets (GDO vs Colonists) > Reference geometry` with player 1 playing the
+/// Colonists: 8 adjacent patches in a row at tiles (4, 3) to (11, 3), ids 1 to 8 from the west; the Egress Node (id 9)
+/// on tiles (7, 6) to (8, 7), on the row's long side, centred along it, with 2 grid units of open ground between its
+/// edge and the middle patches' (128 space units); the Robo Portal (id 10) on tiles (6, 11) to (9, 14), 3 tiles south
+/// of the node, out of the Drones' way; and `drones` Drones (ids 11 on) in blocks beside the node, west and east of it
+/// in turn, as `tests/gathering_soak.rs` stands them. With the four of the Starting Conditions
+/// (`factions/colonists/economy.md > Starting Conditions`; 100 Space Crystals, `ScenarioBuilder::faction`) it is the
+/// Colonists' start on the reference field; with more, the field at a number of Drones. Player 2 has nothing.: nothing
+/// in the game assumes it.
 pub fn reference_field(drones: u32) -> Scenario {
     let mut builder =
         ScenarioBuilder::new(&vec![".".repeat(16); 17].join("\n")).faction(FIELD_PLAYER, Faction::Colonists);

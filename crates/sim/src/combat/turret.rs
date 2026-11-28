@@ -1,45 +1,39 @@
-//! Units' turrets — slice M5-U1, plan decision T80. A unit with TurretAttributes (`UnitDef::turret`, design change
-//! 0154: "the attack source is the turret if the unit has TurretAttributes") attacks from its turret:
-//! `systems/combat.md > TurretSource`: "The turret rotates independently to aim while the unit base is free to move and
-//! turn during all attack phases" (`super::base_is_free`). Its state is a [`TurretState`] (`AttackState::turret`).
+//! Units' turrets —. A unit with TurretAttributes attacks from its turret: `systems/combat.md > TurretSource`
+//! (`super::base_is_free`). Its state is a [`TurretState`] (`AttackState::turret`).
 //!
-//! - **Its facing** ([`TurretState::facing`]) is relative to the base's: `systems/units.md > TurretAttributes`: "The
-//!   turret is centered on the unit's facing direction, with TurnAngle split equally clockwise and counter-clockwise
-//!   from center". The base's own turn (phase 5d) carries the turret, and the turret's facing stays within ±TurnAngle/2.
+//! - **Its facing** ([`TurretState::facing`]) is relative to the base's: `systems/units.md > TurretAttributes`. The
+//!   base's own turn (phase 5d) carries the turret, and the turret's facing stays within ±TurnAngle/2.
 //! - **Its LockedTarget** ([`TurretState::locked`], `systems/controls/commands.md > TurretCommandState`) is what it
 //!   engages. The base's behaviours set it where the design does, and the turret's own behaviour scans for one while
 //!   nothing is locked, a Move's included (phase 5a, `orders::turret`).
 //! - **It turns** ([`step`]) in phase 5e, before the attack phases (`super::phases`), toward what it aims at
-//!   (`systems/controls/action_channels.md > TurretTurning`: it "applies the turret's turn rate each tick, constrained by
-//!   TurnAngle"): at most its TurnRate, the shorter way round for a full circle, never out of its arc. Not in Firing nor
-//!   in Cooldown (`systems/combat.md > AttackPhase`: their TurretSourceActions are None), and with nothing to aim at it
-//!   holds its facing (`systems/controls/action_channels.md > TurretMaintaining`).
+//!   (`systems/controls/action_channels.md > TurretTurning`: it): at most its TurnRate, the shorter way round for a
+//!   full circle, never out of its arc. Not in Firing nor in Cooldown (`systems/combat.md > AttackPhase`: their
+//!   TurretSourceActions are None), and with nothing to aim at it holds its facing
+//!   (`systems/controls/action_channels.md > TurretMaintaining`).
 //! - **It attacks** (`super::phases`): a sequence starts at its LockedTarget once its owner sees it and it is within
 //!   Range, beyond MinRange and within the arc (`systems/controls/action_channels.md > TurretAttackChannel`, whose
 //!   values are the phases); Aiming counts from then, lasts until the turret faces the target as well (within
 //!   `tuning::combat::Combat::facing_tolerance`, as a base's aim), and is cancelled once the target leaves the arc or
-//!   the range (plan decision T80). An Attack Ground's location is aimed at the same way, its turret's arc included
-//!   (`systems/controls/command_behaviors.md > AttackingLocation`: "Range/arc check is against the target location").
-//! - **A hull that aims too** ([`aims_by_hull`]): a unit whose base turns in place (a TrackedVehicle: the Hand
-//!   of Heaven, whose launcher turns 20° in all) stops where its target is in range, outside the arc as well
+//!   the range. An Attack Ground's location is aimed at the same way, its turret's arc included.
+//! - **A hull that aims too** ([`aims_by_hull`]): a unit whose base turns in place (a TrackedVehicle: the Hand of
+//!   Heaven, whose launcher turns 20° in all) stops where its target is in range, outside the arc as well
 //!   (`orders::engage`, `orders::attack_ground`), and asks phase 5d to turn its hull toward it (`Unit::aim_hull`,
 //!   `Mover::turn_to`), which spins it in place at the SpinRate of a TrackedVehicle at rest, as far as its Silhouette
 //!   stays free (`movement::turn_in_place`), until the target is inside the arc and the turret takes over. Only toward
-//!   what its base engages, and standing: a lock its turret keeps on its own (its scan's, or one an earlier order
-//!   left, on Hold or on the move) it keeps only within the arc, and its hull is its move's while it moves:
-//!   `factions/cults/units/hand_of_heaven.md > TurretAttributes`, "the launcher barely turns, so to aim at most
-//!   targets the vehicle must **stop and turn its hull** to face them". A move toward the target ("If target moves
-//!   out of range or arc: resume MovingToObject", `systems/controls/command_behaviors.md > AttackingObject` 4) heads
-//!   where its path goes, which at a building's corner may keep the target's centre out of a narrow arc all the way
-//!   in.
+//!   what its base engages, and standing: a lock its turret keeps on its own (its scan's, or one an earlier order left,
+//!   on Hold or on the move) it keeps only within the arc, and its hull is its move's while it moves:
+//!   `factions/cults/units/hand_of_heaven.md > TurretAttributes`. A move toward the target (
+//!   `systems/controls/command_behaviors.md > AttackingObject` 4) heads where its path goes, which at a building's
+//!   corner may keep the target's centre out of a narrow arc all the way in.
 //!
-//! **Not shared with the Laser Turret** (`super::structures`, plan decision T49), whose sim stays as it was: a
-//! structure has no arc and no turn rate ("it fires in any direction"), its barrel is its object's facing, which it
-//! snaps to its target, and it picks its own target in phase 5e, by the gap alone. Only the client's barrel is shared.
+//! **Not shared with the Laser Turret** (`super::structures`), whose sim stays as it was: a structure has no arc and
+//! no turn rate, its barrel is its object's facing, which it snaps to its target, and it picks its own target in phase
+//! 5e, by the gap alone. Only the client's barrel is shared.
 //!
 //! A unit's turret has no state until it first locks a target or turns: a [`TurretState`] at its default is the turret
 //! as a unit starts with it, centred with nothing locked. So the units without a turret, and the states saved before
-//! turrets existed, hash and load as they did (plan decision T65).
+//! turrets existed, hash and load as they did.
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
@@ -62,16 +56,14 @@ pub struct TurretState {
     pub locked: Option<ObjectId>,
 }
 
-/// Where an attack comes from (`systems/combat.md > AttackSource`; design change 0154), for its sequence
-/// (`super::phases::Shooter`).
+/// Where an attack comes from, for its sequence (`super::phases::Shooter`).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub(super) enum Source {
     /// `systems/combat.md > UnitBaseSource`: the whole unit turns to face its target.
     Base,
     /// `systems/combat.md > TurretSource`: its turret, of these attributes, aims (module docs).
     Turret(TurretAttrs),
-    /// A structure that attacks (plan decision T49: "A structure has no turn rate (it fires in any direction)"): it
-    /// faces its target at once (`super::structures::face`).
+    /// A structure that attacks: it faces its target at once (`super::structures::face`).
     Structure,
 }
 
@@ -90,17 +82,16 @@ pub(crate) fn attrs_of(kind: ObjectKind) -> Option<TurretAttrs> {
     kind.def().unit.as_ref()?.turret
 }
 
-/// Whether a unit of `unit`'s type aims with its hull as well as its turret (module docs): it has a turret,
-/// and its base turns in place (`UnitBaseDef::can_turn_in_place`; `factions/cults/units/hand_of_heaven.md`:
-/// "TrackedVehicle (turns in place)"). The Hand of Heaven's, today: the other turret units, the Seeker (a
-/// WheeledVehicle, whose turret turns all the way round anyway) and the Sparrow (a Glider), don't turn in place.
+/// Whether a unit of `unit`'s type aims with its hull as well as its turret (module docs): it has a turret, and its
+/// base turns in place. The Hand of Heaven's, today: the other turret units, the Seeker (a WheeledVehicle, whose turret
+/// turns all the way round anyway) and the Sparrow (a Glider), don't turn in place.
 pub(crate) fn aims_by_hull(unit: &UnitDef) -> bool {
     unit.has_turret() && unit.base_def().can_turn_in_place
 }
 
-/// Whether the arc of `attrs` is a full turn, which the turret turns round the shorter way (the Seeker's "360° (full
-/// rotation)", `factions/cults/units/seeker.md > TurretAttributes`). Technical: an arc whose gap behind is narrower
-/// than `Combat::facing_tolerance` counts as one, so that a TurnAngle of 360° converted to radians is one whatever its
+/// Whether the arc of `attrs` is a full turn, which the turret turns round the shorter way (the Seeker's,
+/// `factions/cults/units/seeker.md > TurretAttributes`). Technical: an arc whose gap behind is narrower than
+/// `Combat::facing_tolerance` counts as one, so that a TurnAngle of 360° converted to radians is one whatever its
 /// rounding.
 pub(crate) fn full_turn(attrs: &TurretAttrs) -> bool {
     attrs.turn_angle + rules().tuning.combat.facing_tolerance >= math::TAU
@@ -160,11 +151,8 @@ pub(super) fn turn(turret: &mut TurretState, attrs: &TurretAttrs, facing: f32, f
 /// facing `facing` after phase 5d: it lets go of a LockedTarget its attack can't target at all, as the phases drop
 /// such a target (gone, itself, or in a domain its TargetDomain doesn't allow), then turns toward what it aims at
 /// ([`turn`]).
-/// - **What it aims at**: an Attack Ground's location while the unit engages one
-///   (`systems/controls/command_behaviors.md > AttackingLocation`: "turret fires at location, not a unit"), else its
-///   LockedTarget, at its centre, only while its owner sees it, by the vision the last tick left
-///   (`systems/controls/commands.md > TurretCommandState > When a lock ends`, design change 0376, answering Q0137: "A
-///   turret turns only toward a lock its owner sees"; `systems/combat.md > ValidTarget` 2).
+/// - **What it aims at**: an Attack Ground's location while the unit engages one, else its LockedTarget, at its centre,
+///   only while its owner sees it, by the vision the last tick left.
 /// - Not while the phase it starts the tick in is Firing or Cooldown (`systems/combat.md > AttackPhase`:
 ///   TurretSourceActions None); in Aiming, Reloading and with no sequence it turns (Turning).
 pub(super) fn step(state: &mut AttackState, attrs: &TurretAttrs, facing: f32, shooter: &Shooter, targets: &Targets) {

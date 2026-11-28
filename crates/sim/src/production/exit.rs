@@ -1,45 +1,40 @@
-//! The exit doorways — `core/entities.md > Structure Type > Exit Doorway` and the portals' energy
-//! doorway (design change 0145, `factions/colonists/structures/README.md > Portals > Portal Exits (energy doorway)`):
-//! where a producing structure releases its units and a building that holds units lets them out, and
-//! the one case in which a unit's box may overlap a structure.
+//! The exit doorways — `core/entities.md > Structure Type > Exit Doorway` and the portals' energy doorway: where a
+//! producing structure releases its units and a building that holds units lets them out, and the one case in which a
+//! unit's box may overlap a structure.
 //!
 //! A building's exit rule ([`exit_rule`]: `ProductionDef::exits`, or `HoldsDef::exit` for a building that holds units
 //! and produces nothing) gives it one of two kinds of doorway ([`ExitDoor::of`]):
-//! - **A side doorway** ([`Doorway`], `ExitRule::Side`, plan decision T19): the middle of its exit side ([`Door`]),
-//!   the side lettered as the rule says (the Barracks' B) wherever it faces once the building is placed
-//!   (`crate::sides::sides`). The unit "appears half inside the building": its centre on the exit side
-//!   ([`Door::spot`]). A building with several exit sides (`ExitRule::Sides`, slice M5-C's; no type since design
-//!   change 0342 gave the Recruitment Hall one exit side, B) has a door in the middle of each, and releases each unit
-//!   through the first free one in its order ([`Doorway::order`]: the one facing the rally point, the bottom one
-//!   without a rally point, then clockwise; **Placeholder (not in the design: no building has several exit sides
-//!   now)**). A unit in the doorway is in the door whose side it is nearest
-//!   ([`Doorway::door_at`]), and leaves through that side alone. The Garrison's one door (`ExitRule::AtOnce`)
-//!   is a side doorway too, which everyone it lets out comes out of at once (`Sim::step_holding`).
+//! - **A side doorway** ([`Doorway`], `ExitRule::Side`): the middle of its exit side ([`Door`]), the side lettered as
+//!   the rule says (the Barracks' B) wherever it faces once the building is placed (`crate::sides::sides`). The unit:
+//!   its centre on the exit side ([`Door::spot`]). A building with several exit sides has a door in the middle of each,
+//!   and releases each unit through the first free one in its order ([`Doorway::order`]: the one facing the rally
+//!   point, the bottom one without a rally point, then clockwise; **Placeholder (not in the design: no building has
+//!   several exit sides now)**). A unit in the doorway is in the door whose side it is nearest ([`Doorway::door_at`]),
+//!   and leaves through that side alone. The Garrison's one door (`ExitRule::AtOnce`) is a side doorway too, which
+//!   everyone it lets out comes out of at once (`Sim::step_holding`).
 //! - **An energy doorway** ([`EnergyDoorway`], `ExitRule::Centre`, `energy.rs`): the unit materializes at the centre
 //!   and moves straight out along a heading that leaves through an open side.
-//! - **No doorway** for a runway's aircraft ([`Runway`], `ExitRule::Runway`, `runway.rs`): they appear over its
-//!   `from` end and take off along it (`core/entities.md > Structure Type > Exit Doorway`: "Aircraft [...] are not
-//!   covered by this rule"). The runway's building holds units, which it lets out on the ground through its own exit's
-//!   doorway ([`exit_rule`]: the Airstrip's ejected and released Recruits, out of side C).
+//! - **No doorway** for a runway's aircraft ([`Runway`], `ExitRule::Runway`, `runway.rs`): they appear over its `from`
+//!   end and take off along it. The runway's building holds units, which it lets out on the ground through its own
+//!   exit's doorway ([`exit_rule`]: the Airstrip's ejected and released Recruits, out of side C).
 //!
 //! - **The exception** ([`ExitDoor::allows`], [`ExitDoor::box_clear`]): while a released unit (`Mover::exit` names the
 //!   building) still overlaps the footprint, the footprint's tiles don't block it, but for ground under them that the
-//!   unit can't stand on (slice M5-Z1, `Frame::blocks`: the building lets it overlap the building, not that ground,
-//!   so that it never stands there once the building is gone). It may only come out: never deeper in (out of a side
-//!   doorway: inside only within the exit side's span, so it leaves through that side and no other; out of an energy
-//!   doorway: never closer to the centre). Every other blocked tile blocks it as ever. Once its box is clear of the
-//!   footprint the exception ends for good ("once the unit is fully out, it can't re-enter").
+//!   unit can't stand on (`Frame::blocks`: the building lets it overlap the building, not that ground, so that it never
+//!   stands there once the building is gone). It may only come out: never deeper in (out of a side doorway: inside only
+//!   within the exit side's span, so it leaves through that side and no other; out of an energy doorway: never closer
+//!   to the centre). Every other blocked tile blocks it as ever. Once its box is clear of the footprint the exception
+//!   ends for good.
 //! - **Occupied**: a doorway is occupied while a unit the building released is still in it; the next finished unit
 //!   waits inside meanwhile (`Sim::release_unit`), and so does the next unit Eject All lets out (`Sim::release_held`).
 //!   With several exit sides, a door is occupied while such a unit is in it, and the building waits only while every
-//!   door is (`core/entities.md > Structure Type > Exit Doorway`: "a side whose doorway is occupied counts as blocked,
-//!   and the building pauses only when every eligible doorway is occupied"); at most one unit is in each door.
+//!   door is; at most one unit is in each door.
 //!
 //! **Reading of the design, to confirm** (reported to the Director): point 1 says the unit appears half inside and
-//! that "nothing else can overlap a building", and the verification has a unit appear although an enemy unit, or
-//! another building, stands flush against the exit side. Half inside, it would overlap that unit or building. So
-//! the unit appears as far out as there is room, at most half: with something right in front of the doorway it
-//! stands fully inside, against the exit side ([`Door::spot`] with a negative `out`).
+//! that, and the verification has a unit appear although an enemy unit, or another building, stands flush against the
+//! exit side. Half inside, it would overlap that unit or building. So the unit appears as far out as there is room, at
+//! most half: with something right in front of the doorway it stands fully inside, against the exit side
+//! ([`Door::spot`] with a negative `out`).
 
 mod energy;
 mod runway;
@@ -91,16 +86,11 @@ impl Frame {
 
     /// Whether tile `t` blocks a unit the building released, on its class's `grid` (module docs, the exception): a
     /// solid tile **other than the footprint's**, and a tile of the footprint whose ground the unit can't stand on,
-    /// whatever stands on it (`NavGrid::is_terrain_solid`; off the map, every tile). The building lets the unit
-    /// overlap it, not the ground under it (`core/entities.md > Structure Type > Exit Doorway`, point 1: "Only the
-    /// releasing building lets a unit overlap its footprint this way"), so the unit never stands where it couldn't
-    /// once the building is gone: the ground a holder's evacuation puts its units on too (`nav::box_on_terrain`,
-    /// slice M5-F3). (Slice M5-Z1: seed 155 of the fuzz left a Recruit on a Cliff that a debug-spawned Hall had
-    /// covered; a map's custom presets can make Buildable ground that isn't Traversible, `core/map.md > Tile`: "Any
-    /// combination of properties is valid".) Design change 0374 (answering Q0134; the same section, point 6): "a
-    /// leaving unit may overlap its building, but is never released onto ground under it that it couldn't stand on
-    /// (e.g. a custom tile that is Buildable but not Traversible). Such a building **holds its finished unit**
-    /// indefinitely, as an occupied doorway. Placement doesn't prevent it".
+    /// whatever stands on it (`NavGrid::is_terrain_solid`; off the map, every tile). The building lets the unit overlap
+    /// it, not the ground under it, so the unit never stands where it couldn't once the building is gone: the ground a
+    /// holder's evacuation puts its units on too (`nav::box_on_terrain`). (seed 155 of the fuzz left a Recruit on a
+    /// Cliff that a debug-spawned Hall had covered; a map's custom presets can make Buildable ground that isn't
+    /// Traversible, `core/map.md > Tile`.).
     fn blocks(&self, grid: &NavGrid, t: TilePos) -> bool {
         if self.covers(t) {
             grid.is_terrain_solid(t)
@@ -134,9 +124,9 @@ impl Frame {
 /// movement step, the path serving and the invariants ask about a unit in it (`Mover::exit`).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum ExitDoor {
-    /// The doorway in the middle of an exit side (`ExitRule::Side`, the Barracks', design change 0080).
+    /// The doorway in the middle of an exit side.
     Side(Doorway),
-    /// The energy doorway at the centre (`ExitRule::Centre`, the portals', design change 0145).
+    /// The energy doorway at the centre.
     Centre(EnergyDoorway),
 }
 
@@ -198,12 +188,11 @@ pub struct Door {
 }
 
 /// How a `structure` type releases units: by its production's exit rule (`ProductionDef::exits`), or, if it produces
-/// none, by the exit of the units it holds (`HoldsDef::exit`, slice M5-F1: an Armory's Eject All, "Trained units and
-/// ejected Recruits exit through the exit side, one at a time through the exit doorway",
+/// none, by the exit of the units it holds (`HoldsDef::exit`, an Armory's Eject All,
 /// `factions/cults/structures/armory.md > ExitSide - opposite short side (C)`). The two agree for a type with both
-/// (`defs_are_consistent`), but for a runway's (`ExitRule::Runway`, the Airstrip's): its aircraft take off
-/// and use no doorway ([`Runway`]), so its doorway is the exit of the units it holds, which come out on the ground.
-/// `None` for a type that releases none.
+/// (`defs_are_consistent`), but for a runway's (`ExitRule::Runway`, the Airstrip's): its aircraft take off and use no
+/// doorway ([`Runway`]), so its doorway is the exit of the units it holds, which come out on the ground. `None` for a
+/// type that releases none.
 pub fn exit_rule(structure: &StructureDef) -> Option<ExitRule> {
     match (&structure.production, structure.holds) {
         (Some(production), Some(holds)) if matches!(production.exits, ExitRule::Runway { .. }) => Some(holds.exit),
@@ -240,11 +229,11 @@ impl Doorway {
     }
 
     /// The doors in the order a unit tries them (`Sim::release_unit`), the first free one taking it: the one facing
-    /// `toward`, the direction from the building's centre to its rally point, then the next ones clockwise (slice
-    /// M5-C's rule for the Hall's four sides before design change 0342; **Placeholder (not in the design: no building
-    /// has several exit sides now)**). With no direction (no rally point, or one right at the centre) the first is the
-    /// one facing south, the bottom side. The door facing `toward` is the one at the smallest angle from it, and of two
-    /// at the same angle, a rally point exactly on a diagonal, the clockwise one. With one exit side, its door alone.
+    /// `toward`, the direction from the building's centre to its rally point, then the next ones clockwise (the rule for
+    /// the Hall's four sides before **Placeholder (not in the design: no building has several exit sides now)**). With
+    /// no direction (no rally point, or one right at the centre) the first is the one facing south, the bottom side.
+    /// The door facing `toward` is the one at the smallest angle from it, and of two at the same angle, a rally point
+    /// exactly on a diagonal, the clockwise one. With one exit side, its door alone.
     pub fn order(&self, toward: Option<Vec2>) -> impl Iterator<Item = Door> + '_ {
         let toward = toward.filter(|t| *t != Vec2::ZERO).unwrap_or(Vec2::Y);
         // The doors by the direction they face, the first being the one facing `toward`: the greatest cosine, then the
@@ -332,8 +321,8 @@ impl Door {
         middle
     }
 
-    /// The point in the doorway whose centre lies `out` space units outside the exit side: 0 is "half inside the
-    /// building, at the middle of the exit side"; minus the unit's half extent is fully inside, against the side.
+    /// The point in the doorway whose centre lies `out` space units outside the exit side: 0 is; minus the unit's half
+    /// extent is fully inside, against the side.
     pub fn spot(&self, out: f32) -> Vec2 {
         self.middle() + self.outward() * out
     }

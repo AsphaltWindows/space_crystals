@@ -1,20 +1,14 @@
-//! SpeedTurnRadiusMovement — `systems/units.md > SpeedTurnRadiusMovement` ("Unit can rotate in place by spinning
-//! treads in opposite directions. Turn radius increases with speed ... Small directional adjustments at speed cost
-//! little momentum, but sharp turns require significant slowing or a complete stop"), the model of the TrackedVehicle
-//! (slice M5-V3, plan decision T85 as design change 0417 replaced its law). Like FixedTurnRadiusMovement
-//! (`super::wheeled`), whose structure it takes, it keeps the unit's speed from tick to tick (`Mover::momentum`) and
-//! replaces only the "desired direction → velocity and facing" part of a unit's tick: path following, lane seeking,
-//! the rules after the sweep, yielding and stuck detection are shared with every model (`super::follow`).
+//! SpeedTurnRadiusMovement — `systems/units.md > SpeedTurnRadiusMovement`, the model of the TrackedVehicle. Like
+//! FixedTurnRadiusMovement (`super::wheeled`), whose structure it takes, it keeps the unit's speed from tick to tick
+//! (`Mover::momentum`) and replaces only the part of a unit's tick: path following, lane seeking, the rules after the
+//! sweep, yielding and stuck detection are shared with every model (`super::follow`).
 //!
-//! **The tread law** (design change 0417, `systems/units.md > SpeedTurnRadiusMovement > The turning law`): "forward
-//! speed is their average, turning comes from their difference, and each tread's top speed is MaxSpeed". Stopped, it
-//! spins at **SpinRate = 2 × MaxSpeed ÷ TrackWidth** a tick; at speed `v` it turns at most **SpinRate × (1 − |v| ÷
-//! MaxSpeed)** ([`Tracked::rate`]), on a tightest radius of `(TrackWidth ÷ 2) × |v| ÷ (MaxSpeed − |v|)`, which is `|v|`
-//! over that rate; at MaxSpeed it can't turn at all. Backing up it turns by the same law with `|v|`. Turning costs no
-//! speed by itself.
-//! `systems/combat.md > LocomotionOrientationConstraints[SpeedTurnRadiusMovement]` calls Stationary and Stopping +
-//! Turning "unconstrained": the law at their speed is what limits them here, as 0417's Verification asks ("standing
-//! still turns 90° in about 5 frames").
+//! **The tread law**. Stopped, it spins at **SpinRate = 2 × MaxSpeed ÷ TrackWidth** a tick; at speed `v` it turns at
+//! most **SpinRate × (1 − |v| ÷ MaxSpeed)** ([`Tracked::rate`]), on a tightest radius of `(TrackWidth ÷ 2) × |v| ÷
+//! (MaxSpeed − |v|)`, which is `|v|` over that rate; at MaxSpeed it can't turn at all. Backing up it turns by the same
+//! law with `|v|`. Turning costs no speed by itself. `systems/combat.md >
+//! LocomotionOrientationConstraints[SpeedTurnRadiusMovement]` calls Stationary and Stopping + Turning "unconstrained":
+//! the law at their speed is what limits them here.
 //!
 //! **A signed speed**, as `super::wheeled`'s: forward along the facing, or backwards on a leg of the Reverse order
 //! (`Mover::reverses`). Each tick, in the order of `systems/units.md > UnitCollision > Collision Response
@@ -22,17 +16,14 @@
 //! 1. **Speed**: towards the speed the unit wants (below), by at most Acceleration a tick up (backing up too) and
 //!    Deceleration down, never above MaxSpeed (ReverseMaxSpeed backing up), each times the mover's `speed_factor`.
 //!    Moving the other way from its leg, it brakes to rest first.
-//! 2. **Turn**: towards the step it heads along, by at most the law's rate at this tick's speed, so "it turns as soon
-//!    as it is below MaxSpeed, while still braking". At rest that is a spin in place. A Silhouette turns as far as it
-//!    stays free (`World::turn`, slice M5-V1). A turn cut short is made all the same, as V2's is, backing off by what
-//!    its corners sweep (`World::back_off`), but by no more than the unit moves in the tick: its speed, or at rest
-//!    one tick's acceleration, away from its way. Else it **stops at contact**.
+//! 2. **Turn**: towards the step it heads along, by at most the law's rate at this tick's speed, so. At rest that is a
+//!    spin in place. A Silhouette turns as far as it stays free (`World::turn`). A turn cut short is made all the
+//!    same, as V2's is, backing off by what its corners sweep (`World::back_off`), but by no more than the unit moves
+//!    in the tick: its speed, or at rest one tick's acceleration, away from its way. Else it **stops at contact**.
 //! 3. **Displacement**: the speed along the heading halfway through the tick's turn, as far as tiles and units allow
 //!    (`World::shuffle`).
 //! 4. **Blocked**: a move that met something, or a turn cut short, leaves no momentum.
 //!
-//! **At rest** (`docs/movement.md > 6.12`; design change 0035: "Blocked units don't freeze; they creep and turn out of
-//! the contact"):
 //! - **A glance**, the rules' step along the face of a unit it met that doesn't move away ([`glances`]), is taken as
 //!   it is where the unit would spin to head along it: its facing kept and no speed carried, as it takes its contact
 //!   step. A glance depends on how the Silhouette lies, and a spin would turn the Silhouette into
@@ -41,7 +32,7 @@
 //! - **A spin cut short** that backing off doesn't free takes the rules' step as far as its Silhouette lies free where
 //!   the spin stopped, so it creeps along what it is pressed against; with no such step it stays.
 //!
-//! **The corner choice** ([`corner`]; T85 with 0417): the speed it takes a turn at, from full speed down to a stop and
+//! **The corner choice** ([`corner`]): the speed it takes a turn at, from full speed down to a stop and
 //! spin, the soonest whose arc fits the free space on the nav grid; for the turn now, onto the step it takes, and for
 //! the corner ahead, at its steering waypoint.
 //!
@@ -152,10 +143,9 @@ impl Tracked {
     /// sweep, at most one tick's acceleration, backwards along its heading (`World::back_off`), as step 2's spin at
     /// rest is. One that backing off doesn't free stops at contact and creeps one tick's acceleration toward `dir`, as
     /// far as its Silhouette lies free where the spin stopped (`World::clear`, `World::shuffle`): as a spin at rest cut
-    /// on a path takes the rules' step along its way (module docs), for "blocked units don't freeze; they creep and
-    /// turn out of the contact". A hull 64 × 40 centred on a tile beside a wall turns only some
-    /// 26° either way before a corner meets it. Returns where it stands then, and the unit that stopped a spin that
-    /// backing off didn't free, if a unit did rather than the tiles; `touched` is scratch.
+    /// on a path takes the rules' step along its way (module docs), for. A hull 64 × 40 centred on a tile beside a wall
+    /// turns only some 26° either way before a corner meets it. Returns where it stands then, and the unit that stopped
+    /// a spin that backing off didn't free, if a unit did rather than the tiles; `touched` is scratch.
     pub(super) fn spin(
         &self,
         from: Vec2,
@@ -220,8 +210,8 @@ impl Tracked {
     /// choice's for the turn onto it ([`Tracked::corner_speed`]). If it makes that step exactly this tick, the step is
     /// its move as the rules gave it; otherwise it moves by its speed along its heading, as far as tiles and units
     /// allow. Where the rules' step is a slide along tiles, or none, it heads for the step it asked for, as
-    /// `super::wheeled` does. A move that met something, or a turn cut short, leaves it no momentum (design change
-    /// 0035). `touched` is scratch.
+    /// `super::wheeled` does. A move that met something, or a turn cut short, leaves it no momentum. `touched` is
+    /// scratch.
     #[expect(
         clippy::too_many_arguments,
         reason = "the unit's state, split into the borrows the step holds"
@@ -281,9 +271,8 @@ impl Tracked {
         if turned.cut {
             // A turn cut short is made all the same, as a wheeled unit's is, backing off the way it came by what its
             // corners sweep (`World::back_off`), but by no more than it moves in the tick: its speed, or from rest one
-            // tick's acceleration, backing away from its way (it creeps out of the contact, design change 0035). Slow,
-            // the law turns it far more than a wheeled unit's speed does, and its corners sweep farther than it moves.
-            // Else it stops at contact.
+            // tick's acceleration, backing away from its way. Slow, the law turns it far more than a wheeled unit's
+            // speed does, and its corners sweep farther than it moves. Else it stops at contact.
             let swept =
                 math::wrap_angle(*facing - start).abs() * world.body().oriented.map_or(0.0, |o| o.half.length());
             let (most, back) = if speed != 0.0 {

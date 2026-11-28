@@ -1,7 +1,5 @@
-//! The turn of a Silhouette that turns with its facing, and the halving of a blocked step — plan decision T78;
-//! `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: "Overlap caused by the rotation itself (a
-//! corner sweeping into a wall) follows the same principle: the blocked part is discarded and the unit never ends up
-//! overlapping. The exact geometric method is a technical choice."
+//! The turn of a Silhouette that turns with its facing, and the halving of a blocked step —; `systems/units.md >
+//! UnitCollision > Collision Response (Un-sticking)`
 //!
 //! - **A turn** ([`World::turn`]) is tried whole, in parts along which its corners move at most `Movement::turn_try_su`
 //!   (4 su), so that a corner can't jump more than the tip of a unit or a tile between two tries. The first part that
@@ -12,12 +10,11 @@
 //!   rounding leaves that point inside the other, the move up to it is halved the same way ([`World::free_part`]).
 //! - A unit whose Silhouette is square turns freely: its box is the same at every facing.
 //!
-//! A turn that is cut is a blocked move: the unit's speed is zeroed, its stuck clock runs, and
-//! the unit that stopped it is its blocker, asked to yield. It doesn't stand and wait: it takes its step in the shape
-//! it has (`super::super::follow::creep_on`), for "blocked units don't freeze; they creep and turn out of the
-//! contact". The turn is tried before the move, not with it: the halving of one whole step would test only where it
-//! ends, and a long unit's corner passes through another's corner in a turn of 20°; the move is then the sweep of the
-//! shape the turn left, with every rule a move has (`docs/movement.md > 6.3`).
+//! A turn that is cut is a blocked move: the unit's speed is zeroed, its stuck clock runs, and the unit that stopped it
+//! is its blocker, asked to yield. It doesn't stand and wait: it takes its step in the shape it has
+//! (`super::super::follow::creep_on`), for. The turn is tried before the move, not with it: the halving of one whole
+//! step would test only where it ends, and a long unit's corner passes through another's corner in a turn of 20°; the
+//! move is then the sweep of the shape the turn left, with every rule a move has (`docs/movement.md > 6.3`).
 
 use glam::Vec2;
 
@@ -99,10 +96,8 @@ impl World<'_> {
         whole
     }
 
-    /// The turn of a unit that can't turn in place, cut ([`World::turn`]), made all the same with its blocked
-    /// part dropped (design change 0035, `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: "Overlap
-    /// caused by the rotation itself (a corner sweeping into a wall) follows the same principle: the blocked part is
-    /// discarded"): the unit at `pos` lies at `facing`, backed off along the unit vector `back`, the way it came, by the
+    /// The turn of a unit that can't turn in place, cut ([`World::turn`]), made all the same with its blocked part
+    /// dropped: the unit at `pos` lies at `facing`, backed off along the unit vector `back`, the way it came, by the
     /// least distance that frees its turned Silhouette, at most `most` (the depth the turn's corners sweep). A vehicle
     /// pressed nose-first against a wall so turns, pivoting about the corner that touches it, where a turn about its
     /// centre is cut to nothing by either front corner. Its body lies at `facing` from then on ([`World::mine`]), and
@@ -132,8 +127,8 @@ impl World<'_> {
 
     /// `pos` moved along `d` as far as `t` of it (`0..=1`), if that move is free (the tiles on the way, and where it
     /// ends: [`World::is_free`]); else as far as is free of it, the move halved `Movement::step_halvings` times and the
-    /// free part kept (plan decision T78). `pos` itself if none of it is. The move up to a sweep's contact with a shape
-    /// that turns (`World::up_to`): the contact is exact, but a rounding may leave its point inside.
+    /// free part kept. `pos` itself if none of it is. The move up to a sweep's contact with a shape that turns
+    /// (`World::up_to`): the contact is exact, but a rounding may leave its point inside.
     pub(super) fn free_part(&mut self, pos: Vec2, d: Vec2, t: f32) -> Vec2 {
         let tuning = &rules().tuning.movement;
         if t > 0.0 && self.free_to(pos, pos + d * t) {

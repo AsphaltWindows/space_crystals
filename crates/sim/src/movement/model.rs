@@ -1,9 +1,8 @@
 //! The movement models with momentum, which carry a unit's velocity from tick to tick (`Mover::momentum`): DragMovement
-//! (`super::drag`, slice M3-G), FixedTurnRadiusMovement (`super::wheeled`) and SpeedTurnRadiusMovement
-//! (`super::tracked`). Each replaces only the "desired
-//! direction → facing and velocity" part of a unit's tick (`docs/movement.md > 6.3`, `> 6.7`): the shared rules give
-//! it the step a unit without momentum would take (`super::follow`), and the model drives towards it. A unit of
-//! TurnRateMovement stops within the tick and has none, and a Glider flies by its own model (`super::glider`).
+//! (`super::drag`), FixedTurnRadiusMovement (`super::wheeled`) and SpeedTurnRadiusMovement (`super::tracked`). Each
+//! replaces only the part of a unit's tick (`docs/movement.md > 6.3`, `> 6.7`): the shared rules give it the step a
+//! unit without momentum would take (`super::follow`), and the model drives towards it. A unit of TurnRateMovement
+//! stops within the tick and has none, and a Glider flies by its own model (`super::glider`).
 
 use glam::Vec2;
 

@@ -1,9 +1,8 @@
-//! The expansion method (slice M4-F, `Method::Expansion`; `factions/syndicate/tunnel_menus.md > AwaitingPlacement
-//! (Expansion)`): wholly inside the Tunnel's area, on Drillable ground, with no flatness and no
-//! sight, and every structure and resource in its way, but no ground unit. No
-//! lingering ghost can be in its way either (0290: "No ghost check is needed"), so a game reserves none against it
-//! (`Sim::expansion_check`). `crates/sim/tests/expansions/` checks it in games, the truth against what the owner
-//! knows included.
+//! The expansion method (`Method::Expansion`; `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`):
+//! wholly inside the Tunnel's area, on Drillable ground, with no flatness and no sight, and every structure and
+//! resource in its way, but no ground unit. No lingering ghost can be in its way either, so a game reserves none
+//! against it (`Sim::expansion_check`). `crates/sim/tests/expansions/` checks it in games, the truth against what the
+//! owner knows included.
 
 use super::*;
 
@@ -40,9 +39,8 @@ fn hideout(map: &Map, others: &[Occupant], x: i32, y: i32) -> PlacementCheck {
     expand_in(map, Mode::Layout, &occupants, Hideout, (x, y))
 }
 
-/// `> AwaitingPlacement (Expansion)`: "The expansion must fit entirely within the Tunnel Area": inside it, at its
-/// corners, it is valid; half outside or wholly outside, it is refused as a whole, its tiles being fine. On the
-/// Tunnel's own footprint it is under a structure ("so does the Tunnel's own footprint").
+/// `> AwaitingPlacement (Expansion)`: inside it, at its corners, it is valid; half outside or wholly outside, it is
+/// refused as a whole, its tiles being fine. On the Tunnel's own footprint it is under a structure.
 #[test]
 fn an_expansion_fits_entirely_within_the_area() {
     let map = Map::new(16, 16);
@@ -65,10 +63,8 @@ fn an_expansion_fits_entirely_within_the_area() {
     assert!(on_it.tiles.iter().all(|&(_, problem)| problem == Structure));
 }
 
-/// Design change 0239: "Every tile under it must be Drillable (... Plane, Rugged and Cliff yes; Mountain and Water
-/// no ...)", in place of Buildable: on Rugged ground and on a Cliff it is valid; over Water or a Mountain inside the
-/// area, those tiles are red (0239's Verification: "a ghost over Water inside the area is red"). It is the preset's
-/// flag: a Plane-looking preset that isn't Drillable refuses it too.
+/// in place of Buildable: on Rugged ground and on a Cliff it is valid; over Water or a Mountain inside the area, those
+/// tiles are red. It is the preset's flag: a Plane-looking preset that isn't Drillable refuses it too.
 #[test]
 fn an_expansion_needs_drillable_ground() {
     let mut map = Map::from_ascii(
@@ -103,10 +99,9 @@ fn an_expansion_needs_drillable_ground() {
     assert_eq!(hideout(&map, &[], 8, 8).tiles, [(t(9, 9), NotDrillable)]);
 }
 
-/// `core/map.md > Elevation` (design change 0005: "Syndicate underground expansions (inside a Tunnel Area) may be
-/// placed on sloped tiles") and `core/entities.md > Direct Placement` ("Surface visibility is not relevant"): no tile
-/// of an expansion is ever sloped or out of sight. The method has neither rule, whatever the kind and the mode: a
-/// Generator placed so would need neither. Player 1 sees nothing of this map, which shows in a Direct Placement.
+/// `core/map.md > Elevation` and `core/entities.md > Direct Placement`: no tile of an expansion is ever sloped or out
+/// of sight. The method has neither rule, whatever the kind and the mode: a Generator placed so would need neither.
+/// Player 1 sees nothing of this map, which shows in a Direct Placement.
 #[test]
 fn an_expansion_needs_no_flat_ground_and_no_sight() {
     let ascii = "
@@ -138,11 +133,8 @@ fn an_expansion_needs_no_flat_ground_and_no_sight() {
     assert!(expand_in(map, unseen, &[], Generator, (4, 2)).is_valid());
 }
 
-/// Every structure blocks an expansion, whichever its layer and whoever owns it (design change 0240: "no expansion can
-/// be placed under any surface building, any player's"; "Own and neutral underground structures block it"), and so
-/// do the resources (0241: "a Space Crystals patch or Supply Delivery Station above blocks an expansion"); a ground
-/// unit doesn't (design change 0290, `core/entities.md > Direct Placement`'s exception: "ground units **don't** block
-/// a Syndicate expansion's placement").
+/// Every structure blocks an expansion, whichever its layer and whoever owns it, and so do the resources; a ground unit
+/// doesn't.
 #[test]
 fn structures_and_resources_block_an_expansion_and_ground_units_dont() {
     let map = Map::new(16, 16);

@@ -1,6 +1,6 @@
-//! What of a ruleset is its structure (plan decision T66, `Ruleset::structural_diff`): what a running game's state is
-//! built on, so that `DebugCommand::SetRules` can't change it live (it needs a new game). The rule is one for every
-//! field of every def, base, faction rule and tunable, those of later slices included:
+//! What of a ruleset is its structure: what a running game's state is built on, so that `DebugCommand::SetRules` can't
+//! change it live (it needs a new game). The rule is one for every field of every def, base, faction rule and tunable,
+//! and the rule has no exceptions:
 //!
 //! - **Numbers aren't structure:** every integer and float, whatever it counts (a cost, a time, a range, a capacity, a
 //!   queue's length), applies at once. Names aren't either: the strings, which only label.
@@ -43,8 +43,7 @@ impl fmt::Display for RuleField {
 
 /// The non-number fields that aren't structure, by struct (or enum) and field, each read only as something starts:
 /// - `Recipe::requires`, `StructureDef::requires` and `TechDef::requires_structures`, the TechPrerequisites: checked
-///   when the work is queued or the building placed (`core/tech_and_research.md > Tech Prerequisites`: "checked only
-///   when it is queued"), never of what already runs;
+///   when the work is queued or the building placed, never of what already runs;
 /// - `ProductionDef::default_rally`: whether a building has a default rally point is read once, as the building comes
 ///   into the game (`Sim::new_object`); a building keeps the rally it has;
 /// - `TargetType::AoE`'s `blast`, the BlastDomain: fixed as each shot is fired (`combat::area::blast_domain`), so a

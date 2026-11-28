@@ -1,6 +1,6 @@
-//! When a unit on its way counts as stuck, when it looks for another route and when it gives up — design change
-//! 0024 (`systems/controls/command_behaviors.md > MovingToLocation > Failure`), `docs/movement.md > 5.6`,
-//! `docs/movement.md > 6.5`.
+//! When a unit on its way counts as stuck, when it looks for another route and when it gives up —
+//! (`systems/controls/command_behaviors.md > MovingToLocation > Failure`), `docs/movement.md > 5.6`, `docs/movement.md
+//! > 6.5`.
 
 use glam::Vec2;
 
@@ -9,7 +9,7 @@ use crate::ruleset::rules;
 use crate::units::Tick;
 
 impl Mover {
-    /// The wait before the leg's next counted repath (design change 0024: 0.5 s, 1 s, 2 s), `Movement::repath_waits`.
+    /// The wait before the leg's next counted repath, `Movement::repath_waits`.
     fn next_wait(&self) -> Tick {
         let tuning = &rules().tuning.movement;
         let used = usize::from(tuning.max_repaths.saturating_sub(self.repaths_left));
@@ -80,10 +80,10 @@ impl Mover {
         tick.saturating_sub(self.last_progress) >= tuning.stuck_ticks
     }
 
-    /// Design change 0024, for a unit that stays stuck: the tick it next looks for another route, the wait of
-    /// `Movement::repath_waits` after it became stuck or after its previous attempt, whichever is later; with no
-    /// attempt left, the tick it gives up, `Movement::stuck_ticks` after the last one. Without any progress that is 32,
-    /// 48 and 80 ticks after the last progress, and 104 (`tuning::movement::Movement::give_up_ticks`).
+    /// for a unit that stays stuck: the tick it next looks for another route, the wait of `Movement::repath_waits`
+    /// after it became stuck or after its previous attempt, whichever is later; with no attempt left, the tick it gives
+    /// up, `Movement::stuck_ticks` after the last one. Without any progress that is 32, 48 and 80 ticks after the last
+    /// progress, and 104 (`tuning::movement::Movement::give_up_ticks`).
     pub fn recovery_due(&self) -> Tick {
         let tuning = &rules().tuning.movement;
         let stuck_at = self.last_progress.saturating_add(tuning.stuck_ticks);
