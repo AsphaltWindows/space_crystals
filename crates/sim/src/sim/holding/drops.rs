@@ -116,9 +116,9 @@ impl Sim {
     }
 }
 
-/// "below where it jumped; if that ground isn't walkable for it, the nearest walkable spot" (`systems/mechanics/
-/// carrying.md > Paradrop (an addition to an aircraft carrier)`): the nearest point to `from` where `fits`, wherever
-/// it is on a map at most `tiles` tiles across.
+/// The landing spot (`systems/mechanics/carrying.md > Paradrop (an addition to an aircraft carrier)`: "below where it
+/// jumped; if that ground isn't walkable for it, the nearest walkable spot"): the nearest point to `from` where
+/// `fits`, wherever it is on a map at most `tiles` tiles across.
 /// - **Near**: a Field landing's search (`landing::field_points`: points 16 su apart, out to 2 grid units), which
 ///   finds it below the jump or beside it.
 /// - **Over wider ground no one stands on** (a lake, a mountain range): squares of points a grid unit apart, each

@@ -2,7 +2,8 @@
 //! `factions/cults/units/pilgrim.md > Carrying`): at its point it lets one passenger out every 2 frames as it flies
 //! on; each falls for 48 frames as an air target, its orders held, and lands below its jump point or, over ground it
 //! can't stand on, at the nearest spot it can; with no one aboard the Drop just flies there; a Drop given docked takes
-//! it off along the runway first; and after it the Pilgrim circles where it is (`> On the runway`).
+//! it off along the runway first; and after it the Pilgrim circles where it is
+//! (`factions/cults/units/pilgrim.md > On the runway`).
 
 use sc_sim::defs::Domain;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
