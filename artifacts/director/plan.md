@@ -2958,6 +2958,7 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
      - **Proposed to the user** in their place: X4's capability registry (proposal 2), since a new piece of `Object` state edits about 9 places.
      - **The crate ideas** from the user's brainstorm (a units crate, mechanic crates, per-mechanic state) are not in the plan.
   6. **Tell the user** (a push notification), and wait for the go-ahead before M6's slices resume.
+  - **Briefs ready:** `m6-briefs/cl-comment-cleanup.md` (CL1 to CL10, Sonnet, ten shares of 1.2k to 2.1k flagged lines; the Director first runs `comments.py strip` on master and gates it) and `m6-briefs/ts-split-sim-tests.md` (TS, after the cleanup). The tool is mirrored at `artifacts/director/tools/comments.py`.
 - **The round in flight** (paused 13:40 to 14:10; where each piece stood):
   - **A5** (`worktree-agent-af34a4d2f8d063fb1`, rebased on master): the sim side passes; still to do are its full gate and the perf check (`movement_perf` against `target/perf/cd549b89`), then the merge. Its re-blessed `syndicate_lasers` is sound: the faster first surge destroyed player 2's only structure before the Deploy. SRb's handoff is in its report.
   - **A6** (`worktree-agent-a30fc5b0c3a6442cb`, rebased): clippy, fmt, its 15 tests and the 38 goldens pass; still to do are the workspace tests and the seed sweep, then the merge. Known gap: a Hold Position unit caught under an aircraft at touchdown can stay overlapped (invariant I1 picks layers by the def's Domain).
