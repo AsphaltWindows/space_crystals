@@ -316,12 +316,13 @@ fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
 }
 
 /// The Grenadier is available only if the player owns at least one Chemical Plant
-/// (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`, `> Produces`). Without one the gate
-/// refuses the Grenadier for want of it (`Reject::Requires`, the client's `Requires a Chemical Plant`), and while it is
-/// a site too (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`). Ordered at the Tunnel in tick 2, the
-/// plant is complete at the end of tick 402, and the Hideout takes the Grenadier: 150 Space Crystals at the click, and
-/// 160 ticks later the Grenadier is in the Tunnel Network, never on the map (`factions/syndicate/structures/README.md >
-/// Tunnel Expansions > Rally Point Behavior`), as a second one queued behind it is 160 ticks after that. The plant lost
+/// (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`,
+/// `factions/syndicate/structures/hideout.md > Produces`). Without one the gate refuses the Grenadier for want of it
+/// (`Reject::Requires`, the client's `Requires a Chemical Plant`), and while it is a site too
+/// (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`). Ordered at the Tunnel in tick 2, the plant is
+/// complete at the end of tick 402, and the Hideout takes the Grenadier: 150 Space Crystals at the click, and 160 ticks
+/// later the Grenadier is in the Tunnel Network, never on the map (`factions/syndicate/structures/README.md > Tunnel
+/// Expansions > Rally Point Behavior`), as a second one queued behind it is 160 ticks after that. The plant lost
 /// meanwhile, a third is refused, and the two queued are trained (`core/tech_and_research.md > Tech Prerequisites >
 /// Unit Prerequisites`). Each takes its TunnelSpaceCost of 1.
 #[test]

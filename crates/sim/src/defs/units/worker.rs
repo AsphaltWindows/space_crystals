@@ -71,9 +71,10 @@ pub struct WorkerDef {
     /// Its loads of Supplies (`factions/syndicate/units/agent.md > Gathering > Supplies`), for a type that gathers
     /// them: the Agent. Such a worker takes a Gather on a Supply Delivery Station (`orders::gather`).
     pub supplies: Option<LoadDef>,
-    /// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing` and `> Gathering rules`: any
-    /// number of Agents may mine the same Space Crystals patch at the same time (unlike Drones). Workers of such a type
-    /// neither occupy a patch nor take one for occupied (`orders::gather`).
+    /// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing` and
+    /// `factions/syndicate/units/agent.md > Gathering rules`: any number of Agents may mine the same Space Crystals
+    /// patch at the same time (unlike Drones). Workers of such a type neither occupy a patch nor take one for occupied
+    /// (`orders::gather`).
     pub shares_patches: bool,
     /// Which drop-off a return trip heads for ([`DropOffChoice`]).
     pub drop_off: DropOffChoice,

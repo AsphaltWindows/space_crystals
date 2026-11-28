@@ -1,6 +1,7 @@
-//! The Altar's panel as plain data, Z back at every stage, each command to the one Altar Tabbed to, and its counts read
-//! from a game. The panel in a game, its keys and its InfoPanel, is `crates/game/tests/commands/altar.rs`'s; the
-//! augmenting itself the sim's (`crates/sim/tests/altar`).
+//! The Altar's panel as plain data (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`), Z back at
+//! every stage, each command to the one Altar Tabbed to, and its counts read from a game. The panel in a game, its keys
+//! and its InfoPanel, is `crates/game/tests/commands/altar.rs`'s; the augmenting itself the sim's
+//! (`crates/sim/tests/altar`).
 
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{

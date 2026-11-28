@@ -1,5 +1,5 @@
-//! The Shrine's doors and its participants (`factions/cults/structures/shrine.md > Ritual Participation`, `>
-//! Placeholder stats`): Recruits enter the Shrine by right-click to take part in the ritual; only Recruits can
+//! The Shrine's doors and its participants (`factions/cults/structures/shrine.md > Ritual Participation`,
+//! `> Placeholder stats`): Recruits enter the Shrine by right-click to take part in the ritual; only Recruits can
 //! participate, they are not consumed, and Evacuation on Destruction applies. The Shrine has an entrance side B and an
 //! exit side C, like the production and research buildings, and participants leave one at a time; Recruit capacity 8;
 //! A/S/D/F release one Recruit of a kind and V is Eject All (`factions/cults/structures/README.md > Choosing Recruits,

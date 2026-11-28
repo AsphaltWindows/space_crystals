@@ -1,6 +1,7 @@
-//! The gathering markers: Gather, Drop Off and Set Drop-off each have their own distinct marker on the target object,
-//! not the Move marker, shown while the unit is selected. Placeholder looks, each with a colour of its own
-//! (`command_ui::indicators::gathering`), found here in the indicators' mesh by their colours.
+//! The gathering markers (`systems/controls/hud.md > CommandIndicators > Gathering markers`): Gather, Drop Off and Set
+//! Drop-off each have their own distinct marker on the target object, not the Move marker, shown while the unit is
+//! selected. Placeholder looks, each with a colour of its own (`command_ui::indicators::gathering`), found here in the
+//! indicators' mesh by their colours.
 
 use bevy::mesh::VertexAttributeValues;
 use space_crystals::command_ui::indicators::{
