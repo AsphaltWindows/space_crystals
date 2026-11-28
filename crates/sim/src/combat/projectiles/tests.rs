@@ -340,7 +340,7 @@ fn a_projectile_forgets_its_target_and_flies_on() {
     assert_eq!((store[0].shooter, store[0].target), (ObjectId(1), None));
 }
 
-/// Plan decision T45: the flight takes the straight distance over the speed, rounded up to whole ticks; none without
+/// The flight takes the straight distance over the speed, rounded up to whole ticks; none without
 /// a speed, or to the shooter's own centre.
 #[test]
 fn the_flight_is_the_distance_over_the_speed_rounded_up() {

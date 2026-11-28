@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// Plan decision T4: checks that the gate refuses a Place of constructor `n`'s ready building with the top-left tile
+/// Checks that the gate refuses a Place of constructor `n`'s ready building with the top-left tile
 /// of its footprint at `origin`, turned by `orientation`, for `first` (the check's first problem); then runs the next
 /// tick with it and checks that the building stays ready and that nothing changed but the `PlacementRefused` event,
 /// the tick's first, which lists every problem of the check. Returns those.
@@ -186,7 +186,7 @@ fn a_refused_place_keeps_the_building_ready_and_says_why() {
     );
 }
 
-/// Plan decision T4: a Place is checked when it applies, against the state the tick's earlier commands left. Two
+/// A Place is checked when it applies, against the state the tick's earlier commands left. Two
 /// Deployment Centers place their Generators on the same spot in one tick: both pass the gate before the tick, the
 /// first goes in, and the second is refused, its Generator still ready.
 #[test]

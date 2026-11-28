@@ -121,7 +121,7 @@ fn shields_that_take_a_whole_hit_leave_the_hp_alone() {
     );
 }
 
-/// Plan decision T18 in a game: the hits of a tick are resolved as the list is applied, so the second meets the
+/// In a game, the hits of a tick are resolved as the list is applied, so the second meets the
 /// Shields the first left. Player 2's Peacekeepers 2 and 3, placed alike on either side of player 1's Rifle
 /// Legionnaire 1, shoot it in the same tick: Peacekeeper 2's 10 takes its 10 Shields, Peacekeeper 3's 10 then takes
 /// 10 of its 70 HP.

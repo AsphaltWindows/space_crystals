@@ -131,7 +131,7 @@ fn missing_lists_read_like_the_design() {
     assert_eq!(layout_name(SlotId(3), Faction::Gdo), "S3 GDO layout");
 }
 
-/// `core/map_editor.md > Outdated layouts`, derived (T11): any layout that isn't the current Starting Conditions is
+/// `core/map_editor.md > Outdated layouts`, derived: any layout that isn't the current Starting Conditions is
 /// flagged; on a Custom map, which takes anything, the line only says that it differs.
 #[test]
 fn layouts_unlike_the_starting_conditions_are_flagged() {

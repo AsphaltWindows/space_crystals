@@ -319,7 +319,7 @@ fn the_debug_spawn_places_each_of_them() {
     assert_eq!(gate(&t, move_to(&[mine], point(5, 5))), Err(Reject::NoUnits));
 }
 
-/// Plan decision T87: Artillery Rig (Deployed) "cannot move" (`factions/gdo/units/artillery_rig.md > Modes`). Given a
+/// Artillery Rig (Deployed) "cannot move" (`factions/gdo/units/artillery_rig.md > Modes`). Given a
 /// Move, it neither drives nor turns its hull, nothing panics, and the Move ends, Failed or Idle, leaving it without
 /// an order.
 #[test]

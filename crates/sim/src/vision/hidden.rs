@@ -68,14 +68,14 @@ impl Hiding {
     }
 }
 
-/// Plan decision T32: whether `object` is hidden from `player` (module docs): an owned underground structure, from
+/// Whether `object` is hidden from `player` (module docs): an owned underground structure, from
 /// every player but its owner.
 pub fn hidden_from(object: &Object, player: PlayerId) -> bool {
     Hiding::of(object).hides_from(player)
 }
 
 impl Sim {
-    /// Plan decision T32: whether `object` is hidden from `player` ([`hidden_from`]: an owned underground structure,
+    /// Whether `object` is hidden from `player` ([`hidden_from`]: an owned underground structure,
     /// from every player but its owner), the one rule that vision, the records, targeting and the client follow, and
     /// damage doesn't.
     pub fn hidden_from(&self, object: &Object, player: PlayerId) -> bool {

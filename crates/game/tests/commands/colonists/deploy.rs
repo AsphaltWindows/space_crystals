@@ -375,7 +375,7 @@ fn a_lingering_ghost_goes_with_a_cancelled_or_failed_deploy() {
     assert_eq!(feedback(&app), Some("Blocked by a unit"));
 }
 
-/// Plan decision T15: a selected Drone that deploys stays selected, as its Beacon, in a group of its own
+/// A selected Drone that deploys stays selected, as its Beacon, in a group of its own
 /// (the Beacon is Ungroupable); the Drones' group stays the ActiveGroup while a Drone is left in it, and their
 /// placement goes on. The Beacon, Tabbed to, shows only X Cancel, and C does nothing; X cancels
 /// the deployment, and the Drone it is again joins the Drones.

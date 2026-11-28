@@ -3,7 +3,7 @@
 //! replaces only the part of a unit's tick: path following, lane seeking, the rules after the sweep, yielding and stuck
 //! detection are shared with every model (`super::follow`).
 //!
-//! **A signed speed** (T79): forward along the facing, or backwards against it on a leg of the Reverse order
+//! **A signed speed**: forward along the facing, or backwards against it on a leg of the Reverse order
 //! (`Mover::reverses`, `systems/controls/command_behaviors.md > ReversingToLocation`). `Mover::momentum` carries it
 //! from tick to tick as the unit's latest displacement: its length is the speed, the side of the facing it points to
 //! the sign ([`speed_of`]). Each tick, in the order of `systems/units.md > UnitCollision > Collision Response
@@ -43,9 +43,9 @@
 //! **Braking and arrival**: the approach speed is the highest from which braking by Deceleration still stops the unit
 //! within the path that remains (`drag::approach_speed`, without drag): the steps back from the goal are 1, 2, 3 …
 //! su, so from full speed the Seeker begins to brake 36 su before its goal (8 + 7 + … + 1: the step at full speed in
-//! which the braking distance v² / (2 × Deceleration) of T79 is reached, then 28 su of braking), and its last step,
+//! which the braking distance v² / (2 × Deceleration) is reached, then 28 su of braking), and its last step,
 //! of at most 1 su, lands exactly on the goal. The radius doesn't depend on the speed, so it doesn't slow for a
-//! corner (T79).
+//! corner.
 //!
 //! **The forward loop**: a waypoint inside the circle the unit turns on towards it can't be reached by turning, so the
 //! unit drives straight on until it lies outside it, then turns towards it at full lock, round and onto it

@@ -194,7 +194,7 @@ mod tests {
         }
     }
 
-    /// Plan decision T7: a spend the bank can't cover is refused and changes nothing; income saturates.
+    /// A spend the bank can't cover is refused and changes nothing; income saturates.
     #[test]
     fn spends_are_checked_and_income_saturates() {
         let mut p = player(100);

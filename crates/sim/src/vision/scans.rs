@@ -8,8 +8,7 @@
 //! - **Sight**: a scan sees as a sight source does (`super::sight`, the same disc of tiles, each counted in the
 //!   player's per-tile counts), its radius the ability's, with no ElevationModifier, as for air units (`core/vision.md
 //!   > Air exempt`). **Placeholder**. It is sight, not detection: an object hidden from the player
-//!   (`super::hidden`, an enemy's underground expansion) stays hidden inside its circle, as inside any source's sight
-//!   (D39's placeholder).
+//!   (`super::hidden`, an enemy's underground expansion) stays hidden inside its circle, as inside any source's sight.
 //! - **Ticks**: a scan cast in tick `t` (the commands phase) is stamped in phase 5f of `t`, so its tiles are Visible at
 //!   the end of ticks `t` to `t + duration − 1`, the 128 ticks of "8 seconds". Phase 5f of `t + duration` takes it
 //!   away, and its tiles that no other source sees linger for the fog delay (`super::linger`), then turn Explored.

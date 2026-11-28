@@ -224,7 +224,7 @@ fn new_and_ownerless_constructors_wait() {
     assert_eq!(events, []);
 }
 
-/// Plan decision T6: progress in fixed point, done when it reaches the frames, never overflowing.
+/// Progress in fixed point, done when it reaches the frames, never overflowing.
 #[test]
 fn progress_saturates() {
     let longest = Recipe {

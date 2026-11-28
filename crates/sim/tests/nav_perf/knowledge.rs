@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// Path knowledge, risk R1 of the M2 plan: four players on 256 × 256, each with 100 units on the move and
+/// Path knowledge on the heaviest case: four players on 256 × 256, each with 100 units on the move and
 /// observers around a block of ten Generators, which all go in one tick in sight of all four. That tick rebuilds
 /// the true grids (phase 5b) and, at its end, each player's known grids: five sets. The target is a worst tick of
 /// 5 ms in release; the assertions are on the counts only.

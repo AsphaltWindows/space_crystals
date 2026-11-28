@@ -110,7 +110,7 @@ fn integrated(c: Vec2, r: f32, lo: Vec2, hi: Vec2) -> f64 {
         .sum()
 }
 
-/// Plan decision T46, and the Director's note on determinism: the overlap is computed with basic arithmetic and
+/// The overlap is computed with basic arithmetic and
 /// `crate::math` (libm) only, so it is the same bits on every machine. These pin a few: each kind of case, the
 /// general one twice. A change here changes every area attack's damage, and the goldens with it.
 #[test]

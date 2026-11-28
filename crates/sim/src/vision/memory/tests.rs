@@ -315,7 +315,7 @@ fn the_check_finds_wrong_records() {
     assert!(message.contains("its own object"), "{message}");
 }
 
-/// Plan decision T32: an owned underground structure is hidden from every player but its owner, who never record it,
+/// An owned underground structure is hidden from every player but its owner, who never record it,
 /// even with a unit standing on it; a neutral one is recorded like any structure (`factions/syndicate/tunnels.md >
 /// Losing Tunnels`). A Tunnel's record keeps the tier it was last seen at, and its hash covers it.
 #[test]

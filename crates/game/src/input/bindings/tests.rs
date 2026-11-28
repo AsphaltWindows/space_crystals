@@ -266,7 +266,7 @@ fn placement_keys_work_only_while_placing_and_override_the_others() {
     }
 }
 
-/// Risk R11: in the game's AwaitingPlacement (`factions/gdo/structures/deployment_center.md >
+/// In the game's AwaitingPlacement (`factions/gdo/structures/deployment_center.md >
 /// ObjectInterfaceState[DeploymentCenter] > AwaitingPlacement`) R and F turn the ghost instead of
 /// pressing the command slots R and F, and Shift + R and Shift + F turn it the other way although Shift
 /// is the Queue modifier; otherwise R and F are the command slots, with or without Shift (Shift + R is

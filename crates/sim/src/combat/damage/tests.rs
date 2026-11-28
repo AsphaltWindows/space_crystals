@@ -147,7 +147,7 @@ fn target(kind: crate::defs::ObjectKind, shields: f32) -> Object {
     }
 }
 
-/// Plan decision T18: the hits of a tick are resolved as they are applied, in their order, so the second of two
+/// The hits of a tick are resolved as they are applied, in their order, so the second of two
 /// hits meets the Shields the first left: two hits of 10 on a Drone's 10 Shields cost it its Shields, then 10 of
 /// its 20 HP, where resolving both at the shots would have taken nothing but Shields. A third, of 10 more,
 /// destroys it, and each hit says what it took.

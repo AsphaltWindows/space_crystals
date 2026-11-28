@@ -176,7 +176,7 @@ fn a_tile_as_near_two_halls_completed_together_goes_to_the_lower_id() {
     );
 }
 
-/// `factions/cults/structures/recruitment_hall.md > Unit Control Tracking` (the Director's amendment to T56): each
+/// `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: each
 /// entry of a lineage is a point at its Hall, a Seeker's two perhaps at the same Hall; an entry whose Hall is gone is
 /// its owner's orphaned point, and a Cults unit without a lineage is orphaned whole. Another faction's unit costs
 /// nothing.

@@ -192,7 +192,7 @@ mod tests {
         assert_eq!(of(sim.object(ObjectId(2)).unwrap()), None);
     }
 
-    /// Plan decision T32: an expansion's parent is its owner's Tunnel whose current area wholly holds it. Player 1's
+    /// An expansion's parent is its owner's Tunnel whose current area wholly holds it. Player 1's
     /// Tunnel (1) on (6, 6) has its Tier 1 area on (4, 4) to (11, 11), player 2's (2) on (14, 6) to (17, 9). The
     /// Hideout inside player 1's area has it for its parent; half outside, or player 2's in that area, or a neutral
     /// one, has none; at Tier 3 the area reaches the Hideout half outside.

@@ -41,9 +41,9 @@ or `Visible` for each player, and each player remembers the structures and resou
 - **Scans** (`vision/scans.rs`; `factions/gdo/structures/radar_station.md >
   Placeholder stats`): a Radar Station's Scan (*Combat > Scan and cooldowns*) is a source of sight of its owner's own:
   the tiles whose centres lie within its radius of its point (6 grid units: 113 tiles round a tile's centre), with no
-  ElevationModifier (plan D39), stamped in 5f of its cast's tick and withdrawn in 5f of the tick its 128 end, so that
+  ElevationModifier, stamped in 5f of its cast's tick and withdrawn in 5f of the tick its 128 end, so that
   they are Visible at the end of the cast's tick and of the 127 after it, then linger the fog delay as any sight does.
-  It shows hidden objects no more than other sight does (D39: an enemy's underground expansion stays hidden). Smoke
+  It shows hidden objects no more than other sight does (an enemy's underground expansion stays hidden). Smoke
   over a scan is still to come: the reveal is stamped in `Vision::step_scans`.
   `PlayerVision::scans` holds those pending and those active, saved (`SavedVision::scans`, checked as a save loads:
   on the map, a radius finite and above 0, ending after the save's tick and in order) and hashed (tag 1) only while

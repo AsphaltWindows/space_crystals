@@ -118,7 +118,7 @@ fn only_a_silhouette_that_isnt_square_turns_with_the_facing() {
     assert!(near(diagonal.x, 33.941));
 }
 
-/// T78's geometry on rotated pairs, **edge to edge**: two Seekers side by side at 30°, their long sides facing each
+/// The geometry on rotated pairs, **edge to edge**: two Seekers side by side at 30°, their long sides facing each
 /// other, are as far apart as their centres across the length less their widths; touching, they have no gap and
 /// don't overlap, and a hundredth of a space unit nearer they do.
 #[test]
@@ -141,7 +141,7 @@ fn two_turned_shapes_edge_to_edge() {
     assert!(near(a.gap(&seeker(at + along * 66.0, 30.0)), 10.0));
 }
 
-/// T78's geometry, **corner to edge**: a Seeker at 45° whose corner points at a Guard's flat side, and a Guard whose
+/// The geometry, **corner to edge**: a Seeker at 45° whose corner points at a Guard's flat side, and a Guard whose
 /// corner points at the Seeker's front edge. The gap is the corner's distance to the edge; touching, it is none.
 #[test]
 fn a_turned_shapes_corner_to_an_edge() {

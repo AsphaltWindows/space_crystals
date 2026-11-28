@@ -73,7 +73,7 @@ fn degrees(radians: f32) -> f32 {
     radians * (180.0 / core::f32::consts::PI)
 }
 
-/// T78 against the tiles: a 56 × 40 unit whose long side runs 4 su from a wall turns in place towards the wall's
+/// Against the tiles: a 56 × 40 unit whose long side runs 4 su from a wall turns in place towards the wall's
 /// side, or away from it (the other end swings in as far), up to contact and no further. Its lowest corner reaches
 /// `y + 28 sin θ + 20 cos θ`, which meets the wall at θ = 8.688°. The turn of 90° is tried in 14 parts (its corners,
 /// 34.4 su out, move 54 su); the second, to 12.9°, is blocked and halved five times, so the unit keeps 8.638°, 0.02 su
@@ -229,7 +229,7 @@ fn a_long_unit_passes_a_48_su_gap_pointed_through_it_and_not_across_it() {
     });
 }
 
-/// T78's halving of a blocked step, for the move up to a sweep's contact ([`World::free_part`]): a step whose end
+/// The halving of a blocked step, for the move up to a sweep's contact ([`World::free_part`]): a step whose end
 /// overlaps keeps the free part of it, the move halved five times; one that ends touching is made whole.
 #[test]
 fn a_blocked_move_keeps_its_free_part() {

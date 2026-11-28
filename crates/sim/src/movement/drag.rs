@@ -3,7 +3,7 @@
 //! (`docs/movement.md > 6.3`, `docs/movement.md > 6.7`): path following, lane seeking, the rules after the sweep,
 //! yielding and stuck detection are shared with every other model (`super::follow`).
 //!
-//! **The integration scheme**, fixed (T25), once per tick, in this order:
+//! **The integration scheme**, fixed, once per tick, in this order:
 //! 1. **Turn** towards the step the unit wants to make (below), at most TurnRate (`systems/combat.md >
 //!    LocomotionOrientationConstraints[DragMovement]`: the unit turns at TurnRate whatever it does, and never stands
 //!    to turn). The forward thrust is three quarters of the Drone's, so it faces the way it pushes: along its

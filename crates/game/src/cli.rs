@@ -380,7 +380,7 @@ fn game_scenario(options: &CliOptions) -> Result<Scenario, String> {
         }
     };
     if let Some(factions) = &options.factions {
-        // Plan decision T24: `--factions` picks each slot's faction, as the editor's play-test setup does.
+        // `--factions` picks each slot's faction, as the editor's play-test setup does.
         let slots = scenario.map.slots.len();
         if factions.len() > slots {
             return Err(format!(

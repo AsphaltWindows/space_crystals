@@ -182,7 +182,7 @@ mod tests {
         assert_eq!(hatch_offset([A, A, A, A], B, 4, 4), None);
     }
 
-    /// Plan decision T34: an Egress Node takes loads anywhere, a Tunnel at its crystal hatch on Side B and its
+    /// An Egress Node takes loads anywhere, a Tunnel at its crystal hatch on Side B and its
     /// Supplies hatch on Side D, a Storage anywhere, and nothing else takes any.
     #[test]
     fn only_the_egress_node_the_tunnel_and_the_storage_take_loads() {

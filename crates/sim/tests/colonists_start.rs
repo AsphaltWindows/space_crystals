@@ -2,7 +2,7 @@
 //! Starting Layout on `dev_skirmish` in either slot, and Beacon Capacity (`factions/colonists/overview.md >
 //! ColonistResources > Beacon Capacity`, `factions/colonists/economy.md > Warp In > Beacon Capacity Retention`): taken
 //! when a unit's production starts, not when it is queued, so that group production leaves it out, and kept by the
-//! units and the unit in production when the capacity falls. Also the refined banks that `SetResources` sets (T21). The
+//! units and the unit in production when the capacity falls. Also the refined banks that `SetResources` sets. The
 //! Starting Conditions table is unit-tested in `scenario/starting.rs`, the caps in `economy/army.rs`, the bar and the
 //! camera in the client; the waits at production start in `tests/production/capacity.rs`.
 
@@ -344,7 +344,7 @@ fn units_and_the_drone_in_production_outlast_a_fall_in_capacity() {
     );
 }
 
-/// Plan decision T21: `SetResources` sets the refined banks too, any player's, and they are part of the state's hash;
+/// `SetResources` sets the refined banks too, any player's, and they are part of the state's hash;
 /// a command written before they existed (without them) sets them to 0.
 #[test]
 fn set_resources_sets_the_refined_banks() {

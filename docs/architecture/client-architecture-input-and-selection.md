@@ -28,7 +28,7 @@ elsewhere.
   is being placed, and then win over the press's other bindings, which they override (`Bindings::resolve_placing`):
   F flips then, and chooses the Fill tool otherwise. Whoever places reports `Placing` (the editor's
   `editor::input::report_placing`, in the editor only); a frame's input follows the report of the frame before. The
-  game's AwaitingPlacement shares them (risk R11): the four belong to no context, so in a game they turn
+  game's AwaitingPlacement shares them: the four belong to no context, so in a game they turn
   the ghost over the command slots R and F (the editor's `Turn`), and the game reports `Placing` from the local
   ControlState (`command_ui` `report_placing`, in the game modes, outside the command input set, so the keys end with
   the placement whatever stops the input: `Validate` ends a placement in the frame its selection stops being

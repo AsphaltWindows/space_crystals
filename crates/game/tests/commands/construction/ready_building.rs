@@ -134,7 +134,7 @@ fn a_shift_click_places_once_and_ends_placement() {
     assert_eq!(constructions(&app).len(), 2, "one Construct, one Place");
 }
 
-/// Plan decision T4: the sim checks a Place again as it applies it. When the game changed after the click (here a
+/// The sim checks a Place again as it applies it. When the game changed after the click (here a
 /// unit arrives on the footprint in the same tick, before the Place), the sim refuses it, the Generator stays ready,
 /// and the player hears why (`SimEvent::PlacementRefused`); they are in DefaultState, where the valid click left
 /// them (`factions/gdo/structures/deployment_center.md > AwaitingPlacement`), and the ready building's slot starts

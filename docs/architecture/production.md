@@ -192,7 +192,7 @@ Portals > Portal Exits (energy doorway)`).
   repositioning from a target inside its turning circle (`orders::aim`, *Behaviours*); the Twister's 360° machine gun
   hits air only, and an Attack on a ground unit by Twisters alone is refused (`Reject::CannotHit`, *Commands*). Tests:
   `crates/sim/tests/factory/` (below) and the golden `gdo_vehicles`.
-- **The Airfield** (`factions/gdo/structures/airfield.md`; `factions/gdo/units/hornet.md` and D34): its recipes are the
+- **The Airfield** (`factions/gdo/structures/airfield.md`; `factions/gdo/units/hornet.md`): its recipes are the
   Hornet, 150 Space Crystals and 2 Supplies (`Recipe::supplies`), 320 frames, and the Dragonfly, 175 Space Crystals and
   4 Supplies, 320 frames, behind Propulsion Labs (its Unit Prerequisite, `Recipe::requires`: `Reject::Requires`), which
   the Deployment Center constructs (200 Space Crystals, 400 frames, behind an Airfield); the Deployment Center
@@ -392,7 +392,7 @@ Portals > Portal Exits (energy doorway)`).
     rally point (east without one), with its rally's order, which lifts it off in its first tick. It uses no doorway
     (the doorway rule does not cover aircraft), nor parks (`Sim::park` is the doorways' only); while no slot is free
     (one rebased elsewhere still on it, or rising from it) it waits inside, finished. It replaced GH1's release over the
-    Airfield's centre (D34's placeholder).
+    Airfield's centre (a placeholder).
   - **Occupied** while a unit the building released is in its doorway (`Mover::exit` is the building's id). While it is,
     the next finished unit is held (progress at its total, `waiting`), the queue behind it doesn't advance, and it is
     released in the first tick the doorway is free (for the portals, the design's point 5: a unit waits inside until the

@@ -237,7 +237,7 @@ mod tests {
         }
     }
 
-    /// Plan decision T39: only the Tunnel carries a tier, from Tier 1; its MaxHP is its tier's.
+    /// Only the Tunnel carries a tier, from Tier 1; its MaxHP is its tier's.
     #[test]
     fn a_tunnel_starts_at_tier_1_with_its_max_hp() {
         for &kind in ObjectKind::ALL {

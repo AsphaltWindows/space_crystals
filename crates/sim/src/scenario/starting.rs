@@ -12,7 +12,7 @@
 //!   objects, at most as many of each kind as they do ([`ScenarioProblem::LayoutExtra`]), and every faction's layout is
 //!   complete at every start ([`ScenarioProblem::LayoutMissing`]).
 //! - **Outdated layouts** (`core/map_editor.md > Outdated layouts`) are derived, never stored, so the map format stays
-//!   at version 3 (T11): a layout is outdated when it holds objects but not exactly its faction's current Starting
+//!   at version 3: a layout is outdated when it holds objects but not exactly its faction's current Starting
 //!   Conditions ([`StartingConditions::is_outdated`], [`MapDef::outdated_layouts`]).
 //! - **The camera's start** (`core/camera.md > Starting Position`): the faction's primary starting structure
 //!   ([`StartingConditions::primary`]), where the player's layout puts it ([`Scenario::primary_structure`]).
@@ -155,8 +155,8 @@ impl StartingConditions {
     /// `core/map_editor.md > Starting Layouts > Outdated layouts`, derived: whether `layout` holds objects but doesn't
     /// [`match`](Self::matches) them. An empty layout is not outdated: it was never made for any Starting Conditions.
     /// Being derived, the flag can't tell a layout made for older Starting Conditions from one still being placed, nor,
-    /// on a Custom map (which may hold any objects), from one made different on purpose: T11's alternative, a stored
-    /// fingerprint, would.
+    /// on a Custom map (which may hold any objects), from one made different on purpose; a stored
+    /// fingerprint would.
     pub fn is_outdated(&self, layout: &[LayoutObject]) -> bool {
         !layout.is_empty() && !self.matches(layout)
     }

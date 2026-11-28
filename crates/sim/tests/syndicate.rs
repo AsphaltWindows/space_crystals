@@ -237,8 +237,8 @@ fn units_walk_across_a_hideout() {
     assert_eq!((t.status(2), t.pos(2)), (MoveStatus::Arrived, goal(lane_2)));
 }
 
-/// Plan decision T32 (`factions/syndicate/structures/README.md > Tunnel Expansions`: invisible to the other players):
-/// an enemy never sees an owned Hideout, even with its units standing on it and the tiles under it Visible; it never
+/// An enemy never sees an owned Hideout (`factions/syndicate/structures/README.md > Tunnel Expansions`), even with its
+/// units standing on it and the tiles under it Visible; it never
 /// records it, can't target it and doesn't shoot it. Its owner sees it. A Tunnel next to it is seen and remembered like
 /// any surface structure.
 #[test]
