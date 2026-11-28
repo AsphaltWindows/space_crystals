@@ -2953,7 +2953,10 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
   2. **Measure the builds**, and try Bevy's `dynamic_linking` for the client (the Director, on a quiet machine).
   3. **The comment cleanup** (the user: "Never quote from the specs just paste the relevant spec file location if deemed necessary"): no design quotes and no history in `crates/**/*.rs`, `ARCHITECTURE.md` and `docs/architecture/`; then a test that keeps them out. The rule is in `ARCHITECTURE.md > The design is the spec` and `m6-common.md` since 2026-11-28.
   4. **Split the `sim` test program** by area.
-  5. **The refactor**: the order registry (`x4-mechanics-audit.md`), panels built from capabilities, and the kinds named in mechanic code. No separate read-only audit: X4's covers the registry, and the Director shapes the rest.
+  5. **The refactor**: the order registry (`x4-mechanics-audit.md > 3. Hubs`, proposal 1), then the panels built from capabilities (proposal 3, extended). No separate read-only audit: X4 covers it.
+     - **The kinds named in mechanic code** need nothing: X4 found 5 production sites, all legitimate (`> 6.`). The Director's count of 216 was mostly tests inside source files and scenario setup.
+     - **Proposed to the user** in their place: X4's capability registry (proposal 2), since a new piece of `Object` state edits about 9 places.
+     - **The crate ideas** from the user's brainstorm (a units crate, mechanic crates, per-mechanic state) are not in the plan.
   6. **Tell the user** (a push notification), and wait for the go-ahead before M6's slices resume.
 - **The round in flight** (paused 13:40 to 14:10; where each piece stood):
   - **A5** (`worktree-agent-af34a4d2f8d063fb1`, rebased on master): the sim side passes; still to do are its full gate and the perf check (`movement_perf` against `target/perf/cd549b89`), then the merge. Its re-blessed `syndicate_lasers` is sound: the faster first surge destroyed player 2's only structure before the Deploy. SRb's handoff is in its report.
