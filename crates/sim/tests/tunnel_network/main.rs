@@ -131,7 +131,7 @@ fn inside(t: &TestSim) -> Vec<ObjectId> {
 }
 
 /// A held unit is never among the objects, nothing on the map names one, and every unit an eject queue reserves is
-/// held in the queue's Tunnel owner's network (the plan's invariants for the held store).
+/// held in the queue's Tunnel owner's network (the invariants for the held store).
 fn check_held(t: &TestSim) {
     let sim = t.sim();
     for held in sim.held() {

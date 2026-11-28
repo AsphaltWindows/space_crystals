@@ -133,7 +133,7 @@ fn a_cancel_and_the_barracks_loss_refund_the_supply() {
 }
 
 /// It requires the player to own at least one Career Campus: with its only Career Campus gone the Barracks refuses R
-/// (`Reject::Requires`, the client's "Requires a Career Campus") whatever the bank.
+/// (`Reject::Requires`, the client's `Requires a Career Campus`) whatever the bank.
 #[test]
 fn the_drone_operator_requires_a_career_campus() {
     let mut t = barracks(5, |builder| builder);

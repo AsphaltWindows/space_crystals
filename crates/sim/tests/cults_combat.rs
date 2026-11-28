@@ -61,7 +61,7 @@ fn current(t: &TestSim, id: ObjectId) -> Option<OrderKind> {
     orders.current.as_ref().map(|active| active.order.kind)
 }
 
-/// Plan §3.3 A's acceptance: a debug-spawned Militant fights a Peacekeeper to a result. Player 1's Militant and player
+/// A debug-spawned Militant fights a Peacekeeper to a result. Player 1's Militant and player
 /// 2's Peacekeeper, debug-spawned 3 grid units apart, within both their Ranges of 4, take each other by auto-targeting.
 /// The Militant's 4 damage loses 1 to the Peacekeeper's PointArmor, 3 a shot, one every 8 frames; the Peacekeeper's 10
 /// meet no armour, one shot every 17 frames, and its fourth takes the Militant's 40 HP. The Militant dies; the

@@ -1,5 +1,5 @@
 //! Timings of whole ticks with two Colonists economies of 40 gathering Drones each and 20 Legionnaires fighting between
-//! them (`artifacts/director/m3-plan.md > K2: M3 QA`, and the plan's risk 9), phase by phase (`Sim::step_observed`).
+//! them, phase by phase (`Sim::step_observed`).
 //! Ignored by default:
 //!
 //! ```sh

@@ -46,7 +46,7 @@ pub fn of(o: &Object) -> Option<TileRect> {
 
 /// The Tunnel Area `o` holds against the other Tunnels': its current one ([`of`]), but during an upgrade
 /// the target tier's (`super::TunnelState::reserved_tier`; `factions/syndicate/tunnels.md > Cost Scaling > Upgrade
-/// Costs`: "**The future area is reserved**"). `None` for an object that isn't a placed Tunnel.
+/// Costs`): the future area is reserved. `None` for an object that isn't a placed Tunnel.
 pub fn reserved(o: &Object) -> Option<TileRect> {
     let placement = o.placement?;
     let tier = o.tunnel.as_ref()?.reserved_tier();

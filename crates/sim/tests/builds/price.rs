@@ -45,7 +45,7 @@ fn two_orders_cost_1_and_2_and_cancelling_one_refunds_2() {
 }
 
 /// The order is refused, with feedback, if the player can't pay: with 0 Supplies and 1 Tunnel the
-/// gate says `Reject::InsufficientSupplies` (the client's "Not enough Supplies"), and the order changes nothing. A
+/// gate says `Reject::InsufficientSupplies` (the client's `Not enough Supplies`), and the order changes nothing. A
 /// Build that replaces the Agent's own pays out of its refund: with the 1 Supply it had paid, a new Build without
 /// Shift goes through at 0 Supplies.
 #[test]

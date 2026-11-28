@@ -25,7 +25,7 @@ fn a_drone_rallied_on_a_patch_gathers_it() {
     assert_eq!(deliveries(&t)[0].1, 4);
 }
 
-/// The plan's determinism acceptance: a game of gathering with a patch mined out, a drop-off set, a node lost and a
+/// Determinism: a game of gathering with a patch mined out, a drop-off set, a node lost and a
 /// Drone ordered about replays to the same state, also through JSON; the state serializes and loads as it was, and a
 /// state saved in the middle plays on to the same end.
 #[test]

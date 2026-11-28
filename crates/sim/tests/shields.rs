@@ -66,7 +66,7 @@ fn hits_on(t: &TestSim, n: u32) -> Vec<(Tick, ObjectId, f32, f32)> {
         .collect()
 }
 
-/// The plan's acceptance, the design's first case in a game (`> Shield Damage Resolution`): a Sabre Legionnaire's
+/// The design's first case in a game (`> Shield Damage Resolution`): a Sabre Legionnaire's
 /// strike of 15 on a Legionnaire's 10 Shields (armour 0) takes them all and 5 HP. Regeneration isn't gated by damage
 /// (`> ShieldRegenRate`): the tick of the strike ends with 0.25 of them back. Every later strike takes what Shields
 /// have come back, and its overflow from the HP.

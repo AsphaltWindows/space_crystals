@@ -159,7 +159,7 @@ fn a_ratio_change_keeps_the_cycle_s_progress() {
     assert_eq!(t.sim().power(P1).ratio(), RATIO_ONE);
 }
 
-/// And the plan's depletion acceptance: the loads are 10 while the patch holds 10, then what is left, then the residual
+/// And depletion: the loads are 10 while the patch holds 10, then what is left, then the residual
 /// 1 forever; the patch stays under its plate with 0 left, and `PatchDepleted` comes once, with the load that emptied
 /// it.
 #[test]

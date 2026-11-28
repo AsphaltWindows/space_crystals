@@ -317,7 +317,7 @@ fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
 
 /// The Grenadier is available only if the player owns at least one Chemical Plant
 /// (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`, `> Produces`). Without one the gate
-/// refuses the Grenadier for want of it (`Reject::Requires`, the client's "Requires a Chemical Plant"), and while it is
+/// refuses the Grenadier for want of it (`Reject::Requires`, the client's `Requires a Chemical Plant`), and while it is
 /// a site too (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`). Ordered at the Tunnel in tick 2, the
 /// plant is complete at the end of tick 402, and the Hideout takes the Grenadier: 150 Space Crystals at the click, and
 /// 160 ticks later the Grenadier is in the Tunnel Network, never on the map (`factions/syndicate/structures/README.md >
@@ -380,7 +380,7 @@ fn the_hideout_trains_grenadiers_once_a_chemical_plant_stands() {
 }
 
 /// The gate's reasons in its order (`Sim::validate`): the prerequisite before the bank, so that the Hideout's W says
-/// "Requires an Optics Lab" to a player who couldn't pay for a Guard either; the Optics Lab itself requires nothing but
+/// `Requires an Optics Lab` to a player who couldn't pay for a Guard either; the Optics Lab itself requires nothing but
 /// its 150 Space Crystals: 149 aren't enough. Once it is complete, the Guard's 125 is what's missing.
 #[test]
 fn the_prerequisite_comes_before_the_bank() {

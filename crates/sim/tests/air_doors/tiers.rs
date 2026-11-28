@@ -27,8 +27,8 @@ fn units_at(tier: u8) -> (TestSim, [ObjectId; 3]) {
 
 /// Ejected from a Tier 2 Tunnel, the Phantom is refused for the tier, and each tier's refusal says the right thing: at
 /// each tier, alone, each of a Guard, a Bike and a Phantom has its Enter taken where the tier lists its base and
-/// refused for the tier where it doesn't ([`Reject::NoTransit`], which the client words "This Tunnel's tier is too
-/// low"), its right-click on the Tunnel an Enter or a Move to it alike; and an Eject of its type, none being inside, is
+/// refused for the tier where it doesn't ([`Reject::NoTransit`], which the client words `This Tunnel's tier is too
+/// low`), its right-click on the Tunnel an Enter or a Move to it alike; and an Eject of its type, none being inside, is
 /// refused for the tier, or as none inside where the tier lets it out ([`Reject::NotInNetwork`]): the Phantom's for the
 /// tier at Tiers 1 and 2, as none inside at Tier 3, never for a missing door.
 #[test]

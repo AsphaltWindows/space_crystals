@@ -60,7 +60,7 @@ fn the_factory_trains_both_vehicles_at_their_cost_and_time_unit_control_reserved
 }
 
 /// The Twister's Supply: with no Supply its W is refused
-/// (`Reject::InsufficientSupplies`, the client's "Not enough Supplies" on a greyed button) and nothing is paid or
+/// (`Reject::InsufficientSupplies`, the client's `Not enough Supplies` on a greyed button) and nothing is paid or
 /// queued, the Raptor's Q taken all the while; with one it is taken, its 125 Space Crystals and the Supply paid
 /// together. A cancel gives both back.
 #[test]
@@ -92,7 +92,7 @@ fn the_twister_needs_a_supply() {
 
 /// E Prospector and R Artillery Rig (greyed without Advanced Mechanics): the Prospector's entry is
 /// held back, which the Factory doesn't train, with Advanced Mechanics or without (`Reject::CannotProduce`; the
-/// client greys E, "Not available yet"). The Artillery Rig, live: refused without Advanced Mechanics
+/// client greys E, `Not available yet`). The Artillery Rig, live: refused without Advanced Mechanics
 /// (`Reject::Requires`), queued with it (`tests/artillery_rig/` tests the rest).
 #[test]
 fn it_trains_no_prospector_yet_and_the_rig_behind_advanced_mechanics() {

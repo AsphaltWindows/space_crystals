@@ -25,7 +25,7 @@
 //!    two west of it. It is in a pocket. Its steering never steps back along a face (`docs/movement.md > 6.3`), so it
 //!    doesn't leave by the open south, and its attempts at another route bring back the path it has
 //!    (`docs/movement.md > 6.5`: the Agents in its way stand in its own tile or the next). Its leg to the patch ends
-//!    as arrived or failed, it waits "at its patch" where it stands, and tries again every
+//!    as arrived or failed, it waits at its patch where it stands, and tries again every
 //!    `tuning::gathering::Gathering::recheck_ticks`, for ever.
 //! 3. The loaded Agents are out of reach (in the soak the nearest one by 1 space unit, held by the corner of the
 //!    next), and they **press on** and set off again every 32 ticks. Pressing isn't making way: each heads for a

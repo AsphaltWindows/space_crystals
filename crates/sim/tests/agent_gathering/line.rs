@@ -1,5 +1,5 @@
-//! The line at the hatch (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, "Waiting at the hatch"):
-//! an Agent waits only once it is within reach of the hatch, the first to arrive within reach delivers next, and it
+//! The line at the hatch (`factions/syndicate/units/agent.md > Gathering > Gathering rules`): an Agent waits only once
+//! it is within reach of the hatch, the first to arrive within reach delivers next, and it
 //! never gives up; and where an Agent stands to deliver: within DropOffReach of the hatch square.
 
 use super::*;
@@ -82,8 +82,8 @@ fn an_agent_in_line_keeps_waiting_and_delivers_when_its_turn_comes() {
     assert_eq!(workers, agents, "each delivered its load");
 }
 
-/// An Agent is never "arrived" until it is within reach of the hatch (`factions/syndicate/units/agent.md > Gathering
-/// > Gathering rules`, "Waiting at the hatch"). Five Guards on Hold Position stand along the wall in front of the
+/// An Agent is never counted as arrived until it is within reach of the hatch (`factions/syndicate/units/agent.md >
+/// Gathering > Gathering rules`). Five Guards on Hold Position stand along the wall in front of the
 /// hatch. The Agent comes back with its load and stops against them, 3 grid units or less from where it is going. Its
 /// leg never ends as arrived: it presses on, looks for other routes, and when the mover gives it up (104 ticks,
 /// `tuning::movement::Movement::give_up_ticks`) the next leg begins in the next tick, with no wait. It keeps its

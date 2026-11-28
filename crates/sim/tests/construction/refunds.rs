@@ -19,7 +19,7 @@ fn cancellations(t: &TestSim) -> Vec<(u32, ObjectKind, u32)> {
         .collect()
 }
 
-/// The plan's acceptance, refunds (`> Cancellation`): cancelling while constructing gives the whole cost back,
+/// Refunds (`> Cancellation`): cancelling while constructing gives the whole cost back,
 /// cancelling a ready building 75% of it, rounded down: 75 → 56, 100 → 75, 200 → 150. The constructor is idle again,
 /// and a `ConstructionCancelled` event in the cancel's tick says what went back.
 #[test]

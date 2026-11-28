@@ -1,5 +1,5 @@
-//! Timings of whole ticks with eight Disciples channelling Shroud over sixty units under fire (plan §C's `shroud_perf`:
-//! 8 Disciples, 60 units under fire, mean and p99), phase by phase (`Sim::step_observed`). Ignored by default:
+//! Timings of whole ticks with eight Disciples channelling Shroud over sixty units under fire (8 Disciples, 60 units
+//! under fire, mean and p99), phase by phase (`Sim::step_observed`). Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf shroud_perf -- --ignored --nocapture --test-threads=1

@@ -17,7 +17,7 @@ fn with_hideout() -> ScenarioBuilder {
         .spawn(ObjectKind::OpticsLab, Some(P1), tile(24, 14))
 }
 
-/// The plan's six Guards in together, one chamber in the game: each by a Tunnel of its own, from the same place before
+/// Six Guards in together, one chamber in the game: each by a Tunnel of its own, from the same place before
 /// it, so that all six go in in one tick, which has run. The game, the Guards and that tick.
 fn six_guards() -> (TestSim, Vec<ObjectId>, Tick) {
     let mut t = started(rows(6, 1), 1);

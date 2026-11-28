@@ -1,5 +1,5 @@
 //! A Chopper landed in the field blocks ground units (`systems/mechanics/aircraft_landing.md > Landed aircraft (every
-//! archetype)`: "Blocks ground units while landed"; `sc_sim::landing::blocks_ground`), and an Enter interrupts a busy
+//! archetype)`; `sc_sim::landing::blocks_ground`), and an Enter interrupts a busy
 //! Landing carrier (`systems/mechanics/carrying.md > Landing carrier`).
 
 use sc_sim::{Shape, SpawnSettings, Target, landing};

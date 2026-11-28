@@ -42,7 +42,7 @@ fn picking_up(t: &TestSim, n: u32) -> bool {
     })
 }
 
-/// The plan's "Sharing": player 2's Agent starts its 48-frame pick-up of one Supply, which claims it; player 1's
+/// Sharing: player 2's Agent starts its 48-frame pick-up of one Supply, which claims it; player 1's
 /// chopper, at rest over the station, is ordered to pick up then, and down 16 frames later takes the 3 no one has
 /// claimed, the station keeping the Agent's; the Agent's pick-up ends with its Supply, which empties the station.
 #[test]

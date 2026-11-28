@@ -50,7 +50,7 @@ const P1: PlayerId = PlayerId(1);
 const SOAK_TICKS: Tick = 4800;
 /// Income is measured once the field has settled: after the first 50 seconds.
 const SETTLED: Tick = 800;
-/// The plan's bound for the soak: every Drone delivers at least once every 30 s (module docs, the second finding: 393
+/// The bound for the soak: every Drone delivers at least once every 30 s (module docs, the second finding: 393
 /// ticks measured for 24 Drones dealt out, 459 sent by one right-click).
 const DELIVERY_GAP: Tick = 480;
 

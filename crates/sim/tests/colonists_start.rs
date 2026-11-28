@@ -96,7 +96,7 @@ fn crystals(player: PlayerId, crystals: u32) -> DebugCommand {
     )
 }
 
-/// Plan acceptance, start: a Colonists player starts with 100 Space Crystals and 0 Alloys, Essence and Flux, with the
+/// Start: a Colonists player starts with 100 Space Crystals and 0 Alloys, Essence and Flux, with the
 /// Egress Node, the Robo Portal and the four Drones where `dev_skirmish`'s layout puts them, in either slot (the second
 /// slot's layout is the first's 180° image); Beacon Capacity 4/10 (the two buildings provide 5 each, the Drones cost
 /// 1 each), and the camera starts on the Robo Portal (`core/camera.md > Starting Position`). The GDO beside them
@@ -178,7 +178,7 @@ fn the_starting_drones_keep_clear_of_the_node_and_the_portal() {
     }
 }
 
-/// Plan acceptance, validation: `dev_skirmish` validates with the GDO and the Colonists in any
+/// Validation: `dev_skirmish` validates with the GDO and the Colonists in any
 /// slot combination, no layout is outdated, and its file is the built-in map. An incomplete Colonists layout lacks
 /// its kinds (`ScenarioProblem::LayoutMissing`): no game starts on the map, a GDO one included, and the layout is
 /// flagged as outdated (it holds objects but not the Starting Conditions).
@@ -214,7 +214,7 @@ fn dev_skirmish_validates_with_either_faction_in_either_slot() {
     assert_eq!(Sim::try_new(&Scenario::new(map)).err(), Some(expected.to_vec()));
 }
 
-/// Plan acceptance, capacity: with 10 available and 4
+/// Capacity: with 10 available and 4
 /// used, 7 Drones queue at the Robo Portal, all paid; each takes its 1 as its production starts, one at a time, so that
 /// six come out and the 7th waits at 0% once they fill the 10. Queuing a unit needs only its cost in resources (paid
 /// when queued) and a free queue slot; it does not check or reserve Beacon Capacity.

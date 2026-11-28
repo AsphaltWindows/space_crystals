@@ -20,7 +20,7 @@ fn assert_rejected(t: &mut TestSim, player: PlayerId, command: Command, reason: 
     assert_eq!(t.sim(), &without, "{reason}");
 }
 
-/// The plan's acceptance, refusals: Construct is refused while the constructor constructs or holds a ready building,
+/// Refusals: Construct is refused while the constructor constructs or holds a ready building,
 /// for a building not on its list and without the crystals; the cancels and Place without their state; anyone
 /// else's objects, none of the player's constructors, and two constructors for one Place. The bank stays as it was,
 /// and so does everything else.

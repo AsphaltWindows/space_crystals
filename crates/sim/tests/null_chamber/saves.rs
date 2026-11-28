@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use super::*;
 
-/// The plan's six Guards in a game: in together by six Tunnels, one chamber in the game, the four first done at 2 s and
+/// Six Guards in a game: in together by six Tunnels, one chamber in the game, the four first done at 2 s and
 /// ejected at 3 s, buffed, the other two going on with their turns. It goes on alike after a save at each stage (in,
 /// four taking their turns and two waiting; the four done; the four out buffed and the two under way; all done; the
 /// buffs' last tick; after their end), tick by tick, and its replay plays back to the same state.

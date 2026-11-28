@@ -1,5 +1,5 @@
-//! Capacity (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`, "Entering pool
-//! buildings"): capacity counts everyone inside, reserved units included, so the queue can never hold more orders than
+//! Capacity (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): capacity counts
+//! everyone inside, reserved units included, so the queue can never hold more orders than
 //! the building's capacity allows (the Armory: 10 Recruits inside in all, so at most 10 queued orders); a Recruit
 //! carrying Space Crystals keeps its load inside and comes out with it, while a Recruit consumed by training loses it.
 //! And a right-click on a full damaged Armory, its reserved Recruits counted, is a Repair.

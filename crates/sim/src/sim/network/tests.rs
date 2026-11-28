@@ -39,7 +39,7 @@ fn validate(t: &TestSim, command: Command) -> Result<(), Reject> {
 
 /// Tier 3+: Air units (Hover Craft, Glider), by the air doors: an air unit
 /// passes at Tier 3 alone, whatever its type, a Peacekeeper on a Hover Craft base standing in, which takes no time at
-/// the doors (`UnitDef::air_door_ticks` 0, the plan's D46). Below Tier 3 its Enter alone and its Eject are refused
+/// the doors (`UnitDef::air_door_ticks` 0). Below Tier 3 its Enter alone and its Eject are refused
 /// ([`NoTransit::Tier`]) and its default command on the Tunnel is a Move; at Tier 3 they are taken and its default
 /// command is Enter. Ordered in with a Guard, it flies to the air entry door, 52 su west of the Tunnel's centre, and
 /// goes in at once there, the Guard by the entry path; ejected, it comes out over the air exit door, 52 su east, in the

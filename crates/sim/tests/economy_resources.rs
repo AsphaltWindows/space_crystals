@@ -107,7 +107,7 @@ fn set_resources_needs_a_player_and_debug_commands() {
     assert_eq!(sim.validate(&command(P2)), Err(Reject::DebugDisabled));
 }
 
-/// And the plan's power acceptance: the starting base is +9, 21 consumed out of 30 generated (DC +30; EF −15 and two
+/// And power: the starting base is +9, 21 consumed out of 30 generated (DC +30; EF −15 and two
 /// plates −3 each), at full speed; an all-in Barracks makes it −21, 51 out of 30, at the ratio 30/51 (≈ 59%); a
 /// Generator adds 20. A building counts at the end of the tick it is placed in, and no longer at the end of the tick it
 /// leaves. A player without structures has nothing, at full speed.
@@ -172,7 +172,7 @@ fn unit_control_counts_the_units_in_the_game() {
     assert_eq!(t.sim().unit_control(PlayerId(9)), 0);
 }
 
-/// The plan's determinism acceptance: a game with mining under the penalty, a ratio that changes, a bank set by
+/// Determinism: a game with mining under the penalty, a ratio that changes, a bank set by
 /// command, a patch mined out and its plate removed with it, replays to the same state, also through JSON, and the
 /// state serializes and loads as it was. (The state hash covers the banks and the extractors: `Sim::state_hash`
 /// destructures both, and `sim::tests::state_hash_covers_every_field` changes each field.)

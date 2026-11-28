@@ -42,7 +42,7 @@ fn assert_unplaceable(
     problems
 }
 
-/// The plan's acceptance, a valid Place: the structure is on the map in its orientation, centred on its footprint,
+/// A valid Place: the structure is on the map in its orientation, centred on its footprint,
 /// with `Spawned` and `StructurePlaced`; the constructor is idle again; power and the build area follow at once,
 /// the true grids block it in its tick, and so do its owner's planning grids at the end
 /// of it (`docs/architecture/navigation.md > Navigation > Path knowledge`).

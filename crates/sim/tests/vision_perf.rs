@@ -1,5 +1,5 @@
 //! Timings of the vision phase (5f) and of the records at the end of the tick, with 500 moving units on a 256 × 256
-//! map strewn with crystal patches, against the target of slice V: at most about 1 ms per tick. Ignored by default:
+//! map strewn with crystal patches, against the target of at most about 1 ms per tick. Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf vision_perf -- --ignored --nocapture

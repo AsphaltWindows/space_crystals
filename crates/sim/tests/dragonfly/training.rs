@@ -100,8 +100,8 @@ fn labs(built: bool) -> TestSim {
 }
 
 /// The Deployment Center's R, Propulsion Labs, with an Airfield on the map, for 200 Space Crystals and 400 frames, and
-/// placed: until then the Airfield's W is refused (`Reject::Requires`, the client's greyed button and its "Requires
-/// Propulsion Labs"), from then on the gate takes it.
+/// placed: until then the Airfield's W is refused (`Reject::Requires`, the client's greyed button and its `Requires
+/// Propulsion Labs`), from then on the gate takes it.
 #[test]
 fn the_deployment_centers_propulsion_labs_unlocks_the_airfields_dragonfly() {
     let mut t = labs(false);

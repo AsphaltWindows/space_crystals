@@ -246,7 +246,7 @@ fn dev_skirmish_cults_layout_follows_the_design() {
     }
 }
 
-/// Plan acceptance: Every Skirmish Default map validates and every pairing starts. `dev_skirmish` validates with each
+/// Every Skirmish Default map validates and every pairing starts. `dev_skirmish` validates with each
 /// of the four factions in either slot, 16 pairings, and a game starts on it with each player's Starting Conditions
 /// (`StartingConditions::of`): their banks and their objects' kinds; no layout is outdated, and its file is the
 /// built-in map.
@@ -281,7 +281,7 @@ fn dev_skirmish_validates_in_every_pairing() {
     );
 }
 
-/// Plan acceptance: An incomplete Cults layout lists what it lacks. Two Recruits short in the first slot, and so in its
+/// An incomplete Cults layout lists what it lacks. Two Recruits short in the first slot, and so in its
 /// image, the map lacks them in both slots (`ScenarioProblem::LayoutMissing`), flags the layouts as outdated, and no
 /// game starts on it, a GDO one included; without its Hall it lacks that too, and a Recruit too many is beyond the
 /// Starting Conditions (`ScenarioProblem::LayoutExtra`).

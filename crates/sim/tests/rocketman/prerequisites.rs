@@ -102,7 +102,7 @@ fn until_produced(t: &mut TestSim, n: usize) -> Vec<(Tick, ObjectId)> {
 }
 
 /// The Arsenal requires that the player owns at least one Barracks: with its only Barracks gone, player 1's Deployment
-/// Center is refused the Arsenal (`Reject::Requires`, the client's "Requires a Barracks") and stays idle; with a
+/// Center is refused the Arsenal (`Reject::Requires`, the client's `Requires a Barracks`) and stays idle; with a
 /// Barracks it takes it, for 150 Space Crystals.
 #[test]
 fn the_arsenal_requires_a_barracks() {
@@ -126,7 +126,7 @@ fn the_arsenal_requires_a_barracks() {
 }
 
 /// The Rocketman requires that the player owns at least one Arsenal: the Barracks is refused a Rocketman while player 1
-/// has none (W greyed, "Requires an Arsenal"), player 2's Arsenal not counting; with an Arsenal of player 1's it takes
+/// has none (W greyed, `Requires an Arsenal`), player 2's Arsenal not counting; with an Arsenal of player 1's it takes
 /// one, for 100 Space Crystals.
 #[test]
 fn the_rocketman_requires_an_arsenal_of_its_owner() {

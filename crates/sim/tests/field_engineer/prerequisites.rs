@@ -26,7 +26,7 @@ fn construct_campus() -> Command {
 /// The Career Campus requires the player to own at least one Barracks
 /// (`factions/gdo/structures/deployment_center.md > Constructs`): with
 /// its only Barracks gone, player 1's Deployment Center is refused the Career Campus (`Reject::Requires`, the client's
-/// "Requires a Barracks") and stays idle; with a Barracks it takes it, for 150 Space Crystals.
+/// `Requires a Barracks`) and stays idle; with a Barracks it takes it, for 150 Space Crystals.
 #[test]
 fn the_career_campus_requires_a_barracks() {
     let mut t = gdo(|scenario| scenario);
@@ -54,7 +54,7 @@ fn the_career_campus_requires_a_barracks() {
 /// Losing a prerequisite (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): units already queued
 /// or in production continue and complete normally; new ones cannot be queued until the player again owns a qualifying
 /// prerequisite structure. Two Field Engineers queued, the first in production, and then the only Career
-/// Campus destroyed: the Barracks is refused a third (E greyed again, "Requires a Career Campus"), and both queued
+/// Campus destroyed: the Barracks is refused a third (E greyed again, `Requires a Career Campus`), and both queued
 /// ones come out, for 75 Space Crystals each and 1 Supply (`factions/gdo/units/field_engineer.md > Placeholder stats`).
 #[test]
 fn field_engineers_queued_before_the_campus_is_lost_come_out() {

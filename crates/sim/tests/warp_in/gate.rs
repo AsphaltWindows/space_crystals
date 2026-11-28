@@ -61,7 +61,7 @@ fn a_transforming_beacon_warps_nothing_in() {
     assert_eq!(sim.validate(&cmd), Err(Reject::ConstructorBusy(id(1))));
 }
 
-/// The plan's acceptance, "Consistency": the gate refuses a Warp In for its footprint exactly when
+/// Consistency: the gate refuses a Warp In for its footprint exactly when
 /// `Sim::warp_in_check` finds a problem, with its first one, for both of player 1's Beacons, every building and every
 /// orientation, with a unit, a patch and a structure about that block some of the footprints: Beacon 1's Robo Portal
 /// and three corners of its Bio Portal, Beacon 2's Robo Portal and two corners of its Bio Portal.
