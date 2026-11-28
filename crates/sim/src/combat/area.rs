@@ -9,8 +9,8 @@
 //! - **How much** ([`strike`]): the exact area of the circle inside each object's shape ([`overlap`]: its footprint, or
 //!   its Silhouette, axis-aligned like every [`crate::shape::Shape`]) makes its damage share, its effective FullArmor
 //!   and its minimum; the directional zone is taken from the circle's centre. Each object hit is one [`Hit`] on the
-//!   tick's list, which resolves it in `> DamageModifierOrder`'s steps like any hit, its Shields first at full value (:
-//!   `super::resolve`).
+//!   tick's list, which resolves it in `> DamageModifierOrder`'s steps like any hit, its Shields first at full value
+//!   (`super::resolve`).
 //! - **Determinism**: the overlap is exact, in `f32`, with only basic arithmetic and `crate::math`'s `asin` and `sqrt`
 //!   (libm): the same bits on every machine. A unit test pins some of them.
 
@@ -39,9 +39,9 @@ pub struct Blast {
 }
 
 /// `systems/combat.md > AoEDamage`: whether area damage of TargetDomain `attack` hits an object of domain `target`
-/// (structures stand on the ground: `super::object_domain`)., and: a Ground blast hits every Underground unit, surfaced
-/// or not (a surfaced one is a Ground unit by its type, 's `UnitDef::domain`), where a single-target Ground attack
-/// targets only surfaced ones (`super::domain_allows`).
+/// (structures stand on the ground: `super::object_domain`). A Ground blast hits every Underground unit, surfaced or
+/// not (a surfaced one is a Ground unit by its type, `UnitDef::domain`), where a single-target Ground attack targets
+/// only surfaced ones (`super::domain_allows`).
 pub fn hits_domain(attack: TargetDomain, target: Domain) -> bool {
     match (attack, target) {
         (TargetDomain::Universal, _)
@@ -56,8 +56,10 @@ pub fn hits_domain(attack: TargetDomain, target: Domain) -> bool {
 /// - **The attack's** (`BlastDomain::Attack`, every area attack's but the Rocketman's): its TargetDomain
 ///   (`systems/combat.md > AoEDamage`), a Universal blast every domain. A single-target attack's projectile hits in its
 ///   TargetDomain too (`super::projectiles`).
-/// - **The target's**, Air for an air target and Ground for any other, a ground or an underground one, or the ground
-///   (the Ground blast hits ground and underground objects alike: [`hits_domain`]).
+/// - **The target's** (`BlastDomain::Target`, the Rocketman's missiles: `factions/gdo/units/rocketman.md >
+///   AttackAttributes (normal attack)`): the domain of what it was fired at, Air for an air target and Ground for any
+///   other, a ground or an underground one, or the ground (the Ground blast hits ground and underground objects alike:
+///   [`hits_domain`]).
 ///
 /// Placeholder (not in the design: what a missile fired at an object that left the game while it was being fired, in
 /// its Firing, keeps): it is launched at the spot alone (`AttackPhase::FiringAt`'s target is cleared then), as at the
@@ -150,8 +152,11 @@ fn above(x0: f32, x1: f32, y: f32, r: f32) -> f32 {
 /// - its **damage share**: `Damage × a / C`. Its Shields take that share at full value (`> DamageModifierOrder`;
 ///   `super::resolve`);
 /// - its **effective armor**: `FullArmor × a / A`, in place of the PointArmor of a single-target hit;
-/// - its **directional zone**, from (`> DirectionalArmor`, for an object with DirectionalArmor; a blast right on its
-///   centre counts as from the front, as a single-target shot from on top of it does: `super::directional_multiplier`);
+/// - its **directional zone**, from the angle from the unit's centre to the blast's centre (`> DirectionalArmor`, for
+///   an
+///   object with DirectionalArmor; a blast right on its centre counts as from the front, as a single-target shot from
+///   on
+///   top of it does: `super::directional_multiplier`);
 /// - its **minimum**: `MinimumDamage × a / A` (`> MinimumDamage > AoE`).
 pub(super) fn strike(blast: &Blast, targets: &Targets, hits: &mut Vec<Hit>) {
     let circle = PI * blast.radius * blast.radius;

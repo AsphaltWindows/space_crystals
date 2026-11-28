@@ -107,8 +107,9 @@ fn place_a_tunnel(app: &mut App) {
     assert!(matches!(interface(app), InterfaceState::AwaitingPlacement(_)));
 }
 
-/// Selecting one of your Tunnels shows its Tunnel Area on the map. at its tier now, and Select an enemy Tunnel: no area
-/// is drawn (its Verification), though player 1 sees it. The area hides as the selection changes.
+/// A selected Tunnel of your own shows its Tunnel Area on the map, at its tier now, and a selected enemy Tunnel shows
+/// no
+/// area, though player 1 sees it. The area hides as the selection changes.
 #[test]
 fn selecting_an_own_tunnel_shows_its_area_and_an_enemys_none() {
     let mut app = areas_game();
@@ -128,11 +129,11 @@ fn selecting_an_own_tunnel_shows_its_area_and_an_enemys_none() {
     assert!(overlay.selected.is_empty() && overlay.rings.is_empty());
 }
 
-/// Place a Tunnel near Water: the T3 ring shows red over the Water. While the Agent places a Tunnel, the display shows
+/// Placing a Tunnel near Water shows the T3 ring red over the Water. While the Agent places a Tunnel, the display shows
 /// its ghost's Tier 2 and Tier 3 rings, and no Tunnel's area. With the Water player 1 has seen in the Tier 3 ring, that
-/// ring is red over it, and only there: the Water no one of theirs has seen passes, as on the ghost (never-explored
-/// tiles pass on the ghost, `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable
-/// area`), and the Tier 2 ring is clear.
+/// ring is red over it, and only there: the Water no one of theirs has seen passes, as on the ghost
+/// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area`), and the Tier 2 ring
+/// is clear.
 #[test]
 fn placing_a_tunnel_near_water_shows_the_tier_3_ring_red_over_it() {
     let mut app = areas_game();
@@ -150,9 +151,9 @@ fn placing_a_tunnel_near_water_shows_the_tier_3_ring_red_over_it() {
     );
 }
 
-/// Place a Tunnel next to your own: the future T2/T3 rings show red where they would overlap it. The ghost's Tier 1
+/// Placing a Tunnel next to your own shows the future T2/T3 rings red where they would overlap it. The ghost's Tier 1
 /// area touches player 1's Tunnel's on the west: the Tier 2 ring's west column is red along it, and the Tier 3 ring's.
-/// It touches player 2's on the east, which player 1 sees: Enemy areas stay hidden, so the rings are never red over it,
+/// It touches player 2's on the east, which player 1 sees: enemy areas stay hidden, so the rings are never red over it,
 /// though an enemy Tunnel blocks an upgrade too.
 #[test]
 fn placing_a_tunnel_next_to_your_own_shows_the_overlap_red() {

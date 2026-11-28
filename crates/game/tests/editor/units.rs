@@ -29,13 +29,13 @@ fn mode(app: &App) -> ClientMode {
 }
 
 /// Both Peacekeeper types, like the Legionnaires' two forms: a map may place a Peacekeeper (Shielded), its shield up
-/// from the start; the Field Engineer and the Rocketman after them, in the order of the kinds, then ten, which a map
-/// may place though no building makes them yet, the Artillery Rig's two types and the Drone Operator's drone among
+/// from the start; the Field Engineer and the Rocketman after them, in the order of the kinds, then ten more, which a
+/// map may place though no building makes them yet, the Artillery Rig's two types and the Drone Operator's drone among
 /// them. (The GDO's mine is in a group of its own, "GDO mines".) The Syndicate's Agent follows its Guard, and its
-/// Grenadier the Agent, in the order of the kinds, then nine, which a map may place though no building makes them yet,
-/// each unit's second type after its first. The Cults' come between the Syndicate's and the Colonists', in
-/// `Faction::ALL`'s order: Three, then five, which a map may place, the Hand of Heaven and the Prayer-mobile though no
-/// building makes them yet (every type is in the palette: `the_palette_lists_every_object_type_once`).
+/// Grenadier the Agent, in the order of the kinds, then nine more, which a map may place though no building makes them
+/// yet, each unit's second type after its first. The Cults' come between the Syndicate's and the Colonists', in
+/// `Faction::ALL`'s order: three, then five more, which a map may place, the Hand of Heaven and the Prayer-mobile
+/// though no building makes them yet (every type is in the palette: `the_palette_lists_every_object_type_once`).
 #[test]
 fn the_palette_lists_the_units_of_each_faction() {
     let units: Vec<(String, Vec<ObjectKind>)> = palette_groups()

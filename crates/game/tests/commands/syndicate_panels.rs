@@ -178,9 +178,10 @@ fn rally_markers(app: &App) -> Vec<RallyIndicator> {
 /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: Q Upgrade Tunnel, greyed while the bank can't
 /// pay it (`tunnel_upgrade`), W Expand Tunnel, which opens the ExpandMenu (`expansions`), E Eject, X Cancel, greyed
 /// while there is no operation to cancel. A greyed button says why. E opens the EjectMenu, the Agent's, the Guard's and
-/// the Grenadier's tiles in that order), each there with a count of 0 and greyed while the network has none of its
-/// type, saying so; Z goes back, as Escape does, and a right-click, the Tunnel's, does nothing and leaves the menu
-/// open. While the Tunnel is selected its area shows, and it hides with the selection.
+/// the Grenadier's tiles in that order, each there with a count of 0 and greyed while the network has none of its type,
+/// saying so; Z goes back, as Escape does, and a right-click, the Tunnel's, does nothing and leaves the menu open.
+/// While
+/// the Tunnel is selected its area shows, and it hides with the selection.
 #[test]
 fn the_tunnel_has_its_letters_and_e_opens_the_eject_menu() {
     use ButtonLook::{Common, Disabled};
@@ -319,10 +320,12 @@ fn the_eject_menu_counts_the_network_and_q_ejects_the_oldest_agent() {
 }
 
 /// `factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`: Q Build Agent, W Build Guard (greyed
-/// Requires an Optics Lab by the gate while the player owns none), E Build Grenadier (greyed Requires a Chemical Plant
-/// by the gate while the player owns none), X Cancel Production and C Set Rally Point. Rally a Hideout on another
-/// Hideout. The produced Guard comes out of the parent Tunnel and stands over the other Hideout (an Agent here: the
-/// Guard needs an Optics Lab), the rally marker over the other Hideout; Rally on a Tunnel: the Guard stays inside.
+/// `Requires an Optics Lab` by the gate while the player owns none), E Build Grenadier (greyed `Requires a Chemical
+/// Plant` by the gate while the player owns none), X Cancel Production and C Set Rally Point. A Hideout rallied on
+/// another Hideout has its produced Guard come out of the parent Tunnel and stand over the other Hideout (an Agent
+/// here:
+/// the Guard needs an Optics Lab), the rally marker over the other Hideout; rallied on a Tunnel, the Guard stays
+/// inside.
 #[test]
 fn the_hideout_has_its_letters_and_rallies_on_a_hideout_or_a_tunnel() {
     use ButtonLook::{Common, Disabled};
@@ -382,9 +385,8 @@ fn the_hideout_has_its_letters_and_rallies_on_a_hideout_or_a_tunnel() {
 }
 
 /// Held units stay in their control groups. A group whose every unit is inside recalls as an empty group does
-/// (`ControlState::recall_group`; `factions/syndicate/tunnels.md > Tunnel Network > On entering`, point 5): nothing
-/// changes, the selection, its ObjectInterfaceState and, on a double tap, the camera. Ejected, a unit is recalled
-/// again.
+/// (`ControlState::recall_group`; `factions/syndicate/tunnels.md > Tunnel Network > On entering`): nothing changes, the
+/// selection, its ObjectInterfaceState and, on a double tap, the camera. Ejected, a unit is recalled again.
 #[test]
 fn a_group_all_inside_the_network_recalls_nothing() {
     let mut app = syndicate_game();

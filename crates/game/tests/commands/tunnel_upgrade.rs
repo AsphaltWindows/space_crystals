@@ -193,7 +193,7 @@ fn q_upgrades_the_tunnel_and_x_cancels_it_with_a_refund() {
 
 /// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`. The Tunnel's area shows at Tier 1 while it upgrades
 /// (it keeps the old tier until complete), at Tier 2 once complete; Q then prices the Tier 3 upgrade (3 Supplies), and
-/// at Tier 3 it is greyed: Unavailable if already Tier 3.
+/// at Tier 3 it is greyed.
 #[test]
 fn the_upgrade_completes_and_the_area_grows() {
     let mut app = upgrade_game(false);

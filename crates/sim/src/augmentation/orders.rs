@@ -75,8 +75,10 @@ mod tests {
     use super::*;
     use AugmentOrder::{Both, EnhancedConstitution, ImprovedMetabolism};
 
-    /// `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType, State]`; from
-    /// Fully augmented none. Each gives the unit what it had and what it applies.
+    /// `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType, State]`: from
+    /// Unaugmented the menu offers Q Enhanced Constitution, W Improved Metabolism and E Both; from either alone, the
+    /// other;
+    /// from Fully augmented none. Each gives the unit what it had and what it applies.
     #[test]
     fn an_order_targets_a_unit_missing_every_augmentation_it_applies() {
         let fitting = |kind| -> Vec<AugmentOrder> { AugmentOrder::ALL.into_iter().filter(|o| o.fits(kind)).collect() };

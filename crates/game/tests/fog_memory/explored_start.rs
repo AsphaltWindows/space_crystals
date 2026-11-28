@@ -51,7 +51,7 @@ fn byte(alpha: f32) -> u8 {
     (alpha * 255.0).round() as u8
 }
 
-/// The client's half: Start a game: the map shows dimmed terrain and crystal patches; the enemy base isn't shown.
+/// The client's half: starting a game shows dimmed terrain and crystal patches, and the enemy base isn't shown.
 #[test]
 fn at_0_00_the_map_shows_explored_with_its_neutral_objects_and_no_enemy_base() {
     let mut app = explored_world(true);

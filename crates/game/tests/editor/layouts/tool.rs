@@ -3,8 +3,8 @@
 
 use super::*;
 
-/// (a layout per start position and faction) and T63 (every faction has its Starting Conditions): the picker chooses
-/// the slot and the faction, and lists the editable slots with the generated ones that follow them.
+/// A layout per start position and faction, and every faction has its Starting Conditions: the picker chooses the slot
+/// and the faction, and lists the editable slots with the generated ones that follow them.
 #[test]
 fn the_layout_tool_edits_the_chosen_slot_and_faction() {
     let mut app = editor(skirmish(48, 32, 4, Symmetry::Rotate180), &temp_maps("layout_pick"));
@@ -73,7 +73,7 @@ fn the_layout_tool_edits_the_chosen_slot_and_faction() {
     );
 }
 
-/// #3: a Custom map's layouts take any player object, a Barracks too. A structure goes in turned as R turned it; the
+/// A Custom map's layouts take any player object, a Barracks too. A structure goes in turned as R turned it; the
 /// Layout tool drags an object of the layout, and Delete removes the selected one.
 #[test]
 fn layout_objects_are_placed_turned_moved_and_removed() {
@@ -147,8 +147,9 @@ fn layout_objects_are_placed_turned_moved_and_removed() {
     );
 }
 
-/// `core/map_editor.md > Symmetry > Editing a symmetric map` are mirrored, and building orientations are rotated or
-/// flipped to match. The overlay's ghost shows where the images go.
+/// `core/map_editor.md > Symmetry > Editing a symmetric map`: on a symmetric map the start positions with their faction
+/// Starting Layouts are mirrored, and building orientations are rotated or flipped to match. The overlay's ghost shows
+/// where the images go.
 #[test]
 fn layout_images_follow_turned_and_flipped_to_match() {
     // 32 × 24 tiles mirrored across x = 16: slot 2 is slot 1's mirror image.

@@ -1,6 +1,6 @@
-//! Occupants that fire —, the units a structure holds fire from it (`StructureDef::occupants_fire`), the Garrison's.
-//! They stay held, off the map (`crate::network::Held`), so nothing can target or hit them, and the building has no
-//! attack of its own.
+//! Occupants that fire: the units a structure holds fire from it (`StructureDef::occupants_fire`), the Garrison's
+//! (`factions/cults/structures/garrison.md`). They stay held, off the map (`crate::network::Held`), so nothing can
+//! target or hit them, and the building has no attack of its own.
 //!
 //! - **When** ([`step`]): in phase 5e, right after the units' and the structures' own attacks: each operational
 //!   building whose occupants fire, in id order, its units in the pool's order (`Sim::held_in`: longest inside first).
@@ -9,14 +9,18 @@
 //!   its owner's vision (`super::phases::Shooter::occupant`), firing in any direction, as a structure does. Range and
 //!   MinRange are measured from the footprint's edge, and the shots leave from the footprint's edge nearest their
 //!   target (`super::phases::Shooter::muzzle`).
-//! - **Targets**: the structures' own pick (`super::structures::pick`): it keeps its target while valid and in range,
-//!   else the threatening first, then the closest, then the lowest id. Among: its owner's vision, which the building's
-//!   SightRange is part of, and to which the units inside add nothing, being off the map.
+//! - **Targets**: each unit inside picks its own target by the structures' own pick
+//!   (`super::structures::pick`, as the Laser Turret does: `factions/syndicate/structures/laser_turret.md >
+//!   Targeting`):
+//!   it keeps its target while valid and in range, else the threatening first, then the closest, then the lowest id.
+//!   Among the enemies the player sees within their (bonus) range: its owner's vision, which the building's SightRange
+//!   is part of, and to which the units inside add nothing, being off the map.
 //! - **Weapons** ([`weapon`]): a stand-in's attack for the kinds that fire another kind's, as the stand-in type's def
 //!   has it, else the unit's own weapon (`super::weapon`, with its Augmentations', which leave an armed unit's as it
-//!   is), with the Range bonus of its kind.: an attack is all they use.: with no stand-in and no weapon of its own, it
-//!   has none to fire, so it fires nothing and threatens nothing ([`Threats`]): a Garrison holding only Disciples and
-//!   illusions is no threat.
+//!   is), with the Range bonus of its kind. No spells are used from inside: an attack is all they use. A Disciple or
+//!   illusion inside doesn't attack: with no stand-in and no weapon of its own, it has none to fire, so it fires
+//!   nothing
+//!   and threatens nothing ([`Threats`]): a Garrison holding only Disciples and illusions is no threat.
 //! - **Revealed** (`core/vision.md > Attacks from outside vision`): a unit inside that hits an object of a player who
 //!   doesn't see it reveals the building it fires from ([`building_of`]), where its shots come from.
 //! - **Seen as a threat**, so the building threatens what its occupants' attacks, as fired from inside, could attack,

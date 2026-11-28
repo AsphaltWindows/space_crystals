@@ -66,7 +66,7 @@ fn colonists(app: &App, slot: SlotId) -> Vec<LayoutObject> {
     doc(app).slot(slot).unwrap().layouts.get(Faction::Colonists).to_vec()
 }
 
-/// The plan's The Colonists layout palette comes from the table, and Drones are placed as units. On a new Skirmish
+/// The Colonists layout palette comes from the table, and Drones are placed as units. On a new Skirmish
 /// Default map (here with the GDO's, the Syndicate's and the Cults' layouts done) the Problems list says what the
 /// Colonists' layout lacks; the palette offers the Egress Node, the Robo Portal and four Drones, and moves on to the
 /// next kind as each is done; a Drone goes exactly where it is clicked, a point, not a tile. Slot 2's layout is the

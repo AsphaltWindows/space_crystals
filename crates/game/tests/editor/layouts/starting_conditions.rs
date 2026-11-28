@@ -4,7 +4,7 @@
 
 use super::*;
 
-/// on a Skirmish Default map the palette offers only the Starting Conditions with how many are left, and the layout
+/// On a Skirmish Default map the palette offers only the Starting Conditions with how many are left, and the layout
 /// takes no more than they hold.
 #[test]
 fn skirmish_layouts_take_only_the_starting_conditions() {
@@ -60,7 +60,7 @@ fn skirmish_layouts_take_only_the_starting_conditions() {
     }
 }
 
-/// and the slice's acceptance: a new Skirmish Default map says what each layout lacks, in the Problems list and when a
+/// A new Skirmish Default map says what each layout lacks, in the Problems list and when a
 /// play-test is refused, until it is complete; then it saves, opens and play-tests with every player's base. The images
 /// of slot 1's layout in slot 2 follow it, turned half around. (The other factions' layouts are given here;
 /// `syndicate.rs`, `cults.rs` and `colonists.rs` place them.)

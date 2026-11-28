@@ -159,7 +159,7 @@ fn slopes_stop_at_cliffs_and_traversible_presets_need_gentle_ground() {
     assert_eq!(doc(&app).terrain.too_steep_tiles(), vec![]);
 }
 
-/// Design: crystal patches and Supply Delivery Stations need flat ground. Placing one on a slope is refused (its ghost
+/// Crystal patches and Supply Delivery Stations need flat ground. Placing one on a slope is refused (its ghost
 /// turns red); a height edit that slopes the ground under one is allowed, and flagged.
 #[test]
 fn resources_need_flat_ground() {

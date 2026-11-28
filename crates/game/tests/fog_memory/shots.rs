@@ -28,14 +28,13 @@ const STEP: &str = "
 /// tile (13, 2), the last tile player 1's unit sees that way (4 grid units up to level 1), a tenth of the way.
 const FOG_EDGE: (f32, f32) = (0.1, 1.0);
 
-/// (`core/vision.md > Attacks from outside vision`), which replaces point 1's assumption (a flash of the unit hit, no
-/// tracer). Player 2's Peacekeeper on the high ground (tile (14, 2), level 1) shoots player 1's on (9, 2) from beyond
-/// player 1's sight (4 grid units up to level 1) but within its own range (5 grid units down to level 0). The shooter
-/// is revealed to player 1, drawn and selectable, until `REVEAL_TICKS` after its last shot: its first, as player 2
-/// stops it then. **verification**, A revealed attacker's shots appear only from the edge of your vision: player 1 sees
-/// that shot come out of the fog at the east edge of tile (13, 2), a tenth of the way, though the shooter it came from
-/// shows (`core/vision.md > Attacks from outside vision`). With the fog off, and to player 2, the shot shows whole.
-/// Auto-targeting is off, so that nobody fires on their own.
+/// (`core/vision.md > Attacks from outside vision`): a flash of the unit hit, with no tracer, is not what shows. Player
+/// 2's Peacekeeper on the high ground (tile (14, 2), level 1) shoots player 1's on (9, 2) from beyond player 1's sight
+/// (4 grid units up to level 1) but within its own range (5 grid units down to level 0). The shooter is revealed to
+/// player 1, drawn and selectable, until `REVEAL_TICKS` after its last shot: its first, as player 2 stops it then. A
+/// revealed attacker's shots appear only from the edge of the player's vision: player 1 sees that shot come out of the
+/// fog at the east edge of tile (13, 2), a tenth of the way, though the shooter it came from shows. With the fog off,
+/// and to player 2, the shot shows whole. Auto-targeting is off, so that nobody fires on their own.
 #[test]
 fn a_shot_from_the_fog_reveals_the_shooter_and_shows_only_from_the_fog_edge() {
     let mut app = headless(AppConfig::new(ScenarioBuilder::new(STEP).build()));
@@ -201,9 +200,9 @@ fn shoot(app: &mut App, player: PlayerId, attacker: ObjectId, target: ObjectId) 
     }
 }
 
-/// whoever fires it and at whatever: a revealed attacker's shots show alike at the player's own unit and at a neutral
-/// one. Player 2's Peacekeeper on the high ground (14, 2) shoots player 1's on (9, 2), from beyond player 1's sight,
-/// and is revealed to player 1: that shot shows from the fog edge, a tenth of the way (drew it whole). Then, revealed
+/// A revealed attacker's shots show alike at the player's own unit and at a neutral one, whoever fires them and at
+/// whatever. Player 2's Peacekeeper on the high ground (14, 2) shoots player 1's on (9, 2), from beyond player 1's
+/// sight, and is revealed to player 1: that shot shows from the fog edge, a tenth of the way, not whole. Then, revealed
 /// still, it shoots a neutral Peacekeeper on (10, 2), which player 1 sees: that shot shows from the fog edge too, an
 /// eighth of the way, as one from an attacker not revealed
 /// ([`a_shot_from_an_attacker_not_revealed_shows_from_the_fog_edge`]), and whole to player 2.
@@ -275,14 +274,16 @@ const STEP_TALL: &str = "
 
 const P3: PlayerId = PlayerId(3);
 
-/// Which keeps: In a three-player game, a revealed enemy then shoots a third player's unit hidden in the fog. Only the
-/// part of the shot inside your vision is drawn. Player 2's Peacekeeper on the high ground (15, 2) shoots player 1's on
-/// (10, 2), from beyond player 1's sight, and is revealed to player 1: player 1 sees that shot from the fog edge, the
-/// east edge of tile (14, 2), a tenth of the way. Then it shoots player 3's Peacekeeper on the high ground (13, 5),
-/// which player 1 doesn't see (4.2 grid units up to level 1, beyond its 4): player 1 sees the shot only over tile (13,
-/// 4), the one tile of its path that player 1's unit sees (3.6 grid units), from three quarters of the way to five
-/// sixths, neither where the shooter stands nor where the target does. Player 3, whose unit sees the shooter, sees the
-/// whole shot.
+/// In a three-player game, a revealed enemy shoots a third player's unit hidden in the fog, and only the part of the
+/// shot inside the player's vision is drawn. Player 2's Peacekeeper on the high ground (15, 2) shoots player 1's on
+/// (10,
+/// 2), from beyond player 1's sight, and is revealed to player 1: player 1 sees that shot from the fog edge, the east
+/// edge of tile (14, 2), a tenth of the way. Then it shoots player 3's Peacekeeper on the high ground (13, 5), which
+/// player 1 doesn't see (4.2 grid units up to level 1, beyond its 4): player 1 sees the shot only over tile (13, 4),
+/// the
+/// one tile of its path that player 1's unit sees (3.6 grid units), from three quarters of the way to five sixths,
+/// neither where the shooter stands nor where the target does. Player 3, whose unit sees the shooter, sees the whole
+/// shot.
 #[test]
 fn a_revealed_attackers_shot_at_a_third_players_hidden_unit_shows_only_over_your_vision() {
     let mut scenario = ScenarioBuilder::new(STEP_TALL).build();
@@ -339,9 +340,10 @@ fn a_revealed_attackers_shot_at_a_third_players_hidden_unit_shows_only_over_your
     );
 }
 
-/// To the last shot: the shooter of [`a_shot_from_the_fog_reveals_the_shooter_and_shows_only_from_the_fog_edge`] fires
-/// on until player 1's Peacekeeper dies, revealed to player 1 all the while, and each of its shots, the one that kills
-/// the unit too, shows to player 1 only from the fog edge.
+/// The shooter of [`a_shot_from_the_fog_reveals_the_shooter_and_shows_only_from_the_fog_edge`] fires on until player
+/// 1's
+/// Peacekeeper dies, revealed to player 1 all the while, and each of its shots, the one that kills the unit too, shows
+/// to player 1 only from the fog edge.
 #[test]
 fn a_revealed_attackers_shots_at_your_unit_all_show_from_the_fog_edge() {
     let mut app = headless(AppConfig::new(ScenarioBuilder::new(STEP).build()));

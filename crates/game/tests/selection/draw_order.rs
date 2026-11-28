@@ -159,9 +159,9 @@ fn walled_in_bio_portal() -> Scenario {
 /// Where the Sabre of [`walled_in_bio_portal`] stops, half out.
 const HALF_OUT: Vec2 = Vec2::new(1664.0, 864.0);
 
-/// Point 4: a unit that can't get out of a portal stays half out at the edge of the footprint. It is a normal unit
-/// there (selectable, attackable, able to attack). A click on the half of the Sabre still over the portal picks it,
-/// drawn above the portal, though it stands in its doorway (its attacks: `sc_sim`'s `production::half_out`).
+/// A unit that can't get out of a portal stays half out at the edge of the footprint. It is a normal unit there
+/// (selectable, attackable, able to attack). A click on the half of the Sabre still over the portal picks it, drawn
+/// above the portal, though it stands in its doorway (its attacks: `sc_sim`'s `production::half_out`).
 #[test]
 fn a_unit_stuck_half_out_of_a_portal_is_picked_by_a_click() {
     let mut app = game_of(walled_in_bio_portal(), true);

@@ -69,8 +69,9 @@ fn shielded_pair() -> (App, u32) {
     (app, enemy)
 }
 
-/// Peacekeepers mid-shot: press R. The panel shows Lower Shield at once. Press R again before the shot ends: none
-/// raise. Peacekeepers 1 and 2 attack player 2's Peacekeeper (Shielded) together; R pressed as their shots land, in
+/// Peacekeepers mid-shot take R: the panel shows Lower Shield at once, and R pressed again before the shot ends means
+/// none raise. Peacekeepers 1 and 2 attack player 2's Peacekeeper (Shielded) together; R pressed as their shots land,
+/// in
 /// their Cooldown, makes them Peacekeepers (Shielded) at the press, their panel Lower Shield's, their raise waiting for
 /// the end of their shot; R again the next frame lowers them all (`> Two unit types`). Their shields never leave the
 /// ground, and they fight on, Peacekeepers, with their Attack.
@@ -127,7 +128,7 @@ fn peacekeepers_mid_shot_r_shows_lower_shield_at_once_and_r_again_before_the_sho
     }
 }
 
-/// Press R on shielded Peacekeepers, then right-click an enemy at once. They finish lowering (6 frames) and then
+/// R pressed on shielded Peacekeepers, then a right-click on an enemy at once: they finish lowering (6 frames) and then
 /// attack, with no second click needed. At the press they are Peacekeepers, whose panel shows Attack, and the pointer
 /// over the enemy previews an attack: the right-click a frame on gives both an Attack. They attack once their shields
 /// are down. So they do when the right-click comes before the sim's next tick too (the sim held meanwhile): the gate,
@@ -201,9 +202,9 @@ fn the_attack_button_while_lowering_goes_to_every_peacekeeper() {
     }
 }
 
-/// While raising (already Shielded): no Attack; a right-click follows, as with the shield up. Raised, the two are
-/// Peacekeepers (Shielded) whose shields are on their way up: their panel has no Attack and A does nothing, the pointer
-/// over the enemy previews a Move, and the right-click has them follow it. They never fire.
+/// While raising (already Shielded) there is no Attack, and a right-click follows, as with the shield up. Raised, the
+/// two are Peacekeepers (Shielded) whose shields are on their way up: their panel has no Attack and A does nothing, the
+/// pointer over the enemy previews a Move, and the right-click has them follow it. They never fire.
 #[test]
 fn while_raising_there_is_no_attack_and_a_right_click_follows() {
     let mut app = game();

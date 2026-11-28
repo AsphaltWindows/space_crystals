@@ -107,8 +107,8 @@ fn r_locks_every_selected_rocketman_on_the_enemy_clicked() {
 }
 
 /// A right-click on the ground moves the Rocketmen there; Shift+R and a Shift-click on player 2's Generator queue a
-/// Target Lock on it behind the Move (a structure: Target Lock can target structures (user, 2026-11-26)). The Rocketmen
-/// walk there first, then lock, and their homing missiles hit the Generator.
+/// Target Lock on it behind the Move (a structure, which Target Lock can target). The Rocketmen walk there first, then
+/// lock, and their homing missiles hit the Generator.
 #[test]
 fn shift_r_after_a_move_queues_a_lock_on_a_structure() {
     let mut app = rocketman_game();
@@ -146,11 +146,12 @@ fn shift_r_after_a_move_queues_a_lock_on_a_structure() {
     }
 }
 
-/// A Rocketman locking a building, Shift+right-click ground: the lock continues; when the building dies, it moves
-/// there. Player 2's Generator has 40 HP left, a few locked missiles' worth, and player 2 a second Generator far off,
-/// which keeps it in the game (losing its last structure would defeat it and end this one). Rocketman 1 locks onto the
-/// Generator, and a Shift+right-click on the ground queues a Move behind the lock, which goes on: the Rocketman stands,
-/// locks and hits until the Generator dies, and then walks to the point clicked.
+/// A Rocketman locking a building, then a Shift+right-click on the ground: the lock continues, and when the building
+/// dies it moves there. Player 2's Generator has 40 HP left, a few locked missiles' worth, and player 2 a second
+/// Generator far off, which keeps it in the game (losing its last structure would defeat it and end this one).
+/// Rocketman 1 locks onto the Generator, and a Shift+right-click on the ground queues a Move behind the lock, which
+/// goes
+/// on: the Rocketman stands, locks and hits until the Generator dies, and then walks to the point clicked.
 #[test]
 fn a_shift_right_click_on_the_ground_waits_behind_a_lock_on_a_building() {
     let far = SpawnAt::Tile(TilePos::new(56, 40));

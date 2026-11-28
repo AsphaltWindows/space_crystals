@@ -1,6 +1,5 @@
 //! The HUD, headless (`docs/architecture/client-architecture-placement-and-tests.md > Client architecture > Client
-//! tests`): the resource bar in the
-//! top bar (`factions/gdo/overview.md > DisplayHud`), its note while the fog of
+//! tests`): the resource bar in the top bar (`factions/gdo/overview.md > DisplayHud`), its note while the fog of
 //! war is off and the structures' InfoPanels, with the fog of war
 //! on. Each `App::update` is one tick; clicks and keys come through the virtual mouse and keyboard (`InjectedInput`).
 

@@ -214,10 +214,11 @@ fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     );
 }
 
-/// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`; it is greyed if there are none;
-/// `factions/cults/ structures/temple.md > Placeholder stats`. S lets the Constitution Recruit out of side C, its
-/// button then greyed at 0, saying so when pressed; A lets the Plain Recruit that went in first out, the count dropping
-/// to 1; V lets the last one out. W queues Improved Metabolism Level 1 and X takes it back, refunded in full.
+/// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All` and
+/// `factions/cults/structures/temple.md > Placeholder stats`: a button is greyed if there are none. S lets the
+/// Constitution Recruit out of side C, its button then greyed at 0, saying so when pressed; A lets the Plain Recruit
+/// that went in first out, the count dropping to 1; V lets the last one out. W queues Improved Metabolism Level 1 and X
+/// takes it back, refunded in full.
 #[test]
 fn asdf_release_one_recruit_of_a_kind_v_ejects_and_x_cancels() {
     use ButtonLook::Disabled;

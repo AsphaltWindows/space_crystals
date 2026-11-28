@@ -7,8 +7,8 @@
 //!   parts of both docs, `playtest_docs::controls` or `playtest_docs::placeholders` the one.
 //! - **The controls doc can't drift**: its test fails when the doc isn't what the templates and the bindings give,
 //!   naming the line that differs and the command that regenerates it ([`keep_current`]).
-//! - **The placeholders list may**: Moves the constants and their docs, so the list is regenerated at the milestone's
-//!   end, and its test only checks that the scan works ([`rewrite_if_updating`]).
+//! - **The placeholders list may**: lag the constants and their docs, which move, so the list is regenerated at the
+//!   milestone's end, and its test only checks that the scan works ([`rewrite_if_updating`]).
 //!
 //! The tests read the variable, as the goldens read `SC_BLESS`, and set nothing: the tests share one process.
 

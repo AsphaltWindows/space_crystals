@@ -51,12 +51,13 @@ fn order(app: &mut App, player: PlayerId, unit: ObjectId, kind: OrderKind) {
     );
 }
 
-/// `core/vision.md > Attacks from outside vision`, and A revealed attacker's shots appear only from the edge of your
-/// vision. Player 2's Peacekeeper on the high ground (14, 2) shoots player 1's on (9, 2) from beyond player 1's sight,
-/// and is revealed to player 1 (`shots.rs`). Then two projectiles leave it for player 1's unit: one locked on the unit,
-/// one at the ground there. Player 1 sees each only over its Visible tiles, from the fog edge on, as one from a shooter
-/// not revealed: not a twentieth of the way, over tile (13, 2), which it doesn't see; nineteen twentieths of the way,
-/// over (9, 2), which it does. Player 2 sees both whole, and neither shows once it has landed.
+/// `core/vision.md > Attacks from outside vision`: a revealed attacker's shots appear only from the edge of the
+/// player's vision. Player 2's Peacekeeper on the high ground (14, 2) shoots player 1's on (9, 2) from beyond player
+/// 1's sight, and is revealed to player 1 (`shots.rs`). Then two projectiles leave it for player 1's unit: one locked
+/// on
+/// the unit, one at the ground there. Player 1 sees each only over its Visible tiles, from the fog edge on, as one from
+/// a shooter not revealed: not a twentieth of the way, over tile (13, 2), which it doesn't see; nineteen twentieths of
+/// the way, over (9, 2), which it does. Player 2 sees both whole, and neither shows once it has landed.
 #[test]
 fn a_revealed_shooters_projectile_at_your_object_shows_only_over_your_visible_tiles() {
     let mut app = headless(AppConfig::new(ScenarioBuilder::new(STEP).build()));
@@ -121,7 +122,7 @@ fn a_revealed_shooters_projectile_at_your_object_shows_only_over_your_visible_ti
 
 /// A flat 24 × 12 map: player 2 (the Syndicate) has a Hideout on (10, 4)–(11, 5) and a Peacekeeper on (13, 5); player
 /// 1 a Peacekeeper on (8, 5), whose sight takes in the Hideout's tiles, which player 1 doesn't see for all that
-///. Auto-targeting off. The Hideout is 2, the Peacekeepers 1 and 3.
+/// Auto-targeting off. The Hideout is 2, the Peacekeepers 1 and 3.
 fn hideout_world() -> App {
     let map = vec![".".repeat(24); 12].join("\n");
     let scenario = ScenarioBuilder::new(&map).faction(P2, Faction::Syndicate).build();
@@ -142,12 +143,11 @@ fn hideout_world() -> App {
     app
 }
 
-/// Nothing is drawn for a hidden victim; Acceptance: The shooter's owner sees the blast where they have vision, and
-/// nothing about the hidden Hideout it damaged: no hit marker, no death marker, no HP bar. Player 2's own Peacekeeper
-/// damages its Hideout (a force-attack), as a blast would. Player 1, whose unit sees the tiles all round it, sees a
-/// blast over the Hideout, and of the Hideout no HP bar, no death marker and no hit; player 2 sees the blast, the HP
-/// bar and the death marker. One more blast, in the fog east of player 1's sight, shows to nobody: player 2 has no
-/// sight there either.
+/// Nothing is drawn for a hidden victim: the shooter's owner sees the blast where they have vision, and nothing about
+/// the hidden Hideout it damaged (no hit marker, no death marker, no HP bar). Player 2's own Peacekeeper damages its
+/// Hideout (a force-attack), as a blast would. Player 1, whose unit sees the tiles all round it, sees a blast over the
+/// Hideout, and of the Hideout no HP bar, no death marker and no hit; player 2 sees the blast, the HP bar and the death
+/// marker. One more blast, in the fog east of player 1's sight, shows to nobody: player 2 has no sight there either.
 #[test]
 fn a_hidden_hideout_under_a_blast_shows_nothing_to_the_other_players() {
     let mut app = hideout_world();

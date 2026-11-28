@@ -196,7 +196,8 @@ fn the_overlap_is_the_area_inside_both() {
     assert_eq!(cases, 280);
 }
 
-/// `systems/combat.md > AoEDamage`, and.
+/// `systems/combat.md > AoEDamage`: a Ground blast hits Ground and surfaced Underground units, an Air one Air units, a
+/// Universal one every unit, and Underground objects are hit by area damage too.
 #[test]
 fn which_domains_a_blast_hits() {
     use Domain::{Air, Ground, Underground};

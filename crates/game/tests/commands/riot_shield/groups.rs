@@ -22,12 +22,12 @@ fn portraits(app: &App) -> Vec<(ObjectKind, bool)> {
         .collect()
 }
 
-/// The (`> Riot Shield > Two unit types`): Select 10 Peacekeepers and raise shields on 6. The SelectionPanel shows two
-/// groups. Tab to the 4 and press R: all 10 are shielded, in one group. The Peacekeeper panel shows Raise Shield (R);
-/// the Shielded panel shows Lower Shield (R) and no Attack. With the ten selected, the four Peacekeepers' group comes
-/// first in the panel's order, active; Tab goes to the six, whose panel is the Shielded one, its A still Attack while
-/// the four can attack, and on to the four again. Their R goes to them alone, a group command; they switch type at the
-/// press, joining the six, and the one group left is active, its panel with no Attack.
+/// Two unit types (`> Riot Shield > Two unit types`): ten Peacekeepers are selected and six raise their shields, and
+/// the SelectionPanel shows two groups. Tab to the 4 and press R: all 10 are shielded, in one group. The Peacekeeper
+/// panel shows Raise Shield (R); the Shielded panel shows Lower Shield (R) and no Attack. With the ten selected, the
+/// four Peacekeepers' group comes first in the panel's order, active; Tab goes to the six, whose panel is the Shielded
+/// one, its A still Attack while the four can attack, and on to the four again. Their R goes to them alone, a group
+/// command; they switch type at the press, joining the six, and the one group left is active, its panel with no Attack.
 #[test]
 fn six_shielded_of_ten_are_a_group_of_their_own_until_the_other_four_raise_theirs() {
     const SIX: [u32; 6] = [1, 2, 3, 4, 5, 6];
@@ -121,13 +121,14 @@ fn in_a_mixed_selection_r_goes_to_the_active_group() {
     assert_eq!([shield(&app, 1), shield(&app, 2)], [ShieldMode::Raised; 2]);
 }
 
-/// The (`> Riot Shield > During the toggle`): Peacekeepers fighting, press the shield key: every one raises its shield,
-/// some a few frames after the others. Four Peacekeepers attack an enemy Peacekeeper (Shielded), which never fires
-/// back, each a tick after the one before; R is pressed as the first fires. All four are Peacekeepers (Shielded) at the
-/// press, before the sim's tick, one group, the ActiveGroup, whose panel shows Lower Shield (The type, and so the
-/// SelectionGroup, switches at the press, including when the raise is deferred behind a shot; its Verification:
-/// Peacekeepers mid-shot: press R. The panel shows Lower Shield at once). Those in Firing or Cooldown finish their shot
-/// first, their shields still down and drawn so meanwhile. Nobody fires once its shield is on its way up.
+/// During the toggle (`> Riot Shield > During the toggle`): with Peacekeepers fighting, the shield key makes every one
+/// raise its shield, some a few frames after the others. Four Peacekeepers attack an enemy Peacekeeper (Shielded),
+/// which never fires back, each a tick after the one before; R is pressed as the first fires. All four are Peacekeepers
+/// (Shielded) at the press, before the sim's tick, one group, the ActiveGroup, whose panel shows Lower Shield: the
+/// type,
+/// and so the SelectionGroup, switches at the press, even when the raise is deferred behind a shot. Those in Firing or
+/// Cooldown finish their shot first, their shields still down and drawn so meanwhile. Nobody fires once its shield is
+/// on its way up.
 #[test]
 fn fighting_peacekeepers_all_raise_some_a_few_frames_later() {
     const FOUR: [u32; 4] = [1, 2, 3, 4];

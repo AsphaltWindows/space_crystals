@@ -1,7 +1,7 @@
 //! The Tunnel Network in the client (`sc_sim::network`): a right-click on an own Tunnel is Enter, and a unit that goes
-//! in leaves the selection by entering a building, transport or tunnel (`systems/controls/selection.md > Selection`)
-//! and stays in its control groups (a recall selects only the members on the map) (`factions/syndicate/tunnels.md >
-//! Tunnel Network > Walking in`). The Tunnel's panel and its EjectMenu are the Eject here is submitted as a command.
+//! in leaves the selection (`systems/controls/selection.md > Selection`) but stays in its control groups, of which a
+//! recall selects only the members on the map (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`). The
+//! Tunnel's panel and its EjectMenu are tested elsewhere: the Eject here is submitted as a command.
 
 use bevy::prelude::{App, KeyCode, Vec2};
 use sc_sim::{Command, Spawn, TunnelCommand};

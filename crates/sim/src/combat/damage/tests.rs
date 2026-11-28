@@ -51,8 +51,8 @@ fn taken(shields: f32, hp: f32) -> Taken {
     Taken { shields, hp }
 }
 
-/// The case (`systems/combat.md > Shields > Shield Damage Resolution`, `> MinimumDamage > Shield
-/// overflow`), exactly.
+/// The design's cases (`systems/combat.md > Shields > Shield Damage Resolution`, `> MinimumDamage > Shield overflow`),
+/// exactly.
 #[test]
 fn shields_take_a_hit_first_and_the_overflow_meets_the_armour() {
     // 15 on 10 Shields, armour 0: the Shields reach 0, the HP drops by 5.
@@ -65,7 +65,7 @@ fn shields_take_a_hit_first_and_the_overflow_meets_the_armour() {
     for armour in [0.0, 1.0, 100.0] {
         assert_eq!(resolve(&hit(8.0, armour), Some(10.0)), taken(8.0, 0.0));
     }
-    // Exactly the Shields: absorbed (it overflows).
+    // Exactly the Shields: absorbed (only damage beyond them overflows).
     assert_eq!(resolve(&hit(10.0, 0.0), Some(10.0)), taken(10.0, 0.0));
     // No Shields left: the usual damage, the minimum whole.
     assert_eq!(resolve(&hit(10.0, 1.0), Some(0.0)), taken(0.0, 9.0));

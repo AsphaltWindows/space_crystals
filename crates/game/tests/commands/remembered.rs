@@ -271,7 +271,7 @@ fn a_barracks_rallied_on_an_enemy_sends_its_peacekeepers_to_attack_it() {
     assert_eq!(current(&app, unit), Some(OrderKind::Attack(id(enemy))));
 }
 
-/// scout a field and leave, then right-click a greyed patch with Drones: they walk there and mine. Both get a Gather on
+/// Scout a field and leave, then right-click a greyed patch with Drones: they walk there and mine. Both get a Gather on
 /// the patch, which the pointer previews as GatherResources (`systems/controls/hud.md > PointerDisplayType > Resolution
 /// Rules`); the first there mines it, the other finds it taken and goes on to the next patch of the field.
 #[test]
@@ -315,10 +315,11 @@ fn a_robo_portal_rallied_on_a_patch_sends_its_drones_to_mine() {
     until(&mut app, 1500, "it mines the patch", |app| mines(app, drone, PATCH_A));
 }
 
-/// A Robo Portal right-clicked onto an enemy unit in sight rallies on it, and its new Drone, unarmed, follows it (Enemy
-/// or other object → Move to it: Follow if it is a unit, `factions/colonists/units/drone.md > Right-Click Resolution`),
-/// and waits by it, out of the portal. Once the enemy is out of sight, the Drone's Follow ends and it stays where it
-/// is, and the rally point is a ground rally where the enemy was last seen.
+/// A Robo Portal right-clicked onto an enemy unit in sight rallies on it, and its new Drone, unarmed, follows it
+/// (`factions/colonists/units/drone.md > Right-Click Resolution`: a unit is followed, any other object moved to), and
+/// waits by it, out of the portal. Once the enemy is out of sight, the Drone's Follow ends and it stays where it is,
+/// and
+/// the rally point is a ground rally where the enemy was last seen.
 #[test]
 fn a_robo_portal_rallied_on_an_enemy_unit_sends_its_drones_after_it() {
     let mut app = colonists_field();
@@ -362,9 +363,9 @@ fn a_robo_portal_rallied_on_an_enemy_unit_sends_its_drones_after_it() {
     assert_eq!(rally_of(&app, PORTAL), Some(Rally::Point(last_seen)));
 }
 
-/// Select 6 Peacekeepers (one walking), right-click the walking one: it stops; the other 5 follow it. The right-click
-/// gives all six one Move to the walking one; it ends at once for that one, as if it had arrived, and the others follow
-/// it.
+/// With 6 Peacekeepers selected, one of them walking, a right-click on the walking one makes it stop and the other 5
+/// follow it. The right-click gives all six one Move to the walking one; it ends at once for that one, as if it had
+/// arrived, and the others follow it.
 #[test]
 fn a_right_click_on_a_selected_unit_stops_it_and_the_others_follow_it() {
     let mut app = game();

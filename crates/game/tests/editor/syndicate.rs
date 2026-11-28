@@ -100,8 +100,8 @@ fn ghost_at(app: &mut App, pos: Vec2) -> (bool, String) {
     }
 }
 
-/// Acceptance in the editor: The editor's Syndicate palette offers the Tunnel, the Hideout and the Agent, and A
-/// starting Tunnel whose area breaches shows a red ghost with that text. On a map with every other layout done, the
+/// In the editor the Syndicate palette offers the Tunnel, the Hideout and the Agent, and a starting Tunnel whose area
+/// breaches shows a red ghost with the rule's text. On a map with every other layout done, the
 /// Problems list says what the Syndicate's lacks; a Tunnel whose Tier 1 area takes in the lake, or lies 1 tile from the
 /// map's edge, shows a red ghost and is refused with the rule's text; 2 tiles from the edge is fine. A Hideout outside
 /// the Tunnel's area is refused too. Placed where they may go, the layout is complete, slot 2's is the image, and the

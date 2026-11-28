@@ -145,12 +145,13 @@ fn area_of(origin: TilePos) -> Vec<TilePos> {
         .collect()
 }
 
-/// `factions/cults/structures/recruitment_hall.md > Recruitment Area display`, that by the ghost; and With an enemy
-/// Hall in sight, the preview next to it shows its claimed tiles as unavailable, and the Effectiveness drops
-/// accordingly. Beside the own Hall, the 4 columns their areas share are the own Hall's: 60%; beside player 2's Hall in
-/// sight, the 4 columns its area shares are its: 60%; beside player 2's Hall never seen, nothing is taken (: Unseen
-/// enemy Halls aren't counted): 100%, though that Hall claims the same 4 columns in the game. Only the ghost's own area
-/// is drawn.
+/// `factions/cults/structures/recruitment_hall.md > Recruitment Area display`: the preview next to an enemy Hall in
+/// sight shows its claimed tiles as unavailable, and the Effectiveness drops accordingly, that by the ghost. Beside the
+/// own Hall, the 4 columns their areas share are the own Hall's: 60%; beside player 2's Hall in sight, the 4 columns
+/// its
+/// area shares are its: 60%; beside player 2's Hall never seen, nothing is taken, since unseen enemy Halls aren't
+/// counted: 100%, though that Hall claims the same 4 columns in the game. Only the ghost's own area is drawn, never an
+/// enemy Hall's.
 #[test]
 fn the_preview_counts_the_own_halls_and_those_seen() {
     let mut app = field();
@@ -188,11 +189,11 @@ fn the_preview_counts_the_own_halls_and_those_seen() {
     assert!(!overlay(&app).visible);
 }
 
-/// Scout an enemy Hall, leave, and have it destroyed unseen: the preview still treats its tiles as taken until you see
-/// the spot again. The scout sees player 2's Hall and goes; the Hall goes while no one of player 1's sees its place,
-/// and the preview beside it still has its 4 columns taken, from player 1's memory (`core/vision.md > Explored`): The
-/// preview reads the player's memory of enemy Halls, not the true state. A new scout sees the place without it, and the
-/// preview has them back.
+/// A scout sees an enemy Hall, leaves, and the Hall is destroyed unseen: the preview still treats its tiles as taken
+/// until the spot is seen again. The scout sees player 2's Hall and goes; the Hall goes while no one of player 1's sees
+/// its place, and the preview beside it still has its 4 columns taken, from player 1's memory
+/// (`core/vision.md > Explored`), not the true state. A new scout sees the place without it, and the preview has them
+/// back.
 #[test]
 fn a_remembered_hall_counts_until_its_place_is_seen_without_it() {
     let mut app = field();
@@ -231,7 +232,7 @@ fn a_remembered_hall_counts_until_its_place_is_seen_without_it() {
     assert_eq!(label(&mut app), "Effectiveness: 100%");
 }
 
-/// Place a ghost Hall, then preview a second one overlapping it: the overlap shows as taken. With Shift held the
+/// A ghost Hall placed, then a second one previewed overlapping it: the overlap shows as taken. With Shift held the
 /// Recruits queue a Hall, whose lingering ghost then has the 4 columns its area shares with the next one's: 60%.
 /// Without Shift, the click would replace the Recruits' orders and their ghost with them, so it doesn't count (as their
 /// placement check, `Sim::group_build_check`): 100%; holding Shift again, it does.
@@ -276,9 +277,9 @@ fn a_ghost_hall_placed_takes_its_tiles_from_the_next() {
     assert_eq!(label(&mut app), "Effectiveness: 60%");
 }
 
-/// `factions/cults/structures/recruitment_hall.md > Recruitment Area display`, those it claims in the game: player 1's
-/// Hall alone claims its whole area. A selected enemy Hall shows nothing: Enemy Halls' areas are never drawn as areas
-/// of their own.
+/// `factions/cults/structures/recruitment_hall.md > Recruitment Area display`: a selected own Hall shows the tiles it
+/// truly claims, those it claims in the game: player 1's Hall alone claims its whole area. A selected enemy Hall shows
+/// nothing, since an enemy Hall's area is never drawn as an area of its own.
 #[test]
 fn a_selected_own_hall_shows_its_claimed_tiles_and_an_enemy_none() {
     let mut app = field();
@@ -319,8 +320,8 @@ fn shown_area(app: &App) -> Rect {
     )
 }
 
-/// Through the preview: The preview shows Effectiveness ≤ 70% (`factions/cults/structures/recruitment_hall.md >
-/// Effectiveness`;: The preview's Effectiveness counts off-map tiles as 0). Flush against the north edge, away from the
+/// The preview's Effectiveness counts off-map tiles as 0, so it shows at most 70% there
+/// (`factions/cults/structures/recruitment_hall.md > Effectiveness`). Flush against the north edge, away from the
 /// other Halls, the 3 rows of the ghost's area off the map are not Recruitable: 70%; in the north-east corner, both
 /// edges cutting the area, 49%. North of the footprint is off the map there, which the view never shows: the label
 /// stands south of it, in the view (a placeholder).

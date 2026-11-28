@@ -1,8 +1,8 @@
 //! Targeting (`systems/controls/interface.md > AwaitingTarget`, `systems/controls/interface.md >
 //! BasicCombatUnitInterfaceState > AwaitingTarget[..] resolution`): a target command's hotkey or button awaits a
 //! left-click on the map, which issues the command and returns to DefaultState; Esc, a right-click and Back (Z) cancel.
-//! The rules of to: force-attack on own and neutral destructible objects, invalid target clicks, no other commands and
-//! no box while targeting, the press point, and which selection changes cancel. Shift while targeting is
+//! The targeting rules: force-attack on own and neutral destructible objects, invalid target clicks, no other commands
+//! and no box while targeting, the press point, and which selection changes cancel. Shift while targeting is
 //! `shift_targeting.rs`, the click allowance `click_allowance.rs`.
 
 use bevy::prelude::*;
@@ -108,7 +108,7 @@ fn attack_awaits_a_target_and_resolves_by_it() {
     assert_eq!(selected(&app), OWN_PKS);
 }
 
-/// (force-attack,): while Attack awaits its target, an own or a neutral destructible object is one: the pointer shows
+/// Force-attack: while Attack awaits its target, an own or a neutral destructible object is one: the pointer shows
 /// Attack over it, the click gives Attack on it, and the sim takes it. The crystal patch, indestructible, stays
 /// Inactive. A right-click never attacks them: it moves to them.
 #[test]

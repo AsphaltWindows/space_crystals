@@ -216,9 +216,10 @@ fn r_raises_the_shields_in_six_ticks_and_lowers_them() {
     assert_eq!(interface(&app), InterfaceState::DefaultState);
 }
 
-/// Right-click on an enemy unit while the shield is up: the Peacekeeper follows that unit. (which replaced the Move to
-/// the clicked location), and the player must lower the shield before ordering an attack: the pointer previews a Move
-/// over an enemy, and the Peacekeeper (Shielded)'s panel has no Attack.
+/// A right-click on an enemy unit while the shield is up makes the Peacekeeper follow that unit, not move to the
+/// clicked location, and the player must lower the shield before ordering an attack: the pointer previews a Move over
+/// an
+/// enemy, and the Peacekeeper (Shielded)'s panel has no Attack.
 #[test]
 fn with_their_shields_up_peacekeepers_follow_the_enemy_they_are_sent_at() {
     let mut app = game();
@@ -243,7 +244,7 @@ fn with_their_shields_up_peacekeepers_follow_the_enemy_they_are_sent_at() {
     assert_eq!(current, follow);
 }
 
-/// (`factions/gdo/units/peacekeeper.md > Riot Shield > Orders are kept`): the toggle is a mode switch. With
+/// `factions/gdo/units/peacekeeper.md > Riot Shield > Orders are kept`: the toggle is a mode switch. With
 /// Peacekeepers walking a Shift-queued route, R and Shift + R raise and lower their shields and give no order: each
 /// keeps its current order and its queue, whichever its type.
 #[test]
@@ -283,9 +284,9 @@ fn toggling_the_shield_keeps_the_orders_shift_or_not() {
 /// In a selection whose Guards can attack, A shows whichever group is in focus: the shielded Peacekeepers' group,
 /// active once they raised their shields, shows it, and so does the Guards' (Tab). Pressed with the shielded
 /// Peacekeepers in focus, a click on an enemy in AwaitingTarget[Attack] sends the Guards to attack it and the
-/// Peacekeepers to it, a Move on it (units that can't attack, on a target they move to it (as a Move on that object),
-/// where left them out); a right-click on one sends the Guards to attack it and has the Peacekeepers follow it. Each
-/// click gives one order per distinct order, in the order of the units' ids: the Peacekeepers' Follow first.
+/// Peacekeepers to it, a Move on it (units that can't attack move to the target instead); a right-click on one sends
+/// the Guards to attack it and has the Peacekeepers follow it. Each click gives one order per distinct order, in the
+/// order of the units' ids: the Peacekeepers' Follow first.
 #[test]
 fn a_mixed_selection_attacks_with_the_units_that_can() {
     let mut app = game();

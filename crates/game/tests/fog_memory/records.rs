@@ -141,7 +141,8 @@ fn a_remembered_enemy_structure_shows_as_placed_with_its_tag() {
     );
 }
 
-/// and (the tier last seen): an enemy Tunnel at Tier 2 is tagged "T2" and drawn as one; raised to Tier 3 out of sight
+/// An enemy Tunnel shows the tier last seen: at Tier 2 it is tagged "T2" and drawn as one; raised to Tier 3 out of
+/// sight
 /// (a debug command), its record still shows Tier 2, its look and its tag, until the player sees it again.
 #[test]
 fn a_remembered_tunnel_keeps_the_tier_it_was_seen_at() {

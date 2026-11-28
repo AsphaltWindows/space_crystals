@@ -46,7 +46,7 @@ fn station_empty(app: &mut App, owner: PlayerId) -> u32 {
     tick
 }
 
-/// The owner gets a notification. placeholder: the local player sees the notice of their own empty station, for
+/// The owner gets a notification (a placeholder): the local player sees the notice of their own empty station, for
 /// `FeedbackTuning::notice_ticks` from the tick it emptied; not another player's.
 #[test]
 fn the_empty_station_notice_shows_for_its_owner_for_a_while() {

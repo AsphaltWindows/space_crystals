@@ -15,7 +15,7 @@ fn levels(constitution: Level, metabolism: Level) -> Levels {
     }
 }
 
-/// the four kinds, from the two Augmentations, both ways.
+/// The four kinds, from the two Augmentations, both ways.
 #[test]
 fn the_four_kinds_come_from_the_two_augmentations() {
     for kind in RecruitKind::ALL {
@@ -68,11 +68,12 @@ fn the_increments_are_the_table_s_at_each_line_s_level() {
     );
 }
 
-/// `factions/cults/augmentation.md > Increments`, at explicit levels: "+10 MaxHP" per Constitution increment for every
-/// augmentable unit and per increment for an unarmed one per Metabolism increment. The Recruit (MaxHP 40, Damage 3,
-/// FiringDuration 8, MaxSpeed 4): Enhanced Constitution at Level 2 is +6/−3 (MaxHP 100, Damage 9, FiringDuration 11,
-/// MaxSpeed 2.5); Improved Metabolism at Level 2 is −3/+6; both at no research, +1/+1 (MaxHP 50, Damage 4,
-/// FiringDuration 7, MaxSpeed 4.5).
+/// `factions/cults/augmentation.md > Increments`, at explicit levels: +10 MaxHP per Constitution increment for every
+/// augmentable unit, +1 melee Damage and −1 frame of FiringDuration per increment for an unarmed one, and +0.5 space
+/// units/frame MaxSpeed per Metabolism increment. The Recruit (MaxHP 40, Damage 3, FiringDuration 8, MaxSpeed 4):
+/// Enhanced Constitution at Level 2 is +6/−3 (MaxHP 100, Damage 9, FiringDuration 11, MaxSpeed 2.5); Improved
+/// Metabolism at Level 2 is −3/+6 (MaxHP 10, Damage 0, FiringDuration 2, MaxSpeed 7); both at no research, +1/+1 (MaxHP
+/// 50, Damage 4, FiringDuration 7, MaxSpeed 4.5).
 #[test]
 fn a_recruit_s_stats_at_explicit_levels() {
     let recruit = ObjectKind::Recruit.def();
@@ -137,9 +138,9 @@ fn every_movement_model_gets_the_metabolism_speed() {
     }
 }
 
-/// `factions/cults/augmentation.md > Eligibility`, the Recruit alone unarmed (`> Increments`; `factions/cults/units/
-/// disciple.md > AttackAttributes`: the Disciple). And at every level, with any Augmentations, their MaxHP and their
-/// top speed stay above 0.
+/// `factions/cults/augmentation.md > Eligibility`: all four Cults infantry types, the Recruit alone unarmed
+/// (`> Increments`; `factions/cults/units/disciple.md > AttackAttributes`: the Disciple is armed for Augmentation). And
+/// at every level, with any Augmentations, their MaxHP and their top speed stay above 0.
 #[test]
 fn the_four_cults_infantry_types_can_be_augmented() {
     use ObjectKind::{Disciple, Gunner, Militant, Recruit};
@@ -210,7 +211,7 @@ fn research_reads_each_owner_s_levels() {
     assert_eq!(research.levels(Some(crate::ids::PlayerId(99))), Levels::NONE);
 }
 
-/// a neutral unit reads the levels of the defeated player whose research it keeps (`Object::kept_research`), frozen at
+/// A neutral unit reads the levels of the defeated player whose research it keeps (`Object::kept_research`), frozen at
 /// their defeat; one that keeps none reads "No research"; an owned one reads its owner's, whatever it might keep.
 #[test]
 fn a_neutral_unit_reads_the_research_it_keeps() {

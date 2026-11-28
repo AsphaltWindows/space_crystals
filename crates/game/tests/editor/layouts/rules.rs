@@ -4,7 +4,7 @@
 
 use super::*;
 
-/// each layout follows its faction's placement rules, minus sight. The Extraction Facility and the plates go within the
+/// Each layout follows its faction's placement rules, minus sight. The Extraction Facility and the plates go within the
 /// build area of the layout's own Deployment Center, a plate onto an uncovered patch, a starting unit not onto
 /// impassable ground; a Deployment Center that sees no patch is fine, and nothing warns about sight.
 #[test]

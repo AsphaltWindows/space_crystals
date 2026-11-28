@@ -1,8 +1,8 @@
 //! The state hash of an attack's state (`hash.rs`): [`AttackState`] and the phase of its sequence ([`AttackPhase`]).
-//! What added is hashed so that the states of attacks without it hash as they did (the goldens stand): the phases at a
-//! location under tags after the others, the location engaged only while set. So is a unit's turret ([`TurretState`]):
-//! only while it has one; a Target Lock ([`TargetLock`]), only while one is under way; and a share of a tick banked at
-//! low Power, only while there is one.
+//! The phases at a location are hashed so that the states of attacks without it hash as they did (the goldens stand):
+//! under tags after the others, the location engaged only while set. So is a unit's turret ([`TurretState`]): only
+//! while it has one; a Target Lock ([`TargetLock`]), only while one is under way; and a share of a tick banked at low
+//! Power, only while there is one.
 
 use super::{AttackPhase, AttackState, TargetLock, TurretState};
 use crate::hash::{StateHash, StateHasher};

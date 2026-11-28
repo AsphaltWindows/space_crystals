@@ -106,7 +106,8 @@ fn hp_damage(damage: f32, pre_armor: f32, armor: f32, directional: f32, minimum:
 }
 
 /// What `hit` takes from a target with `shields` (its current Shields; `None` for an object without them, which takes
-/// [`hit_damage`]). `> Shields > Shield Damage Resolution` So the overflow goes through the steps of `>
+/// [`hit_damage`]). `> Shields > Shield Damage Resolution`: damage is applied to Shields first, at full value, and
+/// armor does not reduce it; when it exceeds the Shields, the overflow goes through the steps of `>
 /// DamageModifierOrder`, with the minimum `min(MinimumDamage, overflow)`. The pre-armor multipliers and the directional
 /// one touch the overflow only, never the Shields.
 ///
@@ -184,7 +185,7 @@ pub(super) fn apply(
         let Some(o) = objects.get_mut(&hit.target) else {
             continue;
         };
-        // An illusion's (`crate::mirage`): the HP the hit takes, after every step of `systems/combat.md >
+        // An illusion's double damage (`crate::mirage`): the HP the hit takes, after every step of `systems/combat.md >
         // DamageModifierOrder`, a release's share too.
         let factor = mirage::damage_taken(o);
         let Object {
@@ -226,9 +227,10 @@ pub(super) fn apply(
 
 /// Where each attack whose hits are on a tick's list leaves from (`super::phases::Shooter::muzzle`: a unit's centre, a
 /// structure's, the footprint's edge for a unit firing from inside a building; a projectile's launch point,
-/// `super::Projectile::from`), for the Shroud's absorption ([`absorb`]) (`factions/cults/units/disciple.md > Spells >
-/// Shroud`), a projectile. Kept only while there is a cloud: for each attack, the place on the list of its first hit
-/// and its point; its hits run up to the next attack's first.
+/// `super::Projectile::from`), for the Shroud's absorption ([`absorb`]): an attack fired by a unit standing under the
+/// cloud is not absorbed (`factions/cults/units/disciple.md > Spells > Shroud`), and a projectile is judged by its
+/// position at launch. Kept only while there is a cloud: for each attack, the place on the list of its first hit and
+/// its point; its hits run up to the next attack's first.
 #[derive(Debug, Default)]
 pub(super) struct Origins(Option<Vec<(usize, Vec2)>>);
 
@@ -263,10 +265,11 @@ impl Origins {
 /// The Shroud's absorption (`crate::shroud`; `factions/cults/units/disciple.md > Spells > Shroud`): each hit of the
 /// tick's list `hits` whose target is under a cloud of `clouds`, by its centre, goes into that cloud's buffer, its raw
 /// damage (the attack's Damage, or an area attack's share, before any modifier), and leaves the list, unless its attack
-/// leaves from under the same cloud., and: a target that a Ground area attack hits (`area::hits_domain`), whose hits
-/// only an anti-ground attack makes, a Ground or a Universal one. Hits on a Sparrow under a cloud land in full
-/// (`tests/air/shroud.rs`). `targets` is phase 5e's snapshot, where the hits found them. Returns the hits absorbed, in
-/// their order, whose attackers their targets' owners still learn of.
+/// leaves from under the same cloud (`origins`: under the same connected cloud as its target). Only a target that a
+/// Ground area attack hits (`area::hits_domain`), whose hits only an anti-ground attack makes, a Ground or a Universal
+/// one, is absorbed: hits on a Sparrow under a cloud land in full (`tests/air/shroud.rs`). `targets` is phase 5e's
+/// snapshot, where the hits found them. Returns the hits absorbed, in their order, whose attackers their targets'
+/// owners still learn of.
 pub(super) fn absorb(
     clouds: &mut Clouds,
     hits: &mut Vec<Hit>,

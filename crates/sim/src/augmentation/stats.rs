@@ -38,7 +38,8 @@ impl Increments {
 
 impl Augmentation {
     /// Its net increments at `levels` (`factions/cults/augmentation.md > Augmentation Effects`): each Augmentation's
-    /// row at its own line's level, and.
+    /// row at its own line's level, and a unit with both sums their effects (both at no research: one increment of
+    /// each).
     pub fn increments(self, levels: Levels) -> Increments {
         let table = &rules().factions.cults.augmentation;
         let rows = [
@@ -165,9 +166,9 @@ pub(crate) fn max_hp_of(max: f32, increments: Increments) -> f32 {
     }
 }
 
-/// The movement numbers `movement` of an augmentable unit with net `increments` per Metabolism increment
-/// (`factions/cults/augmentation.md > Increments`, armed or not), before its mode's `Mover::speed_factor`. `movement`
-/// itself with none.
+/// The movement numbers `movement` of an augmentable unit with net `increments`: each Metabolism increment adds to its
+/// MaxSpeed (`factions/cults/augmentation.md > Increments`, armed or not), before its mode's `Mover::speed_factor`.
+/// `movement` itself with none.
 #[inline]
 pub(crate) fn movement_of(movement: MovementAttrs, increments: Increments) -> MovementAttrs {
     match increments.metabolism {
@@ -240,11 +241,13 @@ fn slower(movement: MovementAttrs, factor: f32) -> MovementAttrs {
     movement
 }
 
-/// `attrs`, the weapon that `o` holds (`combat::weapon`), as its Augmentations make it (`factions/cults/augmentation.md
-/// > Increments`): an unarmed unit's (the Recruit's) melee Damage "+1" per net Constitution increment and its
-/// FiringDuration "−1 frame" per net Metabolism increment; no other floor. An armed unit's is its kind's, as is that of
-/// every unit without an Augmentation. So is a weapon borrowed from another kind
-/// (`factions/cults/structures/garrison.md`): only the unit's own attack, its kind's, takes the effects.
+/// `attrs`, the weapon that `o` holds (`combat::weapon`), as its Augmentations make it
+/// (`factions/cults/augmentation.md > Increments`): an unarmed unit's (the Recruit's) melee Damage rises by one per net
+/// Constitution increment and its FiringDuration falls by one frame per net Metabolism increment (a negative increment
+/// adds a frame), never below 2 frames; no other floor, so an Improved Metabolism Level 2 Recruit's Damage is 0, and
+/// each hit does the minimum. An armed unit's is its kind's, as is that of every unit without an Augmentation. So is a
+/// weapon borrowed from another kind (`factions/cults/structures/garrison.md`): only the unit's own attack, its kind's,
+/// takes the effects.
 pub(crate) fn augmented(o: &Object, attrs: &AttackAttrs, research: Research) -> AttackAttrs {
     if o.augmentation.is_none() || !augmentable(o.kind).is_some_and(|how| how.unarmed) {
         return *attrs;
@@ -271,14 +274,17 @@ pub(super) fn unarmed_weapon(attrs: &AttackAttrs, increments: Increments) -> Att
     }
 }
 
-/// A unit's HP `hp` when its Augmentations take its MaxHP from `before` to `after`. Every change of a unit's
-/// Augmentations or of its owner's levels takes its HP this way: `DebugCommand::SetAugmentation` now ([`set`]), the
-/// Altar and the Temple's research later.
-/// - `transform`'s rule for a rise.
-/// - Here the two rules part: a transformation's maximum takes the HP down with it, the damage staying
-///   (`transform::follow_max`).
+/// A unit's HP `hp` when its Augmentations take its MaxHP from `before` to `after`
+/// (`factions/cults/augmentation.md > Increments`). Every change of a unit's Augmentations or of its owner's levels
+/// takes its HP this way: `DebugCommand::SetAugmentation` now ([`set`]), the Altar and the Temple's research later.
+/// - When MaxHP goes up, HP goes up by the same amount, so the damage taken stays the same (a full unit stays full;
+///   25/40 → 45/60): `transform`'s rule for a rise (`transform::follow_max`).
+/// - When MaxHP goes down, HP is unchanged, unless it is now above the new MaxHP, in which case it becomes the new
+///   MaxHP (40/40 → 10/10; 8/40 → 8/10). Here the two rules part: a transformation's maximum takes the HP down with it,
+///   the damage staying (`transform::follow_max`).
 ///
-/// And: a unit's MaxHP stays above 0 (`augmentation/tests.rs`).
+/// No floors apply to the results, and an augmentation never kills: a unit's MaxHP stays above 0
+/// (`augmentation/tests.rs`).
 pub fn follow_max(hp: f32, before: f32, after: f32) -> f32 {
     if after >= before {
         transform::follow_max(hp, before, after)

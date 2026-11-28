@@ -1,11 +1,10 @@
-//! The Shrine in the client (`factions/cults/structures/shrine.md > Placeholder stats`, Energy regeneration (hotkey W);
-//! Targeting: AwaitingTarget, left-click a point in vision. A/S/D/F release one Recruit of a kind, V: Eject All):
-//! Recruits right-clicked into it take part in its ritual and charge its energy, which its InfoPanel shows with its
-//! participants; Q, greyed while it hasn't 75 energy, awaits a point in vision under the Cast pointer and the circle of
-//! the cast, refuses a point out of vision and casts on one in vision, healing the wounded Militant there, which then
-//! shows its buff's mark; W boosts the Disciple's energy; A lets one participant out, V the others. The panel as plain
-//! data is the unit tests' (`command_ui/interface/tests/shrine.rs`), the casts themselves the sim's
-//! (`crates/sim/tests/shrine`).
+//! The Shrine in the client (`factions/cults/structures/shrine.md > Placeholder stats`): Recruits right-clicked into it
+//! take part in its ritual and charge its energy, which its InfoPanel shows with its participants; Q, greyed while it
+//! hasn't 75 energy, awaits a point in vision under the Cast pointer and the circle of the cast, refuses a point out of
+//! vision and casts on one in vision, healing the wounded Militant there, which then shows its buff's mark; W boosts
+//! the
+//! Disciple's energy; A lets one participant out, V the others. The panel as plain data is the unit tests'
+//! (`command_ui/interface/tests/shrine.rs`), the casts themselves the sim's (`crates/sim/tests/shrine`).
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -135,14 +134,14 @@ fn keys(app: &mut App) -> Vec<(PanelButton, ButtonLook)> {
     buttons(app)[..2].iter().map(|b| (b.1, b.2)).collect()
 }
 
-/// N5's acceptance: With 8 Recruits inside, 2 energy a second; too little energy greys the command; Q heals each own
-/// Cults infantry unit inside the circle; a click outside vision gives invalid target" feedback"; the cast cursor with
-/// its ring, the InfoPanel's energy, and a buffed unit. At 40 energy, the Shrine's InfoPanel shows its energy and its
-/// eight participants, and its energy rises by a quarter point a second for each; Q and W are greyed below their costs,
-/// saying so; at 75 Q is offered and awaits its point: the Cast pointer over a point in vision, the Inactive one over a
-/// point out of vision, where a click is an invalid target that keeps the target awaited. A click on the wounded
-/// Militant casts there, ending the targeting; it pays 75 and the Militant and the Disciple beside it get the buff,
-/// marked beside them, the Militant healing 2 HP a second.
+/// With 8 Recruits inside the Shrine gains 2 energy a second, too little energy greys the command, Q heals each own
+/// Cults infantry unit inside the circle, a click outside vision gives invalid-target feedback, and the cast shows its
+/// cursor with its ring, the InfoPanel's energy, and a buffed unit. At 40 energy, the Shrine's InfoPanel shows its
+/// energy and its eight participants, and its energy rises by a quarter point a second for each; Q and W are greyed
+/// below their costs, saying so; at 75 Q is offered and awaits its point: the Cast pointer over a point in vision, the
+/// Inactive one over a point out of vision, where a click is an invalid target that keeps the target awaited. A click
+/// on the wounded Militant casts there, ending the targeting; it pays 75 and the Militant and the Disciple beside it
+/// get the buff, marked beside them, the Militant healing 2 HP a second.
 #[test]
 fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
     use ButtonLook::{Common, Disabled};
