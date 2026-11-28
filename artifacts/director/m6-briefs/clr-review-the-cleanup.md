@@ -7,6 +7,7 @@ The cleanup (CL1 to CL10) took the design quotes and the history out of every co
 - **A quote that was part of its sentence** went with it: `a unit in a doorway "walks straight out of the exit side" and stops` became `a unit in a doorway and stops`.
 - **History that was a sentence's subject** left a stump: `What slice M4-O added is hashed` became `What added is hashed`.
 - **A citation left alone** says nothing: `` `robo_portal.md`, however it is turned``.
+- **A quote kept as prose:** one share took the quotation marks off and kept the design's words. That still copies the design.
 
 ## Your hunks
 - **The list:** `python3 /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/tools/review.py --risky fbb6d031 <files>`. For each hunk at risk it prints:
@@ -22,6 +23,7 @@ The cleanup (CL1 to CL10) took the design quotes and the history out of every co
    - **A quote that was part of its sentence:** say it in your own words, without quotation marks. `a unit "walks straight out of the exit side"` becomes `a unit walks straight out of its exit side`.
    - **History as a subject:** say what the code does. `What slice M4-O added is hashed so that...` becomes `The phases at a location are hashed so that...`.
    - **A bare citation:** finish the sentence, or delete it.
+   - **A quote kept as prose** (the old lines quote it, the new lines keep its words without the marks): say briefly what the code does, in your own words, or delete the passage and keep its citation.
    - **Keep:** every code reference (`` [`World::clear`] ``, `` `sim/upgrades.rs` ``) and every citation the new text has. Restore a citation the cleanup dropped only where the sentence needs the design, and copy it from the old lines: never write one from memory, since a test checks each.
    - **Never quote** the design, and record no history: no slice or phase names, no change or question numbers outside a `Placeholder (QNNNN point N)` mark, no plan decisions.
    - **Keep the shape:** each line's marker (`///`, `//!`, `//`), the list items, and the `Placeholder (...)` marks. Don't wrap lines yourself.

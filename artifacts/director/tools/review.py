@@ -69,7 +69,11 @@ def risks(old, new):
     """Why a hunk needs a reader: what a regex rewrite gets wrong."""
     o, n = " ".join(x.strip() for x in old), " ".join(x.strip() for x in new)
     found = []
-    if n.strip() and any(m.group(0) not in n and woven(o, m) for m in QUOTE.finditer(o)):
+    quotes = [m for m in QUOTE.finditer(o) if not in_code(o, m.start())]
+    prose = CODE.sub("", n)
+    if any(m.group(0)[1:-1].strip() in prose for m in quotes if len(m.group(0)) > 30):
+        found.append("quote kept as prose")
+    elif n.strip() and any(m.group(0) not in n and woven(o, m) for m in quotes):
         found.append("quote removed")
     if HISTORY.search(outside_parens(CODE.sub("", o))):
         found.append("history in a sentence")
