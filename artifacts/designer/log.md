@@ -2470,3 +2470,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0204: acquisition reach: base sight, effective range, elevation per part (0497).
 - Q0205: relay centre-to-centre, nearest leading Prism (0498).
 - Q0207: idle units respond to attack (0499).
+- Q0206: docked carrier Enter only docked; falling orders held (0500).
