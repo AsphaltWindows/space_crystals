@@ -18,7 +18,8 @@ use crate::units::TilePos;
 
 const P1: PlayerId = PlayerId(1);
 
-/// and; a point is `RATIO_ONE`.
+/// Every rate is exact: 0.25/s → 1024 a tick, 0.5/s → 2048, 1/s → 4096, 5/s → 20480, and the thresholds (10, 50, 75)
+/// compare exactly; a point is `RATIO_ONE`.
 #[test]
 fn the_design_s_rates_and_amounts_are_exact() {
     assert_eq!(ONE, 65_536);
@@ -109,8 +110,9 @@ fn a_change_of_kind_keeps_the_energy_within_the_new_pool() {
 }
 
 /// An Armory a test def gives a pool that regenerates by the units inside it (`EnergyRegen::PerUnitInside`, the
-/// Shrine's, `factions/cults/structures/shrine.md > Placeholder stats`), starting at 0: nothing while its Recruits walk
-/// to it, 1024 a tick for each of them once inside, 2048 with both, and nothing again once they are out (Eject All).
+/// Shrine's rate per Recruit inside, `factions/cults/structures/shrine.md > Placeholder stats`), starting at 0: nothing
+/// while its Recruits walk to it, 1024 a tick for each of them once inside, 2048 with both, and nothing again once they
+/// are out (Eject All).
 #[test]
 fn a_pool_that_regenerates_by_the_units_inside_counts_them_each_tick() {
     let _armory = TestDef::set(ObjectDef {

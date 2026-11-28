@@ -74,10 +74,9 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
         // (the
         // Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
         separation_radius: Some(52.0),
-        // At the air doors (a designer placeholder, following "rises vertically"): it descends into the entry door and
-        // rises
-        // out of the exit door, as a Hornet lands and takes off at the Airfield, and it can be hit during both as an
-        // air unit.
+        // At the air doors (a designer placeholder): it descends into the entry door and rises out of the exit door, as
+        // a
+        // Hornet lands and takes off at the Airfield, and it can be hit during both as an air unit.
         air_door_ticks: 16,
         ..UnitDef::NONE
     }),

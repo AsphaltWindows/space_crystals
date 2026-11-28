@@ -2,19 +2,22 @@
 //! takes its cost for as long as it is in the game, and a building provides capacity from the tick it is created until
 //! the tick it is removed.
 //!
-//! - **GDO: Unit Control** (`factions/gdo/overview.md > GDOResources > Unit Control`)
-//! - **Colonists: Beacon Capacity** (`factions/colonists/overview.md > ColonistResources > Beacon Capacity`) Every
-//!   Colonists building provides 5 (`factions/colonists/economy.md > Warp In > Beacon Capacity Retention`), so what is
-//!   available is min(200, 5 × the player's Colonists structures), a Beacon under deployment left out: its 5 comes with
-//!   completion, while the Drone it was costs nothing from the deployment's first frame on, being a Beacon.
+//! - **GDO: Unit Control** (`factions/gdo/overview.md > GDOResources > Unit Control`): a hard cap of 200, always
+//!   available; each GDO unit has a Unit Control cost.
+//! - **Colonists: Beacon Capacity** (`factions/colonists/overview.md > ColonistResources > Beacon Capacity`): each
+//!   Beacon provides Beacon Capacity, capped at 200 in total. Every Colonists building provides 5
+//!   (`factions/colonists/economy.md > Warp In > Beacon Capacity Retention`), so what is available is min(200, 5 × the
+//!   player's Colonists structures), a Beacon under deployment left out: its 5 comes with completion, while the Drone
+//!   it was costs nothing from the deployment's first frame on, being a Beacon.
 //! - **Syndicate: Tunnel Space** (`factions/syndicate/overview.md > SyndicateResources > Tunnel Space`,
-//!   `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`), and what is available is min(200, ⌊the unused
-//!   tunnel-region cells of the player's Tunnels / 4⌋), derived from the Tunnels and the expansions where they stand
-//!   (`tunnel_space.rs`).
-//! - **The Cults: Unit Control** (`factions/cults/overview.md > CultsResources > Unit Control`; `cults.rs`): what is
-//!   available is the sum of the completed Halls' capacities, rounded down, and what is used is the Halls' usage plus
-//!   the orphaned points, by the units' lineages (`factions/cults/structures/recruitment_hall.md > Cults Unit Control
-//!   HUD Display`; `crate::recruitment`). It counts the units held off the map as the others do.
+//!   `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`): each Syndicate unit has a Tunnel Space cost, and
+//!   what is available is min(200, ⌊the unused tunnel-region cells of the player's Tunnels / 4⌋), derived from the
+//!   Tunnels and the expansions where they stand (`tunnel_space.rs`).
+//! - **The Cults: Unit Control** (`factions/cults/overview.md > CultsResources > Unit Control`; `cults.rs`): provided
+//!   by the Recruitment Halls, with no hard cap; what is available is the sum of the completed Halls' capacities,
+//!   rounded down, and what is used is the Halls' usage plus the orphaned points, by the units' lineages
+//!   (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`; `crate::recruitment`). It
+//!   counts the units held off the map as the others do.
 //!
 //! **A unit costs only in its own faction's resource** ([`ArmyResource::cost_of`]; the Director's decision): another
 //! faction's unit, which only a debug or a Custom game can give a player, takes none of it. So a Cults unit of a GDO
@@ -38,7 +41,8 @@
 //! shows it in red. Tunnel Space alike, when an expansion takes up tunnel-region.
 //!
 //! **The objects** [`cap`] counts are those it is given: `Sim::army_cap` gives the map's. The units inside the Tunnel
-//! Network and an Agent inside its site are alive and use Tunnel Space: chains its store of them into that iterator.
+//! Network and an Agent inside its site are alive and use Tunnel Space: the tunnel store's units are chained into that
+//! iterator.
 
 mod cults;
 mod tunnel_space;
@@ -146,10 +150,12 @@ pub struct ArmyCap {
 }
 
 impl ArmyCap {
-    /// Whether one more unit that costs `cost` fits, `cost == 0 || available − used ≥ cost`: the start check of (the
-    /// unit, `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`; the GDO's Unit
-    /// Control alike), where a unit without a cost always fits, even over the cap. Today's units all cost something in
-    /// their own faction's resource, so only another faction's unit, in a debug or a Custom game, costs 0
+    /// Whether one more unit that costs `cost` fits, `cost == 0 || available − used ≥ cost`: the start check (the unit
+    /// needs free capacity, available minus used, at least equal to its cost,
+    /// `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`; the GDO's Unit Control
+    /// alike),
+    /// where a unit without a cost always fits, even over the cap, for every faction's cap. Today's units all cost
+    /// something in their own faction's resource, so only another faction's unit, in a debug or a Custom game, costs 0
     /// ([`ArmyResource::cost_of`]). Never asked of the Cults' Unit Control, which no production waits for
     /// ([`ArmyResource::reserves`]).
     pub fn fits(&self, cost: u32) -> bool {
@@ -272,8 +278,8 @@ mod tests {
         assert_eq!((syndicate.tunnel_space_cap, syndicate.cells_per_tunnel_space), (200, 4));
     }
 
-    /// Each faction has its own cap, named as its DisplayHud names it: the GDO's and the Cults' are both "Unit
-    /// Control" (`factions/cults/overview.md > DisplayHud`), and only the Cults' reserves nothing.
+    /// Each faction has its own cap, named as its DisplayHud names it: the GDO's and the Cults' are both Unit Control
+    /// (`factions/cults/overview.md > DisplayHud`), and only the Cults' reserves nothing.
     #[test]
     fn each_faction_has_its_own_cap() {
         let resources = Faction::ALL.iter().map(|&f| ArmyResource::of(f));
@@ -331,8 +337,11 @@ mod tests {
         assert!(!cap(u32::MAX).fits(1), "saturates");
     }
 
-    /// point 3: the check is `cost == 0 || free >= cost`, for every faction's cap. At the cap and over it, a unit of
-    /// cost 0 starts and one of cost 1 waits.
+    /// `factions/gdo/overview.md > Unit Control`: a unit whose cost is 0 never waits for capacity, even when used is
+    /// over
+    /// available: the check is `cost == 0 || free >= cost`, for every faction's cap. At the cap and over it, a unit of
+    /// cost
+    /// 0 starts and one of cost 1 waits.
     #[test]
     fn a_unit_without_a_cost_fits_even_over_the_cap() {
         for resource in [

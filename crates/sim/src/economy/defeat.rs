@@ -1,5 +1,5 @@
-//! Defeat and the end of the game: `core/game_rules.md > Defeat Condition`, `> On Defeat` and `> End of Game`, (the
-//! draw).
+//! Defeat and the end of the game: `core/game_rules.md > Defeat Condition`, `> On Defeat` and `> End of Game`, and the
+//! draw.
 //!
 //! - **Defeat** (T8): a player is defeated in the tick their owned-structure count drops to 0. Every structure
 //!   counts, plates included (`> Defeat Condition`). A player who never owned a structure is never defeated, which

@@ -113,12 +113,12 @@ pub struct UnitBaseDef {
     /// steps
     /// aside for a blocked unit of its owner, and moves off a unit it overlaps. False for the WheeledVehicle, which
     /// can't
-    /// step sideways nor turn in place, and for the TrackedVehicle: an idle vehicle doesn't yield (it can't take a
-    /// sidestep;
-    /// it stands like a unit on Hold Position), and neither does a DrillUnit in its above-ground mode. A HoverVehicle
-    /// steps
-    /// any way (it has the sideways contact step) and yields. The DrillUnit yields underground; its above-ground type
-    /// stands by its own flag (`UnitDef::yields`), which every reader asks (`UnitDef::yields()`).
+    /// step sideways nor turn in place, and for the TrackedVehicle: an idle vehicle stands like a unit on Hold
+    /// Position,
+    /// and so does a DrillUnit in its above-ground mode. A HoverVehicle steps any way (it has the sideways contact
+    /// step)
+    /// and yields. The DrillUnit yields underground; its above-ground type stands by its own flag (`UnitDef::yields`),
+    /// which every reader asks (`UnitDef::yields()`).
     pub yields: bool,
     /// `systems/units.md > Air Collision`: how strongly the soft separation of air units pushes a unit of this base off
     /// another (`movement::air`), as the share it takes of the full push (half of what the pair lacks, at most
@@ -129,15 +129,12 @@ pub struct UnitBaseDef {
     /// The class of unit the base belongs to for the Tunnel Network's transit (`factions/syndicate/tunnels.md > Tunnel
     /// Network > Transit Tier Requirements`, as it lists the bases; [`Transit::of`]).
     pub transit: Transit,
-    /// Whether a DragMovement unit of the base brakes by its drag alone (`movement::drag`): `systems/units.md >
-    /// DragMovement`: air units typically have high drag and high acceleration, relying on drag alone to stop; ground
-    /// hover
-    /// units have lower drag and actively thrust in the opposing direction to decelerate (`systems/units.md >
-    /// HoverCraft`
-    /// relies on high drag to decelerate passively). The HoverCraft's: it never thrusts against its motion to stop, and
-    /// holds still once its thrust takes what its drag leaves. False for every other base: a HoverVehicle brakes with
-    /// its
-    /// thrust, and the bases of the other models have no drag.
+    /// Whether a DragMovement unit of the base brakes by its drag alone (`movement::drag`; `systems/units.md >
+    /// DragMovement` and `> HoverCraft`). The HoverCraft's: it never thrusts against its motion to stop, and holds
+    /// still
+    /// once its thrust takes what its drag leaves. False for every other base: a HoverVehicle brakes with its thrust,
+    /// and
+    /// the bases of the other models have no drag.
     pub brakes_by_drag: bool,
 }
 
@@ -397,9 +394,9 @@ const GLIDER: UnitBaseDef = UnitBaseDef {
     movement_model: MovementModel::Glider,
     contact_step: ContactStep::Diagonal, // An air base: ground collision never reaches it.
     yields: true,
-    // `systems/units.md > Air Collision`: gliders push apart slowly. They do separate, but with a much weaker repulsion
-    // than other air units, a third of the HoverCraft strength (a placeholder), so they drift apart gradually, mostly
-    // while circling, and their attack runs and loops are barely bent.
+    // `systems/units.md > Air Collision`: gliders push apart slowly, with a much weaker repulsion than other air units,
+    // a
+    // third of the HoverCraft strength (a placeholder), so they drift apart gradually, mostly while circling.
     separation_strength: Some(1.0 / 3.0),
     transit: Transit::Air, // "Tier 3+: Air units (Hover Craft, Glider)"
     brakes_by_drag: false,

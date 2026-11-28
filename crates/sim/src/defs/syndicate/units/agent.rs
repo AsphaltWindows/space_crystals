@@ -119,10 +119,9 @@ mod tests {
     use crate::defs::syndicate::tests::timings;
 
     /// A 36×36 HeavyInfantry unit, MaxHP 75, PointArmor 1, FullArmor 1, SightRange 5, TunnelSpaceCost 1, Groupable
-    /// false,
-    /// MaxSpeed 6, no turret, with its pistol (the numbers are placeholders): FullyConnected Ranged, ground only,
-    /// single
-    /// target, 5 damage at up to 2 grid units, one shot every 20 frames.
+    /// false, MaxSpeed 6, no turret, with its pistol (the numbers are placeholders): FullyConnected Ranged, ground
+    /// only,
+    /// single target, 5 damage at up to 2 grid units, one shot every 20 frames.
     #[test]
     fn the_agent_follows_the_design() {
         let agent = ObjectKind::Agent.def();

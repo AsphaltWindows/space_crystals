@@ -117,9 +117,9 @@ pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
     }
 }
 
-/// `core/entities.md > Entrance and exit (production and research buildings)`: for training, augmentation and
-/// unit-producing buildings the exit is the side opposite the entrance. Every type that takes units in by an entrance
-/// side and lets them out by an exit side, as it holds them (`HoldsDef::exit`) and as it produces
+/// `core/entities.md > Entrance and exit (production and research buildings)`: a training, augmentation or
+/// unit-producing building lets units out by the side opposite its entrance. Every type that takes units in by an
+/// entrance side and lets them out by an exit side, as it holds them (`HoldsDef::exit`) and as it produces
 /// (`ProductionDef::exits`), has the two sides opposite each other in its own frame (`SymmetryType::letters`: top,
 /// right, bottom, left), and so in every orientation, which turns the four sides together (`crate::sides::sides`). The
 /// Armory's B and C, ABAC, are its two short sides. The design's exceptions come with their types: the Airstrip, which

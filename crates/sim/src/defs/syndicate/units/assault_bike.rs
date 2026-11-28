@@ -45,8 +45,7 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
         // Turret: a narrow TurnAngle: it can aim a little to either side of the bike's facing, but the bike must still
-        // roughly
-        // point toward its target.
+        // roughly point toward its target.
         turret: Some(TurretAttrs {
             turn_angle: 40.0 * PI / 180.0,
             turn_rate: 8.0 * PI / 180.0,

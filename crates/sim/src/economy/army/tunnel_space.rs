@@ -1,18 +1,22 @@
 //! The Syndicate's Tunnel Space available.
 //!
 //! - **Which Tunnels count** ([`gives_tunnel_space`]): every Tunnel of the player's, at its current tier
-//!   (`crate::tunnel::tier_def`; during an upgrade the tier is still the old one). adds. Another player's Tunnel never
-//!   counts.
+//!   (`crate::tunnel::tier_def`; during an upgrade the tier is still the old one), and a site doesn't count
+//!   (`factions/syndicate/units/agent.md > Building > While the Tunnel is under construction`). Another player's Tunnel
+//!   never counts.
 //! - **The region** of each: its Tunnel Area less its footprint (`crate::tunnel::area::region`), every cell counted, on
 //!   the map or off it, Drillable or not. Only a map or debug spawn can stand a Tunnel by Water or the edge, and
 //!   its region counts whole all the same.
 //! - **Unused** is a region cell under no structure that occupies tunnel-region ([`occupies_tunnel_region`]): an
-//!   expansion building of the player's or a neutral one, counted cell by cell, so that one partly inside takes only
-//!   its cells inside. The Laser Turret is one (`factions/syndicate/structures/laser_turret.md > Pop-up turret`: it).
-//!   Another player's expansion is never counted: areas never overlap and expansions lie in their own Tunnel's area,
-//!   and counting it would leak a hidden structure through the HUD. An expansion takes its cells from its first frame,
-//!   construction starting at once, a turret too.
-//! - **Over capacity**: being derived, the figure needs no rule of its own, as for Beacon Capacity (`super`).
+//!   expansion building of the player's or a neutral one (`tunnel::is_expansion`), counted cell by cell, so that one
+//!   partly inside takes only its cells inside. The Laser Turret is one
+//!   (`factions/syndicate/structures/laser_turret.md > Pop-up turret`): it occupies 1 grid unit of its Tunnel's
+//!   tunnel-region, like an expansion. Another player's expansion is never counted: areas never overlap and expansions
+//!   lie in their own Tunnel's area, and counting it would leak a hidden structure through the HUD. An expansion takes
+//!   its cells from its first frame, construction starting at once, a turret too.
+//! - **Over capacity** (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`): existing units are unaffected,
+//!   and usage is displayed over capacity; being derived, the figure needs no rule of its own, as for Beacon Capacity
+//!   (`super`).
 //!
 //! The cells are counted per Tunnel and summed, as the formula reads: two Tunnels whose areas overlap, which only
 //! spawns can make, would count their shared cells twice.
@@ -116,7 +120,8 @@ mod tests {
             .faction(P2, Faction::Syndicate)
     }
 
-    /// The objects the map of `builder` starts with, by spawns: exempt from the placement rules's included.
+    /// The objects the map of `builder` starts with, by spawns: exempt from the placement rules, those on the region's
+    /// cells included.
     fn objects(builder: ScenarioBuilder) -> Vec<Object> {
         Sim::new(&builder.build()).objects().cloned().collect()
     }
@@ -168,8 +173,10 @@ mod tests {
         assert_eq!(unused(&surface, P1), 48);
     }
 
-    /// point 4: a neutral Hideout with 2 of its 4 cells in the area (x 2 to 9) takes 2. With 1 cell in, 47 are left:
-    /// rounded down, 11.
+    /// A neutral expansion partly inside an own Tunnel Area takes only its cells inside: a neutral Hideout with 2 of
+    /// its 4
+    /// cells in the area (x 2 to 9) takes 2. With 1 cell in, 47 are left: rounded down, 11
+    /// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`).
     #[test]
     fn a_neutral_expansion_takes_its_cells_inside_the_area() {
         let base = || syndicate(16, 16).spawn(TUNNEL, Some(P1), tile(4, 4));
@@ -214,7 +221,7 @@ mod tests {
         );
     }
 
-    /// a Tunnel that only a spawn can stand by the map's edge or by Water counts its whole region, 48 cells.
+    /// A Tunnel that only a spawn can stand by the map's edge or by Water counts its whole region, 48 cells.
     #[test]
     fn a_spawned_tunnel_by_the_edge_or_water_counts_its_whole_region() {
         let edge = objects(syndicate(16, 16).spawn(TUNNEL, Some(P1), tile(0, 0)));

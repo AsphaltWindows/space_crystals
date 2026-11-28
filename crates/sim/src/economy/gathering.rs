@@ -37,11 +37,13 @@
 //!
 //! **Crowds**: `tests/gathering_soak.rs`, and the note on collision in `orders::gather`.
 //!
-//! **Supplies**: a worker whose type gathers them (`WorkerDef::supplies`: the Agent) picks one up at a Supply Delivery
-//! Station (`super::stations`): its timed work there is a pick-up, PickUpDuration, which takes the Supply from the
-//! station as it ends, and its delivery pays the Supplies bank, DropOffDuration after it began at the Tunnel's Supplies
-//! hatch. What a load is of is the worker's [`Worker::resource`]. **Switching resources** The old load goes when the
-//! new pick-up or mining ends, with the new load: one interrupted before that keeps it.
+//! **Supplies** (`factions/syndicate/units/agent.md > Gathering > Supplies`): a worker whose type gathers them
+//! (`WorkerDef::supplies`: the Agent) picks one up at a Supply Delivery Station (`super::stations`): its timed work
+//! there is a pick-up, PickUpDuration, which takes the Supply from the station as it ends, and its delivery pays the
+//! Supplies bank, DropOffDuration after it began at the Tunnel's Supplies hatch. What a load is of is the worker's
+//! [`Worker::resource`]. **Switching resources**: an Agent carrying Space Crystals that is ordered to gather Supplies
+//! goes straight to the station, and the old load goes when the new pick-up or mining ends, with the new load: one
+//! interrupted before that keeps it.
 
 use std::collections::BTreeMap;
 

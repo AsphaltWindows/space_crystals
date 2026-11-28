@@ -70,8 +70,7 @@ const SURGE: SurgeDef = SurgeDef {
 };
 
 /// `> Battery`, its battery charge, is its energy pool (`crate::energy`), which charges every tick, attacking or not,
-/// in
-/// both modes, through the change of kind between them and inside the Tunnel Network (`> Placeholder stats`).
+/// in both modes, through the change of kind between them and inside the Tunnel Network (`> Placeholder stats`).
 /// Placeholder (not in the design: its start, full, as a unit's Shields).
 const BATTERY: EnergyDef = EnergyDef {
     max: 100.0,

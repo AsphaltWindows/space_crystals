@@ -1,5 +1,6 @@
-//! Power — `factions/gdo/overview.md > GDOResources > Power` When it is negative, the consumers work slower, at the
-//! speed ratio.
+//! Power — `factions/gdo/overview.md > GDOResources > Power`: each GDO building has a static Power value, positive for
+//! generators and negative for consumers, and the player's total is their sum. When it is negative, the consumers work
+//! slower, at the speed ratio.
 //!
 //! Derived from the objects, never stored: a structure counts from the tick it is placed until the tick it is
 //! destroyed, simply because it is among the objects in between. The tick of its placement counts and the tick of its
@@ -112,7 +113,7 @@ mod tests {
         assert_eq!(power(u32::MAX, 1).ratio(), RATIO_ONE);
     }
 
-    /// producers are never slowed, consumers are; negative power is consumption over generation.
+    /// Producers are never slowed, consumers are; negative power is consumption over generation.
     #[test]
     fn only_consumers_are_slowed() {
         let short = power(30, 51);

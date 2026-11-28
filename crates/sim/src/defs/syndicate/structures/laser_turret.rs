@@ -25,9 +25,8 @@ pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,    // SightRange: 6 grid units
     max_hp: Some(300.0), // HP: 300
-    // Armor (building armor rule, 1x1): raised PointArmor 1, FullArmor 1 (`factions/syndicate/structures/README.md`'s n
-    // =
-    // 1 for a 1x1 structure). The underground armour is the pop-up's (`LASER_TURRET_POPUP`).
+    // Armor (building armor rule, 1x1): raised PointArmor 1, FullArmor 1 (`factions/syndicate/structures/README.md`'s
+    // n = 1 for a 1x1 structure). The underground armour is the pop-up's (`LASER_TURRET_POPUP`).
     armor: Armor { point: 1.0, full: 1.0 },
     // `> Pop-up turret`: it needs ground that is Buildable, flat and Drillable, to be able to rise: a surface
     // structure's
@@ -92,8 +91,7 @@ pub(crate) const LASER_TURRET_EXPANSION: ExpansionDef = ExpansionDef {
 
 /// The Laser Turret's pop-up form (`StructureDef::popup`; `factions/syndicate/structures/laser_turret.md`'s
 /// placeholder stats): it rises already facing its target, retracts after a time with no target, and has the
-/// expansions'
-/// underground armour on its one square.
+/// expansions' underground armour on its one square.
 pub(crate) const LASER_TURRET_POPUP: PopUpDef = PopUpDef {
     rise_frames: 8,
     idle_frames: 32,

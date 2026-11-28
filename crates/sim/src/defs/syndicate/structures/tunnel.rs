@@ -190,8 +190,7 @@ mod tests {
 
     /// `factions/syndicate/tunnels.md > Cost Scaling`: its price counts the Tunnels owned, in Supplies;
     /// `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: it starts at 10% HP (ConstructionHP
-    /// Rule), and the Agent ends
-    /// up inside the Tunnel Network.
+    /// Rule), and the Agent ends up inside the Tunnel Network.
     #[test]
     fn an_agent_builds_it_in_480_frames_for_a_supply_per_tunnel() {
         let site = ObjectKind::Tunnel.def().structure.as_ref().unwrap().site.unwrap();

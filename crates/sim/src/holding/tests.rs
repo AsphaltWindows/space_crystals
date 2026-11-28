@@ -34,9 +34,10 @@ fn armory(rotation: Rotation, flip_h: bool) -> Object {
     armory.expect("the Armory").clone()
 }
 
-/// point 1 (`core/entities.md > Entrance and exit (production and research buildings)`). Unturned, the Armory covers
-/// tiles 4..7 across and 4..6 down, so its B, the right side, is the line x = 448, its middle at y = 320. A Recruit
-/// against the side further along it than the doorway's reach is not in it, nor is one against another side.
+/// `core/entities.md > Entrance and exit (production and research buildings)`: the entrance is a doorway at the middle
+/// of the entrance side. Unturned, the Armory covers tiles 4..7 across and 4..6 down, so its B, the right side, is the
+/// line x = 448, its middle at y = 320. A Recruit against the side further along it than the doorway's reach is not in
+/// it, nor is one against another side.
 #[test]
 fn the_entry_path_is_the_middle_of_side_b() {
     let path = entry_path(&armory(Rotation::R0, false)).unwrap();
@@ -84,8 +85,9 @@ fn the_entrance_turns_and_flips_with_the_armory() {
     }
 }
 
-/// `systems/controls/commands.md > Enter` point 4 (`factions/cults/structures/README.md > Entering pool buildings`);
-/// and nothing but a building that holds units is one.
+/// `systems/controls/commands.md > Enter`: only Recruits enter the Cults' Armory and Cathedral (to be trained); a
+/// building under construction can't be entered (`factions/cults/structures/README.md > Entering pool buildings`); and
+/// nothing but a building that holds units is one.
 #[test]
 fn an_armory_in_operation_takes_recruits_only() {
     let mut armory = armory(Rotation::R0, false);

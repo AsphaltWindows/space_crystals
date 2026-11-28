@@ -102,8 +102,7 @@ mod tests {
     use crate::defs::syndicate::tests::timings;
 
     /// A 56×56 Glider, in the air, MaxHP 140, PointArmor 1, FullArmor 1, SightRange 6, Groupable (not listed: a unit
-    /// used
-    /// all together), TunnelSpaceCost 3; GliderMovement from an idle 6 su a frame to 11; a 20° turret; a bomb,
+    /// used all together), TunnelSpaceCost 3; GliderMovement from an idle 6 su a frame to 11; a 20° turret; a bomb,
     /// DoublyDisjointed at the ground, 400 damage over 80 su within a grid unit, which falls 24 frames at that Range
     /// and
     /// can Attack Ground; Aim 4, Firing 2, Cooldown 4, and a bomb every 160 frames, its re-arming time, until it has a

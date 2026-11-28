@@ -110,7 +110,7 @@ fn the_drone_the_agent_and_the_recruit_are_the_workers() {
     assert!(def.pass_through && def.drop_off == DropOffChoice::Assigned && !def.shares_patches);
     // `factions/syndicate/units/agent.md > Gathering > Space Crystals`: 50 a load, 64 frames of mining, 64 of
     // unloading, reaches of 8 su; `factions/syndicate/units/agent.md > Supplies`: 1 a trip, 48 frames each way, the
-    // same reaches shared patches, no Set Drop-off; Drones pass through each other.
+    // same reaches; patches are shared, with no Set Drop-off; Drones pass through each other.
     let def = worker_def(ObjectKind::Agent).expect("a worker");
     let crystals = LoadDef {
         carry_capacity: 50,
