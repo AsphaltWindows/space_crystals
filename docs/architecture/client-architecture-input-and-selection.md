@@ -93,7 +93,7 @@ ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the 
   deploys into, a building warped in). Its SelectionGroups are derived:
   one per `GroupType`, each by id, and one per instance of an ungroupable type (the map resources; which are never
   selected with other objects; the Colonists' Egress Node and Beacon; the Drone is
-  Groupable). So a type's unfinished buildings are a group of their own, `"as if it were another type"`, with
+  Groupable). So a type's unfinished buildings are a group of their own, treated as though it were another type, with
   their own panel (only Cancel), and one that completes joins the finished group (the group key is "(type,
   finished?)"). A new dimension of the key goes into `GroupType`, which the rules, the panel (`offers`, `commands`)
   and the HUD read; a new kind needs nothing (Peacekeeper (Shielded) is one). The groups come in one stable

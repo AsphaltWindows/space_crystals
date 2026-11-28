@@ -75,7 +75,7 @@ ticks spent in it. Hashed and serialized like all state.
   to 200 in 4800 ticks, 300 s to the tick) and a spell's threshold compares exactly. It has its type's start as it comes
   into the game (`energy::start`, `Sim::new_object`) or gains a pool (`energy::after_change`), and regenerates in
   `Phase::Energy` (`energy::step`) up to its maximum, whoever owns it, a unit held inside a building too (Placeholder:
-  `"It regenerates naturally over time"` names no exception). Hashed (tag 7) and saved only while set, so that a save
+  the design states no exception to the regeneration). Hashed (tag 7) and saved only while set, so that a save
   from before loads with none and a game without a pool hashes as it did. Spending is the spells' (Shroud's drain; the
   Shrine's casts; Mirage's cost). The client reads it in points (`energy::of`): the energy bar and the InfoPanel's line,
   through `Sim::energy_shown`, which for an illusion, which has no pool, is its parent's, live. E1 (*Movement and
@@ -100,7 +100,7 @@ ticks spent in it. Hashed and serialized like all state.
   unit has beside its HP bar's place (`combat_effects/buffs.rs`, *Client architecture*).
 - **Inspire and Suppress** (`buffs.rs`; `suppress.rs`; `defs/cults/units/prayer_mobile.rs`;
   `factions/cults/units/prayer_mobile.md`): the Prayer-mobile's two casts are area abilities too, which a unit casts at
-  once from where it stands (`UnitDef::spells`, `SpellDef::Cast`: R and F, `"instant, no target"`; `buffs::casts`), its
+  once from where it stands (`UnitDef::spells`, `SpellDef::Cast`: R and F, cast at once with no target; `buffs::casts`), its
   area taken from the caster as the last tick left it (`AbilityDef::area`: the Shrine's `AtPoint`, Inspire's
   `AroundCaster`, a circle of 4 grid units round it, and Suppress's `Ahead { arc }`, 90° ahead of its facing and 5 grid
   units long, `suppress::in_arc`, its bounds and edge inside: a Placeholder). The caster isn't in its own area.
@@ -111,7 +111,7 @@ ticks spent in it. Hashed and serialized like all state.
   nearest tick, the ticks saved taken off its FiringDuration (`buffs::inspired`, after `augmentation::augmented`: 12 →
   9, a Firing of 8 → 5; an Improved Metabolism Recruit's 10 → 8): **Placeholder (not in the design: which phases)**,
   Firing being its longest phase, the one Improved Metabolism shortens too. **Suppress** (`BuffEffect::HoldFire`) is the
-  status `"can't attack"` for 4 s: a unit that holds fire (`suppress::holds_fire`) starts no attack sequence in phase
+  status that bars attacking for 4 s: a unit that holds fire (`suppress::holds_fire`) starts no attack sequence in phase
   5e, on the map or from inside a building, but moves, takes its orders, channels Shroud and builds as ever; a
   Rocketman's Target Lock goes on counting and stays locked, and its first missile's sequence starts after the status.
   **Placeholder (not in the design)**, an attack under way as it lands: its aim is cancelled, and a Firing, a Cooldown
@@ -152,7 +152,7 @@ ticks spent in it. Hashed and serialized like all state.
   model > Type and form*). The gate drops the units without another form (`Reject::LacksAbility` when none has one) and
   takes every other, whatever it is doing: a press is never refused. `Object::conversion` holds the form the unit has
   (`Conversion::form`, whose weapon it fights with, `combat::weapon`) and the frames left of the conversion under way.
-  **Pressed mid-attack** (`"deferred, not rejected"`), a unit Firing or in Cooldown fights on with its form's weapon
+  **Pressed mid-attack** (the order is deferred, not rejected), a unit Firing or in Cooldown fights on with its form's weapon
   (`conversion::waits_to_convert`, *Changes that wait for an attack* below), and its conversion begins in the first
   Modes step after its Cooldown's last tick; so one R converts a whole group in a fight, the mid-swing units 1 to 4
   frames later (a Sabre's Firing and Cooldown). **Pressed again** (`factions/colonists/units/weapon_conversion.md > A
@@ -166,7 +166,7 @@ ticks spent in it. Hashed and serialized like all state.
   (their maxima are equal), so it fights as that from `t + 4`. Nothing cancels a conversion under way
   (`factions/colonists/units/weapon_conversion.md > Completion`), a Stop changes nothing. The orders stay, and it
   carries on with the other weapon (`factions/colonists/units/weapon_conversion.md > Orders are kept`). Convert isn't
-  queued (`"holding Shift changes nothing"`).
+  queued (Shift makes no difference).
 - **Changes that wait for an attack** (`sim/modes.rs`): a conversion or a raise of the
   Riot Shield whose unit is Firing or in Cooldown (`combat::mid_attack`: the phases that can't be interrupted) when it
   would begin waits, the unit's type switched already: the first Modes step after the Cooldown's last tick begins
@@ -201,20 +201,20 @@ ticks spent in it. Hashed and serialized like all state.
   the shield down meanwhile (`ShieldMode::Deferred`, *Changes that wait for an attack*), and a lowering pressed then
   drops it. From the start of a raise to the end of a lowering the unit moves at half speed (`Mover::speed_factor`, from
   how far up the shield is: `riot_shield::speed_factor`) and can't attack (`riot_shield::allows_attack(object)`, the one
-  `"may it attack now"` check: the behaviours, 5e and auto-targeting ask it; the client draws the shield from
+  whether-it-may-attack-now check: the behaviours, 5e and auto-targeting ask it; the client draws the shield from
   `riot_shield::mode`). Which orders it takes follows its type (`riot_shield::takes_attack_orders(kind)`, which
   `combat::takes_attack_orders(kind)` joins to the weapon: the gate, the default command and the client's panel and
   right-click ask the latter): a Peacekeeper (Shielded) takes no Attack (the gate drops it from new Attack orders;
   `Reject::CannotAttack` when none is left; the client's Attack gives it a Move on its target instead), and a
   right-click on an enemy makes it follow; so does a type without a weapon (`UnitDef::attack` none, the Disciple:
   "AttackAttributes - None"), which has no `attack` capability and so never auto-targets; a Peacekeeper whose shield is
-  on its way down takes one, `"accepted and held"`, and attacks once the shield is down. Meanwhile its behaviours see no
+  on its way down takes one, accepted and held until the shield is down, and attacks once the shield is down. Meanwhile its behaviours see no
   attack (`Unit::attrs`: no auto-targeting, Hold disengages), and 5e cancels an aim (`can_attack_now` is false); a shot
   already being fired lands. **Orders are kept**: an Attack it had goes on hold, following its target as a Move to it
   would (`AttackOrder::on_hold`), and attacks again once the shield is down; an AttackMove or a Patrol only moves
   meanwhile; the toggle never touches the queue, and Shift means nothing for it. Only once the shield is all the way up
   is the damage it takes halved, a pre-armor multiplier (`riot_shield::damage_factor` in `damage::pre_armor_multiplier`,
-  with the Rugged bonus: `"a half-raised shield gives none"`). A mode is not a task: the unit keeps its orders and
+  with the Rugged bonus: a shield only half raised gives no bonus). A mode is not a task: the unit keeps its orders and
   yields like any other. The placeholders are listed in the module docs. The toggle doesn't use the conversion's
   machinery (`conversion.rs`), whose change runs to its end once begun and holds the unit still; they share the
   type-and-form model, `Sim::change_kind` at the press, the wait for a shot and the Modes step.
@@ -288,7 +288,7 @@ ticks spent in it. Hashed and serialized like all state.
   the lowest id; none while auto-targeting is off. Its `facing` snaps to what it fires at (`structures::face`), for the
   client's barrel only. Its `AttackState` comes with its kind (`sim/kinds.rs`, `Capabilities`), so hashed and saved as a
   unit's; the goldens, which have no such structure, are as they were. **A pop-up fires only while raised**
-  (`popup::may_fire`; `"It can't fire while rising or retracting"`): lowered, rising and retracting it picks and faces
+  (`popup::may_fire`; no fire while the turret rises or retracts): lowered, rising and retracting it picks and faces
   its target as ever and starts no sequence (an aim is cancelled, a reload runs on); **and only while active**, inside
   its Tunnel's area: an inactive one, a neutral one among them, stays down and never fires. Its armour is
   `Object::armor()`, the underground one while fully lowered (*Object model > The pop-up form*).
@@ -320,7 +320,7 @@ ticks spent in it. Hashed and serialized like all state.
   with a narrow turret** (`engage::brakes_into_arc`: FixedTurnRadiusMovement and an arc short of a full turn, the
   Assault Bike's 40°, the Raptor's 60°) stops for a target in range only where the target will still be in its arc at
   rest (`engage::rests_in_arc`: the point the coast's braking along its facing brings it to, its facing as it is, since
-  `"Stopping + Turning: invalid"`); until then `close_in` keeps driving it toward the target, turning. Stopping as soon
+  a unit that is stopping may not also turn); until then `close_in` keeps driving it toward the target, turning. Stopping as soon
   as the target came into its arc, it coasted on straight, the target slipped out again, and it ended beside the target
   and gave the Attack up. A target inside a circle it turns on, or less than a grid unit beyond its rim, it reached only
   in contact, where it gave up or fired from within its own round's blast (the design question's readings): now it can't
@@ -337,7 +337,7 @@ ticks spent in it. Hashed and serialized like all state.
   (`Unit::aim_facing`). **Who sets the lock**: `close_in` once the target is in range and in the arc (out of the arc the
   approach goes on, the move turning the base; a hull that aims too, in range wherever the target is), the idle and the
   AttackMove acquisitions; a Hold's base engages nothing and leaves it to the turret's scan; a Stop clears it
-  (`orders::run::start`: `"**Stop clears the lock**"`), and the turret scans in the same tick; every other order leaves
+  (`orders::run::start`: Stop clears the lock), and the turret scans in the same tick; every other order leaves
   it (`"When the base behavior does not specify a target,` `the turret retains its previous TurretCommandState"`: a Move
   keeps a lock from an Attack, a friendly one too); the removal path clears it (`AttackState::forget`); a kind change
   keeps it only for a type with a turret (`sim/kinds.rs`). **Not shared with the Laser Turret** (*Structures that

@@ -143,7 +143,7 @@ The design is `docs/movement.md > 6` (binding), and the code is
     (`EnergyDoorway::outside`), a hair short counting (`CLEAR_SU`, 1/64 su), and stands there; with one it keeps
     its speed out of the footprint, and the next step is `follow`'s. It asks its owner's idle units in the way to
     step aside and tries again every tick; with a path its stuck clock runs, so a move that can't begin fails, and
-    the unit stays where it got to, `"half out at the edge of the footprint, as a normal unit"`.
+    the unit stays where it got to, as a normal unit does, partly out at the footprint's edge.
   **Never set `Mover::exit` anywhere but where a producer releases a unit (`Sim::release_unit`) or a building that
   holds units lets one out (`Sim::release_held`), and never test a doorway unit's tiles anywhere but through
   `World::door_free`.**
@@ -198,7 +198,7 @@ The design is `docs/movement.md > 6` (binding), and the code is
 - **Movement models** (`movement/follow.rs`, `movement/drag.rs`, `movement/wheeled.rs`, `movement/tracked.rs`;
   `docs/movement.md > 6.7`, `docs/movement.md > 6.11`, `docs/movement.md > 6.12`): path following, lane seeking, the
   rules after the sweep, yielding and the stuck clock are shared (`follow`), and a model (`movement/model.rs`,
-  `Model::of`) replaces only the `"direction → facing and velocity"` part. Four are built so: the units that stop within
+  `Model::of`) replaces only the direction-to-facing-and-velocity part. Four are built so: the units that stop within
   the tick (every GDO unit and the Legionnaires: the step the rules give is their move), **DragMovement** (the Drone),
   **FixedTurnRadiusMovement** and **SpeedTurnRadiusMovement** (below). **GliderMovement** (below) replaces the whole
   tick.
@@ -303,7 +303,7 @@ The design is `docs/movement.md > 6` (binding), and the code is
   (`landing::of`), and rising (`Mover::rise`); its rise's last tick flies it from IdleSpeed. **Placeholder (not in the
   design: how a Glider lines up with its slot)**. G1 allows the hold.
 - **Where an object counts as being: `Object::map_pos`** (`systems/units.md > Air Collision`: a Glider
-  outside the map edge `"stays visible and attackable as if it were at the nearest edge tile"`). A Glider's `pos` may
+  outside the map edge is visible and attackable as at the nearest edge tile). A Glider's `pos` may
   leave the map while it turns or circles (no cap); `map_pos` is `pos` clamped onto the map
   (`Map::clamp_point`), and `Shape::on_map` the shape there. Vision (an object's eye and how others see it,
   `PlayerVision::map_box`), targeting and the combat phases, ranges and chases (`movement::Chased`), the behaviours'
@@ -315,7 +315,7 @@ The design is `docs/movement.md > 6` (binding), and the code is
   48 su, was 32) nearer than the larger radius is pushed apart, each by half of what the pair lacks, a unit's whole push
   in a tick capped at `tuning::air::Air::separation_push_su` (2 su, a placeholder). Each unit takes its own base's share
   of its pushes and of the cap (`UnitBaseDef::separation_strength`): a HoverCraft all of it, a Glider a third (a quarter
-  from the design: `"Gliders push apart slowly"`). The pairs come from a `space::Layer` of the air units, in id order,
+  from the design: Gliders push apart slowly). The pairs come from a `space::Layer` of the air units, in id order,
   and the pushes are summed and applied together; nothing blocks them. A HoverCraft is kept on the map, a Glider isn't.
   So is a HoverCraft's own move (`movement::step`: the edge stops it as an obstacle does), the end of its straight path
   (`paths::serve`, so that it arrives at a corner or an edge) and where the gate puts it (`Sim::check_unit_fits`,

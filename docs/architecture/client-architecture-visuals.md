@@ -27,7 +27,7 @@ these.
 - Read `Sim::events()` in the same system, right after `step`, and forward them, for example as Bevy `Message`s. The
   next step clears them, and FixedUpdate can run several times in one frame.
 - `SimControl` says whether the step may run: `paused`, `step_once` (one step while paused, then it clears itself)
-  and QA's `hold_at`; never once the game is over (`SimControl::may_step`, `Sim::outcome`: `"the game stops"`,
+  and QA's `hold_at`; never once the game is over (`SimControl::may_step`, `Sim::outcome`: the game stops,
   `core/game_rules.md > End of Game`), so a finished game stands at its last tick. `Pace` says how fast, changeable
   at any time: `Scaled(f)` runs `f` × 16 ticks per second of real time through `Time<Virtual>`'s relative speed,
   `Max` (`--fast`) as many ticks per frame as fit in `FAST_FRAME_BUDGET`, drawn exactly at their ticks. A change
@@ -192,7 +192,7 @@ these.
   look; under the blasts, as each shows only while its point's tile is Visible), and a fading marker for each
   `SimEvent::Died` and `SimEvent::Crushed` (`feedback.death_marker_ticks`; a crush has no look of its own: Placeholder
   (not in the design: no look of its own)), never for an object that was hidden from the local player (`shows_death`,
-  the `Hiding` its death carries: `"nothing is drawn for a hidden victim"`, as a Hideout under a blast; no hit is drawn
+  the `Hiding` its death carries: a hidden victim gets no drawing, as a Hideout under a blast; no hit is drawn
   for any victim). Each effect keeps its event's `Sighting` (*Viewer events*): the drawing code only cuts a path to the
   Visible tiles. It also draws the projectiles in flight (`combat_effects/projectiles.rs`, `Flight`, from
   `SimEvent::ProjectileLaunched`): each along the straight path to its locked point at the pace of the ticks, lifted by

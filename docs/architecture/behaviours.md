@@ -67,7 +67,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   which stays in its sight all along the line. The wheeled base's approach that ends as near as it gets, in range and
   out of its arc, repositions too, where it gave up before. An auto-acquired target's spot lies within its leash
   (`aim::Leash`: the IdleOrigin's, the leg's PathReference's), and with none there the unit disengages as at its leash.
-  An order's own target with no spot near (`"it doesn't wait in place"`) takes the nearest tile's centre within
+  An order's own target with no spot near (it does not stand and wait) takes the nearest tile's centre within
   `Orders::aim_spot_far_gu` (16) with room to turn, its way there however long (`aim::far`): for the hull, in range and
   beyond MinRange facing the target; for the wheeled base, twice its MinimumTurnRadius and the margin from it, beyond
   both circles whatever way it faces there, and outside the circles it turns on where it stands (its way there no loop,
@@ -160,12 +160,12 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     itself (straight line) when it finishes mining, the earlier id among equals), to the centre of the crystal point,
     whatever the load (`economy::drop_off::nearest`, the one rule of the
     Drone's and the Agent's return leg and of the removal path): a Tunnel's crystal hatch (point 2:
-    `"the same measure as for crystals"`), an Egress Node's own centre.
+    measured as for a crystal patch), an Egress Node's own centre.
   - **Recruits** (`factions/cults/units/recruit.md > Gathering`; `factions/cults/structures/storage.md`): data again.
     `shares_patches`, no `pass_through` (Recruits collide while they gather), the Storage's `DropOff::Anywhere`, and
     `DropOffChoice::EachReturn`: as each return starts (`state::Gather::node` is `None`) the Recruit takes the own
     completed Storage nearest to itself, **edge to edge**, where it finished mining (`deliver::nearest_to_worker`
-    replaces the design's `"edge to edge from its patch"`), the earlier id among equals, and with none it idles holding
+    measured from where it mined, not from the patch), the earlier id among equals, and with none it idles holding
     its load. One lost on the way is replaced by the removal path as any worker's is. Where two Storages stand side by
     side under a row of patches, a Recruit whose Silhouette reaches over both is as near to both and takes the earlier,
     whichever face its patch is on (the literal reading, reported; `docs/economy_oracle.md > The Cults` measures the
@@ -210,7 +210,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     'arrived': it keeps actively moving toward the hatch"`). The leg is exempt from the occupied-target rule
     (`Mover::presses_on`, set by `legs::return_leg` on the leg to a hatch only; `docs/movement.md > 6.5`, rule 1), so
     behind standing Agents it stays a unit on its way, and when the mover gives it up (stuck with no attempt left, 104
-    ticks) the next leg begins in the next tick, for ever (`"It waits as long as it takes; it never gives up"`).
+    ticks) the next leg begins in the next tick, for ever (there is no limit on the wait).
     `Gathering::leg_retry_ticks` (32) is left for a leg that ends out of reach with nothing in its way (the end of its
     path, or no path), and for the Drones' and Recruits' legs back. A worker pushed out of reach loses its place. **The
     design's rule doesn't end the jam of four or more Agents that come to the hatch along the wall**
@@ -224,7 +224,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     taken while a worker of any player mines it (the snapshot's `World::patch_mined`), once a worker with a lower id
     claimed it in this tick (`gather::Claims`, the one thing of 5a that isn't the snapshot, kept for the tick only),
     and, for any other worker, while one waits at it within MiningReach (`World::waited_at`). A worker on its way
-    occupies nothing (`"Drones travelling to it do not count"`); one that sets off for a free patch claims it for the
+    occupies nothing (Drones on their way to it are not counted); one that sets off for a free patch claims it for the
     tick, so that no other look in that tick picks it too. Of the workers waiting at a patch the lowest id mines it.
   - **Looking round** (`search::search`): among the patches the owner knows (seen or remembered, the
     map's from the start: `World::known_patches_near`, from its records and sight) that no plate it knows of
@@ -257,7 +257,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     other orders keep the load.
   - **The return** reads the worker's AssignedDropOff every tick, so `Ability::SetDropOff` redirects it; without
     one as the return starts it takes the owner's nearest, and with none it idles holding its load.
-  - **A drop-off lost on the way** (`"switches at once"`) is replaced by the removal path, not looked for by
+  - **A drop-off lost on the way** (it switches to the removal path at once) is replaced by the removal path, not looked for by
     the leg (`Sim::reassign_drop_offs`, like `keep_gatherers_on_spots`): a worker heading for it or unloading
     there takes its owner's nearest at the destruction, by the leg's rule, or none; the others forget it and take
     the nearest as their next return starts. The loss is reacted to once, where it happens, and nothing

@@ -21,7 +21,7 @@ Drones, through one command flow.
   buttons; Back in Z while a target is awaited) and who receives a command (`recipients`: a common one the whole
   selection; a group one the whole ActiveGroup; by hotkey or button; never some of them; no smart-casting; apart from
   the units that can't carry it out; which the resolution leaves out; Attack every selected unit; common whichever group
-  is in focus; `to_every_unit`; `"Attack goes to everyone"`). A type's grid is its template's plus its own commands
+  is in focus; `to_every_unit`; the Attack command goes to every unit). A type's grid is its template's plus its own commands
   (`grid`: in R, Raise Shield for the Peacekeeper and Lower Shield for the Peacekeeper (Shielded); Convert to Rifle
   Legionnaire for the Sabre and Convert to Sabre Legionnaire for the Rifle, `PanelCommand::Convert` of the target form:
   it goes only to the ActiveGroup; each its type's own, so in a selection of both it goes to the ActiveGroup). **A is
@@ -68,7 +68,7 @@ Drones, through one command flow.
   gives `target_order`: Attack takes any destructible object, own and neutral ones too (force-attack), never an
   indestructible one; a right-click never attacks them. `unit_target_order` is the targeting click's rule for the units
   that can't attack, per unit: an explicit Attack on an object is a Move on it for them, a Peacekeeper (Shielded), a
-  Disciple or a worker without a weapon (`"on a target they move to it (as a Move on that object)"`, where the design
+  Disciple or a worker without a weapon (on a target they move to it, as a Move on that object, where the design
   left the shielded units on their orders), and a unit whose weapon can't hit the target's domain (`"it **moves to the
   target (follows it) with the group**"`; the gate's check, `UnitCapabilities::attacks`, `sc_sim::combat::can_hit`, on
   the domain `Sim::aimed` gives, so that a Twister follows a Hornet down on its Airfield, a ground target).
@@ -199,7 +199,7 @@ Drones, through one command flow.
   building will require (`Planned::requires`; `Conditions::of` keeps the types owned), `"Not available yet"` otherwise,
   until the slice that brings its command replaces it. An entry in the game asks the gate, and **a prerequisite is the
   gate's** (`Reject::Requires`, *Tech prerequisites*): no template names one. **A menu's order is the sim's data**
-  (`sc_sim::defs::EJECT_MENU_ORDER`, the design's `"Agent, Guard, Grenadier, …"`; `sc_sim::defs::EXPAND_MENU`): a slice
+  (`sc_sim::defs::EJECT_MENU_ORDER`, the design's order of the units from Agent on; `sc_sim::defs::EXPAND_MENU`): a slice
   that adds a unit or an expansion adds it there, not in the client. E enters `InterfaceState::EjectMenu`, a
   StateOnlyTransition (`SlotPress::OpenEjectMenu`): a `PanelCommand::Eject(kind)` tile per kind of that list, from Q on,
   every slot but Z; each is greyed by the gate's answer to its `Command::Tunnel` (`Reject::NotInNetwork`, `InTransit`
@@ -242,7 +242,7 @@ Drones, through one command flow.
   Supplies)`; a Recruit's `W: Build Storage (100 Space Crystals)`). A click checks the ghost (`Sim::build_check`; a red
   one sends `InvalidPlacement`), then gives the order through `OrderOutbox::try_give`, which returns the gate's
   `Reject`: a refused one (the bank, "Already building" for a second Build queued to an Agent) sends `CommandRefused`
-  and placement goes on; a sent one, queued with Shift, ends it (`"each Agent takes exactly one placement"`). The client
+  and placement goes on; a sent one, queued with Shift, ends it (each Agent takes one placement). The client
   counts no Build still in `PendingCommands` in a price or a ghost. **S** awaits an own drop-off in operation
   (`drop_off_target`), greyed while none of its recipients carries a load (`Reject::NothingToDeliver`, `"Not carrying
   resources"`). A right-click that enters a Tunnel shows `PointerDisplay::Enter` (`cursor::ENTER_COLOR`, a placeholder),
@@ -337,7 +337,7 @@ Drones, through one command flow.
   after the abilities, A, S, D and F `ReleaseOne(kind)` as the Temple's, and V `EjectAll`; no C (no rally point, a
   Placeholder) and no right-click of its own. A cast is greyed while the gate would refuse it but for its point
   (`Sim::can_cast`, `"Not enough energy"`; `conditions/probes.rs` holds the panel's probes of the gate). It is
-  Ungroupable (`"Groupable **false** [...] each press casts from one Shrine"`): an instance command
+  Ungroupable (a press casts from one Shrine): an instance command
   (`PanelCommand::instance_only`), so each press goes to the one Shrine Tabbed to. It awaits a point (AwaitingTarget;
   Shift casts it as a plain click does and ends the targeting, a Placeholder: a structure has no queue):
   `MapTarget::seen` is `Sim::sees_point` at the ground under the cursor, and a click there resolves to

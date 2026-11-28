@@ -94,13 +94,13 @@ Read this when you work on units off the map (the held store), sites, buildings 
     in the order they are ready, ties by the longest inside, then id. A pool building's trained and released units are
     made ready the same way (*Production > Pool buildings*), so one doorway serves them all in that order. A unit that
     goes in meanwhile isn't marked, and stays, and so do the reserved ones. Out, the unit goes to the building's
-    RallyPoint with the rally's order (point 3: `"Ejected and released units walk to the RallyPoint"`), or straight out
+    RallyPoint with the rally's order (point 3: units leaving walk to the RallyPoint), or straight out
     to idle without one (`Sim::rally_order`). `production::exit_rule` gives a building's doorway its rule: production's,
     else the holder's.
   - **Out by destruction** (`"evacuated units **all appear at the same time inside`
     `its former footprint**, unharmed, spread over it. Units that overlap ignore each other until separated, and idle`
     `ones push apart"`): in `Sim::remove_objects`, `Sim::evacuations` reads each going holder's units first, longest
-    inside first (`Sim::held_in`: `"No placement order"`), and takes a finished front entry off its queue
+    inside first (`Sim::held_in`: no placement order is taken), and takes a finished front entry off its queue
     unrefunded (`Sim::finished_training`: `"A unit that had finished training [...] comes out **as the trained unit**,`
     `with no refund"`); then `Sim::refund_production` refunds every other entry in full, so that the units they
     reserved come out as Recruits, a Recruit mid-training among them. `Sim::evacuate` puts them all on the map in that
@@ -161,10 +161,10 @@ Read this when you work on units off the map (the held store), sites, buildings 
     `ExitRule::AnySide` would have used, are not used: the design). **Its destruction** evacuates everyone
     alive inside its former footprint, `Sim::evacuate` unchanged (*Out by destruction* above). **Its occupants fire**
     (`StructureDef::occupants_fire`, *Combat > Units that fire from inside a building*); held off the map, they can't be
-    targeted or hit, a blast over the Garrison included (`"protection by construction"`), see with the Garrison's
+    targeted or hit, a blast over the Garrison included (protected by how it is built), see with the Garrison's
     SightRange (its owner's vision: no source of their own) and count toward Unit Control as on the map
     (`economy/army/cults.rs` counts the held units). A unit comes out with no attack under way (`Sim::put_on_map`: the
-    design, `"leaving clears it"`). Right-click: the four kinds' on an own Garrison in operation is an Enter by
+    design, leaving clears it). Right-click: the four kinds' on an own Garrison in operation is an Enter by
     `RULES`'s one Enter row (an own building in operation that takes the kind in; before N8's Repair; so a damaged
     Garrison is entered; but a full one; damaged; is the Recruits' to repair; as at every building that holds units:
     `Aimed::full`), so no row of its own.
@@ -189,7 +189,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   for the Tunnel's InfoPanel.
 - **The pop-up form** (`popup.rs`; `sim/popups.rs`; `factions/syndicate/structures/laser_turret.md > Pop-up turret`;
   `factions/syndicate/structures/laser_turret.md > Pop-up rules`; `factions/syndicate/structures/laser_turret.md > When
-  its Tunnel is lost`). **Every turret is a pop-up** (`"There is no upright form any more"`): an object of a type with
+  its Tunnel is lost`). **Every turret is a pop-up** (no upright form remains): an object of a type with
   `StructureDef::popup` (`PopUpDef`: the rise, idle and retract frames and the underground armour; the Laser Turret's 8,
   32, 8 and 6 / 6) has **`Object::popup: Option<PopUp>`** (`Lowered { blocked }`, `Rising(Progress)`, `Raised { idle }`,
   `Retracting(Progress)`) from its first tick, lowered (`Sim::new_object`), its site too, so the state is hashed (a tag)
@@ -280,7 +280,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   2 + 2 per Tunnel, 3 + 3 per Tunnel). **One price function**, `Sim::price_to`, counts the owner's other Tunnels whose
   `TunnelState::reserved_tier` (the tier, or the one it upgrades to) is the target or above, never the Tunnel itself:
   the order pays it (`Sim::upgrade_price`, which the panel shows), and the Tunnel's X refunds it as it is then
-  (`Sim::cancel_upgrade`, `"the current top price"`); a Tunnel destroyed mid-upgrade loses it. **The gate**,
+  (`Sim::cancel_upgrade`, the price as it is now); a Tunnel destroyed mid-upgrade loses it. **The gate**,
   `Sim::can_upgrade` (the panel's Q), as `Sim::can_expand`: the top tier (`Reject::TopTier`), an operation under way,
   the Supplies, then the truth (`Reject::UpgradeBlocked`, never what): the area at the target tier on the map and
   Drillable (`area::breaches`) and clear of every other Tunnel's `area::reserved`, any player's, a site's and another
@@ -363,7 +363,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   while a player owns a Vault in operation, the units in their network with a tank that isn't full take their turns
   first come first served (`Held::since`, then id): the first so many, the Vaults' slots together, each have every tank
   of theirs filled a tick's refill. The tanks are the turn, so it has no field in `Service` (Service sub-tag 1 stays
-  free): over when the unit leaves, however full (`"half-filled if ejected early"`); nothing drains a held unit's tanks;
+  free): over when the unit leaves, however full (half filled if ejected early); nothing drains a held unit's tanks;
   one slot fills both (Placeholder). It runs beside the Null Chamber's queue: a unit is served by both at once.
   **Hashed** only while there is something: `Sim::patches` under tag 4 of `Sim::state_hash`, `Object::tanks` under tag
   24, each tank under a sub-tag only while it isn't full and off, `BuffKind::Sludge` as the number past the Null

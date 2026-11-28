@@ -47,7 +47,7 @@ section of its own.
   nothing). The Cults' Unit Control reserves nothing (`ArmyResource::reserves`): a Hall counts its own Recruit in
   production, and a unit trained of Recruits embodies their points (*Production > Pool buildings*). The cap is checked
   when a unit's production would start, never when it is queued (*Production*), but for the Cults', which is for display
-  only and makes nothing wait (`"Global total is for display only"`). Capacity that falls below what is used leaves the
+  only and makes nothing wait (the global total is shown only). Capacity that falls below what is used leaves the
   units and the unit in production alone, and no new unit starts until there is room (and the design).
   `Sim::unit_control(player)` is the GDO's used figure alone, which the HUD reads. A building counts from the tick it is
   placed until the tick it leaves the game, that one excluded, because it is among the objects in between. Each call
@@ -55,7 +55,7 @@ section of its own.
 - **Speed in fixed point**: `RATIO_ONE` (2^16) is 100 %. `PowerSummary::ratio()` is
   `min(RATIO_ONE, ⌈generated × 2^16 / consumed⌉)`, and `RATIO_ONE` without consumers. `PowerSummary::speed(kind)` is
   what a structure of that kind advances in a tick: the ratio for a consumer (negative Power), `RATIO_ONE` for any
-  other (`"power producers are never slowed"`). A task of `n` frames at full speed is done when its
+  other (power producers run at full speed). A task of `n` frames at full speed is done when its
   progress reaches `n × RATIO_ONE`, and the rest carries over. Rounding the ratio up gives an exact ratio its exact
   tick count: at 30/51 the k-th 48-frame cycle ends in tick ⌈81.6 k⌉.
 - **Recipe timing** (the Director's convention, for every recipe: construction, production and any to come):
@@ -150,11 +150,11 @@ section of its own.
   is complete. `Sim::step_transforms` advances it by `RATIO_ONE` a tick (the Colonists have no power), by *Recipe
   timing*: ordered in tick `t`, a WarpInTime of `N` frames completes at the end of `t + N − 1`
   (`SimEvent::TransformCompleted`) and the building works from `t + N`. Its maxima interpolate (`Object::max_hp`,
-  `Object::max_shields`: `"Beacon MaxHP + (Building MaxHP − Beacon MaxHP) × progress"`), and its HP and Shields rise by
+  `Object::max_shields`: from the Beacon's maximum towards the building's as progress rises), and its HP and Shields rise by
   what their maxima rise (`transform::follow_max`: damage stays taken, whenever it was taken; the Shields, which
   regenerate up to the maximum now). Until it is complete it holds its functions back (no production, drop-off or
   abilities; the gate refuses a Train and a drop-off at it; a portal takes a rally point meanwhile over the design's
-  `"no rally point"`: *Production > Rally points*), but it counts for defeat and keeps providing its 5 Beacon Capacity.
+  it has no rally point: *Production > Rally points*), but it counts for defeat and keeps providing its 5 Beacon Capacity.
   `ConstructionCommand::CancelTransform` turns every transforming object named back into what it was, on its old tiles,
   with the fraction of its HP it had and at least 1, and the fraction of its Shields with no minimum
   (`transform::keep_fraction`), and refunds `Refund::Ready` of what it paid (`SimEvent::TransformCancelled`); a
@@ -185,7 +185,7 @@ section of its own.
   has, sites included, and for each Build of the kind among their units' orders (the lingering ghosts). It is paid as
   the order is given (`Sim::give_order`, `pay_build`); the gate refuses what the bank can't pay
   (`Reject::InsufficientSupplies`), counting what the orders it replaces give back. **Refunds** are the price once the
-  order has gone, `"the current top price"`, `"not counting itself"`: for an order replaced (`Sim::drop_orders`), gone
+  order has gone, the current top price, not counting the order itself: for an order replaced (`Sim::drop_orders`), gone
   with its worker off the map (`take_off_map`) or out of the game (`remove_objects`), or failed on arrival
   (`SimEvent::BuildRefunded`), and for a site cancelled (`Sim::cancel_site`, `SimEvent::SiteCancelled`); a destroyed
   site gives nothing back, nor do a defeated player's orders. So **the books** hold: the Supplies spent less those

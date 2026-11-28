@@ -560,7 +560,7 @@ every tick a waypoint within one step is passed, so a unit rounds a corner witho
   trigonometry. Facing follows the path direction, not the sidestep, turning by at most TurnRate; when the turn
   completes within the tick (all M1 units) velocity is `d` itself. TurnRate is one budget per tick: the aim in
   phase 5e turns a unit only by what this turn left of it (`movement::Turns`), so a unit that moved never turns more
-  than its TurnRate in a tick. Other movement models replace only this `"desired direction → velocity and facing"` step;
+  than its TurnRate in a tick. Other movement models replace only this desired-direction-to-velocity-and-facing step;
   path following and collision stay shared. For a unit with momentum a step aside (along the face, or across to a lane:
   `Moved::aside`) isn't blocked while the unit moves: it needs about a dozen ticks for what the others do in four, and
   would count as jammed, and as arrived behind an occupied target (6.5 rule 1), just as it gets round.
@@ -786,7 +786,7 @@ unit's own turn of phase 5d.
 
 **6.7 DragMovement.** `systems/units.md > DragMovement`, `systems/units.md > HoverVehicle`;
 the code is `movement/drag.rs`. The model of the units that keep their velocity from tick to tick (`Mover::momentum`):
-the Drone. It replaces only the `"desired direction → velocity and facing"` step of 6.3.
+the Drone. It replaces only the desired-direction-to-velocity-and-facing step of 6.3.
 - **The integration scheme**, fixed, once per tick and in this order:
   1. **Turn** towards the step the unit wants (below), at most TurnRate. It never stands to turn
      (`systems/combat.md > LocomotionOrientationConstraints[DragMovement]`). Three quarters of the Drone's thrust
@@ -935,7 +935,7 @@ turns at a fixed minimum radius whatever its speed, but can stop and reverse), `
 code is `movement/wheeled.rs` (the model's numbers alone in `movement/wheeled/tests.rs`), the game's tests
 `crates/sim/tests/vehicles/` with the Seeker (MinimumTurnRadius 64 su; ForwardMaxSpeed 8, ForwardAcceleration 1,
 ReverseMaxSpeed 3, ReverseAcceleration 0.5, Deceleration 1) and the Prayer-mobile (ForwardMaxSpeed 6). Like 6.7 it
-replaces only 6.3's `"desired direction → velocity and facing"` step; the probe, yielding requests and the stuck clock
+replaces only 6.3's desired-direction-to-velocity-and-facing step; the probe, yielding requests and the stuck clock
 are the shared ones.
 - **A signed speed**, carried as `Mover::momentum` (the latest displacement: its length the speed, the side of the
   facing it points to the sign), forward, or backwards on a leg of the Reverse order (`Mover::reverses`). Each tick,
@@ -1146,7 +1146,7 @@ arm of `space::blocks` and the removal at the end of phase 5d (`sim/phase.rs`); 
 - Rust guarantees IEEE-754 results for `+ − × ÷` and `sqrt` at every optimisation level, never contracts to FMA
   and has no fast-math, so x86-64, aarch64 and wasm32 agree bit for bit. The remaining cross-machine risks are
   transcendentals (already routed through `libm`) and NaN payload bits (state must never hold a NaN: validated
-  inputs, `normalize_or_zero`, an `"all floats finite"` invariant in tests).
+  inputs, `normalize_or_zero`, an invariant that all floats are finite in tests).
 - Precision is ample: the largest coordinate is 16 384 su, where f32 resolves 0.001 su.
 - This design removes the usual float hazards: no epsilons in overlap tests (strict comparisons, assigned contact
   positions), no trig in collision, integer A\* costs and keys, `total_cmp` plus id for every ordering.
