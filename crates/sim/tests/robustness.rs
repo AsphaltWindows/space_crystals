@@ -532,7 +532,7 @@ const SWEEP_SEEDS: u64 = 256;
 /// [`fuzz_run`] from each of the first [`SWEEP_SEEDS`] seeds, every one that panics listed with its message. [`SEED`]
 /// is one stream, which the next kind or rule reshuffles (seed 155 broke I2 for a Recruit while the fixed seed passed),
 /// so a slice that changes the sim runs this before it reports, in release (4.1 to 4.6 s at load 4 to 9): `cargo test
-/// -p sc_sim --release --test sim robustness::seed_sweep -- --ignored --nocapture`.
+/// -p sc_sim --release --test sim_game robustness::seed_sweep -- --ignored --nocapture`.
 #[test]
 #[ignore]
 fn seed_sweep() {

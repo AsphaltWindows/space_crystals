@@ -63,7 +63,7 @@
 //!   (`played::plates_first`) and the Colonists' delivered (`colonists::Line`), each on its own reference field. Level
 //!   is a ratio of 1, within the tolerance; slightly ahead, above 1 by at most 15%.
 //!
-//! `cargo test -p sc_sim --release --test sim economy_oracle::cults -- --ignored --nocapture` prints the
+//! `cargo test -p sc_sim --release --test sim_economy economy_oracle::cults -- --ignored --nocapture` prints the
 //! measurements behind `docs/economy_oracle.md > The Cults`.
 
 use std::collections::BTreeMap;

@@ -5,7 +5,8 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
-# The integration tests are modules of the test programs below (slice M5-T): `tests/sim.rs` says how to add one.
+# The integration tests are modules of the test programs below: `docs/architecture/sim-scenarios-and-tests-setup.md >
+# Sim scenarios and tests` says how to add one.
 autotests = false
 
 [dependencies]
@@ -20,9 +21,46 @@ workspace = true
 # JSON round-trip tests of scenario files, saves and replays (approved for tests only).
 serde_json = "1"
 
+# The tests by area (`docs/architecture/sim-scenarios-and-tests-setup.md > Sim scenarios and tests`).
 [[test]]
-name = "sim"
-path = "tests/sim.rs"
+name = "sim_air"
+path = "tests/sim_air.rs"
+
+[[test]]
+name = "sim_combat"
+path = "tests/sim_combat.rs"
+
+[[test]]
+name = "sim_construction"
+path = "tests/sim_construction.rs"
+
+[[test]]
+name = "sim_cults"
+path = "tests/sim_cults.rs"
+
+[[test]]
+name = "sim_economy"
+path = "tests/sim_economy.rs"
+
+[[test]]
+name = "sim_game"
+path = "tests/sim_game.rs"
+
+[[test]]
+name = "sim_gdo_colonists"
+path = "tests/sim_gdo_colonists.rs"
+
+[[test]]
+name = "sim_golden"
+path = "tests/sim_golden.rs"
+
+[[test]]
+name = "sim_movement"
+path = "tests/sim_movement.rs"
+
+[[test]]
+name = "sim_syndicate"
+path = "tests/sim_syndicate.rs"
 
 # The `*_perf` timings, apart, so that a release build for them compiles nothing else.
 [[test]]

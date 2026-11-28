@@ -1,6 +1,6 @@
 //! Games with the acquisition reach's sight inset at 0 (`tuning.orders.acquisition_sight_inset_gu`), in a test
 //! program of their own, as `rules.rs`'s: the rules a game reads are the process's (`sc_sim::ruleset`), and the
-//! `sim` program's tests all play at once on the built-in ones. Each game here gets the built-in rules with the inset
+//! `sim_*` programs' tests all play at once on the built-in ones. Each game here gets the built-in rules with the inset
 //! at 0 by a SetRules in its first tick ([`ScenarioBuilder`]), and each test holds [`one_at_a_time`] for all of its
 //! games.
 //!

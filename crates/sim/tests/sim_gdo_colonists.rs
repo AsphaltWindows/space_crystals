@@ -1,0 +1,30 @@
+//! The sim's tests of the GDO's and the Colonists' units and structures: `docs/architecture/sim-scenarios-and-tests-setup.md > Sim scenarios and tests`.
+
+#[path = "artillery_rig/main.rs"]
+mod artillery_rig;
+mod colonists;
+#[path = "conversion/main.rs"]
+mod conversion;
+#[path = "defense_system/main.rs"]
+mod defense_system;
+#[path = "deploy/main.rs"]
+mod deploy;
+#[path = "deploy_gate/main.rs"]
+mod deploy_gate;
+#[path = "dragonfly/main.rs"]
+mod dragonfly;
+#[path = "drone_operator/main.rs"]
+mod drone_operator;
+#[path = "factory/main.rs"]
+mod factory;
+#[path = "field_engineer/main.rs"]
+mod field_engineer;
+mod gdo_kinds;
+#[path = "riot_shield/main.rs"]
+mod riot_shield;
+#[path = "rocketman/main.rs"]
+mod rocketman;
+#[path = "vehicle_deploy/main.rs"]
+mod vehicle_deploy;
+#[path = "warp_in/main.rs"]
+mod warp_in;

@@ -40,7 +40,7 @@
 //! whole game, that it is deterministic: a second run gives the same hash at every checkpoint, and the first run's
 //! replay gives its last hash.
 //!
-//! Ignored: two games of 9 600 ticks. `cargo test -p sc_sim --release --test sim syndicate_soak -- --ignored
+//! Ignored: two games of 9 600 ticks. `cargo test -p sc_sim --release --test sim_game syndicate_soak -- --ignored
 //! --nocapture`.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -863,7 +863,7 @@ fn first_tunnel_income(run: &Run) -> (f32, Tick) {
 /// soak's rows of `docs/playtest/m4.md > Known issues`. With more Agents than played, the soak's own stuck checks are
 /// off: six Agents at one hatch wait longer for their turn than they allow.
 ///
-/// Ignored: three games of 9 600 ticks. `cargo test -p sc_sim --release --test sim syndicate_soak -- --ignored
+/// Ignored: three games of 9 600 ticks. `cargo test -p sc_sim --release --test sim_game syndicate_soak -- --ignored
 /// --nocapture`.
 #[test]
 #[ignore = "a soak of three 10-minute games: run it in release"]

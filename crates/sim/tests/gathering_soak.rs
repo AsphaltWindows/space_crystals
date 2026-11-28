@@ -35,7 +35,7 @@
 //!   another 0.5 with 20 and 24 Drones (`tuning::gathering::Gathering::recheck_ticks`).
 //!
 //! ```sh
-//! cargo test -p sc_sim --release --test sim gathering_soak::saturation_curve -- --ignored --nocapture --test-threads=1
+//! cargo test -p sc_sim --release --test sim_economy gathering_soak::saturation_curve -- --ignored --nocapture --test-threads=1
 //! ```
 
 use std::time::Duration;

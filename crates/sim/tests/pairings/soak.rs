@@ -75,7 +75,7 @@ const WORKERS: usize = 8;
 
 /// Every pairing on every map with every seed, for the openings, a fight and the end (module docs).
 #[test]
-#[ignore = "every pairing, map and seed: cargo test -p sc_sim --release --test sim pairings::soak -- --ignored --nocapture"]
+#[ignore = "every pairing, map and seed: cargo test -p sc_sim --release --test sim_game pairings::soak -- --ignored --nocapture"]
 fn soak_sweep() {
     let maps = maps();
     assert!(!maps.is_empty(), "there is no Skirmish Default map");

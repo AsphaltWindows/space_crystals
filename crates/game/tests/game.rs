@@ -7,7 +7,7 @@
 //!   sim's `test_programs` (`crates/sim/tests/test_programs.rs`), which names it.
 //! - **One file's tests**: filter by its module, `cargo test -p space_crystals --test game commands::`.
 //! - **One process**: the tests of every file run on the threads of one process, as the sim's do
-//!   (`crates/sim/tests/sim.rs`).
+//!   (`docs/architecture/sim-scenarios-and-tests-setup.md > Sim scenarios and tests`).
 
 #[path = "client/main.rs"]
 mod client;

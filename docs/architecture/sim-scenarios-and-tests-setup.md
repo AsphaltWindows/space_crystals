@@ -87,18 +87,28 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   (the client's in `crates/game/tests/`) and use only the public API.
 - **Test programs**: each crate's integration tests are modules of a few test programs, the `[[test]]`
   targets of its `Cargo.toml` (with `autotests = false`), so that an edit links one program rather than one for each
-  file: the sim's `sim` (`tests/sim.rs`) and `perf` (`tests/perf.rs`, the `*_perf` timings, so that their release
-  build compiles nothing else), the client's `game` (`tests/game.rs`); and the games on other rules than the built-in
-  ones, in a process of their own, the sim's `rules` (`tests/rules.rs`) and the client's `tuning`
-  (`tests/tuning.rs`: *Tunables*). A new test file `tests/foo.rs` is a line
-  `mod foo;` in its program's root, a folder `tests/foo/` (its root `main.rs`) is `#[path = "foo/main.rs"] mod foo;`,
-  in name order; `crates/sim/tests/test_programs.rs` fails for any test file of either crate that no program
-  includes, naming it and that line. One file's tests run by its module: `cargo test -p sc_sim --test sim holding::`
-  (a filter matches any part of a test's path, so `gathering::` runs `agent_gathering::` too). The tests of all the
-  files share one process and its threads: none changes the current folder or an environment variable, exits the
-  process or keeps global state, and each writes files only in a folder of its own (the temp folder, a name of its
-  own and the process id). serde_json is in scope in every module once one uses it, so an `assert_eq!` of a vector
-  of numbers against `[]` names the type (`Vec::<Tick>::new()`). A module reaches its folder's root by `super::`:
+  file, and an edit to one test file rebuilds only its own program. The client's are `game` (`tests/game.rs`) and
+  `tuning` (below). The sim's are:
+  - by area, each `sim_<area>` with its root `tests/sim_<area>.rs`: `sim_movement` (movement and navigation),
+    `sim_combat` (behaviours, combat and vision), `sim_economy` (the economy and gathering), `sim_construction`
+    (construction, placement and production), `sim_air` (aircraft, and the units that carry or hold others),
+    `sim_game` (the game's start and end, scenarios, determinism, invariants, and the meta tests such as
+    `design_citations` and `test_programs`), one for each faction's units and structures (`sim_gdo_colonists`,
+    the two smallest together, `sim_cults` and `sim_syndicate`), and `sim_golden` (the golden games) alone;
+  - `perf` (`tests/perf.rs`), the `*_perf` timings, so that their release build compiles nothing else;
+  - the games on other rules than the built-in ones, in a process of their own: `rules` (`tests/rules.rs`) and
+    `reach_inset` (`tests/reach_inset/`), as the client's `tuning` (`tests/tuning.rs`: *Tunables*) is.
+
+  A new test file `tests/foo.rs` is a line `mod foo;` in the root of its area's program, a folder `tests/foo/` (its
+  root `main.rs`) is `#[path = "foo/main.rs"] mod foo;`, in name order; `crates/sim/tests/test_programs.rs` fails for
+  any test file of either crate that no program includes, or that two do, naming it and that line. One file's tests
+  run by its program and module: `cargo test --workspace --test sim_cults altar::` (a filter matches any part of a
+  test's path, so `gathering::` runs `agent_gathering::` and `recruit_gathering::` too; without `--test`, every
+  program runs the filter). The tests of all the files of a program share one process and its threads: none changes
+  the current folder or an environment variable, exits the process or keeps global state, and each writes files only
+  in a folder of its own (the temp folder, a name of its own and the process id). serde_json is in scope in every
+  module of a program once one uses it, so an `assert_eq!` of a vector of numbers against `[]` names the type
+  (`Vec::<Tick>::new()`). A module reaches its folder's root by `super::`:
   `crate::` is the program's root.
 - **Test-only defs** (`defs/test_defs.rs`): a sim unit test can give a kind other numbers through the
   whole sim, on its own thread, while the guard `TestDef::set(def)` or `TestDef::unit(kind, change)` returns lives

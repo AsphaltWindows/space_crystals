@@ -4,7 +4,7 @@
 //! bound. Ignored by default:
 //!
 //! ```sh
-//! cargo test -p sc_sim --release --test sim agent_gathering::soak -- --ignored --nocapture
+//! cargo test -p sc_sim --release --test sim_economy agent_gathering::soak -- --ignored --nocapture
 //! ```
 
 use super::*;

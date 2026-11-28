@@ -39,9 +39,9 @@
 //!
 //! **On demand only** (the targets stay in the design as reference for playtests): every test here is ignored, so the
 //! default `cargo test` runs none, and their pins are no longer maintained, so one may fail. `cargo test --release -p
-//! sc_sim --test sim economy_oracle -- --ignored --nocapture` runs them all and prints each line's timeline (when each
-//! order started, finished and was placed, and the bank, income and power at the line's checkpoints) and the Colonists'
-//! table. The results as last measured are in `docs/economy_oracle.md`.
+//! sc_sim --test sim_economy economy_oracle -- --ignored --nocapture` runs them all and prints each line's timeline
+//! (when each order started, finished and was placed, and the bank, income and power at the line's checkpoints) and
+//! the Colonists' table. The results as last measured are in `docs/economy_oracle.md`.
 
 mod colonists;
 mod compared;

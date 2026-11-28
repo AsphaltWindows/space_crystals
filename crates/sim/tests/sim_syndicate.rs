@@ -1,0 +1,26 @@
+//! The sim's tests of the Syndicate's units, structures and Tunnels: `docs/architecture/sim-scenarios-and-tests-setup.md > Sim scenarios and tests`.
+
+#[path = "builds/main.rs"]
+mod builds;
+#[path = "expansions/main.rs"]
+mod expansions;
+mod grenadier;
+#[path = "laser_battery/main.rs"]
+mod laser_battery;
+#[path = "null_chamber/main.rs"]
+mod null_chamber;
+#[path = "popup/main.rs"]
+mod popup;
+#[path = "prism/main.rs"]
+mod prism;
+#[path = "relay/main.rs"]
+mod relay;
+#[path = "sludge/main.rs"]
+mod sludge;
+mod syndicate;
+mod syndicate_kinds;
+mod syndicate_line;
+#[path = "tunnel_network/main.rs"]
+mod tunnel_network;
+#[path = "upgrades/main.rs"]
+mod upgrades;

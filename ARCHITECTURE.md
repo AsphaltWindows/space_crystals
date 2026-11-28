@@ -18,7 +18,7 @@ stop and tell the Director. Don't pick one of them on your own.
   name. It also fails when a reference to `ARCHITECTURE.md` or to a `docs/architecture/` file with a section names
   no heading of that file. The design's own sections aren't checked, since the design names many by bold
   paragraphs; an ignored test reports the ones that aren't headings:
-  `cargo test -p sc_sim --test sim design_citations -- --ignored --nocapture`.
+  `cargo test -p sc_sim --test sim_game design_citations -- --ignored --nocapture`.
 - **Comments**:
   - **Never quote the design.** Where a reader needs it, give the section's location only, `path/file.md > Section`,
     once, where the code implements it (usually the module's or the item's doc), not at every use.
@@ -57,7 +57,7 @@ pub const DEFAULT_PATCH_AMOUNT: u32 = 1500;
 |---|---|
 | `cargo run [-- <flags>]` | Runs the game, the only binary. Flags: `docs/architecture/qa-mode.md > QA mode`. |
 | `cargo test --workspace` | Runs all tests. `cargo test -p sc_sim` tests the sim alone and skips Bevy, but Cargo resolves the sim's dependencies apart from a `--workspace` build, so running both compiles the sim twice. |
-| `cargo test -p sc_sim --test sim holding::` | Runs one test file's tests (here `tests/holding/`'s): the integration tests are modules of a few test programs, and the filter is the file's module. The client's: `cargo test -p space_crystals --test game commands::`. |
+| `cargo test -p sc_sim --test sim_air holding::` | Runs one test file's tests (here `tests/holding/`'s): the integration tests are modules of a few test programs, and the filter is the file's module. The client's: `cargo test -p space_crystals --test game commands::`. |
 | `cargo test --workspace -- --ignored seed_sweep` | The seed sweep, about 6 s. |
 | `cargo test --release --workspace -- --ignored --test-threads=1 --skip economy_oracle` | The other ignored tests (the computer players' `ai_games`, the soaks, the perf tests), about 24 minutes. For milestone boundaries only. |
 | `cargo clippy --workspace --all-targets -- -D warnings` | Runs the lints and turns every warning into an error. |

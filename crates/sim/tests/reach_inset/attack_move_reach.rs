@@ -5,7 +5,7 @@
 #[path = "../attack_move_reach/scene.rs"]
 #[allow(
     dead_code,
-    reason = "the helpers of the other tests of `attack_move_reach.rs`, in the `sim` program"
+    reason = "the helpers of the other tests of `attack_move_reach.rs`, in the `sim_combat` program"
 )]
 mod scene;
 

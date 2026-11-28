@@ -1,5 +1,5 @@
-//! The computer players' integration tests, in one test program, as the sim's (`crates/sim/tests/sim.rs`) and the
-//! client's (`crates/game/tests/game.rs`): every test file is a module of it. `Cargo.toml` lists it, with
+//! The computer players' integration tests, in one test program, as the client's (`crates/game/tests/game.rs`):
+//! every test file is a module of it. `Cargo.toml` lists it, with
 //! `autotests = false`.
 //!
 //! - **A test file** `tests/foo.rs` is `mod foo;` here, and a folder `tests/foo/` (its root `main.rs`, its modules

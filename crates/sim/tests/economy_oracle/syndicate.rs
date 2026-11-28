@@ -24,8 +24,8 @@
 //! - **Out of tolerance** figures are brought to the designer with the measured table and pinned
 //!   meanwhile ([`OUT_OF_TOLERANCE`]): a change that moves one in or out of the tolerance fails here.
 //!
-//! `cargo test -p sc_sim --test sim economy_oracle::syndicate -- --nocapture` prints the table from 3 grid units,
-//! the stacked Tunnels and the opening; `cargo test -p sc_sim --release --test sim
+//! `cargo test -p sc_sim --test sim_economy economy_oracle::syndicate -- --nocapture` prints the table from 3 grid
+//! units, the stacked Tunnels and the opening; `cargo test -p sc_sim --release --test sim_economy
 //! economy_oracle::syndicate::syndicate_table -- --ignored --nocapture` the whole table. The results are in
 //! `docs/economy_oracle.md`.
 

@@ -12,7 +12,7 @@ The economy oracle (`crates/sim/tests/economy_oracle/`, see `docs/architecture/s
 To run it and print every line:
 
 ```sh
-cargo test --release -p sc_sim --test sim economy_oracle -- --ignored --nocapture
+cargo test --release -p sc_sim --test sim_economy economy_oracle -- --ignored --nocapture
 ```
 
 That runs its checks and its measurements: the Colonists' lines to 6:00, the saturation curve, the Syndicate's whole table, and the Cults' measurements.

@@ -244,7 +244,7 @@ const WIDE: &str = "
 /// layouts for each pair of kinds (Peacekeepers, Guards, Peacekeepers against Guards): gaps of 8 to 24 su between the
 /// units, blocks of 3 × 6, 5 × 5 and 2 × 9, the second block 0 to 37 su off the first one's line; with one owner, then
 /// two. A unit fails if its move failed or it is still moving in tick 2000. Prints the failures for each pair of kinds
-/// and owner count. A measurement, ignored: run it in release, with `cargo test --release -p sc_sim --test sim
+/// and owner count. A measurement, ignored: run it in release, with `cargo test --release -p sc_sim --test sim_movement
 /// movement_crowds::crowd_sweep -- --ignored --nocapture`.
 ///
 /// Measured for `OCCUPIED_ARRIVAL_GU` 2 → 3 grid units, of 5856 units for each owner count: Peacekeepers 8 → 0

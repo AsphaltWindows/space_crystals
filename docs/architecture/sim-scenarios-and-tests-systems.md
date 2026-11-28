@@ -71,7 +71,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
 - **The economy oracle** is `crates/sim/tests/economy_oracle/`, one folder of modules; its measured results are in
   `docs/economy_oracle.md`. It runs **on demand only** (which closed the economy checks; their targets stay in the
   design as reference for playtests): every test is ignored, so the default `cargo test` runs none, and its pins are no
-  longer maintained, so a test may fail; run it with `cargo test --release -p sc_sim --test sim economy_oracle --
+  longer maintained, so a test may fail; run it with `cargo test --release -p sc_sim --test sim_economy economy_oracle --
   --ignored --nocapture`. What it checked along the way has tests of its own that still run: refunds in
   `construction/refunds.rs` and `production/queue.rs`, the Syndicate's ceiling in `agent_gathering/`, lumps, cycles and
   the power penalty in `economy_mining.rs` and `construction/timings.rs`; every faction's workers gather in `pairings/`.

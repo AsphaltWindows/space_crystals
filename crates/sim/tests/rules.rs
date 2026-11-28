@@ -1,6 +1,6 @@
 //! Games on other rules than the built-in ones (`DebugCommand::SetRules`, `sim/rules.rs`),
 //! in a test program of their own: the rules a game reads are the process's (`sc_sim::ruleset`, the current
-//! generation), and the `sim` program's tests all play at once on the built-in ones. Each test here holds
+//! generation), and the `sim_*` programs' tests all play at once on the built-in ones. Each test here holds
 //! [`one_at_a_time`] for all of its games, so that no two games on different rules step at once.
 //!
 //! One duel throughout, `combat_duel.rs`'s: a Peacekeeper (id 1, player 1) and a Guard (id 2, player 2), 160 su apart,
