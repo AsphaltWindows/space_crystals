@@ -1,10 +1,9 @@
-//! The Problems list's lines, which say what to fix where (slice M2-I: a new Skirmish Default map can't be played
-//! until its layouts are complete, `core/map_editor.md > Starting Layouts > Skirmish Default restriction`: "The
-//! editor shows what is still missing, and the map cannot be played until all layouts are complete"). A layout that
-//! lacks objects gets one line that names them all and the tool that places them; an object of a layout that breaks
-//! a rule gets one line that names the object and the rule; and on a symmetric map, the generated slots' lines that
-//! say the same as their editable slot's are folded into it ("S2 follows"), as fixing that slot fixes them. Every
-//! other problem keeps the sim's words.
+//! The Problems list's lines, which say what to fix where (a new Skirmish Default map can't be played
+//! until its layouts are complete, `core/map_editor.md > Starting Layouts > Skirmish Default
+//! restriction`). A layout that lacks objects gets one line that names them all and the tool that places
+//! them; an object of a layout that breaks a rule gets one line that names the object and the rule; and
+//! on a symmetric map, the generated slots' lines that say the same as their editable slot's are folded
+//! into it ("S2 follows"), as fixing that slot fixes them. Every other problem keeps the sim's words.
 
 use std::mem::{Discriminant, discriminant};
 
@@ -166,8 +165,9 @@ mod tests {
             .collect()
     }
 
-    /// A new Skirmish Default map: one line per edited layout of each faction (plan decision T63: the Cults' too since
-    /// slice M5-B), saying exactly what to add, with its images folded in.
+    /// A new Skirmish Default map: one line per edited layout of each faction, saying exactly what to add, with its
+    /// images
+    /// folded in.
     #[test]
     fn a_new_map_says_what_to_add_where() {
         let map = new_map(2, Symmetry::Rotate180);
@@ -235,8 +235,8 @@ mod tests {
     }
 
     /// The Tunnel Area's rules in the Problems list, each named with its object and the rule's text. A
-    /// Syndicate layout's Tunnel 1 tile from the map's edge, whose Tier 1 area reaches off the map (design change
-    /// 0242), and its Hideout outside that area.
+    /// Syndicate layout's Tunnel 1 tile from the map's edge, whose Tier 1 area reaches off the map, and its
+    /// Hideout outside that area.
     #[test]
     fn a_syndicate_layout_names_the_tunnel_area_rules() {
         let mut map = new_map(2, Symmetry::Rotate180);

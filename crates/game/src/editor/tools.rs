@@ -22,8 +22,8 @@ pub enum Tool {
     Start,
     /// Place the chosen slot's camera start (`core/camera.md > Starting Position`).
     CameraStart,
-    /// Edit the chosen slot's Starting Layout of the chosen faction (`core/map_editor.md > Starting Layouts`, slice
-    /// M2-I: `super::layouts`): a click on one of its objects selects it and drags it, a click elsewhere places the
+    /// Edit the chosen slot's Starting Layout of the chosen faction (`core/map_editor.md > Starting Layouts`:
+    /// `super::layouts`): a click on one of its objects selects it and drags it, a click elsewhere places the
     /// chosen object type there.
     Layout,
 }

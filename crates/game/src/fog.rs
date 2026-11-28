@@ -1,30 +1,34 @@
-//! Fog of war (`core/vision.md`): the local player's view of the map through its vision at the end of the latest
-//! tick (`Sim::vision`). Display only: the sim computes every player's vision whatever the client shows.
+//! Fog of war (`core/vision.md`): the local player's view of the map through its vision at the end of the
+//! latest tick (`Sim::vision`). Display only: the sim computes every player's vision whatever the client
+//! shows.
 //!
-//! - **What shows** ([`Sight`]): with the fog on, the local player sees its own objects and everything on its Visible
-//!   tiles in real time (`core/vision.md > Visible`); on Explored tiles the terrain, and the structures and resources
-//!   it remembers in their last-known state, never the live objects there (`core/vision.md > Explored`: the sim's
-//!   records, `PlayerVision::remembered`); on Unexplored tiles nothing (`core/vision.md > Unexplored`). The object
-//!   visuals ([`hide_unseen_objects`], `object_render::remembered`), the combat effects, the path overlay, the command
-//!   indicators, the InfoPanel and the selection (`selection::pick`) all ask it.
-//! - **Spectating** (`core/game_rules.md > End of Game`, "Defeated before the end", design change 0102): a defeated
-//!   player watches with their allies' vision, never a full map reveal. A sight looks through the union of the
-//!   visions it watches ([`Sight::watching`]): a tile shows in the best state any of them gives it, and an object
-//!   remembered by several shows as last seen. The sim has no teams yet, so a defeated player has no allies and
+//! - **What shows** ([`Sight`]): with the fog on, the local player sees its own objects and everything on
+//!   its Visible tiles in real time (`core/vision.md > Visible`); on Explored tiles the terrain, and the
+//!   structures and resources it remembers in their last-known state, never the live objects there
+//!   (`core/vision.md > Explored`: the sim's records, `PlayerVision::remembered`); on Unexplored tiles
+//!   nothing (`core/vision.md > Unexplored`). The object visuals ([`hide_unseen_objects`],
+//!   `object_render::remembered`), the combat effects, the path overlay, the command indicators, the
+//!   InfoPanel and the selection (`selection::pick`) all ask it.
+//! - **Spectating** (`core/game_rules.md > End of Game`): a defeated player watches with their allies'
+//!   vision, never a full map reveal. A sight looks through the union of the visions it watches
+//!   ([`Sight::watching`]): a tile shows in the best state any of them gives it, and an object remembered
+//!   by several shows as last seen. The sim has no teams yet, so a defeated player has no allies and
 //!   watches their own vision alone, which has no Visible tile left: they own nothing.
-//! - **The fog layer**: one mesh over the whole map and one texture of one texel per tile, never an entity or a
-//!   material per tile (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`). The mesh follows the terrain's surface
-//!   tile by tile as the terrain mesh draws it (a quad per flat tile, four triangles around the centre of a sloped
-//!   one), in front of it in the terrain's z band ([`FOG_Z`]): objects stand on it. Each texel is black, with [`UNEXPLORED_ALPHA`] for an Unexplored tile, [`EXPLORED_ALPHA`] for an
-//!   Explored one and none for a Visible one, sampled linearly so the edges soften across a tile
-//!   ([`FOG_SOFT_EDGES`]).
-//!   The texture is written only when what it shows changes: the tiles of the visions the local player watches
-//!   (`Sight::revision`), the local player, or the sim (`SimRes::generation`); the mesh only with the map, and a new
-//!   texture, which the material is pointed at, only when the map's size changes (slice M5-Z3: a 2D material keeps
-//!   the GPU texture it was prepared with, [`FogAssets`]).
-//! - **Off** ([`FogOfWar`]): `--no-fog` and the debug toggle (F3, a placeholder key, only while debug commands are
-//!   on, or in a replay's playback) turn it off for QA: then the client shows and lets the player select
-//!   everything, as if every tile were Visible. The map editor never shows fog; its play-tests do.
+//! - **The fog layer**: one mesh over the whole map and one texture of one texel per tile, never an
+//!   entity or a material per tile (`docs/architecture/client-architecture-visuals.md > Client
+//!   architecture > Visuals`). The mesh follows the terrain's surface tile by tile as the terrain mesh
+//!   draws it (a quad per flat tile, four triangles around the centre of a sloped one), in front of it in
+//!   the terrain's z band ([`FOG_Z`]): objects stand on it. Each texel is black, with
+//!   [`UNEXPLORED_ALPHA`] for an Unexplored tile, [`EXPLORED_ALPHA`] for an Explored one and none for a
+//!   Visible one, sampled linearly so the edges soften across a tile ([`FOG_SOFT_EDGES`]). The texture is
+//!   written only when what it shows changes: the tiles of the visions the local player watches
+//!   (`Sight::revision`), the local player, or the sim (`SimRes::generation`); the mesh only with the
+//!   map, and a new texture, which the material is pointed at, only when the map's size changes (a 2D
+//!   material keeps the GPU texture it was prepared with, [`FogAssets`]).
+//! - **Off** ([`FogOfWar`]): `--no-fog` and the debug toggle (F3, a placeholder key, only while debug
+//!   commands are on, or in a replay's playback) turn it off for QA: then the client shows and lets the
+//!   player select everything, as if every tile were Visible. The map editor never shows fog; its
+//!   play-tests do.
 //!
 //! Placeholders, the design being silent on how fog looks: the Explored dimming and the soft edges.
 

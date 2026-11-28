@@ -1,7 +1,5 @@
-//! The patches on the ground in the client (`sc_sim::patches`; `factions/syndicate/units/shadebringer.md >
-//! Sludge (toggle)`: "While on, the Shadebringer leaves a **trail of sludge** on the ground in its wake. Each patch of
-//! sludge lasts **X seconds** and then disappears"). Display only: the sim keeps the patches (`Sim::patches`), whatever
-//! the client shows.
+//! The patches on the ground in the client (`sc_sim::patches`; `factions/syndicate/units/shadebringer.md > Sludge
+//! (toggle)`). Display only: the sim keeps the patches (`Sim::patches`), whatever the client shows.
 //!
 //! - **The trail** is a band of discs, one a patch, each as wide as the trail was as it was laid
 //!   (`sc_sim::patches::Patch::radius`): an opaque olive brown with a darker rim, every rim drawn first and every body
@@ -20,8 +18,9 @@
 //!   sludge's alone ([`sludge_discs`]).
 //!
 //! One vertex-coloured mesh, rebuilt every frame while a patch shows and hidden while none does: no entity per patch
-//! (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`). Placeholders (Q0001, the design being silent on the look): the
-//! colours, the rim, the shrinking; its length is a tunable (`crate::tuning::look`), the colours stay here.
+//! (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`). Placeholders (the design being
+//! silent on the look): the colours, the rim, the shrinking; its length is a tunable (`crate::tuning::look`), the
+//! colours stay here.
 
 #[cfg(test)]
 mod tests;
@@ -39,7 +38,7 @@ use crate::sim_driver::RenderAlpha;
 use crate::tuning::ClientTuning;
 use crate::{ClientMode, ClientSystems};
 
-/// The sludge's body and its rim (placeholders, Q0001): an olive brown, and a darker one round the band.
+/// The sludge's body and its rim (placeholders): an olive brown, and a darker one round the band.
 const SLUDGE: Color = Color::srgb(0.36, 0.32, 0.12);
 const SLUDGE_RIM: Color = Color::srgb(0.20, 0.17, 0.06);
 /// How wide the rim is, su: the body's discs are this much smaller than the patches.

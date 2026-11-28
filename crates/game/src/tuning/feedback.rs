@@ -25,7 +25,7 @@ super::tunables! {
     /// direction.
     death_marker_ticks: u32 = 40,
 
-    /// How long a blast's ring shows, ticks (`crate::combat_effects::blasts`, slice M4-O). Placeholder (not in the
+    /// How long a blast's ring shows, ticks (`crate::combat_effects::blasts`). Placeholder (not in the
     /// design) until the art direction.
     blast_ticks: u32 = 12,
 
@@ -33,17 +33,16 @@ super::tunables! {
     notice_ticks: Tick = 80,
 
     /// How long a minimap alert's ping shows, ticks (2 s; `crate::hud::minimap::alerts`):
-    /// `systems/controls/hud.md > Minimap > Alerts`: "a ring that shrinks and fades over about **2 s**
-    /// (placeholder)". At most the throttle ([`FeedbackTuning::ping_throttle_ticks`]).
+    /// `systems/controls/hud.md > Minimap > Alerts`. At most the throttle
+    /// ([`FeedbackTuning::ping_throttle_ticks`]).
     ping_ticks: Tick = 32,
 
-    /// The alerts' throttle, ticks (10 s): `systems/controls/hud.md > Minimap > Alerts`: "at most **one ping
-    /// per area every 10 s** (placeholder; an area: within about 8 grid units of an earlier ping still in its 10 s)".
+    /// The alerts' throttle, ticks (10 s): `systems/controls/hud.md > Minimap > Alerts`.
     ping_throttle_ticks: Tick = 160,
 
     /// The throttle's area, grid units: within this distance of a ping made in the last
-    /// [`FeedbackTuning::ping_throttle_ticks`], a hit pings no more (`systems/controls/hud.md > Minimap > Alerts`:
-    /// "within about 8 grid units", a placeholder).
+    /// [`FeedbackTuning::ping_throttle_ticks`], a hit pings no more (`systems/controls/hud.md > Minimap >
+    /// Alerts`, a placeholder).
     ping_area_gu: f32 = 8.0,
 
     /// How long a cast shows, ticks: a second (`crate::combat_effects::casts`). Placeholder (not in the

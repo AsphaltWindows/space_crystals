@@ -1,11 +1,11 @@
-//! The Colonists' field and their Drones' gathering (`super` module docs, step 5; `factions/colonists/units/drone.md >
-//! Gathering`): the field is the patches the player knows with crystals left within [`FIELD_RADIUS_GU`] of where its
-//! Drones deliver; each Drone with no order is sent to the patch of the field the fewest of the player's Drones
-//! gather, by their orders (as `sc_sim::testing::colonists`' `deal` does). The patch occupancy rule deals them out
-//! from there (`factions/colonists/units/drone.md > Patch Occupancy`: "When a Drone arrives at an occupied patch, it
-//! goes to the **nearest unoccupied patch to itself** instead"). A Drone whose patch runs out with none left near it
-//! ends its Gather and is sent again (`systems/mechanics/gathering.md > When a Gather ends`); with the field mined
-//! out, it waits, to deploy as a Beacon if one is wanted.
+//! The Colonists' field and their Drones' gathering (`super` module docs, step 5;
+//! `factions/colonists/units/drone.md > Gathering`): the field is the patches the player knows with
+//! crystals left within [`FIELD_RADIUS_GU`] of where its Drones deliver; each Drone with no order is sent
+//! to the patch of the field the fewest of the player's Drones gather, by their orders (as
+//! `sc_sim::testing::colonists`' `deal` does). The patch occupancy rule deals them out from there
+//! (`factions/colonists/units/drone.md > Patch Occupancy`). A Drone whose patch runs out with none left
+//! near it ends its Gather and is sent again (`systems/mechanics/gathering.md > When a Gather ends`);
+//! with the field mined out, it waits, to deploy as a Beacon if one is wanted.
 
 use sc_sim::{Command, ObjectId, OrderKind, Vec2, gu};
 

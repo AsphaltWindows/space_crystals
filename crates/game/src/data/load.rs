@@ -1,19 +1,20 @@
-//! Reading a data directory ([`load`]): every `.json` file in it and its folders, each a merge patch over its
-//! built-in counterpart (`super::patch`, `super::layout`), into the rules and the client's tuning they give
-//! ([`Data`]), or the first refusal ([`Refusal`]), which names the file and the member and says why. A refused
-//! directory gives nothing: the game keeps the rules and the tuning it had until the files pass again.
+//! Reading a data directory ([`load`]): every `.json` file in it and its folders, each a merge patch over
+//! its built-in counterpart (`super::patch`, `super::layout`), into the rules and the client's tuning
+//! they give ([`Data`]), or the first refusal ([`Refusal`]), which names the file and the member and says
+//! why. A refused directory gives nothing: the game keeps the rules and the tuning it had until the files
+//! pass again.
 //!
 //! The checks, in order, the first problem refused:
 //! 1. each file: a file of the layout ("unknown file"), JSON, an object, and the patch's own checks
 //!    (`super::patch::check`: unknown fields, kinds of JSON, whole numbers, signs);
-//! 2. the whole: the client's tuning and the rules read as their types (`deny_unknown_fields`, an enum's variants, a
-//!    number's range), the rules of the built-in rules' structure (`Ruleset::structural_diff`: "structural, which
-//!    needs a change to the Rust default and a rebuild"), their numbers finite (`Ruleset::non_finite`) and within what
-//!    the game is made for (`Ruleset::check`). A problem of the whole is pinned to its file and member by trying
+//! 2. the whole: the client's tuning and the rules read as their types (`deny_unknown_fields`, an enum's
+//!    variants, a number's range), the rules of the built-in rules' structure
+//!    (`Ruleset::structural_diff`), their numbers finite (`Ruleset::non_finite`) and within what the game
+//!    is made for (`Ruleset::check`). A problem of the whole is pinned to its file and member by trying
 //!    each changed file alone, then each changed member of it alone (`locate`).
 //!
-//! Files whose names start with `.` or `#` or end with `~` (an editor's) are skipped, and so is every file that isn't
-//! `.json`.
+//! Files whose names start with `.` or `#` or end with `~` (an editor's) are skipped, and so is every
+//! file that isn't `.json`.
 
 use std::fmt;
 use std::fs;

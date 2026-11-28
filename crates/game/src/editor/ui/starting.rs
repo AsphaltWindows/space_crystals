@@ -1,9 +1,9 @@
-//! The palette's Starting layouts section (slice M2-I, `core/map_editor.md > Starting Layouts`): the slot and
-//! faction pickers, what the edited layout still lacks or whether it is complete (`> Skirmish Default restriction`:
-//! "The editor shows what is still missing"), the layouts flagged as outdated (`> Outdated layouts`), the Layout
-//! tool's palette with how many of each object the layout may still take, and the turn buttons. Rebuilt only when
-//! what it shows changed. It comes last in the palette, below the fold at any window size (the UI is sized in `vh`),
-//! so choosing the Layout tool scrolls the palette to it ([`reveal_section`]).
+//! The palette's Starting layouts section (`core/map_editor.md > Starting Layouts`): the slot and faction
+//! pickers, what the edited layout still lacks or whether it is complete (`> Skirmish Default
+//! restriction`), the layouts flagged as outdated (`> Outdated layouts`), the Layout tool's palette with
+//! how many of each object the layout may still take, and the turn buttons. Rebuilt only when what it
+//! shows changed. It comes last in the palette, below the fold at any window size (the UI is sized in
+//! `vh`), so choosing the Layout tool scrolls the palette to it ([`reveal_section`]).
 
 use bevy::prelude::*;
 use sc_sim::{Faction, SlotId};

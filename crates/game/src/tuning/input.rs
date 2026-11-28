@@ -18,16 +18,17 @@ super::tunables! {
     /// ... and when the second is at most this far from the first (logical pixels). Placeholder (not in the design).
     double_click_distance_px: f32 = 6.0,
 
-    /// Two presses of the same chord within this many seconds are a double tap (`systems/controls/selection.md >
-    /// ControlGroups > Default keys`: "press the same number twice quickly"). Placeholder (not in the design): the
+    /// Two presses of the same chord within this many seconds are a double tap
+    /// (`systems/controls/selection.md > ControlGroups > Default keys`). Placeholder (not in the design): the
     /// design gives no time; a double-click's.
     double_tap_seconds: f64 = 0.4,
 
-    /// `systems/controls/interface.md > AwaitingTarget > Dragging while targeting`: while a
-    /// target is awaited, a press of the Select action that moves at most this far (logical pixels) before its release
-    /// is a targeting click, at the press point; one that moves further is a drag, which does nothing. The
-    /// normal drag threshold ([`InputTuning::drag_threshold_px`]) applies everywhere else. "16 pixels (placeholder,
-    /// half a tile)": the one value to tune.
+    /// `systems/controls/interface.md > AwaitingTarget > Dragging while targeting`: while a target is awaited, a press
+    /// of
+    /// the Select action that moves at most this far (logical pixels) before its release is a targeting click, at the
+    /// press
+    /// point; one that moves further is a drag, which does nothing. The normal drag threshold
+    /// ([`InputTuning::drag_threshold_px`]) applies everywhere else. A placeholder, half a tile: the one value to tune.
     targeting_click_allowance_px: f32 = 16.0,
 
     /// A click this close to an object's drawn box (space units) still picks it (`crate::selection`). Placeholder (not

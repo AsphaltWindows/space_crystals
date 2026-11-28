@@ -79,9 +79,8 @@ pub struct MinimapAlerts {
 }
 
 impl MinimapAlerts {
-    /// `systems/controls/hud.md > Minimap > Alerts`: "at most **one ping per area every 10 s** (placeholder; an
-    /// area: within about 8 grid units of an earlier ping still in its 10 s)". An alert of `player`'s at `at` in tick
-    /// `tick` pings unless one of their pings made less than `tuning`'s `ping_throttle_ticks` before lies within its
+    /// `systems/controls/hud.md > Minimap > Alerts`. An alert of `player`'s at `at` in tick `tick` pings
+    /// unless one of their pings made less than `tuning`'s `ping_throttle_ticks` before lies within its
     /// `ping_area_gu` of it, shown or faded. Returns whether it pinged.
     pub fn alert(&mut self, player: PlayerId, at: Vec2, tick: Tick, tuning: &FeedbackTuning) -> bool {
         let area = gu(tuning.ping_area_gu);
@@ -282,10 +281,10 @@ pub(super) fn place_pings(
     }
 }
 
-/// `systems/controls/hud.md > Minimap > Alerts`: "Jump to the latest alert: **Space** ... centres the camera on the
-/// **latest** alert's spot (snap, as Centering ...)" (`core/camera.md > Window Mode > Centering`): on its
-/// [`drawn_position`], kept on the map afterwards as every view is (`crate::camera`). Nothing before the first ping,
-/// outside the game modes, or while the results screen covers the HUD (`super::super::results`).
+/// `systems/controls/hud.md > Minimap > Alerts` (`core/camera.md > Window Mode > Centering`): on its
+/// [`drawn_position`], kept on the map afterwards as every view is (`crate::camera`). Nothing before the
+/// first ping, outside the game modes, or while the results screen covers the HUD
+/// (`super::super::results`).
 pub(super) fn jump_to_alert(
     mode: Res<ClientMode>,
     actions: Res<ActionState>,

@@ -1,10 +1,12 @@
-//! Owns the simulation and steps it (`docs/architecture/client-architecture-visuals.md > Client architecture > Sim driver`).
+//! Owns the simulation and steps it (`docs/architecture/client-architecture-visuals.md > Client
+//! architecture > Sim driver`).
 //!
-//! One `FixedUpdate` run is one tick at [`TICKS_PER_SECOND`] (`core/scale.md > SimulationFrame`); nothing else
-//! steps the sim. Once the game is over (`Sim::outcome`), it isn't stepped again: "the game stops"
-//! (`core/game_rules.md > End of Game`). Player intent arrives as `PlayerCommand`s in [`PendingCommands`], which
-//! the step drains into that tick's `TickInputs`. Every tick's inputs are kept in [`RecordedInputs`] for replays,
-//! and the tick's `SimEvent`s are forwarded as [`SimEventMessage`]s right after the step.
+//! One `FixedUpdate` run is one tick at [`TICKS_PER_SECOND`] (`core/scale.md > SimulationFrame`); nothing
+//! else steps the sim. Once the game is over (`Sim::outcome`), it isn't stepped again
+//! (`core/game_rules.md > End of Game`). Player intent arrives as `PlayerCommand`s in
+//! [`PendingCommands`], which the step drains into that tick's `TickInputs`. Every tick's inputs are kept
+//! in [`RecordedInputs`] for replays, and the tick's `SimEvent`s are forwarded as [`SimEventMessage`]s
+//! right after the step.
 
 use std::ops::Deref;
 use std::time::{Duration, Instant};
@@ -68,9 +70,10 @@ pub struct PendingCommands(pub Vec<PlayerCommand>);
 
 impl PendingCommands {
     /// The type object `id` has once these commands are applied, as the selection groups it from the press
-    /// (`docs/architecture/object-model-state.md > Object model > Type and form`; design change 0198: a mode toggle switches the type "at the
-    /// press"): its type in `sim`, switched by each of `player`'s mode toggles among them that names it, in order, as
-    /// the sim applies them (`sc_sim::Ability::switched_kind`). `None` when `sim` has no such object.
+    /// (`docs/architecture/object-model-state.md > Object model > Type and form`): its type in `sim`, switched by each
+    /// of
+    /// `player`'s mode toggles among them that names it, in order, as the sim applies them
+    /// (`sc_sim::Ability::switched_kind`). `None` when `sim` has no such object.
     pub fn kind_of(&self, sim: &Sim, player: PlayerId, id: ObjectId) -> Option<ObjectKind> {
         let object = sim.object(id)?;
         let mut kind = object.kind;
@@ -114,8 +117,8 @@ pub struct SimControl {
 }
 
 impl SimControl {
-    /// Whether `sim` may advance a tick now: not paused (or one step asked for), not held, and its game not over
-    /// (`core/game_rules.md > End of Game`: "the game stops", design change 0101).
+    /// Whether `sim` may advance a tick now: not paused (or one step asked for), not held, and its game not
+    /// over (`core/game_rules.md > End of Game`).
     pub fn may_step(&self, sim: &Sim) -> bool {
         (!self.paused || self.step_once) && self.hold_at.is_none_or(|hold| sim.tick() < hold) && sim.outcome().is_none()
     }

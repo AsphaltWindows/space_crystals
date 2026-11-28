@@ -48,9 +48,9 @@ pub struct Pointer {
     /// The press of a primary pointer action that went down on the map, from that frame until the frame its button
     /// goes up (or its input context ends): the drag state. The editor's tools stroke and drag from it.
     pub press: Option<MapPress>,
-    /// The press whose button went up this frame, in its input context, as it ended: how far it moved included
-    /// ([`MapPress::moved`]). For a rule of its own about clicks and drags: the command flow's larger click allowance
-    /// while a target is awaited (`InputTuning::targeting_click_allowance_px`, design change 0073).
+    /// The press whose button went up this frame, in its input context, as it ended: how far it moved
+    /// included ([`MapPress::moved`]). For a rule of its own about clicks and drags: the command flow's
+    /// larger click allowance while a target is awaited (`InputTuning::targeting_click_allowance_px`).
     pub released: Option<MapPress>,
     /// The box of a [`InputAction::Select`] drag in progress, in view space: from where it went down to the
     /// cursor, kept inside the world view.

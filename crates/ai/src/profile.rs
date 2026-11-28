@@ -1,6 +1,5 @@
-//! How a computer player plays (`core/game_rules.md > Computer players (playtest tool)`: "Their behavior (profiles
-//! such as standard, rush and passive; build orders) is the Director's placeholder"). **Placeholder (Q0147 point 2)**:
-//! the profiles and what each does.
+//! How a computer player plays (`core/game_rules.md > Computer players (playtest tool)`). **Placeholder (Q0147 point
+//! 2)**: the profiles and what each does.
 
 use std::fmt;
 use std::str::FromStr;
@@ -13,17 +12,17 @@ pub enum Profile {
     #[default]
     Standard,
     /// Its faction's opening cut short toward an early army, and an early, small first wave; then it plays and
-    /// reinforces as standard does (Q0147 point 2: "a small early army and an early first attack"; slice A2d). Each
-    /// faction's module plays its rush opening ([`Profile::rushes`]) and sizes its first wave (`FactionAi::waves`).
+    /// reinforces
+    /// as standard does. Each faction's module plays its rush opening ([`Profile::rushes`]) and sizes its first wave
+    /// (`FactionAi::waves`).
     Rush,
-    /// The same economy and army, but it never attacks: its army waits at its staging point and defends (Q0147 point 2:
-    /// "builds its economy and army but never attacks, for racing economies").
+    /// The same economy and army, but it never attacks: its army waits at its staging point and defends, for racing
+    /// economies.
     Passive,
 }
 
 impl Profile {
-    /// Every profile, in the design's order ("standard, rush and passive"): what the command line accepts, and lists in
-    /// its error.
+    /// Every profile, in the design's order: what the command line accepts, and lists in its error.
     pub const ALL: &'static [Profile] = &[Profile::Standard, Profile::Rush, Profile::Passive];
 
     /// Its name on the command line.

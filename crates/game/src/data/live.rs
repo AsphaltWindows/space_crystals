@@ -80,7 +80,7 @@ impl TuningData {
         }
     }
 
-    /// How many files change their counterpart in the data the game plays by: "Tuned: N files" (`crate::hud`).
+    /// How many files change their counterpart in the data the game plays by (`crate::hud`).
     pub fn tuned(&self) -> usize {
         self.data.tuned.len()
     }

@@ -1,11 +1,12 @@
-//! The door arrows of the selected buildings (design change 0394, `core/entities.md > Entrance and exit (production
-//! and research buildings)`: "The same arrows show on a placed building while it is selected"): the arrows of each
-//! building the local player has selected (`crate::door_arrows`), where the markers mark it (`super::markers`): a live
-//! one where it stands, or a record where it shows in its place; finished or not; whoever owns it (the design names
-//! no owner, and the arrows tell no more than its type and the way it is turned show); in a game mode only.
+//! The door arrows of the selected buildings (design, `core/entities.md > Entrance and exit (production
+//! and research buildings)`): the arrows of each building the local player has selected
+//! (`crate::door_arrows`), where the markers mark it (`super::markers`): a live one where it stands, or a
+//! record where it shows in its place; finished or not; whoever owns it (the design names no owner, and
+//! the arrows tell no more than its type and the way it is turned show); in a game mode only.
 //!
-//! One mesh, under one handle, rebuilt in place only when what it shows changes ([`SelectedDoors`]); in the overlays'
-//! band under the placement ghost ([`DOORS_Z`]), so that they show over whatever stands at a doorway.
+//! One mesh, under one handle, rebuilt in place only when what it shows changes ([`SelectedDoors`]); in
+//! the overlays' band under the placement ghost ([`DOORS_Z`]), so that they show over whatever stands at
+//! a doorway.
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;

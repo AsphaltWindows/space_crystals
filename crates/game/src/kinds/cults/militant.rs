@@ -1,5 +1,5 @@
-//! The Militant (`factions/cults/units/militant.md`, design change 0302): a LightInfantry's round body, the
-//! Peacekeeper's, with its label, "MT", on it; its shots are tracers. Its panel is the BasicCombatUnit template (`>
+//! The Militant (`factions/cults/units/militant.md`): a LightInfantry's round body, the Peacekeeper's,
+//! with its label, "MT", on it; its shots are tracers. Its panel is the BasicCombatUnit template (`>
 //! ObjectInterfaceState: BasicCombatUnitInterfaceState`).
 
 use crate::combat_effects::ShotStyle;

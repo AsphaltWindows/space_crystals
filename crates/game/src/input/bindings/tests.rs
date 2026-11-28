@@ -31,8 +31,7 @@ fn the_defaults_follow_the_design() {
     assert_eq!(only(InputAction::DebugToggleFog), press(KeyCode::F3));
     // F8 restarts a game with its data directory read again (`crate::data`).
     assert_eq!(only(InputAction::DebugRestartWithData), press(KeyCode::F8));
-    // `systems/controls/hud.md > Minimap > Alerts`: "Jump to the latest alert: Space"; the replay's pause
-    // moved to K.
+    // `systems/controls/hud.md > Minimap > Alerts`; the replay's pause moved to K.
     assert_eq!(only(InputAction::JumpToAlert), press(KeyCode::Space));
     assert_eq!(only(InputAction::ReplayPause), press(KeyCode::KeyK));
     assert_eq!(only(InputAction::ReplayStep), press(KeyCode::Period));
@@ -267,11 +266,11 @@ fn placement_keys_work_only_while_placing_and_override_the_others() {
     }
 }
 
-/// Risk R11 (plan decision T10): in the game's AwaitingPlacement (`factions/gdo/structures/deployment_center.md >
-/// ObjectInterfaceState[DeploymentCenter] > AwaitingPlacement`) R and F turn the ghost instead of pressing the command
-/// slots R and F, and Shift + R and Shift + F turn it the other way although Shift is the Queue modifier; otherwise R
-/// and F are the command slots, with or without Shift (Shift + R is slot R with the queue modifier held), and Shift
-/// still holds Queue in both.
+/// Risk R11: in the game's AwaitingPlacement (`factions/gdo/structures/deployment_center.md >
+/// ObjectInterfaceState[DeploymentCenter] > AwaitingPlacement`) R and F turn the ghost instead of
+/// pressing the command slots R and F, and Shift + R and Shift + F turn it the other way although Shift
+/// is the Queue modifier; otherwise R and F are the command slots, with or without Shift (Shift + R is
+/// slot R with the queue modifier held), and Shift still holds Queue in both.
 #[test]
 fn the_games_placement_keys_turn_the_ghost_over_the_command_slots() {
     use InputContext::Game;
@@ -450,9 +449,9 @@ fn f11_and_alt_enter_toggle_full_screen_everywhere_and_f10_is_the_games() {
     assert_eq!(press(Editor, KeyCode::F10, Modifiers::NONE), None);
 }
 
-/// Design change 0443: Space jumps to the latest alert in the game (a game, a play-test and a replay's
-/// playback, whose input context is the game's) and is nothing in the editor; the replay's pause, a placeholder that
-/// had Space, is K in the game, where nothing else has it, while K stays the editor's slope tint.
+/// Design: Space jumps to the latest alert in the game (a game, a play-test and a replay's playback,
+/// whose input context is the game's) and is nothing in the editor; the replay's pause, a placeholder
+/// that had Space, is K in the game, where nothing else has it, while K stays the editor's slope tint.
 #[test]
 fn space_jumps_to_the_latest_alert_in_the_game_and_k_pauses_a_replay() {
     use InputContext::{Editor, Game};

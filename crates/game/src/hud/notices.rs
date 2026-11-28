@@ -3,21 +3,19 @@
 //! ticks, so a QA screenshot of a tick always shows it alike, and a sim replaced (a load, a replay) shows none of the
 //! old one's. A notice never takes the pointer: clicks pass through it to the map.
 //!
-//! - **The empty-station notice**: a placeholder for design change 0256 point 3's notification
-//!   (`factions/syndicate/units/agent.md > Gathering > Supplies`: "An empty station: the owner gets a notification
-//!   (notifications not designed yet)"; 0256's Implementation impact: "M4 may show it in a placeholder form"). When the
-//!   sim reports that a Supply Delivery Station where the local player's Agents gather has run out
-//!   (`SimEvent::SupplyStationEmpty`, sent to each player whose Agents gather there, and through the filter of events
-//!   to that player alone, `crate::viewer_events`), [`STATION_EMPTY_TEXT`] shows.
-//! - **The defeat notice** (slice M5-S1; `core/game_rules.md > On Defeat`: "**Everyone learns of it** (user,
-//!   2026-11-26; Q0090): when a player is defeated while the game goes on, **all players** are told", design change
-//!   0357): a defeat reaches every player (`SimEvent::PlayerDefeated`, whose audience is everyone in the filter of
-//!   events), so every player who hasn't left the game for the results screen (`super::results::has_left`) sees a line,
-//!   [`defeat_text`], for each other player defeated in the last `FeedbackTuning::notice_ticks`, in the order they
-//!   fell. The debug player switch (F2) shows it to each player in turn. The defeated player sees their own defeat on
-//!   the results screen instead, or in the outcome banner's Spectating while an ally plays on. Once the game is over,
-//!   the banner tells everyone (`core/game_rules.md > End of Game`: "Every player sees Victory or Defeat"), so the
-//!   defeat that ends the game shows no notice, and a notice still showing goes.
+//! - **The empty-station notice**: a placeholder for the owner's notification of an empty station
+//!   (`factions/syndicate/units/agent.md > Gathering > Supplies`). When the sim reports that a Supply Delivery Station
+//!   where the local player's Agents gather has run out (`SimEvent::SupplyStationEmpty`, sent to each player whose
+//!   Agents gather there, and through the filter of events to that player alone, `crate::viewer_events`),
+//!   [`STATION_EMPTY_TEXT`] shows.
+//! - **The defeat notice** (`core/game_rules.md > On Defeat`): a defeat reaches every player
+//!   (`SimEvent::PlayerDefeated`, whose audience is everyone in the filter of events), so every player who hasn't left
+//!   the game for the results screen (`super::results::has_left`) sees a line, [`defeat_text`], for each other player
+//!   defeated in the last `FeedbackTuning::notice_ticks`, in the order they fell. The debug player switch (F2) shows it
+//!   to each player in turn. The defeated player sees their own defeat on the results screen instead, or in the
+//!   outcome banner's Spectating while an ally plays on. Once the game is over, the banner tells everyone
+//!   (`core/game_rules.md > End of Game`), so the defeat that ends the game shows no notice, and a notice still
+//!   showing goes.
 //!
 //! Placeholders, the design giving none of them: the wording, the look, where each shows and for how long.
 

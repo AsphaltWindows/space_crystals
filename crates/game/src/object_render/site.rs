@@ -1,19 +1,18 @@
-//! A site under construction (`sc_sim::Object::is_site`, slice M4-J1): a Tunnel an Agent builds
-//! (`factions/syndicate/units/agent.md > Tunnel Construction Flow`: "the partially-built Tunnel appears at the
-//! location with the Agent inside it"), an expansion a Tunnel builds, a Laser Turret. It is
-//! drawn by being a site, whatever its kind, and shows how far its construction has come.
+//! A site under construction (`sc_sim::Object::is_site`): a Tunnel an Agent builds (`factions/syndicate/units/agent.md
+//! > Tunnel Construction Flow`), an expansion a Tunnel builds, a Laser Turret. It is drawn by being a site, whatever
+//! its kind, and shows how far its construction has come.
 //!
-//! **Placeholder look** until the art (Q0001; the design gives none): the structure's footprint in its owner's colour
-//! turned half way to a pale sand ([`site_color`]), braced at its corners by a scaffold ([`draw`]), without what a
-//! finished structure shows on its roof (a Tunnel's sides); a progress bar inside the footprint near its south edge,
-//! clear of the health bar above it (`crate::combat_effects`): a dark track drawn with the body, and its fill a child
-//! of the visual ([`SiteProgress`]), as long as the construction's share done (`sc_sim::Progress::ratio`). The bar
-//! shows on every site the local player sees, anyone's (placeholder reading: the design says only that enemies see the
-//! site, `factions/syndicate/units/agent.md > While the Tunnel is under construction > What enemies see`).
+//! **Placeholder look** until the art (the design gives none): the structure's footprint in its owner's colour turned
+//! half way to a pale sand ([`site_color`]), braced at its corners by a scaffold ([`draw`]), without what a finished
+//! structure shows on its roof (a Tunnel's sides); a progress bar inside the footprint near its south edge, clear of
+//! the health bar above it (`crate::combat_effects`): a dark track drawn with the body, and its fill a child of the
+//! visual ([`SiteProgress`]), as long as the construction's share done (`sc_sim::Progress::ratio`). The bar shows on
+//! every site the local player sees, anyone's (placeholder reading: the design says only that enemies see the site,
+//! `factions/syndicate/units/agent.md > While the Tunnel is under construction > What enemies see`).
 //!
-//! A site the local player remembers (`core/vision.md > Explored`: "shown in their last-known state", slice M4-I2) is
-//! drawn as a site too, dimmed as every record is (`super::remembered`), its bar at the progress last seen
-//! (`sc_sim::vision::LastKnown::site`), which no longer moves: the site may have grown or been finished since.
+//! A site the local player remembers (`core/vision.md > Explored`) is drawn as a site too, dimmed as every record is
+//! (`super::remembered`), its bar at the progress last seen (`sc_sim::vision::LastKnown::site`), which no longer moves:
+//! the site may have grown or been finished since.
 
 use bevy::prelude::*;
 use sc_sim::{ObjectId, SU_PER_GU};
@@ -33,8 +32,8 @@ const TRACK_COLOR: Color = Color::srgb(0.10, 0.10, 0.12);
 const FILL_COLOR: Color = Color::srgb(0.98, 0.84, 0.30);
 const BAR_SU: f32 = 10.0;
 const BAR_INSET_SU: f32 = 8.0;
-/// The bar on a roof one tile high (a Laser Turret's 1 × 1, slice M4-S1): thinner and nearer the edge, so that it stays
-/// clear of the tag at the roof's centre (`super::structures::tag`).
+/// The bar on a roof one tile high (a Laser Turret's 1 × 1): thinner and nearer the edge, so that it
+/// stays clear of the tag at the roof's centre (`super::structures::tag`).
 const SMALL_BAR_SU: f32 = 5.0;
 const SMALL_BAR_INSET_SU: f32 = 3.0;
 /// How far the track reaches around the bar, su.

@@ -1,18 +1,22 @@
-//! Computer players in the client (`core/game_rules.md > Computer players (playtest tool)`: "started from the command
-//! line, taking any player's slot"; `docs/architecture/computer-players.md > Computer players`): `--ai 2`, `--ai 1,2:passive`.
+//! Computer players in the client (`core/game_rules.md > Computer players (playtest tool)`;
+//! `docs/architecture/computer-players.md > Computer players`): `--ai 2`, `--ai 1,2:passive`.
 //!
 //! - [`AiPlayers`]: one `sc_ai::Ai` for each player of `--ai`, made from the game as it starts.
-//! - **Thinking**: in `FixedUpdate`, before the step (and after QA's `--commands`), each computer player gives its
-//!   commands for the coming tick into [`PendingCommands`], once for each tick the sim steps: none while it is paused or
-//!   held, and none once its player is defeated or the game is over (`sc_ai::Ai::think`). The step records them with
-//!   every other command ([`crate::sim_driver::RecordedInputs`]), so the replay plays them back. A replay's playback
-//!   never has computer players: its recorded commands are theirs (`crate::cli` refuses `--ai` with `--replay`).
-//! - **A restart** (slice M5-S7, the playtest menu's Restart, `crate::playtest_menu`) makes new computer players from
-//!   the same slots and profiles, for the new game at its tick 0 ([`AiPlayers::start`]), as the launch did.
-//! - **The local player's input**: while the local player is a computer player's, the command flow's input
-//!   (`CommandUiSystems::Input`: keyboard, mouse and the command panel) doesn't run, so the client gives that player no
-//!   command; selecting and looking still work. The debug player switch (F2) still changes the local player, and the top
-//!   bar says the player is a computer's (`crate::hud::TopBarNote::Computer`).
+//! - **Thinking**: in `FixedUpdate`, before the step (and after QA's `--commands`), each computer player
+//!   gives its commands for the coming tick into [`PendingCommands`], once for each tick the sim steps:
+//!   none while it is paused or held, and none once its player is defeated or the game is over
+//!   (`sc_ai::Ai::think`). The step records them with every other command
+//!   ([`crate::sim_driver::RecordedInputs`]), so the replay plays them back. A replay's playback never
+//!   has computer players: its recorded commands are theirs (`crate::cli` refuses `--ai` with
+//!   `--replay`).
+//! - **A restart** (the playtest menu's Restart, `crate::playtest_menu`) makes new computer players from
+//!   the same slots and profiles, for the new game at its tick 0 ([`AiPlayers::start`]), as the launch
+//!   did.
+//! - **The local player's input**: while the local player is a computer player's, the command flow's
+//!   input (`CommandUiSystems::Input`: keyboard, mouse and the command panel) doesn't run, so the client
+//!   gives that player no command; selecting and looking still work. The debug player switch (F2) still
+//!   changes the local player, and the top bar says the player is a computer's
+//!   (`crate::hud::TopBarNote::Computer`).
 
 use bevy::prelude::*;
 use sc_ai::{Ai, Profile};

@@ -1,21 +1,20 @@
-//! The playtest menu (slice M5-S7; design change 0414, `core/game_rules.md > Playtest menu (temporary)`): "A simple
-//! **temporary** menu for playtests, until a real in-game menu is designed", in games only. The map editor, its
-//! play-tests and a replay's playback keep their own controls, and have no such menu (`crate::build_app`).
+//! The playtest menu (`core/game_rules.md > Playtest menu (temporary)`): a simple temporary menu for playtests, in
+//! games only. The map editor, its play-tests and a replay's playback keep their own controls, and have no such menu
+//! (`crate::build_app`).
 //!
-//! - **It opens** "when the player presses **F10** during the game" ([`InputAction::PlaytestMenu`]), and "while the
-//!   F10 menu is open the game is paused" (the designer's placeholder): the sim doesn't step (`SimControl::paused`), so
-//!   nothing advances, the computer players don't think (`crate::ai_players`), QA's `--commands` wait for their tick,
-//!   and no command reaches the sim, the command flow's input not running while the menu is open
-//!   ([`menu_closed`]). It opens too "when the **game ends** (Victory, Defeat or Draw, shown with it)", over the
-//!   stopped game, the outcome banner (`crate::hud::outcome`) telling the result above it ([`PlaytestMenu::GameEnd`]),
-//!   and stays until Restart or Quit.
+//! - **It opens** when the player presses F10 during the game ([`InputAction::PlaytestMenu`]), and the game is paused
+//!   while it is open (a placeholder): the sim doesn't step (`SimControl::paused`), so nothing advances, the computer
+//!   players don't think (`crate::ai_players`), QA's `--commands` wait for their tick, and no command reaches the sim,
+//!   the command flow's input not running while the menu is open ([`menu_closed`]). It opens too when the game ends
+//!   (Victory, Defeat or Draw, shown with it), over the stopped game, the outcome banner (`crate::hud::outcome`)
+//!   telling the result above it ([`PlaytestMenu::GameEnd`]), and stays until Restart or Quit.
 //! - **Its entries** ([`MenuButton`]): Resume, in F10's menu only, which closes it, as F10 again does; Restart; Quit.
-//!   "No confirmation step (designer's placeholder): the menu itself is the deliberate step." A click on a button
-//!   chooses it.
-//! - **Restart** ([`restart`]): "the same map, player slots, factions and computer players (with their profiles) as
-//!   the current game was started with" ([`Launch`]), from 0:00, in-process: a new sim, and every piece of the game's
-//!   client state started over. The new game keeps its own replay (`crate::replay::record`).
-//! - **Quit**: "closes the game", as closing the window does (`AppExit::Success`); the recording is written as on any
+//!   There is no confirmation step (a placeholder): the menu itself is the deliberate step. A click on a button chooses
+//!   it.
+//! - **Restart** ([`restart`]): the same map, player slots, factions and computer players (with their profiles) as the
+//!   current game was started with ([`Launch`]), from 0:00, in-process: a new sim, and every piece of the game's client
+//!   state started over. The new game keeps its own replay (`crate::replay::record`).
+//! - **Quit**: closes the game, as closing the window does (`AppExit::Success`); the recording is written as on any
 //!   exit.
 //! - **While it is open it holds the input** (`crate::input::Modal`): no selection, command, control group, camera key,
 //!   wheel or edge pan reaches the game; F10, the full-screen toggle (F11, Alt + Enter) and the debug keys, which only

@@ -128,8 +128,8 @@ pub(super) struct Label {
     below: bool,
 }
 
-/// Labels "S1 start" under each start position and "S1 camera" over each camera start, at a constant size on
-/// screen. Generated slots' labels are fainter.
+/// Labels `S1 start` under each start position and `S1 camera` over each camera start, at a constant size on screen.
+/// Generated slots' labels are fainter.
 pub(super) fn place_slot_labels(
     mut commands: Commands,
     mode: Res<ClientMode>,

@@ -98,7 +98,7 @@ QA (any of these makes the run reproducible: keyboard and mouse are ignored, fra
     )
 }
 
-/// The profiles `--ai` takes, as a list: "standard, rush or passive".
+/// The profiles `--ai` takes, as a list.
 fn profile_names() -> String {
     let names: Vec<&str> = Profile::ALL.iter().map(|p| p.name()).collect();
     match names.split_last() {

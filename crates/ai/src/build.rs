@@ -1,6 +1,6 @@
-//! The build layer: where a computer player's buildings go (`core/game_rules.md > Computer players (playtest tool)`:
-//! it "issues the same commands a player can, under the same rules", so every spot is one the placement check takes
-//! now, `core/entities.md > Placement Validation > Direct Placement`, as the client's ghost shows it).
+//! The build layer: where a computer player's buildings go (`core/game_rules.md > Computer players (playtest tool)`):
+//! every spot is one the placement check takes now (`core/entities.md > Placement Validation > Direct Placement`), as
+//! the client's ghost shows it.
 //!
 //! - [`spot`]: a building's spot near an anchor, with a free ring around it so that units keep their lanes, else
 //!   without the ring; never on the staging point, which the army fills.
@@ -119,8 +119,8 @@ pub fn plate_spots<'v>(turn: &Turn<'v, '_>, anchor: Vec2) -> Vec<&'v Known> {
     spots
 }
 
-/// The first of [`plate_spots`] where the player may place a `plate` now (the placement check: "a plate onto an
-/// uncovered patch", on Visible tiles).
+/// The first of [`plate_spots`] where the player may place a `plate` now (the placement check, on Visible
+/// tiles).
 pub fn plate_spot(turn: &Turn<'_, '_>, plate: ObjectKind, anchor: Vec2) -> Option<Spot> {
     let orientation = BuildingOrientation::default();
     let (w, h) = footprint_size(plate, orientation)?;

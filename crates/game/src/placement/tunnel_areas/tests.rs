@@ -62,10 +62,9 @@ fn field() -> TestSim {
     t
 }
 
-/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`: "Selecting one of your
-/// Tunnels shows its Tunnel Area", each own Tunnel in the selection at its tier now; "Enemy Tunnel Areas are never
-/// shown", seen or not; a Guard has none. An own Tunnel that upgrades shows its current area, not the larger one it
-/// reserves.
+/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`, each own Tunnel in the selection
+/// at its tier now, seen or not; a Guard has none. An own Tunnel that upgrades shows its current area,
+/// not the larger one it reserves.
 #[test]
 fn the_selection_shows_its_own_tunnels_areas_only() {
     let mut t = field();
@@ -133,10 +132,10 @@ fn undrillable_ground_the_player_knows_is_red_in_its_ring() {
     assert_eq!(unexplored[1].blocked, []);
 }
 
-/// Design change 0300: "off-map cells (confirmed)" are red. A Tunnel 2 tiles from the west edge has its Tier 1 area
-/// on the map and both rings off it on that side: Tier 2's column of 10, Tier 3's column of 12
-/// and its two corner cells beyond the edge. The map's edge shows them, a mark on the west side of each of the 12
-/// tiles of column 0 they lie across from.
+/// Design are red. A Tunnel 2 tiles from the west edge has its Tier 1 area on the map and both rings off
+/// it on that side: Tier 2's column of 10, Tier 3's column of 12 and its two corner cells beyond the
+/// edge. The map's edge shows them, a mark on the west side of each of the 12 tiles of column 0 they lie
+/// across from.
 #[test]
 fn cells_off_the_map_are_red_and_marked_on_its_edge() {
     let map = Map::new(32, 32);

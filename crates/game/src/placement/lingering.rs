@@ -1,22 +1,21 @@
-//! The lingering build ghosts (`core/entities.md > Placement Validation > Lingering build ghosts`, design change
-//! 0125): "Every ordered worker build (Drone Deploy, Agent build, Cults Recruits' Construct), including every
-//! Shift-queued one, leaves a ghost of the building on its site until construction actually starts", "Visible to its
-//! owner. Enemies never see it". The local player's pending worker builds (`Sim::pending_builds`), each the footprint
-//! of what it builds on its site, in the game modes: a Drone's Beacon, an Agent's Tunnel, the Tunnel's
-//! with its Tier 1 Tunnel Area, which it reserves too (`sc_sim::WholeProblem::TunnelAreaOverlap`; design
-//! change 0289, `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`: "reserves its whole Tier
-//! 1 Tunnel Area against its owner's further Tunnel placements"). A ghost goes with its order: when the deployment or
-//! the site starts, or the order is cancelled, replaced by a new one, or fails. They block no one (the sim's rule:
-//! `crates/sim/tests/deploy_gate/`, `pending_sites_block_no_one`) and reserve their sites against the player's further
-//! placements, which the placement ghost shows red there (`super::ghost`). They are the local player's own: another
+//! The lingering build ghosts (`core/entities.md > Placement Validation > Lingering build ghosts`). The
+//! local player's pending worker builds (`Sim::pending_builds`), each the footprint of what it builds on
+//! its site, in the game modes: a Drone's Beacon, an Agent's Tunnel, the Tunnel's with its Tier 1 Tunnel
+//! Area, which it reserves too (`sc_sim::WholeProblem::TunnelAreaOverlap`,
+//! `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`). A ghost goes with its
+//! order: when the deployment or the site starts, or the order is cancelled, replaced by a new one, or
+//! fails. They block no one (the sim's rule: `crates/sim/tests/deploy_gate/`,
+//! `pending_sites_block_no_one`) and reserve their sites against the player's further placements, which
+//! the placement ghost shows red there (`super::ghost`). They are the local player's own: another
 //! player's never show (`sim_driver::LocalPlayer`, the view the client draws).
 //!
-//! One mesh, under one handle, rebuilt in place only when the sites or the map change. The look, placeholders until
-//! the art: each footprint tile tinted pale blue on the terrain's surface, as the terrain mesh draws it, and
-//! an outline around each footprint; a Tunnel ghost's area fainter, with its own outline, as the Tunnel Area overlay
-//! draws an area (`super::overlay::tint_area`), but on the tiles the player hasn't explored; in the terrain's z band,
-//! just in front of the build area overlay ([`LINGERING_Z`]): the terrain in front hides it, units stand and walk on
-//! it, and its footprints show where the fog is dark too (the player's own orders).
+//! One mesh, under one handle, rebuilt in place only when the sites or the map change. The look,
+//! placeholders until the art: each footprint tile tinted pale blue on the terrain's surface, as the
+//! terrain mesh draws it, and an outline around each footprint; a Tunnel ghost's area fainter, with its
+//! own outline, as the Tunnel Area overlay draws an area (`super::overlay::tint_area`), but on the tiles
+//! the player hasn't explored; in the terrain's z band, just in front of the build area overlay
+//! ([`LINGERING_Z`]): the terrain in front hides it, units stand and walk on it, and its footprints show
+//! where the fog is dark too (the player's own orders).
 
 use std::collections::HashSet;
 

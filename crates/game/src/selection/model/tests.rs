@@ -2,8 +2,8 @@ use super::*;
 
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 const GUARD: ObjectKind = ObjectKind::Guard;
-/// Ungroupable (`core/map.md > SpaceCrystalsPatch`). The rules never select a resource with other objects (design
-/// change 0048); the patch stands in for the Ungroupable own structures that don't exist yet.
+/// Ungroupable (`core/map.md > SpaceCrystalsPatch`). The rules never select a resource with other
+/// objects; the patch stands in for the Ungroupable own structures that don't exist yet.
 const PATCH: ObjectKind = ObjectKind::CrystalPatch;
 
 fn id(n: u32) -> ObjectId {
@@ -58,11 +58,10 @@ fn cycling_wraps_around_both_ways() {
     assert!(!Selection::EMPTY.clone().cycle(false));
 }
 
-/// `systems/controls/selection.md > Selection > ActiveGroup > When the ActiveGroup disappears` (design change
-/// 0199): the ActiveGroup stays while it has members, whatever the other groups do ("Any other group change [...] never
-/// changes the ActiveGroup"); when its last member leaves the selection, "the next group in Tab order becomes active
-/// (the group after it in the SelectionPanel, wrapping around to the first). If no group is left, the selection is
-/// empty." The groups in their order: the patch, the Peacekeepers, the Guards and the Peacekeepers (Shielded).
+/// `systems/controls/selection.md > Selection > ActiveGroup > When the ActiveGroup disappears`: the
+/// ActiveGroup stays while it has members, whatever the other groups do; when its last member leaves the
+/// selection The groups in their order: the patch, the Peacekeepers, the Guards and the Peacekeepers
+/// (Shielded).
 #[test]
 fn the_active_group_stays_while_it_has_members() {
     let shielded = ObjectKind::PeacekeeperShielded;
@@ -125,10 +124,9 @@ fn a_control_state_drops_objects_from_both() {
     assert!(!state.retain(|_| true));
 }
 
-/// `systems/controls/selection.md > ControlState`: a removal resets the ObjectInterfaceState only when it takes
-/// away the ActiveGroup (`systems/controls/interface.md > AwaitingTarget > Selection changes while targeting`:
-/// "Targeting is only cancelled if the whole ActiveGroup is gone"), whose next group in Tab order becomes active
-/// .
+/// `systems/controls/selection.md > ControlState`: a removal resets the ObjectInterfaceState only when it
+/// takes away the ActiveGroup (`systems/controls/interface.md > AwaitingTarget > Selection changes while
+/// targeting`), whose next group in Tab order becomes active.
 #[test]
 fn a_removal_resets_the_interface_state_only_with_the_active_group() {
     let awaiting = InterfaceState::awaiting(crate::command_ui::PanelCommand::Attack);
@@ -142,12 +140,10 @@ fn a_removal_resets_the_interface_state_only_with_the_active_group() {
     assert_eq!(state.interface, InterfaceState::DefaultState);
 }
 
-/// Plan decision T15 (`SimEvent::KindChanged`): an object that changes its type in place stays selected, with its
-/// id, in its new type's group. An ActiveGroup it leaves empty gives way to that group (design change 0199: "the
-/// group they joined becomes active"); one it doesn't leave empty stays active. The ObjectInterfaceState resets only
-/// with the ActiveGroup. Beacons 1 and 2 (Ungroupable,
-/// design change 0122: a group each) warp in Robo Portals (Groupable: one group for both) and an Egress Node
-/// (Ungroupable); a cancel turns one back.
+/// An object that changes its type in place (`SimEvent::KindChanged`) stays selected, with its id, in its new type's
+/// group. An ActiveGroup it leaves empty gives way to that group; one it doesn't leave empty stays active. The
+/// ObjectInterfaceState resets only with the ActiveGroup. Beacons 1 and 2 (Ungroupable: a group each) warp in Robo
+/// Portals (Groupable: one group for both) and an Egress Node (Ungroupable); a cancel turns one back.
 #[test]
 fn a_kind_change_keeps_the_object_selected_in_its_new_group() {
     use ObjectKind::{Beacon, EgressNode, RoboPortal};
@@ -177,10 +173,10 @@ fn a_kind_change_keeps_the_object_selected_in_its_new_group() {
     assert_eq!(state.selection.ids().collect::<Vec<_>>(), [id(1), id(2)]);
 }
 
-/// Design change 0185 (`systems/controls/selection.md > SelectionGroup > Unfinished buildings form their own
-/// group`): a building under construction or transformation groups apart from the finished ones of its type, "as if it
-/// were another type", in a group after theirs; Ungroupable types still split by instance. 2 finished Bio Portals and 1
-/// warping in: two groups, Tab between them.
+/// Design (`systems/controls/selection.md > SelectionGroup > Unfinished buildings form their own group`):
+/// a building under construction or transformation groups apart from the finished ones of its type, in a
+/// group after theirs; Ungroupable types still split by instance. 2 finished Bio Portals and 1 warping
+/// in: two groups, Tab between them.
 #[test]
 fn unfinished_buildings_form_a_group_apart_from_the_finished_ones() {
     use ObjectKind::{Beacon, BioPortal};
@@ -230,11 +226,10 @@ fn unfinished_buildings_form_a_group_apart_from_the_finished_ones() {
     assert!(portals.in_active_group(id(3)) && !portals.in_active_group(id(1)));
 }
 
-/// Design change 0185: "When it completes, it joins the finished group." The ActiveGroup is kept while it still
-/// exists (`systems/controls/interface.md > ObjectInterfaceState`: a change the player didn't make keeps the
-/// state "unless the ActiveGroup becomes empty"), with its ObjectInterfaceState; an unfinished group that its last
-/// building leaves gives way to the group that building joins, and its state resets. Bio Portals 1 and 2 finished, 3
-/// and 4 warping in.
+/// A building that completes joins the finished group. The ActiveGroup is kept while it still exists
+/// (`systems/controls/interface.md > ObjectInterfaceState`: a change the player didn't make keeps the state unless the
+/// ActiveGroup becomes empty), with its ObjectInterfaceState; an unfinished group that its last building leaves gives
+/// way to the group that building joins, and its state resets. Bio Portals 1 and 2 finished, 3 and 4 warping in.
 #[test]
 fn a_completed_building_joins_the_finished_group() {
     use ObjectKind::{Beacon, BioPortal};
@@ -291,13 +286,14 @@ fn a_completed_building_joins_the_finished_group() {
     assert_eq!(state.selection.active(), Some(GroupKey::of(id(3), Beacon)));
 }
 
-/// A mode toggle's press (design change 0198, `ControlState::toggle`): the pressed units switch type at once, to the
+/// A mode toggle's press (design, `ControlState::toggle`): the pressed units switch type at once, to the
 /// one the sim gives them, and join that type's group, merging with its units, and that group becomes the
-/// ActiveGroup, in its DefaultState. Four Sabres (active) and six Rifles: Convert on the Sabres
-/// gives ten Rifles in one active group; Convert on the ten, ten Sabres. Raise Shield on two Peacekeepers makes them
-/// Peacekeepers (Shielded), with the one selected already, and that group becomes active, whichever was (the Guards'
-/// here, which no press from the panel can be: it goes to the ActiveGroup). A toggle that switches none of its units
-/// (Raise Shield on Peacekeepers (Shielded), Convert on a Guard) changes nothing.
+/// ActiveGroup, in its DefaultState. Four Sabres (active) and six Rifles: Convert on the Sabres gives ten
+/// Rifles in one active group; Convert on the ten, ten Sabres. Raise Shield on two Peacekeepers makes
+/// them Peacekeepers (Shielded), with the one selected already, and that group becomes active, whichever
+/// was (the Guards' here, which no press from the panel can be: it goes to the ActiveGroup). A toggle
+/// that switches none of its units (Raise Shield on Peacekeepers (Shielded), Convert on a Guard) changes
+/// nothing.
 #[test]
 fn a_toggle_switches_the_type_at_the_press_and_its_group_becomes_active() {
     use ObjectKind::{PeacekeeperShielded, RifleLegionnaire, SabreLegionnaire};

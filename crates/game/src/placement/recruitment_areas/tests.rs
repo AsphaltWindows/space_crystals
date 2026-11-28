@@ -1,6 +1,7 @@
-//! The Recruitment Area display (slice M5-J2; `factions/cults/structures/recruitment_hall.md > Recruitment Area
-//! display`): the own pending Halls in their order of placement, and the mesh. What the player knows of the other
-//! players' Halls, and the overlay in a game, are the client tests' (`crates/game/tests/commands/recruitment_areas.rs`).
+//! The Recruitment Area display (`factions/cults/structures/recruitment_hall.md > Recruitment Area
+//! display`): the own pending Halls in their order of placement, and the mesh. What the player knows of
+//! the other players' Halls, and the overlay in a game, are the client tests'
+//! (`crates/game/tests/commands/recruitment_areas.rs`).
 
 use bevy::math::Vec2;
 use sc_sim::defs::Footprint;
@@ -51,9 +52,9 @@ fn field() -> TestSim {
     t
 }
 
-/// Design change 0351: "The preview treats own pending Halls as claimants, in their order of placement": the sites
-/// first, in the order they started, then the ghosts in the order they were placed (`sc_sim::PendingBuild::group`),
-/// not their workers' (the sim lists the ghosts by worker); those of the Recruits the click replaces don't count.
+/// Design: the sites first, in the order they started, then the ghosts in the order they were placed
+/// (`sc_sim::PendingBuild::group`), not their workers' (the sim lists the ghosts by worker); those of the
+/// Recruits the click replaces don't count.
 #[test]
 fn the_pending_halls_claim_in_their_order_of_placement() {
     let mut t = field();

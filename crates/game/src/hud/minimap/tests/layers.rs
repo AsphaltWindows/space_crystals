@@ -1,7 +1,7 @@
-//! The fog and object layers of the minimap's image, painted from real sims (`systems/controls/hud.md > Minimap >
-//! What it shows`): "Fog of war, as on the main map": an Unexplored tile black; an Explored one dimmed, showing only
-//! the remembered structures and patches, as last seen; a live enemy unit only on a Visible tile; a hidden object
-//! never, but to its owner.
+//! The fog and object layers of the minimap's image, painted from real sims (`systems/controls/hud.md >
+//! Minimap > What it shows`): an Unexplored tile black; an Explored one dimmed, showing only the
+//! remembered structures and patches, as last seen; a live enemy unit only on a Visible tile; a hidden
+//! object never, but to its owner.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{DebugCommand, Faction, Object, ObjectId, ObjectKind, Sim, SpawnAt, TilePos, VisibilityState};

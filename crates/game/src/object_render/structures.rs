@@ -1,13 +1,12 @@
-//! Structures' placeholder visuals (until the art direction, Q0001, settles them; the design gives none): the
-//! footprint as placed (turned, `Placement::w` × `Placement::h`), in its owner's colour inside a dark rim, with a
-//! two-letter tag of its type on top (`crate::kinds::object_label`: a Tunnel's names its tier). Drawn a
-//! little inside the footprint, so that a selection frame (`selection::markers`, just inside the footprint) shows
-//! around it, and over a map resource's whole placeholder, as a plate covers the patch it is placed onto. A Tunnel's
-//! sides show their functions by its tier (`super::tunnel`). An underground structure (plan decision T32: the
-//! Hideout) is a translucent outline instead ([`underground_shape`]), drawn in a blending material
-//! ([`underground_material`]): its owner sees the ground and the units over it, which walk across it; nobody else
-//! sees it while it has an owner (`sc_sim::vision::hidden`). A neutral one (slice M4-H: its Tunnel lost) is the same
-//! outline in the neutral colour, which everyone who sees its tiles sees.
+//! Structures' placeholder visuals (until the art direction settles them; the design gives none): the footprint as
+//! placed (turned, `Placement::w` × `Placement::h`), in its owner's colour inside a dark rim, with a two-letter tag of
+//! its type on top (`crate::kinds::object_label`: a Tunnel's names its tier). Drawn a little inside the footprint, so
+//! that a selection frame (`selection::markers`, just inside the footprint) shows around it, and over a map resource's
+//! whole placeholder, as a plate covers the patch it is placed onto. A Tunnel's sides show their functions by its tier
+//! (`super::tunnel`). An underground structure (the Hideout) is a translucent outline instead ([`underground_shape`]),
+//! drawn in a blending material ([`underground_material`]): its owner sees the ground and the units over it, which
+//! walk across it; nobody else sees it while it has an owner (`sc_sim::vision::hidden`). A neutral one (its Tunnel
+//! lost) is the same outline in the neutral colour, which everyone who sees its tiles sees.
 
 use bevy::prelude::*;
 use bevy::sprite_render::AlphaMode2d;
@@ -39,7 +38,7 @@ const UNDERGROUND_FILL_ALPHA: f32 = 0.2;
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct StructureTag(pub ObjectId);
 
-/// Whether objects of `kind` are underground structures (`StructureDef::underground`, plan decision T32).
+/// Whether objects of `kind` are underground structures (`StructureDef::underground`).
 pub fn underground(kind: ObjectKind) -> bool {
     kind.def().structure.as_ref().is_some_and(|s| s.underground)
 }

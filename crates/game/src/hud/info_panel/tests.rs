@@ -69,8 +69,8 @@ fn content(title: &str, body: &[&str]) -> InfoContent {
     }
 }
 
-/// Design change 0105: an own structure shows its name, HP and activity (none here: the Barracks is idle and has
-/// no rally point; a busy one's is `activity`'s); another player's its name, owner and HP only, whichever player
+/// An own structure shows its name, HP and activity (none here: the Barracks is idle and has no rally
+/// point; a busy one's is `activity`'s); another player's its name, owner and HP only, whichever player
 /// looks.
 #[test]
 fn structures_show_their_owner_only_to_other_players() {
@@ -117,10 +117,10 @@ fn only_its_owner_sees_the_crystals_left_under_a_plate() {
     }
 }
 
-/// One of the local player's own workers shows what it carries and its AssignedDropOff under its HP
-/// and Shields (`factions/colonists/units/drone.md > Assigned Drop-off`); another player sees its owner, HP and
-/// Shields only, as for a structure (placeholder reading of design change 0105). Player 1's Drone (2), with nothing
-/// to carry and no drop-off, then carrying 8 Space Crystals for its Egress Node (1) (a saved state edited).
+/// One of the local player's own workers shows what it carries and its AssignedDropOff under its HP and
+/// Shields (`factions/colonists/units/drone.md > Assigned Drop-off`); another player sees its owner, HP
+/// and Shields only, as for a structure (placeholder reading of). Player 1's Drone (2), with nothing to
+/// carry and no drop-off, then carrying 8 Space Crystals for its Egress Node (1) (a saved state edited).
 #[test]
 fn an_own_worker_shows_what_it_carries_and_where_it_delivers() {
     let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
@@ -146,8 +146,8 @@ fn an_own_worker_shows_what_it_carries_and_where_it_delivers() {
     assert_eq!(panel(&sim, P2, 2).body, idle.body, "another player's");
 }
 
-/// An Agent carrying a Supply says so (`factions/syndicate/units/agent.md > Gathering > Supplies`:
-/// "CarryCapacity: 1 Supply per trip"). Placeholder wording, as for crystals.
+/// An Agent carrying a Supply says so (`factions/syndicate/units/agent.md > Gathering > Supplies`).
+/// Placeholder wording, as for crystals.
 #[test]
 fn an_own_agent_shows_the_supply_it_carries() {
     let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
@@ -164,7 +164,7 @@ fn an_own_agent_shows_the_supply_it_carries() {
 }
 
 /// A Recruit carrying Space Crystals says so, as a Drone does (`factions/cults/units/recruit.md >
-/// Gathering`: "CarryCapacity: 2 Space Crystals per load"), to its owner only. Placeholder wording.
+/// Gathering`), to its owner only. Placeholder wording.
 #[test]
 fn an_own_recruit_shows_the_crystals_it_carries() {
     let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
@@ -229,9 +229,9 @@ fn a_warp_in_shows_its_new_type_and_its_maximum_so_far() {
     );
 }
 
-/// `systems/combat.md > Shields > Display`: "Shields current/max" next to the HP line, for an
-/// object that has Shields, rounded up as the HP are; one without (a Peacekeeper) shows none. Player 1's Sabre
-/// Legionnaire (1), its Shields at 2.25 of 10 (a saved state edited), and player 2's Peacekeeper (2).
+/// `systems/combat.md > Shields > Display` next to the HP line, for an object that has Shields, rounded
+/// up as the HP are; one without (a Peacekeeper) shows none. Player 1's Sabre Legionnaire (1), its
+/// Shields at 2.25 of 10 (a saved state edited), and player 2's Peacekeeper (2).
 #[test]
 fn an_object_with_shields_shows_them_under_its_hp() {
     let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
@@ -255,10 +255,10 @@ fn an_object_with_shields_shows_them_under_its_hp() {
     assert_eq!(panel(&sim, P1, 2).body, ["Player 2", "HP 50 / 50"]);
 }
 
-/// `factions/cults/units/disciple.md > Placeholder stats`: "Energy - MaxEnergy 200; starts at 50; regenerates
-/// 0.5 per second". A unit with an energy pool shows it on the line after its HP, "Energy 50 / 200", rounded down, to
-/// every player who sees it (Placeholder, module docs); one without (a Militant) shows none. Player 1's Disciple (1)
-/// comes into the game with 50, and after 31 ticks has 50.97, still "50"; the 32nd makes it 51.
+/// `factions/cults/units/disciple.md > Placeholder stats`. A unit with an energy pool shows it on the
+/// line after its HP, rounded down, to every player who sees it (Placeholder, module docs); one without
+/// (a Militant) shows none. Player 1's Disciple (1) comes into the game with 50, and after 31 ticks has
+/// 50.97, still "50"; the 32nd makes it 51.
 #[test]
 fn a_unit_with_an_energy_pool_shows_its_energy_under_its_hp() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))

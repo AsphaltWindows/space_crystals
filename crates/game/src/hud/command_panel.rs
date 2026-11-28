@@ -1,18 +1,17 @@
-//! The CommandPanel (`systems/controls/interface.md > CommandPanel`): the ActiveGroup's commands in the
-//! 4 × 3 grid (`crate::command_ui::interface::panel`), shown while everything selected is the local player's.
+//! The CommandPanel (`systems/controls/interface.md > CommandPanel`): the ActiveGroup's commands in the 4 × 3 grid
+//! (`crate::command_ui::interface::panel`), shown while everything selected is the local player's.
 //!
-//! Placeholder buttons until the art exists: a short label in the middle and the slot's hotkey, from the
-//! bindings, in the top-left corner; an EjectMenu tile's count in the bottom-right one; a Place
-//! button's progress bar along the bottom while its building is constructed (`super::progress_bar`, design changes
-//! 0388 and 0392), which moves on in place, the buttons rebuilt only when something else changes. Every label
-//! keeps the label size at 720p (slice M3-K2a: six characters at most, `crate::command_ui::PanelCommand::label`); a
-//! label never wraps, and one too long for its button at the label size (on a surface too small for it) is drawn
-//! smaller, to fit on one line ([`label_px`]). Each look has its colours:
-//! common commands blue, group commands violet (the design wants the two "visually distinguished"), the
-//! PendingCommand lit up in yellow, disabled commands grey and dim (a Train or a Cancel Production the command gate
-//! would refuse too: `crate::command_ui::Conditions`), unavailable ones near-black with a dark red border, Back
-//! slate. A click on a button is a press of its slot, handled with the hotkeys (`crate::command_ui`), which finds the
-//! button by the same geometry ([`CommandGrid`]); the button under the pointer has its full name in the InfoPanel
+//! Placeholder buttons until the art exists: a short label in the middle and the slot's hotkey, from the bindings, in
+//! the top-left corner; an EjectMenu tile's count in the bottom-right one; a Place button's progress bar along the
+//! bottom while its building is constructed (`super::progress_bar`), which moves on in place, the buttons rebuilt only
+//! when something else changes. Every label keeps the label size at 720p (six characters at most,
+//! `crate::command_ui::PanelCommand::label`); a label never wraps, and one too long for its button at the label size
+//! (on a surface too small for it) is drawn smaller, to fit on one line ([`label_px`]). Each look has its colours:
+//! common commands blue, group commands violet (the design wants the two visually distinguished), the PendingCommand
+//! lit up in yellow, disabled commands grey and dim (a Train or a Cancel Production the command gate would refuse too:
+//! `crate::command_ui::Conditions`), unavailable ones near-black with a dark red border, Back slate. A click on a
+//! button is a press of its slot, handled with the hotkeys (`crate::command_ui`), which finds the button by the same
+//! geometry ([`CommandGrid`]); the button under the pointer has its full name in the InfoPanel
 //! (`super::info_panel::CommandHint`), which its short label shortens.
 
 use bevy::ecs::system::SystemParam;
@@ -321,9 +320,9 @@ mod tests {
     }
 
     /// Every label of every panel keeps the label size on its button at 720p, lit or not, on one line
-    /// ("Cancel Ready" and the other long labels came out at about 6 px there, slice M3-U having made a label too
-    /// long for its button shrink to fit), and so on every surface of these, of any shape, down to 800 × 600. That is
-    /// six characters at most at 720p: a seventh would not fit. The full names are the hint's
+    /// ("Cancel Ready" and the other long labels came out at about 6 px there, having made a label too long
+    /// for its button shrink to fit), and so on every surface of these, of any shape, down to 800 × 600. That
+    /// is six characters at most at 720p: a seventh would not fit. The full names are the hint's
     /// (`super::super::info_panel::hint`).
     #[test]
     fn every_label_keeps_the_label_size_at_720p() {
@@ -363,9 +362,9 @@ mod tests {
         );
     }
 
-    /// A label too long for its button, as none is now, would be drawn smaller rather than wrap (slice M3-U: the
-    /// highlighted "Warp RP" of a Beacon's Warp In menu wrapped onto two lines): it fits on one line, lit or not, and
-    /// keeps its size when its button lights up.
+    /// A label too long for its button, as none is now, would be drawn smaller rather than wrap (the
+    /// highlighted "Warp RP" of a Beacon's Warp In menu wrapped onto two lines): it fits on one line, lit or
+    /// not, and keeps its size when its button lights up.
     #[test]
     fn a_label_too_long_for_its_button_is_drawn_smaller_on_one_line() {
         let surface = Vec2::new(1280.0, 720.0);

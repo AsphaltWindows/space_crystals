@@ -20,22 +20,23 @@ use crate::replay::Playback;
 use crate::sim_driver::{LocalPlayer, PendingCommands, SimRes};
 use crate::viewer_events::ViewerEvents;
 
-/// `systems/controls/selection.md > ControlState`: validated against the game state every tick. Removed objects
-/// (`SimEvent::Removed`, which combat's deaths send too) leave every player's selection and control groups in the frame
-/// of their tick, each player's the removals they perceive (`crate::viewer_events`); so does anything else that no
-/// longer exists, and anything that player may no longer select (`pick::selectable_id`): an enemy that walks out of
-/// sight is deselected at once (a placeholder rule: the design doesn't say). A record the player may select (a GDO
-/// player's remembered SupplyDeliveryStation) stays selected even if its object is removed out of sight: the player
-/// doesn't learn of it (the filter gives them no such removal). A unit that walked into a Tunnel leaves the
-/// selection and stays in its control groups, whose recall selects the members on the map. An
-/// object the player sees that changed its kind in place (`SimEvent::KindChanged`, plan decision T15), or that started
-/// or stopped being unfinished (design change 0185: a building whose Warp In completes or is cancelled), stays selected
-/// as the type it groups as now (`ControlState::set_type`), so the panels show its new group: the group its members
-/// joined becomes the ActiveGroup if theirs is gone; and the ActiveGroup whose last member left
-/// gives way to the next group in Tab order. The type a mode toggle pressed for the next tick switches it to counts as
-/// its type from the press (design change 0198: `PendingCommands::kind_of`, which `ControlState::toggle` took at the
-/// press), so that the selection keeps it until the sim has it too. A replaced sim (`SimRes::generation`) starts every
-/// ControlState over, because its ids name other objects.
+/// `systems/controls/selection.md > ControlState`: validated against the game state every tick. Removed
+/// objects (`SimEvent::Removed`, which combat's deaths send too) leave every player's selection and
+/// control groups in the frame of their tick, each player's the removals they perceive
+/// (`crate::viewer_events`); so does anything else that no longer exists, and anything that player may no
+/// longer select (`pick::selectable_id`): an enemy that walks out of sight is deselected at once (a
+/// placeholder rule: the design doesn't say). A record the player may select (a GDO player's remembered
+/// SupplyDeliveryStation) stays selected even if its object is removed out of sight: the player doesn't
+/// learn of it (the filter gives them no such removal). A unit that walked into a Tunnel leaves the
+/// selection and stays in its control groups, whose recall selects the members on the map. An object the
+/// player sees that changed its kind in place (`SimEvent::KindChanged`), or that started or stopped being
+/// unfinished (a building whose Warp In completes or is cancelled), stays selected as the type it groups
+/// as now (`ControlState::set_type`), so the panels show its new group: the group its members joined
+/// becomes the ActiveGroup if theirs is gone; and the ActiveGroup whose last member left gives way to the
+/// next group in Tab order. The type a mode toggle pressed for the next tick switches it to counts as its
+/// type from the press (design: `PendingCommands::kind_of`, which `ControlState::toggle` took at the
+/// press), so that the selection keeps it until the sim has it too. A replaced sim (`SimRes::generation`)
+/// starts every ControlState over, because its ids name other objects.
 pub(super) fn sync_control_states(
     sim: Res<SimRes>,
     fog: Res<FogOfWar>,
@@ -61,8 +62,8 @@ pub(super) fn sync_control_states(
                 _ => None,
             })
             .collect();
-        // A unit inside the player's Tunnel Network is off the map: out of the selection, kept in the control groups
-        // (design change 0249, `sc_sim::network`).
+        // A unit inside the player's Tunnel Network is off the map: out of the selection, kept in the control
+        // groups (design, `sc_sim::network`).
         let held = |id: ObjectId| (sim.held_unit(id)).is_some_and(|held| held.object.owner == Some(player));
         changed |= state.retain_on_map(|id| !removed.contains(&id) && selectable_id(&sim, &sight, id), held);
         let changed_types: Vec<(ObjectId, GroupType)> = state
@@ -104,12 +105,12 @@ impl WorldView<'_> {
 }
 
 /// `systems/controls/selection.md > MapClickSelection` and `systems/controls/selection.md >
-/// BoxSelection`: the `Select` action's clicks and boxes on the map, each with the roles of the modifiers it was sent
-/// with. While a target is awaited (`systems/controls/interface.md > AwaitingTarget`) or a building is placed
-/// (`systems/controls/hud.md > AwaitingPlacement`), a left-click on the map is the target or the
-/// placement (`crate::command_ui`, `InterfaceState::takes_map_clicks`) and selects nothing, and a drag does nothing: no
-/// box, no selection (`systems/controls/interface.md > AwaitingTarget > Dragging while targeting`, design
-/// change 0067). In a build menu the map's clicks select as in DefaultState.
+/// BoxSelection`: the `Select` action's clicks and boxes on the map, each with the roles of the modifiers
+/// it was sent with. While a target is awaited (`systems/controls/interface.md > AwaitingTarget`) or a
+/// building is placed (`systems/controls/hud.md > AwaitingPlacement`), a left-click on the map is the
+/// target or the placement (`crate::command_ui`, `InterfaceState::takes_map_clicks`) and selects nothing,
+/// and a drag does nothing: no box, no selection (`systems/controls/interface.md > AwaitingTarget >
+/// Dragging while targeting`). In a build menu the map's clicks select as in DefaultState.
 pub(super) fn select_on_map(
     mut clicks: MessageReader<MapClick>,
     mut boxes: MessageReader<SelectionBox>,

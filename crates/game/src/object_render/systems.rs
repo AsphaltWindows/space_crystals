@@ -259,12 +259,11 @@ fn unfold_scale(object: &sc_sim::Object) -> f32 {
 /// How much of its size an unfolding unit starts at. Placeholder (Q0001).
 const UNFOLD_FROM: f32 = 0.5;
 
-/// Shows each Riot Shield that isn't down, sized by how far up it is (from 60% of its size, close to the body, to
-/// all of it: `sc_sim::ShieldMode::progress`, from the unit's type and the toggle's state, design changes 0171 and
-/// 0173), so that only a shield all the way up, the one that protects, is drawn whole; turned with its unit's facing
-/// when the body doesn't turn. A raise that waits for its unit's shot (`sc_sim::ShieldMode::Deferred`, design change
-/// 0198: the unit is a Peacekeeper (Shielded) from the press) is a shield still down, and shows nothing. Never
-/// `Visible`: a shown shield inherits its unit's visibility.
+/// Shows each Riot Shield that isn't down, sized by how far up it is (from 60% of its size, close to the body, to all
+/// of it: `sc_sim::ShieldMode::progress`, from the unit's type and the toggle's state), so that only a shield all the
+/// way up, the one that protects, is drawn whole; turned with its unit's facing when the body doesn't turn. A raise
+/// that waits for its unit's shot (`sc_sim::ShieldMode::Deferred`: the unit is a Peacekeeper (Shielded) from the
+/// press) is a shield still down, and shows nothing. Never `Visible`: a shown shield inherits its unit's visibility.
 pub(super) fn place_riot_shields(
     sim: Res<SimRes>,
     alpha: Res<RenderAlpha>,

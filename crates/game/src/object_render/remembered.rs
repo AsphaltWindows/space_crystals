@@ -1,13 +1,13 @@
 //! What Explored tiles show of the structures and resources the local player remembers (`core/vision.md >
-//! Explored`: "shown in their last-known state (may have been destroyed or changed since)"): one visual per record
-//! the local player's sight shows (`fog::Sight::remembered`), in its kind's placeholder shape (a structure's in its
-//! owner's colour, with its tag), where the record has its footprint, dimmed as the fog dims the terrain; a site as a
-//! site, its progress bar at the progress last seen (`super::site`, `LastKnown::site`). The live objects there stay
-//! hidden (`fog`), so the view never shows what the player doesn't see. With the fog off there are none: every object
-//! shows as it is.
+//! Explored`): one visual per record the local player's sight shows (`fog::Sight::remembered`), in its
+//! kind's placeholder shape (a structure's in its owner's colour, with its tag), where the record has its
+//! footprint, dimmed as the fog dims the terrain; a site as a site, its progress bar at the progress last
+//! seen (`super::site`, `LastKnown::site`). The live objects there stay hidden (`fog`), so the view never
+//! shows what the player doesn't see. With the fog off there are none: every object shows as it is.
 //!
-//! Synced only when what it shows may change: the sim, the local player, the fog or the mode, and within a sim the
-//! tiles or records of the visions the local player watches (`Sight::revision`, `Sight::records_revision`).
+//! Synced only when what it shows may change: the sim, the local player, the fog or the mode, and within
+//! a sim the tiles or records of the visions the local player watches (`Sight::revision`,
+//! `Sight::records_revision`).
 
 use std::collections::BTreeMap;
 
@@ -115,8 +115,8 @@ pub(super) fn sync_remembered_visuals(
         }
         // Records are of structures, in their owner's colour, and resources.
         let key = MeshKey::of_record(record);
-        // An underground structure's record (a neutral one's: none is taken of a hidden one) blends, as it does live,
-        // and so does a neutral turret's, lowered for good (`MeshKey::lowered`, design change 0360).
+        // An underground structure's record (a neutral one's: none is taken of a hidden one) blends, as it does
+        // live, and so does a neutral turret's, lowered for good (`MeshKey::lowered`).
         let material = match key.underground() {
             true => assets
                 .underground_dimmed

@@ -11,8 +11,8 @@ pub enum Look {
     Unit { shape: UnitShape, tagged: bool },
     /// A structure: its footprint as placed, in its owner's colour, with its label (`super::structures`).
     Structure,
-    /// A structure that attacks (plan decision T49: the Laser Turret, slice M4-S1): a structure's look, with a barrel
-    /// that turns to face what it fires at (`super::turret`).
+    /// A structure that attacks (the Laser Turret): a structure's look, with a barrel that turns to face what
+    /// it fires at (`super::turret`).
     Turret,
     /// A structure whose aircraft take off along it (`sc_sim::defs::ExitRule::Runway`: the Airstrip): a
     /// structure's look, with a runway down its length (`super::runway`).
@@ -35,9 +35,8 @@ pub enum UnitShape {
     Square,
     /// A square with its corners cut off.
     Octagon,
-    /// The Prayer-mobile's: a square hull on four wheels, with a megaphone at its front, a cone widening
-    /// forward (`factions/cults/units/prayer_mobile.md`: "a wheeled vehicle carrying a **megaphone**"; placeholder,
-    /// Q0001).
+    /// The Prayer-mobile's: a square hull on four wheels, with a megaphone at its front, a cone widening forward
+    /// (`factions/cults/units/prayer_mobile.md`; placeholder).
     Megaphone,
     /// A tracked hull: the Square's rectangle, its length along its facing, with a dark tread down each of
     /// its long sides (`super::units::treads`): the Hand of Heaven's, a TrackedVehicle.

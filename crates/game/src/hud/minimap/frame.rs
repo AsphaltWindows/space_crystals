@@ -87,10 +87,10 @@ impl MinimapFrame {
         (texel.as_vec2() + 0.5) / self.texels.as_vec2() * self.map
     }
 
-    /// `systems/controls/hud.md > Minimap > What it shows`: "The camera's view as a rectangle outline", in logical
-    /// pixels: `ground`, the ground the world view shows (`super::viewed_ground`), on the panel. Cut to the map area,
-    /// so that each of its sides shows, on the map's edge where the view goes past it, and its corners snapped to
-    /// whole physical pixels; `None` for a view wholly off the map.
+    /// `systems/controls/hud.md > Minimap > What it shows`, in logical pixels: `ground`, the ground the world
+    /// view shows (`super::viewed_ground`), on the panel. Cut to the map area, so that each of its sides
+    /// shows, on the map's edge where the view goes past it, and its corners snapped to whole physical
+    /// pixels; `None` for a view wholly off the map.
     pub fn camera_rect(&self, ground: Rect) -> Option<Rect> {
         let shown = Rect::from_corners(self.screen_at(ground.min), self.screen_at(ground.max)).intersect(self.area);
         if shown.is_empty() {

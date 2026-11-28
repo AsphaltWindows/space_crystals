@@ -54,8 +54,7 @@ pub fn hint(panel: &Panel, hotkeys: &[String], slot: CommandSlot) -> Option<Stri
     })
 }
 
-/// A price in its resource, as the design counts them: Supplies ("1 Supply per trip"), Space Crystals ("Cost: 100
-/// Space Crystals").
+/// A price in its resource, as the design counts them: Supplies, Space Crystals.
 fn price_text(price: BuildPrice) -> String {
     match (price.resource, price.amount) {
         (Resource::Supplies, 1) => "1 Supply".into(),
@@ -239,11 +238,10 @@ mod tests {
         assert!(backs > 0);
     }
 
-    /// The Agent's buttons by name (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`), its
-    /// W Build with the price the sim would charge (design change 0233: "the price shown on the
-    /// Build button is the next Tunnel's", the hint standing in for its tooltip), greyed or not; its A, Attack; its D,
-    /// Repair, with no price; and a site's one button. (A price in Space Crystals, a
-    /// Cults building's, is `tests/commands/recruit_ui.rs`'s.)
+    /// The Agent's buttons by name (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`), its W
+    /// Build with the price the sim would charge (design, the hint standing in for its tooltip), greyed or
+    /// not; its A, Attack; its D, Repair, with no price; and a site's one button. (A price in Space Crystals,
+    /// a Cults building's, is `tests/commands/recruit_ui.rs`'s.)
     #[test]
     fn the_hint_names_the_agents_buttons_and_their_prices() {
         let hotkeys: Vec<String> = CommandSlot::all()

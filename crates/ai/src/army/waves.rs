@@ -1,5 +1,4 @@
-//! The army's waves (`super` module docs, Q0147 point 2: "attacks in waves of about 8 units on the nearest enemy
-//! building it knows, then reinforces"): what each one attacks, and when it retargets, searches or goes home.
+//! The army's waves (`super` module docs): what each one attacks, and when it retargets, searches or goes home.
 
 use sc_sim::{Object, ObjectId, PlayerId, Tick, TilePos, Vec2, VisibilityState, gu};
 

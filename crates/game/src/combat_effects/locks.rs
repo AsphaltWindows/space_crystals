@@ -1,10 +1,9 @@
-//! The feedback of the Target Locks under way (`factions/gdo/units/rocketman.md > Target Lock`): on the target
-//! of each lock of one of the player's own units (`sc_sim::AttackState::target_lock`), while the player sees it, a
-//! reticle round its body. While locking ("the Rocketman aims at the target continuously for LockOnDuration"): an
-//! amber arc that fills clockwise from the top as LockOnDuration runs, four ticks that close in on the target with it,
-//! and a faint aiming line from the unit to the target. Once locked: a red ring, its ticks home, and no line. Each
-//! lock has its own, several on one target drawn over each other. **Placeholder (not in the design: who sees a lock,
-//! and its look; Q0001)**: only the unit's owner, whose order the lock is.
+//! The feedback of the Target Locks under way (`factions/gdo/units/rocketman.md > Target Lock`): on the target of each
+//! lock of one of the player's own units (`sc_sim::AttackState::target_lock`), while the player sees it, a reticle
+//! round its body. While locking: an amber arc that fills clockwise from the top as LockOnDuration runs, four ticks
+//! that close in on the target with it, and a faint aiming line from the unit to the target. Once locked: a red ring,
+//! its ticks home, and no line. Each lock has its own, several on one target drawn over each other. **Placeholder (not
+//! in the design: who sees a lock, and its look)**: only the unit's owner, whose order the lock is.
 
 use bevy::prelude::*;
 use sc_sim::{Object, SU_PER_GU, Sim};

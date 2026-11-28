@@ -1,6 +1,5 @@
-//! Shroud's clouds in the client (slice M5-N4b; `factions/cults/units/disciple.md > Spells > Shroud`: "the cloud is
-//! shown to **every player**, over the tiles that are Visible to them, so its edge can be seen even when the Disciple
-//! can't"). Display only: the sim keeps the clouds (`Sim::clouds`), whatever the client shows.
+//! Shroud's clouds in the client (`factions/cults/units/disciple.md > Spells > Shroud`). Display only: the sim keeps
+//! the clouds (`Sim::clouds`), whatever the client shows.
 //!
 //! - **The cloud** is a pale haze over its circles, merged where they overlap, in one translucent layer over the
 //!   ground units and under the air units, which no cloud covers (`sc_sim::shroud`: Shroud protects the Ground
@@ -8,23 +7,22 @@
 //!   cloud's edge sees that tile's part of it. Without the fog every tile is Visible.
 //! - **A release** (`SimEvent::ShroudReleased`, which every player perceives: `crate::viewer_events`) flashes over the
 //!   circles it went over, as they were (a join's or a split's old cloud too), for `LookTuning::release_ticks`,
-//!   fading, over
-//!   the same Visible tiles.
-//! - **A lingering circle** (`sc_sim::shroud::Member::until`: "the cloud **stays for 1.5 s (24 frames,
-//!   placeholder)**", design change 0448) is drawn as any other, where its channel was: the sim keeps it in its cloud.
+//!   fading, over the same Visible tiles.
+//! - **A lingering circle** (`sc_sim::shroud::Member::until`) is drawn as any other, where its channel was: the sim
+//!   keeps it in its cloud.
 //! - **The channelling stance** of a Disciple that channels and of an illusion that mirrors it, alike: a ring
 //!   at the unit's feet ([`stance`]).
 //!
 //! One mesh and one texture, over the box of tiles the clouds and the flashes cover ([`Area`]), never an entity per
-//! cloud or per tile (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`): the mesh follows the terrain's surface tile
-//! by tile, as the fog layer's does (`crate::fog::fog_mesh`), and is rebuilt when the box changes; the texture,
-//! [`TEXELS_PER_TILE`] texels to a tile's edge, sampled linearly so the edges soften, is written when what it shows
-//! changes: the clouds, the flashes, the local player's Visible tiles. With no cloud and no flash the layer is hidden
-//! and nothing is computed.
+//! cloud or per tile (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`): the mesh
+//! follows the terrain's surface tile by tile, as the fog layer's does (`crate::fog::fog_mesh`), and is rebuilt when
+//! the box changes; the texture, [`TEXELS_PER_TILE`] texels to a tile's edge, sampled linearly so the edges soften, is
+//! written when what it shows changes: the clouds, the flashes, the local player's Visible tiles. With no cloud and no
+//! flash the layer is hidden and nothing is computed.
 //!
-//! Placeholders (Q0001, the design being silent on the look): the haze's colour and opacity, the flash's, its length.
-//! The opacities and the length are tunables (`crate::tuning::look`), which a data file tunes while the game
-//! runs; the colours stay here.
+//! Placeholders (the design being silent on the look): the haze's colour and opacity, the flash's, its length. The
+//! opacities and the length are tunables (`crate::tuning::look`), which a data file tunes while the game runs; the
+//! colours stay here.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::image::ImageSampler;
@@ -49,9 +47,9 @@ mod tests;
 
 /// Texels to a tile's edge: 16 space units each, so that a circle of 3 grid units is 12 texels across its radius.
 pub const TEXELS_PER_TILE: i32 = 4;
-/// The haze's colour: a pale violet (placeholder, Q0001), as opaque as `LookTuning::cloud_alpha`.
+/// The haze's colour: a pale violet (placeholder), as opaque as `LookTuning::cloud_alpha`.
 const CLOUD: [u8; 3] = [190, 178, 226];
-/// A release's flash's colour: near white (placeholder, Q0001), up to `LookTuning::cloud_flash_alpha` as it starts.
+/// A release's flash's colour: near white (placeholder), up to `LookTuning::cloud_flash_alpha` as it starts.
 const FLASH: [u8; 3] = [255, 246, 255];
 /// How far under the air units' z band the layer lies: over every ground unit's z (`DrawLayer::GroundUnits`, its
 /// depth offsets under 66 for any map), under the air units'.

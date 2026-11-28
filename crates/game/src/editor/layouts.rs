@@ -1,31 +1,29 @@
-//! Starting Layout editing (slice M2-I; `core/map_editor.md > Starting Layouts`, design changes 0008, 0009, 0012
-//! and 0097): the Layout tool (T) places, moves and deletes the objects of one layout, the one of the chosen faction
-//! ([`EditorTools::faction`]) at the chosen slot ([`EditorTools::slot`], an editable one: on a symmetric map the
-//! slots of the locked part are generated from it, building orientations turned to match, `core/map_editor.md >
-//! Symmetry > Editing a symmetric map`).
+//! Starting Layout editing (`core/map_editor.md > Starting Layouts`): the Layout tool (T) places, moves and deletes the
+//! objects of one layout, the one of the chosen faction ([`EditorTools::faction`]) at the chosen slot
+//! ([`EditorTools::slot`], an editable one: on a symmetric map the slots of the locked part are generated from it,
+//! building orientations turned to match, `core/map_editor.md > Symmetry > Editing a symmetric map`).
 //!
 //! - **Placing from scratch**: layouts start empty; a click places the chosen object type
 //!   ([`EditorTools::layout_kind`]), turned as R, Shift+R, F and Shift+F turned it ([`super::orientation`]); a click
 //!   on an object of the layout selects it and drags it; Delete removes it.
-//! - **Validation** ([`check`]): an object goes only where its layout stays valid by the sim's rules, "that faction's
-//!   normal in-game placement rules, minus visibility" (`core/map_editor.md > Layout validation`, 0097), so a refused
-//!   spot shows red under the cursor and says why. No visibility checks, no sight warnings.
-//! - **Skirmish Default restriction** (`core/map_editor.md > Skirmish Default restriction`, 0009, 0012): the palette
-//!   offers only the faction's Starting Conditions, each with how many the layout may still take ([`palette`]), and
-//!   what the layout still lacks is listed ([`StartingConditions::missing`]); the Problems list says what to add where
+//! - **Validation** ([`check`]): an object goes only where its layout stays valid by the sim's rules, that faction's
+//!   normal in-game placement rules minus visibility (`core/map_editor.md > Layout validation`), so a refused spot
+//!   shows red under the cursor and says why. No visibility checks, no sight warnings.
+//! - **Skirmish Default restriction** (`core/map_editor.md > Skirmish Default restriction`): the palette offers only
+//!   the faction's Starting Conditions, each with how many the layout may still take ([`palette`]), and what the
+//!   layout still lacks is listed ([`StartingConditions::missing`]); the Problems list says what to add where
 //!   ([`problems`]).
 //! - **Outdated layouts** (`core/map_editor.md > Outdated layouts`): flagged as the sim derives them
-//!   ([`MapDef::outdated_layouts`], plan decision T11), never fixed automatically.
-//! - **Overlay editing** (`core/map_editor.md > Overlay editing`, 0008): while the Layout tool is on, the editor's
-//!   preview gives every slot a player of the edited faction ([`preview_scenario`]), so the sim shows that faction's
-//!   layouts; the other factions' layouts of the edited slot are drawn dimmed over them (`super::overlay`).
-//! - **Every faction** has Starting Conditions (plan decision T63, slice M5-B): the GDO's palette offers their
-//!   Deployment Center, Extraction Facility and two plates; the Colonists' their Egress Node, Robo Portal
-//!   and four Drones, placed as units at the point clicked; the Syndicate's their Tunnel, Hideout and
-//!   Agent (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`); the Cults' their Recruitment Hall,
-//!   Storage and six Recruits (`factions/cults/economy.md > Starting Conditions`). A Syndicate layout's Tunnel goes
-//!   only where its whole Tier 1 Tunnel Area is on the map and Drillable, and its Hideout only
-//!   wholly inside that area: [`check`] refuses the rest with the rule's text.
+//!   ([`MapDef::outdated_layouts`]), never fixed automatically.
+//! - **Overlay editing** (`core/map_editor.md > Overlay editing`): while the Layout tool is on, the editor's preview
+//!   gives every slot a player of the edited faction ([`preview_scenario`]), so the sim shows that faction's layouts;
+//!   the other factions' layouts of the edited slot are drawn dimmed over them (`super::overlay`).
+//! - **Every faction** has Starting Conditions: the GDO's palette offers their Deployment Center, Extraction Facility
+//!   and two plates; the Colonists' their Egress Node, Robo Portal and four Drones, placed as units at the point
+//!   clicked; the Syndicate's their Tunnel, Hideout and Agent (`factions/syndicate/tunnels.md > Tunnel > Starting
+//!   Conditions`); the Cults' their Recruitment Hall, Storage and six Recruits (`factions/cults/economy.md > Starting
+//!   Conditions`). A Syndicate layout's Tunnel goes only where its whole Tier 1 Tunnel Area is on the map and
+//!   Drillable, and its Hideout only wholly inside that area: [`check`] refuses the rest with the rule's text.
 
 pub mod check;
 pub mod problems;
@@ -79,7 +77,7 @@ pub struct PaletteEntry {
 }
 
 impl PaletteEntry {
-    /// The button's text: the type, and on a Skirmish Default map how many are left ("2 left", "done").
+    /// The button's text: the type, and on a Skirmish Default map how many are left.
     pub fn label(&self) -> String {
         let name = self.kind.def().name;
         match self.left {
@@ -91,9 +89,9 @@ impl PaletteEntry {
 }
 
 /// What the Layout tool offers for the layout of `faction` at `slot`. On a Skirmish Default map, only the faction's
-/// Starting Conditions (`core/map_editor.md > Skirmish Default restriction`: "may contain only the objects in that
-/// faction's standard Starting Conditions"), each with how many more the layout may take; on a Custom map, which has
-/// "no such restriction", every type a player may own (map resources never are, `core/map.md > Resource`).
+/// Starting Conditions (`core/map_editor.md > Skirmish Default restriction`), each with how many more the layout may
+/// take; on a Custom map, which has no such restriction, every type a player may own (map resources never are,
+/// `core/map.md > Resource`).
 pub fn palette(map: &MapDef, slot: SlotId, faction: Faction) -> Vec<PaletteEntry> {
     if map.map_type == MapType::SkirmishDefault {
         let objects = layout(map, slot, faction);
@@ -118,7 +116,7 @@ pub fn palette(map: &MapDef, slot: SlotId, faction: Faction) -> Vec<PaletteEntry
         .collect()
 }
 
-/// `n` objects of `kind`: "Deployment Center", "Extraction Plate x2".
+/// `n` objects of `kind`.
 pub fn count_text(kind: ObjectKind, n: u32) -> String {
     match n {
         1 => kind.def().name.to_string(),
@@ -126,13 +124,13 @@ pub fn count_text(kind: ObjectKind, n: u32) -> String {
     }
 }
 
-/// What a layout lacks, as the editor lists it: "Deployment Center, Extraction Plate x2" (slice M2-I's acceptance).
+/// What a layout lacks, as the editor lists it, e.g. `Deployment Center, Extraction Plate x2`.
 pub fn missing_text(missing: &[(ObjectKind, u32)]) -> String {
     let parts: Vec<String> = missing.iter().map(|&(kind, n)| count_text(kind, n)).collect();
     parts.join(", ")
 }
 
-/// A layout's name in messages: "S1 GDO layout".
+/// A layout's name in messages.
 pub fn layout_name(slot: SlotId, faction: Faction) -> String {
     format!("S{} {} layout", slot.0, faction_name(faction))
 }
@@ -166,11 +164,11 @@ pub fn layout_state(
     (format!("{name}: missing {}{broken}", missing_text(&missing)), false)
 }
 
-/// The layouts flagged as outdated (`core/map_editor.md > Outdated layouts`, [`MapDef::outdated_layouts`]), for the
-/// Starting layouts section: "Outdated or unfinished: S1 GDO, S2 GDO (...)". The flag is derived (plan decision T11),
-/// so a layout still being placed is flagged too, and on a Custom map, whose layouts may hold anything
-/// (`core/map_editor.md > Skirmish Default restriction`: "Custom maps have no such restriction"), one made different on
-/// purpose: there the line only says so. Nothing is fixed automatically.
+/// The layouts flagged as outdated (`core/map_editor.md > Outdated layouts`,
+/// [`MapDef::outdated_layouts`]), for the Starting layouts section. The flag is derived, so a layout
+/// still being placed is flagged too, and on a Custom map, whose layouts may hold anything
+/// (`core/map_editor.md > Skirmish Default restriction`), one made different on purpose: there the line
+/// only says so. Nothing is fixed automatically.
 pub fn outdated_text(map: &MapDef) -> Option<String> {
     let outdated = map.outdated_layouts();
     if outdated.is_empty() {
@@ -369,8 +367,7 @@ impl Editor<'_> {
         ));
     }
 
-    /// What a Skirmish Default layout still lacks, for a status message: "; still missing: Extraction Plate x2", or
-    /// "; complete". Nothing on a Custom map.
+    /// What a Skirmish Default layout still lacks, for a status message. Nothing on a Custom map.
     fn layout_progress(&self, slot: SlotId, faction: Faction) -> String {
         let map = self.doc.map();
         if map.map_type != MapType::SkirmishDefault {

@@ -1,15 +1,14 @@
-//! Computer players (`core/game_rules.md > Computer players (playtest tool)`): "For now, computer players are a
-//! **playtest tool** ... started from the command line, taking any player's slot. Their behavior (profiles such as
-//! standard, rush and passive; build orders) is the Director's placeholder" (design change 0402, answering Q0147).
-//! Every behavior here is a placeholder of that kind, its numbers in `tuning` (`docs/architecture/computer-players.md > Computer players`).
+//! Computer players (`core/game_rules.md > Computer players (playtest tool)`): a playtest tool, started from the
+//! command line, taking any player's slot. Every behavior here is a placeholder, its numbers in `tuning`
+//! (`docs/architecture/computer-players.md > Computer players`).
 //!
 //! An [`Ai`] plays one player. Once a tick, before the step, [`Ai::think`] looks at the game as the last tick left it
 //! and gives the player's commands for the next one, as `testing`'s scripted openings do: the same commands a player
-//! gives, through the same gate (`core/game_rules.md > Computer players (playtest tool)`: "It issues the same commands a
-//! player can, under the same rules"), which the replays record. It knows only what the player's fog of war shows
-//! ([`View`]: "Fair knowledge").
+//! gives, through the same gate (`core/game_rules.md > Computer players (playtest tool)`), which the replays record. It
+//! knows only what the player's fog of war shows ([`View`]).
 //!
-//! - **Layers**: [`view`] (what the player knows), [`turn`] (one tick's commands, each checked by the gate, and what the
+//! - **Layers**: [`view`] (what the player knows), [`turn`] (one tick's commands, each checked by the gate, and what
+//!   the
 //!   bank still pays), [`build`] (where a building goes), [`army`] (the staging point, the waves and the defense), and
 //!   each faction's own module behind [`FactionAi`] ([`factions`]), which says what to build and train and which units
 //!   fight. The numbers are all in [`tuning`].

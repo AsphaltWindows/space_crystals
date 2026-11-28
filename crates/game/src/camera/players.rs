@@ -1,8 +1,7 @@
-//! The players' cameras of the debug player switch (F2, `crate::selection`'s `switch_player`; slice M3-J3: M3-K2's
-//! walkthrough found that F2 kept the camera where the player before had left it, so the other side saw black): each
-//! player has a camera position of their own, which starts where `core/camera.md > Starting Position` puts it, at
-//! their start ([`super::start_view`]), and which the camera comes back to when the switch comes back to them.
-//! In a replay's playback the switch changes whose view the replay shows, and so whose camera too.
+//! The players' cameras of the debug player switch (F2, `crate::selection`'s `switch_player`): each player has a
+//! camera position of their own, which starts where `core/camera.md > Starting Position` puts it, at their start
+//! ([`super::start_view`]), and which the camera comes back to when the switch comes back to them. In a replay's
+//! playback the switch changes whose view the replay shows, and so whose camera too.
 
 use std::collections::BTreeMap;
 

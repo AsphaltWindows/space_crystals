@@ -42,9 +42,9 @@ fn turned(rotation: Rotation) -> BuildingOrientation {
     }
 }
 
-/// Design change 0390's Verification: "Place a Cults Armory: an inward arrow shows on side B and an outward arrow on
-/// side C. Rotating the ghost turns the arrows with it." Unturned (3 × 2, ABAC), B faces east and C west, each arrow
-/// at its side's middle (`factions/cults/structures/armory.md > EntranceSide - one short side (B)`,
+/// Placing a Cults Armory shows an inward arrow on side B and an outward arrow on side C; rotating the ghost turns the
+/// arrows with it. Unturned (3 × 2, ABAC), B faces east and C west, each arrow at its side's middle
+/// (`factions/cults/structures/armory.md > EntranceSide - one short side (B)`,
 /// `factions/cults/structures/armory.md > ExitSide - opposite short side (C)`); turned clockwise, B faces south and C
 /// north; flipped, B west and C east.
 #[test]
@@ -80,9 +80,8 @@ fn an_armory_goes_in_at_b_and_out_at_c_however_it_turns() {
     );
 }
 
-/// Design change 0390's Verification: "A Garrison ghost shows one two-way arrow", at its one door, side B
-/// (`factions/cults/structures/garrison.md`: "the door on side B (one door, entrance and exit)"), facing west unturned
-/// (AAAB) and north turned clockwise.
+/// A Garrison ghost shows one two-way arrow, at its one door, side B (`factions/cults/structures/garrison.md`), facing
+/// west unturned (AAAB) and north turned clockwise.
 #[test]
 fn a_garrison_has_one_two_way_arrow() {
     let garrison = ObjectKind::Garrison;
@@ -98,10 +97,9 @@ fn a_garrison_has_one_two_way_arrow() {
 }
 
 /// Another faction's building with an exit (`core/entities.md > Entrance and exit (production and research
-/// buildings)`: "including those that release units through an exit side, e.g. the GDO Barracks"): the Barracks lets
-/// its units out at side B ("Units exit from one of the short sides (B side ...)", `factions/gdo/structures/
-/// barracks.md`) and takes none in, so it has one arrow, out; so does the Recruitment Hall. Each Cults building that
-/// holds units is entered at B and left at C.
+/// buildings)`): the Barracks lets its units out at side B (`factions/gdo/structures/barracks.md`) and takes none in,
+/// so it has one arrow, out; so does the Recruitment Hall. Each Cults building that holds units is entered at B and
+/// left at C.
 #[test]
 fn every_exit_side_has_an_arrow_out_and_every_entrance_one_in() {
     use SideLetter::{B, C};
@@ -127,9 +125,8 @@ fn every_exit_side_has_an_arrow_out_and_every_entrance_one_in() {
     }
 }
 
-/// The Airstrip's arrows lie along its runway (design changes 0390 and 0394; `factions/cults/structures/
-/// airstrip.md > Placeholder stats`: "EntranceSide B (Recruits walk in); [...] takes off along it toward C"): in at
-/// the middle of B, its entrance, and out at the middle of C, the end its Sparrows take off toward (the module's
+/// The Airstrip's arrows lie along its runway (`factions/cults/structures/airstrip.md > Placeholder stats`): in at the
+/// middle of B, its entrance, and out at the middle of C, the end its Sparrows take off toward (the module's
 /// placeholder reading), both short sides of its 4 × 2; turned clockwise, B faces south and C north.
 #[test]
 fn an_airstrip_goes_in_at_b_and_out_at_c_along_its_runway() {
@@ -153,10 +150,9 @@ fn an_airstrip_goes_in_at_b_and_out_at_c_along_its_runway() {
     );
 }
 
-/// A portal's units leave its centre through an open side (`factions/colonists/structures/README.md > Portal Exits
-/// (energy doorway)`): an arrow out at the middle of each, the Robo Portal's four (AAAA) and the Bio Portal's two, its
-/// top and right unturned (AABB: "top and right open in the default orientation, rotating with the building"), its
-/// right and bottom turned clockwise.
+/// A portal's units leave its centre through an open side (`factions/colonists/structures/README.md >
+/// Portal Exits (energy doorway)`): an arrow out at the middle of each, the Robo Portal's four (AAAA) and
+/// the Bio Portal's two, its top and right unturned (AABB), its right and bottom turned clockwise.
 #[test]
 fn a_portal_has_an_arrow_out_of_each_open_side() {
     let outs = |kind, orientation| -> Vec<(Way, SideLetter)> {
@@ -172,10 +168,10 @@ fn a_portal_has_an_arrow_out_of_each_open_side() {
     assert_eq!(bio, [Vec2::new(384.0, 224.0), Vec2::new(288.0, 320.0)]);
 }
 
-/// The Tunnel's Side A, "two paths: one for entering, one for exiting" (`factions/syndicate/tunnels.md`): an arrow in
-/// at the entry path, nearer Side D, and one out at the exit path, nearer Side B, where the sim takes units in and
-/// lets them out (`sc_sim::network::Paths`). Unturned (ABCD), A is the top: tiles (3, 2) to (6, 5), its middle
-/// (320, 128), D to the west and B to the east.
+/// The Tunnel's Side A (`factions/syndicate/tunnels.md`): an arrow in at the entry path, nearer Side D,
+/// and one out at the exit path, nearer Side B, where the sim takes units in and lets them out
+/// (`sc_sim::network::Paths`). Unturned (ABCD), A is the top: tiles (3, 2) to (6, 5), its middle (320,
+/// 128), D to the west and B to the east.
 #[test]
 fn a_tunnel_is_entered_and_left_by_its_two_paths() {
     use SideLetter::A;
@@ -188,10 +184,9 @@ fn a_tunnel_is_entered_and_left_by_its_two_paths() {
     );
 }
 
-/// No arrow where no unit goes in or out: a Hideout's units stay in the Tunnel Network (`core/entities.md > Exit
-/// Doorway`: "units released underground (e.g. Syndicate Tunnels) are not covered by this rule"); a Generator, a
-/// Storage and a Gunworks (`factions/cults/structures/gunworks.md`: "Until its research is designed [...] Recruits
-/// can't enter it") take none in.
+/// No arrow where no unit goes in or out: a Hideout's units stay in the Tunnel Network (`core/entities.md
+/// > Exit Doorway`); a Generator, a Storage and a Gunworks (`factions/cults/structures/gunworks.md`) take
+/// none in.
 #[test]
 fn a_building_without_doorways_has_no_arrows() {
     for kind in [

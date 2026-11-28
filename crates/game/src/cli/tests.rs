@@ -4,8 +4,7 @@ fn args(s: &str) -> Vec<String> {
     s.split_whitespace().map(str::to_string).collect()
 }
 
-/// The game's options without flags: debug commands on, and the map explored from the start (slice M5-S7, design
-/// change 0416).
+/// The game's options without flags: debug commands on, and the map explored from the start.
 const DEFAULT_OPTIONS: SimConfig = SimConfig {
     debug: true,
     start_explored: true,
@@ -26,9 +25,9 @@ fn no_flags_start_the_default_game_in_a_window() {
     assert_eq!(config.scenario.setup, expected);
 }
 
-/// Design change 0413 (`core/camera.md > Window Mode`): "The game starts in **borderless full screen** by default", on
-/// the monitor it opens on; `--windowed` opens a window of `--window-size`, and a QA run one of its fixed size and
-/// scale factor, so that screenshots keep their size (in a window with `--windowed`, else offscreen with no window).
+/// Design (`core/camera.md > Window Mode`), on the monitor it opens on; `--windowed` opens a window of
+/// `--window-size`, and a QA run one of its fixed size and scale factor, so that screenshots keep their
+/// size (in a window with `--windowed`, else offscreen with no window).
 #[test]
 fn a_game_starts_in_borderless_full_screen_and_windowed_and_qa_runs_in_a_window() {
     use bevy::window::{MonitorSelection, WindowMode};
@@ -55,10 +54,10 @@ fn a_game_starts_in_borderless_full_screen_and_windowed_and_qa_runs_in_a_window(
     assert!(editor.fullscreen, "the map editor's window too");
 }
 
-/// Design change 0416: `--unexplored` starts the game with the map unexplored, as before the change; without it the
-/// map starts explored, in a game and in the editor's play-tests alike (their options are the command line's). A
-/// replay keeps its recorded options, so the flag can't go with `--replay` (`a_replay_plays_back_with_its_own_scenario
-/// _and_options`).
+/// Design: `--unexplored` starts the game with the map unexplored, as before the change; without it the
+/// map starts explored, in a game and in the editor's play-tests alike (their options are the command
+/// line's). A replay keeps its recorded options, so the flag can't go with `--replay`
+/// (`a_replay_plays_back_with_its_own_scenario _and_options`).
 #[test]
 fn unexplored_starts_the_map_unexplored() {
     let config = |flags: &str| into_config(parse(&args(flags)).unwrap()).unwrap().scenario.setup.config;
@@ -120,9 +119,9 @@ fn bad_flags_are_errors() {
     }
 }
 
-/// `--factions` (plan decision T24): each slot's player plays the faction it names, in slot order, any case, the
-/// slots it doesn't name the GDO; the default scenario, `--scenario` and `--map` take it, and the game must still be
-/// valid. A replay brings its own players, and the editor's play-tests have their own setup.
+/// `--factions`: each slot's player plays the faction it names, in slot order, any case, the slots it
+/// doesn't name the GDO; the default scenario, `--scenario` and `--map` take it, and the game must still
+/// be valid. A replay brings its own players, and the editor's play-tests have their own setup.
 #[test]
 fn factions_set_each_slots_faction() {
     use sc_sim::Faction::{Colonists, Gdo};
@@ -169,9 +168,9 @@ fn factions_set_each_slots_faction() {
     }
 }
 
-/// "`--factions syndicate,gdo` starts the Syndicate's layout". The default scenario, `dev_skirmish`, now
-/// has one in each slot (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): player 1 starts with its
-/// Tunnel, Hideout and Agent, and the Syndicate's banks, in either slot.
+/// `--factions syndicate,gdo` starts the Syndicate's layout. The default scenario, `dev_skirmish`, has one in each slot
+/// (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): player 1 starts with its Tunnel, Hideout and
+/// Agent, and the Syndicate's banks, in either slot.
 #[test]
 fn factions_start_the_syndicates_layout() {
     use sc_sim::Faction::{Gdo, Syndicate};
@@ -195,10 +194,9 @@ fn factions_start_the_syndicates_layout() {
     }
 }
 
-/// Slice M5-B's acceptance: "`cargo run -- --factions cults,gdo` starts with the Hall, the Storage and six Recruits,
-/// at 0 Space Crystals" (plan decision T63). The default scenario, `dev_skirmish`, has a Cults layout in each slot
-/// (`factions/cults/economy.md > Starting Conditions`): the Cults player starts with it, and nothing in the bank, in
-/// either slot.
+/// `cargo run -- --factions cults,gdo` starts with the Hall, the Storage and six Recruits, at 0 Space Crystals. The
+/// default scenario, `dev_skirmish`, has a Cults layout in each slot (`factions/cults/economy.md > Starting
+/// Conditions`): the Cults player starts with it, and nothing in the bank, in either slot.
 #[test]
 fn factions_start_the_cults_layout() {
     use sc_sim::Faction::{Cults, Gdo};
@@ -223,8 +221,8 @@ fn factions_start_the_cults_layout() {
     }
 }
 
-/// Slice M5-B (plan decision T63): the help's `--factions` line names all four factions, each as `--factions` takes it,
-/// and no longer says that some start with nothing.
+/// The help's `--factions` line names all four factions, each as `--factions` takes it, and no longer says that some
+/// start with nothing.
 #[test]
 fn the_usage_names_every_faction() {
     let text = usage();

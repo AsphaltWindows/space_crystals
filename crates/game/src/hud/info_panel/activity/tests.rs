@@ -116,9 +116,9 @@ fn a_barracks_shows_its_unit_queue_and_rally_point() {
     );
 }
 
-/// Design change 0143: a Barracks whose Peacekeeper waits at 0% for Unit Control says so under the unit, until
-/// it starts. Player 1's Deployment Center (1) and Barracks (2) with 200 Peacekeepers (3 to 202), the cap, far
-/// off; one of them removed gives the room.
+/// A Barracks whose Peacekeeper waits at 0% for Unit Control says so under the unit, until it starts.
+/// Player 1's Deployment Center (1) and Barracks (2) with 200 Peacekeepers (3 to 202), the cap, far off;
+/// one of them removed gives the room.
 #[test]
 fn a_waiting_barracks_says_what_it_waits_for() {
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(30); 16].join("\n"))
@@ -152,9 +152,9 @@ fn a_waiting_barracks_says_what_it_waits_for() {
     assert_eq!(shown(t.sim()), ["Training Peacekeeper: 1%", "Queue: 2 / 20"]);
 }
 
-/// Design change 0105: an own constructor shows its construction and its progress, then the building ready to
-/// place. Player 1's Deployment Center (1) constructs a Generator (240 frames at full power: its own +30 power
-/// covers it), which is ready after 240 frames.
+/// An own constructor shows its construction and its progress, then the building ready to place. Player
+/// 1's Deployment Center (1) constructs a Generator (240 frames at full power: its own +30 power covers
+/// it), which is ready after 240 frames.
 #[test]
 fn a_constructor_shows_its_construction_then_its_ready_building() {
     let dc = ObjectId(1);
@@ -179,11 +179,11 @@ fn a_constructor_shows_its_construction_then_its_ready_building() {
     assert_eq!(shown(t.sim()), ["Generator ready to place"]);
 }
 
-/// A Beacon warping in a building shows the building and the Warp In's progress, "frames elapsed /
-/// WarpInTime" (`factions/colonists/economy.md > Warp In > HP/Shields Interpolation`) in whole percent rounded
-/// down, and nothing else (design change 0116: functions start at completion); cancelled, a Beacon again, it
-/// shows nothing. Player 1's Beacon (1) warps in a Robo Portal (4 × 4 tiles centred on it, WarpInTime 640 frames)
-/// ordered in tick 1: at the end of tick 288, 288 frames are done, 45%.
+/// A Beacon warping in a building shows the building and the Warp In's progress
+/// (`factions/colonists/economy.md > Warp In > HP/Shields Interpolation`) in whole percent rounded down,
+/// and nothing else (functions start at completion); cancelled, a Beacon again, it shows nothing. Player
+/// 1's Beacon (1) warps in a Robo Portal (4 × 4 tiles centred on it, WarpInTime 640 frames) ordered in
+/// tick 1: at the end of tick 288, 288 frames are done, 45%.
 #[test]
 fn a_warp_in_shows_its_building_and_its_progress() {
     let beacon = ObjectId(1);
@@ -222,9 +222,9 @@ fn a_warp_in_shows_its_building_and_its_progress() {
     assert_eq!(shown(t.sim()), Vec::<String>::new(), "a Beacon again");
 }
 
-/// `factions/syndicate/tunnel_menus.md > Expansions under construction`: "**The Tunnel meanwhile** shows
-/// the progress". Player 1's Tunnel (1) builds a Hideout (400 frames) in its area from tick 1: its line names the
-/// expansion and its site's progress, a quarter after 100 frames, until the Tunnel's X cancels it.
+/// `factions/syndicate/tunnel_menus.md > Expansions under construction`. Player 1's Tunnel (1) builds a
+/// Hideout (400 frames) in its area from tick 1: its line names the expansion and its site's progress, a
+/// quarter after 100 frames, until the Tunnel's X cancels it.
 #[test]
 fn a_tunnel_shows_the_expansion_it_builds_and_its_progress() {
     let tunnel = ObjectId(1);

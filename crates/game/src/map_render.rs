@@ -1,7 +1,8 @@
-//! The terrain: one mesh for the whole map, never an entity per tile (`docs/architecture/client-architecture-visuals.md > Client architecture >
-//! Visuals`), plus a grid overlay toggled with [`InputAction::ToggleGrid`].
+//! The terrain: one mesh for the whole map, never an entity per tile
+//! (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`), plus a grid overlay toggled
+//! with [`InputAction::ToggleGrid`].
 //!
-//! `core/art_direction.md > Elevation Display`, with placeholder colours until Q0001 settles the art:
+//! `core/art_direction.md > Elevation Display`, with placeholder colours until the art is settled:
 //! - every tile is drawn at its corners' heights, lifted up the screen ([`crate::coords::drawn_position`]): a flat
 //!   tile as one quad, a sloped one as a fan of four triangles around its center, which stands at the mean of its
 //!   corners (the bilinear height there);

@@ -15,8 +15,8 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
     let at = |id| sim.object(id).unwrap().pos;
     let (unit, watcher, hideout, turret) = (at(UNIT), at(WATCHER), at(HIDEOUT), at(TURRET));
     let hidden = Hiding::of(sim.object(HIDEOUT).unwrap());
-    // Player 1's turret as it stands fully lowered in this world (slice M4-S2; design change 0360: from its first
-    // tick), and as it is once raised: the rule's own answers for the two (`Hiding::of`).
+    // Player 1's turret as it stands fully lowered in this world (from its first tick), and as it is once
+    // raised: the rule's own answers for the two (`Hiding::of`).
     let lowered = sim.object(TURRET).unwrap();
     assert_eq!(lowered.popup, Some(sc_sim::popup::PopUp::LOWERED));
     let raised = sc_sim::Object {

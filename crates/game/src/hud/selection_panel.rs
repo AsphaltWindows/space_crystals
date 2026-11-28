@@ -1,16 +1,18 @@
-//! The SelectionPanel (`systems/controls/hud.md > SelectionPanel`): a grid of portraits, one per
-//! selected object, shown while at least two objects are selected; the ActiveGroup's portraits are highlighted. A
-//! click on a portrait follows `> SelectionPanel > Interactions` ([`crate::selection::ControlState::click_portrait`]).
-//! Two or more selected objects are always the player's own.
+//! The SelectionPanel (`systems/controls/hud.md > SelectionPanel`): a grid of portraits, one per selected
+//! object, shown while at least two objects are selected; the ActiveGroup's portraits are highlighted. A
+//! click on a portrait follows `> SelectionPanel > Interactions`
+//! ([`crate::selection::ControlState::click_portrait`]). Two or more selected objects are always the
+//! player's own.
 //!
-//! The portraits are arranged group by group, in the order of the selection's groups ([`Selection::groups`]), which
-//! is the order Tab and Shift-Tab cycle in, and each group's by id: the placeholder of design change 0055 until the
-//! HUD pass. Placeholders until the portraits' art exists: a cell shows the type's shape in its owner's
-//! colour (round Peacekeeper, square Guard, as on the map) over a short label of its type; an unfinished building's
-//! (design change 0185: its own group, after the finished ones of its type) is dimmed as the map dims it while it
-//! transforms (`crate::object_render::transforming_color`). When more objects are
-//! selected than cells fit, the last cell shows how many more there are, highlighted like the ActiveGroup's portraits
-//! when it hides some of them, and does nothing when clicked (the design is silent).
+//! The portraits are arranged group by group, in the order of the selection's groups
+//! ([`Selection::groups`]), which is the order Tab and Shift-Tab cycle in, and each group's by id: the
+//! placeholder of until the HUD pass. Placeholders until the portraits' art exists: a cell shows the
+//! type's shape in its owner's colour (round Peacekeeper, square Guard, as on the map) over a short label
+//! of its type; an unfinished building's (its own group, after the finished ones of its type) is dimmed
+//! as the map dims it while it transforms (`crate::object_render::transforming_color`). When more objects
+//! are selected than cells fit, the last cell shows how many more there are, highlighted like the
+//! ActiveGroup's portraits when it hides some of them, and does nothing when clicked (the design is
+//! silent).
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;

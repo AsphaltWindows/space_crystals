@@ -1,16 +1,14 @@
-//! The end of the game in the client (slice M2-F2; `core/game_rules.md > End of Game`, design changes 0101, 0102,
-//! 0163 and 0164), apart from the stop of the sim (`crate::sim_driver::SimControl::may_step`), the saved replay
-//! (`crate::replay::record`), the spectator's fog (`crate::fog::Sight::new`) and the results screen
-//! ([`super::results`]):
-//! - **The banner** ([`Banner`]): once the game is over, "every player sees Victory or Defeat": Victory for the
-//!   players of the side left standing (`Outcome::winners`), Defeat for everyone else; and when no side is left
-//!   standing, a draw, Draw for every player, the players defeated before it too. A player
-//!   defeated while an ally of theirs plays on sees that they are defeated and spectating; one
-//!   whose side is gone while the game goes on has left for the results screen, and sees no banner until the end,
-//!   which then shows over that screen. The banner is the local player's, so the debug player
-//!   switch (F2) shows each player's.
-//! - **No command input**: a defeated player "can't command anything", and after the end nobody can. The command
-//!   UI's input doesn't run ([`may_command`]); the sim's gate refuses their commands anyway.
+//! The end of the game in the client (`core/game_rules.md > End of Game`), apart from the stop of the sim
+//! (`crate::sim_driver::SimControl::may_step`), the saved replay (`crate::replay::record`), the spectator's fog
+//! (`crate::fog::Sight::new`) and the results screen ([`super::results`]):
+//! - **The banner** ([`Banner`]): once the game is over, every player sees Victory or Defeat: Victory for the players
+//!   of the side left standing (`Outcome::winners`), Defeat for everyone else; and when no side is left standing, a
+//!   draw, Draw for every player, the players defeated before it too. A player defeated while an ally of theirs plays
+//!   on sees that they are defeated and spectating; one whose side is gone while the game goes on has left for the
+//!   results screen, and sees no banner until the end, which then shows over that screen. The banner is the local
+//!   player's, so the debug player switch (F2) shows each player's.
+//! - **No command input**: a defeated player can't command anything, and after the end nobody can. The command UI's
+//!   input doesn't run ([`may_command`]); the sim's gate refuses their commands anyway.
 //!
 //! Placeholders, the design being silent on how the banner looks: its texts, a dark band across the middle of the
 //! world view, and the title's colours and sizes. It never takes the pointer.
@@ -49,9 +47,9 @@ pub enum Banner {
     /// The game is over and nobody won: the last sides were defeated in the same tick. Every
     /// player sees it.
     Draw,
-    /// The player is defeated and the game goes on, with an ally of theirs still playing: they
-    /// watch with their team's vision, and command nothing. Without one they have left for the results screen
-    /// (design change 0164, [`results::has_left`]).
+    /// The player is defeated and the game goes on, with an ally of theirs still playing: they watch with
+    /// their team's vision, and command nothing. Without one they have left for the results screen (design,
+    /// [`results::has_left`]).
     Spectating,
 }
 
@@ -121,8 +119,8 @@ impl Plugin for OutcomePlugin {
     }
 }
 
-/// Whether the local player may give commands: the game isn't over and they aren't defeated
-/// (`core/game_rules.md > On Defeat`, design changes 0101 and 0102).
+/// Whether the local player may give commands: the game isn't over and they aren't defeated (`core/game_rules.md > On
+/// Defeat`).
 pub fn may_command(sim: Res<SimRes>, player: Res<LocalPlayer>) -> bool {
     sim.outcome().is_none() && !sim.player(player.0).is_some_and(Player::is_defeated)
 }

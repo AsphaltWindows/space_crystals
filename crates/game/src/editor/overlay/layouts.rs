@@ -1,11 +1,10 @@
-//! The Starting Layouts in the overlay (slice M2-I, `core/map_editor.md > Starting Layouts`): with the Layout tool,
-//! the other factions' layouts of the edited start position dimmed under the edited one (`> Overlay editing`: "all
-//! factions' starting layouts at the same start position simultaneously, overlaid on each other"; the sim shows the
+//! The Starting Layouts in the overlay (`core/map_editor.md > Starting Layouts`): with the Layout tool, the other
+//! factions' layouts of the edited start position dimmed under the edited one (`> Overlay editing`; the sim shows the
 //! edited faction's own, `crate::editor::layouts::preview_scenario`), the edited layout's objects outlined in the
-//! slot's colour, the build area of its Deployment Center (`> Layout validation`: the Extraction Facility and plates
-//! "must lie within the build area of the Deployment Center placed in the same layout"), and the object about to be
-//! placed, green where it may go and red on the tiles that refuse it. With every tool, the layout objects that break
-//! a rule are outlined in red and a selected one in yellow.
+//! slot's
+//! colour, the build area of its Deployment Center (`> Layout validation`: the Extraction Facility and plates must lie
+//! within it), and the object about to be placed, green where it may go and red on the tiles that refuse it. With every
+//! tool, the layout objects that break a rule are outlined in red and a selected one in yellow.
 
 use std::collections::BTreeSet;
 

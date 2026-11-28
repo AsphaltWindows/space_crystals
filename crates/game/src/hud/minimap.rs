@@ -1,5 +1,5 @@
-//! The Minimap (`systems/controls/hud.md > Minimap`, slice M5-MM, design change 0415): the HUD Bar's leftmost section,
-//! "a small view of the **whole map**", and how clicks on it move the camera and give orders.
+//! The Minimap (`systems/controls/hud.md > Minimap`): the HUD Bar's leftmost section, a small view of the whole map,
+//! and how clicks on it move the camera and give orders.
 //!
 //! - **Where** ([`MinimapFrame`]): the whole map, its aspect kept, as large as fits in the section's content box and
 //!   centred there (letterboxed), on whole physical pixels. One tested function maps each way between a point of the
@@ -13,16 +13,16 @@
 //!   the records), at most [`REDRAWS_PER_SECOND`] times a second while the sim runs, at once while it stands still
 //!   ([`redraw_due`]). The image is written in place under its handle while the frame keeps its size, and replaced by
 //!   a new one, which the node is pointed at, when the size changes.
-//! - **The camera's view** "as a rectangle outline", every frame, after the camera is clamped: a UI node's border
+//! - **The camera's view** as a rectangle outline, every frame, after the camera is clamped: a UI node's border
 //!   ([`CameraOutline`], [`MinimapFrame::camera_rect`]) round the ground the view shows ([`viewed_ground`]), as crisp
 //!   as a line drawn into the image and never waiting for a redraw.
 //! - **Using it** ([`input`]): a left-click or a drag centres the camera on that ground point; a right-click is the
 //!   selection's right-click on that ground point, and while a target command waits a left-click targets it, both
-//!   through the command flow's own functions for a click on the map (`crate::command_ui`, ground only: the designer's
+//!   through the command flow's own functions for a click on the map (`crate::command_ui`, ground only: a
 //!   placeholder). Placement isn't possible from it.
-//! - **Alerts** ([`alerts`], slice M5-MM2, design change 0443, `systems/controls/hud.md > Minimap > Alerts`): a hit on
-//!   one of the player's objects off screen, outside [`viewed_ground`], pings there, a red ring over the image that
-//!   shrinks and fades, at most one an area every 10 s; Space centres the camera on the latest.
+//! - **Alerts** ([`alerts`], `systems/controls/hud.md > Minimap > Alerts`): a hit on one of the player's objects off
+//!   screen, outside [`viewed_ground`], pings there, a red ring over the image that shrinks and fades, at most one an
+//!   area every 10 s; Space centres the camera on the latest.
 //!
 //! Colours and sizes are placeholders.
 
@@ -54,9 +54,8 @@ pub use alerts::{MinimapAlerts, Ping, PingLayer, PingRing, ring_at};
 pub use frame::MinimapFrame;
 pub use input::{MinimapClick, MinimapPointer, MinimapPress};
 
-/// "The fog and object layers are redrawn at most about 15 times a second" (the Director's technical decision for
-/// slice M5-MM): often enough for units to move smoothly at the sim's 16 ticks a second, seldom enough to cost
-/// nothing. A technical constant.
+/// The fog and object layers are redrawn at most about 15 times a second: often enough for units to move smoothly at
+/// the sim's 16 ticks a second, seldom enough to cost nothing. A technical constant.
 pub const REDRAWS_PER_SECOND: f64 = 15.0;
 /// The camera's outline: its width (logical pixels) and colour. Placeholders.
 const OUTLINE_PX: f32 = 1.0;
@@ -340,9 +339,9 @@ impl CameraSource<'_> {
     }
 }
 
-/// `systems/controls/hud.md > Minimap > What it shows`: "The camera's view as a rectangle outline", every frame,
-/// where the camera looks once the frame's pans are clamped: the ground the view shows ([`viewed_ground`]) on the
-/// minimap ([`MinimapFrame::camera_rect`]).
+/// `systems/controls/hud.md > Minimap > What it shows`, every frame, where the camera looks once the
+/// frame's pans are clamped: the ground the view shows ([`viewed_ground`]) on the minimap
+/// ([`MinimapFrame::camera_rect`]).
 fn place_camera_outline(
     source: CameraSource,
     mut view: ResMut<MinimapView>,

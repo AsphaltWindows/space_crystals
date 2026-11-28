@@ -1,34 +1,30 @@
 //! What the local player sees while placing a building (`factions/gdo/structures/deployment_center.md >
 //! ObjectInterfaceState[DeploymentCenter] > AwaitingPlacement`, `factions/gdo/economy.md > ExtractionFacility >
 //! ObjectInterfaceState[ExtractionFacility] > AwaitingPlacement`, `factions/colonists/units/drone.md > Drone
-//! ObjectInterfaceState > W: Deploy`, `factions/colonists/economy.md > Warp In > Warp In Command`; plan decisions T10,
-//! T23), and the buildings ordered but not started. The state itself, its keys and its clicks are the command flow's
+//! ObjectInterfaceState > W: Deploy`, `factions/colonists/economy.md > Warp In > Warp In Command`), and the buildings
+//! ordered but not started. The state itself, its keys and its clicks are the command flow's
 //! (`crate::command_ui::InterfaceState::AwaitingPlacement`); this module only shows it:
-//! - [`ghost`]: "A ghost preview of the building follows the cursor, snapped to the grid", green or red tile by tile
-//!   as the check its builder faces has it now (design change 0093; the Drones' as far as the player knows, design
-//!   change 0120), with the letters of its sides. It is the cursor over the map: no pointer
-//!   shows there (`crate::command_ui::cursor`). A Warp In's ghost stands on its Beacon instead, whatever the cursor
-//!   does, and the pointer shows;
-//! - [`overlay`]: "The player's current GDO build area is highlighted as a semi-transparent overlay on the ground",
-//!   the area only, redrawn only when the area or the map changes; while a GDO constructor
-//!   places its building;
-//! - [`ghost_area`]: the Tier 1 Tunnel Area of a Tunnel ghost, green or red as the check finds it (slice M4-J1,
-//!   design change 0242), within the rings of its later tiers ([`tunnel_areas`]);
+//! - [`ghost`]: a ghost preview of the building follows the cursor, snapped to the grid, green or red tile by tile as
+//!   the check its builder faces has it now (the Drones' as far as the player knows), with the letters of its sides. It
+//!   is the cursor over the map: no pointer shows there (`crate::command_ui::cursor`). A Warp In's ghost stands on its
+//!   Beacon instead, whatever the cursor does, and the pointer shows;
+//! - [`overlay`]: the player's current GDO build area, highlighted as a semi-transparent overlay on the ground, the
+//!   area only, redrawn only when the area or the map changes; while a GDO constructor places its building;
+//! - [`ghost_area`]: the Tier 1 Tunnel Area of a Tunnel ghost, green or red as the check finds it, within the rings of
+//!   its later tiers ([`tunnel_areas`]);
 //! - [`lingering`]: the lingering build ghosts, the sites of the player's pending Deploys and Builds, a Tunnel's with
-//!   its Tier 1 area (`core/entities.md > Placement Validation > Lingering build ghosts`, design change 0125),
-//!   whatever the player does;
-//! - [`tunnel_areas`]: the Tunnel Area display (slices M4-J2 and M4-J3; `factions/syndicate/tunnel_area_and_space.md >
-//!   Tunnel Area display`, design changes 0299 and 0300): the areas of the player's own Tunnels they select, and while
-//!   they place a Tunnel the Tier 2 and Tier 3 rings of its ghost, red where they would block an upgrade; never an
-//!   enemy's area;
-//! - [`recruitment_areas`]: the Recruitment Area display (slice M5-J2; `factions/cults/structures/recruitment_hall.md >
-//!   Recruitment Area display`, design changes 0350 to 0352): the tiles the player's own Halls they select claim, and
-//!   while they place a Hall its area as the Halls they know of would leave it, with its Effectiveness; never an
-//!   enemy's area. The two displays share their mechanics ([`area_overlay`]).
+//!   its Tier 1 area (`core/entities.md > Placement Validation > Lingering build ghosts`), whatever the player does;
+//! - [`tunnel_areas`]: the Tunnel Area display (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`):
+//!   the areas of the player's own Tunnels they select, and while they place a Tunnel the Tier 2 and Tier 3 rings of
+//!   its ghost, red where they would block an upgrade; never an enemy's area;
+//! - [`recruitment_areas`]: the Recruitment Area display (`factions/cults/structures/recruitment_hall.md > Recruitment
+//!   Area display`): the tiles the player's own Halls they select claim, and while they place a Hall its area as the
+//!   Halls they know of would leave it, with its Effectiveness; never an enemy's area. The two displays share their
+//!   mechanics ([`area_overlay`]).
 //!
 //! The ghost and the overlay show only while the local player places a building ([`placing_now`]): in a game mode,
 //! in AwaitingPlacement, with a selection they may command (never once the game is over or they are defeated:
-//! `core/game_rules.md > End of Game`, design change 0101).
+//! `core/game_rules.md > End of Game`).
 
 pub mod area_overlay;
 pub mod ghost;

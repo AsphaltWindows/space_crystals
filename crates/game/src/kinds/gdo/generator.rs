@@ -1,4 +1,4 @@
-//! The Generator (`factions/gdo/economy.md > Generator`): "ObjectInterfaceState: None (info display only)".
+//! The Generator (`factions/gdo/economy.md > Generator`).
 
 use crate::command_ui::interface::templates::PanelTemplate;
 use crate::kinds::ClientKind;

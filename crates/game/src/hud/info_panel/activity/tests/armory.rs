@@ -1,4 +1,4 @@
-//! The Armory's activity lines (slice M5-F2; placeholder wording): who is inside and free, and its TrainingQueue.
+//! The Armory's activity lines (placeholder wording): who is inside and free, and its TrainingQueue.
 
 use sc_sim::{Augmentation, HoldCommand, OrderKind, RecruitKind};
 
@@ -56,10 +56,10 @@ fn armory_with_three() -> sc_sim::testing::TestSim {
     t
 }
 
-/// `factions/cults/structures/armory.md > ArmoryInstanceState` (StoredRecruits, TrainingQueue, CurrentTraining): the
-/// Armory shows how many are inside of its 10 and, kind by kind, how many are free (design change 0337: "the count
-/// inside (unreserved)"); its queue, the entries by name and of its capacity (design change 0347 point 5: the capacity
-/// bounds the queue), and the progress of the front one, a training's or a Release's. The capacity counts the reserved
+/// `factions/cults/structures/armory.md > ArmoryInstanceState` (StoredRecruits, TrainingQueue,
+/// CurrentTraining): the Armory shows how many are inside of its 10 and, kind by kind, how many are free
+/// (design); its queue, the entries by name and of its capacity (point 5: the capacity bounds the queue),
+/// and the progress of the front one, a training's or a Release's. The capacity counts the reserved
 /// Recruits; an Eject All empties the pool.
 #[test]
 fn an_armory_shows_who_is_inside_and_its_training_queue() {

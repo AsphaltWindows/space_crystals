@@ -1,10 +1,10 @@
-//! A falling passenger's parachute (`factions/cults/units/pilgrim.md > Carrying`: "each falls for **3 s** [...] as an
-//! **air target**"; `sc_sim::paradrop`): the passenger is drawn above its landing spot at its fall's height
-//! ([`super::flight::object_lift`]: `sc_sim::paradrop::height` of the flight's height), under a canopy.
+//! A falling passenger's parachute (`factions/cults/units/pilgrim.md > Carrying`; `sc_sim::paradrop`): the passenger is
+//! drawn above its landing spot at its fall's height ([`super::flight::object_lift`]: `sc_sim::paradrop::height` of the
+//! flight's height), under a canopy.
 //!
-//! **Placeholder (not in the design: the look of a falling passenger, Q0001)**: a pale half-disc canopy over the unit's
-//! box with two cords down to it, a child of the visual of every light infantry unit (what a Pilgrim carries), shown
-//! only while the unit falls.
+//! **Placeholder (not in the design: the look of a falling passenger)**: a pale half-disc canopy over the unit's box
+//! with two cords down to it, a child of the visual of every light infantry unit (what a Pilgrim carries), shown only
+//! while the unit falls.
 
 use bevy::prelude::*;
 use sc_sim::defs::UnitBase;

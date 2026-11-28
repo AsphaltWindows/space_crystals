@@ -72,12 +72,13 @@ fn check_fit(map: &Map, spawn: &Spawn) -> Result<(), PlaceProblem> {
     }
 }
 
-/// Whether `spawn` may go where it is on `map`: in the editable part, neutral on a Skirmish Default map, entirely
-/// on the map, on flat ground if its type needs it, and, with the images the map's symmetry generates for it, not
-/// overlapping the footprint of another tile-based spawn or the box of another unit in its layer, nor partly
-/// overlapping an image of itself. The one overlap allowed is the sim's (`ObjectKind::may_overlap`, slice M2-I): an
-/// Extraction Plate onto a Space Crystals Patch that no plate covers yet (another plate there is in the way).
-/// `moving` is the spawn being moved, which doesn't count, and neither do its images.
+/// Whether `spawn` may go where it is on `map`: in the editable part, neutral on a Skirmish Default map,
+/// entirely on the map, on flat ground if its type needs it, and, with the images the map's symmetry
+/// generates for it, not overlapping the footprint of another tile-based spawn or the box of another unit
+/// in its layer, nor partly overlapping an image of itself. The one overlap allowed is the sim's
+/// (`ObjectKind::may_overlap`): an Extraction Plate onto a Space Crystals Patch that no plate covers yet
+/// (another plate there is in the way). `moving` is the spawn being moved, which doesn't count, and
+/// neither do its images.
 pub fn check_placement(map: &MapDef, spawn: &Spawn, moving: Option<usize>) -> Result<(), PlaceProblem> {
     if !map.is_spawn_editable(spawn) {
         return Err(PlaceProblem::Locked);

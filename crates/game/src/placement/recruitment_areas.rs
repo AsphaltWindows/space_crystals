@@ -1,36 +1,34 @@
-//! The Recruitment Area display (slice M5-J2; `factions/cults/structures/recruitment_hall.md > Recruitment Area
-//! display`, design changes 0350, 0351 and 0352, answering Q0107): "as the Tunnel Area display"
-//! (`super::tunnel_areas`), whose mechanics it shares (`super::area_overlay`).
+//! The Recruitment Area display (`factions/cults/structures/recruitment_hall.md > Recruitment Area display`): as the
+//! Tunnel Area display (`super::tunnel_areas`), whose mechanics it shares (`super::area_overlay`).
 //!
-//! - **The preview of a Hall being placed** ([`ghost_preview`]): "**Placing a Hall** shows its 10x10 area: the tiles it
-//!   would claim, the tiles already claimed by your own Halls, the non-Recruitable tiles, and its Effectiveness in %",
-//!   by the sim's rule of claiming (`sc_sim::recruitment::preview`), among the Halls the local player knows of
+//! - **The preview of a Hall being placed** ([`ghost_preview`]): placing a Hall shows its 10x10 area: the tiles it
+//!   would
+//!   claim, the tiles already claimed by your own Halls, the non-Recruitable tiles, and its Effectiveness in %, by the
+//!   sim's rule of claiming (`sc_sim::recruitment::preview`), among the Halls the local player knows of
 //!   ([`known_claimants`]), the Effectiveness as a label by the ghost:
 //!   - their own completed Halls, as they claim now;
-//!   - the other players' completed Halls they see, as they are, or remember, as last seen (design change 0352: "The
-//!     preview reads the player's memory of enemy Halls, not the true state"): a remembered Hall counts until they see
-//!     its place without it, though it may be gone, and a Hall they never saw doesn't (`core/vision.md > Explored`;
-//!     "no information leak"). Nothing of what they don't see reaches the preview: it reads the records of their
+//!   - the other players' completed Halls they see, as they are, or remember, as last seen: a remembered Hall counts
+//!     until they see its place without it, though it may be gone, and a Hall they never saw doesn't
+//!     (`core/vision.md > Explored`). Nothing of what they don't see reaches the preview: it reads the records of their
 //!     sight (`crate::fog::Sight::remembered`) and the objects it shows them (`Sight::sees`);
-//!   - their own Halls not completed yet, "under construction and placed ghosts", in their order of placement:
-//!     the sites in the order they started, before the ghosts in the order they were placed
+//!   - their own Halls not completed yet (under construction and placed ghosts), in their order of placement: the
+//!     sites in the order they started, before the ghosts in the order they were placed
 //!     (`sc_sim::PendingBuild::group`). **Placeholder (not in the design: the sim keeps no time of placement for a
 //!     site, so the sites, already started, rank before every ghost still pending).** Without Shift, the click
 //!     replaces the orders of the Recruits placing, whose ghosts then don't count, as in their placement check
 //!     (`sc_sim::Sim::group_build_check`).
-//! - **The claims of a selected own Hall** ([`selected_claims`]), design change 0373 (answering Q0133): "**A selected
-//!   own Hall** shows its claimed tiles: its **true** claims, matching its InfoPanel's Effectiveness and what it
-//!   produces", the ones it claims in the game (`Sim::claimed_tiles`), which its InfoPanel's Effectiveness counts
-//!   (`crate::hud::info_panel`); "Unlike the placement preview, it may reveal where an unseen enemy Hall took tiles".
-//!   A site claims none (design change 0341: "A Hall under construction claims nothing").
-//! - **Never an enemy's area**: "Enemy Halls' areas are never drawn as areas of their own"; their claims show only as
-//!   the tiles taken from the Hall placed.
+//! - **The claims of a selected own Hall** ([`selected_claims`]): its true claims, matching its InfoPanel's
+//!   Effectiveness and what it produces, the ones it claims in the game (`Sim::claimed_tiles`), which its InfoPanel's
+//!   Effectiveness counts (`crate::hud::info_panel`); unlike the placement preview, it may reveal where an unseen enemy
+//!   Hall took tiles. A site claims none.
+//! - **Never an enemy's area**: enemy Halls' areas are never drawn as areas of their own; their claims show only as the
+//!   tiles taken from the Hall placed.
 //!
-//! It shows in the game modes only. **The look**, **Placeholder (Q0001)** until the art, its colours and z in one place
-//! (below), consistent with the Tunnel Area display's: the tiles tinted on the terrain's surface, by what the preview
-//! finds on them, within the area's outline; a selected Hall's claimed tiles in a selected Tunnel's violet, outlined;
-//! not on the tiles the player hasn't explored, which stay black (`core/vision.md > Unexplored`), nor off the map. One
-//! mesh, under one handle, rebuilt in place only when what it shows, the unexplored tiles among it or the map changed.
+//! It shows in the game modes only. **The look**, **Placeholder (the art)**, its colours and z in one place (below),
+//! consistent with the Tunnel Area display's: the tiles tinted on the terrain's surface, by what the preview finds on
+//! them, within the area's outline; a selected Hall's claimed tiles in a selected Tunnel's violet, outlined; not on the
+//! tiles the player hasn't explored, which stay black (`core/vision.md > Unexplored`), nor off the map. One mesh, under
+//! one handle, rebuilt in place only when what it shows, the unexplored tiles among it or the map changed.
 
 use std::collections::HashSet;
 
@@ -57,10 +55,11 @@ use crate::map_render::MapView;
 use crate::selection::{ControlStates, Selection};
 use crate::shapes::ColorMesh;
 
-/// The tints of the previewed area's tiles (**Placeholder (Q0001)**): those the Hall would claim green, as a valid
-/// ghost area; those an own completed Hall has in a selected Tunnel's violet ([`OWN_FILL`]), brighter; those an own
-/// Hall not completed yet has in the lingering ghosts' blue (`super::lingering`); those another player's Hall has red,
-/// as a Tunnel ring's blocked cells ([`BLOCKED_FILL`]: "shown as unclaimable"); the non-Recruitable ones dark.
+/// The tints of the previewed area's tiles (**Placeholder (Q0001)**): those the Hall would claim green,
+/// as a valid ghost area; those an own completed Hall has in a selected Tunnel's violet ([`OWN_FILL`]),
+/// brighter; those an own Hall not completed yet has in the lingering ghosts' blue (`super::lingering`);
+/// those another player's Hall has red, as a Tunnel ring's blocked cells ([`BLOCKED_FILL`]); the
+/// non-Recruitable ones dark.
 pub const CLAIMABLE_FILL: Color = Color::srgba(0.25, 0.95, 0.35, 0.26);
 pub const OWN_TAKEN_FILL: Color = Color::srgba(0.70, 0.45, 1.0, 0.34);
 pub const PENDING_TAKEN_FILL: Color = Color::srgba(0.55, 0.85, 1.0, 0.30);
@@ -103,7 +102,7 @@ pub struct ShownPreview {
 }
 
 impl ShownPreview {
-    /// The Effectiveness label's text. **Placeholder (not in the design: it asks for "its Effectiveness in %", not the
+    /// The Effectiveness label's text. **Placeholder (not in the design: it asks for the Effectiveness in %, not the
     /// wording; the InfoPanel's, `activity::recruitment`, without the tiles).**
     pub fn label(&self) -> String {
         format!("Effectiveness: {}%", self.preview.effectiveness_percent())
@@ -390,11 +389,11 @@ fn label_at(map: &Map, footprint: &Placement) -> Vec3 {
     at.extend(DrawLayer::Overlays.base_z() + LABEL_Z)
 }
 
-/// The point of the ground under the Effectiveness label of a Hall's ghost on `footprint` (space units): north of the
-/// footprint, between it and the area's edge; south of it, as far, where that point would be off the map, which the
-/// view never shows (the camera stays over the map, `crate::camera`): a Hall flush against the north edge or a tile
-/// from it, which design change 0387 lets be placed. **Placeholder (not in the design: where the
-/// Effectiveness shows)**, as [`LABEL_NORTH_GU`].
+/// The point of the ground under the Effectiveness label of a Hall's ghost on `footprint` (space units):
+/// north of the footprint, between it and the area's edge; south of it, as far, where that point would be
+/// off the map, which the view never shows (the camera stays over the map, `crate::camera`): a Hall flush
+/// against the north edge or a tile from it, which lets be placed. **Placeholder (not in the design:
+/// where the Effectiveness shows)**, as [`LABEL_NORTH_GU`].
 fn label_ground(footprint: &Placement) -> Vec2 {
     let center = footprint.center();
     let north = (footprint.origin.y as f32 - LABEL_NORTH_GU) * SU_PER_GU;

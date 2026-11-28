@@ -14,17 +14,18 @@ use crate::input::ControlGroup;
 /// (`sc_sim::orders::MAX_ORDER_UNITS`), so that one command can always carry the whole selection.
 pub const MAX_SELECTED: usize = sc_sim::orders::MAX_ORDER_UNITS;
 
-/// What the selection groups objects by (`> SelectionGroup > Type`): their type, and whether they are finished. A
-/// building still under construction or transformation forms a SelectionGroup of its own, apart from the finished
-/// buildings of its type, "as if it were another type", with its own panel (only Cancel, `crate::command_ui`); when
-/// it completes, it joins the finished group (`> Unfinished buildings form their own group`, design change 0185: the
-/// group key is "(type, finished?)"). Ordered by type (`ObjectKind` order), the finished before the unfinished.
+/// What the selection groups objects by (`> SelectionGroup > Type`): their type, and whether they are
+/// finished. A building still under construction or transformation forms a SelectionGroup of its own,
+/// apart from the finished buildings of its type, with its own panel (only Cancel, `crate::command_ui`);
+/// when it completes, it joins the finished group (`> Unfinished buildings form their own group`: the
+/// group key is "(type, finished?)"). Ordered by type (`ObjectKind` order), the finished before the
+/// unfinished.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct GroupType {
     pub kind: ObjectKind,
-    /// Under construction or transformation, not in operation yet (`sc_sim::Object::is_operational`): a Beacon a Drone
-    /// deploys into, a building warped in from a Beacon, a site an Agent or a Tunnel builds (`sc_sim::Object::is_site`,
-    /// slice M4-J1; design change 0237: "as for a Colonists building being transformed").
+    /// Under construction or transformation, not in operation yet (`sc_sim::Object::is_operational`): a
+    /// Beacon a Drone deploys into, a building warped in from a Beacon, a site an Agent or a Tunnel builds
+    /// (`sc_sim::Object::is_site`).
     pub unfinished: bool,
 }
 
@@ -59,11 +60,11 @@ impl From<ObjectKind> for GroupType {
     }
 }
 
-/// Names a SelectionGroup (`> SelectionGroup`): its type, whether it is finished ([`GroupType`]) and, for an
-/// Ungroupable type (`Groupable = false`), its one instance, since each instance of such a type is a group of its
-/// own. The ActiveGroup is one SelectionGroup, which for an Ungroupable type means one instance (`> Selection >
-/// ActiveGroup`, design change 0048); the client names it by this key. Groups are ordered by it: by type
-/// (`ObjectKind` order), the finished before the unfinished, then by instance.
+/// Names a SelectionGroup (`> SelectionGroup`): its type, whether it is finished ([`GroupType`]) and, for
+/// an Ungroupable type (`Groupable = false`), its one instance, since each instance of such a type is a
+/// group of its own. The ActiveGroup is one SelectionGroup, which for an Ungroupable type means one
+/// instance (`> Selection > ActiveGroup`); the client names it by this key. Groups are ordered by it: by
+/// type (`ObjectKind` order), the finished before the unfinished, then by instance.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct GroupKey {
     pub kind: ObjectKind,
@@ -176,10 +177,10 @@ impl Selection {
         self.members.keys().copied()
     }
 
-    /// The SelectionGroups, in [`GroupKey`] order: the one order in which the SelectionPanel shows them and Tab and
-    /// Shift-Tab cycle them (`> SelectionPanel`, design change 0055: a stable order of the implementation's choosing,
-    /// a placeholder until the HUD pass), a type's unfinished group after its finished one. It doesn't depend on the
-    /// order in which the objects were selected.
+    /// The SelectionGroups, in [`GroupKey`] order: the one order in which the SelectionPanel shows them and
+    /// Tab and Shift-Tab cycle them (`> SelectionPanel`: a stable order of the implementation's choosing, a
+    /// placeholder until the HUD pass), a type's unfinished group after its finished one. It doesn't depend
+    /// on the order in which the objects were selected.
     pub fn groups(&self) -> Vec<SelectionGroup> {
         let mut keyed: Vec<(GroupKey, ObjectId)> =
             self.member_types().map(|(id, ty)| (GroupKey::of(id, ty), id)).collect();
@@ -248,13 +249,15 @@ impl Selection {
         changed
     }
 
-    /// The type object `id` groups as changed in place, to `ty`: its kind (`SimEvent::KindChanged`, plan decision T15:
-    /// a Beacon warping in a building; a mode toggle's press, design change 0198), or whether it is finished (design
-    /// change 0185: a building that completes "joins the finished group"). It stays selected, with the same id, in its
-    /// new type's group. An ActiveGroup that it leaves empty gives way to its new group (`> Selection > ActiveGroup >
-    /// When the ActiveGroup disappears`, design change 0199: "Its members changed type and joined another group [...]
-    /// the group they joined becomes active"); otherwise the ActiveGroup stays ("Any other group change [...] never
-    /// changes the ActiveGroup"). Says whether anything changed.
+    /// The type object `id` groups as changed in place, to `ty`: its kind (`SimEvent::KindChanged`: a Beacon warping in
+    /// a
+    /// building; a mode toggle's press), or whether it is finished (a building that completes joins the finished
+    /// group). It
+    /// stays selected, with the same id, in its new type's group. An ActiveGroup that it leaves empty gives way to its
+    /// new
+    /// group (`> Selection > ActiveGroup > When the ActiveGroup disappears`); otherwise the ActiveGroup stays. Says
+    /// whether
+    /// anything changed.
     pub fn set_type(&mut self, id: ObjectId, ty: GroupType) -> bool {
         let Some(member) = self.members.get_mut(&id) else {
             return false;
@@ -293,12 +296,11 @@ impl Selection {
         changed
     }
 
-    /// `> Selection > Constraints`: ActiveGroup must name an existing group. An ActiveGroup whose last member left
-    /// the selection (it died, or was removed from it) gives way to the next group in Tab order, wrapping around to
-    /// the first (`> Selection > ActiveGroup > When the ActiveGroup disappears`, design change 0199: "the next group
-    /// in Tab order becomes active (the group after it in the SelectionPanel, wrapping around to the first). If no
-    /// group is left, the selection is empty"): the first group after its key ([`Selection::groups`] order). A
-    /// selection that had none, a new one, has its first group active.
+    /// `> Selection > Constraints`: ActiveGroup must name an existing group. An ActiveGroup whose last member
+    /// left the selection (it died, or was removed from it) gives way to the next group in Tab order,
+    /// wrapping around to the first (`> Selection > ActiveGroup > When the ActiveGroup disappears`): the
+    /// first group after its key ([`Selection::groups`] order). A selection that had none, a new one, has its
+    /// first group active.
     fn fix_active(&mut self) {
         match self.active {
             Some(key) if self.exists(key) => {}
@@ -311,9 +313,9 @@ impl Selection {
     }
 }
 
-/// `> ControlGroups`: 10 saved selections. An object may be in several groups; a group never holds an object twice,
-/// and holds only the player's own objects (design change 0056, which the rules see to: `ControlState::assign_group`
-/// and `add_to_group`).
+/// `> ControlGroups`: 10 saved selections. An object may be in several groups; a group never holds an
+/// object twice, and holds only the player's own objects (which the rules see to:
+/// `ControlState::assign_group` and `add_to_group`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ControlGroups {
     /// Each group's objects, in id order.
@@ -374,20 +376,21 @@ impl ControlState {
         interface: InterfaceState::DefaultState,
     };
 
-    /// Drops the objects for which `keep` fails from the selection and the control groups. Says whether anything
-    /// changed. `> ControlState`: an ObjectInterfaceState the removal makes invalid resets to DefaultState; one of an
-    /// ActiveGroup that is gone does (it was its type's, `> ObjectInterfaceState[ObjectEnum]`; `> AwaitingTarget >
-    /// Selection changes while targeting`: "Targeting is only cancelled if the whole ActiveGroup is gone"), the next
-    /// group in Tab order becoming active (design change 0199, [`Selection::remove`]), and the command flow checks the
+    /// Drops the objects for which `keep` fails from the selection and the control groups. Says whether
+    /// anything changed. `> ControlState`: an ObjectInterfaceState the removal makes invalid resets to
+    /// DefaultState; one of an ActiveGroup that is gone does (it was its type's, `>
+    /// ObjectInterfaceState[ObjectEnum]`; `> AwaitingTarget > Selection changes while targeting`), the next
+    /// group in Tab order becoming active (design, [`Selection::remove`]), and the command flow checks the
     /// rest against the game every frame.
     pub fn retain(&mut self, keep: impl FnMut(ObjectId) -> bool) -> bool {
         self.retain_on_map(keep, |_| false)
     }
 
-    /// [`ControlState::retain`], but that the control groups also keep the objects `off_map`: the player's units
-    /// inside a Tunnel Network (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`, design change 0249: a
-    /// unit that enters "stays in its control groups (a recall selects only the members on the map)"; it "leaves the
-    /// selection by entering a building, transport or tunnel", `> Selection`).
+    /// [`ControlState::retain`], but that the control groups also keep the objects `off_map`: the player's units inside
+    /// a
+    /// Tunnel Network (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`): a unit that enters stays in its
+    /// control groups (a recall selects only the members on the map), but leaves the selection by entering a building,
+    /// transport or tunnel (`> Selection`).
     pub fn retain_on_map(
         &mut self,
         mut keep: impl FnMut(ObjectId) -> bool,
@@ -418,14 +421,12 @@ impl ControlState {
 
     /// The selected `units` were pressed with the mode toggle `ability`
     /// (`factions/colonists/units/weapon_conversion.md > A toggle sets a target form`,
-    /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`; design change 0198): "The unit's type, and
-    /// so its SelectionGroup, switches at the press to the target form. The pressed units join the group of that form
-    /// (merging with any units of that form already selected), and that merged group becomes the ActiveGroup", the
-    /// panel back in its DefaultState. Each takes the type the sim switches it to when it applies
-    /// the press (`sc_sim::Ability::switched_kind`), so the panel shows the new group's commands at once, and a second
+    /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`), the panel back in its
+    /// DefaultState. Each takes the type the sim switches it to when it applies the press
+    /// (`sc_sim::Ability::switched_kind`), so the panel shows the new group's commands at once, and a second
     /// press goes to the merged group (until the sim has applied the press,
-    /// `crate::sim_driver::PendingCommands::kind_of` keeps the type the selection's checks find). Says whether anything
-    /// changed.
+    /// `crate::sim_driver::PendingCommands::kind_of` keeps the type the selection's checks find). Says
+    /// whether anything changed.
     pub fn toggle(&mut self, units: &[ObjectId], ability: Ability) -> bool {
         let mut joined = None;
         for &id in units {

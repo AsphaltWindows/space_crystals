@@ -62,9 +62,9 @@ fn the_map_fills_the_section_with_its_aspect_kept() {
     assert_eq!(MinimapFrame::on(size, map(32, 64)).texels, UVec2::new(77, 154));
 }
 
-/// The Director's decision: "one tested function each way: panel pixel to world point, and world point to panel
-/// pixel". There and back again, on a square map and on letterboxed ones: a ground point to the panel and back, a
-/// point of the panel to the ground and back; the map area's corners are the map's.
+/// The Director's decision. There and back again, on a square map and on letterboxed ones: a ground point
+/// to the panel and back, a point of the panel to the ground and back; the map area's corners are the
+/// map's.
 #[test]
 fn the_mappings_go_there_and_back() {
     for (w, h) in [(64, 64), (64, 48), (32, 64)] {

@@ -158,8 +158,8 @@ pub fn lerp_facing(from: f32, to: f32, alpha: f32) -> f32 {
 /// Draw layers in StarCraft 1 order, back to front. Each has its own z band; within a band, z grows with the ground
 /// y, so that southern objects draw in front, and southern terrain over the northern terrain it overlaps on screen.
 /// Ground units draw above the tile-based objects, whatever their depths: a unit is never hidden under a structure,
-/// also while it overlaps its footprint (a unit that appears at a portal's centre and walks out across it, slice
-/// M3-D2's energy doorway). Their selection rings lie between the two.
+/// also while it overlaps its footprint (a unit that appears at a portal's centre and walks out across it). Their
+/// selection rings lie between the two.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum DrawLayer {
     Terrain,

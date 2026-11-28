@@ -113,8 +113,8 @@ fn the_count_of_hidden_portraits_is_highlighted_when_it_hides_the_active_group()
     );
 }
 
-/// Design change 0185: 2 finished Bio Portals and 1 warping in, two groups; the unfinished one's portrait comes
-/// after the finished ones' and is marked, and Tab highlights it alone.
+/// Design: 2 finished Bio Portals and 1 warping in, two groups; the unfinished one's portrait comes after
+/// the finished ones' and is marked, and Tab highlights it alone.
 #[test]
 fn an_unfinished_buildings_portrait_comes_in_a_group_of_its_own() {
     let bio = ObjectKind::BioPortal;

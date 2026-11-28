@@ -1,8 +1,7 @@
-//! A progress bar, the HUD's one piece for it (placeholder look until the art exists, Q0001): a dark track along the
-//! bottom of the node it is spawned in, its fill growing from the left as far as the share done ([`spawn`]), which
-//! [`show`] moves on in place. The CommandPanel's Place buttons carry one while their building is constructed
-//! (`super::command_panel`; design changes 0388 and 0392: "a running progress bar on the button showing the
-//! construction's progress"), the progress the sim's.
+//! A progress bar, the HUD's one piece for it (placeholder look until the art exists): a dark track along the bottom of
+//! the node it is spawned in, its fill growing from the left as far as the share done ([`spawn`]), which [`show`] moves
+//! on in place. The CommandPanel's Place buttons carry one while their building is constructed
+//! (`super::command_panel`), the progress the sim's.
 
 use bevy::prelude::*;
 

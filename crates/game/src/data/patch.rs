@@ -7,9 +7,9 @@
 //! - **`null`** sets a member to `null` (an optional value to none), where RFC 7386 removes the member: every member
 //!   of the rules' and the client's JSON is always there, so a removed member could only mean none.
 //! - **The checks**, each refused with the member's path in the file ([`Refused`]): a member the counterpart doesn't
-//!   have ("unknown field"); a value of another kind of JSON than the counterpart's ("expected a number"); a fraction
-//!   where the counterpart has a whole number ("expected a whole number"); and a number whose sign isn't the
-//!   counterpart's, the rule `Ruleset::check` applies to the rules ("must be positive": a number the built-in data
+//!   have (`unknown field`); a value of another kind of JSON than the counterpart's (`expected a number`); a fraction
+//!   where the counterpart has a whole number (`expected a whole number`); and a number whose sign isn't the
+//!   counterpart's, the rule `Ruleset::check` applies to the rules (`must be positive`: a number the built-in data
 //!   have positive stays positive, one at 0 doesn't go negative, a negative one stays negative), which holds for the
 //!   client's tuning too. A list's members are checked against the counterpart's at the same place, as far as both go.
 

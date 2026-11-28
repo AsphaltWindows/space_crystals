@@ -1,39 +1,34 @@
-//! The resource bar in the top bar (`core/camera.md > HUD Layout`: "Top: Resource bar"): the local player's
-//! resources, as their faction's DisplayHud lists them (`core/entities.md > Player > DisplayHudInfo[Faction]`,
-//! `core/entities.md > Faction > DisplayHud`), read from the sim at the end of the latest tick.
+//! The resource bar in the top bar (`core/camera.md > HUD Layout`): the local player's resources, as their faction's
+//! DisplayHud lists them (`core/entities.md > Player > DisplayHudInfo[Faction]`, `core/entities.md > Faction >
+//! DisplayHud`), read from the sim at the end of the latest tick.
 //!
 //! - **GDO** (`factions/gdo/overview.md > DisplayHud`), left to right:
 //!   - Space Crystals and Supplies, the banks (`Player::crystals`, `Player::supplies`); Supplies stay 0 for now, as
 //!     nothing gathers or costs them;
 //!   - Power as used / available: what the player's structures consume over what they generate (`Sim::power`),
 //!     shown in red while consumption exceeds generation;
-//!   - Unit Control as used / the cap (`Sim::unit_control`, `GdoRules::unit_control_cap`). "Used" counts the units in
-//!     production too, not the ones only queued (design change 0143: "The HUD's 'used' count includes in-production
-//!     units, not merely queued ones"): the sim's one accessor counts them, so the bar follows it without a rule of
-//!     its own.
-//! - **Colonists** (`factions/colonists/overview.md > DisplayHud`; slice M3-C, plan decision T23), left to right:
-//!   - Space Crystals, Alloys, Essence and Flux, the banks (`Player::alloys` and the others, plan decision T21);
-//!     the refined ones stay 0 until refining exists (question Q0043 point 1);
-//!   - Beacon Capacity as used / available (`Sim::army_cap`, plan decision T20): the units and the units in
-//!     production over 5 per Colonists building, at most 200; in red while more is used than
-//!     available (`factions/colonists/overview.md > Beacon Capacity > Over capacity`, design change 0112). No Power:
-//!     the Colonists have none (T21).
-//! - **Syndicate** (`factions/syndicate/overview.md > DisplayHud`; slice M4-B), left to right:
+//!   - Unit Control as used / the cap (`Sim::unit_control`, `GdoRules::unit_control_cap`). Used counts the units in
+//!     production too, not the ones only queued: the sim's one accessor counts them, so the bar follows it without a
+//!     rule of its own.
+//! - **Colonists** (`factions/colonists/overview.md > DisplayHud`), left to right:
+//!   - Space Crystals, Alloys, Essence and Flux, the banks (`Player::alloys` and the others); the refined ones stay 0
+//!     until refining exists;
+//!   - Beacon Capacity as used / available (`Sim::army_cap`): the units and the units in production over 5 per
+//!     Colonists building, at most 200; in red while more is used than available (`factions/colonists/overview.md >
+//!     Beacon Capacity > Over capacity`). No Power: the Colonists have none.
+//! - **Syndicate** (`factions/syndicate/overview.md > DisplayHud`), left to right:
 //!   - Space Crystals and Supplies, the banks (`Player::crystals`, `Player::supplies`: 100 and 1 at the start,
 //!     `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`);
-//!   - Tunnel Space as used / available (`Sim::army_cap`): the units and the units in production (design change
-//!     0143) over min(200, ⌊the unused tunnel-region cells of the player's Tunnels / 4⌋); in red while more is used
-//!     than available (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: "usage is simply displayed over
-//!     capacity (e.g. 12/10)"), as Beacon Capacity is.
-//! - **The Cults** (`factions/cults/overview.md > DisplayHud`; slice M5-C), left to right:
+//!   - Tunnel Space as used / available (`Sim::army_cap`): the units and the units in production over min(200, ⌊the
+//!     unused tunnel-region cells of the player's Tunnels / 4⌋); in red while more is used than available
+//!     (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`), as Beacon Capacity is.
+//! - **The Cults** (`factions/cults/overview.md > DisplayHud`), left to right:
 //!   - Space Crystals, the bank;
-//!   - Unit Control as used / available (`Sim::army_cap`, plan decision T56): the usage of their Recruitment Halls
-//!     and their orphaned units over the sum of their Halls' capacities, each rounded down
-//!     (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`; design change 0341: "Capacity
-//!     is rounded down everywhere"). A Hall's Recruit counts from the start of its production (design change 0342:
-//!     "At 19/20 with a Recruit in production, the HUD shows 20/20"). Over capacity, after a Hall is lost, it reads
-//!     so, as Beacon Capacity does, but not in red: the design gives the Cults' figure no warning ("for display
-//!     purposes only"; design change 0344: "Global total is for display only").
+//!   - Unit Control as used / available (`Sim::army_cap`): the usage of their Recruitment Halls and their orphaned
+//!     units over the sum of their Halls' capacities, each rounded down (`factions/cults/structures/recruitment_hall.md
+//!     > Cults Unit Control HUD Display`). A Hall's Recruit counts from the start of its production. Over capacity,
+//!     after a Hall is lost, it reads so, as Beacon Capacity does, but not in red: the design gives the Cults' figure
+//!     no warning.
 //! - A local player who isn't in the game shows no resources.
 //!
 //! Placeholder look, the design giving none: one ASCII text per figure (the UI font has no other glyphs), with the
@@ -49,8 +44,8 @@ use crate::sim_driver::{LocalPlayer, SimRes};
 const FIGURE_VH: f32 = 2.0;
 /// The space between two figures (placeholder).
 const FIGURE_GAP_VH: f32 = 3.0;
-/// A figure that warns: power in the red, Beacon Capacity or Tunnel Space over capacity (0112,
-/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`); the shade is a placeholder.
+/// A figure that warns: power in the red, Beacon Capacity or Tunnel Space over capacity
+/// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`); the shade is a placeholder.
 pub const ALERT_COLOR: Color = Color::srgb(1.0, 0.35, 0.3);
 
 /// One figure of a DisplayHud: a resource and how it reads. Declared in the order the bar shows them, every faction's
@@ -62,7 +57,7 @@ pub enum ResourceFigure {
     /// `factions/gdo/overview.md > Supplies: current amount` (GDO) and
     /// `factions/syndicate/overview.md > Supplies: current amount` (Syndicate).
     Supplies,
-    /// `factions/gdo/overview.md > Power: used / available` (GDO; design change 0090).
+    /// `factions/gdo/overview.md > Power: used / available` (GDO).
     Power,
     /// `factions/gdo/overview.md > Unit Control: current used / 200` (GDO).
     UnitControl,
@@ -137,8 +132,8 @@ impl ResourceFigure {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Reading {
     pub text: String,
-    /// Shown as a warning, in [`ALERT_COLOR`]: power in the red, Beacon Capacity or Tunnel Space
-    /// over capacity (0112, `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`).
+    /// Shown as a warning, in [`ALERT_COLOR`]: power in the red, Beacon Capacity or Tunnel Space over capacity
+    /// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`).
     pub alert: bool,
 }
 

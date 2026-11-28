@@ -1,11 +1,9 @@
-//! The door arrows (`core/entities.md > Entrance and exit (production and research buildings)`, design changes 0390
-//! and 0394): "while placing a building (AwaitingPlacement), its ghost shows an **arrow at each doorway**: an arrow
-//! **pointing in** at an entrance, an arrow **pointing out** at an exit, and a **two-way arrow** at a single door used
-//! both ways (e.g. the Cults Garrison, the GDO Bunker). The arrows sit at the doorway's position on its side and **turn
-//! and flip with the ghost** [...]. **The same arrows show on a placed building while it is selected** [...]. This
-//! applies to every faction's buildings with entrances or exits (including those that release units through an exit
-//! side, e.g. the GDO Barracks)." The placement ghost draws them (`crate::placement::ghost`), and so do the selected
-//! buildings (`crate::selection::doors`), both from [`door_arrows`].
+//! The door arrows (`core/entities.md > Entrance and exit (production and research buildings)`): while placing a
+//! building, its ghost shows an arrow at each doorway (in at an entrance, out at an exit, two-way at a single door used
+//! both ways), turning and flipping with the ghost; the same arrows show on a placed building while it is selected. The
+//! placement ghost draws them (`crate::placement::ghost`), and so do the selected buildings
+//! (`crate::selection::doors`),
+//! both from [`door_arrows`].
 //!
 //! The doorways are the ones the sim lets units in and out by, from each type's defs, wherever its sides face as it
 //! is placed (`sc_sim::sides`):
@@ -14,27 +12,24 @@
 //! - **the exits** (`sc_sim::production::exit::exit_rule`, a producer's or a holder's): out, at the middle of each exit
 //!   side (`ExitRule::Side`, `ExitRule::Sides`: `sc_sim::Doorway`). A door that is both, the Garrison's one door
 //!   (`ExitRule::AtOnce` on its entrance side), is two-way;
-//! - **a portal's energy doorway** (`ExitRule::Centre`): portals "don't use exit sides" (`core/entities.md > Exit
+//! - **a portal's energy doorway** (`ExitRule::Centre`): portals don't use exit sides (`core/entities.md > Exit
 //!   Doorway`), their units leaving the centre through an open side (`factions/colonists/structures/README.md > Portal
 //!   Exits (energy doorway)`): out, at the middle of each open side. **Placeholder (not in the design: where a
 //!   portal's arrows stand, its doorway being at the centre)**;
-//! - **the Airstrip's runway** (`ExitRule::Runway`, slice M5-N7; `factions/cults/structures/airstrip.md > Placeholder
-//!   stats`: "EntranceSide B (Recruits walk in); a finished aircraft is placed **directly on the runway** and takes off
-//!   along it toward C"): in at B, its entrance, out at C, the end its aircraft take off toward, which is also the
-//!   doorway its Recruits leave by, on the ground (`exit_rule`: the holder's exit). **Placeholder (not in the design:
-//!   an aircraft takes off along the whole runway, not through a doorway; the arrow out at C reads its way off the
-//!   runway, as the portals' arrows read their open sides)**;
-//! - **a Tunnel's Side A** (`factions/syndicate/tunnels.md`: "two paths: one for entering, one for exiting"): in at the
-//!   entry path, out at the exit path, where the sim takes units in and lets them out (`sc_sim::network::Paths`);
-//! - none for a building whose units stay in the Tunnel Network (`ExitRule::Network`, the Hideout's: "units released
-//!   underground (e.g. Syndicate Tunnels) are not covered by this rule", `core/entities.md > Exit Doorway`), nor for a
-//!   type whose defs give it no doorway (the Gunworks and the Machine Shop, whose entrance and exit the design gives,
-//!   take no units in yet: `factions/cults/structures/gunworks.md`, "Until its research is designed [...] Recruits
-//!   can't enter it").
+//! - **the Airstrip's runway** (`ExitRule::Runway`; `factions/cults/structures/airstrip.md > Placeholder stats`): in at
+//!   B, its entrance, out at C, the end its aircraft take off toward, which is also the doorway its Recruits leave by,
+//!   on the ground (`exit_rule`: the holder's exit). **Placeholder (not in the design: an aircraft takes off along the
+//!   whole runway, not through a doorway; the arrow out at C reads its way off the runway, as the portals' arrows read
+//!   their open sides)**;
+//! - **a Tunnel's Side A** (`factions/syndicate/tunnels.md`): in at the entry path, out at the exit path, where the sim
+//!   takes units in and lets them out (`sc_sim::network::Paths`);
+//! - none for a building whose units stay in the Tunnel Network (`ExitRule::Network`, the Hideout's;
+//!   `core/entities.md > Exit Doorway`), nor for a type whose defs give it no doorway (the Gunworks and the Machine
+//!   Shop, whose entrance and exit the design gives, take no units in yet: `factions/cults/structures/gunworks.md`).
 //!
-//! The look, a placeholder until the art: a flat arrow on the ground just outside the side, along the way
-//! units go: its head at the wall for an entrance, away from it for an exit, at both ends for a two-way door; blue in,
-//! amber out, white both ways.
+//! The look, a placeholder until the art: a flat arrow on the ground just outside the side, along the way units go: its
+//! head at the wall for an entrance, away from it for an exit, at both ends for a two-way door; blue in, amber out,
+//! white both ways.
 
 use bevy::prelude::*;
 use sc_sim::defs::ExitRule;

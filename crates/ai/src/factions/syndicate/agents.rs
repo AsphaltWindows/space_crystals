@@ -1,20 +1,21 @@
-//! The Syndicate's Agents (`factions/syndicate/units/agent.md > Gathering`; `super` module docs, step 1): out of the
-//! Tunnel Network, to their jobs, and the Hideouts' rally point for the Agent each finishes next.
+//! The Syndicate's Agents (`factions/syndicate/units/agent.md > Gathering`; `super` module docs, step 1):
+//! out of the Tunnel Network, to their jobs, and the Hideouts' rally point for the Agent each finishes
+//! next.
 //!
 //! - **Out of the network** ([`eject`]): an Agent free in the Tunnel Network (one that finished a Tunnel,
-//!   `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: "the Agent is inside the Tunnel
-//!   Network, available for redeployment from any Tunnel") comes out of the Tunnel of the field that has the fewest
-//!   Agents ([`neediest`]), and a unit that fights out of the Tunnel nearest the staging point
-//!   (`factions/syndicate/tunnel_menus.md > EjectMenu`).
-//! - **Jobs** ([`Agents::jobs`]): an Agent standing idle on the map gathers Supplies at the station while the player
-//!   has fewer runners than it wants and its fields have the Agents they want, else Space Crystals at the patch of the
-//!   field that has the fewest Agents (`super::Field`). A runner no longer wanted goes to a field, and so does one
-//!   Agent a tick of a field that has more than [`AGENTS_PER_HATCH`] while another has fewer (slice A2d: the Agents of
-//!   a field whose patches ran out find the next patches nearest them, which may be another field's).
-//! - **The rally point** ([`rally`]): while an Agent is at the front of a Hideout's queue, the Hideout rallies on its
-//!   job's target, which the Agent gathers as it comes out (`factions/syndicate/structures/README.md > Tunnel
-//!   Expansions > Rally Point Behavior`: "e.g. an Agent rallied on a crystal patch gathers"): the patch of the field
-//!   that has the fewest Agents while the fields want Agents, else the station.
+//!   `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`) comes out of the Tunnel
+//!   of the field that has the fewest Agents ([`neediest`]), and a unit that fights out of the Tunnel
+//!   nearest the staging point (`factions/syndicate/tunnel_menus.md > EjectMenu`).
+//! - **Jobs** ([`Agents::jobs`]): an Agent standing idle on the map gathers Supplies at the station while
+//!   the player has fewer runners than it wants and its fields have the Agents they want, else Space
+//!   Crystals at the patch of the field that has the fewest Agents (`super::Field`). A runner no longer
+//!   wanted goes to a field, and so does one Agent a tick of a field that has more than
+//!   [`AGENTS_PER_HATCH`] while another has fewer (the Agents of a field whose patches ran out find the
+//!   next patches nearest them, which may be another field's).
+//! - **The rally point** ([`rally`]): while an Agent is at the front of a Hideout's queue, the Hideout
+//!   rallies on its job's target, which the Agent gathers as it comes out
+//!   (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`): the patch of
+//!   the field that has the fewest Agents while the fields want Agents, else the station.
 
 use std::collections::BTreeMap;
 

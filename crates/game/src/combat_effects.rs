@@ -1,28 +1,24 @@
-//! Placeholder combat feedback (`systems/combat.md`; the art waits on Q0001): a short tracer from the attacker to its
-//! target for each attack that takes effect (`SimEvent::Attacked`), a Syndicate laser's red ([`ShotStyle`], design
-//! change 0207); a TailDisjointed shot's to the spot it locked, whether it struck something there or missed
-//! (`SimEvent::Missed`, slice M5-O3: the Gunner's, "Visually still an instant gunshot"); HP bars over damaged and
-//! selected objects, with a
-//! shield bar above the HP bar of an object that has Shields (`systems/combat.md > Shields > Display`, slice M3-B,
-//! design change 0148: "a shield bar sits directly above the HP bar"; its styling waits for the HUD pass) and (slice
-//! M5-N4a) an energy bar under it of an object that has an energy pool (a Disciple's, [`hp_bars`]), an
-//! aircraft's ammo pips under that (a Hornet's missiles left, [`HpBar::ammo`]), a tank bar under them for
-//! each tank of a unit that has tanks (a Shadebringer's Sludge, [`HpBar::tanks`]), a Supply Chopper's carried Supplies
-//! as pips under those ([`HpBar::supplies`]), a carrier's passenger pips over its bars, to its owner (a
-//! Subterranean Transport's, [`HpBar::passengers`]), and a fading marker
-//! where an object died (`SimEvent::Died`; or was crushed, `SimEvent::Crushed`). Slice M4-O adds the
-//! projectiles in flight
-//! ([`projectiles`], from `SimEvent::ProjectileLaunched`, plan decision T52), each in its thrower's style (the
-//! Grenadier's grenade, slice M4-U), and the blasts where they land ([`blasts`], `SimEvent::Blast`). The shots
-//! of the units inside a Garrison leave from its footprint's edge nearest their targets, where the sim says they do
-//! (`SimEvent::Attacked::from`), each in the style of the weapon it fires there ([`occupant_form`]). Beside
-//! the HP bar's place of each unit with a buff, a mark of each of its buffs ([`buffs`]). A missile flies flat
-//! from its shooter's muzzle to its target's body, nose first ([`ShotStyle::Missile`]), a homing one along the path the
-//! sim steers it ([`projectiles::homing_missiles`]), and where a single-target projectile lands an impact puff shows
-//! ([`blasts`]), where a missile bursts a ring of its radius in its shooter's colour; on the target of each
-//! Target Lock of the player's own units, a reticle ([`locks`]). Where a Prayer-mobile casts, its Inspire's
-//! circle or its Suppress's arc, fading ([`casts`]); the units they took in carry their buffs' marks ([`buffs`]).
-//! A Laser Battery's constant thin beam to its target while it fires ([`beams`]), its surges the tracers.
+//! Placeholder combat feedback (`systems/combat.md`): a short tracer from the attacker to its target for each attack
+//! that takes effect (`SimEvent::Attacked`), a Syndicate laser's red ([`ShotStyle`]); a TailDisjointed shot's to the
+//! spot it locked, whether it struck something there or missed (`SimEvent::Missed`: the Gunner's); HP bars over damaged
+//! and selected objects, with a shield bar above the HP bar of an object that has Shields (`systems/combat.md >
+//! Shields > Display`; its styling waits for the HUD pass) and an energy bar under it of an object that has an energy
+//! pool (a Disciple's, [`hp_bars`]), an aircraft's ammo pips under that (a Hornet's missiles left, [`HpBar::ammo`]), a
+//! tank bar under them for each tank of a unit that has tanks (a Shadebringer's Sludge, [`HpBar::tanks`]), a Supply
+//! Chopper's carried Supplies as pips under those ([`HpBar::supplies`]), a carrier's passenger pips over its bars, to
+//! its owner (a Subterranean Transport's, [`HpBar::passengers`]), and a fading marker where an object died
+//! (`SimEvent::Died`; or was crushed, `SimEvent::Crushed`). The projectiles in flight ([`projectiles`], from
+//! `SimEvent::ProjectileLaunched`), each in its thrower's style (the Grenadier's grenade), and the blasts where they
+//! land ([`blasts`], `SimEvent::Blast`). The shots of the units inside a Garrison leave from its footprint's edge
+//! nearest their targets, where the sim says they do (`SimEvent::Attacked::from`), each in the style of the weapon it
+//! fires there ([`occupant_form`]). Beside the HP bar's place of each unit with a buff, a mark of each of its buffs
+//! ([`buffs`]). A missile flies flat from its shooter's muzzle to its target's body, nose first
+//! ([`ShotStyle::Missile`]), a homing one along the path the sim steers it ([`projectiles::homing_missiles`]), and
+//! where a single-target projectile lands an impact puff shows ([`blasts`]), where a missile bursts a ring of its
+//! radius in its shooter's colour; on the target of each Target Lock of the player's own units, a reticle ([`locks`]).
+//! Where a Prayer-mobile casts, its Inspire's circle or its Suppress's arc, fading ([`casts`]); the units they took in
+//! carry their buffs' marks ([`buffs`]). A Laser Battery's constant thin beam to its target while it fires
+//! ([`beams`]), its surges the tracers.
 //!
 //! Everything is one vertex-coloured, alpha-blended mesh in the overlays layer, rebuilt every frame while anything
 //! shows. Effects age by the sim's ticks plus the render alpha, so a QA screenshot of a tick (alpha 1) always shows
@@ -33,26 +29,19 @@
 //! the drawing code here is where a path crosses the viewer's Visible tiles ([`visible_spans`]) and how long each
 //! effect lasts:
 //! - **A shot** shows only along the parts of its path over tiles Visible to the player ([`visible_spans`],
-//!   [`shot_spans`]; `core/vision.md > Attacks from outside vision`, design change 0177: "a shot fired from the fog at
-//!   your unit is seen coming out of the fog edge, which shows its direction"), **with no exception** (design change
-//!   0293, answering Q0083 point 4): "every shot, tracer or projectile, whoever fires it and at whatever, is drawn
-//!   **only over your Visible tiles**". The attacker itself is the sim's to reveal (`sc_sim::vision::reveal`):
-//!   revealed, it shows like any object the player sees, and its shots still come out of the fog edge. 0293 replaced
-//!   the exception of design changes 0206 and 0244, which drew a revealed attacker's shots at the
-//!   player's own objects whole, from the attacker to the target.
+//!   [`shot_spans`]; `core/vision.md > Attacks from outside vision`), with no exception: every shot, whoever fires it
+//!   and at whatever, is drawn only over the player's Visible tiles. The attacker itself is the sim's to reveal
+//!   (`sc_sim::vision::reveal`): revealed, it shows like any object the player sees, and its shots still come out of
+//!   the fog edge.
 //! - **A death marker** only on a Visible tile or for one of the player's own objects, and **an HP bar** only over an
 //!   object the player sees (`Sight::sees`): placeholder rules, the design is silent. Neither ever shows for an object
-//!   hidden from the player (`sc_sim::vision::Hiding`: a Hideout under a blast, plan decision T52: "nothing is drawn
-//!   for a hidden victim"; the `Hiding` its death carries, `SimEvent::Died::hiding`), and no hit is drawn for any
-//!   victim.
-//! - **A projectile** only while its point on the ground is over a Visible tile, whoever threw it ([`shows_flight`],
-//!   design change 0293: "you see only the visible part of its projectiles"); **a blast** only while the tile under
-//!   its centre is Visible ([`shows_blast`]).
+//!   hidden from the player (`sc_sim::vision::Hiding`: a Hideout under a blast; the `Hiding` its death carries,
+//!   `SimEvent::Died::hiding`), and no hit is drawn for any victim.
+//! - **A projectile** only while its point on the ground is over a Visible tile, whoever threw it ([`shows_flight`]);
+//!   **a blast** only while the tile under its centre is Visible ([`shows_blast`]).
 //!
 //! A tracer's glow and a projectile's body are in the colour of their shooter's owner, even one the viewer doesn't see
-//! (`core/vision.md > Attacks from outside vision`: "a shot is always drawn in the **shooter's player colour**, even
-//! when the viewer doesn't see the shooter", design change 0357, answering Q0090 as built). Placeholder (Q0001): the
-//! look.
+//! (`core/vision.md > Attacks from outside vision`). Placeholder (the art): the look.
 
 pub mod beams;
 pub mod blasts;
@@ -81,8 +70,9 @@ pub use blasts::{Blast, shows_blast};
 pub use casts::{CastFlash, shows_cast};
 pub use projectiles::{Flight, shows_flight};
 
-/// An attack that took effect in `tick` (`SimEvent::Attacked`), from and to the ground points of both units then; a
-/// TailDisjointed one's to the spot it locked, where it struck or missed (`SimEvent::Missed`, slice M5-O3).
+/// An attack that took effect in `tick` (`SimEvent::Attacked`), from and to the ground points of both
+/// units then; a TailDisjointed one's to the spot it locked, where it struck or missed
+/// (`SimEvent::Missed`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tracer {
     pub tick: Tick,
@@ -109,14 +99,13 @@ pub struct Tracer {
 /// (`crate::kinds::ClientKind::shot`), which says which weapons are lasers of which colour, and which throw grenades.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum ShotStyle {
-    /// A pale tracer inside a glow in the shooter's colour: every shot but a Syndicate laser's (placeholder, Q0001).
+    /// A pale tracer inside a glow in the shooter's colour: every shot but a Syndicate laser's (placeholder).
     Tracer,
-    /// A red laser: design change 0207 (`factions/syndicate/units/README.md`): "every Syndicate laser-shooting unit
-    /// and structure (Guard, Laser Battery, Laser Turret) fires a **red** laser", whoever owns it.
+    /// A red laser: (`factions/syndicate/units/README.md`), whoever owns it.
     RedLaser,
-    /// A grenade (`factions/syndicate/units/grenadier.md`, slice M4-U): no laser, and no shot either: a projectile,
-    /// drawn in flight as a lobbed grenade, its fuse lit ([`projectiles`]), that takes effect by its blast, never as
-    /// a `SimEvent::Attacked`). Placeholder look.
+    /// A grenade (`factions/syndicate/units/grenadier.md`): no laser, and no shot either: a projectile, drawn
+    /// in flight as a lobbed grenade, its fuse lit ([`projectiles`]), that takes effect by its blast, never
+    /// as a `SimEvent::Attacked`). Placeholder look.
     Grenade,
     /// A missile (`factions/gdo/units/rocketman.md`): no tracer either, a projectile, drawn in flight nose first
     /// with its exhaust lit, flying flat from its shooter's muzzle to its target's body ([`projectiles`]), and up to an
@@ -178,27 +167,30 @@ pub struct HpBar {
     /// The share of its MaxShields its Shields fill (`Object::shields`), if it has Shields.
     pub shields: Option<f32>,
     /// The share of its maximum its energy fills (`sc_sim::energy::of`), if it has an energy pool: a
-    /// Disciple's; an illusion's parent's, live (`sc_sim::Sim::energy_shown`; design change 0452).
+    /// Disciple's; an illusion's parent's, live (`sc_sim::Sim::energy_shown`).
     pub energy: Option<f32>,
-    /// An aircraft's ammo, the rounds it has left and the most it carries (`sc_sim::aircraft`): a Hornet's
-    /// missiles, "Ammo: **5 missiles**" (`factions/gdo/units/hornet.md > AttackAttributes`), shown as pips under its
-    /// bars, one a round (plan §GH1: "the Hornet's ammo pips"). Placeholder (not in the design: Q0001's art direction).
+    /// An aircraft's ammo, the rounds it has left and the most it carries (`sc_sim::aircraft`): a Hornet's missiles
+    /// (`factions/gdo/units/hornet.md > AttackAttributes`), shown as pips under its bars, one a round. Placeholder (not
+    /// in
+    /// the design: the art direction).
     pub ammo: Option<(u32, u32)>,
-    /// A unit's tanks (`sc_sim::patches`), in `PatchKind::ALL`'s order, each its type has with the share of
-    /// its capacity left and whether its toggle is on (`factions/syndicate/units/shadebringer.md > Charges and
-    /// recharging`: "**Each charge is a tank** that **drains while its toggle is on**"): a Shadebringer's Sludge, and
-    /// its Cover. Shown as bars under the others, each in its kind's colour, brighter while on (plan
-    /// §SB: "the tank bars"). Placeholder (not in the design: Q0001's art direction).
+    /// A unit's tanks (`sc_sim::patches`), in `PatchKind::ALL`'s order, each its type has with the share of its
+    /// capacity
+    /// left and whether its toggle is on (`factions/syndicate/units/shadebringer.md > Charges and recharging`): a
+    /// Shadebringer's Sludge, and its Cover. Shown as bars under the others, each in its kind's colour, brighter while
+    /// on.
+    /// Placeholder (not in the design: the art direction).
     pub tanks: [Option<(f32, bool)>; 2],
     /// The Supplies a Supply Chopper carries, if any (`sc_sim::supply_run::carried`;
-    /// `factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`), shown as pips under its bars, one a
-    /// Supply, at most [`SUPPLY_PIPS`]. Placeholder (not in the design: Q0001's art direction).
+    /// `factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`), shown as pips under its bars,
+    /// one a Supply, at most [`SUPPLY_PIPS`]. Placeholder (not in the design: the art direction).
     pub supplies: Option<u32>,
     /// A carrier's places taken and its capacity (`sc_sim::carry`, `Sim::room`): the Subterranean Transport's
-    /// passengers of its 4 ("**Capacity 4** infantry",
-    /// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`), shown to its owner as pips over its
-    /// bars, one a place (plan §ST1: "the passenger pips"; `systems/mechanics/carrying.md > Passengers`: "**one pip
-    /// per passenger**, **to its owner only**"). Placeholder (not in the design: Q0001's art direction).
+    /// passengers of
+    /// its 4 (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`), shown to its owner as pips
+    /// over
+    /// its bars, one a place (`systems/mechanics/carrying.md > Passengers`). Placeholder (not in the design: the art
+    /// direction).
     pub passengers: Option<(u32, u32)>,
 }
 
@@ -240,12 +232,11 @@ fn shows(sim: &Sim, tick: Tick, ticks: u32) -> bool {
 /// `selected`, at its interpolated position, among those `sight` sees. Out of its MaxHP and MaxShields now: a
 /// transforming object's interpolated ones (`Object::max_hp`, `Object::max_shields`), an augmented
 /// unit's with its Augmentations (`Object::max_hp_with`). An object with an energy pool has its energy bar
-/// with its HP bar: Placeholder (not in the design, which says nothing of energy's display: the plan's "an energy bar
-/// under the HP bar"), so shown when the HP bar is, energy short of its maximum not counting as damage. An
+/// with its HP bar: Placeholder (not in the design, which says nothing of energy's display), so shown when the HP bar
+/// is, energy short of its maximum not counting as damage. An
 /// aircraft's ammo pips alike: shown with its HP bar, ammo short of its maximum not counting as damage. An
 /// illusion, which has no energy of its own, shows its parent's, live, to every player who sees it
-/// (`sc_sim::Sim::energy_shown`; design change 0452: "an illusion's energy bar and InfoPanel always show its
-/// **parent's current energy**, live"), as a Disciple's bar would. A unit's tank bars alike, as the energy
+/// (`sc_sim::Sim::energy_shown`), as a Disciple's bar would. A unit's tank bars alike, as the energy
 /// bar: shown with its HP bar, to every player who sees the unit, a tank short of full not counting as damage.
 /// A Supply Chopper's Supplies alike, while it carries some.
 /// A carrier's passenger pips alike, shown with its HP bar, but to its owner alone, and to everyone while the
@@ -287,12 +278,11 @@ pub fn hp_bars(
         .collect()
 }
 
-/// The parts of the straight path from `from` to `to` (ground points, su) that lie over tiles `sight` shows Visible,
-/// as fractions of the path, 0 at `from` and 1 at `to`, in order (`core/vision.md > Attacks from outside vision`,
-/// design change 0177: "a shot, tracer or projectile is visible to a player only along the part of its path that
-/// crosses tiles Visible to that player"). The path is cut where it crosses a tile's edge, and each piece shows with
-/// its tile: one span `(0, 1)` over Visible tiles only, none over no Visible tile. A shot's whole path, its tiles
-/// looked up once each: no cost beyond the few tiles a shot crosses.
+/// The parts of the straight path from `from` to `to` (ground points, su) that lie over tiles `sight`
+/// shows Visible, as fractions of the path, 0 at `from` and 1 at `to`, in order (`core/vision.md >
+/// Attacks from outside vision`). The path is cut where it crosses a tile's edge, and each piece shows
+/// with its tile: one span `(0, 1)` over Visible tiles only, none over no Visible tile. A shot's whole
+/// path, its tiles looked up once each: no cost beyond the few tiles a shot crosses.
 pub fn visible_spans(sight: &Sight, from: Vec2, to: Vec2) -> Vec<(f32, f32)> {
     let mut cuts = vec![0.0, 1.0];
     for (a, b) in [(from.x, to.x), (from.y, to.y)] {
@@ -324,9 +314,7 @@ pub fn visible_spans(sight: &Sight, from: Vec2, to: Vec2) -> Vec<(f32, f32)> {
 /// How `sight` shows the shot of `tracer` now: for `tuning`'s `FeedbackTuning::tracer_ticks`, as
 /// its sighting reaches the player (`crate::viewer_events`): the [`visible_spans`] of its path, all of it while the fog
 /// doesn't apply; none once it has faded. The same for every shot, a revealed attacker's at the player's own objects
-/// included (design change 0293, answering Q0083 point 4: "No exceptions ... every shot, tracer or projectile, whoever
-/// fires it and at whatever, is drawn only over your Visible tiles"; it replaced design change 0244's whole path for
-/// those).
+/// included.
 pub fn shot_spans(sim: &Sim, sight: &Sight, tracer: &Tracer, tuning: &ClientTuning) -> Vec<(f32, f32)> {
     if !shows(sim, tracer.tick, tuning.feedback.tracer_ticks) {
         return Vec::new();
@@ -338,18 +326,19 @@ pub fn shot_spans(sim: &Sim, sight: &Sight, tracer: &Tracer, tuning: &ClientTuni
     }
 }
 
-/// Whether `sight` shows `death`, as its sighting reaches the player (`crate::viewer_events`): one of the player's own
-/// objects, or on a Visible tile; and, while the fog applies, never one that was hidden from the player as it died
-/// (`SimEvent::Died::hiding`: a Hideout that a blast killed unseen, plan decision T52).
+/// Whether `sight` shows `death`, as its sighting reaches the player (`crate::viewer_events`): one of the
+/// player's own objects, or on a Visible tile; and, while the fog applies, never one that was hidden from
+/// the player as it died (`SimEvent::Died::hiding`: a Hideout that a blast killed unseen).
 pub fn shows_death(sight: &Sight, death: &DeathMarker) -> bool {
     death.seen.perceived_by(sight) == Perception::Whole
 }
 
-/// The bars of `o`, its HP `fraction` full and its Shields and its energy as `(shields, energy)` have them: over a
-/// unit, clear of its silhouette's corners however it turns, as wide as the silhouette; over a tile-based object,
-/// along the top edge of its footprint, as wide as the footprint (slice M3-K2: before, a structure's bars were a
-/// unit's, inside it). As `look` sizes them: `bar_gap` over the corners or the footprint, at least `bar_min_width`
-/// wide, `bar_height` high; a shield bar as high, right above the HP bar, their frames shared.
+/// The bars of `o`, its HP `fraction` full and its Shields and its energy as `(shields, energy)` have
+/// them: over a unit, clear of its silhouette's corners however it turns, as wide as the silhouette; over
+/// a tile-based object, along the top edge of its footprint, as wide as the footprint (before, a
+/// structure's bars were a unit's, inside it). As `look` sizes them: `bar_gap` over the corners or the
+/// footprint, at least `bar_min_width` wide, `bar_height` high; a shield bar as high, right above the HP
+/// bar, their frames shared.
 fn hp_bar(map: &Map, o: &Object, alpha: f32, bars: (f32, (Option<f32>, Option<f32>)), look: &LookTuning) -> HpBar {
     let (fraction, (shields, energy)) = bars;
     let pos = o.prev_pos.lerp(o.pos, alpha);

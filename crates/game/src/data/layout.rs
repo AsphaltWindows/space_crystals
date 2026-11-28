@@ -1,21 +1,23 @@
-//! Which data file holds which part of the rules or of the client's tuning ([`Layout`]), as the modules hold
-//! them (plan decision T66):
+//! Which data file holds which part of the rules or of the client's tuning ([`Layout`]), as the modules
+//! hold them:
 //!
-//! - `defs/<faction>/units/<object>.json` and `defs/<faction>/structures/<object>.json`: an object type's def
-//!   (`Ruleset::defs`), by its faction and whether it is a unit or a building, its file named after the kind in snake
-//!   case (`Peacekeeper`'s `defs/gdo/units/peacekeeper.json`); one that is neither, the GDO's Mine, in its
-//!   faction's folder, `defs/gdo/mine.json`; a type of no faction's in `defs/map/<object>.json`. So each file mirrors
-//!   its def module, `crates/sim/src/defs/<faction>/{units,structures}/<object>.rs`, `defs/<faction>/<object>.rs` and
-//!   `crates/sim/src/defs/map/<object>.rs` (the kind registry, `sc_sim::defs`), but for the forms a kind turns into,
-//!   which have a file of their own beside the module they share (`peacekeeper_shielded.json`);
-//! - `defs/<faction>.json`: a faction's own rules (`Ruleset::factions`: the Cults' with their technologies and
-//!   abilities);
+//! - `defs/<faction>/units/<object>.json` and `defs/<faction>/structures/<object>.json`: an object type's
+//!   def (`Ruleset::defs`), by its faction and whether it is a unit or a building, its file named after
+//!   the kind in snake case (`Peacekeeper`'s `defs/gdo/units/peacekeeper.json`); one that is neither, the
+//!   GDO's Mine, in its faction's folder, `defs/gdo/mine.json`; a type of no faction's in
+//!   `defs/map/<object>.json`. So each file mirrors its def module,
+//!   `crates/sim/src/defs/<faction>/{units,structures}/<object>.rs`, `defs/<faction>/<object>.rs` and
+//!   `crates/sim/src/defs/map/<object>.rs` (the kind registry, `sc_sim::defs`), but for the forms a kind
+//!   turns into, which have a file of their own beside the module they share
+//!   (`peacekeeper_shielded.json`);
+//! - `defs/<faction>.json`: a faction's own rules (`Ruleset::factions`: the Cults' with their
+//!   technologies and abilities);
 //! - `defs/bases/<base>.json`: a unit base (`Ruleset::bases`);
 //! - `tuning/<system>.json`: a system's tunables (`Ruleset::tuning`, `sc_sim::tuning`);
 //! - `client/<module>.json`: the client's feel tunables (`crate::tuning::ClientTuning`).
 //!
-//! The layout is read off the JSON of the built-in rules and tuning, so a kind, a base, a faction or a module that a
-//! later slice adds has its file with no change here.
+//! The layout is read off the JSON of the built-in rules and tuning, so a kind, a base, a faction or a
+//! module that a later slice adds has its file with no change here.
 
 use std::collections::BTreeMap;
 

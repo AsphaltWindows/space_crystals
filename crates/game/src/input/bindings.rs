@@ -245,9 +245,9 @@ impl Bindings {
 
 /// The defaults: `core/camera.md > Panning`, `systems/controls/selection.md` (`> MapClickSelection`,
 /// `> SelectionPanel > Interactions`, `> AwaitingTarget`, `> GroupCycling`, `> ControlGroups > Default keys`,
-/// `> CommandPanel > Grid Layout`), `systems/controls/commands.md > Unit Command` (design changes 0002, 0010 and
-/// 0011) and `systems/controls/hud.md > Minimap > Alerts` (Space, design change 0443), and placeholder debug and replay
-/// playback keys; then the map editor's, which its F1 help lists (the design gives none).
+/// `> CommandPanel > Grid Layout`), `systems/controls/commands.md > Unit Command` and `systems/controls/hud.md >
+/// Minimap > Alerts` (Space), and placeholder debug and replay playback keys; then the map editor's, which its F1 help
+/// lists (the design gives none).
 impl Default for Bindings {
     fn default() -> Self {
         use Binding::{DoubleTap, Modifiers as Held, Press, Wheel};
@@ -271,7 +271,7 @@ impl Default for Bindings {
             (A::ToggleSelection, Held(Modifiers::SHIFT)),
             (A::SelectSameType, Held(Modifiers::CTRL)),
             (A::CenterOnObject, Held(Modifiers::ALT)),
-            // `systems/controls/hud.md > Minimap > Alerts`: "Jump to the latest alert: Space".
+            // `systems/controls/hud.md > Minimap > Alerts`.
             (A::JumpToAlert, Press(key(KeyCode::Space))),
             // Placeholder: the design has no debug keys.
             (A::DebugSwitchPlayer, Press(key(KeyCode::F2))),
@@ -282,8 +282,8 @@ impl Default for Bindings {
             (A::ReplayStep, Press(key(KeyCode::Period))),
             (A::ReplaySlower, Press(key(KeyCode::Minus))),
             (A::ReplayFaster, Press(key(KeyCode::Equal))),
-            // The design's placeholder keys: `core/camera.md > Window Mode` ("F11 or Alt+Enter") and
-            // `core/game_rules.md > Playtest menu (temporary)` (F10).
+            // The design's placeholder keys: `core/camera.md > Window Mode` and `core/game_rules.md > Playtest menu
+            // (temporary)` (F10).
             (A::ToggleFullscreen, Press(key(KeyCode::F11))),
             (A::ToggleFullscreen, Press(key(KeyCode::Enter).with(Modifiers::ALT))),
             (A::PlaytestMenu, Press(key(KeyCode::F10))),

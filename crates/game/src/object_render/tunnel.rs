@@ -1,23 +1,20 @@
-//! The Tunnel's placeholder look by tier (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`, design
-//! changes 0224 and 0248; drawing only, until the art direction, Q0001), over its structure body
-//! (`super::structures`), on the sides its orientation turns them to (`sc_sim::sides`). Clockwise from the top in the
-//! default orientation, A is the entrance and exit, B the crystal hatch, C the back wall and D the Supplies hatch
-//! (0248, correcting 0224's C and D):
-//! - **Side A**, "two paths: one for entering, one for exiting": two strips from the edge in, "narrow and
-//!   shaggy-looking" at Tier 1 (ragged dirt), "wider and well paved" at Tiers 2 and 3. They lie on the half nearer B,
-//!   the exit, and the half nearer D, the entry, drawn alike, where the sim lets units out and in
-//!   (`sc_sim::network::Paths`, slice M4-C).
-//! - **Sides B and D**, each "a hatch": a framed square at the edge, B's in the crystals' cyan, D's in the Supplies'
+//! The Tunnel's placeholder look by tier (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`; drawing only,
+//! until the art direction), over its structure body (`super::structures`), on the sides its orientation turns them to
+//! (`sc_sim::sides`). Clockwise from the top in the default orientation, A is the entrance and exit, B the crystal
+//! hatch, C the back wall and D the Supplies hatch:
+//! - **Side A**: two paths, one for entering, one for exiting: two strips from the edge in, narrow and shaggy-looking
+//!   at
+//!   Tier 1 (ragged dirt), wider and well paved at Tiers 2 and 3. They lie on the half nearer B, the exit, and the half
+//!   nearer D, the entry, drawn alike, where the sim lets units out and in (`sc_sim::network::Paths`).
+//! - **Sides B and D**, each a hatch: a framed square at the edge, B's in the crystals' cyan, D's in the Supplies'
 //!   amber (the map resources' colours, `super::resources`). Side C, the back wall, has no mark. Each is drawn on its
-//!   hatch square, "1 grid square, near the middle of the side" (design change 0255 point 6): the sim's
-//!   (`sc_sim::economy::drop_off::hatch_offset`, slice M4-D), the middle square farther from Side A, where the Agents
-//!   deliver.
-//! - **Tier 3**, "two horizontal circular sliding doors, one for flying units entering and one for flying units
-//!   exiting": two split discs on the roof "over the matching path halves" (design change 0251 point 11), the exit's
-//!   on the half nearer B and the entry's on the half nearer D, where the sim lets aircraft out and in (slice M6-SD:
-//!   `sc_sim::network::Paths::air_exit`, `Paths::air_entry`, `Tunnel::air_door_offset_su` either side of the centre,
-//!   halfway between Sides A and C), each the size of the sim's door (`Tunnel::air_door_radius_su`), clear of the
-//!   paths, the hatches and the tag.
+//!   hatch square, 1 grid square near the middle of the side: the sim's (`sc_sim::economy::drop_off::hatch_offset`),
+//!   the middle square farther from Side A, where the Agents deliver.
+//! - **Tier 3**: two horizontal circular sliding doors, one for flying units entering and one for flying units
+//!   exiting: two split discs on the roof over the matching path halves, the exit's on the half nearer B and the
+//!   entry's on the half nearer D, where the sim lets aircraft out and in (`sc_sim::network::Paths::air_exit`,
+//!   `Paths::air_entry`, `Tunnel::air_door_offset_su` either side of the centre, halfway between Sides A and C), each
+//!   the size of the sim's door (`Tunnel::air_door_radius_su`), clear of the paths, the hatches and the tag.
 //!
 //! The tag in the middle names the tier (`crate::kinds::object_label`); nothing here covers it.
 
@@ -55,9 +52,9 @@ impl TunnelLook {
 /// The view directions `sc_sim::sides` lists its letters in: north (+y in the view's world space), east, south, west.
 const FACING: [Vec2; 4] = [Vec2::Y, Vec2::X, Vec2::NEG_Y, Vec2::NEG_X];
 
-/// Side A's paths: how far in they reach from the edge, and how wide they are at Tier 1 and from Tier 2 on, space
-/// units. Their middles are the sim's spots (`sc_sim::network::Paths`: where units go in and come out, slice M4-C),
-/// `tuning::tunnel::Tunnel::path_offset_su` either side of the side's middle.
+/// Side A's paths: how far in they reach from the edge, and how wide they are at Tier 1 and from Tier 2
+/// on, space units. Their middles are the sim's spots (`sc_sim::network::Paths`: where units go in and
+/// come out), `tuning::tunnel::Tunnel::path_offset_su` either side of the side's middle.
 const PATH_LENGTH_SU: f32 = 58.0;
 const TRAIL_SU: f32 = 12.0;
 const PAVED_SU: f32 = 24.0;
@@ -101,8 +98,8 @@ pub(super) fn draw(mesh: &mut ColorMesh, look: TunnelLook, half: Vec2) {
     }
 }
 
-/// How far along its side, which faces `n`, the hatch square of the side lettered `letter` lies from the side's
-/// middle, in the view's axes: the sim's square (`sc_sim::economy::drop_off`, design change 0255 point 6).
+/// How far along its side, which faces `n`, the hatch square of the side lettered `letter` lies from the
+/// side's middle, in the view's axes: the sim's square (`sc_sim::economy::drop_off`, point 6).
 fn along(look: TunnelLook, letter: SideLetter, n: Vec2) -> Vec2 {
     let (w, h) = look.size;
     let Some((dx, dy)) = hatch_offset(look.sides, letter, w, h) else {
@@ -188,7 +185,7 @@ mod tests {
         points.iter().map(|p| Vec2::new(p[0], p[1])).collect()
     }
 
-    /// Design change 0224: a Tunnel's look follows its tier and its sides; nothing else has one.
+    /// A Tunnel's look follows its tier and its sides; nothing else has one.
     #[test]
     fn only_a_tunnel_has_a_look_by_tier_and_sides() {
         let (t1, t3) = (look(1, Rotation::R0), look(3, Rotation::R0));
@@ -211,9 +208,11 @@ mod tests {
         assert!(one != two && two < three, "{one} {two} {three}");
     }
 
-    /// Design change 0248: unturned, with A on top, the hatches are on Sides B (east) and D (west), and Side C, the
-    /// back wall at the bottom, has no mark; Side A's paths lie on its halves towards B and D, and the air
-    /// doors over the same halves (0251 point 11), across the middle, clear of the paths and the hatches.
+    /// Unturned, with A on top, the hatches are on Sides B (east) and D (west), and Side C, the back wall at the
+    /// bottom,
+    /// has no mark; Side A's paths lie on its halves towards B and D, and the air doors over the same halves, across
+    /// the
+    /// middle, clear of the paths and the hatches.
     #[test]
     fn the_hatches_are_on_sides_b_and_d() {
         let drawn = |tier| drawn(tier, Rotation::R0);

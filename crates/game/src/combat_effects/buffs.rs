@@ -1,15 +1,11 @@
-//! The marks of the buffs under way (plan §N5: "a buff marker on affected units";
-//! `factions/cults/structures/shrine.md > Abilities`: "qualifying units inside the area when the ability is cast
-//! receive the buff for its duration and keep it even if they leave the area"): beside the place of its HP bar, right
-//! of it, a mark for each buff a unit has (`sc_sim::Object::buffs`), in its abilities' order, whether its bars show or
-//! not. Health regeneration's is a green cross, Energy regeneration's a violet one, the energy bar's
-//! (`super::draw`); the Prayer-mobile's Inspire's a gold chevron pointing up ("+1.5 su/frame MaxSpeed"), its
-//! Suppress's a red X ("can't attack"), on every unit Suppress took in, of any player; the Null Chamber exit
-//! buff's a pale blue diamond, an eye's shape for its "+2 grid units SightRange" (`sc_sim::network::services`);
-//! the sludge's slow a murky green chevron pointing down, Inspire's turned over ("slowed by **Y = 40%**",
-//! `sc_sim::patches`), on every unit the sludge holds back, of any player. Every player who sees the unit sees them, as
-//! its bars: **Placeholder (not in the design: who sees a buff, and its look;
-//! Q0001)**.
+//! The marks of the buffs under way (`factions/cults/structures/shrine.md > Abilities`): beside the place of its HP
+//! bar, right of it, a mark for each buff a unit has (`sc_sim::Object::buffs`), in its abilities' order, whether its
+//! bars show or not. Health regeneration's is a green cross, Energy regeneration's a violet one, the energy bar's
+//! (`super::draw`); the Prayer-mobile's Inspire's a gold chevron pointing up, its Suppress's a red X, on every unit
+//! Suppress took in, of any player; the Null Chamber exit buff's a pale blue diamond, an eye's shape for its sight
+//! range bonus (`sc_sim::network::services`); the sludge's slow a murky green chevron pointing down, Inspire's turned
+//! over (`sc_sim::patches`), on every unit the sludge holds back, of any player. Every player who sees the unit sees
+//! them, as its bars: **Placeholder (not in the design: who sees a buff, and its look)**.
 
 use bevy::prelude::*;
 use sc_sim::buffs::BuffKind;

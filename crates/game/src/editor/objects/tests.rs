@@ -16,8 +16,8 @@ fn tile_spawn(kind: ObjectKind, x: i32, y: i32) -> Spawn {
     Spawn::new(kind, None, SpawnAt::Tile(t(x, y)))
 }
 
-/// A quarter turn swaps a footprint's sides for the snap, the area and the tiles (the Barracks is 3
-/// wide and 2 tall unturned, design change 0079).
+/// A quarter turn swaps a footprint's sides for the snap, the area and the tiles (the Barracks is 3 wide
+/// and 2 tall unturned).
 #[test]
 fn turned_structures_snap_and_cover_their_turned_footprint() {
     let barracks = ObjectKind::Barracks;

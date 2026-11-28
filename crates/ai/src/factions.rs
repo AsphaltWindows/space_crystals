@@ -1,13 +1,13 @@
 //! The faction seam: each faction's computer player is one module of this one, behind [`FactionAi`]
-//! (`core/game_rules.md > Computer players (playtest tool)`: "Their behavior (profiles such as standard, rush and
-//! passive; build orders) is the Director's placeholder"). A faction's module decides what its player builds and
-//! trains, and which of its units fight; the shared layers do the rest: the View (what it knows), the turn (what the
-//! bank still pays in the tick, and the gate's check of every command), the build layer (where a building goes) and the
-//! army layer (the staging point, waves and defense).
+//! (`core/game_rules.md > Computer players (playtest tool)`). A faction's module decides what its player
+//! builds and trains, and which of its units fight; the shared layers do the rest: the View (what it
+//! knows), the turn (what the bank still pays in the tick, and the gate's check of every command), the
+//! build layer (where a building goes) and the army layer (the staging point, waves and defense).
 //!
-//! **Adding a faction's computer player** (slices A2a–c): write its module, `factions/<faction>.rs` (its own files
-//! under `factions/<faction>/`), and set its [`Hook`] there, `HOOK`. Nothing else changes: [`hook`] already names
-//! every faction's module, and the command line refuses a computer player for a faction whose `HOOK` is `None`.
+//! **Adding a faction's computer player**: write its module, `factions/<faction>.rs` (its own files under
+//! `factions/<faction>/`), and set its [`Hook`] there, `HOOK`. Nothing else changes: [`hook`] already
+//! names every faction's module, and the command line refuses a computer player for a faction whose
+//! `HOOK` is `None`.
 
 mod colonists;
 mod cults;

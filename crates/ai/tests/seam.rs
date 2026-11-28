@@ -1,5 +1,5 @@
-//! The faction seam (`sc_ai::factions`): a computer player takes a player's slot only if the player's faction has one,
-//! and says why not otherwise (`core/game_rules.md > Computer players (playtest tool)`: "taking any player's slot").
+//! The faction seam (`sc_ai::factions`): a computer player takes a player's slot only if the player's
+//! faction has one, and says why not otherwise (`core/game_rules.md > Computer players (playtest tool)`).
 
 use sc_ai::{Ai, AiError, Profile, factions};
 use sc_sim::{Faction, GameSetup, PlayerId, Scenario, Sim, scenarios};

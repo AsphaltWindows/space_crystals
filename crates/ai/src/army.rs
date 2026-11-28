@@ -1,30 +1,26 @@
-//! The army layer: where a computer player's army gathers, when and where it attacks, and how it defends (Q0147 point
-//! 2's standard profile: "attacks in waves of about 8 units on the nearest enemy building it knows, then reinforces;
-//! pulls its army home when its base is attacked"; its passive profile "never attacks"). Every rule here is that
-//! placeholder (`core/game_rules.md > Computer players (playtest tool)`: "Their behavior ... is the Director's
-//! placeholder"), its numbers in `crate::tuning::army`. The faction's module says which units fight and which
-//! buildings rally (`FactionAi::fights`, `FactionAi::rallies`).
+//! The army layer: where a computer player's army gathers, when and where it attacks, and how it defends. Every rule
+//! here is a placeholder (`core/game_rules.md > Computer players (playtest tool)`), its numbers in
+//! `crate::tuning::army`. The faction's module says which units fight and which buildings rally (`FactionAi::fights`,
+//! `FactionAi::rallies`).
 //!
 //! - **Staging**: a point between the player's start and the map's centre ([`staging_point`]). The buildings that
 //!   rally send their units there; a unit at home that stands idle elsewhere is sent back.
 //! - **Waves** (a profile that attacks, `Profile::attacks`): once [`FIRST_WAVE_SIZE`] units at home wait at staging,
-//!   they Attack Move together ([`waves`]) to the nearest enemy building the player knows of, seen or remembered (the
-//!   View: "Fair knowledge"), else to the nearest start of an enemy still in the game that no wave has reached. Later
-//!   units form the next wave, of [`WAVE_SIZE`] (or however many have waited [`WAVE_PATIENCE_TICKS`]), which goes to
-//!   the nearest building it knows of too: it reinforces. A faction may send waves of other sizes, or wait for them
-//!   otherwise long (`FactionAi::waves`, [`Waves`]). A wave whose building is
-//!   gone (the player saw it go) retargets at once; one that comes to rest retargets too, giving up a building it
-//!   still knows of there. With no building known and every enemy start reached, it searches the patches near them
-//!   (a GDO's last buildings are often plates), then the ground around them ([`search_points`]; slice A2a, for a Cults
-//!   player's Halls on open land, and since slice A2d in every game, for a Colonists' Beacon or a Syndicate's Tunnel
-//!   away from the patches too); with
-//!   nothing left to search, it goes home and its units are at home again.
+//!   they Attack Move together ([`waves`]) to the nearest enemy building the player knows of, seen or remembered, else
+//!   to the nearest start of an enemy still in the game that no wave has reached. Later units form the next wave, of
+//!   [`WAVE_SIZE`] (or however many have waited [`WAVE_PATIENCE_TICKS`]), which goes to the nearest building it knows
+//!   of too: it reinforces. A faction may send waves of other sizes, or wait for them otherwise long
+//!   (`FactionAi::waves`, [`Waves`]). A wave whose building is gone (the player saw it go) retargets at once; one that
+//!   comes to rest retargets too, giving up a building it still knows of there. With no building known and every enemy
+//!   start reached, it searches the patches near them (a GDO's last buildings are often plates), then the ground around
+//!   them ([`search_points`]; for a Cults player's Halls on open land, a Colonists' Beacon or a Syndicate's Tunnel away
+//!   from the patches too); with nothing left to search, it goes home and its units are at home again.
 //! - **Defense**: when one of the player's buildings loses HP, the units at home (not in a wave) Attack Move to it, and
 //!   go back to staging [`DEFENSE_TICKS`] after the last damage. No wave forms meanwhile.
 //!
 //! Every target is a building the player knows of, a start location, a patch of the map, a point of the ground around
-//! a start (all four known by the rules of fair knowledge), or a point of its own: design change 0402's Verification,
-//! "an AI doesn't attack a building it has never seen or scouted, apart from the known start locations".
+//! a start (all four known by the rules of fair knowledge), or a point of its own: an AI doesn't attack a building it
+//! has never seen or scouted, apart from the known start locations.
 
 mod waves;
 
@@ -323,12 +319,12 @@ pub fn staging_point(view: &View<'_>) -> Option<Vec2> {
     Some(open_near(map, point))
 }
 
-/// The points a wave searches around an enemy's start at `start` once it knows of nothing to attack and has searched
-/// the patches there (`waves`; slice A2a): a square grid of [`SEARCH_STEP_GU`] centred on it, the points within
-/// [`SEARCH_RADIUS_GU`] of it, each moved to the tile of open ground nearest it ([`open_near`]), row by row from the
-/// north and the west, without repeats. They depend only on the map and the start, both known from the start of the
-/// game (`core/game_rules.md > Computer players (playtest tool)`: "It also knows the map and every player's starting
-/// location").
+/// The points a wave searches around an enemy's start at `start` once it knows of nothing to attack and
+/// has searched the patches there (`waves`): a square grid of [`SEARCH_STEP_GU`] centred on it, the
+/// points within [`SEARCH_RADIUS_GU`] of it, each moved to the tile of open ground nearest it
+/// ([`open_near`]), row by row from the north and the west, without repeats. They depend only on the map
+/// and the start, both known from the start of the game (`core/game_rules.md > Computer players (playtest
+/// tool)`).
 pub fn search_points(map: &Map, start: Vec2) -> Vec<Vec2> {
     let steps = (SEARCH_RADIUS_GU / SEARCH_STEP_GU).floor() as i32;
     let radius = gu(SEARCH_RADIUS_GU) * gu(SEARCH_RADIUS_GU);

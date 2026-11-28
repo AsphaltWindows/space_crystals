@@ -137,9 +137,9 @@ fn the_colonists_bar_reads_their_banks_and_beacon_capacity() {
             "Beacon Capacity 5/10"
         ]
     );
-    // Design change 0143: the Drone in production counts, a second one only queued doesn't; with two more Drones,
-    // 7 of 10. Over capacity (`factions/colonists/overview.md > Beacon Capacity > Over capacity`, design change
-    // 0112): the Egress Node lost leaves 7 used of 5, in red.
+    // The Drone in production counts, a second one only queued doesn't; with two more Drones, 7 of 10. Over
+    // capacity (`factions/colonists/overview.md > Beacon Capacity > Over capacity`): the Egress Node lost
+    // leaves 7 used of 5, in red.
     t.at(
         3,
         P1,
@@ -163,11 +163,11 @@ fn the_colonists_bar_reads_their_banks_and_beacon_capacity() {
     assert_eq!(texts(t.sim(), P1)[4], "Beacon Capacity 7/5!");
 }
 
-/// `factions/syndicate/overview.md > DisplayHud` on the Syndicate's starting objects (slice M4-B,
-/// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): Space Crystals 100, Supplies 1, and Tunnel
-/// Space 1/11, the Tunnel's 48 tunnel-region cells less the Hideout's 4 over 4, of which the Agent uses 1. Over
-/// capacity (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: "usage is simply displayed over capacity
-/// (e.g. 12/10)"): with a second Hideout and 11 more Agents, 12/10, in red.
+/// `factions/syndicate/overview.md > DisplayHud` on the Syndicate's starting objects
+/// (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): Space Crystals 100, Supplies 1, and
+/// Tunnel Space 1/11, the Tunnel's 48 tunnel-region cells less the Hideout's 4 over 4, of which the Agent
+/// uses 1. Over capacity (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`): with a second
+/// Hideout and 11 more Agents, 12/10, in red.
 #[test]
 fn the_syndicate_bar_reads_their_banks_and_tunnel_space() {
     use ResourceFigure::{SpaceCrystals, Supplies, TunnelSpace};

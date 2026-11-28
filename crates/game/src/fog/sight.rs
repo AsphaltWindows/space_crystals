@@ -53,11 +53,11 @@ pub struct Revision {
 
 impl<'a> Sight<'a> {
     /// `player`'s sight in `sim`, through the visions they watch if `fog` applies
-    /// ([`FogOfWar::applies`](super::FogOfWar::applies)): their own, and while they are defeated their allies' too
-    /// (design change 0102: "their fog is the union of their allies' vision", [`Sim::allies`]). A reading: their own
-    /// vision stays in the union. Since they own nothing it has no Visible tile, so it adds only what they explored and
-    /// remember themselves, and a defeated player without allies (every player until the sim has teams) keeps their map
-    /// rather than seeing it go black.
+    /// ([`FogOfWar::applies`](super::FogOfWar::applies)): their own, and while they are defeated their
+    /// allies' too (design, [`Sim::allies`]). A reading: their own vision stays in the union. Since they own
+    /// nothing it has no Visible tile, so it adds only what they explored and remember themselves, and a
+    /// defeated player without allies (every player until the sim has teams) keeps their map rather than
+    /// seeing it go black.
     pub fn new(sim: &'a Sim, player: PlayerId, fog: bool) -> Self {
         if sim.player(player).is_some_and(Player::is_defeated) {
             let mut viewers = vec![player];
@@ -68,9 +68,9 @@ impl<'a> Sight<'a> {
         }
     }
 
-    /// `player`'s sight through the visions of `viewers` if `fog` applies: what their union shows (design change
-    /// 0102). A tile is in the best state any of them gives it, an object in the best state of its tiles, and an
-    /// object out of sight of all of them shows as the latest record any of them keeps of it.
+    /// `player`'s sight through the visions of `viewers` if `fog` applies: what their union shows. A tile is
+    /// in the best state any of them gives it, an object in the best state of its tiles, and an object out of
+    /// sight of all of them shows as the latest record any of them keeps of it.
     pub fn watching(sim: &'a Sim, player: PlayerId, viewers: &[PlayerId], fog: bool) -> Self {
         let fog = fog.then(|| {
             let visions = sim.vision().players();
@@ -181,7 +181,7 @@ impl<'a> Sight<'a> {
         self.tile(TilePos::containing(ground))
     }
 
-    /// The best state among the tiles `object` covers, or Visible if revealed (`PlayerVision::object_state`, 0177).
+    /// The best state among the tiles `object` covers, or Visible if revealed (`PlayerVision::object_state`).
     pub fn object(&self, object: &Object) -> VisibilityState {
         match self.fog {
             None => VisibilityState::Visible,
@@ -207,9 +207,9 @@ impl<'a> Sight<'a> {
         })
     }
 
-    /// The record shown in place of object `id` ([`Sight::remembered`]), if any: the latest of the records the
-    /// visions watched keep of it (the first of them on a tie), shown while its footprint's best tile is Explored:
-    /// not while one sees it, nor while none has explored it (Unexplored is "fully black", design change 0159).
+    /// The record shown in place of object `id` ([`Sight::remembered`]), if any: the latest of the records
+    /// the visions watched keep of it (the first of them on a tie), shown while its footprint's best tile is
+    /// Explored: not while one sees it, nor while none has explored it (Unexplored is "fully black").
     pub fn remembered_record(&self, id: ObjectId) -> Option<&'a LastKnown> {
         let latest = self
             .visions()

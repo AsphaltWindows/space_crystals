@@ -7,7 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-/// How often the directory is looked at, seconds (slice M5-X2's brief: "polled every 0.5 s by modification time").
+/// How often the directory is looked at, seconds: polled by modification time.
 pub const POLL_SECONDS: f64 = 0.5;
 
 /// What a directory's files were at a look: each file's path, modification time and length, its folders' included.

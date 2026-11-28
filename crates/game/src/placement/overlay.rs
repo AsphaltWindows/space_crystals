@@ -1,21 +1,20 @@
 //! The build area overlay (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter] >
-//! AwaitingPlacement`: "The player's current GDO build area is highlighted as a semi-transparent overlay on the
-//! ground. The overlay shows the **build area only**"; design change 0093: "one clean shape, which doesn't flicker as
-//! units move"). Whether a tile is valid right now shows on the ghost (`super::ghost`), never here.
+//! AwaitingPlacement`): the player's current GDO build area, highlighted as a semi-transparent overlay on the ground,
+//! the build area only, one clean shape that doesn't flicker as units move. Whether a tile is valid right now shows on
+//! the ghost (`super::ghost`), never here.
 //!
-//! One mesh, under one handle, rebuilt in place only when the local player's build area (`Sim::build_area`), the
-//! tiles of it they haven't explored, or the map under it changed: the overlay keeps the area it last drew and
-//! compares the new one with it (`BuildArea`'s `PartialEq`, as the sim suggests), so it follows every placement and
-//! every loss without redrawing every frame.
+//! One mesh, under one handle, rebuilt in place only when the local player's build area (`Sim::build_area`), the tiles
+//! of it they haven't explored, or the map under it changed: the overlay keeps the area it last drew and compares the
+//! new one with it (`BuildArea`'s `PartialEq`, as the sim suggests), so it follows every placement and every loss
+//! without redrawing every frame.
 //!
-//! The look, placeholders until the art: every tile of the area tinted on the terrain's surface, as the
-//! terrain mesh draws it (tile by tile rather than by `BuildArea::runs`: a run's tiles may slope), and a brighter line
-//! along the area's edge. Building it takes about 0.2 ms for a whole 28 × 28 area (dev profile). It lies in the
-//! terrain's z band like the fog layer and the grid, so the terrain in front hides it and objects stand on it, just
-//! in front of the fog ([`AREA_Z`]): the player sees their whole area, also where the fog is dark (placeholder: the
-//! design doesn't say), but on the tiles they haven't explored, which stay black (`core/vision.md > Unexplored`:
-//! "fully black"; slice M3-J3: M3-K2's walkthrough found the tint turning unexplored ground lake-blue). There the
-//! overlay draws neither tint nor edge, and no edge either where the area goes on into them.
+//! The look, placeholders until the art: every tile of the area tinted on the terrain's surface, as the terrain mesh
+//! draws it (tile by tile rather than by `BuildArea::runs`: a run's tiles may slope), and a brighter line along the
+//! area's edge. Building it takes about 0.2 ms for a whole 28 × 28 area (dev profile). It lies in the terrain's z band
+//! like the fog layer and the grid, so the terrain in front hides it and objects stand on it, just in front of the fog
+//! ([`AREA_Z`]): the player sees their whole area, also where the fog is dark (placeholder: the design doesn't say),
+//! but on the tiles they haven't explored, which stay black (`core/vision.md > Unexplored`). There the overlay draws
+//! neither tint nor edge, and no edge either where the area goes on into them.
 
 use std::collections::HashSet;
 
@@ -232,8 +231,8 @@ mod tests {
 
     use super::*;
 
-    /// Design change 0093: the overlay is the area only, one clean shape: every area tile once, and an edge only
-    /// where the area ends.
+    /// The overlay is the area only, one clean shape: every area tile once, and an edge only where the area
+    /// ends.
     #[test]
     fn the_overlay_is_the_area_and_its_edge() {
         let map = Map::new(20, 20);

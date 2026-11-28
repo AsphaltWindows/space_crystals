@@ -36,8 +36,8 @@ const MAX_WINDOW_SIDE: u32 = 8192;
 pub struct CliOptions {
     pub scenario: Option<String>,
     pub map: Option<PathBuf>,
-    /// `--factions`: the faction of each slot's player, in slot order (plan decision T24); `None` for the default
-    /// setup, a GDO player in every slot.
+    /// `--factions`: the faction of each slot's player, in slot order; `None` for the default setup, a GDO
+    /// player in every slot.
     pub factions: Option<Vec<Faction>>,
     /// `--ai`: the players computers play, each with its profile.
     pub ai: Vec<AiSlot>,
@@ -50,7 +50,7 @@ pub struct CliOptions {
     pub fast: bool,
     /// Debug commands are on unless `--no-debug`.
     pub debug: bool,
-    /// `--unexplored`: the map starts unexplored, not Explored for every player (design change 0416,
+    /// `--unexplored`: the map starts unexplored, not Explored for every player (design,
     /// `SimConfig::start_explored`).
     pub unexplored: bool,
     pub screenshots: Vec<ScreenshotRequest>,
@@ -287,8 +287,7 @@ pub fn into_config(options: CliOptions) -> Result<AppConfig, String> {
         qa.is_active(),
         scenario.name(),
     )?;
-    // `core/camera.md > Window Mode`: "The game starts in borderless full screen by default"; a QA run keeps
-    // its window's size.
+    // `core/camera.md > Window Mode`; a QA run keeps its window's size.
     let fullscreen = display == DisplayMode::Window && !qa.is_active() && !options.windowed;
     let recording_names = if options.record.is_some() {
         RecordingNames::Numbered

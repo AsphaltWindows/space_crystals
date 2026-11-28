@@ -1,10 +1,10 @@
-//! What the local player can select and where it is drawn (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`): picking
-//! by click and by box (`systems/controls/selection.md > MapClickSelection`, `> BoxSelection`) in view space, against
-//! each object's box as it is drawn this frame, lifted by its terrain height (and an air unit's by its flight,
-//! `crate::object_render::body_height`). The live objects the player sees count, and on Explored tiles the records
-//! shown in their place (`fog::Sight::remembered`). What a click may target takes in the records the player may not
-//! select too (design change 0139: remembered structures and objects "can be targeted [...] but are still not
-//! selectable", [`Selectables::target_at`]).
+//! What the local player can select and where it is drawn (`docs/architecture/client-architecture-visuals.md > Client
+//! architecture > Visuals`): picking by click and by box (`systems/controls/selection.md > MapClickSelection`, `>
+//! BoxSelection`) in view space, against each object's box as it is drawn this frame, lifted by its terrain height (and
+//! an air unit's by its flight, `crate::object_render::body_height`). The live objects the player sees count, and on
+//! Explored tiles the records shown in their place (`fog::Sight::remembered`). What a click may target takes in the
+//! records the player may not select too ([`Selectables::target_at`]): remembered structures and objects can be
+//! targeted but are still not selectable.
 
 use bevy::math::{Rect, Vec2};
 use sc_sim::vision::LastKnown;
@@ -74,7 +74,7 @@ pub struct Selectable {
     pub id: ObjectId,
     pub kind: ObjectKind,
     /// A building under construction or transformation, which groups apart from the finished ones of its type
-    /// ([`GroupType`], design change 0185).
+    /// ([`GroupType`]).
     pub unfinished: bool,
     pub relation: Relation,
     /// Where its anchor, its ground position, is drawn (view space).
@@ -253,19 +253,19 @@ impl Selectables {
     }
 
     /// The object a click at the view point `view` picks: of the objects whose drawn box (grown by
-    /// `InputTuning::pick_slop_su`) contains it, the one drawn in front (a unit before a tile-based object, whose layer
-    /// it is drawn above, `crate::object_render::draw_layer`; then the southernmost), then anything but a map resource,
-    /// then the later id. A plate and the patch it covers are drawn as one, and the click selects the plate: the
-    /// covered patch can't be selected on its own (`factions/gdo/economy.md > ExtractionPlate > Selecting a covered
-    /// patch`, design change 0099).
+    /// `InputTuning::pick_slop_su`) contains it, the one drawn in front (a unit before a tile-based object,
+    /// whose layer it is drawn above, `crate::object_render::draw_layer`; then the southernmost), then
+    /// anything but a map resource, then the later id. A plate and the patch it covers are drawn as one, and
+    /// the click selects the plate: the covered patch can't be selected on its own (`factions/gdo/economy.md
+    /// > ExtractionPlate > Selecting a covered patch`).
     pub fn at(&self, view: Vec2) -> Option<&Selectable> {
         pick(self.objects.iter(), view, self.slop)
     }
 
-    /// The object a click at the view point `view` targets (`systems/controls/interface.md > CursorTarget`):
-    /// as [`Selectables::at`] picks, among the objects the player may select and the records it may only target
-    /// (design change 0139: remembered structures and objects "can be targeted by right-click and by targeted
-    /// commands (Attack, Gather, Move to object, rally points), but are still not selectable").
+    /// The object a click at the view point `view` targets (`systems/controls/interface.md > CursorTarget`): as
+    /// [`Selectables::at`] picks, among the objects the player may select and the records it may only target
+    /// (remembered
+    /// structures and objects can be targeted by right-click and by targeted commands, but are still not selectable).
     pub fn target_at(&self, view: Vec2) -> Option<&Selectable> {
         pick(self.objects.iter().chain(&self.targets), view, self.slop)
     }
@@ -294,10 +294,11 @@ impl Selectables {
     }
 
     /// `> MapClickSelection > Ctrl-click`: the own objects of type `group` currently on screen, the world view
-    /// `visible` (view space): own buildings as own units (design change 0410, `> MapClickSelection > Own
-    /// buildings too`), and "of that type" by the SelectionGroup rule, so an unfinished building is of another type
-    /// than the finished ones of its kind ([`GroupType`]). Placeholder bound, unspecified: an object counts as on
-    /// screen while any part of its drawn box is.
+    /// `visible`
+    /// (view space): own buildings as own units (`> MapClickSelection > Own buildings too`), and of that type by the
+    /// SelectionGroup rule, so an unfinished building is of another type than the finished ones of its kind
+    /// ([`GroupType`]). Placeholder bound, unspecified: an object counts as on screen while any part of its drawn box
+    /// is.
     pub fn own_on_screen(&self, group: GroupType, visible: Rect) -> Vec<ObjectId> {
         self.objects
             .iter()
@@ -430,8 +431,7 @@ mod tests {
         assert_eq!(objects.at(east_of_1(0.5)), None);
     }
 
-    /// Design change 0099: a click on a plate's tile selects the plate, never the patch it covers, whichever of
-    /// them came first.
+    /// A click on a plate's tile selects the plate, never the patch it covers, whichever of them came first.
     #[test]
     fn a_click_on_a_covered_patch_picks_its_plate() {
         let tile = Vec2::new(96.0, 96.0);
@@ -461,8 +461,8 @@ mod tests {
         assert_eq!(objects.own_on_screen(peacekeepers, visible), [ObjectId(1), ObjectId(2)]);
     }
 
-    /// Design change 0410: own buildings count as own units do, an unfinished one as another type than the
-    /// finished ones of its kind (`> MapClickSelection > Own buildings too`).
+    /// Own buildings count as own units do, an unfinished one as another type than the finished ones of its
+    /// kind (`> MapClickSelection > Own buildings too`).
     #[test]
     fn own_buildings_on_screen_are_of_their_kind_finished_or_not() {
         let hall = ObjectKind::RecruitmentHall;

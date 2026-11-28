@@ -121,11 +121,10 @@ pub(super) fn track_minimap_pointer(
     pointer.set_if_neq(next);
 }
 
-/// `systems/controls/hud.md > Minimap > Using it`: "Left-click or drag on the minimap: the camera centres on that
-/// point (follows the drag)", at once (`core/camera.md > Window Mode > Centering`): on the ground point under the
-/// cursor, whenever it changes while the press lasts and in the frame of its release, unless the command flow took
-/// the press as a targeting click. The view is centred on the point's [`drawn_position`], and kept on the map
-/// afterwards as every view is (`crate::camera`).
+/// `systems/controls/hud.md > Minimap > Using it`, at once (`core/camera.md > Window Mode > Centering`):
+/// on the ground point under the cursor, whenever it changes while the press lasts and in the frame of
+/// its release, unless the command flow took the press as a targeting click. The view is centred on the
+/// point's [`drawn_position`], and kept on the map afterwards as every view is (`crate::camera`).
 pub(super) fn follow_minimap_press(
     sim: Res<SimRes>,
     mut pointer: ResMut<MinimapPointer>,

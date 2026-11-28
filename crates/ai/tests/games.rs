@@ -1,16 +1,16 @@
-//! AI against AI, headless (slices A1 and A2; `docs/architecture/computer-players.md > Computer players > Tests`): each faction with a
+//! AI against AI, headless (`docs/architecture/computer-players.md > Computer players > Tests`): each faction with a
 //! computer player against itself and the others, each game played and checked by `harness` after every step (the
-//! invariants, the gate, design change 0402's Verification).
+//! invariants, the gate, and that an AI attacks only buildings it knows).
 //!
 //! - **The default run** ([`a_standard_computer_attacks_a_passive_one`], and each faction's own, as
 //!   [`a_standard_cults_computer_attacks_a_passive_one`] and [`a_standard_syndicate_computer_attacks_a_passive_one`]):
 //!   standard against passive of one faction on `dev_skirmish` for [`DEFAULT_RUN`] of game time, with every
 //!   invariant. At the end, the standard player's waves have gone out and fought.
-//! - **The rush's default run** (slice A2d, [`the_rush_attacks_before_standard_would`], for each faction): its rush
-//!   against its passive, the same way; its first wave leaves before standard's would, and fights.
-//! - **The Syndicate's growth** (slice A2d, [`a_standard_syndicate_computer_staffs_a_second_crystal_hatch`]): on
+//! - **The rush's default run** ([`the_rush_attacks_before_standard_would`], for each faction): its rush against its
+//!   passive, the same way; its first wave leaves before standard's would, and fights.
+//! - **The Syndicate's growth** ([`a_standard_syndicate_computer_staffs_a_second_crystal_hatch`]): on
 //!   `maps/playtest.json`, two crystal hatches staffed by 5:00.
-//! - **0402's Verification** ([`computers_attack_only_buildings_they_know`]): standard against standard, where both
+//! - **Known buildings only** ([`computers_attack_only_buildings_they_know`]): standard against standard, where both
 //!   attack, to a defeat; and the check itself, on a planted target ([`an_attack_on_a_building_never_seen_is_caught`]).
 //! - **Determinism** ([`the_same_game_ends_the_same`], and each faction's own, as
 //!   [`the_same_cults_game_ends_the_same`] and [`the_same_syndicate_game_ends_the_same`], and the rush's,
@@ -20,16 +20,15 @@
 //!   its rush against passive and against standard from either slot ([`pairings`]), to a defeat or [`LIMIT`]: standard
 //!   against standard must end in a defeat, and the rush's first wave must leave before standard's in its place
 //!   against the same passive. The Colonists' standard banks less than 500 Space Crystals on average from 3:00 to 10:00
-//!   in their mirror, and the Cults' less than 1,000 against the GDO's passive (the A2d brief). Standard beating a
-//!   passive is wanted, not required: its own faction's within [`STANDARD_BEATS_PASSIVE`], another faction's within
-//!   [`LIMIT`] (the A2 brief's "Wanted"); the report lists whether it did. It prints a table of who won, when, how many
-//!   units each side trained, when its first wave left, its mean bank and
-//!   income from 3:00 to 10:00, and what `Ai::think` cost: `cargo test -p sc_ai --release --test ai games::ai_games --
-//!   --ignored --nocapture`.
-//! - **The Colonists** (slice A2c, [`colonists`]): their default run and determinism.
-//! - **The map explored from the start** (slice M5-S7, design change 0416, `core/vision.md > Starting exploration`):
-//!   the client starts its games so by default, while these games keep the sim's default, unexplored, and `ai_games`
-//!   pins it off for its rows, so that they compare with the earlier ones. One game is played explored
+//!   in their mirror, and the Cults' less than 1,000 against the GDO's passive. Standard beating a passive is wanted,
+//!   not required: its own faction's within [`STANDARD_BEATS_PASSIVE`], another faction's within [`LIMIT`]; the report
+//!   lists whether it did. It prints a table of who won, when, how many units each side trained, when its first wave
+//!   left, its mean bank and income from 3:00 to 10:00, and what `Ai::think` cost: `cargo test -p sc_ai --release
+//!   --test ai games::ai_games -- --ignored --nocapture`.
+//! - **The Colonists** ([`colonists`]): their default run and determinism.
+//! - **The map explored from the start** (`core/vision.md > Starting exploration`): the client starts its games so by
+//!   default, while these games keep the sim's default, unexplored, and `ai_games` pins it off for its rows, so that
+//!   they compare with each other. One game is played explored
 //!   ([`a_standard_computer_beats_a_passive_one_on_a_map_explored_from_the_start`]): the GDO's standard must beat its
 //!   passive.
 
@@ -219,10 +218,10 @@ fn hatches_staffed(sim: &Sim, player: PlayerId) -> Vec<(ObjectId, usize)> {
     staffed
 }
 
-/// Design change 0416: the client starts its games with the map explored (`SimConfig::start_explored`), and a
-/// computer player plays them as any other: the GDO's standard beats its passive on `dev_skirmish` explored from the
-/// start, within [`STANDARD_BEATS_PASSIVE`] as `ai_games` requires of the games without it, the harness checking
-/// every step (the rules' invariants, the gate, 0402's aims: the map explored shows no building).
+/// The client starts its games with the map explored (`SimConfig::start_explored`), and a computer player plays them
+/// as any other: the GDO's standard beats its passive on `dev_skirmish` explored from the start, within
+/// [`STANDARD_BEATS_PASSIVE`] as `ai_games` requires of the games without it, the harness checking every step (the
+/// rules' invariants, the gate, that the map explored shows no building).
 #[test]
 fn a_standard_computer_beats_a_passive_one_on_a_map_explored_from_the_start() {
     let mut scenario = gdo_vs_gdo(scenarios::dev_skirmish());
@@ -363,8 +362,8 @@ fn ai_games() {
         for &a in &with_ai {
             for &b in &with_ai {
                 let mut scenario = with_factions(scenario.clone(), [a, b]);
-                // The map unexplored at the start, as the rows have always been played (design change
-                // 0416 made explored the client's default), so that they compare with master's.
+                // The map unexplored at the start, as the rows have always been played (made explored the client's
+                // default), so that they compare with master's.
                 scenario.setup.config.start_explored = false;
                 for profiles in pairings(a == b) {
                     let ais = [(P1, profiles[0]), (P2, profiles[1])];

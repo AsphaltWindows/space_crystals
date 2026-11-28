@@ -18,10 +18,10 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const P3: PlayerId = PlayerId(3);
 
-/// The objects of [`world`], by id: player 1's unit, its Tunnel and its Hideout (hidden from the others), player 2's
-/// unit, which sees them where they are, player 3's, far off in the east, which sees none of them, and player 1's
-/// Laser Turret, a structure that shoots, lowered in its Tunnel's area with no target (design change
-/// 0360: always a pop-up), so hidden from player 2 as the Hideout is.
+/// The objects of [`world`], by id: player 1's unit, its Tunnel and its Hideout (hidden from the others),
+/// player 2's unit, which sees them where they are, player 3's, far off in the east, which sees none of
+/// them, and player 1's Laser Turret, a structure that shoots, lowered in its Tunnel's area with no
+/// target (always a pop-up), so hidden from player 2 as the Hideout is.
 const UNIT: ObjectId = ObjectId(1);
 const TUNNEL: ObjectId = ObjectId(2);
 const HIDEOUT: ObjectId = ObjectId(3);
@@ -35,9 +35,8 @@ const DEAD: ObjectId = ObjectId(90);
 const GONE: ObjectId = ObjectId(91);
 const HELD: ObjectId = ObjectId(92);
 const HIDDEN_DEAD: ObjectId = ObjectId(93);
-/// A pop-up Laser Turret that died fully lowered (slice M4-S2;
-/// `factions/syndicate/structures/laser_turret.md > Pop-up rules`: "**Hidden only while fully lowered**"): its death
-/// says whom it was hidden from, by `Hiding::of`'s arm for it.
+/// A pop-up Laser Turret that died fully lowered (`factions/syndicate/structures/laser_turret.md > Pop-up
+/// rules`): its death says whom it was hidden from, by `Hiding::of`'s arm for it.
 const LOWERED: ObjectId = ObjectId(94);
 /// Player 1's unit that a crusher crushed in the frame, where player 2 sees: its death is a `Crushed`, which
 /// says where it was as a `Died` does.

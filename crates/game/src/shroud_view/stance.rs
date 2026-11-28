@@ -1,16 +1,15 @@
-//! The channelling stance (`factions/cults/units/disciple.md > Spells > Mirage`: "when the parent Disciple
-//! **starts channelling Shroud**, its illusions **play the same channelling animation**, but make **no cloud** (so a
-//! watching enemy can tell which one is real while it channels)"): a ring at the feet of every unit that stands
-//! channelling, its current order a Shroud (`sc_sim::shroud::stands_channelling`), a Disciple that channels and an
-//! illusion that mirrors its parent's channel drawn alike, so that only the cloud tells them apart. Every player who
-//! sees the unit (`crate::fog::Sight::sees`) sees it, as its body. A violet ring just outside the unit's silhouette,
-//! which swells and settles once a second by the sim's ticks plus the render alpha, so that a QA screenshot of a tick
-//! shows it alike. **Placeholder (not in the design: the animation's look; Q0001)**: the Disciple had no channelling
-//! animation of its own before its illusions needed one to mirror.
+//! The channelling stance (`factions/cults/units/disciple.md > Spells > Mirage`): a ring at the feet of
+//! every unit that stands channelling, its current order a Shroud (`sc_sim::shroud::stands_channelling`),
+//! a Disciple that channels and an illusion that mirrors its parent's channel drawn alike, so that only
+//! the cloud tells them apart. Every player who sees the unit (`crate::fog::Sight::sees`) sees it, as its
+//! body. A violet ring just outside the unit's silhouette, which swells and settles once a second by the
+//! sim's ticks plus the render alpha, so that a QA screenshot of a tick shows it alike. **Placeholder
+//! (not in the design: the animation's look)**: the Disciple had no channelling animation of its own
+//! before its illusions needed one to mirror.
 //!
-//! One vertex-coloured, alpha-blended mesh in the units' decals layer, under the units and over the structures they
-//! stand on, rebuilt every frame while a unit stands so and hidden while none does: no entity per unit
-//! (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`).
+//! One vertex-coloured, alpha-blended mesh in the units' decals layer, under the units and over the
+//! structures they stand on, rebuilt every frame while a unit stands so and hidden while none does: no
+//! entity per unit (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`).
 
 use std::f32::consts::TAU;
 
@@ -24,7 +23,7 @@ use crate::shapes::ColorMesh;
 use crate::sim_driver::RenderAlpha;
 
 /// The ring's colour and opacity, its width and how far outside the unit's silhouette it stands, su, and how much it
-/// swells, a share of its radius (placeholders, Q0001).
+/// swells, a share of its radius (placeholders).
 const COLOR: Srgba = Srgba::rgb(0.62, 0.48, 0.95);
 const ALPHA: f32 = 0.85;
 const WIDTH: f32 = 3.0;

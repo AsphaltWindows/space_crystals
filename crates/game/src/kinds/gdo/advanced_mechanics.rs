@@ -1,6 +1,6 @@
-//! Advanced Mechanics (`factions/gdo/structures/advanced_mechanics.md`, design change 0366, slice M6-GK): a structure,
-//! labelled "AM", the initials of its name, with no panel ("Panel: none yet"). The Deployment Center
-//! constructs it, its BuildMenu\[Advanced\]'s W (`crate::command_ui::interface::templates::gdo::deployment_center`).
+//! Advanced Mechanics (`factions/gdo/structures/advanced_mechanics.md`): a structure, labelled "AM", the
+//! initials of its name, with no panel. The Deployment Center constructs it, its BuildMenu\[Advanced\]'s
+//! W (`crate::command_ui::interface::templates::gdo::deployment_center`).
 
 use crate::command_ui::interface::templates::PanelTemplate;
 use crate::kinds::ClientKind;

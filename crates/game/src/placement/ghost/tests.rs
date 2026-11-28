@@ -7,8 +7,8 @@ fn ghost(placing: Placing, check: PlacementCheck) -> Ghost {
     Ghost::of(placing, TilePos::new(3, 2), check).unwrap()
 }
 
-/// Design change 0093: each tile shows its own validity, and a ghost invalid as a whole is red throughout; the
-/// outline gives the verdict.
+/// Each tile shows its own validity, and a ghost invalid as a whole is red throughout; the outline gives
+/// the verdict.
 #[test]
 fn tiles_are_green_or_red_by_their_rules() {
     let generator = Placing::new(ObjectId(1), ObjectKind::Generator);
@@ -38,9 +38,8 @@ fn tiles_are_green_or_red_by_their_rules() {
     assert!(outside.tiles().all(|t| !outside.tile_is_green(t)));
 }
 
-/// Design change 0079: the Barracks (3 wide, 2 tall, ABAC) shows A on top, B on the right, A at the bottom and C
-/// on the left; turned clockwise it is 2 wide and 3 tall, with B at the bottom. A plate's single tile has no
-/// letters.
+/// The Barracks (3 wide, 2 tall, ABAC) shows A on top, B on the right, A at the bottom and C on the left;
+/// turned clockwise it is 2 wide and 3 tall, with B at the bottom. A plate's single tile has no letters.
 #[test]
 fn side_letters_follow_the_turns() {
     let barracks = Placing::new(ObjectId(1), ObjectKind::Barracks);
@@ -122,9 +121,9 @@ fn the_mesh_lies_on_the_terrain() {
     assert_eq!(ghost_mesh(&map, &sloped).vertex_count(), 3 * 4 + 4 * 3 + 8 * 4);
 }
 
-/// Design change 0119: on the Warp In ghost, "a tile that isn't [Visible] is red", like any tile that breaks a rule.
-/// The Beacon's own sight always covers its footprint (4 grid units; the farthest tile's centre is about 2.1 away),
-/// so a game never shows it: the sim's `a_warp_in_needs_every_tile_visible` checks the rule itself.
+/// On the Warp In ghost, like any tile that breaks a rule. The Beacon's own sight always covers its
+/// footprint (4 grid units; the farthest tile's centre is about 2.1 away), so a game never shows it: the
+/// sim's `a_warp_in_needs_every_tile_visible` checks the rule itself.
 #[test]
 fn a_warp_in_ghost_shows_a_tile_out_of_sight_red() {
     let warp_in = Placing::warp_in(ObjectId(1), ObjectKind::RoboPortal);

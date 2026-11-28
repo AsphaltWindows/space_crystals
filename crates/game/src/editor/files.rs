@@ -169,8 +169,7 @@ mod tests {
 
     /// The map the editor starts with is the creation dialog's default: a 64x48 Skirmish Default map for two with
     /// 180 degree symmetry. Its Starting Layouts start empty, so all it lacks to be played is
-    /// every faction's at each start: the GDO's, the Syndicate's, the Cults' and the Colonists' (0012; plan decisions
-    /// T24 and T63; slices M4-B and M5-B).
+    /// every faction's at each start: the GDO's, the Syndicate's, the Cults' and the Colonists'.
     #[test]
     fn a_new_map_has_the_default_settings() {
         let map = new_map(" ");

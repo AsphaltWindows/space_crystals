@@ -1,15 +1,14 @@
-//! Blasts (plan decision T52): a ring the size of an area attack's circle where its projectile landed
-//! (`SimEvent::Blast`; `systems/combat.md > AoEDamage`: "Damage is uniform across the AoE circle"), flashing and fading
-//! for `FeedbackTuning::blast_ticks`. Placeholder look until the art direction. A missile's burst (a
-//! Rocketman's, normal or locked: design change 0445 made them area damage, of 32 su) is the grenade's blast at its own
-//! radius, its ring in its shooter's colour ([`ring_color`]), and in the air over an aircraft it was fired at
-//! ([`Blast::lift`]). A single-target projectile's landing (radius 0; no type of the game fires one since 0445)
-//! is a small puff where it struck instead, at a body's height over its point, in the air over an aircraft.
+//! Blasts: a ring the size of an area attack's circle where its projectile landed (`SimEvent::Blast`;
+//! `systems/combat.md > AoEDamage`), flashing and fading for `FeedbackTuning::blast_ticks`. Placeholder look until the
+//! art direction. A missile's burst (a Rocketman's, normal or locked: area damage, of 32 su) is the grenade's blast at
+//! its own radius, its ring in its shooter's colour ([`ring_color`]), and in the air over an aircraft it was fired at
+//! ([`Blast::lift`]). A single-target projectile's landing (radius 0; no type of the game fires one) is a small puff
+//! where it struck instead, at a body's height over its point, in the air over an aircraft.
 //!
 //! The fog: a blast shows only while the tile under its centre is Visible to the player ([`shows_blast`]), however far
-//! its ring reaches (a placeholder reading of "where the viewer has vision"; its sighting, `crate::viewer_events`).
-//! What it hit shows nothing of itself: a `SimEvent::Hit` is drawn for no victim, and an object the player doesn't see,
-//! a hidden Hideout under the blast among them, shows no HP bar and no death marker (`super::hp_bars`,
+//! its ring reaches (a placeholder reading of where the viewer has vision; its sighting, `crate::viewer_events`). What
+//! it hit shows nothing of itself: a `SimEvent::Hit` is drawn for no victim, and an object the player doesn't see, a
+//! hidden Hideout under the blast among them, shows no HP bar and no death marker (`super::hp_bars`,
 //! `super::shows_death`).
 
 use bevy::prelude::*;
@@ -24,13 +23,13 @@ use crate::shapes::ColorMesh;
 use crate::tuning::ClientTuning;
 use crate::viewer_events::{Perception, Sighting};
 
-/// The ring's width, su, and its look: a fire's orange round a pale flash (placeholders, Q0001); a missile's
-/// in its shooter's colour ([`ring_color`]).
+/// The ring's width, su, and its look: a fire's orange round a pale flash (placeholders); a missile's in its shooter's
+/// colour ([`ring_color`]).
 const RING_WIDTH: f32 = 4.0;
 const RING: Srgba = Srgba::rgb(1.0, 0.55, 0.15);
 const FLASH: Srgba = Srgba::rgb(1.0, 0.92, 0.7);
 const SEGMENTS: usize = 32;
-/// An impact puff's radius as it starts, su (placeholder, Q0001): it grows to twice that as it fades.
+/// An impact puff's radius as it starts, su (placeholder): it grows to twice that as it fades.
 const PUFF: f32 = 5.0;
 
 /// An area attack that landed in `tick` (`SimEvent::Blast`): its circle's centre, ground space, and radius, su.

@@ -1,5 +1,5 @@
-//! The map resources' placeholder visuals (until the art direction, Q0001, settles them): a Space Crystals patch and a
-//! Supply Delivery Station, each in colours of its own, never an owner's.
+//! The map resources' placeholder visuals (until the art direction settles them): a Space Crystals patch and a Supply
+//! Delivery Station, each in colours of its own, never an owner's.
 
 use bevy::prelude::*;
 

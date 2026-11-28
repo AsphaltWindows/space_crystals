@@ -1,20 +1,19 @@
-//! The results screen (slice M3-V; design change 0164, `core/game_rules.md > End of Game > Defeated before the end (no
-//! team left)`): "a player defeated while the game continues and who has **no undefeated allies** (e.g. in a
-//! free-for-all of 3 or more) **leaves to a results screen** and stops watching; the game goes on for the others."
+//! The results screen (`core/game_rules.md > End of Game > Defeated before the end (no team left)`): a player defeated
+//! while the game continues and who has no undefeated allies (e.g. in a free-for-all of 3 or more) leaves to a results
+//! screen and stops watching; the game goes on for the others.
 //!
-//! - **Who** ([`has_left`]): a player whose whole side, they and their allies (`Sim::allies`), was defeated while
-//!   the game went on. They left in the tick the last of their side fell, and stay on the results screen from then on,
+//! - **Who** ([`has_left`]): a player whose whole side, they and their allies (`Sim::allies`), was defeated while the
+//!   game went on. They left in the tick the last of their side fell, and stay on the results screen from then on,
 //!   after the end too. A side that falls in the last tick of the game never left: its players see the end over the
-//!   world like everyone else (design change 0163: a draw if no side is left). A player defeated while an ally still
-//!   stands watches with their team's vision instead (design change 0102: `crate::fog::Sight::new`, and the outcome
-//!   banner's Spectating, [`super::outcome::Banner`]), and leaves with the last of them. The sim has no teams, so
-//!   today every player defeated before the end leaves at once.
-//! - **What it shows**, a placeholder ("Results screen contents: TBD"): DEFEATED, the player's name and faction, the
-//!   game time and tick of their defeat, and whether the game goes on. It covers everything below the top bar, the
-//!   world view and the HUD Bar, opaque, and takes the pointer, so nothing of the world shows and no click reaches
-//!   it; the top bar stays (the player's name, the tick, a replay's controls). The end of the game shows over it, in
-//!   the outcome banner: Defeat, or Draw, which "every player sees", the players defeated earlier too (design change
-//!   0163).
+//!   world like everyone else (a draw if no side is left). A player defeated while an ally still stands watches with
+//!   their team's vision instead (`crate::fog::Sight::new`, and the outcome banner's Spectating,
+//!   [`super::outcome::Banner`]), and leaves with the last of them. The sim has no teams, so today every player
+//!   defeated before the end leaves at once.
+//! - **What it shows**, a placeholder: DEFEATED, the player's name and faction, the game time and tick of their defeat,
+//!   and whether the game goes on. It covers everything below the top bar, the world view and the HUD Bar, opaque, and
+//!   takes the pointer, so nothing of the world shows and no click reaches it; the top bar stays (the player's name,
+//!   the tick, a replay's controls). The end of the game shows over it, in the outcome banner: Defeat, or Draw, which
+//!   every player sees, the players defeated earlier too.
 //! - **A client state, derived**: the screen shows whenever [`has_left`] holds for the local player, in a game or a
 //!   play-test. The sim runs on as before, and the debug player switch (F2) and a replay's playback show what each
 //!   player would see.
@@ -40,9 +39,9 @@ const TOP_PADDING_VH: f32 = 8.0;
 /// Over the HUD (whose nodes have no z-index of their own), under the outcome banner (`outcome::BANNER_Z`).
 pub const RESULTS_Z: i32 = 3;
 
-/// Design change 0164: whether `player` has left the game for the results screen: they were defeated, and so was
-/// every ally of theirs, the last of them before the game ended or while it goes on ([`left_the_game`]). Never for
-/// a player not in the game.
+/// Whether `player` has left the game for the results screen: they were defeated, and so was every ally
+/// of theirs, the last of them before the game ended or while it goes on ([`left_the_game`]). Never for a
+/// player not in the game.
 pub fn has_left(sim: &Sim, player: PlayerId) -> bool {
     let Some(defeated_at) = sim.player(player).and_then(|p| p.defeated_at) else {
         return false;
@@ -66,8 +65,7 @@ pub fn left_the_game(defeated_at: Tick, allies: impl IntoIterator<Item = Option<
     end.is_none_or(|end| side_fell < end)
 }
 
-/// What the results screen shows a player who left ([`has_left`]). Placeholder contents (design change 0164:
-/// "Results screen contents: TBD").
+/// What the results screen shows a player who left ([`has_left`]). Placeholder contents: the design leaves them open.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Results {
     pub name: String,
@@ -122,7 +120,7 @@ impl Results {
     }
 }
 
-/// The game time of `tick`, minutes and seconds, the seconds rounded down: tick 16 is "0:01", tick 960 "1:00".
+/// The game time of `tick`, minutes and seconds, the seconds rounded down: tick 16 is `0:01`, tick 960 `1:00`.
 pub fn game_time(tick: Tick) -> String {
     let seconds = tick / TICKS_PER_SECOND;
     format!("{}:{:02}", seconds / 60, seconds % 60)
@@ -227,8 +225,8 @@ fn show_results_screen(
 mod tests {
     use super::*;
 
-    /// Design change 0164 without teams: a player defeated while the game goes on leaves at once; one defeated in
-    /// the game's last tick (the draw of design change 0163 among them) never left.
+    /// without teams: a player defeated while the game goes on leaves at once; one defeated in the game's
+    /// last tick (the draw of among them) never left.
     #[test]
     fn a_player_without_allies_leaves_when_defeated_before_the_end() {
         assert!(left_the_game(100, [], None), "the game goes on");
@@ -236,10 +234,9 @@ mod tests {
         assert!(!left_the_game(250, [], Some(250)), "defeated in the last tick");
     }
 
-    /// Design change 0102 is unchanged by 0164: with an ally still standing, a defeated player spectates with their
-    /// team's vision (a 2 v 1 whose first defeat leaves the ally playing), and leaves only once the last of their
-    /// side falls before the end; a side whose last player falls in the last tick never left. The sim has no teams,
-    /// so this is the rule's only test with allies.
+    /// With an ally still standing, a defeated player spectates with their team's vision (a 2 v 1 whose first defeat
+    /// leaves the ally playing), and leaves only once the last of their side falls before the end; a side whose last
+    /// player falls in the last tick never left. The sim has no teams, so this is the rule's only test with allies.
     #[test]
     fn a_player_with_an_ally_standing_spectates_and_leaves_with_the_last_of_them() {
         assert!(!left_the_game(100, [None], None), "2 v 1: the ally plays on");

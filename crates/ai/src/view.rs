@@ -1,23 +1,21 @@
-//! What a computer player knows of the game, and the only way it reads it (`core/game_rules.md > Computer players
-//! (playtest tool)`: "**Fair knowledge**: a computer player sees only what its own objects see and remembers what it
-//! has seen, as the fog of war does for a human player (core/vision.md). It also knows the map and every player's
-//! starting location. It never sees the whole map"; design change 0402: "Its knowledge must go through the same vision
-//! and fog layer a player's client uses").
+//! What a computer player knows of the game, and the only way it reads it (`core/game_rules.md > Computer
+//! players (playtest tool)`).
 //!
-//! A [`View`] holds the game privately: the rest of the crate reads it only through the View's methods, which show
-//! - **its own** objects, the units held off the map included, its banks, Power, army cap and build area, all as they
-//!   are;
-//! - **other players'** objects only while it sees them (`PlayerVision::sees`, as the client draws them) or, for a
-//!   structure, as it remembers them out of its sight (`vision::LastKnown`), never a unit out of its sight
-//!   ([`View::known`]);
-//! - **the map**: its terrain (presets, passability, heights), the neutral objects as the map placed them (known from
-//!   the start, `systems/controls/behaviors.md > PathKnowledge`: "Map-placed objects (crystal patches, Supply Delivery
-//!   Stations) are known from the start"), a patch's amount as last seen, and every player's start location
-//!   ([`Start`]);
-//! - **the gate's checks** a player's client asks: placements (`Sim::placement_check` and the others), casts, and the
-//!   gate itself for the player's own commands ([`View::validate`]). They answer as the client's ghosts do: a tile the
-//!   player doesn't see reports only that ("NotVisible"), and a worker's or a Tunnel's checks go by what its owner
-//!   knows. A computer player validates only commands it built from what the View shows.
+//! A [`View`] holds the game privately: the rest of the crate reads it only through the View's methods,
+//! which show
+//! - **its own** objects, the units held off the map included, its banks, Power, army cap and build area,
+//!   all as they are;
+//! - **other players'** objects only while it sees them (`PlayerVision::sees`, as the client draws them)
+//!   or, for a structure, as it remembers them out of its sight (`vision::LastKnown`), never a unit out
+//!   of its sight ([`View::known`]);
+//! - **the map**: its terrain (presets, passability, heights), the neutral objects as the map placed them
+//!   (known from the start, `systems/controls/behaviors.md > PathKnowledge`), a patch's amount as last
+//!   seen, and every player's start location ([`Start`]);
+//! - **the gate's checks** a player's client asks: placements (`Sim::placement_check` and the others),
+//!   casts, and the gate itself for the player's own commands ([`View::validate`]). They answer as the
+//!   client's ghosts do: a tile the player doesn't see reports only that ("NotVisible"), and a worker's
+//!   or a Tunnel's checks go by what its owner knows. A computer player validates only commands it built
+//!   from what the View shows.
 
 #[cfg(test)]
 mod tests;
@@ -35,9 +33,9 @@ use sc_sim::{
     Vec2,
 };
 
-/// A player's start location (`core/game_rules.md > Computer players (playtest tool)`: a computer player "knows the
-/// map and every player's starting location"): the start of the slot the player takes (`core/map_editor.md > Map
-/// Creation`). The sim doesn't keep the slots; the scenario does ([`Start::all`]).
+/// A player's start location (`core/game_rules.md > Computer players (playtest tool)`): the start of the slot the
+/// player takes (`core/map_editor.md > Map Creation`). The sim doesn't keep the slots; the scenario does
+/// ([`Start::all`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct Start {
     pub player: PlayerId,
@@ -66,9 +64,9 @@ impl Start {
     }
 }
 
-/// What a player knows of an object it doesn't own ([`View::known`]): the object as it is now while the player sees
-/// it, else, for a structure or a resource, as the player last saw it (`core/vision.md > Explored`: "Structures and
-/// resources are shown in their last-known state (may have been destroyed or changed since)").
+/// What a player knows of an object it doesn't own ([`View::known`]): the object as it is now while the
+/// player sees it, else, for a structure or a resource, as the player last saw it (`core/vision.md >
+/// Explored`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Known {
     pub id: ObjectId,

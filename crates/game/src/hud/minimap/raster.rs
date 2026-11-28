@@ -32,8 +32,8 @@ use crate::object_render::player_color;
 pub const KEPT: f32 = 1.0 - EXPLORED_ALPHA;
 /// An Unexplored texel: black (`core/vision.md > Unexplored`).
 pub const UNEXPLORED: [u8; 4] = [0, 0, 0, 255];
-/// A unit's dot: this fraction of the image's longer side, at least [`MIN_DOT_TEXELS`] texels square. Placeholder
-/// sizes (the design: "units as small dots"): 2 texels at 720p, 3 at 1080p.
+/// A unit's dot: this fraction of the image's longer side, at least [`MIN_DOT_TEXELS`] texels square.
+/// Placeholder sizes (the design): 2 texels at 720p, 3 at 1080p.
 const DOT_FRACTION: f32 = 1.0 / 80.0;
 const MIN_DOT_TEXELS: f32 = 2.0;
 

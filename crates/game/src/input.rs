@@ -429,10 +429,10 @@ mod tests {
         assert_eq!(at(400.0, 2.0), vec![InputAction::PanUp]);
     }
 
-    /// Design change 0413's Verification: "Hold the cursor 5 px from an edge (not touching): the map pans",
-    /// within the 8 px margin (`core/camera.md > Panning > Arrow keys and screen edge`); 9 px from it, it doesn't. A
-    /// cursor `d` px from an edge stands on the pixel `d` from it: `d` from the left and top, `size - 1 - d` from the
-    /// right and bottom.
+    /// A cursor held 5 px from an edge (not touching) pans the map, within the 8 px margin (`core/camera.md > Panning >
+    /// Arrow keys and screen edge`); 9 px from it, it doesn't. A cursor `d` px from an edge stands on the pixel `d`
+    /// from
+    /// it: `d` from the left and top, `size - 1 - d` from the right and bottom.
     #[test]
     fn the_map_pans_5_px_from_an_edge_and_not_9() {
         let margin = crate::tuning::camera::BUILTIN.edge_pan_margin_px;

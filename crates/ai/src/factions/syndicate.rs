@@ -182,9 +182,8 @@ impl<'a> Base<'a> {
         let hatches: Vec<(ObjectId, Vec2)> = (tunnels.iter())
             .filter_map(|t| Some((t.id, drop_off::hatch_square(t, Resource::Crystals)?.center())))
             .collect();
-        // Each patch with crystals left, within reach of a hatch, goes to the nearest (ties by id): the one its Agents
-        // deliver to (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, "Which Tunnel": "the own
-        // operational Tunnel whose crystal hatch is nearest").
+        // Each patch with crystals left, within reach of a hatch, goes to the nearest (ties by id): the one its
+        // Agents deliver to (`factions/syndicate/units/agent.md > Gathering > Gathering rules`).
         let reach = gu(FIELD_REACH_GU) * gu(FIELD_REACH_GU);
         let mut nearest: Vec<(ObjectId, f32, ObjectId, Vec2)> = Vec::new();
         for k in view

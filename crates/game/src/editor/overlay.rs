@@ -38,7 +38,7 @@ use crate::platform::SurfaceSize;
 use crate::shapes::ColorMesh;
 use crate::{ClientMode, ClientSystems};
 
-/// Placeholder colours of player slots 1 to 8 (until Q0001 settles the art).
+/// Placeholder colours of player slots 1 to 8 (until the art is settled).
 pub const SLOT_COLORS: [Color; 8] = [
     Color::srgb(0.30, 0.55, 1.00),
     Color::srgb(1.00, 0.35, 0.30),

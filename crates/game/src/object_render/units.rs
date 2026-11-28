@@ -1,10 +1,10 @@
-//! Units' placeholder visuals (until the art direction, Q0001, settles them; `docs/architecture/client-architecture-visuals.md > Client architecture >
-//! Visuals`): a shape of its own per kind, its silhouette's size, in its owner's colour, with a tick showing its
-//! facing. A body turns with its facing only if it is round or its Silhouette turns, as a vehicle's
-//! does ([`body_turns`]); the Colonists' units, the Peacekeepers
-//! and the Agent carry a two-letter tag of their type ([`UnitTag`]), drawn above the command indicators and upright.
-//! A Peacekeeper's raised Riot Shield is a pale arc in front of it ([`riot_shield_mesh`]), the Peacekeeper
-//! (Shielded)'s too: the two types share their body.
+//! Units' placeholder visuals (until the art direction settles them; `docs/architecture/client-architecture-visuals.md
+//! >
+//! Client architecture > Visuals`): a shape of its own per kind, its silhouette's size, in its owner's colour, with a
+//! tick showing its facing. A body turns with its facing only if it is round or its Silhouette turns, as a vehicle's
+//! does ([`body_turns`]); the Colonists' units, the Peacekeepers and the Agent carry a two-letter tag of their type
+//! ([`UnitTag`]), drawn above the command indicators and upright. A Peacekeeper's raised Riot Shield is a pale arc in
+//! front of it ([`riot_shield_mesh`]), the Peacekeeper (Shielded)'s too: the two types share their body.
 
 use bevy::prelude::*;
 use sc_sim::{ObjectId, ObjectKind};
@@ -31,11 +31,10 @@ pub(super) fn body_turns(kind: ObjectKind) -> bool {
     shape(kind) == UnitShape::Round || kind.def().silhouette_turns()
 }
 
-/// Whether a `kind` unit carries its type's tag ([`UnitTag`]), by its look (`crate::kinds`): the Colonists' units,
-/// the Peacekeeper's two types (slice M3-J3: M3-K2's walkthrough found the Peacekeepers unlabelled on the map), and
-/// the Agent. The Legionnaire's two forms share one silhouette
-/// (`factions/colonists/units/weapon_conversion.md`), as the Peacekeeper's two types share their body (design change
-/// 0173); a square is the Guard's too, which goes without, and the Agent's, which its AG tells apart.
+/// Whether a `kind` unit carries its type's tag ([`UnitTag`]), by its look (`crate::kinds`): the Colonists' units, the
+/// Peacekeeper's two types, and the Agent. The Legionnaire's two forms share one silhouette
+/// (`factions/colonists/units/weapon_conversion.md`), as the Peacekeeper's two types share their body; a square is the
+/// Guard's too, which goes without, and the Agent's, which its AG tells apart.
 pub(super) fn tagged(kind: ObjectKind) -> bool {
     Look::of(kind).tagged()
 }
@@ -51,12 +50,11 @@ const TAG_COLOR: Color = Color::srgb(0.97, 0.97, 0.94);
 /// How far above the command indicators a tag is drawn (at its unit's ground y), in the overlays layer.
 const TAG_OVER_INDICATORS: f32 = 0.1;
 
-/// A `kind` unit's tag's z over its visual's: up from its visual's layer (`super::draw_layer`: an air
-/// unit's is the air layer) into the overlays layer, just above the command indicators
-/// (`command_ui::indicators::INDICATORS_Z`), y-sorted as its unit is (slice M3-J3: M3-K2's walkthrough found the
-/// Bio Portal's rally marker, where its Rifle Legionnaire stood, hiding the unit's tag). So a marker on a unit never
-/// hides its tag; the tags draw above every unit's body, the combat effects too further south. A structure's tag
-/// stays with its structure, under the units that cross it (`super::structures`).
+/// A `kind` unit's tag's z over its visual's: up from its visual's layer (`super::draw_layer`: an air unit's is the air
+/// layer) into the overlays layer, just above the command indicators (`command_ui::indicators::INDICATORS_Z`),
+/// y-sorted as its unit is. So a marker on a unit never hides its tag; the tags draw above every unit's body, the
+/// combat effects too further south. A structure's tag stays with its structure, under the units that cross it
+/// (`super::structures`).
 fn tag_z(kind: ObjectKind) -> f32 {
     DrawLayer::Overlays.base_z() - draw_layer(kind).base_z() + INDICATORS_Z + TAG_OVER_INDICATORS
 }
@@ -89,9 +87,9 @@ pub(super) fn upright_tags(
     }
 }
 
-/// A unit (placeholders until Q0001 settles the art): its silhouette's size in a shape of its own ([`shape`]), filled
-/// with its owner's colour inside a dark rim, and (`with_tick`) a light tick through its front, along local +x, which
-/// the visual's rotation turns to the unit's facing ([`facing_tick`]).
+/// A unit (placeholders until the art is settled): its silhouette's size in a shape of its own ([`shape`]), filled with
+/// its owner's colour inside a dark rim, and (`with_tick`) a light tick through its front, along local +x, which the
+/// visual's rotation turns to the unit's facing ([`facing_tick`]).
 pub(super) fn unit_mesh(kind: ObjectKind, color: Color, with_tick: bool) -> Mesh {
     let half = kind.def().half_extents().unwrap_or(Vec2::splat(12.0));
     let outline = |inset: f32| -> Vec<Vec2> {

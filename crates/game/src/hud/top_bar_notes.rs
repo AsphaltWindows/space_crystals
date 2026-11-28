@@ -1,6 +1,5 @@
 //! The top bar's notes on how this client shows the game ([`TopBarNote`]), each in the bar's row while it
-//! applies: "(AI)" after a computer player's name (slice A1), "Fog off (F3)", "Play-test (F5)", "Tuned: N
-//! files".
+//! applies: "(AI)" after a computer player's name.
 
 use bevy::prelude::*;
 
@@ -20,22 +19,26 @@ const NOTE_COLOR: Color = Color::srgb(0.98, 0.76, 0.32);
 /// ([`spawn_note`]). Placeholders, the design having no such note: the wording, the colour, the place.
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub enum TopBarNote {
-    /// (A1) "(AI)", on the left right after the player's name ("Player 2 (AI)"), while a computer plays the local
-    /// player (`--ai`, `crate::ai_players`): the client gives that player no commands, and the user, switching sides
+    /// (A1) "(AI)", on the left right after the player's name, while a computer plays the local player
+    /// (`--ai`, `crate::ai_players`): the client gives that player no commands, and the user, switching sides
     /// with F2, sees whose side it is.
     Computer,
-    /// "Fog off (F3)", on the left after the player's name, while the fog of war is off ([`FogOfWar`]: `--no-fog`, or
-    /// F3, the debug key next to F2's player switch), in games and replays alike: the user, switching sides with F2 in
-    /// a hot-seat game, hit F3 and took the revealed map for a bug.
+    /// `Fog off (F3)`, on the left after the player's name, while the fog of war is off ([`FogOfWar`]: `--no-fog`, or
+    /// F3,
+    /// the debug key next to F2's player switch), in games and replays alike, so that the revealed map isn't taken for
+    /// a
+    /// bug.
     FogOff,
-    /// "Play-test (F5)", on the right before the tick, where a replay's note is (a play-test is never a replay), in the
-    /// map editor's play-test (`ClientMode::PlayTest`), which F5 started and ends, as the editor's "Play-test (F5)"
-    /// button says. It replaces the banner the editor laid over the top bar, which covered its figures (found by slice
-    /// M5-Z3).
+    /// `Play-test (F5)`, on the right before the tick, where a replay's note is (a play-test is never a replay), in the
+    /// map editor's play-test (`ClientMode::PlayTest`), which F5 started and ends, as the editor's `Play-test (F5)`
+    /// button
+    /// says. It replaces the banner the editor laid over the top bar, which covered its figures.
     PlayTest,
-    /// "Tuned: N files", on the right before the tick, while the data files of `--tuning` change N of their
-    /// counterparts in the data the game plays by (`crate::data`): the game isn't on the built-in rules, and a finding
-    /// reported from it names the directory (`docs/playtest/README.md > Reporting a finding`).
+    /// `Tuned: N files`, on the right before the tick, while the data files of `--tuning` change N of their
+    /// counterparts
+    /// in the data the game plays by (`crate::data`): the game isn't on the built-in rules, and a finding reported from
+    /// it
+    /// names the directory (`docs/playtest/README.md > Reporting a finding`).
     Tuned,
 }
 
@@ -62,8 +65,7 @@ impl TopBarNote {
     }
 }
 
-/// What the [`TopBarNote::Tuned`] note says with `tuned` files changing their counterparts: "Tuned: 1 file",
-/// "Tuned: 3 files".
+/// What the [`TopBarNote::Tuned`] note says with `tuned` files changing their counterparts.
 pub fn tuned_text(tuned: usize) -> String {
     match tuned {
         1 => "Tuned: 1 file".to_owned(),

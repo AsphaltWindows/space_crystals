@@ -101,8 +101,8 @@ pub enum InputAction {
     /// playtest menu's Restart does, reads the directory again and gives the new game its rules in its first tick.
     /// Placeholder binding: F8, which nothing else takes.
     DebugRestartWithData,
-    /// Replay playback (`--replay`, `crate::replay::playback`): pauses and resumes. Placeholder binding, like the
-    /// other replay keys: the design has no replays yet. K since slice M5-MM2, whose alerts took Space
+    /// Replay playback (`--replay`, `crate::replay::playback`): pauses and resumes. Placeholder binding, like
+    /// the other replay keys: the design has no replays yet. K whose alerts took Space
     /// ([`InputAction::JumpToAlert`]).
     ReplayPause,
     /// Replay playback: plays one tick and pauses.
@@ -117,10 +117,8 @@ pub enum InputAction {
     /// `core/game_rules.md > Playtest menu (temporary)`: opens the playtest menu
     /// during a game, which pauses it, and closes it again (`crate::playtest_menu`). The design's key: F10.
     PlaytestMenu,
-    /// `systems/controls/hud.md > Minimap > Alerts`: "Jump to the latest alert:
-    /// **Space** (user, 2026-11-26; default key): centres the camera on the **latest** alert's spot"
-    /// (`crate::hud::minimap::alerts`); "Later notifications of other kinds (none yet) will use the same key". The
-    /// game's, in a game, a play-test and a replay's playback alike, where the pings are the shown player's.
+    /// `systems/controls/hud.md > Minimap > Alerts` (`crate::hud::minimap::alerts`). The game's, in a game, a
+    /// play-test and a replay's playback alike, where the pings are the shown player's.
     JumpToAlert,
     /// The map editor's input (`docs/architecture/map-editor.md > Map editor`).
     Editor(EditorInput),
@@ -226,12 +224,11 @@ pub enum EditorInput {
     /// where Esc is the game's Cancel.
     PlayTest,
     ToggleHelp,
-    /// While a structure is being placed: turns it a quarter turn clockwise. The editor places with the keys of the
-    /// game's placement ghost (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]
-    /// > AwaitingPlacement`: "R rotates the ghost 90 degrees clockwise, Shift+R rotates 90 degrees counter-clockwise
-    /// ... F flips the ghost horizontally, Shift+F flips vertically"), as `core/map_editor.md` gives none. These four
-    /// are placement actions ([`InputAction::is_placement`]), shared with the game, whose AwaitingPlacement turns
-    /// its ghost with them (`crate::command_ui`).
+    /// While a structure is being placed: turns it a quarter turn clockwise. The editor places with the keys
+    /// of the game's placement ghost (`factions/gdo/structures/deployment_center.md >
+    /// ObjectInterfaceState[DeploymentCenter] > AwaitingPlacement`), as `core/map_editor.md` gives none.
+    /// These four are placement actions ([`InputAction::is_placement`]), shared with the game, whose
+    /// AwaitingPlacement turns its ghost with them (`crate::command_ui`).
     RotateClockwise,
     /// While a structure is being placed: turns it a quarter turn counter-clockwise.
     RotateCounterClockwise,

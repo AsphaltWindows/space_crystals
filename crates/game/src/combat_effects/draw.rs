@@ -1,7 +1,7 @@
 //! The effects' mesh: one vertex-coloured, alpha-blended mesh in the overlays layer, rebuilt every frame while
-//! anything shows, with the death markers at the back, then the casts and the blasts on the ground, the
-//! tracers, the projectiles in the air, the HP bars, the buffs' marks and the Target Locks'
-//! reticles (placeholders until the art direction, Q0001).
+//! anything shows, with the death markers at the back, then the casts and the blasts on the ground, the tracers, the
+//! projectiles in the air, the HP bars, the buffs' marks and the Target Locks' reticles (placeholders until the art
+//! direction).
 
 use bevy::prelude::*;
 use sc_sim::Map;
@@ -27,30 +27,30 @@ use crate::tuning::ClientTuning;
 /// A shot leaves a unit this far up the screen from its ground point, su, as from its body rather than its feet; so
 /// does a projectile (`super::projectiles`).
 pub(super) const MUZZLE_LIFT: f32 = 8.0;
-/// A shield bar's fill (placeholder colour, until the art direction: Q0001).
+/// A shield bar's fill (placeholder colour, until the art direction).
 const SHIELD_FILL: Color = Color::srgb(0.35, 0.72, 1.0);
-/// An energy bar's fill: Placeholder (not in the design: Q0001's art direction), a violet, apart from the
-/// HP bar's green, yellow and red and the shield bar's blue.
+/// An energy bar's fill: Placeholder (not in the design: the art direction), a violet, apart from the HP
+/// bar's green, yellow and red and the shield bar's blue.
 const ENERGY_FILL: Color = Color::srgb(0.72, 0.45, 1.0);
-/// An ammo pip's fill, a round left: Placeholder (not in the design: Q0001's art direction), an amber, apart
+/// An ammo pip's fill, a round left: Placeholder (not in the design: the art direction), an amber, apart
 /// from the bars' colours; a spent round's pip is its dark frame alone.
 const AMMO_FILL: Color = Color::srgb(1.0, 0.68, 0.15);
-/// A tank bar's fill, by its kind (`PatchKind::ALL`'s order): Placeholder (not in the design: Q0001's art
-/// direction), the sludge's olive brown (`crate::patches_view`) and the smoke's grey; while the toggle
-/// is on, lightened by [`TANK_ON_LIGHTEN`].
+/// A tank bar's fill, by its kind (`PatchKind::ALL`'s order): Placeholder (not in the design: the art
+/// direction), the sludge's olive brown (`crate::patches_view`) and the smoke's grey; while the toggle is
+/// on, lightened by [`TANK_ON_LIGHTEN`].
 const TANK_FILLS: [Srgba; 2] = [Srgba::rgb(0.55, 0.50, 0.16), Srgba::rgb(0.62, 0.64, 0.68)];
 const TANK_ON_LIGHTEN: f32 = 0.45;
-/// A carried Supply's pip's fill: Placeholder (not in the design: Q0001's art direction), a teal, apart from
+/// A carried Supply's pip's fill: Placeholder (not in the design: the art direction), a teal, apart from
 /// the bars' colours and the ammo's amber.
 const SUPPLY_FILL: Color = Color::srgb(0.25, 0.85, 0.75);
-/// A passenger pip's fill, a place taken aboard a carrier: Placeholder (not in the design: Q0001's art
-/// direction), a pale ivory, apart from the bars' colours and the ammo's amber; a free place's pip is its dark frame
-/// alone.
+/// A passenger pip's fill, a place taken aboard a carrier: Placeholder (not in the design: the art
+/// direction), a pale ivory, apart from the bars' colours and the ammo's amber; a free place's pip is its
+/// dark frame alone.
 const PASSENGER_FILL: Color = Color::srgb(0.93, 0.91, 0.80);
 /// Above the path overlay, in the overlays layer.
 const EFFECTS_Z: f32 = 1.0;
 
-/// A red laser's glow and core (placeholders: 0207 says only "red").
+/// A red laser's glow and core (placeholders).
 const LASER_GLOW: Srgba = Srgba::rgb(1.0, 0.12, 0.10);
 const LASER_CORE: Srgba = Srgba::rgb(1.0, 0.62, 0.58);
 /// A Laser Battery's constant beam: a thin line (widths in su, alphas) under the surges' tracers.

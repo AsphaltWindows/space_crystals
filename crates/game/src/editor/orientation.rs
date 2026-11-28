@@ -1,10 +1,8 @@
-//! Turning the structure about to be placed (slice M2-I; `core/entities.md > Structure Instance`: "Rotation - 0 | 90
-//! | 180 | 270", "FlipHorizontal", "FlipVertical"). `core/map_editor.md` gives the editor no keys for it, so the
-//! Place and Layout tools take those of the game's placement ghost (`factions/gdo/structures/deployment_center.md >
-//! ObjectInterfaceState[DeploymentCenter] > AwaitingPlacement`): "R rotates the ghost 90 degrees clockwise, Shift+R
-//! rotates 90 degrees counter-clockwise. Non-square buildings swap footprint dimensions when rotated to 90 or 270. F
-//! flips the ghost horizontally, Shift+F flips vertically". The flips are as seen on the map, whatever the turn
-//! already is. Only structures turn; units and map resources are placed as they are.
+//! Turning the structure about to be placed (`core/entities.md > Structure Instance`, "FlipHorizontal",
+//! "FlipVertical"). `core/map_editor.md` gives the editor no keys for it, so the Place and Layout tools
+//! take those of the game's placement ghost (`factions/gdo/structures/deployment_center.md >
+//! ObjectInterfaceState[DeploymentCenter] > AwaitingPlacement`). The flips are as seen on the map,
+//! whatever the turn already is. Only structures turn; units and map resources are placed as they are.
 
 use sc_sim::{BuildingOrientation, Category, ObjectKind, Rotation};
 use serde::{Deserialize, Serialize};
@@ -103,7 +101,7 @@ pub fn turns(kind: ObjectKind) -> bool {
     kind.def().category == Category::Structure
 }
 
-/// What an orientation is, in words: "unturned", "turned 90", "turned 180, flipped left/right".
+/// What an orientation is, in words: `unturned`, `turned 90`, `turned 180, flipped left/right`.
 pub fn describe(orientation: BuildingOrientation) -> String {
     let mut parts = Vec::new();
     if orientation.rotation != Rotation::R0 {

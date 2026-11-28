@@ -150,12 +150,12 @@ fn ctrl_shift_clicks_add_the_own_units_of_that_type_on_screen() {
     assert_eq!(ids(&state), [4]);
 }
 
-/// `systems/controls/selection.md > MapClickSelection > Own buildings too`: the modified
-/// clicks take own buildings as they take own units; 0410's Verification. A Shift-click adds a second Recruitment Hall
-/// to a selected one, one group, and a second one takes it off. A double-click on a Hall with three on screen, one
-/// under construction, selects the two finished ones; one on the unfinished Hall only that one. Recruits and a
-/// Shift-clicked Storage are two groups. A Ctrl-click on one of two Armories (Ungroupable, design change 0348 point
-/// 5) selects both, each its own group, which Tab cycles. An enemy's Hall stays out, and alone when clicked.
+/// `systems/controls/selection.md > MapClickSelection > Own buildings too`: the modified clicks take own buildings as
+/// they take own units. A Shift-click adds a second Recruitment Hall to a selected one, one group, and a second one
+/// takes it off. A double-click on a Hall with three on screen, one under construction, selects the two finished ones;
+/// one on the unfinished Hall only that one. Recruits and a Shift-clicked Storage are two groups. A Ctrl-click on one
+/// of two Armories (Ungroupable) selects both, each its own group, which Tab cycles. An enemy's Hall stays out, and
+/// alone when clicked.
 #[test]
 fn modified_clicks_take_own_buildings_too() {
     use Relation::{Enemy, Own};

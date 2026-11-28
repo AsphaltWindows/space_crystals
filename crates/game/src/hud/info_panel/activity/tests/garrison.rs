@@ -1,4 +1,4 @@
-//! The Garrison's activity lines (slice M5-N2; placeholder wording): how many are inside, and who.
+//! The Garrison's activity lines (placeholder wording): how many are inside, and who.
 
 use sc_sim::{HoldCommand, OrderKind};
 

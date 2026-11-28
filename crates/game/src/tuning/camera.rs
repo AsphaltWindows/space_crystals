@@ -9,13 +9,14 @@ super::tunables! {
     view_width_gu: f32 = 28.0,
 
     /// How fast the arrow keys and the screen edge pan the view, GridUnits per second (`crate::camera`). Placeholder
-    /// (not in the design) until Q0002 settles the pan inputs and speed.
+    /// (not
+    /// in the design) until the pan inputs and speed are settled.
     pan_speed_gu_per_second: f32 = 24.0,
 
-    /// Screen-edge panning (`core/camera.md > Panning > Arrow keys and screen edge`): a cursor this close to a window
-    /// edge (logical pixels) pans that way (`crate::input`): "the camera pans while the cursor is within **8 pixels**
-    /// of the window's edge (placeholder)" (design change 0413; the design's placeholder). The cursor stays in the
-    /// window while it is focused (`crate::platform`), so the edge is always within reach.
+    /// Screen-edge panning (`core/camera.md > Panning > Arrow keys and screen edge`): a cursor this close to
+    /// a window edge (logical pixels) pans that way (`crate::input`) (design; the design's placeholder). The
+    /// cursor stays in the window while it is focused (`crate::platform`), so the edge is always within
+    /// reach.
     edge_pan_margin_px: f32 = 8.0,
 
     /// The map editor's closest zoom: half the game's view (`crate::editor::view`). Placeholder (not in the design).

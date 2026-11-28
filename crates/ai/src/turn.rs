@@ -1,6 +1,5 @@
-//! One tick's thinking (`core/game_rules.md > Computer players (playtest tool)`: a computer player "issues the same
-//! commands a player can, under the same rules"): what the computer player sees, what its bank still pays in the tick,
-//! the footprints it has placed in it, and the commands it gives.
+//! One tick's thinking (`core/game_rules.md > Computer players (playtest tool)`): what the computer player sees, what
+//! its bank still pays in the tick, the footprints it has placed in it, and the commands it gives.
 //!
 //! Every command goes through the gate's check before it is kept ([`Turn::give`]), as the client checks a player's
 //! before it sends them. The check sees the game as the latest tick left it, so what the tick's earlier commands

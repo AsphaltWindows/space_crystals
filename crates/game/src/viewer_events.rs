@@ -14,24 +14,21 @@
 //! The rules are the design's, none new here:
 //! - **A player's own business** ([`Audience::Owner`]): what happens to one player's objects that only that player
 //!   knows of (feedback, refusals, notices, refunds, and how its operations go: production, construction, a Tunnel's
-//!   upgrade, which is "the owner's business", `SimEvent::UpgradeStarted`) reaches the owner alone.
+//!   upgrade, `SimEvent::UpgradeStarted`) reaches the owner alone.
 //! - **What happens to an object** ([`Audience::Object`]): whoever is shown the object ([`Sight::sees`]): its owner,
 //!   and another player while it is on their Visible tiles (`core/vision.md > Visible`), never one it is hidden from
-//!   (`factions/syndicate/structures/README.md > Tunnel Expansions`: "Expansions are invisible to enemies without
-//!   detection"; `sc_sim::vision::Hiding`).
+//!   (`factions/syndicate/structures/README.md > Tunnel Expansions`; `sc_sim::vision::Hiding`).
 //! - **What happens at a place** ([`Audience::Seen`], a [`Sighting`]): every shot, tracer and projectile is drawn only
 //!   over the viewer's Visible tiles, whoever fires it and at whatever, its shooter's owner's too
-//!   (`core/vision.md > Attacks from outside vision`, design change 0293: "No exceptions"); a blast shows where its
-//!   centre is Visible, and what it hits underground shows nothing (plan decision T52: "nothing is drawn for a hidden
-//!   victim"); a death shows to its object's owner, and to the others where it is Visible, never to one it was hidden
-//!   from as it died (`SimEvent::Died::hiding`). A crush is a death (`SimEvent::Crushed`), and reaches them
-//!   alike.
+//!   (`core/vision.md > Attacks from outside vision`); a blast shows where its centre is Visible, and what it hits
+//!   underground shows nothing; a death shows to its object's owner, and to the others where it is Visible, never to
+//!   one it was hidden from as it died (`SimEvent::Died::hiding`). A crush is a death (`SimEvent::Crushed`), and
+//!   reaches them alike.
 //! - **A removal** ([`Audience::Removal`]): to whoever was shown the object where it went, but never to a player who
 //!   remembers it out of sight, whose record of it stays as last seen (`core/vision.md > Explored`).
-//! - **Everyone** ([`Audience::Everyone`]): a defeat, and the end of the game (`core/game_rules.md > End of Game`:
-//!   "Every player sees Victory or Defeat"); and a Shroud's release, which happens to a cloud every player
-//!   sees over their Visible tiles, and which the drawing keeps to them (`factions/cults/units/disciple.md > Spells >
-//!   Shroud`: "the cloud is shown to **every player**, over the tiles that are Visible to them").
+//! - **Everyone** ([`Audience::Everyone`]): a defeat, and the end of the game (`core/game_rules.md > End of Game`); and
+//!   a Shroud's release, which happens to a cloud every player sees over their Visible tiles, and which the drawing
+//!   keeps to them (`factions/cults/units/disciple.md > Spells > Shroud`).
 //!
 //! With the fog off (`fog::FogOfWar`), everything that happens on the map reaches every viewer whole, as if each tile
 //! were Visible; a player's own business stays theirs.
@@ -39,19 +36,15 @@
 //! **Hidden objects** are `sc_sim::vision::Hiding`'s alone: a live one's through [`Sight::sees`] (the sim's vision asks
 //! it), a dead one's through the `Hiding` its death carries, and a removed one's through the filter's snapshot of the
 //! objects ([`Sighting::of`]). So a new arm of the rule in `Hiding::of`, such as the pop-up turret's, hidden while
-//! fully lowered (`factions/syndicate/structures/laser_turret.md > Pop-up rules`: "**Hidden only while fully
-//! lowered**"), holds for all three at once.
+//! fully lowered (`factions/syndicate/structures/laser_turret.md > Pop-up rules`), holds for all three at once.
 //!
-//! Q0090's points, answered as built:
+//! Further points:
 //! - A shot's glow and a projectile's body are in the colour of their shooter's owner, whom the viewer may not see
-//!   (`combat_effects`; `core/vision.md > Attacks from outside vision`: "a shot is always drawn in the **shooter's
-//!   player colour**, even when the viewer doesn't see the shooter").
-//! - A defeat before the end of the game reaches every player, as the end does (`core/game_rules.md > On Defeat`:
-//!   "when a player is defeated while the game goes on, **all players** are told"), which the defeat notice tells them
-//!   (`hud::notices`, slice M5-S1).
+//!   (`combat_effects`; `core/vision.md > Attacks from outside vision`).
+//! - A defeat before the end of the game reaches every player, as the end does (`core/game_rules.md > On Defeat`),
+//!   which the defeat notice tells them (`hud::notices`).
 //! - A death marker or a blast mark shows wherever the viewer's tile is Visible during its fade, as it is drawn
-//!   (`core/vision.md > Attacks from outside vision`: "a death marker or blast mark is shown on any of the viewer's
-//!   Visible tiles while it is still fading, even if the viewer didn't see the event itself").
+//!   (`core/vision.md > Attacks from outside vision`).
 //!
 //! Open, the design being silent: a shot or a projectile at an object hidden from the viewer shows over the viewer's
 //! Visible tiles all the same, up to where the object is (the `Placeholder` at [`Sighting::path`]).
@@ -194,11 +187,10 @@ pub enum Place {
 }
 
 impl Sighting {
-    /// A shot's or a projectile's path from `from` to `to` (ground points), drawn to every viewer only over their
-    /// Visible tiles, its shooter's owner included (`core/vision.md > Attacks from outside vision`, design change 0293:
-    /// "every shot, tracer or projectile, whoever fires it and at whatever, is drawn only over your Visible tiles").
-    /// Placeholder (not in the design: it says nothing of hidden targets): one at an object hidden from the viewer shows
-    /// over their Visible tiles all the same, up to where the object is (the design's "at whatever").
+    /// A shot's or a projectile's path from `from` to `to` (ground points), drawn to every viewer only over
+    /// their Visible tiles, its shooter's owner included (`core/vision.md > Attacks from outside vision`).
+    /// Placeholder (not in the design: it says nothing of hidden targets): one at an object hidden from the
+    /// viewer shows over their Visible tiles all the same, up to where the object is.
     pub fn path(from: Vec2, to: Vec2) -> Self {
         Self {
             whole_to: None,
@@ -207,8 +199,8 @@ impl Sighting {
         }
     }
 
-    /// What happens at the ground point `at` to no object: a blast (plan decision T52: seen where the viewer has
-    /// vision), its shooter's owner's too.
+    /// What happens at the ground point `at` to no object: a blast (seen where the viewer has vision), its
+    /// shooter's owner's too.
     pub fn at(at: Vec2) -> Self {
         Self {
             whole_to: None,
@@ -387,8 +379,7 @@ impl<'a> Arrival<'a> {
                 seen: self.seen(id),
             },
             SimEvent::SuppliesDelivered { station, .. } => self.object(station),
-            // Sent to each player whose workers gather there (design change 0256 point 3: "the owner gets a
-            // notification").
+            // Sent to each player whose workers gather there (point 3).
             SimEvent::SupplyStationEmpty { owner, .. } => Audience::Owner(Some(owner)),
             SimEvent::MoveFailed { unit }
             | SimEvent::EnterFailed { unit, .. }
@@ -398,7 +389,7 @@ impl<'a> Arrival<'a> {
             SimEvent::Attacked { from, to, .. }
             | SimEvent::Missed { from, to, .. }
             | SimEvent::ProjectileLaunched { from, to, .. } => Audience::Seen(Sighting::path(from, to)),
-            // A blast's damage too: what it hit underground shows nothing (plan decision T52).
+            // A blast's damage too: what it hit underground shows nothing.
             SimEvent::Hit { target, .. } => self.object(target),
             // A crush is a death.
             SimEvent::Died { owner, pos, hiding, .. } | SimEvent::Crushed { owner, pos, hiding, .. } => {
@@ -422,8 +413,7 @@ impl<'a> Arrival<'a> {
             | SimEvent::PlacementRefused { constructor, .. } => self.owner(constructor),
             SimEvent::StructurePlaced { structure, .. } => self.object(structure),
             // Every player sees the end of the game (`core/game_rules.md > End of Game`), and is told of a defeat
-            // before it (`core/game_rules.md > On Defeat`: "**Everyone learns of it**", design change 0357), in the
-            // defeat notice (`hud::notices`).
+            // before it (`core/game_rules.md > On Defeat`), in the defeat notice (`hud::notices`).
             SimEvent::PlayerDefeated { .. } | SimEvent::GameOver { .. } => Audience::Everyone,
             // The game's rules are everyone's (`DebugCommand::SetRules`).
             SimEvent::RulesChanged => Audience::Everyone,
@@ -453,11 +443,9 @@ impl<'a> Arrival<'a> {
             | SimEvent::UpgradeCompleted { tunnel, .. }
             | SimEvent::UpgradeCancelled { tunnel, .. } => self.owner(tunnel),
             SimEvent::Blast { at, .. } => Audience::Seen(Sighting::at(at)),
-            // A Disciple's channel starting or ending happens to the Disciple. A release happens to the cloud,
-            // which every player sees over their Visible tiles (`factions/cults/units/disciple.md > Spells > Shroud`:
-            // "the cloud is shown to **every player**, over the tiles that are Visible to them, so its edge can be seen
-            // even when the Disciple can't"): to every player, whose drawing keeps it to those tiles, as the cloud's
-            // (`crate::shroud_view`).
+            // A Disciple's channel starting or ending happens to the Disciple. A release happens to the cloud, which
+            // every player sees over their Visible tiles (`factions/cults/units/disciple.md > Spells > Shroud`): to
+            // every player, whose drawing keeps it to those tiles, as the cloud's (`crate::shroud_view`).
             SimEvent::ShroudStarted { disciple, .. } | SimEvent::ShroudEnded { disciple } => self.object(disciple),
             SimEvent::ShroudReleased { .. } => Audience::Everyone,
             // A Shrine's cast shows where it was cast, as a blast: to its owner, who sees the point
@@ -470,8 +458,8 @@ impl<'a> Arrival<'a> {
             // An order the unit's deploy dropped: its owner's feedback, as an order the gate refused.
             SimEvent::OrderDropped { unit, .. } => self.owner(unit),
             // A Mirage names its illusions, which only their owner may tell from Disciples
-            // (`factions/cults/units/disciple.md > Spells > Mirage`: "enemies can't tell them apart"): to the caster's
-            // owner alone. Everyone else sees Disciples come, by their `SimEvent::Spawned`.
+            // (`factions/cults/units/disciple.md > Spells > Mirage`): to the caster's owner alone. Everyone else sees
+            // Disciples come, by their `SimEvent::Spawned`.
             SimEvent::Mirage { disciple, .. } => self.owner(disciple),
             // A unit boards its carrier before whoever is shown the carrier, as it goes into a building, and
             // comes out of it onto the map, as out of one (`sc_sim::carry`).

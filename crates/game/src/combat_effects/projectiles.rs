@@ -1,22 +1,19 @@
-//! Projectiles in flight (plan decision T52): each drawn from its launch (`SimEvent::ProjectileLaunched`) to its
-//! landing, along the straight path from where it left to the point it was locked on
-//! (`systems/combat.md > DoublyDisjointed`: it "travels to the location the target was at at the end of the Aiming
-//! phase"), at the place the ticks gone of its flight put it, lifted off the ground by a cosmetic arc with its shadow
-//! under it. Placeholders until the art direction: a lob as a grenade's, for every projectile but a missile;
-//! each in its thrower's style ([`ShotStyle::of`], from its kind's client module, plan decision T52): the Grenadier's
-//! a grenade with its fuse lit, any other a plain ball. A missile, the Rocketman's
-//! ([`ShotStyle::Missile`]), flies flat instead, from the shooter's muzzle to the target's body as a shot does
-//! (`super::draw::MUZZLE_LIFT`), up to an aircraft's flight ([`Flight::lift`]), nose first with its exhaust lit
-//! ([`missile_shape`]). A homing missile (HeadDisjointed, `sc_sim::combat::projectiles::Homing`) has no path known at
-//! its launch: it is drawn from the sim's store as the sim steers it ([`homing_missiles`]), between where the last two
-//! ticks left it, and its launch draws nothing (`SimEvent::ProjectileLaunched::homing`).
+//! Projectiles in flight: each drawn from its launch (`SimEvent::ProjectileLaunched`) to its landing, along the
+//! straight path from where it left to the point it was locked on (`systems/combat.md > DoublyDisjointed`), at the
+//! place the ticks gone of its flight put it, lifted off the ground by a cosmetic arc with its shadow under it.
+//! Placeholders until the art direction: a lob as a grenade's, for every projectile but a missile; each in its
+//! thrower's style ([`ShotStyle::of`], from its kind's client module): the Grenadier's a grenade with its fuse lit,
+//! any other a plain ball. A missile, the Rocketman's ([`ShotStyle::Missile`]), flies flat instead, from the shooter's
+//! muzzle to the target's body as a shot does (`super::draw::MUZZLE_LIFT`), up to an aircraft's flight
+//! ([`Flight::lift`]), nose first with its exhaust lit ([`missile_shape`]). A homing missile (HeadDisjointed,
+//! `sc_sim::combat::projectiles::Homing`) has no path known at its launch: it is drawn from the sim's store as the sim
+//! steers it ([`homing_missiles`]), between where the last two ticks left it, and its launch draws nothing
+//! (`SimEvent::ProjectileLaunched::homing`).
 //!
-//! The fog: `core/vision.md > Attacks from outside vision`: "a shot, tracer or projectile is visible to a player only
-//! along the part of its path that crosses tiles **Visible** to that player": a projectile shows while its point on
-//! the ground is over a Visible tile ([`shows_flight`]), as a shot's path is cut ([`super::visible_spans`]). **No
-//! exceptions** (design change 0293, answering Q0083 point 4): a revealed attacker's projectile at the player's own
-//! objects too, "you see only the visible part of its projectiles". Its sighting says so (`crate::viewer_events`); a
-//! homing missile shows while its point on the ground is over a Visible tile alike.
+//! The fog (`core/vision.md > Attacks from outside vision`): a projectile shows while its point on the ground is over a
+//! Visible tile ([`shows_flight`]), as a shot's path is cut ([`super::visible_spans`]), with no exceptions: a revealed
+//! attacker's projectile at the player's own objects too. Its sighting says so (`crate::viewer_events`); a homing
+//! missile shows while its point on the ground is over a Visible tile alike.
 
 use bevy::prelude::*;
 use sc_sim::{Map, ObjectId, ObjectKind, PlayerId, Sim, Tick, VisibilityState};
@@ -33,14 +30,14 @@ use crate::viewer_events::{Perception, Sighting};
 /// How high the arc of a projectile rises halfway, as a share of its path's length. Placeholder (not in the design): a
 /// lob, so that a grenade reads as thrown.
 pub const ARC: f32 = 0.25;
-/// The projectile's radius and its shadow's, su (placeholders, Q0001).
+/// The projectile's radius and its shadow's, su (placeholders).
 const RADIUS: f32 = 4.0;
 const SHADOW: Vec2 = Vec2::new(5.0, 3.0);
-/// A grenade's lit fuse: a spark on its top, its radius su (placeholders, Q0001).
+/// A grenade's lit fuse: a spark on its top, its radius su (placeholders).
 const FUSE: Color = Color::srgb(1.0, 0.85, 0.35);
 const FUSE_RADIUS: f32 = 2.0;
-/// A missile's body, its length and width, its exhaust's flame's length and width, and its shadow's radii, su,
-/// and the flame's and the nose's colours (placeholders, Q0001).
+/// A missile's body, its length and width, its exhaust's flame's length and width, and its shadow's radii, su, and the
+/// flame's and the nose's colours (placeholders).
 const MISSILE_LENGTH: f32 = 14.0;
 const MISSILE_WIDTH: f32 = 3.0;
 const FLAME_LENGTH: f32 = 8.0;
@@ -119,11 +116,11 @@ impl Flight {
     }
 }
 
-/// Whether `sight` shows `flight` now, at `progress` of its way: while it flies, as its sighting reaches the player
-/// (`crate::viewer_events`): while its point on the ground is over a tile Visible to the player
-/// (`core/vision.md > Attacks from outside vision`), always while the fog doesn't apply; whoever threw it and at
-/// whatever: a shooter revealed to the player, at the player's own object, too (design change 0293, which replaced the
-/// placeholder that drew those whole, as design change 0244 drew its shots).
+/// Whether `sight` shows `flight` now, at `progress` of its way: while it flies, as its sighting reaches
+/// the player (`crate::viewer_events`): while its point on the ground is over a tile Visible to the
+/// player (`core/vision.md > Attacks from outside vision`), always while the fog doesn't apply; whoever
+/// threw it and at whatever: a shooter revealed to the player, at the player's own object, too (which
+/// replaced the placeholder that drew those whole, as drew its shots).
 pub fn shows_flight(sim: &Sim, sight: &Sight, flight: &Flight, progress: f32) -> bool {
     flight.flying(sim)
         && match flight.seen.perceived_by(sight) {
@@ -176,12 +173,13 @@ pub struct Missile {
     pub owner: Option<PlayerId>,
 }
 
-/// The homing missiles in flight that `sight` shows (module docs): each of the sim's store with a flight of its
-/// own (`sc_sim::combat::projectiles::Projectile::homing`), between where the last two ticks left it, `alpha` of the
-/// way (`Homing::prev` to `Homing::pos`, as an object is drawn), while its point on the ground is over a tile Visible
-/// to the player (`core/vision.md > Attacks from outside vision`, design change 0293). It is lifted from its shooter's
-/// flight to its target's as it closes in on the target (by its distances to the two), heading the way it flies, or at
-/// its target as it leaves. A missile whose target has left the game flies on at the ground's height (placeholder).
+/// The homing missiles in flight that `sight` shows (module docs): each of the sim's store with a flight
+/// of its own (`sc_sim::combat::projectiles::Projectile::homing`), between where the last two ticks left
+/// it, `alpha` of the way (`Homing::prev` to `Homing::pos`, as an object is drawn), while its point on
+/// the ground is over a tile Visible to the player (`core/vision.md > Attacks from outside vision`). It
+/// is lifted from its shooter's flight to its target's as it closes in on the target (by its distances to
+/// the two), heading the way it flies, or at its target as it leaves. A missile whose target has left the
+/// game flies on at the ground's height (placeholder).
 pub fn homing_missiles(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec<Missile> {
     let map = sim.map();
     let lift = |o: &sc_sim::Object| flight_lift(o.kind, &tuning.look);
@@ -215,8 +213,8 @@ pub fn homing_missiles(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuni
         .collect()
 }
 
-/// A missile (placeholder look, Q0001): its shadow on the ground, and over it a slim body in its shooter's
-/// colour, dark-rimmed, with a pale nose ahead and its exhaust's flame behind.
+/// A missile (placeholder look): its shadow on the ground, and over it a slim body in its shooter's colour,
+/// dark-rimmed, with a pale nose ahead and its exhaust's flame behind.
 pub(super) fn missile_shape(mesh: &mut ColorMesh, missile: &Missile, z: f32) {
     oval(
         mesh,

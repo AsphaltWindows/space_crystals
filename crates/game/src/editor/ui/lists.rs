@@ -375,8 +375,8 @@ pub fn rebuild_spawn_fields(
     });
 }
 
-/// The validation problems, a line each, or one line for several that one fix mends (slice M2-I: what a layout
-/// lacks, `crate::editor::layouts::problems`). A click on a line focuses its problem.
+/// The validation problems, a line each, or one line for several that one fix mends (what a layout lacks,
+/// `crate::editor::layouts::problems`). A click on a line focuses its problem.
 pub fn rebuild_problems(
     mut commands: Commands,
     doc: Res<EditorDoc>,

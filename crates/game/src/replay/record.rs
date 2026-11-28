@@ -1,22 +1,23 @@
-//! Recording the game (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`). The client records every game it plays, but
-//! not the map editor, its play-tests or a replay's playback: the scenario the game started from, the inputs of every
-//! step, and a state-hash checkpoint every `CHECKPOINT_INTERVAL` ticks (`Replay::record_checked`). The file is
-//! written when the game starts, every [`AUTOSAVE_TICKS`] ticks of game time and when the app exits, each time with
-//! a checkpoint of the latest tick, so a crash loses a few seconds at most. Where it goes is `AppConfig::record`:
-//! `--record <file>`, else `replays/<UTC time>_<map>.json` (`super::recording_path`); QA runs record only with
+//! Recording the game (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`). The
+//! client records every game it plays, but not the map editor, its play-tests or a replay's playback: the
+//! scenario the game started from, the inputs of every step, and a state-hash checkpoint every
+//! `CHECKPOINT_INTERVAL` ticks (`Replay::record_checked`). The file is written when the game starts,
+//! every [`AUTOSAVE_TICKS`] ticks of game time and when the app exits, each time with a checkpoint of the
+//! latest tick, so a crash loses a few seconds at most. Where it goes is `AppConfig::record`: `--record
+//! <file>`, else `replays/<UTC time>_<map>.json` (`super::recording_path`); QA runs record only with
 //! `--record`, and `--no-record` turns recording off.
 //!
-//! A recording belongs to the sim it started with: should the sim be replaced (`SimRes::generation`), the recording
-//! is written once more and stops.
+//! A recording belongs to the sim it started with: should the sim be replaced (`SimRes::generation`), the
+//! recording is written once more and stops.
 //!
 //! **A restarted game** (the playtest menu's Restart, `crate::playtest_menu`) keeps its own replay, the
-//! Director's call on design change 0414: the restart writes the game's recording one last time, with a checkpoint of
-//! its last tick ([`Recorder::close`]), and records the new game from its tick 0 to a file of its own
-//! ([`RecordingNames::restart_path`]): beside `--record`'s file, numbered (`game.json`, `game.restart1.json`,
-//! `game.restart2.json`, …), or by default a new `replays/<UTC time>_<map>.json`.
+//! Director's call on the restart writes the game's recording one last time, with a checkpoint of its
+//! last tick ([`Recorder::close`]), and records the new game from its tick 0 to a file of its own
+//! ([`RecordingNames::restart_path`]): beside `--record`'s file, numbered (`game.json`,
+//! `game.restart1.json`, `game.restart2.json`, …), or by default a new `replays/<UTC time>_<map>.json`.
 //!
-//! When the game is over (`Sim::outcome`, `core/game_rules.md > End of Game`: "the replay is saved"), the recording
-//! is complete: it is written at once, with a checkpoint of the last tick, and the client steps no more
+//! When the game is over (`Sim::outcome`, `core/game_rules.md > End of Game`), the recording is complete:
+//! it is written at once, with a checkpoint of the last tick, and the client steps no more
 //! (`sim_driver::SimControl::may_step`). Playing it back ends where the game did, in the same outcome.
 
 use std::path::{Path, PathBuf};

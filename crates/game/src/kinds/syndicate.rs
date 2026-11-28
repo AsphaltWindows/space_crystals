@@ -1,7 +1,7 @@
 //! The Syndicate's kinds (`factions/syndicate/`): the Guard, the Agent, the Grenadier, the Tunnel, the expansions (the
-//! Hideout, the Optics Lab and the Chemical Plant), and the Laser Turret; and slice M6-SK's, which no player makes yet
-//! (plan decision T84): the six other expansions, and the seven other units, a unit's two types in its one module (the
-//! Laser Battery's, the Subterranean Transport's).
+//! Hideout, the Optics Lab and the Chemical Plant), and the Laser Turret; and those no player makes yet: the six other
+//! expansions, and the seven other units, a unit's two types in its one module (the Laser Battery's, the Subterranean
+//! Transport's).
 
 pub mod aerospace_assembly;
 pub mod agent;

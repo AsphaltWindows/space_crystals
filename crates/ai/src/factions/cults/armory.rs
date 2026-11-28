@@ -1,15 +1,14 @@
-//! The Cults' Armory (`super` module docs, 1 and 3): the Recruits it takes in, and the Militants and Gunners it trains
-//! (`factions/cults/structures/armory.md`).
+//! The Cults' Armory (`super` module docs, 1 and 3): the Recruits it takes in, and the Militants and
+//! Gunners it trains (`factions/cults/structures/armory.md`).
 //!
-//! - **Entering** ([`Cults::armory_room`]): a Recruit without a seat enters the player's first complete Armory, by id,
-//!   while it has room (`factions/cults/structures/armory.md > InternalRecruitCapacity - 10`), those inside and those
-//!   on their way in counted (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`:
-//!   "Capacity counts everyone inside, reserved units included").
+//! - **Entering** ([`Cults::armory_room`]): a Recruit without a seat enters the player's first complete
+//!   Armory, by id, while it has room (`factions/cults/structures/armory.md > InternalRecruitCapacity -
+//!   10`), those inside and those on their way in counted (`factions/cults/structures/README.md >
+//!   Choosing Recruits, Release and Eject All`).
 //! - **Training** ([`Cults::train`]): for each Plain Recruit of its pool that no order reserves yet
-//!   (`factions/cults/structures/armory.md > Training`: "Queuing an order immediately deducts its Space Crystals cost
-//!   from the player and reserves one Recruit from StoredRecruits"), KindMenu\[Plain\]'s Train Militant, or Train
-//!   Gunner when [`gunner_next`] says so (`ProductionCommand::TrainFrom`), while the bank covers it. A unit the bank
-//!   can't pay for yet holds the bank.
+//!   (`factions/cults/structures/armory.md > Training`), KindMenu\[Plain\]'s Train Militant, or Train
+//!   Gunner when [`gunner_next`] says so (`ProductionCommand::TrainFrom`), while the bank covers it. A
+//!   unit the bank can't pay for yet holds the bank.
 
 use sc_sim::network::Place;
 use sc_sim::{Command, Object, ObjectId, ObjectKind, OrderKind, ProductionCommand, RecruitKind};

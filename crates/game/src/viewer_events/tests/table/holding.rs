@@ -1,5 +1,5 @@
-//! The rows of the buildings that hold units (slices M5-F1, M5-F2, M5-N1b and M5-N3), and of the carriers, in
-//! the filter's table (`super::table`).
+//! The rows of the buildings that hold units, and of the carriers, in the filter's table
+//! (`super::table`).
 
 use sc_sim::{AugmentOrder, Tech};
 

@@ -1,11 +1,11 @@
-//! What a worker carries, shown on its body: a placeholder marker until the art, a Space
-//! Crystal shard by the top-right corner of a worker that carries Space Crystals (`factions/colonists/units/drone.md >
-//! Gathering`: it picks up its CarryCapacity at the patch and delivers it at its drop-off, and keeps a load through
-//! other orders, design change 0129), and a supply crate there on an Agent that carries a Supply instead
-//! (`factions/syndicate/units/agent.md > Gathering > Supplies`, slice M4-J1: **placeholder look**, an amber crate
-//! with a dark band, so that the two loads never look alike). The marker shows on every worker the local player sees
-//! that carries something, anyone's, as the body that carries it shows (placeholder reading: the design doesn't say
-//! who sees a load).
+//! What a worker carries, shown on its body: a placeholder marker until the art, a Space Crystal shard by
+//! the top-right corner of a worker that carries Space Crystals (`factions/colonists/units/drone.md >
+//! Gathering`: it picks up its CarryCapacity at the patch and delivers it at its drop-off, and keeps a
+//! load through other orders), and a supply crate there on an Agent that carries a Supply instead
+//! (`factions/syndicate/units/agent.md > Gathering > Supplies`: **placeholder look**, an amber crate with
+//! a dark band, so that the two loads never look alike). The marker shows on every worker the local
+//! player sees that carries something, anyone's, as the body that carries it shows (placeholder reading:
+//! the design doesn't say who sees a load).
 
 use bevy::prelude::*;
 use sc_sim::defs::Resource;

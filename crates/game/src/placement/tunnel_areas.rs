@@ -1,31 +1,30 @@
-//! The Tunnel Area display (slices M4-J2 and M4-J3; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area
-//! display`, design changes 0299 and 0300, answering Q0086 point 4): when the local player is shown a Tunnel Area on
-//! the map (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area`: "a square underground build zone centered on
-//! the Tunnel").
+//! The Tunnel Area display (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`): when the local player
+//! is shown a Tunnel Area on the map (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area`: a square underground
+//! build zone centered on the Tunnel).
 //!
-//! - **The selected Tunnels' areas** ([`selected_areas`]): "**Selecting one of your Tunnels** shows its Tunnel Area on
-//!   the map". A reading: the area of each own Tunnel in the selection, the ActiveGroup or not (a Tunnel is
-//!   Ungroupable, so two selected are two groups), a site's too (a Tunnel under construction, whose area counts from
-//!   the moment it appears: design change 0289 point 3). Each at its tier now (`sc_sim::tunnel::area::of`): an own
-//!   Tunnel that upgrades shows its current area, the one its expansions lie in; the target tier's area it reserves
-//!   meanwhile is a rule of the placements, not of the display. It hides as the selection changes.
-//!   "**Placing an expansion** (from a selected Tunnel) shows that Tunnel's area too": that placement is its
-//!   Tunnel's, which stays selected all along.
-//! - **The rings of a Tunnel ghost** ([`ghost_rings`], [`rings`]): "**Placing a Tunnel** shows the ghost's Tier 1 area
-//!   **and the would-be Tier 2 and Tier 3 areas**", their cells that would block a later upgrade red. The Tier 1 area
-//!   is the ghost's own (`super::ghost_area`); the rings around it follow the ghost (`super::ghost`) tile by tile.
-//! - **Never an enemy's area**: "**Enemy Tunnel Areas are never shown**", neither one the player sees nor one they
-//!   remember. The ghost still judges by them (design change 0237: "The ghost judges enemy Tunnels by what the player
-//!   knows"): red over a known enemy Tunnel's area, with the reason its click says (`crate::command_ui::feedback`).
-//! - No view modes with toggles ("maybe later").
+//! - **The selected Tunnels' areas** ([`selected_areas`]): selecting one of your Tunnels shows its Tunnel Area on the
+//!   map. A reading: the area of each own Tunnel in the selection, the ActiveGroup or not (a Tunnel is Ungroupable, so
+//!   two selected are two groups), a site's too (a Tunnel under construction, whose area counts from the moment it
+//!   appears). Each at its tier now (`sc_sim::tunnel::area::of`): an own Tunnel that upgrades shows its current area,
+//!   the one its expansions lie in; the target tier's area it reserves meanwhile is a rule of the placements, not of
+//!   the display. It hides as the selection changes. Placing an expansion (from a selected Tunnel) shows that Tunnel's
+//!   area too: that placement is its Tunnel's, which stays selected all along.
+//! - **The rings of a Tunnel ghost** ([`ghost_rings`], [`rings`]): placing a Tunnel shows the ghost's Tier 1 area and
+//!   the would-be Tier 2 and Tier 3 areas, their cells that would block a later upgrade red. The Tier 1 area is the
+//!   ghost's own (`super::ghost_area`); the rings around it follow the ghost (`super::ghost`) tile by tile.
+//! - **Never an enemy's area**: neither one the player sees nor one they remember. The ghost still judges by them (it
+//!   judges enemy Tunnels by what the player knows): red over a known enemy Tunnel's area, with the reason its click
+//!   says (`crate::command_ui::feedback`).
+//! - No view modes with toggles.
 //!
-//! It shows in the game modes only. **The look**, placeholders until the art: the GDO build area's
-//! (`super::overlay`), each area's tiles tinted on the terrain's surface with a brighter line along its edge, a
-//! selected Tunnel's in violet, the rings in theirs ([`rings::RING_COLORS`]); not on the tiles the player hasn't
-//! explored, which stay black (`core/vision.md > Unexplored`), nor off the map. One mesh, under one handle, rebuilt in
-//! place only when what it shows, the unexplored tiles among it or the map changed: while a Tunnel is placed, when the
-//! ghost moves to another tile or a ring's red cells change, never every frame (`super::area_overlay`, shared with the
-//! Recruitment Area display).
+//! It shows in the game modes only. **The look**, placeholders until the art: the GDO build area's (`super::overlay`),
+//! each area's tiles tinted on the terrain's surface with a brighter line along its edge, a selected Tunnel's in
+//! violet,
+//! the rings in theirs ([`rings::RING_COLORS`]); not on the tiles the player hasn't explored, which stay black
+//! (`core/vision.md > Unexplored`), nor off the map. One mesh, under one handle, rebuilt in place only when what it
+//! shows, the unexplored tiles among it or the map changed: while a Tunnel is placed, when the ghost moves to another
+//! tile or a ring's red cells change, never every frame (`super::area_overlay`, shared with the Recruitment Area
+//! display).
 
 pub mod rings;
 

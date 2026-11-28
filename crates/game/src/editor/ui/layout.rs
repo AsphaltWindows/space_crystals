@@ -94,9 +94,9 @@ const MIN_THUMB_PX: f32 = 24.0;
 const SCROLL_TRACK: Color = Color::srgb(0.10, 0.11, 0.14);
 const SCROLL_THUMB: Color = Color::srgb(0.30, 0.34, 0.40);
 
-/// A panel down one side, between the toolbar and the status line: `fill` spawns its content, which scrolls with
-/// the wheel and with the scrollbar along its inner edge (the M0-E leftovers: a panel scrollbar, and the right
-/// panel running past the bottom with 4 or more slots).
+/// A panel down one side, between the toolbar and the status line: `fill` spawns its content, which
+/// scrolls with the wheel and with the scrollbar along its inner edge (the leftovers: a panel scrollbar,
+/// and the right panel running past the bottom with 4 or more slots).
 fn spawn_side_panel(
     commands: &mut Commands,
     name: &'static str,

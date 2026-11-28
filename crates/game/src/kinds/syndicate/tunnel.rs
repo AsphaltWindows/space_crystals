@@ -1,6 +1,6 @@
-//! The Tunnel (`factions/syndicate/tunnels.md > Tunnel`): a structure labelled by its tier ([`tier_label`]), its
-//! sides showing their functions (`crate::object_render`). Its panel is its own, with the EjectMenu (slice M4-J2,
-//! `crate::command_ui::interface::templates::syndicate::tunnel`).
+//! The Tunnel (`factions/syndicate/tunnels.md > Tunnel`): a structure labelled by its tier
+//! ([`tier_label`]), its sides showing their functions (`crate::object_render`). Its panel is its own,
+//! with the EjectMenu (`crate::command_ui::interface::templates::syndicate::tunnel`).
 
 use crate::command_ui::interface::templates::syndicate;
 use crate::kinds::ClientKind;

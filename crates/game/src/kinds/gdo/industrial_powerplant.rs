@@ -1,6 +1,6 @@
-//! The Industrial Powerplant (`factions/gdo/structures/industrial_powerplant.md`, design change 0366, slice M6-GK): a
-//! structure, labelled "IP", the initials of its name, with no panel (its design gives it none). The
-//! Deployment Center constructs it, its BuildMenu\[Advanced\]'s A
+//! The Industrial Powerplant (`factions/gdo/structures/industrial_powerplant.md`): a structure, labelled
+//! "IP", the initials of its name, with no panel (its design gives it none). The Deployment Center
+//! constructs it, its BuildMenu\[Advanced\]'s A
 //! (`crate::command_ui::interface::templates::gdo::deployment_center`).
 
 use crate::command_ui::interface::templates::PanelTemplate;

@@ -89,9 +89,8 @@ fn the_syndicate_palette_holds_its_three_kinds() {
     assert_eq!(labels(&map), ["Tunnel: done", "Hideout: 1 left", "Agent: 1 left"]);
 }
 
-/// Slice M5-B (plan decision T63): the Cults' palette on a Skirmish Default map holds their Hall, their Storage and
-/// their six Recruits (`factions/cults/economy.md > Starting Conditions`), and the missing list names the Recruits
-/// still to place (design change 0012: "Leave the Cults layout incomplete: the editor lists the missing Recruits").
+/// The Cults' palette on a Skirmish Default map holds their Hall, their Storage and their six Recruits
+/// (`factions/cults/economy.md > Starting Conditions`), and the missing list names the Recruits still to place.
 #[test]
 fn the_cults_palette_holds_their_hall_storage_and_six_recruits() {
     let mut map = skirmish();

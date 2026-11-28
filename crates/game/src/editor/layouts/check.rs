@@ -1,11 +1,10 @@
-//! Whether an object may go into a Starting Layout where the Layout tool puts it, and the ghost that shows it under
-//! the cursor. The rules are the sim's (`sc_sim::MapDef::validate`, slice M2-F1), asked of the map as it would be:
-//! every layout is valid on its own with "that faction's normal in-game placement rules, minus visibility" (`core/
-//! map_editor.md > Starting Layouts > Layout validation`, design change 0097: structures by the placement check in
-//! Layout mode, starting units by the unit-start rule) and, on a Skirmish Default map, holds only its faction's
-//! Starting Conditions (`> Skirmish Default restriction`). There are no visibility checks and no sight warnings.
-//! The editor adds its own two rules for symmetric maps, as for pre-placed objects: an object goes in the
-//! editable part, and not across an axis onto its own image.
+//! Whether an object may go into a Starting Layout where the Layout tool puts it, and the ghost that shows it under the
+//! cursor. The rules are the sim's (`sc_sim::MapDef::validate`), asked of the map as it would be: every layout is valid
+//! on its own with that faction's normal in-game placement rules minus visibility (`core/map_editor.md > Starting
+//! Layouts > Layout validation`: structures by the placement check in Layout mode, starting units by the unit-start
+//! rule) and, on a Skirmish Default map, holds only its faction's Starting Conditions (`> Skirmish Default
+//! restriction`). There are no visibility checks and no sight warnings. The editor adds its own two rules for symmetric
+//! maps, as for pre-placed objects: an object goes in the editable part, and not across an axis onto its own image.
 
 use std::collections::BTreeSet;
 
@@ -94,8 +93,8 @@ impl LayoutRefusal {
     }
 }
 
-/// What rule a layout object's problem says it breaks, in words: the placement check's ("no tile is in the build
-/// area", "sloped at tile (3, 4)"), the unit-start rule's, or the Skirmish Default restriction's.
+/// What rule a layout object's problem says it breaks, in words: the placement check's, the unit-start
+/// rule's, or the Skirmish Default restriction's.
 pub fn rule_text(problem: &ScenarioProblem) -> String {
     match problem {
         ScenarioProblem::LayoutPlacement { check, .. } => {
@@ -107,7 +106,7 @@ pub fn rule_text(problem: &ScenarioProblem) -> String {
                     WholeProblem::OutsideBuildArea => {
                         "no tile is in the build area of the layout's Deployment Center".to_string()
                     }
-                    // A layout's expansion is in its own Tunnel's area (slice M4-B, `sc_sim::check_layout`).
+                    // A layout's expansion is in its own Tunnel's area (`sc_sim::check_layout`).
                     WholeProblem::OutsideTunnelArea => {
                         "not wholly inside the Tier 1 Tunnel Area of a Tunnel of the layout".to_string()
                     }

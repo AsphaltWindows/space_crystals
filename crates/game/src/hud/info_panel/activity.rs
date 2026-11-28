@@ -61,10 +61,10 @@ pub fn transformation(structure: &Object) -> Vec<String> {
 }
 
 /// A constructor's line (`factions/gdo/structures/deployment_center.md > DeploymentCenterInstanceState`,
-/// `factions/gdo/economy.md > ExtractionFacility`; design change 0105: "construction [...] progress [...] a
-/// ready-to-place building"): the building under construction (CurrentConstruction) with its progress
-/// (ConstructionProgress, "frames elapsed", of its recipe's frames), or the building ready to place (ReadyToPlace).
-/// Nothing for an idle constructor, nor for a structure that constructs nothing.
+/// `factions/gdo/economy.md > ExtractionFacility`): the building under construction (CurrentConstruction)
+/// with its progress (ConstructionProgress, "frames elapsed", of its recipe's frames), or the building
+/// ready to place (ReadyToPlace). Nothing for an idle constructor, nor for a structure that constructs
+/// nothing.
 pub fn construction(structure: &Object) -> Vec<String> {
     match structure.constructor {
         Some(Constructor::Constructing { kind, .. }) => {
@@ -251,12 +251,11 @@ pub fn operation(sim: &Sim, structure: &Object) -> Vec<String> {
     vec![format!("{doing}: {}%", progress.percent())]
 }
 
-/// The RallyPoint of a producer of `owner`: the ground, or the object it is on by its type's name, marked when it is
-/// an enemy's (the colours of its indicator: `crate::command_ui::indicators::rally`), as the player whose `sight`
-/// this is knows the object (`Sight::target_view`): the object while the player sees it; out of sight, the record it
-/// remembers (a structure or a resource, design change 0139: "any rally marker treat[s] the remembered object as
-/// present until the player sees otherwise"), whatever became of the object. An enemy unit's rally
-/// point turns to the ground when the unit leaves its owner's sight.
+/// The RallyPoint of a producer of `owner`: the ground, or the object it is on by its type's name, marked
+/// when it is an enemy's (the colours of its indicator: `crate::command_ui::indicators::rally`), as the
+/// player whose `sight` this is knows the object (`Sight::target_view`): the object while the player sees
+/// it; out of sight, the record it remembers (a structure or a resource), whatever became of the object.
+/// An enemy unit's rally point turns to the ground when the unit leaves its owner's sight.
 fn rally_line(sim: &Sim, sight: &Sight, owner: Option<PlayerId>, rally: Rally) -> String {
     let target = match rally {
         Rally::Point(_) => None,
