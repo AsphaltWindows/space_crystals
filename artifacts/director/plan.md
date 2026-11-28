@@ -2939,11 +2939,19 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - **The cause, each time:** a unit no longer reached the enemy the scene meant it to take, or took the one ahead of it.
     - **The fix, each time:** a move, or an Attack or Move at a named tick.
   - **AQc2, the last 4 goldens** (Opus, budget 60 calls, watched at 36 and 48; brief `scratchpad/briefs/aqc2-last-four-goldens.md`), from AQc's branch, beside AQd: `riot_shield`, `gdo_dragonflies`, `cults_vs_syndicate` and `syndicate_vs_gdo`.
-  - **AQd, beside AQc** (Opus, budget 90 calls, watched at 54 and 72; brief `scratchpad/briefs/aqd-acquisition-reach-tests-helper-perf-docs.md`), from AQb's branch. It covers:
-    - the 8 tests;
-    - a shared reach helper in `sc_sim::testing`, so that no test writes the reach by hand;
-    - the perf scenes, with a check that their battle is fought;
-    - the docs.
+  - **AQd handed back with none of the 8 tests fixed** (Opus, 72 API calls of 90 and 8.0M input tokens, mean 111k; branch `worktree-agent-ae6d1ed7d5b3e4e81`, `1482f318`). What it did:
+    - **The helper:** `sc_sim::testing::acquisition_reach(kind)`, `acquisition_reach_on(kind, source, target)` and `at_reach(kind, edge, dir, margin)` (`testing/reach.rs`), on the sim's own `Acquisition`. Three test files use it; six are still placed by hand.
+    - **The perf battle:** `behaviours_perf` sends the survivors at each other when everyone is idle. It asserts that one side is left, that at least 250 died, and that the winners go on.
+    - **The docs:** "The acquisition reach" in `behaviours.md`, and two pointers to it.
+  - **Why the 8 tests are still red:**
+    - A test can't tune the inset by itself: the rules are the process's (`sc_sim::ruleset`), and only `tests/rules.rs` installs others.
+    - The ledge test needs a unit whose stats no unit has.
+    - The 5 corridor tests leave room for only one rear unit, between the 3 GU of the "near the target" rule and the reach.
+    - Its switch of the two Peacekeeper AttackMove columns to Agents is unverified (`scratchpad/aqd_main_agents.patch`).
+  - **AQd2 comes next, once AQc2 has handed back** (the Director's decision):
+    - The 8 scenes move unchanged into a test target of their own, which installs the inset at 0, the old geometry. Their rules (the Failure rule, the ledge's firing position) sit beside the reach, and don't depend on it.
+    - The remaining hand-placed numbers move to `at_reach`.
+    - Any perf scene that the Director's A/B finds quiet is re-tuned.
     
     Then the Director runs the gate, the perf A/B and the AI games, and merges the chain.
 - **M6-SP is split in phases.** Phase 1 merged as `971ba38a` (Built). Phase 2 is now three: **SP2a** the thrust charges (Built, `a112ace7`), **SP2b** the one-way rule (Built, `ae6ac1c6`), and **SP2c** the Prism's panel, drawing, docs and QA (Built, `24e20ab7`; briefs `scratchpad/briefs/sp2a-thrust.md`, `sp2b-one-way.md` and `sp2c-prism-panel-qa.md`).
