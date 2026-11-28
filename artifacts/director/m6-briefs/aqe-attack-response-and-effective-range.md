@@ -37,7 +37,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
    - remove `syndicate_vs_gdo`'s `CHARGE` AttackMove if its Guards now charge by themselves, and re-bless it;
    - re-bless every other golden the response moves, each with a one-line reason;
    - never weaken a check;
-   - the golden count stays 38.
+   - the golden count doesn't change: 38 on master. Phase A5, running beside you, adds `syndicate_relay` and re-blesses `syndicate_lasers`; a golden you both move is re-blessed by the Director when he merges the second.
 
 ## Tests
 - **0499's Verification:**
