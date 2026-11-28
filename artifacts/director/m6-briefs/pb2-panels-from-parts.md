@@ -12,8 +12,15 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - **The menus:** `templates/state.rs` (`state_grid`, `menu_grid`: the build and construct menus), `templates/production.rs` (`production_grid`), `templates/site.rs`, `templates/planned.rs`, `templates/offers.rs`.
 - **Availability:** `interface/conditions.rs` and `interface/conditions/modes.rs`.
 - **Clicks:** `command_ui/resolution.rs` (right-click and AwaitingTarget, by template).
-- **The commands' facts:** one table, from PB1.
-- **The net:** PB1's snapshot test pins every kind's panel and its menus.
+- **The commands' facts:** one row per command in `interface/commands/table.rs` (`PanelCommand::row`). The matches left in `interface/conditions.rs`, `interface/panel.rs` and `command_ui/resolution.rs` depend on the state or the target.
+- **The net:** the snapshot test (`interface/tests/snapshot.rs`, its file `interface/tests/panels.snapshot.txt`) pins every kind's DefaultState and its menus one level deep, slot by slot. Run `cargo test --workspace --lib -- snapshot::` after each change; a failure names the first line that differs.
+- **What the snapshot doesn't pin:**
+  - a selection of several objects or of mixed kinds, and the split between common and group commands;
+  - states that depend on the sim: pools, stored units, a network, a busy constructor or one holding a ready building, a toggle switched on, progress;
+  - prices, the AwaitingTarget and AwaitingPlacement grids, and the AugmentStateMenu (two levels deep);
+  - `PanelTemplate::names`, beyond the names the DefaultState shows.
+
+  Where your change reaches one of these, first extend the snapshot to cover it, blessed against the code as it is (`SC_BLESS=1`) and committed, or name the panel tests that already pin it.
 - **The design's rules:**
   - `systems/controls/interface.md > CommandPanel`: its Grid Layout and Standard Slot Assignments, such as Attack always in A and Z for back;
   - `systems/controls/interface.md > BasicCombatUnitInterfaceState`: the base that combat units share, with its conditional slots;
@@ -34,7 +41,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Tests
 - **Count first:** before you change anything, run `cargo test --workspace --no-fail-fast` and keep the counts of passed and ignored tests. The same tests pass after, unchanged except a renamed function.
-- **The snapshot** (PB1's) is unchanged, without a bless.
+- **The snapshot** is unchanged, without a bless, but for what you added to it before your change.
 - **The panel tests** (`command_ui/interface/tests/`) and the game tests (`crates/game/tests/commands/`) pass unchanged.
 - **QA shots:** take shots of five panels before and after (`docs/architecture/qa-mode.md`): a combat unit, the Pilgrim, the Drone, the Tunnel and the Altar. They must be byte-identical.
 - **The full gate,** green.
