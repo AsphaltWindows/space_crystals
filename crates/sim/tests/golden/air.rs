@@ -29,8 +29,8 @@ const START: Vec2 = Vec2::new(2156.0, 576.0);
 const RALLY: (i32, i32) = (25, 9);
 /// The three Sparrows AttackMove onto player 2's infantry from this tick on.
 const ATTACK: Tick = 1080;
-/// The game's last tick: the last Sparrow fell at 1:29 (tick 1430).
-const END: Tick = 1440;
+/// The game's last tick: the last Sparrow fell at 1:34 (tick 1513).
+const END: Tick = 1520;
 
 /// The hits of the game so far: by the Sparrows on the Militant and on the Guard, and on the Sparrows by each.
 #[derive(Default)]

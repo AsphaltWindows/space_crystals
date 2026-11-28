@@ -23,6 +23,9 @@ const DISCIPLE: ObjectId = ObjectId(13);
 const AGENTS: [u32; 3] = [14, 15, 16];
 /// Player 2's Agents AttackMove onto the Militants in this tick.
 const ATTACK: Tick = 520;
+/// Player 2's Agents attack the middle Militant in this tick, in their sight by then: each Agent's acquisition reach
+/// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`) takes the Militant ahead of it.
+const FOCUS: Tick = 590;
 /// The Shrine casts Health regeneration over the Militants in this tick, mid-fight, at [`HEAL_AT`]: it has its 75 from
 /// tick 664.
 const HEAL: Tick = 680;
@@ -77,8 +80,9 @@ fn buffs(sim: &Sim, id: u32) -> Vec<Buff> {
 /// (10–12) and a Disciple east of them (13); player 2 (the Syndicate) three Agents at the map's western edge (14–16).
 /// The Recruits go into the Shrine in tick 1 (`factions/cults/structures/shrine.md > Ritual Participation`), all eight
 /// by tick 94, and charge its energy, 0.25 a second each (`> Energy`): 2 a second, every tick of the game from then on.
-/// At [`ATTACK`] the Agents AttackMove onto the Militants, and the middle ones of both sides fall together before the
-/// Shrine has its 75. At [`HEAL`] it casts Health regeneration over the two Militants left, both wounded and under fire
+/// At [`ATTACK`] the Agents AttackMove onto the Militants, at [`FOCUS`] they attack the middle one, and the middle ones
+/// of both sides fall together before the Shrine has its 75. At [`HEAL`] it casts Health regeneration over the two
+/// Militants left, both wounded and under fire
 /// (`> Placeholder stats`: "+2 HP per second for 15 seconds"): they get its buff, and the Agents in its circle don't
 /// ("Only the caster's own units are affected"); for its 240 ticks each heals 0.125 HP a tick after the tick's hits,
 /// up to its MaxHP, and the two kill the two Agents, which would have killed them without it (as the game played when
@@ -102,6 +106,7 @@ pub(crate) fn cults_shrine() -> Game {
     let commands = vec![
         (1, order(P1, RECRUITS, OrderKind::Enter(SHRINE))),
         (ATTACK, order(P2, AGENTS, OrderKind::AttackMove(point(12, 9)))),
+        (FOCUS, order(P2, AGENTS, OrderKind::Attack(ObjectId(MILITANTS[1])))),
         (HEAL, cast(AreaAbility::HealthRegeneration, HEAL_AT)),
         (BOOST, cast(AreaAbility::EnergyRegeneration, (19, 9))),
     ];

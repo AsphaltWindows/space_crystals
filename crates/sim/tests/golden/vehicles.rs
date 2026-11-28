@@ -27,7 +27,10 @@ const OUT: [Tick; 2] = [TRAIN + 319, TRAIN + 639];
 const RALLY: (i32, i32) = (24, 9);
 /// The two Seekers AttackMove onto player 2's infantry from this tick on.
 const ATTACK: Tick = 760;
-/// The game's last tick: the last Guard fell at 1:13 (tick 1172).
+/// Player 2's Guards both attack Seeker 5 in this tick, in their sight by then: each Guard's acquisition reach
+/// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`) takes the Seeker ahead of it.
+const FOCUS: Tick = 924;
+/// The game's last tick: the last Guard fell at 1:10 (tick 1131).
 const END: Tick = 1200;
 
 /// The hits of the game so far: by the Seekers on the Militants and on the Guards, those of them a Seeker fired while
@@ -110,6 +113,7 @@ pub(crate) fn cults_vehicles() -> Game {
         (TRAIN, production(train)),
         (TRAIN, production(train)),
         (ATTACK, order(P1, RECRUITS, OrderKind::AttackMove(point(5, 9)))),
+        (FOCUS, order(P2, GUARDS.map(|g| g.0), OrderKind::Attack(ObjectId(5)))),
     ];
     Game {
         scenario: cults_p1_syndicate_p2(builder),

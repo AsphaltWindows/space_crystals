@@ -13,7 +13,7 @@ const GUARDS: [u32; 2] = [2, 3];
 /// The first Mirage's illusions, cast in tick 1: north, east, south and west of the Disciple.
 const FIRST: [u32; 4] = [4, 5, 6, 7];
 /// The two of them that walk into the Guards' fire, north and east, and the two that stay, south and west. The east
-/// one, nearer, dies in tick 113 (0:07.1), the north one in tick 137 (0:08.6).
+/// one, nearer, dies in tick 123 (0:07.7), the north one in tick 147 (0:09.2).
 const SENT: [u32; 2] = [4, 5];
 const KEPT: [u32; 2] = [6, 7];
 /// The second Mirage's illusions.
@@ -22,8 +22,8 @@ const SECOND: [u32; 4] = [8, 9, 10, 11];
 const RECAST: Tick = 1610;
 /// The Disciple walks into the Guards' fire in this tick, its new illusions staying where they came.
 const WALK: Tick = 1620;
-/// The Disciple dies in this tick, its new illusions with it, at 1:49.6.
-const DEATH: Tick = 1754;
+/// The Disciple dies in this tick, its new illusions with it, at 1:50.8.
+const DEATH: Tick = 1772;
 /// The game's last tick.
 const END: Tick = DEATH + 16;
 
