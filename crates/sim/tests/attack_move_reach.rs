@@ -383,31 +383,31 @@ fn an_enemy_is_judged_again_when_the_known_obstacles_change() {
 }
 
 /// The cost bound: "plan at most a fixed number of judgement paths per unit per tick; judge later candidates on later
-/// ticks". Twelve Drones across the wall, all in the Guard's sight as its AttackMove begins: it judges
+/// ticks". Six Drones across the wall, all in the Guard's reach as its AttackMove begins: it judges
 /// [`JUDGE_PATHS_PER_TICK`] of them per tick ([`walk`] checks every tick), each once, takes none and walks on,
 /// judging them again only for its own movement, within the bound still.
 #[test]
 fn a_unit_judges_a_bounded_number_of_enemies_per_tick() {
     let mut builder = ScenarioBuilder::new(WALL).spawn(GUARD, Some(P1), SpawnAt::Point(centre(15, 1))); // 1
-    for i in 0..12 {
-        let at = centre(15, 5) + v(40.0 * (i as f32 - 5.5), -16.0);
-        builder = builder.spawn(DRONE, Some(P2), SpawnAt::Point(at)); // 2 to 13
+    for i in 0..6 {
+        let at = centre(15, 5) + v(40.0 * (i as f32 - 2.5), -16.0);
+        builder = builder.spawn(DRONE, Some(P2), SpawnAt::Point(at)); // 2 to 7
     }
     let mut t = builder.start();
-    for drone in 2..=13 {
+    for drone in 2..=7 {
         let from_centre = Shape::of(t.sim().object(id(drone)).unwrap()).distance_to(pos(&t, 1));
-        assert!(from_centre <= 5.0 * 64.0 && gap(&t, 1, drone) > 3.0 * 64.0);
+        assert!(from_centre <= 4.0 * 64.0 && gap(&t, 1, drone) > 3.0 * 64.0);
     }
     let to = centre(29, 1);
     t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
         .run_until(1);
-    let all = |t: &TestSim| (2..=13).all(|drone| rejection(t, 1, drone).is_some());
+    let all = |t: &TestSim| (2..=7).all(|drone| rejection(t, 1, drone).is_some());
     let judging = walk(&mut t, 20, all);
-    assert_eq!(judging.paths, 12, "each judged once");
+    assert_eq!(judging.paths, 6, "each judged once");
     assert_eq!(judging.most_paths, JUDGE_PATHS_PER_TICK, "at the bound");
     assert_eq!(
         t.sim().tick(),
-        1 + 12_u32.div_ceil(JUDGE_PATHS_PER_TICK),
+        1 + 6_u32.div_ceil(JUDGE_PATHS_PER_TICK),
         "and in as few ticks as it allows"
     );
     let rest = walk(&mut t, 1000, |t| is_idle(t, 1));

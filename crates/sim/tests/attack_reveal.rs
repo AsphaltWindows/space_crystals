@@ -167,13 +167,13 @@ fn a_revealed_attacker_can_be_ordered_as_a_target() {
 }
 
 /// The acceptance's "your units' auto-targeting can pick it while revealed" (design change 0177: "Auto-targeting /
-/// acquisition can use the revealed attacker like any visible unit"). Player 1's idle Peacekeeper stands 268 su
-/// from the sniper, within its idle scan (SightRange 4 grid units up to level 1, edge to edge) but not with the
-/// sniper's tile in sight (centre to centre). It doesn't acquire the sniper until the sniper, which acquired it,
-/// fires: then it does, in the next tick, and goes after it.
+/// acquisition can use the revealed attacker like any visible unit"). Player 1's idle Gunner (24 × 24 su, Range and
+/// SightRange 5) stands with the sniper's edge 256 su from its centre, within its acquisition reach (its Range, 4 grid
+/// units up to level 1, plus 12 su) but with the sniper's tile, 268 su off, beyond its sight there (4 grid units). It
+/// doesn't acquire the sniper until the sniper, which acquired it, fires: then it does, in the next tick.
 #[test]
 fn auto_targeting_picks_a_revealed_attacker() {
-    let mut t = step(ObjectKind::Peacekeeper, Vec2::new(660.0, centre(9, 2).y), true);
+    let mut t = step(ObjectKind::Gunner, Vec2::new(660.0, centre(9, 2).y), true);
     let auto = |t: &TestSim| t.sim().object(ObjectId(VICTIM)).unwrap().orders.as_ref().unwrap().auto;
     while !shot(&t) {
         assert!(t.sim().tick() < 100, "the sniper never fired");

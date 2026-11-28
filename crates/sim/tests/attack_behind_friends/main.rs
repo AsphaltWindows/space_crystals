@@ -171,15 +171,9 @@ fn eight_peacekeepers_in_a_column_all_fire_on_the_building() {
 fn guards_in_a_column_all_fire_on_the_building() {
     assert_all_fire(GUARD, 4, Formation::Column, false, 220);
     assert_all_fire(GUARD, 4, Formation::Column, true, 220);
-    // (M4-W3) Of eight Guards under an Attack, in 1 of 12 layouts (36 su apart, along the row y = 250) one gives
-    // its chase up by the Failure rule (design change 0223) and has not fired when the building falls in tick 263.
-    // Until design change 0323 every one found a place: going round the row, a Guard now leaves its place in the
-    // pocket between two of the firing line by a whole width at a time (`docs/movement.md > 6.3`), and its three
-    // attempts round the row start from farther out. In the other 11 layouts all eight fire.
-    assert_eq!(
-        not_all_fire(GUARD, 8, Formation::Column, true, 320),
-        [(36.0, 250.0, 263)]
-    );
+    // Eight Guards under an Attack: all eight fire in each of the 12 layouts, going round the row by a whole width at
+    // a time (`docs/movement.md > 6.3`).
+    assert_all_fire(GUARD, 8, Formation::Column, true, 320);
 }
 
 /// A line of units has nobody in its way, and fires as it comes into range: the detour is no part of it.
