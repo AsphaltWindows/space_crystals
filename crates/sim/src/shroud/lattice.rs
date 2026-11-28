@@ -134,8 +134,9 @@ mod tests {
         }
     }
 
-    /// A 3-GU circle is, within 1% of its exact area, wherever it stands; a box of whole steps holds its area's worth
-    /// wherever it stands, a 24x24 Silhouette 36 points.
+    /// A 3-GU circle holds about 7,200 points, within 1% of its exact area, wherever it stands; a box of whole steps
+    /// holds
+    /// its area's worth wherever it stands, a 24x24 Silhouette 36 points.
     #[test]
     fn a_cloud_s_area_and_a_box_s_are_counted_on_the_lattice() {
         let exact = PI * 192.0 * 192.0 / (rules().tuning.spells.lattice_step * rules().tuning.spells.lattice_step);

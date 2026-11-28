@@ -111,11 +111,10 @@ fn train(sim: &mut Sim, invariants: &mut Invariants) -> (Tick, ObjectId, Vec<Obj
     panic!("no Militant came out");
 }
 
-/// The rule's checks (`factions/cults/structures/armory.md > Training`: infantry trained from a
-/// Recruit **keep the Recruit's damage** (the missing HP carries over)): a hurt Recruit, at 25 of its 40 HP, goes in
-/// first, a healthy one after it (Send in a hurt Recruit, then a healthy one, and queue a Militant: the Militant comes
-/// out with the hurt Recruit's missing HP); the Militant queued comes out of the hurt one, which entered the building
-/// first, missing its 15 HP: at 45 of the 60 a test def gives the Militant (`transform::follow_max`), the same
+/// The rule's checks (`factions/cults/structures/armory.md > Training`: infantry trained from a Recruit keep its
+/// damage, the missing HP carrying over): a hurt Recruit, at 25 of its 40 HP, goes in first, a healthy one after it,
+/// and a Militant is queued: it comes out of the hurt one, which entered the building first, missing its 15 HP: at 45
+/// of the 60 a test def gives the Militant (`transform::follow_max`), the same
 /// object. The healthy one stays inside, free.
 #[test]
 fn a_militant_trained_of_a_hurt_recruit_keeps_its_damage() {
@@ -134,9 +133,9 @@ fn a_militant_trained_of_a_hurt_recruit_keeps_its_damage() {
 }
 
 /// `factions/cults/structures/armory.md > Training`: vehicles and aircraft come out at full HP, and
-/// `factions/cults/augmentation.md > Persistence`: if augmented Recruits are consumed to produce a vehicle, their
-/// Augmentations are lost, while infantry keep theirs (`factions/cults/structures/armory.md > Training`: The trained
-/// unit inherits the Recruit's AugmentationState unchanged). A test def makes the Militant a wheeled vehicle: the hurt
+/// `factions/cults/augmentation.md > Persistence`: augmented Recruits consumed to produce a vehicle lose their
+/// Augmentations, while infantry keep theirs (`factions/cults/structures/armory.md > Training`: the trained unit
+/// inherits the Recruit's AugmentationState unchanged). A test def makes the Militant a wheeled vehicle: the hurt
 /// Recruit with Enhanced Constitution comes out of it at full HP, with no augmentation; as infantry, with its damage
 /// and its augmentation.
 #[test]
@@ -193,8 +192,8 @@ fn a_vehicle_comes_out_at_full_hp_without_the_augmentations() {
     );
 }
 
-/// `factions/cults/structures/README.md > Cults Vehicles`: a trained unit's Unit Control cost
-/// equals the number of Recruits consumed): a unit of Unit Control cost 2, a test def's Militant, reserves the two
+/// `factions/cults/structures/README.md > Cults Vehicles`: a trained unit's Unit Control cost equals the number of
+/// Recruits consumed: a unit of Unit Control cost 2, a test def's Militant, reserves the two
 /// Plain Recruits that entered first, and comes out of the first, the second leaving the game into it with no death
 /// (`SimEvent::Removed`, no `Died`), its lineage joining the product's: one entry for each Recruit consumed, so the
 /// Unit Control counted is the same before and after. A third Recruit stays inside.

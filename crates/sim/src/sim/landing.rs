@@ -240,10 +240,11 @@ impl Sim {
     /// (`core/entities.md > Structure Type > Exit Doorway`: Aircraft are not covered by this rule). While no
     /// slot is free (an aircraft rebased elsewhere still on one, or one rising from it: `landing::claims`), it stays
     /// inside, finished, as a unit behind an occupied doorway does (`Sim::release_unit`;
-    /// `systems/mechanics/aircraft_landing.md > Assigned base`: No free spot: the finished aircraft waits inside). It
-    /// is assigned to the Airfield that built it (`systems/mechanics/aircraft_landing.md > Assigned base`: An aircraft
-    /// is assigned to the Airfield that built it). A producer with no landing slots (no Airfield) lets it out over its
-    /// centre, in the air. It replaced release over the Airfield's centre (D34).
+    /// `systems/mechanics/aircraft_landing.md > Assigned base`: with no free spot the finished aircraft waits inside).
+    /// It
+    /// is assigned to the Airfield that built it (`systems/mechanics/aircraft_landing.md > Assigned base`). A producer
+    /// with
+    /// no landing slots (no Airfield) lets it out over its centre, in the air.
     pub(super) fn release_onto_slot(&mut self, producer: ObjectId) {
         let Some(building) = self.objects.get(&producer) else {
             return;
@@ -316,7 +317,7 @@ impl Sim {
 /// docs, [`Sim::step_landings`]): its landing approach to `slot`, the slot it takes, unless it flies it already (a new
 /// one from wherever it is, over another slot or its approach's way); with none free, on to the centre, to circle there
 /// as a Glider does at its goal (`movement::glider`), unless it circles there already. **Placeholder (Q0192 point
-/// 2)**, the designer's (`systems/mechanics/aircraft_landing.md > Vertical`: **No free spot** at its base: a Glider
+/// 2)**, the designer's (`systems/mechanics/aircraft_landing.md > Vertical`: with no free spot at its base, a Glider
 /// circles over the structure's centre until one frees).
 fn glide_home(mover: &mut Mover, slot: Option<Vec2>, centre: Vec2, tick: Tick) {
     match slot {

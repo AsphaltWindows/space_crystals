@@ -46,7 +46,7 @@ impl Sim {
         self.events.clear();
     }
 
-    /// Slice (`paths`, *Which grids*): the grids of every unit in the game, on the map or held off it, and of
+    /// `paths`, *Which grids*: the grids of every unit in the game, on the map or held off it, and of
     /// every unit a producer has queued, those that are missing built now (`NavState::cover`). The grid sync steps
     /// call it, phase 5b and the end of the tick (`sim/phase.rs`), so that every unit that came into the game since
     /// has its grid before it moves or plans, and the spot a queued or held unit comes out at is checked on its grid.
@@ -62,7 +62,7 @@ impl Sim {
         self.nav.cover(&self.map, paths::key_of(kind));
     }
 
-    /// The grids of every unit type there is, as every game had them before built now: for the tests
+    /// The grids of every unit type there is, built now, as every game once had them: for the tests
     /// that compare grids built late with grids built from the start.
     #[cfg(test)]
     pub(crate) fn build_every_grid(&mut self) {

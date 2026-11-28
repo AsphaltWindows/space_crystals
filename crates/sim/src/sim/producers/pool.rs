@@ -23,10 +23,10 @@
 //!   unchanged ([`Sim::complete`]); the entry then leaves the queue, and the next starts in the next tick, as at any
 //!   producer.
 //! - **X and the refunds** (`Sim::apply_production`, `Sim::refund_production`): an entry's Space Crystals go back to
-//!  the player in full, and its units to the pool ([`Sim::unreserve`]): returns its reserved Recruit to
-//!  StoredRecruits (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). A building that leaves the
+//!   the player in full, and its units to the pool ([`Sim::unreserve`]): it returns its reserved Recruit to
+//!   StoredRecruits (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). A building that leaves the
 //!   game refunds every entry but a finished one, whose unit comes out as the unit it trained, unrefunded, or
-//!  augmented, and the others' units come out as they are, Recruits
+//!   augmented, and the others' units come out as they are, Recruits
 //!   (`sim/holding/evacuation.rs`).
 
 use crate::augmentation::{self, AugmentOrder, Augmentation, RecruitKind, Research};
@@ -128,15 +128,17 @@ impl Sim {
     /// lineage), and the units `consumed`, the others its entry reserved, still held, leave the game into it, without
     /// a death, their lineages joining its own (`Object::lineage`: one entry per Recruit
     /// consumed, so that the Halls' usage stays as it was).
-    /// - **HP** (`> Training`): infantry trained from a Recruit **keep the Recruit's damage** (the missing HP carries
-    ///  over); vehicles and aircraft come out at full HP (`transform::follow_max`: the HP moves with the MaxHP, the
+    /// - **HP** (`> Training`): infantry trained from a Recruit keep the Recruit's damage (the missing HP carries
+    ///   over); vehicles and aircraft come out at full HP (`transform::follow_max`: the HP moves with the MaxHP, the
     ///   damage staying). The MaxHP before and after are the unit's with its Augmentations
     ///   (`Object::max_hp_with`): a Constitution Recruit's 60, a vehicle's own.
     /// - **Augmentations** (`factions/cults/augmentation.md > Persistence`): infantry keep them (a trained unit
-    ///  inherits its Recruit's AugmentationState unchanged), the others lose them (if augmented Recruits are
-    ///  consumed to produce a vehicle, their Augmentations are lost).
-    /// - **A load** goes (`factions/cults/structures/README.md > Choosing Recruits,
-    ///  Release and Eject All`: a Recruit consumed by training loses it).
+    ///   inherits
+    ///   its Recruit's AugmentationState unchanged), the others lose them (when augmented Recruits are consumed to
+    ///   produce
+    ///   a vehicle).
+    /// - **A load** goes (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a Recruit
+    ///   consumed by training loses it).
     pub(in crate::sim) fn train(&mut self, unit: ObjectId, kind: ObjectKind, consumed: &[ObjectId]) {
         let joined: Vec<ObjectId> = (consumed.iter())
             .filter_map(|id| self.held.get(id))

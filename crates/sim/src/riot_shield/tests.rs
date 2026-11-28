@@ -65,8 +65,8 @@ fn unit(kind: ObjectKind, up: u32) -> Object {
     }
 }
 
-/// the two types share one shield, which names them; the Peacekeeper starts with it down, the Peacekeeper (Shielded)
-/// with it up. `factions/gdo/units/peacekeeper.md > Toggle time`: 6 frames, a placeholder that.
+/// The two types share one shield, which names them; the Peacekeeper starts with it down, the Peacekeeper (Shielded)
+/// with it up. `factions/gdo/units/peacekeeper.md > Toggle time`: 6 frames, a placeholder under half a second.
 #[test]
 fn both_types_carry_the_one_shield() {
     let def = |kind: ObjectKind| *kind.def().unit.as_ref().unwrap().riot_shield.as_ref().unwrap();
@@ -136,13 +136,13 @@ fn the_mode_is_the_type_and_how_far_up_the_shield_is() {
     assert_eq!(ShieldMode::Raised.progress(0), 1.0);
 }
 
-/// `factions/gdo/units/peacekeeper.md > Riot Shield` and (`factions/gdo/units/peacekeeper.md > During the toggle`):
-/// half speed and no attacking from the start of a raise to the end of a lowering, the damage reduction only all the
-/// way up. The Shielded type moves at its own MaxSpeed, the Peacekeeper's halved; a Peacekeeper on its way down at the
-/// same speed, by its speed factor. Which way the shield goes is the unit's type: up, or on its way up, on the
-/// Peacekeeper (Shielded) alone ([`mode`]). A Peacekeeper (Shielded) whose raise waits for its shot has its shield
-/// down: no damage reduction, the Peacekeeper's speed (its attack holds it still), and no new attack, the one under way
-/// landing (`combat::step`).
+/// `factions/gdo/units/peacekeeper.md > Riot Shield` and `factions/gdo/units/peacekeeper.md > During the toggle`: half
+/// speed and no attacking from the start of a raise to the end of a lowering, the damage reduction only all the way up.
+/// The Shielded type moves at its own MaxSpeed, the Peacekeeper's halved; a Peacekeeper on its way down at the same
+/// speed, by its speed factor. Which way the shield goes is the unit's type: up, or on its way up, on the Peacekeeper
+/// (Shielded) alone ([`mode`]). A Peacekeeper (Shielded) whose raise waits for its shot has its shield down: no damage
+/// reduction, the Peacekeeper's speed (its attack holds it still), and no new attack, the one under way landing
+/// (`combat::step`).
 #[test]
 fn the_effects_follow_the_mode() {
     let cases = [(PK, 0), (SHIELDED, 1), (SHIELDED, T), (PK, 1), (PK, T), (SHIELDED, 0)];
@@ -210,7 +210,7 @@ fn a_shield_goes_the_way_its_type_takes_it() {
     assert_eq!(seen[T as usize], [(T, 1.0), (0, 1.0)], "they stay there");
 }
 
-/// a raise waits while the unit is Firing or in Cooldown, its shield down and its type switched, and starts in the
+/// A raise waits while the unit is Firing or in Cooldown, its shield down and its type switched, and starts in the
 /// first Modes step after; the speed follows the shield, the Peacekeeper's while it is down and the Shielded type's
 /// once it is off the ground.
 #[test]

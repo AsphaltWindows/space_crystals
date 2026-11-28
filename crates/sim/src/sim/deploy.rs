@@ -18,7 +18,7 @@ use crate::units::TilePos;
 impl Sim {
     /// The gate for `OrderKind::Deploy { origin }` (`factions/colonists/economy.md > Beacon Deployment > Deploy
     /// Command`), given `units`, the player's units that take orders: the units among them that deploy
-    /// ([`deploy::deploys`]), exactly one, as a Drone becomes the Beacon (each takes exactly one placement,
+    /// ([`deploy::deploys`]), exactly one, as a Drone becomes the Beacon (one placement for each,
     /// `systems/controls/interface.md > Shift while placing`; the client picks the one Drone of a group): else
     /// [`Reject::NoWorkers`] or [`Reject::SeveralConstructors`]. Its site must be
     /// allowed as far as the player knows, the sites of its pending Deploys reserved ([`Sim::deploy_check`]): else
@@ -90,12 +90,13 @@ impl Sim {
     }
 
     /// The check on arrival of a worker build's site, a `kind` at `origin` turned by `orientation` (a Deploy's Beacon,
-    /// a Build's structure), `core/entities.md > Placement Validation > Worker-Built Structures`: validates on
-    /// arrival, the real check happens on arrival. That is [`placement::check`] with
+    /// a Build's structure), `core/entities.md > Placement Validation > Worker-Built Structures`: the real check
+    /// happens
+    /// on arrival. That is [`placement::check`] with
     /// [`Method::WorkerBuilt`] in [`Mode::Arrival`]: every object as it is now, the worker `worker` left out, with no
-    /// sight rule (No visibility requirement on arrival). Pending sites don't count: they
+    /// sight rule. Pending sites don't count: they
     /// reserve their sites against placements, and block no one. A Tunnel's area by the truth too: the other Tunnels'
-    /// tiers as they are (The real check on arrival uses the truth), its cells' terrain as it is.
+    /// tiers as they are (the arrival check uses the truth), its cells' terrain as it is.
     /// A group's Build checks with [`Sim::arrival_check_without`].
     pub(super) fn arrival_check(
         &self,
@@ -108,8 +109,9 @@ impl Sim {
     }
 
     /// [`Sim::arrival_check`] with every unit of `left_out` left out of the occupants, and nobody with none. A
-    /// group's Build checks its site twice (`sim/builds/shared.rs`: the site **waits** for Recruits
-    /// of the same order who stand on the footprint to step off, then starts. Only other units fail it): with its
+    /// group's Build checks its site twice (`sim/builds/shared.rs`: the site waits for Recruits of the same order on
+    /// the
+    /// footprint to step off, and only other units fail it): with its
     /// holders left out, whether anything else blocks it, and with nobody left out, whether it can start now.
     pub(super) fn arrival_check_without(
         &self,
@@ -134,7 +136,7 @@ impl Sim {
     }
 
     /// Drone `drone` begins deploying on `site` (`factions/colonists/economy.md > A Beacon from the first frame`,
-    /// The moment deployment begins, the Drone becomes a Beacon under deployment): it becomes the
+    /// the Drone becomes a Beacon under deployment the moment deployment begins): it becomes the
     /// Beacon there and stays the same object ([`Sim::change_kind`]: its orders, its move and its worker go, it stands
     /// at the footprint's centre, and phase 5b claims the footprint), with its HP and Shields as they were (no frame
     /// done, their maxima are still the Drone's: `factions/colonists/economy.md > HP/Shields Interpolation`;

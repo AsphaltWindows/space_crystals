@@ -76,7 +76,7 @@ impl Sim {
     }
 
     /// `operator` launches a drone (`crate::tether`): if its stock holds one and none is out, a unit of its stock's
-    /// kind comes into the game over it (The drone appears over the operator), with a tether
+    /// kind comes into the game over it (the drone appears over the operator), with a tether
     /// naming it whose battery runs out its type's battery from now (`Tether::battery_until`), and its stock holds one
     /// less: a `SimEvent::DroneLaunched` after the drone's `SimEvent::Spawned`. The drone is the tick's new object: it
     /// moves and attacks from the next tick on.
@@ -113,7 +113,8 @@ impl Sim {
 
     /// The removal path (`Sim::remove_objects`), for the objects `ids` about to leave the game: the drones their
     /// operators take along, those not among `ids`, in the order of their operators in `ids`. Each falls without
-    /// exploding (`crate::tether`: Its **operator dies**: Drone falls, no explosion), with a `SimEvent::DroneFell`
+    /// exploding (`crate::tether`: when its operator dies the Drone falls, without an explosion), with a
+    /// `SimEvent::DroneFell`
     /// and a `SimEvent::Died`.
     pub(super) fn drones_of(&mut self, ids: &[ObjectId]) -> Vec<ObjectId> {
         let taken: Vec<(ObjectId, ObjectId)> = (ids.iter())

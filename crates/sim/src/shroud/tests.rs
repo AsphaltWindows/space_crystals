@@ -73,8 +73,10 @@ fn a_cloud_releases_8_frames_after_its_first_absorbed_hit() {
     assert_eq!(clouds.list()[0].release_at, Some(38));
 }
 
-/// a split, or a channel's end, releases the buffer at once over the cloud as it was; a cloud that ends with nothing in
-/// its buffer releases nothing. So it is with no linger, the clouds as they were before it (`Clouds::follow` with 0).
+/// When clouds join, each joining cloud releases its buffer at once over its own area, and the joined cloud starts a
+/// fresh joint buffer; a split, or a channel's end, releases the buffer at once over the cloud as it was; a cloud that
+/// ends with nothing in its buffer releases nothing. So it is with no linger, the clouds as they were before it
+/// (`Clouds::follow` with 0).
 #[test]
 fn with_no_linger_joins_splits_and_ends_release_the_buffers_as_the_clouds_were() {
     let mut clouds = Clouds::default();
@@ -142,8 +144,9 @@ fn with_no_linger_joins_splits_and_ends_release_the_buffers_as_the_clouds_were()
     );
 }
 
-/// the cloud goes on, its buffer and its timer with it, absorbing and releasing on its timer, until the update 24 ticks
-/// after the end, which drops it, its buffer released over its circle as it was.
+/// When the channel ends, by the Disciple's death or for any other reason, the cloud goes on, its buffer and its timer
+/// with it, absorbing and releasing on its timer, until the update 24 ticks after the end, which drops it, its buffer
+/// released over its circle as it was.
 #[test]
 fn a_cloud_lingers_24_frames_after_its_channel_ends_absorbing_as_usual() {
     let mut clouds = Clouds::default();

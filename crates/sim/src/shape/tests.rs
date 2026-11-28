@@ -94,7 +94,7 @@ fn near(a: f32, b: f32) -> bool {
     (a - b).abs() < 1e-3
 }
 
-/// (`systems/units.md > UnitCollision > Silhouette Rotation`): only a Silhouette that isn't square turns with the
+/// `systems/units.md > UnitCollision > Silhouette Rotation`: only a Silhouette that isn't square turns with the
 /// facing, its length along it. A square one is the same box whatever its facing.
 #[test]
 fn only_a_silhouette_that_isnt_square_turns_with_the_facing() {

@@ -37,8 +37,7 @@ fn validate(t: &TestSim, command: Command) -> Result<(), Reject> {
     t.sim().validate(&PlayerCommand { player: P1, command })
 }
 
-/// Tier 3+: Air units (Hover Craft, Glider), by the air doors since (it was the Director's
-/// decision for that An air test unit is refused at every tier, since M4 has no air doors): an air unit
+/// Tier 3+: Air units (Hover Craft, Glider), by the air doors: an air unit
 /// passes at Tier 3 alone, whatever its type, a Peacekeeper on a Hover Craft base standing in, which takes no time at
 /// the doors (`UnitDef::air_door_ticks` 0, the plan's D46). Below Tier 3 its Enter alone and its Eject are refused
 /// ([`NoTransit::Tier`]) and its default command on the Tunnel is a Move; at Tier 3 they are taken and its default
@@ -143,7 +142,7 @@ fn an_air_unit_passes_only_at_tier_3_by_the_air_doors() {
 
 /// An Agent keeps its load. A unit taken off the map and put back is the
 /// same object, with its id, HP, load and modes, and without its orders, its move or its attack. A worker with a load
-/// stands in for the Agent, whose gathering is.
+/// stands in for the Agent.
 #[test]
 fn a_unit_keeps_its_id_its_hp_and_its_load_through_the_network() {
     let mut t = base().start();
@@ -231,7 +230,7 @@ fn a_defeated_players_network_goes_with_them() {
     assert_eq!(dangling_references(t.sim()), []);
 }
 
-/// (SV tests a 72x48 box at the exit spot), for Subterranean Transport
+/// SV tests a 72x48 box at the exit spot, for the Subterranean Transport
 /// (`factions/syndicate/units/subterranean_transport.md`: "Silhouette 72x48"), which only a test can give a vehicle
 /// that comes out of the exit path today: the Assault Bike with a 72 × 48 Silhouette, trained at a Vehicle Assembly
 /// into the network and ejected at the Tier 2 Tunnel, turned each of the four ways. It comes out on the exit path's

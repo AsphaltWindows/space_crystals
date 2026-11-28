@@ -1,4 +1,4 @@
-//! The pop-up turrets in a game (`crate::popup`, and;
+//! The pop-up turrets in a game (`crate::popup`;
 //! `factions/syndicate/structures/laser_turret.md > Pop-up turret`,
 //! `factions/syndicate/structures/laser_turret.md > Pop-up rules`,
 //! `factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`): the step that takes each turret through

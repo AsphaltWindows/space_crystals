@@ -212,7 +212,7 @@ impl Sim {
             decay: _,
             // No type of the design becomes a turret or stops being one.
             popup: _,
-            // Kept, every entry: This lineage persists when a Recruit is trained into another
+            // Kept, every entry: the lineage persists when a Recruit is trained into another
             // unit (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
             lineage: _,
             // Kept or lost above, with the kind.

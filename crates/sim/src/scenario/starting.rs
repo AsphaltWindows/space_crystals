@@ -3,7 +3,7 @@
 //! Conditions`), and what that means for a map's Starting Layouts (`core/map_editor.md > Starting Layouts`).
 //!
 //! - **The table** ([`StartingConditions::of`]) lives in the sim, one for every faction: the GDO's, the Colonists', the
-//!   Syndicate's and the Cults' (which ended T11's staging: no faction is any more).
+//!   Syndicate's and the Cults'.
 //! - **Game start**: a player's banks start at their faction's Starting Conditions (`crate::Sim::try_new`), and their
 //!   objects are those of their faction's Starting Layout at their slot (`Scenario::start_objects`), the Cults'
 //!   starting units with their layout's Recruitment Hall as their lineage (`factions/cults/economy.md > Starting
@@ -57,9 +57,9 @@ static GDO: StartingConditions = StartingConditions {
     primary: ObjectKind::DeploymentCenter,
 };
 
-/// `factions/colonists/economy.md > Starting Conditions`. The Colonists have no Supplies, so 0; their are every
-/// player's (`crate::Player::starting`). The two structures: each provides its 5 Beacon Capacity from the start
-/// (`crate::economy:: army`), 10 in all, of which the Drones use 4.
+/// `factions/colonists/economy.md > Starting Conditions`. The Colonists have no Supplies, so 0; their Alloys, Essence
+/// and Flux are 0, as every player's (`crate::Player::starting`). The two structures start Warped In: each provides its
+/// 5 Beacon Capacity from the start (`crate::economy::army`), 10 in all, of which the Drones use 4.
 static COLONISTS: StartingConditions = StartingConditions {
     objects: &[
         (ObjectKind::EgressNode, 1),
@@ -72,8 +72,9 @@ static COLONISTS: StartingConditions = StartingConditions {
     primary: ObjectKind::RoboPortal,
 };
 
-/// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`, "One **Agent**". The Tunnel is at Tier 1 as every
-/// new one is (`crate::tunnel::BASE_TIER`); the layout puts the Hideout inside its Tunnel Area (`crate::placement::
+/// `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: one Agent besides the Tunnel and its Hideout. The
+/// Tunnel is at Tier 1 as every new one is (`crate::tunnel::BASE_TIER`); the layout puts the Hideout inside its Tunnel
+/// Area (`crate::placement::
 /// check_layout`). Tunnel Space follows from the objects (`crate::economy::army`): 48 tunnel-region cells less the
 /// Hideout's 4, so 11, of which the Agent uses 1.
 static SYNDICATE: StartingConditions = StartingConditions {
@@ -317,8 +318,9 @@ mod tests {
         assert!(gdo.matches(&full), "in any order");
     }
 
-    /// 's: a layout made for today's GDO conditions is outdated under conditions with one more starting unit, and an
-    /// empty one never is.
+    /// A layout made for today's GDO conditions is outdated under conditions with one more starting unit, and an empty
+    /// one
+    /// never is.
     #[test]
     fn a_layout_made_for_other_conditions_is_outdated() {
         use ObjectKind::{DeploymentCenter, ExtractionFacility, ExtractionPlate, Peacekeeper};

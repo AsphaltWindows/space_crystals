@@ -12,15 +12,18 @@ use crate::sim::Sim;
 impl Sim {
     /// `factions/syndicate/structures/README.md > Rally Point Behavior`: `producer`, an underground
     /// expansion (`ExitRule::Network`), finished its unit. The unit comes into the game inside its owner's Tunnel
-    /// Network, with no transit delay (they can exit as soon as they are produced;,
-    /// produced units rallied into the network have no delay either), and:
-    /// - **No rally point, or rally point set on the parent Tunnel**: Unit stays in the Tunnel Network; **Rally
-    ///  point on any own Tunnel**: the unit stays inside the network;
-    /// - **Rally point set on the surface**: Unit auto-ejects from the parent Tunnel (Side A) and moves to the rally
-    ///  point, which is the unit's default right-click action at the rally target ([`Sim::rally_order_of`]); **Rally
-    /// point on an expansion**: treated as the surface location above it
-    ///  (a Move to its centre, not an object target). It joins the parent Tunnel's exit queue in order with
-    ///  manual ejects.
+    /// Network, with no transit delay (a produced unit can exit as soon as it is produced, and one rallied into the
+    /// network
+    /// has no delay either), and:
+    /// - with no rally point, or a rally point set on the parent Tunnel or on any own Tunnel, the unit stays inside the
+    ///   network;
+    /// - with a rally point set on the surface, the unit auto-ejects from the parent Tunnel (Side A) and moves to the
+    ///   rally
+    ///   point, by the unit's default right-click action at the rally target ([`Sim::rally_order_of`]); with a rally
+    ///   point
+    ///   on an expansion, it is treated as the surface location above it (a Move to its centre, not an object target).
+    ///   It
+    ///   joins the parent Tunnel's exit queue in order with manual ejects.
     ///
     /// A unit whose producer has no parent Tunnel (derived, [`Sim::parent_tunnel`]), or whose
     /// parent's tier doesn't let it out, stays in the network. Nothing holds a release up: the network has no

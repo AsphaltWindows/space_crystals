@@ -9,19 +9,20 @@
 //! - one of the casters, the player's, casts the ability (`StructureDef::abilities`; a unit's spells,
 //!   `SpellDef::Cast`), else [`Reject::LacksAbility`];
 //! - one of those is in operation (`Object::is_operational`), not a site, else [`Reject::UnderConstruction`];
-//! - one of those has the energy it costs (`factions/cults/structures/shrine.md > Abilities`: spend Shrine
-//!  energy; a free ability, Scan's, costs none), else [`Reject::NotEnoughEnergy`], and waits out no cooldown
-//!  (`Object::cooldown`), else [`Reject::CoolingDown`]: the first such one in id order casts (each press casts from
-//!  one Shrine; the client sends a press to the one Shrine of the ActiveGroup, which is Ungroupable;
-//!  the Prayer-mobile is too, Groupable **false** (one cast spends one vehicle's energy, as for the Disciple), and
-//!  the Radar Station, **Groupable false** (user, 2026-11-26: each Scan press scans from one station,
-//!  as the Shrine; Q, Tab, Q scans two places)). **Placeholder (not in the design: a command
+//! - one of those has the energy it costs (`factions/cults/structures/shrine.md > Abilities`; a free ability, Scan's,
+//!   costs none), else [`Reject::NotEnoughEnergy`], and waits out no cooldown (`Object::cooldown`), else
+//!   [`Reject::CoolingDown`]: the first such one in id order casts (each press casts from one Shrine; the client sends
+//!   a
+//!   press to the one Shrine of the ActiveGroup, which is Ungroupable; the Prayer-mobile is too, not Groupable (one
+//!   cast
+//!   spends one vehicle's energy, as for the Disciple), and the Radar Station (user, 2026-11-26: each Scan press scans
+//!   from one station, as the Shrine; Q, Tab, Q scans two places)). **Placeholder (not in the design: a command
 //!   naming several casters)**;
 //! - its point is finite, else [`Reject::OffMap`], and, for an ability cast at a point (the Shrine's), on the map,
 //!   else [`Reject::OffMap`], and the player sees it now, as the last tick left their vision
-//!  (`factions/cults/structures/shrine.md > Abilities`: cast on an area anywhere the player currently has vision;
-//!  as a Place is judged by knowledge): its tile is Visible, else [`Reject::OutOfSight`].
-//!  Scan's point is anywhere on the map, seen or not (targeted: left-click any point on the map;
+//!   (`factions/cults/structures/shrine.md > Abilities`): the point must be one the player currently has vision of, as
+//!   a Place is judged by knowledge: its tile is Visible, else [`Reject::OutOfSight`].
+//!   Scan's point is anywhere on the map, seen or not (a left-click on any point of the map;
 //!   `AbilityArea::AnyPoint`), else [`Reject::OffMap`].
 //!   An ability cast round or ahead of its caster takes its area from the caster, where the last tick left
 //!   it, its position and its facing, and the command's point names nothing: the client sends the caster's position.
@@ -107,8 +108,8 @@ impl Sim {
         Ok(Checked::Cast { caster, ability, at })
     }
 
-    /// Whether `player` sees the point `at` now, as the gate judges a cast's point (module docs: anywhere the player
-    /// currently has vision): on the map, on a tile Visible to them as the last tick left their vision. What the
+    /// Whether `player` sees the point `at` now, as the gate judges a cast's point (module docs): on the map, on a tile
+    /// Visible to them as the last tick left their vision. What the
     /// client's cast cursor shows by, and its click is taken by.
     pub fn sees_point(&self, player: PlayerId, at: Vec2) -> bool {
         self.map.contains_point(at) && self.vision.state(player, TilePos::containing(at)) == VisibilityState::Visible

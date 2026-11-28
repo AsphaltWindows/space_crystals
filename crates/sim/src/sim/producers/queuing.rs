@@ -1,6 +1,6 @@
-//! The gate's rules for `Command::Production` (`Sim::check_production`): which producers queue an entry,
-//! in's order, what X takes back, and where a rally point goes. A pool producer's entries reserve
-//! their units here (`producers/pool.rs`), an Altar's augmentation orders among them.
+//! The gate's rules for `Command::Production` (`Sim::check_production`): which producers queue an entry, in what
+//! order, what X takes back, and where a rally point goes. A pool producer's entries reserve their units here
+//! (`producers/pool.rs`), an Altar's augmentation orders among them.
 
 use super::{ProductionPlan, producer};
 use crate::aircraft;
@@ -41,16 +41,17 @@ impl Sim {
     ///   `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`, `crate::tech`; a unit already queued
     ///   goes on whatever is lost later), [`Reject::InsufficientCrystals`], [`Reject::InsufficientSupplies`],
     ///   [`Reject::QueueFull`] or [`Reject::AirfieldFull`], an aircraft at an Airfield without room for it
-    ///  (`crate::aircraft`), passed over as a full queue. Queuing needs only its Space Crystals (paid when queued) and a free queue slot; it
-    ///  does **not** check or reserve Unit Control (`factions/gdo/overview.md > GDOResources >
+    ///   (`crate::aircraft`), passed over as a full queue. Queuing needs only its Space Crystals (paid when queued) and
+    ///   a
+    ///   free queue slot; it does not check or reserve Unit Control (`factions/gdo/overview.md > GDOResources >
     ///   Unit Control > Reserved when production starts`; the Colonists' Beacon Capacity alike): the army cap is
     ///   checked when production starts (`producers/step.rs`). A recipe with Supplies (`Recipe::supplies`)
-    ///  needs them too, paid with its crystals (deducts 100 Space Crystals and 1
-    ///  Supply, the player has sufficient Space Crystals and Supplies).
-    /// the producers are served by the work they have queued, least first, ties by id, each
-    ///  check counting what the ones before it in this command took, **until the crystal check fails**
-    ///   no longer considers the army cap); a full queue is passed over. A pool producer (`producers/pool.rs`)
-    ///takes no `Train`: its units are of a kind.
+    ///   needs them too, paid with its crystals (a recipe's Supplies and its Space Crystals are both required).
+    ///   The producers are served by the work they have queued, least first, ties by id, each check counting what the
+    ///   ones
+    ///   before it in this command took, until the crystal check fails (the army cap is no longer considered); a full
+    ///   queue
+    ///   is passed over. A pool producer (`producers/pool.rs`) takes no `Train`: its units are of a kind.
     /// - **TrainFrom**: the same, at pool producers alone, each needing the free units of the kind that
     ///   the unit is made of ([`Reject::NoRecruit`]; passed over like a full queue) but no free queue slot: its
     ///   capacity bounds its queue.
@@ -62,7 +63,7 @@ impl Sim {
     ///   (`producers/research.rs`, `Sim::plan_research`).
     /// - **CancelProduction**: a producer has something queued, else [`Reject::NothingQueued`]; never a Recruitment
     ///   Hall, whose Recruit can't be cancelled. A Temple's takes back its last research
-    ///  (`factions/cults/structures/temple.md > Placeholder stats`: **X: Cancel** (last research)).
+    ///   (`factions/cults/structures/temple.md > Placeholder stats`: X cancels the last research).
     /// - **SetRally**: a point on the map ([`Reject::OffMap`]), or an object that exists and that the player sees,
     ///   as for an order's target ([`Sim::check_target_seen`]). The producer itself is always a target: it clears
     ///   the rally. Never a research structure, which has no RallyPoint
@@ -209,7 +210,7 @@ impl Sim {
     /// of the producers takes the order; then they are served as for a training ([`Sim::serve`]),
     /// one with a full queue ([`Reject::QueueFull`]) or without such a unit ([`Reject::NoRecruit`]) passed over. The
     /// queue is full with as many entries as the building holds units (`HoldsDef::capacity`): bounded by
-    /// InternalUnitCapacity, reserved units included,. Each entry reserving a unit inside, a full queue has no
+    /// InternalUnitCapacity, reserved units included. Each entry reserving a unit inside, a full queue has no
     /// free unit left either, and it is the refusal given. **Placeholder (not in the design: which of the two
     /// refusals)**; the nominal max 20 is above the capacity, so never reached.
     fn plan_augment(
@@ -252,7 +253,7 @@ impl Sim {
         self.serve(player, QueueEntry::Augment { order }, able, Some(from))
     }
 
-    /// Serving of `able`, the producers that may queue `entry` for `player`, which may take units of
+    /// The serving of `able`, the producers that may queue `entry` for `player`, which may take units of
     /// kind `from` ([`Sim::plan_training`], [`Sim::plan_augment`]): by the work they have queued, least first, ties by id,
     /// each paying out of what the ones before it in this command left, **until the check of the bank fails**: its Space
     /// Crystals, then its Supplies, both paid when the entry is queued (crystals or any other resource paid at
@@ -313,7 +314,7 @@ impl Sim {
     /// Which of `producers` queue a Release of a unit of kind `from` (`factions/cults/structures/README.md > Choosing
     /// Recruits, Release and Eject All`): every pool producer with a
     /// free unit of that kind, in id order, each reserving its one that entered first. A Release costs nothing, so
-    /// those without such a unit pass silently: no insufficient resources to tell (the feedback),
+    /// those without such a unit pass silently: no insufficient-resources feedback to tell,
     /// and the panel sends it to one building, the Ungroupable one Tabbed to.
     /// [`Reject::NoHolders`] if none of them holds units, [`Reject::NoRecruit`] if none has such a unit free.
     /// With a `unit` type, an Altar's (`ProductionCommand::ReleaseOf`), of that type too ([`Sim::free_units_of`]).

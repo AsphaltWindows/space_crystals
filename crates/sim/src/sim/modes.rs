@@ -7,19 +7,19 @@
 //! **A toggle sets a target state** (`factions/colonists/units/weapon_conversion.md >
 //! A toggle sets a target form`, `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`; the rule is
 //! `crate::toggle`'s): the Legionnaires' Convert and the Peacekeeper's Riot Shield switch the unit's type at the press
-//! (The unit's type, and so its SelectionGroup, switches at the press to the target form, including when the raise
-//! is deferred behind a shot), through [`Sim::change_kind`] ([`Ability::switched_kind`]), and leave what the unit has
+//! (a unit's type, and so its SelectionGroup, switches at the press to the target form, even when the raise is
+//! deferred behind a shot), through [`Sim::change_kind`] ([`Ability::switched_kind`]), and leave what the unit has
 //! in the world, its weapon or its shield, to the mode's own state, which the Modes step then works toward the type
 //! (`docs/architecture/object-model-state.md > Object model > Type and form`). So the type is what the player commands, and a press reaches the
-//! units as they are now: however fast R is pressed, every unit that received the presses ends up in the same form. A
-//! unit Firing or in Cooldown (`combat::mid_attack`: the phases that can't be interrupted) finishes them first
-//! (deferred, not rejected: the shot finishes, then the shield starts rising
-//! immediately): the first Modes step after its Cooldown's last tick, before the Reloading that followed has run a
+//! units as they are now, so every unit that received the presses ends up in the same form however fast R is pressed.
+//! A unit Firing or in Cooldown (`combat::mid_attack`: the phases that can't be interrupted) finishes them first (the
+//! press is deferred, not rejected: the shot finishes, then the shield starts rising at once): the first Modes step
+//! after its Cooldown's last tick, before the Reloading that followed has run a
 //! tick, starts its conversion, or its shield up, as a press in that tick would.
 //!
 //! **A tank's toggle** (`Ability::Sludge`, `Ability::Cover`; `crate::patches`) switches no type: it sets the
-//! tank's toggle at the press, which nothing defers, the unit having no attack (Toggles follow the mode-switch rule
-//! (keep orders, not queueable), `factions/syndicate/units/shadebringer.md > Placeholder stats`).
+//! tank's toggle at the press, which nothing defers, the unit having no attack (a toggle keeps the unit's orders and
+//! can't be queued, as a mode switch does, `factions/syndicate/units/shadebringer.md > Placeholder stats`).
 
 use super::Sim;
 use crate::command::Ability;
@@ -28,9 +28,9 @@ use crate::ids::ObjectId;
 use crate::{conversion, patches, riot_shield, surge};
 
 impl Ability {
-    /// The type a unit of type `kind` switches to at the press of this ability, if it does (module docs:
-    /// The type, and so the SelectionGroup, switches **at the press**): a Convert flips a Legionnaire's
-    /// (`conversion::converts_to`: Pressing R **flips the unit's target form**), a raise or a lowering of the Riot
+    /// The type a unit of type `kind` switches to at the press of this ability, if it does (module docs): a Convert
+    /// flips a
+    /// Legionnaire's (`conversion::converts_to`: R flips the unit's target form), a raise or a lowering of the Riot
     /// Shield makes a Peacekeeper the type it asks for, if it is the other one (`riot_shield::toggled_kind`). `None`
     /// for Set Drop-off Location, a Buy, a Mirage and a tank's toggle, and for a unit without
     /// the ability. What the client shows of a press before the sim has it.

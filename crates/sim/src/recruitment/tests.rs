@@ -54,7 +54,8 @@ fn the_area_is_ten_tiles_square_around_the_footprint() {
     assert!(placement.tiles().all(|t| set.contains(&t)), "the footprint is in it");
 }
 
-/// point 2: a Hall of 33 tiles makes 6 Recruits and no 7th; 50 tiles give 10; under 5 tiles, under 1, none.
+/// A Hall of 33 tiles makes 6 Recruits and no 7th (`factions/cults/structures/recruitment_hall.md > TileClaiming`,
+/// rounded down); 50 tiles give 10; under 5 tiles, under 1, none.
 #[test]
 fn a_capacity_is_rounded_down_everywhere() {
     let def = hall_def();
@@ -139,9 +140,11 @@ fn the_first_hall_completed_claims_the_shared_tiles() {
     assert_eq!(claims.tiles(ObjectId(9)), 0, "not a Hall");
 }
 
-/// point 3's tie rule: Halls completed in the same tick at tiles (13, 8) and (8, 8), the lower id the eastern one.
-/// Their areas, x 10..=19 and 5..=14, share the 5 columns 10..=14; column 12 is as far from both centres (x 15 and 10),
-/// and goes to the lower id, so it has 3 of the shared columns and the other 2: contiguous parts.
+/// The tie rule (`factions/cults/structures/recruitment_hall.md > TileClaiming`): a contested tile goes to the nearer
+/// Hall, and at an equal distance to the lower id. Halls completed in the same tick at tiles (13, 8) and (8, 8), the
+/// lower id the eastern one. Their areas, x 10..=19 and 5..=14, share the 5 columns 10..=14; column 12 is as far from
+/// both centres (x 15 and 10), and goes to the lower id, so it has 3 of the shared columns and the other 2: contiguous
+/// parts.
 #[test]
 fn a_tile_as_near_two_halls_completed_together_goes_to_the_lower_id() {
     let sim = sim(
@@ -214,7 +217,9 @@ fn each_entry_of_a_lineage_is_a_point_at_its_hall() {
     assert_eq!((gone.usage(ObjectId(1)), gone.orphaned(P1)), (0, 4));
 }
 
-/// point 3: a Hall's queued Recruit is a point of its usage before any unit has its lineage, and isn't anyone's orphan.
+/// The Recruit in production counts toward its Hall's usage (`factions/cults/structures/recruitment_hall.md >
+/// Production Behavior`): a Hall's queued Recruit is a point of its usage before any unit has its lineage, and isn't
+/// anyone's orphan.
 #[test]
 fn a_halls_recruit_in_production_counts_toward_its_usage() {
     let sim = sim(&plane(24, 20), &[(ObjectKind::RecruitmentHall, Some(P1), 8, 8)]);

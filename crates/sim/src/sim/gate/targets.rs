@@ -164,9 +164,9 @@ impl Sim {
         Some(resolve(abilities, aim))
     }
 
-    /// (`systems/controls/interface.md > What a rally point makes a new unit do`): the order
-    /// unit `unit` gets as it leaves its producer, whose rally point is `rally`: its **own default right-click
-    /// command** resolved against the rally target, as the unit's owner knows the target ([`Sim::default_order`]). A
+    /// The order unit `unit` gets as it leaves its producer, whose rally point is `rally`
+    /// (`systems/controls/interface.md > What a rally point makes a new unit do`): its own default right-click
+    /// command resolved against the rally target, as the unit's owner knows the target ([`Sim::default_order`]). A
     /// rally on an object its owner knows nothing of any more (a unit gone out of its sight since the end of the last
     /// tick, before the rally turned into a ground rally) is one on the ground where the rally
     /// shows.
@@ -186,7 +186,7 @@ impl Sim {
 
     /// The rally point a producer of `player`'s gets on object `id`, which the gate let through
     /// ([`Sim::check_target_known`]): on the object, at its position while the player sees it, at the last-known one
-    /// while it remembers it (The order goes to the object's last-known position).
+    /// while it remembers it (the order goes to its last-known position).
     pub(in crate::sim) fn rally_on(&self, player: PlayerId, id: ObjectId) -> Option<Rally> {
         let at = match self.target_view(player, id) {
             TargetView::Visible => self.objects.get(&id)?.pos,
@@ -196,8 +196,8 @@ impl Sim {
         Some(Rally::Object { id, at })
     }
 
-    /// The gate's rule for an object target (remembered objects can be targeted by
-    /// right-click and by targeted commands (Attack, Gather, Move to object, rally points)): `player` sees object
+    /// The gate's rule for an object target (a remembered object can be targeted by right-click and by every targeted
+    /// command: Attack, Gather, Move to object, rally points): `player` sees object
     /// `id` or remembers it ([`Sim::target_view`]). An object the player knows nothing of is
     /// [`Reject::UnknownObject`] if there is no such object and [`Reject::NotVisible`] if there is, as before the
     /// answer.

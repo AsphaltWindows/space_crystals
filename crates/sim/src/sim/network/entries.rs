@@ -7,10 +7,9 @@
 //! in id order, each unit whose Enter order's walk brought it into the entry path leaves the map. There is no fixed
 //! hold time per unit: a unit goes in in the tick it gets there, however many went before it, so an army files in
 //! about as fast as it can walk in single file. An order whose target is gone or no longer suits the unit ends, and
-//! so does one whose walk ended short of the path (the normal Failure rule applies), or that got
-//! to a building's path with its pool full (`factions/cults/structures/README.md >
-//! Entering pool buildings`: a unit arriving when the building is full has its Enter **end** and idles beside the
-//! building (the normal Failure rule)), with a `SimEvent::EnterFailed`.
+//! so does one whose walk ended short of the path (the normal Failure rule applies), or that got to a building's path
+//! with its pool full (`factions/cults/structures/README.md > Entering pool buildings`: its Enter ends and the unit
+//! idles beside the building, by the normal Failure rule), with a `SimEvent::EnterFailed`.
 //!
 //! **Descending** ([`Sim::fly_in`]): an air unit goes in by a Tier 3 Tunnel's air entry
 //! door instead, once its centre is over the door (`orders::enter`, the plan's D46): it descends into it for its
@@ -36,12 +35,13 @@ use crate::tunnel::TunnelState;
 use crate::{carry, holding, mirage};
 
 impl Sim {
-    /// The gate for `OrderKind::Enter(target)` (`systems/controls/commands.md > Enter`: Order the unit to enter an own
+    /// The gate for `OrderKind::Enter(target)` (`systems/controls/commands.md > Enter`: an order to enter an own
     /// structure that can hold units), given `units`, the player's units that take orders. The target is the player's
-    /// ([`Reject::NotOwned`]), and a Tunnel in operation ([`Reject::NotATunnel`]: any Syndicate unit, when the target
-    /// Tunnel's tier is sufficient for the unit's base category), or a building that holds units and isn't under
-    /// construction ([`Reject::UnderConstruction`]: a building under construction
-    /// **can't be entered**). The units it lets in take the order ([`network::lets_in`]), the others
+    /// ([`Reject::NotOwned`]), and a Tunnel in operation ([`Reject::NotATunnel`]: only a Syndicate unit whose base
+    /// category the Tunnel's tier allows), or a building that holds units and isn't under
+    /// construction ([`Reject::UnderConstruction`]: it can't be entered while it is). The units it lets in take the
+    /// order
+    /// ([`network::lets_in`]), the others
     /// ignore it; none is [`Reject::NoTransit`] at a Tunnel and [`Reject::NotAccepted`] at a building. A building's
     /// room is judged as a unit gets there, not here. Any unit of the target's owner may enter, whatever
     /// faction its type belongs to: only a debug game has others. An illusion doesn't go into a building that
@@ -180,8 +180,8 @@ impl Sim {
     /// Unit `unit`, an air unit (`network::uses_air_doors`), is on an Enter order to `target` in `state`
     /// (module docs, `orders::enter`):
     /// - **The target doesn't suit it** (it stands, is its owner's and lets the unit in, [`network::lets_in`]: a Tunnel
-    ///  in operation at Tier 3, the tier it had before an upgrade under way): the Enter order ends and the unit
-    ///  idles (`SimEvent::EnterFailed`), where it is, descending or not.
+    ///   in operation at Tier 3, the tier it had before an upgrade under way): the Enter order ends and the unit
+    ///   idles (`SimEvent::EnterFailed`), where it is, descending or not.
     /// - **It descends**: one more tick of its descent; the descent over, it goes into the network
     ///   (`SimEvent::EnteredNetwork`).
     /// - **Its centre is over the air entry door** (`network::over_door`, at its `network::door_spot`) **and the door

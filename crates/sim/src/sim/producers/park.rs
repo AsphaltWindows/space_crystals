@@ -18,7 +18,7 @@
 //! - **Taken** ([`Parking::takes`]): within the vehicle's reach of the point, the half diagonal of its Silhouette (the
 //!   circle its box lies in whichever way it faces, since it comes to rest facing the way its drive there leaves it:
 //!   **placeholder reading**), stands a unit of its layer that doesn't yield, a wheeled or tracked vehicle of any owner
-//!  (`UnitBaseDef::yields`: idle wheeled and tracked vehicles don't step aside), or lies a spot
+//!   (`UnitBaseDef::yields`: idle wheeled and tracked vehicles don't step aside), or lies a spot
 //!   another of its owner's vehicles is driving to, the destination of its Move to a point, within the two reaches:
 //!   that vehicle's claim, so that two vehicles never head for one spot, whatever order sent the other there
 //!   (**placeholder (not in the design: two vehicles on their way to one spot)**, as a builder's claim on its spot,
@@ -31,7 +31,7 @@
 //!   way there from where it came out, as wide as the vehicle and `Production::parking_lane_margin_su` more on either
 //!   side, meets no unit that takes a spot and no claimed spot (**placeholder (not in the design: a spot behind the
 //!   cluster)**). A spot beyond the vehicles already parked, which it would drive into, is no spot for it: it would
-//!  meet them within 3 grid units of its spot, MovingToLocation's Occupied target location, and stop there, in
+//!   meet them within 3 grid units of its spot, MovingToLocation's Occupied target location, and stop there, in
 //!   front of the cluster, as in the line toward the door that the rule does away with.
 //! - **The search** ([`Parking::spot`]): the rings round the point, `Production::parking_step_su` apart, out to
 //!   `Production::parking_radius_gu`; on each ring its points that far apart, from the one straight beyond the point
@@ -141,7 +141,7 @@ fn parks(base: UnitBase) -> bool {
 }
 
 impl Sim {
-    /// (module docs): `unit`, just released through `door` with the order its rally point
+    /// Per the module docs: `unit`, just released through `door` with the order its rally point
     /// gives it, parks at the free spot nearest its rally point if that is taken: its Move to the point gets that spot
     /// as its own destination (`orders::Order::slot`). Nothing for any other unit or order, nor with the point free or
     /// no spot free near it.

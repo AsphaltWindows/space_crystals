@@ -7,8 +7,8 @@
 //! it clears; no other spot is tried. No minimum gap is left between two units:
 //! the exit rate is set by unit speed and size, by the unit before walking off the spot.
 //!
-//! **Two lanes** (Eject entries for air kinds release from the air exit door on their own
-//! lane, one per 8 frames, beside the ground lane. The queue keeps its order within each lane): a queue's ground units
+//! **Two lanes** (an eject entry for an air kind releases from the air exit door on its own lane, one per 8 frames,
+//! beside the ground lane, and the queue keeps its order within each lane): a queue's ground units
 //! come out of Side A's exit path, one after another as above, and its air units out of the Tier 3 air exit door, one
 //! every `Tunnel::air_door_interval_ticks` (**Air units** leave through the Tier 3 **air exit door**, in parallel
 //! with ground units). Neither lane waits for the other.
@@ -35,7 +35,7 @@ use crate::tunnel::TunnelState;
 impl Sim {
     /// The gate for `Command::Tunnel`: the Tunnel is the player's ([`Reject::NotOwned`]) and in
     /// operation ([`Reject::NotATunnel`]). An **Eject** (`factions/syndicate/tunnel_menus.md > EjectMenu`): its tier
-    /// lets units of the kind out (Unit types whose base category exceeds this Tunnel's tier are disabled:
+    /// lets units of the kind out (a unit type whose base category exceeds this Tunnel's tier is disabled:
     /// [`Reject::NoTransit`]), and a unit of the kind is free to leave ([`Sim::next_out`]), which the command
     /// reserves. An **Expand**, an **Upgrade** and a **Cancel** are the Tunnel's operation's (`sim/expansions.rs`,
     /// `sim/upgrades.rs`).
@@ -68,9 +68,8 @@ impl Sim {
         }
     }
 
-    /// Held unit `unit` joins the end of `tunnel`'s eject queue, to come out with `order` (`> EjectMenu`: Ejected
-    /// units are queued: auto-ejected units join the parent Tunnel's exit queue in order with
-    /// manual ejects, first come, first served).
+    /// Held unit `unit` joins the end of `tunnel`'s eject queue, to come out with `order` (`> EjectMenu`: ejected units
+    /// are queued, and auto-ejected ones join the same queue in order with manual ejects, first come, first served).
     pub(in crate::sim) fn queue_eject(&mut self, tunnel: ObjectId, unit: ObjectId, order: Option<OrderKind>) {
         if !self.held.contains_key(&unit) {
             return;

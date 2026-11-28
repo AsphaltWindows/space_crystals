@@ -1,20 +1,20 @@
-//! The takeoff of a trained aircraft from its building's runway (`ExitRule::Runway`;
-//! `production::Runway`): the Airstrip's Sparrow (`factions/cults/structures/airstrip.md > Production`: A finished
-//! aircraft **takes off from the Airstrip** to its RallyPoint; Cults aircraft (so far) never land back).
+//! The takeoff of a trained aircraft from its building's runway (`ExitRule::Runway`; `production::Runway`): the
+//! Airstrip's Sparrow (`factions/cults/structures/airstrip.md > Production`) takes off from the Airstrip to its
+//! RallyPoint, and Cults aircraft (so far) never land back.
 //!
 //! - **When** ([`Sim::takes_off`]): the moment its training is finished, in the step that lets a pool producer's units
-//!  out (`Sim::step_holding`), whatever waits at the building's doorway: Aircraft and units released underground...
-//!  are not covered by this rule (`core/entities.md > Structure Type > Exit Doorway`), so nothing on the runway holds
+//!   out (`Sim::step_holding`), whatever waits at the building's doorway: aircraft and units released underground
+//!   are not covered by this rule (`core/entities.md > Structure Type > Exit Doorway`), so nothing on the runway holds
 //!   the next one back and the building never pauses. The units it lets out on the ground, ejected or released, keep to
 //!   their doorway and their order.
 //! - **How** ([`Sim::take_off`]): the first Recruit the entry reserved, the one inside the longest (first in, first
-//! trained), comes out as the aircraft it trains (`Sim::train`: at full HP whatever the Recruit's
-//!  damage, its Augmentations lost), over the runway's `from` end, facing along it, flying at its
-//!  IdleSpeed (`factions/cults/units/sparrow.md > Flight rules`: **Takeoff**: it appears over the runway's B end
-//!  facing C at IdleSpeed and speeds up along the runway), on its takeoff run (`Mover::takeoff`). Then it goes to the
+//!   trained), comes out as the aircraft it trains (`Sim::train`: at full HP whatever the Recruit's
+//!   damage, its Augmentations lost), over the runway's `from` end, flying along it at its
+//!   IdleSpeed (`factions/cults/units/sparrow.md > Flight rules`: it appears over the runway's B end
+//!   facing C at IdleSpeed and speeds up along the runway), on its takeoff run (`Mover::takeoff`). Then it goes to the
 //!   building's RallyPoint with the order the rally gives, as a producer's unit does (`Sim::rally_order`), from the
 //!   runway's end on (`movement::glider`); with no rally point it circles 2 grid units past the runway's `toward` end
-//!  (**No rally point**: it circles 2 grid units past the runway's C end, `Mover::orbit`).
+//!   (with no rally point it circles 2 grid units past the runway's C end, `Mover::orbit`).
 
 use crate::augmentation::Research;
 use crate::defs::MovementAttrs;

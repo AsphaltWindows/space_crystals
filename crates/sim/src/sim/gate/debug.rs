@@ -187,7 +187,8 @@ impl Sim {
             }
         } else if !unit.glides() && self.map.clamp_box(pos, half) != pos {
             // No grid holds a HoverCraft's box on the map, as a ground unit's holds its own: the map does
-            // (`systems/units.md > Air Collision > Map edge`: HoverCraft stay inside the map). A Glider may be past it.
+            // (`systems/units.md > Air Collision > Map edge`: a HoverCraft stays inside the map). A Glider may be past
+            // it.
             return Err(Reject::Blocked);
         }
         // The grids catch up with this tick's spawns and removals only in phase 5b: footprints are checked

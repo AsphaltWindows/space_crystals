@@ -1,6 +1,5 @@
 //! The Tunnel Network in a game (`crate::network`): the held units as the sim shows them, and the two ways
-//! a unit leaves the map and comes back ([`Sim::take_off_map`], [`Sim::put_on_map`]). Its parts
-//!:
+//! a unit leaves the map and comes back ([`Sim::take_off_map`], [`Sim::put_on_map`]). Its parts:
 //! - `network/entries.rs`: the gate's rule for Enter, and the step right after phase 5a that takes units in;
 //! - `network/ejects.rs`: the gate's rules for a Tunnel's commands, the eject queues, and the network's step of the
 //!   economy phase (regeneration, then the eject queues);
@@ -51,9 +50,11 @@ impl Sim {
         })
     }
 
-    /// The units reserved on a Tunnel's eject queue (`factions/syndicate/tunnel_menus.md > EjectMenu`: each click
-    /// reserves a specific unit (the tile's count drops at the click): auto-ejected units don't
-    /// appear in the EjectMenu while they wait), sorted by id.
+    /// The units reserved on a Tunnel's eject queue (`factions/syndicate/tunnel_menus.md > EjectMenu`: a click reserves
+    /// one
+    /// specific unit and the tile's count drops; auto-ejected units stay out of the EjectMenu while they wait), sorted
+    /// by
+    /// id.
     pub fn reserved(&self) -> Vec<ObjectId> {
         let queues = self.objects.values().filter_map(|o| o.tunnel.as_ref());
         let mut reserved: Vec<ObjectId> = queues.flat_map(|t| t.eject.iter().map(|entry| entry.unit)).collect();
@@ -62,7 +63,7 @@ impl Sim {
     }
 
     /// What the EjectMenu shows for `player` (`factions/syndicate/tunnel_menus.md > EjectMenu`: a grid of unit type
-    /// tiles representing all units currently in the Tunnel Network. Each tile shows the unit type icon and a count):
+    /// tiles, each with the unit type icon and a count, for all units currently in the Tunnel Network):
     /// how many units of each kind are in the network and not reserved on an eject queue, by kind in `ObjectKind`'s
     /// order.
     pub fn network_counts(&self, player: PlayerId) -> BTreeMap<ObjectKind, u32> {
@@ -209,7 +210,7 @@ impl Sim {
     /// leave the game ([`Sim::remove_held`]). A defeated player owns no structure (`core/game_rules.md > Defeat
     /// Condition`), so no Tunnel, and nothing inside their network could ever come out
     /// (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`: with no Tunnel left, every unit inside the
-    /// network is destroyed; the rule for a player who lives on is). Their units on the map become
+    /// network is destroyed; a player who lives on is another case). Their units on the map become
     /// neutral instead (`core/game_rules.md > On Defeat`, `economy::defeat`).
     pub(super) fn clear_defeated_networks(&mut self) {
         if self.held.is_empty() {

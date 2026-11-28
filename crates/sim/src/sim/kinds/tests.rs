@@ -169,7 +169,7 @@ fn the_shields_two_types_keep_the_weapon_and_the_shield_as_they_were() {
     }
 }
 
-/// (`factions/colonists/units/weapon_conversion.md > A toggle sets a target form`): a press
+/// `factions/colonists/units/weapon_conversion.md > A toggle sets a target form`: a press
 /// switches a Legionnaire's type at once, the weapon in hand staying its form's, which its pending conversion holds
 /// (`conversion::hold_form`). So the change of type keeps its attack as it was, a shot under way included, and the
 /// conversion with it; only the end of the conversion changes the weapon.

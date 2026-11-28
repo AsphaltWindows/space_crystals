@@ -17,13 +17,13 @@
 //!   units than tiles: of ten Recruits in an Armory (3 × 2 tiles), two on each of the first four tiles and one on each
 //!   of the last two. A tile whose terrain the unit can't stand on (`nav::box_on_terrain`) is passed over, so no unit
 //!   lands on terrain it can't stand on, and none starts outside the footprint. **Placeholder (not in the design: how
-//!  the units spread over the footprint)**: has spread over it, and No placement order.
+//!   the units spread over the footprint)**: the design has them spread over it, with no placement order.
 //! - **Overlaps** are the movement's (`systems/units.md > Ground Collision > Units that already overlap`): units that
 //!   overlap as a unit's turn begins don't block each other (`movement::space`), and each idle one steps off another
 //!   until they are apart (`movement::separate`), from the first movement phase after the removal on.
 //! - **As what**: as they are, the units an entry reserved too, as Recruits (the refunds of `Sim::remove_objects`
-//!  come between: Orders are cancelled with a full refund; a Recruit mid-training comes out as a Recruit; a unit
-//!  mid-augmentation does not receive the Augmentation); the unit a finished training was letting out as its new
+//!   come between: orders are cancelled with a full refund; a Recruit mid-training comes out as a Recruit; a unit
+//!   mid-augmentation does not receive the Augmentation); the unit a finished training was letting out as its new
 //!   type ([`Sim::evacuate`], `Sim::train`), and the one a finished augmentation order was letting out augmented
 //!   (`Sim::augment`): **Placeholder (not in the design: an augmentation finished and waiting for the
 //!  doorway as its building goes)**, read as a training is (its training was complete), unrefunded. Each stands

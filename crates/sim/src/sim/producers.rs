@@ -124,11 +124,11 @@ impl Sim {
                         (QueueEntry::Research { tech }, _) => SimEvent::ResearchQueued { producer: id, tech },
                         (QueueEntry::Release | QueueEntry::Augment { .. }, None) => continue,
                     };
-                    // deducts 50 Space Crystals from player, adds Peacekeeper to BuildQueue (the gate checked
+                    // The player pays 50 Space Crystals and the Peacekeeper joins the BuildQueue (the gate checked
                     // the bank, each producer after what the ones before it took); a Release is free, an
-                    // augmentation order paid as a unit is (Queuing an order immediately deducts its Space Crystals
-                    // cost). A recipe's Supplies with its crystals, both or neither (deducts 100 Space
-                    // Crystals and 1 Supply).
+                    // augmentation order paid as a unit is (queuing an order deducts its Space Crystals cost at once).
+                    // A recipe's
+                    // Supplies with its crystals, both or neither.
                     let paid = (self.players.iter_mut().find(|p| p.id == player)).is_some_and(|p| {
                         p.crystals >= cost
                             && p.supplies >= supplies
@@ -161,11 +161,13 @@ impl Sim {
                     let Some((entry, reserved)) = o.production.as_mut().and_then(Production::cancel_last) else {
                         continue;
                     };
-                    // removes last entry from BuildQueue, refunds full cost to player. The army cost goes with the
-                    // unit in production, and a waiting one never took any: the player can
-                    // still cancel it for a full refund. A pool producer's entry returns its reserved Recruit to
-                    // StoredRecruits (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`).
-                    // Its Supplies with its crystals (refunded with them on cancel).
+                    // The last entry leaves the BuildQueue and its full cost is refunded to the player. The army cost
+                    // goes with the
+                    // unit in production, and a waiting one never took any, so the player can still cancel it for a
+                    // full refund. A pool
+                    // producer's entry returns its reserved Recruit to StoredRecruits
+                    // (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). Its Supplies are refunded
+                    // with its crystals.
                     let refund = Refund::Full.of(def.map_or(0, |def| entry.cost(def)));
                     let supplies = Refund::Full.of(def.map_or(0, |def| entry.supplies(def)));
                     if let Some(p) = self.players.iter_mut().find(|p| p.id == player) {
@@ -200,9 +202,9 @@ impl Sim {
     /// the only one that took any (Unit Control released for the unit in production); a producer that waited for
     /// room frees nothing. A pool producer's entries give their units back to the pool
     /// (`Sim::unreserve`), which come out as they are, Recruits, when the building leaves the game
-    /// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`: Orders are cancelled with
-    /// a full refund; a Recruit mid-training comes out as a Recruit; `sim/holding/evacuation.rs`): all but a
-    /// finished one, which the evacuation took off the queue first, its unit coming out trained (point 3).
+    /// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`: orders are cancelled with a
+    /// full refund, and a Recruit mid-training comes out as a Recruit; `sim/holding/evacuation.rs`): all but a finished
+    /// one, which the evacuation took off the queue first, its unit coming out trained.
     pub(super) fn refund_production(&mut self, id: ObjectId) {
         let Some(o) = self.objects.get_mut(&id) else {
             return;
