@@ -452,7 +452,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::UpgradeBlocked(_) => UPGRADE_BLOCKED_TEXT,
         Reject::NoRecruit(_) => NO_RECRUIT_TEXT,
         Reject::NothingInside => NOTHING_INSIDE_TEXT,
-        Reject::NotDocked => NOT_DOCKED_TEXT,
+        Reject::NotDocked(_) => NOT_DOCKED_TEXT,
         Reject::AlreadyAugmented(_) => ALREADY_AUGMENTED_TEXT,
         Reject::ResearchUnderWay(_) => IN_PROGRESS_TEXT,
         Reject::Researched(_) => RESEARCHED_TEXT,
