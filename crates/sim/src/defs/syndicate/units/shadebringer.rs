@@ -1,21 +1,20 @@
-//! The Shadebringer — `factions/syndicate/units/shadebringer.md` (design change 0367's placeholders; slice M6-SK: its
-//! numbers; slice M6-SB: the Vehicle Assembly trains it, and its Sludge).
+//! The Shadebringer — `factions/syndicate/units/shadebringer.md`: the Vehicle Assembly trains it, and its Sludge.
 
 use crate::defs::units::{MovementAttrs, PatchKind, SlowDef, TankDef, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/units/shadebringer.md`: the "Syndicate **support vehicle**. Wheeled. **No attack and no
-/// turret.**", with its two toggles, Sludge and Cover. It drives by its FixedTurnRadiusMovement as any wheeled unit
-/// does; since slice M6-SB the Vehicle Assembly trains it behind a Vault (`SHADEBRINGER_RECIPE`), and it carries its
-/// Sludge's tank ([`SLUDGE_TANK`], `crate::patches`: `> Sludge (toggle)`, `> Charges and recharging`); slice M6-SC adds
-/// its Cover's (`> Cover (toggle)`). Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/units/shadebringer.md`: the Syndicate support vehicle. Wheeled, with no attack and no turret,
+/// and its two toggles, Sludge and Cover. It drives by its FixedTurnRadiusMovement as any wheeled unit does; the
+/// Vehicle Assembly trains it behind a Vault (`SHADEBRINGER_RECIPE`), and it carries its Sludge's tank
+/// ([`SLUDGE_TANK`], `crate::patches`: `> Sludge (toggle)`, `> Charges and recharging`); its Cover's tank is still to
+/// come (`> Cover (toggle)`). Its numbers are the design's "Placeholder stats".
 pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
     kind: ObjectKind::Shadebringer,
     name: "Shadebringer",
     faction: Some(Faction::Syndicate), // Faction - TheSyndicate
     category: Category::Unit,          // Entity Type - Unit
-    // "Silhouette 56x40 space units": its length along its facing, turned with the facing, as every vehicle's
+    // Silhouette 56x40 space units: its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 56.0, h: 40.0 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
@@ -31,8 +30,7 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle, // UnitBase - WheeledVehicle (exits only through Tier 2+ Tunnels)
-        // "FixedTurnRadiusMovement: MinimumTurnRadius 80 su; ForwardMaxSpeed 8 su/frame; ForwardAcceleration 1;
-        // ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1."
+        // FixedTurnRadiusMovement: forward and reverse speeds and accelerations.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
             forward_acceleration: Some(1.0),
@@ -45,17 +43,17 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
         turret: None,                       // "No attack and no turret."
         attack: None,                       // AttackAttributes - none
         tunnel_space_cost: Some(2),         // TunnelSpaceCost 2
-        // "Sludge and Cover each have their **own, separate charge**": Sludge's.
+        // Sludge and Cover each have their own, separate charge: Sludge's.
         tanks: &[SLUDGE_TANK],
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
 };
 
-/// Its Sludge's tank (`UnitDef::tanks`, `crate::patches`): `> Placeholder stats`, "**Sludge**: each patch lasts
-/// **X = 10 s**; units are slowed by **Y = 40%** for **Z = 2 s** after leaving it, and the slow **refreshes while they
-/// stay in it**; trail width 48 su", and "**Tanks**: 100 each; drain **10 per second** while on (10 s of use from
-/// full); refill **5 per second** inside the network with a Vault"; the bases it slows, `> Sludge (toggle)`'s.
+/// Its Sludge's tank (`UnitDef::tanks`, `crate::patches`): `> Placeholder stats`: how long each patch lasts, how much
+/// units are slowed and for how long after leaving it (the slow refreshes while they stay in it), the trail width, the
+/// tank's capacity, its drain while on, and its refill inside the network with a Vault; the bases it slows, `> Sludge
+/// (toggle)`'s.
 pub(crate) const SLUDGE_TANK: TankDef = TankDef {
     lays: PatchKind::Sludge,
     capacity: 100.0, // "Tanks: 100 each"
@@ -66,9 +64,10 @@ pub(crate) const SLUDGE_TANK: TankDef = TankDef {
     slow: Some(SlowDef {
         by: 0.4,    // "slowed by Y = 40%"
         after: 2.0, // "for Z = 2 s after leaving it"
-        // "**Infantry and non-hover vehicles** that step into sludge are **slowed**"; "**Mechs** are slowed like
-        // vehicles"; "**Drill Units** are slowed while on the surface" (while on the ground: `patches::slows`). "Not
-        // affected: hover units (HoverVehicle, HoverCraft) and air units".
+        // `> Sludge (toggle)`: infantry and non-hover vehicles that step into sludge are slowed, Mechs like vehicles,
+        // Drill
+        // Units while on the surface (while on the ground: `patches::slows`). Not affected: hover units (HoverVehicle,
+        // HoverCraft) and air units.
         bases: &[
             UnitBase::LightInfantry,
             UnitBase::HeavyInfantry,

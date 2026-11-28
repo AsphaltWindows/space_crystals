@@ -69,8 +69,7 @@ mod tests {
     use super::*;
     use crate::units::gu;
 
-    /// The Legionnaire's melee form, whose "Range: melee (adjacent contact)" is the placeholder reach of 8 su of
-    /// design change 0149.
+    /// The Legionnaire's melee form, whose range is the placeholder reach of 8 su.
     #[test]
     fn the_sabre_legionnaire_follows_the_design() {
         let attack = crate::defs::colonists::tests::assert_legionnaire(ObjectKind::SabreLegionnaire);

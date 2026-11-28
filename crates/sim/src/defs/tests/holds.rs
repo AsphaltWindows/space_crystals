@@ -1,6 +1,5 @@
-//! The types that hold units (plan decision T60, `crate::holding`): their holds, their entrance and their
-//! exit, the fire of the units inside, the augmentation orders of the units inside (slice
-//! M5-N1b).
+//! The types that hold units (`crate::holding`): their holds, their entrance and their exit, the fire of the units
+//! inside, the augmentation orders of the units inside.
 
 use crate::augmentation;
 use crate::combat;
@@ -9,23 +8,20 @@ use crate::defs::{ExitRule, ObjectDef, ObjectKind, StructureDef};
 /// `defs_are_consistent` for the holds of a structure type (`StructureDef::holds`) and its occupants' fire
 /// (`StructureDef::occupants_fire`).
 ///
-/// A building that holds units (plan decision T60, `crate::holding`): an entrance side and an exit side its
-/// SymmetryType letters once each, apart; a pool that holds some; units of its own faction, each listed once. One that
-/// also produces releases through the same doorway, on its exit side
-/// (`factions/cults/structures/armory.md > ExitSide - opposite short side (C)`: "Trained units and ejected Recruits
-/// exit through the exit side, one at a time through the exit doorway"), but for a runway's aircraft, which
-/// take off along it and use no doorway (`ExitRule::Runway`): the units it holds come out at the runway's far end, its
-/// `toward` side (the Airstrip's C).
-/// A building with one door lets everyone out at once through its entrance (`ExitRule::AtOnce`, the
-/// Garrison's: "one door, entrance and exit"), and produces nothing.
+/// A building that holds units (`crate::holding`): an entrance side and an exit side its SymmetryType letters once
+/// each, apart; a pool that holds some; units of its own faction, each listed once. One that also produces releases
+/// through the same doorway, on its exit side (`factions/cults/structures/armory.md > ExitSide - opposite short side
+/// (C)`), but for a runway's aircraft, which take off along it and use no doorway (`ExitRule::Runway`): the units it
+/// holds come out at the runway's far end, its `toward` side (the Airstrip's C). A building with one door lets
+/// everyone out at once through its entrance (`ExitRule::AtOnce`, the Garrison's), and produces nothing.
 ///
-/// The units inside fire only from a building that holds them, has no attack of its own and takes them in:
-/// every kind it takes in fires, its own attack or its stand-in's, and the kinds its rules name are kinds it takes in
-/// (`OccupantFire`: the Garrison's "Without units inside, the Garrison does not attack").
+/// The units inside fire only from a building that holds them, has no attack of its own and takes them in: every kind
+/// it takes in fires, its own attack or its stand-in's, and the kinds its rules name are kinds it takes in
+/// (`OccupantFire`: without units inside, the Garrison does not attack).
 ///
-/// Augmentation orders are of the units inside (`ProductionDef::augment`, `factions/cults/augmentation.md >
-/// Altar > Augmentation Orders`): a producer that takes them holds units, of kinds it can augment, and lists each order
-/// once, each taking time.
+/// Augmentation orders are of the units inside (`ProductionDef::augment`, `factions/cults/augmentation.md > Altar >
+/// Augmentation Orders`): a producer that takes them holds units, of kinds it can augment, and lists each order once,
+/// each taking time.
 pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
     let name = def.name;
     if let Some(production) = structure.production.as_ref().filter(|p| !p.augment.is_empty()) {
@@ -48,9 +44,9 @@ pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
             .as_ref()
             .unwrap_or_else(|| panic!("{name}: its occupants fire, none inside"));
         assert!(structure.attack.is_none(), "{name}: fires itself and its occupants");
-        // A kind inside fires its stand-in's attack, or its own, or nothing (design change 0450: "**Disciples
-        // and illusions don't fire** from inside (user, 2026-11-27): they are only sheltered"): every stand-in has an
-        // attack, and some kind inside fires.
+        // A kind inside fires its stand-in's attack, or its own, or nothing (Disciples and illusions don't fire from
+        // inside:
+        // they are only sheltered): every stand-in has an attack, and some kind inside fires.
         for &(kind, stand_in) in fire.stand_in {
             let weapon = combat::weapon_of(stand_in);
             assert!(
@@ -121,14 +117,14 @@ pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
     }
 }
 
-/// Design change 0347 point 1 (`core/entities.md > Entrance and exit (production and research buildings)`): "For
-/// training, augmentation and unit-producing buildings the exit is the side opposite the entrance". Every type that
-/// takes units in by an entrance side and lets them out by an exit side, as it holds them (`HoldsDef::exit`) and as it
-/// produces (`ProductionDef::exits`), has the two sides opposite each other in its own frame
-/// (`SymmetryType::letters`: top, right, bottom, left), and so in every orientation, which turns the four sides
-/// together (`crate::sides::sides`). The Armory's B and C, ABAC, are its two short sides. The design's exceptions come
-/// with their types: the Airstrip, which "places a finished aircraft directly on its runway", and the Garrison, whose
-/// "one door" is both (`factions/cults/structures/garrison.md`).
+/// `core/entities.md > Entrance and exit (production and research buildings)`: for training, augmentation and
+/// unit-producing buildings the exit is the side opposite the entrance. Every type that takes units in by an entrance
+/// side and lets them out by an exit side, as it holds them (`HoldsDef::exit`) and as it produces
+/// (`ProductionDef::exits`), has the two sides opposite each other in its own frame (`SymmetryType::letters`: top,
+/// right, bottom, left), and so in every orientation, which turns the four sides together (`crate::sides::sides`). The
+/// Armory's B and C, ABAC, are its two short sides. The design's exceptions come with their types: the Airstrip, which
+/// places a finished aircraft directly on its runway, and the Garrison, whose one door is both
+/// (`factions/cults/structures/garrison.md`).
 #[test]
 fn every_exit_is_opposite_its_entrance() {
     let mut checked = Vec::new();

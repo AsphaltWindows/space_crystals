@@ -1,12 +1,10 @@
-//! The Factory — `factions/gdo/structures/factory.md` (design change 0366, slices M6-GK and M6-GF): "GDO vehicle
-//! production structure. Allows the building of vehicles." Its numbers are the design's "Placeholder stats" (plan
-//! decision T84). The Deployment Center constructs it ([`RECIPE`], in its `constructs`), behind a Barracks, and
-//! it produces "as the Barracks (queue 20, refunds, rally)": its vehicles out of the doorway of its exit side, B, their
-//! boxes turned to face out of it (plan decision T100, `ExitRule::Side`), and it starts with the default RallyPoint of a
-//! building that releases vehicles through an exit side (`core/entities.md > Entrance and exit > Exit Doorway` point
-//! 7, design changes 0446 and 0447: 3 grid units out, `ProductionDef::default_rally`). It trains the Raptor and the
-//! Twister, and the Artillery Rig behind Advanced Mechanics; the Prospector, the design's other one, is slice
-//! M6-GP's, its entry held until then (`crate::defs::PLANNED_RECIPES`).
+//! The Factory — `factions/gdo/structures/factory.md`: the GDO's vehicle production structure. Its numbers are the
+//! design's "Placeholder stats". The Deployment Center constructs it ([`RECIPE`], in its `constructs`), behind a
+//! Barracks, and it produces as the Barracks does (queue, refunds, rally): its vehicles out of the doorway of its exit
+//! side, B, their boxes turned to face out of it (`ExitRule::Side`), and it starts with the default RallyPoint of a
+//! building that releases vehicles through an exit side (`core/entities.md > Entrance and exit > Exit Doorway` point 7,
+//! `ProductionDef::default_rally`). It trains the Raptor and the Twister, and the Artillery Rig behind Advanced
+//! Mechanics; the Prospector, the design's other one, has its entry held (`crate::defs::PLANNED_RECIPES`).
 
 use crate::defs::gdo::units::{artillery_rig, raptor, twister};
 use crate::defs::structures::{ExitRule, ProductionDef, Recipe, StructureDef, SymmetryType};
@@ -35,24 +33,23 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
         symmetry: SymmetryType::ABAC, // SymmetryType ABAC (exit side B, like the Barracks)
         build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
         power: -30,                   // Power -30
-        // "Production as the Barracks (queue 20, refunds, rally)": the Barracks' queue, refunds and rally point
-        // (`crate::production`), out of the doorway in the middle of side B, a vehicle's box turned to face out of it
-        // (plan decision T100; `sim/producers/release.rs`'s `exit_half`, slice M5-N6's).
+        // Production as the Barracks: the Barracks' queue, refunds and rally point (`crate::production`), out of the
+        // doorway in
+        // the middle of side B, a vehicle's box turned to face out of it (`sim/producers/release.rs`'s `exit_half`).
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::B), // "exit side B, like the Barracks"
-            // `factions/gdo/structures/factory.md > Produces`, in its order: "Raptor: 100 Space Crystals, 240 frames
-            // (15 seconds) (placeholder)" and "Twister: 125 Space Crystals, 320 frames (20 seconds) (placeholder)",
-            // its "+ 1 Supply", each its def module's; "Artillery Rig: 250 Space
-            // Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at least one Advanced Mechanics",
-            // its "+ 5 Supplies". The Prospector's, behind Advanced Mechanics too, is held until
-            // slice M6-GP (`crate::defs::PLANNED_RECIPES`).
+            // `factions/gdo/structures/factory.md > Produces`, in its order: the Raptor and the Twister, each with its
+            // Supply, each
+            // its def module's; the Artillery Rig, behind Advanced Mechanics, with its Supplies. The Prospector's,
+            // behind Advanced
+            // Mechanics too, is held (`crate::defs::PLANNED_RECIPES`).
             recipes: &[raptor::RECIPE, twister::RECIPE, artillery_rig::RECIPE],
             recruitment: None,
             augment: &[],
-            // `core/entities.md > Entrance and exit > Exit Doorway` point 7: "Every building that releases **wheeled or
-            // tracked vehicles** through an exit side (today the Cults **Chop Shop** and the GDO **Factory**)
-            // therefore **starts with a RallyPoint 3 grid units straight out from the middle of its exit side**
-            // (placeholder distance)" (design changes 0446 and 0447, answering Q0175).
+            // `core/entities.md > Entrance and exit > Exit Doorway` point 7: a building that releases wheeled or
+            // tracked vehicles
+            // through an exit side starts with a RallyPoint straight out from the middle of its exit side (placeholder
+            // distance).
             default_rally: Some(3),
         }),
         // TechPrerequisite - player owns at least one Barracks, wherever it is constructed (`crate::tech`).
@@ -62,9 +59,8 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Factory: 250 Space Crystals, 480 frames (30 seconds)
-/// (placeholder). Requires: player owns at least one Barracks" (its own TechPrerequisite). In the Deployment
-/// Center's `constructs`.
+/// `factions/gdo/structures/deployment_center.md > Constructs`: the Factory, behind a Barracks (its own
+/// TechPrerequisite). In the Deployment Center's `constructs`.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Factory,
     cost: 250,

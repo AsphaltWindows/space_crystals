@@ -1,6 +1,6 @@
 //! What the Cults' stat blocks share, for their modules' tests (`units/`, `structures/`), the faction's Unit Control
-//! costs (plan decision T55) and the Recruits' Construct menus. The rules every kind
-//! follows are in `defs_are_consistent` (`defs/tests.rs`).
+//! costs and the Recruits' Construct menus. The rules every kind follows are in `defs_are_consistent`
+//! (`defs/tests.rs`).
 
 use std::collections::BTreeSet;
 
@@ -29,8 +29,8 @@ pub(super) fn timings(attack: &AttackAttrs) -> ((u32, u32, u32, u32), u32) {
 /// (`factions/cults/units/recruit.md`, `factions/cults/units/militant.md`, `factions/cults/units/gunner.md`): a
 /// LightInfantry unit, 24×24 space units, MaxHP 40, PointArmor 0, FullArmor 0, SightRange 5, Destructible and
 /// Groupable, no turret, TurnRate 180 degrees a frame with infinite acceleration and deceleration, MaxSpeed 4,
-/// RuggedTerrainDefenseBonus 50%; a Unit Control cost of 1 (plan decision T55), and none of the other factions' costs
-/// nor abilities. Its AttackAttributes.
+/// RuggedTerrainDefenseBonus 50%; a Unit Control cost of 1, and none of the other factions' costs nor abilities. Its
+/// AttackAttributes.
 pub(super) fn assert_infantry(kind: ObjectKind) -> AttackAttrs {
     let def = kind.def();
     assert_eq!(
@@ -90,9 +90,8 @@ pub(super) fn assert_infantry(kind: ObjectKind) -> AttackAttrs {
 /// FullArmor, SightRange (grid units) and Groupable. It is a destructible, selectable building on flat ground, with
 /// neither Power nor a build area (the Cults build with Recruits: `factions/cults/economy.md > Cults Building
 /// Mechanics`), and none of the other factions' abilities: it mines nothing, constructs and warps in nothing, is no
-/// Tunnel nor expansion, and neither attacks nor pops up (plan §3.3 A: "`attack` and `popup` ... are `None` on every
-/// Cults structure for good"). The fields that the Cults' systems fill (`production`, `drop_off`, `site`) are each
-/// kind's own test's.
+/// Tunnel nor expansion, and neither attacks nor pops up. The fields that the Cults' systems fill (`production`,
+/// `drop_off`, `site`) are each kind's own test's.
 pub(super) fn assert_structure(
     kind: ObjectKind,
     size: (u32, u32),
@@ -149,16 +148,14 @@ pub(super) fn assert_structure(
     structure
 }
 
-/// Plan decision T55 (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: "A trained unit's Unit
-/// Control cost equals the number of Recruits consumed to produce it"; `factions/cults/overview.md > TheCults`: "one
-/// per Recruit consumed"): every Cults unit's Unit Control cost is the Recruits it takes. A Recruit is one; the
-/// Militant and the Gunner are each trained from one (`factions/cults/structures/armory.md > Training`: an order
-/// "reserves one Recruit", and "its reserved Recruit is consumed"), and so are the Disciple (its design file's
-/// "consumes 1 Recruit; Unit Control cost 1", `factions/cults/units/disciple.md`) and the Sparrow ("consumes **1
-/// Recruit**", `factions/cults/units/sparrow.md`); a Seeker takes two (`factions/cults/units/seeker.md`), a Hand of
-/// Heaven three (`factions/cults/units/hand_of_heaven.md`) and a Prayer-mobile two
+/// Every Cults unit's Unit Control cost is the Recruits it takes
+/// (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`; `factions/cults/overview.md >
+/// TheCults`). A Recruit is one; the Militant and the Gunner are each trained from one
+/// (`factions/cults/structures/armory.md > Training`), and so are the Disciple (`factions/cults/units/disciple.md`)
+/// and the Sparrow (`factions/cults/units/sparrow.md`); a Seeker takes two (`factions/cults/units/seeker.md`), a Hand
+/// of Heaven three (`factions/cults/units/hand_of_heaven.md`) and a Prayer-mobile two
 /// (`factions/cults/units/prayer_mobile.md`). The table lists every Cults unit, so a new one fails here until it is
-/// given its Recruits; slice M5-F2 checks it against the Armory's recipes.
+/// given its Recruits.
 #[test]
 fn every_cults_unit_costs_the_recruits_it_takes() {
     let recruits = [
@@ -186,14 +183,11 @@ fn every_cults_unit_costs_the_recruits_it_takes() {
     }
 }
 
-/// Every kind of the faction's design, after the M4 kinds (each a stored name: `every_kind_keeps_its_place_and_name`):
-/// slice M5-A's six, in the order plan §3.3 A gives them, Recruit, Militant, Gunner, Recruitment Hall, Storage, Armory;
-/// then slice M5-G2's (plan decision T69), the structures in the tech tree's order, the Tech/Weaponry branch, then the
-/// Mystical one (`factions/cults/structures/README.md > Tech Tree Overview`), the Disciple, the Seeker (design change
-/// 0364, once the Jackal) and the Sparrow, then the two vehicles of design changes 0361 to 0365, the Hand of Heaven and
-/// the Prayer-mobile. The list is complete: every structure of the Tech Tree Overview's table, the Altar
-/// (`factions/cults/augmentation.md > Altar`) among them, and every unit of `factions/cults/units/` has its kind, and
-/// no other Cults kind exists.
+/// Every kind of the faction's design (each a stored name: `every_kind_keeps_its_place_and_name`): the structures in
+/// the tech tree's order, the Tech/Weaponry branch, then the Mystical one
+/// (`factions/cults/structures/README.md > Tech Tree Overview`), then the units. The list is complete: every structure
+/// of the Tech Tree Overview's table, the Altar (`factions/cults/augmentation.md > Altar`) among them, and every unit
+/// of `factions/cults/units/` has its kind, and no other Cults kind exists.
 #[test]
 fn the_cults_kinds_are_every_designed_one() {
     let cults: Vec<(ObjectKind, &str)> = (ObjectKind::ALL.iter())
@@ -282,7 +276,7 @@ fn designed_structures() -> BTreeSet<String> {
     names
 }
 
-/// The units of `factions/cults/units/`, one design file each, by their files' titles ("# Hand of Heaven").
+/// The units of `factions/cults/units/`, one design file each, by their files' titles.
 fn designed_units() -> BTreeSet<String> {
     let folder = format!("{CULTS_DESIGN}/units");
     let files = std::fs::read_dir(&folder).unwrap_or_else(|e| panic!("{folder}: {e}"));
@@ -305,8 +299,7 @@ fn designed_units() -> BTreeSet<String> {
 const KEYS: [char; 12] = ['Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'];
 
 /// The line of a Construct menu in `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState
-/// commands`, read from the design ("**BuildMenu[Basic]**: **Q** Recruitment Hall, **W** Storage; ..."): its keys and
-/// their buildings' names, in the line's order.
+/// commands`, read from the design: its keys and their buildings' names, in the line's order.
 fn designed_menu(menu: &str) -> Vec<(char, String)> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -317,7 +310,7 @@ fn designed_menu(menu: &str) -> Vec<(char, String)> {
     let line = (text.lines())
         .find(|line| line.trim_start().starts_with(&marker))
         .unwrap_or_else(|| panic!("{marker} in {path}"));
-    // "  - ", "BuildMenu[Basic]", ": ", "Q", " Recruitment Hall, ", "W", " Storage; ", ...
+    // The line's `**`-separated parts: the menu name and, alternating, a key and the buildings that follow it.
     let parts: Vec<&str> = line.split("**").skip(3).collect();
     (parts.chunks(2))
         .map(|pair| {
@@ -330,9 +323,9 @@ fn designed_menu(menu: &str) -> Vec<(char, String)> {
         .collect()
 }
 
-/// Design change 0327 (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`): each
-/// Construct menu holds the design's buildings in the design's keys, and nothing else; no entry takes Z, which returns
-/// to DefaultState, and none shares a slot.
+/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: each Construct menu holds
+/// the design's buildings in the design's keys, and nothing else; no entry takes Z, which returns to DefaultState, and
+/// none shares a slot.
 #[test]
 fn the_construct_menus_follow_the_design() {
     for (menu, name) in [(ConstructMenu::Basic, "Basic"), (ConstructMenu::Advanced, "Advanced")] {
@@ -355,10 +348,7 @@ fn the_construct_menus_follow_the_design() {
 
 /// Every type the Recruits build (`construction::site::builds`) has its entry, once, and every entry's type is one they
 /// build; a building they don't build yet is a `Planned` entry, by the name of its type, a Cults structure with its
-/// site (every one is in the game's model since slice M5-G2, plan decision T69). Slice M5-G2 makes three of them live:
-/// the Gunworks, the Machine Shop and the Scrap Hangar; slice M5-N2 the Garrison; slice M5-N1b the Altar; slice M5-N3
-/// the Temple; slice M5-N4a the Cathedral; slice M5-N5 the Shrine; slice M5-N7 the Airstrip; slice M5-N6 the Chop
-/// Shop, the last: no entry is planned now, every building of the menus being built.
+/// site. No entry is planned now, every building of the menus being built.
 #[test]
 fn the_construct_menus_list_every_recruit_build_once() {
     let builds: BTreeSet<ObjectKind> = (ObjectKind::ALL.iter().copied())

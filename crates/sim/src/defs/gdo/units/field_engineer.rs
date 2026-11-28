@@ -1,9 +1,8 @@
-//! The Field Engineer — `factions/gdo/units/field_engineer.md`: GDO infantry,
-//! trained at the Barracks once its owner has a Career Campus (`factions/gdo/structures/barracks.md > Produces`), that
-//! repairs its owner's buildings and vehicles for Space Crystals through the repairers' one mechanism
-//! (`crate::repair`), and carries no weapon. Its Bunker and First Aid Tent are registered, their
-//! recipes held in `crate::defs::PLANNED_RECIPES` until the slice that makes their sites, so it builds nothing yet
-//! (plan decision T69).
+//! The Field Engineer — `factions/gdo/units/field_engineer.md`: GDO infantry, trained at the Barracks once its owner
+//! has a Career Campus (`factions/gdo/structures/barracks.md > Produces`), that repairs its owner's buildings and
+//! vehicles for Space Crystals through the repairers' one mechanism (`crate::repair`), and carries no weapon. Its
+//! Bunker and First Aid Tent are registered, their recipes held in `crate::defs::PLANNED_RECIPES`, so it builds
+//! nothing yet.
 
 use crate::defs::units::{MovementAttrs, RepairDef, RepairTargets, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -29,8 +28,8 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry, // UnitBase LightInfantry
-        // "Movement as the Peacekeeper (MaxSpeed 4 space units/frame)": UnitBaseAttributes[LightInfantry] (TurnRate
-        // 180°/frame, infinite acceleration, RuggedTerrainDefenseBonus 50%)
+        // Movement as the Peacekeeper: UnitBaseAttributes[LightInfantry] (TurnRate 180°/frame, infinite acceleration,
+        // RuggedTerrainDefenseBonus 50%).
         movement: MovementAttrs::TurnRate {
             turn_rate: PI,
             acceleration: None,
@@ -41,8 +40,9 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
         attack: None,               // "The Field Engineer carries **no weapon**."
         unit_control_cost: Some(1), // UnitControlCost 1
         worker: None,               // It gathers nothing.
-        // `factions/gdo/units/field_engineer.md > Abilities`: "**Repair**: repairs buildings and vehicles. Repair costs
-        // Space Crystals (not free)"; "**D** Repair (targeted: a damaged own building or vehicle)".
+        // `factions/gdo/units/field_engineer.md > Abilities`: Repair repairs buildings and vehicles, and costs Space
+        // Crystals
+        // (not free).
         repairs: Some(RepairDef {
             targets: RepairTargets::OwnBuildingsAndVehicles,
         }),

@@ -4,10 +4,9 @@ use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, Recipe, Str
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/hideout.md`: an underground expansion (plan decision T32): hidden from the other
-/// players while owned, it is walked over, and can be destroyed. It produces into its owner's Tunnel Network (slice
-/// M4-C, `crate::network`): Agents, Guards and Grenadiers. A Tunnel builds it in its Tunnel Area
-/// ([`HIDEOUT_EXPANSION`], slice M4-F).
+/// `factions/syndicate/structures/hideout.md`: an underground expansion: hidden from the other players while owned, it
+/// is walked over, and can be destroyed. It produces into its owner's Tunnel Network (`crate::network`): Agents, Guards
+/// and Grenadiers. A Tunnel builds it in its Tunnel Area ([`HIDEOUT_EXPANSION`]).
 pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
     kind: ObjectKind::Hideout,
     name: "Hideout",
@@ -17,27 +16,28 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     // Not listed for the Hideout; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    // `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > Expansions under construction` (design change
-    // 0254, answering Q0065 points 5 and 6): "Sight: none (underground). Groupable: true."
+    // `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > Expansions under construction`: no sight
+    // (underground), Groupable.
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(400.0), // HP - 400
-    // `factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground` (design changes 0262 and
-    // 0264; the stat block's since design change 0284): "Placeholder for every expansion: n = 6, i.e. PointArmor 6,
-    // FullArmor 6 x size in grid squares (a 2x2 expansion: 6 / 24)".
+    // `factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: PointArmor 6, FullArmor 6
+    // ×
+    // size in grid squares (a 2x2 expansion: 6 / 24), a placeholder for every expansion.
     armor: Armor { point: 6.0, full: 24.0 },
-    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
-    // placed on sloped tiles; the flatness rule doesn't apply to them".
+    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles;
+    // the
+    // flatness rule doesn't apply to them.
     needs_flat_ground: false,
     structure: Some(StructureDef {
-        // Not given (plan decision T29): AAAA, since none of its sides has a function.
+        // Not given: AAAA, since none of its sides has a function.
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
         // `> Produces`, into the Tunnel Network (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally
-        // Point Behavior`), in the order of `> ObjectInterfaceState[Hideout]`'s Q, W and E: the Agent, the Guard
-        // behind its prerequisite, the Optics Lab, and the Grenadier behind the Chemical Plant (slice
-        // M4-U).
+        // Point
+        // Behavior`), in the order of `> ObjectInterfaceState[Hideout]`'s Q, W and E: the Agent, the Guard behind its
+        // prerequisite, the Optics Lab, and the Grenadier behind the Chemical Plant.
         production: Some(ProductionDef {
             exits: ExitRule::Network,
             recipes: &[
@@ -52,17 +52,16 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
                     kind: ObjectKind::Guard,
                     cost: 125,   // "Guard: 125 Space Crystals"
                     frames: 120, // "120 frames (7.5 seconds)"
-                    // "Unit Prerequisite: player owns at least one Optics Lab"
+                    // Unit Prerequisite: the player owns at least one Optics Lab.
                     requires: &[ObjectKind::OpticsLab],
                     supplies: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Grenadier,
-                    // "Grenadier: 150 Space Crystals, 160 frames (10 seconds), placeholder" (design change 0260;
-                    // `factions/syndicate/units/grenadier.md`: "Cost - 150 Space Crystals; Build Time - 160 frames")
+                    // The Grenadier's cost and time are placeholders (`factions/syndicate/units/grenadier.md`).
                     cost: 150,
                     frames: 160,
-                    // "Unit Prerequisite: player owns at least one Chemical Plant"
+                    // Unit Prerequisite: the player owns at least one Chemical Plant.
                     requires: &[ObjectKind::ChemicalPlant],
                     supplies: 0,
                 },
@@ -79,14 +78,14 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Hideout's construction by a Tunnel (`StructureDef::expansion`, slice M4-F): "Additional Hideouts can be
-/// constructed in any Tier 1+ Tunnel".
+/// The Hideout's construction by a Tunnel (`StructureDef::expansion`): additional Hideouts can be constructed in any
+/// Tier 1+ Tunnel.
 pub(crate) const HIDEOUT_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,     // Tier Requirement - 1
     cost: 200,   // Cost - 200 Space Crystals
     frames: 400, // Build Time - 400 frames (25 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
-    // Rule applies to every expansion (starts at 10%, grows with progress)".
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
+    // expansion.
     start_hp: 0.1,
 };
 
@@ -94,12 +93,11 @@ pub(crate) const HIDEOUT_EXPANSION: ExpansionDef = ExpansionDef {
 mod tests {
     use super::*;
 
-    /// An underground structure ("Structure Type (Underground)"), 2×2, HP 400, which may stand on slopes (design
-    /// change 0005) and has no tiers; an expansion's high armor, PointArmor 6 and FullArmor 24
-    /// (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`, placeholders of design
-    /// changes 0262 and 0264); no sight and Groupable (`factions/syndicate/tunnel_menus.md > Expansions under
-    /// construction`, design change 0254 answering Q0065 points 5 and 6). Not given, so a placeholder: SymmetryType
-    /// AAAA (plan decision T29).
+    /// An underground structure, 2×2, HP 400, which may stand on slopes and has no tiers; an expansion's high armor,
+    /// PointArmor 6 and FullArmor 24 (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor
+    /// underground`); no sight and Groupable (`factions/syndicate/tunnel_menus.md > Expansions under construction`).
+    /// Not
+    /// given, so a placeholder: SymmetryType AAAA.
     #[test]
     fn the_hideout_follows_the_design() {
         let def = ObjectKind::Hideout.def();
@@ -126,11 +124,9 @@ mod tests {
             (structure.underground, structure.tunnel, structure.drop_off.is_some()),
             (true, None, false)
         );
-        // `> Produces`, into the Tunnel Network: "Agent: 100 Space Crystals, 240 frames (15 seconds)";
-        // "Guard: 125 Space Crystals, 120 frames (7.5 seconds). Unit Prerequisite: player owns at least one Optics
-        // Lab"; "Grenadier: 150 Space Crystals, 160 frames (10 seconds), placeholder. Unit Prerequisite:
-        // player owns at least one Chemical Plant", in the panel's order, Q, W and E. No TechPrerequisite
-        // of its own.
+        // `> Produces`, into the Tunnel Network: the Agent, the Guard (behind an Optics Lab) and the Grenadier (behind
+        // a
+        // Chemical Plant), in the panel's order, Q, W and E. No TechPrerequisite of its own.
         let production = structure.production.expect("the Hideout produces");
         assert_eq!(production.exits, ExitRule::Network);
         let recipes: Vec<(ObjectKind, u32, u32, &[ObjectKind])> = (production.recipes.iter())
@@ -149,8 +145,8 @@ mod tests {
         assert_eq!(structure.requires, []);
     }
 
-    /// "Tier Requirement - 1", "Cost - 200 Space Crystals", "Build Time - 400 frames (25 seconds)", built by a Tunnel
-    /// from 10% of its HP (`factions/syndicate/tunnel_menus.md > Expansions under construction`, design change 0254).
+    /// Tier Requirement 1, built by a Tunnel from 10% of its HP (`factions/syndicate/tunnel_menus.md > Expansions under
+    /// construction`).
     #[test]
     fn a_tunnel_builds_it_for_200_crystals_in_400_frames() {
         let structure = ObjectKind::Hideout.def().structure.as_ref().unwrap();

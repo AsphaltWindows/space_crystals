@@ -28,9 +28,11 @@ pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
         build_radius_extension: 0,    // none (see `defs/colonists.rs`)
         power: 0,                     // none (plan decision T21)
         production: Some(ProductionDef {
-            // The energy doorway at the centre (design change 0145, `factions/colonists/structures/README.md > Portals
-            // > Portal Exits (energy doorway)`): "Since the Robo Portal is fully symmetric (AAAA), units may leave in
-            // any direction": its four A sides are open, 360°.
+            // The energy doorway at the centre (`factions/colonists/structures/README.md > Portals > Portal Exits
+            // (energy
+            // doorway)`): the Robo Portal is fully symmetric (AAAA), so units may leave in any direction: its four A
+            // sides are
+            // open, 360°.
             exits: ExitRule::Centre(&[SideLetter::A]),
             recipes: &[Recipe {
                 kind: ObjectKind::Drone, // Produces: "Drone: 50 Space Crystals, 160 frames (10 seconds)"
@@ -43,7 +45,7 @@ pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
             augment: &[],
             default_rally: None,
         }),
-        // `factions/colonists/structures/README.md > Tech Model`: "Colonists buildings have no TechPrerequisites"
+        // `factions/colonists/structures/README.md > Tech Model`: Colonists buildings have no TechPrerequisites.
         requires: &[],
         ..StructureDef::NONE
     }),
@@ -55,7 +57,7 @@ mod tests {
     use super::*;
 
     /// It produces Drones, which leave its energy doorway in any direction, out through its four sides (all A, all
-    /// open: design change 0145).
+    /// open).
     #[test]
     fn the_robo_portal_follows_the_design() {
         let structure = crate::defs::colonists::tests::assert_structure(
@@ -69,7 +71,7 @@ mod tests {
             true,
         );
         assert!(structure.warp_in.is_empty());
-        // Produces: "Drone: 50 Space Crystals, 160 frames (10 seconds)" (the Scout's cost and time are TBD).
+        // Produces: the Drone's cost and time (the Scout's are not set yet).
         let production = structure.production.unwrap();
         assert_eq!(
             (production.exits, production.recipes),

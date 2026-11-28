@@ -1,8 +1,7 @@
-//! Propulsion Labs — `factions/gdo/structures/propulsion_labs.md`: "GDO advanced
-//! aircraft structure [...] Unlocks the **Dragonfly** at the Airfield." Its numbers are the design's "Placeholder
-//! stats" (plan decision T84); it has no panel ("Panel: none yet"). The Deployment Center constructs it
-//! ([`RECIPE`]), behind an Airfield, and it is the Dragonfly's Unit Prerequisite at the Airfield
-//! (`super::super::units::dragonfly::RECIPE`).
+//! Propulsion Labs — `factions/gdo/structures/propulsion_labs.md`: the GDO's advanced aircraft structure, which
+//! unlocks the Dragonfly at the Airfield. Its numbers are the design's "Placeholder stats"; it has no panel. The
+//! Deployment Center constructs it ([`RECIPE`]), behind an Airfield, and it is the Dragonfly's Unit Prerequisite at the
+//! Airfield (`super::super::units::dragonfly::RECIPE`).
 
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -36,9 +35,8 @@ pub(crate) const PROPULSION_LABS: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Propulsion Labs: 200 Space Crystals, 400 frames (25
-/// seconds) (placeholder). Requires: player owns at least one Airfield" (its own TechPrerequisite). The Deployment
-/// Center's since slice M6-GL (`super::deployment_center`).
+/// `factions/gdo/structures/deployment_center.md > Constructs`: Propulsion Labs, behind an Airfield (its own
+/// TechPrerequisite). The Deployment Center's (`super::deployment_center`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::PropulsionLabs,
     cost: 200,

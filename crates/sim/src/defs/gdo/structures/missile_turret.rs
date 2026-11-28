@@ -1,9 +1,8 @@
-//! The Missile Turret — `factions/gdo/structures/missile_turret.md`: "GDO defensive
-//! structure. Attacks both air and ground targets". Its numbers are the design's "Placeholder stats" (plan decision
-//! T84). Slice M6-GR gives it its homing missile ([`MISSILE_TURRET_ATTACK`], `StructureDef::attack`), which it fires
-//! with the Laser Turret's targeting (`crate::combat::structures`), and makes its Defense System entry ([`RECIPE`])
-//! live. A consumer of Power, its whole attack cycle slows with its owner's Power ratio (design change 0423,
-//! `crate::combat::power`).
+//! The Missile Turret — `factions/gdo/structures/missile_turret.md`: the GDO's defensive structure, which attacks both
+//! air and ground targets. Its numbers are the design's "Placeholder stats". It has a homing missile
+//! ([`MISSILE_TURRET_ATTACK`], `StructureDef::attack`), which it fires with the Laser Turret's targeting
+//! (`crate::combat::structures`), and a Defense System entry ([`RECIPE`]). A consumer of Power, its whole attack cycle
+//! slows with its owner's Power ratio (`crate::combat::power`).
 
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::units::{AttackAttrs, AttackType, TargetDomain, TargetType};
@@ -32,16 +31,15 @@ pub(crate) const MISSILE_TURRET: ObjectDef = ObjectDef {
         build_radius_extension: 0,    // BuildRadiusExtension 0
         power: -10,                   // Power −10
         requires: &[],                // TechPrerequisite - None
-        // "Targeting as the Laser Turret's (BaseAutoTargeting, closest, keeps its target)": a structure's own
-        // pick (`crate::combat::structures`). No pop-up: it stands raised, firing from its first tick.
+        // Targeting as the Laser Turret's (BaseAutoTargeting, closest, keeps its target): a structure's own pick
+        // (`crate::combat::structures`). No pop-up: it stands raised, firing from its first tick.
         attack: Some(MISSILE_TURRET_ATTACK),
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/defense_system.md > Constructs`: "Missile Turret: 100 Space Crystals, 240 frames (15
-/// seconds) (placeholder)". Live since slice M6-GR, in the Defense System's `constructs`.
+/// `factions/gdo/structures/defense_system.md > Constructs`: the Missile Turret, in the Defense System's `constructs`.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::MissileTurret,
     cost: 100,
@@ -50,10 +48,8 @@ pub(crate) const RECIPE: Recipe = Recipe {
     supplies: 0,
 };
 
-/// `> Placeholder stats`: "Attack: **HeadDisjointed** (homing missiles, cannot miss; user, 2026-11-27),
-/// TargetDomain Universal, SingleTarget; Damage 18; Range 6 grid units; MinRange 0; ProjectileSpeed 16 su/frame; Aim 4,
-/// Firing 2, Cooldown 4, Reload 14 frames (one missile per 24 frames)" (`systems/combat.md > HeadDisjointed`; design
-/// change 0368: "homing").
+/// `> Placeholder stats`: HeadDisjointed (homing missiles, cannot miss; `systems/combat.md > HeadDisjointed`),
+/// TargetDomain Universal, SingleTarget.
 pub(crate) const MISSILE_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     attack_type: AttackType::HeadDisjointed, // homing missiles, cannot miss
     target_domain: TargetDomain::Universal,  // TargetDomain Universal

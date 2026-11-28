@@ -1,13 +1,12 @@
-//! The Artillery Rig — `factions/gdo/units/artillery_rig.md`: "GDO artillery vehicle
-//! produced at the Factory; requires Advanced Mechanics. Has two modes: it cannot attack while mobile and must deploy
-//! to fire long-range area artillery." `> Modes`: "**Two unit types**: **Artillery Rig** and **Artillery Rig
-//! (Deployed)**, with separate SelectionGroups", a kind each ([`ARTILLERY_RIG`], [`ARTILLERY_RIG_DEPLOYED`]), as the
-//! Peacekeeper's two (plan decision T84). Their numbers are the design's "Placeholder stats". The deployed kind is
-//! immobile by its def (plan decision T87): the mobile kind's SpeedTurnRadiusMovement with MaxSpeed and ReverseMaxSpeed
-//! 0, so it neither drives nor turns its hull, and aims with its turret. Deploying and undeploying ("**Deploy 48
-//! frames (3 s), Undeploy 48 frames.**") are the vehicle deploy model's (plan decisions T44 and T87,
-//! `crate::vehicle_deploy`), from a row on each type (`UnitDef::vehicle_deploy`): the mobile Rig's Deploy leads into the
-//! deployed one, whose Undeploy leads back. The Factory trains it ([`RECIPE`], in its production since slice M6-GA).
+//! The Artillery Rig — `factions/gdo/units/artillery_rig.md`: the GDO's artillery vehicle, produced at the Factory;
+//! requires Advanced Mechanics. It has two modes: it cannot attack while mobile and must deploy to fire long-range area
+//! artillery. `> Modes`: two unit types, Artillery Rig and Artillery Rig (Deployed), with separate SelectionGroups, a
+//! kind each ([`ARTILLERY_RIG`], [`ARTILLERY_RIG_DEPLOYED`]), as the Peacekeeper's two. Their numbers are the design's
+//! "Placeholder stats". The deployed kind is immobile by its def: the mobile kind's SpeedTurnRadiusMovement with
+//! MaxSpeed and ReverseMaxSpeed 0, so it neither drives nor turns its hull, and aims with its turret. Deploying and
+//! undeploying are the vehicle deploy model's (`crate::vehicle_deploy`), from a row on each type
+//! (`UnitDef::vehicle_deploy`): the mobile Rig's Deploy leads into the deployed one, whose Undeploy leads back. The
+//! Factory trains it ([`RECIPE`]).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -19,14 +18,14 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/gdo/units/artillery_rig.md`, mobile: "**Mobile:** moves normally; **has no attack**."
+/// `factions/gdo/units/artillery_rig.md`, mobile: it moves normally and has no attack.
 pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
     kind: ObjectKind::ArtilleryRig,
     name: "Artillery Rig",
     faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
     category: Category::Unit,    // Entity Type - Unit
-    // "Silhouette 64x48 space units": its length along its facing (`systems/units.md > Silhouette Rotation`), turned
-    // with the facing (`ObjectDef::silhouette_turns`).
+    // Silhouette 64x48 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
+    // the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 64.0, h: 48.0 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
@@ -46,8 +45,7 @@ pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
 /// The mobile Rig's unit attributes, which the deployed one's are made from.
 const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
     base: UnitBase::TrackedVehicle, // UnitBase - TrackedVehicle
-    // "SpeedTurnRadiusMovement: MaxSpeed 4 su/frame; Acceleration 0.4; Deceleration 1; TrackWidth 36 su;
-    // ReverseMaxSpeed 2 (Q0153; spins about 12.7° a frame)."
+    // SpeedTurnRadiusMovement: it spins about 12.7° a frame.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 36.0,
         acceleration: Some(0.4),
@@ -58,8 +56,9 @@ const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
     attack: None,               // "**Mobile:** moves normally; **has no attack**."
     turret: None,               // "TurnAngle (Deployed): 360° (full rotation)": the deployed kind's
     unit_control_cost: Some(3), // UnitControlCost 3
-    // `> Modes`: "**Deploy** [...] the unit becomes Artillery Rig (Deployed) (type and SelectionGroup) when deploying
-    // finishes"; `> Placeholder stats`: "**Deploy 48 frames (3 s)**".
+    // `> Modes`, `> Placeholder stats`: the unit becomes Artillery Rig (Deployed) (type and SelectionGroup) when
+    // deploying
+    // finishes.
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::ArtilleryRigDeployed,
         frames: 48,
@@ -67,15 +66,15 @@ const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
     ..UnitDef::NONE
 };
 
-/// `factions/gdo/units/artillery_rig.md > Modes`: "**Deployed:** cannot move; fires its artillery attack", the Rig's
-/// type once deploying has finished, the mobile kind but for its movement, its turret and its
-/// attack.
+/// `factions/gdo/units/artillery_rig.md > Modes`: the Rig's type once deploying has finished: it cannot move and fires
+/// its artillery attack; the mobile kind but for its movement, its turret and its attack.
 pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
     kind: ObjectKind::ArtilleryRigDeployed,
     name: "Artillery Rig (Deployed)",
     unit: Some(UnitDef {
-        // "cannot move" (plan decision T87): the mobile kind's movement at a standstill, MaxSpeed and ReverseMaxSpeed 0
-        // (so its SpinRate is 0 too: its hull doesn't turn).
+        // Cannot move: the mobile kind's movement at a standstill, MaxSpeed and ReverseMaxSpeed 0 (so its SpinRate is 0
+        // too:
+        // its hull doesn't turn).
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
             acceleration: Some(0.4),
@@ -83,26 +82,27 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
             max_speed: 0.0,
             reverse_max_speed: 0.0,
         },
-        // `> TurretAttributes`: "TurnAngle (Deployed): 360° (full rotation)"; "Turret TurnRate 3°/frame."
+        // `> TurretAttributes`: a full rotation when deployed.
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
             turn_rate: 3.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // "AttackType: **TailDisjointed** — the target location is locked at the end of Aiming; the blast lands
-            // there at the end of Firing (no tracking projectile) [...] Can also be fired at a ground location."
+            // TailDisjointed: the target location is locked at the end of Aiming and the blast lands there at the end
+            // of Firing
+            // (no tracking projectile). It can also be fired at a ground location.
             attack_type: AttackType::TailDisjointed,
             target_domain: TargetDomain::Ground, // "TargetDomain: Ground"
-            // "TargetType: AoE — **friendly fire**: the blast damages friendly units too"; "AoERadius **64 su (1
-            // GU)**", in its TargetDomain's domain, Ground (`systems/combat.md > AoEDamage`), as the Hand of Heaven's.
+            // TargetType: AoE with friendly fire: the blast damages friendly units too, in its TargetDomain's domain,
+            // Ground
+            // (`systems/combat.md > AoEDamage`), as the Hand of Heaven's.
             target_type: TargetType::AoE {
                 radius: 64.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
-            // "Deployed attack: Damage **300** total over the circle (AoEDamage); AoERadius **64 su (1 GU)**; Range
-            // **12 grid units**; MinRange **3 grid units**; AimDuration 16, FiringDuration **16** (the shell's flight:
-            // the gap in which targets can leave the locked area), CooldownDuration 8, ReloadDuration 64 frames (one
-            // shell per 104 frames, 6.5 s)."
+            // Deployed attack: the damage is a total over the circle (AoEDamage); FiringDuration is the shell's flight,
+            // the gap in
+            // which targets can leave the locked area.
             damage: 300.0,
             range: 12.0,
             min_range: 3.0,
@@ -113,8 +113,9 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
             reload_ticks: 64,
             surge: None,
         }),
-        // `> Modes`: "Undeploying likewise always completes, and Deploy is available again only once it has";
-        // `> Placeholder stats`: "**Undeploy 48 frames.**"
+        // `> Modes`, `> Placeholder stats`: undeploying likewise always completes, and Deploy is available again only
+        // once it
+        // has.
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::ArtilleryRig,
             frames: 48,
@@ -124,11 +125,9 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
     ..ARTILLERY_RIG
 };
 
-/// `factions/gdo/structures/factory.md > Produces`: "Artillery Rig: 250 Space Crystals, 480 frames (30 seconds)
-/// (placeholder). Requires: player owns at least one Advanced Mechanics", its Unit Prerequisite, and `> Placeholder
-/// stats` of `factions/gdo/units/artillery_rig.md`: "Cost: Factory, 250 Space Crystals **+ 5 Supplies** (user,
-/// 2026-11-26; Q0169), 480 frames". In the Factory's production since slice M6-GA, after the
-/// Twister's.
+/// `factions/gdo/structures/factory.md > Produces` and `factions/gdo/units/artillery_rig.md > Placeholder stats`: the
+/// Artillery Rig behind Advanced Mechanics, its Unit Prerequisite, with its Supplies. In the Factory's production,
+/// after the Twister's.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::ArtilleryRig,
     cost: 250,

@@ -13,9 +13,9 @@ use crate::units::Tick;
 /// the tests that wait it out.
 pub const TRANSIT_DELAY_TICKS: Tick = TUNNEL_DEF.transit_delay;
 
-/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs` (slice M4-G; design change 0229, answering Q0060
-/// point 1): "**Upgrade duration** (placeholder ...): **480 frames (30 seconds)** to Tier 2 and to Tier 3, the same as
-/// construction".
+/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the upgrade duration (a placeholder) to Tier 2 and
+/// to
+/// Tier 3, the same as construction.
 const UPGRADE_FRAMES: u32 = 480;
 
 /// `factions/syndicate/tunnels.md > Tunnel > Tiers`, its table column by column, each tier with its upgrade
@@ -29,8 +29,9 @@ pub(crate) const TUNNEL_DEF: TunnelDef = TunnelDef {
             transit: &[Transit::Infantry],
             upgrade: None,
         },
-        // Tier 2: HP 800, Tunnel Area Radius 3 (10x10), Transit Infantry + Vehicles. "**Upgrade to Tier 2**: 2 + 2 x
-        // (number of T2+ Tunnels owned), in Supplies".
+        // Tier 2: Tunnel Area Radius 3 (10x10), Transit Infantry + Vehicles; the upgrade price counts the Tunnels at
+        // Tier 2
+        // and above, in Supplies.
         TierDef {
             max_hp: 800.0,
             area_radius: 3,
@@ -41,8 +42,9 @@ pub(crate) const TUNNEL_DEF: TunnelDef = TunnelDef {
                 per_tunnel: 2,
             }),
         },
-        // Tier 3: HP 1000, Tunnel Area Radius 4 (12x12), Transit Infantry + Vehicles + Air. "**Upgrade to Tier 3**: 3 +
-        // 3 x (number of T3 Tunnels owned), in Supplies".
+        // Tier 3: Tunnel Area Radius 4 (12x12), Transit Infantry + Vehicles + Air; the upgrade price counts the Tunnels
+        // at
+        // Tier 3, in Supplies.
         TierDef {
             max_hp: 1000.0,
             area_radius: 4,
@@ -54,34 +56,34 @@ pub(crate) const TUNNEL_DEF: TunnelDef = TunnelDef {
             }),
         },
     ],
-    // `> Tunnel Network > Transit delay`: "after a unit **enters** the network, there is a
-    // **small delay before it can exit**: **2 seconds (32 frames), placeholder**". Flat, "not by distance".
+    // `> Tunnel Network > Transit delay`: after a unit enters the network, a small delay (a placeholder) before it can
+    // exit. Flat, not by distance.
     transit_delay: 32,
-    // `> Tunnel Network > Regeneration inside`: "every unit inside the Tunnel Network slowly
-    // regenerates HP: **1% of its MaxHP per second, placeholder**".
+    // `> Tunnel Network > Regeneration inside`: every unit inside the Tunnel Network slowly regenerates HP, a share of
+    // its
+    // MaxHP per second (a placeholder).
     regen_per_second: 0.01,
 };
 
-/// The Tunnel's construction on its site by an Agent (`StructureDef::site`, slice M4-E; `> Constructed by - Agent`).
+/// The Tunnel's construction on its site by an Agent (`StructureDef::site`; `> Constructed by - Agent`).
 pub(crate) const TUNNEL_SITE: SiteDef = SiteDef {
-    // `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`: "Cost = current Tunnels owned (all tiers
-    // count), in Supplies"; "Lingering Tunnel ghosts count as Tunnels owned [...] (likewise a Tunnel under construction
-    // counts)".
+    // `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`: the cost is the current Tunnels owned (all
+    // tiers
+    // count), in Supplies; lingering Tunnel ghosts count as Tunnels owned, likewise a Tunnel under construction.
     price: SitePrice::SuppliesPerOwned,
-    // `factions/syndicate/tunnels.md > Cost Scaling > Construction Time`: "480 frames (30 seconds)".
+    // `factions/syndicate/tunnels.md > Cost Scaling > Construction Time`.
     frames: 480,
-    // `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: "The Tunnel starts at 10% HP
-    // (ConstructionHP Rule)".
+    // `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: the Tunnel starts at 10% HP
+    // (ConstructionHP Rule).
     start_hp: 0.1,
-    // `factions/syndicate/units/agent.md > Tunnel Construction Flow`: "If construction completes: The Tunnel becomes
-    // operational and the Agent is inside the Tunnel Network".
+    // `factions/syndicate/units/agent.md > Tunnel Construction Flow`: if construction completes, the Tunnel becomes
+    // operational and the Agent is inside the Tunnel Network.
     builder_goes: BuilderGoes::Network,
 };
 
-/// `factions/syndicate/tunnels.md > Tunnel`: one type with a tier (plan decision T39; `crate::tunnel`). It blocks,
-/// sees and can be destroyed, and takes the Agents' Space Crystals at its Side B hatch. An
-/// Agent builds it (`> Constructed by - Agent`, slice M4-E: [`TUNNEL_SITE`]). The network, the Supplies at Side D and
-/// its upgrades come with slices M4-C to M4-I.
+/// `factions/syndicate/tunnels.md > Tunnel`: one type with a tier (`crate::tunnel`). It blocks, sees and can be
+/// destroyed, and takes the Agents' Space Crystals at its Side B hatch. An Agent builds it (`> Constructed by - Agent`:
+/// [`TUNNEL_SITE`]). The network, the Supplies at Side D and its upgrades are in their own modules.
 pub(crate) const TUNNEL: ObjectDef = ObjectDef {
     kind: ObjectKind::Tunnel,
     name: "Tunnel",
@@ -102,15 +104,17 @@ pub(crate) const TUNNEL: ObjectDef = ObjectDef {
     // on slopes.
     needs_flat_ground: true,
     structure: Some(StructureDef {
-        // SymmetryType - ABCD, clockwise from the top: A the entrance and exit, B the crystal hatch, C the back wall
-        // (opposite A, no function), D the Supplies hatch (design change 0248, correcting 0224). Of Side A's two
-        // paths, the exit is the half nearer B and the entry the half nearer D (0248, for slice M4-C).
+        // SymmetryType ABCD, clockwise from the top: A the entrance and exit, B the crystal hatch, C the back wall
+        // (opposite A,
+        // no function), D the Supplies hatch. Of Side A's two paths, the exit is the half nearer B and the entry the
+        // half
+        // nearer D.
         symmetry: SymmetryType::ABCD,
         build_radius_extension: 0,
         power: 0,
-        // Agents deliver to its hatches, crystals at Side B and Supplies at Side D, each "1 grid
-        // square, near the middle of the side" (0255 point 6; `economy::drop_off`), one Agent at a time (plan
-        // decision T34, with the side rule in its def). Supplies from slice M4-I on.
+        // Agents deliver to its hatches, crystals at Side B and Supplies at Side D, each a grid square near the middle
+        // of the
+        // side (`economy::drop_off`), one Agent at a time (the side rule is in its def).
         drop_off: Some(DropOff::Hatches {
             crystals: SideLetter::B,
             supplies: SideLetter::D,
@@ -165,11 +169,10 @@ mod tests {
                 (1000.0, 4, &[Infantry, Vehicles, Air][..]),
             ]
         );
-        // `> Tunnel Network`: the transit delay, "2 seconds (32 frames)", and the regeneration, "1% of its MaxHP per
-        // second".
+        // `> Tunnel Network`: the transit delay and the regeneration.
         let network = structure.tunnel.unwrap();
         assert_eq!((network.transit_delay, network.regen_per_second), (32, 0.01));
-        // Design change 0248: crystals at the hatch on Side B, Supplies at the one on Side D.
+        // Crystals at the hatch on Side B, Supplies at the one on Side D.
         let expected = StructureDef {
             symmetry: SymmetryType::ABCD,
             build_radius_extension: 0,
@@ -185,10 +188,10 @@ mod tests {
         assert_eq!(structure, &expected);
     }
 
-    /// `factions/syndicate/tunnels.md > Cost Scaling`: its price counts the Tunnels owned, in Supplies, and its
-    /// construction takes "480 frames (30 seconds)"; `factions/syndicate/units/agent.md > Building > Tunnel
-    /// Construction Flow`: it "starts at 10% HP (ConstructionHP Rule)", and the Agent ends up "inside the Tunnel
-    /// Network".
+    /// `factions/syndicate/tunnels.md > Cost Scaling`: its price counts the Tunnels owned, in Supplies;
+    /// `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: it starts at 10% HP (ConstructionHP
+    /// Rule), and the Agent ends
+    /// up inside the Tunnel Network.
     #[test]
     fn an_agent_builds_it_in_480_frames_for_a_supply_per_tunnel() {
         let site = ObjectKind::Tunnel.def().structure.as_ref().unwrap().site.unwrap();
@@ -209,9 +212,9 @@ mod tests {
         );
     }
 
-    /// `factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`: "Tier 1+: Infantry (Light
-    /// Infantry, Heavy Infantry)", "Tier 2+: Vehicles (Wheeled, Tracked, Drill, Hover Vehicle, Mech)", "Tier 3+: Air
-    /// units (Hover Craft, Glider)".
+    /// `factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`: infantry from Tier 1, vehicles
+    /// from
+    /// Tier 2, air units from Tier 3.
     #[test]
     fn each_tier_admits_its_unit_bases() {
         use Transit::{Air, Infantry, Vehicles};
@@ -236,9 +239,9 @@ mod tests {
         }
     }
 
-    /// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "**Upgrade to Tier 2**: 2 + 2 x
-    /// (number of T2+ Tunnels owned)", "**Upgrade to Tier 3**: 3 + 3 x (number of T3 Tunnels owned)", each in "480
-    /// frames (30 seconds)"; no upgrade reaches the base tier.
+    /// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the upgrade prices to Tier 2 and Tier 3, each in
+    /// the
+    /// same time; no upgrade reaches the base tier.
     #[test]
     fn each_upgrade_takes_480_frames_and_its_price_rule() {
         let upgrades: Vec<Option<(u32, u32, u32)>> = (TUNNEL_DEF.tiers.iter())

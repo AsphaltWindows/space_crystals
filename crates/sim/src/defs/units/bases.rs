@@ -1,6 +1,5 @@
-//! The unit bases — `systems/units.md > UnitBase` (moved out of `defs/units.rs`, plan decision T28): one static
-//! [`UnitBaseDef`] per [`UnitBase`], the same for every unit type of that base, with its [`Domain`] and its
-//! [`MovementModel`].
+//! The unit bases — `systems/units.md > UnitBase`: one static [`UnitBaseDef`] per [`UnitBase`], the same for every unit
+//! type of that base, with its [`Domain`] and its [`MovementModel`].
 
 use serde::{Deserialize, Serialize};
 
@@ -17,9 +16,11 @@ pub enum Domain {
 }
 
 impl Domain {
-    /// Whether units of this layer collide hard with each other: `systems/units.md > UnitCollision > Ground
-    /// Collision`; air units only separate softly (`> Air Collision`). Underground units collide like ground units
-    /// until the design says otherwise (question Q0011, gap G14).
+    /// Whether units of this layer collide hard with each other: `systems/units.md > UnitCollision > Ground Collision`;
+    /// air
+    /// units only separate softly (`> Air Collision`). Underground units collide like ground units until the design
+    /// says
+    /// otherwise.
     pub fn hard_collision(self) -> bool {
         match self {
             Domain::Ground | Domain::Underground => true,
@@ -43,20 +44,21 @@ pub enum MovementModel {
     Glider,
 }
 
-/// `systems/units.md > UnitCollision > Ground Collision`, "The contact step": the step a moving
-/// unit takes when a standing or oncoming unit blocks it on contact (`docs/movement.md > 6.3`, rule 4;
-/// `movement::collide::contact`). Which one a base takes is data, here.
+/// `systems/units.md > UnitCollision > Ground Collision`, the contact step: the step a moving unit takes when a
+/// standing
+/// or oncoming unit blocks it on contact (`docs/movement.md > 6.3`, rule 4; `movement::collide::contact`). Which one a
+/// base takes is data, here.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ContactStep {
-    /// "the step is at **90°** to its heading (straight sideways), and its length is **the unit's own width** (the
-    /// size of its Silhouette across its heading), so it clears the lane it was in".
+    /// The step is at 90° to its heading (straight sideways), and its length is the unit's own width (the size of its
+    /// Silhouette across its heading), so it clears the lane it was in.
     Sideways,
-    /// The step as built before design change 0323: the move turned 45° to the side, else one tick's step along the
-    /// blocker's face.
+    /// The move turned 45° to the side, else one tick's step along the blocker's face.
     Diagonal,
-    /// "**WheeledVehicles** instead **turn and graze** around the obstacle": no step
-    /// aside, a unit that can't turn in place steers along the blocker's face and grazes past it, its side committed
-    /// as a contact step's is (`movement::collide::contact`).
+    /// WheeledVehicles instead turn and graze around the obstacle: no step aside, a unit that can't turn in place
+    /// steers
+    /// along the blocker's face and grazes past it, its side committed as a contact step's is
+    /// (`movement::collide::contact`).
     Graze,
 }
 
@@ -78,12 +80,11 @@ pub enum UnitBase {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UnitBaseDef {
     pub base: UnitBase,
-    /// `> Domain`. A unit type may have its own (`UnitDef::domain`, plan decision T94), which every reader
-    /// asks (`UnitDef::domain()`).
+    /// `> Domain`. A unit type may have its own (`UnitDef::domain`), which every reader asks (`UnitDef::domain()`).
     pub domain: Domain,
-    /// `> CanHaveTurret` (design change 0154, renamed from HasTurret): units of this base **can** carry a turret.
-    /// Whether one actually has one is its own TurretAttributes' ([`super::UnitDef::has_turret`]): the HoverVehicle
-    /// base can, and the Drone, built on it, has none.
+    /// `> CanHaveTurret`: units of this base can carry a turret. Whether one actually has one is its own
+    /// TurretAttributes'
+    /// ([`super::UnitDef::has_turret`]): the HoverVehicle base can, and the Drone, built on it, has none.
     pub can_have_turret: bool,
     /// `> DirectionalArmor`.
     pub directional_armor: bool,
@@ -91,11 +92,13 @@ pub struct UnitBaseDef {
     pub rugged_terrain: bool,
     /// `> Crushable` (`systems/units.md > UnitCollision > Crushing`).
     pub crushable: bool,
-    /// `systems/units.md > UnitCollision > Crushing`: "Units whose UnitBase can crush (TrackedVehicle, Mech, and
-    /// a **DrillUnit in its above-ground mode** [...]; never underground) crush enemy units whose UnitBase has Crushable =
-    /// true (Light Infantry)" (plan decision T86, `movement::crush`). False for the DrillUnit, which underground never
-    /// crushes: its above-ground type crushes by its own flag (`UnitDef::crushes`, design change 0419), which
-    /// every reader asks (`UnitDef::crushes()`).
+    /// `systems/units.md > UnitCollision > Crushing`: units whose UnitBase can crush (TrackedVehicle, Mech, and a
+    /// DrillUnit
+    /// in its above-ground mode; never underground) crush enemy units whose UnitBase has Crushable = true (Light
+    /// Infantry)
+    /// (`movement::crush`). False for the DrillUnit, which underground never crushes: its above-ground type crushes by
+    /// its
+    /// own flag (`UnitDef::crushes`), which every reader asks (`UnitDef::crushes()`).
     #[serde(default)]
     pub crushes: bool,
     /// `> CanTurnInPlace`.
@@ -104,33 +107,37 @@ pub struct UnitBaseDef {
     pub can_reverse: bool,
     /// `> MovementModel`.
     pub movement_model: MovementModel,
-    /// `systems/units.md > UnitCollision > Ground Collision`, "The contact step".
+    /// `systems/units.md > UnitCollision > Ground Collision`: the contact step.
     pub contact_step: ContactStep,
-    /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`, "Who yields": whether an idle
-    /// unit of this base steps aside for a blocked unit of its owner, and moves off a unit it overlaps (design change
-    /// 0126, "the same units that yield"). Design change 0353, answering Q0119 point 1: "an idle vehicle doesn't
-    /// yield (it can't take a sidestep; it stands like a unit on Hold Position)". False for the WheeledVehicle, the
-    /// base Q0119 asked about, which can't step sideways nor turn in place, and for the TrackedVehicle: design
-    /// change 0440, answering Q0172 point 1, "WheeledVehicle, TrackedVehicle and a DrillUnit in its above-ground mode
-    /// stand (they don't yield and don't take the idle push-apart nudge)". A HoverVehicle steps any way (0323 gives it
-    /// the sideways contact step) and yields as before. The DrillUnit yields underground as before; its
-    /// above-ground type stands by its own flag (`UnitDef::yields`), which every reader asks (`UnitDef::yields()`).
+    /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: whether an idle unit of this base
+    /// steps
+    /// aside for a blocked unit of its owner, and moves off a unit it overlaps. False for the WheeledVehicle, which
+    /// can't
+    /// step sideways nor turn in place, and for the TrackedVehicle: an idle vehicle doesn't yield (it can't take a
+    /// sidestep;
+    /// it stands like a unit on Hold Position), and neither does a DrillUnit in its above-ground mode. A HoverVehicle
+    /// steps
+    /// any way (it has the sideways contact step) and yields. The DrillUnit yields underground; its above-ground type
+    /// stands by its own flag (`UnitDef::yields`), which every reader asks (`UnitDef::yields()`).
     pub yields: bool,
-    /// `systems/units.md > Air Collision`: how strongly the soft separation of air units pushes a unit of this
-    /// base off another (`movement::air`), as the share it takes of the full push (half of what the pair lacks, at
-    /// most `tuning::air::Air::separation_push_su` a tick): a HoverCraft all of it, as in slice M5-H1, a Glider a third
-    /// (design change 0412; a quarter from design change 0405). `None` for the bases that don't fly, which collide
-    /// hard (`Domain::hard_collision`).
+    /// `systems/units.md > Air Collision`: how strongly the soft separation of air units pushes a unit of this base off
+    /// another (`movement::air`), as the share it takes of the full push (half of what the pair lacks, at most
+    /// `tuning::air::Air::separation_push_su` a tick): a HoverCraft all of it, a Glider a third. `None` for the bases
+    /// that
+    /// don't fly, which collide hard (`Domain::hard_collision`).
     pub separation_strength: Option<f32>,
     /// The class of unit the base belongs to for the Tunnel Network's transit (`factions/syndicate/tunnels.md > Tunnel
     /// Network > Transit Tier Requirements`, as it lists the bases; [`Transit::of`]).
     pub transit: Transit,
-    /// Whether a DragMovement unit of the base brakes by its drag alone (`movement::drag`):
-    /// `systems/units.md > DragMovement`, "Air units typically have high drag and high acceleration, relying on drag
-    /// alone to stop. Ground hover units have lower drag and actively thrust in the opposing direction to decelerate";
-    /// `systems/units.md > HoverCraft`, "Relies on high drag to decelerate passively". The HoverCraft's: it never
-    /// thrusts against its motion to stop, and holds still once its thrust takes what its drag leaves. False for every
-    /// other base: a HoverVehicle brakes with its thrust, and the bases of the other models have no drag.
+    /// Whether a DragMovement unit of the base brakes by its drag alone (`movement::drag`): `systems/units.md >
+    /// DragMovement`: air units typically have high drag and high acceleration, relying on drag alone to stop; ground
+    /// hover
+    /// units have lower drag and actively thrust in the opposing direction to decelerate (`systems/units.md >
+    /// HoverCraft`
+    /// relies on high drag to decelerate passively). The HoverCraft's: it never thrusts against its motion to stop, and
+    /// holds still once its thrust takes what its drag leaves. False for every other base: a HoverVehicle brakes with
+    /// its
+    /// thrust, and the bases of the other models have no drag.
     pub brakes_by_drag: bool,
 }
 
@@ -176,8 +183,10 @@ impl UnitBase {
     }
 
     /// Whether it is an infantry base (`systems/units.md > UnitBase`: LightInfantry and HeavyInfantry): the units
-    /// trained from Recruits keep the Recruit's damage and Augmentations (`sim/producers/pool.rs`), and they aren't
-    /// vehicles to a repairer (slice M5-N8, `crate::repair::is_vehicle`).
+    /// trained
+    /// from Recruits keep the Recruit's damage and Augmentations (`sim/producers/pool.rs`), and they aren't vehicles to
+    /// a
+    /// repairer (`crate::repair::is_vehicle`).
     pub fn is_infantry(self) -> bool {
         matches!(self, UnitBase::LightInfantry | UnitBase::HeavyInfantry)
     }
@@ -193,9 +202,10 @@ impl crate::ruleset::Key for UnitBase {
 }
 
 impl UnitBaseDef {
-    /// The passability rules a unit of this base paths with (`docs/movement.md > 5.2`); `None` for air units,
-    /// which cross every tile of the map (question Q0011, gap G14). A unit type's own is
-    /// `UnitDef::nav_class`, by its own Domain (`UnitDef::domain`): every reader of a unit's grid asks that one.
+    /// The passability rules a unit of this base paths with (`docs/movement.md > 5.2`); `None` for air units, which
+    /// cross
+    /// every tile of the map. A unit type's own is `UnitDef::nav_class`, by its own Domain (`UnitDef::domain`): every
+    /// reader of a unit's grid asks that one.
     pub fn nav_class(&self) -> Option<NavClass> {
         nav_class(self.domain, self.rugged_terrain)
     }
@@ -300,8 +310,9 @@ const DRILL_UNIT: UnitBaseDef = UnitBaseDef {
     can_turn_in_place: true,
     can_reverse: true,
     movement_model: MovementModel::SpeedTurnRadius,
-    // Design change 0338: "DrillUnits take 0323's 90° body-width step" (as the TrackedVehicle: the Subterranean
-    // Transport is tracked when above ground).
+    // DrillUnits take the body-width sideways step (as the TrackedVehicle: the Subterranean Transport is tracked when
+    // above
+    // ground).
     contact_step: ContactStep::Sideways,
     yields: true, // underground; the surfaced type stands (0440, `UnitDef::yields`, M6-ST1)
     separation_strength: None,
@@ -315,9 +326,8 @@ const HOVER_VEHICLE: UnitBaseDef = UnitBaseDef {
     domain: Domain::Ground,
     can_have_turret: true,
     directional_armor: true,
-    // `> RuggedTerrain - true, with double drag`: it crosses Rugged tiles, on the grids of the
-    // bases that do (`NavClass::GroundRugged`), and its DragRatio is doubled while the tile under its centre is
-    // one (`movement::drag`, slice M3-G).
+    // `> RuggedTerrain`: it crosses Rugged tiles, on the grids of the bases that do (`NavClass::GroundRugged`), and its
+    // DragRatio is doubled while the tile under its centre is one (`movement::drag`).
     rugged_terrain: true,
     crushable: false,
     crushes: false,
@@ -343,8 +353,7 @@ const MECH: UnitBaseDef = UnitBaseDef {
     can_turn_in_place: true,
     can_reverse: false,
     movement_model: MovementModel::TurnRate,
-    // Design change 0325: "Mechs turn to face the side, then step sideways the same way". No Mech unit exists; the
-    // turn first isn't built.
+    // Mechs turn to face the side, then step sideways the same way. No Mech unit exists; the turn first isn't built.
     contact_step: ContactStep::Sideways,
     yields: true,
     separation_strength: None,
@@ -364,13 +373,13 @@ const HOVER_CRAFT: UnitBaseDef = UnitBaseDef {
     can_turn_in_place: true,
     can_reverse: false,
     movement_model: MovementModel::Drag,
-    // 0323 names it with the hover vehicles, but it is an air base: ground collision never reaches it.
+    // It is named with the hover vehicles in the design, but it is an air base: ground collision never reaches it.
     contact_step: ContactStep::Sideways,
     yields: true,
-    // The full push, slice M5-H1's (plan decision T81), the strength the Glider's is a share of.
+    // The full push: the strength the Glider's is a share of.
     separation_strength: Some(1.0),
     transit: Transit::Air, // "Tier 3+: Air units (Hover Craft, Glider)"
-    // `systems/units.md > HoverCraft`: "Relies on high drag to decelerate passively".
+    // `systems/units.md > HoverCraft`: it relies on high drag to decelerate passively.
     brakes_by_drag: true,
 };
 
@@ -388,10 +397,9 @@ const GLIDER: UnitBaseDef = UnitBaseDef {
     movement_model: MovementModel::Glider,
     contact_step: ContactStep::Diagonal, // An air base: ground collision never reaches it.
     yields: true,
-    // "**Gliders push apart slowly** (user, 2026-11-27; Q0148): gliders do separate, but with a **much weaker**
-    // repulsion than other air units (**a third** of the HoverCraft strength, user, 2026-11-26, Q0152, to try; was a
-    // quarter), so they drift apart gradually, mostly while circling, and their attack runs and loops are barely bent"
-    // (design changes 0405 and 0412, answering Q0148 part 3 and Q0152). Placeholder.
+    // `systems/units.md > Air Collision`: gliders push apart slowly. They do separate, but with a much weaker repulsion
+    // than other air units, a third of the HoverCraft strength (a placeholder), so they drift apart gradually, mostly
+    // while circling, and their attack runs and loops are barely bent.
     separation_strength: Some(1.0 / 3.0),
     transit: Transit::Air, // "Tier 3+: Air units (Hover Craft, Glider)"
     brakes_by_drag: false,

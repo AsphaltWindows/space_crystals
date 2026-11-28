@@ -1,6 +1,5 @@
-//! The Laser Battery — `factions/syndicate/units/laser_battery.md` (design change 0367's placeholders; slice M6-SK) —
-//! and its two unit types, mobile and deployed (`> Deploy (ability)`: "**Two unit types**: **Laser Battery** and
-//! **Laser Battery (Deployed)**, with separate SelectionGroups"), deploying and undeploying on the vehicle deploy
+//! The Laser Battery — `factions/syndicate/units/laser_battery.md` — and its two unit types, mobile and deployed (`>
+//! Deploy (ability)`: two unit types, with separate SelectionGroups), deploying and undeploying on the vehicle deploy
 //! model (`crate::vehicle_deploy`, from a row on each type); the Vehicle Assembly trains it.
 
 use crate::defs::units::{
@@ -11,24 +10,24 @@ use crate::defs::{Armor, Category, EnergyDef, EnergyRegen, Footprint, ObjectDef,
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/syndicate/units/laser_battery.md`: the "Syndicate laser vehicle running on a **battery**. Treaded. Fires a
-/// **red laser** (FullyConnected: instant, cannot miss) at **fairly long range**, **ground only** while mobile. Its
-/// turret has **relatively little mobility**." Its numbers only (plan decision T84, by T69's rule): it drives by its
-/// SpeedTurnRadiusMovement and fires from its turret as any tracked unit does; its battery, its surges' damage by the
-/// charge they use and Amplify are plan decision T97's, and the Vehicle Assembly trains it behind an Optics Lab
-/// (`LASER_BATTERY_RECIPE`). Its Relay is slice M6-SR's. Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/units/laser_battery.md`: the Syndicate laser vehicle running on a battery. Treaded. It fires a
+/// red laser (FullyConnected: instant, cannot miss) at fairly long range, ground only while mobile. Its turret has
+/// relatively little mobility. It drives by its SpeedTurnRadiusMovement and fires from its turret as any tracked unit
+/// does; its battery, its surges' damage by the charge they use and Amplify are in `crate::surge` and `crate::energy`,
+/// and the Vehicle Assembly trains it behind an Optics Lab (`LASER_BATTERY_RECIPE`). Its numbers are the design's
+/// "Placeholder stats".
 pub(crate) const LASER_BATTERY: ObjectDef = LASER_BATTERY_DEF;
 
-/// `> Deploy (ability)`: "**Deployed**: **cannot move**. The turret gets **360° rotation**. It can **only target air
-/// units** (no ground targets while deployed)", the mobile type's in all else. Immobile by its def (plan decision T87):
-/// its MaxSpeed and ReverseMaxSpeed are 0, so it can't move (`Mover::can_move`), turns nothing (its SpinRate, 2 ×
-/// MaxSpeed ÷ TrackWidth, is 0) and never yields. The mobile type's Deploy leads into it, and its Undeploy back, 48
-/// frames each way (the vehicle deploy model, plan decision T87).
+/// `> Deploy (ability)`: the deployed type cannot move, its turret gets 360° rotation, and it can only target air
+/// units;
+/// the mobile type's in all else. Immobile by its def: its MaxSpeed and ReverseMaxSpeed are 0, so it can't move
+/// (`Mover::can_move`), turns nothing (its SpinRate, 2 × MaxSpeed ÷ TrackWidth, is 0) and never yields. The mobile
+/// type's Deploy leads into it, and its Undeploy back (the vehicle deploy model).
 pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
     kind: ObjectKind::LaserBatteryDeployed,
     name: "Laser Battery (Deployed)",
     unit: Some(UnitDef {
-        // "**Deployed**: **cannot move**": the mobile type's handling at a MaxSpeed of 0.
+        // Deployed: cannot move: the mobile type's handling at a MaxSpeed of 0.
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 33.0,
             acceleration: Some(0.4),
@@ -36,52 +35,51 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
             max_speed: 0.0,
             reverse_max_speed: 0.0,
         },
-        // "Turret: [...] deployed 360°; TurnRate 6°/frame."
+        // Turret: deployed 360°.
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
             turn_rate: 6.0 * PI / 180.0,
         }),
-        // "TargetDomain: Ground (mobile); Air (deployed, below)"
+        // TargetDomain: Ground (mobile); Air (deployed, below).
         attack: Some(AttackAttrs {
             target_domain: TargetDomain::Air,
             ..LASER
         }),
-        // `> Placeholder stats`: "Deploy/Undeploy 48 frames each".
+        // `> Placeholder stats`: Deploy and Undeploy take the same time.
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::LaserBattery,
             frames: 48,
         }),
-        // `> Relay (ability, deployed only)`: "Only a **deployed** Laser Battery can relay" (`crate::relay`);
-        // `> Placeholder stats`: "Relay: Battery-to-Prism range 8 grid units".
+        // `> Relay (ability, deployed only)`: only a deployed Laser Battery can relay (`crate::relay`); `> Placeholder
+        // stats`: the Battery-to-Prism range.
         relaying: Some(RelayingDef { reach: 8.0 }),
         ..LASER_BATTERY_UNIT
     }),
     ..LASER_BATTERY_DEF
 };
 
-/// The damage of a normal surge: "**Damage per surge = 4 × charge^(2/3)**: a normal surge deals about 18.6", "a normal
-/// surge uses **10**", so 4 × 10^(2/3), [`SURGE`]'s of its draw (`crate::surge::damage`), which each surge computes
-/// from the charge it uses.
+/// The damage of a normal surge: it is proportional to the charge used^(2/3), 4 × 10^(2/3) for a normal surge of 10,
+/// [`SURGE`]'s of its draw (`crate::surge::damage`), which each surge computes from the charge it uses.
 const SURGE_DAMAGE: f32 = 18.566_355;
 
-/// `> Placeholder stats`: "a normal surge uses **10** (twice one interval's charge)"; "**Damage per surge = 4 ×
-/// charge^(2/3)**" (`crate::surge`).
+/// `> Placeholder stats`: a normal surge uses 10 charge (twice one interval's charge), and its damage is 4 ×
+/// charge^(2/3) (`crate::surge`).
 const SURGE: SurgeDef = SurgeDef {
     draw: 10.0,
     constant: 4.0,
 };
 
 /// `> Battery`, its battery charge, is its energy pool (`crate::energy`), which charges every tick, attacking or not,
-/// in both modes, through the change of kind between them and inside the Tunnel Network: `> Placeholder stats`,
-/// "**Battery**: capacity **100**; charge rate **5 per second** (it charges in every mode, including while switching,
-/// as assumed)". Placeholder (not in the design: its start, full, as a unit's Shields).
+/// in
+/// both modes, through the change of kind between them and inside the Tunnel Network (`> Placeholder stats`).
+/// Placeholder (not in the design: its start, full, as a unit's Shields).
 const BATTERY: EnergyDef = EnergyDef {
     max: 100.0,
     start: 100.0,
     regen: EnergyRegen::PerSecond(5.0),
 };
 
-/// `factions/syndicate/units/laser_battery.md`: its laser, mobile, at the ground ("TargetDomain: Ground (mobile)").
+/// `factions/syndicate/units/laser_battery.md`: its laser, mobile, at the ground.
 pub(crate) const LASER: AttackAttrs = AttackAttrs {
     // AttackType: FullyConnected (cannot miss); its Range of 8 grid units makes it the Ranged subtype
     // (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
@@ -92,9 +90,11 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
     range: 8.0,             // Range **8 grid units**
     min_range: 0.0,         // Not listed: none
     projectile_speed: None, // FullyConnected: no projectile
-    // "**attack cycle = surge interval, 16 frames**: AimDuration **2 frames** [...], Firing 2, Cooldown 2, Reload 10
-    // (designer placeholder phase split)": each surge one attack of the normal cycle, its aim inside the interval
-    // (`> Attack: constant beam with surges`). The armed Prism's attack takes the same four (`super::prism`).
+    // The attack cycle is the surge interval, 16 frames, with a designer placeholder phase split: each surge is one
+    // attack
+    // of the normal cycle, its aim inside the interval (`> Attack: constant beam with surges`). The armed Prism's
+    // attack
+    // takes the same four (`super::prism`).
     aim_ticks: 2,
     firing_ticks: 2,
     cooldown_ticks: 2,
@@ -108,7 +108,7 @@ const LASER_BATTERY_DEF: ObjectDef = ObjectDef {
     name: "Laser Battery",
     faction: Some(Faction::Syndicate), // Faction - TheSyndicate
     category: Category::Unit,          // Entity Type - Unit
-    // "Silhouette 64x44 space units": its length along its facing, turned with the facing, as every vehicle's
+    // Silhouette 64x44 space units: its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 64.0, h: 44.0 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
@@ -130,8 +130,7 @@ const LASER_BATTERY_DEF: ObjectDef = ObjectDef {
 /// `factions/syndicate/units/laser_battery.md`: its unit attributes, mobile.
 const LASER_BATTERY_UNIT: UnitDef = UnitDef {
     base: UnitBase::TrackedVehicle, // UnitBase - TrackedVehicle (exits only through Tier 2+ Tunnels)
-    // "SpeedTurnRadiusMovement: MaxSpeed 4.5 su/frame; Acceleration 0.4; Deceleration 1; TrackWidth 33 su;
-    // ReverseMaxSpeed 2.25 (Q0153; spins about 15.6° a frame)."
+    // SpeedTurnRadiusMovement: it spins about 15.6° a frame.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 33.0,
         acceleration: Some(0.4),
@@ -140,8 +139,9 @@ const LASER_BATTERY_UNIT: UnitDef = UnitDef {
         reverse_max_speed: 2.25,
     },
     rugged_terrain_defense_bonus: None, // only LightInfantry has it
-    // "Turret: mobile TurnAngle **30°** total; deployed 360°; TurnRate 6°/frame": "it can only aim within a cone ahead
-    // of the hull, so the tank must roughly face its target (like the Assault Bike)".
+    // Turret: a mobile TurnAngle of 30° total, deployed 360°: it can only aim within a cone ahead of the hull, so the
+    // tank
+    // must roughly face its target (like the Assault Bike).
     turret: Some(TurretAttrs {
         turn_angle: 30.0 * PI / 180.0,
         turn_rate: 6.0 * PI / 180.0,
@@ -163,11 +163,13 @@ mod tests {
     use super::*;
     use crate::defs::syndicate::tests::timings;
 
-    /// A 64×44 TrackedVehicle, MaxHP 220, PointArmor 3, FullArmor 3, SightRange 7, Groupable ("true (assumed)"),
-    /// TunnelSpaceCost 3; SpeedTurnRadiusMovement at 4.5 su a frame on a 33 su track, spinning about 15.6° a frame;
-    /// a 30° turret turning 6° a frame; a red laser that can't miss, at the ground, up to 8 grid units, aiming
-    /// 8 frames, a normal surge's 4 × 10^(2/3) damage, about 18.6, every 16 frames once engaged (plan decision T97's
-    /// split).
+    /// A 64×44 TrackedVehicle, MaxHP 220, PointArmor 3, FullArmor 3, SightRange 7, Groupable (assumed), TunnelSpaceCost
+    /// 3;
+    /// SpeedTurnRadiusMovement at 4.5 su a frame on a 33 su track, spinning about 15.6° a frame; a 30° turret turning
+    /// 6° a
+    /// frame; a red laser that can't miss, at the ground, up to 8 grid units, aiming 8 frames, a normal surge's 4 ×
+    /// 10^(2/3)
+    /// damage, about 18.6, every 16 frames once engaged.
     #[test]
     fn the_laser_battery_follows_the_design() {
         let def = ObjectKind::LaserBattery.def();
@@ -246,9 +248,10 @@ mod tests {
         assert_eq!((unit.worker, unit.deploy, unit.separation_radius), (None, None, None));
     }
 
-    /// `> Deploy (ability)`: the deployed type is the mobile one's, but it "**cannot move**" (a MaxSpeed and a
-    /// ReverseMaxSpeed of 0, so no spin either: plan decision T87's immobile def), its turret turns all the way round,
-    /// and its laser targets only air units.
+    /// `> Deploy (ability)`: the deployed type is the mobile one's, but it cannot move (a MaxSpeed and a
+    /// ReverseMaxSpeed of
+    /// 0, so no spin either: the immobile def), its turret turns all the way round, and its laser targets only air
+    /// units.
     #[test]
     fn deployed_it_cannot_move_turns_its_turret_round_and_targets_air() {
         let (mobile, deployed) = (ObjectKind::LaserBattery.def(), ObjectKind::LaserBatteryDeployed.def());

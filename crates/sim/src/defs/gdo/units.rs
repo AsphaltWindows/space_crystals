@@ -1,6 +1,6 @@
 //! The GDO's units — `factions/gdo/units/`, one module per design file: the Peacekeeper's two types, the Field
-//! Engineer, the Rocketman, and since slice M6-GK the rest (plan decision T84): the Raptor, the Twister, the Prospector,
-//! the Artillery Rig's two types, the Hornet, the Dragonfly, the Drone Operator with its drone, and the Supply Chopper.
+//! Engineer, the Rocketman, the Raptor, the Twister, the Prospector, the Artillery Rig's two types, the Hornet, the
+//! Dragonfly, the Drone Operator with its drone, and the Supply Chopper.
 
 pub(crate) mod artillery_rig;
 pub(crate) mod dragonfly;
@@ -14,9 +14,9 @@ pub(crate) mod rocketman;
 pub(crate) mod supply_chopper;
 pub(crate) mod twister;
 
-/// A GDO unit's stat block (`factions/gdo/units/*.md`): its name, Silhouette (w × h), UnitBase, MaxHP,
-/// PointArmor and FullArmor, SightRange and UnitControlCost. It is a selectable, destructible, Groupable GDO unit
-/// (every one of slice M6-GK's is), with no MaxShields and none of the other factions' costs. Its unit attributes.
+/// A GDO unit's stat block (`factions/gdo/units/*.md`): its name, Silhouette (w × h), UnitBase, MaxHP, PointArmor and
+/// FullArmor, SightRange and UnitControlCost. It is a selectable, destructible, Groupable GDO unit, with no MaxShields
+/// and none of the other factions' costs. Its unit attributes.
 #[cfg(test)]
 #[expect(clippy::too_many_arguments, reason = "one argument per line of the stat block")]
 fn assert_stat_block(

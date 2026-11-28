@@ -1,5 +1,5 @@
-//! The defs are plain data (plan decision T54): every kind's def and every unit base's goes through JSON and comes back
-//! the same, so that the data files of playtest can load them without a refactor.
+//! The defs are plain data: every kind's def and every unit base's goes through JSON and comes back the same, so that
+//! the data files of playtest can load them without a refactor.
 
 use crate::defs::{ObjectDef, ObjectKind, UnitBase, UnitBaseDef};
 

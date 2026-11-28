@@ -1,20 +1,18 @@
 //! What makes a unit type a worker ([`WorkerDef`], `factions/colonists/units/drone.md > Gathering`,
-//! `factions/syndicate/units/agent.md > Gathering`) and what it repairs ([`RepairDef`], plan decision T83). Split off
-//! `defs/units.rs` in slice M6-GK; `super` re-exports every item.
+//! `factions/syndicate/units/agent.md > Gathering`) and what it repairs ([`RepairDef`]); `super` re-exports every item.
 
 use serde::{Deserialize, Serialize};
 
 use crate::defs::ObjectKind;
 
-/// What a worker carries and delivers (`factions/syndicate/units/agent.md > Gathering`: "Agents gather resources and
-/// deliver them to Tunnels"): each has its own [`LoadDef`] in a [`WorkerDef`] and its own hatch at a Tunnel
-/// (`DropOff::Hatches`).
+/// What a worker carries and delivers (`factions/syndicate/units/agent.md > Gathering`): each has its own [`LoadDef`]
+/// in a [`WorkerDef`] and its own hatch at a Tunnel (`DropOff::Hatches`).
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Resource {
     /// Space Crystals, mined at a Space Crystals patch (`core/map.md > SpaceCrystalsPatch`).
     #[default]
     Crystals,
-    /// Supplies, picked up at a Supply Delivery Station (`core/map.md > SupplyDeliveryStation`; slice M4-I).
+    /// Supplies, picked up at a Supply Delivery Station (`core/map.md > SupplyDeliveryStation`).
     Supplies,
 }
 
@@ -45,12 +43,12 @@ pub enum DropOffChoice {
     Assigned,
     /// The own drop-off that takes loads nearest to the worker where it finished mining, chosen anew as each return
     /// starts, the earlier id among equals; no Set Drop-off command. [`Nearest`] is how "nearest" is measured.
-    /// - The Recruit, edge to edge (design changes 0345 and 0375, answering Q0102 and Q0136;
-    ///   `factions/cults/units/recruit.md > Gathering`: "at **every return** the Recruit takes its load to the own
-    ///   completed Storage **nearest to the Recruit itself** (edge to edge) **when it finishes mining**").
-    /// - The Agent, in a straight line (design changes 0375 and 0384; `factions/syndicate/units/agent.md > Gathering
-    ///   rules`, Which Tunnel: "the own operational Tunnel whose crystal hatch is **nearest to the Agent itself**
-    ///   (straight line) **when it finishes mining**", "chosen **at every return**, like the Recruit's Storage").
+    /// - The Recruit, edge to edge (`factions/cults/units/recruit.md > Gathering`): at every return the Recruit takes
+    ///   its
+    ///   load to the own completed Storage nearest to the Recruit itself when it finishes mining.
+    /// - The Agent, in a straight line (`factions/syndicate/units/agent.md > Gathering rules`, Which Tunnel): the own
+    ///   operational Tunnel whose crystal hatch is nearest to the Agent itself when it finishes mining, chosen at every
+    ///   return, like the Recruit's Storage.
     EachReturn(Nearest),
 }
 
@@ -60,13 +58,13 @@ pub enum Nearest {
     /// From the worker's Silhouette to where the drop-off takes Space Crystals, edge to edge: the Recruit's Storage.
     EdgeToEdge,
     /// From the worker's centre to the centre of the drop-off's crystal point, its crystal hatch, in a straight line,
-    /// whatever the load (design change 0292 point 2): the Agent's Tunnel (`economy::drop_off::nearest`).
+    /// whatever the load: the Agent's Tunnel (`economy::drop_off::nearest`).
     StraightLine,
 }
 
-/// `factions/colonists/units/drone.md > Gathering`, `factions/syndicate/units/agent.md > Gathering`: what makes a
-/// unit type a worker (`crate::economy::gathering`). One Gather job runs every worker (plan decision T34); these are
-/// the differences between the types.
+/// `factions/colonists/units/drone.md > Gathering`, `factions/syndicate/units/agent.md > Gathering`: what makes a unit
+/// type a worker (`crate::economy::gathering`). One Gather job runs every worker; these are the differences between the
+/// types.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WorkerDef {
     /// Its loads of Space Crystals.
@@ -74,16 +72,19 @@ pub struct WorkerDef {
     /// Its loads of Supplies (`factions/syndicate/units/agent.md > Gathering > Supplies`), for a type that gathers
     /// them: the Agent. Such a worker takes a Gather on a Supply Delivery Station (`orders::gather`).
     pub supplies: Option<LoadDef>,
-    /// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing`: "any number of Agents may
-    /// mine the same Space Crystals patch at the same time (unlike Drones)"; `factions/syndicate/units/agent.md >
-    /// Gathering rules`: "Agents share patches (no occupancy rule)". Workers of such a type neither occupy a patch nor
-    /// take one for occupied (`orders::gather`).
+    /// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing` and `> Gathering rules`: any
+    /// number
+    /// of Agents may mine the same Space Crystals patch at the same time (unlike Drones). Workers of such a type
+    /// neither
+    /// occupy a patch nor take one for occupied (`orders::gather`).
     pub shares_patches: bool,
     /// Which drop-off a return trip heads for ([`DropOffChoice`]).
     pub drop_off: DropOffChoice,
-    /// `factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch) > Search radius` (design change 0123;
-    /// the design hasn't named the stat yet), grid units: a worker looks for another patch only within this distance of
-    /// itself, centre to centre (`orders::gather`).
+    /// `factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch) > Search radius` (the design hasn't
+    /// named
+    /// the stat yet), grid units: a worker looks for another patch only within this distance of itself, centre to
+    /// centre
+    /// (`orders::gather`).
     pub search_radius: f32,
     /// `factions/colonists/units/drone.md > Gathering Drones pass through each other`:
     /// workers of this type that are on a Gather job don't collide with each other, whoever owns them
@@ -91,25 +92,27 @@ pub struct WorkerDef {
     /// factions keep normal collision while they mine.
     pub pass_through: bool,
     /// The structures it builds on their sites with a Build order (`core/entities.md > Placement Validation >
-    /// Worker-Built Structures`, plan decision T51; `OrderKind::Build`, `crate::construction::site`), each of a type
-    /// with a `StructureDef::site`: the Agent's Tunnel (`factions/syndicate/units/agent.md > Building`, slice M4-E).
-    /// Empty for a worker that builds nothing so: the Drone deploys instead (`UnitDef::deploy`).
+    /// Worker-Built Structures`; `OrderKind::Build`, `crate::construction::site`), each of a type with a
+    /// `StructureDef::site`: the Agent's Tunnel (`factions/syndicate/units/agent.md > Building`). Empty for a worker
+    /// that
+    /// builds nothing so: the Drone deploys instead (`UnitDef::deploy`).
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub builds: &'static [ObjectKind],
-    /// Plan decision T59: workers of this type **share a build**. A Build order given to several of them
-    /// is one order, paid once, and they build its one site together from outside it, each from its own spot beside
-    /// the footprint (`factions/cults/economy.md > Build Command`: "All selected Recruits walk to the location and
-    /// begin construction from outside the site"; `factions/cults/units/recruit.md > Building`; `crate::spot_work`):
-    /// the Recruit. A worker of another type builds alone, one to a Build, from inside its site (the Agent:
-    /// `Reject::SeveralConstructors`). Optional in files: false.
+    /// Workers of this type share a build. A Build order given to several of them is one order, paid once, and they
+    /// build
+    /// its one site together from outside it, each from its own spot beside the footprint (`factions/cults/economy.md >
+    /// Build Command`; `factions/cults/units/recruit.md > Building`; `crate::spot_work`): the Recruit. A worker of
+    /// another
+    /// type builds alone, one to a Build, from inside its site (the Agent: `Reject::SeveralConstructors`). Optional in
+    /// files: false.
     #[serde(default)]
     pub shares_builds: bool,
 }
 
-/// What a unit type repairs (`UnitDef::repairs`, plan decision T83; `crate::repair`): "**Repair rules
-/// shared by every repairer**" (`factions/cults/units/recruit.md > Repair`, `factions/syndicate/units/agent.md >
-/// Repair`, `factions/gdo/units/field_engineer.md > Abilities`). Only its owner's objects, and only those whose repair
-/// has terms (`repair::terms`).
+/// What a unit type repairs (`UnitDef::repairs`; `crate::repair`): the repair rules shared by every repairer
+/// (`factions/cults/units/recruit.md > Repair`, `factions/syndicate/units/agent.md > Repair`,
+/// `factions/gdo/units/field_engineer.md > Abilities`). Only its owner's objects, and only those whose repair has terms
+/// (`repair::terms`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RepairDef {
     pub targets: RepairTargets,
@@ -118,23 +121,22 @@ pub struct RepairDef {
 /// The objects a repairer repairs ([`RepairDef`]), and whether it pays for each.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum RepairTargets {
-    /// Its owner's buildings and vehicles, for Space Crystals (`factions/cults/units/recruit.md > Repair`: "Recruits
-    /// can **repair** own **buildings and vehicles**. Repair **costs Space Crystals**"): the Recruit's. A vehicle is a
-    /// unit of neither infantry base that isn't a glider (`repair::is_vehicle`).
+    /// Its owner's buildings and vehicles, for Space Crystals (`factions/cults/units/recruit.md > Repair`): the
+    /// Recruit's.
+    /// A vehicle is a unit of neither infantry base that isn't a glider (`repair::is_vehicle`).
     OwnBuildingsAndVehicles,
-    /// Its owner's objects of these kinds, each free or paid (`factions/syndicate/units/agent.md > Repair`: "Agents can
-    /// **repair** own **Tunnels** and **Laser Turrets** ... **Laser Turrets cost Space Crystals to repair; Tunnels are
-    /// repaired for free**"): the Agent's. That a Tunnel's repair is free is the Agent's rule, so it is the Agent's
-    /// list that says so.
+    /// Its owner's objects of these kinds, each free or paid (`factions/syndicate/units/agent.md > Repair`): the
+    /// Agent's.
+    /// That a Tunnel's repair is free is the Agent's rule, so it is the Agent's list that says so.
     Kinds(#[serde(deserialize_with = "crate::defs::leak::slice")] &'static [(ObjectKind, RepairPayment)]),
 }
 
 /// Whether a repair costs its owner anything ([`RepairTargets`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RepairPayment {
-    /// "Repaired for free".
+    /// Repaired for free.
     Free,
-    /// Half the target's price over its whole MaxHP, "paid gradually as HP is restored" (`tuning::repair`).
+    /// Half the target's price over its whole MaxHP, paid gradually as HP is restored (`tuning::repair`).
     Paid,
 }
 

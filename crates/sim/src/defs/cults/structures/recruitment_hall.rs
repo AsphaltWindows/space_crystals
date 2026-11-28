@@ -7,11 +7,10 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/recruitment_hall.md`: "The Cults' starting structure. Automatically produces Recruits
-/// from the surrounding population of Recruitable terrain." Its production, its Recruitment Area and its Unit Control
-/// (`> RecruitmentHall > RecruitmentArea`, `> RecruitmentHall > Production Behavior`, `> RecruitmentHall > Unit
-/// Control Tracking`) are slice M5-C's (`crate::recruitment`), its construction by Recruits slice M5-E's
-/// ([`RECRUITMENT_HALL_SITE`]), and the starting one slice M5-B's.
+/// `factions/cults/structures/recruitment_hall.md`: the Cults' starting structure, which automatically produces
+/// Recruits from the surrounding population of Recruitable terrain. Its production, its Recruitment Area and its Unit
+/// Control (`> RecruitmentHall > RecruitmentArea`, `> RecruitmentHall > Production Behavior`, `> RecruitmentHall >
+/// Unit Control Tracking`) are `crate::recruitment`'s, and Recruits build it from outside ([`RECRUITMENT_HALL_SITE`]).
 pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
     kind: ObjectKind::RecruitmentHall,
     name: "Recruitment Hall",
@@ -29,18 +28,17 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType - AAAB (design change 0342, answering Q0100: "It becomes AAAB with the exit on B (the side is a
-        // placeholder)").
+        // SymmetryType - AAAB, with the exit on B (the side is a placeholder).
         symmetry: SymmetryType::AAAB,
-        // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`:
-        // "Cults buildings are constructed on-site by Recruits").
+        // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> RecruitmentHall > Production Behavior`: "automatically and continuously produces Recruits at no resource
-        // cost until LocalUnitControlUsage reaches LocalUnitControlCapacity" (plan decision T57).
+        // `> RecruitmentHall > Production Behavior`: it automatically and continuously produces Recruits at no resource
+        // cost
+        // until LocalUnitControlUsage reaches LocalUnitControlCapacity.
         production: Some(ProductionDef {
-            // "Produced Recruits come out of the exit side (B) and move to its rally point" (design change 0342:
-            // "Recruits come out of it one at a time through the Exit Doorway").
+            // Produced Recruits come out of the exit side (B) one at a time through the Exit Doorway and move to its
+            // rally point.
             exits: ExitRule::Side(SideLetter::B),
             recipes: &[Recipe {
                 kind: ObjectKind::Recruit,
@@ -63,15 +61,13 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Recruitment Hall's construction by Recruits (`StructureDef::site`, slice M5-E; `factions/cults/economy.md >
-/// Cults Building Mechanics`: "Space Crystals cost and construction time for each buildable structure are defined in the
-/// Recruit's Constructs list"). Its production starts once it is complete (`Sim::start_functions`), so it claims its
-/// tiles from that tick (`Production::completed_at`; `> RecruitmentHall > TileClaiming`: "the hall that was constructed
-/// first has priority").
+/// The Recruitment Hall's construction by Recruits (`StructureDef::site`; `factions/cults/economy.md > Cults Building
+/// Mechanics`). Its production starts once it is complete (`Sim::start_functions`), so it claims its tiles from that
+/// tick (`Production::completed_at`; `factions/cults/structures/recruitment_hall.md > RecruitmentHall >
+/// TileClaiming`): the hall that was constructed first has priority.
 pub(crate) const RECRUITMENT_HALL_SITE: SiteDef = SiteDef {
-    // `factions/cults/units/recruit.md > Constructs`: "RecruitmentHall: 300 Space Crystals, 1440 frames (90 seconds)
-    // BaseConstructionTime (with 1 Recruit)", paid once as the order is given (`factions/cults/economy.md > Build
-    // Command`).
+    // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
+    // Build Command`).
     price: SitePrice::Crystals(300),
     frames: 1440,
     start_hp: 0.1, // `> RecruitmentHall > ConstructionHP Rule - applies`: "start at 10% of their maximum HP"
@@ -83,11 +79,13 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 4×4, AAAB, MaxHP 1000, PointArmor 1, FullArmor 16 (the building armour rule's n = 1),
-    /// SightRange 6, Groupable (design change 0395: "selected Halls form one group"), no TechPrerequisite. It recruits
-    /// Recruits for free, 192 frames each at 100% effectiveness, out of its one exit side, B, with a 10x10
-    /// Recruitment Area and a capacity of 20. Recruits build it from outside for 300 Space Crystals in
-    /// 1440 frames with one of them, from 10% HP.
+    /// 4×4, AAAB, MaxHP 1000, PointArmor 1, FullArmor 16 (the building armour rule's n = 1), SightRange 6, Groupable,
+    /// no
+    /// TechPrerequisite. It recruits Recruits for free, 192 frames each at 100% effectiveness, out of its one exit
+    /// side, B,
+    /// with a 10x10 Recruitment Area and a capacity of 20. Recruits build it from outside for 300 Space Crystals in
+    /// 1440
+    /// frames with one of them, from 10% HP.
     #[test]
     fn the_recruitment_hall_follows_the_design() {
         let structure = assert_structure(

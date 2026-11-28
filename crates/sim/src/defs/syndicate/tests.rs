@@ -28,10 +28,9 @@ const NEVER_INSIDE: [ObjectKind; 2] = [
     ObjectKind::SubterraneanTransportBurrowed,
 ];
 
-/// Design change 0257: the EjectMenu lists every Syndicate unit type, each once and nothing else, the Agent in Q, the
-/// Guard in W and the Grenadier in E ("Agent, Guard, Grenadier, …"; design change 0285), then the vehicles and the
-/// aircraft in `factions/syndicate/units/README.md > Files`'s order, but the two second types that never
-/// enter the network ([`NEVER_INSIDE`]).
+/// The EjectMenu lists every Syndicate unit type, each once and nothing else, the Agent in Q, the Guard in W and the
+/// Grenadier in E, then the vehicles and the aircraft in `factions/syndicate/units/README.md > Files`'s order, but the
+/// two second types that never enter the network ([`NEVER_INSIDE`]).
 #[test]
 fn the_eject_menu_lists_every_syndicate_unit_once() {
     let units: BTreeSet<ObjectKind> = (ObjectKind::ALL.iter().copied())
@@ -52,8 +51,8 @@ fn the_eject_menu_lists_every_syndicate_unit_once() {
     }
 }
 
-/// The units of `factions/syndicate/units/README.md > Files`, in its order ("Listed in panel order"), by their names
-/// in bold ("**Assault Bike**"), read from the design.
+/// The units of `factions/syndicate/units/README.md > Files`, in its order, by their names in bold, read from the
+/// design.
 fn designed_units() -> Vec<String> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -69,11 +68,11 @@ fn designed_units() -> Vec<String> {
 }
 
 /// Every Syndicate kind of the design, in the registry's order (each a stored name:
-/// `every_kind_keeps_its_place_and_name`): the M4 kinds, then slice M6-SK's (plan decision T84, design change 0367),
-/// the expansions of the Tech Tree table after its first three, then the units of
-/// `factions/syndicate/units/README.md > Files` after the Grenadier, each unit's second type after its first. The list
-/// is complete: every structure of `factions/syndicate/structures/README.md > Tech Tree Overview` and every unit of the
-/// Files list has its kind, and no other Syndicate kind exists but the two second types.
+/// `every_kind_keeps_its_place_and_name`): the first kinds, then the expansions of the Tech Tree table after its first
+/// three, then the units of `factions/syndicate/units/README.md > Files` after the Grenadier, each unit's second type
+/// after its first. The list is complete: every structure of `factions/syndicate/structures/README.md > Tech Tree
+/// Overview` and every unit of the Files list has its kind, and no other Syndicate kind exists but the two second
+/// types.
 #[test]
 fn the_syndicate_kinds_are_every_designed_one() {
     let syndicate: Vec<(ObjectKind, &str)> = (ObjectKind::ALL.iter())
@@ -123,22 +122,13 @@ fn the_syndicate_kinds_are_every_designed_one() {
     assert_eq!(named(Category::Unit), units, "the units of the Files list");
 }
 
-/// Slice M6-SK's kinds (plan decision T84) still out of play, in the registry's order: its fifteen but those a slice
-/// has made live, the Vehicle Assembly and the Assault Bike, the Forge, the Aerospace Assembly and the
-/// Phantom, the Null Chamber, the Vault and the Shadebringer, and the
-/// Laser Battery and its deployed type, the Subterranean Transport above ground (slice M6-ST1; its
-/// burrowed type waits for slice M6-ST2), and the Orbital Command and the Prism.
+/// The kinds still out of play, in the registry's order: the Subterranean Transport's burrowed type and the Specter.
 const SK_KINDS: [ObjectKind; 2] = [ObjectKind::SubterraneanTransportBurrowed, ObjectKind::Specter];
 
-/// Plan decision T84, after T69's rule: no player makes one of slice M6-SK's kinds still out of play ([`SK_KINDS`]),
-/// each kept out until its slice. No def names one of the two where a kind is made: no producer's recipe
-/// (`ProductionDef::recipes`; the Vehicle Assembly trains the Assault Bike since slice M6-SV, the Shadebringer since
-/// slice M6-SB and the Subterranean Transport since slice M6-ST1, and the Aerospace Assembly the Phantom since slice
-/// M6-SD and the Prism), no constructor's
-/// Construct or Warp In list, no worker's
-/// builds, no Deploy, no Conversion's or Riot Shield's form; nor does a faction's starting layout
-/// (`StartingConditions`). Their numbers wait beside their defs, each for its slice: the producers' `*_RECIPE`s
-/// (`syndicate::structures`).
+/// No player makes one of the kinds still out of play ([`SK_KINDS`]). No def names one of the two where a kind is made:
+/// no producer's recipe (`ProductionDef::recipes`), no constructor's Construct or Warp In list, no worker's builds, no
+/// Deploy, no Conversion's or Riot Shield's form; nor does a faction's starting layout (`StartingConditions`). Their
+/// numbers wait beside their defs: the producers' `*_RECIPE`s (`syndicate::structures`).
 #[test]
 fn no_player_makes_one_of_the_new_kinds() {
     let made = |kind: ObjectKind| -> Vec<ObjectKind> {
@@ -191,12 +181,13 @@ fn no_player_makes_one_of_the_new_kinds() {
     }
 }
 
-/// What every expansion of slice M6-SK is (`factions/syndicate/structures/README.md > Tunnel Expansions`, design
-/// change 0367's "Placeholder stats"): `name`, an underground Syndicate structure of `side` × `side` tiles, MaxHP
-/// `max_hp`, the expansions' armour (n = 6: PointArmor 6, FullArmor 6 × its squares), no sight and Groupable (design
-/// change 0254), slopes allowed, SymmetryType AAAA (plan decision T29: not given), behind
-/// `requires`, as the Tech Tree Overview's table has it; while it is out of play ([`SK_KINDS`]), no Tunnel builds it
-/// and it produces nothing until its slice (plan decision T84), whose own test checks what it makes live.
+/// What every expansion is (`factions/syndicate/structures/README.md > Tunnel Expansions`): `name`, an underground
+/// Syndicate structure of `side` × `side` tiles, MaxHP `max_hp`, the expansions' armour (PointArmor 6, FullArmor 6 ×
+/// its
+/// squares), no sight and Groupable, slopes allowed, SymmetryType AAAA (not given), behind `requires`, as the Tech Tree
+/// Overview's table has it; while it is out of play ([`SK_KINDS`]), no Tunnel builds it and it produces nothing, and
+/// its
+/// own test checks what it makes live.
 pub(super) fn assert_expansion(kind: ObjectKind, name: &str, side: u32, max_hp: f32, requires: &[ObjectKind]) {
     let def = kind.def();
     let structure = def.structure.as_ref().expect("a structure");
@@ -241,7 +232,7 @@ pub(super) fn assert_expansion(kind: ObjectKind, name: &str, side: u32, max_hp: 
 }
 
 /// The Tech Tree's structures, in its table's order: each row of `factions/syndicate/structures/README.md > Tech Tree
-/// Overview`, its Structure and its Requires ("—" for none, as ""), read from the design.
+/// Overview`, its Structure and its Requires, read from the design.
 fn tech_tree_rows() -> Vec<(String, String)> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -284,9 +275,8 @@ fn tech_tree_expansions() -> Vec<String> {
         .collect()
 }
 
-/// Design changes 0257 and 0291: the ExpandMenu lists every expansion of the Tech Tree table, in its order, each once,
-/// a type in the game by its kind, the Hideout first, and then the Laser Turret: 0291's verification, "The ExpandMenu
-/// shows nine expansion slots and then the turret".
+/// The ExpandMenu lists every expansion of the Tech Tree table, in its order, each once, a type in the game by its
+/// kind, the Hideout first, and then the Laser Turret.
 #[test]
 fn the_expand_menu_follows_the_tech_tree() {
     let names: Vec<&str> = EXPAND_MENU.iter().map(|entry| entry.name()).collect();
@@ -295,8 +285,7 @@ fn the_expand_menu_follows_the_tech_tree() {
     assert_eq!(names[..9], table);
     assert_eq!(names[9..], ["Laser Turret"], "the tenth slot");
     assert_eq!(EXPAND_MENU[0], ExpandEntry::Kind(ObjectKind::Hideout));
-    // A type a Tunnel builds is listed by its kind: the Laser Turret's slot since slice M4-S2, a Tunnel's build (the
-    // only one since design change 0359).
+    // A type a Tunnel builds is listed by its kind: the Laser Turret's slot, a Tunnel's build.
     for entry in EXPAND_MENU {
         if let ExpandEntry::Planned(name) = entry {
             let built = (ObjectKind::ALL.iter()).find(|kind| {

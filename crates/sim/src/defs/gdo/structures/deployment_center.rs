@@ -29,17 +29,12 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
         build_radius_extension: 12,   // BuildRadiusExtension - 12 grid units
         power: 30,                    // Power - +30
-        // `factions/gdo/structures/README.md > GDOBuildArea`: "Seeded by each Deployment Center's and each Outpost's
-        // BuildRadiusExtension".
+        // `factions/gdo/structures/README.md > GDOBuildArea`: seeded by each Deployment Center's and each Outpost's
+        // BuildRadiusExtension.
         seeds_build_area: true,
-        // Constructs: the buildings in the game, each with its cost and time, in the design's order: the three of the
-        // start, the Arsenal and the Career Campus,
-        // whose "Requires: player owns at least one Barracks" is each type's own TechPrerequisite
-        // (`StructureDef::requires`), and the Radar Station and the Defense System, each with its own (a
-        // Generator; a Radar Station and an Arsenal), and the Factory, Advanced Mechanics and the Industrial
-        // Powerplant, each its def module's entry, behind its own (a Barracks, a Factory, Advanced Mechanics), and
-        // the Airfield, behind its own (Advanced Mechanics), Propulsion Labs, behind its own (an
-        // Airfield), and the Supply Tower, behind its own (a Radar Station), all in the design's order.
+        // Constructs: the buildings in the game, each with its cost and time, in the design's order, each behind its
+        // own
+        // TechPrerequisite (`StructureDef::requires`) where it has one.
         constructs: &[
             Recipe {
                 kind: ObjectKind::Generator,
@@ -62,8 +57,6 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
             },
-            // "Supply Tower: 150 Space Crystals, 320 frames (20 seconds) (placeholder). Requires: player owns
-            // at least one Radar Station."
             supply_tower::RECIPE,
             Recipe {
                 kind: ObjectKind::Arsenal,
@@ -79,22 +72,12 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
                 requires: &[], // Requires: player owns at least one Barracks (the Career Campus's own)
                 supplies: 0,
             },
-            // "Factory: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at
-            // least one Barracks."
             factory::RECIPE,
             // Radar Station: 150 Space Crystals, 320 frames (20 seconds) (placeholder).
             radar_station::RECIPE,
-            // "Advanced Mechanics: 200 Space Crystals, 400 frames (25 seconds) (placeholder). Requires: player
-            // owns at least one Factory."
             advanced_mechanics::RECIPE,
-            // "Airfield: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at
-            // least one Advanced Mechanics."
             airfield::RECIPE,
-            // "Propulsion Labs: 200 Space Crystals, 400 frames (25 seconds) (placeholder). Requires: player
-            // owns at least one Airfield."
             propulsion_labs::RECIPE,
-            // "Industrial Powerplant: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires:
-            // player owns at least one Advanced Mechanics."
             industrial_powerplant::RECIPE,
             // Defense System: 150 Space Crystals, 320 frames (20 seconds) (placeholder).
             defense_system::RECIPE,

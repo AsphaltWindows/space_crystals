@@ -1,20 +1,16 @@
-//! The Laser Turret — `factions/syndicate/structures/laser_turret.md` (design change 0260, its placeholder stats;
-//! slice M4-S1): a structure that attacks (plan decision T49), always a **pop-up** (slice M4-S2, plan decision T50:
-//! `crate::popup`), which only a Tunnel builds, from the ExpandMenu's tenth slot (`StructureDef::expansion`).
-//!
-//! Slice M5-Y: "**Only Tunnels build it** ... it is always a hidden **pop-up
-//! turret**, and is **only active inside its Tunnel's area** ... There is no upright form any more". Slice M4-S1's
-//! Agent-built turret and its upright form are gone.
+//! The Laser Turret — `factions/syndicate/structures/laser_turret.md`: a structure that attacks, always a pop-up
+//! (`crate::popup`), which only a Tunnel builds, from the ExpandMenu's tenth slot (`StructureDef::expansion`). It is
+//! hidden, and only active inside its Tunnel's area: there is no upright form.
 
 use crate::defs::structures::{ExpansionDef, PopUpDef, StructureDef, SymmetryType};
 use crate::defs::units::{AttackAttrs, AttackType, FullyConnectedSubtype, TargetDomain, TargetType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/laser_turret.md`: "Syndicate defensive structure capable of attacking both ground and
-/// air units". A pop-up (`> Pop-up turret`): underground and hidden while it has no target, up and firing at one;
-/// raised, it "blocks movement like any building" (`factions/syndicate/structures/laser_turret.md > Pop-up rules`).
-/// "The turret has no commands" (design change 0298 point 8): it picks its own targets (`combat::structures`).
+/// `factions/syndicate/structures/laser_turret.md`: the Syndicate defensive structure, capable of attacking both ground
+/// and air units. A pop-up (`> Pop-up turret`): underground and hidden while it has no target, up and firing at one;
+/// raised, it blocks movement like any building (`> Pop-up rules`). It has no commands: it picks its own targets
+/// (`combat::structures`).
 pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
     kind: ObjectKind::LaserTurret,
     name: "Laser Turret",
@@ -29,27 +25,29 @@ pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,    // SightRange: 6 grid units
     max_hp: Some(300.0), // HP: 300
-    // "Armor (building armor rule, 1x1): raised PointArmor 1, FullArmor 1" (`factions/syndicate/structures/README.md`'s
-    // n = 1 for a 1x1 structure). The underground armour is the pop-up's (`LASER_TURRET_POPUP`).
+    // Armor (building armor rule, 1x1): raised PointArmor 1, FullArmor 1 (`factions/syndicate/structures/README.md`'s n
+    // =
+    // 1 for a 1x1 structure). The underground armour is the pop-up's (`LASER_TURRET_POPUP`).
     armor: Armor { point: 1.0, full: 1.0 },
-    // Design change 0358 point 3 (`> Pop-up turret`): "on ground that is **Buildable, flat and Drillable** (it must be
-    // able to rise)": a surface structure's flat ground (`core/map.md > Elevation > Structures only on flat terrain`),
-    // and an expansion's Drillable (`placement::check`).
+    // `> Pop-up turret`: it needs ground that is Buildable, flat and Drillable, to be able to rise: a surface
+    // structure's
+    // flat ground (`core/map.md > Elevation > Structures only on flat terrain`), and an expansion's Drillable
+    // (`placement::check`).
     needs_flat_ground: true,
     structure: Some(StructureDef {
-        // Not given (plan decision T29): AAAA, since none of its sides has a function.
+        // Not given: AAAA, since none of its sides has a function.
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
         production: None, // no commands
-        // Raised, a surface structure that "blocks movement like any building" on its footprint (`> Pop-up rules`).
-        // No underground structure by its type: it is underground while lowered, by its state (`crate::popup`).
+        // Raised, a surface structure that blocks movement like any building on its footprint (`> Pop-up rules`). No
+        // underground structure by its type: it is underground while lowered, by its state (`crate::popup`).
         underground: false,
-        // No worker builds it (design change 0359: "Agents no longer build it").
+        // No worker builds it.
         site: None,
-        // Constructed by - "Tunnel only (within its own Tunnel Area, via the ExpandMenu ...)".
+        // Constructed by a Tunnel only, within its own Tunnel Area, via the ExpandMenu.
         expansion: Some(LASER_TURRET_EXPANSION),
-        // TechPrerequisite - "player owns at least one Optics Lab (anywhere in the Tunnel Network)".
+        // TechPrerequisite: the player owns at least one Optics Lab, anywhere in the Tunnel Network.
         requires: &[ObjectKind::OpticsLab],
         attack: Some(LASER_TURRET_ATTACK),
         popup: Some(LASER_TURRET_POPUP),
@@ -58,9 +56,8 @@ pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/syndicate/structures/laser_turret.md`'s placeholder AttackAttributes: "FullyConnected red laser (instant,
-/// cannot miss); TargetDomain Universal; SingleTarget; Damage 24; Range 5 grid units; MinRange 0; Aim 4, Firing 1,
-/// Cooldown 3, Reload 16 frames (one shot per 24 frames, 16 damage per second)".
+/// `factions/syndicate/structures/laser_turret.md`'s placeholder AttackAttributes: a FullyConnected red laser (instant,
+/// cannot miss), TargetDomain Universal, SingleTarget.
 pub(crate) const LASER_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     // FullyConnected; its Range of 5 grid units makes it the Ranged subtype (`systems/combat.md > FullyConnected >
     // Melee` is adjacent contact).
@@ -78,25 +75,25 @@ pub(crate) const LASER_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     surge: None,
 };
 
-/// The Laser Turret's construction by a Tunnel (`StructureDef::expansion`, slice M4-S2;
-/// `factions/syndicate/structures/laser_turret.md > Construction`: "**By a Tunnel**: from the Tunnel's ExpandMenu,
-/// placed within that Tunnel's Tunnel Area like an expansion. It **uses the Tunnel's single operation slot** ... Paid
-/// when placed, like an expansion. **Cancelling** the site refunds **75%** (like an expansion)").
+/// The Laser Turret's construction by a Tunnel (`StructureDef::expansion`;
+/// `factions/syndicate/structures/laser_turret.md > Construction`): from the Tunnel's ExpandMenu, placed within that
+/// Tunnel's Tunnel Area like an expansion. It uses the Tunnel's single operation slot, and is paid when placed, like an
+/// expansion; cancelling the site refunds 75%.
 pub(crate) const LASER_TURRET_EXPANSION: ExpansionDef = ExpansionDef {
-    // Design change 0358 point 4 (`> Pop-up turret`): "from **Tier 1** (no Tier Requirement)", the Tier Requirement a
-    // reclaiming Tunnel meets too (`> When its Tunnel is lost`: "Tier 1 suffices").
+    // `> Pop-up turret`: from Tier 1 (no Tier Requirement), which a reclaiming Tunnel meets too (`> When its Tunnel is
+    // lost`).
     tier: 1,
     cost: 100,   // "Cost: 100 Space Crystals (no Supplies)"
     frames: 320, // "Build time: 320 frames (20 s)"
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
-    // Rule applies to every expansion (starts at 10%, grows with progress)".
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
+    // expansion.
     start_hp: 0.1,
 };
 
-/// The Laser Turret's pop-up form (`StructureDef::popup`, slice M4-S2;
-/// `factions/syndicate/structures/laser_turret.md`'s placeholder stats): "Pop-up: rises in 8 frames (already facing its
-/// target); retracts after 32 frames with no target, taking 8 frames"; "underground (pop-up) PointArmor 6, FullArmor
-/// 6" (the expansions' n = 6 on its one square).
+/// The Laser Turret's pop-up form (`StructureDef::popup`; `factions/syndicate/structures/laser_turret.md`'s
+/// placeholder stats): it rises already facing its target, retracts after a time with no target, and has the
+/// expansions'
+/// underground armour on its one square.
 pub(crate) const LASER_TURRET_POPUP: PopUpDef = PopUpDef {
     rise_frames: 8,
     idle_frames: 32,
@@ -108,12 +105,13 @@ pub(crate) const LASER_TURRET_POPUP: PopUpDef = PopUpDef {
 mod tests {
     use super::*;
 
-    /// The placeholder stats: a 1x1 structure of 300 HP on flat ground that sees 6 grid units, at
-    /// the building armour rule's 1 / 1 raised, requiring an Optics Lab; its red laser hits ground and air for 24 at 5
-    /// grid units, one shot in 24 frames. A Tunnel builds it in 320 frames for 100 Space Crystals, from 10% of its HP,
-    /// at any tier (design change 0358 point 4), and no worker does. It rises in 8 frames,
-    /// retracts after 32 with no target, in 8, and has 6 / 6 underground. Not given, so placeholders: Groupable,
-    /// SymmetryType AAAA (plan decision T29).
+    /// The placeholder stats: a 1x1 structure of 300 HP on flat ground that sees 6 grid units, at the building armour
+    /// rule's 1 / 1 raised, requiring an Optics Lab; its red laser hits ground and air for 24 at 5 grid units, one shot
+    /// in
+    /// 24 frames. A Tunnel builds it in 320 frames for 100 Space Crystals, from 10% of its HP, at any tier, and no
+    /// worker
+    /// does. It rises in 8 frames, retracts after 32 with no target, in 8, and has 6 / 6 underground. Not given, so
+    /// placeholders: Groupable, SymmetryType AAAA.
     #[test]
     fn the_laser_turret_follows_the_design() {
         let def = ObjectKind::LaserTurret.def();

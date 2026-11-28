@@ -18,21 +18,19 @@ use crate::defs::AreaAbility;
 /// A spell of a unit's type, with its numbers (module docs).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SpellDef {
-    /// `factions/cults/units/disciple.md > Spells > Shroud`: "A **channeling** spell: while the Disciple channels it, its
-    /// energy **drains gradually**, and it creates a **cloud**" (`crate::shroud`; its order, `OrderKind::Shroud`).
+    /// `factions/cults/units/disciple.md > Spells > Shroud`: a channeling spell that drains the Disciple's energy and
+    /// creates a cloud (`crate::shroud`; its order, `OrderKind::Shroud`).
     Shroud(ShroudDef),
-    /// An area ability the unit casts at once, with no target (`factions/cults/units/prayer_mobile.md >
-    /// Placeholder stats`: "**Inspire** (hotkey **R**, instant, no target)", "**Suppress** (hotkey **F**, instant, no
-    /// target)"), whose numbers are the ability's (`AreaAbility::def`): a `Command::Cast` (module docs).
+    /// An area ability the unit casts at once, with no target (`factions/cults/units/prayer_mobile.md > Placeholder
+    /// stats`), whose numbers are the ability's (`AreaAbility::def`): a `Command::Cast` (module docs).
     Cast(AreaAbility),
-    /// `factions/cults/units/disciple.md > Spells > Mirage`: "An **instant** spell: the Disciple creates **4
-    /// illusions** of itself" (`crate::mirage`; its command, `Ability::Mirage`).
+    /// `factions/cults/units/disciple.md > Spells > Mirage`: an instant spell that creates illusions of the Disciple
+    /// (`crate::mirage`; its command, `Ability::Mirage`).
     Mirage(MirageDef),
 }
 
 impl SpellDef {
-    /// The energy it needs to start, points: Shroud's "needs at least **10 energy** to start"; a cast's, its
-    /// cost (Inspire's "75 energy", Suppress's "100 energy"), and Mirage's ("**50 energy**"), all of which it
+    /// The energy it needs to start, points: Shroud's threshold; a cast's, its cost, and Mirage's, all of which it
     /// spends.
     pub fn needs(&self) -> f32 {
         match self {
@@ -70,12 +68,12 @@ impl SpellDef {
 /// `factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ShroudDef {
-    /// "cloud radius **3 grid units** around the Disciple", grid units.
+    /// The cloud's radius around the Disciple, grid units.
     pub radius: f32,
-    /// "drains **5 energy per second**", points a second, which the Disciple's "**own regeneration continues while
-    /// channelling**" offsets (`energy::step`).
+    /// The energy drained, points a second, which the Disciple's own regeneration while channelling offsets
+    /// (`energy::step`).
     pub drain: f32,
-    /// "needs at least **10 energy** to start", points.
+    /// The energy needed to start, points.
     pub needs: f32,
 }
 
@@ -85,13 +83,12 @@ pub struct ShroudDef {
 pub struct MirageDef {
     /// "**50 energy**", points, spent at the cast.
     pub cost: f32,
-    /// "the Disciple creates **4 illusions** of itself", "one on each side of the Disciple, **north, east, south and
-    /// west**": as many, evenly round it clockwise from the north (`mirage::compass`).
+    /// How many illusions: one on each side of the Disciple, evenly round it clockwise from the north
+    /// (`mirage::compass`).
     pub illusions: u32,
-    /// "illusions appear **1 grid unit** from the Disciple's centre (centre to centre)", grid units.
+    /// How far from the Disciple's centre the illusions appear, centre to centre, grid units.
     pub offset: f32,
-    /// "illusions take **double damage from all sources** (Shroud releases included)": what the HP an illusion loses
-    /// to a hit is multiplied by, after every step of `systems/combat.md > DamageModifierOrder`
-    /// (`combat::damage::apply`).
+    /// What the HP an illusion loses to a hit is multiplied by, after every step of `systems/combat.md >
+    /// DamageModifierOrder` (`combat::damage::apply`).
     pub damage_taken: f32,
 }

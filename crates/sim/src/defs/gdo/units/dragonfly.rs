@@ -1,12 +1,11 @@
-//! The Dragonfly — `factions/gdo/units/dragonfly.md`: "GDO air-to-air fighter
-//! produced at the Airfield once the player owns Propulsion Labs. Fires **air-to-air missiles**." Its numbers are the
-//! design's "Placeholder stats" (plan decision T84), its GliderMovement and its homing missile among them; its idle
-//! circle's radius, "1 grid unit", is every Glider's (`crate::tuning::air`). Its ammo (`> AttackAttributes`:
-//! "Ammo: **1 missile**, then it must reload at its assigned Airfield"; "**RearmTimePerAmmo 64 frames**";
-//! `crate::aircraft`), and the Airfield trains it behind Propulsion Labs ([`RECIPE`]). It lands on the Airfield's slots
-//! and takes off from them vertically (`crate::landing`, `movement::approach`). With no turret it fires along its
-//! heading: its attack comes from its base (`combat::turret::Source::Base`), which its flight alone turns, so its
-//! missile leaves once its heading faces the target (`Combat::facing_tolerance`), as its strafing runs bring it to.
+//! The Dragonfly — `factions/gdo/units/dragonfly.md`: the GDO's air-to-air fighter, produced at the Airfield once the
+//! player owns Propulsion Labs, which fires air-to-air missiles. Its numbers are the design's "Placeholder stats", its
+//! GliderMovement and its homing missile among them; its idle circle's radius is every Glider's (`crate::tuning::air`).
+//! Its ammo (`> AttackAttributes`, `crate::aircraft`), and the Airfield trains it behind Propulsion Labs ([`RECIPE`]).
+//! It lands on the Airfield's slots and takes off from them vertically (`crate::landing`, `movement::approach`). With
+//! no turret it fires along its heading: its attack comes from its base (`combat::turret::Source::Base`), which its
+//! flight alone turns, so its missile leaves once its heading faces the target (`Combat::facing_tolerance`), as its
+//! strafing runs bring it to.
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -34,11 +33,10 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
     },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        // UnitBase - Glider (must keep moving; circles when idle; wider turns at higher speed; with **vertical landing
-        // and take-off at the Airfield**, Q0162)
+        // UnitBase Glider: it must keep moving, circles when idle, and takes wider turns at higher speed, with vertical
+        // landing and take-off at the Airfield.
         base: UnitBase::Glider,
-        // "GliderMovement: IdleSpeed 6, MaxSpeed **14 su/frame**, Acceleration 0.6, Deceleration 0.6,
-        // MaxCentripetalAcceleration 0.6 (about 330 su turn radius at full speed)"
+        // GliderMovement: about 330 su turn radius at full speed.
         movement: MovementAttrs::Glider {
             idle_speed: 6.0,
             max_speed: 14.0,
@@ -48,15 +46,12 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
         },
         turret: None, // "No turret (fires forward)."
         attack: Some(AttackAttrs {
-            // "Attack: **HeadDisjointed** (homing air-to-air missile; user, 2026-11-27)"
+            // HeadDisjointed: a homing air-to-air missile.
             attack_type: AttackType::HeadDisjointed,
             target_domain: TargetDomain::Air, // "TargetDomain: Air"
-            // "**Raptor, Dragonfly, Twister:** SingleTarget, confirmed from the docs (homing missiles and a
-            // FullyConnected gun)" (design change 0457, answering Q0182): its Damage a missile's.
+            // SingleTarget, confirmed from the docs (homing missiles and a FullyConnected gun): its Damage a missile's.
             target_type: TargetType::SingleTarget,
-            // "Damage **90**; Range 6 grid units; ProjectileSpeed 20 su/frame; **Aim 2** (was 8), Firing 2, Cooldown 4,
-            // Reload 0 (1 missile); (user, 2026-11-28; Q0192: [...] a **short Aim** keeps it smooth; Aim value designer
-            // placeholder)"; no MinRange given.
+            // A short Aim keeps it smooth (the Aim value is a designer placeholder); no MinRange given.
             damage: 90.0,
             range: 6.0,
             min_range: 0.0,
@@ -68,10 +63,9 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
             surge: None,
         }),
         unit_control_cost: Some(2), // UnitControlCost 2
-        // "SeparationRadius **48** su (raised from 32, Q0148; must exceed the 40 su Silhouette)"
+        // SeparationRadius 48 su: it must exceed the 40 su Silhouette.
         separation_radius: Some(48.0),
-        // "Ammo: **1 missile**, then it must reload at its assigned Airfield"; "**RearmTimePerAmmo 64
-        // frames**".
+        // Ammo: it must reload at its assigned Airfield (`> AttackAttributes`).
         ammo: Some(AmmoDef {
             max: 1,
             rearm_ticks_per_ammo: 64,
@@ -81,10 +75,8 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/airfield.md > Produces (so far)`: "Dragonfly: 175 Space Crystals, 320 frames (20 seconds)
-/// (placeholder). Requires: player owns at least one Propulsion Labs", its Unit Prerequisite, and `> Placeholder
-/// stats` of `factions/gdo/units/dragonfly.md`: "Cost: Airfield, 175 Space Crystals **+ 4 Supplies** (user,
-/// 2026-11-26; Q0169), 320 frames". The Airfield's since slice M6-GL
+/// `factions/gdo/structures/airfield.md > Produces (so far)` and `factions/gdo/units/dragonfly.md > Placeholder
+/// stats`: the Dragonfly behind Propulsion Labs, its Unit Prerequisite, with its Supplies. The Airfield's
 /// (`super::super::structures::airfield`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Dragonfly,

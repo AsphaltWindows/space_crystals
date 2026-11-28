@@ -50,9 +50,8 @@ pub(super) fn assert_structure(
     structure
 }
 
-/// The physical profile the two Legionnaire forms share (`factions/colonists/units/weapon_conversion.md`:
-/// "Silhouette, MaxHP, MaxShields, PointArmor, FullArmor, SightRange, UnitBase, UnitBaseAttributes,
-/// BeaconCapacityCost"), as each of their stat blocks gives it. Their AttackAttributes.
+/// The physical profile the two Legionnaire forms share (`factions/colonists/units/weapon_conversion.md`), as each of
+/// their stat blocks gives it. Their AttackAttributes.
 pub(super) fn assert_legionnaire(kind: ObjectKind) -> AttackAttrs {
     let def = kind.def();
     assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
@@ -90,8 +89,8 @@ pub(super) fn assert_legionnaire(kind: ObjectKind) -> AttackAttrs {
     unit.attack.expect("a Legionnaire fights")
 }
 
-/// `factions/colonists/units/weapon_conversion.md`: "two forms of the same underlying unit, sharing an identical
-/// physical profile … and differing only in AttackAttributes".
+/// `factions/colonists/units/weapon_conversion.md`: the two forms share an identical physical profile, differing only
+/// in AttackAttributes.
 #[test]
 fn the_legionnaires_two_forms_differ_only_in_their_weapon() {
     let profile = |kind: ObjectKind| {

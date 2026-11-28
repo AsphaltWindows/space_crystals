@@ -1,6 +1,6 @@
-//! The Career Campus — `factions/gdo/structures/career_campus.md`: the Field
-//! Engineer's Unit Prerequisite at the Barracks (`factions/gdo/structures/barracks.md > Produces`). It has no panel
-//! yet ("Panel: none yet (its ability research is not designed)").
+//! The Career Campus — `factions/gdo/structures/career_campus.md`: the Field Engineer's Unit Prerequisite at the
+//! Barracks (`factions/gdo/structures/barracks.md > Produces`). It has no panel yet (its ability research is not
+//! designed).
 
 use crate::defs::structures::{StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};

@@ -1,11 +1,10 @@
-//! The Raptor — `factions/gdo/units/raptor.md`: "GDO light missile vehicle produced
-//! at the Factory — a Humvee-like wheeled vehicle with a missile launcher turret. Like a Rocketman whose missiles are
-//! always homing. Does not carry infantry." Its numbers are the design's "Placeholder stats" (plan decision T84), its
-//! movement, its turret and its homing missile among them. The Factory trains it ([`RECIPE`], the first of the
-//! Factory's `production`): it drives on V2's FixedTurnRadiusMovement (`crate::movement::wheeled`), fires from U1's
-//! turret (`crate::combat::turret`), whose 60° arc makes it take SV's rule for stopping in range
-//! (`orders::engage`'s `rests_in_arc`), and its missile is K's HeadDisjointed homing one
-//! (`crate::combat::projectiles`).
+//! The Raptor — `factions/gdo/units/raptor.md`: the GDO's light missile vehicle, produced at the Factory, a
+//! Humvee-like wheeled vehicle with a missile launcher turret, like a Rocketman whose missiles are always homing. It
+//! does not carry infantry. Its numbers are the design's "Placeholder stats", its movement, its turret and its homing
+//! missile among them. The Factory trains it ([`RECIPE`], the first of the Factory's `production`): it drives on
+//! FixedTurnRadiusMovement (`crate::movement::wheeled`), fires from its turret (`crate::combat::turret`), whose 60° arc
+//! makes it stop in range by the turret rule (`orders::engage`'s `rests_in_arc`), and its missile is a HeadDisjointed
+//! homing one (`crate::combat::projectiles`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -21,8 +20,8 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
     name: "Raptor",
     faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
     category: Category::Unit,    // Entity Type - Unit
-    // "Silhouette 48x32 space units": its length along its facing (`systems/units.md > Silhouette Rotation`), turned
-    // with the facing (`ObjectDef::silhouette_turns`).
+    // Silhouette 48x32 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
+    // the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 48.0, h: 32.0 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
@@ -38,8 +37,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         // UnitBase - WheeledVehicle (fast, fixed turn radius, can reverse, directional armor)
         base: UnitBase::WheeledVehicle,
-        // "FixedTurnRadiusMovement: MinimumTurnRadius 80 su; ForwardMaxSpeed **10 su/frame** (very fast);
-        // ForwardAcceleration 1; ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1."
+        // FixedTurnRadiusMovement: very fast forward.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
             forward_acceleration: Some(1.0),
@@ -48,20 +46,18 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
             reverse_max_speed: 3.0,
             deceleration: Some(1.0),
         },
-        // "TurnAngle: **60°** full arc (±30° from the vehicle's facing) — placeholder. Deliberately narrow"; "Turret
-        // TurnRate 10°/frame."
+        // TurnAngle: a 60° full arc (±30° from the vehicle's facing), a placeholder, deliberately narrow.
         turret: Some(TurretAttrs {
             turn_angle: PI / 3.0,
             turn_rate: 10.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // "AttackType: HeadDisjointed (homing missiles — track the target, cannot miss)"
+            // HeadDisjointed: homing missiles that track the target and cannot miss.
             attack_type: AttackType::HeadDisjointed,
             target_domain: TargetDomain::Universal, // "TargetDomain: Universal (ground and air)"
             // **Placeholder (not in the design: the Raptor's TargetType)**: SingleTarget, its Damage a missile's.
             target_type: TargetType::SingleTarget,
-            // "Attack: Damage 14; Range 6 grid units; MinRange 0; ProjectileSpeed 14 su/frame; Aim 4, Firing 2,
-            // Cooldown 4, Reload 22 frames (one missile per 32 frames)."
+            // Attack: one missile per 32 frames.
             damage: 14.0,
             range: 6.0,
             min_range: 0.0,
@@ -78,8 +74,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/factory.md > Produces`: "Raptor: 100 Space Crystals, 240 frames (15 seconds)
-/// (placeholder)". In the Factory's `production`, its Q.
+/// `factions/gdo/structures/factory.md > Produces`: the Raptor. In the Factory's `production`, its Q.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Raptor,
     cost: 100,

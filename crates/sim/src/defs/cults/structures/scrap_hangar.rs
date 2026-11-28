@@ -4,11 +4,11 @@ use crate::defs::structures::{BuilderGoes, SiteDef, SitePrice, StructureDef, Sym
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/cults/structures/scrap_hangar.md`: the "Tier 3 support building of the Tech/Weaponry branch (sits beside
-/// the Airstrip)", which "Unlocks production of advanced aircraft at the Airstrip", none of them designed yet (`>
-/// Unlocks`). Recruits build it from outside ([`SCRAP_HANGAR_SITE`], slice M5-G2), once their player owns an Airstrip.
-/// "No panel commands (it only unlocks)", and no one enters it, so the Recruits' right-click on it is a Move
-/// (`Sim::aimed`). Its numbers are the design's "Placeholder stats".
+/// `factions/cults/structures/scrap_hangar.md`: the Tier 3 support building of the Tech/Weaponry branch (beside the
+/// Airstrip), which unlocks production of advanced aircraft at the Airstrip (`> Unlocks`). Recruits build it from
+/// outside ([`SCRAP_HANGAR_SITE`]), once their player owns an Airstrip. It has no panel commands (it only unlocks), and
+/// no one enters it, so the Recruits' right-click on it is a Move (`Sim::aimed`). Its numbers are the design's
+/// "Placeholder stats".
 pub(crate) const SCRAP_HANGAR: ObjectDef = ObjectDef {
     kind: ObjectKind::ScrapHangar,
     name: "Scrap Hangar",
@@ -38,17 +38,15 @@ pub(crate) const SCRAP_HANGAR: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Scrap Hangar's construction by Recruits (`StructureDef::site`, slice M5-E's; "Space Crystals cost and
-/// construction time are listed under the Recruit's Constructs list").
+/// The Scrap Hangar's construction by Recruits (`StructureDef::site`).
 pub(crate) const SCRAP_HANGAR_SITE: SiteDef = SiteDef {
-    // `factions/cults/units/recruit.md > Constructs`: "Scrap Hangar: 200 Space Crystals, 640 frames (40 seconds)
-    // BaseConstructionTime (placeholder). Requires: Airstrip.", paid once as the order is given
-    // (`factions/cults/economy.md > Build Command`).
+    // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
+    // Build Command`).
     price: SitePrice::Crystals(200),
     frames: 640,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is "vulnerable to
-    // attack, same as the structure itself (ConstructionHP Rule)", whose sites "start at 10% of their maximum HP"
-    // (`core/entities.md > ConstructionHP Rule`).
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
+    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
+    // ConstructionHP Rule`).
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

@@ -1,17 +1,17 @@
-//! The Cults' area abilities (plan decisions T75 and T76): `factions/cults/structures/shrine.md > Abilities`,
-//! "Both abilities are cast on an area anywhere the player currently has vision, and spend Shrine energy". The
-//! abilities ([`AreaAbility`]) and each one's numbers ([`AbilityDef`]): data only, as the technologies are
-//! (`defs/cults/research.rs`). A structure type lists those it casts (`StructureDef::abilities`), a cast is a
-//! `Command::Cast`, and the units it reaches hold its buff for its duration (`Object::buffs`, `crate::buffs`).
+//! The Cults' area abilities: `factions/cults/structures/shrine.md > Abilities`. Both abilities are cast on an area
+//! anywhere the player currently has vision, and spend Shrine energy. The abilities ([`AreaAbility`]) and each one's
+//! numbers ([`AbilityDef`]): data only, as the technologies are (`defs/cults/research.rs`). A structure type lists
+//! those it casts (`StructureDef::abilities`), a cast is a `Command::Cast`, and the units it reaches hold its buff for
+//! its duration (`Object::buffs`, `crate::buffs`).
 //!
 //! The Prayer-mobile's two are area abilities too, cast round it or ahead of it rather than at a point
 //! ([`AbilityArea`]), by a unit that lists them among its spells (`SpellDef::Cast`). Their numbers are its def's
 //! (`defs::cults::units::prayer_mobile`); what Suppress's status does is `crate::suppress`'s.
 //!
-//! (M6-GR, plan decision T92) The GDO's Radar Station casts one too, **Scan** (its design's, `defs::gdo::structures::
-//! radar_station`): at any point of the map, seen or not ([`AbilityArea::AnyPoint`]), for no energy but on a
-//! cooldown of its caster's ([`AbilityDef::cooldown`], `Object::cooldown`), its effect sight of its circle rather than
-//! a buff ([`BuffEffect::Sight`], `crate::vision::scans`). Its numbers are the GDO's rules' (`GdoRules::scan`, from
+//! The GDO's Radar Station casts one too, **Scan** (its design's, `defs::gdo::structures::radar_station`): at any
+//! point of the map, seen or not ([`AbilityArea::AnyPoint`]), for no energy but on a cooldown of its caster's
+//! ([`AbilityDef::cooldown`], `Object::cooldown`), its effect sight of its circle rather than a buff
+//! ([`BuffEffect::Sight`], `crate::vision::scans`). Its numbers are the GDO's rules' (`GdoRules::scan`, from
 //! `defs::gdo::structures::radar_station`), not the Cults': the Cults' table holds the Cults' four
 //! ([`AreaAbility::CULTS`]), and [`AreaAbility::def`] reads each ability's from its faction's rules.
 
@@ -28,19 +28,20 @@ use crate::units::{Tick, seconds};
 /// ([`AreaAbility::def`]). In files by its name, hashed by its place in the list.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum AreaAbility {
-    /// "Health regeneration (name TBD)".
+    /// Health regeneration (the design's name is TBD).
     HealthRegeneration,
-    /// "Energy regeneration (name TBD)".
+    /// Energy regeneration (the design's name is TBD).
     EnergyRegeneration,
-    /// `factions/cults/units/prayer_mobile.md > Abilities`: "**Inspire**: buffs nearby own infantry with
-    /// **increased movement speed**, and **Recruits** also with **increased attack speed**".
+    /// `factions/cults/units/prayer_mobile.md > Abilities`: buffs nearby own infantry with increased movement speed,
+    /// and
+    /// Recruits also with increased attack speed.
     Inspire,
-    /// `factions/cults/units/prayer_mobile.md > Abilities`: "**Suppress**: a screech in an **arc in front of
-    /// it**. Affected units **temporarily can't attack**" (`crate::suppress`).
+    /// `factions/cults/units/prayer_mobile.md > Abilities`: a screech in an arc in front of the vehicle; affected units
+    /// temporarily can't attack (`crate::suppress`).
     Suppress,
-    /// `factions/gdo/structures/radar_station.md > Placeholder stats`: "**Scan** (hotkey **Q**, targeted:
-    /// left-click any point on the map): reveals a circle of radius **6 grid units** for **8 seconds** (128 frames);
-    /// **cooldown 60 seconds** (960 frames); free. Each Radar Station has its own cooldown" (`crate::vision::scans`).
+    /// `factions/gdo/structures/radar_station.md > Placeholder stats`: a targeted ability that reveals a circle of the
+    /// map
+    /// for a time, on a cooldown of each Radar Station's own, for no energy (`crate::vision::scans`).
     Scan,
 }
 
@@ -54,9 +55,8 @@ impl AreaAbility {
         AreaAbility::Scan,
     ];
 
-    /// The Cults' four, the keys of their table ([`Abilities`]): the Shrine's in the order of its keys ("**Health
-    /// regeneration** (hotkey Q)", "**Energy regeneration** (hotkey W)"), then the Prayer-mobile's in the order of its
-    /// ("**Inspire** (hotkey **R**", "**Suppress** (hotkey **F**").
+    /// The Cults' four, the keys of their table ([`Abilities`]): the Shrine's in the order of its keys, then the
+    /// Prayer-mobile's in the order of its.
     pub const CULTS: [AreaAbility; 4] = [
         AreaAbility::HealthRegeneration,
         AreaAbility::EnergyRegeneration,
@@ -146,29 +146,25 @@ pub enum BuffEffect {
 /// Where an ability's area lies as it is cast, its radius its [`AbilityDef::radius`].
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum AbilityArea {
-    /// A circle round the point the player casts it at: the Shrine's ("cast on an area anywhere the player currently
-    /// has vision").
+    /// A circle round the point the player casts it at: the Shrine's.
     AtPoint,
-    /// A circle round its caster: Inspire's (`factions/cults/units/prayer_mobile.md > Placeholder stats`: "within **4
-    /// grid units** of the vehicle", "instant, no target").
+    /// A circle round its caster: Inspire's (`factions/cults/units/prayer_mobile.md > Placeholder stats`).
     AroundCaster,
     /// An arc of `arc` radians in all, centred on its caster's facing, from its caster's centre out to the radius:
-    /// Suppress's ("an arc of **90° total** in front of the vehicle's current facing, **5 grid units** long").
+    /// Suppress's.
     Ahead { arc: f32 },
-    /// A circle round any point of the map the player casts it at, seen or not: Scan's ("targeted: left-click
-    /// any point on the map").
+    /// A circle round any point of the map the player casts it at, seen or not: Scan's.
     AnyPoint,
 }
 
 /// Whose objects an ability's buff goes to (the table's "Affects").
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Affects {
-    /// The caster's owner's units of these types: "Only the caster's own units are affected" (the Shrine's), "every
-    /// own infantry type" (Inspire's).
+    /// The caster's owner's units of these types: only the caster's own units are affected (the Shrine's), every own
+    /// infantry type (Inspire's).
     Own(#[serde(deserialize_with = "crate::defs::leak::slice")] &'static [ObjectKind]),
     /// Every unit, whoever owns it, in the air too, and no building: Suppress's
-    /// (`factions/cults/units/prayer_mobile.md > Abilities`: "**Affects every unit in the arc, enemies and own alike**
-    /// [...] **Not buildings** [...] **Air units in the arc are affected** too").
+    /// (`factions/cults/units/prayer_mobile.md > Abilities`).
     EveryUnit,
 }
 
@@ -187,8 +183,8 @@ impl Affects {
     }
 }
 
-/// An area ability's numbers (plan decision T75): `factions/cults/structures/shrine.md > Abilities`, a row of its
-/// table, and `> Placeholder stats`. "Cooldowns: none."; Scan's, its cooldown with them.
+/// An area ability's numbers: `factions/cults/structures/shrine.md > Abilities`, a row of its table, and `>
+/// Placeholder stats`. Scan's has its cooldown with them; the Cults' have none.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AbilityDef {
@@ -199,32 +195,27 @@ pub struct AbilityDef {
     pub cost: f32,
     /// Where its area lies ([`AbilityArea`]): the Shrine's at a point.
     pub area: AbilityArea,
-    /// The radius of its circle, grid units: "Area". A unit is in it when its centre is ("**In the circle** (user,
-    /// 2026-11-26; Q0118): a unit is affected when its **centre** is inside"). An arc's length.
+    /// The radius of its circle, grid units. A unit is in it when its centre is. An arc's length.
     pub radius: f32,
-    /// The types its buff goes to (the table's "Affects"): "Only the caster's own units are affected".
-    /// Suppress's, every unit ([`Affects`]).
+    /// The types its buff goes to (the table's "Affects"). Suppress's, every unit ([`Affects`]).
     pub affects: Affects,
     /// What its buff does; Scan's, its sight ([`BuffEffect::Sight`]).
     pub effect: BuffEffect,
     /// How long its buff lasts, seconds: "Duration"; how long Scan sees its circle.
     pub duration: f32,
-    /// How long its caster waits after a cast before it casts again, seconds (`Object::cooldown`), its owner's
-    /// Power slowing the wait; 0 for none: the Cults' four ("No cooldowns", "Cooldowns: none.").
+    /// How long its caster waits after a cast before it casts again, seconds (`Object::cooldown`), its owner's Power
+    /// slowing the wait; 0 for none: the Cults' four.
     pub cooldown: f32,
 }
 
-/// "Health regeneration (name TBD) | Own Cults infantry | Grants health regeneration (+2 HP/s, placeholder) for the
-/// duration — Cults infantry have no natural regeneration | 75 | radius 4 grid units | 15 s"; `> Placeholder stats`:
-/// "**Health regeneration** (hotkey Q): 75 energy; circle of radius 4 grid units; **+2 HP per second for 15
-/// seconds**".
+/// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Health regeneration (hotkey Q), a
+/// circle of radius 4 grid units that grants +2 HP per second for 15 seconds, for 75 energy.
 const HEALTH_REGENERATION: AbilityDef = AbilityDef {
     name: "Health regeneration",
     cost: 75.0,
     area: AbilityArea::AtPoint,
     radius: 4.0,
-    // "Own Cults infantry": `factions/cults/structures/README.md > Cults Infantry`, "The Cults have four infantry unit
-    // types: Recruit, Militant, Gunner, and Disciple".
+    // Own Cults infantry: `factions/cults/structures/README.md > Cults Infantry`, the four Cults infantry types.
     affects: Affects::Own(&[
         ObjectKind::Recruit,
         ObjectKind::Militant,
@@ -237,9 +228,9 @@ const HEALTH_REGENERATION: AbilityDef = AbilityDef {
     cooldown: 0.0,
 };
 
-/// "Energy regeneration (name TBD) | Own Disciples | Increases Disciple energy regeneration (+1/s, placeholder) for the
-/// duration | 50 | radius 4 grid units | 20 s"; `> Placeholder stats`: "**Energy regeneration** (hotkey W): 50 energy;
-/// circle of radius 4 grid units; affected Disciples' energy regeneration is **+1 per second for 20 seconds**".
+/// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Energy regeneration (hotkey W), a
+/// circle of radius 4 grid units that adds +1 energy regeneration per second to the affected Disciples for 20
+/// seconds, for 50 energy.
 const ENERGY_REGENERATION: AbilityDef = AbilityDef {
     name: "Energy regeneration",
     cost: 50.0,
@@ -277,7 +268,7 @@ mod tests {
                 ("Suppress", 100.0, 5.0, 4.0, 64),
             ]
         );
-        // "Cooldowns: none" (M6-GR: Scan's is `defs::gdo::structures::radar_station`'s test's).
+        // The Cults' have no cooldowns (Scan's is `defs::gdo::structures::radar_station`'s test's).
         assert!(AreaAbility::CULTS.iter().all(|ability| ability.cooldown() == 0));
         let health = AreaAbility::HealthRegeneration;
         const INFANTRY: [ObjectKind; 4] = [
@@ -299,7 +290,7 @@ mod tests {
             assert_eq!(shrine.def().area, AbilityArea::AtPoint, "{shrine:?}");
             assert!(shrine.def().affects.own_only());
         }
-        // The costs compare exactly with the pool (plan decision T75: "The thresholds (10, 50, 75) compare exactly").
+        // The costs compare exactly with the pool: the thresholds (10, 50, 75) compare exactly.
         assert_eq!(energy::units(75.0), 75 * energy::ONE);
         assert_eq!(energy::units(50.0), 50 * energy::ONE);
         assert_eq!(energy::units(100.0), 100 * energy::ONE);

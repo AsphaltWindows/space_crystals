@@ -1,11 +1,10 @@
-//! The Twister — `factions/gdo/units/twister.md`: "GDO vehicle produced at the
-//! Factory. A little slower than the Raptor. Mounts a machine gun on a fully rotating turret for anti-air defense, and
-//! lays hidden mines." Its numbers are the design's "Placeholder stats" (plan decision T84), its machine gun among
-//! them. The Factory trains it ([`RECIPE`], the second of the Factory's `production`), for its Space Crystals
-//! and a Supply (design change 0441, the gate's `Reject::InsufficientSupplies` without it); its machine gun, on a turret
-//! that turns all the way round, hits air units only (`systems/combat.md > ValidTarget` 3). Its mines
-//! (`factions/gdo/units/twister.md > Mines`: a stock of 3, Buy Mine and Lay Mine; the mine is a kind of its own,
-//! `ObjectKind::Mine`) are slice M6-GM's.
+//! The Twister — `factions/gdo/units/twister.md`: the GDO's vehicle produced at the Factory, a little slower than the
+//! Raptor, which mounts a machine gun on a fully rotating turret for anti-air defense and lays hidden mines. Its
+//! numbers are the design's "Placeholder stats", its machine gun among them. The Factory trains it ([`RECIPE`], the
+//! second of the Factory's `production`), for its Space Crystals and a Supply (the gate's
+//! `Reject::InsufficientSupplies` without it); its machine gun, on a turret that turns all the way round, hits air
+//! units only (`systems/combat.md > ValidTarget` 3). Its mines (`factions/gdo/units/twister.md > Mines`; the mine is a
+//! kind of its own, `ObjectKind::Mine`) are still to come.
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -22,8 +21,8 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
     name: "Twister",
     faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
     category: Category::Unit,    // Entity Type - Unit
-    // "Silhouette 52x36 space units": its length along its facing (`systems/units.md > Silhouette Rotation`), turned
-    // with the facing (`ObjectDef::silhouette_turns`).
+    // Silhouette 52x36 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
+    // the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 52.0, h: 36.0 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
@@ -38,8 +37,7 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle, // UnitBase - WheeledVehicle (a little slower than the Raptor)
-        // "FixedTurnRadiusMovement: MinimumTurnRadius 80 su; ForwardMaxSpeed **8 su/frame**; ForwardAcceleration 1;
-        // ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1."
+        // FixedTurnRadiusMovement: forward and reverse speeds and accelerations.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
             forward_acceleration: Some(1.0),
@@ -48,20 +46,19 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             reverse_max_speed: 3.0,
             deceleration: Some(1.0),
         },
-        // "TurnAngle: 360° (full rotation)"; "Turret TurnRate 12°/frame."
+        // TurnAngle: a full rotation.
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
             turn_rate: 12.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // "AttackType: FullyConnected (Ranged) — machine-gun type weapon"
+            // AttackType FullyConnected (Ranged): a machine-gun type weapon.
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Air, // "TargetDomain: **Air** (anti-air only)"
             // **Placeholder (not in the design: the Twister's TargetType)**: SingleTarget, a machine gun's (the
             // Seeker's and the Sparrow's).
             target_type: TargetType::SingleTarget,
-            // "Machine gun: Damage 4; Range 6 grid units; Aim 1, Firing 1, Cooldown 1, Reload 1 frames (16 damage per
-            // second before armor)."
+            // Machine gun: damage and range, one shot every 4 frames (16 damage per second before armor).
             damage: 4.0,
             range: 6.0,
             min_range: 0.0,
@@ -78,9 +75,8 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/factory.md > Produces`: "Twister: 125 Space Crystals, 320 frames (20 seconds)
-/// (placeholder)", and `factions/gdo/units/twister.md > Placeholder stats`: "Cost: Factory, 125 Space Crystals **+ 1
-/// Supply** (user, 2026-11-26), 320 frames". In the Factory's `production`, its W.
+/// `factions/gdo/structures/factory.md > Produces` and `factions/gdo/units/twister.md > Placeholder stats`: the
+/// Twister, with its Supply. In the Factory's `production`, its W.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Twister,
     cost: 125,

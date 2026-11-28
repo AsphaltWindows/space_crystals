@@ -8,9 +8,8 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/syndicate/units/agent.md`: the Syndicate's worker, with its pistol and its gathering of
-/// Space Crystals and Supplies (`> Gathering`: its `worker`, slices M4-D and M4-I), and its Tunnels (`> Building`:
-/// its worker's `builds`, slice M4-E).
+/// `factions/syndicate/units/agent.md`: the Syndicate's worker, with its pistol and its gathering of Space Crystals and
+/// Supplies (`> Gathering`: its `worker`), and its Tunnels (`> Building`: its worker's `builds`).
 pub(crate) const AGENT: ObjectDef = ObjectDef {
     kind: ObjectKind::Agent,
     name: "Agent",
@@ -39,8 +38,7 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
         turret: None,                       // TurretAttributes - None
-        // The pistol (user, 2026-11-24, replacing the melee attack; "Numbers are placeholders"): "One shot every 20
-        // frames (1.25 s) = 4 damage per second, a third of a Guard's".
+        // The pistol: one shot every 20 frames, a third of a Guard's damage per second (the numbers are placeholders).
         attack: Some(AttackAttrs {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged), // FullyConnected (Ranged; instant hit)
             target_domain: TargetDomain::Ground,                                    // TargetDomain: Ground
@@ -56,8 +54,9 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             surge: None,
         }),
         tunnel_space_cost: Some(1), // TunnelSpaceCost - 1
-        // `> Gathering` (design change 0255, answering Q0066): "The Drone's job rules apply to Agents [...] with two
-        // exceptions: Agents share patches (no occupancy rule), and there is no Set Drop-off command."
+        // `> Gathering`: the Drone's job rules apply to Agents, with two exceptions: Agents share patches (no occupancy
+        // rule),
+        // and there is no Set Drop-off command.
         worker: Some(WorkerDef {
             // `> Gathering > Space Crystals`
             crystals: LoadDef {
@@ -67,13 +66,13 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
                 pick_up_reach: 8.0,  // MiningReach: 8 space units (placeholder)
                 drop_off_reach: 8.0, // DropOffReach: 8 space units, to the crystal hatch (placeholder)
             },
-            // `> Gathering > Supplies` (slice M4-I; design change 0256 for the rules at a station)
+            // `> Gathering > Supplies`, and the rules at a station.
             supplies: Some(LoadDef {
                 carry_capacity: 1,  // CarryCapacity: 1 Supply per trip
                 pick_up_ticks: 48,  // PickUpDuration: 48 frames (3 seconds)
                 drop_off_ticks: 48, // DropOffDuration: 48 frames (3 seconds)
-                // The reaches (design change 0292 point 1: "8 su reaches for pick-up at a station and for drop-off at
-                // the Supplies hatch", placeholders as the crystals' are).
+                // The reaches for pick-up at a station and for drop-off at the Supplies hatch, placeholders as the
+                // crystals' are.
                 pick_up_reach: 8.0, // PickUpReach: 8 space units from the station's edge (placeholder)
                 drop_off_reach: 8.0, // DropOffReach: 8 space units from the Supplies hatch on Side D (placeholder)
             }),
@@ -81,22 +80,24 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             // `> Gathering rules`, Which Tunnel: the own operational Tunnel whose
             // crystal hatch is nearest to the Agent itself (straight line) when it finishes mining, at every return.
             drop_off: DropOffChoice::EachReturn(Nearest::StraightLine),
-            // `> Gathering rules > Search radius`: "within 6 grid units of itself, the Drone's
-            // value (placeholder)".
+            // `> Gathering rules > Search radius`: the Drone's value (placeholder).
             search_radius: 6.0,
-            // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: "Drones only"; `> Gathering
-            // > Space Crystals > Close patches and traffic`: "Agents keep normal collision while
-            // gathering (no pass-through)".
+            // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: Drones only; `> Gathering
+            // > Space
+            // Crystals > Close patches and traffic`: Agents keep normal collision while gathering (no pass-through).
             pass_through: false,
-            // `> Building > Tunnel Construction Flow`: the Tunnel alone, since design change 0359
-            // (`factions/syndicate/structures/laser_turret.md > Construction`: "**only Tunnels build turrets**").
+            // `> Building > Tunnel Construction Flow`: the Tunnel alone (`factions/syndicate/structures/laser_turret.md
+            // >
+            // Construction`: only Tunnels build turrets).
             builds: &[ObjectKind::Tunnel],
-            // `> Tunnel Construction Flow`: one Agent builds a site, from inside it ("the partially-built Tunnel
-            // appears at the location with the Agent inside it").
+            // `> Tunnel Construction Flow`: one Agent builds a site, from inside it: the partially-built Tunnel appears
+            // at the
+            // location with the Agent inside it.
             shares_builds: false,
         }),
-        // `> Repair`: "Agents can **repair** own **Tunnels** and **Laser Turrets**, but **not
-        // expansions** ... **Laser Turrets cost Space Crystals to repair; Tunnels are repaired for free**".
+        // `> Repair`: Agents can repair own Tunnels and Laser Turrets, but not expansions; Laser Turrets cost Space
+        // Crystals to
+        // repair, Tunnels are repaired for free.
         repairs: Some(RepairDef {
             targets: RepairTargets::Kinds(&[
                 (ObjectKind::Tunnel, RepairPayment::Free),
@@ -118,9 +119,10 @@ mod tests {
     use crate::defs::syndicate::tests::timings;
 
     /// A 36×36 HeavyInfantry unit, MaxHP 75, PointArmor 1, FullArmor 1, SightRange 5, TunnelSpaceCost 1, Groupable
-    /// false, MaxSpeed 6, no turret, with its pistol (user, 2026-11-24; "Numbers are placeholders"): FullyConnected
-    /// Ranged, ground only, single target, 5 damage at up to 2 grid units, "One shot every 20 frames (1.25 s)". Its
-    /// gathering comes with slice M4-D.
+    /// false,
+    /// MaxSpeed 6, no turret, with its pistol (the numbers are placeholders): FullyConnected Ranged, ground only,
+    /// single
+    /// target, 5 damage at up to 2 grid units, one shot every 20 frames.
     #[test]
     fn the_agent_follows_the_design() {
         let agent = ObjectKind::Agent.def();

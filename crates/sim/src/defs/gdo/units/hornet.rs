@@ -1,9 +1,7 @@
-//! The Hornet — `factions/gdo/units/hornet.md`: "GDO air-to-ground attack aircraft
-//! produced at the Airfield. A HoverCraft (a chopper) that fires **air-to-ground missiles**." Its numbers are the
-//! design's "Placeholder stats" (plan decision T84), its DragMovement and its missile among them.
-//! Its ammo (`> AttackAttributes`: "Ammo: **5 missiles**, then it must reload at its assigned Airfield";
-//! "**RearmTimePerAmmo 32 frames**"; `crate::aircraft`), and the Airfield trains it ([`RECIPE`]). It rearms
-//! there (`crate::landing`), and its missile bursts at the spot it flies to.
+//! The Hornet — `factions/gdo/units/hornet.md`: the GDO's air-to-ground attack aircraft, produced at the Airfield, a
+//! HoverCraft (a chopper) that fires air-to-ground missiles. Its numbers are the design's "Placeholder stats", its
+//! DragMovement and its missile among them. Its ammo (`> AttackAttributes`, `crate::aircraft`), and the Airfield trains
+//! it ([`RECIPE`]). It rearms there (`crate::landing`), and its missile bursts at the spot it flies to.
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -34,9 +32,9 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft, // UnitBase - HoverCraft (can hover in place, turns in place)
-        // "HoverCraft movement (DragMovement, as the HoverCraft base; designer placeholder 2026-11-26, Q0154: high drag
-        // and high thrust, like the Supply Chopper): ForwardAcceleration 0.8; OmniDirectionalAcceleration 0.1;
-        // DragRatio 0.1 (top speed 9 su/frame); TurnRate 8°/frame."
+        // HoverCraft movement (DragMovement, as the HoverCraft base; designer placeholder): high drag and high thrust,
+        // like the
+        // Supply Chopper.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.8,
             omni_directional_acceleration: 0.1,
@@ -45,22 +43,21 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
         },
         turret: None, // "No turret (fires forward; it turns in place to aim)."
         attack: Some(AttackAttrs {
-            // "Attack: **DoublyDisjointed** (not homing: the missile flies to where the target was, so it can be
-            // dodged; it can Attack Ground. user, 2026-11-27)"
+            // DoublyDisjointed: not homing, the missile flies to where the target was, so it can be dodged; it can
+            // Attack Ground.
             attack_type: AttackType::DoublyDisjointed,
             target_domain: TargetDomain::Ground, // "TargetDomain: Ground"
-            // "**TargetType: AoE** (user, 2026-11-27; Q0182, as the Rocketman's [...]): the missile **bursts
-            // at the spot** it flies to (systems/combat.md > AoEDamage; friendly fire applies), hitting **ground (and
-            // underground) objects only**, as an air-to-ground weapon. If nothing is in the circle, it bursts
-            // harmlessly": its TargetDomain's blast (`BlastDomain::Attack`), always the ground's.
+            // TargetType AoE, as the Rocketman's: the missile bursts at the spot it flies to (`systems/combat.md >
+            // AoEDamage`;
+            // friendly fire applies), hitting ground (and underground) objects only, as an air-to-ground weapon. If
+            // nothing is in
+            // the circle, it bursts harmlessly: its TargetDomain's blast (`BlastDomain::Attack`), always the ground's.
             target_type: TargetType::AoE {
                 radius: 32.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
-            // "**Damage 45 total over an AoERadius of 32 su** (designer placeholder, 2026-11-27; Q0182: was 30
-            // single-target [...]); Range 5 grid units; ProjectileSpeed 14 su/frame; **Aim 2** (was 4), Firing 2,
-            // Cooldown 4, Reload 22 frames (user, 2026-11-28; Q0192: [...] a **short Aim** keeps it smooth; Aim value
-            // designer placeholder)"; no MinRange given.
+            // Damage is a total over the AoERadius (designer placeholder); a short Aim keeps it smooth; no MinRange
+            // given.
             damage: 45.0,
             range: 5.0,
             min_range: 0.0,
@@ -73,10 +70,9 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
         }),
         unit_control_cost: Some(2), // UnitControlCost 2
         // **Placeholder (Q0181)**: SeparationRadius 56 su, its Silhouette's side and 8 su, as the Sparrow's and the
-        // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`: "Must be larger than the unit's Silhouette").
+        // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`).
         separation_radius: Some(56.0),
-        // "Ammo: **5 missiles**, then it must reload at its assigned Airfield"; "**RearmTimePerAmmo 32
-        // frames** (5 missiles in 10 s)".
+        // Ammo: it must reload at its assigned Airfield (`> AttackAttributes`).
         ammo: Some(AmmoDef {
             max: 5,
             rearm_ticks_per_ammo: 32,
@@ -86,10 +82,8 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/airfield.md > Produces (so far)`: "Hornet: 150 Space Crystals, 320 frames (20 seconds)
-/// (placeholder)", and `> Placeholder stats` of `factions/gdo/units/hornet.md`: "Cost: Airfield, 150 Space Crystals
-/// **+ 2 Supplies** (user, 2026-11-26; Q0169), 320 frames". The Airfield's since slice M6-GH1
-/// (`super::super::structures::airfield`).
+/// `factions/gdo/structures/airfield.md > Produces (so far)` and `factions/gdo/units/hornet.md > Placeholder stats`:
+/// the Hornet, with its Supplies. The Airfield's (`super::super::structures::airfield`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Hornet,
     cost: 150,
@@ -159,11 +153,11 @@ mod tests {
         assert_eq!(RECIPE, recipe);
     }
 
-    /// Design change 0458's shares, "roughly 30 to a 64x40 vehicle hit square-on, 7 to a 24x24 infantry unit,
-    /// before armor", by the area code's exact overlap (`crate::combat::overlap`; `systems/combat.md > AoEDamage`: "A
-    /// unit's damage share = Attack Damage × (unit overlap area / AoE area)") of a burst on the centre of each: 33.3 to
-    /// the Hand of Heaven's 64 × 40, its sides cut off; 8.06 to a Peacekeeper's 24 × 24, wholly inside. (The design's
-    /// rounder numbers are those of the Rocketman's 40 over the same circle, 29.6 and 7.16.)
+    /// The area damage shares, roughly 30 to a 64x40 vehicle hit square-on and 7 to a 24x24 infantry unit, before
+    /// armor,
+    /// by the area code's exact overlap (`crate::combat::overlap`; `systems/combat.md > AoEDamage`) of a burst on the
+    /// centre of each: 33.3 to the Hand of Heaven's 64 × 40, its sides cut off; 8.06 to a Peacekeeper's 24 × 24, wholly
+    /// inside.
     #[test]
     fn a_burst_deals_its_shares_before_armour() {
         let attack = ObjectKind::Hornet.def().unit.as_ref().unwrap().attack.unwrap();

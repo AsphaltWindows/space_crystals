@@ -1,17 +1,15 @@
-//! The Aerospace Assembly — `factions/syndicate/structures/aerospace_assembly.md` (design change 0367's placeholders;
-//! Its numbers; slice M6-SD: a Tier 3 Tunnel builds it, and it produces the Phantom).
+//! The Aerospace Assembly — `factions/syndicate/structures/aerospace_assembly.md`: a Tier 3 Tunnel builds it, and it
+//! produces the Phantom.
 
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/aerospace_assembly.md`: the "Syndicate production building that assembles Syndicate
-/// aviation and orbital forces", an underground expansion behind a Forge, and the Orbital Command's prerequisite. Its
-/// numbers came with slice M6-SK (plan decision T84, by T69's rule); slice M6-SD makes it live: a Tier 3 Tunnel builds
-/// it ([`AEROSPACE_ASSEMBLY_EXPANSION`], its ExpandMenu entry its kind), and its production is the Hideout's
-/// (`ExitRule::Network`, plan decisions T96 and T100: into the Tunnel Network, out of a Tier 3 Tunnel's air exit
-/// door), the Phantom and the Prism its recipes; the Specter's goes live with slice M6-SA, in its panel slot. Its
-/// numbers are the design's "Placeholder stats".
+/// `factions/syndicate/structures/aerospace_assembly.md`: the Syndicate production building that assembles Syndicate
+/// aviation and orbital forces, an underground expansion behind a Forge, and the Orbital Command's prerequisite. A Tier
+/// 3 Tunnel builds it ([`AEROSPACE_ASSEMBLY_EXPANSION`], its ExpandMenu entry its kind), and its production is the
+/// Hideout's (`ExitRule::Network`: into the Tunnel Network, out of a Tier 3 Tunnel's air exit door). The Phantom and
+/// the Prism are its recipes, and the Specter's has its panel slot. Its numbers are the design's placeholder stats.
 pub(crate) const AEROSPACE_ASSEMBLY: ObjectDef = ObjectDef {
     kind: ObjectKind::AerospaceAssembly,
     name: "Aerospace Assembly",
@@ -21,17 +19,16 @@ pub(crate) const AEROSPACE_ASSEMBLY: ObjectDef = ObjectDef {
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change
-    // 0254): "Sight: none (underground). **Groupable**: true."
+    // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction`: no sight
+    // (underground), Groupable.
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(600.0),                     // MaxHP 600
     armor: Armor { point: 6.0, full: 54.0 }, // PointArmor 6, FullArmor 54 (underground expansion, n = 6)
-    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
-    // placed on sloped tiles".
+    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles.
     needs_flat_ground: false,
     structure: Some(StructureDef {
-        // Not given (plan decision T29): AAAA, since none of its sides has a function.
+        // Not given: AAAA, since none of its sides has a function.
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
@@ -54,22 +51,21 @@ pub(crate) const AEROSPACE_ASSEMBLY: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Aerospace Assembly's construction by a Tunnel (`StructureDef::expansion`, slice M6-SD): "Tier Requirement - 3".
+/// The Aerospace Assembly's construction by a Tunnel (`StructureDef::expansion`): a Tier 3 Tunnel's.
 pub(crate) const AEROSPACE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 3,     // Tier Requirement - 3
     cost: 300,   // Cost 300 Space Crystals
     frames: 640, // Build Time 640 frames (40 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
-    // Rule applies to every expansion (starts at 10%, grows with progress)".
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
+    // expansion.
     start_hp: 0.1,
 };
 
-// `> Placeholder stats`: "Produces (cost, time, TunnelSpaceCost): **Phantom** 175 SC, 320 f, 2; **Specter** 200 SC, 400
-// f, 3; **Prism** 250 SC, 480 f, 2", each behind its unit's TechPrerequisite: the Phantom an Optics Lab
+// `> Placeholder stats`: each recipe is behind its unit's TechPrerequisite: the Phantom an Optics Lab
 // (`factions/syndicate/units/phantom.md`), the Specter a Vault and a Chemical Plant
 // (`factions/syndicate/units/specter.md`), the Prism an Orbital Command (`factions/syndicate/units/prism.md`); the
-// TunnelSpaceCosts are the units' own (`UnitDef::tunnel_space_cost`). "Panel: **Q** Phantom, **W** Specter, **E**
-// Prism".
+// TunnelSpaceCosts are the units' own (`UnitDef::tunnel_space_cost`). The panel has Phantom, Specter and Prism on Q, W
+// and E.
 
 /// Q: the Phantom, behind an Optics Lab.
 pub(crate) const PHANTOM_RECIPE: Recipe = Recipe {
@@ -80,7 +76,7 @@ pub(crate) const PHANTOM_RECIPE: Recipe = Recipe {
     supplies: 0,
 };
 
-/// W: the Specter, behind a Vault and a Chemical Plant, for slice M6-SA.
+/// W: the Specter, behind a Vault and a Chemical Plant, not live yet.
 #[cfg_attr(not(test), expect(dead_code, reason = "slice M6-SA: the Aerospace Assembly's W"))]
 pub(crate) const SPECTER_RECIPE: Recipe = Recipe {
     kind: ObjectKind::Specter,

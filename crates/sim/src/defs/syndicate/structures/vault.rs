@@ -1,16 +1,15 @@
-//! The Vault — `factions/syndicate/structures/vault.md` (design change 0367's placeholders; slice M6-SK, made live by
-//! slice M6-SB).
+//! The Vault — `factions/syndicate/structures/vault.md`.
 
 use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType, VaultDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/vault.md`: the Syndicate's "equipment storage warehouse for re-arming Syndicate
-/// forces", an underground expansion, the Shadebringer's prerequisite and, with a Chemical Plant, the Specter's. Slice
-/// M6-SK registered its numbers; since slice M6-SB a Tier 1 Tunnel builds it ([`VAULT_EXPANSION`], its ExpandMenu
-/// entry a `Kind`), and it refills the tanks of the units in its owner's network, two units at a time
-/// ([`VAULT_SERVICE`], `network::services`; "a Vault re-arms and recharges units **anywhere in the Tunnel
-/// Network**"). Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/structures/vault.md`: the Syndicate's equipment storage warehouse for re-arming Syndicate
+/// forces, an underground expansion, the Shadebringer's prerequisite and, with a Chemical Plant, the Specter's. A Tier
+/// 1
+/// Tunnel builds it ([`VAULT_EXPANSION`], its ExpandMenu entry a `Kind`), and it refills the tanks of the units in its
+/// owner's network, two units at a time ([`VAULT_SERVICE`], `network::services`): a Vault re-arms and recharges units
+/// anywhere in the Tunnel Network. Its numbers are the design's "Placeholder stats".
 pub(crate) const VAULT: ObjectDef = ObjectDef {
     kind: ObjectKind::Vault,
     name: "Vault",
@@ -20,17 +19,16 @@ pub(crate) const VAULT: ObjectDef = ObjectDef {
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change
-    // 0254): "Sight: none (underground). **Groupable**: true."
+    // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction`: no sight
+    // (underground), Groupable.
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
     armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
-    // placed on sloped tiles".
+    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles.
     needs_flat_ground: false,
     structure: Some(StructureDef {
-        // Not given (plan decision T29): AAAA, since none of its sides has a function.
+        // Not given: AAAA, since none of its sides has a function.
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
@@ -44,19 +42,18 @@ pub(crate) const VAULT: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Vault's construction by a Tunnel (`StructureDef::expansion`), live since slice M6-SB.
+/// The Vault's construction by a Tunnel (`StructureDef::expansion`).
 pub(crate) const VAULT_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,     // Tier Requirement - 1
     cost: 150,   // Cost 150 Space Crystals
     frames: 400, // Build Time 400 frames (25 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
-    // Rule applies to every expansion (starts at 10%, grows with progress)".
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
+    // expansion.
     start_hp: 0.1,
 };
 
-/// Its service of the Tunnel Network (`StructureDef::vault`, plan decision T98, `network::services`):
-/// `> Placeholder stats`, "**Throughput**: each Vault re-arms or recharges **2 units at a time**; others wait their
-/// turn (network-wide, first come first served)".
+/// Its service of the Tunnel Network (`StructureDef::vault`, `network::services`): `> Placeholder stats`, the
+/// throughput: units re-armed or recharged at a time, the others waiting their turn.
 pub(crate) const VAULT_SERVICE: VaultDef = VaultDef { slots: 2 };
 
 #[cfg(test)]

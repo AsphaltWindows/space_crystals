@@ -1,8 +1,7 @@
 //! The GDO — `factions/gdo/`: its own rules, and one module per unit (`units/`, `factions/gdo/units/*.md`) and per
 //! structure (`structures/`, `factions/gdo/structures/*.md`, the economy buildings in `factions/gdo/economy.md`), and
-//! the Twister's mine (`mine`, `factions/gdo/units/twister.md > Mines`). Since slice M6-GK every kind of the
-//! GDO's design is in the registry (plan decision T84), and the entries that make the ones no player makes yet are
-//! held ([`PLANNED_RECIPES`]).
+//! the Twister's mine (`mine`, `factions/gdo/units/twister.md > Mines`). Every kind of the GDO's design is in the
+//! registry, and the entries that make the ones no player makes yet are held ([`PLANNED_RECIPES`]).
 
 pub(crate) mod mine;
 pub(crate) mod structures;
@@ -14,28 +13,22 @@ crate::tuning::tunables! {
     /// The GDO's own rules (`crate::ruleset::Ruleset::factions`).
     GdoRules;
 
-    /// `factions/gdo/overview.md > GDOResources > Unit Control`: "Hard cap of 200". A unit that would take the used
-    /// Unit Control past it doesn't start production until there is room (design change 0143; `economy::army`).
+    /// `factions/gdo/overview.md > GDOResources > Unit Control`: the hard cap. A unit that would take the used Unit
+    /// Control past it doesn't start production until there is room (`economy::army`).
     unit_control_cap: u32 = 200,
 
-    /// The Radar Station's Scan's numbers (`defs/gdo/structures/radar_station.rs`, plan decision T92), which
-    /// `AreaAbility::def` reads: an area ability's, as the Cults' are theirs (`CultsRules::abilities`).
+    /// The Radar Station's Scan's numbers (`defs/gdo/structures/radar_station.rs`), which `AreaAbility::def` reads: an
+    /// area ability's, as the Cults' are theirs (`CultsRules::abilities`).
     scan: crate::defs::AbilityDef = structures::radar_station::SCAN,
 }
 
-/// The entries that make the GDO's kinds of design change 0366, each with the kind that will make it, held out
-/// of every list a player's command reads until the slice that makes it live (plan decision T84, after T69's rule: no
-/// `constructs`, `production`, `builds` or menu entry goes live with the kinds). Each is its kind's module's `RECIPE`,
-/// its numbers the design's: the Deployment Center's buildings, in its `Constructs` order
-/// (`factions/gdo/structures/deployment_center.md > Constructs`), each behind its own TechPrerequisite
-/// (`StructureDef::requires`), but the Radar Station and the Defense System, live since slice M6-GR with the Defense
-/// System's Missile Turret, the Factory, Advanced Mechanics and the Industrial Powerplant, live since slice M6-GF, the
-/// Airfield, live since slice M6-GH2, Propulsion Labs, live since slice M6-GL, and the Supply Tower; the Field
-/// Engineer's Bunker and First Aid Tent; the Factory's Prospector behind Advanced Mechanics, each with its Unit
-/// Prerequisite and its Supplies (`Recipe::supplies`, design changes 0435 and 0441). The slice that makes an
-/// entry live moves it into its maker's list: slice M6-GD the Barracks' Drone Operator; slice M6-GF the Factory's
-/// Raptor and Twister; slice M6-GH1 the Airfield's Hornet; slice M6-GA the Factory's Artillery Rig; slice M6-GH2 the
-/// Deployment Center's Airfield; slice M6-GL the Deployment Center's Propulsion Labs and the Airfield's Dragonfly.
+/// The entries that make the GDO's kinds that no player makes yet, each with the kind that will make it, held out of
+/// every list a player's command reads until the kind works: no `constructs`, `production`, `builds` or menu entry
+/// goes live with the kinds. Each is its kind's module's `RECIPE`, its numbers the design's: the Deployment Center's
+/// buildings, in its `Constructs` order (`factions/gdo/structures/deployment_center.md > Constructs`), each behind its
+/// own TechPrerequisite (`StructureDef::requires`), except those already live; the Field Engineer's Bunker and First
+/// Aid Tent; the Factory's Prospector behind Advanced Mechanics, each with its Unit Prerequisite and its Supplies
+/// (`Recipe::supplies`). An entry that goes live moves into its maker's list.
 pub const PLANNED_RECIPES: &[(ObjectKind, Recipe)] = &[
     (ObjectKind::FieldEngineer, structures::bunker::RECIPE),
     (ObjectKind::FieldEngineer, structures::first_aid_tent::RECIPE),

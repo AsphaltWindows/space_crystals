@@ -8,10 +8,9 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/recruit.md`: "the Cults' basic worker unit, automatically produced by Recruitment Halls", with
-/// "a melee attack for basic self-defense". What it does besides fight comes with each system's slice (plan §3.2): its
-/// gathering (`> Gathering`, slice M5-D) and its building (`> Building`, slice M5-E) in its `worker`; its entering an
-/// Armory (`> Armory Entry`), slice M5-F1.
+/// `factions/cults/units/recruit.md`: the Cults' basic worker unit, automatically produced by Recruitment Halls, with a
+/// melee attack for basic self-defense. Its gathering (`> Gathering`) and its building (`> Building`) are in its
+/// `worker`; its entering an Armory (`> Armory Entry`).
 pub(crate) const RECRUIT: ObjectDef = ObjectDef {
     kind: ObjectKind::Recruit,
     name: "Recruit",
@@ -55,13 +54,14 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             reload_ticks: 1,        // ReloadDuration: 1 frame
             surge: None,
         }),
-        // Its Unit Control: the one Recruit it is (plan decision T55; `factions/cults/overview.md > CultsResources >
-        // Unit Control`: "Each Cult unit has a Unit Control cost"; `factions/cults/structures/recruitment_hall.md >
-        // BaseRecruitProductionTime`: "every Cults unit (miners, builders, staff and army) counts against its
-        // originating hall's capacity", and "a starting hall (6 Recruits → 20) fills in 14 × 12 s").
+        // Its Unit Control: the one Recruit it is (`factions/cults/overview.md > CultsResources > Unit Control`;
+        // `factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime`): every Cults unit (miners,
+        // builders,
+        // staff and army) counts against its originating hall's capacity.
         unit_control_cost: Some(1),
-        // `> Gathering` (slice M5-D, plan decision T58): "Recruits gather Space Crystals and deliver them to
-        // Storage". One Gather job runs every worker; this is the Recruit's data.
+        // `> Gathering`: Recruits gather Space Crystals and deliver them to Storage. One Gather job runs every worker;
+        // this is
+        // the Recruit's data.
         worker: Some(WorkerDef {
             crystals: LoadDef {
                 carry_capacity: 2,   // CarryCapacity: 2 Space Crystals per load
@@ -72,24 +72,22 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             },
             supplies: None,
             shares_patches: true, // Patch sharing: any number of Recruits may mine the same patch
-            // Design changes 0345 and 0375 (answering Q0102 and Q0136; `> Gathering`, Which Storage): the own
-            // completed Storage nearest to the Recruit itself, edge to edge, when it finishes mining, at every return.
+            // `> Gathering`, Which Storage: the own completed Storage nearest to the Recruit itself, edge to edge, when
+            // it
+            // finishes mining, at every return.
             drop_off: DropOffChoice::EachReturn(Nearest::EdgeToEdge),
-            // Placeholder (not in the design: the Recruit's sections name no search radius for a patch that runs
-            // out; the Drone's and the Agent's 6 grid units, themselves placeholders, design changes 0123 and 0295).
+            // Placeholder (not in the design: the Recruit's sections name no search radius for a patch that runs out;
+            // the Drone's
+            // and the Agent's are 6 grid units, themselves placeholders).
             search_radius: 6.0,
-            // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: "Drones only. Other
-            // factions' workers (e.g. Cults Recruits) keep normal collision while mining".
+            // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: Drones only; other
+            // factions'
+            // workers (e.g. Cults Recruits) keep normal collision while mining.
             pass_through: false,
-            // `> Building`: "Recruits construct Cults buildings from outside the site and can assist in-progress
-            // construction"; `> Constructs`, the buildings of plan slice M5-A, and the Gunworks, the
-            // Machine Shop and the Scrap Hangar, which only unlock, research nothing yet and hold no one,
-            // the Garrison, before the Gunworks as the list has it, the Altar, after the
-            // Armory, the Temple, the Cathedral and the Shrine, after the
-            // Altar as their menu has them, the Airstrip and the Chop Shop, last, every
-            // building the design lists now built (plan decision T69: each joined with the slice that made it work). A
-            // group shares one build (`factions/cults/economy.md > Build Command`: "All selected Recruits walk to the
-            // location and begin construction from outside the site"; plan decision T59).
+            // `> Building`: Recruits construct Cults buildings from outside the site and can assist in-progress
+            // construction;
+            // `> Constructs`, every building the design lists, in the order of their menu. A group shares one build
+            // (`factions/cults/economy.md > Build Command`).
             builds: &[
                 ObjectKind::RecruitmentHall,
                 ObjectKind::Storage,
@@ -107,10 +105,9 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             ],
             shares_builds: true,
         }),
-        // `factions/cults/augmentation.md > Increments`: "Unarmed units ... currently only the Recruit".
+        // `factions/cults/augmentation.md > Increments`: unarmed units, currently only the Recruit.
         augmentable: Some(Augmentable { unarmed: true }),
-        // `> Repair`: "Recruits can **repair** own **buildings and vehicles**. Repair **costs Space
-        // Crystals**".
+        // `> Repair`: Recruits can repair own buildings and vehicles, which costs Space Crystals.
         repairs: Some(RepairDef {
             targets: RepairTargets::OwnBuildingsAndVehicles,
         }),
@@ -124,15 +121,14 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::{assert_infantry, timings};
 
-    /// The Cults' worker: LightInfantry, 24×24, MaxHP 40, no armour, SightRange 5, Groupable (user, 2026-11-24),
-    /// MaxSpeed 4, with its melee attack "for basic self-defense": FullyConnected Melee, ground only, single target, 3
-    /// damage at contact, one blow every 12 frames (Aim 2, Fire 8, Cooldown 1, Reload 1); Unit Control 1.
-    /// `> Gathering`: 2 a load, 8 frames of mining and 2 of unloading, reaches of 8 su, shared patches, normal
-    /// collision, no Supplies; the Storage nearest to it at each return (design changes 0375 and
-    /// 0345). `> Building`: it builds the Recruitment Hall, the Storage and the Armory, the Gunworks,
-    /// the Machine Shop and the Scrap Hangar, the Garrison, the Altar, the
-    /// Temple, the Cathedral, the Shrine, the Airstrip and the
-    /// Chop Shop, a group sharing one build.
+    /// The Cults' worker: LightInfantry, 24×24, MaxHP 40, no armour, SightRange 5, Groupable, MaxSpeed 4, with its
+    /// melee
+    /// attack for basic self-defense: FullyConnected Melee, ground only, single target, 3 damage at contact, one blow
+    /// every
+    /// 12 frames (Aim 2, Fire 8, Cooldown 1, Reload 1); Unit Control 1. `> Gathering`: 2 a load, 8 frames of mining and
+    /// 2
+    /// of unloading, reaches of 8 su, shared patches, normal collision, no Supplies; the Storage nearest to it at each
+    /// return. `> Building`: it builds every Cults building, a group sharing one build.
     #[test]
     fn the_recruit_follows_the_design() {
         let attack = assert_infantry(ObjectKind::Recruit);
@@ -167,9 +163,7 @@ mod tests {
             "design change 0375: the nearest to the Recruit, at every return"
         );
         assert_eq!(worker.search_radius, 6.0, "a placeholder: the other workers' radius");
-        // `> Building`, `> Constructs`: the three buildings of plan slice M5-A, slice M5-G2's three,
-        // slice M5-N2's Garrison, slice M5-N1b's Altar, slice M5-N3's Temple, slice M5-N4a's Cathedral, slice
-        // M5-N5's Shrine, slice M5-N7's Airstrip and slice M5-N6's Chop Shop, as one group's build.
+        // `> Building`, `> Constructs`: every building, as one group's build.
         assert_eq!(
             worker.builds,
             [

@@ -4,12 +4,11 @@ use crate::defs::structures::{BuilderGoes, SiteDef, SitePrice, StructureDef, Sym
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/cults/structures/machine_shop.md`: the "Tier 2 support building of the Tech/Weaponry branch (sits beside the
-/// Chop Shop)", which "Researches upgrades for vehicles and aircraft". Recruits build it from outside
-/// ([`MACHINE_SHOP_SITE`], slice M5-G2), once their player owns a Chop Shop. Its research isn't designed (`> Research`:
-/// "list, costs, BaseResearchTimes TBD"), and "Until its research is designed it has no panel commands and Recruits
-/// can't enter it": it holds no one, so the Recruits' right-click on it is a Move (`Sim::aimed`), and its panel is
-/// none. Its numbers are the design's "Placeholder stats".
+/// `factions/cults/structures/machine_shop.md`: the Tier 2 support building of the Tech/Weaponry branch (beside the
+/// Chop Shop), which researches upgrades for vehicles and aircraft. Recruits build it from outside
+/// ([`MACHINE_SHOP_SITE`]), once their player owns a Chop Shop. Its research isn't designed (`> Research`), and until
+/// it is, it has no panel commands and Recruits can't enter it: it holds no one, so the Recruits' right-click on it is
+/// a Move (`Sim::aimed`), and its panel is none. Its numbers are the design's "Placeholder stats".
 pub(crate) const MACHINE_SHOP: ObjectDef = ObjectDef {
     kind: ObjectKind::MachineShop,
     name: "Machine Shop",
@@ -28,33 +27,31 @@ pub(crate) const MACHINE_SHOP: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // "SymmetryType ABAC, **EntranceSide B, ExitSide C** (like the Armory; user rule 2026-11-26, Q0116: research
-        // buildings have an entrance and an exit, and staff leave one at a time)": its sides, for the staffing that
-        // comes with its research.
+        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: its sides, for the staffing that comes with
+        // its
+        // research.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
         site: Some(MACHINE_SHOP_SITE),
         requires: &[ObjectKind::ChopShop], // TechPrerequisite - player owns at least one Chop Shop
-        // "Recruit staffing capacity 4; research queue 5", once it is enterable: none can enter it yet.
+        // Recruit staffing comes once it is enterable: none can enter it yet.
         holds: None,
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
 };
 
-/// The Machine Shop's construction by Recruits (`StructureDef::site`, slice M5-E's; "Space Crystals cost and
-/// construction time are listed under the Recruit's Constructs list").
+/// The Machine Shop's construction by Recruits (`StructureDef::site`).
 pub(crate) const MACHINE_SHOP_SITE: SiteDef = SiteDef {
-    // `factions/cults/units/recruit.md > Constructs`: "Machine Shop: 150 Space Crystals, 480 frames (30 seconds)
-    // BaseConstructionTime (placeholder). Requires: Chop Shop.", paid once as the order is given
-    // (`factions/cults/economy.md > Build Command`).
+    // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
+    // Build Command`).
     price: SitePrice::Crystals(150),
     frames: 480,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is "vulnerable to
-    // attack, same as the structure itself (ConstructionHP Rule)", whose sites "start at 10% of their maximum HP"
-    // (`core/entities.md > ConstructionHP Rule`).
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
+    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
+    // ConstructionHP Rule`).
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

@@ -1,7 +1,6 @@
-//! The research capability of structure types (`StructureDef::research`, plan decision T74;
-//! `core/tech_and_research.md > Research`: "A structure type may offer **Research**: technologies that a player pays for
-//! once at that structure and that then apply to that player's eligible objects"): which technologies a type offers,
-//! and how many its queue holds. The technologies themselves are `defs/cults/research.rs`'s.
+//! The research capability of structure types (`StructureDef::research`; `core/tech_and_research.md > Research`):
+//! which technologies a type offers, and how many its queue holds. The technologies themselves are
+//! `defs/cults/research.rs`'s.
 
 use serde::{Deserialize, Serialize};
 
@@ -19,8 +18,7 @@ pub struct ResearchDef {
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub techs: &'static [Tech],
     /// Its research queue: how many technologies it holds queued, the one in progress included
-    /// (`factions/cults/structures/temple.md > Placeholder stats`: "research queue 5"; plan decision T70: "5 for the
-    /// Temple").
+    /// (`factions/cults/structures/temple.md > Placeholder stats`).
     pub queue: usize,
 }
 

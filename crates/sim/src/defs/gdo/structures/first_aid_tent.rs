@@ -1,8 +1,7 @@
-//! The First Aid Tent — `factions/gdo/structures/first_aid_tent.md`: "GDO support
-//! structure set up by a Field Engineer. Heals nearby infantry." Its numbers are the design's "Placeholder stats"
-//! (plan decision T84). No Field Engineer sets one up, and it heals nobody, until slice M6-GB: its site, its healing
-//! ("whose centre is within **3 grid units**: **+2 HP per second**") and its Field Engineer entry ([`RECIPE`], held)
-//! are that slice's.
+//! The First Aid Tent — `factions/gdo/structures/first_aid_tent.md`: the GDO's support structure, set up by a Field
+//! Engineer, which heals nearby infantry. Its numbers are the design's "Placeholder stats". No Field Engineer sets one
+//! up, and it heals nobody, yet: its site, its healing and its Field Engineer entry ([`RECIPE`], held) are still to
+//! come.
 
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -24,8 +23,9 @@ pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
         point: 1.0, // PointArmor 1
         full: 4.0,  // FullArmor 4
     },
-    // "Can be placed on **any Buildable terrain**, like the Bunker": a building's, on flat ground (`core/map.md >
-    // Elevation > Structures only on flat terrain`).
+    // Any Buildable terrain, like the Bunker: a building's, on flat ground (`core/map.md > Elevation > Structures only
+    // on
+    // flat terrain`).
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA, // SymmetryType AAAA
@@ -37,8 +37,7 @@ pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `> Placeholder stats`: "Cost: Field Engineer, 75 Space Crystals, 240 frames (15 seconds)". Held until slice M6-GB
-/// (`crate::defs::PLANNED_RECIPES`).
+/// `> Placeholder stats`: the First Aid Tent, built by a Field Engineer. Held (`crate::defs::PLANNED_RECIPES`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::FirstAidTent,
     cost: 75,

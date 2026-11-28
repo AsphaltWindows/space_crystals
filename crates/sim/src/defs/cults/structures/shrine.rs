@@ -5,12 +5,11 @@ use crate::defs::{AreaAbility, Armor, Category, EnergyDef, EnergyRegen, Footprin
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/shrine.md`: "Tier 3 of the Mystical/Human Enhancement branch (sibling of the Cathedral).
-/// Recruits gather inside the Shrine and take part in a ritual that charges it with energy. The Shrine spends that
-/// energy on area abilities that support Cults infantry". Its numbers and its site are slice M5-G2's (plan decision
-/// T69), and its design's "Placeholder stats"; its ritual (`> Ritual Participation`: the Recruits it holds, `holds`),
-/// its energy (`> Energy`, `energy`, `crate::energy`) and its abilities (`> Abilities`, `abilities`, `crate::buffs`)
-/// slice M5-N5's. Recruits build it from outside ([`SHRINE_SITE`]).
+/// `factions/cults/structures/shrine.md`: Tier 3 of the Mystical/Human Enhancement branch (sibling of the Cathedral).
+/// Recruits gather inside the Shrine and take part in a ritual that charges it with energy, which it spends on area
+/// abilities that support Cults infantry. Its numbers and its site are its design's "Placeholder stats"; its ritual
+/// (`> Ritual Participation`: the Recruits it holds, `holds`), its energy (`> Energy`, `energy`, `crate::energy`) and
+/// its abilities (`> Abilities`, `abilities`, `crate::buffs`). Recruits build it from outside ([`SHRINE_SITE`]).
 pub(crate) const SHRINE: ObjectDef = ObjectDef {
     kind: ObjectKind::Shrine,
     name: "Shrine",
@@ -18,8 +17,8 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
     category: Category::Structure,
     footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`), and "Evacuation on
-    // Destruction applies" (`> Ritual Participation`).
+    // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`), and Evacuation on
+    // Destruction applies (`> Ritual Participation`).
     destructible: true,
     groupable: false, // Groupable **false** (user, 2026-11-26; Q0118: each press casts from one Shrine)
     sight_range: 4.0, // SightRange 4 grid units
@@ -30,16 +29,17 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // "SymmetryType ABAC, **EntranceSide B, ExitSide C** (user, 2026-11-26: like the production and research
-        // buildings; participants leave one at a time)": its sides, `holds`'.
+        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the production and research buildings; participants leave
+        // one
+        // at a time: its sides, `holds`'.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
         site: Some(SHRINE_SITE),
         requires: &[ObjectKind::Temple], // TechPrerequisite - player owns at least one Temple
-        // `> Ritual Participation`: "Recruits enter the Shrine to take part in the ritual [...] Only Recruits can
-        // participate. Participating Recruits are not consumed"; "Recruit capacity 8", in at B, out of C one at a
+        // `> Ritual Participation`: only Recruits can participate, and they are not consumed; in at B, out of C one at
+        // a
         // time.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
@@ -47,14 +47,13 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
             capacity: 8,
             accepts: &[ObjectKind::Recruit],
         }),
-        // `> Abilities`, the two of its table in the order of its keys: "**Health regeneration** (hotkey Q)",
-        // "**Energy regeneration** (hotkey W)".
+        // `> Abilities`, the two of its table in the order of its keys: Health regeneration, then Energy regeneration.
         abilities: Some(&[AreaAbility::HealthRegeneration, AreaAbility::EnergyRegeneration]),
         ..StructureDef::NONE
     }),
-    // `> Energy`: "**MaxEnergy**: 200"; `> Placeholder stats`: "MaxEnergy 200; starts at 0; regeneration **0.25
-    // energy per second per Recruit inside** (2 per second when full)"; "With no Recruits inside, the Shrine does not
-    // regenerate energy".
+    // `> Energy` and `> Placeholder stats`: MaxEnergy, the start, and the regeneration per Recruit inside; with no
+    // Recruits
+    // inside, the Shrine does not regenerate energy.
     energy: Some(EnergyDef {
         max: 200.0,
         start: 0.0,
@@ -63,17 +62,15 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Shrine's construction by Recruits (`StructureDef::site`, slice M5-E's; "Space Crystals cost and construction
-/// time are listed under the Recruit's Constructs list").
+/// The Shrine's construction by Recruits (`StructureDef::site`).
 pub(crate) const SHRINE_SITE: SiteDef = SiteDef {
-    // `factions/cults/units/recruit.md > Constructs`: "Shrine: 200 Space Crystals, 480 frames (30 seconds)
-    // BaseConstructionTime (placeholder). Requires: Temple.", paid once as the order is given
-    // (`factions/cults/economy.md > Build Command`).
+    // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
+    // Build Command`).
     price: SitePrice::Crystals(200),
     frames: 480,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is "vulnerable to
-    // attack, same as the structure itself (ConstructionHP Rule)", whose sites "start at 10% of their maximum HP"
-    // (`core/entities.md > ConstructionHP Rule`).
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
+    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
+    // ConstructionHP Rule`).
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

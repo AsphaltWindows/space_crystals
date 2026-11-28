@@ -1,4 +1,4 @@
-//! The Specter — `factions/syndicate/units/specter.md` (design change 0367's placeholders; slice M6-SK).
+//! The Specter — `factions/syndicate/units/specter.md`.
 
 use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
@@ -8,12 +8,11 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/syndicate/units/specter.md`: the "Syndicate **bomber** carrying a **single payload**. It flies as a
-/// **Glider** (must keep moving), but **lifts off and lands vertically** through a Tier 3 Tunnel's air doors". Its
-/// numbers only (slice M6-SK, plan decision T84, by T69's rule): it flies by its GliderMovement, circling when idle, and
-/// drops its bomb as any DoublyDisjointed attack lands, and nothing makes one yet: the Aerospace Assembly trains it
-/// behind a Vault and a Chemical Plant with slice M6-SA, which brings its single payload, its fixed fall (plan decision
-/// T100's `UnitDef::bomb_fall`), its re-arming in a Tier 3 Tunnel and its vertical lift-off and landing. Its numbers are
+/// `factions/syndicate/units/specter.md`: the Syndicate bomber carrying a single payload. It flies as a Glider (must
+/// keep moving), but lifts off and lands vertically through a Tier 3 Tunnel's air doors. It flies by its
+/// GliderMovement, circling when idle, and drops its bomb as any DoublyDisjointed attack lands, and nothing makes one
+/// yet: the Aerospace Assembly will train it behind a Vault and a Chemical Plant, with its single payload, its fixed
+/// fall (`UnitDef::bomb_fall`), its re-arming in a Tier 3 Tunnel and its vertical lift-off and landing. Its numbers are
 /// the design's "Placeholder stats".
 pub(crate) const SPECTER: ObjectDef = ObjectDef {
     kind: ObjectKind::Specter,
@@ -25,8 +24,7 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not listed: true, as for every unit whose commands are used all together, not one unit at a time
-    // (`systems/controls/selection.md > SelectionGroup > No smart-casting`: "Groupable = true for units whose abilities
-    // are normally used **all together**").
+    // (`systems/controls/selection.md > SelectionGroup > No smart-casting`).
     groupable: true,
     sight_range: 6.0,    // SightRange 6 grid units
     max_hp: Some(140.0), // MaxHP 140
@@ -38,8 +36,7 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         // UnitBase - Glider (with vertical lift-off and landing at the Tunnel air doors)
         base: UnitBase::Glider,
-        // "GliderMovement: IdleSpeed 6, MaxSpeed 11 su/frame, Acceleration 0.5, Deceleration 0.5,
-        // MaxCentripetalAcceleration 0.5; idle circle radius 1 grid unit" (every Glider's, `Air::idle_circle_gu`).
+        // GliderMovement: its idle circle radius is every Glider's (`Air::idle_circle_gu`).
         movement: MovementAttrs::Glider {
             idle_speed: 6.0,
             max_speed: 11.0,
@@ -48,20 +45,21 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             max_centripetal_acceleration: 0.5,
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // "Turret: TurnAngle 20° total" ("On a **turret with very low range**: it must be nearly over its target"). Its
-        // TurnRate isn't given: **Placeholder (not in the design: the Specter's TurnRate)**, 8°/frame, as the Phantom's
-        // and the Sparrow's.
+        // Turret: a TurnAngle of 20° total, on a turret with very low range: it must be nearly over its target. Its
+        // TurnRate
+        // isn't given: **Placeholder (not in the design: the Specter's TurnRate)**, 8°/frame, as the Phantom's and the
+        // Sparrow's.
         turret: Some(TurretAttrs {
             turn_angle: 20.0 * PI / 180.0,
             turn_rate: 8.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // "**Can miss**: the bomb falls to a locked location, so targets can dodge (DoublyDisjointed, assumed)"; "Like
-            // every attack that can miss, it can **Attack Ground**" (`crate::combat::can_target_ground`).
+            // Can miss: the bomb falls to a locked location, so targets can dodge (DoublyDisjointed, assumed). Like
+            // every attack
+            // that can miss, it can Attack Ground (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
             target_domain: TargetDomain::Ground, // TargetDomain: **Ground only** (user, 2026-11-25)
-            // "**AoE damage**"; "AoERadius 80 su" (1.25 grid units), its blast its TargetDomain's (`systems/combat.md >
-            // AoEDamage`).
+            // AoE damage, its blast its TargetDomain's (`systems/combat.md > AoEDamage`).
             target_type: TargetType::AoE {
                 radius: 80.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
@@ -69,22 +67,25 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             damage: 400.0, // "Damage **400** total over the circle"
             range: 1.0,    // Range 1 grid unit
             min_range: 0.0,
-            // "a fixed **24-frame fall** (the dodge window)", which slice M6-SA builds (`UnitDef::bomb_fall`, plan
-            // decision T100); until then its bomb flies as every projectile does, at a speed: **Placeholder (not in the
-            // design: a speed for the bomb)**, 64 su in 24 frames, so that a drop at its full Range of 1 grid unit
-            // falls for the design's 24 frames.
+            // A fixed 24-frame fall (the dodge window), not built yet (`UnitDef::bomb_fall`); until then its bomb flies
+            // as every
+            // projectile does, at a speed: **Placeholder (not in the design: a speed for the bomb)**, 64 su in 24
+            // frames, so that a
+            // drop at its full Range of 1 grid unit falls for the design's 24 frames.
             projectile_speed: Some(SU_PER_GU / 24.0),
             aim_ticks: 4,      // Aim 4
             firing_ticks: 2,   // Firing 2
             cooldown_ticks: 4, // Cooldown 4
-            // Not given: "A **single payload**: one bomb per sortie", re-armed inside the network in "160 frames"
-            // (`> Placeholder stats`), which slice M6-SA builds. Until then: **Placeholder (not in the design: a Reload
-            // for a single payload)**, a bomb every 160 frames, its re-arming time, Aim, Firing and Cooldown included.
+            // Not given: a single payload, one bomb per sortie, re-armed inside the network (`> Placeholder stats`),
+            // which isn't
+            // built yet. Until then: **Placeholder (not in the design: a Reload for a single payload)**, a bomb every
+            // 160 frames,
+            // its re-arming time, Aim, Firing and Cooldown included.
             reload_ticks: 150,
             surge: None,
         }),
         tunnel_space_cost: Some(3), // TunnelSpaceCost 3
-        // "SeparationRadius **64** su (raised from 40, Q0148; must exceed the 56 su Silhouette)."
+        // SeparationRadius 64 su: it must exceed the 56 su Silhouette.
         separation_radius: Some(64.0),
         ..UnitDef::NONE
     }),
@@ -101,10 +102,12 @@ mod tests {
     use crate::defs::syndicate::tests::timings;
 
     /// A 56×56 Glider, in the air, MaxHP 140, PointArmor 1, FullArmor 1, SightRange 6, Groupable (not listed: a unit
-    /// used all together), TunnelSpaceCost 3; GliderMovement from an idle 6 su a frame to 11; a 20° turret; a bomb,
-    /// DoublyDisjointed at the ground, 400 damage over 80 su within a grid unit, which falls 24 frames at that Range and
-    /// can Attack Ground; Aim 4, Firing 2, Cooldown 4, and a bomb every 160 frames, its re-arming time, until slice
-    /// M6-SA gives it a single payload; a SeparationRadius of 64 su, more than its Silhouette.
+    /// used
+    /// all together), TunnelSpaceCost 3; GliderMovement from an idle 6 su a frame to 11; a 20° turret; a bomb,
+    /// DoublyDisjointed at the ground, 400 damage over 80 su within a grid unit, which falls 24 frames at that Range
+    /// and
+    /// can Attack Ground; Aim 4, Firing 2, Cooldown 4, and a bomb every 160 frames, its re-arming time, until it has a
+    /// single payload; a SeparationRadius of 64 su, more than its Silhouette.
     #[test]
     fn the_specter_follows_the_design() {
         let def = ObjectKind::Specter.def();

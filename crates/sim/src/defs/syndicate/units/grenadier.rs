@@ -8,13 +8,11 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/syndicate/units/grenadier.md`: the Syndicate's explosives infantry, "Produced at - Hideout" behind a
+/// `factions/syndicate/units/grenadier.md`: the Syndicate's explosives infantry, produced at the Hideout behind a
 /// Chemical Plant (its recipe there, `defs::syndicate::structures::hideout`, with its TechPrerequisite). Its grenade is
 /// a DoublyDisjointed area attack: a projectile to where the target stood at the end of its Aiming, whose blast hits
-/// whatever is there when it lands (`crate::combat::projectiles`, `crate::combat::area`, slice M4-O); and, like every
-/// attack that can miss, it can Attack Ground (`systems/combat.md > AttackType`: "CanTargetGround - derived (... true
-/// for TailDisjointed/DoublyDisjointed)"). Its numbers are the design's "Placeholder stats (designer, 2026-11-25,
-/// Q0071; tune later)".
+/// whatever is there when it lands (`crate::combat::projectiles`, `crate::combat::area`); and, like every attack that
+/// can miss, it can Attack Ground (`systems/combat.md > AttackType`). Its numbers are the design's "Placeholder stats".
 pub(crate) const GRENADIER: ObjectDef = ObjectDef {
     kind: ObjectKind::Grenadier,
     name: "Grenadier",
@@ -43,8 +41,9 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
         turret: None,                       // Not listed: it throws from its base, as every infantry attacks
-        // AttackAttributes: the explosive grenade, "a slow projectile that flies to where the target was when the
-        // Grenadier finished aiming and explodes there, dealing moderate-high area damage. Ground only."
+        // AttackAttributes: the explosive grenade, a slow projectile that flies to where the target was when the
+        // Grenadier
+        // finished aiming and explodes there, dealing moderate-high area damage. Ground only.
         attack: Some(AttackAttrs {
             // AttackType: DoublyDisjointed (slow projectile to the target's position at the end of Aiming; can be
             // dodged)
@@ -81,10 +80,10 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::syndicate::tests::timings;
 
-    /// The stat block (design change 0260's placeholders): a 36×36 HeavyInfantry unit ("assumed, like all Syndicate
-    /// infantry"), MaxHP 70, PointArmor 1, FullArmor 1, SightRange 5, TunnelSpaceCost 1, Groupable ("true (assumed)"),
-    /// TurnRateMovement at 180° per frame with infinite acceleration and deceleration and a MaxSpeed of 5 space units
-    /// per frame, no turret.
+    /// The stat block (placeholders): a 36×36 HeavyInfantry unit (assumed, like all Syndicate infantry), MaxHP 70,
+    /// PointArmor 1, FullArmor 1, SightRange 5, TunnelSpaceCost 1, Groupable (assumed), TurnRateMovement at 180° per
+    /// frame
+    /// with infinite acceleration and deceleration and a MaxSpeed of 5 space units per frame, no turret.
     #[test]
     fn the_grenadier_follows_the_design() {
         let def = ObjectKind::Grenadier.def();
@@ -122,12 +121,13 @@ mod tests {
     }
 
     /// `> AttackAttributes`: a DoublyDisjointed Ground attack of Damage 100 over a circle of 40 space units, 0.625 grid
-    /// units, at a Range of 4 grid units and no MinRange; its projectile flies 8 space units a frame, so "a 4 GU throw
-    /// takes 2 s" (32 frames: design change 0260's verification, "the grenade visibly arcs about 2 s to a target 4 GU
-    /// away"); "one grenade per 40 frames, 2.5 s" (Aim 6, Firing 2, Cooldown 4, Reload 28). It targets ground units, not
-    /// air ones ("Ground only"), and its blast hits the ground and the underground objects under it
-    /// (`systems/combat.md > AoEDamage`: "Ground AoE hits Ground and Underground objects"), not the air; and it can
-    /// target the ground ("CanTargetGround: true (derived)").
+    /// units, at a Range of 4 grid units and no MinRange; its projectile flies 8 space units a frame, so a 4 GU throw
+    /// takes
+    /// 2 s (32 frames); one grenade per 40 frames (Aim 6, Firing 2, Cooldown 4, Reload 28). It targets ground units,
+    /// not
+    /// air ones, and its blast hits the ground and the underground objects under it (`systems/combat.md > AoEDamage`),
+    /// not
+    /// the air; and it can target the ground.
     #[test]
     fn its_grenade_is_a_slow_area_attack_that_can_target_the_ground() {
         let attack = ObjectKind::Grenadier.def().unit.as_ref().unwrap().attack.unwrap();

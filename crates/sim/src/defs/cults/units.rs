@@ -1,5 +1,5 @@
-//! The Cults' units — `factions/cults/units/`, one module per design file: every one the design has (slice M5-G2, plan
-//! decision T69), each made by its building's slice.
+//! The Cults' units — `factions/cults/units/`, one module per design file: every one the design has, each made by its
+//! building.
 
 pub(crate) mod disciple;
 pub(crate) mod gunner;

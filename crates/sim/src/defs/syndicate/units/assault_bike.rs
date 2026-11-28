@@ -1,4 +1,4 @@
-//! The Assault Bike — `factions/syndicate/units/assault_bike.md` (design change 0367's placeholders; slice M6-SK).
+//! The Assault Bike — `factions/syndicate/units/assault_bike.md`.
 
 use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
@@ -8,18 +8,17 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/syndicate/units/assault_bike.md`: the "Syndicate fast attack vehicle. The **fastest wheeled vehicle in the
-/// game**, with a **relatively wide turning radius**", "Armed with a **mortar**: like the Grenadier's grenade [...] but
-/// with **slightly longer range**", on "a **turret with a narrow turn angle**". Its numbers only (slice M6-SK, plan
-/// decision T84, by T69's rule): it drives by its FixedTurnRadiusMovement and fires from its turret as any wheeled unit
-/// does, and nothing makes one yet: the Vehicle Assembly trains it with slice M6-SV
-/// (`defs::syndicate::structures::vehicle_assembly`). Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/units/assault_bike.md`: the Syndicate fast attack vehicle, the fastest wheeled vehicle in the
+/// game, with a relatively wide turning radius, armed with a mortar like the Grenadier's grenade but with slightly
+/// longer range, on a turret with a narrow turn angle. It drives by its FixedTurnRadiusMovement and fires from its
+/// turret as any wheeled unit does; the Vehicle Assembly trains it (`defs::syndicate::structures::vehicle_assembly`).
+/// Its numbers are the design's "Placeholder stats".
 pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
     kind: ObjectKind::AssaultBike,
     name: "Assault Bike",
     faction: Some(Faction::Syndicate), // Faction - TheSyndicate
     category: Category::Unit,          // Entity Type - Unit
-    // "Silhouette 56x32 space units": its length along its facing, turned with the facing, as every vehicle's
+    // Silhouette 56x32 space units: its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 56.0, h: 32.0 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
@@ -35,9 +34,7 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle, // UnitBase - WheeledVehicle (exits only through Tier 2+ Tunnels)
-        // "FixedTurnRadiusMovement: MinimumTurnRadius **128 su** (wide for its speed); ForwardMaxSpeed **12 su/frame**
-        // (the fastest wheeled vehicle); ForwardAcceleration 1; ReverseMaxSpeed 3; ReverseAcceleration 0.5;
-        // Deceleration 1."
+        // FixedTurnRadiusMovement: a wide turning radius for its speed, the fastest wheeled vehicle.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 128.0,
             forward_acceleration: Some(1.0),
@@ -47,8 +44,9 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             deceleration: Some(1.0),
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // "Turret: TurnAngle **40°** total; TurnRate 8°/frame": "it can aim a little to either side of the bike's
-        // facing, but the bike must still roughly point toward its target".
+        // Turret: a narrow TurnAngle: it can aim a little to either side of the bike's facing, but the bike must still
+        // roughly
+        // point toward its target.
         turret: Some(TurretAttrs {
             turn_angle: 40.0 * PI / 180.0,
             turn_rate: 8.0 * PI / 180.0,
@@ -58,16 +56,16 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             // be dodged). CanTargetGround: true (derived, `crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
             target_domain: TargetDomain::Ground, // TargetDomain: Ground (assumed)
-            // TargetType: AoE; "AoERadius 48 su" (0.75 grid units), its blast its TargetDomain's (`systems/combat.md >
-            // AoEDamage`), as the Grenadier's.
+            // TargetType AoE, its blast its TargetDomain's (`systems/combat.md > AoEDamage`), as the Grenadier's.
             target_type: TargetType::AoE {
                 radius: 48.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
             damage: 120.0, // "Damage 120 total over the circle"
             range: 5.0,    // Range **5 grid units** (Grenadier: 4)
-            // "**MinRange 1 grid unit** (user, 2026-11-27; Q0184: so it never fires close enough for its own blast to
-            // hit it; value placeholder, just beyond the 48 su blast; was 0)": design change 0460.
+            // MinRange 1 grid unit, so that it never fires close enough for its own blast to hit it (the value is a
+            // placeholder,
+            // just beyond the blast).
             min_range: 1.0,
             projectile_speed: Some(8.0), // ProjectileSpeed 8 su/frame
             aim_ticks: 8,                // Aim 8

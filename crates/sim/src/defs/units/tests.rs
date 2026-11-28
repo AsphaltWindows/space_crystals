@@ -17,15 +17,16 @@ fn base_flags_follow_the_design() {
         [
             UnitBase::LightInfantry,
             UnitBase::HeavyInfantry,
-            // "RuggedTerrain - true, with double drag".
+            // RuggedTerrain, with double drag.
             UnitBase::HoverVehicle,
             UnitBase::Mech
         ]
     );
     let crushable: Vec<UnitBase> = UnitBase::ALL.into_iter().filter(|b| b.def().crushable).collect();
     assert_eq!(crushable, [UnitBase::LightInfantry]);
-    // `systems/units.md > UnitCollision > Crushing`: "TrackedVehicle, Mech, and a DrillUnit in its above-ground
-    // mode"; the DrillUnit has no such mode yet, and underground it never crushes.
+    // `systems/units.md > UnitCollision > Crushing`: TrackedVehicle, Mech, and a DrillUnit in its above-ground mode;
+    // the
+    // DrillUnit has no such mode yet, and underground it never crushes.
     let crushers: Vec<UnitBase> = UnitBase::ALL.into_iter().filter(|b| b.def().crushes).collect();
     assert_eq!(crushers, [UnitBase::TrackedVehicle, UnitBase::Mech]);
     let air: Vec<UnitBase> = UnitBase::ALL
@@ -42,10 +43,8 @@ fn base_flags_follow_the_design() {
     }
 }
 
-/// `systems/units.md > Air Collision`: the air bases keep apart softly (`movement::air`), a HoverCraft by the
-/// whole push, as in slice M5-H1, a Glider by a third of it (design change 0412: "**Gliders push apart slowly** [...]
-/// (**a third** of the HoverCraft strength [...]; was a quarter)", design change 0405's); the others collide hard and
-/// have no strength.
+/// `systems/units.md > Air Collision`: the air bases keep apart softly (`movement::air`), a HoverCraft by the whole
+/// push, a Glider by a third of it; the others collide hard and have no strength.
 #[test]
 fn gliders_push_apart_at_a_third_of_the_hovercraft_s_strength() {
     for base in UnitBase::ALL {

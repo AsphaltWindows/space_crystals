@@ -1,8 +1,8 @@
-//! The Defense System — `factions/gdo/structures/defense_system.md`: "GDO main
-//! defense-related structure. Constructs defensive structure(s)." Its numbers are the design's "Placeholder stats"
-//! (plan decision T84). Slice M6-GR makes its Deployment Center entry ([`RECIPE`]) live, and its Missile Turret: it
-//! constructs one at a time, as a constructor does (`crate::construction`), "**Works like the Extraction Facility**
-//! [...] one slot, Q, no build menu" (`super::missile_turret::RECIPE`), each placed in the GDO build area.
+//! The Defense System — `factions/gdo/structures/defense_system.md`: the GDO's main defense-related structure, which
+//! constructs defensive structure(s). Its numbers are the design's "Placeholder stats". Its Deployment Center entry
+//! ([`RECIPE`]) is live, and its Missile Turret: it constructs one at a time, as a constructor does
+//! (`crate::construction`), with one slot, Q, no build menu (`super::missile_turret::RECIPE`), each placed in the GDO
+//! build area.
 
 use super::missile_turret;
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
@@ -40,9 +40,8 @@ pub(crate) const DEFENSE_SYSTEM: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Defense System: 150 Space Crystals, 320 frames (20
-/// seconds) (placeholder). Requires: player owns at least one Radar Station and at least one Arsenal" (its own
-/// TechPrerequisite). Live since slice M6-GR, in the Deployment Center's `constructs`.
+/// `factions/gdo/structures/deployment_center.md > Constructs`: the Defense System, behind a Radar Station and an
+/// Arsenal (its own TechPrerequisite). In the Deployment Center's `constructs`.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::DefenseSystem,
     cost: 150,

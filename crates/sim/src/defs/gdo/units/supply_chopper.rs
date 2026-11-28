@@ -1,8 +1,8 @@
-//! The Supply Chopper — `factions/gdo/units/supply_chopper.md`: "GDO supply
-//! transport air unit. An unarmed hovercraft that collects supplies from Supply Delivery Stations and delivers them to
-//! Supply Towers." Its numbers are the design's (plan decision T84). The Supply Tower produces it
-//! ([`RECIPE`]); it carries Supplies, from the stations to the towers, and lands on both (`crate::supply_run`). It is
-//! a Landing carrier too (`factions/gdo/units/supply_chopper.md > Unit Transport`, `crate::carry`).
+//! The Supply Chopper — `factions/gdo/units/supply_chopper.md`: the GDO's supply transport air unit, an unarmed
+//! hovercraft that collects supplies from Supply Delivery Stations and delivers them to Supply Towers. Its numbers are
+//! the design's. The Supply Tower produces it ([`RECIPE`]); it carries Supplies, from the stations to the towers, and
+//! lands on both (`crate::supply_run`). It is a Landing carrier too (`factions/gdo/units/supply_chopper.md > Unit
+//! Transport`, `crate::carry`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{CarrierArchetype, CarrierDef, LandingDef, MovementAttrs, Places, UnitBase, UnitDef};
@@ -29,9 +29,7 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft, // UnitBase - HoverCraft
-        // `> UnitBaseAttributes[HoverCraft]`: "ForwardAcceleration: 0.9 space units/frame squared;
-        // OmniDirectionalAcceleration: 0.1 space units/frame squared; DragRatio: 0.1 per frame; TurnRate: 10
-        // degrees/frame".
+        // `> UnitBaseAttributes[HoverCraft]`: the DragMovement numbers.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.9,
             omni_directional_acceleration: 0.1,
@@ -41,22 +39,23 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
         turret: None, // TurretAttributes - None
         attack: None, // AttackAttributes - None
         // **Placeholder (not in the design: the Supply Chopper's UnitControlCost)**: 2, a vehicle's (the Raptor's, the
-        // Twister's, the Hornet's); `factions/gdo/overview.md > Unit Control`: "Each GDO unit has a Unit Control
-        // cost".
+        // Twister's, the Hornet's); `factions/gdo/overview.md > Unit Control`.
         unit_control_cost: Some(2),
         // **Placeholder (Q0181)**: SeparationRadius 68 su, its Silhouette's side and 8 su, as the Sparrow's and the
-        // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`: "Must be larger than the unit's Silhouette").
+        // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`).
         separation_radius: Some(68.0),
-        // `> Unit Transport`: "**Landing and taking off take 16 frames (1 s) each** (as at the Airfield)"
-        // (`crate::supply_run`, `crate::landing`).
+        // `> Unit Transport`: landing and taking off take as long as at the Airfield (`crate::supply_run`,
+        // `crate::landing`).
         landing: Some(LandingDef {
             landing_ticks: 16,
             takeoff_ticks: 16,
             runway: false,
         }),
-        // `> Cargo`: "Up to 4 infantry units", "A single vehicle"; "each infantry unit (Light or Heavy) takes one of
-        // the 4 places; any one vehicle fits": 4 places, a vehicle of any base (`Transit::Vehicles`) taking all 4.
-        // `> Unit Transport`: "Carrying, Landing carrier", with Load among its inputs.
+        // `> Cargo`: each infantry unit (Light or Heavy) takes one of the 4 places; any one vehicle fits: 4 places, a
+        // vehicle
+        // of any base (`Transit::Vehicles`) taking all 4. `> Unit Transport`: Carrying, Landing carrier, with Load
+        // among its
+        // inputs.
         carries: Some(CarrierDef {
             capacity: 4,
             places: &[
@@ -98,8 +97,8 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/economy.md > SupplyTower > Produces`: "Supply Chopper: 100 Space Crystals, 160 frames (10 seconds)".
-/// In the Supply Tower's list (`crate::defs::gdo::structures::supply_tower`).
+/// `factions/gdo/economy.md > SupplyTower > Produces`: the Supply Chopper. In the Supply Tower's list
+/// (`crate::defs::gdo::structures::supply_tower`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::SupplyChopper,
     cost: 100,

@@ -2,15 +2,14 @@
 //! `factions/colonists/units/*.md`) and per structure (`structures/`, `factions/colonists/structures/*.md`, the
 //! economy buildings in `factions/colonists/economy.md`), with their full stat blocks.
 //!
-//! What the stat blocks name and later slices read: MaxShields (slice M3-B, `crate::shields`), BeaconCapacityCost,
-//! the Beacon's Warp In list. The HoverVehicle's DragMovement attributes are the Drone's movement
-//! (`movement::drag`, slice M3-G). "BeaconCapacity provided - 5" is no field: every Colonists
-//! building provides it (`factions/colonists/economy.md > Warp In > Beacon Capacity Retention`), a faction rule M3-C
-//! derives (plan decision T14): [`ColonistsRules::beacon_capacity_per_building`].
+//! What the stat blocks name and other systems read: MaxShields (`crate::shields`), BeaconCapacityCost, the Beacon's
+//! Warp In list. The HoverVehicle's DragMovement attributes are the Drone's movement (`movement::drag`). The
+//! BeaconCapacity every Colonists building provides is no field: it is a faction rule
+//! (`factions/colonists/economy.md > Warp In > Beacon Capacity Retention`),
+//! [`ColonistsRules::beacon_capacity_per_building`].
 //!
-//! The Colonists have neither Power nor a build area: their stat blocks list no Power nor BuildRadiusExtension, so
-//! both are 0 (plan decision T21), and a Beacon may be deployed with "no range limit from other Colonists buildings"
-//! (`factions/colonists/economy.md > Beacon Deployment > Placement`).
+//! The Colonists have neither Power nor a build area, so both are 0, and a Beacon may be deployed with no range limit
+//! from other Colonists buildings (`factions/colonists/economy.md > Beacon Deployment > Placement`).
 
 pub(crate) mod structures;
 pub(crate) mod units;
@@ -19,13 +18,11 @@ crate::tuning::tunables! {
     /// The Colonists' own rules (`crate::ruleset::Ruleset::factions`).
     ColonistsRules;
 
-    /// `factions/colonists/overview.md > ColonistResources > Beacon Capacity`: "Total Beacon Capacity caps at 200"
-    /// (`economy::army`).
+    /// `factions/colonists/overview.md > ColonistResources > Beacon Capacity`: the cap on the total (`economy::army`).
     beacon_capacity_cap: u32 = 200,
 
-    /// `factions/colonists/economy.md > Beacon > BeaconCapacity provided - 5`, which every Colonists building
-    /// provides (`> Warp In > Beacon Capacity Retention`: "Every Colonists building provides 5 BeaconCapacity";
-    /// `economy::army`).
+    /// `factions/colonists/economy.md > Beacon > BeaconCapacity provided - 5`, which every Colonists building provides
+    /// (`> Warp In > Beacon Capacity Retention`; `economy::army`).
     beacon_capacity_per_building: u32 = 5,
 }
 

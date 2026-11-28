@@ -7,12 +7,11 @@ use crate::defs::{
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/disciple.md`: "The Cults' spell caster, trained from a single Recruit at the Cathedral". Its
-/// numbers (slice M5-G2, plan decision T69), and since slice M5-N4a its energy pool (`> Energy`: "The Disciple has its
-/// own energy pool, which it spends on its spells. It regenerates naturally over time", `crate::energy`), which the
-/// Cathedral trains it with (`factions/cults/structures/cathedral.md > Training`), since slice M5-N4b its first spell
-/// (`> Spells > Shroud`, `crate::shroud`), and since slice M6-CM its second (`> Spells > Mirage`, `crate::mirage`). Its
-/// numbers are the design's "Placeholder stats".
+/// `factions/cults/units/disciple.md`: the Cults' spell caster, trained from a single Recruit at the Cathedral. It has
+/// its own energy pool, which it spends on its spells and which regenerates naturally over time (`> Energy`,
+/// `crate::energy`), which the Cathedral trains it with (`factions/cults/structures/cathedral.md > Training`), and two
+/// spells: Shroud (`> Spells > Shroud`, `crate::shroud`) and Mirage (`> Spells > Mirage`, `crate::mirage`). Its numbers
+/// are the design's "Placeholder stats".
 pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     kind: ObjectKind::Disciple,
     name: "Disciple",
@@ -22,7 +21,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    // Groupable - false (user, 2026-11-26; Q0112: each R press starts one Disciple's channel; Tab to the next)
+    // Not groupable: each R press starts one Disciple's channel; Tab goes to the next.
     groupable: false,
     sight_range: 6.0,   // SightRange - 6 grid units
     max_hp: Some(40.0), // MaxHP - 40
@@ -46,11 +45,11 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
         // AttackAttributes - None (placeholder: no weapon; for Augmentation it is **armed**, i.e. it gets only the MaxHP
         // and speed parts of increments. To confirm with the user.)
         attack: None,
-        // `> Trained at - Cathedral (consumes 1 Recruit; Unit Control cost 1)`: "A trained unit's Unit Control cost
-        // equals the number of Recruits consumed to produce it" (`factions/cults/structures/recruitment_hall.md > Unit
-        // Control Tracking`; plan decision T55).
+        // `> Trained at - Cathedral`: a trained unit's Unit Control cost equals the number of Recruits consumed to
+        // produce it
+        // (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
         unit_control_cost: Some(1),
-        // `factions/cults/units/disciple.md > AttackAttributes`: "for Augmentation it is **armed**".
+        // `factions/cults/units/disciple.md > AttackAttributes`: for Augmentation it is armed.
         augmentable: Some(Augmentable { unarmed: false }),
         spells: &[
             // `> Spells > Shroud`; Shroud numbers - cloud radius 3 grid units around the Disciple; drains 5
@@ -60,9 +59,9 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
                 drain: 5.0,
                 needs: 10.0,
             }),
-            // `> Spells > Mirage`: "the Disciple creates **4 illusions** of itself"; "illusions take **double
-            // damage from all sources**"; Mirage numbers - **50 energy**; illusions appear **1 grid unit** from the
-            // Disciple's centre (centre to centre) (designer placeholders, 2026-11-27)
+            // `> Spells > Mirage`: the Disciple creates illusions of itself, which take double damage from all sources,
+            // at an
+            // energy cost, appearing a grid unit from the Disciple's centre (designer placeholders).
             SpellDef::Mirage(MirageDef {
                 cost: 50.0,
                 illusions: 4,
@@ -88,11 +87,11 @@ mod tests {
     use super::*;
 
     /// The Cults' infantry body (LightInfantry, 24×24, MaxHP 40, no armour, MaxSpeed 4, RuggedTerrainDefenseBonus 50%),
-    /// with SightRange 6, not Groupable, and no weapon nor turret; Unit Control 1, the one Recruit it is
-    /// trained from; its energy pool: "MaxEnergy 200; starts at 50; regenerates 0.5 per second"; its
-    /// Shroud: "cloud radius **3 grid units** around the Disciple; drains **5 energy per second**; [...] needs at least
-    /// **10 energy** to start"; its Mirage: "**50 energy**", "**4 illusions**", "**1 grid unit** from the
-    /// Disciple's centre", "**double damage**".
+    /// with SightRange 6, not Groupable, and no weapon nor turret; Unit Control 1, the one Recruit it is trained from;
+    /// its
+    /// energy pool (MaxEnergy, its start and its regeneration), its Shroud (radius, drain and the energy needed to
+    /// start)
+    /// and its Mirage (energy, illusions, offset and the damage they take).
     #[test]
     fn the_disciple_follows_the_design() {
         let def = ObjectKind::Disciple.def();

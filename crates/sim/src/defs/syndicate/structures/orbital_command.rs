@@ -1,14 +1,13 @@
-//! The Orbital Command — `factions/syndicate/structures/orbital_command.md` (design change 0367's placeholders; slice
-//! M6-SK).
+//! The Orbital Command — `factions/syndicate/structures/orbital_command.md`.
 
 use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/orbital_command.md`: the "Syndicate facility allowing for control and coordination of
-/// orbital forces", an underground expansion behind an Aerospace Assembly, and a prerequisite only ("No commands for now
-/// (prerequisite only)"): the Prism's. A Tier 3 Tunnel builds it ([`ORBITAL_COMMAND_EXPANSION`]). Its numbers are the
-/// design's "Placeholder stats".
+/// `factions/syndicate/structures/orbital_command.md`: the Syndicate facility allowing for control and coordination of
+/// orbital forces, an underground expansion behind an Aerospace Assembly, and a prerequisite only: the Prism's. A Tier
+/// 3
+/// Tunnel builds it ([`ORBITAL_COMMAND_EXPANSION`]). Its numbers are the design's "Placeholder stats".
 pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
     kind: ObjectKind::OrbitalCommand,
     name: "Orbital Command",
@@ -18,17 +17,16 @@ pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change
-    // 0254): "Sight: none (underground). **Groupable**: true."
+    // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction`: no sight
+    // (underground), Groupable.
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
     armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
-    // placed on sloped tiles".
+    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles.
     needs_flat_ground: false,
     structure: Some(StructureDef {
-        // Not given (plan decision T29): AAAA, since none of its sides has a function.
+        // Not given: AAAA, since none of its sides has a function.
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
@@ -47,8 +45,8 @@ pub(crate) const ORBITAL_COMMAND_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 3,     // Tier Requirement - 3
     cost: 250,   // Cost 250 Space Crystals
     frames: 640, // Build Time 640 frames (40 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
-    // Rule applies to every expansion (starts at 10%, grows with progress)".
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
+    // expansion.
     start_hp: 0.1,
 };
 

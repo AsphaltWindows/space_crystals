@@ -3,12 +3,12 @@ use ::serde::Deserialize;
 use ::serde::de::IntoDeserializer;
 use ::serde::de::value::{Error as ValueError, U32Deserializer};
 
-/// The types that hold units: every exit opposite its entrance (design change 0347 point 1), and what
-/// `defs_are_consistent` checks of their holds and their occupants' fire.
+/// The types that hold units: every exit opposite its entrance, and what `defs_are_consistent` checks of their holds
+/// and their occupants' fire.
 mod holds;
 /// The types that research: what `defs_are_consistent` checks of them.
 mod research;
-/// The defs as plain data: every def through JSON and back (plan decision T54).
+/// The defs as plain data: every def through JSON and back.
 mod serde;
 
 /// Every variant, found through serde's derived `Deserialize`, which accepts a unit
@@ -67,7 +67,6 @@ fn every_kind_keeps_its_place_and_name() {
         "RecruitmentHall",
         "Storage",
         "Armory",
-        // Slice M5-G2 (plan decision T69): the Cults' other kinds.
         "Gunworks",
         "Garrison",
         "ChopShop",
@@ -83,13 +82,10 @@ fn every_kind_keeps_its_place_and_name() {
         "Sparrow",
         "HandOfHeaven",
         "PrayerMobile",
-        // Slice M5-N9.
         "CareerCampus",
         "FieldEngineer",
-        // Slice M5-K.
         "Arsenal",
         "Rocketman",
-        // Slice M6-GK (design change 0366, plan decision T84): the GDO's other kinds.
         "Factory",
         "Airfield",
         "AdvancedMechanics",
@@ -113,7 +109,6 @@ fn every_kind_keeps_its_place_and_name() {
         "OperatorDrone",
         "SupplyChopper",
         "Mine",
-        // Slice M6-SK (plan decision T84): the Syndicate's kinds of design change 0367.
         "Vault",
         "VehicleAssembly",
         "Forge",
@@ -153,7 +148,7 @@ fn defs_are_consistent() {
                     w.is_finite() && w > 0.0 && h.is_finite() && h > 0.0,
                     "{name}: {w}×{h} su"
                 );
-                // And the mine, "closer to a permanently deployed unit".
+                // And the mine is closer to a permanently deployed unit.
                 assert!(
                     matches!(def.category, Category::Unit | Category::Mine),
                     "{name}: only units and mines have silhouettes"
@@ -168,8 +163,8 @@ fn defs_are_consistent() {
             Some(hp) => assert!(def.destructible && hp.is_finite() && hp > 0.0, "{name}: max HP {hp}"),
             None => assert!(!def.destructible, "{name}: destructible without max HP"),
         }
-        // `systems/combat.md > Shields > MaxShields`: "Colonists units/buildings only; defined per-entity alongside
-        // MaxHP".
+        // `systems/combat.md > Shields > MaxShields`: Colonists units and buildings only, defined per entity alongside
+        // MaxHP.
         let colonists = def.faction == Some(Faction::Colonists);
         assert_eq!(def.max_shields.is_some(), colonists, "{name}: MaxShields");
         if let Some(shields) = def.max_shields {
@@ -194,8 +189,9 @@ fn defs_are_consistent() {
             assert_eq!(def.armor, Armor::NONE, "{name}: resources have no armour");
         }
         if def.category == Category::Mine {
-            // `factions/gdo/units/twister.md > Mines`: a Twister's, which "enemies can attack and kill", and
-            // its owner "can select", "like a unit".
+            // `factions/gdo/units/twister.md > Mines`: a Twister's mine, which enemies can attack and kill, and its
+            // owner can
+            // select, like a unit.
             assert_eq!(def.faction, Some(Faction::Gdo), "{name}: the GDO's mine");
             assert!(def.destructible && def.selectable, "{name}: a mine");
         }
@@ -239,8 +235,8 @@ fn defs_are_consistent() {
 
 /// `defs_are_consistent` for a structure type. Every structure so far is a destructible building of a faction, on
 /// whole tiles of flat ground (`core/map.md > Elevation > Structures only on flat terrain`) but for the underground
-/// ones, whose footprint its symmetry type allows (`core/entities.md > Structure Type`: only
-/// ABAB, ABAC and ABCD may be oblong; AAAA "requires for Height and Width to be equal").
+/// ones, whose footprint its symmetry type allows (`core/entities.md > Structure Type`): only ABAB, ABAC and ABCD may
+/// be oblong.
 fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
     let name = def.name;
     let (w, h) = def.tile_size().expect("structures are tile-based");
@@ -254,8 +250,8 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
     }
     assert!(def.destructible && def.max_hp.is_some(), "{name}: destructible");
     assert!(def.faction.is_some(), "{name}: structures belong to a faction");
-    // The underground structures (plan decision T32) are the Syndicate's expansions, which "may be placed on sloped
-    // tiles"; every other structure stands on flat ground.
+    // The underground structures are the Syndicate's expansions, which may be placed on sloped tiles; every other
+    // structure stands on flat ground.
     assert_eq!(def.needs_flat_ground, !structure.underground, "{name}: flat ground");
     assert!(
         !structure.underground || def.faction == Some(Faction::Syndicate),
@@ -276,7 +272,7 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
         !structure.seeds_build_area || def.faction == Some(Faction::Gdo),
         "{name}: seeds a build area"
     );
-    // The Colonists have neither Power nor a build area (plan decision T21, `defs/colonists.rs`).
+    // The Colonists have neither Power nor a build area (`defs/colonists.rs`).
     if def.faction == Some(Faction::Colonists) {
         assert_eq!(
             (structure.power, structure.build_radius_extension),
@@ -286,8 +282,8 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
     }
     // `Constructs`, and the Beacon's Warp In list (`factions/colonists/economy.md > Warp In > Constructs List`):
     // buildings of the type's own faction, each listed once, each taking time, and short enough for their progress in
-    // fixed point (`crate::construction`). A type has one list or the other (plan decision T14): the Beacon warps
-    // in, it is no GDO-style constructor. Nothing warps in a Beacon ("every structure other than the Beacon itself").
+    // fixed point (`crate::construction`). A type has one list or the other: the Beacon warps in, it is no GDO-style
+    // constructor. Nothing warps in a Beacon.
     assert!(
         structure.constructs.is_empty() || structure.warp_in.is_empty(),
         "{name}: constructs and warps in"
@@ -312,9 +308,10 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
     }
     // `Produces`: units of the producer's own faction, each listed once, each taking time, out of sides its
     // SymmetryType has: a `Side` rule's letter names exactly one side (the Barracks' B), a `Sides` rule's several (the
-    // Recruitment Hall's four A sides, slice M5-C), each open letter of a `Centre` rule at least one (plan decision
-    // T19; the portals' energy doorway, design change 0145), a `Runway`'s two ends one each. A producer that recruits by itself has one recipe, what
-    // it recruits, and an area at least as large as its footprint (plan decision T57).
+    // Recruitment Hall's four A sides), each open letter of a `Centre` rule at least one (the portals' energy doorway),
+    // a
+    // `Runway`'s two ends one each. A producer that recruits by itself has one recipe, what it recruits, and an area at
+    // least as large as its footprint.
     if let Some(production) = &structure.production {
         let letters = structure.symmetry.letters();
         let count = |letter| letters.iter().filter(|&&l| l == letter).count();
@@ -376,8 +373,9 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
             }
         }
         // A default rally point lies out of the middle of the exit side (`production::default_rally`,
-        // `core/entities.md > Entrance and exit > Exit Doorway` point 7): a type with one has one exit side, and makes
-        // the units it is for, "wheeled or tracked vehicles".
+        // `core/entities.md > Entrance and exit > Exit Doorway`): a type with one has one exit side, and makes the
+        // units it
+        // is for, wheeled or tracked vehicles.
         if let Some(out) = production.default_rally {
             assert!(
                 matches!(production.exits, ExitRule::Side(_)) && out > 0,
@@ -422,10 +420,9 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
 }
 
 /// `defs_are_consistent` for the attack of a unit type or of a structure type named `name` (`StructureDef::attack`,
-/// The Laser Turret's). `systems/combat.md > AttackType`: "ProjectileSpeed - number (HeadDisjointed /
-/// DoublyDisjointed only)", which both require (`systems/combat.md > HeadDisjointed`, `systems/combat.md >
-/// DoublyDisjointed`: "RequiresProjectileSpeed - true"); the Grenadier's grenade is the first. An area
-/// attack's circle has a radius.
+/// The Laser Turret's). `systems/combat.md > AttackType`: HeadDisjointed and DoublyDisjointed attacks require a
+/// ProjectileSpeed (`systems/combat.md > HeadDisjointed`, `systems/combat.md > DoublyDisjointed`); the Grenadier's
+/// grenade is the first. An area attack's circle has a radius.
 fn attack_is_consistent(name: &str, attack: &AttackAttrs) {
     let flies = matches!(
         attack.attack_type,
@@ -443,8 +440,8 @@ fn attack_is_consistent(name: &str, attack: &AttackAttrs) {
 }
 
 /// `defs_are_consistent` for a TechPrerequisite, a structure type's, or the "Requires" of a recipe of `def`'s, gating
-/// `gated` (`core/tech_and_research.md > Tech Prerequisites`, slice M4-K): structure types of `def`'s own faction (one
-/// rule for every faction, plan decision T37), each listed once, none the type it gates.
+/// `gated` (`core/tech_and_research.md > Tech Prerequisites`): structure types of `def`'s own faction (one rule for
+/// every faction), each listed once, none the type it gates.
 fn requires_are_consistent(def: &ObjectDef, gated: ObjectKind, requires: &[ObjectKind]) {
     let name = def.name;
     for (i, &required) in requires.iter().enumerate() {
@@ -460,7 +457,7 @@ fn requires_are_consistent(def: &ObjectDef, gated: ObjectKind, requires: &[Objec
     }
 }
 
-/// `defs_are_consistent` for a structure's tier table (plan decision T39): only the Tunnel has one, a surface structure
+/// `defs_are_consistent` for a structure's tier table: only the Tunnel has one, a surface structure
 /// (`factions/syndicate/tunnels.md > Tunnel > Tiers`). Its tiers are 1 to 3, each with more MaxHP, a wider Tunnel Area
 /// and at least the transit of the tier below, infantry from Tier 1; its type's MaxHP is that of Tier 1, the tier a
 /// Tunnel starts at.
@@ -498,13 +495,12 @@ fn tunnel_is_consistent(def: &ObjectDef, structure: &StructureDef) {
     }
 }
 
-/// The unit types that can't move, immobile by their defs (plan decision T87: "The deployed kind is immobile by its
-/// def, so "can't move" and "never yields" follow from the existing rules"): a MaxSpeed of 0, and a ReverseMaxSpeed of
-/// 0 for a model that has one, so that `Mover::can_move` answers false. Slice M6-GK's deployed Artillery Rig
-/// (`factions/gdo/units/artillery_rig.md > Modes`: "**Deployed:** cannot move") and slice M6-SK's deployed Laser
-/// Battery (`factions/syndicate/units/laser_battery.md > Deploy (ability)`: "**Deployed**: **cannot move**"), in the
-/// registry's order. A named list until the pairs' deploying exists: slices M6-GA and M6-SL may replace it by a rule
-/// read from `UnitDef::vehicle_deploy` (the kind a deploy leads into).
+/// The unit types that can't move, immobile by their defs: a MaxSpeed of 0, and a ReverseMaxSpeed of 0 for a model
+/// that has one, so that `Mover::can_move` answers false. The deployed Artillery Rig
+/// (`factions/gdo/units/artillery_rig.md > Modes`) and the deployed Laser Battery
+/// (`factions/syndicate/units/laser_battery.md > Deploy (ability)`), in the registry's order. A named list until the
+/// pairs' deploying exists: it may be replaced by a rule read from `UnitDef::vehicle_deploy` (the kind a deploy leads
+/// into).
 const IMMOBILE: &[ObjectKind] = &[ObjectKind::ArtilleryRigDeployed, ObjectKind::LaserBatteryDeployed];
 
 /// `defs_are_consistent` for a unit type: its movement attributes are its base's model, and it has a collision box. It
@@ -524,9 +520,8 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
     } else {
         assert!(speed.is_finite() && speed > 0.0, "{name}: max speed {speed}");
     }
-    // `systems/units.md > TurretAttributes`: "Only present on units whose UnitBase has CanHaveTurret = true; a unit
-    // of such a base may still have TurretAttributes = None (no turret)": the HoverVehicle
-    // can carry one, and the Drone has none.
+    // `systems/units.md > TurretAttributes`: only present on units whose UnitBase has CanHaveTurret = true, which may
+    // still have no turret: the HoverVehicle can carry one, and the Drone has none.
     assert!(
         unit.turret.is_none() || base.can_have_turret,
         "{name}: a turret on a base that can't carry one"
@@ -539,8 +534,8 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
     );
     // Each faction's army cost belongs to its own units: the GDO's UnitControlCost (`factions/gdo/overview.md > Unit
     // Control`), the Syndicate's TunnelSpaceCost (`factions/syndicate/tunnels.md`), the Colonists' BeaconCapacityCost
-    // (`factions/colonists/overview.md > Beacon Capacity`). The Cults' Unit Control cost, the Recruits a unit takes,
-    // is kept in the GDO's field (plan decision T55; `factions/cults/overview.md > CultsResources > Unit Control`).
+    // (`factions/colonists/overview.md > Beacon Capacity`). The Cults' Unit Control cost, the Recruits a unit takes, is
+    // kept in the GDO's field (`factions/cults/overview.md > CultsResources > Unit Control`).
     let of = |faction| def.faction == Some(faction);
     assert_eq!(
         unit.unit_control_cost.is_some(),
@@ -557,8 +552,8 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
         of(Faction::Colonists),
         "{name}: BeaconCapacityCost"
     );
-    // `systems/combat.md > FullyConnected > Melee`: "Short reach: 8 space units for all melee attacks", the one
-    // placeholder Range of every melee attack, and nothing nearer to keep out.
+    // `systems/combat.md > FullyConnected > Melee`: the one placeholder Range of every melee attack, and nothing nearer
+    // to keep out.
     if let Some(attack) = &unit.attack
         && attack.attack_type == AttackType::FullyConnected(FullyConnectedSubtype::Melee)
     {
@@ -582,8 +577,8 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
         assert_eq!(back, Some(conversion), "{name}: its other form's conversion");
         assert!(conversion.ticks >= 1, "{name}: {conversion:?}");
     }
-    // So does a unit with a Riot Shield, whose two forms are its lowered and its raised type (design change 0173,
-    // `crate::toggle`); raising or lowering it takes time.
+    // So does a unit with a Riot Shield, whose two forms are its lowered and its raised type (`crate::toggle`); raising
+    // or lowering it takes time.
     if let Some(shield) = unit.riot_shield {
         let other = crate::toggle::other([shield.lowered, shield.raised], def.kind)
             .unwrap_or_else(|| panic!("{name}: not one of its shield's types"));
@@ -621,9 +616,8 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
             "{name}: its tether {tether:?}"
         );
     }
-    // A vehicle deploy (`crate::vehicle_deploy`) leads into a unit type of its faction whose own leads back, a
-    // pair of types (slice M6-GP's site arm will lead a unit into a structure); it takes time, short enough for its
-    // progress in fixed point (`crate::progress`).
+    // A vehicle deploy (`crate::vehicle_deploy`) leads into a unit type of its faction whose own leads back, a pair of
+    // types; it takes time, short enough for its progress in fixed point (`crate::progress`).
     if let Some(deploy) = unit.vehicle_deploy {
         let into = deploy.into.def();
         let back = into.unit.as_ref().and_then(|unit| unit.vehicle_deploy);
@@ -669,11 +663,8 @@ fn only_a_plate_and_a_patch_may_overlap() {
     }
 }
 
-/// `systems/units.md > Air Collision > SeparationRadius`: "per unit type, circular, the distance at which
-/// air-to-air repulsion activates. Must be larger than the unit's Silhouette": every air unit has one, and no other
-/// unit has one. It is larger than the Silhouette's longer side, as design change 0405 reads the rule ("it must
-/// exceed the 40 su Silhouette", the Sparrow's raised from 32 to 48 su); slice M5-H1 had read it as a circle that holds
-/// the Silhouette, longer than its half-diagonal, which 32 su was.
+/// `systems/units.md > Air Collision > SeparationRadius`: every air unit has one, and no other unit has one. It is
+/// larger than the Silhouette's longer side.
 #[test]
 fn air_units_keep_apart_by_a_circle_round_their_silhouette() {
     for &kind in ObjectKind::ALL {

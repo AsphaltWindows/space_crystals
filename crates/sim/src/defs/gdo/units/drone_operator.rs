@@ -1,11 +1,10 @@
-//! The Drone Operator — `factions/gdo/units/drone_operator.md`: "GDO specialist
-//! infantry, trained at the Barracks once the player owns a Career Campus. Carries explosive suicide drones, launches
-//! them one at a time and pilots them into enemies." Its drone is a kind of its own ([`OPERATOR_DRONE`]: "The drone is
-//! a separate flying unit **controlled directly by the player**"), named "Drone" as the design names it, its kind
-//! `OperatorDrone` beside the Colonists' `Drone` (plan decision T84). Their numbers are the design's "Placeholder
-//! stats". The operator's drone stock, which Build Drone fills and Launch Drone spends
-//! (`UnitDef::stock`, `crate::stock`), the drone's explosion (its attack) and its leash and battery (`UnitDef::tether`,
-//! `crate::tether`), and the operator's Barracks entry ([`RECIPE`], in the Barracks' `production` since slice M6-GD).
+//! The Drone Operator — `factions/gdo/units/drone_operator.md`: the GDO's specialist infantry, trained at the Barracks
+//! once the player owns a Career Campus, which carries explosive suicide drones, launches them one at a time and pilots
+//! them into enemies. Its drone is a kind of its own ([`OPERATOR_DRONE`]): a separate flying unit controlled directly
+//! by the player, named "Drone" as the design names it, its kind `OperatorDrone` beside the Colonists' `Drone`. Their
+//! numbers are the design's "Placeholder stats". The operator's drone stock, which Build Drone fills and Launch Drone
+//! spends (`UnitDef::stock`, `crate::stock`), the drone's explosion (its attack) and its leash and battery
+//! (`UnitDef::tether`, `crate::tether`), and the operator's Barracks entry ([`RECIPE`]).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -36,8 +35,8 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry, // "LightInfantry"
-        // "MaxSpeed 4 su/frame": UnitBaseAttributes[LightInfantry] (TurnRate 180°/frame, infinite acceleration and
-        // deceleration, RuggedTerrainDefenseBonus 50%), as the Peacekeeper's.
+        // UnitBaseAttributes[LightInfantry] (TurnRate 180°/frame, infinite acceleration and deceleration,
+        // RuggedTerrainDefenseBonus 50%), as the Peacekeeper's.
         movement: MovementAttrs::TurnRate {
             turn_rate: PI,
             acceleration: None,
@@ -60,11 +59,9 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/units/drone_operator.md > Placeholder stats`: "Drone (designer placeholders, 2026-11-26; Q0155):
-/// UnitBase **HoverCraft**; **Unit Control 0** (it is spent like ammunition); PointArmor 0, FullArmor 0; **Groupable
-/// true** (several drones can be flown as one group). Air unit 24x24; MaxHP 30; top speed 10 su/frame [...]; SightRange
-/// 5". Its explosion, its attack, used once ("**AoE** (user, 2026-11-27), Damage **150** total, AoERadius **48
-/// su**, melee range"), and its leash and battery (`> Drone limits — how a drone ends`).
+/// `factions/gdo/units/drone_operator.md > Placeholder stats`: the drone (designer placeholders): UnitBase HoverCraft;
+/// Unit Control 0 (it is spent like ammunition); no armour; Groupable (several drones can be flown as one group); an
+/// air unit. Its explosion, its attack, used once, and its leash and battery (`> Drone limits — how a drone ends`).
 pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
     kind: ObjectKind::OperatorDrone,
     name: "Drone",
@@ -72,7 +69,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
     category: Category::Unit,    // "a separate flying unit"
     footprint: Footprint::Silhouette { w: 24.0, h: 24.0 }, // Air unit 24x24
     selectable: true,            // "the player clicks the drone (or uses its portrait) to fly it"
-    // "The drone **can be shot down**".
+    // The drone can be shot down.
     destructible: true,
     groupable: true,    // **Groupable true**
     sight_range: 5.0,   // SightRange 5
@@ -81,20 +78,21 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft, // UnitBase **HoverCraft**
-        // "top speed 10 su/frame (DragMovement ForwardAcceleration 0.9, OmniDirectionalAcceleration 0.1, DragRatio
-        // 0.1, TurnRate 10°/frame, as the Supply Chopper; Q0154)".
+        // DragMovement, as the Supply Chopper's.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.9,
             omni_directional_acceleration: 0.1,
             drag_ratio: 0.1,
             turn_rate: 10.0 * PI / 180.0,
         },
-        // `> Launching and piloting`: "**Detonation:** the drone behaves like a combat unit with a **melee-range attack
-        // that it can use only once** — the attack is its explosion. It takes normal Attack orders and attacks like any
-        // melee unit; using its attack destroys it" (`crate::combat`: the blast is centred on the drone).
+        // `> Launching and piloting`, Detonation: the drone behaves like a combat unit with a melee-range attack that
+        // it can
+        // use only once: the attack is its explosion. It takes normal Attack orders and attacks like any melee unit;
+        // using its
+        // attack destroys it (`crate::combat`: the blast is centred on the drone).
         attack: Some(AttackAttrs {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Melee), // "melee range"
-            // "**Explosion targets ground units only** (TargetDomain: Ground) — the drone cannot attack air units."
+            // The explosion targets ground units only (TargetDomain: Ground): the drone cannot attack air units.
             target_domain: TargetDomain::Ground,
             target_type: TargetType::AoE {
                 radius: 48.0 / SU_PER_GU, // AoERadius **48 su** (design change 0368: "the drone's explosion is AoE")
@@ -115,9 +113,9 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
         }),
         unit_control_cost: Some(0), // **Unit Control 0** (it is spent like ammunition)
         // **Placeholder (Q0181)**: SeparationRadius 32 su, its Silhouette's side and 8 su, as the Sparrow's and the
-        // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`: "Must be larger than the unit's Silhouette").
+        // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`).
         separation_radius: Some(32.0),
-        // `> Drone limits — how a drone ends` and `> Placeholder stats` (design change 0421, answering Q0155).
+        // `> Drone limits — how a drone ends` and `> Placeholder stats`.
         tether: Some(TetherDef {
             leash: 8.0,   // "**leash range 8 grid units**, measured **edge to edge** like ranges"
             battery: 320, // "**battery 20 s** (320 frames)"
@@ -128,10 +126,9 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
 };
 
 /// `factions/gdo/structures/barracks.md > Produces`, and `> Placeholder stats` of
-/// `factions/gdo/units/drone_operator.md`: "trained at the Barracks on **R** [...] Cost: Barracks, 100 Space
-/// Crystals **+ 1 Supply** (user, 2026-11-26; was 2), 160 frames", behind its Unit Prerequisite,
-/// "TechPrerequisite - player owns at least one Career Campus". In the Barracks' `production` since slice M6-GD, which
-/// built the Supply cost (`Recipe::supplies`: "paid with the crystals when queued", `sim/producers/queuing.rs`).
+/// `factions/gdo/units/drone_operator.md`:
+/// trained at the Barracks, behind its Unit Prerequisite, a Career Campus. The Supply cost is paid with the crystals
+/// when queued (`Recipe::supplies`, `sim/producers/queuing.rs`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::DroneOperator,
     cost: 100,

@@ -1,6 +1,6 @@
-//! The GDO's kinds as a whole: every one of the design's is in the registry, and the ones of design change 0366
-//! that no player makes yet are made by nothing until their slices (plan decision T84). The rules every kind follows
-//! are in `defs_are_consistent` (`defs/tests.rs`), and each kind's own numbers in its module's test.
+//! The GDO's kinds as a whole: every one of the design's is in the registry, and the ones that no player makes yet are
+//! made by nothing. The rules every kind follows are in `defs_are_consistent` (`defs/tests.rs`), and each kind's own
+//! numbers in its module's test.
 
 use std::collections::BTreeSet;
 
@@ -14,7 +14,7 @@ const GDO_DESIGN: &str = concat!(
     "/../../artifacts/designer/design/factions/gdo"
 );
 
-/// Slice M6-GK's kinds, design change 0366's, in the registry's order (`factions/gdo/structures/*.md`,
+/// The kinds added after the first ones, in the registry's order (`factions/gdo/structures/*.md`,
 /// `factions/gdo/economy.md > SupplyTower`, `factions/gdo/units/*.md`, `factions/gdo/units/twister.md > Mines`).
 const NEW: [ObjectKind; 23] = [
     ObjectKind::Factory,
@@ -62,7 +62,7 @@ fn titles(folder: &str) -> BTreeSet<String> {
     names
 }
 
-/// A design heading's name as its kind's name: "ExtractionFacility" is "Extraction Facility".
+/// A design heading's name as its kind's name: `ExtractionFacility` is "Extraction Facility".
 fn spelt(title: &str) -> String {
     let mut name = String::new();
     for (i, c) in title.char_indices() {
@@ -89,12 +89,12 @@ fn economy_buildings() -> BTreeSet<String> {
     names
 }
 
-/// Every kind of the GDO's design, the M1 to M5 kinds, then slice M6-GK's ([`NEW`], plan decision T84). The list is
-/// complete: every structure of `factions/gdo/structures/` and every economy building of `factions/gdo/economy.md`
-/// has its kind, and so has every unit of `factions/gdo/units/`, with the second types of three of them, Peacekeeper
-/// (Shielded), Artillery Rig (Deployed) (`factions/gdo/units/artillery_rig.md > Modes`) and the
-/// Drone Operator's drone (`factions/gdo/units/drone_operator.md > Placeholder stats`), and the Twister's mine
-/// (`factions/gdo/units/twister.md > Mines`). No other GDO kind exists.
+/// Every kind of the GDO's design, the first ones, then [`NEW`]. The list is complete: every structure of
+/// `factions/gdo/structures/` and every economy building of `factions/gdo/economy.md` has its kind, and so has every
+/// unit of `factions/gdo/units/`, with the second types of three of them, Peacekeeper (Shielded), Artillery Rig
+/// (Deployed) (`factions/gdo/units/artillery_rig.md > Modes`) and the Drone Operator's drone
+/// (`factions/gdo/units/drone_operator.md > Placeholder stats`), and the Twister's mine (`factions/gdo/units/twister.md
+/// > Mines`). No other GDO kind exists.
 #[test]
 fn the_gdo_kinds_are_every_designed_one() {
     let gdo: Vec<ObjectKind> = (ObjectKind::ALL.iter().copied())
@@ -114,7 +114,7 @@ fn the_gdo_kinds_are_every_designed_one() {
         ObjectKind::Rocketman,
     ];
     assert_eq!(gdo, [&before[..], &NEW[..]].concat());
-    // Together, after the Rocketman, the registry's last kind before them (slice M6-SK's kinds follow them).
+    // Together, after the Rocketman, the registry's last kind before them.
     let first = ObjectKind::Rocketman as usize + 1;
     assert_eq!(&ObjectKind::ALL[first..first + NEW.len()], NEW);
     let named = |category: Category| -> BTreeSet<String> {
@@ -131,15 +131,13 @@ fn the_gdo_kinds_are_every_designed_one() {
     assert_eq!(named(Category::Mine), BTreeSet::from(["Mine".to_owned()]));
 }
 
-/// The kinds of [`NEW`] that a slice since M6-GK has made live, each with the kind whose list makes it, in the order
-/// the slices landed: the Barracks' Drone Operator, and its drone, which the operator's stock launches
-/// (`UnitDef::stock`); the Deployment Center's Radar Station and Defense System, and the Defense System's
-/// Missile Turret; the Deployment Center's Factory, Advanced Mechanics and Industrial Powerplant, and the
-/// Factory's Raptor and Twister; the Airfield's Hornet; the Factory's Artillery Rig, and each of its
-/// two types, which the other's vehicle deploy leads into (`UnitDef::vehicle_deploy`); the Deployment
-/// Center's Airfield; the Deployment Center's Propulsion Labs and the Airfield's Dragonfly; the Deployment
-/// Center's Supply Tower, and the Supply Tower's Supply Chopper, which it produces and comes with
-/// (`StructureDef::supply_tower`).
+/// The kinds of [`NEW`] that are live, each with the kind whose list makes it: the Barracks' Drone Operator, and its
+/// drone, which the operator's stock launches (`UnitDef::stock`); the Deployment Center's Radar Station and Defense
+/// System, and the Defense System's Missile Turret; the Deployment Center's Factory, Advanced Mechanics and Industrial
+/// Powerplant, and the Factory's Raptor and Twister; the Airfield's Hornet; the Factory's Artillery Rig, and each of
+/// its two types, which the other's vehicle deploy leads into (`UnitDef::vehicle_deploy`); the Deployment Center's
+/// Airfield; the Deployment Center's Propulsion Labs and the Airfield's Dragonfly; the Deployment Center's Supply
+/// Tower, and the Supply Tower's Supply Chopper, which it produces and comes with (`StructureDef::supply_tower`).
 const LIVE: &[(ObjectKind, ObjectKind)] = &[
     (ObjectKind::Barracks, ObjectKind::DroneOperator),
     (ObjectKind::DroneOperator, ObjectKind::OperatorDrone),
@@ -207,11 +205,11 @@ fn made() -> Vec<(ObjectKind, ObjectKind)> {
     made
 }
 
-/// T69's rule, for plan decision T84: no live list makes a kind of slice M6-GK's (no `constructs`, `production`,
-/// `builds` or menu entry goes live with the kinds) until its slice makes it live ([`LIVE`]), and the entries that will
-/// are held, each once, in [`PLANNED_RECIPES`]: a GDO maker's, for a kind of slice M6-GK's, every one of them but
-/// those made live, the Outpost (deployed of a Prospector, `factions/gdo/units/prospector.md`) and the mine (laid by a
-/// Twister), which no recipe makes. Each live kind is made by its maker's list.
+/// No live list makes a kind of [`NEW`] until it is live ([`LIVE`]: no `constructs`, `production`, `builds` or menu
+/// entry goes live with the kinds), and the entries that will are held, each once, in [`PLANNED_RECIPES`]: a GDO
+/// maker's, for a kind of [`NEW`], every one of them but those made live, the Outpost (deployed of a Prospector,
+/// `factions/gdo/units/prospector.md`) and the mine (laid by a Twister), which no recipe makes. Each live kind is made
+/// by its maker's list.
 #[test]
 fn no_new_kind_is_made_yet() {
     for (maker, kind) in made() {

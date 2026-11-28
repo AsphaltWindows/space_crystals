@@ -7,17 +7,17 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/gunner.md`: "the Cults' heavier-hitting combat infantry, trained from a Recruit at the
-/// Armory", which "Shares the Militant's physical profile but trades air targeting and attack speed for a longer-range,
-/// harder-hitting ground attack that **can miss**". The first kind with a MinRange: a target
-/// nearer than 2 grid units is too close to fire at (`systems/controls/command_behaviors.md > AttackingObject > Target
-/// inside MinRange`, slice M3-L2's code, `crate::orders`). The Armory trains it of a Recruit (slice M5-F2's pool
-/// training) for a player who owns a Gunworks (slice M5-G2: the Armory's recipe requires one).
+/// `factions/cults/units/gunner.md`: the Cults' heavier-hitting combat infantry, trained from a Recruit at the Armory,
+/// which shares the Militant's physical profile but trades air targeting and attack speed for a longer-range,
+/// harder-hitting ground attack that can miss. The first kind with a MinRange: a target nearer than 2 grid units is too
+/// close to fire at (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`,
+/// `crate::orders`). The Armory trains it of a Recruit for a player who owns a Gunworks (the Armory's recipe requires
+/// one).
 ///
-/// Its attack is TailDisjointed (slice M5-O3, `crate::combat::phases`): "the target's position is locked at the end of
-/// Aiming and the shot lands there at the end of Firing, so a target that moves during the Firing phase is missed,
-/// and whatever unit stands at the spot then is hit instead (any owner)". It may attack the ground
-/// (`crate::orders::attack_ground`), and keeps firing there until another order.
+/// Its attack is TailDisjointed (`crate::combat::phases`): the target's position is locked at the end of Aiming and the
+/// shot lands there at the end of Firing, so a target that moves during the Firing phase is missed, and whatever unit
+/// stands at the spot then is hit instead (any owner). It may attack the ground (`crate::orders::attack_ground`), and
+/// keeps firing there until another order.
 pub(crate) const GUNNER: ObjectDef = ObjectDef {
     kind: ObjectKind::Gunner,
     name: "Gunner",
@@ -46,33 +46,34 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
         rugged_terrain_defense_bonus: Some(0.5), // RuggedTerrainDefenseBonus: 50%
         turret: None,                            // TurretAttributes - None
         attack: Some(AttackAttrs {
-            // AttackType: TailDisjointed (user, 2026-11-26; was FullyConnected; design change 0304, "All numbers are
-            // unchanged"): "the target's position is locked at the end of Aiming and the shot lands there at the end of
-            // Firing". CanTargetGround: true (derived, `crate::combat::can_target_ground`).
+            // AttackType: TailDisjointed (`systems/combat.md > AttackType`): the target's position is locked at the end
+            // of Aiming
+            // and the shot lands there at the end of Firing. CanTargetGround: true (derived,
+            // `crate::combat::can_target_ground`).
             attack_type: AttackType::TailDisjointed,
             target_domain: TargetDomain::Ground,   // TargetDomain: Ground
             target_type: TargetType::SingleTarget, // TargetType: SingleTarget
             damage: 16.0,                          // Damage: 16
             range: 5.0,                            // Range: 5 grid units
             min_range: 2.0,                        // MinRange: 2 (grid units)
-            // No projectile: "Visually still an instant gunshot" (`systems/combat.md > AttackType`: "ProjectileSpeed -
-            // number (HeadDisjointed / DoublyDisjointed only)").
+            // No projectile: visually still an instant gunshot (`systems/combat.md > AttackType`).
             projectile_speed: None,
             aim_ticks: 4, // AimDuration: 4 frames
-            // FiringDuration: 4 frames (design change 0333, answering Q0126: "was 2, too short for anything to leave
-            // the spot; at 4 a walking infantry unit can step off it").
+            // FiringDuration: 4 frames, long enough for a walking infantry unit to step off the spot.
             firing_ticks: 4,
-            // CooldownDuration: 6 frames (design change 0333: "was 8, shortened by the same 2 frames so the rate of
-            // fire is unchanged; designer placeholder").
+            // CooldownDuration: 6 frames, so that the rate of fire is the same as with a shorter FiringDuration
+            // (designer
+            // placeholder).
             cooldown_ticks: 6,
             reload_ticks: 8, // ReloadDuration: 8 frames
             surge: None,
         }),
-        // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: "A trained unit's Unit Control cost
-        // equals the number of Recruits consumed to produce it": one, the Recruit an Armory trains it from
-        // (`factions/cults/structures/armory.md > Training`; plan decision T55).
+        // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: a trained unit's Unit Control cost
+        // equals
+        // the number of Recruits consumed to produce it: one, the Recruit an Armory trains it from
+        // (`factions/cults/structures/armory.md > Training`).
         unit_control_cost: Some(1),
-        // `factions/cults/augmentation.md > Increments`: "Armed infantry (Militant, Gunner)".
+        // `factions/cults/augmentation.md > Increments`: armed infantry (Militant, Gunner).
         augmentable: Some(Augmentable { unarmed: false }),
         ..UnitDef::NONE
     }),
@@ -87,9 +88,8 @@ mod tests {
     use crate::defs::cults::tests::{assert_infantry, timings};
 
     /// The Militant's body (LightInfantry, 24×24, MaxHP 40, no armour, SightRange 5, MaxSpeed 4) with its gun:
-    /// TailDisjointed, so it can target the ground, ground only, single target, 16 damage from 2
-    /// to 5 grid units, no projectile, one shot every 22 frames (Aim 4, Fire 4, Cooldown 6, Reload 8: design change
-    /// 0333, the rate of fire unchanged); Unit Control 1.
+    /// TailDisjointed, so it can target the ground, ground only, single target, 16 damage from 2 to 5 grid units, no
+    /// projectile, one shot every 22 frames (Aim 4, Fire 4, Cooldown 6, Reload 8); Unit Control 1.
     #[test]
     fn the_gunner_follows_the_design() {
         let attack = assert_infantry(ObjectKind::Gunner);
@@ -109,8 +109,8 @@ mod tests {
         assert_eq!(ObjectKind::Gunner.def().name, "Gunner");
     }
 
-    /// "Shares the Militant's physical profile": the two are the same unit but for their kind, their name and their
-    /// attack.
+    /// The Gunner shares the Militant's physical profile: the two are the same unit but for their kind, their name and
+    /// their attack.
     #[test]
     fn the_gunner_has_the_militants_body() {
         let (militant, gunner) = (ObjectKind::Militant.def(), ObjectKind::Gunner.def());

@@ -7,11 +7,10 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/armory.md`: the "Training building where Recruits are converted into combat units".
-/// Its pool of Recruits (`> InternalRecruitCapacity - 10`, `> Eject All`) is its `holds` (slice M5-F1,
-/// `crate::holding`), its training (`> Training`) its `production`, of the Recruits inside (slice M5-F2,
-/// `sim/producers/pool.rs`), and Recruits build it from outside ([`ARMORY_SITE`], slice M5-E), its TechPrerequisite
-/// checked as the Build is given (`Sim::check_build`).
+/// `factions/cults/structures/armory.md`: the training building where Recruits are converted into combat units. Its
+/// pool of Recruits (`> InternalRecruitCapacity - 10`, `> Eject All`) is its `holds` (`crate::holding`), its training
+/// (`> Training`) its `production`, of the Recruits inside (`sim/producers/pool.rs`), and Recruits build it from
+/// outside ([`ARMORY_SITE`]), its TechPrerequisite checked as the Build is given (`Sim::check_build`).
 pub(crate) const ARMORY: ObjectDef = ObjectDef {
     kind: ObjectKind::Armory,
     name: "Armory",
@@ -36,14 +35,15 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Training`: "Training is queueable and serial — orders are processed one at a time, in the order queued";
-        // "the trained unit exits from the exit side" (`> ExitSide - opposite short side (C)`), as the units it holds do
-        // (`holds`). Of the Recruits inside (slice M5-F2, `sim/producers/pool.rs`), so it recruits nothing.
+        // `> Training`: training is queueable and serial, and the trained unit exits from the exit side (`> ExitSide -
+        // opposite short side (C)`), as the units it holds do (`holds`). Of the Recruits inside
+        // (`sim/producers/pool.rs`), so
+        // it recruits nothing.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
-            // In the KindMenus' order (`> ObjectInterfaceState[Armory]`: "**Q: Train Militant**, **W: Train Gunner**").
+            // In the KindMenus' order (`> ObjectInterfaceState[Armory]`).
             recipes: &[
-                // "**Militant** (SpaceCrystalsCost: 20, TrainingTime: 32 frames)"
+                // The Militant: its SpaceCrystalsCost and TrainingTime.
                 Recipe {
                     kind: ObjectKind::Militant,
                     cost: 20,
@@ -51,9 +51,9 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
                     requires: &[],
                     supplies: 0,
                 },
-                // "**Gunner** (SpaceCrystalsCost: 40, TrainingTime: 32 frames). TechPrerequisite: player owns at least
-                // one Gunworks", checked as it is queued and never again (`core/tech_and_research.md > Tech
-                // Prerequisites > Unit Prerequisites`, `crate::tech`; slice M5-G2).
+                // The Gunner: its TechPrerequisite is a Gunworks, checked as it is queued and never again
+                // (`core/tech_and_research.md
+                // > Tech Prerequisites > Unit Prerequisites`, `crate::tech`).
                 Recipe {
                     kind: ObjectKind::Gunner,
                     cost: 40,
@@ -70,7 +70,8 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
         // TechPrerequisite - player owns at least one Storage
         requires: &[ObjectKind::Storage],
         // `> EntranceSide - one short side (B)`, `> ExitSide - opposite short side (C)`, `> InternalRecruitCapacity -
-        // 10`, and `systems/controls/commands.md > Enter`: "Cults — Armory, Cathedral: Recruits only (to be trained)".
+        // 10`, and
+        // `systems/controls/commands.md > Enter`: Recruits only, to be trained.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
@@ -82,13 +83,11 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Armory's construction by Recruits (`StructureDef::site`, slice M5-E; `factions/cults/economy.md > Cults Building
-/// Mechanics`: "Space Crystals cost and construction time for each buildable structure are defined in the Recruit's
-/// Constructs list").
+/// The Armory's construction by Recruits (`StructureDef::site`; `factions/cults/economy.md > Cults Building
+/// Mechanics`).
 pub(crate) const ARMORY_SITE: SiteDef = SiteDef {
-    // `factions/cults/units/recruit.md > Constructs`: "Armory: 200 Space Crystals, 480 frames (30 seconds)
-    // BaseConstructionTime (with 1 Recruit). Requires: Storage.", paid once as the order is given
-    // (`factions/cults/economy.md > Build Command`).
+    // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
+    // Build Command`).
     price: SitePrice::Crystals(200),
     frames: 480,
     start_hp: 0.1, // `> ConstructionHP Rule - applies`: "start at 10% of their maximum HP"

@@ -1,4 +1,4 @@
-//! The Militant — `factions/cults/units/militant.md`, named by design change 0302.
+//! The Militant — `factions/cults/units/militant.md`.
 
 use crate::defs::units::{
     AttackAttrs, AttackType, Augmentable, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, UnitBase,
@@ -8,9 +8,8 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/militant.md`: "the Cults' basic combat infantry, trained from a Recruit at the Armory. A light
-/// infantry unit with a fully connected attack effective against both ground and air targets." Its training comes with
-/// slice M5-F2 (the Armory's `production`).
+/// `factions/cults/units/militant.md`: the Cults' basic combat infantry, trained from a Recruit at the Armory. A light
+/// infantry unit with a fully connected attack effective against both ground and air targets.
 pub(crate) const MILITANT: ObjectDef = ObjectDef {
     kind: ObjectKind::Militant,
     name: "Militant",
@@ -54,11 +53,12 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
             reload_ticks: 3,                        // ReloadDuration: 3 frames
             surge: None,
         }),
-        // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: "A trained unit's Unit Control cost
-        // equals the number of Recruits consumed to produce it": one, the Recruit an Armory trains it from
-        // (`factions/cults/structures/armory.md > Training`; plan decision T55).
+        // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: a trained unit's Unit Control cost
+        // equals
+        // the number of Recruits consumed to produce it: one, the Recruit an Armory trains it from
+        // (`factions/cults/structures/armory.md > Training`).
         unit_control_cost: Some(1),
-        // `factions/cults/augmentation.md > Increments`: "Armed infantry (Militant, Gunner)".
+        // `factions/cults/augmentation.md > Increments`: armed infantry (Militant, Gunner).
         augmentable: Some(Augmentable { unarmed: false }),
         ..UnitDef::NONE
     }),
@@ -72,9 +72,9 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::cults::tests::{assert_infantry, timings};
 
-    /// The Recruit's body (LightInfantry, 24×24, MaxHP 40, no armour, SightRange 5, MaxSpeed 4) with its gun:
+    /// The Militant's body (LightInfantry, 24×24, MaxHP 40, no armour, SightRange 5, MaxSpeed 4) with its gun:
     /// FullyConnected, ground and air (Universal), single target, 4 damage at up to 4 grid units, no MinRange, one shot
-    /// every 8 frames (Aim 2, Fire 2, Cooldown 1, Reload 3); Unit Control 1. Its name is design change 0302's.
+    /// every 8 frames (Aim 2, Fire 2, Cooldown 1, Reload 3); Unit Control 1.
     #[test]
     fn the_militant_follows_the_design() {
         let attack = assert_infantry(ObjectKind::Militant);

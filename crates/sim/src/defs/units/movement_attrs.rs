@@ -1,6 +1,5 @@
 //! A unit type's movement numbers, one variant per movement model — `systems/units.md > Unit >
-//! UnitBaseAttributes[UnitBase]` (moved out of `defs/units.rs` at slice M5-V3, as it neared 500 lines): what each
-//! model reads of them, and how a unit backs up.
+//! UnitBaseAttributes[UnitBase]`: what each model reads of them, and how a unit backs up.
 
 use serde::{Deserialize, Serialize};
 
@@ -30,8 +29,8 @@ pub enum MovementAttrs {
         reverse_max_speed: f32,
         deceleration: Option<f32>,
     },
-    /// `systems/units.md > SpeedTurnRadiusMovement` (design change 0417: the tread law, which TrackWidth and
-    /// ReverseMaxSpeed replace SpeedToTurnRadiusRatio for).
+    /// `systems/units.md > SpeedTurnRadiusMovement`: the tread law, which TrackWidth and ReverseMaxSpeed replace
+    /// SpeedToTurnRadiusRatio for.
     SpeedTurnRadius {
         /// TrackWidth: the distance between the two treads, space units.
         track_width: f32,
@@ -101,10 +100,12 @@ impl MovementAttrs {
         }
     }
 
-    /// How the unit backs up on the Reverse order (`systems/controls/command_behaviors.md >
-    /// ReversingToLocation`), for the models that reverse: a FixedTurnRadiusMovement unit by its ReverseMaxSpeed and
-    /// ReverseAcceleration, a SpeedTurnRadiusMovement unit by its ReverseMaxSpeed and its one Acceleration
-    /// (design change 0417: "reverse is capped at ReverseMaxSpeed"). `None` for the others.
+    /// How the unit backs up on the Reverse order (`systems/controls/command_behaviors.md > ReversingToLocation`), for
+    /// the
+    /// models that reverse: a FixedTurnRadiusMovement unit by its ReverseMaxSpeed and ReverseAcceleration, a
+    /// SpeedTurnRadiusMovement unit by its ReverseMaxSpeed and its one Acceleration (reverse is capped at
+    /// ReverseMaxSpeed).
+    /// `None` for the others.
     pub fn reverse_speed(&self) -> Option<ReverseSpeed> {
         match *self {
             MovementAttrs::FixedTurnRadius {

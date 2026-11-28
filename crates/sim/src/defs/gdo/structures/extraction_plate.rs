@@ -31,7 +31,7 @@ pub(crate) const EXTRACTION_PLATE: ObjectDef = ObjectDef {
             residual: 1,     // ResidualMiningRate - 1 Space Crystal per 48 frames (3 seconds)
             cycle_ticks: 48, // "per 48 frames"
         }),
-        // "Placed onto a Space Crystal Patch by an Extraction Facility", exactly over it (`placement::onto`).
+        // Placed onto a Space Crystal Patch by an Extraction Facility, exactly over it (`placement::onto`).
         onto: Some(ObjectKind::CrystalPatch),
         requires: &[], // No TechPrerequisite: none declared
         ..StructureDef::NONE

@@ -7,12 +7,11 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/cathedral.md`: the "Tier 3 and last building of the Mystical/Human Enhancement branch.
-/// Trains Recruits into Disciples, the Cults' spell caster". Its numbers, its site and its pool (slice M5-G2, plan
-/// decision T69), and since slice M5-N4a its training (`> Training`: it "Works like the Armory's Training"), the
-/// Armory's pool path as data (plan decision T71, `sim/producers/pool.rs`): Recruits walk into its pool (`holds`), and
-/// it trains them into Disciples (`production`); Recruits build it from outside ([`CATHEDRAL_SITE`]) while their player
-/// owns a Temple, as the Build is given (`Sim::check_build`). Its numbers are the design's "Placeholder stats".
+/// `factions/cults/structures/cathedral.md`: the Tier 3 and last building of the Mystical/Human Enhancement branch,
+/// which trains Recruits into Disciples, the Cults' spell caster. Its training (`> Training`) works like the Armory's,
+/// the Armory's pool path as data (`sim/producers/pool.rs`): Recruits walk into its pool (`holds`), and it trains them
+/// into Disciples (`production`); Recruits build it from outside ([`CATHEDRAL_SITE`]) while their player owns a Temple,
+/// as the Build is given (`Sim::check_build`). Its numbers are the design's "Placeholder stats".
 pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
     kind: ObjectKind::Cathedral,
     name: "Cathedral",
@@ -23,8 +22,7 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    // Groupable **false** (user, 2026-11-26; Q0105: Cults production buildings aren't groupable; design change 0348
-    // point 5).
+    // Not groupable: Cults production buildings aren't.
     groupable: false,
     sight_range: 4.0,    // SightRange 4 grid units
     max_hp: Some(400.0), // MaxHP 400
@@ -34,24 +32,27 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // "SymmetryType ABAC; EntranceSide B, ExitSide C (like the Armory)": A on top and bottom, B on the right, C on
-        // the left, its short sides.
+        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: A on top and bottom, B on the right, C on the
+        // left,
+        // its short sides.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Training`: "Works like the Armory's Training: Recruits enter the Cathedral and join an internal pool;
-        // training orders are queueable and serial; queuing an order deducts its Space Crystals cost and reserves one
-        // Recruit; when the order finishes, the Recruit is consumed and the trained unit exits to the RallyPoint", out of
-        // its exit side ("ExitSide C (like the Armory)"), as the units it holds do (`holds`). Of the Recruits inside
-        // (`sim/producers/pool.rs`), so it recruits nothing; its queue is bounded by its capacity ("so at most 10 orders
-        // queued").
+        // `> Training`: it works like the Armory's: Recruits enter the Cathedral and join an internal pool; training
+        // orders
+        // are queueable and serial; queuing an order deducts its Space Crystals cost and reserves one Recruit; when the
+        // order
+        // finishes, the Recruit is consumed and the trained unit exits to the RallyPoint, out of its exit side, as the
+        // units
+        // it holds do (`holds`). Of the Recruits inside (`sim/producers/pool.rs`), so it recruits nothing; its queue is
+        // bounded by its capacity.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[
-                // "**Disciple**: 1 Recruit, 75 Space Crystals, 320 frames (20 seconds)", the one unit it trains ("Panel
-                // like the Armory's [...]: **Q: Train Disciple**"). The Disciple has no TechPrerequisite of its own: the
-                // Cathedral's Temple is required to build it, not to train in it.
+                // The Disciple, the one unit it trains. The Disciple has no TechPrerequisite of its own: the
+                // Cathedral's Temple is
+                // required to build it, not to train in it.
                 Recipe {
                     kind: ObjectKind::Disciple,
                     cost: 75,
@@ -66,10 +67,10 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
         }),
         site: Some(CATHEDRAL_SITE),
         requires: &[ObjectKind::Temple], // TechPrerequisite - player owns at least one Temple
-        // "EntranceSide B, ExitSide C (like the Armory)"; "InternalRecruitCapacity 10, counting reserved Recruits; so at
-        // most 10 orders queued (bounded by capacity: reserved units count toward it; Q0104)", the pool buildings' rule
-        // (design change 0347 point 5, slice M5-F2's); and `systems/controls/commands.md > Enter`: "Cults — Armory,
-        // Cathedral: Recruits only (to be trained)".
+        // EntranceSide B, ExitSide C, like the Armory; InternalRecruitCapacity counts reserved Recruits, so it bounds
+        // the
+        // orders queued: the pool buildings' rule; and `systems/controls/commands.md > Enter`: Recruits only, to be
+        // trained.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
@@ -81,17 +82,15 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Cathedral's construction by Recruits (`StructureDef::site`, slice M5-E's; "Space Crystals cost and construction
-/// time are listed under the Recruit's Constructs list").
+/// The Cathedral's construction by Recruits (`StructureDef::site`).
 pub(crate) const CATHEDRAL_SITE: SiteDef = SiteDef {
-    // `factions/cults/units/recruit.md > Constructs`: "Cathedral: 250 Space Crystals, 640 frames (40 seconds)
-    // BaseConstructionTime (placeholder). Requires: Temple.", paid once as the order is given
-    // (`factions/cults/economy.md > Build Command`).
+    // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
+    // Build Command`).
     price: SitePrice::Crystals(250),
     frames: 640,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is "vulnerable to
-    // attack, same as the structure itself (ConstructionHP Rule)", whose sites "start at 10% of their maximum HP"
-    // (`core/entities.md > ConstructionHP Rule`).
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
+    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
+    // ConstructionHP Rule`).
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

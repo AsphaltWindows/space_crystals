@@ -1,11 +1,9 @@
-//! The GDO's mine — `factions/gdo/units/twister.md > Mines`: what a Twister lays.
-//! "**What a mine is** (user, 2026-11-26; Q0160): **closer to a permanently deployed unit** than to a structure. It is
-//! **not a structure** [...] and it **can be selected** by its owner, like a unit": an object of
-//! a category of its own ([`Category::Mine`], plan decision T90), with a Silhouette and neither unit nor structure
-//! attributes, so that it neither moves nor collides, nor counts as a building. Its numbers are the design's
-//! "Placeholder stats". Nothing lays one until slice M6-GM, whose are its trigger and its blast ("activation radius
-//! **32 su (0.5 GU)**; delay **8 frames**; explosion Damage **200** total, AoERadius **64 su**"), its hiding and its
-//! Unit Control of 0.
+//! The GDO's mine — `factions/gdo/units/twister.md > Mines`: what a Twister lays. A mine is closer to a permanently
+//! deployed unit than to a structure: it is not a structure and it can be selected by its owner, like a unit. It is an
+//! object of a category of its own ([`Category::Mine`]), with a Silhouette and neither unit nor structure attributes,
+//! so that it neither moves nor collides, nor counts as a building. Its numbers are the design's "Placeholder stats".
+//! Its trigger and its blast (activation radius, delay, explosion damage and radius), its hiding and its Unit Control
+//! of 0 are in the design's numbers.
 
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
@@ -18,7 +16,7 @@ pub(crate) const MINE: ObjectDef = ObjectDef {
     category: Category::Mine,
     footprint: Footprint::Silhouette { w: 16.0, h: 16.0 }, // "mine Size: a 16x16 su object, hidden underground"
     selectable: true, // "it **can be selected** by its owner, like a unit" (design change 0426)
-    // "**Destroyable:** enemies can attack and kill mines"; "**Destroyed by damage, it doesn't explode**".
+    // Enemies can attack and kill mines; one destroyed by damage doesn't explode.
     destructible: true,
     groupable: true, // "Designer's placeholders: Unit Control 0, Groupable true, no commands in its panel yet."
     // **Placeholder (not in the design: a mine's SightRange)**: 0, as a map resource's: it is hidden underground.

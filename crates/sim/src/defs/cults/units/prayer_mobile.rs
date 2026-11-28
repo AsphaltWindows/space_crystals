@@ -8,20 +8,18 @@ use crate::defs::{AreaAbility, Armor, Category, EnergyDef, EnergyRegen, Footprin
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/prayer_mobile.md`: "A Cults **energy-based caster vehicle**: a wheeled vehicle carrying a
-/// **megaphone**, with **no weapon** (a pure caster)". Its numbers (slice M5-G2, plan decision T69), its movement as
-/// data, which slice M5-V2's wheeled movement drives it by; since slice M5-N11 its energy (`> Energy - has an energy
-/// pool for its abilities`, `crate::energy`), its two abilities (`> Abilities`: Inspire and Suppress, each cast at once
-/// by a `Command::Cast`, `crate::buffs`) and its production at the Chop Shop, where its TechPrerequisite is its
-/// recipe's (`> TechPrerequisite - player owns at least one **Temple**`, `Recipe::requires`). Its numbers are the
-/// design's "Placeholder stats".
+/// `factions/cults/units/prayer_mobile.md`: a Cults energy-based caster vehicle, a wheeled vehicle carrying a
+/// megaphone, with no weapon (a pure caster). Its numbers, its movement as data, its energy (`> Energy`,
+/// `crate::energy`), its two abilities (`> Abilities`: Inspire and Suppress, each cast at once by a `Command::Cast`,
+/// `crate::buffs`) and its production at the Chop Shop, where its TechPrerequisite is its recipe's (`>
+/// TechPrerequisite`, `Recipe::requires`). Its numbers are the design's "Placeholder stats".
 pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     kind: ObjectKind::PrayerMobile,
     name: "Prayer-mobile",
     faction: Some(Faction::Cults), // Faction - TheCults
     category: Category::Unit,      // Entity Type - Unit
-    // "Silhouette 56x40 space units", the Seeker's, its length along its facing (`systems/units.md > Silhouette
-    // Rotation`), turned with the facing (slice M5-V1, `ObjectDef::silhouette_turns`).
+    // Silhouette 56x40 space units, the Seeker's, its length along its facing (`systems/units.md > Silhouette
+    // Rotation`), turned with the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 56.0, h: 40.0 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
@@ -37,10 +35,7 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle, // UnitBase - WheeledVehicle
-        // "FixedTurnRadiusMovement as the Seeker, but ForwardMaxSpeed **6 su/frame**"
-        // (`factions/cults/units/seeker.md`: "MinimumTurnRadius 64 su (1 grid unit); ForwardMaxSpeed 8 su/frame;
-        // ForwardAcceleration 1 su/frame²; ReverseMaxSpeed 3 su/frame; ReverseAcceleration 0.5 su/frame²; Deceleration
-        // 1 su/frame²").
+        // FixedTurnRadiusMovement as the Seeker, but with a lower ForwardMaxSpeed (`factions/cults/units/seeker.md`).
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 64.0,
             forward_acceleration: Some(1.0),
@@ -52,17 +47,17 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
         turret: None,                       // "with **no weapon** (a pure caster)": nothing to turn
         attack: None,                       // AttackAttributes - None (pure caster)
-        // `> Produced at - Chop Shop (consumes **2 Recruits**; Unit Control cost **2**)` (plan decision T55).
+        // `> Produced at - Chop Shop`: its 2 Recruits are its Unit Control cost.
         unit_control_cost: Some(2),
-        // `> Placeholder stats`: "**Inspire** (hotkey **R**, instant, no target)", "**Suppress** (hotkey **F**,
-        // instant, no target)": each cast at once, from where the vehicle stands (`Command::Cast`).
+        // `> Placeholder stats`: Inspire and Suppress, each cast at once with no target, from where the vehicle stands
+        // (`Command::Cast`).
         spells: &[
             SpellDef::Cast(AreaAbility::Inspire),
             SpellDef::Cast(AreaAbility::Suppress),
         ],
         ..UnitDef::NONE
     }),
-    // "Energy: MaxEnergy 200; starts at 50; regenerates 0.5 per second."
+    // `> Energy`: MaxEnergy, its start and its regeneration.
     energy: Some(EnergyDef {
         max: 200.0,
         start: 50.0,
@@ -71,12 +66,10 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `> Placeholder stats`: "**Inspire** (hotkey **R**, instant, no target): 75 energy; every own infantry unit
-/// within **4 grid units** of the vehicle gets **+1.5 su/frame MaxSpeed** for **10 s**; Recruits also attack **25%
-/// faster** (their attack cycle × 0.75) for the same time"; `> Abilities`: "**Who** (user, 2026-11-27): every own
-/// infantry type (Recruit, Militant, Gunner, Disciple) gets the movement speed; Recruits also get the attack speed".
-/// "**Stacks with augmentation** (e.g. Improved Metabolism): different sources add up. **Recasting** on units that
-/// are already inspired **restarts the duration**; Inspire doesn't stack with itself" (`crate::buffs`).
+/// `> Placeholder stats` and `> Abilities`: Inspire (hotkey R, instant, no target): every own infantry unit (Recruit,
+/// Militant, Gunner, Disciple) within range of the vehicle gets a MaxSpeed bonus for a time; Recruits also attack
+/// faster for the same time. It stacks with augmentation (different sources add up); recasting on units that are
+/// already inspired restarts the duration, and Inspire doesn't stack with itself (`crate::buffs`).
 pub(crate) const INSPIRE: AbilityDef = AbilityDef {
     name: "Inspire",
     cost: 75.0,
@@ -98,10 +91,9 @@ pub(crate) const INSPIRE: AbilityDef = AbilityDef {
     cooldown: 0.0,
 };
 
-/// `> Placeholder stats`: "**Suppress** (hotkey **F**, instant, no target): 100 energy; an arc of **90°
-/// total** in front of the vehicle's current facing, **5 grid units** long; units whose centre is inside can't attack
-/// for **4 s**"; `> Abilities`: "**Affects every unit in the arc, enemies and own alike** (user, 2026-11-27), like
-/// friendly fire. **Not buildings** [...] **Air units in the arc are affected** too" (`crate::suppress`).
+/// `> Placeholder stats` and `> Abilities`: Suppress (hotkey F, instant, no target): an arc in front of the vehicle's
+/// current facing; units whose centre is inside can't attack for a time. It affects every unit in the arc, enemies and
+/// own alike, like friendly fire, and air units, but not buildings (`crate::suppress`).
 pub(crate) const SUPPRESS: AbilityDef = AbilityDef {
     name: "Suppress",
     cost: 100.0,

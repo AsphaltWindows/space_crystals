@@ -8,13 +8,11 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/augmentation.md > Altar`: "Tier 1 of the Mystical/Human Enhancement branch. The place where Cults
-/// infantry consume Space Crystals and augment their flesh with them", which "works like the Armory: it holds an
-/// internal pool of units, processes a serial queue of orders, and sends finished units out to its RallyPoint": the
-/// Armory's pool (`holds`, `crate::holding`) and queue (`production`, plan decisions T70 and T71), the queue's entries
-/// its augmentation orders (`ProductionDef::augment`, `QueueEntry::Augment`) and Releases, of the units inside
-/// (`sim/producers/pool.rs`; slice M5-N1b). Its numbers and its site are slice M5-G2's (plan decision T69), and
-/// Recruits build it from outside ([`ALTAR_SITE`]).
+/// `factions/cults/augmentation.md > Altar`: the place where Cults infantry consume Space Crystals and augment their
+/// flesh with them. It works like the Armory: it holds an internal pool of units, processes a serial queue of orders,
+/// and sends finished units out to its RallyPoint: the Armory's pool (`holds`, `crate::holding`) and queue
+/// (`production`), the queue's entries its augmentation orders (`ProductionDef::augment`, `QueueEntry::Augment`) and
+/// Releases, of the units inside (`sim/producers/pool.rs`). Recruits build it from outside ([`ALTAR_SITE`]).
 pub(crate) const ALTAR: ObjectDef = ObjectDef {
     kind: ObjectKind::Altar,
     name: "Altar",
@@ -24,8 +22,7 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
     footprint: Footprint::Tiles { w: 3, h: 2 },
     selectable: true,   // `core/entities.md > Object Type > Selectable - true`
     destructible: true, // Destructible - true
-    // Groupable - false (user, 2026-11-26; Q0105: Cults production buildings aren't groupable; design change 0348
-    // point 5)
+    // Not groupable: Cults production buildings aren't.
     groupable: false,
     sight_range: 4.0,    // SightRange - 4 grid units (placeholder)
     max_hp: Some(300.0), // MaxHP - 300 (placeholder)
@@ -40,18 +37,18 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Altar > Augmentation Orders`: "Orders are queueable and serial — processed one at a time, in the order
-        // queued"; "the unit **automatically exits** from the exit side and moves to the RallyPoint", as the units it
-        // holds do (`holds`). It trains no unit and recruits none: its entries are its orders (and Releases, design
-        // change 0337), each of one unit inside.
+        // `> Altar > Augmentation Orders`: orders are queueable and serial, and the unit automatically exits from the
+        // exit
+        // side and moves to the RallyPoint, as the units it holds do (`holds`). It trains no unit and recruits none:
+        // its
+        // entries are its orders (and Releases), each of one unit inside.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[],
             recruitment: None,
-            // "Cost and time per order type (placeholder, designer 2026-11-26): **Enhanced Constitution** and
-            // **Improved Metabolism**: 25 Space Crystals, **48 frames (3 s)** each; **Both**: the sum, 50 Space
-            // Crystals, **96 frames (6 s)** (user, 2026-11-27: "much faster to complete"; was 160 / 320 frames;
-            // numbers placeholder)", in the order of `> Augmentation Orders`' "Order types".
+            // Cost and time per order type (placeholders), in the order of `> Augmentation Orders`' order types:
+            // Enhanced
+            // Constitution and Improved Metabolism, then Both, the sum of the two.
             augment: &[
                 AugmentRecipe {
                     order: AugmentOrder::EnhancedConstitution,
@@ -73,11 +70,11 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
         }),
         site: Some(ALTAR_SITE),
         requires: &[ObjectKind::Storage], // TechPrerequisite - player owns at least one Storage
-        // `> Altar > EntranceSide / ExitSide - B / C (placeholder, like the Armory)`, `> Altar > InternalUnitCapacity -
-        // 10 (placeholder)`, and `> Altar > Entry`: "Any Cults infantry (Recruit, Militant, Gunner, Disciple) can enter
-        // the Altar to join its StoredUnits pool, up to InternalUnitCapacity", in the order of the type tiles of
-        // `> Altar > ObjectInterfaceState[Altar]` ("**Q: Recruit**", "**W: Militant**", "**E: Gunner**", "**R:
-        // Disciple**").
+        // `> Altar > EntranceSide / ExitSide - B / C`, `> Altar > InternalUnitCapacity`, and `> Altar > Entry`: any
+        // Cults
+        // infantry can enter the Altar to join its StoredUnits pool, up to InternalUnitCapacity, in the order of the
+        // type
+        // tiles of `> Altar > ObjectInterfaceState[Altar]`.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
@@ -94,12 +91,10 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Altar's construction by Recruits (`StructureDef::site`, slice M5-E's; "Space Crystals cost and construction time
-/// are listed under the Recruit's Constructs list, not here").
+/// The Altar's construction by Recruits (`StructureDef::site`).
 pub(crate) const ALTAR_SITE: SiteDef = SiteDef {
-    // `factions/cults/units/recruit.md > Constructs`: "Altar: 150 Space Crystals, 480 frames (30 seconds)
-    // BaseConstructionTime (placeholder). Requires: Storage.", paid once as the order is given
-    // (`factions/cults/economy.md > Build Command`).
+    // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
+    // Build Command`).
     price: SitePrice::Crystals(150),
     frames: 480,
     start_hp: 0.1, // `> Altar > ConstructionHP Rule - applies`: "start at 10% of their maximum HP"
@@ -114,9 +109,11 @@ mod tests {
     /// 2 tall and 3 wide, ABAC, MaxHP 300, PointArmor 1, FullArmor 6 (the building armour rule's n = 1), SightRange 4,
     /// not Groupable, behind a Storage. The four Cults infantry types walk in at its short side B
     /// and come out of the opposite one, C, and it holds 10 of them. Its orders come out of C too: Enhanced
-    /// Constitution and Improved Metabolism, 25 Space Crystals and 48 frames each, and Both, 50 and 96 (design change
-    /// 0391; slice M5-N1b's were 160 and 320); it trains no unit and recruits none. Recruits build it
-    /// from outside for 150 Space Crystals in 480 frames with one of them, from 10% HP.
+    /// Constitution and Improved Metabolism, 25 Space Crystals and 48 frames each, and Both, 50 and 96; it trains no
+    /// unit
+    /// and recruits none. Recruits build it from outside for 150 Space Crystals in 480 frames with one of them, from
+    /// 10%
+    /// HP.
     #[test]
     fn the_altar_follows_the_design() {
         let structure = assert_structure(

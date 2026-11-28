@@ -1,19 +1,16 @@
-//! The Vehicle Assembly — `factions/syndicate/structures/vehicle_assembly.md` (design change 0367's placeholders; slice
-//! M6-SK: its numbers; slice M6-SV: a Tier 2 Tunnel builds it, and it produces the Assault Bike; slice M6-SB: the
-//! Shadebringer; slice M6-ST1: the Subterranean Transport).
+//! The Vehicle Assembly — `factions/syndicate/structures/vehicle_assembly.md`: a Tier 2 Tunnel builds it, and it
+//! produces the Assault Bike, the Shadebringer and the Subterranean Transport.
 
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/vehicle_assembly.md`: the "Syndicate production building that assembles Syndicate
-/// ground vehicles", an underground expansion behind a Chemical Plant, and the Forge's prerequisite. Its numbers came
-/// with slice M6-SK (plan decision T84, by T69's rule); slice M6-SV makes it live: a Tier 2 Tunnel builds it
-/// ([`VEHICLE_ASSEMBLY_EXPANSION`], its ExpandMenu entry its kind), and its production is the Hideout's
-/// (`ExitRule::Network`, plan decision T100: into the Tunnel Network, out of a Tier 2+ Tunnel's Side A), the Assault
-/// Bike its first recipe, the Shadebringer its second and the Subterranean Transport its third;
-/// the Laser Battery its third, in its panel slot.
-/// Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/structures/vehicle_assembly.md`: the Syndicate production building that assembles Syndicate
+/// ground vehicles, an underground expansion behind a Chemical Plant, and the Forge's prerequisite. A Tier 2 Tunnel
+/// builds it ([`VEHICLE_ASSEMBLY_EXPANSION`], its ExpandMenu entry its kind), and its production is the Hideout's
+/// (`ExitRule::Network`: into the Tunnel Network, out of a Tier 2+ Tunnel's Side A), the Assault Bike its first recipe,
+/// the Shadebringer its second and the Subterranean Transport its third; the Laser Battery's is in its panel slot. Its
+/// numbers are the design's "Placeholder stats".
 pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
     kind: ObjectKind::VehicleAssembly,
     name: "Vehicle Assembly",
@@ -23,24 +20,23 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change
-    // 0254): "Sight: none (underground). **Groupable**: true."
+    // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction`: no sight
+    // (underground), Groupable.
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(600.0),                     // MaxHP 600
     armor: Armor { point: 6.0, full: 54.0 }, // PointArmor 6, FullArmor 54 (underground expansion, n = 6)
-    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
-    // placed on sloped tiles".
+    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles.
     needs_flat_ground: false,
     structure: Some(StructureDef {
-        // Not given (plan decision T29): AAAA, since none of its sides has a function.
+        // Not given: AAAA, since none of its sides has a function.
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        // `> Placeholder stats`: "Panel as the Hideout": the Hideout's production, into the Tunnel Network
+        // `> Placeholder stats`: the panel as the Hideout's: the Hideout's production, into the Tunnel Network
         // (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`), its recipes the
-        // consts below, in the panel's order, each live with its unit's slice: the Assault Bike and the
-        // Shadebringer and the Subterranean Transport.
+        // consts below,
+        // in the panel's order.
         production: Some(ProductionDef {
             exits: ExitRule::Network,
             recipes: &[
@@ -62,21 +58,20 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Vehicle Assembly's construction by a Tunnel (`StructureDef::expansion`, slice M6-SV): "Tier Requirement - 2".
+/// The Vehicle Assembly's construction by a Tunnel (`StructureDef::expansion`): a Tier 2 Tunnel's.
 pub(crate) const VEHICLE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 2,     // Tier Requirement - 2
     cost: 250,   // Cost 250 Space Crystals
     frames: 480, // Build Time 480 frames (30 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
-    // Rule applies to every expansion (starts at 10%, grows with progress)".
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
+    // expansion.
     start_hp: 0.1,
 };
 
-// `> Placeholder stats`: "Produces (cost, time, TunnelSpaceCost): **Assault Bike** 125 SC, 240 f, 2; **Shadebringer** 150
-// SC, 320 f, 2; **Laser Battery** 200 SC, 400 f, 3; **Subterranean Transport** 200 SC, 400 f, 3", each behind its unit's
-// TechPrerequisite ("**Shadebringer** (requires a Vault), **Laser Battery** (requires an Optics Lab), **Subterranean
-// Transport** (requires a Forge)"); the TunnelSpaceCosts are the units' own (`UnitDef::tunnel_space_cost`). Its panel
-// is "as the Hideout: **Q** Assault Bike, **W** Shadebringer, **E** Laser Battery, **R** Subterranean Transport".
+// `> Placeholder stats`: each recipe is behind its unit's TechPrerequisite: the Shadebringer a Vault, the Laser Battery
+// an Optics Lab, the Subterranean Transport a Forge; the TunnelSpaceCosts are the units' own
+// (`UnitDef::tunnel_space_cost`). The panel is the Hideout's: Assault Bike, Shadebringer, Laser Battery and
+// Subterranean Transport on Q, W, E and R.
 
 /// Q: the Assault Bike.
 pub(crate) const ASSAULT_BIKE_RECIPE: Recipe = Recipe {

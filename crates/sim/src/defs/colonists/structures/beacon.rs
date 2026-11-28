@@ -4,8 +4,8 @@ use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/colonists/economy.md > Beacon`: a deployed Drone (`> Beacon Deployment`, slice M3-F), onto which every
-/// other Colonists building is warped in (`> Warp In`, slice M3-E). "Full ObjectInterfaceState still TBD".
+/// `factions/colonists/economy.md > Beacon`: a deployed Drone (`> Beacon Deployment`), onto which every other
+/// Colonists building is warped in (`> Warp In`).
 pub(crate) const BEACON: ObjectDef = ObjectDef {
     kind: ObjectKind::Beacon,
     name: "Beacon",
@@ -27,8 +27,9 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
         build_radius_extension: 0,    // none (see `defs/colonists.rs`)
         power: 0,                     // none (plan decision T21)
-        // `> Warp In > Constructs List`: the three buildings with a cost and a WarpInTime. The others (Alloy
-        // Furnace, …, Structural Analyzer) are TBD, and deferred past M3 (question Q0043 point 1).
+        // `> Warp In > Constructs List`: the three buildings with a cost and a WarpInTime. The others are not in the
+        // game
+        // yet.
         warp_in: &[
             Recipe {
                 kind: ObjectKind::EgressNode,
@@ -52,7 +53,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 supplies: 0,
             },
         ],
-        // `factions/colonists/structures/README.md > Tech Model`: "Colonists buildings have no TechPrerequisites"
+        // `factions/colonists/structures/README.md > Tech Model`: Colonists buildings have no TechPrerequisites.
         requires: &[],
         ..StructureDef::NONE
     }),
@@ -64,7 +65,7 @@ mod tests {
     use super::*;
 
     /// The stat block, and its Warp In list (`> Warp In > Constructs List`): the three buildings with a cost and a
-    /// WarpInTime. Ungroupable (design change 0122: "Beacon Groupable true → false").
+    /// WarpInTime. Ungroupable.
     #[test]
     fn the_beacon_follows_the_design() {
         let structure = crate::defs::colonists::tests::assert_structure(

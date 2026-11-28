@@ -7,13 +7,12 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/temple.md`: "Tier 2 of the Mystical/Human Enhancement branch. Researches technologies for
-/// the Cults. Research follows the shared rules in core/tech_and_research.md > Research, including the Cults exception:
-/// research only progresses while Recruits are staffing the building (speed scales with the number of Recruits
-/// inside)". Its numbers and its site are slice M5-G2's (plan decision T69), and its design's "Placeholder stats"; its
-/// research (`> Research (first set)`, `StructureDef::research`) runs on its queue (`production`, plan decision T70),
-/// staffed by the Recruits it holds (`holds`, `> Recruit Staffing`; slice M5-N3, `sim/producers/research.rs`). Recruits
-/// build it from outside ([`TEMPLE_SITE`]).
+/// `factions/cults/structures/temple.md`: Tier 2 of the Mystical/Human Enhancement branch, which researches
+/// technologies for the Cults. Research follows the shared rules in `core/tech_and_research.md > Research`, including
+/// the Cults exception: research only progresses while Recruits are staffing the building. Its numbers and its site
+/// are its design's "Placeholder stats"; its research (`> Research (first set)`, `StructureDef::research`) runs on its
+/// queue (`production`), staffed by the Recruits it holds (`holds`, `> Recruit Staffing`;
+/// `sim/producers/research.rs`). Recruits build it from outside ([`TEMPLE_SITE`]).
 pub(crate) const TEMPLE: ObjectDef = ObjectDef {
     kind: ObjectKind::Temple,
     name: "Temple",
@@ -32,14 +31,14 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // "SymmetryType ABAC, **EntranceSide B, ExitSide C** (like the Armory; user rule 2026-11-26, Q0116: research
-        // buildings have an entrance and an exit, and staff leave one at a time)": its sides, for its staff's slice.
+        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: its sides, for its staff.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // Its research queue (plan decision T70: "one queue engine"), which produces no unit: `research` says what it
-        // takes. Its staff come out of the exit side as the units of a building that holds units do (`holds`).
+        // Its research queue (one queue engine), which produces no unit: `research` says what it takes. Its staff come
+        // out of
+        // the exit side as the units of a building that holds units do (`holds`).
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[],
@@ -49,16 +48,15 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
         }),
         site: Some(TEMPLE_SITE),
         requires: &[ObjectKind::Altar], // TechPrerequisite - player owns at least one Altar
-        // `> Recruit Staffing`: "Recruits enter the Temple to staff its research (right-click own Temple with Recruits
-        // selected → Enter Temple). Only Recruits can staff research"; "Recruit staffing capacity 6"; "EntranceSide B,
-        // ExitSide C", "staff leave one at a time".
+        // `> Recruit Staffing`: Recruits enter the Temple to staff its research, and only Recruits can; EntranceSide B,
+        // ExitSide C, staff leave one at a time.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
             capacity: 6,
             accepts: &[ObjectKind::Recruit],
         }),
-        // `> Research (first set)`, the four of its table in its order; "research queue 5".
+        // `> Research (first set)`, the four of its table in its order.
         research: Some(ResearchDef {
             techs: &Tech::ALL,
             queue: 5,
@@ -68,17 +66,15 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Temple's construction by Recruits (`StructureDef::site`, slice M5-E's; "Space Crystals cost and construction
-/// time are listed under the Recruit's Constructs list").
+/// The Temple's construction by Recruits (`StructureDef::site`).
 pub(crate) const TEMPLE_SITE: SiteDef = SiteDef {
-    // `factions/cults/units/recruit.md > Constructs`: "Temple: 200 Space Crystals, 640 frames (40 seconds)
-    // BaseConstructionTime (placeholder). Requires: Altar.", paid once as the order is given
-    // (`factions/cults/economy.md > Build Command`).
+    // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
+    // Build Command`).
     price: SitePrice::Crystals(200),
     frames: 640,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is "vulnerable to
-    // attack, same as the structure itself (ConstructionHP Rule)", whose sites "start at 10% of their maximum HP"
-    // (`core/entities.md > ConstructionHP Rule`).
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
+    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
+    // ConstructionHP Rule`).
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

@@ -1,8 +1,8 @@
-//! The Industrial Powerplant — `factions/gdo/structures/industrial_powerplant.md`:
-//! "GDO power generation structure. Provides power to the grid in larger quantities than the Generator." Its numbers
-//! are the design's "Placeholder stats" (plan decision T84). The Deployment Center constructs it ([`RECIPE`], in
-//! its `constructs`), behind Advanced Mechanics, and its +60 Power counts in its owner's Power summary as a
-//! Generator's +20 does (`crate::economy::power`).
+//! The Industrial Powerplant — `factions/gdo/structures/industrial_powerplant.md`: the GDO's power generation
+//! structure, which provides power to the grid in larger quantities than the Generator. Its numbers are the design's
+//! "Placeholder stats". The Deployment Center constructs it ([`RECIPE`], in its `constructs`), behind Advanced
+//! Mechanics, and its +60 Power counts in its owner's Power summary as a Generator's +20 does
+//! (`crate::economy::power`).
 
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -36,9 +36,8 @@ pub(crate) const INDUSTRIAL_POWERPLANT: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Industrial Powerplant: 250 Space Crystals, 480 frames
-/// (30 seconds) (placeholder). Requires: player owns at least one Advanced Mechanics" (its own TechPrerequisite).
-/// In the Deployment Center's `constructs`.
+/// `factions/gdo/structures/deployment_center.md > Constructs`: the Industrial Powerplant, behind Advanced Mechanics
+/// (its own TechPrerequisite). In the Deployment Center's `constructs`.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::IndustrialPowerplant,
     cost: 250,

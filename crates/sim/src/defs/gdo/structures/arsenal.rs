@@ -1,7 +1,6 @@
-//! The Arsenal — `factions/gdo/structures/arsenal.md`: the Rocketman's Unit
-//! Prerequisite at the Barracks (`factions/gdo/structures/barracks.md > Produces`: "Rocketman [...] Requires: player
-//! owns at least one Arsenal"). It has no panel yet ("Panel: none yet (its research is not designed; it only unlocks
-//! the Rocketman for now)").
+//! The Arsenal — `factions/gdo/structures/arsenal.md`: the Rocketman's Unit Prerequisite at the Barracks
+//! (`factions/gdo/structures/barracks.md > Produces`). It has no panel yet (its research is not designed; it only
+//! unlocks the Rocketman for now).
 
 use crate::defs::structures::{StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -29,10 +28,10 @@ pub(crate) const ARSENAL: ObjectDef = ObjectDef {
         build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
         power: -20,                   // Power −20
         // TechPrerequisite - player owns at least one Barracks (`factions/gdo/structures/deployment_center.md >
-        // Constructs`: "Arsenal: [...] Requires: player owns at least one Barracks"), wherever it is constructed
-        // (`crate::tech`).
+        // Constructs`),
+        // wherever it is constructed (`crate::tech`).
         requires: &[ObjectKind::Barracks],
-        // "Allows research of attack and weapon upgrades": none is designed yet.
+        // Attack and weapon upgrade research: none is designed yet.
         research: None,
         ..StructureDef::NONE
     }),

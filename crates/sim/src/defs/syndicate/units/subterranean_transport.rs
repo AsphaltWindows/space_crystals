@@ -1,30 +1,26 @@
-//! The Subterranean Transport — `factions/syndicate/units/subterranean_transport.md` (design change 0367's
-//! placeholders; slice M6-SK) — and its two unit types, above ground and burrowed (plan decision T84's
-//! `SubterraneanTransportBurrowed`, as the Laser Battery's two and the Peacekeeper's are: `> Burrowing and surfacing
-//! work like vehicle deploy`, "the unit changes mode only when the process completes").
+//! The Subterranean Transport — `factions/syndicate/units/subterranean_transport.md` — and its two unit types, above
+//! ground and burrowed (`SubterraneanTransportBurrowed`, as the Laser Battery's two and the Peacekeeper's are: `>
+//! Burrowing and surfacing work like vehicle deploy`: the unit changes mode only when the process completes).
 
 use crate::defs::units::{CarrierArchetype, CarrierDef, Domain, MovementAttrs, Places, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/units/subterranean_transport.md`, above ground: the "Syndicate **infantry transport** that
-/// travels **underground**", which "**drives out of the Tunnel in its above-ground mode**, behaving as a tracked
-/// vehicle". Its numbers came with slice M6-SK (plan decision T84, by T69's rule); slice M6-ST1 makes it live: the
-/// Vehicle Assembly trains it behind a Forge, and it carries 4 infantry (`UnitDef::carries`, `crate::carry`). Its
-/// DrillUnit base is Underground, so this type has its own Domain, Ground (plan decision T94, `UnitDef::domain`), and
-/// with it a tracked vehicle's crushing (design change 0419, `UnitDef::crushes`) and standing (design change 0440,
-/// `UnitDef::yields`), the burrowed type keeping its base's. Slice M6-ST2 brings Burrow and Surface. Its numbers are
-/// the design's "Placeholder stats".
+/// `factions/syndicate/units/subterranean_transport.md`, above ground: the Syndicate infantry transport that travels
+/// underground, and drives out of the Tunnel in its above-ground mode, behaving as a tracked vehicle. The Vehicle
+/// Assembly trains it behind a Forge, and it carries 4 infantry (`UnitDef::carries`, `crate::carry`). Its DrillUnit
+/// base is Underground, so this type has its own Domain, Ground (`UnitDef::domain`), and with it a tracked vehicle's
+/// crushing (`UnitDef::crushes`) and standing (`UnitDef::yields`), the burrowed type keeping its base's. Burrow and
+/// Surface are still to come. Its numbers are the design's "Placeholder stats".
 pub(crate) const SUBTERRANEAN_TRANSPORT: ObjectDef = SUBTERRANEAN_TRANSPORT_DEF;
 
-/// `> Burrow (ability)`: the Transport "underground", where "it can travel **under buildings and obstacles such as
-/// cliffs**: across **all drillable terrain**" (its base's nav class, `NavClass::Underground`), the above-ground type's
-/// in all but its speed: "underground MaxSpeed 3.5". Its other handling underground isn't given: **Placeholder (not in
-/// the design: its Acceleration, Deceleration, TrackWidth and ReverseMaxSpeed underground)**, its above-ground type's.
-/// Its Domain, crushing and yielding are its DrillUnit base's (plan decision T94: "the burrowed kind keeps
-/// Underground"; "underground it crushes nothing"), and it keeps its passengers aboard (its hold, `UnitDef::carries`),
-/// which board and leave above ground only (`crate::carry::loads`). Nothing makes one yet: burrowing, 48 frames each
-/// way, comes with slice M6-ST2.
+/// `> Burrow (ability)`: the Transport underground, where it can travel under buildings and obstacles such as cliffs,
+/// across all drillable terrain (its base's nav class, `NavClass::Underground`), the above-ground type's in all but its
+/// speed. Its other handling underground isn't given: **Placeholder (not in the design: its Acceleration,
+/// Deceleration, TrackWidth and ReverseMaxSpeed underground)**, its above-ground type's. Its Domain, crushing and
+/// yielding are its DrillUnit base's (the burrowed kind keeps Underground; underground it crushes nothing), and it
+/// keeps its passengers aboard (its hold, `UnitDef::carries`), which board and leave above ground only
+/// (`crate::carry::loads`). Nothing makes one yet: burrowing is still to come.
 pub(crate) const SUBTERRANEAN_TRANSPORT_BURROWED: ObjectDef = ObjectDef {
     kind: ObjectKind::SubterraneanTransportBurrowed,
     name: "Subterranean Transport (Burrowed)",
@@ -50,15 +46,14 @@ const SUBTERRANEAN_TRANSPORT_DEF: ObjectDef = ObjectDef {
     name: "Subterranean Transport",
     faction: Some(Faction::Syndicate), // Faction - TheSyndicate
     category: Category::Unit,          // Entity Type - Unit
-    // "Silhouette 72x48 space units": its length along its facing, turned with the facing, as every vehicle's
+    // Silhouette 72x48 space units: its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 72.0, h: 48.0 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not listed: true, as for every unit whose commands are used all together, not one unit at a time
-    // (`systems/controls/selection.md > SelectionGroup > No smart-casting`: "Groupable = true for units whose abilities
-    // are normally used **all together**").
+    // (`systems/controls/selection.md > SelectionGroup > No smart-casting`).
     groupable: true,
     sight_range: 5.0,    // SightRange 5 grid units
     max_hp: Some(300.0), // MaxHP 300
@@ -73,11 +68,11 @@ const SUBTERRANEAN_TRANSPORT_DEF: ObjectDef = ObjectDef {
 
 /// `factions/syndicate/units/subterranean_transport.md`: its unit attributes, above ground.
 const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
-    // UnitBase - DrillUnit (confirmed, Q0071; exits only through Tier 2+ Tunnels like other vehicles)
+    // UnitBase DrillUnit: it exits only through Tier 2+ Tunnels like other vehicles.
     base: UnitBase::DrillUnit,
-    // "Above ground as a TrackedVehicle: MaxSpeed 4.5 su/frame; Acceleration 0.4; Deceleration 1; TrackWidth 36 su;
-    // ReverseMaxSpeed 2.25 (designer placeholders, 2026-11-26; Q0153: the Laser Battery's handling; spins about 14.3° a
-    // frame)".
+    // Above ground as a TrackedVehicle: it has the Laser Battery's handling, a designer placeholder; it spins about
+    // 14.3° a
+    // frame.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 36.0,
         acceleration: Some(0.4),
@@ -89,13 +84,13 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
     turret: None,                       // Not listed: it has no attack
     attack: None,                       // AttackAttributes - none (confirmed, Q0071)
     tunnel_space_cost: Some(3),         // TunnelSpaceCost 3
-    // Above ground "as a TrackedVehicle" (plan decision T94): a ground unit, which crushes (design change
-    // 0419) and stands as one.
+    // Above ground as a TrackedVehicle: a ground unit, which crushes and stands as one.
     domain: Some(Domain::Ground),
     crushes: Some(true),
     yields: Some(false),
-    // "**Capacity 4** infantry (user, 2026-11-27: **4 heavy infantry, e.g. 4 Guards**; Syndicate infantry are Heavy
-    // Infantry)"; "It carries **infantry only**": one place each, Light or Heavy.
+    // It carries infantry only: one place each, Light or Heavy; 4 places, of heavy infantry (Syndicate infantry are
+    // Heavy
+    // Infantry).
     carries: Some(CarrierDef {
         capacity: 4,
         places: &[
@@ -108,8 +103,7 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
                 places: 1,
             },
         ],
-        // `systems/mechanics/carrying.md > Ground carrier`, above ground only (its `> Placeholder stats`: "it must be
-        // above ground").
+        // `systems/mechanics/carrying.md > Ground carrier`, above ground only (its `> Placeholder stats`).
         archetype: CarrierArchetype::Ground {
             loading_state: Some(Domain::Ground),
         },
@@ -143,8 +137,7 @@ mod tests {
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::DrillUnit);
-        // Its own domain over its base's (plan decision T94): a ground unit, which crushes and stands as a
-        // tracked vehicle.
+        // Its own domain over its base's: a ground unit, which crushes and stands as a tracked vehicle.
         assert_eq!(
             (unit.base_def().domain, unit.domain()),
             (Domain::Underground, Domain::Ground)
@@ -184,7 +177,7 @@ mod tests {
         assert_eq!((unit.worker, unit.deploy, unit.separation_radius), (None, None, None));
     }
 
-    /// `> Placeholder stats`: "underground MaxSpeed 3.5", the above-ground type's in all else.
+    /// `> Placeholder stats`: the underground MaxSpeed, the above-ground type's in all else.
     #[test]
     fn burrowed_it_drives_at_three_and_a_half() {
         let (surfaced, burrowed) = (
@@ -210,7 +203,7 @@ mod tests {
             reverse_max_speed: 2.25,
         };
         assert_eq!(burrowed.movement, underground);
-        // Its base's Domain, crushing and yielding (plan decision T94), its hold the surfaced type's.
+        // Its base's Domain, crushing and yielding, its hold the surfaced type's.
         assert_eq!(burrowed.domain(), Domain::Underground);
         assert_eq!((burrowed.crushes(), burrowed.yields()), (false, true));
         assert_eq!(

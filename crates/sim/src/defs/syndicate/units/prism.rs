@@ -1,4 +1,4 @@
-//! The Prism — `factions/syndicate/units/prism.md` (design change 0367's placeholders; slice M6-SK).
+//! The Prism — `factions/syndicate/units/prism.md`.
 
 use super::laser_battery::LASER;
 use crate::defs::units::{
@@ -9,12 +9,12 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/syndicate/units/prism.md`: "The Syndicate's **satellite**: an unmanned orbital unit whose function, **for
-/// now, is only laser relay**", "**Very slow** by default". It drifts by its DragMovement as any HoverCraft flies, and
-/// has no attack of its own (an armed Prism attacks with its relaying Batteries' surges, slice M6-SR). The Aerospace
-/// Assembly trains it behind an Orbital Command; it launches out of a Tier 3 Tunnel's air exit door and unfolds
-/// (`factions/syndicate/units/prism.md > Launch`), has its thrust charges (`crate::thrust`) and never goes back into
-/// the network (`factions/syndicate/units/prism.md > One way only`). Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/units/prism.md`: the Syndicate's satellite, an unmanned orbital unit whose function, for now, is
+/// only laser relay, very slow by default. It drifts by its DragMovement as any HoverCraft flies, and has no attack of
+/// its own (an armed Prism attacks with its relaying Batteries' surges). The Aerospace Assembly trains it behind an
+/// Orbital Command; it launches out of a Tier 3 Tunnel's air exit door and unfolds (`factions/syndicate/units/prism.md
+/// > Launch`), has its thrust charges (`crate::thrust`) and never goes back into the network
+/// (`factions/syndicate/units/prism.md > One way only`). Its numbers are the design's "Placeholder stats".
 pub(crate) const PRISM: ObjectDef = ObjectDef {
     kind: ObjectKind::Prism,
     name: "Prism",
@@ -25,8 +25,7 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not listed: true, as for every unit whose commands are used all together, not one unit at a time
-    // (`systems/controls/selection.md > SelectionGroup > No smart-casting`: "Groupable = true for units whose abilities
-    // are normally used **all together**").
+    // (`systems/controls/selection.md > SelectionGroup > No smart-casting`).
     groupable: true,
     sight_range: 6.0,    // SightRange 6 grid units
     max_hp: Some(100.0), // MaxHP 100
@@ -38,9 +37,9 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         // UnitBase - HoverCraft (Air domain; `factions/syndicate/structures/aerospace_assembly.md`)
         base: UnitBase::HoverCraft,
-        // "Very slow drift: top speed **1 su/frame**. DragMovement (designer placeholder 2026-11-26, Q0154):
-        // ForwardAcceleration 0.05; OmniDirectionalAcceleration 0.05; DragRatio 0.1; TurnRate 4°/frame. The thrust
-        // charges below are separate bursts, not part of this."
+        // A very slow drift (DragMovement, designer placeholder). The thrust charges below are separate bursts, not
+        // part of
+        // this.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.05,
             omni_directional_acceleration: 0.05,
@@ -51,9 +50,11 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         turret: None,                       // Not listed
         attack: None,                       // its "function, **for now, is only laser relay**"
         tunnel_space_cost: Some(2),         // TunnelSpaceCost 2
-        // `systems/units.md > Air Collision`: "SeparationRadius — per unit type [...] Must be larger than the unit's
-        // Silhouette", and the Prism's isn't given: **Placeholder (Q0181)**, its Silhouette's side and 8 su, as each
-        // radius the design gives is (the Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
+        // `systems/units.md > Air Collision`: the SeparationRadius must be larger than the unit's Silhouette, and the
+        // Prism's
+        // isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is (the
+        // Sparrow's and
+        // the Dragonfly's 48 for 40, the Specter's 64 for 56).
         separation_radius: Some(48.0),
         // `factions/syndicate/units/prism.md > Placeholder stats`: its launch is its rise out of the air exit door
         // (`Mover::rise`), its transform the unfold after it (`Mover::unfold`).
@@ -76,11 +77,10 @@ pub(crate) const PRISM_THRUST: ThrustDef = ThrustDef {
     frames: 16,
 };
 
-/// The Prism's relay (`crate::relay`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`):
-/// "Prism-to-Prism link range 8 grid units; an armed Prism's attack Range 6 grid units" (`> Placeholder stats` there).
-/// Armed, it "targets enemies in its own range at will, **ground or air**", and attacks "at roughly the **Batteries'
-/// own attack frequency**": their surge interval and its split, its surges theirs (`crate::relay::Feed`). Its beam
-/// is theirs, reflected: FullyConnected, which cannot miss.
+/// The Prism's relay (`crate::relay`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`),
+/// with its `> Placeholder stats`. Armed, it targets enemies in its own range at will, ground or air, and attacks at
+/// roughly the Batteries' own attack frequency: their surge interval and its split, its surges theirs
+/// (`crate::relay::Feed`). Its beam is theirs, reflected: FullyConnected, which cannot miss.
 pub(crate) const PRISM_RELAY: RelayDef = RelayDef {
     link_range: 8.0,
     attack: AttackAttrs {

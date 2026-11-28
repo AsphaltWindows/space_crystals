@@ -1,8 +1,8 @@
 //! The GDO's structures — `factions/gdo/structures/` (the Deployment Center, the Barracks, the Career Campus, the
-//! Arsenal, and since slice M6-GK the rest: the Factory, the Airfield, Advanced Mechanics, Propulsion Labs, the
-//! Industrial Powerplant, the Radar Station, the Defense System, the Missile Turret, the Outpost, the Bunker and the
-//! First Aid Tent) and the economy buildings of `factions/gdo/economy.md` (the Generator, the Extraction Facility, the
-//! Extraction Plate and the Supply Tower), one module each.
+//! Arsenal, the Factory, the Airfield, Advanced Mechanics, Propulsion Labs, the Industrial Powerplant, the Radar
+//! Station, the Defense System, the Missile Turret, the Outpost, the Bunker and the First Aid Tent) and the economy
+//! buildings of `factions/gdo/economy.md` (the Generator, the Extraction Facility, the Extraction Plate and the Supply
+//! Tower), one module each.
 
 pub(crate) mod advanced_mechanics;
 pub(crate) mod airfield;
@@ -70,8 +70,9 @@ fn assert_stat_block(
 }
 
 /// A held entry of `crate::defs::PLANNED_RECIPES` for a building, `kind` at `cost` Space Crystals and `frames`
-/// frames: no Requires of its own (a building's TechPrerequisite is its def's) and no Supplies ("No GDO building or
-/// research costs Supplies yet", `factions/gdo/overview.md > Supplies`).
+/// frames: no Requires of its own (a building's TechPrerequisite is its def's) and no Supplies
+/// (`factions/gdo/overview.md
+/// > Supplies`).
 #[cfg(test)]
 fn held(kind: crate::defs::ObjectKind, cost: u32, frames: u32) -> crate::defs::Recipe {
     crate::defs::Recipe {

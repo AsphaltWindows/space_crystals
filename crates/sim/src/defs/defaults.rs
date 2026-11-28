@@ -1,8 +1,7 @@
-//! The defs' struct-update defaults (plan decision T84, slice M6-GK): [`ObjectDef::NONE`], [`UnitDef::NONE`] and
-//! [`StructureDef::NONE`]. Every def literal ends with `..ObjectDef::NONE` (`..UnitDef::NONE`, `..StructureDef::NONE`)
-//! and lists only what its type has: a new optional field is one line in its struct and in its `NONE` here, plus the
-//! literals of the kinds that have it. A literal made from another def ends with that def instead (the Peacekeeper
-//! (Shielded), from the Peacekeeper's).
+//! The defs' struct-update defaults: [`ObjectDef::NONE`], [`UnitDef::NONE`] and [`StructureDef::NONE`]. Every def
+//! literal ends with `..ObjectDef::NONE` (`..UnitDef::NONE`, `..StructureDef::NONE`) and lists only what its type has:
+//! a new optional field is one line in its struct and in its `NONE` here, plus the literals of the kinds that have it.
+//! A literal made from another def ends with that def instead (the Peacekeeper (Shielded), from the Peacekeeper's).
 //!
 //! Each `NONE` leaves its optional fields unset: `None`, an empty list, or `false` for a flag few types have. Its other
 //! fields are placeholders that every literal sets, so that no type takes them from here: an object type's identity,
@@ -39,9 +38,8 @@ impl ObjectDef {
 
 impl UnitDef {
     /// The struct-update default of every unit type's attributes (module docs): no Rugged-terrain bonus, turret or
-    /// attack, no Unit Control, Tunnel Space or Beacon Capacity cost, and none of the abilities of a few types (nor, M6-GA, a
-    /// vehicle deploy, nor, M6-SB, a tank, nor a Supply Chopper's part); its base's Domain, crushing and
-    /// yielding, and no hold.
+    /// attack, no Unit Control, Tunnel Space or Beacon Capacity cost, and none of the abilities of a few types (nor a
+    /// vehicle deploy, a tank, or a Supply Chopper's part); its base's Domain, crushing and yielding, and no hold.
     pub(crate) const NONE: UnitDef = UnitDef {
         base: UnitBase::LightInfantry,
         movement: MovementAttrs::TurnRate {

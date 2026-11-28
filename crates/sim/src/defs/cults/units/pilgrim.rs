@@ -6,10 +6,9 @@ use crate::defs::units::{
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/cults/units/pilgrim.md`: "The Cults' **paratrooper plane**: a big, unarmed **glider**". It flies as the
-/// Sparrow does (`movement::glider`) and lands on an own Airstrip's runway (`> On the runway`,
-/// `landing::Spot::Runway`).
-/// Its numbers are the design's "Placeholder stats". The Airstrip builds it (`defs/cults/structures/airstrip.rs`).
+/// `factions/cults/units/pilgrim.md`: the Cults' paratrooper plane, a big, unarmed glider. It flies as the Sparrow does
+/// (`movement::glider`) and lands on an own Airstrip's runway (`> On the runway`, `landing::Spot::Runway`). Its numbers
+/// are the design's "Placeholder stats". The Airstrip builds it (`defs/cults/structures/airstrip.rs`).
 pub(crate) const PILGRIM: ObjectDef = ObjectDef {
     kind: ObjectKind::Pilgrim,
     name: "Pilgrim",
@@ -29,9 +28,7 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::Glider, // UnitBase - Glider (GliderMovement, as the Sparrow)
-        // "GliderMovement: IdleSpeed 3 su/frame; MaxSpeed **7 su/frame** (Sparrow: 10); Acceleration 0.3; Deceleration
-        // 0.3; MaxCentripetalAcceleration 0.25 su/frame²". Its "Idle circle radius 2 grid units" is every Glider's
-        // (`Air::idle_circle_gu`).
+        // GliderMovement: slower than the Sparrow. Its idle circle radius is every Glider's (`Air::idle_circle_gu`).
         movement: MovementAttrs::Glider {
             idle_speed: 3.0,
             max_speed: 7.0,
@@ -45,21 +42,22 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
         attack: None,
         // `> Produced at - Airstrip (consumes **2 Recruits** [...]; Unit Control cost 2, one per Recruit)`.
         unit_control_cost: Some(2),
-        // "SeparationRadius **104 su** (Silhouette side + 8)".
+        // SeparationRadius: the Silhouette side plus 8.
         separation_radius: Some(104.0),
-        // `> On the runway`: it lands on an own Airstrip's runway, "about **2 s**, 32 frames, placeholder", and "**A
-        // new
-        // Pilgrim appears landed on the runway**" (`LandingDef::runway`). It takes off on its run along the runway:
-        // **Placeholder (not in the design: a take-off straight up, which it never makes)**, as long as its landing.
+        // `> On the runway`: it lands on an own Airstrip's runway (placeholder time), and a new Pilgrim appears landed
+        // on the
+        // runway (`LandingDef::runway`). It takes off on its run along the runway: **Placeholder (not in the design: a
+        // take-off straight up, which it never makes)**, as long as its landing.
         landing: Some(LandingDef {
             landing_ticks: 32,
             takeoff_ticks: 32,
             runway: true,
         }),
-        // `> Carrying`: "**Capacity: 16 infantry**"; "every Cults infantry type (Recruits, Militants, Gunners,
-        // Disciples) and **Disciples' illusions**" (all LightInfantry; an illusion is a Disciple, `crate::mirage`),
-        // "Each takes one place"; "**Docked on**: an own **Airstrip**"; "**Unload All** (while landed): along the
-        // **side of the runway**", the design's placeholder: "the long side to the left of the takeoff direction".
+        // `> Carrying`: capacity, the kinds it takes (every Cults infantry type and Disciples' illusions, all
+        // LightInfantry; an
+        // illusion is a Disciple, `crate::mirage`), one place each; docked on an own Airstrip; Unload All (while
+        // landed) along
+        // the side of the runway, the design's placeholder: the long side to the left of the takeoff direction.
         carries: Some(CarrierDef {
             capacity: 16,
             places: &[Places {
@@ -70,8 +68,7 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
                 on: &[ObjectKind::Airstrip],
                 side: DockSide::Left,
             },
-            // `> Carrying`: "**Drop**": "one passenger every **2 frames** (placeholder [...])", "each falls for **3 s**
-            // (48 frames, placeholder)".
+            // `> Carrying`: Drop: one passenger every few frames, each falling for a time (placeholders).
             paradrop: Some(ParadropDef { interval: 2, fall: 48 }),
         }),
         ..UnitDef::NONE

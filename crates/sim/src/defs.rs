@@ -153,7 +153,7 @@ kind_registry! {
     PeacekeeperShielded => gdo::units::peacekeeper::PEACEKEEPER_SHIELDED,
     /// `factions/syndicate/units/agent.md`
     Agent => syndicate::units::agent::AGENT,
-    /// `factions/syndicate/tunnels.md > Tunnel`, at any of its tiers (plan decision T39)
+    /// `factions/syndicate/tunnels.md > Tunnel`, at any of its tiers.
     Tunnel => syndicate::structures::tunnel::TUNNEL,
     /// `factions/syndicate/structures/hideout.md`
     Hideout => syndicate::structures::hideout::HIDEOUT,
@@ -177,8 +177,7 @@ kind_registry! {
     Storage => cults::structures::storage::STORAGE,
     /// `factions/cults/structures/armory.md`
     Armory => cults::structures::armory::ARMORY,
-    /// `factions/cults/structures/gunworks.md` (slice M5-G2: the Cults' other kinds, in the tech tree's order, then
-    /// design changes 0361 to 0365's two vehicles; plan decision T69)
+    /// `factions/cults/structures/gunworks.md`
     Gunworks => cults::structures::gunworks::GUNWORKS,
     /// `factions/cults/structures/garrison.md`
     Garrison => cults::structures::garrison::GARRISON,
@@ -200,7 +199,7 @@ kind_registry! {
     Shrine => cults::structures::shrine::SHRINE,
     /// `factions/cults/units/disciple.md`
     Disciple => cults::units::disciple::DISCIPLE,
-    /// `factions/cults/units/seeker.md` (design change 0364: the Jackal renamed)
+    /// `factions/cults/units/seeker.md`
     Seeker => cults::units::seeker::SEEKER,
     /// `factions/cults/units/sparrow.md`
     Sparrow => cults::units::sparrow::SPARROW,
@@ -208,18 +207,15 @@ kind_registry! {
     HandOfHeaven => cults::units::hand_of_heaven::HAND_OF_HEAVEN,
     /// `factions/cults/units/prayer_mobile.md`
     PrayerMobile => cults::units::prayer_mobile::PRAYER_MOBILE,
-    /// `factions/gdo/structures/career_campus.md` (slice M5-N9: design change 0328's two placeholders, the Field
-    /// Engineer's prerequisite first)
+    /// `factions/gdo/structures/career_campus.md`
     CareerCampus => gdo::structures::career_campus::CAREER_CAMPUS,
     /// `factions/gdo/units/field_engineer.md`
     FieldEngineer => gdo::units::field_engineer::FIELD_ENGINEER,
-    /// `factions/gdo/structures/arsenal.md` (slice M5-K: design change 0356's two placeholders, the Rocketman's
-    /// prerequisite first)
+    /// `factions/gdo/structures/arsenal.md`
     Arsenal => gdo::structures::arsenal::ARSENAL,
     /// `factions/gdo/units/rocketman.md`
     Rocketman => gdo::units::rocketman::ROCKETMAN,
-    /// `factions/gdo/structures/factory.md` (slice M6-GK: the GDO's other kinds, design change 0366's, its buildings
-    /// first; plan decision T84)
+    /// `factions/gdo/structures/factory.md`
     Factory => gdo::structures::factory::FACTORY,
     /// `factions/gdo/structures/airfield.md`
     Airfield => gdo::structures::airfield::AIRFIELD,
@@ -266,9 +262,7 @@ kind_registry! {
     SupplyChopper => gdo::units::supply_chopper::SUPPLY_CHOPPER,
     /// `factions/gdo/units/twister.md > Mines`: what a Twister lays
     Mine => gdo::mine::MINE,
-    /// `factions/syndicate/structures/vault.md` (slice M6-SK, plan decision T84: design change 0367's kinds, the
-    /// expansions in the order of `factions/syndicate/structures/README.md > Tech Tree Overview`, then the units in that
-    /// of `factions/syndicate/units/README.md > Files`, a unit's second type after its first)
+    /// `factions/syndicate/structures/vault.md`
     Vault => syndicate::structures::vault::VAULT,
     /// `factions/syndicate/structures/vehicle_assembly.md`
     VehicleAssembly => syndicate::structures::vehicle_assembly::VEHICLE_ASSEMBLY,
@@ -286,7 +280,7 @@ kind_registry! {
     Shadebringer => syndicate::units::shadebringer::SHADEBRINGER,
     /// `factions/syndicate/units/laser_battery.md`
     LaserBattery => syndicate::units::laser_battery::LASER_BATTERY,
-    /// `factions/syndicate/units/laser_battery.md > Deploy (ability)`: "**Laser Battery (Deployed)**"
+    /// `factions/syndicate/units/laser_battery.md > Deploy (ability)`: the deployed type.
     LaserBatteryDeployed => syndicate::units::laser_battery::LASER_BATTERY_DEPLOYED,
     /// `factions/syndicate/units/subterranean_transport.md`, above ground
     SubterraneanTransport => syndicate::units::subterranean_transport::SUBTERRANEAN_TRANSPORT,
@@ -302,8 +296,8 @@ kind_registry! {
     Pilgrim => cults::units::pilgrim::PILGRIM,
 }
 
-/// The factions' own rules (plan decision T66), each faction's from its root module (`defs/<faction>.rs`): the
-/// ruleset's `factions`. The menus each faction's root module also holds are structure, and stay code.
+/// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The
+/// menus each faction's root module also holds are structure, and stay code.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FactionRules {
@@ -329,9 +323,9 @@ pub enum Category {
     Structure,
     /// `core/map.md > Resource`: indestructible, unowned, no vision.
     Resource,
-    /// `factions/gdo/units/twister.md > Mines`: "**closer to a permanently deployed unit** than to a structure.
-    /// It is **not a structure**", a category of its own (plan decision T90): a Silhouette, and
-    /// neither unit nor structure attributes. The GDO's mine (`ObjectKind::Mine`) only.
+    /// `factions/gdo/units/twister.md > Mines`: closer to a permanently deployed unit than to a structure, and not a
+    /// structure: a category of its own, with a Silhouette and neither unit nor structure attributes. The GDO's mine
+    /// (`ObjectKind::Mine`) only.
     Mine,
 }
 
@@ -364,9 +358,10 @@ pub struct ObjectDef {
     pub sight_range: f32,
     /// `None` for indestructible types.
     pub max_hp: Option<f32>,
-    /// `systems/combat.md > Shields > MaxShields`: "Colonists units/buildings only; defined per-entity alongside
-    /// MaxHP", so `Some` for exactly the Colonists types (plan decision T14). The current Shields, within it, are
-    /// `Object::shields` (`crate::shields`, slice M3-B).
+    /// `systems/combat.md > Shields > MaxShields`: defined per entity alongside MaxHP, for Colonists units and
+    /// buildings
+    /// only, so `Some` for exactly the Colonists types. The current Shields, within it, are `Object::shields`
+    /// (`crate::shields`).
     pub max_shields: Option<f32>,
     /// PointArmor and FullArmor, which units and structures have alike; none for map resources.
     pub armor: Armor,
@@ -381,9 +376,10 @@ pub struct ObjectDef {
     /// Values`; the map editor, debug spawns: `SpawnSettings::defaults`): the map resources'; `None` for the types
     /// without such values.
     pub default_settings: Option<SpawnSettings>,
-    /// Its energy pool, which its spells spend (plan decision T75): the Disciple's
-    /// (`factions/cults/units/disciple.md > Energy`); `None` for the types without one. A unit's or a structure's alike,
-    /// as `max_shields`. The current energy is `Object::energy` (`crate::energy`). Optional in files.
+    /// Its energy pool, which its spells spend: the Disciple's (`factions/cults/units/disciple.md > Energy`); `None`
+    /// for the
+    /// types without one. A unit's or a structure's alike, as `max_shields`. The current energy is `Object::energy`
+    /// (`crate::energy`). Optional in files.
     #[serde(default)]
     pub energy: Option<EnergyDef>,
 }
@@ -404,9 +400,9 @@ impl Armor {
     pub const NONE: Armor = Armor { point: 0.0, full: 0.0 };
 }
 
-/// An object type's energy pool (plan decision T75, `ObjectDef::energy`), in points, as the design gives them
-/// (the Disciple's "Energy - MaxEnergy 200; starts at 50; regenerates 0.5 per second": `factions/cults/units/disciple.md
-/// > Placeholder stats`). The sim counts it in integers (`crate::energy`), each number here converting exactly.
+/// An object type's energy pool (`ObjectDef::energy`), in points, as the design gives them
+/// (`factions/cults/units/disciple.md > Placeholder stats`). The sim counts it in integers (`crate::energy`), each
+/// number here converting exactly.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EnergyDef {
     /// MaxEnergy: what it regenerates up to.
@@ -417,15 +413,13 @@ pub struct EnergyDef {
     pub regen: EnergyRegen,
 }
 
-/// How an energy pool regenerates (plan decision T75): every tick, up to its maximum (`crate::energy::step`).
+/// How an energy pool regenerates: every tick, up to its maximum (`crate::energy::step`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum EnergyRegen {
-    /// So many points a second: the Disciple's 0.5 (`factions/cults/units/disciple.md > Energy`: "It regenerates
-    /// naturally over time").
+    /// So many points a second: the Disciple's (`factions/cults/units/disciple.md > Energy`).
     PerSecond(f32),
-    /// So many points a second for each unit inside the structure, none with none inside: the Shrine's 0.25 a Recruit
-    /// (`factions/cults/structures/shrine.md > Energy`: "proportional to the number of Recruits inside [...] With no
-    /// Recruits inside, the Shrine does not regenerate energy"), whose slice gives it its pool.
+    /// So many points a second for each unit inside the structure, none with none inside: the Shrine's, per Recruit
+    /// (`factions/cults/structures/shrine.md > Energy`).
     PerUnitInside(f32),
 }
 
@@ -445,9 +439,11 @@ impl ObjectDef {
         self.silhouette().map(|s| s / 2.0)
     }
 
-    /// Whether its Silhouette turns with its unit's facing (`systems/units.md > UnitCollision > Silhouette
-    /// Rotation`, design change 0033): a Silhouette that isn't square, its length along the facing. A square one stays
-    /// axis-aligned (plan decision T78, `docs/movement.md` gap G6).
+    /// Whether its Silhouette turns with its unit's facing (`systems/units.md > UnitCollision > Silhouette Rotation`):
+    /// a
+    /// Silhouette that isn't square, its length along the facing. A square one stays axis-aligned (`docs/movement.md`
+    /// gap
+    /// G6).
     pub fn silhouette_turns(&self) -> bool {
         matches!(self.footprint, Footprint::Silhouette { w, h } if w != h)
     }
@@ -462,16 +458,20 @@ impl ObjectDef {
 }
 
 impl ObjectKind {
-    /// Whether the footprints of objects of `self` and `other` may cover the same tiles. Only an Extraction Plate
-    /// and the Space Crystals Patch it stands on may (`factions/gdo/economy.md > ExtractionPlate`: "placed onto a
-    /// Space Crystal Patch"); every other pair of tile-based objects is kept apart (`core/entities.md > Placement
-    /// Validation > Direct Placement`: no structure overlap), structures and map resources included
-    /// (`core/entities.md > All placement methods: no buildings on resources`, design change 0096), and an underground
-    /// structure and a surface one too (design change 0240: "a surface structure and an underground expansion (any
-    /// player's, including neutral ones) can never share a tile"; the placement methods of slices M4-E and M4-F follow
-    /// it in both layers, the expansions' own in theirs). As two plates may not overlap, nor two
-    /// patches, a patch holds one plate at most: a plate goes only onto an uncovered patch. Units have no
-    /// footprint: this is about tile-based objects only. The pairs are those of `StructureDef::onto`, either way.
+    /// Whether the footprints of objects of `self` and `other` may cover the same tiles. Only an Extraction Plate and
+    /// the
+    /// Space Crystals Patch it stands on may (`factions/gdo/economy.md > ExtractionPlate`); every other pair of
+    /// tile-based
+    /// objects is kept apart (`core/entities.md > Placement Validation > Direct Placement`), structures and map
+    /// resources
+    /// included (`core/entities.md > All placement methods`), and an underground structure and a surface one too: a
+    /// surface structure and an underground expansion (any player's, including neutral ones) can never share a tile;
+    /// the
+    /// placement methods follow it in both layers, the expansions' own in theirs. As two plates may not overlap, nor
+    /// two
+    /// patches, a patch holds one plate at most: a plate goes only onto an uncovered patch. Units have no footprint:
+    /// this
+    /// is about tile-based objects only. The pairs are those of `StructureDef::onto`, either way.
     pub fn may_overlap(self, other: ObjectKind) -> bool {
         let onto = |kind: ObjectKind| kind.def().structure.as_ref().and_then(|s| s.onto);
         onto(self) == Some(other) || onto(other) == Some(self)

@@ -1,17 +1,14 @@
-//! The types that research (`StructureDef::research`, plan decision T74): what `defs_are_consistent` checks of
-//! them.
+//! The types that research (`StructureDef::research`): what `defs_are_consistent` checks of them.
 
 use crate::defs::{ObjectDef, ObjectKind, StructureDef};
 use crate::economy::RATIO_ONE;
 
 /// `defs_are_consistent` for the research of a structure type (`StructureDef::research`): its research runs on its
-/// production queue (plan decision T70), which produces no unit: no recipe, no augmentation order, no recruiting. It
-/// queues some, and lists each technology once, each technology's previous level among them
-/// (`core/tech_and_research.md > Research > Shared Rules` 5: "a multi-level research line is a chain of separate
-/// technologies, each requiring the previous level"), each costing something and taking time short enough for its progress in fixed point, behind
-/// structures of the type's own faction. A type that holds units for its research takes only Recruits
-/// (`core/tech_and_research.md > Research > Faction Exceptions > Cults — research is staffed by Recruits`: "Only
-/// Recruits can staff research").
+/// production queue, which produces no unit: no recipe, no augmentation order, no recruiting. It queues some, and lists
+/// each technology once, each technology's previous level among them (`core/tech_and_research.md > Research > Shared
+/// Rules`), each costing something and taking time short enough for its progress in fixed point, behind structures of
+/// the type's own faction. A type that holds units for its research takes only Recruits (`core/tech_and_research.md >
+/// Research > Faction Exceptions > Cults — research is staffed by Recruits`).
 pub(super) fn research_is_consistent(def: &ObjectDef, structure: &StructureDef) {
     let name = def.name;
     let Some(research) = &structure.research else {

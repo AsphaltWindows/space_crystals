@@ -1,10 +1,10 @@
-//! The Airfield — `factions/gdo/structures/airfield.md`: "GDO aircraft production
-//! structure. Constructs aircraft and provides a landing/reloading zone for them." Its numbers are the design's
-//! "Placeholder stats" (plan decision T84). Since slice M6-GH1 it trains the Hornet (`> Produces (so far)`), and
-//! supports at most 4 aircraft (`> Aircraft Support`, `AirfieldDef`; `crate::aircraft`). Its aircraft land on
-//! its 4 landing slots and rearm there, a new one appearing landed on a free slot (`ExitRule::Pad`, `crate::landing`),
-//! and the Deployment Center constructs it ([`RECIPE`], behind Advanced Mechanics). It trains the Dragonfly
-//! too, behind Propulsion Labs, which lands on its slots and takes off from them vertically.
+//! The Airfield — `factions/gdo/structures/airfield.md`: the GDO's aircraft production structure, which constructs
+//! aircraft and provides a landing/reloading zone for them. Its numbers are the design's "Placeholder stats". It trains
+//! the Hornet (`> Produces (so far)`), and supports at most 4 aircraft (`> Aircraft Support`, `AirfieldDef`;
+//! `crate::aircraft`). Its aircraft land on its 4 landing slots and rearm there, a new one appearing landed on a free
+//! slot (`ExitRule::Pad`, `crate::landing`), and the Deployment Center constructs it ([`RECIPE`], behind Advanced
+//! Mechanics). It trains the Dragonfly too, behind Propulsion Labs, which lands on its slots and takes off from them
+//! vertically.
 
 use crate::defs::gdo::units::{dragonfly, hornet};
 use crate::defs::structures::{AirfieldDef, ExitRule, ProductionDef, Recipe, StructureDef, SymmetryType};
@@ -34,8 +34,8 @@ pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
         power: -30,                   // Power -30
         // TechPrerequisite - player owns at least one Advanced Mechanics, wherever it is constructed (`crate::tech`).
         requires: &[ObjectKind::AdvancedMechanics],
-        // `> Produces (so far)`: the Hornet, and the Dragonfly ("Requires: player owns at least one
-        // Propulsion Labs", its Unit Prerequisite), in the design's order.
+        // `> Produces (so far)`: the Hornet, and the Dragonfly (behind Propulsion Labs, its Unit Prerequisite), in the
+        // design's order.
         production: Some(ProductionDef {
             exits: ExitRule::Pad,
             recipes: &[hornet::RECIPE, dragonfly::RECIPE],
@@ -43,29 +43,26 @@ pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
             augment: &[],
             default_rally: None,
         }),
-        // "**Capacity: each Airfield supports at most 4 aircraft.**" "An Airfield has **4 landing
-        // slots**, one per possible assignment"; "Landing and take-off: **16 frames (1 s)** each (placeholder)"; the
-        // slots' layout the designer's placeholder ("a 2x2 grid"), the quarters' centres.
+        // `> Aircraft Support`: the capacity, the landing slots, and the landing and take-off time; the slots' layout
+        // the
+        // designer's placeholder, the quarters' centres.
         airfield: Some(AIRFIELD_SUPPORT),
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
 };
 
-/// Its support of its aircraft (`AirfieldDef`): "**Capacity: each Airfield supports at most 4 aircraft**",
-/// on "**4 landing slots**", landing and taking off in "**16 frames (1 s)** each (placeholder)"
-/// (`factions/gdo/structures/airfield.md > Aircraft Support`, `systems/mechanics/aircraft_landing.md > Assigned base`),
-/// the slots 48 su from its centre along both axes (**Placeholder (Q0189 point 4)**, the designer's: "**Slot layout**
-/// [...]: a 2x2 grid, one slot near each corner of the footprint").
+/// Its support of its aircraft (`AirfieldDef`; `factions/gdo/structures/airfield.md > Aircraft Support`,
+/// `systems/mechanics/aircraft_landing.md > Assigned base`): the capacity, the landing slots, and the landing and
+/// take-off time, the slots 48 su from its centre along both axes (**Placeholder (Q0189 point 4)**, the designer's).
 pub(crate) const AIRFIELD_SUPPORT: AirfieldDef = AirfieldDef {
     capacity: 4,
     landing_ticks: 16,
     slot_offset_su: 48.0,
 };
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Airfield: 250 Space Crystals, 480 frames (30 seconds)
-/// (placeholder). Requires: player owns at least one Advanced Mechanics" (its own TechPrerequisite). The Deployment
-/// Center's since slice M6-GH2, which lands its aircraft (`super::deployment_center`).
+/// `factions/gdo/structures/deployment_center.md > Constructs`: the Airfield, behind Advanced Mechanics (its own
+/// TechPrerequisite). The Deployment Center's, which lands its aircraft (`super::deployment_center`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Airfield,
     cost: 250,

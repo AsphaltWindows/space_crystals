@@ -98,9 +98,8 @@ mod tests {
         assert_eq!(unit.tunnel_space_cost, Some(1));
     }
 
-    /// Design change 0186 (`> AttackAttributes`): the Guard's laser rifle hits ground and air (TargetDomain
-    /// Universal), instantly, for 18 damage, one shot every 24 frames (Aim 4, Fire 1, Cooldown 3, Reload 16;
-    /// placeholders). Its Range, its MinRange and the rest of the Guard are as before.
+    /// `> AttackAttributes`: the Guard's laser rifle hits ground and air (TargetDomain Universal), instantly, for 18
+    /// damage, one shot every 24 frames (Aim 4, Fire 1, Cooldown 3, Reload 16; placeholders).
     #[test]
     fn the_guards_laser_rifle_hits_ground_and_air_every_24_frames() {
         let guard = ObjectKind::Guard.def();

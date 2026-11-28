@@ -7,13 +7,10 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/garrison.md`: "The Cults' defensive structure. Infantry enter the Garrison and fire from
-/// inside it: Recruits fire **as if they were Militants** [...], while Militants and Gunners fire their own weapons.
-/// Without units inside, the Garrison does not attack." Its numbers and its site came with slice M5-G2 (plan decision
-/// T69), its garrisoning with slice M5-N2 (plan decision T72): who may enter, through its one door
-/// (`StructureDef::holds`), and how they fire from it (`StructureDef::occupants_fire`, `combat::occupants`);
-/// design change 0450: "**Disciples and illusions don't fire** from inside (user, 2026-11-27): they are only
-/// sheltered". Its numbers are the design's "Placeholder stats".
+/// `factions/cults/structures/garrison.md`: the Cults' defensive structure. Infantry enter the Garrison and fire from
+/// inside it; without units inside, it does not attack. Who may enter, through its one door (`StructureDef::holds`),
+/// and how they fire from it (`StructureDef::occupants_fire`, `combat::occupants`). Disciples and illusions don't fire
+/// from inside: they are only sheltered. Its numbers are the design's "Placeholder stats".
 pub(crate) const GARRISON: ObjectDef = ObjectDef {
     kind: ObjectKind::Garrison,
     name: "Garrison",
@@ -21,8 +18,9 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
     category: Category::Structure,
     footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`), and "when the
-    // Garrison is destroyed, everyone inside comes out alive" (`> Garrisoning`).
+    // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`), and when the Garrison
+    // is
+    // destroyed, everyone inside comes out alive (`> Garrisoning`).
     destructible: true,
     groupable: true,     // Groupable true
     sight_range: 6.0,    // SightRange 6 grid units
@@ -33,26 +31,29 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // "SymmetryType AAAB, **the door on side B** (one door, entrance and exit; user, 2026-11-26; Q0116; side
-        // placeholder)": A on top, right and bottom, B on the left in the default orientation.
+        // SymmetryType AAAB, the door on side B (one door, entrance and exit; side placeholder): A on top, right and
+        // bottom,
+        // B on the left in the default orientation.
         symmetry: SymmetryType::AAAB,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
         site: Some(GARRISON_SITE),
         requires: &[ObjectKind::Armory], // TechPrerequisite - player owns at least one Armory
-        // Its occupants fire, not the building (`> Garrisoning`: "Without units inside, the Garrison does not attack").
+        // Its occupants fire, not the building (`> Garrisoning`).
         attack: None,
         holds: Some(HoldsDef {
-            // "the door on side B (one door, entrance and exit)": units walk in at its middle, as at every entrance
+            // The door on side B (one door, entrance and exit): units walk in at its middle, as at every entrance
             // (`core/entities.md > Entrance and exit (production and research buildings)`, `holding::entry_path`).
             entrance: SideLetter::B,
-            // "units leave **through the door**; on **Eject All** they all come out **at once**, ignoring collision
-            // with each other until they are clear of the footprint".
+            // Units leave through the door; on Eject All they all come out at once, ignoring collision with each other
+            // until they
+            // are clear of the footprint.
             exit: ExitRule::AtOnce(SideLetter::B),
             capacity: 4, // GarrisonCapacity - 4 units
-            // `> Garrisoning > Who can enter`: "Recruits, Militants, Gunners, and Disciples, and Disciples'
-            // **illusions**", which are Disciples (`crate::mirage`).
+            // `> Garrisoning > Who can enter`: Recruits, Militants, Gunners, Disciples, and Disciples' illusions, which
+            // are
+            // Disciples (`crate::mirage`).
             accepts: &[
                 ObjectKind::Recruit,
                 ObjectKind::Militant,
@@ -61,13 +62,13 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
             ],
         }),
         occupants_fire: Some(OccupantFire {
-            // `> Garrisoning > Weapons`: "a Recruit inside attacks with the Militant's AttackAttributes (see Militant);
-            // a **Disciple or illusion inside doesn't attack** (user, 2026-11-27; replaces "Disciples fire as
-            // Militants"); Militants and Gunners use their own AttackAttributes": the Disciple,
-            // which has no weapon of its own, has no stand-in either.
+            // `> Garrisoning > Weapons`: a Recruit inside attacks with the Militant's AttackAttributes; a Disciple or
+            // illusion
+            // inside doesn't attack; Militants and Gunners use their own AttackAttributes: the Disciple, which has no
+            // weapon of
+            // its own, has no stand-in either.
             stand_in: &[(ObjectKind::Recruit, ObjectKind::Militant)],
-            // `> Garrisoning > Range bonus`: "**Militants and Gunners** inside get **+1 grid unit of Range** on their
-            // attack".
+            // `> Garrisoning > Range bonus`: Militants and Gunners inside get a range bonus on their attack.
             range_bonus_gu: 1.0,
             bonus_for: &[ObjectKind::Militant, ObjectKind::Gunner],
         }),
@@ -76,17 +77,15 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Garrison's construction by Recruits (`StructureDef::site`, slice M5-E's; "Space Crystals cost and construction
-/// time are listed under the Recruit's Constructs list").
+/// The Garrison's construction by Recruits (`StructureDef::site`).
 pub(crate) const GARRISON_SITE: SiteDef = SiteDef {
-    // `factions/cults/units/recruit.md > Constructs`: "Garrison: 150 Space Crystals, 400 frames (25 seconds)
-    // BaseConstructionTime (placeholder). Requires: Armory.", paid once as the order is given
-    // (`factions/cults/economy.md > Build Command`).
+    // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
+    // Build Command`).
     price: SitePrice::Crystals(150),
     frames: 400,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is "vulnerable to
-    // attack, same as the structure itself (ConstructionHP Rule)", whose sites "start at 10% of their maximum HP"
-    // (`core/entities.md > ConstructionHP Rule`). Its panel's "**X: Cancel construction** while being built".
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
+    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
+    // ConstructionHP Rule`). Its panel has a cancel while it is being built.
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

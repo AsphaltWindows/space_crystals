@@ -1,5 +1,5 @@
-//! The Phantom — `factions/syndicate/units/phantom.md` (design change 0367's placeholders; slice M6-SK: its numbers;
-//! The Aerospace Assembly trains it, and it rises out of and descends into a Tier 3 Tunnel's air doors).
+//! The Phantom — `factions/syndicate/units/phantom.md`: the Aerospace Assembly trains it, and it rises out of and
+//! descends into a Tier 3 Tunnel's air doors.
 
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase,
@@ -9,13 +9,12 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/syndicate/units/phantom.md`: the "Syndicate **hovering aircraft**", whose "**red laser** [...] hits
-/// **both air and ground**. **Relatively manoeuvrable.**": "**Comparable to the Guard** [...] but **somewhat squishier
-/// for its cost**, and **faster**". It flies by its DragMovement and fires from its turret as any HoverCraft does. Its
-/// numbers came with slice M6-SK (plan decision T84, by T69's rule); slice M6-SD makes it live: the Aerospace Assembly
-/// trains it behind an Optics Lab, into the Tunnel Network, and it comes out of a Tier 3 Tunnel's air exit door and
-/// goes in by its air entry door (`crate::network`), rising and descending there for [`UnitDef::air_door_ticks`]. Its
-/// numbers are the design's "Placeholder stats".
+/// `factions/syndicate/units/phantom.md`: the Syndicate hovering aircraft, whose red laser hits both air and ground; it
+/// is relatively manoeuvrable, comparable to the Guard but somewhat squishier for its cost, and faster. It flies by its
+/// DragMovement and fires from its turret as any HoverCraft does. The Aerospace Assembly trains it behind an Optics
+/// Lab, into the Tunnel Network, and it comes out of a Tier 3 Tunnel's air exit door and goes in by its air entry door
+/// (`crate::network`), rising and descending there for [`UnitDef::air_door_ticks`]. Its numbers are the design's
+/// "Placeholder stats".
 pub(crate) const PHANTOM: ObjectDef = ObjectDef {
     kind: ObjectKind::Phantom,
     name: "Phantom",
@@ -36,9 +35,9 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         // UnitBase - HoverCraft (enters and exits only through Tier 3 Tunnels' air doors)
         base: UnitBase::HoverCraft,
-        // "HoverCraft (DragMovement; designer placeholder 2026-11-26, Q0154; "relatively manoeuvrable": more drag and
-        // more sideways thrust than the Hornet, so it starts, stops and strafes quicker): ForwardAcceleration 0.78;
-        // OmniDirectionalAcceleration 0.3; DragRatio 0.12 (top speed 9 su/frame); TurnRate 10°/frame."
+        // HoverCraft (DragMovement; designer placeholder): relatively manoeuvrable, with more drag and more sideways
+        // thrust
+        // than the Hornet, so it starts, stops and strafes quicker.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.78,
             omni_directional_acceleration: 0.3,
@@ -46,21 +45,19 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             turn_rate: 10.0 * PI / 180.0,
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // "Turret: TurnAngle **75°** total; TurnRate 8°/frame" ("**moderate, 60–90°** (user, 2026-11-25: the **total**
-        // cone, i.e. 30–45° to each side of its facing").
+        // Turret: a moderate TurnAngle, 75° total, the total cone, 30 to 45° to each side of its facing.
         turret: Some(TurretAttrs {
             turn_angle: 75.0 * PI / 180.0,
             turn_rate: 8.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // AttackType: FullyConnected (laser like other Syndicate lasers: instant, cannot miss; confirmed, Q0071);
-            // its Range of 5 grid units makes it the Ranged subtype (`systems/combat.md > FullyConnected > Melee` is
-            // adjacent contact).
+            // AttackType: FullyConnected (laser like other Syndicate lasers: instant, cannot miss); its Range of 5 grid
+            // units makes
+            // it the Ranged subtype (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal, // TargetDomain: Universal (ground and air)
             target_type: TargetType::SingleTarget,  // TargetType: SingleTarget (confirmed, Q0071)
-            // "Laser: Damage 12; Range 5 grid units; Aim 2, Firing 1, Cooldown 3, Reload 10 frames (12 damage per
-            // second before armor)."
+            // Laser: one shot every 16 frames (12 damage per second before armor).
             damage: 12.0,
             range: 5.0,
             min_range: 0.0,         // Not listed: none
@@ -72,14 +69,15 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             surge: None,
         }),
         tunnel_space_cost: Some(2), // TunnelSpaceCost 2
-        // `systems/units.md > Air Collision`: "SeparationRadius — per unit type [...] Must be larger than the unit's
-        // Silhouette", and the Phantom's isn't given: **Placeholder (Q0181)**, its Silhouette's side and 8 su, as each
-        // radius the design gives is (the Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
+        // `systems/units.md > Air Collision`: the SeparationRadius must be larger than the unit's Silhouette, and the
+        // Phantom's isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is
+        // (the
+        // Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
         separation_radius: Some(52.0),
-        // "**At the air doors** (designer placeholder, 2026-11-26; Q0165, following "rises vertically"): it
-        // **descends** into the entry door and **rises** out of the exit door over **16 frames (1 s) each**, as a
-        // Hornet lands and takes off at the Airfield, and it can be hit during both **as an air unit**" (design change
-        // 0431).
+        // At the air doors (a designer placeholder, following "rises vertically"): it descends into the entry door and
+        // rises
+        // out of the exit door, as a Hornet lands and takes off at the Airfield, and it can be hit during both as an
+        // air unit.
         air_door_ticks: 16,
         ..UnitDef::NONE
     }),

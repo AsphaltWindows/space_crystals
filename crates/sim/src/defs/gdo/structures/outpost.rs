@@ -1,7 +1,6 @@
-//! The Outpost — `factions/gdo/structures/outpost.md`: "GDO expansion structure
-//! created when a Prospector deploys. Its only function is to provide a **build radius**". Its numbers are the
-//! design's "Placeholder stats" (plan decision T84). Nothing constructs it ("Created by - Prospector (Deploy into
-//! Outpost); not built by the Deployment Center"), and no Prospector deploys into one until slice M6-GP.
+//! The Outpost — `factions/gdo/structures/outpost.md`: the GDO's expansion structure, created when a Prospector
+//! deploys. Its only function is to provide a build radius. Its numbers are the design's "Placeholder stats". Nothing
+//! constructs it (the Deployment Center doesn't build it), and no Prospector deploys into one yet.
 
 use crate::defs::structures::{StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -25,17 +24,17 @@ pub(crate) const OUTPOST: ObjectDef = ObjectDef {
         point: 1.0, // PointArmor 1
         full: 9.0,  // FullArmor 9
     },
-    // "Placement - any Buildable terrain (where the Prospector deploys)": a building's, on flat ground
-    // (`core/map.md > Elevation > Structures only on flat terrain`).
+    // Placement on any Buildable terrain (where the Prospector deploys): a building's, on flat ground (`core/map.md >
+    // Elevation > Structures only on flat terrain`).
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA, // SymmetryType AAAA
         build_radius_extension: 6,    // **BuildRadiusExtension 6 grid units**
         power: -10,                   // Power - −10 (placeholder)
-        // `factions/gdo/structures/README.md > GDOBuildArea`: "Seeded by each Deployment Center's and each Outpost's
-        // BuildRadiusExtension".
+        // `factions/gdo/structures/README.md > GDOBuildArea`: seeded by each Deployment Center's and each Outpost's
+        // BuildRadiusExtension.
         seeds_build_area: true,
-        // "Provides **only** the build radius — it does not construct anything, produce units, or act as a drop-off."
+        // It provides only the build radius: it constructs nothing, produces no units and is no drop-off.
         requires: &[],
         ..StructureDef::NONE
     }),

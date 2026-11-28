@@ -1,8 +1,7 @@
-//! The Prospector — `factions/gdo/units/prospector.md`: "GDO expansion vehicle
-//! produced at the Factory once the player owns Advanced Mechanics. A tracked vehicle that deploys into an
-//! **Outpost**". Its numbers are the design's "Placeholder stats" (plan decision T84). Its deploy (`> Deploy into
-//! Outpost (ability)`: "**Deploy 64 frames (4 s)**; it follows the vehicle deploy model") and its Factory entry
-//! ([`RECIPE`], held) are slice M6-GP's; no player produces one before.
+//! The Prospector — `factions/gdo/units/prospector.md`: the GDO's expansion vehicle, produced at the Factory once the
+//! player owns Advanced Mechanics, a tracked vehicle that deploys into an Outpost. Its numbers are the design's
+//! "Placeholder stats". Its deploy (`> Deploy into Outpost (ability)`, which follows the vehicle deploy model) and its
+//! Factory entry ([`RECIPE`], held) are still to come; no player produces one yet.
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
@@ -15,8 +14,8 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
     name: "Prospector",
     faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
     category: Category::Unit,    // Entity Type - Unit
-    // "Silhouette 64x48 space units": its length along its facing (`systems/units.md > Silhouette Rotation`), turned
-    // with the facing (`ObjectDef::silhouette_turns`).
+    // Silhouette 64x48 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
+    // the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 64.0, h: 48.0 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
@@ -31,8 +30,7 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::TrackedVehicle, // UnitBase - TrackedVehicle
-        // "SpeedTurnRadiusMovement: MaxSpeed 4 su/frame; Acceleration 0.4; Deceleration 1; TrackWidth 36 su;
-        // ReverseMaxSpeed 2 (Q0153; spins about 12.7° a frame)."
+        // SpeedTurnRadiusMovement: it spins about 12.7° a frame.
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
             acceleration: Some(0.4),
@@ -47,10 +45,9 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/structures/factory.md > Produces`: "Prospector: 300 Space Crystals, 480 frames (30 seconds)
-/// (placeholder). Requires: player owns at least one Advanced Mechanics", its Unit Prerequisite, and `> Placeholder
-/// stats`: "Cost: Factory, 300 Space Crystals **+ 8 Supplies** (user, 2026-11-26; Q0169), 480 frames" (design change
-/// 0435). Held until slice M6-GP (`crate::defs::PLANNED_RECIPES`).
+/// `factions/gdo/structures/factory.md > Produces` and `> Placeholder stats` of `factions/gdo/units/prospector.md`: the
+/// Prospector behind Advanced Mechanics, its Unit Prerequisite, with its Supplies. Held
+/// (`crate::defs::PLANNED_RECIPES`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Prospector,
     cost: 300,

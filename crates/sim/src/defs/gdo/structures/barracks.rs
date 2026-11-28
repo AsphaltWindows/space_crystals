@@ -12,7 +12,7 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
     name: "Barracks",
     faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
     category: Category::Structure,
-    // Size - 2x3 grid units (2 tall, 3 wide in the default orientation; design change 0079).
+    // Size - 2x3 grid units (2 tall, 3 wide in the default orientation).
     footprint: Footprint::Tiles { w: 3, h: 2 },
     selectable: true,    // `core/entities.md > Object Type > Selectable - true`
     destructible: true,  // Destructible - true
@@ -30,8 +30,9 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
         power: -30,                   // Power - -30
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::B), // "Units exit from one of the short sides (B side ...)"
-            // Produces: the Peacekeeper, the Rocketman, the Drone Operator (slice M6-GD, its def module's
-            // recipe, with its Supply) and the Field Engineer, in the design's order.
+            // Produces: the Peacekeeper, the Rocketman, the Drone Operator (its def module's recipe, with its Supply)
+            // and the
+            // Field Engineer, in the design's order.
             recipes: &[
                 Recipe {
                     kind: ObjectKind::Peacekeeper, // "Peacekeeper: 50 Space Crystals, 80 frames (5 seconds)"
@@ -41,21 +42,17 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
                     supplies: 0,
                 },
                 Recipe {
-                    // "Rocketman: 100 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns at
-                    // least one Arsenal."
+                    // The Rocketman: its Unit Prerequisite is an Arsenal.
                     kind: ObjectKind::Rocketman,
                     cost: 100,
                     frames: 160,
                     requires: &[ObjectKind::Arsenal],
                     supplies: 0,
                 },
-                // "Drone Operator: 100 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns at
-                // least one Career Campus." and "**R: Build Drone Operator** [...] deducts 100 Space Crystals and 1
-                // Supply".
+                // The Drone Operator: its Unit Prerequisite is a Career Campus, and it costs 1 Supply.
                 drone_operator::RECIPE,
                 Recipe {
-                    // "Field Engineer: 75 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns
-                    // at least one Career Campus.", and its Supply
+                    // The Field Engineer: its Unit Prerequisite is a Career Campus, and its Supply
                     // (`factions/gdo/units/field_engineer.md > Placeholder stats`).
                     kind: ObjectKind::FieldEngineer,
                     cost: 75,

@@ -1,4 +1,4 @@
-//! The Seeker — `factions/cults/units/seeker.md` (design change 0364: "Renamed from Jackal").
+//! The Seeker — `factions/cults/units/seeker.md`.
 
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase,
@@ -8,21 +8,20 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/seeker.md`: "The Cults' **light vehicle**: a wheeled ATV/buggy built at the Chop Shop, with a
-/// **machine-gun turret** that fires **low damage at a high rate**, **cannot miss**, and **rotates 360°**". Its numbers
-/// (slice M5-G2, plan decision T69): its Silhouette turns with its facing, it drives by its
-/// FixedTurnRadiusMovement and backs up on a Reverse (slice M5-V2, `movement::wheeled`), and it fires from its turret.
-/// The Chop Shop trains it of two Recruits, and it drives out of the exit doorway on side C at
-/// full HP, the Recruits' augmentations lost (design change 0330; `factions/cults/augmentation.md > Persistence`). Its
-/// numbers are the design's "Placeholder stats".
+/// `factions/cults/units/seeker.md`: the Cults' light vehicle, a wheeled ATV/buggy built at the Chop Shop, with a
+/// machine-gun turret that fires low damage at a high rate, cannot miss, and rotates 360°. Its Silhouette turns with
+/// its
+/// facing, it drives by its FixedTurnRadiusMovement and backs up on a Reverse (`movement::wheeled`), and it fires from
+/// its turret. The Chop Shop trains it of two Recruits, and it drives out of the exit doorway on side C at full HP, the
+/// Recruits' augmentations lost (`factions/cults/augmentation.md > Persistence`). Its numbers are the design's
+/// "Placeholder stats".
 pub(crate) const SEEKER: ObjectDef = ObjectDef {
     kind: ObjectKind::Seeker,
     name: "Seeker",
     faction: Some(Faction::Cults), // Faction - TheCults
     category: Category::Unit,      // Entity Type - Unit
-    // "Silhouette 56x40 space units (length x width)": its length along its facing (`systems/units.md > Silhouette
-    // Rotation`: "facing east it is wide and flat"), turned with the facing (slice M5-V1,
-    // `ObjectDef::silhouette_turns`).
+    // Silhouette 56x40 space units (length x width): its length along its facing (`systems/units.md > Silhouette
+    // Rotation`), turned with the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 56.0, h: 40.0 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
@@ -37,9 +36,8 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle, // UnitBase - WheeledVehicle
-        // "FixedTurnRadiusMovement: MinimumTurnRadius 64 su (1 grid unit); ForwardMaxSpeed 8 su/frame;
-        // ForwardAcceleration 1 su/frame²; ReverseMaxSpeed 3 su/frame; ReverseAcceleration 0.5 su/frame²; Deceleration 1
-        // su/frame²."
+        // FixedTurnRadiusMovement: a minimum turn radius of a grid unit, with forward and reverse speeds and
+        // accelerations.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 64.0,
             forward_acceleration: Some(1.0),
@@ -49,7 +47,7 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             deceleration: Some(1.0),
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // "Turret: TurnAngle 360°, TurnRate 12°/frame."
+        // Turret: a TurnAngle of 360°.
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
             turn_rate: 12.0 * PI / 180.0,
@@ -59,8 +57,7 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal, // TargetDomain: **Universal** (ground and air)
             target_type: TargetType::SingleTarget,  // TargetType: SingleTarget
-            // "Attack: Damage 3; Range 4 grid units; MinRange 0; Aim 1, Firing 1, Cooldown 1, Reload 1 frames (one shot
-            // every 4 frames: 12 damage per second before armor)."
+            // Attack: damage and range, MinRange 0, one shot every 4 frames (12 damage per second before armor).
             damage: 3.0,
             range: 4.0,
             min_range: 0.0,
@@ -71,9 +68,9 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             reload_ticks: 1,
             surge: None,
         }),
-        // "Produced at - Chop Shop (consumes **2 Recruits**; Unit Control cost **2**", and
-        // `factions/cults/structures/README.md > Cults Vehicles`: "vehicles cost one Unit Control per Recruit consumed"
-        // (plan decision T55).
+        // `> Produced at - Chop Shop`, and `factions/cults/structures/README.md > Cults Vehicles`: vehicles cost one
+        // Unit
+        // Control per Recruit consumed.
         unit_control_cost: Some(2),
         ..UnitDef::NONE
     }),
@@ -87,10 +84,13 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::timings;
 
-    /// A 56×40 WheeledVehicle (design change 0364's Seeker, once the Jackal), MaxHP 120, PointArmor 1, FullArmor 1,
-    /// SightRange 6, Groupable; FixedTurnRadiusMovement (a turning radius of a grid unit, 8 su a frame forward and 3 in
-    /// reverse); a turret that turns all the way round, 12° a frame; a machine gun that can't miss, at ground and air,
-    /// 3 damage up to 4 grid units, a shot every 4 frames; Unit Control 2, the Recruits it is made of.
+    /// A 56×40 WheeledVehicle, MaxHP 120, PointArmor 1, FullArmor 1, SightRange 6, Groupable; FixedTurnRadiusMovement
+    /// (a
+    /// turning radius of a grid unit, 8 su a frame forward and 3 in reverse); a turret that turns all the way round,
+    /// 12° a
+    /// frame; a machine gun that can't miss, at ground and air, 3 damage up to 4 grid units, a shot every 4 frames;
+    /// Unit
+    /// Control 2, the Recruits it is made of.
     #[test]
     fn the_seeker_follows_the_design() {
         let def = ObjectKind::Seeker.def();

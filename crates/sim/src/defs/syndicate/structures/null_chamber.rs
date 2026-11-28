@@ -1,16 +1,15 @@
-//! The Null Chamber — `factions/syndicate/structures/null_chamber.md` (design change 0367's placeholders; slice M6-SK:
-//! its numbers; slice M6-SN: a Tier 2 Tunnel builds it, and it buffs the units leaving the network).
+//! The Null Chamber — `factions/syndicate/structures/null_chamber.md`: a Tier 2 Tunnel builds it, and it buffs the
+//! units leaving the network.
 
 use crate::defs::structures::{ChamberDef, ExpansionDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/null_chamber.md`: "A shielded dome that works like a Faraday cage against imprinting",
-/// an underground expansion behind a Hideout. Its numbers came with slice M6-SK (plan decision T84, by T69's rule);
-/// slice M6-SN makes it live: a Tier 2 Tunnel builds it ([`NULL_CHAMBER_EXPANSION`], its ExpandMenu entry its kind),
-/// and while its owner has one, the manned units in their network take their turns in it and leave buffed
-/// ([`NULL_CHAMBER_SERVICE`], `network::services`). It has no commands. Its numbers are the design's "Placeholder
-/// stats".
+/// `factions/syndicate/structures/null_chamber.md`: a shielded dome that works like a Faraday cage against imprinting,
+/// an underground expansion behind a Hideout. A Tier 2 Tunnel builds it ([`NULL_CHAMBER_EXPANSION`], its ExpandMenu
+/// entry its kind), and while its owner has one, the manned units in their network take their turns in it and leave
+/// buffed ([`NULL_CHAMBER_SERVICE`], `network::services`). It has no commands. Its numbers are the design's
+/// "Placeholder stats".
 pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
     kind: ObjectKind::NullChamber,
     name: "Null Chamber",
@@ -20,17 +19,16 @@ pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change
-    // 0254): "Sight: none (underground). **Groupable**: true."
+    // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction`: no sight
+    // (underground), Groupable.
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
     armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation`: "Syndicate underground expansions (inside a Tunnel Area) may be
-    // placed on sloped tiles".
+    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles.
     needs_flat_ground: false,
     structure: Some(StructureDef {
-        // Not given (plan decision T29): AAAA, since none of its sides has a function.
+        // Not given: AAAA, since none of its sides has a function.
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
@@ -44,20 +42,18 @@ pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Null Chamber's construction by a Tunnel (`StructureDef::expansion`, slice M6-SN): "Tier Requirement - 2".
+/// The Null Chamber's construction by a Tunnel (`StructureDef::expansion`): a Tier 2 Tunnel's.
 pub(crate) const NULL_CHAMBER_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 2,     // Tier Requirement - 2
     cost: 200,   // Cost 200 Space Crystals
     frames: 480, // Build Time 480 frames (30 seconds)
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: "the ConstructionHP
-    // Rule applies to every expansion (starts at 10%, grows with progress)".
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
+    // expansion.
     start_hp: 0.1,
 };
 
-/// The Null Chamber's service of the network (`StructureDef::chamber`, plan decision T98): `> Placeholder
-/// stats`, "Exit buff: duration **20 s**; **+2 grid units SightRange**; **20%** damage-taken reduction; ends abruptly; no
-/// research needed. Throughput: each Null Chamber buffs **4 units at a time**, each buff taking **2 s** inside before
-/// the unit can leave buffed". The buff's Detection isn't built (`network::services`).
+/// The Null Chamber's service of the network (`StructureDef::chamber`, `network::services`): `> Placeholder stats`, the
+/// exit buff and the throughput. The buff's Detection isn't built (`network::services`).
 const NULL_CHAMBER_SERVICE: ChamberDef = ChamberDef {
     slots: 4,       // each Null Chamber buffs 4 units at a time
     turn: 2.0,      // each buff taking 2 s inside before the unit can leave buffed
@@ -71,10 +67,9 @@ mod tests {
     use super::*;
     use crate::defs::syndicate::tests::assert_expansion;
 
-    /// The stat block: an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind a
-    /// Hideout, with no commands; a Tier 2 Tunnel's for 200 Space Crystals in 480 frames, live since slice M6-SN, and
-    /// its exit buff's placeholders: 4 units at a time, 2 s each, for 20 s of +2 grid units of SightRange and 20% less
-    /// damage.
+    /// The stat block: an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind a Hideout, with no
+    /// commands; a Tier 2 Tunnel's for 200 Space Crystals in 480 frames, and its exit buff's placeholders: 4 units at a
+    /// time, 2 s each, for 20 s of +2 grid units of SightRange and 20% less damage.
     #[test]
     fn the_null_chamber_follows_the_design() {
         let expansion = ExpansionDef {

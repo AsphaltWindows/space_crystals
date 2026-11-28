@@ -1,6 +1,6 @@
 //! The Cults' structures — the buildings of `factions/cults/structures/` and the Altar
-//! (`factions/cults/augmentation.md > Altar`), one module each: every one the design has (slice M5-G2, plan decision
-//! T69), each made live by its slice.
+//! (`factions/cults/augmentation.md > Altar`), one module each: every one the design has, each made live by its own
+//! work.
 
 pub(crate) mod airstrip;
 pub(crate) mod altar;

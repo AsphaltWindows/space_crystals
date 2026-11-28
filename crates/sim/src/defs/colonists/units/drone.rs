@@ -16,11 +16,9 @@ pub const BEACON_DEPLOYMENT: Recipe = Recipe {
     supplies: 0,
 };
 
-/// `factions/colonists/units/drone.md`: the worker, unarmed. It moves by DragMovement (`movement::drag`, slice M3-G,
-/// plan decision T25): it thrusts up to the equilibrium of 8 space units/frame (`MovementAttrs::max_speed`), 4 on
-/// Rugged terrain, and brakes with its omni-directional thrust. Design change 0205 raised its thrust and drag ×1.5
-/// (from 0.6 / 0.2 / 0.1), the same top speed reached sooner: about 65% of it after 7 frames, close to all of it
-/// after 20.
+/// `factions/colonists/units/drone.md`: the worker, unarmed. It moves by DragMovement (`movement::drag`): it thrusts up
+/// to the equilibrium of 8 space units/frame (`MovementAttrs::max_speed`), 4 on Rugged terrain, and brakes with its
+/// omni-directional thrust. It reaches about 65% of its top speed after 7 frames, close to all of it after 20.
 pub(crate) const DRONE: ObjectDef = ObjectDef {
     kind: ObjectKind::Drone,
     name: "Drone",
@@ -40,7 +38,7 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverVehicle, // UnitBase - HoverVehicle
-        // UnitBaseAttributes[HoverVehicle], the three DragMovement numbers since design change 0205
+        // UnitBaseAttributes[HoverVehicle], the three DragMovement numbers.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.9,          // ForwardAcceleration: 0.9 space units/frame squared (0205)
             omni_directional_acceleration: 0.3, // OmniDirectionalAcceleration: 0.3 space units/frame squared (0205)
@@ -68,7 +66,7 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
             drop_off: DropOffChoice::Assigned, // > Assigned Drop-off
             search_radius: 6.0, // > Patch Occupancy > Search radius: 6 grid units (placeholder, design change 0123)
             pass_through: true, // > Gathering Drones pass through each other (design change 0106)
-            // It deploys instead (`deploy`, plan decision T51).
+            // It deploys instead (`deploy`).
             builds: &[],
             shares_builds: false,
         }),
@@ -87,7 +85,7 @@ mod tests {
     use crate::defs::MovementModel;
 
     /// Unarmed, on the HoverVehicle base, with DragMovement attributes whose equilibrium is 8 space units per frame
-    /// (`movement::drag`, slice M3-G).
+    /// (`movement::drag`).
     #[test]
     fn the_drone_follows_the_design() {
         let def = ObjectKind::Drone.def();
@@ -107,9 +105,8 @@ mod tests {
             (unit.base, unit.beacon_capacity_cost),
             (UnitBase::HoverVehicle, Some(1))
         );
-        // UnitBaseAttributes[HoverVehicle]: TurnRate 45 degrees/frame, and since design change 0205
-        // ForwardAcceleration 0.9 space units/frame², OmniDirectionalAcceleration 0.3 space units/frame², DragRatio
-        // 0.15 per frame (were 0.6 / 0.2 / 0.1).
+        // UnitBaseAttributes[HoverVehicle]: TurnRate 45 degrees/frame, ForwardAcceleration 0.9 space units/frame²,
+        // OmniDirectionalAcceleration 0.3 space units/frame², DragRatio 0.15 per frame.
         assert_eq!(
             unit.movement,
             MovementAttrs::Drag {
@@ -120,7 +117,7 @@ mod tests {
             }
         );
         assert_eq!(unit.movement.model(), MovementModel::Drag);
-        // "MaxSpeed equilibrium = (0.9 + 0.3) / 0.15 = 8 space units/frame": exactly, in f32 too.
+        // MaxSpeed equilibrium = (0.9 + 0.3) / 0.15 = 8 space units/frame: exactly, in f32 too.
         assert_eq!(unit.movement.max_speed(), 8.0);
         assert_eq!(unit.movement.turn_rate(), Some(PI / 4.0));
         // TurretAttributes - None, AttackAttributes - None (unarmed)

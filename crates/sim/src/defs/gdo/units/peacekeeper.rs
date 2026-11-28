@@ -1,5 +1,4 @@
-//! The Peacekeeper — `factions/gdo/units/peacekeeper.md` — and its two unit types, shield down and shield up (design
-//! change 0173).
+//! The Peacekeeper — `factions/gdo/units/peacekeeper.md` — and its two unit types, shield down and shield up.
 
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RiotShieldDef, TargetDomain, TargetType, UnitBase,
@@ -18,21 +17,20 @@ const PEACEKEEPER_RIOT_SHIELD: RiotShieldDef = RiotShieldDef {
     lowered: ObjectKind::Peacekeeper,
     raised: ObjectKind::PeacekeeperShielded,
     damage_factor: 0.5, // Incoming damage is halved, a 50% pre-armor reduction
-    // `> Toggle time`: "raising and lowering the shield takes a short time, so it cannot be flicked on and off
-    // between enemy shots. **6 frames (0.375 s), placeholder**" (design change 0174; "should stay under half a
-    // second").
+    // `> Toggle time`: raising and lowering the shield takes a short time, so it cannot be flicked on and off between
+    // enemy
+    // shots (placeholder).
     toggle_ticks: 6,
 };
 
 /// `factions/gdo/units/peacekeeper.md`, shield down.
 pub(crate) const PEACEKEEPER: ObjectDef = PEACEKEEPER_DEF;
 
-/// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: "Peacekeeper (Shielded)",
-/// the Peacekeeper with its shield up or on its way up, like the Sabre and Rifle Legionnaire ("They share everything
-/// except what the shield changes"). Its MaxSpeed is halved; that it can't attack is the shield's
-/// (`crate::riot_shield::allows_attack`), so its weapon is the Peacekeeper's, whose reload goes on through a toggle
-/// (`Sim::change_kind`), as do its cost and its Unit Control ("Cost and Unit Control are the same for both types").
-/// The Barracks produces the unshielded type only.
+/// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the Peacekeeper (Shielded), the Peacekeeper
+/// with its shield up or on its way up, like the Sabre and Rifle Legionnaire. Its MaxSpeed is halved; that it can't
+/// attack is the shield's (`crate::riot_shield::allows_attack`), so its weapon is the Peacekeeper's, whose reload goes
+/// on through a toggle (`Sim::change_kind`), as do its cost and its Unit Control. The Barracks produces the unshielded
+/// type only.
 pub(crate) const PEACEKEEPER_SHIELDED: ObjectDef = ObjectDef {
     kind: ObjectKind::PeacekeeperShielded,
     name: "Peacekeeper (Shielded)",
@@ -140,11 +138,13 @@ mod tests {
         assert_eq!(pk.unit_control_cost, Some(1));
     }
 
-    /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: Peacekeeper (Shielded)
-    /// is the Peacekeeper but for its name and "what the shield changes": "MaxSpeed is halved (4 → 2 space
-    /// units/frame)". Its weapon is the same, which its shield keeps it from using (`riot_shield::allows_attack`); its
-    /// Unit Control is the same ("Cost and Unit Control are the same for both types"), and so is its shield, which
-    /// names both types. The Barracks produces the Peacekeeper only.
+    /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the Peacekeeper (Shielded) is the
+    /// Peacekeeper
+    /// but for its name and what the shield changes: its MaxSpeed is halved. Its weapon is the same, which its shield
+    /// keeps
+    /// it from using (`riot_shield::allows_attack`); its Unit Control is the same, and so is its shield, which names
+    /// both
+    /// types. The Barracks produces the Peacekeeper only.
     #[test]
     fn the_shielded_peacekeeper_is_the_peacekeeper_at_half_speed() {
         use ObjectKind as K;
