@@ -77,8 +77,8 @@ pub const NO_CRYSTALS_TEXT: &str = "Not enough Space Crystals";
 /// The message of a Build its player can't pay for (`factions/syndicate/tunnels.md > Cost Scaling > Construction
 /// Cost`). Placeholder wording.
 pub const NO_SUPPLIES_TEXT: &str = "Not enough Supplies";
-/// The messages of a producer that waits for room under the army cap, by the faction's cap (plan
-/// decision T20: the faction's name in the feedback; [`army_cap_text`]). Placeholder wordings.
+/// The messages of a producer that waits for room under the army cap, by the faction's cap (the faction's name in the
+/// feedback; [`army_cap_text`]). Placeholder wordings.
 pub const UNIT_CONTROL_TEXT: &str = "Unit Control limit reached";
 pub const BEACON_CAPACITY_TEXT: &str = "Beacon Capacity limit reached";
 pub const TUNNEL_SPACE_TEXT: &str = "Tunnel Space limit reached";

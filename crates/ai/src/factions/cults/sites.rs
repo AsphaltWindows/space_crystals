@@ -1,14 +1,14 @@
 //! Where the Cults' buildings go (`super` module docs, 2; `core/game_rules.md > Computer players (playtest tool)`: it
-//! "issues the same commands a player can, under the same rules", so every site is one the check of a Build takes now,
+//! gives the commands a player could, under the rules a player has, so every site is one the check of a Build takes now,
 //! `View::build_check`, `core/entities.md > Placement Validation > Worker-Built Structures`). `crate::build` places
 //! the GDO's buildings in its build area; a Cults building has none and needs these.
 //!
 //! - **A Storage** ([`storage`]): of the sites a tile from the field's patches, unturned or turned a quarter, the one
 //!   that adds the most seats (`field.rs`), at least [`STORAGE_SEATS`]; ties to the site nearest the anchor, then the
 //!   northernmost, the westernmost. No patch touches it, so that every patch beside it keeps its lane
-//!   (`factions/cults/units/recruit.md > Gathering`: "buildings snap to whole tiles, so a patch can't touch a Storage
-//!   with room for Recruits to work"); it may stand against another Storage, as the reference field's do
-//!   (`factions/cults/economy.md > Economy check`: "Storages stand along both long sides"), but a tile clear of any
+//!   (`factions/cults/units/recruit.md > Gathering`: buildings snap to whole tiles, so a patch touching a Storage
+//!   leaves no room for Recruits to work); it may stand against another Storage, as the reference field's do
+//!   (`factions/cults/economy.md > Economy check`), but a tile clear of any
 //!   other building, on open ground.
 //! - **Any other building** ([`near`]): the site nearest an anchor, unturned, with a ring of a tile of open ground
 //!   around it that no footprint covers, and no tile within [`FIELD_ZONE`] tiles of the field's patches, so that the
@@ -17,8 +17,8 @@
 //!   search, `crate::army::search_points`), where it would claim at least [`HALL_EFFECTIVENESS`] percent of its area
 //!   as far as the player knows (`factions/cults/structures/recruitment_hall.md > Effectiveness`):
 //!   the tiles of its area on the map, Recruitable, and outside the area of every Hall the player knows of, its own
-//!   and the others' it saw (`factions/cults/structures/recruitment_hall.md > Recruitment Area display`: "Enemy Halls
-//!   you have never seen are not counted").
+//!   and the others' it saw (`factions/cults/structures/recruitment_hall.md > Recruitment Area display`: enemy Halls
+//!   never seen are not counted).
 //!
 //! Never within [`STAGING_CLEAR_GU`] of the staging point, which the army fills. Each search makes at most
 //! [`SPOT_CHECKS`] checks of the gate's, and runs only when the building is wanted and the bank covers it.

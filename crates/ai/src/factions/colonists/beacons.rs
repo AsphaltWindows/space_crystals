@@ -2,14 +2,14 @@
 //! Drone deploys, where, and which one.
 //!
 //! - **When** ([`wanted`]): Beacon Capacity is kept ahead of the army (`factions/colonists/units/drone.md >
-//!   BeaconCapacityCost`: "roughly every 6th Drone must deploy as a Beacon to keep Drone production going"). The room
+//!   BeaconCapacityCost`: roughly every 6th Drone must deploy as a Beacon to keep Drone production going). The room
 //!   under it is what is available less what is used, plus what the Beacons on their way will bring: 5 for each under
 //!   deployment, which provides its 5 only at completion, and 6 for each Drone walking to its site, whose own 1 is
 //!   freed as it starts (`factions/colonists/economy.md > Beacon Deployment > Beacon Capacity during deployment`, as
 //!   `sc_sim::testing::colonists::room` counts it). A Drone deploys once the room falls short of what the queued
 //!   units will take as they start plus [`BEACON_LEAD`] of each portal's next units, or when a Warp In finds no
-//!   Beacon at all, and a Drone the field can't seat deploys too ([`spare`]); never past the cap
-//!   (`factions/colonists/overview.md > ColonistResources > Beacon Capacity`: "Total Beacon Capacity caps at 200").
+//!   Beacon at all, and a Drone the field can't seat deploys too ([`spare`]); never past the cap of 200
+//!   (`factions/colonists/overview.md > ColonistResources > Beacon Capacity`).
 //!   One Drone a tick: the next tick counts it on its way.
 //! - **Where** ([`sites`]): a Beacon's site holds what a Bio Portal warped in on it would cover
 //!   (`sc_sim::transform::warp_in_footprint`) while the Bio Portals to come lack Beacons, else the Beacon's own 2 x 2,
@@ -28,16 +28,16 @@
 //!   Beacons as for the field, so the Beacons cost the field nothing. For each site in turn, within [`SITE_CHECKS`],
 //!   the Drone nearest it, then one carrying nothing (a load is lost when the deployment completes,
 //!   `factions/colonists/economy.md > Deploying with a load`), deploys there if the deploy check takes it
-//!   (`View::deploy_check`, the gate's own: "The ghost judges by what the player knows").
+//!   (`View::deploy_check`, the gate's own: the ghost judges by what the player knows).
 //! - **A Deploy that fails** ([`Deploys`]): the Drone stands idle, still a Drone (`factions/colonists/economy.md >
-//!   Placement`: "the order is cancelled and the Drone stops and idles"); one that hasn't begun its deployment within
+//!   Placement`: the order is cancelled and the Drone stops and idles); one that hasn't begun its deployment within
 //!   [`DEPLOY_PATIENCE_TICKS`] of its order is stopped, as when gathering Drones keep it from getting through. That
 //!   Drone and that site are left out of the next Deploys for [`FAILED_DEPLOY_TICKS`].
-//! - **Doorways** ([`apart`], slice A2d): a Warp In covers more than its Beacon (a Bio Portal a column and a row more,
+//! - **Doorways** ([`apart`]): a Warp In covers more than its Beacon (a Bio Portal a column and a row more,
 //!   a Robo Portal a ring), so two Beacons a tile apart may make two portals side by side, which may shut every way
 //!   out of a portal's energy doorway (`factions/colonists/structures/README.md > Portals > Portal Exits (energy
-//!   doorway)`: "if no direction is free, the unit stays half out at the edge of the footprint", and the next unit
-//!   "doesn't come out until the previous units have vacated the way out"). On `dev_skirmish` a rush's Bio Portals,
+//!   doorway)`: with no direction free the unit stays half out at the edge of the footprint, and the next unit
+//!   doesn't come out until the previous units have vacated the way out). On `dev_skirmish` a rush's Bio Portals,
 //!   three side by side, so held their units from 6 minutes, its bank piling up to 4,000 Space Crystals. So a Warp
 //!   In, and a Beacon kept for a Bio Portal ([`hosts`]), leaves a tile clear between what it covers and every building
 //!   of the player's but its Beacons: the Beacon's own free ring keeps the way out at the top-left end of the Bio

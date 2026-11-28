@@ -20,8 +20,8 @@ fn east(at: Vec2, gu: f32) -> Vec2 {
     at + Vec2::X * gu * SU_PER_GU
 }
 
-/// "At most one ping per area every 10 s (placeholder; an area: within about 8 grid units of an earlier ping still in
-/// its 10 s)": a hit 8 grid units from a ping in its 10 s, or right on it 159 ticks after it, long after it faded,
+/// A ping is throttled per area (placeholder; an area: within about 8 grid units of an earlier ping still in
+/// its 10 s), to one every 10 s: a hit 8 grid units from a ping in its 10 s, or right on it 159 ticks after it, long after it faded,
 /// makes none; one a little farther does, and so does one on the spot 160 ticks (10 s) after it. Another player's
 /// pings are their own.
 #[test]
@@ -79,7 +79,7 @@ fn the_latest_alert_is_the_latest_ping_made() {
     assert_eq!(alerts.latest(P2), None);
 }
 
-/// "A ring that shrinks and fades over about 2 s": as large as it gets and opaque as it is made, smaller and clearer
+/// A ring shrinks and fades over about 2 s, here as large as it gets and opaque as it is made, smaller and clearer
 /// every tick, gone at `ping_ticks`.
 #[test]
 fn the_ring_shrinks_and_fades_for_two_seconds() {
@@ -112,7 +112,7 @@ fn a_new_sim_has_no_alerts() {
     assert_eq!((alerts.pings().len(), alerts.latest(P1), alerts.made), (0, None, 0));
 }
 
-/// Timings of the alerts' work a frame (slice M5-MM2; the brief: "a ping costs nothing noticeable"). Ignored by
+/// Timings of the alerts' work a frame (a ping should cost next to nothing). Ignored by
 /// default:
 ///
 /// ```sh

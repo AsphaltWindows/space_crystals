@@ -1,6 +1,6 @@
 //! The Recruit (`factions/cults/units/recruit.md`): a LightInfantry's round body, the Peacekeeper's, the one that turns
 //! with its unit's facing, with its label, "RT", on it. Its melee blow is drawn as a tracer, as the Sabre
-//! Legionnaire's is (placeholder, Q0001). Its panel (`> Recruit ObjectInterfaceState`, slice M5-J1:
+//! Legionnaire's is (placeholder). Its panel (`> Recruit ObjectInterfaceState`;
 //! `crate::command_ui::interface::templates::cults::recruit`): Move, the two Construct menus, Assist Construction,
 //! Repair and Stop.
 

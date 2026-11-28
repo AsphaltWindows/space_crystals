@@ -1,5 +1,5 @@
 //! The Storage (`factions/cults/structures/storage.md`): a structure, labelled with its first and last letters, "SE".
-//! "ObjectInterfaceState: None (info display only)".
+//! It has no panel, only an info display.
 
 use crate::command_ui::interface::templates::PanelTemplate;
 use crate::kinds::ClientKind;

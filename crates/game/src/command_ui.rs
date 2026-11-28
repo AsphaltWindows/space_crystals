@@ -9,7 +9,7 @@
 //! ObjectInterfaceState`, `factions/colonists/units/drone.md > Drone ObjectInterfaceState`).
 //!
 //! - [`interface`]: the rules as plain data: the panel's commands ([`PanelCommand`], for units, producers and
-//!   constructors alike: plan decision T10), the ObjectInterfaceState of each ControlState (with the Deployment
+//!   constructors alike), the ObjectInterfaceState of each ControlState (with the Deployment
 //!   Center's build menus and AwaitingPlacement), the command panel a selection gets and who receives a command, the
 //!   Peacekeeper's Riot Shield toggle in R with what a raised shield allows, the Colonists' Beacon with its Warp In
 //!   menus, the Drone's Deploy and the Cancel of whatever transforms, and the production and construction commands the
@@ -22,7 +22,7 @@
 //!   ObjectInterfaceState and give orders (`Command::Order` in `PendingCommands`, with `queue` while the Queue
 //!   modifier, Shift, is held), abilities (`Command::Ability`), production commands (`Command::Production`: Train,
 //!   Cancel Production and the rally point) and construction commands (`Command::Construction`: Construct, the Cancels,
-//!   Place and Warp In), and a Drone's Deploy (`OrderKind::Deploy`, one Drone a click: design change 0125); every frame
+//!   Place and Warp In), and a Drone's Deploy (`OrderKind::Deploy`, one Drone a click); every frame
 //!   the state is checked against the game and falls back to DefaultState when it no longer holds, and the input layer
 //!   takes the placement keys while a building is placed (`crate::input::Placing`, the editor's keys);
 //! - [`indicators`]: markers at the targets of the selected units' orders, a flash where an order was just given, the
@@ -86,10 +86,9 @@ pub struct InvalidPlacement {
     pub tick: Tick,
 }
 
-/// Design change 0162 (`systems/controls/interface.md > CommandPanel > Pressing an unavailable command`): a
-/// greyed-out button pressed, or its hotkey, which issued nothing; or a Warp In whose click the sim wouldn't take
-/// (the bank short since its entry was pressed). "The player gets the same feedback as when an order is refused,
-/// naming the reason" ([`feedback`]).
+/// A greyed-out button pressed, or its hotkey, which issued nothing (`systems/controls/interface.md > CommandPanel >
+/// Pressing an unavailable command`); or a Warp In whose click the sim wouldn't take (the bank short since its entry
+/// was pressed). The player gets the same feedback as when an order is refused, naming the reason ([`feedback`]).
 #[derive(Message, Copy, Clone, Debug, PartialEq)]
 pub struct CommandRefused {
     /// Why: the button's own reason (`PanelSlot::why`), or the gate's refusal.
@@ -98,8 +97,8 @@ pub struct CommandRefused {
     pub tick: Tick,
 }
 
-/// A data directory's files refused (`crate::data`): a file, a member of it and why ("tuning/combat.json:
-/// minimum_damage: expected a number"), or the game's refusal of their rules. The game keeps the rules it had. For the
+/// A data directory's files refused (`crate::data`): a file, a member of it and why (`tuning/combat.json:
+/// minimum_damage: expected a number`), or the game's refusal of their rules. The game keeps the rules it had. For the
 /// feedback ([`feedback`]), which shows it longer than a click's (`FeedbackTuning::refusal_ticks`).
 #[derive(Message, Copy, Clone, Debug, PartialEq)]
 pub struct DataRefused {

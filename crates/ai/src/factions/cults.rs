@@ -1,5 +1,5 @@
-//! The Cults' computer player (slice A2a; `factions/cults/overview.md`; `core/game_rules.md > Computer players
-//! (playtest tool)`: its behavior "is the Director's placeholder"). From the Cults' Starting Conditions
+//! The Cults' computer player (`factions/cults/overview.md`; `core/game_rules.md > Computer players
+//! (playtest tool)`: its behavior is a placeholder). From the Cults' Starting Conditions
 //! (`factions/cults/economy.md > Starting Conditions`: a Recruitment Hall, a Storage and six Recruits), each tick, in
 //! this order of priority for the bank:
 //!
@@ -9,33 +9,35 @@
 //!    army without pause, which the Armory rallies to the staging point.
 //! 2. **One Build at a time** (`builds.rs`), the next once its site has started: the first the base wants of a
 //!    Storage, once every seat of the field is taken; the Armory; a Recruitment Hall, up to [`HALLS`]; and a Gunworks,
-//!    once it owns [`GUNWORKS_AFTER_HALLS`] complete Halls. Each goes to its site (`sites.rs`) and is built by the Recruits
+//!    once it owns [`GUNWORKS_AFTER_HALLS`] complete Halls. Each goes to its site (`sites.rs`) and is built by the
+//!    Recruits
 //!    nearest it, who go back to their seats once it is done (`factions/cults/economy.md > Cults Building Mechanics >
 //!    Build Command`). One the bank can't pay for yet holds the bank.
 //! 3. **The Recruits** (`field.rs`): each one without work (a new one out of its Hall, a builder done, one whose seat
 //!    is gone) is sent to a free seat of the field, until the field is saturated, else into the Armory: the Recruits it
 //!    doesn't need become its army (`factions/cults/units/recruit.md > Armory Entry`).
 //!
-//! **The crew** (slice A2d): Recruits mine more than the Armory can spend (a Hall makes a Recruit every 12 seconds,
+//! **The crew**: Recruits mine more than the Armory can spend (a Hall makes a Recruit every 12 seconds,
 //! the Armory turns one into a Gunner, 40 Space Crystals, every 2), and every one of them uses Unit Control, which
-//! bounds the army (`factions/cults/structures/recruitment_hall.md > BaseUnitControlCapacity - 20`: "every Cults unit
-//! (miners, builders, staff and army) counts against its originating hall's capacity"). So once the bank holds more
+//! bounds the army, since every Cults unit (miners, builders, staff and army) counts against its originating hall's
+//! capacity (`factions/cults/structures/recruitment_hall.md > BaseUnitControlCapacity - 20`). So once the bank holds
+//! more
 //! than [`BANK_HIGH`], the crew stops growing, and every [`PULL_TICKS`] a seated Recruit leaves the field for the
 //! Armory, down to [`MIN_CREW`], until the bank holds less than [`BANK_LOW`].
 //!
-//! **The rush** (`Profile::Rush`; Q0147 point 2: "a small early army and an early first attack"): the Armory before any
+//! **The rush** (`Profile::Rush`): a small army early, and an early first attack; the Armory before any
 //! other building, and every Recruit beyond a crew of [`RUSH_CREW`] into it, until the Armory has been ordered its
-//! first wave's [`RUSH_WAVE`] units; its first wave is those [`RUSH_WAVE`] (`FactionAi::waves`). Then it plays, and
-//! reinforces, as standard does.
+//! first wave's [`RUSH_WAVE`] units; its first wave is those [`RUSH_WAVE`] (`FactionAi::waves`). Then it plays,
+//! and reinforces, as standard does.
 //!
-//! More Halls raise its Unit Control (`factions/cults/overview.md > CultsResources > Unit Control`: "Provided by
-//! Recruitment Halls in proportion to the number of Recruitable tiles each hall is actively recruiting from"): each
+//! More Halls raise its Unit Control, which Recruitment Halls provide in proportion to the Recruitable tiles each is
+//! actively recruiting from (`factions/cults/overview.md > CultsResources > Unit Control`): each
 //! goes on open Recruitable land, where it claims most of its area (`HALL_EFFECTIVENESS`), within the ground near its
 //! start that an enemy's waves search (`HALL_SEARCH_GU`; `crate::army::search_points`, around the enemy starts). The
 //! Halls make their Recruits by themselves
 //! (`factions/cults/structures/recruitment_hall.md > Production Behavior`), so the player has nothing to train but the
 //! Armory's units. The army layer (`crate::army`) leads the Militants and the Gunners. Every rule and number is a
-//! placeholder (Q0147 points 2 and 3, `crate::tuning::cults`). Costs and times come from the defs.
+//! placeholder (`crate::tuning::cults`). Costs and times come from the defs.
 
 mod armory;
 mod builds;

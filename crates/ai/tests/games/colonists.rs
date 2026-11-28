@@ -1,5 +1,5 @@
-//! The Colonists' computer player against itself (slice A2c), played and checked by `super::harness` after every step
-//! as the GDO's games are (`super` module docs): the invariants, the gate, design change 0402's Verification.
+//! The Colonists' computer player against itself, played and checked by `super::harness` after every step
+//! as the GDO's games are (`super` module docs): the invariants, the gate, and the rule on what an attack may aim at.
 //!
 //! - **The default run** ([`a_colonists_standard_computer_attacks_a_passive_one`]): standard against passive on
 //!   `dev_skirmish` for [`DEFAULT_RUN`] of game time, with every invariant. At the end, the standard player's waves

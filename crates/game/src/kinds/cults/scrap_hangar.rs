@@ -1,5 +1,5 @@
-//! The Scrap Hangar (`factions/cults/structures/scrap_hangar.md`, slice M5-G2): a structure, labelled with its
-//! initials, "SH". "No panel commands (it only unlocks)."
+//! The Scrap Hangar (`factions/cults/structures/scrap_hangar.md`): a structure, labelled with its
+//! initials, "SH". It has no panel commands, since it only unlocks.
 
 use crate::command_ui::interface::templates::PanelTemplate;
 use crate::kinds::ClientKind;

@@ -1,19 +1,20 @@
 //! An AI-against-AI game, headless ([`play`], or [`watch`] with an observer): each computer player thinks before each
-//! step, on the game as the last tick left it, as the client runs them (`docs/architecture/computer-players.md > Computer players`), and
+//! step, on the game as the last tick left it, as the client runs them (`docs/architecture/computer-players.md >
+//! Computer players`), and
 //! after every step the game is checked:
 //! - `sc_sim::testing`'s invariants ([`Invariants::check`], as the sim's pairings check them, or the rules' alone for
 //!   [`Checks::Rules`]), and no object names a removed one;
 //! - the gate takes every command a computer player gives (`core/game_rules.md > Computer players (playtest tool)`:
-//!   "It issues the same commands a player can, under the same rules");
-//! - design change 0402's Verification: "In an AI-vs-AI game, an AI doesn't attack a building it has never seen or
-//!   scouted, apart from the known start locations" ([`Knowledge::aim`]). Every Attack's target is a building its
+//!   it issues the same commands a player can, under the same rules);
+//! - an AI doesn't attack a building it has never seen or scouted, apart from the known start locations
+//!   ([`Knowledge::aim`]). Every Attack's target is a building its
 //!   player knew of by then (seen or remembered: what its View showed in some tick up to this one) or its own, and
 //!   every Attack Move's point is where it knew one to stand, a start location, a Space Crystals patch the map placed
-//!   (`core/game_rules.md > Computer players (playtest tool)`: "It also knows the map"), where a wave searches for the
-//!   last buildings, a point of the ground a wave searches around a start (`sc_ai::army::search_points`, slice A2a), or
+//!   (`core/game_rules.md > Computer players (playtest tool)`: it also knows the map), where a wave searches for the
+//!   last buildings, a point of the ground a wave searches around a start (`sc_ai::army::search_points`), or
 //!   a point of its own: its staging point or where one of its buildings stands or stood.
 //!
-//! The report (slice A2d) also tells when each side's first wave left ([`Side::first_wave`]), and how it spent its
+//! The report also tells when each side's first wave left ([`Side::first_wave`]), and how it spent its
 //! income from [`FOLLOW_FROM`] to [`FOLLOW_TO`]: what its bank held on average ([`Side::bank`]) and what it mined
 //! ([`Side::income`]).
 
@@ -28,8 +29,7 @@ use sc_sim::{
     SimEvent, TICKS_PER_SECOND, Tick, TickInputs, Vec2,
 };
 
-/// From when the report follows each side's bank and income ([`Side::bank`], [`Side::income`]): 3:00 of game time
-/// (the A2d brief's "from 3:00 to 10:00").
+/// From when the report follows each side's bank and income ([`Side::bank`], [`Side::income`]): 3:00 of game time.
 pub const FOLLOW_FROM: Tick = 3 * 60 * TICKS_PER_SECOND;
 /// To when: 10:00, or the game's end if it ends sooner.
 pub const FOLLOW_TO: Tick = 10 * 60 * TICKS_PER_SECOND;
@@ -324,7 +324,7 @@ pub struct Knowledge {
     own: Vec<Vec2>,
 }
 
-/// What a computer player's Attack or Attack Move aims at, by the rules of 0402's Verification (module docs).
+/// What a computer player's Attack or Attack Move aims at, by the rule on what an attack may aim at (module docs).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum Aim {
     /// An enemy building the player knew of: its id, or a point it knew it to stand at.
@@ -362,7 +362,7 @@ impl Knowledge {
     }
 
     /// What `c`, a command of a computer player whose staging point is `staging`, aims at if it is an Attack or an
-    /// Attack Move; an error naming it if it aims at nothing 0402's Verification allows (module docs).
+    /// Attack Move; an error naming it if it aims at nothing the rule allows (module docs).
     pub fn aim(
         &self,
         sim: &Sim,

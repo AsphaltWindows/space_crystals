@@ -1,23 +1,24 @@
 //! The Cults' field (`super` module docs, 3): the seats its Storages give, and where each Recruit without work goes.
 //!
 //! - **Seats** ([`Field::of`]): a patch of the field with crystals left, as last seen, seats [`SEATS_ACROSS`] Recruits
-//!   for each complete Storage of the player's straight across a 1-tile gap from it (`factions/cults/structures/storage.md`:
-//!   "The best layout leaves a 1-tile gap between patch and Storage"; `factions/cults/economy.md > Economy check`: "full
-//!   efficiency at about **2 Recruits per tile of face length**", a patch's face toward the Storage being its one
-//!   tile), and [`SEATS_AT_CORNER`] for one at its corner a tile away. "**Distance** is measured **edge to edge**,
-//!   patch to Storage, in whole tiles" (`factions/cults/economy.md > Economy check`). A seat is the pair; its lane is
+//!   for each complete Storage of the player's straight across a 1-tile gap from it
+//!   (`factions/cults/structures/storage.md`:
+//!   the best layout leaves a 1-tile gap between patch and Storage; `factions/cults/economy.md > Economy check`: full
+//!   efficiency at about 2 Recruits per tile of face length, a patch's face toward the Storage being its one
+//!   tile), and [`SEATS_AT_CORNER`] for one at its corner a tile away. Distance is measured edge to edge, patch to
+//!   Storage, in whole tiles (`factions/cults/economy.md > Economy check`). A seat is the pair; its lane is
 //!   the middle of the gap between them, where its Recruits mine and deliver.
 //! - **Dealing** ([`Cults::deal`]): each Recruit without work (idle, or whose seat is gone) goes to the free seat whose
 //!   lane is nearest it, ties by the seat, while the crew is smaller than the player wants (`super` module docs, "The
-//!   crew" and "The rush"; [`Cults::pull`] takes Recruits off the field). One whose seat lies across its patch from it first walks to the lane (Move,
-//!   then Gather with Shift), as a player sends Recruits round a line to its far side (design change 0385: "Recruits on
-//!   the far side are sent there by the scenario's orders, as a player would"; `factions/cults/units/recruit.md >
-//!   Gathering`, Crowding: "it is the player's job to redistribute them"); the game then takes its loads to the
+//!   crew" and "The rush"; [`Cults::pull`] takes Recruits off the field). One whose seat lies across its patch from it
+//!   first walks to the lane (Move,
+//!   then Gather with Shift), as a player sends Recruits round a line to its far side (a player redistributes crowding
+//!   Recruits by hand, `factions/cults/units/recruit.md > Gathering`); the game then takes its loads to the
 //!   Storage nearest it, its seat's. With no seat free it enters the Armory while the Armory has room (`armory.rs`),
 //!   else it waits where it is.
 //!
-//! A Recruit keeps its seat while it builds (`builds.rs`) and while the game sends it on to another patch (design
-//! change 0141), until it is idle again: so the seats bound how many Recruits mine, as `sc_sim::testing::cults`' lines
+//! A Recruit keeps its seat while it builds (`builds.rs`) and while the game sends it on to another patch,
+//! until it is idle again: so the seats bound how many Recruits mine, as `sc_sim::testing::cults`' lines
 //! do.
 
 use std::collections::{BTreeMap, BTreeSet};

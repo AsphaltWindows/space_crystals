@@ -89,7 +89,7 @@ pub enum PanelCommand {
     /// DefaultState (`super::Placing::shortcut`). Hidden while the Deployment Center is idle.
     Place(ObjectKind),
     /// A Beacon's Warp In menu entry for a building of its Constructs List (`factions/colonists/economy.md > Beacon >
-    /// Beacon ObjectInterfaceState`: "Choosing a building enters placement"; `factions/colonists/economy.md > Warp In >
+    /// Beacon ObjectInterfaceState`: choosing a building enters placement; `factions/colonists/economy.md > Warp In >
     /// Warp In Command`): enters AwaitingPlacement of the building on the Beacon (a StateOnlyTransition), where a click
     /// warps it in (`sc_sim::ConstructionCommand::WarpIn`).
     WarpIn(ObjectKind),

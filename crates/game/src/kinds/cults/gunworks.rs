@@ -1,6 +1,6 @@
-//! The Gunworks (`factions/cults/structures/gunworks.md`, slice M5-G2): a structure, labelled with its name's first
-//! letter and its last, "GS". "**Until its research is designed it has no panel commands and Recruits can't enter it**
-//! (a right-click on it with Recruits is a Move; Q0093)": no panel. It unlocks the Armory's Gunner.
+//! The Gunworks (`factions/cults/structures/gunworks.md`): a structure, labelled with its name's first
+//! letter and its last, "GS". Its research is not designed, so it has no panel commands and Recruits can't enter it (a
+//! right-click on it with Recruits is a Move): no panel. It unlocks the Armory's Gunner.
 
 use crate::command_ui::interface::templates::PanelTemplate;
 use crate::kinds::ClientKind;

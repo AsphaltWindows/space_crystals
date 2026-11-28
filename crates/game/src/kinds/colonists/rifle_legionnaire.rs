@@ -1,6 +1,6 @@
 //! The Rifle Legionnaire (`factions/colonists/units/rifle_legionnaire.md`): the Sabre Legionnaire's silhouette,
 //! with its own label (`factions/colonists/units/weapon_conversion.md`). Its panel is the BasicCombatUnit template,
-//! plus "R: Convert to Sabre Legionnaire" (`crate::command_ui::interface::templates::grid`).
+//! plus a Convert to Sabre Legionnaire in R (`crate::command_ui::interface::templates::grid`).
 
 use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};

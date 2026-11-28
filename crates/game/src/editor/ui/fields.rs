@@ -93,7 +93,7 @@ impl SpawnValue {
             }
             (SpawnValue::DeliverySize, SupplyDeliveryStation { delivery_size, .. }) => delivery_size.to_string(),
             (SpawnValue::DeliveryInterval, SupplyDeliveryStation { delivery_interval, .. }) => {
-                // Ticks are sixteenths of a second, which an f64 shows exactly ("60", "7.5", "0.0625").
+                // Ticks are sixteenths of a second, which an f64 shows exactly (`60`, `7.5`, `0.0625`).
                 (f64::from(delivery_interval) / f64::from(TICKS_PER_SECOND)).to_string()
             }
             _ => return None,

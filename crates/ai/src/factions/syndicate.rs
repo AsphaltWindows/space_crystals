@@ -25,19 +25,19 @@
 //!    and Tunnel Space`).
 //!
 //! A step that its bank can't pay for yet holds the bank: the steps after it wait. **Released units**: a Hideout makes
-//! both the workers and the army, and has one rally point (`factions/syndicate/structures/README.md > Tunnel
-//! Expansions > Rally Point Behavior`: a unit released to a rally point on the surface comes out of the parent Tunnel
-//! and moves to it). So the rally point follows the unit at the front of its queue, the one finished next: an Agent's
+//! both the workers and the army, and has one rally point; a unit released to a rally point on the surface comes out of
+//! the parent Tunnel and moves to it (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point
+//! Behavior`). So the rally point follows the unit at the front of its queue, the one finished next: an Agent's
 //! job's patch or station while an Agent is at the front ([`agents`]), the army's staging point while a Guard is
 //! ([`FactionAi::rallies`]). The army layer (`crate::army`) leads the Guards, in waves of its own size, [`WAVE_SIZE`]
 //! ([`FactionAi::waves`]).
 //!
-//! **The rush** (`Profile::Rush`; Q0147 point 2): Guards before the second Tunnel, a small early army and an early
+//! **The rush** (`Profile::Rush`): Guards before the second Tunnel, a small early army and an early
 //! first attack. Until it has ordered its first wave's [`RUSH_WAVE`] Guards it wants no runner and builds no Tunnel, so
 //! that its bank goes to the first hatch's Agents, the Optics Lab and the Guards; its first wave is those
 //! [`RUSH_WAVE`]. Then it plays, and reinforces, as standard does.
 //!
-//! Every rule and number is a placeholder (Q0147 points 2 and 3, `crate::tuning::syndicate`). Costs, times and Tunnel
+//! Every rule and number is a placeholder (`crate::tuning::syndicate`). Costs, times and Tunnel
 //! Space come from the defs.
 
 mod agents;

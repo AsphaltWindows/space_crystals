@@ -1,13 +1,13 @@
-//! The Colonists' computer player (slice A2c; `factions/colonists/overview.md`; `core/game_rules.md > Computer players
-//! (playtest tool)`: its behavior "is the Director's placeholder"). From the Colonists' Starting Conditions
-//! (`factions/colonists/economy.md > Starting Conditions`: "one pre-built Egress Node, one pre-built Robo Portal ...
-//! and four Drones"), each tick, in this order of priority for the bank:
+//! The Colonists' computer player (`factions/colonists/overview.md`; `core/game_rules.md > Computer players
+//! (playtest tool)`: its behavior is a placeholder). From the Colonists' Starting Conditions
+//! (`factions/colonists/economy.md > Starting Conditions`: an Egress Node, a Robo Portal and four Drones), each tick,
+//! in this order of priority for the bank:
 //!
 //! 1. **Warp In** ([`WARP_INS`]): the buildings it keeps, each on one of its complete Beacons whose Warp In the
 //!    placement check takes now (`View::warp_in_check`, the gate's own), the Beacon nearest where the building serves,
-//!    a tile clear of its other buildings but its Beacons ([`beacons`], "Doorways", slice A2d): an Egress Node and a
+//!    a tile clear of its other buildings but its Beacons ([`beacons`], Doorways): an Egress Node and a
 //!    Robo Portal if it has none, a Bio Portal on its first Beacon (as the golden game `colonists_opening` does), a
-//!    second Robo Portal (slice A2d), and two more Bio Portals as its Drones grow (`factions/colonists/economy.md >
+//!    second Robo Portal, and two more Bio Portals as its Drones grow (`factions/colonists/economy.md >
 //!    Warp In`).
 //! 2. **The Robo Portals** train Drones without pause, [`DRONE_QUEUE`] queued, while its gathering Drones fall short of
 //!    what its field seats ([`DRONES_PER_PATCH`] a patch, [`field`]) or a Beacon is wanted (step 4).
@@ -22,19 +22,19 @@
 //!    Beacons on their way, falls short of what the portals will take next, or a Warp In finds no Beacon.
 //! 5. **Gathering** ([`field`]): each of its Drones with no order gathers the patch of its field that the fewest of
 //!    its Drones gather.
-//! 6. **Weapon Conversion** (`factions/colonists/units/weapon_conversion.md`, "No resource cost"): its newest Sabre
+//! 6. **Weapon Conversion** (`factions/colonists/units/weapon_conversion.md`; it costs no resources): its newest Sabre
 //!    Legionnaires convert into Rifle Legionnaires, so that one in [`RIFLE_EVERY`] is a Rifle.
 //!
 //! The army layer (`crate::army`) leads the Legionnaires, Sabres and Rifles, which the Bio Portals rally to the staging
 //! point; the Drones never fight.
 //!
-//! **The rush** (`Profile::Rush`, slice A2d; Q0147 point 2: "a small early army and an early first attack"): Sabres at
+//! **The rush** (`Profile::Rush`): a small army early, and an early first attack, of Sabres at
 //! once. Until its Bio Portals have been ordered [`RUSH_WAVE`] Sabre Legionnaires, it warps in only what it wants
 //! from the start (the Bio Portal on its first Beacon), and trains them before the Robo Portal's Drones; its first
 //! wave is those [`RUSH_WAVE`] Legionnaires, half of them Rifles by then (step 6, `FactionAi::waves`). Then it plays,
 //! and reinforces, as standard does.
 //!
-//! Every rule and number is a placeholder (Q0147 points 2 and 3, `crate::tuning::colonists`). Costs, times and Beacon
+//! Every rule and number is a placeholder (`crate::tuning::colonists`). Costs, times and Beacon
 //! Capacity come from the defs.
 
 mod beacons;

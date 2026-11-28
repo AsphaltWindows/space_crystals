@@ -1,5 +1,5 @@
 //! The GDO's computer player (`factions/gdo/overview.md`; `core/game_rules.md > Computer players (playtest tool)`:
-//! its behavior "is the Director's placeholder"). From the GDO's Starting Conditions (`factions/gdo/economy.md >
+//! its behavior is a placeholder). From the GDO's Starting Conditions (`factions/gdo/economy.md >
 //! Starting Conditions`: a Deployment Center, an Extraction Facility and two plates), each tick, in this order of
 //! priority for the bank:
 //!
@@ -7,25 +7,26 @@
 //!    Center, a Barracks toward the staging point (`crate::build`). A Place leaves its constructor free from the next
 //!    tick.
 //! 2. **The Extraction Facility** builds a plate while a patch of its field is still free (`factions/gdo/economy.md >
-//!    ExtractionFacility`): "plates on every patch".
-//! 3. **The Deployment Center** builds the opening, "Plate, Generator, Generator, Barracks" (with the Extraction
+//!    ExtractionFacility`): plates go on every patch.
+//! 3. **The Deployment Center** builds the opening, Plate, Generator, Generator, Barracks (with the Extraction
 //!    Facility's first plate; `factions/gdo/economy.md > Starting Conditions > Opening Economy Baseline`, the golden
 //!    game `gdo_opening`'s line), then a Generator whenever the Power planned falls short of what the plates still to
 //!    come and the Barracks still wanted will draw (`factions/gdo/overview.md > GDOResources > Power`), else the second
 //!    Barracks once its income allows ([`SECOND_BARRACKS_PLATES`]).
-//! 4. **Each Barracks** trains Peacekeepers without pause (`factions/gdo/units/peacekeeper.md`), [`TRAIN_QUEUE`] queued,
+//! 4. **Each Barracks** trains Peacekeepers without pause (`factions/gdo/units/peacekeeper.md`), [`TRAIN_QUEUE`]
+//!    queued,
 //!    while Unit Control has room (`factions/gdo/overview.md > GDOResources > Unit Control`).
 //!
 //! A step that its bank can't pay for yet holds the bank: the steps after it wait. The army layer (`crate::army`)
 //! leads the Peacekeepers, which the Barracks rally to the staging point.
 //!
-//! **The rush** (`Profile::Rush`, slice A2d; Q0147 point 2: "a small early army and an early first attack"): the
+//! **The rush** (`Profile::Rush`): a small army early, and an early first attack; the
 //! Deployment Center opens [`RUSH_OPENING`], a Barracks before the second Generator, and step 4 comes first, before
 //! steps 2 and 3, until it has ordered its first wave's [`RUSH_WAVE`] Peacekeepers: Peacekeepers at once, the plates
 //! and the Generators from what is left. Its first wave is those [`RUSH_WAVE`] (`FactionAi::waves`); then it plays,
 //! and reinforces, as standard does.
 //!
-//! Every rule and number is a placeholder (Q0147 points 2 and 3, `crate::tuning::gdo`). Costs, times and Power come
+//! Every rule and number is a placeholder (`crate::tuning::gdo`). Costs, times and Power come
 //! from the defs.
 
 use std::collections::BTreeMap;

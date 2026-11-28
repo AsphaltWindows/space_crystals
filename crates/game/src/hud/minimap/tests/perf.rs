@@ -1,5 +1,5 @@
-//! Timings of the minimap's drawing (slice M5-MM; the Director's target: "under 0.5 ms average per frame on
-//! `maps/playtest.json` with about 300 objects, measured in a release build"). Ignored by default:
+//! Timings of the minimap's drawing (the target: under 0.5 ms average per frame on
+//! `maps/playtest.json` with about 300 objects, measured in a release build). Ignored by default:
 //!
 //! ```sh
 //! cargo test -p space_crystals --release --lib minimap_perf -- --ignored --nocapture --test-threads=1

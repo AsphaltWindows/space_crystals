@@ -1,31 +1,30 @@
 //! The Syndicate's Tunnels (`factions/syndicate/tunnels.md`; `super` module docs, step 2): a new one, paid in Supplies,
 //! where its crystal hatch adds income (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule >
-//! Crystal intake and stacked Tunnels`: the Syndicate "grows by adding Tunnels (paid in Supplies) rather than by
-//! saturating one field"), else for the Tunnel Space it adds (`factions/syndicate/tunnel_area_and_space.md > Tunnel
-//! Space`: "The only way to grow both production capacity and army capacity simultaneously is building more
-//! Tunnels"), and where a Tunnel's expansions go.
+//! Crystal intake and stacked Tunnels`), else for the Tunnel Space it adds
+//! (`factions/syndicate/tunnel_area_and_space.md >
+//! Tunnel Space`), and where a Tunnel's expansions go.
 //!
 //! - **When** ([`Tunnels::build`]): once the Supplies cover the next Tunnel's price (`View::build_price`:
-//!   `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`, "Cost = current Tunnels owned"), one at a
-//!   time, up to [`TUNNELS`].
+//!   `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`, the cost being the current Tunnels owned), one
+//!   at a time, up to [`TUNNELS`].
 //! - **Who**: a runner, the Agent nearest the site among those gathering Supplies; on a map without a station, any
 //!   Agent once the player has more than its fields want (`super::Base::gatherers_wanted`).
-//! - **Where, for income** ([`income_sites`], slice A2d): a spot whose crystal hatch is nearer, by [`INCOME_MARGIN_GU`]
+//! - **Where, for income** ([`income_sites`]): a spot whose crystal hatch is nearer, by [`INCOME_MARGIN_GU`]
 //!   at least, than every crystal hatch of the player's to patches with crystals left within [`INCOME_REACH_GU`] of
 //!   it, so that the Agents mining them deliver there (`factions/syndicate/units/agent.md > Gathering > Gathering
-//!   rules`: "the own operational Tunnel whose crystal hatch is **nearest to the Agent itself**"): patches of its own
+//!   rules`: the own operational Tunnel whose crystal hatch is nearest to the Agent itself): patches of its own
 //!   field, which its first hatch's Agents don't mine, or of another field on its side of the map (nearer its start
-//!   than any other player's), "as a Syndicate player spreads" (the A2d brief; `factions/syndicate/
-//!   tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Crystal intake and stacked Tunnels`: "Two Tier 1
-//!   Tunnels may share a rich crystal field (doubling its intake)"). Each crystal hatch, the new one's and those of
+//!   than any other player's), as a Syndicate player expands (`factions/syndicate/
+//!   tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Crystal intake and stacked Tunnels`: Tier 1
+//!   Tunnels can share a rich field, and the intake doubles). Each crystal hatch, the new one's and those of
 //!   the Tunnels on a field, would take in the crystals left in the patches within [`FIELD_REACH_GU`] that are nearer
 //!   it than any other: the spots that leave the poorest hatch the most first (a hatch that takes a whole field from
 //!   another adds no income), then those nearest their patch, turned any of the four ways, with the square in front of
-//!   the hatch open (Traversible, and no patch nor structure on it: an Agent unloads standing there, "within 8 su of
-//!   the crystal hatch"), the first the build check takes. Placeholder (not in the design: the design has no computer
+//!   the hatch open (Traversible, and no patch nor structure on it: an Agent unloads standing there, close to
+//!   the crystal hatch), the first the build check takes. Placeholder (not in the design: the design has no computer
 //!   players' bases).
 //! - **Else, for Tunnel Space** ([`site`]): the nearest spot the build check takes (`core/entities.md > Placement
-//!   Validation > Worker-Built Structures`: the ghost "judges by what the player knows") to the point
+//!   Validation > Worker-Built Structures`: the ghost judges by what the player knows) to the point
 //!   [`PRODUCER_SHARE`] of the way from the player's first Tunnel toward the staging point, unturned. Placeholder
 //!   (not in the design): the anchor, the order, and the search's budget, [`SITE_CHECKS`] build checks within
 //!   [`SITE_REACH_GU`].

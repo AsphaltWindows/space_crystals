@@ -168,8 +168,8 @@ impl InputAction {
     /// flips while a structure is being placed and chooses the Fill tool otherwise; in the game R and F turn the
     /// ghost of the building being placed (`factions/gdo/structures/deployment_center.md >
     /// ObjectInterfaceState[DeploymentCenter] > AwaitingPlacement`) instead of pressing the command slots R and F,
-    /// and Shift + R and Shift + F turn it the other way, the Shift that is otherwise the Queue modifier (plan
-    /// decision T10, risk R11). One definition of the placement keys for both: these actions work in either context
+    /// and Shift + R and Shift + F turn it the other way, the Shift that is otherwise the Queue modifier. One
+    /// definition of the placement keys for both: these actions work in either context
     /// ([`InputAction::context`]).
     pub fn is_placement(self) -> bool {
         use EditorInput as E;

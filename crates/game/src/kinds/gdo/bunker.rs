@@ -1,7 +1,7 @@
-//! The Bunker (`factions/gdo/structures/bunker.md`, design change 0366, slice M6-GK): a structure, labelled "BKR", its
+//! The Bunker (`factions/gdo/structures/bunker.md`): a structure, labelled "BKR", its
 //! Field Engineer's Construct menu's entry's label (`crate::command_ui::interface::templates::Planned::Bunker`, "BR"
-//! being the Barracks'), with no panel yet. No player builds one until slice M6-GB, which makes that entry live, and
-//! its garrison with it.
+//! being the Barracks'), with no panel yet. No player can build one yet: that entry is not live, nor is
+//! its garrison.
 
 use crate::command_ui::interface::templates::PanelTemplate;
 use crate::kinds::ClientKind;
