@@ -121,6 +121,15 @@ impl StateHash for OrderKind {
             }
             // (M6-ST1) A new tag, hashed only while a unit carries the order: 25, the Director's.
             OrderKind::UnloadAll => h.tag(25),
+            // (M6-R2) New tags, hashed only while a unit carries the order: 36 and 37, the Director's.
+            OrderKind::Load(unit) => {
+                h.tag(36);
+                unit.hash(h);
+            }
+            OrderKind::UnloadAllAt(at) => {
+                h.tag(37);
+                at.hash(h);
+            }
             // New tags, hashed only while a unit carries the order.
             OrderKind::PickUpSupplies(station) => {
                 h.tag(33);

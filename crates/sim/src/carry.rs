@@ -58,13 +58,37 @@
 //! Pilgrim's "Loading: only while landed" needs no rule of its own, and nor does a flying carrier's hold, which goes
 //! wherever its carrier is.
 
+//!
+//! **The archetypes** (`systems/mechanics/carrying.md > Archetypes`; `CarrierDef::archetype`, [`CarrierArchetype`]):
+//! the
+//! logic reads the carrier's def, never its kind.
+//! - **Ground** ([`loads`]): it loads where it stands, in its loading state if it has one; its Unload All is
+//!   untargeted.
+//! - **Landing** (`systems/mechanics/carrying.md > Landing carrier`; the Supply Chopper,
+//!   `factions/gdo/units/supply_chopper.md > Unit Transport`): it loads and unloads while landed ([`loads`]: down, on
+//!   any spot), and an Enter onto it is good while it flies ([`enterable`]): an idle one with a unit on its way that it
+//!   has room for lands where it is, by Field landing (`Mover::land_at`), and once landed in the field, idle with no
+//!   one on the way, it takes off by itself (`Sim::step_entries`). Its Load (`OrderKind::Load`, [`loads_by_order`])
+//!   flies it to the unit and lands it beside it, and the unit is sent to walk in (`Sim::step_loads`); its Unload All
+//!   is targeted (`OrderKind::UnloadAllAt`): it flies to the point, lands at the free spot nearest it, and lets
+//!   everyone out round it as a Ground carrier does (`Sim::step_unloads`). Either order done, it takes off by itself
+//!   (`landing::lift_off`). **Placeholder (not in the design: an Enter onto a Landing carrier busy with an order of its
+//!   own)**: the units walk after it, and it lands once it is idle.
+//! - **Who boards** is the def's ([`CarrierDef::places`]), by base. No carrier takes a one-way unit
+//!   (`network::one_way`, the Prism, a HoverCraft), so none rides into the Tunnel Network (a test keeps it so).
+//! - **One kind of cargo** (`factions/gdo/units/supply_chopper.md > Cargo`: "One kind at a time"): a carrier with
+//!   Supplies aboard takes no unit ([`admits`]).
+
 use glam::Vec2;
 
 use crate::combat;
-use crate::defs::{CarrierDef, Domain, ObjectKind};
+use crate::defs::{CarrierArchetype, CarrierDef, ObjectKind};
+use crate::ids::ObjectId;
+use crate::landing;
 use crate::math;
 use crate::network::NoTransit;
 use crate::object::Object;
+use crate::orders::OrderKind;
 use crate::ruleset::rules;
 
 /// The hold of a `kind` unit's type ([`CarrierDef`]): `None` for anything but a carrier.
@@ -77,11 +101,60 @@ pub fn def_of(o: &Object) -> Option<&'static CarrierDef> {
     def_of_kind(o.kind)
 }
 
-/// Whether carrier `o` takes units in and lets them out now (module docs): it is a carrier, a ground object
-/// (`combat::object_domain`: the Transport above ground, by its type's Domain, `UnitDef::domain`). `false` for anything
-/// else.
+/// Whether carrier `o` takes units in and lets them out now (module docs), by its archetype: a Ground carrier in its
+/// loading state (`combat::object_domain`: the Transport above ground, by its type's Domain, `UnitDef::domain`), a
+/// Landing carrier down on a spot (`landing::down`). `false` for anything else.
 pub fn loads(o: &Object) -> bool {
-    def_of(o).is_some() && combat::object_domain(o) == Domain::Ground
+    match def_of(o).map(|def| def.archetype) {
+        Some(CarrierArchetype::Ground { loading_state }) => {
+            loading_state.is_none_or(|domain| combat::object_domain(o) == domain)
+        }
+        Some(CarrierArchetype::Landing { .. }) => landing::down(o),
+        None => false,
+    }
+}
+
+/// Whether an Enter onto carrier `o` is good now (module docs): a Ground carrier's while it loads ([`loads`]), a
+/// Landing carrier's always, since the Enter lands it. `false` for anything else.
+pub fn enterable(o: &Object) -> bool {
+    match def_of(o).map(|def| def.archetype) {
+        Some(CarrierArchetype::Ground { .. }) => loads(o),
+        Some(CarrierArchetype::Landing { .. }) => true,
+        None => false,
+    }
+}
+
+/// Whether a carrier whose hold is `def` lands to load and to unload (a Landing carrier).
+pub fn lands(def: &CarrierDef) -> bool {
+    matches!(def.archetype, CarrierArchetype::Landing { .. })
+}
+
+/// Whether a carrier whose hold is `def` takes the Load input (`OrderKind::Load`; `systems/mechanics/carrying.md >
+/// Loading`: "only where the archetype or carrier gives it").
+pub fn loads_by_order(def: &CarrierDef) -> bool {
+    matches!(def.archetype, CarrierArchetype::Landing { load: true })
+}
+
+/// Whether a carrier whose hold is `def` takes its Unload All targeted (`OrderKind::UnloadAllAt`, a Landing carrier)
+/// rather than untargeted (`OrderKind::UnloadAll`, a Ground carrier).
+pub fn unloads_at_a_point(def: &CarrierDef) -> bool {
+    lands(def)
+}
+
+/// Whether `o` is on a spot on open ground (`landing::Spot::Field`), landing or down: where a Landing carrier loads
+/// and unloads.
+pub fn in_the_field(o: &Object) -> bool {
+    o.landing.is_some_and(|landing| landing.at.field().is_some())
+}
+
+/// Whether unit `o` is on its way to board `carrier`: an Enter onto it is its current order or queued (as a Load's
+/// unit is sent, `Sim::step_loads`).
+pub fn boarding(o: &Object, carrier: ObjectId) -> bool {
+    let enter = |kind: OrderKind| kind == OrderKind::Enter(carrier);
+    o.orders.as_ref().is_some_and(|orders| {
+        let current = orders.current.as_ref().is_some_and(|active| enter(active.order.kind));
+        current || orders.queue.iter().any(|order| enter(order.kind))
+    })
 }
 
 /// The places a `kind` unit takes aboard a carrier whose hold is `def` (`CarrierDef::places_of`, by the unit's base),
@@ -96,16 +169,17 @@ pub fn takes(def: &CarrierDef, kind: ObjectKind) -> bool {
 }
 
 /// Whether `carrier` takes a `kind` unit in (module docs; the carrier arm of `network::admits`): it is a carrier, with
-/// an owner, that loads now ([`loads`]), else `NoTransit::NotATunnel`; the kind is a unit, else `NoTransit::NotAUnit`,
-/// that its hold takes ([`takes`]), else `NoTransit::NotAccepted`. Whose units may board, and whether the carrier has
-/// room, are the sim's (`Sim::board`).
+/// an owner, that an Enter is good for now ([`enterable`]), else `NoTransit::NotATunnel`; the kind is a unit, else
+/// `NoTransit::NotAUnit`, that its hold takes ([`takes`]), with no Supplies aboard, else `NoTransit::NotAccepted`.
+/// Whose units may board, whether the carrier loads now and whether it has room are the sim's (`Sim::board`).
 pub fn admits(carrier: &Object, kind: ObjectKind) -> Result<(), NoTransit> {
     let def = def_of(carrier).ok_or(NoTransit::NotATunnel)?;
-    if carrier.owner.is_none() || !loads(carrier) {
+    if carrier.owner.is_none() || !enterable(carrier) {
         return Err(NoTransit::NotATunnel);
     }
     kind.def().unit.as_ref().ok_or(NoTransit::NotAUnit)?;
-    if !takes(def, kind) {
+    let supplies = carrier.chopper.as_ref().is_some_and(|chopper| chopper.cargo.is_some());
+    if !takes(def, kind) || supplies {
         return Err(NoTransit::NotAccepted);
     }
     Ok(())

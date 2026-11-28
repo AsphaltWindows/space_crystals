@@ -562,7 +562,7 @@ fn floats_finite(o: &Object) -> bool {
                     OrderKind::Enter(_) | OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) => true,
                     OrderKind::Shroud | OrderKind::TargetLock(_) | OrderKind::Launch => true,
                     OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::VehicleDeploy { .. } => true,
-                    OrderKind::UnloadAll => true,
+                    OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => true,
                     OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => true,
                 }
         })

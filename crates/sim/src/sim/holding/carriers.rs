@@ -14,10 +14,12 @@ use crate::carry;
 use crate::defs::{CarrierDef, ObjectKind};
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
+use crate::ids::PlayerId;
+use crate::landing;
 use crate::math;
 use crate::network::{Held, Place};
 use crate::object::Object;
-use crate::orders::unload;
+use crate::orders::{Behaviour, Order, OrderGroup, OrderKind, unload};
 use crate::ruleset::rules;
 use crate::sim::{Reject, Sim};
 use crate::vision::Hiding;
@@ -114,10 +116,12 @@ impl Sim {
     /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: "Only available if StoredRecruits is not
     /// empty"). Whether one unloads now, above ground (`carry::loads`), is its type's rule, checked last
     /// (`vehicle_deploy::can_take`). A queued Unload All is judged as it is given: one that starts with no one aboard
-    /// ends at once.
-    pub(in crate::sim) fn check_unload(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+    /// ends at once. (M6-R2) `at` is its point, for a targeted one: each carrier takes the form its archetype gives
+    /// (`carry::unloads_at_a_point`: a Landing carrier's is targeted, a Ground carrier's not).
+    pub(in crate::sim) fn check_unload(&self, units: Vec<ObjectId>, at: Option<Vec2>) -> Result<Vec<ObjectId>, Reject> {
+        let takes = |o: &Object| carry::def_of(o).is_some_and(|def| carry::unloads_at_a_point(def) == at.is_some());
         let carriers: Vec<ObjectId> = (units.into_iter())
-            .filter(|id| self.objects.get(id).is_some_and(|o| carry::def_of(o).is_some()))
+            .filter(|id| self.objects.get(id).is_some_and(takes))
             .collect();
         if carriers.is_empty() {
             return Err(Reject::LacksAbility);
@@ -131,10 +135,42 @@ impl Sim {
         Ok(loaded)
     }
 
+    /// (M6-R2) The gate for a Load of `player`'s unit `unit` (`crate::carry`, `orders::unload`): the carriers among
+    /// `units` that take the Load (`carry::loads_by_order`), else [`Reject::LacksAbility`]; the unit is `player`'s, on
+    /// the map ([`Reject::NotOwned`], [`Reject::UnknownObject`]), and of them those other than it that take it in
+    /// (`network::lets_in`: their hold takes its base, with no Supplies aboard), else [`Reject::NotAccepted`]. Their
+    /// room is judged as the unit gets there, as an Enter's is.
+    pub(in crate::sim) fn check_load(
+        &self,
+        player: PlayerId,
+        units: Vec<ObjectId>,
+        unit: ObjectId,
+    ) -> Result<Vec<ObjectId>, Reject> {
+        let loaders: Vec<ObjectId> = (units.into_iter())
+            .filter(|id| (self.objects.get(id).and_then(carry::def_of)).is_some_and(carry::loads_by_order))
+            .collect();
+        if loaders.is_empty() {
+            return Err(Reject::LacksAbility);
+        }
+        let target = self.referenced(unit, Some(player))?;
+        let kind = target.kind;
+        let taking: Vec<ObjectId> = (loaders.into_iter())
+            .filter(|&id| id != unit)
+            .filter(|id| (self.objects.get(id)).is_some_and(|o| crate::network::lets_in(o, kind).is_ok()))
+            .collect();
+        if taking.is_empty() || !self.objects.contains_key(&unit) {
+            return Err(Reject::NotAccepted(unit));
+        }
+        Ok(taking)
+    }
+
     /// The unloads (`orders::unload`), in the economy phase (module docs): each carrier before `first_new` whose
     /// current order is an Unload All, in id order, once it is at rest (`Mover::momentum`: it brakes off its speed from
     /// the order's start, which stopped it), ends it and unloads ([`Sim::unload`]); one that doesn't load now
-    /// (`carry::loads`: a hand-edited save's) ends it with no unload.
+    /// (`carry::loads`: a hand-edited save's) ends it with no unload. (M6-R2) A Landing carrier on a targeted one waits
+    /// until it is down in the field (`landing::Spot::Field`), then ends it, unloads and takes off by itself
+    /// (`systems/mechanics/carrying.md > Landing carrier`: "then **takes off by itself** once loading or unloading is
+    /// done"; `landing::lift_off`).
     pub(in crate::sim) fn step_unloads(&mut self, first_new: ObjectId) {
         let unloading: Vec<ObjectId> = (self.objects.range(..first_new))
             .filter(|(_, o)| unload::unloading(o))
@@ -145,6 +181,16 @@ impl Sim {
                 continue;
             };
             let loads = carry::loads(o);
+            let targeted = (o.orders.as_ref().and_then(|orders| orders.current.as_ref()))
+                .is_some_and(|active| matches!(active.order.kind, OrderKind::UnloadAllAt(_)));
+            if targeted && carry::def_of(o).is_some_and(carry::lands) {
+                if loads && carry::in_the_field(o) {
+                    self.end_carrying(carrier);
+                    self.unload(carrier);
+                    self.take_off_carrier(carrier);
+                }
+                continue;
+            }
             let at_rest = o.mover.as_ref().is_none_or(|mover| mover.momentum == Vec2::ZERO);
             if loads && !at_rest {
                 continue;
@@ -155,6 +201,76 @@ impl Sim {
             if loads {
                 self.unload(carrier);
             }
+        }
+    }
+
+    /// (M6-R2) The Loads (`orders::unload`, `systems/mechanics/carrying.md > Landing carrier`: "it flies to the unit,
+    /// lands beside it, and the unit walks in"), in the economy phase: each carrier before `first_new` on a Load, in id
+    /// order. Down in the field (`landing::Spot::Field`), it sends its unit onto it, once: an Enter, in place of the
+    /// unit's orders (`Orders::give`), which boards it as any Enter does (`Sim::board`). The order ends, the carrier
+    /// taking off by itself (`landing::lift_off`), once the unit is off the map (aboard, or out of the game), or is no
+    /// longer on its way after it was sent (`carry::boarding`: it got there with no room, or its owner ordered it
+    /// otherwise).
+    pub(in crate::sim) fn step_loads(&mut self, first_new: ObjectId) {
+        let loading: Vec<(ObjectId, ObjectId, bool)> = (self.objects.range(..first_new))
+            .filter_map(|(&id, o)| {
+                let active = o.orders.as_ref()?.current.as_ref()?;
+                match (active.order.kind, &active.state) {
+                    (OrderKind::Load(unit), Behaviour::Load { called }) => Some((id, unit, *called)),
+                    _ => None,
+                }
+            })
+            .collect();
+        for (carrier, unit, called) in loading {
+            let Some(c) = self.objects.get(&carrier) else {
+                continue;
+            };
+            let down = carry::loads(c) && carry::in_the_field(c);
+            let done = match self.objects.get(&unit) {
+                None => true,
+                Some(_) if !down => false,
+                Some(target) => called && !carry::boarding(target, carrier),
+            };
+            if done {
+                self.end_carrying(carrier);
+                self.take_off_carrier(carrier);
+                continue;
+            }
+            if !down || called {
+                continue;
+            }
+            if let Some(orders) = self.objects.get_mut(&unit).and_then(|o| o.orders.as_mut()) {
+                let enter = Order {
+                    kind: OrderKind::Enter(carrier),
+                    group: OrderGroup(0),
+                    slot: None,
+                };
+                orders.give(enter, false);
+            }
+            let active = (self.objects.get_mut(&carrier))
+                .and_then(|o| o.orders.as_mut())
+                .and_then(|orders| orders.current.as_mut());
+            if let Some(active) = active {
+                active.state = Behaviour::Load { called: true };
+            }
+        }
+    }
+
+    /// `carrier`'s current order ends, its queued ones going on from the next tick.
+    fn end_carrying(&mut self, carrier: ObjectId) {
+        if let Some(orders) = self.objects.get_mut(&carrier).and_then(|o| o.orders.as_mut()) {
+            orders.current = None;
+        }
+    }
+
+    /// (M6-R2) `carrier` takes off by itself (`landing::lift_off`), if it is on a spot: a Landing carrier done loading
+    /// or
+    /// unloading (`crate::carry`).
+    pub(in crate::sim) fn take_off_carrier(&mut self, carrier: ObjectId) {
+        if let Some(o) = self.objects.get_mut(&carrier)
+            && let Some(mover) = o.mover.as_mut()
+        {
+            landing::lift_off(o.kind, &mut o.landing, &mut mover.rise);
         }
     }
 

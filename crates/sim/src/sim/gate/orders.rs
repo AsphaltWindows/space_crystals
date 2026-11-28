@@ -160,7 +160,12 @@ impl Sim {
             OrderKind::VehicleDeploy { .. } => {}
             // (M6-ST1) `factions/syndicate/units/subterranean_transport.md > Placeholder stats` (`crate::carry`): the
             // carriers with a passenger aboard take it, the others ignore it.
-            OrderKind::UnloadAll => ordered = self.check_unload(ordered)?,
+            OrderKind::UnloadAll => ordered = self.check_unload(ordered, None)?,
+            // (M6-R2) `systems/mechanics/carrying.md > Landing carrier` (`crate::carry`): the carriers whose Unload All
+            // is targeted, with a passenger aboard, take it; those that take a Load, on an own unit their hold takes,
+            // take that; the others ignore them.
+            OrderKind::UnloadAllAt(at) => ordered = self.check_unload(ordered, Some(at))?,
+            OrderKind::Load(unit) => ordered = self.check_load(player, ordered, unit)?,
             // `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`
             // (`gate/supply_run.rs`): the Supply Choppers take them, the others ignore them.
             OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => {
@@ -210,6 +215,7 @@ impl Sim {
             OrderKind::AttackGround(p) => OrderKind::AttackGround(onto(p)?),
             OrderKind::Reverse(p) => OrderKind::Reverse(onto(p)?),
             OrderKind::Thrust(p) => OrderKind::Thrust(onto(p)?),
+            OrderKind::UnloadAllAt(p) => OrderKind::UnloadAllAt(onto(p)?),
             other => other,
         })
     }

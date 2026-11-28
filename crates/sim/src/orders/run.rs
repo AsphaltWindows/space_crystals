@@ -228,6 +228,8 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         // (M6-GA) A vehicle deploys where it stands (`super::vehicle_deploy`), and (M6-ST1) a carrier unloads round
         // where it comes to rest (`super::unload`).
         OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => {}
+        // (M6-R2) A Landing carrier's flight to land, which its behaviour asks for tick by tick (`super::unload`).
+        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => {}
         // A chopper flies to its target's spot (`super::supply_run`); one on that spot already stays there.
         OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => {
             if let Some(at) = supply_run::destination(order.kind, unit, world) {
@@ -287,7 +289,9 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         // (M6-GA) Its frames, none done (`super::vehicle_deploy`).
         OrderKind::VehicleDeploy { .. } => vehicle_deploy::begin(unit),
         // (M6-ST1) Nothing to keep: the step right after this phase unloads the carrier at rest (`super::unload`).
-        OrderKind::UnloadAll => Behaviour::Plain,
+        OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) => Behaviour::Plain,
+        // (M6-R2) Its unit not sent yet (`super::unload`).
+        OrderKind::Load(_) => Behaviour::Load { called: false },
         // A chopper on its target's spot already (`super::supply_run`).
         OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => Behaviour::Plain,
         // Its charge not yet spent: it spends it in its first tick (`crate::thrust::run`).
@@ -370,6 +374,10 @@ fn run(
         // (M6-ST1) Standing for the unload, which the step right after this phase makes once the carrier is at rest,
         // ending the order (`super::unload`). Its state, the plain one, is any.
         (OrderKind::UnloadAll, _) => unload::run(),
+        // (M6-R2) A Landing carrier's flight to land, at the point or beside the unit; the economy phase's step ends
+        // the order (`super::unload`). Its state is any.
+        (OrderKind::UnloadAllAt(at), _) => unload::run_at(at, unit),
+        (OrderKind::Load(target), _) => unload::run_load(target, unit, world),
         // The flight to its target's spot, and its wait there; the step right after this phase lands it, and
         // the economy phase ends a pick-up or a drop-off (`super::supply_run`). Its state, the plain one, is any.
         (OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_), _) => {

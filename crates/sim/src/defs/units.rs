@@ -237,6 +237,23 @@ pub struct CarrierDef {
     /// The bases whose units board it, each with the places a unit of it takes. A unit of a base not listed doesn't.
     #[serde(deserialize_with = "super::leak::slice")]
     pub places: &'static [Places],
+    /// How it takes units in and lets them out (`systems/mechanics/carrying.md > Archetypes`, `crate::carry`).
+    pub archetype: CarrierArchetype,
+}
+
+/// A carrier's archetype (`systems/mechanics/carrying.md > Archetypes`), with its own parameters: what the carrier
+/// logic reads (`crate::carry`), never the carrier's kind.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CarrierArchetype {
+    /// `systems/mechanics/carrying.md > Ground carrier`: it loads and unloads where it stands, its Unload All
+    /// untargeted (`OrderKind::UnloadAll`). `loading_state`, the Domain it loads in, if only one: the Subterranean
+    /// Transport's Ground, above ground only (`carry::loads`); `None` loads always.
+    Ground { loading_state: Option<Domain> },
+    /// `systems/mechanics/carrying.md > Landing carrier`: an aircraft with its own landing times (`UnitDef::landing`)
+    /// that lands in the field to load and to unload, and takes off by itself once done: an Enter lands it where it is,
+    /// its Unload All is targeted (`OrderKind::UnloadAllAt`). `load`: whether it takes the Load input
+    /// (`OrderKind::Load`).
+    Landing { load: bool },
 }
 
 /// (M6-ST1) The places a unit of `base` takes aboard a carrier ([`CarrierDef::places`]).

@@ -182,6 +182,8 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
         // deploys where it stands; (M6-ST1) a carrier unloads round itself.
         OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch | OrderKind::ReturnToBase => None,
         OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
+        // (M6-R2) A Landing carrier's flight to land: shown from slice M6-GS2 on.
+        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => None,
     }
 }
 
@@ -229,6 +231,8 @@ pub fn indicator(sim: &Sim, sight: &Sight, kind: OrderKind) -> Option<Indicator>
         }),
         OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch | OrderKind::ReturnToBase => None,
         OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
+        // (M6-R2) A Landing carrier's flight to land: shown from slice M6-GS2 on.
+        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => None,
     }
 }
 

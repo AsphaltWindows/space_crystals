@@ -331,6 +331,11 @@ impl StateHash for Behaviour {
                 h.tag(17);
                 fired.hash(h);
             }
+            // (M6-R2) A new tag, 22, the Director's, hashed only while a carrier is on a Load.
+            Behaviour::Load { called } => {
+                h.tag(22);
+                called.hash(h);
+            }
         }
     }
 }

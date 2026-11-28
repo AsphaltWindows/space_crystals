@@ -89,6 +89,8 @@ impl PointerDisplay {
             OrderKind::AttackGround(_) => PointerDisplay::AttackGround,
             OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch => PointerDisplay::Inactive,
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => PointerDisplay::Inactive,
+            // (M6-R2) Targeted from slice M6-GS2 on.
+            OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => PointerDisplay::Inactive,
         }
     }
 

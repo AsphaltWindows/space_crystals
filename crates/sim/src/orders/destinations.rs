@@ -119,6 +119,8 @@ fn planned_end(orders: &Orders) -> Option<Vec2> {
             // (M6-GA) A vehicle deploy leaves the unit where the orders before it did, as a Hold, and (M6-ST1) so does
             // an unload.
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => {}
+            // A carrier's flight to land ends at the free spot nearest its point, or beside its unit.
+            OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => return None,
             // A chopper's flight ends on its target's spot, wherever that is.
             OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => return None,
             // A thrust's burst ends its distance from wherever the unit was as it started (`crate::thrust`).

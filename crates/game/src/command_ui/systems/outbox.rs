@@ -332,6 +332,8 @@ fn finite(kind: OrderKind) -> bool {
         OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) | OrderKind::Shroud => true,
         OrderKind::TargetLock(_) | OrderKind::Launch | OrderKind::Rebase(_) | OrderKind::ReturnToBase => true,
         OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => true,
+        OrderKind::UnloadAllAt(p) => p.is_finite(),
+        OrderKind::Load(_) => true,
         OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => true,
     }
 }

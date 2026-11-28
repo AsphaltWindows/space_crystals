@@ -3,7 +3,7 @@
 //! `SubterraneanTransportBurrowed`, as the Laser Battery's two and the Peacekeeper's are: `> Burrowing and surfacing
 //! work like vehicle deploy`, "the unit changes mode only when the process completes").
 
-use crate::defs::units::{CarrierDef, Domain, MovementAttrs, Places, UnitBase, UnitDef};
+use crate::defs::units::{CarrierArchetype, CarrierDef, Domain, MovementAttrs, Places, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
@@ -108,6 +108,11 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
                 places: 1,
             },
         ],
+        // `systems/mechanics/carrying.md > Ground carrier`, above ground only (its `> Placeholder stats`: "it must be
+        // above ground").
+        archetype: CarrierArchetype::Ground {
+            loading_state: Some(Domain::Ground),
+        },
     }),
     ..UnitDef::NONE
 };

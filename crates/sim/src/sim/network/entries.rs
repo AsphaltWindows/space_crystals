@@ -63,7 +63,7 @@ impl Sim {
         if building && !object.is_operational() {
             return Err(Reject::UnderConstruction(target));
         }
-        if (carrier && !carry::loads(object)) || (!building && !carrier && !network::is_exit(object)) {
+        if (carrier && !carry::enterable(object)) || (!building && !carrier && !network::is_exit(object)) {
             return Err(Reject::NotATunnel(target));
         }
         let lets_in = |id: &ObjectId| {
@@ -106,13 +106,62 @@ impl Sim {
                 }
             })
             .collect();
+        let mut carriers: Vec<(ObjectId, ObjectId)> = Vec::new();
         for (unit, target, state, flies) in entering {
             if self.objects.get(&target).is_some_and(|o| carry::def_of(o).is_some()) {
                 self.board(unit, target, state.walked);
+                carriers.push((unit, target));
             } else if flies {
                 self.fly_in(unit, target, state);
             } else {
                 self.arrive_at_entry(unit, target, state.walked);
+            }
+        }
+        self.land_carriers(&carriers);
+    }
+
+    /// (M6-R2) The Landing carriers before `first_new` (`crate::carry`; `systems/mechanics/carrying.md > Landing
+    /// carrier`), as the boardings of `entries` (each a unit and the carrier its Enter was onto) leave them, in id
+    /// order: one with no order of its own (`Orders::is_idle`) and a unit of its owner's still on its way to board it
+    /// that it has room for ([`Sim::room`]) lands where it is ("**Enter** makes it land **where it is**"; Field
+    /// landing, `Mover::land_at`), unless it is on a spot or still rising from one; one landed in the field with no
+    /// order, whose last such unit boarded or was turned away in this step, takes off by itself ("**takes off by
+    /// itself** once loading or unloading is done", `landing::lift_off`). A unit landed in the field for any other
+    /// reason stays down. Here, before the landing step, which takes the call in this tick.
+    fn land_carriers(&mut self, entries: &[(ObjectId, ObjectId)]) {
+        let mut wanted: Vec<ObjectId> = Vec::new();
+        for &(unit, carrier) in entries {
+            let (Some(o), Some(c)) = (self.objects.get(&unit), self.objects.get(&carrier)) else {
+                continue;
+            };
+            let Some(def) = carry::def_of(c).filter(|def| carry::lands(def)) else {
+                continue;
+            };
+            let fits = carry::places(def, o.kind).is_some_and(|places| places <= self.room(carrier));
+            if fits && o.owner == c.owner && carry::boarding(o, carrier) {
+                wanted.push(carrier);
+            }
+        }
+        let mut carriers: Vec<ObjectId> = entries.iter().map(|&(_, carrier)| carrier).collect();
+        carriers.sort_unstable();
+        carriers.dedup();
+        for carrier in carriers {
+            let Some(o) = self.objects.get_mut(&carrier) else {
+                continue;
+            };
+            let idle = o.orders.as_ref().is_some_and(|orders| orders.is_idle());
+            if !idle || !carry::def_of(o).is_some_and(carry::lands) {
+                continue;
+            }
+            let Some(mover) = o.mover.as_mut() else {
+                continue;
+            };
+            match (wanted.contains(&carrier), o.landing) {
+                (true, None) if mover.rise.is_none() => mover.land_at(o.pos),
+                (false, Some(on)) if on.at.field().is_some() => {
+                    crate::landing::lift_off(o.kind, &mut o.landing, &mut mover.rise);
+                }
+                _ => {}
             }
         }
     }
@@ -248,8 +297,11 @@ impl Sim {
             c.owner.is_some() && c.owner == o.owner && network::lets_in(c, o.kind).is_ok() && mirage::admitted(c, o);
         let places = carry::def_of(c).and_then(|def| carry::places(def, o.kind));
         let near = Shape::of(o).gap(&Shape::of(c)) <= rules().tuning.orders.proximity_su;
+        let room = places.is_some_and(|places| places <= self.room(carrier));
         match (suits, near) {
-            (true, true) if places.is_some_and(|places| places <= self.room(carrier)) => {
+            // (M6-R2) A Landing carrier not down yet, which lands for it (`carry::enterable`): it waits beside it.
+            (true, true) if room && !carry::loads(c) => {}
+            (true, true) if room => {
                 if self.take_off_map(unit, Place::Carrier(carrier), true) {
                     self.events.push(SimEvent::Boarded { unit, carrier });
                 }

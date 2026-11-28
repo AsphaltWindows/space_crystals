@@ -126,6 +126,8 @@ impl Sim {
             // (M6-GA) Each deploys where it stands (`crate::vehicle_deploy`); (M6-ST1) each unloads round itself
             // (`crate::carry`).
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => vec![None; units.len()],
+            // Each carrier lands at the free spot nearest the point, or beside the unit (`crate::carry`).
+            OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => vec![None; units.len()],
             // Each chopper flies to its target's spot (`orders::supply_run`).
             OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => {
                 vec![None; units.len()]

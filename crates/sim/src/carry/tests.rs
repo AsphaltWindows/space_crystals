@@ -102,3 +102,46 @@ fn each_ring_holds_at_least_the_one_inside_it() {
     assert!(counts[0] >= 4, "{counts:?}");
     assert!(counts.windows(2).all(|pair| pair[0] <= pair[1]), "{counts:?}");
 }
+
+/// `factions/gdo/units/supply_chopper.md > Cargo` and `factions/gdo/units/supply_chopper.md > Unit Transport`: the
+/// Chopper is a Landing carrier that takes
+/// the Load, with 4 places, an infantry unit taking 1 and a vehicle of any base all 4, and no aircraft; the Transport
+/// is a Ground carrier, its Unload All untargeted.
+#[test]
+fn the_chopper_is_a_landing_carrier_of_4_infantry_or_one_vehicle() {
+    let def = def_of_kind(ObjectKind::SupplyChopper).expect("a carrier");
+    assert_eq!(def.capacity, 4);
+    assert_eq!(def.archetype, CarrierArchetype::Landing { load: true });
+    assert!(lands(def) && loads_by_order(def) && unloads_at_a_point(def));
+    assert_eq!(places(def, ObjectKind::Peacekeeper), Some(1));
+    assert_eq!(places(def, ObjectKind::Guard), Some(1));
+    for vehicle in [
+        ObjectKind::Raptor,
+        ObjectKind::AssaultBike,
+        ObjectKind::SubterraneanTransport,
+    ] {
+        assert_eq!(places(def, vehicle), Some(4), "{vehicle:?}");
+    }
+    assert_eq!(places(def, ObjectKind::Hornet), None);
+    assert_eq!(places(def, ObjectKind::SupplyChopper), None);
+    let transport = def_of_kind(ObjectKind::SubterraneanTransport).expect("a carrier");
+    assert!(!lands(transport) && !loads_by_order(transport) && !unloads_at_a_point(transport));
+}
+
+/// No carrier takes a one-way unit (`network::one_way`: the Prism), so that none rides one into the Tunnel Network
+/// (`factions/syndicate/units/prism.md > One way only`).
+#[test]
+fn no_carrier_takes_a_one_way_unit() {
+    let one_way: Vec<ObjectKind> = (ObjectKind::ALL.iter().copied())
+        .filter(|&kind| crate::network::one_way(kind))
+        .collect();
+    assert!(!one_way.is_empty(), "the Prism");
+    for &carrier in ObjectKind::ALL {
+        let Some(def) = def_of_kind(carrier) else {
+            continue;
+        };
+        for &kind in &one_way {
+            assert!(!takes(def, kind), "{carrier:?} takes {kind:?}");
+        }
+    }
+}

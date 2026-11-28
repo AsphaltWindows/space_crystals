@@ -224,6 +224,19 @@ pub enum OrderKind {
     /// ([`unload`]). Only a carrier that loads now takes it (`carry::loads`: the Transport above ground), with a
     /// passenger aboard (the gate).
     UnloadAll,
+    /// `systems/mechanics/carrying.md > Landing carrier`: "Unload All is **targeted**: left-click a spot; it flies
+    /// there, lands, and everyone comes out around it" (`crate::carry`). It flies to the free spot nearest the point
+    /// and lands there by Field landing (`Mover::land_at`); down, the economy phase's step lets its passengers out as
+    /// an Unload All's and ends the order, and it takes off by itself ([`unload`]). Queueable. Only a carrier whose
+    /// Unload All is targeted takes it (`carry::unloads_at_a_point`, a Landing carrier), with a passenger aboard (the
+    /// gate).
+    UnloadAllAt(Vec2),
+    /// `systems/mechanics/carrying.md > Landing carrier`: "**Load** (optional input): it flies to the unit, lands
+    /// beside it, and the unit walks in" (`crate::carry`). It lands at the free spot nearest the unit by Field landing;
+    /// down, the economy phase's step sends the unit onto it (an Enter), and ends the order once the unit is aboard or
+    /// no longer on its way, and it takes off by itself ([`unload`]). Only a carrier that takes the Load
+    /// (`carry::loads_by_order`) takes it, on an own unit its hold takes (the gate).
+    Load(ObjectId),
     /// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`: "Right-click
     /// SupplyDeliveryStation: issues PickUpSupplies command (fly to SDS, land, pick up all available supplies)"
     /// (`crate::supply_run`). The chopper flies to the station's spot and lands on it once Supplies are there or due by
@@ -259,6 +272,7 @@ impl OrderKind {
             OrderKind::Move(Target::Object(id))
             | OrderKind::Attack(id)
             | OrderKind::Gather(id)
+            | OrderKind::Load(id)
             | OrderKind::DropOff(id)
             | OrderKind::Enter(id)
             | OrderKind::Assist(id)
@@ -276,7 +290,7 @@ impl OrderKind {
             // (M6-GA) It names a type, not an object.
             OrderKind::VehicleDeploy { .. } => None,
             // (M6-ST1) Its passengers are the carrier's (`crate::carry`).
-            OrderKind::UnloadAll => None,
+            OrderKind::UnloadAll | OrderKind::UnloadAllAt(_) => None,
             // Its point is a direction's.
             OrderKind::Thrust(_) => None,
         }
@@ -314,6 +328,8 @@ impl Order {
             OrderKind::Rebase(_) | OrderKind::ReturnToBase => None,
             // (M6-GA) The unit deploys where it stands (`vehicle_deploy`), and (M6-ST1) a carrier unloads (`unload`).
             OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
+            // A carrier lands at the free spot nearest its point, or beside its unit (`unload`).
+            OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => None,
             // The chopper goes to its target's spot (`supply_run`).
             OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => None,
             // A thrust moves the unit its distance toward the point, wherever the point is (`crate::thrust`).

@@ -55,7 +55,7 @@ impl Sim {
                     .filter(|_| o.owner == Some(player) && o.placement.is_some() && o.is_operational())
                     .map_or(&[][..], |holds| holds.accepts);
                 // (M6-ST1) An own carrier that loads now (`crate::carry`).
-                let carrier = carry::def_of(o).filter(|_| o.owner == Some(player) && carry::loads(o));
+                let carrier = carry::def_of(o).filter(|_| o.owner == Some(player) && carry::enterable(o));
                 Some(Aimed {
                     id,
                     enemy: enemy(o.owner),

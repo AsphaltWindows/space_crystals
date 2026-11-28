@@ -51,6 +51,8 @@ mod builds;
 mod cathedral;
 #[path = "chop_shop/main.rs"]
 mod chop_shop;
+#[path = "chopper_transport/main.rs"]
+mod chopper_transport;
 mod colonists;
 mod colonists_start;
 mod combat_damage;

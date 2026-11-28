@@ -322,6 +322,9 @@ impl Sim {
         // (M6-ST1) The carriers on an Unload All that 5d brought to rest put their passengers on the map round them
         // (`sim/holding/carriers.rs`, `crate::carry`), beside the buildings and for the same reasons.
         self.step_unloads(first_new);
+        // (M6-R2) The Landing carriers on a Load, down beside their unit, send it onto them, and end the Load once it
+        // is aboard or has stopped coming (`sim/holding/carriers.rs`): after the landings, which brought them down.
+        self.step_loads(first_new);
         // The defeat check ends the economy phase (plan decisions T5 and T8, slice M2-F2): after every way a
         // structure leaves the game; before 5f, so that the units a defeat makes neutral are no one's eyes in its
         // own tick.

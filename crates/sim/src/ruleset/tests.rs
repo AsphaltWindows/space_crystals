@@ -599,7 +599,7 @@ fn tanks_and_a_vault_are_structure_and_their_numbers_live() {
 /// yielding over its base's are structure too (`UnitDef::domain`: its collision layer and its grids follow it).
 #[test]
 fn a_hold_and_a_domain_are_structure_and_the_hold_s_numbers_live() {
-    use crate::defs::{CarrierDef, Domain, Places, UnitBase};
+    use crate::defs::{CarrierArchetype, CarrierDef, Domain, Places, UnitBase};
     let builtin = Ruleset::builtin();
     let changed = |change: &dyn Fn(&mut Ruleset)| {
         let mut rules = Ruleset::builtin();
@@ -618,6 +618,9 @@ fn a_hold_and_a_domain_are_structure_and_the_hold_s_numbers_live() {
     let hold = |capacity, base, places| CarrierDef {
         capacity,
         places: Vec::leak(vec![Places { base, places }]),
+        archetype: CarrierArchetype::Ground {
+            loading_state: Some(Domain::Ground),
+        },
     };
     assert_eq!(changed(&|r| transport(r).carries.as_mut().unwrap().capacity = 6), None);
     let heavy = |places| hold(4, UnitBase::HeavyInfantry, places);

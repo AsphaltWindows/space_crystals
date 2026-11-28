@@ -1,11 +1,11 @@
 //! The Supply Chopper — `factions/gdo/units/supply_chopper.md` (design change 0366, slice M6-GK): "GDO supply
 //! transport air unit. An unarmed hovercraft that collects supplies from Supply Delivery Stations and delivers them to
 //! Supply Towers." Its numbers are the design's (plan decision T84). The Supply Tower produces it
-//! ([`RECIPE`]); it carries Supplies, from the stations to the towers, and lands on both (`crate::supply_run`). Its
-//! unit transport (`factions/gdo/units/supply_chopper.md > Cargo`) isn't in the game.
+//! ([`RECIPE`]); it carries Supplies, from the stations to the towers, and lands on both (`crate::supply_run`). It is
+//! a Landing carrier too (`factions/gdo/units/supply_chopper.md > Unit Transport`, `crate::carry`).
 
 use crate::defs::structures::Recipe;
-use crate::defs::units::{LandingDef, MovementAttrs, UnitBase, UnitDef};
+use crate::defs::units::{CarrierArchetype, CarrierDef, LandingDef, MovementAttrs, Places, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, SupplyChopperDef};
 use crate::math::PI;
 use crate::player::Faction;
@@ -52,6 +52,43 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
         landing: Some(LandingDef {
             landing_ticks: 16,
             takeoff_ticks: 16,
+        }),
+        // `> Cargo`: "Up to 4 infantry units", "A single vehicle"; "each infantry unit (Light or Heavy) takes one of
+        // the 4 places; any one vehicle fits": 4 places, a vehicle of any base (`Transit::Vehicles`) taking all 4.
+        // `> Unit Transport`: "Carrying, Landing carrier", with Load among its inputs.
+        carries: Some(CarrierDef {
+            capacity: 4,
+            places: &[
+                Places {
+                    base: UnitBase::LightInfantry,
+                    places: 1,
+                },
+                Places {
+                    base: UnitBase::HeavyInfantry,
+                    places: 1,
+                },
+                Places {
+                    base: UnitBase::WheeledVehicle,
+                    places: 4,
+                },
+                Places {
+                    base: UnitBase::TrackedVehicle,
+                    places: 4,
+                },
+                Places {
+                    base: UnitBase::DrillUnit,
+                    places: 4,
+                },
+                Places {
+                    base: UnitBase::HoverVehicle,
+                    places: 4,
+                },
+                Places {
+                    base: UnitBase::Mech,
+                    places: 4,
+                },
+            ],
+            archetype: CarrierArchetype::Landing { load: true },
         }),
         supply_chopper: Some(SupplyChopperDef {}),
         ..UnitDef::NONE

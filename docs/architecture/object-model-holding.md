@@ -427,7 +427,17 @@ Read this when you work on units off the map (the held store), sites, buildings 
   along (`Sim::passengers_of`): on the map each dies with a `SimEvent::Died` where the carrier was
   (`Sim::passengers_die`), held (stranded, a defeat) each is removed with it (`Sim::remove_held`). **No firing
   out** (0432 point 1): a held unit fires nothing; only a building's occupants fire from inside
-  (`combat::occupants`). **Hashed and saved** as the store is: `Place::Carrier` is the
+  (`combat::occupants`). **Archetypes** (M6-R2, `systems/mechanics/carrying.md > Archetypes`): `CarrierDef::archetype`,
+  read by `carry`, never the kind: `Ground { loading_state: Option<Domain> }` (the Transport's `Some(Ground)`, its
+  Unload All untargeted, `OrderKind::UnloadAll`) and `Landing { load }` (the Supply Chopper: 4 places, a vehicle 4).
+  A Landing carrier loads while down (`carry::loads`); an Enter onto it is good while it flies (`carry::enterable`),
+  the entries' step landing an idle one where it is by Field landing (`Mover::land_at`) while a unit with room is on
+  its way, and lifting off an idle one landed in the field with none (`Sim::land_carriers`); `OrderKind::Load(unit)`
+  (tag 36, `Behaviour::Load { called }` tag 22) lands beside the unit, and the economy phase's `Sim::step_loads`
+  sends the unit onto it and ends the order; `OrderKind::UnloadAllAt(point)` (tag 37) lands at the free spot nearest
+  the point and `Sim::step_unloads` unloads it as any; both take off by themselves when done (`landing::lift_off`).
+  A carrier with Supplies aboard takes no unit (`carry::admits`). Tests: `tests/chopper_transport/`. **Hashed and
+  saved** as the store is: `Place::Carrier` is the
   Place's tag 3, `OrderKind::UnloadAll` the order's tag 25, so no state from before moved; invariant U1
   (*Movement and collision > Invariants*). The client: the Transport's panel (Q Move, R Burrow or Surface held for
   slice M6-ST2, F Unload All, X Stop; `templates/syndicate/transport.rs`), the Vehicle Assembly's R live, and the

@@ -388,6 +388,11 @@ pub enum Behaviour {
     Thrust {
         fired: bool,
     },
+    /// (M6-R2) A Landing carrier's Load (`crate::carry`, `super::unload`): whether its unit has been sent onto it, once
+    /// it was down beside it (`Sim::step_loads`).
+    Load {
+        called: bool,
+    },
 }
 
 impl Leg {
@@ -426,7 +431,7 @@ impl Behaviour {
             Behaviour::Gather(gather) => gather.node.iter().copied().collect(),
             Behaviour::Deploy(_) | Behaviour::Enter(_) | Behaviour::Build(_) | Behaviour::AttackGround(_) => Vec::new(),
             Behaviour::Assist(_) | Behaviour::Repair(_) | Behaviour::VehicleDeploy(_) => Vec::new(),
-            Behaviour::Thrust { .. } => Vec::new(),
+            Behaviour::Thrust { .. } | Behaviour::Load { .. } => Vec::new(),
         }
     }
 
@@ -436,7 +441,7 @@ impl Behaviour {
         match self {
             Behaviour::Plain | Behaviour::Attack(_) | Behaviour::Approach(_) | Behaviour::Deploy(_) => {}
             Behaviour::Enter(_) | Behaviour::Build(_) | Behaviour::AttackGround(_) | Behaviour::Assist(_) => {}
-            Behaviour::Repair(_) | Behaviour::VehicleDeploy(_) | Behaviour::Thrust { .. } => {}
+            Behaviour::Repair(_) | Behaviour::VehicleDeploy(_) | Behaviour::Thrust { .. } | Behaviour::Load { .. } => {}
             Behaviour::AttackMove(leg) => leg.forget(is_gone),
             Behaviour::Patrol(patrol) => patrol.leg.forget(is_gone),
             Behaviour::Hold { target } => {

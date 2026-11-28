@@ -55,6 +55,8 @@ pub fn every_command() -> Vec<Command> {
             into: ObjectKind::ArtilleryRigDeployed,
         },
         OrderKind::UnloadAll,
+        OrderKind::UnloadAllAt(Vec2::new(7.0, 8.0)),
+        OrderKind::Load(ObjectId(13)),
         OrderKind::PickUpSupplies(ObjectId(11)),
         OrderKind::DropOffSupplies(ObjectId(12)),
         OrderKind::AttachToTower(ObjectId(12)),
@@ -290,6 +292,8 @@ pub fn every_command() -> Vec<Command> {
                 | OrderKind::ReturnToBase
                 | OrderKind::VehicleDeploy { .. }
                 | OrderKind::UnloadAll
+                | OrderKind::UnloadAllAt(_)
+                | OrderKind::Load(_)
                 | OrderKind::PickUpSupplies(_)
                 | OrderKind::DropOffSupplies(_)
                 | OrderKind::AttachToTower(_)
