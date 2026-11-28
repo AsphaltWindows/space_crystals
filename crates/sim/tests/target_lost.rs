@@ -218,16 +218,16 @@ fn an_attack_on_a_structure_the_fog_covers_ends_and_may_be_ordered_again() {
 
 /// The brief's reading of 0200 for AttackMove: "When the attack completes this way, the unit resumes its leg" (`>
 /// AttackMovingToLocation` 3: the unit "resume[s] MovingToLocation from current position toward TargetLocation").
-/// A Peacekeeper attack-moves east and goes after an unarmed Drone ahead of it, in its sight but out of its Range;
-/// the Drone vanishes into the fog (set far off), and the Peacekeeper lets go of it at once and walks on along its
-/// leg. Set back on its way, within its Range, the Drone is taken again and fought; the Peacekeeper then goes on to
+/// A Guard attack-moves east and goes after an unarmed Drone ahead of it, in its sight but out of its Range;
+/// the Drone vanishes into the fog (set far off), and the Guard lets go of it at once and walks on along its
+/// leg. Set back on its way, within its Range, the Drone is taken again and fought; the Guard then goes on to
 /// its destination. (Out of its Range, it is judged like any other enemy by the reach rule once it has moved, design
 /// change 0230: `orders::reach`, `attack_move_reach.rs`.)
 #[test]
 fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
     let to = v(2400.0, 300.0);
     let mut t = ScenarioBuilder::new(&open()).start();
-    t.spawn_unit_at(1, PK, P1, v(200.0, 300.0))
+    t.spawn_unit_at(1, GUARD, P1, v(200.0, 300.0))
         .spawn_unit_at(1, DRONE, P2, v(700.0, 300.0))
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
         .run_until(2);
@@ -236,7 +236,7 @@ fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
         t.step();
     }
     assert_eq!(engaged(&t, 1), Some(id(2)));
-    assert!(gap(&t, 1, 2) > gu(4.0), "out of Range: it goes after it");
+    assert!(gap(&t, 1, 2) > gu(3.0), "out of Range: it goes after it");
     // Set off where the owner's last sight didn't reach, it is out of sight for the behaviour in the same tick.
     let tick = t.sim().tick();
     teleport(&mut t, tick + 1, 2, v(2900.0, 1400.0));
@@ -253,7 +253,7 @@ fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
     t.run(20);
     assert!(pos(&t, 1).x > from.x + 60.0, "and walks on: {}", pos(&t, 1));
     // Back on its way, within its Range: taken again, and fought.
-    let (tick, ahead) = (t.sim().tick(), pos(&t, 1) + v(12.0 + 200.0 + 18.0, 0.0));
+    let (tick, ahead) = (t.sim().tick(), pos(&t, 1) + v(18.0 + 150.0 + 18.0, 0.0));
     teleport(&mut t, tick + 1, 2, ahead);
     t.run(2);
     assert_eq!(engaged(&t, 1), Some(id(2)), "taken again");
@@ -269,19 +269,19 @@ fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
 
 /// The brief's reading of 0200 for idle units: "If the auto-target leaves vision, the attack completes, and the Idle
 /// behaviour's own rules (IdleLeashDistance) take over" (`> Active during Idle`: "If the target ... leaves
-/// SightRange, the unit returns to idle at its current position (new IdleOrigin)"). An idle Peacekeeper goes after
-/// an enemy Peacekeeper that walks away as fast as it follows, in its sight and out of its Range; the enemy vanishes
+/// the acquisition reach, the unit returns to idle at its current position (new IdleOrigin)"). An idle Guard goes after
+/// an enemy Guard that walks away as fast as it follows, in its acquisition reach and out of its Range; the enemy vanishes
 /// into the fog (set far off), and the unit stops where it is: it doesn't walk back to where it stood. Set back into
 /// its sight, walking on, the enemy is engaged again, from there: the unit chases it up to IdleLeashDistance from
 /// where it stopped, its new IdleOrigin, and walks back there.
 #[test]
 fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_leash() {
     let origin = v(300.0, 500.0);
-    // A gap of 270 su: beyond Range (256), within SightRange (320).
-    let ahead = |at: Vec2| at + v(12.0 + 270.0 + 12.0, 0.0);
+    // A gap of 220 su: beyond Range (192); its edge 238 su from the centre, within the reach (256).
+    let ahead = |at: Vec2| at + v(18.0 + 220.0 + 18.0, 0.0);
     let mut t = ScenarioBuilder::new(&open()).start();
-    t.spawn_unit_at(1, PK, P1, origin)
-        .spawn_unit_at(1, PK, P2, ahead(origin))
+    t.spawn_unit_at(1, GUARD, P1, origin)
+        .spawn_unit_at(1, GUARD, P2, ahead(origin))
         .order_at(2, P2, &[id(2)], move_to(v(2900.0, 500.0)), false)
         .run_until(2);
     assert!(matches!(auto(&t, 1), Auto::Engaging { pursuit, origin: at } if pursuit.target == id(2) && at == origin));
@@ -314,7 +314,7 @@ fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_
         returned |= auto(&t, 1) == Auto::Returning;
     }
     assert!(
-        farthest > gu(IDLE_LEASH_GU) && farthest <= gu(IDLE_LEASH_GU) + 4.0,
+        farthest > gu(IDLE_LEASH_GU) && farthest <= gu(IDLE_LEASH_GU) + 5.0,
         "up to the leash from where it stopped: {farthest}"
     );
     assert_eq!(pos(&t, 1), stopped, "back on its new IdleOrigin");

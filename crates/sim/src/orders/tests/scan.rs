@@ -116,7 +116,8 @@ fn radius(kind: ObjectKind, source: Elevation, target: Elevation) -> f32 {
 /// The radius, part by part: the Guard's sight part (5 − 1 grid units, over 3 + 18 su); the Militant's weapon part
 /// (4 grid units + 12 su, over 5 − 1); the Gunner's "R + 12 su" (design change 0491: Range = Sight = R, 24 su wide);
 /// the deployed Artillery Rig's 12 grid units + 24 su, half its width (48 su), not half its length (64). The
-/// ElevationModifier (Placeholder (Q0204)): from high ground the Guard's sight part is 6 − 1 grid units, from low ground
+/// ElevationModifier (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition reach):
+/// from high ground the Guard's sight part is 6 − 1 grid units, from low ground
 /// 4 − 1; the Gunner's ranged weapon part takes it too.
 #[test]
 fn the_radius_is_the_larger_part_from_the_units_centre() {
@@ -218,7 +219,8 @@ fn a_structure_is_taken_from_the_reach_off_its_edge() {
     );
 }
 
-/// The ElevationModifier (Placeholder (Q0204)): the Guard on level 1, the Peacekeeper below on level 0, takes it from
+/// The ElevationModifier (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition
+/// reach): the Guard on level 1, the Peacekeeper below on level 0, takes it from
 /// 6 − 1 grid units off its edge, 1 grid unit farther than on flat ground.
 #[test]
 fn high_ground_grows_the_sight_part() {

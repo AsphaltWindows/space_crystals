@@ -310,10 +310,11 @@ fn random_order(t: &TestSim, rng: &mut Rng) -> Option<(PlayerId, Command)> {
 /// (`tuning::orders::Orders::give_up_retry_ticks`). Nobody, while auto-targeting is off. Each comes with the enemies
 /// its scan takes in ([`scanned`]): the one it engages in the next tick is among them.
 ///
-/// An idle unit scans its SightRange, which takes in its Range, so in the next tick each of them engages an enemy,
-/// unless an order comes first. Not yet in this one: phase 5a decides from where the units stood when the tick
-/// began, so an enemy that walked into range in 5d, or a unit whose order ended in this tick, waits for the next.
-/// Returning units don't scan (`systems/controls/behaviors.md > Not active during`: Move), and engaging ones are busy.
+/// An idle unit scans its acquisition reach ([`acquisition_radius`]), so in the next tick each of them engages an
+/// enemy whose edge lies within it, unless an order comes first. Not yet in this one: phase 5a decides from where the
+/// units stood when the tick began, so an enemy that walked into range in 5d, or a unit whose order ended in this tick,
+/// waits for the next. Returning units don't scan (`systems/controls/behaviors.md > Not active during`: Move), and
+/// engaging ones are busy.
 fn idle_in_reach(sim: &Sim) -> Vec<(ObjectId, Vec<ObjectId>)> {
     let next = sim.tick() + 1;
     sim.objects()
@@ -330,26 +331,41 @@ fn idle_in_reach(sim: &Sim) -> Vec<(ObjectId, Vec<ObjectId>)> {
                     e.owner.is_some_and(|other| other != owner)
                         && ignored.is_none_or(|(id, until)| id != e.id || next >= until)
                         && combat::can_attack_now(sim.map(), sim.vision(), o, e)
+                        && Shape::of(e).distance_to(o.pos) <= acquisition_radius(sim, o, e)
                 })
         })
         .map(|o| (o.id, scanned(sim, o)))
         .collect()
 }
 
+/// The radius of `unit`'s acquisition reach against `e`, from its centre to `e`'s edge, space units
+/// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition reach): the larger of its
+/// unbuffed SightRange less `acquisition_sight_inset_gu` and its Range plus half its Silhouette's shorter side, each
+/// with the ElevationModifier. A target within its Range edge to edge may lie beyond it, off a corner of the unit.
+fn acquisition_radius(sim: &Sim, unit: &sc_sim::Object, e: &sc_sim::Object) -> f32 {
+    let map = sim.map();
+    let (source, target) = (Elevation::of_object(map, unit), Elevation::of_object(map, e));
+    let def = unit.def();
+    let inset = sc_sim::tuning::orders::BUILTIN.acquisition_sight_inset_gu;
+    let sight = sc_sim::gu(sight_range(def.sight_range, source, target) - inset);
+    let weapon = def.unit.as_ref().and_then(|u| u.attack.as_ref()).map_or(0.0, |attrs| {
+        combat::max_range(attrs, source, target) + def.half_extents().unwrap_or_default().min_element()
+    });
+    sight.max(weapon)
+}
+
 /// The enemies an idle unit's scan in the next tick takes in, of which it engages the best (`orders::world::World::
-/// pick` with the sight scan): the other players' destructible objects whose shapes lie within its SightRange, edge
-/// to edge, with the ElevationModifier, where everything stands as the tick ends, which is where phase 5a of the
-/// next tick sees them. More than it may pick, as neither sight nor domain is checked: only a death among them
-/// excuses the unit.
+/// pick` with the sight scan): the other players' destructible objects whose shapes lie within its acquisition reach
+/// ([`acquisition_radius`]), edge to edge, where everything stands as the tick ends, which is where phase 5a of the
+/// next tick sees them. More than it may pick, as neither sight nor domain is checked, and the reach is measured from
+/// the unit's edge rather than its centre: only a death among them excuses the unit.
 fn scanned(sim: &Sim, unit: &sc_sim::Object) -> Vec<ObjectId> {
-    let (map, shape) = (sim.map(), Shape::of(unit));
-    let source = Elevation::of_object(map, unit);
+    let shape = Shape::of(unit);
     sim.objects()
         .filter(|e| {
-            let reach = sight_range(unit.def().sight_range, source, Elevation::of_object(map, e));
             e.owner.is_some_and(|other| Some(other) != unit.owner)
                 && e.hp.is_some()
-                && shape.gap(&Shape::of(e)) <= sc_sim::gu(reach)
+                && shape.gap(&Shape::of(e)) <= acquisition_radius(sim, unit, e)
         })
         .map(|e| e.id)
         .collect()

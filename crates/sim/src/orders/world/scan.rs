@@ -47,7 +47,8 @@ pub(crate) struct Candidate<'v> {
 /// `factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`), and the Range of the weapon in hand,
 /// which no Augmentation nor buff changes (`combat::weapon`). No research changes either. **The ElevationModifier**
 /// (`core/vision.md > ElevationModifier`): the sight part takes it, and the weapon part as an attack does, ranged
-/// attacks only (`combat::max_range`). Placeholder (Q0204).
+/// attacks only (`combat::max_range`; `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`,
+/// Acquisition reach).
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct Acquisition<'a> {
     attrs: &'a AttackAttrs,
