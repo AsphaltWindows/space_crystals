@@ -1,5 +1,5 @@
 //! A Drone's S, Set Drop-off (`factions/colonists/units/drone.md > Set Drop-off Location`, `> Drone
-//! ObjectInterfaceState`; Drone: Q Move, A Deploy, S Set Drop-off, X Stop, W Deploy since design change): S enters
+//! ObjectInterfaceState`; the Drone's Q Move, A Deploy, S Set Drop-off, X Stop and W Deploy): S enters
 //! AwaitingTarget\[SetDropOffLocation\], and a left-click on an own Egress Node makes it the AssignedDropOff of the
 //! selected Drones (`sc_sim::Ability::SetDropOff`, to every selected Drone:, back in DefaultState. Does not interrupt
 //! current mining/movement — only updates AssignedDropOff.

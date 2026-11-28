@@ -32,7 +32,8 @@ fn spawn_own(app: &mut App, kind: ObjectKind, at: TilePos) -> u32 {
     spawned.id.0
 }
 
-/// `factions/syndicate/units/agent.md > Right-Click Resolution`; Damaged own Laser Turret → Repair. With player 1's
+/// `factions/syndicate/units/agent.md > Right-Click Resolution`: a damaged own Laser Turret is repaired, and an own
+/// Tunnel is entered, even when damaged. With player 1's
 /// Tunnel at half its 600 HP and a Laser Turret at half its 300, the two Agents' pointer is Repair over the turret and
 /// Enter over the Tunnel, and a right-click on each gives them that order.
 #[test]
@@ -55,10 +56,11 @@ fn a_right_click_repairs_a_damaged_turret_and_enters_a_damaged_tunnel() {
     );
 }
 
-/// `factions/syndicate/units/agent.md > Repair`; Agents repair not expansions, which regenerate instead. With player
-/// 1's Tunnel at half its 600 HP and an Optics Lab at half its 400, D awaits a target: the pointer is Repair over the
-/// Tunnel and Inactive over the Lab, where a click is an invalid target (no order, the message, D still awaiting one);
-/// a click on the Tunnel gives the Agent its Repair, the panel back in DefaultState.
+/// `factions/syndicate/units/agent.md > Repair`: a Tunnel's right-click stays Enter, so it is repaired with D: Repair,
+/// and expansions aren't repaired by Agents, they regenerate instead. With player 1's Tunnel at half its 600 HP and an
+/// Optics Lab at half its 400, D awaits a target: the pointer is Repair over the Tunnel and Inactive over the Lab,
+/// where a click is an invalid target (no order, the message, D still awaiting one); a click on the Tunnel gives the
+/// Agent its Repair, the panel back in DefaultState.
 #[test]
 fn d_repairs_a_damaged_tunnel_and_no_expansion() {
     let mut app = agent_game();

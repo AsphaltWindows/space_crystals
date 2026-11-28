@@ -1,6 +1,6 @@
 //! A Beacon's Warp In from the command panel (`factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`,
-//! `> Warp In > Warp In Command`; and): Q and W open Warp In (Basic) and Warp In (Advanced), whose buildings not in the
-//! game yet show unavailable; a building enters AwaitingPlacement with its ghost on the Beacon, centred, an odd size's
+//! `> Warp In > Warp In Command`): Q and W open Warp In (Basic) and Warp In (Advanced), whose buildings not in the game
+//! yet show unavailable; a building enters AwaitingPlacement with its ghost on the Beacon, centred, an odd size's
 //! extras to the bottom-right, turned about the Beacon's centre by R and F and never moved by the mouse, red where
 //! blocked; a click anywhere warps it in, Z goes back, and Tab picks the Beacon. Whatever transforms shows only X
 //! Cancel, a portal C Set Rally Point besides, which it takes meanwhile, and a greyed-out button pressed says why.

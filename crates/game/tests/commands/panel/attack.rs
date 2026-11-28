@@ -1,13 +1,11 @@
-//! A: Attack on every unit panel, issued to the whole selection (`systems/controls/interface.md > CommandPanel`, Attack
-//! goes to everyone, and `systems/controls/interface.md > CommandPanel > Standard Slot Assignments`, A: Attack, on
-//! every unit; and): A shows whenever one of the selected units can attack, whichever group is in focus, and none when
-//! none can. Its click on an enemy has the units that can attack attack it and the others move to it, a Move on it; its
-//! click on the ground gives the whole selection one AttackMove, which the units that can't attack play as a move
-//! (`systems/controls/commands.md > AttackMove > Units that can't attack`): on ground they move to the spot (with the
-//! group, as for Attack Move). On a Colonists field (Drones and Sabre Legionnaires, with the Legionnaires for its
-//! Militants, of another faction), a Cults one (Militants, a Prayer-mobile and a Sparrow, Verification) and a GDO one
-//! (Field Engineers and Peacekeepers); and with a Barracks in focus, selected with Peacekeepers and Rocketmen
-//! (Verification).
+//! A: Attack on every unit panel, issued to the whole selection (`systems/controls/interface.md > CommandPanel >
+//! Standard Slot Assignments`): A shows whenever one of the selected units can attack, whichever group is in focus, and
+//! none when none can. Its click on an enemy has the units that can attack attack it and the others move to it, a Move
+//! on it; its click on the ground gives the whole selection one AttackMove, which the units that can't attack play as a
+//! move (`systems/controls/commands.md > AttackMove > Units that can't attack`): on ground they move to the spot (with
+//! the group, as for Attack Move). On a Colonists field (Drones and Sabre Legionnaires, the Legionnaires standing in
+//! for Militants of another faction), a Cults one (Militants, a Prayer-mobile and a Sparrow) and a GDO one (Field
+//! Engineers and Peacekeepers); and with a Barracks in focus, selected with Peacekeepers and Rocketmen.
 
 use sc_sim::Faction;
 use sc_sim::testing::ScenarioBuilder;
@@ -174,11 +172,11 @@ fn cults_game() -> App {
 }
 
 /// Select Militants and a Prayer-mobile, press A and click ground: the Militants Attack Move, and the Prayer-mobile
-/// moves with them. here with the Sparrow too (its panel is BasicCombatUnitInterfaceState's, its A Attack). With the
-/// Prayer-mobile in focus, whose panel is the BasicCombatUnit's without its attack commands, A is Attack, common, and
-/// so it is with the Militants' group and the Sparrow's. A and a click on the ground give the four one AttackMove: the
-/// Militants and the Sparrow carry it out, and the Prayer-mobile moves there with them. The Prayer-mobile alone shows
-/// no A; the Sparrow alone does.
+/// moves with them. The same holds with the Sparrow too (its panel is BasicCombatUnitInterfaceState's, its A Attack).
+/// With the Prayer-mobile in focus, whose panel is the BasicCombatUnit's without its attack commands, A is Attack,
+/// common, and so it is with the Militants' group and the Sparrow's. A and a click on the ground give the four one
+/// AttackMove: the Militants and the Sparrow carry it out, and the Prayer-mobile moves there with them. The
+/// Prayer-mobile alone shows no A; the Sparrow alone does.
 #[test]
 fn militants_attack_move_and_the_prayer_mobile_moves_with_them() {
     let mut app = cults_game();
@@ -287,10 +285,10 @@ fn barracks_game() -> App {
     game_of(builder.build())
 }
 
-/// (rule, folded into): Select a Barracks plus some units, Tab to the Barracks: A: Attack is shown, and A + click sends
-/// the units to attack. A click selects the Barracks and a Shift + box adds the Peacekeepers and the Rocketmen; with
-/// the Barracks in focus, whose own panel has no A, A is Attack, common, as one of the selected units can attack. A and
-/// a click on the Guard give the four units one Attack on it, which they carry out, and the Barracks nothing.
+/// A Barracks selected with some units, Tab to the Barracks: A: Attack is shown, and A + click sends the units to
+/// attack. A click selects the Barracks and a Shift + box adds the Peacekeepers and the Rocketmen; with the Barracks in
+/// focus, whose own panel has no A, A is Attack, common, as one of the selected units can attack. A and a click on the
+/// Guard give the four units one Attack on it, which they carry out, and the Barracks nothing.
 #[test]
 fn a_barracks_in_focus_shows_a_which_sends_the_units_to_attack() {
     let mut app = barracks_game();

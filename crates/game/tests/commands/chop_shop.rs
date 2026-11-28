@@ -207,8 +207,8 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
     );
 }
 
-/// **W: Build Hand of Heaven**. (`factions/cults/units/hand_of_heaven.md > Placeholder stats`). In KindMenu\[Plain\],
-/// the three Recruits inside, W's hint names it and its price; E, the Prayer-mobile's, is greyed throughout, no Temple
+/// W: Build Hand of Heaven (`factions/cults/units/hand_of_heaven.md > Placeholder stats`). In KindMenu\[Plain\], the
+/// three Recruits inside, W's hint names it and its price; E, the Prayer-mobile's, is greyed throughout, no Temple
 /// standing. With 100 Space Crystals in the bank W is greyed, as the gate refuses it (`Reject::InsufficientCrystals`),
 /// while Q, the Seeker's 75, isn't, and W says why when pressed, giving nothing. With 1000 W queues one for 150,
 /// reserving all three Recruits, the menu staying open; then Q, W and A Release are greyed, none free, and W says so.

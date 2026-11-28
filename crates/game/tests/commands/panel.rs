@@ -92,8 +92,8 @@ fn a_mixed_selection_shows_the_basic_combat_unit_grid() {
 
 /// `factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState` R, Convert (`convert`): both Legionnaires
 /// show the Guard's grid with their Convert in R, R: Convert to Rifle Legionnaire on the Sabre's, R: Convert to Sabre
-/// Legionnaire on the Rifle's (each form's own, design change). The portals show the production panel (`portals`), the
-/// Beacon and the Drone their own (`warp_in`, `deploy`); the Egress Node its F (`colonists::gathering`).
+/// Legionnaire on the Rifle's (each form's own). The portals show the production panel (`portals`), the Beacon and the
+/// Drone their own (`warp_in`, `deploy`); the Egress Node its F (`colonists::gathering`).
 #[test]
 fn the_legionnaires_show_the_basic_combat_unit_grid() {
     use ObjectKind::{RifleLegionnaire, SabreLegionnaire};

@@ -244,7 +244,7 @@ fn z() -> CommandSlot {
 /// (16, 12) to (18, 13), by the Recruits, off their spots.
 const NEAR_SITE: TilePos = TilePos::new(16, 12);
 
-/// Hover over a site under construction: the Assist pointer shows. here an Armory's, which no one enters until it
+/// Hover over a site under construction: the Assist pointer shows. Here it is an Armory's, which no one enters until it
 /// stands (a building under construction can't be entered, and a Recruit's right-click on an own site Assists). Recruit
 /// 3 alone starts the site; the three others, selected, show Assist over it, and their right-click there gives them an
 /// Assist. S awaits the site: Assist over it, Inactive over the Storage, and a click on the site sends the Assist and

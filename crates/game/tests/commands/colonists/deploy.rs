@@ -200,9 +200,10 @@ fn the_deploy_ghost_is_red_where_the_player_knows_of_a_blocker() {
     assert_eq!(placing(&app), Some(Placing::deploy()), "placement goes on");
 }
 
-/// (`systems/controls/interface.md > AwaitingTarget > Shift while placing > Exception, Drones`): 4 Drones selected,
-/// hold Shift, click 4 sites → 4 lingering ghosts, one Drone each. Once every Drone in the group has a Deploy,
-/// placement ends: each Shift-click queues a Deploy to the next Drone in portrait order (id order) that has none yet.
+/// `systems/controls/interface.md > AwaitingTarget > Shift while placing > Exception, Drones`: with 4 Drones selected,
+/// Shift held and 4 sites clicked, there are 4 lingering ghosts, one Drone each, and placement ends once every Drone in
+/// the group has a Deploy. Each Shift-click queues a Deploy to the next Drone in portrait order (id order) that has
+/// none yet.
 #[test]
 fn shift_placement_chains_through_the_group_until_every_drone_has_a_deploy() {
     let mut app = drone_game();
@@ -227,8 +228,8 @@ fn shift_placement_chains_through_the_group_until_every_drone_has_a_deploy() {
     assert_eq!(selected(&app), [3, 4, 5, 6]);
 }
 
-/// `systems/controls/interface.md > Shift while placing`, after a Shift-click has sent a Deploy; and With a single
-/// Drone, a Shift-click sends it and ends placement as before.
+/// `systems/controls/interface.md > Shift while placing`: placement ends when Shift is released, after a Shift-click
+/// has sent a Deploy; with a single Drone, a Shift-click sends it and ends placement as before.
 #[test]
 fn letting_go_of_shift_or_a_single_drone_ends_the_placement() {
     let mut app = drone_game();
@@ -252,9 +253,9 @@ fn letting_go_of_shift_or_a_single_drone_ends_the_placement() {
     assert_eq!(orders(&app)[1], given(&[6], deploy_to(SITES[2]), true));
 }
 
-/// A Deploy order given to a group of Drones goes to one Drone only: the first in selection order [...]: a plain click
-/// goes to the first Drone in the group (replacing its orders [...]). The other Drones are untouched: six mining
-/// Drones, W and one click, and one of them goes to deploy while five keep mining.
+/// A Deploy order given to a group of Drones goes to one Drone only, the first in selection order: a plain click goes
+/// to it, replacing its orders, and the other Drones are untouched. Six mining Drones, W and one click: one of them
+/// goes to deploy while five keep mining.
 #[test]
 fn a_deploy_to_mining_drones_takes_the_first_of_them_only() {
     let drones = [3, 4, 5, 6, 7, 8];
@@ -342,7 +343,7 @@ fn a_lingering_ghost_is_its_owners_until_the_deployment_starts() {
     assert_eq!(lingering(&mut app), [], "the Beacon replaces it");
 }
 
-/// `core/entities.md > Lingering build ghosts`: a ghost Disappears [...] when the order is cancelled, replaced by a new
+/// `core/entities.md > Lingering build ghosts`: a ghost disappears when the order is cancelled, replaced by a new
 /// order, or fails: Stop (X) replaces Drone 3's Deploy; a unit standing on Drone 5's site when it arrives fails it
 /// (`core/entities.md > Placement Validation > Worker-Built Structures`).
 #[test]

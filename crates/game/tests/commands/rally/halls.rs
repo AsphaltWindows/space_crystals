@@ -29,12 +29,11 @@ fn middle(origin: TilePos) -> Vec2 {
     origin.corner() + Vec2::splat(128.0)
 }
 
-/// (part 2; it rewrites Box-select 2 Halls as Double-click a Hall with 2 on screen): Box over 2 Halls: one Hall
-/// selected. Double-click one of them: both selected, one group; set a rally point: both use it. A box selects one own
-/// building, groupable ones too (`systems/controls/selection.md > BoxSelection > Priority tiers`), the one nearest its
-/// centre; a double-click on a Hall selects both (`> MapClickSelection > Own buildings too`). The two are one
-/// SelectionGroup, whose C, Set Rally Point, and its click on the ground give both the rally point, one command; each
-/// Hall's next Recruit walks there.
+/// Box over 2 Halls: one Hall selected. Double-click one of them: both selected, one group; set a rally point: both use
+/// it. A box selects one own building, groupable ones too (`systems/controls/selection.md > BoxSelection > Priority
+/// tiers`), the one nearest its centre; a double-click on a Hall selects both (`> MapClickSelection > Own buildings
+/// too`). The two are one SelectionGroup, whose C, Set Rally Point, and its click on the ground give both the rally
+/// point, one command; each Hall's next Recruit walks there.
 #[test]
 fn two_selected_halls_both_send_their_recruits_to_the_rally_point() {
     let mut app = halls_game();

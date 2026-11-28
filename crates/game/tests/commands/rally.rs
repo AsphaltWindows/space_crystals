@@ -206,8 +206,8 @@ fn an_enemy_rally_point_turns_green_where_the_enemy_was_last_seen() {
 }
 
 /// With a Barracks: Peacekeepers and a Barracks selected, a right-click on the ground moves the units and sets the
-/// Barracks' rally point (the plan's acceptance), and Shift queues the units' order only. Over an enemy the units would
-/// attack and the Barracks rally, so the pointer is Mixed.
+/// Barracks' rally point, and Shift queues the units' order only. Over an enemy the units would attack and the Barracks
+/// rally, so the pointer is Mixed.
 #[test]
 fn units_move_and_the_barracks_rallies_on_one_right_click() {
     let mut app = production_game(0, 0);

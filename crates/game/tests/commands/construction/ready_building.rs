@@ -69,7 +69,7 @@ fn a_ready_generator_is_placed_where_the_ghost_is_green() {
     assert_eq!(activity(&mut app), None);
 }
 
-/// `factions/gdo/structures/deployment_center.md > AwaitingPlacement`, and Back (Z) as Escape; the ghost, the overlay
+/// `factions/gdo/structures/deployment_center.md > AwaitingPlacement`: Back (Z) acts as Escape; the ghost, the overlay
 /// and the placement keys go with the placement. From the build menu, X Cancel Ready Building refunds 75% of the cost,
 /// rounded down (`factions/gdo/structures/deployment_center.md > BuildMenu (building ready)`), and returns to
 /// DefaultState. Then R is a command slot again: the Peacekeeper's Riot Shield.

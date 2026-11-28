@@ -137,9 +137,8 @@ fn q_and_x_go_to_every_selected_barracks() {
     assert_eq!((queues(&app), bank(&app)), ([2, 2, 1], 150));
 }
 
-/// `> ObjectInterfaceState[Barracks]` (the 20 include the unit in production); X: [...] Only available if BuildQueue is
-/// not empty. A disabled Q or X sends nothing, by hotkey or by button. The plan's acceptance: Q is greyed out below 50
-/// SC.
+/// `> ObjectInterfaceState[Barracks]` (the 20 include the unit in production); X is available only if the BuildQueue is
+/// not empty. A disabled Q or X sends nothing, by hotkey or by button. Q is greyed out below 50 SC.
 #[test]
 fn q_is_disabled_without_the_crystals_or_with_the_queue_full() {
     use ButtonLook::{Common, Disabled};
@@ -186,13 +185,13 @@ fn q_is_disabled_without_the_crystals_or_with_the_queue_full() {
     assert_eq!(look(&mut app, q()), Some(Common));
 }
 
-/// Through the panel (`> ObjectInterfaceState[Barracks]`: Q is Only available if BuildQueue has fewer than 20 entries
-/// and player has sufficient Space Crystals (Unit Control is checked when production starts)): at the Unit Control cap
-/// (200 of 200) Q stays available, and each press queues and pays. A Barracks whose Peacekeeper at the front has no
-/// room waits at 0%, and the player is told, by placeholders for notification: the band names the cap as the wait
-/// begins, and the Barracks' InfoPanel says what it waits for. With two Barracks selected, Q queues at both (no longer
-/// considers Unit Control), and the second waits as well. (The Barracks here have no power, which makes no difference
-/// to a unit without room: the HUD's figure with a unit in production is the sim's, `tests/production/capacity.rs`.)
+/// Through the panel (`> ObjectInterfaceState[Barracks]`: Q is available with fewer than 20 entries in the BuildQueue
+/// and sufficient Space Crystals; Unit Control is checked when production starts): at the Unit Control cap (200 of 200)
+/// Q stays available, and each press queues and pays. A Barracks whose Peacekeeper at the front has no room waits at
+/// 0%, and the player is told, by placeholders for notification: the band names the cap as the wait begins, and the
+/// Barracks' InfoPanel says what it waits for. With two Barracks selected, Q queues at both (no longer considers Unit
+/// Control), and the second waits as well. (The Barracks here have no power, which makes no difference to a unit
+/// without room: the HUD's figure with a unit in production is the sim's, `tests/production/capacity.rs`.)
 #[test]
 fn q_stays_available_at_the_unit_control_cap() {
     let mut app = production_game(193, 1000);

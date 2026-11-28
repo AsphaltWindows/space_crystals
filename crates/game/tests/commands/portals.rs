@@ -120,9 +120,9 @@ fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
     }
 }
 
-/// As amends it: at its Beacon Capacity (two portals: 10, and ten Drones), a portal's Train stays available, the
-/// capacity being checked when production starts, not when a unit is queued: Q queues the Drone, paid, and it waits at
-/// 0%. Once a Drone is gone there is room, and the portal starts it by itself.
+/// A portal's Train stays available at its Beacon Capacity (two portals: 10, and ten Drones), the capacity being
+/// checked when production starts, not when a unit is queued: Q queues the Drone, paid, and it waits at 0%. Once a
+/// Drone is gone there is room, and the portal starts it by itself.
 #[test]
 fn a_portal_at_its_beacon_capacity_queues_and_starts_once_there_is_room() {
     let mut app = portal_game(10, 1000);

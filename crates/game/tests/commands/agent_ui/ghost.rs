@@ -120,14 +120,14 @@ fn column(x: i32, y0: i32, y1: i32) -> Vec<TilePos> {
     (y0..=y1).map(|y| TilePos::new(x, y)).collect()
 }
 
-/// And `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`: the ghost is red, its area with
-/// it, over the Tier 1 area of player 1's own Tunnel; over the area of player 2's Tunnel by what the player knows:
-/// their remembered position and their tier as last seen (red within the Tier 2 area remembered, where the Tunnel's
-/// real Tier 1 area doesn't reach, green past it); with known Water in its area or under it; and with its area past the
-/// map's edge, green a tile further in. Green over unexplored Water: never-explored tiles pass on the ghost. While it
-/// is placed, the display shows the rings of its later tiers, but no Tunnel's area, and the rings are never red over
-/// the remembered enemy area (: only the areas of your own other Tunnels). A click on a red ghost says why and sends
-/// nothing; one on a green ghost sends the Build.
+/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`: the ghost is red, its area with it,
+/// over the Tier 1 area of player 1's own Tunnel; over the area of player 2's Tunnel as the player knows it, by its
+/// remembered position and its tier as last seen (red within the Tier 2 area remembered, where the Tunnel's real Tier 1
+/// area doesn't reach, green past it); with known Water in its area or under it; and with its area past the map's edge,
+/// green a tile further in. Green over unexplored Water, since never-explored tiles pass on the ghost. While it is
+/// placed, the display shows the rings of its later tiers, but no Tunnel's area, and the rings are never red over the
+/// remembered enemy area, only over the areas of the player's own other Tunnels. A click on a red ghost says why and
+/// sends nothing; one on a green ghost sends the Build.
 #[test]
 fn the_tunnel_ghost_is_judged_by_what_the_player_knows() {
     use WholeProblem::{TunnelAreaNotDrillable, TunnelAreaOffMap, TunnelAreaOverlap};

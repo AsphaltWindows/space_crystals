@@ -104,7 +104,7 @@ fn click_portrait(app: &mut App, index: usize, modifiers: &[KeyCode]) {
     click_with(app, MouseButton::Left, point, modifiers);
 }
 
-/// The Select 2 finished Bio Portals and 1 warping in: two groups; the finished group trains normally; Tab to the other
+/// Select 2 finished Bio Portals and 1 warping in: two groups; the finished group trains normally; Tab to the other
 /// shows only Cancel. The finished group, active first (its group comes first), shows the portal's panel, whose Train
 /// goes to both finished portals, a group command (the one warping in doesn't offer it); the other group, its portrait
 /// marked, shows X Cancel and C, Set Rally Point, which every portal offers now, a common command: Q does nothing, C
@@ -299,12 +299,12 @@ fn control_groups_and_type_selection_keep_the_unfinished_group_apart() {
     assert_eq!(selected(&app), DRONES, "a Ctrl-click");
 }
 
-/// (`systems/controls/selection.md > Selection > ActiveGroup > When the ActiveGroup disappears`): Select a Barracks
-/// under construction (active) and a finished one. When the first completes, the merged Barracks group is active. A GDO
-/// building is placed finished, so a Bio Portal warping in stands in for the Barracks under construction, the one way a
-/// building is unfinished in the game. Tabbed to, its group is active, with only Cancel; when the Warp In completes,
-/// its members changed type and joined another group: the group they joined becomes active, and its panel, the
-/// portal's, is in its DefaultState.
+/// `systems/controls/selection.md > Selection > ActiveGroup > When the ActiveGroup disappears`: with a Barracks under
+/// construction (active) and a finished one selected, the merged Barracks group is active when the first completes. A
+/// GDO building is placed finished, so a Bio Portal warping in stands in for the Barracks under construction, the one
+/// way a building is unfinished in the game. Tabbed to, its group is active, with only Cancel; when the Warp In
+/// completes, its members change type and join another group, and the group they joined becomes active, and its panel,
+/// the portal's, is in its DefaultState.
 #[test]
 fn a_building_under_construction_active_completes_and_the_merged_group_is_active() {
     let mut app = portals_game();

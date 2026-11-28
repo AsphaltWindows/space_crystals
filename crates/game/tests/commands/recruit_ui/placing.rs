@@ -15,10 +15,9 @@ use KeyCode::{KeyQ, KeyR, ShiftLeft};
 const ARMORY_SITE: TilePos = TilePos::new(20, 9);
 const STORAGE_SITES: [TilePos; 2] = [TilePos::new(22, 9), TilePos::new(25, 9)];
 
-/// Recruits: A then A places an Armory. W then A since (W Basic Construct), and Select 4 Recruits, press A (Construct),
-/// choose a building and place it. [...] The cost is deducted once. W then A enters the Armory's placement for the
-/// four, its ghost green on clear ground; a click sends them one Build, together, and ends placement; its 200 Space
-/// Crystals are paid once, and it lingers as one ghost.
+/// Four Recruits selected, A (Construct) pressed, a building chosen and placed: W then A (W is Basic Construct) enters
+/// the Armory's placement for the four, its ghost green on clear ground; a click sends them one Build, together, and
+/// ends placement; its 200 Space Crystals are paid once, and it lingers as one ghost.
 #[test]
 fn w_then_a_places_an_armory_for_the_whole_group() {
     let mut app = recruit_game(300);
@@ -48,8 +47,8 @@ fn w_then_a_places_an_armory_for_the_whole_group() {
     assert_eq!(lingering(&app), [(ARMORY_SITE, 3, 2)]);
 }
 
-/// With 4 Recruits selected, hold Shift and place 2 buildings. The group builds the first one together, then moves to
-/// the second. (`systems/controls/interface.md > AwaitingTarget > Shift while placing`). With Shift held, each click
+/// With 4 Recruits selected, Shift held and 2 buildings placed (`systems/controls/interface.md > AwaitingTarget > Shift
+/// while placing`), the group builds the first one together, then moves to the second. With Shift held, each click
 /// queues a Storage's Build for the four and placement stays; the second ghost is red over the first one's site,
 /// reserved, and a click there says so and sends nothing. Letting go of Shift ends placement. Two Builds, each paid as
 /// it was given, and two lingering ghosts: one per ticket, not per Recruit.
@@ -89,10 +88,10 @@ fn shift_chains_the_groups_buildings_one_ghost_each() {
     assert_eq!(lingering(&app), STORAGE_SITES.map(|site| (site, 3, 2)));
 }
 
-/// A Storage ghost is 3x2 and rotates between two orientations. (`factions/cults/structures/storage.md`, SymmetryType -
-/// ABAB (long sides alike, short sides alike)). The Storage's ghost is 3 tiles across and 2 down; R turns it a quarter,
-/// 2 across and 3 down, its sides turned with it; a second R shows it as it was at first, footprint and sides, a half
-/// turn of ABAB being the same, and a third the turned one again.
+/// A Storage ghost is 3x2 and rotates between two orientations (`factions/cults/structures/storage.md`; its
+/// SymmetryType is ABAB: long sides alike, short sides alike). The Storage's ghost is 3 tiles across and 2 down; R
+/// turns it a quarter, 2 across and 3 down, its sides turned with it; a second R shows it as it was at first, footprint
+/// and sides, a half turn of ABAB being the same, and a third the turned one again.
 #[test]
 fn a_storage_ghost_is_3x2_and_turns_between_two_orientations() {
     let mut app = recruit_game(100);
@@ -121,9 +120,10 @@ fn a_storage_ghost_is_3x2_and_turns_between_two_orientations() {
     assert_eq!(shown(&app), turned);
 }
 
-/// Place a Hall flush against the map edge: it is accepted. (`factions/cults/structures/recruitment_hall.md >
-/// RecruitmentArea`), where refused one 2 tiles from it (point 1). Flush against the north edge, 3 rows of its
-/// Recruitment Area off the map, the Hall's ghost is green, and a click sends the group the Build and ends placement.
+/// A Hall placed flush against the map edge is accepted, where one 2 tiles from it is refused
+/// (`factions/cults/structures/recruitment_hall.md > RecruitmentArea` point 1). Flush against the north edge, 3 rows of
+/// its Recruitment Area off the map, the Hall's ghost is green, and a click sends the group the Build and ends
+/// placement.
 #[test]
 fn a_hall_flush_against_the_map_edge_is_placed() {
     let mut app = recruit_game(300);

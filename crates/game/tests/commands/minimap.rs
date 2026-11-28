@@ -74,9 +74,9 @@ fn same_orders(a: &[Given], b: &[Given]) -> bool {
             .all(|(a, b)| (a.player, &a.units, a.queue) == (b.player, &b.units, b.queue) && same_kind(a.kind, b.kind))
 }
 
-/// Change clicking the minimap moves the camera there. A left-click centres the camera on the ground point the minimap
-/// shows there (`core/camera.md > Window Mode > Centering`: it snaps), in the map's middle exactly, and near its
-/// corners as near as the camera goes, kept on the map as ever; the camera's outline goes with it. The selection stays.
+/// Clicking the minimap moves the camera there. A left-click centres the camera on the ground point the minimap shows
+/// there (`core/camera.md > Window Mode > Centering`), in the map's middle exactly, and near its corners as near as the
+/// camera goes, kept on the map as ever; the camera's outline goes with it. The selection stays.
 #[test]
 fn a_left_click_on_the_minimap_centres_the_camera_there() {
     let mut app = game();
@@ -147,9 +147,8 @@ fn a_left_drag_on_the_minimap_pans_continuously() {
     assert_eq!(selected(&app), [1, 2, 3, 4]);
 }
 
-/// Select units, right-click the minimap: they move to that spot: a right-click on the minimap gives the same commands
-/// as a right-click on that ground point in the world view, a Move of the four units there, queued with Shift; it moves
-/// no camera.
+/// With units selected, a right-click on the minimap gives the same commands as a right-click on that ground point in
+/// the world view, a Move of the four units there, queued with Shift; it moves no camera.
 #[test]
 fn a_right_click_on_the_minimap_is_the_map_s_right_click_on_that_ground() {
     for modifiers in [&[][..], &[ShiftLeft]] {
@@ -168,10 +167,10 @@ fn a_right_click_on_the_minimap_is_the_map_s_right_click_on_that_ground() {
     }
 }
 
-/// Press A, left-click the minimap: they Attack Move there: the same AttackMove as a click on that ground point in the
-/// world view, and back to DefaultState; a Shift-click queues it and keeps the target awaited until Shift is let go, as
-/// on the map. The targeting click moves no camera, and a press that moves beyond the click allowance gives nothing,
-/// the target still awaited.
+/// With A pressed, a left-click on the minimap gives the same AttackMove as a click on that ground point in the world
+/// view, and back to DefaultState; a Shift-click queues it and keeps the target awaited until Shift is let go, as on
+/// the map. The targeting click moves no camera, and a press that moves beyond the click allowance gives nothing, the
+/// target still awaited.
 #[test]
 fn a_targeting_click_on_the_minimap_is_the_map_s_click_on_that_ground() {
     for modifiers in [&[][..], &[ShiftLeft]] {
@@ -302,8 +301,8 @@ fn drone_game() -> App {
     game_of(scenario)
 }
 
-/// Building placement (AwaitingPlacement) is not possible from the minimap; the Director's reading: a left-click on it
-/// centres the camera and never places. A Drone's Deploy (W) awaits its Beacon's placement: a click on the minimap
+/// Building placement (AwaitingPlacement) is not possible from the minimap: a left-click on it centres the camera and
+/// never places. A Drone's Deploy (W) awaits its Beacon's placement: a click on the minimap
 /// moves the camera, gives no Deploy and keeps the placement; a right-click there leaves it, as anywhere.
 #[test]
 fn in_awaiting_placement_a_minimap_click_centres_the_camera_and_places_nothing() {

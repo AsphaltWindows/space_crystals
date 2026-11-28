@@ -249,10 +249,10 @@ fn drones_and_a_sabre_each_resolve_their_own_right_click() {
     );
 }
 
-/// `factions/colonists/units/drone.md > Right-Click Resolution`, and an empty Drone gets a Move there. With a Drone
-/// carrying its load back and an empty one selected, the pointer over the node is Mixed (ReturnResources for the one,
-/// Cursor over drop-off point (resource gatherer carrying resources), Move for the other), and one right-click gives
-/// each its own. Once the load is in the bank, a right-click there moves both, under the Move pointer.
+/// `factions/colonists/units/drone.md > Right-Click Resolution`: a Drone carrying gets a Drop Off on an own Egress
+/// Node, and an empty Drone gets a Move there. With a Drone carrying its load back and an empty one selected, the
+/// pointer over the node is Mixed (ReturnResources for the one, Move for the other), and one right-click gives each its
+/// own. Once the load is in the bank, a right-click there moves both, under the Move pointer.
 #[test]
 fn a_right_click_on_an_own_node_drops_a_load_off_and_moves_an_empty_drone() {
     let mut app = gathering_game();
