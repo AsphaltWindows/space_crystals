@@ -256,8 +256,8 @@ impl Selectables {
     /// `InputTuning::pick_slop_su`) contains it, the one drawn in front (a unit before a tile-based object,
     /// whose layer it is drawn above, `crate::object_render::draw_layer`; then the southernmost), then
     /// anything but a map resource, then the later id. A plate and the patch it covers are drawn as one, and
-    /// the click selects the plate: the covered patch can't be selected on its own (`factions/gdo/economy.md
-    /// > ExtractionPlate > Selecting a covered patch`).
+    /// the click selects the plate: the covered patch can't be selected on its own (`factions/gdo/economy.md >
+    /// ExtractionPlate > Selecting a covered patch`).
     pub fn at(&self, view: Vec2) -> Option<&Selectable> {
         pick(self.objects.iter(), view, self.slop)
     }

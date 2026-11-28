@@ -27,8 +27,8 @@ pub struct StructureDef {
     /// `Power`: what the type adds to its owner's power, positive for a generator, negative for a consumer
     /// (`factions/gdo/economy.md`).
     pub power: i32,
-    /// Whether the type seeds its owner's build area instead of having to reach it (`factions/gdo/structures/README.md
-    /// > GDOBuildArea`; `placement::seeds_build_area`): the Deployment Center.
+    /// Whether the type seeds its owner's build area instead of having to reach it
+    /// (`factions/gdo/structures/README.md > GDOBuildArea`; `placement::seeds_build_area`): the Deployment Center.
     pub seeds_build_area: bool,
     /// What the type produces from its queue, and through which side (`crate::production`): the Barracks' units,
     /// `None` for a structure that produces nothing.
@@ -250,11 +250,10 @@ pub struct SiteDef {
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SitePrice {
     /// Supplies, one for each structure of the type its owner has: those standing, at any tier, those under
-    /// construction, and the lingering ghosts of the orders to build one (the Tunnel's: `factions/syndicate/tunnels.md
-    /// >
-    /// Cost Scaling > Construction Cost`). An order that goes without its construction starting, and a site cancelled,
-    /// refund the price as it is once they are gone, not counting itself (`factions/syndicate/tunnels.md > Upgrade
-    /// Costs`).
+    /// construction, and the lingering ghosts of the orders to build one (the Tunnel's:
+    /// `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`). An order that goes without its construction
+    /// starting, and a site cancelled, refund the price as it is once they are gone, not counting itself
+    /// (`factions/syndicate/tunnels.md > Upgrade Costs`).
     SuppliesPerOwned,
     /// A fixed price in Space Crystals: the Cults' buildings' (`factions/cults/economy.md > Cults Building Mechanics`),
     /// the Storage's 100 for one. Paid as the order is given, as an Agent's Tunnel is: an order that goes before its

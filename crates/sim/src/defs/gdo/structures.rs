@@ -69,10 +69,9 @@ fn assert_stat_block(
     structure
 }
 
-/// A held entry of `crate::defs::PLANNED_RECIPES` for a building, `kind` at `cost` Space Crystals and `frames`
-/// frames: no Requires of its own (a building's TechPrerequisite is its def's) and no Supplies
-/// (`factions/gdo/overview.md
-/// > Supplies`).
+/// A held entry of `crate::defs::PLANNED_RECIPES` for a building, `kind` at `cost` Space Crystals and `frames` frames:
+/// no Requires of its own (a building's TechPrerequisite is its def's) and no Supplies (`factions/gdo/overview.md >
+/// Supplies`).
 #[cfg(test)]
 fn held(kind: crate::defs::ObjectKind, cost: u32, frames: u32) -> crate::defs::Recipe {
     crate::defs::Recipe {

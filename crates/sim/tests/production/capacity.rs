@@ -1,10 +1,10 @@
 //! The army caps when production starts (for every faction): queuing needs only the cost and a queue slot, and the unit
-//! at the front of a queue starts only while its owner's cap has room for it (`factions/gdo/overview.md > GDOResources
-//! >
-//! Unit Control`; `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`). Without room
-//! the producer waits at 0% (`ProductionStatus::blocked`, one `SimEvent::ProductionWaiting`) and starts by itself once
-//! there is; a unit in production always finishes. One test per point: a portal over capacity, the refunds of a waiting
-//! and of a producing producer, a cancel, a producer without power, and a game with waits saved and replayed.
+//! at the front of a queue starts only while its owner's cap has room for it (`factions/gdo/overview.md >
+//! GDOResources > Unit Control`; `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`).
+//! Without room the producer waits at 0% (`ProductionStatus::blocked`, one `SimEvent::ProductionWaiting`) and starts by
+//! itself once there is; a unit in production always finishes. One test per point: a portal over capacity, the refunds
+//! of a waiting and of a producing producer, a cancel, a producer without power, and a game with waits saved and
+//! replayed.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
@@ -280,9 +280,9 @@ fn a_cancelled_deployment_holds_the_portal_until_a_beacon_completes() {
 }
 
 /// Over capacity: the Egress Node removed (a debug removal for its destruction), the portal is over capacity, and
-/// finishes its Drone in production all the same; the one queued behind it waits at 0% (`factions/colonists/overview.md
-/// > Over capacity`), and a Train is still taken. Once Drones are gone and there is room, the portal starts by itself,
-/// in that tick.
+/// finishes its Drone in production all the same; the one queued behind it waits at 0%
+/// (`factions/colonists/overview.md > Over capacity`), and a Train is still taken. Once Drones are gone and there is
+/// room, the portal starts by itself, in that tick.
 #[test]
 fn an_over_capacity_portal_finishes_its_drone_and_waits_for_room() {
     let mut t = colonists(ObjectKind::EgressNode, 7);

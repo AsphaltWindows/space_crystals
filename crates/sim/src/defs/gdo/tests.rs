@@ -93,8 +93,8 @@ fn economy_buildings() -> BTreeSet<String> {
 /// `factions/gdo/structures/` and every economy building of `factions/gdo/economy.md` has its kind, and so has every
 /// unit of `factions/gdo/units/`, with the second types of three of them, Peacekeeper (Shielded), Artillery Rig
 /// (Deployed) (`factions/gdo/units/artillery_rig.md > Modes`) and the Drone Operator's drone
-/// (`factions/gdo/units/drone_operator.md > Placeholder stats`), and the Twister's mine (`factions/gdo/units/twister.md
-/// > Mines`). No other GDO kind exists.
+/// (`factions/gdo/units/drone_operator.md > Placeholder stats`), and the Twister's mine
+/// (`factions/gdo/units/twister.md > Mines`). No other GDO kind exists.
 #[test]
 fn the_gdo_kinds_are_every_designed_one() {
     let gdo: Vec<ObjectKind> = (ObjectKind::ALL.iter().copied())

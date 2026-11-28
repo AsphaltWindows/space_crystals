@@ -12,9 +12,9 @@
 //! - **HP**: the rule gives the **maximum**, [`Construction::max_hp`], the share it starts at being its builder's def's
 //!   (`SiteDef::start_hp`, `ExpansionDef::start_hp`: [`Construction::max_hp_of`]). The current HP follows the maximum
 //!   as it rises, so the damage taken stays (`transform::follow_max`, the Warp In's rule).
-//! - **Seen** by the other players as the structure it will be, and remembered in the fog as last seen (`core/vision.md
-//!   > Explored`): a site at the progress it had then, without who builds it (`vision::LastKnown::site`,
-//!   [`max_hp_seen`]).
+//! - **Seen** by the other players as the structure it will be, and remembered in the fog as last seen
+//!   (`core/vision.md > Explored`): a site at the progress it had then, without who builds it
+//!   (`vision::LastKnown::site`, [`max_hp_seen`]).
 //! - **Operational** ([`Object::is_operational`]): a site does nothing but cancel, and neither does a building still
 //!   transforming. One predicate, for every function that waits for completion: the exits and the Enter target
 //!   (`network::is_exit`), the drop-offs (`orders::world`, `Sim::nearest_drop_off`, the gate) and Tunnel Space

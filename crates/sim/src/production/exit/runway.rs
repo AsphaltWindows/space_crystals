@@ -1,5 +1,5 @@
-//! A runway (`ExitRule::Runway`): the Airstrip's, where its aircraft take off. They use no doorway (`core/entities.md
-//! > Structure Type > Exit Doorway`), so nothing on the runway holds the next one back, and the building never pauses
+//! A runway (`ExitRule::Runway`): the Airstrip's, where its aircraft take off. They use no doorway (`core/entities.md >
+//! Structure Type > Exit Doorway`), so nothing on the runway holds the next one back, and the building never pauses
 //! (`Sim::step_holding`).
 //!
 //! - **The runway** ([`Runway::of`]) runs between the middles of its two ends, the sides its rule letters `from` and

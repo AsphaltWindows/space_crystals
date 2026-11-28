@@ -144,10 +144,9 @@ pub enum PanelCommand {
     /// hint (`sc_sim::Sim::upgrade_price`).
     UpgradeTunnel,
     /// A pool building's DefaultState Q Plain, W Constitution, E Metabolism and R Both
-    /// (`factions/cults/structures/README.md
-    /// > Choosing Recruits, Release and Eject All`): a StateOnlyTransition to `super::InterfaceState::KindMenu`. Each
-    /// kind's button shows the unit with the count inside and is greyed if there are none (`super::PanelSlot::count`,
-    /// `super::Conditions::pool_count`).
+    /// (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): a StateOnlyTransition to
+    /// `super::InterfaceState::KindMenu`. Each kind's button shows the unit with the count inside and is greyed if
+    /// there are none (`super::PanelSlot::count`, `super::Conditions::pool_count`).
     KindMenu(RecruitKind),
     /// A KindMenu\[kind\]'s production option (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`),
     /// of the Recruits of the kind, at once (`sc_sim::ProductionCommand::TrainFrom`); clicks stay in the menu so they
@@ -179,8 +178,8 @@ pub enum PanelCommand {
     /// ObjectInterfaceState[Altar] > AugmentMenu[UnitType]`): **Q: Unaugmented**, **W: Enhanced Constitution only**,
     /// **E: Improved Metabolism only**,; a StateOnlyTransition to `super::InterfaceState::AugmentStateMenu`.
     AugmentState(ObjectKind, RecruitKind),
-    /// An AugmentMenu\[UnitType, State\]'s order (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]
-    /// > AugmentMenu[UnitType, State]`), for a unit of the type and the state, at once
+    /// An AugmentMenu\[UnitType, State\]'s order (`factions/cults/augmentation.md > Altar >
+    /// ObjectInterfaceState[Altar] > AugmentMenu[UnitType, State]`), for a unit of the type and the state, at once
     /// (`sc_sim::ProductionCommand::Augment`).
     Augment(ObjectKind, RecruitKind, AugmentOrder),
     /// An AugmentMenu\[UnitType, State\]'s A: Release, of a unit of the type and the state, at once

@@ -6,8 +6,8 @@
 //! (`super::super::Conditions::constructor`). Q's Build and X's Cancels go to every one of them, as a Groupable type's
 //! commands do (`systems/controls/selection.md > SelectionGroup > No smart-casting`), each that can taking it; Q's
 //! Place places the first one's turret, the one the panel shows (**Placeholder (not in the design: a group of Defense
-//! Systems' placement goes to the first one, as a group of Drones' Deploy to one Drone, `systems/controls/selection.md
-//! > Groupable workers used up by a build`)**).
+//! Systems' placement goes to the first one, as a group of Drones' Deploy to one Drone,
+//! `systems/controls/selection.md > Groupable workers used up by a build`)**).
 
 use sc_sim::ObjectKind;
 

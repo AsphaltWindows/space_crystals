@@ -11,9 +11,8 @@ crate::tuning::tunables! {
     /// The Syndicate's own rules (`crate::ruleset::Ruleset::factions`).
     SyndicateRules;
 
-    /// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: the hard maximum (`factions/syndicate/overview.md
-    /// >
-    /// DisplayHud`; `economy::army`).
+    /// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: the hard maximum
+    /// (`factions/syndicate/overview.md > DisplayHud`; `economy::army`).
     tunnel_space_cap: u32 = 200,
 
     /// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: the unused tunnel-region cells that make one

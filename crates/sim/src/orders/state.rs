@@ -242,8 +242,8 @@ pub struct Gather {
     /// (`tuning::gathering::Gathering::leg_retry_ticks`). 0 while no leg has.
     pub retry_at: Tick,
     /// Where the order's patch is, its centre, while the worker can't go by the patch itself: out of its owner's sight,
-    /// where the owner remembers it, and once it has left the game, where it was (`factions/colonists/units/drone.md
-    /// > Patch Occupancy > A patch that runs out`). Gone to the owner, the
+    /// where the owner remembers it, and once it has left the game, where it was (`factions/colonists/units/drone.md >
+    /// Patch Occupancy > A patch that runs out`). Gone to the owner, the
     /// patch counts as an occupied one: the worker heads for its spot and looks for another patch there.
     /// Meanwhile the order may name a patch that is gone (`orders::Order::outlives_target`). `None` while the owner
     /// sees the patch. Optional in files.

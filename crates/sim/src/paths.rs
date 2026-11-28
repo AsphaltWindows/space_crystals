@@ -381,8 +381,8 @@ fn blockers(objects: &BTreeMap<ObjectId, Object>, rules: NavRules) -> impl Itera
 }
 
 /// The footprint of the object `o` if it blocks surface units now: [`blocking_footprint`] by its kind, but for a
-/// pop-up turret while it is fully lowered (`popup::blocks`; `factions/syndicate/structures/laser_turret.md
-/// > Pop-up rules`: a lowered one never blocks). The one test of a live
+/// pop-up turret while it is fully lowered (`popup::blocks`; `factions/syndicate/structures/laser_turret.md >
+/// Pop-up rules`: a lowered one never blocks). The one test of a live
 /// object's footprint: the true grids, what its owner knows to block (`knowledge::own_blockers`) and the gate's spawn
 /// and teleport checks ask it. A record's is [`remembered_blocking`].
 pub(crate) fn blocking(o: &Object, rules: NavRules) -> Option<TileRect> {

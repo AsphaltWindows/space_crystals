@@ -1,5 +1,5 @@
-//! Shroud (`factions/cults/units/disciple.md > Spells > Shroud`, `factions/cults/units/disciple.md > Placeholder stats
-//! > Shroud numbers`), played through the gate, one test binary:
+//! Shroud (`factions/cults/units/disciple.md > Spells > Shroud`, `factions/cults/units/disciple.md > Placeholder
+//! stats > Shroud numbers`), played through the gate, one test binary:
 //! - `absorption`: what a cloud absorbs and what its release does: a lone Militant shot once for 4 from outside takes
 //!   the area minimum, 0.5, 8 frames later; fire from under the same cloud hits in full; a grenade is judged by where
 //!   it was thrown from; a release has no direction; a lowered pop-up turret is protected and takes its share;

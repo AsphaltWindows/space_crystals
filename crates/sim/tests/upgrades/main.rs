@@ -1,6 +1,6 @@
-//! Tunnel upgrades (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`, `factions/syndicate/tunnels.md
-//! > Cost Scaling > Upgrade Costs`, `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`),
-//! through the gate, one test binary:
+//! Tunnel upgrades (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`,
+//! `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`, `factions/syndicate/tunnel_area_and_space.md >
+//! Tunnel Area Non-Overlap Rule`), through the gate, one test binary:
 //! - `costs`: the prices (2 then 4, 3 then 6, a Tier 3 Tunnel counted in the Tier 2 price, two upgrades started
 //!   together), the refunds at the current top price in either order, and the books over random orders;
 //! - `blocked`: what refuses an upgrade: an own neighbour's area, an enemy's by the truth, Mountain or Water in

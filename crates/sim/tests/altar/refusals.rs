@@ -1,7 +1,8 @@
-//! The gate's refusals of an augmentation order (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]
-//! > AugmentMenu[UnitType, State]`, `factions/cults/augmentation.md > Augmentation Orders`): an order is available only
-//! if the group still has an unreserved unit, the AugmentationQueue is not full, and the player has sufficient Space
-//! Crystals; it can only target a unit that is missing every Augmentation the order applies.
+//! The gate's refusals of an augmentation order (`factions/cults/augmentation.md > Altar >
+//! ObjectInterfaceState[Altar] > AugmentMenu[UnitType, State]`, `factions/cults/augmentation.md > Augmentation
+//! Orders`): an order is available only if the group still has an unreserved unit, the AugmentationQueue is not full,
+//! and the player has sufficient Space Crystals; it can only target a unit that is missing every Augmentation the order
+//! applies.
 
 use super::*;
 

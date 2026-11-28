@@ -1,6 +1,7 @@
-//! Timings of whole ticks with a Syndicate economy at work and its Tunnel Network busy (`artifacts/director/m4-plan.md
-//! > M: M4 QA`): 4 Tunnels on 2 shared fields, 4 Agents gathering for each, and 60 Guards cycling through Enter and
-//! Eject at one Tunnel; then the same with 40 Grenadiers shelling a Tunnel field. Ignored by default:
+//! Timings of whole ticks with a Syndicate economy at work and its Tunnel Network busy
+//! (`artifacts/director/m4-plan.md > M: M4 QA`): 4 Tunnels on 2 shared fields, 4 Agents gathering for each, and 60
+//! Guards cycling through Enter and Eject at one Tunnel; then the same with 40 Grenadiers shelling a Tunnel field.
+//! Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf agents_perf -- --ignored --nocapture --test-threads=1

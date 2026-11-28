@@ -12,9 +12,9 @@ use crate::player::Faction;
 /// `factions/syndicate/units/prism.md`: the Syndicate's satellite, an unmanned orbital unit whose function, for now, is
 /// only laser relay, very slow by default. It drifts by its DragMovement as any HoverCraft flies, and has no attack of
 /// its own (an armed Prism attacks with its relaying Batteries' surges). The Aerospace Assembly trains it behind an
-/// Orbital Command; it launches out of a Tier 3 Tunnel's air exit door and unfolds (`factions/syndicate/units/prism.md
-/// > Launch`), has its thrust charges (`crate::thrust`) and never goes back into the network
-/// (`factions/syndicate/units/prism.md > One way only`). Its numbers are the design's "Placeholder stats".
+/// Orbital Command; it launches out of a Tier 3 Tunnel's air exit door and unfolds
+/// (`factions/syndicate/units/prism.md > Launch`), has its thrust charges (`crate::thrust`) and never goes back into
+/// the network (`factions/syndicate/units/prism.md > One way only`). Its numbers are the design's "Placeholder stats".
 pub(crate) const PRISM: ObjectDef = ObjectDef {
     kind: ObjectKind::Prism,
     name: "Prism",

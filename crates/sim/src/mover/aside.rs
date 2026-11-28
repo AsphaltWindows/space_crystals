@@ -1,5 +1,5 @@
-//! The contact step a moving unit is taking — `systems/units.md > UnitCollision > Ground Collision`, `docs/movement.md
-//! > 6.3`, rule 4. The movement step begins and takes it (`movement::collide::contact`).
+//! The contact step a moving unit is taking — `systems/units.md > UnitCollision > Ground Collision`,
+//! `docs/movement.md > 6.3`, rule 4. The movement step begins and takes it (`movement::collide::contact`).
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};

@@ -1,5 +1,5 @@
-//! Units' placeholder visuals (until the art direction settles them; `docs/architecture/client-architecture-visuals.md
-//! >
+//! Units' placeholder visuals (until the art direction settles them;
+//! `docs/architecture/client-architecture-visuals.md >
 //! Client architecture > Visuals`): a shape of its own per kind, its silhouette's size, in its owner's colour, with a
 //! tick showing its facing. A body turns with its facing only if it is round or its Silhouette turns, as a vehicle's
 //! does ([`body_turns`]); the Colonists' units, the Peacekeepers and the Agent carry a two-letter tag of their type

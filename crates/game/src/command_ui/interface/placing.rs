@@ -1,13 +1,14 @@
-//! AwaitingPlacement's building (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]
-//! > AwaitingPlacement`, `factions/gdo/economy.md > ExtractionFacility > ObjectInterfaceState[ExtractionFacility] >
-//! AwaitingPlacement`, `factions/colonists/units/drone.md > Drone ObjectInterfaceState > W: Deploy`,
-//! `factions/colonists/economy.md > Warp In > Warp In Command`, `factions/syndicate/tunnel_menus.md > AwaitingPlacement
-//! (Expansion)`): which one is placed and who builds it ([`Placing`], [`Builder`]), where its ghost stands
-//! ([`Placing::origin`]), and how the placement keys turn it ([`Placing::turned`]). A Deploy given to a group of Drones
-//! goes to one of them ([`deploy_recipient`]). An Agent's Build Tunnel places the Tunnel its Agent walks to and builds
-//! (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState > W: Build Tunnel`), a Tunnel's ExpandMenu the
-//! expansion it builds in its Tunnel Area, and the Recruits' Construct menus the building they all build together. The
-//! ghost and the overlays that show it are `crate::placement`'s.
+//! AwaitingPlacement's building (`factions/gdo/structures/deployment_center.md >
+//! ObjectInterfaceState[DeploymentCenter] > AwaitingPlacement`, `factions/gdo/economy.md > ExtractionFacility >
+//! ObjectInterfaceState[ExtractionFacility] > AwaitingPlacement`, `factions/colonists/units/drone.md > Drone
+//! ObjectInterfaceState > W: Deploy`, `factions/colonists/economy.md > Warp In > Warp In Command`,
+//! `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`): which one is placed and who builds it
+//! ([`Placing`], [`Builder`]), where its ghost stands ([`Placing::origin`]), and how the placement keys turn it
+//! ([`Placing::turned`]). A Deploy given to a group of Drones goes to one of them ([`deploy_recipient`]). An Agent's
+//! Build Tunnel places the Tunnel its Agent walks to and builds (`factions/syndicate/units/agent.md > Agent
+//! ObjectInterfaceState > W: Build Tunnel`), a Tunnel's ExpandMenu the expansion it builds in its Tunnel Area, and the
+//! Recruits' Construct menus the building they all build together. The ghost and the overlays that show it are
+//! `crate::placement`'s.
 //!
 //! The placement keys are the ones the map editor turns its structures with, one definition for both: the shared
 //! placement actions of the input layer (`crate::input::InputAction::is_placement`, which take R, Shift+R, F and

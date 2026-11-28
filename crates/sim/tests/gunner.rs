@@ -290,10 +290,10 @@ fn whatever_stands_on_the_spot_is_hit_in_its_place_its_own_side_too() {
     assert_eq!(t.sim().object(militant).unwrap().owner, Some(P1), "the shooter's own");
 }
 
-/// A structure stands still as well: the Gunner ordered to attack player 2's Generator, a 2x2 (`factions/gdo/economy.md
-/// > Generator`), locks the spot at its centre, and the shot lands there, on its footprint: 16 less its PointArmor 1.
-/// What stands at the spot is any object's shape there, a footprint as well as a Silhouette, or a Gunner could never
-/// damage a building (it hits whichever unit stands at the spot).
+/// A structure stands still as well: the Gunner ordered to attack player 2's Generator, a 2x2
+/// (`factions/gdo/economy.md > Generator`), locks the spot at its centre, and the shot lands there, on its footprint:
+/// 16 less its PointArmor 1. What stands at the spot is any object's shape there, a footprint as well as a Silhouette,
+/// or a Gunner could never damage a building (it hits whichever unit stands at the spot).
 #[test]
 fn a_shot_at_a_structure_hits_it() {
     let generator = ObjectId(2);

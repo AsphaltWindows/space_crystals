@@ -119,8 +119,8 @@ impl MapTarget {
         Self::of(sim, player, CursorTarget::at(objects, view, ground), ground)
     }
 
-    /// The ground at `ground` alone, never an object there: what a click on the minimap is on (`systems/controls/hud.md
-    /// > Minimap > Using it`, the designer's placeholder), as `player` sees it in `sim`.
+    /// The ground at `ground` alone, never an object there: what a click on the minimap is on
+    /// (`systems/controls/hud.md > Minimap > Using it`, the designer's placeholder), as `player` sees it in `sim`.
     pub fn on_ground(sim: &Sim, player: PlayerId, ground: Vec2) -> Self {
         Self::of(sim, player, CursorTarget::Ground(ground), ground)
     }
@@ -399,9 +399,9 @@ pub fn group_orders(orders: impl IntoIterator<Item = (ObjectId, OrderKind)>) -> 
 /// `systems/controls/interface.md > BasicCombatUnitInterfaceState > AwaitingTarget[..] resolution`: the order a
 /// left-click on `target` gives while `pending` awaits it, if the target is valid. Attack takes any destructible
 /// object, an own or a neutral one too (force-attack, `systems/controls/commands.md > Attack`), one the player
-/// remembers too, and the ground, for an AttackMove. AttackGround takes the ground only (`systems/controls/interface.md
-/// > AwaitingTarget[AttackGround] resolution`), wherever the click falls on it, over an object the player doesn't see
-/// too. The Agent's Drop Off takes an own drop-off in operation ([`drop_off_target`];
+/// remembers too, and the ground, for an AttackMove. AttackGround takes the ground only
+/// (`systems/controls/interface.md > AwaitingTarget[AttackGround] resolution`), wherever the click falls on it, over an
+/// object the player doesn't see too. The Agent's Drop Off takes an own drop-off in operation ([`drop_off_target`];
 /// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState`). The Recruits' Assist Construction takes an own
 /// site built from outside ([`assist_target`]), and the Repair a damaged own object ([`repair_target`]). Reverse takes
 /// the ground only (`systems/controls/interface.md > AwaitingTarget[Reverse] resolution`). A Rocketman's Target Lock
@@ -455,15 +455,15 @@ pub fn thrust_aim(pending: PanelCommand, target: MapTarget, thrusting: &[ObjectI
 
 /// `systems/controls/interface.md > AwaitingTarget[..] resolution` for any PendingCommand: what a left-click on
 /// `target` gives, if the target is valid. A unit command's order ([`target_order`]); the rally point of Set Rally
-/// Point, which takes the ground and any object (`factions/gdo/structures/barracks.md`; `systems/controls/interface.md
-/// > Standard Slot Assignments > C`: the building itself clears it); the Drones' new drop-off for Set Drop-off
-/// ([`drop_off_target`]). A Shrine's cast: the ground point under the cursor, over an object too, while the player sees
-/// it (`factions/cults/structures/shrine.md > Placeholder stats`; [`MapTarget::seen`]); a point out of vision is an
-/// invalid target. A click over a unit casts on the ground under it: **Placeholder (not in the design: a point is read
-/// as the ground under the cursor, whatever stands there)**. A Radar Station's Scan takes any point on the map, seen or
-/// not (`factions/gdo/structures/radar_station.md > Placeholder stats`; the gate's `sc_sim::AbilityArea::AnyPoint`): a
-/// point off it is an invalid target. A Supply Tower's Schedule Deliveries takes a Supply Delivery Station
-/// ([`station_target`]).
+/// Point, which takes the ground and any object (`factions/gdo/structures/barracks.md`;
+/// `systems/controls/interface.md > Standard Slot Assignments > C`: the building itself clears it); the Drones' new
+/// drop-off for Set Drop-off ([`drop_off_target`]). A Shrine's cast: the ground point under the cursor, over an object
+/// too, while the player sees it (`factions/cults/structures/shrine.md > Placeholder stats`; [`MapTarget::seen`]); a
+/// point out of vision is an invalid target. A click over a unit casts on the ground under it: **Placeholder (not in
+/// the design: a point is read as the ground under the cursor, whatever stands there)**. A Radar Station's Scan takes
+/// any point on the map, seen or not (`factions/gdo/structures/radar_station.md > Placeholder stats`; the gate's
+/// `sc_sim::AbilityArea::AnyPoint`): a point off it is an invalid target. A Supply Tower's Schedule Deliveries takes a
+/// Supply Delivery Station ([`station_target`]).
 pub fn target_resolution(pending: PanelCommand, target: &MapTarget) -> Option<Resolved> {
     match pending {
         PanelCommand::SetRallyPoint => Some(Resolved::Rally(rally_target(target))),

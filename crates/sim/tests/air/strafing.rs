@@ -1,8 +1,7 @@
 //! Strafing (`super`): `systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception: Gliders
 //! cannot stop, so instead of stopping when in range the Glider performs strafing runs;
-//! `factions/cults/units/sparrow.md
-//! > Flight rules`, "Strafing": after a pass it flies on until the target's centre is out of range, then loops back at
-//! full speed.
+//! `factions/cults/units/sparrow.md > Flight rules`, "Strafing": after a pass it flies on until the target's centre is
+//! out of range, then loops back at full speed.
 
 use sc_sim::{Shape, math};
 

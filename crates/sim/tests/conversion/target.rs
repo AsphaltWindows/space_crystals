@@ -1,9 +1,7 @@
 //! A Convert flips the unit's target form (`factions/colonists/units/weapon_conversion.md > A toggle sets a target
 //! form`): pressing R flips the unit's target form, and the unit then works to get itself into that form, so however
-//! fast R is pressed, every unit that received the presses ends up in the same form. Its type
-//! switches at the press, its weapon when its conversion ends (`docs/architecture/object-model-state.md > Object model
-//! >
-//! Type and form`).
+//! fast R is pressed, every unit that received the presses ends up in the same form. Its type switches at the press,
+//! its weapon when its conversion ends (`docs/architecture/object-model-state.md > Object model > Type and form`).
 
 use super::*;
 

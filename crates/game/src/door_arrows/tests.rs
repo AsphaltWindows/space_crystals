@@ -184,8 +184,8 @@ fn a_tunnel_is_entered_and_left_by_its_two_paths() {
     );
 }
 
-/// No arrow where no unit goes in or out: a Hideout's units stay in the Tunnel Network (`core/entities.md
-/// > Exit Doorway`); a Generator, a Storage and a Gunworks (`factions/cults/structures/gunworks.md`) take
+/// No arrow where no unit goes in or out: a Hideout's units stay in the Tunnel Network (`core/entities.md >
+/// Exit Doorway`); a Generator, a Storage and a Gunworks (`factions/cults/structures/gunworks.md`) take
 /// none in.
 #[test]
 fn a_building_without_doorways_has_no_arrows() {

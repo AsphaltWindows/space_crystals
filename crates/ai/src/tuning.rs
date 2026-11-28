@@ -257,10 +257,9 @@ pub mod syndicate {
     /// more Tunnels grow Tunnel Space, its army cap).
     pub const TUNNELS: usize = 6;
     /// Placeholder (Q0147 point 3): the expansions it keeps, one of each, in order
-    /// (`factions/syndicate/structures/hideout.md
-    /// > Produces`: the Guard needs at least one Optics Lab). No Chemical Plant, so no Grenadiers: with one fighter in
-    /// 3, 4 or 5 a Grenadier, standard beat passive later in the mirror than with Guards alone, or not within 15
-    /// minutes (`crates/ai/tests/games.rs`, `ai_games`).
+    /// (`factions/syndicate/structures/hideout.md > Produces`: the Guard needs at least one Optics Lab). No Chemical
+    /// Plant, so no Grenadiers: with one fighter in 3, 4 or 5 a Grenadier, standard beat passive later in the mirror
+    /// than with Guards alone, or not within 15 minutes (`crates/ai/tests/games.rs`, `ai_games`).
     pub const EXPANSIONS: [ObjectKind; 2] = [ObjectKind::Hideout, ObjectKind::OpticsLab];
     /// Placeholder (Q0147 point 2: "training its basic units without pause"): the units each Hideout keeps queued.
     pub const TRAIN_QUEUE: usize = 2;

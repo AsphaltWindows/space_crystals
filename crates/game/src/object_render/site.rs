@@ -1,6 +1,6 @@
-//! A site under construction (`sc_sim::Object::is_site`): a Tunnel an Agent builds (`factions/syndicate/units/agent.md
-//! > Tunnel Construction Flow`), an expansion a Tunnel builds, a Laser Turret. It is drawn by being a site, whatever
-//! its kind, and shows how far its construction has come.
+//! A site under construction (`sc_sim::Object::is_site`): a Tunnel an Agent builds
+//! (`factions/syndicate/units/agent.md > Tunnel Construction Flow`), an expansion a Tunnel builds, a Laser Turret. It
+//! is drawn by being a site, whatever its kind, and shows how far its construction has come.
 //!
 //! **Placeholder look** until the art (the design gives none): the structure's footprint in its owner's colour turned
 //! half way to a pale sand ([`site_color`]), braced at its corners by a scaffold ([`draw`]), without what a finished

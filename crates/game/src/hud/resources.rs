@@ -25,10 +25,10 @@
 //! - **The Cults** (`factions/cults/overview.md > DisplayHud`), left to right:
 //!   - Space Crystals, the bank;
 //!   - Unit Control as used / available (`Sim::army_cap`): the usage of their Recruitment Halls and their orphaned
-//!     units over the sum of their Halls' capacities, each rounded down (`factions/cults/structures/recruitment_hall.md
-//!     > Cults Unit Control HUD Display`). A Hall's Recruit counts from the start of its production. Over capacity,
-//!     after a Hall is lost, it reads so, as Beacon Capacity does, but not in red: the design gives the Cults' figure
-//!     no warning.
+//!     units over the sum of their Halls' capacities, each rounded down
+//!     (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`). A Hall's Recruit counts from
+//!     the start of its production. Over capacity, after a Hall is lost, it reads so, as Beacon Capacity does, but not
+//!     in red: the design gives the Cults' figure no warning.
 //! - A local player who isn't in the game shows no resources.
 //!
 //! Placeholder look, the design giving none: one ASCII text per figure (the UI font has no other glyphs), with the

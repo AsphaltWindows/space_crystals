@@ -169,8 +169,9 @@ pub enum Reject {
     /// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`). It never says what: the upgrade
     /// check uses the truth, and its owner learns only that something blocks it.
     UpgradeBlocked(ObjectId),
-    /// The target of an Enter is a building that holds units, under construction (`factions/cults/structures/README.md
-    /// > Entering pool buildings`: it can't be entered, and a right-click on it Assists).
+    /// The target of an Enter is a building that holds units, under construction
+    /// (`factions/cults/structures/README.md > Entering pool buildings`: it can't be entered, and a right-click on it
+    /// Assists).
     UnderConstruction(ObjectId),
     /// The building takes none of the units an Enter names (`systems/controls/commands.md > Enter`: the Cults Armory
     /// and Cathedral take Recruits only; `HoldsDef::accepts`). Or the carrier (`crate::carry`): the Subterranean
@@ -190,9 +191,9 @@ pub enum Reject {
     /// Mechanics > Group construction rules`: an Assist targets only a building already under construction, not a ghost
     /// whose order hasn't started).
     NotASite(ObjectId),
-    /// None of the buildings a TrainFrom or a Release names has enough free units of this kind inside: the
-    /// unit's Unit Control cost of them, one for a Release (`Refusal::NoRecruit`; `factions/cults/structures/README.md
-    /// > Choosing Recruits, Release and Eject All`: a kind's button is greyed if there are none).
+    /// None of the buildings a TrainFrom or a Release names has enough free units of this kind inside: the unit's Unit
+    /// Control cost of them, one for a Release (`Refusal::NoRecruit`; `factions/cults/structures/README.md > Choosing
+    /// Recruits, Release and Eject All`: a kind's button is greyed if there are none).
     NoRecruit(RecruitKind),
     /// None of the units of a Repair can repair its target now (`Sim::can_repair`, `crate::repair`): it is
     /// no damaged own object, complete, of a kind their types repair.

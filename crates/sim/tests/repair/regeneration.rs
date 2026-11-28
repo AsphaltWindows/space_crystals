@@ -17,8 +17,8 @@ fn a_damaged_hideout_climbs_back_to_full_in_100_seconds() {
     assert_eq!(hp(&sim, HIDEOUT), 400.0);
 }
 
-/// Not once its Tunnel is gone: its Tunnel removed, the Hideout is nobody's and decays (`factions/syndicate/tunnels.md
-/// > Losing Tunnels`), regaining nothing.
+/// Not once its Tunnel is gone: its Tunnel removed, the Hideout is nobody's and decays
+/// (`factions/syndicate/tunnels.md > Losing Tunnels`), regaining nothing.
 #[test]
 fn a_hideout_regenerates_no_more_once_its_tunnel_is_gone() {
     let mut sim = damaged(syndicate().sim(), HIDEOUT, 200.0);

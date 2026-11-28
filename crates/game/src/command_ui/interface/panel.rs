@@ -32,12 +32,12 @@ pub enum ButtonLook {
     /// `> AwaitingTarget`: the PendingCommand, which the panel indicates; in AwaitingPlacement, the building being
     /// placed.
     Pending,
-    /// Offered, but not now ([`Conditions::allows`]): the other commands while one awaits its target (`> AwaitingTarget
-    /// > Other commands while targeting`: unavailable until the player cancels) or while a building is placed, a
-    /// production or construction command the command gate would refuse (Train with the BuildQueue full, or too few
-    /// Space Crystals, the army cap being checked when production starts; Cancel Production with nothing queued:
-    /// `factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`; a building to construct while the bank
-    /// can't pay for it, or while the constructor constructs or holds a building ready:
+    /// Offered, but not now ([`Conditions::allows`]): the other commands while one awaits its target (`>
+    /// AwaitingTarget > Other commands while targeting`: unavailable until the player cancels) or while a building is
+    /// placed, a production or construction command the command gate would refuse (Train with the BuildQueue full, or
+    /// too few Space Crystals, the army cap being checked when production starts; Cancel Production with nothing
+    /// queued: `factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`; a building to construct while
+    /// the bank can't pay for it, or while the constructor constructs or holds a building ready:
     /// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`; a Convert none of whose
     /// recipients may convert, all of them converting or waiting to: `factions/colonists/units/weapon_conversion.md >
     /// Eligibility`; a Warp In while the Beacon deploys or the bank can't pay for it), and a command the sim has no

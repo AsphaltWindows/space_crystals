@@ -81,12 +81,12 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             drop_off: DropOffChoice::EachReturn(Nearest::StraightLine),
             // `> Gathering rules > Search radius`: the Drone's value (placeholder).
             search_radius: 6.0,
-            // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: Drones only; `> Gathering
-            // > Space
-            // Crystals > Close patches and traffic`: Agents keep normal collision while gathering (no pass-through).
+            // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: Drones only; `>
+            // Gathering > Space Crystals > Close patches and traffic`: Agents keep normal collision while gathering (no
+            // pass-through).
             pass_through: false,
-            // `> Building > Tunnel Construction Flow`: the Tunnel alone (`factions/syndicate/structures/laser_turret.md
-            // >
+            // `> Building > Tunnel Construction Flow`: the Tunnel alone
+            // (`factions/syndicate/structures/laser_turret.md >
             // Construction`: only Tunnels build turrets).
             builds: &[ObjectKind::Tunnel],
             // `> Tunnel Construction Flow`: one Agent builds a site, from inside it: the partially-built Tunnel appears

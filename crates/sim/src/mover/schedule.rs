@@ -1,6 +1,6 @@
 //! When a unit on its way counts as stuck, when it looks for another route and when it gives up
-//! (`systems/controls/command_behaviors.md > MovingToLocation > Failure`), `docs/movement.md > 5.6`, `docs/movement.md
-//! > 6.5`.
+//! (`systems/controls/command_behaviors.md > MovingToLocation > Failure`), `docs/movement.md > 5.6`,
+//! `docs/movement.md > 6.5`.
 
 use glam::Vec2;
 

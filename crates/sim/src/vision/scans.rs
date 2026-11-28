@@ -6,8 +6,8 @@
 //!   Nothing in the objects says when a scan was cast, so they are history, as the fog delay's tiles: hashed and saved,
 //!   each only while the player has one, so that the games without a scan hash and save as they did.
 //! - **Sight**: a scan sees as a sight source does (`super::sight`, the same disc of tiles, each counted in the
-//!   player's per-tile counts), its radius the ability's, with no ElevationModifier, as for air units (`core/vision.md
-//!   > Air exempt`). **Placeholder**. It is sight, not detection: an object hidden from the player
+//!   player's per-tile counts), its radius the ability's, with no ElevationModifier, as for air units
+//!   (`core/vision.md > Air exempt`). **Placeholder**. It is sight, not detection: an object hidden from the player
 //!   (`super::hidden`, an enemy's underground expansion) stays hidden inside its circle, as inside any source's sight.
 //! - **Ticks**: a scan cast in tick `t` (the commands phase) is stamped in phase 5f of `t`, so its tiles are Visible at
 //!   the end of ticks `t` to `t + duration − 1`, the 128 ticks of "8 seconds". Phase 5f of `t + duration` takes it

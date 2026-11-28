@@ -1,15 +1,15 @@
 //! A Cults player's start (`factions/cults/economy.md > Starting Conditions`): the banks, the objects of the Starting
 //! Layout on `dev_skirmish` in either slot, the six Recruits belonging to the starting Recruitment Hall, so that Unit
-//! Control starts at 6/20 and the Hall at once starts its seventh, and the camera's start on the Hall (`core/camera.md
-//! > Starting Position`). `dev_skirmish`'s layout follows the design: the Hall's Recruitment Area on the map,
-//! Recruitable and its own (`factions/cults/structures/recruitment_hall.md > Effectiveness`), the Storage a 1-tile gap
-//! from the field (`factions/cults/structures/storage.md`). The map validates in each of the 16 pairings, and an
-//! incomplete Cults layout lists what it lacks (`core/map_editor.md > Starting Layouts > Skirmish Default restriction`;
-//! Leave the Cults layout incomplete: the editor lists the missing Recruits, and the map can't be started), and a
-//! layout's Hall flush against the map's edge is valid, its area's tiles off the map counting as non-Recruitable. The
-//! lineage of a layout's units wherever its Hall stands, on a Custom map, and without one. The Starting Conditions
-//! table is unit-tested in `scenario/starting.rs`, the Halls in `tests/recruitment/`, the bar, the camera and the
-//! editor in the client.
+//! Control starts at 6/20 and the Hall at once starts its seventh, and the camera's start on the Hall
+//! (`core/camera.md > Starting Position`). `dev_skirmish`'s layout follows the design: the Hall's Recruitment Area on
+//! the map, Recruitable and its own (`factions/cults/structures/recruitment_hall.md > Effectiveness`), the Storage a
+//! 1-tile gap from the field (`factions/cults/structures/storage.md`). The map validates in each of the 16 pairings,
+//! and an incomplete Cults layout lists what it lacks (`core/map_editor.md > Starting Layouts > Skirmish Default
+//! restriction`; Leave the Cults layout incomplete: the editor lists the missing Recruits, and the map can't be
+//! started), and a layout's Hall flush against the map's edge is valid, its area's tiles off the map counting as
+//! non-Recruitable. The lineage of a layout's units wherever its Hall stands, on a Custom map, and without one. The
+//! Starting Conditions table is unit-tested in `scenario/starting.rs`, the Halls in `tests/recruitment/`, the bar, the
+//! camera and the editor in the client.
 
 use sc_sim::recruitment;
 use sc_sim::scenario::DEFAULT_SEED;

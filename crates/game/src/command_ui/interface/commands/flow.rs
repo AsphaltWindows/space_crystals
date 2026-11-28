@@ -170,9 +170,9 @@ impl PanelCommand {
     /// Drone, an order (`sc_sim::OrderKind::Launch`): Shift+R after a Move launches where the walk ends. Its Build
     /// Drone is an ability (`sc_sim::Ability::Buy`), which keeps the orders as a Riot Shield does: Shift changes
     /// nothing. An aircraft's Return to Base is an order too (`sc_sim::OrderKind::ReturnToBase`), which Shift queues.
-    /// So is a vehicle's Deploy and Undeploy (`sc_sim::OrderKind::VehicleDeploy`; `factions/gdo/units/artillery_rig.md
-    /// > Modes`). A Disciple's Mirage is an ability (`sc_sim::Ability::Mirage`), cast at once: Shift changes nothing
-    /// (**Placeholder (not in the design: Shift's meaning for an instant spell)**).
+    /// So is a vehicle's Deploy and Undeploy (`sc_sim::OrderKind::VehicleDeploy`;
+    /// `factions/gdo/units/artillery_rig.md > Modes`). A Disciple's Mirage is an ability (`sc_sim::Ability::Mirage`),
+    /// cast at once: Shift changes nothing (**Placeholder (not in the design: Shift's meaning for an instant spell)**).
     ///
     /// A tank's toggle is an ability (`sc_sim::Ability::Sludge`; `factions/syndicate/units/shadebringer.md >
     /// Placeholder stats`). A Supply Chopper's three supply commands are orders (`sc_sim::OrderKind::PickUpSupplies`

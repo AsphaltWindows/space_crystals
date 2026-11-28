@@ -112,11 +112,10 @@ pub enum ExitRule {
         /// behind a blocked exit (`Sim::take_off`). 0 for a runway that no aircraft lands on.
         occupancy: u32,
     },
-    /// An Airfield's landing slots (`crate::landing`): its aircraft use no doorway (`core/entities.md > Structure Type
-    /// >
-    /// Exit Doorway`). Each appears landed on a free slot, facing its building's rally point if it has one, and takes
-    /// off with the order the rally point gives, or stays landed (`systems/mechanics/aircraft_landing.md > Assigned
-    /// base`; `Sim::release_onto_slot`), waiting inside while no slot is free.
+    /// An Airfield's landing slots (`crate::landing`): its aircraft use no doorway (`core/entities.md > Structure
+    /// Type > Exit Doorway`). Each appears landed on a free slot, facing its building's rally point if it has one, and
+    /// takes off with the order the rally point gives, or stays landed (`systems/mechanics/aircraft_landing.md >
+    /// Assigned base`; `Sim::release_onto_slot`), waiting inside while no slot is free.
     Pad,
 }
 

@@ -9,8 +9,8 @@
 //! - **The Syndicate** (`syndicate.md`'s check in `syndicate.rs`): the Syndicate economy check of
 //!   `factions/syndicate/units/agent.md > Gathering > Space Crystals`, its table, ceiling, opening and stacked Tunnels,
 //!   on the reference layouts of `sc_sim::testing::syndicate`.
-//! - **The Cults** (`cults.rs`): the Cults economy check of `factions/cults/economy.md
-//!   > Economy check`, its One Hall and Two Halls scenarios, on the reference layouts of
+//! - **The Cults** (`cults.rs`): the Cults economy check of `factions/cults/economy.md >
+//!   Economy check`, its One Hall and Two Halls scenarios, on the reference layouts of
 //!   `sc_sim::testing::cults`.
 //! - **The economies compared** (`compared.rs`): both Cults scenarios, the GDO's
 //!   line and the Colonists' out to 6:00, at the five checkpoints of `factions/cults/economy.md > Economy check`.

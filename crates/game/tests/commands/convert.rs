@@ -257,14 +257,14 @@ fn four_sabres_and_six_rifles_r_gives_ten_rifles_and_r_again_ten_sabres() {
     }
 }
 
-/// Pressed during Firing or Cooldown, Convert is deferred, not rejected (`factions/colonists/units/weapon_conversion.md
-/// > Eligibility`), and the unit's type switches at the press all the same. Rifle 3, alone selected, shoots Generator
-/// 4: through a whole attack sequence (Aim 3, Firing 2, Cooldown 7, Reload 4 frames), R stays available. With Sabre 1
-/// selected too, Tabbed to the Rifle, R pressed while the Rifle is Firing goes to it alone, and at once it is in the
-/// Sabres' group, the ActiveGroup, with the panel's R available, while it keeps its rifle and is drawn as a Rifle: its
-/// shot lands, a rifle's as before (the shot already under way still finishes), and it waits for its Cooldown. R again
-/// before that goes to both: the Sabre converts, and the Rifle, its target its weapon again, doesn't convert at all; it
-/// fights on with its Attack. Both are Rifles, one group.
+/// Pressed during Firing or Cooldown, Convert is deferred, not rejected
+/// (`factions/colonists/units/weapon_conversion.md > Eligibility`), and the unit's type switches at the press all the
+/// same. Rifle 3, alone selected, shoots Generator 4: through a whole attack sequence (Aim 3, Firing 2, Cooldown 7,
+/// Reload 4 frames), R stays available. With Sabre 1 selected too, Tabbed to the Rifle, R pressed while the Rifle is
+/// Firing goes to it alone, and at once it is in the Sabres' group, the ActiveGroup, with the panel's R available,
+/// while it keeps its rifle and is drawn as a Rifle: its shot lands, a rifle's as before (the shot already under way
+/// still finishes), and it waits for its Cooldown. R again before that goes to both: the Sabre converts, and the Rifle,
+/// its target its weapon again, doesn't convert at all; it fights on with its Attack. Both are Rifles, one group.
 #[test]
 fn r_mid_attack_switches_the_group_at_once_and_r_again_drops_the_waiting_conversion() {
     let mut app = legion_game();

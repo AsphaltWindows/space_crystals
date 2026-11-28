@@ -17,9 +17,9 @@
 //! (`sc_sim::orders::resolution::Rule::Load`); a unit's on the chopper is Enter (`Rule::Enter`). The passengers show as
 //! pips, to the owner (`crate::combat_effects::HpBar::passengers`, any carrier's).
 //!
-//! A click on a Supply Tower another chopper is attached to is an invalid target (`factions/gdo/units/supply_chopper.md
-//! > AwaitingTarget[AttachToTower] resolution`; the pointer shows Inactive over it,
-//! `crate::command_ui::resolution::pointer_display`, and the gate refuses it, `sc_sim::Reject::TowerTaken`). The
+//! A click on a Supply Tower another chopper is attached to is an invalid target
+//! (`factions/gdo/units/supply_chopper.md > AwaitingTarget[AttachToTower] resolution`; the pointer shows Inactive over
+//! it, `crate::command_ui::resolution::pointer_display`, and the gate refuses it, `sc_sim::Reject::TowerTaken`). The
 //! chopper is Groupable: each command goes to every chopper of the ActiveGroup. Its right-click is the sim's one rule,
 //! as every unit's (`crate::command_ui::resolution::unit_right_click`; `sc_sim::orders::resolution::Rule::SupplyRun`).
 //! The Supplies it carries show as pips under its HP bar (`crate::combat_effects::HpBar::supplies`).

@@ -81,11 +81,10 @@ tunables! {
     /// (within 60° of straight at it). Placeholder (not in the design).
     lane_oncoming_cos: f32 = -0.5,
 
-    /// Friendly yielding (`systems/units.md > UnitCollision > Ground Collision > Friendly yielding`; `docs/movement.md
-    /// >
-    /// 6.6`, `mover::sidestep`, `movement::yielding`): an idle unit whose centre is within this many space units of the
-    /// line a mover walks along stands right in its way, and steps to the side the mover isn't going round on; farther
-    /// out it steps to the side it is already on. Placeholder (not in the design).
+    /// Friendly yielding (`systems/units.md > UnitCollision > Ground Collision > Friendly yielding`;
+    /// `docs/movement.md > 6.6`, `mover::sidestep`, `movement::yielding`): an idle unit whose centre is within this
+    /// many space units of the line a mover walks along stands right in its way, and steps to the side the mover isn't
+    /// going round on; farther out it steps to the side it is already on. Placeholder (not in the design).
     yield_centred_su: f32 = 4.0,
 
     /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: the longest sidestep of a yielding
