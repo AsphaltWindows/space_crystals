@@ -2463,3 +2463,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0196–Q0203 received; Q0199 answered from docs (0489).
 - Q0196/Q0197: acquisition reach = max(unbuffed sight − 1 GU from centre, weapon range) (0490).
 - Acquisition reach as one radius (0491); Q0198 Prism thrusts claim charges (0492).
+- Q0200: burst unstoppable; thrust at own position refused (0493).
