@@ -1,9 +1,8 @@
-//! Stranded units (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`): "whenever a Tunnel is
-//! destroyed, any unit inside the Tunnel Network that can no longer exit through any remaining Tunnel (no remaining
-//! Tunnel's tier is sufficient for its unit base category) is **destroyed**"; "A Tunnel that is still under
-//! construction does not count as an exit". And the free rebuild (`factions/syndicate/tunnels.md > Losing Tunnels >
-//! Defeat`: "A Syndicate player who survives this way can rebuild with a surviving Agent: with no Tunnels owned, a new
-//! Tunnel costs 0 Supplies").
+//! Stranded units (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`): whenever a Tunnel is destroyed,
+//! any unit inside the Tunnel Network that can no longer exit through any remaining Tunnel (no remaining Tunnel's tier
+//! is sufficient for its unit base category) is destroyed; a Tunnel still under construction does not count as an exit.
+//! And the free rebuild (`factions/syndicate/tunnels.md > Losing Tunnels > Defeat`): a Syndicate player who survives
+//! this way can rebuild with a surviving Agent, and with no Tunnels owned a new Tunnel costs 0 Supplies.
 
 use sc_sim::{Command, DebugCommand, Vec2};
 
@@ -19,10 +18,10 @@ fn spawn(kind: ObjectKind, owner: PlayerId, at: SpawnAt) -> Command {
     })
 }
 
-/// The design's example: "if the last Tier 2+ Tunnel is destroyed, every vehicle inside the network is destroyed,
-/// while infantry survive (they can still exit through Tier 1 Tunnels)". Player 1's Tunnel 1 is at Tier 2, its Tunnel
-/// 3 at Tier 1; a vehicle (a Drone of player 1's, as in `tests/tunnel_network`) and a Guard go in at Tunnel 1, which
-/// is then destroyed: the Drone goes, in that tick, the Guard stays.
+/// If the last Tier 2+ Tunnel is destroyed, every vehicle inside the network is destroyed, while infantry survive (they
+/// can still exit through Tier 1 Tunnels). Player 1's Tunnel 1 is at Tier 2, its Tunnel 3 at Tier 1; a vehicle (a Drone
+/// of player 1's, as in `tests/tunnel_network`) and a Guard go in at Tunnel 1, which is then destroyed: the Drone goes,
+/// in that tick, the Guard stays.
 #[test]
 fn the_last_tier_2_tunnel_lost_strands_the_vehicles_and_not_the_infantry() {
     let mut t = base()
@@ -70,11 +69,11 @@ fn with_barracks() -> TestSim {
     with_structure(ObjectKind::Barracks)
 }
 
-/// "If the last Tunnel of all is destroyed and the player is not defeated (they still own Laser Turrets, or a custom
-/// scenario), every unit inside the network is destroyed", and a Tunnel under construction is no exit: player 1's
-/// Agent builds a Tunnel far east, and its Guard is in the network when its only Tunnel in operation falls. The Guard
-/// goes in that tick; the Agent, held at its site, stays there and comes into the network when the site completes.
-/// Player 1 lives on by its Barracks.
+/// If the last Tunnel of all is destroyed and the player is not defeated (they still own Laser Turrets, or a custom
+/// scenario), every unit inside the network is destroyed, and a Tunnel under construction is no exit: player 1's Agent
+/// builds a Tunnel far east, and its Guard is in the network when its only Tunnel in operation falls. The Guard goes in
+/// that tick; the Agent, held at its site, stays there and comes into the network when the site completes. Player 1
+/// lives on by its Barracks.
 #[test]
 fn the_last_tunnel_lost_strands_every_unit_in_the_network_though_a_site_stands() {
     let mut t = with_barracks();
@@ -92,12 +91,10 @@ fn the_last_tunnel_lost_strands_every_unit_in_the_network_though_a_site_stands()
     assert_eq!(inside(&t, P1), [id(3)]);
 }
 
-/// The free rebuild ("with no Tunnels owned, a new Tunnel costs 0 Supplies", `factions/syndicate/tunnels.md > Cost
-/// Scaling > Construction Cost`): player 1, alive by its Barracks (`factions/syndicate/tunnels.md > Losing Tunnels`:
-/// "**losing its last Tunnel defeats the Syndicate** unless it owns some other structure. The 0-Supplies first Tunnel
-/// (Cost Scaling) still applies to a player who survives that way"), loses its only Tunnel with no Supplies in the
-/// bank. The Barracks stays its own, and its next Tunnel costs nothing: its surviving Agent's Build is taken, and its
-/// site starts. (A turret keeps no Syndicate player in the game any more, design change 0360: `neutral.rs`.)
+/// The free rebuild (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`): player 1, alive by its
+/// Barracks (`factions/syndicate/tunnels.md > Losing Tunnels`), loses its only Tunnel with no Supplies in the bank. The
+/// Barracks stays its own, and its next Tunnel costs nothing: its surviving Agent's Build is taken, and its site
+/// starts. (A turret keeps no Syndicate player in the game: `neutral.rs`.)
 #[test]
 fn with_no_tunnel_left_the_next_tunnel_costs_nothing() {
     let mut t = with_barracks();

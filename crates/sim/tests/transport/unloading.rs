@@ -1,10 +1,10 @@
-//! Unload All (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "**Unloading**: **F: Unload
-//! All** (above ground only; they come out around it)"; `sc_sim::carry`, `orders::unload`): an order, untargeted and
-//! queueable, that brings the Transport to rest and then puts every passenger back on the map round it, on the rings
-//! round its shape, none overlapping it or another (`TestSim`'s no-overlap invariant I1 checks every tick), each idle
-//! and facing as the Transport does (`systems/mechanics/carrying.md > Unloading`: "**On the move, it stops first**";
-//! "the **nearest free spots** around the carrier"; "**Crowded**: passengers with no free spot **stay aboard**"). A
-//! pocket with too little room for them is `sim/holding/carriers/tests.rs`'s, and through the gate
+//! Unload All (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`: F, above ground only,
+//! passengers come out around it; `sc_sim::carry`, `orders::unload`): an order, untargeted and queueable, that brings
+//! the Transport to rest and then puts every passenger back on the map round it, on the rings round its shape, none
+//! overlapping it or another (`TestSim`'s no-overlap invariant I1 checks every tick), each idle and facing as the
+//! Transport does (`systems/mechanics/carrying.md > Unloading`: on the move it stops first, passengers go to the
+//! nearest free spots around the carrier, and passengers with no free spot stay aboard). A pocket with too little room
+//! for them is `sim/holding/carriers/tests.rs`'s, and through the gate
 //! `a_packed_unload_leaves_the_rest_aboard_until_a_move_and_another_f`'s.
 
 use super::*;
@@ -23,11 +23,11 @@ fn in_frame(t: &TestSim, carrier: ObjectId, id: ObjectId) -> Vec2 {
     Vec2::new(d.dot(ahead), d.dot(across))
 }
 
-/// The plan's acceptance: "F gives a ring with no overlap". Four Guards aboard a Transport standing still: in the tick
-/// of its Unload All, all four come out, longest aboard first, at the four corners of the nearest ring, a rectangle
-/// a Guard's radius and the gap clear of the Transport's shape (65.5 × 53.5 su from its centre, along and across its
-/// facing), so that none overlaps it or another. Each is idle, facing as the Transport does; the Transport's order is
-/// over, its room 4 again, and the Tunnel Space in use the same.
+/// F gives a ring with no overlap. Four Guards aboard a Transport standing still: in the tick of its Unload All, all
+/// four come out, longest aboard first, at the four corners of the nearest ring, a rectangle a Guard's radius and the
+/// gap clear of the Transport's shape (65.5 × 53.5 su from its centre, along and across its facing), so that none
+/// overlaps it or another. Each is idle, facing as the Transport does; the Transport's order is over, its room 4 again,
+/// and the Tunnel Space in use the same.
 #[test]
 fn four_guards_come_out_on_the_nearest_ring_with_no_overlap() {
     let mut t = transport_and_guards(4);
@@ -67,9 +67,9 @@ fn four_guards_come_out_on_the_nearest_ring_with_no_overlap() {
     assert_eq!(space_used(&t, P1), space);
 }
 
-/// Design change 0469's Verification 3, "Pressing F while it drives makes it stop, then unload" ("**On the move, it
-/// stops first**"): a loaded Transport driving east, given Unload All on its way, brakes, and its passengers come out
-/// only once it is at rest, round where it stopped, short of where it was going.
+/// Pressing F while it drives makes it stop, then unload (on the move, it stops first): a loaded Transport driving
+/// east, given Unload All on its way, brakes, and its passengers come out only once it is at rest, round where it
+/// stopped, short of where it was going.
 #[test]
 fn a_driving_transport_comes_to_rest_before_it_unloads() {
     let mut t = transport_and_guards(2);
@@ -158,11 +158,11 @@ const POCKET: [&str; 8] = [
 /// Player 2's Generator in [`POCKET`]'s way out; player 2 has another in the north-east corner.
 const PLUG: ObjectId = ObjectId(6);
 
-/// Design change 0469's Verification 1, "Unload a full Transport with the ground around it packed. Only those with
-/// room come out; the rest stay and can be unloaded after moving": player 1's Transport, facing east at the east end of
-/// [`POCKET`], with its 4 Guards aboard. Its F lets out the two longest aboard, behind it, where the pocket has room
-/// for them, and the other two stay aboard, the order over. Once the Generator is gone, it drives out onto the open
-/// ground, and its next F lets the other two out round it.
+/// Unload a full Transport with the ground around it packed: only those with room come out; the rest stay and can be
+/// unloaded after moving. Player 1's Transport, facing east at the east end of [`POCKET`], with its 4 Guards aboard.
+/// Its F lets out the two longest aboard, behind it, where the pocket has room for them, and the other two stay aboard,
+/// the order over. Once the Generator is gone, it drives out onto the open ground, and its next F lets the other two
+/// out round it.
 #[test]
 fn a_packed_unload_leaves_the_rest_aboard_until_a_move_and_another_f() {
     let mut scenario = ScenarioBuilder::new(&POCKET.join("\n"))

@@ -1,14 +1,13 @@
-//! The Null Chamber (slice M6-SN, plan decision T98; `factions/syndicate/structures/null_chamber.md > Null Chamber
-//! Exit Buff`, `factions/syndicate/structures/null_chamber.md > Placeholder stats`, design changes 0367's and 0369's
-//! placeholders, 0424 answering Q0158), through the gate, one test binary:
+//! The Null Chamber (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`,
+//! `factions/syndicate/structures/null_chamber.md > Placeholder stats`), through the gate, one test binary:
 //! - `building`: a Tier 2 Tunnel builds it behind a Hideout, for 200 Space Crystals in 480 frames, refused a tier lower
 //!   and without its prerequisite, and it serves no one before it is finished;
-//! - `turns`: the turns, 4 at a time for each chamber, 2 s each, first come first served (the plan's six Guards), the
-//!   order the units came in by, a unit trained into the network from its production, two chambers' 8, and (design
-//!   change 0463) a turn done buffing its unit with no chamber left;
-//! - `buff`: what a unit whose turn is done leaves with, by Side A or by the air exit door: its sight (design
-//!   change 0463: its eye's alone, its AttackMove engaging where an unbuffed one's does) and its hits, its end 20 s
-//!   on, its restart, and none without a chamber;
+//! - `turns`: the turns, 4 at a time for each chamber, 2 s each, first come first served, the order the units came in
+//!   by, a unit trained into the network from its production, two chambers' 8, and a turn done buffing its unit with no
+//!   chamber left;
+//! - `buff`: what a unit whose turn is done leaves with, by Side A or by the air exit door: its sight (its eye's alone,
+//!   its AttackMove engaging where an unbuffed one's does) and its hits, its end 20 s on, its restart, and none without
+//!   a chamber;
 //! - `saves`: a game with units waiting, taking their turns, done and buffed goes on alike after a save and in a
 //!   replay, and a held unit's turn is in the hash and the save only while it has one.
 //!
@@ -36,12 +35,12 @@ const GUARD: ObjectKind = ObjectKind::Guard;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 const CHAMBER: ObjectKind = ObjectKind::NullChamber;
 
-/// `factions/syndicate/structures/null_chamber.md > Placeholder stats`: "each Null Chamber buffs **4 units at a
-/// time**, each buff taking **2 s** inside before the unit can leave buffed", 32 ticks; "duration **20 s**", 320.
+/// `factions/syndicate/structures/null_chamber.md > Placeholder stats`: each Null Chamber buffs 4 units at a time, each
+/// buff taking 2 s (32 ticks) inside before the unit can leave buffed; the duration is 20 s, 320.
 const SLOTS: usize = 4;
 const TURN: Tick = 32;
 const DURATION: Tick = 320;
-/// `factions/syndicate/structures/hideout.md`: "Guard: 125 Space Crystals", "120 frames (7.5 seconds)".
+/// `factions/syndicate/structures/hideout.md`: a Guard costs 125 Space Crystals and takes 120 frames (7.5 seconds).
 const GUARD_FRAMES: Tick = 120;
 
 /// Player 1's Tunnel in [`base`].
@@ -86,7 +85,7 @@ fn with_chamber() -> ScenarioBuilder {
 }
 
 /// `scenario` started with auto-targeting off, [`BANK`] Space Crystals and 100 Supplies for player 1 and, if `tier` is
-/// above 1, the Tunnel set to it (a debug command stands for its upgrades, slice M4-G's), all in tick 1, which has run.
+/// above 1, the Tunnel set to it (a debug command stands for its upgrades), all in tick 1, which has run.
 fn started(scenario: ScenarioBuilder, tier: u8) -> TestSim {
     let mut t = scenario.start();
     t.without_auto_targeting();

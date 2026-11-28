@@ -1,10 +1,10 @@
-//! Acceptance, **Walls** and **Terrain**: "pressed against a wall at an angle, it creeps along and scrapes
-//! free"; "Rugged tiles are impassable (`NavClass::Ground`)". `systems/units.md > UnitCollision > Collision
-//! Response (Un-sticking)`: "a unit pressed against an obstacle restarts from 0 every frame, so it moves at
-//! single-frame-acceleration speed. It creeps, but it keeps making its turn while the blocked part of each step is
-//! discarded. It gradually scrapes around the obstacle until it is free, then accelerates normally. This matters most
-//! for units that can't turn in place (WheeledVehicle: turning needs forward motion), which would otherwise jam
-//! against walls." The invariants (I2: never into a wall) hold every tick.
+//! Walls and Terrain: pressed against a wall at an angle, it creeps along and scrapes free; Rugged tiles are impassable
+//! (`NavClass::Ground`). `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: a unit pressed against
+//! an obstacle restarts from 0 every frame, so it moves at single-frame-acceleration speed. It creeps, but it keeps
+//! making its turn while the blocked part of each step is discarded. It gradually scrapes around the obstacle until it
+//! is free, then accelerates normally. This matters most for units that can't turn in place (WheeledVehicle: turning
+//! needs forward motion), which would otherwise jam against walls. The invariants (I2: never into a wall) hold every
+//! tick.
 
 use sc_sim::DebugCommand;
 
@@ -14,11 +14,10 @@ use super::*;
 /// off by as it turns, its corners' sweep (`movement/collide/turn.rs`, `World::back_off`).
 const CREEP: f32 = 1.0 + 1.0 / RADIUS * 35.0;
 
-/// Design change 0035's Verification: "Drive a Raptor nose-first into a wall, then order it to a point behind it to
-/// the right: it creeps, turns while scraping along the wall, then drives off at normal acceleration." The Seeker
-/// stands with its nose on a wall to its east (any turn about its centre would sweep a front corner into it), and is
-/// sent to a point behind it to its right: it creeps and turns right, its corner on the wall, then drives off at
-/// full speed and arrives.
+/// Drive a Seeker nose-first into a wall, then order it to a point behind it to the right: it creeps, turns while
+/// scraping along the wall, then drives off at normal acceleration. The Seeker stands with its nose on a wall to its
+/// east (any turn about its centre would sweep a front corner into it), and is sent to a point behind it to its right:
+/// it creeps and turns right, its corner on the wall, then drives off at full speed and arrives.
 #[test]
 fn nose_first_against_a_wall_a_seeker_scrapes_round_and_drives_off() {
     // A wall of Mountain at column 8: x from 512 su.
@@ -113,9 +112,9 @@ fn pressed_against_a_wall_at_an_angle_a_seeker_scrapes_along_it_and_gets_free() 
     assert!(fastest >= TOP - 0.01, "then free at full speed: {fastest}");
 }
 
-/// "Rugged tiles are impassable": the WheeledVehicle's RuggedTerrain is false (`systems/units.md > WheeledVehicle`),
-/// so its grid is `NavClass::Ground`, whose Rugged tiles are blocked. A band of Rugged terrain between the Seeker and
-/// its goal, open at its south end: the Seeker drives round through the opening, never onto the band (I2).
+/// Rugged tiles are impassable: the WheeledVehicle's RuggedTerrain is false (`systems/units.md > WheeledVehicle`), so
+/// its grid is `NavClass::Ground`, whose Rugged tiles are blocked. A band of Rugged terrain between the Seeker and its
+/// goal, open at its south end: the Seeker drives round through the opening, never onto the band (I2).
 #[test]
 fn a_seeker_goes_round_rugged_terrain() {
     let map: Vec<String> = (0..12)

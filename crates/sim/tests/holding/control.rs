@@ -1,10 +1,8 @@
 //! A Recruit inside an Armory and its Recruitment Hall's Unit Control (`factions/cults/structures/recruitment_hall.md >
-//! Unit Control Tracking`: "Each Recruit tracks which Recruitment Hall produced it"; slice M5-C's lineages): inside, it
-//! is held off the map, and the units held count as those on it (`economy::army::cults`), so it still uses its Hall's
-//! Unit Control, and after its evacuation too (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on
-//! Destruction`: "Units come out unchanged"). Its Hall gone while it is inside, it is an orphaned point
-//! (`factions/cults/structures/recruitment_hall.md > On Destruction`: "Surviving units produced by this hall remain on
-//! the field and continue to count toward the global usage sum").
+//! Unit Control Tracking`): inside, it is held off the map, and the units held count as those on it
+//! (`economy::army::cults`), so it still uses its Hall's Unit Control, and after its evacuation too
+//! (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`). Its Hall gone while it is
+//! inside, it is an orphaned point (`factions/cults/structures/recruitment_hall.md > On Destruction`).
 
 use super::*;
 
@@ -16,9 +14,8 @@ const ARMORY_2: ObjectId = ObjectId(2);
 /// Player 1's Recruitment Hall (1) at tiles (4, 4) to (7, 7), its exit, B, the west side, its door's middle at (256,
 /// 384), and an Armory (2) at tiles (1, 9) to (3, 10), its entrance, B, facing east at (256, 640), on a 30 × 22 map;
 /// and a Storage (3), which keeps player 1 in the game when the others go. The Hall's first Recruit comes out of side
-/// B (design change 0342: "It becomes AAAB with the exit on B") and is ordered into the Armory in the next tick; this
-/// returns it once it is inside, within 80 ticks, still the Hall's only Recruit (the next one comes 192 ticks after
-/// the first, and is in production meanwhile).
+/// B and is ordered into the Armory in the next tick; this returns it once it is inside, within 80 ticks, still the
+/// Hall's only Recruit (the next one comes 192 ticks after the first, and is in production meanwhile).
 fn hall_and_armory() -> (TestSim, ObjectId) {
     let mut t = cults(&flat(30, 22))
         .spawn(ObjectKind::RecruitmentHall, Some(P1), tile(4, 4))
@@ -64,8 +61,7 @@ fn usage(t: &TestSim) -> u32 {
 }
 
 /// A Recruit inside an Armory still uses its Hall's Unit Control, and still does once it is evacuated, its lineage
-/// unchanged; the Hall's next Recruit, in production, counts as well (design change 0342: "The Recruit in production
-/// counts toward LocalUnitControlUsage from the start of its production").
+/// unchanged; the Hall's next Recruit, in production, counts as well.
 #[test]
 fn a_recruit_inside_an_armory_still_counts_in_its_halls_usage() {
     let (mut t, recruit) = hall_and_armory();

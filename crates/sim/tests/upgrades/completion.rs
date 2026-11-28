@@ -1,6 +1,6 @@
-//! Completion (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`; design changes 0229, 0231 and 0258):
-//! after 480 frames the Tunnel is at the target tier, its HP rising with its MaxHP, its Tunnel Space the tier's; it
-//! takes back a neutral expansion its new area now covers; and a game saved mid-upgrade goes on alike.
+//! Completion (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`): after 480 frames the Tunnel is at the
+//! target tier, its HP rising with its MaxHP, its Tunnel Space the tier's; it takes back a neutral expansion its new
+//! area now covers; and a game saved mid-upgrade goes on alike.
 
 use sc_sim::{Replay, Sim};
 
@@ -12,9 +12,9 @@ fn hp(t: &TestSim, tunnel: ObjectId) -> (Option<f32>, Option<f32>) {
     (o.hp, o.max_hp())
 }
 
-/// Design change 0229's verification: "A Tunnel upgrade takes 30 s". Ordered in tick 2, [`T1`]'s upgrade does a frame
-/// a tick from then, as a recipe (`docs/architecture/economy.md > Economy > Recipe timing`): the Tunnel is at Tier 1 through tick
-/// 480 and at Tier 2 at the end of tick 481, the 480th; its MaxHP and HP rise together, 600/600 to 800/800
+/// A Tunnel upgrade takes 30 s. Ordered in tick 2, [`T1`]'s upgrade does a frame a tick from then, as a recipe
+/// (`docs/architecture/economy.md > Economy > Recipe timing`): the Tunnel is at Tier 1 through tick 480 and at Tier 2
+/// at the end of tick 481, the 480th; its MaxHP and HP rise together, 600/600 to 800/800
 /// (`factions/syndicate/tunnels.md > Tunnel > Tiers`), and its Tunnel Space by 9 (its region from 48 cells to 84, a
 /// quarter each). The same again to Tier 3: 1000/1000, and 32.
 #[test]
@@ -50,9 +50,9 @@ fn an_upgrade_takes_480_frames_and_the_hp_and_tunnel_space_rise() {
     );
 }
 
-/// Design change 0231 point 4: "on completion, current HP rises with max HP (damage stays)". Player 2's Guard damages
-/// [`T1`] and goes; the upgrade then takes [`T1`] from its HP to 200 more, out of 800. (The verification's own numbers,
-/// 500/600 to 700/800, are the sim's unit test: `sim/upgrades.rs`.)
+/// On completion, current HP rises with max HP (damage stays). Player 2's Guard damages [`T1`] and goes; the upgrade
+/// then takes [`T1`] from its HP to 200 more, out of 800. (The sim's unit test, `sim/upgrades.rs`, has the numbers
+/// 500/600 to 700/800.)
 #[test]
 fn the_damage_stays_through_the_upgrade() {
     let scenario = base()
@@ -77,12 +77,12 @@ fn the_damage_stays_through_the_upgrade() {
     assert_eq!(hp(&t, T1), (Some(damaged + 200.0), Some(800.0)));
 }
 
-/// `factions/syndicate/tunnels.md > Losing Tunnels`: "**Reclaiming happens** the moment the
-/// covering Tunnel, or its upgrade, **finishes**". Player 1 loses [`T1`]: its Hideout (2), on (8, 8) to (9, 9), turns
-/// neutral. Player 1's Tunnel 4, spawned on (11, 8) to (14, 11), covers only the Hideout's east column with its Tier 1
-/// area, (9, 6) to (16, 13): the Hideout stays neutral, and decays, through the upgrade ("a Tunnel that is
-/// mid-upgrade counts at its current (pre-upgrade) tier"). Its Tier 2 area, (8, 5) to (17, 14), covers it all: in the
-/// tick the upgrade completes the Hideout is player 1's again, and decays no more.
+/// Reclaiming happens the moment the covering Tunnel, or its upgrade, finishes (`factions/syndicate/tunnels.md > Losing
+/// Tunnels`). Player 1 loses [`T1`]: its Hideout (2), on (8, 8) to (9, 9), turns neutral. Player 1's Tunnel 4, spawned
+/// on (11, 8) to (14, 11), covers only the Hideout's east column with its Tier 1 area, (9, 6) to (16, 13): the Hideout
+/// stays neutral, and decays, through the upgrade (a Tunnel that is mid-upgrade counts at its current, pre-upgrade,
+/// tier). Its Tier 2 area, (8, 5) to (17, 14), covers it all: in the tick the upgrade completes the Hideout is player
+/// 1's again, and decays no more.
 #[test]
 fn an_upgrade_now_covering_a_neutral_expansion_takes_it_back_as_it_completes() {
     let scenario = base()

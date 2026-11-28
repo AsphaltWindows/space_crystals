@@ -1,19 +1,18 @@
-//! Landing and rearming at the Airfield (`sc_sim::landing`, plan decision T88;
-//! `factions/gdo/structures/airfield.md > Aircraft Support`, `systems/mechanics/aircraft_landing.md > Assigned base`;
-//! design changes 0428 and 0423), and the Hornet's burst, through the gate. One test binary:
+//! Landing and rearming at the Airfield (`sc_sim::landing`; `factions/gdo/structures/airfield.md > Aircraft Support`,
+//! `systems/mechanics/aircraft_landing.md > Assigned base`), and the Hornet's burst, through the gate. One test binary:
 //! - `slots`: four Hornets out of ammo land on the Airfield's 4 slots, each in 16 frames, holding still, and rearm
 //!   there; F from anywhere, or a right-click on its own Airfield, flies one home to land and rearm; one landed there
 //!   already stays; a right-click on another own Airfield reassigns it, and it lands there;
-//! - `domains`: a Hornet landing or taking off is an air target, one down on its slot a ground target (design change
-//!   0428 point 1), for the weapons, the gate's `Reject::CannotHit` and the blasts;
+//! - `domains`: a Hornet landing or taking off is an air target, one down on its slot a ground target, for the
+//!   weapons, the gate's `Reject::CannotHit` and the blasts;
 //! - `rearm`: RearmTimePerAmmo × the missing ammo, landed after; a Move lifts it off in 16 frames; an order during the
-//!   rearm takes it off with the ammo rearmed so far (0428 point 4), and so does one Shift-queued behind its F, as it
-//!   lands; F alone rearms it fully, idle, landed; low Power slows it;
+//!   rearm takes it off with the ammo rearmed so far, and so does one Shift-queued behind its F, as it lands; F alone
+//!   rearms it fully, idle, landed; low Power slows it;
 //! - `destroyed`: the aircraft landed on a destroyed Airfield, down or still landing, die with it; one taking off
-//!   escapes, unassigned (0428 point 3);
-//! - `burst`: design change 0458's Verification, the Hornet's missile bursting at the spot it flies to.
+//!   escapes, unassigned;
+//! - `burst`: the Hornet's missile bursting at the spot it flies to.
 //!
-//! A new aircraft's appearance on a free slot (0428 point 2) is `tests/airfield`'s (`training`). Auto-targeting is off
+//! A new aircraft's appearance on a free slot is `tests/airfield`'s (`training`). Auto-targeting is off
 //! (`TestSim::without_auto_targeting`), so that only orders fight.
 
 mod burst;
@@ -33,12 +32,10 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const HORNET: ObjectKind = ObjectKind::Hornet;
 
-/// `factions/gdo/units/hornet.md > AttackAttributes`: "Ammo: **5 missiles**"; "**RearmTimePerAmmo 32 frames** (5
-/// missiles in 10 s)".
+/// `factions/gdo/units/hornet.md > AttackAttributes`: Ammo 5 missiles; RearmTimePerAmmo 32 frames (5 missiles in 10 s).
 const AMMO: u32 = 5;
 const REARM: Tick = 32;
-/// `factions/gdo/structures/airfield.md > Aircraft Support`: "Landing and take-off: **16 frames (1 s)** each
-/// (placeholder)".
+/// `factions/gdo/structures/airfield.md > Aircraft Support`: landing and take-off take 16 frames (1 s) each.
 const LANDING: Tick = 16;
 
 // The objects of [`field`], by id: 1 player 1's Deployment Center on tiles (2, 2) to (5, 5) (Power +30), 2 and 3 its

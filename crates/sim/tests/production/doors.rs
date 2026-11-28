@@ -69,8 +69,7 @@ pub(super) fn waiting(sim: &Sim, producer: ObjectId) -> bool {
 }
 
 /// Steps once and checks the doorway rule from outside, for every unit: a unit overlaps a producer (a Barracks, a
-/// portal: design changes 0080 and 0145) only while it is that producer's released unit, and one that is out never
-/// overlaps a producer again.
+/// portal) only while it is that producer's released unit, and one that is out never overlaps a producer again.
 pub(super) fn step_checked(t: &mut TestSim, out: &mut Vec<ObjectId>) {
     t.step();
     let sim = t.sim();

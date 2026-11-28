@@ -1,9 +1,8 @@
-//! A Tunnel builds the Vault (`factions/syndicate/structures/vault.md`: "Tier Requirement - 1", "TechPrerequisite -
-//! player owns at least one Hideout (anywhere in the Tunnel Network)", "Size 2x2; MaxHP 400 ...; Cost 150 Space
-//! Crystals; Build Time 400 frames (25 seconds)"; `factions/syndicate/tunnel_menus.md > Expansions under construction`,
-//! design change 0254), and the Vehicle Assembly trains the Shadebringer
-//! (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: "**Shadebringer** 150 SC, 320 f, 2";
-//! "**W** Shadebringer ... (greyed until their prerequisites are owned)"; "requires a Vault").
+//! A Tunnel builds the Vault (`factions/syndicate/structures/vault.md`: Tier Requirement 1, a Hideout anywhere in the
+//! Tunnel Network as TechPrerequisite, 2x2, MaxHP 400, 150 Space Crystals, 400 frames (25 seconds);
+//! `factions/syndicate/tunnel_menus.md > Expansions under construction`), and the Vehicle Assembly trains the
+//! Shadebringer (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: 150 SC, 320 f, 2; W
+//! Shadebringer, greyed until its prerequisites are owned; it requires a Vault).
 
 use sc_sim::network::Place;
 use sc_sim::patches::Tanks;
@@ -34,11 +33,11 @@ fn train(producer: ObjectId) -> Command {
     }
 }
 
-/// The plan's "A Tunnel builds it (Tier 1, with a Hideout)": without a Hideout a Tier 1 Tunnel is refused the Vault for
-/// it ([`Reject::Requires`]), with one it takes it. At Tier 2, with a Shadebringer emptied and driven into the network,
+/// A Tunnel builds it (Tier 1, with a Hideout): without a Hideout a Tier 1 Tunnel is refused the Vault for it
+/// ([`Reject::Requires`]), with one it takes it. At Tier 2, with a Shadebringer emptied and driven into the network,
 /// the Vault is built for 150 Space Crystals, paid at the click, in 400 frames, from 40 of its 400 HP; the
-/// Shadebringer's tank stays empty while it is a site ("While the player owns a Vault in operation", as the Null
-/// Chamber's, `Object::is_operational`), and fills from the tick it is finished, 5 a second.
+/// Shadebringer's tank stays empty while it is a site (the Vault must be in operation, as the Null Chamber's,
+/// `Object::is_operational`), and fills from the tick it is finished, 5 a second.
 #[test]
 fn a_tunnel_with_a_hideout_builds_the_vault_for_150_in_400_frames_which_serves_once_finished() {
     let (no_hideout, _) = network_at(1, &[], 0);
@@ -88,11 +87,11 @@ fn a_tunnel_with_a_hideout_builds_the_vault_for_150_in_400_frames_which_serves_o
     assert!(o.production.is_none(), "no commands");
 }
 
-/// The plan's "The Vehicle Assembly trains it (W, with a Vault)": without a Vault the Train is refused for it
+/// The Vehicle Assembly trains it (W, with a Vault): without a Vault the Train is refused for it
 /// ([`Reject::Requires`]); with one, paid at the click, the Shadebringer comes into the game 320 frames on inside the
-/// network (plan decision T100: "Syndicate vehicles go into the network"), its Tunnel Space of 2 taken, and its tanks
-/// full and off ("a toggle can be switched on with **any charge**": full, **Placeholder (not in the design: a new
-/// Shadebringer's charges)**). Ejected, it switches its Sludge on at once.
+/// network (Syndicate vehicles go into the network), its Tunnel Space of 2 taken, and its tanks full and off (a toggle
+/// can be switched on with any charge: full, **Placeholder (not in the design: a new Shadebringer's charges)**).
+/// Ejected, it switches its Sludge on at once.
 #[test]
 fn the_vehicle_assembly_trains_the_shadebringer_behind_a_vault_for_150_in_320_frames() {
     let assembly = (ObjectKind::VehicleAssembly, ASSEMBLY_AT);

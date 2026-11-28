@@ -1,19 +1,18 @@
-//! Recruits gather Space Crystals (slice M5-D, plan decision T58; `factions/cults/units/recruit.md > Gathering`,
-//! `factions/cults/structures/storage.md`; design change 0106: Recruits keep normal collision while they mine): the
-//! one Gather job of the Drone and the Agent, with the Recruit's data. It shares patches, delivers anywhere at a
-//! Storage, any number at once, and takes the Storage nearest to itself, edge to edge, as each return starts (design
-//! changes 0345 and 0375, answering Q0102 and Q0136). `TestSim` checks the invariants after every tick.
+//! Recruits gather Space Crystals (`factions/cults/units/recruit.md > Gathering`,
+//! `factions/cults/structures/storage.md`; Recruits keep normal collision while they mine): the one Gather job of the
+//! Drone and the Agent, with the Recruit's data. It shares patches, delivers anywhere at a Storage, any number at once,
+//! and takes the Storage nearest to itself, edge to edge, as each return starts. `TestSim` checks the invariants after
+//! every tick.
 //!
 //! In modules by topic, one test binary:
 //! - `trips`: one Recruit's trip at gaps of 1, 2 and 3 tiles against the design's formula, and a trip phase by phase;
-//! - `storages`: which Storage, edge to edge, a new one, one completed beside a busy
-//!   patch (0345's Verification), the ends of faces on adjacent patches (0375's), a tie, a lost one, none;
+//! - `storages`: which Storage, edge to edge, a new one, one completed beside a busy patch, the ends of faces on
+//!   adjacent patches, a tie, a lost one, none;
 //! - `rules`: patch sharing, unloading together, collision kept, the Drop Off order, the gate, a patch that runs out;
-//! - `crowds`: 4 and 5 Recruits on one 2-tile face, the lanes of a 3-tile face (0380's Verification), 10 on an
-//!   8-patch field with three Storages, for 5 minutes, and the jam check (no Recruit goes 10 seconds without a
-//!   delivery);
-//! - `jam`: more Recruits than a face holds starve one another, the design's behaviour: pins of
-//!   that starvation, four Recruits on one patch, and the measurements by layout and count (ignored).
+//! - `crowds`: 4 and 5 Recruits on one 2-tile face, the lanes of a 3-tile face, 10 on an 8-patch field with three
+//!   Storages, for 5 minutes, and the jam check (no Recruit goes 10 seconds without a delivery);
+//! - `jam`: more Recruits than a face holds starve one another, the design's behaviour: pins of that starvation, four
+//!   Recruits on one patch, and the measurements by layout and count (ignored).
 
 mod crowds;
 mod jam;
@@ -40,7 +39,7 @@ const DROP_OFF: Tick = 2;
 const REACH: f32 = 8.0;
 /// Five minutes of game.
 const FIVE_MINUTES: Tick = 5 * 60 * 16;
-/// The jam check (plan §3.3 D): "a Recruit that delivers nothing for 10 s fails the test".
+/// The jam check: a Recruit that delivers nothing for 10 s fails the test.
 const JAM: Tick = 10 * 16;
 /// The Recruits walk to the field from their start, and find their lanes: the jam check and the incomes count from
 /// here. 10 seconds.
@@ -184,13 +183,12 @@ fn longest_gap(t: &TestSim, recruits: &[u32], from: Tick, to: Tick) -> (Tick, u3
     worst
 }
 
-/// One face of a Storage and the patches in front of it (`factions/cults/structures/storage.md`: "The best layout
-/// leaves a 1-tile gap between patch and Storage; each 2-tile face supports roughly 4–5 Recruits at full
-/// efficiency"): Storage 1 turned a quarter on tiles (10, 5) to (11, 7), so that its south face is one of its short
-/// sides, 2 tiles, as the whole south face of the 2x2 Storage on (10, 6) to (11, 7) was until design change 0380 made
-/// it 3x2; `patches` patches (ids from 2) in a row facing its south face, `gap` tiles from it, from tile (10 +
-/// `shift`, 8 + `gap`) eastwards (`shift` 0 and two patches: the whole face); the `recruits` (ids after the patches')
-/// in a row farther south.
+/// One face of a Storage and the patches in front of it (`factions/cults/structures/storage.md`: the best layout leaves
+/// a 1-tile gap between patch and Storage, and each 2-tile face supports roughly 4–5 Recruits at full efficiency):
+/// Storage 1 turned a quarter on tiles (10, 5) to (11, 7), so that its south face is one of its short sides, 2 tiles;
+/// `patches` patches (ids from 2) in a row facing its south face, `gap` tiles from it, from tile (10 + `shift`, 8 +
+/// `gap`) eastwards (`shift` 0 and two patches: the whole face); the `recruits` (ids after the patches') in a row
+/// farther south.
 fn face(recruits: u32, gap: i32, patches: u32, shift: i32) -> TestSim {
     faced(tile(10, 5), Rotation::R90, recruits, gap, patches, shift)
 }
@@ -240,11 +238,10 @@ fn at_work(mut t: TestSim, recruits: u32, patches: u32) -> (TestSim, Vec<u32>) {
     (t, ids)
 }
 
-/// An 8-patch field with three Storages (`factions/cults/structures/storage.md`: "an efficient crystal field take[s]
-/// more Storages (3–4 for an 8-patch field)"): patches 1 to 8 in a row on tiles (4, 3) to (11, 3); Storages 9, 10
-/// and 11 `gap` tiles south of the row, unturned on columns 4-6, 7-9 and 10-12 (on 4-5, 7-8 and 10-11 until design
-/// change 0380 made them 3x2); the `recruits` (ids from 12) in rows farther south, dealt to the patches in turn and
-/// sent in tick 1.
+/// An 8-patch field with three Storages (`factions/cults/structures/storage.md`: an efficient crystal field takes more
+/// Storages, 3–4 for an 8-patch field): patches 1 to 8 in a row on tiles (4, 3) to (11, 3); Storages 9, 10 and 11 `gap`
+/// tiles south of the row, unturned on columns 4-6, 7-9 and 10-12; the `recruits` (ids from 12) in rows farther south,
+/// dealt to the patches in turn and sent in tick 1.
 fn field_at_work(recruits: u32, gap: i32) -> (TestSim, Vec<u32>) {
     let mut builder = flat(20, 20);
     for x in 0..8 {

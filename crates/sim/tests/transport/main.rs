@@ -1,6 +1,5 @@
-//! The Subterranean Transport above ground (slice M6-ST1, plan decision T94;
-//! `factions/syndicate/units/subterranean_transport.md`: design change 0367's placeholders, 0419, 0432 answering
-//! Q0166), through the gate, one test binary:
+//! The Subterranean Transport above ground (`factions/syndicate/units/subterranean_transport.md`), through the gate,
+//! one test binary:
 //! - `production`: the Vehicle Assembly trains it behind a Forge, on its R, into the Tunnel Network;
 //! - `boarding`: its owner's infantry board it by an Enter, four Guards and not a fifth, as it drives too; no unit of
 //!   another player's, no vehicle, and none while it is burrowed;
@@ -8,11 +7,9 @@
 //!   queues it after a move; refused with no one aboard;
 //! - `death`: its passengers die with it, on the map or held in the network, and their Tunnel Space is free;
 //! - `network`: it drives into a Tier 2 Tunnel loaded, the EjectMenu lists it alone, Tunnel Space counts its passengers
-//!   throughout, and it comes out loaded; it regenerates and takes its Null Chamber turn, and its passengers don't
-//!   (design change 0432 part 2);
-//! - `combat`: a ground unit: no shots from its passengers (0432 part 1), a Peacekeeper's target and not a Twister's
-//!   (`Reject::CannotHit`), colliding with ground units, crushing enemy Recruits and stopped by its own infantry
-//!   ;
+//!   throughout, and it comes out loaded; it regenerates and takes its Null Chamber turn, and its passengers don't;
+//! - `combat`: a ground unit: no shots from its passengers, a Peacekeeper's target and not a Twister's
+//!   (`Reject::CannotHit`), colliding with ground units, crushing enemy Recruits and stopped by its own infantry;
 //! - `saves`: a game with passengers aboard, on the map and in the network, goes on alike after a save and in a replay.
 //!
 //! Every test runs under the invariants of `TestSim`, the carrier invariant U1 among them.
@@ -39,8 +36,8 @@ const BURROWED: ObjectKind = ObjectKind::SubterraneanTransportBurrowed;
 const GUARD: ObjectKind = ObjectKind::Guard;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 
-/// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "**Capacity 4** infantry"; "Silhouette
-/// 72x48 space units", half of it along its facing and across it; "MaxHP 300".
+/// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: capacity 4 infantry; Silhouette 72x48
+/// space units, half of it along its facing and across it; MaxHP 300.
 const CAPACITY: usize = 4;
 const HALF: Vec2 = Vec2::new(36.0, 24.0);
 const MAX_HP: f32 = 300.0;
@@ -219,12 +216,12 @@ const CHAMBER_AT: TilePos = TilePos::new(10, 8);
 /// The Space Crystals player 1 has from tick 1 in [`network`].
 const BANK: u32 = 10_000;
 
-/// [`field`] with player 1's Tunnel ([`T1`]), unturned, on tiles (12, 10) to (15, 13), x 768..1024 and y 640..896
-/// (Side A faces north, its entry path's spot at (866, 640) and its exit path's at (926, 640)), its `structures`,
-/// finished, from id 2 in their order, then player 1's Transport at (600, 300), facing east, and `guards` of player
-/// 1's Guards in a column west of it, the k-th (from 0) at (400, 220 + 60 k). Started with auto-targeting off,
-/// [`BANK`] Space Crystals for player 1 and the Tunnel set to `tier` in tick 1 (a debug command stands for its
-/// upgrades, slice M4-G's), which has run: the Transport's id and the Guards'.
+/// [`field`] with player 1's Tunnel ([`T1`]), unturned, on tiles (12, 10) to (15, 13), x 768..1024 and y 640..896 (Side
+/// A faces north, its entry path's spot at (866, 640) and its exit path's at (926, 640)), its `structures`, finished,
+/// from id 2 in their order, then player 1's Transport at (600, 300), facing east, and `guards` of player 1's Guards in
+/// a column west of it, the k-th (from 0) at (400, 220 + 60 k). Started with auto-targeting off, [`BANK`] Space
+/// Crystals for player 1 and the Tunnel set to `tier` in tick 1 (a debug command stands for its upgrades), which has
+/// run: the Transport's id and the Guards'.
 fn network(structures: &[(ObjectKind, TilePos)], guards: u32, tier: u8) -> (TestSim, ObjectId, Vec<ObjectId>) {
     let mut scenario = field().spawn(TUNNEL, Some(P1), tile(12, 10));
     for &(kind, at) in structures {

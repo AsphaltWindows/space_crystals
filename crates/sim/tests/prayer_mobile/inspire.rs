@@ -1,10 +1,8 @@
-//! Inspire (`factions/cults/units/prayer_mobile.md > Placeholder stats`: "**Inspire** (hotkey **R**, instant, no
-//! target): 75 energy; every own infantry unit within **4 grid units** of the vehicle gets **+1.5 su/frame MaxSpeed**
-//! for **10 s**; Recruits also attack **25% faster** (their attack cycle × 0.75) for the same time"; `> Abilities`:
-//! "every own infantry type (Recruit, Militant, Gunner, Disciple) gets the movement speed; Recruits also get the attack
-//! speed"; "**Stacks with augmentation** (e.g. Improved Metabolism): different sources add up. **Recasting** on units
-//! that are already inspired **restarts the duration**; Inspire doesn't stack with itself"). The cycle's frames saved
-//! come off its FiringDuration (`sc_sim::buffs::inspired`).
+//! Inspire (`factions/cults/units/prayer_mobile.md > Placeholder stats`, `> Abilities`): hotkey R, instant, no target;
+//! every own infantry unit within 4 grid units of the vehicle gets +1.5 su/frame MaxSpeed for 10 s, and Recruits also
+//! attack 25% faster (their attack cycle × 0.75) for the same time. It stacks with augmentation (e.g. Improved
+//! Metabolism): different sources add up; recasting on units that are already inspired restarts the duration, and
+//! Inspire doesn't stack with itself. The cycle's frames saved come off its FiringDuration (`sc_sim::buffs::inspired`).
 
 use sc_sim::defs::AttackAttrs;
 use sc_sim::{Augmentation, DebugCommand, OrderKind, RecruitKind, SpawnAt, Target, TilePos};
@@ -32,12 +30,14 @@ fn gaps(ticks: &[Tick], from: Tick, to: Tick) -> Vec<Tick> {
     inside.windows(2).map(|w| w[1] - w[0]).collect()
 }
 
-/// Design change 0365's Verification: "Inspire next to Recruits: they move and punch faster for 10 s". Player 1's
-/// Prayer-mobile (1) has two Recruits beside it (2, 3) and a third (4) punching player 2's Storage (5) west of it,
-/// every 12 ticks (`factions/cults/units/recruit.md`: Aim 2, Firing 8, Cooldown 1, Reload 1). With its 75, at the end
-/// of tick 800, it casts Inspire in tick 801, and the two beside it walk east from then on: all three get the buff,
-/// until tick 961, the vehicle none. Each walker covers 5.5 su a tick, 4 + 1.5, to the end of tick 960, and 4 from
-/// tick 961; the third punches every 9 ticks, 12 × 0.75, while the buff lasts, and every 12 again once it is over.
+/// Inspire next to Recruits: they move and punch faster for 10 s. Player 1's Prayer-mobile (1) has two Recruits beside
+/// it
+/// (2, 3) and a third (4) punching player 2's Storage (5) west of it, every 12 ticks
+/// (`factions/cults/units/recruit.md`:
+/// Aim 2, Firing 8, Cooldown 1, Reload 1). With its 75, at the end of tick 800, it casts Inspire in tick 801, and the
+/// two beside it walk east from then on: all three get the buff, until tick 961, the vehicle none. Each walker covers
+/// 5.5 su a tick, 4 + 1.5, to the end of tick 960, and 4 from tick 961; the third punches every 9 ticks, 12 × 0.75,
+/// while the buff lasts, and every 12 again once it is over.
 #[test]
 fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
     let mut t = versus(Faction::Cults, 40, 20)
@@ -98,12 +98,12 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
 /// Prayer-mobile (1) has round it a Militant (2), an Improved Metabolism Recruit (3), a Plain Recruit (4), player 2's
 /// Recruit (5), its own Seeker (6), all within 4 grid units, and its own Recruit 260 su away (7), just outside them.
 /// Its first cast buffs the Militant and its two Recruits within, until 10 s on:
-/// - the Militant moves at 5.5 and keeps its attack (Aim 2, Firing 2, Cooldown 1, Reload 3: "Recruits also get the
-///   attack speed");
+/// - the Militant moves at 5.5 and keeps its attack (Aim 2, Firing 2, Cooldown 1, Reload 3), as only Recruits get the
+///   attack speed;
 /// - the Plain Recruit moves at 5.5 and fires in 5 frames, its cycle 9;
-/// - the Improved Metabolism one moves at 6.5, its own 5 and the buff's 1.5 ("different sources add up"), and its
-///   cycle of 10 becomes 8, 7.5 rounded up (`factions/cults/augmentation.md`: "+2 Metabolism" at no research, each
-///   "+0.5 space units/frame MaxSpeed" and "−1 frame of FiringDuration");
+/// - the Improved Metabolism one moves at 6.5, its own 5 and the buff's 1.5 (different sources add up), and its cycle
+///   of
+///   10 becomes 8, 7.5 rounded up (`factions/cults/augmentation.md`);
 /// - player 2's Recruit, the Seeker, the vehicle itself and the Recruit outside the circle get nothing.
 ///
 /// A recast 80 ticks later, with the 77.5 left, restarts each buff for 10 s from it, one buff each, the speeds as

@@ -1,5 +1,5 @@
 //! The Enter order and the units inside the network (`systems/controls/commands.md > Enter`;
-//! `factions/syndicate/tunnels.md > Tunnel Network`, design changes 0245 to 0249).
+//! `factions/syndicate/tunnels.md > Tunnel Network`).
 
 use sc_sim::defs::TRANSIT_DELAY_TICKS;
 use sc_sim::network::Place;
@@ -11,9 +11,9 @@ fn validate(t: &TestSim, player: PlayerId, command: Command) -> Result<(), Rejec
     t.sim().validate(&PlayerCommand { player, command })
 }
 
-/// The plan's acceptance for Enter, and `factions/syndicate/tunnels.md > Walking in`: "A unit leaves the map once it
-/// has walked into the Tunnel." A Guard ordered to Enter walks to the entry path, the half of Side A nearer Side D,
-/// and leaves the map into its owner's network, with its id.
+/// A unit leaves the map once it has walked into the Tunnel (`factions/syndicate/tunnels.md > Walking in`). A Guard
+/// ordered to Enter walks to the entry path, the half of Side A nearer Side D, and leaves the map into its owner's
+/// network, with its id.
 #[test]
 fn a_guard_walks_into_the_entry_path_and_leaves_the_map() {
     let mut t = base().start();
@@ -48,8 +48,8 @@ fn a_guard_walks_into_the_entry_path_and_leaves_the_map() {
     assert!(!t.events().iter().any(|(_, e)| left_game(e)));
 }
 
-/// The plan's acceptance ("An enemy unit that was attacking it stops, as for a death") and plan decision T30
-/// ("orders, attacks and follows on it end"): when a unit goes in, an enemy's Attack on it and a friend's Follow end.
+/// An enemy unit that was attacking it stops, as for a death: when a unit goes in, orders, attacks and follows on it
+/// end, so an enemy's Attack on it and a friend's Follow end.
 #[test]
 fn entering_ends_the_attacks_and_follows_on_the_unit() {
     let mut t = base().start();
@@ -80,9 +80,9 @@ fn entering_ends_the_attacks_and_follows_on_the_unit() {
     assert_eq!(t.status(4), MoveStatus::TargetLost);
 }
 
-/// Design change 0249 ("entering clears the unit's orders, queued ones included") and the EjectMenu's "With no rally
-/// point, a unit walks about 1 grid unit straight out of Side A and idles": a Guard with a Move queued behind its
-/// Enter comes out without it.
+/// Entering clears the unit's orders, queued ones included, and with no rally point a unit walks about 1 grid unit
+/// straight out of Side A and idles (`factions/syndicate/tunnel_menus.md > EjectMenu`): a Guard with a Move queued
+/// behind its Enter comes out without it.
 #[test]
 fn entering_clears_the_orders_queued_ones_included() {
     let mut t = base().start();
@@ -109,10 +109,10 @@ fn entering_clears_the_orders_queued_ones_included() {
     assert!(t.sim().object(id(2)).unwrap().orders.as_ref().unwrap().is_idle());
 }
 
-/// The gate (`systems/controls/commands.md > Enter`: "any Syndicate unit, when the target Tunnel's tier is sufficient
-/// for the unit's base category"), the plan's tiers ("A test unit with a vehicle base (a Drone owned by the Syndicate
-/// test player) is refused Enter [...] at a Tier 1 Tunnel, and allowed at Tier 2"), and the default command, which is
-/// Enter exactly where the gate takes it.
+/// The gate (`systems/controls/commands.md > Enter`: any Syndicate unit, when the target Tunnel's tier is sufficient
+/// for the unit's base category), the tiers (a test unit with a vehicle base, a Drone owned by the Syndicate test
+/// player, is refused Enter at a Tier 1 Tunnel, and allowed at Tier 2), and the default command, which is Enter exactly
+/// where the gate takes it.
 #[test]
 fn the_gate_takes_an_enter_by_the_tunnels_owner_and_tier() {
     let mut t = base().spawn(HIDEOUT, Some(P1), tile(16, 11)).start(); // 2
@@ -142,8 +142,8 @@ fn the_gate_takes_an_enter_by_the_tunnels_owner_and_tier() {
         Err(Reject::UnknownObject(id(99)))
     );
     assert_eq!(validate(&t, P2, enter(&[id(6)], tunnel)), Err(Reject::NotOwned(tunnel)));
-    // The default command (`factions/syndicate/units/agent.md > Right-Click Resolution`: "Own Tunnel (not carrying
-    // resources) → Enter").
+    // The default command (`factions/syndicate/units/agent.md > Right-Click Resolution`): an own Tunnel, not carrying
+    // resources, is an Enter.
     let default = |t: &TestSim, unit, target| t.sim().default_order(unit, Target::Object(target));
     assert_eq!(default(&t, guard, tunnel), Some(OrderKind::Enter(tunnel)));
     assert_eq!(default(&t, agent, tunnel), Some(OrderKind::Enter(tunnel)));
@@ -178,8 +178,8 @@ fn the_gate_takes_an_enter_by_the_tunnels_owner_and_tier() {
     assert_eq!(inside(&t), [guard, drone]);
 }
 
-/// `factions/syndicate/tunnels.md > Walking in > Target Tunnel gone or unsuitable`: "if the Tunnel a unit is heading
-/// for is destroyed, or its tier doesn't suit the unit, the Enter order ends and the unit idles".
+/// `factions/syndicate/tunnels.md > Walking in > Target Tunnel gone or unsuitable`: if the Tunnel a unit is heading for
+/// is destroyed, or its tier doesn't suit the unit, the Enter order ends and the unit idles.
 #[test]
 fn a_tunnel_gone_or_unsuitable_ends_the_order() {
     let mut t = base().spawn(TUNNEL, Some(P1), tile(22, 2)).start(); // 2, to keep player 1 in the game
@@ -212,9 +212,8 @@ fn a_tunnel_gone_or_unsuitable_ends_the_order() {
     assert!(inside(&t).is_empty());
 }
 
-/// Design change 0247: "No special waiting rule [...] if the way is genuinely blocked, the normal Failure rule
-/// applies: it gives up after about 7 s and idles." A Guard whose entry path is walled off by units on Hold gives
-/// up, and stays on the map.
+/// No special waiting rule: if the way is genuinely blocked, the normal Failure rule applies, and the unit gives up
+/// after about 7 s and idles. A Guard whose entry path is walled off by units on Hold gives up, and stays on the map.
 #[test]
 fn a_blocked_entry_follows_the_failure_rule() {
     let mut t = base().start();
@@ -241,10 +240,9 @@ fn a_blocked_entry_follows_the_failure_rule() {
     assert!(inside(&t).is_empty());
 }
 
-/// Design change 0245's Verification: "A Guard enters a Tunnel. For 2 s it can't be ejected anywhere; afterwards it
-/// can be ejected from any Tunnel." The delay is flat: the far Tunnel lets it out as soon as the near one. Until then
-/// an Eject is refused, and one sent all the same queues nothing (design change 0288 point 1: "the click is refused;
-/// nothing is queued"; the client's grey tile is `syndicate_panels`').
+/// A Guard enters a Tunnel. For 2 s it can't be ejected anywhere; afterwards it can be ejected from any Tunnel. The
+/// delay is flat: the far Tunnel lets it out as soon as the near one. Until then an Eject is refused, and one sent all
+/// the same queues nothing (the click is refused; nothing is queued; the client's grey tile is `syndicate_panels`').
 #[test]
 fn an_entered_unit_can_exit_anywhere_after_the_transit_delay() {
     let mut t = base().spawn(TUNNEL, Some(P1), tile(22, 2)).start(); // 2: far away
@@ -275,8 +273,8 @@ fn an_entered_unit_can_exit_anywhere_after_the_transit_delay() {
     assert_eq!(t.pos(3), at, "out of the far Tunnel, 32 frames after it went in");
 }
 
-/// Design change 0249's Verification: "A Guard at 50% HP enters a Tunnel. After 10 s inside, ejected, it shows about
-/// 60%": 1% of MaxHP a second. A unit at full HP gains nothing.
+/// A Guard at 50% HP enters a Tunnel. After 10 s inside, ejected, it shows about 60%: 1% of MaxHP a second. A unit at
+/// full HP gains nothing.
 #[test]
 fn units_inside_regenerate_a_hundredth_of_their_max_hp_a_second() {
     let mut t = base().start();
@@ -315,10 +313,9 @@ fn units_inside_regenerate_a_hundredth_of_their_max_hp_a_second() {
     assert_eq!(t.sim().held_unit(id(3)).unwrap().object.hp, Some(80.0));
 }
 
-/// The plan's acceptance for Enter ("Tunnel Space is unchanged") and plan decision T30: a unit takes its army cost
-/// "for as long as the unit lives", inside the network as on the map. The Syndicate's Tunnel Space is slice M4-B's;
-/// the rule is the army cap's own, shown here on a GDO player's Unit Control, whose Peacekeeper walks into a Tunnel
-/// that player owns (any unit of the Tunnel's owner may enter).
+/// Tunnel Space is unchanged by Enter: a unit takes its army cost for as long as the unit lives, inside the network as
+/// on the map. The rule is the army cap's own, shown here on a GDO player's Unit Control, whose Peacekeeper walks into
+/// a Tunnel that player owns (any unit of the Tunnel's owner may enter).
 #[test]
 fn a_unit_inside_the_network_still_takes_its_army_cost() {
     let mut t = ScenarioBuilder::new(&flat(30, 22))
@@ -344,10 +341,9 @@ fn a_unit_inside_the_network_still_takes_its_army_cost() {
 }
 
 /// The Syndicate's own army cap, Tunnel Space, counts a unit inside the network as one on the map
-/// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: the units "currently-committed", design change 0265;
-/// plan decision T30: "for as long as the unit lives"), through `Sim::army_cap`'s held units. Player 1's Tier 1 Tunnel
-/// gives 12 (48 tunnel-region cells over 4); each Guard takes its TunnelSpaceCost of 1. The Guard that goes in keeps
-/// its 1 inside and out again, and gives it back when it dies.
+/// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: the units currently committed), through
+/// `Sim::army_cap`'s held units. Player 1's Tier 1 Tunnel gives 12 (48 tunnel-region cells over 4); each Guard takes
+/// its TunnelSpaceCost of 1. The Guard that goes in keeps its 1 inside and out again, and gives it back when it dies.
 #[test]
 fn a_guard_inside_the_network_keeps_its_tunnel_space_until_it_dies() {
     let mut t = base().start();
@@ -376,9 +372,9 @@ fn a_guard_inside_the_network_keeps_its_tunnel_space_until_it_dies() {
     assert_eq!(tunnel_space(&t), (1, 12), "dead, it takes none");
 }
 
-/// Design change 0249: "An Agent keeps its load." An Agent carrying crystals gets Drop Off by default on its own
-/// Tunnel (`units/agent.md > Right-Click Resolution`: "Own Tunnel (carrying resources) → Drop off resources"), and
-/// Enter without a load; ordered to Enter with its load, it has it inside the network and when it comes out.
+/// An Agent keeps its load. An Agent carrying crystals gets Drop Off by default on its own Tunnel
+/// (`factions/syndicate/units/agent.md > Right-Click Resolution`), and Enter without a load; ordered to Enter with its
+/// load, it has it inside the network and when it comes out.
 #[test]
 fn an_agent_keeps_its_load_through_the_network() {
     // A patch (2) on tile (19, 11), east of the Tunnel's Side B.
@@ -387,7 +383,7 @@ fn an_agent_keeps_its_load_through_the_network() {
         .spawn_unit_at(1, AGENT, P1, Vec2::new(1180.0, 620.0)) // 3
         .order_at(2, P1, &[id(3)], OrderKind::Gather(id(2)), false);
     run_checked(&mut t, 1);
-    // The Syndicate's starting banks (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`; slice M4-B).
+    // The Syndicate's starting banks (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`).
     let crystals = |t: &TestSim| t.sim().player(P1).unwrap().crystals;
     let banked = crystals(&t);
     let default = |t: &TestSim| t.sim().default_order(id(3), Target::Object(T1));

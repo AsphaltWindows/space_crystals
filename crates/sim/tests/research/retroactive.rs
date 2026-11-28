@@ -1,13 +1,13 @@
-//! A completed level changes everyone (`factions/cults/augmentation.md > Research applies to everyone`): "Temple
-//! research is **retroactive**: when a level completes, **every unit that has that Augmentation** gets the new amounts
-//! at once, along with units augmented later. HP follows the MaxHP rule (Increments > HP when MaxHP changes): if MaxHP
-//! goes up, HP rises by the same amount"; `factions/cults/augmentation.md > Increments`: "**MaxHP goes down**: HP is
-//! **unchanged**, unless it is now above the new MaxHP, in which case it becomes the new MaxHP"; and the amounts
-//! (`factions/cults/augmentation.md > Augmentation Effects`): "Enhanced Constitution | +2 Constitution / −1 Metabolism
-//! | +4 Constitution / −2 Metabolism", "Improved Metabolism | +2 Metabolism / −1 Constitution | +4 Metabolism / −2
-//! Constitution", a Constitution increment "+10 MaxHP; +1 melee Damage (unarmed units only)", a Metabolism increment
-//! "+0.5 space units/frame MaxSpeed", for an unarmed unit also "−1 frame of FiringDuration" ("a negative increment adds
-//! 1 frame"). Every stat is read through the accessors, at its owner's research levels (`Sim::research`).
+//! A completed level changes everyone (`factions/cults/augmentation.md > Research applies to everyone`): Temple
+//! research is retroactive, so when a level completes, every unit that has that Augmentation gets the new amounts at
+//! once, along with units augmented later. HP follows the MaxHP rule (`factions/cults/augmentation.md > Increments`):
+//! if MaxHP goes up, HP rises by the same amount; if MaxHP goes down, HP is unchanged, unless it is now above the new
+//! MaxHP, in which case it becomes the new MaxHP. The amounts are those of `factions/cults/augmentation.md >
+//! Augmentation Effects`: Enhanced Constitution gives +2 Constitution / −1 Metabolism at Level 1 and +4 Constitution /
+//! −2 Metabolism at Level 2, Improved Metabolism +2 Metabolism / −1 Constitution and +4 Metabolism / −2 Constitution; a
+//! Constitution increment is +10 MaxHP and +1 melee Damage (unarmed units only), a Metabolism increment +0.5 space
+//! units/frame MaxSpeed, and for an unarmed unit also −1 frame of FiringDuration (a negative increment adds 1 frame).
+//! Every stat is read through the accessors, at its owner's research levels (`Sim::research`).
 
 use sc_sim::{AugmentOrder, combat};
 
@@ -53,12 +53,11 @@ fn complete(t: &mut TestSim, tech: Tech) -> Tick {
     done
 }
 
-/// Design change 0336's Verification: "Augment a Recruit, then complete Enhanced Constitution L1: the existing
-/// Recruit's MaxHP rises from +20 to +40, and its HP rises by 20." Two Enhanced Constitution Recruits on the map, one
-/// hurt and one at full HP, 60 MaxHP (40, and +2 Constitution): in the tick Level 1 completes they go to 80, +4
-/// Constitution, their HP 20 up, so the hurt one keeps its damage and the other stays full; their melee Damage from 5
-/// to 7, their FiringDuration a frame longer and their MaxSpeed 0.5 lower (−2 Metabolism for −1), as an unarmed unit's.
-/// A Plain Recruit doesn't change.
+/// Augment a Recruit, then complete Enhanced Constitution L1: the existing Recruit's MaxHP rises from +20 to +40, and
+/// its HP rises by 20. Two Enhanced Constitution Recruits on the map, one hurt and one at full HP, 60 MaxHP (40, and +2
+/// Constitution): in the tick Level 1 completes they go to 80, +4 Constitution, their HP 20 up, so the hurt one keeps
+/// its damage and the other stays full; their melee Damage from 5 to 7, their FiringDuration a frame longer and their
+/// MaxSpeed 0.5 lower (−2 Metabolism for −1), as an unarmed unit's. A Plain Recruit doesn't change.
 #[test]
 fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_40_and_its_hp_by_20() {
     let (mut t, _) = staffed(6);
@@ -88,12 +87,12 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
 }
 
 /// Improved Metabolism Level 1 lowers the MaxHP of every unit with Improved Metabolism, from −1 Constitution to −2, and
-/// HP above the new MaxHP becomes it ("40/40 → 10/10; 8/40 → 8/10"): an Improved Metabolism Recruit at full HP goes
-/// from 30/30 to 20/20, one hurt to 25 or below but above 20 to 20/20, one at 15 or below keeps its HP, of 20; a
-/// Recruit with Both from 50/50 (+1 Constitution) to 40/40 (+0), its MaxSpeed 1 higher (+3 Metabolism for +1); an
-/// Improved Metabolism Militant, armed, from 30/30 to 20/20 and 1 su a frame faster, its weapon unchanged ("Armed
-/// infantry (Militant, Gunner) receive only the MaxHP part of Constitution increments and only the movement-speed part
-/// of Metabolism increments"). An Enhanced Constitution Recruit, of the other line, doesn't change.
+/// HP above the new MaxHP becomes it (40/40 → 10/10; 8/40 → 8/10): an Improved Metabolism Recruit at full HP goes from
+/// 30/30 to 20/20, one hurt to 25 or below but above 20 to 20/20, one at 15 or below keeps its HP, of 20; a Recruit
+/// with Both from 50/50 (+1 Constitution) to 40/40 (+0), its MaxSpeed 1 higher (+3 Metabolism for +1); an Improved
+/// Metabolism Militant, armed, from 30/30 to 20/20 and 1 su a frame faster, its weapon unchanged (armed infantry
+/// receive only the MaxHP part of Constitution increments and only the movement-speed part of Metabolism increments).
+/// An Enhanced Constitution Recruit, of the other line, doesn't change.
 #[test]
 fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_too() {
     let (mut t, _) = staffed(6);
@@ -143,7 +142,7 @@ fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_
     assert_eq!((damage, firing), (militant.0, militant.1), "the Militant's weapon");
 }
 
-/// "every unit that has that Augmentation": held ones too. The Temple's six staff, Enhanced Constitution Recruits at
+/// Every unit that has that Augmentation: held ones too. The Temple's six staff, Enhanced Constitution Recruits at
 /// 60/60, are 80/80 once their own research is done, and an Enhanced Constitution Recruit hurt and then sent into an
 /// Armory (3) of player 1's comes out of it later with its HP 20 up and its damage kept.
 #[test]
@@ -178,9 +177,8 @@ fn held_units_take_the_new_amounts_too() {
     assert_eq!(hp(&t, held), (left + 20.0, 80.0), "out, as it was");
 }
 
-/// "along with units augmented later": after Enhanced Constitution Level 1, an Altar's Enhanced Constitution order (25
-/// Space Crystals, 48 frames since design change 0391) on a Plain Recruit at full HP gives it +4 Constitution: it comes
-/// out at 80/80.
+/// Along with units augmented later: after Enhanced Constitution Level 1, an Altar's Enhanced Constitution order (25
+/// Space Crystals, 48 frames) on a Plain Recruit at full HP gives it +4 Constitution: it comes out at 80/80.
 #[test]
 fn a_unit_augmented_after_level_1_gets_its_amounts() {
     let altar = id(3);
@@ -212,11 +210,10 @@ fn a_unit_augmented_after_level_1_gets_its_amounts() {
     assert_eq!(hp(&t, recruit), (80.0, 80.0));
 }
 
-/// The Director's note on the same tick (plan decision T74: "the research level in effect at that moment" includes
-/// research finishing that frame; with fixed amounts either order gives the same): an Altar's Enhanced Constitution
-/// order on a hurt Plain Recruit (h/40) and Enhanced Constitution Level 1 finish in the same tick, 160 ticks after the
-/// research is queued: the order, 48 ticks long, is queued 112 ticks after it. The Recruit comes
-/// out with +4 Constitution, at 80 MaxHP, its HP 40 up.
+/// The same tick: the research level in effect at that moment includes research finishing that frame (with fixed
+/// amounts either order gives the same). An Altar's Enhanced Constitution order on a hurt Plain Recruit (h/40) and
+/// Enhanced Constitution Level 1 finish in the same tick, 160 ticks after the research is queued: the order, 48 ticks
+/// long, is queued 112 ticks after it. The Recruit comes out with +4 Constitution, at 80 MaxHP, its HP 40 up.
 #[test]
 fn an_augmentation_finishing_in_the_tick_level_1_completes_gets_level_1() {
     let altar = id(3);
@@ -257,11 +254,11 @@ fn an_augmentation_finishing_in_the_tick_level_1_completes_gets_level_1() {
     assert_eq!(hp(&t, recruit), (left + 40.0, 80.0), "+4 Constitution, its damage kept");
 }
 
-/// "**Speed and weapon** are read live through the accessors" (the Director's brief), so a level completing mid-move
-/// breaks nothing: an Enhanced Constitution Militant and an Improved Metabolism Militant walk east along the south of
-/// the map while Enhanced Constitution Level 1 and then Improved Metabolism Level 1 complete; `TestSim`'s invariants,
-/// I3 (a unit moves at most its speed a tick) among them, hold every tick, and each walks at its new speed from the
-/// tick after: the first 0.5 su a frame slower (3.5 to 3.0), the second 1 faster (5.0 to 6.0).
+/// Speed and weapon are read live through the accessors, so a level completing mid-move breaks nothing: an Enhanced
+/// Constitution Militant and an Improved Metabolism Militant walk east along the south of the map while Enhanced
+/// Constitution Level 1 and then Improved Metabolism Level 1 complete; `TestSim`'s invariants, I3 (a unit moves at most
+/// its speed a tick) among them, hold every tick, and each walks at its new speed from the tick after: the first 0.5 su
+/// a frame slower (3.5 to 3.0), the second 1 faster (5.0 to 6.0).
 #[test]
 fn walking_units_take_their_new_speed_from_the_next_tick() {
     let (mut t, _) = staffed(6);

@@ -1,7 +1,7 @@
-//! Design change 0440's Verification (`systems/units.md > UnitCollision > Ground Collision`, "Vehicles"): "the 'idle
-//! vehicle doesn't yield' rule covers WheeledVehicle, TrackedVehicle and the DrillUnit above ground (treads and wheels
-//! can't step sideways). The HoverVehicle still yields". Own Militants walk east along a lane, through the spot where
-//! an idle unit of their owner stands.
+//! The idle vehicle doesn't yield (`systems/units.md > UnitCollision > Ground Collision`, Vehicles): the rule covers
+//! WheeledVehicle, TrackedVehicle and the DrillUnit above ground, as treads and wheels can't step sideways, while the
+//! HoverVehicle still yields. Own Militants walk east along a lane, through the spot where an idle unit of their owner
+//! stands.
 
 use sc_sim::{MoveStatus, ObjectKind, SpawnAt, Vec2};
 
@@ -41,18 +41,17 @@ fn walk_through(kind: ObjectKind) -> (sc_sim::testing::TestSim, bool) {
     (t, budged)
 }
 
-/// "An idle Hand of Heaven in a lane: own infantry moving through go round it; it doesn't budge." The Militants walk
-/// into it and ask it to make way, as they would any idle unit of theirs; a TrackedVehicle doesn't yield, so they go
-/// round it, and it never moves nor turns.
+/// An idle Hand of Heaven in a lane: own infantry moving through go round it; it doesn't budge. The Militants walk into
+/// it and ask it to make way, as they would any idle unit of theirs; a TrackedVehicle doesn't yield, so they go round
+/// it, and it never moves nor turns.
 #[test]
 fn an_idle_hand_of_heaven_in_a_lane_stands_and_own_infantry_go_round_it() {
     let (t, budged) = walk_through(HAND);
     assert!(!budged, "it stood: at {}", t.pos(1));
 }
 
-/// "An idle Colonists Drone in a lane: it steps aside for own units." The same walk past an idle Drone, a
-/// HoverVehicle, which yields: it steps aside. (`gathering_pass_through.rs` has a gathering Drone of its owner bump
-/// into one too.)
+/// An idle Colonists Drone in a lane: it steps aside for own units. The same walk past an idle Drone, a HoverVehicle,
+/// which yields: it steps aside. (`gathering_pass_through.rs` has a gathering Drone of its owner bump into one too.)
 #[test]
 fn an_idle_drone_in_a_lane_steps_aside_for_own_units() {
     let (t, budged) = walk_through(DRONE);

@@ -1,11 +1,10 @@
 //! The Peacekeeper's Riot Shield (`factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`;
-//! `sc_sim::riot_shield`): an ability command raises and lowers it, each taking the toggle time, and while it is up
-//! the Peacekeeper moves at half speed, never attacks (no new Attack orders, no auto-targeting, on Hold Position
-//! neither) and takes half the damage before armor, from every side. The toggle keeps the unit's orders
-//! (`orders_kept`, design changes 0150 and 0151). Shield down and shield up are two unit types, Peacekeeper and
-//! Peacekeeper (Shielded), and the toggle has its window (`toggle`, design changes 0171 to 0174). The gate checks
-//! the command. A game saved mid-toggle, and a replay, play on the same. That an idle unit with its shield up still
-//! yields is tested with the other yielding rules, in `movement_yield.rs`.
+//! `sc_sim::riot_shield`): an ability command raises and lowers it, each taking the toggle time, and while it is up the
+//! Peacekeeper moves at half speed, never attacks (no new Attack orders, no auto-targeting, on Hold Position neither)
+//! and takes half the damage before armor, from every side. The toggle keeps the unit's orders (`orders_kept`). Shield
+//! down and shield up are two unit types, Peacekeeper and Peacekeeper (Shielded), and the toggle has its window
+//! (`toggle`). The gate checks the command. A game saved mid-toggle, and a replay, play on the same. That an idle unit
+//! with its shield up still yields is tested with the other yielding rules, in `movement_yield.rs`.
 //!
 //! Every `TestSim` checks the invariants I1–I7 and V1 after each tick.
 
@@ -22,7 +21,7 @@ const P2: PlayerId = PlayerId(2);
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 const SHIELDED: ObjectKind = ObjectKind::PeacekeeperShielded;
 const GUARD: ObjectKind = ObjectKind::Guard;
-/// The toggle time, ticks (`> Toggle time`: "6 frames (0.375 s), placeholder", design change 0174).
+/// The toggle time, ticks (`> Toggle time`: 6 frames (0.375 s), a placeholder).
 const T: Tick = RIOT_SHIELD_TOGGLE_TICKS;
 
 const RAISE: Ability = Ability::RiotShield { raise: true };
@@ -122,11 +121,10 @@ fn attack_order(units: &[u32], target: u32, queue: bool) -> PlayerCommand {
     }
 }
 
-/// `> Toggle time`: raised in tick `t`, the shield is up at the end of tick `t + T − 1`; lowered, down after as
-/// long. The unit is a Peacekeeper (Shielded) from the raise's press, a Peacekeeper from the lowering's (design
-/// changes 0173 and 0198), and slow from the start of the raise to the end of the lowering (design change
-/// 0171: "While raising **or** lowering, the Peacekeeper moves at half speed"). A second raise changes nothing, and
-/// a lowering half-way up turns back from there.
+/// `> Toggle time`: raised in tick `t`, the shield is up at the end of tick `t + T − 1`; lowered, down after as long.
+/// The unit is a Peacekeeper (Shielded) from the raise's press, a Peacekeeper from the lowering's, and slow from the
+/// start of the raise to the end of the lowering (while raising or lowering, the Peacekeeper moves at half speed). A
+/// second raise changes nothing, and a lowering half-way up turns back from there.
 #[test]
 fn raising_and_lowering_take_the_toggle_time() {
     let mut t = spawned(&[(PK, P1, Vec2::new(300.0, 300.0))], false);
@@ -166,10 +164,10 @@ fn raising_and_lowering_take_the_toggle_time() {
     assert_eq!(mode(t.step()), (ShieldMode::Lowered, PK, 4.0));
 }
 
-/// `> Riot Shield`: "MaxSpeed is halved (4 → 2 space units/frame)". Raised in the tick its move is ordered, a
-/// Peacekeeper walks 2 su a tick, a Peacekeeper (Shielded) at its own MaxSpeed; lowered in tick 12, a Peacekeeper
-/// again, it walks on at half speed while the shield comes down, and 4 again from tick
-/// 12 + T − 1 on. The shield doesn't touch its order.
+/// `> Riot Shield`: MaxSpeed is halved (4 → 2 space units/frame). Raised in the tick its move is ordered, a Peacekeeper
+/// walks 2 su a tick, a Peacekeeper (Shielded) at its own MaxSpeed; lowered in tick 12, a Peacekeeper again, it walks
+/// on at half speed while the shield comes down, and 4 again from tick 12 + T − 1 on. The shield doesn't touch its
+/// order.
 #[test]
 fn a_raised_shield_halves_the_speed() {
     let mut t = spawned(&[(PK, P1, Vec2::new(100.0, 300.0))], false);
@@ -193,13 +191,12 @@ fn a_raised_shield_halves_the_speed() {
     );
 }
 
-/// `> Riot Shield`: "Incoming damage is halved — a 50% pre-armor reduction (step 1 of systems/combat.md >
-/// DamageModifierOrder), multiplying with other pre-armor reductions. The reduction applies to damage from all
-/// directions." A Peacekeeper's hit (Damage 10) on a Peacekeeper (PointArmor 1) takes 9; on a raised shield
-/// 10 × 0.5 − 1 = 4, from either side; on a raised shield on Rugged ground 10 × 0.5 × 0.5 − 1 = 1.5. Ordered in
-/// tick 10, the attackers hit in ticks 12 and 29 (a cycle is 17 ticks). A shield on its way up doesn't protect yet
-/// (design change 0171: "only once the shield is fully up"): raised in tick 11, unit 6 takes 9 in tick 12 and 4 a
-/// cycle later.
+/// `> Riot Shield`: incoming damage is halved, a 50% pre-armor reduction (step 1 of `systems/combat.md >
+/// DamageModifierOrder`), multiplying with other pre-armor reductions, from all directions. A Peacekeeper's hit (Damage
+/// 10) on a Peacekeeper (PointArmor 1) takes 9; on a raised shield 10 × 0.5 − 1 = 4, from either side; on a raised
+/// shield on Rugged ground 10 × 0.5 × 0.5 − 1 = 1.5. Ordered in tick 10, the attackers hit in ticks 12 and 29 (a cycle
+/// is 17 ticks). A shield on its way up doesn't protect yet, only once it is fully up: raised in tick 11, unit 6 takes
+/// 9 in tick 12 and 4 a cycle later.
 #[test]
 fn a_raised_shield_halves_the_damage_before_the_armor() {
     let mut t = spawned(
@@ -230,10 +227,10 @@ fn a_raised_shield_halves_the_damage_before_the_armor() {
     assert_eq!(hits_on(&t, 6), [(12, 9.0), (29, 4.0)], "only once it is up");
 }
 
-/// `> Riot Shield`: "Attack orders are not possible: the player must lower the shield before ordering an attack."
-/// The gate takes no Attack order for a Peacekeeper (Shielded), its shield up or on its way up, queued or not; in a
-/// group, the others take it. A move, an AttackMove or a Patrol it does take. Lowered, it is a Peacekeeper again,
-/// which takes one from the press on (design change 0202: "accepted and held"; `target`).
+/// `> Riot Shield`: attack orders are not possible, the player must lower the shield before ordering an attack. The
+/// gate takes no Attack order for a Peacekeeper (Shielded), its shield up or on its way up, queued or not; in a group,
+/// the others take it. A move, an AttackMove or a Patrol it does take. Lowered, it is a Peacekeeper again, which takes
+/// one from the press on (an Attack is accepted and held; `target`).
 #[test]
 fn no_attack_orders_with_the_shield_up() {
     let mut t = spawned(
@@ -284,11 +281,10 @@ fn no_attack_orders_with_the_shield_up() {
     assert_eq!(validate(&t, &attack_order(&[1], 3, false)), Ok(()));
 }
 
-/// `> Riot Shield`: "The Peacekeeper does not auto-target enemies while the shield is up", idle or on Hold Position.
-/// Two Peacekeepers of player 1, one idle and one holding, stand in range of a Peacekeeper of player 2, all three
-/// shields raised as they arrive: nobody fires. Player 1 lowers its shields in tick 61: down in tick 61 + T − 1,
-/// they acquire the enemy at once and hit two ticks later (Aim 2, Firing 1). The enemy's shield stays up, and it
-/// never fires back.
+/// `> Riot Shield`: the Peacekeeper does not auto-target enemies while the shield is up, idle or on Hold Position. Two
+/// Peacekeepers of player 1, one idle and one holding, stand in range of a Peacekeeper of player 2, all three shields
+/// raised as they arrive: nobody fires. Player 1 lowers its shields in tick 61: down in tick 61 + T − 1, they acquire
+/// the enemy at once and hit two ticks later (Aim 2, Firing 1). The enemy's shield stays up, and it never fires back.
 #[test]
 fn no_auto_targeting_with_the_shield_up() {
     let mut t = spawned(

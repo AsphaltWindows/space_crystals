@@ -64,10 +64,9 @@ const BUILDERS: usize = 3;
 const MILITANTS: usize = 2;
 
 /// The GDO (`testing::build_order`): player 1's line in the golden game `gdo_opening` (`tests/golden/gdo.rs`), the
-/// fastest clean Barracks (`factions/gdo/economy.md > Starting Conditions > Opening Economy Baseline`: "Plate,
-/// Generator, Generator, Barracks"), each building placed at the first spot the placement check takes
-/// (`build_order::first_spot`); then [`PEACEKEEPERS`] Peacekeepers, with no rally point, so that they stay by the
-/// Barracks.
+/// fastest clean Barracks (`factions/gdo/economy.md > Starting Conditions > Opening Economy Baseline`), each building
+/// placed at the first spot the placement check takes (`build_order::first_spot`); then [`PEACEKEEPERS`] Peacekeepers,
+/// with no rally point, so that they stay by the Barracks.
 pub fn gdo(_: &Sim, player: PlayerId) -> Box<dyn Opening> {
     let buildings = [
         Order::new(ExtractionFacility, ExtractionPlate),
@@ -125,11 +124,9 @@ impl Opening for Colonists {
 /// [`AGENTS`] more; the Tunnel expands an Optics Lab at [`expansion_site`], and the Hideout then trains [`GUARDS`]
 /// Guards, which wait in the Tunnel Network ([`SyndicateOpening`]).
 ///
-/// Three Agents on one crystal hatch, its saturation, and no more: as built, four or more whose
-/// patch lies to the side of the hatch can gridlock beside it for good, and the income stops (Q0109, whose first step,
-/// design change 0315, is built and doesn't end it; `docs/playtest/m4.md > Known issues (from the M4 QA, not fixed
-/// yet)`: "Three Agents a hatch, the design's saturation, never jammed"). So this line keeps to three, as
-/// `tests/syndicate_soak.rs` does.
+/// Three Agents on one crystal hatch, its saturation, and no more: as built, four or more whose patch lies to the side
+/// of the hatch can gridlock beside it for good, and the income stops (a known issue, `docs/playtest/m4.md > Known
+/// issues (from the M4 QA, not fixed yet)`). So this line keeps to three, as `tests/syndicate_soak.rs` does.
 pub fn syndicate(sim: &Sim, player: PlayerId) -> Box<dyn Opening> {
     let mut line = Syndicate::new(BuildOrder::new(player).track(vec![Order::new(Hideout, Agent); AGENTS]))
         .after(OpticsLab, vec![Order::new(Hideout, Guard); GUARDS]);
@@ -148,8 +145,9 @@ pub fn syndicate(sim: &Sim, player: PlayerId) -> Box<dyn Opening> {
 }
 
 /// [`syndicate`]'s line, and the Hideout's rally point cleared as the first Guard is ordered (the producer itself as
-/// the target clears it, design change 0086), so that the Guards stay in the Tunnel Network rather than join the
-/// Agents at their patch, as `testing::syndicate::skirmish` keeps its Guards.
+/// the
+/// target clears it), so that the Guards stay in the Tunnel Network rather than join the Agents at their patch, as
+/// `testing::syndicate::skirmish` keeps its Guards.
 struct SyndicateOpening {
     player: PlayerId,
     line: Syndicate,
@@ -185,10 +183,11 @@ impl Opening for SyndicateOpening {
 }
 
 /// The Cults (`testing::cults`): player 1's line in the golden game `cults_opening` (`testing::cults::skirmish`), cut
-/// down to what any map gives: the Recruits dealt to the [`SEATED`] patches nearest the starting Storage, edge to
-/// edge, [`PER_PATCH`] to a patch (within the design's 4–5 Recruits a 2-tile face, design change 0320); an Armory at
-/// [`armory_site`], built by the [`BUILDERS`] Recruits nearest it, which go back to their patches after; and
-/// [`MILITANTS`] Militants of the Recruits without a seat, which stay by the Armory (no rally point).
+/// down to what any map gives: the Recruits dealt to the [`SEATED`] patches nearest the starting Storage, edge to edge,
+/// [`PER_PATCH`] to a patch (within the design's 4–5 Recruits a 2-tile face); an Armory at [`armory_site`], built by
+/// the
+/// [`BUILDERS`] Recruits nearest it, which go back to their patches after; and [`MILITANTS`] Militants of the Recruits
+/// without a seat, which stay by the Armory (no rally point).
 pub fn cults(sim: &Sim, player: PlayerId) -> Box<dyn Opening> {
     cults_training(sim, player, MILITANTS)
 }

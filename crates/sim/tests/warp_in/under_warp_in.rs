@@ -4,10 +4,10 @@
 
 use super::*;
 
-/// Design change 0116 ("Production, drop-off, research and abilities start at completion"; "A Drone can't deliver to
-/// an Egress Node under Warp In"): an Egress Node being warped in takes no drop-off. Player 1's Drone 6 can't be sent to it, nor given it as its AssignedDropOff
-/// ([`Reject::NotDropOff`]); sent to gather patch 7 next to it, it mines a load and, with no drop-off to go back to,
-/// idles with it (question Q0037 point 8). Once the node is complete, it delivers there.
+/// Production, drop-off, research and abilities start at completion; a Drone can't deliver to an Egress Node under Warp
+/// In: an Egress Node being warped in takes no drop-off. Player 1's Drone 6 can't be sent to it, nor given it as its
+/// AssignedDropOff ([`Reject::NotDropOff`]); sent to gather patch 7 next to it, it mines a load and, with no drop-off
+/// to go back to, idles with it. Once the node is complete, it delivers there.
 #[test]
 fn an_egress_node_being_warped_in_takes_no_drop_off() {
     let mut t = base()
@@ -57,11 +57,10 @@ fn an_egress_node_being_warped_in_takes_no_drop_off() {
     assert!(delivered, "delivered at the complete Egress Node");
 }
 
-/// Design change 0112's Verification: "Warp In a building: available capacity doesn't dip during the Warp In"
-/// (`factions/colonists/economy.md > Beacon Capacity Retention`: "A building being warped in keeps providing 5";
-/// `Sim::army_cap`). Player 1's two Beacons provide 10, all the way through a Robo Portal's Warp In on Beacon 1 and
-/// after it. And the plan's acceptance, "Destroyed mid-Warp-In": a Bio Portal being warped in on Beacon 1 that is
-/// removed takes its 5 with it.
+/// Warp In a building: available capacity doesn't dip during the Warp In (`factions/colonists/economy.md > Beacon
+/// Capacity Retention`: a building being warped in keeps providing 5; `Sim::army_cap`). Player 1's two Beacons provide
+/// 10, all the way through a Robo Portal's Warp In on Beacon 1 and after it. And destroyed mid-Warp-In: a Bio Portal
+/// being warped in on Beacon 1 that is removed takes its 5 with it.
 #[test]
 fn a_building_being_warped_in_keeps_providing_beacon_capacity() {
     let available = |t: &TestSim| t.sim().army_cap(P1).map(|cap| cap.available);
@@ -85,9 +84,9 @@ fn a_building_being_warped_in_keeps_providing_beacon_capacity() {
     assert_eq!(available(&t), Some(5), "destroyed mid-Warp-In: 5 fewer");
 }
 
-/// Design change 0113 ("A Beacon under deployment and a building under Warp In are structures and keep their owner
-/// undefeated", `core/game_rules.md > Defeat Condition`): player 1's only structure, a Beacon warping in an Egress
-/// Node, keeps them in the game all the way through the Warp In and after it.
+/// A Beacon under deployment and a building under Warp In are structures and keep their owner undefeated
+/// (`core/game_rules.md > Defeat Condition`): player 1's only structure, a Beacon warping in an Egress Node, keeps them
+/// in the game all the way through the Warp In and after it.
 #[test]
 fn a_building_being_warped_in_keeps_its_owner_undefeated() {
     let mut t = colonists(ScenarioBuilder::new(&flat(24, 16)))
@@ -104,10 +103,10 @@ fn a_building_being_warped_in_keeps_its_owner_undefeated() {
     assert_eq!(t.sim().outcome(), None);
 }
 
-/// Design change 0115 ("A building destroyed mid-Warp-In refunds nothing; Beacon and cost are both lost"), and the
-/// trap it names: a Robo Portal and a Bio Portal are producers from their first frame, yet the refunds of a destroyed
-/// producer find nothing to give back. Each portal, warping in on Beacon 1, is destroyed
-/// by player 2's six Peacekeepers; player 1's bank stays as the Warp In left it, and no refund event is sent.
+/// A building destroyed mid-Warp-In refunds nothing; Beacon and cost are both lost. The trap: a Robo Portal and a Bio
+/// Portal are producers from their first frame, yet the refunds of a destroyed producer find nothing to give back. Each
+/// portal, warping in on Beacon 1, is destroyed by player 2's six Peacekeepers; player 1's bank stays as the Warp In
+/// left it, and no refund event is sent.
 #[test]
 fn a_portal_destroyed_mid_warp_in_refunds_nothing() {
     for (kind, cost, frames) in [(RoboPortal, 250, 640), (BioPortal, 150, 480)] {
@@ -142,11 +141,10 @@ fn a_portal_destroyed_mid_warp_in_refunds_nothing() {
     }
 }
 
-/// The plan's acceptance, "Destroyed mid-Warp-In" (`factions/colonists/economy.md > Vulnerability`: "If destroyed
-/// mid-Warp-In, the Beacon is destroyed along with it"): the object is removed through the normal path with no refund,
-/// and its owner, for whom it was the last structure, stays in the game until then and is
-/// defeated in the same tick (`core/game_rules.md > Defeat Condition`, design change 0113): player 2's Peacekeepers
-/// destroy player 1's only structure, a Beacon warping in an Egress Node.
+/// Destroyed mid-Warp-In (`factions/colonists/economy.md > Vulnerability`: the Beacon is destroyed along with it): the
+/// object is removed through the normal path with no refund, and its owner, for whom it was the last structure, stays
+/// in the game until then and is defeated in the same tick (`core/game_rules.md > Defeat Condition`): player 2's
+/// Peacekeepers destroy player 1's only structure, a Beacon warping in an Egress Node.
 #[test]
 fn a_destroyed_warp_in_is_lost_and_its_last_structure_defeats_its_owner() {
     let mut builder = colonists(ScenarioBuilder::new(&flat(24, 16)))

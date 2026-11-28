@@ -1,5 +1,5 @@
 //! The Eject command and the exit path (`factions/syndicate/tunnel_menus.md > EjectMenu`, `> Tunnel > SymmetryType -
-//! ABCD`; design changes 0248, 0250 and 0251).
+//! ABCD`).
 
 use sc_sim::defs::TRANSIT_DELAY_TICKS;
 use sc_sim::scenario::BuildingOrientation;
@@ -30,10 +30,10 @@ fn guards_inside(t: &mut TestSim, count: u32) -> Vec<ObjectId> {
     guards
 }
 
-/// Design change 0248's Verification: "Ejected units come out of the half of Side A nearer the crystal hatch." In
-/// each of the Tunnel's 8 orientations ("Both turn and flip with the Tunnel") a Guard goes in by the half nearer Side
-/// D and comes out on the half nearer Side B, its box against the wall, then walks 1 grid unit straight out and idles
-/// (design change 0288's Verification: "Eject without a rally: the Guard stops 1 GU out").
+/// Ejected units come out of the half of Side A nearer the crystal hatch. In each of the Tunnel's 8 orientations (both
+/// turn and flip with the Tunnel) a Guard goes in by the half nearer Side D and comes out on the half nearer Side B,
+/// its box against the wall, then walks 1 grid unit straight out and idles (an eject without a rally: the Guard stops 1
+/// GU out).
 #[test]
 fn units_go_in_nearer_d_and_come_out_nearer_b_in_every_orientation() {
     for rotation in [Rotation::R0, Rotation::R90, Rotation::R180, Rotation::R270] {
@@ -92,12 +92,11 @@ fn units_go_in_nearer_d_and_come_out_nearer_b_in_every_orientation() {
     }
 }
 
-/// Design change 0250's Verification ("Ejecting 10 Guards: they stream out continuously") and the plan's "Five
-/// ejects at one Tunnel", as 0250 changed it: no minimum gap, "the exit rate is set by unit speed and size". Each
-/// Guard appears on the exit spot as soon as the one before has walked off it: 36 su at 5 su a tick, 8 ticks, while
-/// the way out is free. With no rally point each "walks about 1 grid unit straight out of Side A and idles", so the
-/// later ones find the earlier ones standing there, which step aside for them (friendly yielding): the stream goes
-/// on, a little slower.
+/// Ejecting 10 Guards: they stream out continuously, with no minimum gap, as the exit rate is set by unit speed and
+/// size. Each Guard appears on the exit spot as soon as the one before has walked off it: 36 su at 5 su a tick, 8
+/// ticks, while the way out is free. With no rally point each walks about 1 grid unit straight out of Side A and idles,
+/// so the later ones find the earlier ones standing there, which step aside for them (friendly yielding): the stream
+/// goes on, a little slower.
 #[test]
 fn ten_guards_stream_out_of_the_exit_path() {
     let mut t = base().start();
@@ -109,7 +108,7 @@ fn ten_guards_stream_out_of_the_exit_path() {
     }
     run_checked(&mut t, tick + 120);
     let out = exits(&t, T1);
-    // In the order they went in (the one inside longest first, design change 0251).
+    // In the order they went in (the one inside longest first).
     let order: Vec<ObjectId> = out.iter().map(|&(_, unit)| unit).collect();
     let went_in: Vec<ObjectId> = entries(&t).iter().map(|&(_, unit)| unit).collect();
     assert_eq!(order, went_in);
@@ -133,9 +132,8 @@ fn ten_guards_stream_out_of_the_exit_path() {
     assert!(inside(&t).is_empty());
 }
 
-/// The plan's acceptance for Eject and design change 0250: "If that spot is blocked (by any unit or structure), the
-/// next unit waits until it clears; no other spot is tried." A unit parked on the exit spot holds the queue until it
-/// moves; one parked elsewhere along Side A doesn't.
+/// If the exit spot is blocked (by any unit or structure), the next unit waits until it clears; no other spot is tried.
+/// A unit parked on the exit spot holds the queue until it moves; one parked elsewhere along Side A doesn't.
 #[test]
 fn a_unit_on_the_exit_spot_holds_the_queue_until_it_moves() {
     let mut t = base().start();
@@ -161,8 +159,7 @@ fn a_unit_on_the_exit_spot_holds_the_queue_until_it_moves() {
     assert!(t.sim().object(T1).unwrap().tunnel.as_ref().unwrap().eject.is_empty());
 }
 
-/// Design change 0251's Verification: "With two Guards inside (one entered 30 s ago, one 5 s ago), ejecting a Guard
-/// brings out the one that entered first."
+/// With two Guards inside (one entered 30 s ago, one 5 s ago), ejecting a Guard brings out the one that entered first.
 #[test]
 fn the_unit_inside_longest_comes_out_first() {
     let mut t = base().start();
@@ -184,8 +181,8 @@ fn the_unit_inside_longest_comes_out_first() {
     assert_eq!(inside(&t), [id(2)]);
 }
 
-/// `> EjectMenu`: "each click reserves a specific unit (the tile's count drops at the click);
-/// the queue can't be cancelled; if the Tunnel is destroyed with a queue, the queued units stay in the network".
+/// `> EjectMenu`: each click reserves a specific unit (the tile's count drops at the click); the queue can't be
+/// cancelled; if the Tunnel is destroyed with a queue, the queued units stay in the network.
 #[test]
 fn a_click_reserves_a_unit_and_a_destroyed_tunnel_frees_it() {
     let mut t = base().spawn(TUNNEL, Some(P1), tile(22, 2)).start(); // 2
@@ -216,8 +213,8 @@ fn a_click_reserves_a_unit_and_a_destroyed_tunnel_frees_it() {
     assert_eq!((count(&t), inside(&t)), (1, vec![guards[1]]));
 }
 
-/// The gate for an Eject: the player's own Tunnel in operation, whose tier lets the kind out (the plan's tiers: a
-/// vehicle "is refused [...] Eject at a Tier 1 Tunnel, and allowed at Tier 2").
+/// The gate for an Eject: the player's own Tunnel in operation, whose tier lets the kind out (a vehicle is refused an
+/// Eject at a Tier 1 Tunnel, and allowed at Tier 2).
 #[test]
 fn the_gate_takes_an_eject_by_the_tunnels_owner_and_tier() {
     let mut t = base()

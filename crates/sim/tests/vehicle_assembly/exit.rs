@@ -1,9 +1,8 @@
-//! The Bike's way out of the network and back in (`factions/syndicate/tunnels.md > Tunnel Network`: "Tier 2+: Vehicles
-//! (Wheeled, Tracked, Drill, Hover Vehicle, Mech)"; `factions/syndicate/tunnel_menus.md > EjectMenu`, design changes
-//! 0250 and 0251; plan decision T100): only a Tier 2+ Tunnel lets it out, at the exit path's spot just outside Side A,
-//! facing out, its box turned with it, whichever way the Tunnel is turned; and it walks back in through the entry path.
-//! The 72 × 48 box of slice M6-ST1's Transport is the sim's own test (`sim/network/tests.rs`), since only a test can
-//! give a ground vehicle that box.
+//! The Bike's way out of the network and back in (`factions/syndicate/tunnels.md > Tunnel Network`: Tier 2+ Tunnels
+//! take vehicles (Wheeled, Tracked, Drill, Hover Vehicle, Mech); `factions/syndicate/tunnel_menus.md > EjectMenu`):
+//! only a Tier 2+ Tunnel lets it out, at the exit path's spot just outside Side A, facing out, its box turned with it,
+//! whichever way the Tunnel is turned; and it walks back in through the entry path. The 72 × 48 box of the Transport is
+//! the sim's own test (`sim/network/tests.rs`), since only a test can give a ground vehicle that box.
 
 use sc_sim::{MoveStatus, Rotation, math};
 
@@ -38,12 +37,11 @@ fn overlaps_a_unit(t: &TestSim, unit: ObjectId) -> bool {
     (t.sim().objects()).any(|o| o.id != unit && o.mover.is_some() && Shape::of(o).overlaps(&own))
 }
 
-/// Design change 0250 ("Each unit appears at the exit path's spot just outside Side A") for a vehicle, in the four
-/// rotations of the Tunnel (plan decision T100: "out of a Tier 2+ Tunnel's Side A exit path"): a Bike ejected comes out
-/// facing out of Side A, its 56 × 32 Silhouette turned with it, so 56 su deep out of the side and 32 su
-/// along it, its box against the wall, a sixty-fourth of a su clear of the footprint, on the exit path's spot. It then
-/// drives 1 grid unit straight out (`factions/syndicate/tunnel_menus.md > EjectMenu`: "with no rally point, a unit
-/// walks about 1 grid unit straight out of Side A and idles"), never turning.
+/// Each unit appears at the exit path's spot just outside Side A (`factions/syndicate/tunnel_menus.md > EjectMenu`),
+/// for a vehicle too, in the four rotations of the Tunnel: a Bike ejected comes out facing out of Side A, its 56 × 32
+/// Silhouette turned with it, so 56 su deep out of the side and 32 su along it, its box against the wall, a
+/// sixty-fourth of a su clear of the footprint, on the exit path's spot. It then drives 1 grid unit straight out (with
+/// no rally point, a unit walks about 1 grid unit straight out of Side A and idles), never turning.
 #[test]
 fn a_bike_comes_out_of_side_a_facing_out_whichever_way_the_tunnel_faces() {
     let mut ways = Vec::new();
@@ -100,12 +98,11 @@ fn a_bike_comes_out_of_side_a_facing_out_whichever_way_the_tunnel_faces() {
     );
 }
 
-/// `factions/syndicate/units/assault_bike.md`: "UnitBase - WheeledVehicle (exits only through Tier 2+ Tunnels)"
-/// (`factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`: "Tier 2+: Vehicles";
-/// `factions/syndicate/tunnel_menus.md > EjectMenu`: "Unit types whose base category exceeds this Tunnel's tier are
-/// [...] disabled"). With a Bike inside, player 1's second Tunnel (5), at Tier 1, refuses its Eject
-/// ([`Reject::NoTransit`]) and lets nothing out when sent one anyway, and refuses a Bike's Enter, where the Tier 2
-/// Tunnel takes both: the Bike comes out of it.
+/// `factions/syndicate/units/assault_bike.md`: UnitBase is WheeledVehicle, which exits only through Tier 2+ Tunnels
+/// (`factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`; `factions/syndicate/tunnel_menus.md >
+/// EjectMenu`: unit types whose base category exceeds this Tunnel's tier are disabled). With a Bike inside, player 1's
+/// second Tunnel (5), at Tier 1, refuses its Eject ([`Reject::NoTransit`]) and lets nothing out when sent one anyway,
+/// and refuses a Bike's Enter, where the Tier 2 Tunnel takes both: the Bike comes out of it.
 #[test]
 fn only_a_tier_2_tunnel_lets_a_bike_out() {
     let mut t = started(
@@ -145,12 +142,12 @@ fn only_a_tier_2_tunnel_lets_a_bike_out() {
     assert_eq!(gate(&t, P1, order(&[bike], OrderKind::Enter(T1))), Ok(()));
 }
 
-/// The plan's acceptance, "From a Tier 2 Tunnel, five queued Bikes come out of the exit path without overlapping", by
-/// the Vehicle Assembly's rally point on the surface (`factions/syndicate/structures/README.md > Tunnel Expansions >
-/// Rally Point Behavior`: "Unit auto-ejects from the parent Tunnel (Side A) and moves to the rally point"): five Bikes
-/// queued at once come out one by one, each in the tick it is finished, 240 frames apart, on the exit path's spot,
-/// overlapping no unit, and drive to the rally point north of the Tunnel, where they stop one behind another, none
-/// left in the network or on the spot.
+/// From a Tier 2 Tunnel, five queued Bikes come out of the exit path without overlapping, by the Vehicle Assembly's
+/// rally point on the surface (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`:
+/// the unit auto-ejects from the parent Tunnel (Side A) and moves to the rally point): five Bikes queued at once come
+/// out one by one, each in the tick it is finished, 240 frames apart, on the exit path's spot, overlapping no unit, and
+/// drive to the rally point north of the Tunnel, where they stop one behind another, none left in the network or on the
+/// spot.
 #[test]
 fn five_bikes_trained_with_a_surface_rally_come_out_one_by_one() {
     let mut t = assembly();
@@ -186,10 +183,10 @@ fn five_bikes_trained_with_a_surface_rally_come_out_one_by_one() {
     }
 }
 
-/// Five Bikes ejected at once (`factions/syndicate/tunnel_menus.md > EjectMenu`: "Ejected units are queued"; design
-/// change 0250: "If that spot is blocked [...], the next unit waits until it clears"), each sent on by its player as it
-/// comes out: they come out one by one, in the order they went in ("the one that has been inside the network longest",
-/// design change 0251), each on the exit path's spot once the one before has driven off it, overlapping no unit.
+/// Five Bikes ejected at once (`factions/syndicate/tunnel_menus.md > EjectMenu`: ejected units are queued; if the exit
+/// spot is blocked, the next unit waits until it clears), each sent on by its player as it comes out: they come out one
+/// by one, in the order they went in (the one that has been inside the network longest), each on the exit path's spot
+/// once the one before has driven off it, overlapping no unit.
 #[test]
 fn five_ejected_bikes_come_out_one_by_one_as_each_is_sent_on() {
     let mut t = assembly();
@@ -220,15 +217,14 @@ fn five_ejected_bikes_come_out_one_by_one_as_each_is_sent_on() {
     );
 }
 
-/// The brief's question about design change 0440 (`systems/units.md`: an idle wheeled or tracked vehicle doesn't make
-/// way), for the Director: five Bikes ejected at once with no order, as the EjectMenu leaves them
-/// (`factions/syndicate/tunnel_menus.md > EjectMenu`: "with no rally point, a unit walks about 1 grid unit straight out
-/// of Side A and idles"). The first comes out and parks 1 grid unit out, idle; the second comes out behind it once its
-/// box is off the spot, and heads for the same 1 grid unit out, which the first holds and never gives up: it stops
-/// short behind it ("arrived", the occupied-target rule), its box still over the exit path's spot. The spot never
-/// clears: the other three wait in the queue for good, in the network. Only the player can free the path, by moving the
-/// two on: then the third comes out. (Design change 0446 gave the Chop Shop and the Factory a default rally point for
-/// this, and left the Syndicate's Tunnels out.)
+/// An idle wheeled or tracked vehicle doesn't make way (`systems/units.md`), so, as a question for the Director: five
+/// Bikes ejected at once with no order, as the EjectMenu leaves them (`factions/syndicate/tunnel_menus.md > EjectMenu`:
+/// with no rally point, a unit walks about 1 grid unit straight out of Side A and idles). The first comes out and parks
+/// 1 grid unit out, idle; the second comes out behind it once its box is off the spot, and heads for the same 1 grid
+/// unit out, which the first holds and never gives up: it stops short behind it (arrived, by the occupied-target rule),
+/// its box still over the exit path's spot. The spot never clears: the other three wait in the queue for good, in the
+/// network. Only the player can free the path, by moving the two on: then the third comes out. (The Chop Shop and the
+/// Factory have a default rally point for this; the Syndicate's Tunnels don't.)
 #[test]
 fn five_bikes_ejected_with_no_order_stall_the_exit_path_after_two() {
     let mut t = assembly();
@@ -268,11 +264,11 @@ fn five_bikes_ejected_with_no_order_stall_the_exit_path_after_two() {
     assert_eq!(exits(&t, T1)[2].1, bikes[2]);
 }
 
-/// "can only enter or exit the network through a Tunnel whose tier is sufficient for their unit base category"
-/// (`factions/syndicate/tunnels.md > Tunnel Network`), the way in (`systems/controls/commands.md > Enter`: "The unit
-/// walks to the structure's entrance side and goes inside"): a Bike north of the Tier 2 Tunnel, ordered in, drives
-/// into the entry path, its box turned with it (slice M5-V1: 56 su deep against the north-facing side), and goes into
-/// the network; and once the transit delay has passed it comes out again.
+/// Units can only enter or exit the network through a Tunnel whose tier is sufficient for their unit base category
+/// (`factions/syndicate/tunnels.md > Tunnel Network`), the way in being a walk to the structure's entrance side
+/// (`systems/controls/commands.md > Enter`): a Bike north of the Tier 2 Tunnel, ordered in, drives into the entry path,
+/// its box turned with it (56 su deep against the north-facing side), and goes into the network; and once the transit
+/// delay has passed it comes out again.
 #[test]
 fn a_bike_drives_into_a_tier_2_tunnel_through_the_entry_path() {
     let mut t = assembly();

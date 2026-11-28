@@ -1,15 +1,14 @@
-//! A Tunnel's Laser Turret (`factions/syndicate/structures/laser_turret.md > Construction`: "**By a Tunnel**: from the
-//! Tunnel's ExpandMenu, placed within that Tunnel's Tunnel Area like an expansion. It **uses the Tunnel's single
-//! operation slot**"; design changes 0267 and 0297), the only one there is ("**only Tunnels build turrets**", design
-//! change 0359), and what a turret takes of Tunnel Space (`> Pop-up turret`: "¼ Tunnel Space, subject to the rounding
-//! rule").
+//! A Tunnel's Laser Turret (`factions/syndicate/structures/laser_turret.md > Construction`): from the Tunnel's
+//! ExpandMenu, placed within that Tunnel's Tunnel Area like an expansion, using the Tunnel's single operation slot; the
+//! only one there is, as only Tunnels build turrets; and what a turret takes of Tunnel Space (`> Pop-up turret`: ¼
+//! Tunnel Space, subject to the rounding rule).
 
 use sc_sim::tunnel::Operation;
 use sc_sim::{ConstructionCommand, PlacementProblem, TileProblem, WholeProblem};
 
 use super::*;
 
-/// "Build time: 320 frames (20 s)".
+/// Build time: 320 frames (20 s).
 const FRAMES: u32 = 320;
 
 /// [`base`] started, player 1 with `crystals` Space Crystals from tick 1, which has run.
@@ -28,11 +27,10 @@ fn building(t: &TestSim) -> ObjectId {
     }
 }
 
-/// `factions/syndicate/tunnel_menus.md > ExpandMenu`: "The ExpandMenu also offers the **Laser Turret** (once the player
-/// owns an Optics Lab)"; "Cost: 100 Space Crystals (no Supplies)". The gate's answers short of the placement
-/// (`Sim::can_expand`, which the menu greys its tenth slot by), and the placement's: inside the Tunnel's area, on
-/// ground that is "**Buildable, flat and Drillable**" (design change 0358 point 3), clear of every
-/// structure, a unit over it or not.
+/// `factions/syndicate/tunnel_menus.md > ExpandMenu`: the ExpandMenu also offers the Laser Turret (once the player owns
+/// an Optics Lab), for 100 Space Crystals (no Supplies). The gate's answers short of the placement (`Sim::can_expand`,
+/// which the menu greys its tenth slot by), and the placement's: inside the Tunnel's area, on ground that is Buildable,
+/// flat and Drillable, clear of every structure, a unit over it or not.
 #[test]
 fn the_tunnel_builds_it_behind_an_optics_lab_inside_its_area() {
     // No Optics Lab: the Tunnel alone.
@@ -101,11 +99,11 @@ fn the_tunnel_builds_it_behind_an_optics_lab_inside_its_area() {
     );
 }
 
-/// Plan §3.3 S2's acceptance: "A turret from the ExpandMenu inside the area: 100 SC at placement, 320 ticks", and
-/// design change 0267's verification: "While a Tunnel builds a Laser Turret, its Expand and Upgrade are unavailable."
-/// The site is the Tunnel's one operation, underground and hidden from its first frame (`> Construction`: "The **site
-/// is hidden** like an expansion under construction"), at the ConstructionHP rule's 10%; it completes at the end of
-/// its 320th tick, a lowered turret, active in its Tunnel's area, and the slot is free again.
+/// A turret from the ExpandMenu inside the area costs 100 SC at placement and takes 320 ticks; while a Tunnel builds a
+/// Laser Turret, its Expand and Upgrade are unavailable. The site is the Tunnel's one operation, underground and hidden
+/// from its first frame (`factions/syndicate/structures/laser_turret.md > Construction`), at the ConstructionHP rule's
+/// 10%; it completes at the end of its 320th tick, a lowered turret, active in its Tunnel's area, and the slot is free
+/// again.
 #[test]
 fn it_takes_the_operation_slot_100_crystals_and_320_frames() {
     let mut t = started(base().spawn(GUARD, Some(P2), SpawnAt::Point(at(11, 8).center())), 1000);
@@ -117,7 +115,7 @@ fn it_takes_the_operation_slot_100_crystals_and_320_frames() {
     let o = object(&t, site);
     assert_eq!((o.kind, o.owner, o.is_site()), (TURRET, Some(P1), true));
     assert_eq!((o.popup, o.hp), (Some(PopUp::LOWERED), Some(30.0)));
-    // 0267: the slot is taken.
+    // The slot is taken.
     assert_eq!(gate(&t, P1, expand(8, 9)), Err(Reject::OperationUnderWay(T1)));
     assert_eq!(
         t.sim().can_expand(P1, T1, ObjectKind::Hideout),
@@ -150,8 +148,8 @@ fn it_takes_the_operation_slot_100_crystals_and_320_frames() {
     assert_eq!(crystals(&t, P1), 900);
 }
 
-/// `> Construction`: "**Cancelling** the site refunds **75%** (like an expansion)": by the Tunnel's X, and by the
-/// site's own Cancel Construction; the slot is free again.
+/// Cancelling the site refunds 75% (like an expansion; `factions/syndicate/structures/laser_turret.md > Construction`):
+/// by the Tunnel's X, and by the site's own Cancel Construction; the slot is free again.
 #[test]
 fn cancelling_its_site_refunds_75() {
     let mut t = started(base(), 1000);
@@ -176,15 +174,12 @@ fn cancelling_its_site_refunds_75() {
     assert_eq!(gate(&t, P1, expand(8, 8)), Ok(()));
 }
 
-/// `factions/syndicate/structures/laser_turret.md > Pop-up turret`: a turret "Occupies 1 grid unit of that Tunnel's
-/// tunnel-region, like an expansion, so it reduces Tunnel Space (¼ Tunnel Space, subject to the rounding rule in Tunnel
-/// Space)"; `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: "structures smaller than 2x2 ... only lower
-/// Tunnel Space when they push the unused total below the next multiple of 4". Plan §3.3 S2's acceptance: "Four
-/// pop-ups take 1."
+/// A turret takes a cell of its Tunnel's tunnel-region like an expansion, so it reduces Tunnel Space
+/// (`factions/syndicate/structures/laser_turret.md > Pop-up turret`; `factions/syndicate/tunnel_area_and_space.md >
+/// Tunnel Space`): four pop-ups take 1.
 ///
 /// The Tunnel's 48 cells less the Optics Lab's 4 leave 44, Tunnel Space 11. A Tunnel's turret takes its cell as its
-/// site starts, like an expansion (design changes 0254 and 0358 point 5: "**A turret site takes its Tunnel Space from
-/// the start of construction**"): 43 cells, 10. Three more turrets: 40 cells, still 10: four took 1. A fifth: 39, 9. A
+/// site starts, like an expansion: 43 cells, 10. Three more turrets: 40 cells, still 10: four took 1. A fifth: 39, 9. A
 /// turret outside the area (a debug placement) is inactive and takes nothing.
 #[test]
 fn four_popups_take_one_tunnel_space() {
@@ -215,9 +210,9 @@ fn four_popups_take_one_tunnel_space() {
     assert!(!t.sim().is_active_turret(object(&t, newest(&t))));
 }
 
-/// Design change 0359 (`> Construction`: "**only Tunnels build turrets**"): an Agent builds Tunnels alone. Player 1's
-/// Agent, with an Optics Lab and Space Crystals enough, has no turret to build: the gate refuses its Build of one, it
-/// has no ghost of one, and a turret has no Build price; the Tunnel's ExpandMenu takes it.
+/// Only Tunnels build turrets (`factions/syndicate/structures/laser_turret.md > Construction`): an Agent builds Tunnels
+/// alone. Player 1's Agent, with an Optics Lab and Space Crystals enough, has no turret to build: the gate refuses its
+/// Build of one, it has no ghost of one, and a turret has no Build price; the Tunnel's ExpandMenu takes it.
 #[test]
 fn no_agent_builds_a_turret() {
     let t = started(base().spawn(AGENT, Some(P1), SpawnAt::Point(at(12, 12).center())), 1000);

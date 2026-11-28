@@ -1,15 +1,13 @@
-//! The landing slots (`factions/gdo/structures/airfield.md > Aircraft Support`: "An Airfield has **4 landing slots**,
-//! one per possible assignment, so all of its aircraft can be landed at the same time"; "Landing and take-off: **16
-//! frames (1 s)** each (placeholder)") and the flight home that ends there (`systems/mechanics/aircraft_landing.md >
-//! Assigned base`: "**Return to Base** command: sends the aircraft to its assigned Airfield to land and rearm (hotkey
-//! **F**, placeholder). Right-clicking its own Airfield does the same").
+//! The landing slots (`factions/gdo/structures/airfield.md > Aircraft Support`): an Airfield has 4 landing slots, one
+//! per possible assignment, and landing and take-off take 16 frames each; and the flight home that ends there
+//! (`systems/mechanics/aircraft_landing.md > Assigned base`: Return to Base, hotkey F, or a right-click on its own
+//! Airfield).
 
 use super::*;
 
-/// The plan's acceptance, "Four Hornets out of ammo land on the 4 pads": four Hornets assigned to [`A`], landed there,
-/// fire their 5 missiles at the ground (each lifting off as its Attack Ground starts), fly home by themselves
-/// (`systems/mechanics/aircraft_landing.md > Assigned base`: "When an aircraft runs out of ammo, it automatically flies
-/// back to its assigned Airfield, lands and rearms"), and land on the 4 slots, one each, where they rearm and stay.
+/// Four Hornets out of ammo land on the 4 pads: four Hornets assigned to [`A`], landed there, fire their 5 missiles at
+/// the ground (each lifting off as its Attack Ground starts), fly home by themselves (`systems/mechanics/
+/// aircraft_landing.md > Assigned base`), and land on the 4 slots, one each, where they rearm and stay.
 #[test]
 fn four_hornets_out_of_ammo_land_on_the_four_slots() {
     let mut t = field(|builder| builder);
@@ -47,9 +45,9 @@ fn four_hornets_out_of_ammo_land_on_the_four_slots() {
     assert!(hornets.iter().all(|&n| home(t.sim(), n)), "they stay landed");
 }
 
-/// "Landing and take-off: **16 frames (1 s)** each": a Hornet assigned to [`A`] flies to its first slot, comes to rest
-/// over it (plan decision T88: "a HoverCraft brakes to a stop over its pad"), and lands there in 16 ticks, holding
-/// still; its flight home ends once it is down (it is full).
+/// Landing and take-off take 16 frames (1 s) each: a Hornet assigned to [`A`] flies to its first slot, comes to rest
+/// over it (a HoverCraft brakes to a stop over its pad), and lands there in 16 ticks, holding still; its flight home
+/// ends once it is down (it is full).
 #[test]
 fn a_hornet_lands_on_its_slot_in_16_ticks_holding_still() {
     let mut t = field(|builder| builder);
@@ -82,9 +80,9 @@ fn a_hornet_lands_on_its_slot_in_16_ticks_holding_still() {
     assert_eq!(t.pos(7), at);
 }
 
-/// "**Return to Base** command [...] (hotkey **F**, placeholder)" from anywhere: a Hornet of [`A`] with 3 missiles
-/// left, far off on the map, flies home on its F, lands on its slot and rearms. A right-click on its own Airfield
-/// gives it the same order. Given to it there, landed, the order lifts it off no more: it stays, the order over.
+/// Return to Base, from anywhere: a Hornet of [`A`] with 3 missiles left, far off on the map, flies home on its F,
+/// lands on its slot and rearms. A right-click on its own Airfield gives it the same order. Given to it there, landed,
+/// the order lifts it off no more: it stays, the order over.
 #[test]
 fn f_from_anywhere_flies_it_home_to_land_and_rearm_and_so_does_a_right_click() {
     let mut t = field(|builder| builder);
@@ -127,10 +125,10 @@ fn f_from_anywhere_flies_it_home_to_land_and_rearm_and_so_does_a_right_click() {
     assert_eq!(t.pos(7), at);
 }
 
-/// Design change 0466's Verification 3, "Right-click a different own Airfield that has room. The aircraft is reassigned
-/// and lands there" (`systems/mechanics/aircraft_landing.md > Assigned base`: "**Reassigning**"): a Hornet landed on
-/// [`A`] takes off on its right-click on player 1's other Airfield (5), a Rebase, which assigns it there as it is
-/// given; it flies there and lands on that Airfield's first slot, its north-west quarter's centre, home.
+/// Right-click a different own Airfield that has room: the aircraft is reassigned and lands there
+/// (`systems/mechanics/aircraft_landing.md > Assigned base`). A Hornet landed on [`A`] takes off on its right-click on
+/// player 1's other Airfield (5), a Rebase, which assigns it there as it is given; it flies there and lands on that
+/// Airfield's first slot, its north-west quarter's centre, home.
 #[test]
 fn a_right_click_on_another_own_airfield_reassigns_it_and_it_lands_there() {
     let mut t = field(|builder| builder);
@@ -157,10 +155,10 @@ fn a_right_click_on_another_own_airfield_reassigns_it_and_it_lands_there() {
     step_until(&mut t, 2, "home there", |sim| home(sim, hornet));
 }
 
-/// Out of the air units' separation (`movement::air`; `systems/mechanics/aircraft_landing.md > Landed aircraft
-/// (every archetype)`: "**Out of the air separation** while landed", design change 0465's Verification 4): a Hornet
-/// down on [`A`]'s first slot stays on it, still, while another flies straight over it, 10 su off its centre, well
-/// within their SeparationRadius of 56 su; and the one flying over isn't pushed off its line by it either.
+/// Out of the air units' separation (`movement::air`; `systems/mechanics/aircraft_landing.md > Landed aircraft (every
+/// archetype)`): a Hornet down on [`A`]'s first slot stays on it, still, while another flies straight over it, 10 su
+/// off its centre, well within their SeparationRadius of 56 su; and the one flying over isn't pushed off its line by
+/// it either.
 #[test]
 fn a_hornet_down_on_its_slot_stays_there_while_another_flies_over_it() {
     let mut t = field(|builder| builder);

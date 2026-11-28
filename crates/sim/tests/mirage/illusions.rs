@@ -5,11 +5,11 @@ use super::*;
 use sc_sim::buffs::BuffKind;
 use sc_sim::{AreaAbility, Target, VisibilityState};
 
-/// Design change 0448's Verification, step 2: "Unit Control is unchanged. Move the illusions around: they reveal the
-/// map like a Disciple" ("They use **no Unit Control**"; "Sight: as the Disciple's"). The Cults' Unit Control player 1
-/// uses (`Sim::army_cap`) is the Disciple's before the cast and after it. Then the east illusion walks 20 grid units
-/// east, a normal controllable unit, and sees what a second Disciple does that walks there from the same spot, in a
-/// game without the cast: each tile of player 1's beyond the Disciple's own sight is alike in both games.
+/// Unit Control is unchanged, and the illusions reveal the map like a Disciple: they use no Unit Control and their
+/// sight is the Disciple's. The Cults' Unit Control player 1 uses (`Sim::army_cap`) is the Disciple's before the cast
+/// and after it. Then the east illusion walks 20 grid units east, a normal controllable unit, and sees what a second
+/// Disciple does that walks there from the same spot, in a game without the cast: each tile of player 1's beyond the
+/// Disciple's own sight is alike in both games.
 #[test]
 fn illusions_use_no_unit_control_and_reveal_the_map_as_a_disciple_does() {
     let goal = Vec2::new(AT.x + 21.0 * GU, AT.y);
@@ -55,12 +55,12 @@ fn illusions_use_no_unit_control_and_reveal_the_map_as_a_disciple_does() {
     assert_eq!(illusion_sees, disciple_sees);
 }
 
-/// Design change 0448's Verification, step 3: "Shoot an illusion: it loses twice the HP a real Disciple would"
-/// ("illusions take **double damage from all sources** (Shroud releases included)"). Player 2's Militants, each south
-/// east of its target, 2.5 grid units both ways, shoot the Disciple and its east illusion: 4 a hit off the Disciple, 8
-/// off the illusion. Then the Disciple, back to 10 energy, channels, its illusions mirroring it under its cloud, and the
-/// first Militant shoots it again from outside the cloud: the release's share is the area minimum, 0.5, on the
-/// Disciple (`tests/shroud`'s `absorption`), and twice that, 1, on each illusion.
+/// Shoot an illusion: it loses twice the HP a real Disciple would (illusions take double damage from all sources,
+/// Shroud releases included). Player 2's Militants, each south east of its target, 2.5 grid units both ways, shoot the
+/// Disciple and its east illusion: 4 a hit off the Disciple, 8 off the illusion. Then the Disciple, back to 10 energy,
+/// channels, its illusions mirroring it under its cloud, and the first Militant shoots it again from outside the cloud:
+/// the release's share is the area minimum, 0.5, on the Disciple (`tests/shroud`'s `absorption`), and twice that, 1, on
+/// each illusion.
 #[test]
 fn an_illusion_takes_double_damage_a_release_s_share_too() {
     let mut t = quiet(
@@ -107,7 +107,7 @@ fn an_illusion_takes_double_damage_a_release_s_share_too() {
     }
 }
 
-/// "Illusions can't be augmented at the Altar themselves" (`sc_sim::mirage`). Player 1's Altar (1), as the Altar tests
+/// Illusions can't be augmented at the Altar themselves (`sc_sim::mirage`). Player 1's Altar (1), as the Altar tests
 /// have it (tiles (12, 10) to (14, 11), its entrance east), and their Disciple east of it: the gate refuses an Enter of
 /// its illusions' into the Altar, `Reject::NotAccepted`, and takes one of the Disciple's and theirs, which the
 /// Disciple alone carries out. It goes in; its illusions stay on the map, with no Enter of their own.
@@ -145,12 +145,11 @@ fn the_altar_refuses_illusions() {
     }
 }
 
-/// "Other effects: the Shrine's health regeneration works on them (they are own Cults infantry)". Player 1's Disciple,
-/// shot by player 2's Militant to 32 HP, casts, and its illusions start at 32 too. Player 1's Shrine (1), as the Shrine
-/// tests have it (tiles (6, 9) to (7, 10)), manned by eight Recruits and charged to 75, casts its Q at the Disciple
-/// (`factions/cults/structures/shrine.md > Abilities`: "Health regeneration (name TBD) | Own Cults infantry | Grants
-/// health regeneration [...] | 75 | radius 4 grid units | 15 s"): the Disciple and its illusions get the buff in the
-/// cast's tick and heal alike, 30 HP over 15 s capped at their MaxHP, an illusion's HP its parent's every tick.
+/// The Shrine's health regeneration works on illusions (they are own Cults infantry). Player 1's Disciple, shot by
+/// player 2's Militant to 32 HP, casts, and its illusions start at 32 too. Player 1's Shrine (1), as the Shrine tests
+/// have it (tiles (6, 9) to (7, 10)), manned by eight Recruits and charged to 75, casts its Q at the Disciple
+/// (`factions/cults/structures/shrine.md > Abilities`): the Disciple and its illusions get the buff in the cast's tick
+/// and heal alike, 30 HP over 15 s capped at their MaxHP, an illusion's HP its parent's every tick.
 #[test]
 fn the_shrine_heals_illusions() {
     let at = Vec2::new(900.0, 640.0);
@@ -213,10 +212,10 @@ fn the_shrine_heals_illusions() {
     assert_eq!(hp(&t, 2), 40.0, "capped at its MaxHP");
 }
 
-/// Design change 0448's Verification, step 6: "Kill the parent: all its illusions vanish" ("an illusion lasts until it
-/// **dies**, its **parent dies**, or the parent **casts Mirage again**"). Player 2's two Militants kill the east
-/// illusion first: 8 a hit, its 40 HP in five, and it dies as any unit does (`SimEvent::Died`), the others staying.
-/// Then they kill the Disciple: in the tick it dies its three other illusions leave the game with it, with no death.
+/// Kill the parent: all its illusions vanish (an illusion lasts until it dies, its parent dies, or the parent casts
+/// Mirage again). Player 2's two Militants kill the east illusion first: 8 a hit, its 40 HP in five, and it dies as any
+/// unit does (`SimEvent::Died`), the others staying. Then they kill the Disciple: in the tick it dies its three other
+/// illusions leave the game with it, with no death.
 #[test]
 fn an_illusion_dies_alone_and_its_parent_s_death_takes_the_rest() {
     let mut t = quiet(

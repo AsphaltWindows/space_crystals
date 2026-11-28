@@ -1,5 +1,5 @@
-//! The Laser Battery (slice M6-SL; `factions/syndicate/units/laser_battery.md`, `factions/syndicate/structures/
-//! vehicle_assembly.md`; design change 0369), through the gate, as the real unit. One test binary:
+//! The Laser Battery (`factions/syndicate/units/laser_battery.md`, `factions/syndicate/structures/
+//! vehicle_assembly.md`), through the gate, as the real unit. One test binary:
 //! - `surges`: each surge from a full battery deals 18.6 and the charge falls 5 a second while it fires; it is empty
 //!   after about 20 s and each surge then deals 11.7; Amplify, pressed before a surge, makes it deal 86 from full and
 //!   empties the battery, and pressed between two surges it spends what the battery holds;
@@ -28,7 +28,7 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const BATTERY: ObjectKind = ObjectKind::LaserBattery;
 const DEPLOYED: ObjectKind = ObjectKind::LaserBatteryDeployed;
-/// `factions/syndicate/units/laser_battery.md > Placeholder stats`: "Deploy/Undeploy 48 frames each".
+/// `factions/syndicate/units/laser_battery.md > Placeholder stats`: Deploy/Undeploy take 48 frames each.
 const FRAMES: Tick = 48;
 /// [`field`]'s Battery, the first object, and its target, the second.
 const UNIT: ObjectId = ObjectId(1);

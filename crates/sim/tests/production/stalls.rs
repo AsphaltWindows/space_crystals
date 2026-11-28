@@ -1,6 +1,5 @@
-//! Blocked doorways (`core/entities.md > Structure Type > Exit Doorway`, points 3 and 5; design change 0085):
-//! production pauses while a unit stands in the doorway and resumes when it is free; saves in the middle of an exit;
-//! and a long random game around the doorways.
+//! Blocked doorways (`core/entities.md > Structure Type > Exit Doorway`): production pauses while a unit stands in the
+//! doorway and resumes when it is free; saves in the middle of an exit; and a long random game around the doorways.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
@@ -10,9 +9,8 @@ use sc_sim::{
 use super::doors::{OUTSIDE, exit_of, produced, queue, rally, run_checked, step_checked, waiting};
 use super::{BARRACKS, P1, P2, PK, at, base, flat, production, tile};
 
-/// Design change 0080's Verification 3: "Place a building flush against side B. The first unit appears in the
-/// doorway and stays there. The next unit waits, and the queue doesn't advance. Destroy the blocking building, and
-/// the unit walks out and production resumes."
+/// Place a building flush against side B: the first unit appears in the doorway and stays there. The next unit waits,
+/// and the queue doesn't advance. Destroy the blocking building, and the unit walks out and production resumes.
 #[test]
 fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
     // A Generator on tiles (11, 4) to (12, 5): x 704..832, y 256..384, flush against side B.
@@ -76,8 +74,8 @@ fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
     }
 }
 
-/// Design change 0085's Verification: with a unit stuck in the doorway, "let the next Peacekeeper reach 100%, then
-/// destroy the Barracks. Its cost is refunded. The Peacekeeper that was in the doorway remains on the map."
+/// With a unit stuck in the doorway, let the next Peacekeeper reach 100%, then destroy the Barracks: its cost is
+/// refunded, and the Peacekeeper that was in the doorway remains on the map.
 #[test]
 fn a_finished_unit_waiting_inside_is_refunded_with_the_queue() {
     let mut t = base().spawn(ObjectKind::Generator, Some(P1), tile(11, 4)).start();
@@ -211,9 +209,7 @@ fn a_random_game_around_the_doorways_keeps_every_invariant() {
     scenario.map.spawns[8].orientation.rotation = Rotation::R180;
     let mut t = TestSim::new(scenario);
     let producers = [ObjectId(2), ObjectId(3), ObjectId(4), ObjectId(9)];
-    // A game with many stalls in the doorways. (Seed 0xd00a's game lost its stalls to design change 0168, by which a
-    // unit that a random Move sent after itself, which stood there for good, stops now, and to design change 0169,
-    // the arrival radius of 3 grid units.)
+    // A game with many stalls in the doorways.
     let mut rng = Rng::from_seed(0xd00e);
     let mut out = Vec::new();
     let (mut waits, mut in_doorways) = (0u32, 0u32);

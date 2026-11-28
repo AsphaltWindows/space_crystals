@@ -1,7 +1,6 @@
 //! The Vehicle Assembly trains the Transport (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`:
-//! "**Subterranean Transport** 200 SC, 400 f, 3", "**Subterranean Transport** (requires a Forge)", "**R** Subterranean
-//! Transport"): into the Tunnel Network, as every Syndicate vehicle (plan decision T100), in its surfaced kind, which a
-//! Tier 2 Tunnel lets out and its owner's infantry board.
+//! 200 SC, 400 f, 3; requires a Forge; hotkey R): into the Tunnel Network, as every Syndicate vehicle, in its surfaced
+//! kind, which a Tier 2 Tunnel lets out and its owner's infantry board.
 
 use sc_sim::network::Place;
 use sc_sim::{ProductionCommand, TICKS_PER_SECOND};
@@ -14,7 +13,7 @@ const FORGE: ObjectKind = ObjectKind::Forge;
 const ASSEMBLY_AT: TilePos = TilePos::new(9, 7);
 /// Where the Forge stands: (16, 8) to (17, 9), north-east of the Tunnel, clear of Side A's paths.
 const FORGE_AT: TilePos = TilePos::new(16, 8);
-/// `> Placeholder stats`: "200 SC, 400 f".
+/// `> Placeholder stats`: 200 SC, 400 f.
 const PRICE: u32 = 200;
 const FRAMES: Tick = 400;
 
@@ -26,10 +25,10 @@ fn train(producer: ObjectId) -> Command {
     }
 }
 
-/// The plan's "the VA's R trains it behind a Forge": without a Forge the Train is refused ([`Reject::Requires`]); with
-/// one, paid at the click, its Tunnel Space of 3 reserved from the start, the Transport comes into the game 400 frames
-/// on inside the network, in its surfaced kind. Ejected by the Tier 2 Tunnel, it comes out of Side A's exit path, and
-/// a Guard boards it.
+/// The VA's R trains it behind a Forge: without a Forge the Train is refused ([`Reject::Requires`]); with one, paid at
+/// the click, its Tunnel Space of 3 reserved from the start, the Transport comes into the game 400 frames on inside the
+/// network, in its surfaced kind. Ejected by the Tier 2 Tunnel, it comes out of Side A's exit path, and a Guard boards
+/// it.
 #[test]
 fn the_vehicle_assembly_trains_it_behind_a_forge_for_200_in_400_frames() {
     let (no_forge, ..) = network(&[(ASSEMBLY, ASSEMBLY_AT)], 0, 2);

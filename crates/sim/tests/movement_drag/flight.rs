@@ -3,10 +3,10 @@
 
 use super::*;
 
-/// Acceptance, **Speed** and **Stopping and arrival**: from rest and facing its way, the Drone's speed follows the
-/// scheme `v ← v + 1.2 − 0.15 v` (1.2, 2.22, 3.087, …, `8 × (1 − 0.85ⁿ)`, design change 0205), comes within 1 % of
-/// 8 space units per tick and never passes it. It begins to brake when its stopping distance reaches the path that
-/// is left, loses speed in every tick from there, and lands exactly on its goal: no overshoot, no step back.
+/// Speed and Stopping and arrival: from rest and facing its way, the Drone's speed follows the scheme `v ← v + 1.2 −
+/// 0.15 v` (1.2, 2.22, 3.087, …, `8 × (1 − 0.85ⁿ)`), comes within 1 % of 8 space units per tick and never passes it. It
+/// begins to brake when its stopping distance reaches the path that is left, loses speed in every tick from there, and
+/// lands exactly on its goal: no overshoot, no step back.
 #[test]
 fn a_drone_accelerates_to_eight_brakes_and_lands_on_its_goal() {
     let mut t = flat(24, 5).spawn(DRONE, Some(P1), SpawnAt::Point(centre(1, 2))).start();
@@ -48,16 +48,13 @@ fn a_drone_accelerates_to_eight_brakes_and_lands_on_its_goal() {
     for _ in 0..20 {
         assert_eq!(step(&mut t), Vec2::ZERO);
     }
-    // Slower than the stand-in was, 152 ticks at a constant 8. Measured: 164 ticks (between 165 and 175 before design
-    // change 0205).
+    // 152 ticks at a constant 8 would be faster. Measured: 164 ticks.
     assert!((160..=168).contains(&speeds.len()), "{} ticks", speeds.len());
 }
 
-/// Design change 0205's Verification, "A Drone starting from rest visibly reaches full speed in about 1.25 s", and
-/// its numbers: "The Drone gets to about 65% of it after ~7 frames instead of 10, and close to full speed after ~20
-/// frames instead of ~30." In a game, from rest and facing its way, measured: 67.9 % of its top speed after 7 ticks
-/// (52.2 % before 0205), 96.1 % after 20, 1.25 s (87.8 % before), and within 1 % of it from the 29th (the 44th
-/// before; `movement/drag/tests.rs` works out both curves).
+/// A Drone starting from rest visibly reaches full speed in about 1.25 s. In a game, from rest and facing its way,
+/// measured: 67.9 % of its top speed after 7 ticks, 96.1 % after 20, 1.25 s, and within 1 % of it from the 29th
+/// (`movement/drag/tests.rs` works out the curve).
 #[test]
 fn a_drone_gets_close_to_its_top_speed_in_a_second_and_a_quarter() {
     let mut t = flat(24, 5).spawn(DRONE, Some(P1), SpawnAt::Point(centre(1, 2))).start();
@@ -107,8 +104,7 @@ fn a_drone_turns_as_it_moves() {
 /// Invariants I5 and I7, amended: a Drone stopped in full flight has no goal and brakes to a stop, within the
 /// documented bound. It is `Stopping` and slower every tick, then `Stationary` for good.
 ///
-/// Design change 0205's Verification, "It stops with less drift than before": measured, it comes to rest 25.5 su
-/// on, after 9 ticks of braking, where it took 41.5 su and 15 ticks before 0205.
+/// It stops with little drift: measured, it comes to rest 25.5 su on, after 9 ticks of braking.
 #[test]
 fn a_drone_stopped_in_full_flight_brakes_to_a_stop() {
     let mut t = flat(24, 5).spawn(DRONE, Some(P1), SpawnAt::Point(centre(1, 2))).start();
@@ -153,10 +149,9 @@ fn a_drone_stopped_in_full_flight_brakes_to_a_stop() {
     }
 }
 
-/// Acceptance, **Stopping and arrival**: "A Drone arrives … within the 8-su reach of a patch without overshoot or
-/// oscillation." On the reference trip it never turns back on its way to the patch or to the
-/// node, it is at rest when it begins to mine and while it mines, and it never touches either: it stops by braking,
-/// not against them.
+/// Stopping and arrival: a Drone arrives within the 8-su reach of a patch without overshoot or oscillation. On the
+/// reference trip it never turns back on its way to the patch or to the node, it is at rest when it begins to mine and
+/// while it mines, and it never touches either: it stops by braking, not against them.
 #[test]
 fn a_drone_comes_to_rest_within_reach_of_its_patch_and_its_node() {
     // Patch 2 at tile (5, 2), node 3 two grid units south of it, the Drone (1) between them.

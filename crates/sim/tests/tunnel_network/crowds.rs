@@ -1,4 +1,4 @@
-//! Lines and crowds at Side A (design change 0246's Verification; the plan's single file and its 40 Guards).
+//! Lines and crowds at Side A: a single file of Guards, and a crowd of 40.
 
 use sc_sim::defs::TRANSIT_DELAY_TICKS;
 
@@ -16,10 +16,9 @@ fn block(t: &mut TestSim, tick: Tick, count: u32, per_row: u32, front: Vec2) -> 
     (0..count).map(|i| id(first + i)).collect()
 }
 
-/// Design change 0246's Verification: "20 Guards ordered to Enter file in continuously, without pausing between
-/// units, and the whole line is in within a few seconds." A column of 20, 4 su between two Guards, 3 grid units from
-/// the entry path: each goes in as soon as it gets there, one every 8 ticks (40 su at 5 su a tick), with no hold
-/// between units, and none gives up.
+/// 20 Guards ordered to Enter file in continuously, without pausing between units, and the whole line is in within a
+/// few seconds. A column of 20, 4 su between two Guards, 3 grid units from the entry path: each goes in as soon as it
+/// gets there, one every 8 ticks (40 su at 5 su a tick), with no hold between units, and none gives up.
 #[test]
 fn twenty_guards_file_in_without_pausing() {
     // A taller map than `base`'s, for the column: the Tunnel on tiles (12, 20) to (15, 23), Side A at y = 1280.
@@ -46,10 +45,10 @@ fn twenty_guards_file_in_without_pausing() {
     assert_eq!(gave_up(&t), []);
 }
 
-/// The plan's single file (design change 0225's Verification): 10 Guards go in one after another through the entry
-/// path while units ejected meanwhile "come out of the exit path, unhindered by those entering"; and the same units
-/// come out of a second Tunnel (`factions/syndicate/tunnels.md > Tunnel Network`: "Units inside the Tunnel Network can
-/// travel between Tunnels freely").
+/// A single file: 10 Guards go in one after another through the entry path while units ejected meanwhile come out of
+/// the exit path, unhindered by those entering; and the same units come out of a second Tunnel
+/// (`factions/syndicate/tunnels.md > Tunnel Network`: units inside the Tunnel Network can travel between Tunnels
+/// freely).
 #[test]
 fn units_come_out_unhindered_while_others_go_in() {
     let mut t = base().spawn(TUNNEL, Some(P1), tile(22, 2)).start(); // 2
@@ -93,9 +92,9 @@ fn units_come_out_unhindered_while_others_go_in() {
     assert_eq!(inside(&t), line);
 }
 
-/// The plan's crowd: 40 Guards enter one Tunnel and are then ejected. "Each Guard enters, or gives up by the Failure
-/// rule and idles, within a bounded number of ticks. None waits indefinitely. The test records how many give
-/// up." Then all that went in come out again.
+/// A crowd: 40 Guards enter one Tunnel and are then ejected. Each Guard enters, or gives up by the Failure rule and
+/// idles, within a bounded number of ticks; none waits indefinitely. The test records how many give up. Then all that
+/// went in come out again.
 #[test]
 fn forty_guards_enter_one_tunnel_and_come_out_again() {
     let mut t = base().start();
@@ -135,12 +134,11 @@ fn forty_guards_enter_one_tunnel_and_come_out_again() {
     }
     run_checked(&mut t, tick);
     assert!(t.sim().network_counts(P1).is_empty(), "all reserved");
-    // Nobody orders those that come out anywhere, so they crowd the exit, and the queue lets a Guard out
-    // only while the exit is clear. Until design change 0323 the crowd happened to leave it clear for all 40. With
-    // its contact step (`docs/movement.md > 6.3`) the Guards that walk their grid unit out step a whole width round
-    // each other and pack the ground in front of Side A: after 31, one stands idle in the doorway with no room for
-    // its sidestep, and the nine behind it wait in the queue. "Getting them out of the way is the player's job":
-    // at least 30 come out by themselves, and the rest once the crowd is sent away.
+    // Nobody orders those that come out anywhere, so they crowd the exit, and the queue lets a Guard out only while the
+    // exit is clear. With the contact step (`docs/movement.md > 6.3`) the Guards that walk their grid unit out step a
+    // whole width round each other and pack the ground in front of Side A: after 31, one stands idle in the doorway
+    // with no room for its sidestep, and the nine behind it wait in the queue. Getting them out of the way is the
+    // player's job: at least 30 come out by themselves, and the rest once the crowd is sent away.
     let waits = tick + 40 * 60;
     while !inside(&t).is_empty() && t.sim().tick() < waits {
         step_checked(&mut t);

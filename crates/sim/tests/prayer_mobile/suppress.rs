@@ -1,10 +1,10 @@
-//! Suppress (`factions/cults/units/prayer_mobile.md > Placeholder stats`: "**Suppress** (hotkey **F**, instant, no
-//! target): 100 energy; an arc of **90° total** in front of the vehicle's current facing, **5 grid units** long; units
-//! whose centre is inside can't attack for **4 s**"; `> Abilities`: "**Affects every unit in the arc, enemies and own
-//! alike** [...] **Not buildings** [...] **Air units in the arc are affected** too"; "It stops **weapon attacks** and
-//! abilities that use the weapon: a Rocketman's **Target Lock can be maintained**, but no missile can be fired while
-//! suppressed. **Other abilities are not affected**: a Disciple's Shroud continues"). A suppressed unit's attack under
-//! way: its aim is cancelled, a Firing begun lands (`sc_sim::suppress`, **Placeholder (not in the design)**).
+//! Suppress (`factions/cults/units/prayer_mobile.md > Placeholder stats`, `> Abilities`): hotkey F, instant, no target,
+//! 100 energy; an arc of 90° total in front of the vehicle's current facing, 5 grid units long; units whose centre is
+//! inside can't attack for 4 s. It affects every unit in the arc, enemies and own alike, not buildings, and air units
+//! in the arc too. It stops weapon attacks and abilities that use the weapon: a Rocketman's Target Lock can be
+//! maintained, but no missile can be fired while suppressed; other abilities are not affected, a Disciple's Shroud
+//! continues. A suppressed unit's attack under way: its aim is cancelled, a Firing begun lands (`sc_sim::suppress`,
+//! **Placeholder (not in the design)**).
 
 use sc_sim::combat::target_lock::TargetLock;
 use sc_sim::{OrderKind, SpawnAt, TilePos};
@@ -33,13 +33,12 @@ fn attacks(t: &TestSim, units: &[ObjectId]) -> Vec<Tick> {
     ticks
 }
 
-/// Design change 0365's Verification: "Suppress facing a group of Peacekeepers and your own Militants: neither side
-/// fires for 4 s". Player 1's Prayer-mobile (1), facing east, charges its 100 in 100 s; then three of player 1's
-/// Militants (2–4) and, 120 su beyond them, three of player 2's Peacekeepers (5–7) come into the game ahead of it, all
-/// within 5 grid units and 17° of its facing, and they fight. Once both sides have fired, it casts Suppress: all six
-/// can't attack until 4 s on, and the vehicle itself has nothing. No shot of theirs takes effect from 2 ticks after
-/// the cast (a Firing begun before it lands, its 2 frames at most) to the end of the 4 s; then both sides fire again
-/// within a cycle.
+/// Suppress facing a group of Peacekeepers and your own Militants: neither side fires for 4 s. Player 1's Prayer-mobile
+/// (1), facing east, charges its 100 in 100 s; then three of player 1's Militants (2–4) and, 120 su beyond them, three
+/// of player 2's Peacekeepers (5–7) come into the game ahead of it, all within 5 grid units and 17° of its facing, and
+/// they fight. Once both sides have fired, it casts Suppress: all six can't attack until 4 s on, and the vehicle itself
+/// has nothing. No shot of theirs takes effect from 2 ticks after the cast (a Firing begun before it lands, its 2
+/// frames at most) to the end of the 4 s; then both sides fire again within a cycle.
 #[test]
 fn suppress_facing_peacekeepers_and_your_own_militants_neither_side_fires_for_4_s() {
     let mut t = vehicle(Faction::Gdo, |b| b);
@@ -120,12 +119,12 @@ fn launches(t: &TestSim, shooter: ObjectId) -> Vec<Tick> {
         .collect()
 }
 
-/// "A Rocketman's **Target Lock can be maintained**, but no missile can be fired while suppressed". Player 2's
-/// Rocketman (2), 200 su ahead of player 1's vehicle, locks onto player 1's Recruit (3) 300 su beyond it, in its
-/// LockRange of 7 grid units and in sight; auto-targeting off. Unsuppressed, it is locked LockOnDuration (48 ticks)
-/// after the order and fires its first missile soon after. Suppressed 10 ticks into the locking, it locks in the same
-/// tick, its lock on the Recruit all the while, and fires nothing until the 4 s are over: its first missile leaves
-/// once they are, its aim's 6 frames and its Firing's 2 later.
+/// A Rocketman's Target Lock can be maintained, but no missile can be fired while suppressed. Player 2's Rocketman (2),
+/// 200 su ahead of player 1's vehicle, locks onto player 1's Recruit (3) 300 su beyond it, in its LockRange of 7 grid
+/// units and in sight; auto-targeting off. Unsuppressed, it is locked LockOnDuration (48 ticks) after the order and
+/// fires its first missile soon after. Suppressed 10 ticks into the locking, it locks in the same tick, its lock on the
+/// Recruit all the while, and fires nothing until the 4 s are over: its first missile leaves once they are, its aim's 6
+/// frames and its Firing's 2 later.
 #[test]
 fn a_suppressed_rocketman_keeps_its_lock_and_fires_once_the_4_s_are_over() {
     let game = |suppressed: bool| {
@@ -166,7 +165,7 @@ fn a_suppressed_rocketman_keeps_its_lock_and_fires_once_the_4_s_are_over() {
     );
 }
 
-/// "**Other abilities are not affected**: a Disciple's Shroud continues". Player 1's Disciple (2), 160 su ahead of its
+/// Other abilities are not affected: a Disciple's Shroud continues. Player 1's Disciple (2), 160 su ahead of its
 /// vehicle, channels Shroud; the vehicle's Suppress takes it in, and it channels on, its cloud there in every tick of
 /// the 4 s and after, its order still Shroud, its energy draining as before (5 a second, its own 0.5 back).
 #[test]

@@ -1,13 +1,13 @@
-//! How long a deploy takes, and what the unit does meanwhile (`factions/gdo/units/artillery_rig.md > Modes`: "the unit
-//! can neither move nor attack while switching"; "it stays the mobile type until the process completes").
+//! How long a deploy takes, and what the unit does meanwhile (`factions/gdo/units/artillery_rig.md > Modes`): the unit
+//! can neither move nor attack while switching, and it stays the mobile type until the process completes.
 
 use super::*;
 
-/// Acceptance, "It takes 48 ticks, during which the Rig neither moves nor attacks [...] It stays an Artillery Rig
-/// until the last tick, then becomes the Deployed kind": a Deploy given in tick `t` starts at once, none of its 48
-/// frames done, and takes one a tick: the Rig is an Artillery Rig through tick `t + 47`, 47 frames done; in tick
-/// `t + 48` it is an Artillery Rig (Deployed), with its `SimEvent::KindChanged`, idle, its deploy done. It stands on its
-/// spot, facing as it did, throughout.
+/// It takes 48 ticks, during which the Rig neither moves nor attacks, and stays an Artillery Rig until the last tick,
+/// then becomes the Deployed kind: a Deploy given in tick `t` starts at once, none of its 48 frames done, and takes one
+/// a tick: the Rig is an Artillery Rig through tick `t + 47`, 47 frames done; in tick `t + 48` it is an Artillery Rig
+/// (Deployed), with its `SimEvent::KindChanged`, idle, its deploy done. It stands on its spot, facing as it did,
+/// throughout.
 #[test]
 fn a_deploy_takes_48_frames_and_the_rig_stays_mobile_until_the_last() {
     let mut t = field(RIG, |b| b);
@@ -50,9 +50,8 @@ fn a_driving_rig_stops_to_deploy() {
     assert_eq!((kind_of(&t, UNIT), place(&t, UNIT)), (DEPLOYED, stopped));
 }
 
-/// Acceptance, "Stop doesn't interrupt it" (design change 0213: "once deploying has started it always runs to
-/// completion"): a Stop halfway is held like any order, and the deploy completes on time; the Stop then leaves the
-/// deployed Rig idle, nothing dropped.
+/// Stop doesn't interrupt it: once deploying has started it always runs to completion. A Stop halfway is held like any
+/// order, and the deploy completes on time; the Stop then leaves the deployed Rig idle, nothing dropped.
 #[test]
 fn stop_doesnt_interrupt_a_deploy() {
     let mut t = field(RIG, |b| b);
@@ -68,8 +67,8 @@ fn stop_doesnt_interrupt_a_deploy() {
     assert!(dropped(&t).is_empty());
 }
 
-/// Acceptance, "Undeploying is symmetric": the deployed Rig's Undeploy takes 48 frames, a deployed Rig until the last,
-/// and Stop doesn't interrupt it either; then it is an Artillery Rig, which drives again.
+/// Undeploying is symmetric: the deployed Rig's Undeploy takes 48 frames, a deployed Rig until the last, and Stop
+/// doesn't interrupt it either; then it is an Artillery Rig, which drives again.
 #[test]
 fn undeploying_takes_48_frames_too() {
     let mut t = deployed(|b| b);
@@ -89,10 +88,10 @@ fn undeploying_takes_48_frames_too() {
     assert!(t.pos(UNIT.0).distance(goal) < 8.0, "it drives: {}", t.pos(UNIT.0));
 }
 
-/// "The unit can neither move nor attack while switching": a deployed Rig that shells a Peacekeeper by itself
-/// (auto-targeting on once it has deployed), told to undeploy halfway through the aim of its next shell, fires no
-/// more: its aim is given up, and its turret, with an order that names no target, scans for nothing while it undeploys,
-/// the Peacekeeper still in range and firing at it. Undeployed, it has no attack.
+/// The unit can neither move nor attack while switching: a deployed Rig that shells a Peacekeeper by itself
+/// (auto-targeting on once it has deployed), told to undeploy halfway through the aim of its next shell, fires no more:
+/// its aim is given up, and its turret, with an order that names no target, scans for nothing while it undeploys, the
+/// Peacekeeper still in range and firing at it. Undeployed, it has no attack.
 #[test]
 fn a_rig_that_undeploys_fires_no_new_shell() {
     let mut t = deployed(|b| b.spawn(PK, Some(P2), SpawnAt::Point(east_of_rig(4.0))));

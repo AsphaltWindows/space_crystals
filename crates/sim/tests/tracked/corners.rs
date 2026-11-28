@@ -1,7 +1,6 @@
-//! Corners (the brief's corner choice: "choose the speed to take it at, from full speed down to a stop and spin.
-//! Take the fastest whose arc fits the free space on the nav grid, counting the time to brake to it";
-//! `movement/tracked/corner.rs`) and Rugged terrain (`systems/units.md > TrackedVehicle`: RuggedTerrain false, so
-//! Rugged tiles are impassable for it).
+//! Corners (the unit takes a corner at the speed it chooses, from full speed down to a stop and spin: the fastest whose
+//! arc fits the free space on the nav grid, counting the time to brake to it; `movement/tracked/corner.rs`) and Rugged
+//! terrain (`systems/units.md > TrackedVehicle`: RuggedTerrain false, so Rugged tiles are impassable for it).
 
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{MoveStatus, SpawnAt, TilePos, Vec2};
@@ -18,10 +17,10 @@ fn mountains(map: &str) -> impl Fn(TilePos) -> bool + '_ {
     }
 }
 
-/// The brief's acceptance: "at full speed into a 90° bend of a corridor two tiles wide, it [slows for it] and never
-/// touches the walls". Up a corridor two tiles (128 su) wide at full speed, it brakes before the bend to the speed of
-/// its corner choice, turns by the law from its first tick below MaxSpeed, and drives on up the corridor to its goal.
-/// Its Silhouette never touches a wall: it keeps a gap to every mountain tile in every tick.
+/// At full speed into a 90° bend of a corridor two tiles wide, it slows for it and never touches the walls. Up a
+/// corridor two tiles (128 su) wide at full speed, it brakes before the bend to the speed of its corner choice, turns
+/// by the law from its first tick below MaxSpeed, and drives on up the corridor to its goal. Its Silhouette never
+/// touches a wall: it keeps a gap to every mountain tile in every tick.
 #[test]
 fn it_takes_a_right_angled_bend_of_a_corridor_without_touching_the_walls() {
     let map = [
@@ -67,9 +66,9 @@ fn it_takes_a_right_angled_bend_of_a_corridor_without_touching_the_walls() {
     assert!(nearest > 0.0, "it never touched a wall: {nearest}");
 }
 
-/// The brief's acceptance: "A gentle curve keeps it within 10% of MaxSpeed". A wall across the way, three tiles long,
-/// bends its path by about 10° round its end. From the moment it first reaches full speed until it brakes for its goal
-/// it never goes slower than 4.5 su a tick.
+/// A gentle curve keeps it within 10% of MaxSpeed. A wall across the way, three tiles long, bends its path by about 10°
+/// round its end. From the moment it first reaches full speed until it brakes for its goal it never goes slower than
+/// 4.5 su a tick.
 #[test]
 fn a_gentle_curve_keeps_it_within_a_tenth_of_its_top_speed() {
     let mut rows = vec![".".repeat(48); 14];
@@ -102,9 +101,9 @@ fn a_gentle_curve_keeps_it_within_a_tenth_of_its_top_speed() {
     assert!(slowest >= 0.9 * TOP, "{slowest}: {speeds:?}");
 }
 
-/// Rugged terrain is impassable for a TrackedVehicle (RuggedTerrain false, design change 0039): a band of Rugged tiles
-/// across the map with a gap at one end, and its path goes round through the gap. Its Silhouette never overlaps a
-/// Rugged tile (invariant I2 on its nav class's grid).
+/// Rugged terrain is impassable for a TrackedVehicle (RuggedTerrain false): a band of Rugged tiles across the map with
+/// a gap at one end, and its path goes round through the gap. Its Silhouette never overlaps a Rugged tile (invariant I2
+/// on its nav class's grid).
 #[test]
 fn its_path_goes_round_rugged_terrain() {
     let mut rows = vec![".".repeat(20); 10];

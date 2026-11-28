@@ -1,5 +1,5 @@
-//! Remembered obstacles (the second verifications of design changes 0040 and 0042): a building or a patch the
-//! player knows of, gone out of its sight, is routed around until the player sees its spot empty.
+//! Remembered obstacles: a building or a patch the player knows of, gone out of its sight, is routed around until the
+//! player sees its spot empty.
 
 use super::*;
 
@@ -11,9 +11,8 @@ enum InTheGap {
     MapPatches,
 }
 
-/// The second verification of design changes 0040 and 0042: something the player knows of in the gap goes away out
-/// of its sight. Its unit, sent east, still routes around the wall's south end; once it has seen the gap empty,
-/// the way back leads through it.
+/// Something the player knows of in the gap goes away out of its sight. Its unit, sent east, still routes around the
+/// wall's south end; once it has seen the gap empty, the way back leads through it.
 fn remembered_until_seen_gone(in_the_gap: InTheGap) {
     let builder = ScenarioBuilder::new(&map(true));
     let (builder, blockers, start) = match in_the_gap {
@@ -35,7 +34,8 @@ fn remembered_until_seen_gone(in_the_gap: InTheGap) {
     let builder = builder.spawn(PK, Some(P1), SpawnAt::Point(start));
     let builder = match in_the_gap {
         // Player 2 keeps a building far from the wall, never in player 1's sight: losing the one in the gap doesn't
-        // defeat them (plan decision T8), and the game goes on.
+        // defeat
+        // them, and the game goes on.
         InTheGap::ScoutedGenerator => builder.spawn(ObjectKind::Generator, Some(P2), tile(0, 0)),
         InTheGap::MapPatches => builder,
     };
@@ -43,8 +43,8 @@ fn remembered_until_seen_gone(in_the_gap: InTheGap) {
     t.without_auto_targeting();
     let sight = |t: &TestSim, id: u32| t.sim().vision().player(P1).unwrap().record(ObjectId(id)).is_some();
     let assumed = |t: &TestSim| t.sim().path_knowledge().player(P1).unwrap().assumed().len();
-    // The map's patches are known from the start like terrain, by records of them (design change 0159: "pathing and
-    // memory"), and nothing is assumed beside the records.
+    // The map's patches are known from the start like terrain, by records of them (pathing and memory), and nothing is
+    // assumed beside the records.
     assert!(blockers.iter().all(|&id| sight(&t, id)) && assumed(&t) == 0);
     assert!(known_blocked(t.sim(), P1, WALL, GAP) && known_blocked(t.sim(), P1, WALL, GAP + 1));
 
@@ -87,15 +87,15 @@ fn remembered_until_seen_gone(in_the_gap: InTheGap) {
     assert_eq!(failed_moves(&t), 0);
 }
 
-/// Design change 0040, second verification: "Scout an enemy building, leave, have it destroyed out of sight, then
-/// path through its spot: the unit routes around the remembered building until it sees the spot is empty."
+/// Scout an enemy building, leave, have it destroyed out of sight, then path through its spot: the unit routes around
+/// the remembered building until it sees the spot is empty.
 #[test]
 fn a_scouted_building_destroyed_out_of_sight_is_routed_around_until_seen_gone() {
     remembered_until_seen_gone(InTheGap::ScoutedGenerator);
 }
 
-/// Design change 0042, second verification: "A patch mined out in the fog is still routed around until a unit sees
-/// its tile." A debug removal stands in for the mining (slice M2-B: a depleted patch goes with its plate).
+/// A patch mined out in the fog is still routed around until a unit sees its tile. A debug removal stands in for the
+/// mining (a depleted patch goes with its plate).
 #[test]
 fn a_patch_gone_in_the_fog_is_routed_around_until_its_tile_is_seen() {
     remembered_until_seen_gone(InTheGap::MapPatches);

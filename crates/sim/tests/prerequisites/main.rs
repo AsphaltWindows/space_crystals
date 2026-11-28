@@ -1,13 +1,10 @@
-//! The Syndicate's prerequisites in play (slice M4-K; design changes 0229, 0260 and 0264;
-//! `core/tech_and_research.md > Tech Prerequisites`), through the gate, with the design's own types: the Optics Lab
-//! and the Chemical Plant built at a Tunnel (`factions/syndicate/structures/optics_lab.md`,
-//! `factions/syndicate/structures/chemical_plant.md`), the Hideout's Guard behind the Optics Lab
-//! (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`: "W: Build Guard [...] Only available
-//! if the player owns at least one Optics Lab") and its Grenadier behind the Chemical Plant ("E: Build Grenadier [...]
-//! Only available if the player owns at least one Chemical Plant", slice M4-U), what losing either does, which labs
-//! count, and what the other player sees of either: nothing. The rule's cases that need a requirement no type of the
-//! design has yet (a GDO unit's and building's, a Colonists Warp In's, a worker's Build, an expansion's) are the sim's
-//! own unit tests (`sc_sim::tech`'s), since only those can change a def.
+//! The Syndicate's prerequisites in play (`core/tech_and_research.md > Tech Prerequisites`), through the gate, with the
+//! design's own types: the Optics Lab and the Chemical Plant built at a Tunnel (`factions/syndicate/structures/
+//! optics_lab.md`, `factions/syndicate/structures/chemical_plant.md`), the Hideout's Guard behind the Optics Lab
+//! (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`) and its Grenadier behind the Chemical
+//! Plant, what losing either does, which labs count, and what the other player sees of either: nothing. The rule's
+//! cases that need a requirement no type of the design has yet (a GDO unit's and building's, a Colonists Warp In's, a
+//! worker's Build, an expansion's) are the sim's own unit tests (`sc_sim::tech`'s), since only those can change a def.
 //!
 //! Every test runs under the invariants of `TestSim`.
 
@@ -39,11 +36,12 @@ const NORTH_WEST: TilePos = TilePos::new(2, 6);
 /// Another, its south-west corner, (2, 12) to (3, 13).
 const SOUTH_WEST: TilePos = TilePos::new(2, 12);
 
-/// `factions/syndicate/structures/hideout.md > Produces`: "Guard: 125 Space Crystals, 120 frames (7.5 seconds)".
+/// `factions/syndicate/structures/hideout.md > Produces`: a Guard costs 125 Space Crystals and 120 frames (7.5
+/// seconds).
 const GUARD_COST: u32 = 125;
 const GUARD_TICKS: u32 = 120;
-/// `factions/syndicate/structures/hideout.md > Produces`: "Grenadier: 150 Space Crystals, 160 frames (10 seconds),
-/// placeholder".
+/// `factions/syndicate/structures/hideout.md > Produces`: a Grenadier costs 150 Space Crystals and 160 frames (10
+/// seconds), a placeholder.
 const GRENADIER_COST: u32 = 150;
 const GRENADIER_TICKS: u32 = 160;
 
@@ -201,15 +199,14 @@ fn completed(t: &TestSim) -> Vec<ObjectId> {
     events.filter_map(completed).collect()
 }
 
-/// Design change 0229's verification, "Building an Optics Lab takes 25 s and then enables Guards at the Hideout"
-/// (`factions/syndicate/structures/optics_lab.md`: "Cost - 150 Space Crystals (no Supplies)", "Build Time - 400 frames
-/// (25 seconds)", "HP - 400"). Before it, the gate refuses the Hideout's Guard for want of one (`Reject::Requires`,
-/// the client's "Requires an Optics Lab"). Ordered at the Tunnel in tick 2, it pays 150 Space Crystals and no Supply,
-/// and stands as a site of 40 HP (the ConstructionHP Rule of design change 0254), which doesn't count
-/// (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`: "only counts toward a TechPrerequisite once it is
-/// **fully constructed**"): the Guard is still refused at the end of tick 401. At the end of tick 402 the lab is
-/// complete at 400 HP and the Tunnel free, and the Hideout takes the Guard, which it trains into the Tunnel Network in
-/// its 120 frames for 125 Space Crystals.
+/// Building an Optics Lab takes 25 s and then enables Guards at the Hideout
+/// (`factions/syndicate/structures/optics_lab.md`: 150 Space Crystals, no Supplies, 400 frames, HP 400). Before it, the
+/// gate refuses the Hideout's Guard for want of one (`Reject::Requires`, the client's `Requires an Optics Lab`).
+/// Ordered at the Tunnel in tick 2, it pays 150 Space Crystals and no Supply, and stands as a site of 40 HP (the
+/// ConstructionHP Rule), which doesn't count (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`): the
+/// Guard is still refused at the end of tick 401. At the end of tick 402 the lab is complete at 400 HP and the Tunnel
+/// free, and the Hideout takes the Guard, which it trains into the Tunnel Network in its 120 frames for 125 Space
+/// Crystals.
 #[test]
 fn an_optics_lab_takes_400_ticks_then_the_hideout_trains_guards() {
     let mut t = started(base(), 1000);
@@ -237,11 +234,12 @@ fn an_optics_lab_takes_400_ticks_then_the_hideout_trains_guards() {
     assert_eq!(guards_inside(&t), 1, "a Guard in the Tunnel Network");
 }
 
-/// `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites` ("**Losing a Prerequisite**: units already
-/// queued or in production continue and complete normally; new ones cannot be queued until the player again owns a
-/// qualifying prerequisite structure"; "**Check Timing**: checked only when the unit is queued"): two Guards queued at
-/// the Hideout, the first in production, and then the only Optics Lab destroyed. The Hideout refuses a third Guard,
-/// and both queued ones are trained. A new Optics Lab, once complete, lets it take Guards again.
+/// `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`: units already queued or in production
+/// continue
+/// and complete normally when a prerequisite is lost; new ones cannot be queued until the player again owns a
+/// qualifying prerequisite structure; it is checked only when the unit is queued. Two Guards queued at the Hideout, the
+/// first in production, and then the only Optics Lab destroyed. The Hideout refuses a third Guard, and both queued ones
+/// are trained. A new Optics Lab, once complete, lets it take Guards again.
 #[test]
 fn guards_queued_before_the_lab_is_lost_are_trained() {
     let mut t = started(base().spawn(OPTICS_LAB, Some(P1), tile(2, 6)), 1000); // 4
@@ -267,11 +265,10 @@ fn guards_queued_before_the_lab_is_lost_are_trained() {
     assert_eq!(gate(&t, P1, train_guard(H1)), Ok(()));
 }
 
-/// The same when the Optics Lab is lost with its Tunnel (`factions/syndicate/tunnels.md > Losing Tunnels`: "every
-/// expansion in its Tunnel Area becomes neutral"), a neutral structure being nobody's
-/// (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`): player 1's two Tunnels, the lab in the first's
-/// area and the Hideout in the second's. The first Tunnel falls while a Guard is in production: the Hideout, still
-/// player 1's, trains it, and refuses the next.
+/// The same when the Optics Lab is lost with its Tunnel (`factions/syndicate/tunnels.md > Losing Tunnels`), a neutral
+/// structure being nobody's (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`): player 1's two Tunnels,
+/// the lab in the first's area and the Hideout in the second's. The first Tunnel falls while a Guard is in production:
+/// the Hideout, still player 1's, trains it, and refuses the next.
 #[test]
 fn a_lab_left_neutral_by_its_fallen_tunnel_no_longer_counts() {
     let scenario = ScenarioBuilder::new(&flat(40, 20))
@@ -292,14 +289,15 @@ fn a_lab_left_neutral_by_its_fallen_tunnel_no_longer_counts() {
     assert_eq!(guards_inside(&t), 1, "the Guard in production trained");
 }
 
-/// Design change 0260 ("**Chemical Plant:** like the Optics Lab: 2x2, 150 SC, 400 frames, HP 400 [...] Groupable, no
-/// commands"; `factions/syndicate/structures/chemical_plant.md`), the ExpandMenu's E: it is built as the Optics Lab
-/// is, 150 Space Crystals and no Supply at the click, complete at the end of tick 402 at 400 HP, and from then on it
+/// The Chemical Plant (`factions/syndicate/structures/chemical_plant.md`), the ExpandMenu's E: it is built as the
+/// Optics
+/// Lab is, 150 Space Crystals and no Supply at the click, complete at the end of tick 402 at 400 HP, and from then on
+/// it
 /// counts (for the Grenadier it enables: [`the_hideout_trains_grenadiers_once_a_chemical_plant_stands`]). Each
-/// expansion takes a Tunnel Space for good (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`:
-/// "Tunnel Space = floor((sum of unused tunnel-region grid units across all owned Tunnels) / 4)"; "Building an
-/// expansion permanently converts part of a Tunnel's unused tunnel-region into occupied space"), from the click:
-/// from the start's 1/11, 1/10 with the Chemical Plant, and 1/9 with an Optics Lab beside it.
+/// expansion takes a Tunnel Space for good (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: building an
+/// expansion permanently converts part of a Tunnel's unused tunnel-region into occupied space), from the click: from
+/// the
+/// start's 1/11, 1/10 with the Chemical Plant, and 1/9 with an Optics Lab beside it.
 #[test]
 fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
     let mut t = started(base(), 1000);
@@ -321,17 +319,15 @@ fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
     assert_eq!((bank(&t), tunnel_space(&t)), ((700, 10), (1, 9)));
 }
 
-/// `factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`: "E: Build Grenadier: deducts 150 Space
-/// Crystals (placeholder), adds Grenadier to BuildQueue. Only available if the player owns at least one Chemical
-/// Plant" (`factions/syndicate/structures/hideout.md > Produces`: "Grenadier: 150 Space Crystals, 160 frames (10
-/// seconds), placeholder"; design change 0260, slice M4-U). Without one the gate refuses the Grenadier for want of it (`Reject::Requires`, the client's "Requires a
-/// Chemical Plant"), and while it is a site too (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`).
-/// Ordered at the Tunnel in tick 2, the plant is complete at the end of tick 402, and the Hideout takes the Grenadier:
-/// 150 Space Crystals at the click, and 160 ticks later the Grenadier is in the Tunnel Network, never on the map
-/// (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`), as a second one queued
-/// behind it is 160 ticks after that. The plant lost meanwhile, a third is refused, and the two queued are trained
-/// (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`: "units already queued or in production
-/// continue and complete normally; new ones cannot be queued"). Each takes its TunnelSpaceCost of 1.
+/// The Grenadier is available only if the player owns at least one Chemical Plant
+/// (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`, `> Produces`). Without one the gate
+/// refuses the Grenadier for want of it (`Reject::Requires`, the client's "Requires a Chemical Plant"), and while it is
+/// a site too (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`). Ordered at the Tunnel in tick 2, the
+/// plant is complete at the end of tick 402, and the Hideout takes the Grenadier: 150 Space Crystals at the click, and
+/// 160 ticks later the Grenadier is in the Tunnel Network, never on the map (`factions/syndicate/structures/README.md >
+/// Tunnel Expansions > Rally Point Behavior`), as a second one queued behind it is 160 ticks after that. The plant lost
+/// meanwhile, a third is refused, and the two queued are trained (`core/tech_and_research.md > Tech Prerequisites >
+/// Unit Prerequisites`). Each takes its TunnelSpaceCost of 1.
 #[test]
 fn the_hideout_trains_grenadiers_once_a_chemical_plant_stands() {
     let mut t = started(base(), 1000);
@@ -388,9 +384,8 @@ fn the_hideout_trains_grenadiers_once_a_chemical_plant_stands() {
 }
 
 /// The gate's reasons in its order (`Sim::validate`): the prerequisite before the bank, so that the Hideout's W says
-/// "Requires an Optics Lab" to a player who couldn't pay for a Guard either; the Optics Lab itself requires nothing
-/// ("TechPrerequisite - None") but its 150 Space Crystals: 149 aren't enough. Once it is complete, the Guard's 125
-/// is what's missing.
+/// "Requires an Optics Lab" to a player who couldn't pay for a Guard either; the Optics Lab itself requires nothing but
+/// its 150 Space Crystals: 149 aren't enough. Once it is complete, the Guard's 125 is what's missing.
 #[test]
 fn the_prerequisite_comes_before_the_bank() {
     let mut t = started(base(), 100);
@@ -410,9 +405,10 @@ fn the_prerequisite_comes_before_the_bank() {
 }
 
 /// `core/tech_and_research.md > Tech Prerequisites > Counting Rule` and `factions/syndicate/structures/README.md >
-/// Tunnel Expansions > Expansion Requirements` (a requirement "satisfied by a fully constructed structure anywhere in
-/// the Tunnel Network", the player's own): player 2's complete Optics Lab, in its Tunnel's area, lets player 2's
-/// Hideout train Guards and not player 1's; nor does a neutral one, an expansion whose Tunnel fell, on the map's edge.
+/// Tunnel Expansions > Expansion Requirements` (a requirement satisfied by a fully constructed structure anywhere in
+/// the
+/// Tunnel Network, the player's own): player 2's complete Optics Lab, in its Tunnel's area, lets player 2's Hideout
+/// train Guards and not player 1's; nor does a neutral one, an expansion whose Tunnel fell, on the map's edge.
 #[test]
 fn an_enemys_or_a_neutral_lab_does_not_count() {
     let scenario = base()
@@ -431,11 +427,11 @@ fn an_enemys_or_a_neutral_lab_does_not_count() {
     );
 }
 
-/// `factions/syndicate/structures/README.md > Tunnel Expansions` ("Expansions are invisible to enemies without
-/// detection"; plan decision T32), the Optics Lab and the Chemical Plant as the Hideout, their sites included: player
-/// 2's Peacekeeper holds beside both places, which it sees, while player 1 builds an Optics Lab in one and then a
-/// Chemical Plant in the other. From each click to completion and after, player 2 neither sees nor remembers either,
-/// and can't name it in an order.
+/// Expansions are invisible to enemies without detection (`factions/syndicate/structures/README.md > Tunnel
+/// Expansions`), the Optics Lab and the Chemical Plant as the Hideout, their sites included: player 2's Peacekeeper
+/// holds beside both places, which it sees, while player 1 builds an Optics Lab in one and then a Chemical Plant in the
+/// other. From each click to completion and after, player 2 neither sees nor remembers either, and can't name it in an
+/// order.
 #[test]
 fn the_enemy_sees_neither_nor_their_sites() {
     let scenario = base().spawn(ObjectKind::Peacekeeper, Some(P2), point(1, 9)); // 4

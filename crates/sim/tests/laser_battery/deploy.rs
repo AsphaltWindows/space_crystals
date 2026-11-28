@@ -41,8 +41,8 @@ fn the_battery_charges_through_the_48_frames_each_way() {
     assert!(charge(&t) > before, "and back");
 }
 
-/// "The **last order given** [...] is **held**": an Attack on an aircraft given while the Battery deploys is held and
-/// run as the deploy ends, the deployed type's weapon being the one for it.
+/// The last order given is held: an Attack on an aircraft given while the Battery deploys is held and run as the deploy
+/// ends, the deployed type's weapon being the one for it.
 #[test]
 fn an_attack_on_an_aircraft_given_while_it_deploys_is_held_and_runs_once_deployed() {
     let mut t = field(BATTERY, |b| {
@@ -64,8 +64,9 @@ fn an_attack_on_an_aircraft_given_while_it_deploys_is_held_and_runs_once_deploye
     until_surges(&mut t, hornet, HORNET_ARMOR, 1);
 }
 
-/// "When deploying completes, they are validated against the deployed type": an Attack on a ground unit, held by the
-/// deploying Battery, is dropped as it deploys (a `SimEvent::OrderDropped`), the deployed laser being at air alone.
+/// When deploying completes, the held orders are validated against the deployed type: an Attack on a ground unit, held
+/// by the deploying Battery, is dropped as it deploys (a `SimEvent::OrderDropped`), the deployed laser being at air
+/// alone.
 #[test]
 fn a_held_attack_on_a_ground_unit_is_dropped_as_it_deploys() {
     let mut t = against_a_factory(BATTERY);

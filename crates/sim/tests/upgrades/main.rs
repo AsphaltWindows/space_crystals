@@ -1,7 +1,6 @@
-//! Tunnel upgrades (slice M4-G; `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`,
-//! `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`, `factions/syndicate/tunnel_area_and_space.md >
-//! Tunnel Area Non-Overlap Rule`; design changes 0229, 0231, 0232, 0237, 0242, 0249, 0283 and 0284), through the gate,
-//! one test binary:
+//! Tunnel upgrades (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`, `factions/syndicate/tunnels.md
+//! > Cost Scaling > Upgrade Costs`, `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`),
+//! through the gate, one test binary:
 //! - `costs`: the prices (2 then 4, 3 then 6, a Tier 3 Tunnel counted in the Tier 2 price, two upgrades started
 //!   together), the refunds at the current top price in either order, and the books over random orders;
 //! - `blocked`: what refuses an upgrade: an own neighbour's area, an enemy's by the truth, Mountain or Water in
@@ -36,8 +35,8 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 /// (1, 5) to (10, 14).
 const T1: ObjectId = ObjectId(1);
 
-/// An upgrade's frames, to Tier 2 and to Tier 3 (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`:
-/// "**480 frames (30 seconds)**", design change 0229).
+/// An upgrade's frames, to Tier 2 and to Tier 3 (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: 480
+/// frames, 30 seconds).
 const FRAMES: Tick = 480;
 
 fn flat(w: usize, h: usize) -> String {

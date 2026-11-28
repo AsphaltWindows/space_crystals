@@ -1,4 +1,4 @@
-//! Amplify as an ability (`factions/syndicate/units/laser_battery.md > Amplify (ability)`): it "isn't an order", so it
+//! Amplify as an ability (`factions/syndicate/units/laser_battery.md > Amplify (ability)`): it isn't an order, so it
 //! neither fires nor drops the unit's orders, and only a unit with surges has it.
 
 use super::*;

@@ -1,5 +1,5 @@
-//! Boarding (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`: "**Loading**: right-click the
-//! transport with infantry selected (Enter); it must be above ground", "**Capacity 4** infantry"; `sc_sim::carry`):
+//! Boarding (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`: loading is a right-click on the
+//! transport with infantry selected (Enter), it must be above ground, and its capacity is 4 infantry; `sc_sim::carry`):
 //! its owner's infantry walk up to it and board within Proximity, from any side, while it has room, the others idling
 //! beside it as at a full building; no unit of another player's, no vehicle, and none while it is burrowed.
 
@@ -7,11 +7,11 @@ use super::*;
 
 const BIKE: ObjectKind = ObjectKind::AssaultBike;
 
-/// The plan's acceptance: "four Guards board; a fifth is refused". Five of player 1's Guards sent onto its Transport
-/// together walk up to it: the first four to get there board it, one at a time, each held aboard with a
-/// `SimEvent::Boarded` (`network::Place::Carrier`), and the fifth, getting there with no room left, loses its Enter
-/// and idles beside it, on the map (`SimEvent::EnterFailed` with `full`). The Transport's room is then none, and the
-/// Tunnel Space in use is the same throughout: the Transport's 3 and the Guards' 1 each, aboard or not.
+/// Four Guards board; a fifth is refused. Five of player 1's Guards sent onto its Transport together walk up to it: the
+/// first four to get there board it, one at a time, each held aboard with a `SimEvent::Boarded`
+/// (`network::Place::Carrier`), and the fifth, getting there with no room left, loses its Enter and idles beside it, on
+/// the map (`SimEvent::EnterFailed` with `full`). The Transport's room is then none, and the Tunnel Space in use is the
+/// same throughout: the Transport's 3 and the Guards' 1 each, aboard or not.
 #[test]
 fn four_guards_board_and_a_fifth_stays_out() {
     let mut t = transport_and_guards(5);
@@ -53,9 +53,9 @@ fn four_guards_board_and_a_fifth_stays_out() {
     assert_eq!(space_used(&t, P1), space);
 }
 
-/// "Right-click the transport": a Guard sent onto a Transport that drives away walks after it as it goes and boards it
-/// on its way (the Guard's MaxSpeed is 5 su a frame, the Transport's 4.5), from behind: the Transport, sent 400 su east
-/// as the Guard is sent onto it, has driven a good way east by then, and gets where it was sent with the Guard aboard.
+/// Right-click the transport: a Guard sent onto a Transport that drives away walks after it as it goes and boards it on
+/// its way (the Guard's MaxSpeed is 5 su a frame, the Transport's 4.5), from behind: the Transport, sent 400 su east as
+/// the Guard is sent onto it, has driven a good way east by then, and gets where it was sent with the Guard aboard.
 #[test]
 fn a_guard_walks_after_a_transport_driving_away_and_boards_it_on_its_way() {
     let mut t = transport_and_guards(1);
@@ -71,11 +71,11 @@ fn a_guard_walks_after_a_transport_driving_away_and_boards_it_on_its_way() {
     assert_eq!(aboard(&t, transport), [guard]);
 }
 
-/// Who boards (`network::admits`'s carrier arm, `carry::admits`; the plan's D45): of a Guard, a Bike and the Transport
-/// itself sent onto it together, the Guard takes the Enter and boards, while the Bike, a vehicle ("carries **infantry
-/// only**"), and the Transport ignore it, the Bike keeping its move. Alone, the Bike is refused
-/// ([`Reject::NotAccepted`]); player 2's Peacekeeper may not board player 1's Transport ([`Reject::NotOwned`]); and a
-/// burrowed Transport takes no one ([`Reject::NotATunnel`]: "it must be above ground").
+/// Who boards (`network::admits`'s carrier arm, `carry::admits`): of a Guard, a Bike and the Transport itself sent onto
+/// it together, the Guard takes the Enter and boards, while the Bike, a vehicle (the transport carries infantry only),
+/// and the Transport ignore it, the Bike keeping its move. Alone, the Bike is refused ([`Reject::NotAccepted`]); player
+/// 2's Peacekeeper may not board player 1's Transport ([`Reject::NotOwned`]); and a burrowed Transport takes no one
+/// ([`Reject::NotATunnel`]: it must be above ground).
 #[test]
 fn only_its_owner_s_infantry_board_it_and_only_above_ground() {
     let scenario = field()

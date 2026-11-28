@@ -1,10 +1,11 @@
-//! Design change 0360 (`factions/syndicate/structures/laser_turret.md`): "it is always a hidden **pop-up turret**, and
-//! is **only active inside its Tunnel's area**"; `> When its Tunnel is lost`: "The turret **behaves exactly like the
-//! Tunnel's other expansions** ...: it becomes **neutral**, **visible to everyone**, keeps its **high underground
-//! armor** (a raised turret retracts at once; it never fires again while neutral), and **slowly decays** (1% of MaxHP
-//! per second, placeholder). A new Tunnel whose area covers it **reclaims** it like an expansion (Tier 1 suffices), and
-//! it is active again." Active is derived, never stored (`Sim::is_active_turret`): a turret with a parent Tunnel, the
-//! expansions' rule (`tunnel::area::parent`: an own Tunnel in operation whose current area fully contains it).
+//! The Laser Turret is always a hidden pop-up turret, and is only active inside its Tunnel's area
+//! (`factions/syndicate/structures/laser_turret.md`). When its Tunnel is lost (`> When its Tunnel is lost`) it behaves
+//! exactly like the Tunnel's other expansions: it becomes neutral, visible to everyone, keeps its high underground
+//! armor (a raised turret retracts at once; it never fires again while neutral), and slowly decays. A new Tunnel whose
+//! area covers it reclaims it like an expansion (Tier 1 suffices), and it is active again. Active is derived, never
+//! stored (`Sim::is_active_turret`): a turret with a parent Tunnel, the expansions' rule (`tunnel::area::parent`: an
+//! own
+//! Tunnel in operation whose current area fully contains it).
 
 use sc_sim::defs::Armor;
 
@@ -26,8 +27,8 @@ fn hp(t: &TestSim) -> f32 {
     object(t, POPUP).hp.expect("destructible")
 }
 
-/// Design change 0360's verification: "Destroy a Tunnel with a raised turret: it drops, appears to everyone as
-/// neutral, stops firing, and loses about 3 HP/s. A new Tunnel covering it makes it yours and active again."
+/// Destroy a Tunnel with a raised turret: it drops, appears to everyone as neutral, stops firing, and loses about 3
+/// HP/s. A new Tunnel covering it makes it yours and active again.
 ///
 /// Player 1's turret, raised, has shot once at player 2's Guard when [`T1`] is destroyed (a debug removal; player 1's
 /// second Tunnel, far east, keeps it in the game). In that tick the turret is down, at its underground armour, neutral
@@ -124,10 +125,10 @@ fn its_tunnel_lost_it_drops_neutral_for_all_never_fires_and_decays_until_a_new_t
     assert_eq!(hp(&t), left, "no more decay");
 }
 
-/// "**Only active inside its Tunnel's area**": player 2's turret inside player 1's area, and player 1's in no area
-/// (debug placements: no game builds either), each with an enemy Drone in its range, stay down and never fire; neither
-/// takes a cell of player 1's Tunnel Space: another player's turret never does, and one outside every area has no cell
-/// to take.
+/// A turret is only active inside its Tunnel's area: player 2's turret inside player 1's area, and player 1's in no
+/// area (debug placements: no game builds either), each with an enemy Drone in its range, stay down and never fire;
+/// neither takes a cell of player 1's Tunnel Space: another player's turret never does, and one outside every area has
+/// no cell to take.
 #[test]
 fn a_turret_outside_its_owners_tunnel_areas_stays_down_and_never_fires() {
     let scenario = base()
@@ -152,10 +153,10 @@ fn a_turret_outside_its_owners_tunnel_areas_stays_down_and_never_fires() {
 }
 
 /// An own Tunnel's area that comes to cover a turret makes it active, here a higher tier's (a debug one: an upgrade's
-/// area is the new tier's once it completes, design change 0249). Player 1's turret on (11, 10) is outside [`T1`]'s
-/// area at Tiers 1 and 2 (x up to 9 and 10) and inside it at Tier 3 (x up to 11), with player 2's Drone in its range:
-/// inactive, it stays down and takes no cell; at Tier 3 it rises at the Drone in that tick and fires 13 ticks later,
-/// and takes a cell of the region (128 less the Optics Lab's 4 and its own: 123 cells, 30).
+/// area is the new tier's once it completes). Player 1's turret on (11, 10) is outside [`T1`]'s area at Tiers 1 and 2
+/// (x up to 9 and 10) and inside it at Tier 3 (x up to 11), with player 2's Drone in its range: inactive, it stays down
+/// and takes no cell; at Tier 3 it rises at the Drone in that tick and fires 13 ticks later, and takes a cell of the
+/// region (128 less the Optics Lab's 4 and its own: 123 cells, 30).
 #[test]
 fn an_area_that_comes_to_cover_it_makes_it_active() {
     let mut t = base()
@@ -188,13 +189,13 @@ fn an_area_that_comes_to_cover_it_makes_it_active() {
     assert_eq!(shots(&t, POPUP), [covered + 13]);
 }
 
-/// Design change 0358's verification, its point 1 replaced by 0360's (a turret that lost its Tunnel no longer rises,
-/// upright: it stays down, neutral): "Kill a Tunnel while an enemy tank sits on its lowered turret: the turret appears
-/// to all, takes little damage, and rises once the tank leaves." Player 2's Guard holds over player 1's lowered turret,
-/// which picks it and can't rise, hidden from player 2. [`T1`] destroyed (player 1's second Tunnel, far east, keeps it
-/// in the game), the turret is seen by both players in that tick; the Guard's explicit Attack takes 12 HP of it a hit,
-/// its 18 less the underground PointArmor 6 (raised, its PointArmor 1: 17); and once the Guard walks off, the turret,
-/// neutral, stays down and never fires at it.
+/// Kill a Tunnel while an enemy tank sits on its lowered turret: the turret appears to all, takes little damage, and
+/// rises once the tank leaves; a turret that lost its Tunnel no longer rises, upright: it stays down, neutral. Player
+/// 2's Guard holds over player 1's lowered turret, which picks it and can't rise, hidden from player 2. [`T1`]
+/// destroyed
+/// (player 1's second Tunnel, far east, keeps it in the game), the turret is seen by both players in that tick; the
+/// Guard's explicit Attack takes 12 HP of it a hit, its 18 less the underground PointArmor 6 (raised, its PointArmor 1:
+/// 17); and once the Guard walks off, the turret, neutral, stays down and never fires at it.
 #[test]
 fn its_tunnel_lost_under_an_enemy_it_shows_takes_little_damage_and_stays_down_once_clear() {
     let mut t = lowered(with_turret().spawn(TUNNEL, Some(P1), tile(30, 8))); // 4

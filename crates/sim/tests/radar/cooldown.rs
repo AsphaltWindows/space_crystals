@@ -1,17 +1,16 @@
-//! Each station's cooldown (`factions/gdo/structures/radar_station.md > Placeholder stats`: "**cooldown 60 seconds**
-//! (960 frames); free. Each Radar Station has its own cooldown"; `sc_sim::cooldown`), and design change 0422's part in
-//! the gate: "Groupable **false** [...] each Scan press scans from one station, as the Shrine; Q, Tab, Q scans two
-//! places". The client sends each press to the ActiveGroup's one station (its own tests,
-//! `crates/game/tests/commands/radar_station.rs`); the gate scans from the first station named that is ready.
+//! Each station's cooldown (`factions/gdo/structures/radar_station.md > Placeholder stats`: 60 seconds (960 frames);
+//! free; each Radar Station has its own cooldown; `sc_sim::cooldown`), and the gate's part: Groupable is false, so each
+//! Scan press scans from one station, as the Shrine does, and Q, Tab, Q scans two places. The client sends each press
+//! to the ActiveGroup's one station (its own tests, `crates/game/tests/commands/radar_station.rs`); the gate scans from
+//! the first station named that is ready.
 
 use super::*;
 
-/// The plan's acceptance, "the same station's next Scan is refused for 960 ticks", with 0422's Verification in the
-/// gate: station 3 scans in tick 2, and a second press for it in the same tick is refused, its cooldown begun
-/// (`Reject::CoolingDown`); station 4 scans in that tick too, for its own cooldown. Station 3's next Scan is refused
-/// up to tick 961, the 960 ticks from its cast's, and taken in tick 962; it scans nothing in between. Its cooldown
-/// counts a tick in each, from its cast's (`Object::cooldown`), and is gone once over. The Scans are free: the bank
-/// stays as it was.
+/// The same station's next Scan is refused for 960 ticks, with the gate's part of the ActiveGroup rule: station 3 scans
+/// in tick 2, and a second press for it in the same tick is refused, its cooldown begun (`Reject::CoolingDown`);
+/// station 4 scans in that tick too, for its own cooldown. Station 3's next Scan is refused up to tick 961, the 960
+/// ticks from its cast's, and taken in tick 962; it scans nothing in between. Its cooldown counts a tick in each, from
+/// its cast's (`Object::cooldown`), and is gone once over. The Scans are free: the bank stays as it was.
 #[test]
 fn a_station_scans_again_960_ticks_after_its_scan_and_another_meanwhile() {
     let mut t = started(base());

@@ -1,9 +1,8 @@
-//! The slow (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`: "**Infantry and non-hover vehicles** that
-//! step into sludge are **slowed by Y%** for **Z seconds**"; "Not affected: hover units (HoverVehicle, HoverCraft) and
-//! air units"; "**Affects everyone**"; "if it drives back over sludge (its own or another Shadebringer's), it is slowed
-//! like any other vehicle"; `> Placeholder stats`: "units are slowed by **Y = 40%** for **Z = 2 s** after leaving it,
-//! and the slow **refreshes while they stay in it**"; design change 0425: "a unit is in sludge [...] when its
-//! **centre** is inside the trail").
+//! The slow (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`): infantry and non-hover vehicles that step
+//! into sludge are slowed by Y% for Z seconds; hover units (HoverVehicle, HoverCraft) and air units are not affected;
+//! it affects everyone; if the Shadebringer drives back over sludge (its own or another Shadebringer's), it is slowed
+//! like any other vehicle. Units are slowed by Y = 40% for Z = 2 s after leaving it, and the slow refreshes while they
+//! stay in it (`> Placeholder stats`); a unit is in sludge when its centre is inside the trail.
 
 use super::*;
 
@@ -33,11 +32,11 @@ fn ticks(t: &mut TestSim, unit: ObjectId, until: Tick) -> Vec<(Tick, bool, Optio
     ticks
 }
 
-/// The plan's acceptance, "a Peacekeeper crossing the trail moves at 0.6 × its speed while in it and for 2 s after":
-/// player 2's Peacekeeper, walking south across the trail at its MaxSpeed of 4 su a tick, holds the slow from the tick
-/// whose start finds its centre in the sludge, given again in every such tick, until 33 ticks after the last
-/// (`Buff::until`), the last tick it works in the 32nd after it (a buff is dropped at the end of its last tick): in
-/// those ticks it walks 2.4 su a tick, and 4 again from the tick after.
+/// A Peacekeeper crossing the trail moves at 0.6 × its speed while in it and for 2 s after: player 2's Peacekeeper,
+/// walking south across the trail at its MaxSpeed of 4 su a tick, holds the slow from the tick whose start finds its
+/// centre in the sludge, given again in every such tick, until 33 ticks after the last (`Buff::until`), the last tick
+/// it works in the 32nd after it (a buff is dropped at the end of its last tick): in those ticks it walks 2.4 su a
+/// tick, and 4 again from the tick after.
 #[test]
 fn a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_after() {
     let mut t = laying(trail(Faction::Gdo).spawn(ObjectKind::Peacekeeper, Some(P2), point(1000.0, 500.0)));
@@ -63,8 +62,8 @@ fn a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_
     assert_eq!(slow_until(&t, pk), None);
 }
 
-/// "If it drives back over sludge (its own or another Shadebringer's), it is slowed like any other vehicle": the
-/// Shadebringer drives east to (1000, 800) laying its trail, its Sludge switched off once it has parked, and backs up
+/// If the Shadebringer drives back over sludge (its own or another Shadebringer's), it is slowed like any other
+/// vehicle: it drives east to (1000, 800) laying its trail, its Sludge switched off once it has parked, and backs up
 /// over its trail (`OrderKind::Reverse`) to (700, 800). From the tick its centre is in the trail it holds the slow, and
 /// backs up at 1.8 su a tick at most, 0.6 of its ReverseMaxSpeed of 3; past the patches that have gone, and 2 s on, at
 /// 3. In the same game with its Sludge never on it backs up at 3 all the way.
@@ -103,10 +102,10 @@ fn the_shadebringer_is_slowed_backing_up_over_its_own_trail() {
     assert!((top - REVERSE_TOP).abs() < 1e-4, "{top}");
 }
 
-/// A Shadebringer crossing another's trail at its ForwardMaxSpeed of 8 su a tick (`movement/wheeled.rs`: "never above
-/// ForwardMaxSpeed"; "towards the speed the unit wants ... by at most ... Deceleration down"): from the tick its centre
-/// is in the trail it holds the slow, and brakes by its Deceleration of 1 su a tick, to 4.8 su, 0.6 of its top speed,
-/// which it keeps until 2 s after it left the trail; then it speeds up to 8 again.
+/// A Shadebringer crossing another's trail at its ForwardMaxSpeed of 8 su a tick (`movement/wheeled.rs`: never above
+/// ForwardMaxSpeed, and towards the speed the unit wants by at most Deceleration down): from the tick its centre is in
+/// the trail it holds the slow, and brakes by its Deceleration of 1 su a tick, to 4.8 su, 0.6 of its top speed, which
+/// it keeps until 2 s after it left the trail; then it speeds up to 8 again.
 #[test]
 fn a_shadebringer_crossing_another_s_trail_brakes_to_0_6_of_its_top_speed_and_keeps_it_2_s() {
     let mut t = laying(trail(Faction::Gdo).spawn(SHADEBRINGER, Some(P1), point(600.0, 300.0)));
@@ -132,7 +131,7 @@ fn a_shadebringer_crossing_another_s_trail_brakes_to_0_6_of_its_top_speed_and_ke
     assert!(slowed.len() as Tick > AFTER + 4, "{} ticks", slowed.len());
 }
 
-/// "Not affected: hover units (HoverVehicle, HoverCraft) and air units": player 2's Drone (the Colonists', a
+/// Hover units (HoverVehicle, HoverCraft) and air units are not affected: player 2's Drone (the Colonists', a
 /// HoverVehicle) and player 1's Phantom (a HoverCraft, an air unit), crossing the trail, never hold the slow, and move
 /// tick by tick as in the same game with the Shadebringer's Sludge never on, their centres in the sludge all the same.
 #[test]
@@ -166,10 +165,10 @@ fn hover_units_and_aircraft_cross_the_trail_unslowed() {
     assert_eq!(with, without);
 }
 
-/// Design change 0425's Verification, "A 36x36 unit overlapping the sludge's edge but with its centre outside isn't
-/// slowed": a Guard (36 × 36) walking east along the trail 30 su from its line, its box reaching 12 su into the discs
-/// but its centre outside them, walks at its MaxSpeed of 5 su a tick, never slowed; another, 18 su from the line, its
-/// centre in the trail all along (the discs 24 to 32 su apart, 48 across), holds the slow and walks at 3.
+/// A 36x36 unit overlapping the sludge's edge but with its centre outside isn't slowed: a Guard (36 × 36) walking east
+/// along the trail 30 su from its line, its box reaching 12 su into the discs but its centre outside them, walks at its
+/// MaxSpeed of 5 su a tick, never slowed; another, 18 su from the line, its centre in the trail all along (the discs 24
+/// to 32 su apart, 48 across), holds the slow and walks at 3.
 #[test]
 fn a_guard_whose_box_reaches_into_the_trail_but_whose_centre_stays_out_is_not_slowed() {
     let mut t = laying(trail(Faction::Gdo));

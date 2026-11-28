@@ -1,15 +1,14 @@
 //! The Recruit's rules on the one Gather job (`factions/cults/units/recruit.md > Gathering` and
-//! `factions/cults/units/recruit.md > Right-Click Resolution:`; `factions/cults/structures/storage.md`; design change
-//! 0106).
+//! `factions/cults/units/recruit.md > Right-Click Resolution:`; `factions/cults/structures/storage.md`).
 
 use super::*;
 
-/// `factions/cults/units/recruit.md > Gathering`, Patch sharing: "any number of Recruits may mine the same Space Crystals patch at the same time
-/// (unlike Drones)"; `factions/cults/structures/storage.md`: "Multiple Recruits can drop off Space Crystals
-/// simultaneously." Two Recruits side by side in the gap between a Storage and two patches: on one patch they mine
-/// it together, and on a patch each they unload at the Storage in the same ticks. The patch has no occupancy, and
-/// the Storage no line. (On a patch each they start on a tile's centre, and their stops fall exactly on the two
-/// reaches: the design's round trip of 22 frames, 1.45 Space Crystals per second each.)
+/// Patch sharing (`factions/cults/units/recruit.md > Gathering`): any number of Recruits may mine the same Space
+/// Crystals patch at the same time, unlike Drones; and any number may drop off at a Storage simultaneously
+/// (`factions/cults/structures/storage.md`). Two Recruits side by side in the gap between a Storage and two patches: on
+/// one patch they mine it together, and on a patch each they unload at the Storage in the same ticks. The patch has no
+/// occupancy, and the Storage no line. (On a patch each they start on a tile's centre, and their stops fall exactly on
+/// the two reaches: the design's round trip of 22 frames, 1.45 Space Crystals per second each.)
 #[test]
 fn recruits_mine_one_patch_together_and_unload_together() {
     // Storage 1; patches 2 and 3 a tile south of its face; Recruits 4 and 5 between, each in front of a patch.
@@ -55,9 +54,9 @@ fn recruits_mine_one_patch_together_and_unload_together() {
     }
 }
 
-/// `factions/colonists/units/drone.md > Gathering Drones pass through each other`: "**Drones only.** Other factions'
-/// workers (e.g. Cults Recruits) keep normal collision while mining" (design change 0106: "Recruits mining a patch
-/// still bump into each other"). Five Recruits on one face never stand inside each other.
+/// Only Drones pass through each other while gathering (`factions/colonists/units/drone.md > Gathering Drones pass
+/// through each other`); other factions' workers (e.g. Cults Recruits) keep normal collision while mining, so Recruits
+/// mining a patch still bump into each other. Five Recruits on one face never stand inside each other.
 #[test]
 fn gathering_recruits_keep_their_collision() {
     let (mut t, recruits) = face_at_work(5, 1, 2, 0);
@@ -78,9 +77,10 @@ fn gathering_recruits_keep_their_collision() {
     assert!(deliveries(&t).len() > 100, "and they work");
 }
 
-/// `factions/cults/units/recruit.md > Right-Click Resolution:`: "Space Crystal patch → Gather", "Own Storage (carrying Space Crystals) → Drop off
-/// resources". A Recruit keeps its load through another order (`systems/mechanics/gathering.md > Other orders keep the
-/// load`), and a Drop Off order on a Storage is only a delivery, to that Storage, whichever is nearer.
+/// `factions/cults/units/recruit.md > Right-Click Resolution:` a right-click on a Space Crystal patch is Gather and on
+/// an own Storage (carrying Space Crystals) Drop off resources. A Recruit keeps its load through another order
+/// (`systems/mechanics/gathering.md > Other orders keep the load`), and a Drop Off order on a Storage is only a
+/// delivery, to that Storage, whichever is nearer.
 #[test]
 fn a_drop_off_order_delivers_the_load_at_its_storage() {
     // Patch 1; Storage 2 a tile south of it; Storage 3 far to the east; Recruit 4.
@@ -122,8 +122,8 @@ fn a_drop_off_order_delivers_the_load_at_its_storage() {
     );
 }
 
-/// The Recruit has no Set Drop-off command (its sections name none; design changes 0345 and 0375: the Storage nearest
-/// to it at every return): the gate refuses the ability.
+/// The Recruit has no Set Drop-off command (its sections name none; it takes the Storage nearest to it at every
+/// return): the gate refuses the ability.
 #[test]
 fn a_recruit_has_no_set_drop_off() {
     let t = face(1, 1, 1, 0);
@@ -294,10 +294,10 @@ fn storages_and_recruits() -> Sim {
     edited(&sim, 2, "/worker/load", serde_json::json!(LOAD))
 }
 
-/// Design change 0487's Verification: an empty Recruit's right-click on an own Storage repairs a damaged one,
-/// assists an unfinished one, and walks to an undamaged complete one; a loaded Recruit's right-click on each of the
-/// three delivers its load (`factions/cults/units/recruit.md > Right-Click Resolution:`, "Own Storage (carrying Space
-/// Crystals) → Drop off resources"). The client resolves a right-click with this rule, unit by unit.
+/// An empty Recruit's right-click on an own Storage repairs a damaged one, assists an unfinished one, and walks to an
+/// undamaged complete one; a loaded Recruit's right-click on each of the three delivers its load
+/// (`factions/cults/units/recruit.md > Right-Click Resolution:`). The client resolves a right-click with this rule,
+/// unit by unit.
 #[test]
 fn a_right_click_on_an_own_storage_resolves_by_the_recruits_load() {
     let sim = storages_and_recruits();
@@ -316,8 +316,8 @@ fn a_right_click_on_an_own_storage_resolves_by_the_recruits_load() {
             "loaded, #{target}"
         );
     }
-    // An unfinished Storage takes no delivery, as no unfinished drop-off does (design change 0489, answering Q0199,
-    // as 0116 and 0234 rule for the Egress Node and the Tunnel), so a loaded Recruit assists it.
+    // An unfinished Storage takes no delivery, as no unfinished drop-off does (as for the Egress Node and the Tunnel),
+    // so a loaded Recruit assists it.
     assert_eq!(resolve(2, 5), Some(OrderKind::Assist(id(5))), "loaded, unfinished");
 }
 
@@ -357,8 +357,8 @@ fn a_mixed_group_right_clicked_on_a_storage_has_the_loaded_deliver_and_the_empty
     assert_eq!((sent, bank(&t)), (vec![3], LOAD), "the empty one delivers nothing");
 }
 
-/// Design change 0489: a Recruit carrying a load that is right-clicked onto an unfinished own Storage assists it and
-/// still carries the load; once the Storage completes, its next delivery there counts.
+/// A Recruit carrying a load that is right-clicked onto an unfinished own Storage assists it and still carries the
+/// load; once the Storage completes, its next delivery there counts.
 #[test]
 fn a_loaded_recruit_assists_an_unfinished_storage_keeps_its_load_and_delivers_once_it_is_complete() {
     // Patch 1, Storage 2, Recruit 3 mines a load, Recruit 4 starts Storage 5.

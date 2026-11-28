@@ -1,18 +1,18 @@
-//! The clouds in the state (`Sim::clouds`; plan decision T77: "hashed only while not empty"): a replay with clouds
-//! splitting and merging reproduces the hash; the clouds are saved and loaded with the game, and left out of the hash
-//! and of the files while there are none, so that a game without them hashes as it did before Shroud (the goldens,
-//! `tests/golden/`, stand unchanged).
+//! The clouds in the state (`Sim::clouds`, hashed only while not empty): a replay with clouds splitting and merging
+//! reproduces the hash; the clouds are saved and loaded with the game, and left out of the hash and of the files while
+//! there are none, so that a game without them hashes as it would without Shroud (the goldens, `tests/golden/`, stand
+//! unchanged).
 
 use sc_sim::{Replay, Sim, Target};
 
 use super::*;
 
 /// Four Disciples of player 1's in a row, 3.5 grid units apart (1–4), with a Militant of player 1's under each (5–8)
-/// that one of player 2's shoots from outside the clouds (9–12). 1 and 3, 7 grid units apart, channel apart; 2,
-/// between them, joins them at [`JOIN`]; 4 joins the three; 2's Stop splits the cloud in two; 3 walks off, which ends
-/// its channel; 1 runs dry in tick 178, its 50 energy spent; 3 channels again farther on, which joins it to 4 again;
-/// and 4's Stop leaves 3's cloud alone. Each channel that ends leaves its circle 24 ticks where it was (design
-/// change 0448), so that each change comes 24 ticks after the end: 2's circle holds the cloud together until tick 124.
+/// that one of player 2's shoots from outside the clouds (9–12). 1 and 3, 7 grid units apart, channel apart; 2, between
+/// them, joins them at [`JOIN`]; 4 joins the three; 2's Stop splits the cloud in two; 3 walks off, which ends its
+/// channel; 1 runs dry in tick 178, its 50 energy spent; 3 channels again farther on, which joins it to 4 again; and
+/// 4's Stop leaves 3's cloud alone. Each channel that ends leaves its circle 24 ticks where it was, so that each change
+/// comes 24 ticks after the end: 2's circle holds the cloud together until tick 124.
 fn splits_and_merges() -> TestSim {
     let mut builder = flat(32, 14);
     for row in [400.0, 480.0, 700.0] {
@@ -69,8 +69,8 @@ fn splits_and_merges() -> TestSim {
 /// [`splits_and_merges`]: Disciple 2 channels between 1 and 3 in this tick.
 const JOIN: Tick = 30;
 
-/// The plan's acceptance, "A replay with clouds splitting and merging reproduces the hash": the game joins and splits
-/// its clouds as it says, and its replay, played back and through a JSON round trip, ends in the same state.
+/// A replay with clouds splitting and merging reproduces the hash: the game joins and splits its clouds as it says, and
+/// its replay, played back and through a JSON round trip, ends in the same state.
 #[test]
 fn a_replay_with_clouds_splitting_and_merging_reproduces_the_hash() {
     let t = splits_and_merges();

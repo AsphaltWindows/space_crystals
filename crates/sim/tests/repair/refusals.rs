@@ -6,12 +6,11 @@ use super::*;
 /// Where the Recruits build a Storage, west of where they stand: tiles (6, 14) to (8, 15).
 const SITE: TilePos = TilePos::new(6, 14);
 
-/// Design change 0329's verification, "Refused: a site under construction, a target at full HP, an enemy's target",
-/// and what repairs nothing: the Armory at full HP; a Storage's site, which the Recruits build instead
-/// (`factions/cults/units/recruit.md > Right-Click Resolution`: "Damaged own building or vehicle (completed)"); player
-/// 2's damaged Armory, which player 1's Recruits see; a damaged Recruit, infantry being no vehicle; and a Militant's
-/// Repair, which repairs nothing. Of a Militant and a Recruit ordered together, the Recruit takes the Repair and the
-/// Militant keeps its orders.
+/// Refused: a site under construction, a target at full HP, an enemy's target; and what repairs nothing: the Armory at
+/// full HP; a Storage's site, which the Recruits build instead (`factions/cults/units/recruit.md > Right-Click
+/// Resolution`); player 2's damaged Armory, which player 1's Recruits see; a damaged Recruit, infantry being no
+/// vehicle; and a Militant's Repair, which repairs nothing. Of a Militant and a Recruit ordered together, the Recruit
+/// takes the Repair and the Militant keeps its orders.
 #[test]
 fn the_gate_refuses_a_repair_of_what_cant_be_repaired() {
     let t = cults();
@@ -59,9 +58,8 @@ fn the_gate_refuses_a_repair_of_what_cant_be_repaired() {
     assert_eq!(current(&sim, MILITANT), None, "the Militant keeps its orders: none");
 }
 
-/// "Agents can't repair expansions" (`factions/syndicate/structures/README.md > Tunnel Expansions`: "**Not repaired;
-/// they regenerate**"; design change 0329's verification: "an expansion (for an Agent)"): a damaged Hideout is refused,
-/// and so is the Laser Turret at full HP; the damaged Tunnel is taken.
+/// Agents can't repair expansions (`factions/syndicate/structures/README.md > Tunnel Expansions`: not repaired, they
+/// regenerate): a damaged Hideout is refused, and so is the Laser Turret at full HP; the damaged Tunnel is taken.
 #[test]
 fn an_agent_repairs_no_expansion() {
     let t = syndicate();

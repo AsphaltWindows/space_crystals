@@ -1,20 +1,18 @@
-//! The Tunnel Network (`factions/syndicate/structures/vault.md`: "a Vault re-arms and recharges units **anywhere in the
-//! Tunnel Network**"; `> Placeholder stats`: "each Vault re-arms or recharges **2 units at a time**; others wait their
-//! turn (network-wide, first come first served) ... Shadebringer tanks refill at 5 per second each"; design change
-//! 0424: "a unit's Vault turn, Null Chamber turn (and any repair) run **at the same time** in separate queues", "the
-//! EjectMenu keeps taking the unit **inside the network longest**"; design change 0425: "entering the Tunnel Network
-//! **switches both toggles off**").
+//! The Tunnel Network (`factions/syndicate/structures/vault.md`: a Vault re-arms and recharges units anywhere in the
+//! Tunnel Network; `> Placeholder stats`: each Vault re-arms or recharges 2 units at a time, others wait their turn
+//! (network-wide, first come first served), and Shadebringer tanks refill at 5 per second each): a unit's Vault turn,
+//! Null Chamber turn (and any repair) run at the same time in separate queues, and the EjectMenu keeps taking the unit
+//! inside the network longest. Entering the Tunnel Network switches both toggles off.
 
 use sc_sim::defs::TRANSIT_DELAY_TICKS;
 use sc_sim::network::Place;
 
 use super::*;
 
-/// Design change 0425's Verification, "Drive a Shadebringer with both toggles on into a Tunnel, eject it: both toggles
-/// are off", with its Sludge (Cover is slice M6-SC's): driving into the Tier 2 Tunnel with its Sludge on, laying its
-/// trail and draining on its way, the Shadebringer goes into the network with both its toggles off, its tank as it
-/// left the map (no Vault in the game) and its trail ended; its trail stays on the ground for its 10 s. Ejected, it
-/// comes out with both off.
+/// Drive a Shadebringer with both toggles on into a Tunnel, eject it: both toggles are off (here with its Sludge):
+/// driving into the Tier 2 Tunnel with its Sludge on, laying its trail and draining on its way, the Shadebringer goes
+/// into the network with both its toggles off, its tank as it left the map (no Vault in the game) and its trail ended;
+/// its trail stays on the ground for its 10 s. Ejected, it comes out with both off.
 #[test]
 fn a_shadebringer_driven_in_with_its_toggle_on_comes_out_with_both_off() {
     let (mut t, sbs) = network(&[], 1);
@@ -47,10 +45,10 @@ fn a_shadebringer_driven_in_with_its_toggle_on_comes_out_with_both_off() {
     );
 }
 
-/// The plan's acceptance, "in the network with a Vault, tanks refill 5/s. With three Shadebringers and one Vault, two
-/// refill at a time": three Shadebringers emptied on the surface go into the network one after another. The first two
-/// in each fill a tick's 5 a second from the tick they went in, the third waiting with its tank empty; the first full,
-/// 20 s after it came in, the third takes its place in the next tick, and is full 20 s after that.
+/// In the network with a Vault, tanks refill 5/s. With three Shadebringers and one Vault, two refill at a time: three
+/// Shadebringers emptied on the surface go into the network one after another. The first two in each fill a tick's 5 a
+/// second from the tick they went in, the third waiting with its tank empty; the first full, 20 s after it came in, the
+/// third takes its place in the next tick, and is full 20 s after that.
 #[test]
 fn a_vault_refills_two_shadebringers_at_a_time_5_a_second_first_come_first_served() {
     let (mut t, sbs) = network(&[(VAULT, VAULT_AT)], 3);
@@ -75,10 +73,9 @@ fn a_vault_refills_two_shadebringers_at_a_time_5_a_second_first_come_first_serve
     assert!(came_in[2] < third, "the third waited");
 }
 
-/// Design change 0424's Verification, "An empty Shadebringer entering a network with a free Vault and Null Chamber can
-/// be ejected fully refilled and buffed after 20 s": in every tick from the one it came in, its Vault turn and its
-/// Null Chamber turn each go on, the chamber's done 2 s on, its tank full 20 s on; ejected then, it comes out full and
-/// buffed (`BuffKind::NullChamber`).
+/// An empty Shadebringer entering a network with a free Vault and Null Chamber can be ejected fully refilled and buffed
+/// after 20 s: in every tick from the one it came in, its Vault turn and its Null Chamber turn each go on, the
+/// chamber's done 2 s on, its tank full 20 s on; ejected then, it comes out full and buffed (`BuffKind::NullChamber`).
 #[test]
 fn an_empty_shadebringer_comes_out_full_and_buffed_20_s_after_it_went_in_served_by_both_at_once() {
     let (mut t, sbs) = network(&[(VAULT, VAULT_AT), (ObjectKind::NullChamber, CHAMBER_AT)], 1);
@@ -105,9 +102,9 @@ fn an_empty_shadebringer_comes_out_full_and_buffed_20_s_after_it_went_in_served_
     assert!(buffed, "out buffed in tick {out}: {:?}", o.buffs);
 }
 
-/// Design change 0424's Verification, "Two Shadebringers, the first in empty, the second full: eject one: the first
-/// comes out, half-filled if ejected early": the EjectMenu takes the one inside longest, whatever its Vault turn, and
-/// ejected 10 s after it came in it comes out with its tank half full; the full one stays inside.
+/// Two Shadebringers, the first in empty, the second full: eject one: the first comes out, half-filled if ejected
+/// early: the EjectMenu takes the one inside longest, whatever its Vault turn, and ejected 10 s after it came in it
+/// comes out with its tank half full; the full one stays inside.
 #[test]
 fn of_two_shadebringers_the_first_in_empty_comes_out_first_half_filled_if_ejected_early() {
     let (mut t, sbs) = network(&[(VAULT, VAULT_AT)], 2);

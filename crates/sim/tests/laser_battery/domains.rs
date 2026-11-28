@@ -1,5 +1,5 @@
-//! The target domains (`factions/syndicate/units/laser_battery.md > Deploy (ability)`: mobile, ground only; deployed,
-//! "**only target air units**").
+//! The target domains (`factions/syndicate/units/laser_battery.md > Deploy (ability)`): mobile, ground only; deployed,
+//! only air units.
 
 use super::*;
 

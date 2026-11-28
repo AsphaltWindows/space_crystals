@@ -3,9 +3,9 @@
 
 use super::*;
 
-/// Acceptance, **Rugged**, and 0039's Verification: "A Drone crosses a Rugged patch at roughly half speed and
-/// speeds back up on leaving it." Its path leads straight through the strip (Rugged is no obstacle for a hover
-/// unit); the drag is doubled while the tile under its centre is Rugged, so it settles at 4 there.
+/// Rugged: a Drone crosses a Rugged patch at roughly half speed and speeds back up on leaving it. Its path leads
+/// straight through the strip (Rugged is no obstacle for a hover unit); the drag is doubled while the tile under its
+/// centre is Rugged, so it settles at 4 there.
 #[test]
 fn a_drone_crosses_rugged_terrain_at_half_speed() {
     // Tiles 10 to 21 of the row are Rugged: 768 su.
@@ -44,20 +44,22 @@ fn a_drone_crosses_rugged_terrain_at_half_speed() {
     // And back up to speed beyond it.
     assert!(fastest(&after) > 7.9, "{}", fastest(&after));
     assert!(after[..20].windows(2).all(|pair| pair[1] > pair[0]), "{after:?}");
-    // Design change 0205 changed the numbers, not the rule: "Rugged terrain still doubles drag". In its first tick
-    // with its centre on the strip the drag takes 2 × 0.15 of its 8 su, and its omni-directional thrust brakes 0.3
-    // more, as it wants no more than the strip's 4: 5.3, then 4. Off it, the drag is 0.15 again: from 4, 4.6.
+    // Rugged terrain doubles drag. In its first tick with its centre on the strip the drag takes 2 × 0.15 of its 8 su,
+    // and
+    // its omni-directional thrust brakes 0.3 more, as it wants no more than the strip's 4: 5.3, then 4. Off it, the
+    // drag is
+    // 0.15 again: from 4, 4.6.
     let doubled = TOP * (1.0 - 2.0 * (1.0 - KEEP)) - 0.3;
     assert!((inside[1] - doubled).abs() < 1e-3, "{inside:?}");
     assert!((inside[2] - 4.0).abs() < 1e-3, "{inside:?}");
     assert!((after[1] - (4.0 * KEEP + THRUST)).abs() < 1e-3, "{after:?}");
 }
 
-/// Acceptance, **Collision** (design change 0035: "If the movement hits an obstacle, drop the blocked portion (no
-/// overlap) and set velocity to 0"): a Drone flying east at speed is sent round a corner to the north. Its
-/// momentum carries it into the wall beyond the corner. It goes as far as the wall and never into it (I2, every
-/// tick), and **all its velocity is gone**, what it had along the wall too: it starts north again from rest, at
-/// single-tick acceleration, and accelerates normally from there.
+/// Collision: if the movement hits an obstacle, the blocked portion is dropped (no overlap) and velocity set to 0. A
+/// Drone flying east at speed is sent round a corner to the north. Its momentum carries it into the wall beyond the
+/// corner. It goes as far as the wall and never into it (I2, every tick), and all its velocity is gone, what it had
+/// along the wall too: it starts north again from rest, at single-tick acceleration, and accelerates normally from
+/// there.
 #[test]
 fn a_drone_that_meets_a_wall_at_speed_loses_all_its_velocity() {
     // An L-shaped passage: east along row 6, then north along column 14. The wall east of column 14 is Mountain.
@@ -96,8 +98,7 @@ fn a_drone_that_meets_a_wall_at_speed_loses_all_its_velocity() {
         }
         assert!(t.sim().tick() < 400, "{}", t.ascii(None));
     }
-    // Measured: 4.8 su a tick east and 2.7 north (over 6 east before design change 0205: the Drone brakes and turns
-    // harder now).
+    // Measured: 4.8 su a tick east and 2.7 north (the Drone brakes and turns hard).
     assert!(
         came_at.x > 4.0 && came_at.y < 0.0,
         "it came at speed, turning north: {came_at}"

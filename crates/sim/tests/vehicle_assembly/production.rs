@@ -1,19 +1,18 @@
-//! The Vehicle Assembly's production (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`:
-//! "**Assault Bike** 125 SC, 240 f, 2", "Panel as the Hideout"; plan decision T100: "Syndicate vehicles go into the
-//! network (`ExitRule::Network`)") and its rally points (`factions/syndicate/structures/README.md > Tunnel Expansions
-//! > Rally Point Behavior`, design changes 0246, 0252 and 0253).
+//! The Vehicle Assembly's production (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: Assault
+//! Bike 125 SC, 240 f, 2, panel as the Hideout; Syndicate vehicles go into the network (`ExitRule::Network`)) and its
+//! rally points (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`).
 
 use sc_sim::network::Place;
 use sc_sim::{ArmyResource, MoveStatus};
 
 use super::*;
 
-/// The plan's acceptance, "It is produced into the network, reserving Tunnel Space 2 at the start": the Train pays
-/// its 125 Space Crystals at the click, and production starts at once, taking the Bike's Tunnel Space of 2 from that
-/// tick (`factions/syndicate/overview.md > SyndicateResources > Tunnel Space`, design change 0143: "Reserved when
-/// production starts"). 240 frames on, the Bike comes into the game inside the network, at its full 100 HP, nowhere
-/// on the map, produced, not walked in (design change 0246: "they can exit as soon as they are produced"), and keeps
-/// its 2: an Eject in the next tick takes it out.
+/// It is produced into the network, reserving Tunnel Space 2 at the start: the Train pays its 125 Space Crystals at the
+/// click, and production starts at once, taking the Bike's Tunnel Space of 2 from that tick
+/// (`factions/syndicate/overview.md > SyndicateResources > Tunnel Space`: reserved when production starts). 240 frames
+/// on, the Bike comes into the game inside the network, at its full 100 HP, nowhere on the map, produced, not walked in
+/// (units produced inside the network can exit as soon as they are produced), and keeps its 2: an Eject in the next
+/// tick takes it out.
 #[test]
 fn the_vehicle_assembly_trains_a_bike_into_the_network() {
     let mut t = assembly();
@@ -51,10 +50,9 @@ fn the_vehicle_assembly_trains_a_bike_into_the_network() {
     assert_eq!(tunnel_space(&t, P1), (2, available), "and on the map");
 }
 
-/// Design change 0143 for the Bike: "it does **not** check or reserve" Tunnel Space when queued, but production
-/// starts only when the Bike's 2 fit. With player 1's units on the map using all of their Tunnel Space but 1, the
-/// Bike is queued and paid for, and waits at 0% for Tunnel Space (`ProductionStatus::blocked`); one Agent gone, it
-/// starts, and is finished 240 frames later.
+/// Queuing does not check or reserve Tunnel Space for the Bike, but production starts only when the Bike's 2 fit. With
+/// player 1's units on the map using all of their Tunnel Space but 1, the Bike is queued and paid for, and waits at 0%
+/// for Tunnel Space (`ProductionStatus::blocked`); one Agent gone, it starts, and is finished 240 frames later.
 #[test]
 fn a_bike_starts_only_when_its_tunnel_space_of_2_fits() {
     let mut t = assembly();
@@ -80,12 +78,12 @@ fn a_bike_starts_only_when_its_tunnel_space_of_2_fits() {
     assert_eq!(produced(&t, VA).len(), 1);
 }
 
-/// `factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`, for the Bike: "**No rally
-/// point, or rally point set on the parent Tunnel**: Unit stays in the Tunnel Network"; "**Rally point on any own
-/// Tunnel**: the unit stays inside the network"; "**Rally point set on the surface**: Unit
-/// auto-ejects from the parent Tunnel (Side A) and moves to the rally point"; "**Rally point on an expansion**: treated
-/// as the surface location above it" (a Move to its centre). Out of the parent Tunnel, the Tier 2 [`T1`], in the tick
-/// it is finished, on the exit path's spot; then it drives there and stops.
+/// `factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`, for the Bike: with no rally
+/// point, or a rally point set on the parent Tunnel, the unit stays in the Tunnel Network; a rally point on any own
+/// Tunnel keeps the unit inside the network; a rally point set on the surface auto-ejects the unit from the parent
+/// Tunnel (Side A) and it moves to the rally point; a rally point on an expansion is treated as the surface location
+/// above it (a Move to its centre). Out of the parent Tunnel, the Tier 2 [`T1`], in the tick it is finished, on the
+/// exit path's spot; then it drives there and stops.
 #[test]
 fn the_bikes_rally_point_keeps_it_inside_or_sends_it_out() {
     let other = id(4);

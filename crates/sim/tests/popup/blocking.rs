@@ -1,8 +1,8 @@
-//! Design change 0296 point 3 (`factions/syndicate/structures/laser_turret.md > Pop-up rules`): "**Blocking**: a
-//! **raised** turret blocks movement like any building. A lowered one never blocks (units walk over it like an
-//! expansion). **Rising needs a clear footprint**: it can't rise while any unit stands over it. The **owner's own idle
-//! units** over it are pushed off by the idle push ... Any other unit over it (an enemy, or an own unit with an order)
-//! keeps it **underground** until the spot is clear."
+//! Blocking (`factions/syndicate/structures/laser_turret.md > Pop-up rules`): a raised turret blocks movement like any
+//! building. A lowered one never blocks (units walk over it like an expansion). Rising needs a clear footprint: it
+//! can't
+//! rise while any unit stands over it. The owner's own idle units over it are pushed off by the idle push; any other
+//! unit over it (an enemy, or an own unit with an order) keeps it underground until the spot is clear.
 //!
 //! The reading built (`sc_sim::popup`): the footprint blocks from the tick the turret starts to rise until it is fully
 //! lowered again.
@@ -31,9 +31,8 @@ fn walk_south(t: &mut TestSim, walker: ObjectId) -> (bool, u32) {
     panic!("the walker never arrived:\n{}", t.ascii(Some(CENTRE)));
 }
 
-/// "A lowered one never blocks (units walk over it like an expansion)": its tile is open on the true grids, and
-/// its owner's Agent walks straight across it, 320 space units at 6 a tick. The turret stays down: its own units are
-/// no targets.
+/// A lowered turret never blocks: its tile is open on the true grids, and its owner's Agent walks straight across it,
+/// 320 space units at 6 a tick. The turret stays down: its own units are no targets.
 #[test]
 fn a_lowered_popup_is_walked_over() {
     let mut t = lowered(with_turret().spawn(AGENT, Some(P1), SpawnAt::Point(NORTH)));
@@ -45,9 +44,9 @@ fn a_lowered_popup_is_walked_over() {
     assert_eq!(popup(&t, POPUP), Some(PopUp::LOWERED));
 }
 
-/// "A **raised** turret blocks movement like any building": with an enemy in its range the turret is up, its tile
-/// blocked on the true grids, and the same walk goes round it: the Agent's box never overlaps the tile (invariant I2
-/// checks it every tick too), and it takes longer.
+/// A raised turret blocks movement like any building: with an enemy in its range the turret is up, its tile blocked on
+/// the true grids, and the same walk goes round it: the Agent's box never overlaps the tile (invariant I2 checks it
+/// every tick too), and it takes longer.
 #[test]
 fn a_raised_popup_blocks_a_walker() {
     let mut t = lowered(with_turret().spawn(AGENT, Some(P1), SpawnAt::Point(NORTH)));
@@ -97,9 +96,9 @@ fn it_waits_for_a_walker_crossing_it() {
     assert_eq!(object(&t, walker).pos.x, CENTRE.x);
 }
 
-/// 0296's verification: "An enemy Guard standing on a hidden turret's tile isn't shot by it." The turret picks it (it
-/// keeps its target choice), can't rise, and stays hidden from the Guard's owner; no enemy is ever pushed. Once the
-/// Guard walks off, the turret rises in the tick its tile is clear, and fires 13 ticks later.
+/// An enemy Guard standing on a hidden turret's tile isn't shot by it. The turret picks it (it keeps its target
+/// choice), can't rise, and stays hidden from the Guard's owner; no enemy is ever pushed. Once the Guard walks off, the
+/// turret rises in the tick its tile is clear, and fires 13 ticks later.
 #[test]
 fn an_enemy_standing_over_it_keeps_it_down_and_isnt_shot() {
     let mut t = lowered(with_turret());
@@ -139,7 +138,7 @@ fn an_enemy_standing_over_it_keeps_it_down_and_isnt_shot() {
     assert_eq!(shots(&t, POPUP), [rose + 13]);
 }
 
-/// "Any other unit over it (an enemy, or **an own unit with an order**) keeps it underground until the spot is clear":
+/// Any other unit over it (an enemy, or an own unit with an order) keeps it underground until the spot is clear:
 /// player 1's Agent on Hold Position over the turret is never pushed, and the turret stays down with an enemy in its
 /// range. With a Stop the Agent is idle, is pushed off, and the turret rises.
 #[test]
@@ -166,9 +165,9 @@ fn an_own_unit_with_an_order_keeps_it_down() {
     ));
 }
 
-/// 0296's verification: "Your own idle Agent over it is nudged off when an enemy comes in range, and the turret
-/// rises." An idle Agent that sees the enemy goes for it by itself (its idle behaviour), which takes it off the tile
-/// too: either way it is off within a dozen ticks, and the turret rises and fires. The push alone is the next test's.
+/// Your own idle Agent over it is nudged off when an enemy comes in range, and the turret rises. An idle Agent that
+/// sees the enemy goes for it by itself (its idle behaviour), which takes it off the tile too: either way it is off
+/// within a dozen ticks, and the turret rises and fires. The push alone is the next test's.
 #[test]
 fn its_owners_idle_agent_over_it_is_off_it_when_an_enemy_comes_in_range_and_it_rises() {
     let mut t = lowered(with_turret());

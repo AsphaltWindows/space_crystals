@@ -1,20 +1,17 @@
-//! Entering an Armory: M4-C's Enter order and entry path, the doorway at the middle of side B (design change 0347
-//! point 1, `core/entities.md > Entrance and exit (production and research buildings)`: "The entrance is a dedicated
-//! doorway at the middle of the entrance side (like the Exit Doorway): units walk to it and go in there"), up to its
-//! capacity (`factions/cults/structures/armory.md > InternalRecruitCapacity - 10`), once it is built (0347 point 4,
-//! `factions/cults/structures/README.md > Entering pool buildings`: "a building under construction **can't be
-//! entered**; a right-click on it Assists").
+//! Entering an Armory: the Enter order and entry path, the doorway at the middle of side B (`core/entities.md >
+//! Entrance and exit (production and research buildings)`), up to its capacity (`factions/cults/structures/armory.md >
+//! InternalRecruitCapacity - 10`), once it is built (`factions/cults/structures/README.md > Entering pool
+//! buildings`).
 
 use sc_sim::{BuildingOrientation, Target};
 
 use super::*;
 
-/// The plan's acceptance: "Ten Recruits right-clicking an Armory go in one after another, with no jam
-/// (timed)." A block of ten, two rows of five 32 su apart, about three grid units east of the entrance, ordered in
-/// together: each goes in as soon as it gets to the entry path, as into a Tunnel
-/// (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`: "there is no fixed hold time per unit"), one after
-/// another, the first after its walk of some 180 su (45 ticks at 4 su a tick), and the ten within 4.5 s of it
-/// (measured: ticks 45 to 107); none gives up.
+/// Ten Recruits right-clicking an Armory go in one after another, with no jam. A block of ten, two rows of five 32 su
+/// apart, about three grid units east of the entrance, ordered in together: each goes in as soon as it gets to the
+/// entry path, as into a Tunnel (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`), one after another,
+/// the first after its walk of some 180 su (45 ticks at 4 su a tick), and the ten within 4.5 s of it (measured: ticks
+/// 45 to 107); none gives up.
 #[test]
 fn ten_recruits_file_in_one_after_another() {
     let mut t = base().start();
@@ -88,12 +85,12 @@ fn recruits_from_every_side_go_round_to_the_entrance() {
     assert_eq!(failed(&t), []);
 }
 
-/// Slice M5-F1's QA run, kept as it went: eleven Recruits Enter an Armory, ten go in and the eleventh's Enter fails
-/// for want of room; Eject All lets the ten out of side C, and all eleven are ordered in again, so that ten walk round
-/// the Armory in a crowd and along its wall to side B. Ten go in again, and again only the last one's Enter fails, for
-/// want of room. With the walk ending against the wall, as into a Tunnel, two didn't: one, pressed along the wall,
-/// slid ever more slowly towards a spot it couldn't get round the corner to, the one behind it waited, and both gave
-/// up (`Holding::entry_standoff_su`).
+/// A QA run, kept as it went: eleven Recruits Enter an Armory, ten go in and the eleventh's Enter fails for want of
+/// room; Eject All lets the ten out of side C, and all eleven are ordered in again, so that ten walk round the Armory
+/// in a crowd and along its wall to side B. Ten go in again, and again only the last one's Enter fails, for want of
+/// room. With the walk ending against the wall, as into a Tunnel, two didn't: one, pressed along the wall, slid ever
+/// more slowly towards a spot it couldn't get round the corner to, the one behind it waited, and both gave up
+/// (`Holding::entry_standoff_su`).
 #[test]
 fn ejected_recruits_go_round_to_side_b_and_back_in() {
     // The QA run's game: a 32 × 24 map, the Armory at tile (7, 5) (x 448..640, y 320..448: side B is x = 640), a
@@ -138,12 +135,10 @@ fn ejected_recruits_go_round_to_side_b_and_back_in() {
     };
 }
 
-/// The plan's acceptance: "The 11th Recruit's Enter fails, with feedback." Design change 0347 point 2
-/// (`factions/cults/structures/README.md > Entering pool buildings`): "a unit arriving when the building is full has
-/// its Enter **end** and idles beside the building (the normal Failure rule)": the one that gets to the entry path with
-/// ten inside stays out, idle, by the entrance, and its owner is told (`SimEvent::EnterFailed` with `full`, the
-/// client's feedback line). Design change 0347 point 5: the capacity counts every unit inside (`tests/armory/`: the
-/// reserved ones too).
+/// The 11th Recruit's Enter fails, with feedback (`factions/cults/structures/README.md > Entering pool buildings`): the
+/// one that gets to the entry path with ten inside stays out, idle, by the entrance (the normal Failure rule), and its
+/// owner is told (`SimEvent::EnterFailed` with `full`, the client's feedback line). The capacity counts every unit
+/// inside (`tests/armory/`: the reserved ones too).
 #[test]
 fn the_eleventh_recruits_enter_fails_with_feedback() {
     let mut t = base().start();
@@ -172,9 +167,9 @@ fn the_eleventh_recruits_enter_fails_with_feedback() {
     assert!(t.sim().object(eleventh).is_some());
 }
 
-/// `systems/controls/commands.md > Enter`: "Cults — Armory, Cathedral: Recruits only (to be trained)", an own one.
-/// The gate takes an Enter on the player's Armory for the Recruits it names and ignores the others; refuses one whose
-/// units are none of them Recruits, one on another player's Armory, and one on a building that holds nothing.
+/// `systems/controls/commands.md > Enter`, an own Armory. The gate takes an Enter on the player's Armory for the
+/// Recruits it names and ignores the others; refuses one whose units are none of them Recruits, one on another
+/// player's Armory, and one on a building that holds nothing.
 #[test]
 fn the_gate_lets_recruits_into_their_own_armory() {
     let mut t = base()
@@ -200,8 +195,8 @@ fn the_gate_lets_recruits_into_their_own_armory() {
     assert_eq!(guard_order.map(|active| active.order.kind), Some(OrderKind::Hold));
 }
 
-/// `factions/cults/units/recruit.md > Right-Click Resolution`: "Own Armory → Enter Armory"; "Enemy unit/building →
-/// Attack (melee)". Other units move to an own Armory, which takes none of them.
+/// `factions/cults/units/recruit.md > Right-Click Resolution`: a right-click on an own Armory enters it, on an enemy
+/// unit or building attacks. Other units move to an own Armory, which takes none of them.
 #[test]
 fn a_right_click_on_an_own_armory_enters_it() {
     let mut t = base().spawn(ARMORY, Some(P2), tile(20, 10)).start(); // 2
@@ -219,8 +214,7 @@ fn a_right_click_on_an_own_armory_enters_it() {
 }
 
 /// An Enter whose Armory is destroyed on the way ends, the unit idle where it is (`factions/syndicate/tunnels.md >
-/// Tunnel Network`: "if the Tunnel a unit is heading for is destroyed [...] the Enter order ends and the unit idles",
-/// one rule for both), and not for want of room.
+/// Tunnel Network`, one rule for both), and not for want of room.
 #[test]
 fn an_enter_ends_when_its_armory_goes() {
     let mut t = base().start();
@@ -250,13 +244,13 @@ fn pocket_map() -> String {
     rows.join("\n")
 }
 
-/// Design change 0347 point 1 (`core/entities.md > Entrance and exit (production and research buildings)`): "units walk
-/// to it and go in there", at the doorway in the middle of side B (x = 960, y = 704), not anywhere along the side. A
-/// Recruit pressed against the north end of side B (its box 3 su off it, y 640..664) and walled in there, by Mountain
-/// to the north and the east and by a row of its owner's Recruits on Hold to the south (which never yield,
-/// `systems/units.md > Ground Collision > Who yields`), never goes in: its Enter ends, if it does, for want of a way to
-/// the doorway, not of room. Once the row has gone, it walks to the doorway and goes in there, its box within the 8 su
-/// of the entry spot (`network::EntryPath::reached`).
+/// Units walk to the doorway (`core/entities.md > Entrance and exit (production and research buildings)`) and go in
+/// there, at the doorway in the middle of side B (x = 960, y = 704), not anywhere along the side. A Recruit pressed
+/// against the north end of side B (its box 3 su off it, y 640..664) and walled in there, by Mountain to the north and
+/// the east and by a row of its owner's Recruits on Hold to the south (which never yield, `systems/units.md > Ground
+/// Collision > Who yields`), never goes in: its Enter ends, if it does, for want of a way to the doorway, not of room.
+/// Once the row has gone, it walks to the doorway and goes in there, its box within the 8 su of the entry spot
+/// (`network::EntryPath::reached`).
 #[test]
 fn a_recruit_goes_in_only_by_the_doorway_in_the_middle_of_side_b() {
     let mut t = cults(&pocket_map()).spawn(ARMORY, Some(P1), tile(12, 10)).start();
@@ -305,10 +299,10 @@ fn a_recruit_goes_in_only_by_the_doorway_in_the_middle_of_side_b() {
     );
 }
 
-/// Design change 0347 point 4 (`factions/cults/structures/README.md > Entering pool buildings`): "a building under
-/// construction **can't be entered**; a right-click on it Assists". Two Recruits build an Armory (player 1's Storage
-/// is its TechPrerequisite); while it is a site the gate refuses a third Recruit's Enter on it, and its right-click on
-/// it is an Assist. Once it is complete, the right-click is an Enter, and the Recruit goes in.
+/// A building under construction can't be entered (`factions/cults/structures/README.md > Entering pool buildings`).
+/// Two Recruits build an Armory (player 1's Storage is its TechPrerequisite); while it is a site the gate refuses a
+/// third Recruit's Enter on it, and its right-click on it is an Assist. Once it is complete, the right-click is an
+/// Enter, and the Recruit goes in.
 #[test]
 fn an_armory_site_cant_be_entered_and_a_right_click_on_it_assists() {
     let mut t = cults(&flat(30, 22))

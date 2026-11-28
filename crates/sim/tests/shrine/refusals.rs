@@ -1,8 +1,7 @@
-//! What the gate refuses of a cast, and which Shrine casts (`factions/cults/structures/shrine.md > Abilities`: "Both
-//! abilities are cast on an area anywhere the player currently has vision, and spend Shrine energy"; `> Placeholder
-//! stats`: "Groupable **false** (user, 2026-11-26; Q0118: each press casts from one Shrine)"; "Targeting:
-//! AwaitingTarget, left-click a point in vision"; `sim/casts.rs`), and the Shrine's TechPrerequisite ("player owns at
-//! least one Temple").
+//! What the gate refuses of a cast, and which Shrine casts (`factions/cults/structures/shrine.md > Abilities`: both
+//! abilities are cast on an area anywhere the player currently has vision, and spend Shrine energy; `> Placeholder
+//! stats`: Groupable is false, so each press casts from one Shrine, and targeting is AwaitingTarget, a left-click on a
+//! point in vision; `sim/casts.rs`), and the Shrine's TechPrerequisite (the player owns at least one Temple).
 
 use super::*;
 
@@ -14,10 +13,10 @@ fn sees(t: &TestSim, at: Vec2) -> bool {
     t.sim().vision().state(P1, TilePos::containing(at)) == sc_sim::VisibilityState::Visible
 }
 
-/// The plan's acceptance: "a point outside vision is refused". With the energy for Q, the gate takes it at the Shrine's
-/// centre, which it sees, and refuses it at a point nobody of player 1's sees (`Reject::OutOfSight`) and off the map, a
-/// NaN point included (`Reject::OffMap`). A point player 1's Recruit stands on is taken; once the Recruit has gone and
-/// the point has left player 1's vision, "currently", it is refused again, though player 1 saw it.
+/// A point outside vision is refused. With the energy for Q, the gate takes it at the Shrine's centre, which it sees,
+/// and refuses it at a point nobody of player 1's sees (`Reject::OutOfSight`) and off the map, a NaN point included
+/// (`Reject::OffMap`). A point player 1's Recruit stands on is taken; once the Recruit has gone and the point has left
+/// player 1's vision, it is refused again, though player 1 saw it.
 #[test]
 fn a_point_out_of_sight_or_off_the_map_is_refused() {
     let (mut t, _) = manned(8);
@@ -56,9 +55,9 @@ fn a_point_out_of_sight_or_off_the_map_is_refused() {
     assert_eq!(energy(&t, S1), before + FULL, "not paid");
 }
 
-/// The plan's acceptance: "too little energy greys the command" (what the panel greys by, `Sim::can_cast`). A Shrine
-/// with less than 75 refuses Q (`Reject::NotEnoughEnergy`) and takes W, at 50; the cast pays its cost and nothing more,
-/// and with less than 50 left W is refused too. The energy is checked before the point.
+/// Too little energy greys the command (what the panel greys by, `Sim::can_cast`). A Shrine with less than 75 refuses Q
+/// (`Reject::NotEnoughEnergy`) and takes W, at 50; the cast pays its cost and nothing more, and with less than 50 left
+/// W is refused too. The energy is checked before the point.
 #[test]
 fn too_little_energy_refuses_the_cast_and_greys_it() {
     let (mut t, _) = manned(8);
@@ -131,10 +130,10 @@ fn a_cast_naming_two_shrines_casts_from_one() {
     assert_eq!(energy(&t, s2), two - 75 * ONE + 2 * FULL, "then the second");
 }
 
-/// `factions/cults/units/recruit.md > Constructs`: "Shrine: 200 Space Crystals, 480 frames (30 seconds)
-/// BaseConstructionTime (placeholder). Requires: Temple." A Recruit's Build of a Shrine is refused while its player owns
-/// no Temple (`Reject::Requires`); once one stands it is taken, paid 200, and the site, under construction, casts
-/// nothing (`Reject::UnderConstruction`). Built, the Shrine starts at 0 energy.
+/// `factions/cults/units/recruit.md > Constructs`: a Shrine costs 200 Space Crystals and 480 frames (30 seconds)
+/// BaseConstructionTime (a placeholder), and requires a Temple. A Recruit's Build of a Shrine is refused while its
+/// player owns no Temple (`Reject::Requires`); once one stands it is taken, paid 200, and the site, under construction,
+/// casts nothing (`Reject::UnderConstruction`). Built, the Shrine starts at 0 energy.
 #[test]
 fn recruits_build_a_shrine_with_a_temple_and_its_site_casts_nothing() {
     let mut t = base().start();

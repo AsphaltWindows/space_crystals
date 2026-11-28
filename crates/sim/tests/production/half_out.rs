@@ -1,9 +1,9 @@
-//! A unit stuck half out of a portal's energy doorway (design change 0145, `factions/colonists/structures/README.md >
-//! Portals > Portal Exits (energy doorway)`, point 4: it "walks out as far as there is room and stays there, half out
-//! at the edge of the footprint. It is a normal unit there (selectable, attackable, able to attack)"; slice M3-K2a):
-//! a Sabre Legionnaire that can't get out of its Bio Portal auto-targets an enemy in its reach and hits it, carries out
-//! an explicit Attack on one, and an enemy's Attack on it hits it; it stays in its doorway all along. (A click on it
-//! selects it: the client's `selection::draw_order`.)
+//! A unit stuck half out of a portal's energy doorway (`factions/colonists/structures/README.md > Portals > Portal
+//! Exits (energy doorway)`): it walks out as far as there is room and stays there, half out at the edge of the
+//! footprint, and is a normal unit there (selectable, attackable, able to attack). A Sabre Legionnaire that can't get
+//! out of its Bio Portal auto-targets an enemy in its reach and hits it, carries out an explicit Attack on one, and an
+//! enemy's Attack on it hits it; it stays in its doorway all along. (A click on it selects it: the client's
+//! `selection::draw_order`.)
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
@@ -111,7 +111,7 @@ fn still_half_out(t: &TestSim, sabre: ObjectId) {
     );
 }
 
-/// "Able to attack", on its own: idle half out, the Sabre picks the enemy in its reach (`systems/combat.md >
+/// Able to attack, on its own: idle half out, the Sabre picks the enemy in its reach (`systems/combat.md >
 /// AutoTargeting`) and hits it, again and again, without leaving its doorway.
 #[test]
 fn a_unit_half_out_of_a_portal_auto_targets_an_enemy_in_reach_and_hits_it() {
@@ -123,9 +123,11 @@ fn a_unit_half_out_of_a_portal_auto_targets_an_enemy_in_reach_and_hits_it() {
     still_half_out(&t, sabre);
 }
 
-/// "Able to attack", ordered: with auto-targeting off, the Sabre takes an explicit Attack on a Drone in its reach,
-/// through the gate, and hits it without leaving its doorway; the other one it leaves alone. Ordered while its move
-/// to the rally point still tries, which the Attack replaces, and again once it is idle there.
+/// Able to attack, ordered: with auto-targeting off, the Sabre takes an explicit Attack on a Drone in its reach,
+/// through
+/// the gate, and hits it without leaving its doorway; the other one it leaves alone. Ordered while its move to the
+/// rally
+/// point still tries, which the Attack replaces, and again once it is idle there.
 #[test]
 fn a_unit_half_out_of_a_portal_carries_out_an_attack_on_an_enemy_in_reach() {
     let mut t = walled_in(|b| b);

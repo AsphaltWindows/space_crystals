@@ -40,13 +40,14 @@ fn trained(t: &mut TestSim, tower: u32) -> u32 {
     spawned(t)[before].1
 }
 
-/// "Right-click SupplyDeliveryStation: issues PickUpSupplies command (fly to SDS, land, pick up all available
-/// supplies)": the free chopper, attached and down on its Tower, takes off at the click, its attachment broken (a
-/// command), lands on the station's spot in 16 frames, and takes all 3 Supplies as it touches down, the station empty
-/// and counting down; its order over, it lifts off (a placeholder). "Right-click own SupplyTower (when carrying
-/// supplies): issues DropOffSupplies command": it lands on its Tower, pays the 3 in, and lifts off at once, the Tower
-/// not its own any more ("immediately lift off — unless this is the chopper's attached tower"). "(when not carrying
-/// supplies): issues AttachToTower command": attached as the order starts, it lands there again and stays.
+/// A right-click on a SupplyDeliveryStation issues a PickUpSupplies command (fly to the station, land, pick up all
+/// available supplies): the free chopper, attached and down on its Tower, takes off at the click, its attachment broken
+/// (a command), lands on the station's spot in 16 frames, and takes all 3 Supplies as it touches down, the station
+/// empty and counting down; its order over, it lifts off (a placeholder). A right-click on an own SupplyTower when
+/// carrying supplies issues a DropOffSupplies command: it lands on its Tower, pays the 3 in, and lifts off at once, the
+/// Tower not its own any more (it lifts off immediately unless this is the chopper's attached tower). When not carrying
+/// supplies, it issues an AttachToTower command: attached as the order starts, it lands there again and stays.
+/// (`factions/gdo/units/supply_chopper.md`.)
 #[test]
 fn a_pick_up_takes_all_a_station_holds_and_a_drop_off_pays_it_in() {
     let (mut t, tower, chopper) = field();
@@ -112,11 +113,11 @@ fn a_pick_up_takes_all_a_station_holds_and_a_drop_off_pays_it_in() {
 }
 
 /// The gate: a Pick Up Supplies on what is no station (`Reject::NotAStation`); a Drop Off Supplies with nothing on
-/// board (`Reject::NothingToDeliver`: "Only available if chopper is carrying supplies"); either tower order on what is
-/// no Supply Tower of the player's, the Deployment Center or player 2's Tower (`Reject::NotASupplyTower`), or on one
-/// another chopper is attached to ("When a Supply Tower has an attached Supply Chopper, no other Supply Chopper may
-/// land on it": `Reject::TowerTaken`), whose right-click is then a Move; any of them for a unit that is no chopper
-/// (`Reject::LacksAbility`). A Schedule Deliveries ("Only available if tower has an attached chopper") of a Tower
+/// board (`Reject::NothingToDeliver`: only available if the chopper is carrying supplies); either tower order on what
+/// is no Supply Tower of the player's, the Deployment Center or player 2's Tower (`Reject::NotASupplyTower`), or on one
+/// another chopper is attached to (no other Supply Chopper may land on a Supply Tower with an attached one:
+/// `Reject::TowerTaken`), whose right-click is then a Move; any of them for a unit that is no chopper
+/// (`Reject::LacksAbility`). A Schedule Deliveries (only available if the tower has an attached chopper) of a Tower
 /// without one, or of what is no Tower, refused (`Reject::NoChopperAttached`), and of a Tower with one on what is no
 /// station (`Reject::NotAStation`).
 #[test]

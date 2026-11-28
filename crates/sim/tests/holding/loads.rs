@@ -1,6 +1,5 @@
-//! A Recruit's load inside a building (design change 0347 point 3: "Loads: kept inside and carried out; lost if the
-//! Recruit is trained"; `factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`: "Units come
-//! out unchanged"), with real gathering.
+//! A Recruit's load inside a building (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on
+//! Destruction`), with real gathering: kept inside and carried out; lost if the Recruit is trained.
 
 use sc_sim::Target;
 
@@ -14,10 +13,10 @@ fn load(t: &TestSim, unit: ObjectId) -> u32 {
     o.worker.expect("a worker").load
 }
 
-/// The plan's acceptance: "A carrying Recruit keeps its load inside and out again." A Recruit mines a
-/// patch until it carries a full load (`factions/cults/units/recruit.md > Gathering`: CarryCapacity 2), is ordered
-/// into the Armory by a right-click ("Own Armory → Enter Armory": the Armory takes no load, so the right-click is no
-/// Drop Off), keeps its load inside, comes out with it by Eject All, and delivers it at a Storage afterwards.
+/// A carrying Recruit keeps its load inside and out again. A Recruit mines a patch until it carries a full load
+/// (`factions/cults/units/recruit.md > Gathering`), is ordered into the Armory by a right-click (the Armory takes no
+/// load, so the right-click is no Drop Off), keeps its load inside, comes out with it by Eject All, and delivers it at
+/// a Storage afterwards.
 #[test]
 fn a_carrying_recruit_keeps_its_load_inside_and_out_again() {
     // The Armory (1); a patch (2) and a Storage (3) north-east of it; the Recruit (4) by the patch.

@@ -1,11 +1,13 @@
-//! The Prism's thrusts (`crate::thrust`; `factions/syndicate/units/prism.md > Movement`, its placeholder stats, design
-//! change 0434 answering Q0168), through the gate, one test binary:
+//! The Prism's thrusts (`crate::thrust`; `factions/syndicate/units/prism.md > Movement`, its placeholder stats),
+//! through
+//! the gate, one test binary:
 //! - `thrust`: a thrust moves it 3 grid units toward its point, whether the point is 10 grid units away or 1, its drift
 //!   after it its movement's own; three spend the three charges, and the gate then refuses one (`Reject::NoCharges`),
 //!   as it refuses a unit without thrusts (`Reject::LacksAbility`); each given or queued claims a charge, the gate
 //!   refusing one past the charges left (`Reject::ChargesClaimed`), and a Stop or a new order releases the claims;
 //!   Shift-queued thrusts run one after another, and one given mid-burst waits for it to end; one at the Prism's own
-//!   position is refused (`Reject::ThrustAtSelf`), and one queued there ends at once (Placeholder (not in the design));
+//!   position is refused (`Reject::ThrustAtSelf`), and one queued there ends at once (a placeholder, not in the
+//!   design);
 //! - `launch`: a thrust given while the Prism launches out of the air exit door is held, and runs once it has unfolded;
 //! - `one_way`: the Prism is never let back into the network (`Reject::OneWay`), its right-click on a Tunnel a Move
 //!   to it, and ordered in with a Guard it ignores the order; trained with a Null Chamber, it takes no turn and leaves
@@ -27,11 +29,11 @@ use sc_sim::{Tick, Vec2};
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const PRISM: ObjectKind = ObjectKind::Prism;
-/// `factions/syndicate/units/prism.md > Placeholder stats`: "each moves it **3 grid units** over 1 s": 192 su over 16
+/// `factions/syndicate/units/prism.md > Placeholder stats`: each thrust moves it 3 grid units over 1 s: 192 su over 16
 /// ticks, 12 a tick.
 const THRUST_SU: f32 = 192.0;
 const THRUST_TICKS: Tick = 16;
-/// "**Thrust charges: 3**".
+/// Thrust charges: 3.
 const CHARGES: u32 = 3;
 
 fn flat(w: usize, h: usize) -> String {

@@ -1,6 +1,6 @@
-//! Turning in place (`systems/units.md > SpeedTurnRadiusMovement`: "Unit can rotate in place by spinning treads in
-//! opposite directions"; design change 0417: "SpinRate = 2 × MaxSpeed ÷ TrackWidth radians per frame"), and a spin that
-//! a wall blocks (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`, slice M5-V1).
+//! Turning in place (`systems/units.md > SpeedTurnRadiusMovement`: the unit can rotate in place by spinning treads in
+//! opposite directions, at SpinRate = 2 × MaxSpeed ÷ TrackWidth radians per frame), and a spin that a wall blocks
+//! (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
 
 use sc_sim::math::PI;
 use sc_sim::testing::ScenarioBuilder;
@@ -8,9 +8,9 @@ use sc_sim::{MoveStatus, SpawnAt, Vec2};
 
 use super::{HAND, P1, SPIN, centre, done, facing, flat, move_to, step};
 
-/// Design change 0417's Verification: "A Hand of Heaven standing still turns 90° in about 5 frames (0.3 s)". Facing
-/// east and sent to a point due south, it spins in place at SpinRate, 1/3 radian (19.1°) a tick, and faces south in
-/// its 5th tick of turning (90° is 4.7 ticks of it) without having moved; only then does it set off.
+/// A Hand of Heaven standing still turns 90° in about 5 frames (0.3 s). Facing east and sent to a point due south, it
+/// spins in place at SpinRate, 1/3 radian (19.1°) a tick, and faces south in its 5th tick of turning (90° is 4.7 ticks
+/// of it) without having moved; only then does it set off.
 #[test]
 fn standing_still_it_turns_a_right_angle_in_its_fifth_tick() {
     let mut t = flat(12, 12).spawn(HAND, Some(P1), SpawnAt::Point(centre(5, 2))).start();
@@ -39,9 +39,8 @@ fn standing_still_it_turns_a_right_angle_in_its_fifth_tick() {
     );
 }
 
-/// The brief's acceptance: "standing still facing east, ordered to a point due west, it spins in place without moving,
-/// then drives off". A half turn at SpinRate takes 10 ticks (9.4 of them); it moves only once it faces west, and goes
-/// straight there.
+/// Standing still facing east, ordered to a point due west, it spins in place without moving, then drives off. A half
+/// turn at SpinRate takes 10 ticks (9.4 of them); it moves only once it faces west, and goes straight there.
 #[test]
 fn facing_east_and_sent_due_west_it_spins_round_where_it_stands_then_drives_off() {
     let mut t = flat(16, 6).spawn(HAND, Some(P1), SpawnAt::Point(centre(12, 2))).start();
@@ -66,13 +65,13 @@ fn facing_east_and_sent_due_west_it_spins_round_where_it_stands_then_drives_off(
     assert!(start.x > goal.x);
 }
 
-/// "At a wall, a blocked spin stops at contact" (slice M5-V1; `systems/units.md > UnitCollision > Collision Response
-/// (Un-sticking)`: "Overlap caused by the rotation itself (a corner sweeping into a wall) follows the same principle:
-/// the blocked part is discarded and the unit never ends up overlapping"). A Hand of Heaven facing east along a wall
-/// that its side almost touches, sent to a point behind it on the far side, spins to turn round: its corner sweeps into
-/// the wall, and the spin stops where it meets it, short of SpinRate, its Silhouette never in the wall (invariant I2).
-/// It doesn't freeze there (design change 0035: "Blocked units don't freeze; they creep and turn out of the contact"):
-/// in the same tick it takes the rules' step away from the wall as it is, spins on once it is free, and arrives.
+/// At a wall, a blocked spin stops at contact (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`):
+/// overlap caused by the rotation itself (a corner sweeping into a wall) follows the same principle, the blocked part
+/// is discarded and the unit never ends up overlapping. A Hand of Heaven facing east along a wall that its side almost
+/// touches, sent to a point behind it on the far side, spins to turn round: its corner sweeps into the wall, and the
+/// spin stops where it meets it, short of SpinRate, its Silhouette never in the wall (invariant I2). It doesn't freeze
+/// there (blocked units don't freeze; they creep and turn out of the contact): in the same tick it takes the rules'
+/// step away from the wall as it is, spins on once it is free, and arrives.
 #[test]
 fn a_spin_a_wall_blocks_stops_at_contact() {
     let map = ["............", "............", "............", "MMMMMMMMMMMM"].join("\n");

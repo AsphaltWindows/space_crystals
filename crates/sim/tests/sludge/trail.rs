@@ -1,9 +1,8 @@
-//! The trail (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`: "While on, the Shadebringer leaves a
-//! **trail of sludge** on the ground in its wake. Each patch of sludge lasts **X seconds** and then disappears"; "the
-//! sludge is spread **behind** it, so laying the trail doesn't slow it"; `> Placeholder stats`: "each patch lasts **X
-//! = 10 s**", "trail width 48 su"; plan decision T93: "A Shadebringer with a toggle on drops a patch behind its motion
-//! (its rear edge, or its front when it reverses; D44) each time it has moved 24 su since the last. The trail is a
-//! chain of discs").
+//! The trail (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`): while on, the Shadebringer leaves a trail
+//! of sludge on the ground in its wake. Each patch of sludge lasts X seconds and then disappears; the sludge is spread
+//! behind it, so laying the trail doesn't slow it; each patch lasts X = 10 s, and the trail width is 48 su (`>
+//! Placeholder stats`). A Shadebringer with a toggle on drops a patch behind its motion (its rear edge, or its front
+//! when it reverses) each time it has moved 24 su since the last. The trail is a chain of discs.
 
 use std::collections::BTreeMap;
 
@@ -21,10 +20,10 @@ fn ends(t: &TestSim, id: ObjectId) -> BTreeMap<(i64, i64), Tick> {
 
 /// A Shadebringer driving east from (320, 800) to (1700, 800) with its Sludge on from tick 2 lays its trail behind it,
 /// on its way: each new patch at its rear edge (its centre less half its 56 su length, along its facing) where the
-/// tick's move left it, a disc 48 su across, the next once that edge is 24 su from it (plan decision T93: the trail's
-/// discs 24 to 32 su apart at its top speed of 8 su a tick), the last laid again until then; it is never in the sludge
-/// it lays, and never slowed. Every patch is on the ground for 10 s from the tick it was last laid, and gone in the tick
-/// after; its tank empty in tick 161, 10 s on, the trail ends there, the last patch gone 10 s later.
+/// tick's move left it, a disc 48 su across, the next once that edge is 24 su from it (the trail's discs 24 to 32 su
+/// apart at its top speed of 8 su a tick), the last laid again until then; it is never in the sludge it lays, and never
+/// slowed. Every patch is on the ground for 10 s from the tick it was last laid, and gone in the tick after; its tank
+/// empty in tick 161, 10 s on, the trail ends there, the last patch gone 10 s later.
 #[test]
 fn the_trail_is_laid_behind_a_driving_shadebringer_48_su_wide_each_patch_lasting_10_s() {
     let mut t = started(field().spawn(SHADEBRINGER, Some(P1), point(320.0, 800.0)));
@@ -84,9 +83,8 @@ fn the_trail_is_laid_behind_a_driving_shadebringer_48_su_wide_each_patch_lasting
 }
 
 /// Backing up (`systems/controls/commands.md > Reverse`), the Shadebringer lays its trail at its front, behind its
-/// motion (plan decision T93: "its front when it reverses"): ordered to reverse west, its Sludge switched on once it
-/// backs up, it lays each new patch at its front edge, half its length ahead of its centre along its facing, which
-/// stays east; it is never in the sludge it lays.
+/// motion: ordered to reverse west, its Sludge switched on once it backs up, it lays each new patch at its front edge,
+/// half its length ahead of its centre along its facing, which stays east; it is never in the sludge it lays.
 #[test]
 fn backing_up_the_shadebringer_lays_its_trail_at_its_front() {
     let mut t = started(field().spawn(SHADEBRINGER, Some(P1), point(1200.0, 800.0)));

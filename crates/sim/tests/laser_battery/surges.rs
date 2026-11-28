@@ -1,11 +1,11 @@
 //! The surges (`factions/syndicate/units/laser_battery.md > Battery`, `> Attack: constant beam with surges`, `> Amplify
-//! (ability)`; design change 0369's Verification).
+//! (ability)`).
 
 use sc_sim::TICKS_PER_SECOND;
 
 use super::*;
 
-/// A normal surge's damage, "4 × 10^(2/3), about 18.6" (to f32 precision).
+/// A normal surge's damage, 4 × 10^(2/3), about 18.6 (to f32 precision).
 const NORMAL: f32 = 18.566_355;
 /// A surge that uses what is left of an empty battery's charge, 5 (one interval's): 4 × 5^(2/3), "11.7".
 const LAST: f32 = 11.696_01;
@@ -50,8 +50,8 @@ fn from_full_each_surge_deals_18_6_and_the_charge_falls_5_a_second_until_it_is_e
     }
 }
 
-/// Amplify, pressed before the first surge: it "uses the **whole** battery" (100), so it deals 4 × 100^(2/3), 86, and
-/// the battery is empty after it; the mark is spent, and the next surge is the one the little charge allows.
+/// Amplify, pressed before the first surge: it uses the whole battery (100), so it deals 4 × 100^(2/3), 86, and the
+/// battery is empty after it; the mark is spent, and the next surge is the one the little charge allows.
 #[test]
 fn an_amplified_surge_deals_86_from_full_and_empties_the_battery() {
     let mut t = against_a_factory(BATTERY);

@@ -142,8 +142,8 @@ fn lone(prisms: &[Vec2]) -> TestSim {
 }
 
 /// The relay's ranges are measured centre to centre (`factions/syndicate/units/laser_battery.md > Relay (ability,
-/// deployed only) > The relay`; design change 0498's Verification): a Prism whose centre is 8 grid units from the
-/// Battery's can be relayed to, one 8.1 away can't.
+/// deployed only) > The relay`): a Prism whose centre is 8 grid units from the Battery's can be relayed to, one 8.1
+/// away can't.
 #[test]
 fn a_prism_8_gu_away_centre_to_centre_is_in_reach_and_one_8_1_gu_away_is_not() {
     let t = lone(&[Vec2::new(640.0 + gu(8.0), Y), Vec2::new(640.0, Y + gu(8.1))]);
@@ -153,8 +153,8 @@ fn a_prism_8_gu_away_centre_to_centre_is_in_reach_and_one_8_1_gu_away_is_not() {
     assert_eq!(gate(&t, relay(far)), Err(Reject::RelayUnreachable(far)), "8.1 GU");
 }
 
-/// Each Battery locks onto its nearest Prism that leads to the target (`> The relay`; design change 0498's
-/// Verification): a nearer Prism that isn't on a chain to it is passed over for a farther one that is.
+/// Each Battery locks onto its nearest Prism that leads to the target (`> The relay`): a nearer Prism that isn't on a
+/// chain to it is passed over for a farther one that is.
 #[test]
 fn the_battery_locks_onto_its_nearest_prism_that_leads_to_the_target() {
     let (on, end) = (ObjectId(3), ObjectId(4));

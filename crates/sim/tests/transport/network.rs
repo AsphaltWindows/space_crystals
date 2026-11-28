@@ -1,8 +1,7 @@
-//! The Transport in the Tunnel Network
-//! (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network loaded`: it "can enter the Tunnel
-//! Network **loaded**", "its passengers stay inside it", "it **counts as one unit** in the EjectMenu"; design change
-//! 0432 answering Q0166, part 2: "Passengers aren't in the network: no regeneration, no Null Chamber turn", "only the
-//! Transport regenerates"): a vehicle, through a Tier 2+ Tunnel, its passengers held aboard it there
+//! The Transport in the Tunnel Network (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel
+//! Network loaded`): it can enter the Tunnel Network loaded, its passengers stay inside it, and it counts as one unit
+//! in the EjectMenu; passengers aren't in the network, so no regeneration and no Null Chamber turn, and only the
+//! Transport regenerates. A vehicle, through a Tier 2+ Tunnel, its passengers held aboard it there
 //! (`network::Place::Carrier`), out of every service's reach, their Tunnel Space counted throughout.
 
 use sc_sim::TICKS_PER_SECOND;
@@ -12,12 +11,12 @@ use super::*;
 
 const CHAMBER: ObjectKind = ObjectKind::NullChamber;
 
-/// The plan's acceptance: "it enters a Tier 2 Tunnel loaded; the EjectMenu lists only the Transport; ejected, it is
-/// still loaded; Tunnel Space counts the passengers throughout". Three Guards aboard: a Tier 1 Tunnel won't take the
-/// Transport ([`Reject::NoTransit`]: "Tier 2+: Vehicles"); at Tier 2 it drives in with them, the EjectMenu lists it
-/// alone, an Eject of a Guard is refused ([`Reject::NotInNetwork`]: none is in the network), and the Guards stay
-/// aboard, held in their carrier. Ejected, it comes out loaded, and Unload All lets them out round it. Player 1's
-/// Tunnel Space in use is the same in every tick.
+/// It enters a Tier 2 Tunnel loaded; the EjectMenu lists only the Transport; ejected, it is still loaded; Tunnel Space
+/// counts the passengers throughout. Three Guards aboard: a Tier 1 Tunnel won't take the Transport
+/// ([`Reject::NoTransit`]: Tier 2+ for vehicles); at Tier 2 it drives in with them, the EjectMenu lists it alone, an
+/// Eject of a Guard is refused ([`Reject::NotInNetwork`]: none is in the network), and the Guards stay aboard, held in
+/// their carrier. Ejected, it comes out loaded, and Unload All lets them out round it. Player 1's Tunnel Space in use
+/// is the same in every tick.
 #[test]
 fn it_drives_into_a_tier_2_tunnel_loaded_and_comes_out_loaded() {
     let (mut t, transport, guards) = network(&[], 3, 1);
@@ -59,13 +58,12 @@ fn it_drives_into_a_tier_2_tunnel_loaded_and_comes_out_loaded() {
     assert_eq!(space_used(&t, P1), space);
 }
 
-/// Design change 0432's Verification, part 2: "a loaded Transport, wounded, a minute in the network with a Null
-/// Chamber: the Transport comes out healed and buffed, its passengers wounded and unbuffed". The Transport and two
-/// Guards are wounded, and the Guards board it; inside, the Transport regains 1% of its MaxHP a second
-/// (`factions/syndicate/tunnels.md > Regeneration inside`), 3 HP, to its MaxHP, and takes its 2 s Null Chamber turn;
-/// its passengers regain nothing and take no turn (`Held::service` stays empty), their HP the same in every tick.
-/// Ejected after a minute, the Transport holds the Null Chamber's exit buff and its passengers don't; unloaded, they
-/// come out as wounded as they went in, and unbuffed.
+/// A loaded Transport, wounded, a minute in the network with a Null Chamber: the Transport comes out healed and buffed,
+/// its passengers wounded and unbuffed. The Transport and two Guards are wounded, and the Guards board it; inside, the
+/// Transport regains 1% of its MaxHP a second (`factions/syndicate/tunnels.md > Regeneration inside`), 3 HP, to its
+/// MaxHP, and takes its 2 s Null Chamber turn; its passengers regain nothing and take no turn (`Held::service` stays
+/// empty), their HP the same in every tick. Ejected after a minute, the Transport holds the Null Chamber's exit buff
+/// and its passengers don't; unloaded, they come out as wounded as they went in, and unbuffed.
 #[test]
 fn a_minute_inside_heals_and_buffs_it_and_not_its_passengers() {
     let (mut t, transport, guards) = network(&[(CHAMBER, CHAMBER_AT)], 2, 2);

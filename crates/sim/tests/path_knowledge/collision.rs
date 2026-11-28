@@ -3,9 +3,9 @@
 
 use super::*;
 
-/// The plan's collision point: "An enemy structure never seen is open ground for planning, but no unit ever walks
-/// into it, because collision uses the true grid." On open ground the unit plans straight through the Generator,
-/// re-routes when it sees it, and passes beside it. A goal on the Generator itself ends at its wall.
+/// An enemy structure never seen is open ground for planning, but no unit ever walks into it, because collision uses
+/// the true grid. On open ground the unit plans straight through the Generator, re-routes when it sees it, and passes
+/// beside it. A goal on the Generator itself ends at its wall.
 #[test]
 fn an_unseen_structure_is_open_ground_for_plans_but_solid() {
     let generator = (15, 5, 2, 2);

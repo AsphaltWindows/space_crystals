@@ -35,8 +35,8 @@ fn refused_warp_ins_change_nothing() {
     assert_eq!(bank(&t, P1), 50, "the Egress Node's 75 wasn't there any more");
 }
 
-/// A Beacon that is itself transforming (being deployed, slice M3-F) warps nothing in ([`Reject::ConstructorBusy`]).
-/// The test edits a saved game: Beacon 1 still deploying from a Drone (`tests/deploy/` deploys them by command).
+/// A Beacon that is itself transforming (being deployed) warps nothing in ([`Reject::ConstructorBusy`]). The test edits
+/// a saved game: Beacon 1 still deploying from a Drone (`tests/deploy/` deploys them by command).
 #[test]
 fn a_transforming_beacon_warps_nothing_in() {
     let mut t = base().start();

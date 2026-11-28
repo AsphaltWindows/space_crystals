@@ -4,13 +4,12 @@
 
 use super::*;
 
-/// The plan's acceptance, "Footprints" (`core/entities.md > Placement Validation > Warp In`): a 4 × 4 Robo Portal
-/// centred on a 2 × 2 Beacon needs its ring of 12 tiles clear: "All footprint tiles must be Buildable, flat and
-/// unoccupied, except for the Beacon's own footprint". A ground unit of any player (design change 0118: "a ground
-/// unit of any player on the footprint makes those tiles invalid"; air and underground units, which never block,
-/// don't exist yet), a patch or a structure on the ring refuses it, with that tile's problem, and the sim says so
-/// (`SimEvent::PlacementRefused`, the Beacon as the constructor); the Beacon's own tiles are ignored, even when the
-/// check is shown the Beacon.
+/// Footprints (`core/entities.md > Placement Validation > Warp In`): a 4 × 4 Robo Portal centred on a 2 × 2 Beacon
+/// needs its ring of 12 tiles clear: all footprint tiles must be Buildable, flat and unoccupied, except for the
+/// Beacon's own footprint. A ground unit of any player (a ground unit of any player on the footprint makes those tiles
+/// invalid; air and underground units, which never block, don't exist yet), a patch or a structure on the ring refuses
+/// it, with that tile's problem, and the sim says so (`SimEvent::PlacementRefused`, the Beacon as the constructor); the
+/// Beacon's own tiles are ignored, even when the check is shown the Beacon.
 #[test]
 fn a_robo_portal_needs_its_ring_of_twelve_tiles_clear() {
     let footprint: Vec<TilePos> = (5..9).flat_map(|y| (7..11).map(move |x| at(x, y))).collect();
@@ -109,16 +108,15 @@ fn a_robo_portal_needs_its_ring_of_twelve_tiles_clear() {
     }
 }
 
-/// Design change 0121 (`> Warp In > Warp In Command`: "an odd-sized footprint (3x3 Bio Portal on a 2x2 Beacon) starts
-/// with its extra row/column to the bottom-right. Rotate and flip transform the ghost around the Beacon's centre"),
-/// each point of its Verification, with Warp Ins on Beacon 1 at (8, 6): the Bio Portal covers the Beacon plus one
-/// extra column right and one extra row below; a horizontal flip moves the column left, a vertical flip the row up;
-/// each quarter turn moves the extras to the next corner clockwise, "and exit sides rotate accordingly": its exit
-/// sides, the A sides (`factions/colonists/structures/bio_portal.md > Exit Behavior`), are the top and the right
-/// unturned, and in every orientation one of them faces the extras and the other faces away from them along the other
-/// axis, as the right side and the top do unturned. The Egress Node and the Robo Portal are centred exactly in every
-/// orientation. The command names no position: the footprint is `transform::warp_in_footprint`'s, which the check and
-/// the ghost share.
+/// An odd-sized footprint (a 3x3 Bio Portal on a 2x2 Beacon) starts with its extra row/column to the bottom-right
+/// (`factions/colonists/economy.md > Warp In > Warp In Command`), and rotate and flip transform the ghost around the
+/// Beacon's centre. With Warp Ins on Beacon 1 at (8, 6): the Bio Portal covers the Beacon plus one extra column right
+/// and one extra row below; a horizontal flip moves the column left, a vertical flip the row up; each quarter turn
+/// moves the extras to the next corner clockwise, and exit sides rotate accordingly: its exit sides, the A sides
+/// (`factions/colonists/structures/bio_portal.md > Exit Behavior`), are the top and the right unturned, and in every
+/// orientation one of them faces the extras and the other faces away from them along the other axis, as the right side
+/// and the top do unturned. The Egress Node and the Robo Portal are centred exactly in every orientation. The command
+/// names no position: the footprint is `transform::warp_in_footprint`'s, which the check and the ghost share.
 #[test]
 fn a_warp_in_footprint_is_derived_from_its_beacon_and_its_orientation() {
     use Rotation::{R0, R90, R180, R270};
@@ -199,15 +197,14 @@ fn a_warp_in_footprint_is_derived_from_its_beacon_and_its_orientation() {
     );
 }
 
-/// Design change 0119 (`core/entities.md > Placement Validation > Warp In`: "as in Direct Placement, every footprint
-/// tile must be Visible to the player"; its Verification: "If any footprint tile is not Visible (test setup), it's red
-/// regardless of what stands there"). Beacon 7, which a debug spawn puts down in the tick of the Warp In, hasn't
-/// looked around yet: the check takes the sight the latest tick left (`Sim::warp_in_check`), and player 1 then sees
-/// none of the Robo Portal's footprint around it. The gate refuses it with Direct Placement's visibility problem
-/// ([`TileProblem::NotVisible`]), every tile's only one: player 2's Peacekeeper 6 standing on the footprint, out of
-/// player 1's sight, shows as nothing else, so the check gives nothing away. A tick later the Beacon sees its
-/// surroundings: the Peacekeeper's tile alone is refused, as occupied ([`TileProblem::Unit`]), and the Egress Node,
-/// on the Beacon's own tiles, warps in.
+/// As in Direct Placement, every footprint tile must be Visible to the player (`core/entities.md > Placement Validation
+/// > Warp In`): if any footprint tile is not Visible (test setup), it's red regardless of what stands there. Beacon 7,
+/// which a debug spawn puts down in the tick of the Warp In, hasn't looked around yet: the check takes the sight the
+/// latest tick left (`Sim::warp_in_check`), and player 1 then sees none of the Robo Portal's footprint around it. The
+/// gate refuses it with Direct Placement's visibility problem ([`TileProblem::NotVisible`]), every tile's only one:
+/// player 2's Peacekeeper 6 standing on the footprint, out of player 1's sight, shows as nothing else, so the check
+/// gives nothing away. A tick later the Beacon sees its surroundings: the Peacekeeper's tile alone is refused, as
+/// occupied ([`TileProblem::Unit`]), and the Egress Node, on the Beacon's own tiles, warps in.
 #[test]
 fn a_warp_in_needs_every_tile_visible() {
     let mut t = base()
@@ -265,12 +262,12 @@ fn a_warp_in_needs_every_tile_visible() {
     assert_eq!(object(&t, 7).kind, EgressNode);
 }
 
-/// Design change 0109 (`> Warp In > The target building from the first frame`), its Verification: "Warp In a 3x3
-/// (or larger) building: the whole footprint is solid from the first frame; cancel restores the 2x2 Beacon". For a
-/// Bio Portal and a Robo Portal on Beacon 1: from the Warp In's own tick no unit can be put on any tile of the
-/// footprint, and player 1's Peacekeeper 6, sent in that tick from the west of it to the east across it, walks
-/// around it, its box never on it (`TestSim` also checks that no ground box overlaps a blocked tile after every tick,
-/// invariant I2). The cancel brings back the Beacon's own 2 × 2, and the rest of the footprint is free again.
+/// Warp In a 3x3 (or larger) building: the whole footprint is solid from the first frame; cancel restores the 2x2
+/// Beacon (`> Warp In > The target building from the first frame`). For a Bio Portal and a Robo Portal on Beacon 1:
+/// from the Warp In's own tick no unit can be put on any tile of the footprint, and player 1's Peacekeeper 6, sent in
+/// that tick from the west of it to the east across it, walks around it, its box never on it (`TestSim` also checks
+/// that no ground box overlaps a blocked tile after every tick, invariant I2). The cancel brings back the Beacon's own
+/// 2 × 2, and the rest of the footprint is free again.
 #[test]
 fn the_whole_footprint_is_solid_from_the_first_frame() {
     for (kind, origin, size) in [(BioPortal, at(8, 6), 3), (RoboPortal, at(7, 5), 4)] {

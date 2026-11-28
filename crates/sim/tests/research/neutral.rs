@@ -1,6 +1,5 @@
-//! A defeated player's research (design change 0379, answering question Q0142; `core/game_rules.md > On Defeat`:
-//! "**Research is kept too** [...]: the defeated player's completed research is **frozen** at the moment of defeat and
-//! keeps applying to their former units [...], so nothing changes on them"): a unit that turns neutral keeps the
+//! A defeated player's research (`core/game_rules.md > On Defeat`): the research is kept, frozen at the moment of
+//! defeat, and keeps applying to their former units, so nothing changes on them: a unit that turns neutral keeps the
 //! amounts it had (`sc_sim::Object::kept_research`), in a save too.
 
 use sc_sim::{GameSetup, Sim, Slot};
@@ -9,15 +8,15 @@ use super::*;
 
 const P3: PlayerId = PlayerId(3);
 
-/// Design change 0379's Verification ("In a 3-player game, research Enhanced Constitution Level 1, augment a Militant,
-/// and get defeated. The neutral Militant keeps its MaxHP (+40) and HP"), so that the defeat doesn't end the game:
-/// player 2's Temple (1), six Recruits of theirs inside, completes Enhanced Constitution Level 1 and Improved
-/// Metabolism Level 1, and their Enhanced Constitution Militant, at full HP, goes from 60/60 to 80/80 (+4
-/// Constitution), their Improved Metabolism one from 30/30 to 20/20 (−2), walking at 6 su a frame. Their Temple, their
-/// last structure, destroyed, they are defeated in that tick, and their units turn neutral with the research they
-/// had: the first Militant stays at 80/80, the second at 20/20 and 6 su a frame, stopped where it walked in that tick;
-/// the Plain Recruits evacuated from the Temple, which no research changes, keep none. A save of the game loads with
-/// it. Players 1 and 3, each with a Storage, play on.
+/// In a 3-player game, research Enhanced Constitution Level 1, augment a Militant, and get defeated: the neutral
+/// Militant keeps its MaxHP (+40) and HP. The game has three players so that the defeat doesn't end it: player 2's
+/// Temple (1), six Recruits of theirs inside, completes Enhanced Constitution Level 1 and Improved Metabolism Level 1,
+/// and their Enhanced Constitution Militant, at full HP, goes from 60/60 to 80/80 (+4 Constitution), their Improved
+/// Metabolism one from 30/30 to 20/20 (−2), walking at 6 su a frame. Their Temple, their last structure, destroyed,
+/// they are defeated in that tick, and their units turn neutral with the research they had: the first Militant stays at
+/// 80/80, the second at 20/20 and 6 su a frame, stopped where it walked in that tick; the Plain Recruits evacuated from
+/// the Temple, which no research changes, keep none. A save of the game loads with it. Players 1 and 3, each with a
+/// Storage, play on.
 #[test]
 fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     let builder = cults(&flat(30, 22))

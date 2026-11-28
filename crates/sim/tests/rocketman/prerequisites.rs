@@ -1,6 +1,6 @@
-//! The Arsenal and its Rocketmen (`core/tech_and_research.md > Tech Prerequisites`): the Barracks' "Rocketman [...]
-//! Requires: player owns at least one Arsenal" (`factions/gdo/structures/barracks.md > Produces`), and the Arsenal's
-//! own TechPrerequisite, "player owns at least one Barracks" (`factions/gdo/structures/deployment_center.md >
+//! The Arsenal and its Rocketmen (`core/tech_and_research.md > Tech Prerequisites`): the Barracks' Rocketman requires
+//! that the player owns at least one Arsenal (`factions/gdo/structures/barracks.md > Produces`), and the Arsenal's own
+//! TechPrerequisite is that the player owns at least one Barracks (`factions/gdo/structures/deployment_center.md >
 //! Constructs`); and what it adds to its owner's build area (`factions/gdo/structures/arsenal.md`).
 
 use sc_sim::{Command, ConstructionCommand, Constructor, DebugCommand, PlayerCommand, ProductionCommand, Reject, Sim};
@@ -15,11 +15,11 @@ const DC: u32 = 1;
 const BARRACKS: u32 = 3;
 /// Player 1's bank in [`gdo`], Space Crystals.
 const BANK: u32 = 1000;
-/// `factions/gdo/structures/barracks.md > Produces`: "Rocketman: 100 Space Crystals, 160 frames (10 seconds)
-/// (placeholder)".
+/// `factions/gdo/structures/barracks.md > Produces`: a Rocketman costs 100 Space Crystals and 160 frames (10 seconds),
+/// a placeholder.
 const ROCKETMAN_COST: u32 = 100;
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Arsenal: 150 Space Crystals, 320 frames (20 seconds)
-/// (placeholder)".
+/// `factions/gdo/structures/deployment_center.md > Constructs`: an Arsenal costs 150 Space Crystals and 320 frames (20
+/// seconds), a placeholder.
 const ARSENAL_COST: u32 = 150;
 /// The longest training in these tests, ticks.
 const LONGEST: u32 = 1000;
@@ -101,9 +101,9 @@ fn until_produced(t: &mut TestSim, n: usize) -> Vec<(Tick, ObjectId)> {
     panic!("the Barracks produced {} of {n}", produced(t).len());
 }
 
-/// "Requires: player owns at least one Barracks": with its only Barracks gone, player 1's Deployment Center is refused
-/// the Arsenal (`Reject::Requires`, the client's "Requires a Barracks") and stays idle; with a Barracks it takes it,
-/// for 150 Space Crystals.
+/// The Arsenal requires that the player owns at least one Barracks: with its only Barracks gone, player 1's Deployment
+/// Center is refused the Arsenal (`Reject::Requires`, the client's "Requires a Barracks") and stays idle; with a
+/// Barracks it takes it, for 150 Space Crystals.
 #[test]
 fn the_arsenal_requires_a_barracks() {
     let mut t = gdo(|scenario| scenario);
@@ -125,9 +125,9 @@ fn the_arsenal_requires_a_barracks() {
     assert_eq!(crystals(t.sim()), BANK - ARSENAL_COST);
 }
 
-/// "Requires: player owns at least one Arsenal": the Barracks is refused a Rocketman while player 1 has none (W
-/// greyed, "Requires an Arsenal"), player 2's Arsenal not counting; with an Arsenal of player 1's it takes one, for 100
-/// Space Crystals.
+/// The Rocketman requires that the player owns at least one Arsenal: the Barracks is refused a Rocketman while player 1
+/// has none (W greyed, "Requires an Arsenal"), player 2's Arsenal not counting; with an Arsenal of player 1's it takes
+/// one, for 100 Space Crystals.
 #[test]
 fn the_rocketman_requires_an_arsenal_of_its_owner() {
     let refused = Err(Reject::Requires(ARSENAL));
@@ -142,11 +142,10 @@ fn the_rocketman_requires_an_arsenal_of_its_owner() {
     assert_eq!(crystals(t.sim()), BANK - ROCKETMAN_COST);
 }
 
-/// `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`, "Losing a Prerequisite": "units already
-/// queued or in production continue and complete normally; new ones cannot be queued until the player again owns a
-/// qualifying prerequisite structure". Two Rocketmen queued, the first in production, and then the only Arsenal
-/// destroyed: the Barracks is refused a third (W greyed again), and both queued ones come out, for 100 Space Crystals
-/// each.
+/// Losing a prerequisite (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): units already queued
+/// or in production continue and complete normally; new ones cannot be queued until the player again owns a qualifying
+/// prerequisite structure. Two Rocketmen queued, the first in production, and then the only Arsenal destroyed: the
+/// Barracks is refused a third (W greyed again), and both queued ones come out, for 100 Space Crystals each.
 #[test]
 fn rocketmen_queued_before_the_arsenal_is_lost_come_out() {
     let mut t = gdo(|scenario| scenario.spawn(ARSENAL, Some(P1), tile(8, 7)));
@@ -172,10 +171,10 @@ fn rocketmen_queued_before_the_arsenal_is_lost_come_out() {
     assert_eq!(production.map(|p| p.queue.len()), Some(0), "no third");
 }
 
-/// "BuildRadiusExtension 2 grid units" (`factions/gdo/structures/arsenal.md`; `factions/gdo/structures/README.md >
-/// GDOBuildArea`): an Arsenal of player 1's on tiles (24, 10) to (25, 11), east of what their other buildings reach
-/// (tile 17), adds tiles (22, 8) to (27, 13) to their build area, its footprint grown by 2 on every side, and not a
-/// tile more.
+/// The Arsenal extends the build area by 2 grid units (`factions/gdo/structures/arsenal.md`;
+/// `factions/gdo/structures/README.md > GDOBuildArea`): an Arsenal of player 1's on tiles (24, 10) to (25, 11), east of
+/// what their other buildings reach (tile 17), adds tiles (22, 8) to (27, 13) to their build area, its footprint grown
+/// by 2 on every side, and not a tile more.
 #[test]
 fn the_arsenal_extends_the_build_area_by_2() {
     let t = gdo(|scenario| scenario.spawn(ARSENAL, Some(P1), tile(24, 10)));

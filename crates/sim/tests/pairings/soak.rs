@@ -1,7 +1,6 @@
-//! The soak sweep (`artifacts/director/m5-plan.md > 7. QA and the playtest`: "`soak_sweep` over all 16
-//! pairings and several seeds (ignored). Scripted Cults orders: gathering, group building, training, evacuation by
-//! destruction. T65's invariants"): every pairing on every Skirmish Default map ([`super::maps`]), each with every
-//! seed of [`SEEDS`] (the game's, `GameSetup::seed`, and the script's choices, [`STREAM`]), in three parts:
+//! The soak sweep: every pairing on every Skirmish Default map ([`super::maps`]), each with every seed of [`SEEDS`]
+//! (the
+//! game's, `GameSetup::seed`, and the script's choices, [`STREAM`]), in three parts:
 //! 1. **The openings** ([`OPENINGS_TIME`]), as [`super::Pairing::play`] plays them, with its checks, but for the Cults,
 //!    whose line trains [`MILITANTS`] Militants (`super::openings::cults_training`): gathering, the Armory's group
 //!    Build, the Recruits' entry and their training. At a moment the seed picks while it holds units, each Cults
@@ -14,23 +13,22 @@
 //!    Rocketmen locking on. The openings play on, their books balanced.
 //! 3. **The end** ([`super::end`]): player 2's buildings removed, and player 1 wins.
 //!
-//! After every tick, beside `TestSim`'s invariants (among them T65's "no unit overlaps a building", I1, and "reserved
-//! Recruits are held in their Armory", R1; and the addendum's, `artifacts/director/m5-plan-addendum.md > M (now
-//! W12)`: R1, E1, C1, A1, T1, H1 and B1; and the tread law, S1) and the pairings' own ([`super::check`]), the soak's
-//! (`watch`):
-//! - **Unit Control** (T65: "the sum of the Cults usages plus the orphans equals the Cults units alive"): for each
-//!   Cults player, their Halls' usages and their orphaned points (`Lineages`) are the Unit Control costs of their
-//!   units, on the map and held, but for their illusions, and of their Halls' Recruits in production, and the
-//!   HUD's figure (`Sim::army_cap`).
-//! - **Held units** (T65: "held units are only in buildings that exist"): a unit held in a building is in one that is
-//!   on the map, holds units, and is its owner's; one held at a site, in a site.
-//! - **Sites** (T65: "a site's progress is never above its total").
-//! - **Gliders** (the addendum: "air units stay within the overshoot bound"): a Glider is never farther off the map
-//!   than its overshoot bound (`watch::overshoot_bound`).
+//! After every tick, beside `TestSim`'s invariants (among them that no unit overlaps a building (I1), that reserved
+//! Recruits are held in their Armory (R1), E1, C1, A1, T1, H1 and B1, and the tread law, S1) and the pairings' own
+//! ([`super::check`]), the soak's (`watch`):
+//! - **Unit Control**: the sum of the Cults usages plus the orphans equals the Cults units alive: for each Cults
+//!   player, their Halls' usages and their orphaned points (`Lineages`) are the Unit Control costs of their units, on
+//!   the map and held, but for their illusions, and of their Halls' Recruits in production, and the HUD's figure
+//!   (`Sim::army_cap`).
+//! - **Held units**: held units are only in buildings that exist: a unit held in a building is in one that is on the
+//!   map, holds units, and is its owner's; one held at a site, in a site.
+//! - **Sites**: a site's progress is never above its total.
+//! - **Gliders**: air units stay within the overshoot bound: a Glider is never farther off the map than its overshoot
+//!   bound (`watch::overshoot_bound`).
 //! - **Crushing**: a crushed unit is gone in the tick, removed with no Hit and no Died, crushable, and the
 //!   crusher's enemy, by a kind that crushes; the soak counts them.
 //! - **Suppress**: a unit that holds its fire doesn't aim, and fires only a shot under way as it was
-//!   suppressed (`sc_sim::suppress`: "a shot being fired [...] run[s] on").
+//!   suppressed (`sc_sim::suppress`).
 //! - **Buffs**: a buff works until its time is up, never less (F1 checks it ends then): one held in a
 //!   tick whose time isn't up after the next is held after it, of a unit that is still there and still of a kind its
 //!   ability affects.

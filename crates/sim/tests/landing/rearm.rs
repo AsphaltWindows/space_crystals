@@ -1,8 +1,7 @@
-//! Rearming (`systems/mechanics/aircraft_landing.md > Assigned base`): "Rearming an aircraft takes
-//! RearmTimePerAmmo × missing ammo"; "After rearming, the aircraft **stays landed** at the Airfield"; design change
-//! 0428 point 4, "**An order during rearming**: the aircraft takes off at once **with the ammo rearmed so far**";
-//! design change 0423, "Each frame, these timers advance by the speed ratio (generated ÷ consumed, capped at 100%), as
-//! production does", the rearm among them.
+//! Rearming (`systems/mechanics/aircraft_landing.md > Assigned base`): rearming an aircraft takes RearmTimePerAmmo ×
+//! missing ammo; after it, the aircraft stays landed at the Airfield; an order during rearming takes it off at once
+//! with the ammo rearmed so far. The timers advance by the speed ratio (generated ÷ consumed, capped at 100%), as
+//! production does, the rearm among them.
 
 use sc_sim::PowerSummary;
 
@@ -18,10 +17,9 @@ fn one_landed(t: &mut TestSim) -> u32 {
 /// The spot the Hornets fire at, south of [`A`].
 const SPOT: Vec2 = Vec2::new(816.0, 900.0);
 
-/// The plan's acceptance, "A Hornet with 2 of 5 missiles rearms in 96 ticks and stays landed. A Move lifts it off in
-/// 16 ticks, and then it flies": its 3 missing rounds, one every 32 frames from the tick it is down, then it stays down
-/// and idle. A Move lifts it off at once: it rises, holding still, and moves in the take-off's 16th tick, its rise's
-/// last (`Mover::rise`).
+/// A Hornet with 2 of 5 missiles rearms in 96 ticks and stays landed. A Move lifts it off in 16 ticks, and then it
+/// flies: its 3 missing rounds, one every 32 frames from the tick it is down, then it stays down and idle. A Move lifts
+/// it off at once: it rises, holding still, and moves in the take-off's 16th tick, its rise's last (`Mover::rise`).
 #[test]
 fn two_of_five_rearm_in_96_ticks_then_it_stays_landed_until_a_move_lifts_it_off() {
     let mut t = field(|builder| builder);
@@ -70,11 +68,11 @@ fn two_of_five_rearm_in_96_ticks_then_it_stays_landed_until_a_move_lifts_it_off(
     assert_eq!(ammo(t.sim(), hornet), AMMO, "full");
 }
 
-/// Design change 0466's Verification 1, "Press F, then Shift+Attack Move. The Hornet lands and takes off again at once,
-/// with almost no ammo rearmed" (`systems/mechanics/aircraft_landing.md > Assigned base`: "**Shift-queued orders run as
-/// soon as it has landed**"): with 2 of its 5 missiles, given F and then a Shift-queued Attack Move, it flies home and
-/// lands; its flight ends in the tick after it is down, and the Attack Move lifts it off then, with its 2 missiles, the
-/// round under way lost. It rises for 16 ticks, then flies off on the Attack Move.
+/// Press F, then Shift+Attack Move: the Hornet lands and takes off again at once, with almost no ammo rearmed
+/// (`systems/mechanics/aircraft_landing.md > Assigned base`). With 2 of its 5 missiles, given F and then a
+/// Shift-queued Attack Move, it flies home and lands; its flight ends in the tick after it is down, and the Attack Move
+/// lifts it off then, with its 2 missiles, the round under way lost. It rises for 16 ticks, then flies off on the
+/// Attack Move.
 #[test]
 fn f_then_a_queued_attack_move_lands_and_takes_off_again_at_once() {
     let mut t = field(|builder| builder);
@@ -115,9 +113,9 @@ fn f_then_a_queued_attack_move_lands_and_takes_off_again_at_once() {
     assert_eq!(ammo(t.sim(), hornet), 2, "none in the air");
 }
 
-/// Design change 0466's Verification 2, "Press F alone and wait 10 s. It is fully rearmed and stays landed": with 1 of
-/// its 5 missiles, F flies it home; its flight ends as it is down, and idle there it rearms the 4 it lacks, 128 ticks
-/// from the tick it came down, within 10 s (160 ticks), and stays landed, still.
+/// Press F alone and wait 10 s: it is fully rearmed and stays landed. With 1 of its 5 missiles, F flies it home; its
+/// flight ends as it is down, and idle there it rearms the 4 it lacks, 128 ticks from the tick it came down, within 10
+/// s (160 ticks), and stays landed, still.
 #[test]
 fn f_alone_rearms_it_fully_within_10_s_and_it_stays_landed() {
     let mut t = field(|builder| builder);
@@ -142,9 +140,9 @@ fn f_alone_rearms_it_fully_within_10_s_and_it_stays_landed() {
     assert_eq!(t.pos(hornet), held);
 }
 
-/// 0428's Verification: "Order a Hornet off 5 s into rearming: it leaves with 2 missiles". Out of ammo, it flies home
-/// by itself and lands; 80 ticks (5 s) after it is down, two rounds are in (one every 32) and the third half done. A
-/// Move then takes it off with the 2: the round under way is lost, and it rearms no more in the air.
+/// Order a Hornet off 5 s into rearming: it leaves with 2 missiles. Out of ammo, it flies home by itself and lands; 80
+/// ticks (5 s) after it is down, two rounds are in (one every 32) and the third half done. A Move then takes it off
+/// with the 2: the round under way is lost, and it rearms no more in the air.
 #[test]
 fn ordered_off_five_seconds_into_rearming_it_leaves_with_two_missiles() {
     let mut t = field(|builder| builder);
@@ -177,13 +175,12 @@ fn ordered_off_five_seconds_into_rearming_it_leaves_with_two_missiles() {
     assert_eq!(ammo(t.sim(), hornet), 2, "none in the air");
 }
 
-/// 0423's Verification: "Run Power to about 59% (e.g. 30 generated, 51 consumed): [...] a Hornet's full rearm takes
-/// about 17 s" rather than its 10: at the ratio 38 551 of 65 536 (`PowerSummary::ratio`, rounded up), each tick counts
-/// that share of a frame of the round, what a round's last tick has left over going on to the next, so that the 5
-/// rounds' 160 frames take 272 ticks, 17.0 s. Player 1's Deployment Center 3 (+30) stands on tile (2, 2), its
-/// Extraction Facility 4 (−15) on (2, 7), its plates 5 and 6 (−3 each) on the crystal patches 1 and 2, and its Airfield
-/// 7 (−30) on (12, 3), whose centre and slots are [`A`]'s, as `tests/defense_system` runs its Missile Turret at 30 for
-/// 51.
+/// At about 59% Power (e.g. 30 generated, 51 consumed) a Hornet's full rearm takes about 17 s rather than its 10: at
+/// the ratio 38 551 of 65 536 (`PowerSummary::ratio`, rounded up), each tick counts that share of a frame of the
+/// round, what a round's last tick has left over going on to the next, so that the 5 rounds' 160 frames take 272
+/// ticks, 17.0 s. Player 1's Deployment Center 3 (+30) stands on tile (2, 2), its Extraction Facility 4 (−15) on (2,
+/// 7), its plates 5 and 6 (−3 each) on the crystal patches 1 and 2, and its Airfield 7 (−30) on (12, 3), whose centre
+/// and slots are [`A`]'s, as `tests/defense_system` runs its Missile Turret at 30 for 51.
 #[test]
 fn at_59_percent_power_a_full_rearm_takes_about_17_s() {
     let builder = ScenarioBuilder::new(&flat(48, 32))
@@ -216,9 +213,9 @@ fn at_59_percent_power_a_full_rearm_takes_about_17_s() {
     assert_eq!(ticks, 272, "about 17 s, for 5 × 32 = 160 frames at full Power");
 }
 
-/// Design change 0488: "the automatic return **drops the queued orders**". A Hornet given an Attack Move and a
-/// Shift-queued Move to B, which runs dry on the way (`systems/mechanics/aircraft_landing.md > Assigned base`), flies
-/// home by itself, rearms fully and stays landed: it never flies to B.
+/// The automatic return drops the queued orders. A Hornet given an Attack Move and a Shift-queued Move to B, which runs
+/// dry on the way (`systems/mechanics/aircraft_landing.md > Assigned base`), flies home by itself, rearms fully and
+/// stays landed: it never flies to B.
 #[test]
 fn the_automatic_return_drops_the_queued_orders() {
     let mut t = field(|builder| {

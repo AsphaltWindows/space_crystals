@@ -52,9 +52,8 @@ fn warp_ins_take_their_warp_in_time_and_work_from_the_next_tick() {
             frames - 1
         );
         assert_eq!(completions(&t), []);
-        // Design change 0116: "Production, drop-off, research and abilities start at completion". Not the rally
-        // point, which a portal takes meanwhile (design change 0396, over 0116's "no rally can be set": `rally.rs`); an
-        // Egress Node, which produces nothing, takes none.
+        // Production, drop-off, research and abilities start at completion. Not the rally point, which a portal takes
+        // meanwhile (`rally.rs`); an Egress Node, which produces nothing, takes none.
         let rally = PlayerCommand {
             player: P1,
             command: Command::Production {

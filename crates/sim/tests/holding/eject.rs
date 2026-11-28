@@ -1,5 +1,4 @@
-//! Eject All (`factions/cults/structures/armory.md > Eject All`: "Immediate command that ejects all stored Recruits
-//! from the exit side in a rapid stream, one after another"), through the Armory's exit doorway, M2's
+//! Eject All (`factions/cults/structures/armory.md > Eject All`), through the Armory's exit doorway
 //! (`core/entities.md > Structure Type > Exit Doorway`), on side C (`factions/cults/structures/armory.md > ExitSide -
 //! opposite short side (C)`).
 
@@ -29,14 +28,12 @@ fn in_doorway(t: &TestSim, building: ObjectId) -> Vec<ObjectId> {
         .collect()
 }
 
-/// The plan's acceptance: "Eject All streams the pool out of side C, one at a time." The first comes out
-/// in the tick of the command, the others longest inside first, each "half inside the building, at the middle of the
-/// exit side" (`core/entities.md > Structure Type > Exit Doorway` 1) once the one before it has walked clear of the
-/// doorway (3: "the next unit can only appear once the doorway is free"): never two in the doorway, and a few ticks
-/// apart. It comes out as far as there is room, at most half (M2's reading, `production/exit.rs`): further in while
-/// the one before it still stands right in front of the doorway. With no order and no rally point (slice M5-F2's),
-/// each walks straight out of side C (2), the ones in front stepping aside for it (4), and idles; the Armory is empty
-/// and has room for ten again.
+/// Eject All streams the pool out of side C, one at a time. The first comes out in the tick of the command, the others
+/// longest inside first, each half inside the building, at the middle of the exit side (`core/entities.md > Structure
+/// Type > Exit Doorway`) once the one before it has walked clear of the doorway: never two in the doorway, and a few
+/// ticks apart. It comes out as far as there is room, at most half (`production/exit.rs`): further in while the one
+/// before it still stands right in front of the doorway. With no order and no rally point, each walks straight out of
+/// side C, the ones in front stepping aside for it, and idles; the Armory is empty and has room for ten again.
 #[test]
 fn eject_all_streams_the_pool_out_of_side_c_one_at_a_time() {
     let (mut t, order) = filled();
@@ -125,9 +122,9 @@ fn a_recruit_that_goes_in_during_the_stream_stays() {
     assert_eq!(exits(&t).last(), Some(&(again, late)));
 }
 
-/// The gate (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: Eject All is "Only available if
-/// StoredRecruits is not empty"): refused for an empty Armory, for objects none of which holds units, and for another
-/// player's Armory; taken for the player's Armory with a Recruit inside, the other objects of the selection ignored.
+/// The gate (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`): refused for an empty Armory, for
+/// objects none of which holds units, and for another player's Armory; taken for the player's Armory with a Recruit
+/// inside, the other objects of the selection ignored.
 #[test]
 fn the_gate_takes_eject_all_only_with_someone_inside() {
     let mut t = base().spawn(ARMORY, Some(P2), tile(20, 4)).start(); // 2

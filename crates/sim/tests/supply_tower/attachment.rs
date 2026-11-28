@@ -34,12 +34,12 @@ fn move_to(units: &[u32], to: Vec2) -> Command {
     order(units, OrderKind::Move(Target::Point(to)))
 }
 
-/// "When a Supply Chopper attaches to a Supply Tower, it immediately evicts any existing landed Supply Chopper that is
-/// not the attached chopper": the free chopper sent off (its attachment broken), a second chopper picks up at the
+/// When a Supply Chopper attaches to a Supply Tower, it immediately evicts any existing landed Supply Chopper that is
+/// not the attached chopper: the free chopper sent off (its attachment broken), a second chopper picks up at the
 /// station and lands on the Tower to drop off; as it lands, the first is given an Attach to Tower there. It is attached
 /// in that tick, and the landing one takes off at once, its load still on board, its Drop Off over; the attached one
-/// lands. "When a Supply Tower has an attached Supply Chopper, no other Supply Chopper may land on it": the gate
-/// refuses the second a Drop Off there now (`Reject::TowerTaken`).
+/// lands. When a Supply Tower has an attached Supply Chopper, no other Supply Chopper may land on it: the gate refuses
+/// the second a Drop Off there now (`Reject::TowerTaken`).
 #[test]
 fn an_attaching_chopper_evicts_the_one_landing_on_its_tower() {
     let (mut t, tower, first) = field(|b| b);
@@ -73,9 +73,9 @@ fn an_attaching_chopper_evicts_the_one_landing_on_its_tower() {
     assert_eq!(landing_of(&t, second), None, "the other stays off");
 }
 
-/// "Any command given to an attached Supply Chopper breaks its attachment to the tower": a Stop to the free chopper
-/// down on its Tower breaks it and lifts it off; the Tower has no chopper attached, so it takes no Schedule
-/// Deliveries (`Reject::NoChopperAttached`). (The schedule's own orders keep it: `schedule`.)
+/// Any command given to an attached Supply Chopper breaks its attachment to the tower: a Stop to the free chopper down
+/// on its Tower breaks it and lifts it off; the Tower has no chopper attached, so it takes no Schedule Deliveries
+/// (`Reject::NoChopperAttached`). (The schedule's own orders keep it: `schedule`.)
 #[test]
 fn a_command_breaks_the_attachment() {
     let (mut t, tower, chopper) = field(|b| b);

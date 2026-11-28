@@ -4,10 +4,10 @@
 
 use super::*;
 
-/// The plan's acceptance, "Interpolation" (`> Warp In > HP/Shields Interpolation`): MaxHP and MaxShields at 0, 25,
-/// 50 and 100% of the WarpInTime follow "Beacon MaxHP + (Building MaxHP - Beacon MaxHP) x progress", and the HP of
-/// an undamaged building stays at its maximum: a Robo Portal at 50% has 360 HP and 15 Shields. 0% is the Beacon
-/// itself; the command's tick is the first frame.
+/// Interpolation (`> Warp In > HP/Shields Interpolation`): MaxHP and MaxShields at 0, 25, 50 and 100% of the WarpInTime
+/// follow Beacon MaxHP + (Building MaxHP - Beacon MaxHP) x progress, and the HP of an undamaged building stays at its
+/// maximum: a Robo Portal at 50% has 360 HP and 15 Shields. 0% is the Beacon itself; the command's tick is the first
+/// frame.
 #[test]
 fn hp_and_shields_interpolate_by_the_formulas() {
     for Building { kind, frames, .. } in BUILDINGS {
@@ -46,13 +46,12 @@ fn hp_and_shields_interpolate_by_the_formulas() {
     assert_eq!((o.hp, o.max_shields()), (Some(360.0), Some(15.0)), "the plan's example");
 }
 
-/// The plan's acceptance, "With damage taken in between, the current values follow the default" (design change
-/// 0110: "current += (newMax − oldMax) each frame; never a fraction-of-max rescale"): the maximum still follows the
-/// formula, and the HP rises by what it rises, so the damage taken stays taken, exactly, to the end: player 2's
-/// Peacekeeper 6 shoots the warping Robo Portal from tick 100 to 130, and the HP its hits take, what gets through
-/// the portal's Shields less its PointArmor 1 (slice M3-B, `systems/combat.md > Shields > Shield Damage
-/// Resolution`), is what it stays short of its maximum. Every value is a whole number of 64ths (HP 0.75 and Shields
-/// 1/64 a frame, regeneration 0.25), so the f32 arithmetic is exact.
+/// With damage taken in between, the current values follow the default (current += (newMax − oldMax) each frame; never
+/// a fraction-of-max rescale): the maximum still follows the formula, and the HP rises by what it rises, so the damage
+/// taken stays taken, exactly, to the end: player 2's Peacekeeper 6 shoots the warping Robo Portal from tick 100 to
+/// 130, and the HP its hits take, what gets through the portal's Shields less its PointArmor 1 (`systems/combat.md >
+/// Shields > Shield Damage Resolution`), is what it stays short of its maximum. Every value is a whole number of 64ths
+/// (HP 0.75 and Shields 1/64 a frame, regeneration 0.25), so the f32 arithmetic is exact.
 #[test]
 fn damage_taken_while_warping_in_stays_taken() {
     let mut t = shot_at();
@@ -72,10 +71,10 @@ fn damage_taken_while_warping_in_stays_taken() {
     assert_eq!(object(&t, 1).hp, Some(600.0 - deficit));
 }
 
-/// Design change 0110, for damage "taken before the transformation started too" (its Verification: "Same
-/// arithmetic for a Warp In (Beacon 120 → target MaxHP)"): player 2's Peacekeeper 6 shoots Beacon 1 until it is 40 or
-/// more short of its 120 HP, what its hits get through the Beacon's Shields; the Robo Portal it then
-/// warps in is exactly as short of each maximum on the way, and completes that short of its 600.
+/// The same arithmetic holds for damage taken before the transformation started (Beacon 120 → target MaxHP): player 2's
+/// Peacekeeper 6 shoots Beacon 1 until it is 40 or more short of its 120 HP, what its hits get through the Beacon's
+/// Shields; the Robo Portal it then warps in is exactly as short of each maximum on the way, and completes that short
+/// of its 600.
 #[test]
 fn a_damaged_beacon_keeps_its_deficit_through_the_warp_in() {
     let mut t = base().start();

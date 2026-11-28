@@ -52,7 +52,8 @@ fn a_save_with_stale_knowledge_loads_and_continues_identically() {
             .spawn(PK, Some(P1), SpawnAt::Point(at(21.5, 7.0))) // 4
             .spawn(PK, Some(P2), SpawnAt::Point(at(33.5, 9.0))) // 5
             // Player 2's other building, never in player 1's sight: losing the Generator in the gap doesn't defeat
-            // them (plan decision T8), and the game goes on.
+            // them, and the
+            // game goes on.
             .spawn(ObjectKind::Generator, Some(P2), tile(0, 0)) // 6
             .start();
         t.without_auto_targeting();

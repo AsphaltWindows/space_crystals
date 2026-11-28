@@ -1,23 +1,18 @@
-//! **No way round** (slice M3-G3; design change 0223, answering question Q0057;
-//! `systems/controls/command_behaviors.md > AttackingObject > Blocked by its own side`; `docs/movement.md > 6.5`, rule
-//! 2). An attacker whose way to its target is blocked by its own side, with no way round (a corridor, a passage the
-//! front rank fills):
+//! **No way round** (`systems/controls/command_behaviors.md > AttackingObject > Blocked by its own side`;
+//! `docs/movement.md > 6.5`, rule 2). An attacker whose way to its target is blocked by its own side, with no way round
+//! (a corridor, a passage the front rank fills):
 //! - **farther than 3 grid units from the target**, follows the Failure rule (`systems/controls/command_behaviors.md >
 //!   MovingToLocation > Failure`): its attempts at a way round are the leg's three, and it gives up when it is still
-//!   stuck `STUCK_TICKS` after the last, about 7 s after its last progress, as any stuck unit does. Until 0223 it
-//!   waited behind the blockers for as long as the target stood. An Attack then completes, and the unit is idle;
+//!   stuck `STUCK_TICKS` after the last, about 7 s after its last progress, as any stuck unit does. An Attack then
+//!   completes, and the unit is idle;
 //! - **within 3 grid units**, out of range (melee units behind the front rank), the approach counts as arrived, and
-//!   the unit gives the target up (0223 point 1, as built).
+//!   the unit gives the target up.
 //!
 //! An idle unit then takes the target again by itself after 32 ticks (`systems/controls/behaviors.md >
-//! BaseAutoTargeting > Unreachable auto-targets`, design change 0181), and fires once it is in range. An AttackMove
-//! treats the chase it gave up as one it can't finish: it walks on along its leg, and
-//! takes the target again only within weapon range, or once it has moved or the known obstacles have changed
-//! (`orders::reach`).
-//!
-//! The rewrites of slice M3-G2's tests of a unit with no room (`in_a_corridor_the_units_behind_wait_without_moving_
-//! or_planning` and `in_a_narrow_passage_the_second_row_waits`) are here, as the tests of the same scenes under
-//! the new rule.
+//! BaseAutoTargeting > Unreachable auto-targets`), and fires once it is in range. An AttackMove treats the chase it
+//! gave
+//! up as one it can't finish: it walks on along its leg, and takes the target again only within weapon range, or once
+//! it has moved or the known obstacles have changed (`orders::reach`).
 
 use super::*;
 const GIVE_UP_TICKS: sc_sim::Tick = sc_sim::tuning::movement::BUILTIN.give_up_ticks();
@@ -148,11 +143,11 @@ fn watch(t: &mut TestSim, stories: &mut [Story], until: Tick) -> u32 {
 /// failed moves came after the leg's three attempts at another route (here, at a way round), when it was still
 /// stuck `STUCK_TICKS` after the last of them.
 fn assert_failure_rule(unit: u32, story: &Story) {
-    // The grace four times over (once until design change 0323): each of the three attempts at another route
-    // and the giving up waits up to `STUCK_GRACE_TICKS` for a unit that touches nobody in the tick it is due, and
-    // each attempt is timed from the one before. A unit shuffling a step along its blocker touched it in every
-    // tick; one that takes a contact step across the corridor, a whole width, has nobody ahead of it for some ticks
-    // of the step (`docs/movement.md > 6.3`). Measured: 117 ticks at most. It still gives up by the Failure rule.
+    // The grace four times over: each of the three attempts at another route and the giving up waits up to
+    // `STUCK_GRACE_TICKS` for a unit that touches nobody in the tick it is due, and each attempt is timed from the one
+    // before. A unit shuffling a step along its blocker touched it in every tick; one that takes a contact step across
+    // the corridor, a whole width, has nobody ahead of it for some ticks of the step (`docs/movement.md > 6.3`).
+    // Measured: 117 ticks at most. It still gives up by the Failure rule.
     assert!(
         story.longest_stall < GIVE_UP_TICKS + 4 * STUCK_GRACE_TICKS,
         "#{unit} went {} ticks without progress: {story:?}",
@@ -184,16 +179,15 @@ fn in_corridor(map: &str, kind: ObjectKind, n: u32, (x, y): (f32, f32), spacing:
     t
 }
 
-/// **0223's Verification**: "Four Peacekeepers in a 1-tile corridor attack a building: the front ones fire. The ones
-/// behind with no way round stop after about 7 s, idle, and fire by themselves if the target is in range." Here
-/// under an explicit Attack (an AttackMove: the next test).
+/// Four Peacekeepers in a 1-tile corridor attack a building: the front ones fire. The ones behind with no way round
+/// stop after about 7 s, idle, and fire by themselves if the target is in range. Here under an explicit Attack (an
+/// AttackMove: the next test).
 ///
-/// The first stops in range and fires; the three behind it can't get past it (`CORRIDOR`). Each of them gives up
-/// by the Failure rule, its Attack completing in the next tick, and is idle from then on: until 0223 it kept its
-/// order and waited behind the first for as long as the building stood. Idle, it leaves the target it gave up alone
-/// for `GIVE_UP_RETRY_TICKS` (design change 0181; slice M3-L4: until then it took it up again in the very tick its
-/// Attack completed) and then goes for it again by itself, and gives it up again the same way. The first unit leaves
-/// (it is removed in tick 301): the idle three walk up and fire, with no order, each once its next try has come.
+/// The first stops in range and fires; the three behind it can't get past it (`CORRIDOR`). Each of them gives up by the
+/// Failure rule, its Attack completing in the next tick, and is idle from then on, rather than keeping its order and
+/// waiting behind the first for as long as the building stood. Idle, it leaves the target it gave up alone for
+/// `GIVE_UP_RETRY_TICKS` and then goes for it again by itself, and gives it up again the same way. The first unit
+/// leaves (it is removed in tick 301): the idle three walk up and fire, with no order, each once its next try has come.
 #[test]
 fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
@@ -241,22 +235,19 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
     }
 }
 
-/// The same down the corridor under an AttackMove, and slice M3-G2's three Guards (`in_a_corridor_the_units_behind_
-/// wait_without_moving_or_planning` until 0223): the first stops in range and fires, and the units behind can't get
-/// past it. Each of them now gives up its chase by the Failure rule, the movement's part of 0223, which this test
-/// is about: no indefinite wait in the mover.
+/// The same down the corridor under an AttackMove, with three Guards: the first stops in range and fires, and the units
+/// behind can't get past it. Each of them gives up its chase by the Failure rule, which this test is about: no
+/// indefinite wait in the mover.
 ///
-/// **What an AttackMove then does** (design change 0235, answering question Q0073; slice M3-L4, `orders::reach`):
-/// "A chase given up by the Failure rule puts the enemy in the reach rule's rejected set", and 0235's Verification
-/// is this scene: "The rear ones give up once (about 7 s), walk on, and don't turn back while the front one still
-/// fires." Each unit behind gives the building up once, on its AttackMove, and never takes it up again on it; it
-/// walks on along its leg, which is blocked by the first unit too, so that its AttackMove ends by the Failure rule
-/// in its turn. (Until 0235 it took the building up again after `GIVE_UP_RETRY_TICKS`, a lap of 116 ticks, and its
-/// AttackMove never ended.) Idle then, it tries for the building by itself every 32 ticks or so.
+/// **What an AttackMove then does** (`orders::reach`): a chase given up by the Failure rule puts the enemy in the reach
+/// rule's rejected set, so the rear ones give up once (about 7 s), walk on, and don't turn back while the front one
+/// still fires. Each unit behind gives the building up once, on its AttackMove, and never takes it up again on it; it
+/// walks on along its leg, which is blocked by the first unit too, so that its AttackMove ends by the Failure rule in
+/// its turn. Idle then, it tries for the building by itself every 32 ticks or so.
 ///
-/// And as in M3-G2's test they stay calm: once they have closed up (by tick 200), they don't step to and fro along
-/// the corridor, only sideways across it, and they plan few paths, where the bound is one a second for each of
-/// them. When the first unit leaves (removed in tick 601), the next walks up and fires.
+/// And they stay calm: once they have closed up (by tick 200), they don't step to and fro along the corridor, only
+/// sideways across it, and they plan few paths, where the bound is one a second for each of them. When the first unit
+/// leaves (removed in tick 601), the next walks up and fires.
 #[test]
 fn in_a_corridor_the_units_behind_give_up_the_chase() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
@@ -265,8 +256,8 @@ fn in_a_corridor_the_units_behind_give_up_the_chase() {
     for (kind, n, x, spacing) in [(GUARD, 3, 560.0, 60.0), (PK, 4, 540.0, 40.0)] {
         let mut t = in_corridor(CORRIDOR, kind, n, (x, 224.0), spacing, order);
         let mut stories = vec![Story::default(); n as usize];
-        // Closed up by tick 240 (200 until design change 0323): the last Peacekeeper crosses the corridor
-        // by its contact step and back before it closes the last 24 su, in tick 219.
+        // Closed up by tick 240: the last Peacekeeper crosses the corridor by its contact step and back before it
+        // closes the last 24 su, in tick 219.
         watch(&mut t, &mut stories, 240);
         let closed_up: Vec<f32> = (FIRST..FIRST + n).map(|unit| t.pos(unit).x).collect();
         let mut planned = 0;
@@ -302,7 +293,7 @@ fn in_a_corridor_the_units_behind_give_up_the_chase() {
                 gave_up.len() == 1 && gave_up[0] < 200 && failed.first() == Some(&gave_up[0]),
                 "{kind:?}: #{unit} gives up its chase once, as its move fails, by tick 200: {story:?}"
             );
-            // 0235: on its AttackMove it never takes the building up again; the AttackMove ends.
+            // On its AttackMove it never takes the building up again; the AttackMove ends.
             let on_its_order =
                 (story.flips.iter()).filter(|&&(tick, ordered, engaged)| ordered && engaged && tick >= gave_up[0]);
             assert_eq!(on_its_order.count(), 0, "{kind:?}: #{unit}: {story:?}");
@@ -324,9 +315,9 @@ fn in_a_corridor_the_units_behind_give_up_the_chase() {
 }
 
 /// **A narrow passage**: the corridor two tiles wide ([`PASSAGE`]), and eight Peacekeepers on an AttackMove onto the
-/// building (`in_a_narrow_passage_the_second_row_waits` until 0223). The first row of five stops in range and fires;
-/// the three behind have no room in range and no way round. They give up their chases by the Failure rule, rather
-/// than wait until the building falls (in tick 427). Measured: they first gave up in ticks 168, 175 and 178.
+/// building. The first row of five stops in range and fires; the three behind have no room in range and no way round.
+/// They give up their chases by the Failure rule, rather than wait until the building falls (in tick 427). Measured:
+/// they first gave up in ticks 168, 175 and 178.
 #[test]
 fn in_a_narrow_passage_the_second_row_gives_up_the_chase() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
@@ -378,13 +369,12 @@ fn sabres(formation: Formation, spacing: f32, y: f32, attack: bool) -> TestSim {
     t
 }
 
-/// **0223's Verification**: "Eight Sabre Legionnaires on a Deployment Center: the blocked ones give up, then
-/// re-acquire on their own." (0223 point 1, as built.) Under an Attack and an AttackMove, in three layouts. The
-/// front rank strikes; the Sabres behind it, within 3 grid units of the building and out of range, give it up (an
-/// Attack completes; an AttackMove walks on). Idle after an Attack, each of them takes it up again by itself
-/// before the building falls. On an AttackMove the chase given up is one the unit can't finish (design change 0235:
-/// "an AttackMove treats it as a failed chase"): it walks on along its leg, and engages the building again on its
-/// order only where it strikes it, within weapon range. None of them waits behind the others
+/// Eight Sabre Legionnaires on a Deployment Center: the blocked ones give up, then re-acquire on their own. Under an
+/// Attack and an AttackMove, in three layouts. The front rank strikes; the Sabres behind it, within 3 grid units of the
+/// building and out of range, give it up (an Attack completes; an AttackMove walks on). Idle after an Attack, each of
+/// them takes it up again by itself before the building falls. On an AttackMove the chase given up is one the unit
+/// can't finish (an AttackMove treats it as a failed chase): it walks on along its leg, and engages the building again
+/// on its order only where it strikes it, within weapon range. None of them waits behind the others
 /// ([`assert_failure_rule`]).
 #[test]
 fn eight_sabres_on_a_deployment_center_give_up_and_take_it_up_again() {

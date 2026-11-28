@@ -1,6 +1,5 @@
-//! The Shadebringer's Sludge and the Vault (slice M6-SB, plan decisions T93 and T98;
-//! `factions/syndicate/units/shadebringer.md`, `factions/syndicate/structures/vault.md`: design change 0367's
-//! placeholders, 0369, 0424 answering Q0158 and 0425 answering Q0159), through the gate, one test binary:
+//! The Shadebringer's Sludge and the Vault (`factions/syndicate/units/shadebringer.md`,
+//! `factions/syndicate/structures/vault.md`), through the gate, one test binary:
 //! - `building`: a Tier 1 Tunnel builds the Vault behind a Hideout, which serves no one before it is finished, and the
 //!   Vehicle Assembly trains the Shadebringer behind a Vault, on its W;
 //! - `toggle`: R switches the Sludge on with any charge left, drains its tank 10 a second, parked or not, and switches
@@ -14,8 +13,7 @@
 //! - `saves`: a game with a trail, slowed units and tanks filling goes on alike after a save and in a replay, and the
 //!   patches and the tanks are in the hash and the save only while there are any.
 //!
-//! Every test runs under the invariants of `TestSim`, the tank invariant N1 and the buff invariant F1
-//! among them.
+//! Every test runs under the invariants of `TestSim`, the tank invariant N1 and the buff invariant F1 among them.
 
 mod building;
 mod saves;
@@ -41,24 +39,24 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 const VAULT: ObjectKind = ObjectKind::Vault;
 
 /// `factions/syndicate/units/shadebringer.md > Placeholder stats`, in fixed point (`sc_sim::patches`, 65 536 to a unit
-/// of charge): "**Tanks**: 100 each; drain **10 per second** while on (10 s of use from full); refill **5 per
-/// second** inside the network with a Vault", a tick's of each.
+/// of charge): tanks hold 100 each; they drain 10 per second while on (10 s of use from full) and refill 5 per second
+/// inside the network with a Vault; a tick's of each.
 const CAPACITY: u32 = 100 << 16;
 const DRAIN: u32 = (10 << 16) / 16;
 const REFILL: u32 = (5 << 16) / 16;
 /// The ticks a full tank lasts on, and fills from empty: 10 s and 20 s.
 const FULL_USE: Tick = 160;
 const FULL_FILL: Tick = 320;
-/// "each patch lasts **X = 10 s**", ticks; "trail width 48 su", the radius of its discs; "slowed by **Y = 40%** for
-/// **Z = 2 s** after leaving it", the share of speed left and the ticks after.
+/// Each patch lasts X = 10 s, in ticks; the trail width is 48 su, the radius of its discs; units are slowed by Y = 40%
+/// for Z = 2 s after leaving it: the share of speed left and the ticks after.
 const LIFE: Tick = 160;
 const RADIUS: f32 = 24.0;
 const SLOWED: f32 = 0.6;
 const AFTER: Tick = 32;
-/// "Silhouette 56x40 space units", along its facing: its rear edge, where it lays its trail, half its length behind its
+/// Silhouette 56x40 space units, along its facing: its rear edge, where it lays its trail, half its length behind its
 /// centre.
 const HALF_LENGTH: f32 = 28.0;
-/// "ForwardMaxSpeed 8 su/frame", "ReverseMaxSpeed 3", "Deceleration 1".
+/// ForwardMaxSpeed 8 su/frame, ReverseMaxSpeed 3, Deceleration 1.
 const TOP: f32 = 8.0;
 const REVERSE_TOP: f32 = 3.0;
 
@@ -270,8 +268,8 @@ fn drive_in(t: &mut TestSim, unit: ObjectId) -> Tick {
     entered(t, unit)
 }
 
-/// `unit` ejected at [`T1`] in the next tick, run until it is out, and sent on east of the exit path so that it
-/// leaves the way free (the stop point of design change 0459 is slice M6-S6b's): the tick it came out.
+/// `unit` ejected at [`T1`] in the next tick, run until it is out, and sent on east of the exit path so that it leaves
+/// the way free: the tick it came out.
 fn eject_out(t: &mut TestSim) -> Tick {
     let tick = t.sim().tick() + 1;
     let before = t.sim().objects().count();

@@ -1,16 +1,15 @@
-//! The rate and the price (`factions/cults/units/recruit.md > Repair`, design change 0321): "several repairers on one
-//! target repair **faster, scaling linearly** (2 repairers = twice the rate), as construction does"; "repairing from 0
-//! to full HP takes **half the target's build time** with one repairer, and costs **half its price** in the resource
-//! it was bought with, paid gradually as HP is restored".
+//! The rate and the price (`factions/cults/units/recruit.md > Repair`): several repairers on one target repair faster,
+//! scaling linearly (2 repairers = twice the rate), as construction does; repairing from 0 to full HP takes half the
+//! target's build time with one repairer, and costs half its price in the resource it was bought with, paid gradually
+//! as HP is restored.
 
 use super::*;
 
-/// Design change 0321's verification: "two Recruits repair an Armory from 150 to 300 HP in 60 frames, one in 120.
-/// Crystals drop one per 3 HP, 50 in total", and the rate is linear up to four (the Armory's 480 frames and 200 Space
-/// Crystals: 240 frames and 100 from 0 to full with one). From 150 HP with all of them at work, `n` Recruits restore
-/// `n` × 1.25 HP a tick, so the 150 HP take 120 / `n` ticks; the bank pays the crystal of every 3 HP as it is entered,
-/// 50 in all whoever repairs. At full HP they stop (design change 0329: "repairers **stop once the target is at full
-/// HP**"), and it stays at full, nothing more paid.
+/// Two Recruits repair an Armory from 150 to 300 HP in 60 frames, one in 120; crystals drop one per 3 HP, 50 in total;
+/// and the rate is linear up to four (the Armory's 480 frames and 200 Space Crystals: 240 frames and 100 from 0 to full
+/// with one). From 150 HP with all of them at work, `n` Recruits restore `n` × 1.25 HP a tick, so the 150 HP take 120 /
+/// `n` ticks; the bank pays the crystal of every 3 HP as it is entered, 50 in all whoever repairs. At full HP they stop
+/// (repairers stop once the target is at full HP), and it stays at full, nothing more paid.
 #[test]
 fn one_to_four_recruits_repair_an_armory_linearly_for_a_crystal_every_3_hp() {
     for n in 1..=4 {

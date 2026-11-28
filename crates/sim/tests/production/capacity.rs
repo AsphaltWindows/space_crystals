@@ -1,12 +1,10 @@
-//! The army caps when production starts (design change 0143, for every faction; slice M3-P): queuing needs only the
-//! cost and a queue slot, and the unit at the front of a queue starts only while its owner's cap has room for it
-//! (`factions/gdo/overview.md > GDOResources > Unit Control`, "Reserved when production starts";
-//! `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`). Without room the producer
-//! waits at 0% (`ProductionStatus::blocked`, one `SimEvent::ProductionWaiting`) and starts by itself once there is;
-//! a unit in production always finishes (Q0041 point 2). One test per point of 0143's Verification and of 0112's as
-//! 0143 amends it, a portal over capacity (slice M3-D's acceptance), the refunds of a waiting and of a producing
-//! producer, a cancel, a producer without power, and a game with waits saved and
-//! replayed.
+//! The army caps when production starts (for every faction): queuing needs only the cost and a queue slot, and the unit
+//! at the front of a queue starts only while its owner's cap has room for it (`factions/gdo/overview.md > GDOResources
+//! >
+//! Unit Control`; `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`). Without room
+//! the producer waits at 0% (`ProductionStatus::blocked`, one `SimEvent::ProductionWaiting`) and starts by itself once
+//! there is; a unit in production always finishes. One test per point: a portal over capacity, the refunds of a waiting
+//! and of a producing producer, a cancel, a producer without power, and a game with waits saved and replayed.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
@@ -134,12 +132,11 @@ fn deploy(t: &mut TestSim, drone: ObjectId, origin: TilePos) -> Tick {
     t.sim().tick()
 }
 
-/// Design change 0143's first Verification: "GDO near the 200 cap: queue more Peacekeepers than fit — all queue
-/// (crystals paid); those that fit start, the next one waits at 0% with a notification; kill a unit and it starts."
-/// At 198 of 200, two of three Barracks start and the third waits, notified once; the HUD's figure counts the two in
-/// production (it "includes in-production units, not merely queued ones"). A unit removed (a debug removal stands for
-/// a kill) makes room, and the waiting Barracks starts in that tick. When two wait for one room, the lower id takes
-/// it: the step serves the producers in id order.
+/// GDO near the 200 cap: queue more Peacekeepers than fit: all queue (crystals paid); those that fit start, the next
+/// one waits at 0% with a notification; kill a unit and it starts. At 198 of 200, two of three Barracks start and the
+/// third waits, notified once; the HUD's figure counts the two in production (it includes in-production units, not
+/// merely queued ones). A unit removed (a debug removal stands for a kill) makes room, and the waiting Barracks starts
+/// in that tick. When two wait for one room, the lower id takes it: the step serves the producers in id order.
 #[test]
 fn peacekeepers_past_the_cap_all_queue_and_the_last_waits_at_the_front() {
     let mut t = three_barracks_and(198);
@@ -183,10 +180,9 @@ fn peacekeepers_past_the_cap_all_queue_and_the_last_waits_at_the_front() {
     assert_eq!(t.sim().unit_control(P1), UNIT_CONTROL_CAP);
 }
 
-/// Design change 0143's third Verification: "Destroy a Beacon while a Drone is at 60%: it finishes (over capacity
-/// shown red); the next one waits." At 9 of 10 a Drone starts (10/10); at 96 of its 160 frames the Beacon is removed
-/// (a debug removal for the destruction): 10 used of 5, and the Drone comes out all the same (Q0041 point 2); the
-/// one behind it waits at 0%.
+/// Destroy a Beacon while a Drone is at 60%: it finishes (over capacity shown red); the next one waits. At 9 of 10 a
+/// Drone starts (10/10); at 96 of its 160 frames the Beacon is removed (a debug removal for the destruction): 10 used
+/// of 5, and the Drone comes out all the same; the one behind it waits at 0%.
 #[test]
 fn a_drone_in_production_finishes_when_the_beacon_is_destroyed() {
     let mut t = colonists(ObjectKind::Beacon, 9);
@@ -211,12 +207,11 @@ fn a_drone_in_production_finishes_when_the_beacon_is_destroyed() {
     );
 }
 
-/// Design change 0143's second Verification: "Colonists at 10/10: queue Drones freely; the portal waits; deploy a
-/// Beacon → production resumes." Two Robo Portals at 10/10 take two Drones each, paid, and both wait. Drone 3
-/// deploys: from its first frame it is a Beacon, which costs nothing (9/10, design change 0112), and the first portal
-/// starts a Drone in that tick (10/10; one room, the lower id); the second waits on through the deployment, the
-/// Beacon providing nothing until it completes (`factions/colonists/economy.md > Beacon Deployment > Beacon Capacity
-/// during deployment`), and starts in the tick its 5 comes.
+/// Colonists at 10/10: queue Drones freely; the portal waits; deploy a Beacon and production resumes. Two Robo Portals
+/// at 10/10 take two Drones each, paid, and both wait. Drone 3 deploys: from its first frame it is a Beacon, which
+/// costs nothing (9/10), and the first portal starts a Drone in that tick (10/10; one room, the lower id); the second
+/// waits on through the deployment, the Beacon providing nothing until it completes (`factions/colonists/economy.md >
+/// Beacon Deployment > Beacon Capacity during deployment`), and starts in the tick its 5 comes.
 #[test]
 fn colonists_at_capacity_queue_drones_freely_and_resume_with_a_beacon() {
     let mut t = colonists(ObjectKind::RoboPortal, 10);
@@ -244,8 +239,7 @@ fn colonists_at_capacity_queue_drones_freely_and_resume_with_a_beacon() {
     assert_eq!(waits(&t).len(), 2, "no new wait");
 }
 
-/// Design change 0112's Verification as 0143 amends it ("0112's example now reads 'a new Drone starts production'"),
-/// at 10/10 with Drones queued at the Robo Portal, waiting: Drone 3 deploys (9/10), and a new Drone starts production
+/// At 10/10 with Drones queued at the Robo Portal, waiting: Drone 3 deploys (9/10), and a new Drone starts production
 /// (10/10); the deployment is cancelled (`factions/colonists/economy.md > Beacon Deployment > Cancel Deployment`) and
 /// the Drone takes its 1 back: 11/10, over capacity. The Drone in production finishes, and the next waits until a
 /// Beacon completes: through Drone 3's second deployment (10/10, the deploying Beacon providing nothing), and in the
@@ -285,11 +279,10 @@ fn a_cancelled_deployment_holds_the_portal_until_a_beacon_completes() {
     assert_eq!((front(t.sim(), PORTAL), capacity(&t)), ((1, None), (11, 15)));
 }
 
-/// Slice M3-D's plan acceptance "over capacity", design change 0112 as 0143 amends it: the Egress Node removed (a
-/// debug removal for its destruction), the portal is over capacity, and finishes its Drone in production all the
-/// same (Q0041 point 2); the one queued behind it waits at 0% (`factions/colonists/overview.md > Over capacity`: "no
-/// new unit starts production until there is room again"), and a Train is still taken. Once Drones are gone and there
-/// is room, the portal starts by itself, in that tick.
+/// Over capacity: the Egress Node removed (a debug removal for its destruction), the portal is over capacity, and
+/// finishes its Drone in production all the same; the one queued behind it waits at 0% (`factions/colonists/overview.md
+/// > Over capacity`), and a Train is still taken. Once Drones are gone and there is room, the portal starts by itself,
+/// in that tick.
 #[test]
 fn an_over_capacity_portal_finishes_its_drone_and_waits_for_room() {
     let mut t = colonists(ObjectKind::EgressNode, 7);
@@ -322,10 +315,9 @@ fn an_over_capacity_portal_finishes_its_drone_and_waits_for_room() {
     assert_eq!(capacity(&t), (5, 5));
 }
 
-/// Design changes 0084 and 0085 under 0143: a destroyed producer refunds its whole queue in full, whatever it was
-/// doing; of the army cap it frees only what its unit in production took ("Unit Control released for the unit in
-/// production", `factions/gdo/structures/barracks.md > Destroyed while producing`; the queued ones never took
-/// any). The waiting Barracks frees nothing; the producing one its one Peacekeeper. Debug removals for the
+/// A destroyed producer refunds its whole queue in full, whatever it was doing; of the army cap it frees only what its
+/// unit in production took (`factions/gdo/structures/barracks.md > Destroyed while producing`; the queued ones never
+/// took any). The waiting Barracks frees nothing; the producing one its one Peacekeeper. Debug removals for the
 /// destructions.
 #[test]
 fn a_destroyed_producer_refunds_its_queue_and_frees_only_its_unit_in_production() {
@@ -364,9 +356,9 @@ fn a_destroyed_producer_refunds_its_queue_and_frees_only_its_unit_in_production(
     assert_eq!(dangling_references(t.sim()), []);
 }
 
-/// Design change 0143: "the player can still cancel it for a full refund". A Peacekeeper waiting at the cap is
-/// cancelled: refunded in full, and the wait ends with it. Queued again it waits again, a new wait with a new
-/// notification; a cancel of the unit queued behind it leaves it waiting.
+/// The player can still cancel a waiting unit for a full refund. A Peacekeeper waiting at the cap is cancelled:
+/// refunded in full, and the wait ends with it. Queued again it waits again, a new wait with a new notification; a
+/// cancel of the unit queued behind it leaves it waiting.
 #[test]
 fn a_waiting_unit_can_be_cancelled_for_a_full_refund() {
     let mut t = barracks_at_the_cap();

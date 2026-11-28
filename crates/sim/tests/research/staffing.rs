@@ -1,12 +1,11 @@
-//! Staffing (`core/tech_and_research.md > Research > Faction Exceptions > Cults — research is staffed by Recruits`): "A
-//! Cults research building only makes research progress while Recruits are inside it"; "**BaseResearchTime**: each
-//! Cults technology's research time is defined as the time with exactly 1 Recruit inside"; "**Linear scaling**:
-//! effective research time scales down linearly with the number of Recruits inside — 2 Recruits halve it, 3 reduce it
-//! to a third, and so on (limited only by the building's staffing capacity)"; "**Not consumed**: staffing Recruits are
-//! not used up by research"; "**Pauses when empty**: if no Recruits are inside, the in-progress technology pauses at
-//! its current progress (no decay) until Recruits return. Queued research waits likewise"; and the queue
-//! (`core/tech_and_research.md > Research > Shared Rules` 3: "a research structure researches one technology at a
-//! time. Additional technologies can be queued behind it and are processed in queue order").
+//! Staffing (`core/tech_and_research.md > Research > Faction Exceptions > Cults — research is staffed by Recruits`): a
+//! Cults research building only makes research progress while Recruits are inside it. Each Cults technology's
+//! BaseResearchTime is the research time with exactly 1 Recruit inside; the effective time scales down linearly with
+//! the number of Recruits inside, 2 Recruits halving it and 3 reducing it to a third, limited only by the building's
+//! staffing capacity. Staffing Recruits are not used up by research. If no Recruits are inside, the in-progress
+//! technology pauses at its current progress (no decay) until Recruits return, and queued research waits likewise. And
+//! the queue (`core/tech_and_research.md > Research > Shared Rules`): a research structure researches one technology at
+//! a time, additional technologies are queued behind it and processed in queue order.
 
 use super::*;
 
@@ -35,10 +34,10 @@ fn time_with(staff: usize) -> Tick {
     done - start + 1
 }
 
-/// The plan's acceptance (the M5 addendum's N3): "With one Recruit inside, Enhanced Constitution L1 takes 960 frames;
-/// with three, 320". With 1 Recruit inside, the BaseResearchTime, 960 frames; 2 halve it, 3 make it a third, and 6, the
-/// Temple's staffing capacity (`factions/cults/structures/temple.md > Recruit Staffing`: "Recruit staffing capacity
-/// 6"), a sixth, each exact in whole frames (`sim/producers/research.rs`: a `RATIO_ONE` a frame for each Recruit).
+/// With one Recruit inside, Enhanced Constitution L1 takes 960 frames; with three, 320. With 1 Recruit inside, the
+/// BaseResearchTime, 960 frames; 2 halve it, 3 make it a third, and 6, the Temple's staffing capacity
+/// (`factions/cults/structures/temple.md > Recruit Staffing`), a sixth, each exact in whole frames
+/// (`sim/producers/research.rs`: a `RATIO_ONE` a frame for each Recruit).
 #[test]
 fn level_1_takes_960_ticks_with_one_recruit_inside_and_a_third_of_that_with_three() {
     assert_eq!(time_with(1), L1_FRAMES);
@@ -47,10 +46,10 @@ fn level_1_takes_960_ticks_with_one_recruit_inside_and_a_third_of_that_with_thre
     assert_eq!(time_with(6), L1_FRAMES / 6);
 }
 
-/// "**Pauses when empty**": with two Recruits inside, Enhanced Constitution Level 1 makes two frames of progress a
+/// Research pauses when empty: with two Recruits inside, Enhanced Constitution Level 1 makes two frames of progress a
 /// tick; Eject All 100 ticks in stops it in its own tick, the Recruits on their way out staffing no more, and it stays
-/// at 200 frames while they walk out one at a time and wait outside ("no decay"). Sent back in, they restart it where
-/// it stopped, a frame a tick for the first one in and two for both, and it completes once the 960 frames are made up.
+/// at 200 frames while they walk out one at a time and wait outside (no decay). Sent back in, they restart it where it
+/// stopped, a frame a tick for the first one in and two for both, and it completes once the 960 frames are made up.
 /// Every tick its progress grows by as many frames as Recruits staff the Temple at its end (`Sim::staff`).
 #[test]
 fn research_pauses_without_staff_and_resumes_where_it_stopped() {
@@ -102,9 +101,9 @@ fn research_pauses_without_staff_and_resumes_where_it_stopped() {
     assert_eq!(techs(&t, P1), [EC1]);
 }
 
-/// "Queued research waits likewise" and Shared Rules 3, "processed in queue order": Improved Metabolism Level 1, queued
-/// behind Enhanced Constitution Level 1, makes no progress while it waits, and starts in the tick after the first
-/// completes, taking its own 960 frames with the one Recruit inside. Both were paid as they were queued.
+/// Queued research waits likewise and is processed in queue order: Improved Metabolism Level 1, queued behind Enhanced
+/// Constitution Level 1, makes no progress while it waits, and starts in the tick after the first completes, taking its
+/// own 960 frames with the one Recruit inside. Both were paid as they were queued.
 #[test]
 fn a_research_queued_behind_another_waits_for_it() {
     let (mut t, _) = staffed(1);
@@ -130,8 +129,8 @@ fn a_research_queued_behind_another_waits_for_it() {
     assert_eq!(t.sim().production_status(T1), None, "nothing left");
 }
 
-/// "A Cults research building only makes research progress while Recruits are inside it": with three Recruits inside,
-/// a Release of one (`HoldCommand::ReleaseOne`) takes it off the staff in the command's tick, before it is out, so the
+/// A Cults research building only makes research progress while Recruits are inside it: with three Recruits inside, a
+/// Release of one (`HoldCommand::ReleaseOne`) takes it off the staff in the command's tick, before it is out, so the
 /// research makes two frames in that tick; a Recruit walking in staffs from the tick it is inside. A Temple without a
 /// queue does nothing with its staff.
 #[test]

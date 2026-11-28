@@ -4,9 +4,8 @@
 
 use super::*;
 
-/// Design change 0040, first verification: "Build a hidden wall of enemy buildings across a gap in fog. Order a unit
-/// through the gap: it heads for the gap, sees the wall, and re-routes. It never avoids the gap before seeing the
-/// wall." No move fails on the way.
+/// Build a hidden wall of enemy buildings across a gap in fog. Order a unit through the gap: it heads for the gap, sees
+/// the wall, and re-routes. It never avoids the gap before seeing the wall. No move fails on the way.
 #[test]
 fn a_unit_heads_for_a_hidden_wall_sees_it_and_re_routes() {
     let mut t = ScenarioBuilder::new(&map(true))
@@ -59,7 +58,7 @@ fn a_unit_heads_for_a_hidden_wall_sees_it_and_re_routes() {
     );
 }
 
-/// `systems/controls/behaviors.md > PathKnowledge`: "Own structures are always known." The same wall of the player's
+/// Own structures are always known (`systems/controls/behaviors.md > PathKnowledge`). The same wall of the player's
 /// own: its unit goes around from the first step.
 #[test]
 fn a_unit_plans_around_its_owners_own_structures_from_the_start() {
@@ -76,9 +75,8 @@ fn a_unit_plans_around_its_owners_own_structures_from_the_start() {
     assert!(went_south(&track) && !went_through_the_gap(&track));
 }
 
-/// Design change 0042, first verification: "A unit ordered across unexplored ground routes around crystal fields it
-/// has never seen." A field of 18 patches down column 25 of open ground, 17 tiles from the unit: its first plan
-/// already leads around the field's south end.
+/// A unit ordered across unexplored ground routes around crystal fields it has never seen. A field of 18 patches down
+/// column 25 of open ground, 17 tiles from the unit: its first plan already leads around the field's south end.
 #[test]
 fn a_unit_routes_around_a_crystal_field_it_has_never_seen() {
     let mut builder = ScenarioBuilder::new(&map(false));

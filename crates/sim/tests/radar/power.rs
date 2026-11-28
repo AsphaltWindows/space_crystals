@@ -1,6 +1,6 @@
-//! Low Power slows the cooldown (design change 0423, `factions/gdo/overview.md > GDOResources > Power`: "**Everything
-//! a consumer does is slowed** [...] **ability cooldowns** (the Radar Station's Scan) [...] Each frame, these timers
-//! advance by the speed ratio (generated ÷ consumed, capped at 100%), as production does"; `sc_sim::cooldown`).
+//! Low Power slows the cooldown (`factions/gdo/overview.md > GDOResources > Power`): everything a consumer does is
+//! slowed, ability cooldowns (the Radar Station's Scan) included; each frame, these timers advance by the speed ratio
+//! (generated ÷ consumed, capped at 100%), as production does (`sc_sim::cooldown`).
 
 use sc_sim::economy::RATIO_ONE;
 
@@ -33,11 +33,10 @@ fn elapsed(t: &TestSim) -> u32 {
     cooldown(t, STATION).expect("cooling down").elapsed
 }
 
-/// 0423's Verification, "Run Power to about 59% (e.g. 30 generated, 51 consumed): Scan's cooldown takes about 102
-/// s": the station scans in tick 2, and its cooldown takes 38 551 a tick, `⌈960 × 65536 / 38551⌉` = 1632 ticks
-/// (102 s) from its cast's: its next Scan is refused up to tick 1633 and taken in tick 1634. The Deployment Center, a
-/// producer, builds a Generator meanwhile at full speed, in 240 ticks ("Producers (Deployment Center, Generators) are
-/// still never slowed").
+/// Run Power to about 59% (e.g. 30 generated, 51 consumed): Scan's cooldown takes about 102 s. The station scans in
+/// tick 2, and its cooldown takes 38 551 a tick, `⌈960 × 65536 / 38551⌉` = 1632 ticks (102 s) from its cast's: its next
+/// Scan is refused up to tick 1633 and taken in tick 1634. The Deployment Center, a producer, builds a Generator
+/// meanwhile at full speed, in 240 ticks (producers are still never slowed).
 #[test]
 fn at_30_generated_for_51_consumed_the_cooldown_takes_1632_ticks() {
     let mut t = started(short());
@@ -66,11 +65,11 @@ fn at_30_generated_for_51_consumed_the_cooldown_takes_1632_ticks() {
     assert_eq!(generator, Some(c + 239), "the Deployment Center at full speed");
 }
 
-/// 0423's Verification, "Build a Generator back to positive: all return to full speed at once", and "Durations already
-/// running stretch from that moment on (they progress at the ratio each frame)": the station scans in tick 2, at
-/// 30/51, while the Deployment Center builds a Generator. Its cooldown takes 38 551 a tick until the Generator is
-/// placed, then 64 251 a tick at 50/51, still short, until the second Generator is placed; from that tick on, at 70/51,
-/// a whole tick each, and it is over a whole number of ticks later, what was left of it at full speed.
+/// Build a Generator back to positive: all return to full speed at once, and durations already running stretch from
+/// that moment on (they progress at the ratio each frame). The station scans in tick 2, at 30/51, while the Deployment
+/// Center builds a Generator. Its cooldown takes 38 551 a tick until the Generator is placed, then 64 251 a tick at
+/// 50/51, still short, until the second Generator is placed; from that tick on, at 70/51, a whole tick each, and it is
+/// over a whole number of ticks later, what was left of it at full speed.
 #[test]
 fn generators_that_bring_the_power_back_give_the_cooldown_full_speed_at_once() {
     let mut t = started(short());

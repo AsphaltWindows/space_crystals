@@ -1,9 +1,8 @@
-//! Design change 0356's Verification: "Rocketmen can shoot down a Sparrow" and "A circling Sparrow can sometimes dodge
-//! the normal missile; a locked one can't" (`factions/gdo/units/rocketman.md > Target Lock`: "every missile it fires
-//! at that target is **homing** [...] The projectile cannot miss"), with Sparrows (`factions/cults/units/sparrow.md`)
-//! spawned directly. A Sparrow is a Glider: it "must keep moving; circles when idle", so the normal missile
-//! (`systems/combat.md > DoublyDisjointed`), which flies to where its target stood at the end of Aiming, lands where
-//! the Sparrow no longer is.
+//! Rocketmen can shoot down a Sparrow, and a circling Sparrow can sometimes dodge the normal missile while a locked one
+//! can't (`factions/gdo/units/rocketman.md > Target Lock`: every missile it fires at that target is homing, and the
+//! projectile cannot miss), with Sparrows (`factions/cults/units/sparrow.md`) spawned directly. A Sparrow is a Glider:
+//! it must keep moving, and circles when idle, so the normal missile (`systems/combat.md > DoublyDisjointed`), which
+//! flies to where its target stood at the end of Aiming, lands where the Sparrow no longer is.
 
 use sc_sim::TargetView;
 
@@ -24,13 +23,13 @@ fn outcomes(t: &TestSim, target: u32) -> (usize, usize, usize) {
     (normal_hits, normal.len() - normal_hits, hits.len() - normal_hits)
 }
 
-/// "Rocketmen can shoot down a Sparrow": player 1's three Rocketmen (1 to 3), on a column 60 su apart, and player 2's
-/// two Sparrows (4, 5), spawned directly 280 su east of them and 180 su apart, which circle where they came into the
-/// game, in sight; auto-targeting off, so that nobody fights but on orders. In tick 2 all three lock onto Sparrow 4
-/// and, Shift-queued, onto Sparrow 5 (a queued order waits behind the lock, design change 0438). Sparrow 4 falls to
-/// three locked missiles, each a whole burst on its centre ([`BURST`]); then the locks on Sparrow 5 start,
-/// LockOnDuration again, and it falls too, the other Sparrow too far off for a burst to reach. Every missile they fire
-/// is a locked one, every hit a whole burst, and the Rocketmen end idle.
+/// Rocketmen can shoot down a Sparrow: player 1's three Rocketmen (1 to 3), on a column 60 su apart, and player 2's two
+/// Sparrows (4, 5), spawned directly 280 su east of them and 180 su apart, which circle where they came into the game,
+/// in sight; auto-targeting off, so that nobody fights but on orders. In tick 2 all three lock onto Sparrow 4 and,
+/// Shift-queued, onto Sparrow 5 (a queued order waits behind the lock). Sparrow 4 falls to three locked missiles, each
+/// a whole burst on its centre ([`BURST`]); then the locks on Sparrow 5 start, LockOnDuration again, and it falls too,
+/// the other Sparrow too far off for a burst to reach. Every missile they fire is a locked one, every hit a whole
+/// burst, and the Rocketmen end idle.
 #[test]
 fn locked_rocketmen_shoot_down_two_circling_sparrows() {
     let mut t = field(30, 20)
@@ -79,9 +78,9 @@ fn locked_rocketmen_shoot_down_two_circling_sparrows() {
     }
 }
 
-/// "A circling Sparrow can sometimes dodge the normal missile; a locked one can't": player 1's Rocketman and player
-/// 2's Sparrow, spawned directly 280 su east of it, circling where it came into the game: within the Rocketman's Range
-/// of 6 grid units and outside its MinRange of 2 all round its circle, and in its sight; auto-targeting off. Ordered to
+/// A circling Sparrow can sometimes dodge the normal missile; a locked one can't: player 1's Rocketman and player 2's
+/// Sparrow, spawned directly 280 su east of it, circling where it came into the game: within the Rocketman's Range of 6
+/// grid units and outside its MinRange of 2 all round its circle, and in its sight; auto-targeting off. Ordered to
 /// attack it, the Rocketman fires its normal missiles for 30 seconds, and the Sparrow dodges them, flying on round its
 /// circle in the 20-odd frames between the end of Aiming and the landing. Ordered instead to lock onto it, the
 /// Rocketman fires locked missiles, and every one hits, the third bringing it down.
@@ -121,14 +120,14 @@ fn a_circling_sparrow_dodges_the_normal_missile_and_never_a_locked_one() {
     assert_eq!(outcomes(&t, 2), (0, 0, 3), "every locked missile hits");
 }
 
-/// "Rocketmen can shoot down a Sparrow" that fights back: player 2's Sparrow (4), spawned directly 300 su east of
-/// player 1's three Rocketmen (1 to 3), strafes them (auto-targeting on), each pass a loop that takes it out of their
+/// Rocketmen can shoot down a Sparrow that fights back: player 2's Sparrow (4), spawned directly 300 su east of player
+/// 1's three Rocketmen (1 to 3), strafes them (auto-targeting on), each pass a loop that takes it out of their
 /// SightRange of 6 grid units, where player 1's Generators round the field keep it in sight. Every second in which none
 /// of the Rocketmen has a lock under way and player 1 sees the Sparrow, player 1 orders all three to lock onto it
 /// again, as a player would: a lock breaks as the Sparrow leaves its LockRange of 7. Within 30 seconds the Sparrow
-/// falls, the locked missiles' hits among those it takes, every one a whole burst on its centre ([`BURST`]); a
-/// normal missile's burst may graze it, and takes no more. Fired at an aircraft, no burst hits the Rocketmen under it,
-/// and the three stand.
+/// falls, the locked missiles' hits among those it takes, every one a whole burst on its centre ([`BURST`]); a normal
+/// missile's burst may graze it, and takes no more. Fired at an aircraft, no burst hits the Rocketmen under it, and the
+/// three stand.
 #[test]
 fn a_strafing_sparrow_kept_in_sight_falls_to_locks_given_again() {
     let mut scenario = field(40, 24)

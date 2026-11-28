@@ -1,18 +1,15 @@
-//! The Temple's doors and its staff (`factions/cults/structures/temple.md > Recruit Staffing`: "SymmetryType ABAC,
-//! **EntranceSide B, ExitSide C** (like the Armory; user rule 2026-11-26, Q0116: research buildings have an entrance
-//! and an exit, and staff leave one at a time)"; "Recruit staffing capacity 6"; "Panel: [...] **A/S/D/F** release one
-//! Recruit of a kind (README > Choosing Recruits, Release and Eject All), **V: Eject All** (staff leave) [...] Recruits
-//! enter by right-click"; `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: at a tech
-//! building, "pressing one sends **one** Recruit of that kind out of the exit at once (no queue)";
-//! `factions/cults/structures/temple.md > Recruit Staffing`: "Only Recruits can staff research").
+//! The Temple's doors and its staff (`factions/cults/structures/temple.md > Recruit Staffing`): the Temple has an
+//! entrance side B and an exit side C, like the Armory; staff leave one at a time; its Recruit staffing capacity is 6;
+//! the panel's A/S/D/F release one Recruit of a kind and V is Eject All (staff leave); Recruits enter by right-click
+//! (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: at a tech building, pressing one
+//! sends one Recruit of that kind out of the exit at once, with no queue); and only Recruits can staff research.
 
 use super::*;
 
-/// The plan's acceptance: "Recruits staffing a Temple walk in at B, and Eject All lets them out of C one by one".
-/// Three Recruits from the east go in at the entrance, in the middle of side B, their boxes against the side within
-/// the entry path's 8 su of it; Eject All marks them all at once (no staff from its tick), and they come out of the
-/// doorway of side C one at a time, in the order they went in, each once the one before has walked clear of it. With
-/// no rally point, they stop outside.
+/// Recruits staffing a Temple walk in at B, and Eject All lets them out of C one by one. Three Recruits from the east
+/// go in at the entrance, in the middle of side B, their boxes against the side within the entry path's 8 su of it;
+/// Eject All marks them all at once (no staff from its tick), and they come out of the doorway of side C one at a time,
+/// in the order they went in, each once the one before has walked clear of it. With no rally point, they stop outside.
 #[test]
 fn the_staff_go_in_at_b_and_eject_all_lets_them_out_of_c_one_by_one() {
     let (mut t, order) = staffed(3);
@@ -116,9 +113,9 @@ fn a_release_of_one_is_a_tech_buildings() {
     assert_eq!(exits(&t), [(now, order[0])]);
 }
 
-/// The Temple has no rally point (its panel has no Set Rally Point; `Reject::NoProducers` for a SetRally to it
-/// alone), and takes Recruits only: a Militant's Enter is refused (`Reject::NotAccepted`), a Recruit's taken. It holds
-/// six ("Recruit staffing capacity 6"): with six inside there is no room left (`Sim::room`).
+/// The Temple has no rally point (its panel has no Set Rally Point; `Reject::NoProducers` for a SetRally to it alone),
+/// and takes Recruits only: a Militant's Enter is refused (`Reject::NotAccepted`), a Recruit's taken. It holds six:
+/// with six inside there is no room left (`Sim::room`).
 #[test]
 fn the_temple_has_no_rally_point_and_takes_six_recruits_only() {
     let (mut t, _) = staffed(6);

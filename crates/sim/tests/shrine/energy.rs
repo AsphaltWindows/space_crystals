@@ -1,15 +1,14 @@
-//! The Shrine's energy (`factions/cults/structures/shrine.md > Energy`: "**Energy regeneration**: proportional to the
-//! number of Recruits inside (0.25 per second per Recruit, placeholder). With no Recruits inside, the Shrine does not
-//! regenerate energy"; `> Placeholder stats`: "MaxEnergy 200; starts at 0; regeneration **0.25 energy per second per
-//! Recruit inside** (2 per second when full)"; `crate::energy`).
+//! The Shrine's energy (`factions/cults/structures/shrine.md > Energy`, `> Placeholder stats`; `crate::energy`):
+//! regeneration is proportional to the number of Recruits inside (0.25 per second per Recruit, a placeholder, 2 per
+//! second when full), and with no Recruits inside the Shrine does not regenerate energy; MaxEnergy 200, and it starts
+//! at 0.
 
 use super::*;
 
-/// The plan's acceptance: "With 8 Recruits inside, 2 energy a second: the first Q is possible after 37.5 s, and 200 is
-/// reached after 100 s". Eight Recruits go in, each adding 1024 a tick (0.25 a second) from its first tick inside;
-/// full, the Shrine charges 8192 a tick up to its 200 and no further. Spent to nothing (Q, Q and W in one tick: "No
-/// cooldowns"), it can cast Q again 600 ticks later, 37.5 s, not a tick before, and is full again 1600 ticks after,
-/// 100 s.
+/// With 8 Recruits inside, 2 energy a second: the first Q is possible after 37.5 s, and 200 is reached after 100 s.
+/// Eight Recruits go in, each adding 1024 a tick (0.25 a second) from its first tick inside; full, the Shrine charges
+/// 8192 a tick up to its 200 and no further. Spent to nothing (Q, Q and W in one tick: no cooldowns), it can cast Q
+/// again 600 ticks later, 37.5 s, not a tick before, and is full again 1600 ticks after, 100 s.
 #[test]
 fn eight_recruits_charge_2_a_second_so_the_first_q_waits_37_5_s_and_200_takes_100_s() {
     let (mut t, _) = manned(8);
@@ -51,7 +50,7 @@ fn eight_recruits_charge_2_a_second_so_the_first_q_waits_37_5_s_and_200_takes_10
     assert_eq!(energy(&t, S1), 200 * ONE);
 }
 
-/// "With no Recruits inside, the Shrine does not regenerate energy", and it "starts at 0": a Shrine with no one inside
+/// With no Recruits inside, the Shrine does not regenerate energy, and it starts at 0: a Shrine with no one inside
 /// stays at 0; two Recruits charge it 2048 a tick, one 1024; once both are out, it keeps what it has.
 #[test]
 fn with_no_recruits_inside_it_keeps_its_energy_and_it_starts_at_0() {

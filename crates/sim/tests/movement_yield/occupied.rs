@@ -17,13 +17,13 @@ fn hold_wall() -> TestSim {
     t
 }
 
-/// 0023, Verification: "Through units on Hold Position: they don't budge and the mover paths around or gives up."
-/// 0026, Verification: "A unit ordered to a point 3 tiles behind a wall of Hold Position units keeps trying
-/// (re-routes) and eventually gives up instead of counting as arrived."
+/// Through units on Hold Position, they don't budge and the mover paths around or gives up. A unit ordered to a point 3
+/// tiles behind a wall of Hold Position units keeps trying (re-routes) and eventually gives up instead of counting as
+/// arrived.
 #[test]
 fn a_wall_of_hold_units_doesnt_budge_and_a_unit_sent_far_behind_it_gives_up() {
     let mut t = hold_wall();
-    // Three tiles behind the wall. The unit meets it at x 476: 216 su short, more than 3 GU (192 su, 0169).
+    // Three tiles behind the wall. The unit meets it at x 476: 216 su short, more than 3 GU (192 su).
     t.order_at(2, P1, &[ObjectId(9)], move_to(v(692.0, 160.0)), false)
         .run(2);
     let mut repaths = Vec::new();
@@ -52,9 +52,9 @@ fn a_wall_of_hold_units_doesnt_budge_and_a_unit_sent_far_behind_it_gives_up() {
     }
 }
 
-/// 0026: the same wall, and a destination less than 2 GU behind the spot where the wall stops the unit. The wall
-/// will never move, so the unit counts as arrived, without a re-route attempt and before the stuck clock runs out.
-/// (Within 3 GU since design change 0169: [`a_unit_blocked_two_and_a_half_grid_units_short_by_idle_units_has_arrived`].)
+/// The same wall, and a destination less than 2 GU behind the spot where the wall stops the unit. The wall will never
+/// move, so the unit counts as arrived, without a re-route attempt and before the stuck clock runs out. (A destination
+/// within 3 GU counts too: [`a_unit_blocked_two_and_a_half_grid_units_short_by_idle_units_has_arrived`].)
 #[test]
 fn a_unit_stopped_within_two_grid_units_behind_units_that_wont_move_has_arrived() {
     let mut t = hold_wall();
@@ -87,11 +87,10 @@ fn idle_enemy_wall(builder: ScenarioBuilder) -> (TestSim, Vec<ObjectId>, ObjectI
     (t, ids(first..=first + 7), ObjectId(first + 8))
 }
 
-/// Design change 0169 (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`: "within 3
-/// grid units", which 0026 had at 2): a walker stopped 2.5 grid units short of its destination by idle units that
-/// won't move for it has arrived. It found no way forward for `JAMMED_TICKS` behind units without a goal of their
-/// own, so it arrives without a re-route attempt and before the stuck clock runs out; with 0026's 2 grid units it
-/// re-routed and gave up, as it still does 3.4 grid units short
+/// A walker stopped 2.5 grid units short of its destination by idle units that won't move for it has arrived
+/// (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`: within 3 grid units). It
+/// found no way forward for `JAMMED_TICKS` behind units without a goal of their own, so it arrives without a re-route
+/// attempt and before the stuck clock runs out; 3.4 grid units short it re-routes and gives up
 /// ([`a_wall_of_hold_units_doesnt_budge_and_a_unit_sent_far_behind_it_gives_up`]).
 #[test]
 fn a_unit_blocked_two_and_a_half_grid_units_short_by_idle_units_has_arrived() {
@@ -116,11 +115,11 @@ fn a_unit_blocked_two_and_a_half_grid_units_short_by_idle_units_has_arrived() {
     }
 }
 
-/// Design change 0169 for `systems/controls/command_behaviors.md > MovingToObject`, whose "Blocked near the target" is
-/// the same rule with the same radius, measured edge to edge: the wall of [`idle_enemy_wall`], and
-/// player 1's Generator beyond it on tiles (10, 1) to (11, 2), its west edge at x 640. A Move to the Generator stops at
-/// the wall, the walker's edge 152 su (2.4 grid units) from the Generator's, and is complete there, without a re-route
-/// attempt or a failure.
+/// The same rule for `systems/controls/command_behaviors.md > MovingToObject`, whose Blocked near the target has the
+/// same radius, measured edge to edge: the wall of [`idle_enemy_wall`], and player 1's Generator beyond it on tiles
+/// (10,
+/// 1) to (11, 2), its west edge at x 640. A Move to the Generator stops at the wall, the walker's edge 152 su (2.4 grid
+/// units) from the Generator's, and is complete there, without a re-route attempt or a failure.
 #[test]
 fn a_move_to_a_structure_blocked_within_three_grid_units_of_it_is_complete() {
     let builder =

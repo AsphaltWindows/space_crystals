@@ -1,14 +1,14 @@
-//! Its passengers die with it (`factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`: "If
-//! the transport is destroyed (above ground or underground), all passengers are lost"; `Sim::passengers_die`,
+//! Its passengers die with it (`factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`): if
+//! the transport is destroyed (above ground or underground), all passengers are lost (`Sim::passengers_die`,
 //! `Sim::remove_held`): on the map, each with a `SimEvent::Died` where it was; held in the network, stranded, with it.
 //! Either way their Tunnel Space is free.
 
 use super::*;
 
-/// The plan's acceptance: "with 3 aboard, all 3 die and their Tunnel Space is freed". Three Guards aboard a Transport,
-/// and six of player 2's Peacekeepers given an Attack on it: in the tick it dies, each Guard aboard dies with it, a
-/// `SimEvent::Died` each, where the Transport was, after the Transport's own. None of them is in the game after, and
-/// player 1's Tunnel Space in use, the Transport's 3 and the Guards' 1 each until then, is none.
+/// With 3 aboard, all 3 die and their Tunnel Space is freed. Three Guards aboard a Transport, and six of player 2's
+/// Peacekeepers given an Attack on it: in the tick it dies, each Guard aboard dies with it, a `SimEvent::Died` each,
+/// where the Transport was, after the Transport's own. None of them is in the game after, and player 1's Tunnel Space
+/// in use, the Transport's 3 and the Guards' 1 each until then, is none.
 #[test]
 fn with_three_aboard_all_three_die_with_it_and_their_tunnel_space_is_free() {
     let mut t = transport_and_guards(3);
@@ -46,11 +46,10 @@ fn with_three_aboard_all_three_die_with_it_and_their_tunnel_space_is_free() {
     assert!(t.sim().held().next().is_none());
 }
 
-/// "above ground or underground": a loaded Transport held in the network when the last Tier 2 Tunnel falls, a Tier 1
-/// Tunnel standing, is stranded (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`: "no remaining
-/// Tunnel's tier is sufficient for its unit base category"), and its passengers leave the game with it, in that tick,
-/// a `SimEvent::Removed` each, though a Guard could leave by a Tier 1 Tunnel; a Guard in the network beside it stays.
-/// Player 1's Tunnel Space in use is then the lone Guard's.
+/// Above ground or underground: a loaded Transport held in the network when the last Tier 2 Tunnel falls, a Tier 1
+/// Tunnel standing, is stranded (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`), and its passengers
+/// leave the game with it, in that tick, a `SimEvent::Removed` each, though a Guard could leave by a Tier 1 Tunnel; a
+/// Guard in the network beside it stays. Player 1's Tunnel Space in use is then the lone Guard's.
 #[test]
 fn stranded_in_the_network_its_passengers_go_with_it() {
     let (mut t, transport, guards) = network(&[(TUNNEL, TilePos::new(24, 10))], 3, 2);

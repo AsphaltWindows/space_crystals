@@ -159,8 +159,8 @@ fn circles_at(t: &mut TestSim, at: Vec2) {
 
 const SOUTH: Vec2 = Vec2::new(900.0, 1500.0);
 
-/// "one passenger every **2 frames**"; "each falls for **3 s** (48 frames, placeholder) as an **air target**";
-/// "**Landing spot**: below where it jumped"; "After a drop it doesn't come back by itself": it circles where it is.
+/// One passenger jumps every 2 frames; each falls for 3 s (48 frames, a placeholder) as an air target; it lands below
+/// where it jumped. After a drop the Pilgrim doesn't come back by itself: it circles where it is.
 #[test]
 fn sixteen_jump_one_per_two_frames_fall_48_frames_as_air_targets_and_land_below() {
     let mut t = loaded(&map(None), 16);
@@ -196,8 +196,8 @@ fn sixteen_jump_one_per_two_frames_fall_48_frames_as_air_targets_and_land_below(
     circles_at(&mut t, SOUTH);
 }
 
-/// "if that ground isn't walkable for it, the nearest walkable spot": a jump over the blocked rows 10 to 12 (y 640 to
-/// 832) lands off them.
+/// If the ground below isn't walkable for it, a passenger lands at the nearest walkable spot: a jump over the blocked
+/// rows 10 to 12 (y 640 to 832) lands off them.
 #[test]
 fn a_jump_over_unwalkable_ground_lands_at_the_nearest_walkable_spot() {
     let mut t = loaded(&map(Some((10, 13))), 1);
@@ -212,7 +212,7 @@ fn a_jump_over_unwalkable_ground_lands_at_the_nearest_walkable_spot() {
     assert!(at.distance(from) <= 128.0 + 1.0, "near: {at} from {from}");
 }
 
-/// "A Drop with no passengers just flies to the spot"; a Recruit has no Drop.
+/// A Drop with no passengers just flies to the spot; a Recruit has no Drop.
 #[test]
 fn a_drop_with_no_one_aboard_flies_to_the_spot_and_circles_there() {
     let mut t = game(&map(None), 1);
@@ -227,9 +227,9 @@ fn a_drop_with_no_one_aboard_flies_to_the_spot_and_circles_there() {
     circles_at(&mut t, SOUTH);
 }
 
-/// "the nearest walkable spot", wherever it is: over the middle of the blocked rows 8 to 14 and columns 2 to 9 (x 128
-/// to 640, y 512 to 960), more than 2 grid units from walkable ground, each of the 4 still lands off them, near.
-/// "Drop Shift-queues like any command": the queued second, with no one left, just flies.
+/// The nearest walkable spot, wherever it is: over the middle of the blocked rows 8 to 14 and columns 2 to 9 (x 128 to
+/// 640, y 512 to 960), more than 2 grid units from walkable ground, each of the 4 still lands off them, near. Drop
+/// Shift-queues like any command: the queued second, with no one left, just flies.
 #[test]
 fn over_wide_unwalkable_ground_all_land_off_it_and_a_queued_drop_with_none_left_just_flies() {
     let mut t = loaded(&map(Some((8, 15))), 4);
@@ -251,8 +251,9 @@ fn over_wide_unwalkable_ground_all_land_off_it_and_a_queued_drop_with_none_left_
     assert!(object(&t, PILGRIM).pos.distance(east) < 3.0 * 64.0);
 }
 
-/// "While falling it ... **can't act**": a falling Disciple's Mirage, an instant spell and not an order, is refused;
-/// once it lands it casts.
+/// While falling a passenger can't act: a falling Disciple's Mirage, an instant spell and not an order, is refused;
+/// once
+/// it lands it casts.
 #[test]
 fn a_falling_disciple_casts_no_mirage_until_it_lands() {
     let mut t = loaded_of(&map(None), &[ObjectKind::Disciple]);
@@ -272,7 +273,7 @@ fn a_falling_disciple_casts_no_mirage_until_it_lands() {
     assert!(mirage(&t).is_ok(), "landed, it casts: {:?}", mirage(&t).err());
 }
 
-/// "**any order** (a Move, a Drop, etc.) makes it **take off along the runway**": no one jumps during the run.
+/// Any order (a Move, a Drop, etc.) makes it take off along the runway: no one jumps during the run.
 #[test]
 fn a_drop_given_docked_takes_off_along_the_runway_and_drops_after_the_run() {
     let mut t = loaded(&map(None), 2);
@@ -285,7 +286,7 @@ fn a_drop_given_docked_takes_off_along_the_runway_and_drops_after_the_run() {
     drop_all(&mut t, 2, 1500);
 }
 
-/// "**Orders given while it falls are held** [...] and carried out the moment it lands".
+/// Orders given while it falls are held and carried out the moment it lands.
 #[test]
 fn an_order_given_to_a_falling_passenger_runs_once_it_lands() {
     let mut t = loaded(&map(None), 1);

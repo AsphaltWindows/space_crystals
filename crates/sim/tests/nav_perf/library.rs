@@ -204,13 +204,11 @@ fn perf_256() {
 
     // A 200-unit group order, and 200 lone requests against the budget.
     //
-    // (G) The 200 units stand all over the map, so the bounding box of their silhouettes is the map and any click
-    // lies inside it: by the magic box they converge, every goal the click itself (`docs/movement.md > 6.4`), and
-    // one field serves them all. Slice C gave each unit a random tile within 30 tiles of the anchor, its slot
-    // of the lattice that design change 0021 replaced. Since slice M only members whose goal the anchor's tile
-    // sees share the field (`> 5.5`), and through 10 % obstacles it sees next to none of those tiles: the members
-    // planned alone, four of them used up the budget, and this assertion failed. That layout is measured below
-    // as what it is under the magic box: goals the anchor can't see, served alone within the budget.
+    // (G) The 200 units stand all over the map, so the bounding box of their silhouettes is the map and any click lies
+    // inside it: by the magic box they converge, every goal the click itself (`docs/movement.md > 6.4`), and one field
+    // serves them all. Only members whose goal the anchor's tile sees share the field (`> 5.5`), and through 10 %
+    // obstacles it sees next to none of those tiles. That layout is measured below as what it is under the magic box:
+    // goals the anchor can't see, served alone within the budget.
     let anchor = far_pairs[0].1;
     let scattered: Vec<Vec2> = (0..200).map(|_| grid.center(pick(&mut rng, Some(anchor)))).collect();
     let mut requests: Vec<PathRequest> = (0..200)

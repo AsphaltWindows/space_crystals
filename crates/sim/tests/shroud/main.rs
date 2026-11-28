@@ -1,18 +1,17 @@
-//! Shroud (slice M5-N4b, plan decisions T76 and T77 as design change 0334 amends them;
-//! `factions/cults/units/disciple.md > Spells > Shroud`, `factions/cults/units/disciple.md > Placeholder stats > Shroud
-//! numbers`), played through the gate, one test binary:
+//! Shroud (`factions/cults/units/disciple.md > Spells > Shroud`, `factions/cults/units/disciple.md > Placeholder stats
+//! > Shroud numbers`), played through the gate, one test binary:
 //! - `absorption`: what a cloud absorbs and what its release does: a lone Militant shot once for 4 from outside takes
-//!   the area minimum, 0.5, 8 frames later; fire from under the same cloud hits in full; a grenade is judged by where it
+//!   the area minimum, 0.5, 8 frames later; fire from under the same cloud hits in full; a grenade is judged by where
+//!   it
 //!   was thrown from; a release has no direction; a lowered pop-up turret is protected and takes its share;
 //! - `clouds`: which circles are one cloud and when the buffers go: 5 grid units apart one buffer, 8 apart two; a
 //!   Disciple channelling between two clouds makes both release at once, and then they buffer together; a Stop on one
 //!   of a joined pair releases the shared buffer at once over both circles, as its lingering circle vanishes;
 //! - `channel`: what ends a channel and what starts one: damage doesn't, a new order does, and running dry does, 711
 //!   ticks after it started from full; below 10 energy the gate refuses it, and a queued one that starts below 10 ends
-//!   at once; a Shift-queued Move waits behind the channel and a plain one ends it at once (design change
-//!   0438's Verification);
+//!   at once; a Shift-queued Move waits behind the channel and a plain one ends it at once;
 //! - `linger`: a cloud lingers 24 ticks where it was after a Stop and after its Disciple's death, absorbing a
-//!   shot fired into it then, and releases its buffer as it vanishes (design change 0448's Verification, step 8);
+//!   shot fired into it then, and releases its buffer as it vanishes;
 //! - `state`: a replay with clouds splitting and merging reproduces the hash; the clouds saved and loaded, and hashed
 //!   only while there are any;
 //! - `reveals`: an absorbed shot or blast reveals its unseen attacker to the owner of the object
@@ -37,10 +36,10 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const DISCIPLE: ObjectKind = ObjectKind::Disciple;
 const MILITANT: ObjectKind = ObjectKind::Militant;
-/// A cloud's radius, space units: "cloud radius **3 grid units** around the Disciple".
+/// A cloud's radius, space units: 3 grid units around the Disciple.
 const RADIUS: f32 = 192.0;
-/// How long a channel's circle stays once it ends, ticks: "the cloud **stays for 1.5 s (24 frames,
-/// placeholder)**" (design change 0448; `sc_sim::tuning::spells`' `linger`).
+/// How long a channel's circle stays once it ends, ticks: the cloud stays for 1.5 s (24 frames, a placeholder;
+/// `sc_sim::tuning::spells`' `linger`).
 const LINGER: Tick = 24;
 
 fn point(x: f32, y: f32) -> SpawnAt {

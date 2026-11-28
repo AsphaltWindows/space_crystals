@@ -24,21 +24,21 @@ fn converging() -> TestSim {
     t
 }
 
-/// 0027, Verification: "Converge 12 units on a point: they settle into a calm blob with no shuffling at the
-/// centre." 0026, Verification: "the outer units stop within about 2 tiles of the point straight away, with no
-/// re-route attempts." A unit that has arrived never moves again while the others come in, and the whole group
-/// has arrived within a bounded time.
+/// Converge 12 units on a point: they settle into a calm blob with no shuffling at the centre, and the outer units stop
+/// within about 2 tiles of the point straight away, with no re-route attempts. A unit that has arrived never moves
+/// again while the others come in, and the whole group has arrived within a bounded time.
 #[test]
 fn a_converging_group_settles_without_shuffling_or_re_routing() {
     let mut t = converging();
     t.run(2);
     let mut arrived_at: Vec<Option<Vec2>> = vec![None; 12];
-    // The farthest unit starts 108 su from the point: 27 ticks. A unit stopped by the blob takes design
-    // change 0323's contact step round the unit in its way, a whole width in six ticks, and walks at the point
-    // again: it never stands `JAMMED_TICKS` in a row, so it has arrived when its stuck clock says so, `STUCK_TICKS`
-    // after it last got nearer, where a unit shuffling a step along its blocker had arrived after 12. The group has
-    // settled in tick 83 (53 until 0323): still without a re-route, nobody moving once arrived, all within the
-    // radius.
+    // The farthest unit starts 108 su from the point: 27 ticks. A unit stopped by the blob takes the contact step round
+    // the unit in its way, a whole width in six ticks, and walks at the point again: it never stands `JAMMED_TICKS` in
+    // a
+    // row, so it has arrived when its stuck clock says so, `STUCK_TICKS` after it last got nearer, where a unit
+    // shuffling
+    // a step along its blocker would arrive sooner. The group has settled in tick 83: still without a re-route, nobody
+    // moving once arrived, all within the radius.
     while arrived_at.iter().any(Option::is_none) {
         assert!(
             t.sim().tick() < 2 + 27 + 2 * STUCK_TICKS + 8,
@@ -70,8 +70,8 @@ fn a_converging_group_settles_without_shuffling_or_re_routing() {
     }
 }
 
-/// 0027, Verification: "Then walk a different own unit through the blob: the blob's units step aside for it." The
-/// exception holds only within the group order.
+/// Walk a different own unit through the blob: the blob's units step aside for it. The exception holds only within the
+/// group order.
 #[test]
 fn a_settled_group_steps_aside_for_another_unit_of_its_owner() {
     let mut t = converging();

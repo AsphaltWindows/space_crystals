@@ -1,18 +1,17 @@
-//! What a Scan shows (`factions/gdo/structures/radar_station.md > Placeholder stats`: "**Scan** (hotkey **Q**,
-//! targeted: left-click any point on the map): reveals a circle of radius **6 grid units** for **8 seconds** (128
-//! frames)"; `sc_sim::vision::scans`), where it can be cast, and what it doesn't show: what is hidden (plan D39's
-//! placeholder: "it shows hidden objects no more than other sight does").
+//! What a Scan shows (`factions/gdo/structures/radar_station.md > Placeholder stats`: Scan, hotkey Q, targeted at any
+//! point on the map, reveals a circle of radius 6 grid units for 8 seconds (128 frames); `sc_sim::vision::scans`),
+//! where it can be cast, and what it doesn't show: what is hidden, as a Scan shows hidden objects no more than other
+//! sight does.
 
 use sc_sim::OrderKind;
 
 use super::*;
 
-/// The plan's acceptance, "at an unexplored point, its tiles are Visible for exactly 128 ticks, then fall to Explored
-/// after the fog delay": station 3 scans the far tile's centre in tick 2. At the end of tick 1 player 1 had never seen
-/// the disc; at the end of each tick from 2 to 129, the 128 of the scan, it sees every tile of the disc of 6 grid units
-/// round the point and nothing more than it saw before, the scan listed in its vision; from tick 130 the scan is over
-/// and the tiles linger for the fog delay (`core/vision.md > Visible > Fog delay`), then turn Explored at once, for
-/// good.
+/// At an unexplored point, its tiles are Visible for exactly 128 ticks, then fall to Explored after the fog delay:
+/// station 3 scans the far tile's centre in tick 2. At the end of tick 1 player 1 had never seen the disc; at the end
+/// of each tick from 2 to 129, the 128 of the scan, it sees every tile of the disc of 6 grid units round the point and
+/// nothing more than it saw before, the scan listed in its vision; from tick 130 the scan is over and the tiles linger
+/// for the fog delay (`core/vision.md > Visible > Fog delay`), then turn Explored at once, for good.
 #[test]
 fn a_scan_shows_the_disc_round_its_point_for_128_ticks_then_the_fog_delay() {
     use VisibilityState::{Explored, Unexplored, Visible};
@@ -56,7 +55,7 @@ fn a_scan_shows_the_disc_round_its_point_for_128_ticks_then_the_fog_delay() {
     );
 }
 
-/// "targeted: left-click any point on the map" (`AbilityArea::AnyPoint`): a Scan is taken at a point player 1 has never
+/// A Scan is targeted at any point on the map (`AbilityArea::AnyPoint`): it is taken at a point player 1 has never
 /// seen, and at one in sight; the gate refuses a point off the map or not finite (`Reject::OffMap`), a Deployment
 /// Center, which casts nothing (`Reject::LacksAbility`), a Radar Station asked for the Shrine's ability, and another
 /// player's station (`Reject::NotOwned`).
@@ -93,12 +92,11 @@ fn a_scan_is_cast_anywhere_on_the_map_and_nowhere_off_it() {
     assert_eq!(casts(&t), [(2, S1, corner)]);
 }
 
-/// Plan D39's placeholder, "it shows hidden objects no more than other sight does" (`core/vision.md`; `crate::vision::
-/// hidden`, `factions/syndicate/structures/README.md > Tunnel Expansions`: "Expansions are invisible to enemies without
-/// detection"): player 2, the Syndicate, has a Tunnel, a Hideout in its area and an Agent, all in the circle of a Scan
-/// at the far point. Before it player 1 sees none of them; under it player 1 sees the Tunnel and the Agent, and the
-/// Hideout's tiles but not the Hideout, which it doesn't remember after either, and can't order an attack on. After the
-/// scan player 1 remembers the Tunnel.
+/// A Scan shows hidden objects no more than other sight does (`core/vision.md`; `crate::vision::hidden`,
+/// `factions/syndicate/structures/README.md > Tunnel Expansions`): player 2, the Syndicate, has a Tunnel, a Hideout in
+/// its area and an Agent, all in the circle of a Scan at the far point. Before it player 1 sees none of them; under it
+/// player 1 sees the Tunnel and the Agent, and the Hideout's tiles but not the Hideout, which it doesn't remember after
+/// either, and can't order an attack on. After the scan player 1 remembers the Tunnel.
 #[test]
 fn in_the_circle_the_enemy_is_seen_and_an_underground_expansion_stays_hidden() {
     let scenario = base()

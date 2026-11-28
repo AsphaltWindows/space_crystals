@@ -1,8 +1,7 @@
-//! Design change 0428 point 3 (`systems/mechanics/aircraft_landing.md > Assigned base`): "If the Airfield is destroyed,
-//! its aircraft lose their assignment [...] **Aircraft landed on it are destroyed with it**: they don't take off by
-//! themselves. Designer's reading: an aircraft still **landing** (not yet down) counts as landed and is destroyed; one
-//! already **taking off** escapes" (`Sim::landed_on`). The Airfield goes by a debug removal, the removal path of a
-//! destruction (`Sim::remove_objects`).
+//! Aircraft landed on a destroyed Airfield are destroyed with it (`systems/mechanics/aircraft_landing.md > Assigned
+//! base`): they don't take off by themselves. An aircraft still landing (not yet down) counts as landed and is
+//! destroyed; one already taking off escapes (`Sim::landed_on`). The Airfield goes by a debug removal, the removal path
+//! of a destruction (`Sim::remove_objects`).
 
 use super::*;
 
@@ -11,8 +10,8 @@ fn remove(t: &mut TestSim, n: u32) {
     assert!(t.sim().object(id(n)).is_none(), "#{n} gone");
 }
 
-/// 0428's Verification: "Destroy an Airfield with two Hornets parked and one taking off: the two die, the third flies
-/// on, unassigned". The third's Move began in the tick before; it rises on, and flies to its point.
+/// Destroy an Airfield with two Hornets parked and one taking off: the two die, the third flies on, unassigned. The
+/// third's Move began in the tick before; it rises on, and flies to its point.
 #[test]
 fn an_airfield_destroyed_takes_its_parked_hornets_along_and_one_taking_off_escapes() {
     let mut t = field(|builder| builder);
@@ -43,9 +42,9 @@ fn an_airfield_destroyed_takes_its_parked_hornets_along_and_one_taking_off_escap
     });
 }
 
-/// The designer's reading: "an aircraft still **landing** (not yet down) counts as landed and is destroyed". A Hornet
-/// a frame into its landing on [`A`] dies with it; another flying home to it, not landing yet, flies on, unassigned,
-/// its flight home over (`orders::air_base`: with no base, "The order ends where the unit is, at once").
+/// An aircraft still landing (not yet down) counts as landed and is destroyed. A Hornet a frame into its landing on
+/// [`A`] dies with it; another flying home to it, not landing yet, flies on, unassigned, its flight home over
+/// (`orders::air_base`: with no base, the order ends where the unit is, at once).
 #[test]
 fn one_still_landing_counts_as_landed_and_one_flying_home_flies_on_unassigned() {
     let mut t = field(|builder| builder);

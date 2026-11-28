@@ -1,7 +1,6 @@
-//! The Temple and research (slice M5-N3, plan decisions T70 and T74; `factions/cults/structures/temple.md`,
-//! `core/tech_and_research.md > Research`, `factions/cults/augmentation.md > Research applies to everyone`; design
-//! changes 0335 to 0338): Recruits staff a Temple, which researches the two augmentation lines on its queue, paid as
-//! they are queued, through the gate, one test binary:
+//! The Temple and research (`factions/cults/structures/temple.md`, `core/tech_and_research.md > Research`,
+//! `factions/cults/augmentation.md > Research applies to everyone`): Recruits staff a Temple, which researches the two
+//! augmentation lines on its queue, paid as they are queued, through the gate, one test binary:
 //! - `staffing`: Enhanced Constitution Level 1 in 960 ticks with one Recruit inside, a third of that with three; no
 //!   progress without staff, and none lost; a second research waits for the first; a Recruit on its way out no longer
 //!   staffs;
@@ -50,9 +49,9 @@ const EC2: Tech = Tech::EnhancedConstitutionL2;
 const IM1: Tech = Tech::ImprovedMetabolismL1;
 const IM2: Tech = Tech::ImprovedMetabolismL2;
 
-/// `factions/cults/structures/temple.md > Recruit Staffing`: "Research (BaseResearchTime = with 1 Recruit): Enhanced
-/// Constitution L1 and Improved Metabolism L1: **100 SC, 960 frames (60 s)** each; L2 of each: **150 SC, 1440 frames
-/// (90 s)**".
+/// `factions/cults/structures/temple.md > Recruit Staffing`: research (BaseResearchTime = with 1 Recruit) of Enhanced
+/// Constitution L1 and Improved Metabolism L1 costs 100 SC and 960 frames (60 s) each; L2 of each costs 150 SC and 1440
+/// frames (90 s).
 const L1_PRICE: u32 = 100;
 const L1_FRAMES: Tick = 960;
 const L2_PRICE: u32 = 150;
@@ -192,7 +191,7 @@ fn research(objects: &[ObjectId], tech: Tech) -> Command {
     production(objects, ProductionCommand::Research(tech))
 }
 
-/// "**X: Cancel** (last research)".
+/// X: Cancel (last research).
 fn cancel(objects: &[ObjectId]) -> Command {
     production(objects, ProductionCommand::CancelProduction)
 }
@@ -201,7 +200,7 @@ fn rally(objects: &[ObjectId], at: Vec2) -> Command {
     production(objects, ProductionCommand::SetRally(Target::Point(at)))
 }
 
-/// "**V: Eject All** (staff leave)".
+/// V: Eject All (staff leave).
 fn eject_all(buildings: &[ObjectId]) -> Command {
     Command::Holding {
         objects: buildings.to_vec(),
@@ -209,7 +208,7 @@ fn eject_all(buildings: &[ObjectId]) -> Command {
     }
 }
 
-/// "**A/S/D/F** release one Recruit of a kind": one of kind `kind`.
+/// A/S/D/F release one Recruit of a kind: one of kind `kind`.
 fn release_one(buildings: &[ObjectId], kind: RecruitKind) -> Command {
     Command::Holding {
         objects: buildings.to_vec(),

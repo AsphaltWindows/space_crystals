@@ -1,5 +1,5 @@
-//! Illusions in a Garrison (`factions/cults/structures/garrison.md > Garrisoning`: "Recruits, Militants, Gunners, and
-//! Disciples, and Disciples' **illusions**"; design change 0450: "**Disciples and illusions don't fire** from inside").
+//! Illusions in a Garrison (`factions/cults/structures/garrison.md > Garrisoning`): they may enter, but, like
+//! Disciples, don't fire from inside.
 
 use super::*;
 
@@ -32,12 +32,10 @@ fn garrisoned(auto_targeting: bool) -> TestSim {
     t
 }
 
-/// Design change 0450's Verification, step 3: "Put a Disciple's illusions inside instead. The Garrison doesn't fire"
-/// (so 0448's step 7, as 0450 has it: "illusions may enter a Garrison, but **don't fire** from it, as Disciples
-/// don't"). The Disciple's four illusions go in, a full Garrison; player 2's Recruit (7) 1 grid unit east of the
-/// footprint, in the occupants' reach, and player 1's Recruit (8) beyond it, which keeps it in sight, both holding
-/// (unarmed, they fire nothing): in 100 ticks with auto-targeting on, nothing fires. The first two steps, with
-/// Disciples, are `tests/garrison`'s (`fire`).
+/// Put a Disciple's illusions inside instead: the Garrison doesn't fire. The Disciple's four illusions go in, a full
+/// Garrison; player 2's Recruit (7) 1 grid unit east of the footprint, in the occupants' reach, and player 1's Recruit
+/// (8) beyond it, which keeps it in sight, both holding (unarmed, they fire nothing): in 100 ticks with auto-targeting
+/// on, nothing fires. The same test with Disciples is `tests/garrison`'s (`fire`).
 #[test]
 fn illusions_go_into_a_garrison_and_fire_nothing_from_it() {
     let mut t = garrisoned(true);
@@ -60,10 +58,9 @@ fn illusions_go_into_a_garrison_and_fire_nothing_from_it() {
     assert_eq!(t.sim().held_in(GARRISON).len(), 4, "they stay inside");
 }
 
-/// "An illusion inside a Garrison when it ends simply vanishes" (`factions/cults/units/disciple.md > Spells >
-/// Mirage`): with the illusions inside, player 2's Militant (7) kills the Disciple outside, and in that tick its
-/// illusions leave the game from inside, with no death and no way out (`SimEvent::LeftBuilding`): the Garrison is
-/// empty.
+/// An illusion inside a Garrison when it ends simply vanishes (`factions/cults/units/disciple.md > Spells > Mirage`):
+/// with the illusions inside, player 2's Militant (7) kills the Disciple outside, and in that tick its illusions leave
+/// the game from inside, with no death and no way out (`SimEvent::LeftBuilding`): the Garrison is empty.
 #[test]
 fn illusions_inside_vanish_with_their_parent() {
     let mut t = garrisoned(false);

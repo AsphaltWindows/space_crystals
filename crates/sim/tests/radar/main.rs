@@ -1,12 +1,12 @@
-//! The Radar Station and its Scan (slice M6-GR, plan decision T92; `factions/gdo/structures/radar_station.md`),
-//! through the gate, one test binary:
+//! The Radar Station and its Scan (`factions/gdo/structures/radar_station.md`), through the gate, one test binary:
 //! - `building`: the Deployment Center constructs a Radar Station only for a player with a Generator, and places it
 //!   complete: it scans from its first tick;
 //! - `scans`: a Scan at an unexplored point shows the disc of 6 grid units round it for exactly 128 ticks, which then
-//!   turns Explored after the fog delay; at any point of the map, seen or not, and nowhere off it; the enemy's units and
-//!   buildings in it are seen, an underground expansion stays hidden (D39's placeholder); two scans overlap;
-//! - `cooldown`: the station's next Scan is refused for 960 ticks, while another station scans (design change 0422,
-//!   the gate's part: each press names the ActiveGroup's one station);
+//!   turns Explored after the fog delay; at any point of the map, seen or not, and nowhere off it; the enemy's units
+//!   and
+//!   buildings in it are seen, an underground expansion stays hidden; two scans overlap;
+//! - `cooldown`: the station's next Scan is refused for 960 ticks, while another station scans (each press names the
+//!   ActiveGroup's one station);
 //! - `power`: at 30 generated for 51 consumed the cooldown takes 1632 ticks, about 102 s, and Generators that bring the
 //!   Power back to positive give it full speed at once;
 //! - `saves`: a game with scans and cooldowns under way goes on alike after a save and in its replay, and a save with a
@@ -34,8 +34,7 @@ const SCAN: AreaAbility = AreaAbility::Scan;
 const RADAR: ObjectKind = ObjectKind::RadarStation;
 const GENERATOR: ObjectKind = ObjectKind::Generator;
 
-/// `> Placeholder stats`: "reveals a circle of radius **6 grid units** for **8 seconds** (128 frames); **cooldown 60
-/// seconds** (960 frames)".
+/// `> Placeholder stats`: a circle of radius 6 grid units for 8 seconds (128 frames); cooldown 60 seconds (960 frames).
 const RADIUS: i32 = 6;
 const SCAN_TICKS: Tick = 128;
 const COOLDOWN_TICKS: Tick = 960;

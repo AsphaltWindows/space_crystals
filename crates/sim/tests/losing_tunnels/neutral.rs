@@ -1,8 +1,8 @@
 //! A Tunnel destroyed leaves its expansions neutral (`factions/syndicate/tunnels.md > Losing Tunnels`): visible to
-//! everyone and remembered, every kind of them from that tick, its Laser Turrets too, decaying at
-//! 1% of their MaxHP a second (design change 0258 point 1), their work in progress lost and their queue refunded; the
-//! Syndicate is defeated with its last structure, a turret no longer keeping it in the game, and its network goes with
-//! it (design change 0258 point 5). An expansion it was building is destroyed with it, unrefunded.
+//! everyone and remembered, every kind of them from that tick, its Laser Turrets too, decaying at 1% of their MaxHP a
+//! second, their work in progress lost and their queue refunded; the Syndicate is defeated with its last structure, a
+//! turret no longer keeping it in the game, and its network goes with it. An expansion it was building is destroyed
+//! with it, unrefunded.
 
 use sc_sim::targets::TargetView;
 use sc_sim::tunnel::Operation;
@@ -32,13 +32,11 @@ fn last_stand() -> TestSim {
     t
 }
 
-/// H's Acceptance, "The only Tunnel destroyed, with its Hideout": `factions/syndicate/tunnels.md > Losing Tunnels`
-/// ("every expansion in its Tunnel Area becomes neutral"; "no longer hidden (visible to everyone, no detection
-/// needed)"; "1% per second, placeholder (a Hideout lasts 100 s)") and `core/game_rules.md > On Defeat`. Player 2's
-/// Guards destroy player 1's only Tunnel in combat. In that tick the Hideout becomes neutral, seen and remembered by
-/// player 2, whose Guard stands beside it; player 1, with no structure left, is defeated: its Agent on the map turns
-/// neutral, and its Guard in the network is destroyed. The Hideout loses a quarter of an HP a tick, its first in that
-/// tick, 4 a second, and dies, its HP at 0, in its 1600th tick of decay: 100 s.
+/// The only Tunnel destroyed, with its Hideout (`factions/syndicate/tunnels.md > Losing Tunnels`, `core/game_rules.md >
+/// On Defeat`). Player 2's Guards destroy player 1's only Tunnel in combat. In that tick the Hideout becomes neutral,
+/// seen and remembered by player 2, whose Guard stands beside it; player 1, with no structure left, is defeated: its
+/// Agent on the map turns neutral, and its Guard in the network is destroyed. The Hideout loses a quarter of an HP a
+/// tick, its first in that tick, 4 a second, and dies, its HP at 0, in its 1600th tick of decay: 100 s.
 #[test]
 fn the_only_tunnel_falls_its_hideout_turns_neutral_and_decays_and_the_syndicate_falls() {
     let mut t = last_stand();
@@ -105,11 +103,10 @@ fn production(producer: ObjectId, command: ProductionCommand) -> Command {
     }
 }
 
-/// H's Acceptance, "One of two Tunnels destroyed": its Hideout turns neutral, the infantry in the network survive,
-/// and "**In-progress work is destroyed**" (the Agent in production is lost, refunding nothing) and "**Queued work is
-/// refunded**" (the two Agents queued behind it, 100 Space Crystals each), with a `SimEvent::ProductionCancelled`
-/// each; the rally point is cleared and no unit ever comes of it. Its former owner, whose Tunnel's sight lingers over
-/// it in that tick, remembers it neutral.
+/// One of two Tunnels destroyed: its Hideout turns neutral, the infantry in the network survive, in-progress work is
+/// destroyed (the Agent in production is lost, refunding nothing) and queued work is refunded (the two Agents queued
+/// behind it, 100 Space Crystals each), with a `SimEvent::ProductionCancelled` each; the rally point is cleared and no
+/// unit ever comes of it. Its former owner, whose Tunnel's sight lingers over it in that tick, remembers it neutral.
 #[test]
 fn one_of_two_tunnels_falls_its_hideout_turns_neutral_its_work_lost_its_queue_refunded() {
     let mut t = two_tunnels();
@@ -166,11 +163,11 @@ fn one_of_two_tunnels_falls_its_hideout_turns_neutral_its_work_lost_its_queue_re
     assert_eq!(inside(&t, P1), [id(4)]);
 }
 
-/// Design change 0254 (`factions/syndicate/tunnel_menus.md > Expansions under construction`): "**Its Tunnel destroyed
-/// mid-build**: the unfinished expansion is destroyed, no refund" (slice M4-F's site, `Builder::Tunnel`). In
-/// [`two_tunnels`], [`T1`] builds a second Hideout in its area, paying 200 of player 1's 1000 Space Crystals, and falls
-/// halfway: the site leaves the game in that tick with it, as a removal and not a cancel (no
-/// `SimEvent::ExpansionCancelled`), refunding nothing, while the finished Hideout [`H1`] turns neutral.
+/// Its Tunnel destroyed mid-build, the unfinished expansion is destroyed, with no refund (`factions/syndicate/
+/// tunnel_menus.md > Expansions under construction`; `Builder::Tunnel`). In [`two_tunnels`], [`T1`] builds a second
+/// Hideout in its area, paying 200 of player 1's 1000 Space Crystals, and falls halfway: the site leaves the game in
+/// that tick with it, as a removal and not a cancel (no `SimEvent::ExpansionCancelled`), refunding nothing, while the
+/// finished Hideout [`H1`] turns neutral.
 #[test]
 fn a_hideout_under_construction_falls_with_its_tunnel_with_no_refund() {
     let mut t = two_tunnels();
@@ -206,15 +203,12 @@ fn a_hideout_under_construction_falls_with_its_tunnel_with_no_refund() {
     assert_eq!(owner(&t, H1), None, "the finished Hideout turns neutral");
 }
 
-/// Design change 0360 (`factions/syndicate/tunnels.md > Losing Tunnels`: "Neutral expansions are **no longer hidden**
-/// (visible to everyone, no detection needed). This holds for **every expansion building of the destroyed Tunnel**, its
-/// lowered pop-up turrets included, which become visible at once"): [`base`]'s Tunnel with one of each expansion kind a
-/// Tunnel builds in its area (`sc_sim::tunnel::is_expansion`, with its `StructureDef::expansion`): the Hideout, an Optics Lab,
-/// a Chemical Plant, a Laser Turret, lowered, a Vehicle Assembly (9, slice M6-SV), a Forge (10) and an Aerospace
-/// Assembly (11, slice M6-SD), whose 3 × 3 needs the Tier 3 area, a Null Chamber (12, slice M6-SN) and a Vault (13,
-/// slice M6-SB), and an Orbital Command (14) (the Tunnel set to Tier 3, and the six spawned in its area, in tick 1);
-/// player 1's second Tunnel (3),
-/// far east,
+/// Neutral expansions are no longer hidden, for every expansion building of the destroyed Tunnel, its lowered pop-up
+/// turrets included (`factions/syndicate/tunnels.md > Losing Tunnels`): [`base`]'s Tunnel with one of each expansion
+/// kind a Tunnel builds in its area (`sc_sim::tunnel::is_expansion`, with its `StructureDef::expansion`): the Hideout,
+/// an Optics Lab, a Chemical Plant, a Laser Turret, lowered, a Vehicle Assembly (9), a Forge (10) and an Aerospace
+/// Assembly (11), whose 3 × 3 needs the Tier 3 area, a Null Chamber (12) and a Vault (13), and an Orbital Command (14)
+/// (the Tunnel set to Tier 3, and the six spawned in its area, in tick 1); player 1's second Tunnel (3), far east,
 /// keeps it in the game. Player 2's two Guards see all their tiles, and none of them while player 1 owns them. In the
 /// tick the Tunnel falls every one of them is neutral, hidden from nobody, seen by both players and remembered by both,
 /// neutral: player 1 by the sight its lost Tunnel leaves over them in that tick.
@@ -288,11 +282,10 @@ fn every_expansion_of_a_lost_tunnel_is_seen_by_every_player_at_once() {
     }
 }
 
-/// Design change 0360 (`factions/syndicate/tunnels.md > Losing Tunnels`: "Since turrets and expansions go neutral with
-/// their Tunnel, **losing its last Tunnel defeats the Syndicate** unless it owns some other structure"): player 1's
-/// only structures are its Tunnel and a Laser Turret in its area, which kept it in the game before (slice M4-S1's
-/// upright turret). The Tunnel destroyed, the turret turns neutral with it, and player 1 is defeated in that tick:
-/// player 2 wins.
+/// Losing its last Tunnel defeats the Syndicate unless it owns some other structure (`factions/syndicate/tunnels.md >
+/// Losing Tunnels`): player 1's only structures are its Tunnel and a Laser Turret in its area, which kept it in the
+/// game before. The Tunnel destroyed, the turret turns neutral with it, and player 1 is defeated in that tick: player 2
+/// wins.
 #[test]
 fn a_turret_keeps_no_syndicate_player_in_the_game() {
     let mut t = ScenarioBuilder::new(&flat(48, 24))

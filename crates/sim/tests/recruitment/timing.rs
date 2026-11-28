@@ -6,12 +6,11 @@ use sc_sim::{DebugCommand, ObjectId, Target, Vec2};
 
 use super::*;
 
-/// Plan acceptance, 100%: "6 → 20 Recruits in 2688 ticks, then none" (`factions/cults/structures/recruitment_hall.md >
-/// BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`: "a starting hall (6 Recruits → 20) fills in 14 ×
-/// 12 s"). A Hall on open Plane claims its 100 tiles and makes a Recruit every 192 ticks from tick 1, the k-th in tick
-/// 192 k, each of its lineage; at 20 it stops, nothing in production, and the HUD shows 20/20. A Recruit counts from
-/// the start of its production (design change 0342: "The Recruit in production counts toward LocalUnitControlUsage from
-/// the start of its production").
+/// At 100% a Hall goes from 6 to 20 Recruits in 2688 ticks, then makes none
+/// (`factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`:
+/// a starting hall fills in 14 × 12 s). A Hall on open Plane claims its 100 tiles and makes a Recruit every 192 ticks
+/// from tick 1, the k-th in tick 192 k, each of its lineage; at 20 it stops, nothing in production, and the HUD shows
+/// 20/20. A Recruit counts toward LocalUnitControlUsage from the start of its production.
 #[test]
 fn a_full_hall_fills_from_6_to_20_in_2688_ticks_then_stops() {
     let hall = ObjectId(1);
@@ -44,9 +43,9 @@ fn a_full_hall_fills_from_6_to_20_in_2688_ticks_then_stops() {
     assert_eq!(unit_control(&t, P1), (20, 20));
 }
 
-/// The HUD's used figure climbs by one each 192 ticks, as each Recruit starts (design change 0342: "The Recruit in
-/// production counts toward LocalUnitControlUsage from the start of its production"): the k-th in production from
-/// tick 192 (k − 1), counted from then; out in tick 192 k, when the next starts, and none after the 20th.
+/// The HUD's used figure climbs by one each 192 ticks, as each Recruit starts (a Recruit in production counts from the
+/// start of its production): the k-th in production from tick 192 (k − 1), counted from then; out in tick 192 k, when
+/// the next starts, and none after the 20th.
 #[test]
 fn the_hud_counts_each_recruit_from_the_start_of_its_production() {
     let hall = ObjectId(1);
@@ -62,8 +61,8 @@ fn the_hud_counts_each_recruit_from_the_start_of_its_production() {
     }
 }
 
-/// Design change 0342's Verification: "At 19/20 with a Recruit in production, the HUD shows 20/20". The Hall's 19th
-/// Recruit is out in tick 3648 and its 20th starts: 20/20 until it is out, and after.
+/// At 19/20 with a Recruit in production, the HUD shows 20/20. The Hall's 19th Recruit is out in tick 3648 and its 20th
+/// starts: 20/20 until it is out, and after.
 #[test]
 fn at_19_with_a_recruit_in_production_the_hud_shows_20_of_20() {
     let hall = ObjectId(1);
@@ -88,10 +87,10 @@ fn half_water(x: i32, y: i32) -> bool {
     rows || west || east
 }
 
-/// Plan acceptance, 50 tiles: "capacity 10, 384 ticks a Recruit" (`factions/cults/structures/recruitment_hall.md >
-/// BaseUnitControlCapacity - 20`: "at 50% effectiveness, capacity = 10";
-/// `factions/cults/structures/recruitment_hall.md > RecruitmentHallInstanceState`: "CurrentProductionTime: number
-/// (BaseRecruitProductionTime / Effectiveness)"). Water isn't Recruitable, so it lowers the effectiveness.
+/// At 50 tiles: capacity 10, 384 ticks a Recruit (`factions/cults/structures/recruitment_hall.md >
+/// BaseUnitControlCapacity - 20`: at 50% effectiveness, capacity = 10; `factions/cults/structures/recruitment_hall.md >
+/// RecruitmentHallInstanceState`: CurrentProductionTime is BaseRecruitProductionTime / Effectiveness). Water isn't
+/// Recruitable, so it lowers the effectiveness.
 #[test]
 fn a_hall_at_fifty_tiles_makes_ten_at_384_ticks_each() {
     let hall = ObjectId(1);
@@ -112,10 +111,10 @@ fn a_hall_at_fifty_tiles_makes_ten_at_384_ticks_each() {
     assert_eq!(progress(&t, hall), None);
 }
 
-/// `factions/cults/structures/recruitment_hall.md > TileClaiming`: "Buildings do not affect recruitability". Storages
-/// of its own and another player's Hall's footprint in its area leave it 100 tiles, and it recruits at 192 ticks;
-/// the other Hall, completed later (a debug spawn's, in tick 1), claims what is left of its own area (design change
-/// 0341: "The Hall completed first wins"; "Different players' Halls compete for tiles").
+/// Buildings do not affect recruitability (`factions/cults/structures/recruitment_hall.md > TileClaiming`). Storages of
+/// its own and another player's Hall's footprint in its area leave it 100 tiles, and it recruits at 192 ticks; the
+/// other Hall, completed later (a debug spawn's, in tick 1), claims what is left of its own area (the Hall completed
+/// first wins; different players' Halls compete for tiles).
 #[test]
 fn buildings_in_the_area_take_no_tile() {
     let (hall, theirs) = (ObjectId(1), ObjectId(4));
@@ -150,10 +149,10 @@ fn a_third_water(x: i32, y: i32) -> bool {
     area && !footprint && !west
 }
 
-/// Design change 0341's Verification: "A Hall with 33 claimed tiles stops at 6 Recruits, and the HUD shows 6"
-/// (`factions/cults/structures/recruitment_hall.md > TileClaiming`: "LocalUnitControlCapacity is rounded down
-/// everywhere (production and HUD): 33 claimed tiles of 100 gives 6.6, so 6"). Its Recruits take 582 ticks each, ⌈19200
-/// / 33⌉, and walk off west to the rally point.
+/// A Hall with 33 claimed tiles stops at 6 Recruits, and the HUD shows 6
+/// (`factions/cults/structures/recruitment_hall.md > TileClaiming`: LocalUnitControlCapacity is rounded down
+/// everywhere, production and HUD). Its Recruits take 582 ticks each, ⌈19200 / 33⌉, and walk off west to the rally
+/// point.
 #[test]
 fn a_hall_with_33_tiles_stops_at_6_and_the_hud_shows_6() {
     let hall = ObjectId(1);

@@ -1,7 +1,7 @@
-//! What the other player sees of a pop-up turret, and its armour (design change 0296 points 1 and 2;
-//! `factions/syndicate/structures/laser_turret.md > Pop-up rules`: "**Hidden only while fully lowered**: that is when
-//! it is invisible to enemies without detection and has its underground armor. While rising, raised and retracting it
-//! is visible and has its raised armor").
+//! What the other player sees of a pop-up turret, and its armour (`factions/syndicate/structures/laser_turret.md >
+//! Pop-up rules`): it is hidden only while fully lowered, which is when it is invisible to enemies without detection
+//! and
+//! has its underground armor; while rising, raised and retracting it is visible and has its raised armor.
 
 use sc_sim::defs::Armor;
 use sc_sim::vision::VisibilityState;
@@ -9,18 +9,17 @@ use sc_sim::{PlacementProblem, TileProblem};
 
 use super::*;
 
-/// Plan §3.3 S2's acceptance: "Lowered, enemies don't see it, can't target it, and their placement over it fails as
-/// over an expansion."
+/// Lowered, enemies don't see it, can't target it, and their placement over it fails as over an expansion.
 ///
 /// Player 2's Guard stands by the lowered turret, the tile under it Visible to player 2, with auto-targeting off, so
 /// that the turret has no target. Player 2 doesn't see it or record it, and can't name it in an order; a placement
-/// over it, judged by the truth, is refused as over an expansion (design change 0240; no worker of player 2's builds
-/// anything a ghost could show there: only a Tunnel builds a turret, design change 0359, and inside its own area,
-/// which never overlaps another's). With auto-targeting on again the turret rises at the Guard: player 2 sees it from
-/// that tick, records it, and may attack it; lowered again, it is hidden again and the record goes.
+/// over it, judged by the truth, is refused as over an expansion (no worker of player 2's builds anything a ghost could
+/// show there: only a Tunnel builds a turret, and inside its own area, which never overlaps another's). With
+/// auto-targeting on again the turret rises at the Guard: player 2 sees it from that tick, records it, and may attack
+/// it; lowered again, it is hidden again and the record goes.
 ///
-/// (A lowered turret's death and the blasts over it are events the client must keep from the other players: slice
-/// M4-V's per-viewer filter.)
+/// (A lowered turret's death and the blasts over it are events the client must keep from the other players: the
+/// per-viewer filter.)
 #[test]
 fn lowered_the_enemy_doesnt_see_it_and_rising_it_does() {
     let mut t = with_turret().start();
@@ -75,11 +74,11 @@ fn lowered_the_enemy_doesnt_see_it_and_rising_it_does() {
     assert!(!record(&t), "a hidden object is never remembered");
 }
 
-/// `factions/syndicate/structures/laser_turret.md`: "Armor (building armor rule, 1x1): raised PointArmor 1, FullArmor
-/// 1; underground (pop-up) PointArmor 6, FullArmor 6", the underground one "only while fully lowered" (design change
-/// 0296 point 1): the turret's armour through a whole cycle, from the underground one it starts with. Player 2's Guard
-/// brings it up, and is taken off the map (a debug removal) once it stands: it is raised, then retracts, at its raised
-/// armour, until it is down again. (What a blast takes of each is `combat/area/tests.rs`'s.)
+/// `factions/syndicate/structures/laser_turret.md`: the building armor rule (1x1) gives raised PointArmor 1, FullArmor
+/// 1, and underground (pop-up) PointArmor 6, FullArmor 6, the underground one only while fully lowered: the turret's
+/// armour through a whole cycle, from the underground one it starts with. Player 2's Guard brings it up, and is taken
+/// off the map (a debug removal) once it stands: it is raised, then retracts, at its raised armour, until it is down
+/// again. (What a blast takes of each is `combat/area/tests.rs`'s.)
 #[test]
 fn its_armour_is_the_underground_one_only_while_fully_lowered() {
     let (raised, underground) = (Armor { point: 1.0, full: 1.0 }, Armor { point: 6.0, full: 6.0 });
@@ -111,8 +110,9 @@ fn its_armour_is_the_underground_one_only_while_fully_lowered() {
     assert_eq!(object(&t, POPUP).armor(), underground, "down again");
 }
 
-/// Design change 0296 point 2: "**Sight 6 grid units in both forms**: a lowered turret notices enemies by itself and
-/// rises": lowered, it sees a tile 6 grid units away and none 7 away, with nothing else of its owner's near.
+/// Sight is 6 grid units in both forms (`factions/syndicate/structures/laser_turret.md > Pop-up rules`), so a lowered
+/// turret notices enemies by itself and rises: lowered, it sees a tile 6 grid units away and none 7 away, with nothing
+/// else of its owner's near.
 #[test]
 fn lowered_it_sees_six_grid_units() {
     let t = lowered(with_turret());

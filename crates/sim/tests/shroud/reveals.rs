@@ -1,7 +1,7 @@
-//! What an absorbed hit reveals (design change 0386, answering Q0143; `factions/cults/units/disciple.md > Spells >
-//! Shroud`, Reveals): "An absorbed hit, whether a direct shot, a projectile or an area hit, counts as landing on the
-//! object it was aimed at. It reveals the attacker to that object's owner for the usual 1.5 s. The cloud's later release
-//! reveals nobody" (`core/vision.md > Attacks from outside vision`).
+//! What an absorbed hit reveals (`factions/cults/units/disciple.md > Spells > Shroud`, Reveals): an absorbed hit,
+//! whether a direct shot, a projectile or an area hit, counts as landing on the object it was aimed at. It reveals the
+//! attacker to that object's owner for the usual 1.5 s. The cloud's later release reveals nobody (`core/vision.md >
+//! Attacks from outside vision`).
 //!
 //! The games are played on [`step`]: player 1's Disciple channels on low ground in the west, with player 1's Militant
 //! under its cloud, and player 2 fires at the Militant from the high ground in the east, beyond player 1's sight.
@@ -69,11 +69,10 @@ fn shot_into_the_cloud() -> TestSim {
     t
 }
 
-/// Design change 0386's Verification: "An unseen enemy shoots a unit standing under a Shroud cloud. The defender sees
-/// the attacker for 1.5 s, although the damage is buffered." The Peacekeeper fires once at the Militant and is
-/// stopped: its shot goes whole into the buffer, the Militant untouched, and player 1 sees the Peacekeeper, revealed,
-/// at the end of the shot's tick and the `REVEAL_TICKS` − 1 after it, and then not: the release 8 ticks after the shot
-/// doesn't renew the reveal.
+/// An unseen enemy shoots a unit standing under a Shroud cloud: the defender sees the attacker for 1.5 s, although the
+/// damage is buffered. The Peacekeeper fires once at the Militant and is stopped: its shot goes whole into the buffer,
+/// the Militant untouched, and player 1 sees the Peacekeeper, revealed, at the end of the shot's tick and the
+/// `REVEAL_TICKS` − 1 after it, and then not: the release 8 ticks after the shot doesn't renew the reveal.
 #[test]
 fn an_absorbed_shot_reveals_its_unseen_attacker_for_1_5_s() {
     let mut t = shot_into_the_cloud();
@@ -96,9 +95,9 @@ fn an_absorbed_shot_reveals_its_unseen_attacker_for_1_5_s() {
     assert_eq!(hits_on(&t, VICTIM), [(shot + 8, DISCIPLE_ID, 0.5)]);
 }
 
-/// "The cloud's later release reveals nobody." Its hits are the cloud's first member's, the Disciple's: player 2's
-/// plate under the cloud takes its share, and player 2 still neither sees the Disciple nor has it revealed, at the
-/// release or after it.
+/// The cloud's later release reveals nobody. Its hits are the cloud's first member's, the Disciple's: player 2's plate
+/// under the cloud takes its share, and player 2 still neither sees the Disciple nor has it revealed, at the release or
+/// after it.
 #[test]
 fn the_release_reveals_nobody() {
     let plate = 5;
@@ -119,11 +118,11 @@ fn the_release_reveals_nobody() {
     }
 }
 
-/// "Whether a direct shot, a projectile or an area hit": player 2's Hand of Heaven on tile (21, 4) of the high ground,
-/// 12 grid units off and far out of player 1's sight, fires a missile at the ground under the Militant and is stopped.
-/// Its blast lands on the Militant only, into the buffer; player 1 doesn't see the Hand of Heaven while the missile
-/// flies, and sees it, revealed, from the tick the blast is absorbed for `REVEAL_TICKS` (design change 0293: a blast
-/// reveals its attacker "when its damage lands, not at the throw").
+/// Whether a direct shot, a projectile or an area hit: player 2's Hand of Heaven on tile (21, 4) of the high ground, 12
+/// grid units off and far out of player 1's sight, fires a missile at the ground under the Militant and is stopped. Its
+/// blast lands on the Militant only, into the buffer; player 1 doesn't see the Hand of Heaven while the missile flies,
+/// and sees it, revealed, from the tick the blast is absorbed for `REVEAL_TICKS` (a blast reveals its attacker when its
+/// damage lands, not at the throw).
 #[test]
 fn an_absorbed_blast_reveals_its_unseen_attacker_as_it_lands() {
     let mut t = quiet(

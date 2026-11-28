@@ -1,9 +1,9 @@
-//! The Bike's mortar (`factions/syndicate/units/assault_bike.md`: "like the Grenadier's grenade (slow, dodgeable
-//! explosive projectile with area damage) but with **slightly longer range**", "on a **turret with a narrow turn
-//! angle**", "Ground only (assumed, like the Grenadier); can Attack Ground"; `> Placeholder stats`: "Damage 120 total
-//! over the circle; AoERadius 48 su; Range **5 grid units**; ProjectileSpeed 8 su/frame", "Turret: TurnAngle **40°**
-//! total; TurnRate 8°/frame"), and its wheels (design change 0445: it crushes nothing). On an open field, both players
-//! the Syndicate's, no structure: units only, debug-spawned, auto-targeting off.
+//! The Bike's mortar (`factions/syndicate/units/assault_bike.md`: like the Grenadier's grenade (slow, dodgeable
+//! explosive projectile with area damage) but with slightly longer range, on a turret with a narrow turn angle, ground
+//! only (assumed, like the Grenadier), and it can Attack Ground; `> Placeholder stats`: Damage 120 total over the
+//! circle, AoERadius 48 su, Range 5 grid units, ProjectileSpeed 8 su/frame, Turret TurnAngle 40° total and TurnRate
+//! 8°/frame), and its wheels (it crushes nothing). On an open field, both players the Syndicate's, no structure: units
+//! only, debug-spawned, auto-targeting off.
 
 use std::f32::consts::PI;
 
@@ -12,15 +12,15 @@ use sc_sim::math;
 
 use super::*;
 
-/// The mortar's circle: "AoERadius 48 su", its area π × 48² su², and its "Damage 120 total over the circle".
+/// The mortar's circle: AoERadius 48 su, its area π × 48² su², and its Damage 120 total over the circle.
 const RADIUS: f32 = 48.0;
 const CIRCLE: f32 = PI * RADIUS * RADIUS;
 const DAMAGE: f32 = 120.0;
-/// Half the turret's "TurnAngle **40°** total", radians: either side of the Bike's facing.
+/// Half the turret's TurnAngle of 40° total, radians: either side of the Bike's facing.
 const HALF_ARC: f32 = 20.0 * PI / 180.0;
 /// `tuning::combat::Combat::facing_tolerance`: 1°.
 const TOLERANCE: f32 = PI / 180.0;
-/// A Guard's (`factions/syndicate/units/guard.md`: "Silhouette - 36x36", "PointArmor - 1, FullArmor - 1") area.
+/// A Guard's area (`factions/syndicate/units/guard.md`: Silhouette 36x36, PointArmor 1, FullArmor 1).
 const GUARD: ObjectKind = ObjectKind::Guard;
 const GUARD_AREA: f32 = 36.0 * 36.0;
 
@@ -114,14 +114,14 @@ fn until_launched(t: &mut TestSim, ticks: Tick) -> Launch {
     launches(t)[0]
 }
 
-/// The plan's acceptance, "The mortar hits a group by the area rule" (`systems/combat.md > AoEDamage`: "A unit's damage
-/// share = Attack Damage × (unit overlap area / AoE area). Effective armor = FullArmor × (unit overlap area / unit
-/// total area)"), from a DoublyDisjointed round (`> AttackAttributes`: a "slow projectile to the target's position at
-/// the end of Aiming"). Player 1's Bike, facing east, attacks the middle one of player 2's three Guards in a row 4 grid
-/// units east of it, 40 su apart; a fourth stands 80 su south of the middle one. The round leaves from the Bike for the
-/// middle Guard's spot and lands there 32 ticks later (256 su at 8 su a tick). The middle Guard, wholly inside the 48
-/// su circle, takes 120 × 1296 / 7238.2 less its FullArmor of 1, about 20.5; each of the two beside it, partly inside,
-/// its share of the 120 less its share of the armour; the fourth, out of the circle, nothing.
+/// The mortar hits a group by the area rule (`systems/combat.md > AoEDamage`: a unit's damage share = Attack Damage ×
+/// (unit overlap area / AoE area), and effective armor = FullArmor × (unit overlap area / unit total area)), from a
+/// DoublyDisjointed round (`> AttackAttributes`: a slow projectile to the target's position at the end of Aiming).
+/// Player 1's Bike, facing east, attacks the middle one of player 2's three Guards in a row 4 grid units east of it, 40
+/// su apart; a fourth stands 80 su south of the middle one. The round leaves from the Bike for the middle Guard's spot
+/// and lands there 32 ticks later (256 su at 8 su a tick). The middle Guard, wholly inside the 48 su circle, takes 120
+/// × 1296 / 7238.2 less its FullArmor of 1, about 20.5; each of the two beside it, partly inside, its share of the 120
+/// less its share of the armour; the fourth, out of the circle, nothing.
 #[test]
 fn a_round_hits_a_group_by_the_area_rule() {
     let mut t = field(16, 10);
@@ -168,12 +168,12 @@ fn a_round_hits_a_group_by_the_area_rule() {
     assert_eq!(hits_on(&t, bike), []);
 }
 
-/// "slow, dodgeable" (`> AttackAttributes`: "can be dodged"; plan acceptance: "can be dodged"): player 1's Bike attacks
-/// player 2's Bike, facing east 4 grid units east of it, which stands, then, in the second game, drives off east as the
-/// round's Firing begins, at the end of the Aiming. Standing, it takes the whole of its 56 × 32 box's share of the 120
-/// (its box wholly inside the circle) less its FullArmor of 1, times its front's 0.75 (`systems/combat.md >
-/// DirectionalArmor`, a vehicle's, from the circle's centre: its own); driving off, it is out of the circle when the
-/// round lands where it stood, and takes nothing.
+/// The round is slow and dodgeable (`> AttackAttributes`): player 1's Bike attacks player 2's Bike, facing east 4 grid
+/// units east of it, which stands, then, in the second game, drives off east as the round's Firing begins, at the end
+/// of the Aiming. Standing, it takes the whole of its 56 × 32 box's share of the 120 (its box wholly inside the circle)
+/// less its FullArmor of 1, times its front's 0.75 (`systems/combat.md > DirectionalArmor`, a vehicle's, from the
+/// circle's centre: its own); driving off, it is out of the circle when the round lands where it stood, and takes
+/// nothing.
 #[test]
 fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
     for drives in [false, true] {
@@ -219,11 +219,11 @@ fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
     }
 }
 
-/// "can Attack Ground" (`systems/controls/commands.md > AttackGround`: "Only available to units whose AttackType has
-/// CanTargetGround"), and "Ground only" (design change 0445: the blast's domain is the attack's TargetDomain, Ground,
-/// which "hits Ground and surfaced Underground units", not Air ones; "**Friendly fire**", whoever owns them): player
-/// 1's Bike fires at a spot of the open field 4 grid units east, where player 1's own Guard stands under player 2's
-/// Phantom (a HoverCraft, of the Air domain), and keeps firing there, one round every 48 ticks. Each round's blast
+/// The mortar can Attack Ground (`systems/controls/commands.md > AttackGround`: only available to units whose
+/// AttackType has CanTargetGround), and it is ground only (the blast's domain is the attack's TargetDomain, Ground,
+/// which hits Ground and surfaced Underground units, not Air ones, and friendly fire applies, whoever owns them):
+/// player 1's Bike fires at a spot of the open field 4 grid units east, where player 1's own Guard stands under player
+/// 2's Phantom (a HoverCraft, of the Air domain), and keeps firing there, one round every 48 ticks. Each round's blast
 /// hits the Guard, its own player's, wholly inside the circle, for its 20.5; the Phantom above it, never. In another
 /// game, an Attack on the Phantom itself finds no target (`systems/combat.md > ValidTarget`: its TargetDomain, Ground,
 /// doesn't reach the air): the Bike never fires at it.
@@ -296,10 +296,10 @@ fn bearing_game(degrees: f32, far: f32) -> (TestSim, Vec2) {
     (t, at)
 }
 
-/// "a **turret with a narrow turn angle**: it can aim a little to either side of the bike's facing, but the bike must
-/// still roughly point toward its target" (`> Placeholder stats`: "TurnAngle **40°** total; TurnRate 8°/frame";
-/// `systems/controls/command_behaviors.md > AttackingObject`, step 2: "within turret arc (turret units)"; step 4: "If
-/// target moves out of range or arc: resume MovingToObject"). Player 1's Bike, standing and facing east, attacks
+/// The Bike has a turret with a narrow turn angle: it can aim a little to either side of the bike's facing, but the
+/// bike must still roughly point toward its target (`> Placeholder stats`: TurnAngle 40° total, TurnRate 8°/frame;
+/// `systems/controls/command_behaviors.md > AttackingObject`, step 2: within turret arc for turret units; step 4: if
+/// the target moves out of range or arc, resume MovingToObject). Player 1's Bike, standing and facing east, attacks
 /// player 2's Guard. 4 grid units off and 15° north of its facing, within the arc and in range: it fires from where it
 /// stands, its hull still, its turret turned the 15° onto the Guard in two ticks of its 8° a tick. 400 su off (out of
 /// its range) and 60°, 90° and 120° off, out of the arc: it drives on, turning toward the Guard as its wheels let it
@@ -350,20 +350,18 @@ fn it_fires_from_its_40_degree_turret_once_its_hull_points_the_target_into_the_a
     }
 }
 
-/// `systems/controls/command_behaviors.md > AttackingObject` step 2's "Locomotion = Stopping" for a unit that can't
-/// turn in place (`orders::engage`'s `rests_in_arc`): player 1's Bike, standing and facing east, attacks player 2's
-/// Guard 4 grid units off, in its range, 45°, 60° or 90° north of its facing, out of its arc. It drives on, turning as
-/// its wheels let it, and stops only where the Guard will still be in its arc at rest: braking straight on
-/// ("Stopping + Turning: invalid"), it keeps the Guard within 20° of its facing from its Aiming to its launch, and
-/// fires at it, its turret onto it. (Before slice M6-SV, it braked as soon as the Guard came into its arc; coasting on
-/// straight, the Guard slipped out of it again, its Aiming cancelled; and so it ended beside the Guard, as near as it
-/// got, and gave the Attack up without firing.) The Guard lies inside the circle it turns on, or less than two grid
-/// units beyond its rim (`orders::aim`'s margin of a grid unit, and its mortar's MinRange, a grid unit since design
-/// change 0460): it can't aim from where it stands (design change 0454, `> Can't aim from where it stands`), so it
+/// A unit that can't turn in place stops where it will still have the target in its arc at rest
+/// (`systems/controls/command_behaviors.md > AttackingObject` step 2: Locomotion = Stopping; `orders::engage`'s
+/// `rests_in_arc`): player 1's Bike, standing and facing east, attacks player 2's Guard 4 grid units off, in its range,
+/// 45°, 60° or 90° north of its facing, out of its arc. It drives on, turning as its wheels let it, and stops only
+/// where the Guard will still be in its arc at rest: braking straight on (Stopping + Turning is invalid), it keeps the
+/// Guard within 20° of its facing from its Aiming to its launch, and fires at it, its turret onto it. (Were it to brake
+/// as soon as the Guard came into its arc, then coasting on straight the Guard would slip out of it again, its Aiming
+/// cancelled, and it would end beside the Guard and give the Attack up without firing.) The Guard lies inside the
+/// circle it turns on, or less than two grid units beyond its rim (`orders::aim`'s margin of a grid unit, and its
+/// mortar's MinRange, a grid unit): it can't aim from where it stands (`> Can't aim from where it stands`), so it
 /// repositions first, straight on (a vehicle backs up only on the Reverse order) until the Guard lies that far beyond
-/// the rim, and comes round onto it from there, to rest beyond its MinRange. Before 0454 it came round at once, and at
-/// 60° and 90° brought the Guard into its arc only beside it, 48 su off, its own round's blast (AoERadius 48 su,
-/// MinRange 0 then) hitting it too; now its blast never does.
+/// the rim, and comes round onto it from there, to rest beyond its MinRange, so that its own blast never hits it.
 #[test]
 fn a_bike_drives_on_until_a_target_in_range_far_out_of_its_arc_stays_in_it_at_rest_and_fires() {
     let bike = id(1);
@@ -412,16 +410,13 @@ fn a_bike_drives_on_until_a_target_in_range_far_out_of_its_arc_stays_in_it_at_re
     }
 }
 
-/// Question Q0184's first case, as design change 0454 settled it ("**Can't aim from where it stands**",
-/// `systems/controls/command_behaviors.md > AttackingObject`: "it keeps trying to get into a position from which it
-/// can attack the target ... It doesn't wait in place, and doesn't give up for this reason"; slice M6-S6a,
+/// Can't aim from where it stands (`systems/controls/command_behaviors.md > AttackingObject`: it keeps trying to get
+/// into a position from which it can attack the target; it doesn't wait in place, and doesn't give up for this reason;
 /// `orders::aim`). Player 1's Bike, standing and facing east, attacks player 2's Guard 3 grid units off, 120° or 125°
-/// north of its facing: in its range, out of its arc, inside the circle it turns on (its radius 128 su), near the
-/// rim. Before 0454 it drove on round toward the Guard, never had it in its arc where it would come to rest, ended its
-/// move against it and gave the Attack up without firing. Now it drives straight on, east, until the Guard lies two
-/// grid units beyond the circle's rim (the margin, and its mortar's MinRange: design change 0460), more than 64 su,
-/// comes round onto it, and fires at it from beyond its MinRange and its own round's blast, the Attack running all the
-/// while.
+/// north of its facing: in its range, out of its arc, inside the circle it turns on (its radius 128 su), near the rim.
+/// It drives straight on, east, until the Guard lies two grid units beyond the circle's rim (the margin, and its
+/// mortar's MinRange), more than 64 su, comes round onto it, and fires at it from beyond its MinRange and its own
+/// round's blast, the Attack running all the while.
 #[test]
 fn a_bike_repositions_from_a_target_inside_its_turning_circle_and_fires() {
     let bike = id(1);
@@ -447,13 +442,11 @@ fn a_bike_repositions_from_a_target_inside_its_turning_circle_and_fires() {
     }
 }
 
-/// Slice M6-SV's grid of close targets, every one in the Bike's range and out of its arc ([`bearing_game`]: the Guard
-/// 168 to 224 su off, every 8, and 50° to 130° north of its facing, every 5°): before design change 0454, 34 of its
-/// 136 games ended with the Attack given up unfired, the Bike against the Guard, and the other 102 fired from beside
-/// the Guard, its own blast hitting it. Now it fires in every one, within 120 ticks, its Attack never given up, from
-/// about 2 grid units off the Guard, edge to edge (`orders::aim`: inside the circle it turns on or near its rim, it
-/// repositions first, and comes round onto the Guard to rest beyond its mortar's MinRange of a grid unit, design change
-/// 0460), and its own blast never hits it.
+/// A grid of close targets, every one in the Bike's range and out of its arc ([`bearing_game`]: the Guard 168 to 224 su
+/// off, every 8, and 50° to 130° north of its facing, every 5°): it fires in every one, within 120 ticks, its Attack
+/// never given up, from about 2 grid units off the Guard, edge to edge (`orders::aim`: inside the circle it turns on or
+/// near its rim, it repositions first, and comes round onto the Guard to rest beyond its mortar's MinRange of a grid
+/// unit), and its own blast never hits it.
 #[test]
 fn it_fires_at_every_close_target_of_the_grid_beyond_its_own_blast() {
     let bike = id(1);
@@ -486,14 +479,11 @@ fn it_fires_at_every_close_target_of_the_grid_beyond_its_own_blast() {
 }
 
 /// About 2 grid units, space units: where a Bike that comes round onto a mark beyond its mortar's MinRange of a grid
-/// unit, or backs off to MinRange + 1 grid unit from one inside it, fires from (design change 0460: "fires from about 2
-/// GU").
+/// unit, or backs off to MinRange + 1 grid unit from one inside it, fires from.
 const ABOUT_2_GU: std::ops::RangeInclusive<f32> = 120.0..=192.0;
 
-/// Design change 0460's Verification 1, Q0184's second case ("at 60° and 90° off, it reaches the target's side before
-/// the target is in its arc. It then fires from 48 su, and its blast takes 13–15 of its own 100 HP each round"): "Order
-/// a Bike to attack a target 48 su to its side. It drives off, comes round, and fires from about 2 GU. It takes no
-/// damage from its own rounds." Its mortar's MinRange of a grid unit (`factions/syndicate/units/assault_bike.md >
+/// Order a Bike to attack a target 48 su to its side: it drives off, comes round, and fires from about 2 GU, taking no
+/// damage from its own rounds. Its mortar's MinRange of a grid unit (`factions/syndicate/units/assault_bike.md >
 /// Placeholder stats`) has player 2's Guard, 48 su north of player 1's Bike, edge to edge, inside it: the Bike backs
 /// off to MinRange + 1 grid unit (`systems/controls/command_behaviors.md > Target inside MinRange`), driving off (a
 /// vehicle backs up only on the Reverse order, `systems/units.md > UnitCollision`), comes round onto the Guard, its
@@ -555,15 +545,12 @@ fn ground_game(degrees: f32, far: f32) -> (TestSim, Vec2) {
     (t, at)
 }
 
-/// Q0184's third case ("Attack Ground at a spot in range but out of its arc, 96–256 su away and 30–150° off its
-/// facing. As built (step 4 as written): it circles the spot forever, stopping once a lap, and never fires"), as design
-/// change 0460 settled it (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`: "**Can't aim from
-/// where it stands** applies [...] it doesn't circle the spot forever"; Verification 2: "Order Attack Ground at a spot
-/// in range but 90° off its facing. It repositions and keeps shelling the spot, and doesn't circle forever"; slice
-/// M6-S6a, `orders::attack_ground` and `orders::aim`). Player 1's Bike, standing and facing east, attacks the ground
-/// in its range, out of its arc: 96 to 256 su off, every 32, and 30° to 150° north of its facing, every 15°. In every
-/// one it repositions, fires at the spot within 200 ticks from beyond its MinRange of a grid unit, and goes on, from
-/// where it stopped, one round every 48 frames, the order running and its own blast never hitting it.
+/// Attack Ground at a spot in range but out of its arc: the Bike repositions and keeps shelling the spot, and doesn't
+/// circle it forever (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`: can't aim from where it
+/// stands applies; `orders::attack_ground` and `orders::aim`). Player 1's Bike, standing and facing east, attacks the
+/// ground in its range, out of its arc: 96 to 256 su off, every 32, and 30° to 150° north of its facing, every 15°. In
+/// every one it repositions, fires at the spot within 200 ticks from beyond its MinRange of a grid unit, and goes on,
+/// from where it stopped, one round every 48 frames, the order running and its own blast never hitting it.
 #[test]
 fn attacking_the_ground_out_of_its_arc_it_repositions_and_keeps_shelling_the_spot() {
     let bike = id(1);
@@ -598,11 +585,11 @@ fn attacking_the_ground_out_of_its_arc_it_repositions_and_keeps_shelling_the_spo
     }
 }
 
-/// Design change 0460's Verification 3: "Order Attack Ground right next to the Bike. It backs off before firing"
-/// (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`: "**Target inside MinRange** applies to the
-/// location too (it backs off to MinRange + 1 GU)"). Player 1's Bike, standing and facing east, attacks the ground 48
-/// su north of it, from its edge, inside its mortar's MinRange of a grid unit: it drives off, comes round, and fires
-/// at the spot from about 2 grid units, then round after round, its own blast never hitting it.
+/// Order Attack Ground right next to the Bike: it backs off before firing (`systems/controls/command_behaviors.md >
+/// AttackingLocation > Algorithm`: target inside MinRange applies to the location too, backing off to MinRange + 1 GU).
+/// Player 1's Bike, standing and facing east, attacks the ground 48 su north of it, from its edge, inside its mortar's
+/// MinRange of a grid unit: it drives off, comes round, and fires at the spot from about 2 grid units, then round after
+/// round, its own blast never hitting it.
 #[test]
 fn attacking_the_ground_right_beside_it_it_backs_off_before_firing() {
     let bike = id(1);
@@ -618,11 +605,11 @@ fn attacking_the_ground_right_beside_it_it_backs_off_before_firing() {
     assert_eq!(object(&t, bike).hp, Some(100.0), "its own blast misses it");
 }
 
-/// Design change 0460: "Auto-targeting skips enemies inside MinRange, as for every weapon" (`systems/combat.md >
-/// ValidTarget`; `factions/syndicate/units/assault_bike.md > Placeholder stats`: the mortar's MinRange of a grid unit).
-/// Player 1's idle Bike, auto-targeting on, faces east; player 2's Shadebringer, unarmed, stands straight ahead of it,
-/// in its arc and its range. 48 su off, edge to edge, inside its MinRange, the Bike never takes it for a target and
-/// stands where it is; 96 su off, beyond it, the Bike fires at it.
+/// Auto-targeting skips enemies inside MinRange, as for every weapon (`systems/combat.md > ValidTarget`;
+/// `factions/syndicate/units/assault_bike.md > Placeholder stats`: the mortar's MinRange of a grid unit). Player 1's
+/// idle Bike, auto-targeting on, faces east; player 2's Shadebringer, unarmed, stands straight ahead of it, in its arc
+/// and its range. 48 su off, edge to edge, inside its MinRange, the Bike never takes it for a target and stands where
+/// it is; 96 su off, beyond it, the Bike fires at it.
 #[test]
 fn an_idle_bike_never_takes_an_enemy_inside_its_min_range_for_a_target() {
     for (gap, fires) in [(48.0, false), (96.0, true)] {
@@ -651,10 +638,10 @@ fn an_idle_bike_never_takes_an_enemy_inside_its_min_range_for_a_target() {
     }
 }
 
-/// Design change 0445: "The Bike doesn't crush" (`systems/units.md > UnitCollision > Crushing`: "Units whose UnitBase
-/// can crush (TrackedVehicle, ...)"; a WheeledVehicle can't). Player 1's Bike, sent east through a line of five of
-/// player 2's Peacekeepers (GDO Light Infantry, crushable by a crusher) standing across its way, crushes none: it
-/// gets past them, and all five stand, untouched, at the end.
+/// The Bike doesn't crush (`systems/units.md > UnitCollision > Crushing`: units whose UnitBase can crush
+/// (TrackedVehicle, ...); a WheeledVehicle can't). Player 1's Bike, sent east through a line of five of player 2's
+/// Peacekeepers (GDO Light Infantry, crushable by a crusher) standing across its way, crushes none: it gets past them,
+/// and all five stand, untouched, at the end.
 #[test]
 fn it_crushes_nothing() {
     let mut t = ScenarioBuilder::new(&flat(30, 12))

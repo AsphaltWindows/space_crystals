@@ -1,6 +1,5 @@
-//! Units meeting in a corridor (`docs/movement.md > 6.3`): two Peacekeepers pass each other, two Guards can't
-//! and give up (question Q0007); and an idle unit of the mover's own in its way steps aside (design change
-//! 0022).
+//! Units meeting in a corridor (`docs/movement.md > 6.3`): two Peacekeepers pass each other, two Guards can't and give
+//! up; and an idle unit of the mover's own in its way steps aside.
 
 use super::*;
 
@@ -36,9 +35,8 @@ fn two_peacekeepers_pass_each_other_in_a_corridor() {
     );
 }
 
-/// Question Q0007, gap G3 (default): two Guards (36 su) can't pass in a 64 su corridor. Both give up by the
-/// Failure rule (`systems/controls/command_behaviors.md > MovingToLocation > Failure`), stop, and their orders
-/// complete.
+/// Two Guards (36 su) can't pass in a 64 su corridor (a default, not set by the design). Both give up by the Failure
+/// rule (`systems/controls/command_behaviors.md > MovingToLocation > Failure`), stop, and their orders complete.
 #[test]
 fn two_guards_head_on_in_a_corridor_both_fail() {
     let mut t = ScenarioBuilder::new(CORRIDOR).start();
@@ -96,11 +94,10 @@ fn an_idle_unit_in_the_way_steps_aside_if_it_is_the_movers_own() {
     assert!(done >= 177);
 }
 
-/// `systems/units.md > UnitCollision > Ground Collision`, "The contact step": "the step is at
-/// **90°** to its heading (straight sideways), and its length is **the unit's own width** [...] so it clears the lane
-/// it was in". An Agent (36 su wide, 6 su a tick) walks east at an enemy's Agent, which stands and never yields:
-/// in contact it steps straight south, its Right, for six ticks, 36 su in all and not a step forward, then walks on
-/// past it and arrives.
+/// The contact step (`systems/units.md > UnitCollision > Ground Collision`) is at 90° to the unit's heading (straight
+/// sideways), and its length is the unit's own width, so it clears the lane it was in. An Agent (36 su wide, 6 su a
+/// tick) walks east at an enemy's Agent, which stands and never yields: in contact it steps straight south, its Right,
+/// for six ticks, 36 su in all and not a step forward, then walks on past it and arrives.
 #[test]
 fn a_blocked_agent_steps_fully_sideways_by_its_own_width() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -125,10 +122,9 @@ fn a_blocked_agent_steps_fully_sideways_by_its_own_width() {
     assert_eq!(t.pos(2), v(400.0, 300.0), "the enemy's Agent never moved");
 }
 
-/// Design change 0323's Verification: "Two Agents meeting head-on in a lane with room to the side [...] both pass";
-/// `systems/units.md > UnitCollision > Ground Collision`: "Two units meeting head-on in the open pass each other
-/// almost without delay". In a lane two tiles wide and in the open, each keeps to its right and both arrive, within
-/// a second of the time the walk alone takes.
+/// Two Agents meeting head-on in a lane with room to the side both pass (`systems/units.md > UnitCollision > Ground
+/// Collision`). In a lane two tiles wide and in the open, each keeps to its right and both arrive, within a second of
+/// the time the walk alone takes.
 #[test]
 fn two_agents_meeting_head_on_pass_each_other() {
     let lane = "

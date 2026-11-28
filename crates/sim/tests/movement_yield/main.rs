@@ -1,19 +1,19 @@
 //! Friendly yielding, occupied targets and the give-up schedule (`docs/movement.md > 5.6`, `docs/movement.md > 6.5`,
-//! `docs/movement.md > 6.6`), by the Verification lists of the design changes:
-//! - 0022, 0023 and 0027 (`systems/units.md > UnitCollision > Ground Collision > Friendly yielding`): an idle unit
-//!   takes one short sidestep for a blocked unit of its owner; enemies, units on Hold, busy units and units that
-//!   can't move never do; a unit that arrived doesn't yield to the rest of its own group order.
-//! - 0024 and 0026 (`systems/controls/command_behaviors.md > MovingToLocation > Failure`,
+//! `docs/movement.md > 6.6`):
+//! - friendly yielding (`systems/units.md > UnitCollision > Ground Collision > Friendly yielding`): an idle unit takes
+//!   one short sidestep for a blocked unit of its owner; enemies, units on Hold, busy units and units that can't move
+//!   never do; a unit that arrived doesn't yield to the rest of its own group order;
+//! - the give-up schedule and occupied targets (`systems/controls/command_behaviors.md > MovingToLocation > Failure`,
 //!   `systems/controls/command_behaviors.md > Occupied target location`): stuck after 24 ticks, three re-route attempts
 //!   after waits of 8, 16 and 32 ticks, then give up; arrived when stuck within 3 grid units of the destination behind
-//!   units that aren't moving (2 until design change 0169).
+//!   units that aren't moving.
 //!
 //! Every `TestSim` checks the invariants I1–I7 after each tick (`docs/movement.md > 8`): collision stays hard while
 //! units sidestep.
 //!
-//! One test binary: `yielding` (who yields and who doesn't, 0022 and 0023; yielding replayed and saved),
-//! `group_order` (a group order's units among themselves, 0027), `give_up` (the give-up schedule, 0024) and
-//! `occupied` (arrived behind units that won't move, 0026 and 0169).
+//! One test binary: `yielding` (who yields and who doesn't; yielding replayed and saved), `group_order` (a group
+//! order's units among themselves), `give_up` (the give-up schedule) and `occupied` (arrived behind units that won't
+//! move).
 
 mod give_up;
 mod group_order;

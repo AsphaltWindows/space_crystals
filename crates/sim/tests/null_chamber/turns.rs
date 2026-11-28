@@ -1,7 +1,6 @@
-//! The turns (`factions/syndicate/structures/null_chamber.md > Placeholder stats`: "each Null Chamber buffs **4 units
-//! at a time**, each buff taking **2 s** inside before the unit can leave buffed"; `network::services`): a unit's turn
-//! from the tick it comes in, four at a time for each chamber, first come first served in the order the units came in
-//! (D48), a unit trained inside from its production, and a turn done kept while the unit stays.
+//! The turns (`factions/syndicate/structures/null_chamber.md > Placeholder stats`; `network::services`): a unit's turn
+//! from the tick it comes in, four at a time for each chamber, first come first served in the order the units came in,
+//! a unit trained inside from its production, and a turn done kept while the unit stays.
 
 use sc_sim::Target;
 
@@ -58,9 +57,9 @@ fn a_guard_takes_its_turn_from_the_tick_it_goes_in_and_is_done_2_s_later() {
     assert_eq!(turn(&t, guard), Some(TURN), "kept");
 }
 
-/// The plan's acceptance: "Six Guards enter together, with one chamber. After 2 s four are done, and after 4 s all
-/// six." In together, the four first by id take the four slots ("first come first served", ties by id); at 2 s they are
-/// done and the other two begin, done at 4 s.
+/// Six Guards enter together, with one chamber. After 2 s four are done, and after 4 s all six. In together, the four
+/// first by id take the four slots (first come first served, ties by id); at 2 s they are done and the other two begin,
+/// done at 4 s.
 #[test]
 fn six_guards_with_one_chamber_four_are_done_after_2_s_and_all_six_after_4_s() {
     let (mut t, guards, came_in) = six_guards();
@@ -80,9 +79,9 @@ fn six_guards_with_one_chamber_four_are_done_after_2_s_and_all_six_after_4_s() {
     assert_eq!(turns(&t, &guards), [done; 6], "4 s");
 }
 
-/// The plan's acceptance: "Ejected at 3 s, four leave buffed and two unbuffed." Each ejected by its own Tunnel, the six
-/// come out together: the four done leave buffed for 20 s, the two half way through their turns unbuffed ("a unit that
-/// leaves before its turn leaves unbuffed").
+/// Ejected at 3 s, four leave buffed and two unbuffed. Each ejected by its own Tunnel, the six come out together: the
+/// four done leave buffed for 20 s, the two half way through their turns unbuffed (a unit that leaves before its turn
+/// leaves unbuffed).
 #[test]
 fn six_guards_ejected_at_3_s_four_leave_buffed_and_two_unbuffed() {
     let (mut t, guards, came_in) = six_guards();
@@ -100,10 +99,10 @@ fn six_guards_ejected_at_3_s_four_leave_buffed_and_two_unbuffed() {
     }
 }
 
-/// First come first served by the tick each came in (D48: "the queue runs in the order units entered the network"),
-/// not by id: five Guards, each a few ticks behind the one before, the lowest id the last in. The first four in take
-/// the four slots, each from its own tick; the last waits, its id the lowest, until the first in is done, and takes its
-/// slot in the tick after.
+/// First come first served by the tick each came in, not by id: five Guards, each a few ticks behind the one before,
+/// the
+/// lowest id the last in. The first four in take the four slots, each from its own tick; the last waits, its id the
+/// lowest, until the first in is done, and takes its slot in the tick after.
 #[test]
 fn the_first_in_take_the_slots_whatever_their_ids() {
     let mut t = started(rows(5, 1), 1);
@@ -166,10 +165,10 @@ fn a_unit_trained_into_the_network_takes_its_turn_from_the_tick_it_is_finished()
     assert_eq!(buff_until(&t, rallied.1), None, "unbuffed");
 }
 
-/// A unit trained into the network has its place in the queue from the tick it is finished (D48: "a produced unit from
-/// its production"): four Guards go in a tick apart and take the four slots; the Hideout finishes a Guard while they
-/// take their turns, and a fifth Guard goes in after it. When the first in is done its slot goes to the trained one,
-/// ahead of the fifth, whose id is the lower; the second's, a tick later, to the fifth.
+/// A unit trained into the network has its place in the queue from the tick it is finished: four Guards go in a tick
+/// apart and take the four slots; the Hideout finishes a Guard while they take their turns, and a fifth Guard goes in
+/// after it. When the first in is done its slot goes to the trained one, ahead of the fifth, whose id is the lower; the
+/// second's, a tick later, to the fifth.
 #[test]
 fn a_unit_trained_into_the_network_queues_from_the_tick_it_is_finished() {
     let mut t = started(with_hideout(), 1);
@@ -217,8 +216,9 @@ fn a_unit_trained_into_the_network_queues_from_the_tick_it_is_finished() {
     assert_eq!(turns(&t, &[trained, walkers[4]]), [Some(2), Some(1)], "the second");
 }
 
-/// Each chamber adds its four slots to the network's ("each Null Chamber buffs **4 units at a time**"): with two, nine
-/// Guards in together, eight take their turns at once, and the ninth begins once they are done.
+/// Each chamber adds its four slots to the network's: with two, nine Guards in together, eight take their turns at
+/// once,
+/// and the ninth begins once they are done.
 #[test]
 fn two_chambers_take_eight_at_a_time() {
     let mut t = started(rows(9, 2), 1);
@@ -234,11 +234,10 @@ fn two_chambers_take_eight_at_a_time() {
 }
 
 /// A chamber serves while its owner owns it: lost (removed outright, as if destroyed), the units inside wait, keeping
-/// what of their turns is done, and one whose turn is done keeps it and leaves buffed though its owner owns none: design
-/// change 0463's Verification 2 (answering Q0187; `> Placeholder stats`: "**A finished turn always buffs**"): "Let a
-/// unit finish its turn, destroy the player's only Null Chamber, then eject the unit. It comes out buffed", for 20 s
-/// from the tick it comes out. A chamber again, the waiting go on from where they were, and the next one done leaves
-/// buffed with no new turn.
+/// what of their turns is done, and one whose turn is done keeps it and leaves buffed though its owner owns none (a
+/// finished turn always buffs, `factions/syndicate/structures/null_chamber.md > Placeholder stats`), for 20 s from the
+/// tick it comes out. A chamber again, the waiting go on from where they were, and the next one done leaves buffed with
+/// no new turn.
 #[test]
 fn a_turn_done_is_kept_and_leaves_buffed_with_no_chamber_left() {
     let mut t = started(with_chamber(), 1);

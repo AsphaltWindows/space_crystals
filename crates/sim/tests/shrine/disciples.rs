@@ -1,9 +1,8 @@
-//! Energy regeneration, the Shrine's W (`factions/cults/structures/shrine.md > Abilities`: "Energy regeneration (name
-//! TBD) | Own Disciples | Increases Disciple energy regeneration (+1/s, placeholder) for the duration | 50 | radius 4
-//! grid units | 20 s"; `factions/cults/structures/shrine.md > Placeholder stats`: "affected Disciples' energy
-//! regeneration is **+1 per second for 20 seconds**"), beside the Disciple's own (`factions/cults/units/disciple.md > Placeholder stats > Energy`: "MaxEnergy
-//! 200; starts at 50; regenerates 0.5 per second") and Shroud's drain (`factions/cults/units/disciple.md > Placeholder
-//! stats > Shroud numbers`: "drains **5 energy per second**; its **own regeneration continues while channelling**").
+//! Energy regeneration, the Shrine's W (`factions/cults/structures/shrine.md > Abilities`, `> Placeholder stats`): it
+//! increases Own Disciples' energy regeneration by +1 per second for 20 seconds (50 energy, radius 4 grid units),
+//! beside the Disciple's own (`factions/cults/units/disciple.md > Placeholder stats > Energy`: MaxEnergy 200; starts at
+//! 50; regenerates 0.5 per second) and Shroud's drain (`factions/cults/units/disciple.md > Placeholder stats > Shroud
+//! numbers`: 5 energy per second, its own regeneration continuing while channelling).
 
 use sc_sim::testing::invariants::Invariants;
 use sc_sim::{Sim, TickInputs};
@@ -16,9 +15,9 @@ const OWN: u32 = 2048;
 const BONUS: u32 = 4096;
 const DRAIN: u32 = 20_480;
 
-/// The plan's acceptance: "W adds 1 energy a second to Disciples for 20 s". A Disciple in the circle regenerates 1.5 a
-/// second from the cast's tick for 320 ticks, 30 points in all, then its own 0.5 again; one outside it, player 2's in it
-/// and a Recruit in it get nothing.
+/// W adds 1 energy a second to Disciples for 20 s. A Disciple in the circle regenerates 1.5 a second from the cast's
+/// tick for 320 ticks, 30 points in all, then its own 0.5 again; one outside it, player 2's in it and a Recruit in it
+/// get nothing.
 #[test]
 fn w_adds_1_a_second_to_the_disciples_in_the_circle_for_20_s() {
     let (mut t, _) = manned(8);
@@ -68,7 +67,7 @@ fn a_disciple_channelling_shroud_under_w_nets_0_5_plus_1_minus_5_a_second() {
     assert_eq!(outside_before - energy(&t, outside), 16 * (DRAIN - OWN), "4.5 a second");
 }
 
-/// The plan's acceptance: "up to MaxEnergy". A Disciple 3,000 units below its 200 (a save edited to it, and its
+/// Energy regeneration goes up to MaxEnergy. A Disciple 3,000 units below its 200 (a save edited to it, and its
 /// Shrine's energy to 200) gets 6,144 in the tick of W, and stops at 200: no further while W lasts.
 #[test]
 fn w_stops_at_the_disciples_max_energy() {

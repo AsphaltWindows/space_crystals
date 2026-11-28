@@ -1,12 +1,12 @@
 //! One Recruit's trips against the design's formula (`factions/cults/units/recruit.md > Gathering > Expected
-//! throughput`): "With a 24 su Silhouette and 8 su reach on each side, a Recruit walks 24 su (6 frames) each way, so a
-//! round trip is 22 frames (6 + 8 mining + 6 + 2 drop-off) ≈ 1.45 SC/s per Recruit." Nothing is tuned to it: the trips
-//! are pinned as measured, and slice M5-L's oracle asserts them.
+//! throughput`): with a 24 su Silhouette and 8 su reach on each side, a Recruit walks 24 su (6 frames) each way, so a
+//! round trip is 22 frames (6 + 8 mining + 6 + 2 drop-off) ≈ 1.45 SC/s per Recruit. Nothing is tuned to it: the trips
+//! are pinned as measured.
 
 use super::*;
 
-/// The design's formula at a gap of `tiles` between the patch and the Storage (plan §3.3 D: "walk = gap − 24 − 16 su,
-/// at 4 su per frame"): the round trip, frames.
+/// The design's formula at a gap of `tiles` between the patch and the Storage (walk = gap − 24 − 16 su, at 4 su per
+/// frame): the round trip, frames.
 fn formula(tiles: u32) -> f32 {
     let walk = (64 * tiles - 24 - 16) as f32;
     2.0 * walk / 4.0 + (MINING + DROP_OFF) as f32
@@ -20,8 +20,8 @@ fn formula(tiles: u32) -> f32 {
 /// centre.)
 const TRIP: [Tick; 3] = [24, 56, 88];
 
-/// Plan §3.3 D's acceptance: "The single-Recruit rates are within ±15% of the formula": 1.45, 0.59 and 0.37 Space
-/// Crystals per second at gaps of 1, 2 and 3 tiles. Measured: 8.3%, 3.6% and 2.3% under.
+/// The single-Recruit rates are within ±15% of the formula: 1.45, 0.59 and 0.37 Space Crystals per second at gaps of 1,
+/// 2 and 3 tiles. Measured: 8.3%, 3.6% and 2.3% under.
 #[test]
 fn one_recruits_rate_follows_the_formula_at_gaps_of_one_to_three_tiles() {
     let table = [1.45, 0.59, 0.37];

@@ -4,10 +4,10 @@
 
 use super::*;
 
-/// Acceptance, "Deploy is unavailable until it completes" (`> Modes`: "**Undeploy is only available once deployment
-/// is complete**"): while the Rig deploys, the gate refuses it a Deploy and an Undeploy alike (`Reject::Deploying`);
-/// deployed, it takes an Undeploy and no Deploy, which its type doesn't do (`Reject::LacksAbility`); undeploying, the
-/// same the other way.
+/// Deploy is unavailable until it completes (`factions/gdo/units/artillery_rig.md > Modes`: Undeploy is only available
+/// once deployment is complete): while the Rig deploys, the gate refuses it a Deploy and an Undeploy alike
+/// (`Reject::Deploying`); deployed, it takes an Undeploy and no Deploy, which its type doesn't do
+/// (`Reject::LacksAbility`); undeploying, the same the other way.
 #[test]
 fn a_deploy_under_way_refuses_another() {
     let mut t = field(RIG, |b| b);
@@ -49,10 +49,10 @@ fn only_a_type_that_deploys_into_it_takes_a_deploy() {
     assert_eq!(current(&t, pk), Some(goal), "the Peacekeeper's Move goes on");
 }
 
-/// Plan decision T87, "immobile by its def", and the model's one rule (`vehicle_deploy::can_take`): the deployed Rig,
-/// which can't move, takes no order that would take it somewhere (`Reject::CannotMove`): a Move, to a point or to an
-/// object, an Attack Move, a Patrol; it takes a Hold, a Stop, an Attack and an Attack Ground. In a selection with a
-/// Peacekeeper, the Peacekeeper alone takes the Move.
+/// Immobile by its def, and the model's one rule (`vehicle_deploy::can_take`): the deployed Rig, which can't move,
+/// takes no order that would take it somewhere (`Reject::CannotMove`): a Move, to a point or to an object, an Attack
+/// Move, a Patrol; it takes a Hold, a Stop, an Attack and an Attack Ground. In a selection with a Peacekeeper, the
+/// Peacekeeper alone takes the Move.
 #[test]
 fn a_unit_that_cant_move_takes_no_order_that_moves_it() {
     let (pk, enemy) = (id(2), id(3));

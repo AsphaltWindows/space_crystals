@@ -1,13 +1,12 @@
-//! A queued deploy (`factions/gdo/units/artillery_rig.md > Modes`: "**Queueable**: Shift-Deploy waits until the
-//! earlier orders are done (e.g. move here, then deploy). Without Shift it replaces the current orders and starts at
-//! once."), and the orders Shift-queued behind one, judged by the gate against the type the unit will be when they run
+//! A queued deploy (`factions/gdo/units/artillery_rig.md > Modes`: Shift-Deploy waits until the earlier orders are done
+//! (e.g. move here, then deploy), and without Shift it replaces the current orders and starts at once), and the orders
+//! Shift-queued behind one, judged by the gate against the type the unit will be when they run
 //! (`systems/mechanics/modes.md > Archetype: Deploy (an order)`, `sc_sim::vehicle_deploy::can_take_queued`).
 
 use super::*;
 
-/// The brief's "move, then Shift-Deploy: it deploys where the move ends": the Rig drives 6 grid units east, an
-/// Artillery Rig all the way; its deploy starts as the Move completes, where the Rig stopped, and 48 frames later it
-/// is deployed there.
+/// Move, then Shift-Deploy: it deploys where the move ends. The Rig drives 6 grid units east, an Artillery Rig all the
+/// way; its deploy starts as the Move completes, where the Rig stopped, and 48 frames later it is deployed there.
 #[test]
 fn a_shift_deploy_after_a_move_deploys_where_the_move_ends() {
     let mut t = field(RIG, |b| b);
@@ -32,8 +31,8 @@ fn a_shift_deploy_after_a_move_deploys_where_the_move_ends() {
     assert_eq!(kind_changes(&t), [(started + FRAMES, UNIT, DEPLOYED)]);
 }
 
-/// "Without Shift it replaces the current orders and starts at once": a Deploy given to a driving Rig, unshifted,
-/// ends its Move.
+/// Without Shift it replaces the current orders and starts at once: a Deploy given to a driving Rig, unshifted, ends
+/// its Move.
 #[test]
 fn a_deploy_without_shift_replaces_the_move() {
     let mut t = field(RIG, |b| b);
@@ -46,8 +45,8 @@ fn a_deploy_without_shift_replaces_the_move() {
     assert!(t.pos(UNIT.0).x < from_home(gu(4.0), 0.0).x, "it stopped well short");
 }
 
-/// `systems/mechanics/modes.md > Archetype: Deploy (an order)`: an order is "checked against the new type", the type
-/// the unit is when it runs. The deployed Rig given a Shift-Undeploy and a Shift-Move in one tick takes both, the Move
+/// `systems/mechanics/modes.md > Archetype: Deploy (an order)`: an order is checked against the new type, the type the
+/// unit is when it runs. The deployed Rig given a Shift-Undeploy and a Shift-Move in one tick takes both, the Move
 /// judged against the mobile Rig it will be; once undeployed, it drives there, nothing dropped.
 #[test]
 fn a_move_shift_queued_behind_an_undeploy_runs_once_it_is_mobile() {

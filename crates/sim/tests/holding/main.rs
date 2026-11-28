@@ -1,6 +1,5 @@
-//! Buildings that hold units (slice M5-F1, plan decision T60; `systems/controls/commands.md > Enter`, its TargetObject
-//! "the structure being entered" since design change 0319; `factions/cults/structures/armory.md > EntranceSide - one
-//! short side (B)`, `factions/cults/structures/armory.md > ExitSide - opposite short side (C)`,
+//! Buildings that hold units (`systems/controls/commands.md > Enter`; `factions/cults/structures/armory.md >
+//! EntranceSide - one short side (B)`, `factions/cults/structures/armory.md > ExitSide - opposite short side (C)`,
 //! `factions/cults/structures/armory.md > InternalRecruitCapacity - 10`, `factions/cults/structures/armory.md > Eject
 //! All`; `factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`), on the Armory, through
 //! the gate, one test binary:
@@ -11,7 +10,7 @@
 //! - `loads`: a Recruit keeps what it carries inside, and out again;
 //! - `saves`: a game with units inside replayed, saved and loaded, and the hash;
 //! - `control`: a Recruit inside still uses its Recruitment Hall's Unit Control, and is an orphaned point once its
-//!   Hall is gone (slice M5-C's lineages).
+//!   Hall is gone.
 //!
 //! Every test runs under the invariants of `TestSim` (no two units overlap, none stands in a footprint but a unit in
 //! the doorway its building let it into), and checks that no reference to a unit that went inside is left behind.

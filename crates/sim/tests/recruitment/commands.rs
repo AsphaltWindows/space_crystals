@@ -19,10 +19,10 @@ fn rally(hall: ObjectId, target: Target) -> Command {
     production(&[hall], ProductionCommand::SetRally(target))
 }
 
-/// Design change 0342 point 2 (`factions/cults/structures/recruitment_hall.md > ObjectInterfaceState[RecruitmentHall]`:
-/// "No cancel: Recruit production can't be cancelled"): a `CancelProduction` finds nothing to cancel at a Hall, before
-/// its first step or with its Recruit in production, and one sent anyway changes nothing: the Recruit comes out in
-/// tick 192, as without it.
+/// No cancel: Recruit production can't be cancelled (`factions/cults/structures/recruitment_hall.md >
+/// ObjectInterfaceState[RecruitmentHall]`): a `CancelProduction` finds nothing to cancel at a Hall, before its first
+/// step or with its Recruit in production, and one sent anyway changes nothing: the Recruit comes out in tick 192, as
+/// without it.
 #[test]
 fn a_hall_refuses_a_cancel() {
     let hall = ObjectId(1);
@@ -60,7 +60,7 @@ fn a_hall_refuses_a_train() {
     assert_eq!(queue(t.sim()).map(|q| q.len()), Some(1));
 }
 
-/// Plan acceptance, the rally point: "Produced Recruits spawn at the hall and move to its rally point"
+/// The rally point: produced Recruits spawn at the hall and move to its rally point
 /// (`factions/cults/structures/recruitment_hall.md > Production Behavior`), C setting it as for every producer.
 #[test]
 fn the_recruits_walk_to_the_rally_point() {
@@ -92,9 +92,8 @@ fn the_recruits_walk_to_the_rally_point() {
     assert!(t.sim().tick() < 2 * FRAMES + 300, "in tick {}", t.sim().tick());
 }
 
-/// Plan acceptance (slice M5-D landed first): a rally point on a Space Crystals patch makes each new Recruit gather
-/// from it (`systems/controls/interface.md > What a rally point makes a new unit do`: the default right-click
-/// command on the target; `factions/cults/units/recruit.md > Gathering`), delivering at the Storage.
+/// A rally point on a Space Crystals patch makes each new Recruit gather from it (`systems/controls/interface.md > What
+/// a rally point makes a new unit do`; `factions/cults/units/recruit.md > Gathering`), delivering at the Storage.
 #[test]
 fn a_rally_on_a_patch_makes_new_recruits_gather() {
     let (hall, patch) = (ObjectId(1), ObjectId(3));

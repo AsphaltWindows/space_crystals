@@ -1,19 +1,19 @@
-//! The bank running out (design change 0329, `factions/cults/units/recruit.md > Repair`: "if the player **runs out of
-//! Space Crystals** mid-repair, the order **ends** (they stop; a free Tunnel repair never runs out)"): the repair is
-//! paid in whole crystals as it goes, the bank never below 0.
+//! The bank running out (`factions/cults/units/recruit.md > Repair`): if the player runs out of Space Crystals
+//! mid-repair, the order ends (they stop; a free Tunnel repair never runs out). The repair is paid in whole crystals as
+//! it goes, the bank never below 0.
 
 use super::*;
 
 /// Where the Recruits' queued Move goes, south of the Armory.
 const AWAY: Vec2 = Vec2::new(736.0, 1300.0);
 
-/// Design change 0329's verification: "With the bank at 0, the repairers stop: the order ends, the bank stays 0, and
-/// Shift-queued orders go on." Two Recruits at work on the Armory at 150 HP, the bank set to 10 crystals and a Move
-/// queued (Shift) for each; the fifth Recruit, far off, ordered to repair it too. The ten crystals pay for 30 HP, a
-/// crystal every 3 HP; at the next crystal, which the bank can't pay, the Repairs end, the far Recruit's on its way
-/// included (**Placeholder (not in the design: whether the repairers on their way stop too)**), the Armory at 180 HP,
-/// the top of the last step paid, and the bank at 0. The queued Moves start the next tick; the far Recruit, which had
-/// nothing queued, stands. Nothing more is restored.
+/// With the bank at 0, the repairers stop: the order ends, the bank stays 0, and Shift-queued orders go on. Two
+/// Recruits at work on the Armory at 150 HP, the bank set to 10 crystals and a Move queued (Shift) for each; the fifth
+/// Recruit, far off, ordered to repair it too. The ten crystals pay for 30 HP, a crystal every 3 HP; at the next
+/// crystal, which the bank can't pay, the Repairs end, the far Recruit's on its way included (**Placeholder (not in the
+/// design: whether the repairers on their way stop too)**), the Armory at 180 HP, the top of the last step paid, and
+/// the bank at 0. The queued Moves start the next tick; the far Recruit, which had nothing queued, stands. Nothing more
+/// is restored.
 #[test]
 fn the_repairs_end_when_the_bank_runs_out_and_the_queued_orders_go_on() {
     let mut sim = at_work(2, 150.0);

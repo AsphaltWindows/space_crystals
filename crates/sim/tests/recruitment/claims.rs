@@ -6,12 +6,12 @@ use sc_sim::{DebugCommand, ObjectId};
 
 use super::*;
 
-/// Plan acceptance, overlapping Halls: "the second takes the freed tiles in the same tick, and its capacity rises"
-/// (`factions/cults/structures/recruitment_hall.md > TileClaiming`: "if multiple halls contest a newly freed tile, the
-/// one that was built first claims it"). Hall 1's area is tiles (5, 5) to (14, 14), Hall 2's (11, 5) to (20, 14):
-/// Hall 1, completed first (Hall 2 is a debug spawn's of tick 1, which recruits from tick 2), has the 40 they share.
-/// Hall 1 gone in tick 50, Hall 2's Recruit gains 100 tiles in tick 50 already. Each Hall's Recruit in production
-/// counts, and Hall 1's goes with it.
+/// Overlapping Halls: the second takes the freed tiles in the same tick, and its capacity rises
+/// (`factions/cults/structures/recruitment_hall.md > TileClaiming`: if multiple halls contest a newly freed tile, the
+/// one that was built first claims it). Hall 1's area is tiles (5, 5) to (14, 14), Hall 2's (11, 5) to (20, 14): Hall
+/// 1, completed first (Hall 2 is a debug spawn's of tick 1, which recruits from tick 2), has the 40 they share. Hall 1
+/// gone in tick 50, Hall 2's Recruit gains 100 tiles in tick 50 already. Each Hall's Recruit in production counts, and
+/// Hall 1's goes with it.
 #[test]
 fn the_second_hall_takes_the_freed_tiles_in_the_same_tick() {
     let (first, second) = (ObjectId(1), ObjectId(2));
@@ -45,10 +45,9 @@ fn the_second_hall_takes_the_freed_tiles_in_the_same_tick() {
     assert_eq!(unit_control(&t, P1), (1, 20));
 }
 
-/// Design change 0341's tie rule on a map: two Halls completed in the same tick, a map's, split the 40 tiles they
-/// share by the nearer centre, 2 columns each (`factions/cults/structures/recruitment_hall.md > TileClaiming`: "each
-/// contested tile goes to the Hall whose centre is nearer"), whoever owns them; and each recruits at its 80 tiles,
-/// 240 ticks a Recruit.
+/// The tie rule on a map: two Halls completed in the same tick, a map's, split the 40 tiles they share by the nearer
+/// centre, 2 columns each (`factions/cults/structures/recruitment_hall.md > TileClaiming`), whoever owns them; and each
+/// recruits at its 80 tiles, 240 ticks a Recruit.
 #[test]
 fn halls_completed_together_split_the_shared_tiles() {
     let (first, second) = (ObjectId(1), ObjectId(2));
@@ -65,11 +64,9 @@ fn halls_completed_together_split_the_shared_tiles() {
     assert_eq!((ticks(&t, first), ticks(&t, second)), (vec![240], vec![240]));
 }
 
-/// Plan acceptance, a destroyed Hall: "its units still in used, its capacity out of available"
-/// (`factions/cults/structures/recruitment_hall.md > On Destruction`: "Surviving units produced by this hall remain on
-/// the field and continue to count toward the global usage sum. Its LocalUnitControlCapacity is removed from the global
-/// sum"). The other Hall recruits by its own usage alone, so the HUD ends over capacity, 23/20. Each Hall's Recruit in
-/// production counts; the lost Hall's goes with it.
+/// A destroyed Hall: its units still in used, its capacity out of available
+/// (`factions/cults/structures/recruitment_hall.md > On Destruction`). The other Hall recruits by its own usage alone,
+/// so the HUD ends over capacity, 23/20. Each Hall's Recruit in production counts; the lost Hall's goes with it.
 #[test]
 fn a_destroyed_halls_recruits_still_count_and_its_capacity_goes() {
     let (lost, kept) = (ObjectId(1), ObjectId(2));
@@ -92,11 +89,9 @@ fn a_destroyed_halls_recruits_still_count_and_its_capacity_goes() {
     assert_eq!(unit_control(&t, P1), (23, 20));
 }
 
-/// Design change 0342 point 4 (`factions/cults/structures/recruitment_hall.md > Production Behavior`: "When the Hall is
-/// at capacity nothing is in production; when capacity frees up (a unit dies), the next Recruit starts from 0"): a
-/// Hall at capacity makes nothing until a unit of its lineage dies; then its production starts from 0% in that tick,
-/// and its usage is 20 again at once. There is no X, before or after (design change 0342: "Recruits can't be
-/// cancelled").
+/// A Hall at capacity makes nothing until a unit of its lineage dies (`factions/cults/structures/recruitment_hall.md >
+/// Production Behavior`); then its production starts from 0% in that tick, and its usage is 20 again at once. There is
+/// no X, before or after: Recruits can't be cancelled.
 #[test]
 fn a_lost_recruit_restarts_a_full_hall() {
     let hall = ObjectId(1);
@@ -127,13 +122,11 @@ fn a_lost_recruit_restarts_a_full_hall() {
     assert_eq!(unit_control(&t, P1), (20, 20));
 }
 
-/// Design change 0344 (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: "Recruits no Hall
-/// produced (placed by a custom map or spawned by a debug command [...]) are orphans from the start: they count in the
-/// global display only, against no Hall"): a Cults unit no Hall made counts its whole cost as orphaned Unit Control;
-/// the Hall recruits up to its capacity all the same, and the HUD shows the sum
-/// (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`: "sum of all LocalUnitControlUsage
-/// across all active Recruitment Halls and orphaned units"), the Hall's Recruit in production included (design change
-/// 0342).
+/// A Cults unit no Hall made (placed by a custom map or spawned by a debug command) is an orphan from the start
+/// (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`): it counts its whole cost as orphaned Unit
+/// Control; the Hall recruits up to its capacity all the same, and the HUD shows the sum
+/// (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`), the Hall's Recruit in production
+/// included.
 #[test]
 fn units_no_hall_made_are_orphaned_points() {
     let hall = ObjectId(1);

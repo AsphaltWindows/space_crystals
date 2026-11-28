@@ -1,14 +1,15 @@
-//! Design change 0458 (`factions/gdo/units/hornet.md > AttackAttributes`): "the missile **bursts at the spot** it flies
-//! to (systems/combat.md > AoEDamage; friendly fire applies), hitting **ground (and underground) objects only**, as an
-//! air-to-ground weapon. If nothing is in the circle, it bursts harmlessly"; "**Damage 45 total over an AoERadius of 32
-//! su**". Its Verification, point by point, with a Hornet landed on its slot among the ground objects.
+//! The Hornet's missile (`factions/gdo/units/hornet.md > AttackAttributes`) bursts at the spot it flies to
+//! (`systems/combat.md > AoEDamage`; friendly fire applies), hitting ground (and underground) objects only, as an
+//! air-to-ground weapon; with nothing in the circle it bursts harmlessly. Its damage is 45 total over an AoERadius of
+//! 32
+//! su. The tests go point by point, with a Hornet landed on its slot among the ground objects.
 
 use sc_sim::math::PI;
 use sc_sim::{Faction, math};
 
 use super::*;
 
-/// "**Damage 45 total over an AoERadius of 32 su**".
+/// Damage 45 total over an AoERadius of 32 su.
 const DAMAGE: f32 = 45.0;
 const RADIUS: f32 = 32.0;
 
@@ -33,11 +34,10 @@ fn burst_hits(t: &TestSim, shooter: u32, tick: Tick) -> Vec<(u32, f32)> {
         .collect()
 }
 
-/// Verification 1: "Order a Hornet to attack a moving Raptor. If the Raptor has left the spot, the missile bursts there
-/// and does at most partial damage". Player 2's Raptor (8) drives off east at its 10 su a frame as player 1's Hornet
-/// (7) is ordered to attack it: the missile flies to the spot the Raptor stood on as it was launched (DoublyDisjointed,
-/// "not homing: the missile flies to where the target was, so it can be dodged") and bursts there, the Raptor long
-/// gone from the circle, unharmed.
+/// Order a Hornet to attack a moving Raptor. If the Raptor has left the spot, the missile bursts there and does at most
+/// partial damage. Player 2's Raptor (8) drives off east at its 10 su a frame as player 1's Hornet (7) is ordered to
+/// attack it: the missile flies to the spot the Raptor stood on as it was launched (it is not homing, so it can be
+/// dodged) and bursts there, the Raptor long gone from the circle, unharmed.
 #[test]
 fn a_missile_at_a_moving_raptor_bursts_where_it_stood() {
     let mut t = field(|builder| {
@@ -78,13 +78,12 @@ fn squat_overlap(r: f32, half: Vec2) -> f32 {
     PI * r * r - 2.0 * cap
 }
 
-/// Verification 2: "Order it to attack a stationary tank square-on. The tank takes about 30 before armor"
-/// (`factions/gdo/units/hornet.md > Placeholder stats`: "roughly 30 to a 64x40 vehicle hit square-on [...] before
-/// armor"). Player 2's Hand of Heaven (2), 64 × 40 su, standing still and facing east, takes player 1's Hornet's (1)
-/// burst on its centre: its share, 45 × the overlap ÷ the circle's area (`systems/combat.md > AoEDamage`), is 33.3
-/// before armour, its effective FullArmor 2 × its overlapped fraction off that, and a blast on its centre counts as
-/// from the front, × 0.75 (`combat::area::strike`). The 30 of the design's note are the share of a damage of 40; 45's
-/// is 33.3.
+/// Order it to attack a stationary tank square-on: the tank takes about 30 before armor
+/// (`factions/gdo/units/hornet.md > Placeholder stats`). Player 2's Hand of Heaven (2), 64 × 40 su, standing still and
+/// facing east, takes player 1's Hornet's (1) burst on its centre: its share, 45 × the overlap ÷ the circle's area
+/// (`systems/combat.md > AoEDamage`), is 33.3 before armour, its effective FullArmor 2 × its overlapped fraction off
+/// that, and a blast on its centre counts as from the front, × 0.75 (`combat::area::strike`). The 30 of the design's
+/// note are the share of a damage of 40; 45's is 33.3.
 #[test]
 fn a_stationary_tank_square_on_takes_about_30_before_armour() {
     let builder = ScenarioBuilder::new(&flat(40, 30))
@@ -115,11 +114,10 @@ fn a_stationary_tank_square_on_takes_about_30_before_armour() {
     assert!((hp - (max - expected)).abs() < 1e-3, "{hp}");
 }
 
-/// Verification 3: "Fire into a clump of infantry. Several take a share, own units included". Four Peacekeepers stand
-/// in a square, 28 su apart centre to centre, player 2's (8 and 9) on one diagonal and player 1's own (10 and 11) on
-/// the other; player 1's Hornet (7) fires at the ground in their middle. The burst takes a share out of each of the
-/// four, the same by symmetry: friendly fire (`systems/combat.md > AoEDamage`: "area damage hits **every** object in
-/// the circle whose domain matches, **whoever owns it**").
+/// Fire into a clump of infantry: several take a share, own units included. Four Peacekeepers stand in a square, 28 su
+/// apart centre to centre, player 2's (8 and 9) on one diagonal and player 1's own (10 and 11) on the other; player
+/// 1's Hornet (7) fires at the ground in their middle. The burst takes a share out of each of the four, the same by
+/// symmetry: friendly fire (`systems/combat.md > AoEDamage`).
 #[test]
 fn a_burst_into_a_clump_of_infantry_hits_several_own_units_included() {
     let c = Vec2::new(800.0, 1150.0);
@@ -147,11 +145,11 @@ fn a_burst_into_a_clump_of_infantry_hits_several_own_units_included() {
     assert_eq!(own, 2, "own units included");
 }
 
-/// Verification 4: "Fire at the ground under an enemy aircraft. The aircraft takes nothing": player 1's Hornet (9)
-/// fires at the ground under player 2's hovering Hornet (7), over player 2's Peacekeeper (8): the burst hits the
-/// Peacekeeper, a ground object, and not the aircraft. An aircraft down on its slot is a ground target, for a
-/// burst as for any weapon (design change 0428 point 1, `combat::object_domain`): player 2's Hornet's burst on the slot
-/// of player 1's landed Hornet (10) hits it, and the Airfield under it.
+/// Fire at the ground under an enemy aircraft: the aircraft takes nothing. Player 1's Hornet (9) fires at the ground
+/// under player 2's hovering Hornet (7), over player 2's Peacekeeper (8): the burst hits the Peacekeeper, a ground
+/// object, and not the aircraft. An aircraft down on its slot is a ground target, for a burst as for any weapon
+/// (`combat::object_domain`): player 2's Hornet's burst on the slot of player 1's landed Hornet (10) hits it, and the
+/// Airfield under it.
 #[test]
 fn a_burst_under_an_aircraft_leaves_it_untouched_but_hits_one_landed() {
     let spot = Vec2::new(1600.0, 1200.0);

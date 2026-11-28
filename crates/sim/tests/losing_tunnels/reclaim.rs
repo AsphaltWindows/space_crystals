@@ -1,11 +1,10 @@
-//! Reclaiming (`factions/syndicate/tunnels.md > Losing Tunnels`, design change 0258 points 3 and 4): "if a Tunnel is
-//! built whose Tunnel Area fully covers a neutral expansion, and that Tunnel's tier meets the expansion's Tier
-//! Requirement, the expansion becomes owned by that Tunnel's owner — the original Syndicate player or an enemy
-//! Syndicate player — and stops decaying"; "**Reclaiming happens** the moment the covering Tunnel ... **finishes**; a
-//! Tunnel under construction reclaims nothing"; "**Partly inside an own Tunnel Area**: until reclaimed, a neutral
-//! expansion still **blocks its cells**: nothing can be built there, and they **count as occupied** for that Tunnel's
-//! Tunnel Space". A reclaimed expansion is hidden again, and an enemy's record of it drops when the enemy sees its
-//! tiles again: through the per-player view, events included.
+//! Reclaiming (`factions/syndicate/tunnels.md > Losing Tunnels`): a Tunnel built whose Tunnel Area fully covers a
+//! neutral expansion, and whose tier meets the expansion's Tier Requirement, takes the expansion over for its owner,
+//! the original Syndicate player or an enemy one, and it stops decaying; this happens the moment the covering Tunnel
+//! finishes, and a Tunnel under construction reclaims nothing. A neutral expansion partly inside an own Tunnel Area
+//! still blocks its cells until reclaimed: nothing can be built there, and they count as occupied for that Tunnel's
+//! Tunnel Space. A reclaimed expansion is hidden again, and an enemy's record of it drops when the enemy sees its tiles
+//! again: through the per-player view, events included.
 
 use sc_sim::targets::TargetView;
 use sc_sim::{Command, DebugCommand, TileProblem, TunnelCommand};
@@ -48,14 +47,13 @@ fn teleport(t: &mut TestSim, id: ObjectId, x: i32, y: i32) {
     assert_eq!(object(t, id).pos, pos);
 }
 
-/// H's Acceptance, "A new Tunnel fully covering a neutral Hideout takes it back at completion, never while a site";
-/// plan, Vision: "A reclaimed one is hidden" and an enemy's record of it drops when the enemy sees its tiles again.
-/// Player 1's Agent builds a Tunnel where its lost one stood. Through the site's 480 ticks the Hideout stays neutral
-/// and decays. In the tick the site completes it is player 1's, at the HP the decay left it, and decays no more: from
-/// the next tick on it regenerates, its Tunnel alive (slice M5-N8, `factions/syndicate/structures/README.md > Tunnel
-/// Expansions`: "1% of MaxHP per second", 0.25 HP a tick of its 400); player 2, whose Guard stands beside it, no
-/// longer sees it, and its record goes at the end of that tick: player 2 knows nothing of it from then on. No event of
-/// that tick names it. Player 1 has no record of its own Hideout.
+/// A new Tunnel fully covering a neutral Hideout takes it back at completion, never while a site; an enemy's record of
+/// a reclaimed one drops when the enemy sees its tiles again. Player 1's Agent builds a Tunnel where its lost one
+/// stood. Through the site's 480 ticks the Hideout stays neutral and decays. In the tick the site completes it is
+/// player 1's, at the HP the decay left it, and decays no more: from the next tick on it regenerates, its Tunnel alive
+/// (`factions/syndicate/structures/README.md > Tunnel Expansions`; 0.25 HP a tick of its 400); player 2, whose Guard
+/// stands beside it, no longer sees it, and its record goes at the end of that tick: player 2 knows nothing of it from
+/// then on. No event of that tick names it. Player 1 has no record of its own Hideout.
 #[test]
 fn a_new_tunnel_over_a_neutral_hideout_takes_it_back_at_completion_never_while_a_site() {
     let (mut t, fell) = lost();
@@ -96,11 +94,11 @@ fn a_new_tunnel_over_a_neutral_hideout_takes_it_back_at_completion_never_while_a
     );
 }
 
-/// Plan, Vision: "an enemy's record of it drops when the enemy sees its tiles again", and the design's "the original
-/// Syndicate player or an enemy Syndicate player": player 2's Agent builds a Tunnel over player 1's lost Hideout. Player
-/// 1, whose Tunnel's sight lingered over the Hideout as it fell, remembers it neutral; out of its sight when player 2's
-/// Tunnel takes it, it remembers it as it last saw it, neutral at its last-known HP, until a unit of its own sees its
-/// tiles again: then the record goes, and player 1 knows nothing of it. No event tells player 1 anything meanwhile.
+/// An enemy's record of it drops when the enemy sees its tiles again, and the original owner may be an enemy Syndicate
+/// player: player 2's Agent builds a Tunnel over player 1's lost Hideout. Player 1, whose Tunnel's sight lingered over
+/// the Hideout as it fell, remembers it neutral; out of its sight when player 2's Tunnel takes it, it remembers it as
+/// it last saw it, neutral at its last-known HP, until a unit of its own sees its tiles again: then the record goes,
+/// and player 1 knows nothing of it. No event tells player 1 anything meanwhile.
 #[test]
 fn an_enemys_tunnel_takes_it_and_the_old_owner_forgets_it_once_it_sees_its_tiles() {
     let (mut t, fell) = lost();
@@ -144,11 +142,10 @@ fn an_enemys_tunnel_takes_it_and_the_old_owner_forgets_it_once_it_sees_its_tiles
     assert_eq!(named, []);
 }
 
-/// H's Acceptance, "One covering it partly leaves it neutral. It then blocks its cells (F's placement) and counts as
-/// occupied (B's Tunnel Space)": player 1's Agent builds a Tunnel whose Tier 1 area takes the Hideout's east column
-/// only. At completion the Hideout stays neutral and keeps decaying. Its two cells in the new Tunnel's region count as
-/// occupied: player 1's Tunnel Space is ⌊(48 + 46) / 4⌋ = 23, not 24. And it blocks its cells: a Tunnel ghost over
-/// them shows them taken by a structure (the surface rule, design change 0240).
+/// One covering it partly leaves it neutral. It then blocks its cells and counts as occupied for Tunnel Space: player
+/// 1's Agent builds a Tunnel whose Tier 1 area takes the Hideout's east column only. At completion the Hideout stays
+/// neutral and keeps decaying. Its two cells in the new Tunnel's region count as occupied: player 1's Tunnel Space is
+/// ⌊(48 + 46) / 4⌋ = 23, not 24. And it blocks its cells: a Tunnel ghost over them shows them taken by a structure.
 #[test]
 fn a_tunnel_covering_it_partly_leaves_it_neutral_blocking_its_cells_and_taking_tunnel_space() {
     let (mut t, _) = lost();

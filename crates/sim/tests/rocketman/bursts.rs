@@ -1,7 +1,7 @@
-//! Design change 0445's Verification (answering Q0173): the Rocketman's missiles, normal and locked, burst as
-//! area damage (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`: "Damage **40** total over an
-//! AoERadius of **32 su**", `systems/combat.md > AoEDamage`), keeping the domain of what they were fired at. Units are
-//! spawned directly, with auto-targeting off, so that nobody fights but on orders.
+//! The Rocketman's missiles, normal and locked, burst as area damage (`factions/gdo/units/rocketman.md >
+//! AttackAttributes (normal attack)`: Damage 40 total over an AoERadius of 32 su; `systems/combat.md > AoEDamage`),
+//! keeping the domain of what they were fired at. Units are spawned directly, with auto-targeting off, so that nobody
+//! fights but on orders.
 
 use std::collections::BTreeMap;
 
@@ -39,8 +39,8 @@ fn struck(t: &TestSim, tick: Tick, shooter: u32) -> BTreeMap<u32, f32> {
         .collect()
 }
 
-/// "Rocketmen fire at a tight clump of enemy infantry: several take damage per missile; own infantry next to the target
-/// take some too." Player 1's two Rocketmen (1, 2) attack player 2's Militant (3) in the middle of a clump of five, the
+/// Rocketmen fire at a tight clump of enemy infantry: several take damage per missile; own infantry next to the target
+/// take some too. Player 1's two Rocketmen (1, 2) attack player 2's Militant (3) in the middle of a clump of five, the
 /// others (4 to 7) 26 su off it each way, their 24 su boxes 2 su apart, and player 1's own Peacekeeper (8) stands at
 /// the clump's corner, diagonally next to the target. Each missile lands on the target's spot, and its burst hits every
 /// one of the five, and the Peacekeeper: friendly fire, as all area damage. The Rocketmen, 280 su off, take nothing.
@@ -79,11 +79,10 @@ fn a_missile_into_a_clump_of_infantry_hits_several_and_own_infantry_too() {
     }
 }
 
-/// "A missile fired at a Sparrow that flies on bursts harmlessly; a ground unit under that spot is not hit." Player 2's
+/// A missile fired at a Sparrow that flies on bursts harmlessly; a ground unit under that spot is not hit. Player 2's
 /// Sparrow (2) flies south past player 1's Rocketman (1), in its Range, and the Rocketman attacks it: its missile flies
-/// to where the Sparrow was at the end of Aiming and bursts there, in the air, the domain of what it was fired at,
-/// with the Sparrow long gone. Player 2's Militant (3), spawned on that spot as the missile flies, is not hit: nothing
-/// is.
+/// to where the Sparrow was at the end of Aiming and bursts there, in the air, the domain of what it was fired at, with
+/// the Sparrow long gone. Player 2's Militant (3), spawned on that spot as the missile flies, is not hit: nothing is.
 #[test]
 fn a_missile_at_a_sparrow_that_flies_on_bursts_harmlessly() {
     let mut t = field(30, 20)
@@ -122,10 +121,10 @@ fn a_missile_at_a_sparrow_that_flies_on_bursts_harmlessly() {
     assert_eq!(hits.count(), 0, "harmless: nothing is hit");
 }
 
-/// "A locked missile on a Sparrow flying in a group of Sparrows damages the neighbours in the 32 su radius." Player 2's
+/// A locked missile on a Sparrow flying in a group of Sparrows damages the neighbours in the 32 su radius. Player 2's
 /// three Sparrows (2 to 4) circle side by side, spawned 44 su apart, and player 1's Rocketman (1) locks onto the middle
-/// one. Its locked missile bursts on it, a whole burst (all of its 40 × 40 inside the circle), and the neighbours, whose
-/// near edges lie within the 32 su, take their smaller shares in the same tick; nothing on the ground is hit.
+/// one. Its locked missile bursts on it, a whole burst (all of its 40 × 40 inside the circle), and the neighbours,
+/// whose near edges lie within the 32 su, take their smaller shares in the same tick; nothing on the ground is hit.
 #[test]
 fn a_locked_missile_on_a_sparrow_in_a_group_hits_its_neighbours() {
     let mut t = field(30, 20)

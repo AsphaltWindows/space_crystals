@@ -62,10 +62,9 @@ fn launched() -> (TestSim, ObjectId) {
     (t, prism)
 }
 
-/// "Orders given during the 4 s launch/unfold are **held** (last one wins)" (design change 0434 point 3): a thrust
-/// given while the Prism rises and unfolds waits in its queue, the Prism holding still and its charges unspent, and a
-/// second one without Shift replaces it; it starts in the tick after the unfold's last, and the burst moves the Prism
-/// its 3 grid units toward the point.
+/// Orders given during the 4 s launch/unfold are held (last one wins): a thrust given while the Prism rises and unfolds
+/// waits in its queue, the Prism holding still and its charges unspent, and a second one without Shift replaces it; it
+/// starts in the tick after the unfold's last, and the burst moves the Prism its 3 grid units toward the point.
 #[test]
 fn a_thrust_given_while_it_launches_is_held_and_runs_once_it_has_unfolded() {
     let (mut t, prism) = launched();

@@ -1,13 +1,14 @@
-//! Its energy (`factions/cults/units/prayer_mobile.md > Placeholder stats`: "Energy: MaxEnergy 200; starts at 50;
-//! regenerates 0.5 per second"; "**Inspire** [...] 75 energy"; "**Suppress** [...] 100 energy").
+//! Its energy (`factions/cults/units/prayer_mobile.md > Placeholder stats`): MaxEnergy 200; starts at 50; regenerates
+//! 0.5 per second; Inspire costs 75 energy, Suppress 100.
 
 use super::*;
 
-/// The plan's acceptance: "it starts at 50, neither affordable at first, Inspire affordable after
-/// 50 s". A Prayer-mobile in the game from tick 0 has 50, and the gate refuses both R and F
-/// (`Reject::NotEnoughEnergy`); it gains 1/32 of a point a tick, so it has Inspire's 75 at the end of tick 800, 50 s
-/// in, when the gate takes R and still refuses F, and Suppress's 100 at the end of tick 1600, 100 s in. It stops at
-/// its MaxEnergy of 200, 300 s in.
+/// It starts at 50, neither ability affordable at first, Inspire affordable after 50 s. A Prayer-mobile in the game
+/// from
+/// tick 0 has 50, and the gate refuses both R and F (`Reject::NotEnoughEnergy`); it gains 1/32 of a point a tick, so it
+/// has Inspire's 75 at the end of tick 800, 50 s in, when the gate takes R and still refuses F, and Suppress's 100 at
+/// the
+/// end of tick 1600, 100 s in. It stops at its MaxEnergy of 200, 300 s in.
 #[test]
 fn it_starts_at_50_inspires_after_50_s_and_suppresses_after_100_s() {
     let mut t = versus(Faction::Cults, 16, 10)

@@ -1,9 +1,7 @@
-//! Acceptance, **Turning** and **Behind it**: "a 90° turn at full speed follows a 64 su arc, within 2
-//! su"; "ordered to a point behind it, it loops forward and never turns in place" (`systems/units.md >
-//! FixedTurnRadiusMovement`: "Unit cannot turn in place. Turns at a fixed minimum radius regardless of speed"), and
-//! design change 0353's Verification: "a Seeker ordered just behind itself loops forward" (`systems/units.md >
-//! UnitCollision > Ground Collision > Who yields > Vehicles`: "a point inside its turning circle (e.g. just behind
-//! it) is reached by a **forward loop**").
+//! Turning and Behind it: a 90° turn at full speed follows a 64 su arc, within 2 su; ordered to a point behind it, it
+//! loops forward and never turns in place (`systems/units.md > FixedTurnRadiusMovement`: the unit cannot turn in place
+//! and turns at a fixed minimum radius regardless of speed), and a point inside its turning circle (e.g. just behind
+//! it) is reached by a forward loop (`systems/units.md > UnitCollision > Ground Collision > Who yields > Vehicles`).
 
 use super::*;
 
@@ -74,9 +72,9 @@ fn ordered_to_a_point_behind_it_a_seeker_loops_forward() {
     assert!(farthest > RADIUS, "a loop, {farthest} su out");
 }
 
-/// Design change 0353's Verification: "a Seeker ordered just behind itself loops forward". A point 60 su behind its
-/// centre, a little to its right, and one inside its turning circle on its right (it can't turn onto it: it drives on
-/// until it can, `movement/wheeled.rs`): it reaches both by a forward loop.
+/// A Seeker ordered just behind itself loops forward. A point 60 su behind its centre, a little to its right, and one
+/// inside its turning circle on its right (it can't turn onto it: it drives on until it can, `movement/wheeled.rs`): it
+/// reaches both by a forward loop.
 #[test]
 fn a_seeker_ordered_just_behind_itself_or_inside_its_circle_loops_forward() {
     for goal_from_start in [Vec2::new(-60.0, 10.0), Vec2::new(10.0, 40.0)] {

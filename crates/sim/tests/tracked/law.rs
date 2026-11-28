@@ -1,17 +1,17 @@
-//! The tread law at speed (design change 0417, `systems/units.md > SpeedTurnRadiusMovement > The turning law`):
-//! "maxTurnRate = SpinRate × (1 − |v| ÷ MaxSpeed)", on a tightest radius of "(TrackWidth ÷ 2) × |v| ÷ (MaxSpeed −
-//! |v|)"; the Reverse order, "the same law with the speed's size |v|; reverse is capped at ReverseMaxSpeed".
+//! The tread law at speed (`systems/units.md > SpeedTurnRadiusMovement > The turning law`): maxTurnRate = SpinRate × (1
+//! − |v| ÷ MaxSpeed), on a tightest radius of (TrackWidth ÷ 2) × |v| ÷ (MaxSpeed − |v|); the Reverse order uses the
+//! same law with the speed's size |v|, and reverse is capped at ReverseMaxSpeed.
 
 use sc_sim::{MoveStatus, SpawnAt, Vec2};
 
 use super::{BACK, HAND, P1, TOP, about, centre, done, facing, flat, move_to, rate, reverse_to, step, turns};
 
-/// Design change 0417's Verification: "At full speed, ordered to a point 90° to its side, it first slows, then turns;
-/// it never turns while at MaxSpeed. At half speed its tightest circle has a radius of about 15 su; at 4 su/frame
-/// about 60 su." Driving east at 5 su a tick, it is sent to a point 640 su due south of where it is. It brakes, and
-/// turns from its first tick below MaxSpeed, by the law at each tick's speed: at full lock its moves lie on the law's
-/// circle for their speed, `15 × v ÷ (5 − v)` su, 60 su at 4 su a tick (and 15 at half speed, 2.5 su a tick, which a
-/// turn from full speed doesn't slow to: `movement/tracked/tests.rs`). It never turns at MaxSpeed, and gets there.
+/// At full speed, ordered to a point 90° to its side, it first slows, then turns; it never turns while at MaxSpeed. At
+/// half speed its tightest circle has a radius of about 15 su; at 4 su/frame about 60 su. Driving east at 5 su a tick,
+/// it is sent to a point 640 su due south of where it is. It brakes, and turns from its first tick below MaxSpeed, by
+/// the law at each tick's speed: at full lock its moves lie on the law's circle for their speed, `15 × v ÷ (5 − v)` su,
+/// 60 su at 4 su a tick (and 15 at half speed, 2.5 su a tick, which a turn from full speed doesn't slow to:
+/// `movement/tracked/tests.rs`). It never turns at MaxSpeed, and gets there.
 #[test]
 fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
     let mut t = flat(40, 20).spawn(HAND, Some(P1), SpawnAt::Point(centre(1, 4))).start();
@@ -79,10 +79,10 @@ fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
     );
 }
 
-/// Design change 0417's Verification: "Reverse order: it backs up at no more than 2.5 su/frame and turns by the same
-/// law" (W, `systems/controls/commands.md > Reverse`). Facing east, reversed to a point behind it and to its side, it
-/// backs up, its back leading, speeding up by its Acceleration to ReverseMaxSpeed and no faster, turning by at most the
-/// law's rate at each tick's speed, and gets there facing roughly away from it.
+/// Reverse order: it backs up at no more than 2.5 su/frame and turns by the same law (`systems/controls/commands.md >
+/// Reverse`). Facing east, reversed to a point behind it and to its side, it backs up, its back leading, speeding up by
+/// its Acceleration to ReverseMaxSpeed and no faster, turning by at most the law's rate at each tick's speed, and gets
+/// there facing roughly away from it.
 #[test]
 fn reversed_it_backs_up_at_two_and_a_half_at_most_and_turns_by_the_same_law() {
     let mut t = flat(30, 14)

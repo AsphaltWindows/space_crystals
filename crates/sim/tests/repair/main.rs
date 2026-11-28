@@ -1,5 +1,4 @@
-//! Repair (slice M5-N8, plan decision T83; `factions/cults/units/recruit.md > Repair`,
-//! `factions/syndicate/units/agent.md > Repair`; design changes 0321, 0325, 0328, 0329 and 0360) and the Tunnel
+//! Repair (`factions/cults/units/recruit.md > Repair`, `factions/syndicate/units/agent.md > Repair`) and the Tunnel
 //! expansions' regeneration (`factions/syndicate/structures/README.md > Tunnel Expansions`), through the gate. No
 //! command deals damage on demand: a test damages its target in a state dump of the game ([`damaged`]) and plays on
 //! from it, a tick at a time ([`step`]). One test binary:
@@ -8,14 +7,13 @@
 //! - `bank`: the bank running out ends the Repairs, those of the Recruits on their way too, the bank at 0 and the HP
 //!   where its last crystal took it, and the queued orders go on; a Repair given with no crystals ends at work,
 //!   restoring nothing;
-//! - `agents`: an Agent repairs its Tunnel for free at its construction's rate, at Tier 1 and Tier 2 (design change
-//!   0328), and a Laser Turret from 150 to 300 HP in 80 frames for 25 crystals, lowered or raised, the repair never
-//!   raising it; a turret whose Tunnel is lost, neutral, no more;
+//! - `agents`: an Agent repairs its Tunnel for free at its construction's rate, at Tier 1 and Tier 2, and a Laser
+//!   Turret from 150 to 300 HP in 80 frames for 25 crystals, lowered or raised, the repair never raising it; a turret
+//!   whose Tunnel is lost, neutral, no more;
 //! - `refusals`: the gate's: a building at full HP, a site, an enemy's building, infantry, a unit that repairs nothing,
 //!   an expansion; of a group, each unit that repairs the target takes the order, the others keep theirs;
 //! - `regeneration`: a damaged Hideout back to full at 1% of its MaxHP a second, under fire too, and not once its
-//!   Tunnel is gone; the Laser Turret, which is repaired, regenerates nothing.
-//!
+//!   Tunnel is gone; the Laser Turret, which is repaired, regenerates nothing;
 //! - `vehicles`: one Recruit repairs a Seeker from 60 to 120 HP in 80 frames and two in 40, 19 Space
 //!   Crystals either way, by the Chop Shop's recipe.
 //!
@@ -54,8 +52,8 @@ const MILITANT: u32 = 8;
 const ENEMY_ARMORY: u32 = 9;
 /// Player 1's bank in [`cults`], Space Crystals.
 const BANK: u32 = 1000;
-/// What a Recruit at work on an Armory restores in a tick: its 300 HP in half its 480 frames (design change 0321:
-/// "two Recruits repair an Armory from 150 to 300 HP in 60 frames").
+/// What a Recruit at work on an Armory restores in a tick: its 300 HP in half its 480 frames (two Recruits repair an
+/// Armory from 150 to 300 HP in 60 frames).
 const ARMORY_RATE: f32 = 1.25;
 
 // The objects of [`syndicate`], by id.

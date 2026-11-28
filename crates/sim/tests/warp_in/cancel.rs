@@ -1,13 +1,12 @@
-//! Cancel Warp In (`factions/colonists/economy.md > Cancel Warp In`): 75% of the cost refunded and the Beacon
-//! back with the fraction of its HP, and the cancel going to every transforming object
-//! it names (plan decision T22).
+//! Cancel Warp In (`factions/colonists/economy.md > Cancel Warp In`): 75% of the cost refunded and the Beacon back with
+//! the fraction of its HP, and the cancel going to every transforming object it names.
 
 use super::*;
 
-/// The plan's acceptance, "Cancel" (`> Cancel Warp In`: "Cancelling refunds 75% of the building's resource cost
-/// (rounded down), and the structure reverts to being a normal, fully-functional Beacon (no HP/Shields loss)"): 75
-/// → 56, 250 → 187 (the Robo Portal's cost since design change 0167), 150 → 112 ([`Refund::Ready`]). The Beacon
-/// returns on its old tiles, at its full 120 HP, the same object, and can warp in again.
+/// Cancelling refunds 75% of the building's resource cost, rounded down, and the structure reverts to being a normal,
+/// fully-functional Beacon, with no HP/Shields loss (`> Cancel Warp In`): 75 → 56, 250 → 187 (the Robo Portal's cost),
+/// 150 → 112 ([`Refund::Ready`]). The Beacon returns on its old tiles, at its full 120 HP, the same object, and can
+/// warp in again.
 #[test]
 fn a_cancel_refunds_75_percent_and_the_beacon_returns() {
     for (b, refund) in BUILDINGS.into_iter().zip([56, 187, 112]) {
@@ -40,9 +39,9 @@ fn a_cancel_refunds_75_percent_and_the_beacon_returns() {
     }
 }
 
-/// Design change 0111 ("current_after = max(1, original_max × current_before ÷ max_before)"): a damaged building
-/// being warped in returns to a Beacon with the fraction of its HP it had: player 2's Peacekeeper 6 shoots the
-/// warping Robo Portal, which is cancelled later.
+/// A damaged building being warped in returns to a Beacon with the fraction of its HP it had, current_after = max(1,
+/// original_max × current_before ÷ max_before): player 2's Peacekeeper 6 shoots the warping Robo Portal, which is
+/// cancelled later.
 #[test]
 fn a_cancel_keeps_the_fraction_of_hp() {
     let mut t = shot_at();
@@ -56,9 +55,9 @@ fn a_cancel_keeps_the_fraction_of_hp() {
     assert!((o.hp.unwrap() - 120.0 * fraction).abs() < 1e-3, "{:?}", o.hp);
 }
 
-/// Design change 0111's Verification for a Warp In: "Cancel a Warp In at 50% HP → Beacon 60/120"; "Cancel a nearly
-/// dead transforming object: it survives at ≥ 1 HP". A game saved with the Robo Portal on Beacon 1 a quarter warped
-/// in (MaxHP 240) is given 120 HP, or half an HP, and cancelled.
+/// Cancel a Warp In at 50% HP: Beacon 60/120; cancel a nearly dead transforming object: it survives at ≥ 1 HP. A game
+/// saved with the Robo Portal on Beacon 1 a quarter warped in (MaxHP 240) is given 120 HP, or half an HP, and
+/// cancelled.
 #[test]
 fn a_cancel_at_half_hp_leaves_a_beacon_at_60_and_a_nearly_dead_one_alive() {
     let mut t = base().start();
@@ -84,9 +83,9 @@ fn a_cancel_at_half_hp_leaves_a_beacon_at_60_and_a_nearly_dead_one_alive() {
     }
 }
 
-/// `ConstructionCommand::CancelTransform` goes to every transforming object it names (plan decision T22), in id
-/// order, and to nothing else: a Beacon or a Generator among them is left alone; with nothing transforming it is
-/// refused ([`Reject::NotTransforming`]), and anyone else's object refuses it ([`Reject::NotOwned`]).
+/// `ConstructionCommand::CancelTransform` goes to every transforming object it names, in id order, and to nothing else:
+/// a Beacon or a Generator among them is left alone; with nothing transforming it is refused
+/// ([`Reject::NotTransforming`]), and anyone else's object refuses it ([`Reject::NotOwned`]).
 #[test]
 fn a_cancel_goes_to_every_transforming_object_named() {
     let mut t = base().start();

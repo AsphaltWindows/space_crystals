@@ -1,6 +1,6 @@
-//! The Riot Shield keeps the unit's orders (design changes 0150 and 0151, `factions/gdo/units/peacekeeper.md >
-//! Riot Shield > Orders are kept`): an Attack follows its target behind the shield and resumes once it is down, an
-//! AttackMove only moves, and the queue stays as it was.
+//! The Riot Shield keeps the unit's orders (`factions/gdo/units/peacekeeper.md > Riot Shield > Orders are kept`): an
+//! Attack follows its target behind the shield and resumes once it is down, an AttackMove only moves, and the queue
+//! stays as it was.
 
 use super::*;
 
@@ -11,13 +11,12 @@ fn orders_of(t: &TestSim, id: u32) -> (Option<OrderKind>, Vec<OrderKind>) {
     (current, orders.queue.iter().map(|order| order.kind).collect())
 }
 
-/// Design change 0150 (`> Riot Shield > Orders are kept`): raising the shield is a mode switch, not an order. An
-/// explicit Attack is on hold behind it: "while the shield is up it follows the target [...]; when the shield is
-/// lowered it **resumes attacking** that target" (0150's Verification: "it stops firing and follows the target;
-/// lower it: it shoots that target again"). Raised while still aiming, nothing is fired (`systems/combat.md >
-/// Aiming`: interruptible); raised while reloading, the shot fired before stays the only one. The Guard walks past
-/// it, and the Peacekeeper follows it with the Attack still its order and nothing engaged; lowered in tick 300, it
-/// engages the Guard again and hits it.
+/// Raising the shield is a mode switch, not an order (`> Riot Shield > Orders are kept`). An explicit Attack is on hold
+/// behind it: while the shield is up it follows the target, and when the shield is lowered it resumes attacking that
+/// target (it stops firing and follows the target; lower it: it shoots that target again). Raised while still aiming,
+/// nothing is fired (`systems/combat.md > Aiming`: interruptible); raised while reloading, the shot fired before stays
+/// the only one. The Guard walks past it, and the Peacekeeper follows it with the Attack still its order and nothing
+/// engaged; lowered in tick 300, it engages the Guard again and hits it.
 #[test]
 fn an_attack_behind_a_raised_shield_follows_the_target_and_resumes_once_lowered() {
     for (raised, early) in [(3, vec![]), (8, vec![(4, 9.0)])] {
@@ -67,10 +66,10 @@ fn an_attack_behind_a_raised_shield_follows_the_target_and_resumes_once_lowered(
     }
 }
 
-/// Design change 0150 for AttackMove: "while the shield is up it only moves; once lowered it engages along the way
-/// again". A Peacekeeper attack-moves past a Guard on Hold Position (which can't reach it) with its shield raised: it
-/// walks on without engaging; lowered in tick 120 with the Guard in sight and on its leash, it engages the Guard and
-/// hits it, still on its AttackMove.
+/// For AttackMove, while the shield is up it only moves; once lowered it engages along the way again. A Peacekeeper
+/// attack-moves past a Guard on Hold Position (which can't reach it) with its shield raised: it walks on without
+/// engaging; lowered in tick 120 with the Guard in sight and on its leash, it engages the Guard and hits it, still on
+/// its AttackMove.
 #[test]
 fn an_attack_move_behind_a_raised_shield_only_moves_and_engages_once_lowered() {
     let mut t = spawned(
@@ -96,9 +95,9 @@ fn an_attack_move_behind_a_raised_shield_only_moves_and_engages_once_lowered() {
     assert_eq!(orders_of(&t, 1).0, Some(OrderKind::AttackMove(destination)));
 }
 
-/// Design changes 0150 and 0151 (`> Riot Shield > Orders are kept`, `> Not queueable`): toggling the shield never
-/// touches the command queue, and nothing of it enters the queue. A Peacekeeper walking with a Move, a queued Attack
-/// and a queued Move has the same orders after each of a raise, a lowering and a raise again, and its walk goes on.
+/// Toggling the shield never touches the command queue, and nothing of it enters the queue (`> Riot Shield > Orders are
+/// kept`, `> Not queueable`). A Peacekeeper walking with a Move, a queued Attack and a queued Move has the same orders
+/// after each of a raise, a lowering and a raise again, and its walk goes on.
 #[test]
 fn toggling_the_shield_keeps_the_queue() {
     let mut t = spawned(

@@ -1,7 +1,6 @@
-//! The exit doorway (`core/entities.md > Structure Type > Exit Doorway`, design changes 0080 and 0086): a produced
-//! unit appears half inside its Barracks at the middle of side B and walks out. The doorway is the one place where a
-//! unit overlaps a structure, and only on its way out. And a Barracks destroyed in combat while a unit walks out of it
-//! (the Director's reading, slice A2a).
+//! The exit doorway (`core/entities.md > Structure Type > Exit Doorway`): a produced unit appears half inside its
+//! Barracks at the middle of side B and walks out. The doorway is the one place where a unit overlaps a structure, and
+//! only on its way out. And a Barracks destroyed in combat while a unit walks out of it.
 
 use sc_sim::mover::Locomotion;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -14,8 +13,8 @@ use super::doors::{DOOR, OUTSIDE, door_of, exit_of, produced, queue, rally, run_
 use super::queue::crystals;
 use super::{BARRACKS, P1, P2, PK, at, base, flat, production, tile};
 
-/// Design change 0080's Verification 1: "Queue 5 Peacekeepers at a Barracks with open ground in front of side B.
-/// Each one appears half inside the right end and walks out."
+/// Queue 5 Peacekeepers at a Barracks with open ground in front of side B: each one appears half inside the right end
+/// and walks out.
 #[test]
 fn five_units_appear_half_inside_the_exit_side_and_walk_out() {
     let mut t = base().start();
@@ -59,9 +58,8 @@ fn five_units_appear_half_inside_the_exit_side_and_walk_out() {
     }
 }
 
-/// `> Exit Doorway` in all 8 orientations (plan acceptance: "Units leave on the correct side in all 8
-/// orientations"): the unit appears on the middle of side B, wherever that faces, faces out, walks straight out
-/// with no rally point and stops touching the side; with one, it walks there.
+/// `> Exit Doorway` in all 8 orientations: the unit appears on the middle of side B, wherever that faces, faces out,
+/// walks straight out with no rally point and stops touching the side; with one, it walks there.
 #[test]
 fn units_leave_through_side_b_in_all_eight_orientations() {
     // The Barracks at tile (12, 6): 3 × 2 unturned (x 768..960, y 384..512), 2 × 3 on its side (x 768..896,
@@ -119,9 +117,8 @@ fn units_leave_through_side_b_in_all_eight_orientations() {
     }
 }
 
-/// Plan acceptance: the units come out "even when 10 earlier units with no rally crowd the exit, and the
-/// invariant harness finds no overlap". Design change 0080, point 4: "Own idle units outside step aside for the
-/// unit walking out".
+/// The units come out even when 10 earlier units with no rally crowd the exit, and the invariant harness finds no
+/// overlap. Own idle units outside step aside for the unit walking out.
 #[test]
 fn a_crowd_of_idle_units_in_front_of_the_doorway_makes_way() {
     let mut t = base().start();
@@ -147,8 +144,7 @@ fn a_crowd_of_idle_units_in_front_of_the_doorway_makes_way() {
     assert!(far < 200.0, "they stay around the doorway: {far}");
 }
 
-/// Design change 0080's Verification 4: "Stand an own idle unit in front of side B. It steps aside when the new
-/// unit comes out."
+/// Stand an own idle unit in front of side B: it steps aside when the new unit comes out.
 #[test]
 fn an_own_idle_unit_in_front_of_the_doorway_steps_aside() {
     let mut t = base().spawn(PK, Some(P1), at(716.0, 320.0)).start();
@@ -165,8 +161,8 @@ fn an_own_idle_unit_in_front_of_the_doorway_steps_aside() {
     assert_eq!((t.pos(unit.0), exit_of(t.sim(), unit)), (OUTSIDE, None));
 }
 
-/// Design change 0080's Verification 2: "Park one enemy Peacekeeper right in front of side B. The next produced
-/// unit still appears in the doorway and attacks it." One enemy unit never stops production for good.
+/// Park one enemy Peacekeeper right in front of side B: the next produced unit still appears in the doorway and attacks
+/// it. One enemy unit never stops production for good.
 #[test]
 fn an_enemy_in_front_of_the_doorway_is_shot_from_inside_it() {
     let mut t = base().spawn(PK, Some(P2), at(716.0, 320.0)).start();
@@ -267,8 +263,8 @@ fn a_unit_plans_its_way_out_of_the_footprint_to_a_rally_point_behind_the_buildin
     }
 }
 
-/// "Once the unit is fully out, it can't re-enter that space": a unit sent back through its Barracks walks round
-/// it, and one sent onto it stops at the wall.
+/// Once the unit is fully out, it can't re-enter that space: a unit sent back through its Barracks walks round it, and
+/// one sent onto it stops at the wall.
 #[test]
 fn a_unit_that_is_out_cannot_go_back_in() {
     let mut t = base().start();
@@ -374,11 +370,11 @@ fn destroyed_while_walking_out(rally_point: Option<Vec2>) -> (TestSim, ObjectId,
     (t, unit, gone)
 }
 
-/// `> Exit Doorway`, point 2: "the unit then walks out toward its RallyPoint (or straight out of the exit side if
-/// there is none)". It doesn't say what happens when the building is destroyed meanwhile; the Director's reading
-/// (slice A2a): a unit walking out with no goal stands where it is, as one that has walked out does. A unit with no
-/// rally point, whose Barracks is destroyed as it walks out, comes to rest in that tick, part way out, and stays there,
-/// idle, for the 100 ticks after, every invariant holding in each (I7: a unit without a goal is at rest).
+/// `> Exit Doorway`: the unit walks out toward its RallyPoint (or straight out of the exit side if there is none). The
+/// design doesn't say what happens when the building is destroyed meanwhile; the reading built: a unit walking out with
+/// no goal stands where it is, as one that has walked out does. A unit with no rally point, whose Barracks is destroyed
+/// as it walks out, comes to rest in that tick, part way out, and stays there, idle, for the 100 ticks after, every
+/// invariant holding in each (I7: a unit without a goal is at rest).
 #[test]
 fn a_unit_walking_out_with_no_rally_point_stands_when_its_barracks_is_destroyed() {
     let (mut t, unit, gone) = destroyed_while_walking_out(None);

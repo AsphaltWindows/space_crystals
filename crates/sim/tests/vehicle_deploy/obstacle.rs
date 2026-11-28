@@ -1,14 +1,12 @@
-//! A unit that deploys or has deployed is "a fixed obstacle that never yields" (`m6-plan.md > GA`;
-//! `systems/units.md > UnitCollision`: units that can't move never yield): it has an order while it deploys, and
-//! deployed its type can't move (plan decision T87), so it takes no sidestep (`movement::yielding::can_yield`) and no
-//! idle push (`movement::separate`).
+//! A unit that deploys or has deployed is a fixed obstacle that never yields (`systems/units.md > UnitCollision`: units
+//! that can't move never yield): it has an order while it deploys, and deployed its type can't move, so it takes no
+//! sidestep (`movement::yielding::can_yield`) and no idle push (`movement::separate`).
 
 use super::*;
 use sc_sim::TilePos;
 
-/// Acceptance, "Deployed, it never yields: a friendly unit goes round it": a Peacekeeper of the Rig's owner, sent from
-/// 3 grid units west of it to 3 east, straight through it, gets there round it; the Rig doesn't move a hair, any
-/// frame.
+/// Deployed, it never yields: a friendly unit goes round it. A Peacekeeper of the Rig's owner, sent from 3 grid units
+/// west of it to 3 east, straight through it, gets there round it; the Rig doesn't move a hair, any frame.
 #[test]
 fn a_friend_goes_round_the_deployed_rig() {
     let pk = id(2);
@@ -38,8 +36,8 @@ fn corridor() -> TestSim {
     t
 }
 
-/// "Nothing pushes it": in a corridor that the Rig fills, a friendly Peacekeeper sent past it, east, comes up against
-/// it, and the Rig neither steps aside nor is pushed, deploying (it has an order) or deployed (it can't move); the
+/// Nothing pushes it: in a corridor that the Rig fills, a friendly Peacekeeper sent past it, east, comes up against it,
+/// and the Rig neither steps aside nor is pushed, deploying (it has an order) or deployed (it can't move); the
 /// Peacekeeper stays on its side.
 #[test]
 fn nothing_pushes_a_deploying_or_deployed_rig() {

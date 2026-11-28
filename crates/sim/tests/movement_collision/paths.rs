@@ -1,11 +1,11 @@
-//! Paths under collision: goals that can't be reached (question Q0008), the one repath an object spawned on
-//! the path forces (`docs/movement.md > 5.6`), Shift-queued waypoints visited in order, and the deterministic
-//! counters of a group move (`> 5.8`).
+//! Paths under collision: goals that can't be reached, the one repath an object spawned on the path forces
+//! (`docs/movement.md > 5.6`), Shift-queued waypoints visited in order, and the deterministic counters of a group move
+//! (`docs/movement.md > 5.8`).
 
 use super::*;
 
-/// Question Q0008, G5 (default): a goal that can't be reached (on a cliff) ends at the reachable point nearest to
-/// it, and a unit enclosed by water goes as near to an outside goal as its pocket allows. Both arrive; neither
+/// A goal that can't be reached (on a cliff) ends at the reachable point nearest to it (a default, not set by the
+/// design), and a unit enclosed by water goes as near to an outside goal as its pocket allows. Both arrive; neither
 /// fails or searches the map.
 #[test]
 fn a_goal_on_a_cliff_and_an_enclosed_unit_end_at_the_nearest_point() {

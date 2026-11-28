@@ -3,9 +3,9 @@
 
 use super::*;
 
-/// 0024, Verification: "Box a unit in completely: it stops trying and its order completes after about 7 s." Eight
-/// enemy units stand around it. It is stuck 24 ticks after the order, looks for another route after waits of 8, 16
-/// and 32 ticks, and gives up 24 ticks after the third attempt: 104 ticks, 6.5 s.
+/// Box a unit in completely: it stops trying and its order completes after about 7 s. Eight enemy units stand around
+/// it. It is stuck 24 ticks after the order, looks for another route after waits of 8, 16 and 32 ticks, and gives up 24
+/// ticks after the third attempt: 104 ticks, 6.5 s.
 #[test]
 fn a_boxed_in_unit_gives_up_after_about_seven_seconds() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -41,8 +41,8 @@ fn a_boxed_in_unit_gives_up_after_about_seven_seconds() {
     assert!(is_idle(&t, 1), "its order completed");
 }
 
-/// 0024, Verification: "Block a unit briefly (under 1.5 s): it continues without re-routing." An enemy unit plugs
-/// a corridor and is taken away 20 ticks after the walker ran into it.
+/// Block a unit briefly (under 1.5 s): it continues without re-routing. An enemy unit plugs a corridor and is taken
+/// away 20 ticks after the walker ran into it.
 #[test]
 fn a_unit_blocked_for_less_than_the_stuck_time_carries_on_without_re_routing() {
     let mut t = ScenarioBuilder::new(CORRIDOR).start();

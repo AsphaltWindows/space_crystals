@@ -123,8 +123,8 @@ fn board(t: &mut TestSim, units: &[ObjectId]) {
     });
 }
 
-/// "**Capacity: 16 infantry**"; "**Units that don't fit stay outside**, idle" (`systems/mechanics/carrying.md >
-/// Loading`): 17 Recruits told to Enter walk to it, 16 board and the 17th stays out, idle; it stays docked.
+/// Capacity is 16 infantry, and units that don't fit stay outside, idle (`systems/mechanics/carrying.md > Loading`): 17
+/// Recruits told to Enter walk to it, 16 board and the 17th stays out, idle; it stays docked.
 #[test]
 fn sixteen_board_a_docked_pilgrim_and_a_seventeenth_stays_outside_idle() {
     let recruits = ids(4, 17);
@@ -144,9 +144,9 @@ fn sixteen_board_a_docked_pilgrim_and_a_seventeenth_stays_outside_idle() {
     assert!(is_docked(&t), "it doesn't take off by itself");
 }
 
-/// "**Who**: every Cults infantry type (Recruits, Militants, Gunners, Disciples) and **Disciples' illusions**" (an
-/// illusion is an object of a Disciple's kind, `crate::mirage`): each boards; a vehicle (a Seeker) and an infantry
-/// unit of another faction's (a Guard, Heavy Infantry) aren't taken, nor is an Enter by another player's Recruit.
+/// Who boards: every Cults infantry type (Recruits, Militants, Gunners, Disciples) and Disciples' illusions (an
+/// illusion is an object of a Disciple's kind, `crate::mirage`): each boards; a vehicle (a Seeker) and an infantry unit
+/// of another faction's (a Guard, Heavy Infantry) aren't taken, nor is an Enter by another player's Recruit.
 #[test]
 fn every_cults_infantry_type_boards_and_vehicles_and_other_factions_units_dont() {
     let kinds = [
@@ -220,8 +220,8 @@ fn units_on_their_way_stop_idle_when_it_takes_off() {
     assert!(aboard(&t).is_empty());
 }
 
-/// "**Unload All** (while landed): along the **side of the runway** (placeholder: the long side to the left of the
-/// takeoff direction)": everyone comes out south of the Airstrip, along its length, and the Pilgrim stays docked.
+/// Unload All (while landed) goes along the side of the runway (a placeholder: the long side to the left of the takeoff
+/// direction): everyone comes out south of the Airstrip, along its length, and the Pilgrim stays docked.
 #[test]
 fn an_unload_all_while_docked_lets_everyone_out_along_the_runways_left_side() {
     let recruits = ids(4, 6);
@@ -238,8 +238,8 @@ fn an_unload_all_while_docked_lets_everyone_out_along_the_runways_left_side() {
     assert!(is_docked(&t), "an Unload All doesn't take it off");
 }
 
-/// "**Crowded**: passengers with no free spot **stay aboard**" (`systems/mechanics/carrying.md > Unloading`): with
-/// the map's edge a tile south of the Airstrip, the passengers that find a spot come out, the others stay aboard.
+/// Passengers with no free spot stay aboard (`systems/mechanics/carrying.md > Unloading`): with the map's edge a tile
+/// south of the Airstrip, the passengers that find a spot come out, the others stay aboard.
 #[test]
 fn a_crowded_unload_all_leaves_the_rest_aboard() {
     let recruits = ids(4, 16);
@@ -258,8 +258,8 @@ fn a_crowded_unload_all_leaves_the_rest_aboard() {
     assert!(out.iter().all(|&r| object(&t, r).pos.y > 768.0), "along the side");
 }
 
-/// "**Destroyed**: everyone aboard dies" (`factions/cults/units/pilgrim.md > Carrying`): the Airstrip goes with the
-/// Pilgrim docked on it, which goes with it (`Sim::landed_on`), and its passengers with the Pilgrim.
+/// Everyone aboard dies when the Pilgrim is destroyed (`factions/cults/units/pilgrim.md > Carrying`): the Airstrip goes
+/// with the Pilgrim docked on it, which goes with it (`Sim::landed_on`), and its passengers with the Pilgrim.
 #[test]
 fn the_airstrip_destroyed_with_a_loaded_pilgrim_docked_on_it_everyone_aboard_dies() {
     let recruits = ids(4, 3);

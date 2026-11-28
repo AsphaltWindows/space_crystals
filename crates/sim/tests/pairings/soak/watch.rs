@@ -14,9 +14,9 @@ use sc_sim::{carry, holding};
 
 use super::{Tally, everything};
 
-/// The farthest a Glider may be off the map (the addendum's "overshoot bound"; `systems/units.md > Air Collision`:
-/// "Gliders may unavoidably travel a little outside the map edge while turning or circling"; design change 0354: "no
-/// extra cap on overshooting the map edge"): the diameter of its tightest turn at MaxSpeed (MaxSpeed² /
+/// The farthest a Glider may be off the map (`systems/units.md > Air Collision`: Gliders may unavoidably travel a
+/// little
+/// outside the map edge while turning or circling): the diameter of its tightest turn at MaxSpeed (MaxSpeed² /
 /// MaxCentripetalAcceleration, a radius), beyond a strafing run's flying on until its target's centre is out of its
 /// range from its edge (`movement::glider`), and two ticks of flight at MaxSpeed.
 fn overshoot_bound(o: &Object, max_speed: f32, max_centripetal_acceleration: f32) -> f32 {
@@ -149,7 +149,7 @@ fn unit_control(sim: &Sim) {
         let usages: u32 = halls.iter().map(|hall| lineages.usage(hall.id)).sum();
         let orphans = lineages.orphaned(p.id);
         let alive: u32 = everything(sim)
-            // An illusion costs none (`sc_sim::mirage`: "They use **no Unit Control**").
+            // An illusion costs none (`sc_sim::mirage`).
             .filter(|o| o.owner == Some(p.id) && !sc_sim::mirage::is_illusion(o))
             .map(|o| cost(o.kind))
             .sum();

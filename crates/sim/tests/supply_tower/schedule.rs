@@ -1,6 +1,5 @@
-//! `factions/gdo/economy.md > SupplyTower > Scheduled Deliveries`: "The attached chopper automatically departs at a
-//! time calculated so it arrives at the SDS simultaneously with the next expected supply delivery", and the rules
-//! after it.
+//! `factions/gdo/economy.md > SupplyTower > Scheduled Deliveries`: the attached chopper automatically departs at a time
+//! calculated so it arrives at the SDS simultaneously with the next expected supply delivery, and the rules after it.
 
 use super::*;
 
@@ -69,9 +68,9 @@ fn a_scheduled_run_is_down_on_its_station_as_the_delivery_comes() {
     }
 }
 
-/// "If the travel distance is too long or deliveries at the SDS are too frequent, the chopper departs immediately
-/// after dropping off supplies": a delivery every 480 ticks, its round trip longer; each drop-off is followed by the
-/// next departure in the next tick, and each run still brings a whole delivery.
+/// If the travel distance is too long or deliveries at the SDS are too frequent, the chopper departs immediately after
+/// dropping off supplies: a delivery every 480 ticks, its round trip longer; each drop-off is followed by the next
+/// departure in the next tick, and each run still brings a whole delivery.
 #[test]
 fn too_far_or_too_frequent_the_chopper_leaves_as_soon_as_it_is_home() {
     let mut t = far_station(480);
@@ -87,11 +86,11 @@ fn too_far_or_too_frequent_the_chopper_leaves_as_soon_as_it_is_home() {
     }
 }
 
-/// "If multiple Supply Towers have attached choppers with scheduled deliveries from the same SDS, only one chopper
-/// flies to that SDS at a time. Priority: closest tower with a chopper ready to depart goes first": Towers on tiles (2,
-/// 8) and (6, 8), the second the closer to the station, both scheduled on it, deliveries every 480 ticks (too frequent
-/// for either alone). The closer Tower's chopper leaves first, though its id is the higher; never are both on their way
-/// to the station; and both fly, in turns.
+/// If multiple Supply Towers have attached choppers with scheduled deliveries from the same SDS, only one chopper flies
+/// to that SDS at a time; the closest tower with a chopper ready to depart goes first: Towers on tiles (2, 8) and (6,
+/// 8), the second the closer to the station, both scheduled on it, deliveries every 480 ticks (too frequent for either
+/// alone). The closer Tower's chopper leaves first, though its id is the higher; never are both on their way to the
+/// station; and both fly, in turns.
 #[test]
 fn two_towers_on_one_station_take_turns_the_closer_first() {
     let mut t = far_station(480);

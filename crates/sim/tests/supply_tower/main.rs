@@ -39,13 +39,13 @@ const P2: PlayerId = PlayerId(2);
 const TOWER: ObjectKind = ObjectKind::SupplyTower;
 const CHOPPER: ObjectKind = ObjectKind::SupplyChopper;
 
-/// `factions/gdo/units/supply_chopper.md > Unit Transport`: "**Landing and taking off take 16 frames (1 s) each** (as
-/// at the Airfield)".
+/// `factions/gdo/units/supply_chopper.md > Unit Transport`: landing and taking off take 16 frames (1 s) each, as at the
+/// Airfield.
 const LANDING: Tick = 16;
-/// `factions/gdo/structures/deployment_center.md > Constructs`: "Supply Tower: 150 Space Crystals, 320 frames".
+/// `factions/gdo/structures/deployment_center.md > Constructs`: a Supply Tower costs 150 Space Crystals and 320 frames.
 const TOWER_COST: u32 = 150;
 const TOWER_TICKS: Tick = 320;
-/// `factions/gdo/economy.md > SupplyTower > Produces`: "Supply Chopper: 100 Space Crystals, 160 frames".
+/// `factions/gdo/economy.md > SupplyTower > Produces`: a Supply Chopper costs 100 Space Crystals and 160 frames.
 const CHOPPER_COST: u32 = 100;
 const CHOPPER_TICKS: Tick = 160;
 /// `core/map.md > SupplyDeliveryStation`: DeliverySize.

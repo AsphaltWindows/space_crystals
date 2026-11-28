@@ -1,23 +1,19 @@
-//! The Disciple's Mirage and its illusions (`factions/cults/units/disciple.md > Spells > Mirage`; design change
-//! 0448, with design change 0450's correction and 0452's answer to Q0185; `sc_sim::mirage`), played through the gate,
-//! one test binary:
-//! - `cast`: F's four illusions north, east, south and west of the Disciple, 1 grid unit off, for 50 energy (0448's
-//!   Verification, step 1), with its HP, MaxHP and speed, Augmentations included; a blocked spot's illusion at the
-//!   nearest free one; the gate's 50 energy, and no illusion casting; a recast while channelling, which ends the
-//!   channel and replaces the set (step 5);
-//! - `illusions`: no Unit Control, and a Disciple's sight (step 2); double damage, a release's share too (step 3); the
-//!   Altar refuses them and the Shrine heals them; an illusion dies alone, and its parent's death takes them all
-//!   (step 6);
-//! - `mirroring`: the channelling stance without a cloud, each illusion stopping alone or with its parent (step 4), and
-//!   the parent's energy on every illusion, live (0452's Verification);
-//! - `garrison`: illusions go into a Garrison and fire nothing from it (0450's Verification, step 3, which is 0448's
-//!   step 7 as 0450 has it), and vanish there with their parent;
+//! The Disciple's Mirage and its illusions (`factions/cults/units/disciple.md > Spells > Mirage`; `sc_sim::mirage`),
+//! played through the gate, one test binary:
+//! - `cast`: F's four illusions north, east, south and west of the Disciple, 1 grid unit off, for 50 energy, with its
+//!   HP, MaxHP and speed, Augmentations included; a blocked spot's illusion at the nearest free one; the gate's 50
+//!   energy, and no illusion casting; a recast while channelling, which ends the channel and replaces the set;
+//! - `illusions`: no Unit Control, and a Disciple's sight; double damage, a release's share too; the Altar refuses them
+//!   and the Shrine heals them; an illusion dies alone, and its parent's death takes them all;
+//! - `mirroring`: the channelling stance without a cloud, each illusion stopping alone or with its parent, and the
+//!   parent's energy on every illusion, live;
+//! - `garrison`: illusions go into a Garrison and fire nothing from it, and vanish there with their parent;
 //! - `state`: a game with illusions saved, loaded and replayed alike, the link in the files and the hash of an illusion
 //!   only.
 //!
-//! The cloud's linger (0448's step 8) is `tests/shroud`'s (`linger`); what an enemy sees of an illusion, the client's
+//! The cloud's linger is `tests/shroud`'s (`linger`); what an enemy sees of an illusion, the client's
 //! (`crates/game/tests/commands/mirage.rs`) and the computer players' `View`'s (`crates/ai/src/view/tests.rs`). Every
-//! game runs under the invariants of `TestSim`, the illusions' M1 among them (`testing/invariants/illusions.rs`).
+//! game runs under the invariants of `TestSim`, the illusions' among them (`testing/invariants/illusions.rs`).
 
 mod cast;
 mod garrison;
@@ -40,10 +36,10 @@ const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const GU: f32 = 64.0;
 /// Where most tests' Disciple stands: the centre of tile (10, 10).
 const AT: Vec2 = Vec2::new(672.0, 672.0);
-/// `factions/cults/units/disciple.md > Placeholder stats > Mirage numbers`: "Cost: **50 energy**".
+/// `factions/cults/units/disciple.md > Placeholder stats > Mirage numbers`: Cost 50 energy.
 const COST: f32 = 50.0;
-/// The Disciple's regeneration in a tick, points: `> Placeholder stats`' "regenerates **0.5 energy per second**",
-/// 2,048 units of `sc_sim::energy::ONE`.
+/// The Disciple's regeneration in a tick, points: 0.5 energy per second (`> Placeholder stats`), 2,048 units of
+/// `sc_sim::energy::ONE`.
 const A_TICK: f32 = 1.0 / 32.0;
 
 fn point(x: f32, y: f32) -> SpawnAt {

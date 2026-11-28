@@ -1,20 +1,20 @@
-//! The pop-up Laser Turret (slices M4-S2 and M5-Y, plan decision T50; `factions/syndicate/structures/laser_turret.md >
-//! Pop-up turret`, `factions/syndicate/structures/laser_turret.md > Pop-up rules`,
+//! The pop-up Laser Turret (`factions/syndicate/structures/laser_turret.md > Pop-up turret`,
+//! `factions/syndicate/structures/laser_turret.md > Pop-up rules`,
 //! `factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`,
-//! `factions/syndicate/structures/laser_turret.md > Construction`; design changes 0267, 0296 and 0358 to 0360), through
-//! the gate, one test binary:
+//! `factions/syndicate/structures/laser_turret.md > Construction`), through the gate, one test binary:
 //! - `cycle`: lowered from its first tick, 8 frames up at an enemy in range, firing only while raised, 32 frames after
 //!   its last target 8 frames down, and a target seen while it retracts;
-//! - `blocking`: design change 0296 point 3: a raised turret blocks a walker and a lowered one doesn't; a unit over it
-//!   keeps it down, an enemy or an own unit with an order; its owner's idle unit is pushed off, and it rises;
+//! - `blocking`: a raised turret blocks a walker and a lowered one doesn't; a unit over it keeps it down, an enemy or
+//!   an
+//!   own unit with an order; its owner's idle unit is pushed off, and it rises;
 //! - `hidden`: what the other player sees of it lowered, nothing, and its two armours;
 //! - `building`: the Tunnel's build of it, from the ExpandMenu: the Optics Lab, the price, the operation slot,
-//!   the hidden site, the 75% cancel, Tunnel Space by quarters from the site's first frame; and no Agent's
-//!   ;
+//!   the hidden site, the 75% cancel, Tunnel Space by quarters from the site's first frame; and no Agent's build of
+//!   one;
 //! - `active`: active only inside its Tunnel's area: one outside its owner's areas stays down, and
 //!   an area that comes to cover it makes it active; its Tunnel lost, it drops, neutral and seen by everyone, never
 //!   fires and decays, until a new Tunnel takes it back, active again; lost under an enemy, it shows at once, at its
-//!   underground armour, and stays down once clear (design change 0358's verification, its point 1 now 0360's).
+//!   underground armour, and stays down once clear.
 //!
 //! Every test runs under the invariants of `TestSim`: I2 among them (no ground box overlaps a blocked tile), which a
 //! turret rising under a unit would break in the tick it did.
@@ -75,8 +75,8 @@ fn with_turret() -> ScenarioBuilder {
     base().spawn(TURRET, Some(P1), SpawnAt::Tile(SPOT))
 }
 
-/// `scenario` started and its first tick run: its turret ([`POPUP`]) is lowered from the start (design change 0360:
-/// "always a hidden **pop-up turret**"), and stays down with no target.
+/// `scenario` started and its first tick run: its turret ([`POPUP`]) is lowered from the start (it is always a hidden
+/// pop-up turret), and stays down with no target.
 fn lowered(scenario: ScenarioBuilder) -> TestSim {
     let mut t = scenario.start();
     assert_eq!(popup(&t, POPUP), Some(PopUp::LOWERED), "as the game starts");

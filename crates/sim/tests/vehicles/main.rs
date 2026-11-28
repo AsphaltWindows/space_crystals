@@ -1,8 +1,7 @@
-//! FixedTurnRadiusMovement in a game (slice M5-V2, plan decision T79; `systems/units.md > FixedTurnRadiusMovement`,
-//! `systems/units.md > WheeledVehicle`, `systems/units.md > UnitCollision > Collision Response (Un-sticking)` and
-//! `systems/units.md > UnitCollision > Ground Collision`; design changes 0035, 0323 and 0353), played through the
-//! gate with the Seeker (`factions/cults/units/seeker.md`: 56 × 40 su, its
-//! Silhouette turning with its facing; MinimumTurnRadius 64 su, ForwardMaxSpeed 8, ForwardAcceleration 1,
+//! FixedTurnRadiusMovement in a game (`systems/units.md > FixedTurnRadiusMovement`, `systems/units.md >
+//! WheeledVehicle`, `systems/units.md > UnitCollision > Collision Response (Un-sticking)` and `systems/units.md >
+//! UnitCollision > Ground Collision`), played through the gate with the Seeker (`factions/cults/units/seeker.md`: 56 ×
+//! 40 su, its Silhouette turning with its facing; MinimumTurnRadius 64 su, ForwardMaxSpeed 8, ForwardAcceleration 1,
 //! ReverseMaxSpeed 3, ReverseAcceleration 0.5, Deceleration 1). The model's numbers alone are
 //! `movement/wheeled/tests.rs`. `TestSim` checks the invariants after every tick, the wheeled invariant W1 among them
 //! (`testing/invariants/momentum.rs`): a vehicle turns at most by the speed it has, never in place.
@@ -11,8 +10,7 @@
 //! - `speed`: from rest to full speed in its 8th tick, a Stop's 8 ticks and 28 su, braking onto its goal;
 //! - `turning`: a 90° turn at full speed on its 64 su circle; the forward loop to a point just behind it;
 //! - `reverse`: the Reverse order (W): backing up at 3 su a tick at most, turning at |v| / r; who takes it;
-//! - `walls`: pressed against a wall at an angle, and nose first (0035's Verification), it scrapes free; Rugged
-//!   terrain is no ground for it;
+//! - `walls`: pressed against a wall at an angle, and nose first, it scrapes free; Rugged terrain is no ground for it;
 //! - `crowds`: eight Seekers through a field of idle own infantry, which steps aside, and an idle Seeker that stays
 //!   put when infantry bumps it.
 

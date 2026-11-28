@@ -29,8 +29,8 @@ fn walk_through_a_blob_of(owner: PlayerId) -> TestSim {
     t
 }
 
-/// 0022, Verification: "Walk a unit through your own idle group: they step aside and it passes." The walker goes
-/// through the middle of the block, and the units it meets each take short sidesteps and then stand again.
+/// Walk a unit through your own idle group: they step aside and it passes. The walker goes through the middle of the
+/// block, and the units it meets each take short sidesteps and then stand again.
 #[test]
 fn a_unit_walks_through_its_own_idle_group() {
     let mut t = walk_through_a_blob_of(P1);
@@ -59,8 +59,8 @@ fn a_unit_walks_through_its_own_idle_group() {
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
 }
 
-/// 0022, Verification: "Do the same through an enemy group: it must path around." Enemies never yield: no unit of
-/// the block moves, and the walker goes around it.
+/// Do the same through an enemy group: it must path around. Enemies never yield: no unit of the block moves, and the
+/// walker goes around it.
 #[test]
 fn a_unit_paths_around_an_enemy_idle_group() {
     let mut t = walk_through_a_blob_of(P2);
@@ -72,8 +72,8 @@ fn a_unit_paths_around_an_enemy_idle_group() {
     }
 }
 
-/// 0022, Verification: "Two own units meeting in a one-tile corridor with no detour: both give up (no swap)."
-/// Moving units never yield, friendly or not, and once both have given up nobody is moving, so neither steps aside.
+/// Two own units meeting in a one-tile corridor with no detour: both give up (no swap). Moving units never yield,
+/// friendly or not, and once both have given up nobody is moving, so neither steps aside.
 #[test]
 fn two_own_units_head_on_in_a_corridor_both_give_up() {
     let mut t = ScenarioBuilder::new(CORRIDOR).start();
@@ -96,9 +96,8 @@ fn two_own_units_head_on_in_a_corridor_both_give_up() {
     assert!(is_idle(&t, 1) && is_idle(&t, 2));
 }
 
-/// 0023, Verification (Who yields): a unit busy with a stationary task doesn't yield. A Peacekeeper attacking from
-/// where it stands is walked around and never moves; `movement::yielding`'s unit tests cover each attack phase of a
-/// unit without an order.
+/// Who yields: a unit busy with a stationary task doesn't yield. A Peacekeeper attacking from where it stands is walked
+/// around and never moves; `movement::yielding`'s unit tests cover each attack phase of a unit without an order.
 #[test]
 fn a_unit_attacking_from_where_it_stands_doesnt_budge() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -187,9 +186,8 @@ fn idle_unit_in_a_mode(mode: Mode) -> Vec<Vec2> {
     places
 }
 
-/// 0023, Verification: "Walk a unit through your own idle Peacekeepers with shields raised: they step aside (at
-/// their shielded speed)." and "Through a deployed Artillery Rig: the mover paths around it." The shield stays up
-/// all the while.
+/// Walk a unit through your own idle Peacekeepers with shields raised: they step aside (at their shielded speed). A
+/// deployed Artillery Rig, by contrast, makes the mover path around it. The shield stays up all the while.
 ///
 /// TODO(Artillery Rig): the deployed mode doesn't exist in the sim yet. Until it does, it is stood in for by what it
 /// will set: the hook for a unit that can't move, `Mover::can_move`, which a speed factor of 0 answers.

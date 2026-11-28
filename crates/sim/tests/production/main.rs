@@ -1,22 +1,21 @@
-//! Unit production (slice M2-D2; `factions/gdo/structures/barracks.md`; the Colonists' portals, slice M3-D), one
-//! test binary:
+//! Unit production (`factions/gdo/structures/barracks.md`; the Colonists' portals), one test binary:
 //! - `queue`: the queue and its costs, the commands and their gate, group production, the
 //!   refund of a destroyed producer, a game replayed and saved;
-//! - `rally`: rally points (`factions/gdo/structures/barracks.md > RallyPoint behavior`, design changes 0086 and 0088);
-//! - `exit`: the exit doorway (`core/entities.md > Structure Type > Exit Doorway`, design change 0080): where a unit
-//!   appears, in every orientation, and how it gets out, even when its Barracks is destroyed meanwhile;
-//! - `stalls`: blocked doorways (production pauses, design change 0085's refund), saves, and a long random game;
-//! - `portals`: the Robo Portal and the Bio Portal (`factions/colonists/structures/README.md`; their energy doorway,
-//!   design change 0145): the unit that materializes at the centre and the heading it walks out along (towards the
-//!   rally point, round by the nearest free open direction, or at random), the Bio Portal's arc in every orientation,
-//!   rally points on enemies, refunds and Beacon Capacity, a game replayed and saved;
+//! - `rally`: rally points (`factions/gdo/structures/barracks.md > RallyPoint behavior`);
+//! - `exit`: the exit doorway (`core/entities.md > Structure Type > Exit Doorway`): where a unit appears, in every
+//!   orientation, and how it gets out, even when its Barracks is destroyed meanwhile;
+//! - `stalls`: blocked doorways (production pauses), saves, and a long random game;
+//! - `portals`: the Robo Portal and the Bio Portal (`factions/colonists/structures/README.md`; their energy doorway):
+//!   the unit that materializes at the centre and the heading it walks out along (towards the rally point, round by the
+//!   nearest free open direction, or at random), the Bio Portal's arc in every orientation, rally points on enemies,
+//!   refunds and Beacon Capacity, a game replayed and saved;
 //! - `portal_stalls`: a portal whose way out is blocked (the unit half out, the next one waiting at 100%, the
 //!   refund), and invariants I1 and I2 around the energy doorway (negative tests);
-//! - `half_out`: a unit stuck half out of a portal, a normal unit there (0145 point 4, slice M3-K2a): it
-//!   auto-targets an enemy in reach, carries out an Attack, and is attacked;
+//! - `half_out`: a unit stuck half out of a portal, a normal unit there: it auto-targets an enemy in reach, carries out
+//!   an Attack, and is attacked;
 //! - `drone_rally`: a Robo Portal rallied on an enemy unit, whose Drones follow it;
-//! - `capacity`: the army caps checked when production starts, for the GDO and the Colonists (design change 0143,
-//!   slice M3-P): the waits at 0%, the notification, a unit in production that always finishes, the refunds.
+//! - `capacity`: the army caps checked when production starts, for the GDO and the Colonists: the waits at 0%, the
+//!   notification, a unit in production that always finishes, the refunds.
 //!
 //! Every test runs under the invariants of `TestSim` (I1: no two units overlap; I2 with its doorway exception: only
 //! the released unit, only its own building's tiles, only outwards, and out of a portal only through an open side).

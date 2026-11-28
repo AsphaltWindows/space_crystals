@@ -1,5 +1,5 @@
-//! The Vehicle Assembly and the Assault Bike (slice M6-SV; `factions/syndicate/structures/vehicle_assembly.md`,
-//! `factions/syndicate/units/assault_bike.md`, design change 0367's placeholders), through the gate, one test binary:
+//! The Vehicle Assembly and the Assault Bike (`factions/syndicate/structures/vehicle_assembly.md`,
+//! `factions/syndicate/units/assault_bike.md`), through the gate, one test binary:
 //! - `building`: a Tier 2 Tunnel builds it behind a Chemical Plant (refused at Tier 1 and without one), for 250 Space
 //!   Crystals in 480 frames, from 10% of its HP; its armour is the expansions' 6 / 54, and it regenerates 1% of its
 //!   MaxHP a second;
@@ -7,13 +7,14 @@
 //!   Space 2 reserved as production starts; its rally points (`factions/syndicate/structures/README.md > Tunnel
 //!   Expansions > Rally Point Behavior`): on the surface the Bike is auto-ejected, on a Tunnel it stays inside, on an
 //!   expansion it goes to the spot above;
-//! - `exit`: the Bike leaves only through a Tier 2+ Tunnel ("Tier 2+: Vehicles"), out of Side A's exit path, its box
-//!   turned to face out (plan decision T100, a 72 × 48 one too), whichever way the Tunnel faces; five come out one by
-//!   one; five ejected with no order (design change 0440: an idle vehicle never makes way) stall the exit path, a
-//!   reading for the Director; it walks back in through the entry path;
+//! - `exit`: the Bike leaves only through a Tier 2+ Tunnel (Tier 2+ takes vehicles), out of Side A's exit path, its box
+//!   turned to face out (a 72 × 48 one too), whichever way the Tunnel faces; five come out one by one; five ejected
+//!   with
+//!   no order (an idle vehicle never makes way) stall the exit path, a reading for the Director; it walks back in
+//!   through the entry path;
 //! - `mortar`: its round, launched at the end of its Firing for where the target stood at the end of its Aiming, hits
 //!   a group by the area rule, a target that drives off escapes it, it can Attack Ground, and its blast hits ground
-//!   objects only (its TargetDomain's, design change 0445's `BlastDomain::Attack`); it fires from its 40° turret,
+//!   objects only (its TargetDomain's, `BlastDomain::Attack`); it fires from its 40° turret,
 //!   whose arc the hull must turn to, stopping only where its target will still be in the arc at rest (one inside its
 //!   turning circle it may meet out of the arc and give up, a reading for the Director); and it crushes nothing, being
 //!   wheeled;
@@ -43,10 +44,10 @@ const BIKE: ObjectKind = ObjectKind::AssaultBike;
 const ASSEMBLY: ObjectKind = ObjectKind::VehicleAssembly;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 
-/// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: "**Assault Bike** 125 SC, 240 f, 2".
+/// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: Assault Bike 125 SC, 240 f, 2.
 const BIKE_PRICE: u32 = 125;
 const BIKE_FRAMES: Tick = 240;
-/// `factions/syndicate/units/assault_bike.md > Placeholder stats`: "Silhouette 56x32 space units".
+/// `factions/syndicate/units/assault_bike.md > Placeholder stats`: Silhouette 56x32 space units.
 const BIKE_LENGTH: f32 = 56.0;
 const BIKE_WIDTH: f32 = 32.0;
 
@@ -67,8 +68,8 @@ const BANK: u32 = 5000;
 const SIDE_A: Vec2 = Vec2::new(896.0, 640.0);
 const EXIT_SPOT: Vec2 = Vec2::new(926.0, 640.0);
 const ENTRY_SPOT: Vec2 = Vec2::new(866.0, 640.0);
-/// Where a Bike appears on [`base`]'s exit path (design change 0250: "at the exit path's spot just outside Side A"):
-/// facing north, out of Side A, its 56 su length along its facing (plan decision T100), its box against the wall.
+/// Where a Bike appears on [`base`]'s exit path (at the exit path's spot just outside Side A): facing north, out of
+/// Side A, its 56 su length along its facing, its box against the wall.
 const BIKE_OUT: Vec2 = Vec2::new(926.0, 640.0 - BIKE_LENGTH / 2.0 - 1.0 / 64.0);
 
 fn flat(w: usize, h: usize) -> String {
@@ -99,7 +100,7 @@ fn plant() -> ScenarioBuilder {
 }
 
 /// `scenario` started with auto-targeting off, [`BANK`] Space Crystals for player 1 and, if `tier` is above 1, the
-/// Tunnel set to it (a debug command stands for its upgrades, slice M4-G's), all in tick 1, which has run.
+/// Tunnel set to it (a debug command stands for its upgrades), all in tick 1, which has run.
 fn started(scenario: ScenarioBuilder, tier: u8) -> TestSim {
     let mut t = scenario.start();
     t.without_auto_targeting();
@@ -168,7 +169,7 @@ fn production(producer: ObjectId, command: ProductionCommand) -> Command {
     }
 }
 
-/// The Vehicle Assembly's "**Q** Assault Bike".
+/// The Vehicle Assembly's Q: Assault Bike.
 fn train_bike(producer: ObjectId) -> Command {
     production(producer, ProductionCommand::Train(BIKE))
 }

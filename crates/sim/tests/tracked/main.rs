@@ -1,11 +1,11 @@
-//! SpeedTurnRadiusMovement in a game (slice M5-V3, plan decision T85 with design change 0417; `systems/units.md >
-//! SpeedTurnRadiusMovement`, `systems/units.md > TrackedVehicle`, `systems/combat.md >
-//! LocomotionOrientationConstraints[SpeedTurnRadiusMovement]`, `systems/units.md > UnitCollision > Collision Response
-//! (Un-sticking)` and `systems/units.md > UnitCollision > Ground Collision`), played through the gate with the Hand of
-//! Heaven (`factions/cults/units/hand_of_heaven.md`: 64 × 40 su, its Silhouette turning with its facing; MaxSpeed 5,
-//! Acceleration 0.5, Deceleration 1, TrackWidth 30, ReverseMaxSpeed 2.5, so SpinRate 1/3 radian a tick). The model's
-//! numbers alone are `movement/tracked/tests.rs`. `TestSim` checks the invariants after every tick, the tracked
-//! invariant S1 among them (`testing/invariants/momentum.rs`): a unit turns at most by the law at the speed it has.
+//! SpeedTurnRadiusMovement in a game (`systems/units.md > SpeedTurnRadiusMovement`, `systems/units.md >
+//! TrackedVehicle`, `systems/combat.md > LocomotionOrientationConstraints[SpeedTurnRadiusMovement]`, `systems/units.md
+//! > UnitCollision > Collision Response (Un-sticking)` and `systems/units.md > UnitCollision > Ground Collision`),
+//! played through the gate with the Hand of Heaven (`factions/cults/units/hand_of_heaven.md`: 64 × 40 su, its
+//! Silhouette turning with its facing; MaxSpeed 5, Acceleration 0.5, Deceleration 1, TrackWidth 30, ReverseMaxSpeed
+//! 2.5, so SpinRate 1/3 radian a tick). The model's numbers alone are `movement/tracked/tests.rs`. `TestSim` checks the
+//! invariants after every tick, the tracked invariant S1 among them (`testing/invariants/momentum.rs`): a unit turns at
+//! most by the law at the speed it has.
 //!
 //! One test binary:
 //! - `spin`: standing still it turns 90° in its 5th tick, and spins round to a point behind it without moving, then

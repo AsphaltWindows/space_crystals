@@ -1,5 +1,5 @@
-//! The Shrine (slice M5-N5, plan decisions T75 and T76; `factions/cults/structures/shrine.md`): Recruits inside charge
-//! its energy, which it spends on two area buffs cast at a point in vision, played through the gate, one test binary:
+//! The Shrine (`factions/cults/structures/shrine.md`): Recruits inside charge its energy, which it spends on two area
+//! buffs cast at a point in vision, played through the gate, one test binary:
 //! - `energy`: eight Recruits inside charge 2 a second, so the first Q waits 37.5 s and 200 takes 100 s; with none
 //!   inside it keeps what it has; it starts at 0;
 //! - `health`: Q heals each own Cults infantry unit whose centre is in the circle 30 HP over 15 s, capped at its MaxHP
@@ -46,8 +46,8 @@ const W: AreaAbility = AreaAbility::EnergyRegeneration;
 
 /// A point of energy in `Object::energy`'s units.
 const ONE: u32 = sc_sim::energy::ONE;
-/// What eight Recruits inside add in a tick: 0.25 a second each, 2 a second (`> Placeholder stats`: "2 per second when
-/// full").
+/// What eight Recruits inside add in a tick: 0.25 a second each, 2 a second (`> Placeholder stats`: 2 per second when
+/// full).
 const FULL: u32 = 8192;
 /// A buff's 15 s and 20 s, in ticks.
 const Q_TICKS: Tick = 240;
@@ -235,7 +235,7 @@ fn cast(casters: &[ObjectId], ability: AreaAbility, at: Vec2) -> Command {
     }
 }
 
-/// "**V: Eject All** (participants leave)".
+/// V: Eject All (participants leave).
 fn eject_all(buildings: &[ObjectId]) -> Command {
     Command::Holding {
         objects: buildings.to_vec(),
@@ -243,7 +243,7 @@ fn eject_all(buildings: &[ObjectId]) -> Command {
     }
 }
 
-/// "**A/S/D/F** release one Recruit of a kind": one of kind `kind`.
+/// A/S/D/F release one Recruit of a kind: one of kind `kind`.
 fn release_one(buildings: &[ObjectId], kind: RecruitKind) -> Command {
     Command::Holding {
         objects: buildings.to_vec(),

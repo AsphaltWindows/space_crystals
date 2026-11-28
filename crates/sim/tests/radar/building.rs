@@ -1,13 +1,13 @@
-//! The Radar Station from the Deployment Center (`factions/gdo/structures/deployment_center.md > Constructs`: "Radar
-//! Station: 150 Space Crystals, 320 frames (20 seconds) (placeholder). Requires: player owns at least one Generator"),
-//! placed complete.
+//! The Radar Station from the Deployment Center (`factions/gdo/structures/deployment_center.md > Constructs`: 150 Space
+//! Crystals, 320 frames (20 seconds), a placeholder, requiring that the player owns at least one Generator), placed
+//! complete.
 
 use super::*;
 
-/// The plan's acceptance, "the Radar Station is refused without a Generator": a Deployment Center alone can't start
-/// one (`Reject::Requires`), and can once its Generator is placed. The Radar Station costs 150 and takes its 320 frames,
-/// ready at the end of the 320th tick from its command's; placed, it is complete, and the next tick it scans
-/// (`Object::is_operational`: "GDO buildings are placed complete").
+/// The Radar Station is refused without a Generator: a Deployment Center alone can't start one (`Reject::Requires`),
+/// and can once its Generator is placed. The Radar Station costs 150 and takes its 320 frames, ready at the end of the
+/// 320th tick from its command's; placed, it is complete (GDO buildings are placed complete, `Object::is_operational`),
+/// and the next tick it scans.
 #[test]
 fn the_deployment_center_constructs_a_radar_station_once_the_player_has_a_generator() {
     let mut t = started(ScenarioBuilder::new(&flat(48, 32)).spawn(ObjectKind::DeploymentCenter, Some(P1), tile(2, 2)));

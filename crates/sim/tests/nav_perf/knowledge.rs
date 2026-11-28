@@ -1,5 +1,5 @@
-//! Path knowledge in a game (M2-E, risk R1 of the M2 plan): the tick in which ten Generators go in sight of
-//! four players rebuilds the true grids and each player's known grids.
+//! Path knowledge in a game: the tick in which ten Generators go in sight of four players rebuilds the true grids and
+//! each player's known grids.
 
 use super::*;
 
@@ -133,8 +133,7 @@ fn knowledge_rebuilds(vehicle: bool) {
     for tick in 1..=DEATHS_AT + 60 {
         if tick == DEATHS_AT {
             before = versions(&sim);
-            // The Generators' records: each player also has those of the 160 patches, known from the start (design
-            // change 0159).
+            // The Generators' records: each player also has those of the 160 patches, known from the start.
             let records = |p: u8| {
                 let sight = sim.sim().vision().player(PlayerId(p)).unwrap();
                 sight.records().filter(|r| r.kind == ObjectKind::Generator).count()

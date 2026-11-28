@@ -1,14 +1,13 @@
-//! The Agents' repairs (`factions/syndicate/units/agent.md > Repair`: "Agents can **repair** own **Tunnels** and
-//! **Laser Turrets** [...] **Laser Turrets cost Space Crystals to repair; Tunnels are repaired for free**"): the
-//! Tunnel's rate by its construction at every tier, and the turret's by its build, lowered or
-//! raised, but never once it is neutral.
+//! The Agents' repairs (`factions/syndicate/units/agent.md > Repair`): Agents can repair own Tunnels and Laser Turrets;
+//! Laser Turrets cost Space Crystals to repair, Tunnels are repaired for free. The Tunnel's rate by its construction at
+//! every tier, and the turret's by its build, lowered or raised, but never once it is neutral.
 
 use sc_sim::popup::PopUp;
 
 use super::*;
 
-/// What an Agent at work on a Laser Turret restores in a tick: its 300 HP in half its build's 320 frames (the
-/// Tunnel's ExpandMenu's, design change 0359: 100 Space Crystals and 320 frames).
+/// What an Agent at work on a Laser Turret restores in a tick: its 300 HP in half its build's 320 frames (the Tunnel's
+/// ExpandMenu's: 100 Space Crystals and 320 frames).
 const TURRET_RATE: f32 = 1.875;
 
 /// The turret's pop-up state.
@@ -25,10 +24,10 @@ fn bank(sim: &Sim) -> (u32, u32) {
     (player.crystals, player.supplies)
 }
 
-/// Design change 0328 (`factions/syndicate/units/agent.md > Repair`): "Tunnels are repaired for free"; "a Tunnel's
-/// rate uses its construction time, 480 frames, at every Tier". At Tier 1, 600 HP, an Agent at work restores 2.5 HP a
-/// tick, half the Tunnel's HP in 120 ticks, neither bank moving, and stops at full HP; at Tier 2, 800 HP, a third more:
-/// 800 / 240 a tick.
+/// Tunnels are repaired for free (`factions/syndicate/units/agent.md > Repair`), at a rate that uses the Tunnel's
+/// construction time, 480 frames, at every Tier. At Tier 1, 600 HP, an Agent at work restores 2.5 HP a tick, half the
+/// Tunnel's HP in 120 ticks, neither bank moving, and stops at full HP; at Tier 2, 800 HP, a third more: 800 / 240 a
+/// tick.
 #[test]
 fn an_agent_repairs_its_tunnel_for_free_at_its_constructions_rate_at_every_tier() {
     let mut sim = damaged(syndicate().sim(), T1, 1.0);
@@ -57,9 +56,9 @@ fn an_agent_repairs_its_tunnel_for_free_at_its_constructions_rate_at_every_tier(
     assert_eq!(bank(&sim), free, "nothing paid");
 }
 
-/// Design change 0360's verification: "An Agent repairs a Laser Turret from 150 to 300 in 80 frames for 25 SC, raised
-/// or lowered; the repair doesn't raise it." Half its build's 100 Space Crystals and 320 frames from 0 to full, a
-/// crystal every 6 HP. Lowered, with no enemy about: it stays down all along, and the Agent stops at full HP.
+/// An Agent repairs a Laser Turret from 150 to 300 in 80 frames for 25 SC, raised or lowered; the repair doesn't raise
+/// it. Half its build's 100 Space Crystals and 320 frames from 0 to full, a crystal every 6 HP. Lowered, with no enemy
+/// about: it stays down all along, and the Agent stops at full HP.
 #[test]
 fn an_agent_repairs_a_lowered_turret_for_crystals_and_it_stays_down() {
     let lowered = |sim: &Sim| assert!(matches!(popup(sim), PopUp::Lowered { .. }), "{:?}", popup(sim));
@@ -120,8 +119,8 @@ fn an_agent_repairs_a_raised_turret_all_the_same() {
     assert_eq!(crystals - bank(&sim).0, 25);
 }
 
-/// Design change 0360: "a neutral turret can't be repaired". The Agent at work on the turret, at 150 HP, when its
-/// Tunnel is lost: the turret is nobody's, and the Repair ends; it decays unrepaired, and the gate refuses another.
+/// A neutral turret can't be repaired. The Agent at work on the turret, at 150 HP, when its Tunnel is lost: the turret
+/// is nobody's, and the Repair ends; it decays unrepaired, and the gate refuses another.
 #[test]
 fn a_turret_whose_tunnel_is_lost_is_repaired_no_more() {
     let mut sim = damaged(syndicate().sim(), TURRET, 1.0);

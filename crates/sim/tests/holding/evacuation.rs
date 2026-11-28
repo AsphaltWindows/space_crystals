@@ -1,7 +1,6 @@
-//! Evacuation on destruction (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`:
-//! "Everyone inside is evacuated alive"; "Units come out unchanged"; design change 0349, slice M5-F3: "evacuated units
-//! **all appear at the same time inside its former footprint**, unharmed, spread over it. Units that overlap ignore
-//! each other until separated, and idle ones push apart"; "Afterwards evacuated units idle"). A debug removal stands
+//! Evacuation on destruction (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`): the
+//! evacuated units all appear at the same time inside the former footprint, unharmed, spread over it; units that
+//! overlap ignore each other until separated, and idle ones push apart; afterwards they idle. A debug removal stands
 //! for the destruction: both are the one way objects leave the game (`Sim::remove_objects`), and the removal happens
 //! before the movement of its tick, so that the evacuees may take their first step apart in it.
 
@@ -98,12 +97,12 @@ fn idle_where_they_are(t: &mut TestSim, units: &[ObjectId], ticks: Tick) {
     }
 }
 
-/// Design change 0349's Verification: "Destroy an Armory holding 10 Recruits: all 10 appear on its tiles in the same
-/// frame, then spread." In the tick the Armory goes, after its `Removed`, every one of the ten comes out on the centre
-/// of a tile of its footprint, the next tile in the footprint's order for each, longest inside first, round again
-/// after the sixth: two on each of the first four tiles. Unharmed, idle, every box inside the former footprint. The
-/// pairs on a tile overlap, and step apart: within half a second none does (each is 12 su off the middle at 2 su a
-/// tick), and they idle where they parted, still on the footprint.
+/// Destroy an Armory holding 10 Recruits: all 10 appear on its tiles in the same frame, then spread. In the tick the
+/// Armory goes, after its `Removed`, every one of the ten comes out on the centre of a tile of its footprint, the next
+/// tile in the footprint's order for each, longest inside first, round again after the sixth: two on each of the first
+/// four tiles. Unharmed, idle, every box inside the former footprint. The pairs on a tile overlap, and step apart:
+/// within half a second none does (each is 12 su off the middle at 2 su a tick), and they idle where they parted,
+/// still on the footprint.
 #[test]
 fn ten_recruits_appear_on_the_armorys_tiles_at_once_then_spread() {
     // Player 1 keeps a Storage, and so isn't defeated with the Armory.
@@ -196,9 +195,9 @@ fn evacuees_appear_inside_the_footprint_whatever_stands_round_it() {
     run_for(&mut t, 32);
 }
 
-/// "None may land on terrain units can't stand on" (the brief of slice M5-F3): the Armory's north-west tile is of a
-/// map's own preset, buildable but not traversible, so that no Recruit can stand on it. The ten pass it over: two on
-/// each of the other five tiles, in the footprint's order, and they part on those.
+/// None may land on terrain units can't stand on: the Armory's north-west tile is of a map's own preset, buildable but
+/// not traversible, so that no Recruit can stand on it. The ten pass it over: two on each of the other five tiles, in
+/// the footprint's order, and they part on those.
 #[test]
 fn no_evacuee_lands_on_ground_it_cant_stand_on() {
     let mut scenario = base().spawn(ObjectKind::Storage, Some(P1), tile(2, 2)).build();

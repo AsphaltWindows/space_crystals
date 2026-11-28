@@ -1,16 +1,15 @@
-//! The Prayer-mobile (slice M5-N11; `factions/cults/units/prayer_mobile.md`, design changes 0364, 0365 and 0444): the
-//! Cults' caster vehicle, trained at the Chop Shop, whose energy pays for two abilities cast at once, Inspire round it
-//! and Suppress ahead of it (`Command::Cast`, `sc_sim::buffs`, `sc_sim::suppress`), played through the gate, one test
-//! binary:
+//! The Prayer-mobile (`factions/cults/units/prayer_mobile.md`): the Cults' caster vehicle, trained at the Chop Shop,
+//! whose energy pays for two abilities cast at once, Inspire round it and Suppress ahead of it (`Command::Cast`,
+//! `sc_sim::buffs`, `sc_sim::suppress`), played through the gate, one test binary:
 //! - `energy`: it starts at 50 of its 200 and regenerates 0.5 a second: neither ability at first, Inspire's 75 after
 //!   50 s, Suppress's 100 after 100 s;
-//! - `inspire`: design change 0365's Verification, "Inspire next to Recruits: they move and punch faster for 10 s"; a
-//!   Militant gets the speed and not the attack, the vehicle and another player's Recruit nothing; a recast restarts
-//!   the 10 s; the speed adds to Improved Metabolism's;
-//! - `suppress`: design change 0365's Verification, "Suppress facing a group of Peacekeepers and your own Militants:
-//!   neither side fires for 4 s"; a Sparrow in the arc is suppressed and a building isn't, nor a unit just outside the
-//!   90° or the 5 grid units; a Rocketman suppressed while it locks keeps its lock and fires its first missile once the
-//!   4 s are over; a suppressed Disciple goes on channelling Shroud;
+//! - `inspire`: Inspire next to Recruits, who move and punch faster for 10 s; a Militant gets the speed and not the
+//!   attack, the vehicle and another player's Recruit nothing; a recast restarts the 10 s; the speed adds to Improved
+//!   Metabolism's;
+//! - `suppress`: Suppress facing a group of Peacekeepers and your own Militants, so that neither side fires for 4 s; a
+//!   Sparrow in the arc is suppressed and a building isn't, nor a unit just outside the 90° or the 5 grid units; a
+//!   Rocketman suppressed while it locks keeps its lock and fires its first missile once the 4 s are over; a suppressed
+//!   Disciple goes on channelling Shroud;
 //! - `production`: the Chop Shop's E is refused without a Temple; with one, two Recruits come out a Prayer-mobile 400
 //!   ticks later, with its pool;
 //! - `saves`: a game with both abilities under way goes on alike after a save and in a replay, the buffs saved only

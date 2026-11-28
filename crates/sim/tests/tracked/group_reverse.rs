@@ -1,7 +1,6 @@
-//! Design change 0439 (the answer to Q0172 part 2): "a Reverse given to several units is placed by the magic box,
-//! as a Move is" (`systems/controls/commands.md > Reverse`, `systems/controls/commands.md > Group Destinations (Magic
-//! Box)`; `orders/destinations.rs`). Its Verification, with three Hands of Heaven abreast, facing east, 128 su apart:
-//! their box is x 768 to 832, y 204 to 500.
+//! A Reverse given to several units is placed by the magic box, as a Move is (`systems/controls/commands.md > Reverse`,
+//! `systems/controls/commands.md > Group Destinations (Magic Box)`; `orders/destinations.rs`), tested with three Hands
+//! of Heaven abreast, facing east, 128 su apart: their box is x 768 to 832, y 204 to 500.
 
 use sc_sim::testing::TestSim;
 use sc_sim::{MoveStatus, ObjectId, SimEvent, SpawnAt, Vec2, math};
@@ -68,7 +67,7 @@ fn back_up(t: &mut TestSim, straight: bool, mut each_tick: impl FnMut(&TestSim))
     assert!(failed.is_empty(), "{failed:?}\n{}", t.ascii(None));
 }
 
-/// "Three units in a row, reversed to a point behind them, back up keeping their row." The click, 400 su behind the
+/// Three units in a row, reversed to a point behind them, back up keeping their row. The click, 400 su behind the
 /// middle one, is outside their box: each backs up straight west by the same 400 su to its own spot, the three abreast
 /// in every tick, and faces east as it did.
 #[test]
@@ -96,10 +95,10 @@ fn three_abreast_reversed_to_a_point_behind_them_back_up_keeping_their_row() {
     }
 }
 
-/// "Reversed to a point inside their spread, they converge." The click, between the first two, is inside their box:
-/// every one of them backs up towards the point itself, turning by the tread law to bring its back round to it. They
-/// can't all stand on it: the crowd stops them near it by the occupied target rule (`docs/movement.md > 6.5`, rule 1),
-/// all three arrived, and the farthest is far nearer to it than the farthest stood.
+/// Reversed to a point inside their spread, they converge. The click, between the first two, is inside their box: every
+/// one of them backs up towards the point itself, turning by the tread law to bring its back round to it. They can't
+/// all stand on it: the crowd stops them near it by the occupied target rule (`docs/movement.md > 6.5`, rule 1), all
+/// three arrived, and the farthest is far nearer to it than the farthest stood.
 #[test]
 fn three_abreast_reversed_to_a_point_inside_their_spread_converge() {
     let click = Vec2::new(790.0, 300.0);

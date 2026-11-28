@@ -1,5 +1,5 @@
-//! The Vehicle Assembly's E (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: "**Laser
-//! Battery** 200 SC, 400 f, 3", "(requires an Optics Lab)"; plan decision T100: trained into the Tunnel Network).
+//! The Vehicle Assembly's E (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: 200 SC, 400 f,
+//! requires an Optics Lab); trained into the Tunnel Network.
 
 use sc_sim::network::Place;
 use sc_sim::testing::ScenarioBuilder;

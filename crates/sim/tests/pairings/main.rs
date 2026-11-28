@@ -1,8 +1,8 @@
-//! Playtest pairings (slice M5-R, `artifacts/director/m5-plan.md > R: Playtest pairings`): every ordered pair of the
-//! four factions (`Faction::ALL`: 4 × 4 = 16, every faction having its Starting Conditions since slice M5-B, plan
-//! decision T63), on every Skirmish Default map ([`maps`], `core/map_editor.md > Map Types > Skirmish Default`:
+//! Playtest pairings: every ordered pair of the four factions (`Faction::ALL`: 4 × 4 = 16, every faction having its
+//! Starting Conditions), on every Skirmish Default map ([`maps`], `core/map_editor.md > Map Types > Skirmish Default`:
 //! the built-in scenarios of that type and the maps of `maps/`). Each starts as the client's `--factions a,b` starts
-//! it, player 1 playing `a` and player 2 `b`, and is named by that command line in the output and in every failure
+//! it,
+//! player 1 playing `a` and player 2 `b`, and is named by that command line in the output and in every failure
 //! ([`Pairing::name`]: `--factions gdo,syndicate --scenario dev_skirmish`).
 //!
 //! A pairing goes in two parts:
@@ -14,8 +14,7 @@
 //!    out in the step) and their Supplies (`testing::syndicate::SupplyBooks`); and that nobody is defeated. At the end
 //!    of it every player with an opening has gathered.
 //! 2. **The end** ([`end`]): player 2's buildings removed by debug commands, player 2 is defeated and player 1 wins
-//!    (`core/game_rules.md > Defeat Condition`: "a player is **defeated when they own no buildings**";
-//!    `core/game_rules.md > End of Game`: "When only **one player or team** is left undefeated, it **wins**").
+//!    (`core/game_rules.md > Defeat Condition`, `core/game_rules.md > End of Game`).
 //!
 //! The default run plays the first map for 30 s of game time; an ignored one plays every map for 3 minutes. Each
 //! pairing runs on a thread of its own, named after it, so that a panic's message names it too. The soak sweep
@@ -178,8 +177,8 @@ impl Pairing<'_> {
         format!("--factions {a},{b} {}", self.map.flag)
     }
 
-    /// The game the client's `--factions` starts (`crates/game/src/cli.rs`, plan decision T24): the map's, with each
-    /// named slot's player playing its faction, and the GDO in any other slot.
+    /// The game the client's `--factions` starts (`crates/game/src/cli.rs`): the map's, with each named slot's player
+    /// playing its faction, and the GDO in any other slot.
     fn scenario(&self) -> Scenario {
         let mut scenario = self.map.scenario.clone();
         scenario.setup = GameSetup::per_slot(&scenario.map, &self.factions, scenario.setup.seed);

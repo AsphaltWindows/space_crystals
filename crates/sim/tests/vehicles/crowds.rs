@@ -1,8 +1,8 @@
-//! Acceptance, **Crowds**: "eight Seekers cross a field of idle own infantry, with no overlap and within
-//! a time bound", and design change 0353's Verification: "infantry idle in its path step aside; an idle Seeker bumped
-//! by infantry stays put" (`systems/units.md > UnitCollision > Ground Collision > Who yields > Vehicles`: "an **idle
-//! vehicle doesn't yield** (it can't take a sidestep; it stands like a unit on Hold Position). **Own idle infantry
-//! yield to a moving vehicle** as to any unit"). The invariants (I1: no overlap) hold every tick.
+//! Crowds: eight Seekers cross a field of idle own infantry, with no overlap and within a time bound; infantry idle in
+//! its path step aside, and an idle Seeker bumped by infantry stays put (`systems/units.md > UnitCollision > Ground
+//! Collision > Who yields > Vehicles`: an idle vehicle doesn't yield, it can't take a sidestep and stands like a unit
+//! on Hold Position; own idle infantry yield to a moving vehicle as to any unit). The invariants (I1: no overlap) hold
+//! every tick.
 
 use super::*;
 
@@ -47,10 +47,10 @@ fn eight_seekers_cross_a_field_of_idle_own_infantry() {
     );
 }
 
-/// "Infantry idle in its path step aside": an idle Militant stands on the Seeker's line east, 740 su ahead of it. One
+/// Infantry idle in its path step aside: an idle Militant stands on the Seeker's line east, 740 su ahead of it. One
 /// idle unit alone in its way is no group to go round (`movement/collide/lanes.rs`): the Seeker drives on at it and
-/// asks it to make way, it steps aside, and the Seeker drives by, never more than 20 su off its line (round it would
-/// be 32 su), and arrives on its goal.
+/// asks it to make way, it steps aside, and the Seeker drives by, never more than 20 su off its line (round it would be
+/// 32 su), and arrives on its goal.
 #[test]
 fn idle_infantry_in_a_seeker_s_path_step_aside() {
     let line = centre(0, 5).y;
@@ -78,7 +78,7 @@ fn idle_infantry_in_a_seeker_s_path_step_aside() {
     );
 }
 
-/// "An idle Seeker bumped by infantry stays put": an idle Seeker stands in the way of two Militants of its owner sent
+/// An idle Seeker bumped by infantry stays put: an idle Seeker stands in the way of two Militants of its owner sent
 /// east past it, and one of the other player. Whoever walks into it, it never moves; they go round it.
 #[test]
 fn an_idle_seeker_bumped_by_infantry_stays_put() {

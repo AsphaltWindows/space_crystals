@@ -1,20 +1,19 @@
-//! The Shrine's doors and its participants (`factions/cults/structures/shrine.md > Ritual Participation`: "Recruits
-//! enter the Shrine to take part in the ritual (right-click own Shrine with Recruits selected → Enter Shrine). Only
-//! Recruits can participate. Participating Recruits are not consumed. Evacuation on Destruction applies";
-//! `factions/cults/structures/shrine.md > Placeholder stats`: "SymmetryType ABAC, **EntranceSide B, ExitSide C** (user, 2026-11-26: like the production and research
-//! buildings; participants leave one at a time)"; "Recruit capacity 8"; "**A/S/D/F** release one Recruit of a kind,
-//! **V: Eject All** (participants leave; README > Choosing Recruits, Release and Eject All)"), and its destruction
-//! (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`: "Everyone inside is evacuated
-//! alive: [...] Recruits powering the Shrine").
+//! The Shrine's doors and its participants (`factions/cults/structures/shrine.md > Ritual Participation`, `>
+//! Placeholder stats`): Recruits enter the Shrine by right-click to take part in the ritual; only Recruits can
+//! participate, they are not consumed, and Evacuation on Destruction applies. The Shrine has an entrance side B and an
+//! exit side C, like the production and research buildings, and participants leave one at a time; Recruit capacity 8;
+//! A/S/D/F release one Recruit of a kind and V is Eject All (`factions/cults/structures/README.md > Choosing Recruits,
+//! Release and Eject All`). And its destruction (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on
+//! Destruction`): everyone inside is evacuated alive, the Recruits powering the Shrine included.
 
 use sc_sim::ProductionCommand;
 
 use super::*;
 
-/// The plan's acceptance: "enter at B; [...] V ejects through C one by one". Three Recruits from the east go in at the
-/// entrance, in the middle of side B, their boxes against the side within the entry path's 8 su of it; Eject All lets
-/// them out of the doorway of side C one at a time, in the order they went in, each once the one before has walked
-/// clear of it, and they stand outside.
+/// Enter at B, and V ejects through C one by one. Three Recruits from the east go in at the entrance, in the middle of
+/// side B, their boxes against the side within the entry path's 8 su of it; Eject All lets them out of the doorway of
+/// side C one at a time, in the order they went in, each once the one before has walked clear of it, and they stand
+/// outside.
 #[test]
 fn the_recruits_go_in_at_b_and_eject_all_lets_them_out_of_c_one_by_one() {
     let (mut t, order) = manned(3);
@@ -59,11 +58,12 @@ fn the_recruits_go_in_at_b_and_eject_all_lets_them_out_of_c_one_by_one() {
     }
 }
 
-/// The plan's acceptance: "A/S/D/F release one of a kind" (`HoldCommand::ReleaseOne`; the README: "pressing one sends
-/// **one** Recruit of that kind out of the exit at once (no queue)"). Of a Plain, an Enhanced Constitution, another
-/// Plain and an Improved Metabolism Recruit inside, A sends the first Plain one out of side C in its own tick, and A
-/// again the second; a third A, with no Plain one left, is refused (`Reject::NoRecruit`), as F is with none with Both.
-/// S sends the Enhanced Constitution one, and the Improved Metabolism one stays, charging.
+/// A/S/D/F release one of a kind (`HoldCommand::ReleaseOne`; `factions/cults/structures/README.md > Choosing Recruits,
+/// Release and Eject All`: pressing one sends one Recruit of that kind out of the exit at once, with no queue). Of a
+/// Plain, an Enhanced Constitution, another Plain and an Improved Metabolism Recruit inside, A sends the first Plain
+/// one out of side C in its own tick, and A again the second; a third A, with no Plain one left, is refused
+/// (`Reject::NoRecruit`), as F is with none with Both. S sends the Enhanced Constitution one, and the Improved
+/// Metabolism one stays, charging.
 #[test]
 fn a_release_sends_out_one_recruit_of_its_kind_the_first_in_first() {
     use RecruitKind::{Both, Constitution, Metabolism, Plain};
@@ -98,8 +98,8 @@ fn a_release_sends_out_one_recruit_of_its_kind_the_first_in_first() {
     assert_eq!(energy(&t, S1) - before, 1024, "one inside");
 }
 
-/// "Only Recruits can participate", and "Recruit capacity 8": a Militant's Enter is refused (`Reject::NotAccepted`), a
-/// Recruit's of the two taken; with eight inside there is no room left (`Sim::room`). The Shrine has no rally point
+/// Only Recruits can participate, and the Recruit capacity is 8: a Militant's Enter is refused (`Reject::NotAccepted`),
+/// a Recruit's of the two taken; with eight inside there is no room left (`Sim::room`). The Shrine has no rally point
 /// (its panel has no Set Rally Point; `Reject::NoProducers` for a SetRally to it).
 #[test]
 fn the_shrine_takes_eight_recruits_only_and_has_no_rally_point() {
@@ -124,11 +124,11 @@ fn the_shrine_takes_eight_recruits_only_and_has_no_rally_point() {
     assert_eq!(validate(&t, rally), Err(Reject::NoProducers));
 }
 
-/// The plan's acceptance: "Destruction evacuates the Recruits and the energy is lost". The Shrine destroyed with its
-/// eight Recruits and energy for a Q lets all eight out onto the map (`SimEvent::Evacuated`), player 1's Recruits
-/// still; its energy goes with it, and a new Shrine starts at 0. A Recruit healing under its Q keeps its buff and heals
-/// on: the buff was given at the moment of casting (`factions/cults/structures/shrine.md > Abilities`: "receive the
-/// buff for its duration"; the most literal reading, **Placeholder (not in the design: the caster's destruction)**).
+/// Destruction evacuates the Recruits and the energy is lost. The Shrine destroyed with its eight Recruits and energy
+/// for a Q lets all eight out onto the map (`SimEvent::Evacuated`), player 1's Recruits still; its energy goes with it,
+/// and a new Shrine starts at 0. A Recruit healing under its Q keeps its buff and heals on: the buff was given at the
+/// moment of casting (`factions/cults/structures/shrine.md > Abilities`: units receive the buff for its duration; the
+/// most literal reading, **Placeholder (not in the design: the caster's destruction)**).
 #[test]
 fn its_destruction_lets_the_recruits_out_and_its_energy_goes_with_it() {
     let (mut t, order) = manned(8);

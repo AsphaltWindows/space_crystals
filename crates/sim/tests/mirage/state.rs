@@ -1,6 +1,6 @@
-//! The illusions in the state (`Object::illusion_of`: "Optional in files and left out of them while `None`, and hashed
-//! only while set"): a game with illusions saved and loaded goes on alike, and its replay reproduces it; the link is in
-//! the files and in the hash of an illusion only, so that a game without illusions hashes as it did before Mirage (the
+//! The illusions in the state (`Object::illusion_of`, optional in files and left out of them while `None`, and hashed
+//! only while set): a game with illusions saved and loaded goes on alike, and its replay reproduces it; the link is in
+//! the files and in the hash of an illusion only, so that a game without illusions hashes as it would without them (the
 //! goldens, `tests/golden/`, stand unchanged).
 
 use sc_sim::{PlayerCommand, Replay, Sim, TickInputs};

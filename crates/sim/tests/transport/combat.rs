@@ -1,8 +1,8 @@
-//! The surfaced Transport in a fight (`factions/syndicate/units/subterranean_transport.md > Above-ground mode`: it
-//! "**drives out of the Tunnel in its above-ground mode**, behaving as a tracked vehicle", and "**crushes** enemy Light
-//! Infantry like any tracked vehicle"; design change 0419; plan decision T94: its type's Domain, Ground, over its
-//! DrillUnit base's): a ground unit that ground attacks hit and anti-air ones can't, on the ground layer, crushing as a
-//! tracked vehicle does; its passengers fire nothing (design change 0432 part 1: "**Passengers don't fire out**").
+//! The surfaced Transport in a fight (`factions/syndicate/units/subterranean_transport.md > Above-ground mode`): it
+//! drives out of the Tunnel in its above-ground mode, behaving as a tracked vehicle, and crushes enemy Light Infantry
+//! like any tracked vehicle; its type's Domain, Ground, is over its DrillUnit base's: a ground unit that ground attacks
+//! hit and anti-air ones can't, on the ground layer, crushing as a tracked vehicle does; its passengers fire nothing
+//! (passengers don't fire out).
 
 use super::*;
 
@@ -31,10 +31,9 @@ fn crushes(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
         .collect()
 }
 
-/// Design change 0432's Verification, part 1: "a loaded Transport next to enemies: no shots from it". Auto-targeting
-/// on, four Guards aboard a Transport, and two of player 2's Peacekeepers spawned 150 su from it, holding there: in 160
-/// ticks the Peacekeepers fire at the Transport, and nothing aboard fires back, nor the unarmed Transport. Unloaded,
-/// the Guards engage the Peacekeepers at once.
+/// A loaded Transport next to enemies: no shots from it. Auto-targeting on, four Guards aboard a Transport, and two of
+/// player 2's Peacekeepers spawned 150 su from it, holding there: in 160 ticks the Peacekeepers fire at the Transport,
+/// and nothing aboard fires back, nor the unarmed Transport. Unloaded, the Guards engage the Peacekeepers at once.
 #[test]
 fn a_loaded_transport_next_to_enemies_fires_no_shots() {
     let mut scenario = field().spawn(TRANSPORT, Some(P1), point(600.0, 600.0));
@@ -123,9 +122,9 @@ fn it_collides_with_ground_units_and_goes_round_them() {
     assert_eq!(object(&t, twister).pos, held, "the Twister held its ground");
 }
 
-/// Design change 0419's Verification, above ground: "a surfaced Transport driven through enemy Recruits kills them".
-/// Five of player 2's Recruits stand a tile apart on its way east, from (10, 9) to (14, 9); sent from (6, 9) to
-/// (22, 9), it crushes each as it reaches it, in order, and gets there.
+/// Above ground, a surfaced Transport driven through enemy Recruits kills them. Five of player 2's Recruits stand a
+/// tile apart on its way east, from (10, 9) to (14, 9); sent from (6, 9) to (22, 9), it crushes each as it reaches it,
+/// in order, and gets there.
 #[test]
 fn driven_through_enemy_recruits_it_crushes_them() {
     let mut scenario = field().spawn(TRANSPORT, Some(P1), SpawnAt::Point(TilePos::new(6, 9).center()));
@@ -144,10 +143,10 @@ fn driven_through_enemy_recruits_it_crushes_them() {
     assert!((2..7).all(|n| t.sim().object(id(n)).is_none()));
 }
 
-/// Design change 0419, "No friendly crushing" (`systems/units.md > UnitCollision > Crushing`: own crushable units
-/// "remain hard obstacles and crushers must path around them"): two of player 1's own Recruits holding one behind the
-/// other on its way east (holding, they don't make way) stop it, and it goes round them and gets where it was sent.
-/// Nobody is crushed, and the Recruits never move.
+/// No friendly crushing (`systems/units.md > UnitCollision > Crushing`): own crushable units remain hard obstacles and
+/// crushers must path around them. Two of player 1's own Recruits holding one behind the other on its way east
+/// (holding, they don't make way) stop it, and it goes round them and gets where it was sent. Nobody is crushed, and
+/// the Recruits never move.
 #[test]
 fn its_own_infantry_on_its_way_stop_it_and_it_goes_round_them() {
     let scenario = field()
@@ -179,9 +178,9 @@ fn its_own_infantry_on_its_way_stop_it_and_it_goes_round_them() {
     assert!(deaths(&t).is_empty());
 }
 
-/// Design change 0418 (`systems/units.md > UnitCollision > Crushing`: "**Turning in place crushes**"): player 2's
-/// Recruit against the middle of a stopped Transport's south side dies as the Transport, sent due south, spins to face
-/// it, before it has moved; it then goes where it was sent.
+/// Turning in place crushes (`systems/units.md > UnitCollision > Crushing`): player 2's Recruit against the middle of a
+/// stopped Transport's south side dies as the Transport, sent due south, spins to face it, before it has moved; it then
+/// goes where it was sent.
 #[test]
 fn an_enemy_recruit_against_its_side_dies_as_it_turns_to_face_it() {
     let at = TilePos::new(6, 4).center();

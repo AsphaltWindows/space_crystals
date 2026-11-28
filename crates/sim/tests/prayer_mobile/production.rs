@@ -1,7 +1,7 @@
-//! Its production (`factions/cults/units/prayer_mobile.md > Placeholder stats`: "Cost: Chop Shop, 2 Recruits, **125
-//! Space Crystals, 400 frames (25 s)**; requires a Temple"; `> TechPrerequisite - player owns at least one
-//! **Temple**`; design change 0444: "**E: Build Prayer-mobile** (greyed "Requires a Temple" until one stands)"), down
-//! the Chop Shop's pool path as the Seeker's (`tests/chop_shop/training.rs`).
+//! Its production (`factions/cults/units/prayer_mobile.md > Placeholder stats`, `> TechPrerequisite - player owns at
+//! least one **Temple**`): the Chop Shop trains it from 2 Recruits, for 125 Space Crystals and 400 frames (25 s), and
+//! the button is greyed until a Temple stands. It goes down the Chop Shop's pool path as the Seeker's
+//! (`tests/chop_shop/training.rs`).
 
 use sc_sim::{BuildingOrientation, DebugCommand, OrderKind, ProductionCommand, RecruitKind, SpawnAt, TilePos};
 
@@ -33,12 +33,12 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
         .collect()
 }
 
-/// The plan's acceptance: "refused without a Temple; with one, 2 Recruits → Prayer-mobile after 400
-/// ticks". Player 1's Chop Shop (1) and Armory (2), its TechPrerequisite, and two of their Recruits inside the Chop
-/// Shop: E is refused for want of a Temple (`Reject::Requires`), the Space Crystals and the Recruits there. A Temple
-/// of theirs is spawned, and E is taken: it pays 125 and reserves the two. 400 ticks of training, the command's tick
-/// counting, and the one that went in first comes out a Prayer-mobile, the other gone into it: at its full 150 HP,
-/// with its pool's 50 energy, no augmentation and no buff.
+/// Refused without a Temple; with one, 2 Recruits become a Prayer-mobile after 400 ticks. Player 1's Chop Shop (1) and
+/// Armory (2), its TechPrerequisite, and two of their Recruits inside the Chop Shop: E is refused for want of a Temple
+/// (`Reject::Requires`), the Space Crystals and the Recruits there. A Temple of theirs is spawned, and E is taken: it
+/// pays 125 and reserves the two. 400 ticks of training, the command's tick counting, and the one that went in first
+/// comes out a Prayer-mobile, the other gone into it: at its full 150 HP, with its pool's 50 energy, no augmentation
+/// and no buff.
 #[test]
 fn e_is_refused_without_a_temple_and_with_one_two_recruits_come_out_a_prayer_mobile_400_ticks_later() {
     let mut t = versus(Faction::Cults, 30, 22)

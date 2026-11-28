@@ -1,5 +1,5 @@
 //! The Hideout's production into the network and its rally points (`factions/syndicate/structures/hideout.md >
-//! Produces`, `structures/README.md > Rally Point Behavior`; design changes 0246, 0252 and 0253).
+//! Produces`, `structures/README.md > Rally Point Behavior`).
 
 use sc_sim::network::Place;
 use sc_sim::{ProductionCommand, Target};
@@ -54,9 +54,9 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId)> {
         .collect()
 }
 
-/// The plan's acceptance ("With no rally, a trained Agent appears in the network") and design change 0246 ("Units
-/// produced inside the network have no delay: they can exit as soon as they are produced"). The Agent costs 100
-/// Space Crystals and takes 240 frames; it never appears at the Hideout.
+/// With no rally, a trained Agent appears in the network, and units produced inside the network have no delay: they can
+/// exit as soon as they are produced. The Agent costs 100 Space Crystals and takes 240 frames; it never appears at the
+/// Hideout.
 #[test]
 fn a_trained_agent_appears_in_the_network_and_can_exit_at_once() {
     let mut t = training(hideout_base());
@@ -84,11 +84,10 @@ fn a_trained_agent_appears_in_the_network_and_can_exit_at_once() {
     assert_eq!(t.pos(3), EXIT);
 }
 
-/// Design change 0301 (answering Q0087): "produced units rallied into the network have no delay either"
-/// (`factions/syndicate/tunnels.md > Tunnel Network`: "This includes produced units **rallied into the Tunnel
-/// Network** (rally point on a Tunnel, so they stay inside): they can be ejected at once"). Rallied on player 1's
-/// other Tunnel, the Agent stays inside, held as produced there, not as walked in, and an Eject in the next tick, at
-/// the parent Tunnel, takes it out in that tick: no transit delay.
+/// Produced units rallied into the network have no delay either (`factions/syndicate/tunnels.md > Tunnel Network`):
+/// this includes produced units rallied into the Tunnel Network (rally point on a Tunnel, so they stay inside), which
+/// can be ejected at once. Rallied on player 1's other Tunnel, the Agent stays inside, held as produced there, not as
+/// walked in, and an Eject in the next tick, at the parent Tunnel, takes it out in that tick: no transit delay.
 #[test]
 fn a_unit_rallied_into_the_network_can_be_ejected_at_once() {
     let other = id(3);
@@ -110,8 +109,9 @@ fn a_unit_rallied_into_the_network_can_be_ejected_at_once() {
     assert_eq!(t.pos(4), EXIT);
 }
 
-/// `structures/README.md > Rally Point Behavior`: "Rally point set on the surface: Unit auto-ejects from the parent
-/// Tunnel (Side A) and moves to the rally point." It comes out of the exit path in the tick it is finished, and walks there.
+/// `structures/README.md > Rally Point Behavior`: with the rally point set on the surface, the unit auto-ejects from
+/// the parent Tunnel (Side A) and moves to the rally point. It comes out of the exit path in the tick it is finished,
+/// and walks there.
 #[test]
 fn a_surface_rally_sends_the_unit_out_of_the_parent_tunnel() {
     let rally = Vec2::new(500.0, 300.0);
@@ -127,9 +127,9 @@ fn a_surface_rally_sends_the_unit_out_of_the_parent_tunnel() {
     assert!(t.sim().object(agent).unwrap().orders.as_ref().unwrap().is_idle());
 }
 
-/// "No rally point, or rally point set on the parent Tunnel: Unit stays in the Tunnel Network"; design change 0252's
-/// Verification: "Rally on a Tunnel: the Guard stays inside", any own Tunnel's. A rally on an enemy's Tunnel is one on
-/// the surface: the unit comes out to attack it.
+/// With no rally point, or a rally point set on the parent Tunnel, the unit stays in the Tunnel Network: a rally on a
+/// Tunnel, any own Tunnel's, keeps the Guard inside. A rally on an enemy's Tunnel is one on the surface: the unit comes
+/// out to attack it.
 #[test]
 fn a_rally_on_an_own_tunnel_keeps_the_unit_inside() {
     for (target, stays) in [(T1, true), (id(3), true), (id(4), false)] {
@@ -156,8 +156,8 @@ fn a_rally_on_an_own_tunnel_keeps_the_unit_inside() {
     }
 }
 
-/// Design change 0252's Verification: "Rally a Hideout on another Hideout. The produced Guard comes out of the
-/// parent Tunnel and stands over the other Hideout": the surface spot above it, not an object target.
+/// Rally a Hideout on another Hideout: the produced Guard comes out of the parent Tunnel and stands over the other
+/// Hideout, the surface spot above it, not an object target.
 #[test]
 fn a_rally_on_an_expansion_is_the_surface_spot_above_it() {
     // Another Hideout (3) of player 1's on tiles (10, 14) to (11, 15), in the same area: its centre is (704, 960).
@@ -180,8 +180,8 @@ fn a_rally_on_an_expansion_is_the_surface_spot_above_it() {
     assert_eq!(t.pos(4), Vec2::new(704.0, 960.0), "it stands over the other Hideout");
 }
 
-/// Design change 0253: "Auto-ejected units [...] join the parent Tunnel's exit queue in order with manual ejects,
-/// first come, first served. While waiting they don't appear in the EjectMenu."
+/// Auto-ejected units join the parent Tunnel's exit queue in order with manual ejects, first come, first served. While
+/// waiting they don't appear in the EjectMenu.
 #[test]
 fn auto_ejected_units_share_the_exit_queue_with_manual_ejects() {
     let rally = Vec2::new(500.0, 300.0);
@@ -216,8 +216,8 @@ fn auto_ejected_units_share_the_exit_queue_with_manual_ejects() {
     );
 }
 
-/// Plan decision T32: the parent Tunnel is derived, "the owner's Tunnel whose current area fully contains" the
-/// expansion. A Hideout outside every area has none: its unit stays in the network, whatever its rally.
+/// The parent Tunnel is derived: the owner's Tunnel whose current area fully contains the expansion. A Hideout outside
+/// every area has none: its unit stays in the network, whatever its rally.
 #[test]
 fn a_hideout_without_a_parent_tunnel_releases_into_the_network() {
     // The Hideout at tiles (18, 11) to (19, 12) lies outside the Tier 1 area, which ends with tile 17.
@@ -238,9 +238,9 @@ fn a_hideout_without_a_parent_tunnel_releases_into_the_network() {
     assert_eq!(t.sim().parent_tunnel(H1), Some(T1));
 }
 
-/// `structures/README.md > Rally Point Behavior` (design change 0252, Q0064 point 7): "the unit's default right-click
-/// action at the rally target, e.g. an Agent rallied on a crystal patch gathers." The Agent comes out of the parent
-/// Tunnel with a Gather on the patch, mines it and delivers at the Tunnel's crystal hatch.
+/// `structures/README.md > Rally Point Behavior`: the unit's default right-click action at the rally target applies,
+/// e.g. an Agent rallied on a crystal patch gathers. The Agent comes out of the parent Tunnel with a Gather on the
+/// patch, mines it and delivers at the Tunnel's crystal hatch.
 #[test]
 fn an_agent_rallied_on_a_patch_comes_out_and_gathers() {
     // A patch (3) on tile (19, 11), east of the Tunnel's Side B.

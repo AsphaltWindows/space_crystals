@@ -1,7 +1,6 @@
-//! Rally points: `factions/gdo/structures/barracks.md > RallyPoint behavior`,
-//! `systems/controls/interface.md > Rally points on enemy objects`, `systems/controls/interface.md >
-//! What a rally point makes a new unit do`, and on remembered structures
-//! (`core/vision.md > Explored > Targeting remembered objects`, design change 0139).
+//! Rally points: `factions/gdo/structures/barracks.md > RallyPoint behavior`, `systems/controls/interface.md > Rally
+//! points on enemy objects`, `systems/controls/interface.md > What a rally point makes a new unit do`, and on
+//! remembered structures (`core/vision.md > Explored > Targeting remembered objects`).
 
 use sc_sim::testing::{TestSim, dangling_references};
 use sc_sim::{DebugCommand, MoveStatus, ObjectId, ObjectKind, OrderKind, Rally, SimEvent, Target, Tick, Vec2};
@@ -15,8 +14,7 @@ fn first_unit(t: &TestSim) -> (Tick, ObjectId) {
     (tick, ObjectId(unit))
 }
 
-/// Plan acceptance, rally on the ground: "the unit moves there". And the spawn-tick rule: it acts from the tick
-/// after it appears.
+/// Rally on the ground: the unit moves there. And the spawn-tick rule: it acts from the tick after it appears.
 #[test]
 fn a_ground_rally_sends_the_unit_there() {
     let mut t = base().start();
@@ -44,8 +42,7 @@ fn a_ground_rally_sends_the_unit_there() {
     assert!(t.sim().object(unit).unwrap().orders.as_ref().unwrap().is_idle());
 }
 
-/// Plan acceptance, rally on an enemy: "the unit attacks it". Once the enemy is destroyed in sight, the rally
-/// point resets to None.
+/// Rally on an enemy: the unit attacks it. Once the enemy is destroyed in sight, the rally point resets to None.
 #[test]
 fn a_rally_on_an_enemy_makes_the_unit_attack_it() {
     // An enemy Generator a tile east of the doorway, in the Barracks' sight (4 grid units from its centre).
@@ -81,8 +78,7 @@ fn a_rally_on_an_enemy_makes_the_unit_attack_it() {
     assert_eq!(dangling_references(t.sim()), []);
 }
 
-/// Plan acceptance, rally on an own unit: "the unit follows it" (`systems/controls/commands.md > Move`: a unit is
-/// followed).
+/// Rally on an own unit: the unit follows it (`systems/controls/commands.md > Move`: a unit is followed).
 #[test]
 fn a_rally_on_an_own_unit_makes_the_unit_follow_it() {
     let mut t = base().spawn(PK, Some(P1), at(1000.0, 320.0)).start();
@@ -120,8 +116,8 @@ fn a_rally_on_an_own_unit_makes_the_unit_follow_it() {
     );
 }
 
-/// Plan acceptance, rally on a neutral station: "the unit moves to it"; and on a removed target: "the rally
-/// becomes None, and later units spawn with no command."
+/// Rally on a neutral station: the unit moves to it; on a removed target the rally becomes None, and later units spawn
+/// with no command.
 #[test]
 fn a_rally_on_a_neutral_station_and_a_target_that_is_removed() {
     let mut t = base()
@@ -153,12 +149,12 @@ fn a_rally_on_a_neutral_station_and_a_target_that_is_removed() {
     assert_eq!(produced(&t)[1].0, 161);
     let o = t.sim().object(second).unwrap();
     assert!(o.orders.as_ref().unwrap().is_idle(), "no command");
-    // Design change 0086: "units walk straight out of the exit doorway and then have no command."
+    // Units walk straight out of the exit doorway and then have no command.
     assert_eq!(o.pos, Vec2::new(716.0, 320.0));
 }
 
-/// Design change 0086's Verification: a rally point on the ground, then the Barracks itself as the target: the
-/// rally is cleared, and "the next Peacekeeper walks just out of side B and stops."
+/// A rally point on the ground, then the Barracks itself as the target: the rally is cleared, and the next Peacekeeper
+/// walks just out of side B and stops.
 #[test]
 fn a_rally_on_the_building_itself_clears_it() {
     let mut t = base().start();
@@ -185,9 +181,8 @@ fn a_rally_on_the_building_itself_clears_it() {
     assert!(matches!(rally_of(two.sim(), other), Some(Rally::Object { id, .. }) if id == BARRACKS));
 }
 
-/// Design change 0088's Verification: a rally on a visible enemy unit; the enemy walks into the fog, and the rally
-/// becomes a ground rally where it was last seen; "the next unit walks there"; and "have the enemy unit die in the
-/// fog. The rally marker doesn't change."
+/// A rally on a visible enemy unit; the enemy walks into the fog, and the rally becomes a ground rally where it was
+/// last seen; the next unit walks there; and if the enemy unit dies in the fog, the rally marker doesn't change.
 #[test]
 fn a_rally_on_an_enemy_that_leaves_sight_becomes_a_ground_rally() {
     let mut t = base().spawn(PK, Some(P2), at(800.0, 320.0)).start();
@@ -255,10 +250,10 @@ fn remembered_generator() -> TestSim {
     t
 }
 
-/// Design change 0139: "A rally point on an enemy structure stays on it after it leaves sight", and design change
-/// 0136: a new unit gets its own default right-click command on it. Set while the scout sees the Generator, the rally
-/// stays on it, at its last-known position, once nobody sees it; set on it while it is out of sight, the same. The
-/// Peacekeeper trained then gets Attack, walks there and, once it sees the Generator, shoots it.
+/// A rally point on an enemy structure stays on it after it leaves sight, and a new unit gets its own default
+/// right-click command on it. Set while the scout sees the Generator, the rally stays on it, at its last-known
+/// position, once nobody sees it; set on it while it is out of sight, the same. The Peacekeeper trained then gets
+/// Attack, walks there and, once it sees the Generator, shoots it.
 #[test]
 fn a_rally_on_an_enemy_structure_stays_on_it_out_of_sight_and_new_units_attack_it() {
     let generator = ObjectId(3);
@@ -312,12 +307,12 @@ fn a_rally_on_an_enemy_structure_stays_on_it_out_of_sight_and_new_units_attack_i
     }
 }
 
-/// Design change 0139: "Nothing about the real state leaks: [...] any rally marker treat[s] the remembered object as
-/// present until the player sees otherwise." The Generator is destroyed in the fog right after the rally is set on
-/// it: the rally stays on it, and the Peacekeeper trained walks to it with its Attack exactly as it does in a game
-/// where the Generator stands, tick by tick, until it sees the Generator's place. Then, in the game where it is gone,
-/// the rally resets to None ("the order ends the way it would for a vanished target") and the unit stops where it
-/// is, its order over; where it stands, the unit goes on with its Attack.
+/// Nothing about the real state leaks: any rally marker treats the remembered object as present until the player sees
+/// otherwise. The Generator is destroyed in the fog right after the rally is set on it: the rally stays on it, and the
+/// Peacekeeper trained walks to it with its Attack exactly as it does in a game where the Generator stands, tick by
+/// tick, until it sees the Generator's place. Then, in the game where it is gone, the rally resets to None (the order
+/// ends the way it would for a vanished target) and the unit stops where it is, its order over; where it stands, the
+/// unit goes on with its Attack.
 #[test]
 fn a_rally_on_a_structure_destroyed_unseen_holds_until_its_place_is_seen() {
     let generator = ObjectId(3);

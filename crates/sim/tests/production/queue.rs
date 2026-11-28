@@ -57,7 +57,7 @@ pub(super) fn produced(t: &TestSim) -> Vec<(Tick, u32, u32)> {
         .collect()
 }
 
-/// Plan acceptance, production time: "One Peacekeeper every 80 ticks at full power."
+/// Production time: one Peacekeeper every 80 ticks at full power.
 #[test]
 fn a_peacekeeper_takes_80_ticks_at_full_power() {
     let mut t = base().start();
@@ -87,9 +87,8 @@ fn a_peacekeeper_takes_80_ticks_at_full_power() {
     assert!(units.len() == 2 && units.iter().all(|o| o.owner == Some(P1)));
 }
 
-/// Plan acceptance and design change 0089: production is slowed by the power ratio. With the Extraction Facility
-/// and two plates (on their patches, as a map's plates go) the player consumes 51 of its 30: "at ratio 30/51 it
-/// takes exactly 136 ticks".
+/// Production is slowed by the power ratio. With the Extraction Facility and two plates (on their patches, as a map's
+/// plates go) the player consumes 51 of its 30: at ratio 30/51 it takes exactly 136 ticks.
 #[test]
 fn production_is_slowed_by_the_power_ratio() {
     let mut t = base()
@@ -107,8 +106,7 @@ fn production_is_slowed_by_the_power_ratio() {
     assert_eq!(produced(&t).iter().map(|p| p.0).collect::<Vec<_>>(), [136, 272]);
 }
 
-/// Plan acceptance, train and cancel; design change 0081: "Exactly 20 are accepted: 1 in production and 19
-/// waiting."
+/// Train and cancel: exactly 20 are accepted, 1 in production and 19 waiting.
 #[test]
 fn train_pays_cancel_refunds_and_the_queue_stops_at_twenty() {
     let mut t = base().start();
@@ -126,7 +124,7 @@ fn train_pays_cancel_refunds_and_the_queue_stops_at_twenty() {
         "design change 0143: the unit in production, not the 19 queued"
     );
 
-    // "X: Cancel Production: removes last entry from BuildQueue, refunds full cost to player."
+    // X: Cancel Production removes the last entry from the BuildQueue and refunds its full cost to the player.
     let cancel = production(&[BARRACKS], ProductionCommand::CancelProduction);
     t.at(3, P1, cancel.clone());
     t.run(1);
@@ -153,11 +151,10 @@ fn train_pays_cancel_refunds_and_the_queue_stops_at_twenty() {
     assert_eq!(produced(&t), [], "nothing is left to produce");
 }
 
-/// Design change 0143 (which replaces 0082's Verification): at 199 of 200 two Peacekeepers queue, both paid, though
-/// only one fits; the first starts, and the HUD shows 200/200 from then on, its Unit Control counting "from that
-/// moment, through production and for as long as the unit lives"; the second waits at the front once the first is
-/// out. Cancelled, it is refunded in full and frees nothing, having taken nothing. (A Peacekeeper's UnitControlCost
-/// is 1.) The waits and their notification: `capacity.rs`.
+/// At 199 of 200 two Peacekeepers queue, both paid, though only one fits; the first starts, and the HUD shows 200/200
+/// from then on, its Unit Control counting from that moment, through production and for as long as the unit lives; the
+/// second waits at the front once the first is out. Cancelled, it is refunded in full and frees nothing, having taken
+/// nothing. (A Peacekeeper's UnitControlCost is 1.) The waits and their notification: `capacity.rs`.
 #[test]
 fn unit_control_is_taken_when_production_starts() {
     let mut builder = base();
@@ -184,7 +181,7 @@ fn unit_control_is_taken_when_production_starts() {
     t.at(86, P1, production(&[BARRACKS], ProductionCommand::CancelProduction));
     t.run(1);
     assert_eq!((t.sim().unit_control(P1), bank(t.sim(), P1)), (200, 950));
-    // "When a unit dies, release its Unit Control as usual."
+    // When a unit dies, its Unit Control is released as usual.
     t.debug_at(87, DebugCommand::Remove { id: ObjectId(10) });
     t.run(1);
     assert_eq!(t.sim().unit_control(P1), 199);
@@ -260,8 +257,7 @@ fn invalid_production_commands_are_rejected_and_change_nothing() {
     assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (1, 450));
 }
 
-/// Three Barracks for design change 0083: X (2) with an empty queue, Y (3) with one Peacekeeper nearly finished, Z
-/// (4) with three queued.
+/// Three Barracks: X (2) with an empty queue, Y (3) with one Peacekeeper nearly finished, Z (4) with three queued.
 fn three_barracks() -> TestSim {
     let mut t = base()
         .spawn(ObjectKind::Barracks, Some(P1), tile(8, 8))
@@ -282,8 +278,7 @@ fn three_barracks() -> TestSim {
     t
 }
 
-/// Design change 0083's Verification 1: "With crystals for exactly 2 Peacekeepers, press Q. X and Y queue one
-/// each, and Z doesn't."
+/// With crystals for exactly 2 Peacekeepers, press Q: X and Y queue one each, and Z doesn't.
 #[test]
 fn group_production_serves_the_least_work_first() {
     let mut t = three_barracks();
@@ -319,8 +314,8 @@ fn group_production_serves_the_least_work_first() {
     );
 }
 
-/// Design change 0083's Verification 2, and its tie-break: "With enough crystals for all, every selected Barracks
-/// queues one"; with crystals for one of two equally idle Barracks, the lower id.
+/// With enough crystals for all, every selected Barracks queues one; with crystals for one of two equally idle
+/// Barracks, the lower id.
 #[test]
 fn group_production_queues_everywhere_when_the_player_can_pay() {
     let mut t = three_barracks();
@@ -338,9 +333,9 @@ fn group_production_queues_everywhere_when_the_player_can_pay() {
     assert_eq!((queue(tie.sim(), BARRACKS), queue(tie.sim(), ObjectId(3))), (1, 0));
 }
 
-/// Design change 0083 under 0143 ("0083 no longer considers Unit Control"; `systems/controls/selection.md >
-/// Group production with limited resources`: "unit capacity is not checked when queuing"): at the cap, a Train to
-/// two Barracks queues at both, paid, the idler first; the room decides only who starts. A full queue is passed over.
+/// Unit capacity is not checked when queuing (`systems/controls/selection.md > Group production with limited
+/// resources`): at the cap, a Train to two Barracks queues at both, paid, the idler first; the room decides only who
+/// starts. A full queue is passed over.
 #[test]
 fn group_production_leaves_unit_control_out_and_passes_over_full_queues() {
     let mut builder = base().spawn(ObjectKind::Barracks, Some(P1), tile(8, 8));
@@ -393,9 +388,9 @@ fn group_production_leaves_unit_control_out_and_passes_over_full_queues() {
     )));
 }
 
-/// Design change 0084's Verification 1: "Queue 5 Peacekeepers (250 crystals) at a Barracks, then destroy the
-/// Barracks. Crystals go up by 250, and Unit Control drops by the queued units' cost", which design change 0143 makes
-/// the cost of the unit in production only, the queued ones having taken none. Destroyed in combat here.
+/// Queue 5 Peacekeepers (250 crystals) at a Barracks, then destroy the Barracks: crystals go up by 250, and Unit
+/// Control drops by the cost of the unit in production only, the queued ones having taken none. Destroyed in combat
+/// here.
 #[test]
 fn a_destroyed_barracks_refunds_its_whole_queue() {
     let mut builder = base();
@@ -480,7 +475,7 @@ fn a_game_with_production_replays_and_saves() {
     assert_eq!(&saved, t.sim());
     assert_eq!(saved.state_hash(), t.sim().state_hash());
     t.run_until(400);
-    // Plan acceptance: "Two Barracks that finish in the same tick spawn in id order, and a replay matches."
+    // Two Barracks that finish in the same tick spawn in id order, and a replay matches.
     let made = produced(&t);
     assert_eq!(made.len(), 6, "{made:?}");
     assert_eq!(&made[..2], [(80, 2, 6), (80, 3, 7)]);

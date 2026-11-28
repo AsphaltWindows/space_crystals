@@ -1,6 +1,6 @@
-//! Attacking a neutral expansion (`factions/syndicate/tunnels.md > Losing Tunnels`, design change 0258 point 2:
-//! "Neutral expansions can be attacked **only with explicit Attack**"; `systems/controls/commands.md > Attack`:
-//! "Right-click never does this ... Auto-targeting never picks own or neutral objects").
+//! Attacking a neutral expansion (`factions/syndicate/tunnels.md > Losing Tunnels`): neutral expansions can be attacked
+//! only with an explicit Attack (`systems/controls/commands.md > Attack`); auto-targeting never picks own or neutral
+//! objects.
 
 use sc_sim::{Command, DebugCommand, Target, Vec2};
 

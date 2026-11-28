@@ -85,9 +85,8 @@ pub(super) struct Exit {
 }
 
 /// Steps `t` until tick `until` under the doorway checks (`doors::step_checked`), and notes each unit [`PORTAL`]
-/// releases as it appears: at the portal's centre, in its doorway, facing its heading, which is open (design change
-/// 0145, points 1 and 2). Every tick, each unit it released is still on its heading's ray from the centre while it
-/// is in the doorway (it walks straight out).
+/// releases as it appears: at the portal's centre, in its doorway, facing its heading, which is open. Every tick, each
+/// unit it released is still on its heading's ray from the centre while it is in the doorway (it walks straight out).
 pub(super) fn run_exits(t: &mut TestSim, until: Tick) -> Vec<Exit> {
     let mut out = Vec::new();
     let mut exits: Vec<Exit> = Vec::new();
@@ -153,10 +152,9 @@ pub(super) fn rng_of(t: &TestSim) -> serde_json::Value {
     serde_json::to_value(t.sim()).unwrap()["rng"].clone()
 }
 
-/// 0145's Verification: "Robo Portal rallied northeast: Drones emerge from the centre heading northeast"; and the
-/// plan's timing: "Drone 50 SC paid at queue; ordered tick t → appears at end of t+159, acts from t+160"
-/// (`factions/colonists/structures/robo_portal.md > Produces`: "Drone: 50 Space Crystals, 160 frames (10 seconds)").
-/// With a rally point nothing is drawn.
+/// Robo Portal rallied northeast: Drones emerge from the centre heading northeast; and the timing: a Drone is paid for
+/// at queue (50 SC); ordered tick t, it appears at end of t+159 and acts from t+160 (`factions/colonists/structures/
+/// robo_portal.md > Produces`: 160 frames, 10 seconds). With a rally point nothing is drawn.
 #[test]
 fn a_drone_takes_160_frames_and_emerges_from_the_centre_heading_for_its_rally_point() {
     let mut t = robo_portal().start();
@@ -188,7 +186,7 @@ fn a_drone_takes_160_frames_and_emerges_from_the_centre_heading_for_its_rally_po
     assert_eq!(t.pos(exit.unit.0), point);
 }
 
-/// Point 3: "straight toward the RallyPoint if that direction is open", every direction for the Robo Portal. An
+/// A Drone goes straight toward the RallyPoint if that direction is open, every direction for the Robo Portal. An
 /// object's rally point is where its owner last saw it (an own Egress Node: Move to it).
 #[test]
 fn each_drone_heads_straight_for_its_rally_point() {
@@ -216,10 +214,10 @@ fn each_drone_heads_straight_for_its_rally_point() {
     }
 }
 
-/// 0145's Verification: "Bio Portal (default orientation) rallied to the southwest (a closed side): units exit
-/// through the nearest open direction (toward the arc end) and walk around." Its arc runs from the north-west corner
-/// round to the south-east one, both 90° from south-west: the clockwise one, north-west, goes first (the Director's
-/// reading). Out there, the Sabre walks round the portal's west side to the point.
+/// Bio Portal (default orientation) rallied to the southwest (a closed side): units exit through the nearest open
+/// direction (toward the arc end) and walk around. Its arc runs from the north-west corner round to the south-east one,
+/// both 90° from south-west: the clockwise one, north-west, goes first (the reading built). Out there, the Sabre walks
+/// round the portal's west side to the point.
 #[test]
 fn a_bio_portal_rallied_behind_it_sends_its_units_round_by_the_nearer_end_of_its_arc() {
     let mut t = bio_portal(Rotation::R0, false, |b| b);
@@ -259,11 +257,10 @@ fn nearer_end(d: Vec2, towards: Vec2) -> Vec2 {
 }
 
 /// The Bio Portal's arc in all 8 orientations (`factions/colonists/structures/bio_portal.md > Exit Behavior`: its two
-/// open sides are its A sides, top and right unturned, design change 0079, turning with it): towards a rally point in
-/// an open direction, else by the nearer end of the arc (the clockwise one of two as near); with none, an open
-/// direction. Each Sabre walks out through an open side (invariant I2 holds it to the arc every tick) at 5 su a tick,
-/// and is clear of the portal within 33 ticks: 114 su from its centre straight across, √2 times as far along a
-/// diagonal.
+/// open sides are its A sides, top and right unturned, turning with it): towards a rally point in an open direction,
+/// else by the nearer end of the arc (the clockwise one of two as near); with none, an open direction. Each Sabre walks
+/// out through an open side (invariant I2 holds it to the arc every tick) at 5 su a tick, and is clear of the portal
+/// within 33 ticks: 114 su from its centre straight across, √2 times as far along a diagonal.
 #[test]
 fn the_bio_portal_releases_its_units_only_through_its_a_sides_in_all_eight_orientations() {
     let (n, e, s, w) = (Vec2::NEG_Y, Vec2::X, Vec2::Y, Vec2::NEG_X);
@@ -316,7 +313,7 @@ fn the_bio_portal_releases_its_units_only_through_its_a_sides_in_all_eight_orien
     }
 }
 
-/// Point 3: "With no RallyPoint: a random open, unblocked direction (deterministic random)", drawn from the sim's Rng
+/// With no RallyPoint a Drone takes a random open, unblocked direction (deterministic random), drawn from the sim's Rng
 /// among the 32 headings: the same seed gives the same headings, run after run, and another seed others. Each Drone
 /// walks out and stands where it came clear of the portal, so later ones leave by other directions; no Drone waits.
 #[test]
@@ -350,11 +347,11 @@ fn with_no_rally_point_the_heading_is_random_by_the_seed() {
     assert_ne!(run(2), first, "another seed");
 }
 
-/// Point 3: "If it isn't [open], or the way out in that direction is blocked, the unit tries to go around: the
-/// nearest open direction in which it can get out." Two Egress Nodes flush against the east side (x 1024..1152, y
-/// 384..640) wall it off from a rally point due east. A Drone's box swept out of the centre clears them only at
-/// 56.25° from east or more (11.25° steps): the southern of those two first (clockwise), and from there it walks round
-/// the nodes to the point. With a rally point nothing is drawn.
+/// If the rally direction isn't open, or the way out in that direction is blocked, the unit tries to go around: the
+/// nearest open direction in which it can get out. Two Egress Nodes flush against the east side (x 1024..1152, y
+/// 384..640) wall it off from a rally point due east. A Drone's box swept out of the centre clears them only at 56.25°
+/// from east or more (11.25° steps): the southern of those two first (clockwise), and from there it walks round the
+/// nodes to the point. With a rally point nothing is drawn.
 #[test]
 fn a_drone_goes_round_by_the_nearest_free_direction_when_its_way_is_walled_off() {
     let mut t = robo_portal()
@@ -377,10 +374,9 @@ fn a_drone_goes_round_by_the_nearest_free_direction_when_its_way_is_walled_off()
     }
 }
 
-/// The Bio Portal's Sabre: "Sabre Legionnaire: 100 Space Crystals, 160 frames", towards the rally point due east. A
-/// Sabre stops within the tick (TurnRateMovement, 5 su a tick): it steps 5 su along its heading every tick, and is
-/// clear of the portal (x 768..960) once its centre is past x 978, on its 23rd step, which takes it the rest of the
-/// way on along its heading.
+/// The Bio Portal's Sabre (100 Space Crystals, 160 frames), towards the rally point due east. A Sabre stops within the
+/// tick (TurnRateMovement, 5 su a tick): it steps 5 su along its heading every tick, and is clear of the portal (x
+/// 768..960) once its centre is past x 978, on its 23rd step, which takes it the rest of the way on along its heading.
 #[test]
 fn a_sabre_takes_160_frames_at_the_bio_portal_and_walks_straight_out() {
     let mut t = bio_portal(Rotation::R0, false, |b| b);
@@ -408,10 +404,11 @@ fn a_sabre_takes_160_frames_at_the_bio_portal_and_walks_straight_out() {
     assert_eq!((t.pos(unit.0), t.status(unit.0)), (point, MoveStatus::Arrived));
 }
 
-/// Design change 0136 (`systems/controls/interface.md > What a rally point makes a new unit do`): each new unit
-/// gets its own default right-click command on the rally target: the Drone, unarmed, a Move to the enemy structure
+/// Each new unit gets its own default right-click command on the rally target (`systems/controls/interface.md > What a
+/// rally point makes a new unit do`): the Drone, unarmed, a Move to the enemy structure
 /// (`factions/colonists/units/drone.md > Right-Click Resolution`), the Bio Portal's Sabre an Attack; both head for
-/// where the enemy was seen. The enemy is a GDO Generator east of the portal, which a Drone of player 1 keeps in sight.
+/// where
+/// the enemy was seen. The enemy is a GDO Generator east of the portal, which a Drone of player 1 keeps in sight.
 #[test]
 fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
     // The Generator on tiles (18, 7) to (19, 8): its centre (1216, 512). The Drone south of it.
@@ -449,9 +446,10 @@ fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
     assert_eq!(order_of(&t, exits[0].unit), Some(OrderKind::Attack(enemy)));
 }
 
-/// Plan acceptance, after design changes 0084 and 0085: a portal destroyed with Drones queued refunds them in full,
-/// and the Beacon Capacity its Drone in production held, the only one that took any, is free
-/// again (the 5 the portal provided goes with it). A debug removal stands for the destruction, as for the Barracks.
+/// A portal destroyed with Drones queued refunds them in full, and the Beacon Capacity its Drone in production held,
+/// the
+/// only one that took any, is free again (the 5 the portal provided goes with it). A debug removal stands for the
+/// destruction, as for the Barracks.
 #[test]
 fn a_destroyed_portal_refunds_its_queue_and_frees_its_capacity() {
     let mut t = robo_portal().start();

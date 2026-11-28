@@ -1,11 +1,9 @@
-//! Warp In (slice M3-E; `factions/colonists/economy.md > Warp In`, `core/entities.md > Placement Validation > Warp
-//! In`): a Beacon transforms in place into an Egress Node, a Robo Portal or a Bio Portal. One test per acceptance
-//! point of the plan (`artifacts/director/m3-plan.md` §3.3 E): the timings, the interpolated maxima and the damage
-//! carried through them, the footprint derived from the Beacon, its ring
-//! (ground units block it, 0118), its sight and its claim from the first frame, the cancel, the
-//! destruction, the gate against `Sim::warp_in_check`, saves and replays; and the gate's rules, fuzzed. The
-//! scenarios are built with test maps and spawns, not with the Colonists' Starting Conditions.
-//! `TestSim` checks the movement invariants after every tick.
+//! Warp In (`factions/colonists/economy.md > Warp In`, `core/entities.md > Placement Validation > Warp In`): a Beacon
+//! transforms in place into an Egress Node, a Robo Portal or a Bio Portal. One test per acceptance point: the timings,
+//! the interpolated maxima and the damage carried through them, the footprint derived from the Beacon, its ring (ground
+//! units block it), its sight and its claim from the first frame, the cancel, the destruction, the gate against
+//! `Sim::warp_in_check`, saves and replays; and the gate's rules, fuzzed. The scenarios are built with test maps and
+//! spawns, not with the Colonists' Starting Conditions. `TestSim` checks the movement invariants after every tick.
 //!
 //! One test binary:
 //! - `timings`: each building's WarpInTime, its cost paid as the command applies, and the building at work from
@@ -178,7 +176,7 @@ fn assert_rejected(t: &mut TestSim, player: PlayerId, command: Command, reason: 
     (reported == 1).then(|| t.sim().events()[0].clone())
 }
 
-/// `builder` with both players playing the Colonists (plan decision T27), whose army cap is Beacon Capacity.
+/// `builder` with both players playing the Colonists, whose army cap is Beacon Capacity.
 fn colonists(builder: ScenarioBuilder) -> ScenarioBuilder {
     builder.faction(P1, Colonists).faction(P2, Colonists)
 }
@@ -211,7 +209,7 @@ fn base() -> ScenarioBuilder {
 struct Building {
     kind: ObjectKind,
     /// The top-left tile of its footprint on Beacon 1, unturned (`factions/colonists/economy.md > Warp In Command`:
-    /// "centered on the Beacon's location"; an odd-sized one with its extras at the bottom-right, design change 0121).
+    /// centred on the Beacon's location; an odd-sized one with its extras at the bottom-right).
     origin: (i32, i32),
     cost: u32,
     /// Its WarpInTime.

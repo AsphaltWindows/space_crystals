@@ -1,19 +1,18 @@
-//! Health regeneration, the Shrine's Q (`factions/cults/structures/shrine.md > Abilities`: "Health regeneration (name
-//! TBD) | Own Cults infantry | Grants health regeneration (+2 HP/s, placeholder) for the duration — Cults infantry have
-//! no natural regeneration | 75 | radius 4 grid units | 15 s"; "The effect is a **buff applied to units at the moment
-//! of casting**: qualifying units inside the area when the ability is cast receive the buff for its duration and keep
-//! it even if they leave the area. Units that enter the area afterward do not receive it. Only the caster's own units
-//! are affected"; `> Placeholder stats`: "**In the circle** (user, 2026-11-26; Q0118): a unit is affected when its
-//! **centre** is inside. **Recasting** on units that already have the effect **restarts its duration**; effects of the
-//! same ability **don't stack**").
+//! Health regeneration, the Shrine's Q (`factions/cults/structures/shrine.md > Abilities`, `> Placeholder stats`): it
+//! grants Own Cults infantry health regeneration (+2 HP/s, a placeholder; Cults infantry have no natural regeneration)
+//! for 15 s (75 energy, radius 4 grid units). The effect is a buff applied to units at the moment of casting:
+//! qualifying units inside the area when the ability is cast receive the buff for its duration and keep it even if they
+//! leave the area; units that enter the area afterward do not receive it; only the caster's own units are affected. A
+//! unit is affected when its centre is inside the circle. Recasting on units that already have the effect restarts its
+//! duration; effects of the same ability don't stack.
 
 use super::*;
 
-/// The plan's acceptance: "Q heals each own Cults infantry unit inside the circle by 30 HP over 15 s", and "It doesn't
-/// heal enemies, other factions' units, or units that arrive after the cast". Player 1's Recruit, Militant, Gunner and
-/// Disciple, each at 8 HP of 40 in the circle, get the buff from the cast's tick for 240 ticks, and 0.125 HP a tick:
-/// 38 HP 15 s on, and no more after. Player 2's Militant in the circle, player 1's Peacekeeper (a GDO type) and Seeker
-/// (no infantry) in it, and player 1's Recruit that walks into it after the cast get nothing.
+/// Q heals each own Cults infantry unit inside the circle by 30 HP over 15 s, and it doesn't heal enemies, other
+/// factions' units, or units that arrive after the cast. Player 1's Recruit, Militant, Gunner and Disciple, each at 8
+/// HP of 40 in the circle, get the buff from the cast's tick for 240 ticks, and 0.125 HP a tick: 38 HP 15 s on, and no
+/// more after. Player 2's Militant in the circle, player 1's Peacekeeper (a GDO type) and Seeker (no infantry) in it,
+/// and player 1's Recruit that walks into it after the cast get nothing.
 #[test]
 fn q_heals_own_cults_infantry_in_the_circle_30_hp_over_15_s_and_no_one_else() {
     let (mut t, _) = manned(8);
@@ -69,11 +68,10 @@ fn q_heals_own_cults_infantry_in_the_circle_30_hp_over_15_s_and_no_one_else() {
     );
 }
 
-/// The plan's acceptance: "capped at MaxHP" (with the Augmentations: the brief), and "A unit that leaves the circle
-/// keeps the buff". An Enhanced Constitution Recruit, whose MaxHP is above 40, two hits below it heals to its MaxHP,
-/// not to 40, and no further. A Recruit that walks out of the circle at once heals its 30 HP all the same, and so does
-/// one that goes into the Shrine and heals there (**Placeholder (not in the design)**: a buff works wherever its unit
-/// is).
+/// The healing is capped at MaxHP (with the Augmentations), and a unit that leaves the circle keeps the buff. An
+/// Enhanced Constitution Recruit, whose MaxHP is above 40, two hits below it heals to its MaxHP, not to 40, and no
+/// further. A Recruit that walks out of the circle at once heals its 30 HP all the same, and so does one that goes into
+/// the Shrine and heals there (**Placeholder (not in the design)**: a buff works wherever its unit is).
 #[test]
 fn the_heal_stops_at_the_max_hp_with_augmentations_and_leaving_the_circle_keeps_it() {
     let (mut t, _) = manned(7);
@@ -105,9 +103,9 @@ fn the_heal_stops_at_the_max_hp_with_augmentations_and_leaving_the_circle_keeps_
     assert_eq!((buffs(&t, leaver), buffs(&t, goer)), (vec![], vec![]));
 }
 
-/// "**Recasting** on units that already have the effect **restarts its duration**; effects of the same ability **don't
-/// stack**": a second Q 40 ticks after the first, on a Recruit at 4 HP, restarts its buff, which ends 240 ticks after
-/// the recast; it heals 0.125 a tick all along, never twice that, 35 HP in all.
+/// Recasting on units that already have the effect restarts its duration; effects of the same ability don't stack: a
+/// second Q 40 ticks after the first, on a Recruit at 4 HP, restarts its buff, which ends 240 ticks after the recast;
+/// it heals 0.125 a tick all along, never twice that, 35 HP in all.
 #[test]
 fn a_recast_restarts_the_buff_and_the_rates_never_add() {
     let (mut t, _) = manned(8);

@@ -1,15 +1,15 @@
-//! The orders given while a unit deploys (`factions/gdo/units/artillery_rig.md > Modes > Orders given while deploying`,
-//! design change 0214): "the **last order given** (without Shift; each new one replaces the previous) is **held**, and
-//! it is the first thing the unit tries once deployment finishes. Shift-queued orders line up behind it as usual. At
-//! that point each order is checked against the deployed unit: one it can't carry out (e.g. **Move**, since a deployed
-//! unit can't move) is **dropped** with the usual unavailable-command feedback, and the next one is tried."
+//! The orders given while a unit deploys (`factions/gdo/units/artillery_rig.md > Modes > Orders given while
+//! deploying`): the last order given (without Shift; each new one replaces the previous) is held, and it is the first
+//! thing the unit tries once deployment finishes. Shift-queued orders line up behind it as usual. At that point each
+//! order is checked against the deployed unit: one it can't carry out (e.g. a Move, since a deployed unit can't move)
+//! is dropped with the usual unavailable-command feedback, and the next one is tried.
 
 use super::*;
 
-/// Acceptance, "a Move given meanwhile is held, then dropped at completion with the feedback event": the gate takes the
-/// Move of the deploying Rig, which goes on deploying where it stands, the Move behind its deploy; as the deploy
-/// completes, the Move goes with a `SimEvent::OrderDropped`, after the `SimEvent::KindChanged`, and the deployed Rig is
-/// idle where it deployed.
+/// A Move given meanwhile is held, then dropped at completion with the feedback event: the gate takes the Move of the
+/// deploying Rig, which goes on deploying where it stands, the Move behind its deploy; as the deploy completes, the
+/// Move goes with a `SimEvent::OrderDropped`, after the `SimEvent::KindChanged`, and the deployed Rig is idle where it
+/// deployed.
 #[test]
 fn a_move_given_while_it_deploys_is_held_then_dropped() {
     let mut t = field(RIG, |b| b);
@@ -41,10 +41,9 @@ fn a_move_given_while_it_deploys_is_held_then_dropped() {
     assert_eq!((kind_of(&t, UNIT), place(&t, UNIT)), (DEPLOYED, at));
 }
 
-/// Acceptance, "an Attack given meanwhile runs once it is deployed" (0214's Verification: "right-click an enemy
-/// mid-deploy → it attacks once deployed"): the mobile Rig, which takes no Attack by itself (`Reject::CannotAttack`:
-/// "has no attack"), holds one while it deploys; nothing is fired until it has deployed, and then it shells the
-/// Peacekeeper.
+/// An Attack given meanwhile runs once it is deployed (right-click an enemy mid-deploy and it attacks once deployed):
+/// the mobile Rig, which takes no Attack by itself (`Reject::CannotAttack`, it has no attack), holds one while it
+/// deploys; nothing is fired until it has deployed, and then it shells the Peacekeeper.
 #[test]
 fn an_attack_given_while_it_deploys_runs_once_deployed() {
     let target = id(2);
@@ -74,7 +73,7 @@ fn an_attack_given_while_it_deploys_runs_once_deployed() {
     );
 }
 
-/// "Each new one replaces the previous": an Attack, then a Move, both without Shift, leave the Move alone held, which
+/// Each new order replaces the previous: an Attack, then a Move, both without Shift, leave the Move alone held, which
 /// is dropped; the Attack never runs.
 #[test]
 fn the_last_order_given_is_the_one_held() {
@@ -91,9 +90,8 @@ fn the_last_order_given_is_the_one_held() {
     assert!(blasts_by(&t, UNIT).is_empty(), "the Attack was replaced");
 }
 
-/// Acceptance, "Shift-queued orders line up after it": a held Attack, then a Shift-Move and a Shift-Attack Ground,
-/// line up behind the deploy in that order; as it completes, the Move is dropped and the other two stay, the Attack
-/// first.
+/// Shift-queued orders line up after it: a held Attack, then a Shift-Move and a Shift-Attack Ground, line up behind the
+/// deploy in that order; as it completes, the Move is dropped and the other two stay, the Attack first.
 #[test]
 fn shift_queued_orders_line_up_behind_the_held_one() {
     let target = id(2);
@@ -114,9 +112,9 @@ fn shift_queued_orders_line_up_behind_the_held_one() {
     assert_eq!((current(&t, UNIT), queued(&t, UNIT)), (Some(attack), vec![ground]));
 }
 
-/// "When deploying completes, they are validated against the deployed type": an Attack on a
-/// Sparrow, held by the deploying Rig, is dropped as it deploys, since its shell hits ground alone ("TargetDomain:
-/// Ground"; `Reject::CannotHit`, which the deployed Rig gets for it at the gate).
+/// When deploying completes, the held orders are validated against the deployed type: an Attack on a Sparrow, held by
+/// the deploying Rig, is dropped as it deploys, since its shell hits ground alone (TargetDomain Ground;
+/// `Reject::CannotHit`, which the deployed Rig gets for it at the gate).
 #[test]
 fn a_held_attack_on_an_aircraft_is_dropped() {
     let sparrow = id(2);

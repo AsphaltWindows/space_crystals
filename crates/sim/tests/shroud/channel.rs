@@ -1,8 +1,8 @@
-//! What ends a channel and what starts one (`super`; `orders/shroud.rs`): "**What ends the channel** (user, 2026-11-26,
-//! corrected): only the Disciple's **death**, a **cancel** command (Stop or any other order), or running **out of
-//! energy**. Taking damage does **not** end it"; "drains **5 energy per second**; its **own regeneration continues
-//! while channelling** (user, 2026-11-26; Q0113), so the net drain is 4.5/s, about 44 s from full; needs at least **10
-//! energy** to start" (`factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`).
+//! What ends a channel and what starts one (`super`; `orders/shroud.rs`; `factions/cults/units/disciple.md >
+//! Placeholder stats > Shroud numbers`): only the Disciple's death, a cancel command (Stop or any other order), or
+//! running out of energy ends the channel, and taking damage does not. It drains 5 energy per second, its own
+//! regeneration continues while channelling, so the net drain is 4.5/s, about 44 s from full; it needs at least 10
+//! energy to start.
 
 use sc_sim::testing::invariants::Invariants;
 use sc_sim::{Command, PlayerCommand, Reject, Sim, Target, TickInputs};
@@ -30,10 +30,9 @@ fn energy(sim: &Sim) -> u32 {
 
 /// The Disciple (1) under its own cloud, shot by player 2's Militant (2) from outside it, takes the releases' shares
 /// and channels on; a Move ends its channel in the tick it is given. The Militant fires every 8 ticks, so a shot lands
-/// in each release's tick, before it, and goes with it: a release every 16 ticks, two shots in each. The cloud
-/// lingers where it was as the Disciple walks off, and vanishes 24 ticks after the Move (design change 0448: "the cloud
-/// **stays for 1.5 s (24 frames, placeholder)** [...]. It stays **where it was** (designer's reading: the Disciple may
-/// walk away meanwhile)").
+/// in each release's tick, before it, and goes with it: a release every 16 ticks, two shots in each. The cloud lingers
+/// where it was as the Disciple walks off, and vanishes 24 ticks after the Move: the cloud stays for 1.5 s (24 frames,
+/// a placeholder) where it was, as the Disciple may walk away meanwhile.
 #[test]
 fn damage_doesnt_end_the_channel_and_a_new_order_does() {
     let mut t = quiet(
@@ -94,7 +93,7 @@ fn damage_doesnt_end_the_channel_and_a_new_order_does() {
 
 /// From full, 200 energy (a save edited to it), the channel pays its drain of 20,480 units a tick, its regeneration of
 /// 2,048 going on, 711 ticks (`orders/shroud.rs`), and ends in the next, when its energy (2,048 units, 1/32 of a point)
-/// can't pay one: 711 ticks, 44.4 s, after it started, "about 44 s from full". Then the gate refuses another below 10
+/// can't pay one: 711 ticks, 44.4 s, after it started, about 44 s from full. Then the gate refuses another below 10
 /// energy (`Reject::NotEnoughEnergy`), and takes it from the tick its regeneration reaches 10 exactly, 318 ticks on.
 #[test]
 fn from_full_a_channel_runs_dry_711_ticks_after_it_starts_and_another_needs_10_energy() {
@@ -144,7 +143,7 @@ fn from_full_a_channel_runs_dry_711_ticks_after_it_starts_and_another_needs_10_e
     );
 }
 
-/// "needs at least **10 energy** to start", for an order queued behind another: the gate takes a Shift-queued Shroud
+/// It needs at least 10 energy to start, for an order queued behind another: the gate takes a Shift-queued Shroud
 /// behind one under way while the Disciple has its 50, and the first runs dry 177 ticks on, with 14,336 units left; the
 /// queued one starts then, below 10, and ends in the same tick (`orders/shroud.rs`): no second channel, and the
 /// Disciple idle.
@@ -189,12 +188,12 @@ fn a_queued_shroud_that_starts_below_10_energy_ends_at_once() {
     assert_eq!((members[0].since, members[0].until), (1, Some(178 + LINGER)));
 }
 
-/// Design change 0438's Verification: "A Disciple channelling Shroud, Shift+Move: it keeps channelling until out of
-/// energy, then moves. A plain right-click ends the channel at once" (`systems/controls/commands.md > Unit Command`: a
-/// Shift-queued command is appended to the queue and never replaces the current one). From its 50 the Disciple
-/// channels from tick 1; a Move Shift-queued in tick 20 waits behind the channel, which runs dry in tick 178 as it does
-/// without one (the test above), the Disciple standing where it was; then the Move starts and takes it to its point.
-/// The same game with the Move given without Shift ends the channel in its tick, 20, and the Disciple walks off at once.
+/// A Disciple channelling Shroud, Shift+Move: it keeps channelling until out of energy, then moves. A plain right-click
+/// ends the channel at once (`systems/controls/commands.md > Unit Command`: a Shift-queued command is appended to the
+/// queue and never replaces the current one). From its 50 the Disciple channels from tick 1; a Move Shift-queued in
+/// tick 20 waits behind the channel, which runs dry in tick 178 as it does without one (the test above), the Disciple
+/// standing where it was; then the Move starts and takes it to its point. The same game with the Move given without
+/// Shift ends the channel in its tick, 20, and the Disciple walks off at once.
 #[test]
 fn a_shift_queued_move_waits_behind_the_channel_and_a_plain_one_ends_it_at_once() {
     let (from, to) = (Vec2::new(300.0, 300.0), Vec2::new(300.0, 500.0));

@@ -1,14 +1,13 @@
-//! Design change 0428 point 1 (`systems/mechanics/aircraft_landing.md > Assigned base`): "**Landed aircraft are
-//! ground targets**: once an aircraft has touched down, it can be attacked by ground-targeting weapons. Air-only
-//! weapons (TargetDomain Air) can't hit it. Once it takes off it is an air target again"; "**During landing and
-//! take-off** (16 frames each), the aircraft is an **air target**: anti-air can hit it until it has fully landed, and
-//! again from the moment it starts to take off" (`sc_sim::landing::down`, `combat::object_domain`).
+//! Landed aircraft are ground targets (`systems/mechanics/aircraft_landing.md > Assigned base`): once an aircraft has
+//! touched down, it can be attacked by ground-targeting weapons, and air-only weapons can't hit it; once it takes off
+//! it is an air target again. During landing and take-off (16 frames each) it is an air target: anti-air can hit it
+//! until it has fully landed, and again from the moment it starts to take off (`sc_sim::landing::down`,
+//! `combat::object_domain`).
 
 use super::*;
 
-/// Player 2's Twister (7), whose machine gun hits air units only (`factions/gdo/units/twister.md`: "TargetDomain:
-/// **Air** (anti-air only)"), and Peacekeeper (8), whose rifle hits ground units only ("TargetDomain: Ground"), both
-/// within their Range of [`A`]'s first slot.
+/// Player 2's Twister (7), whose machine gun hits air units only (`factions/gdo/units/twister.md`), and Peacekeeper
+/// (8), whose rifle hits ground units only, both within their Range of [`A`]'s first slot.
 fn guarded() -> TestSim {
     field(|builder| {
         builder.spawn(ObjectKind::Twister, Some(P2), at(700.0, 100.0)).spawn(
@@ -26,12 +25,10 @@ fn attack(units: &[u32], target: u32) -> Command {
     order(units, OrderKind::Attack(id(target)))
 }
 
-/// The plan's acceptance, "During the 16-tick landing a Twister can hit a Hornet. Once it has landed, the Twister
-/// can't, and a Peacekeeper can", and 0428's Verification, "A Hornet landing on its Airfield: an Air-only weapon can
-/// hit it until it touches down, not after". Then, as the Hornet takes off, the Twister hits it again from the tick its
-/// take-off begins, while it rises, and the Peacekeeper no more. The gate refuses each an Attack on the Hornet that
-/// its weapon can't hit (`Reject::CannotHit`, slice M6-GF); a selection of both takes the Attack, the one that can hit
-/// it fighting.
+/// During the 16-tick landing a Twister can hit a Hornet. Once it has landed, the Twister can't, and a Peacekeeper
+/// can. Then, as the Hornet takes off, the Twister hits it again from the tick its take-off begins, while it rises, and
+/// the Peacekeeper no more. The gate refuses each an Attack on the Hornet that its weapon can't hit
+/// (`Reject::CannotHit`); a selection of both takes the Attack, the one that can hit it fighting.
 #[test]
 fn a_hornet_is_an_air_target_landing_and_taking_off_and_a_ground_target_down() {
     let mut t = guarded();

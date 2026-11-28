@@ -1,19 +1,18 @@
-//! During an upgrade (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "**The future area is
-//! reserved**"; `factions/syndicate/tunnels.md > Tunnel Network`, design change 0249): the reserved area against the
-//! owner's ghosts and builds, and against an enemy's, which judges by what it sees until the arrival's check by the
-//! truth; the old tier's transit, exits and Tunnel Space; the Tunnel's X; the Tunnel destroyed.
+//! During an upgrade (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the future area is reserved;
+//! `factions/syndicate/tunnels.md > Tunnel Network`): the reserved area against the owner's ghosts and builds, and
+//! against an enemy's, which judges by what it sees until the arrival's check by the truth; the old tier's transit,
+//! exits and Tunnel Space; the Tunnel's X; the Tunnel destroyed.
 
 use sc_sim::defs::TRANSIT_DELAY_TICKS;
 use sc_sim::{PlacementProblem, WholeProblem};
 
 use super::*;
 
-/// The plan's Acceptance, "During an upgrade, a Tunnel ghost overlapping the Tier 2 area is red, and refused"
-/// (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "from the start of the upgrade, the larger Tunnel
-/// Area of the target tier counts against other placements"). Player 1's Agent's ghost at (12, 8), whose Tier 1 area
-/// (10, 6) to (17, 13) takes the column x = 10 of [`T1`]'s Tier 2 area, is green before the upgrade, red from its
-/// start, its Build refused, and green again once the Tunnel's X cancelled it; a tile further east it is green
-/// throughout.
+/// During an upgrade, a Tunnel ghost overlapping the Tier 2 area is red, and refused (`factions/syndicate/tunnels.md >
+/// Cost Scaling > Upgrade Costs`: from the start of the upgrade, the larger Tunnel Area of the target tier counts
+/// against other placements). Player 1's Agent's ghost at (12, 8), whose Tier 1 area (10, 6) to (17, 13) takes the
+/// column x = 10 of [`T1`]'s Tier 2 area, is green before the upgrade, red from its start, its Build refused, and green
+/// again once the Tunnel's X cancelled it; a tile further east it is green throughout.
 #[test]
 fn the_owners_ghost_over_the_reserved_area_is_red_and_its_build_refused() {
     let mut t = started(base().spawn(AGENT, Some(P1), point(14, 16)), 20); // 2
@@ -33,10 +32,10 @@ fn the_owners_ghost_over_the_reserved_area_is_red_and_its_build_refused() {
     assert_eq!(ghost(&t, agent, over), PlacementCheck::default());
 }
 
-/// Design change 0237 ("The ghost judges enemy Tunnels by what the player knows ... The real check on arrival uses the
-/// truth") with the reserved area: player 2's Agent sees [`T1`], at Tier 1, and nothing of its upgrade (an enemy sees
-/// a Tunnel's tier: `sc_sim::placement::Occupant::as_seen`). Its ghost is red over [`T1`]'s Tier 1 area and green
-/// over the ring its upgrade reserves. Its Build there is taken, and fails on arrival, by the truth.
+/// The ghost judges enemy Tunnels by what the player knows, and the real check on arrival uses the truth, with the
+/// reserved area: player 2's Agent sees [`T1`], at Tier 1, and nothing of its upgrade (an enemy sees a Tunnel's tier:
+/// `sc_sim::placement::Occupant::as_seen`). Its ghost is red over [`T1`]'s Tier 1 area and green over the ring its
+/// upgrade reserves. Its Build there is taken, and fails on arrival, by the truth.
 #[test]
 fn an_enemys_ghost_judges_by_the_tier_it_sees_and_its_arrival_by_the_truth() {
     let mut t = started(base().spawn(AGENT, Some(P2), point(9, 14)), 20); // 2, T1 within its sight
@@ -70,12 +69,12 @@ fn eject_drone(tunnel: ObjectId) -> Command {
     Command::Tunnel { tunnel, command }
 }
 
-/// Design change 0249's verification: "A Tunnel upgrading from Tier 1 to Tier 2 won't let out a vehicle until the
-/// upgrade completes" (`factions/syndicate/tunnels.md > Tunnel Network`: "until the upgrade has fully finished, a
-/// Tunnel only accepts, and only lets out, units supported by the tier it had **before** the upgrade began"), with the
-/// plan's test vehicle, a Drone of player 1's. One is in the network, through player 1's Tier 2 Tunnel 2; another
-/// stands by [`T1`]. Through [`T1`]'s upgrade neither comes out of it nor goes into it, and its Tunnel Space is its
-/// Tier 1 region's; at completion it lets the vehicles in and out, and its Tunnel Space is 9 more.
+/// A Tunnel upgrading from Tier 1 to Tier 2 won't let out a vehicle until the upgrade completes
+/// (`factions/syndicate/tunnels.md > Tunnel Network`: until the upgrade has fully finished, a Tunnel only accepts, and
+/// only lets out, units supported by the tier it had before the upgrade began), with a test vehicle, a Drone of player
+/// 1's. One is in the network, through player 1's Tier 2 Tunnel 2; another stands by [`T1`]. Through [`T1`]'s upgrade
+/// neither comes out of it nor goes into it, and its Tunnel Space is its Tier 1 region's; at completion it lets the
+/// vehicles in and out, and its Tunnel Space is 9 more.
 #[test]
 fn transit_exits_and_tunnel_space_keep_the_old_tier_until_complete() {
     let scenario = base()
@@ -117,8 +116,8 @@ fn transit_exits_and_tunnel_space_keep_the_old_tier_until_complete() {
     assert!(t.sim().object(inside).is_some(), "out of the Tier 2 Tunnel");
 }
 
-/// The Tunnel's X ("**X** Cancel (upgrade, construction or the current operation)"): the upgrade ends, the refund comes
-/// back, and the operation slot is free, for an expansion as for another upgrade.
+/// The Tunnel's X (cancel the upgrade, construction or the current operation): the upgrade ends, the refund comes back,
+/// and the operation slot is free, for an expansion as for another upgrade.
 #[test]
 fn the_tunnels_x_frees_the_slot_with_the_refund() {
     let mut t = started(base(), 20);
@@ -151,9 +150,9 @@ fn the_tunnels_x_frees_the_slot_with_the_refund() {
     assert_eq!(gate(&t, P1, upgrade(T1)), Ok(()));
 }
 
-/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: "**Destroyed mid-upgrade** ...: the Supplies paid
-/// for the upgrade are lost". [`T1`] and Tunnel 2 upgrade together, for 2 and 4; [`T1`] is destroyed: nothing comes
-/// back, no cancel is reported, and it no longer counts in Tunnel 2's price, whose X would now refund 2.
+/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: destroyed mid-upgrade, the Supplies paid for the
+/// upgrade are lost. [`T1`] and Tunnel 2 upgrade together, for 2 and 4; [`T1`] is destroyed: nothing comes back, no
+/// cancel is reported, and it no longer counts in Tunnel 2's price, whose X would now refund 2.
 #[test]
 fn destroyed_mid_upgrade_the_supplies_are_lost() {
     let mut t = started(base().spawn(TUNNEL, Some(P1), tile(24, 8)), 20);

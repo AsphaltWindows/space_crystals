@@ -1,9 +1,8 @@
-//! A Tunnel builds the Vehicle Assembly (`factions/syndicate/structures/vehicle_assembly.md`: "Tier Requirement - 2",
-//! "TechPrerequisite - player owns at least one Chemical Plant (anywhere in the Tunnel Network)", "Size 3x3; MaxHP
-//! 600; PointArmor 6, FullArmor 54 (underground expansion, n = 6); Cost 250 Space Crystals; Build Time 480 frames";
-//! `factions/syndicate/tunnel_menus.md > Expansions under construction`, design change 0254), and it regenerates
-//! (`factions/syndicate/structures/README.md > Tunnel Expansions`: "Placeholder rate (designer): **1% of MaxHP per
-//! second**, always on, **including during combat**").
+//! A Tunnel builds the Vehicle Assembly (`factions/syndicate/structures/vehicle_assembly.md`: Tier Requirement 2, a
+//! Chemical Plant anywhere in the Tunnel Network as TechPrerequisite, 3x3, MaxHP 600, PointArmor 6, FullArmor 54
+//! (underground expansion, n = 6), 250 Space Crystals, 480 frames; `factions/syndicate/tunnel_menus.md > Expansions
+//! under construction`), and it regenerates (`factions/syndicate/structures/README.md > Tunnel Expansions`: a
+//! placeholder rate of 1% of MaxHP per second, always on, including during combat).
 
 use std::f32::consts::PI;
 
@@ -11,8 +10,8 @@ use sc_sim::tunnel::Operation;
 
 use super::*;
 
-/// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: "Cost 250 Space Crystals; Build Time 480
-/// frames (30 seconds)".
+/// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: 250 Space Crystals; Build Time 480 frames
+/// (30 seconds).
 const PRICE: u32 = 250;
 const FRAMES: Tick = 480;
 /// What the Vehicle Assembly regenerates in a tick: 1% of its 600 HP a second, of 16 ticks.
@@ -30,12 +29,12 @@ fn hp(t: &TestSim, id: ObjectId) -> f32 {
     object(t, id).hp.expect("destructible")
 }
 
-/// The plan's acceptance, "Expand is refused at Tier 1 ("Tier 2"), and without a Chemical Plant"
-/// (`factions/syndicate/tunnel_menus.md > ExpandMenu`: "Expansion types whose Tier Requirement exceeds this Tunnel's
-/// tier are visible but greyed out", "its TechPrerequisite (if any) is satisfied anywhere in the Tunnel Network"): with
-/// the bank and the place, a Tier 1 Tunnel is refused it for its tier ([`Reject::TierRequirement`], 2), a Tier 2
-/// one without a Chemical Plant for the Plant ([`Reject::Requires`]); with the Plant at Tier 2 it is taken, and 249
-/// Space Crystals are too few. Sent anyway, a refused Expand starts nothing and costs nothing.
+/// Expand is refused at Tier 1 and without a Chemical Plant (`factions/syndicate/tunnel_menus.md > ExpandMenu`:
+/// expansion types whose Tier Requirement exceeds this Tunnel's tier are visible but greyed out, and the
+/// TechPrerequisite, if any, is satisfied anywhere in the Tunnel Network): with the bank and the place, a Tier 1 Tunnel
+/// is refused it for its tier ([`Reject::TierRequirement`], 2), a Tier 2 one without a Chemical Plant for the Plant
+/// ([`Reject::Requires`]); with the Plant at Tier 2 it is taken, and 249 Space Crystals are too few. Sent anyway, a
+/// refused Expand starts nothing and costs nothing.
 #[test]
 fn the_expand_is_refused_at_tier_1_and_without_a_chemical_plant() {
     let tier_1 = started(plant(), 1);
@@ -62,8 +61,8 @@ fn the_expand_is_refused_at_tier_1_and_without_a_chemical_plant() {
     assert_eq!(gate(&t, P1, expand(T1, VA_AT)), Err(Reject::InsufficientCrystals));
 }
 
-/// The plan's acceptance, "At Tier 2 it builds at 250/480" (design change 0254: "**Paid when the ghost is placed**",
-/// "the ConstructionHP Rule applies to every expansion (starts at 10%, grows with progress)"): the click pays 250
+/// At Tier 2 it builds at 250/480 (`factions/syndicate/tunnel_menus.md > Expansions under construction`: paid when the
+/// ghost is placed, and the ConstructionHP Rule applies, starting at 10% and growing with progress): the click pays 250
 /// Space Crystals and starts the site, player 1's, at 60 of its HP; its maximum grows every tick, and the site is
 /// complete 480 ticks after the click, at its 600 HP, the Tunnel free again. Until then it takes no Train (its
 /// production held back, [`Reject::NoProducers`]); then it trains a Bike.
@@ -108,12 +107,12 @@ fn a_tier_2_tunnel_builds_it_for_250_in_480_frames() {
     assert_eq!(gate(&t, P1, train_bike(site)), Ok(()));
 }
 
-/// The plan's acceptance, "with armour 6/54, regenerating 1%/s": player 2's Bike throws its mortar at the ground over
-/// player 1's Vehicle Assembly, which player 2 can't see (an Attack Ground). Each round, its 48 su circle wholly over
-/// the 3 × 3, does its 120 less the FullArmor of 54 scaled by the share of the Assembly the circle covers
-/// (`systems/combat.md > AoEDamage`: "FullArmor × (unit overlap area / unit total area)"), 120 − 54 × 7238.2 / 36864,
-/// about 109.4; and in every tick without a blast the Assembly regains 0.375 HP, 1% of its 600 a second, under fire
-/// too. Its thrower called off, it climbs back to its full 600.
+/// With armour 6/54, regenerating 1%/s: player 2's Bike throws its mortar at the ground over player 1's Vehicle
+/// Assembly, which player 2 can't see (an Attack Ground). Each round, its 48 su circle wholly over the 3 × 3, does its
+/// 120 less the FullArmor of 54 scaled by the share of the Assembly the circle covers (`systems/combat.md > AoEDamage`:
+/// FullArmor × (unit overlap area / unit total area)), 120 − 54 × 7238.2 / 36864, about 109.4; and in every tick
+/// without a blast the Assembly regains 0.375 HP, 1% of its 600 a second, under fire too. Its thrower called off, it
+/// climbs back to its full 600.
 #[test]
 fn it_takes_its_armours_share_of_a_blast_and_regenerates_1_percent_a_second() {
     let mut t = assembly();

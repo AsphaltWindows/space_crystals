@@ -55,10 +55,11 @@ fn random_point(rng: &mut Rng) -> Vec2 {
     Vec2::new(rng.next_f32(), rng.next_f32()) * (SIDE as f32 * SU_PER_GU)
 }
 
-/// One seed's game: spawns in tick 1, a Seeker, a Guard, a Peacekeeper and a Hand of Heaven in turn, slice
-/// M5-V2's mix of 72 with 24 tracked units added (those the gate refuses are dropped), then an order every few ticks:
-/// moves of groups and of single units, queued moves, Stop and Hold. Every unit stops near the end. Returns the Seekers
-/// and the Hands of Heaven.
+/// One seed's game: spawns in tick 1, a Seeker, a Guard, a Peacekeeper and a Hand of Heaven in turn, a mix of 72 with
+/// 24
+/// tracked units added (those the gate refuses are dropped), then an order every few ticks: moves of groups and of
+/// single units, queued moves, Stop and Hold. Every unit stops near the end. Returns the Seekers and the Hands of
+/// Heaven.
 fn soak(seed: u64) -> (TestSim, [Vec<ObjectId>; 2]) {
     let mut rng = Rng::from_seed(seed);
     let mut t = ScenarioBuilder::new(&random_map(&mut rng)).seed(seed).start();
@@ -145,11 +146,8 @@ fn vehicle_outcomes(seed: u64) -> [(u32, u32); 2] {
     outcomes
 }
 
-/// A measurement, not a check: the Seekers' and the Hands of Heaven's arrived and failed moves over seeds 1 to 8 of
-/// the soak below, the figure slices M5-V1 to M5-V3 report. (M5-V1, its Seekers turning without limit: 403 arrived
-/// and 105 failed; with turning off, 548 and 19. M5-V2, wheeled: 157 arrived and 295 failed, among Guards and
-/// Peacekeepers alone, 72 units. M5-V3, with the 24 Hands of Heaven: the Seekers' 213 and 344, the Hands of Heaven's
-/// 168 and 113.)
+/// A measurement, not a check: the Seekers' and the Hands of Heaven's arrived and failed moves over seeds 1 to 8 of the
+/// soak below.
 #[test]
 #[ignore = "a measurement: run in release with --nocapture"]
 fn seeker_outcomes_over_eight_seeds() {
@@ -170,30 +168,28 @@ fn seeker_outcomes_over_eight_seeds() {
 }
 
 /// The invariants hold after every tick (`TestSim`). No unit is on its way for ever without getting anywhere, as in
-/// `movement_soak`: a stuck one ends its move within `GIVE_UP_TICKS` of its last progress, and a
-/// grace before each of its attempts if no unit blocks it, as a turn cut by a wall does (`STUCK_GRACE_TICKS`,
-/// `docs/movement.md > 6.5`). The Seekers turn, and most of their moves that end arrive. The same seed again gives the
-/// same state, and so does the replay.
+/// `movement_soak`: a stuck one ends its move within `GIVE_UP_TICKS` of its last progress, and a grace before each of
+/// its attempts if no unit blocks it, as a turn cut by a wall does (`STUCK_GRACE_TICKS`, `docs/movement.md > 6.5`). The
+/// Seekers turn, and most of their moves that end arrive. The same seed again gives the same state, and so does the
+/// replay.
 ///
-/// A Seeker jams where a box wouldn't: its turn is cut where a corner meets a unit or a wall, and
-/// a turned Silhouette doesn't slide past another as two boxes do. The orders cross the two players' units again and
-/// again, and enemies never make way, so many more of the Seekers' moves fail than of the others'; the bound is loose.
-/// (At the end of slice M5-V1, seeds 1 and 2: 30 of the Seekers' moves arrived and 16 failed, and 54 and 6.)
+/// A Seeker jams where a box wouldn't: its turn is cut where a corner meets a unit or a wall, and a turned Silhouette
+/// doesn't slide past another as two boxes do. The orders cross the two players' units again and again, and enemies
+/// never make way, so many more of the Seekers' moves fail than of the others'; the bound is loose.
 ///
-/// Wheeled, a Seeker jams for good where its turn is cut and nothing makes way: it can't turn in place, it
-/// backs up only on a Reverse, and neither an enemy nor an idle vehicle steps aside. With the
-/// scattered single tiles and 72 units on 32 × 32 tiles, many of its moves end that way, more of them failed than
-/// arrived (seeds 1 and 2: 11 arrived and 22 failed, and 23 and 32): the bound asks only that they get somewhere.
+/// Wheeled, a Seeker jams for good where its turn is cut and nothing makes way: it can't turn in place, it backs up
+/// only on a Reverse, and neither an enemy nor an idle vehicle steps aside. With the scattered single tiles and 72
+/// units
+/// on 32 × 32 tiles, many of its moves end that way, more of them failed than arrived: the bound asks only that they
+/// get
+/// somewhere.
 ///
-/// With 24 Hands of Heaven added, 96 units. Tracked, a Hand of Heaven spins where a Seeker's turn is cut, and
-/// it doesn't yield when idle either; it jams where its spin is cut and backing off by one
-/// tick's acceleration doesn't free it. Slower than a Seeker (5 su a tick to its 8), fewer of its moves end before the
-/// next order replaces them. Seeds 1 and 2: the Seekers' 13 arrived and 45 failed, and 18 and 35; the Hands of
-/// Heaven's 8 and 8, and 14 and 10.
+/// With 24 Hands of Heaven added, 96 units. Tracked, a Hand of Heaven spins where a Seeker's turn is cut, and it
+/// doesn't yield when idle either; it jams where its spin is cut and backing off by one tick's acceleration doesn't
+/// free
+/// it. Slower than a Seeker (5 su a tick to its 8), fewer of its moves end before the next order replaces them.
 ///
-/// The Hands of Heaven crush the other player's Peacekeepers (design change 0418, `tests/crushing/`), which
-/// sends the games another way: seeds 1 and 2, the Seekers' 16 arrived and 44 failed, and 24 and 32; the Hands of
-/// Heaven's 6 and 10, and 10 and 19 (over seeds 1 to 8, theirs 184 and 123, from 168 and 113).
+/// The Hands of Heaven crush the other player's Peacekeepers (`tests/crushing/`), which sends the games another way.
 #[test]
 fn seekers_among_other_units_under_random_orders_keep_the_invariants() {
     let give_up = GIVE_UP_TICKS + 4 * STUCK_GRACE_TICKS;

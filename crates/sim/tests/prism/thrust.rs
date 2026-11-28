@@ -1,9 +1,9 @@
 use super::*;
 
-/// "R, click a point 10 GU away: it thrusts 3 GU toward it" (design change 0434's Verification), and as far for a point
-/// 1 grid unit away ("always the full 3 grid units whatever the distance"): fired in its tick's orders phase, the burst
-/// moves the Prism 12 su a tick for 16 ticks, the order ends in the tick after, and the Prism stays where the burst
-/// left it, at rest, nothing of the burst in its velocity or momentum.
+/// R, click a point 10 GU away: it thrusts 3 GU toward it, and as far for a point 1 grid unit away (always the full 3
+/// grid units whatever the distance): fired in its tick's orders phase, the burst moves the Prism 12 su a tick for 16
+/// ticks, the order ends in the tick after, and the Prism stays where the burst left it, at rest, nothing of the burst
+/// in its velocity or momentum.
 #[test]
 fn a_thrust_moves_it_three_grid_units_toward_its_point_whatever_its_distance() {
     for far in [10.0, 1.0] {
@@ -79,8 +79,8 @@ fn the_drift_during_and_after_a_thrust_is_its_movement_s_own() {
     }
 }
 
-/// "Three thrusts in a row, then R greys out": each spends a charge, and with all three spent the gate refuses a
-/// fourth ([`Reject::NoCharges`]), the charges never coming back. A unit without thrusts is refused one
+/// Three thrusts in a row, then R greys out: each spends a charge, and with all three spent the gate refuses a fourth
+/// ([`Reject::NoCharges`]), the charges never coming back. A unit without thrusts is refused one
 /// ([`Reject::LacksAbility`]), and ignores one given with a Prism that has a charge.
 #[test]
 fn three_thrusts_spend_the_three_charges_and_the_gate_then_refuses_one() {
@@ -112,7 +112,7 @@ fn three_thrusts_spend_the_three_charges_and_the_gate_then_refuses_one() {
     assert_eq!(charges(&t, prism), 0, "never coming back");
 }
 
-/// "With 3 charges, R + Shift-click three points: R greys at once, and a fourth Shift-click is refused"
+/// With 3 charges, R + Shift-click three points: R greys at once, and a fourth Shift-click is refused
 /// (`factions/syndicate/units/prism.md > Placeholder stats`): each Thrust given or queued claims a charge, and with the
 /// three claimed the gate refuses another, queued or not ([`Reject::ChargesClaimed`]), though two are still unspent.
 /// The three run one after another: each starts in the tick after the burst before it ended, spends its charge then,
@@ -164,10 +164,10 @@ fn three_thrusts_queued_claim_the_three_charges_and_run_one_after_another() {
     assert!(t.pos(1).distance(legs[2]) <= 1.0, "no fourth burst: {}", t.pos(1));
 }
 
-/// "Thrust, then press Stop at once: the Prism still travels the full 3 GU", and "press Stop after the first burst:
-/// R is available again, with 2 charges left" (`factions/syndicate/units/prism.md > Placeholder stats`): the Stop
-/// drops the Thrusts queued, and their claims with them, but not the burst under way. A new order without Shift
-/// releases them too.
+/// Thrust, then press Stop at once: the Prism still travels the full 3 GU; press Stop after the first burst: R is
+/// available again, with 2 charges left (`factions/syndicate/units/prism.md > Placeholder stats`). The Stop drops the
+/// Thrusts queued, and their claims with them, but not the burst under way. A new order without Shift releases them
+/// too.
 #[test]
 fn a_stop_or_a_new_order_releases_the_claims_and_the_burst_runs_its_course() {
     let south = sc_sim::Target::Point(Vec2::new(640.0, 1400.0));
@@ -194,9 +194,10 @@ fn a_stop_or_a_new_order_releases_the_claims_and_the_burst_runs_its_course() {
     }
 }
 
-/// "Thrust again mid-burst: the second thrust starts when the first ends" (`factions/syndicate/units/prism.md >
-/// Placeholder stats`): given without Shift, it replaces the first's order but not its burst, claims a charge, and
-/// waits for the burst to end before it spends it, so that each carries the Prism its full 3 GU.
+/// Thrust again mid-burst: the second thrust starts when the first ends (`factions/syndicate/units/prism.md >
+/// Placeholder stats`). Given without Shift, it replaces the first's order but not its burst, claims a charge, and
+/// waits
+/// for the burst to end before it spends it, so that each carries the Prism its full 3 GU.
 #[test]
 fn a_thrust_given_mid_burst_starts_when_the_burst_ends() {
     let mut t = started(field().spawn(PRISM, Some(P1), point(640.0, 640.0)));
@@ -217,8 +218,8 @@ fn a_thrust_given_mid_burst_starts_when_the_burst_ends() {
     assert_eq!(t.pos(1), Vec2::new(832.0, 832.0));
 }
 
-/// "Click R on the Prism itself: you get the refusal feedback, and the charge count is unchanged"
-/// (`factions/syndicate/units/prism.md > Placeholder stats`): a Thrust at a point the Prism stands on, inside its
+/// Click R on the Prism itself: you get the refusal feedback, and the charge count is unchanged
+/// (`factions/syndicate/units/prism.md > Placeholder stats`). A Thrust at a point the Prism stands on, inside its
 /// Silhouette (40 su square), is refused, queued or not ([`Reject::ThrustAtSelf`]), and neither spends nor claims a
 /// charge. Placeholder (not in the design: a queued thrust at the point the unit stands on as it starts): one queued
 /// at the point where the thrust before it leaves the Prism ends at once as it starts, its charge unspent, and the

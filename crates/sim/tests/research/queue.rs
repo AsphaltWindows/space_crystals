@@ -1,17 +1,16 @@
-//! A research's cost (`core/tech_and_research.md > Research > Shared Rules`): "2. **Cost and time**: each technology
-//! has a resource cost and a research time. The cost is deducted when the technology is queued"; "6. **Cancel**:
-//! cancelling a queued or in-progress technology refunds its full cost (standard **X: Cancel Upgrade** slot — removes
-//! the last entry in the research queue)"; "7. **Destruction**: if a research structure is destroyed, all of its
-//! in-progress and queued research is cancelled, with a full refund of each — the same as cancelling"; and the staff
-//! of a Temple destroyed come out (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`).
-//! One queue engine (plan decision T70): the research is an entry of the Temple's production queue.
+//! A research's cost (`core/tech_and_research.md > Research > Shared Rules`): the cost is deducted when the technology
+//! is queued; cancelling a queued or in-progress technology refunds its full cost (the standard X: Cancel Upgrade slot
+//! removes the last entry in the research queue); if a research structure is destroyed, all of its in-progress and
+//! queued research is cancelled, with a full refund of each, the same as cancelling; and the staff of a Temple
+//! destroyed come out (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`). One queue
+//! engine: the research is an entry of the Temple's production queue.
 
 use super::*;
 
-/// The plan's acceptance (the M5 addendum's N3): "100 SC at queue, refunded in full by X (the last entry)". Both lines'
-/// Level 1s queued, 200 Space Crystals paid; X takes the last one off, Improved Metabolism, waiting, and gives its 100
-/// back; a second X takes off Enhanced Constitution, in progress for 11 ticks, and gives its 100 back too, its progress
-/// gone. With nothing queued X is refused (`Reject::NothingQueued`).
+/// 100 SC at queue, refunded in full by X (the last entry). Both lines' Level 1s queued, 200 Space Crystals paid; X
+/// takes the last one off, Improved Metabolism, waiting, and gives its 100 back; a second X takes off Enhanced
+/// Constitution, in progress for 11 ticks, and gives its 100 back too, its progress gone. With nothing queued X is
+/// refused (`Reject::NothingQueued`).
 #[test]
 fn x_takes_the_last_research_off_and_refunds_it_in_full() {
     let (mut t, _) = staffed(1);

@@ -1,6 +1,5 @@
-//! The vehicle deploy model (slice M6-GA; plan decisions T44 and T87, `sc_sim::vehicle_deploy`;
-//! `factions/gdo/units/artillery_rig.md > Modes`, design changes 0211, 0213, 0214 and 0263) on the one pair of types it
-//! has today, the Artillery Rig's, through the gate. One test binary:
+//! The vehicle deploy model (`sc_sim::vehicle_deploy`; `factions/gdo/units/artillery_rig.md > Modes`) on the one pair
+//! of types it has today, the Artillery Rig's, through the gate. One test binary:
 //! - `timing`: a Deploy takes 48 ticks, the Rig standing still, an Artillery Rig until the last tick, then the deployed
 //!   type with its `SimEvent::KindChanged`; Stop doesn't interrupt it; Undeploy is the same the other way, and the
 //!   deployed Rig fires no new shell while it undeploys;
@@ -33,7 +32,7 @@ const P2: PlayerId = PlayerId(2);
 const RIG: ObjectKind = ObjectKind::ArtilleryRig;
 const DEPLOYED: ObjectKind = ObjectKind::ArtilleryRigDeployed;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
-/// `factions/gdo/units/artillery_rig.md > Placeholder stats`: "**Deploy 48 frames (3 s), Undeploy 48 frames.**"
+/// `factions/gdo/units/artillery_rig.md > Placeholder stats`: Deploy 48 frames (3 s), Undeploy 48 frames.
 const FRAMES: Tick = 48;
 /// [`field`]'s unit, the first object.
 const UNIT: ObjectId = ObjectId(1);

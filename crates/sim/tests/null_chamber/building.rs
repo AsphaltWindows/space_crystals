@@ -1,9 +1,8 @@
-//! A Tunnel builds the Null Chamber (`factions/syndicate/structures/null_chamber.md`: "Tier Requirement - 2",
-//! "TechPrerequisite - player owns at least one Hideout (anywhere in the Tunnel Network)", "Size 2x2; MaxHP 400;
-//! PointArmor 6, FullArmor 24 (underground expansion, n = 6); Cost 200 Space Crystals; Build Time 480 frames (30
-//! seconds)"), by `factions/syndicate/tunnel_menus.md > Expansions under construction` (design change 0254: "**Paid
-//! when the ghost is placed**", "the ConstructionHP Rule applies to every expansion (starts at 10%, grows with
-//! progress)"); and it serves no one until it is finished.
+//! A Tunnel builds the Null Chamber (`factions/syndicate/structures/null_chamber.md`: Tier Requirement 2, a Hideout
+//! anywhere in the Tunnel Network as TechPrerequisite, 2x2, MaxHP 400, PointArmor 6, FullArmor 24, 200 Space Crystals,
+//! 480 frames), by `factions/syndicate/tunnel_menus.md > Expansions under construction` (paid when the ghost is placed;
+//! the ConstructionHP Rule applies, starting at 10% and growing with progress); and it serves no one until it is
+//! finished.
 
 use sc_sim::tunnel::Operation;
 
@@ -31,9 +30,8 @@ fn building(t: &TestSim, tunnel: ObjectId) -> ObjectId {
 /// A Tier 1 Tunnel is refused the Null Chamber for its tier ([`Reject::TierRequirement`], 2), a Tier 2 one without a
 /// Hideout for the Hideout ([`Reject::Requires`]); with one, a Tier 2 Tunnel builds it in its Tier 2 area for 200 Space
 /// Crystals, paid at the click, in 480 frames, from 40 of its 400 HP, and it takes no command (it has no production: a
-/// Train there finds no producer). A Guard inside all the while takes no turn while it is a site ("While the player
-/// owns at least one Null Chamber": one in operation, `Object::is_operational`), and takes its first tick in the tick
-/// the chamber is finished.
+/// Train there finds no producer). A Guard inside all the while takes no turn while it is a site (the buff needs a Null
+/// Chamber in operation, `Object::is_operational`), and takes its first tick in the tick the chamber is finished.
 #[test]
 fn a_tier_2_tunnel_with_a_hideout_builds_the_null_chamber_for_200_in_480_frames() {
     let tier_1 = started(with_hideout(true), 1);
