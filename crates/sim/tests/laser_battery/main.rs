@@ -12,6 +12,7 @@
 //! Auto-targeting is off but where a test turns it on, so that only orders fight.
 
 mod amplify;
+mod cycle;
 mod deploy;
 mod domains;
 mod surges;

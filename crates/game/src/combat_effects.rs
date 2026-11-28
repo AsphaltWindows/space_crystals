@@ -161,6 +161,8 @@ pub struct CombatEffects {
     pub blasts: Vec<Blast>,
     /// (M5-N11) The casts round a caster or ahead of it ([`casts`]).
     pub casts: Vec<CastFlash>,
+    /// (M6-SL) The targets the surges' beams hold between surges ([`beams::HeldBeams`]).
+    pub held: beams::HeldBeams,
     /// The `SimRes::generation` they belong to.
     generation: Option<u32>,
 }
@@ -429,6 +431,7 @@ fn collect_effects(
         effects.flights.clear();
         effects.blasts.clear();
         effects.casts.clear();
+        effects.held = beams::HeldBeams::default();
         effects.generation = Some(sim.generation());
     }
     // An attacker gone by now died in one of these ticks: its type and owner are its death's, (M5-V4) or its crush's.
@@ -467,6 +470,9 @@ fn collect_effects(
         if let Some((attacker, target, from, to)) = shot {
             let shooter = shooter_of(attacker);
             let target_kind = target.and_then(kind_of);
+            if let Some(target) = target {
+                effects.held.shot(&sim, tick, attacker, target);
+            }
             effects.tracers.push(Tracer {
                 tick,
                 attacker,
@@ -581,4 +587,5 @@ fn collect_effects(
     effects.flights.retain(|f| sim.tick() < f.lands_at);
     effects.blasts.retain(|b| shows(&sim, b.tick, feedback.blast_ticks));
     effects.casts.retain(|c| shows(&sim, c.tick, feedback.cast_ticks));
+    effects.held.prune(&sim);
 }

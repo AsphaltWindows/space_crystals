@@ -118,6 +118,10 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
    - Patches, `patches::lay` (slice M6-SB): right after the tethers, the patches whose time is over go; then each
      unit with a toggle on, in id order, lays its trail where 5d left it (a new patch, or its last again) and drains
      its tank, its toggle off once the tank is empty. Before 5f, whose vision the client shows them by.
+   - Relays, `relay::step` (slice M6-SR, `relay.rs`): right before 5e, from the positions 5d left. Each relaying
+     unit locks onto its nearest Prism that leads to its target Prism, or its order ends with no chain left; the
+     target is armed (an attack state) or disarmed, and the armed Prisms' feeds go to 5e. It returns at once while
+     no object relays or is relayed to.
    - 5e `combat::step`: attack phases (a unit's turret turning first) and launches, then those of the units that
      fire from inside a building (slice M5-N2, `combat::occupants`), the projectiles due landing in launch order, the
      tick's list of

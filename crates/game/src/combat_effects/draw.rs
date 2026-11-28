@@ -112,7 +112,7 @@ pub(super) fn draw_effects(
         let t = age(&sim, alpha.0, blast.tick) / feedback.blast_ticks as f32;
         blast_shape(&mut mesh, sim.map(), blast, t, z);
     }
-    for beam in beams(&sim, &sight, alpha.0, tuning) {
+    for beam in beams(&sim, &effects.held, &sight, alpha.0, tuning) {
         for &span in &beam.spans {
             beam_line(&mut mesh, sim.map(), &beam, span, z);
         }

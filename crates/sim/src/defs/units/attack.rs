@@ -90,8 +90,8 @@ pub struct AttackAttrs {
     pub reload_ticks: u32,
     /// An attack whose hits spend from its object's energy pool, in surges (`crate::surge`;
     /// `factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`): each hit deals what the charge
-    /// it uses comes to, the next surge follows the reload without a new aim, and its unit has Amplify. `None` for
-    /// every other attack, whose hits deal its Damage.
+    /// it uses comes to, each surge one attack of the normal cycle, and its unit has Amplify. `None` for every other
+    /// attack, whose hits deal its Damage.
     #[serde(default)]
     pub surge: Option<SurgeDef>,
 }

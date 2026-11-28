@@ -95,6 +95,10 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
 - **Hold Position** (`engage::hold`): scans its weapon's range only, never moves, and disengages the moment the
   target leaves that range. A unit with a turret engages nothing from its base: its turret scans and fires on its own
   (slice M5-U1, *Combat > Units' turrets*).
+- **Relaying** (`orders/relay.rs`, `crate::relay`, slice M6-SR): a unit on a Relay order is locked in: it makes no
+  attack of its own (`relay::locked_in`, read by `orders::run` and `combat::step`) and takes only Stop and Relay
+  (`Reject::Relaying`). An armed Prism picks its targets as a structure does, unless an Attack order directs it
+  (`relay::picks_own`). The order ends when `relay::step` finds no chain.
 - **A turret's behaviour** (`orders/turret.rs`, slice M5-U1): runs for every unit with a turret right after its
   base's behaviour, whatever that is, a Move's included; it locks and lets go of the turret's target and never moves
   the unit (*Combat > Units' turrets*).

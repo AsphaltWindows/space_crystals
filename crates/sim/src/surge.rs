@@ -8,11 +8,11 @@
 //!   it ([`used`]), and deals `constant × used^(2/3)` ([`damage`]: "Damage per surge is proportional to the charge
 //!   used^(2/3)"). Its charge is spent with the tick's hits (`combat::step`), before the energy step regenerates the
 //!   pool, so the pool charges every tick, attacking or not.
-//! - **The surge interval** is the attack's cycle: a surge is over once its reload is, and the next follows at once,
-//!   at what the unit aims at, without a new aim (`phases::Shooter::beam_on`; "a **constant thin red laser** connects
-//!   the Laser Battery to its target. Periodic **surges**"), while it could still begin an aim at it and faces it.
-//!   Placeholder (not in the design: what keeps the beam on; another target it already faces needs no aim). So an empty
-//!   pool fires just as often, each surge using what regenerated since the last (`> Battery`: "**Empty battery**").
+//! - **The surge interval** is the attack's cycle (`> Attack: constant beam with surges`: "**Each surge is one attack
+//!   of the normal cycle**"): Aim + Firing + Cooldown + Reload, each surge aiming again (`combat::phases`), its Aiming
+//!   interruptible as every weapon's. A new target is aimed at as any attack's is, so its first surge comes one cycle
+//!   after the last at the old one, plus any turn. So an empty pool fires just as often, each surge using what
+//!   regenerated since the last (`> Battery`: "**Empty battery**").
 //! - **Amplify** (`Ability::Amplify`): marks the unit's next surge to use the whole pool (`Object::amplified`; design
 //!   change 0369: "pressing it makes the next surge use the whole battery. It does not fire at once"). An ability, so
 //!   not queueable, its orders kept; the gate gives it to the units whose attack has surges ([`has`]), in either mode.

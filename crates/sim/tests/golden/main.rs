@@ -38,6 +38,8 @@
 //! one backing up over its own, and a Vault refilling both tanks at once in the network), `syndicate_lasers.rs` (a
 //! Vehicle Assembly's Laser
 //! Battery surging at a Factory until its battery is empty, Amplifying, deploying and shooting down a Sparrow),
+//! `syndicate_relay.rs` (two deployed Laser Batteries relaying through a chain of three Prisms, the armed Prism
+//! shooting a Peacekeeper down, and the chain broken by a Prism destroyed),
 //! `syndicate_transport.rs` (a
 //! Vehicle Assembly's Subterranean Transport boarding four Guards, crushing a line of Peacekeepers, unloading them in
 //! a ring, into the Tunnel and out loaded, and dying with its two passengers), `dragonflies.rs` (Propulsion Labs
@@ -71,6 +73,7 @@ mod syndicate;
 mod syndicate_air;
 mod syndicate_lasers;
 mod syndicate_null_chamber;
+mod syndicate_relay;
 mod syndicate_sludge;
 mod syndicate_transport;
 mod syndicate_vehicles;
@@ -360,6 +363,11 @@ fn golden_syndicate_sludge() {
 #[test]
 fn golden_syndicate_lasers() {
     golden("syndicate_lasers", syndicate_lasers::syndicate_lasers);
+}
+
+#[test]
+fn golden_syndicate_relay() {
+    golden("syndicate_relay", syndicate_relay::syndicate_relay);
 }
 
 #[test]

@@ -82,7 +82,7 @@ const BATTERY: EnergyDef = EnergyDef {
 };
 
 /// `factions/syndicate/units/laser_battery.md`: its laser, mobile, at the ground ("TargetDomain: Ground (mobile)").
-const LASER: AttackAttrs = AttackAttrs {
+pub(crate) const LASER: AttackAttrs = AttackAttrs {
     // AttackType: FullyConnected (cannot miss); its Range of 8 grid units makes it the Ranged subtype
     // (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
     attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
@@ -92,12 +92,13 @@ const LASER: AttackAttrs = AttackAttrs {
     range: 8.0,             // Range **8 grid units**
     min_range: 0.0,         // Not listed: none
     projectile_speed: None, // FullyConnected: no projectile
-    aim_ticks: 8,           // AimDuration 8 frames
-    // "surge interval **16 frames** (1 s)": plan decision T97's split of it, **Placeholder (not in the design: the
-    // split)**: Firing 1, Cooldown 1 and Reload 14, the surges' cadence while the beam stays on (`crate::surge`).
-    firing_ticks: 1,
-    cooldown_ticks: 1,
-    reload_ticks: 14,
+    // "**attack cycle = surge interval, 16 frames**: AimDuration **2 frames** [...], Firing 2, Cooldown 2, Reload 10
+    // (designer placeholder phase split)": each surge one attack of the normal cycle, its aim inside the interval
+    // (`> Attack: constant beam with surges`). The armed Prism's attack takes the same four (`super::prism`).
+    aim_ticks: 2,
+    firing_ticks: 2,
+    cooldown_ticks: 2,
+    reload_ticks: 10,
     surge: Some(SURGE),
 };
 

@@ -1,5 +1,6 @@
 //! The Prism — `factions/syndicate/units/prism.md` (design change 0367's placeholders; slice M6-SK).
 
+use super::laser_battery::LASER;
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RelayDef, TargetDomain, TargetType, ThrustDef,
     UnitBase, UnitDef,
@@ -91,13 +92,13 @@ pub(crate) const PRISM_RELAY: RelayDef = RelayDef {
         range: 6.0,
         min_range: 0.0,
         projectile_speed: None,
-        // The Battery's AimDuration 8 frames and its surge interval of 16 frames, split as its own is
+        // The Battery's attack cycle, its surge interval of 16 frames, phase by phase
         // (`factions/syndicate/units/laser_battery.md > Placeholder stats`): Placeholder (not in the design: an armed
         // Prism's aim, "roughly" the Batteries' frequency).
-        aim_ticks: 8,
-        firing_ticks: 1,
-        cooldown_ticks: 1,
-        reload_ticks: 14,
+        aim_ticks: LASER.aim_ticks,
+        firing_ticks: LASER.firing_ticks,
+        cooldown_ticks: LASER.cooldown_ticks,
+        reload_ticks: LASER.reload_ticks,
         surge: None,
     },
 };

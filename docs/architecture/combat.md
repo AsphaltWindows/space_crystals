@@ -514,7 +514,14 @@ ticks spent in it. Hashed and serialized like all state.
   is FullyConnected and single-target (`defs_are_consistent` checks that, the pool, and `0 < draw <= max`). A surge uses
   its `draw` of the charge, what is left if that is less, or the whole pool once Amplify marked it, and deals
   `constant × used^(2/3)` (`surge::damage`: 18.6 for a normal surge, 11.7 for the 5 an empty battery has, 86 amplified from
-  full). One aim of `aim_ticks` when it engages, then a surge every Firing + Cooldown + Reload while the beam holds on
-  the turret's locked target (`Shooter::beam_on`, in `combat/phases.rs`); the surge's hit lands in `end()` and its charge
+  full). Each surge is one attack of the normal cycle, Aim + Firing + Cooldown + Reload (16 frames), aiming again each
+  time, its aim interruptible as every weapon's (`combat/phases.rs`); the surge's hit lands in `end()` and its charge
   is spent in `combat/step.rs` (`surge::spend`). The client draws a constant thin beam while it fires
   (`combat_effects/beams.rs`), the surges the shots' tracers along it. `tests/laser_battery/surges.rs` has the numbers.
+- **The Relay** (slice M6-SR, `relay.rs`, `orders/relay.rs`; `factions/syndicate/units/laser_battery.md > Relay
+  (ability, deployed only)`): `OrderKind::Relay { prism }` goes to the units with `UnitDef::relaying` (the deployed
+  Battery) if the target Prism is reachable from each: a Prism within its reach, then Prism to Prism within
+  `RelayDef::link_range`, centre to centre. `relay::step`, right before 5e, locks each relaying unit onto its nearest
+  Prism that leads to the target (`Relay::Lock`), arms the target (`Relay::Armed`, an attack state from
+  `RelayDef::attack`, the Battery's cycle) and returns each armed Prism's `Feed`: its surge deals the sum of its
+  units' own and spends each one's share (`Volley::surges`). No chain left ends the order. Tests: `tests/relay/`.

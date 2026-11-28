@@ -122,6 +122,48 @@ fn surge(charge: f32) -> f32 {
     4.0 * libm::powf(charge.min(10.0), 2.0 / 3.0)
 }
 
+/// Player 1's deployed Battery (1) at (640, [`Y`]) and its Prisms (2 on) at `prisms`, on flat ground.
+fn lone(prisms: &[Vec2]) -> TestSim {
+    let flat = vec![".".repeat(60); 30].join("\n");
+    let mut b = ScenarioBuilder::new(&flat)
+        .faction(P1, Faction::Syndicate)
+        .faction(P2, Faction::Gdo)
+        .spawn(
+            ObjectKind::LaserBatteryDeployed,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(640.0, Y)),
+        );
+    for &at in prisms {
+        b = b.spawn(ObjectKind::Prism, Some(P1), SpawnAt::Point(at));
+    }
+    let mut t = b.start();
+    t.run_until(1);
+    t
+}
+
+/// The relay's ranges are measured centre to centre (`factions/syndicate/units/laser_battery.md > Relay (ability,
+/// deployed only) > The relay`; design change 0498's Verification): a Prism whose centre is 8 grid units from the
+/// Battery's can be relayed to, one 8.1 away can't.
+#[test]
+fn a_prism_8_gu_away_centre_to_centre_is_in_reach_and_one_8_1_gu_away_is_not() {
+    let t = lone(&[Vec2::new(640.0 + gu(8.0), Y), Vec2::new(640.0, Y + gu(8.1))]);
+    let relay = |prism| order(&[A], OrderKind::Relay { prism });
+    assert_eq!(gate(&t, relay(ObjectId(2))), Ok(()), "8 GU");
+    let far = ObjectId(3);
+    assert_eq!(gate(&t, relay(far)), Err(Reject::RelayUnreachable(far)), "8.1 GU");
+}
+
+/// Each Battery locks onto its nearest Prism that leads to the target (`> The relay`; design change 0498's
+/// Verification): a nearer Prism that isn't on a chain to it is passed over for a farther one that is.
+#[test]
+fn the_battery_locks_onto_its_nearest_prism_that_leads_to_the_target() {
+    let (on, end) = (ObjectId(3), ObjectId(4));
+    let prisms = [-3.0, 6.0, 12.0].map(|x| Vec2::new(640.0 + gu(x), Y));
+    let mut t = lone(&prisms);
+    give(&mut t, order(&[A], OrderKind::Relay { prism: end }));
+    assert_eq!(lock(&t, A), Some(relay::Relay::Lock(vec![on, end])));
+}
+
 #[test]
 fn the_end_of_the_chain_can_be_targeted_and_a_prism_off_it_cannot() {
     let t = field();
@@ -155,10 +197,16 @@ fn the_armed_prism_fires_the_sum_of_the_batteries_surges() {
     let armor = 1.0;
     assert!((damage - (surge(a) + surge(b) - armor)).abs() < 0.05, "{damage}");
     assert!(charge(&t, A) < a && charge(&t, B) < b, "each Battery's charge falls");
+    let first = t.sim().tick();
     let damage = next_hit(&mut t, 20);
     assert!(
         (damage - (2.0 * surge(10.0) - armor)).abs() < 0.05,
         "the next surge, 16 frames on: {damage}"
+    );
+    assert_eq!(
+        t.sim().tick() - first,
+        16,
+        "the Batteries' cycle, a surge every 16 frames"
     );
     give(&mut t, order(&[A, B], OrderKind::Stop));
     t.step();

@@ -1,12 +1,16 @@
 //! (M6-SL) A Laser Battery's constant beam (`factions/syndicate/units/laser_battery.md > Attack: constant beam with
 //! surges`: "while attacking, a **constant thin red laser** connects the Laser Battery to its target. Periodic
 //! **surges** along the beam"): from the end of its aim, while its attack sequence runs on a target its turret has
-//! locked (`sc_sim::surge`: the beam holds between surges), a thin line from the Battery to the target. Its surges are
-//! the shots' tracers (`super::Tracer`, a surge's `SimEvent::Attacked`), brighter and thicker along the same line.
-//! Placeholder look (Q0001). Like every shot it shows only over the viewer's Visible tiles (`super::visible_spans`).
+//! locked, a thin line from the Battery to the target. "The beam stays drawn between surges while the target is held"
+//! ([`HeldBeams`]): through the next surge's aim at the target its last surge hit, and the tick between two sequences,
+//! while its turret still locks it. Its surges are the shots' tracers (`super::Tracer`, a surge's
+//! `SimEvent::Attacked`), brighter and thicker along the same line. Placeholder look (Q0001). Like every shot it shows
+//! only over the viewer's Visible tiles (`super::visible_spans`).
+
+use std::collections::BTreeMap;
 
 use bevy::prelude::*;
-use sc_sim::{AttackPhase, ObjectId, Sim, surge};
+use sc_sim::{AttackPhase, ObjectId, ObjectKind, Sim, Tick, surge};
 
 use super::visible_spans;
 use crate::fog::Sight;
@@ -23,22 +27,60 @@ pub struct Beam {
     pub spans: Vec<(f32, f32)>,
 }
 
-/// The beams of every object whose attack has surges and is firing at a locked target now, as `sight` shows them.
-pub fn beams(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec<Beam> {
+/// The targets the beams hold between surges (module docs): for each object whose attack has surges, the target of
+/// its last surge and the tick it hit, while its turret still locks that target. `super::collect_effects` feeds it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct HeldBeams(BTreeMap<ObjectId, (ObjectId, Tick)>);
+
+impl HeldBeams {
+    /// `attacker`'s shot at `target` in `tick` (`SimEvent::Attacked`): a surge, if its attack has them.
+    pub fn shot(&mut self, sim: &Sim, tick: Tick, attacker: ObjectId, target: ObjectId) {
+        if sim.object(attacker).is_some_and(|o| surge::of_kind(o.kind).is_some()) {
+            self.0.insert(attacker, (target, tick));
+        }
+    }
+
+    /// Drops each hold whose object is gone, or whose turret locks another target or none.
+    pub fn prune(&mut self, sim: &Sim) {
+        self.0
+            .retain(|&id, &mut (target, _)| sim.object(id).and_then(|o| o.attack.as_ref()?.locked()) == Some(target));
+    }
+
+    /// The ticks since `id`'s last surge at `target`, if its beam holds on it.
+    fn since(&self, sim: &Sim, id: ObjectId, target: ObjectId) -> Option<Tick> {
+        let &(held, tick) = self.0.get(&id)?;
+        (held == target).then(|| sim.tick().saturating_sub(tick))
+    }
+}
+
+/// `kind`'s attack cycle, Aim + Firing + Cooldown + Reload ticks: the time from one surge to the next.
+fn cycle(kind: ObjectKind) -> Tick {
+    let attack = kind.def().unit.as_ref().and_then(|unit| unit.attack);
+    attack.map_or(0, |a| {
+        Tick::from(a.aim_ticks + a.firing_ticks + a.cooldown_ticks + a.reload_ticks)
+    })
+}
+
+/// The beams of every object whose attack has surges and is firing at a locked target now, or holds on it between two
+/// surges (`held`), as `sight` shows them.
+pub fn beams(sim: &Sim, held: &HeldBeams, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec<Beam> {
     let mut beams = Vec::new();
     for o in sim.objects().filter(|o| surge::of_kind(o.kind).is_some()) {
         let Some(state) = o.attack.as_ref() else {
             continue;
         };
-        let beam_on = matches!(
-            state.phase,
-            Some(AttackPhase::Firing { .. } | AttackPhase::Cooldown | AttackPhase::Reloading)
-        );
-        let Some(target) = state
-            .locked()
-            .filter(|_| beam_on)
-            .and_then(|id: ObjectId| sim.object(id))
-        else {
+        let Some(locked) = state.locked() else {
+            continue;
+        };
+        let since = held.since(sim, o.id, locked);
+        let beam_on = match state.phase {
+            Some(AttackPhase::Firing { .. } | AttackPhase::Cooldown | AttackPhase::Reloading) => true,
+            // The next surge's aim at the target it holds, and the tick between two sequences, until a surge is due.
+            Some(AttackPhase::Aiming { target }) => target == locked && since.is_some(),
+            None => since.is_some_and(|ticks| ticks < cycle(o.kind)),
+            Some(_) => false,
+        };
+        let Some(target) = Some(locked).filter(|_| beam_on).and_then(|id| sim.object(id)) else {
             continue;
         };
         let from = o.prev_pos.lerp(o.pos, alpha);
@@ -58,7 +100,7 @@ pub fn beams(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec
 #[cfg(test)]
 mod tests {
     use sc_sim::testing::{ScenarioBuilder, TestSim};
-    use sc_sim::{Faction, ObjectKind, OrderKind, PlayerId, SpawnAt, TilePos};
+    use sc_sim::{Faction, OrderKind, PlayerId, SimEvent, SpawnAt, TilePos};
 
     use super::*;
 
@@ -83,30 +125,60 @@ mod tests {
         t
     }
 
-    fn drawn(t: &TestSim) -> Vec<Beam> {
-        let sight = Sight::new(t.sim(), P1, true);
-        beams(t.sim(), &sight, 1.0, &ClientTuning::BUILTIN)
+    /// Feeds `held` the shots of the tick just run and prunes it, as `super::super::collect_effects` does.
+    fn hold(held: &mut HeldBeams, t: &TestSim) {
+        let now = t.sim().tick();
+        for (tick, e) in t.events().iter().filter(|(tick, _)| *tick == now) {
+            if let SimEvent::Attacked { attacker, target, .. } = *e {
+                held.shot(t.sim(), *tick, attacker, target);
+            }
+        }
+        held.prune(t.sim());
     }
 
-    /// The beam is constant: none before the aim ends, then one from the Battery to the Factory in every tick, between
-    /// the surges too, and none once the Battery stops.
+    fn drawn(t: &TestSim, held: &HeldBeams) -> Vec<Beam> {
+        let sight = Sight::new(t.sim(), P1, true);
+        beams(t.sim(), held, &sight, 1.0, &ClientTuning::BUILTIN)
+    }
+
+    /// The beam is constant: none through the first aim, then one from the Battery to the Factory in every tick,
+    /// between the surges too, through the next surges' aims at it and the ticks between two sequences, and none once
+    /// the Battery stops.
     #[test]
     fn the_beam_holds_from_the_end_of_the_aim_while_it_fires() {
         let mut t = duel();
-        t.run_until(5);
-        assert_eq!(drawn(&t), [], "still aiming");
-        t.run_until(12);
-        let [beam] = &drawn(&t)[..] else {
-            panic!("one beam: {:?}", drawn(&t));
-        };
-        assert_eq!(beam.from, t.sim().object(ObjectId(1)).unwrap().pos);
-        assert_eq!(beam.to, t.sim().object(ObjectId(2)).unwrap().pos);
-        for tick in 12..100 {
+        let mut held = HeldBeams::default();
+        let (mut started, mut phases) = (false, Vec::new());
+        for tick in 1..100 {
             t.run_until(tick);
-            assert_eq!(drawn(&t).len(), 1, "a beam at {tick}");
+            hold(&mut held, &t);
+            let phase = t
+                .sim()
+                .object(ObjectId(1))
+                .unwrap()
+                .attack
+                .as_ref()
+                .and_then(|a| a.phase);
+            started |= !matches!(phase, None | Some(AttackPhase::Aiming { .. }));
+            if !started {
+                assert_eq!(drawn(&t, &held), [], "still aiming at {tick}");
+                continue;
+            }
+            let [beam] = &drawn(&t, &held)[..] else {
+                panic!("one beam at {tick} ({phase:?}): {:?}", drawn(&t, &held));
+            };
+            assert_eq!(beam.from, t.sim().object(ObjectId(1)).unwrap().pos);
+            assert_eq!(beam.to, t.sim().object(ObjectId(2)).unwrap().pos);
+            phases.push(phase);
         }
+        assert!(
+            phases.iter().any(|p| matches!(p, Some(AttackPhase::Aiming { .. }))),
+            "drawn through an aim at the same target: {phases:?}"
+        );
+        assert!(phases.contains(&None), "and between two sequences: {phases:?}");
         t.order_at(101, P1, &[ObjectId(1)], OrderKind::Stop, false);
         t.run_until(120);
-        assert_eq!(drawn(&t), [], "stopped");
+        hold(&mut held, &t);
+        assert_eq!(drawn(&t, &held), [], "stopped");
     }
 }

@@ -251,20 +251,6 @@ impl<'a> Shooter<'a> {
         }
     }
 
-    /// The target its beam stays on once a surge's reload is over (`crate::surge`: the next surge without a new aim):
-    /// for an attack with surges, the object it aims at, while it could begin an aim at it and faces it.
-    fn beam_on(&self, state: &AttackState, facing: f32, targets: &Targets) -> Option<ObjectId> {
-        self.surge?;
-        let target = self.aimed(state)?;
-        let t = targets.get(target)?;
-        (self.can_target(t)
-            && self.sees(t)
-            && self.reaches(t)
-            && self.in_arc(facing, t.pos)
-            && self.faces(facing, state.turret, t.pos))
-        .then_some(target)
-    }
-
     /// (M5-N11) The same shooter, holding its fire if `holds`: a unit inside a building that is suppressed
     /// (`crate::suppress::holds_fire`, `super::occupants`).
     pub(super) fn holding_fire(self, holds: bool) -> Self {
@@ -519,12 +505,6 @@ pub(super) fn run(
             && aimed_at.is_none_or(|at| shooter.faces(*facing, state.turret, at));
         if over {
             state.phase = end(phase, aimed_at, shooter, targets, volley, events);
-            // A surge's beam stays on its target: the next surge follows the reload without a new aim (`crate::surge`).
-            if phase == AttackPhase::Reloading
-                && let Some(target) = shooter.beam_on(state, *facing, targets)
-            {
-                state.phase = Some(AttackPhase::Firing { target: Some(target) });
-            }
             state.elapsed = 0;
             continue;
         }

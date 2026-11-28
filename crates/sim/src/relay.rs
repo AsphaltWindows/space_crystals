@@ -23,7 +23,8 @@
 //!   `combat::step`). It takes no order but a Stop, which ends the relay, or another Relay ([`allows`],
 //!   [`Reject::Relaying`]). It takes Amplify only while the Prism it relays to has an active target ([`check_amplify`],
 //!   [`Reject::NoRelayTarget`]).
-//! - **Ranges** are measured centre to centre: Placeholder (not in the design: how the relay's ranges are measured).
+//! - **Ranges** are measured centre to centre, and each relaying unit locks onto its nearest Prism that leads to the
+//!   target (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`).
 //! - **Cost**: [`step`] passes once over the objects. The search runs only for the players with a relay.
 
 use std::collections::BTreeMap;
