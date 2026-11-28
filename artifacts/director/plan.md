@@ -2938,7 +2938,20 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
   - **AQc handed back with 6 of the 10 goldens re-tuned** (Opus, 75 API calls of 100 and 6.9M input tokens, mean 92k; branch `worktree-agent-a6101e486a91808cb`, `57af28da`): `cults_altar`, `cults_air`, `cults_mirage`, `cults_shrine`, `cults_shroud` and `cults_vehicles`, each re-blessed. It found no regression in the code.
     - **The cause, each time:** a unit no longer reached the enemy the scene meant it to take, or took the one ahead of it.
     - **The fix, each time:** a move, or an Attack or Move at a named tick.
-  - **AQc2, the last 4 goldens** (Opus, budget 60 calls, watched at 36 and 48; brief `scratchpad/briefs/aqc2-last-four-goldens.md`), from AQc's branch, beside AQd: `riot_shield`, `gdo_dragonflies`, `cults_vs_syndicate` and `syndicate_vs_gdo`.
+  - **AQc2 re-tuned the last 4 goldens** (Opus, 51 tool uses of 60; branch `worktree-agent-a8a72990a399d87e1`, `15920d7f`). All 38 goldens and the client's replay pass. It found no regression in the code.
+    - **`riot_shield`:** the Guard spawns a tile nearer.
+    - **`gdo_dragonflies`:** the raid comes 12 ticks later, so that no two missiles go to one Sparrow.
+    - **`cults_vs_syndicate`:** the end comes 3 ticks later, when the Tunnel falls.
+    - **`syndicate_vs_gdo`:** the Guards are sent at the Peacekeepers that outrange them. Before that, they stood idle beyond their reach and died without firing back. That case is **Q0207**.
+  - **The integration branch `aq-integration`** (worktree `.claude/worktrees/aq-integration`) is master with AQc2's branch merged, which holds AQ, AQb and AQc, and then AQd's. Both merges were clean.
+  - **The Director's perf A/B,** master against AQd's branch:
+    - the sum of the suite's means is flat (−0.8%), and the attack-move scans are 28–50% cheaper with the smaller reach;
+    - `structures_perf::four_bases_and_400_units` fails: one small army's base is never attacked;
+    - `drones_perf` read +149% on a loaded machine, to check again.
+  - **AQd2** (Opus, budget 70 calls, watched at 42 and 56; brief `scratchpad/briefs/aqd2-reach-last-tests.md`), from `aq-integration`, beside R3b. It covers:
+    - the 8 tests, moved unchanged into their own test program on the inset at 0;
+    - `structures_perf`;
+    - the hand-placed reach numbers, if budget remains.
   - **AQd handed back with none of the 8 tests fixed** (Opus, 72 API calls of 90 and 8.0M input tokens, mean 111k; branch `worktree-agent-ae6d1ed7d5b3e4e81`, `1482f318`). What it did:
     - **The helper:** `sc_sim::testing::acquisition_reach(kind)`, `acquisition_reach_on(kind, source, target)` and `at_reach(kind, edge, dir, margin)` (`testing/reach.rs`), on the sim's own `Acquisition`. Three test files use it; six are still placed by hand.
     - **The perf battle:** `behaviours_perf` sends the survivors at each other when everyone is idle. It asserts that one side is left, that at least 250 died, and that the winners go on.
@@ -3466,6 +3479,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0204 | Does the ElevationModifier change the acquisition reach (0490, 0491)? (a) no; (b) per part, as today's scans do: the sight part, and the weapon part for ranged attacks only; (c) on the whole radius. Raised while briefing AQ | no: proceeding on (b) | answered (0497: option b, as AQ built it; the weapon part uses the current effective Range, with bonuses: phase AQe) |
 | Q0205 | The Relay's ranges (8 GU Battery to Prism, 8 GU between Prisms): (1a) centre to centre, as built, or (1b) edge to edge like weapon ranges; and (2) a Battery locks onto (a) its nearest Prism of all, or (b) as built, its nearest Prism that leads to the target. Raised by SRa | no: proceeding as built (1a, 2b) | answered (0498: both as built; the marks and tests folded into phase A5) |
 | Q0206 | **The Docked carrier and the fall** (for R3b and R3c): (1) Enter on a Pilgrim in flight; (2) infantry walking to a docked Pilgrim that takes off; (3) an order to a falling passenger | no: proceeding on (1a) refused, (2a) they stop, idle, and (3b) held until it lands | open |
+| Q0207 | **An idle unit shot from beyond its acquisition reach** never fires back and dies standing (`syndicate_vs_gdo`: Guards outranged by Peacekeepers). Options: (a) as now, no response; (b) damage from a seen enemy makes it acquire its attacker, with the leash; (c) as (b), within its own SightRange | no: proceeding as the design reads, no response | open |
 
 ## Design change entries
 Last triaged: 0464.
