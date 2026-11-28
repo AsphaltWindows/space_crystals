@@ -20,6 +20,7 @@
 
 use crate::defs::{ObjectKind, SurgeDef};
 use crate::object::Object;
+use crate::sim::capabilities as cap;
 use crate::{energy, math};
 
 /// The surges of `kind`'s attack, if it has them.
@@ -79,6 +80,26 @@ pub(crate) fn spend(o: &mut Object, used: u32) {
 pub(crate) fn amplify(o: &mut Object) {
     if has(o) {
         o.amplified = true;
+    }
+}
+
+/// `Object::amplified` as a capability (`crate::sim::capabilities`): Amplify's mark.
+pub(crate) struct AmplifiedCapability;
+
+impl cap::Capability for AmplifiedCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[23]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        if o.amplified {
+            h.tag(23);
+        }
+    }
+
+    /// Kept while the new type's attack has surges: the Laser Battery's two modes.
+    fn on_change_kind(&self, o: &mut cap::Object, _fresh: &mut cap::Object, change: &cap::KindChange) {
+        o.amplified &= of_kind(change.to).is_some();
     }
 }
 

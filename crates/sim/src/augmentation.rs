@@ -25,9 +25,53 @@
 mod levels;
 mod orders;
 mod stats;
+/// `Object::augmentation` as a capability (`crate::sim::capabilities`): none on a new object.
+pub(crate) struct AugmentationCapability;
+
+impl cap::Capability for AugmentationCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[6]
+    }
+
+    /// Only while it has one.
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        if !o.augmentation.is_none() {
+            h.tag(6);
+            cap::StateHash::hash(&o.augmentation, h);
+        }
+    }
+
+    /// `factions/cults/augmentation.md > Persistence`: kept through a change to a kind that can have them, lost
+    /// through a change to any other.
+    fn on_change_kind(&self, o: &mut cap::Object, _fresh: &mut cap::Object, change: &cap::KindChange) {
+        if !is_augmentable(change.to) {
+            o.augmentation = Augmentation::NONE;
+        }
+    }
+
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::augmentations::augmentations(sim)
+    }
+}
+
+/// `Object::kept_research` as a capability (`crate::sim::capabilities`): whose research applies to a unit doesn't
+/// depend on its kind.
+pub(crate) struct KeptResearchCapability;
+
+impl cap::Capability for KeptResearchCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[8]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 8, &o.kept_research);
+    }
+}
+
 #[cfg(test)]
 mod tests;
 
+use crate::sim::capabilities as cap;
 use serde::{Deserialize, Serialize};
 
 use crate::hash::{StateHash, StateHasher};

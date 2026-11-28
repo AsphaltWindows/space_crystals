@@ -11,7 +11,7 @@ use crate::sim::Sim;
 use crate::tunnel::{self, Operation};
 
 /// O1: every Tunnel's operation and the site it builds name each other, and every upgrade goes one tier up.
-pub(super) fn operations(sim: &Sim) -> Result<(), Violation> {
+pub(crate) fn operations(sim: &Sim) -> Result<(), Violation> {
     for o in sim.objects() {
         let fail = |message: String| {
             Err(Violation {

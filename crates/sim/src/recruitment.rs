@@ -38,6 +38,7 @@
 
 pub mod preview;
 
+use crate::sim::capabilities as cap;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::defs::{ObjectKind, RecruitmentDef};
@@ -318,6 +319,24 @@ impl Lineages {
     /// costs that no entry names.
     pub fn orphaned(&self, player: PlayerId) -> u32 {
         self.orphaned.get(&player).copied().unwrap_or(0)
+    }
+}
+
+/// `Object::lineage` as a capability (`crate::sim::capabilities`): a Cults unit's lineage, kept through a change of
+/// kind.
+pub(crate) struct LineageCapability;
+
+impl cap::Capability for LineageCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[5]
+    }
+
+    /// Only while it has an entry.
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        if !o.lineage.is_empty() {
+            h.tag(5);
+            cap::StateHash::hash(&o.lineage, h);
+        }
     }
 }
 

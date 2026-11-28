@@ -12,7 +12,7 @@ use crate::network::Place;
 use crate::sim::Sim;
 
 /// R1: every producer's reservations are as its queue and its pool have them (module docs).
-pub(super) fn reservations(sim: &Sim) -> Result<(), Violation> {
+pub(crate) fn reservations(sim: &Sim) -> Result<(), Violation> {
     let mut reserved = BTreeSet::new();
     for o in sim.objects() {
         let Some(production) = &o.production else {

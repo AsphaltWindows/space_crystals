@@ -42,6 +42,7 @@ pub mod exit;
 pub mod queue;
 pub mod rally;
 
+use crate::sim::capabilities as cap;
 use serde::{Deserialize, Serialize};
 
 use crate::augmentation::{AugmentOrder, RecruitKind};
@@ -366,6 +367,54 @@ impl StateHash for Production {
             h.tag(3);
             reserved.hash(h);
         }
+    }
+}
+
+/// Whether a change of kind from `from` to `to` keeps the production queue: both kinds produce the same, or neither.
+pub(crate) fn kept_through_change(from: crate::defs::ObjectKind, to: crate::defs::ObjectKind) -> bool {
+    let production_of = |kind: crate::defs::ObjectKind| kind.def().structure.as_ref().and_then(|s| s.production);
+    production_of(from) == production_of(to)
+}
+
+/// `Object::production` as a capability (`crate::sim::capabilities`): `factions/gdo/structures/barracks.md`, a
+/// structure that produces units starts with an empty queue; a Recruitment Hall with the tick it is complete in, which
+/// orders its claims (`Production::completed_at`).
+pub(crate) struct ProductionCapability;
+
+impl cap::Capability for ProductionCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::StateHash::hash(&o.production, h);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, at: &cap::Fresh) {
+        o.production = (o.def().structure.as_ref())
+            .and_then(|structure| structure.production.as_ref())
+            .map(|production| Production {
+                completed_at: if production.recruitment.is_some() { at.tick } else { 0 },
+                ..Production::default()
+            });
+    }
+
+    fn on_change_kind(&self, o: &mut cap::Object, fresh: &mut cap::Object, change: &cap::KindChange) {
+        let keep = kept_through_change(change.from, change.to);
+        o.production = cap::rebuilt(o.production.take(), fresh.production.take(), keep);
+    }
+
+    /// A rally point on an object that is gone resets to None (`factions/gdo/structures/barracks.md > RallyPoint
+    /// behavior`; for an enemy unit only while its owner saw it, `production::rally::follow`), but for one on a
+    /// remembered object (a rally point on an enemy structure stays on it after it leaves sight).
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        if let Some(production) = &mut o.production {
+            production.forget(|id| gone.is(id) && !(gone.remembered)(id));
+        }
+    }
+
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::reservations::reservations(sim)
     }
 }
 

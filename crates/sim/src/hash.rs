@@ -19,6 +19,7 @@ use crate::map::{Tile, TileLook, TilePreset, TilePresetId};
 use crate::object::{Object, Placement, ResourceState, Rotation};
 use crate::player::{Faction, Player};
 use crate::sim::SimConfig;
+use crate::sim::capabilities::CAPABILITIES;
 use crate::units::TilePos;
 
 /// FNV-1a, 64-bit (Fowler, Noll, Vo).
@@ -318,40 +319,7 @@ impl StateHash for Object {
             shields,
             placement,
             resource,
-            orders,
-            mover,
-            attack,
-            riot_shield,
-            extractor,
-            production,
-            constructor,
-            worker,
-            transform,
-            conversion,
-            tunnel,
-            construction,
-            decay,
-            popup,
-            lineage,
-            augmentation,
-            energy,
-            kept_research,
-            buffs,
-            stock,
-            tether,
-            drone,
-            cooldown,
-            aircraft,
-            illusion_of,
-            attacked_by,
-            tanks,
-            thrust,
-            chopper,
-            schedule,
-            landing,
-            amplified,
-            relay,
-            fall,
+            ..
         } = self;
         id.hash(h);
         kind.hash(h);
@@ -364,144 +332,9 @@ impl StateHash for Object {
         shields.hash(h);
         placement.hash(h);
         resource.hash(h);
-        // Their impls live with their types (`orders.rs`, `mover.rs`, `combat.rs`, `riot_shield.rs`,
-        // `economy/mining.rs`, `production.rs`, `construction.rs`, `economy/gathering.rs`, `transform.rs`,
-        // `conversion.rs`).
-        orders.hash(h);
-        mover.hash(h);
-        attack.hash(h);
-        riot_shield.hash(h);
-        extractor.hash(h);
-        production.hash(h);
-        constructor.hash(h);
-        worker.hash(h);
-        transform.hash(h);
-        conversion.hash(h);
-        // Only while set (`tunnel.rs`), under a tag of its own: the states of games without a Tunnel hash as
-        // they did before the field existed, so the goldens stand.
-        if let Some(tunnel) = tunnel {
-            h.tag(1);
-            tunnel.hash(h);
-        }
-        // The same for a site (`construction/site.rs`), under a tag of its own.
-        if let Some(construction) = construction {
-            h.tag(2);
-            construction.hash(h);
-        }
-        // The same for a neutral expansion's decay (`sim/tunnels.rs`), under a tag of its own.
-        if let Some(decay) = decay {
-            h.tag(3);
-            decay.hash(h);
-        }
-        // The same for a turret's pop-up state (`popup.rs`), under a tag of its own: only a turret has one.
-        if let Some(popup) = popup {
-            h.tag(4);
-            popup.hash(h);
-        }
-        // The same for a Cults unit's lineage, the Hall that produced each Recruit it embodies, under a tag of its own:
-        // only while it has an entry.
-        if !lineage.is_empty() {
-            h.tag(5);
-            lineage.hash(h);
-        }
-        // The same for a Cults infantry unit's Augmentations (`crate::augmentation`), under a tag of its own:
-        // only while it has one.
-        if !augmentation.is_none() {
-            h.tag(6);
-            augmentation.hash(h);
-        }
-        // The same for an object's energy (`crate::energy`), under a tag of its own: only while it has an
-        // energy pool.
-        if let Some(energy) = energy {
-            h.tag(7);
-            energy.hash(h);
-        }
-        // The same for the research a neutral unit keeps, under a tag of its own: only
-        // while it keeps one.
-        if let Some(player) = kept_research {
-            h.tag(8);
-            player.hash(h);
-        }
-        // The same for a unit's buffs (`crate::buffs`), under a tag of its own: only while it has one.
-        if !buffs.is_empty() {
-            h.tag(9);
-            buffs.hash(h);
-        }
-        // The same for a caster's cooldown (`crate::cooldown`), under a tag of its own: only while it waits.
-        if let Some(cooldown) = cooldown {
-            h.tag(10);
-            cooldown.hash(h);
-        }
-        // The same for a unit's stock (`crate::stock`), a drone's tether and the drone an operator has out
-        // (`crate::tether`), each under a tag of its own: only while set.
-        if let Some(stock) = stock {
-            h.tag(11);
-            stock.hash(h);
-        }
-        if let Some(tether) = tether {
-            h.tag(12);
-            tether.hash(h);
-        }
-        if let Some(drone) = drone {
-            h.tag(13);
-            drone.hash(h);
-        }
-        // The same for an aircraft's ammo and base (`crate::aircraft`), under a tag of its own: only while set.
-        if let Some(aircraft) = aircraft {
-            h.tag(14);
-            aircraft.hash(h);
-            // Its landing (`Object::landing`, `crate::landing`), after its state, under a sub-tag of its own:
-            // only while it is set.
-            if let Some(landing) = landing {
-                h.tag(1);
-                landing.hash(h);
-            }
-        }
-        // The same for an illusion's parent (`crate::mirage`), under a tag of its own: only an illusion has one.
-        if let Some(parent) = illusion_of {
-            h.tag(15);
-            parent.hash(h);
-        }
-        // The attacker an idle unit answers (`Object::attacked_by`), under tag 37: only while set.
-        if let Some(attacker) = attacked_by {
-            h.tag(37);
-            attacker.hash(h);
-        }
-        // The same for a unit's tanks (`crate::patches`), under a tag of its own: only a unit whose type has
-        // tanks has them.
-        if let Some(tanks) = tanks {
-            h.tag(24);
-            tanks.hash(h);
-        }
-        // The same for a unit's thrusts (`crate::thrust`), under a tag of its own: only a unit whose type has thrusts
-        // has them.
-        if let Some(thrust) = thrust {
-            h.tag(17);
-            thrust.hash(h);
-        }
-        // A chopper's and a Supply Tower's supply loop, under tags 27 and 28: only while set. A chopper's landing hashes
-        // with its state, but for an aircraft's, which hashes with the aircraft's.
-        let chopper_landing = landing.filter(|_| aircraft.is_none());
-        crate::supply_run::hash_object(chopper, chopper_landing, schedule, h);
-        // The landing of a unit with neither an aircraft's nor a chopper's state, under a tag of its own: only while
-        // it is set.
-        if let (None, None, Some(landing)) = (aircraft, chopper, landing) {
-            h.tag(36);
-            landing.hash(h);
-        }
-        // Amplify's mark (`crate::surge`), under tag 23: only while set.
-        if *amplified {
-            h.tag(23);
-        }
-        // Its part in a relay (`crate::relay`), under tag 32: only while set.
-        if let Some(relay) = relay {
-            h.tag(32);
-            relay.hash(h);
-        }
-        // Its fall (`crate::paradrop`), under tag 35: only while it falls.
-        if let Some(fall) = fall {
-            h.tag(35);
-            fall.hash(h);
+        // The capabilities, each under its tags (`sim/capabilities.rs`).
+        for capability in CAPABILITIES {
+            capability.hash(self, h);
         }
     }
 }

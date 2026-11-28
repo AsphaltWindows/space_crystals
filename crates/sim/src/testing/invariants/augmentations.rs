@@ -14,7 +14,7 @@ use crate::sim::Sim;
 
 /// A1: no object of a kind that can't be augmented has an Augmentation, and only a neutral unit keeps a defeated
 /// player's research (module docs).
-pub(super) fn augmentations(sim: &Sim) -> Result<(), Violation> {
+pub(crate) fn augmentations(sim: &Sim) -> Result<(), Violation> {
     for (o, held) in every_object(sim) {
         if let Some(player) = o.kept_research {
             let defeated = sim.player(player).is_some_and(|p| p.is_defeated());

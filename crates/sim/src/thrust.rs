@@ -20,9 +20,35 @@
 //!   (`Mover::velocity`). On the map and against what blocks it as its own move is (`movement::step`).
 //! - **The store**: `Object::thrust`, hashed and saved only while present (Object tag 17).
 
+/// `Object::thrust` as a capability (`crate::sim::capabilities`): its type's thrusts, none spent. No type of the
+/// design gains or loses thrusts by a change of kind.
+pub(crate) struct ThrustCapability;
+
+impl cap::Capability for ThrustCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[17]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 17, &o.thrust);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.thrust = self::fresh(o.kind);
+    }
+
+    /// One saved before it had thrusts has every charge.
+    fn load(&self, o: &mut cap::Object) {
+        if o.thrust.is_none() {
+            o.thrust = self::fresh(o.kind);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests;
 
+use crate::sim::capabilities as cap;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 

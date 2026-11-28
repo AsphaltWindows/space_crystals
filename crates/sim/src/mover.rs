@@ -22,9 +22,76 @@ mod flight;
 mod hash;
 mod schedule;
 mod sidestep;
+/// `Object::mover` as a capability (`crate::sim::capabilities`): every unit moves (`systems/units.md > Unit`), from
+/// standing.
+pub(crate) struct MoverCapability;
+
+impl cap::Capability for MoverCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::StateHash::hash(&o.mover, h);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.mover = o.def().unit.is_some().then(Mover::default);
+    }
+
+    /// A unit that stays a unit keeps its move, and plans its path again if it walks on another grid; one whose Riot
+    /// Shield goes loses its slowdown with it.
+    fn on_change_kind(&self, o: &mut cap::Object, fresh: &mut cap::Object, change: &cap::KindChange) {
+        o.mover = cap::rebuilt(o.mover.take(), fresh.mover.take(), true);
+        if let Some(mover) = &mut o.mover {
+            if grid_key(change.from.def()) != grid_key(change.to.def()) {
+                mover.repath(change.tick);
+            }
+            if !crate::riot_shield::kept_through_change(change.from, change.to) {
+                mover.speed_factor = Mover::default().speed_factor;
+            }
+        }
+    }
+
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        // There is no walk to where the target was last seen (it went on there without an order: `behaviours_soak`'s
+        // seed 17); a walk to a remembered target outlives the target, as its order does. A back-off from a
+        // target inside the unit's MinRange, the one walk to a point left, ends at the unit's next turn in 5a, as any
+        // move left over from an order (`orders::engage::idle`, or the start of its next order).
+        if let Some(mover) = &mut o.mover
+            && let MoveGoal::Object { id, .. } = mover.goal
+            && gone.is(id)
+        {
+            mover.finish(MoveStatus::TargetLost);
+        }
+        // The building whose doorway a unit stood in: nothing is left to overlap, nor to leave along. `core/entities.md >
+        // Structure Type > Exit Doorway` says the unit walks out toward its rally point, or straight out of the exit side
+        // with none, but not what happens when the building
+        // goes meanwhile. The Director's reading: one walking out without a goal stands where it is, as one
+        // that has walked out does (`movement`), and one walking out toward its rally point goes on there.
+        if let Some(mover) = &mut o.mover
+            && mover.exit.is_some_and(|id| gone.is(id))
+        {
+            mover.exit = None;
+            mover.exit_heading = None;
+            if mover.goal == MoveGoal::None && mover.sidestep.is_none() && mover.momentum == glam::Vec2::ZERO {
+                crate::movement::stand(mover);
+            }
+        }
+    }
+}
+
+/// The grid a unit of this type plans and collides on (`docs/movement.md > 5.2`): its type's class
+/// (`UnitDef::nav_class`: its base's, but for a type of a Domain of its own) and its size class.
+fn grid_key(def: &crate::defs::ObjectDef) -> Option<(Option<crate::nav::NavClass>, u8)> {
+    let class = def.unit.as_ref()?.nav_class();
+    Some((class, crate::nav::size_class(def.silhouette()?)))
+}
+
 #[cfg(test)]
 mod tests;
 
+use crate::sim::capabilities as cap;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 

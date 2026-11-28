@@ -98,6 +98,7 @@ mod targeting;
 pub(crate) mod testing;
 pub(crate) mod turret;
 
+use crate::sim::capabilities as cap;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
@@ -380,6 +381,74 @@ pub(crate) fn base_is_free(kind: ObjectKind, state: Option<&AttackState>) -> boo
             .and_then(|unit| unit.attack.as_ref())
             .is_some_and(|attack| matches!(attack.attack_type, AttackType::DoublyDisjointed));
     turret || launched || matches!(state.phase, None | Some(AttackPhase::Reloading))
+}
+
+/// `Object::attack` as a capability (`crate::sim::capabilities`): `systems/combat.md > AttackAttributes`, units that
+/// can attack and structures that do (the Laser Turret's `StructureDef::attack`); their weapon starts ready.
+pub(crate) struct AttackCapability;
+
+impl cap::Capability for AttackCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::StateHash::hash(&o.attack, h);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.attack = weapon_of(o.kind).map(|_| AttackState::default());
+    }
+
+    /// A unit that keeps an attack keeps what it engages; with another weapon in hand, its attack sequence starts
+    /// again, and with the same one it goes on as it was. The weapon in hand is the form's (`conversion::form_of`),
+    /// which a pending conversion holds whatever the type.
+    fn on_change_kind(&self, o: &mut cap::Object, fresh: &mut cap::Object, change: &cap::KindChange) {
+        let held = o.conversion;
+        let keeps_weapon = weapon_of(crate::conversion::form_of(change.from, held.as_ref()))
+            == weapon_of(crate::conversion::form_of(change.to, held.as_ref()));
+        o.attack = match (o.attack.take(), fresh.attack.take()) {
+            // A turret goes with its type (`combat::turret`): a type without one has none; with a new weapon,
+            // the new type's starts centred with nothing locked.
+            (Some(old), Some(_)) if keeps_weapon => Some(AttackState {
+                turret: old.turret.filter(|_| turret::attrs_of(change.to).is_some()),
+                ..old
+            }),
+            (Some(old), Some(fresh)) => Some(AttackState {
+                target: old.target,
+                location: old.location,
+                ..fresh
+            }),
+            (_, fresh) => fresh,
+        };
+    }
+
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        if let Some(attack) = &mut o.attack {
+            attack.forget(gone.ids);
+        }
+    }
+}
+
+/// `Object::attacked_by` as a capability (`crate::sim::capabilities`): the attacker an idle unit answers next
+/// (`orders::engage::idle`), whatever its kind.
+pub(crate) struct AttackedByCapability;
+
+impl cap::Capability for AttackedByCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[37]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 37, &o.attacked_by);
+    }
+
+    /// An attacker that is gone, which an idle unit no longer answers.
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        if o.attacked_by.is_some_and(|id| gone.is(id)) {
+            o.attacked_by = None;
+        }
+    }
 }
 
 #[cfg(test)]

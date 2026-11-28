@@ -74,6 +74,7 @@
 //!   way down takes both, accepted and held, and the attack starts as soon as the shield is fully down: its Attack
 //!   follows the target until then (`orders::engage::attack`, as behind a raised shield).
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -269,6 +270,39 @@ impl StateHash for RiotShield {
                 up.hash(h);
             }
         }
+    }
+}
+
+/// Whether a change of kind from `from` to `to` keeps the Riot Shield: both kinds carry the same one, or neither.
+pub(crate) fn kept_through_change(from: crate::defs::ObjectKind, to: crate::defs::ObjectKind) -> bool {
+    let shield_of = |kind: crate::defs::ObjectKind| kind.def().unit.as_ref().map(|unit| unit.riot_shield);
+    shield_of(from) == shield_of(to)
+}
+
+/// `Object::riot_shield` as a capability (`crate::sim::capabilities`): `factions/gdo/units/peacekeeper.md > Riot
+/// Shield`, units that carry one; it starts down on the Peacekeeper, up on the Peacekeeper (Shielded).
+pub(crate) struct RiotShieldCapability;
+
+impl cap::Capability for RiotShieldCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::StateHash::hash(&o.riot_shield, h);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        let kind = o.kind;
+        o.riot_shield = (kind.def().unit.as_ref())
+            .and_then(|unit| unit.riot_shield.as_ref())
+            .map(|shield| RiotShield::fresh(kind, shield));
+    }
+
+    /// A Riot Shield that the new kind shares keeps how far up it is, whose speed the caller settles.
+    fn on_change_kind(&self, o: &mut cap::Object, fresh: &mut cap::Object, change: &cap::KindChange) {
+        let keep = kept_through_change(change.from, change.to);
+        o.riot_shield = cap::rebuilt(o.riot_shield.take(), fresh.riot_shield.take(), keep);
     }
 }
 

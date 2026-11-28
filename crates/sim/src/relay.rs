@@ -27,6 +27,7 @@
 //!   target (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`).
 //! - **Cost**: [`step`] passes once over the objects. The search runs only for the players with a relay.
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use glam::Vec2;
@@ -354,6 +355,29 @@ pub(crate) fn forget(o: &mut Object, is_gone: &impl Fn(ObjectId) -> bool) {
         Some(Relay::Lock(chain)) if chain.iter().any(|&id| is_gone(id)) => o.relay = None,
         Some(Relay::Armed(units)) => units.retain(|&id| !is_gone(id)),
         _ => {}
+    }
+}
+
+/// `Object::relay` as a capability (`crate::sim::capabilities`): none on a new object.
+pub(crate) struct RelayCapability;
+
+impl cap::Capability for RelayCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[32]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 32, &o.relay);
+    }
+
+    /// Its relay ends: the relay step finds it again from its orders, which a change of kind ends.
+    fn on_change_kind(&self, o: &mut cap::Object, _fresh: &mut cap::Object, _change: &cap::KindChange) {
+        o.relay = None;
+    }
+
+    /// A relay through an object that is gone.
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        self::forget(o, &|id| gone.is(id));
     }
 }
 

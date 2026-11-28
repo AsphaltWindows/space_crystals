@@ -46,6 +46,7 @@
 
 pub mod site;
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -242,6 +243,48 @@ pub(crate) fn step(
 fn advance(progress: &mut u32, speed: u32, recipe: &Recipe) -> bool {
     *progress = progress.saturating_add(speed);
     *progress >= recipe.frames.saturating_mul(RATIO_ONE)
+}
+
+/// Whether a change of kind from `from` to `to` keeps the constructor: both kinds build the same, or nothing.
+pub(crate) fn kept_through_change(from: ObjectKind, to: ObjectKind) -> bool {
+    recipes(from) == recipes(to)
+}
+
+/// `Object::constructor` as a capability (`crate::sim::capabilities`): `factions/gdo/structures/deployment_center.md`,
+/// `factions/gdo/economy.md > ExtractionFacility`, a constructor starts idle.
+pub(crate) struct ConstructorCapability;
+
+impl cap::Capability for ConstructorCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::StateHash::hash(&o.constructor, h);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.constructor = constructor_for(o.kind);
+    }
+
+    fn on_change_kind(&self, o: &mut cap::Object, fresh: &mut cap::Object, change: &cap::KindChange) {
+        let keep = kept_through_change(change.from, change.to);
+        o.constructor = cap::rebuilt(o.constructor.take(), fresh.constructor.take(), keep);
+    }
+}
+
+/// `Object::construction` as a capability (`crate::sim::capabilities`): a site's progress and the unit that builds it
+/// (`construction::site`).
+pub(crate) struct SiteCapability;
+
+impl cap::Capability for SiteCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[2]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 2, &o.construction);
+    }
 }
 
 #[cfg(test)]

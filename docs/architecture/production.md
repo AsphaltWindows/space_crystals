@@ -76,7 +76,7 @@ Portals > Portal Exits (energy doorway)`).
   (`recruitment::effectiveness_percent`, shared with `HallState`). Who the claimants are is the caller's: the client
   gathers what its player knows (`placement::recruitment_areas::known_claimants`). `PendingBuild::group`, its order's
   `OrderGroup`, gives the order the ghosts were placed in; `Sim::pending_without` is public for the display.
-  `completed_at` is the tick `Capabilities::fresh` gives the producer, so a spawn's insertion tick, 0 for a map's, and
+  `completed_at` is the tick `capabilities::fresh` gives the producer, so a spawn's insertion tick, 0 for a map's, and
   the tick `Sim::start_functions` completes a site. **The start** (`Sim::start_recruits`, first in the producers' step):
   a completed Hall with an owner and an empty queue queues its recipe's Recruit, free, while its usage
   (`recruitment::Lineages`, its Recruit in production counted) is below its capacity, BaseUnitControlCapacity × claimed

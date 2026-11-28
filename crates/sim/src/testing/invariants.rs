@@ -27,25 +27,25 @@
 //! [`Invariants`] and calls [`Invariants::check`] after each step, as the golden games do; the fuzz's
 //! games call [`Invariants::check_rules`], the invariants of the game's rules alone.
 
-mod augmentations;
+pub(crate) mod augmentations;
 mod banks;
-mod buffs;
+pub(crate) mod buffs;
 mod carriers;
 mod clouds;
-mod energy;
+pub(crate) mod energy;
 mod gliders;
 mod hit_points;
-mod illusions;
-mod landings;
+pub(crate) mod illusions;
+pub(crate) mod landings;
 mod momentum;
-mod operations;
+pub(crate) mod operations;
 mod overlaps;
 mod picture;
 mod projectiles;
 mod research;
-mod reservations;
-mod tanks;
-mod tethers;
+pub(crate) mod reservations;
+pub(crate) mod tanks;
+pub(crate) mod tethers;
 
 use std::collections::BTreeMap;
 
@@ -63,6 +63,7 @@ use crate::production::ExitDoor;
 use crate::ruleset::rules;
 use crate::shape::Shape;
 use crate::sim::Sim;
+use crate::sim::capabilities::CAPABILITIES;
 use crate::thrust::Thrust;
 use crate::units::Tick;
 
@@ -87,9 +88,16 @@ pub struct Violation {
     pub at: Vec2,
 }
 
+/// What a capability's invariant may read beside the game (`Capability::invariant`): what the checker remembers of
+/// each unit from the tick before, and the units the tick's inputs teleported.
+pub(crate) struct Checks<'a> {
+    pub(crate) seen: &'a BTreeMap<ObjectId, Seen>,
+    pub(crate) teleported: &'a [ObjectId],
+}
+
 /// What the checker remembers of a unit from the tick before.
 #[derive(Clone, Debug)]
-struct Seen {
+pub(crate) struct Seen {
     pos: Vec2,
     /// Its facing, which a Silhouette that turns lies along (`shape::Shape::silhouette`).
     facing: f32,
@@ -207,22 +215,19 @@ impl Invariants {
 
     fn rules(&self, sim: &Sim, inputs: &TickInputs) -> Result<(), Violation> {
         let teleported = teleported(inputs);
+        let checks = Checks {
+            seen: &self.seen,
+            teleported: &teleported,
+        };
         projectiles::projectiles(sim)
-            .and_then(|()| operations::operations(sim))
-            .and_then(|()| reservations::reservations(sim))
             .and_then(|()| hit_points::hit_points(sim))
             .and_then(|()| self.books.check(sim, inputs))
-            .and_then(|()| augmentations::augmentations(sim))
-            .and_then(|()| energy::energy(sim))
             .and_then(|()| research::research(sim))
             .and_then(|()| clouds::clouds(sim, &self.lingering))
-            .and_then(|()| buffs::buffs(sim))
             .and_then(|()| gliders::gliders(sim, &self.seen))
-            .and_then(|()| tethers::tethers(sim, &self.seen, &teleported))
-            .and_then(|()| illusions::illusions(sim))
-            .and_then(|()| landings::landings(sim))
-            .and_then(|()| tanks::tanks(sim))
             .and_then(|()| carriers::carriers(sim))
+            // Those of the capabilities, each with its own (`sim/capabilities.rs`).
+            .and_then(|()| (CAPABILITIES.iter()).try_for_each(|capability| capability.invariant(sim, &checks)))
     }
 
     fn check_units(&self, sim: &Sim, teleported: &[ObjectId], evacuated: &[ObjectId]) -> Result<(), Violation> {

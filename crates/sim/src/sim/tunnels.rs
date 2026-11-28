@@ -85,6 +85,7 @@ use crate::paths;
 use crate::popup::{self, PopUp};
 use crate::progress::Progress;
 use crate::ruleset::rules;
+use crate::sim::capabilities as cap;
 use crate::tunnel::{self, BASE_TIER, area};
 use crate::units::TICKS_PER_SECOND;
 use crate::vision::Hiding;
@@ -332,6 +333,19 @@ impl Sim {
             }
             self.vision.forget_own(owner, id);
         }
+    }
+}
+
+/// `Object::decay` as a capability (`crate::sim::capabilities`): a neutral expansion's decay.
+pub(crate) struct DecayCapability;
+
+impl cap::Capability for DecayCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[3]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 3, &o.decay);
     }
 }
 

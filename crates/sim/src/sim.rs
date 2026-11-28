@@ -415,74 +415,11 @@ impl Sim {
     ) -> Object {
         let resource = SpawnSettings::resolve(kind, settings).map(|s| s.starting_resource());
         // Its capabilities, as a changed object gets them (`Sim::change_kind`).
-        let kinds::Capabilities {
-            orders,
-            mover,
-            attack,
-            riot_shield,
-            extractor,
-            production,
-            constructor,
-            worker,
-            tunnel,
-        } = kinds::Capabilities::fresh(&self.objects, kind, placement.as_ref(), self.tick);
-        let mut object = Object {
-            id,
-            kind,
-            owner,
-            pos,
-            prev_pos: pos,
-            facing: 0.0,
-            prev_facing: 0.0,
-            hp: kind.def().max_hp,
-            // `systems/combat.md > Shields`: full, as the HP (`shields`).
-            shields: kind.def().max_shields,
-            placement,
-            resource,
-            orders,
-            mover,
-            attack,
-            riot_shield,
-            extractor,
-            production,
-            constructor,
-            worker,
-            transform: None,
-            conversion: None,
-            tunnel,
-            construction: None,
-            decay: None,
-            // A turret is a pop-up from its first tick, lowered (`crate::popup`).
-            popup: crate::popup::def_of(kind).map(|_| crate::popup::PopUp::LOWERED),
-            lineage: Vec::new(),
-            augmentation: Default::default(),
-            // Its type's start (`crate::energy`).
-            energy: crate::energy::start(kind),
-            kept_research: None,
-            buffs: Vec::new(),
-            // Its type's start (`crate::stock`). No drone is out, and a drone a debug command spawns is on no
-            // leash (`crate::tether`): a launch tethers it.
-            stock: crate::stock::fresh(kind),
-            tether: None,
-            drone: None,
-            cooldown: None,
-            // Its type's full ammo, unassigned (`crate::aircraft`): the Airfield that releases it assigns it
-            // (`Sim::release_unit`).
-            aircraft: crate::aircraft::fresh(kind),
-            illusion_of: None,
-            attacked_by: None,
-            // Its type's tanks, full and off (`crate::patches`).
-            tanks: crate::patches::fresh(kind),
-            // Its type's thrusts, none spent (`crate::thrust`).
-            thrust: crate::thrust::fresh(kind),
-            // A chopper's empty, unattached and in the air (`crate::supply_run`).
-            chopper: crate::supply_run::fresh(kind),
-            schedule: None,
-            landing: None,
-            amplified: false,
-            relay: None,
-            fall: None,
+        let at = capabilities::Fresh {
+            objects: &self.objects,
+            tick: self.tick,
         };
+        let mut object = capabilities::fresh(id, kind, owner, pos, placement, resource, &at);
         if let Some(rally) = crate::production::default_rally(&self.map, &object)
             && let Some(production) = &mut object.production
         {
@@ -532,6 +469,7 @@ impl Sim {
 
 mod aircraft;
 mod builds;
+pub(crate) mod capabilities;
 mod casts;
 mod commands;
 mod construction;

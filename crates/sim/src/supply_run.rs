@@ -20,6 +20,7 @@
 //! - **The schedule** (`Object::schedule`, `Sim::step_schedules`): a tower's Scheduled Supply Delivery Station
 //!   (`factions/gdo/economy.md > SupplyTower > Scheduled Deliveries`).
 
+use crate::sim::capabilities as cap;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
@@ -203,5 +204,38 @@ impl StateHash for ChopperState {
         let ChopperState { cargo, attached } = self;
         cargo.hash(h);
         attached.hash(h);
+    }
+}
+
+/// `Object::chopper` and `Object::schedule` as a capability (`crate::sim::capabilities`): a chopper starts empty,
+/// unattached and in the air. No type of the design becomes a Supply Chopper or a Supply Tower, or stops being one.
+pub(crate) struct SupplyRunCapability;
+
+impl cap::Capability for SupplyRunCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[27, 28]
+    }
+
+    /// A chopper's landing hashes with its state, but for an aircraft's, which hashes with the aircraft's.
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        let chopper_landing = o.landing.filter(|_| o.aircraft.is_none());
+        hash_object(&o.chopper, chopper_landing, &o.schedule, h);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.chopper = self::fresh(o.kind);
+    }
+
+    /// A chopper saved before it had its state is empty, unattached and in the air.
+    fn load(&self, o: &mut cap::Object) {
+        if o.chopper.is_none() {
+            o.chopper = self::fresh(o.kind);
+        }
+    }
+
+    /// A chopper whose tower has gone is unattached, and a tower whose station has gone has no schedule; one landed
+    /// on a tower that goes goes with it (`Sim::landed_on`).
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        self::forget(o, &|id| gone.is(id));
     }
 }

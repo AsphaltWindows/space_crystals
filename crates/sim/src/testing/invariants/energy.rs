@@ -9,7 +9,7 @@ use crate::sim::Sim;
 use crate::{energy, mirage};
 
 /// E1: every object's energy, and every held unit's, is within its type's pool (module docs).
-pub(super) fn energy(sim: &Sim) -> Result<(), Violation> {
+pub(crate) fn energy(sim: &Sim) -> Result<(), Violation> {
     (sim.objects().chain(sim.held().map(|held| &held.object))).try_for_each(within_its_pool)
 }
 

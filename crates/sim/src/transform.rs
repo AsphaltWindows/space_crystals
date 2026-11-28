@@ -43,6 +43,7 @@
 //! **Beacon Deployment** (`crate::deploy`) uses the same state: the Drone is `from`, with no
 //! `from_placement`, and its load is kept in [`Transform::load`] for a cancel.
 
+use crate::sim::capabilities as cap;
 use serde::{Deserialize, Serialize};
 
 use crate::defs::{ObjectKind, Recipe};
@@ -260,6 +261,20 @@ pub fn warp_in_footprint(beacon: &Placement, kind: ObjectKind, orientation: Buil
         flip_h: orientation.flip_h,
         flip_v: orientation.flip_v,
     })
+}
+
+/// `Object::transform` as a capability (`crate::sim::capabilities`): set by a Warp In, and its caller's to end
+/// through a change of kind.
+pub(crate) struct TransformCapability;
+
+impl cap::Capability for TransformCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::StateHash::hash(&o.transform, h);
+    }
 }
 
 #[cfg(test)]

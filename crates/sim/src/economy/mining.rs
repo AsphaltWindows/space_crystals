@@ -24,6 +24,7 @@
 //!   uncovered, and a depleted one leaves with it ([`depleted_patch`], used by the removal path), which opens its tile
 //!   .
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -176,6 +177,36 @@ fn load(remaining: &mut u32, mining: &MiningDef) -> (u32, bool) {
     let amount = (*remaining).min(mining.load);
     *remaining -= amount;
     (amount, *remaining == 0)
+}
+
+/// `Object::extractor` as a capability (`crate::sim::capabilities`): `factions/gdo/economy.md > ExtractionPlate`, a
+/// plate mines the patch under it.
+pub(crate) struct ExtractorCapability;
+
+impl cap::Capability for ExtractorCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::StateHash::hash(&o.extractor, h);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, at: &cap::Fresh) {
+        o.extractor = extractor_for(at.objects, o.kind, o.placement.as_ref());
+    }
+
+    fn on_change_kind(&self, o: &mut cap::Object, fresh: &mut cap::Object, change: &cap::KindChange) {
+        let mining_of = |kind: crate::defs::ObjectKind| kind.def().structure.as_ref().and_then(|s| s.mining);
+        let keep = mining_of(change.from) == mining_of(change.to);
+        o.extractor = cap::rebuilt(o.extractor.take(), fresh.extractor.take(), keep);
+    }
+
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        if o.extractor.is_some_and(|extractor| gone.is(extractor.patch)) {
+            o.extractor = None;
+        }
+    }
 }
 
 #[cfg(test)]

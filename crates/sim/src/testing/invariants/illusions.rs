@@ -13,7 +13,7 @@ use crate::object::Object;
 use crate::sim::Sim;
 
 /// M1 (module docs).
-pub(super) fn illusions(sim: &Sim) -> Result<(), Violation> {
+pub(crate) fn illusions(sim: &Sim) -> Result<(), Violation> {
     let in_game = |id: ObjectId| sim.object(id).or_else(|| sim.held_unit(id).map(|held| &held.object));
     let mut sets: BTreeMap<ObjectId, u32> = BTreeMap::new();
     for o in sim.objects().chain(sim.held().map(|held| &held.object)) {

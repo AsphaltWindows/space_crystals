@@ -11,7 +11,7 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   to the new MaxShields (a kind without any has none, one that gains them starts full); and the energy,
   kept at most the new maximum (`energy::after_change`: a kind without a pool has none, one that gains a pool starts
   at its type's start, so the Recruit a Cathedral trains comes out a Disciple with 50). It rebuilds the
-  capabilities from the new def with `kinds::Capabilities::fresh`, which `Sim::insert_object` uses as well: a
+  capabilities from the new def with `capabilities::of_kind` (`sim/capabilities.rs`), which `Sim::insert_object` uses as well: a
   capability whose def part is unchanged keeps its state, a new one starts fresh, one the new kind lacks goes. A
   unit that stays a unit keeps its orders and its move, replanning if its grid changes; a
   kept attack keeps its target and restarts its sequence, or keeps its whole state when the weapon in hand
@@ -140,20 +140,34 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
    line at the end of the kind registry (`kind_registry!` in `defs.rs`), whose doc comment cites the design section.
    That one line makes the `ObjectKind` variant, its place in `ObjectKind::ALL` and its arm of `ObjectKind::def()`.
    Missing numbers become named consts tagged with the question id.
-2. Set up its capability state in `kinds::Capabilities::fresh` (`sim/kinds.rs`; units get idle `orders` and
-   `mover`), and give it its client module, with its line in the client's kind registry (*Adding a unit or
+2. Its capability state follows from its def (`Capability::fresh`, `sim/capabilities.rs`; units get idle `orders`
+   and `mover`), and give it its client module, with its line in the client's kind registry (*Adding a unit or
    structure*). Its per-object values, if it has any, are `SpawnSettings::defaults`' (the editor's fields follow
    them).
 3. Test it. Spawn it in a small inline scenario, then check its initial state and its behaviour.
 
-**Adding a capability**
+## Adding a capability
 1. Give it its own module with its state type (deriving `Clone, Debug, PartialEq, Serialize, Deserialize`) and logic.
-2. Add `pub <name>: Option<State>` to `Object`, with a doc comment citing the design.
-3. Put its per-type parameters on `ObjectDef`, with citations, and initialize the state in
-   `kinds::Capabilities::fresh`. Decide in `Sim::change_kind`, whose destructuring of `Object` is exhaustive, what a
-   changed object does with it: keep it, start it afresh, or refund it.
-4. Insert its update phase into `Sim::step` at a deliberate position (see *Tick pipeline*).
-5. Add the `Command`s that drive it, with validation, and the `SimEvent`s the client needs. A unit's mode (a
+2. Add `pub <name>: Option<State>` to `Object`, with a doc comment citing the design, and unset it in `bare`
+   (`sim/capabilities.rs`), whose `Object` literal names every field.
+3. Put its per-type parameters on `ObjectDef`, with citations (`UnitDef::NONE` gives the default for the types that
+   lack it).
+4. In its module, implement `Capability` (`sim/capabilities.rs`) on a unit struct, and add that struct as one row at
+   the end of `CAPABILITIES`, the list that a new object, a load, a change of kind, the removal path, the state hash
+   and the invariants go through in order. Its steps:
+   - `tags` and `hash`: its tag in the state hash, always the next free number, above the highest in the list, never
+     one reused; it hashes only while set, so the goldens stand. The list's test pins the order and checks the tag;
+   - `fresh`: what a new object of a kind starts with, from its def;
+   - `load`: what a state saved before it existed lacks;
+   - `on_change_kind`: keep it, start it afresh from the new kind's (the `fresh` object), or drop it. A paid state is
+     refunded by `Sim::change_kind` itself, before;
+   - `forget`: its references to the objects leaving the game;
+   - `invariant`: its module under `testing/invariants/`.
+
+   A step it doesn't implement keeps the trait's default: unset on a new object, nothing added on a load, kept as it
+   is through a change of kind, nothing to forget, no invariant. `tags` and `hash` have no default.
+5. Insert its update phase into `Sim::step` at a deliberate position (see *Tick pipeline*).
+6. Add the `Command`s that drive it, with validation, and the `SimEvent`s the client needs. A unit's mode (a
    toggled ability such as the Riot Shield) is not an order: it goes through `Command::Ability` (an `Ability`
    variant, see *Commands, events and replays*), never into the order queue.
-6. Write unit tests in the module and a scenario test in `crates/sim/tests/`.
+7. Write unit tests in the module and a scenario test in `crates/sim/tests/`.

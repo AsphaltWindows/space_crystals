@@ -6,108 +6,22 @@
 //! selections, control groups, rally points and the fog's records keep it (the Drone unit itself transforms into the
 //! Beacon in place).
 //!
-//! [`Sim::change_kind`] is the one place an object's kind changes. [`Capabilities::fresh`] is what an object of a
+//! [`Sim::change_kind`] is the one place an object's kind changes. `capabilities::fresh` is what an object of a
 //! kind starts with, for a new object (`Sim::insert_object`) and a changed one alike, so the two can't drift apart.
 //!
 //! A Tunnel's tier changes in place the same way (one Tunnel type, whose objects carry their tier):
 //! [`Sim::set_tier`].
 
-use std::collections::BTreeMap;
-
 use super::Sim;
-use crate::augmentation::{self, Augmentation, Research};
-use crate::combat::{self, AttackState};
-use crate::construction::{self, Constructor};
-use crate::conversion;
-use crate::defs::{Category, ObjectDef, ObjectKind};
-use crate::economy::{self, Extractor, Worker};
+use super::capabilities::{self, CAPABILITIES, KindChange};
+use crate::augmentation::{self, Research};
+use crate::construction;
+use crate::defs::{Category, ObjectKind};
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
-use crate::mover::Mover;
-use crate::nav;
-use crate::object::{Object, Placement};
-use crate::orders::Orders;
-use crate::production::Production;
-use crate::riot_shield::RiotShield;
-use crate::tunnel::{self, TunnelState};
-use crate::units::Tick;
-
-/// The capabilities of an object (`Object`'s optional parts, but a map resource's state), as its kind's definition
-/// gives them.
-pub(super) struct Capabilities {
-    pub orders: Option<Orders>,
-    pub mover: Option<Mover>,
-    pub attack: Option<AttackState>,
-    pub riot_shield: Option<RiotShield>,
-    pub extractor: Option<Extractor>,
-    pub production: Option<Production>,
-    pub constructor: Option<Constructor>,
-    pub worker: Option<Worker>,
-    pub tunnel: Option<TunnelState>,
-}
-
-impl Capabilities {
-    /// What an object of `kind` placed at `placement` starts with, among `objects`, its functions starting in tick
-    /// `tick`.
-    pub(super) fn fresh(
-        objects: &BTreeMap<ObjectId, Object>,
-        kind: ObjectKind,
-        placement: Option<&Placement>,
-        tick: Tick,
-    ) -> Self {
-        let def = kind.def();
-        let unit = def.unit.as_ref();
-        // Units take orders and move (`systems/units.md > Unit`); they start idle.
-        let is_unit = unit.is_some();
-        Self {
-            orders: is_unit.then(Orders::default),
-            mover: is_unit.then(Mover::default),
-            // `systems/combat.md > AttackAttributes`: units that can attack, and structures that do (
-            // The Laser Turret's `StructureDef::attack`); their weapon starts ready.
-            attack: combat::weapon_of(kind).map(|_| AttackState::default()),
-            // `factions/gdo/units/peacekeeper.md > Riot Shield`: units that carry one; it starts down on the
-            // Peacekeeper, up on the Peacekeeper (Shielded).
-            riot_shield: unit
-                .and_then(|unit| unit.riot_shield.as_ref())
-                .map(|shield| RiotShield::fresh(kind, shield)),
-            // `factions/gdo/economy.md > ExtractionPlate`: a plate mines the patch under it.
-            extractor: economy::mining::extractor_for(objects, kind, placement),
-            // `factions/gdo/structures/barracks.md`: a structure that produces units starts with an empty queue; a
-            // Recruitment Hall with the tick it is complete in, which orders its claims (`Production::completed_at`).
-            production: def
-                .structure
-                .as_ref()
-                .and_then(|structure| structure.production.as_ref())
-                .map(|production| Production {
-                    completed_at: if production.recruitment.is_some() { tick } else { 0 },
-                    ..Production::default()
-                }),
-            // `factions/gdo/structures/deployment_center.md`, `factions/gdo/economy.md > ExtractionFacility`: a
-            // constructor starts idle.
-            constructor: construction::constructor_for(kind),
-            // `factions/colonists/units/drone.md > Gathering`: a worker starts empty, with no drop-off assigned.
-            worker: unit.and_then(|unit| unit.worker).map(|_| Worker::default()),
-            // `factions/syndicate/tunnels.md > Tunnel > Tiers`: a Tunnel starts at Tier 1.
-            tunnel: tunnel::fresh(kind),
-        }
-    }
-}
-
-/// The state of a capability after a change of kind: the old state if `keep` and both kinds have the capability,
-/// else what the new kind starts with (`None` if it has none).
-fn rebuilt<T>(old: Option<T>, fresh: Option<T>, keep: bool) -> Option<T> {
-    match (old, fresh) {
-        (Some(old), Some(_)) if keep => Some(old),
-        (_, fresh) => fresh,
-    }
-}
-
-/// The grid a unit of this type plans and collides on (`docs/movement.md > 5.2`): its type's class
-/// (`UnitDef::nav_class`: its base's, but for a type of a Domain of its own) and its size class.
-fn grid_key(def: &ObjectDef) -> Option<(Option<nav::NavClass>, u8)> {
-    let class = def.unit.as_ref()?.nav_class();
-    Some((class, nav::size_class(def.silhouette()?)))
-}
+use crate::object::Placement;
+use crate::production;
+use crate::tunnel;
 
 impl Sim {
     /// Object `id` becomes a `kind`, placed at `placement` (`None` for a unit), and stays the same
@@ -125,7 +39,8 @@ impl Sim {
     ///   Recruit's AugmentationState unchanged), lost through a change to any other (if augmented Recruits are
     ///   consumed to produce a vehicle, their Augmentations are lost). The new kind's MaxHP that its HP stays within
     ///   is the one with those it keeps (`Object::max_hp_with`).
-    /// - **Capabilities**, rebuilt from the new kind's definition ([`Capabilities::fresh`]): one the old kind had with
+    /// - **Capabilities**, rebuilt from the new kind's definition (`capabilities::of_kind`, each capability's
+    ///   `Capability::on_change_kind`): one the old kind had with
     ///   the same definition keeps its state, the others start as on a new object, and those the new kind lacks go. So
     ///   a unit that stays a unit keeps its orders and its move (Orders are kept), and plans its
     ///   path again if it walks on another grid. A unit that keeps an attack keeps what it engages (its order's
@@ -163,9 +78,8 @@ impl Sim {
         // A unit walks on the new kind's grid from the change on, and a behaviour or a command may read it before
         // the next grid sync: it is built here if the unit is the first on it (`paths`).
         self.cover_kind(kind);
-        let production_of = |def: &ObjectDef| def.structure.as_ref().and_then(|s| s.production);
-        let keeps_production = production_of(old) == production_of(new);
-        let keeps_constructor = construction::recipes(from) == construction::recipes(kind);
+        let keeps_production = production::kept_through_change(from, kind);
+        let keeps_constructor = construction::kept_through_change(from, kind);
         if !keeps_production {
             self.refund_production(id);
         }
@@ -173,144 +87,26 @@ impl Sim {
             self.refund_constructors(&[id]);
         }
         let tick = self.tick;
-        let fresh = Capabilities::fresh(&self.objects, kind, placement.as_ref(), tick);
+        let mut fresh = capabilities::of_kind(&self.objects, kind, placement.as_ref(), tick);
         let Some(o) = self.objects.get_mut(&id) else {
             return false;
         };
-        // The weapon in hand before and after: the form's (`conversion::form`), which a pending conversion holds
-        // whatever the type.
-        let held = o.conversion;
-        let keeps_weapon = combat::weapon_of(conversion::form_of(from, held.as_ref()))
-            == combat::weapon_of(conversion::form_of(kind, held.as_ref()));
-        if !augmentation::is_augmentable(kind) {
-            o.augmentation = Augmentation::NONE;
+        let change = KindChange { from, to: kind, tick };
+        for capability in CAPABILITIES {
+            capability.on_change_kind(o, &mut fresh, &change);
         }
+        // Its HP within the new kind's MaxHP with the Augmentations it keeps, which its capabilities settled.
         let increments = o.augmentation.increments(Research::new(&self.players).levels_of(o));
-        let Object {
-            id: _,
-            kind: object_kind,
-            owner: _,
-            pos,
-            prev_pos,
-            facing: _,
-            prev_facing: _,
-            hp,
-            shields,
-            placement: object_placement,
-            resource,
-            orders,
-            mover,
-            attack,
-            riot_shield,
-            extractor,
-            production,
-            constructor,
-            worker,
-            transform: _,
-            conversion: _,
-            tunnel: tunnel_state,
-            construction: _,
-            decay: _,
-            // No type of the design becomes a turret or stops being one.
-            popup: _,
-            // Kept, every entry: the lineage persists when a Recruit is trained into another
-            // unit (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
-            lineage: _,
-            // Kept or lost above, with the kind.
-            augmentation: _,
-            energy,
-            // Kept: whose research applies to it doesn't depend on its kind.
-            kept_research: _,
-            buffs,
-            // Kept: no type of the design gains or loses a stock or a drone by a change of kind
-            // (`crate::stock`, `crate::tether`).
-            stock: _,
-            tether: _,
-            drone: _,
-            // Kept: no type of the design becomes a Radar Station or stops being one.
-            cooldown: _,
-            // Kept: no type of the design gains or loses ammo by a change of kind (`crate::aircraft`).
-            aircraft: _,
-            // Kept: no illusion changes its kind, the Garrison, which trains nothing, being the one building
-            // that takes one in (`crate::mirage`).
-            illusion_of: _,
-            // Kept: the attacker its behaviour answers next (`orders::engage::idle`), whatever its kind.
-            attacked_by: _,
-            // Kept: no type of the design gains or loses tanks by a change of kind (`crate::patches`).
-            tanks: _,
-            // Kept: no type of the design gains or loses thrusts by a change of kind (`crate::thrust`).
-            thrust: _,
-            // Kept: no type of the design becomes a Supply Chopper or a Supply Tower, or stops being one
-            // (`crate::supply_run`).
-            chopper: _,
-            schedule: _,
-            // Kept: no type of the design that lands changes kind (`crate::landing`).
-            landing: _,
-            amplified,
-            relay,
-            fall: _,
-        } = o;
-        *object_kind = kind;
+        o.kind = kind;
         if let Some(placement) = &placement {
-            *pos = placement.center();
-            *prev_pos = *pos;
+            o.pos = placement.center();
+            o.prev_pos = o.pos;
         }
-        *object_placement = placement;
+        o.placement = placement;
         let max_hp = new.max_hp.map(|max| augmentation::max_hp_of(max, increments));
-        *hp = max_hp.map(|max| hp.map_or(max, |hp| hp.min(max)));
-        *shields = new
-            .max_shields
-            .map(|max| shields.map_or(max, |shields| shields.min(max)));
-        // Kept at most the new maximum, or the new type's start, as Shields (`crate::energy::after_change`).
-        *energy = crate::energy::after_change(*energy, kind);
-        // Amplify's mark, kept while the new type's attack has surges (`crate::surge`): the Laser Battery's two modes.
-        *amplified &= crate::surge::of_kind(kind).is_some();
-        // Its relay ends (`crate::relay`): the relay step finds it again from its orders, which a change of kind ends.
-        *relay = None;
-        // Kept while their ability affects the new kind (`crate::buffs`): a Recruit's Health regeneration in
-        // the Militant it is trained into, not in a Seeker.
-        buffs.retain(|buff| buff.ability.affects(kind));
-        *resource = None;
-        let unit_of = |def: &'static ObjectDef| def.unit.as_ref();
-        let keeps_shield = unit_of(old).map(|u| u.riot_shield) == unit_of(new).map(|u| u.riot_shield);
-        *orders = rebuilt(orders.take(), fresh.orders, true);
-        *mover = rebuilt(mover.take(), fresh.mover, true);
-        if let Some(mover) = mover {
-            if grid_key(old) != grid_key(new) {
-                mover.repath(tick);
-            }
-            if !keeps_shield {
-                mover.speed_factor = Mover::default().speed_factor;
-            }
-        }
-        *attack = match (attack.take(), fresh.attack) {
-            // A turret goes with its type (`combat::turret`): a type without one has none; with a new weapon,
-            // the new type's starts centred with nothing locked.
-            (Some(old), Some(_)) if keeps_weapon => Some(AttackState {
-                turret: old.turret.filter(|_| combat::turret::attrs_of(kind).is_some()),
-                ..old
-            }),
-            (Some(old), Some(fresh)) => Some(AttackState {
-                target: old.target,
-                location: old.location,
-                ..fresh
-            }),
-            (_, fresh) => fresh,
-        };
-        *riot_shield = rebuilt(riot_shield.take(), fresh.riot_shield, keeps_shield);
-        let mining_of = |def: &ObjectDef| def.structure.as_ref().and_then(|s| s.mining);
-        *extractor = rebuilt(extractor.take(), fresh.extractor, mining_of(old) == mining_of(new));
-        *production = rebuilt(production.take(), fresh.production, keeps_production);
-        *constructor = rebuilt(constructor.take(), fresh.constructor, keeps_constructor);
-        // A worker that stays one keeps its load and its drop-off; a Drone that becomes a Beacon loses what it
-        // carried with the capability.
-        *worker = rebuilt(worker.take(), fresh.worker, true);
-        // A Tunnel keeps its tier if it stays a Tunnel (no type of the design becomes one or stops being one).
-        *tunnel_state = rebuilt(
-            tunnel_state.take(),
-            fresh.tunnel,
-            tunnel::def_of(from) == tunnel::def_of(kind),
-        );
+        o.hp = max_hp.map(|max| o.hp.map_or(max, |hp| hp.min(max)));
+        o.shields = (new.max_shields).map(|max| o.shields.map_or(max, |shields| shields.min(max)));
+        o.resource = None;
         self.events.push(SimEvent::KindChanged { id, from, to: kind });
         true
     }

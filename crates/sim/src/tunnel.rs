@@ -21,6 +21,7 @@ mod operation;
 
 pub use operation::Operation;
 
+use crate::sim::capabilities as cap;
 use serde::{Deserialize, Serialize};
 
 use crate::defs::{ObjectKind, TierDef, TunnelDef};
@@ -173,6 +174,56 @@ impl StateHash for TunnelState {
             h.tag(4);
             tick.hash(h);
         }
+    }
+}
+
+/// `Object::tunnel` as a capability (`crate::sim::capabilities`): `factions/syndicate/tunnels.md > Tunnel > Tiers`, a
+/// Tunnel starts at Tier 1.
+pub(crate) struct TunnelCapability;
+
+impl cap::Capability for TunnelCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[1]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 1, &o.tunnel);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.tunnel = self::fresh(o.kind);
+    }
+
+    /// A Tunnel keeps its tier if it stays a Tunnel (no type of the design becomes one or stops being one).
+    fn on_change_kind(&self, o: &mut cap::Object, fresh: &mut cap::Object, change: &cap::KindChange) {
+        let keep = def_of(change.from) == def_of(change.to);
+        o.tunnel = cap::rebuilt(o.tunnel.take(), fresh.tunnel.take(), keep);
+    }
+
+    /// A Tunnel's eject queue (`crate::network`): a queued unit that is gone leaves it, and a rally order on an
+    /// object that is gone goes, so that the unit walks straight out and idles.
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        if let Some(tunnel) = &mut o.tunnel {
+            tunnel.eject.retain(|entry| !gone.is(entry.unit));
+            for entry in &mut tunnel.eject {
+                if entry
+                    .order
+                    .and_then(|order| order.target())
+                    .is_some_and(|id| gone.is(id))
+                {
+                    entry.order = None;
+                }
+            }
+            // The expansion it was building is gone, cancelled or destroyed: its operation ends
+            // (`sim/expansions.rs`).
+            if (tunnel.operation).is_some_and(|operation| operation.site().is_some_and(|id| gone.is(id))) {
+                tunnel.operation = None;
+            }
+        }
+    }
+
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::operations::operations(sim)
     }
 }
 

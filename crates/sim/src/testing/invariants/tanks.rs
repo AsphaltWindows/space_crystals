@@ -11,7 +11,7 @@ use crate::patches::{self, Patches};
 use crate::sim::Sim;
 
 /// N1 (module docs).
-pub(super) fn tanks(sim: &Sim) -> Result<(), Violation> {
+pub(crate) fn tanks(sim: &Sim) -> Result<(), Violation> {
     let patches = sim.patches();
     for o in sim.objects() {
         its_tanks(o, patches, false)?;

@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize, Serializer};
 
+use super::capabilities::CAPABILITIES;
 use super::{Sim, SimConfig};
 use crate::combat::Projectile;
 use crate::economy::Outcome;
@@ -141,28 +142,9 @@ impl TryFrom<SimState> for Sim {
             if o.shields.is_none() {
                 o.shields = o.max_shields();
             }
-            // One saved before it had energy (`Object::energy`) has its type's start; not an illusion,
-            // which has none (`crate::mirage`).
-            if o.energy.is_none() && !crate::mirage::is_illusion(&o) {
-                o.energy = crate::energy::start(o.kind);
-            }
-            // An aircraft saved before it had ammo (`Object::aircraft`, a debug spawn's) has its type's full
-            // ammo, unassigned.
-            if o.aircraft.is_none() {
-                o.aircraft = crate::aircraft::fresh(o.kind);
-            }
-            // A Shadebringer saved before it had tanks (`Object::tanks`, a debug spawn's) has them full and off.
-            if o.tanks.is_none() {
-                o.tanks = crate::patches::fresh(o.kind);
-            }
-            // A Prism saved before it had thrusts (`Object::thrust`) has every charge.
-            if o.thrust.is_none() {
-                o.thrust = crate::thrust::fresh(o.kind);
-            }
-            // A Supply Chopper saved before it had its state (`Object::chopper`) is empty, unattached and in
-            // the air.
-            if o.chopper.is_none() {
-                o.chopper = crate::supply_run::fresh(o.kind);
+            // What a state saved before a capability existed lacks (`sim/capabilities.rs`).
+            for capability in CAPABILITIES {
+                capability.load(&mut o);
             }
             if o.id.0 >= next_id {
                 return Err(format!("object id {} is not below next_id {next_id}", o.id.0));
@@ -175,21 +157,9 @@ impl TryFrom<SimState> for Sim {
         // object's.
         let mut held = BTreeMap::new();
         for mut unit in held_list {
-            // The same for a held unit, and its ammo.
-            if unit.object.energy.is_none() && !crate::mirage::is_illusion(&unit.object) {
-                unit.object.energy = crate::energy::start(unit.object.kind);
-            }
-            if unit.object.aircraft.is_none() {
-                unit.object.aircraft = crate::aircraft::fresh(unit.object.kind);
-            }
-            if unit.object.tanks.is_none() {
-                unit.object.tanks = crate::patches::fresh(unit.object.kind);
-            }
-            if unit.object.thrust.is_none() {
-                unit.object.thrust = crate::thrust::fresh(unit.object.kind);
-            }
-            if unit.object.chopper.is_none() {
-                unit.object.chopper = crate::supply_run::fresh(unit.object.kind);
+            // The same for a held unit.
+            for capability in CAPABILITIES {
+                capability.load(&mut unit.object);
             }
             let id = unit.object.id;
             if id.0 >= next_id {

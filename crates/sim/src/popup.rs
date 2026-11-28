@@ -36,6 +36,7 @@
 //!   rise until it is fully lowered again, so rising and retracting count as raised. Otherwise a unit could step onto
 //!   the footprint during the rise, and the raised turret would stand under it.
 
+use crate::sim::capabilities as cap;
 use serde::{Deserialize, Serialize};
 
 use crate::defs::{Armor, ObjectKind, PopUpDef};
@@ -207,6 +208,23 @@ impl StateHash for PopUp {
                 progress.hash(h);
             }
         }
+    }
+}
+
+/// `Object::popup` as a capability (`crate::sim::capabilities`): a turret is a pop-up from its first tick, lowered.
+pub(crate) struct PopUpCapability;
+
+impl cap::Capability for PopUpCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[4]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 4, &o.popup);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.popup = def_of(o.kind).map(|_| PopUp::LOWERED);
     }
 }
 

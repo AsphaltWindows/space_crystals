@@ -61,6 +61,7 @@
 //!   (every archetype)`): landing or down, it attacks
 //!   nothing and threatens no one's scans (`combat::threat`); it fights again once it lifts off.
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use glam::Vec2;
@@ -596,6 +597,24 @@ impl StateHash for Landing {
         at.hash(h);
         descent.hash(h);
         rearm.hash(h);
+    }
+}
+
+/// `Object::landing` as a capability (`crate::sim::capabilities`): none on a new object. No type of the design that
+/// lands changes kind.
+pub(crate) struct LandingCapability;
+
+impl cap::Capability for LandingCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[36]
+    }
+
+    /// The landing of a unit with neither an aircraft's nor a chopper's state, which hash it with theirs.
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        if let (None, None, Some(landing)) = (&o.aircraft, &o.chopper, &o.landing) {
+            h.tag(36);
+            cap::StateHash::hash(landing, h);
+        }
     }
 }
 

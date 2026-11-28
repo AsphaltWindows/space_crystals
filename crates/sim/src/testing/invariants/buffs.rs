@@ -9,7 +9,7 @@ use crate::sim::Sim;
 use crate::units::Tick;
 
 /// F1: every object's buffs, and every held unit's (module docs).
-pub(super) fn buffs(sim: &Sim) -> Result<(), Violation> {
+pub(crate) fn buffs(sim: &Sim) -> Result<(), Violation> {
     let now = sim.tick();
     (sim.objects().chain(sim.held().map(|held| &held.object))).try_for_each(|o| its_buffs(o, now))
 }

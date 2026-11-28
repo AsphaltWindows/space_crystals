@@ -5,15 +5,13 @@
 //! until the owner sees its place ([`Sim::follow_targets`], at the end of the tick), and so does a rally point on it;
 //! a Gather on its way to its patch's spot goes on there.
 
-use glam::Vec2;
-
+use super::capabilities::{CAPABILITIES, Gone};
 use super::{Sim, builds};
 use crate::combat;
 use crate::economy;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
-use crate::movement;
-use crate::mover::{MoveGoal, MoveStatus};
+use crate::mover::MoveGoal;
 use crate::object::Object;
 use crate::orders::{Behaviour, Order};
 use crate::production;
@@ -187,94 +185,12 @@ impl Sim {
 /// (`orders::Order::outlives_target`; `remembered` says whether its owner remembers an object out of its sight) and
 /// its rally point on a remembered object.
 fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bool) {
-    let is_gone = |id: ObjectId| gone.binary_search(&id).is_ok();
-    let ends = |order: &Order, state: Option<&Behaviour>| {
-        (order.target()).is_some_and(|id| is_gone(id) && !order.outlives_target(state, remembered(id)))
+    let gone = Gone {
+        ids: gone,
+        remembered: &remembered,
     };
-    if let Some(orders) = &mut o.orders {
-        if (orders.current.as_ref()).is_some_and(|active| ends(&active.order, Some(&active.state))) {
-            orders.current = None;
-        }
-        orders.queue.retain(|order| !ends(order, None));
-        // The enemies its behaviours engaged by themselves (`orders::state`).
-        orders.forget(&is_gone);
-    }
-    // There is no walk to where the target was last seen (it went on there without an order: `behaviours_soak`'s
-    // seed 17); a walk to a remembered target outlives the target, as its order does. A back-off from a
-    // target inside the unit's MinRange, the one walk to a point left, ends at the unit's next turn in 5a, as any
-    // move left over from an order (`orders::engage::idle`, or the start of its next order).
-    if let Some(mover) = &mut o.mover
-        && let MoveGoal::Object { id, .. } = mover.goal
-        && is_gone(id)
-    {
-        mover.finish(MoveStatus::TargetLost);
-    }
-    if let Some(attack) = &mut o.attack {
-        attack.forget(gone);
-    }
-    // An operator whose drone has gone is free (`crate::tether`). A drone goes with its operator
-    // (`Sim::drones_of`); one whose operator has left the map some other way falls in the tether's next step.
-    if o.drone.is_some_and(is_gone) {
-        o.drone = None;
-    }
-    // An aircraft whose Airfield has gone is unassigned (`crate::aircraft`;
-    // `systems/mechanics/aircraft_landing.md > Assigned base`: **Airfield destroyed**: its aircraft become
-    // **unassigned** **There is no automatic reassignment**, even if another Airfield has room). A Rebase to it
-    // ends with it, and a Return to Base where the unit is, in its next tick (`orders::air_base`).
-    if let Some(aircraft) = &mut o.aircraft
-        && aircraft.base.is_some_and(is_gone)
-    {
-        aircraft.base = None;
-    }
-    // A chopper whose tower has gone is unattached, and a tower whose station has gone has no schedule
-    // (`crate::supply_run`); one landed on a tower that goes goes with it (`Sim::landed_on`).
-    crate::supply_run::forget(o, &is_gone);
-    // An attacker that is gone, which an idle unit no longer answers (`Object::attacked_by`).
-    if o.attacked_by.is_some_and(is_gone) {
-        o.attacked_by = None;
-    }
-    // A relay through an object that is gone (`crate::relay`).
-    crate::relay::forget(o, &is_gone);
-    if o.extractor.is_some_and(|extractor| is_gone(extractor.patch)) {
-        o.extractor = None;
-    }
-    // A rally point on an object that is gone resets to None (`factions/gdo/structures/barracks.md > RallyPoint
-    // behavior`; for an enemy unit only while its owner saw it, `production::rally::follow`), but for one on a
-    // remembered object (a rally point on an enemy structure stays on it after it leaves sight).
-    if let Some(production) = &mut o.production {
-        production.forget(|id| is_gone(id) && !remembered(id));
-    }
-    if let Some(worker) = &mut o.worker {
-        worker.forget(&is_gone);
-    }
-    // A Tunnel's eject queue (`crate::network`): a queued unit that is gone leaves it, and a rally order on an object
-    // that is gone goes, so that the unit walks straight out and idles.
-    if let Some(tunnel) = &mut o.tunnel {
-        tunnel.eject.retain(|entry| !is_gone(entry.unit));
-        for entry in &mut tunnel.eject {
-            if entry.order.and_then(|order| order.target()).is_some_and(is_gone) {
-                entry.order = None;
-            }
-        }
-        // The expansion it was building is gone, cancelled or destroyed: its operation ends
-        // (`sim/expansions.rs`).
-        if (tunnel.operation).is_some_and(|operation| operation.site().is_some_and(is_gone)) {
-            tunnel.operation = None;
-        }
-    }
-    // The building whose doorway a unit stood in: nothing is left to overlap, nor to leave along. `core/entities.md >
-    // Structure Type > Exit Doorway` says the unit walks out toward its rally point, or straight out of the exit side
-    // with none, but not what happens when the building
-    // goes meanwhile. The Director's reading: one walking out without a goal stands where it is, as one
-    // that has walked out does (`movement`), and one walking out toward its rally point goes on there.
-    if let Some(mover) = &mut o.mover
-        && mover.exit.is_some_and(is_gone)
-    {
-        mover.exit = None;
-        mover.exit_heading = None;
-        if mover.goal == MoveGoal::None && mover.sidestep.is_none() && mover.momentum == Vec2::ZERO {
-            movement::stand(mover);
-        }
+    for capability in CAPABILITIES {
+        capability.forget(o, &gone);
     }
 }
 
@@ -311,6 +227,7 @@ mod tests {
     use crate::combat::{AttackPhase, AttackState};
     use crate::defs::ObjectKind;
     use crate::ids::PlayerId;
+    use crate::mover::MoveStatus;
     use crate::orders::state::Pursuit;
     use crate::orders::{ActiveOrder, Auto, Behaviour, OrderGroup, OrderKind, Target};
     use crate::scenarios;

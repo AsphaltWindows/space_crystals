@@ -23,7 +23,7 @@ use crate::sim::Sim;
 use crate::supply_run;
 
 /// L1 (module docs).
-pub(super) fn landings(sim: &Sim) -> Result<(), Violation> {
+pub(crate) fn landings(sim: &Sim) -> Result<(), Violation> {
     let mut on: BTreeMap<ObjectId, usize> = BTreeMap::new();
     let reach = rules().tuning.air.landing_reach_su;
     for o in sim.objects() {

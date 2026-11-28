@@ -16,6 +16,7 @@
 //!   (`Object::holds_orders`; `orders::run` runs none) and start the tick after it lands (`Sim::step_falls`), and
 //!   the gate gives it no ability (`Sim::check_ability`).
 
+use crate::sim::capabilities as cap;
 use serde::{Deserialize, Serialize};
 
 use crate::economy::RATIO_ONE;
@@ -59,6 +60,19 @@ pub fn falling(o: &Object) -> bool {
 /// its height by it.
 pub fn height(o: &Object) -> Option<f32> {
     o.fall.map(|fall| 1.0 - fall.progress.ratio())
+}
+
+/// `Object::fall` as a capability (`crate::sim::capabilities`): set only while it falls.
+pub(crate) struct FallCapability;
+
+impl cap::Capability for FallCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[35]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 35, &o.fall);
+    }
 }
 
 #[cfg(test)]

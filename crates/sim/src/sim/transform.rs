@@ -2,9 +2,9 @@
 //! gate, what applying them does, and the step that advances every transformation and completes it.
 
 use super::Sim;
+use super::capabilities;
 use super::construction::Resolved;
 use super::gate::Reject;
-use super::kinds::Capabilities;
 use crate::defs::ObjectKind;
 use crate::economy::{RATIO_ONE, Refund};
 use crate::events::SimEvent;
@@ -194,7 +194,7 @@ impl Sim {
 
     /// Object `id`'s transformation is complete (`factions/colonists/economy.md > Warp In`;
     /// `factions/colonists/economy.md > Beacon Deployment > Completion`: final and one-way): it
-    /// no longer transforms, and its functions start, as a new object of its kind has them ([`Capabilities::fresh`]): a
+    /// no longer transforms, and its functions start, as a new object of its kind has them ([`capabilities::of_kind`]): a
     /// portal accepts Train from the next tick. With a `SimEvent::TransformCompleted`.
     fn complete_transform(&mut self, id: ObjectId) {
         self.start_functions(id);
@@ -206,14 +206,14 @@ impl Sim {
     }
 
     /// What [`hold_back`] held back of object `id` starts: its production, its construction and its mining, as a new
-    /// object of its kind has them ([`Capabilities::fresh`]). A transformation's at its completion, and a Tunnel's
+    /// object of its kind has them ([`capabilities::of_kind`]). A transformation's at its completion, and a Tunnel's
     /// expansion's (`sim/expansions.rs`). The rally point it was given meanwhile stays  (The rally point is kept when
     /// the building completes; `sim/producers.rs`).
     pub(super) fn start_functions(&mut self, id: ObjectId) {
         let Some(o) = self.objects.get(&id) else {
             return;
         };
-        let fresh = Capabilities::fresh(&self.objects, o.kind, o.placement.as_ref(), self.tick);
+        let fresh = capabilities::of_kind(&self.objects, o.kind, o.placement.as_ref(), self.tick);
         if let Some(o) = self.objects.get_mut(&id) {
             let rally = o.production.as_ref().and_then(|production| production.rally);
             o.production = fresh.production.map(|production| Production { rally, ..production });

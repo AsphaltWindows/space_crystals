@@ -31,8 +31,8 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
     (
         "crates/sim/src/combat.rs",
         WEAPON_OF,
-        2,
-        "the accessor's own: its definition, and the weapon in hand",
+        5,
+        "the accessor's own: its definition, and the weapon in hand; whether a kind has a weapon, and keeps it through a change (`AttackCapability`)",
     ),
     (
         "crates/sim/src/combat/occupants.rs",
@@ -81,12 +81,6 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
         MAX_HP,
         1,
         "an expansion's, a structure",
-    ),
-    (
-        "crates/sim/src/sim/kinds.rs",
-        WEAPON_OF,
-        3,
-        "whether a kind has a weapon, and keeps it through a change",
     ),
     ("crates/sim/src/sim/sites.rs", MAX_HP, 3, "a site's, a structure"),
     (

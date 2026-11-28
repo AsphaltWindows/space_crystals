@@ -38,9 +38,39 @@
 //!   are kept by the cell of the coarse grid their centres lie in ([`CELL`]), so that a lookup at a point reads the
 //!   cells round it alone.
 
+/// `Object::tanks` as a capability (`crate::sim::capabilities`): its type's tanks, full and off. No type of the design
+/// gains or loses tanks by a change of kind.
+pub(crate) struct TanksCapability;
+
+impl cap::Capability for TanksCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[24]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 24, &o.tanks);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.tanks = self::fresh(o.kind);
+    }
+
+    /// One saved before it had tanks (a debug spawn's) has them full and off.
+    fn load(&self, o: &mut cap::Object) {
+        if o.tanks.is_none() {
+            o.tanks = self::fresh(o.kind);
+        }
+    }
+
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::tanks::tanks(sim)
+    }
+}
+
 #[cfg(test)]
 mod tests;
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use glam::Vec2;

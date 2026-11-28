@@ -50,6 +50,7 @@
 //!   illusions along, on the map and held, with no death (`Sim::remove_objects`, `Sim::remove_held`), and so does a
 //!   recast, before its new set comes.
 
+use crate::sim::capabilities as cap;
 use glam::Vec2;
 
 use crate::defs::{MirageDef, ObjectKind};
@@ -123,6 +124,24 @@ pub fn refuses_illusions(kind: ObjectKind) -> bool {
 /// that refuses them ([`refuses_illusions`]). What its type takes in otherwise is `holding::admits`'s.
 pub fn admitted(building: &Object, unit: &Object) -> bool {
     !(is_illusion(unit) && refuses_illusions(building.kind))
+}
+
+/// `Object::illusion_of` as a capability (`crate::sim::capabilities`): set as the illusion is made. No illusion
+/// changes its kind, the Garrison, which trains nothing, being the one building that takes one in.
+pub(crate) struct IllusionCapability;
+
+impl cap::Capability for IllusionCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[15]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 15, &o.illusion_of);
+    }
+
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::illusions::illusions(sim)
+    }
 }
 
 #[cfg(test)]

@@ -39,6 +39,7 @@
 //!   So is the sludge's slow, which a unit in a Shadebringer's trail holds while it is in it and for 2 s after
 //!   (`crate::patches`), and which lowers its top speeds (`Object::movement`, `patches::speed_factor`).
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use glam::Vec2;
@@ -349,6 +350,33 @@ pub(crate) fn step(
         if !h.object.buffs.is_empty() {
             step_object(&mut h.object, research, tick);
         }
+    }
+}
+
+/// `Object::buffs` as a capability (`crate::sim::capabilities`): none on a new object.
+pub(crate) struct BuffsCapability;
+
+impl cap::Capability for BuffsCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[9]
+    }
+
+    /// Only while it has one.
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        if !o.buffs.is_empty() {
+            h.tag(9);
+            cap::StateHash::hash(&o.buffs, h);
+        }
+    }
+
+    /// Kept while their ability affects the new kind: a Recruit's Health regeneration in the Militant it is trained
+    /// into, not in a Seeker.
+    fn on_change_kind(&self, o: &mut cap::Object, _fresh: &mut cap::Object, change: &cap::KindChange) {
+        o.buffs.retain(|buff| buff.ability.affects(change.to));
+    }
+
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::buffs::buffs(sim)
     }
 }
 

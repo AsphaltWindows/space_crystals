@@ -15,6 +15,7 @@
 //!   wait takes 1632 ticks, 102 s; a wait under way goes on at the speed of each tick (durations already running
 //!   stretch from that moment on), so a Generator that brings the Power back up gives it full speed at once.
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use crate::economy::{PowerSummary, RATIO_ONE};
@@ -46,5 +47,19 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, power: &BTreeMap<Pl
         if cooldown.step(speed) {
             o.cooldown = None;
         }
+    }
+}
+
+/// `Object::cooldown` as a capability (`crate::sim::capabilities`): set by a cast. No type of the design becomes a
+/// Radar Station or stops being one.
+pub(crate) struct CooldownCapability;
+
+impl cap::Capability for CooldownCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[10]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 10, &o.cooldown);
     }
 }

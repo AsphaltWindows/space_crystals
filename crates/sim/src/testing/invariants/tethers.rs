@@ -19,7 +19,7 @@ use crate::{stock, tether};
 
 /// D1 (module docs): `seen` is what the checker saw a tick earlier, `teleported` the units a debug command moved in the
 /// tick.
-pub(super) fn tethers(sim: &Sim, seen: &BTreeMap<ObjectId, Seen>, teleported: &[ObjectId]) -> Result<(), Violation> {
+pub(crate) fn tethers(sim: &Sim, seen: &BTreeMap<ObjectId, Seen>, teleported: &[ObjectId]) -> Result<(), Violation> {
     let held = sim.held().map(|held| &held.object);
     for o in sim.objects().chain(held) {
         stocked(o)?;

@@ -58,6 +58,7 @@
 //!   the conversion, before any other phase. Its type changed at the press (with a `SimEvent::KindChanged`); the end
 //!   of the conversion changes only its form.
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Deserializer, Serialize};
@@ -236,6 +237,20 @@ impl StateHash for Conversion {
         let Conversion { form, left } = self;
         form.hash(h);
         left.hash(h);
+    }
+}
+
+/// `Object::conversion` as a capability (`crate::sim::capabilities`): set by a Weapon Conversion, and its caller's to
+/// end through a change of kind.
+pub(crate) struct ConversionCapability;
+
+impl cap::Capability for ConversionCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::StateHash::hash(&o.conversion, h);
     }
 }
 

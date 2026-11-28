@@ -26,6 +26,7 @@
 //!   order or command, through [`spend`]: all of a cost or nothing, never below 0. What a spell needs to start, [`has`]
 //!   tells (`defs::SpellDef::needs`).
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use crate::defs::{EnergyDef, EnergyRegen, ObjectKind};
@@ -152,6 +153,39 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, held: &mut BTreeMap
         if h.object.energy.is_some() {
             regenerate_object(&mut h.object, |_| 0);
         }
+    }
+}
+
+/// `Object::energy` as a capability (`crate::sim::capabilities`): its type's start.
+pub(crate) struct EnergyCapability;
+
+impl cap::Capability for EnergyCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[7]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 7, &o.energy);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.energy = start(o.kind);
+    }
+
+    /// One saved before it had energy has its type's start; not an illusion, which has none (`crate::mirage`).
+    fn load(&self, o: &mut cap::Object) {
+        if o.energy.is_none() && !crate::mirage::is_illusion(o) {
+            o.energy = start(o.kind);
+        }
+    }
+
+    /// Kept at most the new maximum, or the new type's start, as Shields.
+    fn on_change_kind(&self, o: &mut cap::Object, _fresh: &mut cap::Object, change: &cap::KindChange) {
+        o.energy = after_change(o.energy, change.to);
+    }
+
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::energy::energy(sim)
     }
 }
 

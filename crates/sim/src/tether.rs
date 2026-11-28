@@ -33,6 +33,7 @@
 //! Build Drone may start only once the operator's drone has ended (`crate::stock`). There is no recall: once
 //! launched, a drone is spent.
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -128,6 +129,46 @@ impl StateHash for Tether {
         } = self;
         operator.hash(h);
         battery_until.hash(h);
+    }
+}
+
+/// `Object::tether` as a capability (`crate::sim::capabilities`): a drone a debug command spawns is on no leash, and
+/// a launch tethers it.
+pub(crate) struct TetherCapability;
+
+impl cap::Capability for TetherCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[12]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 12, &o.tether);
+    }
+
+    fn invariant(&self, sim: &cap::Sim, checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::tethers::tethers(sim, checks.seen, checks.teleported)
+    }
+}
+
+/// `Object::drone` as a capability (`crate::sim::capabilities`): no drone is out on a new object. No type of the
+/// design gains or loses a drone by a change of kind.
+pub(crate) struct DroneCapability;
+
+impl cap::Capability for DroneCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[13]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 13, &o.drone);
+    }
+
+    /// An operator whose drone has gone is free. A drone goes with its operator (`Sim::drones_of`); one whose operator
+    /// has left the map some other way falls in the tether's next step.
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        if o.drone.is_some_and(|id| gone.is(id)) {
+            o.drone = None;
+        }
     }
 }
 

@@ -44,6 +44,7 @@
 //! goes straight to the station, and the old load goes when the new pick-up or mining ends, with the new load: one
 //! interrupted before that keeps it.
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -298,6 +299,38 @@ pub(super) fn step(
     depleted.sort_unstable();
     depleted.dedup();
     depleted
+}
+
+/// `Object::worker` as a capability (`crate::sim::capabilities`): `factions/colonists/units/drone.md > Gathering`, a
+/// worker starts empty, with no drop-off assigned.
+pub(crate) struct WorkerCapability;
+
+impl cap::Capability for WorkerCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::StateHash::hash(&o.worker, h);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.worker = (o.def().unit.as_ref())
+            .and_then(|unit| unit.worker)
+            .map(|_| Worker::default());
+    }
+
+    /// A worker that stays one keeps its load and its drop-off; a Drone that becomes a Beacon loses what it carried
+    /// with the capability.
+    fn on_change_kind(&self, o: &mut cap::Object, fresh: &mut cap::Object, _change: &cap::KindChange) {
+        o.worker = cap::rebuilt(o.worker.take(), fresh.worker.take(), true);
+    }
+
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        if let Some(worker) = &mut o.worker {
+            worker.forget(&|id| gone.is(id));
+        }
+    }
 }
 
 #[cfg(test)]

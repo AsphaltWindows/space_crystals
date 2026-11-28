@@ -15,6 +15,7 @@
 //!
 //! No type of the design gains or loses a stock by a change of kind: `Sim::change_kind` keeps it.
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -119,6 +120,24 @@ impl StateHash for Stock {
         let Stock { count, buying } = self;
         count.hash(h);
         buying.hash(h);
+    }
+}
+
+/// `Object::stock` as a capability (`crate::sim::capabilities`): its type's start. No type of the design gains or
+/// loses a stock by a change of kind.
+pub(crate) struct StockCapability;
+
+impl cap::Capability for StockCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[11]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 11, &o.stock);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.stock = self::fresh(o.kind);
     }
 }
 

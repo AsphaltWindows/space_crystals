@@ -6,18 +6,25 @@
 use glam::Vec2;
 
 use super::*;
+use crate::augmentation::Augmentation;
+use crate::combat::AttackState;
 use crate::command::{Command, PlayerCommand, TickInputs};
 use crate::construction::ConstructionCommand;
 use crate::defs::Footprint;
 use crate::ids::PlayerId;
 use crate::mover::MoveStatus;
+use crate::mover::Mover;
 use crate::nav::NavClass;
+use crate::object::Object;
+use crate::orders::Orders;
 use crate::orders::{OrderKind, Target};
+use crate::production::Production;
 use crate::production::ProductionCommand;
 use crate::scenario::SpawnAt;
 use crate::testing::ScenarioBuilder;
 use crate::testing::invariants::Invariants;
 use crate::units::TilePos;
+use std::collections::BTreeMap;
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -404,7 +411,7 @@ fn a_changed_object_has_the_capabilities_of_a_new_one() {
     ] {
         assert!(sim.change_kind(pk, kind, placement));
         let o = object(&sim, 1);
-        let fresh = Capabilities::fresh(&BTreeMap::new(), kind, placement.as_ref(), 0);
+        let fresh = capabilities::of_kind(&BTreeMap::new(), kind, placement.as_ref(), 0);
         pos = placement.map_or(pos, |p| p.center());
         assert_eq!((o.kind, o.pos, o.placement), (kind, pos, placement));
         assert_eq!(

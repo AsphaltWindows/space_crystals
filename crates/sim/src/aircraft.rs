@@ -27,6 +27,7 @@
 //!
 //! No type of the design gains or loses ammo by a change of kind: `Sim::change_kind` keeps the state.
 
+use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -139,6 +140,54 @@ impl StateHash for AircraftState {
         let AircraftState { ammo, base } = self;
         ammo.hash(h);
         base.hash(h);
+    }
+}
+
+/// `Object::aircraft` as a capability (`crate::sim::capabilities`): its type's full ammo, unassigned; the Airfield
+/// that releases it assigns it (`Sim::release_unit`). No type of the design gains or loses ammo by a change of kind.
+pub(crate) struct AircraftCapability;
+
+impl cap::Capability for AircraftCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[14]
+    }
+
+    /// Its landing (`Object::landing`, `crate::landing`) after its state, under a sub-tag of its own: only while it is
+    /// set.
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        if let Some(aircraft) = &o.aircraft {
+            h.tag(14);
+            cap::StateHash::hash(aircraft, h);
+            if let Some(landing) = &o.landing {
+                h.tag(1);
+                cap::StateHash::hash(landing, h);
+            }
+        }
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.aircraft = self::fresh(o.kind);
+    }
+
+    /// An aircraft saved before it had ammo (a debug spawn's) has its type's full ammo, unassigned.
+    fn load(&self, o: &mut cap::Object) {
+        if o.aircraft.is_none() {
+            o.aircraft = self::fresh(o.kind);
+        }
+    }
+
+    /// An aircraft whose Airfield has gone is unassigned (`systems/mechanics/aircraft_landing.md > Assigned base`).
+    /// A Rebase to it ends with it, and a Return to Base where the unit is, in its next tick (`orders::air_base`).
+    fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
+        if let Some(aircraft) = &mut o.aircraft
+            && aircraft.base.is_some_and(|id| gone.is(id))
+        {
+            aircraft.base = None;
+        }
+    }
+
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::landings::landings(sim)
     }
 }
 
