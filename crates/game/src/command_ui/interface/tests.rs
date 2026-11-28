@@ -20,6 +20,7 @@ mod recruit;
 mod rocketman;
 mod shadebringer;
 mod shrine;
+mod snapshot;
 mod supply_tower;
 mod syndicate;
 mod temple;

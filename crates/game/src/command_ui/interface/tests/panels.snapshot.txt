@@ -1,0 +1,810 @@
+== CrystalPatch
+DefaultState
+
+== SupplyDeliveryStation
+DefaultState
+
+== Peacekeeper
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R RaiseShield [Raise] "Raise Shield" Common -> UseAbility(RaiseShield, RiotShield { raise: true })
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Guard
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== DeploymentCenter
+DefaultState
+  Q BuildMenu(Basic) [Basic] "Basic Construction" Common -> OpenMenu(Basic)
+  W BuildMenu(Advanced) [Adv.] "Advanced Construction" Common -> OpenMenu(Advanced)
+BuildMenu(Basic)
+  Q Construct(Generator) [GN] "Build Generator" Common -> Construct(Construct(Generator), Construct(Generator))
+  W Construct(Barracks) [BR] "Build Barracks" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  E Construct(ExtractionFacility) [EF] "Build Extraction Facility" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  R Construct(SupplyTower) [SPT] "Build Supply Tower" Disabled why=Refused(Requires(RadarStation)) -> Nothing
+  A Construct(RadarStation) [RS] "Build Radar Station" Disabled why=Refused(Requires(Generator)) -> Nothing
+  S Construct(Arsenal) [AL] "Build Arsenal" Disabled why=Refused(Requires(Barracks)) -> Nothing
+  D Construct(CareerCampus) [CC] "Build Career Campus" Disabled why=Refused(Requires(Barracks)) -> Nothing
+  F Construct(DefenseSystem) [DS] "Build Defense System" Disabled why=Refused(Requires(RadarStation)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+BuildMenu(Advanced)
+  Q Construct(Factory) [FY] "Build Factory" Disabled why=Refused(Requires(Barracks)) -> Nothing
+  W Construct(AdvancedMechanics) [AM] "Build Advanced Mechanics" Disabled why=Refused(Requires(Factory)) -> Nothing
+  E Construct(Airfield) [AD] "Build Airfield" Disabled why=Refused(Requires(AdvancedMechanics)) -> Nothing
+  R Construct(PropulsionLabs) [PL] "Build Propulsion Labs" Disabled why=Refused(Requires(Airfield)) -> Nothing
+  A Construct(IndustrialPowerplant) [IP] "Build Industrial Powerplant" Disabled why=Refused(Requires(AdvancedMechanics)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+
+== Generator
+DefaultState
+
+== Barracks
+DefaultState
+  Q Train(Peacekeeper) [PK] "Train Peacekeeper" Common -> Produce(Train(Peacekeeper), Train(Peacekeeper))
+  W Train(Rocketman) [RN] "Train Rocketman" Disabled why=Refused(Requires(Arsenal)) -> Nothing
+  E Train(FieldEngineer) [FEN] "Train Field Engineer" Disabled why=Refused(Requires(CareerCampus)) -> Nothing
+  R Train(DroneOperator) [DO] "Train Drone Operator" Disabled why=Refused(Requires(CareerCampus)) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+
+== ExtractionFacility
+DefaultState
+  Q Construct(ExtractionPlate) [EP] "Build Extraction Plate" Common -> Construct(Construct(ExtractionPlate), Construct(ExtractionPlate))
+
+== ExtractionPlate
+DefaultState
+
+== Drone
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Deploy [Deploy] "Deploy" Common -> AwaitDeploy
+  S SetDropOff [Drop] "Set Drop-off Location" Common -> AwaitTarget(SetDropOff)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Beacon
+DefaultState
+  Q BuildMenu(Basic) [Basic] "Warp In (Basic)" Common -> OpenMenu(Basic)
+  W BuildMenu(Advanced) [Adv.] "Warp In (Advanced)" Common -> OpenMenu(Advanced)
+BuildMenu(Basic)
+  Q WarpIn(EgressNode) [EN] "Warp In Egress Node" Common -> AwaitWarpIn(EgressNode)
+  W WarpIn(RoboPortal) [RP] "Warp In Robo Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  E WarpIn(BioPortal) [BP] "Warp In Bio Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  A Planned(AlloyFurnace) [AF] "Warp In Alloy Furnace" Unavailable why=NotYet -> Nothing
+  S Planned(EssenceRefinery) [ER] "Warp In Essence Refinery" Unavailable why=NotYet -> Nothing
+  D Planned(FluxReactor) [FR] "Warp In Flux Reactor" Unavailable why=NotYet -> Nothing
+  Z Back [Back] "Back" Back -> Back
+BuildMenu(Advanced)
+  Q Planned(ExophysicsEngine) [EE] "Warp In Exophysics Engine" Unavailable why=NotYet -> Nothing
+  W Planned(Skylance) [SK] "Warp In Skylance" Unavailable why=NotYet -> Nothing
+  E Planned(FusionCore) [FC] "Warp In Fusion Core" Unavailable why=NotYet -> Nothing
+  R Planned(PlasmaTurret) [PT] "Warp In Plasma Turret" Unavailable why=NotYet -> Nothing
+  A Planned(RelayArray) [RA] "Warp In Relay Array" Unavailable why=NotYet -> Nothing
+  S Planned(NavigationSpire) [NS] "Warp In Navigation Spire" Unavailable why=NotYet -> Nothing
+  D Planned(PsionicAmplifier) [PA] "Warp In Psionic Amplifier" Unavailable why=NotYet -> Nothing
+  F Planned(StructuralAnalyzer) [SA] "Warp In Structural Analyzer" Unavailable why=NotYet -> Nothing
+  Z Back [Back] "Back" Back -> Back
+
+== EgressNode
+DefaultState
+
+== RoboPortal
+DefaultState
+  Q Train(Drone) [DR] "Train Drone" Common -> Produce(Train(Drone), Train(Drone))
+  W Planned(Scout) [ST] "Train Scout" Unavailable why=NotYet -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+
+== BioPortal
+DefaultState
+  Q Train(SabreLegionnaire) [SL] "Train Sabre Legionnaire" Common -> Produce(Train(SabreLegionnaire), Train(SabreLegionnaire))
+  W Planned(Lancer) [LA] "Train Lancer" Unavailable why=NotYet -> Nothing
+  E Planned(PsionicUnit) [PU] "Train Psionic unit" Unavailable why=NotYet -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+
+== SabreLegionnaire
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Convert(RifleLegionnaire) [Conv.] "Convert to Rifle Legionnaire" Common -> UseAbility(Convert(RifleLegionnaire), Convert)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== RifleLegionnaire
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Convert(SabreLegionnaire) [Conv.] "Convert to Sabre Legionnaire" Common -> UseAbility(Convert(SabreLegionnaire), Convert)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== PeacekeeperShielded
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R LowerShield [Lower] "Lower Shield" Common -> UseAbility(LowerShield, RiotShield { raise: false })
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Agent
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Build(Tunnel) [T1] "Build Tunnel" Common -> AwaitBuild(Tunnel)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S DropOff [Drop] "Drop Off Resources" Disabled why=Refused(NothingToDeliver) -> Nothing
+  D Repair [Repair] "Repair" Common -> AwaitTarget(Repair)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Tunnel
+DefaultState
+  Q UpgradeTunnel [Upgr.] "Upgrade Tunnel" Disabled why=Refused(InsufficientSupplies) -> Nothing
+  W ExpandMenu [Expand] "Expand Tunnel" Common -> OpenExpandMenu
+  E EjectMenu [Eject] "Eject" Common -> OpenEjectMenu
+  X CancelOperation [Cancel] "Cancel Operation" Disabled why=Refused(NoOperation(ObjectId(1))) -> Nothing
+ExpandMenu
+  Q Expand(Hideout) [HI] "Build Hideout" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Expand(OpticsLab) [OL] "Build Optics Lab" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  E Expand(ChemicalPlant) [CP] "Build Chemical Plant" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  R Expand(Vault) [VT] "Build Vault" Disabled why=Refused(Requires(Hideout)) -> Nothing
+  A Expand(VehicleAssembly) [VA] "Build Vehicle Assembly" Disabled why=Refused(TierRequirement { kind: VehicleAssembly, tier: 2 }) -> Nothing
+  S Expand(Forge) [FE] "Build Forge" Disabled why=Refused(TierRequirement { kind: Forge, tier: 2 }) -> Nothing
+  D Expand(NullChamber) [NC] "Build Null Chamber" Disabled why=Refused(TierRequirement { kind: NullChamber, tier: 2 }) -> Nothing
+  F Expand(AerospaceAssembly) [AA] "Build Aerospace Assembly" Disabled why=Refused(TierRequirement { kind: AerospaceAssembly, tier: 3 }) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+  X Expand(OrbitalCommand) [OC] "Build Orbital Command" Disabled why=Refused(TierRequirement { kind: OrbitalCommand, tier: 3 }) -> Nothing
+  C Expand(LaserTurret) [LT] "Build Laser Turret" Disabled why=Refused(Requires(OpticsLab)) -> Nothing
+EjectMenu
+  Q Eject(Agent) [AG] "Eject Agent" Disabled why=Refused(NotInNetwork(Agent)) count=0 -> Nothing
+  W Eject(Guard) [GD] "Eject Guard" Disabled why=Refused(NotInNetwork(Guard)) count=0 -> Nothing
+  E Eject(Grenadier) [GR] "Eject Grenadier" Disabled why=Refused(NotInNetwork(Grenadier)) count=0 -> Nothing
+  R Eject(AssaultBike) [AB] "Eject Assault Bike" Disabled why=Refused(NoTransit { tunnel: ObjectId(1), kind: Some(AssaultBike) }) count=0 -> Nothing
+  A Eject(Shadebringer) [SBR] "Eject Shadebringer" Disabled why=Refused(NoTransit { tunnel: ObjectId(1), kind: Some(Shadebringer) }) count=0 -> Nothing
+  S Eject(LaserBattery) [LB] "Eject Laser Battery" Disabled why=Refused(NoTransit { tunnel: ObjectId(1), kind: Some(LaserBattery) }) count=0 -> Nothing
+  D Eject(SubterraneanTransport) [STR] "Eject Subterranean Transport" Disabled why=Refused(NoTransit { tunnel: ObjectId(1), kind: Some(SubterraneanTransport) }) count=0 -> Nothing
+  F Eject(Phantom) [PHM] "Eject Phantom" Disabled why=Refused(NoTransit { tunnel: ObjectId(1), kind: Some(Phantom) }) count=0 -> Nothing
+  Z Back [Back] "Back" Back -> Back
+  X Eject(Specter) [SPR] "Eject Specter" Disabled why=Refused(NoTransit { tunnel: ObjectId(1), kind: Some(Specter) }) count=0 -> Nothing
+  C Eject(Prism) [PRM] "Eject Prism" Disabled why=Refused(NoTransit { tunnel: ObjectId(1), kind: Some(Prism) }) count=0 -> Nothing
+
+== Hideout
+DefaultState
+  Q Train(Agent) [AG] "Train Agent" Common -> Produce(Train(Agent), Train(Agent))
+  W Train(Guard) [GD] "Train Guard" Disabled why=Refused(Requires(OpticsLab)) -> Nothing
+  E Train(Grenadier) [GR] "Train Grenadier" Disabled why=Refused(Requires(ChemicalPlant)) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+
+== OpticsLab
+DefaultState
+
+== ChemicalPlant
+DefaultState
+
+== Grenadier
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== LaserTurret
+DefaultState
+
+== Recruit
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W BuildMenu(Basic) [Basic] "Basic Construct" Common -> OpenMenu(Basic)
+  E BuildMenu(Advanced) [Adv.] "Advanced Construct" Common -> OpenMenu(Advanced)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Assist [Assist] "Assist Construction" Common -> AwaitTarget(Assist)
+  D Repair [Repair] "Repair" Common -> AwaitTarget(Repair)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+BuildMenu(Basic)
+  Q Build(RecruitmentHall) [RH] "Build Recruitment Hall" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Build(Storage) [SE] "Build Storage" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  A Build(Armory) [AY] "Build Armory" Disabled why=Refused(Requires(Storage)) -> Nothing
+  S Build(Gunworks) [GS] "Build Gunworks" Disabled why=Refused(Requires(Armory)) -> Nothing
+  D Build(Garrison) [GA] "Build Garrison" Disabled why=Refused(Requires(Armory)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+  X Build(Altar) [AR] "Build Altar" Disabled why=Refused(Requires(Storage)) -> Nothing
+BuildMenu(Advanced)
+  A Build(ChopShop) [CS] "Build Chop Shop" Disabled why=Refused(Requires(Armory)) -> Nothing
+  S Build(MachineShop) [MS] "Build Machine Shop" Disabled why=Refused(Requires(ChopShop)) -> Nothing
+  D Build(Airstrip) [AP] "Build Airstrip" Disabled why=Refused(Requires(ChopShop)) -> Nothing
+  F Build(ScrapHangar) [SH] "Build Scrap Hangar" Disabled why=Refused(Requires(Airstrip)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+  X Build(Temple) [TE] "Build Temple" Disabled why=Refused(Requires(Altar)) -> Nothing
+  C Build(Cathedral) [CL] "Build Cathedral" Disabled why=Refused(Requires(Temple)) -> Nothing
+  V Build(Shrine) [SR] "Build Shrine" Disabled why=Refused(Requires(Temple)) -> Nothing
+
+== Militant
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Gunner
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== RecruitmentHall
+DefaultState
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+
+== Storage
+DefaultState
+
+== Armory
+DefaultState
+  Q KindMenu(Plain) [Plain] "Plain Recruits" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  W KindMenu(Constitution) [Const.] "Constitution Recruits" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  E KindMenu(Metabolism) [Metab.] "Metabolism Recruits" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  R KindMenu(Both) [Both] "Both Recruits" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+KindMenu(Plain)
+  Q TrainFrom(Militant, Plain) [MT] "Train Militant" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
+  W TrainFrom(Gunner, Plain) [GU] "Train Gunner" Disabled why=Refused(Requires(Gunworks)) -> Nothing
+  A Release(Plain) [Rel.] "Release" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Constitution)
+  Q TrainFrom(Militant, Constitution) [MT] "Train Militant" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
+  W TrainFrom(Gunner, Constitution) [GU] "Train Gunner" Disabled why=Refused(Requires(Gunworks)) -> Nothing
+  A Release(Constitution) [Rel.] "Release" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Metabolism)
+  Q TrainFrom(Militant, Metabolism) [MT] "Train Militant" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
+  W TrainFrom(Gunner, Metabolism) [GU] "Train Gunner" Disabled why=Refused(Requires(Gunworks)) -> Nothing
+  A Release(Metabolism) [Rel.] "Release" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Both)
+  Q TrainFrom(Militant, Both) [MT] "Train Militant" Disabled why=Refused(NoRecruit(Both)) -> Nothing
+  W TrainFrom(Gunner, Both) [GU] "Train Gunner" Disabled why=Refused(Requires(Gunworks)) -> Nothing
+  A Release(Both) [Rel.] "Release" Disabled why=Refused(NoRecruit(Both)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+
+== Gunworks
+DefaultState
+
+== Garrison
+DefaultState
+  A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+
+== ChopShop
+DefaultState
+  Q KindMenu(Plain) [Plain] "Plain Recruits" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  W KindMenu(Constitution) [Const.] "Constitution Recruits" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  E KindMenu(Metabolism) [Metab.] "Metabolism Recruits" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  R KindMenu(Both) [Both] "Both Recruits" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+KindMenu(Plain)
+  Q TrainFrom(Seeker, Plain) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
+  W TrainFrom(HandOfHeaven, Plain) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
+  E TrainFrom(PrayerMobile, Plain) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
+  A Release(Plain) [Rel.] "Release" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Constitution)
+  Q TrainFrom(Seeker, Constitution) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
+  W TrainFrom(HandOfHeaven, Constitution) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
+  E TrainFrom(PrayerMobile, Constitution) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
+  A Release(Constitution) [Rel.] "Release" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Metabolism)
+  Q TrainFrom(Seeker, Metabolism) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
+  W TrainFrom(HandOfHeaven, Metabolism) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
+  E TrainFrom(PrayerMobile, Metabolism) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
+  A Release(Metabolism) [Rel.] "Release" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Both)
+  Q TrainFrom(Seeker, Both) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Both)) -> Nothing
+  W TrainFrom(HandOfHeaven, Both) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Both)) -> Nothing
+  E TrainFrom(PrayerMobile, Both) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
+  A Release(Both) [Rel.] "Release" Disabled why=Refused(NoRecruit(Both)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+
+== MachineShop
+DefaultState
+
+== Airstrip
+DefaultState
+  Q KindMenu(Plain) [Plain] "Plain Recruits" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  W KindMenu(Constitution) [Const.] "Constitution Recruits" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  E KindMenu(Metabolism) [Metab.] "Metabolism Recruits" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  R KindMenu(Both) [Both] "Both Recruits" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+KindMenu(Plain)
+  Q TrainFrom(Sparrow, Plain) [SW] "Build Sparrow" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
+  W TrainFrom(Pilgrim, Plain) [PG] "Build Pilgrim" Disabled why=Refused(Requires(ScrapHangar)) -> Nothing
+  A Release(Plain) [Rel.] "Release" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Constitution)
+  Q TrainFrom(Sparrow, Constitution) [SW] "Build Sparrow" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
+  W TrainFrom(Pilgrim, Constitution) [PG] "Build Pilgrim" Disabled why=Refused(Requires(ScrapHangar)) -> Nothing
+  A Release(Constitution) [Rel.] "Release" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Metabolism)
+  Q TrainFrom(Sparrow, Metabolism) [SW] "Build Sparrow" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
+  W TrainFrom(Pilgrim, Metabolism) [PG] "Build Pilgrim" Disabled why=Refused(Requires(ScrapHangar)) -> Nothing
+  A Release(Metabolism) [Rel.] "Release" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Both)
+  Q TrainFrom(Sparrow, Both) [SW] "Build Sparrow" Disabled why=Refused(NoRecruit(Both)) -> Nothing
+  W TrainFrom(Pilgrim, Both) [PG] "Build Pilgrim" Disabled why=Refused(Requires(ScrapHangar)) -> Nothing
+  A Release(Both) [Rel.] "Release" Disabled why=Refused(NoRecruit(Both)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+
+== ScrapHangar
+DefaultState
+
+== Altar
+DefaultState
+  Q AugmentMenu(Recruit) [RT] "Recruit" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  W AugmentMenu(Militant) [MT] "Militant" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  E AugmentMenu(Gunner) [GU] "Gunner" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  R AugmentMenu(Disciple) [DE] "Disciple" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+AugmentMenu(Recruit)
+  Q AugmentState(Recruit, Plain) [Plain] "Unaugmented" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  W AugmentState(Recruit, Constitution) [Const.] "Enhanced Constitution only" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  E AugmentState(Recruit, Metabolism) [Metab.] "Improved Metabolism only" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  R AugmentState(Recruit, Both) [Both] "Fully augmented" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  Z Back [Back] "Back" Back -> Back
+AugmentMenu(Militant)
+  Q AugmentState(Militant, Plain) [Plain] "Unaugmented" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  W AugmentState(Militant, Constitution) [Const.] "Enhanced Constitution only" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  E AugmentState(Militant, Metabolism) [Metab.] "Improved Metabolism only" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  R AugmentState(Militant, Both) [Both] "Fully augmented" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  Z Back [Back] "Back" Back -> Back
+AugmentMenu(Gunner)
+  Q AugmentState(Gunner, Plain) [Plain] "Unaugmented" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  W AugmentState(Gunner, Constitution) [Const.] "Enhanced Constitution only" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  E AugmentState(Gunner, Metabolism) [Metab.] "Improved Metabolism only" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  R AugmentState(Gunner, Both) [Both] "Fully augmented" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  Z Back [Back] "Back" Back -> Back
+AugmentMenu(Disciple)
+  Q AugmentState(Disciple, Plain) [Plain] "Unaugmented" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  W AugmentState(Disciple, Constitution) [Const.] "Enhanced Constitution only" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  E AugmentState(Disciple, Metabolism) [Metab.] "Improved Metabolism only" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  R AugmentState(Disciple, Both) [Both] "Fully augmented" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  Z Back [Back] "Back" Back -> Back
+
+== Temple
+DefaultState
+  Q Research(EnhancedConstitutionL1) [EC L1] "Research Enhanced Constitution Level 1" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Research(ImprovedMetabolismL1) [IM L1] "Research Improved Metabolism Level 1" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  A ReleaseOne(Plain) [Plain] "Release one Plain Recruit" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  S ReleaseOne(Constitution) [Const.] "Release one Constitution Recruit" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  D ReleaseOne(Metabolism) [Metab.] "Release one Metabolism Recruit" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  F ReleaseOne(Both) [Both] "Release one Both Recruit" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  V EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+
+== Cathedral
+DefaultState
+  Q KindMenu(Plain) [Plain] "Plain Recruits" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  W KindMenu(Constitution) [Const.] "Constitution Recruits" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  E KindMenu(Metabolism) [Metab.] "Metabolism Recruits" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  R KindMenu(Both) [Both] "Both Recruits" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+KindMenu(Plain)
+  Q TrainFrom(Disciple, Plain) [DE] "Train Disciple" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
+  A Release(Plain) [Rel.] "Release" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Constitution)
+  Q TrainFrom(Disciple, Constitution) [DE] "Train Disciple" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
+  A Release(Constitution) [Rel.] "Release" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Metabolism)
+  Q TrainFrom(Disciple, Metabolism) [DE] "Train Disciple" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
+  A Release(Metabolism) [Rel.] "Release" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+KindMenu(Both)
+  Q TrainFrom(Disciple, Both) [DE] "Train Disciple" Disabled why=Refused(NoRecruit(Both)) -> Nothing
+  A Release(Both) [Rel.] "Release" Disabled why=Refused(NoRecruit(Both)) -> Nothing
+  Z Back [Back] "Back" Back -> Back
+
+== Shrine
+DefaultState
+  Q Cast(HealthRegeneration) [Health] "Health regeneration" Disabled why=Refused(NotEnoughEnergy) -> Nothing
+  W Cast(EnergyRegeneration) [Energy] "Energy regeneration" Disabled why=Refused(NotEnoughEnergy) -> Nothing
+  A ReleaseOne(Plain) [Plain] "Release one Plain Recruit" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  S ReleaseOne(Constitution) [Const.] "Release one Constitution Recruit" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  D ReleaseOne(Metabolism) [Metab.] "Release one Metabolism Recruit" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  F ReleaseOne(Both) [Both] "Release one Both Recruit" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  V EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+
+== Disciple
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Shroud [Shroud] "Shroud" Common -> Issue(Shroud, Shroud)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  F Mirage [Mirage] "Mirage" Common -> UseAbility(Mirage, Mirage)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Seeker
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Sparrow
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== HandOfHeaven
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== PrayerMobile
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Cast(Inspire) [Insp.] "Inspire" Disabled why=Refused(NotEnoughEnergy) -> Nothing
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  F Cast(Suppress) [Suppr.] "Suppress" Disabled why=Refused(NotEnoughEnergy) -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== CareerCampus
+DefaultState
+
+== FieldEngineer
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W BuildMenu(Construct) [Constr] "Construct" Common -> OpenMenu(Construct)
+  D Repair [Repair] "Repair" Common -> AwaitTarget(Repair)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+BuildMenu(Construct)
+  Q Planned(Bunker) [BKR] "Build Bunker" Unavailable why=NotYet -> Nothing
+  W Planned(FirstAidTent) [FAT] "Set up First Aid Tent" Unavailable why=NotYet -> Nothing
+  Z Back [Back] "Back" Back -> Back
+
+== Arsenal
+DefaultState
+
+== Rocketman
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R TargetLock [Lock] "Target Lock" Common -> AwaitTarget(TargetLock)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Factory
+DefaultState
+  Q Train(Raptor) [RR] "Train Raptor" Common -> Produce(Train(Raptor), Train(Raptor))
+  W Train(Twister) [TR] "Train Twister" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  E Planned(Prospector) [PR] "Train Prospector" Unavailable why=NotYet -> Nothing
+  R Train(ArtilleryRig) [ARG] "Train Artillery Rig" Disabled why=Refused(Requires(AdvancedMechanics)) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+
+== Airfield
+DefaultState
+  Q Train(Hornet) [HT] "Train Hornet" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Train(Dragonfly) [DY] "Train Dragonfly" Disabled why=Refused(Requires(PropulsionLabs)) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+
+== AdvancedMechanics
+DefaultState
+
+== PropulsionLabs
+DefaultState
+
+== IndustrialPowerplant
+DefaultState
+
+== RadarStation
+DefaultState
+  Q Cast(Scan) [Scan] "Scan" Common -> AwaitTarget(Cast(Scan))
+
+== DefenseSystem
+DefaultState
+  Q Construct(MissileTurret) [MTT] "Build Missile Turret" Common -> Construct(Construct(MissileTurret), Construct(MissileTurret))
+
+== MissileTurret
+DefaultState
+
+== Outpost
+DefaultState
+
+== Bunker
+DefaultState
+
+== FirstAidTent
+DefaultState
+
+== SupplyTower
+DefaultState
+  Q Train(SupplyChopper) [SCR] "Train Supply Chopper" Common -> Produce(Train(SupplyChopper), Train(SupplyChopper))
+  S ScheduleDeliveries [Sched.] "Schedule Deliveries" Disabled why=Refused(NoChopperAttached) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+
+== Raptor
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Twister
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Planned(LayMine) [Lay] "Lay Mine" Unavailable why=NotYet -> Nothing
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  F Planned(BuyMine) [Buy] "Buy Mine" Unavailable why=NotYet -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Prospector
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== ArtilleryRig
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R VehicleDeploy(ArtilleryRigDeployed) [Deploy] "Deploy" Common -> Issue(VehicleDeploy(ArtilleryRigDeployed), VehicleDeploy { into: ArtilleryRigDeployed })
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== ArtilleryRigDeployed
+DefaultState
+  Q Move [Move] "Move" Disabled why=Refused(CannotMove) -> Nothing
+  W Reverse [Rev.] "Reverse" Disabled why=Refused(CannotMove) -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R VehicleDeploy(ArtilleryRig) [Undep.] "Undeploy" Common -> Issue(VehicleDeploy(ArtilleryRig), VehicleDeploy { into: ArtilleryRig })
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Disabled why=Refused(CannotMove) -> Nothing
+  D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Hornet
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
+  F ReturnToBase [Base] "Return to Base" Disabled why=Refused(NoBase) -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Dragonfly
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  F ReturnToBase [Base] "Return to Base" Disabled why=Refused(NoBase) -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== DroneOperator
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Launch [Launch] "Launch Drone" Common -> Issue(Launch, Launch)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  F Buy(OperatorDrone) [DRN] "Build Drone" Disabled why=Refused(StockFull) -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== OperatorDrone
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== SupplyChopper
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R PickUpSupplies [PickUp] "Pick Up Supplies" Common -> AwaitTarget(PickUpSupplies)
+  S DropOffSupplies [Drop] "Drop Off Supplies" Disabled why=Refused(NothingToDeliver) -> Nothing
+  D AttachToTower [Attach] "Attach to Tower" Common -> AwaitTarget(AttachToTower)
+  F UnloadAllAt [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Mine
+DefaultState
+
+== Vault
+DefaultState
+
+== VehicleAssembly
+DefaultState
+  Q Train(AssaultBike) [AB] "Train Assault Bike" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Train(Shadebringer) [SBR] "Train Shadebringer" Disabled why=Refused(Requires(Vault)) -> Nothing
+  E Train(LaserBattery) [LB] "Train Laser Battery" Disabled why=Refused(Requires(OpticsLab)) -> Nothing
+  R Train(SubterraneanTransport) [STR] "Train Subterranean Transport" Disabled why=Refused(Requires(Forge)) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+
+== Forge
+DefaultState
+
+== NullChamber
+DefaultState
+
+== AerospaceAssembly
+DefaultState
+  Q Train(Phantom) [PHM] "Train Phantom" Disabled why=Refused(Requires(OpticsLab)) -> Nothing
+  W Planned(Specter) [SPR] "Train Specter" Unavailable why=NotYet -> Nothing
+  E Train(Prism) [PRM] "Train Prism" Disabled why=Refused(Requires(OrbitalCommand)) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+
+== OrbitalCommand
+DefaultState
+
+== AssaultBike
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Shadebringer
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Toggle { lays: Sludge, on: true } [Sludge] "Sludge On" Common -> UseAbility(Toggle { lays: Sludge, on: true }, Sludge { on: true })
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  F Planned(Cover) [Cover] "Cover" Unavailable why=NotYet -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== LaserBattery
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R VehicleDeploy(LaserBatteryDeployed) [Deploy] "Deploy" Common -> Issue(VehicleDeploy(LaserBatteryDeployed), VehicleDeploy { into: LaserBatteryDeployed })
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  F Amplify [Ampl.] "Amplify" Common -> UseAbility(Amplify, Amplify)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== LaserBatteryDeployed
+DefaultState
+  Q Move [Move] "Move" Disabled why=Refused(CannotMove) -> Nothing
+  W Reverse [Rev.] "Reverse" Disabled why=Refused(CannotMove) -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R VehicleDeploy(LaserBattery) [Undep.] "Undeploy" Common -> Issue(VehicleDeploy(LaserBattery), VehicleDeploy { into: LaserBattery })
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Disabled why=Refused(CannotMove) -> Nothing
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  F Amplify [Ampl.] "Amplify" Common -> UseAbility(Amplify, Amplify)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== SubterraneanTransport
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  R Planned(Burrow) [Burrow] "Burrow" Unavailable why=NotYet -> Nothing
+  F UnloadAll [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== SubterraneanTransportBurrowed
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  R Planned(Surface) [Surf.] "Surface" Unavailable why=NotYet -> Nothing
+  F UnloadAll [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Phantom
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Specter
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Prism
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  R Thrust [Thrust] "Thrust" Common -> AwaitTarget(Thrust)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
+== Pilgrim
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Drop [Drop] "Paradrop" Common -> AwaitTarget(Drop)
+  F UnloadAll [Unload] "Unload All" Disabled why=Refused(NotDocked(ObjectId(1))) -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+
