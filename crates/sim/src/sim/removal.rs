@@ -232,6 +232,10 @@ fn forget(o: &mut Object, gone: &[ObjectId], remembered: impl Fn(ObjectId) -> bo
     // A chopper whose tower has gone is unattached, and a tower whose station has gone has no schedule
     // (`crate::supply_run`); one landed on a tower that goes goes with it (`Sim::landed_on`).
     crate::supply_run::forget(o, &is_gone);
+    // An attacker that is gone, which an idle unit no longer answers (`Object::attacked_by`).
+    if o.attacked_by.is_some_and(is_gone) {
+        o.attacked_by = None;
+    }
     // A relay through an object that is gone (`crate::relay`).
     crate::relay::forget(o, &is_gone);
     if o.extractor.is_some_and(|extractor| is_gone(extractor.patch)) {
@@ -375,6 +379,7 @@ mod tests {
                 ..Pursuit::new(b)
             },
             origin: Vec2::ZERO,
+            answering: false,
         };
         assert_eq!(crate::testing::referenced_ids(&sim.objects[&c]), [b]);
         assert_eq!(crate::testing::referenced_ids(&sim.objects[&d]), [b]);

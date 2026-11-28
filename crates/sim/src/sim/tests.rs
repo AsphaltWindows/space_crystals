@@ -73,6 +73,7 @@ fn insert_unit(sim: &mut Sim, pos: Vec2) -> ObjectId {
         cooldown: None,
         aircraft: None,
         illusion_of: None,
+        attacked_by: None,
         tanks: None,
         thrust: None,
         chopper: None,

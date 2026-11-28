@@ -224,6 +224,13 @@ pub struct Object {
     /// so that states saved before it existed load and those without one hash as they did.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub illusion_of: Option<ObjectId>,
+    /// `systems/controls/behaviors.md > BaseAutoTargeting > Responding to attack while idle`: the enemy whose hit last
+    /// damaged this unit while it stood idle, scanning, from phase 5e (`combat::answer`) to the unit's next turn in the
+    /// behaviours (`orders::run`), which clears it, its idle scan acquiring it (`orders::engage::idle`). `None` for
+    /// every other object. Optional in files and left out of them while `None`, and hashed only while set, so that
+    /// states saved before it existed load and those without one hash as they did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attacked_by: Option<ObjectId>,
     /// (M6-SB) A unit's tanks and their toggles (plan decision T93, `crate::patches`): how much of each charge it has
     /// used, whether its toggle is on, and where it laid its trail's last patch, for a unit whose type has tanks
     /// (`UnitDef::tanks`, the Shadebringer). `None` for every other object. Optional in files and left out of them

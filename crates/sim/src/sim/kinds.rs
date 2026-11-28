@@ -235,6 +235,8 @@ impl Sim {
             // (M6-CM) Kept: no illusion changes its kind, the Garrison, which trains nothing, being the one building
             // that takes one in (`crate::mirage`).
             illusion_of: _,
+            // Kept: the attacker its behaviour answers next (`orders::engage::idle`), whatever its kind.
+            attacked_by: _,
             // (M6-SB) Kept: no type of the design gains or loses tanks by a change of kind (`crate::patches`).
             tanks: _,
             // Kept: no type of the design gains or loses thrusts by a change of kind (`crate::thrust`).

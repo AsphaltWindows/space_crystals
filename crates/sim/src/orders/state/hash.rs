@@ -42,10 +42,17 @@ impl StateHash for Auto {
                 h.tag(0);
                 hash_ignored(ignored, h);
             }
-            Auto::Engaging { pursuit, origin } => {
+            Auto::Engaging {
+                pursuit,
+                origin,
+                answering,
+            } => {
                 h.tag(1);
                 pursuit.hash(h);
                 origin.hash(h);
+                if *answering {
+                    h.tag(1);
+                }
             }
             Auto::Returning => h.tag(2),
         }

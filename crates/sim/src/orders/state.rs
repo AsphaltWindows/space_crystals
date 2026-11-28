@@ -46,8 +46,15 @@ pub type Ignored = Option<(ObjectId, Tick)>;
 pub enum Auto {
     /// Scanning for ValidTarget enemies within SightRange.
     Watching { ignored: Ignored },
-    /// Attacking an enemy it acquired; `origin` is the IdleOrigin, where it stood when it acquired it.
-    Engaging { pursuit: Pursuit, origin: Vec2 },
+    /// Attacking an enemy it acquired; `origin` is the IdleOrigin, where it stood when it acquired it. `answering`: the
+    /// enemy hit it (`> BaseAutoTargeting > Responding to attack while idle`), which it keeps beyond its acquisition
+    /// reach (`orders::engage::idle`). Left out of files while unset, and out of the hash, as `Pursuit::repositioning`.
+    Engaging {
+        pursuit: Pursuit,
+        origin: Vec2,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        answering: bool,
+    },
     /// Beyond IdleLeashDistance: walking back to the IdleOrigin (`> MovingToLocation`, so without scanning).
     Returning,
 }

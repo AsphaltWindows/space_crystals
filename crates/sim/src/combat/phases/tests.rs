@@ -67,6 +67,7 @@ fn object(id: ObjectId, kind: ObjectKind, owner: Option<PlayerId>, pos: Vec2) ->
         cooldown: None,
         aircraft: None,
         illusion_of: None,
+        attacked_by: None,
         tanks: None,
         thrust: None,
         chopper: None,

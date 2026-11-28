@@ -99,6 +99,9 @@ pub(crate) struct Unit<'a> {
     pub may_attack: bool,
     /// Whether it converts its weapon (`conversion::is_converting`): it holds still meanwhile.
     pub converting: bool,
+    /// The enemy that hit it since its last turn, while it stood idle (`Object::attacked_by`), which its idle scan
+    /// answers (`super::engage::idle`).
+    pub attacked_by: Option<ObjectId>,
     /// (M6-GD) Whether it holds still for its drone (`tether::holds`: an operator with its drone out).
     pub tethered: bool,
     /// (M6-GH1) Its state, if it is an aircraft that rearms at an Airfield (`crate::aircraft`): the Airfield it is
@@ -275,7 +278,7 @@ pub(crate) struct World<'a> {
     pub vision: &'a Vision,
     pub tick: Tick,
     /// `Sim::auto_targeting`: off, no scan picks anything.
-    auto_targeting: bool,
+    pub(crate) auto_targeting: bool,
     /// Every object, in id order.
     views: Vec<View>,
     /// The scan grid: for each cell, row by row, where its candidates start in `candidates`; one more entry ends

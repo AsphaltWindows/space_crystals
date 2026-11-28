@@ -52,6 +52,7 @@ fn unit(kind: ObjectKind, phase: Option<AttackPhase>) -> Object {
         cooldown: None,
         aircraft: None,
         illusion_of: None,
+        attacked_by: None,
         tanks: None,
         thrust: None,
         chopper: None,

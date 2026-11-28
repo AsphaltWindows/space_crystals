@@ -285,7 +285,9 @@ fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_
         .spawn_unit_at(1, GUARD, P2, ahead(origin))
         .order_at(2, P2, &[id(2)], move_to(v(2900.0, 500.0)), false)
         .run_until(2);
-    assert!(matches!(auto(&t, 1), Auto::Engaging { pursuit, origin: at } if pursuit.target == id(2) && at == origin));
+    assert!(
+        matches!(auto(&t, 1), Auto::Engaging { pursuit, origin: at, .. } if pursuit.target == id(2) && at == origin)
+    );
     teleport(&mut t, 20, 2, v(2900.0, 1400.0));
     t.run_until(21);
     let stopped = pos(&t, 1);
@@ -302,7 +304,7 @@ fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_
     teleport(&mut t, tick + 1, 2, ahead(stopped));
     t.run(2);
     assert!(
-        matches!(auto(&t, 1), Auto::Engaging { pursuit, origin: at } if pursuit.target == id(2) && at == stopped),
+        matches!(auto(&t, 1), Auto::Engaging { pursuit, origin: at, .. } if pursuit.target == id(2) && at == stopped),
         "{:?}",
         auto(&t, 1)
     );

@@ -609,7 +609,16 @@ pub(super) fn idle(unit: &mut Unit, auto: &mut Auto, world: &World) {
                 let ignored = ignored.filter(|&(_, until)| world.tick < until);
                 *auto = Auto::Watching { ignored };
                 let skip = ignored.map(|(id, _)| id);
-                let Some(target) = world.pick(unit, Scan::Sight, false, |c| Some(c.view.id) != skip) else {
+                // `> Responding to attack while idle`: the enemy that hit it, wherever it stands, ahead of the scan.
+                let answered = (unit.attacked_by)
+                    .filter(|&id| world.auto_targeting && Some(id) != skip)
+                    .filter(|&id| {
+                        unit.attrs()
+                            .zip(world.get(id))
+                            .is_some_and(|(a, t)| answers(unit, a, t, world))
+                    });
+                let picked = || world.pick(unit, Scan::Sight, false, |c| Some(c.view.id) != skip);
+                let Some(target) = answered.or_else(picked) else {
                     return;
                 };
                 unit.engage(Some(target));
@@ -617,13 +626,21 @@ pub(super) fn idle(unit: &mut Unit, auto: &mut Auto, world: &World) {
                 *auto = Auto::Engaging {
                     pursuit: Pursuit::new(target),
                     origin: unit.pos,
+                    answering: answered.is_some(),
                 };
             }
-            Auto::Engaging { mut pursuit, origin } => {
+            Auto::Engaging {
+                mut pursuit,
+                origin,
+                answering,
+            } => {
+                // `> Responding to attack while idle`: "It engages as any auto-acquired target", within its leash; so
+                // the attacker it answers stays its target beyond the reach, while alive, seen and a ValidTarget.
                 let target = unit.attrs().and_then(|attrs| {
-                    world
-                        .get(pursuit.target)
-                        .filter(|t| world.valid_target(unit, attrs, t) && world.within(unit, attrs, Scan::Sight, t))
+                    world.get(pursuit.target).filter(|t| match answering {
+                        true => answers(unit, attrs, t, world),
+                        false => world.valid_target(unit, attrs, t) && world.within(unit, attrs, Scan::Sight, t),
+                    })
                 });
                 let Some(target) = target else {
                     unit.engage(None);
@@ -642,7 +659,11 @@ pub(super) fn idle(unit: &mut Unit, auto: &mut Auto, world: &World) {
                     return;
                 }
                 *auto = match close_in(unit, pursuit.closer(), target, Leash::Idle(origin), world) {
-                    Closing::InRange | Closing::Approaching => Auto::Engaging { pursuit, origin },
+                    Closing::InRange | Closing::Approaching => Auto::Engaging {
+                        pursuit,
+                        origin,
+                        answering,
+                    },
                     Closing::GaveUp => {
                         unit.engage(None);
                         Auto::Watching {
@@ -663,6 +684,13 @@ pub(super) fn idle(unit: &mut Unit, auto: &mut Auto, world: &World) {
             }
         }
     }
+}
+
+/// `> BaseAutoTargeting > Responding to attack while idle`: whether the idle unit answers `view`, an enemy that hit it,
+/// wherever it stands: a ValidTarget for it (one it can hit, seen by its player), beyond its MinRange, which
+/// auto-targeting skips (`> Targets inside MinRange`).
+fn answers(unit: &Unit, attrs: &AttackAttrs, view: &View, world: &World) -> bool {
+    world.valid_target(unit, attrs, view) && !inside_min_range(attrs, unit.shape().gap(&view.shape))
 }
 
 #[cfg(test)]

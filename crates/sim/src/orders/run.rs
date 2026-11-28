@@ -49,6 +49,9 @@ pub(crate) fn update(
     // `factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`: in id order within the tick.
     let mut claims = gather::Claims::default();
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
+        // The record of the enemy that hit it while idle lasts to its next turn here, idle or not
+        // (`systems/controls/behaviors.md > BaseAutoTargeting > Responding to attack while idle`).
+        let attacked_by = o.attacked_by.take();
         // (M6-GH1) Not an aircraft out of ammo (`crate::aircraft::armed`): it picks no target and lets go of the one it
         // engaged, as a unit behind its shield. (M6-GH2) One on an Airfield's slot holds fire too (`Unit::attrs`),
         // until an order lifts it off, in this tick for an order that starts in it (`Unit::take_off`).
@@ -99,6 +102,7 @@ pub(crate) fn update(
             attack: o.attack.as_mut(),
             may_attack,
             converting,
+            attacked_by,
             tethered,
             aircraft: o.aircraft.as_mut(),
             chopper: o.chopper.as_mut(),

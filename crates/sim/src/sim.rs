@@ -476,6 +476,7 @@ impl Sim {
             // (`Sim::release_unit`).
             aircraft: crate::aircraft::fresh(kind),
             illusion_of: None,
+            attacked_by: None,
             // (M6-SB) Its type's tanks, full and off (`crate::patches`).
             tanks: crate::patches::fresh(kind),
             // Its type's thrusts, none spent (`crate::thrust`).

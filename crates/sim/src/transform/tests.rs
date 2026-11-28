@@ -61,6 +61,7 @@ fn object(kind: ObjectKind, transform: Option<Transform>) -> Object {
         cooldown: None,
         aircraft: None,
         illusion_of: None,
+        attacked_by: None,
         tanks: None,
         thrust: None,
         chopper: None,

@@ -43,9 +43,10 @@ pub(crate) struct Candidate<'v> {
 /// - its weapon's Range plus half its Silhouette's shorter side: the hull reaches that far from its centre every way,
 ///   so a target within it is within Range edge to edge (`systems/combat.md > Range Measurement`).
 ///
-/// Never with a buff: the type's SightRange (a sight buff widens vision only,
-/// `factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`), and the Range of the weapon in hand,
-/// which no Augmentation nor buff changes (`combat::weapon`). No research changes either. **The ElevationModifier**
+/// The sight part never takes a buff: the type's SightRange (a sight buff widens vision only,
+/// `factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`). The weapon part reads the attack's
+/// current effective Range (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`): the attrs
+/// `combat::weapon` makes, with research and buffs, so a range bonus moves it too. **The ElevationModifier**
 /// (`core/vision.md > ElevationModifier`): the sight part takes it, and the weapon part as an attack does, ranged
 /// attacks only (`combat::max_range`; `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`,
 /// Acquisition reach).

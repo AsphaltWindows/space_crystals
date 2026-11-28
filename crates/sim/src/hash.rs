@@ -343,6 +343,7 @@ impl StateHash for Object {
             cooldown,
             aircraft,
             illusion_of,
+            attacked_by,
             tanks,
             thrust,
             chopper,
@@ -460,6 +461,11 @@ impl StateHash for Object {
         if let Some(parent) = illusion_of {
             h.tag(15);
             parent.hash(h);
+        }
+        // The attacker an idle unit answers (`Object::attacked_by`), under tag 37: only while set.
+        if let Some(attacker) = attacked_by {
+            h.tag(37);
+            attacker.hash(h);
         }
         // (M6-SB) The same for a unit's tanks (`crate::patches`), under a tag of its own: only a unit whose type has
         // tanks has them.

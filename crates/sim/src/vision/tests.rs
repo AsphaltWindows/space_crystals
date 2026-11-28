@@ -45,6 +45,7 @@ fn unit(id: u32, kind: ObjectKind, owner: Option<PlayerId>, pos: Vec2) -> Object
         cooldown: None,
         aircraft: None,
         illusion_of: None,
+        attacked_by: None,
         tanks: None,
         thrust: None,
         chopper: None,

@@ -222,6 +222,8 @@ pub(crate) fn step(
         own
     };
     let mut dead = damage::apply(objects, &hits, events);
+    // The idle units an enemy damaged answer it in their next turn (`super::answer`).
+    super::answer::record(objects, held, &hits);
     // (M6-GD) The units their attack spent (`phases::Volley::spent`): the drones that exploded leave with the tick's
     // dead, each with a `SimEvent::Died`, once their blasts have landed, unless a hit of the tick killed them already.
     for id in std::mem::take(&mut volley.spent) {
