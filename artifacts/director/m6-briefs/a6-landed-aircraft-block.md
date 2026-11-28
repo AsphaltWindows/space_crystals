@@ -1,0 +1,40 @@
+# Task A6: A field-landed aircraft blocks ground units (0495)
+
+Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only. Its rules on phases, reading, tests, comments, budget and handoff apply. **This is a small mechanic phase, in `crates/sim` only, and your budget is 70 tool calls, a hard limit.**
+
+## Where things stand
+- **Landing** (R1a, R1b) is one capability, summed up in the paragraph "The landing capability" in `docs/architecture/production.md`:
+  - `Object::landing` (`Landing { at: Spot, descent, rearm }`); `Spot::Field(Vec2)` is a landing at a point, found by `Sim::field_spot`;
+  - one step, `Sim::step_landings` (`crates/sim/src/sim/landing.rs`); `landing::take_off` and `lift_off` (`crates/sim/src/landing.rs`).
+- **Movement:** read the first section of `docs/architecture/movement-and-collision.md`.
+  - It keeps one spatial grid per collision layer, ground and underground. Air units collide with nothing (`layer_of` in `crates/sim/src/movement/scratch.rs`).
+  - The mover's owner's idle units step aside when asked (`yielding::make_way`).
+- **Boarding** (R2, GS2): units told to Enter a Landing carrier walk to it, and board on reaching it (`carry::boarding`, `Sim::step_loads`). The tests are in `crates/sim/tests/chopper_transport/`.
+
+## The design
+- `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`: the bullet "Blocks ground units while landed".
+- `artifacts/designer/changes/0495-landed-aircraft-block-ground-units.md`, with its Verification section.
+
+## Goal
+1. **Blocking:** from the end of its landing to the start of its take-off, an aircraft landed at a field spot (`Spot::Field`) is an obstacle to ground units, as a ground unit of its Silhouette would be. It is in the ground layer as a standing body that never moves or steps aside. Ground units path around it, so in a narrow pass it blocks the pass.
+2. **Landing and taking off:** while it lands or takes off, ground units pass under it, as now.
+3. **On structures:** aircraft landed on a structure (`Spot::Structure`, and runways if R3a has merged) are unchanged.
+4. **Boarding:** units boarding a landed carrier stop at its edge and board from there.
+5. **The hash:** read the obstacle off `Object::landing`, so there is no new state to hash. `gdo_airlift` will likely move, since its Peacekeepers now board from the edge. Re-bless it, and give the reason in your report. No other golden may move.
+
+## Tests
+- **0495's Verification:**
+  - infantry ordered through a Chopper landed in the open walk around it;
+  - told to Enter, they board from its edge;
+  - once it takes off, units cross its former spot.
+- A Chopper landed in a narrow pass blocks it, as a standing enemy ground unit would.
+- While it lands, ground units pass under it.
+- It doesn't step aside when an own unit asks it to.
+
+## Don't
+- Don't change landing on structures, the runway landing, the take-off, or the Chopper's supply runs.
+- No client work.
+- Don't edit anything under `artifacts/`.
+
+## Report
+At most 8 lines: where the landed aircraft joins the ground layer, how boarding ends at the edge, and the goldens that moved, with why.
