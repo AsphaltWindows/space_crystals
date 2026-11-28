@@ -188,7 +188,10 @@ fn game() -> (TestSim, Vec<Side>) {
             enemy.base.x - 5
         };
         for (row, group) in side.groups.iter().enumerate() {
-            let lane = TilePos::new(beyond, enemy.base.y + row as i32 * CELL + 5);
+            // Row 0's plates are a tile tall: its lane is 2 tiles nearer than the others, so that it passes within a
+            // Peacekeeper's acquisition reach of them (its Range and 12 su, `sc_sim::testing::acquisition_reach`).
+            let below = if row == 0 { 3 } else { 5 };
+            let lane = TilePos::new(beyond, enemy.base.y + row as i32 * CELL + below);
             t.order_at(1, side.player, group, OrderKind::AttackMove(lane.center()), false);
         }
     }

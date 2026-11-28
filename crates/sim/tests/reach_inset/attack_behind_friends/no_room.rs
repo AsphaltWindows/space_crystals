@@ -196,6 +196,8 @@ fn in_corridor(map: &str, kind: ObjectKind, n: u32, (x, y): (f32, f32), spacing:
 /// (it is removed in tick 301): the idle three walk up and fire, with no order, each once its next try has come.
 #[test]
 fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
+    // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
+    let _one = one_at_a_time();
     let mut t = in_corridor(CORRIDOR, PK, 4, (540.0, 224.0), 40.0, OrderKind::Attack(id(1)));
     let mut stories = vec![Story::default(); 4];
     watch(&mut t, &mut stories, 300);
@@ -257,6 +259,8 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
 /// them. When the first unit leaves (removed in tick 601), the next walks up and fires.
 #[test]
 fn in_a_corridor_the_units_behind_give_up_the_chase() {
+    // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
+    let _one = one_at_a_time();
     let order = OrderKind::AttackMove(Vec2::new(280.0, 224.0));
     for (kind, n, x, spacing) in [(GUARD, 3, 560.0, 60.0), (PK, 4, 540.0, 40.0)] {
         let mut t = in_corridor(CORRIDOR, kind, n, (x, 224.0), spacing, order);
@@ -325,6 +329,8 @@ fn in_a_corridor_the_units_behind_give_up_the_chase() {
 /// than wait until the building falls (in tick 427). Measured: they first gave up in ticks 168, 175 and 178.
 #[test]
 fn in_a_narrow_passage_the_second_row_gives_up_the_chase() {
+    // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
+    let _one = one_at_a_time();
     let order = OrderKind::AttackMove(Vec2::new(280.0, 192.0));
     let mut t = in_corridor(PASSAGE, PK, 8, (620.0, 192.0), 40.0, order);
     let mut stories = vec![Story::default(); 8];
@@ -382,6 +388,8 @@ fn sabres(formation: Formation, spacing: f32, y: f32, attack: bool) -> TestSim {
 /// ([`assert_failure_rule`]).
 #[test]
 fn eight_sabres_on_a_deployment_center_give_up_and_take_it_up_again() {
+    // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
+    let _one = one_at_a_time();
     for attack in [true, false] {
         for (formation, spacing, y) in [
             (Formation::Column, 40.0, 288.0),

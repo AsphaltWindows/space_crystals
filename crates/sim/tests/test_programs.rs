@@ -52,12 +52,12 @@ fn it_names_each_file_in_no_program_or_in_two() {
             "tests/one.rs",
             "//! mod not_a_module;\n\nmod a;\n#[path = \"b/main.rs\"]\nmod b;\nmod both;\n",
         ),
-        ("tests/two.rs", "mod both;\n"),
+        ("tests/two.rs", "mod both;\n#[path = \"a.rs\"]\nmod a;\n"),
         ("tests/a.rs", ""),
         ("tests/b/main.rs", "mod c;\n"),
         ("tests/b/c.rs", "pub(crate) mod d;\n"),
         ("tests/b/c/d.rs", ""),
-        ("tests/both.rs", ""),
+        ("tests/both.rs", "#[test]\nfn twice() {}\n"),
         ("tests/lost.rs", ""),
         ("tests/lost_folder/main.rs", "mod inside;\n"),
         ("tests/lost_folder/inside.rs", "mod deeper;\n"),
@@ -110,7 +110,9 @@ fn problems(dir: &Path, root: &Path) -> Vec<String> {
     let mut included: BTreeMap<PathBuf, PathBuf> = BTreeMap::new();
     for program in &roots {
         for file in modules(program, root, &mut problems) {
-            if let Some(other) = included.insert(file.clone(), program.clone()) {
+            if let Some(other) = included.insert(file.clone(), program.clone())
+                && has_tests(&file)
+            {
                 problems.push(format!(
                     "{}: included by two test programs, {} and {}, so its tests would run twice",
                     shown(&file, root),
@@ -132,6 +134,13 @@ fn problems(dir: &Path, root: &Path) -> Vec<String> {
         }
     }
     problems
+}
+
+/// Whether `file` has a test, which would run twice in two programs. A file of none, such as a scene that two programs
+/// share (`attack_behind_friends/scene.rs`), may be in both.
+fn has_tests(file: &Path) -> bool {
+    let text = fs::read_to_string(file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
+    text.contains("#[test]")
 }
 
 /// The roots of the crate's test programs: the `path` of each of its `[[test]]` targets, else Cargo's default for its

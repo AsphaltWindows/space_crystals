@@ -33,3 +33,8 @@ path = "tests/perf.rs"
 [[test]]
 name = "rules"
 path = "tests/rules.rs"
+
+# The games on the acquisition reach's sight inset at 0, apart for the same reason.
+[[test]]
+name = "reach_inset"
+path = "tests/reach_inset/main.rs"
