@@ -48,9 +48,10 @@ Drones, through one command flow.
   `Sim::validate` refuses the `Command::Production` pressing it would send (the gate's own predicates; no copy of them:
   crystals; a full queue; nothing to cancel; never the army cap; which is checked when production starts); a toggle
   never is (a press is never refused). `command_ui/resolution.rs` has what a click resolves to, and
-  `resolution/pointer.rs` the `PointerDisplay` that previews it (split off); `interface/commands/names.rs` has the
-  commands' labels and names, `commands/flow.rs` how each flows (whether it needs a target, belongs to one instance,
-  queues) and `commands/sim.rs` what it gives the sim (split off), beside `commands.rs`, the commands. A `MapTarget` is
+  `resolution/pointer.rs` the `PointerDisplay` that previews it (split off); `interface/commands/table.rs` has every fact
+  about each command in one row (`PanelCommand::row`): its label and name, how it flows (whether it needs a target,
+  belongs to one instance, queues), what it gives the sim and the building it makes; `commands/names.rs`,
+  `commands/flow.rs` and `commands/sim.rs` read it, beside `commands.rs`, the commands. A `MapTarget` is
   what is under the cursor (`CursorTarget`, from `Selectables::target_at`: a remembered record too), with the ground
   point there and, for an object, the target as the local player knows it (`aimed`, the sim's `Sim::aimed`). A
   right-click resolves per unit, whichever group is active, by the sim's one rule (`unit_right_click` calls
@@ -499,3 +500,18 @@ Drones, through one command flow.
   gate for a Thrust, so R is greyed `"Every charge is spent"` (`Reject::NoCharges`) once the charges are gone. Its
   right-click is the sim's one rule: on an own Tunnel it moves to it, a one-way unit never entering
   (`network::one_way`). The Aerospace Assembly trains it in E.
+
+## Adding a panel command
+
+- **The variant:** in `PanelCommand` (`interface/commands.rs`), with its doc comment.
+- **The row:** its one row in `PanelCommand::row` (`interface/commands/table.rs`): the label (short enough for its
+  button at 720p) and the full name, then what applies of `target()` (a press awaits a target), `instance()` (it goes
+  to one instance alone), `queues()` (Shift queues it), `gives(..)` (what a press gives the sim: an order, an ability,
+  a production, holding, construction or Tunnel command; `Gives::Later` when the press only changes the client's state
+  or awaits the target whose click gives it) and `building(kind)` (the building it places or makes). A variant with a
+  field keeps one row, matching on the field inside it where the facts differ.
+- **Its place in a panel:** the template's grid (`interface/templates.rs` and its modules), its availability in
+  `interface/conditions.rs`, and what a target click resolves to in `command_ui/resolution.rs` if it awaits one.
+- **The snapshot:** every kind's panel is pinned in `interface/tests/panels.snapshot.txt`
+  (`interface/tests/snapshot.rs`). Bless it, `SC_BLESS=1 cargo test --workspace --lib -- snapshot::`, and check
+  in its diff that only the panels meant to change did.

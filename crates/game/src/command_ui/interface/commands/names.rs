@@ -1,12 +1,10 @@
 //! The panel commands' labels and names ([`PanelCommand::label`], [`PanelCommand::name`], [`PanelCommand::name_on`]):
 //! what a button shows, and what the InfoPanel's hint for it says (`crate::hud::info_panel::hint`).
 
-use sc_sim::defs::PatchKind;
-use sc_sim::{AreaAbility, AugmentOrder, ObjectKind, RecruitKind, Tech, vehicle_deploy};
+use sc_sim::ObjectKind;
 
-use super::super::BuildMenu;
 use super::PanelCommand;
-use crate::kinds::{self, short_label};
+use crate::kinds;
 
 impl PanelCommand {
     /// The button's label: a placeholder for its icon, short enough to keep the label size on its button at 720p, its
@@ -39,158 +37,14 @@ impl PanelCommand {
     /// words, its Drop Off Supplies `Drop`, as the Agent's Drop Off, its Attach to Tower `Attach`, its name's first
     /// word, and a Supply Tower's Schedule Deliveries `Sched.`, a shortening of it.
     pub fn label(self) -> &'static str {
-        match self {
-            PanelCommand::Move => "Move",
-            PanelCommand::Reverse => "Rev.",
-            PanelCommand::Thrust => "Thrust",
-            PanelCommand::HoldPosition => "Hold",
-            PanelCommand::Attack => "Attack",
-            PanelCommand::Patrol => "Patrol",
-            PanelCommand::AttackGround => "AtkGnd",
-            PanelCommand::Stop => "Stop",
-            PanelCommand::RaiseShield => "Raise",
-            PanelCommand::LowerShield => "Lower",
-            PanelCommand::Convert(_) => "Conv.",
-            PanelCommand::Train(kind)
-            | PanelCommand::TrainFrom(kind, _)
-            | PanelCommand::AugmentMenu(kind)
-            | PanelCommand::Construct(kind)
-            | PanelCommand::WarpIn(kind)
-            | PanelCommand::Eject(kind)
-            | PanelCommand::Build(kind)
-            | PanelCommand::Expand(kind)
-            | PanelCommand::Place(kind)
-            | PanelCommand::Buy(kind) => short_label(kind),
-            PanelCommand::Planned(planned) => planned.label(),
-            PanelCommand::CancelProduction
-            | PanelCommand::CancelConstruction
-            | PanelCommand::CancelReady
-            | PanelCommand::CancelTransform
-            | PanelCommand::CancelOperation => "Cancel",
-            PanelCommand::SetRallyPoint => "Rally",
-            PanelCommand::BuildMenu(BuildMenu::Basic) => "Basic",
-            PanelCommand::BuildMenu(BuildMenu::Advanced) => "Adv.",
-            PanelCommand::BuildMenu(BuildMenu::Construct) => "Constr",
-            PanelCommand::PlaceReady(_) => "Place",
-            PanelCommand::Deploy => "Deploy",
-            PanelCommand::SetDropOff | PanelCommand::DropOff => "Drop",
-            PanelCommand::SelectReturningDrones => "Drones",
-            PanelCommand::EjectMenu => "Eject",
-            PanelCommand::ExpandMenu => "Expand",
-            PanelCommand::UpgradeTunnel => "Upgr.",
-            PanelCommand::KindMenu(kind) | PanelCommand::AugmentState(_, kind) => kind_label(kind),
-            PanelCommand::Augment(_, _, order) => order_label(order),
-            PanelCommand::Release(_) | PanelCommand::ReleaseOf(..) => "Rel.",
-            PanelCommand::EjectAll => "Eject",
-            PanelCommand::Assist => "Assist",
-            PanelCommand::Repair => "Repair",
-            PanelCommand::Research(tech) => tech_label(tech),
-            PanelCommand::Researching(_) => "InProg",
-            PanelCommand::ReleaseOne(kind) => kind_label(kind),
-            PanelCommand::Shroud => "Shroud",
-            PanelCommand::Cast(AreaAbility::HealthRegeneration) => "Health",
-            PanelCommand::Cast(AreaAbility::EnergyRegeneration) => "Energy",
-            PanelCommand::Cast(AreaAbility::Inspire) => "Insp.",
-            PanelCommand::Cast(AreaAbility::Suppress) => "Suppr.",
-            PanelCommand::Cast(AreaAbility::Scan) => "Scan",
-            PanelCommand::TargetLock => "Lock",
-            PanelCommand::Launch => "Launch",
-            PanelCommand::ReturnToBase => "Base",
-            PanelCommand::VehicleDeploy(into) if vehicle_deploy::immobile(into) => "Deploy",
-            PanelCommand::VehicleDeploy(_) => "Undep.",
-            PanelCommand::Mirage => "Mirage",
-            PanelCommand::Amplify => "Ampl.",
-            PanelCommand::Toggle { lays, on: true } => toggle_name(lays),
-            PanelCommand::Toggle {
-                lays: PatchKind::Sludge,
-                on: false,
-            } => "Sl.Off",
-            PanelCommand::Toggle {
-                lays: PatchKind::Smoke,
-                on: false,
-            } => "Cv.Off",
-            PanelCommand::UnloadAll => "Unload",
-            PanelCommand::UnloadAllAt => "Unload",
-            PanelCommand::Drop => "Drop",
-            PanelCommand::PickUpSupplies => "PickUp",
-            PanelCommand::DropOffSupplies => "Drop",
-            PanelCommand::AttachToTower => "Attach",
-            PanelCommand::ScheduleDeliveries => "Sched.",
-        }
+        self.row().label
     }
 
     /// The command's full name, which its button's label shortens ([`Self::label`]), as the design names it. Where
     /// the design names a command after the object whose panel shows it, the panel names it so ([`Self::name_on`]):
     /// this is the name of the others, and the generic one of those.
     pub fn name(self) -> String {
-        let named = |verb: &str, kind: ObjectKind| format!("{verb} {}", kind.def().name);
-        match self {
-            PanelCommand::Reverse => "Reverse".into(),
-            PanelCommand::Thrust => "Thrust".into(),
-            PanelCommand::HoldPosition => "Hold Position".into(),
-            PanelCommand::AttackGround => "Attack Ground".into(),
-            PanelCommand::RaiseShield => "Raise Shield".into(),
-            PanelCommand::LowerShield => "Lower Shield".into(),
-            PanelCommand::Convert(kind) => named("Convert to", kind),
-            PanelCommand::Train(kind) => named("Train", kind),
-            PanelCommand::CancelProduction => "Cancel Production".into(),
-            PanelCommand::SetRallyPoint => "Set Rally Point".into(),
-            PanelCommand::BuildMenu(BuildMenu::Basic) => "Basic Construction".into(),
-            PanelCommand::BuildMenu(BuildMenu::Advanced) => "Advanced Construction".into(),
-            PanelCommand::BuildMenu(BuildMenu::Construct) => "Construct".into(),
-            PanelCommand::Construct(kind) => named("Build", kind),
-            PanelCommand::CancelConstruction => "Cancel Construction".into(),
-            PanelCommand::CancelReady => "Cancel Ready Building".into(),
-            PanelCommand::PlaceReady(kind) | PanelCommand::Place(kind) => named("Place", kind),
-            PanelCommand::WarpIn(kind) => named("Warp In", kind),
-            PanelCommand::Planned(planned) => planned.command_name(),
-            PanelCommand::CancelTransform => "Cancel".into(),
-            PanelCommand::SetDropOff => "Set Drop-off Location".into(),
-            PanelCommand::SelectReturningDrones => "Select Returning Drones".into(),
-            PanelCommand::Eject(kind) => named("Eject", kind),
-            PanelCommand::Build(kind) => named("Build", kind),
-            PanelCommand::DropOff => "Drop Off Resources".into(),
-            PanelCommand::ExpandMenu => "Expand Tunnel".into(),
-            PanelCommand::Expand(kind) => named("Build", kind),
-            PanelCommand::CancelOperation => "Cancel Operation".into(),
-            PanelCommand::UpgradeTunnel => "Upgrade Tunnel".into(),
-            PanelCommand::KindMenu(kind) => format!("{} Recruits", kind.name()),
-            PanelCommand::TrainFrom(kind, _) => named("Train", kind),
-            PanelCommand::Release(_) | PanelCommand::ReleaseOf(..) => "Release".into(),
-            PanelCommand::EjectAll => "Eject All".into(),
-            PanelCommand::AugmentMenu(kind) => kind.def().name.into(),
-            PanelCommand::AugmentState(_, kind) => state_name(kind).into(),
-            PanelCommand::Augment(_, _, order) => order_name(order).into(),
-            PanelCommand::Assist => "Assist Construction".into(),
-            PanelCommand::Research(tech) => format!("Research {}", tech.def().name),
-            PanelCommand::Researching(tech) => format!("{}: In progress", tech.def().name),
-            PanelCommand::ReleaseOne(kind) => format!("Release one {} Recruit", kind.name()),
-            PanelCommand::Cast(ability) => ability.def().name.into(),
-            PanelCommand::TargetLock => "Target Lock".into(),
-            PanelCommand::Launch => "Launch Drone".into(),
-            PanelCommand::ReturnToBase => "Return to Base".into(),
-            PanelCommand::Buy(kind) => named("Build", kind),
-            PanelCommand::VehicleDeploy(into) if vehicle_deploy::immobile(into) => "Deploy".into(),
-            PanelCommand::VehicleDeploy(_) => "Undeploy".into(),
-            PanelCommand::Toggle { lays, on: true } => format!("{} On", toggle_name(lays)),
-            PanelCommand::Toggle { lays, on: false } => format!("{} Off", toggle_name(lays)),
-            PanelCommand::UnloadAll | PanelCommand::UnloadAllAt => "Unload All".into(),
-            PanelCommand::Drop => "Paradrop".into(),
-            PanelCommand::PickUpSupplies => "Pick Up Supplies".into(),
-            PanelCommand::DropOffSupplies => "Drop Off Supplies".into(),
-            PanelCommand::AttachToTower => "Attach to Tower".into(),
-            PanelCommand::ScheduleDeliveries => "Schedule Deliveries".into(),
-            PanelCommand::Move
-            | PanelCommand::Attack
-            | PanelCommand::Patrol
-            | PanelCommand::Stop
-            | PanelCommand::Deploy
-            | PanelCommand::EjectMenu
-            | PanelCommand::Repair
-            | PanelCommand::Shroud
-            | PanelCommand::Mirage => self.label().into(),
-            PanelCommand::Amplify => "Amplify".into(),
-        }
+        self.row().name.text()
     }
 
     /// The command's full name on the panel of a `kind` ActiveGroup, which the InfoPanel's hint shows
@@ -211,67 +65,5 @@ impl PanelCommand {
             None if self == PanelCommand::CancelTransform => "Cancel Warp In".into(),
             None => self.name(),
         }
-    }
-}
-
-/// The name of the toggle of a tank that lays `lays`' patches (`PanelCommand::Toggle`), the design's:
-/// `factions/syndicate/units/shadebringer.md`: its two toggleable abilities, Sludge and Cover.
-fn toggle_name(lays: PatchKind) -> &'static str {
-    match lays {
-        PatchKind::Sludge => "Sludge",
-        PatchKind::Smoke => "Cover",
-    }
-}
-
-/// The label of a kind's button (`PanelCommand::KindMenu`), and of an Altar's state tile
-/// (`PanelCommand::AugmentState`): a placeholder for the icon of its augments.
-fn kind_label(kind: RecruitKind) -> &'static str {
-    match kind {
-        RecruitKind::Plain => "Plain",
-        RecruitKind::Constitution => "Const.",
-        RecruitKind::Metabolism => "Metab.",
-        RecruitKind::Both => "Both",
-    }
-}
-
-/// The label of a Temple's key (`PanelCommand::Research`): a placeholder for the icon of its technology,
-/// its line's initials and its level.
-fn tech_label(tech: Tech) -> &'static str {
-    match tech {
-        Tech::EnhancedConstitutionL1 => "EC L1",
-        Tech::EnhancedConstitutionL2 => "EC L2",
-        Tech::ImprovedMetabolismL1 => "IM L1",
-        Tech::ImprovedMetabolismL2 => "IM L2",
-    }
-}
-
-/// The name of an Altar's state tile (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] >
-/// AugmentMenu[UnitType]`).
-fn state_name(kind: RecruitKind) -> &'static str {
-    match kind {
-        RecruitKind::Plain => "Unaugmented",
-        RecruitKind::Constitution => "Enhanced Constitution only",
-        RecruitKind::Metabolism => "Improved Metabolism only",
-        RecruitKind::Both => "Fully augmented",
-    }
-}
-
-/// The label of an Altar's order (`PanelCommand::Augment`): a placeholder for the icon of the Augmentation it
-/// applies, as a kind's button shows its augments.
-fn order_label(order: AugmentOrder) -> &'static str {
-    match order {
-        AugmentOrder::EnhancedConstitution => "Const.",
-        AugmentOrder::ImprovedMetabolism => "Metab.",
-        AugmentOrder::Both => "Both",
-    }
-}
-
-/// The name of an Altar's order (`factions/cults/augmentation.md > Altar > Augmentation Orders`): the Augmentation's
-/// (`AugmentOrder::name`), Both's said in full, `Both Augmentations` (placeholder wording), as the hint names a button
-/// more fully than its label does.
-fn order_name(order: AugmentOrder) -> &'static str {
-    match order {
-        AugmentOrder::Both => "Both Augmentations",
-        _ => order.name(),
     }
 }

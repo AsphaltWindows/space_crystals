@@ -3,6 +3,8 @@
 
 use sc_sim::{Ability, ConstructionCommand, HoldCommand, ObjectKind, OrderKind, ProductionCommand, TunnelCommand};
 
+use super::table::Gives;
+
 use super::PanelCommand;
 
 impl PanelCommand {
@@ -11,14 +13,8 @@ impl PanelCommand {
     /// Return to Base, to its Airfield, a vehicle's Deploy or Undeploy, where it stands, into the type named,
     /// and a carrier's Unload All, round it.
     pub fn immediate_order(self) -> Option<OrderKind> {
-        match self {
-            PanelCommand::HoldPosition => Some(OrderKind::Hold),
-            PanelCommand::Stop => Some(OrderKind::Stop),
-            PanelCommand::Shroud => Some(OrderKind::Shroud),
-            PanelCommand::Launch => Some(OrderKind::Launch),
-            PanelCommand::ReturnToBase => Some(OrderKind::ReturnToBase),
-            PanelCommand::VehicleDeploy(into) => Some(OrderKind::VehicleDeploy { into }),
-            PanelCommand::UnloadAll => Some(OrderKind::UnloadAll),
+        match self.row().gives {
+            Gives::Order(order) => Some(order),
             _ => None,
         }
     }
@@ -29,14 +25,8 @@ impl PanelCommand {
     /// way its key says. Set Drop-off's waits for its target, the drop-off
     /// (`crate::command_ui::resolution::target_resolution`).
     pub fn ability(self) -> Option<Ability> {
-        match self {
-            PanelCommand::RaiseShield => Some(Ability::RiotShield { raise: true }),
-            PanelCommand::LowerShield => Some(Ability::RiotShield { raise: false }),
-            PanelCommand::Convert(_) => Some(Ability::Convert),
-            PanelCommand::Buy(_) => Some(Ability::Buy),
-            PanelCommand::Mirage => Some(Ability::Mirage),
-            PanelCommand::Amplify => Some(Ability::Amplify),
-            PanelCommand::Toggle { lays, on } => Some(Ability::switching(lays, on)),
+        match self.row().gives {
+            Gives::Ability(ability) => Some(ability),
             _ => None,
         }
     }
@@ -47,14 +37,8 @@ impl PanelCommand {
     /// Temple's Research. Set Rally Point's waits for its target
     /// (`crate::command_ui::resolution::target_resolution`).
     pub fn production(self) -> Option<ProductionCommand> {
-        match self {
-            PanelCommand::Train(kind) => Some(ProductionCommand::Train(kind)),
-            PanelCommand::CancelProduction => Some(ProductionCommand::CancelProduction),
-            PanelCommand::TrainFrom(kind, from) => Some(ProductionCommand::TrainFrom { kind, from }),
-            PanelCommand::Release(from) => Some(ProductionCommand::Release(from)),
-            PanelCommand::Augment(kind, from, order) => Some(ProductionCommand::Augment { kind, from, order }),
-            PanelCommand::ReleaseOf(kind, from) => Some(ProductionCommand::ReleaseOf { kind, from }),
-            PanelCommand::Research(tech) => Some(ProductionCommand::Research(tech)),
+        match self.row().gives {
+            Gives::Production(production) => Some(production),
             _ => None,
         }
     }
@@ -62,9 +46,8 @@ impl PanelCommand {
     /// The holding command of a command issued at once to buildings that hold units (`sc_sim::Command::Holding`):
     /// Eject All, and a Temple's release of one Recruit of a kind.
     pub fn holding(self) -> Option<HoldCommand> {
-        match self {
-            PanelCommand::EjectAll => Some(HoldCommand::EjectAll),
-            PanelCommand::ReleaseOne(kind) => Some(HoldCommand::ReleaseOne(kind)),
+        match self.row().gives {
+            Gives::Holding(holding) => Some(holding),
             _ => None,
         }
     }
@@ -73,11 +56,8 @@ impl PanelCommand {
     /// Construct, Cancel Construction and Cancel Ready Building, and a transforming object's Cancel. The Place of a
     /// ready building and a Beacon's Warp In wait for their click in AwaitingPlacement (`crate::placement`).
     pub fn construction(self) -> Option<ConstructionCommand> {
-        match self {
-            PanelCommand::Construct(kind) => Some(ConstructionCommand::Construct(kind)),
-            PanelCommand::CancelConstruction => Some(ConstructionCommand::CancelConstruction),
-            PanelCommand::CancelReady => Some(ConstructionCommand::CancelReady),
-            PanelCommand::CancelTransform => Some(ConstructionCommand::CancelTransform),
+        match self.row().gives {
+            Gives::Construction(construction) => Some(construction),
             _ => None,
         }
     }
@@ -86,10 +66,8 @@ impl PanelCommand {
     /// Q's Upgrade, and X's Cancel of the Tunnel's operation. An ExpandMenu entry's Expand waits for its click in
     /// AwaitingPlacement (`crate::placement`).
     pub fn tunnel(self) -> Option<TunnelCommand> {
-        match self {
-            PanelCommand::Eject(kind) => Some(TunnelCommand::Eject { kind }),
-            PanelCommand::CancelOperation => Some(TunnelCommand::Cancel),
-            PanelCommand::UpgradeTunnel => Some(TunnelCommand::Upgrade),
+        match self.row().gives {
+            Gives::Tunnel(tunnel) => Some(tunnel),
             _ => None,
         }
     }
@@ -98,21 +76,13 @@ impl PanelCommand {
     /// StateOnlyTransition needs none (a build menu, the Egress Node's F). A Temple's key in progress has its line's
     /// Research, which the gate refuses meanwhile (`PanelCommand::Researching`).
     pub fn has_sim_command(self) -> bool {
-        !matches!(self, PanelCommand::Planned(_))
+        self.row().gives != Gives::Nothing
     }
 
     /// The building it constructs, places, warps in or builds: a build menu's entry, a ready building's slot, the
     /// Deployment Center's E: Place, an ExpandMenu entry, a worker's Build (an Agent's, a Recruit's Construct menu
     /// entry).
     pub fn building(self) -> Option<ObjectKind> {
-        match self {
-            PanelCommand::Construct(kind)
-            | PanelCommand::PlaceReady(kind)
-            | PanelCommand::Place(kind)
-            | PanelCommand::WarpIn(kind)
-            | PanelCommand::Expand(kind)
-            | PanelCommand::Build(kind) => Some(kind),
-            _ => None,
-        }
+        self.row().building
     }
 }

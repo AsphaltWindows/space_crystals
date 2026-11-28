@@ -5,6 +5,7 @@
 mod flow;
 mod names;
 mod sim;
+mod table;
 
 use sc_sim::defs::PatchKind;
 use sc_sim::{AreaAbility, AugmentOrder, ObjectKind, RecruitKind, Tech};

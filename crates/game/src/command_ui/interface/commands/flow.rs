@@ -2,8 +2,6 @@
 //! target ([`PanelCommand::needs_target`]), goes to one instance alone ([`PanelCommand::instance_only`]), and is
 //! queued by Shift ([`PanelCommand::queues`]).
 
-use sc_sim::AbilityArea;
-
 use super::PanelCommand;
 
 impl PanelCommand {
@@ -21,72 +19,7 @@ impl PanelCommand {
     /// of their own: a build menu, the EjectMenu, the ExpandMenu, AwaitingPlacement (an Agent's Build, a Tunnel's
     /// expansion and a Recruits' Construct menu entry too); or they change the selection (the Egress Node's F).
     pub fn needs_target(self) -> bool {
-        match self {
-            PanelCommand::Move
-            | PanelCommand::Reverse
-            | PanelCommand::Thrust
-            | PanelCommand::Attack
-            | PanelCommand::Patrol
-            | PanelCommand::AttackGround
-            | PanelCommand::SetRallyPoint
-            | PanelCommand::SetDropOff
-            | PanelCommand::DropOff
-            | PanelCommand::Assist
-            | PanelCommand::Repair
-            | PanelCommand::TargetLock
-            | PanelCommand::PickUpSupplies
-            | PanelCommand::DropOffSupplies
-            | PanelCommand::AttachToTower
-            | PanelCommand::UnloadAllAt
-            | PanelCommand::Drop
-            | PanelCommand::ScheduleDeliveries => true,
-            PanelCommand::Cast(ability) => matches!(ability.def().area, AbilityArea::AtPoint | AbilityArea::AnyPoint),
-            PanelCommand::HoldPosition
-            | PanelCommand::Stop
-            | PanelCommand::RaiseShield
-            | PanelCommand::LowerShield
-            | PanelCommand::Convert(_)
-            | PanelCommand::Train(_)
-            | PanelCommand::CancelProduction
-            | PanelCommand::BuildMenu(_)
-            | PanelCommand::Construct(_)
-            | PanelCommand::CancelConstruction
-            | PanelCommand::CancelReady
-            | PanelCommand::PlaceReady(_)
-            | PanelCommand::Place(_)
-            | PanelCommand::WarpIn(_)
-            | PanelCommand::Planned(_)
-            | PanelCommand::Deploy
-            | PanelCommand::CancelTransform
-            | PanelCommand::SelectReturningDrones
-            | PanelCommand::EjectMenu
-            | PanelCommand::Eject(_)
-            | PanelCommand::Build(_)
-            | PanelCommand::ExpandMenu
-            | PanelCommand::Expand(_)
-            | PanelCommand::CancelOperation
-            | PanelCommand::UpgradeTunnel
-            | PanelCommand::KindMenu(_)
-            | PanelCommand::TrainFrom(..)
-            | PanelCommand::Release(_)
-            | PanelCommand::EjectAll
-            | PanelCommand::AugmentMenu(_)
-            | PanelCommand::AugmentState(..)
-            | PanelCommand::Augment(..)
-            | PanelCommand::ReleaseOf(..)
-            | PanelCommand::Research(_)
-            | PanelCommand::Researching(_)
-            | PanelCommand::ReleaseOne(_)
-            | PanelCommand::Shroud
-            | PanelCommand::Launch
-            | PanelCommand::Buy(_)
-            | PanelCommand::ReturnToBase
-            | PanelCommand::VehicleDeploy(_)
-            | PanelCommand::Mirage
-            | PanelCommand::Amplify
-            | PanelCommand::Toggle { .. }
-            | PanelCommand::UnloadAll => false,
-        }
+        self.row().needs_target
     }
 
     /// Whether it belongs to one instance's own state: a constructor's commands, which read and change what that one
@@ -112,39 +45,7 @@ impl PanelCommand {
     /// which spends that Shrine's energy (`factions/cults/structures/shrine.md > Placeholder stats`). So does a
     /// Disciple's Mirage, its F, which spends that Disciple's energy: one cast a press, as its Shroud.
     pub fn instance_only(self) -> bool {
-        matches!(
-            self,
-            PanelCommand::BuildMenu(_)
-                | PanelCommand::Construct(_)
-                | PanelCommand::CancelConstruction
-                | PanelCommand::CancelReady
-                | PanelCommand::PlaceReady(_)
-                | PanelCommand::Place(_)
-                | PanelCommand::WarpIn(_)
-                | PanelCommand::Planned(_)
-                | PanelCommand::Deploy
-                | PanelCommand::CancelTransform
-                | PanelCommand::SelectReturningDrones
-                | PanelCommand::EjectMenu
-                | PanelCommand::Eject(_)
-                | PanelCommand::Build(_)
-                | PanelCommand::ExpandMenu
-                | PanelCommand::Expand(_)
-                | PanelCommand::CancelOperation
-                | PanelCommand::UpgradeTunnel
-                | PanelCommand::KindMenu(_)
-                | PanelCommand::TrainFrom(..)
-                | PanelCommand::Release(_)
-                | PanelCommand::EjectAll
-                | PanelCommand::AugmentMenu(_)
-                | PanelCommand::AugmentState(..)
-                | PanelCommand::Augment(..)
-                | PanelCommand::ReleaseOf(..)
-                | PanelCommand::ReleaseOne(_)
-                | PanelCommand::Shroud
-                | PanelCommand::Mirage
-                | PanelCommand::Cast(_)
-        )
+        self.row().instance_only
     }
 
     /// Whether Shift queues it (`systems/controls/commands.md > Unit Command`): the orders of units. A Shift-click on
@@ -182,71 +83,6 @@ impl PanelCommand {
     /// design: Shift's meaning for a schedule)**). A carrier's Unload All is an order (`sc_sim::OrderKind::UnloadAll`,
     /// untargeted and queueable, as the Launch): Shift-F after a Move unloads where the move ends.
     pub fn queues(self) -> bool {
-        match self {
-            PanelCommand::Move
-            | PanelCommand::Reverse
-            | PanelCommand::HoldPosition
-            | PanelCommand::Thrust
-            | PanelCommand::Attack
-            | PanelCommand::Patrol
-            | PanelCommand::AttackGround
-            | PanelCommand::Stop
-            | PanelCommand::Deploy
-            | PanelCommand::Build(_)
-            | PanelCommand::DropOff
-            | PanelCommand::Assist
-            | PanelCommand::Repair
-            | PanelCommand::Shroud
-            | PanelCommand::TargetLock
-            | PanelCommand::Launch
-            | PanelCommand::ReturnToBase
-            | PanelCommand::VehicleDeploy(_)
-            | PanelCommand::UnloadAll
-            | PanelCommand::UnloadAllAt
-            | PanelCommand::Drop
-            | PanelCommand::PickUpSupplies
-            | PanelCommand::DropOffSupplies
-            | PanelCommand::AttachToTower => true,
-            PanelCommand::RaiseShield
-            | PanelCommand::LowerShield
-            | PanelCommand::Convert(_)
-            | PanelCommand::Train(_)
-            | PanelCommand::CancelProduction
-            | PanelCommand::SetRallyPoint
-            | PanelCommand::BuildMenu(_)
-            | PanelCommand::Construct(_)
-            | PanelCommand::CancelConstruction
-            | PanelCommand::CancelReady
-            | PanelCommand::PlaceReady(_)
-            | PanelCommand::Place(_)
-            | PanelCommand::WarpIn(_)
-            | PanelCommand::Planned(_)
-            | PanelCommand::CancelTransform
-            | PanelCommand::SetDropOff
-            | PanelCommand::SelectReturningDrones
-            | PanelCommand::EjectMenu
-            | PanelCommand::Eject(_)
-            | PanelCommand::ExpandMenu
-            | PanelCommand::Expand(_)
-            | PanelCommand::CancelOperation
-            | PanelCommand::UpgradeTunnel
-            | PanelCommand::KindMenu(_)
-            | PanelCommand::TrainFrom(..)
-            | PanelCommand::Release(_)
-            | PanelCommand::EjectAll
-            | PanelCommand::AugmentMenu(_)
-            | PanelCommand::AugmentState(..)
-            | PanelCommand::Augment(..)
-            | PanelCommand::ReleaseOf(..)
-            | PanelCommand::Research(_)
-            | PanelCommand::Researching(_)
-            | PanelCommand::ReleaseOne(_)
-            | PanelCommand::Cast(_)
-            | PanelCommand::Buy(_)
-            | PanelCommand::Mirage
-            | PanelCommand::Amplify
-            | PanelCommand::Toggle { .. }
-            | PanelCommand::ScheduleDeliveries => false,
-        }
+        self.row().queues
     }
 }

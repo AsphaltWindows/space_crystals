@@ -1,0 +1,341 @@
+//! Every fact about a panel command in one row of one table ([`PanelCommand::row`]): its label and name, how it flows
+//! (whether it awaits a target, goes to one instance alone, is queued by Shift), what a press gives the sim and the
+//! building it makes. The methods of `names.rs`, `flow.rs` and `sim.rs` read it. A new command adds its row here.
+
+use sc_sim::defs::PatchKind;
+use sc_sim::{
+    Ability, AbilityArea, AreaAbility, AugmentOrder, ConstructionCommand, HoldCommand, ObjectKind, OrderKind,
+    ProductionCommand, RecruitKind, Tech, TunnelCommand, vehicle_deploy,
+};
+
+use super::super::{BuildMenu, Planned};
+use super::PanelCommand;
+use crate::kinds::short_label;
+
+/// What a press of a command gives the sim.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub(super) enum Gives {
+    /// Nothing: the command isn't in the game yet (`PanelCommand::Planned`).
+    Nothing,
+    /// Nothing at the press itself: the client's state changes, or awaits the target whose click gives the command.
+    Later,
+    Order(OrderKind),
+    Ability(Ability),
+    Production(ProductionCommand),
+    Holding(HoldCommand),
+    Construction(ConstructionCommand),
+    Tunnel(TunnelCommand),
+}
+
+/// A command's full name ([`PanelCommand::name`]).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub(super) enum Name {
+    /// The parts, joined.
+    Parts([&'static str; 3]),
+    /// A planned command's (`Planned::command_name`).
+    Planned(Planned),
+}
+
+impl Name {
+    pub(super) fn text(self) -> String {
+        match self {
+            Name::Parts(parts) => parts.concat(),
+            Name::Planned(planned) => planned.command_name(),
+        }
+    }
+}
+
+impl From<&'static str> for Name {
+    fn from(name: &'static str) -> Self {
+        Name::Parts([name, "", ""])
+    }
+}
+
+/// The facts about one command.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub(super) struct Row {
+    pub label: &'static str,
+    pub name: Name,
+    pub needs_target: bool,
+    pub instance_only: bool,
+    pub queues: bool,
+    pub gives: Gives,
+    pub building: Option<ObjectKind>,
+}
+
+impl Row {
+    fn new(label: &'static str, name: impl Into<Name>) -> Self {
+        Row {
+            label,
+            name: name.into(),
+            needs_target: false,
+            instance_only: false,
+            queues: false,
+            gives: Gives::Later,
+            building: None,
+        }
+    }
+
+    fn target(self) -> Self {
+        Row {
+            needs_target: true,
+            ..self
+        }
+    }
+
+    fn instance(self) -> Self {
+        Row {
+            instance_only: true,
+            ..self
+        }
+    }
+
+    fn queues(self) -> Self {
+        Row { queues: true, ..self }
+    }
+
+    fn gives(self, gives: Gives) -> Self {
+        Row { gives, ..self }
+    }
+
+    fn building(self, kind: ObjectKind) -> Self {
+        Row {
+            building: Some(kind),
+            ..self
+        }
+    }
+}
+
+/// `verb` and the kind's name, `Train Peacekeeper`.
+fn named(verb: &'static str, kind: ObjectKind) -> Name {
+    Name::Parts([verb, " ", kind.def().name])
+}
+
+impl PanelCommand {
+    /// The command's row: one per variant.
+    pub(super) fn row(self) -> Row {
+        use Gives::{Construction, Holding, Order, Production, Tunnel};
+        use PanelCommand as C;
+        match self {
+            C::Move => Row::new("Move", "Move").target().queues(),
+            C::Reverse => Row::new("Rev.", "Reverse").target().queues(),
+            C::Thrust => Row::new("Thrust", "Thrust").target().queues(),
+            C::HoldPosition => Row::new("Hold", "Hold Position").queues().gives(Order(OrderKind::Hold)),
+            C::Attack => Row::new("Attack", "Attack").target().queues(),
+            C::Patrol => Row::new("Patrol", "Patrol").target().queues(),
+            C::AttackGround => Row::new("AtkGnd", "Attack Ground").target().queues(),
+            C::Stop => Row::new("Stop", "Stop").queues().gives(Order(OrderKind::Stop)),
+            C::RaiseShield => {
+                Row::new("Raise", "Raise Shield").gives(Gives::Ability(Ability::RiotShield { raise: true }))
+            }
+            C::LowerShield => {
+                Row::new("Lower", "Lower Shield").gives(Gives::Ability(Ability::RiotShield { raise: false }))
+            }
+            C::Convert(kind) => Row::new("Conv.", named("Convert to", kind)).gives(Gives::Ability(Ability::Convert)),
+            C::Train(kind) => {
+                Row::new(short_label(kind), named("Train", kind)).gives(Production(ProductionCommand::Train(kind)))
+            }
+            C::CancelProduction => {
+                Row::new("Cancel", "Cancel Production").gives(Production(ProductionCommand::CancelProduction))
+            }
+            C::SetRallyPoint => Row::new("Rally", "Set Rally Point").target(),
+            C::BuildMenu(BuildMenu::Basic) => Row::new("Basic", "Basic Construction").instance(),
+            C::BuildMenu(BuildMenu::Advanced) => Row::new("Adv.", "Advanced Construction").instance(),
+            C::BuildMenu(BuildMenu::Construct) => Row::new("Constr", "Construct").instance(),
+            C::Construct(kind) => Row::new(short_label(kind), named("Build", kind))
+                .instance()
+                .gives(Construction(ConstructionCommand::Construct(kind)))
+                .building(kind),
+            C::CancelConstruction => Row::new("Cancel", "Cancel Construction")
+                .instance()
+                .gives(Construction(ConstructionCommand::CancelConstruction)),
+            C::CancelReady => Row::new("Cancel", "Cancel Ready Building")
+                .instance()
+                .gives(Construction(ConstructionCommand::CancelReady)),
+            C::PlaceReady(kind) => Row::new("Place", named("Place", kind)).instance().building(kind),
+            C::Place(kind) => Row::new(short_label(kind), named("Place", kind))
+                .instance()
+                .building(kind),
+            C::WarpIn(kind) => Row::new(short_label(kind), named("Warp In", kind))
+                .instance()
+                .building(kind),
+            C::Planned(planned) => Row::new(planned.label(), Name::Planned(planned))
+                .instance()
+                .gives(Gives::Nothing),
+            C::Deploy => Row::new("Deploy", "Deploy").instance().queues(),
+            C::CancelTransform => Row::new("Cancel", "Cancel")
+                .instance()
+                .gives(Construction(ConstructionCommand::CancelTransform)),
+            C::SetDropOff => Row::new("Drop", "Set Drop-off Location").target(),
+            C::SelectReturningDrones => Row::new("Drones", "Select Returning Drones").instance(),
+            C::EjectMenu => Row::new("Eject", "Eject").instance(),
+            C::Eject(kind) => Row::new(short_label(kind), named("Eject", kind))
+                .instance()
+                .gives(Tunnel(TunnelCommand::Eject { kind })),
+            C::Build(kind) => Row::new(short_label(kind), named("Build", kind))
+                .instance()
+                .queues()
+                .building(kind),
+            C::DropOff => Row::new("Drop", "Drop Off Resources").target().queues(),
+            C::ExpandMenu => Row::new("Expand", "Expand Tunnel").instance(),
+            C::Expand(kind) => Row::new(short_label(kind), named("Build", kind))
+                .instance()
+                .building(kind),
+            C::CancelOperation => Row::new("Cancel", "Cancel Operation")
+                .instance()
+                .gives(Tunnel(TunnelCommand::Cancel)),
+            C::UpgradeTunnel => Row::new("Upgr.", "Upgrade Tunnel")
+                .instance()
+                .gives(Tunnel(TunnelCommand::Upgrade)),
+            C::KindMenu(kind) => Row::new(kind_label(kind), Name::Parts([kind.name(), " Recruits", ""])).instance(),
+            C::TrainFrom(kind, from) => Row::new(short_label(kind), named("Train", kind))
+                .instance()
+                .gives(Production(ProductionCommand::TrainFrom { kind, from })),
+            C::Release(from) => Row::new("Rel.", "Release")
+                .instance()
+                .gives(Production(ProductionCommand::Release(from))),
+            C::EjectAll => Row::new("Eject", "Eject All")
+                .instance()
+                .gives(Holding(HoldCommand::EjectAll)),
+            C::Assist => Row::new("Assist", "Assist Construction").target().queues(),
+            C::Repair => Row::new("Repair", "Repair").target().queues(),
+            C::AugmentMenu(kind) => Row::new(short_label(kind), kind.def().name).instance(),
+            C::AugmentState(_, kind) => Row::new(kind_label(kind), state_name(kind)).instance(),
+            C::Augment(kind, from, order) => Row::new(order_label(order), order_name(order))
+                .instance()
+                .gives(Production(ProductionCommand::Augment { kind, from, order })),
+            C::ReleaseOf(kind, from) => Row::new("Rel.", "Release")
+                .instance()
+                .gives(Production(ProductionCommand::ReleaseOf { kind, from })),
+            C::Research(tech) => Row::new(tech_label(tech), Name::Parts(["Research ", tech.def().name, ""]))
+                .gives(Production(ProductionCommand::Research(tech))),
+            C::Researching(tech) => Row::new("InProg", Name::Parts([tech.def().name, ": In progress", ""])),
+            C::ReleaseOne(kind) => Row::new(kind_label(kind), Name::Parts(["Release one ", kind.name(), " Recruit"]))
+                .instance()
+                .gives(Holding(HoldCommand::ReleaseOne(kind))),
+            C::Shroud => Row::new("Shroud", "Shroud")
+                .instance()
+                .queues()
+                .gives(Order(OrderKind::Shroud)),
+            C::Cast(ability) => {
+                let row = Row::new(cast_label(ability), ability.def().name).instance();
+                match ability.def().area {
+                    AbilityArea::AtPoint | AbilityArea::AnyPoint => row.target(),
+                    _ => row,
+                }
+            }
+            C::TargetLock => Row::new("Lock", "Target Lock").target().queues(),
+            C::Launch => Row::new("Launch", "Launch Drone")
+                .queues()
+                .gives(Order(OrderKind::Launch)),
+            C::ReturnToBase => Row::new("Base", "Return to Base")
+                .queues()
+                .gives(Order(OrderKind::ReturnToBase)),
+            C::Buy(kind) => Row::new(short_label(kind), named("Build", kind)).gives(Gives::Ability(Ability::Buy)),
+            C::VehicleDeploy(into) => {
+                let (label, name) = match vehicle_deploy::immobile(into) {
+                    true => ("Deploy", "Deploy"),
+                    false => ("Undep.", "Undeploy"),
+                };
+                Row::new(label, name)
+                    .queues()
+                    .gives(Order(OrderKind::VehicleDeploy { into }))
+            }
+            C::Mirage => Row::new("Mirage", "Mirage")
+                .instance()
+                .gives(Gives::Ability(Ability::Mirage)),
+            C::Amplify => Row::new("Ampl.", "Amplify").gives(Gives::Ability(Ability::Amplify)),
+            C::Toggle { lays, on } => {
+                let label = match (lays, on) {
+                    (_, true) => toggle_name(lays),
+                    (PatchKind::Sludge, false) => "Sl.Off",
+                    (PatchKind::Smoke, false) => "Cv.Off",
+                };
+                let name = Name::Parts([toggle_name(lays), if on { " On" } else { " Off" }, ""]);
+                Row::new(label, name).gives(Gives::Ability(Ability::switching(lays, on)))
+            }
+            C::UnloadAll => Row::new("Unload", "Unload All")
+                .queues()
+                .gives(Order(OrderKind::UnloadAll)),
+            C::UnloadAllAt => Row::new("Unload", "Unload All").target().queues(),
+            C::Drop => Row::new("Drop", "Paradrop").target().queues(),
+            C::PickUpSupplies => Row::new("PickUp", "Pick Up Supplies").target().queues(),
+            C::DropOffSupplies => Row::new("Drop", "Drop Off Supplies").target().queues(),
+            C::AttachToTower => Row::new("Attach", "Attach to Tower").target().queues(),
+            C::ScheduleDeliveries => Row::new("Sched.", "Schedule Deliveries").target(),
+        }
+    }
+}
+
+/// The label of a Shrine's, Prayer-mobile's or Radar Station's cast (`PanelCommand::Cast`).
+fn cast_label(ability: AreaAbility) -> &'static str {
+    match ability {
+        AreaAbility::HealthRegeneration => "Health",
+        AreaAbility::EnergyRegeneration => "Energy",
+        AreaAbility::Inspire => "Insp.",
+        AreaAbility::Suppress => "Suppr.",
+        AreaAbility::Scan => "Scan",
+    }
+}
+
+/// The name of the toggle of a tank that lays `lays`' patches (`PanelCommand::Toggle`), the design's:
+/// `factions/syndicate/units/shadebringer.md`: its two toggleable abilities, Sludge and Cover.
+fn toggle_name(lays: PatchKind) -> &'static str {
+    match lays {
+        PatchKind::Sludge => "Sludge",
+        PatchKind::Smoke => "Cover",
+    }
+}
+
+/// The label of a kind's button (`PanelCommand::KindMenu`), and of an Altar's state tile
+/// (`PanelCommand::AugmentState`): a placeholder for the icon of its augments.
+fn kind_label(kind: RecruitKind) -> &'static str {
+    match kind {
+        RecruitKind::Plain => "Plain",
+        RecruitKind::Constitution => "Const.",
+        RecruitKind::Metabolism => "Metab.",
+        RecruitKind::Both => "Both",
+    }
+}
+
+/// The label of a Temple's key (`PanelCommand::Research`): a placeholder for the icon of its technology,
+/// its line's initials and its level.
+fn tech_label(tech: Tech) -> &'static str {
+    match tech {
+        Tech::EnhancedConstitutionL1 => "EC L1",
+        Tech::EnhancedConstitutionL2 => "EC L2",
+        Tech::ImprovedMetabolismL1 => "IM L1",
+        Tech::ImprovedMetabolismL2 => "IM L2",
+    }
+}
+
+/// The name of an Altar's state tile (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] >
+/// AugmentMenu[UnitType]`).
+fn state_name(kind: RecruitKind) -> &'static str {
+    match kind {
+        RecruitKind::Plain => "Unaugmented",
+        RecruitKind::Constitution => "Enhanced Constitution only",
+        RecruitKind::Metabolism => "Improved Metabolism only",
+        RecruitKind::Both => "Fully augmented",
+    }
+}
+
+/// The label of an Altar's order (`PanelCommand::Augment`): a placeholder for the icon of the Augmentation it
+/// applies, as a kind's button shows its augments.
+fn order_label(order: AugmentOrder) -> &'static str {
+    match order {
+        AugmentOrder::EnhancedConstitution => "Const.",
+        AugmentOrder::ImprovedMetabolism => "Metab.",
+        AugmentOrder::Both => "Both",
+    }
+}
+
+/// The name of an Altar's order (`factions/cults/augmentation.md > Altar > Augmentation Orders`): the Augmentation's
+/// (`AugmentOrder::name`), Both's said in full, `Both Augmentations` (placeholder wording), as the hint names a button
+/// more fully than its label does.
+fn order_name(order: AugmentOrder) -> &'static str {
+    match order {
+        AugmentOrder::Both => "Both Augmentations",
+        _ => order.name(),
+    }
+}
