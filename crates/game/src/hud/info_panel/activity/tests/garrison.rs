@@ -6,7 +6,7 @@ use super::*;
 
 const GARRISON: ObjectId = ObjectId(1);
 
-/// Plan §N2's "the occupants in the InfoPanel": player 1's Garrison (1) at tiles (6, 4) to (7, 5), its door on side B
+/// The occupants in the InfoPanel: player 1's Garrison (1) at tiles (6, 4) to (7, 5), its door on side B
 /// facing west, shows how many are inside of its 4, and its occupants kind by kind, in the order it takes them in (a
 /// Recruit, then Militants, then a Gunner): two Militants and a Gunner gone in; nothing but the count while it is
 /// empty, before and after an Eject All.

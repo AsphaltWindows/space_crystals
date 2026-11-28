@@ -250,14 +250,10 @@ impl Selection {
     }
 
     /// The type object `id` groups as changed in place, to `ty`: its kind (`SimEvent::KindChanged`: a Beacon warping in
-    /// a
-    /// building; a mode toggle's press), or whether it is finished (a building that completes joins the finished
-    /// group). It
-    /// stays selected, with the same id, in its new type's group. An ActiveGroup that it leaves empty gives way to its
-    /// new
-    /// group (`> Selection > ActiveGroup > When the ActiveGroup disappears`); otherwise the ActiveGroup stays. Says
-    /// whether
-    /// anything changed.
+    /// a building; a mode toggle's press), or whether it is finished (a building that completes joins the finished
+    /// group). It stays selected, with the same id, in its new type's group. An ActiveGroup that it leaves empty gives
+    /// way to its new group (`> Selection > ActiveGroup > When the ActiveGroup disappears`); otherwise the ActiveGroup
+    /// stays. Says whether anything changed.
     pub fn set_type(&mut self, id: ObjectId, ty: GroupType) -> bool {
         let Some(member) = self.members.get_mut(&id) else {
             return false;
@@ -387,8 +383,8 @@ impl ControlState {
     }
 
     /// [`ControlState::retain`], but that the control groups also keep the objects `off_map`: the player's units inside
-    /// a
-    /// Tunnel Network (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`): a unit that enters stays in its
+    /// a Tunnel Network (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`): a unit that enters stays in
+    /// its
     /// control groups (a recall selects only the members on the map), but leaves the selection by entering a building,
     /// transport or tunnel (`> Selection`).
     pub fn retain_on_map(

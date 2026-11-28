@@ -56,7 +56,7 @@ fn chord(app: &mut App, modifiers: &[KeyCode], key: KeyCode) {
     app.update();
 }
 
-/// F11 (or Alt+Enter): it becomes a window; again: full screen. Both keys switch
+/// A press of F11 (or Alt+Enter) makes full screen a window, and another makes it full screen again. Both keys switch
 /// the window there and back; it leaves full screen centred, at the size it had as a window before (here 1000 × 700,
 /// whatever full screen made of it), and Enter alone does nothing.
 #[test]

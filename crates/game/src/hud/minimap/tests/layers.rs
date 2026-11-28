@@ -96,8 +96,8 @@ fn scouted() -> TestSim {
     sim
 }
 
-/// Change 0415's Verification: "Enemy units appear only where you currently see; a remembered enemy building stays as
-/// last seen in Explored areas; unexplored areas are black". With the fog on, as player 1 sees [`scouted`]: the tiles
+/// Enemy units appear only where the player currently sees; a remembered enemy building stays as
+/// last seen in Explored areas; unexplored areas are black. With the fog on, as player 1 sees [`scouted`]: the tiles
 /// nobody of theirs saw black, the Generator on them too; their scout in their colour, the ground it sees as it is
 /// (the water too) with player 2's Peacekeeper on it in player 2's colour; the ground it saw dimmed, with the Barracks
 /// as remembered, dimmed in player 2's colour, and the patch in the neutral one, but not the Peacekeeper that stands
@@ -168,7 +168,7 @@ fn the_fog_shows_on_the_minimap_as_on_the_map() {
     );
 }
 
-/// "Space Crystal patches and other neutral objects in a neutral colour", and with the fog off (F3, `--no-fog`)
+/// Space Crystal patches and other neutral objects show in a neutral colour, and with the fog off (F3, `--no-fog`)
 /// everything as it is: every tile as Visible ground, every object in its owner's colour, the Generator and the
 /// Peacekeeper by the Barracks too, and no record.
 #[test]
@@ -208,8 +208,8 @@ fn hideout() -> TestSim {
     sim
 }
 
-/// "Hidden objects (e.g. underground, cloaked) don't appear for players who can't see them": player 2's Hideout,
-/// hidden from player 1 (plan decision T32), never shows on player 1's minimap, though its tiles are Visible to them,
+/// Hidden objects (e.g. underground, cloaked) don't appear for players who can't see them: player 2's Hideout,
+/// hidden from player 1, never shows on player 1's minimap, though its tiles are Visible to them,
 /// and they keep no record of it; player 2's minimap shows it in their colour.
 #[test]
 fn a_hidden_object_never_shows() {

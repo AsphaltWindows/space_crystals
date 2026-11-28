@@ -14,7 +14,7 @@ pub const KIND: ClientKind = ClientKind {
     template: syndicate::tunnel::TEMPLATE,
 };
 
-/// A Tunnel's label by tier (slice M4-A, `factions/syndicate/tunnels.md > Tunnel > Tiers`): "T1" to "T3".
+/// A Tunnel's label by tier (`factions/syndicate/tunnels.md > Tunnel > Tiers`): `T1` to `T3`.
 const TIER_LABELS: [&str; 3] = ["T1", "T2", "T3"];
 
 /// The label of a Tunnel at `tier` ([`TIER_LABELS`]); the type's own for a tier the table hasn't.

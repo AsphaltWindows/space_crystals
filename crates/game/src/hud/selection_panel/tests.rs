@@ -55,7 +55,7 @@ fn only_the_active_groups_portraits_are_highlighted() {
 
 /// `systems/controls/hud.md > SelectionPanel`: the portraits come group by group,
 /// and Tab and Shift-Tab make the groups active in that order, wrapping around. Patches stand in for the Ungroupable
-/// own structures that don't exist yet (a resource is never selected with other objects, 0048).
+/// own structures that don't exist yet (a resource is never selected with other objects).
 #[test]
 fn tab_and_shift_tab_follow_the_order_of_the_portraits() {
     let patch = ObjectKind::CrystalPatch;
@@ -113,7 +113,7 @@ fn the_count_of_hidden_portraits_is_highlighted_when_it_hides_the_active_group()
     );
 }
 
-/// Design: 2 finished Bio Portals and 1 warping in, two groups; the unfinished one's portrait comes after
+/// 2 finished Bio Portals and 1 warping in, two groups; the unfinished one's portrait comes after
 /// the finished ones' and is marked, and Tab highlights it alone.
 #[test]
 fn an_unfinished_buildings_portrait_comes_in_a_group_of_its_own() {

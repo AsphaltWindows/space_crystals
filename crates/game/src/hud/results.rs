@@ -1,6 +1,6 @@
-//! The results screen (`core/game_rules.md > End of Game > Defeated before the end (no team left)`): a player defeated
-//! while the game continues and who has no undefeated allies (e.g. in a free-for-all of 3 or more) leaves to a results
-//! screen and stops watching; the game goes on for the others.
+//! The results screen (`core/game_rules.md > End of Game > Defeated before the end (no team left)`): a player whose
+//! side is all defeated while the game continues leaves for this screen and stops watching; the game goes on for
+//! the others.
 //!
 //! - **Who** ([`has_left`]): a player whose whole side, they and their allies (`Sim::allies`), was defeated while the
 //!   game went on. They left in the tick the last of their side fell, and stay on the results screen from then on,
@@ -225,8 +225,8 @@ fn show_results_screen(
 mod tests {
     use super::*;
 
-    /// without teams: a player defeated while the game goes on leaves at once; one defeated in the game's
-    /// last tick (the draw of among them) never left.
+    /// Without teams: a player defeated while the game goes on leaves at once; one defeated in the game's
+    /// last tick (a draw among them) never left.
     #[test]
     fn a_player_without_allies_leaves_when_defeated_before_the_end() {
         assert!(left_the_game(100, [], None), "the game goes on");

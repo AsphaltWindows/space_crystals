@@ -264,8 +264,8 @@ impl Selectables {
 
     /// The object a click at the view point `view` targets (`systems/controls/interface.md > CursorTarget`): as
     /// [`Selectables::at`] picks, among the objects the player may select and the records it may only target
-    /// (remembered
-    /// structures and objects can be targeted by right-click and by targeted commands, but are still not selectable).
+    /// (remembered structures and objects can be targeted by right-click and by targeted commands, but are still not
+    /// selectable).
     pub fn target_at(&self, view: Vec2) -> Option<&Selectable> {
         pick(self.objects.iter().chain(&self.targets), view, self.slop)
     }
@@ -294,9 +294,8 @@ impl Selectables {
     }
 
     /// `> MapClickSelection > Ctrl-click`: the own objects of type `group` currently on screen, the world view
-    /// `visible`
-    /// (view space): own buildings as own units (`> MapClickSelection > Own buildings too`), and of that type by the
-    /// SelectionGroup rule, so an unfinished building is of another type than the finished ones of its kind
+    /// `visible` (view space): own buildings as own units (`> MapClickSelection > Own buildings too`), and of that type
+    /// by the SelectionGroup rule, so an unfinished building is of another type than the finished ones of its kind
     /// ([`GroupType`]). Placeholder bound, unspecified: an object counts as on screen while any part of its drawn box
     /// is.
     pub fn own_on_screen(&self, group: GroupType, visible: Rect) -> Vec<ObjectId> {

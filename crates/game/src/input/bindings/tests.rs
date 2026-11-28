@@ -449,7 +449,7 @@ fn f11_and_alt_enter_toggle_full_screen_everywhere_and_f10_is_the_games() {
     assert_eq!(press(Editor, KeyCode::F10, Modifiers::NONE), None);
 }
 
-/// Design: Space jumps to the latest alert in the game (a game, a play-test and a replay's playback,
+/// Space jumps to the latest alert in the game (a game, a play-test and a replay's playback,
 /// whose input context is the game's) and is nothing in the editor; the replay's pause, a placeholder
 /// that had Space, is K in the game, where nothing else has it, while K stays the editor's slope tint.
 #[test]

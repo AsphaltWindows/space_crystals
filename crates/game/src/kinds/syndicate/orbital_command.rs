@@ -1,7 +1,7 @@
 //! The Orbital Command (`factions/syndicate/structures/orbital_command.md`): an underground expansion,
 //! drawn as the Hideout is, an outline that only its owner sees (`crate::object_render`). No Tunnel
-//! builds one yet: the ExpandMenu holds its slot with a placeholder (`Planned`), and brings what it does
-//! for the Prism (`factions/syndicate/structures/orbital_command.md`). Until then it has no panel: a
+//! builds one yet: the ExpandMenu holds its slot with a placeholder (`Planned`), and what it does
+//! for the Prism (`factions/syndicate/structures/orbital_command.md`) is still to come. Until then it has no panel: a
 //! debug spawn's, selected, shows its InfoPanel alone. Its label is its placeholder's, "OC"
 //! (`Planned::label`), which it takes into the game.
 

@@ -24,10 +24,9 @@ super::tunables! {
     double_tap_seconds: f64 = 0.4,
 
     /// `systems/controls/interface.md > AwaitingTarget > Dragging while targeting`: while a target is awaited, a press
-    /// of
-    /// the Select action that moves at most this far (logical pixels) before its release is a targeting click, at the
-    /// press
-    /// point; one that moves further is a drag, which does nothing. The normal drag threshold
+    /// of the Select action that moves at most this far (logical pixels) before its release is a targeting click, at
+    /// the
+    /// press point; one that moves further is a drag, which does nothing. The normal drag threshold
     /// ([`InputTuning::drag_threshold_px`]) applies everywhere else. A placeholder, half a tile: the one value to tune.
     targeting_click_allowance_px: f32 = 16.0,
 

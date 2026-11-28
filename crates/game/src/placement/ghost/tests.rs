@@ -73,10 +73,10 @@ fn side_letters_follow_the_turns() {
     assert!(north.y < plain.center().y && east.x > plain.center().x);
 }
 
-/// Design change 0390's Verification: "Place a Cults Armory: an inward arrow shows on side B and an outward arrow on
-/// side C. Rotating the ghost turns the arrows with it." The Recruits' ghost of an Armory (3 × 2, ABAC) has B to the
+/// Placing a Cults Armory shows an inward arrow on side B and an outward arrow on side C, and rotating the ghost turns
+/// the arrows with it. The Recruits' ghost of an Armory (3 × 2, ABAC) has B to the
 /// east and C to the west; turned clockwise as the player turns it, B to the south and C to the north; flipped, B to
-/// the west. "A Garrison ghost shows one two-way arrow", on its side B, the west. The mesh draws them: a head and a
+/// the west. A Garrison ghost shows one two-way arrow, on its side B, the west. The mesh draws them: a head and a
 /// shaft each (`crate::door_arrows`), after the Armory's 6 tiles and 10 tile edges.
 #[test]
 fn the_ghost_shows_its_door_arrows_as_it_turns() {
@@ -121,9 +121,9 @@ fn the_mesh_lies_on_the_terrain() {
     assert_eq!(ghost_mesh(&map, &sloped).vertex_count(), 3 * 4 + 4 * 3 + 8 * 4);
 }
 
-/// On the Warp In ghost, like any tile that breaks a rule. The Beacon's own sight always covers its
-/// footprint (4 grid units; the farthest tile's centre is about 2.1 away), so a game never shows it: the
-/// sim's `a_warp_in_needs_every_tile_visible` checks the rule itself.
+/// On the Warp In ghost, a tile that isn't Visible is red, like any tile that breaks a rule.
+/// The Beacon's own sight always covers its footprint (4 grid units; the farthest tile's centre is about 2.1 away),
+/// so a game never shows it: the sim's `a_warp_in_needs_every_tile_visible` checks the rule itself.
 #[test]
 fn a_warp_in_ghost_shows_a_tile_out_of_sight_red() {
     let warp_in = Placing::warp_in(ObjectId(1), ObjectKind::RoboPortal);
@@ -157,7 +157,7 @@ fn a_warp_in_ghosts_tag_clears_the_beacons() {
 }
 
 /// [`check_now`] asks each builder's own check: a Warp In the Beacon's (`Sim::warp_in_check`); the Drones' the one of
-/// the Drone the click would go to (`Sim::deploy_check`, design changes 0120 and 0125). Drone 3 is ordered to deploy
+/// the Drone the click would go to (`Sim::deploy_check`). Drone 3 is ordered to deploy
 /// at `site`: a plain click there would go to it again and replace its order, green; a Shift-click to Drone 4, the
 /// next without a Deploy, red over Drone 3's site; with Drone 4's Deploy sent but not yet applied (`unsent`), to none
 /// of them, the ghost asking for the first one, its site reserved. Nothing for a selection whose ActiveGroup isn't

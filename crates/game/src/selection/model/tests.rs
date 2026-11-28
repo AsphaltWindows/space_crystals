@@ -60,8 +60,9 @@ fn cycling_wraps_around_both_ways() {
 
 /// `systems/controls/selection.md > Selection > ActiveGroup > When the ActiveGroup disappears`: the
 /// ActiveGroup stays while it has members, whatever the other groups do; when its last member leaves the
-/// selection The groups in their order: the patch, the Peacekeepers, the Guards and the Peacekeepers
-/// (Shielded).
+/// selection, the next group in Tab order becomes active (the group after it in the SelectionPanel, wrapping around
+/// to the first), and with no group left the selection is empty. The groups in their order: the patch, the
+/// Peacekeepers, the Guards and the Peacekeepers (Shielded).
 #[test]
 fn the_active_group_stays_while_it_has_members() {
     let shielded = ObjectKind::PeacekeeperShielded;
@@ -173,7 +174,7 @@ fn a_kind_change_keeps_the_object_selected_in_its_new_group() {
     assert_eq!(state.selection.ids().collect::<Vec<_>>(), [id(1), id(2)]);
 }
 
-/// Design (`systems/controls/selection.md > SelectionGroup > Unfinished buildings form their own group`):
+/// `systems/controls/selection.md > SelectionGroup > Unfinished buildings form their own group`:
 /// a building under construction or transformation groups apart from the finished ones of its type, in a
 /// group after theirs; Ungroupable types still split by instance. 2 finished Bio Portals and 1 warping
 /// in: two groups, Tab between them.

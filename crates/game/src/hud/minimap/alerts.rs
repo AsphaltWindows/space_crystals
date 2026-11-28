@@ -1,26 +1,25 @@
-//! The minimap's alerts (`systems/controls/hud.md > Minimap > Alerts`, slice M5-MM2, design change 0443): when "one of
-//! the player's units or buildings **takes damage while it is off screen** (outside the camera's view)", "a red ping on
-//! the minimap at that spot: a ring that shrinks and fades over about 2 s (placeholder). No text and no sound."
+//! The minimap's alerts (`systems/controls/hud.md > Minimap > Alerts`): when one of the player's units or buildings
+//! takes damage while it is off screen (outside the camera's view), a red ping shows on the minimap at that spot: a
+//! ring that shrinks and fades over about 2 s (placeholder), with no text and no sound.
 //!
 //! - **What pings** ([`take_alerts`]): a `SimEvent::Hit` of the frame on an object of the player the minimap shows, as
 //!   that player perceives the frame's events (`crate::viewer_events`: the owner always perceives a hit on their own
-//!   object). Placeholder (not in the design: it says "takes damage" alone): whoever's the attack, an ally's or the
+//!   object). Placeholder (not in the design: it says taking damage alone): whoever's the attack, an ally's or the
 //!   player's own included; and placeholder (likewise): a hit that only takes Shields counts too. Where: the object's
 //!   position now, or for one the hit killed, where it died (its `SimEvent::Died` of the same frame). A crush pings
-//!   nothing (design change 0453: "**A crush gives no alert** [...] (a crush is not damage)"): it is a
-//!   `SimEvent::Crushed`, with no Hit.
+//!   nothing, since a crush is not damage: it is a `SimEvent::Crushed`, with no Hit.
 //! - **Off screen**: outside the ground the world view shows ([`super::viewed_ground`]), the rectangle the camera's
 //!   outline shows on the minimap, so that the two agree: a hit inside the outline never pings.
-//! - **How often** ([`MinimapAlerts::alert`]): "at most one ping per area every 10 s (placeholder; an area: within
-//!   about 8 grid units of an earlier ping still in its 10 s)": a hit within `FeedbackTuning::ping_area_gu` of a ping
+//! - **How often** ([`MinimapAlerts::alert`]): at most one ping per area every 10 s (placeholder; an area is within
+//!   about 8 grid units of an earlier ping still in its 10 s): a hit within `FeedbackTuning::ping_area_gu` of a ping
 //!   made in the last `ping_throttle_ticks` makes none, though that ping faded long before.
 //! - **Whose**: each ping is the player's the minimap showed as it was made, and shows only to them, as the fog does:
 //!   after the debug switch, F2 (a replay's too), the other player's hits ping, and Space goes to their latest.
 //! - **Drawn** ([`place_pings`]): a UI node's round border over the minimap's image ([`PingRing`]), as the camera's
 //!   outline is, sized and faded by its age in sim ticks as drawn (`crate::combat_effects::age`, [`ring_at`]), so that
 //!   QA's held ticks show it exactly, and gone after `FeedbackTuning::ping_ticks`.
-//! - **Space** ([`jump_to_alert`]): "Jump to the latest alert: **Space** ... centres the camera on the **latest**
-//!   alert's spot (snap, as Centering ...)" (`core/camera.md > Window Mode > Centering`). A reading: the latest ping
+//! - **Space** ([`jump_to_alert`]): centres the camera on the latest alert's spot, as a snap
+//!   (`core/camera.md > Window Mode > Centering`). A reading: the latest ping
 //!   made, faded or not (not the latest hit, which the throttle may have kept from pinging); nothing before the first.
 //! - **A new sim** (a restart, a play-test) has none: they belong to the sim's generation (`SimRes::generation`).
 //!
@@ -281,7 +280,8 @@ pub(super) fn place_pings(
     }
 }
 
-/// `systems/controls/hud.md > Minimap > Alerts` (`core/camera.md > Window Mode > Centering`): on its
+/// `systems/controls/hud.md > Minimap > Alerts`: jump to the latest alert, centring the camera on its spot as a snap
+/// (`core/camera.md > Window Mode > Centering`): on its
 /// [`drawn_position`], kept on the map afterwards as every view is (`crate::camera`). Nothing before the
 /// first ping, outside the game modes, or while the results screen covers the HUD
 /// (`super::super::results`).

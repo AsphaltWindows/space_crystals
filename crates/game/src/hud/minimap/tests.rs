@@ -32,7 +32,7 @@ fn content(size: SurfaceSize) -> Rect {
     section_rect(HudSection::Minimap, surface).inflate(-inset)
 }
 
-/// The Director's decision for slice M5-MM: "the map is letterboxed in the square panel, aspect kept". Every map
+/// The map is letterboxed in the square panel, its aspect kept. Every map
 /// fills the content box along its longer side, keeps its aspect to a pixel, and is centred, on whole pixels with one
 /// texel each: a square map the whole box, `playtest.json`'s 64 × 48 with bars above and below, a tall map with bars
 /// at the sides.
@@ -122,7 +122,7 @@ fn at_twice_the_scale_the_image_has_twice_the_texels() {
     assert!(two.area.min.distance(one.area.min) <= 0.71);
 }
 
-/// "The camera's view as a rectangle outline": the world view's extent ([`view_rect`], as the camera has it) around
+/// The camera's view as a rectangle outline: the world view's extent ([`view_rect`], as the camera has it) around
 /// the ground point at its centre, at the game's scale and at the editor's zoom 2, twice as large; snapped to whole
 /// pixels, each corner within half a pixel of the view's own corners on the panel. Near the map's corner the view goes
 /// past the map, and the rectangle is cut to the map area, all four sides showing.

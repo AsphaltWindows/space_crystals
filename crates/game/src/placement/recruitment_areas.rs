@@ -392,7 +392,7 @@ fn label_at(map: &Map, footprint: &Placement) -> Vec3 {
 /// The point of the ground under the Effectiveness label of a Hall's ghost on `footprint` (space units):
 /// north of the footprint, between it and the area's edge; south of it, as far, where that point would be
 /// off the map, which the view never shows (the camera stays over the map, `crate::camera`): a Hall flush
-/// against the north edge or a tile from it, which lets be placed. **Placeholder (not in the design:
+/// against the north edge or a tile from it, which may be placed. **Placeholder (not in the design:
 /// where the Effectiveness shows)**, as [`LABEL_NORTH_GU`].
 fn label_ground(footprint: &Placement) -> Vec2 {
     let center = footprint.center();

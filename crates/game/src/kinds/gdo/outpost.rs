@@ -1,5 +1,5 @@
 //! The Outpost (`factions/gdo/structures/outpost.md`): a structure, labelled "OT", the first and last
-//! letters of its one-word name, with no panel yet. Nothing makes one until whose Prospector deploys into
+//! letters of its one-word name, with no panel yet. Nothing makes one yet: the Prospector will deploy into
 //! it.
 
 use crate::command_ui::interface::templates::PanelTemplate;

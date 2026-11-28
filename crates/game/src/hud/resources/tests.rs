@@ -17,9 +17,8 @@ fn texts(sim: &Sim, player: PlayerId) -> Vec<String> {
         .collect()
 }
 
-/// `factions/gdo/overview.md > DisplayHud` on the starting base of `factions/gdo/economy.md > Starting Conditions`
-/// (design change 0090's first verification: "Power 21/30"; Supplies 1),
-/// then with a Barracks before any Generator (its second: "51/30", in red). The banks start at the Starting
+/// `factions/gdo/overview.md > DisplayHud` on the starting base of `factions/gdo/economy.md > Starting Conditions`:
+/// Power 21/30 and Supplies 1, then with a Barracks before any Generator 51/30, in red. The banks start at the Starting
 /// Conditions' 100 Space Crystals.
 #[test]
 fn the_gdo_bar_reads_the_banks_power_and_unit_control() {
@@ -52,7 +51,7 @@ fn the_gdo_bar_reads_the_banks_power_and_unit_control() {
     );
 }
 
-/// Power exactly used up isn't in the red (design change 0090: red "when used exceeds available"), and a player
+/// Power exactly used up isn't in the red (it is red when used exceeds available), and a player
 /// without structures has nothing: 0/0.
 #[test]
 fn power_is_red_only_when_consumption_exceeds_generation() {
@@ -74,10 +73,10 @@ fn power_is_red_only_when_consumption_exceeds_generation() {
 }
 
 /// `factions/colonists/overview.md > DisplayHud` on the Colonists' starting base
-/// (`factions/colonists/economy.md > Starting Conditions`; the plan's acceptance for slice M3-C: "Space
-/// Crystals 100 ... Beacon Capacity 4/10", in ASCII): the four banks, the refined ones at 0, and Beacon Capacity
+/// (`factions/colonists/economy.md > Starting Conditions`; Space Crystals 100, Beacon Capacity 4/10, in ASCII): the
+/// four banks, the refined ones at 0, and Beacon Capacity
 /// as used / available, with no Power. The refined banks show what `SetResources` sets, the capacity follows the
-/// Drones in production and not those only queued (design change 0143, answering Q0041 point 1), and over
+/// Drones in production and not those only queued, and over
 /// capacity it shows in red.
 #[test]
 fn the_colonists_bar_reads_their_banks_and_beacon_capacity() {
@@ -196,8 +195,8 @@ fn the_syndicate_bar_reads_their_banks_and_tunnel_space() {
 
 /// `factions/cults/overview.md > DisplayHud`: Space Crystals, and Unit Control as used / available
 /// (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`). A Recruitment Hall on open Plane
-/// provides 20; two map Recruits, no Hall's, are orphaned points (design change 0344: "Recruits no Hall produced
-/// (custom maps, debug) are orphans from the start"), and the Hall's Recruits count from the start of their production.
+/// provides 20; two map Recruits, no Hall's, are orphaned points (Recruits no Hall produced are orphans from the
+/// start), and the Hall's Recruits count from the start of their production.
 /// The Hall lost (a Storage keeps the player in the game), its capacity goes, and so does its
 /// Recruit in production, while the one out stays, over capacity and not in red. A player not in the game shows
 /// nothing.
@@ -239,8 +238,8 @@ fn the_cults_bar_reads_their_bank_and_unit_control() {
     assert!(texts(t.sim(), PlayerId(3)).is_empty());
 }
 
-/// Design change 0342's Verification: "At 19/20 with a Recruit in production, the HUD shows 20/20". A Hall on open
-/// Plane has made 19 Recruits by tick 3648, when its 20th starts: the bar reads 20/20, as it does once that one is out.
+/// A Hall on open Plane has made 19 Recruits by tick 3648, when its 20th starts: at 19/20 with a Recruit in
+/// production the HUD shows 20/20, and the bar reads 20/20, as it does once that one is out.
 #[test]
 fn at_19_with_a_recruit_in_production_the_bar_reads_20_of_20() {
     let recruits = |t: &sc_sim::testing::TestSim| t.sim().objects().filter(|o| o.kind == ObjectKind::Recruit).count();

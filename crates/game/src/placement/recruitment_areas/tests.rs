@@ -52,9 +52,9 @@ fn field() -> TestSim {
     t
 }
 
-/// Design: the sites first, in the order they started, then the ghosts in the order they were placed
-/// (`sc_sim::PendingBuild::group`), not their workers' (the sim lists the ghosts by worker); those of the
-/// Recruits the click replaces don't count.
+/// The preview treats own pending Halls as claimants: the sites first, in the order they started, then the ghosts in
+/// the order they were placed (`sc_sim::PendingBuild::group`), not their workers' (the sim lists the ghosts by
+/// worker); those of the Recruits the click replaces don't count.
 #[test]
 fn the_pending_halls_claim_in_their_order_of_placement() {
     let mut t = field();

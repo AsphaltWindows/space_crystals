@@ -81,7 +81,7 @@ fn structures_show_their_owner_only_to_other_players() {
     assert_eq!(panel(&sim, P1, 6), content("Generator", &["Player 2", "HP 350 / 350"]));
 }
 
-/// Design change 0099 (`factions/gdo/economy.md > ExtractionPlate > InfoPanel`) as 0155 limits it: a plate shows
+/// `factions/gdo/economy.md > ExtractionPlate > InfoPanel`: a plate shows
 /// the remaining crystals of the patch under it to its owner only; anyone else gets the reduced panel of another
 /// player's structure, name, owner and HP, and so does everyone for a neutral plate, which nobody owns. One on
 /// bare ground has none to show. An uncovered patch (10, a debug spawn) shows its count to everyone, as before
@@ -229,7 +229,7 @@ fn a_warp_in_shows_its_new_type_and_its_maximum_so_far() {
     );
 }
 
-/// `systems/combat.md > Shields > Display` next to the HP line, for an object that has Shields, rounded
+/// `systems/combat.md > Shields > Display`: an object that has Shields shows them next to the HP line, rounded
 /// up as the HP are; one without (a Peacekeeper) shows none. Player 1's Sabre Legionnaire (1), its
 /// Shields at 2.25 of 10 (a saved state edited), and player 2's Peacekeeper (2).
 #[test]
@@ -279,7 +279,7 @@ fn a_unit_with_an_energy_pool_shows_its_energy_under_its_hp() {
 }
 
 /// A Laser Battery's energy pool is its battery charge (`factions/syndicate/units/laser_battery.md > Battery`):
-/// its line reads "Battery 100 / 100", the Disciple's still "Energy".
+/// its line reads `Battery 100 / 100`, the Disciple's still `Energy`.
 #[test]
 fn a_laser_batterys_energy_line_is_its_battery() {
     let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))

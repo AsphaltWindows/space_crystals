@@ -3,9 +3,9 @@
 //! (`core/vision.md > VisibilityState`, `crate::fog::Sight::tile_states`); and over that what the local player is
 //! shown of the objects ([`marks`]). [`paint`] puts them together.
 //!
-//! - **Terrain** "in simplified colours": each tile flat, in the colour the terrain mesh shades its faces from
+//! - **Terrain** in simplified colours: each tile flat, in the colour the terrain mesh shades its faces from
 //!   (`crate::map_render::tile_base_color`: its look, lightened by its height, rock on a cliff face).
-//! - **The fog**, without the main map's soft edges: an Unexplored tile black ("fully black", `core/vision.md >
+//! - **The fog**, without the main map's soft edges: an Unexplored tile fully black (`core/vision.md >
 //!   Unexplored`), an Explored one dimmed as the fog layer dims the terrain ([`KEPT`] of its colour in linear light,
 //!   `crate::fog::EXPLORED_ALPHA`), a Visible one as it is.
 //! - **The objects** ([`marks`]), by the predicates the main map's views ask ([`Sight`]), never by reading the sim's
@@ -13,11 +13,10 @@
 //!   last-known state, dimmed as the main map's records are (`Sight::remembered`, `crate::object_render::remembered`);
 //!   then the live objects the player sees (`Sight::sees`: their own, and the others on Visible tiles; never an
 //!   object hidden from them, which no record is taken of either, `sc_sim::vision::hidden`). A structure or a map
-//!   resource is its footprint ("buildings as larger squares (their footprint at minimap scale)"), a unit a dot
-//!   ("units as small dots"), at its position on the map (`Object::map_pos`: an air unit past the edge at the edge);
-//!   each in its owner's colour, map resources and objects without an owner in the neutral one
-//!   (`crate::object_render::player_color`). Records go first, then map resources, structures over them (a plate
-//!   over its patch), and units on top.
+//!   resource is its footprint (at minimap scale), a unit a small dot, at its position on the map (`Object::map_pos`:
+//!   an air unit past the edge at the edge); each in its owner's colour, map resources and objects without an owner in
+//!   the neutral one (`crate::object_render::player_color`). Records go first, then map resources, structures over
+//!   them (a plate over its patch), and units on top.
 
 use bevy::prelude::*;
 use sc_sim::{Category, Map, Object, ObjectKind, Placement, PlayerId, SU_PER_GU, Sim, TilePos, VisibilityState};

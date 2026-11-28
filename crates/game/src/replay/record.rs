@@ -11,7 +11,7 @@
 //! recording is written once more and stops.
 //!
 //! **A restarted game** (the playtest menu's Restart, `crate::playtest_menu`) keeps its own replay, the
-//! Director's call on the restart writes the game's recording one last time, with a checkpoint of its
+//! Director's call: the restart writes the game's recording one last time, with a checkpoint of its
 //! last tick ([`Recorder::close`]), and records the new game from its tick 0 to a file of its own
 //! ([`RecordingNames::restart_path`]): beside `--record`'s file, numbered (`game.json`,
 //! `game.restart1.json`, `game.restart2.json`, …), or by default a new `replays/<UTC time>_<map>.json`.

@@ -34,7 +34,7 @@ use crate::viewer_events::ViewerEvents;
 /// as now (`ControlState::set_type`), so the panels show its new group: the group its members joined
 /// becomes the ActiveGroup if theirs is gone; and the ActiveGroup whose last member left gives way to the
 /// next group in Tab order. The type a mode toggle pressed for the next tick switches it to counts as its
-/// type from the press (design: `PendingCommands::kind_of`, which `ControlState::toggle` took at the
+/// type from the press (`PendingCommands::kind_of`, which `ControlState::toggle` took at the
 /// press), so that the selection keeps it until the sim has it too. A replaced sim (`SimRes::generation`)
 /// starts every ControlState over, because its ids name other objects.
 pub(super) fn sync_control_states(

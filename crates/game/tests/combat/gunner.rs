@@ -1,5 +1,5 @@
-//! The Gunner's shots (`factions/cults/units/gunner.md > AttackAttributes`): visually
-//! still an instant gunshot: tracers, each drawn to the spot its TailDisjointed attack locked (`SimEvent::Attacked`,
+//! The Gunner's shots (`factions/cults/units/gunner.md > AttackAttributes`): tracers, each drawn to the spot its
+//! TailDisjointed attack locked (`SimEvent::Attacked`,
 //! `SimEvent::Missed`), so that a miss shows where the shot went; and the `Target too close` of an Attack Ground it
 //! can't carry out (`SimEvent::LocationTooClose`).
 

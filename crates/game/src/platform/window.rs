@@ -1,16 +1,18 @@
 //! The game window and the cursor in it: `core/camera.md > Window Mode` and `core/camera.md > Panning >
 //! Arrow keys and screen edge`.
 //!
-//! - **At launch** ([`super::PlatformPlugin::primary_window`]), on the monitor it opens on
-//!   (`MonitorSelection::Current`: winit's guess at creation, the monitor under the mouse on X11; Bevy
-//!   warns at creation that it can't tell the current monitor yet, and leaves the choice to winit).
+//! - **At launch** ([`super::PlatformPlugin::primary_window`]): the game starts in borderless full screen by default,
+//!   on the monitor it opens on (`MonitorSelection::Current`: winit's guess at creation, the monitor under the mouse
+//!   on X11; Bevy warns at creation that it can't tell the current monitor yet, and leaves the choice to winit).
 //!   `--windowed` opens a window instead, and so does every QA run, rendered at its fixed size and scale
 //!   factor for reproducible screenshots (`PlatformPlugin::reproducible`); `--headless` and offscreen
 //!   runs have no window at all.
-//! - **The toggle** ([`toggle_fullscreen`]) ([`InputAction::ToggleFullscreen`]), in every mode of the
-//!   client. The window comes back centred on its monitor, at the size it last had as a window
-//!   ([`WindowedSize`]: the launch's at first).
-//! - **The cursor** ([`confine_cursor`]) Bevy 0.20's `CursorOptions::grab_mode`
+//! - **The toggle** ([`toggle_fullscreen`], [`InputAction::ToggleFullscreen`]): two keys (placeholders) switch between
+//!   full screen and a window, in every mode of the client. The window comes back centred on its monitor, at the size
+//!   it last had as a window ([`WindowedSize`]: the launch's at first).
+//! - **The cursor** ([`confine_cursor`]) stays in the game window while the game is the active window, in full screen
+//!   and in a window alike, and is freed when the game stops being the active window; clicking back into the game
+//!   confines it again. It is Bevy 0.20's `CursorOptions::grab_mode`
 //!   ([`CursorGrabMode::Confined`]), which `bevy_winit` applies when it changes; the focus comes from the
 //!   window's [`WindowFocused`] messages, never from `Window::focused`'s default (true before the system
 //!   ever focused the window). macOS has no confinement: Bevy falls back to none there. Never in QA runs,

@@ -1,6 +1,5 @@
-//! The Tunnel Area display (slices M4-J2 and M4-J3; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area
-//! display`, design changes 0299 and 0300): the selected Tunnels' areas, a Tunnel ghost's rings and their red cells,
-//! and the mesh.
+//! The Tunnel Area display (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`): the selected
+//! Tunnels' areas, a Tunnel ghost's rings and their red cells, and the mesh.
 
 use bevy::math::Vec2;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -92,7 +91,7 @@ fn the_selection_shows_its_own_tunnels_areas_only() {
     assert_eq!(selected_areas(t.sim(), P2, &Selection::new([(enemy, TUNNEL)])).len(), 1);
 }
 
-/// The rings of a Tunnel ghost on open ground (design change 0299: "the would-be Tier 2 and Tier 3 areas"): Tier 2's
+/// The rings of a Tunnel ghost on open ground: Tier 2's
 /// 36 cells around the Tier 1 area's 8 × 8, Tier 3's 44 around Tier 2's 10 × 10, none red. A kind without a tier table
 /// has none.
 #[test]
@@ -114,10 +113,9 @@ fn a_tunnel_ghost_has_a_ring_for_each_later_tier() {
     assert_eq!(rings::rings(&map, ObjectKind::Hideout, footprint(12, 12), all, &[]), []);
 }
 
-/// Design change 0299's verification, "Place a Tunnel near Water: the T3 ring shows red over the Water": Water in the
+/// Water in the
 /// Tier 3 ring is red there only, Mountain in the Tier 2 ring is red in it, and Water in the Tier 1 area is no ring's
-/// (the ghost's own area is red over it: `super::super::ghost_area`). Never-explored ground passes, as on the ghost
-/// ("never-explored tiles pass on the ghost").
+/// (the ghost's own area is red over it: `super::super::ghost_area`). Never-explored ground passes, as on the ghost.
 #[test]
 fn undrillable_ground_the_player_knows_is_red_in_its_ring() {
     let mut rows = vec![".".repeat(32); 32];
@@ -132,7 +130,7 @@ fn undrillable_ground_the_player_knows_is_red_in_its_ring() {
     assert_eq!(unexplored[1].blocked, []);
 }
 
-/// Design are red. A Tunnel 2 tiles from the west edge has its Tier 1 area on the map and both rings off
+/// Off-map cells are red. A Tunnel 2 tiles from the west edge has its Tier 1 area on the map and both rings off
 /// it on that side: Tier 2's column of 10, Tier 3's column of 12 and its two corner cells beyond the
 /// edge. The map's edge shows them, a mark on the west side of each of the 12 tiles of column 0 they lie
 /// across from.
@@ -153,8 +151,8 @@ fn cells_off_the_map_are_red_and_marked_on_its_edge() {
     assert!(edge_marks(&map, &corner).is_superset(&[(t(0, 0), Side::West), (t(0, 0), Side::North)].into()));
 }
 
-/// Design change 0300's verification, "Place a Tunnel next to your own: the future T2/T3 rings show red where they
-/// would overlap it": with an own Tunnel's Tier 1 area touching the ghost's on the east, the Tier 2 ring's east
+/// With an own Tunnel's Tier 1 area touching the ghost's on the east, the future Tier 2 and Tier 3 rings show red where
+/// they would overlap it: the Tier 2 ring's east
 /// column and the Tier 3 ring's are red along that area, and nowhere else.
 #[test]
 fn an_own_tunnels_area_is_red_where_the_rings_would_overlap_it() {
@@ -168,8 +166,8 @@ fn an_own_tunnels_area_is_red_where_the_rings_would_overlap_it() {
 
 /// What the ghost's check counts against the player's own Tunnels (`sc_sim::Sim::build_check`), each of which would
 /// block an upgrade once built (module docs of `rings`): player 1's Tunnel 1 at its Tier 1 area, Tunnel 2, upgrading,
-/// at the Tier 2 area it reserves, the site Agent 5 started (design change 0289 point 3) and the Tier 1
-/// area of Agent 6's pending ghost (0289 point 2); never player 2's Tunnel. The ghosts of the Agent placing don't
+/// at the Tier 2 area it reserves, the site Agent 5 started and the Tier 1
+/// area of Agent 6's pending ghost; never player 2's Tunnel. The ghosts of the Agent placing don't
 /// count while a click without Shift would replace its orders.
 #[test]
 fn the_own_areas_are_those_the_ghosts_check_counts() {

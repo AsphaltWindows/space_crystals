@@ -36,8 +36,9 @@ fn shown(sim: &Sim) -> Vec<String> {
     lines_of(sim, BARRACKS)
 }
 
-/// `core/entities.md > Object Type > InfoPanel` (design change 0105's first verification: "Select your own
-/// Barracks while it's producing. It shows its name, HP, progress, queue length and rally point"). Player 1's
+/// `core/entities.md > Object Type > InfoPanel`: a selected own Barracks that is producing shows its name, HP,
+/// progress,
+/// queue length and rally point. Player 1's
 /// Deployment Center (1) and Barracks (2, at full power) with a Generator (3) flush against its exit side, so the
 /// first Peacekeeper stays in the doorway and the second waits inside at 100%; player 2's
 /// Peacekeeper (4) in sight.
@@ -261,7 +262,7 @@ fn a_tunnel_shows_the_expansion_it_builds_and_its_progress() {
     assert_eq!(shown(t.sim()), Vec::<String>::new(), "cancelled");
 }
 
-/// Slice M4-G (placeholder wording): Player 1's Tunnel (1) upgrades to Tier 2 (480 frames) from tick 1; its line
+/// Placeholder wording: Player 1's Tunnel (1) upgrades to Tier 2 (480 frames) from tick 1; its line
 /// names the tier and the progress, a quarter after 120 frames, until the Tunnel's X cancels it.
 #[test]
 fn a_tunnel_shows_the_tier_it_upgrades_to_and_its_progress() {
@@ -291,13 +292,12 @@ fn a_tunnel_shows_the_tier_it_upgrades_to_and_its_progress() {
     assert_eq!(shown(t.sim()), Vec::<String>::new(), "cancelled");
 }
 
-/// Slice M5-C (placeholder wording; `factions/cults/structures/recruitment_hall.md > RecruitmentHallInstanceState`):
+/// Placeholder wording; `factions/cults/structures/recruitment_hall.md > RecruitmentHallInstanceState`:
 /// player 1's Recruitment Hall in the map's top right corner, its side B open, claims the 49 tiles of its area on the
-/// map (design change 0387: "The part of its 10x10 area beyond the map edge yields **no Recruitable tiles**.
-/// Effectiveness still divides by the full 100"), so 49% and a capacity of 9.8, 9 (design change 0341: "Capacity is
-/// rounded down everywhere"). From its first step its Recruit is in production at 49 tiles a
-/// frame, and counts; out at 392 frames (192 × 100 / 49, rounded up), when its next Recruit starts
-/// at once: the Hall's usage is 2. No queue line: a Hall has none to fill.
+/// map, so 49% and a capacity of 9.8, 9 (the part of its area beyond the map edge yields no Recruitable tiles, but
+/// Effectiveness still divides by the full 100, and capacity is rounded down). From its first step its Recruit is in
+/// production at 49 tiles a frame, and counts; out at 392 frames (192 × 100 / 49, rounded up), when its next Recruit
+/// starts at once: the Hall's usage is 2. No queue line: a Hall has none to fill.
 #[test]
 fn a_recruitment_hall_shows_its_effectiveness_unit_control_and_recruit() {
     let hall = ObjectId(1);

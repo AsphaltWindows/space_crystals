@@ -1,6 +1,7 @@
 //! The Guard (`factions/syndicate/units/guard.md`): a HeavyInfantry's square, the one unit without a
-//! label (the Agent's AG tells their squares apart). Its laser rifle fires a red laser:
-//! (`factions/syndicate/units/README.md`). Its panel is the BasicCombatUnit template.
+//! label (the Agent's AG tells their squares apart). Its laser rifle fires a red laser, as every Syndicate
+//! laser-shooting unit and structure does (`factions/syndicate/units/README.md`). Its panel is the BasicCombatUnit
+//! template.
 
 use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};

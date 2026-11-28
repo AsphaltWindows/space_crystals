@@ -5,17 +5,17 @@
 //!
 //! - **A left press** ([`MinimapPointer::press`]) goes down over the map area (`super::MinimapFrame::contains`) and
 //!   lasts until its button goes up, wherever the cursor goes meanwhile ([`MinimapPress::drag_ground`], kept on the
-//!   map). "Left-click or drag on the minimap: the camera centres on that point (follows the drag)"
-//!   ([`follow_minimap_press`]): at once, as centring snaps (`core/camera.md > Window Mode > Centering`), and the
-//!   camera keeps the view on the map as ever (`crate::camera`'s clamping).
+//!   map). It centres the camera on that point, following the drag ([`follow_minimap_press`]): at once, as centring
+//!   snaps (`core/camera.md > Window Mode > Centering`), and the camera keeps the view on the map as ever
+//!   (`crate::camera`'s clamping).
 //! - **While a target command waits** (`systems/controls/interface.md > AwaitingTarget`), the command flow takes the
 //!   press as its targeting click on that ground point, at the press point and within the click allowance like a
 //!   click on the map (`crate::command_ui`): it marks the press ([`MinimapPress::targets`]), which then moves no
-//!   camera. AwaitingPlacement takes nothing from the minimap (the design: "Building placement (AwaitingPlacement)
-//!   is not possible from the minimap"; the Director's reading: a left-click there centres the camera and never
-//!   places), so there, as in every other state, the press moves the camera.
-//! - **A right-click** ([`MinimapPointer::right_click`]), at its press like the map's: "the selection's right-click
-//!   on that ground point, as a right-click on ground in the main view" (`systems/controls/interface.md >
+//!   camera. AwaitingPlacement takes nothing from the minimap (building placement is not possible from it; the
+//!   Director's reading: a left-click there centres the camera and never places), so there, as in every other state,
+//!   the press moves the camera.
+//! - **A right-click** ([`MinimapPointer::right_click`]), at its press like the map's: the selection's right-click
+//!   on that ground point, as a right-click on ground in the main view (`systems/controls/interface.md >
 //!   RightClickResolution`), which the command flow gives (`crate::command_ui`), with the modifiers held then (Shift
 //!   queues).
 //!

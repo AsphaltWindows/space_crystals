@@ -5,8 +5,8 @@
 //! player's own.
 //!
 //! The portraits are arranged group by group, in the order of the selection's groups
-//! ([`Selection::groups`]), which is the order Tab and Shift-Tab cycle in, and each group's by id: the
-//! placeholder of until the HUD pass. Placeholders until the portraits' art exists: a cell shows the
+//! ([`Selection::groups`]), which is the order Tab and Shift-Tab cycle in, and each group's by id: a
+//! placeholder until the HUD pass. Placeholders until the portraits' art exists: a cell shows the
 //! type's shape in its owner's colour (round Peacekeeper, square Guard, as on the map) over a short label
 //! of its type; an unfinished building's (its own group, after the finished ones of its type) is dimmed
 //! as the map dims it while it transforms (`crate::object_render::transforming_color`). When more objects

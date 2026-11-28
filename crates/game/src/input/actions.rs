@@ -102,7 +102,7 @@ pub enum InputAction {
     /// Placeholder binding: F8, which nothing else takes.
     DebugRestartWithData,
     /// Replay playback (`--replay`, `crate::replay::playback`): pauses and resumes. Placeholder binding, like
-    /// the other replay keys: the design has no replays yet. K whose alerts took Space
+    /// the other replay keys: the design has no replays yet. It is K because the alerts took Space.
     /// ([`InputAction::JumpToAlert`]).
     ReplayPause,
     /// Replay playback: plays one tick and pauses.

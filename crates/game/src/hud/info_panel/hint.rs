@@ -1,14 +1,13 @@
-//! The full name of the command button under the pointer, at the foot of the InfoPanel (slices M3-S and M3-K2a): a
-//! button's label is short enough to keep its size on its button at 720p, and shortens its command's name ("Raise"
-//! for Raise Shield, "PK" for Train Peacekeeper), which this keeps in sight with its hotkey, "R: Raise Shield", for
-//! every button of every panel, Back and the greyed-out ones too (`crate::command_ui::Panel::name`: named after the
-//! ActiveGroup's type where the design does so, "Q: Warp In (Basic)" on a Beacon's). The client has no tooltips; the
-//! design names no place for a command's name (placeholder until the HUD pass). An Agent's Build names its price too,
-//! "W: Build Tunnel (2 Supplies)" (slice M4-J1; design change 0233: "the price shown on the Build button is the next
-//! Tunnel's"; `crate::command_ui::PanelSlot::price`), the placeholder for its tooltip, as a Recruit's does in its
-//! resource, "W: Build Storage (100 Space Crystals)", and so does a Tunnel's Upgrade, "Q: Upgrade Tunnel
-//! (2 Supplies)", and a pool building's training, "W: Build Hand of Heaven (150 Space
-//! Crystals)" or "E: Build Prayer-mobile (125 Space Crystals)" on the Chop Shop's.
+//! The full name of the command button under the pointer, at the foot of the InfoPanel: a button's label is short
+//! enough to keep its size on its button at 720p, and shortens its command's name (`Raise` for Raise Shield, `PK` for
+//! Train Peacekeeper), which this keeps in sight with its hotkey, `R: Raise Shield`, for every button of every panel,
+//! Back and the greyed-out ones too (`crate::command_ui::Panel::name`: named after the ActiveGroup's type where the
+//! design does so, `Q: Warp In (Basic)` on a Beacon's). The client has no tooltips; the design names no place for a
+//! command's name (placeholder until the HUD pass). An Agent's Build names its price too, `W: Build Tunnel (2
+//! Supplies)` (`crate::command_ui::PanelSlot::price`), the placeholder for its tooltip, as a Recruit's does in its
+//! resource, `W: Build Storage (100 Space Crystals)`, and so does a Tunnel's Upgrade, `Q: Upgrade Tunnel (2 Supplies)`,
+//! and a pool building's training, `W: Build Hand of Heaven (150 Space Crystals)` or `E: Build Prayer-mobile (125
+//! Space Crystals)` on the Chop Shop's.
 
 use bevy::prelude::*;
 use sc_sim::construction::site::BuildPrice;
@@ -172,11 +171,11 @@ mod tests {
     }
 
     /// The hint names every button of every panel in full, after its hotkey: every command each type
-    /// may show, in every state, greyed out or not, and Back. A label that is its command's name in full ("Move",
-    /// "Back", the Disciple's "Shroud" since slice M5-N4a, the Radar Station's "Scan" since slice M6-GR, the Disciple's
-    /// "Mirage" since slice M6-CM, the Shadebringer's "Cover" placeholder since slice M6-SB, the Subterranean
-    /// Transport's "Burrow" placeholder since slice M6-ST1) is the only one the hint repeats; a button that makes
-    /// something names it in full ("PK": "Train Peacekeeper").
+    /// may show, in every state, greyed out or not, and Back. A label that is its command's name in full (`Move`,
+    /// `Back`, the Disciple's `Shroud` and `Mirage`, the Radar Station's `Scan`, the Shadebringer's `Cover`
+    /// placeholder,
+    /// the Subterranean Transport's `Burrow` placeholder) is the only one the hint repeats; a button that makes
+    /// something names it in full (`PK`: `Train Peacekeeper`).
     #[test]
     fn the_hint_names_every_button_in_full() {
         let bindings = Bindings::default();
@@ -227,9 +226,9 @@ mod tests {
                     seen.insert(command);
                 }
             }
-            // All of them; but the A of a type that can't attack, alone, shows no Attack (design change 0399: "Only
-            // when **no** selected unit can attack is A not shown"): the Peacekeeper (Shielded)'s (design change
-            // 0173), the Disciple's.
+            // All of them; but the A of a type that can't attack, alone, shows no Attack: A is not shown only when no
+            // selected
+            // unit can attack. That is the Peacekeeper (Shielded)'s and the Disciple's.
             let hidden = (!sc_sim::combat::takes_attack_orders(ty.kind)).then_some(PanelCommand::Attack);
             for command in commands(ty).into_iter().filter(|&c| Some(c) != hidden) {
                 assert!(seen.contains(&command), "{ty:?}'s {command:?} is shown");

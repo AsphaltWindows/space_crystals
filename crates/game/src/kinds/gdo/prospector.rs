@@ -1,6 +1,6 @@
 //! The Prospector (`factions/gdo/units/prospector.md`): a tracked hull ([`UnitShape::Tracked`], the Hand
 //! of Heaven's), with its first and last letters, "PR", on it; unarmed. Its panel, **placeholder** until
-//! builds the design's and makes its Factory entry live, is the BasicCombatUnit template without its
+//! the design's is built and its Factory entry made live, is the BasicCombatUnit template without its
 //! attack commands (the Prayer-mobile's).
 
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};

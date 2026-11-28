@@ -83,8 +83,7 @@ impl ControlState {
     /// - a plain click selects that object alone;
     /// - Shift toggles it: out of the selection if it is in, else in, by [`ControlState::add_to_selection`];
     /// - Ctrl, or a double-click (the same as a Ctrl-click), selects all own objects of its type on screen, of that
-    ///   type by
-    ///   the SelectionGroup rule, so an unfinished building takes only the unfinished ones
+    ///   type by the SelectionGroup rule, so an unfinished building takes only the unfinished ones
     ///   ([`Selectables::own_on_screen`]), and each of an Ungroupable type is a SelectionGroup of its own;
     /// - Ctrl + Shift adds them, by [`ControlState::add_to_selection`]. So does a double-click with Shift held, as a
     ///   double-click counts as a Ctrl-click (placeholder reading: the design doesn't give that combination).
@@ -186,10 +185,8 @@ impl ControlState {
     ///
     /// Its type is the one it groups as: the unfinished buildings of a type count as another type (`> SelectionGroup >
     /// Unfinished buildings form their own group`), so Ctrl keeps, and Ctrl + Shift removes, the finished or the
-    /// unfinished
-    /// ones of the type, as the portrait's own are (literal reading). Fewer than 2 objects left hide the panel, and
-    /// none
-    /// left is an empty selection (`> Edge cases`).
+    /// unfinished ones of the type, as the portrait's own are (literal reading). Fewer than 2 objects left hide the
+    /// panel, and none left is an empty selection (`> Edge cases`).
     pub fn click_portrait(&mut self, objects: &Selectables, id: ObjectId, roles: ClickRoles) -> Option<Vec2> {
         let ty = self.selection.type_of(id)?;
         if roles.center {
@@ -242,10 +239,9 @@ impl ControlState {
     }
 
     /// `> Operations > Recall`: the group's objects replace the selection, its first group active. Destroyed objects
-    /// have
-    /// left the group already (`super::systems::sync_control_states`). A group holds own objects only, so its recall
-    /// keeps
-    /// the Constraints; one that wouldn't is refused all the same. A recall resets the ObjectInterfaceState to
+    /// have left the group already (`super::systems::sync_control_states`). A group holds own objects only, so its
+    /// recall
+    /// keeps the Constraints; one that wouldn't is refused all the same. A recall resets the ObjectInterfaceState to
     /// DefaultState, also one that recalls exactly the current selection (`> ObjectInterfaceState`). The units inside a
     /// Tunnel Network stay in their groups, and a recall selects only the members on the map
     /// (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`). Recalling an empty group changes nothing, the
