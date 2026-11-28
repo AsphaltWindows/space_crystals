@@ -199,7 +199,7 @@ pub fn max_hp_seen(kind: ObjectKind, progress: &Progress, full: f32) -> Option<f
     Some(rule_max_hp(start_hp, progress, full))
 }
 
-/// From the share `start_hp` of `full` at `progress`.
+/// The rule's maximum HP, from the share `start_hp` of `full` at `progress`.
 fn rule_max_hp(start_hp: f32, progress: &Progress, full: f32) -> f32 {
     full * (start_hp + (1.0 - start_hp) * progress.ratio())
 }
@@ -426,8 +426,8 @@ mod tests {
     }
 
     /// A price in its def's resource (`SiteDef::price`): a Tunnel's one Supply for each owned, a Storage's 100 Space
-    /// Crystals however many stand. A cancelled site gives back a Tunnel's whole, a Cults building's 75%, rounded down
-    /// (`factions/cults/economy.md > Cancel Construction`).
+    /// Crystals however many stand. A cancelled site gives back a Tunnel's whole price, a Cults building's 75%, rounded
+    /// down (`factions/cults/economy.md > Cancel Construction`).
     #[test]
     fn a_cancelled_crystals_site_gives_back_three_quarters() {
         let (supplies, crystals) = (BuildPrice::supplies, BuildPrice::crystals);

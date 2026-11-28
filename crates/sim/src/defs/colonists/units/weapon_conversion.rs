@@ -1,6 +1,6 @@
-//! Weapon Conversion — `factions/colonists/units/weapon_conversion.md`: Sabre Legionnaire and Rifle Legionnaire are
-//! two forms of the same underlying unit, each converting into the other (`crate::conversion`). Both forms' defs carry
-//! the one [`LEGIONNAIRE_CONVERSION`].
+//! Weapon Conversion — `factions/colonists/units/weapon_conversion.md`: the Sabre Legionnaire and the Rifle Legionnaire
+//! are one unit in two forms, each converting into the other (`crate::conversion`). Both forms' defs carry the one
+//! [`LEGIONNAIRE_CONVERSION`].
 
 use crate::defs::ObjectKind;
 use crate::defs::units::ConversionDef;

@@ -1,5 +1,6 @@
-//! Units' turrets —. A unit with TurretAttributes attacks from its turret: `systems/combat.md > TurretSource`
-//! (`super::base_is_free`). Its state is a [`TurretState`] (`AttackState::turret`).
+//! Units' turrets. A unit with TurretAttributes attacks from its turret: it turns independently to aim, while the unit
+//! base is free to move and turn during all attack phases (`systems/combat.md > TurretSource`; `super::base_is_free`).
+//! Its state is a [`TurretState`] (`AttackState::turret`).
 //!
 //! - **Its facing** ([`TurretState::facing`]) is relative to the base's: `systems/units.md > TurretAttributes`. The
 //!   base's own turn (phase 5d) carries the turret, and the turret's facing stays within ±TurnAngle/2.
@@ -7,7 +8,7 @@
 //!   engages. The base's behaviours set it where the design does, and the turret's own behaviour scans for one while
 //!   nothing is locked, a Move's included (phase 5a, `orders::turret`).
 //! - **It turns** ([`step`]) in phase 5e, before the attack phases (`super::phases`), toward what it aims at
-//!   (`systems/controls/action_channels.md > TurretTurning`: it): at most its TurnRate, the shorter way round for a
+//!   (`systems/controls/action_channels.md > TurretTurning`): at most its TurnRate, the shorter way round for a
 //!   full circle, never out of its arc. Not in Firing nor in Cooldown (`systems/combat.md > AttackPhase`: their
 //!   TurretSourceActions are None), and with nothing to aim at it holds its facing
 //!   (`systems/controls/action_channels.md > TurretMaintaining`).
@@ -23,8 +24,9 @@
 //!   stays free (`movement::turn_in_place`), until the target is inside the arc and the turret takes over. Only toward
 //!   what its base engages, and standing: a lock its turret keeps on its own (its scan's, or one an earlier order left,
 //!   on Hold or on the move) it keeps only within the arc, and its hull is its move's while it moves:
-//!   `factions/cults/units/hand_of_heaven.md > TurretAttributes`. A move toward the target (
-//!   `systems/controls/command_behaviors.md > AttackingObject` 4) heads where its path goes, which at a building's
+//!   `factions/cults/units/hand_of_heaven.md > TurretAttributes` (the launcher barely turns, so the vehicle turns its
+//!   hull to face most targets). A move toward a target out of range or arc
+//!   (`systems/controls/command_behaviors.md > AttackingObject` 4) heads where its path goes, which at a building's
 //!   corner may keep the target's centre out of a narrow arc all the way in.
 //!
 //! **Not shared with the Laser Turret** (`super::structures`), whose sim stays as it was: a structure has no arc and

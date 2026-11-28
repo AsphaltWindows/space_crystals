@@ -196,7 +196,8 @@ fn struck<'t>(p: &Projectile, targets: &'t Targets) -> Option<&'t TargetView> {
 }
 
 /// `p`'s single-target hit on `t` (`systems/combat.md > SingleTargetDamage`): its Damage against `t`'s PointArmor, from
-/// the side it was launched from (`systems/units.md > UnitBase > DirectionalArmor`;: a projectile's hits are).
+/// the side it was launched from (`systems/units.md > UnitBase > DirectionalArmor`): a projectile's hits are judged by
+/// its position at launch.
 fn single_hit(p: &Projectile, t: &TargetView) -> Hit {
     let directional = if t.directional_armor {
         directional_multiplier(t.facing, p.from - t.pos)

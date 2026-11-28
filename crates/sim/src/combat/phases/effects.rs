@@ -119,8 +119,9 @@ pub(super) fn at_the_spot<'t>(
 
 /// `systems/combat.md > DoublyDisjointed`: at the end of Firing, from the shooter's centre (`Shooter::muzzle`) to `at`,
 /// the location locked. `target`: the object it was aimed at, if any, as the phase's snapshot has it, whose domain the
-/// Rocketman's missile keeps (`area::blast_domain`). A HeadDisjointed attack's leaves for `at`, its target's centre,
-/// and homes in on `target` (`super::super::projectiles::Homing`).
+/// Rocketman's missile keeps (`area::blast_domain`). A HeadDisjointed attack's shot (`systems/combat.md >
+/// HeadDisjointed`) leaves for `at`, its target's centre, and homes in on `target`
+/// (`super::super::projectiles::Homing`).
 pub(super) fn launch(
     shooter: &Shooter,
     at: Vec2,

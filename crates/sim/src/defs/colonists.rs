@@ -4,9 +4,9 @@
 //!
 //! What the stat blocks name and other systems read: MaxShields (`crate::shields`), BeaconCapacityCost, the Beacon's
 //! Warp In list. The HoverVehicle's DragMovement attributes are the Drone's movement (`movement::drag`). The
-//! BeaconCapacity every Colonists building provides is no field: it is a faction rule
-//! (`factions/colonists/economy.md > Warp In > Beacon Capacity Retention`),
-//! [`ColonistsRules::beacon_capacity_per_building`].
+//! BeaconCapacity every Colonists building provides is no field: it is a faction rule,
+//! [`ColonistsRules::beacon_capacity_per_building`] (`factions/colonists/economy.md > Warp In > Beacon Capacity
+//! Retention`).
 //!
 //! The Colonists have neither Power nor a build area, so both are 0, and a Beacon may be deployed with no range limit
 //! from other Colonists buildings (`factions/colonists/economy.md > Beacon Deployment > Placement`).

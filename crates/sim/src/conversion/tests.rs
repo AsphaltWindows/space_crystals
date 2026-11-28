@@ -97,7 +97,8 @@ fn each_legionnaire_converts_to_its_other_form() {
 }
 
 /// (`factions/colonists/units/weapon_conversion.md > A toggle sets a target form`): a press flips the type, and the
-/// unit keeps the form it has, and its weapon, until its conversion ends; pressed again before its conversion started.
+/// unit keeps the form it has, and its weapon, until its conversion ends; pressed again before its conversion started,
+/// it just takes the new target, and if that is its current weapon again it doesn't convert at all.
 /// The weapon is the form's (`combat::weapon`) whatever the type. A unit without another form holds none.
 #[test]
 fn a_press_flips_the_type_and_the_form_stays_until_the_conversion() {
@@ -241,8 +242,8 @@ fn a_conversion_whose_target_flipped_back_runs_on_then_converts_back() {
     assert_eq!((o(&objects).conversion, form(&o(&objects))), (None, SabreLegionnaire));
 }
 
-/// a unit Firing or in Cooldown waits, its attack untouched, and starts in the first Modes step after its Cooldown, the
-/// reload that followed ending.
+/// `factions/colonists/units/weapon_conversion.md > Eligibility`: a unit Firing or in Cooldown waits, its attack
+/// untouched, and starts in the first Modes step after its Cooldown, the reload that followed ending.
 #[test]
 fn a_conversion_waits_for_the_firing_and_the_cooldown() {
     let mut objects = BTreeMap::new();

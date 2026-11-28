@@ -35,10 +35,9 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Training`: training is queueable and serial, and the trained unit exits from the exit side (`> ExitSide -
-        // opposite short side (C)`), as the units it holds do (`holds`). Of the Recruits inside
-        // (`sim/producers/pool.rs`), so
-        // it recruits nothing.
+        // `> Training`: training is queueable and serial, and the trained unit exits from the exit side
+        // (`> ExitSide - opposite short side (C)`), as the units it holds do (`holds`). Of the Recruits inside
+        // (`sim/producers/pool.rs`), so it recruits nothing.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             // In the KindMenus' order (`> ObjectInterfaceState[Armory]`).
@@ -52,8 +51,7 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
                     supplies: 0,
                 },
                 // The Gunner: its TechPrerequisite is a Gunworks, checked as it is queued and never again
-                // (`core/tech_and_research.md
-                // > Tech Prerequisites > Unit Prerequisites`, `crate::tech`).
+                // (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`, `crate::tech`).
                 Recipe {
                     kind: ObjectKind::Gunner,
                     cost: 40,

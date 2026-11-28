@@ -87,8 +87,8 @@ fn order_lock(t: &mut TestSim, tick: Tick, target: ObjectId) {
 }
 
 /// Its order starts the lock, which counts a tick each phase 5e and is locked in the 48th, the Rocketman standing all
-/// the while and firing nothing; then: its first leaves at the end of the first sequence that starts then (Aim 6,
-/// Firing 2), and hits; the next one a cycle (32 ticks) later.
+/// the while and firing nothing; then every missile it fires at that target is homing: its first leaves at the end of
+/// the first sequence that starts then (Aim 6, Firing 2), and hits; the next one a cycle (32 ticks) later.
 #[test]
 fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {
     let mut t = scene(320.0, None);
@@ -131,8 +131,8 @@ fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {
     );
 }
 
-/// A target 1 GU from the Rocketman's edge, inside its MinRange of 2, is fired at once locked; and (no walk into
-/// range): one 6.5 GU away, beyond its Range of 6, that player 1 sees, too.
+/// A target 1 GU from the Rocketman's edge, inside its MinRange of 2, is fired at once locked; and, with no walk into
+/// range, so is one 6.5 GU away, beyond its Range of 6, that player 1 sees.
 #[test]
 fn locked_missiles_ignore_min_range_and_reach_lock_range() {
     for (east, spotter) in [(24.0 + gu(1.0), None), (24.0 + gu(6.5), Some(Vec2::new(700.0, 448.0)))] {
@@ -301,8 +301,8 @@ fn a_lock_on_a_structure_hits_it() {
     assert!(!hits_on(&t, TARGET).is_empty());
 }
 
-/// The gate or structure: not on the player's own, nor on an object that can't be destroyed; only units whose type has
-/// a Target Lock take it, the others of a group ignore it.
+/// The gate: an enemy unit or structure, not the player's own, nor an object that can't be destroyed; only units whose
+/// type has a Target Lock take it, the others of a group ignore it.
 #[test]
 fn only_a_rocketman_locks_and_only_onto_an_enemy() {
     let t = ScenarioBuilder::new(&open())

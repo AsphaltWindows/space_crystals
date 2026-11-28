@@ -27,9 +27,9 @@ pub(crate) const GRENADE: AttackAttrs = AttackAttrs {
     surge: None,
 };
 
-/// The homing missile (`systems/combat.md > HeadDisjointed`), with the Rocketman's numbers as had them but half its
-/// speed, so that a target walks a while ahead of it: a HeadDisjointed Universal single-target attack of Damage 20,
-/// Range 6, 8 su per tick; Aim 6, Firing 2, Cooldown 16, Reload 8 ticks.
+/// The homing missile (`systems/combat.md > HeadDisjointed`), with the Rocketman's numbers from before its missiles
+/// burst but half its speed, so that a target walks a while ahead of it: a HeadDisjointed Universal single-target
+/// attack of Damage 20, Range 6, 8 su per tick; Aim 6, Firing 2, Cooldown 16, Reload 8 ticks.
 pub(crate) const MISSILE: AttackAttrs = AttackAttrs {
     attack_type: AttackType::HeadDisjointed,
     target_domain: TargetDomain::Universal,
@@ -45,7 +45,7 @@ pub(crate) const MISSILE: AttackAttrs = AttackAttrs {
     surge: None,
 };
 
-/// A single-target DoublyDisjointed missile: the Rocketman's before made its missiles burst (a Universal attack of
+/// A single-target DoublyDisjointed missile: the Rocketman's from before its missiles burst (a Universal attack of
 /// Damage 20, Range 6, 16 su per tick; Aim 6, Firing 2, Cooldown 16, Reload 8 ticks), so that the single-target
 /// projectile, which no type of the game fires now, keeps its tests (`super::projectiles`).
 pub(crate) const DART: AttackAttrs = AttackAttrs {

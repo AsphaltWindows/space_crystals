@@ -38,15 +38,12 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Production`: it works like the Armory: Recruits enter an internal pool, orders are serial and queueable
-        // and
-        // reserve the aircraft's number of Recruits, which are consumed on completion. A finished aircraft is placed
-        // directly
-        // on the runway and takes off along it toward C (the exception to exit-opposite-entrance): over its B end, the
-        // end
-        // the Recruits walk in at, toward C (`ExitRule::Runway`). Of the Recruits inside (`sim/producers/pool.rs`), so
-        // it
-        // recruits nothing; its queue is bounded by its capacity.
+        // `> Production`: it works like the Armory: Recruits enter an internal pool, orders are serial and
+        // queueable and reserve the aircraft's number of Recruits, which are consumed on completion. A finished
+        // aircraft is placed directly on the runway and takes off along it toward C (the exception to
+        // exit-opposite-entrance): over its B end, the end the Recruits walk in at, toward C (`ExitRule::Runway`).
+        // Of the Recruits inside (`sim/producers/pool.rs`), so it recruits nothing; its queue is bounded by its
+        // capacity.
         production: Some(ProductionDef {
             // `> Production`: one Pilgrim on a runway at a time (`systems/mechanics/aircraft_landing.md > Runway`).
             exits: ExitRule::Runway {
@@ -56,8 +53,7 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
             },
             recipes: &[
                 // The Sparrow, the one aircraft it builds without a Scrap Hangar: 1 Recruit, the Sparrow's Unit Control
-                // cost
-                // (`QueueEntry::units_reserved`). It has no TechPrerequisite of its own
+                // cost (`QueueEntry::units_reserved`). It has no TechPrerequisite of its own
                 // (`factions/cults/units/sparrow.md`).
                 Recipe {
                     kind: ObjectKind::Sparrow,
@@ -83,14 +79,12 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
         }),
         site: Some(AIRSTRIP_SITE),
         requires: &[ObjectKind::ChopShop], // TechPrerequisite - player owns at least one Chop Shop
-        // EntranceSide B (Recruits walk in); InternalRecruitCapacity counts reserved Recruits, so it bounds the orders
-        // queued: the pool buildings' rule; and `systems/controls/commands.md > Enter`: Recruits only. Its aircraft
-        // take off
-        // along the runway toward C (`production`). **Placeholder (not in the design: where its ejected and released
-        // Recruits
-        // come out)**: the exit doorway of side C, the end its aircraft take off toward, opposite its entrance as every
-        // pool
-        // building's exit is (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`).
+        // EntranceSide B (Recruits walk in); InternalRecruitCapacity counts reserved Recruits, so it bounds the
+        // orders queued: the pool buildings' rule; and `systems/controls/commands.md > Enter`: Recruits only. Its
+        // aircraft take off along the runway toward C (`production`). **Placeholder (not in the design: where its
+        // ejected and released Recruits come out)**: the exit doorway of side C, the end its aircraft take off
+        // toward, opposite its entrance as every pool building's exit is (`factions/cults/structures/README.md >
+        // Choosing Recruits, Release and Eject All`).
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
@@ -108,9 +102,9 @@ pub(crate) const AIRSTRIP_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(250),
     frames: 640,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
-    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
-    // ConstructionHP Rule`).
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
+    // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
+    // Rule`).
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

@@ -47,8 +47,7 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
             recipes: &[],
             recruitment: None,
             // Cost and time per order type (placeholders), in the order of `> Augmentation Orders`' order types:
-            // Enhanced
-            // Constitution and Improved Metabolism, then Both, the sum of the two.
+            // Enhanced Constitution and Improved Metabolism, then Both, the sum of the two.
             augment: &[
                 AugmentRecipe {
                     order: AugmentOrder::EnhancedConstitution,
@@ -71,10 +70,8 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
         site: Some(ALTAR_SITE),
         requires: &[ObjectKind::Storage], // TechPrerequisite - player owns at least one Storage
         // `> Altar > EntranceSide / ExitSide - B / C`, `> Altar > InternalUnitCapacity`, and `> Altar > Entry`: any
-        // Cults
-        // infantry can enter the Altar to join its StoredUnits pool, up to InternalUnitCapacity, in the order of the
-        // type
-        // tiles of `> Altar > ObjectInterfaceState[Altar]`.
+        // Cults infantry can enter the Altar to join its StoredUnits pool, up to InternalUnitCapacity, in the order
+        // of the type tiles of `> Altar > ObjectInterfaceState[Altar]`.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),

@@ -27,7 +27,7 @@ pub(crate) const EGRESS_NODE: ObjectDef = ObjectDef {
         build_radius_extension: 0,         // none (see `defs/colonists.rs`)
         power: 0,                          // none (plan decision T21)
         drop_off: Some(DropOff::Anywhere), // `factions/colonists/economy.md > Egress Node > Drop Off`
-        // `factions/colonists/structures/README.md > Tech Model`: Colonists buildings have no TechPrerequisites.
+        // `factions/colonists/structures/README.md > Tech Model`: the buildings have no TechPrerequisites.
         requires: &[],
         ..StructureDef::NONE
     }),

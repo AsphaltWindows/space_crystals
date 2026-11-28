@@ -53,7 +53,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 supplies: 0,
             },
         ],
-        // `factions/colonists/structures/README.md > Tech Model`: Colonists buildings have no TechPrerequisites.
+        // `factions/colonists/structures/README.md > Tech Model`: the buildings have no TechPrerequisites.
         requires: &[],
         ..StructureDef::NONE
     }),

@@ -31,7 +31,7 @@ pub(crate) const STORAGE: ObjectDef = ObjectDef {
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // Multiple Recruits can drop off Space Crystals simultaneously; `factions/cults/units/recruit.md > Gathering`:
+        // Several Recruits can drop off Space Crystals at the same time; `factions/cults/units/recruit.md > Gathering`:
         // DropOffReach is measured to the Storage's edge.
         drop_off: Some(DropOff::Anywhere),
         site: Some(STORAGE_SITE),

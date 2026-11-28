@@ -182,8 +182,9 @@ fn turning_ninety_degrees_at_twelve_a_tick_takes_eight_ticks_before_the_first_sh
     assert_eq!(shots(&t, UNIT), vec![(9, ENEMY)], "the 8th tick of the turn");
 }
 
-/// The addendum's test unit, holding position: an enemy 40° to its left, it locks at once, turns to in 4 ticks and hits
-/// at the end of the 4th; one 50° to its left, outside its arc, it never locks nor fires at.
+/// The addendum's test unit, a turret unit on TurnRate movement (a 90° arc at 10° a tick), holding position: an enemy
+/// 40° to its left, it locks at once, turns to in 4 ticks and hits at the end of the 4th; one 50° to its left, outside
+/// its arc, it never locks nor fires at.
 #[test]
 fn a_90_degree_turret_at_10_a_tick_turns_to_what_its_arc_takes() {
     let _def = ninety_at_ten();

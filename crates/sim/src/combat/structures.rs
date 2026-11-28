@@ -1,4 +1,4 @@
-//! Structures that attack —, the Laser Turret (`factions/syndicate/structures/laser_turret.md`), whose attack is its
+//! Structures that attack: the Laser Turret (`factions/syndicate/structures/laser_turret.md`), whose attack is its
 //! def's (`StructureDef::attack`). A structure takes no orders, so it picks its own target, in phase 5e right before
 //! its attack sequence runs (`super::phases`, which it shares with the units, from its footprint). It has no turn rate:
 //! its barrel faces its target at once ([`face`]).

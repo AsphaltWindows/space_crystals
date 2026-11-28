@@ -46,11 +46,13 @@ fn hits_on(t: &TestSim, id: ObjectId) -> Vec<f32> {
     t.events().iter().filter_map(hit).collect()
 }
 
-/// and the placeholder for two at once. Player 2's Peacekeeper (#2) and a neutral Guard (#3) stand side by side, their
-/// edges touching along x = 212; a Militant of player 2 on a Hover Craft base (#4), an air unit, further on. A shot at
-/// a point of their shared edge strikes the one it was aimed at, or the first in id order if it was aimed at neither;
-/// one at a point of a single shape strikes that one, whatever it was aimed at; one at a point of none misses. A Ground
-/// attack never strikes the air unit (`systems/combat.md > ValidTarget` 3), nor the shooter itself.
+/// Whatever unit stands at the spot is hit, whoever owns it, and the placeholder for two at once. Player 2's
+/// Peacekeeper (#2) and a neutral Guard (#3) stand side by side, their edges touching along x = 212;
+/// a Militant of player 2 on a Hover Craft base (#4), an air unit, further on. A shot at a point of their shared edge
+/// strikes the one it was aimed at, or the first in id order if it was aimed at neither; one at a point of a single
+/// shape strikes that one, whatever it was aimed at; one at a point of none misses. A Ground attack never strikes the
+/// air
+/// unit (`systems/combat.md > ValidTarget` 3), nor the shooter itself.
 #[test]
 fn a_shot_strikes_what_stands_at_the_spot_the_object_aimed_at_first() {
     let _flyer = TestDef::unit(ObjectKind::Militant, |unit| unit.base = UnitBase::HoverCraft);

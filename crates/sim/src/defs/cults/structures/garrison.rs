@@ -47,8 +47,8 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
             // (`core/entities.md > Entrance and exit (production and research buildings)`, `holding::entry_path`).
             entrance: SideLetter::B,
             // Units leave through the door; on Eject All they all come out at once, ignoring collision with each other
-            // until they
-            // are clear of the footprint.
+            // until
+            // they are clear of the footprint.
             exit: ExitRule::AtOnce(SideLetter::B),
             capacity: 4, // GarrisonCapacity - 4 units
             // `> Garrisoning > Who can enter`: Recruits, Militants, Gunners, Disciples, and Disciples' illusions, which
@@ -83,9 +83,10 @@ pub(crate) const GARRISON_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(150),
     frames: 400,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
-    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
-    // ConstructionHP Rule`). Its panel has a cancel while it is being built.
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
+    // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
+    // Rule`).
+    // Its panel has a cancel while it is being built.
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

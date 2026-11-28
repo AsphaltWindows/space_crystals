@@ -33,9 +33,8 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: A on top and bottom, B on the right, C on the
-        // left
-        // in the default orientation.
+        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: A on top and bottom, B on the right, C on
+        // the left in the default orientation.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
@@ -86,19 +85,16 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             // `core/entities.md > Entrance and exit > Exit Doorway` point 7: idle wheeled and tracked vehicles don't
-            // step aside,
-            // so a vehicle stopping just outside the exit would block the next one. Every building that releases
-            // wheeled or
-            // tracked vehicles through an exit side therefore starts with a RallyPoint straight out from the middle of
-            // its exit
-            // side (placeholder distance).
+            // step
+            // aside, so a vehicle stopping just outside the exit would block the next one. Every building that releases
+            // wheeled or tracked vehicles through an exit side therefore starts with a RallyPoint straight out from the
+            // middle of its exit side (placeholder distance).
             default_rally: Some(3),
         }),
         site: Some(CHOP_SHOP_SITE),
         requires: &[ObjectKind::Armory], // TechPrerequisite - player owns at least one Armory
         // EntranceSide B, ExitSide C, like the Armory; InternalRecruitCapacity counts reserved Recruits, so it bounds
-        // the
-        // orders queued: the pool buildings' rule; Recruits enter and join an internal pool (`> Production`).
+        // the orders queued: the pool buildings' rule; Recruits enter and join an internal pool (`> Production`).
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
@@ -116,9 +112,9 @@ pub(crate) const CHOP_SHOP_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(200),
     frames: 640,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
-    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
-    // ConstructionHP Rule`).
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
+    // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
+    // Rule`).
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

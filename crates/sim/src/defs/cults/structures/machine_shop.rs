@@ -49,9 +49,9 @@ pub(crate) const MACHINE_SHOP_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(150),
     frames: 480,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
-    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
-    // ConstructionHP Rule`).
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
+    // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
+    // Rule`).
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

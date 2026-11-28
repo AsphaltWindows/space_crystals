@@ -32,9 +32,8 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: A on top and bottom, B on the right, C on the
-        // left,
-        // its short sides.
+        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: A on top and bottom, B on the right, C on
+        // the left, its short sides.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
@@ -51,8 +50,8 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[
                 // The Disciple, the one unit it trains. The Disciple has no TechPrerequisite of its own: the
-                // Cathedral's Temple is
-                // required to build it, not to train in it.
+                // Cathedral's
+                // Temple is required to build it, not to train in it.
                 Recipe {
                     kind: ObjectKind::Disciple,
                     cost: 75,
@@ -68,9 +67,8 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
         site: Some(CATHEDRAL_SITE),
         requires: &[ObjectKind::Temple], // TechPrerequisite - player owns at least one Temple
         // EntranceSide B, ExitSide C, like the Armory; InternalRecruitCapacity counts reserved Recruits, so it bounds
-        // the
-        // orders queued: the pool buildings' rule; and `systems/controls/commands.md > Enter`: Recruits only, to be
-        // trained.
+        // the orders queued: the pool buildings' rule; and `systems/controls/commands.md > Enter`: Recruits only, to
+        // be trained.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
@@ -88,9 +86,9 @@ pub(crate) const CATHEDRAL_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(250),
     frames: 640,
-    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction is vulnerable to
-    // attack, same as the structure itself; its sites start at 10% of their maximum HP (`core/entities.md >
-    // ConstructionHP Rule`).
+    // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
+    // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
+    // Rule`).
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

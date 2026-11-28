@@ -1,4 +1,5 @@
-//! A consumer's weapon at low Power. A structure of negative Power that attacks runs its attack sequence
+//! A consumer's weapon at low Power (`factions/gdo/overview.md > GDOResources > Power`). A structure of negative Power
+//! that attacks runs its attack sequence
 //! (`super::phases`) at its owner's speed, the Power ratio as production reads it (`economy::PowerSummary::speed`); a
 //! unit's, and a producer's (none attacks), always at full speed.
 //!
