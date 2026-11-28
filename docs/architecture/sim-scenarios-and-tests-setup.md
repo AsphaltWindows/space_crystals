@@ -18,10 +18,8 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   - `Sim::try_new` creates the map's objects first, in list order (so their ids ascend in it), leaving out those of
     slots no player takes, then each player's Starting Layout for its faction at its slot (`Scenario::start_objects`,
     `scenario/validate/start.rs`). A slot's objects belong to the player who takes it. A layout's Cults units start in
-    the lineage of its first Recruitment Hall, an entry for each point of their Unit Control cost (`factions/cults/economy.md > Starting Conditions`: `"Six **Recruits**; all belonging to the starting Recruitment`
-    `Hall"`): `StartObject::lineage` holds the Hall's index among the start objects, which `try_new` turns into its id.
-    A layout without a Hall (a Custom map's may) leaves them orphaned (`"Recruits no Hall produced`
-    `(custom maps, debug) are orphans from the start"`).
+    the lineage of its first Recruitment Hall, an entry for each point of their Unit Control cost (`factions/cults/economy.md > Starting Conditions`): `StartObject::lineage` holds the Hall's index among the start objects, which `try_new` turns into its id.
+    A layout without a Hall (a Custom map's may) leaves them orphaned.
 - `MapDef::validate()` and `Scenario::validate()` list every problem (`ScenarioProblem`) and never panic.
   `Sim::try_new` returns the problems as an error and `Sim::new` panics with them, so load files and editor maps with
   `try_new`. Units start on open ground and apart (`paths::misplaced`, in list order): a unit's box must not overlap
@@ -40,11 +38,9 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   is a faction's table (`factions/gdo/economy.md > Starting Conditions`; the Colonists',
   `factions/colonists/economy.md > Starting Conditions`: an Egress Node, a Robo Portal and four Drones; the
   Syndicate's, `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: a Tier 1 Tunnel, a
-  Hideout inside its Tunnel Area and an Agent, 100 Space Crystals and 1 Supply, the camera on the Tunnel; the Cults'
-, `factions/cults/economy.md > Starting Conditions`: a Recruitment Hall, a Storage and six Recruits
+  Hideout inside its Tunnel Area and an Agent, 100 Space Crystals and 1 Supply, the camera on the Tunnel; the Cults', `factions/cults/economy.md > Starting Conditions`: a Recruitment Hall, a Storage and six Recruits
   of the Hall's lineage, 0 Space Crystals, the camera on the Hall): its starting objects with their counts, its
-  starting banks, and its primary structure, which the camera starts on. Every faction has one, so `of` is total
- : no faction is "not implemented", and a test that needs a faction without something uses
+  starting banks, and its primary structure, which the camera starts on. Every faction has one, so `of` is total: no faction is "not implemented", and a test that needs a faction without something uses
   `test_defs`. A game starts each player's banks from it (`Player::starting`). On a Skirmish Default map
   (`core/map_editor.md > Skirmish Default restriction`) a layout holds only its faction's
   Starting Conditions objects, no more of a kind than they do (`LayoutExtra`), and every faction's layout is complete

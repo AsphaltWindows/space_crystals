@@ -37,14 +37,13 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   enemy (but one whose scan held an enemy that died in that tick), every order but Hold, Patrol and Follow ends, and
   bounded shares of refused orders, failed moves and path searches; the ignored `soak_sweep` runs seeds 1 to 40 and
   fails if any does. An order ends within the slowest unit's walk round the map's four sides for each order a unit
-  still has at the last order, its current one and its queue found seed 5's Peacekeepers with three,
+  still has at the last order, its current one and its queue; seed 5's Peacekeepers once had three,
   each across both walls, settling 2765 ticks after it at full speed) and the ignored `behaviours_perf.rs` and `attack_move_perf.rs` (the reach rule: 100 Guards past 100 Drones, and past 30 Generators, across a river).
   `riot_shield/` has the Riot Shield's: toggle timing, each raised-shield effect, the gate, a save in the middle
   of a toggle and its replay, the orders kept through a toggle (`orders_kept.rs`), and
   the target state (`target.rs`: a second press before a deferred raise begins, fast
   presses ending in their parity, an Attack taken while lowering and carried out once down, none while raising).
-  Slice 's:
-  `default_order.rs` (the table of unit kinds against targets), `remembered_targets.rs` (the gate, each order on a remembered target that stands and that was destroyed unseen, the rally
+  The orders on remembered targets: `default_order.rs` (the table of unit kinds against targets), `remembered_targets.rs` (the gate, each order on a remembered target that stands and that was destroyed unseen, the rally
   point, no leak in lockstep games), `known_from_the_start.rs` (Verification),
   `follow_itself.rs` (Verification and the Shift-queued step) and `production/drone_rally.rs`
   (a Drone rallied on an enemy unit). In the client, `tests/commands/remembered.rs` plays them through the mouse
@@ -52,7 +51,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   Measured (release; 500 units on 256 × 256; within 7 % of M1's in an interleaved A/B): 0.13 ms a tick
   with everyone idle or on Hold in sight of the enemy, 0.29 ms on average and 0.65 ms at worst in a battle of 250
   against 250. The release build's split into codegen units moves these by a few percent with code that isn't on
-  their path: battle ran 3% slower with no new work in it until `World::pick` was `#[inline]` (the
+  their path: a battle ran 3% slower with no new work in it until `World::pick` was `#[inline]` (the
   split had left its call in `travel::march` out of line); with one codegen unit on both sides it was within noise.
 - **Resource collision tests** are `crates/sim/tests/resources_block.rs` (verification: units
   path around a crystal field, can't walk across a Supply Delivery Station, and walk through the tile of a patch
@@ -72,7 +71,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   nothing, a group command in id order, a Place in its orientation with power, area and grids following, a refused Place
   for each problem of the check and one refused by an earlier command of its tick, destroyed constructors' refunds by a
   debug removal and in combat, a fuzz of the gate, a save and a replay; in modules by topic: `timings`, `refunds`,
-  `gate`, `placing`, `saves`). The clean Barracks opening, which measured there first, is the economy oracle's.
+  `gate`, `placing`, `saves`). The clean Barracks opening is the economy oracle's.
 - **The economy oracle** is `crates/sim/tests/economy_oracle/`, one folder of modules; its measured results are in
   `docs/economy_oracle.md`. It runs **on demand only** (which closed the economy checks; their
   targets stay in the design as reference for playtests): every test is ignored, so the default `cargo test` runs
@@ -85,8 +84,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   6th deploying) and the GDO's reference line measured the same way (what each delivered or mined over the 21 s
   centred on a time) against both columns of the table of `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`
   (`main.rs`'s `TABLE`) within ±15% and its targets 1 to 4, and the saturation curve of the row by
-  number of Drones against `factions/colonists/units/drone.md > Patch Occupancy`. Since the design the table and
-  the curve are this measurement (slice 's), rounded; a figure out of the tolerance or a failing target is a
+  number of Drones against `factions/colonists/units/drone.md > Patch Occupancy`. The table and the curve are this measurement, rounded; a figure out of the tolerance or a failing target is a
   question to the Designer, not tuned. **The GDO** (`played.rs` and `gdo.rs`): GDO openings on
   `maps/dev_skirmish.json` from its real start, played with `testing::build_order` (player 2 idle), against
   `factions/gdo/economy.md > Opening Economy Baseline`: plates first (the reference line: income at the table's
@@ -144,8 +142,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   Space in `economy/army/tunnel_space.rs`, the geometry in `tunnel/area.rs`; a unit inside the network keeping its
   Tunnel Space in `tests/tunnel_network/enter.rs`.
 - **The building armor rule** (`core/entities.md > Structure Type > Building armor rule`):
-  `crates/sim/tests/building_armor.rs` holds every faction's buildings, from the defs alone, to `"PointArmor n,`
-  `FullArmor n × size"`, with an `EXCEPTIONS` list (empty; a stale entry fails), and every underground expansion to
+  `crates/sim/tests/building_armor.rs` holds every faction's buildings, from the defs alone, to PointArmor n and FullArmor n × size, with an `EXCEPTIONS` list (empty; a stale entry fails), and every underground expansion to
   PointArmor 6 (`structures/README.md > Tunnel Expansions > High armor underground`). A new building passes it as
   it is added, or is listed with its reason.
 - **Structure tests** are `crates/sim/tests/structures.rs` (each type's stat block, the Barracks in all 16 ways to
@@ -172,13 +169,11 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   in `shields.rs`, the conversion's pieces in `conversion/tests.rs`, a change waiting for the Cooldown's end and a
   second press dropping it in `sim/modes/tests.rs`. In the client: `tests/combat/` (the shield bar),
   `tests/commands/convert.rs` (R: the type and the group switched at the press, a deferred unit's too, the drawn
-  form), `tests/commands/riot_shield/` (`groups.rs`: the groups at the press; `target.rs`: the design's
-  and the design's Verifications through the panel and the mouse) and the InfoPanel's Shields line in `hud/info_panel`.
-- **Gathering tests** are `crates/sim/tests/gathering/` (one folder of modules by topic; split: one Drone's trip; pinned at 81
-  ticks; two Drones arriving together; waiting; the lowest id mining next; an enemy Drone on the patch; Set
-  Drop-off Location in the middle of mining and of a return; depletion and the Drones going on at another patch; or delivering and idling when no patch is left; the Drop Off order and the idling at the node; a lost Egress
-  Node; interrupted mining; every invalid worker command refused and changing nothing; a Drone rallied on a patch; a game replayed and saved in its middle), `gathering_rules/` (one folder: a test per Verification
-  point of the design that `gathering/` doesn't cover, in modules by topic: `ends`, `loads`, `waiting`, `reach`, `knowledge`, `drop_offs`, and `remembered`: a Gather on a patch out of
+  form), `tests/commands/riot_shield/` (`groups.rs`: the groups at the press; `target.rs`: its two Verifications through the panel and the mouse) and the InfoPanel's Shields line in `hud/info_panel`.
+- **Gathering tests** are `crates/sim/tests/gathering/` (one folder of modules by topic: one Drone's trip, pinned at 81
+  ticks; two Drones arriving together; waiting, the lowest id mining next; an enemy Drone on the patch; Set
+  Drop-off Location in the middle of mining and of a return; depletion and the Drones going on at another patch, or delivering and idling when no patch is left; the Drop Off order and the idling at the node; a lost Egress
+  Node; interrupted mining; every invalid worker command refused and changing nothing; a Drone rallied on a patch; a game replayed and saved in its middle), `gathering_rules/` (one folder: a test per Verification point that `gathering/` doesn't cover, in modules by topic: `ends`, `loads`, `waiting`, `reach`, `knowledge`, `drop_offs`, and `remembered`: a Gather on a patch out of
   sight, scouted or known from the start, one gone unseen, one placed later and unknown) and
   `gathering_soak.rs` (the four starting Drones for 5 minutes; 24 Drones for 5 minutes, every one delivering at
   least every 30 s, the saturated income, nothing lost; the income growing with the Drones up to saturation; 9
@@ -199,10 +194,10 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   through its Warp In), and the InfoPanel's line in `hud/info_panel` and `activity.rs`.
 - **Tunnel Network tests** are `crates/sim/tests/tunnel_network/` (`enter.rs`: the walk into the entry
   path, what leaving the map ends, cleared orders, the gate and the tiers with a vehicle, a Tunnel gone or
-  unsuitable, the Failure rule, the transit delay of the design and the regeneration of the design; `eject.rs`:
+  unsuitable, the Failure rule, the transit delay and the regeneration; `eject.rs`:
   the paths in all 8 orientations, 10 Guards streaming out and a blocked exit spot, the unit inside
   longest, the reservation and a destroyed Tunnel's queue, the gate; `production.rs`: the Hideout's Agent
-  into the network, the rallies of the design and the shared queue of the design, a Hideout without a parent; `crowds.rs`: 20
+  into the network, the rallies and the shared queue, a Hideout without a parent; `crowds.rs`: 20
   Guards filing in, entries and exits side by side at two Tunnels, 40 Guards in and out; `saves.rs`: saves at
   every stage and a replay, the store hashed and saved only while it holds a unit), each tick under the held
   store's invariants (`check_held`). `network.rs`'s unit tests have the geometry in every orientation, the delay and
@@ -227,7 +222,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
 - **Garrison tests** are `crates/sim/tests/garrison/` (`entering.rs`: the four kinds going in through
   the door on B, the fifth finding it full and idling, Unit Control unchanged inside, the right-click, a site that
   can't be entered and a right-click on it that assists, a damaged Garrison entered, not repaired; `eject.rs`:
-  the design's `"Eject All releases all four together from side B"`, through each other, apart once clear,
+  Eject All releasing all four together from side B, through each other, apart once clear,
   units let out at once still blocked by another's, the gate on an empty one; `fire.rs` and `protection.rs`, *Combat >
   Units that fire from inside a building*), each tick checking `testing::dangling_references`; `defs/tests/holds.rs`
   checks the one door and the occupants' fire of every def (`holds_are_consistent`). The ignored `garrisons_perf.rs`

@@ -24,7 +24,7 @@ The GDO player starts on `maps/dev_skirmish.json` with the reference base (`fact
 | Clean Barracks | starts at 48.1 s, ready at 58.0 s | about 48 / 58 with lumps |
 | All-in Barracks | starts at 15.1 s at power −21; production at 58.8% | about 15 s; about 59% |
 
-Lumps of 10 shift the design's continuous-income timings by about 2 s, which the design allows for. Costs, build frames, the power ratio, lumps, cycles and refunds are checked exactly. The reference line's income at the times of `factions/gdo/economy.md > Economy Targets` is checked against its plates landing every 25 s, each mining 10/3 SC/s from then. That model was the table's GDO column until the design; the column is now the line measured as the Colonists' oracle measures it (below).
+Lumps of 10 shift the design's continuous-income timings by about 2 s, which the design allows for. Costs, build frames, the power ratio, lumps, cycles and refunds are checked exactly. The reference line's income at the times of `factions/gdo/economy.md > Economy Targets` is checked against its plates landing every 25 s, each mining 10/3 SC/s from then. That model was the table's GDO column until then; the column is now the line measured as the Colonists' oracle measures it (below).
 
 ## The Colonists
 
@@ -38,7 +38,7 @@ Income at a time is the crystals delivered over the 21 s centred on that time. A
 
 ### The measured economy is the design
 
-The design says: the measured economy is the design, and the Drone keeps the numbers of the design. The table of `factions/gdo/economy.md > Economy Targets` is now the measurement below, slice 's, rounded. Its Colonists column is the reference line, and its GDO column is M2's reference line measured over the same window. No game number changed.
+The measured economy is the design, and the Drone keeps its changed numbers (below). The table of `factions/gdo/economy.md > Economy Targets` is now the measurement below, rounded. Its Colonists column is the reference line, and its GDO column is M2's reference line measured over the same window. No game number changed.
 
 The oracle checks every figure of both columns against the table, within the ±15% of the design. The table only rounds the measurement, so every figure is within 0.5% of it.
 
@@ -58,8 +58,8 @@ Played on, the line passes the GDO's 26.67 between 3:40 (25.90 SC/s, 23 working 
 
 **The targets** all hold:
 
-- **Target 1, as the design restated it:** "Early on, the Colonists lead: from the start to about 1:40". The Colonists are ahead at every time of the table from 0:00 to 1:40, by 0.26, 1.43, 0.48, 0.76 and 1.05 SC/s.
-- **Target 2:** "After that, the Colonists grow more slowly". Since the design, "after that" follows the restated target 1, so the oracle checks both readings: after 1:40, and after 2 Drones per patch (2:20) as it read before. Each working Drone added brings 1.30 SC/s before 1:40 and 0.83 after; 1.33 before 2:20 and 0.62 after.
+- **Target 1, as the design restated it:** the Colonists lead early, from the start to about 1:40. The Colonists are ahead at every time of the table from 0:00 to 1:40, by 0.26, 1.43, 0.48, 0.76 and 1.05 SC/s.
+- **Target 2:** after that, the Colonists grow more slowly. Since the restatement, that follows the restated target 1, so the oracle checks both readings: after 1:40, and after 2 Drones per patch (2:20) as it read before. Each working Drone added brings 1.30 SC/s before 1:40 and 0.83 after; 1.33 before 2:20 and 0.62 after.
 - **Target 3:** the GDO earns 26.67 for 600; the Colonists earn 22.86 at 2:20 for 900.
 - **Target 4:** at 24 working Drones the Colonists earn 27.81 on the line and 32.00 on the curve, against the GDO's 26.67.
 
@@ -81,9 +81,9 @@ The design's curve is this measurement too (`factions/colonists/units/drone.md >
 
 Dealt out, the Drones fill the middle patches first. The 17th to 22nd are third Drones on the middle six patches, which two Drones already keep busy most of the time: a trip there takes 73 to 83 ticks, and two Drones mine for 64. So a third Drone mostly waits, or is sent on from patch to patch and loses time. The 23rd and 24th are the end patches' third Drones, and three Drones' 96 ticks of mining just cover the end patches' 95-tick trips, so the whole row is mined without a break. Sent with one command, the row takes 25 Drones.
 
-### The design
+### The Drone's raised thrust and drag
 
-The design raised the Drone's thrust and drag by half: ForwardAcceleration 0.9, OmniDirectionalAcceleration 0.3 and DragRatio 0.15, where they were 0.6, 0.2 and 0.1. Its top speed stays 8 su a frame. It now reaches 68% of it after 7 frames and 96% after 20, and stops from it in 26 su (42 before). No other number changed, and the table and the targets stayed as they were: the design was a step toward the question an open design question. measured the figures above, which went to the Designer as an open design question. The design answered both questions.
+The Drone's thrust and drag were raised by half: ForwardAcceleration 0.9, OmniDirectionalAcceleration 0.3 and DragRatio 0.15, where they were 0.6, 0.2 and 0.1. Its top speed stays 8 su a frame. It now reaches 68% of it after 7 frames and 96% after 20, and stops from it in 26 su (42 before). No other number changed, and the table and the targets stayed as they were: the raise was a step toward settling the open question. The figures above were then measured and went to the Designer as a question. The design answered both questions.
 
 Against the table as it was then, the design's estimate, every figure was within the ±15% of the design:
 
@@ -120,14 +120,14 @@ Full saturation took 24 Drones dealt out, as the design estimated (`factions/gdo
 
 **What changed, and why:**
 
-- **Shorter trips.** A trip takes 73 ticks on the middle patches, then 75, 83 and 95 ticks going out to the ends of the row. Before the design it took 81, 82, 92 and 104 ticks. A Drone brings 1.75 SC/s on a middle patch and 1.35 on an end patch, where it brought 1.58 and 1.23.
-- **Saturation at 24 Drones.** Three Drones mine for 96 ticks between them, which now covers even an end patch's 95-tick trip. Before the design the end patches' 104-tick trips needed a fourth Drone, so the row took 27.
-- **The first trip shortened only a little.** A new Drone's first delivery comes 139 to 154 ticks after it leaves the portal, or later when it is sent on from patch to patch. Before the design it came after about 150 ticks. Most of that time is the walk out from the portal, at top speed either way: only the Drone's starts and stops got shorter. So about one Drone is still always on its first trip.
-- **A higher start.** The four starting Drones first deliver after 76, 81, 82 and 103 ticks (84, 90, 90 and 113 before the design). Once under way they earn 6.93 SC/s, up from 6.17. That was 13.5% above the table's 6.1 then, within the tolerance but above the GDO's 6.67, which the design says it roughly matches. This higher start is what made target 1 fail, and why the design restated it.
+- **Shorter trips.** A trip takes 73 ticks on the middle patches, then 75, 83 and 95 ticks going out to the ends of the row. Before the raise it took 81, 82, 92 and 104 ticks. A Drone brings 1.75 SC/s on a middle patch and 1.35 on an end patch, where it brought 1.58 and 1.23.
+- **Saturation at 24 Drones.** Three Drones mine for 96 ticks between them, which now covers even an end patch's 95-tick trip. Before the raise the end patches' 104-tick trips needed a fourth Drone, so the row took 27.
+- **The first trip shortened only a little.** A new Drone's first delivery comes 139 to 154 ticks after it leaves the portal, or later when it is sent on from patch to patch. Before the raise it came after about 150 ticks. Most of that time is the walk out from the portal, at top speed either way: only the Drone's starts and stops got shorter. So about one Drone is still always on its first trip.
+- **A higher start.** The four starting Drones first deliver after 76, 81, 82 and 103 ticks (84, 90, 90 and 113 before the raise). Once under way they earn 6.93 SC/s, up from 6.17. That was 13.5% above the table's 6.1 then, within the tolerance but above the GDO's 6.67, which the design says it roughly matches. This higher start is what made target 1 fail, and why the design restated it.
 
-### Before the design
+### Before the raise
 
-These are the figures that are the measurement, with the Drone's earlier numbers: ForwardAcceleration 0.6, OmniDirectionalAcceleration 0.2 and DragRatio 0.1. Figures outside the tolerance are in bold.
+These are the figures measured with the Drone's earlier numbers: ForwardAcceleration 0.6, OmniDirectionalAcceleration 0.2 and DragRatio 0.1. Figures outside the tolerance are in bold.
 
 | Time | Colonists | Table then | Delta | Working Drones | Beacons | GDO | Table then |
 |---|---|---|---|---|---|---|---|
@@ -172,7 +172,7 @@ Full saturation (8 patches at 4 SC/s) took 27 Drones. The design estimated about
 - **Longer trips at the row's ends.** Trips took 81–82 ticks on the middle patches, 92 on the next two out, and 104 on the end patches.
 - **Saturation needed more Drones.** The end patches needed four Drones each to stay busy.
 
-No game number was changed. The figures outside the tolerance and the failing targets went to the Designer as an open design question, and the oracle pinned them as measured until an answer came. The design then changed the Drone's numbers answered the question: the figures measured with the design are the design (above).
+No game number was changed. The figures outside the tolerance and the failing targets went to the Designer as an open design question, and the oracle pinned them as measured until an answer came. The design then changed the Drone's numbers and answered the question: the figures measured with those numbers are the design (above).
 
 ## The Syndicate
 
@@ -181,7 +181,7 @@ The Syndicate's economy check (`factions/syndicate/units/agent.md > Gathering > 
 - **A trip** is one Agent's gap between deliveries once it has settled. **Per Agent** is 50 SC per trip, **payback** is two trips (100 SC), and **Agents to saturate** is the trip over 4 s.
 - **An income** is the average over minutes 5 to 10 of a ten-minute game. The Agents start in a row south-east of the Tunnel and are sent to the patch with one command. With collision they take minutes to settle into their lanes.
 
-The oracle checks every figure from 3 GU at ±15% ("the table from 3 GU outward"). Rows 0–2 are theoretical and only recorded here. Each cell is measured / design (delta). The incomes of 3 and 4 Agents are as measured with the design built (an Agent's leg back to the hatch presses on); before it they were 6.00, 11.00, 10.67, 11.17, 10.33 and 9.67 with 3 Agents at 1 to 6 GU, and 6.00, 11.33, 11.83, 12.17, 12.50 and 12.50 with 4.
+The oracle checks every figure from 3 GU at ±15%, from 3 GU outward. Rows 0–2 are theoretical and only recorded here. Each cell is measured / design (delta). The incomes of 3 and 4 Agents are as measured with the later Agent rule built (an Agent's leg back to the hatch presses on); before it they were 6.00, 11.00, 10.67, 11.17, 10.33 and 9.67 with 3 Agents at 1 to 6 GU, and 6.00, 11.33, 11.83, 12.17, 12.50 and 12.50 with 4.
 
 | GU | Trip (s) | Per Agent | Payback (s) | To saturate | 2 Agents | 3 Agents | 4 Agents | |
 |---|---|---|---|---|---|---|---|---|
@@ -193,23 +193,23 @@ The oracle checks every figure from 3 GU at ±15% ("the table from 3 GU outward"
 | 5 | 13.75 / 14.7 (−6.5%) | 3.64 / 3.41 (+6.6%) | 27.5 / 29 (−5.2%) | 3.44 / 3.67 (−6.3%) | 7.17 / 6.8 (+5.4%) | 10.50 / 10.2 (+2.9%) | 12.50 / 12.5 (+0.0%) | pass |
 | 6 | 15.00 / 16.0 (−6.2%) | 3.33 / 3.12 (+6.8%) | 30.0 / 32 (−6.2%) | 3.75 / 4.00 (−6.2%) | 6.67 / 6.2 (+7.5%) | 9.83 / 9.4 (+4.6%) | 12.50 / 12.5 (+0.0%) | pass |
 
-the design's Verification, "At 3 GU, 3 Agents reach about 12.5 SC/s; at 4 GU about 11.3; at 6 GU, 4 Agents saturate": 12.17 (−2.7%), 11.33 and 12.50 (re-measured; the table had been left behind by earlier slices moves none of it).
+The design's Verification, that 3 Agents at 3 GU reach about 12.5 SC/s, at 4 GU about 11.3, and that 4 Agents at 6 GU saturate: 12.17 (−2.7%), 11.33 and 12.50 (re-measured; the table had been left behind, and the design moves none of it).
 
 - **Trips** are shorter than the table's, which walks the whole distance both ways. The Agent's own 36 su and the two 8 su reaches come off. So the Agents' incomes run above the table, and the saturating counts below it.
-- **3 Agents at 3 GU** fall short of the hatch's ceiling although their trips (176 ticks) are shorter than three drop-offs (192). Near the hatch they get in each other's way, and the hatch stands free at times while a loaded Agent finds its way past the others. (Before the design that cost more, 10.67: an Agent whose leg ended behind another stood for 2 s before it tried again.)
-- **Rows 0 and 1** jam. With the patch that close, Agents can't pass each other between it and the hatch, and an Agent behind another in its lane is blocked for good (`tests/agent_gathering/trips.rs`). Income falls to one Agent's: 2 and 3 Agents at 0 GU, and 4 at 1 GU (3 at 1 GU too before the design; 9.83 with it). The design accepts this: "Very close to the hatch (0–2 grid units) they can get in each other's way and income drops".
+- **3 Agents at 3 GU** fall short of the hatch's ceiling although their trips (176 ticks) are shorter than three drop-offs (192). Near the hatch they get in each other's way, and the hatch stands free at times while a loaded Agent finds its way past the others. (Before the Agent rule changed that cost more, 10.67: an Agent whose leg ended behind another stood for 2 s before it tried again.)
+- **Rows 0 and 1** jam. With the patch that close, Agents can't pass each other between it and the hatch, and an Agent behind another in its lane is blocked for good (`tests/agent_gathering/trips.rs`). Income falls to one Agent's: 2 and 3 Agents at 0 GU, and 4 at 1 GU (3 at 1 GU too before that rule change; 9.83 with it). The design accepts this: very close to the hatch, at 0 to 2 GU, they can get in each other's way and income drops.
 
 **The ceiling** held exactly in every game: no two deliveries at a Tunnel came less than 64 ticks apart. Four Agents at 5 and 6 GU reach exactly 12.50.
 
-**Stacked Tunnels** at 3 GU (`stacked_field`): two Tunnels on opposite sides of the field, each hatch 3 GU from its own patch, the two patches a free column apart, four Agents for each Tunnel. With the patches side by side, the ends of their north and south faces lie as near either hatch, and some Agents delivered at the other Tunnel. Since the design an Agent takes the Tunnel nearest to it at every return: a few Agents go on at the other side's patch (on its first way back an Agent may step round another, `docs/movement.md > 6.3`), and deliver at that side's Tunnel, so over the game five Agents deliver at one Tunnel and three at the other, every one throughout. The Tunnels take in 12.50 and 12.17, 24.67 SC/s in all (12.50 and 12.33, 24.83, with each Agent's Tunnel kept for its Gather): −1.3% against twice the ceiling, and −1.3% against twice one Tunnel's 12.50 with four Agents at 3 GU. Pass.
+**Stacked Tunnels** at 3 GU (`stacked_field`): two Tunnels on opposite sides of the field, each hatch 3 GU from its own patch, the two patches a free column apart, four Agents for each Tunnel. With the patches side by side, the ends of their north and south faces lie as near either hatch, and some Agents delivered at the other Tunnel. An Agent now takes the Tunnel nearest to it at every return: a few Agents go on at the other side's patch (on its first way back an Agent may step round another, `docs/movement.md > 6.3`), and deliver at that side's Tunnel, so over the game five Agents deliver at one Tunnel and three at the other, every one throughout. The Tunnels take in 12.50 and 12.17, 24.67 SC/s in all (12.50 and 12.33, 24.83, with each Agent's Tunnel kept for its Gather): −1.3% against twice the ceiling, and −1.3% against twice one Tunnel's 12.50 with four Agents at 3 GU. Pass.
 
-**The opening** at 3 GU (`opening_field`) is played from the Syndicate's Starting Conditions on the reference layout: the Tunnel, the Hideout in its area, one Agent, 100 SC and 1 Supply. The Agent is sent to the patch, the Hideout is rallied on it, and the Hideout trains an Agent whenever it is free and the bank covers it. The second Agent starts in tick 1 ("the second Agent can start immediately"). The third is paid for at 0:24.6 and comes out to gather at 0:39.56, against 0:34–0:46: pass. The check reads "saturated (3 Agents, 12.5 Space Crystals per second) around 0:40" as the third Agent at work. Three Agents at 3 GU take in 11.83 at best, so the Tunnel never takes in 12.5 without a break with three; from 1:00 to 1:30 it takes in 11.67 SC/s (10.00 before the design).
+**The opening** at 3 GU (`opening_field`) is played from the Syndicate's Starting Conditions on the reference layout: the Tunnel, the Hideout in its area, one Agent, 100 SC and 1 Supply. The Agent is sent to the patch, the Hideout is rallied on it, and the Hideout trains an Agent whenever it is free and the bank covers it. The second Agent starts in tick 1, as the design wants. The third is paid for at 0:24.6 and comes out to gather at 0:39.56, against 0:34–0:46: pass. The check reads the design's saturation point, around 0:40, as the third Agent at work. Three Agents at 3 GU take in 11.83 at best, so the Tunnel never takes in 12.5 without a break with three; from 1:00 to 1:30 it takes in 11.67 SC/s (10.00 before the Agent rule changed).
 
 **The lowest one-base saturation**: one Tunnel takes in at most 12.50 SC/s, against the GDO's 26.67 fully plated and the Colonists' 32 (31.62 measured, above). Pass.
 
 ## The Cults
 
-The Cults' economy check (`factions/cults/economy.md > Economy check`) is measured edge to edge, patch to Storage, in whole tiles, at ±15%. (in part) it is played on 8 patches in a row, mined from both long sides, in two scenarios: One Hall and Two Halls. These replace ideal mining and the realistic opening. The figures from before are at the end of this section. Where the design is silent, the field and the lines take the most literal reading. The code marks each one as choice. The field's are under "The reference field", and the lines' under "How the lines play".
+The Cults' economy check (`factions/cults/economy.md > Economy check`) is measured edge to edge, patch to Storage, in whole tiles, at ±15%. It is played on 8 patches in a row, mined from both long sides, in two scenarios: One Hall and Two Halls. These replace ideal mining and the realistic opening. The figures from before are at the end of this section. Where the design is silent, the field and the lines take the most literal reading. The code marks each one as a reading where the design is silent. The field's are under "The reference field", and the lines' under "How the lines play".
 
 ### The reference field
 
@@ -232,7 +232,7 @@ The Cults' economy check (`factions/cults/economy.md > Economy check`) is measur
 
 ### How the lines play
 
-`sc_sim::testing::cults::Cults` plays both scenarios through the gate (`seats.rs` has what is new). Every point below is reading where the design is silent:
+`sc_sim::testing::cults::Cults` plays both scenarios through the gate (`seats.rs` has what is new). Every point below is a reading where the design is silent:
 
 - **Seats.** Each idle Recruit gets the next free seat, the near side's first: near M (the starting Storage's), then near W, then near E. The far side's follow: M, W, E. Within a site, the patches nearest the starting Storage come first. Every Recruit is sent to its seat by a Move to the lane in front of its patch, and then a Gather. That sends the far side's round the row's end, as a player would ("Recruits on the far side are sent there by the scenario's orders").
 - **Mining at a loss.** A Recruit on a near seat whose Storage doesn't stand yet mines anyway, taking its loads to the Storage nearest to itself. The far side's seats are dealt only once their own Storage is complete. Before then, a far-side Recruit's loads would go round the row to the near side, and its leg back would take it to the near face.
@@ -262,8 +262,8 @@ The Cults' economy check (`factions/cults/economy.md > Economy check`) is measur
 | One Hall's crystals by 2:48, against the GDO's | 2316 / 2670 = 0.87 | slightly ahead | out |
 | against the Colonists' | 2316 / 2744 = 0.84 | slightly ahead | out |
 
-- **One face of a lone Storage** (`face_field`) gives the per-Recruit and per-face figures. It is the same as before the design, and so are they. The trip is 24 ticks at a 1-tile gap, not the design's 22 frames. A Recruit stops at the first 4 su step that brings it within reach, so it walks 28 su each way, not 24 (`tests/recruit_gathering/trips.rs`). That is all of the 8% under 1.45. On a long side a seventh Recruit adds nothing (7.94 SC/s) and an eighth costs (7.28). On a short side a fifth adds 0.26 (5.60).
-- **The earliest second Hall** is ordered at 0:44.75, the moment the bank holds 300 SC. Its crew is the 3 Recruits then on near W's patches, mining at a loss, and it is complete at 1:21.12. Before the design, ideal mining had every Storage from the start: it ordered the Hall at 0:40.31, built it with the 4 Recruits nearest its site, and had it complete at 1:09.62.
+- **One face of a lone Storage** (`face_field`) gives the per-Recruit and per-face figures. It is the same as in the earlier one-sided field, and so are they. The trip is 24 ticks at a 1-tile gap, not the design's 22 frames. A Recruit stops at the first 4 su step that brings it within reach, so it walks 28 su each way, not 24 (`tests/recruit_gathering/trips.rs`). That is all of the 8% under 1.45. On a long side a seventh Recruit adds nothing (7.94 SC/s) and an eighth costs (7.28). On a short side a fifth adds 0.26 (5.60).
+- **The earliest second Hall** is ordered at 0:44.75, the moment the bank holds 300 SC. Its crew is the 3 Recruits then on near W's patches, mining at a loss, and it is complete at 1:21.12. Before the two-sided field, ideal mining had every Storage from the start: it ordered the Hall at 0:40.31, built it with the 4 Recruits nearest its site, and had it complete at 1:09.62.
 - **One Hall replaces ideal mining** in the comparison with the GDO and the Colonists. It is 0.88 of the GDO's and 0.83 of the Colonists' by 1:30 (ideal mining's: 0.94 and 0.89), and 0.87 and 0.84 by 2:48 (0.88 and 0.86). It starts with one Storage, and the Recruits beyond its room build the next one or mine at a loss until it stands. These are the figures the design leaves open: "whether ~0.9 of the GDO and the Colonists by 2:48 is acceptable, to be decided on the new figures". By 0:30, 1:00, 1:30, 2:00, 2:30 and 2:48:
 
 | Gathered since 0:00 | 0:30 | 1:00 | 1:30 | 2:00 | 2:30 | 2:48 |
@@ -289,8 +289,8 @@ What each line builds: when it was ordered, by how many Recruits, and when it wa
 | | Storage, far W | 2:24.06 | 1 | 2:57.75 |
 | | Storage, far E | 3:09.12 | 1 | 3:51.38 |
 
-- **One Hall builds 3 Storages**, 4 with the starting one: room for 22, for its 20 Recruits. Each is ordered as a Recruit comes out to no room, the 7th, the 13th and the 17th, and built by that Recruit. All 20 mine from 2:48 on. This is the design's Verification: "One Hall levels off at 20 Recruits mining, below the field's ~32 seats".
-- **Two Halls builds 5 Storages**, every site, 6 with the starting one. This is the design's Verification: "builds roughly 5–6 Storages along both sides". At 6:00 it has 40 Recruits: 32 mine, the field's seats ("Two Halls reaches ~32 mining"), and 8 have no seat. Near W is built in 6.4 s by the 6 Recruits then mining at a loss on its patches. Every other Storage is built by the one Recruit that came out to no room.
+- **One Hall builds 3 Storages**, 4 with the starting one: room for 22, for its 20 Recruits. Each is ordered as a Recruit comes out to no room, the 7th, the 13th and the 17th, and built by that Recruit. All 20 mine from 2:48 on. This is the design's Verification: one Hall levels off at 20 Recruits mining, below the field's 32 seats or so.
+- **Two Halls builds 5 Storages**, every site, 6 with the starting one. This is the design's Verification: it builds 5 or 6 Storages along both sides. At 6:00 it has 40 Recruits: 32 mine, the field's seats, and 8 have no seat. Near W is built in 6.4 s by the 6 Recruits then mining at a loss on its patches. Every other Storage is built by the one Recruit that came out to no room.
 
 ### The economies compared
 
@@ -333,13 +333,13 @@ At every checkpoint bank + spent = starting bank + total mined. The banks start 
 - **The GDO's plates pay 10 every 48 frames**, so 160 frames hold 3 or 4 payments a plate. From 2:48 on the checkpoints are whole numbers of cycles apart, so the window catches the same phase of every plate's cycle each time: 29 payments, 29.0 SC/s, against the 26.67 that its 8 plates (2 to start with and 6 built) mine on average.
 - **What each line spends**: the GDO's reference line builds its 6 plates (450 SC) and a Generator whenever the bank covers one, 20 in all by 6:00 (2000 SC). The Colonists' trains a Drone every 10 seconds without a break, 36 paid for by 6:00 (1800 SC); its Beacons are Drones deployed, for nothing more. The Cults' Recruits are free. One Hall spends 300 on its 3 Storages; Two Halls spends 300 on its second Hall and 500 on its 5 Storages.
 
-### Before the design
+### Before the two-sided field
 
-The field was mined from one side only. Its 8 patches stood in faces a free column apart, each face with its own Storage a 1-tile gap south of it. From there were three faces, of 3, 3 and 2 patches, for the 3x2 Storage. Before that there were four 2-tile faces for the 2x2. The scenarios were ideal mining, which had every Storage from the start, and the user's realistic opening.
+The field was mined from one side only. Its 8 patches stood in faces a free column apart, each face with its own Storage a 1-tile gap south of it. Later there were three faces, of 3, 3 and 2 patches, for the 3x2 Storage. Before that there were four 2-tile faces for the 2x2. The scenarios were ideal mining, which had every Storage from the start, and the user's realistic opening.
 
 - **The field's ceiling** was about 16 Recruits: 20.31 SC/s with 16 and 21.05 with 20 (the 2x2 field's 20.49 and 21.97).
 - **Ideal mining** (3x2) gathered 918 SC by 1:30, 0.94 of the GDO's and 0.89 of the Colonists'. By 2:48 it had 2362, 0.88 and 0.86 (out). Its income at 4:00 was 23.6 SC/s, and by 6:00 it had 6572 SC.
 - **The realistic opening** (3x2) had its second Hall at 1:45.56 and its Storages at 1:52.44 and 1:59.94. It never overtook ideal mining: at 4:00 it took in 21.6 SC/s against 23.6 and had 3424 SC against 3904, and at 6:00 it was 630 SC behind. Its second Hall's Recruits found no seat on the one-sided field.
 - **The 2x2 Storage**: 5 Recruits on a 2-tile face brought 0.82 of five alone (out). A face's gain was 3.04 SC/s and a Storage's payback 32.9 s (both out). Ideal mining gathered 952 SC by 1:30 (0.97 and 0.92) and 2408 by 2:48 (0.90 and 0.88, out), and its earliest second Hall was complete at 1:07.62. The realistic opening gathered 504 SC by 1:30 and 1668 by 2:48.
-- **Adjacent patches** (one side): 8 adjacent patches with their Storages under the row took in as much as the faces apart with 16 Recruits (20.34 against 20.31 SC/s), and 8% less with 20. With one Storage north of the row the Recruits, coming from the south, mined every patch from the south, and that Storage took nothing. On the 2x2 field's adjacent patches, the design's rule (nearest edge to edge from the patch) took in 15.74 SC/s with 16 Recruits, and the design's (from the Recruit) 21.12.
+- **Adjacent patches** (one side): 8 adjacent patches with their Storages under the row took in as much as the faces apart with 16 Recruits (20.34 against 20.31 SC/s), and 8% less with 20. With one Storage north of the row the Recruits, coming from the south, mined every patch from the south, and that Storage took nothing. On the 2x2 field's adjacent patches, one rule (nearest edge to edge from the patch) took in 15.74 SC/s with 16 Recruits, and another (from the Recruit) 21.12.
 - **A seat is kept**. Before, a Recruit the game sent on to another patch left its seat free, and the realistic opening dealt all 40 Recruits to the field's 20 seats and jammed: 14.0 SC/s at 4:00.

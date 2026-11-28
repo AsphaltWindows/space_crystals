@@ -223,8 +223,7 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      `Sim::give_order`: its rally's, or a Move 1 grid unit straight out. After the producers, so that a unit finished
      in the tick with a surface rally comes out in it; the turns before the queues, so that a unit whose turn is done
      in a tick leaves buffed in it; after 5d, so that it never moves in the tick it appears; before 5f, which sees it.
-     **Old ids come back**: nothing after this step may take `first_new` for `"everything that`
-     `arrived this tick"`.
+     **Old ids come back**: nothing after this step may take `first_new` for every id that arrived this tick.
    - Buildings that hold units, `Sim::step_holding` (`sim/holding.rs`): part of the economy phase,
      right after the Tunnel Network. Each building with units ready to leave (`Held::leaving`: ejected, or the unit of
      a pool building's finished entry), in id order, lets the one ready first out into its exit doorway

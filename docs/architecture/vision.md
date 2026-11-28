@@ -44,7 +44,7 @@ or `Visible` for each player, and each player remembers the structures and resou
   ElevationModifier (plan D39), stamped in 5f of its cast's tick and withdrawn in 5f of the tick its 128 end, so that
   they are Visible at the end of the cast's tick and of the 127 after it, then linger the fog delay as any sight does.
   It shows hidden objects no more than other sight does (D39: an enemy's underground expansion stays hidden). Smoke
-  over a scan is slice 's: the reveal is stamped in `Vision::step_scans`.
+  over a scan is still to come: the reveal is stamped in `Vision::step_scans`.
   `PlayerVision::scans` holds those pending and those active, saved (`SavedVision::scans`, checked as a save loads:
   on the map, a radius finite and above 0, ending after the save's tick and in order) and hashed (tag 1) only while
   there are some; `Vision::check` (V1) holds the stamps to them.
@@ -60,8 +60,7 @@ or `Visible` for each player, and each player remembers the structures and resou
   `Vision::seed` gives every player a record of each object without an owner (the crystal patches, the Supply
   Delivery Stations), `seen` 0, before the first sight; the players' Starting Layouts are never pre-known, and an
   object that appears later is unknown until seen.
-- **The map explored from the start** (`core/vision.md > Starting exploration`: `"every`
-  `tile starts **Explored** for every player instead of Unexplored"`): a game option, `SimConfig::start_explored`. With
+- **The map explored from the start** (`core/vision.md > Starting exploration`): a game option, `SimConfig::start_explored`, that starts every tile Explored for every player. With
   it on, `Sim::settle_start` turns every tile Explored for every player (`Vision::explore_all`) before the first
   sight, beside the neutral objects' records above; no player's object is recorded, and from there memory works as
   ever (a patch mined out of a player's sight keeps its starting amount in their record). The rules that read the
@@ -104,11 +103,10 @@ or `Visible` for each player, and each player remembers the structures and resou
   Tunnel lost) is seen and remembered by whoever sees its tiles; reclaimed, it is hidden again: the other
   players' records of it go when they see its tiles, and its new owner's at once (`Vision::forget_own`: a player never
   remembers its own objects, whether or not it sees them). **Damage never asks**
-  (`systems/combat.md > AoEDamage`, keeping the design: underground objects `"take their share of any blast`
-  `over them, even unseen"`): a hit on the tick's list lands whoever sees its target (`combat/damage.rs`). Hidden units
+  (`systems/combat.md > AoEDamage`): underground objects are hit by any blast over them, seen or not: a hit on the tick's list lands whoever sees its target (`combat/damage.rs`). Hidden units
   come with the Tunnel network. **A pop-up turret is hidden while fully lowered** (`popup::is_lowered`), by its state, which its kind doesn't tell: seen and remembered
   like any structure while it rises, stands or retracts, and its record dropped once its tile is seen with it down.
-  A neutral one is lowered for good and hidden from nobody (`"visible to everyone"`), as a neutral
+  A neutral one is lowered for good and hidden from nobody, as a neutral
   expansion is. **The hook for a new arm of the rule** is `Hiding::of` in `vision/hidden.rs`, alone, where that arm is:
   vision, targeting, the records and the client's `Sight` ask it of the live objects, a death carries it
   (`SimEvent::Died::hiding`), and the client's filter of events takes it for a removal (*Client

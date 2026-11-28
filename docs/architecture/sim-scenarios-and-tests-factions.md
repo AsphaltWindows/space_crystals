@@ -229,7 +229,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   is one sample, which the next kind or rule reshuffles: **the ignored `robustness::seed_sweep`** plays
   the first 256 seeds' streams and lists every one that panics, with its message (each of the fuzz's own checks names
   what broke and the tick). A slice that changes the sim runs it before it reports: `cargo test -p sc_sim --release
-  --test sim robustness::seed_sweep -- --ignored --nocapture`, about 4 s. At  all 256 pass, and 9 of them end a
+  --test sim robustness::seed_sweep -- --ignored --nocapture`, about 4 s. At present all 256 pass, and 9 of them end a
   game, which the fixed seed no longer does.
 - **Determinism tests** compare `Sim::state_hash()`, an FNV-1a 64 hash of the whole state except the events. Run the
   same scenario and inputs twice, or play back a `Replay`, and compare the hashes (`determinism.rs`, with the replay

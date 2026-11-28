@@ -6,7 +6,7 @@ Read this when you touch producers, queues, Airfields, rally points or how units
 
 Producing structures, their rally points and the exit doorways (`production.rs`, `production/`, `sim/producers.rs`,
 with the gate's rules in `sim/producers/queuing.rs`, the release in `sim/producers/release.rs` and the step in
-`sim/producers/step.rs`, the army caps at production start slice;
+`sim/producers/step.rs`, the army caps at production start;
 `factions/gdo/structures/barracks.md`, `core/entities.md > Structure Type > Exit Doorway`; the Colonists' portals: `factions/colonists/structures/robo_portal.md`, `factions/colonists/structures/bio_portal.md`;
 their energy doorway, `factions/colonists/structures/README.md > Portals > Portal Exits
 (energy doorway)`).
@@ -84,7 +84,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   progress**
   gains the claimed tiles each tick, whatever the power, to a total of 192 × 100 (`production::total_of`): 192 ticks
   a Recruit at 100 tiles, 384 at 50, the k-th of a full Hall in tick 192 k (6 → 20 in 2688 ticks). **The release**,
-  out of its one exit side, B, sets the Recruit's lineage to the Hall. **No X** (`"Recruits can't be cancelled"`): a `CancelProduction` finds nothing to cancel at a Hall
+  out of its one exit side, B, sets the Recruit's lineage to the Hall. **No X** (a Recruit cannot be cancelled): a `CancelProduction` finds nothing to cancel at a Hall
   (`Reject::NothingQueued`), and its panel has no X. A `Train` to a Hall is `CannotProduce`.
   `Sim::claims` and `Sim::hall_state` (`HallState`: claimed and area tiles, effectiveness, usage, capacity) are the
   interface's.
@@ -92,8 +92,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   and Eject All`): a producer that also holds units (`holding::trains`: a
   `StructureDef` with both `holds` and `production`), the Armory first, makes its units of the units inside, one path
   for every such type, so that the Cathedral, the Chop Shop and the Airstrip are data. **An entry**, `QueueEntry::Unit`
-  or `QueueEntry::Release` (`frames`: a recipe's, a Release's `Production::release_frames`, 4, the design's `"very fast (**4`
-  `frames**, placeholder)"`; `cost`: a recipe's Space Crystals, a Release none), **reserves its units when it is
+  or `QueueEntry::Release` (`frames`: a recipe's, a Release's `Production::release_frames`, 4, a placeholder; `cost`: a recipe's Space Crystals, a Release none), **reserves its units when it is
   queued**, `Production::reserved` beside the queue, entry by entry (`QueueEntry::units_reserved`: the unit's Unit
   Control cost, at least 1; 1 for a Release): the free units of its kind (`Sim::free_units`, `RecruitKind`, those
   that entered first), else `Refusal::NoRecruit`. They stay inside, out of the pool (`Sim::pool`), and the capacity
@@ -106,8 +105,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   the game into it, held, with no `Died` and their lineages appended, so the Halls' usage stays as it was. The entry
   then leaves the queue, and the next starts in the next tick. A Release's unit comes out unchanged. **X** takes the
   last entry back, refunding its Space Crystals and freeing its units into the pool (`Sim::unreserve`); a pool
-  building that leaves the game refunds every entry but a finished one, whose unit comes out as the trained unit
- , its other units evacuated as they are (*Object model > Buildings that
+  building that leaves the game refunds every entry but a finished one, whose unit comes out as the trained unit, its other units evacuated as they are (*Object model > Buildings that
   hold units*). **Invariant R1** (`testing/invariants/reservations.rs`): only a pool building reserves, an entry
   each, each of its units held in its building and reserved once, and only the front's first may be leaving. The
   Gunner's recipe requires a Gunworks, checked as it is queued and never again
@@ -116,8 +114,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   building as data (`defs/cults/structures/altar.rs`: the four Cults infantry types in at B, 10 of them, out at C), no
   recipe, its entries the orders of `ProductionDef::augment` (`AugmentRecipe { order, cost, frames }`: 25 Space Crystals
   and 48 frames each for Enhanced Constitution and Improved Metabolism, 50 and 96 for Both, placeholders) and
-  Releases. **An order**, `QueueEntry::Augment { order }` (`AugmentOrder`: `fits(kind)`, `"missing every Augmentation`
-  `the order applies"`, and `onto(before)`), is paid and reserves its unit when queued, as a training does: the free
+  Releases. **An order**, `QueueEntry::Augment { order }` (`AugmentOrder`: `fits(kind)`, whether the unit lacks what the order gives, and `onto(before)`), is paid and reserves its unit when queued, as a training does: the free
   unit of the type and the kind that went in first (`Sim::free_units_of`), the queue bounded by
   the capacity, the reserved units counted. The gate (`Sim::plan_augment`) refuses `AlreadyAugmented(kind)` for an
   order the kind doesn't fit, `CannotAugment(order)` where no producer has the recipe, and else serves the Altars as a
@@ -132,8 +129,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   first augmented; `refusals.rs`; `release.rs`: the design's Release and a fully augmented unit; `cancel.rs`;
   `destruction.rs`; `entering.rs`: the four types and the right-click; `training.rs`: an augmented Recruit trained;
   `saves.rs`), each tick under the invariants.
-- **The Cathedral** (`factions/cults/structures/cathedral.md > Training`: `"Works like the Armory's`
-  `Training"`): the pool path as data, with no code of its own
+- **The Cathedral** (`factions/cults/structures/cathedral.md > Training`, which trains as the Armory does): the pool path as data, with no code of its own
   (`defs/cults/structures/cathedral.rs`: Recruits in at B, 10 of them counting the reserved, out at C; its one recipe,
   the Disciple, of 1 Recruit, 75 Space Crystals and 320 frames): its training, Release, Eject All, X's refund and
   destruction are the pool building's above. Recruits build it while their player owns a Temple
@@ -158,8 +154,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   or, with none, to a stop just clear of the doorway; an idle vehicle doesn't yield, so the next Seeker stands
   in the doorway behind it and the queue waits until the player moves the first (**the implementer's reading**, a jam
   for the playtest notes). **It starts with a rally point** 3 grid units out of side C (*Production > Rally
-  points*), so that stall comes only with the rally point cleared (`"A`
-  `cleared vehicle building leaves the stall to the player"`); left alone, three Seekers parked between the point and the
+  points*), so that stall comes only with the rally point cleared, which leaves it to the player; left alone, three Seekers parked between the point and the
   door (the first on it, the others 62 and 126 su behind), and a fourth stopped in the doorway behind them, until
   the design: the vehicles it trains park round the point (*Production > Parking round a taken rally
   point*), and five leave without the doorway stalling. Recruits build it while their player owns an Armory, and it is the Machine
@@ -176,20 +171,20 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   each tick under the invariants. **Its second recipe**, the Prayer-mobile (125 Space Crystals, 400 frames, `requires: &[Temple]`), trains the same way, 2 Recruits of the kind, refused
   `Reject::Requires(Temple)` without a Temple; it comes out with its type's 50 energy (`crates/sim/tests/prayer_mobile/
   production.rs`). The client puts it in the KindMenus' E (`PanelTemplate::trains`), W left to the Hand of Heaven.
-- **The Factory** (`factions/gdo/structures/factory.md`; `factions/gdo/units/raptor.md`; `factions/gdo/units/twister.md`): `"Production as the Barracks"` (its
+- **The Factory** (`factions/gdo/structures/factory.md`; `factions/gdo/units/raptor.md`; `factions/gdo/units/twister.md`): produced as at the Barracks (its
   queue of 20, the refunds, the rally), out of side B (`ExitRule::Side(B)`, the Barracks' exits), with the default
   rally point of a vehicle building (`default_rally: Some(3)`, *Production > A vehicle building's default rally
   point*). Its recipes, in its `Produces` order, are the Raptor (100 Space Crystals, 240 frames) and the Twister (125
   and 1 Supply, 320 frames: GD's second cost, `Recipe::supplies`), Unit Control 2 each, reserved as production starts;
-  the Prospector and the Artillery Rig stay held (`defs::PLANNED_RECIPES`) and, the client's
+  the Prospector and the Artillery Rig stay held (`defs::PLANNED_RECIPES`) until the client's
   E and R greyed meanwhile. The Deployment Center constructs it behind a Barracks, Advanced Mechanics behind it and
   the Industrial Powerplant (Power +60) behind Advanced Mechanics, each its def module's `RECIPE` in the
   Deployment Center's `constructs`, in the design's order, its TechPrerequisite its own `StructureDef::requires`.
   A vehicle comes out half inside the middle of side B, its box turned out of the door (`producers::exit_half`), and
   drives to the rally point, where it parks round it if it is taken (below). The Raptor (a
   WheeledVehicle on FixedTurnRadiusMovement, an 80 su minimum turn radius, 10 su a frame forward) fires a homing
-  missile from a 60° turret, so it takes rule for a narrow turret (`orders::engage`'s `rests_in_arc`,
-  *Combat*) and repositioning from a target inside its turning circle (`orders::aim`, *Behaviours*);
+  missile from a 60° turret, so it takes the rule for a narrow turret (`orders::engage`'s `rests_in_arc`,
+  *Combat*) and the repositioning from a target inside its turning circle (`orders::aim`, *Behaviours*);
   the Twister's 360° machine gun hits air only, and an Attack on a ground unit by Twisters alone is refused
   (`Reject::CannotHit`, *Commands*). Tests: `crates/sim/tests/factory/` (below) and the golden `gdo_vehicles`.
 - **The Airfield** (`factions/gdo/structures/airfield.md`; `factions/gdo/units/hornet.md` and D34): its recipes are the Hornet, 150 Space Crystals and 2 Supplies
@@ -300,7 +295,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   Deliveries** (`Command::Schedule`, the Tower's S) sets `Object::schedule`: the chopper attached and down departs once
   the station's next delivery is due within 2L − 1 + F + 4 + F/16 ticks, F the flight's estimate by the drag model
   along the straight line (`movement::flight_ticks`), L the landing's 16: it touches down in the delivery's first tick,
-  after a short hover over the station; if the delivery is due already (`"too far or too frequent"`) it departs as soon
+  after a short hover over the station; if the delivery is due already it departs as soon
   as it is home. One chopper flies to a station at a time, the closest Tower's first. Down on its own Tower a damaged
   chopper is **repaired free**, at the repairers' rate (full in 80 frames), slowed by its owner's
   Power (`PowerSummary::speed`: a reading). It is an air target but down (`landing::of`). The GDO
@@ -312,8 +307,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   (`ResearchDef { techs, queue }`: the Temple's four, queue 5) **on its production queue**, as the design has it, not a second
   one: `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's full refund of the last entry, a
   destroyed Temple's refund of every entry and the evacuation of its staff, all the queue engine's. **Progress** is one
-  `RATIO_ONE` a frame for each unit staffing the building (`Sim::staff`: held and not on its way out; `"Linear`
-  `scaling", "Pauses when empty... (no decay)"`), exact in integers: Level 1's 960 frames take 320 with three Recruits;
+  `RATIO_ONE` a frame for each unit staffing the building (`Sim::staff`: held and not on its way out; the progress grows with the staff, stops when it is empty and does not decay), exact in integers: Level 1's 960 frames take 320 with three Recruits;
   a type that holds no one would research at one a frame. **The gate** (`Sim::plan_research`), in the design's order:
   `CannotResearch` where none of the producers offers it, `Researched`, `ResearchUnderWay` (queued or in progress at
   any of the player's structures, `Sim::research_site`), `RequiresTech(previous)` until the previous level has
@@ -323,16 +317,15 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   staff step out of C and stop (**Placeholder**). **Completion**, in the producers' step (`Sim::complete_research`):
   the technology joins `Player::techs` (a `BTreeSet<Tech>`, hashed under a tag and saved only while non-empty), and
   every unit of the owner's with the line's Augmentation, on the map or held anywhere, follows its MaxHP before and
-  after (`augmentation::follow_max`: the design's `"the existing Recruit's MaxHP rises from +20 to +40, and its HP rises by`
-  `20"`); speed and weapon follow by themselves, read through the accessors. It comes before `Sim::step_holding`, where
-  an Altar's unit is augmented, so a unit augmented in the tick a level completes gets it (order; with fixed
+  after (`augmentation::follow_max`: the existing Recruit's MaxHP rises with the new level, and its HP by the same amount); speed and weapon follow by themselves, read through the accessors. It comes before `Sim::step_holding`, where
+  an Altar's unit is augmented, so a unit augmented in the tick a level completes gets it (that order; with fixed
   amounts either order gives the same). Losing the Temple or the Cathedral revokes nothing. `SimEvent::ResearchQueued`,
   `ResearchCancelled { refund }` and `ResearchCompleted` say so. Tests: `crates/sim/tests/research/` (`staffing.rs`:
   960, 480, 320 and 160 frames with 1, 2, 3 and 6 Recruits, the pause without staff; `queue.rs`: the price, X, a
   destroyed Temple, the refusals; `levels.rs`: Level 2 after Level 1 and with a Cathedral, one Temple of a group;
   `retroactive.rs`: the design's Verification, held units, units augmented later, the same tick as an Altar's order, walking
   units; `doors.rs`: in at B, out of C one at a time, A/S/D/F; `saves.rs`; `neutral.rs`: the design's Verification), each
-  tick under the invariants among them, whose negative tests are in `tests/invariants_state.rs`.
+  tick under the invariants, whose negative tests are in `tests/invariants_state.rs`.
 - **The exit doorways** (`production::ExitDoor`, the one geometry for the release, the movement step and the
   invariants; `ExitDoor::of` reads the building's `ProductionDef::exits`, an `ExitRule`, against its sides as
   placed, `sides`). Two kinds:
@@ -346,9 +339,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
     same. The tiles it checks are those of the grid its type walks on, by its Silhouette
     (`paths::unit_grid`, `paths::key_of`), not by its box as turned out of the door, which may be a hair longer (a 64
     su one 64.000008 su out of a side facing west) and would name the next size class's grid, one no unit walks on:
-    the 64 × 48 Artillery Rig's case, `sim/producers/tests.rs`. **Several exit sides** (`ExitRule::Sides(A)`: the Recruitment Hall's four, until the design gave it one, B, so that no type has them now; `core/entities.md > Structure Type > Exit Doorway`: `"a side`
-    `whose doorway is occupied counts as blocked, and the building pauses only when every eligible doorway is`
-    `occupied"`): a door on each, tried in `Doorway::order`, the side facing the rally point (the greatest cosine with
+    the 64 × 48 Artillery Rig's case, `sim/producers/tests.rs`. **Several exit sides** (`ExitRule::Sides(A)`: the Recruitment Hall's four, until the design gave it one, B, so that no type has them now; `core/entities.md > Structure Type > Exit Doorway`): a side whose doorway is occupied counts as blocked, and the building pauses only when every eligible doorway is blocked: a door on each, tried in `Doorway::order`, the side facing the rally point (the greatest cosine with
     the direction from the centre; of two alike, a diagonal, the clockwise one), the bottom one without a rally point,
     then clockwise (Placeholder (not in the design: no building has several exit sides now)); the unit
     takes the first door free of a released unit that has a spot for it. A unit in the doorway is in the door whose
@@ -369,7 +360,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
     building that holds units (`defs_are_consistent`: `from` and `toward` opposite sides, the holder's exit a side
     doorway on `toward`). Its trained aircraft takes off the moment its training is finished, in the holding step
     (`Sim::step_holding`, `sim/holding/takeoff.rs`: `Sim::takes_off`, `Sim::take_off`), never waiting for the doorway
-    (`"Aircraft [...] are not covered by this rule"`, `core/entities.md > Structure Type > Exit Doorway`): it appears
+    (`core/entities.md > Structure Type > Exit Doorway`: its rule does not cover aircraft): it appears
     wholly over the runway against the `from` end, facing along it, at its IdleSpeed, on its takeoff run, with its
     rally's order, or with none circling 2 grid units past the `toward` end (`Mover::orbit`,
     `tuning::air::Air::runway_circle_past_gu`). `exit_rule` gives such a building its holder's exit, so its ejected and
@@ -384,17 +375,15 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
     out, it stays inside. An entry's order whose target leaves the game meanwhile is dropped (`forget`), and the unit
     then walks straight out and idles.
   - **Onto a slot** (`ExitRule::Pad`, the Airfield's `Sim::release_onto_slot`,
-    `sim/landing.rs`: `"New aircraft appear **landed on a free slot**; they take off for the`
-    `Airfield's rally point, and with no rally point they stay landed"`): the finished aircraft comes into the game down
+    `sim/landing.rs`; a new aircraft starts landed on a free slot and takes off only for a rally point): the finished aircraft comes into the game down
     and full on the first slot no aircraft takes (*Production > Landing and rearming*), assigned to the Airfield,
     facing its rally point (east without one), with its rally's order, which lifts it off in its first tick. It uses
-    no doorway (`"Aircraft [...] are not covered by this rule"`), nor parks (`Sim::park` is the doorways' only); while no
+    no doorway (the doorway rule does not cover aircraft), nor parks (`Sim::park` is the doorways' only); while no
     slot is free (one rebased elsewhere still on it, or rising from it) it waits inside, finished. It replaced GH1's
     release over the Airfield's centre (D34's placeholder).
   - **Occupied** while a unit the building released is in its doorway (`Mover::exit` is the building's id). While
     it is, the next finished unit is held (progress at its total, `waiting`), the queue behind it doesn't advance,
-    and it is released in the first tick the doorway is free (for the portals the design point 5; `"it waits fully`
-    `inside until the previous unit is out"`). So at most one unit is in a doorway, or in each door of a building with
+    and it is released in the first tick the doorway is free (for the portals, the design's point 5: a unit waits inside until the doorway is clear). So at most one unit is in a doorway, or in each door of a building with
     several exit sides, which waits only while every door is occupied.
 - **The heading** (`EnergyDoorway::heading`; `release`; `Sim::release_unit`): **towards the rally
   point** (`Rally::point`, where the owner last saw an object) if that direction is open and its way out is free;
@@ -425,10 +414,8 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   `rally::follow` (`Sim::follow_targets`) notes where the owner sees the object: an **enemy unit** leaving its sight
   turns the rally into a ground rally at its last-seen position, so an enemy dying in the fog
   changes nothing; a **structure** or a resource stays the rally out of sight, at its last-known position, until the
-  owner sees its place without it (`"A rally point on an enemy structure stays on it after it`
-  `leaves sight"), and a rally may be set on one the owner only remembers.`
-`- **On an unfinished building** ("`A building that will produce or release units can
-  have its RallyPoint set while it is still under construction or transformation, for every faction"): a type takes
+  owner sees its place without it, and a rally may be set on one the owner only remembers.
+- **On an unfinished building** (the rally point can be set on a building under construction or transformation, for every faction): a type takes
   one if it has one finished (`production::takes_rally`: a `ProductionDef` and no `ResearchDef`, so the Barracks, the
   portals, the Hideout, the Recruitment Hall, the Armory, the Altar, the Cathedral, the Airstrip and the
   Chop Shop; not the Temple, the Garrison,
@@ -438,19 +425,18 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   which holds its default one from its placement (below). The gate's `SetRally` takes the player's buildings of such
   a type, finished or not; its other production commands only producers at work
   (`Object::is_operational`), so a Train to the site is `NoProducers`. `Sim::start_functions` keeps the rally as the
-  functions start (`"The rally point is kept when the building completes"`); a cancelled Warp In takes it away with the
+  functions start (the rally point is kept when the building completes); a cancelled Warp In takes it away with the
   portal. Tests: `tests/cults_construction/rally.rs` (Verification in the sim, a Storage's and a Garrison's
   sites), `tests/warp_in/rally.rs` (a portal kept through completion and lost with a cancel, an Egress Node) and
   `tests/expansions/building.rs` (a Hideout's site).
 - **A vehicle building's default rally point** (`core/entities.md > Entrance and exit > Exit Doorway`
   point 7): idle wheeled and tracked vehicles don't step aside, so a
-  building that releases them through an exit side `"**starts with a RallyPoint 3 grid units straight out from the`
-  `middle of its exit side** (placeholder distance)"`. A def field, `ProductionDef::default_rally` (grid units, `None`
+  building that releases them through an exit side starts with a rally point straight out from the middle of that side, at a placeholder distance of 3 grid units. A def field, `ProductionDef::default_rally` (grid units, `None`
   for every other producer; `defs_are_consistent`: only with `ExitRule::Side`, for a type that makes a wheeled or
   tracked vehicle), which the Chop Shop sets to 3, so that M6's Factory only sets it too. `production::default_rally`
   places it (`Door::spot` of the type's one exit side, as the placement turns and flips it), and `Sim::new_object`
   sets it as the building's object comes into the game, whichever way (a scenario's spawn, a site, a GDO placement),
-  so a site has it from its placement (`"it is set at placement, so it exists during construction"`):
+  so a site has it from its placement:
   `transform::hold_back` keeps a rally the object has, in a `Production` that holds it alone, and
   `Sim::start_functions` keeps it at completion. It is an ordinary rally point, hashed and saved as any (a Chop Shop's
   game moves from its first tick: `cults_vehicles` re-blessed), which the rally commands move or clear (on the
@@ -462,8 +448,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   a right-click on the Chop Shop clearing it, one turned a quarter) and `crates/game/tests/commands/
   factory.rs` (the Factory's, 3 grid units out of side B).
 - **Parking round a taken rally point** (`sim/producers/park.rs`; `core/entities.md > Entrance and exit
-  > Exit Doorway` point 7): `"a newly released vehicle whose rally point is`
-  `already taken by parked vehicles **parks at the nearest free spot around the point**"`. It is the end of one move
+  > Exit Doorway` point 7): a vehicle released to a rally point already taken by parked vehicles parks at the nearest free spot round the point. It is the end of one move
   only: the rally Move to a point of a wheeled or tracked vehicle just made and let out of an exit side's doorway, the
   Factory's (`Sim::release_unit`) and the Chop Shop's trained ones (`Sim::let_out`, `Sim::park_out_of`); not
   infantry, an ejected or released unit, a portal's, a Tunnel Network's or an aircraft. `Sim::park` gives that Move
@@ -475,7 +460,7 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   (`Sim::check_unit_fits_facing`), it is off the lane out of the doorway (**placeholder**), and the straight way
   there from the door, the vehicle's width and `Production::parking_lane_margin_su` more each side, meets no taker
   and no claim (**placeholder**: a spot behind the cluster would leave it stopped short in front of it, by
-  MovingToLocation's `"Occupied target location"`, in the line toward the door the rule does away with). **The search**:
+  MovingToLocation's occupied-target rule, in the line toward the door the rule does away with). **The search**:
   rings `Production::parking_step_su` (8) apart out to `Production::parking_radius_gu` (3), each from the point
   straight beyond the point round both ways, the first free point the spot; none, and it drives to the point as
   before (**placeholder**). Nothing new is stored: the slot is the order's, hashed and saved with it. Tests:
@@ -489,8 +474,8 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   the design's placement order, the design's tie rule as the game's claims split it, the Effectiveness rounded down, off-map tiles,
   known Water and unexplored ground, a Hall flush against the edge at 70%; in the client,
   `placement/recruitment_areas/tests.rs`, the pending Halls' order, the mesh and the label's place, and
-  `crates/game/tests/commands/recruitment_areas.rs`, with the fog on: the design's, the design's and the design's Verifications, a Hall
-  never seen, the label, a selected Hall's claims and an enemy's none, the design's at the edge and in the corner),
+  `crates/game/tests/commands/recruitment_areas.rs`, with the fog on: its Verifications, a Hall
+  never seen, the label, a selected Hall's claims and an enemy's none, and one at the edge and in the corner),
   `tests/recruitment/` (a full Hall's 6 → 20 in 2688 ticks then none, 50 tiles' 10 at 384 ticks,
   buildings in the area, Halls sharing tiles and one lost in a tick, a destroyed Hall's Recruits and capacity, a lost
   Recruit restarting a full Hall, orphans, X, a `Train`, the rally on the ground and on a patch, a game replayed and
@@ -499,8 +484,8 @@ their energy doorway, `factions/colonists/structures/README.md > Portals > Porta
   blocked by a cliff, by units and by the map's edge), and `tests/production/`: `queue.rs` (times, the power ratio, train and cancel, the limit
   of 20, Unit Control, the gate, group production, refunds, a game replayed and saved), `capacity.rs` (the army caps at production start, the design's and the design's Verifications with a real deployment, the
   waits and their notification, id order, the refunds of a waiting and of a producing producer, a cancelled wait, a
-  producer without power, waits saved and replayed, and portal over capacity), `rally.rs` (each kind of
-  target, clearing, an enemy leaving sight, a remembered structure), `exit.rs` (the verification of the design, all 8 orientations, a crowd of idle units, a half-blocked exit, a path from inside the footprint, no way
+  producer without power, waits saved and replayed, and a portal over capacity), `rally.rs` (each kind of
+  target, clearing, an enemy leaving sight, a remembered structure), `exit.rs` (the verification of the exit doorway, all 8 orientations, a crowd of idle units, a half-blocked exit, a path from inside the footprint, no way
   back in), `stalls.rs` (walled in by a building and by units and freed again, the waiting unit's refund, saves
   in the middle of an exit, and a random game of 3 000 ticks around four doorways), `portals.rs` (Verifications: a Drone's and a Sabre's times and their walk straight out of the
   centre, the heading for a rally point in every direction and on an object, the Bio Portal rallied behind it and

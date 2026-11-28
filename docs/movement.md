@@ -11,18 +11,16 @@
 - **Slice D (steering and collision) is implemented.** Where the code differs from the first approved text, the
   text below was changed and the change is marked **(D)** with its reason. The code is `crates/sim/src/movement.rs`
   and `movement/`, `paths.rs` and `mover.rs`.
-- **Group destinations follow the magic box**: slice M replaced the slots of 6.4.
+- **Group destinations follow the magic box**: the magic box replaced the slots of 6.4.
   Its changes are marked **(M)**. The code is `crates/sim/src/orders/destinations.rs`, `nav::reachable_point`, the
   group field of `nav::serve`, and one steering fix the new group shapes exposed (6.3, `movement/collide.rs`).
-- **Friendly yielding, the give-up schedule and occupied targets follow the design**: slice Y built 6.6, changed 5.6 and 6.5, and drew the magic box around the
-  silhouettes (6.4). Its changes are marked **(Y)**. The code is `crates/sim/src/movement/yielding.rs`,
+- **Friendly yielding, the give-up schedule and occupied targets follow the design**: 6.6 is built, 5.6 and 6.5 are changed, and the magic box is drawn around the silhouettes (6.4). Its changes are marked **(Y)**. The code is `crates/sim/src/movement/yielding.rs`,
   `movement/stuck.rs` and `mover.rs`.
 - **Shift-queued group orders follow the design**: slice Q builds the magic box of
   a queued order at the units' planned end positions, and confirmed that destinations are resolved at the click
   and kept per unit (6.4). Its changes are marked **(Q)**. The code is `crates/sim/src/orders/destinations.rs`.
 - **Object goals and the behaviours are built** (G6 is
-  answered by the design and built): slice E gave `MoveGoal::Object` its meaning (3, 5.6, 6.5)
-  and built the behaviours that set goals (`docs/architecture/behaviours.md > Behaviours`). Its changes are marked **(E)**. The code
+  answered by the design and built): `MoveGoal::Object` has its meaning (3, 5.6, 6.5) and the behaviours that set goals are built (`docs/architecture/behaviours.md > Behaviours`). Its changes are marked **(E)**. The code
   is `crates/sim/src/orders/`, `shape.rs`, `paths.rs` (`chase_check`), `movement.rs` and `movement/stuck.rs`.
 - **Crowds and nav performance are hardened** (no design rule changed): units seek lanes among the units
   they have to pass (6.3), an idle group parts for a group that walks through it instead of being shoved along
@@ -30,9 +28,8 @@
   code is `crates/sim/src/movement/collide/lanes.rs` (`World::lane`), `movement/yielding.rs` (`ask_ahead`),
   `movement/space.rs` (the cells' marks), `nav/search.rs` (`Search::field_to`) and `nav/serve.rs`
   (`smooth_shared`).
-- **Paths are planned from what the owner knows** (`systems/controls/behaviors.md > PathKnowledge`) split the grids into the true ones, which units
-  collide on, and one set per player, which its units plan on (5.2, 5.7), and made the staggered check follow the
-  owner's knowledge (5.6). Its changes are marked **(K)**. The code is `crates/sim/src/paths.rs` and `paths/`
+- **Paths are planned from what the owner knows** (`systems/controls/behaviors.md > PathKnowledge`): the grids are split into the true ones, which units
+  collide on, and one set per player, which its units plan on (5.2, 5.7), and the staggered check follows the owner's knowledge (5.6). Its changes are marked **(K)**. The code is `crates/sim/src/paths.rs` and `paths/`
   (`knowledge.rs` has the rules), `nav/grid.rs` (`NavGrid::restamp`) and `nav/serve.rs` (`serve_on`).
 - **DragMovement is built, and idle units that overlap move apart** (for hover units, and the design): 6.7 is the model, 6.8 the separation, and I3, I5 and I7 are
   amended in 8. Its changes are marked. The code is `crates/sim/src/movement/drag.rs`, `follow.rs`
@@ -45,7 +42,7 @@
   `crates/sim/src/movement/round.rs`, `stuck.rs` (`queues_behind`), `Mover::go_round` and `Mover::detour_end`.
 - **A queueing unit with no way round gives up**: 6.5's rule
   2, where it waited without limit (since M1 slice E); now the Failure rule applies to it, as to any stuck unit.
-  Its changes are marked. The code is `stuck.rs` (`after_move`); wait (`stuck::waits_in_queue`,
+  Its changes are marked. The code is `stuck.rs` (`after_move`); the old wait (`stuck::waits_in_queue`,
   `collide/hold.rs`) is gone.
 - **A leg can be exempt from the occupied-target rule**: 6.5's rule 1 doesn't apply to an Agent's leg back to its Tunnel's crystal hatch. Its changes are marked.
   The code is `Mover::presses_on`, `stuck.rs` (`target_is_occupied`) and
@@ -118,8 +115,8 @@ Top five first. Each default is what this design implements until answered.
 |---|---|---|
 | G1 | Several units are ordered to one point and cannot all stand on it. Where does each end up? | **(M) answered by the design** (part 1): the magic box, 6.4. The default proposed here, a compact lattice of slots around the point, was rejected. Units move at their own speed, not the slowest's |
 | G2 | **Contradiction with the Director's brief**, which assumes idle units make way. `systems/units.md > Ground Collision` says they don't. Confirm: no pushing or yielding at all, even for own units blocking a chokepoint? | **(Y) answered by the design**: idle own units yield with one short sidestep (6.6). The default here was "no pushing" |
-| G3 | With hard collision and no yielding, two units meeting head-on in a corridor too narrow to pass (two Guards, 72 su, in one tile) deadlock. Is `"both give up and stop"` intended? | **(Y) answered by the design**: yes, both give up; moving units never yield or swap |
-| G4 | `"Repeatedly fails to make progress"` has no numbers. | **(Y) answered by the design** with these numbers: stuck after 24 ticks without progress; at most 3 repaths per order after waits of 8, 16 and 32 ticks; then fail (about 7 s in total). The schedule is 5.6 |
+| G3 | With hard collision and no yielding, two units meeting head-on in a corridor too narrow to pass (two Guards, 72 su, in one tile) deadlock. Is it intended that both give up and stop? | **(Y) answered by the design**: yes, both give up; moving units never yield or swap |
+| G4 | Repeated failure to make progress has no numbers. | **(Y) answered by the design** with these numbers: stuck after 24 ticks without progress; at most 3 repaths per order after waits of 8, 16 and 32 ticks; then fail (about 7 s in total). The schedule is 5.6 |
 | G5 | Move target that cannot be reached (cliff, water, inside a structure, cut-off area), or whose point is occupied by a unit that won't move. | **(Y) answered by the design**: go to the reachable point nearest the target and complete there; arrived when stuck within **2 GU** of the goal behind units that aren't moving (6.5, rule 1); **(V)** 3 GU since the design |
 | G6 | Does the Silhouette rectangle rotate with facing? All specified ones are square. | **(E) answered by the design**: it rotates with the facing. **(V1) Built** for a Silhouette that isn't square (3, 6.3). `shape.rs` was the one place that changed for range and proximity, not for collision, which tested boxes of its own |
 | G7 | How are Range and "within proximity" measured for large targets? | **(E) answered by the design**: edge to edge, the gap between the two shapes (`shape::Shape::gap`), for Range, MinRange and proximity; proximity is a gap of 8 su. The default here was centre to nearest point |
@@ -132,7 +129,7 @@ Top five first. Each default is what this design implements until answered.
 | G14 | Underground units: do they collide with each other? Can air cross every tile? | Not M1. Assume hard collision among themselves; air crosses everything inside the map |
 
 Note for the Designer, not a question: `MovingToLocation` describes a Plan of channel pairs with an ExpectedPosition
-and `"recompute on deviation"`. Under hard collision units deviate constantly, and replanning on every deviation is the
+and recomputing it on deviation. Under hard collision units deviate constantly, and replanning on every deviation is the
 repath storm the prototype died of. This design keeps the named channels as state but replans only by the rules in 5.6.
 
 ## 3. Sim data model
@@ -322,12 +319,12 @@ moves); at the end of its path if the object is still where the path was planned
 reach); or by rule 1 of 6.5. At the end of a path to an object that has moved on, it plans
 again (not counted). An object that is gone ends the move `TargetLost`.
 
-**(Y)** Timing words it (`systems/controls/command_behaviors.md > MovingToLocation > Failure`). A
+**(Y)** Timing as the design words it (`systems/controls/command_behaviors.md > MovingToLocation > Failure`). A
 unit is **stuck** when 24 ticks have passed without progress (`Mover::is_stuck`; nothing restarts that clock but
 progress). A stuck unit waits 8 ticks and tries another route, waits 16 and tries again, waits 32 and tries a third
 time; if it is still stuck 24 ticks after the third attempt, it gives up (`Mover::recovery_due`). So a unit that
 never gets on repaths 32, 48 and 80 ticks after its last progress and fails at 104 ticks (`Movement::give_up_ticks()`, 6.5 s:
-the design's `"about 7 s"`). A unit that gets on after a repath is stuck again 24 ticks after its last progress, and
+the design's figure of about 7 s). A unit that gets on after a repath is stuck again 24 ticks after its last progress, and
 its next wait runs from then. Slice D had repaths at 24, 48 and 72 ticks, each restarting the stuck clock, with the
 same 104. A unit blocked for less than 24 ticks never repaths. A unit that lost sight of its waypoint but is still
 getting on slides back by itself and keeps its repaths.
@@ -462,15 +459,14 @@ every tick a waypoint within one step is passed, so a unit rounds a corner witho
   the tip of a unit or a tile between two tries; the first part that isn't free is halved `Movement::step_halvings` (5) times,
   and the free part is kept. A turn cut short is a blocked move: `Mover::momentum` is zeroed, the unit that cut it is
   asked to yield (6.6), the stuck clock runs (6.5), and the unit doesn't stand and wait: it takes its step in the
-  shape it has (`follow::creep_on`), as `"blocked units don't freeze; they creep and turn out of the contact"`
-  (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`). Not tried together with the move: the
+  shape it has (`follow::creep_on`), as the design has a blocked unit creep and turn clear instead of standing frozen (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`). Not tried together with the move: the
   halving of one whole step would test only where it ends, and a long unit's corner passes through another's corner
   in a turn of 20°. The move is then the sweep of the shape the turn left, with every rule below; where it meets a
   turned shape, the face it reads is the edge direction the two meet on, no axis (`space::Face`).
 - Sweep the box along `d` and find the first blocker (earliest contact; tiles before units, then lowest id):
   1. **Nothing**: commit `d`.
   2. **Tile or structure**: slide. **(D)** Both axis components `(d.x, 0)` and `(0, d.y)`, the larger first, each
-     as far as tiles and units allow (the usual per-axis resolution; `"try one, then the other"` lost the second).
+     as far as tiles and units allow (the usual per-axis resolution; trying one axis and then the other lost the second).
   3. **Unit moving the same way** (`velocity · d > 0`): follow. Advance to contact and wait; no detour.
   4. **Unit stationary or oncoming**: go around it. **(D)** Boxes are axis-aligned, so "sideways" is along the
      blocker's face: `d` turned 90° leans into the blocker whenever `d` isn't square to the face, and is then never
@@ -487,22 +483,17 @@ every tick a waypoint within one step is passed, so a unit rounds a corner witho
        side-stepping one walked side by side to the map's edge.
      - **The near side, for a unit with momentum at a blocker that stands**: it goes round on the side of
        the blocker's middle it is on, the shorter way, whatever its lean; `avoid_side` decides only dead in the
-       middle; if that side is shut it takes the other and commits for 16 ticks. found a gatherer
+       middle; if that side is shut it takes the other and commits for 16 ticks. Otherwise a gatherer
        stepping to and fro in front of an enemy's Drone parked on its line, for good: its target lay so close
        behind the Drone that every step aside turned its lean back across the face. Seen from the blocker's
        middle the side never changes. It is for units with momentum only: one that stops within the tick loses
        a few steps by the lean rule (and the goldens of M1 and M2 hold it to that rule), one with momentum lost
        all its speed at every turn and delivered one load a minute. Now it delivers 9 to 11 where the free
        strip gives 12, wherever the Drone is parked (`tests/gathering_pass_through.rs`).
-     - **The contact step** (`systems/units.md > UnitCollision > Ground Collision`:
-       `"for **infantry (LightInfantry, HeavyInfantry), hover vehicles (HoverVehicle, HoverCraft) and`
-       `TrackedVehicles**, the step is at **90°** to its heading (straight sideways), and its length is **the`
-       `unit's own width** (the size of its Silhouette across its heading), so it clears the lane it was in"`;
-       `movement/collide/contact.rs`). Until the design the step was `d` turned 45°, which got the unit on, else one
+     - **The contact step** (`systems/units.md > UnitCollision > Ground Collision`; `movement/collide/contact.rs`): for infantry, hover vehicles and tracked vehicles the step is straight sideways, 90° to its heading, and as long as the unit's own width across its heading, so it clears the lane it was in. Until then the step was `d` turned 45°, which got the unit on, else one
        tick's step along the face. Which step a base takes is data on its def (`UnitBaseDef::contact_step`):
        `Sideways` for the bases the design names and for the Mech (its turn to the side first isn't built; there
-       is no Mech) and for the DrillUnit; `Diagonal`, the step as it was, for the WheeledVehicle built its `"turn and graze"` (`Graze`, 6.11), now for the air bases alone, which ground collision never
-       reaches. The technical decisions, each the simplest predictable rule:
+       is no Mech) and for the DrillUnit; `Diagonal`, the step as it was, for the air bases alone, which ground collision never reaches (the WheeledVehicle turns and grazes instead: `Graze`, 6.11). The technical decisions, each the simplest predictable rule:
        - **Straight sideways is along the blocker's face**, as every sidestep here: for a unit that meets the face
          squarely that is 90° to its heading; the quarter turn of a leaning heading leans into the blocker on one
          side and is never free there. **Its own width** is its box's extent along that face. **(V1)** At a
@@ -526,8 +517,7 @@ every tick a waypoint within one step is passed, so a unit rounds a corner witho
          in the way ahead, if there is one, stays the unit's blocker for the stuck rules, and is asked to yield
          (6.6).
        - **A step commits its side** for 16 ticks, as a switch of sides always did: it becomes `avoid_side`, and
-         until `avoid_until` the unit takes its next step to the same side whatever its lean (`"to its right first,`
-         `switching sides after 1 s"`). A step of a whole width can leave the unit just short of clear of a blocker
+         until `avoid_until` the unit takes its next step to the same side whatever its lean (the design has it go right first and switch sides after 1 s). A step of a whole width can leave the unit just short of clear of a blocker
          that stands a little to that side, leaning back the way it came; by its lean it then stepped straight
          back, to and fro for good (a Guard between two of its firing line). A step that began is finished whatever
          `avoid_until` says.
@@ -548,8 +538,7 @@ every tick a waypoint within one step is passed, so a unit rounds a corner witho
          occupied point, or crowd a doorway or a patch's face, step a whole width round the unit in their way where
          they used to shuffle a step, and settle later and elsewhere; a unit stopped by a standing unit beside the
          thing it heads for goes round on its near side even where that leads away from it.
-       - **A worker on its site** (`orders/build.rs`: `"stopped by a blocker on the way while`
-         `already overlapping the footprint, it starts deploying from where it stands"`): beginning a contact step
+       - **A worker on its site** (`orders/build.rs`: a worker held up by a blocker on its way, already overlapping the footprint, begins deploying where it stands): beginning a contact step
          there counts as stopped, since the step would take it off the footprint.
      Every candidate is taken only if it is wholly free.
   5. **All fail**: advance to contact or stay; `blocked_ticks += 1`. **(D)** A whole step along a face (no
@@ -596,7 +585,7 @@ order (Move to a point, AttackMove, Patrol) to more than one unit gives each uni
   (a Move to a point or an AttackMove: its own spot, or the click it converges on). Stop and Hold move nobody, so
   the order before them decides. If no order moves the unit, or the last one ends somewhere unknown (an Attack or
   a Move to an object; a Patrol, which never completes), its current position stands in, the design's fallback. The
-  silhouettes are put at these positions. So `"far north, then back"` brings a line back as the line; and
+  silhouettes are put at these positions. So a move far north and then back brings a line back as the line; and
   after a queued converge the box is one silhouette around the converge point, so the next queued click outside
   it sends every unit to that click, and the blob moves on as a blob. Slice M took the current positions for
   queued orders too. A destination is still made reachable from the unit's current position (its component).
@@ -627,17 +616,11 @@ remaining path length, measured afresh from when it came to rest. A unit is **st
    **Timing**: this rule alone doesn't wait for the stuck clock when the blocker has no goal of its own (it will
    never move on): the unit has arrived once it found no way forward for `Movement::jammed_ticks` = 12 in a row. Behind a
    stationary unit that has a goal (jammed for now) it applies when the unit is stuck, 8 ticks before the first
-   repath. Slice D's stand-in `"arrived at any distance behind a unit of its own order group, after a repath"` is
-   gone: a unit shut out farther than that from its destination re-routes and fails, a unit walled out of its
+   repath. An earlier stand-in, arriving at any distance behind a unit of its own order group after a repath, is gone: a unit shut out farther than that from its destination re-routes and fails, a unit walled out of its
    magic-box spot by its own group included (**(V)** the design). **(E)** For an object goal the rule is the
-   same, the radius measured as the gap between the unit's shape and the object's (and the design,
-   `"Blocked near the target"`; **(V)** the same 3 GU). What `Arrived` then means is the behaviour's: a static
+   same, the radius measured as the gap between the unit's shape and the object's (and the design's blocked-near-the-target case; **(V)** the same 3 GU). What `Arrived` then means is the behaviour's: a static
    target completes the order, a followed unit is waited for where the follower stands, until it moves.
-   **Not on a leg that presses on** (`Mover::presses_on`; `factions/syndicate/units/agent.md > Gathering > Gathering rules`; `"Waiting at the hatch": "an Agent waits only`
-   `once it is within reach of the hatch [...] Until it is within reach it is never 'arrived': it keeps actively`
-   `moving toward the hatch; steering around whatever is in its way [...] and is exempt from MovingToLocation's`
-   `'blocked near the target by standing units counts as arrived' rule [...] It waits as long as it takes; it never`
-   `gives up"`).
+   **Not on a leg that presses on** (`Mover::presses_on`; `factions/syndicate/units/agent.md > Gathering > Gathering rules`; its rule for waiting at the hatch: an Agent waits only once within reach of the hatch, until then never counts as arrived and keeps moving toward it, steering round whatever is in its way, exempt from the blocked-near-the-target rule, and waits as long as it takes without giving up).
    - **A property of one leg**: the behaviour sets it after `Mover::go_to` (`Mover::press_on`), and the next leg
      begins without it. Only the Gather job's leg back to a hatch sets it (`orders::gather::legs::return_leg`): an
      Agent's leg to its patch, a Drone's and a Recruit's legs, and every other order's moves are as they were. It is
@@ -660,9 +643,8 @@ remaining path length, measured afresh from when it came to rest. A unit is **st
 2. **Queueing (E)**: a unit chasing the target its attack engages, blocked by a stationary unit of its owner whose
    attack engages the same target → no path request (`movement::stuck::queues_behind`). The check is a few
    comparisons, so it runs every tick the unit is blocked instead of every 16. It fails as any stuck
-   unit does (rule 4) once it has no attempt left; until the design it never failed.
-   **It goes round the row** (`systems/units.md > UnitCollision > Ground Collision`: `"Moving units must`
-   `pathfind around occupied space"`). it only waited, and a unit behind its owner's firing line
+   unit does (rule 4) once it has no attempt left.
+   **It goes round the row** (`systems/units.md > UnitCollision > Ground Collision`: moving units pathfind around occupied space). Before, it only waited, and a unit behind its owner's firing line
    stood out of range for as long as the target lived, with open ground on both sides (`docs/playtest/m3.md`: the
    last of four Peacekeepers on a building). The units of a firing line each stopped in the tick their attack
    reached the target, so they stand a fraction of a step out of line, and the unit behind them stepped to and fro
@@ -694,8 +676,7 @@ remaining path length, measured afresh from when it came to rest. A unit is **st
      completes, and the unit, idle, takes targets again by itself (`systems/controls/behaviors.md > BaseAutoTargeting >
      Unreachable auto-targets`). An AttackMove leaves the target alone for 32 ticks and walks on, then takes it again
      (`orders::travel::pursue`, as built), so in a corridor it gives up every 116 ticks and its leg never ends while the
-     row stands. ends that cycle (the failed chase counts as can't reach, and
-     the unit walks on without turning back). Until the design the unit waited and stood (`stuck::waits_in_queue` and
+     row stands. The failed chase now counts as can't reach, and the unit walks on without turning back, which ends that cycle. Before, the unit waited and stood (the old `stuck::waits_in_queue` and
      `World::hold`, its step only when the way straight ahead was free, no step aside) for as long as the target lived.
 3. **Repath**, for a unit that doesn't queue, if `repaths_left > 0`, when its wait is over (5.6). **(D)** The tile of the stationary unit in the way is added to `avoid_tiles`:
    at once if that unit has no goal; if it is on its way itself (only jammed for now), from the second repath on,
@@ -718,11 +699,11 @@ remaining path length, measured afresh from when it came to rest. A unit is **st
   **What it lets through, and a correction that wasn't kept.** The first measure on every new path sets
   `best_remaining` afresh, so a unit whose legs begin again and again (a worker trying its patch, 6.5 rule 1's
   pressing leg) makes half a step of "progress" on each by regaining ground it stepped back from; from its first
-  such step it leads, and those blocked by it take its clock over and never look for another route (saw five Agents stand so for five minutes). Measured on top of the design's contact step: sharing the
+  such step it leads, and those blocked by it take its clock over and never look for another route (five Agents once stood so for five minutes). Measured on top of the contact step above: sharing the
   clock only with a blocker that heads the same way as the unit (waiting *behind* it, not against it) left 8 of
-  the Agents' 30 layouts with an Agent a minute without a load where the design alone leaves 6, and cost the crowds (5 of
+  the Agents' 30 layouts with an Agent a minute without a load where the contact step alone leaves 6, and cost the crowds (5 of
   5,856 units fail in the two-block layouts where 2 do, the soak's failed moves 17, 1 and 10 where 9, 0 and 2). With
-  the design the hatch no longer locks up, so the rule stays as it was.
+  the contact step the hatch no longer locks up, so the rule stays as it was.
 - **A new path is no progress.** Its first measure only sets `best_remaining`; **(Y)** and nothing else restarts
   the stuck clock (5.6).
 - **Grace.** A unit due for a repath or for giving up that touches no unit in that tick (it just stepped around
@@ -764,8 +745,7 @@ unit's own turn of phase 5d.
   no way back. A mover still blocked then asks again.
 - **Dense idle groups**: a sidestep that another idle unit of the owner blocks passes the request on to it, the
   same way and for the distance still to go, at most `Movement::yield_chain_depth` = 4 units deep (one tick per link). A unit
-  that finds no room stands, counts as stationary, and is an ordinary blocker to the mover (6.5). Chaining was
-  chosen over `"blocked means ordinary blocker"` because a unit can't walk through a tight group of its own without
+  that finds no room stands, counts as stationary, and is an ordinary blocker to the mover (6.5). Chaining was chosen over treating a blocked unit as an ordinary blocker because a unit can't walk through a tight group of its own without
   it; the depth bounds the cost.
 - **(G) Walking through a group.** A group walking through an idle group as wide as itself shoved it ahead, a few
   widths at a time: its units ended 204 su from their places on average and up to 373 su. Three changes:
@@ -812,7 +792,7 @@ the Drone. It replaces only the `"desired direction → velocity and facing"` st
      (Un-sticking)`): the whole velocity, also what the unit had along the obstacle. Otherwise
      the momentum kept is the displacement made.
      - **The creep**: where 6.3's step is a slide along tiles (rule 2, `Moved::slid`), the unit thrusts towards
-       the step it asked for, into the tile, and meets it: `"running into the wall every frame"`. It restarts from
+       the step it asked for, into the tile, and meets it, running into the wall every frame. It restarts from
        0 every tick and creeps along the wall at single-tick acceleration (1.2 su for the Drone, where it flies
        at 8) while it turns, until its way is free; then it accelerates normally.
      - **Progress**: the creep shortens the remaining path, which is what 6.5 measures, so a unit scraping free
@@ -833,7 +813,7 @@ the Drone. It replaces only the `"desired direction → velocity and facing"` st
   lands exactly on the goal at a speed one tick of braking takes away, and is at rest. The plan uses 15/16 of the
   thrust (`PLANNED_BRAKE`): the reserve absorbs the rounding of positions, which would otherwise push the unit
   past its goal by a rounding error. **Bounds for the Drone** from top speed, with its numbers of the design: it begins to brake 35 su before its goal (one more step, then 27 su in 10 ticks); stopped without a goal
-  it stands within 26 su and 9 ticks. Before the design: 51 su (43 su in 16 ticks), and 42 su and 16 ticks.
+  it stands within 26 su and 9 ticks. Before the raise: 51 su (43 su in 16 ticks), and 42 su and 16 ticks.
 - **Without a goal** (a Stop, an arrival within reach of an object, a failed move, a held base) a unit with
   momentum brakes the same way and moves meanwhile: `Locomotion::Stopping`, slower every tick. `Mover::stop` and
   `finish` leave the momentum to the movement step.
@@ -885,29 +865,26 @@ of 6.3's), and its unit tests are `movement/glider/tests.rs`.
   the circle by its distance off it (`Air::circle_pull`, *placeholder*). An orbit is set when a goal ends, or at the first
   tick without one: the point of the map nearest to where the Glider is. A Stop and a Hold Position circle where the
   Glider was when it got them; a Move to a point arrives within the circle's radius and circles the
-  point from then on. The Move completes there, in the next tick's phase 5a (`systems/controls/command_behaviors.md > MovingToLocation`: `"The behavior completes when the glider first reaches`
-  `TargetLocation", replacing "does not complete"`): a Shift-queued order after it starts there, and with none the
+  point from then on. The Move completes there, in the next tick's phase 5a (`systems/controls/command_behaviors.md > MovingToLocation`): a Shift-queued order after it starts there, and with none the
   Glider circles the point, idle. A queued Stop or Hold circles where the Glider is as it starts, short of the point.
 - **Strafing**: an Attack gives the Glider an object goal on its target, an Attack Ground a point goal, and either a
   strafing run (`Mover::strafe`, the run's range its attack's): it flies at the target at MaxSpeed, passes over it,
   holds its course until the gap is more than the range, then turns back at MaxSpeed on its tightest turn. Its turret fires on each pass while the target is within its arc and range (turret). The run never
   arrives; it ends with its order. The ground units' back-off from a target inside MinRange doesn't apply
   (*placeholder*: no Glider has a MinRange yet).
-- **The map's edge**: nothing keeps it on the map, as far as its turn takes it (`"no extra cap"`). Its
+- **The map's edge**: nothing keeps it on the map, as far as its turn takes it (no cap of its own). Its
   goals and orbits are on the map, so it always turns back. **Where it counts as being** is `Object::map_pos`, its
   position clamped onto the map: vision (its eye and how others see it), targeting, ranges, chases, the behaviours'
-  snapshot and path serving all use it (`systems/units.md > Air Collision`: `"stays visible and attackable as if it`
-  `were at the nearest edge tile"`). The gate clamps a finite point of an order onto the map, so a click past the edge
+  snapshot and path serving all use it (`systems/units.md > Air Collision`): it counts as at the nearest edge tile for sight and attack. The gate clamps a finite point of an order onto the map, so a click past the edge
   sends a unit to the edge (`Reject::OffMap` is left for points that aren't finite).
 - **State**: `Mover::orbit` and `Mover::strafe`, serialized and hashed only while set (hash tags 6 and 7 of the
   mover's), and the momentum (6.7), so the states of games without a Glider hash as they did.
 
-**6.10 Soft separation of air units. (H1)** `systems/units.md > Air Collision`: `"a gentle repulsion force that`
-`prevents stacking but does not hard-block"` (the Sparrow's SeparationRadius,
+**6.10 Soft separation of air units. (H1)** `systems/units.md > Air Collision`: a gentle repulsion that prevents stacking without blocking hard (the Sparrow's SeparationRadius,
 32 su). The code is `movement/air.rs`, and its unit tests are `movement/air/tests.rs`. After every unit has moved
 and yielded in 5d, each pair of air units with a SeparationRadius (`UnitDef::separation_radius`) whose centres are
 nearer than the larger of their two radii is pushed apart along the line between them, each unit by half of what
-the pair lacks, at most `Air::separation_push_su` (2 su, *placeholder*: the design's `"at most 2 su a tick each"`, read as the cap
+the pair lacks, at most `Air::separation_push_su` (2 su, *placeholder*: the design's limit of 2 su a tick each, read as the cap
 on a unit's whole push in a tick). The pairs come from the movement's spatial grid (`space::Layer`, each air unit in
 the cell of its centre), taken in id order; the pushes are summed from where the moves left the units and applied
 together, so no push depends on another's, and nothing blocks them. Two units on one point part along the x axis.
@@ -917,29 +894,26 @@ A Glider may be pushed past the edge; a HoverCraft is clamped onto the map by it
 (`Sim::check_unit_fits`, Blocked, as a ground unit's box off the map): all by `Map::clamp_box`. A push is no part of the unit's own move: its velocity and momentum stay its movement's, and a unit at rest stays
 at rest. Units spawned in this tick are pushed against but not pushed. Six Sparrows sent to one point came within
 1 % of 32 su of each other within 10 s and within 0.001 su from 20 s: a soft push leaves a pair at the radius, and
-each tick's flight may bring it a hair nearer before the next. The design (`"**Gliders push`
-`apart slowly** [...] with a **much weaker** repulsion than other air units (placeholder: a quarter of the HoverCraft`
-`strength)"`; the Sparrow's SeparationRadius 48 su, above its 40 su Silhouette): each unit takes its base's share of
+each tick's flight may bring it a hair nearer before the next. The design has Gliders push apart slowly, with a much weaker repulsion than other air units (placeholder: a quarter of the HoverCraft strength; the Sparrow's SeparationRadius 48 su, above its 40 su Silhouette): each unit takes its base's share of
 each push and of the cap (`UnitBaseDef::separation_strength`), a HoverCraft all of it, a Glider a quarter, half a
 space unit a tick at most. Six Sparrows sent to one point, 4.4 su apart at closest as they arrive at 2.5 s, are
 within 10 % of 48 su of each other from 13.4 s, within 1 % from 20 s and within 0.01 su from 29 s (at the full push:
 3.4, 9.8 and 17.2 s). Two Sparrows strafing one target from side by side, which meet over it at every pass, land
 their hits as a lone Sparrow does, each pass within 6 su of the target's centre, pushed across their heading by 28 su
-over the first pass and 4 su at most over each later one (at the full push: 62 and 13 su). The design (`"**a third** of the HoverCraft strength [...]; was a quarter"; spreading "roughly 10 s or more"`): a Glider
+over the first pass and 4 su at most over each later one (at the full push: 62 and 13 su). The design (a third of the HoverCraft strength, up from a quarter, and spreading in roughly 10 s or more): a Glider
 takes a third, two thirds of a space unit a tick at most. The six Sparrows are within 10 % of 48 su from 11.4 s,
 within 1 % from 17.4 s and within 0.01 su from 26.1 s; the two strafing side by side pass within 4.2 su of the
 target's centre, 7 hits a pass, pushed across their heading by 34 su over the first pass and 2.3 su at most over
 each later one (with the design's pass end; at a quarter, measured alike: 28 and 1.9 su).
 
-**6.11 FixedTurnRadiusMovement.** `systems/units.md > FixedTurnRadiusMovement` (`"Unit cannot turn in place.`
-`Turns at a fixed minimum radius regardless of speed. Can stop and reverse"`), `systems/units.md > WheeledVehicle`. The code is `movement/wheeled.rs` (the model's numbers alone
+**6.11 FixedTurnRadiusMovement.** `systems/units.md > FixedTurnRadiusMovement` (a unit that cannot turn in place and turns at a fixed minimum radius whatever its speed, but can stop and reverse), `systems/units.md > WheeledVehicle`. The code is `movement/wheeled.rs` (the model's numbers alone
 in `movement/wheeled/tests.rs`), the game's tests `crates/sim/tests/vehicles/` with the Seeker (MinimumTurnRadius
 64 su; ForwardMaxSpeed 8, ForwardAcceleration 1, ReverseMaxSpeed 3, ReverseAcceleration 0.5, Deceleration 1) and the
 Prayer-mobile (ForwardMaxSpeed 6). Like 6.7 it replaces only 6.3's `"desired direction → velocity and facing"` step;
 the probe, yielding requests and the stuck clock are the shared ones.
 - **A signed speed**, carried as `Mover::momentum` (the latest displacement: its length the speed, the side of the
   facing it points to the sign), forward, or backwards on a leg of the Reverse order (`Mover::reverses`). Each tick,
-  in the design's order (`"1. Velocity … 2. Displacement … 3. Blocked"`):
+  in the design's order, velocity, displacement and then blocking:
   1. **Speed** towards the speed wanted, up by at most ForwardAcceleration (ReverseAcceleration backing up), down by
      Deceleration, capped by the top speed of the way the leg drives times `speed_factor`. Moving the other way, it
      brakes to rest first (`Locomotion::Stopping`) and only then sets off.
@@ -957,8 +931,7 @@ the probe, yielding requests and the stuck clock are the shared ones.
      came by the least that frees it, at most the depth its corners sweep (`World::back_off`): nose first against a
      wall it pivots about the corner that touches it. A turn backing off doesn't free (a unit beside it) stays cut.
 - **Numbers that follow**: from rest 1, 2 … 8 su, full speed in the 8th tick; a Stop at full speed brakes 7 + 6 + … +
-  1 = 28 su and is at rest in its 8th tick (the slice's brief said `"about 32–36 su"`: that is the braking distance
-  counted with the tick at full speed, 36 su, below); a 90° turn at full speed follows its 64 su circle within 2 su.
+  1 = 28 su and is at rest in its 8th tick (counted with the tick at full speed the braking distance is 36 su, below); a 90° turn at full speed follows its 64 su circle within 2 su.
 - **What it wants**: 6.3's step at the approach speed, as a probe; it heads along it and wants its length, and a step
   it can make exactly is its move as the rules gave it. **Where the probe's step is a slide along tiles or nothing**,
   it heads along the step it asked for, into what blocks it (as 6.7's creep), so it keeps turning towards its way as
@@ -990,9 +963,7 @@ the probe, yielding requests and the stuck clock are the shared ones.
   a Reverse, and neither an enemy nor an idle vehicle steps aside, among scattered single tiles and 72 units on
   32 × 32 tiles.
 
-**6.12 SpeedTurnRadiusMovement.** `systems/units.md > SpeedTurnRadiusMovement` (`"Unit can rotate in place by`
-`spinning treads in opposite directions. Turn radius increases with speed... sharp turns require significant slowing`
-`or a complete stop"`), `systems/units.md > TrackedVehicle` as the design replaced its law. The code is `movement/tracked.rs` and `movement/tracked/corner.rs` (the
+**6.12 SpeedTurnRadiusMovement.** `systems/units.md > SpeedTurnRadiusMovement` (a unit that rotates in place by spinning its treads in opposite directions, its turn radius growing with speed, so sharp turns need real slowing or a stop), `systems/units.md > TrackedVehicle`, as the design replaced its law. The code is `movement/tracked.rs` and `movement/tracked/corner.rs` (the
 model's numbers alone in `movement/tracked/tests.rs`), the game's tests `crates/sim/tests/tracked/` with the Hand of
 Heaven (64 × 40 su; MaxSpeed 5, Acceleration 0.5, Deceleration 1, TrackWidth 30, ReverseMaxSpeed 2.5), so far the
 only unit of the model. Like 6.11 it replaces only 6.3's `"desired direction → velocity and facing"` step; the probe,
@@ -1003,18 +974,16 @@ yielding requests and the stuck clock are the shared ones.
   |v| ÷ (MaxSpeed − |v|): 15 su at 2.5 su a tick, 60 at 4, none at MaxSpeed. Backing up, the same law with |v|.
   Turning costs no speed. `systems/combat.md > LocomotionOrientationConstraints[SpeedTurnRadiusMovement]` calls
   Stationary and Stopping + Turning "unconstrained": the law at their speed limits them, as the design's Verification has
-  it (`"standing still turns 90° in about 5 frames"`).
+  it (standing still, a unit turns 90° in about 5 frames).
 - **A signed speed**, as 6.11's (`Mover::momentum`, backwards on a Reverse leg): up by Acceleration either way, down
   by Deceleration, capped by MaxSpeed (ReverseMaxSpeed backing up) times `speed_factor`; moving the other way it
-  brakes to rest first. It turns towards the step it heads along by the law at this tick's speed, so `"it turns as`
-  `soon as it is below MaxSpeed, while still braking"`, in place at rest; it moves along its heading halfway through
+  brakes to rest first. It turns towards the step it heads along by the law at this tick's speed, so it begins to turn once below MaxSpeed though still braking, and in place at rest; it moves along its heading halfway through
   the turn, the whole move if it is free, else per axis; a move or turn that met something leaves no momentum.
 - **Numbers that follow**: from rest a right angle in its 5th tick, then 0.5, 1 … 5 su, full speed in its 10th tick;
   a Stop at full speed brakes 4 + 3 + 2 + 1 = 10 su and is at rest in its 5th tick. Facing east and sent west, it
   spins round where it stands, 10 ticks, and drives off; at full speed sent 90° to its side it brakes and turns at
   once, on the law's circles, and never turns at MaxSpeed (`tests/tracked/spin.rs`, `law.rs`).
-- **The corner choice** (rule with the design: `"choose the speed to take it at, from full speed down to a stop and`
-  `spin. Take the fastest whose arc fits the free space on the nav grid, counting the time to brake to it"`;
+- **The corner choice** (the design's rule is to choose the fastest speed, down to a stop and spin, whose arc fits the free nav grid once braking time is counted;
   `movement/tracked/corner.rs`): analytic, from the law, without tables. For a turn of θ from the speed it has, each
   of `Movement::corner_speeds` + 1 speeds from a stop to its top speed is timed: changing to it, the arc at the law's rate,
   getting back to the top speed, less the way made meanwhile towards where the turn leads. It takes the soonest if
@@ -1037,7 +1006,7 @@ yielding requests and the stuck clock are the shared ones.
     spin is the choice only where no arc fits, or from rest. (The slice's brief expected the stop and spin in that
     bend; the rule as given takes the arc.) Rugged terrain is impassable to it (`NavClass::Ground`): its path goes
     round.
-- **At rest** (`"Blocked units don't freeze; they creep and turn out of the contact"`):
+- **At rest** (as in the design, blocked units do not stand frozen):
   - **A glance** off a unit, the rules' step along the face of one it met that doesn't move away, is taken as it is
     where the unit would spin to head along it: its facing kept and no speed carried, as its contact step is. A glance
     depends on how the Silhouette lies, and the spin would turn the Silhouette into the contact or out of it, and the
@@ -1056,20 +1025,19 @@ yielding requests and the stuck clock are the shared ones.
   Silhouette's goes straight along the face it met (6.3): a Hand of Heaven turned 30° steps 40 su, its width, square
   to its heading (`tests/tracked/contact.rs`); where the face lies oblique to its heading the step is the shape's
   longer extent along it.
-- **The Reverse order** (`"reverse is capped at ReverseMaxSpeed"`): a TrackedVehicle takes it
+- **The Reverse order** (reversing is limited to ReverseMaxSpeed): a TrackedVehicle takes it
   (`UnitDef::can_reverse`), backing up at ReverseMaxSpeed and its one Acceleration, turning by the same law. A
   group's Reverse takes the magic box as a Move does: three abreast reversed to a point behind them back up
   keeping their row; reversed to a point inside their spread they converge (`tests/tracked/group_reverse.rs`).
 - **Yielding**: an idle TrackedVehicle doesn't yield (`UnitBaseDef::yields`), as a
   WheeledVehicle doesn't, nor take the idle push apart; own idle infantry still yield to it. An idle Hand of Heaven in
   a lane stands while three of its owner's Militants go round it; an idle Drone steps aside
-  (`tests/tracked/standing.rs`). The DrillUnit has no above-ground mode yet gives it the design's rule.
+  (`tests/tracked/standing.rs`). The DrillUnit has no above-ground mode yet; when it has, the design's rule applies.
 - **The aim** (phase 5e, `movement::turn_rate`): a SpeedTurnRadiusMovement unit's budget is its SpinRate, and phase
   5d notes what it turned plus the part of SpinRate its speed leaves no tread for (`tracked_turn_noted`): a stopped
   one whose attack is its base's aims by spinning its hull, and a moving one is left what the law leaves it, never
   less than nothing. The Hand of Heaven's attack is its launcher's, a turret's (`systems/combat.md >
-  TurretSource`), which turns 20° in all, so its hull aims too (`"the vehicle must stop and turn its hull to face`
-  `them"`, `factions/cults/units/hand_of_heaven.md`; `combat::turret::aims_by_hull`): with its target in range but
+  TurretSource`), which turns 20° in all, so its hull aims too (`factions/cults/units/hand_of_heaven.md`; `combat::turret::aims_by_hull`): with its target in range but
   outside the arc, its behaviour stops it (`orders::engage::close_in`, `orders::attack_ground`) and asks phase 5d to
   turn its hull toward the target (`Mover::turn_to`), which spins it in place at its SpinRate
   (`movement::turn_in_place`, `Tracked::spin`) until the target is inside, where the launcher takes over: 90° in five
@@ -1088,34 +1056,28 @@ yielding requests and the stuck clock are the shared ones.
   cut and backing off by one tick's acceleration doesn't free it, or where its blocker never moves; slower than a
   Seeker (5 su a tick to its 8), fewer of its moves end before the next order replaces them.
 
-**6.13 Crushing.** `systems/units.md > UnitCollision > Crushing` (`"Units whose UnitBase can crush`
-`(TrackedVehicle, Mech, and a **DrillUnit in its above-ground mode** [...]; never underground) crush enemy units whose`
-`UnitBase has Crushable = true (Light Infantry)"; "**Effect**: instant death of the crushed unit"`)
-with the design. The code is `movement/crush.rs`, the third arm of `space::blocks` and the
+**6.13 Crushing.** `systems/units.md > UnitCollision > Crushing` (a unit whose UnitBase can crush, the TrackedVehicle, the Mech and a DrillUnit above ground but never underground, crushes enemy units whose UnitBase has Crushable = true, the Light Infantry, and the crushed unit dies at once), as the design has it. The code is `movement/crush.rs`, the third arm of `space::blocks` and the
 removal at the end of phase 5d (`sim/phase.rs`); the game's tests are `crates/sim/tests/crushing/`, with the Hand of
 Heaven among Peacekeepers, Recruits and Guards.
 - **Crushers** (`UnitBaseDef::crushes`): the TrackedVehicle and the Mech. The DrillUnit has no above-ground mode yet,
-  and underground it never crushes gives it the mode, and with it the design's crushing, the spin rule
-  included. **Crushable** (`UnitBaseDef::crushable`): Light Infantry; Heavy Infantry `"cannot be crushed"`.
+  and underground it never crushes; with that mode it gets the design's crushing, the spin rule included. **Crushable** (`UnitBaseDef::crushable`): Light Infantry; Heavy Infantry cannot be crushed.
   **Enemies**: units of two players who aren't allied (`economy::defeat::allied`: every player is their own side so
   far). A neutral unit is nobody's enemy.
-- **Whose move crushes** (`crush::drives`): `"while the crusher has any speed (Locomotion = Moving, Reversing or`
-  `**Stopping**: a braking or coasting crusher still crushes)"`, and turning in
-  place (`"Silhouette overlap while Moving, Reversing **or Stationary + Turning**"`). It is decided as the unit's
+- **Whose move crushes** (`crush::drives`): while the crusher has any speed (Locomotion = Moving, Reversing or Stopping: a braking or coasting crusher still crushes), and turning in place (Moving, Reversing or Stationary + Turning, with the Silhouettes overlapping). It is decided as the unit's
   turn of 5d begins, before it moves, as every part of its move asks the filter; last tick's Locomotion would never
   let a crusher parked against an enemy start or spin. Every move a crusher makes is one of those: Moving or
   Reversing, Stopping (coasting to rest with no way to steer, after a Stop or once its move ended, or braking against
   its leg before it sets off the other way: until the design these crushed nothing, and enemy infantry stopped them at
   contact), or a spin in place. So a crusher's move always crushes, but for one at rest that its attack holds
   (`systems/combat.md > UnitBaseSource`), which makes no move; one its attack holds as it coasts crushes as it brakes.
-  A crusher is the hard obstacle of `"Stationary crushers do not overlap"` once it stands and doesn't turn. A drive
+  A crusher is a hard obstacle, as stationary crushers do not overlap, once it stands and doesn't turn. A drive
   that slows onto its goal, or for a turn, is a Moving one (6.12), and crushed before the design too.
 - **Collision** (6.1's third exception): while its move crushes, the crusher's crushable enemies are no obstacles to
-  it, not to its probe, its lanes, its sweep, any part of its turn (`"they don't block the spin"`), nor the rules'
+  it, not to its probe, its lanes, its sweep, any part of its turn, the spin included, nor the rules'
   steps. The filter reads the mover's flag alone (`Body::crushes`, set on its own body for its turn), so to every
-  other unit's move the crusher is the obstacle it was (`"Crushable units avoid crushers"`), and so is a crusher that
-  stands and doesn't turn (`"Stationary crushers do not overlap"`). Its own and allied crushables, Heavy Infantry and
-  vehicles block it as before (`"No friendly crushing"`): its spin stops at contact with them (6.3), and its
+  other unit's move the crusher is the obstacle it was (as the design has crushable units avoid crushers), and so is a crusher that
+  stands and doesn't turn (as stationary crushers do not overlap). Its own and allied crushables, Heavy Infantry and
+  vehicles block it as before (a crusher does not crush its friends): its spin stops at contact with them (6.3), and its
   follower goes round them. Paths are planned on the nav grids, which hold no units: they ran through infantry
   before, and still do.
 - **The kill** (`crush::victims`, at the crusher's commit): the crushable enemies its Silhouette overlaps where it
@@ -1191,7 +1153,7 @@ Heaven among Peacekeepers, Recruits and Guards.
   - **I5 and I7, separating**: a unit without a goal may move, and be other than at rest, if it has no command
     and its box overlapped another unit's a tick earlier (6.8).
   - **I1** is unchanged: DragMovement adds no way for two boxes to come to overlap (every position is committed
-    through `World::is_free`), and a separating pair is covered by `"already overlapped a tick earlier"`.
+    through `World::is_free`), and a separating pair is covered by the rule for a pair that already overlapped a tick earlier.
   **(H1)** Amended for Gliders and the soft separation (`testing/invariants/gliders.rs`), and one more:
   - **I3**: an air unit with a SeparationRadius may move `Air::separation_push_su` more than its speed in a tick
     (its base's share of it: a Glider half a space unit).
@@ -1228,8 +1190,7 @@ Heaven among Peacekeepers, Recruits and Guards.
   (`crates/sim/tests/group_destinations.rs`, the design's Verification): a line ordered far away arrives as the same line
   centred on the click; a click inside the box converges with nobody failing; a mixed group strings out, fast units
   first; offset destinations on a cliff or off the map are retargeted; a single unit goes to the click as before.
-  **(Y)** Yielding, occupied targets and the schedule (`crates/sim/tests/movement_yield.rs`, the Verification lists
-  of the design–the design): a unit walks through its owner's idle group and around an enemy's; two own units head-on in a
+  **(Y)** Yielding, occupied targets and the schedule (`crates/sim/tests/movement_yield.rs`, the Verification lists of the design): a unit walks through its owner's idle group and around an enemy's; two own units head-on in a
   corridor both give up; Hold units, attacking units and units that can't move don't budge; a slowed unit yields at
   its speed; twelve units converge without shuffling or re-routing and then step aside for another unit; a unit three
   tiles behind a wall of Hold units re-routes and gives up, one within 2 GU arrives; a boxed-in unit repaths at 32,
@@ -1281,7 +1242,7 @@ Heaven among Peacekeepers, Recruits and Guards.
   within the spread of the seeds: over 64 seeds 2 918 moves failed where 2 850 did, and 63 more arrived).
 - **Perf**: an `#[ignore]` test printing ms per tick for 500 units on 256×256, plus CI assertions on the counters.
   **(H1)** `air_perf`: forty Sparrows, twenty strafing and twenty crowding one point, for 40 s.
-- **(E) Behaviours** (`crates/sim/tests/behaviours_*.rs`, the Verification lists of the design–the design): an
+- **(E) Behaviours** (`crates/sim/tests/behaviours_*.rs`, the Verification lists of the design): an
   attacker stops when the gap between the edges is its Range; a chase around a corner until the target is
   destroyed; a target lost in the fog ends the order where the attacker stands (under the design it walked to the last seen position); a target across a moat ends the order
   at the water's edge; a second attacker blocked behind the first in a corridor gives up by the Failure rule
