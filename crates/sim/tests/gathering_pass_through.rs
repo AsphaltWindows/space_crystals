@@ -1,9 +1,10 @@
 //! Gathering Drones pass through each other (`factions/colonists/units/drone.md > Gathering Drones pass through each
 //! other`, `systems/units.md > UnitCollision > Ground Collision > Exception, gathering Drones` and `systems/units.md >
-//! Units that already overlap`): Point by point. What becomes of a Drone stopped inside another (idle, it moves off) is
-//! `movement_separate.rs`. The saturated row is `gathering_soak.rs`. Recruits mining a patch still bump into each other
-//! has no test: the Cults aren't built, and the Drone is the only worker (`WorkerDef::pass_through` is the switch a
-//! Recruit won't have).
+//! Units that already overlap`), point by point. What becomes of a Drone stopped inside another (idle, it moves off) is
+//! `movement_separate.rs`. The saturated row is `gathering_soak.rs`. Recruits mining a patch still bump into each
+//! other,
+//! which has no test: the Cults aren't built, and the Drone is the only worker (`WorkerDef::pass_through` is the switch
+//! a Recruit won't have).
 //!
 //! `TestSim` checks invariant I1 after every tick: only two gathering Drones, or two units that already overlapped a
 //! tick earlier, may overlap. So every test here also shows that nothing else ever does.
@@ -195,7 +196,7 @@ fn a_gathering_drone_bumps_into_an_idle_drone_parked_dead_in_its_way() {
 }
 
 /// The same with an idle Drone of the gatherer's own player, which does yield (`systems/units.md > UnitCollision >
-/// Ground Collision > Friendly yielding`;: Yielding rules unchanged): the gatherer bumps into it, it steps aside, and
+/// Ground Collision > Friendly yielding`): the gatherer bumps into it, it steps aside, and
 /// the two never overlap. A Drone without a Gather job is solid for one that has one.
 #[test]
 fn an_idle_drone_of_the_gatherers_owner_steps_aside_and_is_never_entered() {
@@ -241,7 +242,7 @@ fn one_inside_the_other() -> (TestSim, Tick) {
 }
 
 /// Select a Drone overlapping another mining Drone and order Move: it drives out without being blocked or shoving the
-/// other; once apart, they collide normally. (`systems/units.md > UnitCollision > Units that already overlap`). Two
+/// other; once apart, they collide normally (`systems/units.md > UnitCollision > Units that already overlap`). Two
 /// Drones on one patch: the first mines, the second waits inside it.
 /// - Ordered to Move, the waiting Drone is no gathering Drone any more and overlaps one: the two ignore each other
 ///   until they have separated. It sets off east at once and gains speed in every tick until it is out (nothing takes

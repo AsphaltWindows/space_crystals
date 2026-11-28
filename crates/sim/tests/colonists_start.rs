@@ -214,9 +214,10 @@ fn dev_skirmish_validates_with_either_faction_in_either_slot() {
     assert_eq!(Sim::try_new(&Scenario::new(map)).err(), Some(expected.to_vec()));
 }
 
-/// Plan acceptance, capacity, as has it: with 10 available and 4 used, 7 Drones queue at the Robo Portal, all paid;
-/// each takes its 1 as its production starts, one at a time, so that six come out and the 7th waits at 0% once they
-/// fill the 10.
+/// Plan acceptance, capacity: with 10 available and 4
+/// used, 7 Drones queue at the Robo Portal, all paid; each takes its 1 as its production starts, one at a time, so that
+/// six come out and the 7th waits at 0% once they fill the 10. Queuing a unit needs only its cost in resources (paid
+/// when queued) and a free queue slot; it does not check or reserve Beacon Capacity.
 #[test]
 fn seven_drones_queue_at_the_robo_portal_and_the_seventh_waits_for_room() {
     let mut t = TestSim::new(dev_skirmish_as([COLONISTS, GDO]));
@@ -248,7 +249,7 @@ fn seven_drones_queue_at_the_robo_portal_and_the_seventh_waits_for_room() {
     );
 }
 
-/// As has it ((group production with limited resources) no longer considers Unit Control, nor the Beacon Capacity):
+/// Group production with limited resources doesn't consider Unit Control, nor the Beacon Capacity:
 /// with room for one more Drone, a Train to two Robo Portals queues at both, the idlest first, and none is refused; the
 /// idle one starts in the room, and the other's second Drone waits behind its first. Two portals provide 10; eight
 /// Drones and one in production take 9.
@@ -293,7 +294,7 @@ fn group_production_queues_past_the_capacity() {
     );
 }
 
-/// `factions/colonists/overview.md > Beacon Capacity > Over capacity` (as amends it): when buildings are lost and the
+/// `factions/colonists/overview.md > Beacon Capacity > Over capacity`: when buildings are lost and the
 /// capacity falls below what is used, the units stay, units already in production finish, and no new unit starts
 /// production until there is room again: the Drones queued behind wait at 0%.
 #[test]

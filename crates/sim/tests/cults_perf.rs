@@ -114,7 +114,7 @@ fn on_tile(x: i32, y: i32) -> SpawnAt {
     SpawnAt::Point(TilePos::new(x, y).corner() + Vec2::splat(32.0))
 }
 
-/// Q: Train Militant. in the Armory's KindMenu of its plain Recruits.
+/// Q: Train Militant, in the Armory's KindMenu of its plain Recruits.
 fn train(armory: ObjectId) -> Command {
     Command::Production {
         objects: vec![armory],

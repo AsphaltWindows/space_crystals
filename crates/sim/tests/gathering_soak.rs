@@ -205,8 +205,8 @@ fn soak(patches: u32, drones: u32, spread: bool) -> Soak {
 /// The Colonists' four starting Drones (`factions/colonists/economy.md > Starting Conditions`) on the reference field,
 /// for 5 minutes: nobody is in anybody's way for long. Every Drone delivers at least once every 30 s, and the income is
 /// that of four Drones each on a patch of its own: 1.75 Space Crystals per second and Drone with DragMovement and the
-/// numbers of (a trip of 73 ticks), a little less for the patches farther from the node. Measured: 6.91 either way (6.3
-/// before). The design's table has 6.9 for the four (its 0:00, design change).
+/// current numbers (a trip of 73 ticks), a little less for the patches farther from the node. Measured: 6.91 either
+/// way. The design's table has 6.9 for the four (its 0:00).
 #[test]
 fn four_drones_gather_for_five_minutes_without_a_hitch() {
     for spread in [false, true] {
@@ -225,9 +225,9 @@ fn four_drones_gather_for_five_minutes_without_a_hitch() {
 /// deadlock: every Drone delivers at least once every 30 s. Sent by one right-click and dealt out over the patches
 /// alike.
 /// - The income is 27.4 Space Crystals per second sent by one right-click and 31.4 dealt out, against the design's
-///   Colonists fully saturated = 32 per second (24 working Drones) (`factions/gdo/economy.md > Reference check`, design
-///   change; module docs: with the numbers of 24 Drones dealt out nearly keep 8 patches mined without a break; before
-///   both gave 26).
+///   Colonists fully saturated = 32 per second (24 working Drones) (`factions/gdo/economy.md > Reference check`;
+///   module docs: with the current numbers 24 Drones dealt out nearly keep 8 patches mined without a break, where
+///   before they gave 26).
 /// - Every Drone delivers at least once every 30 s, dealt out as well (module docs, the second finding).
 /// - No Space Crystal is lost or made, every Drone still has its job, no state names an object that is gone, and the
 ///   invariants hold in the crowd (`TestSim`, every tick).
@@ -251,7 +251,7 @@ fn the_soak_of_24_drones_keeps_every_drone_delivering() {
 
 /// The saturation curve of the reference field: each Drone adds income, and nowhere does a crowd give less than a
 /// smaller one did (under hard collision the income fell from 10 Drones on, and to nothing with 24). 2 Drones a patch
-/// give at least 23 per second (25.3 measured; ≈25 with 16), and 24 Drones 31 (31.4;: 32; module docs).
+/// give at least 23 per second (25.3 measured; ≈25 with 16), and 24 Drones 31 (31.4; module docs).
 #[test]
 fn the_income_of_the_reference_field_grows_with_its_drones_up_to_saturation() {
     let mut last = 0.0;

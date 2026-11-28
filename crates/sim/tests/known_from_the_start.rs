@@ -1,4 +1,4 @@
-//! (`systems/controls/behaviors.md > PathKnowledge`, map-placed objects): every neutral object the map maker placed is
+//! Map-placed objects (`systems/controls/behaviors.md > PathKnowledge`): every neutral object the map maker placed is
 //! known to every player from the start, pathing and memory, like terrain: each player has a record of it from the
 //! start, as of the start. The players' starting layouts are never pre-known, nor is anything placed after the start.
 //! Elsewhere: a Gather on a map patch never seen, and a patch placed later (`gathering_rules/remembered.rs`); the

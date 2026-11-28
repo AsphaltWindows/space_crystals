@@ -150,14 +150,14 @@ fn an_attacker_chases_a_moving_target_until_it_is_destroyed() {
     assert_eq!(attack_ticks(&t, 1).len(), 3, "{:?}", attack_ticks(&t, 1));
 }
 
-/// : A Peacekeeper attacks a fleeing enemy that walks out of sight. It stops right there, with no walk into the fog.
+/// A Peacekeeper attacking a fleeing enemy that walks out of sight stops right there, with no walk into the fog.
 /// The Guard runs east, faster than the Peacekeeper, which goes after it. In the tick after the Guard leaves player 1's
-/// sight (behaviours read the vision of the tick before), the order completes, exactly as when the target is destroyed:
+/// sight (behaviours read the vision of the tick before), the order completes, as when the target is destroyed:
 /// the Peacekeeper stands where it was as the Guard vanished, idle, engaging nothing.
 ///
-/// Case, folded in (`behaviours_soak`'s seed 17): the Guard then leaves the game, and the Peacekeeper stands on. Under
-/// it was on its walk to the last seen position then, which the removal path left running: it went on there without an
-/// order.
+/// A case folded in (`behaviours_soak`'s seed 17): the Guard then leaves the game, and the Peacekeeper stands on. It
+/// once walked to the last seen position at that point, which the removal path left running: it went on there without
+/// an order.
 #[test]
 fn a_target_lost_in_the_fog_ends_the_attack_where_the_unit_stands() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -193,7 +193,7 @@ fn a_target_lost_in_the_fog_ends_the_attack_where_the_unit_stands() {
     assert_eq!((pos(&t, 1), t.status(1)), (there, MoveStatus::Idle), "it stands on");
 }
 
-/// When the enemy steps back into view near the idle Peacekeeper, it is engaged.. The Guard runs out of sight, and the
+/// When the enemy steps back into view near the idle Peacekeeper, it is engaged. The Guard runs out of sight, and the
 /// Peacekeeper's Attack ends where it stands. The Guard stops beyond its sight, and the Peacekeeper doesn't go looking
 /// for it; once the Guard walks back into its sight, the idle Peacekeeper engages it on its own, and fires.
 #[test]
@@ -320,7 +320,7 @@ const CORRIDOR: &str = "
 /// that stands attacking the same target, looks for a way round the unit ahead, and a corridor has none. Those attempts
 /// are the leg's three, and then it gives up as any stuck unit does (`systems/controls/command_behaviors.md >
 /// AttackingObject > Blocked by its own side`, `> MovingToLocation > Failure`): its move fails about 7 s after it was
-/// blocked, and its Attack completes. Until it waited for as long as the fight lasted. (`tests/attack_behind_friends`
+/// blocked, and its Attack completes. It doesn't wait for as long as the fight lasts. (`tests/attack_behind_friends`
 /// has the cases with room, and more without.)
 ///
 /// Two Guards attack a Peacekeeper down a corridor; the second can't get into range past the first, which fights for

@@ -396,7 +396,7 @@ fn running(sim: &Sim) -> Vec<(ObjectId, Option<OrderKind>)> {
 #[test]
 fn units_fighting_under_random_orders_keep_the_invariants() {
     let (mut acquired, mut checked) = (0, 0);
-    // Seed 1 ran into an AttackMove that never ended (after design change): a unit acquired an enemy at the edge of its
+    // Seed 1 ran into an AttackMove that never ended: a unit acquired an enemy at the edge of its
     // owner's sight, its path to it led out of that sight, so it disengaged, walked back and acquired it again, every
     // other tick. Such an enemy is no longer taken at all (the reach rule, `orders::reach`;
     // `tests/attack_move_reach.rs` has the scene on its own, and with two such targets, seed 29's).
@@ -477,6 +477,6 @@ fn soak_sweep() {
         }
     }
     println!("failed: {failed:?}");
-    // Every seed passes since ([`settle_ticks`]), so a seed that fails is news.
+    // Every seed passes ([`settle_ticks`]), so a seed that fails is news.
     assert_eq!(failed, Vec::<u64>::new(), "the seeds that failed");
 }

@@ -133,17 +133,17 @@ fn l_wall(at: Vec2) -> TestSim {
 /// reach and out of its Range.
 const INSIDE: Vec2 = Vec2::new(96.0, 760.0);
 
-/// **Verification**: A Guard attack-moves along a wall past a building it rejected. After rounding the wall into the
-/// open, with the building reachable within leash and sight, it attacks. A second Guard that arrives at the same spot
-/// with no history attacks the building.
+/// **Verification**: a Guard attack-moves along a wall past a building it rejected. Once it has rounded the wall into
+/// the open, with the building reachable within its leash and sight, it attacks. A second Guard that arrives at the
+/// same spot with no history attacks the building too.
 ///
 /// The Guard attack-moves from the north of [`L_WALL`] to its inside, round its end. Walking east along the wall, it
 /// passes the Generator across it, in its reach and out of its Range: the way to the Generator leads round the wall's
 /// end, out of its sight of it, so the Guard rejects it, and again for each grid unit it walks with the Generator in
 /// its reach. Round the end and walking back west in the open, it has the Generator in its reach again, out of its
-/// Range. It stands far from where it judged, so it judges it again, takes it and attacks it. Before it walked on to
-/// its destination: the building hadn't moved, its owner knew the same obstacles and its route was the same, and the
-/// route never brings it within the Guard's Range (as measured, 218 su at the nearest).
+/// Range. It stands far from where it judged, so it judges it again, takes it and attacks it. Without that second
+/// judgement it would walk on to its destination: the building hasn't moved, its owner knew the same obstacles and its
+/// route was the same, and the route never brings it within the Guard's Range (as measured, 218 su at the nearest).
 ///
 /// The fresh Guard, placed where the first one took the Generator and given the same order, takes it in the tick of its
 /// order, out of its Range, and attacks it: the same response.
@@ -257,13 +257,13 @@ fn count_judgements(t: &mut TestSim) -> Counted {
     counted
 }
 
-/// The unit itself has moved a meaningful distance since it judged that enemy (placeholder 1 GU). The Guard of
-/// `attack_move_reach.rs`'s attack-moves east along a wall, past an unarmed Drone of player 2 across it, in its sight
-/// and out of its Range; the way round the wall leaves its sight of the Drone at once. It rejects the Drone, then, tick
-/// by tick ([`count_judgements`]): while it stands less than a grid unit from where it judged, it plans no path for the
-/// Drone; once it stands a grid unit or more from there, exactly one, and rejects the Drone again from where it stands.
-/// So it judges the Drone again for each grid unit it walks with the Drone in its reach, 3 times as measured, and
-/// arrives.
+/// A unit that has moved a meaningful distance since it judged an enemy (placeholder 1 GU) judges it again. The Guard
+/// of `attack_move_reach.rs`'s walk past the Drone attack-moves east along a wall, past an unarmed Drone of player 2
+/// across it, in its sight and out of its Range; the way round the wall leaves its sight of the Drone at once. It
+/// rejects the Drone, then, tick by tick ([`count_judgements`]): while it stands less than a grid unit from where it
+/// judged, it plans no path for the Drone; once it stands a grid unit or more from there, exactly one, and rejects
+/// the Drone again from where it stands. So it judges the Drone again for each grid unit it walks with the Drone in
+/// its reach, 3 times as measured, and arrives.
 #[test]
 fn a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit() {
     let mut t = ScenarioBuilder::new(WALL)
@@ -297,7 +297,7 @@ fn a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit() {
     assert!(attack_ticks(&t, 1, 2).is_empty());
 }
 
-/// Exactly one per covered entry, within the budget: the scene of
+/// Each covered entry costs exactly one judgement, within the budget: the scene of
 /// [`a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit`] with six Drones across the wall, all in the
 /// Guard's reach as its AttackMove begins (`attack_move_reach.rs`'s cost bound). It judges [`JUDGE_PATHS_PER_TICK`] of
 /// them a tick, rejects each, and then, as it walks on, judges each again once it stands a grid unit from where it
@@ -393,13 +393,14 @@ fn a_unit_standing_still_judges_no_rejection_again() {
     assert!(attack_ticks(&t, 1, 2).is_empty() && attack_ticks(&t, 1, 3).is_empty());
 }
 
-/// Covered: reach-rule rejections, and chases that end beyond the leash. the leash being part of the reach rule. In the
-/// open, the Guard attack-moving east along row 1 takes the Drone 4 rows south of its route, within its reach, and goes
-/// after it. Pushed aside (a teleport) beyond the leash, 6.9 grid units from its route, with the Drone in its reach and
-/// out of its Range, it lets go: a rejection by the reach rule, where it stands. It walks back towards its route,
-/// judging nothing while beyond the leash; on the leash again, more than a grid unit from where it let go, it judges
-/// the Drone again, takes it and shoots it, as a fresh Guard there would. With triggers alone it walked on: the Drone
-/// stood, its owner knew the same obstacles, the route was the same.
+/// Reach-rule rejections, and chases that end beyond the leash, are covered, the leash being part of the reach rule.
+/// In the open, the Guard attack-moving east along row 1 takes the Drone 4 rows south of its
+/// route, within its reach, and goes after it. Pushed aside (a teleport) beyond the leash, 6.9 grid units from its
+/// route, with the Drone in its reach and out of its Range, it lets go: a rejection by the reach rule, where it
+/// stands. It walks back towards its route, judging nothing while beyond the leash; on the leash again, more than a
+/// grid unit from where it let go, it judges the Drone again, takes it and shoots it, as a fresh Guard there would.
+/// Without that second judgement it walked on: the Drone stood, its owner knew the same obstacles, the route was the
+/// same.
 #[test]
 fn a_chase_that_ended_beyond_the_leash_is_judged_again_once_the_unit_has_moved() {
     let open = "..............................\n".repeat(12);

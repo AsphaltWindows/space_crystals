@@ -1,7 +1,7 @@
-//! (`systems/controls/commands.md > Move`): a unit whose Move or Follow target is itself gets the equivalent of Stop:
-//! the order ends immediately, as if arrived. The others follow it normally; Shift-queued, the step completes instantly
-//! when reached. It ends the never-ending self-follow of. (Through the client's right-click:
-//! `crates/game/tests/commands/ remembered.rs`.)
+//! A unit whose Move or Follow target is itself gets the equivalent of Stop (`systems/controls/commands.md > Move`):
+//! the order ends immediately, as if arrived. The others follow it normally; Shift-queued, the step completes
+//! instantly when reached. Following itself never goes on for ever. (Through the client's right-click:
+//! `crates/game/tests/commands/remembered.rs`.)
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SpawnAt, Target, Vec2};

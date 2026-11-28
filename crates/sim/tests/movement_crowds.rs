@@ -1,6 +1,6 @@
-//! (G) Crowds (`docs/movement.md > 6.3`, `> 6.6`, `> 8`): blocks of units that meet head-on, the layout of among them,
-//! a group that walks through an idle block, and dense blocks of any shape and of Guards. Every `TestSim` checks the
-//! invariants I1–I7 after each tick, so collision stays hard throughout.
+//! (G) Crowds (`docs/movement.md > 6.3`, `> 6.6`, `> 8`): blocks of units that meet head-on, 18 against 18 Peacekeepers
+//! among them, a group that walks through an idle block, and dense blocks of any shape and of Guards. Every `TestSim`
+//! checks the invariants I1–I7 after each tick, so collision stays hard throughout.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, Target, Vec2};
@@ -240,14 +240,14 @@ const WIDE: &str = "
     ........................
 ";
 
-/// The crowd sweep of kept for: two blocks ordered onto each other's place in open ground, 900 su apart, over 48
+/// The crowd sweep: two blocks ordered onto each other's place in open ground, 900 su apart, over 48
 /// layouts for each pair of kinds (Peacekeepers, Guards, Peacekeepers against Guards): gaps of 8 to 24 su between the
 /// units, blocks of 3 × 6, 5 × 5 and 2 × 9, the second block 0 to 37 su off the first one's line; with one owner, then
 /// two. A unit fails if its move failed or it is still moving in tick 2000. Prints the failures for each pair of kinds
 /// and owner count. A measurement, ignored: run it in release, with `cargo test --release -p sc_sim --test sim
 /// movement_crowds::crowd_sweep -- --ignored --nocapture`.
 ///
-/// Measured it for (`OCCUPIED_ARRIVAL_GU` 2 → 3 grid units), of 5856 units for each owner count: Peacekeepers 8 → 0
+/// Measured for `OCCUPIED_ARRIVAL_GU` 2 → 3 grid units, of 5856 units for each owner count: Peacekeepers 8 → 0
 /// failed, Guards 20 → 4, Peacekeepers against Guards 15 → 3; 43 → 7 in all. One owner or two makes no difference: the
 /// blocks meet only while both move, and nobody yields then.
 #[test]

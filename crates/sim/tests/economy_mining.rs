@@ -216,7 +216,7 @@ fn a_plate_gone_from_a_patch_with_crystals_uncovers_it() {
     assert_eq!(removed, [50], "the plate only");
 }
 
-/// A plate destroyed on a depleted patch, and: a patch of 10 in the one gap of a mountain wall is mined out by player
+/// A plate destroyed on a depleted patch: a patch of 10 in the one gap of a mountain wall is mined out by player
 /// 2's plate in tick 48 and stays under it; player 1's Peacekeepers destroy the plate, and the patch leaves the game in
 /// the same tick, its tile open at once (the grids rebuilt); a third Peacekeeper then walks through it.
 #[test]
@@ -286,8 +286,8 @@ fn a_plate_destroyed_on_a_depleted_patch_takes_it_along() {
     assert!(t.pos(6).distance(beyond) < 1.0, "{}", t.pos(6));
 }
 
-/// With the mining itself (A patch mined out in the fog is still routed around until a unit sees its tile;
-/// `path_knowledge/` has it with a debug removal): player 2's plate mines out a map patch of 10 in tick 48 and is
+/// A patch mined out in the fog is still routed around until a unit sees its tile (`path_knowledge/` has it with a
+/// debug removal), here with the mining itself: player 2's plate mines out a map patch of 10 in tick 48 and is
 /// removed in tick 50, taking the patch along, which opens the true grid at once. Player 1, who never saw either, still
 /// knows the patch there by its record from the start, its planning grid blocked, until its Peacekeeper comes in sight
 /// of the tile.
@@ -379,7 +379,7 @@ fn a_patch_removed_from_under_its_plate_stops_the_plate() {
 
 /// The link between a plate and its patch comes when both are in the game, in whatever order (module docs of
 /// `economy::mining`): a map that lists the plate first, a Starting Layout's plate on a map patch (listed before the
-/// layout's Deployment Center, whose build area it needs: design change), a patch spawned under a plate that stood on
+/// layout's Deployment Center, whose build area it needs), a patch spawned under a plate that stood on
 /// bare ground (which mined nothing), and its first load 48 ticks after. A plate without an owner mines for nobody.
 #[test]
 fn plates_link_to_their_patch_in_any_order() {

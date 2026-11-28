@@ -1,5 +1,5 @@
-//! Group destinations by the magic box (`systems/controls/commands.md > Group Destinations (Magic Box)`, design change;
-//! `docs/movement.md > 6.4`), the checks of a group clicked far outside its box arrives in its own shape, centred on
+//! Group destinations by the magic box (`systems/controls/commands.md > Group Destinations (Magic Box)`;
+//! `docs/movement.md > 6.4`): a group clicked far outside its box arrives in its own shape, centred on
 //! the click; clicked inside, it converges and bunches up, and nobody fails; a mixed group strings out, fast units
 //! first; an offset destination off the unit's ground or off the map is retargeted; a single unit goes to the click as
 //! before; a unit walled out of its spot by its own group has arrived within 3 grid units of it and gives up beyond.
@@ -88,7 +88,7 @@ fn assert_nobody_failed(t: &TestSim) {
     assert!(failed.is_empty(), "{failed:?}\n{}", t.ascii(None));
 }
 
-/// a line ordered far outside its box arrives as the same line, centred on the click.
+/// A line ordered far outside its box arrives as the same line, centred on the click.
 #[test]
 fn a_line_ordered_far_away_arrives_as_the_same_line_centred_on_the_click() {
     // Five Peacekeepers 40 su apart: the box is x 100..260 on y 100, its centre (180, 100).
@@ -114,7 +114,7 @@ fn a_line_ordered_far_away_arrives_as_the_same_line_centred_on_the_click() {
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
 }
 
-/// a click inside the box makes the group converge on it and bunch up; the crowd's arrival rules stop every unit
+/// A click inside the box makes the group converge on it and bunch up; the crowd's arrival rules stop every unit
 /// (`docs/movement.md > 6.5`, rule 1), and nobody fails.
 #[test]
 fn a_click_inside_the_box_makes_the_group_converge() {
@@ -167,10 +167,9 @@ fn a_line_clicked_on_itself_closes_up() {
             t.ascii(None)
         );
     }
-    // Shoulder to shoulder with the middle unit: its neighbours touch it. Until they stopped beside it on the line, at
-    // (156, 300) and (204, 300). With the contact step each goes round on its near side by a whole width
-    // (`docs/movement.md > 6.3`), and they end above and below it, at (182, 324) and (178, 276): the line has closed up
-    // into a column on the click.
+    // Shoulder to shoulder with the middle unit: its neighbours touch it. With the contact step each goes round on
+    // its near side by a whole width (`docs/movement.md > 6.3`), and they end above and below it, at (182, 324) and
+    // (178, 276): the line has closed up into a column on the click.
     for id in [2, 4] {
         let apart = (t.pos(id) - click).abs();
         assert!(
@@ -181,7 +180,7 @@ fn a_line_clicked_on_itself_closes_up() {
     }
 }
 
-/// every unit goes at its own speed, so a mixed group strings out on the way and its fast units arrive first; then it
+/// Every unit goes at its own speed, so a mixed group strings out on the way and its fast units arrive first; then it
 /// stands in its old shape again.
 #[test]
 fn a_mixed_group_strings_out_and_its_fast_units_arrive_first() {
@@ -206,12 +205,12 @@ fn a_mixed_group_strings_out_and_its_fast_units_arrive_first() {
     assert!(last_guard < first_pk, "arrival ticks {done:?}");
     for (i, &(_, start)) in column.iter().enumerate() {
         assert_eq!(t.status(i as u32 + 1), MoveStatus::Arrived);
-        // the box bounds the silhouettes, y 82 (the first Guard's top) to 412: its centre is (100, 247).
+        // The box bounds the silhouettes, y 82 (the first Guard's top) to 412: its centre is (100, 247).
         assert_eq!(t.pos(i as u32 + 1), start + v(800.0, 3.0));
     }
 }
 
-/// an offset destination on a cliff moves to the nearest point the unit can stand on, and one beyond the map's edge is
+/// An offset destination on a cliff moves to the nearest point the unit can stand on, and one beyond the map's edge is
 /// clamped inside the map. The units arrive there.
 #[test]
 fn an_offset_destination_on_a_cliff_or_off_the_map_is_retargeted() {
@@ -243,9 +242,9 @@ fn an_offset_destination_on_a_cliff_or_off_the_map_is_retargeted() {
     }
 }
 
-/// Line up units horizontally and right-click between two of them: the group converges, and Right-click a few tiles
-/// above the line: the line moves there, keeping its shape. The box bounds the units' silhouettes, so the line's box is
-/// as high as its units.
+/// Lining up units horizontally and right-clicking between two of them makes the group converge; right-clicking a few
+/// tiles above the line moves the line there, keeping its shape. The box bounds the units' silhouettes, so the line's
+/// box is as high as its units.
 #[test]
 fn a_line_clicked_between_two_units_converges_and_clicked_above_keeps_its_shape() {
     // Five Peacekeepers 40 su apart on y 300: the box is x 88..272, y 288..312, its centre (180, 300).
@@ -258,8 +257,8 @@ fn a_line_clicked_between_two_units_converges_and_clicked_above_keeps_its_shape(
     assert_nobody_failed(&t);
     for (id, &(_, start)) in (1..=5).zip(&line) {
         assert_eq!(t.status(id), MoveStatus::Arrived);
-        // Within a tile of the click. Until no unit ended farther from it than it began; now the third, which began 21
-        // su from it, ends 51 su away: the second took the click, and the third went round it by its contact step, a
+        // Within a tile of the click. No unit ends farther from it than it began, except the third, which began 21
+        // su from it and ends 51 su away: the second took the click, and the third went round it by its contact step, a
         // whole width (`docs/movement.md > 6.3`). The group still converges.
         let (before, after) = (start.distance(between), t.pos(id).distance(between));
         assert!(
@@ -320,7 +319,7 @@ fn a_unit_whose_offset_spot_is_in_water_stops_at_the_nearest_shore() {
     }
 }
 
-/// a single unit goes to the click itself, exactly as before the magic box, for Move, AttackMove and Patrol alike;
+/// A single unit goes to the click itself, exactly as before the magic box, for Move, AttackMove and Patrol alike;
 /// ordered together, units get their own destinations for each of them.
 #[test]
 fn a_single_unit_goes_to_the_click_as_before() {
@@ -359,8 +358,8 @@ fn a_single_unit_goes_to_the_click_as_before() {
     );
 }
 
-/// , with radius: a unit walled out of its magic-box spot by its own group, whose units arrived before it and don't
-/// make way for it, counts as arrived within `OCCUPIED_ARRIVAL_GU` (3 grid units) of its spot, and gives up beyond it.
+/// A unit walled out of its magic-box spot by its own group, whose units arrived before it and don't make way for it,
+/// counts as arrived within `OCCUPIED_ARRIVAL_GU` (3 grid units) of its spot, and gives up beyond it.
 /// Seven Guards in a column along a dead-end corridor one Guard wide, clicked beyond its end: every offset spot lies in
 /// the water and becomes the corridor's end, so the whole group crowds one spot. The Guards stack up behind the first
 /// to get there, each against the one before, 36 su apart: the fifth and the sixth stop 144 and 180 su short of the
@@ -389,7 +388,7 @@ fn a_unit_walled_out_of_its_spot_by_its_own_group_arrives_within_three_grid_unit
         };
         assert_eq!(t.status(id), expected, "#{id}, {short} su short\n{}", t.ascii(None));
     }
-    // own cases, walled out more than 2 grid units short and arrived all the same; and one beyond 3.
+    // The cases walled out more than 2 grid units short and arrived all the same; and one beyond 3.
     let arrived_beyond_two = (1..=7)
         .zip(&short_of_it)
         .filter(|&(id, &short)| short > gu(2.0) && t.status(id) == MoveStatus::Arrived);

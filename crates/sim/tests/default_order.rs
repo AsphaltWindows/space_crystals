@@ -1,5 +1,5 @@
 //! A unit's default command against a target (`sc_sim::orders::resolution`, `Sim::default_order`): the one rule of the
-//! right-click and the rally point (`systems/controls/interface.md > RightClickResolution`, and;
+//! right-click and the rally point (`systems/controls/interface.md > RightClickResolution`,
 //! `factions/colonists/units/drone.md > Right-Click Resolution`), as a table of unit kinds against kinds of targets, in
 //! a game and as the pure rule.
 
@@ -348,9 +348,9 @@ fn the_rule_on_abilities_and_targets() {
         }
         assert_eq!(resolve(armed(TargetDomain::Ground), Aim::Object(site)), follow);
     }
-    // A damaged own building or vehicle, complete, that the unit's type repairs (`factions/cults/units/ recruit.md >
-    // Right-Click Resolution`; `factions/syndicate/units/agent.md > Right-Click Resolution`, Damaged own Laser Turret →
-    // Repair): Repair, loaded or not; a Move to it for any other unit.
+    // A damaged own building or vehicle, complete, that the unit's type repairs (`factions/cults/units/recruit.md >
+    // Right-Click Resolution`; `factions/syndicate/units/agent.md > Right-Click Resolution`): Repair, loaded or not,
+    // unless the building can be entered by the selection, when Enter wins; a Move to it for any other unit.
     let repair = OrderKind::Repair(ObjectId(5));
     let damaged = |kind| Aimed {
         repair: Some(kind),

@@ -1,5 +1,5 @@
-//! Shift-queued group orders and the magic box (`systems/controls/commands.md > Group Destinations (Magic Box)`, and;
-//! `docs/movement.md > 6.4`), the checks of both entries' Verification:
+//! Shift-queued group orders and the magic box (`systems/controls/commands.md > Group Destinations (Magic Box)`;
+//! `docs/movement.md > 6.4`), two checks:
 //! - every unit's destination is resolved once, at the click, and kept in its own order. Units that start a queued leg
 //!   at different times, or that lose a member on the way, still arrive in the group's shape.
 //! - a queued order builds the box where the units' earlier orders leave them. Far north, then back brings a line back

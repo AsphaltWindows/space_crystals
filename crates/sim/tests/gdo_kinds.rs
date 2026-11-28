@@ -1,9 +1,9 @@
-//! The GDO's kinds of before the slices that make them live (after T69's rule): no player makes one. The Deployment
+//! The GDO's new kinds before the slices that make them live: no player makes one. The Deployment
 //! Center constructs none of the new buildings and the Barracks trains none of the new units but the Drone Operator; a
 //! Field Engineer builds no Bunker and no First Aid Tent; the new buildings produce and construct nothing; and no game
-//! start spawns one. The Radar Station, the Defense System and the Missile Turret are live since and the Factory,
-//! Advanced Mechanics, the Industrial Powerplant, the Raptor and the Twister since the Airfield in the Deployment
-//! Center since Propulsion Labs and the Dragonfly since and the Supply Tower and the Supply Chopper ([`LIVE`]; their
+//! start spawns one. Some are live already: the Radar Station, the Defense System and the Missile Turret, the Factory,
+//! Advanced Mechanics, the Industrial Powerplant, the Raptor and the Twister, the Airfield in the Deployment
+//! Center, Propulsion Labs and the Dragonfly, and the Supply Tower and the Supply Chopper ([`LIVE`]; their
 //! tests are `tests/radar/`, `tests/defense_system/`, `tests/factory/`, `tests/airfield/`, `tests/landing/`,
 //! `tests/dragonfly/` and `tests/supply_tower/`). The debug spawn, the map editor's, places every one, the new units
 //! take orders and move, and a deployed Artillery Rig given a Move stays where it is.

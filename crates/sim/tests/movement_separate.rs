@@ -1,4 +1,5 @@
-//! Idle units that overlap move apart: The units that are never moved, and stacks of idle units on one point. `TestSim`
+//! Idle units that overlap move apart (`systems/units.md > UnitCollision > Units that already overlap > Idle units push
+//! apart`; `movement::separate`): the units that are never moved, and stacks of idle units on one point. `TestSim`
 //! and the bare sims here check the invariants after every tick: I1 excuses a pair only while it has overlapped since
 //! the tick before, and I5/I7 let a unit without a goal move only while it is idle and overlapped another.
 

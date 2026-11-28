@@ -1,4 +1,4 @@
-//! The Gunner's TailDisjointed attack in play (`factions/cults/units/gunner.md > AttackAttributes`, design change;
+//! The Gunner's TailDisjointed attack in play (`factions/cults/units/gunner.md > AttackAttributes`;
 //! `systems/combat.md > TailDisjointed`), with its own numbers, through the gate: the target's position is locked at
 //! the end of Aiming and the shot lands there at the end of Firing, so a target that moves during the Firing phase is
 //! missed, and whatever unit stands at the spot then is hit instead (any owner); and its Attack Ground, which keeps
@@ -293,7 +293,7 @@ fn whatever_stands_on_the_spot_is_hit_in_its_place_its_own_side_too() {
 /// A structure stands still as well: the Gunner ordered to attack player 2's Generator, a 2x2 (`factions/gdo/economy.md
 /// > Generator`), locks the spot at its centre, and the shot lands there, on its footprint: 16 less its PointArmor 1.
 /// What stands at the spot is any object's shape there, a footprint as well as a Silhouette, or a Gunner could never
-/// damage a building (reading of whatever unit stands at the spot).
+/// damage a building (it hits whichever unit stands at the spot).
 #[test]
 fn a_shot_at_a_structure_hits_it() {
     let generator = ObjectId(2);

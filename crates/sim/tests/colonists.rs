@@ -67,7 +67,7 @@ fn seen(t: &TestSim, player: PlayerId) -> Vec<TilePos> {
 /// clockwise: its owner, its MaxHP, a structure's footprint at its centre and its sides, and the capabilities its kind
 /// has. A unit takes orders and moves; a Legionnaire has its weapon, the Drone none; a portal produces. Every structure
 /// blocks its tiles on every ground grid. There is one: the Drone, a HoverVehicle, crosses Rugged terrain and so shares
-/// `(GroundRugged, 1)` with the infantry, as in M2 (on the stand-in it had a grid of its own, `(Ground, 1)`, which
+/// `(GroundRugged, 1)` with the infantry (on the stand-in it had a grid of its own, `(Ground, 1)`, which
 /// doubled every set of grids); the Cults' wheeled and tracked vehicles, which don't cross it (`systems/units.md >
 /// WheeledVehicle`, `systems/units.md > TrackedVehicle`), walk on `(Ground, 1)`, which a game builds only once one of
 /// them is in it (`paths.rs`).

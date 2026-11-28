@@ -1,7 +1,7 @@
 //! The Grenadier in play (`factions/syndicate/units/grenadier.md`), with its own numbers, through the gate (the
-//! mechanics, with a test thrower of fixed numbers, are `sc_sim::combat`'s tests): A Grenadier's grenade visibly arcs
-//! about 2 s to a target 4 GU away; a target that keeps walking escapes; its rate of fire; note, A Grenadier blast
-//! (100) over a hidden 2x2 expansion with n = 6 deals about 93, and what its thrower's owner learns of the expansion:
+//! mechanics, with a test thrower of fixed numbers, are `sc_sim::combat`'s tests): its grenade visibly arcs about
+//! 2 s to a target 4 GU away, and a target that keeps walking escapes; its rate of fire; and a blast of 100 over a
+//! hidden 2x2 expansion with n = 6 deals about 93, and what its thrower's owner learns of the expansion:
 //! nothing; and the Tunnel Network, which it walks into and is ejected from as infantry. Its training at the Hideout,
 //! behind a Chemical Plant, is in `tests/prerequisites/`.
 //!
@@ -85,8 +85,9 @@ fn until_launched(t: &mut TestSim) -> Tick {
     t.sim().tick()
 }
 
-/// A Grenadier's grenade visibly arcs about 2 s to a target 4 GU away; a target that keeps walking escapes. (`>
-/// AttackAttributes`), with the real kind on both sides: player 1's Grenadier attacks player 2's, 4 grid units east.
+/// A Grenadier's grenade visibly arcs about 2 s to a target 4 GU away; a target that keeps walking escapes
+/// (`> AttackAttributes`), with the real kind on both sides: player 1's Grenadier attacks player 2's, 4 grid units
+/// east.
 /// The grenade leaves at the end of the thrower's Firing for where the target stood at the end of its Aiming, and lands
 /// 32 ticks, 2 seconds, later. A target that stands takes its share of the blast less its FullArmor of 1, the whole of
 /// it inside the 40 su circle; one that walks off at its 5 su per tick from the launch on is clear of the circle when
@@ -156,13 +157,14 @@ fn it_throws_a_grenade_every_40_ticks_at_a_target_that_stands() {
     );
 }
 
-/// Note, A Grenadier blast (100) over a hidden 2x2 expansion with n = 6 deals about 93
+/// A blast of 100 over a hidden 2x2 expansion with n = 6 deals about 93
 /// (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: a 2x2 expansion's FullArmor
-/// is 24), and hidden information (`factions/syndicate/structures/README.md > Tunnel Expansions`). Player 2's Grenadier
-/// throws at the ground over player 1's Hideout, which player 2 can't see; it may (`systems/combat.md > AttackType >
-/// CanTargetGround`). The blast, its whole circle inside the Hideout, does 100 less 24 × 5026.5 / 16384, about 92.6,
-/// and reveals the thrower to player 1 when it lands. Player 2 learns nothing of the Hideout: before the throw, after
-/// the blast and through the next grenade, player 2 neither sees nor remembers it, nor can name it in an order.
+/// is 24), and hidden information is kept (`factions/syndicate/structures/README.md > Tunnel Expansions`). Player 2's
+/// Grenadier throws at the ground over player 1's Hideout, which player 2 can't see; it may (`systems/combat.md >
+/// AttackType > CanTargetGround`). The blast, its whole circle inside the Hideout, does 100 less 24 × 5026.5 / 16384,
+/// about 92.6, and reveals the thrower to player 1 when it lands. Player 2 learns nothing of the Hideout: before the
+/// throw, after the blast and through the next grenade, player 2 neither sees nor remembers it, nor can name it in an
+/// order.
 #[test]
 fn a_blast_over_a_hidden_hideout_does_about_93_and_tells_its_thrower_nothing() {
     let mut t = ScenarioBuilder::new(&open())

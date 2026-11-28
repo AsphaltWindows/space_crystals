@@ -3,10 +3,10 @@
 //! (`factions/cults/units/gunner.md`), the first kind of the design with a MinRange, never fires at a target nearer
 //! than 2 grid units (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`,
 //! `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`). It backs off from such a target, to
-//! MinRange + 1 grid unit, and fails its Attack with a `SimEvent::TargetTooClose` once it can't back off further (which
-//! added to that code). So it does from a location it is ordered to attack (`systems/controls/command_behaviors.md >
-//! AttackingLocation`), failing with a `SimEvent::LocationTooClose`. A Gunner that can't move at all fails at once:
-//! `sc_sim::orders`' tests, since none can yet, so it needs a test def.
+//! MinRange + 1 grid unit, and fails its Attack with a `SimEvent::TargetTooClose` once it can't back off further. So it
+//! does from a location it is ordered to attack (`systems/controls/command_behaviors.md > AttackingLocation`), failing
+//! with a `SimEvent::LocationTooClose`. A Gunner that can't move at all fails at once: `sc_sim::orders`' tests, since
+//! none can yet, so it needs a test def.
 //!
 //! Every test runs under the invariants of `TestSim`.
 
@@ -61,7 +61,7 @@ fn current(t: &TestSim, id: ObjectId) -> Option<OrderKind> {
     orders.current.as_ref().map(|active| active.order.kind)
 }
 
-/// Plan §3.3 A's acceptance, A debug-spawned Militant fights a Peacekeeper to a result. Player 1's Militant and player
+/// Plan §3.3 A's acceptance: a debug-spawned Militant fights a Peacekeeper to a result. Player 1's Militant and player
 /// 2's Peacekeeper, debug-spawned 3 grid units apart, within both their Ranges of 4, take each other by auto-targeting.
 /// The Militant's 4 damage loses 1 to the Peacekeeper's PointArmor, 3 a shot, one every 8 frames; the Peacekeeper's 10
 /// meet no armour, one shot every 17 frames, and its fourth takes the Militant's 40 HP. The Militant dies; the
@@ -105,8 +105,7 @@ fn a_militant_fights_a_peacekeeper_to_a_result() {
 /// doesn't fight back). `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: it walks
 /// straight away from the Peacekeeper, never firing while it is within 2 grid units, its Attack order running all the
 /// while; then it stops within its Range and fires, and its shot takes 16 less the Peacekeeper's PointArmor 1. It
-/// stands while it attacks. It fires from MinRange + 1 grid unit, 3 grid units off (had it fire from the middle of the
-/// band, 3.5, by question and back-off stopped 2 grid units off).
+/// stands while it attacks. It fires from MinRange + 1 grid unit, 3 grid units off.
 #[test]
 fn a_gunner_backs_off_from_a_target_inside_its_min_range_then_fires() {
     let (gunner, target) = (ObjectId(1), ObjectId(2));
@@ -155,8 +154,9 @@ fn a_gunner_backs_off_from_a_target_inside_its_min_range_then_fires() {
     assert!(attacks(&t, gunner, target).len() >= 2);
 }
 
-/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: the `Target too close` feedback,
-/// like an immobile unit's. The Gunner stands with its back to the map's west edge, and a Peacekeeper of player 2 hugs
+/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: a unit that can't back off
+/// (cornered, or blocked behind) gives up the order with the `Target too close` feedback, like an immobile unit. The
+/// Gunner stands with its back to the map's west edge, and a Peacekeeper of player 2 hugs
 /// it from the east (auto-targeting off). Ordered to attack it, the Gunner backs off as far as the edge lets it, and
 /// fails the order there with a `SimEvent::TargetTooClose`, its one feedback; it never fires, and stays where it
 /// stopped.
@@ -245,7 +245,7 @@ fn reach(t: &TestSim, id: ObjectId, at: Vec2) -> f32 {
     at.distance(t.sim().object(id).expect("alive").pos) - HALF
 }
 
-/// `systems/controls/command_behaviors.md > AttackingLocation` is Same as AttackingObject, MinRange included
+/// `systems/controls/command_behaviors.md > AttackingLocation` is the same as AttackingObject, MinRange included
 /// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`, an Attack's own code). The
 /// Gunner ordered to attack the ground 40 su off its edge walks straight away from the point, never firing while it
 /// does, its order running all the while; then it fires at the point from MinRange + 1 grid unit, 3 grid units off, and
@@ -287,8 +287,9 @@ fn a_gunner_backs_off_from_a_location_inside_its_min_range_then_fires() {
     assert_eq!(current(&t, gunner), Some(OrderKind::AttackGround(at)));
 }
 
-/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: an Attack Ground at a location
-/// inside it is refused with the `Target too close` feedback. The Gunner stands with its back to the map's west edge, and is ordered to attack the ground 8 su off its
+/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange` for a location: a unit that can't
+/// back off (cornered, or blocked behind) gives up the order with the `Target too close` feedback. The Gunner stands
+/// with its back to the map's west edge, and is ordered to attack the ground 8 su off its
 /// edge. It backs off as far as the edge lets it, and gives the order up there with a `SimEvent::LocationTooClose`, its
 /// one feedback; it never fires, and stays where it stopped.
 #[test]

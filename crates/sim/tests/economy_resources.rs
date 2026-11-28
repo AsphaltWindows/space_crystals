@@ -133,7 +133,7 @@ fn power_follows_the_structures() {
     assert_eq!(t.sim().power(PlayerId(9)), Default::default());
 }
 
-/// Point 4, in the plates' speed: two plates with no generator mine nothing; a Generator placed in tick 10 counts in
+/// Power in the plates' speed: two plates with no generator mine nothing; a Generator placed in tick 10 counts in
 /// tick 10, so the first load comes 48 ticks of progress later, in tick 57; removed in tick 105, it no longer counts in
 /// tick 105, so the cycle that would end in it never ends.
 #[test]
@@ -151,7 +151,7 @@ fn a_building_powers_the_plates_from_the_tick_it_is_placed_until_the_tick_it_goe
 }
 
 /// `> Unit Control`: the units' UnitControlCost (Peacekeeper 1), counted while they are in the game, so a unit that
-/// dies gives it back (for as long as the unit lives, design change; before it); structures and the units of factions
+/// dies gives it back (for as long as the unit lives); structures and the units of factions
 /// without Unit Control take none. The cap is 200.
 #[test]
 fn unit_control_counts_the_units_in_the_game() {

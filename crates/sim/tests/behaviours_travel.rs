@@ -107,8 +107,8 @@ fn spawn_tiles(t: &mut TestSim, tick: Tick, kind: ObjectKind, x: i32, y: i32) {
     );
 }
 
-/// Right-click own Peacekeeper B with A selected: A walks to B and waits within ⅛ tile. Move B: A follows and keeps
-/// following until given another order. And the follow ends when B dies.
+/// Right-clicking an own Peacekeeper B with A selected sends A to B, to wait within ⅛ tile. When B moves, A follows
+/// and keeps following until given another order. And the follow ends when B dies.
 #[test]
 fn a_move_to_a_unit_follows_it() {
     let mut t = ScenarioBuilder::new(&open()).start();
@@ -183,8 +183,8 @@ fn a_new_order_ends_a_follow() {
     assert_eq!(pos(&t, 1), stopped);
 }
 
-/// Right-click a crystal patch: the unit walks to it and its order completes there: within proximity, a gap of 8 su to
-/// the patch's tile. The same for a Supply Delivery Station, whose own tiles block the way to its centre.
+/// Right-clicking a crystal patch walks the unit to it, and its order completes there: within proximity, a gap of 8 su
+/// to the patch's tile. The same for a Supply Delivery Station, whose own tiles block the way to its centre.
 #[test]
 fn a_move_to_a_static_object_completes_within_proximity() {
     let mut t = ScenarioBuilder::new(&open()).start();
@@ -208,8 +208,8 @@ fn a_move_to_a_static_object_completes_within_proximity() {
     assert_eq!((pos(&t, 3), pos(&t, 4)), stands);
 }
 
-/// Right-click a crystal patch surrounded by idle enemy units: the unit stops within 2 tiles and its order completes
-/// immediately. with no re-route. (Auto-targeting is off: this is about the move.)
+/// Right-clicking a crystal patch surrounded by idle enemy units stops the unit within 2 tiles and completes its order
+/// immediately, with no re-route. (Auto-targeting is off: this is about the move.)
 #[test]
 fn a_static_object_behind_a_crowd_counts_as_reached_within_two_grid_units() {
     let mut t = ScenarioBuilder::new(&open()).start();
@@ -247,7 +247,7 @@ fn a_static_object_behind_a_crowd_counts_as_reached_within_two_grid_units() {
     }
 }
 
-/// Blocked near a followed unit: stuck within `OCCUPIED_ARRIVAL_GU` (3 grid units, design change) behind units that
+/// Blocked near a followed unit: stuck within `OCCUPIED_ARRIVAL_GU` (3 grid units) behind units that
 /// aren't moving counts as having reached it: the follower waits there, with no re-route, and follows again when the
 /// target moves on.
 #[test]
@@ -276,9 +276,8 @@ fn a_follower_blocked_near_its_target_waits_without_re_routing() {
     assert_eq!(t.status(1), MoveStatus::Moving);
 }
 
-/// (it replaces walk to the last seen position): following an enemy (a Move on it) that goes out of the owner's vision,
-/// the behavior completes, and the unit stops where it is, in the next tick (behaviours read the vision of the tick
-/// before). A Move never engages.
+/// Following an enemy (a Move on it) that goes out of the owner's vision: the behavior completes, and the unit stops
+/// where it is, in the next tick (behaviours read the vision of the tick before). A Move never engages.
 #[test]
 fn a_followed_enemy_lost_in_the_fog_ends_the_follow_where_the_unit_stands() {
     let mut t = ScenarioBuilder::new(&open()).start();

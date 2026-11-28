@@ -169,8 +169,8 @@ fn peacekeepers_walk_to_a_remembered_building_and_attack_it_if_it_stands() {
     assert!(gap <= sc_sim::tuning::orders::BUILTIN.proximity_su, "{gap}");
 }
 
-/// Nothing about the real state leaks, and its Verification: Right-click a remembered enemy building with Peacekeepers:
-/// they walk there and attack if it still stands, or stop on arrival if it was destroyed unseen. Two games: in the
+/// Nothing about the real state leaks: right-clicking a remembered enemy building with Peacekeepers makes them walk
+/// there and attack if it still stands, or stop on arrival if it was destroyed unseen. Two games: in the
 /// second the Generator is destroyed in the fog in the tick after the orders. Until the units see its place, they walk
 /// the same in both, tick by tick (position, move and orders), with the Generator Remembered to player 1 in both, the
 /// same default order on it, and the gate taking the same orders on it. In the game where it is gone, seeing its place

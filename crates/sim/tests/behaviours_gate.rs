@@ -66,7 +66,7 @@ fn state(t: &TestSim, player: PlayerId, n: u32) -> VisibilityState {
     t.sim().vision().object_state(player, t.sim().object(id(n)).unwrap())
 }
 
-/// The brief's the gate rejecting unseen targets: an enemy out of sight can't be attacked or followed, plainly or
+/// The brief's gate rejecting unseen targets: an enemy out of sight can't be attacked or followed, plainly or
 /// queued; one in sight can; the player's own units always can.
 #[test]
 fn orders_on_units_out_of_sight_are_rejected() {
@@ -198,9 +198,9 @@ fn remembered_objects_on_explored_ground_are_targets() {
     }
 }
 
-/// Goes by what the player knows, its last-known record of the station, not by the live station's tiles. A station
-/// debug-spawned on tiles the player explored earlier lies on Explored ground, but the player never saw it: it has no
-/// record, so it is no target until the player sees it. Once seen, it stays a target out of sight.
+/// Targeting goes by what the player knows, its last-known record of the station, not by the live station's tiles. A
+/// station debug-spawned on tiles the player explored earlier lies on Explored ground, but the player never saw it: it
+/// has no record, so it is no target until the player sees it. Once seen, it stays a target out of sight.
 #[test]
 fn a_station_the_gdo_player_never_saw_is_no_target_on_explored_ground() {
     let mut t = ScenarioBuilder::new(&open()).start();

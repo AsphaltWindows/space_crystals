@@ -90,8 +90,8 @@ fn shot(t: &TestSim) -> bool {
     })
 }
 
-/// The acceptance's an enemy on unseen high ground shoots your unit, and is visible to you for 24 ticks after each
-/// shot; continuous fire keeps it visible; it disappears 24 ticks after the last shot. Player 2's Peacekeeper fires at
+/// An enemy on unseen high ground that shoots your unit is visible to you for `REVEAL_TICKS` ticks after each shot;
+/// continuous fire keeps it visible, and it disappears that long after the last shot. Player 2's Peacekeeper fires at
 /// player 1's Guard from the fog, every few ticks; after its fourth shot it stops. Tick by tick, player 1 sees it
 /// exactly while a shot landed within the last `REVEAL_TICKS` ticks, the shot's own included: all through the firing,
 /// as the shots come closer together than that, and until `REVEAL_TICKS` after the last. Its tile stays unseen, and an
@@ -165,7 +165,7 @@ fn a_revealed_attacker_can_be_ordered_as_a_target() {
     assert!(t.sim().object(ObjectId(VICTIM)).unwrap().pos.x > from.x, "up the ramp");
 }
 
-/// The acceptance's your units' auto-targeting can pick it while revealed. Player 1's idle Gunner (24 × 24 su, Range
+/// A unit's auto-targeting can pick an attacker while it is revealed. Player 1's idle Gunner (24 × 24 su, Range
 /// and SightRange 5) stands with the sniper's edge 256 su from its centre, within its acquisition reach (its Range, 4
 /// grid units up to level 1, plus 12 su) but with the sniper's tile, 268 su off, beyond its sight there (4 grid units).
 /// It doesn't acquire the sniper until the sniper, which acquired it, fires: then it does, in the next tick.
