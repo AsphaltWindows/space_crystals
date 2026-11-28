@@ -18,7 +18,7 @@ pub struct OccupantFire {
     pub stand_in: &'static [(ObjectKind, ObjectKind)],
     /// The Range bonus, grid units.
     pub range_bonus_gu: f32,
-    /// The kinds inside that get it: Recruits (firing with the Militant's attack) do not get the bonus.
+    /// The kinds inside that get it; Recruits (firing with the Militant's attack) don't.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub bonus_for: &'static [ObjectKind],
 }
