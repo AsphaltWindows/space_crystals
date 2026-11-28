@@ -57,6 +57,7 @@
 - Rust: `f32::abs(x)` when inference fails on `(x - 1.0).abs()`; don't have both `foo.rs` and `foo/mod.rs`.
 
 ## Working style agreed with the user
+- **AI strength is last in priority** (the user, 2026-11-28: "Don't bother working on making the AIs stronger. That's a very last mile priority"). The AI games' outcomes are reported, not required, as of `1f232aba`. A changed outcome is examined only for a regression in the sim.
 - **The process from 2026-11-28 (the user's decisions, after the Director measured agent contexts):**
   - **One slice at a time,** each dependency chain in order ("If there's a long chain of dependency requirements we should just do it modularly and sequentially"). A second slice only when the two share no code, and never two of one chain.
   - **Mechanics first:** "most unit additions should more or less be a compilation of existing mechanics into a new entity. If it requires a new behavior [...] that mechanic should be introduced first as a dependency independently". A new behaviour is a **mechanic** phase (sim, generic, driven by def data, shaped for every unit the design gives it, unit-tested); the unit is an **entity** phase (def, recipe, panel, client, QA, golden, docs). When a design change adds a unit with a new mechanic, plan the mechanic as its own slice.
