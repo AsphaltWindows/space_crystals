@@ -356,3 +356,50 @@ fn a_mixed_group_right_clicked_on_a_storage_has_the_loaded_deliver_and_the_empty
     let sent: Vec<u32> = deliveries(&t).iter().map(|d| d.1).collect();
     assert_eq!((sent, bank(&t)), (vec![3], LOAD), "the empty one delivers nothing");
 }
+
+/// Design change 0489: a Recruit carrying a load that is right-clicked onto an unfinished own Storage assists it and
+/// still carries the load; once the Storage completes, its next delivery there counts.
+#[test]
+fn a_loaded_recruit_assists_an_unfinished_storage_keeps_its_load_and_delivers_once_it_is_complete() {
+    // Patch 1, Storage 2, Recruit 3 mines a load, Recruit 4 starts Storage 5.
+    let mut t = flat(40, 20)
+        .spawn_with(patch_of(1_000_000), tile(10, 8))
+        .spawn(STORAGE, Some(P1), tile(10, 10))
+        .spawn(RECRUIT, Some(P1), centre(12, 9))
+        .spawn(RECRUIT, Some(P1), centre(26, 8))
+        .start();
+    let crystals = DebugCommand::SetResources {
+        player: P1,
+        crystals: 1000,
+        supplies: 0,
+        alloys: 0,
+        essence: 0,
+        flux: 0,
+    };
+    t.debug_at(1, crystals);
+    let build = OrderKind::Build {
+        kind: STORAGE,
+        origin: TilePos::new(24, 10),
+        orientation: Default::default(),
+    };
+    t.order_at(2, P1, &[id(4)], build, false);
+    gather(&mut t, 2, &[3], 1);
+    run_to(&mut t, 200, "it has its load", |t| load(t, 3) == LOAD);
+    run_to(&mut t, 400, "the site stands", |t| t.sim().object(id(5)).is_some());
+    assert!(object(&t, 5).construction.is_some(), "unfinished");
+    t.order_at(t.sim().tick() + 1, P1, &[id(3)], OrderKind::Assist(id(5)), false);
+    run_to(&mut t, 50, "it assists", |t| {
+        order(t, 3) == Some(OrderKind::Assist(id(5)))
+    });
+    for _ in 0..5 {
+        t.step();
+        assert_eq!(load(&t, 3), LOAD, "an unfinished Storage takes no delivery");
+    }
+    run_to(&mut t, 3000, "the Storage is complete", |t| {
+        object(t, 5).construction.is_none()
+    });
+    t.order_at(t.sim().tick() + 1, P1, &[id(3)], OrderKind::DropOff(id(5)), false);
+    let before = bank(&t);
+    run_to(&mut t, 600, "the delivery is made", |t| load(t, 3) == 0);
+    assert_eq!(bank(&t), before + LOAD, "the delivery counts");
+}

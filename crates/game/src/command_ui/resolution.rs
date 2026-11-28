@@ -475,6 +475,19 @@ pub fn target_order(pending: PanelCommand, target: &MapTarget) -> Option<OrderKi
     }
 }
 
+/// A Thrust's click on one of the `thrusting` units themselves is a click on the ground under the cursor, not an
+/// object click: the gate refuses the thrust at the unit's own position with its own text
+/// (`sc_sim::Reject::ThrustAtSelf`).
+/// Any other target stays as it is.
+pub fn thrust_aim(pending: PanelCommand, target: MapTarget, thrusting: &[ObjectId]) -> MapTarget {
+    match target.target {
+        CursorTarget::FriendlyObject(id) if pending == PanelCommand::Thrust && thrusting.contains(&id) => {
+            MapTarget::ground(target.ground)
+        }
+        _ => target,
+    }
+}
+
 /// `systems/controls/interface.md > AwaitingTarget[..] resolution` for any PendingCommand: what a left-click on
 /// `target` gives, if the target is valid. A unit command's order ([`target_order`]); the rally point of Set Rally
 /// Point, which takes the ground and any object (`factions/gdo/structures/barracks.md`: "Left-click ground or object

@@ -6,6 +6,7 @@ use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{Command, Faction, OrderKind, PlayerId, SpawnAt};
 
 use super::*;
+use crate::command_ui::CursorTarget;
 use crate::command_ui::feedback::{NO_CHARGES_TEXT, unavailable_text};
 
 const PRISM: ObjectKind = ObjectKind::Prism;
@@ -97,4 +98,72 @@ fn r_is_greyed_once_every_charge_is_spent() {
         Some(NO_CHARGES_TEXT)
     );
     assert_eq!(press(&spent, slot(0, 3)), SlotPress::Nothing);
+}
+
+/// R greys once a thrust is queued for every charge left (`Reject::ChargesClaimed`), and is available again after a
+/// Stop empties the queue.
+#[test]
+fn r_is_greyed_while_queued_thrusts_claim_every_charge_and_back_after_a_stop() {
+    let mut t = field();
+    let charges = sc_sim::thrust::def_of(PRISM).expect("it thrusts").charges;
+    for n in 0..charges {
+        let kind = OrderKind::Thrust(Vec2::new(900.0 + 10.0 * n as f32, 700.0));
+        t.at(
+            2,
+            P1,
+            Command::Order {
+                units: vec![id(1)],
+                kind,
+                queue: n > 0,
+            },
+        );
+    }
+    t.run_until(2);
+    let claimed = panel_of(&t);
+    assert_eq!(
+        claimed.get(slot(0, 3)).map(|button| button.look),
+        Some(ButtonLook::Disabled)
+    );
+    assert_eq!(
+        claimed
+            .get(slot(0, 3))
+            .and_then(|shown| shown.why)
+            .map(unavailable_text),
+        Some(crate::command_ui::feedback::CHARGES_CLAIMED_TEXT)
+    );
+    t.at(
+        3,
+        P1,
+        Command::Order {
+            units: vec![id(1)],
+            kind: OrderKind::Stop,
+            queue: false,
+        },
+    );
+    t.run_until(3);
+    assert_ne!(
+        panel_of(&t).get(slot(0, 3)).map(|button| button.look),
+        Some(ButtonLook::Disabled)
+    );
+}
+
+/// A click on the thrusting unit itself while Thrust awaits is a thrust at the ground under the cursor, which the gate
+/// refuses with its own text; a click on any other object is unchanged.
+#[test]
+fn a_click_on_the_thrusting_unit_is_a_thrust_at_the_ground() {
+    use crate::command_ui::MapTarget;
+    use crate::command_ui::resolution::{target_order, thrust_aim};
+    let ground = Vec2::new(600.0, 600.0);
+    let mut on_it = MapTarget::ground(ground);
+    on_it.target = CursorTarget::FriendlyObject(id(1));
+    let aimed = thrust_aim(PanelCommand::Thrust, on_it, &[id(1)]);
+    assert_eq!(
+        target_order(PanelCommand::Thrust, &aimed),
+        Some(OrderKind::Thrust(ground))
+    );
+    let mut other = on_it;
+    other.target = CursorTarget::FriendlyObject(id(2));
+    assert_eq!(thrust_aim(PanelCommand::Thrust, other, &[id(1)]), other);
+    assert_eq!(target_order(PanelCommand::Thrust, &other), None);
+    assert_eq!(thrust_aim(PanelCommand::Move, on_it, &[id(1)]), on_it);
 }

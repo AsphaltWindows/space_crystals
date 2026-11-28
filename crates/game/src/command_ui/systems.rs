@@ -30,7 +30,9 @@ use bevy::prelude::*;
 use sc_sim::{ObjectId, OrderKind, ProductionCommand, Reject, Target};
 
 use super::interface::{InterfaceState, Modes, PanelCommand, WhyUnavailable, commandable, recipients};
-use super::resolution::{MapTarget, Resolved, capabilities, object_right_click, target_orders, target_resolution};
+use super::resolution::{
+    MapTarget, Resolved, capabilities, object_right_click, target_orders, target_resolution, thrust_aim,
+};
 use super::{CommandRefused, InvalidTarget};
 use crate::hud::minimap::MinimapPointer;
 use crate::input::{ActionState, Bindings, InputAction, MapClick, Modifiers};
@@ -225,12 +227,13 @@ pub(super) fn click_targets(
 fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: PressedTarget) -> bool {
     let state = control.state();
     let recipients = recipients(&state.selection, click.pending);
-    match target_resolution(click.pending, &click.target) {
+    let target = thrust_aim(click.pending, click.target, &recipients);
+    match target_resolution(click.pending, &target) {
         None => false,
         Some(Resolved::Order(kind)) => {
             let modes = Modes::of(control.sim(), &state.selection);
             let units = (recipients.into_iter()).filter_map(|id| Some((id, state.selection.kind_of(id)?)));
-            target_orders(units, &modes, kind, click.target.domain())
+            target_orders(units, &modes, kind, target.domain())
                 .is_some_and(|orders| outbox.give_each(control.player(), orders, click.queue).is_ok())
         }
         Some(Resolved::Rally(target)) => {
