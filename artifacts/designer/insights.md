@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- Q0204: ElevationModifier and the acquisition reach. Non-blocking.
 - Q0205: Relay range measurement; which Prism a Battery locks onto. Non-blocking.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends

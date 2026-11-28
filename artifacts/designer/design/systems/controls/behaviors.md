@@ -43,11 +43,11 @@ Same as TurretAutonomousScanning: threatening targets first, then least rotation
 ### Active during Idle:
 When a unit has no active command (command queue empty), it scans for ValidTarget enemies (seen by its player) within its **acquisition reach**.
 
-**Acquisition reach** (user, 2026-11-28; Q0196, Q0197; replaces 0467's "SightRange from the centre"): **one fixed radius per unit type**, measured from the unit's **centre** to the target's **edge**; a target is in reach when its edge is within it. The radius is the **larger** of:
-- the unit's **default (unbuffed) SightRange − 1 grid unit**; and
-- its **weapon Range + half its Silhouette's shorter side** (its width): weapon range turned into a distance from the centre. The hull reaches at least that far in every direction, so a target inside it is always within the real weapon range (edge to edge, systems/combat.md > Range Measurement) and can be hit from where the unit stands.
+**Acquisition reach** (user, 2026-11-28; Q0196, Q0197; replaces 0467's "SightRange from the centre"): **one radius**, measured from the unit's **centre** to the target's **edge**; a target is in reach when its edge is within it. The radius is the **larger** of:
+- the **sight part**: the unit's **base (unbuffed) SightRange − 1 grid unit**, plus the ElevationModifier (core/vision.md > ElevationModifier); and
+- the **weapon part**: its **current effective Range** (everything that changes it now: research, elevation for ranged attacks, any range bonus such as a garrison's; melee takes no elevation) **+ half its Silhouette's shorter side** (its width): weapon range turned into a distance from the centre. The hull reaches at least that far in every direction, so a target inside it is always within the real weapon range (edge to edge, systems/combat.md > Range Measurement) and can be hit from where the unit stands.
 
-The radius changes only when research changes the unit's Range or SightRange, never with a buff. Rationale:
+(user, 2026-11-28; Q0204) **Sight always uses the base value** (a sight buff never changes it); **range always uses the current effective value**, so the reach follows what the weapon can actually hit right now. On level ground with no range bonus the radius is fixed per unit type. Rationale:
 - **Buffs never change when a unit engages**: the reach uses the unbuffed SightRange, and 1 GU in from the edge of its own sight a target always stands on a tile the unit's own eye sees (half a tile's diagonal is about 45 su, under 1 GU), so the unit never waits on its eyesight.
 - **A unit never sits idle with a visible enemy it can hit** (up to the shorter-side approximation): weapon range counts too. So units whose Range exceeds their sight (artillery) auto-engage enemies that **another** of the player's objects spots within their Range.
 
