@@ -1,7 +1,7 @@
 #!/bin/bash
 # Usage: watch_budget.sh <agent-id> <calls>. The Director runs it in the background on each phase's launch, with <calls>
 # at 80% of the phase's budget. It exits, printing one line, when the agent's transcript reaches <calls> API calls; the
-# Director then tells the agent to finish at a green point and hand off. It gives up after 4 hours. Stop it with
+# Director then tells the agent to finish at a green point and hand off. It checks every 20 s (a Sonnet agent can make a dozen calls a minute) and gives up after 4 hours. Stop it with
 # TaskStop when the agent finishes first.
 ID=${1:?agent id}
 N=${2:?calls}
@@ -14,6 +14,6 @@ while [ $SECONDS -lt $end ]; do
         echo "AGENT $ID AT $c API CALLS (threshold $N)"
         exit 0
     fi
-    sleep 60
+    sleep 20
 done
 echo "AGENT $ID: the watch expired after 4 hours"
