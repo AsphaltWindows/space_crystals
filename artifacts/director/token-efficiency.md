@@ -90,6 +90,21 @@ The Director proposed this, based on measurements of this session's transcripts.
   3. X3;
   4. the comment cleanup, since comments are 38% of the characters read.
 
+- **Effort levels** (the user, 2026-11-28: "You can experiment with the effort level of phase actors"): R3b's brief, run three times from the same base with the same budget of 80 calls.
+
+  | Run | Calls | Input | Output | Result |
+  |---|---|---|---|---|
+  | The original, `max` | 83 | 9.7M | 75k | gate green after its own fixes |
+  | Replay, `high` | 82 | 8.7M | 48k | gate unfinished when stopped; it then fails one test |
+  | Replay, `medium` | 76 | 8.5M | 48k | gate unfinished at its budget; it then fails one test |
+
+  - **The code:** all three build the same Docked carrier and test the brief's eight cases; no golden moved.
+  - **The failing test** is the same slip in both replays: a relative citation (`> Docked carrier`) in a module whose doc names no file. The original made it too and fixed it in its gate.
+  - **Medium** also departs from the design once: it lets any light infantry of the Pilgrim's owner board, where `factions/cults/units/pilgrim.md > Carrying` names the Cults' kinds.
+  - **AQe2,** at `high` (74 calls, 115k tokens out), finished its gate green and handed off cleanly.
+  - **The saving:** `high` cuts output by a third and input by a tenth, about 10% of a phase's cost, since output is 20–35% of it. `medium` saves nothing more and slips once on the design.
+  - **Settled:** Opus phases run at `high` (the Agent tool's `effort`); `max` only for a phase that has failed once. Sonnet phases keep their default.
+
 ## When agents resume
 1. **X3,** the `ARCHITECTURE.md` split. It runs alone, and mostly by script.
 2. **X4,** the read-only audit of mechanics built for one unit, with a context budget.
