@@ -17,7 +17,7 @@
 //! - **The hold** ([`holds`], [`hold`]): a Glider holds still in the air, no move, no momentum, Stationary, keeping its
 //!   goal, while it is over its approach's point and the order that sent it there runs (one whose order ended without
 //!   another, `Sim::remove_objects`'s, flies on: [`stale`]), while it is on an Airfield's slot, landing or down
-//!   (`crate::landing`), and while it rises off one (`Mover::rise`, 's). Its rise's last tick lets it move: it flies on
+//!   (`crate::landing`), and while it rises off one (`Mover::rise`). Its rise's last tick lets it move: it flies on
 //!   from IdleSpeed, as a Glider that hasn't flown yet does (`super::glider`).
 //!
 //! The approach flies to any spot ([`fly`]: its goal's point, `Mover::approach_to`): an Airfield's slot, a point on

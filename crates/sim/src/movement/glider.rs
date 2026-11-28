@@ -1,10 +1,11 @@
 //! GliderMovement — `systems/units.md > GliderMovement`
 //!
 //! A Glider's tick ([`Glider::fly`]) takes the place of a unit's tick along its path. It collides with nothing
-//! (`systems/units.md > Air Collision`, they; its soft separation from other air units comes after every unit has
-//! moved, `super::air`), it flies straight at what it heads for (its path is the straight line, `paths::serve`), and it
-//! never stands, waits, yields or is held by its attack: its base is free while its turret fires
-//! (`combat::base_is_free`), and one without a turret couldn't stop either.
+//! (`systems/units.md > Air Collision`: they ignore terrain and do not collide with ground units or structures; its
+//! soft separation from other air units comes after every unit has moved, `super::air`), it flies straight at what it
+//! heads for (its path is the straight line, `paths::serve`), and it never stands, waits, yields or is held by its
+//! attack: its base is free while its turret fires (`combat::base_is_free`), and one without a turret couldn't stop
+//! either.
 //!
 //! - **Its speed** is the length of its momentum (`Mover::momentum`), which it carries from tick to tick as a
 //!   DragMovement unit does, along its facing. It stays between IdleSpeed and MaxSpeed and changes by at most its
@@ -25,10 +26,11 @@
 //! - **A goal** (a point, or an object as this phase finds it, `super::Chased`): it flies at it at MaxSpeed. It has
 //!   arrived (`MoveStatus::Arrived`) once within the idle circle's radius of a point, or within the goal's reach of an
 //!   object (its gap, edge to edge, as the other models measure it), and circles the goal's point from then on. That
-//!   arrival is where a Move and completes: the next queued order starts in the next tick's phase 5a, and with none the
-//!   Glider circles the point, idle. An object that is gone ends the goal as `TargetLost`. A point inside its turn at
-//!   the speed it has, which it would circle without ever reaching, it slows down for, to IdleSpeed, until it can turn
-//!   onto it: **Placeholder (not in the design: how a Glider reaches a point just beside it)**.
+//!   arrival is where a Move first reaches its TargetLocation and completes: the next queued order starts in the next
+//!   tick's phase 5a, and with none the Glider circles the point, idle. An object that is gone ends the goal as
+//!   `TargetLost`. A point inside its turn at the speed it has, which it would circle without ever reaching, it slows
+//!   down for, to IdleSpeed, until it can turn onto it: **Placeholder (not in the design: how a Glider reaches a point
+//!   just beside it)**.
 //! - **A strafing run** (`Mover::strafe`, [`Pass`]): it flies at its goal at MaxSpeed and never arrives. Once the goal
 //!   is behind it (more than 90° off its heading) it has passed it, and holds its course until the goal's centre is
 //!   farther than the run's range from its Silhouette's edge; then it turns back toward the goal at MaxSpeed, its
@@ -210,7 +212,7 @@ impl Glider {
             return Aim::Circle(at);
         };
         let ahead = (at - pos).dot(heading) > 0.0;
-        // from its edge to the goal's centre, an object's or a point's.
+        // The range is measured from its edge to the goal's centre, an object's or a point's.
         let out_of_range = shape.distance_to(at) > strafe.range;
         strafe.pass = match strafe.pass {
             Pass::Toward if ahead => Pass::Run,

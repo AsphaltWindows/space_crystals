@@ -314,10 +314,11 @@ fn on_a_strafing_run_it_passes_over_its_target_flies_on_out_of_range_and_loops_b
     assert!(past.iter().all(|&closest| closest < 40.0), "{past:?}");
 }
 
-/// The point. The same run as above at a Sparrow's 40 × 40 and at a building's 3 × 2 tiles (192 × 128 su, its long side
-/// across the run): from its second pass on, each loop takes the Sparrow as far from the target's centre, within a few
-/// su; edge to edge, as before the change, the building's loop would reach some 44 su farther, its half width along the
-/// run less the Sparrow-sized target's.
+/// The loop is the same size whatever the target. The same run as above at a Sparrow's 40 × 40 and at a building's 3 ×
+/// 2
+/// tiles (192 × 128 su, its long side across the run): from its second pass on, each loop takes the Sparrow as far from
+/// the target's centre, within a few su; edge to edge, the building's loop would reach some 44 su farther, its half
+/// width along the run less the Sparrow-sized target's.
 #[test]
 fn a_strafing_run_s_loop_is_the_same_size_whatever_the_target() {
     let target = Vec2::new(2000.0, 2000.0);

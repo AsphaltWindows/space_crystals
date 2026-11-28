@@ -14,8 +14,11 @@
 //!    only. Steps 2 and 3 together are `v ← v + a − DragRatio × v`: the drag is taken on the velocity the tick
 //!    began with, so thrust and drag balance at `(Omni + Forward) / DragRatio`, the design's MaxSpeed
 //!    (8 su per tick for the Drone, 4 on Rugged).
-//! 4. **Position**: `pos ← pos + v`, as far as tiles and units allow. If the move runs into an obstacle: all of it, not
-//!    only the part into the obstacle. A unit it passes through is no obstacle.
+//! 4. **Position**: `pos ← pos + v`, as far as tiles and units allow. If the move runs into an obstacle, the blocked
+//!    part is dropped and the velocity is set to 0 (`systems/units.md > UnitCollision > Collision Response
+//!    (Un-sticking)`): all of it, not only the part into the obstacle. A unit pressed against an obstacle restarts from
+//!    0 every frame, so it moves at single-frame-acceleration speed, and gradually scrapes around the obstacle until
+//!    it is free, then accelerates normally. A unit it passes through is no obstacle.
 //!
 //! **What the unit wants** is the step a unit without momentum would take ([`Drag::drive`]): the shared rules
 //! turn the way to the steering waypoint into a step of the **approach speed** (lane steps, slides, steps around
@@ -27,9 +30,9 @@
 //! forward thrust: the design doesn't say it would). The approach speed is the highest speed from which that braking
 //! still stops it within the path that remains, so **braking begins when the stopping distance reaches the remaining
 //! path**, and the last step lands exactly on the goal at a speed one tick of braking takes away: no overshoot, no
-//! oscillation. It plans with 15/16 of that thrust ([`PLANNED_BRAKE`]). From top speed the Drone, with its numbers of
-//! begins to brake 35 su before its goal (one more step, then 27 su and 10 ticks of braking), and stops within 26 su
-//! and 9 ticks when it is stopped ([`tests`]).
+//! oscillation. It plans with 15/16 of that thrust ([`PLANNED_BRAKE`]). From top speed the Drone, with its current
+//! numbers, begins to brake 35 su before its goal (one more step, then 27 su and 10 ticks of braking), and stops
+//! within 26 su and 9 ticks when it is stopped ([`tests`]).
 //!
 //! **Without a goal** ([`Drag::coast`]) a unit that still has momentum brakes to a stop the same way, moving
 //! meanwhile (`Locomotion::Stopping`): a Stop order, an arrival within reach of an object, a failed move. It is

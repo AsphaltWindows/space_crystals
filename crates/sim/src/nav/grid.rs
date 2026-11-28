@@ -114,7 +114,7 @@ impl NavGrid {
         if w < 3 || h < 3 {
             return;
         }
-        // `open[i]` first holds, false in the edge columns.
+        // `open[i]` first holds whether the tile and its two neighbours in the row are free, false in the edge columns.
         for (open, solid) in self.open.chunks_exact_mut(w).zip(self.solid.chunks_exact(w)) {
             for ((o, a), (b, c)) in open[1..w - 1]
                 .iter_mut()

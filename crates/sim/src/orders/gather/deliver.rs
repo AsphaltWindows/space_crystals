@@ -34,18 +34,18 @@ pub(super) fn nearest_drop_off<'a>(world: &'a World, pos: Vec2, owner: Option<Pl
     drop_off::nearest(pos, own.map(|(node, crystals)| (node, *crystals)))
 }
 
-/// (`factions/cults/units/recruit.md > Gathering`, Which Storage), for a worker
-/// that chooses at each return edge to edge (`Nearest::EdgeToEdge`: the Recruit): the own completed Storage
-/// nearest to the Recruit itself (edge to edge) when it finishes mining, `worker` being its shape as its
-/// return starts ([`to_drop_off`]), the gap measured to where the drop-off takes Space Crystals; a tie goes to the Storage
-/// with the earlier id (built first), the first of equals in id order.
-/// Only those that take loads now are looked at (`World::drop_offs`: a completed Storage).
+/// Which Storage a Recruit takes its load to (`factions/cults/units/recruit.md > Gathering`, Which Storage), for a
+/// worker that chooses at each return edge to edge (`Nearest::EdgeToEdge`: the Recruit): the own completed Storage
+/// nearest to the Recruit itself (edge to edge) when it finishes mining, `worker` being its shape as its return starts
+/// ([`to_drop_off`]), the gap measured to where the drop-off takes Space Crystals; a tie goes to the Storage with the
+/// earlier id (built first), the first of equals in id order. Only those that take loads now are looked at
+/// (`World::drop_offs`: a completed Storage).
 ///
 /// **At the end of a face**: a Recruit mining an end patch from its own face's side is nearer that face's
 /// Storage, so it stays with its face: that holds while its Silhouette stands wholly over its own face's Storage. Of two
 /// Storages side by side under a row, a Recruit whose Silhouette reaches over both (one that came along the lane from
 /// the neighbouring face and stopped as it came within MiningReach) is as near both, edge to edge, and the earlier id
-/// takes its load. That is the literal reading, built as it reads and reported by
+/// takes its load. That is the literal reading, built as it reads and checked in
 /// (`tests/recruit_gathering/storages.rs`).
 fn nearest_to_worker<'a>(world: &'a World, worker: &Shape, owner: Option<PlayerId>) -> Option<&'a View> {
     owner?;
@@ -110,7 +110,8 @@ pub(super) fn to_drop_off(
     let node = match *kind {
         OrderKind::DropOff(node) => own_drop_off(node),
         // `factions/colonists/units/drone.md > Assigned Drop-off`: the return trip's destination is read from
-        // AssignedDropOff. (`factions/colonists/units/drone.md > Drop-off gone`): without one as
+        // AssignedDropOff. For a drop-off that is gone (`factions/colonists/units/drone.md > Drop-off gone`): without
+        // one as
         // the trip starts, the nearest own Egress Node becomes it; with none, the worker idles holding its load. One
         // destroyed on the way was replaced as it went, or left none (`Sim::reassign_drop_offs`):
         // the leg takes the one it reads. An Agent's or a Recruit's Gather begins without one (`super::begin`), and

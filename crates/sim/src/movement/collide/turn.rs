@@ -1,5 +1,5 @@
-//! The turn of a Silhouette that turns with its facing, and the halving of a blocked step —; `systems/units.md >
-//! UnitCollision > Collision Response (Un-sticking)`
+//! The turn of a Silhouette that turns with its facing, and the halving of a blocked step —
+//! `systems/units.md > UnitCollision > Collision Response (Un-sticking)`.
 //!
 //! - **A turn** ([`World::turn`]) is tried whole, in parts along which its corners move at most `Movement::turn_try_su`
 //!   (4 su), so that a corner can't jump more than the tip of a unit or a tile between two tries. The first part that
@@ -12,7 +12,8 @@
 //!
 //! A turn that is cut is a blocked move: the unit's speed is zeroed, its stuck clock runs, and the unit that stopped it
 //! is its blocker, asked to yield. It doesn't stand and wait: it takes its step in the shape it has
-//! (`super::super::follow::creep_on`), for. The turn is tried before the move, not with it: the halving of one whole
+//! (`super::super::follow::creep_on`), since blocked units creep and turn out of the contact rather than freeze. The
+//! turn is tried before the move, not with it: the halving of one whole
 //! step would test only where it ends, and a long unit's corner passes through another's corner in a turn of 20°; the
 //! move is then the sweep of the shape the turn left, with every rule a move has (`docs/movement.md > 6.3`).
 

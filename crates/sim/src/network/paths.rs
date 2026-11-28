@@ -117,11 +117,11 @@ pub fn door_spot(map: &Map, door: Vec2, half: Vec2) -> Vec2 {
     map.clamp_box(door, half)
 }
 
-/// The way into a structure that units Enter, 's entry path generalized: a spot on the line of the side units go in by,
-/// and the direction out of that side. A Tunnel's is its entry path on Side A ([`Paths::entry_path`]); a building that
-/// holds units has one in the middle of its entrance side (`holding::entry_path`). The Enter order walks to it
-/// (`orders::enter`) and the step right after 5a takes in the units that reached it (`Sim::step_entries`), one rule for
-/// both. A Tunnel's has its air entry door too, the way its aircraft go in.
+/// The way into a structure that units Enter (`systems/controls/commands.md > Enter`): a spot on the line of the side
+/// units go in by, and the direction out of that side. A Tunnel's is its entry path on Side A ([`Paths::entry_path`]);
+/// a building that holds units has one in the middle of its entrance side (`holding::entry_path`). The Enter order
+/// walks to it (`orders::enter`) and the step right after 5a takes in the units that reached it (`Sim::step_entries`),
+/// one rule for both. A Tunnel's has its air entry door too, the way its aircraft go in.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct EntryPath {
     /// The unit vector out of the side.
@@ -182,7 +182,7 @@ mod tests {
         }
     }
 
-    /// unturned, Side A is the top; the exit path is its half nearer Side B (east), the entry path the half nearer Side
+    /// Unturned, Side A is the top; the exit path is its half nearer Side B (east), the entry path the half nearer Side
     /// D (west). The footprint covers tiles 4..8, so the side's line is y = 256 and its middle x = 384. The air doors
     /// lie on the line across the middle of the roof, y = 384, the exit's 52 su east of the centre and the entry's 52
     /// su west, each its 24 su about it.

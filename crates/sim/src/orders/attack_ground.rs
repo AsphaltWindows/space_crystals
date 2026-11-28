@@ -31,8 +31,9 @@
 //!   there. One that can't move, or whose back-off ended with the location still inside (cornered, or blocked behind;
 //!   the location never moves), gives the order up with the `Target too close` feedback
 //!   (`AttackGround::too_close`, then `Sim::step_too_close`'s `SimEvent::LocationTooClose`).
-//! - **It keeps firing**: like an attack on a unit that never dies, it repeats its attack cycle at the location
-//!   until the player gives another order (or Stop), so queued orders never start on their own. Its sequences follow one another at the location (`combat::phases`), and the order never
+//! - **It keeps firing**: the order repeats its attack cycle at the location until the player gives another order (or
+//!   Stop), so queued orders after it never start on their own. Its sequences follow one another at the location
+//!   (`combat::phases`), and the order never
 //!   completes by itself, but by the Failure rules above, or once the unit can't attack the location any more: no
 //!   attack in hand (a Riot Shield up), or a weapon that can't target the ground, whose location phase 5e lets go
 //!   of. A projectile already launched lands whatever becomes of the order (`combat::projectiles`). (A Specter's

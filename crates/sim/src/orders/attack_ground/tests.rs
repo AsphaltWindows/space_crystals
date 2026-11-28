@@ -59,9 +59,9 @@ fn reach(t: &TestSim, at: Vec2) -> f32 {
 }
 
 /// A thrower 600 su from the point clicked walks towards it (MovingToLocation), stops in range (4 grid units from its
-/// edge) and fires at the point itself. An Attack Ground keeps shelling until
-/// Stop (`systems/controls/command_behaviors.md > AttackingLocation`):
-/// It throws again every cycle (Aim 6, Firing 2, Cooldown 4
+/// edge) and fires at the point itself. An Attack Ground keeps shelling until Stop
+/// (`systems/controls/command_behaviors.md > AttackingLocation`): it throws again every cycle (Aim 6, Firing 2,
+/// Cooldown 4
 /// and Reload 28 ticks) at the same point, long after its first blast, its order current all along and the Move
 /// Shift-queued behind it still waiting (queued orders after an Attack Ground never start on their own).
 /// The Stop ends it: no grenade leaves after it, the one in the air lands, and the queued Move never starts.

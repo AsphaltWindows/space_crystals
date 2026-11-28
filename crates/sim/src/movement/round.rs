@@ -1,12 +1,13 @@
 //! The way round a row of standing units — `docs/movement.md > 6.5`, rule 2 (queueing).
 //!
-//! `systems/units.md > UnitCollision > Ground Collision` A unit chasing the target of its attack behind its owner's
-//! units that stand attacking that target (`stuck:: queues_behind`) has nothing to wait for: they stay where they are
-//! until the target is destroyed. The path server can't take it round them. They are in no grid, and its avoid tiles
-//! are a tile wide, where the units in the way stand a fraction of a tile from it, often in its own tile: the route
-//! round the tile is the route it has. The steering rules (`collide::World::around`) take a unit round one blocker;
-//! they keep no memory, so behind a row whose units stand a little out of line (each stopped in the tick its attack
-//! reached the target) the unit steps into the pocket between two of them and back, for good.
+//! `systems/units.md > UnitCollision > Ground Collision`: units must pathfind around occupied space. A unit chasing the
+//! target of its attack behind its owner's units that stand attacking that target (`stuck::queues_behind`) has nothing
+//! to wait for: they stay where they are until the target is destroyed. The path server can't take it round them. They
+//! are in no grid, and its avoid tiles are a tile wide, where the units in the way stand a fraction of a tile from it,
+//! often in its own tile: the route round the tile is the route it has. The steering rules (`collide::World::around`)
+//! take a unit round one blocker; they keep no memory, so behind a row whose units stand a little out of line (each
+//! stopped in the tick its attack reached the target) the unit steps into the pocket between two of them and back, for
+//! good.
 //!
 //! So the unit's path gets a **detour**, straight from the units themselves ([`detour`]): out of the row's box,
 //! and round it to an end of the side that faces the target. From there the path goes on as it was planned.

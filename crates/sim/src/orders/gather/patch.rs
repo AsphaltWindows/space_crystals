@@ -86,7 +86,7 @@ pub(super) fn wait(
 ) -> Flow {
     let patch = match site(*kind, state, unit, world) {
         Site::Patch(patch) => patch,
-        // Drones already waiting at it look for another patch right away; a plate.
+        // Drones already waiting at it look for another patch right away, and so do those at a plate that is gone.
         Site::Gone(_) => return find_another(kind, state, unit, def, world, claims),
         Site::Station(station) => return wait_at_station(state, unit, def, since, station, world, claims),
         Site::Nowhere => return end(state, unit),

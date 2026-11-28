@@ -243,10 +243,10 @@ pub fn reachable_point(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2) -
 /// one is a later candidate with line of sight. The result starts with `start`, ends with `goal`, and has at
 /// least two points.
 ///
-/// Is found by bisection, not by testing every candidate: the last candidate if it is visible, else a visible one whose
-/// successor is not. That keeps a long path at `O(log n)` tests per waypoint. The next candidate is always taken as
-/// visible: it is, for a box up to one tile wide that starts clear, because neighbouring tile centres see each other
-/// and every clear point of a tile sees its centre.
+/// The farthest waypoint with line of sight is found by bisection, not by testing every candidate: the last candidate
+/// if it is visible, else a visible one whose successor is not. That keeps a long path at `O(log n)` tests per
+/// waypoint. The next candidate is always taken as visible: it is, for a box up to one tile wide that starts clear,
+/// because neighbouring tile centres see each other and every clear point of a tile sees its centre.
 pub fn smooth(grid: &NavGrid, half: Vec2, start: Vec2, tiles: &[TilePos], goal: Vec2) -> Vec<Vec2> {
     smooth_avoiding(grid, half, start, tiles, goal, &[])
 }

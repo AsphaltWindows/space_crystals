@@ -1,4 +1,4 @@
-//! When a unit on its way counts as stuck, when it looks for another route and when it gives up —
+//! When a unit on its way counts as stuck, when it looks for another route and when it gives up
 //! (`systems/controls/command_behaviors.md > MovingToLocation > Failure`), `docs/movement.md > 5.6`, `docs/movement.md
 //! > 6.5`.
 
@@ -80,7 +80,7 @@ impl Mover {
         tick.saturating_sub(self.last_progress) >= tuning.stuck_ticks
     }
 
-    /// for a unit that stays stuck: the tick it next looks for another route, the wait of `Movement::repath_waits`
+    /// For a unit that stays stuck: the tick it next looks for another route, the wait of `Movement::repath_waits`
     /// after it became stuck or after its previous attempt, whichever is later; with no attempt left, the tick it gives
     /// up, `Movement::stuck_ticks` after the last one. Without any progress that is 32, 48 and 80 ticks after the last
     /// progress, and 104 (`tuning::movement::Movement::give_up_ticks`).

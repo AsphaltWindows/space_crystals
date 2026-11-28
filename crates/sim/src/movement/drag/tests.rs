@@ -89,7 +89,7 @@ fn top_speed_is_where_thrust_and_drag_balance() {
     );
     let slowed = Drag::of(&DRONE, 0.5, false).unwrap();
     assert!((slowed.top - 4.0).abs() < 1e-4 && (slowed.omni - 0.15).abs() < 1e-6);
-    // kept the top speed: on either ground it is the one the numbers before it gave.
+    // The top speed is kept: on either ground it is the one the numbers before it gave.
     for rugged in [false, true] {
         let before = Drag::of(&BEFORE_0205, 1.0, rugged).unwrap();
         assert!((drone(rugged).top - before.top).abs() < 1e-4);

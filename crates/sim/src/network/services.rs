@@ -6,7 +6,7 @@
 //! - **The turns** ([`step`], in the network's step of the economy phase, before the eject queues). While a player owns
 //!   a Null Chamber in operation (`Object::is_operational`: not one under construction), the manned units in their
 //!   network ([`manned`]) take their turns ([`Service::chamber`]) first come first served, in the order they came in
-//!   (the Vault's): by the tick each entered the network, a produced unit from its production (`Held::since`, the
+//!   (as at the Vault): by the tick each entered the network, a produced unit from its production (`Held::since`, the
 //!   EjectMenu's order too), ties by id. Every chamber of the player's serves the network: the first so many units
 //!   whose turn isn't done, the chambers' slots together ([`ChamberDef::slots`]), each take a tick of it, from the tick
 //!   they came in; the others wait, keeping what of their turn is done. A unit whose turn is done keeps it while it
@@ -15,10 +15,11 @@
 //! - **Side by side**: each service has its queue and its turn of its own in [`Service`], so that a unit's turn at one
 //!   never waits for its turn at another. The EjectMenu still takes the unit inside longest, done or not. The Vault's
 //!   queue is a pass of its own ([`vaults`]), before the chamber's.
-//! - **The Vault** ([`vaults`]) (`factions/syndicate/structures/vault.md > Placeholder stats`). While a player owns a
-//!   Vault in operation, the units in their network with a tank that isn't full (`patches::Tanks`) take their turns in
-//!   the chamber's order, by the tick each came in, ties by id: the first so many, the Vaults' slots together
-//!   ([`VaultDef::slots`]), each have every tank of theirs filled a tick's refill (`TankDef::refill`,
+//! - **The Vault** ([`vaults`]): it re-arms and recharges units anywhere in the Tunnel Network, 2 units at a time per
+//!   Vault, the others waiting their turn (`factions/syndicate/structures/vault.md > Placeholder stats`). While a
+//!   player owns a Vault in operation, the units in their network with a tank that isn't full (`patches::Tanks`) take
+//!   their turns in the chamber's order, by the tick each came in, ties by id: the first so many, the Vaults' slots
+//!   together ([`VaultDef::slots`]), each have every tank of theirs filled a tick's refill (`TankDef::refill`,
 //!   `patches::refill`), the others wait. A unit's tanks are its turn: it has no other state, its turn done once they
 //!   are full, and over when it leaves, however full. Nothing drains a held unit's tank (its toggles went off as it
 //!   came in), so the units waiting keep their order, the first come first served. **Placeholder (not in the design:
@@ -30,11 +31,12 @@
 //!   before its turn is done leaves without, and keeps a buff it still had from before, which wears off. It ends
 //!   abruptly, as every buff does (`crate::buffs`): dropped in its last tick, the 319th after the one its unit came
 //!   out in, after that tick's hits and before its vision, so the hits of the 320th meet no reduction.
-//! - **Its effects**, while it lasts, wherever the unit is in the unit's eye ([`sight_bonus`], `vision/sight.rs`), from
-//!   the tick it comes out (`systems/combat.md > DamageModifierOrder` step 1; [`damage_factor`], in
-//!   `combat::pre_armor_multiplier`). The other readers of a type's SightRange, the auto-targeting scan
-//!   (`orders::world`) and the AttackMove reach (`orders::reach`), keep the type's. **Detection**, the design's first
-//!   effect, isn't built: detection comes after the factions' rosters.
+//! - **Its effects**, while it lasts, wherever the unit is: +2 grid units of SightRange in the unit's eye
+//!   ([`sight_bonus`], `vision/sight.rs`), from the tick it comes out, and a 20% damage-taken reduction applied before
+//!   armor (`systems/combat.md > DamageModifierOrder` step 1; [`damage_factor`], in `combat::pre_armor_multiplier`).
+//!   The other readers of a type's SightRange, the auto-targeting scan (`orders::world`) and the AttackMove reach
+//!   (`orders::reach`), keep the type's: the buff is vision only. **Detection**, the design's first effect, isn't
+//!   built: detection comes after the factions' rosters.
 
 use std::collections::BTreeMap;
 
@@ -273,7 +275,7 @@ pub fn buffed(o: &Object) -> bool {
     !o.buffs.is_empty() && (o.buffs.iter()).any(|buff| buff.ability == BuffKind::NullChamber)
 }
 
-/// What `o`'s Null Chamber exit buff adds to its SightRange, grid units (module docs) ([`ChamberDef::sight`]) while it
+/// What `o`'s Null Chamber exit buff adds to its SightRange, grid units (module docs; [`ChamberDef::sight`]) while it
 /// holds one, else 0.
 pub fn sight_bonus(o: &Object) -> f32 {
     if buffed(o) { chamber().sight } else { 0.0 }

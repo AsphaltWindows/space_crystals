@@ -82,7 +82,7 @@ pub(crate) fn assign(
         .collect()
 }
 
-/// (`systems/controls/commands.md > Group Destinations (Magic Box)`, queued orders): where an order
+/// The planned end (`systems/controls/commands.md > Group Destinations (Magic Box)`, queued orders): where an order
 /// appended to `orders` finds its unit, if that is known: the destination of the unit's last order that moves it, the
 /// current one included, when that order ends at a known location (a Move to a point, an AttackMove or a
 /// Reverse: the unit's own

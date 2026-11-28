@@ -222,9 +222,9 @@ fn a_take_off_rises_from_as_low_as_it_came() {
     assert_eq!((rise.ticks_done(), rise.total), (12, 16), "4 frames to rise");
 }
 
-/// but its flight home to the Airfield it is on: a Move, an Attack, a Stop, or a Rebase onto another
-/// Airfield lift it off, its landing over and its rise begun; a Return to Base to its base there, or a Rebase onto that
-/// Airfield, don't. An aircraft in the air takes off from nowhere.
+/// Any order lifts it off but its flight home to the Airfield it is on: a Move, an Attack, a Stop, or a Rebase onto
+/// another Airfield lift it off, its landing over and its rise begun; a Return to Base to its base there, or a Rebase
+/// onto that Airfield, don't. An aircraft in the air takes off from nowhere.
 #[test]
 fn any_order_but_its_flight_home_lifts_it_off() {
     let (hornet, base) = (ObjectKind::Hornet, Some(AIRFIELD));
@@ -266,10 +266,10 @@ fn a_chopper_takes_off_by_the_same_rule() {
     assert_eq!(lifts(OrderKind::AttachToTower(tower)), (false, None));
 }
 
-/// (`systems/mechanics/aircraft_landing.md > Assigned base`, `factions/gdo/units/hornet.md`), from the frame it is
-/// down, at its Airfield's speed: at full Power a round every 32 frames, 3 rounds in 96; at 30 of 51 a full rearm of 5
-/// in 272 frames, about 17 s, what a frame has left over going on to the next round. Full, it rearms
-/// no more; one still landing, not down, rearms nothing yet.
+/// Rearming an aircraft takes RearmTimePerAmmo × its missing ammo (`systems/mechanics/aircraft_landing.md > Assigned
+/// base`, `factions/gdo/units/hornet.md`), from the frame it is down, at its Airfield's speed: at full Power a round
+/// every 32 frames, 3 rounds in 96; at 30 of 51 a full rearm of 5 in 272 frames, about 17 s, what a frame has left
+/// over going on to the next round. Full, it rearms no more; one still landing, not down, rearms nothing yet.
 #[test]
 fn a_round_every_rearm_time_at_its_airfields_speed() {
     let mut objects = objects();

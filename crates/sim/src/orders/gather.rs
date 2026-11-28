@@ -77,11 +77,11 @@
 //! gone for the Drones, exactly like a patch that — is treated like an occupied one. A worker that was
 //! there, waiting or mining it (which collects nothing) or carrying away the load that emptied it, looks round at
 //! once. One on its way to it keeps going to where it was (`state::Gather::spot`), and one carrying a load back
-//! goes there after its drop-off, and looks round there: the search radius is centred on the field. With no free
-//! patch it goes to the nearest patch left and waits there (if only occupied patches remain, the Drone keeps
+//! goes there after its drop-off, and looks round there, the search radius centred on the field. With no free
+//! patch it goes to the nearest patch left and waits there (while only occupied patches remain, the Drone keeps
 //! gathering); with none at all, the Gather ends.
 //!
-//! **When a Gather ends**: only then. The worker first delivers any load it carries
+//! **When a Gather ends**: only then. The worker delivers any load it carries first
 //! (`state::Gather::ending`), then the order is complete: the next queued order starts, or the worker idles. Orders
 //! Shift-queued behind a Gather wait for that, a Deploy as much as any.
 //!

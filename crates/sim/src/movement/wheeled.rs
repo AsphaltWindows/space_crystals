@@ -52,8 +52,9 @@
 //! ([`Wheeled::steer`]). A point straight behind it is outside both its circles: it turns round on one. Backing up, the
 //! same on the circles it backs along. Only the goal is reached so: a waypoint on the way to it that lies inside the
 //! circle is passed, the path going on from there (`super::follow`). A loop that the way ahead blocks presses on
-//! towards the waypoint, its turn's blocked parts dropped, rather than into what blocks it. (T79): no reversing by
-//! itself, no planned manoeuvres.
+//! towards the waypoint, its turn's blocked parts dropped, rather than into what blocks it. Predictable, not optimal:
+//! no
+//! reversing by itself, no planned manoeuvres.
 //!
 //! **Without a goal** ([`Wheeled::coast`]) a unit that still has momentum brakes to rest along its facing, moving
 //! meanwhile (`Locomotion::Stopping`, which doesn't turn): a Stop order, an arrival within reach of an object, a failed
@@ -228,7 +229,7 @@ impl Wheeled {
             Some(math::turn_toward(facing, wanted, speed.abs() / self.radius))
         };
         let turned = world.turn(from, start, *facing);
-        // a turn cut by what the unit is pressed against is made all the same, its blocked part dropped: the unit backs
+        // A turn cut by what the unit is pressed against is made all the same, its blocked part dropped: the unit backs
         // off the way it came by what its corners would sweep in (`World::back_off`). Only a turn that can't be freed
         // so stays cut.
         let mut set_off = from;

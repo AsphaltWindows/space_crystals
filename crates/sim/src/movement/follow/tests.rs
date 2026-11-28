@@ -1,5 +1,5 @@
-//! One DragMovement unit's ticks against tiles, without a game: the creep of and the stuck clock. The scenario tests
-//! are `crates/sim/tests/movement_drag/`.
+//! One DragMovement unit's ticks against tiles, without a game: its creep along an obstacle and the stuck clock. The
+//! scenario tests are `crates/sim/tests/movement_drag/`.
 
 use super::*;
 use crate::map::Map;

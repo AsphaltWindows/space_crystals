@@ -70,7 +70,8 @@ fn two_idle_air_units_part_by_at_most_2_su_a_tick_each_to_their_separation_radiu
     assert_eq!(SEPARATION_PUSH_SU, 2.0);
 }
 
-/// at. Two idle units of the Glider base 10 su apart part by a third of what two HoverCraft would: two thirds of a
+/// Gliders push apart slowly, with a much weaker repulsion than other air units: a third of the HoverCraft strength.
+/// Two idle units of the Glider base 10 su apart part by a third of what two HoverCraft would: two thirds of a
 /// space unit a tick each while the pair lacks 4 su or more, then a third of half of what it lacks, so that the last
 /// few su close by a third each tick and the pair comes ever nearer its SeparationRadius without a last step onto it.
 #[test]
@@ -163,7 +164,7 @@ fn only_air_units_within_their_separation_radius_are_pushed() {
 }
 
 /// Ground units and air units don't push one another: a test air unit over a Guard stays where it is, and so does the
-/// Guard (`systems/units.md > Air Collision`: air units).
+/// Guard (`systems/units.md > Air Collision`: air units don't collide with ground units).
 #[test]
 fn a_ground_unit_under_an_air_unit_is_not_pushed() {
     let _air = hovercraft();

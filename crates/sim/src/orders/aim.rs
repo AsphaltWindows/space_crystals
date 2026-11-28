@@ -1,5 +1,6 @@
-//! `systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands` and `> AttackingLocation`: where a unit goes when it can't aim from where it stands.
-//! The spot's choice is left to the implementation: this module's,
+//! `systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands` and `>
+//! AttackingLocation`: where a unit goes when it can't aim from where it stands. The spot's choice is left to the
+//! implementation: this module's,
 //! a placeholder throughout (the numbers are `tuning::orders::Orders`'s `aim_*`). The behaviours that close in on a
 //! target run it (`super::engage::close_in`, and `super::attack_ground` for a location: [`Mark::point`]); it reads the
 //! tiles only, as the owner knows them ([`World::plan_grid`]): units move, and yield.

@@ -2,8 +2,9 @@
 //! Ground Collision`: how a unit goes around the standing or oncoming unit its sweep ran into ([`World::around`]):
 //! which side it takes, and the step to that side.
 //!
-//! **The contact step** Which step a base takes is data on its def (`defs::ContactStep`, [`World::contact`]). The
-//! technical decisions, each the simplest predictable rule:
+//! **The contact step**: for infantry, hover vehicles and TrackedVehicles it is at 90° to the unit's heading (straight
+//! sideways), and its length is the unit's own width, so it clears the lane it was in. Which step a base takes is data
+//! on its def (`defs::ContactStep`, [`World::contact`]). The technical decisions, each the simplest predictable rule:
 //! - **Straight sideways is along the blocker's face.** Boxes are axis-aligned: for a unit that meets a face
 //!   squarely that is 90° to its heading; for one that leans, the quarter turn of its heading leans into the blocker
 //!   on one side and is never free there. The width is the box's extent along that face. Where a Silhouette
@@ -15,7 +16,7 @@
 //! - **Over several ticks** (`Mover::step_aside`, `mover::StepAside`): the step is to a coordinate fixed when it
 //!   begins, the unit's own width along the face from where it stands. Each tick the unit moves its speed towards it,
 //!   the last part exactly onto it, and nothing else: no step forward, no lane seeking, even if its way ahead comes
-//!   free meanwhile. It.
+//!   free meanwhile. It steps fully sideways by its own width.
 //! - **It begins only if its first tick's part is wholly free**, as every step of rule 4; else that side is shut,
 //!   and the sides are tried as they were: Right first, the other side once `avoid_until` has passed.
 //! - **Partly blocked, it ends there**: a tick's part that isn't wholly free is taken as far as tiles and units

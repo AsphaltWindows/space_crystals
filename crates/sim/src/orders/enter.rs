@@ -1,7 +1,6 @@
 //! A unit's walk into a Tunnel or a building that holds units — `systems/controls/commands.md > Enter`,
-//! `factions/syndicate/tunnels.md > Tunnel Network > Walking in`,
-//! (`crate::network`), and the same walk into an Armory's entrance doorway (`crate::holding`;
-//! `core/entities.md > Entrance and exit (production and research buildings)`).
+//! `factions/syndicate/tunnels.md > Tunnel Network > Walking in` (`crate::network`), and the same walk into an Armory's
+//! entrance doorway (`crate::holding`; `core/entities.md > Entrance and exit (production and research buildings)`).
 //!
 //! Units walk in through the entry path at their normal speed, one behind another, with no fixed hold time per unit.
 //! The walk is a plain

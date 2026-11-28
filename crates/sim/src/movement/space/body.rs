@@ -1,6 +1,6 @@
 //! What the movement step holds of a unit: [`Body`], and how its Silhouette lies if it turns with its facing
-//! ([`Oriented`]) — `docs/movement.md > 6.1`, `docs/movement.md > 3`. The two types alone, split out of `super`
-//! ). Their code is in `super`, with the grid's and the geometry's.
+//! ([`Oriented`]) — `docs/movement.md > 6.1`, `docs/movement.md > 3`. The two types alone, split out of `super`; their
+//! code is in `super`, with the grid's and the geometry's.
 
 use glam::Vec2;
 

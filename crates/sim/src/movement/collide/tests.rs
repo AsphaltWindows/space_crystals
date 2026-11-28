@@ -61,7 +61,7 @@ fn a_unit_going_round_on_its_lean_side_never_steps_back() {
             layer: Some(&layer),
             bodies: &bodies,
             me: 0,
-            // The lean chooses for a base that steps as before the others go by the near side.
+            // The lean chooses for a base that steps as before; the others go by the near side.
             contact: crate::defs::ContactStep::Diagonal,
             door: None,
             lanes: &mut lanes,

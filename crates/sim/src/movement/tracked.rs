@@ -3,12 +3,14 @@
 //! (`Mover::momentum`) and replaces only the part of a unit's tick: path following, lane seeking, the rules after the
 //! sweep, yielding and stuck detection are shared with every model (`super::follow`).
 //!
-//! **The tread law**. Stopped, it spins at **SpinRate = 2 × MaxSpeed ÷ TrackWidth** a tick; at speed `v` it turns at
-//! most **SpinRate × (1 − |v| ÷ MaxSpeed)** ([`Tracked::rate`]), on a tightest radius of `(TrackWidth ÷ 2) × |v| ÷
-//! (MaxSpeed − |v|)`, which is `|v|` over that rate; at MaxSpeed it can't turn at all. Backing up it turns by the same
-//! law with `|v|`. Turning costs no speed by itself. `systems/combat.md >
-//! LocomotionOrientationConstraints[SpeedTurnRadiusMovement]` calls Stationary and Stopping + Turning "unconstrained":
-//! the law at their speed is what limits them here.
+//! **The tread law** (`systems/units.md > SpeedTurnRadiusMovement > The turning law`): forward speed is the average of
+//! the treads', turning comes from their difference, and each tread's top speed is MaxSpeed. Stopped, it spins at
+//! **SpinRate = 2 × MaxSpeed ÷ TrackWidth** a tick; at speed `v` it turns at most **SpinRate × (1 − |v| ÷ MaxSpeed)**
+//! ([`Tracked::rate`]), on a tightest radius of `(TrackWidth ÷ 2) × |v| ÷ (MaxSpeed − |v|)`, which is `|v|` over that
+//! rate; at MaxSpeed it can't turn at all. Backing up it turns by the same law with `|v|`. Turning costs no speed by
+//! itself. `systems/combat.md > LocomotionOrientationConstraints[SpeedTurnRadiusMovement]` calls Stationary and
+//! Stopping
+//! + Turning unconstrained: the law at their speed is what limits them here.
 //!
 //! **A signed speed**, as `super::wheeled`'s: forward along the facing, or backwards on a leg of the Reverse order
 //! (`Mover::reverses`). Each tick, in the order of `systems/units.md > UnitCollision > Collision Response
@@ -16,10 +18,11 @@
 //! 1. **Speed**: towards the speed the unit wants (below), by at most Acceleration a tick up (backing up too) and
 //!    Deceleration down, never above MaxSpeed (ReverseMaxSpeed backing up), each times the mover's `speed_factor`.
 //!    Moving the other way from its leg, it brakes to rest first.
-//! 2. **Turn**: towards the step it heads along, by at most the law's rate at this tick's speed, so. At rest that is a
-//!    spin in place. A Silhouette turns as far as it stays free (`World::turn`). A turn cut short is made all the
-//!    same, as V2's is, backing off by what its corners sweep (`World::back_off`), but by no more than the unit moves
-//!    in the tick: its speed, or at rest one tick's acceleration, away from its way. Else it **stops at contact**.
+//! 2. **Turn**: towards the step it heads along, by at most the law's rate at this tick's speed, so it turns as soon as
+//!    it is below MaxSpeed, while still braking. At rest that is a spin in place. A Silhouette turns as far as it
+//!    stays free (`World::turn`). A turn cut short is made all the same, as a WheeledVehicle's is, backing off by what
+//!    its corners sweep (`World::back_off`), but by no more than the unit moves in the tick: its speed, or at rest one
+//!    tick's acceleration, away from its way. Else it **stops at contact**.
 //! 3. **Displacement**: the speed along the heading halfway through the tick's turn, as far as tiles and units allow
 //!    (`World::shuffle`).
 //! 4. **Blocked**: a move that met something, or a turn cut short, leaves no momentum.
@@ -143,7 +146,9 @@ impl Tracked {
     /// sweep, at most one tick's acceleration, backwards along its heading (`World::back_off`), as step 2's spin at
     /// rest is. One that backing off doesn't free stops at contact and creeps one tick's acceleration toward `dir`, as
     /// far as its Silhouette lies free where the spin stopped (`World::clear`, `World::shuffle`): as a spin at rest cut
-    /// on a path takes the rules' step along its way (module docs), for. A hull 64 × 40 centred on a tile beside a wall
+    /// on a path takes the rules' step along its way (module docs), since blocked units creep and turn out of the
+    /// contact
+    /// rather than freeze. A hull 64 × 40 centred on a tile beside a wall
     /// turns only some 26° either way before a corner meets it. Returns where it stands then, and the unit that stopped
     /// a spin that backing off didn't free, if a unit did rather than the tiles; `touched` is scratch.
     pub(super) fn spin(

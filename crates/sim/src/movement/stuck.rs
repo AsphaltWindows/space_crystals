@@ -323,9 +323,9 @@ mod tests {
         assert!(leads(&mover));
     }
 
-    /// `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`, and's exemption from it
-    /// (`factions/syndicate/units/agent.md > Gathering > Gathering rules`): stuck behind a standing unit within 3 grid
-    /// units of its goal, a unit has arrived, unless its leg presses on.
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`, and the exemption from it
+    /// for a leg that presses on (`factions/syndicate/units/agent.md > Gathering > Gathering rules`): stuck behind a
+    /// standing unit within 3 grid units of its goal, a unit has arrived, unless its leg presses on.
     #[test]
     fn a_leg_that_presses_on_never_arrives_behind_a_standing_unit() {
         let tuning = &rules().tuning.movement;

@@ -191,8 +191,8 @@ fn counted_repaths_are_capped_and_wait() {
     assert_eq!(mover.stuck_clock(), 200);
 }
 
-/// stuck after 24 ticks without getting closer; another route after waits of 8, 16 and 32 ticks; then it gives up, 104
-/// ticks (6.5 s) after its last progress.
+/// A unit is stuck after 24 ticks without getting closer; it takes another route after waits of 8, 16 and 32 ticks;
+/// then it gives up, 104 ticks (6.5 s) after its last progress.
 #[test]
 fn a_unit_that_never_gets_on_follows_the_schedule_of_0024() {
     let mut mover = Mover::default();
@@ -215,7 +215,7 @@ fn a_unit_that_never_gets_on_follows_the_schedule_of_0024() {
     assert_eq!(mover.recovery_due(), 150 + 24 + 16);
 }
 
-/// modes that slow a unit leave it able to move; a unit that can't move is the hook's `false`.
+/// Modes that slow a unit leave it able to move; a unit that can't move is the hook's `false`.
 #[test]
 fn a_unit_can_move_unless_its_mode_stops_it() {
     let mut mover = Mover::default();

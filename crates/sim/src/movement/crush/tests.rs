@@ -67,7 +67,7 @@ fn crushed(bodies: &[Body], from: Vec2, start: f32) -> Vec<usize> {
 
 /// `space::blocks`'s rule 3 (`systems/units.md > UnitCollision > Crushing`): a move that crushes goes through the
 /// crushable units of another player and through nothing else: own infantry, a neutral one, a Guard (Heavy Infantry)
-/// all block it; a crusher whose move doesn't crush is; and infantry moving into a crusher meet it.
+/// all block it; a crusher whose move doesn't crush is a hard obstacle; and infantry moving into a crusher meet it.
 #[test]
 fn a_crushing_move_goes_through_crushable_enemies_alone() {
     let at = Vec2::new(500.0, 500.0);

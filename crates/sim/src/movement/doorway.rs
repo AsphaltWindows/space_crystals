@@ -20,11 +20,11 @@ use crate::units::Tick;
 const CLEAR_SU: f32 = 1.0 / 64.0;
 
 /// `core/entities.md > Structure Type > Exit Doorway`, point 2: a unit in a doorway that has nowhere to go (no rally
-/// point, or its order ended there) and stops as soon as its box is clear of the building. It is the one move a unit
-/// makes without a goal besides a sidestep, and goes through the same predicates as every move ([`World::clear`],
-/// [`World::is_free`]). Straight out only: up to a unit in its way and no step around it, so a unit that can't get out
-/// stands in the doorway instead of pacing along the wall. It asks the idle units of its owner in front of the doorway
-/// to step aside (`yielding::ask`, point 4) and tries again every tick.
+/// point, or its order ended there) walks straight out of its exit side and stops as soon as its box is clear of the
+/// building. It is the one move a unit makes without a goal besides a sidestep, and goes through the same predicates as
+/// every move ([`World::clear`], [`World::is_free`]). Straight out only: up to a unit in its way and no step around
+/// it, so a unit that can't get out stands in the doorway instead of pacing along the wall. It asks the idle units of
+/// its owner in front of the doorway to step aside (`yielding::ask`, point 4) and tries again every tick.
 ///
 /// A unit with momentum walks out by its model (`super::model`): a wheeled one, which can't turn at rest, drives
 /// straight out from where it was released, facing out, speeding up and braking to rest just clear of the building.
