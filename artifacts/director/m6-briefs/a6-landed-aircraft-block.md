@@ -20,10 +20,10 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 ## Goal
 1. **Blocking:** from the end of its landing to the start of its take-off, an aircraft landed at a field spot (`Spot::Field`) is an obstacle to ground units, as a ground unit of its Silhouette would be. It is in the ground layer as a standing body that never moves or steps aside. Ground units path around it, so in a narrow pass it blocks the pass.
 2. **Landing and taking off:** while it lands or takes off, ground units pass under it, as now.
-3. **On structures:** aircraft landed on a structure (`Spot::Structure`, and runways if R3a has merged) are unchanged.
+3. **On structures:** aircraft landed on a structure (`Spot::Structure`) or a runway (`Spot::Runway`, R3a) are unchanged.
 4. **Boarding:** units boarding a landed carrier stop at its edge and board from there.
 5. **Enter interrupts (0496):** units told to Enter their own Landing carrier while it is busy with its own order (a move, a supply run, an Unload All elsewhere) make it drop its orders and land at once, at the nearest free spot, as usual. Replace R2's placeholder and its mark (Q0203).
-6. **The hash:** read the obstacle off `Object::landing`, so there is no new state to hash. `gdo_airlift` will likely move, since its Peacekeepers now board from the edge. Re-bless it, and give the reason in your report. No other golden may move.
+6. **The hash:** read the obstacle off `Object::landing`, so there is no new state to hash. If you need a tag after all, take `Object` 38, `OrderKind` 45 or `Behaviour` 33 (AQe, beside you, has `Object` 37), and say so. `gdo_airlift` will likely move, since its Peacekeepers now board from the edge. Re-bless it, and give the reason in your report. No other golden may move.
 
 ## Tests
 - **0495's Verification:**
@@ -37,6 +37,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Don't
 - Don't change landing on structures, the runway landing, the take-off, or the Chopper's supply runs.
+- Don't change the Pilgrim's Docked carrier (R3b: `CarrierArchetype::Docked`, `Reject::NotDocked`, `carry::side_spots`) or its Paradrop (R3c: `OrderKind::Drop`, `crate::paradrop`). Enter on a Docked carrier stays refused while it isn't docked; 0496 is about Landing carriers.
 - No client work.
 - Don't edit anything under `artifacts/`.
 

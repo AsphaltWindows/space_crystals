@@ -25,3 +25,6 @@ A gap is harmless: a slice that needs no new state leaves its number unused.
 **Other namespaces:** a slice that extends a hash not listed here takes its next free number, and says so in its report. Only slices running at the same time can collide, and the merge check catches it. Every M6 slice is briefed (2026-11-27); MQ adds a test that no two `OrderKind`s or optional `Object` states share a tag. M6-CP (the Pilgrim, 0462) was added later and took the next free numbers. A slice added after it takes `Object` 36, `OrderKind` 44, `Sim` 7, `Behaviour` 33 and `Mover` 19.
 
 - **R3a** (`d4fc8be1`): `Mover` 18 (`touchdown`), `OrderKind` 44 (`Land`), and sub-tag 2 (`Spot::Runway`) inside `Object` 36's landing.
+- **R3b** (`dab64d1e`): none.
+- **R3c** (`a0ee1a7a`): `Object` 35 (`fall`), `OrderKind` 43 (`Drop`), `Behaviour` 32 (`Drop`), as reserved for CP.
+- **Reserved now:** AQe `Object` 37; A6, if it needs one, `Object` 38, `OrderKind` 45 or `Behaviour` 33.
