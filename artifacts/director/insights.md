@@ -155,6 +155,7 @@
 - **Gate before 80%:** agents run the full gate (`--no-fail-fast`) before 80% of their budget, leaving room to fix what it finds (R1a ran out with its gate unfinished).
 - **A merge's cleanup belongs inside its `&&` chain** (2026-11-28, R3c): a commit to master after an agent's rebase (even the plan's) makes `--ff-only` refuse, and a worktree removal after `;` then runs anyway. The branch survives, but rebase it in a fresh worktree (`git worktree add`), check the code is unchanged, then merge.
 - **Agents that stop short of the full gate leave whole-workspace breaks** (R3c, 2026-11-28): it built only `sc_sim`, so two exhaustive `OrderKind` matches in the client broke, and the citation scan failed. A new `OrderKind` means `grep -rn 'OrderKind::<Neighbour>' crates/game/src` for its neighbours' match arms.
+- **One cargo command at a time per worktree** (CP, 2026-11-28): CP ran out of budget behind its own stacked builds (four `cargo build` and a test, all waiting on its worktree's build lock), which it took for other agents'. Every worktree has its own `target/`; nothing is shared but the CPU. In `m6-common.md`'s How you work since then, with "build the whole workspace".
 - **A placeholder that invents a rule the design states otherwise is a bug, not a placeholder** (R3c, 2026-11-28): "the nearest walkable spot" became "stay aboard beyond 2 tiles". Check each "Placeholder (not in the design)" mark against the design's text before merging.
 
 ## M4 plan revision 2 (adopted 2026-11-25)
