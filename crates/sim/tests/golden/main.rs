@@ -1,4 +1,5 @@
-//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): thirty-six small games, defined below and in
+//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): thirty-six small
+//! games, defined below and in
 //! `colonists.rs`, `syndicate.rs`, `cults.rs` and the others and recorded as replays in `tests/golden/`, each with the
 //! state hash at tick 0, every 32 ticks and at its end (`harness.rs`). A run must give the blessed hashes: a change
 //! that alters how any of these games plays out fails here, at the first checkpoint that differs. (M5-M1) Each game is
@@ -23,7 +24,8 @@
 //! and two Guards), `hand_of_heaven.rs` (a Chop Shop's Hand of Heaven shelling a Deployment Center from beyond its own
 //! sight, a Recruit spotting, and driving off as its last missile flies), `prayer_mobile.rs` (a Prayer-mobile's
 //! Inspire on a group of Recruits, and another's Suppress over a fight), `syndicate_vehicles.rs` (a Vehicle Assembly's
-//! three Assault Bikes out of the Tunnel Network, shelling a group of Guards), `drones.rs` (a Drone Operator trained for
+//! three Assault Bikes out of the Tunnel Network, shelling a group of Guards), `drones.rs` (a Drone Operator trained
+//! for
 //! a Supply, and its four drones' four ends), `defense.rs` (a Radar Station's scans, and a Defense System's two
 //! Missile Turrets against a Sparrow raid, at low Power and then full), `factory.rs` (a Factory's two Raptors and two
 //! Twisters parking round its rally point, then fighting Recruits and Sparrows), `syndicate_air.rs` (an Aerospace

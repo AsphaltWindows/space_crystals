@@ -183,14 +183,19 @@ impl PanelCommand {
     /// orders Shift queues behind it wait for it to end (`factions/gdo/units/rocketman.md > Target Lock`: "a
     /// Shift-queued order waits behind the lock and runs when it ends", design change 0438, answering Q0171; plan
     /// decision T76: "Shift+R after a Move queues a lock"). (M6-GD) So is a Drone Operator's Launch Drone, an order
-    /// (`sc_sim::OrderKind::Launch`, plan decision T91: "untargeted and queueable"): Shift+R after a Move launches where
+    /// (`sc_sim::OrderKind::Launch`, plan decision T91: "untargeted and queueable"): Shift+R after a Move launches
+    /// where
     /// the walk ends. Its Build Drone is an ability (`sc_sim::Ability::Buy`), which keeps the orders as a Riot Shield
-    /// does: Shift changes nothing. (M6-GH1) An aircraft's Return to Base is an order too (`sc_sim::OrderKind::ReturnToBase`),
+    /// does: Shift changes nothing. (M6-GH1) An aircraft's Return to Base is an order too
+    /// (`sc_sim::OrderKind::ReturnToBase`),
     /// which Shift queues. (M6-GA) So is a vehicle's Deploy and Undeploy (`sc_sim::OrderKind::VehicleDeploy`;
     /// `factions/gdo/units/artillery_rig.md > Modes`: "**Queueable**: Shift-Deploy waits until the earlier orders are
-    /// done (e.g. move here, then deploy)"). (M6-CM) A Disciple's Mirage is an ability (`sc_sim::Ability::Mirage`), cast
-    /// at once: Shift changes nothing (**Placeholder (not in the design: Shift's meaning for an instant spell)**). (M6-SB)
-    /// A tank's toggle is an ability (`sc_sim::Ability::Sludge`): "Toggles follow the mode-switch rule (keep orders, not
+    /// done (e.g. move here, then deploy)"). (M6-CM) A Disciple's Mirage is an ability (`sc_sim::Ability::Mirage`),
+    /// cast
+    /// at once: Shift changes nothing (**Placeholder (not in the design: Shift's meaning for an instant spell)**).
+    /// (M6-SB)
+    /// A tank's toggle is an ability (`sc_sim::Ability::Sludge`): "Toggles follow the mode-switch rule (keep orders,
+    /// not
     /// queueable)" (`factions/syndicate/units/shadebringer.md > Placeholder stats`). A Supply Chopper's three
     /// supply commands are orders (`sc_sim::OrderKind::PickUpSupplies` and the next two), which Shift queues
     /// ("Shift-queues like any command", `factions/gdo/units/supply_chopper.md > Unit Transport`); a Supply Tower's

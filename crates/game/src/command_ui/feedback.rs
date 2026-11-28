@@ -46,9 +46,11 @@
 //!   (`systems/mechanics/aircraft_landing.md > Assigned base`: "if that Airfield has room";
 //!   `sc_sim::Reject::AirfieldFull`): [`AIRFIELD_FULL_TEXT`], as a greyed Q says it;
 //! - (M6-GA) an order a vehicle deploy dropped as it ended (`SimEvent::OrderDropped`; `factions/gdo/units/
-//!   artillery_rig.md > Modes`: "one it can't carry out (e.g. **Move**, since a deployed unit can't move) is **dropped**
+//!   artillery_rig.md > Modes`: "one it can't carry out (e.g. **Move**, since a deployed unit can't move) is
+//!   **dropped**
 //!   with the usual unavailable-command feedback"): the gate's refusal of that order to the unit as it is now
-//!   ([`dropped_text`]), as its greyed button says it ([`CANNOT_MOVE_TEXT`] for a Move); and a right-click on the ground
+//!   ([`dropped_text`]), as its greyed button says it ([`CANNOT_MOVE_TEXT`] for a Move); and a right-click on the
+//!   ground
 //!   that moves none of the units for their types (`sc_sim::Reject::CannotMove`), the same.
 //!
 //! The sim's events among these come through the filter of events (`crate::viewer_events`), which gives each to the
@@ -170,7 +172,8 @@ pub const IN_PROGRESS_TEXT: &str = "In progress";
 /// Research > Shared Rules` 4: "Once completed, it no longer appears in any research menu"), which the panel never
 /// shows. Placeholder wording.
 pub const RESEARCHED_TEXT: &str = "Already researched";
-/// (M5-N4b) The message of a spell pressed while none of its casters has the energy it needs (`Reject::NotEnoughEnergy`;
+/// (M5-N4b) The message of a spell pressed while none of its casters has the energy it needs
+/// (`Reject::NotEnoughEnergy`;
 /// `factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`: "needs at least **10 energy** to start").
 /// Placeholder wording.
 pub const NOT_ENOUGH_ENERGY_TEXT: &str = "Not enough energy";
@@ -197,12 +200,14 @@ pub const UPGRADE_BLOCKED_TEXT: &str = "Something blocks the upgrade";
 /// Drone meanwhile (design change 0421: "Build Drone can start only once the operator's drone has **ended**").
 /// Placeholder wording.
 pub const DRONE_OUT_TEXT: &str = "The drone is out";
-/// (M6-GD) The message of a Build Drone with the stock full (`Reject::StockFull`; `factions/gdo/units/drone_operator.md >
+/// (M6-GD) The message of a Build Drone with the stock full (`Reject::StockFull`; `factions/gdo/units/drone_operator.md
+/// >
 /// Drone Stock`: "holds a **maximum of 1**"). Placeholder wording.
 pub const STOCK_FULL_TEXT: &str = "Already carries a drone";
 /// (M6-GD) The message of a Build Drone while one is bought (`Reject::PurchaseUnderWay`). Placeholder wording.
 pub const PURCHASE_UNDER_WAY_TEXT: &str = "Already building a drone";
-/// (M6-GD) The message of a Launch Drone with none in stock (`Reject::StockEmpty`; `factions/gdo/units/drone_operator.md
+/// (M6-GD) The message of a Launch Drone with none in stock (`Reject::StockEmpty`;
+/// `factions/gdo/units/drone_operator.md
 /// > Drone Stock`: "once its drone has been used, it purchases/builds a replacement"). Placeholder wording.
 pub const STOCK_EMPTY_TEXT: &str = "No drone to launch";
 /// (M6-GH1) The message of an Airfield's Q with its assignments and its queue at its capacity, and of a Rebase onto it

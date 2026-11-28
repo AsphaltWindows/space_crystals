@@ -40,11 +40,13 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Production`: "**Production works like the Armory** [...]: Recruits enter an internal pool, orders are serial
+        // `> Production`: "**Production works like the Armory** [...]: Recruits enter an internal pool, orders are
+        // serial
         // and queueable and reserve the aircraft's number of Recruits, which are consumed on completion. A finished
         // aircraft **takes off from the Airstrip** to its RallyPoint"; "a finished aircraft is placed **directly on the
         // runway** and takes off along it toward C (the exception to exit-opposite-entrance, Q0104)": over its B end,
-        // the end the Recruits walk in at, toward C (`ExitRule::Runway`). Of the Recruits inside (`sim/producers/pool.rs`),
+        // the end the Recruits walk in at, toward C (`ExitRule::Runway`). Of the Recruits inside
+        // (`sim/producers/pool.rs`),
         // so it recruits nothing; its queue is bounded by its capacity ("so at most 10 orders queued").
         production: Some(ProductionDef {
             // `> Production`: "One Pilgrim on a runway at a time" (`systems/mechanics/aircraft_landing.md > Runway`,
@@ -56,7 +58,8 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
             },
             recipes: &[
                 // "**Sparrow**: 1 Recruit, 75 Space Crystals, 320 frames (20 seconds)", the one aircraft it builds so
-                // far ("**Q: Build Sparrow**"): 1 Recruit, the Sparrow's Unit Control cost (`QueueEntry::units_reserved`).
+                // far ("**Q: Build Sparrow**"): 1 Recruit, the Sparrow's Unit Control cost
+                // (`QueueEntry::units_reserved`).
                 // It has no TechPrerequisite of its own (`factions/cults/units/sparrow.md`: "Cost: Airstrip, 1 Recruit,
                 // 75 Space Crystals, 320 frames").
                 Recipe {
@@ -122,7 +125,8 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 2 tall and 4 wide (a runway), ABAC, MaxHP 400, PointArmor 1, FullArmor 8 (the building armour rule's n = 1),
-    /// SightRange 4, not Groupable (design change 0348), behind a Chop Shop. Its pool: Recruits walk in at side B, 10 of
+    /// SightRange 4, not Groupable (design change 0348), behind a Chop Shop. Its pool: Recruits walk in at side B, 10
+    /// of
     /// them, reserved ones counted, and come out of side C (placeholder). It trains the Sparrow of one Recruit for 75
     /// Space Crystals in 320 frames, which takes off along its runway from B toward C. Recruits build it from outside
     /// for 250 Space Crystals in 640 frames with one of them, from 10% HP.

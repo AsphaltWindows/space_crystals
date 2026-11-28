@@ -1,7 +1,8 @@
 //! The Airstrip in the client (slice M5-N7; `factions/cults/structures/airstrip.md > Placeholder stats`: "Panel like
 //! the Armory's (choose a kind with Q/W/E/R first, then; README > Choosing Recruits, Release and Eject All): **Q: Build
 //! Sparrow**, **A: Release** in the kind menu"): Recruits right-clicked into it, the selected Airstrip's door arrows
-//! along its runway, a kind of Recruit first, then KindMenu\[kind\], whose Q builds a Sparrow, which takes off along the
+//! along its runway, a kind of Recruit first, then KindMenu\[kind\], whose Q builds a Sparrow, which takes off along
+//! the
 //! runway and flies, its panel the BasicCombatUnit's. The panel as plain data is the unit tests'
 //! (`command_ui/interface/tests/airstrip.rs`), the training and the takeoff the sim's (`crates/sim/tests/airstrip`),
 //! the arrows' and the runway's look theirs (`door_arrows/tests.rs`, `object_render/runway.rs`).
@@ -73,7 +74,8 @@ fn object(app: &App, id: u32) -> Option<sc_sim::Object> {
 /// `factions/cults/structures/airstrip.md > Placeholder stats`: "**Sparrow**: 1 Recruit, 75 Space Crystals, 320 frames
 /// (20 seconds)". Selected, the Airstrip shows its door arrows, in at the middle of B and out at the middle of C, along
 /// its runway (design change 0394), and the pool buildings' DefaultState: each kind with its count of free Recruits
-/// inside, the kinds it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q Build Sparrow,
+/// inside, the kinds it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q Build
+/// Sparrow,
 /// whose hint names it and its price, A Release, Z Back. Q queues one Sparrow for 75 Space Crystals, the menu staying
 /// open; the Recruit that went in first comes out 320 frames later a Sparrow over the runway's B end, flying toward C,
 /// and its panel is the BasicCombatUnit's.

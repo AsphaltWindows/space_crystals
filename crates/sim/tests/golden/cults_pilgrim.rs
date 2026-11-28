@@ -23,9 +23,11 @@ const LAND: Tick = DROP + 500;
 const SHOOT: Tick = DROP + 280;
 const END: Tick = LAND + 700;
 
-/// Player 1 plays the Cults, player 2 the Syndicate (debug commands on: a debug command gives player 1 the Pilgrim's 300
+/// Player 1 plays the Cults, player 2 the Syndicate (debug commands on: a debug command gives player 1 the Pilgrim's
+/// 300
 /// Space Crystals). The Airstrip (1) on tiles (30, 8) to (33, 9), a finished Scrap Hangar (2) beside it, the Pilgrim's
-/// two Recruits go in at tick 1 and the Pilgrim is queued at [`TRAIN`]; it appears landed 960 frames on. At [`BOARD`] the
+/// two Recruits go in at tick 1 and the Pilgrim is queued at [`TRAIN`]; it appears landed 960 frames on. At [`BOARD`]
+/// the
 /// three Militants (ids 5 to 7, east of the runway) walk onto it; at [`DROP`] the Pilgrim takes off along the runway
 /// and Drops them over the spot (8, 9); player 2's Guard (id 8), south of it, shoots the passengers as they fall;
 /// the Pilgrim circles there; at [`LAND`] it is ordered to Land on the Airstrip and does.

@@ -31,7 +31,8 @@ impl PanelCommand {
     /// M5-N4b). A Shrine's casts are their names' first words, "Health" and "Energy" (slice M5-N5; the names are TBD,
     /// `factions/cults/structures/shrine.md > Abilities`). A Rocketman's Target Lock is "Lock", its name's second word,
     /// which says what it does (slice M5-K). A Prayer-mobile's casts shorten their names, "Insp." and "Suppr." (slice
-    /// M5-N11). A Drone Operator's Launch Drone is its name's first word, "Launch", and its Build Drone the drone's tag,
+    /// M5-N11). A Drone Operator's Launch Drone is its name's first word, "Launch", and its Build Drone the drone's
+    /// tag,
     /// "DRN", what it makes, as a Train shows its unit's (slice M6-GD). An aircraft's Return to Base is its name's last
     /// word, "Base", where it goes (slice M6-GH1). A Radar Station's Scan is its name, whole, and so is (M6-CM) a
     /// Disciple's Mirage, "Mirage" (6 letters, as "Shroud")
@@ -229,7 +230,8 @@ fn toggle_name(lays: PatchKind) -> &'static str {
     }
 }
 
-/// The label of a kind's button (`PanelCommand::KindMenu`), and of an Altar's state tile (`PanelCommand::AugmentState`):
+/// The label of a kind's button (`PanelCommand::KindMenu`), and of an Altar's state tile
+/// (`PanelCommand::AugmentState`):
 /// a placeholder for the icon of its augments (Q0001, design change 0337: "Each kind's button shows the unit with an
 /// **icon for its augments**").
 fn kind_label(kind: RecruitKind) -> &'static str {

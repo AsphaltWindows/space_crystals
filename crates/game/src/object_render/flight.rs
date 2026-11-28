@@ -1,4 +1,4 @@
-//! (M5-H1) Air units in flight (plan decision T81's slice, H1: "air units are drawn raised, with a ground shadow, at
+//! Air units in flight (plan decision T81's slice, H1: "air units are drawn raised, with a ground shadow, at
 //! their true position, even past the edge"; placeholders until the art direction, Q0001, settles them). An air unit's
 //! body is drawn in the air layer (`DrawLayer::Air`: over every ground unit and the Shroud's clouds),
 //! `LookTuning::flight_lift_levels` above the ground under it, and its shadow, a dark ellipse as wide as its silhouette
@@ -8,7 +8,7 @@
 //! follows its body ([`body_height`]): its picking box and selection ring (`crate::selection::pick`), its HP bar
 //! (`crate::combat_effects`), the marker of an order on it (`crate::command_ui::indicators`) and its shots' ends.
 //!
-//! (M5-N11) An aircraft on its takeoff run (`sc_sim::mover::Takeoff`: a Sparrow out of the Airstrip) rolls into the air
+//! An aircraft on its takeoff run (`sc_sim::mover::Takeoff`: a Sparrow out of the Airstrip) rolls into the air
 //! along the runway (design change 0428's Verification: "A Sparrow finishes at the Airstrip: it appears on the runway's
 //! B end and rolls into the air toward C"; `factions/cults/units/sparrow.md > Placeholder stats`: "speeding up along
 //! the runway and lifting off"): drawn on the runway where it appears, it stays on it until `LookTuning::lift_off_su`
@@ -16,12 +16,12 @@
 //! under it all the way. Placeholder (Q0001): where on the run it lifts off. The shots at it and the bursts on it are
 //! drawn at its flight's height meanwhile, as before (`crate::combat_effects`, [`flight_lift`]).
 //!
-//! (M6-SD) An aircraft rising out of a Tier 3 Tunnel's air exit door, or descending into its air entry door
+//! An aircraft rising out of a Tier 3 Tunnel's air exit door, or descending into its air entry door
 //! (`sc_sim::network::door_lift`; design change 0431: "it **descends** into the entry door and **rises** out of the
 //! exit door over **16 frames (1 s) each**"), is drawn on the door at the bottom of it and at its flight's height at
 //! the top, evenly by the sim's whole ticks in between ([`object_lift`]), its shadow under it all the way.
 //!
-//! (M6-GH2) An aircraft landing on an Airfield's slot (`sc_sim::landing::lift`;
+//! An aircraft landing on an Airfield's slot (`sc_sim::landing::lift`;
 //! `factions/gdo/structures/airfield.md > Aircraft Support`: "Landing and take-off: **16 frames (1 s)** each") is drawn
 //! sinking from its flight's height to the ground, evenly by the sim's whole ticks, its shadow under it; down on its
 //! slot it is drawn on the ground with no shadow ([`shadow_shown`]: plan §GH2's landed look, "no air shadow"). Its
@@ -59,14 +59,14 @@ pub fn flight_lift(kind: ObjectKind, look: &LookTuning) -> f32 {
     if flies(kind) { look.flight_lift_levels } else { 0.0 }
 }
 
-/// (M5-N11) How far above the ground under it `o`, drawn at `pos`, is drawn, in terrain levels: an air unit's flight
+/// How far above the ground under it `o`, drawn at `pos`, is drawn, in terrain levels: an air unit's flight
 /// ([`flight_lift`]); on its takeoff run, none until `LookTuning::lift_off_su` before the run's end, then rising
-/// evenly to all of it at the end (module docs); (M6-SD) at an air door, the share of its rise or of what is left of
-/// its descent (`network::door_lift`), and so (M6-GH2) taking off from an Airfield's slot; landing on one, the share of
-/// its landing left (`landing::lift`), none down on it; (M6-CP) a falling passenger's, its fall's share left; nothing for
+/// evenly to all of it at the end (module docs); at an air door, the share of its rise or of what is left of
+/// its descent (`network::door_lift`), and so taking off from an Airfield's slot; landing on one, the share of
+/// its landing left (`landing::lift`), none down on it; a falling passenger's, its fall's share left; nothing for
 /// anything else.
 pub fn object_lift(o: &Object, pos: Vec2, look: &LookTuning) -> f32 {
-    // (M6-CP) A passenger falling from a Pilgrim's Drop, by the sim's whole ticks of its fall (`sc_sim::paradrop`).
+    // A passenger falling from a Pilgrim's Drop, by the sim's whole ticks of its fall (`sc_sim::paradrop`).
     if let Some(share) = paradrop::height(o) {
         return look.flight_lift_levels * share;
     }
@@ -86,7 +86,7 @@ pub fn object_lift(o: &Object, pos: Vec2, look: &LookTuning) -> f32 {
 }
 
 /// The height `o`, drawn at `pos`, is drawn at, in levels: the ground's (`super::object_height`), an air unit's lifted
-/// by its flight as it flies now ([`object_lift`]: (M5-N11) on the runway at the start of its takeoff run), as `look`
+/// by its flight as it flies now ([`object_lift`]: on the runway at the start of its takeoff run), as `look`
 /// lifts it.
 pub fn body_height(map: &Map, o: &Object, pos: Vec2, look: &LookTuning) -> f32 {
     object_height(map, pos, o.placement.as_ref()) + object_lift(o, pos, look)
@@ -121,14 +121,14 @@ pub(super) fn shadow_transform(rotation: Quat, levels: f32) -> Transform {
     Transform::from_translation(back * Vec3::new(0.0, -lift(levels), below)).with_rotation(back)
 }
 
-/// (M6-GH2) Whether an air unit's shadow is shown: but while it is down on an Airfield's slot (`landing::down`; module
+/// Whether an air unit's shadow is shown: but while it is down on an Airfield's slot (`landing::down`; module
 /// docs), on the ground.
 pub fn shadow_shown(o: &Object) -> bool {
     !landing::down(o)
 }
 
 /// Keeps every shadow on the ground under its visual, after the visuals are placed (`super::place_object_visuals`), as
-/// far under it as its body is lifted at the render `alpha` ([`object_lift`]), and (M6-GH2) hides it while its unit is
+/// far under it as its body is lifted at the render `alpha` ([`object_lift`]), and hides it while its unit is
 /// down on a slot ([`shadow_shown`]).
 pub(super) fn place_shadows(
     sim: Res<SimRes>,
@@ -190,8 +190,9 @@ mod tests {
         assert_eq!(drawn_at_height(ground, height).x, body.x);
     }
 
-    /// (M5-N11) Design change 0428's Verification: "A Sparrow finishes at the Airstrip: it appears on the runway's B end
-    /// and rolls into the air toward C". On its takeoff run (here toward the west, its run ending at x 100) a Sparrow is
+    /// Design change 0428's Verification: "A Sparrow finishes at the Airstrip: it appears on the runway's B end
+    /// and rolls into the air toward C". On its takeoff run (here toward the west, its run ending at x 100) a Sparrow
+    /// is
     /// drawn on the ground until 128 su before the run's end, at half its flight's height 64 su before it, and at all
     /// of it at the end and past it; with no takeoff run, at its flight; a Militant on the ground whatever.
     #[test]
@@ -226,7 +227,7 @@ mod tests {
         assert_eq!(object_lift(&militant, Vec2::new(100.0, 300.0), &LOOK), 0.0);
     }
 
-    /// (M6-SD) Design change 0431: a Phantom rising out of an air door over its 16 frames is drawn on the door with
+    /// Design change 0431: a Phantom rising out of an air door over its 16 frames is drawn on the door with
     /// none of them done, at half its flight's height with 8 done, and at all of it once risen; descending into the
     /// entry door, at all of it with none done and at a quarter with 12 done.
     #[test]
@@ -278,7 +279,7 @@ mod tests {
         assert_eq!([lift_descending(0), lift_descending(12)], [flight, flight / 4.0]);
     }
 
-    /// (M6-GH2) A Hornet landing on an Airfield's slot over its 16 frames is drawn at its flight's height with none of
+    /// A Hornet landing on an Airfield's slot over its 16 frames is drawn at its flight's height with none of
     /// them done, at a quarter of it with 12 done, and on the ground, its shadow hidden, once down; taking off, it
     /// rises as from an air door, its shadow shown.
     #[test]

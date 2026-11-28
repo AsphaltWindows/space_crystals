@@ -209,7 +209,8 @@ pub enum PanelCommand {
     /// right-click entering it (`factions/cults/units/recruit.md > Right-Click Resolution`: "Repair those with **D:
     /// Repair**").
     Repair,
-    /// (M5-N1b) An Altar's unit type tile (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`: "Unit
+    /// (M5-N1b) An Altar's unit type tile (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`:
+    /// "Unit
     /// type tiles (StateOnlyTransition to AugmentMenu[UnitType]) — each tile shows the count of that unit type in
     /// StoredUnits; disabled if there are none: **Q: Recruit**, **W: Militant**, **E: Gunner**, **R: Disciple**"): a
     /// StateOnlyTransition to `super::InterfaceState::AugmentMenu` (`super::PanelSlot::count`,
@@ -258,8 +259,10 @@ pub enum PanelCommand {
     /// (M5-N5) The Shrine's Q and W (`factions/cults/structures/shrine.md > Placeholder stats`: "**Health
     /// regeneration** (hotkey Q)", "**Energy regeneration** (hotkey W)"; "Targeting: AwaitingTarget, left-click a point
     /// in vision"): awaits its point, where a left-click on a point the player sees now casts the ability there
-    /// (`sc_sim::Command::Cast`, plan decision T76), from the one Shrine of the ActiveGroup: "Groupable **false** (user,
-    /// 2026-11-26; Q0118: each press casts from one Shrine)". Greyed while the gate would refuse it wherever it is cast,
+    /// (`sc_sim::Command::Cast`, plan decision T76), from the one Shrine of the ActiveGroup: "Groupable **false**
+    /// (user,
+    /// 2026-11-26; Q0118: each press casts from one Shrine)". Greyed while the gate would refuse it wherever it is
+    /// cast,
     /// below its cost in energy (`sc_sim::Sim::can_cast`: `sc_sim::Reject::NotEnoughEnergy`); a click on a point out of
     /// vision is an invalid target (`crate::command_ui::resolution::target_resolution`).
     Cast(AreaAbility),
@@ -286,10 +289,13 @@ pub enum PanelCommand {
     /// (`sc_sim::Reject::PurchaseUnderWay`), too few Space Crystals; with the purchase's progress on its bar while it
     /// runs (`super::PanelSlot::progress`), and its price in its hint (`super::Conditions::price`).
     Buy(ObjectKind),
-    /// (M6-GH1) An aircraft's F (`factions/gdo/units/hornet.md > AttackAttributes`: "Panel: BasicCombatUnitInterfaceState
+    /// (M6-GH1) An aircraft's F (`factions/gdo/units/hornet.md > AttackAttributes`: "Panel:
+    /// BasicCombatUnitInterfaceState
     /// plus **F: Return to Base**"; `systems/mechanics/aircraft_landing.md > Assigned base`: "**Return to Base**
-    /// command: sends the aircraft to its assigned Airfield to land and rearm (hotkey **F**, placeholder)"): a Return to
-    /// Base order, at once (`sc_sim::OrderKind::ReturnToBase`), to every aircraft of the ActiveGroup, each flying to its
+    /// command: sends the aircraft to its assigned Airfield to land and rearm (hotkey **F**, placeholder)"): a Return
+    /// to
+    /// Base order, at once (`sc_sim::OrderKind::ReturnToBase`), to every aircraft of the ActiveGroup, each flying to
+    /// its
     /// own Airfield, where (M6-GH2) it lands and rearms. Shift queues it, as any unit order. Greyed while none
     /// of them has a base ("An unassigned aircraft has no base [...] Return to Base is unavailable until it is
     /// reassigned", `sc_sim::Reject::NoBase`).
@@ -306,10 +312,13 @@ pub enum PanelCommand {
     VehicleDeploy(ObjectKind),
     /// (M6-CM) The Disciple's F (`factions/cults/units/disciple.md > Placeholder stats`: "ObjectInterfaceState:
     /// BasicCombatUnitInterfaceState, plus **R: Shroud** and **F: Mirage**"; `> Spells > Mirage`: "An **instant**
-    /// spell: the Disciple creates **4 illusions** of itself"): its cast, at once (`sc_sim::Ability::Mirage`), by the one
-    /// Disciple of the ActiveGroup, the Disciple being Ungroupable, as its Shroud. An ability, which Shift doesn't queue:
+    /// spell: the Disciple creates **4 illusions** of itself"): its cast, at once (`sc_sim::Ability::Mirage`), by the
+    /// one
+    /// Disciple of the ActiveGroup, the Disciple being Ungroupable, as its Shroud. An ability, which Shift doesn't
+    /// queue:
     /// **Placeholder (not in the design: Shift's meaning for an instant spell)**, as a Riot Shield's. Greyed while the
-    /// gate would refuse it: below its 50 energy (`sc_sim::Reject::NotEnoughEnergy`: "**50 energy**"), or for an illusion
+    /// gate would refuse it: below its 50 energy (`sc_sim::Reject::NotEnoughEnergy`: "**50 energy**"), or for an
+    /// illusion
     /// (`sc_sim::Reject::IllusionsCantCast`: "**No spells**: illusions can't cast"), whose R is greyed alike.
     Mirage,
     /// (M6-SL) The Laser Battery's F (`factions/syndicate/units/laser_battery.md > Amplify (ability)`: "**Amplify**

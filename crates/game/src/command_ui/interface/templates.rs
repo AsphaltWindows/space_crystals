@@ -117,7 +117,8 @@ pub enum InterfaceTemplate {
     /// damaged own building or vehicle: Repair (Enter wins on a building it can enter, as for Recruits)") is the sim's
     /// one rule, as every unit's.
     FieldEngineer,
-    /// (M5-N1b) `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`: "a three-stage selection: **unit
+    /// (M5-N1b) `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`: "a three-stage selection:
+    /// **unit
     /// type → current AugmentationState → Augmentation to apply**" ([`cults::altar`]), its orders those of its
     /// `ProductionDef::augment`, with A Eject All, X Cancel Production and C Set Rally Point. Its right-click sets the
     /// rally point ("Right-click Ground: issues SetRallyPoint command to that location").
@@ -357,9 +358,11 @@ pub use sc_sim::combat::can_target_ground;
 /// ([`PanelCommand::Convert`]: "R: Convert to Rifle Legionnaire" on the Sabre's panel); (M5-N4b) a unit that casts
 /// Shroud, the Disciple, the spell in R ([`PanelCommand::Shroud`], `sc_sim::defs::UnitDef::shroud`); (M5-K) a unit
 /// with a Target Lock, the Rocketman, its Target Lock in R ([`PanelCommand::TargetLock`],
-/// `sc_sim::defs::UnitDef::target_lock`); (M5-N11) a unit that casts area abilities, the Prayer-mobile, Inspire in R and
+/// `sc_sim::defs::UnitDef::target_lock`); (M5-N11) a unit that casts area abilities, the Prayer-mobile, Inspire in R
+/// and
 /// Suppress in F ([`PanelCommand::Cast`], [`cast_slot`]); (M6-GD) a unit whose stock holds drones, the Drone Operator,
-/// Launch Drone in R and Build Drone in F ([`PanelCommand::Launch`], [`PanelCommand::Buy`]: `sc_sim::defs::UnitDef::stock`
+/// Launch Drone in R and Build Drone in F ([`PanelCommand::Launch`], [`PanelCommand::Buy`]:
+/// `sc_sim::defs::UnitDef::stock`
 /// whose item is on a leash, `sc_sim::defs::UnitDef::tether`; [`gdo::drone_operator`]); (M6-GH1) an aircraft, one with
 /// ammo (`sc_sim::aircraft::def_of`), the Hornet, Return to Base in F ([`PanelCommand::ReturnToBase`]); (M6-GA) a unit
 /// of a type that deploys into another (`sc_sim::defs::UnitDef::vehicle_deploy`), the Artillery Rig, its Deploy or
@@ -429,7 +432,8 @@ pub fn grid(kind: ObjectKind) -> [Option<PanelCommand>; 12] {
     grid
 }
 
-/// (M6-GH1) `factions/gdo/units/hornet.md > AttackAttributes`: "Panel: BasicCombatUnitInterfaceState plus **F: Return to
+/// (M6-GH1) `factions/gdo/units/hornet.md > AttackAttributes`: "Panel: BasicCombatUnitInterfaceState plus **F: Return
+/// to
 /// Base**" (`systems/mechanics/aircraft_landing.md > Assigned base`: "hotkey **F**, placeholder").
 const RETURN_TO_BASE_SLOT: usize = 7;
 
