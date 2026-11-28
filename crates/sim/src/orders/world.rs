@@ -118,6 +118,9 @@ pub(crate) struct Unit<'a> {
     /// (M6-CM) For an illusion (`crate::mirage`), whether its parent channels Shroud as this phase leaves it, which
     /// its own Shroud order mirrors (`super::shroud`); `None` for every other unit.
     pub mirrors: Option<bool>,
+    /// Whether it is an armed Prism, which picks its own targets in phase 5e when idle (`crate::relay`): it has no idle
+    /// behaviour.
+    pub picks_own: bool,
 }
 
 impl<'a> Unit<'a> {

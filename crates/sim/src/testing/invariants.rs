@@ -555,6 +555,7 @@ fn floats_finite(o: &Object) -> bool {
                     | OrderKind::AttackGround(p)
                     | OrderKind::Reverse(p)
                     | OrderKind::Thrust(p) => p.is_finite(),
+                    OrderKind::Relay { .. } => true,
                     OrderKind::Move(Target::Object(_)) | OrderKind::Attack(_) | OrderKind::Hold | OrderKind::Stop => {
                         true
                     }

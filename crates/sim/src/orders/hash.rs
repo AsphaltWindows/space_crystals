@@ -148,6 +148,11 @@ impl StateHash for OrderKind {
                 h.tag(24);
                 at.hash(h);
             }
+            // A new tag, hashed only while a unit carries the order.
+            OrderKind::Relay { prism } => {
+                h.tag(40);
+                prism.hash(h);
+            }
         }
     }
 }

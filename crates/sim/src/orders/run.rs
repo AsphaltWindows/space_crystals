@@ -12,7 +12,7 @@ use super::state::{Approach, AttackGround, AttackOrder, Auto, Behaviour, Leg, Pa
 use super::world::{Unit, World};
 use super::{
     ActiveOrder, Order, OrderGroup, OrderKind, Orders, Target, air_base, assist, attack_ground, build, engage, enter,
-    gather, launch, repair, supply_run, target_lock, travel, turret, unload, vehicle_deploy,
+    gather, launch, relay, repair, supply_run, target_lock, travel, turret, unload, vehicle_deploy,
 };
 use crate::deploy;
 use crate::ids::ObjectId;
@@ -52,7 +52,9 @@ pub(crate) fn update(
         // (M6-GH1) Not an aircraft out of ammo (`crate::aircraft::armed`): it picks no target and lets go of the one it
         // engaged, as a unit behind its shield. (M6-GH2) One on an Airfield's slot holds fire too (`Unit::attrs`),
         // until an order lifts it off, in this tick for an order that starts in it (`Unit::take_off`).
-        let may_attack = riot_shield::allows_attack(o) && aircraft::armed(o);
+        // Nor a unit locked in its relay, which attacks nothing of its own (`crate::relay`).
+        let may_attack = riot_shield::allows_attack(o) && aircraft::armed(o) && !crate::relay::locked_in(o);
+        let picks_own = crate::relay::armed(o);
         // (M5-N1a) Its weapon and its top speed, at its owner's levels, with (M5-N11) its Inspire's.
         let mut augmented = None;
         let weapon = combat::weapon_ref(o, world.research, &mut augmented);
@@ -103,6 +105,7 @@ pub(crate) fn update(
             worker: o.worker.as_mut(),
             energy: o.energy.as_mut(),
             mirrors: parent_channel.map(|channel| channel.is_some()),
+            picks_own,
         };
         reach.begin_unit();
         update_unit(orders, &mut unit, world, &mut claims, reach);
@@ -132,7 +135,10 @@ pub(super) fn update_unit(
             // No order left: the unit keeps its last move's outcome, and looks after itself. (M5-K) A Target Lock left
             // without its order ends (`target_lock`).
             unit.end_target_lock();
-            engage::idle(unit, &mut orders.auto, world);
+            // An armed Prism picks its own targets in phase 5e, as a structure does (`crate::relay`).
+            if !unit.picks_own {
+                engage::idle(unit, &mut orders.auto, world);
+            }
             return;
         };
         orders.auto = Auto::default();
@@ -239,6 +245,8 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         }
         // A thrust's burst is on top of the unit's drift, its own move none (`crate::thrust`).
         OrderKind::Thrust(_) => {}
+        // A relaying unit stands, locked in (`super::relay`).
+        OrderKind::Relay { .. } => {}
     }
     unit.mover.stop();
     match order.kind {
@@ -296,6 +304,8 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => Behaviour::Plain,
         // Its charge not yet spent: it spends it in its first tick (`crate::thrust::run`).
         OrderKind::Thrust(_) => Behaviour::Thrust { fired: false },
+        // Nothing to keep: the relay step follows its chain (`super::relay`).
+        OrderKind::Relay { .. } => Behaviour::Plain,
     }
 }
 
@@ -388,6 +398,10 @@ fn run(
         (OrderKind::Thrust(at), Behaviour::Thrust { fired }) => {
             crate::thrust::run(unit.thrust.as_deref_mut(), unit.kind, unit.pos, unit.facing, at, fired)
         }
+        // `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: locked in until its chain
+        // breaks
+        // or another order replaces it (`super::relay`). Its state, the plain one, is any.
+        (OrderKind::Relay { .. }, _) => relay::run(unit),
         // A state that isn't its order's (a save edited by hand): the order ends.
         (OrderKind::Hold | OrderKind::Attack(_) | OrderKind::AttackMove(_) | OrderKind::Patrol(_), _)
         | (OrderKind::Move(Target::Object(_)) | OrderKind::Gather(_) | OrderKind::DropOff(_), _)

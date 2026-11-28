@@ -142,6 +142,7 @@ fn target(kind: crate::defs::ObjectKind, shields: f32) -> Object {
         landing: None,
         schedule: None,
         amplified: false,
+        relay: None,
     }
 }
 

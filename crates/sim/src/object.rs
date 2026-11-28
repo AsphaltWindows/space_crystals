@@ -261,6 +261,10 @@ pub struct Object {
     /// while set, so that states saved before it existed load and those without it hash as they did.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub amplified: bool,
+    /// Its part in a relay (`crate::relay`): a relaying unit's lock, or an armed Prism's units. `None` for every other
+    /// object. Optional in files and left out of them while `None`, and hashed only while set, under a tag of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay: Option<crate::relay::Relay>,
 }
 
 impl Object {

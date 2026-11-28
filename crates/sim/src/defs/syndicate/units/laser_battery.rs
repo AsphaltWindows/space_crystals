@@ -4,8 +4,8 @@
 //! model (`crate::vehicle_deploy`, from a row on each type); the Vehicle Assembly trains it.
 
 use crate::defs::units::{
-    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, SurgeDef, TargetDomain, TargetType, TurretAttrs,
-    UnitBase, UnitDef, VehicleDeploy,
+    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RelayingDef, SurgeDef, TargetDomain, TargetType,
+    TurretAttrs, UnitBase, UnitDef, VehicleDeploy,
 };
 use crate::defs::{Armor, Category, EnergyDef, EnergyRegen, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
@@ -51,6 +51,9 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
             into: ObjectKind::LaserBattery,
             frames: 48,
         }),
+        // `> Relay (ability, deployed only)`: "Only a **deployed** Laser Battery can relay" (`crate::relay`);
+        // `> Placeholder stats`: "Relay: Battery-to-Prism range 8 grid units".
+        relaying: Some(RelayingDef { reach: 8.0 }),
         ..LASER_BATTERY_UNIT
     }),
     ..LASER_BATTERY_DEF
@@ -276,6 +279,12 @@ mod tests {
         let attack = deployed.attack.expect("its laser");
         assert_eq!(attack.target_domain, TargetDomain::Air, "only air units");
         assert_eq!(
+            deployed.relaying,
+            Some(RelayingDef { reach: 8.0 }),
+            "Battery-to-Prism range 8"
+        );
+        assert_eq!(mobile.relaying, None, "only a deployed Laser Battery can relay");
+        assert_eq!(
             AttackAttrs {
                 target_domain: TargetDomain::Ground,
                 ..attack
@@ -288,6 +297,7 @@ mod tests {
                 turret: mobile.turret,
                 attack: mobile.attack,
                 vehicle_deploy: mobile.vehicle_deploy,
+                relaying: None,
                 ..deployed.clone()
             },
             *mobile

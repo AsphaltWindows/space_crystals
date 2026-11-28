@@ -81,6 +81,8 @@ impl UnitDef {
         unfold_ticks: 0,
         thrust: None,
         landing: None,
+        relaying: None,
+        relay: None,
     };
 }
 

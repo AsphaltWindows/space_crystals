@@ -221,6 +221,9 @@ impl Sim {
         // reveal the attackers their victims' owners don't see (design change 0177, `vision::reveal`).
         // A unit turns at most its TurnRate per tick in all: the aim has what 5d's turn left (`movement::Turns`).
         observe(Phase::Combat);
+        // The relays chains from the positions 5d left, and the armed Prisms surges, which 5e fires
+        // (`crate::relay::step`).
+        let relayed = crate::relay::step(&mut self.objects, first_new);
         let turns = self.nav.turns();
         let mut emptied = Vec::new();
         let dead = combat::step(
@@ -236,6 +239,7 @@ impl Sim {
             Research::new(&self.players),
             &mut self.clouds,
             &mut emptied,
+            &relayed,
             &mut self.events,
         );
         observe(Phase::Deaths);

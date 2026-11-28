@@ -197,6 +197,30 @@ pub struct UnitDef {
     /// Chopper's. `None` for every other type, the Airfield's aircraft among them, which land on its slots in the
     /// Airfield's times (`AirfieldDef::landing_ticks`).
     pub landing: Option<LandingDef>,
+    /// Its relaying part, for a unit that relays its attack through its owner's Prisms (`crate::relay`;
+    /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`). `None` for every type but the
+    /// Laser Battery (Deployed): "Only a **deployed** Laser Battery can relay".
+    pub relaying: Option<RelayingDef>,
+    /// Its relay part, for a unit that relays the relaying units' attack and is armed as a relay's target
+    /// (`crate::relay`; `factions/syndicate/units/prism.md`). `None` for every type but the Prism.
+    pub relay: Option<RelayDef>,
+}
+
+/// A relaying unit's part (`UnitDef::relaying`, `crate::relay`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RelayingDef {
+    /// How far a Prism may be from it for it to lock onto it, grid units, centre to centre.
+    pub reach: f32,
+}
+
+/// A Prism's relay part (`UnitDef::relay`, `crate::relay`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RelayDef {
+    /// How far two Prisms may be from each other for a chain to link them, grid units, centre to centre.
+    pub link_range: f32,
+    /// Its attack while it is armed: each of its surges deals its relaying units' (`crate::relay::Feed`), not its
+    /// Damage.
+    pub attack: AttackAttrs,
 }
 
 /// An aircraft's own landing and take-off times (`crate::landing`; `systems/mechanics/aircraft_landing.md > Vertical`:

@@ -62,7 +62,8 @@ impl Sim {
                 // Disciple's "AttackAttributes - None") ignores it too, as Attack Ground below
                 // (`combat::takes_attack_orders`).
                 ordered.retain(|id| {
-                    (self.objects.get(id)).is_some_and(|o| switching(o) || combat::takes_attack_orders(o.kind))
+                    (self.objects.get(id))
+                        .is_some_and(|o| switching(o) || combat::takes_attack_orders(o.kind) || crate::relay::armed(o))
                 });
                 if ordered.is_empty() {
                     return Err(Reject::CannotAttack);
@@ -174,6 +175,9 @@ impl Sim {
             // `factions/syndicate/units/prism.md > Movement` (`crate::thrust`): the units that thrust, with a charge
             // left, take it; the others ignore it. The point is on the map.
             OrderKind::Thrust(_) => ordered = self.check_thrust(ordered)?,
+            // `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)` (`crate::relay`): the units
+            // that relay take it, the others ignore it, if the Prism is reachable from every one of them.
+            OrderKind::Relay { prism } => ordered = crate::relay::check(&self.objects, player, ordered, prism)?,
         }
         // (M6-GD) "The Drone Operator **cannot move** while it has a drone active" (`crate::tether`): a unit that holds
         // still for its drone ignores an order that would move it; if every unit does, the order is refused, with
@@ -578,10 +582,11 @@ impl Sim {
             Ability::Mirage => self.check_spell(units, |spell| matches!(spell, SpellDef::Mirage(_)))?,
             // (M6-SB) On, only with a charge left; off, every unit with the tank.
             Ability::Sludge { on: true } | Ability::Cover { on: true } => self.check_charged(units, ability)?,
+            // A relaying unit only while the Prism it relays to has an active target (`crate::relay`).
+            Ability::Amplify => crate::relay::check_amplify(&self.objects, units)?,
             Ability::RiotShield { .. }
             | Ability::SetDropOff(_)
             | Ability::Convert
-            | Ability::Amplify
             | Ability::Sludge { on: false }
             | Ability::Cover { on: false } => units,
         };

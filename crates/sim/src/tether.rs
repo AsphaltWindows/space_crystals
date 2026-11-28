@@ -105,6 +105,8 @@ pub fn allows(kind: OrderKind) -> bool {
         OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => false,
         // A thrust's burst (no operator thrusts).
         OrderKind::Thrust(_) => false,
+        // A relay, which stands (no operator relays).
+        OrderKind::Relay { .. } => true,
     }
 }
 

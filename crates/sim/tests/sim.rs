@@ -172,6 +172,8 @@ mod radar;
 mod recruit_gathering;
 #[path = "recruitment/main.rs"]
 mod recruitment;
+#[path = "relay/main.rs"]
+mod relay;
 mod remembered_targets;
 #[path = "repair/main.rs"]
 mod repair;

@@ -104,6 +104,7 @@ fn with_no_patch_left_a_job_ends_or_delivers_its_load_first() {
             worker: Some(&mut worker),
             energy: None,
             mirrors: None,
+            picks_own: false,
         };
         let (_, mut state) = job(phase);
         let flow = end(&mut state, &unit);

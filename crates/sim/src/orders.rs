@@ -55,6 +55,7 @@ pub(crate) mod gather;
 mod hash;
 pub(crate) mod launch;
 pub(crate) mod reach;
+mod relay;
 mod repair;
 pub mod resolution;
 mod run;
@@ -263,6 +264,11 @@ pub enum OrderKind {
     /// [`run`]); the order ends with the burst. Queueable, each queued thrust spending its charge as it starts. Only a
     /// unit whose type has thrusts takes it (`UnitDef::thrust`), with a charge left (the gate).
     Thrust(Vec2),
+    /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: the unit relays its attack
+    /// through its owner's Prisms to the Prism `prism`, which is armed while a chain leads there (`crate::relay`). The
+    /// unit is locked in: it attacks nothing of its own, and the relay step ends the order when its chain breaks
+    /// ([`relay`]). Only a unit whose type relays takes it, if `prism` is reachable from every one of them (the gate).
+    Relay { prism: ObjectId },
 }
 
 impl OrderKind {
@@ -281,7 +287,8 @@ impl OrderKind {
             | OrderKind::Rebase(id)
             | OrderKind::PickUpSupplies(id)
             | OrderKind::DropOffSupplies(id)
-            | OrderKind::AttachToTower(id) => Some(id),
+            | OrderKind::AttachToTower(id)
+            | OrderKind::Relay { prism: id } => Some(id),
             OrderKind::Move(Target::Point(_)) | OrderKind::AttackMove(_) | OrderKind::Patrol(_) => None,
             OrderKind::Hold | OrderKind::Stop | OrderKind::Deploy { .. } | OrderKind::Build { .. } => None,
             OrderKind::AttackGround(_) | OrderKind::Shroud | OrderKind::Reverse(_) | OrderKind::Launch => None,
@@ -334,6 +341,7 @@ impl Order {
             OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => None,
             // A thrust moves the unit its distance toward the point, wherever the point is (`crate::thrust`).
             OrderKind::Thrust(_) => None,
+            OrderKind::Relay { .. } => None,
         }
     }
 

@@ -61,6 +61,7 @@ pub fn every_command() -> Vec<Command> {
         OrderKind::DropOffSupplies(ObjectId(12)),
         OrderKind::AttachToTower(ObjectId(12)),
         OrderKind::Thrust(Vec2::new(70.0, 80.0)),
+        OrderKind::Relay { prism: ObjectId(14) },
     ];
     let mut commands: Vec<Command> = kinds
         .into_iter()
@@ -297,7 +298,8 @@ pub fn every_command() -> Vec<Command> {
                 | OrderKind::PickUpSupplies(_)
                 | OrderKind::DropOffSupplies(_)
                 | OrderKind::AttachToTower(_)
-                | OrderKind::Thrust(_) => {}
+                | OrderKind::Thrust(_)
+                | OrderKind::Relay { .. } => {}
             },
             Command::Ability {
                 ability:

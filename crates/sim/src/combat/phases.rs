@@ -141,6 +141,9 @@ pub(super) struct Shooter<'a> {
     /// The surge its attack would fire now, for an attack with surges (`AttackAttrs::surge`, `crate::surge`): what it
     /// uses of its energy pool and deals.
     surge: Option<Surge>,
+    /// An armed Prism relaying units, each with the charge its share of a surge uses (`crate::relay::Feed`): each
+    /// surge it fires spends theirs ([`Volley::surges`]). Empty for every other shooter.
+    feeds: &'a [(ObjectId, u32)],
 }
 
 impl<'a> Shooter<'a> {
@@ -175,6 +178,7 @@ impl<'a> Shooter<'a> {
             spends_rounds: o.aircraft.is_some(),
             speed: RATIO_ONE,
             surge: attrs.surge.map(|def| surge::next(o, &def)),
+            feeds: &[],
         }
     }
 
@@ -207,6 +211,7 @@ impl<'a> Shooter<'a> {
             speed: RATIO_ONE,
             // No unit whose attack has surges goes into a building: a hit from inside deals the attack's Damage.
             surge: None,
+            feeds: &[],
         }
     }
 
@@ -222,8 +227,25 @@ impl<'a> Shooter<'a> {
         self.surge.map_or(self.attrs.damage, |surge| surge.damage)
     }
 
+    /// The same shooter, an armed Prism fed by `feed` (`crate::relay`): its surge deals the sum of its relaying
+    /// units and spends the charge of each.
+    pub(super) fn relayed(self, feed: &'a crate::relay::Feed) -> Self {
+        Self {
+            surge: Some(Surge {
+                used: 0,
+                damage: feed.damage,
+            }),
+            feeds: &feed.used,
+            ..self
+        }
+    }
+
     /// Its surge, fired: the charge it used, for `super::step` to spend ([`Volley::surges`]).
     fn spend_surge(&self, volley: &mut Volley) {
+        if !self.feeds.is_empty() {
+            volley.surges.extend_from_slice(self.feeds);
+            return;
+        }
         if let Some(surge) = self.surge {
             volley.surges.push((self.id, surge.used));
         }
@@ -232,7 +254,7 @@ impl<'a> Shooter<'a> {
     /// The target its beam stays on once a surge's reload is over (`crate::surge`: the next surge without a new aim):
     /// for an attack with surges, the object it aims at, while it could begin an aim at it and faces it.
     fn beam_on(&self, state: &AttackState, facing: f32, targets: &Targets) -> Option<ObjectId> {
-        self.attrs.surge?;
+        self.surge?;
         let target = self.aimed(state)?;
         let t = targets.get(target)?;
         (self.can_target(t)

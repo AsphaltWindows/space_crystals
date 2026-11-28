@@ -99,6 +99,7 @@ fn tick(orders: &mut Orders, mover: &mut Mover, attack: Option<&mut AttackState>
         worker: None,
         energy: None,
         mirrors: None,
+        picks_own: false,
     };
     update_unit(
         orders,
@@ -223,6 +224,7 @@ fn unit<'a>(mover: &'a mut Mover, attack: Option<&'a mut AttackState>) -> Unit<'
         worker: None,
         energy: None,
         mirrors: None,
+        picks_own: false,
     }
 }
 

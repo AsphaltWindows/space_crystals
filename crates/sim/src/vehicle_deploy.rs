@@ -127,6 +127,8 @@ pub fn moves(kind: OrderKind) -> bool {
         OrderKind::UnloadAllAt(_) | OrderKind::Load(_) => true,
         // A thrust's burst (`crate::thrust`).
         OrderKind::Thrust(_) => true,
+        // A relaying unit stands (`crate::relay`).
+        OrderKind::Relay { .. } => false,
     }
 }
 
@@ -164,7 +166,7 @@ pub fn can_take(o: &Object, kind: OrderKind, target: Option<Domain>, research: R
             }
         }
         OrderKind::Attack(id) => {
-            if !combat::takes_attack_orders(o.kind) {
+            if !combat::takes_attack_orders(o.kind) && !crate::relay::armed(o) {
                 return Err(Reject::CannotAttack);
             }
             let weapon = combat::weapon(o, research);
@@ -191,6 +193,10 @@ pub fn can_take(o: &Object, kind: OrderKind, target: Option<Domain>, research: R
         }
         OrderKind::UnloadAll if !carry::loads(o) => return Err(Reject::LacksAbility),
         _ => {}
+    }
+    // A relaying unit is locked in (`crate::relay`): it takes only a Stop or another Relay.
+    if crate::relay::locked_in(o) && !crate::relay::allows(kind) {
+        return Err(Reject::Relaying);
     }
     if moves(kind) && immobile(o.kind) {
         return Err(Reject::CannotMove);

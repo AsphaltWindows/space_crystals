@@ -59,6 +59,7 @@ pub(crate) fn step(
     research: Research,
     clouds: &mut Clouds,
     emptied: &mut Vec<ObjectId>,
+    relayed: &[crate::relay::Feed],
     events: &mut Vec<SimEvent>,
 ) -> Vec<ObjectId> {
     // A structure that attacks is always busy: it looks for its targets in this phase. So is a turret with a target
@@ -77,7 +78,12 @@ pub(crate) fn step(
     let inside = occupants::firing(objects, held, first_new);
     // (M5-N4b) And a cloud's release due (`crate::shroud`).
     let releases = !clouds.is_empty() && clouds.due(tick);
-    if projectiles.is_empty() && inside.is_empty() && !releases && !objects.range(..first_new).any(|(_, o)| busy(o)) {
+    if projectiles.is_empty()
+        && inside.is_empty()
+        && !releases
+        && relayed.is_empty()
+        && !objects.range(..first_new).any(|(_, o)| busy(o))
+    {
         return Vec::new();
     }
     let targets = targeting::Targets::snapshot(map, objects).with_occupants(&Threats::of(objects, held));
@@ -94,7 +100,7 @@ pub(crate) fn step(
         }
         // (M6-GH1) Not an aircraft out of ammo (`aircraft::armed`), as behind a raised Riot Shield, nor (M6-GH2) one on
         // an Airfield's slot, which holds fire there (`aircraft::may_fire`).
-        let may_attack = riot_shield::allows_attack(o) && aircraft::may_fire(o);
+        let may_attack = riot_shield::allows_attack(o) && aircraft::may_fire(o) && !crate::relay::locked_in(o);
         // The weapon in hand: the form's, which a Legionnaire whose conversion waits still fights with (design change
         // 0198); its shape and its turn rate are its type's, the same in either form. A structure's is its type's.
         // (M5-N1a) With its Augmentations' effects.
@@ -117,6 +123,13 @@ pub(crate) fn step(
         let sight = o.owner.and_then(|owner| vision.player(owner));
         let mut shooter = phases::Shooter::new(map, o, attrs, sight, turns.angle(o.id));
         shooter.speed = power::speed(powered.as_ref(), o);
+        // An armed Prism surges are its relaying units (`crate::relay::Feed`). It picks its own targets as a
+        // structure does, but while an Attack order directs it.
+        let feed = (relayed.binary_search_by_key(&o.id, |feed| feed.prism).ok()).map(|i| &relayed[i]);
+        if let Some(feed) = feed {
+            shooter = shooter.relayed(feed);
+        }
+        let relay_picks = feed.is_some() && crate::relay::picks_own(o);
         // (M5-K) A unit whose type has a Target Lock, with its locked missiles (`target_lock`).
         let lock = (o.def().unit.as_ref()).and_then(|unit| unit.target_lock);
         let lock_attrs = lock.map(|def| target_lock::attrs(attrs, &def));
@@ -132,6 +145,9 @@ pub(crate) fn step(
         if structure {
             structures::pick(state, &shooter, &targets, auto_targeting);
             structures::face(state, &mut o.facing, &shooter, &targets);
+        }
+        if relay_picks && !structure {
+            structures::pick(state, &shooter, &targets, auto_targeting);
         }
         if !may_fire {
             // It keeps the target it picked, which it rises for and faces from its first rising frame, and starts no

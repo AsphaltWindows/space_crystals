@@ -125,6 +125,8 @@ fn planned_end(orders: &Orders) -> Option<Vec2> {
             OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => return None,
             // A thrust's burst ends its distance from wherever the unit was as it started (`crate::thrust`).
             OrderKind::Thrust(_) => return None,
+            // A relaying unit stands where it is (`crate::relay`).
+            OrderKind::Relay { .. } => {}
         }
     }
     None

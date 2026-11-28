@@ -330,6 +330,19 @@ pub enum Reject {
     /// Every unit of an Enter on the Tunnel is of a type that never goes back into the Tunnel Network
     /// (`crate::network::one_way`; `factions/syndicate/units/prism.md > One way only`).
     OneWay(ObjectId),
+    /// The target of a Relay is not reachable from every unit of it (`crate::relay`;
+    /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: "Every selected Battery must reach
+    /// the chain"): it is no Prism of the player, or a unit has no Prism within its reach from which a chain of Prisms
+    /// leads there.
+    RelayUnreachable(ObjectId),
+    /// Every unit of an order relays, locked in (`crate::relay::locked_in`;
+    /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: "they do nothing else"): it takes
+    /// only a Stop or another Relay.
+    Relaying,
+    /// Every unit of an Amplify relays to a Prism with no active target (`crate::relay`;
+    /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: Amplify is "available while
+    /// relaying **if the target Prism has an active target**").
+    NoRelayTarget,
 }
 
 impl fmt::Display for Reject {
@@ -433,6 +446,15 @@ impl fmt::Display for Reject {
             Reject::CarriesUnits => write!(f, "the chopper carries units"),
             Reject::CarriesSupplies => write!(f, "the chopper carries Supplies"),
             Reject::NoCharges => write!(f, "every charge is spent"),
+            Reject::RelayUnreachable(prism) => {
+                write!(
+                    f,
+                    "Prism {} cannot be reached through the Prisms from every unit",
+                    prism.0
+                )
+            }
+            Reject::Relaying => write!(f, "every unit is relaying: only Stop or another Relay"),
+            Reject::NoRelayTarget => write!(f, "the Prism relayed to has no target"),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

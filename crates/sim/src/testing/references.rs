@@ -57,6 +57,8 @@ pub fn referenced_ids(o: &Object) -> Vec<ObjectId> {
     // A chopper's tower and a tower's station (`crate::supply_run`), which the removal path forgets.
     ids.extend(crate::supply_run::attached_to(o));
     ids.extend(o.schedule);
+    // A relaying unit chain and an armed Prism units (`crate::relay`).
+    ids.extend(crate::relay::references(o));
     // Not a unit's lineage (`Object::lineage`, plan decision T56): its entries name the Halls that produced its
     // Recruits, and they stay when a Hall is gone, the unit's points then being orphaned
     // (`factions/cults/structures/recruitment_hall.md > On Destruction`: "Surviving units produced by this hall remain

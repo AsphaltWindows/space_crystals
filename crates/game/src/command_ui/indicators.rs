@@ -160,6 +160,9 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
         // A Prism's thrust (`sc_sim::thrust`): **Placeholder (not in the design: `> Indicator assignments` has no row
         // for it)**, a Location, the Move's.
         OrderKind::Thrust(_) => Some(MOVE_COLOR),
+        // A relay (`sc_sim::relay`): no indicator until the client draws the relay (Placeholder (not in the design:
+        // `> Indicator assignments` has no row for it)).
+        OrderKind::Relay { .. } => None,
         // `> Indicator assignments`: "Enter | Object | Green", the Move's green (slice M4-C; its look is M4-J1's).
         // (M5-E) No row for an Assist either: placeholder, the Enter's (its look is slice M5-J1's). (M5-N8) Nor for a
         // Repair: the same placeholder.
@@ -203,6 +206,7 @@ pub fn indicator(sim: &Sim, sight: &Sight, kind: OrderKind) -> Option<Indicator>
         | OrderKind::AttackGround(at)
         | OrderKind::Reverse(at)
         | OrderKind::Thrust(at) => Some(Indicator::Location { at, color }),
+        OrderKind::Relay { .. } => None,
         OrderKind::Move(Target::Object(id)) => {
             let at = targets::shown_at(sim, sight, id)?;
             Some(Indicator::Location { at, color })

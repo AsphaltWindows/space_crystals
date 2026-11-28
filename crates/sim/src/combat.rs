@@ -199,7 +199,7 @@ pub fn weapon_ref<'a>(o: &Object, research: Research, slot: &'a mut Option<Attac
 /// The weapon `o` holds as its form's type has it, before its Augmentations ([`weapon`]): for what they leave as it is,
 /// its TargetDomain and its ranges (the threat it is to the others' scans, [`can_attack_now`]).
 fn weapon_in_hand(o: &Object) -> Option<&'static AttackAttrs> {
-    weapon_of(conversion::form(o))
+    weapon_of(conversion::form(o)).or_else(|| crate::relay::armed_weapon(o))
 }
 
 /// The AttackAttributes of a unit of form `form` ([`weapon`]), or of a structure of type `form` that attacks

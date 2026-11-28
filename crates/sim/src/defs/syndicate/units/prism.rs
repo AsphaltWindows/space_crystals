@@ -1,6 +1,9 @@
 //! The Prism — `factions/syndicate/units/prism.md` (design change 0367's placeholders; slice M6-SK).
 
-use crate::defs::units::{MovementAttrs, ThrustDef, UnitBase, UnitDef};
+use crate::defs::units::{
+    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RelayDef, TargetDomain, TargetType, ThrustDef,
+    UnitBase, UnitDef,
+};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
@@ -58,6 +61,7 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         satellite: true, // `factions/syndicate/units/prism.md > Manned - no (no Null Chamber buff)`
         one_way: true,   // `factions/syndicate/units/prism.md > One way only`
         thrust: Some(PRISM_THRUST),
+        relay: Some(PRISM_RELAY),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
@@ -69,6 +73,33 @@ pub(crate) const PRISM_THRUST: ThrustDef = ThrustDef {
     charges: 3,
     distance: 3.0,
     frames: 16,
+};
+
+/// The Prism's relay (`crate::relay`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`):
+/// "Prism-to-Prism link range 8 grid units; an armed Prism's attack Range 6 grid units" (`> Placeholder stats` there).
+/// Armed, it "targets enemies in its own range at will, **ground or air**", and attacks "at roughly the **Batteries'
+/// own attack frequency**": their surge interval and its split, its surges theirs (`crate::relay::Feed`). Its beam
+/// is theirs, reflected: FullyConnected, which cannot miss.
+pub(crate) const PRISM_RELAY: RelayDef = RelayDef {
+    link_range: 8.0,
+    attack: AttackAttrs {
+        attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
+        target_domain: TargetDomain::Universal,
+        target_type: TargetType::SingleTarget,
+        // Each surge deals its relaying units' surges (`crate::relay::Feed`), not a Damage of its own.
+        damage: 0.0,
+        range: 6.0,
+        min_range: 0.0,
+        projectile_speed: None,
+        // The Battery's AimDuration 8 frames and its surge interval of 16 frames, split as its own is
+        // (`factions/syndicate/units/laser_battery.md > Placeholder stats`): Placeholder (not in the design: an armed
+        // Prism's aim, "roughly" the Batteries' frequency).
+        aim_ticks: 8,
+        firing_ticks: 1,
+        cooldown_ticks: 1,
+        reload_ticks: 14,
+        surge: None,
+    },
 };
 
 #[cfg(test)]
@@ -144,5 +175,56 @@ mod tests {
             let other = (unit.satellite, unit.one_way, unit.unfold_ticks, unit.thrust);
             assert_eq!(other, (false, false, 0, None), "{kind:?}");
         }
+    }
+
+    /// The relay: links of 8 grid units, and armed an attack of Range 6 at ground and air, FullyConnected, its cadence
+    /// the deployed Laser Battery's.
+    #[test]
+    fn the_prism_relays_as_the_design_has_it() {
+        let relay = ObjectKind::Prism
+            .def()
+            .unit
+            .as_ref()
+            .unwrap()
+            .relay
+            .expect("its relay part");
+        assert_eq!(relay.link_range, 8.0, "Prism-to-Prism link range 8 grid units");
+        let attack = relay.attack;
+        assert_eq!(
+            (attack.range, attack.target_domain),
+            (6.0, TargetDomain::Universal),
+            "Range 6, ground or air"
+        );
+        assert_eq!(
+            attack.attack_type,
+            AttackType::FullyConnected(FullyConnectedSubtype::Ranged)
+        );
+        let battery = ObjectKind::LaserBatteryDeployed
+            .def()
+            .unit
+            .as_ref()
+            .unwrap()
+            .attack
+            .unwrap();
+        assert_eq!(
+            (
+                attack.aim_ticks,
+                attack.firing_ticks,
+                attack.cooldown_ticks,
+                attack.reload_ticks
+            ),
+            (
+                battery.aim_ticks,
+                battery.firing_ticks,
+                battery.cooldown_ticks,
+                battery.reload_ticks
+            ),
+            "the Batteries' own attack frequency"
+        );
+        assert_eq!(
+            (attack.damage, attack.surge),
+            (0.0, None),
+            "its surges are its Batteries'"
+        );
     }
 }

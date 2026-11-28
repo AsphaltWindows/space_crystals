@@ -233,6 +233,7 @@ mod tests {
             landing: None,
             schedule: None,
             amplified: false,
+            relay: None,
         }
     }
 

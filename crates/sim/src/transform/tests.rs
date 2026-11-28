@@ -67,6 +67,7 @@ fn object(kind: ObjectKind, transform: Option<Transform>) -> Object {
         landing: None,
         schedule: None,
         amplified: false,
+        relay: None,
     }
 }
 

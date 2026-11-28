@@ -349,6 +349,7 @@ impl StateHash for Object {
             schedule,
             landing,
             amplified,
+            relay,
         } = self;
         id.hash(h);
         kind.hash(h);
@@ -484,6 +485,11 @@ impl StateHash for Object {
         // Amplify's mark (`crate::surge`), under tag 23: only while set.
         if *amplified {
             h.tag(23);
+        }
+        // Its part in a relay (`crate::relay`), under tag 32: only while set.
+        if let Some(relay) = relay {
+            h.tag(32);
+            relay.hash(h);
         }
     }
 }

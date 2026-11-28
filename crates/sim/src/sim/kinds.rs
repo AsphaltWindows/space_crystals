@@ -246,6 +246,7 @@ impl Sim {
             // Kept: no type of the design that lands changes kind (`crate::landing`).
             landing: _,
             amplified,
+            relay,
         } = o;
         *object_kind = kind;
         if let Some(placement) = &placement {
@@ -262,6 +263,8 @@ impl Sim {
         *energy = crate::energy::after_change(*energy, kind);
         // Amplify's mark, kept while the new type's attack has surges (`crate::surge`): the Laser Battery's two modes.
         *amplified &= crate::surge::of_kind(kind).is_some();
+        // Its relay ends (`crate::relay`): the relay step finds it again from its orders, which a change of kind ends.
+        *relay = None;
         // (M5-N5) Kept while their ability affects the new kind (`crate::buffs`): a Recruit's Health regeneration in
         // the Militant it is trained into, not in a Seeker.
         buffs.retain(|buff| buff.ability.affects(kind));

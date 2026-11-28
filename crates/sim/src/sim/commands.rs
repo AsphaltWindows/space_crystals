@@ -134,6 +134,7 @@ impl Sim {
             }
             // Each thrusts toward the point clicked (`crate::thrust`).
             OrderKind::Thrust(_) => vec![None; units.len()],
+            OrderKind::Relay { .. } => vec![None; units.len()],
         };
         if self.gives_shared_build(units, kind) {
             return self.give_shared_build(units, kind, queue, group);

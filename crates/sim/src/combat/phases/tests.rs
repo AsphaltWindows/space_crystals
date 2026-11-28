@@ -73,6 +73,7 @@ fn object(id: ObjectId, kind: ObjectKind, owner: Option<PlayerId>, pos: Vec2) ->
         landing: None,
         schedule: None,
         amplified: false,
+        relay: None,
     }
 }
 

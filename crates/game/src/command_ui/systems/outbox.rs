@@ -327,6 +327,7 @@ fn finite(kind: OrderKind) -> bool {
         | OrderKind::AttackGround(p)
         | OrderKind::Reverse(p)
         | OrderKind::Thrust(p) => p.is_finite(),
+        OrderKind::Relay { .. } => true,
         OrderKind::Move(Target::Object(_)) | OrderKind::Attack(_) | OrderKind::Hold | OrderKind::Stop => true,
         OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } | OrderKind::Enter(_) => true,
         OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) | OrderKind::Shroud => true,

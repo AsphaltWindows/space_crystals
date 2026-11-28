@@ -1,0 +1,360 @@
+//! The Relay: `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`, and the armed Prism of
+//! `factions/syndicate/units/prism.md`. Shaped by the defs: a unit whose type has the relaying part
+//! (`UnitDef::relaying`, [`RelayingDef`]: the deployed Laser Battery's) relays through its owner's units whose type has
+//! the relay part (`UnitDef::relay`, [`RelayDef`]: the Prism's). Nothing here names a type.
+//!
+//! - **The order** (`OrderKind::Relay`, `orders::relay`): the gate gives it to the units with the relaying part
+//!   ([`check`]) if its target is reachable from every one of them ([`reachable`]): from a Prism within the unit's
+//!   reach, then from Prism to Prism, each link within link range (a breadth-first search). Otherwise it is
+//!   [`Reject::RelayUnreachable`]. A unit with no Prism within its reach reaches none ("If any doesn't, **no relay
+//!   targets are highlighted**").
+//! - **The chain** ([`step`], each tick right before phase 5e, from the positions 5d left): each relaying unit locks
+//!   onto its nearest Prism that the target can be reached from, and its beam follows the search's shortest path from
+//!   there to the target ([`Relay::Lock`]). The chain is found again each tick. When none is left (a Prism on it
+//!   destroyed, or a link out of range, "**Chain breaks**"), the order ends and the unit goes back to its deployed
+//!   behaviour. A reading: the beam may take another path while one is left.
+//! - **The armed Prism** ([`Relay::Armed`]): the target of at least one chain. It attacks with its relay part's attack
+//!   ([`armed_weapon`], through `combat::weapon`), anything its owner sees within its Range, ground or air. It picks
+//!   its targets as a structure does (`combat::structures::pick`), except while an Attack order directs it
+//!   ([`picks_own`]: "give it a specific target"). Each of its surges deals the sum of its relaying units' own
+//!   surges, each worked out from that unit's own charge, Amplify's mark included ([`Feed`], `crate::surge::next`).
+//!   Each unit's share is spent from its own pool (`crate::surge::spend`, `combat::step`).
+//! - **Locked in** ([`locked_in`]): a relaying unit makes no attack of its own (its weapon is held, `orders::run`,
+//!   `combat::step`). It takes no order but a Stop, which ends the relay, or another Relay ([`allows`],
+//!   [`Reject::Relaying`]). It takes Amplify only while the Prism it relays to has an active target ([`check_amplify`],
+//!   [`Reject::NoRelayTarget`]).
+//! - **Ranges** are measured centre to centre: Placeholder (not in the design: how the relay's ranges are measured).
+//! - **Cost**: [`step`] passes once over the objects. The search runs only for the players with a relay.
+
+use std::collections::BTreeMap;
+
+use glam::Vec2;
+use serde::{Deserialize, Serialize};
+
+use crate::combat::AttackState;
+use crate::defs::{AttackAttrs, ObjectKind, RelayDef, RelayingDef};
+use crate::hash::{StateHash, StateHasher};
+use crate::ids::{ObjectId, PlayerId};
+use crate::object::Object;
+use crate::orders::OrderKind;
+use crate::sim::Reject;
+use crate::surge;
+use crate::units::gu;
+
+/// An object's part in a relay (`Object::relay`), found again each tick ([`step`]).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Relay {
+    /// A relaying unit's lock: the Prisms its beam goes through, the one it locked onto first, the target last.
+    Lock(Vec<ObjectId>),
+    /// An armed Prism: the units relaying to it, in id order.
+    Armed(Vec<ObjectId>),
+}
+
+impl StateHash for Relay {
+    fn hash(&self, h: &mut StateHasher) {
+        match self {
+            Relay::Lock(chain) => {
+                h.tag(0);
+                chain.hash(h);
+            }
+            Relay::Armed(units) => {
+                h.tag(1);
+                units.hash(h);
+            }
+        }
+    }
+}
+
+/// The relaying part of `kind`'s type, if it has one.
+pub fn relaying_of(kind: ObjectKind) -> Option<&'static RelayingDef> {
+    kind.def().unit.as_ref()?.relaying.as_ref()
+}
+
+/// The relay part of `kind`'s type, if it has one: a Prism's.
+pub fn relay_of(kind: ObjectKind) -> Option<&'static RelayDef> {
+    kind.def().unit.as_ref()?.relay.as_ref()
+}
+
+/// Whether `o` is a relaying unit, locked in (module docs).
+pub fn locked_in(o: &Object) -> bool {
+    matches!(o.relay, Some(Relay::Lock(_)))
+}
+
+/// Whether `o` is an armed Prism (module docs).
+pub fn armed(o: &Object) -> bool {
+    matches!(o.relay, Some(Relay::Armed(_)))
+}
+
+/// The objects `o`'s relay names: a relaying unit's chain, an armed Prism's units.
+pub fn references(o: &Object) -> &[ObjectId] {
+    match &o.relay {
+        Some(Relay::Lock(ids) | Relay::Armed(ids)) => ids,
+        None => &[],
+    }
+}
+
+/// The attack of `o` while it is an armed Prism: its relay part's (`combat::weapon`).
+pub(crate) fn armed_weapon(o: &Object) -> Option<&'static AttackAttrs> {
+    if !armed(o) {
+        return None;
+    }
+    relay_of(o.kind).map(|relay| &relay.attack)
+}
+
+/// Whether a relaying unit takes an order of `kind`: a Stop, which ends the relay, or another Relay
+/// (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: "Stop Relaying", "Relay").
+pub fn allows(kind: OrderKind) -> bool {
+    matches!(kind, OrderKind::Stop | OrderKind::Relay { .. })
+}
+
+/// Whether `o` is an armed Prism that picks its own targets: one that no Attack order directs.
+pub(crate) fn picks_own(o: &Object) -> bool {
+    let directed = (o.orders.as_ref().and_then(|orders| orders.current.as_ref()))
+        .is_some_and(|active| matches!(active.order.kind, OrderKind::Attack(_)));
+    armed(o) && !directed
+}
+
+/// Whether `o` has an active target: what it engages (`AttackState::target`).
+fn has_target(o: &Object) -> bool {
+    o.attack.as_ref().is_some_and(|attack| attack.target.is_some())
+}
+
+/// A Prism of the player's, as the search sees it.
+struct Node {
+    id: ObjectId,
+    pos: Vec2,
+    /// Its link range, space units.
+    link: f32,
+}
+
+/// The Prisms of `owner`, in id order.
+fn prisms(objects: &BTreeMap<ObjectId, Object>, owner: PlayerId) -> Vec<Node> {
+    (objects.values())
+        .filter(|o| o.owner == Some(owner))
+        .filter_map(|o| {
+            let relay = relay_of(o.kind)?;
+            Some(Node {
+                id: o.id,
+                pos: o.pos,
+                link: gu(relay.link_range),
+            })
+        })
+        .collect()
+}
+
+/// Whether Prisms `a` and `b` are linked: each within the other's link range.
+fn linked(a: &Node, b: &Node) -> bool {
+    a.pos.distance(b.pos) <= a.link.min(b.link)
+}
+
+/// The breadth-first search through `nodes` from those marked in `from`: every Prism reached, and for each the one it
+/// was reached from (itself for a start).
+fn search(nodes: &[Node], from: impl Iterator<Item = usize>) -> Vec<Option<usize>> {
+    let mut parent = vec![None; nodes.len()];
+    let mut queue = std::collections::VecDeque::new();
+    for i in from {
+        if parent[i].is_none() {
+            parent[i] = Some(i);
+            queue.push_back(i);
+        }
+    }
+    while let Some(i) = queue.pop_front() {
+        for j in 0..nodes.len() {
+            if parent[j].is_none() && linked(&nodes[i], &nodes[j]) {
+                parent[j] = Some(i);
+                queue.push_back(j);
+            }
+        }
+    }
+    parent
+}
+
+/// The Prisms within `o`'s reach, if its type relays.
+fn within_reach<'n>(o: &Object, nodes: &'n [Node]) -> impl Iterator<Item = usize> + 'n {
+    let reach = relaying_of(o.kind).map(|def| gu(def.reach));
+    let pos = o.pos;
+    (0..nodes.len()).filter(move |&i| reach.is_some_and(|reach| pos.distance(nodes[i].pos) <= reach))
+}
+
+/// The Prisms of `owner`'s that `units` can relay to, in id order: those reachable from every one of them (module
+/// docs), none if one of them can't relay. What the client highlights for the Relay command.
+pub(crate) fn reachable(objects: &BTreeMap<ObjectId, Object>, owner: PlayerId, units: &[ObjectId]) -> Vec<ObjectId> {
+    let nodes = prisms(objects, owner);
+    let mut all = vec![!units.is_empty(); nodes.len()];
+    for id in units {
+        let Some(o) = objects.get(id).filter(|o| relaying_of(o.kind).is_some()) else {
+            return Vec::new();
+        };
+        let reached = search(&nodes, within_reach(o, &nodes));
+        for (keep, reached) in all.iter_mut().zip(reached) {
+            *keep &= reached.is_some();
+        }
+    }
+    (nodes.iter().zip(all))
+        .filter(|(_, keep)| *keep)
+        .map(|(node, _)| node.id)
+        .collect()
+}
+
+/// The gate's Relay to `prism` (`Sim::check_order`): the units of `units` whose type relays take it
+/// ([`Reject::LacksAbility`] if none does), if `prism` is reachable from every one of them
+/// ([`Reject::RelayUnreachable`]).
+pub(crate) fn check(
+    objects: &BTreeMap<ObjectId, Object>,
+    player: PlayerId,
+    units: Vec<ObjectId>,
+    prism: ObjectId,
+) -> Result<Vec<ObjectId>, Reject> {
+    let relaying: Vec<ObjectId> = (units.into_iter())
+        .filter(|id| objects.get(id).is_some_and(|o| relaying_of(o.kind).is_some()))
+        .collect();
+    if relaying.is_empty() {
+        return Err(Reject::LacksAbility);
+    }
+    if reachable(objects, player, &relaying).binary_search(&prism).is_err() {
+        return Err(Reject::RelayUnreachable(prism));
+    }
+    Ok(relaying)
+}
+
+/// The gate's Amplify (`Sim::check_ability`): of `units`, which have it, a relaying unit takes it only while the Prism
+/// it relays to has an active target ("available while relaying **if the target Prism has an active target**"); the
+/// others always. [`Reject::NoRelayTarget`] if none takes it.
+pub(crate) fn check_amplify(
+    objects: &BTreeMap<ObjectId, Object>,
+    units: Vec<ObjectId>,
+) -> Result<Vec<ObjectId>, Reject> {
+    let takes = |o: &Object| match &o.relay {
+        Some(Relay::Lock(chain)) => (chain.last()).and_then(|id| objects.get(id)).is_some_and(has_target),
+        _ => true,
+    };
+    let units: Vec<ObjectId> = (units.into_iter())
+        .filter(|id| objects.get(id).is_some_and(takes))
+        .collect();
+    match units.is_empty() {
+        true => Err(Reject::NoRelayTarget),
+        false => Ok(units),
+    }
+}
+
+/// An armed Prism's next surge ([`step`], `combat::step`): the sum of its relaying units' surges.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Feed {
+    pub prism: ObjectId,
+    pub damage: f32,
+    /// Each relaying unit with what its own surge uses of its charge (`crate::surge::used`).
+    pub used: Vec<(ObjectId, u32)>,
+}
+
+/// The current order of `o`, if it has one.
+fn current(o: &Object) -> Option<OrderKind> {
+    Some(o.orders.as_ref()?.current.as_ref()?.order.kind)
+}
+
+/// The relay step, right before phase 5e (module docs): every relaying unit's chain from the positions 5d left, its
+/// lock or, broken, the end of its order; every armed Prism, which gets an attack state as it is armed and loses it
+/// as it is disarmed (a type with no attack of its own); and their surges, for 5e, in the armed Prisms' id order.
+pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId) -> Vec<Feed> {
+    let mut relays: Vec<(PlayerId, ObjectId, ObjectId)> = Vec::new();
+    let mut before: Vec<ObjectId> = Vec::new();
+    for (&id, o) in objects.range(..first_new) {
+        if o.relay.is_some() {
+            before.push(id);
+        }
+        if let (Some(owner), Some(OrderKind::Relay { prism })) = (o.owner, current(o)) {
+            relays.push((owner, prism, id));
+        }
+    }
+    if relays.is_empty() && before.is_empty() {
+        return Vec::new();
+    }
+    relays.sort_unstable();
+    let mut now: BTreeMap<ObjectId, Relay> = BTreeMap::new();
+    let mut broken = Vec::new();
+    let mut nodes: Option<(PlayerId, Vec<Node>)> = None;
+    for group in relays.chunk_by(|a, b| (a.0, a.1) == (b.0, b.1)) {
+        let (owner, target) = (group[0].0, group[0].1);
+        if nodes.as_ref().is_none_or(|(of, _)| *of != owner) {
+            nodes = Some((owner, prisms(objects, owner)));
+        }
+        let Some((_, nodes)) = &nodes else {
+            continue;
+        };
+        let toward = match nodes.iter().position(|node| node.id == target) {
+            Some(t) => search(nodes, std::iter::once(t)),
+            None => vec![None; nodes.len()],
+        };
+        for &(.., unit) in group {
+            let o = &objects[&unit];
+            let nearest = within_reach(o, nodes)
+                .filter(|&i| toward[i].is_some())
+                .min_by(|&i, &j| o.pos.distance(nodes[i].pos).total_cmp(&o.pos.distance(nodes[j].pos)));
+            let Some(mut i) = nearest else {
+                broken.push(unit);
+                continue;
+            };
+            let mut chain = vec![nodes[i].id];
+            while let Some(next) = toward[i].filter(|&next| next != i) {
+                chain.push(nodes[next].id);
+                i = next;
+            }
+            match now.entry(target).or_insert_with(|| Relay::Armed(Vec::new())) {
+                Relay::Armed(units) => units.push(unit),
+                Relay::Lock(_) => {}
+            }
+            now.insert(unit, Relay::Lock(chain));
+        }
+    }
+    for id in before.into_iter().filter(|id| !now.contains_key(id)) {
+        if let Some(o) = objects.get_mut(&id) {
+            if armed(o) && o.def().unit.as_ref().is_some_and(|unit| unit.attack.is_none()) {
+                o.attack = None;
+            }
+            o.relay = None;
+        }
+    }
+    for unit in broken {
+        if let Some(orders) = objects.get_mut(&unit).and_then(|o| o.orders.as_mut()) {
+            orders.current = None;
+        }
+    }
+    let mut feeds = Vec::new();
+    for (id, relay) in now {
+        if let Relay::Armed(units) = &relay {
+            let mut feed = Feed {
+                prism: id,
+                damage: 0.0,
+                used: Vec::new(),
+            };
+            for unit in units {
+                let o = &objects[unit];
+                if let Some(def) = surge::of_kind(o.kind) {
+                    let surge = surge::next(o, &def);
+                    feed.damage += surge.damage;
+                    feed.used.push((*unit, surge.used));
+                }
+            }
+            feeds.push(feed);
+        }
+        if let Some(o) = objects.get_mut(&id) {
+            if matches!(relay, Relay::Armed(_)) && o.attack.is_none() {
+                o.attack = Some(AttackState::default());
+            }
+            o.relay = Some(relay);
+        }
+    }
+    feeds
+}
+
+/// The removal path (`Sim::remove_objects`): a lock through an object that is gone is dropped, the next [`step`]
+/// finding the chain again or ending the order, and an armed Prism forgets the units that are gone.
+pub(crate) fn forget(o: &mut Object, is_gone: &impl Fn(ObjectId) -> bool) {
+    match &mut o.relay {
+        Some(Relay::Lock(chain)) if chain.iter().any(|&id| is_gone(id)) => o.relay = None,
+        Some(Relay::Armed(units)) => units.retain(|&id| !is_gone(id)),
+        _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests;

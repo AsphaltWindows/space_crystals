@@ -77,6 +77,9 @@ impl PointerDisplay {
             // A Prism's thrust toward a point (`sc_sim::thrust`): **Placeholder (not in the design:
             // `systems/controls/hud.md > Types` has no row for it)**, Move.
             OrderKind::Thrust(_) => PointerDisplay::Move,
+            // A relay to a Prism (`sc_sim::relay`): Placeholder (not in the design: `systems/controls/hud.md > Types`
+            // has no row for it), Move.
+            OrderKind::Relay { .. } => PointerDisplay::Move,
             OrderKind::Enter(_) | OrderKind::Rebase(_) | OrderKind::ReturnToBase => PointerDisplay::Enter,
             OrderKind::AttachToTower(_) => PointerDisplay::Enter,
             OrderKind::Assist(_) => PointerDisplay::Assist,
