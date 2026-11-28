@@ -23,7 +23,9 @@ use crate::selection::Selection;
 /// (M6-ST1) a carrier's Unload All ask for their order, unqueued: R is greyed while every one of its units deploys
 /// already (`Reject::Deploying`), F while no one is aboard (`Reject::NothingInside`). (M6-SB) A tank's toggle asks for
 /// its `Command::Ability`, the way it switches (`sc_sim::Ability::switching`). (M6-SP) A Prism's Thrust asks for its
-/// order, unqueued: R is greyed while every charge is spent (`Reject::NoCharges`). `None` for a command the panel sends no
+/// order, unqueued: R is greyed while every charge is spent (`Reject::NoCharges`) or claimed by a Thrust given
+/// (`Reject::ChargesClaimed`), leaving out the refusal of its point (`Reject::ThrustAtSelf`, the gate's last check of
+/// a Thrust), which is the click's to judge. `None` for a command the panel sends no
 /// sim command for here (a menu, a target command).
 pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, command: PanelCommand) -> Option<Reject> {
     let objects = recipients(selection, command);
@@ -62,7 +64,8 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
     } else if let PanelCommand::Build(kind) = command {
         build_probe(objects, kind)
     } else if command == PanelCommand::Thrust {
-        // A Thrust's point is the click's; the gate's checks of the unit (its charges) don't read it.
+        // A Thrust's point is the click's; the gate's checks of the unit (its charges) don't read it, and its check of
+        // the point, the last, is left out below.
         Command::Order {
             units: objects,
             kind: OrderKind::Thrust(Vec2::ZERO),
@@ -98,7 +101,8 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
     let reject = sim.validate(&sent).err()?;
     let placed =
         matches!(command, PanelCommand::WarpIn(_) | PanelCommand::Build(_)) && matches!(reject, Reject::Unplaceable(_));
-    (!placed).then_some(reject)
+    let aimed = command == PanelCommand::Thrust && reject == Reject::ThrustAtSelf;
+    (!placed && !aimed).then_some(reject)
 }
 
 /// The Build order an Agent's W or a Recruits' Construct menu entry would send (`PanelCommand::Build`, to the command's

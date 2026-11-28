@@ -173,8 +173,8 @@ impl Sim {
                 ordered = self.check_supply_run(player, ordered, kind)?;
             }
             // `factions/syndicate/units/prism.md > Movement` (`crate::thrust`): the units that thrust, with a charge
-            // left, take it; the others ignore it. The point is on the map.
-            OrderKind::Thrust(_) => ordered = self.check_thrust(ordered)?,
+            // left unclaimed, take it if they don't stand on its point; the others ignore it. The point is on the map.
+            OrderKind::Thrust(at) => ordered = self.check_thrust(ordered, at)?,
             // `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)` (`crate::relay`): the units
             // that relay take it, the others ignore it, if the Prism is reachable from every one of them.
             OrderKind::Relay { prism } => ordered = crate::relay::check(&self.objects, player, ordered, prism)?,
@@ -351,11 +351,14 @@ impl Sim {
         Ok(stocked)
     }
 
-    /// The gate for a Thrust (`crate::thrust`): the units of `units` whose type has thrusts take it (`thrust::thrusts`),
-    /// else [`Reject::LacksAbility`]; of them those with a charge left (`thrust::charges_left`), else
-    /// [`Reject::NoCharges`]. A queued Thrust is judged as it is given: one that starts with no charge left ends at once
-    /// (**Placeholder (Q0198)**, `thrust::run`).
-    fn check_thrust(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+    /// The gate for a Thrust at `at` (`crate::thrust`), queued or not: the units of `units` whose type has thrusts take
+    /// it (`thrust::thrusts`), else [`Reject::LacksAbility`]; of them those with a charge left
+    /// (`thrust::charges_left`),
+    /// else [`Reject::NoCharges`]; of them those with one that no Thrust of their orders claims (`thrust::unclaimed`;
+    /// `factions/syndicate/units/prism.md > Placeholder stats`), else [`Reject::ChargesClaimed`]; and of them those
+    /// that
+    /// don't stand on `at` (`thrust::stands_on`), else [`Reject::ThrustAtSelf`], the last check.
+    fn check_thrust(&self, units: Vec<ObjectId>, at: Vec2) -> Result<Vec<ObjectId>, Reject> {
         let thrusting: Vec<&Object> = (units.iter())
             .filter_map(|id| self.objects.get(id))
             .filter(|o| thrust::thrusts(o))
@@ -363,14 +366,24 @@ impl Sim {
         if thrusting.is_empty() {
             return Err(Reject::LacksAbility);
         }
-        let charged: Vec<ObjectId> = (thrusting.into_iter())
+        let charged: Vec<&Object> = (thrusting.into_iter())
             .filter(|o| thrust::charges_left(o) > 0)
-            .map(|o| o.id)
             .collect();
         if charged.is_empty() {
             return Err(Reject::NoCharges);
         }
-        Ok(charged)
+        let free: Vec<&Object> = (charged.into_iter()).filter(|o| thrust::unclaimed(o) > 0).collect();
+        if free.is_empty() {
+            return Err(Reject::ChargesClaimed);
+        }
+        let aimed: Vec<ObjectId> = (free.into_iter())
+            .filter(|o| !thrust::stands_on(o, at))
+            .map(|o| o.id)
+            .collect();
+        if aimed.is_empty() {
+            return Err(Reject::ThrustAtSelf);
+        }
+        Ok(aimed)
     }
 
     /// (M6-GA) Of `units`, which the gate's other checks of an order of `kind` took, those that take it by the vehicle

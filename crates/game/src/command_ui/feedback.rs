@@ -236,6 +236,12 @@ pub const TANK_EMPTY_TEXT: &str = "Tank empty";
 /// The message of a Thrust pressed with every charge spent (`Reject::NoCharges`;
 /// `factions/syndicate/units/prism.md > Thrust`). Placeholder wording.
 pub const NO_CHARGES_TEXT: &str = "Every charge is spent";
+/// The message of a Thrust pressed with a Thrust given or queued for every charge left (`Reject::ChargesClaimed`;
+/// `factions/syndicate/units/prism.md > Placeholder stats`). Placeholder wording.
+pub const CHARGES_CLAIMED_TEXT: &str = "A thrust is queued for every charge left";
+/// The message of a Thrust at a point the Prism stands on (`Reject::ThrustAtSelf`;
+/// `factions/syndicate/units/prism.md > Placeholder stats`: its own position, "no direction"). Placeholder wording.
+pub const THRUST_AT_SELF_TEXT: &str = "No direction to thrust in";
 /// The message of a Schedule Deliveries pressed while none of its Supply Towers has a chopper attached
 /// (`Reject::NoChopperAttached`; `factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`: "Only
 /// available if tower has an attached chopper"). Placeholder wording.
@@ -462,6 +468,8 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::IllusionsCantCast => ILLUSIONS_CANT_CAST_TEXT,
         Reject::TankEmpty => TANK_EMPTY_TEXT,
         Reject::NoCharges => NO_CHARGES_TEXT,
+        Reject::ChargesClaimed => CHARGES_CLAIMED_TEXT,
+        Reject::ThrustAtSelf => THRUST_AT_SELF_TEXT,
         Reject::NoChopperAttached => NO_CHOPPER_TEXT,
         Reject::CarriesUnits => CARRIES_UNITS_TEXT,
         Reject::CarriesSupplies => CARRIES_SUPPLIES_TEXT,

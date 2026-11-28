@@ -56,10 +56,11 @@ fn a_thrust_moves_its_full_distance_toward_the_point_whatever_its_distance() {
     }
 }
 
-/// Placeholder (Q0198): a thrust that starts with every charge spent ends at once, without a burst; one that
-/// starts during another's burst waits for it, its charge unspent; at its own position it thrusts along its facing.
+/// A thrust that starts during another's burst waits for it, its charge unspent. Placeholder (not in the design: a
+/// queued thrust at the point the unit stands on as it starts): one at a point inside its Silhouette ends at once,
+/// without a burst, its charge unspent. One with every charge spent (a save edited by hand) ends at once too.
 #[test]
-fn a_thrust_without_a_charge_ends_at_once_and_one_during_a_burst_waits() {
+fn a_thrust_during_a_burst_waits_and_one_at_its_own_position_ends_at_once() {
     let from = Vec2::new(640.0, 640.0);
     let at = from + Vec2::new(0.0, 640.0);
     let mut spent = Thrust { used: 3, burst: None };
@@ -85,17 +86,13 @@ fn a_thrust_without_a_charge_ends_at_once_and_one_during_a_burst_waits() {
             false
         )
     );
-    let mut here = Thrust::default();
-    assert!(!run(
-        Some(&mut here),
-        PRISM,
-        from,
-        std::f32::consts::FRAC_PI_2,
-        from,
-        &mut fired
-    ));
-    let step = here.burst.expect("fired").step;
-    assert!(step.distance(Vec2::new(0.0, 12.0)) < 1e-4, "south, as it faces: {step}");
+    // The Prism's Silhouette is 40 su square: a point 19 su off its centre is under it, one 21 su off isn't.
+    for on in [from, from + Vec2::new(19.0, -19.0)] {
+        let mut here = Thrust::default();
+        assert!(run(Some(&mut here), PRISM, from, 0.0, on, &mut fired), "{on}");
+        assert_eq!((here, fired), (Thrust::default(), false), "{on}");
+    }
+    assert_eq!(direction(PRISM, from, 0.0, from + Vec2::new(0.0, 21.0)), Some(Vec2::Y));
     let mut fired = false;
     assert!(run(None, ObjectKind::Guard, from, 0.0, at, &mut fired), "no thrusts");
 }

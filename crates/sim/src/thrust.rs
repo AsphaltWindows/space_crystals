@@ -4,16 +4,19 @@
 //!
 //! - **The order** (`OrderKind::Thrust`, [`run`]; `factions/syndicate/units/prism.md > Placeholder stats`, design change
 //!   0434): a point clicked, toward which the unit thrusts "the full 3 grid units whatever the distance". It queues
-//!   with Shift, and each thrust spends its charge as it starts. The gate refuses it to a unit without thrusts
-//!   (`Reject::LacksAbility`) and to one with every charge spent (`Reject::NoCharges`, [`charges_left`]), and judges a
-//!   queued thrust as it is given: **Placeholder (Q0198)**, one that starts with no charge left ends at once,
-//!   without moving, and the orders behind it go on. A thrust that starts while the burst of another is under way
-//!   waits for it to end before spending its charge, so that each charge moves the unit its full distance:
-//!   **Placeholder (not in the design: an order given during a burst)**; the burst itself runs its course whatever
-//!   the orders.
+//!   with Shift, and each thrust spends its charge as it starts; each given or queued claims one of the charges left
+//!   till then (`factions/syndicate/units/prism.md > Placeholder stats`), its orders' Thrusts that haven't spent theirs
+//!   ([`claimed`]), so that one its orders drop releases its claim. The gate refuses it, queued or not, to a unit
+//!   without thrusts (`Reject::LacksAbility`), to one with every charge spent (`Reject::NoCharges`, [`charges_left`])
+//!   or claimed (`Reject::ChargesClaimed`, [`unclaimed`]), and at a point the unit stands on, which gives it no
+//!   direction (`Reject::ThrustAtSelf`, [`stands_on`]): no charge is spent or claimed. A queued thrust whose point
+//!   the unit stands on as it starts ends at once, its charge unspent: **Placeholder (not in the design: a queued
+//!   thrust at the point the unit stands on as it starts)**. A thrust that starts while the burst of another is under
+//!   way waits for it to end before spending its charge, and the burst itself runs its course whatever the orders
+//!   (`factions/syndicate/units/prism.md > Placeholder stats`).
 //! - **The burst** ([`Burst`], [`burst_step`]): the def's distance spread evenly over its frames, toward the point from
-//!   where the unit stands as its thrust starts (its facing, for a point it stands on: **Placeholder (not in the
-//!   design: a thrust at its own position)**). The movement step adds it after the unit's own move, apart from it: the
+//!   where the unit stands as its thrust starts. The movement step adds it after the unit's own move, apart from it:
+//!   the
 //!   unit's velocity and momentum stay its own move's, so that the drift after a burst is its movement's alone
 //!   (`Mover::velocity`). On the map and against what blocks it as its own move is (`movement::step`).
 //! - **The store**: `Object::thrust`, hashed and saved only while present (Object tag 17), so that a game without a
@@ -27,8 +30,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::defs::{ObjectKind, ThrustDef};
 use crate::hash::{StateHash, StateHasher};
-use crate::math::facing_vector;
 use crate::object::Object;
+use crate::orders::{Behaviour, OrderKind};
+use crate::shape::Shape;
 use crate::units::gu;
 
 /// A unit's thrusts (`Object::thrust`, module docs): the charges it has spent, and its burst under way.
@@ -101,11 +105,52 @@ pub fn charges_left(o: &Object) -> u32 {
     }
 }
 
-/// A burst toward `at` from `pos` for a unit facing `facing` (module docs): `def`'s distance spread evenly over its
-/// frames.
-fn burst_toward(def: &ThrustDef, pos: Vec2, facing: f32, at: Vec2) -> Burst {
+/// The charges `o`'s orders claim (module docs; `factions/syndicate/units/prism.md > Placeholder stats`): one for each
+/// of its Thrusts that hasn't spent its charge, queued or under way unfired (`Behaviour::Thrust`). A Thrust its
+/// orders drop, to a new order without Shift or to Stop, takes its claim with it.
+pub fn claimed(o: &Object) -> u32 {
+    let Some(orders) = &o.orders else {
+        return 0;
+    };
+    let unfired = (orders.current.as_ref()).is_some_and(|active| {
+        matches!(
+            (active.order.kind, &active.state),
+            (OrderKind::Thrust(_), Behaviour::Thrust { fired: false })
+        )
+    });
+    let queued = (orders.queue.iter()).filter(|order| matches!(order.kind, OrderKind::Thrust(_)));
+    queued.count() as u32 + u32::from(unfired)
+}
+
+/// The charges `o` has left that no Thrust of its orders claims ([`claimed`]). None, with a charge left, is the gate's
+/// [`Reject::ChargesClaimed`], and greys its Thrust too.
+///
+/// [`Reject::ChargesClaimed`]: crate::Reject::ChargesClaimed
+pub fn unclaimed(o: &Object) -> u32 {
+    charges_left(o).saturating_sub(claimed(o))
+}
+
+/// Whether `o` stands on `at`, which gives a thrust there no direction ([`direction`]): the gate's
+/// [`Reject::ThrustAtSelf`].
+///
+/// [`Reject::ThrustAtSelf`]: crate::Reject::ThrustAtSelf
+pub fn stands_on(o: &Object, at: Vec2) -> bool {
+    direction(o.kind, o.pos, o.facing, at).is_none()
+}
+
+/// Which way a thrust toward `at` of a unit of type `kind` at `pos`, facing `facing`, goes: none at a point it stands
+/// on, inside its Silhouette (`Shape::silhouette`; `factions/syndicate/units/prism.md > Placeholder stats`: its own
+/// position, "no direction").
+fn direction(kind: ObjectKind, pos: Vec2, facing: f32, at: Vec2) -> Option<Vec2> {
+    if Shape::silhouette(kind, pos, facing).distance_to(at) <= 0.0 {
+        return None;
+    }
+    (at - pos).try_normalize()
+}
+
+/// A burst along `toward`, a unit vector (module docs): `def`'s distance spread evenly over its frames.
+fn burst_along(def: &ThrustDef, toward: Vec2) -> Burst {
     let frames = def.frames.max(1);
-    let toward = (at - pos).try_normalize().unwrap_or_else(|| facing_vector(facing));
     Burst {
         step: toward * (gu(def.distance) / frames as f32),
         left: frames,
@@ -114,8 +159,9 @@ fn burst_toward(def: &ThrustDef, pos: Vec2, facing: f32, at: Vec2) -> Burst {
 
 /// One tick of a Thrust toward `at` (`OrderKind::Thrust`, module docs) of a unit of type `kind` at `pos`, facing
 /// `facing`, whose thrusts are `thrust`; `fired` is its behaviour's (`Behaviour::Thrust`): whether it has spent its
-/// charge. Returns whether the order is complete: once its burst is over, and at once with no charge left or for a
-/// unit that doesn't thrust (a save edited by hand).
+/// charge. Returns whether the order is complete: once its burst is over; at once, its charge unspent, at a point the
+/// unit stands on as it starts (module docs); and at once for a unit that doesn't thrust or with no charge left (a
+/// save edited by hand: the gate leaves each Thrust its orders hold a charge it claims).
 pub(crate) fn run(
     thrust: Option<&mut Thrust>,
     kind: ObjectKind,
@@ -134,12 +180,15 @@ pub(crate) fn run(
     if thrust.burst.is_some() {
         return false;
     }
-    // Placeholder (Q0198): no charge left, no move.
+    // Placeholder (not in the design: a queued thrust at the point the unit stands on as it starts).
+    let Some(toward) = direction(kind, pos, facing, at) else {
+        return true;
+    };
     if thrust.used >= def.charges {
         return true;
     }
     thrust.used += 1;
-    thrust.burst = Some(burst_toward(&def, pos, facing, at));
+    thrust.burst = Some(burst_along(&def, toward));
     *fired = true;
     false
 }

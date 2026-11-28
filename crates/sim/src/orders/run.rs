@@ -394,7 +394,7 @@ fn run(
             supply_run::run(order.kind, unit, world)
         }
         // `factions/syndicate/units/prism.md > Movement`: its charge spent as it starts, and its burst waited out, or
-        // at once with no charge left (`crate::thrust::run`).
+        // at once at a point it stands on (`crate::thrust::run`).
         (OrderKind::Thrust(at), Behaviour::Thrust { fired }) => {
             crate::thrust::run(unit.thrust.as_deref_mut(), unit.kind, unit.pos, unit.facing, at, fired)
         }

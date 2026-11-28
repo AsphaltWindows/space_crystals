@@ -327,6 +327,13 @@ pub enum Reject {
     /// Every unit of a Thrust that thrusts has spent all its charges (`crate::thrust`;
     /// `factions/syndicate/units/prism.md > Movement`: "**Charges never come back**"): what greys a Prism's R.
     NoCharges,
+    /// Every unit of a Thrust with a charge left has a Thrust given or queued for each (`crate::thrust::unclaimed`;
+    /// `factions/syndicate/units/prism.md > Placeholder stats`: queued thrusts "can't exceed the charges left"): what
+    /// greys a Prism's R then.
+    ChargesClaimed,
+    /// Every unit of a Thrust that may take it stands on its point, which gives it no direction
+    /// (`crate::thrust::stands_on`; `factions/syndicate/units/prism.md > Placeholder stats`).
+    ThrustAtSelf,
     /// Every unit of an Enter on the Tunnel is of a type that never goes back into the Tunnel Network
     /// (`crate::network::one_way`; `factions/syndicate/units/prism.md > One way only`).
     OneWay(ObjectId),
@@ -446,6 +453,8 @@ impl fmt::Display for Reject {
             Reject::CarriesUnits => write!(f, "the chopper carries units"),
             Reject::CarriesSupplies => write!(f, "the chopper carries Supplies"),
             Reject::NoCharges => write!(f, "every charge is spent"),
+            Reject::ChargesClaimed => write!(f, "a thrust is given for every charge left"),
+            Reject::ThrustAtSelf => write!(f, "every unit stands on the point, which gives a thrust no direction"),
             Reject::RelayUnreachable(prism) => {
                 write!(
                     f,
