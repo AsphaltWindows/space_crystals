@@ -81,8 +81,8 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
     },
     rugged_terrain_defense_bonus: None, // only LightInfantry has it
     turret: None,                       // Not listed: it has no attack
-    attack: None,                       // AttackAttributes - none (confirmed, Q0071)
-    tunnel_space_cost: Some(3),         // TunnelSpaceCost 3
+    attack: None,
+    tunnel_space_cost: Some(3), // TunnelSpaceCost 3
     // Above ground as a TrackedVehicle: a ground unit, which crushes and stands as one.
     domain: Some(Domain::Ground),
     crushes: Some(true),

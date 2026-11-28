@@ -214,10 +214,10 @@ const LIGHT_INFANTRY: UnitBaseDef = UnitBaseDef {
     can_turn_in_place: true,
     can_reverse: false,
     movement_model: MovementModel::TurnRate,
-    contact_step: ContactStep::Sideways, // 0323: "infantry (LightInfantry, HeavyInfantry)"
+    contact_step: ContactStep::Sideways,
     yields: true,
     separation_strength: None,
-    transit: Transit::Infantry, // "Tier 1+: Infantry (Light Infantry, Heavy Infantry)"
+    transit: Transit::Infantry,
     brakes_by_drag: false,
 };
 
@@ -233,10 +233,10 @@ const HEAVY_INFANTRY: UnitBaseDef = UnitBaseDef {
     can_turn_in_place: true,
     can_reverse: false,
     movement_model: MovementModel::TurnRate,
-    contact_step: ContactStep::Sideways, // 0323: "infantry (LightInfantry, HeavyInfantry)"
+    contact_step: ContactStep::Sideways,
     yields: true,
     separation_strength: None,
-    transit: Transit::Infantry, // "Tier 1+: Infantry (Light Infantry, Heavy Infantry)"
+    transit: Transit::Infantry,
     brakes_by_drag: false,
 };
 
@@ -252,10 +252,10 @@ const WHEELED_VEHICLE: UnitBaseDef = UnitBaseDef {
     can_turn_in_place: false,
     can_reverse: true,
     movement_model: MovementModel::FixedTurnRadius,
-    contact_step: ContactStep::Graze, // 0323: "WheeledVehicles turn and graze around the obstacle instead"
-    yields: false,                    // 0353: "an idle vehicle doesn't yield"
+    contact_step: ContactStep::Graze,
+    yields: false,
     separation_strength: None,
-    transit: Transit::Vehicles, // "Tier 2+: Vehicles (Wheeled, Tracked, Drill, Hover Vehicle, Mech)"
+    transit: Transit::Vehicles,
     brakes_by_drag: false,
 };
 
@@ -267,14 +267,14 @@ const TRACKED_VEHICLE: UnitBaseDef = UnitBaseDef {
     directional_armor: true,
     rugged_terrain: false,
     crushable: false,
-    crushes: true, // "Units whose UnitBase can crush (TrackedVehicle, ...)"
+    crushes: true,
     can_turn_in_place: true,
     can_reverse: true,
     movement_model: MovementModel::SpeedTurnRadius,
-    contact_step: ContactStep::Sideways, // 0323: "and TrackedVehicles"
-    yields: false,                       // 0440: an idle TrackedVehicle stands
+    contact_step: ContactStep::Sideways,
+    yields: false, // an idle TrackedVehicle stands
     separation_strength: None,
-    transit: Transit::Vehicles, // "Tier 2+: Vehicles (Wheeled, Tracked, Drill, Hover Vehicle, Mech)"
+    transit: Transit::Vehicles,
     brakes_by_drag: false,
 };
 
@@ -286,16 +286,16 @@ const DRILL_UNIT: UnitBaseDef = UnitBaseDef {
     directional_armor: true,
     rugged_terrain: false,
     crushable: false,
-    crushes: false, // only above ground (0419): the surfaced type's own flag (`UnitDef::crushes`, M6-ST1)
+    crushes: false, // only above ground: the surfaced type's own flag (`UnitDef::crushes`)
     can_turn_in_place: true,
     can_reverse: true,
     movement_model: MovementModel::SpeedTurnRadius,
     // DrillUnits take the body-width sideways step (as the TrackedVehicle: the Subterranean Transport is tracked when
     // above ground).
     contact_step: ContactStep::Sideways,
-    yields: true, // underground; the surfaced type stands (0440, `UnitDef::yields`, M6-ST1)
+    yields: true, // underground; the surfaced type stands (`UnitDef::yields`)
     separation_strength: None,
-    transit: Transit::Vehicles, // "Tier 2+: Vehicles (Wheeled, Tracked, Drill, Hover Vehicle, Mech)"
+    transit: Transit::Vehicles,
     brakes_by_drag: false,
 };
 
@@ -313,10 +313,10 @@ const HOVER_VEHICLE: UnitBaseDef = UnitBaseDef {
     can_turn_in_place: true,
     can_reverse: false,
     movement_model: MovementModel::Drag,
-    contact_step: ContactStep::Sideways, // 0323: "hover vehicles (HoverVehicle, HoverCraft)"
+    contact_step: ContactStep::Sideways,
     yields: true,
     separation_strength: None,
-    transit: Transit::Vehicles, // "Tier 2+: Vehicles (Wheeled, Tracked, Drill, Hover Vehicle, Mech)"
+    transit: Transit::Vehicles,
     brakes_by_drag: false,
 };
 
@@ -336,7 +336,7 @@ const MECH: UnitBaseDef = UnitBaseDef {
     contact_step: ContactStep::Sideways,
     yields: true,
     separation_strength: None,
-    transit: Transit::Vehicles, // "Tier 2+: Vehicles (Wheeled, Tracked, Drill, Hover Vehicle, Mech)"
+    transit: Transit::Vehicles,
     brakes_by_drag: false,
 };
 
@@ -357,7 +357,7 @@ const HOVER_CRAFT: UnitBaseDef = UnitBaseDef {
     yields: true,
     // The full push: the strength the Glider's is a share of.
     separation_strength: Some(1.0),
-    transit: Transit::Air, // "Tier 3+: Air units (Hover Craft, Glider)"
+    transit: Transit::Air,
     // `systems/units.md > HoverCraft`: it relies on high drag to decelerate passively.
     brakes_by_drag: true,
 };
@@ -379,6 +379,6 @@ const GLIDER: UnitBaseDef = UnitBaseDef {
     // `systems/units.md > Air Collision`: gliders push apart slowly, with a much weaker repulsion than other air units,
     // a third of the HoverCraft strength (a placeholder), so they drift apart gradually, mostly while circling.
     separation_strength: Some(1.0 / 3.0),
-    transit: Transit::Air, // "Tier 3+: Air units (Hover Craft, Glider)"
+    transit: Transit::Air,
     brakes_by_drag: false,
 };

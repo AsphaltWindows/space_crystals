@@ -53,8 +53,8 @@ const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
         max_speed: 4.0,
         reverse_max_speed: 2.0,
     },
-    attack: None,               // "**Mobile:** moves normally; **has no attack**."
-    turret: None,               // "TurnAngle (Deployed): 360° (full rotation)": the deployed kind's
+    attack: None,
+    turret: None,
     unit_control_cost: Some(3), // UnitControlCost 3
     // `> Modes`, `> Placeholder stats`: the unit becomes Artillery Rig (Deployed) (type and SelectionGroup) when
     // deploying finishes.

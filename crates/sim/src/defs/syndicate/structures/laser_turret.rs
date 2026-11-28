@@ -81,8 +81,8 @@ pub(crate) const LASER_TURRET_EXPANSION: ExpansionDef = ExpansionDef {
     // `> Pop-up turret`: from Tier 1 (no Tier Requirement), which a reclaiming Tunnel meets too (`> When its Tunnel is
     // lost`).
     tier: 1,
-    cost: 100,   // "Cost: 100 Space Crystals (no Supplies)"
-    frames: 320, // "Build time: 320 frames (20 s)"
+    cost: 100,
+    frames: 320,
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
     // expansion.
     start_hp: 0.1,

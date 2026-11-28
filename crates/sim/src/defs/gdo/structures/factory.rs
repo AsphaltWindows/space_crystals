@@ -37,7 +37,7 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
         // doorway in the middle of side B, a vehicle's box turned to face out of it (`sim/producers/release.rs`'s
         // `exit_half`).
         production: Some(ProductionDef {
-            exits: ExitRule::Side(SideLetter::B), // "exit side B, like the Barracks"
+            exits: ExitRule::Side(SideLetter::B),
             // `factions/gdo/structures/factory.md > Produces`, in its order: the Raptor and the Twister, each with its
             // Supply, each its def module's; the Artillery Rig, behind Advanced Mechanics, with its Supplies. The
             // Prospector's, behind Advanced Mechanics too, is held (`crate::defs::PLANNED_RECIPES`).

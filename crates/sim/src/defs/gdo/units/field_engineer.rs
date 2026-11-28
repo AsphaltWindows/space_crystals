@@ -37,7 +37,7 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
             max_speed: 4.0,
         },
         rugged_terrain_defense_bonus: Some(0.5),
-        attack: None,               // "The Field Engineer carries **no weapon**."
+        attack: None,
         unit_control_cost: Some(1), // UnitControlCost 1
         worker: None,               // It gathers nothing.
         // `factions/gdo/units/field_engineer.md > Abilities`: Repair repairs buildings and vehicles, and costs Space

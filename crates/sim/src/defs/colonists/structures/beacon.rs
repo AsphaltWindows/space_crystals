@@ -14,9 +14,9 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
     footprint: Footprint::Tiles { w: 2, h: 2 }, // Size - 2x2 grid units
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     destructible: true,                         // Destructible - true
-    groupable: false, // Groupable - false (design change 0122: "used up by its Warp In, like a worker")
-    sight_range: 4.0, // SightRange - 4 grid units
-    max_hp: Some(120.0), // MaxHP - 120
+    groupable: false,
+    sight_range: 4.0,        // SightRange - 4 grid units
+    max_hp: Some(120.0),     // MaxHP - 120
     max_shields: Some(10.0), // MaxShields - 10
     armor: Armor {
         point: 0.0, // PointArmor - 0
@@ -26,7 +26,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
         build_radius_extension: 0,    // none (see `defs/colonists.rs`)
-        power: 0,                     // none (plan decision T21)
+        power: 0,
         // `> Warp In > Constructs List`: the three buildings with a cost and a WarpInTime. The others are not in the
         // game yet.
         warp_in: &[
@@ -39,7 +39,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
             },
             Recipe {
                 kind: ObjectKind::RoboPortal,
-                cost: 250, // Robo Portal | 250 Space Crystals (was 400; user, 2026-11-24) | (design change 0167)
+                cost: 250,
                 frames: 640, // 640 frames (40 seconds)
                 requires: &[],
                 supplies: 0,
@@ -89,7 +89,7 @@ mod tests {
             structure.warp_in,
             [
                 recipe(ObjectKind::EgressNode, 75, 320),
-                recipe(ObjectKind::RoboPortal, 250, 640), // design change 0167 (was 400)
+                recipe(ObjectKind::RoboPortal, 250, 640),
                 recipe(ObjectKind::BioPortal, 150, 480),
             ]
         );

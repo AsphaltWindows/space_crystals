@@ -19,9 +19,9 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
     footprint: Footprint::Tiles { w: 4, h: 4 }, // Size - 4x4 grid units
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     destructible: true,                         // Destructible - true
-    groupable: true,                            // Groupable - true (user, 2026-11-27; design change 0395, was false)
-    sight_range: 6.0,                           // SightRange - 6 grid units
-    max_hp: Some(1000.0),                       // MaxHP - 1000
+    groupable: true,
+    sight_range: 6.0,     // SightRange - 6 grid units
+    max_hp: Some(1000.0), // MaxHP - 1000
     armor: Armor {
         point: 1.0, // PointArmor - 1
         full: 16.0, // FullArmor - 16
@@ -41,13 +41,13 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
             exits: ExitRule::Side(SideLetter::B),
             recipes: &[Recipe {
                 kind: ObjectKind::Recruit,
-                cost: 0,     // "at no resource cost"
+                cost: 0,
                 frames: 192, // BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit, at 100% effectiveness
                 requires: &[],
                 supplies: 0,
             }],
             recruitment: Some(RecruitmentDef {
-                area: 10,     // RecruitmentArea: "A 10x10 grid unit area centered on the 4x4 building"
+                area: 10,
                 capacity: 20, // BaseUnitControlCapacity - 20
             }),
             augment: &[],
@@ -69,7 +69,7 @@ pub(crate) const RECRUITMENT_HALL_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(300),
     frames: 1440,
-    start_hp: 0.1, // `> RecruitmentHall > ConstructionHP Rule - applies`: "start at 10% of their maximum HP"
+    start_hp: 0.1, // `> RecruitmentHall > ConstructionHP Rule - applies`
     builder_goes: BuilderGoes::Outside,
 };
 

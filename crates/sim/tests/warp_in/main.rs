@@ -229,7 +229,7 @@ const BUILDINGS: [Building; 3] = [
     Building {
         kind: RoboPortal,
         origin: (7, 5),
-        cost: 250, // design change 0167 (was 400)
+        cost: 250,
         frames: 640,
         unit: Some(Drone),
     },

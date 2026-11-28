@@ -26,10 +26,12 @@ stop and tell the Director. Don't pick one of them on your own.
     `Placeholder (not in the design: why)`. A number the design doesn't give is a **named const** (or a tunable, see
     *Tunables*), so that the answer later changes one line. A purely presentational placeholder (colours, sizes and
     fonts of placeholder art and HUD) is yours to choose: say so in the comment and list it in your report.
-  - **Don't record history**: no slice or phase names (`M5-T`), design change numbers or plan decisions, and nothing
-    on what the code did before. Git and the Director's plan hold it. A question number belongs only in a
+  - **Don't record history**: no slice or phase names (`M5-T`), design change numbers (`0499`) or `plan decisions`,
+    and nothing on what the code did before. Git and the Director's plan hold it. A question number belongs only in a
     `Placeholder (QNNNN point N)` mark.
   - Say briefly what the code does and why, where the code doesn't say it itself.
+  - The `design_citations` test (`crates/sim/tests/design_citations/history.rs`) checks the first two bullets in every
+    comment and doc: no quoted passage, slice, phase, change number, question number or plan reference.
 - Never invent design silently. Report any gap that no open question covers, and any unclear or contradictory rule
   (see *Working as an implementing agent*).
 

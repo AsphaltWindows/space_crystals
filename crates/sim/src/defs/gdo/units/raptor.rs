@@ -54,7 +54,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
         attack: Some(AttackAttrs {
             // HeadDisjointed: homing missiles that track the target and cannot miss.
             attack_type: AttackType::HeadDisjointed,
-            target_domain: TargetDomain::Universal, // "TargetDomain: Universal (ground and air)"
+            target_domain: TargetDomain::Universal,
             // **Placeholder (not in the design: the Raptor's TargetType)**: SingleTarget, its Damage a missile's.
             target_type: TargetType::SingleTarget,
             // Attack: one missile per 32 frames.

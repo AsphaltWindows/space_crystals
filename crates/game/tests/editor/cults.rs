@@ -24,7 +24,7 @@ use super::{act, doc, editor, sim, status, temp_maps, tools};
 const S1: SlotId = SlotId(1);
 const S2: SlotId = SlotId(2);
 const HALL: ObjectKind = ObjectKind::RecruitmentHall; // 4 × 4 tiles
-const STORAGE: ObjectKind = ObjectKind::Storage; // 3 × 2 (design change 0380)
+const STORAGE: ObjectKind = ObjectKind::Storage; // 3 × 2
 const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const UNTURNED: BuildingOrientation = BuildingOrientation {
     rotation: Rotation::R0,

@@ -30,7 +30,7 @@ fn units_plan_on_their_owners_grids_and_ownerless_ones_on_the_true_grids() {
         .spawn(ObjectKind::Generator, Some(P2), SpawnAt::Tile(TilePos::new(15, 3))) // 1: unseen by player 1
         .spawn(ObjectKind::Peacekeeper, Some(P1), SpawnAt::Point(Vec2::new(96.0, 96.0))) // 2
         .spawn(ObjectKind::Peacekeeper, None, SpawnAt::Point(Vec2::new(96.0, 224.0))) // 3: neutral
-        .spawn(ObjectKind::CrystalPatch, None, SpawnAt::Tile(TilePos::new(18, 7))) // 4: known to both (0159)
+        .spawn(ObjectKind::CrystalPatch, None, SpawnAt::Tile(TilePos::new(18, 7))) // 4: known to both
         .start();
     let state = t.sim().nav_state();
     let generator = TilePos::new(15, 3);

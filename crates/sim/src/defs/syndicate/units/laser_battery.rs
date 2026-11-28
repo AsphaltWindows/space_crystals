@@ -146,7 +146,7 @@ const LASER_BATTERY_UNIT: UnitDef = UnitDef {
     deploy: None,               // Deploy is the vehicle deploy model's (`vehicle_deploy`), not the Drone's (`deploy`)
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::LaserBatteryDeployed,
-        frames: 48, // "Deploy/Undeploy 48 frames each" (`> Placeholder stats`)
+        frames: 48, // `> Placeholder stats`
     }),
     ..UnitDef::NONE
 };

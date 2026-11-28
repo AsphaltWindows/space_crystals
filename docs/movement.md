@@ -313,7 +313,7 @@ repath waits `Movement::repath_waits` (8, 16, 32 ticks) since the unit became st
 | Stuck (6.5) | every tick, cheap | yes; with none left, `Failed` 24 ticks after the last one |
 | The owner's knowledge version changed (`PlayerKnowledge::version`; `nav_version` for a unit without an owner) | once, on the unit's stagger tick: LOS along the remaining path on the owner's known grid; repath only if a segment is now blocked. This is the re-route on discovery: the unit plans again within 4 ticks of its owner seeing an obstacle on its way | no (bounded by how often the knowledge changes) |
 | Chase target moved | on the stagger tick (`paths::chase_check`): with a clear line for its box, the unit's path becomes the one leg straight to the target, no search; without one, a new plan once the target is farther than `max(1 GU, 25 % of the distance)` from `planned_target`, at most every 8 ticks | no (rate-limited) |
-| Lost LOS to the steering waypoint | on the stagger tick, after being pushed off the path by sidesteps, and only when a stuck repath is due (the schedule below; slice D had 12 ticks without progress) | yes |
+| Lost LOS to the steering waypoint | on the stagger tick, after being pushed off the path by sidesteps, and only when a stuck repath is due (the schedule below) | yes |
 
 Stagger tick: `(tick + id) % 4 == 0`. While a chaser has LOS to its target it steers straight at it with no path.
 

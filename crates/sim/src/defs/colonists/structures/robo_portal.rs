@@ -26,14 +26,14 @@ pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
         build_radius_extension: 0,    // none (see `defs/colonists.rs`)
-        power: 0,                     // none (plan decision T21)
+        power: 0,
         production: Some(ProductionDef {
             // The energy doorway at the centre (`factions/colonists/structures/README.md > Portals > Portal Exits
             // (energy doorway)`): the Robo Portal is fully symmetric (AAAA), so units may leave in any direction: its
             // four A sides are open, 360°.
             exits: ExitRule::Centre(&[SideLetter::A]),
             recipes: &[Recipe {
-                kind: ObjectKind::Drone, // Produces: "Drone: 50 Space Crystals, 160 frames (10 seconds)"
+                kind: ObjectKind::Drone,
                 cost: 50,
                 frames: 160,
                 requires: &[],

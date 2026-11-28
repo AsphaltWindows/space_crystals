@@ -92,7 +92,7 @@ pub(crate) const ALTAR_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(150),
     frames: 480,
-    start_hp: 0.1, // `> Altar > ConstructionHP Rule - applies`: "start at 10% of their maximum HP"
+    start_hp: 0.1, // `> Altar > ConstructionHP Rule - applies`
     builder_goes: BuilderGoes::Outside,
 };
 

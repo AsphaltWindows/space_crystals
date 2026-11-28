@@ -26,6 +26,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+mod history;
 mod rule;
 
 /// The design folder, from the repository's root.

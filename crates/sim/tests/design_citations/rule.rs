@@ -96,7 +96,7 @@ fn char_literal_len(text: &[u8]) -> Option<usize> {
 
 /// What the rule reads of `text`, at the same offsets: a Rust file's comments, or a markdown file but its fenced code
 /// blocks, everything else blanked but the line breaks; and in it each double-backtick code span blanked too.
-fn prose(text: &str, rust: bool) -> String {
+pub(super) fn prose(text: &str, rust: bool) -> String {
     let bytes = text.as_bytes();
     let read = if rust {
         comments(bytes)

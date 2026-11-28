@@ -103,7 +103,7 @@ these.
   overlays band (`units::tag_z`, see Draw order), and it stays
   upright on a body that turns: `units::upright_tags`, chained after `place_object_visuals`, gives it the inverse of
   its visual's rotation. Every type's short label (`kinds::short_label`) is its own, and none is a
-  planned unit's or building's button label (`Planned::label`: the Scout's is `"ST", the patch's "`SC"); a unit test
+  planned unit's or building's button label (`Planned::label`: the Scout's is `"ST"`, the patch's `"SC"`); a unit test
   checks it. One mesh per `MeshKey` (kind, owner, a structure's size as placed, whether it is transforming, and
   whether it is an illusion of the local player's, which its owner alone sees washed out towards a
   pale lilac, `illusion_color`, a placeholder; any other player's looks a Disciple's) is shared, and one tick mesh

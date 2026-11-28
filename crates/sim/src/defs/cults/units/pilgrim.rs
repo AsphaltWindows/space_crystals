@@ -12,14 +12,14 @@ use crate::player::Faction;
 pub(crate) const PILGRIM: ObjectDef = ObjectDef {
     kind: ObjectKind::Pilgrim,
     name: "Pilgrim",
-    faction: Some(Faction::Cults),                         // Faction - TheCults
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 96.0, h: 96.0 }, // "Silhouette **96x96 su** (fits the 128 su wide runway)"
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Cults), // Faction - TheCults
+    category: Category::Unit,      // Entity Type - Unit
+    footprint: Footprint::Silhouette { w: 96.0, h: 96.0 },
+    selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // "Groupable true"
-    sight_range: 8.0,    // "SightRange **8 grid units**"
+    groupable: true, // "Groupable true"
+    sight_range: 8.0,
     max_hp: Some(600.0), // "MaxHP **600**"
     armor: Armor {
         point: 2.0, // "PointArmor 2"

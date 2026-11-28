@@ -12,12 +12,12 @@ pub(crate) const STORAGE: ObjectDef = ObjectDef {
     name: "Storage",
     faction: Some(Faction::Cults), // Faction - TheCults
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 3, h: 2 }, // Size - 3x2 grid units (design change 0380; was 2x2)
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
-    groupable: true,                            // Groupable - true
-    sight_range: 3.0,                           // SightRange - 3 grid units
-    max_hp: Some(250.0),                        // MaxHP - 250
+    footprint: Footprint::Tiles { w: 3, h: 2 },
+    selectable: true,    // `core/entities.md > Object Type > Selectable - true`
+    destructible: true,  // Destructible - true
+    groupable: true,     // Groupable - true
+    sight_range: 3.0,    // SightRange - 3 grid units
+    max_hp: Some(250.0), // MaxHP - 250
     // PointArmor 1, FullArmor 6: the building armour rule's 1 / 6 for a 3x2 at n = 1 (`core/entities.md > Structure
     // Type > Building armor rule`).
     armor: Armor { point: 1.0, full: 6.0 },
@@ -46,7 +46,7 @@ pub(crate) const STORAGE_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(100),
     frames: 320,
-    start_hp: 0.1, // `> Storage > ConstructionHP Rule - applies`: "start at 10% of their maximum HP"
+    start_hp: 0.1, // `> Storage > ConstructionHP Rule - applies`
     builder_goes: BuilderGoes::Outside,
 };
 

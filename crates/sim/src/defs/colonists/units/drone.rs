@@ -11,7 +11,7 @@ use crate::player::Faction;
 pub const BEACON_DEPLOYMENT: Recipe = Recipe {
     kind: ObjectKind::Beacon,
     cost: 0,
-    frames: 48, // `factions/colonists/economy.md > Deployment Duration`: "48 frames (3 seconds)"
+    frames: 48, // `factions/colonists/economy.md > Deployment Duration`
     requires: &[],
     supplies: 0,
 };
@@ -27,7 +27,7 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
     footprint: Footprint::Silhouette { w: 36.0, h: 36.0 }, // Silhouette - 36x36 space units (square)
     selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
     destructible: true,                                    // Destructible - true
-    groupable: true,         // Groupable - true (design change 0125: "Drone Groupable: false → true")
+    groupable: true,
     sight_range: 5.0,        // SightRange - 5 grid units
     max_hp: Some(20.0),      // MaxHP - 20
     max_shields: Some(10.0), // MaxShields - 10
@@ -40,10 +40,10 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
         base: UnitBase::HoverVehicle, // UnitBase - HoverVehicle
         // UnitBaseAttributes[HoverVehicle], the three DragMovement numbers.
         movement: MovementAttrs::Drag {
-            forward_acceleration: 0.9,          // ForwardAcceleration: 0.9 space units/frame squared (0205)
-            omni_directional_acceleration: 0.3, // OmniDirectionalAcceleration: 0.3 space units/frame squared (0205)
-            drag_ratio: 0.15,                   // DragRatio: 0.15 per frame (0205)
-            turn_rate: PI / 4.0,                // TurnRate: 45 degrees/frame
+            forward_acceleration: 0.9,
+            omni_directional_acceleration: 0.3,
+            drag_ratio: 0.15,
+            turn_rate: PI / 4.0, // TurnRate: 45 degrees/frame
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
         // TurretAttributes - None: the HoverVehicle base can carry a turret (CanHaveTurret), and the Drone has none:
@@ -64,8 +64,8 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
             supplies: None,
             shares_patches: false,             // > Patch Occupancy (one Drone per patch)
             drop_off: DropOffChoice::Assigned, // > Assigned Drop-off
-            search_radius: 6.0, // > Patch Occupancy > Search radius: 6 grid units (placeholder, design change 0123)
-            pass_through: true, // > Gathering Drones pass through each other (design change 0106)
+            search_radius: 6.0,                // `> Patch Occupancy > Search radius` (a placeholder)
+            pass_through: true,
             // It deploys instead (`deploy`).
             builds: &[],
             shares_builds: false,

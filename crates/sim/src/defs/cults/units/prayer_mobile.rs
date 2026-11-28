@@ -45,7 +45,7 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
             deceleration: Some(1.0),
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        turret: None,                       // "with **no weapon** (a pure caster)": nothing to turn
+        turret: None,                       // a pure caster: nothing to turn
         attack: None,                       // AttackAttributes - None (pure caster)
         // `> Produced at - Chop Shop`: its 2 Recruits are its Unit Control cost.
         unit_control_cost: Some(2),

@@ -20,8 +20,8 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`), and Evacuation on
     // Destruction applies (`> Ritual Participation`).
     destructible: true,
-    groupable: false, // Groupable **false** (user, 2026-11-26; Q0118: each press casts from one Shrine)
-    sight_range: 4.0, // SightRange 4 grid units
+    groupable: false,    // each press casts from one Shrine
+    sight_range: 4.0,    // SightRange 4 grid units
     max_hp: Some(300.0), // MaxHP 300
     armor: Armor {
         point: 1.0, // PointArmor 1

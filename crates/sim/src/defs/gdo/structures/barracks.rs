@@ -29,12 +29,12 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
         build_radius_extension: 2,    // BuildRadiusExtension - 2 grid units
         power: -30,                   // Power - -30
         production: Some(ProductionDef {
-            exits: ExitRule::Side(SideLetter::B), // "Units exit from one of the short sides (B side ...)"
+            exits: ExitRule::Side(SideLetter::B),
             // Produces: the Peacekeeper, the Rocketman, the Drone Operator (its def module's recipe, with its Supply)
             // and the Field Engineer, in the design's order.
             recipes: &[
                 Recipe {
-                    kind: ObjectKind::Peacekeeper, // "Peacekeeper: 50 Space Crystals, 80 frames (5 seconds)"
+                    kind: ObjectKind::Peacekeeper,
                     cost: 50,
                     frames: 80,
                     requires: &[],

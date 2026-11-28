@@ -24,7 +24,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
     selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,    // Groupable - true (confirmed, Q0071)
+    groupable: true,
     sight_range: 8.0,   // SightRange 8 grid units
     max_hp: Some(70.0), // MaxHP 70
     armor: Armor {
@@ -54,7 +54,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             // units makes it the Ranged subtype (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal, // TargetDomain: Universal (ground and air)
-            target_type: TargetType::SingleTarget,  // TargetType: SingleTarget (confirmed, Q0071)
+            target_type: TargetType::SingleTarget,
             // Laser: one shot every 16 frames (12 damage per second before armor).
             damage: 12.0,
             range: 5.0,

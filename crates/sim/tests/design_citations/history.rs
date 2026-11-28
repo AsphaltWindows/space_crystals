@@ -1,0 +1,342 @@
+//! The history rule (`ARCHITECTURE.md > The design is the spec`, its Comments bullets): a comment or a doc quotes no
+//! design text and records no history.
+//!
+//! - **What is read**: a Rust file's comments and a markdown file's paragraphs, but not `docs/playtest/` (generated),
+//!   fenced code blocks or code spans (backticks). A block (consecutive comment lines, or a paragraph) is one text, its
+//!   lines joined, so that a quote or a code span wrapped across lines pairs up.
+//! - **What is forbidden**: a slice or phase name (`M5-T`, `slice Q`, `**(D)**`, `phase A5`); a design change number
+//!   (four digits, the first 0); a question number outside a `Placeholder (QNNNN point N)` mark; a `plan decision` or
+//!   risk, by name or id, and any reference to the Director's plan; a passage of three words or more in double quotes
+//!   (quote marks pair in order: the first with the second, and an odd one out is named too).
+
+use std::fs;
+use std::path::Path;
+
+use super::rule::prose;
+use super::{root, scanned_files};
+
+/// The text of a line in a block: a Rust line without its comment marker, a markdown line whole.
+fn line_text(line: &str, rust: bool) -> &str {
+    let line = line.trim();
+    if !rust {
+        return line;
+    }
+    let line = ["//!", "///", "//", "/*"]
+        .iter()
+        .find_map(|m| line.strip_prefix(m))
+        .unwrap_or(line);
+    let line = line.strip_suffix("*/").unwrap_or(line);
+    match line.strip_prefix('*') {
+        Some(rest) if !rest.starts_with('*') => rest.trim(),
+        _ => line.trim(),
+    }
+}
+
+/// Blank (with spaces, so that offsets stay) each code span of `text`, its backticks included, and each
+/// `Placeholder (QNNNN ...)` mark.
+fn blank_code_and_marks(text: &mut [u8]) {
+    let mut i = 0;
+    while let Some(open) = text[i..].iter().position(|&c| c == b'`').map(|n| i + n) {
+        let Some(close) = text[open + 1..].iter().position(|&c| c == b'`').map(|n| open + 1 + n) else {
+            break;
+        };
+        text[open..=close].fill(b' ');
+        i = close + 1;
+    }
+    let mark = b"Placeholder (Q";
+    let mut from = 0;
+    while let Some(at) = text[from..]
+        .windows(mark.len())
+        .position(|w| w == mark)
+        .map(|n| from + n)
+    {
+        let digits = &text[at + mark.len()..];
+        if digits.len() >= 4
+            && digits[..4].iter().all(u8::is_ascii_digit)
+            && let Some(close) = text[at..].iter().position(|&c| c == b')')
+        {
+            text[at..=at + close].fill(b' ');
+        }
+        from = at + mark.len();
+    }
+}
+
+fn is_word(c: u8) -> bool {
+    c.is_ascii_alphanumeric() || c == b'_'
+}
+
+/// The word tokens of `text`: maximal runs of ASCII letters, digits and `_`, as their offsets.
+fn tokens(text: &str) -> Vec<(usize, usize)> {
+    let bytes = text.as_bytes();
+    let mut found = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        if is_word(bytes[i]) {
+            let start = i;
+            while i < bytes.len() && is_word(bytes[i]) {
+                i += 1;
+            }
+            found.push((start, i));
+        } else {
+            i += 1;
+        }
+    }
+    found
+}
+
+/// A phase id, the whole of `word`: `A5`, `R3c`, `AQe2`, or two capitals and a digit at most (`CP`).
+fn is_phase_id(word: &str) -> bool {
+    let b = word.as_bytes();
+    let upper = b.iter().take(2).take_while(|c| c.is_ascii_uppercase()).count();
+    if upper == 0 {
+        return false;
+    }
+    if upper == 2 && (b.len() == 2 || (b.len() == 3 && b[2].is_ascii_digit())) {
+        return true;
+    }
+    let mut i = upper + usize::from(b.get(upper).is_some_and(u8::is_ascii_lowercase));
+    let digits = b[i..].iter().take_while(|c| c.is_ascii_digit()).count();
+    if digits == 0 {
+        return false;
+    }
+    i += digits;
+    i += usize::from(b.get(i).is_some_and(u8::is_ascii_lowercase));
+    i += usize::from(b.get(i).is_some_and(u8::is_ascii_digit));
+    i == b.len()
+}
+
+/// A slice's letter, the whole of `word`: one or two capitals and a digit at most.
+fn is_slice_letter(word: &str) -> bool {
+    let b = word.as_bytes();
+    let upper = b.iter().take_while(|c| c.is_ascii_uppercase()).count();
+    (1..=2).contains(&upper) && (b.len() == upper || (b.len() == upper + 1 && b[upper].is_ascii_digit()))
+}
+
+fn all_digits(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit())
+}
+
+/// Each mark of design text or history in `text` (code spans and `Placeholder` marks already blanked), as its offset
+/// and a description, in order.
+fn history_marks(text: &str) -> Vec<(usize, String)> {
+    const PLAN: &str = "a reference to the Director's plan";
+    let mut found: Vec<(usize, String)> = Vec::new();
+    let mut add = |at: usize, end: usize, what: &str| found.push((at, format!("{what} `{}`", &text[at..end])));
+    let toks = tokens(text);
+    let word = |k: usize| toks.get(k).map(|&(s, e)| &text[s..e]);
+    // The token after `k`, if one space apart, and where it ends.
+    let next_of = |k: usize| {
+        let &(s, _) = toks.get(k + 1)?;
+        (toks[k].1 + 1 == s && text.as_bytes()[s - 1] == b' ').then(|| (&text[s..toks[k + 1].1], toks[k + 1].1))
+    };
+    for (k, &(s, e)) in toks.iter().enumerate() {
+        let w = &text[s..e];
+        let next = next_of(k);
+        let next_word = next.map(|(n, _)| n);
+        let next_end = next.map_or(e, |(_, end)| end);
+        if w.strip_prefix('M').is_some_and(all_digits) {
+            if text[e..].starts_with('-') {
+                let tail = text[e + 1..].bytes().take_while(u8::is_ascii_alphanumeric).count();
+                if tail > 0 {
+                    add(s, e + 1 + tail, "a slice name");
+                }
+            }
+            if next_word == Some("plan") && k > 0 && word(k - 1) == Some("the") && next_of(k - 1).is_some() {
+                add(toks[k - 1].0, next_end, PLAN);
+            }
+        }
+        if matches!(w, "slice" | "Slice" | "slices" | "Slices") && next_word.is_some_and(is_slice_letter) {
+            add(s, next_end, "a slice name");
+        }
+        if matches!(w, "phase" | "Phase" | "phases" | "Phases") && next_word.is_some_and(is_phase_id) {
+            add(s, next_end, "a phase name");
+        }
+        if w.len() == 4 && w.starts_with('0') && all_digits(w) {
+            add(s, e, "a design change number");
+        }
+        if w.len() == 5 && w.starts_with('Q') && all_digits(&w[1..]) {
+            add(s, e, "a question number");
+        }
+        if matches!(w, "plan" | "Plan") && matches!(next_word, Some("decision" | "decisions")) {
+            add(s, next_end, "a plan decision");
+        }
+        if w.len() == 3 && (w.starts_with('D') || w.starts_with('T')) && all_digits(&w[1..]) {
+            add(s, e, "a plan decision id");
+        }
+        if matches!(w, "risk" | "Risk") && next_word.is_some_and(|n| n.starts_with('R') && all_digits(&n[1..])) {
+            add(s, next_end, "a plan risk id");
+        }
+        if matches!(w, "plan" | "Plan") {
+            let rest = text[e..].strip_prefix("'s").unwrap_or(&text[e..]);
+            if let Some(after) = rest.strip_prefix(' ')
+                && let Some(p) = ["acceptance", "§", "risk"].iter().find(|p| after.starts_with(**p))
+            {
+                add(s, text.len() - after.len() + p.len(), PLAN);
+            }
+        }
+        if matches!(w, "the" | "The") && text[e..].starts_with(" plan's") {
+            let after = e + " plan's".len();
+            if !text.as_bytes().get(after).is_some_and(|&c| is_word(c)) {
+                add(s, after, PLAN);
+            }
+        }
+    }
+    for (at, _) in text.match_indices("artifacts/director/") {
+        add(at, at + "artifacts/director/".len(), PLAN);
+    }
+    for (at, _) in text.match_indices("**(") {
+        let b = text.as_bytes();
+        if b.get(at + 3).is_some_and(u8::is_ascii_uppercase) && text[at + 4..].starts_with(")**") {
+            add(at, at + 7, "a slice's change mark");
+        }
+    }
+    let quote_marks: Vec<usize> = text.match_indices('"').map(|(i, _)| i).collect();
+    for pair in quote_marks.chunks(2) {
+        if let [open, close] = *pair {
+            let inside = &text[open + 1..close];
+            if inside
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|w| !w.is_empty())
+                .count()
+                >= 3
+            {
+                add(open, close + 1, "a quoted passage");
+            }
+        } else {
+            add(pair[0], pair[0] + 1, "an unpaired quote mark");
+        }
+    }
+    drop(add);
+    found.sort_by_key(|(at, _)| *at);
+    found
+}
+
+/// Each mark of design text or history in `text` (a Rust file's or a markdown file's), as its line (from 1) and a
+/// description.
+fn marks_in(text: &str, rust: bool) -> Vec<(usize, String)> {
+    let read = prose(text, rust);
+    let lines: Vec<&str> = read.lines().collect();
+    let mut found = Vec::new();
+    let mut fenced = false;
+    let mut k = 0;
+    while k < lines.len() {
+        if lines[k].trim().is_empty() {
+            k += 1;
+            continue;
+        }
+        // A block: the lines up to a blank one (code, or the paragraph's end), the lines of a fenced code block in a doc
+        // comment left out.
+        let mut joined = String::new();
+        let mut starts = Vec::new();
+        while k < lines.len() && !lines[k].trim().is_empty() {
+            let piece = line_text(lines[k], rust);
+            let fence = piece.trim_start().starts_with("```");
+            if !fenced && !fence {
+                if !joined.is_empty() {
+                    joined.push(' ');
+                }
+                starts.push((joined.len(), k + 1));
+                joined.push_str(piece);
+            }
+            fenced ^= fence;
+            k += 1;
+        }
+        let mut bytes = joined.into_bytes();
+        blank_code_and_marks(&mut bytes);
+        let joined = String::from_utf8(bytes).expect("blanking whole spans keeps UTF-8");
+        for (at, what) in history_marks(&joined) {
+            let line = starts
+                .iter()
+                .rev()
+                .find(|(start, _)| *start <= at)
+                .map_or(0, |&(_, line)| line);
+            found.push((line, what));
+        }
+    }
+    found
+}
+
+/// Each mark in the scanned files, as `file:line: what`.
+fn found_marks(root: &Path) -> Vec<String> {
+    let mut found = Vec::new();
+    for file in scanned_files(root) {
+        let rust = file.extension().is_some_and(|extension| extension == "rs");
+        if !rust && file.starts_with("docs/playtest") {
+            continue;
+        }
+        let text = fs::read_to_string(root.join(&file)).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
+        for (line, what) in marks_in(&text, rust) {
+            found.push(format!("{}:{line}: {what}", file.display()));
+        }
+    }
+    found
+}
+
+#[test]
+fn comments_quote_no_design_and_record_no_history() {
+    let found = found_marks(&root());
+    assert!(
+        found.is_empty(),
+        "{} marks of the design's text or of history in comments and docs: cite the design's location only, \
+         `path/file.md > Section`, and leave history to git (`ARCHITECTURE.md > The design is the spec`, Comments):\n{}",
+        found.len(),
+        found.join("\n")
+    );
+}
+
+/// The rule on texts of its own: one line of each kind is named with its line; code spans, fences and Placeholder
+/// marks are not read, and a quote or a code span wraps across lines.
+#[test]
+fn a_planted_history_mark_is_named_with_its_line() {
+    let found = |text, rust| -> Vec<String> {
+        marks_in(text, rust)
+            .into_iter()
+            .map(|(line, what)| format!("{line}: {what}"))
+            .collect()
+    };
+    let planted = r##"// A slice name M5-T, slices V and F, **(D)**, phase A5 and phase R3c.
+fn a() {} // Change 0499 and `0499`.
+/// Q0204 is open, `Q0204` is code, Placeholder (Q0204 point 3) is a mark.
+fn b() {}
+/// The plan decision, T78, D39 and risk R11, the plan's order, the M2 plan,
+/// Plan acceptance, Plan § 3, artifacts/director/plan.md.
+fn c() {}
+/// A quote "the design says
+/// so" wrapped, and `a code
+/// span` wrapped, "two words" and "not a quote".
+fn d() {}
+/// ```
+/// "a quote in a fence M5-T"
+/// ```
+"##;
+    let expected = [
+        "1: a slice name `M5-T`",
+        "1: a slice name `slices V`",
+        "1: a slice's change mark `**(D)**`",
+        "1: a phase name `phase A5`",
+        "1: a phase name `phase R3c`",
+        "2: a design change number `0499`",
+        "3: a question number `Q0204`",
+        "5: a plan decision `plan decision`",
+        "5: a plan decision id `T78`",
+        "5: a plan decision id `D39`",
+        "5: a plan risk id `risk R11`",
+        "5: a reference to the Director's plan `the plan's`",
+        "5: a reference to the Director's plan `the M2 plan`",
+        "6: a reference to the Director's plan `Plan acceptance`",
+        "6: a reference to the Director's plan `Plan §`",
+        "6: a reference to the Director's plan `artifacts/director/`",
+        "8: a quoted passage `\"the design says so\"`",
+        "10: a quoted passage `\"not a quote\"`",
+    ];
+    assert_eq!(found(planted, true), expected);
+    let doc = "Prose with Q0204, `Q0204` and \"a long enough quote\".\n```\nM5-T\n```\n\nNext 0499 paragraph.\n";
+    assert_eq!(
+        found(doc, false),
+        [
+            "1: a question number `Q0204`",
+            "1: a quoted passage `\"a long enough quote\"`",
+            "6: a design change number `0499`"
+        ]
+    );
+}

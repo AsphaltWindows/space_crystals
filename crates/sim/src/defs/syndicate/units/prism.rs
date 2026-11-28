@@ -47,8 +47,8 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
         turret: None,                       // Not listed
-        attack: None,                       // its "function, **for now, is only laser relay**"
-        tunnel_space_cost: Some(2),         // TunnelSpaceCost 2
+        attack: None,
+        tunnel_space_cost: Some(2), // TunnelSpaceCost 2
         // `systems/units.md > Air Collision`: the SeparationRadius must be larger than the unit's Silhouette, and the
         // Prism's isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is (the
         // Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).

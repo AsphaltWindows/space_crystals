@@ -41,7 +41,7 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
             drag_ratio: 0.1,
             turn_rate: 8.0 * PI / 180.0,
         },
-        turret: None, // "No turret (fires forward; it turns in place to aim)."
+        turret: None,
         attack: Some(AttackAttrs {
             // DoublyDisjointed: not homing, the missile flies to where the target was, so it can be dodged; it can
             // Attack Ground.

@@ -18,10 +18,10 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
     category: Category::Structure,
     // Size - 2x3 grid units (2 tall, 3 wide in the default orientation)
     footprint: Footprint::Tiles { w: 3, h: 2 },
-    selectable: true,    // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,  // Destructible - true
-    groupable: false, // Groupable - false (design change 0348 point 5: "Cults production buildings aren't groupable")
-    sight_range: 4.0, // SightRange - 4 grid units
+    selectable: true,   // `core/entities.md > Object Type > Selectable - true`
+    destructible: true, // Destructible - true
+    groupable: false,
+    sight_range: 4.0,    // SightRange - 4 grid units
     max_hp: Some(300.0), // MaxHP - 300
     armor: Armor {
         point: 1.0, // PointArmor - 1
@@ -87,7 +87,7 @@ pub(crate) const ARMORY_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(200),
     frames: 480,
-    start_hp: 0.1, // `> ConstructionHP Rule - applies`: "start at 10% of their maximum HP"
+    start_hp: 0.1, // `> ConstructionHP Rule - applies`
     builder_goes: BuilderGoes::Outside,
 };
 

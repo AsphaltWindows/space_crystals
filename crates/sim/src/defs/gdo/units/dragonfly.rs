@@ -44,7 +44,7 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
             deceleration: Some(0.6),
             max_centripetal_acceleration: 0.6,
         },
-        turret: None, // "No turret (fires forward)."
+        turret: None,
         attack: Some(AttackAttrs {
             // HeadDisjointed: a homing air-to-air missile.
             attack_type: AttackType::HeadDisjointed,

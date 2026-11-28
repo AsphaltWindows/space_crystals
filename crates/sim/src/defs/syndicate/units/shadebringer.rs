@@ -40,9 +40,9 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
             deceleration: Some(1.0),
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        turret: None,                       // "No attack and no turret."
-        attack: None,                       // AttackAttributes - none
-        tunnel_space_cost: Some(2),         // TunnelSpaceCost 2
+        turret: None,
+        attack: None,               // AttackAttributes - none
+        tunnel_space_cost: Some(2), // TunnelSpaceCost 2
         // Sludge and Cover each have their own, separate charge: Sludge's.
         tanks: &[SLUDGE_TANK],
         ..UnitDef::NONE
@@ -56,14 +56,14 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
 /// (toggle)`'s.
 pub(crate) const SLUDGE_TANK: TankDef = TankDef {
     lays: PatchKind::Sludge,
-    capacity: 100.0, // "Tanks: 100 each"
-    drain: 10.0,     // "drain 10 per second while on"
-    refill: 5.0,     // "refill 5 per second inside the network with a Vault"
-    life: 10.0,      // "each patch lasts X = 10 s"
-    width: 48.0,     // "trail width 48 su"
+    capacity: 100.0,
+    drain: 10.0,
+    refill: 5.0,
+    life: 10.0,
+    width: 48.0,
     slow: Some(SlowDef {
-        by: 0.4,    // "slowed by Y = 40%"
-        after: 2.0, // "for Z = 2 s after leaving it"
+        by: 0.4,
+        after: 2.0,
         // `> Sludge (toggle)`: infantry and non-hover vehicles that step into sludge are slowed, Mechs like vehicles,
         // Drill Units while on the surface (while on the ground: `patches::slows`). Not affected: hover units
         // (HoverVehicle, HoverCraft) and air units.

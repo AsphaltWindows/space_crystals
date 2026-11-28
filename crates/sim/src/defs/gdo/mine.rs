@@ -14,14 +14,14 @@ pub(crate) const MINE: ObjectDef = ObjectDef {
     name: "Mine",
     faction: Some(Faction::Gdo), // the GDO's Twister lays it
     category: Category::Mine,
-    footprint: Footprint::Silhouette { w: 16.0, h: 16.0 }, // "mine Size: a 16x16 su object, hidden underground"
-    selectable: true, // "it **can be selected** by its owner, like a unit" (design change 0426)
+    footprint: Footprint::Silhouette { w: 16.0, h: 16.0 },
+    selectable: true,
     // Enemies can attack and kill mines; one destroyed by damage doesn't explode.
     destructible: true,
-    groupable: true, // "Designer's placeholders: Unit Control 0, Groupable true, no commands in its panel yet."
+    groupable: true,
     // **Placeholder (not in the design: a mine's SightRange)**: 0, as a map resource's: it is hidden underground.
     sight_range: 0.0,
-    max_hp: Some(40.0), // "mine HP 40"
+    max_hp: Some(40.0),
     // **Placeholder (not in the design: a mine's armour)**: none.
     armor: Armor::NONE,
     needs_flat_ground: false,

@@ -62,8 +62,8 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
                 radius: 80.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
-            damage: 400.0, // "Damage **400** total over the circle"
-            range: 1.0,    // Range 1 grid unit
+            damage: 400.0,
+            range: 1.0, // Range 1 grid unit
             min_range: 0.0,
             // A fixed 24-frame fall (the dodge window), not built yet (`UnitDef::bomb_fall`); until then its bomb flies
             // as every projectile does, at a speed: **Placeholder (not in the design: a speed for the bomb)**, 64 su in

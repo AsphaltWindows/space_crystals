@@ -47,7 +47,7 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
             // DoublyDisjointed: the missile travels to where the target was at the end of Aiming, so targets can dodge;
             // it can also be fired at the ground.
             attack_type: AttackType::DoublyDisjointed,
-            target_domain: TargetDomain::Universal, // "TargetDomain: Universal (ground and air)"
+            target_domain: TargetDomain::Universal,
             // TargetType AoE: the missile bursts at the spot it flies to (`systems/combat.md > AoEDamage`; friendly
             // fire applies), and keeps the domain of what it was fired at: fired at an air unit it hits only air units;
             // fired at a ground unit or the ground, only ground (and underground) objects.

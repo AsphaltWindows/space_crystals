@@ -38,7 +38,7 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
             max_speed: 4.0,
             reverse_max_speed: 2.0,
         },
-        attack: None,               // "**No weapon** (as assumed)."
+        attack: None,
         unit_control_cost: Some(2), // UnitControlCost 2
         ..UnitDef::NONE
     }),

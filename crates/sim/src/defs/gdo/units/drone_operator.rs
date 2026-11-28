@@ -44,15 +44,15 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
             max_speed: 4.0,
         },
         rugged_terrain_defense_bonus: Some(0.5),
-        attack: None, // "The Drone Operator has **no weapon** of its own; its only offense is its drones."
+        attack: None,
         unit_control_cost: Some(1), // UnitControlCost 1
         // `> Drone Stock`.
         stock: Some(StockDef {
-            item: ObjectKind::OperatorDrone, // "launches a drone from its stock"
-            max: 1,                          // "holds a **maximum of 1** (changed from 3)"
-            start: 1,                        // "Starts with **1** drone when trained"
-            price: 50,                       // "**Build Drone** (hotkey **F**): 50 Space Crystals"
-            frames: 160,                     // "160 frames (10 s)"
+            item: ObjectKind::OperatorDrone,
+            max: 1,
+            start: 1,
+            price: 50,
+            frames: 160,
         }),
         ..UnitDef::NONE
     }),
@@ -66,9 +66,9 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
     kind: ObjectKind::OperatorDrone,
     name: "Drone",
     faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
-    category: Category::Unit,    // "a separate flying unit"
+    category: Category::Unit,
     footprint: Footprint::Silhouette { w: 24.0, h: 24.0 }, // Air unit 24x24
-    selectable: true,            // "the player clicks the drone (or uses its portrait) to fly it"
+    selectable: true,
     // The drone can be shot down.
     destructible: true,
     groupable: true,    // **Groupable true**
@@ -93,7 +93,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
             // The explosion targets ground units only (TargetDomain: Ground): the drone cannot attack air units.
             target_domain: TargetDomain::Ground,
             target_type: TargetType::AoE {
-                radius: 48.0 / SU_PER_GU, // AoERadius **48 su** (design change 0368: "the drone's explosion is AoE")
+                radius: 48.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
             damage: 150.0, // Damage **150** total
@@ -115,8 +115,8 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
         separation_radius: Some(32.0),
         // `> Drone limits — how a drone ends` and `> Placeholder stats`.
         tether: Some(TetherDef {
-            leash: 8.0,   // "**leash range 8 grid units**, measured **edge to edge** like ranges"
-            battery: 320, // "**battery 20 s** (320 frames)"
+            leash: 8.0,
+            battery: 320,
         }),
         ..UnitDef::NONE
     }),

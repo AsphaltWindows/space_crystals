@@ -81,7 +81,7 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
         }),
         // `> Produced at - Chop Shop`: its 3 Recruits are its Unit Control cost.
         unit_control_cost: Some(3),
-        deploy: None, // "Unlike the GDO's Artillery Rig it **never deploys**"
+        deploy: None,
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

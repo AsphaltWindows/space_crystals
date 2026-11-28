@@ -54,7 +54,7 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
         attack: Some(AttackAttrs {
             // AttackType FullyConnected (Ranged): a machine-gun type weapon.
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
-            target_domain: TargetDomain::Air, // "TargetDomain: **Air** (anti-air only)"
+            target_domain: TargetDomain::Air,
             // **Placeholder (not in the design: the Twister's TargetType)**: SingleTarget, a machine gun's (the
             // Seeker's and the Sparrow's).
             target_type: TargetType::SingleTarget,

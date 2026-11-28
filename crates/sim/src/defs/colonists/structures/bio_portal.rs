@@ -28,13 +28,13 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
         // are adjacent.
         symmetry: SymmetryType::AABB,
         build_radius_extension: 0, // none (see `defs/colonists.rs`)
-        power: 0,                  // none (plan decision T21)
+        power: 0,
         production: Some(ProductionDef {
             // `> Exit Behavior`: the two open sides are its A sides, and units leave in any direction through them (the
             // energy doorway at the centre): a half-circle of directions.
             exits: ExitRule::Centre(&[SideLetter::A]),
             recipes: &[Recipe {
-                kind: ObjectKind::SabreLegionnaire, // Produces: "Sabre Legionnaire: 100 Space Crystals, 160 frames"
+                kind: ObjectKind::SabreLegionnaire,
                 cost: 100,
                 frames: 160,
                 requires: &[],

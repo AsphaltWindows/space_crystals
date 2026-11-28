@@ -11,7 +11,7 @@ use super::*;
 #[test]
 fn refused_warp_ins_change_nothing() {
     let mut t = base().start();
-    t.debug_at(1, fund(P1, 249)); // one short of the Robo Portal's 250 (design change 0167)
+    t.debug_at(1, fund(P1, 249)); // one short of the Robo Portal's 250
     t.step();
     let robo = |objects: &[u32]| construction(objects, warp(RoboPortal));
     assert_rejected(&mut t, P1, robo(&[]), Reject::NoConstructor);

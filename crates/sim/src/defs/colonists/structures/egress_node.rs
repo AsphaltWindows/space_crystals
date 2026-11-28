@@ -23,9 +23,9 @@ pub(crate) const EGRESS_NODE: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA,      // SymmetryType - AAAA
-        build_radius_extension: 0,         // none (see `defs/colonists.rs`)
-        power: 0,                          // none (plan decision T21)
+        symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
+        build_radius_extension: 0,    // none (see `defs/colonists.rs`)
+        power: 0,
         drop_off: Some(DropOff::Anywhere), // `factions/colonists/economy.md > Egress Node > Drop Off`
         // `factions/colonists/structures/README.md > Tech Model`: the buildings have no TechPrerequisites.
         requires: &[],

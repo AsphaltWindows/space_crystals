@@ -59,8 +59,8 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
         worker: Some(WorkerDef {
             // `> Gathering > Space Crystals`
             crystals: LoadDef {
-                carry_capacity: 50,  // CarryCapacity: 50 Space Crystals per load
-                pick_up_ticks: 64,   // MiningDuration: 64 frames (4 seconds), design change 0294 (was 80)
+                carry_capacity: 50, // CarryCapacity: 50 Space Crystals per load
+                pick_up_ticks: 64,
                 drop_off_ticks: 64,  // DropOffDuration: 64 frames (4 seconds)
                 pick_up_reach: 8.0,  // MiningReach: 8 space units (placeholder)
                 drop_off_reach: 8.0, // DropOffReach: 8 space units, to the crystal hatch (placeholder)

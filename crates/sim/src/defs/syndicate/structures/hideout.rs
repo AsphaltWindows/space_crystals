@@ -40,15 +40,15 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
             recipes: &[
                 Recipe {
                     kind: ObjectKind::Agent,
-                    cost: 100,   // "Agent: 100 Space Crystals"
-                    frames: 240, // "240 frames (15 seconds)"
+                    cost: 100,
+                    frames: 240,
                     requires: &[],
                     supplies: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Guard,
-                    cost: 125,   // "Guard: 125 Space Crystals"
-                    frames: 120, // "120 frames (7.5 seconds)"
+                    cost: 125,
+                    frames: 120,
                     // Unit Prerequisite: the player owns at least one Optics Lab.
                     requires: &[ObjectKind::OpticsLab],
                     supplies: 0,
