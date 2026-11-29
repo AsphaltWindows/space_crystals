@@ -3383,6 +3383,15 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
 
 ## In progress
 
+- **After M6** (the user, 2026-11-29, asked what follows M6: "2 then 3", the three refactors and then the playtest prep; and for the perf A/B's slowdown, "Before m7 after refactors"). In order:
+  1. **The three refactors** that `x4-mechanics-audit.md` left for after M6, each behaviour-preserving, no golden re-blessed:
+     - **RT** (Opus, 80 calls, `m6-briefs/rt-refactor-mode-toggle.md`): one `ModeToggle` for the Riot Shield and Weapon Conversion (`systems/mechanics/modes.md > Archetype: Toggle (a mode switch)`). Running.
+     - **RP** (Opus, 70 calls, `m6-briefs/rp-refactor-one-pool.md`): one pool type for the Cults' energy and the Shadebringer's tank (`systems/mechanics/energy_and_effects.md > Energy pools`, `> Drain toggle`). Running, beside RT; both edit `Object`, each its own fields.
+     - **RG**: one sim model for the ground fields (`systems/mechanics/energy_and_effects.md > Ground fields`): the Shroud's clouds and the patches, a shared "centre in field" lookup and a `FieldDef` table, the client's one visibility rule kept in one place for Q0228's answer. After RP (both touch `patches.rs`).
+  2. **PI**, the perf bisect and fix (In progress > The Director's checks owed).
+  3. **The playtest prep** (Later > Playtest prep): the defs and the `tuning/` modules load from data files, reloaded while the game runs.
+  4. Then **M7**: the Colonists' and the Cults' remaining content (with MH and the Lancer, 0521, 0522, 0524), planned by a spike first.
+
 - **The Director's checks owed** (2026-11-29): **done in part** (14:16, a quiet machine). Master's perf binary is stored (`target/perf/c7a3b101`). Its A/B against `f0fd82ff` (2026-11-28; `perfab.sh` on CPU 2): master is slower in every case read, by about 6 to 7% (7 rounds: `movement_perf` 500 units +7.2%, `behaviours_perf` +6.3%, `structures_perf` +5.9%; 3 rounds: `vehicles_perf` +4 to +7%, `air_perf`'s 40 Sparrows +13.9% of 0.055 ms). `mines_perf` and `smoke_perf` read 0.0000: the parser misses their format. 44 commits changed the sim in between, among them whole mechanics (the underground layer, mines, smoke blocking sight, the Specter, deploys, the Bastion) and the one `Object` constructor. **Queued: PI**, a perf bisect over those commits (perf binaries at about five points) and a profile of the costliest step, looking for per-tick passes that cost when no object uses them; and the parser's two missed formats.
 - **Before M6's slices resume** (the user, 2026-11-28: "Split out the sim tests. Do the refactor. Notify me when these are done before resuming the M6 slices"). In this order:
   1. **Finish the round in flight: done** (below): A5, A6, AQe, AQe2, CP and CP2 are merged. CP's QA pass (CPqa) waits for the panel refactor, which changes the panels it would shoot.
