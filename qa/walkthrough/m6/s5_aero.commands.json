@@ -156,5 +156,31 @@
     }
    }
   }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetTier": {
+     "id": 18,
+     "tier": 3
+    }
+   }
+  }
+ },
+ {
+  "tick": 400,
+  "player": 1,
+  "command": {
+   "Tunnel": {
+    "tunnel": 18,
+    "command": {
+     "Eject": {
+      "kind": "Phantom"
+     }
+    }
+   }
+  }
  }
 ]

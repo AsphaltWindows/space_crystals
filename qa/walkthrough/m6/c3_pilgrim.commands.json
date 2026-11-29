@@ -96,7 +96,7 @@
      "at": {
       "Tile": [
        20,
-       3
+       7
       ]
      }
     }
@@ -113,8 +113,8 @@
      "owner": 1,
      "at": {
       "Point": [
-       1050,
-       420
+       1310,
+       220
       ]
      }
     }
@@ -131,8 +131,8 @@
      "owner": 1,
      "at": {
       "Point": [
-       1090,
-       420
+       1310,
+       280
       ]
      }
     }
@@ -145,11 +145,11 @@
   "command": {
    "Order": {
     "units": [
-     31,
-     32
+     34,
+     35
     ],
     "kind": {
-     "Enter": 29
+     "Enter": 32
     },
     "queue": false
    }
@@ -165,26 +165,8 @@
      "owner": 1,
      "at": {
       "Point": [
-       1320,
-       600
-      ]
-     }
-    }
-   }
-  }
- },
- {
-  "tick": 1,
-  "player": 1,
-  "command": {
-   "Debug": {
-    "Spawn": {
-     "kind": "Militant",
-     "owner": 1,
-     "at": {
-      "Point": [
-       1260,
-       660
+       1100,
+       640
       ]
      }
     }
@@ -202,7 +184,7 @@
      "at": {
       "Point": [
        1300,
-       660
+       350
       ]
      }
     }
@@ -219,8 +201,26 @@
      "owner": 1,
      "at": {
       "Point": [
-       1340,
-       660
+       1330,
+       350
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Militant",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1360,
+       350
       ]
      }
     }
@@ -233,12 +233,27 @@
   "command": {
    "Order": {
     "units": [
-     34,
-     35,
      36
     ],
     "kind": {
-     "Enter": 33
+     "Land": 32
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 222,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     37,
+     38,
+     39
+    ],
+    "kind": {
+     "Enter": 36
     },
     "queue": false
    }

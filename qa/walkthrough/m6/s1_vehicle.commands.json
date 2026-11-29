@@ -48,5 +48,19 @@
     }
    }
   }
+ },
+ {
+  "tick": 300,
+  "player": 1,
+  "command": {
+   "Tunnel": {
+    "tunnel": 18,
+    "command": {
+     "Eject": {
+      "kind": "AssaultBike"
+     }
+    }
+   }
+  }
  }
 ]

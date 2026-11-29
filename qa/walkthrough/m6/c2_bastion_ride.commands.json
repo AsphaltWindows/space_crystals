@@ -41,8 +41,8 @@
      "owner": 1,
      "at": {
       "Point": [
-       1120,
-       450
+       1100,
+       400
       ]
      }
     }
@@ -59,8 +59,8 @@
      "owner": 1,
      "at": {
       "Point": [
-       1120,
-       520
+       1100,
+       470
       ]
      }
     }
@@ -77,8 +77,8 @@
      "owner": 1,
      "at": {
       "Point": [
-       1150,
-       520
+       1130,
+       470
       ]
      }
     }
@@ -95,8 +95,8 @@
      "owner": 1,
      "at": {
       "Point": [
-       1180,
-       520
+       1160,
+       470
       ]
      }
     }
@@ -113,56 +113,11 @@
      "owner": 1,
      "at": {
       "Point": [
-       1210,
-       520
+       1190,
+       470
       ]
      }
     }
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     28
-    ],
-    "kind": {
-     "Enter": 27
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     29
-    ],
-    "kind": {
-     "Enter": 27
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     30
-    ],
-    "kind": {
-     "Enter": 27
-    },
-    "queue": false
    }
   }
  },
@@ -175,14 +130,59 @@
      31
     ],
     "kind": {
-     "Enter": 27
+     "Enter": 30
     },
     "queue": false
    }
   }
  },
  {
-  "tick": 1,
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     32
+    ],
+    "kind": {
+     "Enter": 30
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     33
+    ],
+    "kind": {
+     "Enter": 30
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     34
+    ],
+    "kind": {
+     "Enter": 30
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 225,
   "player": 1,
   "command": {
    "Debug": {
@@ -191,8 +191,8 @@
      "owner": 2,
      "at": {
       "Point": [
-       1400,
-       450
+       1250,
+       640
       ]
      }
     }
@@ -200,7 +200,7 @@
   }
  },
  {
-  "tick": 1,
+  "tick": 225,
   "player": 1,
   "command": {
    "Debug": {
@@ -209,8 +209,8 @@
      "owner": 2,
      "at": {
       "Point": [
-       1400,
-       520
+       1300,
+       660
       ]
      }
     }
@@ -229,18 +229,18 @@
   }
  },
  {
-  "tick": 150,
+  "tick": 200,
   "player": 1,
   "command": {
    "Order": {
     "units": [
-     27
+     30
     ],
     "kind": {
      "Move": {
       "Point": [
-       1000,
-       450
+       1450,
+       400
       ]
      }
     },

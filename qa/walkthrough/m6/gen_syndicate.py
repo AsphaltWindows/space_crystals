@@ -37,13 +37,31 @@ def sc(name):
     global CY
     s = Scene(name)
     CY = 640 if name.startswith("c") else 512
-    s.n = 27 if CY == 640 else 25
+    s.n = 30 if CY == 640 else 25  # the map's and both starts' objects come first
     s.do(1, 1, {"Debug": {"SetResources": {"player": 2, "crystals": 5000, "supplies": 50, "alloys": 0, "essence": 0, "flux": 0}}})
     return s
 
 
 def mv(s, tick, units, x, y, player=1):
     s.order(tick, units, {"Move": {"Point": [x, y]}}, player)
+
+
+def away(s, tick):
+    """Moves the cursor off the subject, onto open ground left of the bottom of the view."""
+    s.inp.append({"tick": tick, "cursor": [300, 520]})
+
+
+TUNNEL = 18  # the Syndicate's starting Tunnel
+
+
+def eject(s, tick, kind):
+    """The Vehicle and Aerospace Assemblies train into the Tunnel Network: a unit comes out by a Tunnel's Eject."""
+    s.do(tick, 1, {"Tunnel": {"tunnel": TUNNEL, "command": {"Eject": {"kind": kind}}}})
+
+
+def tier3(s):
+    """Air units leave the network only by a Tier 3 Tunnel's air doors (crates/sim/src/network.rs)."""
+    s.do(1, 1, {"Debug": {"SetTier": {"id": TUNNEL, "tier": 3}}})
 
 
 def pk(s, x, y, owner=2):
@@ -53,16 +71,17 @@ def pk(s, x, y, owner=2):
 # s1: the Vehicle Assembly trains an Assault Bike (its W, E, R greyed without a Vault, Optics Lab, Forge)
 s = sc("s1_vehicle")
 s.build("VehicleAssembly", 4, 3)
-s.click(2, *cen(4, 3, 3, 3)); s.key(8, "Q")
+s.click(2, *cen(4, 3, 3, 3)); away(s, 4); s.key(8, "Q")
+eject(s, 300, "AssaultBike")
 s.write()
 
 # s2: the Laser Battery, mobile (R Deploy) then deployed, firing on a Peacekeeper that walks up
 s = sc("s2_laser")
 lb = s.spawn("LaserBattery", 600, 500)
-e = pk(s, 1300, 500)
+e = pk(s, 1900, 500)
 s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})
-s.click(2, 600, 500); s.key(100, "R")
-mv(s, 300, [e], 1000, 500, 2)
+s.click(2, 600, 500); away(s, 4); s.key(100, "R")
+mv(s, 300, [e], 1600, 500, 2)
 s.write()
 
 # s3: the Shadebringer's Sludge (R) trail and Cover (F)
@@ -81,6 +100,7 @@ s.build("VehicleAssembly", 4, 3)
 s.build("Vault", 8, 3)
 s.build("NullChamber", 4, 7)
 s.click(2, *cen(4, 3, 3, 3)); s.key(6, "W")
+eject(s, 400, "Shadebringer")
 s.click(30, *cen(8, 3, 2, 2))
 s.click(50, *cen(4, 7, 2, 2))
 s.write()
@@ -89,7 +109,9 @@ s.write()
 s = sc("s5_aero")
 for k, x, y in [("Hideout", 1, 3), ("OpticsLab", 1, 7), ("ChemicalPlant", 4, 7), ("VehicleAssembly", 4, 3), ("Forge", 8, 3), ("Vault", 8, 7), ("AerospaceAssembly", 12, 3)]:
     s.build(k, x, y)
-s.click(2, *cen(8, 3, 2, 2)); s.click(20, *cen(12, 3, 3, 3)); s.key(24, "Q")
+tier3(s)
+s.click(2, *cen(8, 3, 2, 2)); s.click(20, *cen(12, 3, 3, 3)); away(s, 22); s.key(24, "Q")
+eject(s, 400, "Phantom")
 s.write()
 
 # s6: the Subterranean Transport loads three Guards, burrows (R), surfaces (R) and unloads (F)
@@ -104,7 +126,9 @@ s.write()
 s = sc("s7_orbital")
 for k, x, y in [("Hideout", 1, 3), ("OpticsLab", 1, 7), ("ChemicalPlant", 4, 7), ("VehicleAssembly", 4, 3), ("Forge", 8, 3), ("AerospaceAssembly", 12, 3), ("OrbitalCommand", 8, 7)]:
     s.build(k, x, y)
-s.click(2, *cen(12, 3, 3, 3)); s.key(6, "E")
+tier3(s)
+s.click(2, *cen(12, 3, 3, 3)); away(s, 4); s.key(6, "E")
+eject(s, 500, "Prism")
 s.write()
 s = sc("s7b_prism")
 p = s.spawn("Prism", 700, 500)
@@ -132,29 +156,31 @@ s.write()
 # ---- the Cults (player 1 Cults, player 2 GDO) ----
 # c1: the Chop Shop's R greyed without a Machine Shop; c1b: the Bastion built beside one
 s = sc("c1_bastion_req")
+# Recruits go in by the entrance, side B, the east side unturned (crates/sim/src/defs/cults/structures/chop_shop.rs)
 cs = s.build("ChopShop", 4, 3)
-s.order(2, [s.spawn("Recruit", 1050 + 40 * i, 420) for i in range(2)], {"Enter": cs})
-s.click(100, *cen(4, 3, 3, 3)); s.key(120, "Q")
+s.order(2, [s.spawn("Recruit", 1260, 240 + 60 * i) for i in range(2)], {"Enter": cs})
+s.click(100, *cen(4, 3, 3, 3)); away(s, 102); s.key(120, "Q")
 s.write()
 s = sc("c1b_bastion_built")
 ids = {}
-for k, x, y in [("Armory", 1, 3), ("ChopShop", 4, 3), ("MachineShop", 8, 3), ("Temple", 12, 3)]:
+for k, x, y in [("Armory", 1, 3), ("ChopShop", 4, 3), ("MachineShop", 8, 7), ("Temple", 12, 3)]:
     ids[k] = s.build(k, x, y)
-s.order(2, [s.spawn("Recruit", 1050 + 40 * i, 420) for i in range(4)], {"Enter": ids["ChopShop"]})
-s.click(100, *cen(4, 3, 3, 3)); s.key(120, "Q"); s.key(124, "R")
+s.order(2, [s.spawn("Recruit", 1260, 220 + 50 * i) for i in range(4)], {"Enter": ids["ChopShop"]})
+s.click(100, *cen(4, 3, 3, 3)); away(s, 102); s.key(120, "Q"); s.key(124, "R")
 s.write()
 
 # c2: the Bastion's riders firing on the move, F Eject All; c2b: destroyed, its riders out alive
 s = sc("c2_bastion_ride")
-b = s.spawn("Bastion", 500, 450)
-r = [s.spawn("Militant", 500 + 30 * i, 520) for i in range(4)]
+b = s.spawn("Bastion", 1100, 400)
+r = [s.spawn("Militant", 1100 + 30 * i, 470) for i in range(4)]
 for x in r:
     s.order(2, [x], {"Enter": b})
-es = [pk(s, 1400, 450), pk(s, 1400, 520)]
+# The Peacekeepers come once it moves: there from the start, the riders would kill them before it set out
+es = [s.spawn("Peacekeeper", 1250, 640, 2, 225), s.spawn("Peacekeeper", 1300, 660, 2, 225)]
 s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})
-mv(s, 150, [b], 1000, 450)
-s.click(100, 500, 450)
-s.click(300, 1000, 450); s.key(302, "F")
+s.click(100, 1100, 400); away(s, 102)
+mv(s, 200, [b], 1450, 400)
+s.key(302, "F")
 s.write()
 s = sc("c2b_bastion_dies")
 b = s.spawn("Bastion", 700, 450)
@@ -162,21 +188,27 @@ r = [s.spawn("Militant", 700 + 30 * i, 520) for i in range(3)]
 for x in r:
     s.order(2, [x], {"Enter": b})
 es = [s.spawn("Rocketman", 1000 + 40 * i, 400 + 40 * i, 2) for i in range(4)]
+# No auto-targeting: the riders would kill the Rocketmen before they could destroy it
+s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": False}}})
 for x in es:
-    s.order(150, [x], {"Attack": b}, 2)
+    s.order(100, [x], {"Attack": b}, 2)
 s.write()
+
+PILGRIM_DOCKED = (1232, 256)
 
 # c3: the Pilgrim and the Airstrip: the Airstrip trains a Pilgrim (Q, W); a Pilgrim carries units and drops them
 s = sc("c3_pilgrim")
 ids = {}
-for k, x, y in [("Armory", 1, 3), ("ChopShop", 1, 7), ("Airstrip", 4, 3), ("ScrapHangar", 8, 3)]:
+for k, x, y in [("Armory", 1, 3), ("ChopShop", 1, 7), ("Airstrip", 4, 3), ("ScrapHangar", 8, 7)]:
     ids[k] = s.build(k, x, y)
-s.order(2, [s.spawn("Recruit", 1050 + 40 * i, 420) for i in range(2)], {"Enter": ids["Airstrip"]})
-s.click(100, *cen(4, 3, 3, 3)); s.key(120, "Q"); s.key(124, "W")
-pg = s.spawn("Pilgrim", 700, 600)
-m = [s.spawn("Militant", 640 + 40 * i, 660) for i in range(3)]
-s.order(2, m, {"Enter": pg})
-s.click(300, 700, 600); s.key(302, "R"); s.click(304, 1300, 600)
+s.order(2, [s.spawn("Recruit", 1310, 220 + 60 * i) for i in range(2)], {"Enter": ids["Airstrip"]})
+s.click(100, *cen(4, 3, 3, 3)); away(s, 102); s.key(120, "Q"); s.key(124, "W")
+pg = s.spawn("Pilgrim", 1100, 640)
+m = [s.spawn("Militant", 1300 + 30 * i, 350) for i in range(3)]
+# Units board a Pilgrim only while it is docked on an Airstrip (crates/sim/tests/pilgrim_docked/main.rs)
+s.order(2, [pg], {"Land": ids["Airstrip"]})
+s.order(222, m, {"Enter": pg})
+s.click(296, *PILGRIM_DOCKED); away(s, 298); s.key(302, "R"); s.click(304, 1150, 560); away(s, 306)
 s.write()
 
 # c4: the Disciple's Shroud (R) and Mirage (F)
@@ -193,7 +225,7 @@ s.write()
 s = sc("c5_prayer")
 pm = s.spawn("PrayerMobile", 600, 500)
 m = [s.spawn("Militant", 600 + 40 * i, 580) for i in range(3)]
-e = [pk(s, 1100, 500), pk(s, 1100, 560)]
-s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})
-s.click(2, 600, 500); s.key(5, "R")
+# Inspire costs more energy than the vehicle starts with: R once it has regenerated
+# (crates/sim/src/defs/cults/units/prayer_mobile.rs)
+s.click(2, 600, 500); away(s, 4); s.key(810, "R")
 s.write()

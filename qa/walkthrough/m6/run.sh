@@ -79,13 +79,13 @@ run g11_supply --factions gdo,gdo -- 5:01-tower 400:02-chopper 700:03-run 900:04
 # s7_orbital:    01-panel the Aerospace Assembly's E Train Prism; 02-prism the Prism launched; s7b_prism: 01-panel Thrust; 02-thrust the Prism thrusting
 # s8_relay:      01-locked the Batteries' Relay lines to the Prism; 02-fire the Relayed beams on the Peacekeepers
 # s9_specter:    01-panel the Specter's panel; 02-run the bombing run's bombs; 03-after
-run s1_vehicle --factions syndicate,gdo -- 6:01-panel 10:02-bike 900:03-out
+run s1_vehicle --factions syndicate,gdo -- 6:01-panel 10:02-bike 420:03-out
 run s2_laser --factions syndicate,gdo -- 6:01-panel 130:02-deployed 400:03-fire
 run s3_shade --factions syndicate,gdo -- 8:01-panel 60:02-sludge 220:03-cover
-run s4_null_vault --factions syndicate,gdo -- 10:01-panel 35:02-vault 55:03-null 900:04-out
-run s5_aero --factions syndicate,gdo -- 8:01-forge 30:02-panel 500:03-doors 900:04-phantom
+run s4_null_vault --factions syndicate,gdo -- 10:01-panel 35:02-vault 55:03-null 480:04-out
+run s5_aero --factions syndicate,gdo -- 8:01-forge 30:02-panel 408:03-doors 500:04-phantom
 run s6_transport --factions syndicate,gdo -- 180:01-loaded 260:02-burrowed 380:03-surfacing 450:04-unloaded
-run s7_orbital --factions syndicate,gdo -- 10:01-panel 1200:02-prism
+run s7_orbital --factions syndicate,gdo -- 10:01-panel 600:02-prism
 run s7b_prism --factions syndicate,gdo -- 8:01-panel 140:02-thrust
 run s8_relay --factions syndicate,gdo -- 30:01-locked 330:02-fire
 run s9_specter --factions syndicate,gdo -- 10:01-panel 90:02-run 200:03-after
@@ -102,7 +102,7 @@ run c1_bastion_req --factions cults,gdo -- 125:01-greyed
 run c1b_bastion_built --factions cults,gdo -- 125:01-menu 130:02-queued
 run c2_bastion_ride --factions cults,gdo -- 110:01-selected 250:02-fire 310:03-eject
 run c2b_bastion_dies --factions cults,gdo -- 140:01-attack 500:02-out
-run c3_pilgrim --factions cults,gdo -- 125:01-panel 130:02-pilgrim 290:03-loaded 420:04-drop
+run c3_pilgrim --factions cults,gdo -- 125:01-panel 130:02-pilgrim 300:03-loaded 420:04-drop
 run c4_disciple --factions cults,gdo -- 10:01-shroud 210:02-mirage
-run c5_prayer --factions cults,gdo -- 8:01-panel 60:02-inspire
+run c5_prayer --factions cults,gdo -- 8:01-panel 830:02-inspire
 echo "the screenshots are in $out"

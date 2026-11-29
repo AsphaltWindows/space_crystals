@@ -109,10 +109,10 @@
   "command": {
    "Order": {
     "units": [
-     28
+     31
     ],
     "kind": {
-     "Enter": 27
+     "Enter": 30
     },
     "queue": false
    }
@@ -124,10 +124,10 @@
   "command": {
    "Order": {
     "units": [
-     29
+     32
     ],
     "kind": {
-     "Enter": 27
+     "Enter": 30
     },
     "queue": false
    }
@@ -139,10 +139,10 @@
   "command": {
    "Order": {
     "units": [
-     30
+     33
     ],
     "kind": {
-     "Enter": 27
+     "Enter": 30
     },
     "queue": false
    }
@@ -221,52 +221,18 @@
   }
  },
  {
-  "tick": 150,
-  "player": 2,
+  "tick": 1,
+  "player": 1,
   "command": {
-   "Order": {
-    "units": [
-     31
-    ],
-    "kind": {
-     "Attack": 27
-    },
-    "queue": false
+   "Debug": {
+    "SetAutoTargeting": {
+     "on": false
+    }
    }
   }
  },
  {
-  "tick": 150,
-  "player": 2,
-  "command": {
-   "Order": {
-    "units": [
-     32
-    ],
-    "kind": {
-     "Attack": 27
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 150,
-  "player": 2,
-  "command": {
-   "Order": {
-    "units": [
-     33
-    ],
-    "kind": {
-     "Attack": 27
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 150,
+  "tick": 100,
   "player": 2,
   "command": {
    "Order": {
@@ -274,7 +240,52 @@
      34
     ],
     "kind": {
-     "Attack": 27
+     "Attack": 30
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 100,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
+     35
+    ],
+    "kind": {
+     "Attack": 30
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 100,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
+     36
+    ],
+    "kind": {
+     "Attack": 30
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 100,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
+     37
+    ],
+    "kind": {
+     "Attack": 30
     },
     "queue": false
    }
