@@ -7,7 +7,15 @@ M6's walkthrough is `qa/walkthrough/m6/run.sh`, with two generators: `gen_gdo.py
 - **The earlier shots:** MQb1's in `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/m6mqb1/`, MQb1b's in `.../scratchpad/m6mqb1b/`.
 
 ## Start
-Your worktree is fresh from master. Take the walkthrough's branch with `git reset --hard <the branch the Director names in your prompt>`: that is master plus the walkthrough's commits.
+Your worktree is fresh from master, which has the walkthrough so far.
+
+## How to work: diagnose by the sim, then shoot
+- **A screenshot shows that something is wrong, rarely why.** Before re-shooting a scene, find out what the sim does with its commands:
+  - write a throwaway test, not committed, that feeds the scene's `*.commands.json` to a `TestSim` on the scene's map;
+  - print the objects that matter at the line's ticks: ids, kinds, owners, positions, orders, HP, cargo;
+  - the sim's own tests and goldens for the same feature show a setup that works: compare them with the scene.
+- **The faults found so far were all the scenes':** wrong object ids, the wrong order (Load where the units must Enter), targets that died too early, the cursor over the subject.
+- **Then fix the scene,** run it, and look at the shots.
 
 ## What is done
 - **Seven scenes show their lines:**
@@ -57,10 +65,10 @@ Your worktree is fresh from master. Take the walkthrough's branch with `git rese
 - If the budget message comes before the end, amend what you have and list what is left.
 
 ## Running beside you
-- **MQb3b** (the Syndicate's and the Cults' scenes): `gen_syndicate.py` and the lines at the end of `run.sh`. Keep your edits to `gen_gdo.py` and the GDO's lines of `run.sh`.
+- **MQb4** (the Syndicate's and the Cults' scenes): `gen_syndicate.py` and the lines at the end of `run.sh`. Keep your edits to `gen_gdo.py` and the GDO's lines of `run.sh`.
 
 ## Don't
-- **The sim:** don't change it.
+- **The sim:** don't change it. Don't commit the throwaway tests.
 - Don't edit anything under `artifacts/`. Don't run the full test suite.
 - Don't leave cargo runs or game processes going when you report.
 

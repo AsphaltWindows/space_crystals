@@ -36,7 +36,7 @@ Design change 0505 (`artifacts/designer/changes/0505-deploy-footprint-blocks-dur
 - Commit as each part goes green, and amend as you go. If the budget message comes before the end, amend what you have, marked WIP.
 
 ## Running beside you
-Named by the Director at launch.
+- **SQ2**, finishing the stock purchases: `crate::stock`, `sim/drones.rs`, `sim/removal.rs`, the gate's orders and the client's panels. Keep out of them.
 
 ## Don't
 - **The deploy's rules:** the footprint blocking from the switch's start is as the design has it. Don't change who it blocks, or when.
