@@ -47,7 +47,8 @@ Design change 0514 (`artifacts/designer/changes/0514-unarmed-specter-no-tunnel-t
 - Commit as each part goes green, and amend as you go. If the budget message comes before the end, amend what you have, marked WIP.
 
 ## Running beside you
-Named by the Director at launch.
+- **GO**, a glider's steering toward its target: `crates/sim/src/movement/glider.rs` and its tests, three goldens with air strikes (`cults_air`, `gdo_defense`, `syndicate_air`), and the ignored `a_target_inside_its_turning_circle_is_bombed` in `crates/sim/tests/air_doors/specter.rs`. Keep out of them; in `specter.rs`, edit only the tests your goal names. If your change moves one of those three goldens, say so rather than re-blessing it.
+- **The Director's gate** on VE (a vehicle's Enter into a Tunnel: `crates/sim/src/sim/network/entries.rs`).
 
 ## Don't
 - **As built:** the re-arm with a Tier 3 Tunnel, the eject with no Vault, and the Out of ammo rule after a bomb.

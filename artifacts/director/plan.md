@@ -3236,7 +3236,7 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
   - **A spot taken before it surfaces there:** the Surface is checked again when it starts. If refused, the search runs again from where the unit stands, to the next spot further on. It always ends, since each spot is a tile closer on the route.
   - **Tests** (`sim/tests/transport/surfacing.rs`, in `sim_air`): `an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_drives_in`, `a_spot_taken_before_it_surfaces_there_sends_it_on_to_the_next_one`, `an_enter_with_no_spot_to_surface_on_the_way_is_dropped_and_it_stays_underground`.
   - No new state, and no golden or `sc_ai` row moved. The placeholder in `underground.rs` is gone.
-  - **Found:** a Transport that reached Side A sideways failed its Enter (`EnterFailed`): **VE** looks into it.
+  - **Found:** a Transport that reached Side A sideways failed its Enter (`EnterFailed`): fixed by **VE** (`c5ca3cc3`).
 - **IA (`ea93d11b`, 2026-11-29): Inspire's attack speed for every own infantry unit, borrowed attacks too (0515).** Opus, 37 tool calls of 35. The Director ran its last checks in the gate and rewrapped two doc comments.
   - **Who:** `BuffEffect::Inspire { speed_percent }`, with no list of kinds.
     - `buffs::attack_speed(o)` gives the factor to any infantry unit that holds the buff, read from its def (`UnitBase::is_infantry`).
@@ -3250,6 +3250,20 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - `tests/garrison/fire.rs` (in `sim_air`): `an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_ends`, a shot every 6 ticks while the buff lasts, then every 8.
     - `a_recruit_inside_fires_the_militants_attack_unchanged` still pins the Augmentations' case.
   - **No new state,** and no golden or `sc_ai` row moved. Its gate on `7efaebf2` had 3581 passed and one failure, master's citation test, fixed in `cc40f48a`.
+- **VE (`c5ca3cc3`, 2026-11-29): a vehicle goes into a Tunnel from any side.** Opus, 62 tool calls of 45 + 15. It came from TE's finding. Clippy and the rest of the gate passed in a stack with GO.
+  - **Found, by tests first:**
+    - Head on and from behind, every mover went in.
+    - Along the Tunnel's face, the surfaced Transport failed from both ends, and the Assault Bike from the west. It stopped sideways at the walk's goal, its box (length − width) / 2 = 12 su short of the wall, beyond the 8 su reach.
+    - The Shadebringer's gap is 8 su, so it got in.
+  - **The fix** (`arrive_at_entry`, `sim/network/entries.rs`):
+    - The reach test takes the deeper of two boxes: the box as it lies, and the box facing the wall (the larger of their half-extents in each axis).
+    - So a vehicle that stops sideways at the walk's goal is in, as one that drove up facing the wall is. A sideways vehicle counts as in up to (length − width) / 2 farther from the wall.
+    - Movement and the planner are unchanged. Aiming the walk deeper sent the size class 2 Transport off course, since the planner only roughly clamps its goal.
+  - **Tests:** `tests/tunnel_network/sides.rs`, `every_mover_goes_in_from_every_side`.
+    - The movers: the Shadebringer, the surfaced Transport, the Assault Bike and a Guard.
+    - The approaches: head on, along the face from the west and from the east, and from behind.
+    - TE's west-side case is the along-the-face failure.
+  - **The golden:** `syndicate_transport` was re-blessed: its Transport goes in at tick 1110, not 1112, before it has fully turned to face the wall. No state was added, and no `sc_ai` row moved.
 
 ## In progress
 
@@ -3357,10 +3371,10 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - **SM** merged (`aada717f`) and **DS** merged (`e1c52d5a`): their Built entries.
     - **SU** (0510, the unarmed Specter's Attack Ground and its eject with no Vault): running.
     - **TE** (0511, a burrowed Transport's Enter where it can't surface): running.
-    - **GO** (Opus, budget 45 + 25, running; `m6-briefs/go-glider-loops-round.md`), the walkthrough's bug: a glider whose target lies inside its turning circle keeps its max speed and loops round.
+    - **GO** (Opus, budget 45 + 25 + 18 + 14, running; `m6-briefs/go-glider-loops-round.md`), the walkthrough's bug: a glider whose target lies inside its turning circle keeps its max speed and loops round.
     - **SU** and **TE** merged (`8137db4a`, `35df5ba8`) after one stacked gate: their Built entries.
-    - **IA** (0515) merged (`ea93d11b`): its Built entry. **GO** and **VE** running. **SD** (0514) next, after GO, since both are in the aircraft's code.
-    - **VE** (Opus, budget 45 + 15, running; `m6-briefs/ve-vehicle-enter-from-the-side.md`), from TE's finding: a surfaced Transport that reached a Tunnel's Side A sideways failed its Enter (`EnterFailed`; its turned box outside the entry path). To test every approach (head on, from the side, from behind) with a tracked, a wheeled and an infantry unit, and fix what fails. After the gate, in the next free slot.
+    - **IA** (0515) merged (`ea93d11b`): its Built entry. **VE** merged (`c5ca3cc3`): its Built entry. **SD** (0514) running beside **GO**, whose gate failed three Dragonfly tests (an airborne target: the loop-round to be for goals on the ground only). Then **MQc3**, the guide's last nine sections (`m6-briefs/mqc3-playtest-guide-last-sections.md`).
+    - **VE** (Opus, 62 tool calls of 45 + 15, merged `c5ca3cc3`; `m6-briefs/ve-vehicle-enter-from-the-side.md`), from TE's finding: a surfaced Transport that reached a Tunnel's Side A sideways failed its Enter (`EnterFailed`; its turned box outside the entry path). To test every approach (head on, from the side, from behind) with a tracked, a wheeled and an infantry unit, and fix what fails. After the gate, in the next free slot.
     - **MQc2** (Sonnet, 44 tool calls of 60, merged `4202c1e0` as MQc's commit amended; brief `m6-briefs/mqc2-playtest-guide-checked.md`): the guide checked against the Built entries for the Rig, the aircraft, the Specter, the Transport, the Bunker and Tent, the Prospector, the Pilgrim, the Shadebringer and the Bastion; its citations resolve; the lists regenerated, and again by the Director after SU and TE (338 marks); the docs' test passes. Unchecked: the Prism, the Laser Battery, the Disciple, the Prayer-mobile, the Radar, the Defense System, the Drone Operator, the Supply Tower and the Vault. Its Specter section has Q0225's refusal, which 0514 changes. The guide's last pass comes after SD and IA.
     - **MQb**, the walkthrough (`qa/walkthrough/m6/`), split in two:
       - **MQb1** (Sonnet, 58 tool calls of 70, brief `m6-briefs/mqb1-walkthrough-gdo.md`) and **MQb1b** (Sonnet, 68 of 60, `m6-briefs/mqb1b-fix-gdo-scenes.md`), one commit, `9a33ac6f`, unmerged: `qa/walkthrough/m6/run.sh` and `gen_gdo.py`, eleven GDO scenes. Seven show their lines: MQb1's six, and g4, the Twister's mine laid and triggered by a Peacekeeper, which it damages (the Director checked it at full size). In each scene MQb1b looked at, the scene was at fault: g1's enemy stood in a lake; g4's Move cut the lay short; g5's Peacekeepers killed each other before the Rig's attack (now its target ring and the splash damage show, but no shell in flight); g10's cursor hid the Dragonfly. No game bug found. **Left:** g10 re-shot; g11 (the Chopper is out by tick 400; its Schedule and transport unchecked); closer shots of g2's turrets, g7's Bunker fire and g9's rearming; the Raptor's lines; a full run.
