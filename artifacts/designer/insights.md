@@ -28,6 +28,19 @@
 
 ## Open Director Questions
 
+- Q0208: queued stock purchases on carrier death / cancel. Non-blocking.
+- Q0209: Relay keys, Stop Relaying label, indicator/pointer. Non-blocking.
+- Q0210: mines: group lay, trigger by centre/any part, 80 grenades to clear. Non-blocking.
+- Q0211: Prospector deploy footprint blocks during the 64 f switch? Non-blocking.
+- Q0212: Shadebringer blind in own Cover; unit at smoke edge seen? Non-blocking.
+- Q0214: looks: mine set off, smoke, Lay Mine/Deploy indicators. Non-blocking.
+- Q0215: group of Prospectors: who deploys. Non-blocking.
+- Q0216: unarmed Specter Attack Ground; ejected without a Vault. Non-blocking.
+- Q0217: Transport Enter while burrowed where it can't surface. Non-blocking.
+- Q0218: Specter bomb does ~10 to a lone unit. Non-blocking.
+- Q0219: expansion under a surfacing Transport's spot. Non-blocking.
+- Q0220: looks: Specter bomb/descent, Transport burrowing, ammo display. Non-blocking.
+- Q0221: Inspire and a garrisoned Recruit's borrowed attack. Non-blocking.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends
 - **NEXT SESSION: Colonists units (user, 2026-11-28).** Existing: Drone, Scout (Robo Portal, Relay Array; stats/stealth TBD), Lancer (Bio Portal, Exophysics Engine; salvo TBD), Sabre/Rifle Legionnaire + Weapon Conversion. Open per insights: Skylance salvo, Plasma Turret beam, Scout stealth/detection, psionic unit (Psionic Amplifier), Heavy Portal treaded vehicles (Structural Analyzer), Star Portal air units (Navigation Spire for large aircraft), research contents. New units: compose from systems/mechanics/ (new mechanic → doc first).

@@ -2471,3 +2471,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0205: relay centre-to-centre, nearest leading Prism (0498).
 - Q0207: idle units respond to attack (0499).
 - Q0206: docked carrier Enter only docked; falling orders held (0500).
+- Q0208–Q0221 received; Q0213 answered from docs (0501).
