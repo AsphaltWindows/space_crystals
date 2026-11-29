@@ -130,8 +130,8 @@ fn casts(kind: ObjectKind, grid: &mut Grid) {
 /// A stock of an item the unit uses from R, bought from F (`sc_sim::defs::UnitDef::stock`): a leashed item's, the Drone
 /// Operator's Launch Drone and Build Drone ([`gdo::drone_operator`]); a mine's (`sc_sim::combat::mines::carried`), the
 /// Twister's Lay Mine and Buy Mine (`factions/gdo/units/twister.md > Mines`). Cancel Purchase in V, shown while a
-/// purchase runs: the Twister's key (`factions/gdo/units/twister.md > Placeholder stats`); the Drone Operator's takes
-/// it, as `factions/gdo/units/drone_operator.md` names none: Placeholder (Q0223).
+/// purchase runs (`factions/gdo/units/twister.md > Placeholder stats`,
+/// `factions/gdo/units/drone_operator.md > Placeholder stats`).
 fn stock(kind: ObjectKind, grid: &mut Grid) {
     let Some(stock) = unit(kind).and_then(|unit| unit.stock) else {
         return;

@@ -24,7 +24,7 @@
 //!   (`UnitDef::satellite`; `factions/syndicate/units/prism.md > Sight`). An eye whose centre is in smoke sees
 //!   nothing; any other sees no tile whose sight point is in smoke or whose segment to the eye meets smoke
 //!   ([`sight::stamp`]). An object is seen by its tiles as ever, so one past a wall is unseen, and one at the smoke's
-//!   edge is seen by a clear tile it stands on (Placeholder (Q0212 point 2)). A reveal isn't sight
+//!   edge is seen by a clear tile it stands on. A reveal isn't sight
 //!   ([`reveal`]), so smoke doesn't block it; a Scan has no viewpoint, so smoke blocks it only for the tiles inside it
 //!   ([`scans`]).
 //! - **Update** (incremental stamps): each source keeps the tiles it stamped and its [`Eye`], everything the stamp
