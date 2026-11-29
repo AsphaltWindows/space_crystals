@@ -7,10 +7,10 @@ A computing facility that models the physics of this planet's surface — gravit
 ## TechPrerequisite - None (Colonists buildings have no TechPrerequisites)
 
 ## Unlocks
-- **Lancer** production at the Bio Portal (Unit Prerequisite)
+- **Slinger** production at the Bio Portal (Unit Prerequisite)
 - **Skylance** Warp In (TechPrerequisite of a defensive structure)
 
 ## Research
-**Missile upgrades** — improve antimatter-missile weapons (Lancer, Skylance). List, levels, costs, and times TBD.
+**Missile upgrades** — improve antimatter-missile weapons (Slinger, Skylance). List, levels, costs, and times TBD.
 
 Size, SymmetryType, MaxHP, MaxShields, armor, SightRange, Groupable, and ObjectInterfaceState: TBD. Warp In cost/time: see Warp In > Constructs List.

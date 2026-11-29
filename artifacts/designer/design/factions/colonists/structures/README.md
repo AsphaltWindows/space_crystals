@@ -20,7 +20,7 @@ Every Colonists unit is built on the homeworld and transported in through a port
 
 | Tech building | Surface support it provides | Unlocks |
 |---|---|---|
-| Exophysics Engine | Computes this planet's surface physics (gravity, atmosphere, terrain) needed to guide antimatter missiles | Lancer, Skylance |
+| Exophysics Engine | Computes this planet's surface physics (gravity, atmosphere, terrain) needed to guide antimatter missiles | Slinger, Skylance |
 | Fusion Core | Generates the fusion power its energy weapons draw on | Plasma Turret |
 | Relay Array | Surface-to-surface communications, carrying control and data across the surface | Scout |
 | Navigation Spire | Lighthouse-like navigation guidance for large aircraft | Large flying units |
@@ -78,7 +78,7 @@ Bio Portal → Heavy Portal → Star Portal is a multi-stage construction: one b
 
 ### The Robo Portal Is Standalone
 
-The Robo Portal is not part of the upgrade line. It is Warped In from a Beacon, only ever brings in Drones, and cannot be upgraded into a Bio Portal.
+The Robo Portal is not part of the upgrade line. It is Warped In from a Beacon, only ever brings in machines (Drones and the Scout), and cannot be upgraded into a Bio Portal.
 
 #### Rationale: why the Bio Portal is not an upgrade of the Robo Portal
 

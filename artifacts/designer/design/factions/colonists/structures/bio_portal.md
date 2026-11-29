@@ -28,7 +28,7 @@ When a unit finishes production and spawns, if RallyPoint is set, it is issued t
 
 ## Produces:
 - Sabre Legionnaire: 100 Space Crystals, 160 frames (10 seconds)
-- Lancer: 125 Space Crystals, 192 frames (12 seconds) (placeholder). Unit Prerequisite: player owns at least one Exophysics Engine.
+- Slinger: 125 Space Crystals, 192 frames (12 seconds) (placeholder). Unit Prerequisite: player owns at least one Exophysics Engine.
 - Psionic unit (unnamed, not yet designed): cost/time TBD. Unit Prerequisite: player owns at least one Psionic Amplifier.
 
 Rifle Legionnaire is not directly produced — it is reached only by converting an existing Sabre Legionnaire (see Weapon Conversion below).
@@ -36,7 +36,7 @@ Rifle Legionnaire is not directly produced — it is reached only by converting 
 ## Bio Portal ObjectInterfaceState
 (user, 2026-11-24) Standard production panel, same conventions as GDO's Barracks:
 ```
-[Q] Sabre Legionnaire   [W] Lancer              [E] Psionic unit (TBD)   [R] —
+[Q] Sabre Legionnaire   [W] Slinger              [E] Psionic unit (TBD)   [R] —
 [A] —                   [S] —                   [D] —                    [F] —
 [Z] —                   [X] Cancel Production   [C] Set Rally Point      [V] —
 ```

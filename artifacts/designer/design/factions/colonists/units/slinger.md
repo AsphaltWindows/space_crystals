@@ -1,4 +1,6 @@
-# Lancer
+# Slinger
+
+(Named by the user, 2026-11-29; was "Lancer": a lance suggests a beam or spear, not missiles.)
 
 Colonists infantry produced at the Bio Portal. Fires a salvo of antimatter missiles that can hit both ground and air targets (TargetDomain: Universal).
 

@@ -45,7 +45,7 @@ The attack effect takes place or becomes imminent. Once the Firing phase begins 
 ### TurretSourceBaseActions - Moving, Turning
 
 ### Multi-hit attacks
-(user, 2026-11-29) An attack whose **one attack cycle delivers several hits**. First users: the Colonists Lancer and Skylance (their salvos of antimatter missiles).
+(user, 2026-11-29) An attack whose **one attack cycle delivers several hits**. First users: the Colonists Slinger and Skylance (their salvos of antimatter missiles).
 - **Parameters**: **HitCount** (number of deliveries per cycle; 1 = an ordinary single-hit attack) and **HitInterval** (frames between deliveries).
 - **Deliveries inside Firing**: the Firing phase contains HitCount **delivery moments**. A delivery is what the end of Firing does for a single-hit attack of that AttackType: the **damage lands** (FullyConnected; TailDisjointed at the locked location) or a **projectile is spawned** (HeadDisjointed, DoublyDisjointed), each projectile then flying by its normal rules.
   - The **last delivery is at the end of Firing**; the others come HitInterval frames apart before it (3 hits, 2 frames apart: at end − 4, end − 2, end).
