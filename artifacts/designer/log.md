@@ -2490,3 +2490,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0220: looks: owner-only bomb marker, burrow bars/outline, ammo pips incl. selection squares (0518).
 - Q0226: no glider exception to target-lost rule (0519).
 - Q0224: discovery by sight only (0520).
+- Q0224 reconsidered; a kept, rationale added to PathKnowledge.
