@@ -516,6 +516,92 @@ pub(super) mod tests {
         assert_eq!(names.len(), OrderKind::SPECS.len());
     }
 
+    /// Each kind's place in an exhaustive match: a new kind doesn't compile until it has an arm here, and then
+    /// [`no_two_kinds_hash_under_one_tag`] asks [`one_of_each`] for one of it.
+    fn variant(kind: OrderKind) -> usize {
+        match kind {
+            OrderKind::Move { .. } => 0,
+            OrderKind::Attack { .. } => 1,
+            OrderKind::AttackMove { .. } => 2,
+            OrderKind::Patrol { .. } => 3,
+            OrderKind::Hold => 4,
+            OrderKind::Stop => 5,
+            OrderKind::Gather { .. } => 6,
+            OrderKind::DropOff { .. } => 7,
+            OrderKind::Deploy { .. } => 8,
+            OrderKind::Enter { .. } => 9,
+            OrderKind::AttackGround { .. } => 10,
+            OrderKind::Build { .. } => 11,
+            OrderKind::Assist { .. } => 12,
+            OrderKind::Repair { .. } => 13,
+            OrderKind::Shroud => 14,
+            OrderKind::Reverse { .. } => 15,
+            OrderKind::TargetLock { .. } => 16,
+            OrderKind::Launch => 17,
+            OrderKind::Rebase { .. } => 18,
+            OrderKind::ReturnToBase => 19,
+            OrderKind::VehicleDeploy { .. } => 20,
+            OrderKind::UnloadAll => 21,
+            OrderKind::UnloadAllAt { .. } => 22,
+            OrderKind::Load { .. } => 23,
+            OrderKind::Drop { .. } => 24,
+            OrderKind::PickUpSupplies { .. } => 25,
+            OrderKind::DropOffSupplies { .. } => 26,
+            OrderKind::AttachToTower { .. } => 27,
+            OrderKind::Thrust { .. } => 28,
+            OrderKind::LayMine { .. } => 29,
+            OrderKind::VehicleDeployAt { .. } => 30,
+            OrderKind::Relay { .. } => 31,
+            OrderKind::Land { .. } => 32,
+            OrderKind::Mirage => 33,
+        }
+    }
+
+    const VARIANTS: usize = 34;
+
+    /// The state hash of `kind` (`impl StateHash for OrderKind`).
+    fn hashed(kind: &OrderKind) -> u64 {
+        let mut h = crate::hash::StateHasher::new();
+        crate::hash::StateHash::hash(kind, &mut h);
+        h.finish()
+    }
+
+    /// No two kinds hash under one tag (`artifacts/director/hash-tags.md`): every variant is in [`one_of_each`], each
+    /// hashes its row's tag first, a payload-less one that tag alone, and no two variants' tags are one.
+    #[test]
+    fn no_two_kinds_hash_under_one_tag() {
+        let kinds = one_of_each();
+        let covered: BTreeSet<usize> = kinds.iter().map(|&kind| variant(kind)).collect();
+        assert_eq!(covered, (0..VARIANTS).collect(), "one_of_each lacks a variant");
+        assert_eq!(OrderKind::SPECS.len(), VARIANTS);
+        let mut tags = std::collections::BTreeMap::new();
+        for kind in &kinds {
+            let tag = kind.spec().tag;
+            let other = *tags.entry(tag).or_insert(variant(*kind));
+            assert_eq!(
+                other,
+                variant(*kind),
+                "{kind:?} hashes under tag {tag}, as another kind"
+            );
+        }
+        for kind in [
+            OrderKind::Hold,
+            OrderKind::Stop,
+            OrderKind::Shroud,
+            OrderKind::Launch,
+            OrderKind::Mirage,
+        ] {
+            let mut h = crate::hash::StateHasher::new();
+            h.tag(kind.spec().tag);
+            assert_eq!(hashed(&kind), h.finish(), "{kind:?} hashes its tag alone");
+        }
+        for (i, a) in kinds.iter().enumerate() {
+            for b in &kinds[..i] {
+                assert_ne!(hashed(a), hashed(b), "{a:?} and {b:?} hash alike");
+            }
+        }
+    }
+
     /// Each kind's value comes back from its JSON form, which carries its name, and its spec is its row's.
     #[test]
     fn one_of_each_kind_survives_json() {

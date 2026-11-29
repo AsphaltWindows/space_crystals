@@ -139,3 +139,20 @@ fn a_phantom_descending_into_a_destroyed_tunnel_dies_with_it() {
     assert!(t.sim().object(phantom).is_none(), "destroyed with its Tunnel");
     assert!(inside(&t).is_empty() && entries(&t, T1).is_empty());
 }
+
+/// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`: a Phantom still flying to the air door
+/// when its Tunnel is destroyed lives, and idles.
+#[test]
+fn a_phantom_flying_to_a_destroyed_tunnel_lives_and_idles() {
+    let mut t = started(hangar_scenario().spawn(TUNNEL, Some(P1), tile(30, 10)), 3);
+    let phantom = phantom_at(&mut t, Vec2::new(700.0, 500.0));
+    t.at(3, P1, order(&[phantom], OrderKind::Enter(T1)));
+    run_checked(&mut t, 5);
+    assert!(descending(&t, phantom).is_none(), "still flying to the door");
+    t.debug_at(6, DebugCommand::Remove { id: T1 });
+    run_checked(&mut t, 6 + DOOR_FRAMES + 16);
+    let o = t.sim().object(phantom).expect("the Phantom lives");
+    let orders = o.orders.as_ref().expect("a unit has orders");
+    assert!(orders.current.is_none() && orders.queue.is_empty(), "idle: {orders:?}");
+    assert!(inside(&t).is_empty() && entries(&t, T1).is_empty());
+}

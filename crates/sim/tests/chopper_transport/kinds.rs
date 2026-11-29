@@ -32,6 +32,32 @@ fn a_chopper_with_units_aboard_refuses_the_supply_commands() {
     }
 }
 
+/// The negative test of U2 (`sc_sim::testing::invariants`): a Chopper with a Peacekeeper aboard that also held
+/// Supplies would break it.
+#[test]
+fn a_chopper_with_units_and_supplies_aboard_breaks_u2() {
+    let mut t = chopper_and(PEACEKEEPER, 1);
+    let (chopper, pk) = (id(1), id(2));
+    board(&mut t, &[pk], chopper);
+    let load = |json: serde_json::Value| -> sc_sim::Sim { serde_json::from_value(json).expect("the state loads") };
+    let saved = serde_json::to_value(t.sim()).expect("a state serializes");
+    let check = |json: serde_json::Value| {
+        let mut invariants = sc_sim::testing::invariants::Invariants::new(&load(saved.clone()));
+        invariants
+            .check_rules(&load(json), &Default::default())
+            .map_err(|v| v.invariant)
+    };
+    assert_eq!(check(saved.clone()), Ok(()), "as saved");
+    let mut both = saved.clone();
+    let objects = both["objects"].as_array_mut().expect("the objects are a list");
+    let o = objects
+        .iter_mut()
+        .find(|o| o["id"] == chopper.0)
+        .expect("the Chopper is on the map");
+    o["chopper"] = serde_json::json!({ "cargo": { "Supplies": 2 } });
+    assert_eq!(check(both), Err("U2"), "units and Supplies at once");
+}
+
 /// A Chopper with Supplies aboard takes no Load ([`Reject::CarriesSupplies`]), and its Enter ends, as a full one's.
 #[test]
 fn a_chopper_with_supplies_aboard_refuses_a_load() {

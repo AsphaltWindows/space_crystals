@@ -21,10 +21,12 @@
 //! exactly while down and short of ammo; every aircraft within its ammo, held ones too: `landings`), the tank invariant
 //! N1 (tanks on the types that have them, a toggle on only with a charge and its newest patch on the ground, off in the
 //! network, the patches on the ground in their time: `tanks`), the carrier invariant U1 (a passenger is aboard a
-//! carrier of its owner's in the game that takes it: `carriers`), the relay invariant J1 (each lock a chain of its
+//! carrier of its owner's in the game that takes it: `carriers`), the Chopper's cargo invariant U2 (a Supply Chopper
+//! carries units or Supplies, never both, held ones too: `carriers`), the relay invariant J1 (each lock a chain of its
 //! owner's Prisms on the map that the chain's rules link, onto an armed Prism that names its unit, and each armed
 //! Prism's units locked onto it, or its lock just dropped: `relays`), the thrust invariant Q1 (no unit has spent more
-//! thrust charges than its type's, held units too: `thrusts`), and an ASCII picture of the map with its units for
+//! thrust charges than its type's, held units too: `thrusts`), the standing invariants Y1 (a unit that deploys or is
+//! deployed doesn't move, but to brake) and Z1 (a mine stays where it was laid: `still`), and an ASCII picture of the map with its units for
 //! readable failures.
 //!
 //! [`super::TestSim`] checks them after every tick (on by default). A test that steps a bare [`Sim`] keeps its own
@@ -49,6 +51,7 @@ mod projectiles;
 pub(crate) mod relays;
 mod research;
 pub(crate) mod reservations;
+mod still;
 pub(crate) mod tanks;
 pub(crate) mod tethers;
 pub(crate) mod thrusts;
@@ -87,7 +90,7 @@ pub use picture::ascii;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Violation {
     /// "I1" … "I7", "V1", "K1", "P1", "O1", "R1", "H1", "B1", "A1", "E1", "T1", "C1", "F1", "G1", "W1", "S1", "D1",
-    /// "M1", "L1", "N1", "U1", "J1", "Q1".
+    /// "M1", "L1", "N1", "U1", "U2", "J1", "Q1", "Y1", "Z1".
     pub invariant: &'static str,
     pub message: String,
     /// Where on the map to look.
@@ -141,6 +144,8 @@ pub struct Invariants {
     lingering: clouds::Lingering,
     /// The armed Prisms' dropped locks of the tick before, for J1.
     dropped: relays::Dropped,
+    /// Where the deploying and deployed units and the mines stood the tick before, for Y1 and Z1.
+    still: still::Still,
 }
 
 /// The units a debug command teleported in the tick of `inputs` (`DebugCommand::SetPosition`): they may "move" without a
@@ -188,6 +193,7 @@ impl Invariants {
             books: banks::Books::of(sim),
             lingering: clouds::Lingering::of(sim),
             dropped: relays::Dropped::of(sim),
+            still: still::Still::of(sim),
         }
     }
 
@@ -214,7 +220,7 @@ impl Invariants {
     }
 
     /// Of [`Invariants::check`]'s invariants, those of the game's rules alone: P1, O1, R1, H1, B1, A1, E1, T1, C1, F1,
-    /// G1, D1, M1, L1, N1, U1, J1 and Q1, which hold whatever the input and cost little. Not the movement invariants,
+    /// G1, D1, M1, L1, N1, U1, U2, J1, Q1, Y1 and Z1, which hold whatever the input and cost little. Not the movement invariants,
     /// whose I6 bounds how far a scenario may fall behind, nor V1 and K1, which rebuild every player's vision and
     /// planning grids and make most of a check's cost. For a harness of many games of random input:
     /// `tests/robustness.rs`, whose seed sweep V1 and K1 would take from 5 s to 26 s.
@@ -238,6 +244,7 @@ impl Invariants {
             .and_then(|()| clouds::clouds(sim, &self.lingering))
             .and_then(|()| gliders::gliders(sim, &self.seen))
             .and_then(|()| carriers::carriers(sim))
+            .and_then(|()| still::still(sim, &self.still, &teleported))
             // Those of the capabilities, each with its own (`sim/capabilities.rs`).
             .and_then(|()| (CAPABILITIES.iter()).try_for_each(|capability| capability.invariant(sim, &checks)))
     }
