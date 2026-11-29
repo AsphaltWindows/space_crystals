@@ -32,6 +32,7 @@ M6 adds the GDO's and the Syndicate's remaining buildings and units, and the Cul
 2. **The generated lists:** regenerate `controls.md` and `placeholders.md` by the commands at their tops, and check they changed only by M6's additions since their last run.
 3. **`README.md`:** link `m6.md` as the current guide, as it links `m5.md`.
 - **Check every key and command you name** against `controls.md` and the panel templates (`crates/game/src/command_ui/interface/templates/`): a guide that names a wrong key is worse than none.
+- **`controls.md` shows each panel in its first state only,** so a command shown only some of the time is missing from it: for example the Twister's and the Drone Operator's V Cancel Purchase, shown while a purchase is queued, and the Laser Battery's Stop Relaying. Find them in the templates (`Conditions::shows`), and name each in its section of `m6.md`, with when it shows.
 
 ## Checks
 - If a generator's test fails, report it rather than fixing code.

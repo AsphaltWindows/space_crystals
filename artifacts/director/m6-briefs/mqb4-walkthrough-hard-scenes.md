@@ -54,7 +54,9 @@ M6's walkthrough is `qa/walkthrough/m6/run.sh`, on master. Its generator `gen_sy
 - If the budget message comes before the end, amend what you have and list what is left.
 
 ## Running beside you
-Named by the Director at launch.
+- **DF**, a sim fix to the paths' knowledge of a deploying site: `paths.rs`, `knowledge`, `vehicle_deploy.rs` and their tests. Keep out of them.
+- **The Director's gate** on SQ (the stock purchases).
+- **MQb3a** may start later on the GDO's scenes: `gen_gdo.py` and the GDO's lines of `run.sh`.
 
 ## Don't
 - **The sim:** don't change it.
