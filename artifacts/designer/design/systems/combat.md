@@ -44,6 +44,17 @@ The attack effect takes place or becomes imminent. Once the Firing phase begins 
 ### TurretSourceActions - None
 ### TurretSourceBaseActions - Moving, Turning
 
+### Multi-hit attacks
+(user, 2026-11-29) An attack whose **one attack cycle delivers several hits**. First users: the Colonists Lancer and Skylance (their salvos of antimatter missiles).
+- **Parameters**: **HitCount** (number of deliveries per cycle; 1 = an ordinary single-hit attack) and **HitInterval** (frames between deliveries).
+- **Deliveries inside Firing**: the Firing phase contains HitCount **delivery moments**. A delivery is what the end of Firing does for a single-hit attack of that AttackType: the **damage lands** (FullyConnected; TailDisjointed at the locked location) or a **projectile is spawned** (HeadDisjointed, DoublyDisjointed), each projectile then flying by its normal rules.
+  - The **last delivery is at the end of Firing**; the others come HitInterval frames apart before it (3 hits, 2 frames apart: at end − 4, end − 2, end).
+  - So **FiringDuration ≥ (HitCount − 1) × HitInterval** plus the normal minimum lead-in. The cycle keeps **one Aim** at the start and **one Cooldown and Reload** at the end.
+  - Firing is uninterruptible, so a started sequence always finishes.
+- **Each delivery is its own damage event** (user): armor applies to **each hit** (Damage Calculation), as do the minimum damage, overkill (a hit landing on a destroyed target hits nothing) and, for an AoE hit, the share rule. So many small hits are weak against heavy armor.
+- **One target per sequence** (user): all deliveries go at the target (or locked location) the sequence started on; it never switches mid-sequence. If the target is destroyed partway, the remaining deliveries are wasted (designer reading: an instant hit lands on nothing, and no further projectile is spawned at it; projectiles already in flight follow their normal rules; a location-locked attack keeps delivering to its locked location).
+- **Attack speed** (systems/combat.md > AttackSpeed; designer reading): the HitInterval scales with the cycle in proportion, keeping the last delivery at the end of Firing; minimum 1 frame.
+
 ## Cooldown
 A short phase during which the unit is still unresponsive, occurring after the attack effect takes place or becomes imminent.
 

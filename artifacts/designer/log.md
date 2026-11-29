@@ -2491,3 +2491,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0226: no glider exception to target-lost rule (0519).
 - Q0224: discovery by sight only (0520).
 - Q0224 reconsidered; a kept, rationale added to PathKnowledge.
+- Multi-hit attacks defined (0521). Colonists units started: Lancer next.
