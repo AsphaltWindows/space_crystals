@@ -23,6 +23,13 @@ Placeholder (bookmarked by the user, 2026-11-23, to be designed with the HUD): s
 - Horizontal positions are fixed — sections never shift when adjacent panels appear or disappear
 - When a section's visibility condition is not met, the slot remains reserved (empty space, no content)
 
+## Ammo display
+(user, 2026-11-29; Q0220) Units with **ammo** (aircraft that rearm: Specter, Hornet, Dragonfly) show it to their **owner**:
+- an **ammo line in the InfoPanel** (e.g. "Bomb: 1/1", or "Unarmed" when empty);
+- **pips on the unit** (one per round or payload, filled or empty);
+- **pips on each unit's square in the multi-selection InfoPanel** (InfoPanel with 2+ objects selected), so the ammo of every selected unit can be read at a glance.
+Placeholder looks until the art pass.
+
 ## Minimap
 (user, 2026-11-26; the user asked for it to be prioritised) The leftmost HUD Bar section: a small view of the **whole map**.
 

@@ -28,6 +28,11 @@ Brings it back to its above-ground mode. **It can't surface on top of a building
 ## Burrowing and surfacing work like vehicle deploy
 (user, 2026-11-25) Burrow and Surface use **Unit Modes, Deploy archetype** (systems/mechanics/modes.md): each takes time, is a queueable order, can't be cancelled once started, and the unit changes mode only when the process completes; the last order given meanwhile is held, and orders it can't carry out in its new mode are dropped.
 
+## Looks
+(user, 2026-11-29; Q0220; placeholders until the art pass)
+- **Burrowing and surfacing**: a **progress bar** on it while it burrows or surfaces; while it surfaces, its **reserved spot is outlined**.
+- **Burrowed, to its owner**: drawn as an **outline** (other players don't see it unless detected).
+
 ## Entering the Tunnel Network loaded
 (user, 2026-11-25) It **can drive into a Tunnel with infantry inside**; they travel along inside it and stay aboard. Inside the network the passengers are **still locked inside the transport**: they only come out when the transport unloads (on the surface), and can't be ejected from a Tunnel on their own. **They always keep counting against the Tunnel Space cap** (user, 2026-11-25; Q0071: Tunnel Space is an army limit, factions/syndicate/tunnel_area_and_space.md > Tunnel Space > Production and Tunnel Space), aboard or not, inside the network or on the surface.
 - **Passengers aren't in the network themselves** (user, 2026-11-26; Q0166; confirms the assumption): only the Transport regenerates and takes a Null Chamber turn; its passengers don't regenerate and come out **unbuffed** when it unloads.

@@ -32,3 +32,9 @@
 - Turret: **none** (Q0192; was TurnAngle 20°). Bomb: Damage **400** total over the circle; AoERadius 80 su; Range 1 grid unit; a fixed **24-frame fall** (the dodge window); **Aim 2** (was 4; short so a run lines up smoothly, designer placeholder), Firing 2, Cooldown 4.
 - **Re-arming**: 160 frames inside the network with a Vault (Vault > Throughput).
 - Cost: Aerospace Assembly, 200 Space Crystals, 400 frames.
+
+## Looks
+(user, 2026-11-29; Q0220; placeholders until the art pass)
+- **The falling bomb**: everyone who sees it sees it fall; **its owner** also sees a **marker on its landing spot** while it falls. **Enemies don't see where it was aimed** (no marker for them).
+- **Descent and lift-off at an air door**: shrinking and fading as it goes down (growing as it rises) is acceptable, **not required**.
+- **Ammo**: shown as for every aircraft with ammo (systems/controls/hud.md > Ammo display).
