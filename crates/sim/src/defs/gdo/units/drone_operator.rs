@@ -6,8 +6,8 @@
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
-    AttackAttrs, AttackType, BlastDomain, FullyConnectedSubtype, MELEE_CONTACT_GU, MovementAttrs, StockDef,
-    TargetDomain, TargetType, TetherDef, UnitBase, UnitDef,
+    AttackAttrs, AttackType, BlastDomain, FullyConnectedSubtype, MELEE_CONTACT_GU, MovementAttrs, PurchaseRule,
+    StockDef, TargetDomain, TargetType, TetherDef, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
@@ -48,6 +48,7 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
             start: 1,
             price: 50,
             frames: 160,
+            purchase: PurchaseRule::OnceEnded,
         }),
         ..UnitDef::NONE
     }),
@@ -159,6 +160,7 @@ mod tests {
             start: 1,
             price: 50,
             frames: 160,
+            purchase: PurchaseRule::OnceEnded,
         };
         assert_eq!(unit.stock, Some(stock));
         let recipe = Recipe {

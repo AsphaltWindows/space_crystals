@@ -103,7 +103,14 @@ fn the_drone_operator_costs_100_crystals_and_a_supply() {
         (operator.kind, operator.owner, operator.drone),
         (OPERATOR, Some(P1), None)
     );
-    assert_eq!(operator.stock, Some(Stock { count: 1, buying: None }));
+    assert_eq!(
+        operator.stock,
+        Some(Stock {
+            count: 1,
+            buying: None,
+            queued: 0
+        })
+    );
 }
 
 /// Refunded with them on cancel: the Barracks' Cancel Production gives back the operator's 100

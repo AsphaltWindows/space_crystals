@@ -1,14 +1,21 @@
-//! Unit stocks — `factions/gdo/units/drone_operator.md > Drone Stock`: the Drone Operator's stock and its Build Drone
-//! purchase. A unit whose type has a stock (`UnitDef::stock`) holds a [`Stock`]: how many items it has, and the
-//! purchase under way.
+//! Unit stocks — `systems/mechanics/spawned_objects.md > Stock and purchase`; the Drone Operator's stock and its
+//! Build Drone purchase, `factions/gdo/units/drone_operator.md > Drone Stock`. A unit whose type has a stock
+//! (`UnitDef::stock`) holds a [`Stock`]: how many items it has, the purchase under way and those waiting.
 //!
 //! - **The start**: its type's `start` items as it comes into the game ([`fresh`], `Sim::new_object`).
 //! - **Buying** (`Ability::Buy`, the operator's F; `sim/drones.rs`): its type's price in Space Crystals is paid at the
 //!   press, through the bank's checked spend, and the purchase takes its type's frames, one in each economy phase from
 //!   that of the press on, at full speed whatever the Power: units draw none ([`step`]). Then the stock holds one more.
-//!   It keeps the unit's orders, as a Riot Shield or a Convert does. Refused while the stock is full, while a purchase
-//!   runs, and while the unit's drone is out: Build Drone waits for the operator's drone to end ([`refusal`]). So the
-//!   stock never passes its type's max.
+//!   It keeps the unit's orders, as a Riot Shield or a Convert does. When a press is refused is its type's rule
+//!   (`StockDef::purchase`, [`refusal`]), so the stock never passes its type's max:
+//!   - [`PurchaseRule::OnceEnded`]: refused while the stock is full, while a purchase runs, and while the unit's drone
+//!     is out: Build Drone waits for the operator's drone to end;
+//!   - [`PurchaseRule::Queued`]: refused once the items held, the purchase under way and those waiting fill the max.
+//!     A press while one runs waits ([`Stock::queued`]), and each starts as the one before it ends, so they take
+//!     their type's frames one after another.
+//!
+//!   The purchases still waiting go with a unit that dies, with no refund: Placeholder (Q0208 point 1). None can be
+//!   cancelled: Placeholder (Q0208 point 2).
 //! - **Spending** is an order: the operator's Launch (`OrderKind::Launch`, `crate::tether`), and Lay Mine.
 //!
 //! No type of the design gains or loses a stock by a change of kind: `Sim::change_kind` keeps it.
@@ -18,7 +25,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::defs::{ObjectKind, StockDef};
+use crate::defs::{ObjectKind, PurchaseRule, StockDef};
 use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
@@ -34,6 +41,14 @@ pub struct Stock {
     /// none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub buying: Option<Progress>,
+    /// The purchases waiting after the one under way, each paid at its press ([`PurchaseRule::Queued`]); none under
+    /// the other rule. Left out of files while none.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub queued: u32,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 /// Why a unit can't start a purchase now ([`refusal`]).
@@ -58,13 +73,20 @@ pub fn fresh(kind: ObjectKind) -> Option<Stock> {
     def_of(kind).map(|def| Stock {
         count: def.start.min(def.max),
         buying: None,
+        queued: 0,
     })
 }
 
-/// Why `o`, a unit with a stock, can't start a purchase now, if it can't (module docs), in this order: its drone is
-/// out, it buys one already, its stock is full. Whether its owner can pay is the gate's to say.
+/// Why `o`, a unit with a stock, can't buy one more now, if it can't, by its type's rule (module docs). Under
+/// [`PurchaseRule::OnceEnded`], in this order: its drone is out, it buys one already, its stock is full. Under
+/// [`PurchaseRule::Queued`], only full: the items held, the purchase under way and those waiting fill its max.
+/// Whether its owner can pay is the gate's to say.
 pub fn refusal(o: &Object, stock: &Stock) -> Option<Unbuyable> {
-    let max = def_of(o.kind).map_or(0, |def| def.max);
+    let (max, rule) = def_of(o.kind).map_or((0, PurchaseRule::OnceEnded), |def| (def.max, def.purchase));
+    if rule == PurchaseRule::Queued {
+        let bought = stock.count + u32::from(stock.buying.is_some()) + stock.queued;
+        return (bought >= max).then_some(Unbuyable::Full);
+    }
     if o.drone.is_some() {
         Some(Unbuyable::DroneOut)
     } else if stock.buying.is_some() {
@@ -76,8 +98,8 @@ pub fn refusal(o: &Object, stock: &Stock) -> Option<Unbuyable> {
     }
 }
 
-/// The purchase of one more item starts in `o`'s stock (module docs), its type's frames long: the gate checked it may
-/// ([`refusal`]), and its owner has paid. Returns whether it did.
+/// The purchase of one more item starts in `o`'s stock (module docs), its type's frames long, or waits for the one
+/// under way: the gate checked it may ([`refusal`]), and its owner has paid. Returns whether it did.
 pub fn start_buying(o: &mut Object) -> bool {
     let Some(def) = def_of(o.kind) else {
         return false;
@@ -85,13 +107,17 @@ pub fn start_buying(o: &mut Object) -> bool {
     let Some(stock) = &mut o.stock else {
         return false;
     };
-    stock.buying = Some(Progress::new(def.frames));
+    if stock.buying.is_some() {
+        stock.queued += 1;
+    } else {
+        stock.buying = Some(Progress::new(def.frames));
+    }
     true
 }
 
 /// The stocks' step, in the economy phase: every purchase under way of the units before `first_new` takes one frame at
 /// full speed (module docs: units draw no Power), in id order, and one whose frames are done adds its item to the
-/// stock, never past its type's max. Returns the units whose purchase completed.
+/// stock, never past its type's max, and the next waiting starts. Returns the units whose purchase completed.
 pub fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId) -> Vec<ObjectId> {
     let mut bought = Vec::new();
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
@@ -104,10 +130,15 @@ pub fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId) -> Ve
         if !progress.step(RATIO_ONE) {
             continue;
         }
-        if def_of(o.kind).is_some_and(|def| stock.count < def.max) {
+        let def = def_of(o.kind);
+        if def.is_some_and(|def| stock.count < def.max) {
             stock.count += 1;
         }
         stock.buying = None;
+        if let Some(def) = def.filter(|_| stock.queued > 0) {
+            stock.queued -= 1;
+            stock.buying = Some(Progress::new(def.frames));
+        }
         bought.push(o.id);
     }
     bought
@@ -115,9 +146,14 @@ pub fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId) -> Ve
 
 impl StateHash for Stock {
     fn hash(&self, h: &mut StateHasher) {
-        let Stock { count, buying } = self;
+        let Stock { count, buying, queued } = self;
         count.hash(h);
         buying.hash(h);
+        // Only while some wait, so that a stock without any hashes as before.
+        if *queued != 0 {
+            1u8.hash(h);
+            queued.hash(h);
+        }
     }
 }
 

@@ -1,5 +1,5 @@
 use super::*;
-use crate::defs::{Footprint, ProductionDef, Recipe, StockDef, Tech, TechDef, UnitDef};
+use crate::defs::{Footprint, ProductionDef, PurchaseRule, Recipe, StockDef, Tech, TechDef, UnitDef};
 
 fn unit(rules: &mut Ruleset) -> &mut UnitDef {
     rules.defs.get_mut(ObjectKind::Peacekeeper).unit.as_mut().unwrap()
@@ -139,8 +139,8 @@ fn only_numbers_change_without_a_new_game() {
 }
 
 /// The Drone Operator's stock and its drone's tether (`crate::stock`, `crate::tether`): their numbers apply
-/// live (the stock's size, start, price and frames, the leash and the battery); having one, and what a stock holds, are
-/// structure.
+/// live (the stock's size, start, price and frames, the leash and the battery); having one, what a stock holds and
+/// its purchase rule are structure.
 #[test]
 fn a_stock_and_a_tether_are_structure_and_their_numbers_live() {
     let builtin = Ruleset::builtin();
@@ -176,6 +176,10 @@ fn a_stock_and_a_tether_are_structure_and_their_numbers_live() {
         changed(&|r| operator(r).stock.as_mut().unwrap().item = ObjectKind::Peacekeeper),
         change("DroneOperator", "item")
     );
+    assert_eq!(
+        changed(&|r| operator(r).stock.as_mut().unwrap().purchase = PurchaseRule::Queued),
+        change("DroneOperator", "purchase")
+    );
     assert_eq!(changed(&|r| drone(r).tether = None), change("OperatorDrone", "tether"));
     let stock = StockDef {
         item: ObjectKind::OperatorDrone,
@@ -183,6 +187,7 @@ fn a_stock_and_a_tether_are_structure_and_their_numbers_live() {
         start: 1,
         price: 50,
         frames: 160,
+        purchase: PurchaseRule::OnceEnded,
     };
     assert_eq!(
         changed(&|r| unit(r).stock = Some(stock)),

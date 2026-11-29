@@ -27,7 +27,7 @@ pub(super) fn died(o: &Object) -> SimEvent {
 impl Sim {
     /// A Buy for unit `id` (`Sim::use_ability`; the gate checked the first unit of the command): if it may start a
     /// purchase now (`stock::refusal`), its type's price is paid from its owner's bank at the press, through the bank's
-    /// checked spend, and its purchase starts (`stock::start_buying`). Returns whether the
+    /// checked spend, and its purchase starts or waits, by its type's rule (`stock::start_buying`). Returns whether the
     /// Buy goes on to the units after it: not once the bank can't pay for one (the rule for queuing).
     pub(super) fn buy(&mut self, id: ObjectId) -> bool {
         let Some(o) = self.objects.get(&id) else {

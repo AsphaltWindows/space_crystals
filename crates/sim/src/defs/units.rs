@@ -353,6 +353,20 @@ pub struct StockDef {
     pub price: u32,
     /// How long a purchase takes, frames.
     pub frames: u32,
+    /// When a purchase may run (`systems/mechanics/spawned_objects.md > Stock and purchase`).
+    pub purchase: PurchaseRule,
+}
+
+/// When a stock's purchase may run (`crate::stock::refusal`; `systems/mechanics/spawned_objects.md > Stock and
+/// purchase`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PurchaseRule {
+    /// Presses queue up to the free stock: each is paid at its press and waits for those before it, while the items
+    /// held, the purchase under way and those waiting stay within the max. The Twister's Buy Mine.
+    Queued,
+    /// Only once the previous item has ended: no purchase while one runs or while the unit's item is out (its drone,
+    /// `Object::drone`). The Drone Operator's Build Drone.
+    OnceEnded,
 }
 
 /// A unit on its launcher's leash (`crate::tether`): the operator's drone

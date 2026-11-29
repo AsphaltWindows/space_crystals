@@ -1,7 +1,8 @@
 //! The drone invariant D1 (`crate::stock`, `crate::tether`), as the tick leaves the state:
 //! - **A stock**: an object has one exactly when its type has one (`UnitDef::stock`), a held unit as one on the map; it
 //!   holds at most its max, and buys only while it holds fewer, its purchase's frames not all done (a done one has
-//!   added its item).
+//!   added its item); purchases wait only behind one under way, and what it holds, buys and has waiting stays within
+//!   its max.
 //! - **A drone and its operator name each other** (`Object::tether`, `Object::drone`), both on the map, the drone of a
 //!   tethered type.
 //! - **A drone is within its leash**, edge to edge, and its battery's tick is still to come: the tether's step, after
@@ -73,6 +74,12 @@ fn stocked(o: &Object) -> Result<(), Violation> {
         }
         (Some(stock), Some(def)) if stock.buying.is_some() && stock.count >= def.max => {
             format!("buys one more with its stock full ({})", stock.count)
+        }
+        (Some(stock), Some(_)) if stock.queued > 0 && stock.buying.is_none() => {
+            format!("has {} purchases waiting, none under way", stock.queued)
+        }
+        (Some(stock), Some(def)) if stock.count + u32::from(stock.buying.is_some()) + stock.queued > def.max => {
+            format!("holds and buys more than its max {}", def.max)
         }
         (Some(stock), Some(_)) if stock.buying.is_some_and(|progress| progress.done()) => {
             "keeps a purchase whose frames are all done".to_string()

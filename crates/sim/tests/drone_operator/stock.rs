@@ -11,11 +11,25 @@ use super::*;
 #[test]
 fn build_drone_waits_for_the_drone_to_end() {
     let mut t = field(|builder| builder);
-    assert_eq!(stock(t.sim(), 1), Stock { count: 1, buying: None });
+    assert_eq!(
+        stock(t.sim(), 1),
+        Stock {
+            count: 1,
+            buying: None,
+            queued: 0
+        }
+    );
     assert_eq!(gate(t.sim(), P1, buy(&[1])), Err(Reject::StockFull));
     next(&mut t, P1, launch(&[1]));
     assert_eq!(launches(&t), [(2, id(1), id(2))]);
-    assert_eq!(stock(t.sim(), 1), Stock { count: 0, buying: None });
+    assert_eq!(
+        stock(t.sim(), 1),
+        Stock {
+            count: 0,
+            buying: None,
+            queued: 0
+        }
+    );
     assert_eq!(gate(t.sim(), P1, buy(&[1])), Err(Reject::DroneOut));
 
     next(&mut t, P1, Command::Debug(DebugCommand::Remove { id: id(2) }));
@@ -45,7 +59,14 @@ fn build_drone_waits_for_the_drone_to_end() {
         .map(|(tick, _)| *tick)
         .collect();
     assert_eq!(bought, [pressed + DRONE_FRAMES - 1]);
-    assert_eq!(stock(t.sim(), 1), Stock { count: 1, buying: None });
+    assert_eq!(
+        stock(t.sim(), 1),
+        Stock {
+            count: 1,
+            buying: None,
+            queued: 0
+        }
+    );
     assert_eq!(crystals(t.sim()), 1000 - DRONE_PRICE, "paid once");
     assert_eq!(gate(t.sim(), P1, buy(&[1])), Err(Reject::StockFull), "never past 1");
     assert_eq!(gate(t.sim(), P1, launch(&[1])), Ok(()));
@@ -71,7 +92,11 @@ fn build_drone_is_paid_while_the_bank_allows() {
     assert!(stock(t.sim(), 1).buying.is_some());
     assert_eq!(
         stock(t.sim(), 2),
-        Stock { count: 0, buying: None },
+        Stock {
+            count: 0,
+            buying: None,
+            queued: 0
+        },
         "the bank couldn't pay"
     );
 }
