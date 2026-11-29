@@ -510,7 +510,7 @@ No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
 | Q | Move | Move | click a target; Shift queues |
-| R | Burrow | Burrow | greyed: "Not available yet" |
+| R | Burrow | Burrow | Shift queues |
 | F | Unload | Unload All | Shift queues |
 | X | Stop | Stop | Shift queues |
 
@@ -519,7 +519,7 @@ No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
 | Q | Move | Move | click a target; Shift queues |
-| R | Surf. | Surface | greyed: "Not available yet" |
+| R | Surf. | Surface | Shift queues |
 | F | Unload | Unload All | Shift queues |
 | X | Stop | Stop | Shift queues |
 

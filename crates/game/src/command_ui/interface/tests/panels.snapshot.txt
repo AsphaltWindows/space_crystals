@@ -928,19 +928,19 @@ DefaultState
 == SubterraneanTransport
 DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
-  R Planned(Burrow) [Burrow] "Burrow" Unavailable why=NotYet -> Nothing
+  R VehicleDeploy(SubterraneanTransportBurrowed) [Burrow] "Burrow" Common -> Issue(VehicleDeploy(SubterraneanTransportBurrowed), VehicleDeploy { into: SubterraneanTransportBurrowed })
   F UnloadAll [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Stop, Planned(Burrow), UnloadAll]
+  offers [Move, Stop, VehicleDeploy(SubterraneanTransportBurrowed), UnloadAll]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == SubterraneanTransportBurrowed
 DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
-  R Planned(Surface) [Surf.] "Surface" Unavailable why=NotYet -> Nothing
+  R VehicleDeploy(SubterraneanTransport) [Surf.] "Surface" Common -> Issue(VehicleDeploy(SubterraneanTransport), VehicleDeploy { into: SubterraneanTransport })
   F UnloadAll [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Stop, Planned(Surface), UnloadAll]
+  offers [Move, Stop, VehicleDeploy(SubterraneanTransport), UnloadAll]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Phantom

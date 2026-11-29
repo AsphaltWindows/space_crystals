@@ -17,12 +17,12 @@ pub enum Domain {
 
 impl Domain {
     /// Whether units of this layer collide hard with each other: `systems/units.md > UnitCollision > Ground Collision`;
-    /// air units only separate softly (`> Air Collision`). Underground units collide like ground units until the design
-    /// says otherwise.
+    /// air units only separate softly (`> Air Collision`), and underground units pass through each other
+    /// (`> Underground Collision`).
     pub fn hard_collision(self) -> bool {
         match self {
-            Domain::Ground | Domain::Underground => true,
-            Domain::Air => false,
+            Domain::Ground => true,
+            Domain::Underground | Domain::Air => false,
         }
     }
 }

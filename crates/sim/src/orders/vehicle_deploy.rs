@@ -39,6 +39,11 @@ pub(super) fn run(unit: &mut Unit) -> bool {
 /// others ignore it (`Sim::takers`). It stands while it deploys, its frames none done; the step right before phase 5a
 /// completes it, ending the order.
 impl Steps for kinds::VehicleDeploy {
+    /// A Surface is checked on its tile (`crate::underground`, Surface's check): at the gate when given without Shift.
+    fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, into: ObjectKind) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_surfaces(units, into, gate.queue)
+    }
+
     fn start(&self, _order: &Order, _into: ObjectKind, unit: &mut Unit, _world: &World) -> Behaviour {
         unit.mover.stop();
         begin(unit)

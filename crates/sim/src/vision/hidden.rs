@@ -2,8 +2,11 @@
 //!
 //! - **The rule** ([`hidden_from`]): an object of an underground structure type (`StructureDef::underground`, the
 //!   Hideout so far) that has an owner is hidden from every other player. Its owner always knows it, and a neutral one
-//!   is hidden from nobody. It is a rule over objects, not over structure types: the DrillUnits underground will add an
-//!   arm for units, and detection a "revealed" term, here.
+//!   is hidden from nobody. It is a rule over objects, not over structure types: detection will add a "revealed" term
+//!   here.
+//! - **A unit underground**: a unit whose type's Domain is Underground (`UnitDef::domain`; the burrowed Subterranean
+//!   Transport, as every DrillUnit underground: `systems/units.md > DrillUnit`), hidden the same way, by its type.
+//!   Detection isn't designed yet, so nothing reveals one.
 //! - **A mine** (`ObjectDef::mine`): hidden the same way, by its type, until detection exists.
 //! - **A lowered pop-up turret**: hidden the same way while it is fully lowered, and seen like any structure while it
 //!   rises, stands raised or retracts; a neutral one, always lowered, is hidden from nobody, as a neutral expansion.
@@ -23,7 +26,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::defs::ObjectKind;
+use crate::defs::{Domain, ObjectKind};
 use crate::ids::PlayerId;
 use crate::object::Object;
 use crate::popup;
@@ -58,8 +61,11 @@ impl Hiding {
     /// too.
     pub fn of_kind(kind: ObjectKind, owner: Option<PlayerId>) -> Self {
         let def = kind.def();
-        // A mine (`ObjectDef::mine`, `factions/gdo/units/twister.md > Mines`), as an underground structure.
-        let underground = (def.structure.as_ref()).is_some_and(|structure| structure.underground) || def.mine.is_some();
+        // A mine (`ObjectDef::mine`, `factions/gdo/units/twister.md > Mines`), as an underground structure; and a unit
+        // underground, by its type's Domain (`systems/units.md > DrillUnit`).
+        let underground = (def.structure.as_ref()).is_some_and(|structure| structure.underground)
+            || def.mine.is_some()
+            || (def.unit.as_ref()).is_some_and(|unit| unit.domain() == Domain::Underground);
         Self {
             owner: owner.filter(|_| underground),
         }

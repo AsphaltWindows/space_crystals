@@ -7,7 +7,6 @@ use super::{EJECT_MENU_ORDER, EXPAND_MENU, ExpandEntry};
 use crate::defs::structures::SymmetryType;
 use crate::defs::{Armor, AttackAttrs, Category, ObjectKind};
 use crate::player::Faction;
-use crate::scenario::StartingConditions;
 
 /// A unit's attack timings, `(AimDuration, FiringDuration, CooldownDuration, ReloadDuration)`, and the frames from one
 /// shot to the next, their sum.
@@ -122,70 +121,10 @@ fn the_syndicate_kinds_are_every_designed_one() {
     assert_eq!(named(Category::Unit), units, "the units of the Files list");
 }
 
-/// The kinds still out of play, in the registry's order: the Subterranean Transport's burrowed type.
-const SK_KINDS: [ObjectKind; 1] = [ObjectKind::SubterraneanTransportBurrowed];
-
-/// No player makes one of the kinds still out of play ([`SK_KINDS`]). No def names one where a kind is made:
-/// no producer's recipe (`ProductionDef::recipes`), no constructor's Construct or Warp In list, no worker's builds, no
-/// Deploy, no Conversion's or Riot Shield's form; nor does a faction's starting layout (`StartingConditions`). Their
-/// numbers wait beside their defs: the producers' `*_RECIPE`s (`syndicate::structures`).
-#[test]
-fn no_player_makes_one_of_the_new_kinds() {
-    let made = |kind: ObjectKind| -> Vec<ObjectKind> {
-        let def = kind.def();
-        let mut made = Vec::new();
-        if let Some(structure) = &def.structure {
-            let recipes = structure
-                .production
-                .as_ref()
-                .map_or(&[][..], |production| production.recipes);
-            made.extend(recipes.iter().map(|recipe| recipe.kind));
-            made.extend(structure.constructs.iter().map(|recipe| recipe.kind));
-            made.extend(structure.warp_in.iter().map(|recipe| recipe.kind));
-        }
-        if let Some(unit) = &def.unit {
-            made.extend(unit.worker.iter().flat_map(|worker| worker.builds.iter().copied()));
-            made.extend(unit.deploy.iter().map(|recipe| recipe.kind));
-            made.extend(unit.conversion.iter().flat_map(|conversion| conversion.forms));
-            made.extend(
-                unit.riot_shield
-                    .iter()
-                    .flat_map(|shield| [shield.lowered, shield.raised]),
-            );
-        }
-        made
-    };
-    for &kind in ObjectKind::ALL {
-        let named: Vec<ObjectKind> = made(kind).into_iter().filter(|made| SK_KINDS.contains(made)).collect();
-        assert_eq!(named, Vec::<ObjectKind>::new(), "{kind:?} makes slice M6-SK's");
-    }
-    for kind in SK_KINDS
-        .iter()
-        .filter(|kind| kind.def().category == Category::Structure)
-    {
-        let structure = kind.def().structure.as_ref().expect("an expansion");
-        assert_eq!(
-            (structure.expansion, structure.production.as_ref()),
-            (None, None),
-            "{kind:?}"
-        );
-    }
-    let expand: Vec<ObjectKind> = EXPAND_MENU.iter().filter_map(|entry| entry.kind()).collect();
-    assert!(expand.iter().all(|kind| !SK_KINDS.contains(kind)), "{expand:?}");
-    for &faction in Faction::ALL {
-        let objects = StartingConditions::of(faction).objects;
-        assert!(
-            objects.iter().all(|(kind, _)| !SK_KINDS.contains(kind)),
-            "{faction:?}: {objects:?}"
-        );
-    }
-}
-
 /// What every expansion is (`factions/syndicate/structures/README.md > Tunnel Expansions`): `name`, an underground
 /// Syndicate structure of `side` × `side` tiles, MaxHP `max_hp`, the expansions' armour (PointArmor 6, FullArmor 6 ×
 /// its squares), no sight and Groupable, slopes allowed, SymmetryType AAAA (not given), behind `requires`, as the Tech
-/// Tree Overview's table has it; while it is out of play ([`SK_KINDS`]), no Tunnel builds it and it produces nothing,
-/// and its own test checks what it makes live.
+/// Tree Overview's table has it; its own test checks what it makes live.
 pub(super) fn assert_expansion(kind: ObjectKind, name: &str, side: u32, max_hp: f32, requires: &[ObjectKind]) {
     let def = kind.def();
     let structure = def.structure.as_ref().expect("a structure");
@@ -213,13 +152,6 @@ pub(super) fn assert_expansion(kind: ObjectKind, name: &str, side: u32, max_hp: 
     );
     assert_eq!((structure.underground, structure.requires), (true, requires));
     assert_eq!(structure.site, None, "no worker builds it");
-    if SK_KINDS.contains(&kind) {
-        assert_eq!(
-            (structure.expansion, structure.production.as_ref()),
-            (None, None),
-            "not live until its slice"
-        );
-    }
     let row = tech_tree_rows().into_iter().find(|(row, _)| row == name);
     let required: Vec<&str> = requires.iter().map(|kind| kind.def().name).collect();
     assert_eq!(

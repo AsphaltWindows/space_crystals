@@ -1,21 +1,26 @@
 //! The Subterranean Transport (`factions/syndicate/units/subterranean_transport.md`) and its two unit types, above
 //! ground and burrowed (`SubterraneanTransportBurrowed`, as the Laser Battery's two and the Peacekeeper's are; `>
-//! Burrowing and surfacing work like vehicle deploy`).
+//! Burrowing and surfacing work like vehicle deploy`): Burrow is the surfaced type's vehicle deploy into the burrowed
+//! one, and Surface the burrowed one's back (`UnitDef::vehicle_deploy`, `crate::vehicle_deploy`), the underground
+//! layer's rules `crate::underground`'s.
 
-use crate::defs::units::{CarrierArchetype, CarrierDef, Domain, MovementAttrs, Places, UnitBase, UnitDef};
+use crate::defs::units::{
+    CarrierArchetype, CarrierDef, Domain, MovementAttrs, Places, UnitBase, UnitDef, VehicleDeploy,
+};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
 /// `factions/syndicate/units/subterranean_transport.md`, above ground: the Vehicle Assembly trains it behind a Forge,
 /// and it carries 4 infantry (`UnitDef::carries`, `crate::carry`). Its DrillUnit base is Underground, so this type has
 /// its own Domain, Ground (`UnitDef::domain`), and with it a tracked vehicle's crushing (`UnitDef::crushes`) and
-/// standing (`UnitDef::yields`). Burrow and Surface are still to come.
+/// standing (`UnitDef::yields`). Its Burrow is its vehicle deploy into the burrowed type (`UnitDef::vehicle_deploy`).
 pub(crate) const SUBTERRANEAN_TRANSPORT: ObjectDef = SUBTERRANEAN_TRANSPORT_DEF;
 
 /// `> Burrow (ability)`: the Transport underground, its base's nav class (`NavClass::Underground`). Its handling there
 /// is the above-ground type's: a placeholder (not in the design). Its Domain, crushing and yielding are its DrillUnit
 /// base's, and it keeps its passengers aboard (`UnitDef::carries`), which board and leave above ground only
-/// (`crate::carry::loads`). Nothing makes one yet.
+/// (`crate::carry::loads`). The surfaced type's Burrow makes one, and its Surface, a vehicle deploy back, is checked
+/// on the tile (`crate::underground`).
 pub(crate) const SUBTERRANEAN_TRANSPORT_BURROWED: ObjectDef = ObjectDef {
     kind: ObjectKind::SubterraneanTransportBurrowed,
     name: "Subterranean Transport (Burrowed)",
@@ -30,6 +35,12 @@ pub(crate) const SUBTERRANEAN_TRANSPORT_BURROWED: ObjectDef = ObjectDef {
         domain: None,
         crushes: None,
         yields: None,
+        // `> Placeholder stats`: Burrow and Surface take the same time.
+        vehicle_deploy: Some(VehicleDeploy {
+            into: ObjectKind::SubterraneanTransport,
+            frames: 48,
+            targeted: false,
+        }),
         ..SUBTERRANEAN_TRANSPORT_UNIT
     }),
     ..SUBTERRANEAN_TRANSPORT_DEF
@@ -98,6 +109,11 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
         },
         ..CarrierDef::NONE
     }),
+    vehicle_deploy: Some(VehicleDeploy {
+        into: ObjectKind::SubterraneanTransportBurrowed,
+        frames: 48,
+        targeted: false,
+    }),
     ..UnitDef::NONE
 };
 
@@ -161,6 +177,12 @@ mod tests {
             (Some(3), None, None)
         );
         assert_eq!((unit.worker, unit.deploy, unit.separation_radius), (None, None, None));
+        let burrow = VehicleDeploy {
+            into: ObjectKind::SubterraneanTransportBurrowed,
+            frames: 48,
+            targeted: false,
+        };
+        assert_eq!(unit.vehicle_deploy, Some(burrow), "Burrow: 48 frames");
     }
 
     /// `> Placeholder stats`: the underground MaxSpeed, the above-ground type's in all else.
@@ -192,12 +214,19 @@ mod tests {
         // Its base's Domain, crushing and yielding, its hold the surfaced type's.
         assert_eq!(burrowed.domain(), Domain::Underground);
         assert_eq!((burrowed.crushes(), burrowed.yields()), (false, true));
+        let surface = VehicleDeploy {
+            into: ObjectKind::SubterraneanTransport,
+            frames: 48,
+            targeted: false,
+        };
+        assert_eq!(burrowed.vehicle_deploy, Some(surface), "Surface: 48 frames");
         assert_eq!(
             UnitDef {
                 movement: surfaced.movement,
                 domain: surfaced.domain,
                 crushes: surfaced.crushes,
                 yields: surfaced.yields,
+                vehicle_deploy: surfaced.vehicle_deploy,
                 ..burrowed.clone()
             },
             *surfaced

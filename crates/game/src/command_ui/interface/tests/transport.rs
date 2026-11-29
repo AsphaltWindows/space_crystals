@@ -36,15 +36,15 @@ fn why(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
     panel.get(slot).and_then(|shown| shown.why).map(unavailable_text)
 }
 
-/// The Transport's DefaultState: Q Move, R Burrow (not available yet), F Unload All, `Unload`, and X Stop; no A while
-/// no selected unit can attack (the Transport is unarmed). Empty, its F is greyed, as the gate would refuse it
-/// (`Reject::NothingInside`); with a Guard aboard, F unloads at once, an order that Shift queues, to every Transport of
-/// the ActiveGroup, the Transport being Groupable. The burrowed type's R is Surface, and its F is greyed, empty as it
-/// is (a loaded one's for being underground: `Reject::LacksAbility`).
+/// The Transport's DefaultState: Q Move, R Burrow (a vehicle deploy into the burrowed type), F Unload All, `Unload`,
+/// and X Stop; no A while no selected unit can attack (the Transport is unarmed). Empty, its F is greyed, as the gate
+/// would refuse it (`Reject::NothingInside`); with a Guard aboard, F unloads at once, an order that Shift queues, to
+/// every Transport of the ActiveGroup, the Transport being Groupable. The burrowed type's R is Surface, and its F is
+/// greyed, empty as it is (a loaded one's for being underground: `Reject::LacksAbility`).
 #[test]
-fn the_transports_f_unloads_and_its_r_waits_for_burrowing() {
-    use ButtonLook::{Common, Disabled, Unavailable};
-    use PanelCommand::{Move, Planned as P, Stop};
+fn the_transports_f_unloads_and_its_r_burrows_and_surfaces() {
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::{Move, Stop, VehicleDeploy};
     let mut t = field();
     let one = Selection::new([(id(1), TRANSPORT)]);
     let empty = panel_of(&t, &one);
@@ -54,13 +54,17 @@ fn the_transports_f_unloads_and_its_r_waits_for_burrowing() {
         shown(&empty),
         [
             (slot(0, 0), c(Move), Common),
-            (r, c(P(Planned::Burrow)), Unavailable),
+            (r, c(VehicleDeploy(BURROWED)), Common),
             (f, c(UNLOAD), Disabled),
             (slot(2, 1), c(Stop), Common),
         ]
     );
     assert_eq!(why(&empty, f), Some(NOTHING_INSIDE_TEXT));
-    assert_eq!(why(&empty, r), Some("Not available yet"));
+    assert_eq!(why(&empty, r), None);
+    assert_eq!(
+        press(&empty, r),
+        SlotPress::Issue(VehicleDeploy(BURROWED), OrderKind::VehicleDeploy { into: BURROWED })
+    );
     assert_eq!([r, f].map(|at| empty.get(at).unwrap().label()), ["Burrow", "Unload"]);
     assert_eq!(
         [r, f].map(|at| empty.name(at)),
@@ -91,12 +95,13 @@ fn the_transports_f_unloads_and_its_r_waits_for_burrowing() {
         shown(&under),
         [
             (slot(0, 0), c(Move), Common),
-            (r, c(P(Planned::Surface)), Unavailable),
+            (r, c(VehicleDeploy(TRANSPORT)), Common),
             (f, c(UNLOAD), Disabled),
             (slot(2, 1), c(Stop), Common),
         ]
     );
     assert_eq!(why(&under, f), Some(NOTHING_INSIDE_TEXT));
     assert_eq!(under.get(r).unwrap().label(), "Surf.");
+    assert_eq!(under.name(r), Some("Surface".into()));
     assert_eq!(InterfaceTemplate::of(BURROWED), Some(InterfaceTemplate::Unit));
 }

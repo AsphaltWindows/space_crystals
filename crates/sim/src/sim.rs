@@ -509,6 +509,7 @@ mod tests;
 mod too_close;
 mod transform;
 mod tunnels;
+mod underground;
 mod upgrades;
 mod vehicle_deploy;
 mod workers;

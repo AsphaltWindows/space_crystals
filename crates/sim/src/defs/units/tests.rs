@@ -52,7 +52,7 @@ fn gliders_push_apart_at_a_third_of_the_hovercraft_s_strength() {
             _ => None,
         };
         assert_eq!(base.def().separation_strength, strength, "{base:?}");
-        assert_eq!(strength.is_none(), base.def().domain.hard_collision(), "{base:?}");
+        assert_eq!(strength.is_some(), base.def().domain == Domain::Air, "{base:?}");
     }
 }
 

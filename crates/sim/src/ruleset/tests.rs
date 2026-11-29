@@ -226,6 +226,33 @@ fn a_vehicle_deploy_is_structure_and_its_frames_live() {
     );
 }
 
+/// The Subterranean Transport's Burrow and Surface, a vehicle deploy row on each of its types, are structure, and
+/// their frames apply live (`crate::underground`).
+#[test]
+fn the_transports_burrow_and_surface_are_structure_and_their_frames_live() {
+    let builtin = Ruleset::builtin();
+    for (kind, entry) in [
+        (ObjectKind::SubterraneanTransport, "SubterraneanTransport"),
+        (
+            ObjectKind::SubterraneanTransportBurrowed,
+            "SubterraneanTransportBurrowed",
+        ),
+    ] {
+        let changed = |change: &dyn Fn(&mut UnitDef)| {
+            let mut rules = Ruleset::builtin();
+            change(rules.defs.get_mut(kind).unit.as_mut().unwrap());
+            builtin.structural_diff(&rules)
+        };
+        let field = |field| Some(RuleField { entry, field });
+        assert_eq!(changed(&|unit| unit.vehicle_deploy.as_mut().unwrap().frames = 96), None);
+        assert_eq!(changed(&|unit| unit.vehicle_deploy = None), field("vehicle_deploy"));
+        assert_eq!(
+            changed(&|unit| unit.vehicle_deploy.as_mut().unwrap().into = ObjectKind::Peacekeeper),
+            field("into")
+        );
+    }
+}
+
 /// An attack's surges are structure (`crate::surge`: whether a unit has Amplify follows them), and their numbers apply
 /// live.
 #[test]

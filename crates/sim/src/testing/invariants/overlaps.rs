@@ -115,7 +115,8 @@ fn by_low_x(sim: &Sim, domain: Domain, shape: impl Fn(&Object) -> Option<Shape>)
 /// units that died in this tick count too ([`died`]).
 pub(super) fn overlapped_before(sim: &Sim, before: &BTreeMap<ObjectId, Seen>) -> Vec<ObjectId> {
     let mut found = Vec::new();
-    for domain in [Domain::Ground, Domain::Underground] {
+    // Only the ground layer collides: underground units pass through each other (`Domain::hard_collision`).
+    for domain in [Domain::Ground] {
         let alive = by_low_x(sim, domain, |o| seen_shape(o, before.get(&o.id)?));
         let mut boxes: Vec<(f32, Shape, ObjectId)> = (alive.into_iter().map(|(low, shape, o)| (low, shape, o.id)))
             .chain(died(sim, before, domain))
@@ -188,7 +189,8 @@ pub(super) fn landed_on(sim: &Sim, before: &BTreeMap<ObjectId, Seen>, evacuated:
 /// I1: no two units of a layer overlap, but for the exceptions of [`may_overlap`]. Their shapes
 /// (`Shape::of`): a Silhouette that turns with its facing as it lies, by the separating-axis test (`Shape::overlaps`).
 pub(super) fn no_overlaps(sim: &Sim, before: &BTreeMap<ObjectId, Seen>, arrivals: &Arrivals) -> Result<(), Violation> {
-    for domain in [Domain::Ground, Domain::Underground] {
+    // Only the ground layer collides: underground units pass through each other (`Domain::hard_collision`).
+    for domain in [Domain::Ground] {
         let boxes = by_low_x(sim, domain, |o| o.def().silhouette().map(|_| Shape::of(o)));
         for (i, &(_, a, a_unit)) in boxes.iter().enumerate() {
             let high = a.bounds().1.x;

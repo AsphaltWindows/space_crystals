@@ -1,12 +1,12 @@
 //! The Subterranean Transport's two types (`factions/syndicate/units/subterranean_transport.md`): the Subterranean
 //! Transport, above ground, and the Subterranean Transport (Burrowed), underground. Both are a tracked hull
 //! ([`UnitShape::Tracked`]), a placeholder, with `STR` on the one and `STB` on the other (its `ST` is the Scout's);
-//! unarmed. Their panel is the Transport's ( `crate::command_ui::interface::templates::grid`), its R held until
-//! burrowing is built; the Vehicle Assembly's R trains the surfaced one, and the burrowed one is the debug spawn's
-//! alone until then. A loaded Transport shows its passengers as pips over its HP bar to its owner
+//! unarmed. Their panel is the Transport's ( `crate::command_ui::interface::templates::grid`), its R Burrow on the
+//! one and Surface on the other, each a vehicle deploy into the other type; the Vehicle Assembly's R trains the
+//! surfaced one. A loaded Transport shows its passengers as pips over its HP bar to its owner
 //! (`crate::combat_effects`).
 
-use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate, Planned};
+use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};
 use crate::kinds::ClientKind;
 use crate::object_render::{Look, UnitShape};
 
@@ -18,21 +18,11 @@ pub const SURFACED: ClientKind = ClientKind {
         tagged: true,
     },
     shot: None,
-    template: PanelTemplate {
-        planned: &[(R, Planned::Burrow)],
-        ..PanelTemplate::of(InterfaceTemplate::Unit)
-    },
+    template: PanelTemplate::of(InterfaceTemplate::Unit),
 };
 
-/// The Subterranean Transport (Burrowed): the surfaced one's, but for its label and its R.
+/// The Subterranean Transport (Burrowed): the surfaced one's, but for its label.
 pub const BURROWED: ClientKind = ClientKind {
     label: "STB",
-    template: PanelTemplate {
-        planned: &[(R, Planned::Surface)],
-        ..PanelTemplate::of(InterfaceTemplate::Unit)
-    },
     ..SURFACED
 };
-
-/// R, which its burrowing will hold (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`).
-const R: usize = 3;

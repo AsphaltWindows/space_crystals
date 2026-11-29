@@ -5,7 +5,7 @@
 use sc_sim::defs::PatchKind;
 use sc_sim::{
     Ability, AbilityArea, AreaAbility, AugmentOrder, ConstructionCommand, HoldCommand, ObjectKind, OrderKind,
-    ProductionCommand, RecruitKind, Tech, TunnelCommand, vehicle_deploy,
+    ProductionCommand, RecruitKind, Tech, TunnelCommand, underground, vehicle_deploy,
 };
 
 use super::super::{BuildMenu, Planned};
@@ -240,9 +240,16 @@ impl PanelCommand {
             )
             .gives(Gives::Ability(Ability::Buy)),
             C::VehicleDeploy(into) => {
-                let (label, name) = match vehicle_deploy::immobile(into) {
-                    true => ("Deploy", "Deploy"),
-                    false => ("Undep.", "Undeploy"),
+                // The Subterranean Transport's R is Burrow (6 letters, as `Shroud`) and Surface, shortened as
+                // Undeploy is (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`).
+                let (label, name) = if underground::is_underground(into) {
+                    ("Burrow", "Burrow")
+                } else if underground::surfaces_into(into) {
+                    ("Surf.", "Surface")
+                } else if vehicle_deploy::immobile(into) {
+                    ("Deploy", "Deploy")
+                } else {
+                    ("Undep.", "Undeploy")
                 };
                 Row::new(label, name)
                     .queues()

@@ -32,15 +32,16 @@ pub struct MoveCounters {
     pub lane_tests: u32,
 }
 
-/// The collision layers with hard collision (`docs/movement.md > 6.1`): ground and underground. Air units have
-/// none: they collide with nothing, and keep apart softly after the moves ([`air`]).
-pub(super) const LAYERS: usize = 2;
+/// The collision layers with hard collision (`docs/movement.md > 6.1`): the ground's alone. Air units have none:
+/// they collide with nothing, and keep apart softly after the moves ([`air`]). Underground units have none either
+/// (`Domain::hard_collision`; `systems/units.md > UnitCollision > Underground Collision`): they pass through each other
+/// and through every surface object, their tiles their grid's alone (`NavClass::Underground`).
+pub(super) const LAYERS: usize = 1;
 
 pub(super) fn layer_of(domain: Domain) -> Option<usize> {
     match domain {
         Domain::Ground => Some(0),
-        Domain::Underground => Some(1),
-        Domain::Air => None,
+        Domain::Underground | Domain::Air => None,
     }
 }
 

@@ -77,6 +77,7 @@ pub mod toggle;
 pub mod transform;
 pub mod tuning;
 pub mod tunnel;
+pub mod underground;
 pub mod units;
 pub mod vehicle_deploy;
 pub mod vision;

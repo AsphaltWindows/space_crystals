@@ -15,7 +15,7 @@ use crate::orders::{Behaviour, OrderKind};
 use crate::placement::PlacementCheck;
 use crate::scenario::BuildingOrientation;
 use crate::units::TilePos;
-use crate::vehicle_deploy;
+use crate::{underground, vehicle_deploy};
 
 impl Sim {
     /// The step right after the Modes step (`docs/architecture/tick-pipeline.md > Tick pipeline`), for the units before `first_new`, in
@@ -24,9 +24,24 @@ impl Sim {
     /// new type from the tick's first phase, its held order first; a deploy that 5a starts takes its first frame at the
     /// next tick's step (`vehicle_deploy`'s timing).
     pub(super) fn step_vehicle_deploys(&mut self, first_new: ObjectId) {
-        let done: Vec<(ObjectId, (ObjectKind, Option<Placement>))> = (self.objects.range_mut(..first_new))
-            .filter_map(|(&id, o)| vehicle_deploy::step(o).map(|done| (id, done)))
+        // A Surface waits for its check before its first frame (`crate::underground`, Surface's check).
+        let mut surfacing = Vec::new();
+        let mut done: Vec<(ObjectId, (ObjectKind, Option<Placement>))> = (self.objects.range_mut(..first_new))
+            .filter_map(|(&id, o)| {
+                if let Some(into) = underground::surface_to_start(o) {
+                    surfacing.push((id, into));
+                    return None;
+                }
+                vehicle_deploy::step(o).map(|done| (id, done))
+            })
             .collect();
+        for (id, into) in surfacing {
+            if self.surface_starts(id, into)
+                && let Some(finished) = self.objects.get_mut(&id).and_then(vehicle_deploy::step)
+            {
+                done.push((id, finished));
+            }
+        }
         for (id, (into, site)) in done {
             match site {
                 Some(site) => self.complete_deploy_at(id, into, site),

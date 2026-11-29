@@ -1,4 +1,4 @@
-//! The Subterranean Transport above ground (`factions/syndicate/units/subterranean_transport.md`), through the gate,
+//! The Subterranean Transport (`factions/syndicate/units/subterranean_transport.md`), through the gate,
 //! one test binary:
 //! - `production`: the Vehicle Assembly trains it behind a Forge, on its R, into the Tunnel Network;
 //! - `boarding`: its owner's infantry board it by an Enter, four Guards and not a fifth, as it drives too; no unit of
@@ -10,11 +10,15 @@
 //!   throughout, and it comes out loaded; it regenerates and takes its Null Chamber turn, and its passengers don't;
 //! - `combat`: a ground unit: no shots from its passengers, a Peacekeeper's target and not a Twister's
 //!   (`Reject::CannotHit`), colliding with ground units, crushing enemy Recruits and stopped by its own infantry;
+//! - `burrowing`: Burrow and Surface, 48 frames each; underground it is hidden from the enemy, hurt by a blast and
+//!   no target, and drives under buildings and cliffs and through expansions and its own; Surface is refused over a
+//!   building, Rugged ground and a unit, at the gate or as it starts, and allowed over an expansion and on a plateau;
 //! - `saves`: a game with passengers aboard, on the map and in the network, goes on alike after a save and in a replay.
 //!
 //! Every test runs under the invariants of `TestSim`, the carrier invariant U1 among them.
 
 mod boarding;
+mod burrowing;
 mod combat;
 mod death;
 mod network;

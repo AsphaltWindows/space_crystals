@@ -1,7 +1,7 @@
 //! The panel entries that aren't in the game yet ([`Planned`]): each holds its slot, unavailable, and says why when it
 //! is pressed. They are the Colonists' buildings and units whose numbers are TBD, and the buildings and units of the
-//! other factions that aren't built yet: menu entries, units to train, the Transport's Burrow and Surface. The
-//! Deployment Center's build menus hold the slots of the buildings it doesn't construct yet
+//! other factions that aren't built yet: menu entries and units to train. The Deployment Center's build menus
+//! hold the slots of the buildings it doesn't construct yet
 //! (`factions/gdo/structures/deployment_center.md > Two build menus`). An entry is replaced by the real command when
 //! its feature goes in.
 
@@ -38,15 +38,11 @@ pub enum Planned {
     /// The Factory's E (`factions/gdo/structures/factory.md > Placeholder stats`). Its type is in the game, so its
     /// label is its type's ([`Planned::label`]).
     Prospector,
-    /// The Subterranean Transport's R (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`):
-    /// Burrow on its surfaced type, Surface on its burrowed one (`super::syndicate::transport`).
-    Burrow,
-    Surface,
 }
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 19] = [
+    pub const ALL: [Planned; 17] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
@@ -64,8 +60,6 @@ impl Planned {
         Planned::Bunker,
         Planned::FirstAidTent,
         Planned::Prospector,
-        Planned::Burrow,
-        Planned::Surface,
     ];
 
     /// Its name, the design's.
@@ -88,16 +82,13 @@ impl Planned {
             Planned::Bunker => "Bunker",
             Planned::FirstAidTent => "First Aid Tent",
             Planned::Prospector => "Prospector",
-            Planned::Burrow => "Burrow",
-            Planned::Surface => "Surface",
         }
     }
 
     /// Its button's label: a placeholder for its icon, the initials of its name, as a building warped in and a unit
     /// trained are labelled by their type's tag (`PanelCommand::label`). A one-word name's is its first and last
     /// letters, as the Scout's `ST` (`SC` is the crystal patch's). A command has its own, as the Tunnel's `Upgr.`; an
-    /// entry's type takes its label with it into the game (`crate::kinds`). The Transport's R is `Burrow` (6 letters,
-    /// as `Shroud`) and a shortening of Surface, `Surf.`, as Undeploy's is `Undep.`.
+    /// entry's type takes its label with it into the game (`crate::kinds`).
     pub fn label(self) -> &'static str {
         match self {
             Planned::AlloyFurnace => "AF",
@@ -117,8 +108,6 @@ impl Planned {
             Planned::Bunker => "BKR",
             Planned::FirstAidTent => "FAT",
             Planned::Prospector => "PR",
-            Planned::Burrow => "Burrow",
-            Planned::Surface => "Surf.",
         }
     }
 
@@ -139,12 +128,9 @@ impl Planned {
     /// The full name of its button (`PanelCommand::name`): the command it will be, `Train Scout` or `Warp In Alloy
     /// Furnace`, as a unit in the game is trained and a building warped in; `Build Factory`, as the Deployment Center's
     /// buildings are constructed (`PanelCommand::Construct`). The Field Engineer's as the design names its abilities
-    /// (`factions/gdo/units/field_engineer.md > Abilities`). The Subterranean Transport's R by its names, as the
-    /// design names them.
+    /// (`factions/gdo/units/field_engineer.md > Abilities`).
     pub fn command_name(self) -> String {
-        if matches!(self, Planned::Burrow | Planned::Surface) {
-            self.name().to_string()
-        } else if self == Planned::FirstAidTent {
+        if self == Planned::FirstAidTent {
             format!("Set up {}", self.name())
         } else if self == Planned::Bunker {
             format!("Build {}", self.name())
