@@ -61,8 +61,14 @@ New state hashes only while present. A new tag takes the next above the highest 
 
 ## Running beside you
 Check `git log --oneline -10 master` at your start, and `artifacts/director/plan.md > In progress`.
-- **GB** (the Field Engineer builds the Bunker and the First Aid Tent): the GDO's defs for those three, the Bunker's `hold`, the GDO's client templates, the panel snapshot and the controls doc.
-- **S6b2b** (the Tunnel's exit; the Shroud's edge): `sim/network/ejects.rs`, `sim/producers/park.rs`, an air separation test, `shroud_view.rs`.
+- **GB2** (finishing GB: the Field Engineer builds the Bunker and the First Aid Tent):
+  - the GDO's defs for those three, and the Bunker's `hold`;
+  - a shield lowered on entering a building whose occupants fire: `sim/network/entries.rs`, `sim/modes.rs`, `riot_shield.rs`, and a check in `combat/occupants.rs`;
+  - `sim/sites.rs`;
+  - the GDO's client templates, the panel snapshot and the controls doc;
+  - the golden `gdo_bunker`, which also raises the golden count. Raise it by one yourself, and the Director sets the final count at the merge.
+  - If you both change one function, say so.
+- **S6b2,** in the Director's gate: the Tunnel's exit, `sim/producers/park.rs`, `shroud_view.rs`.
 
 ## Don't
 - **GB's parts:** the Bunker, the First Aid Tent and the Field Engineer.
