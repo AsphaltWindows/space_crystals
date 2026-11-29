@@ -220,11 +220,11 @@ pub const ROWS: &[Row] = &[
         indicator: look(MOVE_COLOR, Mark::At),
         pointer: PointerDisplay::Move,
     },
-    // A relay to a Prism (`sc_sim::relay`): marked on the Prism as an Enter's is, and Move (**Placeholder (Q0209 point 3)**).
+    // A relay to a Prism (`sc_sim::relay`): marked on the Prism as an Enter's is, and Relay.
     Row {
         kind: "Relay",
         indicator: look(MOVE_COLOR, Mark::Around),
-        pointer: PointerDisplay::Move,
+        pointer: PointerDisplay::Relay,
     },
     // No row for a Land either: the Enter's placeholder.
     Row {

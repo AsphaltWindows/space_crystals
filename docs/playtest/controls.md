@@ -137,6 +137,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 | Yellow-green | Help build it |
 | Tan | Repair it |
 | Pink | Cast there, its circle on the ground |
+| Pale yellow, two linked rings | Relay to it |
 | Red and green stripes | The selected units would do different things |
 | Grey | Nothing |
 

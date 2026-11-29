@@ -5,7 +5,8 @@
 //! look ([`CursorImages`]): an arrow in DefaultState and a crosshair while a target is awaited, coloured by the
 //! PointerDisplayType (`> Types`: Inactive muted grey; Move green, Attack red, Patrol orange as their indicators;
 //! AttackGround crimson; GatherResources the cyan of the crystals, ReturnResources gold; Enter violet; Assist blue and
-//! Repair tan; a Shrine's Cast pink, a placeholder; Mixed, striped in the Attack red and the Move green), with a dot in
+//! Repair tan; a Shrine's Cast pink and a Relay pale yellow, placeholders; Mixed, striped in the Attack red and the
+//! Move green; a Relay's, a placeholder, with a mark of two linked rings in a corner), with a dot in
 //! the relation's colour (own green, enemy red, neutral yellow, as the selection markers) while it points at an object.
 //! With nothing to preview (Inactive, no object, no target awaited) and over the UI, a window shows the system's arrow.
 //! While a building is placed there is no pointer over the map (`> Resolution Rules > AwaitingPlacement`: the building
@@ -52,6 +53,8 @@ pub const REPAIR_COLOR: Color = Color::srgb(0.80, 0.62, 0.40);
 /// A Shrine's Cast, a placeholder: a pink of nothing else on the map, which the ring of the cast's circle
 /// shares (`super::indicators::cast`).
 pub const CAST_COLOR: Color = Color::srgb(1.00, 0.55, 0.88);
+/// A Relay's, a placeholder until the art pass: the pale yellow of a beam, an arrow in it.
+pub const RELAY_COLOR: Color = Color::srgb(1.00, 0.95, 0.45);
 /// The Mixed look (`> Mixed Right-Click Preview`: visual TBD), a placeholder: diagonal stripes of these two colours,
 /// each this many pixels wide.
 const MIXED_COLORS: [Color; 2] = [ATTACK_COLOR, MOVE_COLOR];
@@ -276,6 +279,7 @@ fn display_color(display: Option<PointerDisplay>, p: Vec2) -> Color {
         Some(PointerDisplay::Assist) => ASSIST_COLOR,
         Some(PointerDisplay::Repair) => REPAIR_COLOR,
         Some(PointerDisplay::Cast) => CAST_COLOR,
+        Some(PointerDisplay::Relay) => RELAY_COLOR,
         Some(PointerDisplay::Mixed) => {
             let stripe = ((p.x + p.y) / MIXED_STRIPE_PX).floor().rem_euclid(2.0);
             MIXED_COLORS[usize::from(stripe >= 1.0)]
@@ -309,6 +313,13 @@ pub fn cursor_image(look: PointerLook) -> Image {
             } else {
                 [0; 4]
             };
+            if look.display == Some(PointerDisplay::Relay) {
+                match relay_mark(p) {
+                    (true, _) => pixel = display_color(look.display, p).to_srgba().to_u8_array(),
+                    (false, true) => pixel = OUTLINE,
+                    _ => {}
+                }
+            }
             if let Some(badge) = badge {
                 let d = p.distance(Vec2::new(26.0, 26.0));
                 if d <= 4.0 {
@@ -332,6 +343,19 @@ pub fn cursor_image(look: PointerLook) -> Image {
         pixels,
         TextureFormat::Rgba8UnormSrgb,
         RenderAssetUsages::default(),
+    )
+}
+
+/// The Relay look's mark at `p` (fill, outline), a placeholder until the art pass: two small rings joined by a short
+/// line, in the top right corner, clear of the hovered object's dot and of the arrow and the crosshair.
+fn relay_mark(p: Vec2) -> (bool, bool) {
+    let (a, b) = (Vec2::new(21.5, 5.0), Vec2::new(28.5, 5.0));
+    let ring = |c: Vec2| (p.distance(c) - 2.2).abs();
+    let link = (21.5..=28.5).contains(&p.x) && (p.y - 5.0).abs() <= 0.6;
+    let (ra, rb) = (ring(a), ring(b));
+    (
+        ra <= 0.7 || rb <= 0.7 || link,
+        ra <= 1.7 || rb <= 1.7 || ((21.5..=28.5).contains(&p.x) && (p.y - 5.0).abs() <= 1.6),
     )
 }
 
@@ -431,6 +455,21 @@ mod tests {
         assert!(!mixed.is_plain());
     }
 
+    /// The Relay look adds a mark of two rings and a link in the top right corner, which the Enter's crosshair lacks.
+    #[test]
+    fn the_relay_look_has_its_mark() {
+        let look = |display| PointerLook {
+            display: Some(display),
+            targeting: true,
+            placing: false,
+            hovered: None,
+        };
+        let relay = cursor_image(look(PointerDisplay::Relay));
+        let enter = cursor_image(look(PointerDisplay::Enter));
+        assert_eq!(pixel(&relay, 25, 5), RELAY_COLOR.to_srgba().to_u8_array(), "the link");
+        assert_eq!(pixel(&enter, 25, 5)[3], 0, "no mark on the Enter's");
+    }
+
     /// Assist and Repair are arrows of their own colours, and so is a Shrine's Cast.
     #[test]
     fn assist_and_repair_have_their_own_colours() {
@@ -438,6 +477,7 @@ mod tests {
             (PointerDisplay::Assist, ASSIST_COLOR),
             (PointerDisplay::Repair, REPAIR_COLOR),
             (PointerDisplay::Cast, CAST_COLOR),
+            (PointerDisplay::Relay, RELAY_COLOR),
         ];
         for (display, color) in looks {
             let look = PointerLook {

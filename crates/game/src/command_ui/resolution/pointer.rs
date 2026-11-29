@@ -47,6 +47,10 @@ pub enum PointerDisplay {
     /// (`crate::command_ui::cursor`), with the ability's circle on the ground around the point
     /// (`crate::command_ui::indicators::cast`). Over a point out of vision, Inactive (`> Types`).
     Cast,
+    /// A Laser Battery's Relay, over a Prism it can relay to, while C awaits its target
+    /// (`systems/controls/hud.md > PointerDisplayType > Types`): **Placeholder (not in the design: the art pass)**, a
+    /// look of its own (`crate::command_ui::cursor`).
+    Relay,
 }
 
 impl PointerDisplay {

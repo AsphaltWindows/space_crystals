@@ -110,7 +110,7 @@ fn the_pointer_shows_move_over_a_reachable_prism_and_inactive_over_another() {
         ..MapTarget::ground(Vec2::ZERO)
     };
     let shown = |target: &MapTarget| pointer_display_reaching(awaiting(), &units, target, &reachable);
-    assert_eq!(shown(&over(2)), PointerDisplay::Move);
+    assert_eq!(shown(&over(2)), PointerDisplay::Relay);
     assert_eq!(shown(&over(3)), PointerDisplay::Inactive, "a Prism out of reach");
     assert_eq!(shown(&over(1)), PointerDisplay::Inactive, "the Battery itself");
 }
@@ -173,6 +173,7 @@ fn the_relaying_batterys_panel_offers_stop_relaying_relay_and_amplify() {
         Some(PanelButton::Command(PanelCommand::StopRelaying))
     );
     assert_eq!(shown.name(v).as_deref(), Some("Stop Relaying"));
+    assert_eq!(shown.get(v).map(|s| s.label()), Some("Halt"));
     assert_eq!(shown.get(v).map(|s| s.look), Some(ButtonLook::Common));
     assert_eq!(
         press(&shown, v),

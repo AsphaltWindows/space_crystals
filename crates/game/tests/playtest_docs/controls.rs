@@ -753,7 +753,7 @@ fn cursor(bindings: &Bindings, hotkeys: &[String]) -> String {
 }
 
 /// The pointer's looks, in the doc's order.
-const POINTERS: [PointerDisplay; 12] = [
+const POINTERS: [PointerDisplay; 13] = [
     PointerDisplay::Move,
     PointerDisplay::Attack,
     PointerDisplay::AttackGround,
@@ -764,6 +764,7 @@ const POINTERS: [PointerDisplay; 12] = [
     PointerDisplay::Assist,
     PointerDisplay::Repair,
     PointerDisplay::Cast,
+    PointerDisplay::Relay,
     PointerDisplay::Mixed,
     PointerDisplay::Inactive,
 ];
@@ -782,6 +783,7 @@ fn pointer(display: PointerDisplay) -> (&'static str, &'static str) {
         PointerDisplay::Assist => ("Yellow-green", "Help build it"),
         PointerDisplay::Repair => ("Tan", "Repair it"),
         PointerDisplay::Cast => ("Pink", "Cast there, its circle on the ground"),
+        PointerDisplay::Relay => ("Pale yellow, two linked rings", "Relay to it"),
         PointerDisplay::Mixed => ("Red and green stripes", "The selected units would do different things"),
         PointerDisplay::Inactive => ("Grey", "Nothing"),
     }
