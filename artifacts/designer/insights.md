@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- Q0226: glider attack loop out of sight of its target. Non-blocking.
 - Q0224: discovering an unseen obstacle (in smoke) by bumping. Non-blocking.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends
