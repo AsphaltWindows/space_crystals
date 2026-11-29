@@ -38,7 +38,8 @@ M6's walkthrough found a game bug: a Specter whose target lies inside its turnin
 - Commit as each part goes green, and amend as you go. If the budget message comes before the end, amend what you have, marked WIP.
 
 ## Running beside you
-Named by the Director at launch.
+- **IA**, the Cults' Inspire: `buffs.rs` and the attack speed's combat math. Keep out of them.
+- **SU** (merged before you) changed the unarmed Specter's orders: `Sim::takes_attack_for_ammo`, `step_unarmed`, the gate's Attack Ground. **SD** follows you in the same code (the unarmed Attack with no Tier 3 Tunnel), so keep your change to the steering where you can.
 
 ## Don't
 - **As built:** the glider's speeds and its idle circling, the landing approach at an air door, and the bomb's own rules.

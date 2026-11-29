@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-341 marks.
+338 marks.
 
 ## GDO (6)
 
@@ -289,15 +289,6 @@ data files). Regenerate it before a playtest:
 - A thrust that starts during another's burst waits for it, its charge unspent. Placeholder (not in the design: a queued thrust at the point the unit stands on as it starts): one at a point inside its Silhouette ends at once, without a burst, its charge unspent. (`crates/sim/src/thrust/tests.rs`)
 - A queued thrust whose point the unit stands on as it starts ends at once, its charge unspent: Placeholder (not in the design: a queued thrust at the point the unit stands on as it starts). (`crates/sim/src/thrust.rs`)
 - Placeholder (not in the design: a queued thrust at the point the unit stands on as it starts). (`crates/sim/src/thrust.rs`)
-
-### Transport (1)
-
-- Where it can't surface, a Peacekeeper of player 2's standing over it, the Enter's Surface is refused as it starts: both are dropped with the usual feedback, its spot was never reserved, and it stays underground where it is. Placeholder (not in the design: what an Enter does whose Surface is refused). (`crates/sim/tests/transport/surfacing.rs`)
-
-### Underground (2)
-
-- The Enter it surfaced for (`Sim::surface_ahead`), queued next in the same order group, is dropped with it, with its own `SimEvent::OrderDropped`: Placeholder (not in the design: what an Enter does whose Surface is refused). (`crates/sim/src/sim/underground.rs`)
-- Refused where it is, the Surface's Enter is dropped with it, the usual feedback for each, and the unit stays underground: Placeholder (not in the design: what an Enter does whose Surface is refused). (`crates/sim/src/underground.rs`)
 
 ## The client (`crates/game`)
 

@@ -3212,6 +3212,31 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - `a_unit_that_arrives_still_moving_stops_before_its_frames_start` (`sim/src/sim/tests/deploy_at.rs`);
     - `vehicle_deploy::queue::a_deploy_without_shift_replaces_the_move` now counts its 48 frames from rest.
   - No golden or `sc_ai` row moved: their deploys all start from rest.
+- **SU (`8137db4a`, 2026-11-29): an unarmed Specter's Attack Ground and its eject with no Vault (0510).** Opus, 78 tool calls of 45 + 25: its first build ran past its budget, and the Director resumed it to build and check. Stacked with TE in one gate, which passed at once.
+  - **Attack Ground while unarmed** takes the Attack's rule, `Sim::takes_attack_for_ammo`: armed, or it re-arms in its network with a Tier 3 Tunnel.
+    - Both gate checks and the per-unit check (`vehicle_deploy::can_take`) use it.
+    - The Attack Ground order holds for an unarmed aircraft that re-arms, so `step_unarmed` swaps it for the Enter home, and going in wipes its orders.
+    - With no Tier 3 Tunnel, both are refused when given (`OutOfAmmo`), and one queued earlier is dropped when its turn comes. 0514 changes this: **SD**.
+    - Other aircraft keep the refusal.
+  - **Ejected unarmed with no Vault in operation:** the air eject (`sim/network/ejects.rs`, `services::has_vault`) sets `AircraftState::stays_out`, and the idle Specter circles.
+    - Once a Vault is in operation, it flies home.
+    - Any order command clears the mark, and once its orders are done it flies home even with no Vault. The eject's own rally order doesn't clear it.
+    - After a bomb, it still flies home with no Vault.
+  - **The client:** `Modes::of` asks `Sim::takes_attack_for_ammo`, so an unarmed Specter that can re-arm has its A and D live. No client test yet: SD writes one.
+  - **Tests:**
+    - `sim/aircraft/tests.rs`: `ejected_unarmed_with_no_vault_it_stays_out_until_a_vault_is_built` and `ejected_unarmed_and_given_an_order_it_carries_it_out_then_flies_home`, with a hash check of `stays_out`;
+    - `sim/tests/air_doors/specter.rs`: `ordered_to_attack_ground_unarmed_it_flies_home_and_going_in_wipes_its_orders`.
+  - **Hash:** `stays_out` is sub-tag 2 in `AircraftState` (Object tag 14), written only while set. No golden or `sc_ai` row moved.
+- **TE (`35df5ba8`, 2026-11-29): a burrowed Transport's Enter surfaces at the first spot on the way (0511).** Opus, 51 tool calls of 45, including the re-search test the Director asked for.
+  - **The rule** (`Sim::surface_on_the_way`, `sim/underground.rs`) is checked once, when the Surface would take its first frame:
+    - if the Surface is refused where the Transport stands and its group's next order is an Enter onto a Tunnel, one A* search on its underground grid (`plan_grid`) finds the tile path to Side A's stand spot;
+    - it surfaces at the centre of the first tile after its own that passes the Surface check, facing the way it drives onto it: a Move there goes in front of the Surface, and the Enter behind;
+    - with no such tile, or no route, both are dropped with the usual feedback;
+    - where it can surface, it does so as before.
+  - **A spot taken before it surfaces there:** the Surface is checked again when it starts. If refused, the search runs again from where the unit stands, to the next spot further on. It always ends, since each spot is a tile closer on the route.
+  - **Tests** (`sim/tests/transport/surfacing.rs`, in `sim_air`): `an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_drives_in`, `a_spot_taken_before_it_surfaces_there_sends_it_on_to_the_next_one`, `an_enter_with_no_spot_to_surface_on_the_way_is_dropped_and_it_stays_underground`.
+  - No new state, and no golden or `sc_ai` row moved. The placeholder in `underground.rs` is gone.
+  - **Found:** a Transport that reached Side A sideways failed its Enter (`EnterFailed`): **VE** looks into it.
 
 ## In progress
 
@@ -3319,10 +3344,11 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - **SM** merged (`aada717f`) and **DS** merged (`e1c52d5a`): their Built entries.
     - **SU** (0510, the unarmed Specter's Attack Ground and its eject with no Vault): running.
     - **TE** (0511, a burrowed Transport's Enter where it can't surface): running.
-    - **GO** (Opus, budget 45, `m6-briefs/go-glider-loops-round.md`), the walkthrough's bug: a glider whose target lies inside its turning circle keeps its max speed and loops round; after SU merges, both being in the aircraft's code.
-    - **SU** (Opus, 78 tool calls of 45 + 25, `c1a64267`) and **TE** (Opus, 51 of 45, `d966be1f`, with a test of the re-search that the Director asked for): both done, every check of their briefs passed but SU's client tests; in one stacked gate. SU asked the Director to stop its background build after its own `pkill` was refused: not done, as the build was its own work and ended by itself.
+    - **GO** (Opus, budget 45, running; `m6-briefs/go-glider-loops-round.md`), the walkthrough's bug: a glider whose target lies inside its turning circle keeps its max speed and loops round.
+    - **SU** and **TE** merged (`8137db4a`, `35df5ba8`) after one stacked gate: their Built entries.
+    - **GO** and **IA** (0515) running. **SD** (0514) next, after GO, both being in the unarmed Specter's code; then **VE**.
     - **VE** (Opus, budget 45, `m6-briefs/ve-vehicle-enter-from-the-side.md`), from TE's finding: a surfaced Transport that reached a Tunnel's Side A sideways failed its Enter (`EnterFailed`; its turned box outside the entry path). To test every approach (head on, from the side, from behind) with a tracked, a wheeled and an infantry unit, and fix what fails. After the gate, in the next free slot.
-    - **MQc2** (Sonnet, budget 60, running; `m6-briefs/mqc2-playtest-guide-checked.md`): MQc's guide (`1c3f2bbc`), checked against the Built entries, with the generated lists and the docs' test.
+    - **MQc2** (Sonnet, 44 tool calls of 60, merged `4202c1e0` as MQc's commit amended; brief `m6-briefs/mqc2-playtest-guide-checked.md`): the guide checked against the Built entries for the Rig, the aircraft, the Specter, the Transport, the Bunker and Tent, the Prospector, the Pilgrim, the Shadebringer and the Bastion; its citations resolve; the lists regenerated, and again by the Director after SU and TE (338 marks); the docs' test passes. Unchecked: the Prism, the Laser Battery, the Disciple, the Prayer-mobile, the Radar, the Defense System, the Drone Operator, the Supply Tower and the Vault. Its Specter section has Q0225's refusal, which 0514 changes. The guide's last pass comes after SD and IA.
     - **MQb**, the walkthrough (`qa/walkthrough/m6/`), split in two:
       - **MQb1** (Sonnet, 58 tool calls of 70, brief `m6-briefs/mqb1-walkthrough-gdo.md`) and **MQb1b** (Sonnet, 68 of 60, `m6-briefs/mqb1b-fix-gdo-scenes.md`), one commit, `9a33ac6f`, unmerged: `qa/walkthrough/m6/run.sh` and `gen_gdo.py`, eleven GDO scenes. Seven show their lines: MQb1's six, and g4, the Twister's mine laid and triggered by a Peacekeeper, which it damages (the Director checked it at full size). In each scene MQb1b looked at, the scene was at fault: g1's enemy stood in a lake; g4's Move cut the lay short; g5's Peacekeepers killed each other before the Rig's attack (now its target ring and the splash damage show, but no shell in flight); g10's cursor hid the Dragonfly. No game bug found. **Left:** g10 re-shot; g11 (the Chopper is out by tick 400; its Schedule and transport unchecked); closer shots of g2's turrets, g7's Bunker fire and g9's rearming; the Raptor's lines; a full run.
       - **MQb2** (Sonnet, 71 tool calls of 70, WIP `5a71d3bf`, rebased by the Director onto `9a33ac6f`, unmerged; brief `m6-briefs/mqb2-walkthrough-syndicate-cults.md`): `gen_syndicate.py` with both factions' scenes, their lines, and a `SCENES=<regex>` filter in `run.sh`. All 17 scenes run, seen only in contact sheets. s3 (the Sludge, Cover), s4 (the Vault, the Null Chamber) and s8 (the Relay's beams) show their lines. **Left:** s1's bike out; s2's firing, s5's doors and Phantom and s7's Prism, unconfirmed; s6's Guards aren't in the Transport ("No free unit inside"); s7b's Thrust and s9's bombing run don't show; the Cults' c1, c1b and c3 (Q on the Chop Shop or the Airstrip says "No free unit of that kind": the scenes need a free Recruit); c2, c2b, c4 and c5 run, unreviewed; every shot at full size.
@@ -3336,7 +3362,7 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
         - **s9: the first game bug of M6's QA.** A Specter whose target lies inside its turning circle at full speed (242 su) orbits it and never drops its bomb; the scene's D (Attack Ground) was right. Pinned by the ignored test `air_doors::specter::a_target_inside_its_turning_circle_is_bombed`; **GO** fixes it, after SU. The scene now comes in straight.
         - **c4:** the Disciple had been placed on the Peacekeepers; Mirage is F, cast at once; the scene now stops Shroud's drain first.
         - **left:** s9's and c4's shots, g4's blast and its panel line, g10's re-shoot, and the whole run: a last shooting pass, after GO.
-    - **MQc** (Sonnet, 47 tool calls of 50, `1c3f2bbc`, unmerged): `docs/playtest/m6.md` in m5.md's form and the README's link; its lines of what to expect unchecked, the generated lists not regenerated, the docs' test not run: **MQc2**.
+    - **MQc** (Sonnet, 47 tool calls of 50): `docs/playtest/m6.md` in m5.md's form, with the README's link; merged with MQc2's checks.
     - **The perf A/Bs** (the Director, when the machine is quieter): `vehicles_perf`, `mines_perf`, `smoke_perf`, `air_perf`, plus those owed from ST2a, SC and GM.
      - **No AI strength work in MQ** (the user, 2026-11-28: "Don't bother working on making the AIs stronger. That's a very last mile priority"). The GDO mirror's check, that standard beats passive within 15 minutes, has failed since 0467 (B2): on playtest.json player 2's standard attacks up a ramp into an army its own size. It is now wanted, not required (`1f232aba`), as the cross-faction outcomes already were. MQ reports the AI games' outcomes, and examines a changed outcome only for a regression in the sim.
   - After M6: the toggles' one module, one pool type, one sim model for the ground fields, the order and capability registries, and the comment cleanup.
@@ -3843,16 +3869,16 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0216 | **An unarmed Specter** (from SAb): (1) Attack Ground while unarmed, built refused as for every aircraft; (2) ejected with no Vault to re-arm it, built flying straight back in by the Out of ammo rule. | no: built as described | answered (0510: 1b and 2b; SU) |
 | Q0217 | **Enter while burrowed, where the Transport can't surface** (from ST2b): built as the Enter dropped with its feedback, the Transport staying underground. | no: built as the placeholder | answered (0511: option 3; TE) |
 | Q0218 | **The Specter's bomb against a single unit** (from SAc): by the AoE share rule, one 400 bomb takes about 10 HP off a lone infantry unit; intended, stats at playtest, or a different rule for the bomb? | no: built as the docs have it | answered (0502: intended, as built; the Verification's test in MQe) |
-| Q0219 | **An expansion under a surfacing Transport's spot** (from ST2c): does the reservation's "nothing can be built there" include an expansion placed underground beneath it? Built as no. | no: built as the placeholder | open |
+| Q0219 | **An expansion under a surfacing Transport's spot** (from ST2c): does the reservation's "nothing can be built there" include an expansion placed underground beneath it? Built as no. | no: built as the placeholder | answered (0512: option 1, as built) |
 | Q0220 | **Looks** (from QA2): the Specter's bomb falling and its landing spot, its descent at the air door, the Transport's burrowing and surfacing, a burrowed Transport to its owner, and an aircraft's ammo. | no: plain looks for now | open |
-| Q0221 | **Inspire on a borrowed attack** (from S6b1): does an inspired Recruit inside a Garrison fire the Militant's attack it borrows ×1.25 faster? | no: only its own attack is faster (S6b1's placeholder in `buffs.rs`) | open |
+| Q0221 | **Inspire on a borrowed attack** (from S6b1): does an inspired Recruit inside a Garrison fire the Militant's attack it borrows ×1.25 faster? | no: only its own attack is faster (S6b1's placeholder in `buffs.rs`) | answered (0515: all own infantry, borrowed attacks too; IA) |
 | Q0222 | **A moving vehicle's Deploy: do its frames run while it brakes?** (from MQe's soak check Y1) | no: proceeding on option 1, as built (the frames run from the order; it brakes, drives nowhere and attacks nothing) | answered (0508: option 2, the deploy starts at rest; DS queued) |
 | Q0223 | **The Drone Operator's cancel key** (from SQ; 0504 names only the Twister's V) | no: proceeding on V, Cancel Purchase, shown while a build is under way | answered (0507: V, as built) |
 | Q0224 | **Discovering an obstacle that can't be seen** (from DF): does a unit blocked by an unseen structure (in smoke) learn it by bumping into it, or give up its Move as built? | no: as built, by sight only | open |
-| Q0225 | **An unarmed Specter with no Tier 3 Tunnel** (from SU): is its Attack, and now its Attack Ground, refused when given (as built) or taken and dropped (a plain order then leaves it circling)? | no: as built, refused | open |
+| Q0225 | **An unarmed Specter with no Tier 3 Tunnel** (from SU): is its Attack, and now its Attack Ground, refused when given (as built) or taken and dropped (a plain order then leaves it circling)? | no: as built, refused | answered (0514: option 2, taken then dropped; 0513 void; SD) |
 
 ## Design change entries
-Last triaged: 0511.
+Last triaged: 0515.
 
 | Entry | Status | Notes |
 |---|---|---|
@@ -4334,6 +4360,10 @@ Last triaged: 0511.
 | 0507 **The Drone Operator's V cancels Build Drone** | done: as built (SQ, `6f78f048`, with its test of a cancelled build refunded); the code cites the doc for the key (`b5ceee5c`) | answers Q0223 |
 | 0508 **A moving vehicle comes to a complete stop before its deploy starts** | done: **DS** (`e1c52d5a`): no frame counts until the unit is at rest, the targeted deploy too; Y1 strict; its tests by the Verification; no golden or `sc_ai` row moved | answers Q0222 |
 | 0509 **A group of Prospectors deploys by the Drones' rule** | done: as built (GPb, `bddf54df`); the placeholder marks replaced by doc citations (`cd74dbac`); its Verification pinned by the Director: `shift_clicks_go_one_to_each_prospector_and_end_the_placement` now takes three Prospectors, one site each in selection order, placement on until the third | answers Q0215 |
-| 0510 **An unarmed Specter's Attack Ground re-arms first; ejected with no Vault, it stays out** | in progress: **SU** (Opus, budget 45, `m6-briefs/su-unarmed-specter.md`): Attack Ground takes the Attack's path in the gate; an ejected unarmed Specter with no Vault circles until a Vault exists or it is given orders; the client's greyed A checked | answers Q0216 |
-| 0511 **A burrowed Transport's Enter where it can't surface: it surfaces at the first spot on the way** | queued: **TE** (Opus, budget 45, `m6-briefs/te-transport-enter-surfaces-on-the-way.md`), next free slot: drives underground along its route to Side A, surfaces at the first spot the Surface rules allow, then drives in; no spot, the Enter dropped with the feedback. Replaces the placeholder in `underground.rs` | answers Q0217 |
+| 0510 **An unarmed Specter's Attack Ground re-arms first; ejected with no Vault, it stays out** | done: **SU** (`8137db4a`): Attack Ground takes the Attack's rule; an ejected unarmed Specter with no Vault stays out until a Vault is in operation or it is given orders; the client's A live; its tests by the Verification. The no-Tunnel case changed by 0514 (**SD**) | answers Q0216 |
+| 0511 **A burrowed Transport's Enter where it can't surface: it surfaces at the first spot on the way** | done: **TE** (`35df5ba8`): one A* search on its underground grid to Side A, surfacing at the first tile that passes the Surface check, re-searched if that spot is taken; no spot, dropped with the feedback; its tests by the Verification | answers Q0217 |
+| 0512 **An expansion can be placed under a surfacing Transport's spot** | done: as built (the reserved spot keeps out ground units and surface buildings only); no `Placeholder (Q0219)` mark was found in the code | answers Q0219 |
+| 0513 **Unarmed Specter with no Tier 3 Tunnel: refused when given** | superseded by 0514 (the user reversed it) | answers Q0225 |
+| 0514 **Unarmed Specter with no Tier 3 Tunnel: its Attack is taken, then dropped** | queued: **SD** (Opus, `m6-briefs/sd-unarmed-specter-attack-dropped.md`), after SU merges: the gate takes an unarmed Specter's Attack and Attack Ground with no Tier 3 Tunnel; the order drops itself with the no-ammo feedback when its turn comes, and with nothing queued it circles; its A stays live in the client, with SU's missing client test | answers Q0225 |
+| 0515 **Inspire's attack speed applies to all infantry, borrowed attacks too** | queued: **IA** (Opus, `m6-briefs/ia-inspire-attack-speed-all-infantry.md`): the ×1.25 to every own infantry type in the cast, illusions as Disciples, and to an occupant's borrowed attack while the buff lasts; the combat math by `systems/combat.md > AttackSpeed` | answers Q0221 |
 | 0014 GDO Airfield and aircraft | queued (Later: air) | |
