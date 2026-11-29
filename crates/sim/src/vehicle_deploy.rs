@@ -13,16 +13,15 @@
 //! - **The order** (`OrderKind::VehicleDeploy`, the panel's R, Deploy when mobile and Undeploy when deployed): it is
 //!   queueable with Shift. It names the type the unit becomes, so that only the units
 //!   that deploy into it take it ([`can_take`]: a Deploy pressed twice is no Undeploy).
-//! - **While it deploys** ([`is_deploying`]; the unit can neither move nor attack while switching): from its start in
+//! - **While it deploys** ([`is_deploying`]): from its start in
 //!   phase 5a (`orders::vehicle_deploy`) the unit stands where it stopped, with no goal (a vehicle with momentum brakes
 //!   to a stop first, as at any order that stops it: `Mover::stop`); it engages nothing, its turret locks nothing and
 //!   picks nothing (it can't attack now, `orders::world::Unit::attrs`), so phase 5e starts no attack sequence for it, a
 //!   shot already under way landing as it would; and with an order it yields to no one and nothing pushes it
 //!   (`movement::yielding`). It stays its type until the process completes, fully attackable.
-//! - **Not cancellable**: once deploying has started it always runs to completion; Stop doesn't interrupt it. An order
-//!   given meanwhile goes behind it (`Orders::give`, `Sim::drop_orders`): the last order given without Shift is held
-//!   and it is the first thing the unit tries once deployment finishes. Shift-queued orders line up behind it as usual.
-//!   A Stop is held as any order: it takes the held orders off, and the deploy goes on.
+//! - **Not cancellable**: an order given meanwhile goes behind it (`Orders::give`, `Sim::drop_orders`): the last order
+//!   given without Shift is held and runs first once the deploy completes, the Shift-queued ones after it. A Stop is
+//!   held as any order: it takes the held orders off, and the deploy goes on.
 //! - **The gate** (`Sim::check_order`): it skips its per-unit capability filters for a deploying unit; its target
 //!   checks still apply. Orders arriving during deploying are stored, not executed or rejected; when deploying
 //!   completes, they are validated against the deployed type. A unit that deploys takes an

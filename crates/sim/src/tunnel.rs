@@ -44,7 +44,7 @@ pub struct TunnelState {
     pub tier: u8,
     /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the units waiting to come out of this Tunnel's exit path,
     /// first come, first served: those a player's Eject reserved and those a surface rally point sends out by
-    /// themselves, each held in its owner's network (`crate::network`). It goes with the Tunnel: . Left out of files
+    /// themselves, each held in its owner's network (`crate::network`). Left out of files
     /// and of the hash while empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub eject: Vec<Eject>,
@@ -397,7 +397,7 @@ mod tests {
         assert_ne!(hash(out), hash(later));
     }
 
-    /// the same interval for the air entry door: a door an aircraft passed in tick 40
+    /// The air entry door has the exit door's interval: a door an aircraft passed in tick 40
     /// lets the next through from tick 48; one none has passed, at once.
     #[test]
     fn an_air_door_lets_one_aircraft_through_every_8_frames() {

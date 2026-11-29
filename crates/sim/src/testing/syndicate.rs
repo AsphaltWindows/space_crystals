@@ -418,7 +418,7 @@ impl Syndicate {
             Job::Crystals(patch) => OrderKind::Gather(patch),
             Job::Tunnel(origin, orientation) => {
                 let tunnel = ObjectKind::Tunnel;
-                // A Tunnel's price is in Supplies (`SitePrice::SuppliesPerOwned`; 's `BuildPrice`).
+                // A Tunnel's price is in Supplies (`SitePrice::SuppliesPerOwned`, `BuildPrice`).
                 let price = sim.build_price(self.player(), tunnel)?.amount;
                 let check = sim.build_check(agent, tunnel, origin, orientation, false)?;
                 if price > *supplies || !check.is_valid() {

@@ -237,7 +237,7 @@ pub(crate) fn step(
     }
     dead.sort_unstable();
     // (`core/vision.md > Attacks from outside vision`): a blast reveals its attacker as a shot does, here, when its
-    // damage lands, not at the throw; to the owners of the objects it damaged (every hit takes something, so a dodged
+    // damage lands, not at the throw; to each damaged object's owner (every hit takes something, so a dodged
     // blast reveals nobody); and only if the attacker is still alive: one that died during the flight is out of the
     // game. One killed in this tick, by its own blast too, leaves with the tick's dead, unseen. A unit firing from
     // inside a building reveals the building (`occupants::building_of`). (`factions/cults/units/disciple.md > Spells >

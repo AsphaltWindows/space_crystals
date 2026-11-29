@@ -68,6 +68,6 @@ tunables! {
 
     /// `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle` (Acquisition reach): the sight part of
     /// a unit's acquisition reach is its unbuffed SightRange less this, grid units: 1, more than half a tile's
-    /// diagonal, so a target within it stands on a tile the unit's own eye sees (`orders::world::scan::Acquisition`).
+    /// diagonal, so a target within it is on a tile the unit itself sees (`orders::world::scan::Acquisition`).
     acquisition_sight_inset_gu: f32 = 1.0,
 }

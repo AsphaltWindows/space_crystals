@@ -129,7 +129,7 @@ pub enum Breach {
     NotDrillable,
 }
 
-/// The cells of `area` that break the rule that every cell of a Tunnel Area is on the map and Drillable, each with how,
+/// The cells of `area` that are off the map or not Drillable, each with how,
 /// row by row from the north-west. A Tier 1 Tunnel whose footprint lies 2 tiles from the map's edge has an area that
 /// just reaches the edge, and breaks nothing.
 pub fn breaches(map: &Map, area: TileRect) -> impl Iterator<Item = (TilePos, Breach)> + '_ {

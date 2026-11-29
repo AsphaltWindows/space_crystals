@@ -196,8 +196,7 @@ fn the_overlap_is_the_area_inside_both() {
     assert_eq!(cases, 280);
 }
 
-/// `systems/combat.md > AoEDamage`: a Ground blast hits Ground and surfaced Underground units, an Air one Air units, a
-/// Universal one every unit, and Underground objects are hit by area damage too.
+/// `systems/combat.md > AoEDamage`.
 #[test]
 fn which_domains_a_blast_hits() {
     use Domain::{Air, Ground, Underground};
@@ -407,10 +406,7 @@ fn a_blast_hits_by_domain_whoever_owns_what() {
     assert_eq!(hit(TargetDomain::Universal), [ObjectId(1), ObjectId(2), ObjectId(3)]);
 }
 
-/// [`blast_domain`], by the attack's def: the Rocketman's missile's burst takes the domain of what it was fired at, Air
-/// for an aircraft and Ground for anything else, a ground or an underground object or the ground (an Attack Ground);
-/// every other area attack's is its TargetDomain, a Universal one's every domain (`systems/combat.md > AoEDamage`), and
-/// a single-target attack's too.
+/// [`blast_domain`], by the attack's def (`systems/combat.md > AoEDamage`).
 #[test]
 fn a_blast_takes_its_domain_by_its_def() {
     let attack = |kind: ObjectKind| kind.def().unit.as_ref().unwrap().attack.unwrap();

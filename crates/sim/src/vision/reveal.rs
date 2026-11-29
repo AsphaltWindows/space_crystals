@@ -1,6 +1,4 @@
-//! Attackers revealed — `core/vision.md > Attacks from outside vision`: a unit or structure that attacks one of a
-//! player's objects while outside that player's vision becomes Visible to the player for `Vision::reveal_ticks` after
-//! each shot, so one that keeps firing stays Visible. Only the attacker is revealed, not the area around it.
+//! Attackers revealed (`core/vision.md > Attacks from outside vision`), each for `Vision::reveal_ticks` after its shot.
 //!
 //! - **Outside vision**: as the shot lands in phase 5e of tick `t`, none of the sources of the owner of the object
 //!   it hits sees a tile under the attacker. That uses the vision of the end of tick `t − 1`, which every check of

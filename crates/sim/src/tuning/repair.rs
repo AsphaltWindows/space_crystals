@@ -9,7 +9,7 @@ tunables! {
     /// time that one repairer takes to restore a target's whole MaxHP (half, from 0 to full HP). **Placeholder**.
     repair_time_share: f32 = 0.5,
 
-    /// The same placeholder's price side: the share of its price, in the resource it was bought with, that restoring a
+    /// The same placeholder's price side: the share of its price, in the same resource, that restoring a
     /// target's whole MaxHP costs, paid as HP is restored. **Placeholder**.
     repair_cost_share: f32 = 0.5,
 }

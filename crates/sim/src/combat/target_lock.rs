@@ -1,7 +1,7 @@
 //! Target Lock in phase 5e — `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`. Its order is
-//! `OrderKind::TargetLock` (the Director's reading, by 's Shroud: `orders::target_lock`), which sets the lock as it
-//! starts ([`AttackState::target_lock`]); this phase does the rest ([`step`]), for every unit whose type has a Target
-//! Lock (`UnitDef::target_lock`).
+//! `OrderKind::TargetLock` (the Director's reading, as for the Disciple's Shroud: `orders::target_lock`), which sets
+//! the lock as it starts ([`AttackState::target_lock`]); this phase does the rest ([`step`]), for every unit whose type
+//! has a Target Lock (`UnitDef::target_lock`).
 //!
 //! - **Locking**: from the tick the order starts, each tick the lock holds counts toward LockOnDuration
 //!   (`TargetLockDef::lock_on_ticks`), and the unit turns toward its target's centre whenever its base may turn
@@ -15,7 +15,7 @@
 //! - **The breaks**:
 //!   - the target leaves LockRange: measured as a Range is (`systems/combat.md > Range Measurement`: edge to edge), the
 //!     locked missiles' Range, LockRange;
-//!   - the Rocketman loses vision of the target: its owner's vision, as every attack's (`systems/combat.md >
+//!   - the target out of its owner's vision, as for every attack (`systems/combat.md >
 //!     ValidTarget` 2);
 //!   - the Rocketman is given any order: every order's start, in phase 5a (`orders::update`), a new Target Lock's too,
 //!     which begins its own;
@@ -28,8 +28,8 @@
 //! - **No walk into range** (placeholder: the design gives the lock none): the unit locks from where it stands, so a
 //!   target beyond LockRange or out of sight as the lock begins breaks it at once.
 //! - **While the order runs** the unit stands, never yields (it has an order: `movement::yielding`) and fires only at
-//!   its target: it doesn't auto-target. An order given without Shift breaks the lock, and a Shift-queued order waits
-//!   behind the lock and runs when it ends (`factions/gdo/units/rocketman.md > Target Lock`).
+//!   its target: it doesn't auto-target. An order given without Shift breaks the lock; one Shift-queued runs after it
+//!   (`factions/gdo/units/rocketman.md > Target Lock`).
 //! - **Suppressed** (`crate::suppress`; `factions/cults/units/prayer_mobile.md > Abilities`): the lock can be kept, but
 //!   no missile fired. The lock's tick runs as above, counting, holding and breaking as it would, and locked it engages
 //!   its target; but its shooters hold their fire (`phases::Shooter`), so no sequence starts, and its first missile's

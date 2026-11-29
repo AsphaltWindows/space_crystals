@@ -57,7 +57,7 @@ pub fn hits_domain(attack: TargetDomain, target: Domain) -> bool {
 ///   (`systems/combat.md > AoEDamage`), a Universal blast every domain. A single-target attack's projectile hits in its
 ///   TargetDomain too (`super::projectiles`).
 /// - **The target's** (`BlastDomain::Target`, the Rocketman's missiles: `factions/gdo/units/rocketman.md >
-///   AttackAttributes (normal attack)`): the domain of what it was fired at, Air for an air target and Ground for any
+///   AttackAttributes (normal attack)`): its target's domain: Air for an air target and Ground for any
 ///   other, a ground or an underground one, or the ground (the Ground blast hits ground and underground objects alike:
 ///   [`hits_domain`]).
 ///

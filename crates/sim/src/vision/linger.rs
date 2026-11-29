@@ -1,8 +1,6 @@
 //! The fog delay — `core/vision.md > Visible > Fog delay`: a tile that leaves the sight of all of a player's sources
 //! stays Visible for `Vision::fog_delay_ticks` before it turns Explored, and one that comes back into sight meanwhile
-//! simply stays Visible. During the delay the tile is genuinely Visible: everything on it shows and counts as seen, for
-//! the player's units as for its views. So a target at the very edge of sight no longer blinks out of view for a tick.
-//! This is the one fix for that: AttackingObject and Follow have no grace period of their own, and their target lost
+//! simply stays Visible. AttackingObject and Follow have no grace period of their own: their target lost
 //! from vision ends them (`orders::engage`, `orders::travel`) once the delay is over.
 //!
 //! - **Ticks**: a tile that no source sees any more in phase 5f of tick `t` lingers. It is Visible at the end of ticks

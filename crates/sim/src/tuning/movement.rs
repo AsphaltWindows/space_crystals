@@ -124,7 +124,7 @@ tunables! {
     /// A blocked turn of a Silhouette that turns with its facing, or a move up to an oriented shape that the
     /// sweep's contact leaves inside it by a rounding, is bisected this many times, so the unit keeps all but at most a
     /// 32nd of the free part (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`,
-    /// `movement::collide::turn`). Placeholder (not in the design: the exact geometric method is a technical choice).
+    /// `movement::collide::turn`). Placeholder (not in the design: a technical choice).
     step_halvings: u32 = 5,
 
     /// How far the corners of a Silhouette that turns with its facing move at most between two tries of its

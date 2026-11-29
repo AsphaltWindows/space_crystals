@@ -14,7 +14,7 @@ tunables! {
     release_frames: u32 = 4,
 
     /// **Placeholder (not in the design: how finely a released vehicle looks round its taken rally point)**, space
-    /// units: the search for the free spot nearest the point where it fits (`core/entities.md > Entrance and exit >
+    /// units: the search for a free spot near the point (`core/entities.md > Entrance and exit >
     /// Exit Doorway` point 7, `sim/producers/park.rs`) tries the rings round the point this far apart, and the points
     /// of each ring this far apart along it.
     parking_step_su: f32 = 8.0,

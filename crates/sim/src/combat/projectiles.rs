@@ -51,7 +51,7 @@ pub struct Projectile {
     pub target: Option<ObjectId>,
     /// Where it was launched from: the shooter's centre, space units.
     pub from: Vec2,
-    /// Where it lands: the location locked at the end of the Aiming phase, space units; for a homing one, where
+    /// Where it lands, space units: the location its Aiming locked; for a homing one, where
     /// its target stands as of its last step, or last stood.
     pub to: Vec2,
     /// The tick in whose phase 5e it lands; for a homing one, the tick it would land in if its target stood
@@ -61,8 +61,8 @@ pub struct Projectile {
     pub damage: f32,
     /// The attack's AoERadius, space units; 0 for a single-target attack (module docs).
     pub radius: f32,
-    /// The attack's TargetDomain, which its blast hits, or its one hit is in; for the Rocketman's missiles, the
-    /// domain of what it was fired at, fixed at its launch (`area::blast_domain`).
+    /// The attack's TargetDomain, which its blast hits, or its one hit is in; for the Rocketman's missiles, its
+    /// target's domain, fixed at its launch (`area::blast_domain`).
     pub domain: TargetDomain,
     /// A HeadDisjointed projectile's flight ([`homing`]); none for a DoublyDisjointed one, which flies straight
     /// to `to`. Left out of files, and of the hash, while unset.
