@@ -177,6 +177,12 @@
   or more words in comments and docs that repeats the design verbatim. After a cleanup declared complete, 29k words in
   749 files were still the design's own sentences: marks taken off, or never put on. Run it at the start of a cleanup
   for the worklist and at its end for the proof; `tools/span_quotes.py` lists the quotes inside backticks.
+- **A perf A/B difference of about 1% may be code layout** (2026-11-28): the release profile is Cargo's default (16
+  codegen units, no LTO), so any change reshuffles inlining across the crate. Tell it from real cost with
+  `perf stat -e instructions:u,cycles:u,branch-misses:u` (same or fewer instructions but more cycles: layout), a
+  profile by function (`perf record -e cpu_core/cycles/u`, `perf report --no-children --sort symbol`), and an A/B of
+  both sides built with one codegen unit and fat LTO (`tools/build_perf_lto.sh`). This Cargo writes test executables
+  under `target/release/build/<pkg>/<hash>/out/`: take the path from its `Executable` line.
 - **The perf cases print four formats** (`whole tick` lines with or without a phase name, `N ticks, mean`,
   `N ticks: mean`, `N ticks; whole tick mean`); `tools/perfab.sh` reads them all since 2026-11-28. A 0.0000 figure
   on both sides means the parser missed the case's format, not that it ran in no time.
