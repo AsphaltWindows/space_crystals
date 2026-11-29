@@ -1,0 +1,283 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 2,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Bastion",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1320,
+       450
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Militant",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1320,
+       520
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Militant",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1350,
+       520
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Militant",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1380,
+       520
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     30
+    ],
+    "kind": {
+     "Enter": 29
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     31
+    ],
+    "kind": {
+     "Enter": 29
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     32
+    ],
+    "kind": {
+     "Enter": 29
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Rocketman",
+     "owner": 2,
+     "at": {
+      "Point": [
+       1000,
+       400
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Rocketman",
+     "owner": 2,
+     "at": {
+      "Point": [
+       1040,
+       440
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Rocketman",
+     "owner": 2,
+     "at": {
+      "Point": [
+       1080,
+       480
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Rocketman",
+     "owner": 2,
+     "at": {
+      "Point": [
+       1120,
+       520
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 150,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
+     33
+    ],
+    "kind": {
+     "Attack": 29
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 150,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
+     34
+    ],
+    "kind": {
+     "Attack": 29
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 150,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
+     35
+    ],
+    "kind": {
+     "Attack": 29
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 150,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
+     36
+    ],
+    "kind": {
+     "Attack": 29
+    },
+    "queue": false
+   }
+  }
+ }
+]

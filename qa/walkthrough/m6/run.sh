@@ -42,6 +42,11 @@ shots() { # scene, then tick:label pairs
 run() { # scene, the game's flags, then -- and the screenshots
     local scene="$1"
     shift
+    # SCENES=<regex> runs only the scenes whose name matches (for a part of the walkthrough)
+    if [ -n "${SCENES:-}" ] && ! [[ "$scene" =~ $SCENES ]]; then
+        while [ "$1" != "--" ]; do shift; done
+        return 0
+    fi
     local flags=(--fast)
     while [ "$1" != "--" ]; do flags+=("$1"); shift; done
     shift
@@ -63,4 +68,41 @@ run g8_tent --factions gdo,gdo -- 72:01-hurt 600:02-healed
 run g9_airfield --factions gdo,gdo -- 40:01-landing 200:02-landed 500:03-rearmed
 run g10_dragonfly --factions gdo,gdo -- 6:01-panel 1100:02-out
 run g11_supply --factions gdo,gdo -- 5:01-tower 400:02-chopper 700:03-run 900:04-transport
+
+# ---- MQb2: the Syndicate (player 1 Syndicate against GDO), written by gen_syndicate.py ----
+# s1_vehicle:    01-panel the Vehicle Assembly's panel, W/E/R greyed with their requirements; 02-bike Q queued; 03-out an Assault Bike out
+# s2_laser:      01-panel the mobile Laser Battery's panel (R Deploy); 02-deployed the deployed battery (R Undeploy); 03-fire its beam on the Peacekeeper
+# s3_shade:      01-panel the Shadebringer's panel, Sludge on; 02-sludge the sludge trail behind it; 03-cover Cover on, the Guards in it
+# s4_null_vault: 01-panel the Vehicle Assembly's W Train Shadebringer; 02-vault the Vault selected; 03-null the Null Chamber selected; 04-out the Shadebringer out
+# s5_aero:       01-forge the Forge selected; 02-panel the Aerospace Assembly's panel; 03-doors the air doors opening; 04-phantom the Phantom out
+# s6_transport:  01-loaded the Transport with three Guards inside; 02-burrowed; 03-surfacing; 04-unloaded
+# s7_orbital:    01-panel the Aerospace Assembly's E Train Prism; 02-prism the Prism launched; s7b_prism: 01-panel Thrust; 02-thrust the Prism thrusting
+# s8_relay:      01-locked the Batteries' Relay lines to the Prism; 02-fire the Relayed beams on the Peacekeepers
+# s9_specter:    01-panel the Specter's panel; 02-run the bombing run's bombs; 03-after
+run s1_vehicle --factions syndicate,gdo -- 6:01-panel 10:02-bike 900:03-out
+run s2_laser --factions syndicate,gdo -- 6:01-panel 130:02-deployed 400:03-fire
+run s3_shade --factions syndicate,gdo -- 8:01-panel 60:02-sludge 220:03-cover
+run s4_null_vault --factions syndicate,gdo -- 10:01-panel 35:02-vault 55:03-null 900:04-out
+run s5_aero --factions syndicate,gdo -- 8:01-forge 30:02-panel 500:03-doors 900:04-phantom
+run s6_transport --factions syndicate,gdo -- 180:01-loaded 260:02-burrowed 380:03-surfacing 450:04-unloaded
+run s7_orbital --factions syndicate,gdo -- 10:01-panel 1200:02-prism
+run s7b_prism --factions syndicate,gdo -- 8:01-panel 140:02-thrust
+run s8_relay --factions syndicate,gdo -- 30:01-locked 330:02-fire
+run s9_specter --factions syndicate,gdo -- 10:01-panel 90:02-run 200:03-after
+
+# ---- MQb2: the Cults (player 1 Cults against GDO) ----
+# c1_bastion_req:   01-greyed the Chop Shop's Plain menu, R Build Bastion greyed "Requires a Machine Shop"
+# c1b_bastion_built: 01-menu R enabled beside a Machine Shop; 02-queued the Bastion queued
+# c2_bastion_ride:  01-selected the Bastion with its riders; 02-fire the riders firing while it moves; 03-eject F Eject All, the riders out
+# c2b_bastion_dies: 01-attack the Rocketmen on it; 02-out its riders alive where it stood
+# c3_pilgrim:       01-panel the Airstrip's Plain menu with W Build Pilgrim; 02-pilgrim the Pilgrim queued; 03-loaded; 04-drop the paradrop
+# c4_disciple:      01-shroud R Shroud, the cloud and its soft edge; 02-mirage F Mirage
+# c5_prayer:        01-panel the Prayer-mobile's panel; 02-inspire R Inspire on the Militants
+run c1_bastion_req --factions cults,gdo -- 10:01-greyed
+run c1b_bastion_built --factions cults,gdo -- 10:01-menu 14:02-queued
+run c2_bastion_ride --factions cults,gdo -- 110:01-selected 250:02-fire 310:03-eject
+run c2b_bastion_dies --factions cults,gdo -- 140:01-attack 500:02-out
+run c3_pilgrim --factions cults,gdo -- 10:01-panel 14:02-pilgrim 290:03-loaded 420:04-drop
+run c4_disciple --factions cults,gdo -- 10:01-shroud 210:02-mirage
+run c5_prayer --factions cults,gdo -- 8:01-panel 60:02-inspire
 echo "the screenshots are in $out"

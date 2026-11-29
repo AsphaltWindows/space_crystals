@@ -1,0 +1,223 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 2,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Armory",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       13,
+       3
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "ChopShop",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       13,
+       7
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Airstrip",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       16,
+       3
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "ScrapHangar",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       20,
+       3
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Pilgrim",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1320,
+       600
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Militant",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1260,
+       660
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Militant",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1300,
+       660
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Militant",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1340,
+       660
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     33
+    ],
+    "kind": {
+     "Load": 34
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     33
+    ],
+    "kind": {
+     "Load": 35
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     33
+    ],
+    "kind": {
+     "Load": 36
+    },
+    "queue": false
+   }
+  }
+ }
+]

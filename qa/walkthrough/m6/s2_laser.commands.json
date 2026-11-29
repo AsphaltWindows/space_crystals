@@ -1,0 +1,101 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 2,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "LaserBattery",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1220,
+       500
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 2,
+     "at": {
+      "Point": [
+       1300,
+       500
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetAutoTargeting": {
+     "on": true
+    }
+   }
+  }
+ },
+ {
+  "tick": 300,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
+     26
+    ],
+    "kind": {
+     "Move": {
+      "Point": [
+       1000,
+       500
+      ]
+     }
+    },
+    "queue": false
+   }
+  }
+ }
+]

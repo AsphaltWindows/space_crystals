@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Writes the Syndicate's scenes (s1_vehicle ... s9_specter) and the Cults' (c1_bastion_req ... c5_prayer) for run.sh.
+
+It reuses gen_gdo.py's Scene class (read, not imported: importing would rewrite the GDO's files). Structures go at
+{"Tile": [x, y]}, 64 su a tile; a structure's centre is ((x + w/2) * 64, (y + h/2) * 64). Re-run: `python3 qa/walkthrough/m6/gen_syndicate.py`.
+"""
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+src = open(f"{HERE}/gen_gdo.py").read()
+exec(src[: src.index("def PK(")])
+
+
+CY = 512  # the Syndicate's camera starts at (896, 512), the Cults' at (896, 640); set by sc()
+TX = 12   # structures and clicked units are moved right of the Syndicate's own Tunnel (512, 512) and the Cults' base
+
+
+def scr(wx, wy):
+    return [round(640 + (wx - 896) * K, 1), round(288 + (wy - CY) * K, 1)]
+
+
+def ux(x):
+    return x + 620 if x < 900 else x
+
+
+def cen(tx, ty, w, h):
+    return (tx + TX + w / 2) * 64, (ty + h / 2) * 64
+
+
+_spawn, _build, _click = Scene.spawn, Scene.build, Scene.click
+Scene.spawn = lambda self, kind, x, y, owner=1, tick=1: _spawn(self, kind, ux(x), y, owner, tick)
+Scene.build = lambda self, kind, tx, ty, owner=1: _build(self, kind, tx + TX, ty, owner)
+Scene.click = lambda self, tick, wx, wy, shift=False: _click(self, tick, ux(wx), wy)
+
+
+def sc(name):
+    global CY
+    s = Scene(name)
+    CY = 640 if name.startswith("c") else 512
+    s.n = 29 if CY == 640 else 25
+    s.do(1, 1, {"Debug": {"SetResources": {"player": 2, "crystals": 5000, "supplies": 50, "alloys": 0, "essence": 0, "flux": 0}}})
+    return s
+
+
+def mv(s, tick, units, x, y, player=1):
+    s.order(tick, units, {"Move": {"Point": [x, y]}}, player)
+
+
+def pk(s, x, y, owner=2):
+    return s.spawn("Peacekeeper", x, y, owner)
+
+
+# s1: the Vehicle Assembly trains an Assault Bike (its W, E, R greyed without a Vault, Optics Lab, Forge)
+s = sc("s1_vehicle")
+s.build("VehicleAssembly", 4, 3)
+s.click(2, *cen(4, 3, 3, 3)); s.key(8, "Q")
+s.write()
+
+# s2: the Laser Battery, mobile (R Deploy) then deployed, firing on a Peacekeeper that walks up
+s = sc("s2_laser")
+lb = s.spawn("LaserBattery", 600, 500)
+e = pk(s, 1300, 500)
+s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})
+s.click(2, 600, 500); s.key(100, "R")
+mv(s, 300, [e], 1000, 500, 2)
+s.write()
+
+# s3: the Shadebringer's Sludge (R) trail and Cover (F)
+s = sc("s3_shade")
+sb = s.spawn("Shadebringer", 400, 500)
+g = [s.spawn("Guard", 400, 560), s.spawn("Guard", 460, 560)]
+e = pk(s, 1700, 500)
+s.click(2, 400, 500); s.key(5, "R"); mv(s, 10, [sb], 1300, 500)
+s.key(150, "F"); mv(s, 155, g, 1350, 560)
+s.write()
+
+# s4: the Null Chamber and the Vault: the Vehicle Assembly trains a Shadebringer (W) beside both
+s = sc("s4_null_vault")
+s.build("Hideout", 1, 3)
+s.build("VehicleAssembly", 4, 3)
+s.build("Vault", 8, 3)
+s.build("NullChamber", 4, 7)
+s.click(2, *cen(4, 3, 3, 3)); s.key(6, "W")
+s.click(30, *cen(8, 3, 2, 2))
+s.click(50, *cen(4, 7, 2, 2))
+s.write()
+
+# s5: the Forge, the Aerospace Assembly, its air doors and a Phantom (Q)
+s = sc("s5_aero")
+for k, x, y in [("Hideout", 1, 3), ("OpticsLab", 1, 7), ("ChemicalPlant", 4, 7), ("VehicleAssembly", 4, 3), ("Forge", 8, 3), ("Vault", 8, 7), ("AerospaceAssembly", 12, 3)]:
+    s.build(k, x, y)
+s.click(2, *cen(8, 3, 2, 2)); s.click(20, *cen(12, 3, 3, 3)); s.key(24, "Q")
+s.write()
+
+# s6: the Subterranean Transport loads three Guards, burrows (R), surfaces (R) and unloads (F)
+s = sc("s6_transport")
+st = s.spawn("SubterraneanTransport", 700, 500)
+g = [s.spawn("Guard", 640 + 40 * i, 580) for i in range(3)]
+for x in g:
+    s.order(2, [st], {"Load": x})
+s.click(200, 700, 500); s.key(202, "R"); s.key(320, "R"); s.key(420, "F")
+s.write()
+
+# s7: the Orbital Command: the Aerospace Assembly trains a Prism (E); s7b: a Prism Thrusts (R) at a point
+s = sc("s7_orbital")
+for k, x, y in [("Hideout", 1, 3), ("OpticsLab", 1, 7), ("ChemicalPlant", 4, 7), ("VehicleAssembly", 4, 3), ("Forge", 8, 3), ("AerospaceAssembly", 12, 3), ("OrbitalCommand", 8, 7)]:
+    s.build(k, x, y)
+s.click(2, *cen(12, 3, 3, 3)); s.key(6, "E")
+s.write()
+s = sc("s7b_prism")
+p = s.spawn("Prism", 700, 500)
+s.click(2, 700, 500); s.key(100, "R"); s.click(104, 1300, 600)
+s.write()
+
+# s8: the Relay in a live game: two deployed Laser Batteries Relay through a Prism at the Peacekeepers
+s = sc("s8_relay")
+a = [s.spawn("LaserBatteryDeployed", 500, 400), s.spawn("LaserBatteryDeployed", 500, 560)]
+p = s.spawn("Prism", 800, 480)
+es = [pk(s, 1500, 460), pk(s, 1500, 520)]
+s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})
+s.order(2, a, {"Relay": {"prism": p}})
+mv(s, 200, es, 1150, 480, 2)
+s.write()
+
+# s9: the Specter's bombing run: Attack Ground (D) across a line of GDO units
+s = sc("s9_specter")
+sp = s.spawn("Specter", 300, 300)
+for i in range(4):
+    pk(s, 1000 + 60 * i, 520)
+s.click(2, 300, 300); s.key(5, "D"); s.click(8, 1100, 520)
+s.write()
+
+# ---- the Cults (player 1 Cults, player 2 GDO) ----
+# c1: the Chop Shop's R greyed without a Machine Shop; c1b: the Bastion built beside one
+s = sc("c1_bastion_req")
+s.build("ChopShop", 4, 3)
+s.click(2, *cen(4, 3, 3, 3)); s.key(6, "Q")
+s.write()
+s = sc("c1b_bastion_built")
+for k, x, y in [("Armory", 1, 3), ("ChopShop", 4, 3), ("MachineShop", 8, 3), ("Temple", 12, 3)]:
+    s.build(k, x, y)
+s.click(2, *cen(4, 3, 3, 3)); s.key(6, "Q"); s.key(8, "R")
+s.write()
+
+# c2: the Bastion's riders firing on the move, F Eject All; c2b: destroyed, its riders out alive
+s = sc("c2_bastion_ride")
+b = s.spawn("Bastion", 500, 450)
+r = [s.spawn("Militant", 500 + 30 * i, 520) for i in range(4)]
+for x in r:
+    s.order(2, [x], {"Enter": b})
+es = [pk(s, 1400, 450), pk(s, 1400, 520)]
+s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})
+mv(s, 150, [b], 1000, 450)
+s.click(100, 500, 450)
+s.click(300, 1000, 450); s.key(302, "F")
+s.write()
+s = sc("c2b_bastion_dies")
+b = s.spawn("Bastion", 700, 450)
+r = [s.spawn("Militant", 700 + 30 * i, 520) for i in range(3)]
+for x in r:
+    s.order(2, [x], {"Enter": b})
+es = [s.spawn("Rocketman", 1000 + 40 * i, 400 + 40 * i, 2) for i in range(4)]
+for x in es:
+    s.order(150, [x], {"Attack": b}, 2)
+s.write()
+
+# c3: the Pilgrim and the Airstrip: the Airstrip trains a Pilgrim (Q, W); a Pilgrim carries units and drops them
+s = sc("c3_pilgrim")
+for k, x, y in [("Armory", 1, 3), ("ChopShop", 1, 7), ("Airstrip", 4, 3), ("ScrapHangar", 8, 3)]:
+    s.build(k, x, y)
+s.click(2, *cen(4, 3, 3, 3)); s.key(6, "Q"); s.key(8, "W")
+pg = s.spawn("Pilgrim", 700, 600)
+m = [s.spawn("Militant", 640 + 40 * i, 660) for i in range(3)]
+for x in m:
+    s.order(2, [pg], {"Load": x})
+s.click(300, 700, 600); s.key(302, "R"); s.click(304, 1300, 600)
+s.write()
+
+# c4: the Disciple's Shroud (R) and Mirage (F)
+s = sc("c4_disciple")
+d = s.spawn("Disciple", 500, 500)
+s.spawn("Militant", 560, 500)
+e = [pk(s, 1100, 500), pk(s, 1100, 560)]
+s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})
+s.click(2, 500, 500); s.key(5, "R")
+s.key(200, "F")
+s.write()
+
+# c5: the Prayer-mobile's Inspire (R) over Militants
+s = sc("c5_prayer")
+pm = s.spawn("PrayerMobile", 600, 500)
+m = [s.spawn("Militant", 600 + 40 * i, 580) for i in range(3)]
+e = [pk(s, 1100, 500), pk(s, 1100, 560)]
+s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})
+s.click(2, 600, 500); s.key(5, "R")
+s.write()

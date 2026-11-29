@@ -1,0 +1,28 @@
+[
+ {
+  "tick": 100,
+  "cursor": [
+   800.2,
+   152.2
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 300,
+  "cursor": [
+   714.4,
+   152.2
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 302,
+  "tap": [
+   "KeyF"
+  ]
+ }
+]
