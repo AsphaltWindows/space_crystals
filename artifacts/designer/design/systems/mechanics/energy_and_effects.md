@@ -54,6 +54,7 @@ Effects laid **on the ground** for a time: a channelled cloud (Shroud), a trail 
 - **In it = its centre is in it** (user, 2026-11-26; Q0159/Q0113): an object is in a field when its **centre** is inside (as for Rugged terrain, the Shrine and the First Aid Tent); area damage still goes by overlap.
 - **Duration**: each piece lasts a set time, then disappears (parameter); a field can **linger** after its source stops (parameter).
 - **Who sees it**: shown to every player over the tiles that are Visible to them (Q0113, for Shroud's cloud).
+  - **A field that blocks sight** (smoke; user, 2026-11-29; Q0228): it hides its own tiles, so it is shown over the tiles each player **would see but for the smoke** (inside one of their objects' sight with nothing but smoke in the way). Every player, its owner included, sees the smoke from outside as a haze where their sight ends; smoke out of their sight stays hidden.
 - **Who it affects** and how: parameters (e.g. everyone, own units included; not hover or air units).
 
 ## Used by (index only)

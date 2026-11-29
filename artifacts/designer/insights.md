@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- Q0228: smoke drawn only over Visible tiles, never where it is. Non-blocking.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends
 - **Colonists units IN PROGRESS (2026-11-29, one at a time)**: Slinger (ex-Lancer) DONE (0524, renamed 0525). Next candidates: Scout (stats, stealth), psionic unit, Heavy Portal vehicles, Star Portal air, Skysling (ex-Skylance) salvo values, Plasma Turret beam.
